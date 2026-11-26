@@ -19,6 +19,7 @@ import { lowerDetail } from '../../lib/geo/scene-budget'
 import { FEATURE_KINDS, type FeatureKind } from '../../lib/geo/osm-features'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { GeoSystemAPI } from '../../lib/geo/geo-system'
+import { resolveFeatureProvenance, type ProvenanceSource } from '../../lib/geo/provenance'
 import type { GeoController } from './useGeoController'
 
 export function useGeoEffects(
@@ -262,6 +263,14 @@ export function useGeoEffects(
         return
       }
 
+      // Provenance (D-353): id -> feature -> prov.s -> sources[s]. The source
+      // table lives with the geo system; read defensively so an older system
+      // without it still inspects, just without the Source block.
+      const sources = (geo as (GeoSystemAPI & {
+        getProvenanceSources?: () => readonly ProvenanceSource[]
+      }) | null)?.getProvenanceSources?.() ?? []
+      const provenance = resolveFeatureProvenance(feature, sources) ?? undefined
+
       // Out to an embedding host too, so a CDE can react to "they clicked the
       // school next door" the same way it reacts to an element selection.
       emitEmbedEvent('map-feature-picked', {
@@ -271,6 +280,8 @@ export function useGeoEffects(
         featureKind: feature.kind,
         heightM: feature.height?.heightM,
         heightEstimated: feature.height?.estimated ?? true,
+        sourceId: provenance?.sourceId,
+        provenanceClass: provenance?.cls,
       })
       publishInspectorTarget({
         kind: 'map-feature',
@@ -283,6 +294,7 @@ export function useGeoEffects(
         // an OSM height presented as surveyed is the kind of number that ends
         // up in someone's shadow study.
         heightEstimated: feature.height?.estimated,
+        provenance,
       })
     }
     canvas.addEventListener('click', onClick, true)

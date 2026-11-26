@@ -147,7 +147,43 @@
       "estimated": "estimada",
       "storeys": "Plantas",
       "osmId": "ID OSM",
-      "contextNote": "Entorno de OpenStreetMap: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta."
+      "contextNote": "Entorno de OpenStreetMap: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "source": {
+        "title": "Fuente",
+        "dataset": "Conjunto de datos",
+        "date": "Fecha",
+        "retrieved": "obtenido el {{date}}",
+        "resolution": "Resolución",
+        "method": "Método",
+        "heightClass": "Altura",
+        "transforms": "Transformaciones",
+        "licence": "Licencia",
+        "class": {
+          "observed": "Observado",
+          "reconstructed": "Reconstruido",
+          "attribute-derived": "Derivado de atributo",
+          "interpolated": "Interpolado",
+          "procedural": "Procedural",
+          "visual-only": "Solo visual"
+        },
+        "attr": {
+          "geometry": "Geometría de",
+          "height": "Altura de",
+          "levels": "Plantas de",
+          "use": "Uso de",
+          "date": "Fecha de",
+          "species": "Especie de"
+        },
+        "xf": {
+          "Clipped": "recortado",
+          "Simplified": "simplificado",
+          "Deduped": "deduplicado",
+          "Snapped": "ajustado",
+          "Draped": "sobre el terreno",
+          "Suppressed": "suprimido",
+          "HeightFromPrior": "altura del valor típico del barrio"
+        }
+      }
     }
   }
 }

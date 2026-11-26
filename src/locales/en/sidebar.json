@@ -147,7 +147,43 @@
       "estimated": "estimated",
       "storeys": "Storeys",
       "osmId": "OSM id",
-      "contextNote": "Surroundings from OpenStreetMap — context, not part of your model. Nothing here is validated or exported."
+      "contextNote": "Surroundings from OpenStreetMap — context, not part of your model. Nothing here is validated or exported.",
+      "source": {
+        "title": "Source",
+        "dataset": "Dataset",
+        "date": "Date",
+        "retrieved": "retrieved {{date}}",
+        "resolution": "Resolution",
+        "method": "Method",
+        "heightClass": "Height",
+        "transforms": "Transforms",
+        "licence": "Licence",
+        "class": {
+          "observed": "Observed",
+          "reconstructed": "Reconstructed",
+          "attribute-derived": "Attribute-derived",
+          "interpolated": "Interpolated",
+          "procedural": "Procedural",
+          "visual-only": "Visual only"
+        },
+        "attr": {
+          "geometry": "Geometry from",
+          "height": "Height from",
+          "levels": "Storeys from",
+          "use": "Use from",
+          "date": "Date from",
+          "species": "Species from"
+        },
+        "xf": {
+          "Clipped": "clipped",
+          "Simplified": "simplified",
+          "Deduped": "deduplicated",
+          "Snapped": "snapped",
+          "Draped": "draped on terrain",
+          "Suppressed": "suppressed",
+          "HeightFromPrior": "height from district prior"
+        }
+      }
     }
   }
 }

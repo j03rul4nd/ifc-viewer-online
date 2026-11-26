@@ -171,6 +171,8 @@ export interface ResolvedProvenance {
   attribution: string
   sourceDate?: string
   retrievedAt: string
+  resolutionM?: number
+  method?: string
   /** Attributes whose value came from another source, with its label. */
   attrs: Array<{ attr: ProvAttr; sourceId: string; label: string }>
   /** Class of the height number, for buildings. */
@@ -197,7 +199,8 @@ export function resolveFeatureProvenance(
   }
   return {
     sourceId: src.id, label: src.label, cls: p.cls, licence: src.licence,
-    attribution: src.attribution, sourceDate: src.sourceDate, retrievedAt: src.retrievedAt, attrs,
+    attribution: src.attribution, sourceDate: src.sourceDate, retrievedAt: src.retrievedAt,
+    resolutionM: src.resolutionM, method: src.method, attrs,
     heightClass: f.kind === 'building' && f.height?.source ? classOfHeight(f.height.source) : undefined,
     transforms: transformsOf(p.xf),
   }
