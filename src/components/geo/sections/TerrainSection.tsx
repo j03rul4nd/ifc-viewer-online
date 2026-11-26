@@ -3,12 +3,14 @@
 // Everything past the switch re-bakes from data already in memory — dragging a
 // slider never refetches.
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useGeoStore } from '../../../stores/geoStore'
 import { CONTOUR_INTERVALS } from '../../../lib/geo/terrain-look'
 import { useGeoCtl } from '../useGeoController'
+import { DemSourcePanel } from '../DemSourcePanel'
+import type { Provenance, ProviderRef } from '../../../lib/geo/elevation/types'
 import { Caption, Choices, Expander, Group, Hint, LookSlider, Notice, SwitchRow } from '../ui'
 
 export function TerrainSection() {
@@ -23,6 +25,8 @@ export function TerrainSection() {
     terrainLook: st.terrainLook,
     contextDetail: st.contextDetail,
   })))
+  const placement = useGeoStore((st) => st.placement)
+  const dem = useDemSource(ctl.getGeo)
 
   return (
     <Group>
@@ -58,6 +62,11 @@ export function TerrainSection() {
           {/* This style INFERS vegetation belts from altitude — it is not
               observed land cover, and must never be read as such. */}
           {s.terrainStyle === 'ecosystem' && <Notice tone="warn">{t('layers.styleEcosystemNote')}</Notice>}
+          <DemSourcePanel
+            lat={placement?.lat ?? null} lon={placement?.lon ?? null}
+            value={dem.ref} onChange={dem.choose} provenance={dem.provenance}
+            paidEnabled={false} paidProxyUrl={null}
+          />
           {/* Procedural ground only bites on this style, and the switch for it
               lives in another tab — so say so here rather than let it look broken. */}
           {s.terrainStyle === 'ecosystem' && s.contextDetail === 'simple' && (
@@ -110,4 +119,39 @@ export function TerrainSection() {
       )}
     </Group>
   )
+}
+
+/**
+ * The relief's elevation source and the provenance of the patch actually
+ * built. The rebuild runs inside geo-system, so the card polls until the
+ * provenance changes (or ~60 s pass).
+ */
+function useDemSource(getGeo: () => Promise<{ setElevationSource?(r: ProviderRef | null): void; getTerrainProvenance?(): Provenance | null }> | null) {
+  const [ref, setRef] = useState<ProviderRef | null>(null)
+  const [provenance, setProvenance] = useState<Provenance | null>(null)
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null)
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current) }, [])
+  const choose = (next: ProviderRef | null): void => {
+    setRef(next)
+    const p = getGeo()
+    if (!p) return
+    void p.then((geo) => {
+      const before = geo.getTerrainProvenance?.() ?? null
+      geo.setElevationSource?.(next)
+      if (timer.current) clearInterval(timer.current)
+      let n = 0
+      timer.current = setInterval(() => {
+        const now = geo.getTerrainProvenance?.() ?? null
+        // A rebuild tears the old patch down first (provenance null for a
+        // moment): for a named source, wait for its own provenance.
+        const settled = now !== before && (next === null || now !== null)
+        if (settled || ++n > 90) {
+          setProvenance(now)
+          if (timer.current) clearInterval(timer.current)
+          timer.current = null
+        }
+      }, 1000)
+    })
+  }
+  return { ref, provenance, choose }
 }
