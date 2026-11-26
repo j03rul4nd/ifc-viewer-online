@@ -28,7 +28,18 @@
     "moreControls": "Every control is in Advanced",
     "adjust": "Adjust",
     "sectionFailed": "This section could not be shown.",
-    "sectionRetry": "Try again"
+    "sectionRetry": "Try again",
+    "provenance": {
+      "toggle": "データ出所マップ",
+      "cls": {
+        "observed": "観測",
+        "reconstructed": "再構築",
+        "attribute-derived": "属性から推定",
+        "interpolated": "補間",
+        "procedural": "手続き生成",
+        "visual-only": "表示のみ"
+      }
+    }
   },
   "consent": {
     "title": "Load map tiles?",

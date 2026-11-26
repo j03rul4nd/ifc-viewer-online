@@ -28,7 +28,18 @@
     "moreControls": "Every control is in Advanced",
     "adjust": "Adjust",
     "sectionFailed": "This section could not be shown.",
-    "sectionRetry": "Try again"
+    "sectionRetry": "Try again",
+    "provenance": {
+      "toggle": "Mapa de procedència de dades",
+      "cls": {
+        "observed": "Observat",
+        "reconstructed": "Reconstruït",
+        "attribute-derived": "Derivat d'atributs",
+        "interpolated": "Interpolat",
+        "procedural": "Procedural (generat)",
+        "visual-only": "Només visual"
+      }
+    }
   },
   "consent": {
     "title": "Load map tiles?",

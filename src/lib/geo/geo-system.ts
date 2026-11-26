@@ -78,6 +78,7 @@ import { auditVertical, describeAudit } from './vertical-audit'
 import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } from './vertical-overlay'
 import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
 import type { ProvenanceSource } from './provenance'
+import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
@@ -459,6 +460,8 @@ export interface GeoSystemAPI {
   setProvenanceOverlay(on: boolean): LegendEntry[] | null
   /** The provenance source table of the last buildings reply; empty when none. */
   getProvenanceSources(): readonly ProvenanceSource[]
+  /** The legend of the provenance map as last drawn; null when off (T-359). */
+  getProvenanceLegend(): LegendEntry[] | null
   /**
    * Whether the OSM context yields where the model stands, what the model IS,
    * and any per-layer override of the defaults.
@@ -709,6 +712,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let provenanceOverlayOn = false
   /** `sources` of the last buildings reply (T-358); emptied by disable(). */
   let provenanceSources: readonly ProvenanceSource[] = []
+  /** Where the canopy's SEEDED trees stand (procedural); from the last tree build. */
+  let seededTreePoints: SeededTreePoint[] = []
+  /** Legend of the provenance map as last drawn, so a rebuild can refresh the store. */
+  let provenanceLegendNow: LegendEntry[] | null = null
   let depthRange: DepthRange | null = null
   /** Reused per frame: the depth re-tune runs in the RAF and must not allocate. */
   const scratchCam = new THREE.Vector3()
@@ -1400,6 +1407,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       verticalOverlayOpts = null
       provenanceOverlayOn = false
       provenanceSources = []
+      seededTreePoints = []
+      provenanceLegendNow = null
       clearProvenanceOverlay()
       depthRange = null
 
@@ -1609,7 +1618,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     getProvenanceSources() {
-      return provenanceSources
+      // The viewer's own source joins the table only while it has trees on the map.
+      return seededTreePoints.length > 0 ? sceneProvenance().sources : provenanceSources
+    },
+    getProvenanceLegend() {
+      return provenanceOverlayOn ? provenanceLegendNow : null
     },
     setProvenanceOverlay(on) {
       provenanceOverlayOn = on
@@ -2259,6 +2272,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!geoRoot || !placement || !osmFeatures) {
       clearScene()
       lastPrelude = null
+      seededTreePoints = []
       layerStats = new Map()
       emitReport()
       return 0
@@ -2371,6 +2385,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // Stats for kinds this build did not own (switched off) are gone with
       // their objects; keep the rest in cascade order for the panel.
       for (const key of [...layerStats.keys()]) if (!wanted.has(key)) layerStats.delete(key)
+      if (!wanted.has('tree')) seededTreePoints = []
     }
     layerStats = new Map(
       BUILD_PHASES.flat().filter((k) => layerStats.has(k)).map((k) => [k, layerStats.get(k)!]),
@@ -2782,6 +2797,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'tree': {
         const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
         if (built === undefined) return undefined
+        seededTreePoints = built?.seeded ?? []
         return { objects: built ? [built.object] : [] }
       }
     }
@@ -2904,17 +2920,30 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   /** Rebuild the provenance map from the features held; off frees its GPU memory. */
+  /** Features + sources of the scene, the seeded canopy included as `procedural`. */
+  function sceneProvenance(): { features: OsmFeature[]; sources: readonly ProvenanceSource[] } {
+    const base = lastPrelude?.features ?? osmCache?.features ?? []
+    if (seededTreePoints.length === 0) return { features: [...base], sources: provenanceSources }
+    const seeded = seededTreeFeatures(seededTreePoints, provenanceSources)
+    return { features: [...base, ...seeded.features], sources: seeded.sources }
+  }
+
   function applyProvenanceOverlay(): LegendEntry[] | null {
+    provenanceLegendNow = drawProvenanceOverlay()
+    return provenanceLegendNow
+  }
+
+  function drawProvenanceOverlay(): LegendEntry[] | null {
     clearProvenanceOverlay()
     if (!provenanceOverlayOn) return null
     // D-354: off on the low-memory phone profile — a second copy of every
     // outline is exactly what that budget cannot afford.
     if (isLowMemoryDevice()) return null
-    const features = lastPrelude?.features ?? osmCache?.features
-    if (!geoRoot || !osmCache || !features || features.length === 0) return null
+    const { features, sources } = sceneProvenance()
+    if (!geoRoot || !osmCache || features.length === 0) return null
     const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
     if (!frame) return null
-    const built = buildProvenanceOverlay(features, osmCache.sources, {
+    const built = buildProvenanceOverlay(features, sources, {
       groundZ: (nx, ny) => frame.groundZ(nx, ny),
       liftZ: frame.mToN * 0.5,
     })

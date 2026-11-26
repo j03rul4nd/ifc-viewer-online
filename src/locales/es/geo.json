@@ -27,7 +27,18 @@
     "moreControls": "Todos los controles están en Avanzado",
     "adjust": "Ajustar",
     "sectionFailed": "Esta sección no se pudo mostrar.",
-    "sectionRetry": "Reintentar"
+    "sectionRetry": "Reintentar",
+    "provenance": {
+      "toggle": "Mapa de procedencia de datos",
+      "cls": {
+        "observed": "Observado",
+        "reconstructed": "Reconstruido",
+        "attribute-derived": "Derivado de atributos",
+        "interpolated": "Interpolado",
+        "procedural": "Procedural (generado)",
+        "visual-only": "Solo visual"
+      }
+    }
   },
   "consent": {
     "title": "¿Cargar teselas de mapa?",

@@ -20,13 +20,16 @@ async function render(lng: 'en' | 'es', target: MapFeatureTarget) {
   return renderToStaticMarkup(createElement(I18nextProvider, { i18n }, createElement(MapFeatureBody, { target, onClear: () => {} })))
 }
 
+/** A measured height, so the class shown is the feature's own (resolveFeatureProvenance reads it). */
+const H = { heightM: 12, minHeightM: 0, estimated: false }
+
 const base = (provenance?: MapFeatureTarget['provenance']): MapFeatureTarget => ({
   kind: 'map-feature', id: 'way/1', featureKind: 'building', heightM: 12, heightEstimated: true, provenance,
 })
 
 describe('MapFeatureBody provenance', () => {
   it('shows source, class and retrieval date for an OSM building', async () => {
-    const p = resolveFeatureProvenance({ kind: 'building', prov: { s: 0, cls: 'observed' } }, sources)!
+    const p = resolveFeatureProvenance({ kind: 'building', height: H, prov: { s: 0, cls: 'observed' } }, sources)!
     const html = await render('en', base(p))
     expect(html).toContain('Source')
     expect(html).toContain('data-class="observed"')
@@ -37,7 +40,7 @@ describe('MapFeatureBody provenance', () => {
   })
 
   it('shows "Overture <release>", resolution and transforms', async () => {
-    const p = resolveFeatureProvenance({ kind: 'building', prov: { s: 1, cls: 'observed', attrs: { height: 0 }, xf: Xf.Clipped | Xf.HeightFromPrior } }, sources)!
+    const p = resolveFeatureProvenance({ kind: 'building', height: H, prov: { s: 1, cls: 'observed', attrs: { height: 0 }, xf: Xf.Clipped | Xf.HeightFromPrior } }, sources)!
     const html = await render('es', base(p))
     expect(html).toContain('Overture 2026-10-22')
     expect(html).toContain('0.5 m')
@@ -48,7 +51,7 @@ describe('MapFeatureBody provenance', () => {
 
   it('never gives procedural or visual-only the observed style', async () => {
     for (const cls of ['procedural', 'visual-only', 'interpolated', 'attribute-derived'] as const) {
-      const p = resolveFeatureProvenance({ kind: 'tree', prov: { s: 0, cls } }, sources)!
+      const p = resolveFeatureProvenance({ kind: 'tree', height: H, prov: { s: 0, cls } }, sources)!
       const html = await render('en', base(p))
       const badge = html.match(/<span[^>]*data-testid="provenance-class"[^>]*>/)![0]
       expect(badge).toContain('border-dashed')

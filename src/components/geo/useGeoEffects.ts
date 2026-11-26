@@ -150,7 +150,13 @@ export function useGeoEffects(
       api = geo
       const s = useGeoStore.getState()
       geo.setBudgetOverride(s.budgetLifted)
-      geo.setSceneReportCallback((r) => useGeoStore.getState().setSceneReport(r))
+      geo.setSceneReportCallback((r) => {
+        const st = useGeoStore.getState()
+        st.setSceneReport(r)
+        // A rebuild redraws the provenance map; the legend must follow it
+        // instead of keeping the counts of the scene it replaced (T-359).
+        if (r.phase === 'ready' && st.provenanceOverlay) st.setProvenanceOverlay(true, geo.getProvenanceLegend())
+      })
       geo.setPerformanceCallback((v) => useGeoStore.getState().setPerf(v))
     })
     return () => {

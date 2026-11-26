@@ -36,6 +36,7 @@ import { demSourceFor } from '../../lib/geo/dem-sources'
 import { inShanghaiGround, SHANGHAI_GROUND_ATTRIBUTION } from '../../lib/geo/shanghai-ground'
 import { BUILDINGS_ATTRIBUTION, OVERTURE_ATTRIBUTION } from '../../lib/geo/buildings'
 import { lowerDetail } from '../../lib/geo/scene-budget'
+import { withSourceCredits } from './MapAttribution'
 import { presetById, type ScenePresetId } from '../../lib/geo/scene-presets'
 import type { FeatureKind } from '../../lib/geo/osm-features'
 import type { BuildingDetail, ContextTone } from '../../lib/geo/building-mesh'
@@ -194,7 +195,9 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       // The city came from the basemap's vector tiles (Overpass was down).
       if (s.buildingsFallback) list.push('OpenFreeMap © OpenMapTiles')
     }
-    s.setAttributions(list)
+    // Then every dataset the scene's features actually came from (provenance).
+    const sources = s.buildingsEnabled && s.buildingsStatus === 'ready' ? geo.getProvenanceSources() : []
+    s.setAttributions(withSourceCredits(list, sources))
   }, [getGeo])
 
   // ── Terrain ──────────────────────────────────────────────────────────────────

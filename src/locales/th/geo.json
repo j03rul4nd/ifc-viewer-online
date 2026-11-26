@@ -28,7 +28,18 @@
     "moreControls": "Every control is in Advanced",
     "adjust": "Adjust",
     "sectionFailed": "This section could not be shown.",
-    "sectionRetry": "Try again"
+    "sectionRetry": "Try again",
+    "provenance": {
+      "toggle": "แผนที่แหล่งที่มาของข้อมูล",
+      "cls": {
+        "observed": "สำรวจจริง",
+        "reconstructed": "สร้างขึ้นใหม่",
+        "attribute-derived": "คำนวณจากแอตทริบิวต์",
+        "interpolated": "ประมาณค่าในช่วง",
+        "procedural": "สร้างตามกฎ",
+        "visual-only": "แสดงผลเท่านั้น"
+      }
+    }
   },
   "consent": {
     "title": "Load map tiles?",

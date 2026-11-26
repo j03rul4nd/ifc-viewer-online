@@ -33,7 +33,7 @@ import {
   parseTurnLanes, turnsForOffset, turnArrowQuads, TURN_ANGLES,
   ARROW_SPACING_M, ARROW_LENGTH_M, ARROW_WIDTH_M, ARROW_STEM_M,
 } from './lane-markings'
-import { latLonToNormalized, metresToNormalized } from './geo-math'
+import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
   jitter, foliageColor, variate, buildingRegion, coverSpeciesMix, speciesFor,
   broadleafVariant,
@@ -47,7 +47,7 @@ import type { RoofProp, RoofPropBuilding, RoofPropKind } from './roof-props'
 import {
   seedRegion, seedFringe, allocateDensity, naturalTotalFor, ringArea, ringPerimeter,
   buildKeepOut,
-  type SeedRegion, type SeededTree,
+  type SeedRegion, type SeededTree, type SeededTreePoint,
 } from './tree-seeding'
 import {
   subdivideMesh, distanceToRing, longestEdge, groundCuts, type Vec2, type Face,
@@ -3767,10 +3767,15 @@ const ROOF_PROP_ASSET: Record<RoofPropKind, string> = {
   stairbox: 'roof-stairbox',
 }
 
+/** The canopy, plus where its SEEDED trees stand (procedural, T-359). */
+export interface TreeLayerMesh extends LayerMesh<THREE.Group> {
+  seeded: SeededTreePoint[]
+}
+
 export function buildTreeLayer(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
-): LayerMesh<THREE.Group> | null {
+): TreeLayerMesh | null {
   return runToEnd(treeLayerSteps(features, opts))
 }
 
@@ -3783,14 +3788,14 @@ export function buildTreeLayerSliced(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
   slice: SliceOptions = {},
-): Promise<LayerMesh<THREE.Group> | null | undefined> {
+): Promise<TreeLayerMesh | null | undefined> {
   return runSliced(treeLayerSteps(features, opts), slice)
 }
 
 function* treeLayerSteps(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
-): Steps<LayerMesh<THREE.Group> | null> {
+): Steps<TreeLayerMesh | null> {
   const frame = groundFrameFor(opts)
   const mToN = frame.mToN
 
@@ -3832,7 +3837,8 @@ function* treeLayerSteps(
   })) : null
   const excludePlanting = (x:number,y:number) => !!opts.excludeAt?.(x,y) || !!parkKeepOut?.(x/mToN,y/mToN)
   yield
-  const trees = [...mapped, ...yield* seededTrees(features, mToN, excludePlanting, regionName)]
+  const grown = yield* seededTrees(features, mToN, excludePlanting, regionName)
+  const trees = [...mapped, ...grown]
   if (trees.length === 0) return null
   const focus = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
   // Spend the regional mesh budget near the model; distant trees retain their
@@ -4014,7 +4020,10 @@ function* treeLayerSteps(
     group.add(trunks, canopy)
   }
 
-  return { object: group, count: trees.length }
+  // Where the grown trees stand, for the provenance map and the census: they
+  // are procedural and must be counted as such (T-359, D-353).
+  const seeded = grown.map((t) => { const ll = normalizedToLatLon(t.nx, t.ny); return { id: t.id, lat: ll.lat, lon: ll.lon, shape: t.shape } })
+  return { object: group, count: trees.length, seeded }
 }
 
 

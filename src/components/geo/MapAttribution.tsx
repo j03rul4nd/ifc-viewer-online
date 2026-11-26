@@ -16,6 +16,31 @@ export const ATTRIBUTION_OPEN_MS = 5000
 
 const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright'
 
+/** The bits of a credit line ("© A, © B" or "A · B"), normalised for comparison. */
+const creditParts = (line: string): string[] =>
+  line.split(/\s*(?:·|,|;)\s*/).map((p) => p.replace(/\(.*?\)/g, '').trim().toLowerCase()).filter(Boolean)
+
+/**
+ * The credits, plus one per provenance source actually present in the scene
+ * (T-359, D-353): no dataset is drawn without its credit. A source whose
+ * credit is already in the list (every part of it named somewhere) adds
+ * nothing, and the viewer's own source (empty attribution) never appears. Pure.
+ */
+export function withSourceCredits(
+  list: readonly string[],
+  sources: ReadonlyArray<{ attribution: string }>,
+): string[] {
+  const out = [...list]
+  for (const src of sources) {
+    const credit = src.attribution.trim()
+    if (!credit) continue
+    const have = out.join(' · ').replace(/\(.*?\)/g, '').toLowerCase()
+    if (creditParts(credit).every((p) => have.includes(p))) continue
+    out.push(credit)
+  }
+  return out
+}
+
 export function MapAttribution({ attributions }: { attributions: readonly string[] }) {
   const { t } = useTranslation('geo')
   const [open, setOpen] = useState(true)

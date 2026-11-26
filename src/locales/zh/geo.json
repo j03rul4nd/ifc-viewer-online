@@ -28,7 +28,18 @@
     "moreControls": "Every control is in Advanced",
     "adjust": "Adjust",
     "sectionFailed": "This section could not be shown.",
-    "sectionRetry": "Try again"
+    "sectionRetry": "Try again",
+    "provenance": {
+      "toggle": "数据来源地图",
+      "cls": {
+        "observed": "实测",
+        "reconstructed": "重建",
+        "attribute-derived": "由属性推导",
+        "interpolated": "插值",
+        "procedural": "程序生成",
+        "visual-only": "仅视觉"
+      }
+    }
   },
   "consent": {
     "title": "Load map tiles?",
