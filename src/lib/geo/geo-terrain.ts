@@ -37,6 +37,7 @@ import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../worke
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { loadTileJson } from './basemap/tilejson'
+import type { Provenance, ProviderRef } from './elevation/types'
 
 const log = createLogger('GeoTerrain')
 
@@ -120,9 +121,22 @@ export interface TerrainBuildOptions {
    * on. The relief inside it is left exactly as measured (see the rim).
    */
   keepHalfM?: number
+  /**
+   * An elevation provider (lib/geo/elevation) for the heights. Absent = the
+   * site's RGB tile source, exactly as before.
+   */
+  elevation?: ProviderRef | null
+}
+
+/** Provenance of the last patch built from a named provider (null = the default path). */
+let lastProvenance: Provenance | null = null
+export function getLastTerrainProvenance(): Provenance | null {
+  return lastProvenance
 }
 
 export interface TerrainPatch {
+  /** Where the heights came from, when the patch was built from a named provider. */
+  provenance?: Provenance | null
   group: THREE.Group
   /** Terrain elevation at the anchor (metres) — for the height-offset UI. */
   anchorElevation: number
@@ -284,14 +298,18 @@ async function buildTerrainPatchFrom(
     imageryTemplate: provider?.urlTemplate ?? null,
     imageryZoom,
     vector,
+    ...(opts.elevation ? { provider: opts.elevation } : {}),
   }, BUILD_TIMEOUT_MS)
   if (result.type !== 'done') throw new Error('unexpected terrain worker reply')
 
-  return assemblePatch(
+  lastProvenance = result.provenance ?? null
+  const patch = assemblePatch(
     result, placement.lat, Math.min(MAX_ANISOTROPY, opts.maxAnisotropy ?? 1),
     latLonToNormalized(placement.lat, placement.lon), opts.keepHalfM ?? DEFAULT_KEEP_HALF_M,
     vector,
   )
+  patch.provenance = lastProvenance
+  return patch
 }
 
 /** Steepness ramp needs a fixed reference; 45° reads as "cliff" on any site. */

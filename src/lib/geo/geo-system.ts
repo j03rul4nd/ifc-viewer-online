@@ -21,13 +21,16 @@ import { loadTileJson } from './basemap/tilejson'
 import { OPENFREEMAP_TILEJSON } from './providers'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { buildTerrainPatch, tileNormalizedCenter, TERRAIN_EDGE_FADE, type TerrainPatch } from './geo-terrain'
+import { footprintToMap } from './footprint/to-map'
+import { footprintFromObjects, withOrigin, type SceneFootprint } from './footprint/scene-adapter'
+import type { Provenance, ProviderRef } from './elevation/types'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
 import {
   buildBuildingsGeometrySliced,
   type BuildingDetail, type BuildingRange, type ContextTone,
 } from './building-mesh'
 import {
-  createSuppressor, footprintFromBounds, DEFAULT_MARGIN_M,
+  createSuppressor, DEFAULT_MARGIN_M,
   expandPolygon, pointInPolygon, withAttachedPartsRemoved,
   type FacilityKind, type SuppressionPolicy,
 } from './context-suppression'
@@ -369,6 +372,12 @@ export interface GeoSystemContext {
     /** The model's current pivot yaw (radians, about +Y). */
     yawRad?: number
   }> | null
+  /**
+   * The root object of every loaded model (one per model), for the projected
+   * plan footprint (footprint/scene-adapter). Optional: without it the
+   * oriented outlines and then the bounds are used, as before.
+   */
+  getModelObjects?(): THREE.Object3D[] | null
   /** Translate one model by a scene-space delta. */
   setModelOffset?(modelId: string, offset: { x: number; y: number; z: number }): void
   /** Turn one model to an absolute pivot yaw about a world point, which stays put. */
@@ -618,6 +627,15 @@ export interface GeoSystemAPI {
   sceneYOfElevation(elevationM: number): number | null
   /** The ground under the map: relief on or off, its exaggeration and the DEM it came from. Null when off. */
   getTerrainInfo(): { relief: boolean; exaggeration: number; source: DemSourceId | null } | null
+  /**
+   * Elevation provider for the relief (lib/geo/elevation). null = the site's
+   * default RGB tiles. Rebuilds the patch only when the choice changed.
+   */
+  setElevationSource?(ref: ProviderRef | null): void
+  /** Provenance of the current relief when built from a named provider, else null. */
+  getTerrainProvenance?(): Provenance | null
+  /** Recompute the models' projected plan footprints (after loads/moves). */
+  refreshModelFootprints?(): Promise<void>
   /** The map's root object (terrain, buildings, trees…): occluders for the solar analysis. Null when off. */
   getContextRoot(): THREE.Object3D | null
   /**
@@ -983,6 +1001,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function modelPlanPolygons(): THREE.Vector2[][] {
     if (!geoRoot || !placement) return []
     const scratch = new THREE.Vector3()
+    const mToNEarly = metresToNormalized(placement.lat)
     // geoRoot carries placement, yaw and scale, so its inverse is exactly the
     // world -> normalized-planar conversion every layer is drawn in. Deriving it
     // here rather than recomposing the transform by hand is what keeps this
@@ -996,6 +1015,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const n = toNormalized(c.x, c.z)
         return new THREE.Vector2(n.x, n.y)
       })
+
+    // The REAL plan, projected from each model's own geometry (T-344b), when
+    // it has been computed: an L-shaped or courtyard block is not its box.
+    const boundsEarly = ctx.getActiveModelBounds()
+    if (projectedFootprints && projectedFootprints.length > 0 && boundsEarly) {
+      const polys = projectedFootprints.flatMap((pf) => footprintToMap(
+        pf.footprint, boundsEarly, withOrigin(toNormalized, pf.originX, pf.originZ),
+        facilityKind, DEFAULT_MARGIN_M * mToNEarly,
+      ).footprints.map((f) => f.polygon)).filter((poly) => poly.length >= 3)
+      if (polys.length > 0) return polys
+    }
 
     // Prefer the ORIENTED outlines. A building at an angle to the world axes —
     // which, on the Cerda grid, is every building — has an axis-aligned box
@@ -1012,9 +1042,35 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const bounds = ctx.getActiveModelBounds()
     if (!bounds) return []
     const mToN = metresToNormalized(placement.lat)
-    return [footprintFromBounds(
-      bounds, toNormalized, facilityKind, DEFAULT_MARGIN_M * mToN,
-    ).polygon]
+    return footprintToMap(null, bounds, toNormalized, facilityKind, DEFAULT_MARGIN_M * mToN)
+      .footprints.map((f) => f.polygon)
+  }
+
+  /** Per model, its projected plan (re-centred frame + origin), once computed. */
+  let projectedFootprints: SceneFootprint[] | null = null
+  let footprintRun = 0
+  async function computeModelFootprints(): Promise<void> {
+    const roots = ctx.getModelObjects?.()
+    if (!roots || roots.length === 0) { projectedFootprints = null; return }
+    const run = ++footprintRun
+    const t0 = performance.now()
+    const out: SceneFootprint[] = []
+    for (const root of roots) {
+      const fp = await footprintFromObjects([root])
+      if (run !== footprintRun) return
+      if (fp.footprint) out.push(fp)
+    }
+    projectedFootprints = out.length > 0 ? out : null
+    log.info(`projected footprints: ${out.length}/${roots.length} models, ${(performance.now() - t0).toFixed(0)} ms`)
+    if (osmFeatures && footprintKey() !== builtFootprintKey) void requestRebuild()
+  }
+
+  /** Chosen elevation provider; null = default tiles. */
+  let elevationRef: ProviderRef | null = null
+  const elevationKey = (r: ProviderRef | null): string => {
+    if (!r) return ''
+    const f = r.params?.file as { name?: string; size?: number; lastModified?: number } | undefined
+    return `${r.id}|${f ? `${f.name}:${f.size}:${f.lastModified}` : ''}|${r.params?.paidEnabled === true}`
   }
 
   /**
@@ -1230,6 +1286,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (disposed || engine) return
       placement = p
       provider = prov
+      // Off the critical path: time-sliced, re-filters the scene when ready.
+      void computeModelFootprints().catch((err: unknown) => log.warn('projected footprint failed:', err instanceof Error ? err.message : err))
 
       // 1 — snapshot everything we are about to touch (INV-3)
       snapshot = takeSnapshot()
@@ -1429,6 +1487,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
         keepHalfM: BUILDINGS_HALF_SIZE_M + 50,
+        elevation: elevationRef,
       })
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch
@@ -1685,6 +1744,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // from it. Idempotent — the same placement resolves to the same transform.
       if (!geoRoot || !placement) return
       applyPlacement(placement)
+      void computeModelFootprints().catch(() => undefined)
       // A model arriving, leaving or moving changes WHICH mapped context it
       // replaces. The scene was filtered against the models present when it
       // was built: open the Oriental Pearl after the Shanghai Tower and the
@@ -1839,6 +1899,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         exaggeration: terrainExaggeration,
         source: terrain ? demSourceFor(placement.lat, placement.lon).id : null,
       }
+    },
+
+    setElevationSource(ref) {
+      if (elevationKey(ref) === elevationKey(elevationRef)) return
+      elevationRef = ref
+      if (terrain && engine) {
+        teardownTerrain()
+        void api.setTerrain(true)
+      }
+    },
+
+    getTerrainProvenance() {
+      return terrain?.provenance ?? null
+    },
+
+    refreshModelFootprints() {
+      return computeModelFootprints()
     },
 
     async getOsmContext() {

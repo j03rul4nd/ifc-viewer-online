@@ -467,5 +467,38 @@
     "osmEstimated": "Aus OpenStreetMap: {{metro}} U-Bahn-Abschnitte, {{tunnels}} Tunnel und {{platforms}} Bahnsteige, in geschätzter Tiefe – OSM erfasst keine Tiefe.",
     "markers": "Unterirdisches an der Oberfläche markieren",
     "markersNote": "Umriss eines unterirdischen Modells sowie U-Bahn-Linien und Tunnel auf dem Boden."
+  },
+  "dem": {
+    "title": "Höhenmodell",
+    "terrarium": "Terrarium (global)",
+    "ign": "IGN MDT (Spanien)",
+    "user": "Eigenes DGM (GeoTIFF / COG / ASC)",
+    "userNamed": "Ihr DGM: {{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "Kostenpflichtig",
+    "outOfCoverage": "Hier nicht verfügbar",
+    "coverageGlobal": "Global",
+    "asSupplied": "laut Datei",
+    "fellBack": "Stattdessen aus {{source}} erstellt: Die gewählte Quelle hat hier keine Daten.",
+    "field": {
+      "resolution": "Auflösung",
+      "coverage": "Abdeckung",
+      "licence": "Lizenz",
+      "attribution": "Namensnennung",
+      "datum": "Höhenbezug",
+      "crs": "KBS",
+      "date": "Datum",
+      "surface": "Oberfläche"
+    },
+    "surface": {
+      "DSM": "Oberflächenmodell (Gebäude, Bäume)",
+      "DTM": "Gelände",
+      "mixed": "Gemischt"
+    },
+    "label": {
+      "official": "Amtlich",
+      "dem-derived": "Aus DGM abgeleitet",
+      "simulated": "Simuliert"
+    }
   }
 }

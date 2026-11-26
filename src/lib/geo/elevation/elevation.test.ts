@@ -162,6 +162,17 @@ describe('tiff-reader', () => {
     float: true, predictor: 3, deflate: true, epsg: 25830, x0: 440000, y0: 4474320, px: 5, nodata: '-9999',
   })
 
+  it('a server ignoring Range is downloaded once, and refused above 64 MB', async () => {
+    let calls = 0
+    const ok: FetchFn = async () => { calls++; return new Response(cog.buf.slice(0), { status: 200 }) }
+    const t = await openTiff(httpSource('https://x/norange.tif', ok))
+    await readWindow(t, { minX: 440090, maxX: 440140, minY: 4474320 - 140, maxY: 4474320 - 90 }, 5)
+    await readWindow(t, { minX: 440200, maxX: 440250, minY: 4474320 - 250, maxY: 4474320 - 200 }, 5)
+    expect(calls).toBe(1)
+    const big: FetchFn = async () => new Response(new Uint8Array(8), { status: 200, headers: { 'content-length': String(65 * 1024 * 1024) } })
+    await expect(openTiff(httpSource('https://x/big.tif', big))).rejects.toThrow(/64 MB/)
+  })
+
   it('reads one tile of a 4×4-tile COG with header + that tile bytes only', async () => {
     const rf = rangeFetch(cog.buf)
     const t = await openTiff(httpSource('https://x/cog.tif', rf.fetch))

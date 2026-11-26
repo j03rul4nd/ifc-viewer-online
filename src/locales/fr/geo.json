@@ -467,5 +467,38 @@
     "osmEstimated": "Depuis OpenStreetMap : {{metro}} tronçons de métro, {{tunnels}} tunnels et {{platforms}} quais, à profondeur estimée — OSM ne cartographie pas la profondeur.",
     "markers": "Marquer le souterrain en surface",
     "markersNote": "Contour d'un modèle enterré, et lignes de métro et tunnels tracés au sol."
+  },
+  "dem": {
+    "title": "Modèle d’élévation",
+    "terrarium": "Terrarium (mondial)",
+    "ign": "IGN MDT (Espagne)",
+    "user": "Votre MNT (GeoTIFF / COG / ASC)",
+    "userNamed": "Votre MNT : {{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "Payant",
+    "outOfCoverage": "Non disponible ici",
+    "coverageGlobal": "Mondial",
+    "asSupplied": "selon le fichier",
+    "fellBack": "Construit avec {{source}} : la source choisie n’a pas de données ici.",
+    "field": {
+      "resolution": "Résolution",
+      "coverage": "Couverture",
+      "licence": "Licence",
+      "attribution": "Attribution",
+      "datum": "Référence verticale",
+      "crs": "SCR",
+      "date": "Date",
+      "surface": "Surface"
+    },
+    "surface": {
+      "DSM": "Modèle de surface (bâtiments, arbres)",
+      "DTM": "Sol nu",
+      "mixed": "Mixte"
+    },
+    "label": {
+      "official": "Officiel",
+      "dem-derived": "Dérivé du MNT",
+      "simulated": "Simulé"
+    }
   }
 }

@@ -466,5 +466,38 @@
     "osmEstimated": "De OpenStreetMap: {{metro}} tramos de metro, {{tunnels}} túneles y {{platforms}} andenes, a profundidad estimada: OSM no registra la profundidad.",
     "markers": "Marcar lo subterráneo en superficie",
     "markersNote": "Contorno del modelo enterrado, y líneas de metro y túneles dibujados sobre el suelo."
+  },
+  "dem": {
+    "title": "Modelo de elevación",
+    "terrarium": "Terrarium (global)",
+    "ign": "IGN MDT (España)",
+    "user": "Tu propio MDT (GeoTIFF / COG / ASC)",
+    "userNamed": "Tu MDT: {{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "De pago",
+    "outOfCoverage": "Sin cobertura aquí",
+    "coverageGlobal": "Global",
+    "asSupplied": "según el archivo",
+    "fellBack": "Generado con {{source}}: la fuente elegida no tenía datos aquí.",
+    "field": {
+      "resolution": "Resolución",
+      "coverage": "Cobertura",
+      "licence": "Licencia",
+      "attribution": "Atribución",
+      "datum": "Datum vertical",
+      "crs": "SRC",
+      "date": "Fecha",
+      "surface": "Superficie"
+    },
+    "surface": {
+      "DSM": "Modelo de superficie (edificios, árboles)",
+      "DTM": "Terreno desnudo",
+      "mixed": "Mixto"
+    },
+    "label": {
+      "official": "Oficial",
+      "dem-derived": "Derivado del MDT",
+      "simulated": "Simulado"
+    }
   }
 }

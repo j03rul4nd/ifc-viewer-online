@@ -39,19 +39,36 @@ export function blobSource(blob: Blob): ByteSource {
 export type FetchFn = (input: string, init?: RequestInit) => Promise<Response>
 
 /** HTTP Range reads. A server that ignores Range (200) is sliced locally. */
+/** A server that ignores Range sends the whole file; above this we refuse it (iOS memory). */
+export const MAX_FULL_BODY_BYTES = 64 * 1024 * 1024
+
 export function httpSource(url: string, fetchFn: FetchFn): ByteSource {
+  // Set once a server answered 200 to a Range request: every later read is
+  // served from this one copy instead of downloading the whole file again.
+  let full: Uint8Array | null = null
   const src: ByteSource = {
     size: null,
     read: async (off, len, signal) => {
       if (len <= 0) return new Uint8Array(0)
+      if (full) return full.subarray(Math.min(off, full.byteLength), Math.min(off + len, full.byteLength))
       const res = await fetchFn(url, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal })
       if (res.status === 416) return new Uint8Array(0)
       if (!res.ok) throw new Error(`tiff: HTTP ${res.status} reading ${url}`)
+      if (res.status === 200) {
+        const declared = Number(res.headers.get('content-length'))
+        if (Number.isFinite(declared) && declared > MAX_FULL_BODY_BYTES) {
+          throw new Error(`tiff: ${url} ignores Range requests and is ${Math.round(declared / 1048576)} MB; files over 64 MB need a server with Range support`)
+        }
+      }
       const body = new Uint8Array(await res.arrayBuffer())
       const cr = res.headers.get('content-range')
       const total = cr ? Number(cr.split('/')[1]) : NaN
       if (Number.isFinite(total)) src.size = total
       if (res.status === 200) {
+        if (body.byteLength > MAX_FULL_BODY_BYTES) {
+          throw new Error(`tiff: ${url} ignores Range requests and is ${Math.round(body.byteLength / 1048576)} MB; files over 64 MB need a server with Range support`)
+        }
+        full = body
         src.size = body.byteLength
         return body.subarray(Math.min(off, body.byteLength), Math.min(off + len, body.byteLength))
       }

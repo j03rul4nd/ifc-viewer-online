@@ -466,5 +466,38 @@
     "osmEstimated": "From OpenStreetMap: {{metro}} metro sections, {{tunnels}} tunnels and {{platforms}} platforms, at estimated depth — OSM does not map depth.",
     "markers": "Mark underground on the surface",
     "markersNote": "Outline of a buried model, and metro lines and tunnels drawn on the ground."
+  },
+  "dem": {
+    "title": "Elevation model",
+    "terrarium": "Terrarium (global)",
+    "ign": "IGN MDT (Spain)",
+    "user": "Your own DEM (GeoTIFF / COG / ASC)",
+    "userNamed": "Your DEM: {{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "Paid",
+    "outOfCoverage": "Not available here",
+    "coverageGlobal": "Global",
+    "asSupplied": "as supplied",
+    "fellBack": "Built from {{source}} instead: the chosen source had no data here.",
+    "field": {
+      "resolution": "Resolution",
+      "coverage": "Coverage",
+      "licence": "Licence",
+      "attribution": "Attribution",
+      "datum": "Vertical datum",
+      "crs": "CRS",
+      "date": "Date",
+      "surface": "Surface"
+    },
+    "surface": {
+      "DSM": "Surface model (buildings, trees)",
+      "DTM": "Bare earth",
+      "mixed": "Mixed"
+    },
+    "label": {
+      "official": "Official",
+      "dem-derived": "DEM-derived",
+      "simulated": "Simulated"
+    }
   }
 }

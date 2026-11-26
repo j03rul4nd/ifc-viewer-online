@@ -467,5 +467,38 @@
     "osmEstimated": "来自 OpenStreetMap：{{metro}} 段地铁、{{tunnels}} 条隧道、{{platforms}} 个站台，深度为估算值（OSM 不记录深度）。",
     "markers": "在地表标记地下设施",
     "markersNote": "在地面上绘制地下模型的轮廓以及地铁线路和隧道。"
+  },
+  "dem": {
+    "title": "高程模型",
+    "terrarium": "Terrarium（全球）",
+    "ign": "IGN MDT（西班牙）",
+    "user": "自有 DEM（GeoTIFF / COG / ASC）",
+    "userNamed": "您的 DEM：{{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "付费",
+    "outOfCoverage": "此处无覆盖",
+    "coverageGlobal": "全球",
+    "asSupplied": "以文件为准",
+    "fellBack": "已改用 {{source}}：所选数据源在此处无数据。",
+    "field": {
+      "resolution": "分辨率",
+      "coverage": "覆盖范围",
+      "licence": "许可",
+      "attribution": "署名",
+      "datum": "高程基准",
+      "crs": "坐标系",
+      "date": "日期",
+      "surface": "表面"
+    },
+    "surface": {
+      "DSM": "表面模型（建筑、树木）",
+      "DTM": "裸地",
+      "mixed": "混合"
+    },
+    "label": {
+      "official": "官方",
+      "dem-derived": "DEM 推导",
+      "simulated": "模拟"
+    }
   }
 }

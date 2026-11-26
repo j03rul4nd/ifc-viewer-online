@@ -467,5 +467,38 @@
     "osmEstimated": "Da OpenStreetMap: {{metro}} tratte di metro, {{tunnels}} gallerie e {{platforms}} banchine, a profondità stimata: OSM non mappa la profondità.",
     "markers": "Segna il sottosuolo in superficie",
     "markersNote": "Contorno di un modello interrato, e linee della metro e gallerie disegnate sul terreno."
+  },
+  "dem": {
+    "title": "Modello di elevazione",
+    "terrarium": "Terrarium (globale)",
+    "ign": "IGN MDT (Spagna)",
+    "user": "Il tuo DTM (GeoTIFF / COG / ASC)",
+    "userNamed": "Il tuo DTM: {{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "A pagamento",
+    "outOfCoverage": "Non disponibile qui",
+    "coverageGlobal": "Globale",
+    "asSupplied": "come da file",
+    "fellBack": "Creato con {{source}}: la fonte scelta non ha dati qui.",
+    "field": {
+      "resolution": "Risoluzione",
+      "coverage": "Copertura",
+      "licence": "Licenza",
+      "attribution": "Attribuzione",
+      "datum": "Datum verticale",
+      "crs": "SR",
+      "date": "Data",
+      "surface": "Superficie"
+    },
+    "surface": {
+      "DSM": "Modello di superficie (edifici, alberi)",
+      "DTM": "Terreno nudo",
+      "mixed": "Misto"
+    },
+    "label": {
+      "official": "Ufficiale",
+      "dem-derived": "Derivato dal DTM",
+      "simulated": "Simulato"
+    }
   }
 }

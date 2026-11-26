@@ -467,5 +467,38 @@
     "osmEstimated": "Do OpenStreetMap: {{metro}} troços de metro, {{tunnels}} túneis e {{platforms}} plataformas, a profundidade estimada — o OSM não regista a profundidade.",
     "markers": "Marcar o subterrâneo à superfície",
     "markersNote": "Contorno de um modelo enterrado, e linhas de metro e túneis desenhados no solo."
+  },
+  "dem": {
+    "title": "Modelo de elevação",
+    "terrarium": "Terrarium (global)",
+    "ign": "IGN MDT (Espanha)",
+    "user": "O seu MDT (GeoTIFF / COG / ASC)",
+    "userNamed": "O seu MDT: {{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "Pago",
+    "outOfCoverage": "Sem cobertura aqui",
+    "coverageGlobal": "Global",
+    "asSupplied": "conforme o ficheiro",
+    "fellBack": "Gerado com {{source}}: a fonte escolhida não tinha dados aqui.",
+    "field": {
+      "resolution": "Resolução",
+      "coverage": "Cobertura",
+      "licence": "Licença",
+      "attribution": "Atribuição",
+      "datum": "Datum vertical",
+      "crs": "SRC",
+      "date": "Data",
+      "surface": "Superfície"
+    },
+    "surface": {
+      "DSM": "Modelo de superfície (edifícios, árvores)",
+      "DTM": "Terreno nu",
+      "mixed": "Misto"
+    },
+    "label": {
+      "official": "Oficial",
+      "dem-derived": "Derivado do MDT",
+      "simulated": "Simulado"
+    }
   }
 }

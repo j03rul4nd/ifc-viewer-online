@@ -467,5 +467,38 @@
     "osmEstimated": "OpenStreetMap より：地下鉄区間 {{metro}}、トンネル {{tunnels}}、ホーム {{platforms}}（深さは推定。OSM は深さを記録しません）。",
     "markers": "地下を地表に表示",
     "markersNote": "地下にあるモデルの輪郭と、地下鉄・トンネルの路線を地面に描きます。"
+  },
+  "dem": {
+    "title": "標高モデル",
+    "terrarium": "Terrarium（全世界）",
+    "ign": "IGN MDT（スペイン）",
+    "user": "独自の DEM（GeoTIFF / COG / ASC）",
+    "userNamed": "あなたの DEM：{{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "有料",
+    "outOfCoverage": "この地域は対象外",
+    "coverageGlobal": "全世界",
+    "asSupplied": "ファイルの記載どおり",
+    "fellBack": "{{source}} で作成しました：選択したソースにはこの地点のデータがありません。",
+    "field": {
+      "resolution": "解像度",
+      "coverage": "範囲",
+      "licence": "ライセンス",
+      "attribution": "帰属表示",
+      "datum": "鉛直基準",
+      "crs": "座標系",
+      "date": "日付",
+      "surface": "表面"
+    },
+    "surface": {
+      "DSM": "表面モデル（建物・樹木）",
+      "DTM": "地表面",
+      "mixed": "混在"
+    },
+    "label": {
+      "official": "公式",
+      "dem-derived": "DEM 由来",
+      "simulated": "シミュレーション"
+    }
   }
 }

@@ -467,5 +467,38 @@
     "osmEstimated": "จาก OpenStreetMap: รถไฟใต้ดิน {{metro}} ช่วง อุโมงค์ {{tunnels}} แห่ง และชานชาลา {{platforms}} แห่ง ที่ความลึกโดยประมาณ (OSM ไม่บันทึกความลึก)",
     "markers": "แสดงสิ่งใต้ดินบนพื้นผิว",
     "markersNote": "วาดเส้นขอบของโมเดลใต้ดิน และแนวรถไฟใต้ดินและอุโมงค์บนพื้น"
+  },
+  "dem": {
+    "title": "แบบจำลองความสูง",
+    "terrarium": "Terrarium (ทั่วโลก)",
+    "ign": "IGN MDT (สเปน)",
+    "user": "DEM ของคุณ (GeoTIFF / COG / ASC)",
+    "userNamed": "DEM ของคุณ: {{name}}",
+    "copernicus": "Copernicus GLO-30",
+    "paidLocked": "แบบชำระเงิน",
+    "outOfCoverage": "ไม่ครอบคลุมพื้นที่นี้",
+    "coverageGlobal": "ทั่วโลก",
+    "asSupplied": "ตามไฟล์",
+    "fellBack": "สร้างจาก {{source}} แทน: แหล่งที่เลือกไม่มีข้อมูลที่นี่",
+    "field": {
+      "resolution": "ความละเอียด",
+      "coverage": "พื้นที่ครอบคลุม",
+      "licence": "สัญญาอนุญาต",
+      "attribution": "การอ้างอิงที่มา",
+      "datum": "พื้นหลักฐานทางดิ่ง",
+      "crs": "ระบบพิกัด",
+      "date": "วันที่",
+      "surface": "พื้นผิว"
+    },
+    "surface": {
+      "DSM": "แบบจำลองพื้นผิว (อาคาร ต้นไม้)",
+      "DTM": "พื้นดินเปล่า",
+      "mixed": "ผสม"
+    },
+    "label": {
+      "official": "ทางการ",
+      "dem-derived": "ได้จาก DEM",
+      "simulated": "จำลอง"
+    }
   }
 }
