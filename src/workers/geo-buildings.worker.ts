@@ -11,7 +11,7 @@
 // Message protocol
 // ─────────────────
 // IN   { type: 'fetch-buildings', id, lat, lon, halfSizeM }
-// OUT  { type: 'done',  id, buildings: BuildingFootprint[], truncated: boolean }
+// OUT  { type: 'done',  id, features, sources: ProvenanceSource[], truncated, … }
 //      { type: 'error', id, message }
 //
 // No three.js here — the mesh is extruded in geo-system.
@@ -24,6 +24,7 @@ import {
   type OvertureExtract, type OvertureFootprint, fuseOvertureAttributes, overtureFootprintTags,
 } from '../lib/geo/overture-footprints'
 import { latLonToNormalized } from '../lib/geo/geo-math'
+import { createProvenanceTable, type OsmBranch, type ProvenanceSource } from '../lib/geo/provenance'
 import { parseOsmFeatures, buildFeaturesQuery, countByKind, type OsmFeature, type FeatureKind } from '../lib/geo/osm-features'
 import { extractHydrology, type Hydrology } from '../lib/geo/osm-hydro'
 
@@ -80,6 +81,12 @@ export type BuildingsResponse =
        * note and the attribution.
        */
       fallback?: boolean
+      /**
+       * The deduplicated provenance table every `feature.prov.s` indexes
+       * (provenance.ts, D-353). Says which branch produced the data: cache,
+       * Overpass, OSM API, OpenMapTiles or Overture.
+       */
+      sources: ProvenanceSource[]
     }
   | { type: 'error'; id: string; message: string }
 
@@ -96,11 +103,14 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM)
     let json: unknown
     let fallback = false
+    /** Which branch produced `json` — recorded for the provenance table. */
+    let branch: OsmBranch = 'osm-cache'
     try {
       if (req.forceFallback) throw new Error('Overpass skipped (forced fallback)')
       json = await readOsmCache(cacheKey)
       if (!json) {
         json = await fetchOverpassWithMirrors(query, FETCH_TIMEOUT_MS)
+        branch = 'osm-overpass'
         void writeOsmCache(cacheKey, json)
       }
     } catch (overpassErr) {
@@ -110,12 +120,14 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       try {
         if (req.forceFallback) throw overpassErr
         json = { elements: await fetchOsmApiElements(bbox, OSM_API_TIMEOUT_MS) }
+        branch = 'osm-api'
         void writeOsmCache(cacheKey, json)
       } catch {
         json = null
       }
       if (!json) try {
         json = { elements: await fetchOmtFallback(bbox) }
+        branch = 'omt'
         fallback = true
       } catch (fallbackErr) {
         const a = overpassErr instanceof Error ? overpassErr.message : String(overpassErr)
@@ -138,7 +150,8 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       ? { ...(json as object), elements: [...elements, ...extra] }
       : json
 
-    const features = parseOsmFeatures(merged, { bbox })
+    const table = createProvenanceTable()
+    const features = parseOsmFeatures(merged, { bbox, table, base: branch })
     post({
       type: 'done',
       id: req.id,
@@ -147,6 +160,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       hydro: extractHydrology(json),
       overture: extra.length,
       fallback,
+      sources: table.sources,
       // Hitting the element cap means the view is showing a partial picture.
       truncated: !fallback && Array.isArray(elements) && elements.length >= MAX_ELEMENTS,
     })
@@ -273,7 +287,7 @@ async function overtureExtras(
         if (!('building' in el.tags) && !('building:part' in el.tags)) continue
         const key = `${el.type === 'relation' ? 'r' : 'w'}${el.id}`
         const enrichment = data.osm[key]
-        if (enrichment) fuseOvertureAttributes(el.tags, enrichment)
+        if (enrichment) fuseOvertureAttributes(el.tags, enrichment, data.release)
       }
     }
     if (data.footprints.length === 0) return []
@@ -329,7 +343,7 @@ async function overtureExtras(
       id: `ovt-${f.id}`,
       // What Overture holds from a non-OSM source, as OSM tags, flagged as
       // Overture's — see overtureFootprintTags.
-      tags: { ...overtureFootprintTags(f), [DATA_SOURCE_TAG]: 'overture' },
+      tags: { ...overtureFootprintTags(f, data.release), [DATA_SOURCE_TAG]: 'overture' },
       geometry: f.ring,
     }))
   } catch {

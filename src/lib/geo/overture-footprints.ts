@@ -255,6 +255,12 @@ function pointInPolygon(
 /** Tag a donated height carries so the building reports Overture as its source. */
 export const HEIGHT_SOURCE_TAG = '_src:height'
 
+/**
+ * Tag carrying the Overture release a pseudo-way or a donated attribute came
+ * from, so the parser can name it in the provenance table (provenance.ts).
+ */
+export const OVERTURE_RELEASE_TAG = '_src:release'
+
 /** Groups of tags that are ONE answer: OSM stating any member owns the group. */
 const FUSION_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   // The height: a measured height OR a storey count is OSM's answer to "how
@@ -275,7 +281,7 @@ const FUSION_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
  * height prior (see collectHeightSamples).
  */
 export function fuseOvertureAttributes(
-  tags: Record<string, string>, enrichment: OvertureOsmAttributes,
+  tags: Record<string, string>, enrichment: OvertureOsmAttributes, release?: string,
 ): Record<string, string> {
   const added: Record<string, string> = {}
   for (const group of FUSION_GROUPS) {
@@ -289,6 +295,7 @@ export function fuseOvertureAttributes(
   }
   if (added['height'] !== undefined || added['building:levels'] !== undefined) {
     tags[HEIGHT_SOURCE_TAG] = 'overture'
+    if (release) tags[OVERTURE_RELEASE_TAG] = release
     if (added['height'] !== undefined) tags['note:height'] = tags['note:height'] ?? 'estimated'
   }
   if (Object.keys(added).length && enrichment.src?.length) {
@@ -301,13 +308,14 @@ export function fuseOvertureAttributes(
  * The tags of a footprint OSM does not have, from Overture's own attributes.
  * Its heights are flagged estimated for the same reason as above.
  */
-export function overtureFootprintTags(f: OvertureFootprint): Record<string, string> {
+export function overtureFootprintTags(f: OvertureFootprint, release?: string): Record<string, string> {
   const t: Record<string, string> = { building: 'yes', ...(f.tags ?? {}) }
   // A `class` that is not a building type OSM would write (Overture uses its
   // own vocabulary in places) still means "a building".
   if (!t['building']) t['building'] = 'yes'
   if (t['height'] !== undefined) t['note:height'] = 'estimated'
   if (f.src?.length) t['source:overture'] = f.src.join(';')
+  if (release) t[OVERTURE_RELEASE_TAG] = release
   return t
 }
 

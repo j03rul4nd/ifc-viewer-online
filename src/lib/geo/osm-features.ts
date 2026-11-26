@@ -20,6 +20,12 @@ import {
 } from './buildings'
 import { buildHeightPrior, type HeightSample } from './height-prior'
 import type { BuildingHeight } from './buildings'
+import { DATA_SOURCE_TAG } from './buildings'
+import {
+  createProvenanceTable, osmSource, overtureSource, viewerSource,
+  type FeatureProvenance, type OsmBranch, type ProvenanceClass, type ProvenanceTable,
+} from './provenance'
+import { HEIGHT_SOURCE_TAG, OVERTURE_RELEASE_TAG } from './overture-footprints'
 import {
   treeShape, greenTone, greenRoughness, bareTone, bareRoughness, type TreeShape,
 } from './feature-variation'
@@ -112,6 +118,12 @@ export interface OsmFeature {
   widthM?: number
   /** Rendering hints read from tags (roof shape/colour, tree size). */
   style: FeatureStyle
+  /**
+   * Where this feature came from: an index into the reply's `sources` table
+   * plus a class (provenance.ts, D-353). Optional so nothing existing breaks;
+   * `parseOsmFeatures` always fills it.
+   */
+  prov?: FeatureProvenance
   /**
    * WHERE THIS SITS VERTICALLY, read from the tags.
    *
@@ -1646,6 +1658,31 @@ export interface ParseOptions {
    * the scene?". Undefined costs one optional call per drop.
    */
   onDrop?: (loss: FeatureLoss) => void
+  /** Source table to register into; one is created when absent. */
+  table?: ProvenanceTable
+  /** Which branch produced the OSM elements. Default 'osm-overpass'. */
+  base?: OsmBranch
+  /** ISO time the data was obtained. Default: now. */
+  retrievedAt?: string
+}
+
+/**
+ * The provenance record of a parsed element, from the tags that carry it
+ * through the pipeline (`_src`, `_src:height`, `_src:release`).
+ */
+export function provenanceOfTags(
+  t: Record<string, string> | undefined, table: ProvenanceTable, base: OsmBranch, retrievedAt: string,
+): FeatureProvenance {
+  const tags = t ?? {}
+  const feed = tags[DATA_SOURCE_TAG]
+  const s = feed === 'overture'
+    ? table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt))
+    : table.indexOf(osmSource(feed === 'openmaptiles' ? 'omt' : base, retrievedAt))
+  const prov: FeatureProvenance = { s, cls: 'observed' }
+  if (tags[HEIGHT_SOURCE_TAG] === 'overture' && feed !== 'overture') {
+    prov.attrs = { height: table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt)) }
+  }
+  return prov
 }
 
 /**
@@ -1712,6 +1749,13 @@ function collectHeightSamples(elements: ReadonlyArray<unknown>): HeightSample[] 
   return out
 }
 
+/** Stamp features from `from` on that have no provenance yet. */
+function stampDerived(out: OsmFeature[], from: number, s: () => number, cls: ProvenanceClass): void {
+  if (from >= out.length) return // never register a source nothing uses
+  const i0 = s()
+  for (let i = from; i < out.length; i++) if (!out[i]!.prov) out[i]!.prov = { s: i0, cls }
+}
+
 export function parseOsmFeatures(
   json: unknown,
   opts?: ParseOptions,
@@ -1748,8 +1792,28 @@ export function parseOsmFeatures(
    */
   const heightPrior = buildHeightPrior(collectHeightSamples(elements))
 
+  // PROVENANCE. Every feature pushed while an element is being processed
+  // belongs to that element; they are stamped at the start of the next
+  // iteration (so every `continue` path is covered) and once after the loop.
+  const table = opts?.table ?? createProvenanceTable()
+  const base: OsmBranch = opts?.base ?? 'osm-overpass'
+  const retrievedAt = opts?.retrievedAt ?? new Date().toISOString()
+  let stampFrom = 0
+  let stampTags: Record<string, string> | undefined
+  const stamp = (): void => {
+    if (stampFrom >= out.length) return
+    const prov = provenanceOfTags(stampTags, table, base, retrievedAt)
+    for (let i = stampFrom; i < out.length; i++) {
+      const f = out[i]!
+      if (!f.prov) f.prov = prov.attrs ? { ...prov, attrs: { ...prov.attrs } } : { ...prov }
+    }
+    stampFrom = out.length
+  }
+
   for (const raw of elements) {
+    stamp()
     const el = raw as OverpassEl
+    stampTags = el && typeof el === 'object' ? el.tags : undefined
     if (!el || typeof el !== 'object') continue
 
     const elementKey = `${el.type}:${el.id}`
@@ -2088,6 +2152,8 @@ export function parseOsmFeatures(
     }
   }
 
+  stamp()
+
   // ── The sea ─────────────────────────────────────────────────────────────────
   // Emitted as an ordinary WATER feature, deliberately. Everything downstream —
   // the water layer, its material and animation, the layer toggle, and the mask
@@ -2111,12 +2177,17 @@ export function parseOsmFeatures(
   }
 
   out.push(...stitchWaterNetwork(out, structures))
+  // The sea and the stitched network are assembled from mapped geometry.
+  stampDerived(out, stampFrom, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
+  stampFrom = out.length
   // The floor of a waterfront promenade, from its footways (riverfront-promenade).
   out.push(...riverfrontPromenades(out, bufferWaterway))
   out.push(...waterfrontEdge(out, {
     railing: resolveFeatureStyle('barrier', { barrier: 'handrail', height: '1.1' }),
     lamp: resolveFeatureStyle('furniture', { highway: 'street_lamp' }),
   }))
+  // Generated by the viewer for legibility, never data.
+  stampDerived(out, stampFrom, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
 
   return supersedeOutlinesWithParts(out)
 }
