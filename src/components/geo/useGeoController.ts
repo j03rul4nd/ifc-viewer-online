@@ -111,6 +111,8 @@ export interface GeoController {
   toggleBuildings: (enabled: boolean) => Promise<void>
   setFeatureLayer: (kind: FeatureKind, visible: boolean) => void
   setFeatureLayers: (kinds: ReadonlyArray<FeatureKind>, visible: boolean) => void
+  /** Provenance map on/off (T-358); the legend lands in the store. */
+  setProvenanceOverlay: (on: boolean) => void
   setContextDetail: (level: BuildingDetail, opts?: { auto?: boolean }) => void
   setContextTone: (tone: ContextTone) => void
   /** One click art direction: sun, light colours, building finish, basemap. */
@@ -355,6 +357,14 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     for (const k of kinds) s.setFeatureLayer(k, visible)
     const layers = useGeoStore.getState().featureLayers
     withGeo((geo) => geo.setFeatureLayers(layers))
+  }, [withGeo])
+
+  const setProvenanceOverlay = useCallback((on: boolean): void => {
+    useGeoStore.getState().setProvenanceOverlay(on, null)
+    withGeo((geo) => {
+      const legend = geo.setProvenanceOverlay(on)
+      if (useGeoStore.getState().provenanceOverlay === on) useGeoStore.getState().setProvenanceOverlay(on, legend)
+    })
   }, [withGeo])
 
   /** Facade detail — re-extrudes from the cached features, never refetches. */
@@ -802,7 +812,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
     setSuppressContext, setVehicles, applyPreset,
-    rebuildScene, setBudgetLifted, lowerQuality, restoreQuality,
+    rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,
   }), [
@@ -812,7 +822,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
     setSuppressContext, setVehicles, applyPreset,
-    rebuildScene, setBudgetLifted, lowerQuality, restoreQuality,
+    rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,
   ])

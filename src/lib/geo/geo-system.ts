@@ -76,10 +76,12 @@ import { SHADOW_ROLES, shadowCameraPlan } from './shadow-policy'
 import { depthRangeFor, depthRangeChanged, type DepthRange } from './depth-range'
 import { auditVertical, describeAudit } from './vertical-audit'
 import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } from './vertical-overlay'
+import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
+import type { ProvenanceSource } from './provenance'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
-  budgetGate, createFrameWatch, TRIANGLE_BUDGET,
+  budgetGate, createFrameWatch, isLowMemoryDevice, TRIANGLE_BUDGET,
   type BudgetGate, type DeviceTier, type FrameVerdict, type LayerKey, type SceneLayerStat, type SceneReport,
 } from './scene-budget'
 import { buildSkyEnvironment } from './sky-environment'
@@ -450,6 +452,14 @@ export interface GeoSystemAPI {
    */
   setFeatureLayers(visible: FeatureLayerVisibility): void
   /**
+   * Show or hide the provenance map (T-358): every feature outlined in the
+   * colour of its provenance class. Returns the legend, or null when off,
+   * nothing to draw, or the device is on the low-memory profile (D-354).
+   */
+  setProvenanceOverlay(on: boolean): LegendEntry[] | null
+  /** The provenance source table of the last buildings reply; empty when none. */
+  getProvenanceSources(): readonly ProvenanceSource[]
+  /**
    * Whether the OSM context yields where the model stands, what the model IS,
    * and any per-layer override of the defaults.
    *
@@ -694,6 +704,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let lastLayerOpts: LayerMeshOptions | null = null
   let verticalOverlay: VerticalOverlay | null = null
   let verticalOverlayOpts: { includeConfident?: boolean } | null = null
+  let provenanceOverlay: ProvenanceOverlay | null = null
+  /** The request survives rebuilds, like verticalOverlayOpts. */
+  let provenanceOverlayOn = false
+  /** `sources` of the last buildings reply (T-358); emptied by disable(). */
+  let provenanceSources: readonly ProvenanceSource[] = []
   let depthRange: DepthRange | null = null
   /** Reused per frame: the depth re-tune runs in the RAF and must not allocate. */
   const scratchCam = new THREE.Vector3()
@@ -867,6 +882,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     truncated: boolean
     overture: number
     fallback: boolean
+    /** The reply's provenance source table (provenance.ts). */
+    sources: ProvenanceSource[]
   } | null = null
   /** When getOsmContext may ask Overpass again over a cached tiles fallback (ms epoch). */
   let osmRetryAt = 0
@@ -1381,6 +1398,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       provider = null
       lastLayerOpts = null
       verticalOverlayOpts = null
+      provenanceOverlayOn = false
+      provenanceSources = []
+      clearProvenanceOverlay()
       depthRange = null
 
       restoreSnapshot()
@@ -1588,6 +1608,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (osmFeatures) void requestRebuild()
     },
 
+    getProvenanceSources() {
+      return provenanceSources
+    },
+    setProvenanceOverlay(on) {
+      provenanceOverlayOn = on
+      return applyProvenanceOverlay()
+    },
     setFeatureLayers(visible) {
       const before = wantedLayers()
       layerVisibility = { ...visible }
@@ -1865,7 +1892,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           osmCache = {
             key, features: reply.features, counts: reply.counts, hydro: reply.hydro,
             truncated: reply.truncated, overture: reply.overture, fallback: reply.fallback === true,
+            sources: reply.sources ?? [],
           }
+          provenanceSources = osmCache.sources
         }
         if (osmCache?.fallback) osmRetryAt = Date.now() + 60_000
       }
@@ -2352,6 +2381,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // layer would be a rude way to answer a question about data we hold.
     lastLayerOpts = prelude.opts
     if (verticalOverlayOpts) applyVerticalOverlay()
+    if (provenanceOverlayOn) applyProvenanceOverlay()
     fitShadowCamera()
     // A different scene deserves a fresh verdict: the old one described the
     // geometry just replaced. Resetting is also what lets adaptive quality take
@@ -2866,6 +2896,34 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * heights are guesses, but WHERE they are — which is what tells you a
    * district's guesses are all one unmapped interchange rather than scattered.
    */
+  function clearProvenanceOverlay(): void {
+    if (!provenanceOverlay) return
+    provenanceOverlay.object.removeFromParent()
+    disposeProvenanceOverlay(provenanceOverlay)
+    provenanceOverlay = null
+  }
+
+  /** Rebuild the provenance map from the features held; off frees its GPU memory. */
+  function applyProvenanceOverlay(): LegendEntry[] | null {
+    clearProvenanceOverlay()
+    if (!provenanceOverlayOn) return null
+    // D-354: off on the low-memory phone profile — a second copy of every
+    // outline is exactly what that budget cannot afford.
+    if (isLowMemoryDevice()) return null
+    const features = lastPrelude?.features ?? osmCache?.features
+    if (!geoRoot || !osmCache || !features || features.length === 0) return null
+    const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
+    if (!frame) return null
+    const built = buildProvenanceOverlay(features, osmCache.sources, {
+      groundZ: (nx, ny) => frame.groundZ(nx, ny),
+      liftZ: frame.mToN * 0.5,
+    })
+    if (!built) return null
+    provenanceOverlay = built
+    geoRoot.add(built.object)
+    return built.legend
+  }
+
   function setVerticalOverlay(opts: { includeConfident?: boolean } | null): string {
     verticalOverlayOpts = opts
     return applyVerticalOverlay()
@@ -3391,6 +3449,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       disposeVerticalOverlay(verticalOverlay)
       verticalOverlay = null
     }
+    clearProvenanceOverlay()
   }
 
   /** Re-extrude the cached features against the current ground. */
@@ -3468,7 +3527,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       truncated: reply.truncated,
       overture: reply.overture,
       fallback: reply.fallback === true,
+      sources: reply.sources ?? [],
     }
+    provenanceSources = osmCache.sources
     if (reply.features.length === 0) return { status: 'empty' }
 
     osmFeatures = districtFeatures()

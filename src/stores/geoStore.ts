@@ -16,6 +16,7 @@ import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from '../lib/geo/terrain-look'
 import type { FeatureKind } from '../lib/geo/osm-features'
 import type { FeatureLayerVisibility } from '../lib/geo/geo-system'
 import type { FrameVerdict, SceneReport } from '../lib/geo/scene-budget'
+import type { LegendEntry } from '../lib/geo/provenance-overlay'
 import type { BuildingDetail, ContextTone } from '../lib/geo/building-mesh'
 import { clampLookTuning, DEFAULT_LOOK_TUNING, type LookTuning } from '../lib/geo/map-look'
 import type { GeoPlacement, GeorefExtraction, MapMode, TerrainStatus, TerrainStyle, TerrainLook } from '../lib/geo/geo-types'
@@ -386,6 +387,10 @@ interface GeoStore {
   autoDowngradeBlocked: BuildingDetail[]
   /** The triangle budget was lifted for this session. */
   budgetLifted: boolean
+  /** Provenance map requested (session only, off by default — T-358). */
+  provenanceOverlay: boolean
+  /** What the provenance map drew, or null when off / unavailable (D-354). */
+  provenanceLegend: LegendEntry[] | null
   /**
    * While true a click on the surroundings strikes that feature out instead of
    * inspecting it. A MODE rather than a button on the inspector card, because
@@ -466,6 +471,7 @@ interface GeoStore {
   setAutoDowngrade: (d: { from: BuildingDetail; to: BuildingDetail } | null) => void
   blockAutoDowngrade: (level: BuildingDetail) => void
   setBudgetLifted: (v: boolean) => void
+  setProvenanceOverlay: (on: boolean, legend: LegendEntry[] | null) => void
   setHideMode: (v: boolean) => void
   /** Full reset on navigate-to-landing (parallels sceneStore.clearScene). */
   resetForScene: () => void
@@ -537,6 +543,8 @@ export const useGeoStore = create<GeoStore>()(
       autoDowngrade:  null,
       autoDowngradeBlocked: [],
       budgetLifted:   false,
+      provenanceOverlay: false,
+      provenanceLegend: null,
       hideMode:       false,
 
       startEnable: () => {
@@ -869,6 +877,9 @@ export const useGeoStore = create<GeoStore>()(
 
       setBudgetLifted: (v) =>
         set({ budgetLifted: v }, false, 'setBudgetLifted'),
+
+      setProvenanceOverlay: (on, legend) =>
+        set({ provenanceOverlay: on, provenanceLegend: on ? legend : null }, false, 'setProvenanceOverlay'),
 
       setHideMode: (v) =>
         set({ hideMode: v }, false, 'setHideMode'),
