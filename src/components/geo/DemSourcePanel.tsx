@@ -28,17 +28,29 @@ export interface DemSourcePanelProps {
   paidEnabled?: boolean
   /** Paid proxy URL (VITE_GEO_PAID_PROXY); without it Copernicus stays locked. */
   paidProxyUrl?: string | null
+  /**
+   * The RGB source the automatic (default) path actually used, e.g.
+   * 'icgc-met5' in Catalonia (geo-system getTerrainInfo().source).
+   */
+  defaultSourceId?: string | null
+  /** A rebuild for `value` is running: show a neutral loading state. */
+  loading?: boolean
 }
 
 const ACCEPT = '.tif,.tiff,.asc,image/tiff'
 
-function coverageText(meta: ElevationMeta, t: (k: string) => string): string {
+function coverageText(meta: ElevationMeta, t: (key: string, opts?: Record<string, unknown>) => string): string {
   if (meta.coverage === 'global') return t('dem.coverageGlobal')
   return meta.coverage.map((b) => `${b[0].toFixed(1)}…${b[2].toFixed(1)}°E, ${b[1].toFixed(1)}…${b[3].toFixed(1)}°N`).join(' · ')
 }
 
 export function DemSourcePanel(props: DemSourcePanelProps) {
-  const { t } = useTranslation('geo')
+  const { t: tTyped } = useTranslation('geo')
+  // Keys here are built at runtime (field/surface/label ids). Calling the
+  // resource-typed t() with template-literal keys crashes tsc's overload
+  // resolution ("No error for last overload signature"), so go through a
+  // plain string signature; geo-parity guards the keys exist.
+  const t = tTyped as unknown as (key: string, opts?: Record<string, unknown>) => string
   const fileInput = useRef<HTMLInputElement>(null)
   const paidEnabled = props.paidEnabled === true
   const proxy = props.paidProxyUrl ?? null
@@ -51,7 +63,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
     return byId
   }, [paidEnabled, proxy])
 
+  const autoId = props.defaultSourceId ?? DEM_IDS.terrarium
   const selectedId = props.value?.id ?? DEM_IDS.terrarium
+  const cardId = props.value ? selectedId : autoId
   const covers = (id: string): boolean => {
     const p = metas.get(id)
     if (!p || props.lat === null || props.lon === null) return true
@@ -72,7 +86,7 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   }
 
   const options: Array<{ id: string; label: string; locked?: boolean }> = [
-    { id: DEM_IDS.terrarium, label: t('dem.terrarium') },
+    { id: DEM_IDS.terrarium, label: t('dem.auto', { source: metas.get(autoId)?.meta.label ?? autoId }) },
     { id: DEM_IDS.ign, label: t('dem.ign') },
     { id: DEM_IDS.user, label: userFile ? t('dem.userNamed', { name: userFile.name }) : t('dem.user') },
   ]
@@ -80,13 +94,14 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
 
   // The card: the built relief's provenance when it belongs to this choice,
   // otherwise the source's static description.
-  const meta: ElevationMeta | null = metas.get(selectedId)?.meta
+  const meta: ElevationMeta | null = metas.get(cardId)?.meta
     ?? (selectedId === DEM_IDS.user ? {
       id: DEM_IDS.user, label: userFile?.name ?? t('dem.user'), resolutionM: 0, coverage: 'global', licence: t('dem.asSupplied'),
       attribution: t('dem.asSupplied'), verticalDatum: 'unknown', crs: 4326, date: '—', surface: 'mixed', tier: 'free', kind: 'dem-derived',
     } : null)
-  const prov = props.provenance ?? null
-  const fallback = prov !== null && prov.sourceId !== selectedId
+  const loading = props.loading === true
+  const prov = loading ? null : props.provenance ?? null
+  const fallback = prov !== null && prov.sourceId !== cardId
   const row = (k: string, v: string) => (
     <div className="flex justify-between gap-3 text-xs" key={k}>
       <dt className="text-[var(--text-muted,#8a93a0)]">{t(`dem.field.${k}`)}</dt>
@@ -128,8 +143,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
               {t(`dem.label.${label}`)}
             </span>
           </div>
+          {loading && <p className="text-xs mb-1" role="status" data-testid="dem-loading">{t('dem.loading', { source: meta.label })}</p>}
           {fallback && <p className="text-xs mb-1" data-testid="dem-fallback">{t('dem.fellBack', { source: prov!.sourceLabel })}</p>}
-          <dl className="flex flex-col gap-0.5">
+          {!loading && <dl className="flex flex-col gap-0.5">
             {row('resolution', `${(prov?.resolutionM ?? meta.resolutionM) > 0 ? (prov?.resolutionM ?? meta.resolutionM).toFixed(1) + ' m' : '—'}`)}
             {row('coverage', coverageText(meta, t))}
             {row('licence', prov?.licence ?? meta.licence)}
@@ -138,7 +154,7 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
             {row('crs', `EPSG:${prov?.crs ?? meta.crs}`)}
             {row('date', prov?.sourceDate ?? meta.date)}
             {row('surface', surfaceText(prov?.surface ?? meta.surface))}
-          </dl>
+          </dl>}
           {prov && prov.limitations.length > 0 && (
             <ul className="mt-1 text-[11px] list-disc pl-4" data-testid="dem-limitations">
               {prov.limitations.map((l) => <li key={l}>{l}</li>)}

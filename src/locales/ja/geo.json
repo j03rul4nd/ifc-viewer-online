@@ -499,6 +499,8 @@
       "official": "公式",
       "dem-derived": "DEM 由来",
       "simulated": "シミュレーション"
-    }
+    },
+    "auto": "自動：{{source}}",
+    "loading": "{{source}} を読み込み中…"
   }
 }
