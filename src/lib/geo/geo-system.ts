@@ -94,7 +94,8 @@ import {
   doubledBuildings, inBox, mergeDistrict, touchLru, type BlockId,
 } from './district-blocks'
 import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
-import type { BuildingsRequest, BuildingsResponse } from '../../workers/geo-buildings.worker'
+import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
+import { applyBuildingPatch, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
 import {
   composeGeoRootTransform, groundAnchorY, mapYawRad, normalizedToLatLon, northDirection, latLonToTile,
   latLonToNormalized, metresToNormalized, type LatLon,
@@ -129,6 +130,8 @@ const MAP_MAX_POLAR_RAD = maxPolarFor('surface')
 const SUBSURFACE_SWEEP_FRAMES = 10
 /** Client-side ceiling on a building query, longer than the worker's own. */
 const BUILDINGS_TIMEOUT_MS = 120_000
+/** How long a worker is kept for its late Catastro pass (its own budget is 20 s). */
+const LATE_CATASTRO_WAIT_MS = 25_000
 
 /**
  * Cache key for one Overpass query. Four decimals is ~11 m — far finer than the
@@ -1408,6 +1411,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       verticalOverlayOpts = null
       provenanceOverlayOn = false
       provenanceSources = []
+      dropLateCatastro()
       seededTreePoints = []
       provenanceLegendNow = null
       clearProvenanceOverlay()
@@ -1898,7 +1902,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           halfSizeM: BUILDINGS_HALF_SIZE_M,
           forceFallback: devForceFallback(),
           modelPlan: modelPlanPolygons().map((poly) => poly.map((p) => ({ x: p.x, y: p.y }))),
-        })
+        }, key)
         if (!geoRoot || !placement) return null
         if (reply.type === 'error') {
           if (!retry) throw new Error(reply.message)
@@ -3539,7 +3543,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         modelPlan: modelPlanPolygons().map(
           (poly) => poly.map((p) => ({ x: p.x, y: p.y })),
         ),
-      })
+      }, key)
     } catch (e) {
       return { status: 'error', message: e instanceof Error ? e.message : String(e) }
     }
@@ -3580,22 +3584,105 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     emitReport()
   }
 
-  function runBuildingsWorker(message: BuildingsRequest): Promise<BuildingsResponse> {
+  // ── Late Catastro pass (T-355c) ─────────────────────────────────────────────
+  // The worker sends the scene without Catastro when it misses the grace
+  // window, then a `catastro-update` with only the buildings it changed. The
+  // worker stays alive for that one message; anything that changes the area or
+  // unmounts the map drops it (and terminates the worker).
+
+  /** The worker still owed a late Catastro pass, and what it was asked for. */
+  let lateCatastro: { worker: Worker; id: string; key: string; timer: ReturnType<typeof setTimeout> } | null = null
+
+  function dropLateCatastro(): void {
+    if (!lateCatastro) return
+    clearTimeout(lateCatastro.timer)
+    lateCatastro.worker.terminate()
+    lateCatastro = null
+  }
+
+  function onLateCatastro(update: CatastroUpdate): void {
+    const late = lateCatastro
+    const current = placement ? osmCacheKey(placement.lat, placement.lon) : null
+    const ok = !!late && lateUpdateApplies(update, {
+      requestId: late.id, requestKey: late.key, currentKey: current, mounted: geoRoot !== null,
+    }) && osmCache?.key === late.key
+    dropLateCatastro()
+    if (!ok || !osmCache) return
+    const changed = update.upsert.length > 0 || update.removed.length > 0
+    osmCache = {
+      ...osmCache,
+      features: changed ? applyBuildingPatch(osmCache.features, update) : osmCache.features,
+      counts: update.counts,
+      overture: update.overture,
+      sources: update.sources,
+    }
+    provenanceSources = osmCache.sources
+    if (!changed || !buildingsEnabled || !osmFeatures || !geoRoot) return
+    osmFeatures = districtFeatures()
+    patchBuildingsLayer(update)
+  }
+
+  /**
+   * Swap the changed buildings into the standing scene: only the building
+   * layer is rebuilt (sliced, under the device budget, the old mesh disposed
+   * by commitPhase), against the prelude already solved. A prelude that
+   * cannot be patched (none yet, Shanghai park detail, a full build already
+   * owed) falls back to the normal full rebuild.
+   */
+  function patchBuildingsLayer(update: CatastroUpdate): void {
+    const prelude = lastPrelude
+    if (!prelude || prelude.parkDetails || fullBuildPending || buildDebounce !== null) {
+      void requestRebuild()
+      return
+    }
+    const present = new Set(prelude.features.map((f) => f.id))
+    const suppress = suppressContext ? modelSuppressor() : null
+    const admitted = update.upsert.filter((f) => present.has(f.id)
+      || (!hiddenFeatureIds.has(f.id) && !(suppress && suppress(f))))
+    prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed: update.removed })
+    void requestPartial(['building'])
+  }
+
+  function runBuildingsWorker(message: BuildingsRequest, lateKey?: string): Promise<BuildingsResponse> {
     return new Promise<BuildingsResponse>((resolve, reject) => {
       const worker = new Worker(
         new URL('../../workers/geo-buildings.worker.ts', import.meta.url),
         { type: 'module' },
       )
+      let answered = false
       const finish = (fn: () => void): void => { clearTimeout(timer); fn(); worker.terminate() }
       const timer = setTimeout(
         () => finish(() => reject(new Error('buildings request timed out'))),
         BUILDINGS_TIMEOUT_MS,
       )
-      worker.onmessage = (e: MessageEvent<BuildingsResponse>): void => {
-        if (!e.data || e.data.id !== message.id) return
+      worker.onmessage = (ev: MessageEvent<BuildingsWorkerMessage>): void => {
+        const data = ev.data
+        if (!data || data.id !== message.id) return
+        if (data.type === 'catastro-update') {
+          if (answered) onLateCatastro(data)
+          return
+        }
+        const e = { data }
+        if (answered) return
+        answered = true
+        if (e.data.type === 'done' && e.data.catastroPending && lateKey !== undefined && geoRoot) {
+          // Keep this worker for the late pass; a newer one supersedes it.
+          clearTimeout(timer)
+          dropLateCatastro()
+          lateCatastro = {
+            worker, id: message.id, key: lateKey,
+            timer: setTimeout(dropLateCatastro, LATE_CATASTRO_WAIT_MS),
+          }
+          resolve(e.data)
+          return
+        }
         finish(() => resolve(e.data))
       }
-      worker.onerror = (e): void => finish(() => reject(new Error(e.message || 'buildings worker error')))
+      worker.onerror = (e): void => {
+        // After the reply only the late pass can fail: the scene stands without it.
+        if (answered) { if (lateCatastro?.worker === worker) dropLateCatastro(); return }
+        finish(() => reject(new Error(e.message || 'buildings worker error')))
+      }
       worker.postMessage(message)
     })
   }

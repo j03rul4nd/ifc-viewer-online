@@ -30,6 +30,7 @@ import {
 import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/geo/catastro-buildings'
 import { fetchCatastroBuildings } from '../lib/geo/catastro-source'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
+import { diffBuildingFeatures, type CatastroUpdate } from '../lib/geo/catastro-late'
 import type { SourceIndex } from '../lib/geo/building-conflation'
 import { parseOsmFeatures, buildFeaturesQuery, countByKind, type OsmFeature, type FeatureKind } from '../lib/geo/osm-features'
 import { extractHydrology, type Hydrology } from '../lib/geo/osm-hydro'
@@ -103,8 +104,16 @@ export type BuildingsResponse =
        * Overpass, OSM API, OpenMapTiles or Overture.
        */
       sources: ProvenanceSource[]
+      /**
+       * Catastro was still on its way when this reply left: a
+       * `catastro-update` with the same id follows (possibly empty).
+       */
+      catastroPending?: boolean
     }
   | { type: 'error'; id: string; message: string }
+
+/** Everything the worker posts: the reply, then possibly a late Catastro pass. */
+export type BuildingsWorkerMessage = BuildingsResponse | CatastroUpdate
 
 self.onmessage = (e: MessageEvent<BuildingsRequest>): void => {
   const msg = e.data
@@ -166,50 +175,84 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     // building that arrived from Overpass. A second parallel path would have to
     // re-derive all of it and would drift the first time one side changed.
     const ovt = await overtureExtras(bbox, elements, req.modelPlan ?? [])
-    let extra: PseudoWay[] = ovt.ways
 
     // Catastro (Spain): fused with OSM and Overture building by building.
-    const catastro = await within(catastroPromise, CATASTRO_GRACE_MS) ?? []
+    // It gets a short grace after OSM; what arrives later is sent as a second
+    // reply with only the buildings it changed (T-355c).
+    let catastroSettled = false
+    const catastroDone = catastroPromise.then(
+      (v) => { catastroSettled = true; return v },
+      () => { catastroSettled = true; return [] as CatastroBuilding[] },
+    )
+    const catastro = await within(catastroDone, CATASTRO_GRACE_MS) ?? []
+    const pending = !catastroSettled
+    // ONE table for both passes: indices of the first reply stay valid, the
+    // late pass only appends Catastro.
     const table = createProvenanceTable()
-    let fusionProv: Map<string, FeatureProvenance> | null = null
-    let catastroStats: { added: number; fused: number } | undefined
-    if (catastro.length > 0 && Array.isArray(elements)) {
-      const now = new Date().toISOString()
-      const sources: SourceIndex = {
-        osm: table.indexOf(osmSource(branch, now)),
-        catastro: table.indexOf(catastroSource(now)),
-        overture: table.indexOf(overtureSource(ovt.release, now)),
+    const overtureBase = ovt.ways
+    const plan = req.modelPlan ?? []
+
+    const assemble = (cat: CatastroBuilding[]): {
+      features: OsmFeature[]; extra: PseudoWay[]; stats?: { added: number; fused: number }
+    } => {
+      let extra: PseudoWay[] = overtureBase
+      let fusionProv: Map<string, FeatureProvenance> | null = null
+      let stats: { added: number; fused: number } | undefined
+      if (cat.length > 0 && Array.isArray(elements)) {
+        const now = new Date().toISOString()
+        const sources: SourceIndex = {
+          osm: table.indexOf(osmSource(branch, now)),
+          catastro: table.indexOf(catastroSource(now)),
+          overture: table.indexOf(overtureSource(ovt.release, now)),
+        }
+        const fused = fuseCatastro({
+          elements, overture: overtureBase, catastro: cat, sources,
+          // The IFC replaces: a Catastro-only footprint touching the model's plan
+          // is refused, like an Overture one (createSuppressor still runs later).
+          keep: (ring) => clearsModelPlan({ id: '', ring: [...ring] }, plan, toPlanar),
+        })
+        extra = fused.extra
+        fusionProv = fused.prov
+        stats = { added: fused.catastroOnly, fused: fused.catastroFused }
       }
-      const plan = req.modelPlan ?? []
-      const fused = fuseCatastro({
-        elements, overture: extra, catastro, sources,
-        // The IFC replaces: a Catastro-only footprint touching the model's plan
-        // is refused, like an Overture one (createSuppressor still runs later).
-        keep: (ring) => clearsModelPlan({ id: '', ring: [...ring] }, plan, toPlanar),
-      })
-      extra = fused.extra
-      fusionProv = fused.prov
-      catastroStats = { added: fused.catastroOnly, fused: fused.catastroFused }
+      const merged = extra.length > 0 && Array.isArray(elements)
+        ? { ...(json as object), elements: [...elements, ...extra] }
+        : json
+      const features = parseOsmFeatures(merged, { bbox, table, base: branch })
+      if (fusionProv) applyFusionProvenance(features, fusionProv)
+      return { features, extra, stats }
     }
 
-    const merged = extra.length > 0 && Array.isArray(elements)
-      ? { ...(json as object), elements: [...elements, ...extra] }
-      : json
-
-    const features = parseOsmFeatures(merged, { bbox, table, base: branch })
-    if (fusionProv) applyFusionProvenance(features, fusionProv)
+    const first = assemble(catastro)
     post({
       type: 'done',
       id: req.id,
-      features,
-      counts: countByKind(features),
+      features: first.features,
+      counts: countByKind(first.features),
       hydro: extractHydrology(json),
-      overture: extra.filter((w) => w.id.startsWith('ovt-')).length,
-      catastro: catastroStats,
+      overture: first.extra.filter((w) => w.id.startsWith('ovt-')).length,
+      catastro: first.stats,
       fallback,
       sources: table.sources,
       // Hitting the element cap means the view is showing a partial picture.
       truncated: !fallback && Array.isArray(elements) && elements.length >= MAX_ELEMENTS,
+      catastroPending: pending || undefined,
+    })
+    if (!pending) return
+
+    const late = await catastroDone
+    const second = late.length > 0 ? assemble(late) : null
+    const patch = second ? diffBuildingFeatures(first.features, second.features) : { upsert: [], removed: [] }
+    const final = second ?? first
+    post({
+      type: 'catastro-update',
+      id: req.id,
+      upsert: patch.upsert,
+      removed: patch.removed,
+      sources: table.sources,
+      counts: countByKind(final.features),
+      overture: final.extra.filter((w) => w.id.startsWith('ovt-')).length,
+      catastro: second?.stats ?? { added: 0, fused: 0 },
     })
   } catch (err) {
     post({
@@ -407,6 +450,6 @@ function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
   })
 }
 
-function post(msg: BuildingsResponse): void {
+function post(msg: BuildingsWorkerMessage): void {
   self.postMessage(msg)
 }
