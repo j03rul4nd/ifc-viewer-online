@@ -10,8 +10,8 @@
 //   pvgis.json        — PVGIS printhorizon + PVcalc (flat roof, with/without
 //                       horizon) per site, and for the relief sites a compact
 //                       hourly seriescalc year (horizontal plane).
-//   dem-horizon.json  — Terrarium DEMs around each site: 40 km at 150 m (far)
-//                       and 6 km at 30 m (near), Int16 metres, delta + deflate + base64.
+//   dem-horizon.json  — Terrarium DEMs around each site: 30 km at 300 m (far)
+//                       and 3 km at 30 m (near), Int16 metres, delta + deflate + base64.
 //
 // Only coordinates are sent (public places, no personal data).
 // PVGIS © European Union, 2001-2026. Terrain: Mapzen terrarium tiles via AWS
@@ -27,15 +27,15 @@ const PVGIS = 'https://re.jrc.ec.europa.eu/api/v5_3'
 const TERRARIUM = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'
 // Two grids per site: a wide coarse one for the far horizon and a fine one
 // close in, where a slope a few hundred metres off decides a valley's horizon.
-const GRIDS = { far: { zoom: 10, halfM: 20000, cellM: 150 }, near: { zoom: 12, halfM: 3000, cellM: 30 } }
+const GRIDS = { far: { zoom: 9, halfM: 15000, cellM: 300 }, near: { zoom: 12, halfM: 1500, cellM: 30 } }
 const SERIES_YEAR = 2020
 
 const SITES = [
   { id: 'madrid', label: 'Madrid (flat control)', lat: 40.4168, lon: -3.7038, series: true },
   { id: 'orgiva', label: 'Órgiva, Guadalfeo valley (Sierra Nevada foothill, Granada)', lat: 36.899, lon: -3.424, series: true },
   { id: 'benasque', label: 'Benasque, Ésera valley (Pyrenees)', lat: 42.605, lon: 0.523, series: true },
-  { id: 'bilbao', label: 'Bilbao (Nervión valley)', lat: 43.263, lon: -2.935, series: false },
-  { id: 'valencia', label: 'Valencia (coastal plain)', lat: 39.47, lon: -0.376, series: false },
+  { id: 'bilbao', label: 'Bilbao (Nervión valley)', lat: 43.263, lon: -2.935, series: false, near: false },
+  { id: 'valencia', label: 'Valencia (coastal plain)', lat: 39.47, lon: -0.376, series: false, near: false },
 ]
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -69,7 +69,7 @@ async function pvgisSite(s) {
     id: s.id, label: s.label, lat: s.lat, lon: s.lon,
     elevationM: hz.inputs.location.elevation,
     horizon,
-    pvcalc: { noHorizon: await pv(0), withHorizon: await pv(1) },
+    pvcalc: { noHorizon: { Hy: (await pv(0)).Hy }, withHorizon: { Hy: (await pv(1)).Hy } },
   }
   if (s.series) {
     const ser = async (h) => (await getJson(`${PVGIS}/seriescalc?${q}&startyear=${SERIES_YEAR}&endyear=${SERIES_YEAR}&components=1&usehorizon=${h}`)).outputs.hourly
@@ -85,7 +85,14 @@ async function pvgisSite(s) {
       gb.push(Math.round(h0[i]['Gb(i)'])); gd.push(Math.round(h0[i]['Gd(i)']))
       gbH.push(Math.round(h1[i]['Gb(i)'])); gdH.push(Math.round(h1[i]['Gd(i)']))
     }
-    out.series = { year: SERIES_YEAR, plane: 'horizontal', note: 'Hours with H_sun > 0; t = minutes since Jan 1 00:00 UTC; W/m², rounded', t, gb, gd, gbH, gdH }
+    // Compact: five Int16 rows (t as hour deltas, minutes since the previous
+    // sample; the rest W/m²), concatenated, deflated, base64.
+    const n = t.length, pack = new Int16Array(n * 5)
+    for (let i = 0; i < n; i++) {
+      pack[i] = i ? t[i] - t[i - 1] : t[0]
+      pack[n + i] = gb[i]; pack[2 * n + i] = gd[i]; pack[3 * n + i] = gbH[i]; pack[4 * n + i] = gdH[i]
+    }
+    out.series = { year: SERIES_YEAR, plane: 'horizontal', n, encoding: 'int16-le rows [dt min since Jan 1 UTC, Gb, Gd, Gb with horizon, Gd with horizon] deflate base64; hours with H_sun > 0', z: deflateSync(Buffer.from(pack.buffer), { level: 9 }).toString('base64') }
   }
   return out
 }
@@ -171,7 +178,8 @@ const pv = [], dem = {}
 for (const s of SITES) {
   process.stdout.write(`${s.id}… `)
   pv.push(await pvgisSite(s))
-  dem[s.id] = { far: await demGrid(s, GRIDS.far), near: await demGrid(s, GRIDS.near) }
+  // The fine grid only where a steep valley needs it (fixture size).
+  dem[s.id] = { far: await demGrid(s, GRIDS.far), ...(s.near === false ? {} : { near: await demGrid(s, GRIDS.near) }) }
   console.log('ok')
 }
 writeFileSync(join(OUT, 'pvgis.json'), JSON.stringify({
@@ -181,7 +189,7 @@ writeFileSync(join(OUT, 'pvgis.json'), JSON.stringify({
   sites: pv,
 }))
 writeFileSync(join(OUT, 'dem-horizon.json'), JSON.stringify({
-  capturedAt, source: 'Terrarium z10 → 150 m (far, 40 km), z12 → 30 m (near, 6 km), bilinear',
+  capturedAt, source: 'Terrarium z9 → 300 m (far, 30 km), z12 → 30 m (near, 3 km), bilinear',
   attribution: 'Terrain: Mapzen terrarium tiles via AWS Open Data (SRTM, USGS, ETOPO1 and others)',
   sites: dem,
 }))

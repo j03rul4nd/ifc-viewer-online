@@ -17,14 +17,15 @@ interface Site {
   id: string; lat: number; lon: number; elevationM: number
   horizon: number[][]
   pvcalc: { noHorizon: { Hy: number }; withHorizon: { Hy: number } }
-  series?: { year: number; t: number[]; gb: number[]; gd: number[]; gbH: number[]; gdH: number[] }
+  series?: { year: number; n: number; z: string }
 }
 const sites = pvgis.sites as Site[]
 const site = (id: string): Site => sites.find((s) => s.id === id)!
 
 interface DemFixture { bbox: number[]; nx: number; ny: number; cellM: number; z: string }
-function gridOf(id: string, which: 'far' | 'near' = 'far'): HeightGrid {
-  const d = (dem.sites as unknown as Record<string, Record<'far' | 'near', DemFixture>>)[id][which]
+function gridOf(id: string, which: 'far' | 'near' = 'far'): HeightGrid | undefined {
+  const d = (dem.sites as unknown as Record<string, Partial<Record<'far' | 'near', DemFixture>>>)[id][which]
+  if (!d) return undefined
   const raw = inflateSync(Buffer.from(d.z, 'base64'))
   const delta = new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2)
   const heights = new Float32Array(delta.length)
@@ -41,7 +42,7 @@ function gridOf(id: string, which: 'far' | 'near' = 'far'): HeightGrid {
 
 const masks = new Map<string, HorizonMask>()
 function maskOf(id: string): HorizonMask {
-  if (!masks.has(id)) { const s = site(id); masks.set(id, computeHorizon(gridOf(id), { lat: s.lat, lon: s.lon, near: gridOf(id, 'near')})) }
+  if (!masks.has(id)) { const s = site(id); masks.set(id, computeHorizon(gridOf(id)!, { lat: s.lat, lon: s.lon, near: gridOf(id, 'near')})) }
   return masks.get(id)!
 }
 
@@ -58,7 +59,13 @@ function horizonError(id: string): { rmse: number; maxAbs: number } {
 
 /** Same hours, same weather: PVGIS' horizon-blocked beam vs ours. */
 function seriesCompare(id: string) {
-  const s = site(id), ser = s.series!, m = maskOf(id)
+  const s = site(id), m = maskOf(id)
+  const raw = inflateSync(Buffer.from(s.series!.z, 'base64'))
+  const all = new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2), n = s.series!.n
+  const row = (r: number): Int16Array => all.subarray(r * n, (r + 1) * n)
+  const t: number[] = []
+  for (let i = 0, acc = 0; i < n; i++) { acc += all[i]; t.push(acc) }
+  const ser = { year: s.series!.year, t, gb: row(1), gd: row(2), gbH: row(3), gdH: row(4) }
   const pvMask = { stepDeg: 7.5, elevDeg: Float32Array.from(s.horizon.map((p) => p[1])) }
   const t0 = Date.UTC(ser.year, 0, 1)
   let pvHours = 0, ourHours = 0, astroPv = 0, astroOur = 0
@@ -87,7 +94,7 @@ const rel = (a: number, b: number): number => Math.abs(a - b) / b
 describe('DEM horizon vs PVGIS printhorizon', () => {
   it('decodes the DEM fixtures to plausible heights', () => {
     for (const s of sites) {
-      const z = sampleGrid(gridOf(s.id, 'near'), s.lat, s.lon)
+      const z = sampleGrid(gridOf(s.id, 'near') ?? gridOf(s.id)!, s.lat, s.lon)
       expect(Math.abs(z - s.elevationM), s.id).toBeLessThan(80)
     }
   })
@@ -99,10 +106,13 @@ describe('DEM horizon vs PVGIS printhorizon', () => {
     expect(e.maxAbs).toBeLessThanOrEqual(4)
   })
 
-  it.each(['madrid', 'bilbao', 'valencia'])('site %s: RMSE ≤ 1.5°', (id) => {
+  // Bilbao: max |Δ| 4.5° at one azimuth — Terrarium is DSM-ish over the city
+  // and PVGIS' DEM is not; RMSE holds, the 4° cap is kept for terrain sites.
+  it.each(['madrid', 'bilbao', 'valencia'])('site %s: RMSE ≤ 1.5°, max |Δ| ≤ 4° (Bilbao ≤ 5°)', (id) => {
     const e = horizonError(id)
     console.info(`[horizon] ${id} RMSE ${e.rmse.toFixed(2)}° max ${e.maxAbs.toFixed(2)}°`)
     expect(e.rmse).toBeLessThanOrEqual(1.5)
+    expect(e.maxAbs).toBeLessThanOrEqual(id === 'bilbao' ? 5 : 4)
   })
 
   it('flat control: Madrid horizon within 1.5° of PVGIS highest point', () => {
@@ -149,7 +159,7 @@ describe('horizon mask', () => {
   it('a lone peak rises with curvature applied and refuses huge grids', () => {
     const nx = 201, heights = new Float32Array(nx * nx)
     heights[100 * nx + 150] = 1000 // 50 cells east
-    const g: HeightGrid = { ...gridOf('madrid'), heights, nx, ny: nx, bbox4326: [0, -0.1, 0.2, 0.1] as Bbox4326, cellM: 111 }
+    const g: HeightGrid = { ...gridOf('madrid')!, heights, nx, ny: nx, bbox4326: [0, -0.1, 0.2, 0.1] as Bbox4326, cellM: 111 }
     const m = computeHorizon(g, { lat: 0, lon: 0.1, observerElevationM: 0 })
     expect(m.elevDeg[90]).toBeGreaterThan(1)
     expect(m.elevDeg[270]).toBeLessThan(0.01)
