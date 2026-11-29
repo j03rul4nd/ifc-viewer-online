@@ -499,6 +499,8 @@
       "official": "官方",
       "dem-derived": "DEM 推导",
       "simulated": "模拟"
-    }
+    },
+    "auto": "自动：{{source}}",
+    "loading": "正在加载 {{source}}…"
   }
 }
