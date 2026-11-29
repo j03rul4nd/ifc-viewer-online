@@ -92,6 +92,7 @@ export function classOfHeight(h: HeightSource | undefined): ProvenanceClass {
     case 'overture':
     case 'openmaptiles':
       return 'observed'
+    case 'catastro':
     case 'fabric':
     case 'rule':
       return 'attribute-derived'

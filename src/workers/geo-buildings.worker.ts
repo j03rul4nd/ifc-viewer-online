@@ -24,7 +24,13 @@ import {
   type OvertureExtract, type OvertureFootprint, fuseOvertureAttributes, overtureFootprintTags,
 } from '../lib/geo/overture-footprints'
 import { latLonToNormalized } from '../lib/geo/geo-math'
-import { createProvenanceTable, type OsmBranch, type ProvenanceSource } from '../lib/geo/provenance'
+import {
+  createProvenanceTable, osmSource, overtureSource, type FeatureProvenance, type OsmBranch, type ProvenanceSource,
+} from '../lib/geo/provenance'
+import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/geo/catastro-buildings'
+import { fetchCatastroBuildings } from '../lib/geo/catastro-source'
+import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
+import type { SourceIndex } from '../lib/geo/building-conflation'
 import { parseOsmFeatures, buildFeaturesQuery, countByKind, type OsmFeature, type FeatureKind } from '../lib/geo/osm-features'
 import { extractHydrology, type Hydrology } from '../lib/geo/osm-hydro'
 
@@ -39,6 +45,14 @@ const OSM_API_TIMEOUT_MS = 45_000
  * Raised from the buildings-only era because ONE query now serves every layer.
  */
 const MAX_ELEMENTS = 6000
+/**
+ * Catastro's own budget. The download starts with Overpass and runs beside it
+ * for up to CATASTRO_BUDGET_MS (tiles that finish are cached for next time),
+ * but once OSM is ready the scene waits at most CATASTRO_GRACE_MS more: a slow
+ * cadastre never delays the first scene, it just arrives on the next visit.
+ */
+const CATASTRO_BUDGET_MS = 20_000
+const CATASTRO_GRACE_MS = 1_500
 
 /** A model's plan as it survives a structured clone into the worker. */
 export type PlanPolygon = ReadonlyArray<{ x: number; y: number }>
@@ -75,6 +89,8 @@ export type BuildingsResponse =
       truncated: boolean
       /** Footprints added from the shipped Overture extract. Drives attribution. */
       overture: number
+      /** Catastro buildings used: added as their own footprint + fused into another. */
+      catastro?: { added: number; fused: number }
       /**
        * True when Overpass failed and the city was rebuilt from the basemap's
        * OpenMapTiles vector tiles instead (omt-fallback.ts). Drives the panel
@@ -98,6 +114,10 @@ self.onmessage = (e: MessageEvent<BuildingsRequest>): void => {
 async function handleFetch(req: BuildingsRequest): Promise<void> {
   try {
     const bbox = bboxAround(req.lat, req.lon, req.halfSizeM)
+    const catBox: [number, number, number, number] = [bbox.west, bbox.south, bbox.east, bbox.north]
+    const catastroPromise: Promise<CatastroBuilding[]> = catastroCovers(catBox)
+      ? fetchCatastroBuildings(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS })
+      : Promise.resolve([])
     const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, MAX_ELEMENTS)
 
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM)
@@ -145,20 +165,47 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     // grain, the audit's estimated count — then treats them exactly like a
     // building that arrived from Overpass. A second parallel path would have to
     // re-derive all of it and would drift the first time one side changed.
-    const extra = await overtureExtras(bbox, elements, req.modelPlan ?? [])
+    const ovt = await overtureExtras(bbox, elements, req.modelPlan ?? [])
+    let extra: PseudoWay[] = ovt.ways
+
+    // Catastro (Spain): fused with OSM and Overture building by building.
+    const catastro = await within(catastroPromise, CATASTRO_GRACE_MS) ?? []
+    const table = createProvenanceTable()
+    let fusionProv: Map<string, FeatureProvenance> | null = null
+    let catastroStats: { added: number; fused: number } | undefined
+    if (catastro.length > 0 && Array.isArray(elements)) {
+      const now = new Date().toISOString()
+      const sources: SourceIndex = {
+        osm: table.indexOf(osmSource(branch, now)),
+        catastro: table.indexOf(catastroSource(now)),
+        overture: table.indexOf(overtureSource(ovt.release, now)),
+      }
+      const plan = req.modelPlan ?? []
+      const fused = fuseCatastro({
+        elements, overture: extra, catastro, sources,
+        // The IFC replaces: a Catastro-only footprint touching the model's plan
+        // is refused, like an Overture one (createSuppressor still runs later).
+        keep: (ring) => clearsModelPlan({ id: '', ring: [...ring] }, plan, toPlanar),
+      })
+      extra = fused.extra
+      fusionProv = fused.prov
+      catastroStats = { added: fused.catastroOnly, fused: fused.catastroFused }
+    }
+
     const merged = extra.length > 0 && Array.isArray(elements)
       ? { ...(json as object), elements: [...elements, ...extra] }
       : json
 
-    const table = createProvenanceTable()
     const features = parseOsmFeatures(merged, { bbox, table, base: branch })
+    if (fusionProv) applyFusionProvenance(features, fusionProv)
     post({
       type: 'done',
       id: req.id,
       features,
       counts: countByKind(features),
       hydro: extractHydrology(json),
-      overture: extra.length,
+      overture: extra.filter((w) => w.id.startsWith('ovt-')).length,
+      catastro: catastroStats,
       fallback,
       sources: table.sources,
       // Hitting the element cap means the view is showing a partial picture.
@@ -261,21 +308,21 @@ async function overtureExtras(
   site: { south: number; west: number; north: number; east: number },
   elements: readonly unknown[] | undefined,
   modelPlan: readonly PlanPolygon[],
-): Promise<PseudoOverpassWay[]> {
+): Promise<{ ways: PseudoOverpassWay[]; release?: string }> {
   try {
     const idx = await fetchJsonWithin<OvertureIndex>(OVERTURE_INDEX, OVERTURE_TIMEOUT_MS)
-    if (!idx) return []
+    if (!idx) return { ways: [] }
     // EVERY district the site's box reaches, not just the one under the model:
     // from Lujiazui the Bund across the river is in view, and with one
     // district it stood there as the gaps OSM leaves.
     const districts = districtsTouching(idx.districts ?? [], site)
-    if (districts.length === 0) return []
+    if (districts.length === 0) return { ways: [] }
 
     const parts = await Promise.all(districts.map((d) => fetchJsonWithin<OvertureExtract>(
       `/geo/overture/${encodeURIComponent(d.slug!)}.json`, OVERTURE_TIMEOUT_MS,
     )))
     const data = mergeExtracts(parts)
-    if (!data) return []
+    if (!data) return { ways: [] }
 
     // FUSION, field by field, by OSM id. Overture records which OSM element a
     // building's geometry came from, so its enrichment lands on that exact
@@ -290,7 +337,7 @@ async function overtureExtras(
         if (enrichment) fuseOvertureAttributes(el.tags, enrichment, data.release)
       }
     }
-    if (data.footprints.length === 0) return []
+    if (data.footprints.length === 0) return { ways: [], release: data.release }
 
     // Compare against what OSM already gave us for this same bbox.
     const osmRings: Array<{ ring: Array<{ lat: number; lon: number }> }> = []
@@ -329,12 +376,7 @@ async function overtureExtras(
     // every rebuild. Closing it properly means carrying the source on the
     // feature so the same rebuild can re-filter, which is a wider change than
     // the regression in front of me warrants.
-    const toPlanar = (p: { lat: number; lon: number }): { x: number; y: number } => {
-      const n = latLonToNormalized(p.lat, p.lon)
-      return { x: n.nx, y: n.ny }
-    }
-
-    return newFootprints(data.footprints, osmRings)
+    const ways = newFootprints(data.footprints, osmRings)
       .filter((f) => clearsModelPlan(f, modelPlan, toPlanar))
       .map((f: OvertureFootprint): PseudoOverpassWay => ({
       type: 'way',
@@ -346,9 +388,23 @@ async function overtureExtras(
       tags: { ...overtureFootprintTags(f, data.release), [DATA_SOURCE_TAG]: 'overture' },
       geometry: f.ring,
     }))
+    return { ways, release: data.release }
   } catch {
-    return []
+    return { ways: [] }
   }
+}
+
+function toPlanar(p: { lat: number; lon: number }): { x: number; y: number } {
+  const n = latLonToNormalized(p.lat, p.lon)
+  return { x: n.nx, y: n.ny }
+}
+
+/** `p`'s value if it settles within `ms`, else null (p keeps running). */
+function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve(null), ms)
+    p.then((v) => { clearTimeout(t); resolve(v) }, () => { clearTimeout(t); resolve(null) })
+  })
 }
 
 function post(msg: BuildingsResponse): void {

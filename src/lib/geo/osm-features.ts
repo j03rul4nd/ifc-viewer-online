@@ -26,6 +26,7 @@ import {
   type FeatureProvenance, type OsmBranch, type ProvenanceClass, type ProvenanceTable,
 } from './provenance'
 import { HEIGHT_SOURCE_TAG, OVERTURE_RELEASE_TAG } from './overture-footprints'
+import { catastroSource } from './catastro-buildings'
 import {
   treeShape, greenTone, greenRoughness, bareTone, bareRoughness, type TreeShape,
 } from './feature-variation'
@@ -1684,10 +1685,15 @@ export function provenanceOfTags(
   const feed = tags[DATA_SOURCE_TAG]
   const s = feed === 'overture'
     ? table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt))
-    : table.indexOf(osmSource(feed === 'openmaptiles' ? 'omt' : base, retrievedAt))
+    : feed === 'catastro'
+      ? table.indexOf(catastroSource(retrievedAt))
+      : table.indexOf(osmSource(feed === 'openmaptiles' ? 'omt' : base, retrievedAt))
   const prov: FeatureProvenance = { s, cls: 'observed' }
   if (tags[HEIGHT_SOURCE_TAG] === 'overture' && feed !== 'overture') {
     prov.attrs = { height: table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt)) }
+  } else if (tags[HEIGHT_SOURCE_TAG] === 'catastro') {
+    prov.attrs = { height: table.indexOf(catastroSource(retrievedAt)) }
+    prov.cls = 'attribute-derived'
   }
   return prov
 }
