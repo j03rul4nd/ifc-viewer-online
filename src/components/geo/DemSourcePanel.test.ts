@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
-import { act } from 'react'
+import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { DemSourcePanel, type DemSourcePanelProps } from './DemSourcePanel'
 import type { Provenance } from '../../lib/geo/elevation/types'
@@ -15,7 +15,7 @@ function mount(p: Partial<DemSourcePanelProps> = {}) {
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
-  act(() => root!.render(<DemSourcePanel lat={40.42} lon={-3.7} value={null} onChange={onChange} {...p} />))
+  act(() => root!.render(createElement(DemSourcePanel, { lat: 40.42, lon: -3.7, value: null, onChange, ...p })))
   const q = (s: string) => host!.querySelector(s)
   const radio = (id: string) => q(`input[value="${id}"]`) as HTMLInputElement | null
   return { onChange, q, radio, host: host! }
@@ -56,7 +56,7 @@ describe('DemSourcePanel', () => {
     const { radio, onChange } = mount({ value: { id: 'ign-mdt' } })
     act(() => radio('terrarium')!.click())
     expect(onChange).toHaveBeenLastCalledWith(null)
-    act(() => root!.render(<DemSourcePanel lat={40.42} lon={-3.7} value={null} onChange={onChange} />))
+    act(() => root!.render(createElement(DemSourcePanel, { lat: 40.42, lon: -3.7, value: null, onChange })))
     act(() => radio('ign-mdt')!.click())
     expect(onChange).toHaveBeenLastCalledWith({ id: 'ign-mdt', params: {} })
   })
@@ -78,7 +78,7 @@ describe('DemSourcePanel', () => {
     }
     const terrDatum = field('datum')
     const terrCrs = field('crs')
-    act(() => root!.render(<DemSourcePanel lat={40.42} lon={-3.7} value={{ id: 'ign-mdt' }} provenance={MADRID_IGN} onChange={t.onChange} />))
+    act(() => root!.render(createElement(DemSourcePanel, { lat: 40.42, lon: -3.7, value: { id: 'ign-mdt' }, provenance: MADRID_IGN, onChange: t.onChange })))
     expect(t.q('[data-testid="dem-ficha-source"]')!.textContent).toBe('IGN MDT (Spain)')
     expect(field('resolution')).toBe('5.0 m')
     expect(field('datum')).toBe('REDNAP')
@@ -86,6 +86,19 @@ describe('DemSourcePanel', () => {
     expect(field('licence')).toBe('CC BY 4.0')
     expect(field('datum') !== terrDatum || field('crs') !== terrCrs).toBe(true)
     expect(t.q('[data-testid="dem-label-badge"]')!.getAttribute('data-label')).toBe('official')
+  })
+
+  it('automatic path: the card describes the source actually used (ICGC in Catalonia)', () => {
+    const t = mount({ lat: 41.37, lon: 2.19, defaultSourceId: 'icgc-met5' })
+    expect(t.q('[data-testid="dem-ficha-source"]')!.textContent).toMatch(/icgc/i)
+  })
+
+  it('while rebuilding: neutral loading state, never the previous source or a fallback', () => {
+    const t = mount({ value: { id: 'ign-mdt' }, loading: true, provenance: { ...MADRID_IGN, sourceId: 'terrarium', sourceLabel: 'terrarium' } })
+    expect(t.q('[data-testid="dem-loading"]')).not.toBeNull()
+    expect(t.q('[data-testid="dem-fallback"]')).toBeNull()
+    expect(t.q('[data-testid="dem-ficha-source"]')!.textContent).toBe('IGN MDT (Spain)')
+    expect(t.q('[data-testid="dem-field-datum"]')).toBeNull()
   })
 
   it('flags a Terrarium fallback when IGN had no data', () => {
