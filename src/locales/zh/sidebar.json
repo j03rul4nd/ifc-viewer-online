@@ -143,6 +143,8 @@
     },
     "map": {
       "unnamed": "无名建筑",
+      "tree": "树木",
+      "treeProcedural": "树木（程序生成）",
       "height": "高度",
       "estimated": "为估算值",
       "storeys": "层数",

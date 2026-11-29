@@ -545,6 +545,13 @@ export const COVER_TREE_SIZE: Record<GreenCover, { radiusM: number; heightM: num
  * one is a plausible omission and the other is a statement about the site that
  * is simply false.
  */
+/** A mapped tree's species, else its genus, as tagged. Never guessed (T-354k). */
+export function treeTaxon(tags: Record<string, string> | undefined): string | undefined {
+  const t = tags ?? {}
+  const v = (t['species'] ?? t['genus'] ?? t['taxon'] ?? '').trim()
+  return v || undefined
+}
+
 export function greenCover(tags: Record<string, string> | undefined): GreenCover {
   const t = tags ?? {}
   const landuse = (t['landuse'] ?? '').toLowerCase()
@@ -1971,6 +1978,7 @@ export function parseOsmFeatures(
       if (along.length === 0) { drop(el, 'geometry', 'fewer-than-two-points'); continue }
       along.forEach((point, k) => out.push({
         id: `w${el.id}#${k}`, kind, point, height: treeHeight(el.tags), style,
+        label: treeTaxon(el.tags),
       }))
       continue
     }
@@ -1982,7 +1990,7 @@ export function parseOsmFeatures(
       }
       out.push({
         id: `n${el.id}`, kind, point: { lat: el.lat!, lon: el.lon! },
-        height: treeHeight(el.tags), style,
+        height: treeHeight(el.tags), style, label: treeTaxon(el.tags),
       })
       continue
     }

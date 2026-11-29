@@ -15,7 +15,7 @@
 import * as THREE from 'three'
 import type { OsmFeature } from './osm-features'
 import {
-  PROVENANCE_CLASSES, classOfBuildingHeight, type ProvenanceClass, type ProvenanceSource,
+  PROVENANCE_CLASSES, classOfBuildingHeight, viewerSource, type ProvenanceClass, type ProvenanceSource,
 } from './provenance'
 import { latLonToNormalized } from './geo-math'
 
@@ -51,6 +51,8 @@ export interface LegendEntry {
  * eye reads, so a mapped footprint with an invented height is shown as the
  * weaker of the two — never better than its least-evidenced part.
  */
+const VIEWER_LABEL = viewerSource('').label
+
 export function overlayClassOf(f: Pick<OsmFeature, 'prov' | 'kind' | 'height'>): ProvenanceClass | null {
   if (!f.prov) return null
   const base = f.prov.cls
@@ -70,7 +72,10 @@ export function provenanceLegend(
     const cls = overlayClassOf(f)
     if (!cls) continue
     counts.set(cls, (counts.get(cls) ?? 0) + 1)
-    const label = sources[f.prov!.s]?.label
+    // A procedural claim is the viewer's, whoever drew the footprint: a mapped
+    // outline with a default height is invented by us, not by OSM (T-354k).
+    const src = sources[f.prov!.s]
+    const label = cls === 'procedural' && src?.id !== 'seeded' ? VIEWER_LABEL : src?.label
     if (label) {
       const m = bySource.get(cls) ?? new Map<string, number>()
       m.set(label, (m.get(label) ?? 0) + 1)

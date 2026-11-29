@@ -143,6 +143,8 @@
     },
     "map": {
       "unnamed": "名称のない建物",
+      "tree": "樹木",
+      "treeProcedural": "樹木（プロシージャル）",
       "height": "高さ",
       "estimated": "推定値",
       "storeys": "階数",

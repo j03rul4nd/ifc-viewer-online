@@ -65,3 +65,21 @@ describe('MapFeatureBody provenance', () => {
     expect(html).toContain('OpenStreetMap')
   })
 })
+
+describe('tree header (T-354k)', () => {
+  it('a tree is titled by its taxon, else "Tree"; a seeded one says procedural', async () => {
+    const { mapFeatureTitle } = await import('./Sidebar')
+    const t = (k: string) => { const h = mapFeatureTitle(JSON.parse(k)); return h.text ?? h.key }
+    expect(t(JSON.stringify({ featureKind: 'tree', label: 'Platanus x hispanica' }))).toBe('Platanus x hispanica')
+    expect(t(JSON.stringify({ featureKind: 'tree' }))).toBe('inspector.map.tree')
+    expect(t(JSON.stringify({ featureKind: 'tree', provenance: { sourceId: 'seeded' } as never }))).toBe('inspector.map.treeProcedural')
+    expect(t(JSON.stringify({ featureKind: 'building' }))).toBe('inspector.map.unnamed')
+  })
+  it('every locale has the tree keys', async () => {
+    for (const l of ['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh']) {
+      const j = (await import(`../locales/${l}/sidebar.json`)).default
+      expect(j.inspector.map.tree).toBeTruthy()
+      expect(j.inspector.map.treeProcedural).toBeTruthy()
+    }
+  })
+})

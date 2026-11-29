@@ -143,6 +143,8 @@
     },
     "map": {
       "unnamed": "Bâtiment sans nom",
+      "tree": "Arbre",
+      "treeProcedural": "Arbre (procédural)",
       "height": "Hauteur",
       "estimated": "estimée",
       "storeys": "Étages",
