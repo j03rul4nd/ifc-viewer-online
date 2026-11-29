@@ -11,6 +11,7 @@ import { CONTOUR_INTERVALS } from '../../../lib/geo/terrain-look'
 import { useGeoCtl } from '../useGeoController'
 import { DemSourcePanel } from '../DemSourcePanel'
 import type { Provenance, ProviderRef } from '../../../lib/geo/elevation/types'
+import type { GeoSystemAPI } from '../../../lib/geo/geo-system'
 import { Caption, Choices, Expander, Group, Hint, LookSlider, Notice, SwitchRow } from '../ui'
 
 export function TerrainSection() {
@@ -65,6 +66,7 @@ export function TerrainSection() {
           <DemSourcePanel
             lat={placement?.lat ?? null} lon={placement?.lon ?? null}
             value={dem.ref} onChange={dem.choose} provenance={dem.provenance}
+            defaultSourceId={dem.defaultSourceId} loading={dem.loading}
             paidEnabled={false} paidProxyUrl={null}
           />
           {/* Procedural ground only bites on this style, and the switch for it
@@ -123,35 +125,52 @@ export function TerrainSection() {
 
 /**
  * The relief's elevation source and the provenance of the patch actually
- * built. The rebuild runs inside geo-system, so the card polls until the
- * provenance changes (or ~60 s pass).
+ * built. The rebuild runs inside geo-system, so the card polls (1 s, ≤ 90 s)
+ * until the relief is back up after the teardown, then reads provenance and
+ * the default source the automatic path used.
  */
-function useDemSource(getGeo: () => Promise<{ setElevationSource?(r: ProviderRef | null): void; getTerrainProvenance?(): Provenance | null }> | null) {
+function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null) {
   const [ref, setRef] = useState<ProviderRef | null>(null)
   const [provenance, setProvenance] = useState<Provenance | null>(null)
+  const [defaultSourceId, setDefaultSourceId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
-  useEffect(() => () => { if (timer.current) clearInterval(timer.current) }, [])
+  const stop = (): void => {
+    if (timer.current) clearInterval(timer.current)
+    timer.current = null
+  }
+  useEffect(() => {
+    // Which source the automatic path is using right now.
+    const p = getGeo()
+    if (p) void p.then((geo) => setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)).catch(() => undefined)
+    return stop
+  }, [getGeo])
   const choose = (next: ProviderRef | null): void => {
     setRef(next)
+    setLoading(true)
     const p = getGeo()
-    if (!p) return
+    if (!p) { setLoading(false); return }
     void p.then((geo) => {
       const before = geo.getTerrainProvenance?.() ?? null
       geo.setElevationSource?.(next)
-      if (timer.current) clearInterval(timer.current)
+      stop()
       let n = 0
+      let wentDown = false
       timer.current = setInterval(() => {
+        const relief = geo.getTerrainInfo()?.relief === true
+        if (!relief) wentDown = true
         const now = geo.getTerrainProvenance?.() ?? null
-        // A rebuild tears the old patch down first (provenance null for a
-        // moment): for a named source, wait for its own provenance.
-        const settled = now !== before && (next === null || now !== null)
+        const settled = relief && (next === null
+          ? wentDown || before === null
+          : now !== null && now !== before && (now.sourceId === next.id || now.limitations.some((l) => l.includes(next.id))))
         if (settled || ++n > 90) {
+          stop()
           setProvenance(now)
-          if (timer.current) clearInterval(timer.current)
-          timer.current = null
+          setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)
+          setLoading(false)
         }
       }, 1000)
     })
   }
-  return { ref, provenance, choose }
+  return { ref, provenance, defaultSourceId, loading, choose }
 }

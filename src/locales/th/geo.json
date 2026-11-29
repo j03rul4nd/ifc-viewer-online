@@ -499,6 +499,8 @@
       "official": "ทางการ",
       "dem-derived": "ได้จาก DEM",
       "simulated": "จำลอง"
-    }
+    },
+    "auto": "อัตโนมัติ: {{source}}",
+    "loading": "กำลังโหลด {{source}}…"
   }
 }

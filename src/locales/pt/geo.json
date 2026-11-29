@@ -499,6 +499,8 @@
       "official": "Oficial",
       "dem-derived": "Derivado do MDT",
       "simulated": "Simulado"
-    }
+    },
+    "auto": "Automático: {{source}}",
+    "loading": "A carregar {{source}}…"
   }
 }

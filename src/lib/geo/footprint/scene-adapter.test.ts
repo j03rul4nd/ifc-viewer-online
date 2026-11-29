@@ -62,7 +62,6 @@ describe('scene-adapter', () => {
     expect(r.vertices).toBeLessThan(1_230_000 / 2)
     expect(yields).toBeGreaterThan(1)
     expect(Math.abs(r.footprint!.areaM2 - 40_000) / 40_000).toBeLessThan(0.02)
-    process.stdout.write(`[scene-adapter] 1.23M-vertex model: ${r.vertices} copied, ${r.ms.toFixed(0)} ms, ${yields} yields
-`)
+    console.info(`[scene-adapter] 1.23M-vertex model: ${r.vertices} copied, ${r.ms.toFixed(0)} ms, ${yields} yields`)
   })
 })

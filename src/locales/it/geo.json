@@ -499,6 +499,8 @@
       "official": "Ufficiale",
       "dem-derived": "Derivato dal DTM",
       "simulated": "Simulato"
-    }
+    },
+    "auto": "Automatico: {{source}}",
+    "loading": "Caricamento di {{source}}…"
   }
 }

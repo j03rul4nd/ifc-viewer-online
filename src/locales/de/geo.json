@@ -499,6 +499,8 @@
       "official": "Amtlich",
       "dem-derived": "Aus DGM abgeleitet",
       "simulated": "Simuliert"
-    }
+    },
+    "auto": "Automatisch: {{source}}",
+    "loading": "{{source}} wird geladen…"
   }
 }
