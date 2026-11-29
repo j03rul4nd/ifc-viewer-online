@@ -72,3 +72,20 @@ describe('provenance overlay', () => {
     expect([g, m]).toEqual([1, 1])
   })
 })
+
+describe('provenance overlay polylines (T-354i)', () => {
+  it('closes area rings but never joins the ends of an open road, rail or barrier', () => {
+    const road = feat('r', 'observed', { kind: 'road', ring: square } as Partial<OsmFeature>)
+    const building = feat('b', 'observed')
+    const segs = (f: OsmFeature) =>
+      (buildProvenanceOverlay([f], SOURCES, OPTS)!.object.geometry.getAttribute('position').count) / 2
+    expect(segs(road)).toBe(square.length - 1)
+    expect(segs(building)).toBe(square.length)
+  })
+
+  it('draws a building with a dataset height flagged estimated as attribute-derived', () => {
+    expect(overlayClassOf(feat('e', 'observed', {
+      height: { heightM: 6.6, minHeightM: 0, estimated: true, source: 'overture' },
+    } as Partial<OsmFeature>))).toBe('attribute-derived')
+  })
+})

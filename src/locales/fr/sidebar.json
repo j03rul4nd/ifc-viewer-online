@@ -147,7 +147,11 @@
       "estimated": "estimée",
       "storeys": "Étages",
       "osmId": "ID OSM",
-      "contextNote": "Environs issus d’OpenStreetMap — du contexte, pas une partie de votre modèle. Rien ici n’est validé ni exporté."
+      "contextNote": "Environs issus d’OpenStreetMap — du contexte, pas une partie de votre modèle. Rien ici n’est validé ni exporté.",
+      "overtureId": "ID Overture",
+      "contextNoteOverture": "Environs issus d’Overture Maps — du contexte, pas une partie de votre modèle. Rien ici n’est validé ni exporté.",
+      "seededId": "ID",
+      "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté."
     }
   }
 }

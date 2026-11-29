@@ -147,7 +147,11 @@
       "estimated": "推定値",
       "storeys": "階数",
       "osmId": "OSM ID",
-      "contextNote": "周辺は OpenStreetMap のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。"
+      "contextNote": "周辺は OpenStreetMap のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
+      "overtureId": "Overture ID",
+      "contextNoteOverture": "周辺は Overture Maps のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
+      "seededId": "ID",
+      "contextNoteSeeded": "シーンを補うためにビューアーが生成したものです。データではなく、あなたのモデルの一部でもありません。検証も書き出しもされません。"
     }
   }
 }

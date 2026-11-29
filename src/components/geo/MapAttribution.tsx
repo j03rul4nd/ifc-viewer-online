@@ -30,14 +30,20 @@ export function withSourceCredits(
   list: readonly string[],
   sources: ReadonlyArray<{ attribution: string }>,
 ): string[] {
-  const out = [...list]
-  for (const src of sources) {
-    const credit = src.attribution.trim()
-    if (!credit) continue
+  // The base list itself can name a dataset twice (the basemap's own credit
+  // and the buildings' one, T-354h c1): a line every part of which is already
+  // credited adds nothing, wherever it comes from.
+  const out: string[] = []
+  const add = (line: string): void => {
+    const credit = line.trim()
+    if (!credit) return
     const have = out.join(' · ').replace(/\(.*?\)/g, '').toLowerCase()
-    if (creditParts(credit).every((p) => have.includes(p))) continue
+    const parts = creditParts(credit)
+    if (parts.length > 0 && parts.every((p) => have.includes(p))) return
     out.push(credit)
   }
+  for (const line of list) add(line)
+  for (const src of sources) add(src.attribution)
   return out
 }
 

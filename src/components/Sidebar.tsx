@@ -693,7 +693,7 @@ function MapFeatureSource({ provenance: p }: { provenance: ResolvedProvenance })
       </div>
       <InspectorRow
         label={t('inspector.map.source.dataset')}
-        value={p.sourceDate ? `${p.label} ${p.sourceDate}` : p.label}
+        value={p.sourceDate && !p.label.includes(p.sourceDate) ? `${p.label} ${p.sourceDate}` : p.label}
       />
       <InspectorRow
         label={t('inspector.map.source.date')}
@@ -727,8 +727,15 @@ function MapFeatureSource({ provenance: p }: { provenance: ResolvedProvenance })
   )
 }
 
+/** Which dataset's wording the id row and footer use (OSM unless the feature says otherwise). */
+export function mapFeatureOrigin(target: Pick<MapFeatureTarget, 'provenance'>): 'osm' | 'overture' | 'seeded' {
+  const id = target.provenance?.sourceId
+  return id === 'overture' ? 'overture' : id === 'seeded' ? 'seeded' : 'osm'
+}
+
 export function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; onClear: () => void }) {
   const { t } = useTranslation('sidebar')
+  const origin = mapFeatureOrigin(target)
   return (
     <InspectorShell
       source={target.provenance?.label ?? 'OpenStreetMap'}
@@ -757,11 +764,14 @@ export function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; 
         {target.storeys !== undefined && (
           <InspectorRow label={t('inspector.map.storeys')} value={String(target.storeys)} />
         )}
-        <InspectorRow label={t('inspector.map.osmId')} value={target.id} />
+        <InspectorRow
+          label={t(origin === 'overture' ? 'inspector.map.overtureId' : origin === 'seeded' ? 'inspector.map.seededId' : 'inspector.map.osmId')}
+          value={target.id}
+        />
       </div>
       {target.provenance && <MapFeatureSource provenance={target.provenance} />}
       <p className="px-4 pt-3 text-[10.5px] text-[var(--text-faint)] leading-relaxed">
-        {t('inspector.map.contextNote')}
+        {t(origin === 'overture' ? 'inspector.map.contextNoteOverture' : origin === 'seeded' ? 'inspector.map.contextNoteSeeded' : 'inspector.map.contextNote')}
       </p>
     </InspectorShell>
   )

@@ -41,3 +41,13 @@ describe('withSourceCredits (T-359)', () => {
     expect(withSourceCredits([], [{ attribution: '© OpenMapTiles © OpenStreetMap contributors' }])).toHaveLength(1)
   })
 })
+
+describe('withSourceCredits dedupe (T-354i)', () => {
+  it('drops a base credit already named by an earlier line', () => {
+    const list = withSourceCredits(
+      ['Basemap © OpenStreetMap contributors', 'Relief: Mapzen', '© OpenStreetMap contributors (ODbL)'],
+      [{ attribution: '© OpenStreetMap contributors' }, { attribution: '© Overture Maps Foundation' }],
+    )
+    expect(list).toEqual(['Basemap © OpenStreetMap contributors', 'Relief: Mapzen', '© Overture Maps Foundation'])
+  })
+})

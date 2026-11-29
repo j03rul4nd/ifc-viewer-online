@@ -63,8 +63,13 @@ describe('helpers', () => {
       kind: 'building', height: { heightM: 10, minHeightM: 0, estimated: true, source: 'overture' },
       prov: { s, cls: 'observed', attrs: { height: h }, xf: Xf.Deduped },
     }, t.sources)
-    expect(r).toMatchObject({ sourceId: 'osm-api', cls: 'observed', heightClass: 'observed', transforms: ['Deduped'] })
+    expect(r).toMatchObject({ sourceId: 'osm-api', cls: 'observed', heightClass: 'attribute-derived', transforms: ['Deduped'] })
     expect(r!.attrs).toEqual([{ attr: 'height', sourceId: 'overture', label: 'Overture 2026-08-19.0' }])
+    // T-354i: an estimated number is not observed, whoever states it.
+    expect(resolveFeatureProvenance({
+      kind: 'building', height: { heightM: 10, minHeightM: 0, estimated: false, source: 'overture' },
+      prov: { s, cls: 'observed' },
+    }, t.sources)!.heightClass).toBe('observed')
     expect(resolveFeatureProvenance({ kind: 'tree', height: { heightM: 1, minHeightM: 0, estimated: true } }, t.sources)).toBeNull()
   })
 })

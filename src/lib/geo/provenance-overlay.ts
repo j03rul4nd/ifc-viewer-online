@@ -15,9 +15,12 @@
 import * as THREE from 'three'
 import type { OsmFeature } from './osm-features'
 import {
-  PROVENANCE_CLASSES, classOfHeight, type ProvenanceClass, type ProvenanceSource,
+  PROVENANCE_CLASSES, classOfBuildingHeight, type ProvenanceClass, type ProvenanceSource,
 } from './provenance'
 import { latLonToNormalized } from './geo-math'
+
+/** Kinds whose `ring` is a polygon outline (closed when drawn). */
+const AREA_KINDS: ReadonlySet<string> = new Set(['building', 'green', 'sand', 'rock'])
 
 /** Ordered from most to least evidence, like the vertical overlay. */
 export const PROVENANCE_COLORS: Record<ProvenanceClass, number> = {
@@ -51,8 +54,8 @@ export interface LegendEntry {
 export function overlayClassOf(f: Pick<OsmFeature, 'prov' | 'kind' | 'height'>): ProvenanceClass | null {
   if (!f.prov) return null
   const base = f.prov.cls
-  if (f.kind !== 'building' || !f.height?.source) return base
-  const h = classOfHeight(f.height.source)
+  const h = f.kind === 'building' ? classOfBuildingHeight(f.height) : undefined
+  if (!h) return base
   return PROVENANCE_CLASSES.indexOf(h) > PROVENANCE_CLASSES.indexOf(base) ? h : base
 }
 
@@ -137,9 +140,14 @@ export function buildProvenanceOverlay(
     if (ring && ring.length >= 2) {
       const pts = ring.map((p) => latLonToNormalized(p.lat, p.lon))
       for (let i = 0; i < pts.length - 1; i++) seg(pts[i].nx, pts[i].ny, pts[i + 1].nx, pts[i + 1].ny)
-      const a = pts[pts.length - 1]
-      const b = pts[0]
-      if (a.nx !== b.nx || a.ny !== b.ny) seg(a.nx, a.ny, b.nx, b.ny)
+      // Only AREAS close. Roads, rails, barriers, river centrelines and open
+      // piers/bridges also travel in `ring` as polylines; closing those drew
+      // long straight chords across the map (T-354h a3).
+      if (AREA_KINDS.has(f.kind)) {
+        const a = pts[pts.length - 1]
+        const b = pts[0]
+        if (a.nx !== b.nx || a.ny !== b.ny) seg(a.nx, a.ny, b.nx, b.ny)
+      }
     } else if (f.point) {
       const n = latLonToNormalized(f.point.lat, f.point.lon)
       const d = 2e-8 // ~1 m at mid latitudes, in normalized units

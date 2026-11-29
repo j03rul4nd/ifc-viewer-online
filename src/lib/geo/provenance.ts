@@ -9,7 +9,7 @@
 // structured clone. Field names of `ProvenanceSource` follow D-343 so terrain,
 // report and inspector share one vocabulary.
 
-import type { HeightSource } from './buildings'
+import type { BuildingHeight, HeightSource } from './buildings'
 import type { OsmFeature } from './osm-features'
 
 export type ProvenanceClass =
@@ -102,6 +102,20 @@ export function classOfHeight(h: HeightSource | undefined): ProvenanceClass {
     default:
       return 'observed'
   }
+}
+
+/**
+ * The class of a building's height NUMBER: who gave it, then whether they
+ * measured it. A height a dataset states but flags as estimated, or one
+ * computed from a storey count, is not observed — the inspector header says
+ * "estimated" and the Source block must agree (T-354i).
+ */
+export function classOfBuildingHeight(
+  h: Pick<BuildingHeight, 'source' | 'estimated'> | undefined,
+): ProvenanceClass | undefined {
+  if (!h?.source) return undefined
+  const cls = classOfHeight(h.source)
+  return cls === 'observed' && h.estimated ? 'attribute-derived' : cls
 }
 
 // ── Well-known sources ────────────────────────────────────────────────────────
@@ -201,7 +215,7 @@ export function resolveFeatureProvenance(
     sourceId: src.id, label: src.label, cls: p.cls, licence: src.licence,
     attribution: src.attribution, sourceDate: src.sourceDate, retrievedAt: src.retrievedAt,
     resolutionM: src.resolutionM, method: src.method, attrs,
-    heightClass: f.kind === 'building' && f.height?.source ? classOfHeight(f.height.source) : undefined,
+    heightClass: f.kind === 'building' ? classOfBuildingHeight(f.height) : undefined,
     transforms: transformsOf(p.xf),
   }
 }

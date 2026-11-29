@@ -114,6 +114,7 @@ import {
   applyMode as applySubsurfaceMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor,
   buildSurfaceOutline, pitMaterial, restoreMaterial, saveMaterial, type BurialAssessment, type MaterialState, type SubsurfaceMode,
 } from './subsurface'
+import { nearestScreenPoint } from './point-pick'
 import { buildUndergroundLayer, buildUndergroundTraces, type UndergroundSystem } from './underground-layer'
 
 const log = createLogger('GeoSystem')
@@ -1742,7 +1743,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     pickContextFeature(clientX, clientY) {
-      return pickFeatureAt(clientX, clientY)
+      return pickFeatureAt(clientX, clientY, true)
     },
 
     setHiddenFeatures(ids) {
@@ -3863,31 +3864,67 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     return null
   }
 
-  function pickFeatureAt(clientX: number, clientY: number): OsmFeature | null {
-    if (!buildingsMesh || buildingRanges.length === 0 || !osmFeatures) return null
-
+  function pickFeatureAt(clientX: number, clientY: number, withTrees = false): OsmFeature | null {
+    if (!osmFeatures) return null
     const rect = ctx.renderer.domElement.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return null
     const ndc = new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     )
-    raycaster.setFromCamera(ndc, ctx.getActiveCamera() as THREE.PerspectiveCamera)
-    const hits = raycaster.intersectObject(buildingsMesh, false)
-    const face = hits[0]?.faceIndex
-    if (face === undefined || face === null) return null
+    const camera = ctx.getActiveCamera() as THREE.PerspectiveCamera
+    raycaster.setFromCamera(ndc, camera)
 
-    const vertex = face * 3
-    let lo = 0
-    let hi = buildingRanges.length - 1
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1
-      const r = buildingRanges[mid]
-      if (vertex < r.start) hi = mid - 1
-      else if (vertex >= r.end) lo = mid + 1
-      else return osmFeatures.find((x) => x.id === r.id) ?? null
+    let building: OsmFeature | null = null
+    let buildingDepth = Infinity
+    if (buildingsMesh && buildingRanges.length > 0) {
+      const hit = raycaster.intersectObject(buildingsMesh, false)[0]
+      const face = hit?.faceIndex
+      if (hit && face !== undefined && face !== null) {
+        const vertex = face * 3
+        let lo = 0
+        let hi = buildingRanges.length - 1
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1
+          const r = buildingRanges[mid]
+          if (vertex < r.start) hi = mid - 1
+          else if (vertex >= r.end) lo = mid + 1
+          else { building = osmFeatures.find((x) => x.id === r.id) ?? null; break }
+        }
+        if (building) buildingDepth = hit.distance
+      }
     }
-    return null
+    // Trees only on a click: hover runs per pointermove and stays a raycast.
+    if (!withTrees) return building
+    return pickTreeAt(clientX - rect.left, clientY - rect.top, rect, camera, buildingDepth) ?? building
+  }
+
+  /**
+   * Trees (OSM and seeded) in screen space — see point-pick.ts. Only when the
+   * tree layer is drawn, and only trees nearer than the building under the
+   * cursor, so a crown in front of a facade wins and one behind it does not.
+   */
+  function pickTreeAt(
+    x: number, y: number, rect: DOMRect, camera: THREE.Camera, maxDepth: number,
+  ): OsmFeature | null {
+    if (!geoRoot || !layerStats.has('tree')) return null
+    const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
+    if (!frame) return null
+    const trees = sceneProvenance().features.filter((f) => f.kind === 'tree' && f.point)
+    if (trees.length === 0) return null
+    const crownZ = frame.mToN * 3
+    const v = new THREE.Vector3()
+    const camPos = camera.getWorldPosition(new THREE.Vector3())
+    const i = nearestScreenPoint(trees, (f) => {
+      const n = latLonToNormalized(f.point!.lat, f.point!.lon)
+      v.set(n.nx, n.ny, frame.groundZ(n.nx, n.ny) + crownZ)
+      geoRoot!.localToWorld(v)
+      const depth = v.distanceTo(camPos)
+      v.project(camera)
+      if (v.z < -1 || v.z > 1) return null
+      return { x: (v.x + 1) / 2 * rect.width, y: (1 - v.y) / 2 * rect.height, depth }
+    }, x, y, 12, maxDepth)
+    return i >= 0 ? trees[i] : null
   }
 
   function pickBuilding(clientX: number, clientY: number): ContextHover | null {

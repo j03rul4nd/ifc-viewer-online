@@ -147,7 +147,11 @@
       "estimated": "estimada",
       "storeys": "Plantes",
       "osmId": "ID OSM",
-      "contextNote": "Entorn d’OpenStreetMap: context, no forma part del teu model. Res d’això es valida ni s’exporta."
+      "contextNote": "Entorn d’OpenStreetMap: context, no forma part del teu model. Res d’això es valida ni s’exporta.",
+      "overtureId": "ID Overture",
+      "contextNoteOverture": "Entorn d’Overture Maps: context, no forma part del teu model. Res d’això es valida ni s’exporta.",
+      "seededId": "ID",
+      "contextNoteSeeded": "Generat pel visor per completar l’escena: no són dades ni formen part del teu model. Res d’això es valida ni s’exporta."
     }
   }
 }

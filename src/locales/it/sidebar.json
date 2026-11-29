@@ -147,7 +147,11 @@
       "estimated": "stimata",
       "storeys": "Piani",
       "osmId": "ID OSM",
-      "contextNote": "Dintorni da OpenStreetMap — contesto, non fanno parte del tuo modello. Nulla di questo viene validato o esportato."
+      "contextNote": "Dintorni da OpenStreetMap — contesto, non fanno parte del tuo modello. Nulla di questo viene validato o esportato.",
+      "overtureId": "ID Overture",
+      "contextNoteOverture": "Dintorni da Overture Maps — contesto, non fanno parte del tuo modello. Nulla di questo viene validato o esportato.",
+      "seededId": "ID",
+      "contextNoteSeeded": "Generato dal visualizzatore per completare la scena — non sono dati e non fanno parte del tuo modello. Nulla di questo viene validato o esportato."
     }
   }
 }
