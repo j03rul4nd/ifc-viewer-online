@@ -240,3 +240,25 @@ describe('Type inheritance: psets, material and classification on the IfcTypeObj
     }
   }, 60000)
 })
+
+describe('RULE_UNIT_CONSISTENCY: imperial units are valid IFC', () => {
+  const units = (factor: string) => [
+    `#1=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'P',$,$,$,$,$,#80);`,
+    `#80=IFCUNITASSIGNMENT((#83));`,
+    `#81=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);`,
+    `#82=IFCMEASUREWITHUNIT(IFCLENGTHMEASURE(${factor}),#81);`,
+    `#84=IFCDIMENSIONALEXPONENTS(1,0,0,0,0,0,0);`,
+    `#83=IFCCONVERSIONBASEDUNIT(#84,.LENGTHUNIT.,'FOOT',#82);`,
+  ]
+
+  it('feet with a proper factor: info note, no warning', async () => {
+    const u = of(await validate(ifc('IFC4X3_ADD2', units('0.3048'))), 'RULE_UNIT_CONSISTENCY')
+    expect(u.map((i) => i.severity)).toEqual(['info'])
+    expect(u[0].message).toContain('0.3048')
+  }, 60000)
+
+  it('a conversion unit with a zero factor is a warning', async () => {
+    const u = of(await validate(ifc('IFC4', units('0.'))), 'RULE_UNIT_CONSISTENCY')
+    expect(u.map((i) => i.severity)).toEqual(['warning'])
+  }, 60000)
+})
