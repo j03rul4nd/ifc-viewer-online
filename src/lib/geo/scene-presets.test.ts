@@ -158,3 +158,19 @@ describe('fidelity on low-memory phones', () => {
     expect(plan.layers.find((l) => l.id === 'catastro')).toMatchObject({ on: false, reason: 'device' })
   })
 })
+
+describe('fidelity omitted reasons and peak (T-359c)', () => {
+  it('says the close-up ortho needs Hybrid + 3D terrain, not "no data"', () => {
+    const vector = planFidelity('balanced', { ...SITE_BCN, orthoStyle: false })
+    expect(vector.layers.find((l) => l.id === 'ortho')).toMatchObject({ on: false, reason: 'needsHybridTerrain' })
+    const flat = planFidelity('balanced', { ...SITE_BCN, terrainOn: false })
+    expect(flat.layers.find((l) => l.id === 'ortho')).toMatchObject({ on: false, reason: 'needsHybridTerrain' })
+  })
+
+  it('High shows the CSV download peak and keeps it within its memory limit', () => {
+    const plan = planFidelity('high', SITE_BCN)
+    expect(plan.peakMemoryMB).toBeGreaterThan(plan.memoryMB)
+    expect(plan.peakMemoryMB).toBeLessThanOrEqual(plan.memoryLimitMB)
+    expect(planFidelity('balanced', SITE_BCN).peakMemoryMB).toBe(planFidelity('balanced', SITE_BCN).memoryMB)
+  })
+})

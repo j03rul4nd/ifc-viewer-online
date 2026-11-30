@@ -57,6 +57,9 @@ export function FidelityBudget({ plan }: { plan: FidelityPlan }) {
           fps: Math.round(1000 / plan.frameMs),
         })}
       </Hint>
+      {plan.peakMemoryMB > plan.memoryMB && (
+        <Hint>{t('quick.profile.peak', { peak: plan.peakMemoryMB, memMax: plan.memoryLimitMB })}</Hint>
+      )}
       {skipped.map((l) => (
         <Hint key={l.id}>
           {t('quick.profile.skipped', {

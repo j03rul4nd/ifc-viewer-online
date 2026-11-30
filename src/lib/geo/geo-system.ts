@@ -141,6 +141,10 @@ const SUBSURFACE_SWEEP_FRAMES = 10
 const BUILDINGS_TIMEOUT_MS = 120_000
 /** How long a worker is kept for its late Catastro pass (its own budget is 20 s). */
 const LATE_CATASTRO_WAIT_MS = 25_000
+/** The BCN inventory's download budget is 60 s in the worker: wait a little longer (T-359c). */
+const LATE_TREES_WAIT_MS = 65_000
+/** Longest settled() waits for late passes before answering anyway. */
+const SETTLED_LATE_CAP_MS = 70_000
 
 /**
  * Cache key for one Overpass query. Four decimals is ~11 m — far finer than the
@@ -880,13 +884,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** The chosen fidelity profile (T-359a); null = device default. */
   let fidelity: FidelityProfileId | null = null
 
-  function fidelityPlan(): FidelityPlan {
+  function fidelityPlan(opts: { terrainOn?: boolean } = {}): FidelityPlan {
     const box = placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
     return planFidelity(fidelity, {
       lowMemory: forcesFastFidelity(),
       inCatastro: !!box && catastroCovers([box.west, box.south, box.east, box.north]),
       inBcn: !!box && bcnCovers(box),
       orthoStyle: !!provider?.vector && getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa'),
+      terrainOn: opts.terrainOn ?? terrain !== null,
     })
   }
 
@@ -1511,7 +1516,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
         keepHalfM: BUILDINGS_HALF_SIZE_M + 50,
-        orthoLevelCap: fidelityOrthoCap(fidelityPlan()),
+        orthoLevelCap: fidelityOrthoCap(fidelityPlan({ terrainOn: true })),
       })
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch
@@ -1862,6 +1867,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // waiting must not be a way to cause work.
       while (buildWaiters.length > 0) {
         await new Promise<void>((resolve) => { buildWaiters.push(() => resolve()) })
+      }
+      // The final scene includes the late passes (Catastro, BCN trees): wait
+      // for one still pending, capped, then for the partial build it causes.
+      if (lateCatastro) {
+        await new Promise<void>((resolve) => {
+          const t = setTimeout(resolve, SETTLED_LATE_CAP_MS)
+          lateWaiters.push(() => { clearTimeout(t); resolve() })
+        })
+        while (buildWaiters.length > 0) {
+          await new Promise<void>((resolve) => { buildWaiters.push(() => resolve()) })
+        }
       }
     },
 
@@ -3687,12 +3703,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** The worker still owed a late Catastro pass, and what it was asked for. */
   let lateCatastro: { worker: Worker; id: string; key: string; timer: ReturnType<typeof setTimeout> } | null = null
+  /** settled() callers waiting for the late pass to land or be dropped. */
+  const lateWaiters: Array<() => void> = []
 
   function dropLateCatastro(): void {
     if (!lateCatastro) return
     clearTimeout(lateCatastro.timer)
     lateCatastro.worker.terminate()
     lateCatastro = null
+    const wake = lateWaiters.splice(0)
+    for (const w of wake) w()
   }
 
   function onLateCatastro(update: CatastroUpdate): void {
@@ -3743,7 +3763,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       else if (!drawn && present.has(f.id)) removed.push(f.id)
     }
     prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed })
-    void requestPartial(['building'])
+    // Late inventory trees: the tree layer is rebuilt too, which re-runs the
+    // seeding against them (planting clearance) and disposes the old meshes.
+    void requestPartial(update.bcnTrees ? ['building', 'tree'] : ['building'])
   }
 
   function runBuildingsWorker(message: BuildingsRequest, lateKey?: string): Promise<BuildingsResponse> {
@@ -3774,7 +3796,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           dropLateCatastro()
           lateCatastro = {
             worker, id: message.id, key: lateKey,
-            timer: setTimeout(dropLateCatastro, LATE_CATASTRO_WAIT_MS),
+            timer: setTimeout(dropLateCatastro, e.data.treesPending ? LATE_TREES_WAIT_MS : LATE_CATASTRO_WAIT_MS),
           }
           resolve(e.data)
           return

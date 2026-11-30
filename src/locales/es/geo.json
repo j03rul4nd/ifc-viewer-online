@@ -317,9 +317,11 @@
         "budget": "supera el presupuesto del perfil",
         "offline": "necesita conexión",
         "coverage": "sin datos en este emplazamiento",
-        "device": "desactivado para proteger la memoria de este dispositivo"
+        "device": "desactivado para proteger la memoria de este dispositivo",
+        "needsHybridTerrain": "necesita el mapa base Híbrido con el Terreno 3D activado"
       },
-      "noCache": "Sin datos en caché para {{count}} teselas del mapa: quedan en blanco sin conexión."
+      "noCache": "Sin datos en caché para {{count}} teselas del mapa: quedan en blanco sin conexión.",
+      "peak": "Pico mientras se descarga el inventario de arbolado: unos {{peak}} / {{memMax}} MB"
     }
   },
   "scene": {

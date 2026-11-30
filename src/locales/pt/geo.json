@@ -318,9 +318,11 @@
         "budget": "acima do orçamento do perfil",
         "offline": "precisa de rede",
         "coverage": "sem dados neste local",
-        "device": "desativado para proteger a memória deste dispositivo"
+        "device": "desativado para proteger a memória deste dispositivo",
+        "needsHybridTerrain": "precisa do mapa base Híbrido com o Terreno 3D ativo"
       },
-      "noCache": "Sem dados em cache para {{count}} mosaicos do mapa: ficam em branco offline."
+      "noCache": "Sem dados em cache para {{count}} mosaicos do mapa: ficam em branco offline.",
+      "peak": "Pico durante o download do inventário de árvores: cerca de {{peak}} / {{memMax}} MB"
     }
   },
   "scene": {

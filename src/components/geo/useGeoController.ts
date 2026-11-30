@@ -185,6 +185,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   const refreshAttributions = useCallback(async (): Promise<void> => {
     const geo = await getGeo()
     if (!geo) return
+    // Style or terrain may have changed what the profile can admit here.
+    useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
     const s = useGeoStore.getState()
     // The ortho draping the relief, with its flight date and resolution (T-357).
     // Asked first: getAttributions() then carries its fresh credit itself.
@@ -242,6 +244,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setFidelityProfile(useGeoStore.getState().fidelityProfile)
       useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
       await geo.setTerrain(enabled)
+      useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
       useGeoStore.getState().setTerrainStatus(epoch, enabled ? 'ready' : 'idle')
       void refreshAttributions()
       // The relief moves the ground under the model: measure the burial against it.

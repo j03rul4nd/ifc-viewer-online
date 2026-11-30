@@ -317,9 +317,11 @@
         "budget": "over this profile's budget",
         "offline": "needs the network",
         "coverage": "no data at this site",
-        "device": "kept off to protect this device's memory"
+        "device": "kept off to protect this device's memory",
+        "needsHybridTerrain": "needs the Hybrid basemap with 3D terrain on"
       },
-      "noCache": "No cached data for {{count}} map tiles: they stay blank while offline."
+      "noCache": "No cached data for {{count}} map tiles: they stay blank while offline.",
+      "peak": "Peak while the tree inventory downloads: about {{peak}} / {{memMax}} MB"
     }
   },
   "scene": {

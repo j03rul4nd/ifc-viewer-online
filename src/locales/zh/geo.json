@@ -318,9 +318,11 @@
         "budget": "超出此配置的预算",
         "offline": "需要网络",
         "coverage": "此地点无数据",
-        "device": "为保护此设备的内存而关闭"
+        "device": "为保护此设备的内存而关闭",
+        "needsHybridTerrain": "需要混合底图并开启 3D 地形"
       },
-      "noCache": "{{count}} 个地图瓦片没有缓存数据：离线时保持空白。"
+      "noCache": "{{count}} 个地图瓦片没有缓存数据：离线时保持空白。",
+      "peak": "下载树木清单时的峰值：约 {{peak}} / {{memMax}} MB"
     }
   },
   "scene": {

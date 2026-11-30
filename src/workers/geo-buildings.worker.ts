@@ -137,6 +137,8 @@ export type BuildingsResponse =
        * `catastro-update` with the same id follows (possibly empty).
        */
       catastroPending?: boolean
+      /** The BCN inventory is still downloading: its trees come in the late pass. */
+      treesPending?: boolean
     }
   | { type: 'error'; id: string; message: string }
 
@@ -226,9 +228,14 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       () => { catastroSettled = true; return [] as CatastroBuilding[] },
     )
     const catastro = await within(catastroDone, CATASTRO_GRACE_MS) ?? []
-    const pending = !catastroSettled
     const bcn = await within(bcnPromise, BCN_TREES_GRACE_MS)
-    const bcnTrees = bcn ? nearestTrees(bcn.trees, { lat: req.lat, lon: req.lon }, BCN_MAX_TREES) : []
+    // The BCN inventory missed the grace (a cold 43 MB download): its trees
+    // follow in the late pass, like Catastro's buildings (T-359c).
+    const treesPending = bcn === null
+    const pending = !catastroSettled || treesPending
+    const pickTrees = (r: BcnTreesResult | null) => (r ? nearestTrees(r.trees, { lat: req.lat, lon: req.lon }, BCN_MAX_TREES) : [])
+    let bcnTrees = pickTrees(bcn)
+    let bcnDate = bcn?.sourceDate
     const bcnRetrievedAt = new Date().toISOString()
     let bcnStats: { added: number; deduped: number } | undefined
     // ONE table for both passes: indices of the first reply stay valid, the
@@ -267,7 +274,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       if (fusionProv) applyFusionProvenance(features, fusionProv)
       if (bcnTrees.length === 0) return { features, extra, stats }
       const merged2 = mergeBcnTrees(features, bcnTrees, table,
-        { sourceDate: bcn?.sourceDate, retrievedAt: bcnRetrievedAt })
+        { sourceDate: bcnDate, retrievedAt: bcnRetrievedAt })
       bcnStats = { added: merged2.added, deduped: merged2.deduped }
       return { features: merged2.features, extra, stats }
     }
@@ -287,11 +294,21 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       // Hitting the element cap means the view is showing a partial picture.
       truncated: !fallback && Array.isArray(elements) && elements.length >= MAX_ELEMENTS,
       catastroPending: pending || undefined,
+      treesPending: treesPending || undefined,
     })
     if (!pending) return
 
     const late = await catastroDone
-    const second = late.length > 0 ? assemble(late) : null
+    let lateTrees = false
+    if (treesPending) {
+      const r = await bcnPromise.catch(() => null)
+      if (r && r.trees.length > 0) {
+        bcnTrees = pickTrees(r)
+        bcnDate = r.sourceDate
+        lateTrees = true
+      }
+    }
+    const second = late.length > 0 || lateTrees ? assemble(late.length > 0 ? late : catastro) : null
     const patch = second ? diffBuildingFeatures(first.features, second.features) : { upsert: [], removed: [] }
     const final = second ?? first
     post({
@@ -303,6 +320,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       counts: countByKind(final.features),
       overture: final.extra.filter((w) => w.id.startsWith('ovt-')).length,
       catastro: second?.stats ?? { added: 0, fused: 0 },
+      bcnTrees: lateTrees ? bcnStats : undefined,
     })
   } catch (err) {
     post({

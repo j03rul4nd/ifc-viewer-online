@@ -318,9 +318,11 @@
         "budget": "supera el pressupost del perfil",
         "offline": "necessita connexió",
         "coverage": "sense dades en aquest emplaçament",
-        "device": "desactivat per protegir la memòria d'aquest dispositiu"
+        "device": "desactivat per protegir la memòria d'aquest dispositiu",
+        "needsHybridTerrain": "necessita el mapa base Híbrid amb el Terreny 3D activat"
       },
-      "noCache": "Sense dades a la memòria cau per a {{count}} tessel·les del mapa: queden en blanc sense connexió."
+      "noCache": "Sense dades a la memòria cau per a {{count}} tessel·les del mapa: queden en blanc sense connexió.",
+      "peak": "Pic mentre es baixa l'inventari d'arbrat: uns {{peak}} / {{memMax}} MB"
     }
   },
   "scene": {

@@ -119,7 +119,7 @@ export const FIDELITY_PROFILES: readonly FidelityProfile[] = [
     catastroRadiusM: 0, orthoLevelCap: 18, bcnTrees: 'off', provenance: false },
   { id: 'balanced', downloadMB: 25, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: true,
     catastroRadiusM: 450, orthoLevelCap: 19, bcnTrees: 'cache', provenance: true },
-  { id: 'high', downloadMB: 80, memoryMB: 700, frameMs: 16.7, triangleScale: 1, network: true,
+  { id: 'high', downloadMB: 80, memoryMB: 750, frameMs: 16.7, triangleScale: 1, network: true,
     catastroRadiusM: 700, orthoLevelCap: 19, bcnTrees: 'download', provenance: true },
   { id: 'offline', downloadMB: 0, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: false,
     catastroRadiusM: 700, orthoLevelCap: 0, bcnTrees: 'cache', provenance: true },
@@ -164,7 +164,12 @@ export function effectiveFidelityProfile(
  * Catastro cold = 18 requests / 0.7 MB / +25 MB heap (T-355g); ortho close-up
  * terrain +31 MB (T-357e, level 18); BCN CSV 43 MB / +103 MB heap (T-358c).
  * The level-19 ortho is x4 the tiles of level 18, so roughly x2 memory.
+ * T-359c measured High peaking at 690 MB heap while the CSV streams, settling
+ * at ~328 MB: BCN_DOWNLOAD_PEAK_MB is that transient, counted against the
+ * budget and shown as the peak, not hidden in the steady figure.
  */
+export const BCN_DOWNLOAD_PEAK_MB = 360
+
 export const BASE_COST = { downloadMB: 2, memoryMB: 60 } as const
 
 export function fidelityLayerCost(layer: FidelityLayerId, p: FidelityProfile): { downloadMB: number; memoryMB: number } {
@@ -177,7 +182,7 @@ export function fidelityLayerCost(layer: FidelityLayerId, p: FidelityProfile): {
   }
 }
 
-export type FidelitySkipReason = 'profile' | 'device' | 'budget' | 'offline' | 'coverage'
+export type FidelitySkipReason = 'profile' | 'device' | 'budget' | 'offline' | 'coverage' | 'needsHybridTerrain'
 
 export interface FidelityLayerPlan {
   id: FidelityLayerId
@@ -195,6 +200,8 @@ export interface FidelityPlan {
   /** Estimated totals of what is admitted, base included. */
   downloadMB: number
   memoryMB: number
+  /** Estimated transient peak while a download is parsed (BCN CSV), MB. */
+  peakMemoryMB: number
   /** The profile's limits (download includes the base map). */
   downloadLimitMB: number
   memoryLimitMB: number
@@ -210,6 +217,8 @@ export interface FidelitySite {
   inBcn: boolean
   /** The basemap style drapes an ortho (PNOA / ICGC). */
   orthoStyle: boolean
+  /** 3D terrain is on (the close-up ortho is painted on the relief). Absent = on. */
+  terrainOn?: boolean
 }
 
 /**
@@ -222,6 +231,7 @@ export function planFidelity(chosen: FidelityProfileId | null, ctx: FidelitySite
   const dlLimit = p.network ? p.downloadMB + BASE_COST.downloadMB : 0
   let dl = p.network ? BASE_COST.downloadMB : 0
   let mem = BASE_COST.memoryMB
+  let peakExtra = 0
   const layers: FidelityLayerPlan[] = []
   for (const id of LAYER_ORDER) {
     const cost = fidelityLayerCost(id, p)
@@ -230,21 +240,26 @@ export function planFidelity(chosen: FidelityProfileId | null, ctx: FidelitySite
       : id === 'ortho' ? p.orthoLevelCap > 0 || !p.network
       : id === 'bcnTrees' ? p.bcnTrees !== 'off'
       : p.provenance
-    const covered = id === 'catastro' ? ctx.inCatastro : id === 'bcnTrees' ? ctx.inBcn : id === 'ortho' ? ctx.orthoStyle : true
+    const covered = id === 'catastro' ? ctx.inCatastro : id === 'bcnTrees' ? ctx.inBcn : true
+    // The close-up ortho is painted on the relief, from the Hybrid style only.
+    const orthoReady = id !== 'ortho' || (ctx.orthoStyle && ctx.terrainOn !== false)
     // On a low-memory phone the profile IS the device's limit: say so.
     let reason: FidelitySkipReason | undefined = !want ? (ctx.lowMemory ? 'device' : 'profile')
       : !covered ? 'coverage'
+      : !orthoReady ? 'needsHybridTerrain'
       : id === 'ortho' && !p.network ? 'offline'
       : undefined
-    if (!reason && (dl + d > dlLimit || mem + cost.memoryMB > p.memoryMB)) reason = 'budget'
+    const transient = id === 'bcnTrees' && p.network && p.bcnTrees === 'download' ? BCN_DOWNLOAD_PEAK_MB : 0
+    if (!reason && (dl + d > dlLimit || mem + cost.memoryMB + peakExtra + transient > p.memoryMB)) reason = 'budget'
     if (reason) { layers.push({ id, on: false, reason, memoryMB: cost.memoryMB, downloadMB: d }); continue }
     dl += d
     mem += cost.memoryMB
+    peakExtra = Math.max(peakExtra, transient)
     layers.push({ id, on: true, memoryMB: cost.memoryMB, downloadMB: d })
   }
   return {
     profile: p.id, forced: eff.forced, layers,
-    downloadMB: Math.round(dl * 10) / 10, memoryMB: Math.round(mem),
+    downloadMB: Math.round(dl * 10) / 10, memoryMB: Math.round(mem), peakMemoryMB: Math.round(mem + peakExtra),
     downloadLimitMB: dlLimit, memoryLimitMB: p.memoryMB, frameMs: p.frameMs,
   }
 }

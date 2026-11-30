@@ -23,19 +23,28 @@ export interface CatastroUpdate {
   counts: Record<FeatureKind, number>
   overture: number
   catastro: { added: number; fused: number }
+  /** Barcelona inventory trees that arrived in this late pass (T-359c). */
+  bcnTrees?: { added: number; deduped: number }
 }
+
+/**
+ * Kinds a late pass may change: Catastro's buildings and, since T-359c, the
+ * Barcelona inventory trees (and the OSM trees they replace as duplicates).
+ */
+export const LATE_KINDS: ReadonlySet<FeatureKind> = new Set<FeatureKind>(['building', 'tree'])
 
 /** What changed among the buildings between two parses of the same area. */
 export function diffBuildingFeatures(
   before: readonly OsmFeature[],
   after: readonly OsmFeature[],
+  kinds: ReadonlySet<FeatureKind> = LATE_KINDS,
 ): { upsert: OsmFeature[]; removed: string[] } {
   const old = new Map<string, string>()
-  for (const f of before) if (f.kind === 'building') old.set(f.id, JSON.stringify(f))
+  for (const f of before) if (kinds.has(f.kind)) old.set(f.id, JSON.stringify(f))
   const upsert: OsmFeature[] = []
   const seen = new Set<string>()
   for (const f of after) {
-    if (f.kind !== 'building' || seen.has(f.id)) continue
+    if (!kinds.has(f.kind) || seen.has(f.id)) continue
     seen.add(f.id)
     if (old.get(f.id) !== JSON.stringify(f)) upsert.push(f)
   }
@@ -51,13 +60,14 @@ export function diffBuildingFeatures(
 export function applyBuildingPatch(
   features: readonly OsmFeature[],
   patch: { upsert: readonly OsmFeature[]; removed: readonly string[] },
+  kinds: ReadonlySet<FeatureKind> = LATE_KINDS,
 ): OsmFeature[] {
   const byId = new Map(patch.upsert.map((f) => [f.id, f]))
   const gone = new Set(patch.removed)
   const placed = new Set<string>()
   const out: OsmFeature[] = []
   for (const f of features) {
-    if (f.kind === 'building') {
+    if (kinds.has(f.kind)) {
       if (gone.has(f.id) || placed.has(f.id)) continue
       const next = byId.get(f.id)
       if (next) { out.push(next); placed.add(f.id); continue }
