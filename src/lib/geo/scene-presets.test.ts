@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { SCENE_PRESETS, matchPreset, presetById } from './scene-presets'
 
 describe('scene-presets', () => {
@@ -33,5 +33,120 @@ describe('scene-presets', () => {
 
   it('falls back to the lightest preset for an unknown id', () => {
     expect(presetById('nope' as never).id).toBe('plan')
+  })
+})
+
+import {
+  FIDELITY_PROFILES, migrateFidelityProfile, effectiveFidelityProfile, planFidelity,
+  fidelitySourceFields, fidelityOrthoCap, fidelityWorkerPlan, defaultFidelityProfile,
+} from './scene-presets'
+import { fetchCatastroBuildings } from './catastro-source'
+import { fetchBcnTrees } from './bcn-trees-source'
+
+const SITE_BCN = { lowMemory: false, inCatastro: true, inBcn: true, orthoStyle: true }
+
+describe('fidelity profiles (T-359a)', () => {
+  it('has the four profiles, each with download, memory and frame budgets', () => {
+    expect(FIDELITY_PROFILES.map((p) => p.id)).toEqual(['fast', 'balanced', 'high', 'offline'])
+    for (const p of FIDELITY_PROFILES) {
+      expect(p.memoryMB).toBeGreaterThan(0)
+      expect(p.frameMs).toBeGreaterThan(0)
+      expect(p.downloadMB).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it('defaults to Balanced on desktop and Fast on low-memory phones', () => {
+    expect(defaultFidelityProfile(false)).toBe('balanced')
+    expect(effectiveFidelityProfile(null, true)).toEqual({ id: 'fast', forced: false })
+    expect(effectiveFidelityProfile(null, false).id).toBe('balanced')
+  })
+
+  it('forces Fast on low-memory devices but keeps Offline', () => {
+    expect(effectiveFidelityProfile('high', true)).toEqual({ id: 'fast', forced: true })
+    expect(effectiveFidelityProfile('balanced', true)).toEqual({ id: 'fast', forced: true })
+    expect(effectiveFidelityProfile('offline', true)).toEqual({ id: 'offline', forced: false })
+    expect(effectiveFidelityProfile('high', false)).toEqual({ id: 'high', forced: false })
+  })
+
+  it('migrates stored values, legacy view-preset ids included', () => {
+    expect(migrateFidelityProfile('high')).toBe('high')
+    expect(migrateFidelityProfile('plan')).toBe('fast')
+    expect(migrateFidelityProfile('relief')).toBe('fast')
+    expect(migrateFidelityProfile('city')).toBe('balanced')
+    expect(migrateFidelityProfile('showcase')).toBe('high')
+    expect(migrateFidelityProfile('toString')).toBeNull()
+    expect(migrateFidelityProfile('junk')).toBeNull()
+    expect(migrateFidelityProfile(null)).toBeNull()
+  })
+
+  it('Fast: no Catastro, no BCN CSV, no provenance, low ortho', () => {
+    const plan = planFidelity('fast', SITE_BCN)
+    const off = Object.fromEntries(plan.layers.map((l) => [l.id, l.on ? 'on' : l.reason]))
+    expect(off).toEqual({ catastro: 'profile', ortho: 'on', provenance: 'profile', bcnTrees: 'profile' })
+    expect(fidelityOrthoCap(plan)).toBe(17)
+    expect(fidelitySourceFields(plan)).toEqual({ offline: false, catastroHalfM: 0, allowBcnDownload: false, bcnTrees: false })
+  })
+
+  it('Balanced: Catastro and close-up ortho, BCN from cache only', () => {
+    const plan = planFidelity('balanced', SITE_BCN)
+    expect(plan.layers.every((l) => l.on)).toBe(true)
+    expect(fidelityOrthoCap(plan)).toBe(18)
+    const f = fidelitySourceFields(plan)
+    expect(f.catastroHalfM).toBe(450)
+    expect(f.allowBcnDownload).toBe(false)
+    expect(f.bcnTrees).toBe(true)
+  })
+
+  it('High fidelity: everything, BCN download, max ortho, full Catastro radius', () => {
+    const plan = planFidelity('high', SITE_BCN)
+    expect(plan.layers.every((l) => l.on)).toBe(true)
+    expect(fidelityOrthoCap(plan)).toBe(19)
+    expect(fidelitySourceFields(plan)).toMatchObject({ allowBcnDownload: true, catastroHalfM: 700 })
+    expect(plan.downloadMB).toBeGreaterThan(43)
+    expect(plan.downloadMB).toBeLessThanOrEqual(plan.downloadLimitMB)
+    expect(plan.memoryMB).toBeLessThanOrEqual(plan.memoryLimitMB)
+  })
+
+  it('reports a layer outside the site coverage with its reason', () => {
+    const plan = planFidelity('high', { ...SITE_BCN, inBcn: false, inCatastro: false })
+    expect(plan.layers.find((l) => l.id === 'bcnTrees')).toMatchObject({ on: false, reason: 'coverage' })
+    expect(plan.layers.find((l) => l.id === 'catastro')).toMatchObject({ on: false, reason: 'coverage' })
+    expect(fidelitySourceFields(plan).catastroHalfM).toBe(0)
+  })
+
+  it('totals stay within every profile budget at a full-coverage site', () => {
+    for (const p of FIDELITY_PROFILES) {
+      const plan = planFidelity(p.id, SITE_BCN)
+      expect(plan.memoryMB).toBeLessThanOrEqual(plan.memoryLimitMB)
+      expect(plan.downloadMB).toBeLessThanOrEqual(plan.downloadLimitMB)
+    }
+  })
+
+  it('Offline: zero download, cache-only sources, no ortho requests', () => {
+    const plan = planFidelity('offline', SITE_BCN)
+    expect(plan.downloadMB).toBe(0)
+    expect(plan.downloadLimitMB).toBe(0)
+    expect(plan.layers.find((l) => l.id === 'ortho')).toMatchObject({ on: false, reason: 'offline' })
+    expect(fidelityOrthoCap(plan)).toBe(0)
+    expect(fidelitySourceFields(plan)).toEqual({ offline: true, catastroHalfM: 700, allowBcnDownload: false, bcnTrees: true })
+  })
+
+  it('worker plan: absent fields keep the pre-F6 behaviour; radius is clamped to the box', () => {
+    expect(fidelityWorkerPlan({ halfSizeM: 700 })).toEqual({ offline: false, catastroHalfM: 700, bcnTrees: true })
+    expect(fidelityWorkerPlan({ halfSizeM: 700, catastroHalfM: 2000 }).catastroHalfM).toBe(700)
+    expect(fidelityWorkerPlan({ halfSizeM: 700, offline: true, catastroHalfM: 0, bcnTrees: false }))
+      .toEqual({ offline: true, catastroHalfM: 0, bcnTrees: false })
+  })
+
+  it('Offline makes no network request for Catastro or BCN on a cache miss', async () => {
+    const fetchImpl = vi.fn(() => Promise.reject(new Error('network used')))
+    const box: [number, number, number, number] = [2.16, 41.38, 2.17, 41.39]
+    const cat = await fetchCatastroBuildings(box, { deadline: Date.now() + 5_000, cacheOnly: true, fetchImpl: fetchImpl as unknown as typeof fetch })
+    expect(cat).toEqual([])
+    const plan = fidelitySourceFields(planFidelity('offline', SITE_BCN))
+    const bcn = await fetchBcnTrees({ west: 2.16, south: 41.38, east: 2.17, north: 41.39 },
+      { allowDownload: plan.allowBcnDownload, fetchImpl: fetchImpl as unknown as typeof fetch })
+    expect(bcn.trees).toEqual([])
+    expect(fetchImpl).not.toHaveBeenCalled()
   })
 })

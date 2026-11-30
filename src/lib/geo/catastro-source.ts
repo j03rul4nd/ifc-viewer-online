@@ -62,6 +62,8 @@ export interface CatastroFetchOptions {
   deadline: number
   signal?: AbortSignal
   fetchImpl?: typeof fetch
+  /** Offline profile (T-359a): read cached tiles only, never request a missing one. */
+  cacheOnly?: boolean
 }
 
 async function getText(url: string, signal: AbortSignal, f: typeof fetch): Promise<string> {
@@ -83,6 +85,7 @@ export async function fetchCatastroBuildings(bbox: Bbox, opts: CatastroFetchOpti
     if (opts.signal?.aborted || Date.now() >= opts.deadline) break
     const key = catastroTileKey(tile)
     let data = await readTile(key)
+    if (!data && opts.cacheOnly) continue
     if (!data) {
       const ctrl = new AbortController()
       const onAbort = () => ctrl.abort()

@@ -16,6 +16,7 @@
 //
 // No three.js here — the mesh is extruded in geo-system.
 
+import { fidelityWorkerPlan } from '../lib/geo/scene-presets'
 import { bboxAround, DATA_SOURCE_TAG, fetchOverpassWithMirrors } from '../lib/geo/buildings'
 import { fetchOmtFallback } from '../lib/geo/omt-fallback'
 import { fetchOsmApiElements, osmCacheKey, readOsmCache, writeOsmCache } from '../lib/geo/osm-api-source'
@@ -91,6 +92,16 @@ export interface BuildingsRequest {
    * area is not cached? The host says no on low-memory phones; absent = no.
    */
   allowBcnDownload?: boolean
+  /**
+   * Fidelity profile 'offline' (T-359a): context data from the IndexedDB
+   * caches only (OSM, Catastro, BCN) - no new request of any kind, the
+   * shipped Overture extract included. A cache miss is an empty layer.
+   */
+  offline?: boolean
+  /** Catastro query half-size, metres; 0 = no Catastro. Absent = the OSM box. */
+  catastroHalfM?: number
+  /** Read the BCN inventory at all. Absent = yes (cache, download if allowed). */
+  bcnTrees?: boolean
 }
 
 export type BuildingsResponse =
@@ -140,12 +151,14 @@ self.onmessage = (e: MessageEvent<BuildingsRequest>): void => {
 async function handleFetch(req: BuildingsRequest): Promise<void> {
   try {
     const bbox = bboxAround(req.lat, req.lon, req.halfSizeM)
-    const catBox: [number, number, number, number] = [bbox.west, bbox.south, bbox.east, bbox.north]
-    const catastroPromise: Promise<CatastroBuilding[]> = catastroCovers(catBox)
-      ? fetchCatastroBuildings(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS })
+    const fid = fidelityWorkerPlan(req)
+    const cb = fid.catastroHalfM >= req.halfSizeM ? bbox : bboxAround(req.lat, req.lon, fid.catastroHalfM)
+    const catBox: [number, number, number, number] = [cb.west, cb.south, cb.east, cb.north]
+    const catastroPromise: Promise<CatastroBuilding[]> = fid.catastroHalfM > 0 && catastroCovers(catBox)
+      ? fetchCatastroBuildings(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS, cacheOnly: fid.offline })
       : Promise.resolve([])
-    const bcnPromise: Promise<BcnTreesResult> = bcnCovers(bbox)
-      ? fetchBcnTrees(bbox, { allowDownload: req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
+    const bcnPromise: Promise<BcnTreesResult> = fid.bcnTrees && bcnCovers(bbox)
+      ? fetchBcnTrees(bbox, { allowDownload: !fid.offline && req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
       : Promise.resolve({ trees: [], fromCache: false })
     const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, MAX_ELEMENTS)
 
@@ -155,8 +168,10 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     /** Which branch produced `json` — recorded for the provenance table. */
     let branch: OsmBranch = 'osm-cache'
     try {
-      if (req.forceFallback) throw new Error('Overpass skipped (forced fallback)')
+      if (req.forceFallback && !fid.offline) throw new Error('Overpass skipped (forced fallback)')
       json = await readOsmCache(cacheKey)
+      // Offline: a miss is an empty neighbourhood, never a request.
+      if (!json && fid.offline) json = { elements: [] }
       if (!json) {
         json = await fetchOverpassWithMirrors(query, FETCH_TIMEOUT_MS)
         branch = 'osm-overpass'
@@ -194,7 +209,9 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     // grain, the audit's estimated count — then treats them exactly like a
     // building that arrived from Overpass. A second parallel path would have to
     // re-derive all of it and would drift the first time one side changed.
-    const ovt = await overtureExtras(bbox, elements, req.modelPlan ?? [])
+    const ovt = fid.offline
+      ? { ways: [] as PseudoOverpassWay[], release: undefined as string | undefined }
+      : await overtureExtras(bbox, elements, req.modelPlan ?? [])
 
     // Catastro (Spain): fused with OSM and Overture building by building.
     // It gets a short grace after OSM; what arrives later is sent as a second

@@ -38,7 +38,7 @@ import { inShanghaiGround, SHANGHAI_GROUND_ATTRIBUTION } from '../../lib/geo/sha
 import { BUILDINGS_ATTRIBUTION, OVERTURE_ATTRIBUTION } from '../../lib/geo/buildings'
 import { lowerDetail } from '../../lib/geo/scene-budget'
 import { withSourceCredits } from './MapAttribution'
-import { presetById, type ScenePresetId } from '../../lib/geo/scene-presets'
+import { presetById, type FidelityProfileId, type ScenePresetId } from '../../lib/geo/scene-presets'
 import type { FeatureKind } from '../../lib/geo/osm-features'
 import type { BuildingDetail, ContextTone } from '../../lib/geo/building-mesh'
 import { LIGHT_PRESETS, resolveLook } from '../../lib/geo/map-look'
@@ -125,6 +125,12 @@ export interface GeoController {
   setSuppressContext: (enabled: boolean) => void
   setVehicles: (enabled: boolean) => void
   applyPreset: (id: ScenePresetId) => void
+  /**
+   * Fidelity profile (T-359a): persisted, pushed into the scene, and the
+   * surroundings / relief re-fetched under it - progressively, the cheap
+   * layers first, never a page reload.
+   */
+  setFidelityProfile: (id: FidelityProfileId) => void
 
   // Scene health
   rebuildScene: () => void
@@ -233,6 +239,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setTerrainStyle(s.terrainStyle)
       geo.setTerrainExaggeration(s.terrainExaggeration)
       geo.setTerrainLook(s.terrainLook)
+      geo.setFidelityProfile(useGeoStore.getState().fidelityProfile)
+      useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
       await geo.setTerrain(enabled)
       useGeoStore.getState().setTerrainStatus(epoch, enabled ? 'ready' : 'idle')
       void refreshAttributions()
@@ -331,6 +339,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setVehicles(prefs.vehicles)
       geo.setFeatureLayers(prefs.featureLayers)
       geo.setBudgetOverride(prefs.budgetLifted)
+      geo.setFidelityProfile(prefs.fidelityProfile)
+      useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
       // Tell the scene WHAT the model is before the first build, so the OSM
       // context yields correctly on the first frame rather than flickering the
       // mapped building on and off again. Read the active model from the store,
@@ -831,13 +841,40 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     return () => { delete g.__geoRelocate; delete g.__geoStore }
   }, [finishEditPlacement, toggleBuildings])
 
+  const setFidelityProfile = useCallback((id: FidelityProfileId): void => {
+    const st = useGeoStore.getState()
+    if (st.fidelityProfile === id) return
+    st.setFidelityProfile(id)
+    if (st.mapMode !== 'on') return
+    withGeo(async (geo) => {
+      const before = geo.getFidelityPlan()
+      geo.setFidelityProfile(id)
+      const plan = geo.getFidelityPlan()
+      useGeoStore.getState().setFidelityPlan(plan)
+      if (!plan.layers.some((l) => l.id === 'provenance' && l.on) && useGeoStore.getState().provenanceOverlay) {
+        useGeoStore.getState().setProvenanceOverlay(false, null)
+      }
+      // Same effective profile (e.g. High forced to Fast on a phone): nothing to redo.
+      if (before.profile === plan.profile) return
+      const now = useGeoStore.getState()
+      if (now.terrainEnabled) {
+        await geo.setTerrain(false)
+        void applyTerrain(true)
+      }
+      if (now.buildingsEnabled) {
+        await geo.setBuildings(false)
+        void toggleBuildings(true)
+      }
+    })
+  }, [withGeo, applyTerrain, toggleBuildings])
+
   return useMemo<GeoController>(() => ({
     getGeo, withGeo, flow, setFlow,
     showOnMap, enableWithPlacement, acceptConsent, declineConsent, revokeConsent, disable, applyCrs, applyManual,
     selectBasemap, acceptTerms, saveCustomSource, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
-    setSuppressContext, setVehicles, applyPreset,
+    setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
     rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,
@@ -847,7 +884,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     selectBasemap, acceptTerms, saveCustomSource, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
-    setSuppressContext, setVehicles, applyPreset,
+    setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
     rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,

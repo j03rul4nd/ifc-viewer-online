@@ -72,3 +72,225 @@ export function matchPreset(state: PresetState): ScenePresetId | null {
 export function presetById(id: ScenePresetId): ScenePreset {
   return SCENE_PRESETS.find((p) => p.id === id) ?? SCENE_PRESETS[0]
 }
+
+// ─── Fidelity profiles (T-359a, FUSION F6) ───────────────────────────────────
+// A second, orthogonal axis to the view presets above. A view preset says WHAT
+// the picture shows (flat map, relief, city, presentation); a fidelity profile
+// says HOW MUCH of the free data sources the scene may pull in to draw it, with
+// a budget in downloaded MB, estimated memory and frame time.
+//
+// The four view presets keep working untouched. `migrateFidelityProfile` also
+// reads a legacy view-preset id (plan/relief -> fast, city -> balanced,
+// showcase -> high), so a stored value of either kind lands on a valid profile.
+//
+// Layers always arrive progressively: the first scene is the cheap one (OSM),
+// Catastro's late pass, the ortho squares and the Barcelona inventory land
+// after it. A profile only decides which of them may start at all.
+
+export type FidelityProfileId = 'fast' | 'balanced' | 'high' | 'offline'
+
+/** The optional free sources a profile admits or not. */
+export type FidelityLayerId = 'catastro' | 'ortho' | 'bcnTrees' | 'provenance'
+
+export interface FidelityProfile {
+  id: FidelityProfileId
+  /** Download budget for the optional sources, MB. 0 = no new requests. */
+  downloadMB: number
+  /** Estimated memory the scene may add over the bare map, MB. */
+  memoryMB: number
+  /** Frame-time target, ms (33 = 30 fps, 16.7 = 60 fps). */
+  frameMs: number
+  /** Multiplier on the device's triangle budget (scene-budget). */
+  triangleScale: number
+  /** May the scene make NEW network requests for context data? */
+  network: boolean
+  /** Catastro query half-size, metres (0 = off). Clamped to the OSM box. */
+  catastroRadiusM: number
+  /** Highest WMTS level the close-up ortho may ask for; 0 = no ortho squares. */
+  orthoLevelCap: number
+  /** Barcelona tree inventory: 'download' may stream the 43 MB CSV, 'cache' reads only IndexedDB. */
+  bcnTrees: 'off' | 'cache' | 'download'
+  /** Provenance map (feature outlines by data class). */
+  provenance: boolean
+}
+
+export const FIDELITY_PROFILES: readonly FidelityProfile[] = [
+  { id: 'fast', downloadMB: 5, memoryMB: 120, frameMs: 33, triangleScale: 0.5, network: true,
+    catastroRadiusM: 0, orthoLevelCap: 17, bcnTrees: 'off', provenance: false },
+  { id: 'balanced', downloadMB: 25, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: true,
+    catastroRadiusM: 450, orthoLevelCap: 18, bcnTrees: 'cache', provenance: true },
+  { id: 'high', downloadMB: 80, memoryMB: 700, frameMs: 16.7, triangleScale: 1, network: true,
+    catastroRadiusM: 700, orthoLevelCap: 19, bcnTrees: 'download', provenance: true },
+  { id: 'offline', downloadMB: 0, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: false,
+    catastroRadiusM: 700, orthoLevelCap: 0, bcnTrees: 'cache', provenance: true },
+]
+
+export function fidelityProfileById(id: FidelityProfileId): FidelityProfile {
+  return FIDELITY_PROFILES.find((p) => p.id === id) ?? FIDELITY_PROFILES[0]
+}
+
+const LEGACY_PRESET_PROFILE: Record<ScenePresetId, FidelityProfileId> = {
+  plan: 'fast', relief: 'fast', city: 'balanced', showcase: 'high',
+}
+
+/** A stored value (profile id, legacy view-preset id or junk) to a profile id, or null. */
+export function migrateFidelityProfile(raw: string | null | undefined): FidelityProfileId | null {
+  if (!raw) return null
+  if (FIDELITY_PROFILES.some((p) => p.id === raw)) return raw as FidelityProfileId
+  if (Object.prototype.hasOwnProperty.call(LEGACY_PRESET_PROFILE, raw)) return LEGACY_PRESET_PROFILE[raw as ScenePresetId]
+  return null
+}
+
+/** The default when the user has never chosen: Fast on low-memory phones, Balanced elsewhere. */
+export function defaultFidelityProfile(lowMemory: boolean): FidelityProfileId {
+  return lowMemory ? 'fast' : 'balanced'
+}
+
+/**
+ * The profile actually in force. iPhone / low-memory devices are FORCED to
+ * Fast (Offline is allowed: it is cheaper still) - a heavier profile there is
+ * what makes iOS kill and reload the tab.
+ */
+export function effectiveFidelityProfile(
+  chosen: FidelityProfileId | null, lowMemory: boolean,
+): { id: FidelityProfileId; forced: boolean } {
+  const wanted = chosen ?? defaultFidelityProfile(lowMemory)
+  if (lowMemory && (wanted === 'balanced' || wanted === 'high')) return { id: 'fast', forced: true }
+  return { id: wanted, forced: false }
+}
+
+/**
+ * What each optional source costs, from the FUSION QA measurements:
+ * Catastro cold = 18 requests / 0.7 MB / +25 MB heap (T-355g); ortho close-up
+ * terrain +31 MB (T-357e, level 18); BCN CSV 43 MB / +103 MB heap (T-358c).
+ * The level-19 ortho is x4 the tiles of level 18, so roughly x2 memory.
+ */
+export const BASE_COST = { downloadMB: 2, memoryMB: 60 } as const
+
+export function fidelityLayerCost(layer: FidelityLayerId, p: FidelityProfile): { downloadMB: number; memoryMB: number } {
+  switch (layer) {
+    case 'catastro': return { downloadMB: 0.7 * Math.min(1, (p.catastroRadiusM / 700) ** 2), memoryMB: 25 }
+    case 'ortho': return p.orthoLevelCap >= 19 ? { downloadMB: 12, memoryMB: 62 }
+      : p.orthoLevelCap >= 18 ? { downloadMB: 4, memoryMB: 31 } : { downloadMB: 1.5, memoryMB: 12 }
+    case 'bcnTrees': return p.bcnTrees === 'download' ? { downloadMB: 43, memoryMB: 103 } : { downloadMB: 0, memoryMB: 8 }
+    case 'provenance': return { downloadMB: 0, memoryMB: 5 }
+  }
+}
+
+export type FidelitySkipReason = 'profile' | 'budget' | 'offline' | 'coverage'
+
+export interface FidelityLayerPlan {
+  id: FidelityLayerId
+  on: boolean
+  /** Why it is left out, when it is. */
+  reason?: FidelitySkipReason
+  downloadMB: number
+  memoryMB: number
+}
+
+export interface FidelityPlan {
+  profile: FidelityProfileId
+  forced: boolean
+  layers: FidelityLayerPlan[]
+  /** Estimated totals of what is admitted, base included. */
+  downloadMB: number
+  memoryMB: number
+  /** The profile's limits (download includes the base map). */
+  downloadLimitMB: number
+  memoryLimitMB: number
+  frameMs: number
+}
+
+/** Order the optional layers are admitted in: cheapest / most useful first. */
+const LAYER_ORDER: readonly FidelityLayerId[] = ['catastro', 'ortho', 'provenance', 'bcnTrees']
+
+export interface FidelitySite {
+  lowMemory: boolean
+  inCatastro: boolean
+  inBcn: boolean
+  /** The basemap style drapes an ortho (PNOA / ICGC). */
+  orthoStyle: boolean
+}
+
+/**
+ * Which optional layers this profile admits at this site, and why each one
+ * left out was left out. Pure: the panel shows it as is.
+ */
+export function planFidelity(chosen: FidelityProfileId | null, ctx: FidelitySite): FidelityPlan {
+  const eff = effectiveFidelityProfile(chosen, ctx.lowMemory)
+  const p = fidelityProfileById(eff.id)
+  const dlLimit = p.network ? p.downloadMB + BASE_COST.downloadMB : 0
+  let dl = p.network ? BASE_COST.downloadMB : 0
+  let mem = BASE_COST.memoryMB
+  const layers: FidelityLayerPlan[] = []
+  for (const id of LAYER_ORDER) {
+    const cost = fidelityLayerCost(id, p)
+    const d = p.network ? cost.downloadMB : 0
+    const want = id === 'catastro' ? p.catastroRadiusM > 0
+      : id === 'ortho' ? p.orthoLevelCap > 0 || !p.network
+      : id === 'bcnTrees' ? p.bcnTrees !== 'off'
+      : p.provenance
+    const covered = id === 'catastro' ? ctx.inCatastro : id === 'bcnTrees' ? ctx.inBcn : id === 'ortho' ? ctx.orthoStyle : true
+    let reason: FidelitySkipReason | undefined = !want ? 'profile'
+      : !covered ? 'coverage'
+      : id === 'ortho' && !p.network ? 'offline'
+      : undefined
+    if (!reason && (dl + d > dlLimit || mem + cost.memoryMB > p.memoryMB)) reason = 'budget'
+    if (reason) { layers.push({ id, on: false, reason, memoryMB: cost.memoryMB, downloadMB: d }); continue }
+    dl += d
+    mem += cost.memoryMB
+    layers.push({ id, on: true, memoryMB: cost.memoryMB, downloadMB: d })
+  }
+  return {
+    profile: p.id, forced: eff.forced, layers,
+    downloadMB: Math.round(dl * 10) / 10, memoryMB: Math.round(mem),
+    downloadLimitMB: dlLimit, memoryLimitMB: p.memoryMB, frameMs: p.frameMs,
+  }
+}
+
+/** What the buildings worker is told for a plan: the request fields of F6. */
+export interface FidelitySourceFields {
+  /** Context data from caches only - no new requests at all. */
+  offline: boolean
+  /** Catastro query half-size, metres; 0 = no Catastro. */
+  catastroHalfM: number
+  allowBcnDownload: boolean
+  /** Read the BCN inventory at all (cache or download). */
+  bcnTrees: boolean
+}
+
+export function fidelitySourceFields(plan: FidelityPlan): FidelitySourceFields {
+  const p = fidelityProfileById(plan.profile)
+  const on = (id: FidelityLayerId) => plan.layers.some((l) => l.id === id && l.on)
+  return {
+    offline: !p.network,
+    catastroHalfM: on('catastro') ? p.catastroRadiusM : 0,
+    allowBcnDownload: p.network && p.bcnTrees === 'download' && on('bcnTrees'),
+    bcnTrees: on('bcnTrees'),
+  }
+}
+
+/** Highest ortho WMTS level for the close-up squares; 0 = none. */
+export function fidelityOrthoCap(plan: FidelityPlan): number {
+  const p = fidelityProfileById(plan.profile)
+  return plan.layers.some((l) => l.id === 'ortho' && l.on) ? p.orthoLevelCap : 0
+}
+
+/** Is a layer admitted by the plan? */
+export function fidelityAllows(plan: FidelityPlan, id: FidelityLayerId): boolean {
+  return plan.layers.some((l) => l.id === id && l.on)
+}
+
+/**
+ * The F6 fields of a buildings-worker request with their defaults: absent
+ * means the pre-F6 behaviour (network, Catastro over the whole box, BCN read).
+ */
+export function fidelityWorkerPlan(req: {
+  offline?: boolean; catastroHalfM?: number; bcnTrees?: boolean; halfSizeM: number
+}): { offline: boolean; catastroHalfM: number; bcnTrees: boolean } {
+  return {
+    offline: req.offline === true,
+    catastroHalfM: Math.max(0, Math.min(req.halfSizeM, req.catastroHalfM ?? req.halfSizeM)),
+    bcnTrees: req.bcnTrees !== false,
+  }
+}

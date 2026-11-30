@@ -120,6 +120,11 @@ export interface TerrainBuildOptions {
    * on. The relief inside it is left exactly as measured (see the rim).
    */
   keepHalfM?: number
+  /**
+   * Highest ortho WMTS level the close-up squares may ask for (fidelity
+   * profile, T-359a); 0 = no imagery requests. Absent = the device default.
+   */
+  orthoLevelCap?: number
 }
 
 export interface TerrainPatch {
@@ -290,7 +295,7 @@ async function buildTerrainPatchFrom(
   return assemblePatch(
     result, placement.lat, Math.min(MAX_ANISOTROPY, opts.maxAnisotropy ?? 1),
     latLonToNormalized(placement.lat, placement.lon), opts.keepHalfM ?? DEFAULT_KEEP_HALF_M,
-    vector,
+    vector, opts.orthoLevelCap,
   )
 }
 
@@ -306,6 +311,7 @@ function assemblePatch(
   anchorN: { nx: number; ny: number } | null = null,
   keepHalfM: number = DEFAULT_KEEP_HALF_M,
   vector: VectorDrape | null = null,
+  orthoLevelCap?: number,
 ): TerrainPatch {
   const { zoom, grid, centerTx, centerTy, anchorElevation, heights, normals, detail, sky } = data
   const coarse = data.coarse ?? null
@@ -346,6 +352,7 @@ function assemblePatch(
     baseTexelN: () => baseTexelN,
     anisotropy,
     constrained: isMemoryConstrained(),
+    orthoLevelCap,
   })
   detailLayer.attach(material)
   detailLayer.setSource(vector)

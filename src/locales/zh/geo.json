@@ -285,7 +285,41 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "数据精度",
+      "fast": {
+        "name": "快速",
+        "desc": "最少：仅 OpenStreetMap。最适合手机。"
+      },
+      "balanced": {
+        "name": "均衡",
+        "desc": "加入 Catastro 建筑和近景正射影像。"
+      },
+      "high": {
+        "name": "高精度",
+        "desc": "全部：巴塞罗那树木清单、最清晰的正射影像、更大的 Catastro 范围。"
+      },
+      "offline": {
+        "name": "离线",
+        "desc": "仅使用本设备已缓存的数据，不发起新请求。"
+      },
+      "forced": "此设备内存较少，因此使用“快速”以避免页面重新加载。",
+      "budget": "≈{{dl}} / {{dlMax}} MB 下载 · ≈{{mem}} / {{memMax}} MB 内存 · 目标 {{fps}} fps（估算）",
+      "skipped": "已省略：{{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Catastro 建筑",
+        "ortho": "近景正射影像",
+        "bcnTrees": "巴塞罗那树木清单",
+        "provenance": "来源地图"
+      },
+      "reason": {
+        "profile": "不在此配置中",
+        "budget": "超出此配置的预算",
+        "offline": "需要网络",
+        "coverage": "此地点无数据"
+      }
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

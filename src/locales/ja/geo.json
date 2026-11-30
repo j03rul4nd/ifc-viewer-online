@@ -285,7 +285,41 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "データ精度",
+      "fast": {
+        "name": "高速",
+        "desc": "最小限：OpenStreetMap のみ。スマートフォン向け。"
+      },
+      "balanced": {
+        "name": "バランス",
+        "desc": "Catastro の建物と近景のオルソ画像を追加します。"
+      },
+      "high": {
+        "name": "高精度",
+        "desc": "すべて：バルセロナ街路樹台帳、最も鮮明なオルソ画像、より広い Catastro。"
+      },
+      "offline": {
+        "name": "オフライン",
+        "desc": "この端末にキャッシュ済みのデータのみ。新しいリクエストは行いません。"
+      },
+      "forced": "この端末はメモリが少ないため、ページの再読み込みを防ぐために「高速」を使用します。",
+      "budget": "≈{{dl}} / {{dlMax}} MB ダウンロード · ≈{{mem}} / {{memMax}} MB メモリ · 目標 {{fps}} fps（推定）",
+      "skipped": "省略：{{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Catastro の建物",
+        "ortho": "近景のオルソ画像",
+        "bcnTrees": "バルセロナ街路樹台帳",
+        "provenance": "出典マップ"
+      },
+      "reason": {
+        "profile": "このプロファイルに含まれません",
+        "budget": "プロファイルの予算を超えます",
+        "offline": "ネットワークが必要です",
+        "coverage": "この場所にはデータがありません"
+      }
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

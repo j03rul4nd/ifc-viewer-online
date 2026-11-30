@@ -284,7 +284,41 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Data fidelity",
+      "fast": {
+        "name": "Fast",
+        "desc": "The minimum: OpenStreetMap only. Best on phones."
+      },
+      "balanced": {
+        "name": "Balanced",
+        "desc": "Adds Catastro buildings and the close-up orthophoto."
+      },
+      "high": {
+        "name": "High fidelity",
+        "desc": "Everything: Barcelona tree inventory, sharpest orthophoto, wider Catastro."
+      },
+      "offline": {
+        "name": "Offline",
+        "desc": "Only what is already cached on this device. No new requests."
+      },
+      "forced": "This device has little memory, so Fast is used to keep the page from reloading.",
+      "budget": "≈{{dl}} / {{dlMax}} MB download · ≈{{mem}} / {{memMax}} MB memory · target {{fps}} fps (estimated)",
+      "skipped": "Left out: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Catastro buildings",
+        "ortho": "Close-up orthophoto",
+        "bcnTrees": "Barcelona tree inventory",
+        "provenance": "Provenance map"
+      },
+      "reason": {
+        "profile": "not in this profile",
+        "budget": "over this profile's budget",
+        "offline": "needs the network",
+        "coverage": "no data at this site"
+      }
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

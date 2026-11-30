@@ -79,6 +79,12 @@ import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } fr
 import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
 import type { ProvenanceSource } from './provenance'
 import { getMapStyle } from './basemap/map-styles'
+import {
+  fidelityAllows, fidelityOrthoCap, fidelityProfileById, fidelitySourceFields, planFidelity,
+  type FidelityPlan, type FidelityProfileId,
+} from './scene-presets'
+import { bcnCovers } from './bcn-trees'
+import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
@@ -502,6 +508,14 @@ export interface GeoSystemAPI {
    * placement is invented, and the UI has to be able to say so separately.
    */
   setVehicles(enabled: boolean): void
+  /**
+   * Fidelity profile (T-359a): which optional sources the scene may pull and
+   * with what budget. null = the device default. Takes effect on the next
+   * fetch; the caller rebuilds the surroundings to apply it now.
+   */
+  setFidelityProfile(id: FidelityProfileId | null): void
+  /** The admitted / omitted optional layers at this site, with the budget. */
+  getFidelityPlan(): FidelityPlan
   /** Raycast the map ground plane at client pixel coords → WGS84. */
   pickGround(clientX: number, clientY: number): LatLon | null
   /**
@@ -862,6 +876,27 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * against a smaller budget rather than walking straight back into it.
    */
   let budgetScale = 1
+  /** The chosen fidelity profile (T-359a); null = device default. */
+  let fidelity: FidelityProfileId | null = null
+
+  function fidelityPlan(): FidelityPlan {
+    const box = placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
+    return planFidelity(fidelity, {
+      lowMemory: isLowMemoryDevice(),
+      inCatastro: !!box && catastroCovers([box.west, box.south, box.east, box.north]),
+      inBcn: !!box && bcnCovers(box),
+      orthoStyle: !!provider?.vector && getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa'),
+    })
+  }
+
+  /**
+   * The cached neighbourhood's key: the site AND the sources the profile
+   * admitted, so switching profile refetches (from the caches first).
+   */
+  function siteKey(lat: number, lon: number): string {
+    const f = fidelitySourceFields(fidelityPlan())
+    return `${osmCacheKey(lat, lon)}|${f.offline ? 'off' : 'net'}:${f.catastroHalfM}:${f.bcnTrees ? (f.allowBcnDownload ? 'dl' : 'c') : '-'}`
+  }
   let contextLosses = 0
   let sceneReportCb: ((report: SceneReport) => void) | null = null
   let perfCb: ((verdict: FrameVerdict) => void) | null = null
@@ -1475,6 +1510,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
         keepHalfM: BUILDINGS_HALF_SIZE_M + 50,
+        orthoLevelCap: fidelityOrthoCap(fidelityPlan()),
       })
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch
@@ -1655,7 +1691,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       return provenanceOverlayOn ? provenanceLegendNow : null
     },
     setProvenanceOverlay(on) {
-      provenanceOverlayOn = on
+      provenanceOverlayOn = on && fidelityAllows(fidelityPlan(), 'provenance')
       return applyProvenanceOverlay()
     },
     setFeatureLayers(visible) {
@@ -1665,6 +1701,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // rebuilt: switching off removes that layer's objects, switching on
       // builds that layer alone against the prelude already solved.
       void updateLayerSet(before, wantedLayers())
+    },
+
+    setFidelityProfile(id) {
+      fidelity = id
+      if (!fidelityAllows(fidelityPlan(), 'provenance') && provenanceOverlayOn) {
+        provenanceOverlayOn = false
+        applyProvenanceOverlay()
+      }
+    },
+
+    getFidelityPlan() {
+      return fidelityPlan()
     },
 
     setVehicles(enabled) {
@@ -1928,7 +1976,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     async getOsmContext() {
       if (!geoRoot || !placement) return null
-      const key = osmCacheKey(placement.lat, placement.lon)
+      const key = siteKey(placement.lat, placement.lon)
       // A neighbourhood from the vector tiles (Overpass was busy) has no
       // watercourses or walls: ask Overpass again — at most once a minute,
       // keeping the tiles' version if it is still busy.
@@ -1942,8 +1990,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           halfSizeM: BUILDINGS_HALF_SIZE_M,
           forceFallback: devForceFallback(),
           modelPlan: modelPlanPolygons().map((poly) => poly.map((p) => ({ x: p.x, y: p.y }))),
-          // F5: the 43 MB Barcelona tree CSV only where memory allows.
-          allowBcnDownload: !isLowMemoryDevice(),
+          // F5/F6: Catastro, BCN trees and offline mode as the fidelity profile admits.
+          ...fidelitySourceFields(fidelityPlan()),
         }, key)
         if (!geoRoot || !placement) return null
         if (reply.type === 'error') {
@@ -2147,7 +2195,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** The triangle budget in force right now. */
   function currentBudget(): number {
-    return budgetLifted ? Number.POSITIVE_INFINITY : TRIANGLE_BUDGET[deviceTier()] * budgetScale
+    return budgetLifted ? Number.POSITIVE_INFINITY : TRIANGLE_BUDGET[deviceTier()] * budgetScale * fidelityProfileById(fidelityPlan().profile).triangleScale
   }
 
   function deviceTier(): DeviceTier {
@@ -3326,7 +3374,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const halfN = BUILDINGS_HALF_SIZE_M / geoRoot.scale.x
     // (Features kept from another anchor do not count: nothing is drawn here.)
     const districtHere = !!osmFeatures && osmFeatures.length > 0
-      && osmCache?.key === osmCacheKey(placement.lat, placement.lon)
+      && osmCache?.key === siteKey(placement.lat, placement.lon)
     if (districtHere && on) followDistrict(focusNx, focusNy, distanceM)
     const boxes = districtHere
       ? [{ minNx: anchorN.nx - halfN, maxNx: anchorN.nx + halfN, minNy: anchorN.ny - halfN, maxNy: anchorN.ny + halfN }]
@@ -3366,7 +3414,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   function districtFeatures(): OsmFeature[] {
     const anchor = osmCache?.features ?? []
-    const key = placement ? osmCacheKey(placement.lat, placement.lon) : null
+    const key = placement ? siteKey(placement.lat, placement.lon) : null
     if (extraAnchorKey !== key) { extraBlocks.clear(); extraAnchorKey = key }
     const box = anchorDistrictBox()
     if (!autoDetail || extraBlocks.size === 0 || !box) { extraIds = new Set(); return anchor }
@@ -3554,7 +3602,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // shared public service: re-asking it for bytes we are still holding is
     // both slow and rude, and it is the difference between a toggle that
     // responds in a frame and one that spins for several seconds (or fails).
-    const key = osmCacheKey(placement.lat, placement.lon)
+    const key = siteKey(placement.lat, placement.lon)
     if (osmCache?.key === key) {
       osmFeatures = districtFeatures()
       if (osmFeatures.length === 0) return { status: 'empty' }
@@ -3585,7 +3633,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         modelPlan: modelPlanPolygons().map(
           (poly) => poly.map((p) => ({ x: p.x, y: p.y })),
         ),
-        allowBcnDownload: !isLowMemoryDevice(),
+        ...fidelitySourceFields(fidelityPlan()),
       }, key)
     } catch (e) {
       return { status: 'error', message: e instanceof Error ? e.message : String(e) }
@@ -3645,7 +3693,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   function onLateCatastro(update: CatastroUpdate): void {
     const late = lateCatastro
-    const current = placement ? osmCacheKey(placement.lat, placement.lon) : null
+    const current = placement ? siteKey(placement.lat, placement.lon) : null
     const ok = !!late && lateUpdateApplies(update, {
       requestId: late.id, requestKey: late.key, currentKey: current, mounted: geoRoot !== null,
     }) && osmCache?.key === late.key

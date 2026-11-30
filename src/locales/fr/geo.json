@@ -285,7 +285,41 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Fidélité des données",
+      "fast": {
+        "name": "Rapide",
+        "desc": "Le minimum : OpenStreetMap seulement. Idéal sur mobile."
+      },
+      "balanced": {
+        "name": "Équilibré",
+        "desc": "Ajoute les bâtiments du Catastro et l'orthophoto rapprochée."
+      },
+      "high": {
+        "name": "Haute fidélité",
+        "desc": "Tout : inventaire des arbres de Barcelone, orthophoto la plus nette, Catastro plus large."
+      },
+      "offline": {
+        "name": "Hors ligne",
+        "desc": "Seulement ce qui est déjà en cache sur cet appareil. Aucune nouvelle requête."
+      },
+      "forced": "Cet appareil a peu de mémoire : Rapide est utilisé pour éviter que la page ne se recharge.",
+      "budget": "≈{{dl}} / {{dlMax}} Mo téléchargés · ≈{{mem}} / {{memMax}} Mo de mémoire · objectif {{fps}} fps (estimé)",
+      "skipped": "Omis : {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Bâtiments du Catastro",
+        "ortho": "Orthophoto rapprochée",
+        "bcnTrees": "Inventaire des arbres de Barcelone",
+        "provenance": "Carte de provenance"
+      },
+      "reason": {
+        "profile": "hors de ce profil",
+        "budget": "dépasse le budget du profil",
+        "offline": "nécessite le réseau",
+        "coverage": "pas de données sur ce site"
+      }
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

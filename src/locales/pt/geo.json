@@ -285,7 +285,41 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Fidelidade dos dados",
+      "fast": {
+        "name": "Rápido",
+        "desc": "O mínimo: só OpenStreetMap. Melhor em telemóveis."
+      },
+      "balanced": {
+        "name": "Equilibrado",
+        "desc": "Acrescenta os edifícios do Catastro e o ortofoto próximo."
+      },
+      "high": {
+        "name": "Alta fidelidade",
+        "desc": "Tudo: inventário de árvores de Barcelona, ortofoto mais nítido, Catastro mais amplo."
+      },
+      "offline": {
+        "name": "Offline",
+        "desc": "Apenas o que já está em cache neste dispositivo. Nenhum pedido novo."
+      },
+      "forced": "Este dispositivo tem pouca memória: usa-se Rápido para que a página não recarregue.",
+      "budget": "≈{{dl}} / {{dlMax}} MB de download · ≈{{mem}} / {{memMax}} MB de memória · alvo {{fps}} fps (estimado)",
+      "skipped": "Omitido: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Edifícios do Catastro",
+        "ortho": "Ortofoto próximo",
+        "bcnTrees": "Inventário de árvores de Barcelona",
+        "provenance": "Mapa de proveniência"
+      },
+      "reason": {
+        "profile": "não incluído neste perfil",
+        "budget": "acima do orçamento do perfil",
+        "offline": "precisa de rede",
+        "coverage": "sem dados neste local"
+      }
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",
