@@ -311,6 +311,10 @@ interface SpatialIndex {
   nestParent: Map<number, number>
   /** element expressId → structures it is referenced in (IfcRelReferencedInSpatialStructure) */
   referenced: Map<number, number[]>
+  /** occurrence expressId → its IfcTypeObject (IfcRelDefinesByType) */
+  typeOf: Map<number, number>
+  /** IfcTypeObject expressId → names of its HasPropertySets */
+  typePsetNames: Map<number, Set<string>>
   /** expressId → entity type hash */
   entityTypes: Map<number, number>
   /** expressId → GlobalId string */
@@ -329,6 +333,8 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
     containerElements: new Map(),
     nestParent:       new Map(),
     referenced:       new Map(),
+    typeOf:           new Map(),
+    typePsetNames:    new Map(),
     entityTypes:      new Map(),
     globalIds:        new Map(),
     guidToId:         new Map(),
@@ -406,6 +412,38 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
         idx.referenced.set(el, list)
       }
     } catch { skipCorrupt() /* corrupt IfcRelReferencedInSpatialStructure — skip */ }
+  }
+
+  // ── IfcRelDefinesByType + the type's own property sets ───────────────
+  // IFC: an occurrence inherits its type's property sets, material and
+  // classification. Exporters (Revit, Tekla, Civil 3D) often write them only
+  // on the type, so the rules below look there too.
+  const relTypeIdsIdx = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYTYPE)
+  for (let i = 0; i < relTypeIdsIdx.size(); i++) {
+    try {
+      const rel = getLine<IfcRelDefByType>(api, modelId, relTypeIdsIdx.get(i))
+      const typeObj = getRefId(rel.RelatingType)
+      if (typeObj === null) continue
+      for (const r of rel.RelatedObjects ?? []) {
+        const occ = getRefId(r)
+        if (occ !== null) idx.typeOf.set(occ, typeObj)
+      }
+      if (!idx.typePsetNames.has(typeObj)) {
+        const names = new Set<string>()
+        try {
+          const t = getLine<{ HasPropertySets?: (IfcRefValue | null)[] | null }>(api, modelId, typeObj)
+          for (const ref of t.HasPropertySets ?? []) {
+            const psId = getRefId(ref as MaybeRef)
+            if (psId === null) continue
+            try {
+              const n = getStr(getLine<IfcPSet>(api, modelId, psId).Name)
+              if (n) names.add(n)
+            } catch { skipCorrupt() }
+          }
+        } catch { skipCorrupt() }
+        idx.typePsetNames.set(typeObj, names)
+      }
+    } catch { skipCorrupt() /* corrupt IfcRelDefinesByType — skip */ }
   }
 
   // ── Pre-load names and GUIDs for spatial structure elements ──────────
@@ -905,7 +943,7 @@ async function ruleMissingPropertySet(
       const ids = api.GetLineIDsWithType(modelId, typeId)
       for (let i = 0; i < ids.size(); i++) {
         const id    = ids.get(i)
-        const psets = elemPsets.get(id) ?? new Set<string>()
+        const psets = inheritedPsetNames(elemPsets, id, idx)
         for (const required of psetNames) {
           if (!psets.has(required)) {
             const ent = getLine<IfcBaseEntity>(api, modelId, id)
@@ -927,6 +965,24 @@ async function ruleMissingPropertySet(
     }
   }
   return issues
+}
+
+/** True when the occurrence or its type object is in `set` (IFC type inheritance). */
+function selfOrTypeIn(set: Set<number>, id: number, idx: SpatialIndex): boolean {
+  if (set.has(id)) return true
+  const t = idx.typeOf.get(id)
+  return t !== undefined && set.has(t)
+}
+
+/** Pset names an occurrence carries, including those inherited from its type. */
+function inheritedPsetNames(own: Map<number, Set<string>>, id: number, idx: SpatialIndex): Set<string> {
+  const out = new Set(own.get(id) ?? [])
+  const t = idx.typeOf.get(id)
+  if (t !== undefined) {
+    for (const n of own.get(t) ?? []) out.add(n)          // IFC4: rel on the type
+    for (const n of idx.typePsetNames.get(t) ?? []) out.add(n) // HasPropertySets
+  }
+  return out
 }
 
 /**
@@ -1396,7 +1452,7 @@ async function ruleMissingMaterial(
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
-      if (hasMaterial.has(id)) continue
+      if (selfOrTypeIn(hasMaterial, id, idx)) continue
       try {
         const ent = getLine<IfcBaseEntity>(api, modelId, id)
         issues.push({
@@ -1964,7 +2020,7 @@ async function ruleMissingClassification(
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
-      if (classifiedIds.has(id)) continue
+      if (selfOrTypeIn(classifiedIds, id, idx)) continue
       try {
         const ent = getLine<IfcBaseEntity>(api, modelId, id)
         issues.push({
@@ -2021,7 +2077,7 @@ async function ruleLodPsetMissing(
     const ids = api.GetLineIDsWithType(modelId, Number(typeId))
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
-      const elemPsets = elementPsets.get(id) ?? new Set<string>()
+      const elemPsets = inheritedPsetNames(elementPsets, id, idx)
       const missing = required.filter((p) => !elemPsets.has(p))
       if (missing.length === 0) continue
       try {
