@@ -196,7 +196,10 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       if (s.buildingsFallback) list.push('OpenFreeMap © OpenMapTiles')
     }
     // Then every dataset the scene's features actually came from (provenance).
-    const sources = s.buildingsEnabled && s.buildingsStatus === 'ready' ? geo.getProvenanceSources() : []
+    const sources = s.buildingsEnabled && s.buildingsStatus === 'ready' ? [...geo.getProvenanceSources()] : []
+    // The ortho draping the relief, with its flight date and resolution (T-357).
+    const ortho = await geo.getOrthoProvenance().catch(() => null)
+    if (ortho) sources.push(ortho)
     s.setAttributions(withSourceCredits(list, sources))
   }, [getGeo])
 

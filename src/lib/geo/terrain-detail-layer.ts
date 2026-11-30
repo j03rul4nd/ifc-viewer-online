@@ -21,7 +21,7 @@
 import * as THREE from 'three'
 import { createPaintPool, canPaintOffThread, type PaintPool } from './basemap/paint-pool'
 import { getMapStyle, type MapStyleId } from './basemap/map-styles'
-import { RASTER_SOURCES, squareRasterPlan } from './basemap/raster-sources'
+import { RASTER_SOURCES, squareRasterPlan, orthoSourceAt, type RasterSource } from './basemap/raster-sources'
 import type { RasterDraw } from './basemap/vector-painter'
 import {
   planDetailLevels, detailFrames, detailRectUv, detailBudget,
@@ -42,8 +42,16 @@ const FADE_MS = 240
  * (≤ 25). Over the cap it takes one level coarser, a quarter of the tiles.
  */
 const IMAGERY_TILES_PER_SQUARE = { desktop: 81, constrained: 25 }
-/** Imagery tiles kept as compressed blobs (~20–40 KB each, ≈ 8 MB). */
-const IMAGERY_CACHE = 256
+/** Imagery tiles kept as compressed blobs (~20–40 KB each, ≈ 8 MB; ≈ 3 MB constrained). */
+const IMAGERY_CACHE = { desktop: 256, constrained: 96 }
+/**
+ * Deepest ortho level (desktop / constrained). Level 19 ≈ 0.22 m per pixel in
+ * Spain; a memory-constrained phone (iPhone) stops at 18 ≈ 0.45 m — the same
+ * tile count then covers four times the ground, so it never asks for more.
+ */
+const ORTHO_LEVEL_CAP = { desktop: 19, constrained: 18 }
+let imageryCacheMax = IMAGERY_CACHE.desktop
+let liveLayers = 0
 
 const imageryBlobs = new Map<string, Promise<Blob | null>>()
 let imageryFetches = 0
@@ -69,7 +77,7 @@ function imageryBlob(url: string): Promise<Blob | null> {
       return b
     })
   imageryBlobs.set(url, p)
-  while (imageryBlobs.size > IMAGERY_CACHE) imageryBlobs.delete(imageryBlobs.keys().next().value as string)
+  while (imageryBlobs.size > imageryCacheMax) imageryBlobs.delete(imageryBlobs.keys().next().value as string)
   return p
 }
 
@@ -78,11 +86,23 @@ function imageryBlob(url: string): Promise<Blob | null> {
  * a WMTS pyramid (Catastro WMS, the computed hillshade) are left out: the
  * hillshade stops at z15 anyway, and Catastro is not asked for more requests.
  */
-async function squareImagery(styleId: MapStyleId, level: DetailLevel, maxTiles: number): Promise<{ draws: RasterDraw[]; level: number | null }> {
+/**
+ * The source that actually paints a square. The style names PNOA as "the
+ * ortho"; inside Catalonia ICGC's own flight replaces it (orthoSourceAt), by
+ * the square's centre — one source per square, so no seam inside a square.
+ */
+export function squareSource(id: RasterSource['id'], square: { cx: number; cy: number }): RasterSource {
+  if (id !== 'pnoa') return RASTER_SOURCES[id]
+  const lon = square.cx * 360
+  const lat = (Math.atan(Math.sinh(2 * Math.PI * square.cy)) * 180) / Math.PI
+  return orthoSourceAt(lon, lat) ?? RASTER_SOURCES.pnoa
+}
+
+async function squareImagery(styleId: MapStyleId, level: DetailLevel, maxTiles: number, levelCap: number): Promise<{ draws: RasterDraw[]; level: number | null }> {
   const out: RasterDraw[] = []
   let imageryLevel: number | null = null
   for (const use of getMapStyle(styleId).rasters) {
-    const plan = squareRasterPlan(RASTER_SOURCES[use.source], level, level.z, maxTiles)
+    const plan = squareRasterPlan(squareSource(use.source, level), level, level.z, maxTiles, levelCap)
     if (plan.pieces.length === 0) continue
     imageryLevel = imageryLevel === null ? plan.level : Math.min(imageryLevel, plan.level)
     imagerySquares++
@@ -147,6 +167,9 @@ export function createTerrainDetailLayer(opts: {
   constrained: boolean
 }): TerrainDetailLayer {
   const budget = detailBudget(opts.constrained)
+  liveLayers++
+  if (opts.constrained) imageryCacheMax = IMAGERY_CACHE.constrained
+  const levelCap = opts.constrained ? ORTHO_LEVEL_CAP.constrained : ORTHO_LEVEL_CAP.desktop
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1)
   blank.needsUpdate = true
 
@@ -195,7 +218,7 @@ export function createTerrainDetailLayer(opts: {
     const started = performance.now()
     const src = source
     const p = pool
-    void squareImagery(src.styleId, level, opts.constrained ? IMAGERY_TILES_PER_SQUARE.constrained : IMAGERY_TILES_PER_SQUARE.desktop).then(({ draws: rasters, level: imageryLevel }) => {
+    void squareImagery(src.styleId, level, opts.constrained ? IMAGERY_TILES_PER_SQUARE.constrained : IMAGERY_TILES_PER_SQUARE.desktop, levelCap).then(({ draws: rasters, level: imageryLevel }) => {
       if (abort.signal.aborted) {
         for (const r of rasters) for (const piece of r.pieces) (piece.image as ImageBitmap).close?.()
         throw new DOMException('aborted', 'AbortError')
@@ -342,7 +365,10 @@ ${Array.from({ length: SLOTS }, (_, i) => `	sampledDiffuseColor.rgb = mixDetail(
     },
 
     dispose() {
+      if (disposed) return
       disposed = true
+      // Leaving the map gives the compressed tiles back too.
+      if (--liveLayers <= 0) { liveLayers = 0; imageryBlobs.clear(); imageryCacheMax = IMAGERY_CACHE.desktop }
       flush()
       pool?.dispose()
       pool = null

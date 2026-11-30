@@ -78,6 +78,8 @@ import { auditVertical, describeAudit } from './vertical-audit'
 import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } from './vertical-overlay'
 import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
 import type { ProvenanceSource } from './provenance'
+import { getMapStyle } from './basemap/map-styles'
+import { orthoInfoForSite, orthoProvenanceSource } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { prebakeSurfaceTextures } from './surface-textures'
@@ -466,6 +468,12 @@ export interface GeoSystemAPI {
   getProvenanceSources(): readonly ProvenanceSource[]
   /** The legend of the provenance map as last drawn; null when off (T-359). */
   getProvenanceLegend(): LegendEntry[] | null
+  /**
+   * The orthophoto draping the relief near the model (T-357): PNOA / ICGC with
+   * its flight date and resolution, asked once per site. Null when the style
+   * has no ortho or the site is outside Spain.
+   */
+  getOrthoProvenance(): Promise<ProvenanceSource | null>
   /**
    * Whether the OSM context yields where the model stands, what the model IS,
    * and any per-layer override of the defaults.
@@ -1625,6 +1633,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     getProvenanceSources() {
       // The viewer's own source joins the table only while it has trees on the map.
       return seededTreePoints.length > 0 ? sceneProvenance().sources : provenanceSources
+    },
+    async getOrthoProvenance() {
+      if (!placement || !provider?.vector) return null
+      if (!getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa')) return null
+      const info = await orthoInfoForSite(placement.lat, placement.lon)
+      return info ? orthoProvenanceSource(info, new Date().toISOString()) : null
     },
     getProvenanceLegend() {
       return provenanceOverlayOn ? provenanceLegendNow : null
