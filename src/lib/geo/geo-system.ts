@@ -91,7 +91,7 @@ import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
-  budgetGate, createFrameWatch, isLowMemoryDevice, TRIANGLE_BUDGET,
+  budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
   type BudgetGate, type DeviceTier, type FrameVerdict, type LayerKey, type SceneLayerStat, type SceneReport,
 } from './scene-budget'
 import { buildSkyEnvironment } from './sky-environment'
@@ -883,7 +883,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function fidelityPlan(): FidelityPlan {
     const box = placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
     return planFidelity(fidelity, {
-      lowMemory: isLowMemoryDevice(),
+      lowMemory: forcesFastFidelity(),
       inCatastro: !!box && catastroCovers([box.west, box.south, box.east, box.north]),
       inBcn: !!box && bcnCovers(box),
       orthoStyle: !!provider?.vector && getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa'),

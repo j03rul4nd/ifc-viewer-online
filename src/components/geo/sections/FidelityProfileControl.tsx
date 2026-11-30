@@ -10,7 +10,7 @@ import { useGeoStore } from '../../../stores/geoStore'
 import {
   FIDELITY_PROFILES, effectiveFidelityProfile, type FidelityPlan,
 } from '../../../lib/geo/scene-presets'
-import { isLowMemoryDevice } from '../../../lib/geo/scene-budget'
+import { forcesFastFidelity } from '../../../lib/geo/scene-budget'
 import { offlineMisses, onOfflineMiss } from '../../../lib/geo/net-gate'
 import { useGeoCtl } from '../useGeoController'
 import { Caption, Choices, Hint } from '../ui'
@@ -19,7 +19,7 @@ export function FidelityProfileControl() {
   const { t } = useTranslation('geo')
   const ctl = useGeoCtl()
   const s = useGeoStore(useShallow((st) => ({ chosen: st.fidelityProfile, plan: st.fidelityPlan })))
-  const lowMemory = isLowMemoryDevice()
+  const lowMemory = forcesFastFidelity()
   const eff = effectiveFidelityProfile(s.chosen, lowMemory)
   const [misses, setMisses] = useState(offlineMisses)
   useEffect(() => onOfflineMiss(setMisses), [])

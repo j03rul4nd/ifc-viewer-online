@@ -46,6 +46,16 @@ export function isLowMemoryDevice(
   return hints.mobile && hints.constrained
 }
 
+/**
+ * Devices the fidelity profile is forced to Fast on (T-359a): any detected
+ * mobile (UA / iPadOS touch / coarse pointer + small screen) or low memory.
+ */
+export function forcesFastFidelity(
+  hints: { mobile: boolean; constrained: boolean } = { mobile: probeEnvironment().mobile, constrained: isMemoryConstrained() },
+): boolean {
+  return hints.mobile || isLowMemoryDevice(hints)
+}
+
 /** Tile LRU ceiling: 80 on low-memory mobile, 300 elsewhere (desktop unchanged). */
 export function tileLruMax(lowMemory: boolean = isLowMemoryDevice()): number {
   return lowMemory ? 80 : 300

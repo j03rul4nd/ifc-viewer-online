@@ -178,10 +178,14 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
         void writeOsmCache(cacheKey, json)
       }
     } catch (overpassErr) {
+      if (fid.offline) {
+        // Offline: a cache that cannot be read is an empty layer, never a request.
+        json = { elements: [] }
+      }
       // Overpass is busy, rate-limited or down. Build the city from the
       // basemap's own vector tiles instead (same OSM data, coarser tags) —
       // a thinner city, labelled as such, rather than no city at all.
-      try {
+      if (!fid.offline) try {
         if (req.forceFallback) throw overpassErr
         json = { elements: await fetchOsmApiElements(bbox, OSM_API_TIMEOUT_MS) }
         branch = 'osm-api'
