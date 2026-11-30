@@ -43,10 +43,10 @@ function ifc(schema: string, lines: string[]): ArrayBuffer {
 }
 
 let n = 0
-async function validate(buffer: ArrayBuffer): Promise<ValidationIssue[]> {
+async function validate(buffer: ArrayBuffer, extra: Record<string, unknown> = {}): Promise<ValidationIssue[]> {
   const id = `c${n++}`
   const handler = (globalThis as unknown as { onmessage: (e: { data: unknown }) => void }).onmessage
-  handler({ data: { type: 'validate', id, buffer, rules: { ...DEFAULT_RULES, RULE_MEP_SYSTEM_MISSING: true, RULE_MISSING_STOREY: true }, skipTree: true } })
+  handler({ data: { type: 'validate', id, buffer, rules: { ...DEFAULT_RULES, RULE_MEP_SYSTEM_MISSING: true, RULE_MISSING_STOREY: true, ...extra }, skipTree: true } })
   for (let i = 0; i < 500; i++) {
     const r = replies.find((m) => m.id === id && (m.type === 'done' || m.type === 'error'))
     if (r?.type === 'error') throw new Error(r.message)
@@ -207,5 +207,36 @@ describe('Civil / MEP exports without systems, ports or storeys', () => {
     ]))
     const eib = of(withStorey, 'RULE_ELEMENT_IN_BUILDING')
     expect(eib.map((i) => i.severity)).toEqual(['warning'])
+  }, 60000)
+})
+
+describe('Type inheritance: psets, material and classification on the IfcTypeObject', () => {
+  const BASE = [
+    PROJECT, SITE, AGG_SITE,
+    `#4=IFCBUILDING('0YvctVUKr0kugbFTf53O9O',$,'B',$,$,$,$,$,.ELEMENT.,$,$,$);`,
+    `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+    `#6=IFCBUILDINGSTOREY('0YvctVUKr0kugbFTf53O9Q',$,'L0',$,$,$,$,$,.ELEMENT.,0.);`,
+    `#7=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9R',$,$,$,#4,(#6));`,
+    `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,'Typed',$,$,$,$,$,$);`,
+    `#12=IFCWALL('1ccccccccccccccccccccc',$,'Untyped',$,$,$,$,$,$);`,
+    `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#11,#12),#6);`,
+    `#40=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);`,
+    `#41=IFCPROPERTYSET('3aaaaaaaaaaaaaaaaaaaaa',$,'Pset_WallCommon',$,(#40));`,
+    `#42=IFCWALLTYPE('3bbbbbbbbbbbbbbbbbbbbb',$,'WT',$,$,(#41),$,$,$,.STANDARD.);`,
+    `#43=IFCRELDEFINESBYTYPE('3ccccccccccccccccccccc',$,$,$,(#11),#42);`,
+    `#44=IFCMATERIAL('Concrete',$,$);`,
+    `#45=IFCRELASSOCIATESMATERIAL('3ddddddddddddddddddddd',$,$,$,(#42),#44);`,
+    `#46=IFCCLASSIFICATIONREFERENCE($,'Ss_25_10',$,$,$,$);`,
+    `#47=IFCRELASSOCIATESCLASSIFICATION('3eeeeeeeeeeeeeeeeeeeee',$,$,$,(#42),#46);`,
+  ]
+
+  it('the typed wall inherits; only the untyped one is reported', async () => {
+    const issues = await validate(ifc('IFC4', BASE), {
+      RULE_MISSING_PROPERTY_SET: true, requiredPsets: { IfcWall: ['Pset_WallCommon'] },
+      RULE_MISSING_CLASSIFICATION: true, RULE_MISSING_MATERIAL: true,
+    })
+    for (const rule of ['RULE_MISSING_PROPERTY_SET', 'RULE_MISSING_MATERIAL', 'RULE_MISSING_CLASSIFICATION']) {
+      expect(of(issues, rule).map((i) => i.expressId), rule).toEqual([12])
+    }
   }, 60000)
 })
