@@ -46,7 +46,7 @@ import { roofPropAnchors } from './roof-props'
 import type { RoofProp, RoofPropBuilding, RoofPropKind } from './roof-props'
 import {
   seedRegion, seedFringe, allocateDensity, naturalTotalFor, ringArea, ringPerimeter,
-  buildKeepOut,
+  buildKeepOut, buildPointKeepOut, SEEDED_TREE_PREFIX,
   type SeedRegion, type SeededTree, type SeededTreePoint,
 } from './tree-seeding'
 import {
@@ -3496,7 +3496,13 @@ function* seededTrees(
 
   // Procedural trunks must respect paths, paved squares and rail corridors.
   // Surveyed tree points are handled separately and remain authoritative.
-  const blocked = yield* plantingClearanceSteps(features, toMetres)
+  const clearance = yield* plantingClearanceSteps(features, toMetres)
+  // Nothing is grown on top of a real tree (OSM or the Barcelona inventory):
+  // the seeder only fills the gaps between surveyed ones (F5).
+  const realTrees = buildPointKeepOut(features
+    .filter((f) => f.kind === 'tree' && f.point && !f.id.startsWith(SEEDED_TREE_PREFIX))
+    .map((f) => toMetres(f.point!)))
+  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y)
 
   /**
    * What each polygon grows, kept beside the seed regions rather than inside

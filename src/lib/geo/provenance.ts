@@ -216,7 +216,11 @@ export function resolveFeatureProvenance(
     sourceId: src.id, label: src.label, cls: p.cls, licence: src.licence,
     attribution: src.attribution, sourceDate: src.sourceDate, retrievedAt: src.retrievedAt,
     resolutionM: src.resolutionM, method: src.method, attrs,
-    heightClass: f.kind === 'building' ? classOfBuildingHeight(f.height) : undefined,
+    heightClass: f.kind === 'building' ? classOfBuildingHeight(f.height)
+      // A tree whose height is traced to its own source (Barcelona's
+      // categoria_arbrat size table) has a derived height, not a measured one.
+      : f.kind === 'tree' && p.attrs?.height !== undefined ? 'attribute-derived'
+      : undefined,
     transforms: transformsOf(p.xf),
   }
 }

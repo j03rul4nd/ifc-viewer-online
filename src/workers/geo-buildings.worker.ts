@@ -31,6 +31,8 @@ import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/ge
 import { fetchCatastroBuildings } from '../lib/geo/catastro-source'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
 import { diffBuildingFeatures, type CatastroUpdate } from '../lib/geo/catastro-late'
+import { BCN_MAX_TREES, bcnCovers, mergeBcnTrees, nearestTrees } from '../lib/geo/bcn-trees'
+import { fetchBcnTrees, type BcnTreesResult } from '../lib/geo/bcn-trees-source'
 import type { SourceIndex } from '../lib/geo/building-conflation'
 import { parseOsmFeatures, buildFeaturesQuery, countByKind, type OsmFeature, type FeatureKind } from '../lib/geo/osm-features'
 import { extractHydrology, type Hydrology } from '../lib/geo/osm-hydro'
@@ -54,6 +56,14 @@ const MAX_ELEMENTS = 6000
  */
 const CATASTRO_BUDGET_MS = 20_000
 const CATASTRO_GRACE_MS = 1_500
+/**
+ * Barcelona street-tree inventory (F5). The 43 MB CSV streams beside Overpass
+ * for up to BCN_TREES_BUDGET_MS; the scene waits at most BCN_TREES_GRACE_MS
+ * after OSM. A download that finishes later still caches the area, so the
+ * trees appear on the next visit instead of delaying this one.
+ */
+const BCN_TREES_BUDGET_MS = 60_000
+const BCN_TREES_GRACE_MS = 1_500
 
 /** A model's plan as it survives a structured clone into the worker. */
 export type PlanPolygon = ReadonlyArray<{ x: number; y: number }>
@@ -76,6 +86,11 @@ export interface BuildingsRequest {
    * the model is and what it is therefore entitled to replace.
    */
   modelPlan?: PlanPolygon[]
+  /**
+   * May the worker download the Barcelona tree inventory (43 MB CSV) when the
+   * area is not cached? The host says no on low-memory phones; absent = no.
+   */
+  allowBcnDownload?: boolean
 }
 
 export type BuildingsResponse =
@@ -92,6 +107,8 @@ export type BuildingsResponse =
       overture: number
       /** Catastro buildings used: added as their own footprint + fused into another. */
       catastro?: { added: number; fused: number }
+      /** Barcelona inventory trees added, and OSM trees they replaced as duplicates. */
+      bcnTrees?: { added: number; deduped: number }
       /**
        * True when Overpass failed and the city was rebuilt from the basemap's
        * OpenMapTiles vector tiles instead (omt-fallback.ts). Drives the panel
@@ -127,6 +144,9 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     const catastroPromise: Promise<CatastroBuilding[]> = catastroCovers(catBox)
       ? fetchCatastroBuildings(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS })
       : Promise.resolve([])
+    const bcnPromise: Promise<BcnTreesResult> = bcnCovers(bbox)
+      ? fetchBcnTrees(bbox, { allowDownload: req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
+      : Promise.resolve({ trees: [], fromCache: false })
     const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, MAX_ELEMENTS)
 
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM)
@@ -186,6 +206,10 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     )
     const catastro = await within(catastroDone, CATASTRO_GRACE_MS) ?? []
     const pending = !catastroSettled
+    const bcn = await within(bcnPromise, BCN_TREES_GRACE_MS)
+    const bcnTrees = bcn ? nearestTrees(bcn.trees, { lat: req.lat, lon: req.lon }, BCN_MAX_TREES) : []
+    const bcnRetrievedAt = new Date().toISOString()
+    let bcnStats: { added: number; deduped: number } | undefined
     // ONE table for both passes: indices of the first reply stay valid, the
     // late pass only appends Catastro.
     const table = createProvenanceTable()
@@ -220,7 +244,11 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
         : json
       const features = parseOsmFeatures(merged, { bbox, table, base: branch })
       if (fusionProv) applyFusionProvenance(features, fusionProv)
-      return { features, extra, stats }
+      if (bcnTrees.length === 0) return { features, extra, stats }
+      const merged2 = mergeBcnTrees(features, bcnTrees, table,
+        { sourceDate: bcn?.sourceDate, retrievedAt: bcnRetrievedAt })
+      bcnStats = { added: merged2.added, deduped: merged2.deduped }
+      return { features: merged2.features, extra, stats }
     }
 
     const first = assemble(catastro)
@@ -232,6 +260,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       hydro: extractHydrology(json),
       overture: first.extra.filter((w) => w.id.startsWith('ovt-')).length,
       catastro: first.stats,
+      bcnTrees: bcnStats,
       fallback,
       sources: table.sources,
       // Hitting the element cap means the view is showing a partial picture.

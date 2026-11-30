@@ -1942,6 +1942,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           halfSizeM: BUILDINGS_HALF_SIZE_M,
           forceFallback: devForceFallback(),
           modelPlan: modelPlanPolygons().map((poly) => poly.map((p) => ({ x: p.x, y: p.y }))),
+          // F5: the 43 MB Barcelona tree CSV only where memory allows.
+          allowBcnDownload: !isLowMemoryDevice(),
         }, key)
         if (!geoRoot || !placement) return null
         if (reply.type === 'error') {
@@ -3583,6 +3585,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         modelPlan: modelPlanPolygons().map(
           (poly) => poly.map((p) => ({ x: p.x, y: p.y })),
         ),
+        allowBcnDownload: !isLowMemoryDevice(),
       }, key)
     } catch (e) {
       return { status: 'error', message: e instanceof Error ? e.message : String(e) }
