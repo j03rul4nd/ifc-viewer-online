@@ -2725,23 +2725,36 @@ async function ruleUnitConsistency(
           // Only flag imperial length units
           if (unit.UnitType?.value !== 'LENGTHUNIT') continue
           if (unit.type !== IFCCONVERSIONBASEDUNIT) continue
-
-          const name = (unit.Name?.value ?? '').toUpperCase()
-          const IMPERIAL = ['FOOT', 'FEET', 'INCH', 'YARD', 'MILE']
-          if (!IMPERIAL.some(imp => name.includes(imp))) continue
-
-          issues.push({
-            id: newIssueId(),
-            ruleId: 'RULE_UNIT_CONSISTENCY',
-            severity: 'warning',
-            expressId: uaId,
-            globalId: null,
-            ifcClass: 'IfcUnitAssignment',
-            elementName: `LENGTHUNIT = "${unit.Name?.value ?? '?'}"`,
-            message: `Model length unit is "${unit.Name?.value ?? '?'}" (imperial). IFC interchange expects SI metric units; imperial values cause incorrect area/volume calculations in downstream tools.`,
-            path: [],
-            autoFixable: false,
-          })
+          const unitName = unit.Name?.value ?? '?'
+          // Imperial units are valid IFC: IfcConversionBasedUnit carries the
+          // factor to metres and compliant tools apply it (US civil exports use
+          // feet). The real defect is a missing or unusable factor.
+          let factor: number | null = null
+          try {
+            const cf = getLine<{ ValueComponent?: { value?: unknown } | null; UnitComponent?: IfcRefValue | null }>(
+              api, modelId, getRefId((unit as unknown as { ConversionFactor?: MaybeRef }).ConversionFactor ?? null) ?? -1,
+            )
+            const v = Number(cf.ValueComponent?.value)
+            if (Number.isFinite(v) && v > 0 && getRefId(cf.UnitComponent ?? null) !== null) factor = v
+          } catch { factor = null }
+          const isImperial = ['FOOT', 'FEET', 'INCH', 'YARD', 'MILE'].some((imp) => unitName.toUpperCase().includes(imp))
+          if (factor === null) {
+            issues.push({
+              id: newIssueId(), ruleId: 'RULE_UNIT_CONSISTENCY', severity: 'warning',
+              expressId: uaId, globalId: null, ifcClass: 'IfcUnitAssignment',
+              elementName: `LENGTHUNIT = "${unitName}"`,
+              message: `Length unit "${unitName}" is a conversion-based unit without a usable conversion factor — other tools cannot tell how long a model unit is.`,
+              path: [], autoFixable: false,
+            })
+          } else if (isImperial) {
+            issues.push({
+              id: newIssueId(), ruleId: 'RULE_UNIT_CONSISTENCY', severity: 'info',
+              expressId: uaId, globalId: null, ifcClass: 'IfcUnitAssignment',
+              elementName: `LENGTHUNIT = "${unitName}"`,
+              message: `Model length unit is "${unitName}" (1 unit = ${factor} m). This is valid IFC; if dimensions or quantities look off in another tool, check that it applies the unit conversion.`,
+              path: [], autoFixable: false,
+            })
+          }
         } catch { continue }
       }
     } catch { continue }
