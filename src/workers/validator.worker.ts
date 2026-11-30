@@ -16,6 +16,7 @@ import { validateIfcBuffer, assertModelId } from '../lib/ifc-guards'
 import { collectPortedElements } from '../lib/ifc-ports'
 import { ifcClassNameFromCode } from '../lib/ifc-type-names'
 import { createLogger } from '../lib/logger'
+import { normalizeIfcSchema, isIfc4x3 } from '../lib/ifc-schema-version'
 
 const log = createLogger('ValidatorWorker')
 
@@ -92,6 +93,16 @@ import {
   IFCUNITASSIGNMENT,
   IFCPERSON,
   IFCORGANIZATION,
+  IFCFACILITY,
+  IFCFACILITYPART,
+  IFCROAD,
+  IFCROADPART,
+  IFCBRIDGE,
+  IFCBRIDGEPART,
+  IFCRAILWAY,
+  IFCRAILWAYPART,
+  IFCMARINEFACILITY,
+  IFCMARINEPART,
 } from 'web-ifc'
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
@@ -147,7 +158,15 @@ interface IfcPSet {
 
 // ── Spatial structure type set ────────────────────────────────────────────────
 
-const SPATIAL_TYPES = new Set([IFCPROJECT, IFCSITE, IFCBUILDING, IFCBUILDINGSTOREY, IFCSPACE])
+// IFC4x3 infrastructure facilities and their parts. They are spatial structure
+// elements on the same footing as IfcBuilding / IfcBuildingStorey.
+const INFRA_SPATIAL_TYPES = [
+  IFCFACILITY, IFCFACILITYPART,
+  IFCROAD, IFCROADPART, IFCBRIDGE, IFCBRIDGEPART,
+  IFCRAILWAY, IFCRAILWAYPART, IFCMARINEFACILITY, IFCMARINEPART,
+]
+
+const SPATIAL_TYPES = new Set([IFCPROJECT, IFCSITE, IFCBUILDING, IFCBUILDINGSTOREY, IFCSPACE, ...INFRA_SPATIAL_TYPES])
 
 // Physical element types to check for orphan / wrong-container rules
 const ELEMENT_TYPES = [
@@ -167,6 +186,16 @@ const TYPE_NAME: Record<number, string> = {
   [IFCBUILDINGSTOREY]: 'IfcBuildingStorey',
   [IFCSPACE]: 'IfcSpace',
   [IFCZONE]: 'IfcZone',
+  [IFCFACILITY]: 'IfcFacility',
+  [IFCFACILITYPART]: 'IfcFacilityPart',
+  [IFCROAD]: 'IfcRoad',
+  [IFCROADPART]: 'IfcRoadPart',
+  [IFCBRIDGE]: 'IfcBridge',
+  [IFCBRIDGEPART]: 'IfcBridgePart',
+  [IFCRAILWAY]: 'IfcRailway',
+  [IFCRAILWAYPART]: 'IfcRailwayPart',
+  [IFCMARINEFACILITY]: 'IfcMarineFacility',
+  [IFCMARINEPART]: 'IfcMarinePart',
   [IFCWALL]: 'IfcWall',
   [IFCWALLSTANDARDCASE]: 'IfcWall',
   [IFCSLAB]: 'IfcSlab',
@@ -293,7 +322,7 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
   }
 
   // ── Pre-load names and GUIDs for spatial structure elements ──────────
-  const spatialTypeList = [IFCPROJECT, IFCSITE, IFCBUILDING, IFCBUILDINGSTOREY, IFCSPACE]
+  const spatialTypeList = [IFCPROJECT, IFCSITE, IFCBUILDING, IFCBUILDINGSTOREY, IFCSPACE, ...INFRA_SPATIAL_TYPES]
   for (const typeId of spatialTypeList) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
@@ -849,8 +878,15 @@ async function ruleWrongContainer(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  schema: string | null,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
+  // Containment in IfcSite is schema-valid in every IFC version. It is only a
+  // modelling smell for building models: IFC4x3 (and any model without an
+  // IfcBuilding — civil, drainage, landscape) puts elements on the site or in
+  // an infrastructure facility by design. See issue #697.
+  if (isIfc4x3(schema)) return issues
+  if (api.GetLineIDsWithType(modelId, IFCBUILDING).size() === 0) return issues
 
   for (const typeId of ELEMENT_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
@@ -867,12 +903,12 @@ async function ruleWrongContainer(
           issues.push({
             id: newIssueId(),
             ruleId: 'RULE_WRONG_CONTAINER',
-            severity: 'error',
+            severity: 'warning',
             expressId: id,
             globalId: getStr(ent.GlobalId),
             ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement',
             elementName: getStr(ent.Name) || '(unnamed)',
-            message: 'Element is directly contained in IfcSite — should be inside a Building or Storey',
+            message: 'Element is directly contained in IfcSite while the model has a building — consider placing it in a Building or Storey',
             path: getSpatialPath(id, idx),
             autoFixable: false,
           })
@@ -966,8 +1002,13 @@ async function ruleSpatialHierarchy(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
+  schema: string | null = null,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
+  // IFC4+ lets an IfcSite be decomposed into sub-sites, and external spaces sit
+  // on the site. IFC4x3 adds facilities (IfcRoad, IfcBridge…) and their parts,
+  // which may host buildings and spaces.
+  const infra = isIfc4x3(schema) ? INFRA_SPATIAL_TYPES : []
 
   const check = (
     typeId: number,
@@ -1000,10 +1041,10 @@ async function ruleSpatialHierarchy(
     }
   }
 
-  check(IFCSITE,          [IFCPROJECT],     'IfcSite must be directly under IfcProject.')
-  check(IFCBUILDING,      [IFCSITE],         'IfcBuilding must be under IfcSite, not directly under IfcProject.')
-  check(IFCBUILDINGSTOREY,[IFCBUILDING],     'IfcBuildingStorey must be under IfcBuilding.')
-  check(IFCSPACE,         [IFCBUILDINGSTOREY, IFCSPACE], 'IfcSpace must be under IfcBuildingStorey or another IfcSpace.')
+  check(IFCSITE,          [IFCPROJECT, IFCSITE], 'IfcSite must be under IfcProject (or a parent IfcSite).')
+  check(IFCBUILDING,      [IFCSITE, IFCBUILDING, ...infra], 'IfcBuilding must be under IfcSite, not directly under IfcProject.')
+  check(IFCBUILDINGSTOREY,[IFCBUILDING, IFCBUILDINGSTOREY], 'IfcBuildingStorey must be under IfcBuilding.')
+  check(IFCSPACE,         [IFCBUILDINGSTOREY, IFCSPACE, IFCSITE, IFCBUILDING, ...infra], 'IfcSpace must be under a Site, Building, Storey or another IfcSpace.')
 
   return issues
 }
@@ -1454,8 +1495,13 @@ async function ruleMissingProject(
 async function ruleMissingBuilding(
   api: IfcAPI,
   modelId: number,
+  schema: string | null,
 ): Promise<ValidationIssue[]> {
   if (api.GetLineIDsWithType(modelId, IFCBUILDING).size() > 0) return []
+  // IFC4x3 infrastructure models (roads, rail, bridges, drainage) legitimately
+  // have no IfcBuilding.
+  if (isIfc4x3(schema)) return []
+  if (INFRA_SPATIAL_TYPES.some((t) => api.GetLineIDsWithType(modelId, t).size() > 0)) return []
   return [{
     id: newIssueId(), ruleId: 'RULE_MISSING_BUILDING', severity: 'warning',
     expressId: 0, globalId: null, ifcClass: 'IfcBuilding', elementName: 'IfcBuilding',
@@ -2194,12 +2240,13 @@ const KNOWN_IFC_SCHEMAS: Record<string, { label: string; current: boolean }> = {
 }
 
 function readIfcSchema(buffer: ArrayBuffer): string | null {
-  // Read only the first 2 KB — the FILE_SCHEMA section is always in the header
-  const bytes = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 2048))
+  // Read only the head (8 KB): long FILE_NAME/FILE_DESCRIPTION (Civil 3D, Tekla) push FILE_SCHEMA past 2 KB
+  const bytes = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 8192))
   const header = new TextDecoder('utf-8', { fatal: false }).decode(bytes).toUpperCase()
   const match = /FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'\s*\)\s*\)/.exec(header)
-  return match ? match[1].trim() : null
+  return match ? normalizeIfcSchema(match[1]) : null
 }
+
 
 async function ruleInvalidIfcVersion(
   buffer: ArrayBuffer,
@@ -2685,6 +2732,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
 
     // ── Build spatial index ──────────────────────────────────────────
     const idx = buildSpatialIndex(api, modelId)
+    const fileSchema = readIfcSchema(buffer)
 
     // ── Build and stream tree (skipped for secondary pool workers) ──
     if (!skipTree) {
@@ -2748,7 +2796,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_ORPHAN_ELEMENT', () => ruleOrphanElement(api!, modelId, idx))
 
     if (rules.RULE_WRONG_CONTAINER)
-      await runRule('RULE_WRONG_CONTAINER', () => ruleWrongContainer(api!, modelId, idx))
+      await runRule('RULE_WRONG_CONTAINER', () => ruleWrongContainer(api!, modelId, idx, fileSchema))
 
     if (rules.RULE_BROKEN_AGGREGATE)
       await runRule('RULE_BROKEN_AGGREGATE', () => ruleBrokenAggregate(api!, modelId))
@@ -2757,7 +2805,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_INVALID_GUID_FORMAT', () => ruleInvalidGuidFormat(api!, modelId, idx))
 
     if (rules.RULE_SPATIAL_HIERARCHY)
-      await runRule('RULE_SPATIAL_HIERARCHY', () => ruleSpatialHierarchy(api!, modelId, idx))
+      await runRule('RULE_SPATIAL_HIERARCHY', () => ruleSpatialHierarchy(api!, modelId, idx, fileSchema))
 
     if (rules.RULE_CIRCULAR_REFERENCE)
       await runRule('RULE_CIRCULAR_REFERENCE', () => ruleCircularReference(api!, modelId, idx))
@@ -2782,7 +2830,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_MISSING_PROJECT', () => ruleMissingProject(api!, modelId))
 
     if (rules.RULE_MISSING_BUILDING)
-      await runRule('RULE_MISSING_BUILDING', () => ruleMissingBuilding(api!, modelId))
+      await runRule('RULE_MISSING_BUILDING', () => ruleMissingBuilding(api!, modelId, fileSchema))
 
     if (rules.RULE_MISSING_STOREY)
       await runRule('RULE_MISSING_STOREY', () => ruleMissingStorey(api!, modelId, idx))
