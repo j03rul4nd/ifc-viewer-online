@@ -15,6 +15,7 @@
 
 import { getMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
 import { paintTile, toPaintTile, type PaintTile, type RasterDraw } from '../lib/geo/basemap/vector-painter'
+import { gatedFetch, OfflineCacheMiss, setNetOffline } from '../lib/geo/net-gate'
 
 export interface PaintFrameSpec {
   /** Content (MVT) tile address. */
@@ -41,6 +42,8 @@ export interface PaintRequest {
   groundLabels?: boolean
   /** Where the product's fonts are served (`${BASE_URL}fonts/`). */
   fontBase: string
+  /** Offline fidelity profile: vector tiles from the in-memory cache only. */
+  offline?: boolean
 }
 
 export interface PaintedPoint {
@@ -66,11 +69,15 @@ function tileFor(template: string, z: number, x: number, y: number): Promise<Pai
   if (hit) { tiles.delete(key); tiles.set(key, hit); return hit } // LRU touch
   const p = (async () => {
     const url = template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y))
-    const res = await fetch(url)
+    const res = await gatedFetch(url)
     if (!res.ok) return null
     const [{ VectorTile }, { default: Pbf }] = await Promise.all([import('@mapbox/vector-tile'), import('pbf')])
     return toPaintTile(new VectorTile(new Pbf(await res.arrayBuffer())) as unknown as Parameters<typeof toPaintTile>[0])
-  })().catch(() => null)
+  })().catch((e) => {
+    // An offline miss is not an answer: forget it, so the tile loads once online.
+    if (e instanceof OfflineCacheMiss && tiles.get(key) === p) tiles.delete(key)
+    return null
+  })
   tiles.set(key, p)
   while (tiles.size > CACHE_TILES) tiles.delete(tiles.keys().next().value as string)
   return p
@@ -99,6 +106,7 @@ function loadFonts(base: string): Promise<void> {
 self.onmessage = (e: MessageEvent<PaintRequest>): void => {
   const req = e.data
   if (req?.type !== 'paint') return
+  setNetOffline(req.offline === true)
   void paint(req)
 }
 

@@ -84,6 +84,7 @@ import {
   type FidelityPlan, type FidelityProfileId,
 } from './scene-presets'
 import { bcnCovers } from './bcn-trees'
+import { setNetOffline } from './net-gate'
 import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
@@ -1705,6 +1706,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     setFidelityProfile(id) {
       fidelity = id
+      // Offline: no map tile (basemap, DEM, ortho) leaves the page either.
+      setNetOffline(fidelityPlan().profile === 'offline')
       if (!fidelityAllows(fidelityPlan(), 'provenance') && provenanceOverlayOn) {
         provenanceOverlayOn = false
         applyProvenanceOverlay()
@@ -2073,6 +2076,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     dispose() {
+      setNetOffline(false)
       api.disable()
       disposed = true
     },

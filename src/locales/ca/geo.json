@@ -317,8 +317,10 @@
         "profile": "no inclòs en aquest perfil",
         "budget": "supera el pressupost del perfil",
         "offline": "necessita connexió",
-        "coverage": "sense dades en aquest emplaçament"
-      }
+        "coverage": "sense dades en aquest emplaçament",
+        "device": "desactivat per protegir la memòria d'aquest dispositiu"
+      },
+      "noCache": "Sense dades a la memòria cau per a {{count}} tessel·les del mapa: queden en blanc sense connexió."
     }
   },
   "scene": {

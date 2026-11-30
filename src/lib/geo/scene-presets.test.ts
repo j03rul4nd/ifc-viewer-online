@@ -79,18 +79,18 @@ describe('fidelity profiles (T-359a)', () => {
     expect(migrateFidelityProfile(null)).toBeNull()
   })
 
-  it('Fast: no Catastro, no BCN CSV, no provenance, low ortho', () => {
+  it('Fast: no Catastro, no BCN CSV, no provenance, ortho capped at 18', () => {
     const plan = planFidelity('fast', SITE_BCN)
     const off = Object.fromEntries(plan.layers.map((l) => [l.id, l.on ? 'on' : l.reason]))
     expect(off).toEqual({ catastro: 'profile', ortho: 'on', provenance: 'profile', bcnTrees: 'profile' })
-    expect(fidelityOrthoCap(plan)).toBe(17)
+    expect(fidelityOrthoCap(plan)).toBe(18)
     expect(fidelitySourceFields(plan)).toEqual({ offline: false, catastroHalfM: 0, allowBcnDownload: false, bcnTrees: false })
   })
 
   it('Balanced: Catastro and close-up ortho, BCN from cache only', () => {
     const plan = planFidelity('balanced', SITE_BCN)
     expect(plan.layers.every((l) => l.on)).toBe(true)
-    expect(fidelityOrthoCap(plan)).toBe(18)
+    expect(fidelityOrthoCap(plan)).toBe(19)
     const f = fidelitySourceFields(plan)
     expect(f.catastroHalfM).toBe(450)
     expect(f.allowBcnDownload).toBe(false)
@@ -148,5 +148,13 @@ describe('fidelity profiles (T-359a)', () => {
       { allowDownload: plan.allowBcnDownload, fetchImpl: fetchImpl as unknown as typeof fetch })
     expect(bcn.trees).toEqual([])
     expect(fetchImpl).not.toHaveBeenCalled()
+  })
+})
+
+describe('fidelity on low-memory phones', () => {
+  it('explains the layers Fast leaves out as protecting the device memory', () => {
+    const plan = planFidelity('high', { ...SITE_BCN, lowMemory: true })
+    expect(plan.forced).toBe(true)
+    expect(plan.layers.find((l) => l.id === 'catastro')).toMatchObject({ on: false, reason: 'device' })
   })
 })

@@ -316,8 +316,10 @@
         "profile": "not in this profile",
         "budget": "over this profile's budget",
         "offline": "needs the network",
-        "coverage": "no data at this site"
-      }
+        "coverage": "no data at this site",
+        "device": "kept off to protect this device's memory"
+      },
+      "noCache": "No cached data for {{count}} map tiles: they stay blank while offline."
     }
   },
   "scene": {

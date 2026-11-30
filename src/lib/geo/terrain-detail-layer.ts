@@ -27,6 +27,7 @@ import {
   planDetailLevels, detailFrames, detailRectUv, detailBudget,
   type DetailLevel,
 } from './terrain-detail'
+import { gatedFetch } from './net-gate'
 
 /** Squares the shader mixes. Fixed: it is the size of two uniform arrays. */
 const SLOTS = 3
@@ -64,7 +65,7 @@ function imageryBlob(url: string): Promise<Blob | null> {
   const hit = imageryBlobs.get(url)
   if (hit) { imageryBlobs.delete(url); imageryBlobs.set(url, hit); return hit }
   imageryFetches++
-  const p = fetch(url, { mode: 'cors' })
+  const p = gatedFetch(url, { mode: 'cors' })
     .then(async (res) => {
       if (!res.ok) return null
       const b = await res.blob()

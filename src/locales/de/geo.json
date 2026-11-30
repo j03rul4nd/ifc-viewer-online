@@ -317,8 +317,10 @@
         "profile": "nicht in diesem Profil",
         "budget": "über dem Budget des Profils",
         "offline": "braucht das Netz",
-        "coverage": "keine Daten an diesem Standort"
-      }
+        "coverage": "keine Daten an diesem Standort",
+        "device": "aus, um den Speicher dieses Geräts zu schonen"
+      },
+      "noCache": "Keine zwischengespeicherten Daten für {{count}} Kartenkacheln: sie bleiben offline leer."
     }
   },
   "scene": {

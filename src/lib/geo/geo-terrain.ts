@@ -37,6 +37,7 @@ import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../worke
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { loadTileJson } from './basemap/tilejson'
+import { isNetOffline } from './net-gate'
 
 const log = createLogger('GeoTerrain')
 
@@ -880,6 +881,6 @@ function runTerrainWorker(message: TerrainWorkerIn, timeoutMs: number): Promise<
     }
     worker.onerror = (e): void => done(() => reject(new Error(e.message || 'terrain worker error')))
 
-    worker.postMessage(message)
+    worker.postMessage({ ...message, offline: isNetOffline() })
   })
 }

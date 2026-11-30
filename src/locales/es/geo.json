@@ -316,8 +316,10 @@
         "profile": "no incluido en este perfil",
         "budget": "supera el presupuesto del perfil",
         "offline": "necesita conexión",
-        "coverage": "sin datos en este emplazamiento"
-      }
+        "coverage": "sin datos en este emplazamiento",
+        "device": "desactivado para proteger la memoria de este dispositivo"
+      },
+      "noCache": "Sin datos en caché para {{count}} teselas del mapa: quedan en blanco sin conexión."
     }
   },
   "scene": {

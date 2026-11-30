@@ -317,8 +317,10 @@
         "profile": "non incluso in questo profilo",
         "budget": "oltre il budget del profilo",
         "offline": "richiede la rete",
-        "coverage": "nessun dato in questo sito"
-      }
+        "coverage": "nessun dato in questo sito",
+        "device": "disattivato per proteggere la memoria di questo dispositivo"
+      },
+      "noCache": "Nessun dato in cache per {{count}} tasselli della mappa: restano vuoti offline."
     }
   },
   "scene": {

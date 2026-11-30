@@ -116,9 +116,9 @@ export interface FidelityProfile {
 
 export const FIDELITY_PROFILES: readonly FidelityProfile[] = [
   { id: 'fast', downloadMB: 5, memoryMB: 120, frameMs: 33, triangleScale: 0.5, network: true,
-    catastroRadiusM: 0, orthoLevelCap: 17, bcnTrees: 'off', provenance: false },
+    catastroRadiusM: 0, orthoLevelCap: 18, bcnTrees: 'off', provenance: false },
   { id: 'balanced', downloadMB: 25, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: true,
-    catastroRadiusM: 450, orthoLevelCap: 18, bcnTrees: 'cache', provenance: true },
+    catastroRadiusM: 450, orthoLevelCap: 19, bcnTrees: 'cache', provenance: true },
   { id: 'high', downloadMB: 80, memoryMB: 700, frameMs: 16.7, triangleScale: 1, network: true,
     catastroRadiusM: 700, orthoLevelCap: 19, bcnTrees: 'download', provenance: true },
   { id: 'offline', downloadMB: 0, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: false,
@@ -177,7 +177,7 @@ export function fidelityLayerCost(layer: FidelityLayerId, p: FidelityProfile): {
   }
 }
 
-export type FidelitySkipReason = 'profile' | 'budget' | 'offline' | 'coverage'
+export type FidelitySkipReason = 'profile' | 'device' | 'budget' | 'offline' | 'coverage'
 
 export interface FidelityLayerPlan {
   id: FidelityLayerId
@@ -231,7 +231,8 @@ export function planFidelity(chosen: FidelityProfileId | null, ctx: FidelitySite
       : id === 'bcnTrees' ? p.bcnTrees !== 'off'
       : p.provenance
     const covered = id === 'catastro' ? ctx.inCatastro : id === 'bcnTrees' ? ctx.inBcn : id === 'ortho' ? ctx.orthoStyle : true
-    let reason: FidelitySkipReason | undefined = !want ? 'profile'
+    // On a low-memory phone the profile IS the device's limit: say so.
+    let reason: FidelitySkipReason | undefined = !want ? (ctx.lowMemory ? 'device' : 'profile')
       : !covered ? 'coverage'
       : id === 'ortho' && !p.network ? 'offline'
       : undefined

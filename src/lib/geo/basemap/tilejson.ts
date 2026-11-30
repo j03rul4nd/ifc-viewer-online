@@ -2,6 +2,7 @@
 // Resolve a TileJSON to its tile template. Kept apart from vector-overlay so the
 // 2D minimap can use it without pulling 3d-tiles-renderer into its chunk.
 // OpenFreeMap versions its tiles weekly — the template is never hard-coded.
+import { gatedFetch } from '../net-gate'
 
 const TILEJSON_TIMEOUT_MS = 10_000
 
@@ -16,7 +17,7 @@ export function loadTileJson(url: string): Promise<TileJson> {
       const ctrl = new AbortController()
       const timer = setTimeout(() => ctrl.abort(), TILEJSON_TIMEOUT_MS)
       try {
-        const res = await fetch(url, { signal: ctrl.signal })
+        const res = await gatedFetch(url, { signal: ctrl.signal })
         if (!res.ok) throw new Error(`TileJSON ${res.status}`)
         const json = (await res.json()) as TileJson
         if (!Array.isArray(json.tiles) || typeof json.tiles[0] !== 'string') throw new Error('TileJSON without tiles')

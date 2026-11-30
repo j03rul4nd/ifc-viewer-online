@@ -317,8 +317,10 @@
         "profile": "hors de ce profil",
         "budget": "dépasse le budget du profil",
         "offline": "nécessite le réseau",
-        "coverage": "pas de données sur ce site"
-      }
+        "coverage": "pas de données sur ce site",
+        "device": "désactivé pour préserver la mémoire de cet appareil"
+      },
+      "noCache": "Aucune donnée en cache pour {{count}} tuiles de carte : elles restent vides hors ligne."
     }
   },
   "scene": {

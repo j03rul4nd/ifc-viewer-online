@@ -3,6 +3,7 @@
 // spends: estimated MB downloaded and memory against the profile's limits,
 // and every optional layer left out with the reason it was left out.
 
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useGeoStore } from '../../../stores/geoStore'
@@ -10,6 +11,7 @@ import {
   FIDELITY_PROFILES, effectiveFidelityProfile, type FidelityPlan,
 } from '../../../lib/geo/scene-presets'
 import { isLowMemoryDevice } from '../../../lib/geo/scene-budget'
+import { offlineMisses, onOfflineMiss } from '../../../lib/geo/net-gate'
 import { useGeoCtl } from '../useGeoController'
 import { Caption, Choices, Hint } from '../ui'
 
@@ -19,6 +21,8 @@ export function FidelityProfileControl() {
   const s = useGeoStore(useShallow((st) => ({ chosen: st.fidelityProfile, plan: st.fidelityPlan })))
   const lowMemory = isLowMemoryDevice()
   const eff = effectiveFidelityProfile(s.chosen, lowMemory)
+  const [misses, setMisses] = useState(offlineMisses)
+  useEffect(() => onOfflineMiss(setMisses), [])
 
   return (
     <>
@@ -36,6 +40,7 @@ export function FidelityProfileControl() {
       <Hint>{t(`quick.profile.${eff.id}.desc`)}</Hint>
       {eff.forced && <Hint active>{t('quick.profile.forced')}</Hint>}
       {s.plan && <FidelityBudget plan={s.plan} />}
+      {eff.id === 'offline' && misses > 0 && <Hint active>{t('quick.profile.noCache', { count: misses })}</Hint>}
     </>
   )
 }

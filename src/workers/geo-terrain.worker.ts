@@ -45,6 +45,7 @@ import {
 import { getMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
 import { paintTile, toPaintTile, type PaintTile } from '../lib/geo/basemap/vector-painter'
 import { contentFrameFor } from '../lib/geo/basemap/tile-frame'
+import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 const PATCH_TILES = 3
 const PATCH_PX = PATCH_TILES * TERRAIN_TILE_DIM // 768
@@ -97,7 +98,8 @@ export interface VectorDrape {
   language: string
 }
 
-export type TerrainWorkerIn = TerrainBuildRequest | TerrainDrapeRequest
+/** Offline fidelity profile (T-359a): no DEM / drape tile request leaves the worker. */
+export type TerrainWorkerIn = (TerrainBuildRequest | TerrainDrapeRequest) & { offline?: boolean }
 
 export type TerrainWorkerOut =
   | {
@@ -133,6 +135,7 @@ export type TerrainWorkerOut =
 
 self.onmessage = (e: MessageEvent<TerrainWorkerIn>): void => {
   const msg = e.data
+  setNetOffline(msg?.offline === true)
   if (msg?.type === 'build-terrain') void handleBuild(msg)
   else if (msg?.type === 'drape-terrain') void handleDrape(msg)
 }
@@ -378,7 +381,7 @@ async function blitHeights(
 }
 
 async function fetchTilePixels(url: string): Promise<Uint8ClampedArray> {
-  const res = await fetch(url)
+  const res = await gatedFetch(url)
   if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
   // Heights, not colours: no colour management, no premultiplied alpha (the
   // ICGC tiles carry alpha, and premultiplying would rewrite the RGB of a
@@ -437,7 +440,7 @@ async function compositeImagery(
       .replace('{y}', String(ty))
       .replace('{s}', 'a')
     try {
-      const res = await fetch(url)
+      const res = await gatedFetch(url)
       if (!res.ok) return
       const bmp = await createImageBitmap(await res.blob())
       try {
@@ -463,7 +466,7 @@ function vectorTile(template: string, z: number, x: number, y: number): Promise<
   let p = vectorTiles.get(key)
   if (!p) {
     p = (async () => {
-      const res = await fetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
+      const res = await gatedFetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
       if (!res.ok) return null
       const [{ VectorTile }, { default: Pbf }] = await Promise.all([import('@mapbox/vector-tile'), import('pbf')])
       return toPaintTile(new VectorTile(new Pbf(await res.arrayBuffer())) as unknown as Parameters<typeof toPaintTile>[0])

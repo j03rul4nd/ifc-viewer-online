@@ -317,8 +317,10 @@
         "profile": "não incluído neste perfil",
         "budget": "acima do orçamento do perfil",
         "offline": "precisa de rede",
-        "coverage": "sem dados neste local"
-      }
+        "coverage": "sem dados neste local",
+        "device": "desativado para proteger a memória deste dispositivo"
+      },
+      "noCache": "Sem dados em cache para {{count}} mosaicos do mapa: ficam em branco offline."
     }
   },
   "scene": {
