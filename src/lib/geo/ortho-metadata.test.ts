@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   parsePnoaFeatureInfo, parseIcgcLatestYear, fetchOrthoInfo, orthoLabel, orthoProvenanceSource,
-  orthoOffsetPx, pnoaFeatureInfoUrl,
+  orthoOffsetPx, pnoaFeatureInfoUrl, ORTHO_CLASS,
 } from './ortho-metadata'
 import { orthoSourceAt, squareRasterPlan, PNOA } from './basemap/raster-sources'
 import { squareSource } from './terrain-detail-layer'
@@ -48,6 +48,7 @@ describe('flight metadata', () => {
     const src = orthoProvenanceSource(info!, '2026-11-30T00:00:00Z')
     expect(src).toMatchObject({ method: 'orthophoto', sourceDate: '2024-07', resolutionM: 0.25, licence: 'CC BY 4.0' })
     expect(src.attribution).toContain('Instituto Geográfico Nacional')
+    expect(ORTHO_CLASS).toBe('visual-only')
   })
   it('ICGC in Catalonia, nothing outside Spain, offline degrades to no date', async () => {
     const icgc = await fetchOrthoInfo(41.39, 2.17, async () => ({ ok: true, text: async () => '<Name>ortofoto-color-2024</Name>' }))

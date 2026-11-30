@@ -88,7 +88,7 @@ export function orthoLabel(info: OrthoInfo): string {
   return parts.join(', ')
 }
 
-/** The ortho as a provenance source (class observed, method orthophoto). */
+/** The ortho as a provenance source (class visual-only, method orthophoto). */
 export function orthoProvenanceSource(info: OrthoInfo, retrievedAt: string): ProvenanceSource {
   const src = info.provider === 'icgc' ? ICGC : PNOA
   return {
@@ -104,8 +104,8 @@ export function orthoProvenanceSource(info: OrthoInfo, retrievedAt: string): Pro
   }
 }
 
-/** Class of every ortho source (T-357 brief): observed imagery. */
-export const ORTHO_CLASS = 'observed' as const
+/** Class of every ortho source (D-353): render texture, never data. */
+export const ORTHO_CLASS = 'visual-only' as const
 
 const cache = new Map<string, Promise<OrthoInfo | null>>()
 
