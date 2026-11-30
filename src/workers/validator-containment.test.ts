@@ -1,0 +1,156 @@
+// @vitest-environment node
+// Containment rules against hand-written IFC files on real web-ifc (Node build).
+// Issue #697: a Civil 3D IFC4X3_ADD2 drainage model reported every
+// IfcPipeSegment loose on the site as "Wrong container". Containment in
+// IfcSite is schema-valid; what is worth saying depends on the model.
+
+import { describe, it, expect, beforeAll, vi } from 'vitest'
+import { DEFAULT_RULES } from '../types'
+import type { ValidationIssue, ValidationResult } from '../types'
+
+vi.mock('web-ifc', async (orig) => {
+  const m = await orig<typeof import('web-ifc')>()
+  class IfcAPI extends m.IfcAPI { SetWasmPath(): void { /* Node default */ } }
+  return { ...m, IfcAPI }
+})
+// ifc-type-names probes web-ifc for enum names too; on the mocked module a
+// missing export throws instead of reading undefined. Resolve codes directly.
+vi.mock('../lib/ifc-type-names', async () => {
+  const m = await vi.importActual<Record<string, unknown>>('web-ifc')
+  const byCode = new Map<number, string>()
+  for (const [k, v] of Object.entries(m)) if (k.startsWith('IFC') && typeof v === 'number') byCode.set(v, k)
+  return { ifcClassNameFromCode: (c: number) => byCode.get(c) }
+})
+
+type Reply = { type: string; id: string; result?: ValidationResult; message?: string }
+const replies: Reply[] = []
+
+beforeAll(async () => {
+  const g = globalThis as unknown as { self: unknown; postMessage: (m: Reply) => void }
+  g.self = globalThis
+  g.postMessage = (m) => { replies.push(m) }
+  await import('./validator.worker')
+})
+
+function ifc(schema: string, lines: string[]): ArrayBuffer {
+  const text = [
+    'ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION((''),'2;1');",
+    "FILE_NAME('t.ifc','2026-01-01T00:00:00',(''),(''),'','','');",
+    `FILE_SCHEMA(('${schema}'));`, 'ENDSEC;', 'DATA;',
+    ...lines, 'ENDSEC;', 'END-ISO-10303-21;',
+  ].join('\n')
+  return new TextEncoder().encode(text).buffer as ArrayBuffer
+}
+
+let n = 0
+async function validate(buffer: ArrayBuffer): Promise<ValidationIssue[]> {
+  const id = `c${n++}`
+  const handler = (globalThis as unknown as { onmessage: (e: { data: unknown }) => void }).onmessage
+  handler({ data: { type: 'validate', id, buffer, rules: DEFAULT_RULES, skipTree: true } })
+  for (let i = 0; i < 500; i++) {
+    const r = replies.find((m) => m.id === id && (m.type === 'done' || m.type === 'error'))
+    if (r?.type === 'error') throw new Error(r.message)
+    if (r?.result) return r.result.issues
+    await new Promise((res) => setTimeout(res, 20))
+  }
+  throw new Error(`no reply for ${id}`)
+}
+
+const of = (issues: ValidationIssue[], rule: string) => issues.filter((i) => i.ruleId === rule)
+
+const PROJECT = `#1=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'P',$,$,$,$,$,$);`
+const SITE    = `#2=IFCSITE('0YvctVUKr0kugbFTf53O9M',$,'Site',$,$,$,$,$,.ELEMENT.,$,$,$,$,$);`
+const AGG_SITE = `#3=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9N',$,$,$,#1,(#2));`
+const PIPE    = `#10=IFCPIPESEGMENT('1aaaaaaaaaaaaaaaaaaaaa',$,'b',$,$,$,$,$,$);`
+
+describe('RULE_WRONG_CONTAINER / schema rules on IFC 4.3', () => {
+  it('a drainage-only IFC4X3_ADD2 model with pipes on the site reports nothing (issue #697)', async () => {
+    const issues = await validate(ifc('IFC4X3_ADD2', [
+      PROJECT, SITE, AGG_SITE, PIPE,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#2);`,
+    ]))
+    expect(of(issues, 'RULE_WRONG_CONTAINER')).toEqual([])
+    expect(of(issues, 'RULE_MISSING_BUILDING')).toEqual([])
+    expect(of(issues, 'RULE_ORPHAN_ELEMENT')).toEqual([])
+    expect(of(issues, 'RULE_INVALID_IFC_VERSION').filter((i) => i.severity !== 'info' || /Unrecognised/.test(i.message))).toEqual([])
+  }, 60000)
+
+  it('with an IfcRoad in the model, pipes loose on the site get an info hint naming the road', async () => {
+    const issues = await validate(ifc('IFC4X3_ADD2', [
+      PROJECT, SITE, AGG_SITE, PIPE,
+      `#4=IFCROAD('0YvctVUKr0kugbFTf53O9O',$,'Main road',$,$,$,$,$,.ELEMENT.,$);`,
+      `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#2);`,
+    ]))
+    const wc = of(issues, 'RULE_WRONG_CONTAINER')
+    expect(wc).toHaveLength(1)
+    expect(wc[0].severity).toBe('info')
+    expect(wc[0].message).toContain('IfcRoad "Main road"')
+    expect(of(issues, 'RULE_SPATIAL_HIERARCHY')).toEqual([])
+  }, 60000)
+
+  it('an IfcRoadPart aggregated straight into the site breaks the hierarchy', async () => {
+    const issues = await validate(ifc('IFC4X3_ADD2', [
+      PROJECT, SITE, AGG_SITE,
+      `#4=IFCROADPART('0YvctVUKr0kugbFTf53O9O',$,'Lane',$,$,$,$,$,.ELEMENT.,$,$);`,
+      `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+    ]))
+    const h = of(issues, 'RULE_SPATIAL_HIERARCHY')
+    expect(h).toHaveLength(1)
+    expect(h[0].message).toContain('IfcRoadPart')
+  }, 60000)
+})
+
+describe('RULE_WRONG_CONTAINER on IFC4 building models', () => {
+  const BUILDING = [
+    PROJECT, SITE, AGG_SITE,
+    `#4=IFCBUILDING('0YvctVUKr0kugbFTf53O9O',$,'B',$,$,$,$,$,.ELEMENT.,$,$,$);`,
+    `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+  ]
+
+  it('warns for a wall on the site but not for an external pipe', async () => {
+    const issues = await validate(ifc('IFC4', [
+      ...BUILDING, PIPE,
+      `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,'W',$,$,$,$,$,$);`,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10,#11),#2);`,
+    ]))
+    const wc = of(issues, 'RULE_WRONG_CONTAINER')
+    expect(wc.map((i) => [i.expressId, i.severity])).toEqual([[11, 'warning']])
+  }, 60000)
+})
+
+describe('RULE_ORPHAN_ELEMENT follows aggregation, nesting and references', () => {
+  const STOREY = [
+    PROJECT, SITE, AGG_SITE,
+    `#4=IFCBUILDING('0YvctVUKr0kugbFTf53O9O',$,'B',$,$,$,$,$,.ELEMENT.,$,$,$);`,
+    `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+    `#6=IFCBUILDINGSTOREY('0YvctVUKr0kugbFTf53O9Q',$,'L0',$,$,$,$,$,.ELEMENT.,0.);`,
+    `#7=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9R',$,$,$,#4,(#6));`,
+  ]
+
+  it('a plate in a contained assembly is placed; one in an uncontained assembly is an orphan', async () => {
+    const issues = await validate(ifc('IFC4', [
+      ...STOREY,
+      `#30=IFCELEMENTASSEMBLY('3aaaaaaaaaaaaaaaaaaaaa',$,'A1',$,$,$,$,$,$,$);`,
+      `#31=IFCPLATE('3bbbbbbbbbbbbbbbbbbbbb',$,'P1',$,$,$,$,$,$);`,
+      `#32=IFCRELAGGREGATES('3ccccccccccccccccccccc',$,$,$,#30,(#31));`,
+      `#33=IFCRELCONTAINEDINSPATIALSTRUCTURE('3ddddddddddddddddddddd',$,$,$,(#30),#6);`,
+      `#40=IFCELEMENTASSEMBLY('4aaaaaaaaaaaaaaaaaaaaa',$,'A2',$,$,$,$,$,$,$);`,
+      `#41=IFCPLATE('4bbbbbbbbbbbbbbbbbbbbb',$,'P2',$,$,$,$,$,$);`,
+      `#42=IFCRELAGGREGATES('4ccccccccccccccccccccc',$,$,$,#40,(#41));`,
+    ]))
+    const orphans = of(issues, 'RULE_ORPHAN_ELEMENT').map((i) => [i.expressId, i.severity]).sort()
+    expect(orphans).toEqual([[40, 'error'], [41, 'error']])
+  }, 60000)
+
+  it('an element only referenced in a storey is a warning, not an error', async () => {
+    const issues = await validate(ifc('IFC4', [
+      ...STOREY, PIPE,
+      `#20=IFCRELREFERENCEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#6);`,
+    ]))
+    const o = of(issues, 'RULE_ORPHAN_ELEMENT')
+    expect(o).toHaveLength(1)
+    expect(o[0].severity).toBe('warning')
+    expect(o[0].message).toContain('only referenced in IfcBuildingStorey')
+  }, 60000)
+})

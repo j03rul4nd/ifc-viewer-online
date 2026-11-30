@@ -103,6 +103,27 @@ import {
   IFCRAILWAYPART,
   IFCMARINEFACILITY,
   IFCMARINEPART,
+  IFCPIPEFITTING,
+  IFCDUCTFITTING,
+  IFCDISTRIBUTIONCHAMBERELEMENT,
+  IFCCABLESEGMENT,
+  IFCCABLECARRIERSEGMENT,
+  IFCCOURSE,
+  IFCPAVEMENT,
+  IFCKERB,
+  IFCEARTHWORKSFILL,
+  IFCEARTHWORKSCUT,
+  IFCREINFORCEDSOIL,
+  IFCSIGN,
+  IFCSIGNAL,
+  IFCRAIL,
+  IFCTRACKELEMENT,
+  IFCBEARING,
+  IFCCIVILELEMENT,
+  IFCGEOGRAPHICELEMENT,
+  IFCELEMENTASSEMBLY,
+  IFCRELNESTS,
+  IFCRELREFERENCEDINSPATIALSTRUCTURE,
 } from 'web-ifc'
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
@@ -177,6 +198,31 @@ const ELEMENT_TYPES = [
   IFCFLOWSEGMENT, IFCPIPESEGMENT, IFCDUCTSEGMENT,
   IFCMEMBER, IFCPLATE, IFCCOVERING,
 ]
+
+// Containment rules (orphan / wrong container) cover more classes than the
+// content rules above: MEP fittings and chambers, infrastructure (IFC4x3
+// pavement, kerbs, earthworks, rail, signs, bearings), civil/geographic
+// elements and proxies. Adding them to ELEMENT_TYPES would also switch on
+// material/type/pset checks for them, which is a separate decision.
+const CONTAINMENT_ELEMENT_TYPES = Array.from(new Set([
+  ...ELEMENT_TYPES,
+  IFCFLOWFITTING, IFCFLOWTERMINAL, IFCFLOWCONTROLLER, IFCBUILDINGELEMENTPROXY,
+  IFCPIPEFITTING, IFCDUCTFITTING, IFCDISTRIBUTIONCHAMBERELEMENT,
+  IFCCABLESEGMENT, IFCCABLECARRIERSEGMENT,
+  IFCCOURSE, IFCPAVEMENT, IFCKERB, IFCEARTHWORKSFILL, IFCEARTHWORKSCUT, IFCREINFORCEDSOIL,
+  IFCSIGN, IFCSIGNAL, IFCRAIL, IFCTRACKELEMENT, IFCBEARING,
+  IFCCIVILELEMENT, IFCGEOGRAPHICELEMENT, IFCELEMENTASSEMBLY,
+]))
+
+// Classes that only make sense inside a building. Everything else (pipes,
+// drainage, railings, foundations, piles, landscape, external works) is at
+// home on the site even when the model also has a building.
+const BUILDING_ONLY_TYPES = new Set([
+  IFCWALL, IFCWALLSTANDARDCASE, IFCSLAB, IFCSLABSTANDARDCASE,
+  IFCDOOR, IFCWINDOW, IFCROOF, IFCSTAIR, IFCSTAIRFLIGHT,
+  IFCCOLUMN, IFCCOLUMNSTANDARDCASE, IFCBEAM, IFCBEAMSTANDARDCASE,
+  IFCCOVERING, IFCFURNISHINGELEMENT,
+])
 
 // IFC class name map (type hash → string used in messages and path)
 const TYPE_NAME: Record<number, string> = {
@@ -257,6 +303,10 @@ interface SpatialIndex {
   contained: Map<number, number>
   /** container expressId → [element expressIds] */
   containerElements: Map<number, number[]>
+  /** child expressId → host expressId (from IfcRelNests: ports, nested fittings) */
+  nestParent: Map<number, number>
+  /** element expressId → structures it is referenced in (IfcRelReferencedInSpatialStructure) */
+  referenced: Map<number, number[]>
   /** expressId → entity type hash */
   entityTypes: Map<number, number>
   /** expressId → GlobalId string */
@@ -273,6 +323,8 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
     aggChildren:      new Map(),
     contained:        new Map(),
     containerElements: new Map(),
+    nestParent:       new Map(),
+    referenced:       new Map(),
     entityTypes:      new Map(),
     globalIds:        new Map(),
     guidToId:         new Map(),
@@ -319,6 +371,37 @@ function buildSpatialIndex(api: IfcAPI, modelId: number): SpatialIndex {
       const existing = idx.containerElements.get(structId) ?? []
       idx.containerElements.set(structId, [...existing, ...elems])
     } catch { skipCorrupt() /* corrupt IfcRelContainedInSpatialStructure — skip */ }
+  }
+
+  // ── IfcRelNests (host → nested parts) ────────────────────────────────
+  const nestIds = api.GetLineIDsWithType(modelId, IFCRELNESTS)
+  for (let i = 0; i < nestIds.size(); i++) {
+    try {
+      const rel = getLine<IfcRelAgg>(api, modelId, nestIds.get(i))
+      const hostId = getRefId(rel.RelatingObject)
+      if (hostId === null) continue
+      for (const r of rel.RelatedObjects ?? []) {
+        const child = getRefId(r)
+        if (child !== null && !idx.nestParent.has(child)) idx.nestParent.set(child, hostId)
+      }
+    } catch { skipCorrupt() /* corrupt IfcRelNests — skip */ }
+  }
+
+  // ── IfcRelReferencedInSpatialStructure ───────────────────────────────
+  const refIds = api.GetLineIDsWithType(modelId, IFCRELREFERENCEDINSPATIALSTRUCTURE)
+  for (let i = 0; i < refIds.size(); i++) {
+    try {
+      const rel = getLine<IfcRelContained>(api, modelId, refIds.get(i))
+      const structId = getRefId(rel.RelatingStructure)
+      if (structId === null) continue
+      for (const r of rel.RelatedElements ?? []) {
+        const el = getRefId(r)
+        if (el === null) continue
+        const list = idx.referenced.get(el) ?? []
+        list.push(structId)
+        idx.referenced.set(el, list)
+      }
+    } catch { skipCorrupt() /* corrupt IfcRelReferencedInSpatialStructure — skip */ }
   }
 
   // ── Pre-load names and GUIDs for spatial structure elements ──────────
@@ -842,29 +925,54 @@ async function ruleMissingPropertySet(
   return issues
 }
 
+/**
+ * The spatial structure an element ends up in: its own containment, or the
+ * containment of whatever it is a part of (IfcRelAggregates) or nested in
+ * (IfcRelNests) — an assembly's plates, a pipe's ports, a facility part.
+ * undefined when the chain never reaches a spatial element.
+ */
+function effectiveContainer(id: number, idx: SpatialIndex): number | undefined {
+  const seen = new Set<number>()
+  let cur: number | undefined = id
+  while (cur !== undefined && !seen.has(cur)) {
+    seen.add(cur)
+    const c = idx.contained.get(cur)
+    if (c !== undefined) return c
+    if (cur !== id && SPATIAL_TYPES.has(idx.entityTypes.get(cur) ?? 0)) return cur
+    cur = idx.aggParent.get(cur) ?? idx.nestParent.get(cur)
+  }
+  return undefined
+}
+
 async function ruleOrphanElement(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
-  for (const typeId of ELEMENT_TYPES) {
+  for (const typeId of CONTAINMENT_ELEMENT_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
-      if (!idx.contained.has(id) && !idx.aggParent.has(id)) {
+      if (effectiveContainer(id, idx) === undefined) {
+        // Referenced (e.g. a pipe run spanning several road parts) but contained
+        // nowhere: placed, yet breaks the one-container rule. Softer than a
+        // true orphan.
+        const refs = idx.referenced.get(id)
         try {
           const ent = getLine<IfcBaseEntity>(api, modelId, id)
           issues.push({
             id: newIssueId(),
             ruleId: 'RULE_ORPHAN_ELEMENT',
-            severity: 'error',
+            severity: refs ? 'warning' : 'error',
             expressId: id,
             globalId: getStr(ent.GlobalId),
             ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement',
             elementName: getStr(ent.Name) || '(unnamed)',
-            message: 'Element is not contained in any spatial structure element',
-            path: [],
+            message: refs
+              ? `Element is only referenced in ${refs.map((r) => TYPE_NAME[idx.entityTypes.get(r) ?? 0] ?? 'a spatial element').join(', ')} — it should also be contained in exactly one spatial element`
+              : 'Element is not contained in any spatial structure element',
+            path: refs ? getSpatialPath(refs[0], idx).concat(idx.names.get(refs[0]) || `#${refs[0]}`) : [],
             autoFixable: false,
           })
         } catch { skipCorrupt() /* corrupt entity — skip */ }
@@ -881,39 +989,58 @@ async function ruleWrongContainer(
   schema: string | null,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
-  // Containment in IfcSite is schema-valid in every IFC version. It is only a
-  // modelling smell for building models: IFC4x3 (and any model without an
-  // IfcBuilding — civil, drainage, landscape) puts elements on the site or in
-  // an infrastructure facility by design. See issue #697.
-  if (isIfc4x3(schema)) return issues
-  if (api.GetLineIDsWithType(modelId, IFCBUILDING).size() === 0) return issues
+  // Containment in IfcSite is schema-valid in every IFC version (issue #697).
+  // What is worth saying depends on what else the model has:
+  //  - an infrastructure facility (IfcRoad, IfcBridge…): elements loose on the
+  //    site probably belong to it → info;
+  //  - a building, in IFC2x3/IFC4: building-only classes (walls, doors…) loose
+  //    on the site → warning. Pipes, railings, foundations, landscape stay quiet;
+  //  - neither (civil, drainage-only, landscape models): nothing to say.
+  const facilities: number[] = []
+  for (const t of [IFCFACILITY, IFCROAD, IFCBRIDGE, IFCRAILWAY, IFCMARINEFACILITY]) {
+    const ids = api.GetLineIDsWithType(modelId, t)
+    for (let i = 0; i < ids.size(); i++) facilities.push(ids.get(i))
+  }
+  const hasBuilding = api.GetLineIDsWithType(modelId, IFCBUILDING).size() > 0
+  const checkBuildingOnly = hasBuilding && !isIfc4x3(schema)
+  if (facilities.length === 0 && !checkBuildingOnly) return issues
 
-  for (const typeId of ELEMENT_TYPES) {
+  const facilityLabel = facilities.length > 0
+    ? `${TYPE_NAME[idx.entityTypes.get(facilities[0]) ?? 0] ?? 'IfcFacility'} "${idx.names.get(facilities[0]) || `#${facilities[0]}`}"`
+    : ''
+
+  for (const typeId of CONTAINMENT_ELEMENT_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
-      const id          = ids.get(i)
+      const id = ids.get(i)
       const containerId = idx.contained.get(id)
-      if (containerId === undefined) continue
+      if (containerId === undefined || idx.entityTypes.get(containerId) !== IFCSITE) continue
 
-      const containerType = idx.entityTypes.get(containerId)
-      // Flag if element is directly inside IfcSite (no Building/Storey in between)
-      if (containerType === IFCSITE) {
-        try {
-          const ent = getLine<IfcBaseEntity>(api, modelId, id)
-          issues.push({
-            id: newIssueId(),
-            ruleId: 'RULE_WRONG_CONTAINER',
-            severity: 'warning',
-            expressId: id,
-            globalId: getStr(ent.GlobalId),
-            ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement',
-            elementName: getStr(ent.Name) || '(unnamed)',
-            message: 'Element is directly contained in IfcSite while the model has a building — consider placing it in a Building or Storey',
-            path: getSpatialPath(id, idx),
-            autoFixable: false,
-          })
-        } catch { skipCorrupt() /* corrupt entity — skip */ }
-      }
+      let severity: 'warning' | 'info'
+      let message: string
+      if (checkBuildingOnly && BUILDING_ONLY_TYPES.has(typeId)) {
+        severity = 'warning'
+        message = 'Element is directly contained in IfcSite while the model has a building — consider placing it in a Building or Storey'
+      } else if (facilities.length > 0) {
+        severity = 'info'
+        message = `Element is directly contained in IfcSite while the model has ${facilityLabel} — consider placing it in that facility or one of its parts`
+      } else continue
+
+      try {
+        const ent = getLine<IfcBaseEntity>(api, modelId, id)
+        issues.push({
+          id: newIssueId(),
+          ruleId: 'RULE_WRONG_CONTAINER',
+          severity,
+          expressId: id,
+          globalId: getStr(ent.GlobalId),
+          ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement',
+          elementName: getStr(ent.Name) || '(unnamed)',
+          message,
+          path: getSpatialPath(id, idx),
+          autoFixable: false,
+        })
+      } catch { skipCorrupt() /* corrupt entity — skip */ }
     }
   }
   return issues
@@ -1045,6 +1172,24 @@ async function ruleSpatialHierarchy(
   check(IFCBUILDING,      [IFCSITE, IFCBUILDING, ...infra], 'IfcBuilding must be under IfcSite, not directly under IfcProject.')
   check(IFCBUILDINGSTOREY,[IFCBUILDING, IFCBUILDINGSTOREY], 'IfcBuildingStorey must be under IfcBuilding.')
   check(IFCSPACE,         [IFCBUILDINGSTOREY, IFCSPACE, IFCSITE, IFCBUILDING, ...infra], 'IfcSpace must be under a Site, Building, Storey or another IfcSpace.')
+
+  if (infra.length > 0) {
+    const facilityTypes = [IFCFACILITY, IFCROAD, IFCBRIDGE, IFCRAILWAY, IFCMARINEFACILITY]
+    for (const t of facilityTypes) {
+      check(t, [IFCPROJECT, IFCSITE, ...facilityTypes],
+        `${TYPE_NAME[t]} must be under IfcSite (or IfcProject / another facility).`)
+    }
+    const partOf: [number, number[]][] = [
+      [IFCROADPART,     [IFCROAD, IFCROADPART, IFCFACILITY, IFCFACILITYPART]],
+      [IFCBRIDGEPART,   [IFCBRIDGE, IFCBRIDGEPART, IFCFACILITY, IFCFACILITYPART]],
+      [IFCRAILWAYPART,  [IFCRAILWAY, IFCRAILWAYPART, IFCFACILITY, IFCFACILITYPART]],
+      [IFCMARINEPART,   [IFCMARINEFACILITY, IFCMARINEPART, IFCFACILITY, IFCFACILITYPART]],
+      [IFCFACILITYPART, [...facilityTypes, IFCFACILITYPART, IFCROADPART, IFCBRIDGEPART, IFCRAILWAYPART, IFCMARINEPART]],
+    ]
+    for (const [t, parents] of partOf) {
+      check(t, parents, `${TYPE_NAME[t]} must be part of its facility (or another part of it).`)
+    }
+  }
 
   return issues
 }
