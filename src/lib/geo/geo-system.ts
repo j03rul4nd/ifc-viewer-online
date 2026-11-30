@@ -1714,7 +1714,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     getAttributions() {
-      const list = engine?.getAttributions() ?? []
+      const list = [...(engine?.getAttributions() ?? [])]
+      // Every dataset the drawn buildings came from (Catastro, Overture…), as
+      // the on-screen credits list them (useGeoController → withSourceCredits).
+      if (buildingsEnabled && osmFeatures) {
+        for (const src of api.getProvenanceSources()) {
+          const credit = src.attribution?.trim()
+          if (credit && !list.some((l) => l.includes(credit))) list.push(credit)
+        }
+      }
       // Copernicus asks to be credited wherever its data is shown; Open-Meteo is CC BY 4.0.
       return marine ? [...list, 'Ocean currents: E.U. Copernicus Marine Service Information · Open-Meteo (CC BY 4.0)'] : list
     },
@@ -3637,9 +3645,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     const present = new Set(prelude.features.map((f) => f.id))
     const suppress = suppressContext ? modelSuppressor() : null
-    const admitted = update.upsert.filter((f) => present.has(f.id)
-      || (!hiddenFeatureIds.has(f.id) && !(suppress && suppress(f))))
-    prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed: update.removed })
+    // The suppressor answers "draw this?": a late Catastro building over the
+    // model's plan must stay out exactly like one from the first pass, and one
+    // already standing that the update now places over the plan comes out.
+    const admitted: typeof update.upsert = []
+    const removed = [...update.removed]
+    for (const f of update.upsert) {
+      const drawn = !suppress || suppress(f)
+      if (drawn && (present.has(f.id) || !hiddenFeatureIds.has(f.id))) admitted.push(f)
+      else if (!drawn && present.has(f.id)) removed.push(f.id)
+    }
+    prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed })
     void requestPartial(['building'])
   }
 

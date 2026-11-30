@@ -127,7 +127,7 @@ export function catastroSource(retrievedAt: string): ProvenanceSource {
 /** Height of a Catastro building from its floors (attribute-derived). */
 export const CATASTRO_STOREY_M = 3
 export function catastroHeightM(floors: number | undefined, storeyM = CATASTRO_STOREY_M): number | undefined {
-  return floors && floors > 0 ? floors * storeyM : undefined
+  return floors && floors > 0 && floors <= CATASTRO_MAX_FLOORS ? floors * storeyM : undefined
 }
 
 // ── GML reader ────────────────────────────────────────────────────────────────
@@ -168,10 +168,17 @@ function exteriorRing(xml: string): LatLonPoint[] | null {
   return ring.length >= 3 ? ring : null
 }
 
+/**
+ * Most floors a Catastro part is believed to have. Real tiles carry codes such
+ * as 101-106 on port sheds (Barcelona's Moll de Barcelona, 2204301DF3820C):
+ * read as floors they make a 318 m slab. Anything above this is unknown, so
+ * the height falls back to the prior instead of being invented.
+ */
+export const CATASTRO_MAX_FLOORS = 60
 function floors(v: string | undefined): number | undefined {
   if (v === undefined) return undefined
   const n = Number(v)
-  return Number.isFinite(n) && n > 0 ? Math.round(n) : undefined
+  return Number.isFinite(n) && n > 0 && n <= CATASTRO_MAX_FLOORS ? Math.round(n) : undefined
 }
 
 function localId(feature: string): string | undefined {

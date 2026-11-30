@@ -79,3 +79,18 @@ describe('catastro GML parser', () => {
     expect(catastroSource('2026-11-27T00:00:00Z').attribution).toContain('Catastro')
   })
 })
+
+describe('catastro floor sanity (real port parts, 2204301DF3820C)', () => {
+  const port = readFileSync(join(__dirname, '__fixtures__', 'catastro-port-parts.gml'), 'utf8')
+  it('treats the 101-106 floor codes as unknown, never as 318 m', () => {
+    const parts = parseCatastroParts(port)
+    expect(parts).toHaveLength(4)
+    expect(parts.every((p) => p.buildingId === '2204301DF3820C')).toBe(true)
+    const above = parts.map((p) => p.floorsAboveGround).sort()
+    expect(above).toEqual([1, 11, undefined, undefined])
+    const [b] = attachParts([{ id: '2204301DF3820C', ring: parts[0].ring }], parts)
+    expect(b.floorsAboveGround).toBe(11)
+    expect(catastroHeightM(b.floorsAboveGround)).toBe(33)
+    expect(catastroHeightM(106)).toBeUndefined()
+  })
+})

@@ -152,6 +152,8 @@
       "contextNote": "Entorno de OpenStreetMap: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
       "overtureId": "ID Overture",
       "contextNoteOverture": "Entorno de Overture Maps: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "catastroId": "Ref. Catastro",
+      "contextNoteCatastro": "Entorno del Catastro: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
       "seededId": "ID",
       "contextNoteSeeded": "Generado por el visor para completar la escena: no son datos ni forman parte de tu modelo. Nada de esto se valida ni se exporta.",
       "source": {

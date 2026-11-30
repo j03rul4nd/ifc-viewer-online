@@ -25,7 +25,7 @@
 import type { LatLonPoint } from './osm-features'
 import { Xf, type FeatureProvenance, type ProvenanceClass, type ProvAttr } from './provenance'
 import { DUPLICATE_RADIUS_M, MIN_AREA_M2, ringAreaM2 } from './overture-footprints'
-import { CATASTRO_STOREY_M } from './catastro-buildings'
+import { CATASTRO_MAX_FLOORS, CATASTRO_STOREY_M } from './catastro-buildings'
 
 export const IOU_MATCH = 0.5
 export const CONTAIN_MATCH = 0.8
@@ -200,7 +200,7 @@ export function conflateBuildings(
     let heightCls: ProvenanceClass = 'observed'
     const measured = pick(g, ['catastro', 'osm', 'overture'], (c) => (c.heightMeasured && c.heightMeasured > 0 ? c.heightMeasured : undefined))
     const osmTag = pick(g, ['osm'], (c) => (c.heightM && c.heightM > 0 ? c.heightM : undefined))
-    const catFloors = pick(g, ['catastro'], (c) => (c.levels && c.levels > 0 ? c.levels : undefined))
+    const catFloors = pick(g, ['catastro'], (c) => (c.levels && c.levels > 0 && c.levels <= CATASTRO_MAX_FLOORS ? c.levels : undefined))
     const ovTag = pick(g, ['overture'], (c) => (c.heightM && c.heightM > 0 ? c.heightM : undefined))
     if (measured) { heightM = measured.v; heightBasis = 'measured'; stamp('height', measured.src) }
     else if (osmTag) { heightM = osmTag.v; heightBasis = 'tag'; stamp('height', 'osm') }

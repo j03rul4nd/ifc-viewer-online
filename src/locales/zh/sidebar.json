@@ -152,6 +152,8 @@
       "contextNote": "周边环境来自 OpenStreetMap — 仅作背景参考，不属于你的模型。这些内容不会被校验，也不会被导出。",
       "overtureId": "Overture 编号",
       "contextNoteOverture": "周边环境来自 Overture Maps — 仅作背景参考，不属于你的模型。这些内容不会被校验，也不会被导出。",
+      "catastroId": "Catastro 编号",
+      "contextNoteCatastro": "周边环境来自西班牙地籍（Catastro）— 仅作背景参考，不属于你的模型。这些内容不会被校验，也不会被导出。",
       "seededId": "编号",
       "contextNoteSeeded": "由查看器生成以填充场景 — 不是数据，也不属于你的模型。这些内容不会被校验，也不会被导出。"
     }
