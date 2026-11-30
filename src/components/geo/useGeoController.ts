@@ -13,6 +13,7 @@
 // both. Sections read the store and call these actions — nothing else.
 
 import type { SubsurfaceMode } from '../../lib/geo/subsurface'
+import { orthoOffsetPx } from '../../lib/geo/ortho-metadata'
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
@@ -173,10 +174,15 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   }, [getGeo])
 
   // ── Attributions (provider + terrain + OSM) ──────────────────────────────────
+  const orthoRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (orthoRetryTimer.current) clearTimeout(orthoRetryTimer.current) }, [])
   const refreshAttributions = useCallback(async (): Promise<void> => {
     const geo = await getGeo()
     if (!geo) return
     const s = useGeoStore.getState()
+    // The ortho draping the relief, with its flight date and resolution (T-357).
+    // Asked first: getAttributions() then carries its fresh credit itself.
+    const ortho = await geo.getOrthoProvenance().catch(() => null)
     const list = [...geo.getAttributions()]
     // The elevation source in use: the regional one where it covers the site.
     if (s.terrainEnabled && s.terrainStatus === 'ready') {
@@ -197,11 +203,22 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     }
     // Then every dataset the scene's features actually came from (provenance).
     const sources = s.buildingsEnabled && s.buildingsStatus === 'ready' ? [...geo.getProvenanceSources()] : []
-    // The ortho draping the relief, with its flight date and resolution (T-357).
-    const ortho = await geo.getOrthoProvenance().catch(() => null)
-    if (ortho) sources.push(ortho)
+    if (ortho?.attribution && !list.includes(ortho.attribution)) sources.push(ortho)
     s.setAttributions(withSourceCredits(list, sources))
+    // No flight date yet (service blocked or down): ask again after the
+    // backoff ortho-metadata keeps (max 2 retries), not for the whole session.
+    if (ortho && !ortho.sourceDate) {
+      const wait = geo.getOrthoRetryMs?.()
+      if (wait != null && !orthoRetryTimer.current) {
+        orthoRetryTimer.current = setTimeout(() => {
+          orthoRetryTimer.current = null
+          void refreshAttributionsRef.current?.()
+        }, wait + 50)
+      }
+    }
   }, [getGeo])
+  const refreshAttributionsRef = useRef(refreshAttributions)
+  refreshAttributionsRef.current = refreshAttributions
 
   // ── Terrain ──────────────────────────────────────────────────────────────────
   const applyTerrain = useCallback(async (enabled: boolean): Promise<void> => {
@@ -792,6 +809,9 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     if (!import.meta.env.DEV) return
     const g = globalThis as Record<string, unknown>
     g.__geoStore = useGeoStore
+    // QA (T-357): the ortho ↔ footprint offset on two same-size grids — a
+    // Sobel of the ortho square and the painted footprints (see ortho-metadata).
+    g.__orthoOffsetPx = orthoOffsetPx
     g.__geoRelocate = async (lat: number, lon: number): Promise<void> => {
       const p = useGeoStore.getState().placement
       if (!p) throw new Error('no placement')

@@ -196,7 +196,9 @@
     },
     "mapStyle": "Map style",
     "buildingsFallback": "OpenStreetMap server busy — built from map tiles, fewer details",
-    "vector": "Vector"
+    "vector": "Vector",
+    "hybridNeedsTerrain": "The sharp orthophoto near the model is draped on the 3D terrain. With the terrain off you see the map's coarse photo only.",
+    "hybridTerrainOn": "Turn on 3D terrain"
   },
   "placement": {
     "title": "Placement",

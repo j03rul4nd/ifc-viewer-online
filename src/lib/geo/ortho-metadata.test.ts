@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import {
   parsePnoaFeatureInfo, parseIcgcLatestYear, fetchOrthoInfo, orthoLabel, orthoProvenanceSource,
   orthoOffsetPx, pnoaFeatureInfoUrl, ORTHO_CLASS,
+  orthoInfoForSite, orthoRetryInMs, ORTHO_RETRY_DELAYS_MS, _resetOrthoCache,
 } from './ortho-metadata'
 import { orthoSourceAt, squareRasterPlan, PNOA } from './basemap/raster-sources'
 import { squareSource } from './terrain-detail-layer'
@@ -55,10 +56,72 @@ describe('flight metadata', () => {
     expect(orthoLabel(icgc!)).toBe('ICGC 2024, 0,25 m')
     expect(await fetchOrthoInfo(48.86, 2.35, async () => { throw new Error('no') })).toBeNull()
     const off = await fetchOrthoInfo(40.42, -3.7, async () => { throw new Error('offline') })
-    expect(orthoLabel(off!)).toBe('PNOA')
+    expect(orthoLabel(off!)).toBe('PNOA (date unavailable)')
   })
-  it('builds a WMS 1.3.0 lat,lon bbox', () => {
-    expect(pnoaFeatureInfoUrl(41.39, 2.2)).toContain('BBOX=41.385000,2.195000,41.395000,2.205000')
+  it('builds a WMS 1.3.0 lat,lon bbox, asking text/plain (text/html + gzip is a CORS-less 502 at IGN)', () => {
+    const url = pnoaFeatureInfoUrl(41.39, 2.2)
+    expect(url).toContain('BBOX=41.385000,2.195000,41.395000,2.205000')
+    expect(url).toContain('INFO_FORMAT=text/plain')
+    expect(url).not.toContain('text/html')
+  })
+  it('parses the text/plain GetFeatureInfo IGN serves', () => {
+    const txt = `GetFeatureInfo results:
+
+Layer 'OI.MosaicElement'
+  Feature 41:
+    FECHA = '2024-07'
+    RESOLUCION = '0.25'
+`
+    expect(parsePnoaFeatureInfo(txt)).toEqual({ date: '2024-07', resolutionM: 0.25 })
+  })
+})
+
+describe('per-site cache retries a dateless answer', () => {
+  afterEach(() => { vi.useRealTimers(); _resetOrthoCache() })
+  it('re-asks after the backoff, at most twice, then keeps the answer', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(1_000_000)
+    let calls = 0
+    const blocked = async () => { calls++; throw new TypeError('Failed to fetch') }
+    const t0 = Date.now()
+    expect((await orthoInfoForSite(40.42, -3.7, blocked))?.date).toBeUndefined()
+    expect(calls).toBe(1)
+    // Cached inside the backoff.
+    await orthoInfoForSite(40.42, -3.7, blocked, t0 + 10)
+    expect(calls).toBe(1)
+    expect(orthoRetryInMs(40.42, -3.7, t0)).toBe(ORTHO_RETRY_DELAYS_MS[0])
+    // Retry 1.
+    vi.setSystemTime(t0 + ORTHO_RETRY_DELAYS_MS[0])
+    await orthoInfoForSite(40.42, -3.7, blocked)
+    expect(calls).toBe(2)
+    // Retry 2.
+    vi.setSystemTime(t0 + ORTHO_RETRY_DELAYS_MS[0] + ORTHO_RETRY_DELAYS_MS[1] + 1)
+    await orthoInfoForSite(40.42, -3.7, blocked)
+    expect(calls).toBe(3)
+    // No third retry.
+    expect(orthoRetryInMs(40.42, -3.7)).toBeNull()
+    vi.setSystemTime(t0 + 10 * 60_000)
+    await orthoInfoForSite(40.42, -3.7, blocked)
+    expect(calls).toBe(3)
+  })
+  it('a dated answer is kept and a later retry can bring the date', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(2_000_000)
+    let calls = 0
+    let up = false
+    const flaky = async () => {
+      calls++
+      if (!up) throw new TypeError('Failed to fetch')
+      return { ok: true, text: async () => `FECHA = '2023-07' RESOLUCION = '0.25'` }
+    }
+    expect(orthoLabel((await orthoInfoForSite(40.42, -3.7, flaky))!)).toBe('PNOA (date unavailable)')
+    up = true
+    vi.setSystemTime(2_000_000 + ORTHO_RETRY_DELAYS_MS[0])
+    expect(orthoLabel((await orthoInfoForSite(40.42, -3.7, flaky))!)).toBe('PNOA 2023-07, 0,25 m')
+    expect(orthoRetryInMs(40.42, -3.7)).toBeNull()
+    vi.setSystemTime(2_000_000 + 3_600_000)
+    await orthoInfoForSite(40.42, -3.7, flaky)
+    expect(calls).toBe(2)
   })
 })
 

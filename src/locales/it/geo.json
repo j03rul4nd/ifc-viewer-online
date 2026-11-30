@@ -197,7 +197,9 @@
     },
     "mapStyle": "Stile mappa",
     "buildingsFallback": "Server OpenStreetMap occupato — creato dalle tessere della mappa, meno dettagli",
-    "vector": "Vettoriale"
+    "vector": "Vettoriale",
+    "hybridNeedsTerrain": "L'ortofoto nitida vicino al modello è drappeggiata sul terreno 3D. Con il terreno spento vedi solo la foto generale della mappa, meno nitida.",
+    "hybridTerrainOn": "Attiva il terreno 3D"
   },
   "placement": {
     "title": "Placement",

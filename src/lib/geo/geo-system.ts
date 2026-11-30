@@ -79,7 +79,7 @@ import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } fr
 import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
 import type { ProvenanceSource } from './provenance'
 import { getMapStyle } from './basemap/map-styles'
-import { orthoInfoForSite, orthoProvenanceSource } from './ortho-metadata'
+import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { prebakeSurfaceTextures } from './surface-textures'
@@ -474,6 +474,8 @@ export interface GeoSystemAPI {
    * has no ortho or the site is outside Spain.
    */
   getOrthoProvenance(): Promise<ProvenanceSource | null>
+  /** ms until a dateless ortho answer will be asked again (backoff, max 2), or null. */
+  getOrthoRetryMs(): number | null
   /**
    * Whether the OSM context yields where the model stands, what the model IS,
    * and any per-layer override of the defaults.
@@ -722,6 +724,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let provenanceOverlay: ProvenanceOverlay | null = null
   /** The request survives rebuilds, like verticalOverlayOpts. */
   let provenanceOverlayOn = false
+  /** Last ortho credit getOrthoProvenance() resolved, for getAttributions(). */
+  let orthoCredit: { lat: number; lon: number; text: string } | null = null
   /** `sources` of the last buildings reply (T-358); emptied by disable(). */
   let provenanceSources: readonly ProvenanceSource[] = []
   /** Where the canopy's SEEDED trees stand (procedural); from the last tree build. */
@@ -1635,10 +1639,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       return seededTreePoints.length > 0 ? sceneProvenance().sources : provenanceSources
     },
     async getOrthoProvenance() {
-      if (!placement || !provider?.vector) return null
-      if (!getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa')) return null
-      const info = await orthoInfoForSite(placement.lat, placement.lon)
-      return info ? orthoProvenanceSource(info, new Date().toISOString()) : null
+      if (!placement || !provider?.vector) { orthoCredit = null; return null }
+      if (!getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa')) { orthoCredit = null; return null }
+      const { lat, lon } = placement
+      const info = await orthoInfoForSite(lat, lon)
+      const src = info ? orthoProvenanceSource(info, new Date().toISOString()) : null
+      // Kept for the synchronous getAttributions(), keyed to the site it answers.
+      orthoCredit = src?.attribution ? { lat, lon, text: src.attribution } : null
+      return src
+    },
+    getOrthoRetryMs() {
+      return placement ? orthoRetryInMs(placement.lat, placement.lon) : null
     },
     getProvenanceLegend() {
       return provenanceOverlayOn ? provenanceLegendNow : null
@@ -1729,6 +1740,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     getAttributions() {
       const list = [...(engine?.getAttributions() ?? [])]
+      // The ortho draping the relief (ICGC / PNOA with flight date), as the
+      // on-screen credits list it. Last answer of getOrthoProvenance(), only
+      // while the style still drapes an ortho and the site has not moved.
+      if (orthoCredit && placement && provider?.vector
+        && orthoCredit.lat === placement.lat && orthoCredit.lon === placement.lon
+        && getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa')
+        && !list.some((l) => l.includes(orthoCredit!.text))) list.push(orthoCredit.text)
       // Every dataset the drawn buildings came from (Catastro, Overture…), as
       // the on-screen credits list them (useGeoController → withSourceCredits).
       if (buildingsEnabled && osmFeatures) {

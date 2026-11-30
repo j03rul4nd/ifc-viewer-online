@@ -197,7 +197,9 @@
     },
     "mapStyle": "Estil de mapa",
     "buildingsFallback": "Servidor d’OpenStreetMap ocupat — creat a partir de les tessel·les del mapa, amb menys detall",
-    "vector": "Vectorial"
+    "vector": "Vectorial",
+    "hybridNeedsTerrain": "L'ortofoto nítida al voltant del model es col·loca sobre el terreny 3D. Amb el terreny apagat només veus la foto general del mapa, menys nítida.",
+    "hybridTerrainOn": "Activa el terreny 3D"
   },
   "placement": {
     "title": "Placement",

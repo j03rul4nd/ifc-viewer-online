@@ -197,7 +197,9 @@
     },
     "mapStyle": "地图样式",
     "buildingsFallback": "OpenStreetMap 服务器繁忙 — 已用地图瓦片生成，细节较少",
-    "vector": "矢量"
+    "vector": "矢量",
+    "hybridNeedsTerrain": "模型附近的高清正射影像贴在三维地形上。关闭地形时，只能看到地图较粗的影像。",
+    "hybridTerrainOn": "开启三维地形"
   },
   "placement": {
     "title": "Placement",

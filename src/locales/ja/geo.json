@@ -197,7 +197,9 @@
     },
     "mapStyle": "地図スタイル",
     "buildingsFallback": "OpenStreetMap サーバーが混雑 — 地図タイルから作成（詳細は少なめ）",
-    "vector": "ベクター"
+    "vector": "ベクター",
+    "hybridNeedsTerrain": "モデル周辺の高精細オルソ写真は3D地形の上に貼られます。地形がオフのときは、地図の粗い写真だけが表示されます。",
+    "hybridTerrainOn": "3D地形をオンにする"
   },
   "placement": {
     "title": "Placement",

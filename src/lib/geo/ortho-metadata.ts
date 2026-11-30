@@ -4,7 +4,11 @@
 // from raster-sources; this module only answers "whose photo, which flight,
 // how sharp" so the credits and the provenance table can say so:
 //   PNOA — one WMS GetFeatureInfo on OI.MosaicElement at the site centre
-//          (text/html: "Fecha (año-mes) 2024-07 … Resolución 0.25 m").
+//          (text/plain: "FECHA = '2024-07' … RESOLUCION = '0.25'"). NOT
+//          text/html: IGN's CloudFront answers text/html + Accept-Encoding:
+//          gzip (which every browser sends) with a 502 that has no
+//          Access-Control-Allow-Origin, so the browser reports it as CORS.
+//          text/plain + gzip is 200 with ACAO * (measured 2026-11-30).
 //   ICGC — the newest per-year layer named in the orto-territorial WMS
 //          capabilities (ortofoto-color-AAAA); the multibase WMTS has no
 //          per-tile date.
@@ -27,11 +31,11 @@ function stripTags(html: string): string {
   return html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')
 }
 
-/** Flight date and resolution from PNOA's OI.MosaicElement GetFeatureInfo (text/html). */
+/** Flight date and resolution from PNOA's OI.MosaicElement GetFeatureInfo (text/plain or text/html). */
 export function parsePnoaFeatureInfo(html: string): { date?: string; resolutionM?: number } {
   const text = stripTags(html)
   const date = /Fecha[^0-9]{0,40}(\d{4}-\d{2})/i.exec(text)?.[1]
-  const res = /Resoluci(?:ó|o|&oacute;)n[^0-9]{0,40}(\d+(?:[.,]\d+)?)\s*m/i.exec(text)?.[1]
+  const res = /Resoluci(?:ó|o|&oacute;)n[^0-9]{0,40}(\d+(?:[.,]\d+)?)/i.exec(text)?.[1]
   const resolutionM = res ? Number(res.replace(',', '.')) : undefined
   return { date, resolutionM: resolutionM && Number.isFinite(resolutionM) && resolutionM > 0 ? resolutionM : undefined }
 }
@@ -53,7 +57,7 @@ export function pnoaFeatureInfoUrl(lat: number, lon: number): string {
   return 'https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo'
     + '&LAYERS=OI.MosaicElement&QUERY_LAYERS=OI.MosaicElement&CRS=EPSG:4326'
     + `&BBOX=${(lat - d).toFixed(6)},${(lon - d).toFixed(6)},${(lat + d).toFixed(6)},${(lon + d).toFixed(6)}`
-    + '&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=text/html&STYLES='
+    + '&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=text/plain&STYLES='
 }
 
 export const ICGC_CAPABILITIES_URL = 'https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms?SERVICE=WMS&REQUEST=GetCapabilities'
@@ -83,7 +87,7 @@ export async function fetchOrthoInfo(lat: number, lon: number, fetchFn: FetchLik
 /** "PNOA 2024-07, 0,25 m" — what the credits and the legend show. */
 export function orthoLabel(info: OrthoInfo): string {
   const name = info.provider === 'icgc' ? 'ICGC' : 'PNOA'
-  const parts = [info.date ? `${name} ${info.date}` : name]
+  const parts = [info.date ? `${name} ${info.date}` : `${name} (date unavailable)`]
   if (info.resolutionM) parts.push(`${String(info.resolutionM).replace('.', ',')} m`)
   return parts.join(', ')
 }
@@ -107,19 +111,49 @@ export function orthoProvenanceSource(info: OrthoInfo, retrievedAt: string): Pro
 /** Class of every ortho source (D-353): render texture, never data. */
 export const ORTHO_CLASS = 'visual-only' as const
 
-const cache = new Map<string, Promise<OrthoInfo | null>>()
+/** Backoff before re-asking for a dateless answer; one retry per entry (max 2). */
+export const ORTHO_RETRY_DELAYS_MS = [5_000, 20_000] as const
 
-/** fetchOrthoInfo once per site (≈100 m key). */
-export function orthoInfoForSite(lat: number, lon: number): Promise<OrthoInfo | null> {
-  const key = `${lat.toFixed(3)},${lon.toFixed(3)}`
-  let p = cache.get(key)
-  if (!p) {
-    p = fetchOrthoInfo(lat, lon)
-    cache.set(key, p)
-    while (cache.size > 16) cache.delete(cache.keys().next().value as string)
+interface CacheEntry { p: Promise<OrthoInfo | null>; attempts: number; settledAt?: number; dateless?: boolean }
+const cache = new Map<string, CacheEntry>()
+const siteKey = (lat: number, lon: number) => `${lat.toFixed(3)},${lon.toFixed(3)}`
+
+/**
+ * fetchOrthoInfo once per site (≈100 m key). An answer without a date (blocked,
+ * offline, service hiccup) is not kept for the session: after the backoff in
+ * ORTHO_RETRY_DELAYS_MS the next call asks again, at most twice more.
+ */
+export function orthoInfoForSite(
+  lat: number, lon: number, fetchFn: FetchLike = fetch, now: number = Date.now(),
+): Promise<OrthoInfo | null> {
+  const key = siteKey(lat, lon)
+  const hit = cache.get(key)
+  if (hit) {
+    const delay = hit.dateless ? ORTHO_RETRY_DELAYS_MS[hit.attempts - 1] : undefined
+    if (delay === undefined || hit.settledAt === undefined || now - hit.settledAt < delay) return hit.p
   }
-  return p
+  const entry: CacheEntry = { attempts: (hit?.attempts ?? 0) + 1, p: Promise.resolve(null) }
+  entry.p = fetchOrthoInfo(lat, lon, fetchFn).then((info) => {
+    entry.settledAt = Date.now()
+    entry.dateless = !!info && !info.date
+    return info
+  })
+  cache.delete(key)
+  cache.set(key, entry)
+  while (cache.size > 16) cache.delete(cache.keys().next().value as string)
+  return entry.p
 }
+
+/** ms until orthoInfoForSite will re-ask for this site, or null when it will not. */
+export function orthoRetryInMs(lat: number, lon: number, now: number = Date.now()): number | null {
+  const hit = cache.get(siteKey(lat, lon))
+  if (!hit?.dateless || hit.settledAt === undefined) return null
+  const delay = ORTHO_RETRY_DELAYS_MS[hit.attempts - 1]
+  return delay === undefined ? null : Math.max(0, hit.settledAt + delay - now)
+}
+
+/** Tests only. */
+export function _resetOrthoCache(): void { cache.clear() }
 
 // ── Alignment offset (QA metric) ──────────────────────────────────────────────
 // How far the photo sits from the mapped footprints, in pixels: the integer

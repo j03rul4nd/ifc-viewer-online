@@ -197,7 +197,9 @@
     },
     "mapStyle": "Estilo do mapa",
     "buildingsFallback": "Servidor do OpenStreetMap ocupado — criado a partir dos mosaicos do mapa, com menos detalhe",
-    "vector": "Vetorial"
+    "vector": "Vetorial",
+    "hybridNeedsTerrain": "A ortofoto nítida junto ao modelo é aplicada sobre o terreno 3D. Com o terreno desligado vê apenas a foto geral do mapa, menos nítida.",
+    "hybridTerrainOn": "Ativar terreno 3D"
   },
   "placement": {
     "title": "Placement",

@@ -197,7 +197,9 @@
     },
     "mapStyle": "Style de carte",
     "buildingsFallback": "Serveur OpenStreetMap occupé — construit à partir des tuiles de la carte, moins détaillé",
-    "vector": "Vectoriel"
+    "vector": "Vectoriel",
+    "hybridNeedsTerrain": "L'orthophoto nette autour du modèle est plaquée sur le terrain 3D. Sans terrain, vous ne voyez que la photo générale de la carte, moins nette.",
+    "hybridTerrainOn": "Activer le terrain 3D"
   },
   "placement": {
     "title": "Placement",

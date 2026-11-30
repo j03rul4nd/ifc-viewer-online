@@ -197,7 +197,9 @@
     },
     "mapStyle": "Kartenstil",
     "buildingsFallback": "OpenStreetMap-Server ausgelastet — aus Kartenkacheln erstellt, weniger Details",
-    "vector": "Vektor"
+    "vector": "Vektor",
+    "hybridNeedsTerrain": "Das scharfe Orthofoto am Modell liegt auf dem 3D-Gelände. Ohne Gelände siehst du nur das gröbere Foto der Karte.",
+    "hybridTerrainOn": "3D-Gelände einschalten"
   },
   "placement": {
     "title": "Placement",
