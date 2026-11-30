@@ -74,6 +74,11 @@ export function pixelOf(lon: number, lat: number, b: BboxWSEN, width: number, he
   return { i, j }
 }
 
+/** Raster nodata sentinels: ≤ 0, 999 and above (IDEE uses 999), ≥ 1e30. */
+export function isDepth(n: number): boolean {
+  return Number.isFinite(n) && n > 0 && n < 999
+}
+
 export interface GfiValue {
   /** Numeric value (e.g. water depth, m); null when the service says there is none. */
   value: number | null
@@ -93,7 +98,7 @@ export function parseGfiJson(text: string, field = 'GRAY_INDEX'): GfiValue | und
   for (const f of features) {
     const v = f?.properties?.[field]
     const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v.replace(',', '.')) : NaN
-    if (Number.isFinite(n) && n > 0 && n < 1e30) best = best === null ? n : Math.max(best, n)
+    if (Number.isFinite(n) && isDepth(n)) best = best === null ? n : Math.max(best, n)
   }
   return { value: best }
 }
@@ -109,7 +114,7 @@ export function parseGfiHtml(html: string, label = /Profundidad/i): GfiValue {
     const raw = cells[k + 1]
     if (/no\s*data/i.test(raw)) return { value: null }
     const n = Number(raw.replace(',', '.'))
-    return { value: Number.isFinite(n) && n > 0 ? n : null }
+    return { value: isDepth(n) ? n : null }
   }
   return { value: null }
 }

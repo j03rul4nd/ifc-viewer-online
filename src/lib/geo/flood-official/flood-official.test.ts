@@ -5,7 +5,7 @@ import { PNG } from 'pngjs'
 import {
   buildGetFeatureInfoUrl, buildGetMapUrl, parseGfiHtml, parseGfiJson, pixelOf,
 } from '../../layers/getfeatureinfo'
-import { fetchOfficialFlood, ringsAreaM2, SNCZI_ATTRIBUTION, type FloodIO, type Ring } from './snczi'
+import { fetchOfficialFlood, ringsAreaM2, snczCovers, SNCZI_ATTRIBUTION, type FloodIO, type Ring } from './snczi'
 import { occurrenceOf, sampleGswOccurrence } from './jrc-gsw'
 
 // Fixtures captured 2026-11-27 from servicios.idee.es (Valencia, south of the
@@ -70,6 +70,12 @@ describe('GetFeatureInfo parsers (captured responses)', () => {
     expect(parseGfiJson(fx('outside-gfi.json').toString('utf8'))!.value).toBeNull()
     expect(parseGfiHtml('<td>Profundidad del agua (metros)</td><td> NO DATA </td>').value).toBeNull()
   })
+  it('the 999 nodata sentinel (captured, Valencia) is not a depth', () => {
+    expect(parseGfiJson(fx('sentinel-999-gfi.json').toString('utf8'))!.value).toBeNull()
+    expect(parseGfiHtml(fx('sentinel-999-gfi.html').toString('utf8')).value).toBeNull()
+    expect(parseGfiHtml('<td>Profundidad</td><td> 999 </td>').value).toBeNull()
+    expect(parseGfiJson('{"features":[{"properties":{"GRAY_INDEX":3.4e38}}]}')!.value).toBeNull()
+  })
   it('non-JSON body returns undefined so the HTML parser can take over', () => {
     expect(parseGfiJson('<html/>')).toBeUndefined()
   })
@@ -123,6 +129,16 @@ describe('fetchOfficialFlood — Valencia parcel', () => {
     expect(r.reason).toBe('outside-coverage')
     expect(r.rows).toEqual([])
     expect(called).toBe(false)
+  })
+
+  it('French border strip (Perpignan, Hendaye side, Portugal) is outside coverage', async () => {
+    expect(snczCovers(42.7, 2.9)).toBe(false)
+    expect(snczCovers(43.45, -1.5)).toBe(false)
+    expect(snczCovers(41.15, -8.6)).toBe(false)
+    for (const [la, lo] of [[LAT, LON], [40.42, -3.7], [41.39, 2.17], [43.26, -2.93], [42.88, -8.54], [37.39, -5.98], [39.57, 2.65], [28.12, -15.43], [42.6, 0.53]]) expect(snczCovers(la, lo)).toBe(true)
+    const r = await fetchOfficialFlood([square(42.7, 2.9, 20)], valenciaIO())
+    expect(r.status).toBe('no-data')
+    expect(r.reason).toBe('outside-coverage')
   })
 
   it('a failing service is "no-data", rows keep hit = null', async () => {

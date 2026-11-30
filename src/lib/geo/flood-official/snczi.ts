@@ -31,13 +31,25 @@ export const SNCZI_LAYERS: Record<FloodPeriod, string> = {
   MarinaT100: 'NZ.Flood.MarinaT100',
 }
 
-/** Coarse boxes; a French strip near the border stays inside (the WMS then paints nothing). Spain (Peninsula + Balearics, Canaries, Ceuta/Melilla) — [w, s, e, n]. */
+/**
+ * Simplified mainland Spain ([lon, lat], ~40 vertices, coast buffered seaward,
+ * Portuguese and French borders followed to ~10 km). Not a legal boundary.
+ */
+export const SPAIN_MAINLAND: ReadonlyArray<readonly [number, number]> = [
+  [-9.4, 43.3], [-7.7, 43.85], [-4.5, 43.6], [-1.8, 43.6], [-1.78, 43.37], [-1.4, 43.05], [-0.3, 42.8],
+  [0.7, 42.85], [1.7, 42.5], [2.5, 42.35], [3.17, 42.43], [3.4, 42.3], [3.4, 41.8], [1.0, 40.7],
+  [0.2, 39.6], [0.4, 38.8], [-0.3, 37.6], [-2.0, 36.6], [-4.5, 36.4], [-5.6, 35.9], [-6.0, 36.0],
+  [-6.4, 36.7], [-7.45, 37.15], [-7.5, 37.5], [-7.0, 38.0], [-7.3, 38.4], [-7.0, 38.9], [-7.5, 39.6],
+  [-7.05, 39.65], [-6.8, 40.3], [-6.9, 41.0], [-6.2, 41.6], [-6.6, 41.95], [-8.2, 42.15], [-8.9, 41.85],
+  [-9.4, 42.0], [-9.4, 43.3],
+]
+
+/** Islands and the African cities — [w, s, e, n]. */
 export const SNCZI_COVERAGE: BboxWSEN[] = [
-  [-9.5, 35.8, -1.6, 43.9],
-  [-1.6, 35.8, 3.4, 42.9],
   [1.1, 38.6, 4.4, 40.1],
   [-18.3, 27.5, -13.3, 29.5],
-  [-5.45, 35.25, -2.9, 35.95],
+  [-5.4, 35.86, -5.27, 35.93],
+  [-2.98, 35.26, -2.92, 35.33],
 ]
 
 export type Ring = ReadonlyArray<readonly [number, number]>
@@ -90,6 +102,7 @@ export interface FloodOptions {
 const M_PER_DEG = 111_320
 
 export function snczCovers(lat: number, lon: number): boolean {
+  if (insideRings(lon, lat, [SPAIN_MAINLAND])) return true
   return SNCZI_COVERAGE.some(([w, s, e, n]) => lon >= w && lon <= e && lat >= s && lat <= n)
 }
 
