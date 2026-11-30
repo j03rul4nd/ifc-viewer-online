@@ -526,6 +526,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       // get the context back is to switch off and on again.
       if (useGeoStore.getState().terrainEnabled) void applyTerrain(true)
       if (useGeoStore.getState().buildingsEnabled) void toggleBuildings(true)
+      else geo.releaseSceneHold()
       guard.markStable()
     } catch {
       disarmMapCrashGuard()

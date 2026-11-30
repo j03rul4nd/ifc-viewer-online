@@ -119,7 +119,7 @@ export const FIDELITY_PROFILES: readonly FidelityProfile[] = [
     catastroRadiusM: 0, orthoLevelCap: 18, bcnTrees: 'off', provenance: false },
   { id: 'balanced', downloadMB: 25, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: true,
     catastroRadiusM: 450, orthoLevelCap: 19, bcnTrees: 'cache', provenance: true },
-  { id: 'high', downloadMB: 80, memoryMB: 750, frameMs: 16.7, triangleScale: 1, network: true,
+  { id: 'high', downloadMB: 80, memoryMB: 800, frameMs: 16.7, triangleScale: 1, network: true,
     catastroRadiusM: 700, orthoLevelCap: 19, bcnTrees: 'download', provenance: true },
   { id: 'offline', downloadMB: 0, memoryMB: 300, frameMs: 16.7, triangleScale: 1, network: false,
     catastroRadiusM: 700, orthoLevelCap: 0, bcnTrees: 'cache', provenance: true },
@@ -164,11 +164,11 @@ export function effectiveFidelityProfile(
  * Catastro cold = 18 requests / 0.7 MB / +25 MB heap (T-355g); ortho close-up
  * terrain +31 MB (T-357e, level 18); BCN CSV 43 MB / +103 MB heap (T-358c).
  * The level-19 ortho is x4 the tiles of level 18, so roughly x2 memory.
- * T-359c measured High peaking at 690 MB heap while the CSV streams, settling
+ * T-359c measured High peaking at 690 MB heap (T-359d: 603 MB vs 553 estimated) while the CSV streams, settling
  * at ~328 MB: BCN_DOWNLOAD_PEAK_MB is that transient, counted against the
  * budget and shown as the peak, not hidden in the steady figure.
  */
-export const BCN_DOWNLOAD_PEAK_MB = 360
+export const BCN_DOWNLOAD_PEAK_MB = 450
 
 export const BASE_COST = { downloadMB: 2, memoryMB: 60 } as const
 

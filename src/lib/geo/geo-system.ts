@@ -85,6 +85,7 @@ import {
 } from './scene-presets'
 import { bcnCovers } from './bcn-trees'
 import { setNetOffline } from './net-gate'
+import { createSceneHold } from './scene-hold'
 import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
@@ -145,6 +146,8 @@ const LATE_CATASTRO_WAIT_MS = 25_000
 const LATE_TREES_WAIT_MS = 65_000
 /** Longest settled() waits for late passes before answering anyway. */
 const SETTLED_LATE_CAP_MS = 70_000
+/** Longest settled() waits for a scene that is owed but not yet requested. */
+const SCENE_HOLD_CAP_MS = 30_000
 
 /**
  * Cache key for one Overpass query. Four decimals is ~11 m — far finer than the
@@ -620,6 +623,11 @@ export interface GeoSystemAPI {
    * see the result (a test, an SDK `done`) is never left waiting on a timer.
    */
   settled(): Promise<void>
+  /**
+   * The host will not build surroundings now (switch off at start-up): drop
+   * the hold enable() set, so settled() does not wait for a scene never asked.
+   */
+  releaseSceneHold(): void
   /** Rebuild the surroundings from memory — the retry after a failed layer. */
   rebuildScene(): Promise<void>
   /**
@@ -881,6 +889,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * against a smaller budget rather than walking straight back into it.
    */
   let budgetScale = 1
+  /**
+   * A scene that is owed but not yet requested (start-up, profile switch):
+   * set SYNCHRONOUSLY so a settled() called in the gap before the rebuild is
+   * registered still waits for it. Released when the surroundings build
+   * lands, or after SCENE_HOLD_CAP_MS (T-359d).
+   */
+  const sceneHold = createSceneHold(SCENE_HOLD_CAP_MS)
+  const holdScene = (): void => sceneHold.hold()
+  const releaseScene = (): void => sceneHold.release()
   /** The chosen fidelity profile (T-359a); null = device default. */
   let fidelity: FidelityProfileId | null = null
 
@@ -1309,6 +1326,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     async enable(p, prov) {
       if (disposed || engine) return
+      // The initial scene is owed from now: settled() waits for it (T-359d).
+      holdScene()
       placement = p
       provider = prov
 
@@ -1664,6 +1683,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         : Promise.resolve()).then(() => applyBuildings(enabled))
       const run = { enabled, promise }
       buildingsRun = run
+      if (enabled) {
+        holdScene()
+        void promise.catch(() => undefined).then(() => { if (buildingsRun === run || buildingsRun === null) releaseScene() })
+      }
       void promise.catch(() => undefined).then(() => { if (buildingsRun === run) buildingsRun = null })
       return promise
     },
@@ -1710,7 +1733,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     setFidelityProfile(id) {
+      const before = fidelityPlan().profile
       fidelity = id
+      // The host rebuilds the surroundings under the new profile: owed now.
+      if (buildingsEnabled && fidelityPlan().profile !== before) holdScene()
       // Offline: no map tile (basemap, DEM, ortho) leaves the page either.
       setNetOffline(fidelityPlan().profile === 'offline')
       if (!fidelityAllows(fidelityPlan(), 'provenance') && provenanceOverlayOn) {
@@ -1857,7 +1883,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (osmFeatures) void requestRebuild()
     },
 
+    releaseSceneHold() {
+      releaseScene()
+    },
+
     async settled() {
+      await sceneHold.wait()
       if (buildDebounce !== null) {
         clearTimeout(buildDebounce)
         buildDebounce = null
