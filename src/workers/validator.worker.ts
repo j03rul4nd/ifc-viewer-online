@@ -103,6 +103,10 @@ import {
   IFCRAILWAYPART,
   IFCMARINEFACILITY,
   IFCMARINEPART,
+  IFCDISTRIBUTIONSYSTEM,
+  IFCDISTRIBUTIONCIRCUIT,
+  IFCBUILDINGSYSTEM,
+  IFCMAPCONVERSION,
   IFCPIPEFITTING,
   IFCDUCTFITTING,
   IFCDISTRIBUTIONCHAMBERELEMENT,
@@ -1426,12 +1430,17 @@ async function ruleElementInBuilding(
       const containerId = idx.contained.get(id)
       if (containerId === undefined) continue
       if (idx.entityTypes.get(containerId) === IFCBUILDING) {
+        // A building without storeys can only hold its elements directly;
+        // RULE_MISSING_STOREY already reports that once.
+        const hasStorey = (idx.aggChildren.get(containerId) ?? [])
+          .some((c) => idx.entityTypes.get(c) === IFCBUILDINGSTOREY)
+        if (!hasStorey) continue
         try {
           const ent = getLine<IfcBaseEntity>(api, modelId, id)
           issues.push({
             id: newIssueId(),
             ruleId: 'RULE_ELEMENT_IN_BUILDING',
-            severity: 'error',
+            severity: 'warning',
             expressId: id,
             globalId: getStr(ent.GlobalId),
             ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement',
@@ -1884,6 +1893,8 @@ async function ruleIso19650Filename(
 // ── Sprint V4 rules ───────────────────────────────────────────────────────────
 
 // MEP flow element types (all subtypes of IfcDistributionFlowElement)
+const SYSTEM_GROUP_TYPES = new Set([IFCSYSTEM, IFCDISTRIBUTIONSYSTEM, IFCDISTRIBUTIONCIRCUIT, IFCBUILDINGSYSTEM])
+
 const MEP_ELEMENT_TYPES = [
   IFCFLOWSEGMENT, IFCPIPESEGMENT, IFCDUCTSEGMENT,
   IFCFLOWFITTING, IFCFLOWTERMINAL, IFCFLOWCONTROLLER,
@@ -2140,6 +2151,7 @@ async function ruleMepSystemMissing(
 
   // Build set of MEP elements assigned to at least one IfcSystem via IfcRelAssignsToGroup
   const assignedIds = new Set<number>()
+  let systemCount = 0
   const relIds = api.GetLineIDsWithType(modelId, IFCRELASSIGNSTOGROUP)
   for (let i = 0; i < relIds.size(); i++) {
     try {
@@ -2147,13 +2159,30 @@ async function ruleMepSystemMissing(
       if (!rel.RelatingGroup || !rel.RelatedObjects) continue
       // Check that the group is an IfcSystem
       const grp = getLine<{ type: number }>(api, modelId, rel.RelatingGroup.value)
-      if (grp.type !== IFCSYSTEM) continue
+      // IfcSystem and its subtypes: IFC4 exporters write IfcDistributionSystem,
+      // IFC4x3 adds IfcDistributionCircuit. Matching IfcSystem alone flagged
+      // every element of a correctly systemised IFC4 MEP model.
+      if (!SYSTEM_GROUP_TYPES.has(grp.type)) continue
+      systemCount++
       for (const ref of rel.RelatedObjects) {
         if (ref?.value != null) assignedIds.add(ref.value)
       }
     } catch { skipCorrupt() /* corrupt */ }
   }
 
+  // No system anywhere (typical of civil / drainage exports): one model-level
+  // issue instead of one per pipe — the fix is a single export setting.
+  if (systemCount === 0) {
+    let n = 0
+    for (const typeId of MEP_ELEMENT_TYPES) n += api.GetLineIDsWithType(modelId, typeId).size()
+    if (n === 0) return issues
+    return [{
+      id: newIssueId(), ruleId: 'RULE_MEP_SYSTEM_MISSING', severity: 'warning',
+      expressId: 0, globalId: null, ifcClass: 'IfcDistributionSystem', elementName: '(model)',
+      message: `The model has ${n} distribution element${n === 1 ? '' : 's'} (pipes, ducts, fittings…) but no IfcSystem / IfcDistributionSystem — group them into systems in the authoring tool's export settings.`,
+      path: [], autoFixable: false,
+    }]
+  }
   for (const typeId of MEP_ELEMENT_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
@@ -2275,6 +2304,20 @@ async function ruleClashMepStructural(
 const COORD_OFFSET_THRESHOLD_M = 10_000  // 10 km — beyond this, float precision degrades
 const COORD_SAMPLE_SIZE        = 20      // max elements sampled for bounding box check
 
+function hasGeoreference(api: IfcAPI, modelId: number): boolean {
+  try {
+    if (api.GetLineIDsWithType(modelId, IFCMAPCONVERSION).size() > 0) return true
+  } catch { /* IFC2x3 has no IfcMapConversion */ }
+  const psets = api.GetLineIDsWithType(modelId, IFCPROPERTYSET)
+  for (let i = 0; i < psets.size(); i++) {
+    try {
+      const ps = getLine<{ Name?: MaybeString }>(api, modelId, psets.get(i))
+      if (/^e?pset_mapconversion$/i.test(getStr(ps.Name))) return true
+    } catch { skipCorrupt() }
+  }
+  return false
+}
+
 async function ruleCoordinateOffset(
   api: IfcAPI,
   modelId: number,
@@ -2305,8 +2348,17 @@ async function ruleCoordinateOffset(
   }
 
   if (!found) return []
-
   const fmt = (v: number): string => `${(v / 1000).toFixed(1)} km`
+  // Georeferenced (IFC4+ IfcMapConversion, IFC2x3 ePset_MapConversion): large
+  // coordinates are real map coordinates — a viewer-precision note, not a defect.
+  if (hasGeoreference(api, modelId)) {
+    return [{
+      id: newIssueId(), ruleId: 'RULE_COORDINATE_OFFSET', severity: 'info',
+      expressId: 0, globalId: null, ifcClass: 'IfcMapConversion', elementName: '(model)',
+      message: `Model geometry sits about ${fmt(offsetX)} E, ${fmt(offsetY)} N from the origin and the file is georeferenced. That is expected for civil and infrastructure models; some viewers lose precision at that distance, so a local origin plus IfcMapConversion offsets is the more portable choice.`,
+      path: [], autoFixable: false,
+    }]
+  }
   return [{
     id: newIssueId(), ruleId: 'RULE_COORDINATE_OFFSET', severity: 'warning',
     expressId: 0, globalId: null, ifcClass: 'IfcProject',
@@ -2722,6 +2774,21 @@ async function ruleConnectedMep(
   const connectedIds = collectPortedElements(api, modelId)
 
   const MEP_SEGMENT_TYPES = [IFCPIPESEGMENT, IFCDUCTSEGMENT, IFCFLOWSEGMENT]
+  // No ports in the whole model: the exporter does not write connectivity
+  // (Civil 3D gravity networks, most architectural exports). Say it once;
+  // per-segment issues only make sense when some segments are connected and
+  // these ones were missed.
+  if (connectedIds.size === 0) {
+    let n = 0
+    for (const typeId of MEP_SEGMENT_TYPES) n += api.GetLineIDsWithType(modelId, typeId).size()
+    if (n === 0) return issues
+    return [{
+      id: newIssueId(), ruleId: 'RULE_CONNECTED_MEP', severity: 'info',
+      expressId: 0, globalId: null, ifcClass: 'IfcDistributionPort', elementName: '(model)',
+      message: `None of the ${n} pipe/duct segment${n === 1 ? '' : 's'} carries IfcDistributionPort connections — the export has no network connectivity, so flow tracing and system checks are not possible.`,
+      path: [], autoFixable: false,
+    }]
+  }
   for (const typeId of MEP_SEGMENT_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {

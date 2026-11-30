@@ -46,7 +46,7 @@ let n = 0
 async function validate(buffer: ArrayBuffer): Promise<ValidationIssue[]> {
   const id = `c${n++}`
   const handler = (globalThis as unknown as { onmessage: (e: { data: unknown }) => void }).onmessage
-  handler({ data: { type: 'validate', id, buffer, rules: DEFAULT_RULES, skipTree: true } })
+  handler({ data: { type: 'validate', id, buffer, rules: { ...DEFAULT_RULES, RULE_MEP_SYSTEM_MISSING: true, RULE_MISSING_STOREY: true }, skipTree: true } })
   for (let i = 0; i < 500; i++) {
     const r = replies.find((m) => m.id === id && (m.type === 'done' || m.type === 'error'))
     if (r?.type === 'error') throw new Error(r.message)
@@ -152,5 +152,60 @@ describe('RULE_ORPHAN_ELEMENT follows aggregation, nesting and references', () =
     expect(o).toHaveLength(1)
     expect(o[0].severity).toBe('warning')
     expect(o[0].message).toContain('only referenced in IfcBuildingStorey')
+  }, 60000)
+})
+
+describe('Civil / MEP exports without systems, ports or storeys', () => {
+  const STOREYED = [
+    PROJECT, SITE, AGG_SITE,
+    `#4=IFCBUILDING('0YvctVUKr0kugbFTf53O9O',$,'B',$,$,$,$,$,.ELEMENT.,$,$,$);`,
+    `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+    `#6=IFCBUILDINGSTOREY('0YvctVUKr0kugbFTf53O9Q',$,'L0',$,$,$,$,$,.ELEMENT.,0.);`,
+    `#7=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9R',$,$,$,#4,(#6));`,
+  ]
+  const PIPES = [
+    `#10=IFCPIPESEGMENT('1aaaaaaaaaaaaaaaaaaaaa',$,'a',$,$,$,$,$,$);`,
+    `#11=IFCPIPESEGMENT('1bbbbbbbbbbbbbbbbbbbbb',$,'b',$,$,$,$,$,$);`,
+    `#12=IFCPIPESEGMENT('1ccccccccccccccccccccc',$,'c',$,$,$,$,$,$);`,
+    `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10,#11,#12),#6);`,
+  ]
+
+  it('no system and no port anywhere: one model-level issue each, not one per pipe', async () => {
+    const issues = await validate(ifc('IFC4X3_ADD2', [...STOREYED, ...PIPES]))
+    const sys = of(issues, 'RULE_MEP_SYSTEM_MISSING')
+    const con = of(issues, 'RULE_CONNECTED_MEP')
+    expect(sys).toHaveLength(1)
+    expect(sys[0].message).toContain('3 distribution elements')
+    expect(con).toHaveLength(1)
+    expect(con[0].severity).toBe('info')
+  }, 60000)
+
+  it('IfcDistributionSystem counts as a system; only the unassigned pipe is reported', async () => {
+    const issues = await validate(ifc('IFC4', [
+      ...STOREYED, ...PIPES,
+      `#30=IFCDISTRIBUTIONSYSTEM('3aaaaaaaaaaaaaaaaaaaaa',$,'Drainage',$,$,$,.DRAINAGE.);`,
+      `#31=IFCRELASSIGNSTOGROUP('3bbbbbbbbbbbbbbbbbbbbb',$,$,$,(#10,#11),$,#30);`,
+    ]))
+    expect(of(issues, 'RULE_MEP_SYSTEM_MISSING').map((i) => i.expressId)).toEqual([12])
+  }, 60000)
+
+  it('element in a storey-less building is left to RULE_MISSING_STOREY; with storeys it warns', async () => {
+    const noStorey = await validate(ifc('IFC4', [
+      PROJECT, SITE, AGG_SITE,
+      `#4=IFCBUILDING('0YvctVUKr0kugbFTf53O9O',$,'B',$,$,$,$,$,.ELEMENT.,$,$,$);`,
+      `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+      `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,'W',$,$,$,$,$,$);`,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#11),#4);`,
+    ]))
+    expect(of(noStorey, 'RULE_ELEMENT_IN_BUILDING')).toEqual([])
+    expect(of(noStorey, 'RULE_MISSING_STOREY')).toHaveLength(1)
+
+    const withStorey = await validate(ifc('IFC4', [
+      ...STOREYED,
+      `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,'W',$,$,$,$,$,$);`,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#11),#4);`,
+    ]))
+    const eib = of(withStorey, 'RULE_ELEMENT_IN_BUILDING')
+    expect(eib.map((i) => i.severity)).toEqual(['warning'])
   }, 60000)
 })
