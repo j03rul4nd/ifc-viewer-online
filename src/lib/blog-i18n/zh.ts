@@ -10,6 +10,7 @@ import type { BlogPost } from '../blog-posts'
 import { INTEGRATION_POSTS_ZH } from './integrations-zh'
 import { LEAD_POSTS_ZH } from './leads-zh'
 import { MCP_TOOLS_POSTS_ZH } from './mcp-tools-zh'
+import { FALSE_POSITIVES_POSTS_ZH } from './validation-false-positives-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
   {
@@ -21338,4 +21339,5 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...INTEGRATION_POSTS_ZH,
   ...LEAD_POSTS_ZH,
   ...MCP_TOOLS_POSTS_ZH,
+  ...FALSE_POSITIVES_POSTS_ZH,
 ]
