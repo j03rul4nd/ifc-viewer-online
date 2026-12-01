@@ -136,3 +136,24 @@ for k, zz in SADDLES.items():
     par['saddles'][k] = {'z': zz, 'levels': {('%g' % lv): per_level(b, [f'FIXED_LEVELS={lv}']).get('%g' % lv, [0, 0]) for lv in (2.5, 3, 4.5, 5.5, 7)}}
 dump('ref-contours.json', par)
 print('contours', os.path.getsize(os.path.join(HERE, 'ref-contours.json')), 'bytes')
+
+
+# ── Random-surface contour set (ref-random.json) ─────────────────────────────
+# Ten small surfaces from the verifier's 200-case sweep (integer / half-step values,
+# ties, plateaus, checkers: the cases where the level equals the grid minimum).
+# Surfaces live in random-surfaces.seed.json; GDAL refs are recomputed from them.
+seed = json.load(open(os.path.join(HERE, 'random-surfaces.seed.json')))
+rnd = {'gdal': gdal.__version__, 'cases': []}
+for c in seed:
+    z = np.array(c['z'], float).reshape(c['ny'], c['nx'])
+    rds = mem(z, 1.0)
+    b = rds.GetRasterBand(1)
+    vals = np.unique(z)
+    fixed = sorted({float(z.min()), float(z.max()), *[float(v) for v in vals[1:-1][::max(1, len(vals) // 4)][:4]]})
+    rnd['cases'].append({
+        'name': c['name'],
+        'c': {f'{i}_{bs:g}': per_level(b, [f'LEVEL_INTERVAL={i}', f'LEVEL_BASE={bs}']) for i in (1, 5) for bs in (0, 0.5)},
+        'fixed': {('%r' % lv): per_level(b, [f'FIXED_LEVELS={lv}']).get('%g' % round(lv, 3), [0, 0]) for lv in fixed},
+    })
+dump('ref-random.json', rnd)
+print('random', os.path.getsize(os.path.join(HERE, 'ref-random.json')), 'bytes')

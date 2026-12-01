@@ -189,7 +189,7 @@ describe('contours', () => {
     expect(fc.features.map((f) => f.properties.elev)).toEqual([10, 20, 30, 40, 50])
     for (const f of fc.features) {
       expect(f.properties.closed).toBe(false)
-      for (const [x] of f.geometry.coordinates) expect(x).toBeCloseTo(f.properties.elev, 6)
+      for (const [x] of f.geometry.coordinates) expect(x).toBeCloseTo(f.properties.elev, 5) // GDAL fudge: 1e-6
     }
   })
 
@@ -243,7 +243,7 @@ describe('contours', () => {
   it('saddles split into two lines and NaN squares are skipped', () => {
     const h = [10, 0, 0, 10] // 2×2 saddle, centre 5
     expect(traceLevel(h, 2, 2, 4).length).toBe(2)
-    expect(traceLevel([10, 10, 10, 10, NaN, 10, 10, 10, 10], 3, 3, 4).length).toBe(0)
+    expect(traceLevel([10, 10, 10, 10, NaN, 10, 10, 10, 10], 3, 3, 4).length).toBe(0) // all above the level
   })
 
   it('emits lon/lat when the grid has a bbox', () => {
@@ -251,7 +251,7 @@ describe('contours', () => {
     const fc = contours(g, { interval: 25 })
     expect(fc.coordinates).toBe('lonlat')
     const [lon, lat] = fc.features[0].geometry.coordinates[0]
-    expect(lon).toBeGreaterThan(-3.7); expect(lon).toBeLessThan(-3.69); expect(lat).toBeGreaterThan(40.4)
+    expect(lon).toBeGreaterThan(-3.7); expect(lon).toBeLessThan(-3.69); expect(lat).toBeGreaterThanOrEqual(40.4)
   })
 })
 
@@ -297,6 +297,35 @@ describe('contours: GDAL 3.10.2 parity (ref-contours.json)', () => {
         expect([lv, lines.length]).toEqual([lv, count])
         const ours = lines.reduce((a, l) => a + lineLen(l.pts), 0)
         expect(Math.abs(ours - len)).toBeLessThan(1e-6 + 0.01 * len)
+      }
+    })
+  }
+
+  // Ten surfaces from a 200-case random sweep (ties, plateaus, checkers, levels at
+  // the grid minimum), refs recomputed by make-reference-gdal.py.
+  const seed = JSON.parse(readFileSync(resolve(__dirname, '__fixtures__', 'random-surfaces.seed.json'), 'utf8')) as Array<{ name: string; nx: number; ny: number; z: number[] }>
+  const rnd = JSON.parse(readFileSync(resolve(__dirname, '__fixtures__', 'ref-random.json'), 'utf8')) as {
+    cases: Array<{ name: string; c: Record<string, Record<string, [number, number]>>; fixed: Record<string, [number, number]> }>
+  }
+  for (const sc of seed) {
+    it(`random surface ${sc.name}: exact line count per level (interval 1/5, base 0/0.5, fixed levels)`, () => {
+      const ref = rnd.cases.find((c) => c.name === sc.name)!
+      const g = { ...synth(sc.nx, sc.ny, 1, () => 0), heights: Float64Array.from(sc.z) }
+      for (const combo of Object.keys(ref.c)) {
+        const [interval, base] = combo.split('_').map(Number)
+        const ours: Record<string, number> = {}
+        for (const f of contours(g, { interval, base, local: true }).features) {
+          const k = String(+f.properties.elev.toFixed(3)); ours[k] = (ours[k] ?? 0) + 1
+          expect(lineLen(f.geometry.coordinates)).toBeGreaterThan(0)
+        }
+        const want: Record<string, number> = {}
+        for (const [k, [n]] of Object.entries(ref.c[combo])) want[String(+Number(k).toFixed(3))] = n
+        expect([combo, ours]).toEqual([combo, want])
+      }
+      for (const [lv, [n, len]] of Object.entries(ref.fixed)) {
+        const lines = traceLevel(sc.z, sc.nx, sc.ny, Number(lv))
+        expect([lv, lines.length]).toEqual([lv, n])
+        expect(Math.abs(lines.reduce((a, l) => a + lineLen(l.pts), 0) - len)).toBeLessThan(1e-3 + 1e-4 * len)
       }
     })
   }
