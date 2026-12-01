@@ -507,6 +507,7 @@
       "fetch": "{{source}} konnte nicht gelesen werden (Netzwerk- oder Dateifehler); erstellt aus {{used}}.",
       "unavailable": "{{source}} ist nicht verfügbar; erstellt aus {{used}}.",
       "timeout": "{{source}} hat zu lange gedauert; das Relief wurde nicht neu erstellt."
-    }
+    },
+    "coverageShare": "{{area}} % der Fläche, {{building}} % des Gebäudes"
   }
 }

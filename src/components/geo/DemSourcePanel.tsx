@@ -115,6 +115,10 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   // The worker tags its fallback limitation with a reason code.
   const reasonMatch = prov?.limitations.map((l) => /^Fallback to Terrarium: \((\w+)\)/.exec(l)).find(Boolean)
   const reason = reasonMatch?.[1] ?? 'unavailable'
+  // Partial sources: the worker records how much of the patch and of the
+  // building they really covered.
+  const covMatch = prov?.limitations.map((l) => /^Coverage: ([\d.]+)% of the patch, ([\d.]+)% of the model footprint/.exec(l)).find(Boolean)
+  const coverageShare = covMatch ? { area: Math.round(Number(covMatch[1])), building: Math.round(Number(covMatch[2])) } : null
   const row = (k: string, v: string) => (
     <div className="flex justify-between gap-3 text-xs" key={k}>
       <dt className="text-[var(--text-muted,#8a93a0)]">{t(`dem.field.${k}`)}</dt>
@@ -161,7 +165,7 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
           {fallback && <p className="text-xs mb-1" data-testid="dem-fallback" data-reason={reason}>{t(`dem.reason.${reason}`, { source: nameOf(cardId), used: nameOf(prov!.sourceId, prov!.sourceLabel) })}</p>}
           {!loading && <dl className="flex flex-col gap-0.5">
             {row('resolution', `${(prov?.resolutionM ?? meta.resolutionM) > 0 ? (prov?.resolutionM ?? meta.resolutionM).toFixed(1) + ' m' : '—'}`)}
-            {row('coverage', coverageText(meta, t))}
+            {row('coverage', coverageShare ? t('dem.coverageShare', coverageShare) : coverageText(meta, t))}
             {row('licence', prov?.licence ?? meta.licence)}
             {row('attribution', prov?.attribution ?? meta.attribution)}
             {row('datum', prov?.verticalDatum ?? meta.verticalDatum)}

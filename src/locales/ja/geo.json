@@ -507,6 +507,7 @@
       "fetch": "{{source}} を読み込めませんでした（ネットワークまたはファイルのエラー）。{{used}} で作成しました。",
       "unavailable": "{{source}} は利用できません。{{used}} で作成しました。",
       "timeout": "{{source}} の処理に時間がかかりすぎたため、地形は再作成されませんでした。"
-    }
+    },
+    "coverageShare": "範囲の {{area}}%、建物の {{building}}%"
   }
 }

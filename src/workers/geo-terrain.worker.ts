@@ -469,7 +469,7 @@ type FallbackCode = 'noCover' | 'nodata' | 'fetch' | 'unavailable'
 /** Share of the model footprint that must have source data, else fall back fully. */
 const FOOTPRINT_MIN_COVER = 0.9
 /** Width of the seam between the chosen source and the Terrarium fill, metres. */
-const BLEND_M = 100
+const BLEND_M = 250
 
 // ── Coarse city relief (WP2) ────────────────────────────────────────────────────
 

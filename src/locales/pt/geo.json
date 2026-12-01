@@ -507,6 +507,7 @@
       "fetch": "Não foi possível ler {{source}} (erro de rede ou de ficheiro); gerado com {{used}}.",
       "unavailable": "{{source}} não está disponível; gerado com {{used}}.",
       "timeout": "{{source}} demorou demasiado; o relevo não foi regenerado."
-    }
+    },
+    "coverageShare": "{{area}} % da área, {{building}} % do edifício"
   }
 }

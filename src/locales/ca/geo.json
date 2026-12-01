@@ -507,6 +507,7 @@
       "fetch": "No s’ha pogut llegir {{source}} (error de xarxa o de fitxer); generat amb {{used}}.",
       "unavailable": "{{source}} no està disponible; generat amb {{used}}.",
       "timeout": "{{source}} ha trigat massa; el relleu no s’ha regenerat."
-    }
+    },
+    "coverageShare": "{{area}} % de l’àrea, {{building}} % de l’edifici"
   }
 }

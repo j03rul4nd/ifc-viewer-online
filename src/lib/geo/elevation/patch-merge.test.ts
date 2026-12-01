@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { blendWithFill, coverageInDisc } from './patch-merge'
 
 describe('patch-merge', () => {
@@ -25,5 +27,41 @@ describe('patch-merge', () => {
     expect(g.every((v) => !Number.isNaN(v))).toBe(true)
     expect(g[50 * W + 50]).toBe(50) // source kept under the model
     expect(g[5 * W + 5]).toBeCloseTo(50, 5) // fill shifted: no step at the seam
+  })
+
+  it('real Montserrat 5 m cliffs: no seam step beyond the true terrain step + 5 m', () => {
+    // 100×100 cells of IGN MDT05 (EPSG:25830, decimetres) from the steepest
+    // 500 m of the Montserrat test file — the relief where a constant shift
+    // left 10–15 m steps.
+    const raw = new Int16Array(new Uint8Array(readFileSync(resolve(__dirname, '__fixtures__', 'montserrat-5m-100x100.i16'))).buffer)
+    const N = 100
+    const truth = Float32Array.from(raw, (v) => v / 10)
+    // "Terrarium": the same ground at 30 m (6×6 block mean), 4 m low and
+    // tilting away by up to 6 m — two DEMs that disagree locally.
+    const fill = new Float32Array(N * N)
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const bx = Math.floor(x / 6) * 6, by = Math.floor(y / 6) * 6
+      let s = 0, c = 0
+      for (let j = by; j < Math.min(N, by + 6); j++) for (let i = bx; i < Math.min(N, bx + 6); i++) { s += truth[j * N + i]; c++ }
+      fill[y * N + x] = s / c - 4 + 0.06 * x
+    }
+    // The user DEM covers the middle 50×50 only.
+    const g = new Float32Array(N * N).fill(NaN)
+    for (let y = 25; y < 75; y++) for (let x = 25; x < 75; x++) g[y * N + x] = truth[y * N + x]
+    blendWithFill(g, fill, N, 50) // 250 m at 5 m cells
+    let excess = 0
+    for (let y = 0; y < N; y++) for (let x = 1; x < N; x++) {
+      const a = Math.abs(g[y * N + x] - g[y * N + x - 1])
+      const b = Math.max(Math.abs(truth[y * N + x] - truth[y * N + x - 1]), Math.abs(fill[y * N + x] - fill[y * N + x - 1]))
+      excess = Math.max(excess, a - b)
+    }
+    for (let y = 1; y < N; y++) for (let x = 0; x < N; x++) {
+      const a = Math.abs(g[y * N + x] - g[(y - 1) * N + x])
+      const b = Math.max(Math.abs(truth[y * N + x] - truth[(y - 1) * N + x]), Math.abs(fill[y * N + x] - fill[(y - 1) * N + x]))
+      excess = Math.max(excess, a - b)
+    }
+    expect(excess).toBeLessThan(5)
+    // The source is untouched away from the seam.
+    expect(g[50 * N + 50]).toBe(truth[50 * N + 50])
   })
 })

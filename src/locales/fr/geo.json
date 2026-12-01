@@ -507,6 +507,7 @@
       "fetch": "Impossible de lire {{source}} (erreur réseau ou fichier) ; construit avec {{used}}.",
       "unavailable": "{{source}} n’est pas disponible ; construit avec {{used}}.",
       "timeout": "{{source}} a pris trop de temps ; le relief n’a pas été reconstruit."
-    }
+    },
+    "coverageShare": "{{area}} % de la zone, {{building}} % du bâtiment"
   }
 }

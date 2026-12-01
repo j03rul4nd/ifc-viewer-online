@@ -507,6 +507,7 @@
       "fetch": "无法读取 {{source}}（网络或文件错误）；已改用 {{used}}。",
       "unavailable": "{{source}} 不可用；已改用 {{used}}。",
       "timeout": "{{source}} 耗时过长；地形未重建。"
-    }
+    },
+    "coverageShare": "区域 {{area}}%，建筑 {{building}}%"
   }
 }
