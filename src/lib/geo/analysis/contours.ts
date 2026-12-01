@@ -2,7 +2,7 @@
 // Contour lines by marching squares over cell centres, joined into polylines,
 // out to the raster boundary as GDAL does,
 // as a GeoJSON FeatureCollection of LineStrings with an `elev` property.
-// Saddles are resolved from the mean of the four corners, as GDAL does. Squares touching a
+// Saddles use GDAL's fixed pairing (top–right, bottom–left). Squares touching a
 // NaN corner are skipped. Pure, worker-safe.
 
 import type { Provenance } from '../elevation/types'
@@ -66,38 +66,46 @@ export function traceLevel(src: ArrayLike<number>, sx: number, sy: number, level
     for (let i = 0; i < nx; i++) h[j * nx + i] = src[jj * sx + Math.min(Math.max(i - 1, 0), sx - 1)]
   }
   const toSrc = (p: number, n: number): number => Math.min(Math.max(p - 1, -0.5), n - 0.5)
-  // Edge ids: horizontal (i,j)-(i+1,j) = 2k, vertical (i,j)-(i,j+1) = 2k+1, k = j·nx+i.
+  // Like GDAL's marching squares, a saddle always joins top–right and bottom–left
+  // (checked against GDAL 3.10.2 on synthetic saddles above and below the mean).
+  // Edge keys: horizontal (i,j)-(i+1,j) = 2k, vertical (i,j)-(i,j+1) = 2k+1, k = j·nx+i.
   const point = new Map<number, [number, number]>()
   const links = new Map<number, number[]>()
-  const cross = (ia: number, ja: number, ib: number, jb: number, id: number): void => {
-    if (point.has(id)) return
-    const va = h[ja * nx + ia], vb = h[jb * nx + ib]
-    const t = vb === va ? 0.5 : (level - va) / (vb - va)
-    const pa: [number, number] = [toSrc(ia, sx), toSrc(ja, sy)], pb: [number, number] = [toSrc(ib, sx), toSrc(jb, sy)]
-    point.set(id, [pa[0] + t * (pb[0] - pa[0]), pa[1] + t * (pb[1] - pa[1])])
-  }
   const link = (a: number, b: number): void => {
     let la = links.get(a); if (!la) links.set(a, (la = [])); la.push(b)
     let lb = links.get(b); if (!lb) links.set(b, (lb = [])); lb.push(a)
+  }
+  // A cell equal to the level counts as above it (GDAL nudges such values up),
+  // except at the grid's minimum, where GDAL still draws the lowest cells: there
+  // equality counts as below (checked against GDAL 3.10.2 on IGN tiles).
+  let lo = Infinity
+  for (let k = 0; k < src.length; k++) if (src[k] < lo) lo = src[k]
+  const eqAbove = level !== lo
+  // Corners in order tl, tr, br, bl; edges top, right, bottom, left (edge e joins corner e and e+1).
+  const square = (v: number[], px: number[], py: number[], keys: number[]): void => {
+    const ab = v.map((val) => (eqAbove ? val >= level : val > level))
+    if (ab[0] === ab[1] && ab[1] === ab[2] && ab[2] === ab[3]) return
+    const es: number[] = []
+    for (let e = 0; e < 4; e++) {
+      const c0 = e, c1 = (e + 1) % 4
+      if (ab[c0] === ab[c1]) continue
+      const key = keys[e]
+      if (!point.has(key)) {
+        const t = v[c1] === v[c0] ? (ab[c0] ? 1 : 0) : (level - v[c0]) / (v[c1] - v[c0])
+        point.set(key, [toSrc(px[c0] + t * (px[c1] - px[c0]), sx), toSrc(py[c0] + t * (py[c1] - py[c0]), sy)])
+      }
+      es.push(key)
+    }
+    if (es.length === 2) { link(es[0], es[1]); return }
+    // Saddle: GDAL ignores the centre and always pairs top–right and bottom–left.
+    link(keys[0], keys[1]); link(keys[2], keys[3])
   }
   for (let j = 0; j < ny - 1; j++) {
     for (let i = 0; i < nx - 1; i++) {
       const tl = h[j * nx + i], tr = h[j * nx + i + 1], br = h[(j + 1) * nx + i + 1], bl = h[(j + 1) * nx + i]
       if (!(Number.isFinite(tl) && Number.isFinite(tr) && Number.isFinite(br) && Number.isFinite(bl))) continue
-      const a = tl >= level, b = tr >= level, c = br >= level, d = bl >= level
-      if (a === b && b === c && c === d) continue
-      const top = 2 * (j * nx + i), right = 2 * (j * nx + i + 1) + 1, bottom = 2 * ((j + 1) * nx + i), left = 2 * (j * nx + i) + 1
-      const es: number[] = []
-      if (a !== b) { cross(i, j, i + 1, j, top); es.push(top) }
-      if (b !== c) { cross(i + 1, j, i + 1, j + 1, right); es.push(right) }
-      if (c !== d) { cross(i, j + 1, i + 1, j + 1, bottom); es.push(bottom) }
-      if (d !== a) { cross(i, j, i, j + 1, left); es.push(left) }
-      if (es.length === 2) { link(es[0], es[1]); continue }
-      // Saddle: four crossings. Resolved like GDAL 3.10 ContourGenerate (checked level by
-      // level on the IGN fixtures): when the corner mean is above the level the
-      // top-left and bottom-right corners are cut off, otherwise the other two.
-      const separateTlBr = (tl + tr + br + bl) / 4 > level
-      if (separateTlBr) { link(left, top); link(right, bottom) } else { link(top, right); link(bottom, left) }
+      const keys = [2 * (j * nx + i), 2 * (j * nx + i + 1) + 1, 2 * ((j + 1) * nx + i), 2 * (j * nx + i) + 1]
+      square([tl, tr, br, bl], [i, i + 1, i + 1, i], [j, j, j + 1, j + 1], keys)
     }
   }
   const out: Array<{ pts: [number, number][]; closed: boolean }> = []
@@ -120,7 +128,9 @@ export function traceLevel(src: ArrayLike<number>, sx: number, sy: number, level
     chain.push(chain[0])
     out.push({ pts: dedupe(chain.map((e) => point.get(e)!)), closed: true })
   }
-  return out.filter((l) => l.pts.length >= 2)
+  // Degenerate lines (a single cell exactly at the level) are kept, as GDAL does.
+  for (const l of out) if (l.pts.length === 1) l.pts.push([l.pts[0][0], l.pts[0][1]])
+  return out
 }
 
 function dedupe(pts: [number, number][]): [number, number][] {

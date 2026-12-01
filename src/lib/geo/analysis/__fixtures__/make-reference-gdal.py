@@ -90,3 +90,49 @@ for site in SITES:
         'fillM3': round(float(np.sum(np.clip(plat - cells, 0, None)) * dx * dy), 1),
     })
     print(site, len(contours), 'levels', sum(c for c, _ in contours.values()), 'lines')
+
+
+# ── Contour parity set: line count + length per level, interval 1 and 5, base 0 and 0.5 ──
+# ref-contours.json: the IGN tiles (incl. Picos de Europa, whose minimum is a level at
+# base 0) and synthetic saddles traced at levels above and below their corner mean.
+# Picos: IGN WCS Elevacion25830_5, 64x64, fetched 2026-11-30 by the verifier.
+def per_level(band, opts):
+    d = ogr.GetDriverByName('Memory').CreateDataSource('c')
+    lyr = d.CreateLayer('c', geom_type=ogr.wkbLineString)
+    lyr.CreateField(ogr.FieldDefn('elev', ogr.OFTReal))
+    gdal.ContourGenerateEx(band, lyr, options=opts + ['ELEV_FIELD=elev'])
+    out = {}
+    for f in lyr:
+        e = '%g' % round(f.GetField('elev'), 3)
+        c, l = out.get(e, (0, 0.0))
+        out[e] = (c + 1, l + f.GetGeometryRef().Length())
+    return {k: [c, round(l, 3)] for k, (c, l) in sorted(out.items(), key=lambda kv: float(kv[0]))}
+
+
+def mem(z, dx):
+    ny, nx = z.shape
+    ds = gdal.GetDriverByName('MEM').Create('', nx, ny, 1, gdal.GDT_Float64)
+    ds.SetGeoTransform((0, dx, 0, ny * dx, 0, -dx))
+    ds.GetRasterBand(1).WriteArray(z)
+    return ds
+
+
+par = {'gdal': gdal.__version__, 'tiles': {}, 'saddles': {}}
+for site in ['picos', 'sierra-nevada', 'bilbao-artxanda']:
+    tds = gdal.Open(os.path.join(HERE, f'ign-{site}-64.tif'))
+    b = tds.GetRasterBand(1)
+    par['tiles'][site] = {f'{i}_{bs:g}': per_level(b, [f'LEVEL_INTERVAL={i}', f'LEVEL_BASE={bs}']) for i in (1, 5) for bs in (0, 0.5)}
+SADDLES = {
+    'diag-peaks': [[0, 0, 0, 0], [0, 0, 10, 0], [0, 10, 0, 0], [0, 0, 0, 0]],
+    'ridge': [[0, 0, 0, 0], [0, 9, 1, 0], [0, 2, 8, 0], [0, 0, 0, 0]],
+    'pit-peak': [[5, 5, 5, 5], [5, 10, 0, 5], [5, 0, 10, 5], [5, 5, 5, 5]],
+    'two-by-two': [[0, 10], [10, 0]],
+    'skewed': [[1, 9], [8, 2]],
+}
+for k, zz in SADDLES.items():
+    z = np.array(zz, float)
+    sds = mem(z, 1.0)
+    b = sds.GetRasterBand(1)
+    par['saddles'][k] = {'z': zz, 'levels': {('%g' % lv): per_level(b, [f'FIXED_LEVELS={lv}']).get('%g' % lv, [0, 0]) for lv in (2.5, 3, 4.5, 5.5, 7)}}
+dump('ref-contours.json', par)
+print('contours', os.path.getsize(os.path.join(HERE, 'ref-contours.json')), 'bytes')

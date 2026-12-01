@@ -4,11 +4,11 @@
 // __fixtures__/make-reference-gdal.py (Python bindings):
 //   gdal.DEMProcessing slope|aspect alg=Horn computeEdges  (= gdaldem -compute_edges), all cells
 //   Band.InterpolateAtPoint bilinear                         (= gdallocationinfo -r bilinear)
-//   gdal.ContourGenerateEx interval 1 base 0.5               (= gdal_contour -i 1 -off 0.5)
+//   gdal.ContourGenerateEx interval 1/5, base 0/0.5, saddles (= gdal_contour)
 //   gdal.RasterizeLayer cell-centre mask for cut/fill
 //   python src/lib/geo/analysis/__fixtures__/make-reference-gdal.py
 // Fixtures: IGN MDT05 WCS (Elevacion25830_5) 64×64 @ 5 m, Sierra Nevada and
-// Artxanda (Bilbao); the flat Madrid tile from the elevation fixtures as a third site.
+// Artxanda (Bilbao), Picos de Europa (contour parity); the flat Madrid tile from the elevation fixtures as a third site.
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -164,7 +164,8 @@ describe('contours', () => {
     const cell = 1
     const g = synth(121, 121, cell, (x, y) => 100 - 0.5 * Math.hypot(x - 60.5, y - 60.5))
     const fc = contours(g, { interval: 5 })
-    const inner = fc.features.filter((f) => (100 - f.properties.elev) / 0.5 <= 55).map((f) => f.properties.elev)
+    // r = 0 is the apex cell: a zero-length line, as GDAL also emits
+    const inner = fc.features.filter((f) => { const r = (100 - f.properties.elev) / 0.5; return r > 0 && r <= 55 }).map((f) => f.properties.elev)
     expect(new Set(inner).size).toBe(inner.length) // one line per level while the circle fits the grid
     expect(inner.length).toBe(5)
     for (const f of fc.features) {
@@ -252,6 +253,53 @@ describe('contours', () => {
     const [lon, lat] = fc.features[0].geometry.coordinates[0]
     expect(lon).toBeGreaterThan(-3.7); expect(lon).toBeLessThan(-3.69); expect(lat).toBeGreaterThan(40.4)
   })
+})
+
+describe('contours: GDAL 3.10.2 parity (ref-contours.json)', () => {
+  const par = JSON.parse(readFileSync(resolve(__dirname, '__fixtures__', 'ref-contours.json'), 'utf8')) as {
+    gdal: string
+    tiles: Record<string, Record<string, Record<string, [number, number]>>>
+    saddles: Record<string, { z: number[][]; levels: Record<string, [number, number]> }>
+  }
+  const lineLen = (c: [number, number][]): number => { let l = 0; for (let k = 1; k < c.length; k++) l += Math.hypot(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1]); return l }
+
+  for (const site of Object.keys(par.tiles)) {
+    for (const combo of Object.keys(par.tiles[site])) {
+      it(`IGN ${site}, interval/base ${combo}: same line count per level, length within 1 %`, () => {
+        expect(par.gdal).toBe('3.10.2')
+        const [interval, base] = combo.split('_').map(Number)
+        const ref = par.tiles[site][combo]
+        const ours: Record<string, [number, number]> = {}
+        for (const f of contours(ignGrid(`ign-${site}-64.tif`), { interval, base, local: true }).features) {
+          const k = String(+f.properties.elev.toFixed(3))
+          const o = (ours[k] ??= [0, 0]); o[0]++; o[1] += lineLen(f.geometry.coordinates)
+        }
+        expect(Object.keys(ours).sort()).toEqual(Object.keys(ref).sort())
+        let rl = 0, ol = 0
+        for (const k of Object.keys(ref)) { expect([k, ours[k][0]]).toEqual([k, ref[k][0]]); rl += ref[k][1]; ol += ours[k][1] }
+        expect(Math.abs(ol - rl) / rl).toBeLessThan(0.01)
+      })
+    }
+  }
+
+  it('the Picos tile minimum (a level at base 0) still gets its line', () => {
+    const fc = contours(ignGrid('ign-picos-64.tif'), { interval: 1, base: 0, local: true })
+    const min = Math.min(...fc.features.map((f) => f.properties.elev))
+    expect(par.tiles.picos['1_0'][String(min)][0]).toBe(1)
+    expect(fc.features.filter((f) => f.properties.elev === min).length).toBe(1)
+  })
+
+  for (const name of Object.keys(par.saddles)) {
+    it(`saddle "${name}" above and below its corner mean matches GDAL`, () => {
+      const { z, levels } = par.saddles[name]
+      for (const [lv, [count, len]] of Object.entries(levels)) {
+        const lines = traceLevel(z.flat(), z[0].length, z.length, Number(lv))
+        expect([lv, lines.length]).toEqual([lv, count])
+        const ours = lines.reduce((a, l) => a + lineLen(l.pts), 0)
+        expect(Math.abs(ours - len)).toBeLessThan(1e-6 + 0.01 * len)
+      }
+    })
+  }
 })
 
 describe('cut / fill', () => {
