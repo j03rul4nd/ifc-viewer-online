@@ -89,13 +89,16 @@ const STEEL_MATERIAL = /steel|stahl|acier|acero|acciaio|a[cç]o\b|^S\s?\d{3}|\bS
 
 const AREA_TO_M2: Record<string, number> = {
   'm²': 1, m2: 1, 'mm²': 1e-6, mm2: 1e-6, 'cm²': 1e-4, cm2: 1e-4, 'ft²': 0.09290304, ft2: 0.09290304, 'in²': 6.4516e-4,
+  'km²': 1e6, km2: 1e6, ac: 4046.8564224,
 }
 const VOLUME_TO_M3: Record<string, number> = {
   'm³': 1, m3: 1, 'mm³': 1e-9, mm3: 1e-9, 'cm³': 1e-6, cm3: 1e-6, 'dm³': 1e-3, dm3: 1e-3, l: 1e-3,
-  'ft³': 0.028316846592, 'in³': 1.6387064e-5,
+  'ft³': 0.028316846592, 'in³': 1.6387064e-5, gal: 0.003785411784,
 }
 
-const LENGTH_TO_M: Record<string, number> = { m: 1, mm: 0.001, cm: 0.01, dm: 0.1, in: 0.0254, ft: 0.3048 }
+// Every length label ifc-item-data can produce (SI prefixes + conversion units),
+// so civil models in km / yd / mi are measured instead of counted as missing.
+const LENGTH_TO_M: Record<string, number> = { m: 1, mm: 0.001, cm: 0.01, dm: 0.1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 }
 
 const norm = (s: string): string => s.toLowerCase().replace(/[\s_-]+/g, '')
 

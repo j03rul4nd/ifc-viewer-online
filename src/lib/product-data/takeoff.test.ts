@@ -94,3 +94,16 @@ describe('takeoff', () => {
     expect(v.steel[0]).toMatchObject({ estimated: true, weight: 78.5, profile: 'C' })
   })
 })
+
+describe('takeoff — civil units', () => {
+  it('pipe lengths in yd / km / ft convert to metres instead of counting as missing', () => {
+    const pipe = (len: number, unit: string) => item({
+      ifcClass: 'IFCPIPESEGMENT', name: 'p', typeName: 'Culvert',
+      quantitySets: [qset('Qto_PipeSegmentBaseQuantities', [['Length', len, 'Length', unit]])],
+    })
+    const t = buildProductData([pipe(100, 'yd'), pipe(0.5, 'km'), pipe(10, 'ft')]).takeoff!
+    const row = t.rows.find((r) => r.ifcClass === 'IFCPIPESEGMENT')!
+    expect(row.missing.length).toBe(0)
+    expect(row.length).toBeCloseTo(91.44 + 500 + 3.048, 3)
+  })
+})

@@ -56,7 +56,7 @@ export interface ExtractOptions {
 
 // ─── units ──────────────────────────────────────────────────────────────────
 
-const LENGTH_TO_M: Record<string, number> = { m: 1, mm: 0.001, cm: 0.01, dm: 0.1, km: 1000, in: 0.0254, ft: 0.3048 }
+const LENGTH_TO_M: Record<string, number> = { m: 1, mm: 0.001, cm: 0.01, dm: 0.1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 }
 const MASS_TO_KG: Record<string, number> = { kg: 1, g: 0.001, mg: 1e-6, t: 1000, tonne: 1000, ton: 1000, Mg: 1000, lb: 0.45359237 }
 const VOLUME_TO_M3: Record<string, number> = {
   'm³': 1, m3: 1, 'mm³': 1e-9, mm3: 1e-9, 'cm³': 1e-6, cm3: 1e-6, 'dm³': 1e-3, dm3: 1e-3, l: 1e-3,
