@@ -154,6 +154,8 @@
       "contextNoteOverture": "Entorno de Overture Maps: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
       "catastroId": "Ref. Catastro",
       "contextNoteCatastro": "Entorno del Catastro: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "bcnId": "Ref. Ajuntament",
+      "contextNoteBcn": "Entorno del inventario de arbolado del Ajuntament de Barcelona: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
       "seededId": "ID",
       "contextNoteSeeded": "Generado por el visor para completar la escena: no son datos ni forman parte de tu modelo. Nada de esto se valida ni se exporta.",
       "source": {

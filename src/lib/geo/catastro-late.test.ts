@@ -103,3 +103,20 @@ describe('late Catastro pass', () => {
     expect(lateUpdateApplies(u, { requestId: 'r2', requestKey: 'k', currentKey: 'k', mounted: true })).toBe(false)
   })
 })
+
+describe('late pass carries the BCN inventory trees (T-359c)', () => {
+  const tree = (id: string, lat: number, extra: Record<string, unknown> = {}) =>
+    ({ id, kind: 'tree', ...extra, points: [{ lat, lon: 2.2 }] }) as unknown as OsmFeature
+  const road = { id: 'r1', kind: 'road' } as unknown as OsmFeature
+
+  it('adds the late trees and drops the OSM trees they replaced, leaving other kinds alone', () => {
+    const first = [tree('osm-1', 41.39), tree('osm-2', 41.391), road]
+    const second = [tree('osm-2', 41.391), tree('bcn-1', 41.39, { species: 'Platanus' }), tree('bcn-2', 41.392), road]
+    const patch = diffBuildingFeatures(first, second)
+    expect(patch.upsert.map((f) => f.id).sort()).toEqual(['bcn-1', 'bcn-2'])
+    expect(patch.removed).toEqual(['osm-1'])
+    const out = applyBuildingPatch(first, patch)
+    expect(out.map((f) => f.id).sort()).toEqual(['bcn-1', 'bcn-2', 'osm-2', 'r1'])
+    expect(applyBuildingPatch(out, patch)).toEqual(out)
+  })
+})

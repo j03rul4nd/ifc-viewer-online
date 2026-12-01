@@ -7,6 +7,7 @@
 // tile land on the same worker and share its decoded copy.
 
 import type { PaintRequest, PaintResponse } from '../../../workers/basemap-paint.worker'
+import { isNetOffline } from '../net-gate'
 
 export interface PaintPool {
   paint(req: Omit<PaintRequest, 'type' | 'id'>, signal?: AbortSignal): Promise<Extract<PaintResponse, { type: 'painted' }>>
@@ -55,7 +56,7 @@ export function createPaintPool(size = Math.max(1, Math.min(2, (navigator.hardwa
           pending.delete(id)
           reject(new DOMException('Aborted', 'AbortError'))
         }, { once: true })
-        w.postMessage({ ...req, type: 'paint', id } satisfies PaintRequest, transfer)
+        w.postMessage({ ...req, type: 'paint', id, offline: isNetOffline() } satisfies PaintRequest, transfer)
       })
     },
     dispose() {

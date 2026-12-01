@@ -27,6 +27,7 @@ import {
   planDetailLevels, detailFrames, detailRectUv, detailBudget,
   type DetailLevel,
 } from './terrain-detail'
+import { gatedFetch } from './net-gate'
 
 /** Squares the shader mixes. Fixed: it is the size of two uniform arrays. */
 const SLOTS = 3
@@ -64,7 +65,7 @@ function imageryBlob(url: string): Promise<Blob | null> {
   const hit = imageryBlobs.get(url)
   if (hit) { imageryBlobs.delete(url); imageryBlobs.set(url, hit); return hit }
   imageryFetches++
-  const p = fetch(url, { mode: 'cors' })
+  const p = gatedFetch(url, { mode: 'cors' })
     .then(async (res) => {
       if (!res.ok) return null
       const b = await res.blob()
@@ -165,11 +166,16 @@ export function createTerrainDetailLayer(opts: {
   baseTexelN: () => number
   anisotropy: number
   constrained: boolean
+  /** Fidelity profile cap on the ortho level (T-359a); 0 = no imagery requests. */
+  orthoLevelCap?: number
 }): TerrainDetailLayer {
   const budget = detailBudget(opts.constrained)
   liveLayers++
   if (opts.constrained) imageryCacheMax = IMAGERY_CACHE.constrained
-  const levelCap = opts.constrained ? ORTHO_LEVEL_CAP.constrained : ORTHO_LEVEL_CAP.desktop
+  const levelCap = Math.min(
+    opts.constrained ? ORTHO_LEVEL_CAP.constrained : ORTHO_LEVEL_CAP.desktop,
+    opts.orthoLevelCap ?? Number.POSITIVE_INFINITY,
+  )
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1)
   blank.needsUpdate = true
 
@@ -218,7 +224,7 @@ export function createTerrainDetailLayer(opts: {
     const started = performance.now()
     const src = source
     const p = pool
-    void squareImagery(src.styleId, level, opts.constrained ? IMAGERY_TILES_PER_SQUARE.constrained : IMAGERY_TILES_PER_SQUARE.desktop, levelCap).then(({ draws: rasters, level: imageryLevel }) => {
+    void (levelCap <= 0 ? Promise.resolve({ draws: [] as RasterDraw[], level: null as number | null }) : squareImagery(src.styleId, level, opts.constrained ? IMAGERY_TILES_PER_SQUARE.constrained : IMAGERY_TILES_PER_SQUARE.desktop, levelCap)).then(({ draws: rasters, level: imageryLevel }) => {
       if (abort.signal.aborted) {
         for (const r of rasters) for (const piece of r.pieces) (piece.image as ImageBitmap).close?.()
         throw new DOMException('aborted', 'AbortError')
