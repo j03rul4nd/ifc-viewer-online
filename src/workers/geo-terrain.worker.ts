@@ -47,7 +47,7 @@ import { paintTile, toPaintTile, type PaintTile } from '../lib/geo/basemap/vecto
 import { contentFrameFor } from '../lib/geo/basemap/tile-frame'
 import { providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/elevation/providers'
 import { TERRARIUM_SOURCE } from '../lib/geo/dem-sources'
-import { blendWithFill, coverageInDisc } from '../lib/geo/elevation/patch-merge'
+import { blendWithFill, cleanFill, coverageInDisc, restoreKept } from '../lib/geo/elevation/patch-merge'
 import type { Bbox4326, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
 
 const PATCH_TILES = 3
@@ -164,10 +164,15 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
     const unified = new Float32Array(PATCH_PX * PATCH_PX)
     let provenance: Provenance | undefined
     let bareEarth = demSourceById(req.dem).bareEarth
+    // Cells that hold the chosen source's own samples, untouched by any
+    // blend: real data the clean-up below must not alter (null = none).
+    let keep: Float32Array | null = null
     if (req.provider) {
       const filled = await fillFromProvider(unified, req.provider, req.lat, req.lon, cx, cy, req.zoom)
       provenance = filled.provenance
-      bareEarth = filled.surface === 'DTM'
+      keep = filled.keep
+      // With a Terrarium fill around it, the fill still needs the clean-up.
+      bareEarth = filled.surface === 'DTM' && !filled.mixedFill
     } else {
       await Promise.all(
         Array.from({ length: 9 }, (_, k) => {
@@ -262,6 +267,12 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
         console.info(`[GeoTerrain] flat ground: capped ${flat.capped} samples at ${flat.capM.toFixed(1)} m`)
       }
     }
+
+    // The clean-up above (despeckle, clamp, lower envelope, flat cap) is for
+    // the global surface mosaic. A named source's grid was merged from its own
+    // samples plus an already-cleaned fill: it goes back exactly as merged —
+    // a cliff in a 5 m survey is not a speckle or a building.
+    if (keep) restoreKept(unified, keep)
 
     const verts = req.grid + 1
     const spacingM = vertexSpacingM(req.lat, req.zoom, req.grid)
@@ -410,7 +421,7 @@ function terrariumProvenance(reason: string | null): Provenance {
  */
 async function fillFromProvider(
   unified: Float32Array, ref: ProviderRef, lat: number, lon: number, cx: number, cy: number, zoom: number,
-): Promise<{ provenance: Provenance; surface: SurfaceKind }> {
+): Promise<Filled> {
   const params = ref.params ?? {}
   const file = typeof Blob !== 'undefined' && params.file instanceof Blob ? params.file : null
   const metaOverrides = params.meta && typeof params.meta === 'object' ? params.meta as Record<string, never> : {}
@@ -419,15 +430,15 @@ async function fillFromProvider(
     paidProxyUrl: typeof params.paidProxyUrl === 'string' ? params.paidProxyUrl : null,
     user: file ? new UserRasterProvider(file, metaOverrides) : null,
   })
-  const fallback = async (code: FallbackCode, reason: string): Promise<{ provenance: Provenance; surface: SurfaceKind }> => {
+  const fallback = async (code: FallbackCode, reason: string): Promise<Filled> => {
     console.warn(`[GeoTerrain] ${ref.id}: ${reason}; using Terrarium`)
     await blitTerrarium(unified, cx, cy, zoom)
-    return { provenance: terrariumProvenance(`(${code}) ${ref.id}: ${reason}`), surface: 'DSM' }
+    return { provenance: terrariumProvenance(`(${code}) ${ref.id}: ${reason}`), surface: 'DSM', keep: null, mixedFill: false }
   }
   if (!provider) return fallback('unavailable', 'provider not available')
   if (ref.id === TERRARIUM_SOURCE.id) {
     await blitTerrarium(unified, cx, cy, zoom)
-    return { provenance: terrariumProvenance(null), surface: provider.meta.surface }
+    return { provenance: terrariumProvenance(null), surface: provider.meta.surface, keep: null, mixedFill: false }
   }
   if (!provider.covers(lat, lon)) return fallback('noCover', 'site outside its coverage')
   const n = 2 ** zoom
@@ -456,14 +467,20 @@ async function fillFromProvider(
   if (missing > 0) {
     const fill = new Float32Array(unified.length)
     await blitTerrarium(fill, cx, cy, zoom)
+    // The mosaic's clean-up runs on the FILL alone, before the merge: the
+    // chosen source's samples are never despeckled, clamped or eroded.
+    cleanFill(fill, PATCH_PX, pxM)
     const offset = blendWithFill(unified, fill, PATCH_PX, Math.max(4, Math.round(BLEND_M / pxM)))
     provenance.limitations = [...provenance.limitations,
       `Coverage: ${cover}; Terrarium elsewhere (shifted ${offset.toFixed(1)} m to meet it, blended over ${BLEND_M} m)`]
   } else {
     provenance.limitations = [...provenance.limitations, `Coverage: ${cover}`]
   }
-  return { provenance, surface: provider.meta.surface }
+  // The merged grid is final: the whole-grid clean-up must not touch it.
+  return { provenance, surface: provider.meta.surface, keep: Float32Array.from(unified), mixedFill: missing > 0 }
 }
+
+interface Filled { provenance: Provenance; surface: SurfaceKind; keep: Float32Array | null; mixedFill: boolean }
 
 type FallbackCode = 'noCover' | 'nodata' | 'fetch' | 'unavailable'
 /** Share of the model footprint that must have source data, else fall back fully. */

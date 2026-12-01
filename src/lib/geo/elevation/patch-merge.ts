@@ -2,6 +2,9 @@
 // Merge a partial DEM (a user file or an IGN tile smaller than the terrain
 // patch) with a full-coverage fill (Terrarium). Pure, worker-safe.
 
+import { clampHeightGrid, despeckleHeightGrid } from '../height-grid-clamp'
+import { lowerEnvelope } from '../lower-envelope'
+
 /** Share of non-NaN cells of a W×W grid in a disc (centre in cell units). */
 export function coverageInDisc(g: Float32Array, W: number, c: { x: number; y: number }, rCells: number): number {
   const r = Math.max(1, rCells)
@@ -99,8 +102,10 @@ export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, ba
   }
   const offset = cnt ? sum / cnt : 0
   const rad = Math.max(2, Math.round(band / 2))
-  boxBlur(rm, W, rad)
-  boxBlur(m, W, rad)
+  // Three box passes ≈ a Gaussian: a single box has hard edges, so a seam
+  // cell with a very different residual entering the window made a step.
+  const r3 = Math.max(1, Math.round(rad / 2))
+  for (let i = 0; i < 3; i++) { boxBlur(rm, W, r3); boxBlur(m, W, r3) }
   // The spread residual is smooth, so it only approximately equals the
   // source at the seam: ease the source into it over band/4 cells.
   const inner = Math.max(2, band / 4)
@@ -116,3 +121,28 @@ export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, ba
   }
   return offset
 }
+
+/** Put saved samples back after a clean-up pass (NaN = leave). In place. */
+export function restoreKept(grid: Float32Array, keep: Float32Array): number {
+  let n = 0
+  for (let k = 0; k < grid.length; k++) if (!Number.isNaN(keep[k])) { grid[k] = keep[k]; n++ }
+  return n
+}
+
+/**
+ * The surface-mosaic clean-up (despeckle, outlier clamp, lower envelope) for
+ * the Terrarium FILL of a merge, run before blending so the chosen source's
+ * samples are never touched by it.
+ */
+export function cleanFill(fill: Float32Array, W: number, metresPerPixel: number, envelope = true): void {
+  despeckleHeightGrid(fill, W, W)
+  clampHeightGrid(fill)
+  if (envelope) lowerEnvelope(fill, W, W, metresPerPixel)
+  // Terrarium is ~30 m data stretched over a finer grid: its tile pixels and
+  // the envelope's plateaus show as stair-steps of several metres. Smooth
+  // over its native cell, which removes no relief it really resolves.
+  boxBlur(fill, W, Math.max(1, Math.round(FILL_NATIVE_M / metresPerPixel)))
+}
+
+/** Native resolution of the Terrarium fill, metres. */
+const FILL_NATIVE_M = 30

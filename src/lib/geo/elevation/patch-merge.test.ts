@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { blendWithFill, coverageInDisc } from './patch-merge'
+import { blendWithFill, cleanFill, coverageInDisc, restoreKept } from './patch-merge'
+import { despeckleHeightGrid, clampHeightGrid } from '../height-grid-clamp'
+import { lowerEnvelope } from '../lower-envelope'
 
 describe('patch-merge', () => {
   // 100×100 patch; the "user DEM" covers only the central 30×30 (9 %), like a
@@ -63,5 +65,26 @@ describe('patch-merge', () => {
     expect(excess).toBeLessThan(5)
     // The source is untouched away from the seam.
     expect(g[50 * N + 50]).toBe(truth[50 * N + 50])
+  })
+
+  it('a DTM-sourced cell equals its source sample: only the fill is cleaned (no envelope on the source)', () => {
+    const raw = new Int16Array(new Uint8Array(readFileSync(resolve(__dirname, '__fixtures__', 'montserrat-5m-100x100.i16'))).buffer)
+    const N = 100
+    const truth = Float32Array.from(raw, (v) => v / 10)
+    const g = new Float32Array(N * N).fill(NaN)
+    for (let y = 25; y < 75; y++) for (let x = 25; x < 75; x++) g[y * N + x] = truth[y * N + x]
+    const fill = Float32Array.from(truth, (v) => v - 3)
+    cleanFill(fill, N, 5)
+    blendWithFill(g, fill, N, 20)
+    // The worker saves the merged grid and restores it after its whole-grid
+    // clean-up; emulate that clean-up eroding everything.
+    const keep = Float32Array.from(g)
+    despeckleHeightGrid(g, N, N)
+    clampHeightGrid(g)
+    const env = lowerEnvelope(g, N, N, 5)
+    expect(env.maxDropM).toBeGreaterThan(1) // the envelope would erode these cliffs
+    restoreKept(g, keep)
+    // Interior source cells (beyond the band/4 seam) are the survey's own values.
+    for (let y = 31; y < 69; y++) for (let x = 31; x < 69; x++) expect(g[y * N + x]).toBe(truth[y * N + x])
   })
 })
