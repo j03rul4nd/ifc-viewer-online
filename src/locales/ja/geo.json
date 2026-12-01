@@ -285,7 +285,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "データ精度",
+      "fast": {
+        "name": "高速",
+        "desc": "最小限：OpenStreetMap のみ。スマートフォン向け。"
+      },
+      "balanced": {
+        "name": "バランス",
+        "desc": "Catastro の建物と近景のオルソ画像を追加します。"
+      },
+      "high": {
+        "name": "高精度",
+        "desc": "すべて：バルセロナ街路樹台帳、最も鮮明なオルソ画像、より広い Catastro。"
+      },
+      "offline": {
+        "name": "オフライン",
+        "desc": "この端末にキャッシュ済みのデータのみ。新しいリクエストは行いません。"
+      },
+      "forced": "この端末はメモリが少ないため、ページの再読み込みを防ぐために「高速」を使用します。",
+      "budget": "≈{{dl}} / {{dlMax}} MB ダウンロード · ≈{{mem}} / {{memMax}} MB メモリ · 目標 {{fps}} fps（推定）",
+      "skipped": "省略：{{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Catastro の建物",
+        "ortho": "近景のオルソ画像",
+        "bcnTrees": "バルセロナ街路樹台帳",
+        "provenance": "出典マップ"
+      },
+      "reason": {
+        "profile": "このプロファイルに含まれません",
+        "budget": "プロファイルの予算を超えます",
+        "offline": "ネットワークが必要です",
+        "coverage": "この場所にはデータがありません",
+        "device": "この端末のメモリを守るためオフにしています",
+        "needsHybridTerrain": "ハイブリッドのベースマップと 3D 地形をオンにする必要があります",
+        "timeout": "サービスが時間内に応答しませんでした",
+        "error": "サービスでエラーが発生しました",
+        "empty": "この場所のデータがありません",
+        "noCacheSource": "この端末にキャッシュがありません"
+      },
+      "noCache": "{{count}} 枚の地図タイルにキャッシュがありません：オフライン中は空白のままです。",
+      "peak": "街路樹台帳のダウンロード中のピーク：約 {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} を取得できませんでした — {{reason}}",
+      "sourcePending": "{{layer}} を取得中…",
+      "heap": "ページ全体 約{{heap}} MB（ビューア・モデル・周辺）、ピーク時 約{{peak}} MB"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

@@ -45,7 +45,7 @@ import {
 } from './vertical'
 import { buildSeaPolygons, type CoastlineBbox } from './coastline'
 import { pointInPolygon } from './context-suppression'
-import { assembleMultipolygon } from './multipolygon'
+import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 
@@ -2141,7 +2141,11 @@ export function parseOsmFeatures(
       const innerRings = inner
         .map((chain) => (isClosed(chain) ? chain.slice(0, -1) : chain))
         .filter((r) => r.length >= 3)
+      let open = 0
       for (const chain of outer) {
+        // A chain that stops far from where it started is missing members:
+        // closing it with a straight line paints across whatever lies between.
+        if (!closableOuter(chain)) { open++; continue }
         const ring = closeRing(chain, kind)
         if (ring) {
           // Each inner ring belongs to the outer that contains it. Tested on a
@@ -2161,7 +2165,8 @@ export function parseOsmFeatures(
       // the ring assembler exists to end, so it must never be silent again.
       if (part === 0) {
         drop(el, 'geometry', outer.length === 0
-          ? 'relation-has-no-outer-members' : 'relation-rings-all-rejected')
+          ? 'relation-has-no-outer-members'
+          : open === outer.length ? 'relation-rings-open' : 'relation-rings-all-rejected')
       }
     }
   }

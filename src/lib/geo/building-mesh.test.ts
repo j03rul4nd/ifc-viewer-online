@@ -844,3 +844,23 @@ describe('roof shapes that used to be flattened into something else', () => {
     expect(px(bare)).toBe(px(along))
   })
 })
+
+describe('a late Catastro height re-cuts the mesh (T-361)', () => {
+  // T-360 saw identical triangle counts in Fast and High and suspected the
+  // meshes were not rebuilt. An extrusion has the same triangles at any
+  // height: the count cannot tell; the vertices can.
+  it('moves the roof but keeps the triangle count', () => {
+    const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3
+    const topZ = (g: THREE.BufferGeometry) => {
+      const p = g.getAttribute('position')
+      let top = -Infinity
+      for (let i = 0; i < p.count; i++) top = Math.max(top, p.getZ(i))
+      return top
+    }
+    const osm = buildBuildingsGeometry([squareFootprint('w1', 20, 9)], OPTS)!
+    const cat = buildBuildingsGeometry([squareFootprint('w1', 20, 21)], OPTS)!
+    expect(tris(cat.geometry)).toBe(tris(osm.geometry))
+    // Positions are in scene units, not metres: compare the ratio of the roofs.
+    expect(topZ(cat.geometry) / topZ(osm.geometry)).toBeCloseTo(21 / 9, 1)
+  })
+})

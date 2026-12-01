@@ -285,7 +285,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Fidélité des données",
+      "fast": {
+        "name": "Rapide",
+        "desc": "Le minimum : OpenStreetMap seulement. Idéal sur mobile."
+      },
+      "balanced": {
+        "name": "Équilibré",
+        "desc": "Ajoute les bâtiments du Catastro et l'orthophoto rapprochée."
+      },
+      "high": {
+        "name": "Haute fidélité",
+        "desc": "Tout : inventaire des arbres de Barcelone, orthophoto la plus nette, Catastro plus large."
+      },
+      "offline": {
+        "name": "Hors ligne",
+        "desc": "Seulement ce qui est déjà en cache sur cet appareil. Aucune nouvelle requête."
+      },
+      "forced": "Cet appareil a peu de mémoire : Rapide est utilisé pour éviter que la page ne se recharge.",
+      "budget": "≈{{dl}} / {{dlMax}} Mo téléchargés · ≈{{mem}} / {{memMax}} Mo de mémoire · objectif {{fps}} fps (estimé)",
+      "skipped": "Omis : {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Bâtiments du Catastro",
+        "ortho": "Orthophoto rapprochée",
+        "bcnTrees": "Inventaire des arbres de Barcelone",
+        "provenance": "Carte de provenance"
+      },
+      "reason": {
+        "profile": "hors de ce profil",
+        "budget": "dépasse le budget du profil",
+        "offline": "nécessite le réseau",
+        "coverage": "pas de données sur ce site",
+        "device": "désactivé pour préserver la mémoire de cet appareil",
+        "needsHybridTerrain": "nécessite le fond Hybride avec le relief 3D activé",
+        "timeout": "le service n'a pas répondu à temps",
+        "error": "le service a échoué",
+        "empty": "le service n'a pas de données ici",
+        "noCacheSource": "absent du cache de cet appareil"
+      },
+      "noCache": "Aucune donnée en cache pour {{count}} tuiles de carte : elles restent vides hors ligne.",
+      "peak": "Pic pendant le téléchargement de l'inventaire des arbres : environ {{peak}} / {{memMax}} Mo",
+      "sourceMissing": "{{layer}} n'est pas arrivé — {{reason}}",
+      "sourcePending": "{{layer}} est encore en route…",
+      "heap": "Page entière ≈{{heap}} Mo (visionneuse, modèle et environnement), jusqu'à ≈{{peak}} Mo au pic"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

@@ -284,7 +284,52 @@
       "detailed": "Plantas, materiales iluminados y agua en movimiento.",
       "showcase": "Añade árboles, vehículos y mobiliario 3D (unos {{kb}} KB, se descargan una vez)."
     },
-    "offHint": "Elige una vista ya: se aplica en cuanto el mapa se encienda."
+    "offHint": "Elige una vista ya: se aplica en cuanto el mapa se encienda.",
+    "profile": {
+      "title": "Fidelidad de datos",
+      "fast": {
+        "name": "Rápido",
+        "desc": "Lo mínimo: solo OpenStreetMap. Lo mejor en móviles."
+      },
+      "balanced": {
+        "name": "Equilibrado",
+        "desc": "Añade los edificios del Catastro y la ortofoto cercana."
+      },
+      "high": {
+        "name": "Alta fidelidad",
+        "desc": "Todo: inventario de arbolado de Barcelona, ortofoto más nítida y Catastro más amplio."
+      },
+      "offline": {
+        "name": "Sin conexión",
+        "desc": "Solo lo que ya está en caché en este dispositivo. Ninguna petición nueva."
+      },
+      "forced": "Este dispositivo tiene poca memoria: se usa Rápido para que la página no se recargue.",
+      "budget": "≈{{dl}} / {{dlMax}} MB de descarga · ≈{{mem}} / {{memMax}} MB de memoria · objetivo {{fps}} fps (estimado)",
+      "skipped": "Omitido: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Edificios del Catastro",
+        "ortho": "Ortofoto cercana",
+        "bcnTrees": "Inventario de arbolado de Barcelona",
+        "provenance": "Mapa de procedencia"
+      },
+      "reason": {
+        "profile": "no incluido en este perfil",
+        "budget": "supera el presupuesto del perfil",
+        "offline": "necesita conexión",
+        "coverage": "sin datos en este emplazamiento",
+        "device": "desactivado para proteger la memoria de este dispositivo",
+        "needsHybridTerrain": "necesita el mapa base Híbrido con el Terreno 3D activado",
+        "timeout": "el servicio no respondió a tiempo",
+        "error": "el servicio falló",
+        "empty": "el servicio no tiene datos aquí",
+        "noCacheSource": "no está en la caché de este dispositivo"
+      },
+      "noCache": "Sin datos en caché para {{count}} teselas del mapa: quedan en blanco sin conexión.",
+      "peak": "Pico mientras se descarga el inventario de arbolado: unos {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} no ha llegado — {{reason}}",
+      "sourcePending": "{{layer}} aún está llegando…",
+      "heap": "Página completa ≈{{heap}} MB (visor, modelo y entorno), hasta ≈{{peak}} MB en el pico"
+    }
   },
   "scene": {
     "building": "Construyendo el entorno… {{pct}} %",

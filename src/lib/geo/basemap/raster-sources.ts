@@ -13,6 +13,7 @@
 // allowed, attribution "PNOA cedido por © IGN"); Catastro data is free reuse
 // with attribution ("Dirección General del Catastro"). Both are Spanish
 // coverage only — outside the bbox they are simply not requested.
+import { gatedFetch } from '../net-gate'
 
 export interface RasterSource {
   id: 'pnoa' | 'icgc' | 'cadastre' | 'hillshade'
@@ -217,7 +218,7 @@ export const HILLSHADE: RasterSource = {
     const k = 2 ** (z - dz)
     const [req] = HILLSHADE.urlsFor(z, x, y)
     try {
-      const res = await fetch(req.url, { signal, mode: 'cors' })
+      const res = await gatedFetch(req.url, { signal, mode: 'cors' })
       if (!res.ok) return []
       const bmp = await createImageBitmap(await res.blob())
       const n = bmp.width
@@ -293,7 +294,7 @@ export async function loadRaster(
   const reqs = plannedRequests(src, z, x, y)
   const results = await Promise.all(reqs.map(async (r) => {
     try {
-      const res = await fetch(r.url, { signal, mode: 'cors' })
+      const res = await gatedFetch(r.url, { signal, mode: 'cors' })
       if (!res.ok) return null
       const blob = await res.blob()
       if (!blob.type.startsWith('image/')) return null // WMS errors come back as XML

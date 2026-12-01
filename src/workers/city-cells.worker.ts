@@ -20,6 +20,7 @@ import {
 import {
   cellLook, tileHeightPrior, seedTrees, LANDMARK_HEIGHT_M, LANDMARK_FULL_RING_M,
 } from '../lib/geo/city-cells-look'
+import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 export interface CellRequest {
   type: 'build-cell'
@@ -101,7 +102,7 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
   const hit = tiles.get(key)
   if (hit) { tiles.delete(key); tiles.set(key, hit); return hit }
   const p = (async (): Promise<DecodedTile | null> => {
-    const res = await fetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
+    const res = await gatedFetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
     // No tile is not an error: the sea has none.
     if (res.status === 204 || res.status === 404) return { extent: 4096, buildings: [], green: [], prior: null }
     if (!res.ok) throw new Error(`data tile HTTP ${res.status}`)
@@ -159,6 +160,7 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
 }
 
 self.onmessage = (e: MessageEvent<CellRequest>): void => {
+  setNetOffline((e.data as { offline?: boolean } | undefined)?.offline === true)
   if (e.data?.type === 'build-cell') void build(e.data)
 }
 

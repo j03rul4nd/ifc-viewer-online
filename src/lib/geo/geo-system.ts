@@ -79,12 +79,20 @@ import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } fr
 import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
 import type { ProvenanceSource } from './provenance'
 import { getMapStyle } from './basemap/map-styles'
+import {
+  fidelityAllows, fidelityOrthoCap, fidelityProfileById, fidelitySourceFields, planFidelity,
+  type FidelityPlan, type FidelityProfileId,
+} from './scene-presets'
+import { bcnCovers } from './bcn-trees'
+import { setNetOffline } from './net-gate'
+import { createSceneHold } from './scene-hold'
+import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
-  budgetGate, createFrameWatch, isLowMemoryDevice, TRIANGLE_BUDGET,
+  budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
   type BudgetGate, type DeviceTier, type FrameVerdict, type LayerKey, type SceneLayerStat, type SceneReport,
 } from './scene-budget'
 import { buildSkyEnvironment } from './sky-environment'
@@ -98,6 +106,7 @@ import {
 import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
 import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
 import { applyBuildingPatch, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
+import type { CatastroStatus } from './catastro-source'
 import {
   composeGeoRootTransform, groundAnchorY, mapYawRad, normalizedToLatLon, northDirection, latLonToTile,
   latLonToNormalized, metresToNormalized, type LatLon,
@@ -134,6 +143,12 @@ const SUBSURFACE_SWEEP_FRAMES = 10
 const BUILDINGS_TIMEOUT_MS = 120_000
 /** How long a worker is kept for its late Catastro pass (its own budget is 20 s). */
 const LATE_CATASTRO_WAIT_MS = 25_000
+/** The BCN inventory's download budget is 60 s in the worker: wait a little longer (T-359c). */
+const LATE_TREES_WAIT_MS = 65_000
+/** Longest settled() waits for late passes before answering anyway. */
+const SETTLED_LATE_CAP_MS = 70_000
+/** Longest settled() waits for a scene that is owed but not yet requested. */
+const SCENE_HOLD_CAP_MS = 30_000
 
 /**
  * Cache key for one Overpass query. Four decimals is ~11 m — far finer than the
@@ -502,6 +517,14 @@ export interface GeoSystemAPI {
    * placement is invented, and the UI has to be able to say so separately.
    */
   setVehicles(enabled: boolean): void
+  /**
+   * Fidelity profile (T-359a): which optional sources the scene may pull and
+   * with what budget. null = the device default. Takes effect on the next
+   * fetch; the caller rebuilds the surroundings to apply it now.
+   */
+  setFidelityProfile(id: FidelityProfileId | null): void
+  /** The admitted / omitted optional layers at this site, with the budget. */
+  getFidelityPlan(): FidelityPlan
   /** Raycast the map ground plane at client pixel coords → WGS84. */
   pickGround(clientX: number, clientY: number): LatLon | null
   /**
@@ -601,6 +624,11 @@ export interface GeoSystemAPI {
    * see the result (a test, an SDK `done`) is never left waiting on a timer.
    */
   settled(): Promise<void>
+  /**
+   * The host will not build surroundings now (switch off at start-up): drop
+   * the hold enable() set, so settled() does not wait for a scene never asked.
+   */
+  releaseSceneHold(): void
   /** Rebuild the surroundings from memory — the retry after a failed layer. */
   rebuildScene(): Promise<void>
   /**
@@ -728,6 +756,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let orthoCredit: { lat: number; lon: number; text: string } | null = null
   /** `sources` of the last buildings reply (T-358); emptied by disable(). */
   let provenanceSources: readonly ProvenanceSource[] = []
+  /** How Catastro ended for the standing scene (T-361); null = not asked. */
+  let catastroStatus: CatastroStatus | null = null
   /** Where the canopy's SEEDED trees stand (procedural); from the last tree build. */
   let seededTreePoints: SeededTreePoint[] = []
   /** Legend of the provenance map as last drawn, so a rebuild can refresh the store. */
@@ -862,6 +892,37 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * against a smaller budget rather than walking straight back into it.
    */
   let budgetScale = 1
+  /**
+   * A scene that is owed but not yet requested (start-up, profile switch):
+   * set SYNCHRONOUSLY so a settled() called in the gap before the rebuild is
+   * registered still waits for it. Released when the surroundings build
+   * lands, or after SCENE_HOLD_CAP_MS (T-359d).
+   */
+  const sceneHold = createSceneHold(SCENE_HOLD_CAP_MS)
+  const holdScene = (): void => sceneHold.hold()
+  const releaseScene = (): void => sceneHold.release()
+  /** The chosen fidelity profile (T-359a); null = device default. */
+  let fidelity: FidelityProfileId | null = null
+
+  function fidelityPlan(opts: { terrainOn?: boolean } = {}): FidelityPlan {
+    const box = placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
+    return planFidelity(fidelity, {
+      lowMemory: forcesFastFidelity(),
+      inCatastro: !!box && catastroCovers([box.west, box.south, box.east, box.north]),
+      inBcn: !!box && bcnCovers(box),
+      orthoStyle: !!provider?.vector && getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa'),
+      terrainOn: opts.terrainOn ?? terrain !== null,
+    })
+  }
+
+  /**
+   * The cached neighbourhood's key: the site AND the sources the profile
+   * admitted, so switching profile refetches (from the caches first).
+   */
+  function siteKey(lat: number, lon: number): string {
+    const f = fidelitySourceFields(fidelityPlan())
+    return `${osmCacheKey(lat, lon)}|${f.offline ? 'off' : 'net'}:${f.catastroHalfM}:${f.bcnTrees ? (f.allowBcnDownload ? 'dl' : 'c') : '-'}`
+  }
   let contextLosses = 0
   let sceneReportCb: ((report: SceneReport) => void) | null = null
   let perfCb: ((verdict: FrameVerdict) => void) | null = null
@@ -1268,6 +1329,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     async enable(p, prov) {
       if (disposed || engine) return
+      // The initial scene is owed from now: settled() waits for it (T-359d).
+      holdScene()
       placement = p
       provider = prov
 
@@ -1475,6 +1538,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
         keepHalfM: BUILDINGS_HALF_SIZE_M + 50,
+        orthoLevelCap: fidelityOrthoCap(fidelityPlan({ terrainOn: true })),
       })
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch
@@ -1622,6 +1686,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         : Promise.resolve()).then(() => applyBuildings(enabled))
       const run = { enabled, promise }
       buildingsRun = run
+      if (enabled) {
+        holdScene()
+        void promise.catch(() => undefined).then(() => { if (buildingsRun === run || buildingsRun === null) releaseScene() })
+      }
       void promise.catch(() => undefined).then(() => { if (buildingsRun === run) buildingsRun = null })
       return promise
     },
@@ -1655,7 +1723,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       return provenanceOverlayOn ? provenanceLegendNow : null
     },
     setProvenanceOverlay(on) {
-      provenanceOverlayOn = on
+      provenanceOverlayOn = on && fidelityAllows(fidelityPlan(), 'provenance')
       return applyProvenanceOverlay()
     },
     setFeatureLayers(visible) {
@@ -1665,6 +1733,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // rebuilt: switching off removes that layer's objects, switching on
       // builds that layer alone against the prelude already solved.
       void updateLayerSet(before, wantedLayers())
+    },
+
+    setFidelityProfile(id) {
+      const before = fidelityPlan().profile
+      fidelity = id
+      // The host rebuilds the surroundings under the new profile: owed now.
+      if (buildingsEnabled && fidelityPlan().profile !== before) holdScene()
+      // Offline: no map tile (basemap, DEM, ortho) leaves the page either.
+      setNetOffline(fidelityPlan().profile === 'offline')
+      if (!fidelityAllows(fidelityPlan(), 'provenance') && provenanceOverlayOn) {
+        provenanceOverlayOn = false
+        applyProvenanceOverlay()
+      }
+    },
+
+    getFidelityPlan() {
+      return fidelityPlan()
     },
 
     setVehicles(enabled) {
@@ -1801,7 +1886,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (osmFeatures) void requestRebuild()
     },
 
+    releaseSceneHold() {
+      releaseScene()
+    },
+
     async settled() {
+      await sceneHold.wait()
       if (buildDebounce !== null) {
         clearTimeout(buildDebounce)
         buildDebounce = null
@@ -1811,6 +1901,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // waiting must not be a way to cause work.
       while (buildWaiters.length > 0) {
         await new Promise<void>((resolve) => { buildWaiters.push(() => resolve()) })
+      }
+      // The final scene includes the late passes (Catastro, BCN trees): wait
+      // for one still pending, capped, then for the partial build it causes.
+      if (lateCatastro) {
+        await new Promise<void>((resolve) => {
+          const t = setTimeout(resolve, SETTLED_LATE_CAP_MS)
+          lateWaiters.push(() => { clearTimeout(t); resolve() })
+        })
+        while (buildWaiters.length > 0) {
+          await new Promise<void>((resolve) => { buildWaiters.push(() => resolve()) })
+        }
       }
     },
 
@@ -1928,7 +2029,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     async getOsmContext() {
       if (!geoRoot || !placement) return null
-      const key = osmCacheKey(placement.lat, placement.lon)
+      const key = siteKey(placement.lat, placement.lon)
       // A neighbourhood from the vector tiles (Overpass was busy) has no
       // watercourses or walls: ask Overpass again — at most once a minute,
       // keeping the tiles' version if it is still busy.
@@ -1942,8 +2043,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           halfSizeM: BUILDINGS_HALF_SIZE_M,
           forceFallback: devForceFallback(),
           modelPlan: modelPlanPolygons().map((poly) => poly.map((p) => ({ x: p.x, y: p.y }))),
-          // F5: the 43 MB Barcelona tree CSV only where memory allows.
-          allowBcnDownload: !isLowMemoryDevice(),
+          // F5/F6: Catastro, BCN trees and offline mode as the fidelity profile admits.
+          ...fidelitySourceFields(fidelityPlan()),
         }, key)
         if (!geoRoot || !placement) return null
         if (reply.type === 'error') {
@@ -2025,6 +2126,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     dispose() {
+      setNetOffline(false)
       api.disable()
       disposed = true
     },
@@ -2147,7 +2249,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** The triangle budget in force right now. */
   function currentBudget(): number {
-    return budgetLifted ? Number.POSITIVE_INFINITY : TRIANGLE_BUDGET[deviceTier()] * budgetScale
+    return budgetLifted ? Number.POSITIVE_INFINITY : TRIANGLE_BUDGET[deviceTier()] * budgetScale * fidelityProfileById(fidelityPlan().profile).triangleScale
   }
 
   function deviceTier(): DeviceTier {
@@ -2913,6 +3015,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       skipped: layers.filter((l) => l.status === 'skipped').map((l) => l.key),
       failed: layers.filter((l) => l.status === 'failed').map((l) => l.key),
       districtBusy,
+      catastro: catastroStatus ?? undefined,
     })
   }
 
@@ -3326,7 +3429,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const halfN = BUILDINGS_HALF_SIZE_M / geoRoot.scale.x
     // (Features kept from another anchor do not count: nothing is drawn here.)
     const districtHere = !!osmFeatures && osmFeatures.length > 0
-      && osmCache?.key === osmCacheKey(placement.lat, placement.lon)
+      && osmCache?.key === siteKey(placement.lat, placement.lon)
     if (districtHere && on) followDistrict(focusNx, focusNy, distanceM)
     const boxes = districtHere
       ? [{ minNx: anchorN.nx - halfN, maxNx: anchorN.nx + halfN, minNy: anchorN.ny - halfN, maxNy: anchorN.ny + halfN }]
@@ -3366,7 +3469,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   function districtFeatures(): OsmFeature[] {
     const anchor = osmCache?.features ?? []
-    const key = placement ? osmCacheKey(placement.lat, placement.lon) : null
+    const key = placement ? siteKey(placement.lat, placement.lon) : null
     if (extraAnchorKey !== key) { extraBlocks.clear(); extraAnchorKey = key }
     const box = anchorDistrictBox()
     if (!autoDetail || extraBlocks.size === 0 || !box) { extraIds = new Set(); return anchor }
@@ -3554,7 +3657,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // shared public service: re-asking it for bytes we are still holding is
     // both slow and rude, and it is the difference between a toggle that
     // responds in a frame and one that spins for several seconds (or fails).
-    const key = osmCacheKey(placement.lat, placement.lon)
+    const key = siteKey(placement.lat, placement.lon)
     if (osmCache?.key === key) {
       osmFeatures = districtFeatures()
       if (osmFeatures.length === 0) return { status: 'empty' }
@@ -3585,7 +3688,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         modelPlan: modelPlanPolygons().map(
           (poly) => poly.map((p) => ({ x: p.x, y: p.y })),
         ),
-        allowBcnDownload: !isLowMemoryDevice(),
+        ...fidelitySourceFields(fidelityPlan()),
       }, key)
     } catch (e) {
       return { status: 'error', message: e instanceof Error ? e.message : String(e) }
@@ -3607,6 +3710,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       sources: reply.sources ?? [],
     }
     provenanceSources = osmCache.sources
+    setCatastroStatus(reply.catastroStatus ?? null)
     if (reply.features.length === 0) return { status: 'empty' }
 
     osmFeatures = districtFeatures()
@@ -3635,22 +3739,39 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** The worker still owed a late Catastro pass, and what it was asked for. */
   let lateCatastro: { worker: Worker; id: string; key: string; timer: ReturnType<typeof setTimeout> } | null = null
+  /** settled() callers waiting for the late pass to land or be dropped. */
+  const lateWaiters: Array<() => void> = []
+
+  function setCatastroStatus(next: CatastroStatus | null | undefined): void {
+    if (next === undefined || next === catastroStatus) return
+    catastroStatus = next
+    emitReport()
+  }
+
+  /** The host gave up on the late pass: a Catastro still pending is a timeout, said so. */
+  function lateCatastroExpired(): void {
+    if (catastroStatus === 'pending') setCatastroStatus('timeout')
+    dropLateCatastro()
+  }
 
   function dropLateCatastro(): void {
     if (!lateCatastro) return
     clearTimeout(lateCatastro.timer)
     lateCatastro.worker.terminate()
     lateCatastro = null
+    const wake = lateWaiters.splice(0)
+    for (const w of wake) w()
   }
 
   function onLateCatastro(update: CatastroUpdate): void {
     const late = lateCatastro
-    const current = placement ? osmCacheKey(placement.lat, placement.lon) : null
+    const current = placement ? siteKey(placement.lat, placement.lon) : null
     const ok = !!late && lateUpdateApplies(update, {
       requestId: late.id, requestKey: late.key, currentKey: current, mounted: geoRoot !== null,
     }) && osmCache?.key === late.key
     dropLateCatastro()
     if (!ok || !osmCache) return
+    setCatastroStatus(update.catastroStatus)
     const changed = update.upsert.length > 0 || update.removed.length > 0
     osmCache = {
       ...osmCache,
@@ -3691,7 +3812,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       else if (!drawn && present.has(f.id)) removed.push(f.id)
     }
     prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed })
-    void requestPartial(['building'])
+    // Late inventory trees: the tree layer is rebuilt too, which re-runs the
+    // seeding against them (planting clearance) and disposes the old meshes.
+    void requestPartial(update.bcnTrees ? ['building', 'tree'] : ['building'])
   }
 
   function runBuildingsWorker(message: BuildingsRequest, lateKey?: string): Promise<BuildingsResponse> {
@@ -3722,7 +3845,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           dropLateCatastro()
           lateCatastro = {
             worker, id: message.id, key: lateKey,
-            timer: setTimeout(dropLateCatastro, LATE_CATASTRO_WAIT_MS),
+            timer: setTimeout(lateCatastroExpired, e.data.treesPending ? LATE_TREES_WAIT_MS : LATE_CATASTRO_WAIT_MS),
           }
           resolve(e.data)
           return
