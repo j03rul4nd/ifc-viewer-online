@@ -383,9 +383,14 @@ async function fetchTilePixels(url: string): Promise<Uint8ClampedArray> {
   // Heights, not colours: no colour management, no premultiplied alpha (the
   // ICGC tiles carry alpha, and premultiplying would rewrite the RGB of a
   // half-transparent pixel — a different height).
-  const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+  // Tiles may be 512 px (ICGC): brought to 256 by picking pixels, never by
+  // blending — an average of two encoded colours is not an average height.
+  const bitmap = await createImageBitmap(await res.blob(), {
+    colorSpaceConversion: 'none', premultiplyAlpha: 'none',
+    resizeWidth: TERRAIN_TILE_DIM, resizeHeight: TERRAIN_TILE_DIM, resizeQuality: 'pixelated',
+  })
   try {
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+    const canvas = new OffscreenCanvas(TERRAIN_TILE_DIM, TERRAIN_TILE_DIM)
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('2d context unavailable in worker')
     ctx.drawImage(bitmap, 0, 0)

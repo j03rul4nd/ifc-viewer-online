@@ -61,19 +61,30 @@ export const TERRARIUM_SOURCE: DemSource = {
 
 /**
  * Institut Cartogràfic i Geològic de Catalunya, Model d'Elevacions del Terreny
- * 5 m (terrain-RGB, CC BY 4.0). Orthometric. z0–14, 256 px. Outside Catalonia
- * the service answers 0 m rather than nothing, so the box is the block the I+D
- * package used — Tarragona to Girona, inland to past Manresa — which lies
- * entirely inside Catalonia or over the sea, kept a patch's width from its
- * edges. Transparent pixels are the sea.
+ * 5 m (Mapbox terrain-RGB, CC BY 4.0). Orthometric, bare earth. z7–14, served
+ * as 512 px tiles on the standard XYZ grid (the consumers resample them to
+ * 256, nearest-neighbour). The endpoint is the one ICGC's own MapLibre styles
+ * use (geoserveis.icgc.cat/contextmaps/*.json, source `terrainICGC`); the old
+ * tilemaps.icgc.cat/tileserver path answers 404 since 2026-10-28. Measured
+ * 2026-12-01: Tibidabo 511.9 m (IGN 512), Sant Jeroni 1232.6 m (IGN 1236).
+ * The sea carries bathymetry (about −149 m off the Barceloneta), not alpha.
+ * Outside Catalonia the service answers 0 m rather than nothing, so the box is
+ * the block the I+D package used — Tarragona to Girona, inland to past Manresa
+ * — which lies entirely inside Catalonia or over the sea, kept a patch's width
+ * from its edges.
  */
+/** Mapbox terrain-RGB pixel → metres; alpha 0 = no data (0 m). */
+export function decodeMapboxTerrainRgb(r: number, g: number, b: number, a: number): number {
+  return a === 0 ? 0 : -10000 + (r * 65536 + g * 256 + b) * 0.1
+}
+
 export const ICGC_MET5_SOURCE: DemSource = {
   id: 'icgc-met5',
-  url: 'https://tilemaps.icgc.cat/tileserver/tileserver/terreny-5m-30m-rgb-extent/{z}/{x}/{y}.png',
+  url: 'https://geoserveis.icgc.cat/servei/catalunya/contextmaps-terreny-5m-rgb/wmts/{z}/{x}/{y}.png',
   maxZoom: 14,
   bbox: [1.45, 41.01, 2.78, 42.0],
   // Mapbox terrain-RGB: h = −10000 + (R·65536 + G·256 + B) · 0.1.
-  decode: (r, g, b, a) => (a === 0 ? 0 : -10000 + (r * 65536 + g * 256 + b) * 0.1),
+  decode: decodeMapboxTerrainRgb,
   bareEarth: true,
   attribution: "Terrain: Model d'Elevacions del Terreny 5 m — Institut Cartogràfic i Geològic de Catalunya (CC BY 4.0)",
 }
