@@ -101,12 +101,30 @@ describe('DemSourcePanel', () => {
     expect(t.q('[data-testid="dem-field-datum"]')).toBeNull()
   })
 
+  it('automatic option names the source properly, never a raw id', () => {
+    const t = mount({ defaultSourceId: 'terrarium' })
+    expect(t.host.textContent).not.toMatch(/: terrarium/)
+    expect(t.q('[data-testid="dem-ficha-source"]')!.textContent).toBe('dem.terrarium')
+  })
+
+  it('partial own DEM: coverage shows the real share, not "Global"', () => {
+    const t = mount({ value: { id: 'user-raster' }, provenance: { ...MADRID_IGN, sourceId: 'user-raster', limitations: ['Coverage: 53.1% of the patch, 100% of the model footprint; Terrarium elsewhere'] } })
+    const cov = t.q('[data-testid="dem-field-coverage"]')!.textContent!
+    expect(cov).not.toMatch(/Global|coverageGlobal/)
+    expect(cov).toContain('dem.coverageShare')
+  })
+
+  it('a rebuild that did not finish shows an error state', () => {
+    const t = mount({ value: { id: 'ign-mdt' }, failed: 'timeout' })
+    expect(t.q('[data-testid="dem-failed"]')).not.toBeNull()
+  })
+
   it('flags a Terrarium fallback when IGN had no data', () => {
     const t = mount({
       value: { id: 'ign-mdt' },
-      provenance: { ...MADRID_IGN, sourceId: 'terrarium', sourceLabel: 'terrarium', label: 'dem-derived', limitations: ['Fallback to Terrarium: ign-mdt: 80% nodata'] },
+      provenance: { ...MADRID_IGN, sourceId: 'terrarium', sourceLabel: 'terrarium', label: 'dem-derived', limitations: ['Fallback to Terrarium: (nodata) ign-mdt: 5% of the model footprint has data'] },
     })
     expect(t.q('[data-testid="dem-fallback"]')).not.toBeNull()
-    expect(t.q('[data-testid="dem-limitations"]')!.textContent).toContain('nodata')
+    expect(t.q('[data-testid="dem-fallback"]')!.getAttribute('data-reason')).toBe('nodata')
   })
 })

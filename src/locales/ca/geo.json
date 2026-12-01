@@ -479,7 +479,6 @@
     "outOfCoverage": "Sense cobertura aquí",
     "coverageGlobal": "Global",
     "asSupplied": "segons el fitxer",
-    "fellBack": "Generat amb {{source}}: la font triada no tenia dades aquí.",
     "field": {
       "resolution": "Resolució",
       "coverage": "Cobertura",
@@ -501,6 +500,14 @@
       "simulated": "Simulat"
     },
     "auto": "Automàtic: {{source}}",
-    "loading": "Carregant {{source}}…"
+    "loading": "Carregant {{source}}…",
+    "reason": {
+      "noCover": "{{source}} no cobreix el model aquí; generat amb {{used}}.",
+      "nodata": "{{source}} no té dades sota el model; generat amb {{used}}.",
+      "fetch": "No s’ha pogut llegir {{source}} (error de xarxa o de fitxer); generat amb {{used}}.",
+      "unavailable": "{{source}} no està disponible; generat amb {{used}}.",
+      "timeout": "{{source}} ha trigat massa; el relleu no s’ha regenerat."
+    },
+    "coverageShare": "{{area}} % de l’àrea, {{building}} % de l’edifici"
   }
 }

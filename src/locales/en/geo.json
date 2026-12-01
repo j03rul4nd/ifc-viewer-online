@@ -478,7 +478,6 @@
     "outOfCoverage": "Not available here",
     "coverageGlobal": "Global",
     "asSupplied": "as supplied",
-    "fellBack": "Built from {{source}} instead: the chosen source had no data here.",
     "field": {
       "resolution": "Resolution",
       "coverage": "Coverage",
@@ -500,6 +499,14 @@
       "simulated": "Simulated"
     },
     "auto": "Automatic: {{source}}",
-    "loading": "Loading {{source}}…"
+    "loading": "Loading {{source}}…",
+    "reason": {
+      "noCover": "{{source}} does not cover the model here; built from {{used}}.",
+      "nodata": "{{source}} has no data under the model here; built from {{used}}.",
+      "fetch": "{{source}} could not be read (network or file error); built from {{used}}.",
+      "unavailable": "{{source}} is not available; built from {{used}}.",
+      "timeout": "{{source}} took too long; the relief was not rebuilt."
+    },
+    "coverageShare": "{{area}}% of the area, {{building}}% of the building"
   }
 }
