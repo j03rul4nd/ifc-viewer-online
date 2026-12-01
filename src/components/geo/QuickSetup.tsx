@@ -17,6 +17,7 @@ import { MapPrivacy } from './sections/MapPrivacy'
 import { IconBuildings, IconPlan, IconSparkle, IconTerrain } from './icons'
 import { Caption, Choices, CostDots, Group, Hint, SwitchRow } from './ui'
 import { SubsurfaceControl } from './sections/SubsurfaceControl'
+import { FidelityProfileControl } from './sections/FidelityProfileControl'
 
 const PRESET_ICON: Record<ScenePresetId, (p: { size?: number }) => ReactElement> = {
   plan: IconPlan,
@@ -63,6 +64,7 @@ export function QuickSetup() {
       {active === 'showcase' && <Hint>{t('quick.showcaseNote')}</Hint>}
       {!mapOn && <Hint>{t('quick.offHint')}</Hint>}
       <SubsurfaceControl />
+      <FidelityProfileControl />
 
       <Caption>{t('quick.basemap')}</Caption>
       <Choices

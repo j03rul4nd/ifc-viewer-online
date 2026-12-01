@@ -33,7 +33,7 @@ import {
   parseTurnLanes, turnsForOffset, turnArrowQuads, TURN_ANGLES,
   ARROW_SPACING_M, ARROW_LENGTH_M, ARROW_WIDTH_M, ARROW_STEM_M,
 } from './lane-markings'
-import { latLonToNormalized, metresToNormalized } from './geo-math'
+import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
   jitter, foliageColor, variate, buildingRegion, coverSpeciesMix, speciesFor,
   broadleafVariant,
@@ -46,8 +46,8 @@ import { roofPropAnchors } from './roof-props'
 import type { RoofProp, RoofPropBuilding, RoofPropKind } from './roof-props'
 import {
   seedRegion, seedFringe, allocateDensity, naturalTotalFor, ringArea, ringPerimeter,
-  buildKeepOut,
-  type SeedRegion, type SeededTree,
+  buildKeepOut, buildPointKeepOut, SEEDED_TREE_PREFIX,
+  type SeedRegion, type SeededTree, type SeededTreePoint,
 } from './tree-seeding'
 import {
   subdivideMesh, distanceToRing, longestEdge, groundCuts, type Vec2, type Face,
@@ -76,6 +76,7 @@ import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPo
 import { placePiers, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, type GroundFrame } from './ground-frame'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
+import { levelAlongFn } from './level-along'
 import {
   ROAD_CLASS_ROUGHNESS, ROAD_CLASS_KERB_M, COVER_SPACING_M, SURFACE_ROUGHNESS,
   type OsmFeature, type LatLonPoint, type RoadClass, type GreenCover,
@@ -391,7 +392,12 @@ function* buildSimpleSurface(
     // A triangle spanning a whole park is a flat lid over the hill under it, so
     // on real terrain each face is split until its edges are shorter than the
     // DEM can resolve. On the flat map this is a no-op and costs nothing.
+    // A river or a reservoir is one feature of thousands of faces, each split
+    // many times over the relief: a pause point every few faces keeps it from
+    // being one long task (T-361b). Only WHEN changes, not what.
+    let sinceYield = 0
     for (const [a, b, c] of faces) {
+      if (++sinceYield >= SURFACE_FACES_PER_STEP) { sinceYield = 0; yield }
       for (const tri of subdivideOnGround([vertices[a], vertices[b], vertices[c]], frame)) {
         for (const p of tri) {
           const z = layer === 'water'
@@ -537,7 +543,7 @@ export function waterSurfacesFor(
   for (const prof of profiles.values()) {
     const line = prof.line.map(toN)
     prof.line.forEach((p, i) => keep(nodeKey(p), prof.levelsM[i]))
-    map.set(prof.lineId, (nx, ny) => levelAlong(line, prof.levelsM, nx, ny))
+    map.set(prof.lineId, levelAlongFn(line, prof.levelsM))
   }
   for (const f of features) {
     if (!f.waterJoin) continue
@@ -545,23 +551,6 @@ export function waterSurfacesFor(
     if (lv !== undefined) map.set(f.id, () => lv)
   }
   return map
-}
-
-/** Level from the nearest point on a centreline given in normalized units. */
-function levelAlong(
-  line: ReadonlyArray<{ nx: number; ny: number }>, levels: ReadonlyArray<number>, x: number, y: number,
-): number {
-  let best = Infinity
-  let lv = levels[0]
-  for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1], b = line[i]
-    const dx = b.nx - a.nx, dy = b.ny - a.ny
-    const len2 = dx * dx + dy * dy
-    const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - a.nx) * dx + (y - a.ny) * dy) / len2)) : 0
-    const d = (a.nx + t * dx - x) ** 2 + (a.ny + t * dy - y) ** 2
-    if (d < best) { best = d; lv = levels[i - 1] + t * (levels[i] - levels[i - 1]) }
-  }
-  return lv
 }
 
 /**
@@ -2988,7 +2977,9 @@ function* linearLayerSteps(
 }
 
 /** Triangles per step when the linear layer's normals are computed. */
-const NORMAL_TRIANGLES_PER_STEP = 1 << 16
+const NORMAL_TRIANGLES_PER_STEP = 1 << 14
+/** Source faces of one surface feature between pause points (each may split many times). */
+const SURFACE_FACES_PER_STEP = 64
 
 /**
  * `geometry.computeVertexNormals()`, a run of triangles per step.
@@ -3496,7 +3487,13 @@ function* seededTrees(
 
   // Procedural trunks must respect paths, paved squares and rail corridors.
   // Surveyed tree points are handled separately and remain authoritative.
-  const blocked = yield* plantingClearanceSteps(features, toMetres)
+  const clearance = yield* plantingClearanceSteps(features, toMetres)
+  // Nothing is grown on top of a real tree (OSM or the Barcelona inventory):
+  // the seeder only fills the gaps between surveyed ones (F5).
+  const realTrees = buildPointKeepOut(features
+    .filter((f) => f.kind === 'tree' && f.point && !f.id.startsWith(SEEDED_TREE_PREFIX))
+    .map((f) => toMetres(f.point!)))
+  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y)
 
   /**
    * What each polygon grows, kept beside the seed regions rather than inside
@@ -3767,10 +3764,15 @@ const ROOF_PROP_ASSET: Record<RoofPropKind, string> = {
   stairbox: 'roof-stairbox',
 }
 
+/** The canopy, plus where its SEEDED trees stand (procedural, T-359). */
+export interface TreeLayerMesh extends LayerMesh<THREE.Group> {
+  seeded: SeededTreePoint[]
+}
+
 export function buildTreeLayer(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
-): LayerMesh<THREE.Group> | null {
+): TreeLayerMesh | null {
   return runToEnd(treeLayerSteps(features, opts))
 }
 
@@ -3783,14 +3785,14 @@ export function buildTreeLayerSliced(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
   slice: SliceOptions = {},
-): Promise<LayerMesh<THREE.Group> | null | undefined> {
+): Promise<TreeLayerMesh | null | undefined> {
   return runSliced(treeLayerSteps(features, opts), slice)
 }
 
 function* treeLayerSteps(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
-): Steps<LayerMesh<THREE.Group> | null> {
+): Steps<TreeLayerMesh | null> {
   const frame = groundFrameFor(opts)
   const mToN = frame.mToN
 
@@ -3832,7 +3834,8 @@ function* treeLayerSteps(
   })) : null
   const excludePlanting = (x:number,y:number) => !!opts.excludeAt?.(x,y) || !!parkKeepOut?.(x/mToN,y/mToN)
   yield
-  const trees = [...mapped, ...yield* seededTrees(features, mToN, excludePlanting, regionName)]
+  const grown = yield* seededTrees(features, mToN, excludePlanting, regionName)
+  const trees = [...mapped, ...grown]
   if (trees.length === 0) return null
   const focus = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
   // Spend the regional mesh budget near the model; distant trees retain their
@@ -4014,7 +4017,10 @@ function* treeLayerSteps(
     group.add(trunks, canopy)
   }
 
-  return { object: group, count: trees.length }
+  // Where the grown trees stand, for the provenance map and the census: they
+  // are procedural and must be counted as such (T-359, D-353).
+  const seeded = grown.map((t) => { const ll = normalizedToLatLon(t.nx, t.ny); return { id: t.id, lat: ll.lat, lon: ll.lon, shape: t.shape } })
+  return { object: group, count: trees.length, seeded }
 }
 
 

@@ -143,11 +143,57 @@
     },
     "map": {
       "unnamed": "Edificio sin nombre",
+      "tree": "Árbol",
+      "treeProcedural": "Árbol (procedural)",
       "height": "Altura",
       "estimated": "estimada",
       "storeys": "Plantas",
       "osmId": "ID OSM",
-      "contextNote": "Entorno de OpenStreetMap: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta."
+      "contextNote": "Entorno de OpenStreetMap: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "overtureId": "ID Overture",
+      "contextNoteOverture": "Entorno de Overture Maps: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "catastroId": "Ref. Catastro",
+      "contextNoteCatastro": "Entorno del Catastro: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "bcnId": "Ref. Ajuntament",
+      "contextNoteBcn": "Entorno del inventario de arbolado del Ajuntament de Barcelona: contexto, no forma parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "seededId": "ID",
+      "contextNoteSeeded": "Generado por el visor para completar la escena: no son datos ni forman parte de tu modelo. Nada de esto se valida ni se exporta.",
+      "source": {
+        "title": "Fuente",
+        "dataset": "Conjunto de datos",
+        "date": "Fecha",
+        "retrieved": "obtenido el {{date}}",
+        "resolution": "Resolución",
+        "method": "Método",
+        "heightClass": "Altura",
+        "transforms": "Transformaciones",
+        "licence": "Licencia",
+        "class": {
+          "observed": "Observado",
+          "reconstructed": "Reconstruido",
+          "attribute-derived": "Derivado de atributo",
+          "interpolated": "Interpolado",
+          "procedural": "Procedural",
+          "visual-only": "Solo visual"
+        },
+        "attr": {
+          "geometry": "Geometría de",
+          "height": "Altura de",
+          "levels": "Plantas de",
+          "use": "Uso de",
+          "date": "Fecha de",
+          "species": "Especie de"
+        },
+        "xf": {
+          "Clipped": "recortado",
+          "Simplified": "simplificado",
+          "Deduped": "deduplicado",
+          "Snapped": "ajustado",
+          "Draped": "sobre el terreno",
+          "Suppressed": "suprimido",
+          "HeightFromPrior": "altura del valor típico del barrio"
+        }
+      }
     }
   }
 }

@@ -26,6 +26,46 @@ function inRing(p: P, ring: ReadonlyArray<P>): boolean {
   return inside
 }
 
+/** Below this many vertices the plain even-odd scan is already cheap. */
+const BANDED_MIN_VERTICES = 32
+
+/**
+ * `inRing` for one ring, asked many times (every terrain sample under a pond,
+ * T-361b: a reservoir outline at Vielha held the main thread for 2 s).
+ * The ring's edges are filed into horizontal bands; an edge can only flip the
+ * parity at height y if it spans y, so only y's band is read — with the same
+ * per-edge test, hence the same answer.
+ */
+export function ringTester(ring: ReadonlyArray<P>): (x: number, y: number) => boolean {
+  const n = ring.length
+  if (n < BANDED_MIN_VERTICES) return (x, y) => inRing({ x, y }, ring)
+  let y0 = Infinity, y1 = -Infinity
+  for (const p of ring) {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return (x, y) => inRing({ x, y }, ring)
+    y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y)
+  }
+  const bands = Math.max(1, Math.min(4096, n >> 1))
+  const h = (y1 - y0) / bands
+  if (!(h > 0)) return (x, y) => inRing({ x, y }, ring)
+  const bandOf = (y: number): number => Math.min(bands - 1, Math.max(0, Math.floor((y - y0) / h)))
+  const lists: number[][] = Array.from({ length: bands }, () => [])
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const lo = Math.min(ring[i].y, ring[j].y), hi = Math.max(ring[i].y, ring[j].y)
+    // One band of slack each side: the binning rounds, an edge must not be lost.
+    const b0 = Math.max(0, bandOf(lo) - 1), b1 = Math.min(bands - 1, bandOf(hi) + 1)
+    for (let b = b0; b <= b1; b++) lists[b].push(i)
+  }
+  return (x, y) => {
+    if (!(y >= y0 && y <= y1)) return false
+    let inside = false
+    for (const i of lists[bandOf(y)]) {
+      const a = ring[i], b = ring[i === 0 ? n - 1 : i - 1]
+      if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside
+    }
+    return inside
+  }
+}
+
 /**
  * The water level of a pond, as osm-scene draws it: a low percentile of the
  * ground under its outline, so one bad DEM pixel does not sink it.
@@ -48,11 +88,12 @@ export function carvePonds(
     for (const p of r) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
     return { x0, x1, y0, y1 }
   })
+  const tests = rings.map(ringTester)
   return (x, y, h) => {
     for (let k = 0; k < rings.length; k++) {
       const b = boxes[k]
       if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue
-      if (inRing({ x, y }, rings[k])) return Math.min(h, levelsM[k] - POND_BED_DEPTH_M)
+      if (tests[k](x, y)) return Math.min(h, levelsM[k] - POND_BED_DEPTH_M)
     }
     return h
   }

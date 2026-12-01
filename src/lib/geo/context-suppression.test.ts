@@ -572,3 +572,22 @@ describe('the rest of a structure the model replaced', () => {
     expect(out.map((f) => f.id)).toEqual(['n'])
   })
 })
+
+describe('footprints added from Catastro/Overture (T-355f)', () => {
+  // A 196-vertex port shed several times the plot: an OSM outline that size is
+  // left alone (a campus holding the model), but one WE added is the plot.
+  const shed = [[-400, -400], [400, -400], [400, 400], [-400, 400]] as Array<[number, number]>
+  it('suppresses a Catastro-only building that contains the model plan', () => {
+    const keep = createSuppressor([plot()], project)
+    expect(keep(feature('building', 'wcat-2204301DF3820C', shed))).toBe(false)
+    expect(keep(feature('building', 'wovt-abc', shed))).toBe(false)
+  })
+  it('still leaves a huge OSM outline holding the model alone', () => {
+    const keep = createSuppressor([plot()], project)
+    expect(keep(feature('building', 'w1', shed))).toBe(true)
+  })
+  it('keeps a Catastro neighbour that clears the plan', () => {
+    const keep = createSuppressor([plot()], project)
+    expect(keep(feature('building', 'wcat-X', [[200, 200], [260, 200], [260, 260], [200, 260]]))).toBe(true)
+  })
+})

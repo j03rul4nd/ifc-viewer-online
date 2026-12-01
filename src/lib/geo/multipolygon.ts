@@ -135,3 +135,32 @@ export function assembleMultipolygon(
   )
   return { outer: [...take('outer'), ...untagged], inner: take('inner') }
 }
+
+/**
+ * The gap, in metres, between the two ends of a chain that did not close.
+ * 0 for a closed ring.
+ */
+export function ringGapM(chain: ReadonlyArray<RingPoint>): number {
+  if (chain.length < 2) return 0
+  const a = chain[0]
+  const b = chain[chain.length - 1]
+  const mPerDeg = 111_320
+  const dy = (a.lat - b.lat) * mPerDeg
+  const dx = (a.lon - b.lon) * mPerDeg * Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180)
+  return Math.hypot(dx, dy)
+}
+
+/**
+ * Widest gap an assembled outer may have and still be closed with a straight
+ * edge (T-361). A small gap is a mapping slip; a wide one is a member way the
+ * source did not send — the OSM API's map call omits every member way with no
+ * node in the box, so a river's riverbank relation comes back as pieces. Closing
+ * that with a straight line drew the Garona over the whole of Vielha; the
+ * piece is refused instead, and the river stays as its centre line.
+ */
+export const MAX_CLOSING_GAP_M = 25
+
+/** Whether an assembled outer chain is safe to close into an area. */
+export function closableOuter(chain: ReadonlyArray<RingPoint>): boolean {
+  return ringGapM(chain) <= MAX_CLOSING_GAP_M
+}

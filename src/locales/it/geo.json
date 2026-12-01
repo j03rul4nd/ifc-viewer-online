@@ -28,7 +28,18 @@
     "moreControls": "Every control is in Advanced",
     "adjust": "Adjust",
     "sectionFailed": "This section could not be shown.",
-    "sectionRetry": "Try again"
+    "sectionRetry": "Try again",
+    "provenance": {
+      "toggle": "Mappa della provenienza dei dati",
+      "cls": {
+        "observed": "Osservato",
+        "reconstructed": "Ricostruito",
+        "attribute-derived": "Derivato dagli attributi",
+        "interpolated": "Interpolato",
+        "procedural": "Procedurale (generato)",
+        "visual-only": "Solo visivo"
+      }
+    }
   },
   "consent": {
     "title": "Load map tiles?",
@@ -186,7 +197,9 @@
     },
     "mapStyle": "Stile mappa",
     "buildingsFallback": "Server OpenStreetMap occupato — creato dalle tessere della mappa, meno dettagli",
-    "vector": "Vettoriale"
+    "vector": "Vettoriale",
+    "hybridNeedsTerrain": "L'ortofoto nitida vicino al modello è drappeggiata sul terreno 3D. Con il terreno spento vedi solo la foto generale della mappa, meno nitida.",
+    "hybridTerrainOn": "Attiva il terreno 3D"
   },
   "placement": {
     "title": "Placement",
@@ -272,7 +285,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Fedeltà dei dati",
+      "fast": {
+        "name": "Veloce",
+        "desc": "Il minimo: solo OpenStreetMap. Ideale su smartphone."
+      },
+      "balanced": {
+        "name": "Bilanciato",
+        "desc": "Aggiunge gli edifici del Catastro e l'ortofoto ravvicinata."
+      },
+      "high": {
+        "name": "Alta fedeltà",
+        "desc": "Tutto: inventario degli alberi di Barcellona, ortofoto più nitida, Catastro più ampio."
+      },
+      "offline": {
+        "name": "Offline",
+        "desc": "Solo ciò che è già in cache su questo dispositivo. Nessuna nuova richiesta."
+      },
+      "forced": "Questo dispositivo ha poca memoria: si usa Veloce per evitare che la pagina si ricarichi.",
+      "budget": "≈{{dl}} / {{dlMax}} MB scaricati · ≈{{mem}} / {{memMax}} MB di memoria · obiettivo {{fps}} fps (stimato)",
+      "skipped": "Escluso: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Edifici del Catastro",
+        "ortho": "Ortofoto ravvicinata",
+        "bcnTrees": "Inventario degli alberi di Barcellona",
+        "provenance": "Mappa di provenienza"
+      },
+      "reason": {
+        "profile": "non incluso in questo profilo",
+        "budget": "oltre il budget del profilo",
+        "offline": "richiede la rete",
+        "coverage": "nessun dato in questo sito",
+        "device": "disattivato per proteggere la memoria di questo dispositivo",
+        "needsHybridTerrain": "richiede la mappa base Ibrida con il Terreno 3D attivo",
+        "timeout": "il servizio non ha risposto in tempo",
+        "error": "il servizio non ha funzionato",
+        "empty": "il servizio non ha dati qui",
+        "noCacheSource": "non è nella cache di questo dispositivo"
+      },
+      "noCache": "Nessun dato in cache per {{count}} tasselli della mappa: restano vuoti offline.",
+      "peak": "Picco durante il download dell'inventario degli alberi: circa {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} non è arrivato — {{reason}}",
+      "sourcePending": "{{layer}} è ancora in arrivo…",
+      "heap": "Pagina intera ≈{{heap}} MB (visualizzatore, modello e contesto), fino a ≈{{peak}} MB al picco"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

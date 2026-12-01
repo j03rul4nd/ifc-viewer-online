@@ -225,13 +225,37 @@ export function clearsModelPlan(
   project: (p: { lat: number; lon: number }) => { x: number; y: number },
 ): boolean {
   if (plan.length === 0) return true
-  for (const p of footprint.ring) {
-    const q = project(p)
+  const ring = footprint.ring.map(project)
+  for (const q of ring) {
     for (const poly of plan) {
       if (poly.length >= 3 && pointInPolygon(q, poly)) return false
     }
   }
+  // The other way round: a large footprint (a Catastro port shed, 2204301DF3820C)
+  // can swallow the whole plan with not one of its own vertices inside it.
+  if (ring.length < 3) return true
+  for (const poly of plan) {
+    if (poly.length < 3) continue
+    for (const v of poly) if (pointInPolygon(v, ring)) return false
+    if (edgesCross(ring, poly)) return false
+  }
   return true
+}
+
+/** Does any edge of `a` properly cross any edge of `b`? */
+function edgesCross(
+  a: ReadonlyArray<{ x: number; y: number }>, b: ReadonlyArray<{ x: number; y: number }>,
+): boolean {
+  const orient = (p: { x: number; y: number }, q: { x: number; y: number }, r: { x: number; y: number }) =>
+    Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x))
+  for (let i = 0, j = a.length - 1; i < a.length; j = i++) {
+    for (let k = 0, l = b.length - 1; k < b.length; l = k++) {
+      const o1 = orient(a[j], a[i], b[l]); const o2 = orient(a[j], a[i], b[k])
+      const o3 = orient(b[l], b[k], a[j]); const o4 = orient(b[l], b[k], a[i])
+      if (o1 * o2 < 0 && o3 * o4 < 0) return true
+    }
+  }
+  return false
 }
 
 /** Ray casting, kept local so this module depends on nothing but numbers. */
@@ -255,6 +279,12 @@ function pointInPolygon(
 /** Tag a donated height carries so the building reports Overture as its source. */
 export const HEIGHT_SOURCE_TAG = '_src:height'
 
+/**
+ * Tag carrying the Overture release a pseudo-way or a donated attribute came
+ * from, so the parser can name it in the provenance table (provenance.ts).
+ */
+export const OVERTURE_RELEASE_TAG = '_src:release'
+
 /** Groups of tags that are ONE answer: OSM stating any member owns the group. */
 const FUSION_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
   // The height: a measured height OR a storey count is OSM's answer to "how
@@ -275,7 +305,7 @@ const FUSION_GROUPS: ReadonlyArray<ReadonlyArray<string>> = [
  * height prior (see collectHeightSamples).
  */
 export function fuseOvertureAttributes(
-  tags: Record<string, string>, enrichment: OvertureOsmAttributes,
+  tags: Record<string, string>, enrichment: OvertureOsmAttributes, release?: string,
 ): Record<string, string> {
   const added: Record<string, string> = {}
   for (const group of FUSION_GROUPS) {
@@ -289,6 +319,7 @@ export function fuseOvertureAttributes(
   }
   if (added['height'] !== undefined || added['building:levels'] !== undefined) {
     tags[HEIGHT_SOURCE_TAG] = 'overture'
+    if (release) tags[OVERTURE_RELEASE_TAG] = release
     if (added['height'] !== undefined) tags['note:height'] = tags['note:height'] ?? 'estimated'
   }
   if (Object.keys(added).length && enrichment.src?.length) {
@@ -301,13 +332,14 @@ export function fuseOvertureAttributes(
  * The tags of a footprint OSM does not have, from Overture's own attributes.
  * Its heights are flagged estimated for the same reason as above.
  */
-export function overtureFootprintTags(f: OvertureFootprint): Record<string, string> {
+export function overtureFootprintTags(f: OvertureFootprint, release?: string): Record<string, string> {
   const t: Record<string, string> = { building: 'yes', ...(f.tags ?? {}) }
   // A `class` that is not a building type OSM would write (Overture uses its
   // own vocabulary in places) still means "a building".
   if (!t['building']) t['building'] = 'yes'
   if (t['height'] !== undefined) t['note:height'] = 'estimated'
   if (f.src?.length) t['source:overture'] = f.src.join(';')
+  if (release) t[OVERTURE_RELEASE_TAG] = release
   return t
 }
 

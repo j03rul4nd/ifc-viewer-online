@@ -33,6 +33,8 @@ import { COVER_SPACING_M, COVER_TREE_SIZE, type GreenCover } from './osm-feature
 import type { TreeShape } from './feature-variation'
 import type { Vec2 } from './surface-tessellation'
 import { runToEnd, type Steps } from './steps'
+import { createProvenanceTable, viewerSource, type ProvenanceSource } from './provenance'
+import type { OsmFeature } from './osm-features'
 
 /** One greenery polygon offered up for planting, in planar metres. */
 export interface SeedRegion {
@@ -237,6 +239,45 @@ export function* keepOutSteps(
         const b = boxes[i]
         if (x < b.minX || x > b.maxX || y < b.minY || y > b.maxY) continue
         if (inside(x, y, usable[i])) return true
+      }
+    }
+    return false
+  }
+}
+
+/**
+ * Radius around a REAL tree (OSM `natural=tree`, Barcelona inventory) where
+ * the seeder plants nothing: about one street-tree crown. A grown tree inside
+ * a surveyed one's crown is a second tree invented on top of a real one.
+ */
+export const REAL_TREE_CLEARANCE_M = 4
+
+/** "Is a real tree within `radiusM`?" — grid-hashed points, metres in. Pure. */
+export function buildPointKeepOut(
+  points: ReadonlyArray<Vec2>,
+  radiusM = REAL_TREE_CLEARANCE_M,
+): (x: number, y: number) => boolean {
+  if (points.length === 0 || radiusM <= 0) return () => false
+  const cell = radiusM
+  const grid = new Map<number, Map<number, Vec2[]>>()
+  for (const p of points) {
+    const cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell)
+    let col = grid.get(cx)
+    if (!col) { col = new Map(); grid.set(cx, col) }
+    const b = col.get(cy)
+    if (b) b.push(p); else col.set(cy, [p])
+  }
+  const r2 = radiusM * radiusM
+  return (x: number, y: number): boolean => {
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell)
+    for (let dx = -1; dx <= 1; dx++) {
+      const col = grid.get(cx + dx)
+      if (!col) continue
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const p of col.get(cy + dy) ?? []) {
+          const ex = p.x - x, ey = p.y - y
+          if (ex * ex + ey * ey <= r2) return true
+        }
       }
     }
     return false
@@ -520,4 +561,41 @@ export function seedFringe(region: SeedRegion, opts: SeedOptions = {}): SeededTr
   }
 
   return out
+}
+
+// ── Provenance of the seeded canopy (T-359, D-353) ───────────────────────────
+// A grown tree is never data: it is the viewer filling a mapped green area with
+// a rule. So every one is `procedural` and indexes the viewer's own source
+// ('seeded'), which is what lets the provenance map and the census count them
+// apart from the mapped `natural=tree` nodes (those stay `observed`).
+
+/** A seeded tree as placed on the map, in WGS84. */
+export interface SeededTreePoint { id: string; lat: number; lon: number; shape?: TreeShape }
+
+/** The id prefix seeded trees carry as features, so they never collide with OSM ids. */
+export const SEEDED_TREE_PREFIX = 'seeded/'
+
+/**
+ * Seeded trees as point features carrying `prov = { s: <seeded>, cls: 'procedural' }`.
+ * `sources` is the reply's table; the returned table is a copy with the
+ * viewer's source appended once (or reused). Pure.
+ */
+export function seededTreeFeatures(
+  trees: ReadonlyArray<SeededTreePoint>,
+  sources: readonly ProvenanceSource[],
+  retrievedAt: string = new Date().toISOString(),
+): { features: OsmFeature[]; sources: ProvenanceSource[] } {
+  if (trees.length === 0) return { features: [], sources: [...sources] }
+  const table = createProvenanceTable(sources)
+  const found = table.sources.findIndex((s) => s.id === 'seeded')
+  const s = found >= 0 ? found : table.indexOf(viewerSource(retrievedAt))
+  const features: OsmFeature[] = trees.map((t) => ({
+    id: `${SEEDED_TREE_PREFIX}${t.id}`,
+    kind: 'tree',
+    point: { lat: t.lat, lon: t.lon },
+    height: { heightM: 0, minHeightM: 0, estimated: true, basis: 'guess', source: 'default' },
+    style: { roofShape: 'flat', roofHeightM: 0, treeShape: t.shape },
+    prov: { s, cls: 'procedural' },
+  }))
+  return { features, sources: table.sources }
 }

@@ -22,6 +22,7 @@
 
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
+import type { ResolvedProvenance } from './geo/provenance'
 
 /** A point read off a loaded scan. */
 export interface PointTarget {
@@ -60,6 +61,8 @@ export interface MapFeatureTarget {
   heightM?: number
   heightEstimated?: boolean
   storeys?: number
+  /** Where the feature came from (D-353). Absent when the dataset carried none. */
+  provenance?: ResolvedProvenance
 }
 
 export type InspectorTarget = PointTarget | MapFeatureTarget

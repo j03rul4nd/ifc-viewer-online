@@ -1278,3 +1278,12 @@ describe('parseCrossingMarkings — not every crossing is a zebra', () => {
     expect(parseCrossingMarkings(' Dots ')).toBe('dots')
   })
 })
+
+describe('treeTaxon (T-354k)', () => {
+  it('reads species, then genus, and never guesses', async () => {
+    const { treeTaxon } = await import('./osm-features')
+    expect(treeTaxon({ species: 'Platanus x hispanica', genus: 'Platanus' })).toBe('Platanus x hispanica')
+    expect(treeTaxon({ genus: 'Celtis' })).toBe('Celtis')
+    expect(treeTaxon({ natural: 'tree' })).toBeUndefined()
+  })
+})
