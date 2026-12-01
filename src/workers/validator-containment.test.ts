@@ -262,3 +262,60 @@ describe('RULE_UNIT_CONSISTENCY: imperial units are valid IFC', () => {
     expect(u.map((i) => i.severity)).toEqual(['warning'])
   }, 60000)
 })
+
+describe('Auto-fix containment, round-tripped through the validator', () => {
+  const fix = async (text: ArrayBuffer) => {
+    const { autoFixIfc } = await import('../lib/autofix/fixes')
+    const src = new TextDecoder('latin1').decode(text)
+    let n = 0
+    const r = autoFixIfc(src, { fixMissingType: false, fixDuplicateName: false, newGuid: () => `3${String(++n).padStart(21, 'Z')}` })
+    return { out: new TextEncoder().encode(r.text).buffer as ArrayBuffer, report: r.report }
+  }
+  const BUILDING_ONE_STOREY = [
+    PROJECT, SITE, AGG_SITE,
+    `#4=IFCBUILDING('0YvctVUKr0kugbFTf53O9O',$,'B',$,$,$,$,$,.ELEMENT.,$,$,$);`,
+    `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#2,(#4));`,
+    `#6=IFCBUILDINGSTOREY('0YvctVUKr0kugbFTf53O9Q',$,'L0',$,$,$,$,$,.ELEMENT.,0.);`,
+    `#7=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9R',$,$,$,#4,(#6));`,
+  ]
+
+  it('orphan → the only storey; referenced-only → its structure; building → only storey', async () => {
+    const before = ifc('IFC4', [
+      ...BUILDING_ONE_STOREY,
+      `#10=IFCPIPESEGMENT('1aaaaaaaaaaaaaaaaaaaaa',$,'p',$,$,$,$,$,$);`,
+      `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,'w',$,$,$,$,$,$);`,
+      `#12=IFCSLAB('1ccccccccccccccccccccc',$,'s',$,$,$,$,$,$);`,
+      `#20=IFCRELREFERENCEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#2);`,
+      `#21=IFCRELCONTAINEDINSPATIALSTRUCTURE('2bbbbbbbbbbbbbbbbbbbbb',$,$,$,(#12),#4);`,
+    ])
+    const pre = await validate(before)
+    expect(of(pre, 'RULE_ORPHAN_ELEMENT')).toHaveLength(2)
+    expect(of(pre, 'RULE_ELEMENT_IN_BUILDING')).toHaveLength(1)
+
+    const { out, report } = await fix(before)
+    expect(report.containment).toEqual({ contained: 2, moved: 1, leftAmbiguous: 0 })
+    const post = await validate(out)
+    expect(of(post, 'RULE_ORPHAN_ELEMENT')).toEqual([])
+    expect(of(post, 'RULE_ELEMENT_IN_BUILDING')).toEqual([])
+    expect(of(post, 'RULE_WRONG_CONTAINER')).toEqual([])
+  }, 60000)
+
+  it('two storeys: the orphan is left alone and reported as ambiguous', async () => {
+    const before = ifc('IFC4', [
+      ...BUILDING_ONE_STOREY,
+      `#8=IFCBUILDINGSTOREY('0YvctVUKr0kugbFTf53O9S',$,'L1',$,$,$,$,$,.ELEMENT.,3.);`,
+      `#9=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9T',$,$,$,#4,(#8));`,
+      `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,'w',$,$,$,$,$,$);`,
+    ])
+    const { out, report } = await fix(before)
+    expect(report.containment).toEqual({ contained: 0, moved: 0, leftAmbiguous: 1 })
+    expect(of(await validate(out), 'RULE_ORPHAN_ELEMENT')).toHaveLength(1)
+  }, 60000)
+
+  it('civil model without a building: orphans go to the only site', async () => {
+    const before = ifc('IFC4X3_ADD2', [PROJECT, SITE, AGG_SITE, PIPE])
+    const { out, report } = await fix(before)
+    expect(report.containment.contained).toBe(1)
+    expect(of(await validate(out), 'RULE_ORPHAN_ELEMENT')).toEqual([])
+  }, 60000)
+})
