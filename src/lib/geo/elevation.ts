@@ -14,6 +14,7 @@ import { latLonToTilePixel } from './geo-math'
 import { demSourceFor, demTileUrl, markDemSourceFailed } from './dem-sources'
 import { inShanghaiGround, loadShanghaiGround, shanghaiGroundM } from './shanghai-ground'
 import { createLogger } from '../logger'
+import { gatedFetch } from './net-gate'
 
 const log = createLogger('GeoElevation')
 
@@ -75,7 +76,7 @@ async function sampleFrom(
   const { x, y, px, py } = latLonToTilePixel(lat, lon, z, TILE_DIM)
   const url = demTileUrl(dem, z, x, y)
 
-  const res = await fetch(url, { method: 'GET' })
+  const res = await gatedFetch(url, { method: 'GET' })
   if (!res.ok) throw new Error(`terrain tile HTTP ${res.status}`)
   const blob = await res.blob()
 

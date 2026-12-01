@@ -197,7 +197,9 @@
     },
     "mapStyle": "Estilo do mapa",
     "buildingsFallback": "Servidor do OpenStreetMap ocupado — criado a partir dos mosaicos do mapa, com menos detalhe",
-    "vector": "Vetorial"
+    "vector": "Vetorial",
+    "hybridNeedsTerrain": "A ortofoto nítida junto ao modelo é aplicada sobre o terreno 3D. Com o terreno desligado vê apenas a foto geral do mapa, menos nítida.",
+    "hybridTerrainOn": "Ativar terreno 3D"
   },
   "placement": {
     "title": "Placement",
@@ -283,7 +285,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Fidelidade dos dados",
+      "fast": {
+        "name": "Rápido",
+        "desc": "O mínimo: só OpenStreetMap. Melhor em telemóveis."
+      },
+      "balanced": {
+        "name": "Equilibrado",
+        "desc": "Acrescenta os edifícios do Catastro e o ortofoto próximo."
+      },
+      "high": {
+        "name": "Alta fidelidade",
+        "desc": "Tudo: inventário de árvores de Barcelona, ortofoto mais nítido, Catastro mais amplo."
+      },
+      "offline": {
+        "name": "Offline",
+        "desc": "Apenas o que já está em cache neste dispositivo. Nenhum pedido novo."
+      },
+      "forced": "Este dispositivo tem pouca memória: usa-se Rápido para que a página não recarregue.",
+      "budget": "≈{{dl}} / {{dlMax}} MB de download · ≈{{mem}} / {{memMax}} MB de memória · alvo {{fps}} fps (estimado)",
+      "skipped": "Omitido: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Edifícios do Catastro",
+        "ortho": "Ortofoto próximo",
+        "bcnTrees": "Inventário de árvores de Barcelona",
+        "provenance": "Mapa de proveniência"
+      },
+      "reason": {
+        "profile": "não incluído neste perfil",
+        "budget": "acima do orçamento do perfil",
+        "offline": "precisa de rede",
+        "coverage": "sem dados neste local",
+        "device": "desativado para proteger a memória deste dispositivo",
+        "needsHybridTerrain": "precisa do mapa base Híbrido com o Terreno 3D ativo",
+        "timeout": "o serviço não respondeu a tempo",
+        "error": "o serviço falhou",
+        "empty": "o serviço não tem dados aqui",
+        "noCacheSource": "não está na cache deste dispositivo"
+      },
+      "noCache": "Sem dados em cache para {{count}} mosaicos do mapa: ficam em branco offline.",
+      "peak": "Pico durante o download do inventário de árvores: cerca de {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} não chegou — {{reason}}",
+      "sourcePending": "{{layer}} ainda está a chegar…",
+      "heap": "Página inteira ≈{{heap}} MB (visualizador, modelo e envolvente), até ≈{{peak}} MB no pico"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

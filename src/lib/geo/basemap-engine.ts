@@ -44,6 +44,7 @@ import { createScreenLabelLayer, setLabelHorizonFactor, setLabelKeepBonus, type 
 import { getMapStyle } from './basemap/map-styles'
 import { sampleCoarseN } from './coarse-dem'
 import { createReliefBoundsPlugin, displaceTileScene, type TileRelief } from './basemap/tile-displace'
+import { gatedFetch, isNetOffline } from './net-gate'
 
 const log = createLogger('Basemap')
 
@@ -326,6 +327,14 @@ export function createBasemapEngine(): BasemapEngine {
         tileDimension: p.tileDimension,
         projection: 'EPSG:3857',
       })
+
+    // Offline fidelity profile (T-359a): the raster overlay asks the gate, so
+    // a tile not already in the renderer's LRU stays a hole instead of a request.
+    if (!p.vector) {
+      const o = overlay as unknown as { fetch: (url: string, init?: RequestInit) => Promise<Response> }
+      const own = o.fetch.bind(o)
+      o.fetch = (url, init) => (isNetOffline() ? gatedFetch(url, init) : own(url, init))
+    }
 
     const t = new TilesRenderer()
     t.registerPlugin(new GeneratedSurfacePlugin({

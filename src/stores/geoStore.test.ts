@@ -370,3 +370,38 @@ describe('the model hides the map under it in every new session', () => {
     expect(b.useGeoStore.getState().suppressContext).toBe(true)
   })
 })
+
+describe('GeoStore — terrain and basemap survive a reload (T-361 bug 6)', () => {
+  it('restores the 3D relief switch and the Hybrid basemap', async () => {
+    const { vi } = await import('vitest')
+    localStorage.clear()
+    vi.resetModules()
+    const first = await import('./geoStore')
+    expect(first.useGeoStore.getState().terrainEnabled).toBe(false)
+    first.useGeoStore.getState().setTerrainEnabled(true)
+    first.useGeoStore.getState().setBaseLayer('vt-hybrid')
+    vi.resetModules()
+    const reloaded = await import('./geoStore')
+    expect(reloaded.useGeoStore.getState().terrainEnabled).toBe(true)
+    expect(reloaded.useGeoStore.getState().baseLayerId).toBe('vt-hybrid')
+    reloaded.useGeoStore.getState().setTerrainEnabled(false)
+    vi.resetModules()
+    const again = await import('./geoStore')
+    expect(again.useGeoStore.getState().terrainEnabled).toBe(false)
+  })
+
+  it('starts with the relief off in safe map mode but keeps the stored choice', async () => {
+    const { vi } = await import('vitest')
+    localStorage.clear()
+    localStorage.setItem('ifc-geo-terrain:v1', '1')
+    vi.resetModules()
+    vi.doMock('../lib/geo/map-crash-guard', async (orig) => ({
+      ...(await orig<typeof import('../lib/geo/map-crash-guard')>()),
+      consumeMapCrashFlag: () => true,
+    }))
+    const fresh = await import('./geoStore')
+    expect(fresh.useGeoStore.getState().terrainEnabled).toBe(false)
+    expect(localStorage.getItem('ifc-geo-terrain:v1')).toBe('1')
+    vi.doUnmock('../lib/geo/map-crash-guard')
+  })
+})

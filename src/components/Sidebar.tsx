@@ -728,9 +728,9 @@ function MapFeatureSource({ provenance: p }: { provenance: ResolvedProvenance })
 }
 
 /** Which dataset's wording the id row and footer use (OSM unless the feature says otherwise). */
-export function mapFeatureOrigin(target: Pick<MapFeatureTarget, 'provenance'>): 'osm' | 'overture' | 'catastro' | 'seeded' {
+export function mapFeatureOrigin(target: Pick<MapFeatureTarget, 'provenance'>): 'osm' | 'overture' | 'catastro' | 'bcn' | 'seeded' {
   const id = target.provenance?.sourceId
-  return id === 'overture' ? 'overture' : id === 'catastro' ? 'catastro' : id === 'seeded' ? 'seeded' : 'osm'
+  return id === 'overture' ? 'overture' : id === 'catastro' ? 'catastro' : id === 'bcn-arbrat' ? 'bcn' : id === 'seeded' ? 'seeded' : 'osm'
 }
 
 /** Header of a map feature: its name, else what it is; a tree says "tree", never "unnamed building". */
@@ -778,13 +778,13 @@ export function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; 
           <InspectorRow label={t('inspector.map.storeys')} value={String(target.storeys)} />
         )}
         <InspectorRow
-          label={t(origin === 'overture' ? 'inspector.map.overtureId' : origin === 'catastro' ? 'inspector.map.catastroId' : origin === 'seeded' ? 'inspector.map.seededId' : 'inspector.map.osmId')}
+          label={t(origin === 'overture' ? 'inspector.map.overtureId' : origin === 'catastro' ? 'inspector.map.catastroId' : origin === 'bcn' ? 'inspector.map.bcnId' : origin === 'seeded' ? 'inspector.map.seededId' : 'inspector.map.osmId')}
           value={target.id}
         />
       </div>
       {target.provenance && <MapFeatureSource provenance={target.provenance} />}
       <p className="px-4 pt-3 text-[10.5px] text-[var(--text-faint)] leading-relaxed">
-        {t(origin === 'overture' ? 'inspector.map.contextNoteOverture' : origin === 'catastro' ? 'inspector.map.contextNoteCatastro' : origin === 'seeded' ? 'inspector.map.contextNoteSeeded' : 'inspector.map.contextNote')}
+        {t(origin === 'overture' ? 'inspector.map.contextNoteOverture' : origin === 'catastro' ? 'inspector.map.contextNoteCatastro' : origin === 'bcn' ? 'inspector.map.contextNoteBcn' : origin === 'seeded' ? 'inspector.map.contextNoteSeeded' : 'inspector.map.contextNote')}
       </p>
     </InspectorShell>
   )

@@ -197,7 +197,9 @@
     },
     "mapStyle": "รูปแบบแผนที่",
     "buildingsFallback": "เซิร์ฟเวอร์ OpenStreetMap ไม่ว่าง — สร้างจากไทล์แผนที่ รายละเอียดน้อยลง",
-    "vector": "เวกเตอร์"
+    "vector": "เวกเตอร์",
+    "hybridNeedsTerrain": "ภาพถ่ายออร์โธความคมชัดสูงรอบโมเดลจะแสดงบนภูมิประเทศ 3 มิติ เมื่อปิดภูมิประเทศ คุณจะเห็นเพียงภาพถ่ายแบบหยาบของแผนที่",
+    "hybridTerrainOn": "เปิดภูมิประเทศ 3 มิติ"
   },
   "placement": {
     "title": "Placement",
@@ -283,7 +285,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "ความละเอียดของข้อมูล",
+      "fast": {
+        "name": "เร็ว",
+        "desc": "ขั้นต่ำ: OpenStreetMap เท่านั้น เหมาะกับมือถือ"
+      },
+      "balanced": {
+        "name": "สมดุล",
+        "desc": "เพิ่มอาคารจาก Catastro และภาพออร์โธระยะใกล้"
+      },
+      "high": {
+        "name": "ความละเอียดสูง",
+        "desc": "ทั้งหมด: บัญชีต้นไม้บาร์เซโลนา ภาพออร์โธที่คมที่สุด และ Catastro ที่กว้างขึ้น"
+      },
+      "offline": {
+        "name": "ออฟไลน์",
+        "desc": "ใช้เฉพาะข้อมูลที่แคชไว้ในอุปกรณ์นี้ ไม่มีคำขอใหม่"
+      },
+      "forced": "อุปกรณ์นี้มีหน่วยความจำน้อย จึงใช้โหมดเร็วเพื่อไม่ให้หน้าโหลดใหม่",
+      "budget": "≈{{dl}} / {{dlMax}} MB ดาวน์โหลด · ≈{{mem}} / {{memMax}} MB หน่วยความจำ · เป้าหมาย {{fps}} fps (ประมาณ)",
+      "skipped": "ละไว้: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "อาคารจาก Catastro",
+        "ortho": "ภาพออร์โธระยะใกล้",
+        "bcnTrees": "บัญชีต้นไม้บาร์เซโลนา",
+        "provenance": "แผนที่แหล่งที่มา"
+      },
+      "reason": {
+        "profile": "ไม่อยู่ในโปรไฟล์นี้",
+        "budget": "เกินงบของโปรไฟล์",
+        "offline": "ต้องใช้เครือข่าย",
+        "coverage": "ไม่มีข้อมูลที่ตำแหน่งนี้",
+        "device": "ปิดไว้เพื่อรักษาหน่วยความจำของอุปกรณ์นี้",
+        "needsHybridTerrain": "ต้องใช้แผนที่ฐานแบบไฮบริดและเปิดภูมิประเทศ 3 มิติ",
+        "timeout": "บริการไม่ตอบกลับทันเวลา",
+        "error": "บริการล้มเหลว",
+        "empty": "บริการไม่มีข้อมูลในพื้นที่นี้",
+        "noCacheSource": "ไม่มีในแคชของอุปกรณ์นี้"
+      },
+      "noCache": "ไม่มีข้อมูลในแคชสำหรับไทล์แผนที่ {{count}} ไทล์: จะว่างเปล่าขณะออฟไลน์",
+      "peak": "ค่าสูงสุดขณะดาวน์โหลดบัญชีต้นไม้: ประมาณ {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} ไม่ได้รับข้อมูล — {{reason}}",
+      "sourcePending": "{{layer}} กำลังโหลด…",
+      "heap": "ทั้งหน้า ≈{{heap}} MB (ตัวแสดงผล โมเดล และบริบทรอบข้าง) สูงสุด ≈{{peak}} MB"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

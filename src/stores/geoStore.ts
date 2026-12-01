@@ -16,6 +16,7 @@ import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from '../lib/geo/terrain-look'
 import type { FeatureKind } from '../lib/geo/osm-features'
 import type { FeatureLayerVisibility } from '../lib/geo/geo-system'
 import type { FrameVerdict, SceneReport } from '../lib/geo/scene-budget'
+import { migrateFidelityProfile, type FidelityPlan, type FidelityProfileId } from '../lib/geo/scene-presets'
 import type { LegendEntry } from '../lib/geo/provenance-overlay'
 import type { BuildingDetail, ContextTone } from '../lib/geo/building-mesh'
 import { clampLookTuning, DEFAULT_LOOK_TUNING, type LookTuning } from '../lib/geo/map-look'
@@ -60,6 +61,7 @@ export type GeoPanelMode = 'basic' | 'advanced'
 const LS_CONSENT = 'ifc-geo-consent:v1'
 const LS_LAYER   = 'ifc-geo-layer:v1'
 const LS_TERMS   = 'ifc-geo-terms:v1'
+const LS_TERRAIN = 'ifc-geo-terrain:v1'
 const LS_TERRAIN_STYLE = 'ifc-geo-terrain-style:v1'
 const LS_TERRAIN_EXAGG = 'ifc-geo-terrain-exagg:v1'
 const LS_TERRAIN_LOOK  = 'ifc-geo-terrain-look:v1'
@@ -76,6 +78,7 @@ const LS_HIDDEN        = 'ifc-geo-hidden-features:v1'
 const LS_PANEL_MODE    = 'ifc-geo-panel-mode:v1'
 const LS_ADAPTIVE      = 'ifc-geo-adaptive-quality:v1'
 const LS_AUTO_DETAIL   = 'ifc-geo-auto-detail:v1'
+const LS_FIDELITY      = 'ifc-geo-fidelity:v1'
 
 /**
  * How many hand-hidden features are remembered.
@@ -365,6 +368,13 @@ interface GeoStore {
    * every control, grouped. Same state underneath — the mode is only a view.
    */
   panelMode: GeoPanelMode
+  /**
+   * Fidelity profile the user chose (persisted, T-359a); null = the device
+   * default (Fast on low-memory phones, Balanced elsewhere).
+   */
+  fidelityProfile: FidelityProfileId | null
+  /** What the profile admits at this site, with the budget (transient). */
+  fidelityPlan: FidelityPlan | null
   /** What the last scene build produced (transient; geo-system reports it). */
   sceneReport: SceneReport | null
   /** The map's frame watch, once per second while on (transient). */
@@ -464,6 +474,8 @@ interface GeoStore {
   setDegraded: (v: boolean) => void
   setPanelOpen: (v: boolean) => void
   setPanelMode: (m: GeoPanelMode) => void
+  setFidelityProfile: (id: FidelityProfileId) => void
+  setFidelityPlan: (p: FidelityPlan | null) => void
   setSceneReport: (r: SceneReport | null) => void
   setPerf: (v: FrameVerdict | null) => void
   setAdaptiveQuality: (v: boolean) => void
@@ -503,7 +515,10 @@ export const useGeoStore = create<GeoStore>()(
       baseLayerId:    lsGet(LS_LAYER) ?? 'vt-standard',
       termsAccepted:  readTerms(),
       consentGiven:   lsGet(LS_CONSENT) === '1',
-      terrainEnabled: false,
+      // Persisted like the buildings switch. Safe map mode (the page was
+      // killed under the map last time, iPhone) starts with it off for the
+      // session without rewriting the stored choice.
+      terrainEnabled: !SAFE_MAP && lsGet(LS_TERRAIN) === '1',
       terrainStatus:  'idle' as TerrainStatus,
       terrainStyle:   readTerrainStyle(),
       terrainExaggeration: readTerrainExaggeration(),
@@ -535,6 +550,8 @@ export const useGeoStore = create<GeoStore>()(
       attributions:   [],
       degraded:       false,
       panelOpen:      false,
+      fidelityProfile: migrateFidelityProfile(lsGet(LS_FIDELITY)),
+      fidelityPlan:   null,
       panelMode:      lsGet(LS_PANEL_MODE) === 'advanced' ? 'advanced' : 'basic',
       sceneReport:    null,
       perf:           null,
@@ -626,8 +643,10 @@ export const useGeoStore = create<GeoStore>()(
         set({ consentGiven: v }, false, 'setConsent')
       },
 
-      setTerrainEnabled: (v) =>
-        set({ terrainEnabled: v }, false, 'setTerrainEnabled'),
+      setTerrainEnabled: (v) => {
+        lsSet(LS_TERRAIN, v ? '1' : '0')
+        set({ terrainEnabled: v }, false, 'setTerrainEnabled')
+      },
 
       setTerrainStatus: (epoch, status) =>
         set(
@@ -837,6 +856,14 @@ export const useGeoStore = create<GeoStore>()(
         lsSet(LS_PANEL_MODE, m)
         set({ panelMode: m }, false, 'setPanelMode')
       },
+
+      setFidelityProfile: (id) => {
+        lsSet(LS_FIDELITY, id)
+        set({ fidelityProfile: id }, false, 'setFidelityProfile')
+      },
+
+      setFidelityPlan: (p) =>
+        set({ fidelityPlan: p }, false, 'setFidelityPlan'),
 
       setSceneReport: (r) =>
         set({ sceneReport: r }, false, 'setSceneReport'),

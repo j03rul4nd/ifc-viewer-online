@@ -16,6 +16,7 @@
 //
 // No three.js here — the mesh is extruded in geo-system.
 
+import { fidelityWorkerPlan } from '../lib/geo/scene-presets'
 import { bboxAround, DATA_SOURCE_TAG, fetchOverpassWithMirrors } from '../lib/geo/buildings'
 import { fetchOmtFallback } from '../lib/geo/omt-fallback'
 import { fetchOsmApiElements, osmCacheKey, readOsmCache, writeOsmCache } from '../lib/geo/osm-api-source'
@@ -28,9 +29,11 @@ import {
   createProvenanceTable, osmSource, overtureSource, type FeatureProvenance, type OsmBranch, type ProvenanceSource,
 } from '../lib/geo/provenance'
 import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/geo/catastro-buildings'
-import { fetchCatastroBuildings } from '../lib/geo/catastro-source'
+import { fetchCatastroWithOutcome, type CatastroFetchResult, type CatastroStatus } from '../lib/geo/catastro-source'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
 import { diffBuildingFeatures, type CatastroUpdate } from '../lib/geo/catastro-late'
+import { BCN_MAX_TREES, bcnCovers, mergeBcnTrees, nearestTrees } from '../lib/geo/bcn-trees'
+import { fetchBcnTrees, type BcnTreesResult } from '../lib/geo/bcn-trees-source'
 import type { SourceIndex } from '../lib/geo/building-conflation'
 import { parseOsmFeatures, buildFeaturesQuery, countByKind, type OsmFeature, type FeatureKind } from '../lib/geo/osm-features'
 import { extractHydrology, type Hydrology } from '../lib/geo/osm-hydro'
@@ -54,6 +57,16 @@ const MAX_ELEMENTS = 6000
  */
 const CATASTRO_BUDGET_MS = 20_000
 const CATASTRO_GRACE_MS = 1_500
+/** Past the budget, the download is abandoned outright and reported as a timeout. */
+const CATASTRO_HARD_STOP_MS = 1_000
+/**
+ * Barcelona street-tree inventory (F5). The 43 MB CSV streams beside Overpass
+ * for up to BCN_TREES_BUDGET_MS; the scene waits at most BCN_TREES_GRACE_MS
+ * after OSM. A download that finishes later still caches the area, so the
+ * trees appear on the next visit instead of delaying this one.
+ */
+const BCN_TREES_BUDGET_MS = 60_000
+const BCN_TREES_GRACE_MS = 1_500
 
 /** A model's plan as it survives a structured clone into the worker. */
 export type PlanPolygon = ReadonlyArray<{ x: number; y: number }>
@@ -76,6 +89,21 @@ export interface BuildingsRequest {
    * the model is and what it is therefore entitled to replace.
    */
   modelPlan?: PlanPolygon[]
+  /**
+   * May the worker download the Barcelona tree inventory (43 MB CSV) when the
+   * area is not cached? The host says no on low-memory phones; absent = no.
+   */
+  allowBcnDownload?: boolean
+  /**
+   * Fidelity profile 'offline' (T-359a): context data from the IndexedDB
+   * caches only (OSM, Catastro, BCN) - no new request of any kind, the
+   * shipped Overture extract included. A cache miss is an empty layer.
+   */
+  offline?: boolean
+  /** Catastro query half-size, metres; 0 = no Catastro. Absent = the OSM box. */
+  catastroHalfM?: number
+  /** Read the BCN inventory at all. Absent = yes (cache, download if allowed). */
+  bcnTrees?: boolean
 }
 
 export type BuildingsResponse =
@@ -92,6 +120,8 @@ export type BuildingsResponse =
       overture: number
       /** Catastro buildings used: added as their own footprint + fused into another. */
       catastro?: { added: number; fused: number }
+      /** Barcelona inventory trees added, and OSM trees they replaced as duplicates. */
+      bcnTrees?: { added: number; deduped: number }
       /**
        * True when Overpass failed and the city was rebuilt from the basemap's
        * OpenMapTiles vector tiles instead (omt-fallback.ts). Drives the panel
@@ -109,6 +139,10 @@ export type BuildingsResponse =
        * `catastro-update` with the same id follows (possibly empty).
        */
       catastroPending?: boolean
+      /** How Catastro ended for this reply (T-361): `pending` when a late pass follows. */
+      catastroStatus?: CatastroStatus
+      /** The BCN inventory is still downloading: its trees come in the late pass. */
+      treesPending?: boolean
     }
   | { type: 'error'; id: string; message: string }
 
@@ -123,10 +157,20 @@ self.onmessage = (e: MessageEvent<BuildingsRequest>): void => {
 async function handleFetch(req: BuildingsRequest): Promise<void> {
   try {
     const bbox = bboxAround(req.lat, req.lon, req.halfSizeM)
-    const catBox: [number, number, number, number] = [bbox.west, bbox.south, bbox.east, bbox.north]
-    const catastroPromise: Promise<CatastroBuilding[]> = catastroCovers(catBox)
-      ? fetchCatastroBuildings(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS })
-      : Promise.resolve([])
+    const fid = fidelityWorkerPlan(req)
+    const cb = fid.catastroHalfM >= req.halfSizeM ? bbox : bboxAround(req.lat, req.lon, fid.catastroHalfM)
+    const catBox: [number, number, number, number] = [cb.west, cb.south, cb.east, cb.north]
+    const catastroWanted = fid.catastroHalfM > 0 && catastroCovers(catBox)
+    const catastroPromise: Promise<CatastroFetchResult> = catastroWanted
+      // A hard stop past the budget: a cache read or a body that never ends
+      // must not leave the late pass hanging until the host gives up (T-361).
+      ? within(fetchCatastroWithOutcome(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS, cacheOnly: fid.offline }),
+        CATASTRO_BUDGET_MS + CATASTRO_HARD_STOP_MS)
+        .then((r) => r ?? { buildings: [], outcome: 'timeout' as const })
+      : Promise.resolve({ buildings: [], outcome: 'empty' as const })
+    const bcnPromise: Promise<BcnTreesResult> = fid.bcnTrees && bcnCovers(bbox)
+      ? fetchBcnTrees(bbox, { allowDownload: !fid.offline && req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
+      : Promise.resolve({ trees: [], fromCache: false })
     const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, MAX_ELEMENTS)
 
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM)
@@ -135,18 +179,24 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     /** Which branch produced `json` — recorded for the provenance table. */
     let branch: OsmBranch = 'osm-cache'
     try {
-      if (req.forceFallback) throw new Error('Overpass skipped (forced fallback)')
+      if (req.forceFallback && !fid.offline) throw new Error('Overpass skipped (forced fallback)')
       json = await readOsmCache(cacheKey)
+      // Offline: a miss is an empty neighbourhood, never a request.
+      if (!json && fid.offline) json = { elements: [] }
       if (!json) {
         json = await fetchOverpassWithMirrors(query, FETCH_TIMEOUT_MS)
         branch = 'osm-overpass'
         void writeOsmCache(cacheKey, json)
       }
     } catch (overpassErr) {
+      if (fid.offline) {
+        // Offline: a cache that cannot be read is an empty layer, never a request.
+        json = { elements: [] }
+      }
       // Overpass is busy, rate-limited or down. Build the city from the
       // basemap's own vector tiles instead (same OSM data, coarser tags) —
       // a thinner city, labelled as such, rather than no city at all.
-      try {
+      if (!fid.offline) try {
         if (req.forceFallback) throw overpassErr
         json = { elements: await fetchOsmApiElements(bbox, OSM_API_TIMEOUT_MS) }
         branch = 'osm-api'
@@ -174,18 +224,30 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     // grain, the audit's estimated count — then treats them exactly like a
     // building that arrived from Overpass. A second parallel path would have to
     // re-derive all of it and would drift the first time one side changed.
-    const ovt = await overtureExtras(bbox, elements, req.modelPlan ?? [])
+    const ovt = fid.offline
+      ? { ways: [] as PseudoOverpassWay[], release: undefined as string | undefined }
+      : await overtureExtras(bbox, elements, req.modelPlan ?? [])
 
     // Catastro (Spain): fused with OSM and Overture building by building.
     // It gets a short grace after OSM; what arrives later is sent as a second
     // reply with only the buildings it changed (T-355c).
     let catastroSettled = false
+    let catastroStatus: CatastroStatus = catastroWanted ? 'pending' : 'off'
     const catastroDone = catastroPromise.then(
-      (v) => { catastroSettled = true; return v },
-      () => { catastroSettled = true; return [] as CatastroBuilding[] },
+      (v) => { catastroSettled = true; if (catastroWanted) catastroStatus = v.outcome; return v.buildings },
+      () => { catastroSettled = true; if (catastroWanted) catastroStatus = 'error'; return [] as CatastroBuilding[] },
     )
     const catastro = await within(catastroDone, CATASTRO_GRACE_MS) ?? []
-    const pending = !catastroSettled
+    const bcn = await within(bcnPromise, BCN_TREES_GRACE_MS)
+    // The BCN inventory missed the grace (a cold 43 MB download): its trees
+    // follow in the late pass, like Catastro's buildings (T-359c).
+    const treesPending = bcn === null
+    const pending = !catastroSettled || treesPending
+    const pickTrees = (r: BcnTreesResult | null) => (r ? nearestTrees(r.trees, { lat: req.lat, lon: req.lon }, BCN_MAX_TREES) : [])
+    let bcnTrees = pickTrees(bcn)
+    let bcnDate = bcn?.sourceDate
+    const bcnRetrievedAt = new Date().toISOString()
+    let bcnStats: { added: number; deduped: number } | undefined
     // ONE table for both passes: indices of the first reply stay valid, the
     // late pass only appends Catastro.
     const table = createProvenanceTable()
@@ -220,7 +282,11 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
         : json
       const features = parseOsmFeatures(merged, { bbox, table, base: branch })
       if (fusionProv) applyFusionProvenance(features, fusionProv)
-      return { features, extra, stats }
+      if (bcnTrees.length === 0) return { features, extra, stats }
+      const merged2 = mergeBcnTrees(features, bcnTrees, table,
+        { sourceDate: bcnDate, retrievedAt: bcnRetrievedAt })
+      bcnStats = { added: merged2.added, deduped: merged2.deduped }
+      return { features: merged2.features, extra, stats }
     }
 
     const first = assemble(catastro)
@@ -232,16 +298,28 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       hydro: extractHydrology(json),
       overture: first.extra.filter((w) => w.id.startsWith('ovt-')).length,
       catastro: first.stats,
+      bcnTrees: bcnStats,
       fallback,
       sources: table.sources,
       // Hitting the element cap means the view is showing a partial picture.
       truncated: !fallback && Array.isArray(elements) && elements.length >= MAX_ELEMENTS,
       catastroPending: pending || undefined,
+      catastroStatus,
+      treesPending: treesPending || undefined,
     })
     if (!pending) return
 
     const late = await catastroDone
-    const second = late.length > 0 ? assemble(late) : null
+    let lateTrees = false
+    if (treesPending) {
+      const r = await bcnPromise.catch(() => null)
+      if (r && r.trees.length > 0) {
+        bcnTrees = pickTrees(r)
+        bcnDate = r.sourceDate
+        lateTrees = true
+      }
+    }
+    const second = late.length > 0 || lateTrees ? assemble(late.length > 0 ? late : catastro) : null
     const patch = second ? diffBuildingFeatures(first.features, second.features) : { upsert: [], removed: [] }
     const final = second ?? first
     post({
@@ -253,6 +331,8 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       counts: countByKind(final.features),
       overture: final.extra.filter((w) => w.id.startsWith('ovt-')).length,
       catastro: second?.stats ?? { added: 0, fused: 0 },
+      bcnTrees: lateTrees ? bcnStats : undefined,
+      catastroStatus,
     })
   } catch (err) {
     post({

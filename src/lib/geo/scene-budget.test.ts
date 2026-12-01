@@ -126,3 +126,13 @@ describe('low-memory mobile caps', () => {
     expect(propCapScale(false)).toBe(1)
   })
 })
+
+import { forcesFastFidelity } from './scene-budget'
+describe('forcesFastFidelity (T-359a)', () => {
+  it('forces Fast on any detected mobile, not only low-memory ones', () => {
+    expect(forcesFastFidelity({ mobile: true, constrained: false })).toBe(true)
+    expect(forcesFastFidelity({ mobile: true, constrained: true })).toBe(true)
+    expect(forcesFastFidelity({ mobile: false, constrained: true })).toBe(false)
+    expect(forcesFastFidelity({ mobile: false, constrained: false })).toBe(false)
+  })
+})
