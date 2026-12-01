@@ -318,10 +318,17 @@
         "offline": "needs the network",
         "coverage": "no data at this site",
         "device": "kept off to protect this device's memory",
-        "needsHybridTerrain": "needs the Hybrid basemap with 3D terrain on"
+        "needsHybridTerrain": "needs the Hybrid basemap with 3D terrain on",
+        "timeout": "the service did not answer in time",
+        "error": "the service failed",
+        "empty": "the service has no data here",
+        "noCacheSource": "not cached on this device"
       },
       "noCache": "No cached data for {{count}} map tiles: they stay blank while offline.",
-      "peak": "Peak while the tree inventory downloads: about {{peak}} / {{memMax}} MB"
+      "peak": "Peak while the tree inventory downloads: about {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} did not arrive — {{reason}}",
+      "sourcePending": "{{layer}} is still on its way…",
+      "heap": "Whole page ≈{{heap}} MB (viewer, model and surroundings), up to ≈{{peak}} MB at peak"
     }
   },
   "scene": {

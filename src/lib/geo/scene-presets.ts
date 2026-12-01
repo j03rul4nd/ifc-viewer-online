@@ -172,6 +172,23 @@ export const BCN_DOWNLOAD_PEAK_MB = 450
 
 export const BASE_COST = { downloadMB: 2, memoryMB: 60 } as const
 
+/**
+ * Page heap calibration (T-361). The layer costs above are the context's own
+ * share and drive what a profile admits; the page as a whole holds far more:
+ * the viewer, the loaded IFC, three.js buffers and the parsed OSM. T-360
+ * measured `performance.memory` peaks against the plan's context figure at
+ * five sites (Hotel Vela A-0002 loaded): Fast 60 MB → 335–498 MB, High
+ * 65–255 MB → 354–739 MB. A line through them gives the base (viewer + a
+ * mid-size model) and the multiplier on the context estimate; the panel shows
+ * this heap so "60–255 MB" no longer reads as what the tab will take.
+ */
+export const HEAP_CALIBRATION = { baseMB: 300, perContextMB: 1.7 } as const
+
+/** Expected page heap for a context estimate, MB (T-361 calibration). */
+export function expectedHeapMB(contextMB: number): number {
+  return Math.round(HEAP_CALIBRATION.baseMB + HEAP_CALIBRATION.perContextMB * contextMB)
+}
+
 export function fidelityLayerCost(layer: FidelityLayerId, p: FidelityProfile): { downloadMB: number; memoryMB: number } {
   switch (layer) {
     case 'catastro': return { downloadMB: 0.7 * Math.min(1, (p.catastroRadiusM / 700) ** 2), memoryMB: 25 }
@@ -202,6 +219,10 @@ export interface FidelityPlan {
   memoryMB: number
   /** Estimated transient peak while a download is parsed (BCN CSV), MB. */
   peakMemoryMB: number
+  /** Expected page heap (viewer + model + context), calibrated on T-360, MB. */
+  heapMB: number
+  /** Expected page heap at the transient peak, MB. */
+  peakHeapMB: number
   /** The profile's limits (download includes the base map). */
   downloadLimitMB: number
   memoryLimitMB: number
@@ -260,6 +281,7 @@ export function planFidelity(chosen: FidelityProfileId | null, ctx: FidelitySite
   return {
     profile: p.id, forced: eff.forced, layers,
     downloadMB: Math.round(dl * 10) / 10, memoryMB: Math.round(mem), peakMemoryMB: Math.round(mem + peakExtra),
+    heapMB: expectedHeapMB(mem), peakHeapMB: expectedHeapMB(mem) + Math.round(peakExtra),
     downloadLimitMB: dlLimit, memoryLimitMB: p.memoryMB, frameMs: p.frameMs,
   }
 }

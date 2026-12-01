@@ -29,7 +29,7 @@ import {
   createProvenanceTable, osmSource, overtureSource, type FeatureProvenance, type OsmBranch, type ProvenanceSource,
 } from '../lib/geo/provenance'
 import { catastroCovers, catastroSource, type CatastroBuilding } from '../lib/geo/catastro-buildings'
-import { fetchCatastroBuildings } from '../lib/geo/catastro-source'
+import { fetchCatastroWithOutcome, type CatastroFetchResult, type CatastroStatus } from '../lib/geo/catastro-source'
 import { applyFusionProvenance, fuseCatastro, type PseudoWay } from '../lib/geo/catastro-fusion'
 import { diffBuildingFeatures, type CatastroUpdate } from '../lib/geo/catastro-late'
 import { BCN_MAX_TREES, bcnCovers, mergeBcnTrees, nearestTrees } from '../lib/geo/bcn-trees'
@@ -57,6 +57,8 @@ const MAX_ELEMENTS = 6000
  */
 const CATASTRO_BUDGET_MS = 20_000
 const CATASTRO_GRACE_MS = 1_500
+/** Past the budget, the download is abandoned outright and reported as a timeout. */
+const CATASTRO_HARD_STOP_MS = 1_000
 /**
  * Barcelona street-tree inventory (F5). The 43 MB CSV streams beside Overpass
  * for up to BCN_TREES_BUDGET_MS; the scene waits at most BCN_TREES_GRACE_MS
@@ -137,6 +139,8 @@ export type BuildingsResponse =
        * `catastro-update` with the same id follows (possibly empty).
        */
       catastroPending?: boolean
+      /** How Catastro ended for this reply (T-361): `pending` when a late pass follows. */
+      catastroStatus?: CatastroStatus
       /** The BCN inventory is still downloading: its trees come in the late pass. */
       treesPending?: boolean
     }
@@ -156,9 +160,14 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     const fid = fidelityWorkerPlan(req)
     const cb = fid.catastroHalfM >= req.halfSizeM ? bbox : bboxAround(req.lat, req.lon, fid.catastroHalfM)
     const catBox: [number, number, number, number] = [cb.west, cb.south, cb.east, cb.north]
-    const catastroPromise: Promise<CatastroBuilding[]> = fid.catastroHalfM > 0 && catastroCovers(catBox)
-      ? fetchCatastroBuildings(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS, cacheOnly: fid.offline })
-      : Promise.resolve([])
+    const catastroWanted = fid.catastroHalfM > 0 && catastroCovers(catBox)
+    const catastroPromise: Promise<CatastroFetchResult> = catastroWanted
+      // A hard stop past the budget: a cache read or a body that never ends
+      // must not leave the late pass hanging until the host gives up (T-361).
+      ? within(fetchCatastroWithOutcome(catBox, { deadline: Date.now() + CATASTRO_BUDGET_MS, cacheOnly: fid.offline }),
+        CATASTRO_BUDGET_MS + CATASTRO_HARD_STOP_MS)
+        .then((r) => r ?? { buildings: [], outcome: 'timeout' as const })
+      : Promise.resolve({ buildings: [], outcome: 'empty' as const })
     const bcnPromise: Promise<BcnTreesResult> = fid.bcnTrees && bcnCovers(bbox)
       ? fetchBcnTrees(bbox, { allowDownload: !fid.offline && req.allowBcnDownload === true, deadline: Date.now() + BCN_TREES_BUDGET_MS })
       : Promise.resolve({ trees: [], fromCache: false })
@@ -223,9 +232,10 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     // It gets a short grace after OSM; what arrives later is sent as a second
     // reply with only the buildings it changed (T-355c).
     let catastroSettled = false
+    let catastroStatus: CatastroStatus = catastroWanted ? 'pending' : 'off'
     const catastroDone = catastroPromise.then(
-      (v) => { catastroSettled = true; return v },
-      () => { catastroSettled = true; return [] as CatastroBuilding[] },
+      (v) => { catastroSettled = true; if (catastroWanted) catastroStatus = v.outcome; return v.buildings },
+      () => { catastroSettled = true; if (catastroWanted) catastroStatus = 'error'; return [] as CatastroBuilding[] },
     )
     const catastro = await within(catastroDone, CATASTRO_GRACE_MS) ?? []
     const bcn = await within(bcnPromise, BCN_TREES_GRACE_MS)
@@ -294,6 +304,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       // Hitting the element cap means the view is showing a partial picture.
       truncated: !fallback && Array.isArray(elements) && elements.length >= MAX_ELEMENTS,
       catastroPending: pending || undefined,
+      catastroStatus,
       treesPending: treesPending || undefined,
     })
     if (!pending) return
@@ -321,6 +332,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       overture: final.extra.filter((w) => w.id.startsWith('ovt-')).length,
       catastro: second?.stats ?? { added: 0, fused: 0 },
       bcnTrees: lateTrees ? bcnStats : undefined,
+      catastroStatus,
     })
   } catch (err) {
     post({

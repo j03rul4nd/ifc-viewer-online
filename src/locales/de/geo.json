@@ -319,10 +319,17 @@
         "offline": "braucht das Netz",
         "coverage": "keine Daten an diesem Standort",
         "device": "aus, um den Speicher dieses Geräts zu schonen",
-        "needsHybridTerrain": "braucht die Hybrid-Grundkarte mit eingeschaltetem 3D-Gelände"
+        "needsHybridTerrain": "braucht die Hybrid-Grundkarte mit eingeschaltetem 3D-Gelände",
+        "timeout": "der Dienst hat nicht rechtzeitig geantwortet",
+        "error": "der Dienst ist fehlgeschlagen",
+        "empty": "der Dienst hat hier keine Daten",
+        "noCacheSource": "auf diesem Gerät nicht zwischengespeichert"
       },
       "noCache": "Keine zwischengespeicherten Daten für {{count}} Kartenkacheln: sie bleiben offline leer.",
-      "peak": "Spitze während das Baumkataster lädt: etwa {{peak}} / {{memMax}} MB"
+      "peak": "Spitze während das Baumkataster lädt: etwa {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} ist nicht angekommen — {{reason}}",
+      "sourcePending": "{{layer}} wird noch geladen…",
+      "heap": "Gesamte Seite ≈{{heap}} MB (Viewer, Modell und Umgebung), in der Spitze bis ≈{{peak}} MB"
     }
   },
   "scene": {

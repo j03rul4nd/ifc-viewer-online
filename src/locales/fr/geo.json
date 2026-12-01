@@ -319,10 +319,17 @@
         "offline": "nécessite le réseau",
         "coverage": "pas de données sur ce site",
         "device": "désactivé pour préserver la mémoire de cet appareil",
-        "needsHybridTerrain": "nécessite le fond Hybride avec le relief 3D activé"
+        "needsHybridTerrain": "nécessite le fond Hybride avec le relief 3D activé",
+        "timeout": "le service n'a pas répondu à temps",
+        "error": "le service a échoué",
+        "empty": "le service n'a pas de données ici",
+        "noCacheSource": "absent du cache de cet appareil"
       },
       "noCache": "Aucune donnée en cache pour {{count}} tuiles de carte : elles restent vides hors ligne.",
-      "peak": "Pic pendant le téléchargement de l'inventaire des arbres : environ {{peak}} / {{memMax}} Mo"
+      "peak": "Pic pendant le téléchargement de l'inventaire des arbres : environ {{peak}} / {{memMax}} Mo",
+      "sourceMissing": "{{layer}} n'est pas arrivé — {{reason}}",
+      "sourcePending": "{{layer}} est encore en route…",
+      "heap": "Page entière ≈{{heap}} Mo (visionneuse, modèle et environnement), jusqu'à ≈{{peak}} Mo au pic"
     }
   },
   "scene": {

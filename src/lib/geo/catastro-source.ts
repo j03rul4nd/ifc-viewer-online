@@ -74,23 +74,53 @@ async function getText(url: string, signal: AbortSignal, f: typeof fetch): Promi
 }
 
 /**
- * Catastro buildings (with their parts' floors attached) over `bbox`, west,
- * south, east, north. Never throws; returns what arrived before the deadline.
+ * How a Catastro download ended (T-361). The panel names it: a source the
+ * plan admitted must either arrive or say why it did not.
+ * - `ok`: buildings arrived (possibly only some tiles).
+ * - `empty`: the service answered and has no buildings here.
+ * - `timeout`: the budget ran out before any tile answered.
+ * - `error`: the service failed (HTTP, network, malformed) before any tile.
+ * - `no-cache`: offline profile and no tile cached.
  */
-export async function fetchCatastroBuildings(bbox: Bbox, opts: CatastroFetchOptions): Promise<CatastroBuilding[]> {
+export type CatastroOutcome = 'ok' | 'empty' | 'timeout' | 'error' | 'no-cache'
+
+/** Status the host shows: an outcome, `pending` while the late pass runs, or `off`. */
+export type CatastroStatus = CatastroOutcome | 'pending' | 'off'
+
+export interface CatastroFetchResult { buildings: CatastroBuilding[]; outcome: CatastroOutcome }
+
+/** The outcome from what happened to the tiles. Pure. */
+export function catastroOutcome(r: { buildings: number; answered: number; failure: 'timeout' | 'error' | null; missed: number }): CatastroOutcome {
+  if (r.buildings > 0) return 'ok'
+  if (r.answered > 0 && !r.failure) return 'empty'
+  if (r.failure) return r.failure
+  if (r.missed > 0) return 'no-cache'
+  return r.answered > 0 ? 'empty' : 'timeout'
+}
+
+/**
+ * Catastro buildings (with their parts' floors attached) over `bbox`, west,
+ * south, east, north, and how the download ended. Never throws; returns what
+ * arrived before the deadline.
+ */
+export async function fetchCatastroWithOutcome(bbox: Bbox, opts: CatastroFetchOptions): Promise<CatastroFetchResult> {
   const f = opts.fetchImpl ?? fetch
   const buildings: CatastroBuilding[][] = []
   const parts: CatastroPart[][] = []
+  let answered = 0
+  let missed = 0
+  let failure: 'timeout' | 'error' | null = null
   for (const tile of catastroTiles(bbox)) {
-    if (opts.signal?.aborted || Date.now() >= opts.deadline) break
+    if (opts.signal?.aborted || Date.now() >= opts.deadline) { if (answered === 0) failure = 'timeout'; break }
     const key = catastroTileKey(tile)
     let data = await readTile(key)
-    if (!data && opts.cacheOnly) continue
+    if (!data && opts.cacheOnly) { missed++; continue }
     if (!data) {
       const ctrl = new AbortController()
+      let timedOut = false
       const onAbort = () => ctrl.abort()
       opts.signal?.addEventListener('abort', onAbort)
-      const timer = setTimeout(onAbort, Math.max(0, opts.deadline - Date.now()))
+      const timer = setTimeout(() => { timedOut = true; ctrl.abort() }, Math.max(0, opts.deadline - Date.now()))
       try {
         // Building and BuildingPart of ONE tile together; tiles stay in series.
         const [b, p] = await Promise.all([
@@ -100,14 +130,22 @@ export async function fetchCatastroBuildings(bbox: Bbox, opts: CatastroFetchOpti
         data = { buildings: parseCatastroBuildings(b), parts: parseCatastroParts(p) }
         void writeTile(key, data)
       } catch {
+        failure = timedOut || Date.now() >= opts.deadline ? 'timeout' : 'error'
         break
       } finally {
         clearTimeout(timer)
         opts.signal?.removeEventListener('abort', onAbort)
       }
     }
+    answered++
     buildings.push(data.buildings)
     parts.push(data.parts)
   }
-  return attachParts(dedupeById(buildings), dedupeById(parts))
+  const out = attachParts(dedupeById(buildings), dedupeById(parts))
+  return { buildings: out, outcome: catastroOutcome({ buildings: out.length, answered, failure, missed }) }
+}
+
+/** {@link fetchCatastroWithOutcome} without the outcome. */
+export async function fetchCatastroBuildings(bbox: Bbox, opts: CatastroFetchOptions): Promise<CatastroBuilding[]> {
+  return (await fetchCatastroWithOutcome(bbox, opts)).buildings
 }

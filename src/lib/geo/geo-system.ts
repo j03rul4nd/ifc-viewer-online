@@ -106,6 +106,7 @@ import {
 import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
 import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
 import { applyBuildingPatch, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
+import type { CatastroStatus } from './catastro-source'
 import {
   composeGeoRootTransform, groundAnchorY, mapYawRad, normalizedToLatLon, northDirection, latLonToTile,
   latLonToNormalized, metresToNormalized, type LatLon,
@@ -755,6 +756,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let orthoCredit: { lat: number; lon: number; text: string } | null = null
   /** `sources` of the last buildings reply (T-358); emptied by disable(). */
   let provenanceSources: readonly ProvenanceSource[] = []
+  /** How Catastro ended for the standing scene (T-361); null = not asked. */
+  let catastroStatus: CatastroStatus | null = null
   /** Where the canopy's SEEDED trees stand (procedural); from the last tree build. */
   let seededTreePoints: SeededTreePoint[] = []
   /** Legend of the provenance map as last drawn, so a rebuild can refresh the store. */
@@ -3012,6 +3015,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       skipped: layers.filter((l) => l.status === 'skipped').map((l) => l.key),
       failed: layers.filter((l) => l.status === 'failed').map((l) => l.key),
       districtBusy,
+      catastro: catastroStatus ?? undefined,
     })
   }
 
@@ -3706,6 +3710,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       sources: reply.sources ?? [],
     }
     provenanceSources = osmCache.sources
+    setCatastroStatus(reply.catastroStatus ?? null)
     if (reply.features.length === 0) return { status: 'empty' }
 
     osmFeatures = districtFeatures()
@@ -3737,6 +3742,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** settled() callers waiting for the late pass to land or be dropped. */
   const lateWaiters: Array<() => void> = []
 
+  function setCatastroStatus(next: CatastroStatus | null | undefined): void {
+    if (next === undefined || next === catastroStatus) return
+    catastroStatus = next
+    emitReport()
+  }
+
+  /** The host gave up on the late pass: a Catastro still pending is a timeout, said so. */
+  function lateCatastroExpired(): void {
+    if (catastroStatus === 'pending') setCatastroStatus('timeout')
+    dropLateCatastro()
+  }
+
   function dropLateCatastro(): void {
     if (!lateCatastro) return
     clearTimeout(lateCatastro.timer)
@@ -3754,6 +3771,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }) && osmCache?.key === late.key
     dropLateCatastro()
     if (!ok || !osmCache) return
+    setCatastroStatus(update.catastroStatus)
     const changed = update.upsert.length > 0 || update.removed.length > 0
     osmCache = {
       ...osmCache,
@@ -3827,7 +3845,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           dropLateCatastro()
           lateCatastro = {
             worker, id: message.id, key: lateKey,
-            timer: setTimeout(dropLateCatastro, e.data.treesPending ? LATE_TREES_WAIT_MS : LATE_CATASTRO_WAIT_MS),
+            timer: setTimeout(lateCatastroExpired, e.data.treesPending ? LATE_TREES_WAIT_MS : LATE_CATASTRO_WAIT_MS),
           }
           resolve(e.data)
           return

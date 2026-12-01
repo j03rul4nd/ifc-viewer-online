@@ -9,6 +9,7 @@
 
 import type { OsmFeature, FeatureKind } from './osm-features'
 import type { ProvenanceSource } from './provenance'
+import type { CatastroStatus } from './catastro-source'
 
 /** The worker's second reply: the buildings the late Catastro pass changed. */
 export interface CatastroUpdate {
@@ -25,6 +26,8 @@ export interface CatastroUpdate {
   catastro: { added: number; fused: number }
   /** Barcelona inventory trees that arrived in this late pass (T-359c). */
   bcnTrees?: { added: number; deduped: number }
+  /** How Catastro ended (T-361), so a silent miss is named in the panel. */
+  catastroStatus?: CatastroStatus
 }
 
 /**

@@ -38,7 +38,7 @@ describe('scene-presets', () => {
 
 import {
   FIDELITY_PROFILES, migrateFidelityProfile, effectiveFidelityProfile, planFidelity,
-  fidelitySourceFields, fidelityOrthoCap, fidelityWorkerPlan, defaultFidelityProfile,
+  fidelitySourceFields, fidelityOrthoCap, fidelityWorkerPlan, defaultFidelityProfile, expectedHeapMB,
 } from './scene-presets'
 import { fetchCatastroBuildings } from './catastro-source'
 import { fetchBcnTrees } from './bcn-trees-source'
@@ -172,5 +172,30 @@ describe('fidelity omitted reasons and peak (T-359c)', () => {
     expect(plan.peakMemoryMB).toBeGreaterThan(plan.memoryMB)
     expect(plan.peakMemoryMB).toBeLessThanOrEqual(plan.memoryLimitMB)
     expect(planFidelity('balanced', SITE_BCN).peakMemoryMB).toBe(planFidelity('balanced', SITE_BCN).memoryMB)
+  })
+})
+
+describe('page heap calibration (T-361)', () => {
+  // T-360 measurements: [plan context MB, measured heap peak MB]. Vielha is
+  // left out on purpose — its overload was a bug, not a cost.
+  const MEASURED: Array<[string, number, number]> = [
+    ['BCN fast', 60, 419], ['Sant Feliu fast', 60, 335], ['Cantavieja fast', 60, 366],
+    ['Shanghai fast', 60, 408], ['Madrid fast', 60, 498],
+    ['BCN high', 255, 739], ['Sant Feliu high', 90, 422], ['Cantavieja high', 90, 354],
+    ['Shanghai high', 65, 510], ['Madrid high', 90, 571],
+  ]
+
+  it('lands within 30 % of every T-360 measurement', () => {
+    for (const [site, ctx, heap] of MEASURED) {
+      const err = Math.abs(expectedHeapMB(ctx) - heap) / heap
+      expect(err, site).toBeLessThan(0.3)
+    }
+  })
+
+  it('no longer reads the context share as the whole page (BCN High: 255 vs 739 measured)', () => {
+    const plan = planFidelity('high', { lowMemory: false, inCatastro: true, inBcn: true, orthoStyle: true })
+    expect(plan.memoryMB).toBe(255)
+    expect(plan.heapMB).toBeGreaterThan(650)
+    expect(plan.peakHeapMB).toBeGreaterThanOrEqual(plan.heapMB)
   })
 })

@@ -319,10 +319,17 @@
         "offline": "需要网络",
         "coverage": "此地点无数据",
         "device": "为保护此设备的内存而关闭",
-        "needsHybridTerrain": "需要混合底图并开启 3D 地形"
+        "needsHybridTerrain": "需要混合底图并开启 3D 地形",
+        "timeout": "服务未及时响应",
+        "error": "服务出错",
+        "empty": "服务在此处没有数据",
+        "noCacheSource": "此设备上没有缓存"
       },
       "noCache": "{{count}} 个地图瓦片没有缓存数据：离线时保持空白。",
-      "peak": "下载树木清单时的峰值：约 {{peak}} / {{memMax}} MB"
+      "peak": "下载树木清单时的峰值：约 {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} 未能获取 — {{reason}}",
+      "sourcePending": "{{layer}} 仍在获取中…",
+      "heap": "整个页面约 {{heap}} MB（查看器、模型和周边），峰值约 {{peak}} MB"
     }
   },
   "scene": {

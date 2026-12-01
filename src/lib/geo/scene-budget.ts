@@ -266,6 +266,12 @@ export interface SceneReport {
    * busy): that zone stays at the city cells' level for a minute.
    */
   districtBusy?: boolean
+  /**
+   * How the Catastro source ended for this scene (T-361): `ok`, `pending`, or
+   * the reason it is missing (`timeout`, `error`, `empty`, `no-cache`). Absent
+   * when the plan did not ask for it.
+   */
+  catastro?: import('./catastro-source').CatastroStatus
 }
 
 /** Count of triangles, readable at panel scale: 845, 12.4 k, 1.2 M. */

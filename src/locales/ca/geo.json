@@ -319,10 +319,17 @@
         "offline": "necessita connexió",
         "coverage": "sense dades en aquest emplaçament",
         "device": "desactivat per protegir la memòria d'aquest dispositiu",
-        "needsHybridTerrain": "necessita el mapa base Híbrid amb el Terreny 3D activat"
+        "needsHybridTerrain": "necessita el mapa base Híbrid amb el Terreny 3D activat",
+        "timeout": "el servei no ha respost a temps",
+        "error": "el servei ha fallat",
+        "empty": "el servei no té dades aquí",
+        "noCacheSource": "no és a la memòria cau d'aquest dispositiu"
       },
       "noCache": "Sense dades a la memòria cau per a {{count}} tessel·les del mapa: queden en blanc sense connexió.",
-      "peak": "Pic mentre es baixa l'inventari d'arbrat: uns {{peak}} / {{memMax}} MB"
+      "peak": "Pic mentre es baixa l'inventari d'arbrat: uns {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} no ha arribat — {{reason}}",
+      "sourcePending": "{{layer}} encara està arribant…",
+      "heap": "Pàgina sencera ≈{{heap}} MB (visor, model i entorn), fins a ≈{{peak}} MB al pic"
     }
   },
   "scene": {

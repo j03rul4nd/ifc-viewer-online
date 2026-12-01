@@ -319,10 +319,17 @@
         "offline": "richiede la rete",
         "coverage": "nessun dato in questo sito",
         "device": "disattivato per proteggere la memoria di questo dispositivo",
-        "needsHybridTerrain": "richiede la mappa base Ibrida con il Terreno 3D attivo"
+        "needsHybridTerrain": "richiede la mappa base Ibrida con il Terreno 3D attivo",
+        "timeout": "il servizio non ha risposto in tempo",
+        "error": "il servizio non ha funzionato",
+        "empty": "il servizio non ha dati qui",
+        "noCacheSource": "non è nella cache di questo dispositivo"
       },
       "noCache": "Nessun dato in cache per {{count}} tasselli della mappa: restano vuoti offline.",
-      "peak": "Picco durante il download dell'inventario degli alberi: circa {{peak}} / {{memMax}} MB"
+      "peak": "Picco durante il download dell'inventario degli alberi: circa {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} non è arrivato — {{reason}}",
+      "sourcePending": "{{layer}} è ancora in arrivo…",
+      "heap": "Pagina intera ≈{{heap}} MB (visualizzatore, modello e contesto), fino a ≈{{peak}} MB al picco"
     }
   },
   "scene": {

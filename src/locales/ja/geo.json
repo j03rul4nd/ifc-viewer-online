@@ -319,10 +319,17 @@
         "offline": "ネットワークが必要です",
         "coverage": "この場所にはデータがありません",
         "device": "この端末のメモリを守るためオフにしています",
-        "needsHybridTerrain": "ハイブリッドのベースマップと 3D 地形をオンにする必要があります"
+        "needsHybridTerrain": "ハイブリッドのベースマップと 3D 地形をオンにする必要があります",
+        "timeout": "サービスが時間内に応答しませんでした",
+        "error": "サービスでエラーが発生しました",
+        "empty": "この場所のデータがありません",
+        "noCacheSource": "この端末にキャッシュがありません"
       },
       "noCache": "{{count}} 枚の地図タイルにキャッシュがありません：オフライン中は空白のままです。",
-      "peak": "街路樹台帳のダウンロード中のピーク：約 {{peak}} / {{memMax}} MB"
+      "peak": "街路樹台帳のダウンロード中のピーク：約 {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} を取得できませんでした — {{reason}}",
+      "sourcePending": "{{layer}} を取得中…",
+      "heap": "ページ全体 約{{heap}} MB（ビューア・モデル・周辺）、ピーク時 約{{peak}} MB"
     }
   },
   "scene": {
