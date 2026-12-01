@@ -28,3 +28,14 @@ export function ifcClassNameFromCode(code: number): string | undefined {
   cache ??= build()
   return cache.get(code)
 }
+
+let byUpper: Map<string, string> | null = null
+
+/** 'IFCDISTRIBUTIONCHAMBERELEMENT' → 'IfcDistributionChamberElement', or undefined. */
+export function ifcClassNameFromUpper(upper: string): string | undefined {
+  if (!byUpper) {
+    cache ??= build()
+    byUpper = new Map([...cache.values()].map((n) => [n.toUpperCase(), n]))
+  }
+  return byUpper.get(upper.toUpperCase())
+}

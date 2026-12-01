@@ -41,6 +41,7 @@ import {
   pollModelIdle, stageFraction, throwIfLoadAborted, type ModelIdleResult,
 } from './loading/viewer-abort'
 import type { RenderStats } from './loading/controller'
+import { ifcClassNameFromUpper } from './ifc-type-names'
 
 const log = createLogger('Viewer')
 
@@ -190,6 +191,28 @@ export const IFC_DISPLAY_NAMES: Record<string, string> = {
   IFCMEMBER:             'Members',
   IFCPLATE:              'Plates',
   IFCCOVERING:           'Coverings',
+  IFCPIPEFITTING:        'Pipe fittings',
+  IFCDUCTFITTING:        'Duct fittings',
+  IFCFLOWFITTING:        'Fittings',
+  IFCFLOWTERMINAL:       'Terminals',
+  IFCDISTRIBUTIONCHAMBERELEMENT: 'Chambers',
+  IFCCABLESEGMENT:       'Cables',
+  IFCCABLECARRIERSEGMENT: 'Cable trays',
+  IFCFOOTING:            'Footings',
+  IFCPILE:               'Piles',
+  IFCBUILDINGELEMENTPROXY: 'Proxies',
+  IFCCOURSE:             'Courses',
+  IFCPAVEMENT:           'Pavements',
+  IFCKERB:               'Kerbs',
+  IFCEARTHWORKSFILL:     'Earthworks fill',
+  IFCEARTHWORKSCUT:      'Earthworks cut',
+  IFCRAIL:               'Rails',
+  IFCTRACKELEMENT:       'Track elements',
+  IFCSIGN:               'Signs',
+  IFCSIGNAL:             'Signals',
+  IFCBEARING:            'Bearings',
+  IFCGEOGRAPHICELEMENT:  'Geographic elements',
+  IFCCIVILELEMENT:       'Civil elements',
 }
 
 // ─── Tipos IFC contenedores espaciales — se omiten en el raycast ─────────────
@@ -219,6 +242,14 @@ function paletteBucket(cls: string): 'structure' | 'envelope' | 'glazing' | 'mep
 }
 
 function prettyType(raw: string): string {
+  // Word breaks come from the schema's own PascalCase name, so
+  // IFCDISTRIBUTIONCHAMBERELEMENT reads "Distribution chamber element",
+  // not "Distributionchamberelement".
+  const pascal = ifcClassNameFromUpper(raw)
+  if (pascal) {
+    const words = pascal.replace(/^Ifc/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    return words.charAt(0) + words.slice(1).toLowerCase()
+  }
   const noPrefix = raw.startsWith('IFC') ? raw.slice(3) : raw
   return noPrefix.charAt(0) + noPrefix.slice(1).toLowerCase()
 }
