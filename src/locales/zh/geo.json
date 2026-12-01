@@ -479,7 +479,6 @@
     "outOfCoverage": "此处无覆盖",
     "coverageGlobal": "全球",
     "asSupplied": "以文件为准",
-    "fellBack": "已改用 {{source}}：所选数据源在此处无数据。",
     "field": {
       "resolution": "分辨率",
       "coverage": "覆盖范围",
@@ -501,6 +500,14 @@
       "simulated": "模拟"
     },
     "auto": "自动：{{source}}",
-    "loading": "正在加载 {{source}}…"
+    "loading": "正在加载 {{source}}…",
+    "reason": {
+      "noCover": "{{source}} 未覆盖此处模型；已改用 {{used}}。",
+      "nodata": "{{source}} 在模型下方无数据；已改用 {{used}}。",
+      "fetch": "无法读取 {{source}}（网络或文件错误）；已改用 {{used}}。",
+      "unavailable": "{{source}} 不可用；已改用 {{used}}。",
+      "timeout": "{{source}} 耗时过长；地形未重建。"
+    },
+    "coverageShare": "区域 {{area}}%，建筑 {{building}}%"
   }
 }

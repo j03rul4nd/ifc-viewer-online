@@ -631,7 +631,7 @@ export interface GeoSystemAPI {
    * Elevation provider for the relief (lib/geo/elevation). null = the site's
    * default RGB tiles. Rebuilds the patch only when the choice changed.
    */
-  setElevationSource?(ref: ProviderRef | null): void
+  setElevationSource?(ref: ProviderRef | null): Promise<void>
   /** Provenance of the current relief when built from a named provider, else null. */
   getTerrainProvenance?(): Provenance | null
   /** Recompute the models' projected plan footprints (after loads/moves). */
@@ -1487,7 +1487,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
         keepHalfM: BUILDINGS_HALF_SIZE_M + 50,
-        elevation: elevationRef,
+        // The worker merges a partial DEM with Terrarium, but only if it
+        // covers the model itself: tell it how big the model is.
+        elevation: elevationRef ? {
+          ...elevationRef,
+          params: { ...elevationRef.params, footprintRadiusM: bounds ? Math.hypot(bounds.size.x, bounds.size.z) / 2 : 50 },
+        } : null,
       })
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch
@@ -1901,12 +1906,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
     },
 
-    setElevationSource(ref) {
+    async setElevationSource(ref) {
       if (elevationKey(ref) === elevationKey(elevationRef)) return
       elevationRef = ref
       if (terrain && engine) {
         teardownTerrain()
-        void api.setTerrain(true)
+        // Awaited, so the caller learns when the relief is back, or why not.
+        await api.setTerrain(true)
       }
     },
 
