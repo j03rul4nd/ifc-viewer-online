@@ -81,6 +81,19 @@ const CLASS_ABBR: Record<string, string> = {
   IfcCovering:       'CV',
   IfcFooting:        'FT',
   IfcPile:           'PI',
+  IfcFacility:       'FAC',
+  IfcFacilityPart:   'FCP',
+  IfcRoad:           'RD',
+  IfcRoadPart:       'RDP',
+  IfcBridge:         'BRG',
+  IfcBridgePart:     'BRP',
+  IfcRailway:        'RLY',
+  IfcRailwayPart:    'RYP',
+  IfcMarineFacility: 'MAR',
+  IfcMarinePart:     'MRP',
+  IfcDistributionChamberElement: 'CHM',
+  IfcPipeFitting:    'PF',
+  IfcAlignment:      'ALN',
 }
 
 const CLASS_COLOR: Record<string, string> = {
@@ -90,6 +103,16 @@ const CLASS_COLOR: Record<string, string> = {
   IfcBuildingStorey: '#E9A23B',
   IfcSpace:          '#6FB8D9',
   IfcZone:           '#D4A373',
+  IfcFacility:       '#55CAC3',
+  IfcRoad:           '#55CAC3',
+  IfcBridge:         '#55CAC3',
+  IfcRailway:        '#55CAC3',
+  IfcMarineFacility: '#55CAC3',
+  IfcFacilityPart:   '#E9A23B',
+  IfcRoadPart:       '#E9A23B',
+  IfcBridgePart:     '#E9A23B',
+  IfcRailwayPart:    '#E9A23B',
+  IfcMarinePart:     '#E9A23B',
 }
 
 // ── Tree node context menu ────────────────────────────────────────────────────
@@ -849,6 +872,9 @@ export default ModelTree
 // IfcSpace IS renderable (semi-transparent room volume) so it is NOT in this set.
 const GEOMETRY_FREE_SPATIAL = new Set([
   'IFCPROJECT', 'IFCSITE', 'IFCBUILDING', 'IFCBUILDINGSTOREY', 'IFCZONE',
+  // IFC 4.3 facilities and their parts are containers too: counting them as
+  // geometry kept the eye button from ever reading "all hidden" on a road.
+  'IFCFACILITY', 'IFCFACILITYPART', 'IFCROAD', 'IFCROADPART', 'IFCBRIDGE', 'IFCBRIDGEPART', 'IFCRAILWAY', 'IFCRAILWAYPART', 'IFCMARINEFACILITY', 'IFCMARINEPART',
 ])
 
 function collectElementIds(node: SpatialNode, decompMap?: Map<number, number[]>): number[] {

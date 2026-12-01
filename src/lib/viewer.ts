@@ -199,6 +199,9 @@ const SPATIAL_CONTAINER_TYPES = new Set([
   'IFCBUILDINGSTOREY',
   'IFCSITE',
   'IFCZONE',
+  // IFC 4.3 facility parts may carry a bounding volume; a click must reach the
+  // element inside, not the road part around it.
+  'IFCFACILITY', 'IFCFACILITYPART', 'IFCROAD', 'IFCROADPART', 'IFCBRIDGE', 'IFCBRIDGEPART', 'IFCRAILWAY', 'IFCRAILWAYPART', 'IFCMARINEFACILITY', 'IFCMARINEPART',
 ])
 
 function canonicalType(raw: string): string {
@@ -251,7 +254,7 @@ export type CapturePainter = (ctx: CanvasRenderingContext2D, width: number, heig
 /** A node of Fragments' spatial structure. */
 interface SpatialItem { category: string | null; localId: number | null; children?: SpatialItem[] }
 
-const SPATIAL_CONTAINERS = new Set(['IFCPROJECT', 'IFCSITE', 'IFCBUILDING', 'IFCBUILDINGSTOREY', 'IFCSPACE', 'IFCZONE', 'IFCFACILITY', 'IFCFACILITYPART'])
+const SPATIAL_CONTAINERS = new Set(['IFCPROJECT', 'IFCSITE', 'IFCBUILDING', 'IFCBUILDINGSTOREY', 'IFCSPACE', 'IFCZONE', 'IFCFACILITY', 'IFCFACILITYPART', 'IFCROAD', 'IFCROADPART', 'IFCBRIDGE', 'IFCBRIDGEPART', 'IFCRAILWAY', 'IFCRAILWAYPART', 'IFCMARINEFACILITY', 'IFCMARINEPART'])
 
 /**
  * Visit every item in a spatial structure with its IFC class. Fragments
