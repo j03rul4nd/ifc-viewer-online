@@ -537,6 +537,12 @@
       "T100": "T100 (100 ans)",
       "T500": "T500 (500 ans)",
       "MarinaT100": "Marine T100"
-    }
+    },
+    "depthBuilding": "Hauteur dans le bâtiment",
+    "depthPlot": "Hauteur max. sur la parcelle",
+    "depthMedMax": "médiane {{med}} · max {{max}} m",
+    "noDepth": "pas de donnée",
+    "samples": "{{n}}/{{of}} points avec donnée",
+    "depthNote": "Hauteur du bâtiment : points strictement dans l'emprise. Le max de la parcelle peut être un chenal ou une rue voisine."
   }
 }

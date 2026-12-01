@@ -537,6 +537,12 @@
       "T100": "T100 (100 anos)",
       "T500": "T500 (500 anos)",
       "MarinaT100": "Marinha T100"
-    }
+    },
+    "depthBuilding": "Altura no edifício",
+    "depthPlot": "Altura máx. no lote",
+    "depthMedMax": "mediana {{med}} · máx. {{max}} m",
+    "noDepth": "sem dado",
+    "samples": "{{n}}/{{of}} pontos com dado",
+    "depthNote": "Altura no edifício: pontos estritamente dentro da implantação. O máximo do lote pode ser um canal ou uma rua contígua."
   }
 }

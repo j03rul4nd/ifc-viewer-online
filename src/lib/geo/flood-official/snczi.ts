@@ -64,9 +64,31 @@ export interface FloodRow {
   /** Zone area in the whole plot rectangle (footprint + margin). */
   plotAreaM2: number | null
   plotPct: number | null
-  maxDepthM?: number
-  depthSamples?: number
+  /** Depth sampled at points strictly inside the building footprint (zone pixels only). */
+  depthBuilding?: DepthStats
+  /** Depth sampled over the whole plot rectangle (may be a channel or street, not the building). */
+  depthPlot?: DepthStats
   error?: string
+}
+
+export interface DepthStats {
+  /** null when no sampled point returned a depth. */
+  medianM: number | null
+  maxM: number | null
+  /** Points that returned a depth / points queried (NO DATA inside a mapped zone stays visible). */
+  nWithData: number
+  nSampled: number
+}
+
+export function depthStats(values: ReadonlyArray<number | null>): DepthStats {
+  const v = values.filter((x): x is number => x !== null).sort((a, b) => a - b)
+  const mid = v.length >> 1
+  return {
+    medianM: v.length ? (v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2) : null,
+    maxM: v.length ? v[v.length - 1] : null,
+    nWithData: v.length,
+    nSampled: values.length,
+  }
 }
 
 export interface FloodOfficialResult {
@@ -159,10 +181,10 @@ export function snczProvenance(now: Date, cellM: number, requestUrl?: string): P
     crs: 4326,
     verticalDatum: 'unknown',
     surface: 'DTM',
-    method: `WMS GetMap zone mask (alpha > 0) sampled at pixel centres, ~${cellM.toFixed(2)} m/px; WMS GetFeatureInfo depth at ≤ 25 points`,
+    method: `WMS GetMap zone mask (alpha > 0) sampled at pixel centres, ~${cellM.toFixed(2)} m/px; WMS GetFeatureInfo depth at ≤ 25 points in the building and ≤ 25 in the plot`,
     limitations: [
       `Area accuracy ±1 pixel (~${cellM.toFixed(1)} m) along the footprint edge`,
-      'Depth is the maximum of the sampled points, not of the whole footprint',
+      'Building depth: median and max of points strictly inside the footprint; plot depth: max over the plot (may be a channel or street)',
       'Official hazard map, not a forecast; the building itself is not in the hazard model',
     ],
     label: 'official',
@@ -222,13 +244,25 @@ export async function fetchOfficialFlood(
     }
   }
 
+  // strictly inside: the pixel and its 4 neighbours are in the footprint, so a
+  // depth read never comes from the edge cell next to a channel or street
+  const strict = new Uint8Array(width * height)
+  let strictCount = 0
+  for (let j = 1; j < height - 1; j++) {
+    for (let i = 1; i < width - 1; i++) {
+      const p = j * width + i
+      if (inside[p] && inside[p - 1] && inside[p + 1] && inside[p - width] && inside[p + width]) { strict[p] = 1; strictCount++ }
+    }
+  }
+  const interior = strictCount > 0 ? strict : inside
+
   const periods = opts.periods ?? (['T10', 'T100', 'T500', 'MarinaT100'] as FloodPeriod[])
   const depthPoints = opts.depthPoints ?? 25
   const concurrency = opts.concurrency ?? 4
   const rows: FloodRow[] = periods.map((period) => ({
     period, layer: SNCZI_LAYERS[period], hit: null, areaM2: null, pctFootprint: null, plotAreaM2: null, plotPct: null,
   }))
-  const hitPixels = new Map<FloodPeriod, number[]>()
+  const hitPixels = new Map<FloodPeriod, { building: number[]; plot: number[] }>()
   let firstUrl: string | undefined
 
   await pool(rows, concurrency, async (row) => {
@@ -238,18 +272,21 @@ export async function fetchOfficialFlood(
       const img = await io.decodeImage(url, opts.signal)
       if (img.width !== width || img.height !== height) throw new Error(`unexpected image size ${img.width}×${img.height}`)
       let inHit = 0, plotHit = 0
-      const hits: number[] = []
+      const building: number[] = []
+      const plot: number[] = []
       for (let p = 0; p < width * height; p++) {
         if (img.data[p * 4 + 3] === 0) continue
         plotHit++
-        if (inside[p]) { inHit++; hits.push(p) }
+        plot.push(p)
+        if (inside[p]) inHit++
+        if (interior[p]) building.push(p)
       }
       row.hit = inHit > 0
       row.areaM2 = inHit * pxArea
       row.pctFootprint = insideCount ? (inHit / insideCount) * 100 : 0
       row.plotAreaM2 = plotHit * pxArea
       row.plotPct = (plotHit / (width * height)) * 100
-      hitPixels.set(row.period, hits)
+      hitPixels.set(row.period, { building, plot })
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') throw err
       row.error = (err as Error)?.message ?? String(err)
@@ -262,13 +299,22 @@ export async function fetchOfficialFlood(
     return r
   }
 
-  // depth at up to N zone pixels per period
+  // depth at up to N zone pixels per period, building and plot kept apart
+  const pick = (px: number[]): number[] => {
+    const n = Math.min(depthPoints, px.length)
+    return Array.from({ length: n }, (_, k) => px[Math.floor(((k + 0.5) * px.length) / n)])
+  }
+  const plan: Array<{ row: FloodRow; building: number[]; plot: number[] }> = []
   const jobs: Array<{ row: FloodRow; p: number }> = []
+  const values = new Map<FloodRow, Map<number, number | null>>()
   for (const row of rows) {
-    const hits = hitPixels.get(row.period)
-    if (!row.hit || !hits?.length) continue
-    const n = Math.min(depthPoints, hits.length)
-    for (let k = 0; k < n; k++) jobs.push({ row, p: hits[Math.floor(((k + 0.5) * hits.length) / n)] })
+    const px = hitPixels.get(row.period)
+    if (!px || !px.plot.length) continue
+    const entry = { row, building: row.hit ? pick(px.building) : [], plot: pick(px.plot) }
+    plan.push(entry)
+    const seen = new Set<number>()
+    for (const p of [...entry.building, ...entry.plot]) if (!seen.has(p)) { seen.add(p); jobs.push({ row, p }) }
+    values.set(row, new Map())
   }
   await pool(jobs, concurrency, async ({ row, p }) => {
     const url = buildGetFeatureInfoUrl(base, {
@@ -278,13 +324,18 @@ export async function fetchOfficialFlood(
       const res = await io.fetch(url, { signal: opts.signal })
       if (!res.ok) return
       const text = await res.text()
-      const v = (parseGfiJson(text) ?? parseGfiHtml(text)).value
-      row.depthSamples = (row.depthSamples ?? 0) + 1
-      if (v !== null) row.maxDepthM = Math.max(row.maxDepthM ?? 0, v)
+      values.get(row)!.set(p, (parseGfiJson(text) ?? parseGfiHtml(text)).value)
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') throw err
     }
   }, opts.signal)
+  for (const { row, building, plot } of plan) {
+    const got = values.get(row)!
+    // a point whose request failed is not "sampled": only answered points count
+    const answered = (px: number[]) => px.filter((p) => got.has(p)).map((p) => got.get(p)!)
+    if (building.length) row.depthBuilding = depthStats(answered(building))
+    row.depthPlot = depthStats(answered(plot))
+  }
 
   return {
     status: 'ok', rows, plotBbox4326: bbox, footprintAreaM2, cellM,

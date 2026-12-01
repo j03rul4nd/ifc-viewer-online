@@ -536,6 +536,12 @@
       "T100": "T100 (100 años)",
       "T500": "T500 (500 años)",
       "MarinaT100": "Marina T100"
-    }
+    },
+    "depthBuilding": "Calado en el edificio",
+    "depthPlot": "Calado máx. en la parcela",
+    "depthMedMax": "mediana {{med}} · máx. {{max}} m",
+    "noDepth": "sin dato",
+    "samples": "{{n}}/{{of}} puntos con dato",
+    "depthNote": "Calado del edificio: puntos estrictamente dentro de la huella. El máximo de la parcela puede ser un cauce o una calle contigua."
   }
 }

@@ -537,6 +537,12 @@
       "T100": "T100 (100 anys)",
       "T500": "T500 (500 anys)",
       "MarinaT100": "Marina T100"
-    }
+    },
+    "depthBuilding": "Calat a l'edifici",
+    "depthPlot": "Calat màx. a la parcel·la",
+    "depthMedMax": "mediana {{med}} · màx. {{max}} m",
+    "noDepth": "sense dada",
+    "samples": "{{n}}/{{of}} punts amb dada",
+    "depthNote": "Calat de l'edifici: punts estrictament dins de la petjada. El màxim de la parcel·la pot ser una llera o un carrer contigu."
   }
 }

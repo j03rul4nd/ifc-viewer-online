@@ -537,6 +537,12 @@
       "T100": "T100 (100 J.)",
       "T500": "T500 (500 J.)",
       "MarinaT100": "Küste T100"
-    }
+    },
+    "depthBuilding": "Tiefe im Gebäude",
+    "depthPlot": "Max. Tiefe im Grundstück",
+    "depthMedMax": "Median {{med}} · max. {{max}} m",
+    "noDepth": "keine Daten",
+    "samples": "{{n}}/{{of}} Punkte mit Daten",
+    "depthNote": "Gebäudetiefe: Punkte strikt innerhalb des Grundrisses. Das Grundstücksmaximum kann ein Gerinne oder eine angrenzende Straße sein."
   }
 }

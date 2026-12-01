@@ -536,6 +536,12 @@
       "T100": "T100 (100 yr)",
       "T500": "T500 (500 yr)",
       "MarinaT100": "Marine T100"
-    }
+    },
+    "depthBuilding": "Depth in building",
+    "depthPlot": "Max depth in plot",
+    "depthMedMax": "median {{med}} · max {{max}} m",
+    "noDepth": "no data",
+    "samples": "{{n}}/{{of}} points with data",
+    "depthNote": "Building depth: points strictly inside the footprint. Plot max may be a channel or street next to it."
   }
 }

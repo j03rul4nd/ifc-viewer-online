@@ -6,6 +6,7 @@
 // is never drawn here. JRC water is badged "observed" (D-343c). Mounted by
 // sections/FloodOfficialSection. FREE.
 
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FloodOfficialResult, FloodPeriod } from '../../lib/geo/flood-official/snczi'
 import type { GswResult } from '../../lib/geo/flood-official/jrc-gsw'
@@ -50,12 +51,12 @@ export function FloodOfficialPanel({ result, gsw, loading }: FloodOfficialPanelP
               <th>{tt('period', 'Return period')}</th>
               <th>{tt('building', 'Building')}</th>
               <th>{tt('plot', 'Plot')}</th>
-              <th>{tt('depth', 'Max depth')}</th>
             </tr>
           </thead>
           <tbody>
             {result.rows.map((r) => (
-              <tr key={r.period} data-testid={`flood-row-${r.period}`} data-hit={String(r.hit)}>
+              <Fragment key={r.period}>
+              <tr data-testid={`flood-row-${r.period}`} data-hit={String(r.hit)}>
                 <td>{tt(`periods.${r.period}`, PERIOD_DEFAULT[r.period])}</td>
                 <td className="whitespace-nowrap">
                   {r.hit === null ? tt('noAnswer', 'no answer')
@@ -63,11 +64,47 @@ export function FloodOfficialPanel({ result, gsw, loading }: FloodOfficialPanelP
                     : tt('outside', 'outside zone')}
                 </td>
                 <td className="whitespace-nowrap">{r.hit === null ? '—' : `${fmtM2(r.plotAreaM2)} · ${fmtPct(r.plotPct)}`}</td>
-                <td>{r.maxDepthM !== undefined ? `${r.maxDepthM.toFixed(2)} m` : '—'}</td>
               </tr>
+              {(r.depthBuilding || r.depthPlot) && (
+                <tr className="align-top" data-testid={`flood-depth-row-${r.period}`}>
+                  <td aria-hidden="true" />
+                <td className="pb-1" data-testid={`flood-depth-building-${r.period}`}
+                  data-median={r.depthBuilding?.medianM ?? ''} data-max={r.depthBuilding?.maxM ?? ''} data-n={r.depthBuilding ? `${r.depthBuilding.nWithData}/${r.depthBuilding.nSampled}` : ''}>
+                  {r.depthBuilding
+                    ? <>
+                      <span className="block text-[10px] text-[var(--text-muted,#8a93a0)]">{tt('depthBuilding', 'Depth in building')}</span>
+                      {r.depthBuilding.medianM !== null
+                        ? tt('depthMedMax', 'median {{med}} · max {{max}} m', { med: r.depthBuilding.medianM.toFixed(2), max: r.depthBuilding.maxM!.toFixed(2) })
+                        : tt('noDepth', 'no data')}
+                      <span className="block text-[10px] text-[var(--text-muted,#8a93a0)]">
+                        {tt('samples', '{{n}}/{{of}} points with data', { n: r.depthBuilding.nWithData, of: r.depthBuilding.nSampled })}
+                      </span>
+                    </>
+                    : '—'}
+                </td>
+                <td className="pb-1" data-testid={`flood-depth-plot-${r.period}`}
+                  data-max={r.depthPlot?.maxM ?? ''} data-n={r.depthPlot ? `${r.depthPlot.nWithData}/${r.depthPlot.nSampled}` : ''}>
+                  {r.depthPlot
+                    ? <>
+                      <span className="block text-[10px] text-[var(--text-muted,#8a93a0)]">{tt('depthPlot', 'Max depth in plot')}</span>
+                      {r.depthPlot.maxM !== null ? `${r.depthPlot.maxM.toFixed(2)} m` : tt('noDepth', 'no data')}
+                      <span className="block text-[10px] text-[var(--text-muted,#8a93a0)]">
+                        {tt('samples', '{{n}}/{{of}} points with data', { n: r.depthPlot.nWithData, of: r.depthPlot.nSampled })}
+                      </span>
+                    </>
+                    : '—'}
+                </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
           </tbody>
         </table>
+      )}
+      {!loading && result?.status === 'ok' && (
+        <p className="mt-1 text-[10px] text-[var(--text-muted,#8a93a0)]" data-testid="flood-depth-note">
+          {tt('depthNote', 'Building depth: points strictly inside the footprint. Plot max may be a channel or street next to it.')}
+        </p>
       )}
       {result && (
         <p className="mt-2 text-[10px] text-[var(--text-muted,#8a93a0)]" data-testid="flood-official-attribution">

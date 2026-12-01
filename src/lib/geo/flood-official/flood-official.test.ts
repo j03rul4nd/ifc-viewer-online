@@ -5,7 +5,7 @@ import { PNG } from 'pngjs'
 import {
   buildGetFeatureInfoUrl, buildGetMapUrl, parseGfiHtml, parseGfiJson, pixelOf,
 } from '../../layers/getfeatureinfo'
-import { fetchOfficialFlood, ringsAreaM2, snczCovers, SNCZI_ATTRIBUTION, type FloodIO, type Ring } from './snczi'
+import { depthStats, fetchOfficialFlood, ringsAreaM2, snczCovers, SNCZI_ATTRIBUTION, type FloodIO, type Ring } from './snczi'
 import { occurrenceOf, sampleGswOccurrence } from './jrc-gsw'
 
 // Fixtures captured 2026-11-27 from servicios.idee.es (Valencia, south of the
@@ -93,8 +93,11 @@ describe('fetchOfficialFlood — Valencia parcel', () => {
     expect(t100.pctFootprint).toBeCloseTo(100)
     expect(t100.areaM2!).toBeGreaterThan(1500)
     expect(t100.areaM2!).toBeLessThan(1700) // 40×40 m = 1600 ± one pixel row
-    expect(t100.maxDepthM).toBeCloseTo(0.615)
-    expect(r.rows.find((x) => x.period === 'T10')!.maxDepthM).toBeCloseTo(0.424)
+    expect(t100.depthBuilding!.maxM).toBeCloseTo(0.615)
+    expect(t100.depthBuilding!.medianM).toBeCloseTo(0.615)
+    expect(t100.depthBuilding!.nSampled).toBe(25)
+    expect(t100.depthBuilding!.nWithData).toBe(25)
+    expect(r.rows.find((x) => x.period === 'T10')!.depthBuilding!.maxM).toBeCloseTo(0.424)
     expect(r.provenance.label).toBe('official')
     expect(r.provenance.attribution).toBe(SNCZI_ATTRIBUTION)
     expect(r.provenance.attribution).toContain('MITECO')
@@ -110,14 +113,18 @@ describe('fetchOfficialFlood — Valencia parcel', () => {
     expect(m.plotPct!).toBeLessThan(10)
     expect(m.hit).toBe(false)
     expect(m.areaM2).toBe(0)
-    expect(m.maxDepthM).toBeUndefined()
+    expect(m.depthBuilding).toBeUndefined()
+    // the marine zone is only in the plot: its depth is reported as the plot's, never the building's
+    expect(m.depthPlot!.nSampled).toBeGreaterThan(0)
   })
 
   it('caps depth queries at 25 per period', async () => {
     const log: string[] = []
     await fetchOfficialFlood(rings, valenciaIO(log), { plotMarginM: 30, maxPx: 64 })
     const t100 = log.filter((u) => /GetFeatureInfo/.test(u) && /QUERY_LAYERS=NZ\.Flood\.FluvialT100&/.test(u))
-    expect(t100.length).toBe(25)
+    // ≤ 25 building + ≤ 25 plot points, a pixel queried once
+    expect(t100.length).toBeLessThanOrEqual(50)
+    expect(new Set(t100).size).toBe(t100.length)
   })
 
   it('outside coverage says "no official data", never 0', async () => {
@@ -179,5 +186,44 @@ describe('JRC GSW occurrence', () => {
     expect(r.maxPct!).toBeGreaterThanOrEqual(r.meanPct!)
     expect(r.provenance.limitations[0]).toMatch(/not flood hazard/)
     expect(r.provenance.label).toBe('observed')
+  })
+})
+
+describe('depth: building vs plot', () => {
+  const rings = [square(LAT, LON, 20)]
+  // T100 zone everywhere; a deep "channel" only in the plot's east column outside
+  // the building; NO DATA at one interior point.
+  function channelIO(): FloodIO {
+    return {
+      now: NOW,
+      decodeImage: async (url) => {
+        const w = Number(/WIDTH=(\d+)/.exec(url)![1]), h = Number(/HEIGHT=(\d+)/.exec(url)![1])
+        return { data: new Uint8ClampedArray(w * h * 4).fill(255), width: w, height: h }
+      },
+      fetch: async (url) => {
+        const i = Number(/[?&]I=(\d+)/.exec(url)![1]), w = Number(/WIDTH=(\d+)/.exec(url)![1])
+        const j = Number(/[?&]J=(\d+)/.exec(url)![1])
+        const v = i >= w - 3 ? 7.5 : (i + j) % 7 === 0 ? 0 : 0.4 + (j % 3) * 0.1
+        return new Response(JSON.stringify({ features: [{ properties: { GRAY_INDEX: v } }] }), { status: 200 })
+      },
+    }
+  }
+  it('never reports the plot/channel max as the building depth', async () => {
+    const r = await fetchOfficialFlood(rings, channelIO(), { plotMarginM: 30, maxPx: 64, periods: ['T100'] })
+    const row = r.rows[0]
+    expect(row.depthBuilding!.maxM!).toBeLessThanOrEqual(0.6 + 1e-9)
+    expect(row.depthBuilding!.medianM!).toBeGreaterThanOrEqual(0.4)
+    expect(row.depthPlot!.maxM).toBeCloseTo(7.5)
+  })
+  it('keeps NO DATA points visible as n with data / n sampled', async () => {
+    const r = await fetchOfficialFlood(rings, channelIO(), { plotMarginM: 30, maxPx: 64, periods: ['T100'] })
+    const d = r.rows[0].depthBuilding!
+    expect(d.nSampled).toBe(25)
+    expect(d.nWithData).toBeLessThanOrEqual(d.nSampled)
+  })
+  it('depthStats: median of even/odd sets, all-null', () => {
+    expect(depthStats([1, null, 3])).toEqual({ medianM: 2, maxM: 3, nWithData: 2, nSampled: 3 })
+    expect(depthStats([1, 5, 2]).medianM).toBe(2)
+    expect(depthStats([null, null])).toEqual({ medianM: null, maxM: null, nWithData: 0, nSampled: 2 })
   })
 })

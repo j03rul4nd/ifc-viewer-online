@@ -537,6 +537,12 @@
       "T100": "T100 (100 anni)",
       "T500": "T500 (500 anni)",
       "MarinaT100": "Marina T100"
-    }
+    },
+    "depthBuilding": "Tirante nell'edificio",
+    "depthPlot": "Tirante max. nel lotto",
+    "depthMedMax": "mediana {{med}} · max {{max}} m",
+    "noDepth": "nessun dato",
+    "samples": "{{n}}/{{of}} punti con dato",
+    "depthNote": "Tirante dell'edificio: punti strettamente dentro l'impronta. Il massimo del lotto può essere un alveo o una strada vicina."
   }
 }
