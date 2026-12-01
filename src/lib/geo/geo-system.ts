@@ -631,7 +631,7 @@ export interface GeoSystemAPI {
    * Elevation provider for the relief (lib/geo/elevation). null = the site's
    * default RGB tiles. Rebuilds the patch only when the choice changed.
    */
-  setElevationSource?(ref: ProviderRef | null): void
+  setElevationSource?(ref: ProviderRef | null): Promise<void>
   /** Provenance of the current relief when built from a named provider, else null. */
   getTerrainProvenance?(): Provenance | null
   /** Recompute the models' projected plan footprints (after loads/moves). */
@@ -1901,12 +1901,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
     },
 
-    setElevationSource(ref) {
+    async setElevationSource(ref) {
       if (elevationKey(ref) === elevationKey(elevationRef)) return
       elevationRef = ref
       if (terrain && engine) {
         teardownTerrain()
-        void api.setTerrain(true)
+        // Awaited, so the caller learns when the relief is back, or why not.
+        await api.setTerrain(true)
       }
     },
 

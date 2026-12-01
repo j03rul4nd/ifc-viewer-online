@@ -500,6 +500,7 @@
       "simulated": "Simulated"
     },
     "auto": "Automatic: {{source}}",
-    "loading": "Loading {{source}}…"
+    "loading": "Loading {{source}}…",
+    "failed": "Could not build the relief from {{source}}. Try again or choose another source."
   }
 }

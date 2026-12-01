@@ -66,7 +66,7 @@ export function TerrainSection() {
           <DemSourcePanel
             lat={placement?.lat ?? null} lon={placement?.lon ?? null}
             value={dem.ref} onChange={dem.choose} provenance={dem.provenance}
-            defaultSourceId={dem.defaultSourceId} loading={dem.loading}
+            defaultSourceId={dem.defaultSourceId} loading={dem.loading} failed={dem.failed}
             paidEnabled={false} paidProxyUrl={null}
           />
           {/* Procedural ground only bites on this style, and the switch for it
@@ -134,43 +134,36 @@ function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null) {
   const [provenance, setProvenance] = useState<Provenance | null>(null)
   const [defaultSourceId, setDefaultSourceId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null)
-  const stop = (): void => {
-    if (timer.current) clearInterval(timer.current)
-    timer.current = null
-  }
+  const [failed, setFailed] = useState(false)
+  const run = useRef(0)
   useEffect(() => {
-    // Which source the automatic path is using right now.
     const p = getGeo()
     if (p) void p.then((geo) => setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)).catch(() => undefined)
-    return stop
   }, [getGeo])
   const choose = (next: ProviderRef | null): void => {
+    const id = ++run.current
     setRef(next)
     setLoading(true)
+    setFailed(false)
     const p = getGeo()
     if (!p) { setLoading(false); return }
-    void p.then((geo) => {
-      const before = geo.getTerrainProvenance?.() ?? null
-      geo.setElevationSource?.(next)
-      stop()
-      let n = 0
-      let wentDown = false
-      timer.current = setInterval(() => {
-        const relief = geo.getTerrainInfo()?.relief === true
-        if (!relief) wentDown = true
-        const now = geo.getTerrainProvenance?.() ?? null
-        const settled = relief && (next === null
-          ? wentDown || before === null
-          : now !== null && now !== before && (now.sourceId === next.id || now.limitations.some((l) => l.includes(next.id))))
-        if (settled || ++n > 90) {
-          stop()
-          setProvenance(now)
-          setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)
-          setLoading(false)
-        }
-      }, 1000)
-    })
+    // setElevationSource resolves when the rebuilt relief is up (or rejects);
+    // the timeout only guards a promise that never settles.
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), DEM_TIMEOUT_MS) })
+    void p.then((geo) => Promise.race([geo.setElevationSource?.(next) ?? Promise.resolve(), timeout]).then(
+      () => {
+        if (id !== run.current) return
+        setProvenance(geo.getTerrainProvenance?.() ?? null)
+        setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)
+        setFailed(geo.getTerrainInfo()?.relief !== true)
+      },
+      () => { if (id === run.current) setFailed(true) },
+    )).catch(() => { if (id === run.current) setFailed(true) })
+      .finally(() => { if (timer) clearTimeout(timer); if (id === run.current) setLoading(false) })
   }
-  return { ref, provenance, defaultSourceId, loading, choose }
+  return { ref, provenance, defaultSourceId, loading, failed, choose }
 }
+
+/** Longer than the terrain worker's own build timeout, so its fallback can land first. */
+const DEM_TIMEOUT_MS = 75_000

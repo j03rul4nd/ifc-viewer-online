@@ -101,6 +101,17 @@ describe('DemSourcePanel', () => {
     expect(t.q('[data-testid="dem-field-datum"]')).toBeNull()
   })
 
+  it('automatic option names the source properly, never a raw id', () => {
+    const t = mount({ defaultSourceId: 'terrarium' })
+    expect(t.host.textContent).not.toMatch(/: terrarium/)
+    expect(t.q('[data-testid="dem-ficha-source"]')!.textContent).toBe('dem.terrarium')
+  })
+
+  it('a rebuild that did not finish shows an error state', () => {
+    const t = mount({ value: { id: 'ign-mdt' }, failed: true })
+    expect(t.q('[data-testid="dem-failed"]')).not.toBeNull()
+  })
+
   it('flags a Terrarium fallback when IGN had no data', () => {
     const t = mount({
       value: { id: 'ign-mdt' },

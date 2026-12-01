@@ -501,6 +501,7 @@
       "simulated": "Simuliert"
     },
     "auto": "Automatisch: {{source}}",
-    "loading": "{{source}} wird geladen…"
+    "loading": "{{source}} wird geladen…",
+    "failed": "Das Relief aus {{source}} konnte nicht erstellt werden. Erneut versuchen oder eine andere Quelle wählen."
   }
 }

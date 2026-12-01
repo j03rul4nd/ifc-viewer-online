@@ -501,6 +501,7 @@
       "simulated": "Simulato"
     },
     "auto": "Automatico: {{source}}",
-    "loading": "Caricamento di {{source}}…"
+    "loading": "Caricamento di {{source}}…",
+    "failed": "Impossibile creare il rilievo da {{source}}. Riprova o scegli un’altra fonte."
   }
 }

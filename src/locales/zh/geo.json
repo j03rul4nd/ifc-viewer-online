@@ -501,6 +501,7 @@
       "simulated": "模拟"
     },
     "auto": "自动：{{source}}",
-    "loading": "正在加载 {{source}}…"
+    "loading": "正在加载 {{source}}…",
+    "failed": "无法使用 {{source}} 生成地形。请重试或选择其他数据源。"
   }
 }

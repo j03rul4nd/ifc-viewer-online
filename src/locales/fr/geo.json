@@ -501,6 +501,7 @@
       "simulated": "Simulé"
     },
     "auto": "Automatique : {{source}}",
-    "loading": "Chargement de {{source}}…"
+    "loading": "Chargement de {{source}}…",
+    "failed": "Impossible de construire le relief avec {{source}}. Réessayez ou choisissez une autre source."
   }
 }

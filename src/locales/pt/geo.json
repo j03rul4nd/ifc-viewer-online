@@ -501,6 +501,7 @@
       "simulated": "Simulado"
     },
     "auto": "Automático: {{source}}",
-    "loading": "A carregar {{source}}…"
+    "loading": "A carregar {{source}}…",
+    "failed": "Não foi possível gerar o relevo com {{source}}. Tente novamente ou escolha outra fonte."
   }
 }

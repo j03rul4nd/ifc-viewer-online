@@ -500,6 +500,7 @@
       "simulated": "Simulado"
     },
     "auto": "Automático: {{source}}",
-    "loading": "Cargando {{source}}…"
+    "loading": "Cargando {{source}}…",
+    "failed": "No se pudo generar el relieve con {{source}}. Vuelve a intentarlo o elige otra fuente."
   }
 }

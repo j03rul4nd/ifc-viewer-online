@@ -501,6 +501,7 @@
       "simulated": "Simulat"
     },
     "auto": "Automàtic: {{source}}",
-    "loading": "Carregant {{source}}…"
+    "loading": "Carregant {{source}}…",
+    "failed": "No s’ha pogut generar el relleu amb {{source}}. Torna-ho a provar o tria una altra font."
   }
 }

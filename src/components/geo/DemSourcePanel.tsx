@@ -35,9 +35,17 @@ export interface DemSourcePanelProps {
   defaultSourceId?: string | null
   /** A rebuild for `value` is running: show a neutral loading state. */
   loading?: boolean
+  /** The rebuild did not finish in time. */
+  failed?: boolean
 }
 
 const ACCEPT = '.tif,.tiff,.asc,image/tiff'
+
+/** Display names for the RGB tile sources, whose provider label is their bare id. */
+const RGB_NAMES: Record<string, string> = {
+  'icgc-met5': 'ICGC MET 5 m (Catalunya)',
+  'gsi-dem10b': 'GSI DEM10B (Japan)',
+}
 
 function coverageText(meta: ElevationMeta, t: (key: string, opts?: Record<string, unknown>) => string): string {
   if (meta.coverage === 'global') return t('dem.coverageGlobal')
@@ -64,6 +72,8 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   }, [paidEnabled, proxy])
 
   const autoId = props.defaultSourceId ?? DEM_IDS.terrarium
+  const nameOf = (id: string, fallback?: string): string =>
+    id === DEM_IDS.terrarium ? t('dem.terrarium') : RGB_NAMES[id] ?? fallback ?? metas.get(id)?.meta.label ?? id
   const selectedId = props.value?.id ?? DEM_IDS.terrarium
   const cardId = props.value ? selectedId : autoId
   const covers = (id: string): boolean => {
@@ -86,7 +96,7 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   }
 
   const options: Array<{ id: string; label: string; locked?: boolean }> = [
-    { id: DEM_IDS.terrarium, label: t('dem.auto', { source: metas.get(autoId)?.meta.label ?? autoId }) },
+    { id: DEM_IDS.terrarium, label: t('dem.auto', { source: nameOf(autoId) }) },
     { id: DEM_IDS.ign, label: t('dem.ign') },
     { id: DEM_IDS.user, label: userFile ? t('dem.userNamed', { name: userFile.name }) : t('dem.user') },
   ]
@@ -138,13 +148,14 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
       {meta && (
         <div className="mt-3 rounded border border-[var(--border,#2a3038)] p-2" data-testid="dem-ficha">
           <div className="flex items-center justify-between mb-1">
-            <strong className="text-xs" data-testid="dem-ficha-source">{prov?.sourceLabel ?? meta.label}</strong>
+            <strong className="text-xs" data-testid="dem-ficha-source">{prov ? nameOf(prov.sourceId, prov.sourceLabel) : nameOf(meta.id, meta.label)}</strong>
             <span className="text-[10px] px-1.5 py-0.5 rounded border" data-testid="dem-label-badge" data-label={label}>
               {t(`dem.label.${label}`)}
             </span>
           </div>
-          {loading && <p className="text-xs mb-1" role="status" data-testid="dem-loading">{t('dem.loading', { source: meta.label })}</p>}
-          {fallback && <p className="text-xs mb-1" data-testid="dem-fallback">{t('dem.fellBack', { source: prov!.sourceLabel })}</p>}
+          {props.failed && !loading && <p className="text-xs mb-1" role="alert" data-testid="dem-failed">{t('dem.failed', { source: nameOf(meta.id, meta.label) })}</p>}
+          {loading && <p className="text-xs mb-1" role="status" data-testid="dem-loading">{t('dem.loading', { source: nameOf(meta.id, meta.label) })}</p>}
+          {fallback && <p className="text-xs mb-1" data-testid="dem-fallback">{t('dem.fellBack', { source: nameOf(prov!.sourceId, prov!.sourceLabel) })}</p>}
           {!loading && <dl className="flex flex-col gap-0.5">
             {row('resolution', `${(prov?.resolutionM ?? meta.resolutionM) > 0 ? (prov?.resolutionM ?? meta.resolutionM).toFixed(1) + ' m' : '—'}`)}
             {row('coverage', coverageText(meta, t))}
