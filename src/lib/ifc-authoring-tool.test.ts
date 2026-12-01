@@ -15,6 +15,9 @@ describe('detectAuthoringTool', () => {
     expect(detectAuthoringTool(header("FILE_NAME('b.ifc','2026-01-01',(''),(''),'IFC2x3 add-on version: 5503 SPA FULL','Archicad 27','');"))?.tool).toBe('archicad')
     expect(detectAuthoringTool(header("FILE_NAME('c.ifc','2026-01-01',(''),(''),'Tekla Structures','Tekla Structures 2024','');"))?.tool).toBe('tekla')
     expect(detectAuthoringTool(header("FILE_NAME('d.ifc','2026-01-01',(''),(''),'Allplan 2025','Nemetschek Allplan','');"))?.tool).toBe('allplan')
+    expect(detectAuthoringTool(header("FILE_NAME('drainage.ifc','2026-01-01',(''),(''),'ODA SDAI 24.5','Autodesk Civil 3D 2024','');")))
+      .toEqual({ tool: 'civil3d', application: 'Autodesk Civil 3D 2024' })
+    expect(detectAuthoringTool(header("FILE_NAME('r.ifc','2026',(''),(''),'Autodesk Revit 2024','AutoCAD Civil 3D 2018','');"))?.tool).toBe('civil3d')
   })
 
   it('falls back to the preprocessor field and handles escaped quotes', () => {

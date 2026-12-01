@@ -42,7 +42,7 @@ import type { ViewerAPI } from '../lib/viewer'
 const log = createLogger('TourPlayer')
 
 const TOOL_LABELS: Record<AuthoringTool, string> = {
-  revit: 'Revit', archicad: 'ArchiCAD', tekla: 'Tekla', allplan: 'Allplan',
+  revit: 'Revit', archicad: 'ArchiCAD', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D',
 }
 const LS_TOOL = 'ifc-tour-tool:v1'
 

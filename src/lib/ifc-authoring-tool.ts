@@ -22,6 +22,8 @@ export interface DetectedAuthoringTool {
 }
 
 const MATCHERS: { tool: AuthoringTool; re: RegExp }[] = [
+  // Before Revit: a Civil 3D header must never be read as another Autodesk tool.
+  { tool: 'civil3d', re: /civil\s*3d|autocad civil/i },
   { tool: 'revit', re: /revit/i },
   { tool: 'archicad', re: /archicad|graphisoft/i },
   { tool: 'tekla', re: /tekla/i },
