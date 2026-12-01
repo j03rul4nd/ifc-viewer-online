@@ -12,7 +12,7 @@ export type VerticalDatum = 'EGM2008' | 'EGM96' | 'REDNAP' | 'unknown'
 export type SurfaceKind = 'DSM' | 'DTM' | 'mixed'
 export type ProviderTier = 'free' | 'paid'
 /** How the user must read a value: a survey's own, derived from a DEM, or a simulation. */
-export type ProvenanceLabel = 'official' | 'dem-derived' | 'simulated'
+export type ProvenanceLabel = 'official' | 'observed' | 'dem-derived' | 'simulated'
 
 export interface ElevationMeta {
   id: string

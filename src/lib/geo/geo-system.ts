@@ -636,6 +636,8 @@ export interface GeoSystemAPI {
   getTerrainProvenance?(): Provenance | null
   /** Recompute the models' projected plan footprints (after loads/moves). */
   refreshModelFootprints?(): Promise<void>
+  /** The models' plan as [lon, lat] rings (projected plan when computed, else the box). Empty when off. */
+  getModelFootprint4326?(): Array<Array<[number, number]>>
   /** The map's root object (terrain, buildings, trees…): occluders for the solar analysis. Null when off. */
   getContextRoot(): THREE.Object3D | null
   /**
@@ -1044,6 +1046,26 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const mToN = metresToNormalized(placement.lat)
     return footprintToMap(null, bounds, toNormalized, facilityKind, DEFAULT_MARGIN_M * mToN)
       .footprints.map((f) => f.polygon)
+  }
+
+  /** The models' plan in EPSG:4326 for site queries (official flood, reports). */
+  function modelPlanRings4326(): Array<Array<[number, number]>> {
+    if (!geoRoot || !placement) return []
+    const bounds = ctx.getActiveModelBounds()
+    if (!bounds) return []
+    const scratch = new THREE.Vector3()
+    const toNormalized = (wx: number, wz: number): { x: number; y: number } => {
+      const local = geoRoot!.worldToLocal(scratch.set(wx, 0, wz))
+      return { x: local.x, y: local.y }
+    }
+    const marginN = DEFAULT_MARGIN_M * metresToNormalized(placement.lat)
+    if (projectedFootprints && projectedFootprints.length > 0) {
+      const rings = projectedFootprints.flatMap((pf) => footprintToMap(
+        pf.footprint, bounds, withOrigin(toNormalized, pf.originX, pf.originZ), facilityKind, marginN,
+      ).rings4326).filter((r) => r.length >= 3)
+      if (rings.length > 0) return rings
+    }
+    return footprintToMap(null, bounds, toNormalized, facilityKind, marginN).rings4326
   }
 
   /** Per model, its projected plan (re-centred frame + origin), once computed. */
@@ -1922,6 +1944,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     refreshModelFootprints() {
       return computeModelFootprints()
+    },
+
+    getModelFootprint4326() {
+      return modelPlanRings4326()
     },
 
     async getOsmContext() {

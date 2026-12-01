@@ -58,7 +58,7 @@ export function gswProvenance(now: Date, zoom: number): Provenance {
       'Surface water seen by satellite, not flood hazard',
       'Occurrence read back from a colour ramp (±2 %)',
     ],
-    label: 'official',
+    label: 'observed',
   }
 }
 

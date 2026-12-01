@@ -496,6 +496,7 @@
     },
     "label": {
       "official": "Oficial",
+      "observed": "Observado",
       "dem-derived": "Derivado do MDT",
       "simulated": "Simulado"
     },
@@ -509,5 +510,33 @@
       "timeout": "{{source}} demorou demasiado; o relevo não foi regenerado."
     },
     "coverageShare": "{{area}} % da área, {{building}} % do edifício"
+  },
+  "floodOfficial": {
+    "title": "Zonas inundáveis oficiais",
+    "official": "Oficial",
+    "observed": "Observado",
+    "loading": "A consultar o SNCZI…",
+    "unavailable": "Sem dados oficiais: o serviço SNCZI não respondeu.",
+    "noData": "Sem dados oficiais para este local.",
+    "period": "Período de retorno",
+    "building": "Edifício",
+    "plot": "Lote",
+    "depth": "Altura máx.",
+    "noAnswer": "sem resposta",
+    "outside": "fora da zona",
+    "retrieved": "consultado",
+    "method": "grelha",
+    "gsw": "Água superficial observada 1984–2021: máx. {{max}} %, média {{mean}} % (não é perigosidade de cheia)",
+    "gswNoData": "Água superficial (JRC): sem dados",
+    "run": "Verificar zonas inundáveis",
+    "rerun": "Verificar novamente",
+    "needsPlacement": "Coloque o modelo no mapa para verificar as zonas inundáveis oficiais.",
+    "noPlan": "Ainda não há planta do modelo para verificar.",
+    "periods": {
+      "T10": "T10 (10 anos)",
+      "T100": "T100 (100 anos)",
+      "T500": "T500 (500 anos)",
+      "MarinaT100": "Marinha T100"
+    }
   }
 }

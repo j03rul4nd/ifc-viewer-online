@@ -3,7 +3,8 @@
 // with hit, area in the footprint (m², %), area in the plot and max sampled
 // depth, plus JRC surface-water occurrence. Badged "official" with source,
 // date and licence. The simulated flood (features/flood) is a separate tool and
-// is never drawn here. Not mounted yet (wiring is a follow-up). FREE.
+// is never drawn here. JRC water is badged "observed" (D-343c). Mounted by
+// sections/FloodOfficialSection. FREE.
 
 import { useTranslation } from 'react-i18next'
 import type { FloodOfficialResult, FloodPeriod } from '../../lib/geo/flood-official/snczi'
@@ -15,7 +16,7 @@ export interface FloodOfficialPanelProps {
   loading?: boolean
 }
 
-const PERIOD_LABEL: Record<FloodPeriod, string> = {
+const PERIOD_DEFAULT: Record<FloodPeriod, string> = {
   T10: 'T10 (10 yr)', T100: 'T100 (100 yr)', T500: 'T500 (500 yr)', MarinaT100: 'Marine T100',
 }
 
@@ -55,13 +56,13 @@ export function FloodOfficialPanel({ result, gsw, loading }: FloodOfficialPanelP
           <tbody>
             {result.rows.map((r) => (
               <tr key={r.period} data-testid={`flood-row-${r.period}`} data-hit={String(r.hit)}>
-                <td>{PERIOD_LABEL[r.period]}</td>
-                <td>
+                <td>{tt(`periods.${r.period}`, PERIOD_DEFAULT[r.period])}</td>
+                <td className="whitespace-nowrap">
                   {r.hit === null ? tt('noAnswer', 'no answer')
                     : r.hit ? `${fmtM2(r.areaM2)} · ${fmtPct(r.pctFootprint)}`
                     : tt('outside', 'outside zone')}
                 </td>
-                <td>{r.hit === null ? '—' : `${fmtM2(r.plotAreaM2)} · ${fmtPct(r.plotPct)}`}</td>
+                <td className="whitespace-nowrap">{r.hit === null ? '—' : `${fmtM2(r.plotAreaM2)} · ${fmtPct(r.plotPct)}`}</td>
                 <td>{r.maxDepthM !== undefined ? `${r.maxDepthM.toFixed(2)} m` : '—'}</td>
               </tr>
             ))}
@@ -81,7 +82,12 @@ export function FloodOfficialPanel({ result, gsw, loading }: FloodOfficialPanelP
               max: Math.round(gsw.maxPct ?? 0), mean: Math.round(gsw.meanPct ?? 0),
             })
             : tt('gswNoData', 'Surface water (JRC): no data')}
-          <span className="block text-[10px] text-[var(--text-muted,#8a93a0)]">{gsw.provenance.attribution}</span>
+          <span className="block text-[10px] text-[var(--text-muted,#8a93a0)]">
+            <span className="mr-1 px-1 rounded border" data-testid="flood-official-gsw-badge" data-label={gsw.provenance.label}>
+              {tt('observed', 'Observed')}
+            </span>
+            {gsw.provenance.attribution}
+          </span>
         </p>
       )}
     </section>

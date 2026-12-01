@@ -496,6 +496,7 @@
     },
     "label": {
       "official": "公式",
+      "observed": "観測",
       "dem-derived": "DEM 由来",
       "simulated": "シミュレーション"
     },
@@ -509,5 +510,33 @@
       "timeout": "{{source}} の処理に時間がかかりすぎたため、地形は再作成されませんでした。"
     },
     "coverageShare": "範囲の {{area}}%、建物の {{building}}%"
+  },
+  "floodOfficial": {
+    "title": "公式浸水想定区域",
+    "official": "公式",
+    "observed": "観測",
+    "loading": "SNCZI に照会中…",
+    "unavailable": "公式データなし: SNCZI サービスが応答しませんでした。",
+    "noData": "この地点の公式データはありません。",
+    "period": "再現期間",
+    "building": "建物",
+    "plot": "敷地",
+    "depth": "最大浸水深",
+    "noAnswer": "応答なし",
+    "outside": "区域外",
+    "retrieved": "取得",
+    "method": "グリッド",
+    "gsw": "1984–2021年に観測された地表水: 最大 {{max}} %、平均 {{mean}} %(洪水ハザードではありません)",
+    "gswNoData": "地表水 (JRC): データなし",
+    "run": "浸水区域を確認",
+    "rerun": "再確認",
+    "needsPlacement": "公式浸水区域を確認するには、モデルを地図上に配置してください。",
+    "noPlan": "確認するモデルの平面がまだありません。",
+    "periods": {
+      "T10": "T10(10年)",
+      "T100": "T100(100年)",
+      "T500": "T500(500年)",
+      "MarinaT100": "海岸 T100"
+    }
   }
 }

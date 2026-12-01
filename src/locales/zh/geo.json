@@ -496,6 +496,7 @@
     },
     "label": {
       "official": "官方",
+      "observed": "观测",
       "dem-derived": "DEM 推导",
       "simulated": "模拟"
     },
@@ -509,5 +510,33 @@
       "timeout": "{{source}} 耗时过长；地形未重建。"
     },
     "coverageShare": "区域 {{area}}%，建筑 {{building}}%"
+  },
+  "floodOfficial": {
+    "title": "官方洪水淹没区",
+    "official": "官方",
+    "observed": "观测",
+    "loading": "正在查询 SNCZI…",
+    "unavailable": "无官方数据:SNCZI 服务未响应。",
+    "noData": "该地点无官方数据。",
+    "period": "重现期",
+    "building": "建筑",
+    "plot": "地块",
+    "depth": "最大水深",
+    "noAnswer": "无响应",
+    "outside": "区外",
+    "retrieved": "获取于",
+    "method": "网格",
+    "gsw": "1984–2021 年观测到的地表水:最大 {{max}} %,平均 {{mean}} %(并非洪水风险)",
+    "gswNoData": "地表水 (JRC):无数据",
+    "run": "检查洪水区",
+    "rerun": "重新检查",
+    "needsPlacement": "将模型放置在地图上以检查官方洪水区。",
+    "noPlan": "尚无可检查的模型平面。",
+    "periods": {
+      "T10": "T10(10 年)",
+      "T100": "T100(100 年)",
+      "T500": "T500(500 年)",
+      "MarinaT100": "海岸 T100"
+    }
   }
 }

@@ -496,6 +496,7 @@
     },
     "label": {
       "official": "Amtlich",
+      "observed": "Beobachtet",
       "dem-derived": "Aus DGM abgeleitet",
       "simulated": "Simuliert"
     },
@@ -509,5 +510,33 @@
       "timeout": "{{source}} hat zu lange gedauert; das Relief wurde nicht neu erstellt."
     },
     "coverageShare": "{{area}} % der Fläche, {{building}} % des Gebäudes"
+  },
+  "floodOfficial": {
+    "title": "Amtliche Überschwemmungsgebiete",
+    "official": "Amtlich",
+    "observed": "Beobachtet",
+    "loading": "SNCZI wird abgefragt…",
+    "unavailable": "Keine amtlichen Daten: Der SNCZI-Dienst hat nicht geantwortet.",
+    "noData": "Keine amtlichen Daten für diesen Standort.",
+    "period": "Wiederkehrperiode",
+    "building": "Gebäude",
+    "plot": "Grundstück",
+    "depth": "Max. Tiefe",
+    "noAnswer": "keine Antwort",
+    "outside": "außerhalb der Zone",
+    "retrieved": "abgerufen",
+    "method": "Raster",
+    "gsw": "Oberflächenwasser 1984–2021 beobachtet: max. {{max}} %, Mittel {{mean}} % (keine Hochwassergefahr)",
+    "gswNoData": "Oberflächenwasser (JRC): keine Daten",
+    "run": "Überschwemmungsgebiete prüfen",
+    "rerun": "Erneut prüfen",
+    "needsPlacement": "Platzieren Sie das Modell auf der Karte, um amtliche Überschwemmungsgebiete zu prüfen.",
+    "noPlan": "Noch kein Modellgrundriss zum Prüfen.",
+    "periods": {
+      "T10": "T10 (10 J.)",
+      "T100": "T100 (100 J.)",
+      "T500": "T500 (500 J.)",
+      "MarinaT100": "Küste T100"
+    }
   }
 }

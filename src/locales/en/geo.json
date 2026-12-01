@@ -495,6 +495,7 @@
     },
     "label": {
       "official": "Official",
+      "observed": "Observed",
       "dem-derived": "DEM-derived",
       "simulated": "Simulated"
     },
@@ -508,5 +509,33 @@
       "timeout": "{{source}} took too long; the relief was not rebuilt."
     },
     "coverageShare": "{{area}}% of the area, {{building}}% of the building"
+  },
+  "floodOfficial": {
+    "title": "Official flood zones",
+    "official": "Official",
+    "observed": "Observed",
+    "loading": "Querying SNCZI…",
+    "unavailable": "No official data: the SNCZI service did not answer.",
+    "noData": "No official data for this site.",
+    "period": "Return period",
+    "building": "Building",
+    "plot": "Plot",
+    "depth": "Max depth",
+    "noAnswer": "no answer",
+    "outside": "outside zone",
+    "retrieved": "retrieved",
+    "method": "grid",
+    "gsw": "Surface water seen 1984–2021: max {{max}} %, mean {{mean}} % (not flood hazard)",
+    "gswNoData": "Surface water (JRC): no data",
+    "run": "Check flood zones",
+    "rerun": "Check again",
+    "needsPlacement": "Place the model on the map to check official flood zones.",
+    "noPlan": "No model plan to check yet.",
+    "periods": {
+      "T10": "T10 (10 yr)",
+      "T100": "T100 (100 yr)",
+      "T500": "T500 (500 yr)",
+      "MarinaT100": "Marine T100"
+    }
   }
 }

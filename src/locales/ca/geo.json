@@ -496,6 +496,7 @@
     },
     "label": {
       "official": "Oficial",
+      "observed": "Observat",
       "dem-derived": "Derivat del MDT",
       "simulated": "Simulat"
     },
@@ -509,5 +510,33 @@
       "timeout": "{{source}} ha trigat massa; el relleu no s’ha regenerat."
     },
     "coverageShare": "{{area}} % de l’àrea, {{building}} % de l’edifici"
+  },
+  "floodOfficial": {
+    "title": "Zones inundables oficials",
+    "official": "Oficial",
+    "observed": "Observat",
+    "loading": "Consultant SNCZI…",
+    "unavailable": "Sense dades oficials: el servei SNCZI no ha respost.",
+    "noData": "Sense dades oficials per a aquest emplaçament.",
+    "period": "Període de retorn",
+    "building": "Edifici",
+    "plot": "Parcel·la",
+    "depth": "Calat màx.",
+    "noAnswer": "sense resposta",
+    "outside": "fora de zona",
+    "retrieved": "consultat",
+    "method": "malla",
+    "gsw": "Aigua superficial vista 1984–2021: màx. {{max}} %, mitjana {{mean}} % (no és perillositat d'inundació)",
+    "gswNoData": "Aigua superficial (JRC): sense dades",
+    "run": "Consultar zones inundables",
+    "rerun": "Tornar a consultar",
+    "needsPlacement": "Situa el model al mapa per consultar les zones inundables oficials.",
+    "noPlan": "Encara no hi ha planta del model per consultar.",
+    "periods": {
+      "T10": "T10 (10 anys)",
+      "T100": "T100 (100 anys)",
+      "T500": "T500 (500 anys)",
+      "MarinaT100": "Marina T100"
+    }
   }
 }

@@ -496,6 +496,7 @@
     },
     "label": {
       "official": "Ufficiale",
+      "observed": "Osservato",
       "dem-derived": "Derivato dal DTM",
       "simulated": "Simulato"
     },
@@ -509,5 +510,33 @@
       "timeout": "{{source}} ha impiegato troppo; il rilievo non è stato ricreato."
     },
     "coverageShare": "{{area}}% dell’area, {{building}}% dell’edificio"
+  },
+  "floodOfficial": {
+    "title": "Aree allagabili ufficiali",
+    "official": "Ufficiale",
+    "observed": "Osservato",
+    "loading": "Interrogazione SNCZI…",
+    "unavailable": "Nessun dato ufficiale: il servizio SNCZI non ha risposto.",
+    "noData": "Nessun dato ufficiale per questo sito.",
+    "period": "Tempo di ritorno",
+    "building": "Edificio",
+    "plot": "Lotto",
+    "depth": "Tirante max.",
+    "noAnswer": "nessuna risposta",
+    "outside": "fuori zona",
+    "retrieved": "consultato",
+    "method": "griglia",
+    "gsw": "Acqua superficiale osservata 1984–2021: max {{max}} %, media {{mean}} % (non è pericolosità idraulica)",
+    "gswNoData": "Acqua superficiale (JRC): nessun dato",
+    "run": "Verifica aree allagabili",
+    "rerun": "Verifica di nuovo",
+    "needsPlacement": "Posiziona il modello sulla mappa per verificare le aree allagabili ufficiali.",
+    "noPlan": "Ancora nessuna pianta del modello da verificare.",
+    "periods": {
+      "T10": "T10 (10 anni)",
+      "T100": "T100 (100 anni)",
+      "T500": "T500 (500 anni)",
+      "MarinaT100": "Marina T100"
+    }
   }
 }

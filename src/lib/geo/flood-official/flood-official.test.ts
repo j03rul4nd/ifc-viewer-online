@@ -178,5 +178,6 @@ describe('JRC GSW occurrence', () => {
     expect(r.samples).toBeGreaterThan(10)
     expect(r.maxPct!).toBeGreaterThanOrEqual(r.meanPct!)
     expect(r.provenance.limitations[0]).toMatch(/not flood hazard/)
+    expect(r.provenance.label).toBe('observed')
   })
 })

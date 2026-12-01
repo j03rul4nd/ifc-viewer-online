@@ -496,6 +496,7 @@
     },
     "label": {
       "official": "Officiel",
+      "observed": "Observé",
       "dem-derived": "Dérivé du MNT",
       "simulated": "Simulé"
     },
@@ -509,5 +510,33 @@
       "timeout": "{{source}} a pris trop de temps ; le relief n’a pas été reconstruit."
     },
     "coverageShare": "{{area}} % de la zone, {{building}} % du bâtiment"
+  },
+  "floodOfficial": {
+    "title": "Zones inondables officielles",
+    "official": "Officiel",
+    "observed": "Observé",
+    "loading": "Interrogation du SNCZI…",
+    "unavailable": "Pas de données officielles : le service SNCZI n'a pas répondu.",
+    "noData": "Pas de données officielles pour ce site.",
+    "period": "Période de retour",
+    "building": "Bâtiment",
+    "plot": "Parcelle",
+    "depth": "Hauteur max.",
+    "noAnswer": "pas de réponse",
+    "outside": "hors zone",
+    "retrieved": "consulté",
+    "method": "grille",
+    "gsw": "Eau de surface observée 1984–2021 : max {{max}} %, moyenne {{mean}} % (pas un aléa inondation)",
+    "gswNoData": "Eau de surface (JRC) : pas de données",
+    "run": "Vérifier les zones inondables",
+    "rerun": "Vérifier à nouveau",
+    "needsPlacement": "Placez le modèle sur la carte pour vérifier les zones inondables officielles.",
+    "noPlan": "Pas encore d'emprise du modèle à vérifier.",
+    "periods": {
+      "T10": "T10 (10 ans)",
+      "T100": "T100 (100 ans)",
+      "T500": "T500 (500 ans)",
+      "MarinaT100": "Marine T100"
+    }
   }
 }
