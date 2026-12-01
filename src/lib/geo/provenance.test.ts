@@ -27,7 +27,7 @@ describe('provenance table', () => {
 describe('classOfHeight', () => {
   it('covers every HeightSource', () => {
     const all: Record<HeightSource, string> = {
-      osm: 'observed', overture: 'observed', openmaptiles: 'observed',
+      osm: 'observed', overture: 'observed', openmaptiles: 'observed', catastro: 'attribute-derived',
       fabric: 'attribute-derived', rule: 'attribute-derived', prior: 'interpolated', default: 'procedural',
     }
     for (const [h, cls] of Object.entries(all)) expect(classOfHeight(h as HeightSource)).toBe(cls)

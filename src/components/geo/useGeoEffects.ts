@@ -150,9 +150,17 @@ export function useGeoEffects(
       api = geo
       const s = useGeoStore.getState()
       geo.setBudgetOverride(s.budgetLifted)
+      let creditedSources = -1
       geo.setSceneReportCallback((r) => {
         const st = useGeoStore.getState()
         st.setSceneReport(r)
+        // A late Catastro pass (T-355c) adds a source after the scene landed:
+        // the credits follow the table.
+        if (r.phase === 'ready') {
+          const n = geo.getProvenanceSources().length
+          if (creditedSources >= 0 && n !== creditedSources) void ctlRef.current.refreshAttributions()
+          creditedSources = n
+        }
         // A rebuild redraws the provenance map; the legend must follow it
         // instead of keeping the counts of the scene it replaced (T-359).
         if (r.phase === 'ready' && st.provenanceOverlay) st.setProvenanceOverlay(true, geo.getProvenanceLegend())

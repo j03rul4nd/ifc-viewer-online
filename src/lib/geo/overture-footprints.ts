@@ -225,13 +225,37 @@ export function clearsModelPlan(
   project: (p: { lat: number; lon: number }) => { x: number; y: number },
 ): boolean {
   if (plan.length === 0) return true
-  for (const p of footprint.ring) {
-    const q = project(p)
+  const ring = footprint.ring.map(project)
+  for (const q of ring) {
     for (const poly of plan) {
       if (poly.length >= 3 && pointInPolygon(q, poly)) return false
     }
   }
+  // The other way round: a large footprint (a Catastro port shed, 2204301DF3820C)
+  // can swallow the whole plan with not one of its own vertices inside it.
+  if (ring.length < 3) return true
+  for (const poly of plan) {
+    if (poly.length < 3) continue
+    for (const v of poly) if (pointInPolygon(v, ring)) return false
+    if (edgesCross(ring, poly)) return false
+  }
   return true
+}
+
+/** Does any edge of `a` properly cross any edge of `b`? */
+function edgesCross(
+  a: ReadonlyArray<{ x: number; y: number }>, b: ReadonlyArray<{ x: number; y: number }>,
+): boolean {
+  const orient = (p: { x: number; y: number }, q: { x: number; y: number }, r: { x: number; y: number }) =>
+    Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x))
+  for (let i = 0, j = a.length - 1; i < a.length; j = i++) {
+    for (let k = 0, l = b.length - 1; k < b.length; l = k++) {
+      const o1 = orient(a[j], a[i], b[l]); const o2 = orient(a[j], a[i], b[k])
+      const o3 = orient(b[l], b[k], a[j]); const o4 = orient(b[l], b[k], a[i])
+      if (o1 * o2 < 0 && o3 * o4 < 0) return true
+    }
+  }
+  return false
 }
 
 /** Ray casting, kept local so this module depends on nothing but numbers. */

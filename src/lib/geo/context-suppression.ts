@@ -342,6 +342,11 @@ export function facilityKindFromTree(
   return 'unknown'
 }
 
+/** A building the worker added from Catastro or Overture, not mapped in OSM. */
+export function isAddedFootprint(id: string | undefined): boolean {
+  return !!id && (id.startsWith('wcat-') || id.startsWith('wovt-'))
+}
+
 /** Point-in-polygon, ray casting. Boundary counts as inside often enough. */
 export function pointInPolygon(
   p: { x: number; y: number }, poly: ReadonlyArray<{ x: number; y: number }>,
@@ -455,6 +460,16 @@ export function createSuppressor(
       // outline; the ones at the feet of its raking legs only straddle the
       // model's edge, and left standing they drew a grey second tower round it.
       if (!dwarfed && feature.isBuildingPart && inside > 0) return false
+
+      // A footprint we ADDED from a non-OSM feed (Catastro-only `wcat-`,
+      // Overture `wovt-`) is never a district that merely holds the model: any
+      // overlap means it is the model's plot drawn by someone else, so the IFC
+      // replaces it whatever its size. Measured: a 196-vertex Catastro port
+      // shed covering the whole pier and Hotel Vela with it.
+      if (feature.kind === 'building' && isAddedFootprint(feature.id) && projected.length >= 3) {
+        if (inside > 0) return false
+        if (f.poly.some((v) => pointInPolygon(v, projected))) return false
+      }
 
       // Both remaining directions need the areas, and both refuse to touch a
       // polygon far larger than the model — see CONTAINMENT_AREA_RATIO.

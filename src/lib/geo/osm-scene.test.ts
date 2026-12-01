@@ -1398,7 +1398,22 @@ describe('trees grown from greenery polygons', () => {
     const both = buildTreeLayer([mapped, wood('w1')], OPTS)!
     const grownOnly = buildTreeLayer([wood('w1')], OPTS)!
     expect(meshes(both.object).length).toBe(meshes(grownOnly.object).length)
-    expect(both.count).toBe(grownOnly.count + 1)
+    // F5: the mapped tree is real, so the seeder grows nothing inside its
+    // clearance — the canopy loses the grown tree(s) standing on it.
+    expect(both.count).toBeLessThanOrEqual(grownOnly.count + 1)
+    expect(both.count).toBeGreaterThan(grownOnly.count - 3)
+  })
+
+  it('grows nothing on top of a real tree (F5)', () => {
+    // A dense grid of real trees across the wood leaves the seeder nowhere to plant.
+    const grownOnly = buildTreeLayer([wood('w1')], OPTS)!
+    const real: OsmFeature[] = []
+    for (let i = 0; i < 60; i++) for (let j = 0; j < 60; j++) {
+      const t = tree(`r${i}_${j}`)
+      real.push({ ...t, point: { lat: t.point!.lat + (i - 30) * 3 / 111_320, lon: t.point!.lon + (j - 30) * 3 / 83_000 } })
+    }
+    const both = buildTreeLayer([...real, wood('w1')], OPTS)!
+    expect(both.count - real.length).toBeLessThan(grownOnly.count)
   })
 
   it('is deterministic — the same site grows the same forest', () => {

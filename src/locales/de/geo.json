@@ -197,7 +197,9 @@
     },
     "mapStyle": "Kartenstil",
     "buildingsFallback": "OpenStreetMap-Server ausgelastet — aus Kartenkacheln erstellt, weniger Details",
-    "vector": "Vektor"
+    "vector": "Vektor",
+    "hybridNeedsTerrain": "Das scharfe Orthofoto am Modell liegt auf dem 3D-Gelände. Ohne Gelände siehst du nur das gröbere Foto der Karte.",
+    "hybridTerrainOn": "3D-Gelände einschalten"
   },
   "placement": {
     "title": "Placement",
@@ -283,7 +285,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Datentreue",
+      "fast": {
+        "name": "Schnell",
+        "desc": "Das Minimum: nur OpenStreetMap. Am besten auf Smartphones."
+      },
+      "balanced": {
+        "name": "Ausgewogen",
+        "desc": "Ergänzt Catastro-Gebäude und das nahe Orthofoto."
+      },
+      "high": {
+        "name": "Hohe Treue",
+        "desc": "Alles: Baumkataster Barcelona, schärfstes Orthofoto, größerer Catastro-Bereich."
+      },
+      "offline": {
+        "name": "Offline",
+        "desc": "Nur, was auf diesem Gerät bereits zwischengespeichert ist. Keine neuen Anfragen."
+      },
+      "forced": "Dieses Gerät hat wenig Speicher, daher wird Schnell verwendet, damit die Seite nicht neu lädt.",
+      "budget": "≈{{dl}} / {{dlMax}} MB Download · ≈{{mem}} / {{memMax}} MB Speicher · Ziel {{fps}} fps (geschätzt)",
+      "skipped": "Ausgelassen: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Catastro-Gebäude",
+        "ortho": "Nahes Orthofoto",
+        "bcnTrees": "Baumkataster Barcelona",
+        "provenance": "Herkunftskarte"
+      },
+      "reason": {
+        "profile": "nicht in diesem Profil",
+        "budget": "über dem Budget des Profils",
+        "offline": "braucht das Netz",
+        "coverage": "keine Daten an diesem Standort",
+        "device": "aus, um den Speicher dieses Geräts zu schonen",
+        "needsHybridTerrain": "braucht die Hybrid-Grundkarte mit eingeschaltetem 3D-Gelände",
+        "timeout": "der Dienst hat nicht rechtzeitig geantwortet",
+        "error": "der Dienst ist fehlgeschlagen",
+        "empty": "der Dienst hat hier keine Daten",
+        "noCacheSource": "auf diesem Gerät nicht zwischengespeichert"
+      },
+      "noCache": "Keine zwischengespeicherten Daten für {{count}} Kartenkacheln: sie bleiben offline leer.",
+      "peak": "Spitze während das Baumkataster lädt: etwa {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} ist nicht angekommen — {{reason}}",
+      "sourcePending": "{{layer}} wird noch geladen…",
+      "heap": "Gesamte Seite ≈{{heap}} MB (Viewer, Modell und Umgebung), in der Spitze bis ≈{{peak}} MB"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

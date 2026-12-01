@@ -16,6 +16,7 @@ import { getMapStyle, type MapStyleId } from './map-styles'
 import { paintTile, toPaintTile, type PaintTile } from './vector-painter'
 import { loadTileJson } from './tilejson'
 import { contentFrameFor } from './tile-frame'
+import { gatedFetch } from '../net-gate'
 export { contentFrameFor } from './tile-frame'
 
 const CACHE_TILES = 48
@@ -40,7 +41,7 @@ export function createVectorGridLayer(opts: VectorGridOptions): L.GridLayer {
     template ??= loadTileJson(opts.tileJsonUrl).then((tj) => tj.tiles[0])
     const p = (async () => {
       const url = (await template!).replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y))
-      const res = await fetch(url)
+      const res = await gatedFetch(url)
       if (!res.ok) return null
       const [{ VectorTile }, { default: Pbf }] = await Promise.all([import('@mapbox/vector-tile'), import('pbf')])
       const vt = new VectorTile(new Pbf(await res.arrayBuffer()))

@@ -196,7 +196,9 @@
     },
     "mapStyle": "Map style",
     "buildingsFallback": "OpenStreetMap server busy — built from map tiles, fewer details",
-    "vector": "Vector"
+    "vector": "Vector",
+    "hybridNeedsTerrain": "The sharp orthophoto near the model is draped on the 3D terrain. With the terrain off you see the map's coarse photo only.",
+    "hybridTerrainOn": "Turn on 3D terrain"
   },
   "placement": {
     "title": "Placement",
@@ -282,7 +284,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Data fidelity",
+      "fast": {
+        "name": "Fast",
+        "desc": "The minimum: OpenStreetMap only. Best on phones."
+      },
+      "balanced": {
+        "name": "Balanced",
+        "desc": "Adds Catastro buildings and the close-up orthophoto."
+      },
+      "high": {
+        "name": "High fidelity",
+        "desc": "Everything: Barcelona tree inventory, sharpest orthophoto, wider Catastro."
+      },
+      "offline": {
+        "name": "Offline",
+        "desc": "Only what is already cached on this device. No new requests."
+      },
+      "forced": "This device has little memory, so Fast is used to keep the page from reloading.",
+      "budget": "≈{{dl}} / {{dlMax}} MB download · ≈{{mem}} / {{memMax}} MB memory · target {{fps}} fps (estimated)",
+      "skipped": "Left out: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Catastro buildings",
+        "ortho": "Close-up orthophoto",
+        "bcnTrees": "Barcelona tree inventory",
+        "provenance": "Provenance map"
+      },
+      "reason": {
+        "profile": "not in this profile",
+        "budget": "over this profile's budget",
+        "offline": "needs the network",
+        "coverage": "no data at this site",
+        "device": "kept off to protect this device's memory",
+        "needsHybridTerrain": "needs the Hybrid basemap with 3D terrain on",
+        "timeout": "the service did not answer in time",
+        "error": "the service failed",
+        "empty": "the service has no data here",
+        "noCacheSource": "not cached on this device"
+      },
+      "noCache": "No cached data for {{count}} map tiles: they stay blank while offline.",
+      "peak": "Peak while the tree inventory downloads: about {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} did not arrive — {{reason}}",
+      "sourcePending": "{{layer}} is still on its way…",
+      "heap": "Whole page ≈{{heap}} MB (viewer, model and surroundings), up to ≈{{peak}} MB at peak"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

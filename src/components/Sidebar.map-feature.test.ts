@@ -83,3 +83,22 @@ describe('tree header (T-354k)', () => {
     }
   })
 })
+
+describe('Barcelona tree inventory origin (T-358d)', () => {
+  it('a bcn-arbrat tree shows the Ajuntament id row and footer, not OSM', async () => {
+    const src: ProvenanceSource[] = [{ id: 'bcn-arbrat', label: 'Ajuntament de Barcelona — street-tree inventory', licence: 'CC BY 4.0', attribution: 'Ajuntament de Barcelona', retrievedAt: '2026-11-26T10:00:00Z', method: 'Open data' }]
+    const p = resolveFeatureProvenance({ kind: 'tree', height: H, prov: { s: 0, cls: 'observed' } }, src)!
+    const html = await render('es', { kind: 'map-feature', id: 'bcn/0109452AR', featureKind: 'tree', provenance: p })
+    expect(html).toContain(es.inspector.map.bcnId)
+    expect(html).toContain('Ajuntament de Barcelona')
+    expect(html).not.toContain(es.inspector.map.osmId)
+    expect(html).not.toContain(es.inspector.map.contextNote)
+  })
+  it('every locale has the bcn keys', async () => {
+    for (const l of ['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh']) {
+      const j = (await import(`../locales/${l}/sidebar.json`)).default
+      expect(j.inspector.map.bcnId).toBeTruthy()
+      expect(j.inspector.map.contextNoteBcn).toBeTruthy()
+    }
+  })
+})

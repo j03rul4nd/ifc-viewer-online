@@ -245,6 +245,45 @@ export function* keepOutSteps(
   }
 }
 
+/**
+ * Radius around a REAL tree (OSM `natural=tree`, Barcelona inventory) where
+ * the seeder plants nothing: about one street-tree crown. A grown tree inside
+ * a surveyed one's crown is a second tree invented on top of a real one.
+ */
+export const REAL_TREE_CLEARANCE_M = 4
+
+/** "Is a real tree within `radiusM`?" — grid-hashed points, metres in. Pure. */
+export function buildPointKeepOut(
+  points: ReadonlyArray<Vec2>,
+  radiusM = REAL_TREE_CLEARANCE_M,
+): (x: number, y: number) => boolean {
+  if (points.length === 0 || radiusM <= 0) return () => false
+  const cell = radiusM
+  const grid = new Map<number, Map<number, Vec2[]>>()
+  for (const p of points) {
+    const cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell)
+    let col = grid.get(cx)
+    if (!col) { col = new Map(); grid.set(cx, col) }
+    const b = col.get(cy)
+    if (b) b.push(p); else col.set(cy, [p])
+  }
+  const r2 = radiusM * radiusM
+  return (x: number, y: number): boolean => {
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell)
+    for (let dx = -1; dx <= 1; dx++) {
+      const col = grid.get(cx + dx)
+      if (!col) continue
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const p of col.get(cy + dy) ?? []) {
+          const ex = p.x - x, ey = p.y - y
+          if (ex * ex + ey * ey <= r2) return true
+        }
+      }
+    }
+    return false
+  }
+}
+
 // ── Budget ─────────────────────────────────────────────────────────────────────
 
 /**

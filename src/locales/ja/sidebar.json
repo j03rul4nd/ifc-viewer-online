@@ -152,6 +152,10 @@
       "contextNote": "周辺は OpenStreetMap のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
       "overtureId": "Overture ID",
       "contextNoteOverture": "周辺は Overture Maps のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
+      "catastroId": "Catastro 参照番号",
+      "contextNoteCatastro": "周辺はスペイン土地台帳（Catastro）のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
+      "bcnId": "バルセロナ市の参照番号",
+      "contextNoteBcn": "周辺はバルセロナ市の街路樹台帳のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
       "seededId": "ID",
       "contextNoteSeeded": "シーンを補うためにビューアーが生成したものです。データではなく、あなたのモデルの一部でもありません。検証も書き出しもされません。"
     }
