@@ -245,7 +245,8 @@ export class IgnWcsProvider implements ElevationProvider {
     const raster = await readWindow(tiff, q.bbox, q.resolutionM, req.signal)
     const { nx, ny, cellM } = gridSize(req.bbox4326, Math.max(req.targetCellM, q.resolutionM))
     const heights = resampleToGrid(raster, req.bbox4326, nx, ny, projectorFor(raster.epsg ?? q.epsg))
-    if (nanShare(heights) > 0.5) throw new Error('elevation: IGN MDT has no data for most of this area (outside Spain?)')
+    // Partial coverage (coast, border) is merged by the caller; only an empty answer is an error.
+    if (nanShare(heights) >= 0.999) throw new Error('elevation: IGN MDT has no data for this area (outside Spain?)')
     return {
       heights, nx, ny, bbox4326: req.bbox4326, cellM, nodata: NaN,
       provenance: provenanceOf(this.meta, io, 'WCS 2.0.1 GetCoverage, bilinear resample', q.resolutionM, {

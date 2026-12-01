@@ -479,7 +479,6 @@
     "outOfCoverage": "Hier nicht verfügbar",
     "coverageGlobal": "Global",
     "asSupplied": "laut Datei",
-    "fellBack": "Stattdessen aus {{source}} erstellt: Die gewählte Quelle hat hier keine Daten.",
     "field": {
       "resolution": "Auflösung",
       "coverage": "Abdeckung",
@@ -501,6 +500,14 @@
       "simulated": "Simuliert"
     },
     "auto": "Automatisch: {{source}}",
-    "loading": "{{source}} wird geladen…"
+    "loading": "{{source}} wird geladen…",
+    "reason": {
+      "noCover": "{{source}} deckt das Modell hier nicht ab; erstellt aus {{used}}.",
+      "nodata": "{{source}} hat unter dem Modell keine Daten; erstellt aus {{used}}.",
+      "fetch": "{{source}} konnte nicht gelesen werden (Netzwerk- oder Dateifehler); erstellt aus {{used}}.",
+      "unavailable": "{{source}} ist nicht verfügbar; erstellt aus {{used}}.",
+      "timeout": "{{source}} hat zu lange gedauert; das Relief wurde nicht neu erstellt."
+    },
+    "coverageShare": "{{area}} % der Fläche, {{building}} % des Gebäudes"
   }
 }

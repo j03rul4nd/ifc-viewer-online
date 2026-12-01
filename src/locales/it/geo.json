@@ -479,7 +479,6 @@
     "outOfCoverage": "Non disponibile qui",
     "coverageGlobal": "Globale",
     "asSupplied": "come da file",
-    "fellBack": "Creato con {{source}}: la fonte scelta non ha dati qui.",
     "field": {
       "resolution": "Risoluzione",
       "coverage": "Copertura",
@@ -501,6 +500,14 @@
       "simulated": "Simulato"
     },
     "auto": "Automatico: {{source}}",
-    "loading": "Caricamento di {{source}}…"
+    "loading": "Caricamento di {{source}}…",
+    "reason": {
+      "noCover": "{{source}} non copre il modello qui; creato con {{used}}.",
+      "nodata": "{{source}} non ha dati sotto il modello; creato con {{used}}.",
+      "fetch": "Impossibile leggere {{source}} (errore di rete o di file); creato con {{used}}.",
+      "unavailable": "{{source}} non è disponibile; creato con {{used}}.",
+      "timeout": "{{source}} ha impiegato troppo; il rilievo non è stato ricreato."
+    },
+    "coverageShare": "{{area}}% dell’area, {{building}}% dell’edificio"
   }
 }

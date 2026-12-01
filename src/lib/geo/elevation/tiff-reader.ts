@@ -245,7 +245,10 @@ export function pickLevel(t: Tiff, bbox: CrsBbox, targetCellM: number): number {
   for (let i = 0; i < t.images.length; i++) if (t.images[i].px <= targetCellM * 1.0001) k = i
   for (; k < t.images.length; k++) {
     const [c0, r0, c1, r1] = pixelWindow(t, t.images[k], bbox)
-    if ((c1 - c0) * (r1 - r0) <= MAX_WINDOW_CELLS) return k
+    // A window wholly outside the raster has negative sides on BOTH axes, and
+    // their product is a large positive number: clamp, so "does not cover"
+    // is reported by readWindow instead of "too large".
+    if (Math.max(0, c1 - c0) * Math.max(0, r1 - r0) <= MAX_WINDOW_CELLS) return k
   }
   throw new Error('tiff: the area is too large to read (over 4096² cells even at the coarsest level)')
 }

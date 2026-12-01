@@ -251,6 +251,18 @@ describe('IGN MDT WCS', () => {
     expect(Math.abs(sum / 1600 - 651.98875)).toBeLessThanOrEqual(0.5)
   })
 
+  it('own GeoTIFF (EPSG:25830): its own bbox reads, a bbox elsewhere says "does not cover", not "too large"', async () => {
+    const user = new UserRasterProvider(new Blob([ign.slice()]))
+    const io: ElevIO = { fetch: async () => { throw new Error('no network') } }
+    // The fixture's own extent, x 440000–440200, y 4474000–4474200 (Madrid), inset.
+    const own = await user.fetchGrid({ bbox4326: [-3.7067, 40.4149, -3.7054, 40.4159], targetCellM: 5 }, io)
+    expect(own.provenance.crs).toBe(25830)
+    expect(Array.from(own.heights).filter(Number.isNaN).length / own.heights.length).toBeLessThan(0.2)
+    // Hotel Vela, Barcelona: a patch-sized bbox at the worker's pixel size.
+    await expect(user.fetchGrid({ bbox4326: [2.17, 41.355, 2.21, 41.385], targetCellM: 3.6 }, io))
+      .rejects.toThrow(/does not cover/)
+  })
+
   it('builds the T-342 URL format, _5 up to 2 km and _25 above', () => {
     const small = ignWcsRequest([-3.7, 40.41, -3.69, 40.42])
     expect(small.url).toMatch(/^https:\/\/servicios\.idee\.es\/wcs-inspire\/mdt\?SERVICE=WCS&VERSION=2\.0\.1&REQUEST=GetCoverage&COVERAGEID=Elevacion25830_5&SUBSET=x\(\d+,\d+\)&SUBSET=y\(\d+,\d+\)&FORMAT=image\/tiff$/)
