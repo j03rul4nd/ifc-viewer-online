@@ -479,7 +479,6 @@
     "outOfCoverage": "Hier nicht verfügbar",
     "coverageGlobal": "Global",
     "asSupplied": "laut Datei",
-    "fellBack": "Stattdessen aus {{source}} erstellt: Die gewählte Quelle hat hier keine Daten.",
     "field": {
       "resolution": "Auflösung",
       "coverage": "Abdeckung",
@@ -502,6 +501,12 @@
     },
     "auto": "Automatisch: {{source}}",
     "loading": "{{source}} wird geladen…",
-    "failed": "Das Relief aus {{source}} konnte nicht erstellt werden. Erneut versuchen oder eine andere Quelle wählen."
+    "reason": {
+      "noCover": "{{source}} deckt das Modell hier nicht ab; erstellt aus {{used}}.",
+      "nodata": "{{source}} hat unter dem Modell keine Daten; erstellt aus {{used}}.",
+      "fetch": "{{source}} konnte nicht gelesen werden (Netzwerk- oder Dateifehler); erstellt aus {{used}}.",
+      "unavailable": "{{source}} ist nicht verfügbar; erstellt aus {{used}}.",
+      "timeout": "{{source}} hat zu lange gedauert; das Relief wurde nicht neu erstellt."
+    }
   }
 }

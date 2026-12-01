@@ -134,7 +134,7 @@ function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null) {
   const [provenance, setProvenance] = useState<Provenance | null>(null)
   const [defaultSourceId, setDefaultSourceId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<false | 'timeout' | 'fetch'>(false)
   const run = useRef(0)
   useEffect(() => {
     const p = getGeo()
@@ -156,10 +156,10 @@ function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null) {
         if (id !== run.current) return
         setProvenance(geo.getTerrainProvenance?.() ?? null)
         setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)
-        setFailed(geo.getTerrainInfo()?.relief !== true)
+        setFailed(geo.getTerrainInfo()?.relief === true ? false : 'fetch')
       },
-      () => { if (id === run.current) setFailed(true) },
-    )).catch(() => { if (id === run.current) setFailed(true) })
+      (err: unknown) => { if (id === run.current) setFailed(err instanceof Error && err.message === 'timeout' ? 'timeout' : 'fetch') },
+    )).catch(() => { if (id === run.current) setFailed('fetch') })
       .finally(() => { if (timer) clearTimeout(timer); if (id === run.current) setLoading(false) })
   }
   return { ref, provenance, defaultSourceId, loading, failed, choose }

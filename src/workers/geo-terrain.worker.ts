@@ -47,6 +47,7 @@ import { paintTile, toPaintTile, type PaintTile } from '../lib/geo/basemap/vecto
 import { contentFrameFor } from '../lib/geo/basemap/tile-frame'
 import { providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/elevation/providers'
 import { TERRARIUM_SOURCE } from '../lib/geo/dem-sources'
+import { blendWithFill, coverageInDisc } from '../lib/geo/elevation/patch-merge'
 import type { Bbox4326, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
 
 const PATCH_TILES = 3
@@ -324,9 +325,6 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
 
 // ── Elevation provider (T-344b) ─────────────────────────────────────────────────
 
-/** Above this share of missing samples a provider is not trusted for the patch. */
-const PROVIDER_MAX_NODATA = 0.5
-
 const workerIO: ElevIO = {
   fetch: (input, init) => fetch(input, init),
   decodeImage: async (url, signal) => {
@@ -421,17 +419,17 @@ async function fillFromProvider(
     paidProxyUrl: typeof params.paidProxyUrl === 'string' ? params.paidProxyUrl : null,
     user: file ? new UserRasterProvider(file, metaOverrides) : null,
   })
-  const fallback = async (reason: string): Promise<{ provenance: Provenance; surface: SurfaceKind }> => {
+  const fallback = async (code: FallbackCode, reason: string): Promise<{ provenance: Provenance; surface: SurfaceKind }> => {
     console.warn(`[GeoTerrain] ${ref.id}: ${reason}; using Terrarium`)
     await blitTerrarium(unified, cx, cy, zoom)
-    return { provenance: terrariumProvenance(`${ref.id}: ${reason}`), surface: 'DSM' }
+    return { provenance: terrariumProvenance(`(${code}) ${ref.id}: ${reason}`), surface: 'DSM' }
   }
-  if (!provider) return fallback('provider not available')
+  if (!provider) return fallback('unavailable', 'provider not available')
   if (ref.id === TERRARIUM_SOURCE.id) {
     await blitTerrarium(unified, cx, cy, zoom)
     return { provenance: terrariumProvenance(null), surface: provider.meta.surface }
   }
-  if (!provider.covers(lat, lon)) return fallback('site outside its coverage')
+  if (!provider.covers(lat, lon)) return fallback('noCover', 'site outside its coverage')
   const n = 2 ** zoom
   const bbox: Bbox4326 = [tileLon(cx - 1, n), tileLat(cy + 2, n), tileLon(cx + 2, n), tileLat(cy - 1, n)]
   const pxM = (WEB_MERCATOR_WORLD_M * Math.cos((lat * Math.PI) / 180)) / (n * TERRAIN_TILE_DIM)
@@ -439,19 +437,39 @@ async function fillFromProvider(
   try {
     grid = await provider.fetchGrid({ bbox4326: bbox, targetCellM: pxM }, workerIO)
   } catch (err) {
-    return fallback(err instanceof Error ? err.message : String(err))
+    const msg = err instanceof Error ? err.message : String(err)
+    return fallback(/does not cover/i.test(msg) ? 'noCover' : /no data|nodata/i.test(msg) ? 'nodata' : 'fetch', msg)
   }
   const missing = resampleIntoPatch(unified, grid, cx, cy, zoom)
-  if (missing > PROVIDER_MAX_NODATA) return fallback(`${Math.round(missing * 100)}% nodata over the patch`)
+  // MERGE, not all-or-nothing: a user DEM or an IGN tile is often smaller
+  // than the patch. Only the model's own ground must be covered.
+  const footR = typeof params.footprintRadiusM === 'number' && params.footprintRadiusM > 0 ? params.footprintRadiusM : 50
+  const footCover = coverageInDisc(unified, PATCH_PX, (() => {
+    const t = latLonToTileFloat(lat, lon, zoom)
+    return { x: (t.fx - (cx - 1)) * TERRAIN_TILE_DIM, y: (t.fy - (cy - 1)) * TERRAIN_TILE_DIM }
+  })(), footR / pxM)
+  if (footCover < FOOTPRINT_MIN_COVER) {
+    return fallback(missing >= 0.999 ? 'noCover' : 'nodata', `${Math.round(footCover * 100)}% of the model footprint has data`)
+  }
   const provenance = grid.provenance
+  const cover = `${((1 - missing) * 100).toFixed(1)}% of the patch, ${(footCover * 100).toFixed(0)}% of the model footprint`
   if (missing > 0) {
     const fill = new Float32Array(unified.length)
     await blitTerrarium(fill, cx, cy, zoom)
-    for (let k = 0; k < unified.length; k++) if (Number.isNaN(unified[k])) unified[k] = fill[k]
-    provenance.limitations = [...provenance.limitations, `${(missing * 100).toFixed(1)}% of the patch filled from Terrarium`]
+    const offset = blendWithFill(unified, fill, PATCH_PX, Math.max(4, Math.round(BLEND_M / pxM)))
+    provenance.limitations = [...provenance.limitations,
+      `Coverage: ${cover}; Terrarium elsewhere (shifted ${offset.toFixed(1)} m to meet it, blended over ${BLEND_M} m)`]
+  } else {
+    provenance.limitations = [...provenance.limitations, `Coverage: ${cover}`]
   }
   return { provenance, surface: provider.meta.surface }
 }
+
+type FallbackCode = 'noCover' | 'nodata' | 'fetch' | 'unavailable'
+/** Share of the model footprint that must have source data, else fall back fully. */
+const FOOTPRINT_MIN_COVER = 0.9
+/** Width of the seam between the chosen source and the Terrarium fill, metres. */
+const BLEND_M = 100
 
 // ── Coarse city relief (WP2) ────────────────────────────────────────────────────
 

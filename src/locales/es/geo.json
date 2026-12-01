@@ -478,7 +478,6 @@
     "outOfCoverage": "Sin cobertura aquí",
     "coverageGlobal": "Global",
     "asSupplied": "según el archivo",
-    "fellBack": "Generado con {{source}}: la fuente elegida no tenía datos aquí.",
     "field": {
       "resolution": "Resolución",
       "coverage": "Cobertura",
@@ -501,6 +500,12 @@
     },
     "auto": "Automático: {{source}}",
     "loading": "Cargando {{source}}…",
-    "failed": "No se pudo generar el relieve con {{source}}. Vuelve a intentarlo o elige otra fuente."
+    "reason": {
+      "noCover": "{{source}} no cubre el modelo aquí; generado con {{used}}.",
+      "nodata": "{{source}} no tiene datos bajo el modelo; generado con {{used}}.",
+      "fetch": "No se pudo leer {{source}} (error de red o de archivo); generado con {{used}}.",
+      "unavailable": "{{source}} no está disponible; generado con {{used}}.",
+      "timeout": "{{source}} tardó demasiado; el relieve no se regeneró."
+    }
   }
 }

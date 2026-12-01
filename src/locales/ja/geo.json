@@ -479,7 +479,6 @@
     "outOfCoverage": "この地域は対象外",
     "coverageGlobal": "全世界",
     "asSupplied": "ファイルの記載どおり",
-    "fellBack": "{{source}} で作成しました：選択したソースにはこの地点のデータがありません。",
     "field": {
       "resolution": "解像度",
       "coverage": "範囲",
@@ -502,6 +501,12 @@
     },
     "auto": "自動：{{source}}",
     "loading": "{{source}} を読み込み中…",
-    "failed": "{{source}} から地形を作成できませんでした。もう一度試すか、別のソースを選んでください。"
+    "reason": {
+      "noCover": "{{source}} はこの場所のモデルを含みません。{{used}} で作成しました。",
+      "nodata": "{{source}} にはモデル下のデータがありません。{{used}} で作成しました。",
+      "fetch": "{{source}} を読み込めませんでした（ネットワークまたはファイルのエラー）。{{used}} で作成しました。",
+      "unavailable": "{{source}} は利用できません。{{used}} で作成しました。",
+      "timeout": "{{source}} の処理に時間がかかりすぎたため、地形は再作成されませんでした。"
+    }
   }
 }

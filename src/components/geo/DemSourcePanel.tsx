@@ -35,8 +35,8 @@ export interface DemSourcePanelProps {
   defaultSourceId?: string | null
   /** A rebuild for `value` is running: show a neutral loading state. */
   loading?: boolean
-  /** The rebuild did not finish in time. */
-  failed?: boolean
+  /** The rebuild did not finish: why. */
+  failed?: false | 'timeout' | 'fetch'
 }
 
 const ACCEPT = '.tif,.tiff,.asc,image/tiff'
@@ -73,7 +73,7 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
 
   const autoId = props.defaultSourceId ?? DEM_IDS.terrarium
   const nameOf = (id: string, fallback?: string): string =>
-    id === DEM_IDS.terrarium ? t('dem.terrarium') : RGB_NAMES[id] ?? fallback ?? metas.get(id)?.meta.label ?? id
+    id === DEM_IDS.terrarium ? t('dem.terrarium') : id === DEM_IDS.user ? (userFile?.name ?? t('dem.user')) : RGB_NAMES[id] ?? fallback ?? metas.get(id)?.meta.label ?? id
   const selectedId = props.value?.id ?? DEM_IDS.terrarium
   const cardId = props.value ? selectedId : autoId
   const covers = (id: string): boolean => {
@@ -112,6 +112,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   const loading = props.loading === true
   const prov = loading ? null : props.provenance ?? null
   const fallback = prov !== null && prov.sourceId !== cardId
+  // The worker tags its fallback limitation with a reason code.
+  const reasonMatch = prov?.limitations.map((l) => /^Fallback to Terrarium: \((\w+)\)/.exec(l)).find(Boolean)
+  const reason = reasonMatch?.[1] ?? 'unavailable'
   const row = (k: string, v: string) => (
     <div className="flex justify-between gap-3 text-xs" key={k}>
       <dt className="text-[var(--text-muted,#8a93a0)]">{t(`dem.field.${k}`)}</dt>
@@ -153,9 +156,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
               {t(`dem.label.${label}`)}
             </span>
           </div>
-          {props.failed && !loading && <p className="text-xs mb-1" role="alert" data-testid="dem-failed">{t('dem.failed', { source: nameOf(meta.id, meta.label) })}</p>}
+          {props.failed && !loading && <p className="text-xs mb-1" role="alert" data-testid="dem-failed">{t(`dem.reason.${props.failed}`, { source: nameOf(meta.id, meta.label), used: '' })}</p>}
           {loading && <p className="text-xs mb-1" role="status" data-testid="dem-loading">{t('dem.loading', { source: nameOf(meta.id, meta.label) })}</p>}
-          {fallback && <p className="text-xs mb-1" data-testid="dem-fallback">{t('dem.fellBack', { source: nameOf(prov!.sourceId, prov!.sourceLabel) })}</p>}
+          {fallback && <p className="text-xs mb-1" data-testid="dem-fallback" data-reason={reason}>{t(`dem.reason.${reason}`, { source: nameOf(cardId), used: nameOf(prov!.sourceId, prov!.sourceLabel) })}</p>}
           {!loading && <dl className="flex flex-col gap-0.5">
             {row('resolution', `${(prov?.resolutionM ?? meta.resolutionM) > 0 ? (prov?.resolutionM ?? meta.resolutionM).toFixed(1) + ' m' : '—'}`)}
             {row('coverage', coverageText(meta, t))}

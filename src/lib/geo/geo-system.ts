@@ -1487,7 +1487,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
         keepHalfM: BUILDINGS_HALF_SIZE_M + 50,
-        elevation: elevationRef,
+        // The worker merges a partial DEM with Terrarium, but only if it
+        // covers the model itself: tell it how big the model is.
+        elevation: elevationRef ? {
+          ...elevationRef,
+          params: { ...elevationRef.params, footprintRadiusM: bounds ? Math.hypot(bounds.size.x, bounds.size.z) / 2 : 50 },
+        } : null,
       })
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch

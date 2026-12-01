@@ -108,16 +108,16 @@ describe('DemSourcePanel', () => {
   })
 
   it('a rebuild that did not finish shows an error state', () => {
-    const t = mount({ value: { id: 'ign-mdt' }, failed: true })
+    const t = mount({ value: { id: 'ign-mdt' }, failed: 'timeout' })
     expect(t.q('[data-testid="dem-failed"]')).not.toBeNull()
   })
 
   it('flags a Terrarium fallback when IGN had no data', () => {
     const t = mount({
       value: { id: 'ign-mdt' },
-      provenance: { ...MADRID_IGN, sourceId: 'terrarium', sourceLabel: 'terrarium', label: 'dem-derived', limitations: ['Fallback to Terrarium: ign-mdt: 80% nodata'] },
+      provenance: { ...MADRID_IGN, sourceId: 'terrarium', sourceLabel: 'terrarium', label: 'dem-derived', limitations: ['Fallback to Terrarium: (nodata) ign-mdt: 5% of the model footprint has data'] },
     })
     expect(t.q('[data-testid="dem-fallback"]')).not.toBeNull()
-    expect(t.q('[data-testid="dem-limitations"]')!.textContent).toContain('nodata')
+    expect(t.q('[data-testid="dem-fallback"]')!.getAttribute('data-reason')).toBe('nodata')
   })
 })
