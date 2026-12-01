@@ -61,6 +61,7 @@ export type GeoPanelMode = 'basic' | 'advanced'
 const LS_CONSENT = 'ifc-geo-consent:v1'
 const LS_LAYER   = 'ifc-geo-layer:v1'
 const LS_TERMS   = 'ifc-geo-terms:v1'
+const LS_TERRAIN = 'ifc-geo-terrain:v1'
 const LS_TERRAIN_STYLE = 'ifc-geo-terrain-style:v1'
 const LS_TERRAIN_EXAGG = 'ifc-geo-terrain-exagg:v1'
 const LS_TERRAIN_LOOK  = 'ifc-geo-terrain-look:v1'
@@ -514,7 +515,10 @@ export const useGeoStore = create<GeoStore>()(
       baseLayerId:    lsGet(LS_LAYER) ?? 'vt-standard',
       termsAccepted:  readTerms(),
       consentGiven:   lsGet(LS_CONSENT) === '1',
-      terrainEnabled: false,
+      // Persisted like the buildings switch. Safe map mode (the page was
+      // killed under the map last time, iPhone) starts with it off for the
+      // session without rewriting the stored choice.
+      terrainEnabled: !SAFE_MAP && lsGet(LS_TERRAIN) === '1',
       terrainStatus:  'idle' as TerrainStatus,
       terrainStyle:   readTerrainStyle(),
       terrainExaggeration: readTerrainExaggeration(),
@@ -639,8 +643,10 @@ export const useGeoStore = create<GeoStore>()(
         set({ consentGiven: v }, false, 'setConsent')
       },
 
-      setTerrainEnabled: (v) =>
-        set({ terrainEnabled: v }, false, 'setTerrainEnabled'),
+      setTerrainEnabled: (v) => {
+        lsSet(LS_TERRAIN, v ? '1' : '0')
+        set({ terrainEnabled: v }, false, 'setTerrainEnabled')
+      },
 
       setTerrainStatus: (epoch, status) =>
         set(

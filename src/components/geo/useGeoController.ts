@@ -521,7 +521,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       s.setBurial(geo.assessSubsurface())
       trackMapModeEnabled({ georef_status: g?.status ?? 'none', source: placement.source })
       void refreshAttributions()
-      // Re-apply the persisted toggles. Both survive in the store, so without
+      // Re-apply the persisted toggles. Both survive a reload, so without
       // this the switches come back on over an empty scene and the only way to
       // get the context back is to switch off and on again.
       if (useGeoStore.getState().terrainEnabled) void applyTerrain(true)
