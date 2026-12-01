@@ -5,7 +5,7 @@ import { PNG } from 'pngjs'
 import {
   buildGetFeatureInfoUrl, buildGetMapUrl, parseGfiHtml, parseGfiJson, pixelOf,
 } from '../../layers/getfeatureinfo'
-import { depthStats, fetchOfficialFlood, ringsAreaM2, snczCovers, SNCZI_ATTRIBUTION, type FloodIO, type Ring } from './snczi'
+import { depthStats, spreadSample, fetchOfficialFlood, ringsAreaM2, snczCovers, SNCZI_ATTRIBUTION, type FloodIO, type Ring } from './snczi'
 import { occurrenceOf, sampleGswOccurrence } from './jrc-gsw'
 
 // Fixtures captured 2026-11-27 from servicios.idee.es (Valencia, south of the
@@ -203,7 +203,7 @@ describe('depth: building vs plot', () => {
       fetch: async (url) => {
         const i = Number(/[?&]I=(\d+)/.exec(url)![1]), w = Number(/WIDTH=(\d+)/.exec(url)![1])
         const j = Number(/[?&]J=(\d+)/.exec(url)![1])
-        const v = i >= w - 3 ? 7.5 : (i + j) % 7 === 0 ? 0 : 0.4 + (j % 3) * 0.1
+        const v = i >= w - 12 ? 7.5 : (i + j) % 7 === 0 ? 0 : 0.4 + (j % 3) * 0.1
         return new Response(JSON.stringify({ features: [{ properties: { GRAY_INDEX: v } }] }), { status: 200 })
       },
     }
@@ -225,5 +225,44 @@ describe('depth: building vs plot', () => {
     expect(depthStats([1, null, 3])).toEqual({ medianM: 2, maxM: 3, nWithData: 2, nSampled: 3 })
     expect(depthStats([1, 5, 2]).medianM).toBe(2)
     expect(depthStats([null, null])).toEqual({ medianM: null, maxM: null, nWithData: 0, nSampled: 2 })
+  })
+})
+
+describe('building depth points cover the footprint', () => {
+  it('spreadSample spans the extent in 2D, not one column', () => {
+    const w = 64, px: number[] = []
+    for (let j = 21; j <= 45; j++) for (let i = 10; i <= 50; i++) px.push(j * w + i)
+    const pts = spreadSample(px, w, 25)
+    expect(pts.length).toBe(25)
+    expect(new Set(pts).size).toBe(25)
+    const is = pts.map((p) => p % w), js = pts.map((p) => Math.floor(p / w))
+    expect((Math.max(...is) - Math.min(...is) + 1) / 41).toBeGreaterThanOrEqual(0.6)
+    expect((Math.max(...js) - Math.min(...js) + 1) / 25).toBeGreaterThanOrEqual(0.6)
+  })
+  it('GetFeatureInfo points span ≥ 60 % of the footprint width and height, strictly inside', async () => {
+    const rings = [square(LAT, LON, 20)]
+    const ij: Array<[number, number]> = []
+    let W = 0
+    const io: FloodIO = {
+      now: NOW,
+      decodeImage: async (url) => {
+        const w = Number(/WIDTH=(\d+)/.exec(url)![1]), h = Number(/HEIGHT=(\d+)/.exec(url)![1])
+        W = w
+        // zone only inside the footprint square, so every query is a building point
+        const d = new Uint8ClampedArray(w * h * 4)
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (i >= 20 && i < 44 && j >= 20 && j < 44) d[(j * w + i) * 4 + 3] = 255
+        return { data: d, width: w, height: h }
+      },
+      fetch: async (url) => {
+        ij.push([Number(/[?&]I=(\d+)/.exec(url)![1]), Number(/[?&]J=(\d+)/.exec(url)![1])])
+        return new Response('{"features":[{"properties":{"GRAY_INDEX":1}}]}', { status: 200 })
+      },
+    }
+    const r = await fetchOfficialFlood(rings, io, { plotMarginM: 20, maxPx: 64, periods: ['T100'] })
+    expect(W).toBe(64)
+    const fpPx = (r.rows[0].areaM2! / (r.cellM * r.cellM)) ** 0.5 // footprint side in pixels
+    const is = ij.map((x) => x[0]), js = ij.map((x) => x[1])
+    expect((Math.max(...is) - Math.min(...is) + 1) / fpPx).toBeGreaterThanOrEqual(0.6)
+    expect((Math.max(...js) - Math.min(...js) + 1) / fpPx).toBeGreaterThanOrEqual(0.6)
   })
 })

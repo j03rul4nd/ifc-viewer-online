@@ -91,6 +91,40 @@ export function depthStats(values: ReadonlyArray<number | null>): DepthStats {
   }
 }
 
+/**
+ * Up to `n` pixels spread over the 2D extent of `px` (raster indices): a
+ * stratified g×g grid over their bounding box, one pixel per cell (the one
+ * closest to the cell centre), topped up evenly from the rest. Raster-order
+ * stepping is NOT used: it collapses onto a single column.
+ */
+export function spreadSample(px: ReadonlyArray<number>, width: number, n: number): number[] {
+  if (px.length <= n) return [...px]
+  let i0 = Infinity, i1 = -Infinity, j0 = Infinity, j1 = -Infinity
+  for (const p of px) {
+    const i = p % width, j = Math.floor(p / width)
+    if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j
+  }
+  const g = Math.max(1, Math.round(Math.sqrt(n)))
+  const cw = (i1 - i0 + 1) / g, ch = (j1 - j0 + 1) / g
+  const best = new Map<number, { p: number; d: number }>()
+  for (const p of px) {
+    const i = p % width, j = Math.floor(p / width)
+    const ci = Math.min(g - 1, Math.floor((i - i0) / cw)), cj = Math.min(g - 1, Math.floor((j - j0) / ch))
+    const d = (i + 0.5 - (i0 + (ci + 0.5) * cw)) ** 2 + (j + 0.5 - (j0 + (cj + 0.5) * ch)) ** 2
+    const key = cj * g + ci
+    const cur = best.get(key)
+    if (!cur || d < cur.d) best.set(key, { p, d })
+  }
+  const out = [...best.values()].map((b) => b.p).slice(0, n)
+  if (out.length < n) {
+    const taken = new Set(out)
+    const rest = px.filter((p) => !taken.has(p))
+    const k = n - out.length
+    for (let t = 0; t < k; t++) out.push(rest[Math.floor(((t + 0.5) * rest.length) / k)])
+  }
+  return out
+}
+
 export interface FloodOfficialResult {
   status: 'ok' | 'no-data'
   reason?: 'outside-coverage' | 'service-unavailable' | 'empty-footprint'
@@ -300,10 +334,7 @@ export async function fetchOfficialFlood(
   }
 
   // depth at up to N zone pixels per period, building and plot kept apart
-  const pick = (px: number[]): number[] => {
-    const n = Math.min(depthPoints, px.length)
-    return Array.from({ length: n }, (_, k) => px[Math.floor(((k + 0.5) * px.length) / n)])
-  }
+  const pick = (px: number[]): number[] => spreadSample(px, width, depthPoints)
   const plan: Array<{ row: FloodRow; building: number[]; plot: number[] }> = []
   const jobs: Array<{ row: FloodRow; p: number }> = []
   const values = new Map<FloodRow, Map<number, number | null>>()
