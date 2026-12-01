@@ -12,13 +12,14 @@
 // of concrete, tool-specific steps. Omit a tool when there is no meaningful
 // authoring-tool fix (the `summary` still applies and the UI falls back to it).
 
-export type AuthoringTool = 'revit' | 'archicad' | 'tekla' | 'allplan'
+export type AuthoringTool = 'revit' | 'archicad' | 'tekla' | 'allplan' | 'civil3d'
 
 export const AUTHORING_TOOLS: readonly AuthoringTool[] = [
   'revit',
   'archicad',
   'tekla',
   'allplan',
+  'civil3d',
 ]
 
 export interface RuleRemediation {
@@ -45,6 +46,8 @@ export const RULE_REMEDIATION: Partial<
           'The part Name field maps to the IFC Name. Open the part properties, enter a Name, and confirm the IFC export setting maps that attribute to IfcName.',
         allplan:
           'Assign an attribute that Allplan maps to IfcName via the Properties palette, or set the IfcName mapping in the IFC export configuration.',
+        civil3d:
+          'Civil 3D names objects from the naming templates in the object and network settings; make sure the template produces a name and that the IFC export maps the object name to IfcName.',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -73,6 +76,8 @@ export const RULE_REMEDIATION: Partial<
           'Run numbering (Drawings & reports ▸ Numbering) so each part gets a unique position/part mark mapped to Name.',
         allplan:
           'Assign unique attribute values (e.g. component number) via the attribute palette so siblings don’t share a Name.',
+        civil3d:
+          'Set the pipe and structure naming templates in the pipe network settings (for example network name plus a counter) so every pipe and structure gets a unique name; rename existing parts where needed.',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -120,30 +125,34 @@ export const RULE_REMEDIATION: Partial<
     // ── Structure & hierarchy ────────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'Place the element inside a spatial container (storey or space) so it appears in the model tree and in downstream tools.',
+        'The element is contained nowhere, not even through the assembly or element it is part of (aggregation and nesting are followed). Add an IfcRelContainedInSpatialStructure that places it in exactly one container: storey, space, site, facility or facility part. An element that is only referenced (IfcRelReferencedInSpatialStructure) is a warning: it still needs one containment.',
       tools: {
         revit:
           'Orphans come from elements not assigned to a Level (groups, imported geometry, unhosted elements). Assign the element to a Level so Revit exports it inside an IfcBuildingStorey.',
         archicad:
           'Check the element’s Home Story setting — elements with no home story export as orphans. Assign one.',
         tekla:
-          'Assign the part to the phase/level structure used by the IFC export so it receives a spatial container; check the export’s spatial structure settings.',
+          'Assign the part to the spatial hierarchy used by the IFC export so it gets a container. Parts of an assembly are placed through their assembly, so check that the assembly itself is contained.',
         allplan:
           'Assign the element to a storey node in the building structure palette so it isn’t exported orphaned.',
+        civil3d:
+          'Make sure every exported object is assigned to a spatial element (site, road, facility or facility part) in the IFC export settings/mapping; objects left out of the mapping are written without containment.',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Move the element into the correct spatial container — physical building elements belong in a storey (or space), not directly under Site or Project.',
+        'Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts.',
       tools: {
         revit:
-          'Reassign the element to a building Level. Site components and topography are fine at site scope, but building elements must sit on a Level.',
+          'Assign the building element to a Level so it exports in an IfcBuildingStorey. Topography, site components and external works can stay at site scope.',
         archicad:
-          'Set the element’s Home Story to the correct storey; avoid placing building elements at site scope.',
+          'Set the element’s Home Story to the right storey. Landscaping and external works can stay on the site.',
         tekla:
-          'Adjust the spatial container mapping in the IFC export so parts land in the correct storey rather than the site.',
+          'Check the spatial hierarchy in the IFC export settings so building parts land in a storey. For a bridge or other infrastructure, export IFC 4.3 and assign the parts to the facility rather than the site.',
         allplan:
-          'Move the object to the correct storey node in the building structure.',
+          'Move building elements to a storey node in the building structure; only site objects need to stay at site level.',
+        civil3d:
+          'Use the IFC 4.3 export (Civil 3D 2024 or later) and, in the IFC export settings/mapping, assign corridors, pipe networks and other objects to the IfcRoad or IfcFacility and its parts instead of the site. Pipes left on the site are still valid IFC, so this is only an info hint.',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -162,16 +171,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'Ensure the spatial structure follows Project ▸ Site ▸ Building ▸ Storey. Fix it in the authoring tool’s project setup before export.',
+        'The spatial structure must nest correctly: Project ▸ Site ▸ Building ▸ Storey for buildings. In IFC 4.3, a facility (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) sits under the site or the project, and its parts (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sit under their facility.',
       tools: {
         revit:
           'Revit builds this hierarchy automatically from Project ▸ Site ▸ Building ▸ Levels. A broken hierarchy usually means missing Levels or a custom export — verify Levels exist and use the default IFC site/building assignment.',
         archicad:
           'Check the hierarchy in the IFC Translator and Story Settings: stories under the building, building under the site.',
         tekla:
-          'Configure the full spatial hierarchy (project/site/building/storey) in the IFC export dialog so it is complete and correctly ordered.',
+          'Configure the spatial hierarchy in the IFC export dialog so it is complete and correctly ordered. For a bridge exported as IFC 4.3, place the bridge parts under the IfcBridge.',
         allplan:
-          'Define the full building structure (project/site/building/storey) in the structure palette before exporting.',
+          'Define the full structure (project/site/building/storey) in the structure palette before exporting; for a bridge, nest its parts under the bridge.',
+        civil3d:
+          'In the IFC 4.3 export settings/mapping, place the road or facility under the site and its parts under the road or facility, not directly under the project.',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -190,7 +201,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'Place the element inside a storey rather than directly under the building.',
+        'A warning, not an error: the element is contained directly in IfcBuilding, which is schema-valid. Put it in a storey so it shows up per level in schedules and the model tree. Buildings with no storeys are reported by the missing-storey rule instead.',
       tools: {
         revit:
           'Assign the element to a Level so it exports under an IfcBuildingStorey instead of the building.',
@@ -219,7 +230,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'Add the required property set(s) defined by the project’s BEP/EIR to the element before export.',
+        'Add the property sets required by the project’s BEP/EIR. Property sets on the type object count too (occurrences inherit them), so defining them once on the type is a valid fix.',
       tools: {
         revit:
           'Add the missing parameters and map them to the required Pset via a User Defined PropertySets file referenced in the IFC export setup.',
@@ -229,6 +240,8 @@ export const RULE_REMEDIATION: Partial<
           'Add the properties as UDAs and map them to the required Pset in the IFC export additional property sets.',
         allplan:
           'Create the attributes and map them to the required Pset in the IFC export configuration.',
+        civil3d:
+          'Add the data as property sets on the objects, or map existing object properties to the required Pset in the IFC export settings/mapping.',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -247,7 +260,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'Assign a material to the element so it carries material data (expected from LOD 200/300 onward).',
+        'Assign a material so the element carries material data. A material on the element’s type counts (occurrences inherit it), so setting it once on the type is a valid fix.',
       tools: {
         revit:
           'Assign a material to the element’s structure (Edit Type ▸ Structure, or the Material parameter). Revit exports defined materials as IfcMaterial / layer sets.',
@@ -257,6 +270,8 @@ export const RULE_REMEDIATION: Partial<
           'Set the part material in the part properties; Tekla exports it as the associated IFC material.',
         allplan:
           'Assign a material/format attribute to the element so it exports with a material association.',
+        civil3d:
+          'Pipe and structure parts carry a material in their part properties; make sure the IFC export settings/mapping writes it as IfcMaterial.',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -319,7 +334,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'Add a building to the spatial structure — define an IfcBuilding in the authoring tool’s project setup.',
+        'A building model needs an IfcBuilding in its spatial structure: add one in the authoring tool’s project setup. This is not reported for IFC 4.3 infrastructure models (road, bridge, railway, marine or other facility), which do not need a building.',
       tools: {
         revit:
           'Revit creates the building automatically; a missing one usually means a site-only custom export. Verify the project has Levels and use the default building assignment in the IFC options.',
@@ -329,6 +344,8 @@ export const RULE_REMEDIATION: Partial<
           'Define the building in the IFC export spatial structure settings.',
         allplan:
           'Add a building node in the building structure palette.',
+        civil3d:
+          'For a civil model, export IFC 4.3 so the road or facility takes the place of the building and this check does not apply.',
       },
     },
     RULE_MISSING_STOREY: {
@@ -504,7 +521,7 @@ export const RULE_REMEDIATION: Partial<
     // ── Classification ───────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'Attach a classification reference (Uniclass, OmniClass, etc.) so the element carries its standard code as IfcRelAssociatesClassification.',
+        'Attach a classification reference (Uniclass, OmniClass…) as IfcRelAssociatesClassification. A classification on the element’s type counts (occurrences inherit it), so assigning it once on the type is a valid fix.',
       tools: {
         revit:
           'Use a classification add-in (e.g. the free Classification Manager for Revit) to assign a Uniclass/OmniClass code, or map a shared parameter to IfcClassificationReference in the IFC export setup. Without a mapping Revit exports no classification.',
@@ -514,12 +531,14 @@ export const RULE_REMEDIATION: Partial<
           'Assign the classification via a UDA or the Tekla–IFC property mapping, then map that attribute to IfcClassificationReference in the IFC export additional property sets.',
         allplan:
           'Assign the classification code through the object attributes and ensure the IFC export configuration maps it to IfcClassificationReference.',
+        civil3d:
+          'Store the code in a property set or object property and map it to IfcClassificationReference in the IFC export settings/mapping, if your export version supports classification mapping.',
       },
     },
     // ── MEP ──────────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'Assign MEP elements to a system so they export inside an IfcSystem — needed for system-based coordination.',
+        'Any IfcSystem counts (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). If the model has no system at all you get one model-level message: enable systems or networks in the export. Otherwise, assign the listed elements to a system.',
       tools: {
         revit:
           'Ensure ducts/pipes/equipment belong to a named Revit System; unassigned elements export with no IfcSystem. Use the System Browser to find and assign them.',
@@ -527,6 +546,8 @@ export const RULE_REMEDIATION: Partial<
           'Assign MEP elements to an MEP system in the MEP Modeler so they export within an IfcSystem.',
         allplan:
           'Assign MEP objects to a system/network so they export inside an IfcSystem.',
+        civil3d:
+          'Pipe networks and pressure networks can be written as distribution systems if your IFC exporter supports it; check the IFC export settings and export each network as a system.',
       },
     },
     // ── Geometry & file health ───────────────────────────────────────
@@ -546,7 +567,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'Keep the model near the internal origin and georeference it properly, instead of modelling at large real-world coordinates.',
+        'Keep geometry near a local origin and store the real-world position in IfcMapConversion (with IfcProjectedCRS). Georeferenced models (IfcMapConversion or ePset_MapConversion) only get an info note; large coordinates without georeferencing get a warning.',
       tools: {
         revit:
           'Don’t model far from Revit’s internal origin. Use Shared Coordinates with a Survey Point / Project Base Point and export with current shared coordinates so geometry stays near origin while georeferencing is preserved.',
@@ -556,6 +577,8 @@ export const RULE_REMEDIATION: Partial<
           'Set the base/work point and keep the model near origin; use the IFC export base point so coordinates aren’t huge.',
         allplan:
           'Set a project georeferencing/base point and keep geometry near origin rather than at real-world coordinates.',
+        civil3d:
+          'Assign a coordinate system to the drawing (Drawing Settings) before export so the IFC export can write IfcMapConversion. If the export offers a local origin or offset option, use it so geometry stays near the origin.',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -616,16 +639,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'Export in SI metric (millimetres/metres) — imperial length units break interoperability with most IFC/BIM tools.',
+        'Imperial units are valid IFC (IfcConversionBasedUnit), so a feet/inch model only gets an info note stating the conversion factor. It is a warning only when a conversion factor is missing, not positive or has no SI unit: re-export with proper unit settings.',
       tools: {
         revit:
-          'Revit’s internal units are imperial but IFC should be metric. Set Project Units to metric (or confirm the IFC export uses SI/metric) so the file’s IFCSIUNIT is metre-based.',
+          'Revit writes correct conversion factors for imperial project units. If a factor is flagged as missing or invalid, update the IFC exporter and re-export; switch Project Units to metric only if the project requires it.',
         archicad:
-          'Set the project Working Units (and Calculation Units) to metric so the IFC schema exports SI length units.',
+          'Check the Working Units and the unit settings of the IFC Translator, then re-export so every unit has a valid conversion to SI.',
         tekla:
-          'Switch the environment/role or export settings to metric so the IFC LENGTHUNIT is SI (mm/m).',
+          'Check the units in the IFC export settings and re-export so the length unit has a valid SI conversion.',
         allplan:
-          'Set the length units to metric in the project options so the IFC export uses SI units.',
+          'Check the unit settings in the IFC export configuration and re-export so every unit has a valid conversion to SI.',
+        civil3d:
+          'Check the drawing units and the units in the IFC export settings. Feet and US survey feet are fine as long as the export writes the conversion factor; re-export if the factor is flagged.',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -644,7 +669,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'Connect MEP segments through ports — disconnected pipes/ducts export without IfcDistributionPort relationships and break system tracing.',
+        'When no element in the model has ports, you get a single info note: connectivity can only be checked if the export writes ports (IfcDistributionPort), and Civil 3D gravity networks often have none. Per-segment warnings mean the model has ports but some segments missed a connection; fix those joints.',
       tools: {
         revit:
           'Disconnected ducts/pipes export without ports. Fix open connectors in the MEP model (no gaps/loose ends), keep segments joined into connected systems, and enable system/port export so IfcDistributionPort relationships are written.',
@@ -654,6 +679,8 @@ export const RULE_REMEDIATION: Partial<
           'MEP is not Tekla’s domain; model connected MEP in the dedicated MEP tool so segments carry ports, then federate.',
         allplan:
           'Model MEP runs connected end-to-end (no open ends) so the IFC export writes distribution ports between segments.',
+        civil3d:
+          'Gravity pipe networks connect pipes to structures without ports, so the export usually writes none. If your exporter offers port or connection export, enable it; otherwise the info note is expected.',
       },
     },
   },
@@ -671,6 +698,8 @@ export const RULE_REMEDIATION: Partial<
           'El campo Name de la pieza se asigna al IfcName. Abre las propiedades de la pieza, introduce un Name y confirma que el ajuste de exportación IFC asigna ese atributo a IfcName.',
         allplan:
           'Asigna un atributo que Allplan mapee a IfcName mediante la paleta de Propiedades, o define el mapeo de IfcName en la configuración de exportación IFC.',
+        civil3d:
+          'Civil 3D nombra los objetos con las plantillas de nombre de los ajustes de objeto y de red; comprueba que la plantilla genere un nombre y que la exportación IFC mapee el nombre del objeto a IfcName.',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -699,6 +728,8 @@ export const RULE_REMEDIATION: Partial<
           'Ejecuta la numeración (Dibujos e informes ▸ Numeración) para que cada pieza obtenga una marca de posición/pieza única asignada al Name.',
         allplan:
           'Asigna valores de atributo únicos (p. ej. número de componente) mediante la paleta de atributos para que los hermanos no compartan Nombre.',
+        civil3d:
+          'Configura las plantillas de nombre de tuberías y estructuras en los ajustes de la red (por ejemplo, nombre de la red más un contador) para que cada tubería y estructura tenga un nombre único; renombra las piezas existentes si hace falta.',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -746,30 +777,34 @@ export const RULE_REMEDIATION: Partial<
     // ── Estructura y jerarquía ───────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'Coloca el elemento dentro de un contenedor espacial (planta o espacio) para que aparezca en el árbol del modelo y en las herramientas posteriores.',
+        'El elemento no está contenido en ningún sitio, ni siquiera a través del conjunto o elemento del que forma parte (se siguen la agregación y el anidamiento). Añade una IfcRelContainedInSpatialStructure que lo coloque en exactamente un contenedor: planta, espacio, emplazamiento, instalación o parte de instalación. Un elemento solo referenciado (IfcRelReferencedInSpatialStructure) es un aviso: sigue necesitando una contención.',
       tools: {
         revit:
           'Los huérfanos vienen de elementos no asignados a un Nivel (grupos, geometría importada, elementos sin anfitrión). Asigna el elemento a un Nivel para que Revit lo exporte dentro de un IfcBuildingStorey.',
         archicad:
           'Comprueba el ajuste de Planta de origen del elemento: los elementos sin planta de origen se exportan como huérfanos. Asígnale una.',
         tekla:
-          'Asigna la pieza a la estructura de fase/nivel que usa la exportación IFC para que reciba un contenedor espacial; revisa los ajustes de estructura espacial de la exportación.',
+          'Asigna la pieza a la jerarquía espacial que usa la exportación IFC para que tenga contenedor. Las piezas de un conjunto se ubican a través de su conjunto, así que comprueba que el propio conjunto esté contenido.',
         allplan:
           'Asigna el elemento a un nodo de planta en la paleta de estructura del edificio para que no se exporte huérfano.',
+        civil3d:
+          'Comprueba que cada objeto exportado esté asignado a un elemento espacial (emplazamiento, carretera, instalación o parte de instalación) en los ajustes/mapeo de exportación IFC; los objetos fuera del mapeo se escriben sin contención.',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Mueve el elemento al contenedor espacial correcto: los elementos físicos del edificio pertenecen a una planta (o espacio), no directamente bajo el Emplazamiento o el Proyecto.',
+        'Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes.',
       tools: {
         revit:
-          'Reasigna el elemento a un Nivel del edificio. Los componentes de emplazamiento y la topografía pueden estar a nivel de emplazamiento, pero los elementos del edificio deben estar en un Nivel.',
+          'Asigna el elemento del edificio a un Nivel para que se exporte en un IfcBuildingStorey. La topografía, los componentes de emplazamiento y la urbanización pueden quedarse en el emplazamiento.',
         archicad:
-          'Define la Planta de origen del elemento en la planta correcta; evita colocar elementos del edificio a nivel de emplazamiento.',
+          'Ajusta la Planta de origen del elemento a la planta correcta. El paisajismo y la urbanización pueden quedarse en el emplazamiento.',
         tekla:
-          'Ajusta el mapeo del contenedor espacial en la exportación IFC para que las piezas vayan a la planta correcta y no al emplazamiento.',
+          'Revisa la jerarquía espacial en los ajustes de exportación IFC para que las piezas del edificio queden en una planta. Para un puente u otra infraestructura, exporta IFC 4.3 y asigna las piezas a la instalación en lugar del emplazamiento.',
         allplan:
-          'Mueve el objeto al nodo de planta correcto en la estructura del edificio.',
+          'Mueve los elementos del edificio a un nodo de planta en la estructura del edificio; solo los objetos de emplazamiento deben quedarse a nivel de emplazamiento.',
+        civil3d:
+          'Usa la exportación IFC 4.3 (Civil 3D 2024 o posterior) y, en los ajustes/mapeo de exportación IFC, asigna obras lineales, redes de tuberías y demás objetos al IfcRoad o IfcFacility y sus partes en lugar del emplazamiento. Las tuberías en el emplazamiento siguen siendo IFC válido; esto es solo una indicación informativa.',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -788,16 +823,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'Asegura que la estructura espacial siga Proyecto ▸ Emplazamiento ▸ Edificio ▸ Planta. Corrígelo en la configuración del proyecto de la herramienta de autoría antes de exportar.',
+        'La estructura espacial debe anidarse bien: Proyecto ▸ Emplazamiento ▸ Edificio ▸ Planta en edificios. En IFC 4.3, una instalación (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) va bajo el emplazamiento o el proyecto, y sus partes (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) bajo su instalación.',
       tools: {
         revit:
           'Revit construye esta jerarquía automáticamente a partir de Proyecto ▸ Emplazamiento ▸ Edificio ▸ Niveles. Una jerarquía rota suele indicar Niveles ausentes o una exportación personalizada: verifica que existan Niveles y usa la asignación de emplazamiento/edificio IFC por defecto.',
         archicad:
           'Comprueba la jerarquía en el Traductor IFC y en la Configuración de plantas: las plantas bajo el edificio, el edificio bajo el emplazamiento.',
         tekla:
-          'Configura la jerarquía espacial completa (proyecto/emplazamiento/edificio/planta) en el diálogo de exportación IFC para que esté completa y bien ordenada.',
+          'Configura la jerarquía espacial en el diálogo de exportación IFC para que esté completa y bien ordenada. Para un puente exportado en IFC 4.3, coloca las partes del puente bajo el IfcBridge.',
         allplan:
-          'Define la estructura completa del edificio (proyecto/emplazamiento/edificio/planta) en la paleta de estructura antes de exportar.',
+          'Define la estructura completa (proyecto/emplazamiento/edificio/planta) en la paleta de estructura antes de exportar; en un puente, anida sus partes bajo el puente.',
+        civil3d:
+          'En los ajustes/mapeo de exportación IFC 4.3, coloca la carretera o instalación bajo el emplazamiento y sus partes bajo la carretera o instalación, no directamente bajo el proyecto.',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -816,7 +853,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'Coloca el elemento dentro de una planta en lugar de directamente bajo el edificio.',
+        'Es un aviso, no un error: el elemento está contenido directamente en IfcBuilding, lo que es válido según el esquema. Ponlo en una planta para que aparezca por nivel en las tablas y en el árbol del modelo. Los edificios sin plantas los informa la regla de planta ausente.',
       tools: {
         revit:
           'Asigna el elemento a un Nivel para que se exporte bajo un IfcBuildingStorey en lugar del edificio.',
@@ -845,7 +882,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'Añade al elemento el conjunto o conjuntos de propiedades requeridos por el BEP/EIR del proyecto antes de exportar.',
+        'Añade los conjuntos de propiedades que exige el BEP/EIR del proyecto. Los Psets del objeto tipo también cuentan (las instancias los heredan), así que definirlos una vez en el tipo es una corrección válida.',
       tools: {
         revit:
           'Añade los parámetros que faltan y asígnalos al Pset requerido mediante un archivo de User Defined PropertySets referenciado en la configuración de exportación IFC.',
@@ -855,6 +892,8 @@ export const RULE_REMEDIATION: Partial<
           'Añade las propiedades como UDA y asígnalas al Pset requerido en los conjuntos de propiedades adicionales de la exportación IFC.',
         allplan:
           'Crea los atributos y asígnalos al Pset requerido en la configuración de exportación IFC.',
+        civil3d:
+          'Añade los datos como conjuntos de propiedades en los objetos, o mapea las propiedades existentes al Pset requerido en los ajustes/mapeo de exportación IFC.',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -873,7 +912,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'Asigna un material al elemento para que porte datos de material (esperado a partir de LOD 200/300).',
+        'Asigna un material para que el elemento lleve datos de material. Un material en el tipo del elemento cuenta (las instancias lo heredan), así que definirlo una vez en el tipo es una corrección válida.',
       tools: {
         revit:
           'Asigna un material a la estructura del elemento (Editar tipo ▸ Estructura, o el parámetro Material). Revit exporta los materiales definidos como IfcMaterial / conjuntos de capas.',
@@ -883,6 +922,8 @@ export const RULE_REMEDIATION: Partial<
           'Define el material de la pieza en sus propiedades; Tekla lo exporta como el material IFC asociado.',
         allplan:
           'Asigna un atributo de material/formato al elemento para que se exporte con una asociación de material.',
+        civil3d:
+          'Las piezas de tuberías y estructuras llevan un material en sus propiedades de pieza; comprueba que los ajustes/mapeo de exportación IFC lo escriban como IfcMaterial.',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -945,7 +986,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'Añade un edificio a la estructura espacial: define un IfcBuilding en la configuración del proyecto de la herramienta de autoría.',
+        'Un modelo de edificio necesita un IfcBuilding en su estructura espacial: añádelo en la configuración del proyecto de la herramienta de autoría. No se informa en modelos de infraestructura IFC 4.3 (carretera, puente, ferrocarril, instalación marítima u otra), que no necesitan edificio.',
       tools: {
         revit:
           'Revit crea el edificio automáticamente; que falte suele indicar una exportación personalizada solo de emplazamiento. Verifica que el proyecto tenga Niveles y usa la asignación de edificio por defecto en las opciones IFC.',
@@ -955,6 +996,8 @@ export const RULE_REMEDIATION: Partial<
           'Define el edificio en los ajustes de estructura espacial de la exportación IFC.',
         allplan:
           'Añade un nodo de edificio en la paleta de estructura del edificio.',
+        civil3d:
+          'En un modelo de obra civil, exporta IFC 4.3 para que la carretera o la instalación ocupe el lugar del edificio y esta comprobación no aplique.',
       },
     },
     RULE_MISSING_STOREY: {
@@ -1130,7 +1173,7 @@ export const RULE_REMEDIATION: Partial<
     // ── Clasificación ────────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'Adjunta una referencia de clasificación (Uniclass, OmniClass, etc.) para que el elemento porte su código estándar como IfcRelAssociatesClassification.',
+        'Asocia una referencia de clasificación (Uniclass, OmniClass…) como IfcRelAssociatesClassification. Una clasificación en el tipo del elemento cuenta (las instancias la heredan), así que asignarla una vez en el tipo es una corrección válida.',
       tools: {
         revit:
           'Usa un complemento de clasificación (p. ej. el gratuito Classification Manager for Revit) para asignar un código Uniclass/OmniClass, o asigna un parámetro compartido a IfcClassificationReference en la configuración de exportación IFC. Sin un mapeo, Revit no exporta clasificación.',
@@ -1140,12 +1183,14 @@ export const RULE_REMEDIATION: Partial<
           'Asigna la clasificación mediante una UDA o el mapeo de propiedades Tekla–IFC, y luego asigna ese atributo a IfcClassificationReference en los conjuntos de propiedades adicionales de la exportación IFC.',
         allplan:
           'Asigna el código de clasificación a través de los atributos del objeto y asegúrate de que la configuración de exportación IFC lo asigne a IfcClassificationReference.',
+        civil3d:
+          'Guarda el código en un conjunto de propiedades o propiedad del objeto y mapéalo a IfcClassificationReference en los ajustes/mapeo de exportación IFC, si tu versión de exportación admite mapear clasificaciones.',
       },
     },
     // ── MEP ──────────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'Asigna los elementos MEP a un sistema para que se exporten dentro de un IfcSystem, necesario para la coordinación basada en sistemas.',
+        'Cuenta cualquier IfcSystem (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Si el modelo no tiene ningún sistema, recibes un único mensaje a nivel de modelo: activa los sistemas o redes en la exportación. Si no, asigna los elementos listados a un sistema.',
       tools: {
         revit:
           'Asegúrate de que conductos/tuberías/equipos pertenezcan a un Sistema de Revit con nombre; los elementos sin asignar se exportan sin IfcSystem. Usa el Navegador de sistemas para localizarlos y asignarlos.',
@@ -1153,6 +1198,8 @@ export const RULE_REMEDIATION: Partial<
           'Asigna los elementos MEP a un sistema MEP en el MEP Modeler para que se exporten dentro de un IfcSystem.',
         allplan:
           'Asigna los objetos MEP a un sistema/red para que se exporten dentro de un IfcSystem.',
+        civil3d:
+          'Las redes de tuberías por gravedad y a presión pueden escribirse como sistemas de distribución si tu exportador IFC lo permite; revisa los ajustes de exportación IFC y exporta cada red como sistema.',
       },
     },
     // ── Geometría y salud del archivo ────────────────────────────────
@@ -1172,7 +1219,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'Mantén el modelo cerca del origen interno y georreferéncialo correctamente, en lugar de modelar en grandes coordenadas reales.',
+        'Mantén la geometría cerca de un origen local y guarda la posición real en IfcMapConversion (con IfcProjectedCRS). Los modelos georreferenciados (IfcMapConversion o ePset_MapConversion) solo reciben una nota informativa; las coordenadas grandes sin georreferencia reciben un aviso.',
       tools: {
         revit:
           'No modeles lejos del origen interno de Revit. Usa Coordenadas compartidas con un Punto topográfico / Punto base del proyecto y exporta con las coordenadas compartidas actuales para que la geometría quede cerca del origen y se preserve la georreferenciación.',
@@ -1182,6 +1229,8 @@ export const RULE_REMEDIATION: Partial<
           'Define el punto base/de trabajo y mantén el modelo cerca del origen; usa el punto base de la exportación IFC para que las coordenadas no sean enormes.',
         allplan:
           'Define una georreferenciación/punto base del proyecto y mantén la geometría cerca del origen en lugar de en coordenadas reales.',
+        civil3d:
+          'Asigna un sistema de coordenadas al dibujo (Configuración del dibujo) antes de exportar para que la exportación IFC pueda escribir IfcMapConversion. Si la exportación ofrece una opción de origen local o desplazamiento, úsala para que la geometría quede cerca del origen.',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -1242,16 +1291,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'Exporta en métrico SI (milímetros/metros) — las unidades imperiales rompen la interoperabilidad con la mayoría de herramientas IFC/BIM.',
+        'Las unidades imperiales son IFC válido (IfcConversionBasedUnit), así que un modelo en pies/pulgadas solo recibe una nota informativa con el factor de conversión. Solo es un aviso cuando falta un factor de conversión, no es positivo o no tiene unidad SI: vuelve a exportar con una configuración de unidades correcta.',
       tools: {
         revit:
-          'Las unidades internas de Revit son imperiales, pero el IFC debe ser métrico. Pon las Unidades de proyecto en métrico (o confirma que la exportación IFC usa SI/métrico) para que el IFCSIUNIT sea en metros.',
+          'Revit escribe factores de conversión correctos para unidades de proyecto imperiales. Si se marca un factor ausente o no válido, actualiza el exportador IFC y vuelve a exportar; cambia las Unidades de proyecto a métrico solo si el proyecto lo exige.',
         archicad:
-          'Configura las Unidades de Trabajo (y de Cálculo) del proyecto en métrico para que el esquema IFC exporte unidades de longitud SI.',
+          'Revisa las Unidades de Trabajo y las unidades del Traductor IFC y vuelve a exportar para que cada unidad tenga una conversión válida a SI.',
         tekla:
-          'Cambia el entorno/rol o los ajustes de exportación a métrico para que el LENGTHUNIT del IFC sea SI (mm/m).',
+          'Revisa las unidades en los ajustes de exportación IFC y vuelve a exportar para que la unidad de longitud tenga una conversión SI válida.',
         allplan:
-          'Configura las unidades de longitud en métrico en las opciones del proyecto para que la exportación IFC use unidades SI.',
+          'Revisa las unidades en la configuración de exportación IFC y vuelve a exportar para que cada unidad tenga una conversión válida a SI.',
+        civil3d:
+          'Revisa las unidades del dibujo y las de los ajustes de exportación IFC. Los pies y los pies topográficos de EE. UU. son válidos si la exportación escribe el factor de conversión; vuelve a exportar si se marca el factor.',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -1270,7 +1321,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'Conecta los segmentos MEP mediante puertos — las tuberías/conductos desconectados se exportan sin relaciones IfcDistributionPort y rompen el trazado de sistemas.',
+        'Si ningún elemento del modelo tiene puertos, recibes una sola nota informativa: la conectividad solo se puede comprobar si la exportación escribe puertos (IfcDistributionPort), y las redes por gravedad de Civil 3D a menudo no los tienen. Los avisos por segmento indican que hay puertos pero algunos segmentos quedaron sin conectar; corrige esas uniones.',
       tools: {
         revit:
           'Los conductos/tuberías desconectados se exportan sin puertos. Corrige los conectores abiertos en el modelo MEP (sin huecos ni extremos sueltos), mantén los segmentos unidos en sistemas conectados y activa la exportación de sistemas/puertos para que se escriban las relaciones IfcDistributionPort.',
@@ -1280,6 +1331,8 @@ export const RULE_REMEDIATION: Partial<
           'El MEP no es el dominio de Tekla; modela el MEP conectado en la herramienta MEP correspondiente para que los segmentos lleven puertos, y luego fedéralo.',
         allplan:
           'Modela los trazados MEP conectados de extremo a extremo (sin extremos abiertos) para que la exportación IFC escriba los puertos de distribución entre segmentos.',
+        civil3d:
+          'Las redes por gravedad conectan tuberías y estructuras sin puertos, así que la exportación no suele escribir ninguno. Si tu exportador ofrece exportar puertos o conexiones, actívalo; si no, la nota informativa es lo esperado.',
       },
     },
   },
@@ -1297,6 +1350,8 @@ export const RULE_REMEDIATION: Partial<
           'Le champ Name de la pièce est mappé vers l’IfcName. Ouvrez les propriétés de la pièce, saisissez un Name et confirmez que le réglage d’export IFC mappe cet attribut vers IfcName.',
         allplan:
           'Affectez un attribut qu’Allplan mappe vers IfcName via la palette Propriétés, ou définissez le mappage IfcName dans la configuration d’export IFC.',
+        civil3d:
+          'Civil 3D nomme les objets à partir des modèles de nom des paramètres d’objet et de réseau ; vérifiez que le modèle produit un nom et que l’export IFC mappe le nom de l’objet vers IfcName.',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -1325,6 +1380,8 @@ export const RULE_REMEDIATION: Partial<
           'Lancez la numérotation (Dessins et rapports ▸ Numérotation) pour que chaque pièce reçoive un repère de position/pièce unique mappé vers Name.',
         allplan:
           'Affectez des valeurs d’attribut uniques (p. ex. numéro de composant) via la palette d’attributs pour que les frères ne partagent pas un Nom.',
+        civil3d:
+          'Réglez les modèles de nom des canalisations et ouvrages dans les paramètres du réseau (par exemple nom du réseau plus un compteur) pour que chaque canalisation et ouvrage ait un nom unique ; renommez les pièces existantes si besoin.',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -1372,30 +1429,34 @@ export const RULE_REMEDIATION: Partial<
     // ── Structure et hiérarchie ──────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'Placez l’élément dans un conteneur spatial (étage ou espace) pour qu’il apparaisse dans l’arborescence du modèle et dans les outils en aval.',
+        'L’élément n’est contenu nulle part, pas même via l’assemblage ou l’élément dont il fait partie (l’agrégation et l’imbrication sont suivies). Ajoutez une IfcRelContainedInSpatialStructure qui le place dans exactement un conteneur : étage, espace, site, ouvrage ou partie d’ouvrage. Un élément seulement référencé (IfcRelReferencedInSpatialStructure) est un avertissement : il lui faut quand même un confinement.',
       tools: {
         revit:
           'Les orphelins viennent d’éléments non affectés à un Niveau (groupes, géométrie importée, éléments sans hôte). Affectez l’élément à un Niveau pour que Revit l’exporte dans un IfcBuildingStorey.',
         archicad:
           'Vérifiez le réglage d’Étage de référence de l’élément : les éléments sans étage de référence s’exportent comme orphelins. Affectez-en un.',
         tekla:
-          'Affectez la pièce à la structure de phase/niveau utilisée par l’export IFC pour qu’elle reçoive un conteneur spatial ; vérifiez les réglages de structure spatiale de l’export.',
+          'Affectez la pièce à la hiérarchie spatiale utilisée par l’export IFC pour qu’elle ait un conteneur. Les pièces d’un assemblage sont placées via leur assemblage : vérifiez que l’assemblage lui-même est contenu.',
         allplan:
           'Affectez l’élément à un nœud d’étage dans la palette de structure du bâtiment pour qu’il ne soit pas exporté orphelin.',
+        civil3d:
+          'Vérifiez que chaque objet exporté est affecté à un élément spatial (site, route, ouvrage ou partie d’ouvrage) dans les réglages/le mappage d’export IFC ; les objets hors mappage sont écrits sans confinement.',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Déplacez l’élément dans le bon conteneur spatial : les éléments physiques du bâtiment appartiennent à un étage (ou espace), pas directement sous le Site ou le Projet.',
+        'Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties.',
       tools: {
         revit:
-          'Réaffectez l’élément à un Niveau du bâtiment. Les composants de site et la topographie peuvent rester à l’échelle du site, mais les éléments du bâtiment doivent être sur un Niveau.',
+          'Affectez l’élément du bâtiment à un Niveau pour qu’il soit exporté dans un IfcBuildingStorey. La topographie, les composants de site et les aménagements extérieurs peuvent rester sur le site.',
         archicad:
-          'Définissez l’Étage de référence de l’élément sur le bon étage ; évitez de placer des éléments du bâtiment à l’échelle du site.',
+          'Réglez l’Étage de référence de l’élément sur le bon étage. Le paysagisme et les aménagements extérieurs peuvent rester sur le site.',
         tekla:
-          'Ajustez le mappage du conteneur spatial dans l’export IFC pour que les pièces aboutissent au bon étage plutôt qu’au site.',
+          'Vérifiez la hiérarchie spatiale dans les réglages d’export IFC pour que les pièces du bâtiment soient dans un étage. Pour un pont ou une autre infrastructure, exportez en IFC 4.3 et affectez les pièces à l’ouvrage plutôt qu’au site.',
         allplan:
-          'Déplacez l’objet vers le bon nœud d’étage dans la structure du bâtiment.',
+          'Déplacez les éléments du bâtiment vers un nœud d’étage de la structure du bâtiment ; seuls les objets de site doivent rester au niveau du site.',
+        civil3d:
+          'Utilisez l’export IFC 4.3 (Civil 3D 2024 ou ultérieur) et, dans les réglages/le mappage d’export IFC, affectez profils en travers, réseaux de canalisations et autres objets à l’IfcRoad ou IfcFacility et à ses parties plutôt qu’au site. Des canalisations sur le site restent de l’IFC valide ; il s’agit seulement d’une indication informative.',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -1414,16 +1475,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'Assurez-vous que la structure spatiale suit Projet ▸ Site ▸ Bâtiment ▸ Étage. Corrigez-la dans la configuration du projet de l’outil de création avant l’export.',
+        'La structure spatiale doit être bien imbriquée : Projet ▸ Site ▸ Bâtiment ▸ Étage pour les bâtiments. En IFC 4.3, un ouvrage (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) se place sous le site ou le projet, et ses parties (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sous leur ouvrage.',
       tools: {
         revit:
           'Revit construit cette hiérarchie automatiquement à partir de Projet ▸ Site ▸ Bâtiment ▸ Niveaux. Une hiérarchie rompue signifie souvent des Niveaux manquants ou un export personnalisé : vérifiez l’existence des Niveaux et utilisez l’affectation site/bâtiment IFC par défaut.',
         archicad:
           'Vérifiez la hiérarchie dans le Traducteur IFC et les Réglages d’étage : les étages sous le bâtiment, le bâtiment sous le site.',
         tekla:
-          'Configurez la hiérarchie spatiale complète (projet/site/bâtiment/étage) dans la boîte de dialogue d’export IFC pour qu’elle soit complète et correctement ordonnée.',
+          'Configurez la hiérarchie spatiale dans la boîte de dialogue d’export IFC pour qu’elle soit complète et bien ordonnée. Pour un pont exporté en IFC 4.3, placez les parties du pont sous l’IfcBridge.',
         allplan:
-          'Définissez la structure complète du bâtiment (projet/site/bâtiment/étage) dans la palette de structure avant l’export.',
+          'Définissez la structure complète (projet/site/bâtiment/étage) dans la palette de structure avant d’exporter ; pour un pont, imbriquez ses parties sous le pont.',
+        civil3d:
+          'Dans les réglages/le mappage d’export IFC 4.3, placez la route ou l’ouvrage sous le site et ses parties sous la route ou l’ouvrage, pas directement sous le projet.',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -1442,7 +1505,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'Placez l’élément dans un étage plutôt que directement sous le bâtiment.',
+        'Avertissement, pas une erreur : l’élément est contenu directement dans IfcBuilding, ce qui est valide selon le schéma. Placez-le dans un étage pour qu’il apparaisse par niveau dans les nomenclatures et l’arborescence. Les bâtiments sans étage sont signalés par la règle d’étage manquant.',
       tools: {
         revit:
           'Affectez l’élément à un Niveau pour qu’il s’exporte sous un IfcBuildingStorey au lieu du bâtiment.',
@@ -1471,7 +1534,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'Ajoutez à l’élément le ou les jeux de propriétés requis par le BEP/EIR du projet avant l’export.',
+        'Ajoutez les jeux de propriétés exigés par le BEP/EIR du projet. Les Psets de l’objet type comptent aussi (les occurrences en héritent) : les définir une fois sur le type est une correction valide.',
       tools: {
         revit:
           'Ajoutez les paramètres manquants et mappez-les vers le Pset requis via un fichier User Defined PropertySets référencé dans la configuration d’export IFC.',
@@ -1481,6 +1544,8 @@ export const RULE_REMEDIATION: Partial<
           'Ajoutez les propriétés comme UDA et mappez-les vers le Pset requis dans les jeux de propriétés supplémentaires de l’export IFC.',
         allplan:
           'Créez les attributs et mappez-les vers le Pset requis dans la configuration d’export IFC.',
+        civil3d:
+          'Ajoutez les données comme jeux de propriétés sur les objets, ou mappez les propriétés existantes vers le Pset requis dans les réglages/le mappage d’export IFC.',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -1499,7 +1564,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'Affectez un matériau à l’élément pour qu’il porte des données de matériau (attendu à partir du LOD 200/300).',
+        'Affectez un matériau pour que l’élément porte des données de matériau. Un matériau sur le type de l’élément compte (les occurrences en héritent) : le définir une fois sur le type est une correction valide.',
       tools: {
         revit:
           'Affectez un matériau à la structure de l’élément (Modifier le type ▸ Structure, ou le paramètre Matériau). Revit exporte les matériaux définis comme IfcMaterial / jeux de couches.',
@@ -1509,6 +1574,8 @@ export const RULE_REMEDIATION: Partial<
           'Définissez le matériau de la pièce dans ses propriétés ; Tekla l’exporte comme le matériau IFC associé.',
         allplan:
           'Affectez un attribut de matériau/format à l’élément pour qu’il s’exporte avec une association de matériau.',
+        civil3d:
+          'Les pièces de canalisations et d’ouvrages portent un matériau dans leurs propriétés de pièce ; vérifiez que les réglages/le mappage d’export IFC l’écrivent comme IfcMaterial.',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -1571,7 +1638,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'Ajoutez un bâtiment à la structure spatiale : définissez un IfcBuilding dans la configuration du projet de l’outil de création.',
+        'Un modèle de bâtiment a besoin d’un IfcBuilding dans sa structure spatiale : ajoutez-le dans la configuration du projet de l’outil auteur. Ce n’est pas signalé pour les modèles d’infrastructure IFC 4.3 (route, pont, voie ferrée, ouvrage maritime ou autre), qui n’ont pas besoin de bâtiment.',
       tools: {
         revit:
           'Revit crée le bâtiment automatiquement ; son absence signifie souvent un export personnalisé limité au site. Vérifiez que le projet a des Niveaux et utilisez l’affectation de bâtiment par défaut dans les options IFC.',
@@ -1581,6 +1648,8 @@ export const RULE_REMEDIATION: Partial<
           'Définissez le bâtiment dans les réglages de structure spatiale de l’export IFC.',
         allplan:
           'Ajoutez un nœud de bâtiment dans la palette de structure du bâtiment.',
+        civil3d:
+          'Pour un modèle de génie civil, exportez en IFC 4.3 afin que la route ou l’ouvrage remplace le bâtiment ; cette vérification ne s’applique alors pas.',
       },
     },
     RULE_MISSING_STOREY: {
@@ -1756,7 +1825,7 @@ export const RULE_REMEDIATION: Partial<
     // ── Classification ───────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'Attachez une référence de classification (Uniclass, OmniClass, etc.) pour que l’élément porte son code standard comme IfcRelAssociatesClassification.',
+        'Associez une référence de classification (Uniclass, OmniClass…) via IfcRelAssociatesClassification. Une classification sur le type de l’élément compte (les occurrences en héritent) : l’affecter une fois sur le type est une correction valide.',
       tools: {
         revit:
           'Utilisez un module de classification (p. ex. le gratuit Classification Manager for Revit) pour affecter un code Uniclass/OmniClass, ou mappez un paramètre partagé vers IfcClassificationReference dans la configuration d’export IFC. Sans mappage, Revit n’exporte aucune classification.',
@@ -1766,12 +1835,14 @@ export const RULE_REMEDIATION: Partial<
           'Affectez la classification via une UDA ou le mappage de propriétés Tekla–IFC, puis mappez cet attribut vers IfcClassificationReference dans les jeux de propriétés supplémentaires de l’export IFC.',
         allplan:
           'Affectez le code de classification via les attributs de l’objet et assurez-vous que la configuration d’export IFC le mappe vers IfcClassificationReference.',
+        civil3d:
+          'Stockez le code dans un jeu de propriétés ou une propriété d’objet et mappez-le vers IfcClassificationReference dans les réglages/le mappage d’export IFC, si votre version d’export gère le mappage de classifications.',
       },
     },
     // ── CVC / MEP ────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'Affectez les éléments CVC à un système pour qu’ils s’exportent dans un IfcSystem — nécessaire à la coordination par systèmes.',
+        'Tout IfcSystem compte (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Si le modèle n’a aucun système, vous recevez un seul message au niveau du modèle : activez les systèmes ou réseaux à l’export. Sinon, affectez les éléments listés à un système.',
       tools: {
         revit:
           'Assurez-vous que gaines/tuyaux/équipements appartiennent à un Système Revit nommé ; les éléments non affectés s’exportent sans IfcSystem. Utilisez le Navigateur de systèmes pour les repérer et les affecter.',
@@ -1779,6 +1850,8 @@ export const RULE_REMEDIATION: Partial<
           'Affectez les éléments CVC à un système CVC dans le MEP Modeler pour qu’ils s’exportent dans un IfcSystem.',
         allplan:
           'Affectez les objets CVC à un système/réseau pour qu’ils s’exportent dans un IfcSystem.',
+        civil3d:
+          'Les réseaux gravitaires et sous pression peuvent être écrits comme systèmes de distribution si votre exportateur IFC le permet ; vérifiez les réglages d’export IFC et exportez chaque réseau comme système.',
       },
     },
     // ── Géométrie et santé du fichier ────────────────────────────────
@@ -1798,7 +1871,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'Gardez le modèle près de l’origine interne et géoréférencez-le correctement, au lieu de modéliser à de grandes coordonnées réelles.',
+        'Gardez la géométrie près d’une origine locale et enregistrez la position réelle dans IfcMapConversion (avec IfcProjectedCRS). Les modèles géoréférencés (IfcMapConversion ou ePset_MapConversion) reçoivent seulement une note informative ; de grandes coordonnées sans géoréférencement donnent un avertissement.',
       tools: {
         revit:
           'Ne modélisez pas loin de l’origine interne de Revit. Utilisez les Coordonnées partagées avec un Point topographique / Point de base du projet et exportez avec les coordonnées partagées actuelles pour que la géométrie reste près de l’origine tout en préservant le géoréférencement.',
@@ -1808,6 +1881,8 @@ export const RULE_REMEDIATION: Partial<
           'Définissez le point de base/de travail et gardez le modèle près de l’origine ; utilisez le point de base de l’export IFC pour que les coordonnées ne soient pas énormes.',
         allplan:
           'Définissez un géoréférencement/point de base du projet et gardez la géométrie près de l’origine plutôt qu’à des coordonnées réelles.',
+        civil3d:
+          'Affectez un système de coordonnées au dessin (Paramètres du dessin) avant l’export pour que l’export IFC puisse écrire IfcMapConversion. Si l’export propose une origine locale ou un décalage, utilisez-le pour garder la géométrie près de l’origine.',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -1868,16 +1943,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'Exportez en métrique SI (millimètres/mètres) — les unités impériales cassent l’interopérabilité avec la plupart des outils IFC/BIM.',
+        'Les unités impériales sont de l’IFC valide (IfcConversionBasedUnit) : un modèle en pieds/pouces reçoit seulement une note informative indiquant le facteur de conversion. C’est un avertissement uniquement si un facteur de conversion manque, n’est pas positif ou n’a pas d’unité SI : réexportez avec des réglages d’unités corrects.',
       tools: {
         revit:
-          'Les unités internes de Revit sont impériales, mais l’IFC doit être métrique. Mettez les Unités du projet en métrique (ou vérifiez que l’export IFC utilise SI/métrique) pour que l’IFCSIUNIT soit en mètres.',
+          'Revit écrit des facteurs de conversion corrects pour les unités de projet impériales. Si un facteur est signalé manquant ou invalide, mettez à jour l’exportateur IFC et réexportez ; passez les Unités du projet en métrique seulement si le projet l’exige.',
         archicad:
-          'Réglez les Unités de travail (et de calcul) du projet en métrique pour que le schéma IFC exporte des unités de longueur SI.',
+          'Vérifiez les Unités de travail et les unités du Traducteur IFC, puis réexportez pour que chaque unité ait une conversion valide vers le SI.',
         tekla:
-          'Passez l’environnement/rôle ou les réglages d’export en métrique pour que le LENGTHUNIT de l’IFC soit SI (mm/m).',
+          'Vérifiez les unités dans les réglages d’export IFC et réexportez pour que l’unité de longueur ait une conversion SI valide.',
         allplan:
-          'Réglez les unités de longueur en métrique dans les options du projet pour que l’export IFC utilise des unités SI.',
+          'Vérifiez les unités dans la configuration d’export IFC et réexportez pour que chaque unité ait une conversion valide vers le SI.',
+        civil3d:
+          'Vérifiez les unités du dessin et celles des réglages d’export IFC. Les pieds et les pieds d’arpentage US conviennent tant que l’export écrit le facteur de conversion ; réexportez si le facteur est signalé.',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -1896,7 +1973,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'Connectez les segments MEP via des ports — tuyaux/gaines déconnectés s’exportent sans relations IfcDistributionPort et cassent le traçage des systèmes.',
+        'Si aucun élément du modèle n’a de ports, vous recevez une seule note informative : la connectivité ne peut être vérifiée que si l’export écrit des ports (IfcDistributionPort), et les réseaux gravitaires de Civil 3D n’en ont souvent pas. Des avertissements par segment signifient que des ports existent mais que certains segments n’ont pas été raccordés ; corrigez ces jonctions.',
       tools: {
         revit:
           'Les gaines/tuyaux déconnectés s’exportent sans ports. Corrigez les connecteurs ouverts dans le modèle MEP (pas de coupures ni d’extrémités libres), gardez les segments reliés en systèmes connectés et activez l’export systèmes/ports pour écrire les relations IfcDistributionPort.',
@@ -1906,6 +1983,8 @@ export const RULE_REMEDIATION: Partial<
           'Le MEP n’est pas le domaine de Tekla ; modélisez un MEP connecté dans l’outil MEP dédié pour que les segments portent des ports, puis fédérez.',
         allplan:
           'Modélisez les réseaux MEP connectés bout à bout (sans extrémités ouvertes) pour que l’export IFC écrive les ports de distribution entre segments.',
+        civil3d:
+          'Les réseaux gravitaires relient canalisations et ouvrages sans ports, l’export n’en écrit donc généralement aucun. Si votre exportateur propose l’export des ports ou connexions, activez-le ; sinon, la note informative est attendue.',
       },
     },
   },
@@ -1923,6 +2002,8 @@ export const RULE_REMEDIATION: Partial<
           'Das Feld Name des Teils wird dem IfcName zugeordnet. Öffnen Sie die Teileigenschaften, geben Sie einen Name ein und prüfen Sie, dass die IFC-Exporteinstellung dieses Attribut dem IfcName zuordnet.',
         allplan:
           'Weisen Sie ein Attribut zu, das Allplan über die Eigenschaften-Palette dem IfcName zuordnet, oder legen Sie die IfcName-Zuordnung in der IFC-Exportkonfiguration fest.',
+        civil3d:
+          'Civil 3D benennt Objekte über die Namensvorlagen in den Objekt- und Netzeinstellungen; prüfen Sie, dass die Vorlage einen Namen erzeugt und der IFC-Export den Objektnamen auf IfcName mappt.',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -1951,6 +2032,8 @@ export const RULE_REMEDIATION: Partial<
           'Führen Sie die Nummerierung aus (Zeichnungen & Berichte ▸ Nummerierung), damit jedes Teil eine eindeutige Positions-/Teilmarke erhält, die dem Name zugeordnet ist.',
         allplan:
           'Vergeben Sie eindeutige Attributwerte (z. B. Bauteilnummer) über die Attribut-Palette, damit gleichgeordnete Elemente keinen Namen teilen.',
+        civil3d:
+          'Stellen Sie in den Netzeinstellungen die Namensvorlagen für Haltungen und Schächte ein (z. B. Netzname plus Zähler), damit jede Haltung und jeder Schacht einen eindeutigen Namen erhält; benennen Sie vorhandene Bauteile bei Bedarf um.',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -1998,30 +2081,34 @@ export const RULE_REMEDIATION: Partial<
     // ── Struktur & Hierarchie ────────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'Platzieren Sie das Element in einem räumlichen Container (Geschoss oder Raum), damit es im Modellbaum und in nachgelagerten Tools erscheint.',
+        'Das Element ist nirgends enthalten, auch nicht über die Baugruppe oder das Element, zu dem es gehört (Aggregation und Verschachtelung werden verfolgt). Fügen Sie eine IfcRelContainedInSpatialStructure hinzu, die es in genau einen Container legt: Geschoss, Raum, Grundstück, Bauwerk oder Bauwerksteil. Ein nur referenziertes Element (IfcRelReferencedInSpatialStructure) ist eine Warnung: Es braucht trotzdem eine Enthaltung.',
       tools: {
         revit:
           'Verwaiste Elemente stammen von Elementen ohne Ebenenzuordnung (Gruppen, importierte Geometrie, wirtsfreie Elemente). Weisen Sie das Element einer Ebene zu, damit Revit es innerhalb eines IfcBuildingStorey exportiert.',
         archicad:
           'Prüfen Sie die Einstellung Stammgeschoss des Elements — Elemente ohne Stammgeschoss werden als verwaist exportiert. Weisen Sie eines zu.',
         tekla:
-          'Weisen Sie das Teil der vom IFC-Export verwendeten Phasen-/Ebenenstruktur zu, damit es einen räumlichen Container erhält; prüfen Sie die Einstellungen der räumlichen Struktur des Exports.',
+          'Weisen Sie das Teil der vom IFC-Export verwendeten räumlichen Hierarchie zu, damit es einen Container erhält. Teile einer Baugruppe werden über die Baugruppe platziert; prüfen Sie also, ob die Baugruppe selbst enthalten ist.',
         allplan:
           'Weisen Sie das Element einem Geschossknoten in der Bauwerksstruktur-Palette zu, damit es nicht verwaist exportiert wird.',
+        civil3d:
+          'Stellen Sie sicher, dass jedes exportierte Objekt in den IFC-Exporteinstellungen/im Mapping einem räumlichen Element (Grundstück, Straße, Bauwerk oder Bauwerksteil) zugeordnet ist; Objekte außerhalb des Mappings werden ohne Enthaltung geschrieben.',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Verschieben Sie das Element in den richtigen räumlichen Container — physische Bauelemente gehören in ein Geschoss (oder einen Raum), nicht direkt unter Grundstück oder Projekt.',
+        'Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu.',
       tools: {
         revit:
-          'Weisen Sie das Element einer Gebäude-Ebene neu zu. Grundstückskomponenten und Topografie dürfen auf Grundstücksebene liegen, aber Bauelemente müssen auf einer Ebene liegen.',
+          'Weisen Sie das Gebäudeelement einer Ebene zu, damit es in einem IfcBuildingStorey exportiert wird. Gelände, Grundstückskomponenten und Außenanlagen dürfen auf Grundstücksebene bleiben.',
         archicad:
-          'Setzen Sie das Stammgeschoss des Elements auf das richtige Geschoss; vermeiden Sie das Platzieren von Bauelementen auf Grundstücksebene.',
+          'Setzen Sie das Stammgeschoss des Elements auf das richtige Geschoss. Landschaftsbau und Außenanlagen dürfen auf dem Grundstück bleiben.',
         tekla:
-          'Passen Sie die Zuordnung des räumlichen Containers im IFC-Export an, damit Teile im richtigen Geschoss statt auf dem Grundstück landen.',
+          'Prüfen Sie die räumliche Hierarchie in den IFC-Exporteinstellungen, damit Gebäudeteile in einem Geschoss landen. Für eine Brücke oder andere Infrastruktur exportieren Sie IFC 4.3 und ordnen die Teile dem Bauwerk statt dem Grundstück zu.',
         allplan:
-          'Verschieben Sie das Objekt zum richtigen Geschossknoten in der Bauwerksstruktur.',
+          'Verschieben Sie Gebäudeelemente in einen Geschossknoten der Bauwerksstruktur; nur Grundstücksobjekte gehören auf die Grundstücksebene.',
+        civil3d:
+          'Nutzen Sie den IFC-4.3-Export (Civil 3D 2024 oder neuer) und ordnen Sie in den IFC-Exporteinstellungen/im Mapping Profilkörper, Kanalnetze und andere Objekte der IfcRoad oder IfcFacility und ihren Teilen statt dem Grundstück zu. Leitungen auf dem Grundstück sind weiterhin gültiges IFC; dies ist nur ein Info-Hinweis.',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -2040,16 +2127,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'Stellen Sie sicher, dass die räumliche Struktur Projekt ▸ Grundstück ▸ Gebäude ▸ Geschoss folgt. Korrigieren Sie sie vor dem Export im Projekt-Setup des Autorenwerkzeugs.',
+        'Die räumliche Struktur muss korrekt verschachtelt sein: Projekt ▸ Grundstück ▸ Gebäude ▸ Geschoss bei Gebäuden. In IFC 4.3 liegt ein Bauwerk (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) unter dem Grundstück oder dem Projekt, und seine Teile (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) unter ihrem Bauwerk.',
       tools: {
         revit:
           'Revit baut diese Hierarchie automatisch aus Projekt ▸ Grundstück ▸ Gebäude ▸ Ebenen auf. Eine fehlerhafte Hierarchie bedeutet meist fehlende Ebenen oder einen benutzerdefinierten Export — prüfen Sie, dass Ebenen existieren, und nutzen Sie die Standard-IFC-Grundstücks-/Gebäudezuordnung.',
         archicad:
           'Prüfen Sie die Hierarchie im IFC-Übersetzer und in den Geschosseinstellungen: Geschosse unter dem Gebäude, Gebäude unter dem Grundstück.',
         tekla:
-          'Konfigurieren Sie die vollständige räumliche Hierarchie (Projekt/Grundstück/Gebäude/Geschoss) im IFC-Exportdialog, damit sie vollständig und korrekt geordnet ist.',
+          'Konfigurieren Sie die räumliche Hierarchie im IFC-Exportdialog vollständig und in der richtigen Reihenfolge. Bei einer als IFC 4.3 exportierten Brücke legen Sie die Brückenteile unter die IfcBridge.',
         allplan:
-          'Definieren Sie die vollständige Bauwerksstruktur (Projekt/Grundstück/Gebäude/Geschoss) in der Struktur-Palette vor dem Export.',
+          'Definieren Sie die vollständige Struktur (Projekt/Grundstück/Gebäude/Geschoss) in der Strukturpalette vor dem Export; bei einer Brücke verschachteln Sie die Teile unter der Brücke.',
+        civil3d:
+          'Legen Sie in den IFC-4.3-Exporteinstellungen/im Mapping die Straße oder das Bauwerk unter das Grundstück und ihre Teile unter die Straße bzw. das Bauwerk, nicht direkt unter das Projekt.',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -2068,7 +2157,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'Platzieren Sie das Element in einem Geschoss statt direkt unter dem Gebäude.',
+        'Eine Warnung, kein Fehler: Das Element ist direkt in IfcBuilding enthalten, was schemakonform ist. Legen Sie es in ein Geschoss, damit es in Listen und im Modellbaum je Ebene erscheint. Gebäude ohne Geschosse meldet stattdessen die Regel für fehlende Geschosse.',
       tools: {
         revit:
           'Weisen Sie das Element einer Ebene zu, damit es unter einem IfcBuildingStorey statt dem Gebäude exportiert wird.',
@@ -2097,7 +2186,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'Fügen Sie dem Element die vom BEP/EIR des Projekts geforderten Eigenschaftssätze vor dem Export hinzu.',
+        'Fügen Sie die vom BEP/AIA des Projekts geforderten Eigenschaftssätze hinzu. Psets am Typobjekt zählen ebenfalls (Exemplare erben sie), daher ist es eine gültige Korrektur, sie einmal am Typ zu definieren.',
       tools: {
         revit:
           'Fügen Sie die fehlenden Parameter hinzu und ordnen Sie sie dem geforderten Pset über eine im IFC-Export-Setup referenzierte User-Defined-PropertySets-Datei zu.',
@@ -2107,6 +2196,8 @@ export const RULE_REMEDIATION: Partial<
           'Fügen Sie die Eigenschaften als UDAs hinzu und ordnen Sie sie dem geforderten Pset in den zusätzlichen Eigenschaftssätzen des IFC-Exports zu.',
         allplan:
           'Erstellen Sie die Attribute und ordnen Sie sie dem geforderten Pset in der IFC-Exportkonfiguration zu.',
+        civil3d:
+          'Legen Sie die Daten als Eigenschaftssätze an den Objekten an oder mappen Sie vorhandene Objekteigenschaften in den IFC-Exporteinstellungen/im Mapping auf das geforderte Pset.',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -2125,7 +2216,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'Weisen Sie dem Element ein Material zu, damit es Materialdaten trägt (ab LOD 200/300 erwartet).',
+        'Weisen Sie ein Material zu, damit das Element Materialdaten trägt. Ein Material am Typ des Elements zählt (Exemplare erben es), daher ist es eine gültige Korrektur, es einmal am Typ festzulegen.',
       tools: {
         revit:
           'Weisen Sie der Struktur des Elements ein Material zu (Typ bearbeiten ▸ Struktur, oder den Parameter Material). Revit exportiert definierte Materialien als IfcMaterial / Schichtensätze.',
@@ -2135,6 +2226,8 @@ export const RULE_REMEDIATION: Partial<
           'Setzen Sie das Teilmaterial in den Teileigenschaften; Tekla exportiert es als zugehöriges IFC-Material.',
         allplan:
           'Weisen Sie dem Element ein Material-/Format-Attribut zu, damit es mit einer Materialzuordnung exportiert wird.',
+        civil3d:
+          'Haltungs- und Schachtbauteile tragen ein Material in ihren Bauteileigenschaften; prüfen Sie, dass die IFC-Exporteinstellungen/das Mapping es als IfcMaterial schreiben.',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -2197,7 +2290,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'Fügen Sie der räumlichen Struktur ein Gebäude hinzu — definieren Sie ein IfcBuilding im Projekt-Setup des Autorenwerkzeugs.',
+        'Ein Gebäudemodell braucht ein IfcBuilding in seiner räumlichen Struktur: Legen Sie es in der Projekteinrichtung des Autorenwerkzeugs an. Für IFC-4.3-Infrastrukturmodelle (Straße, Brücke, Bahn, Hafen- oder anderes Bauwerk), die kein Gebäude brauchen, wird dies nicht gemeldet.',
       tools: {
         revit:
           'Revit erstellt das Gebäude automatisch; ein fehlendes bedeutet meist einen benutzerdefinierten Export nur des Grundstücks. Prüfen Sie, dass das Projekt Ebenen hat, und nutzen Sie die Standard-Gebäudezuordnung in den IFC-Optionen.',
@@ -2207,6 +2300,8 @@ export const RULE_REMEDIATION: Partial<
           'Definieren Sie das Gebäude in den Einstellungen der räumlichen Struktur des IFC-Exports.',
         allplan:
           'Fügen Sie einen Gebäudeknoten in der Bauwerksstruktur-Palette hinzu.',
+        civil3d:
+          'Exportieren Sie ein Tiefbaumodell als IFC 4.3, damit Straße oder Bauwerk an die Stelle des Gebäudes treten und diese Prüfung entfällt.',
       },
     },
     RULE_MISSING_STOREY: {
@@ -2382,7 +2477,7 @@ export const RULE_REMEDIATION: Partial<
     // ── Klassifizierung ──────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'Hängen Sie eine Klassifizierungsreferenz (Uniclass, OmniClass usw.) an, damit das Element seinen Standardcode als IfcRelAssociatesClassification trägt.',
+        'Verknüpfen Sie eine Klassifikationsreferenz (Uniclass, OmniClass…) über IfcRelAssociatesClassification. Eine Klassifikation am Typ des Elements zählt (Exemplare erben sie), daher ist es eine gültige Korrektur, sie einmal am Typ zuzuweisen.',
       tools: {
         revit:
           'Verwenden Sie ein Klassifizierungs-Add-in (z. B. den kostenlosen Classification Manager for Revit), um einen Uniclass-/OmniClass-Code zuzuweisen, oder ordnen Sie einen gemeinsam genutzten Parameter im IFC-Export-Setup IfcClassificationReference zu. Ohne Zuordnung exportiert Revit keine Klassifizierung.',
@@ -2392,12 +2487,14 @@ export const RULE_REMEDIATION: Partial<
           'Weisen Sie die Klassifizierung über eine UDA oder die Tekla–IFC-Eigenschaftszuordnung zu und ordnen Sie dieses Attribut dann in den zusätzlichen Eigenschaftssätzen des IFC-Exports IfcClassificationReference zu.',
         allplan:
           'Weisen Sie den Klassifizierungscode über die Objektattribute zu und stellen Sie sicher, dass die IFC-Exportkonfiguration ihn IfcClassificationReference zuordnet.',
+        civil3d:
+          'Speichern Sie den Code in einem Eigenschaftssatz oder einer Objekteigenschaft und mappen Sie ihn in den IFC-Exporteinstellungen/im Mapping auf IfcClassificationReference, sofern Ihre Exportversion Klassifikations-Mapping unterstützt.',
       },
     },
     // ── TGA / MEP ────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'Weisen Sie TGA-Elemente einem System zu, damit sie innerhalb eines IfcSystem exportiert werden — für die systembasierte Koordination erforderlich.',
+        'Jedes IfcSystem zählt (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Hat das Modell gar kein System, erhalten Sie eine einzige Meldung auf Modellebene: Aktivieren Sie Systeme oder Netze im Export. Andernfalls ordnen Sie die aufgeführten Elemente einem System zu.',
       tools: {
         revit:
           'Stellen Sie sicher, dass Kanäle/Rohre/Geräte zu einem benannten Revit-System gehören; nicht zugewiesene Elemente werden ohne IfcSystem exportiert. Verwenden Sie den System-Browser, um sie zu finden und zuzuweisen.',
@@ -2405,6 +2502,8 @@ export const RULE_REMEDIATION: Partial<
           'Weisen Sie TGA-Elemente im MEP Modeler einem TGA-System zu, damit sie innerhalb eines IfcSystem exportiert werden.',
         allplan:
           'Weisen Sie TGA-Objekte einem System/Netz zu, damit sie innerhalb eines IfcSystem exportiert werden.',
+        civil3d:
+          'Kanalnetze und Druckleitungsnetze können als Verteilungssysteme geschrieben werden, wenn Ihr IFC-Exporter das unterstützt; prüfen Sie die IFC-Exporteinstellungen und exportieren Sie jedes Netz als System.',
       },
     },
     // ── Geometrie & Dateizustand ─────────────────────────────────────
@@ -2424,7 +2523,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'Halten Sie das Modell nahe dem internen Ursprung und georeferenzieren Sie es korrekt, statt mit großen realen Koordinaten zu modellieren.',
+        'Halten Sie die Geometrie nahe einem lokalen Ursprung und speichern Sie die reale Lage in IfcMapConversion (mit IfcProjectedCRS). Georeferenzierte Modelle (IfcMapConversion oder ePset_MapConversion) erhalten nur einen Info-Hinweis; große Koordinaten ohne Georeferenzierung eine Warnung.',
       tools: {
         revit:
           'Modellieren Sie nicht weit vom internen Ursprung von Revit entfernt. Verwenden Sie gemeinsame Koordinaten mit einem Vermessungspunkt / Projektbasispunkt und exportieren Sie mit den aktuellen gemeinsamen Koordinaten, damit die Geometrie nahe dem Ursprung bleibt und die Georeferenzierung erhalten bleibt.',
@@ -2434,6 +2533,8 @@ export const RULE_REMEDIATION: Partial<
           'Setzen Sie den Basis-/Arbeitspunkt und halten Sie das Modell nahe dem Ursprung; verwenden Sie den Basispunkt des IFC-Exports, damit die Koordinaten nicht riesig werden.',
         allplan:
           'Setzen Sie eine Projekt-Georeferenzierung/einen Basispunkt und halten Sie die Geometrie nahe dem Ursprung statt bei realen Koordinaten.',
+        civil3d:
+          'Weisen Sie der Zeichnung vor dem Export ein Koordinatensystem zu (Zeichnungseinstellungen), damit der IFC-Export IfcMapConversion schreiben kann. Bietet der Export einen lokalen Ursprung oder Versatz, nutzen Sie ihn, damit die Geometrie nahe am Ursprung bleibt.',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -2494,16 +2595,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'Exportieren Sie in metrischem SI (Millimeter/Meter) — imperiale Längeneinheiten brechen die Interoperabilität mit den meisten IFC/BIM-Tools.',
+        'Imperiale Einheiten sind gültiges IFC (IfcConversionBasedUnit), daher erhält ein Modell in Fuß/Zoll nur einen Info-Hinweis mit dem Umrechnungsfaktor. Eine Warnung gibt es nur, wenn ein Umrechnungsfaktor fehlt, nicht positiv ist oder keine SI-Einheit hat: Exportieren Sie mit korrekten Einheiteneinstellungen erneut.',
       tools: {
         revit:
-          'Revits interne Einheiten sind imperial, das IFC soll aber metrisch sein. Stellen Sie die Projekteinheiten auf metrisch (oder prüfen Sie, dass der IFC-Export SI/metrisch nutzt), damit die IFCSIUNIT in Metern ist.',
+          'Revit schreibt korrekte Umrechnungsfaktoren für imperiale Projekteinheiten. Wird ein Faktor als fehlend oder ungültig gemeldet, aktualisieren Sie den IFC-Exporter und exportieren erneut; stellen Sie die Projekteinheiten nur auf metrisch, wenn das Projekt es verlangt.',
         archicad:
-          'Stellen Sie die Arbeitseinheiten (und Berechnungseinheiten) des Projekts auf metrisch, damit das IFC-Schema SI-Längeneinheiten exportiert.',
+          'Prüfen Sie die Arbeitseinheiten und die Einheiten im IFC-Übersetzer und exportieren Sie erneut, damit jede Einheit eine gültige SI-Umrechnung hat.',
         tekla:
-          'Stellen Sie Umgebung/Rolle oder die Exporteinstellungen auf metrisch, damit der IFC-LENGTHUNIT SI ist (mm/m).',
+          'Prüfen Sie die Einheiten in den IFC-Exporteinstellungen und exportieren Sie erneut, damit die Längeneinheit eine gültige SI-Umrechnung hat.',
         allplan:
-          'Stellen Sie die Längeneinheiten in den Projektoptionen auf metrisch, damit der IFC-Export SI-Einheiten nutzt.',
+          'Prüfen Sie die Einheiten in der IFC-Exportkonfiguration und exportieren Sie erneut, damit jede Einheit eine gültige SI-Umrechnung hat.',
+        civil3d:
+          'Prüfen Sie die Zeichnungseinheiten und die Einheiten in den IFC-Exporteinstellungen. Fuß und US-Survey-Fuß sind in Ordnung, solange der Export den Umrechnungsfaktor schreibt; exportieren Sie erneut, wenn der Faktor gemeldet wird.',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -2522,7 +2625,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'Verbinden Sie MEP-Segmente über Ports — getrennte Rohre/Kanäle exportieren ohne IfcDistributionPort-Beziehungen und brechen die Systemverfolgung.',
+        'Hat kein Element im Modell Ports, erhalten Sie einen einzigen Info-Hinweis: Konnektivität lässt sich nur prüfen, wenn der Export Ports (IfcDistributionPort) schreibt, und Freispiegelnetze aus Civil 3D haben oft keine. Warnungen je Segment bedeuten, dass Ports vorhanden sind, aber einige Segmente nicht verbunden wurden; korrigieren Sie diese Anschlüsse.',
       tools: {
         revit:
           'Getrennte Kanäle/Rohre exportieren ohne Ports. Beheben Sie offene Anschlüsse im MEP-Modell (keine Lücken/losen Enden), halten Sie Segmente in verbundenen Systemen und aktivieren Sie den System-/Port-Export, damit IfcDistributionPort-Beziehungen geschrieben werden.',
@@ -2532,6 +2635,8 @@ export const RULE_REMEDIATION: Partial<
           'MEP ist nicht Teklas Domäne; modellieren Sie verbundenes MEP im dedizierten MEP-Werkzeug, damit Segmente Ports tragen, und föderieren Sie dann.',
         allplan:
           'Modellieren Sie MEP-Stränge durchgehend verbunden (keine offenen Enden), damit der IFC-Export Verteil-Ports zwischen Segmenten schreibt.',
+        civil3d:
+          'Freispiegelnetze verbinden Haltungen und Schächte ohne Ports, daher schreibt der Export meist keine. Bietet Ihr Exporter einen Export von Ports oder Verbindungen, aktivieren Sie ihn; sonst ist der Info-Hinweis zu erwarten.',
       },
     },
   },
@@ -2549,6 +2654,8 @@ export const RULE_REMEDIATION: Partial<
           'O campo Name da peça é mapeado para o IfcName. Abra as propriedades da peça, introduza um Name e confirme que a definição de exportação IFC mapeia esse atributo para IfcName.',
         allplan:
           'Atribua um atributo que o Allplan mapeie para IfcName através da paleta de Propriedades, ou defina o mapeamento de IfcName na configuração de exportação IFC.',
+        civil3d:
+          'O Civil 3D dá nome aos objetos com os modelos de nome das definições de objeto e de rede; verifique que o modelo gera um nome e que a exportação IFC mapeia o nome do objeto para IfcName.',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -2577,6 +2684,8 @@ export const RULE_REMEDIATION: Partial<
           'Execute a numeração (Desenhos e relatórios ▸ Numeração) para que cada peça obtenha uma marca de posição/peça única mapeada para Name.',
         allplan:
           'Atribua valores de atributo únicos (p. ex. número de componente) através da paleta de atributos para que os irmãos não partilhem um Nome.',
+        civil3d:
+          'Configure os modelos de nome de tubagens e estruturas nas definições da rede (por exemplo, nome da rede mais um contador) para que cada tubagem e estrutura tenha um nome único; renomeie as peças existentes se necessário.',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -2624,30 +2733,34 @@ export const RULE_REMEDIATION: Partial<
     // ── Estrutura e hierarquia ───────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'Coloque o elemento dentro de um contentor espacial (piso ou espaço) para que apareça na árvore do modelo e nas ferramentas posteriores.',
+        'O elemento não está contido em lado nenhum, nem sequer através do conjunto ou elemento de que faz parte (seguem-se a agregação e o aninhamento). Adicione uma IfcRelContainedInSpatialStructure que o coloque em exatamente um contentor: piso, espaço, terreno, infraestrutura ou parte de infraestrutura. Um elemento apenas referenciado (IfcRelReferencedInSpatialStructure) é um aviso: continua a precisar de uma contenção.',
       tools: {
         revit:
           'Os órfãos vêm de elementos não atribuídos a um Nível (grupos, geometria importada, elementos sem hospedeiro). Atribua o elemento a um Nível para que o Revit o exporte dentro de um IfcBuildingStorey.',
         archicad:
           'Verifique a definição de Piso de Origem do elemento — elementos sem piso de origem são exportados como órfãos. Atribua um.',
         tekla:
-          'Atribua a peça à estrutura de fase/nível usada pela exportação IFC para que receba um contentor espacial; verifique as definições de estrutura espacial da exportação.',
+          'Atribua a peça à hierarquia espacial usada pela exportação IFC para que tenha contentor. As peças de um conjunto são colocadas através do conjunto, por isso verifique que o próprio conjunto está contido.',
         allplan:
           'Atribua o elemento a um nó de piso na paleta de estrutura do edifício para que não seja exportado órfão.',
+        civil3d:
+          'Verifique que cada objeto exportado está atribuído a um elemento espacial (terreno, estrada, infraestrutura ou parte de infraestrutura) nas definições/mapeamento de exportação IFC; objetos fora do mapeamento são escritos sem contenção.',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Mova o elemento para o contentor espacial correto — elementos físicos do edifício pertencem a um piso (ou espaço), não diretamente sob o Terreno ou o Projeto.',
+        'Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes.',
       tools: {
         revit:
-          'Reatribua o elemento a um Nível do edifício. Componentes de terreno e topografia podem ficar ao nível do terreno, mas elementos do edifício devem estar num Nível.',
+          'Atribua o elemento do edifício a um Nível para que seja exportado num IfcBuildingStorey. A topografia, os componentes de terreno e os arranjos exteriores podem ficar no terreno.',
         archicad:
-          'Defina o Piso de Origem do elemento no piso correto; evite colocar elementos do edifício ao nível do terreno.',
+          'Defina o Piso de Origem do elemento para o piso correto. Paisagismo e arranjos exteriores podem ficar no terreno.',
         tekla:
-          'Ajuste o mapeamento do contentor espacial na exportação IFC para que as peças fiquem no piso correto em vez do terreno.',
+          'Verifique a hierarquia espacial nas definições de exportação IFC para que as peças do edifício fiquem num piso. Para uma ponte ou outra infraestrutura, exporte IFC 4.3 e atribua as peças à infraestrutura em vez do terreno.',
         allplan:
-          'Mova o objeto para o nó de piso correto na estrutura do edifício.',
+          'Mova os elementos do edifício para um nó de piso na estrutura do edifício; só os objetos de terreno devem ficar ao nível do terreno.',
+        civil3d:
+          'Use a exportação IFC 4.3 (Civil 3D 2024 ou posterior) e, nas definições/mapeamento de exportação IFC, atribua corredores, redes de tubagens e outros objetos ao IfcRoad ou IfcFacility e às suas partes em vez do terreno. Tubagens no terreno continuam a ser IFC válido; isto é apenas uma indicação informativa.',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -2666,16 +2779,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'Garanta que a estrutura espacial segue Projeto ▸ Terreno ▸ Edifício ▸ Piso. Corrija-a na configuração do projeto da ferramenta de autoria antes de exportar.',
+        'A estrutura espacial deve estar bem aninhada: Projeto ▸ Terreno ▸ Edifício ▸ Piso em edifícios. Em IFC 4.3, uma infraestrutura (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) fica sob o terreno ou o projeto, e as suas partes (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sob a sua infraestrutura.',
       tools: {
         revit:
           'O Revit constrói esta hierarquia automaticamente a partir de Projeto ▸ Terreno ▸ Edifício ▸ Níveis. Uma hierarquia quebrada costuma significar Níveis em falta ou uma exportação personalizada — verifique que existem Níveis e use a atribuição de terreno/edifício IFC padrão.',
         archicad:
           'Verifique a hierarquia no Tradutor IFC e nas Configurações de piso: pisos sob o edifício, edifício sob o terreno.',
         tekla:
-          'Configure a hierarquia espacial completa (projeto/terreno/edifício/piso) na caixa de diálogo de exportação IFC para que esteja completa e corretamente ordenada.',
+          'Configure a hierarquia espacial no diálogo de exportação IFC para que fique completa e bem ordenada. Para uma ponte exportada em IFC 4.3, coloque as partes da ponte sob o IfcBridge.',
         allplan:
-          'Defina a estrutura completa do edifício (projeto/terreno/edifício/piso) na paleta de estrutura antes de exportar.',
+          'Defina a estrutura completa (projeto/terreno/edifício/piso) na paleta de estrutura antes de exportar; numa ponte, aninhe as partes sob a ponte.',
+        civil3d:
+          'Nas definições/mapeamento de exportação IFC 4.3, coloque a estrada ou infraestrutura sob o terreno e as suas partes sob a estrada ou infraestrutura, não diretamente sob o projeto.',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -2694,7 +2809,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'Coloque o elemento dentro de um piso em vez de diretamente sob o edifício.',
+        'É um aviso, não um erro: o elemento está contido diretamente em IfcBuilding, o que é válido segundo o esquema. Coloque-o num piso para que apareça por nível nas tabelas e na árvore do modelo. Edifícios sem pisos são reportados pela regra de piso em falta.',
       tools: {
         revit:
           'Atribua o elemento a um Nível para que seja exportado sob um IfcBuildingStorey em vez do edifício.',
@@ -2723,7 +2838,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'Adicione ao elemento o(s) conjunto(s) de propriedades exigidos pelo BEP/EIR do projeto antes de exportar.',
+        'Adicione os conjuntos de propriedades exigidos pelo BEP/EIR do projeto. Psets no objeto tipo também contam (as instâncias herdam-nos), por isso defini-los uma vez no tipo é uma correção válida.',
       tools: {
         revit:
           'Adicione os parâmetros em falta e mapeie-os para o Pset exigido através de um arquivo User Defined PropertySets referenciado na configuração de exportação IFC.',
@@ -2733,6 +2848,8 @@ export const RULE_REMEDIATION: Partial<
           'Adicione as propriedades como UDAs e mapeie-as para o Pset exigido nos conjuntos de propriedades adicionais da exportação IFC.',
         allplan:
           'Crie os atributos e mapeie-os para o Pset exigido na configuração de exportação IFC.',
+        civil3d:
+          'Adicione os dados como conjuntos de propriedades nos objetos, ou mapeie as propriedades existentes para o Pset exigido nas definições/mapeamento de exportação IFC.',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -2751,7 +2868,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'Atribua um material ao elemento para que transporte dados de material (esperado a partir do LOD 200/300).',
+        'Atribua um material para que o elemento tenha dados de material. Um material no tipo do elemento conta (as instâncias herdam-no), por isso defini-lo uma vez no tipo é uma correção válida.',
       tools: {
         revit:
           'Atribua um material à estrutura do elemento (Editar tipo ▸ Estrutura, ou o parâmetro Material). O Revit exporta os materiais definidos como IfcMaterial / conjuntos de camadas.',
@@ -2761,6 +2878,8 @@ export const RULE_REMEDIATION: Partial<
           'Defina o material da peça nas suas propriedades; o Tekla exporta-o como o material IFC associado.',
         allplan:
           'Atribua um atributo de material/formato ao elemento para que seja exportado com uma associação de material.',
+        civil3d:
+          'As peças de tubagens e estruturas têm um material nas suas propriedades de peça; verifique que as definições/mapeamento de exportação IFC o escrevem como IfcMaterial.',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -2823,7 +2942,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'Adicione um edifício à estrutura espacial — defina um IfcBuilding na configuração do projeto da ferramenta de autoria.',
+        'Um modelo de edifício precisa de um IfcBuilding na estrutura espacial: adicione-o na configuração do projeto da ferramenta de autoria. Não é reportado em modelos de infraestrutura IFC 4.3 (estrada, ponte, ferrovia, instalação marítima ou outra), que não precisam de edifício.',
       tools: {
         revit:
           'O Revit cria o edifício automaticamente; a sua ausência costuma significar uma exportação personalizada só do terreno. Verifique que o projeto tem Níveis e use a atribuição de edifício padrão nas opções IFC.',
@@ -2833,6 +2952,8 @@ export const RULE_REMEDIATION: Partial<
           'Defina o edifício nas definições de estrutura espacial da exportação IFC.',
         allplan:
           'Adicione um nó de edifício na paleta de estrutura do edifício.',
+        civil3d:
+          'Num modelo de obra civil, exporte IFC 4.3 para que a estrada ou a infraestrutura ocupe o lugar do edifício e esta verificação não se aplique.',
       },
     },
     RULE_MISSING_STOREY: {
@@ -3008,7 +3129,7 @@ export const RULE_REMEDIATION: Partial<
     // ── Classificação ────────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'Anexe uma referência de classificação (Uniclass, OmniClass, etc.) para que o elemento transporte o seu código padrão como IfcRelAssociatesClassification.',
+        'Associe uma referência de classificação (Uniclass, OmniClass…) como IfcRelAssociatesClassification. Uma classificação no tipo do elemento conta (as instâncias herdam-na), por isso atribuí-la uma vez no tipo é uma correção válida.',
       tools: {
         revit:
           'Use um complemento de classificação (p. ex. o gratuito Classification Manager for Revit) para atribuir um código Uniclass/OmniClass, ou mapeie um parâmetro compartilhado para IfcClassificationReference na configuração de exportação IFC. Sem mapeamento, o Revit não exporta classificação.',
@@ -3018,12 +3139,14 @@ export const RULE_REMEDIATION: Partial<
           'Atribua a classificação através de uma UDA ou do mapeamento de propriedades Tekla–IFC e depois mapeie esse atributo para IfcClassificationReference nos conjuntos de propriedades adicionais da exportação IFC.',
         allplan:
           'Atribua o código de classificação através dos atributos do objeto e garanta que a configuração de exportação IFC o mapeia para IfcClassificationReference.',
+        civil3d:
+          'Guarde o código num conjunto de propriedades ou propriedade do objeto e mapeie-o para IfcClassificationReference nas definições/mapeamento de exportação IFC, se a sua versão de exportação suportar mapeamento de classificações.',
       },
     },
     // ── MEP ──────────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'Atribua os elementos MEP a um sistema para que sejam exportados dentro de um IfcSystem — necessário para a coordenação baseada em sistemas.',
+        'Qualquer IfcSystem conta (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Se o modelo não tiver nenhum sistema, recebe uma única mensagem ao nível do modelo: ative os sistemas ou redes na exportação. Caso contrário, atribua os elementos listados a um sistema.',
       tools: {
         revit:
           'Garanta que condutas/tubagens/equipamentos pertencem a um Sistema do Revit com nome; elementos não atribuídos são exportados sem IfcSystem. Use o Navegador de Sistemas para os localizar e atribuir.',
@@ -3031,6 +3154,8 @@ export const RULE_REMEDIATION: Partial<
           'Atribua os elementos MEP a um sistema MEP no MEP Modeler para que sejam exportados dentro de um IfcSystem.',
         allplan:
           'Atribua os objetos MEP a um sistema/rede para que sejam exportados dentro de um IfcSystem.',
+        civil3d:
+          'As redes de tubagens por gravidade e sob pressão podem ser escritas como sistemas de distribuição se o seu exportador IFC o suportar; verifique as definições de exportação IFC e exporte cada rede como sistema.',
       },
     },
     // ── Geometria e saúde do arquivo ─────────────────────────────────
@@ -3050,7 +3175,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'Mantenha o modelo perto da origem interna e georreferencie-o corretamente, em vez de modelar em grandes coordenadas reais.',
+        'Mantenha a geometria perto de uma origem local e guarde a posição real em IfcMapConversion (com IfcProjectedCRS). Modelos georreferenciados (IfcMapConversion ou ePset_MapConversion) só recebem uma nota informativa; coordenadas grandes sem georreferência recebem um aviso.',
       tools: {
         revit:
           'Não modele longe da origem interna do Revit. Use Coordenadas Partilhadas com um Ponto Topográfico / Ponto Base do Projeto e exporte com as coordenadas partilhadas atuais para que a geometria fique perto da origem e a georreferenciação seja preservada.',
@@ -3060,6 +3185,8 @@ export const RULE_REMEDIATION: Partial<
           'Defina o ponto base/de trabalho e mantenha o modelo perto da origem; use o ponto base da exportação IFC para que as coordenadas não sejam enormes.',
         allplan:
           'Defina uma georreferenciação/ponto base do projeto e mantenha a geometria perto da origem em vez de em coordenadas reais.',
+        civil3d:
+          'Atribua um sistema de coordenadas ao desenho (Drawing Settings) antes de exportar para que a exportação IFC possa escrever IfcMapConversion. Se a exportação oferecer uma opção de origem local ou deslocamento, use-a para que a geometria fique perto da origem.',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -3120,16 +3247,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'Exporte em métrico SI (milímetros/metros) — unidades imperiais quebram a interoperabilidade com a maioria das ferramentas IFC/BIM.',
+        'As unidades imperiais são IFC válido (IfcConversionBasedUnit), por isso um modelo em pés/polegadas só recebe uma nota informativa com o fator de conversão. Só é um aviso quando falta um fator de conversão, não é positivo ou não tem unidade SI: volte a exportar com definições de unidades corretas.',
       tools: {
         revit:
-          'As unidades internas do Revit são imperiais, mas o IFC deve ser métrico. Defina as Unidades do projeto como métricas (ou confirme que a exportação IFC usa SI/métrico) para o IFCSIUNIT ficar em metros.',
+          'O Revit escreve fatores de conversão corretos para unidades de projeto imperiais. Se um fator for assinalado como em falta ou inválido, atualize o exportador IFC e volte a exportar; mude as Unidades do projeto para métrico só se o projeto o exigir.',
         archicad:
-          'Defina as Unidades de Trabalho (e de Cálculo) do projeto como métricas para o esquema IFC exportar unidades de comprimento SI.',
+          'Verifique as Unidades de Trabalho e as unidades do Tradutor IFC e volte a exportar para que cada unidade tenha uma conversão válida para SI.',
         tekla:
-          'Mude o ambiente/papel ou as configurações de exportação para métrico para o LENGTHUNIT do IFC ser SI (mm/m).',
+          'Verifique as unidades nas definições de exportação IFC e volte a exportar para que a unidade de comprimento tenha uma conversão SI válida.',
         allplan:
-          'Defina as unidades de comprimento como métricas nas opções do projeto para a exportação IFC usar unidades SI.',
+          'Verifique as unidades na configuração de exportação IFC e volte a exportar para que cada unidade tenha uma conversão válida para SI.',
+        civil3d:
+          'Verifique as unidades do desenho e as das definições de exportação IFC. Pés e pés topográficos dos EUA são válidos desde que a exportação escreva o fator de conversão; volte a exportar se o fator for assinalado.',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -3148,7 +3277,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'Conecte os segmentos MEP por portas — tubos/dutos desconectados exportam sem relações IfcDistributionPort e quebram o rastreio de sistemas.',
+        'Se nenhum elemento do modelo tiver portas, recebe uma única nota informativa: a conectividade só pode ser verificada se a exportação escrever portas (IfcDistributionPort), e as redes por gravidade do Civil 3D muitas vezes não as têm. Avisos por segmento indicam que há portas mas alguns segmentos ficaram sem ligação; corrija essas uniões.',
       tools: {
         revit:
           'Dutos/tubos desconectados exportam sem portas. Corrija conectores abertos no modelo MEP (sem vãos/pontas soltas), mantenha os segmentos unidos em sistemas conectados e ative a exportação de sistemas/portas para escrever as relações IfcDistributionPort.',
@@ -3158,6 +3287,8 @@ export const RULE_REMEDIATION: Partial<
           'MEP não é o domínio do Tekla; modele o MEP conectado na ferramenta MEP dedicada para os segmentos levarem portas, e depois federe.',
         allplan:
           'Modele os trajetos MEP conectados de ponta a ponta (sem pontas abertas) para a exportação IFC escrever as portas de distribuição entre segmentos.',
+        civil3d:
+          'As redes por gravidade ligam tubagens e estruturas sem portas, por isso a exportação normalmente não escreve nenhuma. Se o seu exportador oferecer exportação de portas ou ligações, ative-a; caso contrário, a nota informativa é o esperado.',
       },
     },
   },
@@ -3175,6 +3306,8 @@ export const RULE_REMEDIATION: Partial<
           'Il campo Name della parte viene mappato su IfcName. Apri le proprietà della parte, inserisci un Name e verifica che l’impostazione di esportazione IFC mappi quell’attributo su IfcName.',
         allplan:
           'Assegna un attributo che Allplan mappa su IfcName tramite la palette Proprietà, oppure imposta la mappatura di IfcName nella configurazione di esportazione IFC.',
+        civil3d:
+          'Civil 3D assegna i nomi agli oggetti con i modelli di nome delle impostazioni di oggetto e di rete; verifica che il modello produca un nome e che l’esportazione IFC mappi il nome dell’oggetto su IfcName.',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -3203,6 +3336,8 @@ export const RULE_REMEDIATION: Partial<
           'Esegui la numerazione (Disegni e report ▸ Numerazione) affinché ogni parte ottenga una sigla di posizione/parte univoca mappata su Name.',
         allplan:
           'Assegna valori di attributo univoci (es. numero di componente) tramite la palette attributi così che i fratelli non condividano un Nome.',
+        civil3d:
+          'Imposta i modelli di nome di tubazioni e strutture nelle impostazioni della rete (per esempio nome della rete più un contatore) perché ogni tubazione e struttura abbia un nome univoco; rinomina le parti esistenti se serve.',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -3250,30 +3385,34 @@ export const RULE_REMEDIATION: Partial<
     // ── Struttura e gerarchia ────────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'Colloca l’elemento in un contenitore spaziale (piano o spazio) affinché compaia nell’albero del modello e negli strumenti a valle.',
+        'L’elemento non è contenuto da nessuna parte, nemmeno tramite l’assieme o l’elemento di cui fa parte (aggregazione e annidamento vengono seguiti). Aggiungi una IfcRelContainedInSpatialStructure che lo collochi in esattamente un contenitore: piano, spazio, sito, opera o parte d’opera. Un elemento solo referenziato (IfcRelReferencedInSpatialStructure) è un avviso: serve comunque un contenimento.',
       tools: {
         revit:
           'Gli orfani derivano da elementi non assegnati a un Livello (gruppi, geometria importata, elementi senza host). Assegna l’elemento a un Livello così che Revit lo esporti all’interno di un IfcBuildingStorey.',
         archicad:
           'Controlla l’impostazione Piano di residenza dell’elemento — gli elementi senza piano di residenza vengono esportati come orfani. Assegnane uno.',
         tekla:
-          'Assegna la parte alla struttura di fase/livello usata dall’esportazione IFC così che riceva un contenitore spaziale; controlla le impostazioni della struttura spaziale dell’esportazione.',
+          'Assegna la parte alla gerarchia spaziale usata dall’esportazione IFC perché abbia un contenitore. Le parti di un assieme sono collocate tramite l’assieme, quindi verifica che l’assieme stesso sia contenuto.',
         allplan:
           'Assegna l’elemento a un nodo di piano nella palette della struttura dell’edificio così che non venga esportato orfano.',
+        civil3d:
+          'Verifica che ogni oggetto esportato sia assegnato a un elemento spaziale (sito, strada, opera o parte d’opera) nelle impostazioni/mappatura di esportazione IFC; gli oggetti fuori mappatura vengono scritti senza contenimento.',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Sposta l’elemento nel contenitore spaziale corretto — gli elementi fisici dell’edificio appartengono a un piano (o spazio), non direttamente sotto il Sito o il Progetto.',
+        'Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti.',
       tools: {
         revit:
-          'Riassegna l’elemento a un Livello dell’edificio. I componenti di sito e la topografia possono stare a livello di sito, ma gli elementi dell’edificio devono stare su un Livello.',
+          'Assegna l’elemento dell’edificio a un Livello perché venga esportato in un IfcBuildingStorey. Topografia, componenti di sito e sistemazioni esterne possono restare sul sito.',
         archicad:
-          'Imposta il Piano di residenza dell’elemento sul piano corretto; evita di collocare elementi dell’edificio a livello di sito.',
+          'Imposta il Piano di origine dell’elemento sul piano corretto. Verde e sistemazioni esterne possono restare sul sito.',
         tekla:
-          'Regola la mappatura del contenitore spaziale nell’esportazione IFC così che le parti finiscano nel piano corretto invece che nel sito.',
+          'Controlla la gerarchia spaziale nelle impostazioni di esportazione IFC perché le parti dell’edificio finiscano in un piano. Per un ponte o un’altra infrastruttura, esporta IFC 4.3 e assegna le parti all’opera anziché al sito.',
         allplan:
-          'Sposta l’oggetto al nodo di piano corretto nella struttura dell’edificio.',
+          'Sposta gli elementi dell’edificio in un nodo di piano della struttura dell’edificio; solo gli oggetti di sito devono restare a livello di sito.',
+        civil3d:
+          'Usa l’esportazione IFC 4.3 (Civil 3D 2024 o successivo) e, nelle impostazioni/mappatura di esportazione IFC, assegna modellatori, reti di tubazioni e altri oggetti all’IfcRoad o IfcFacility e alle sue parti anziché al sito. Le tubazioni sul sito restano IFC valido; è solo un’indicazione informativa.',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -3292,16 +3431,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'Assicurati che la struttura spaziale segua Progetto ▸ Sito ▸ Edificio ▸ Piano. Correggila nella configurazione del progetto dello strumento di authoring prima di esportare.',
+        'La struttura spaziale deve essere annidata correttamente: Progetto ▸ Sito ▸ Edificio ▸ Piano per gli edifici. In IFC 4.3 un’opera (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) sta sotto il sito o il progetto, e le sue parti (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sotto la propria opera.',
       tools: {
         revit:
           'Revit costruisce questa gerarchia automaticamente da Progetto ▸ Sito ▸ Edificio ▸ Livelli. Una gerarchia interrotta indica di solito Livelli mancanti o un’esportazione personalizzata — verifica che esistano Livelli e usa l’assegnazione sito/edificio IFC predefinita.',
         archicad:
           'Controlla la gerarchia nel Traduttore IFC e nelle Impostazioni piano: i piani sotto l’edificio, l’edificio sotto il sito.',
         tekla:
-          'Configura la gerarchia spaziale completa (progetto/sito/edificio/piano) nella finestra di esportazione IFC così che sia completa e ordinata correttamente.',
+          'Configura la gerarchia spaziale nella finestra di esportazione IFC perché sia completa e ben ordinata. Per un ponte esportato in IFC 4.3, colloca le parti del ponte sotto l’IfcBridge.',
         allplan:
-          'Definisci la struttura completa dell’edificio (progetto/sito/edificio/piano) nella palette della struttura prima di esportare.',
+          'Definisci la struttura completa (progetto/sito/edificio/piano) nella palette della struttura prima di esportare; per un ponte, annida le sue parti sotto il ponte.',
+        civil3d:
+          'Nelle impostazioni/mappatura di esportazione IFC 4.3, colloca la strada o l’opera sotto il sito e le sue parti sotto la strada o l’opera, non direttamente sotto il progetto.',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -3320,7 +3461,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'Colloca l’elemento in un piano anziché direttamente sotto l’edificio.',
+        'È un avviso, non un errore: l’elemento è contenuto direttamente in IfcBuilding, cosa valida secondo lo schema. Mettilo in un piano perché compaia per livello negli abachi e nell’albero del modello. Gli edifici senza piani sono segnalati dalla regola del piano mancante.',
       tools: {
         revit:
           'Assegna l’elemento a un Livello così che venga esportato sotto un IfcBuildingStorey invece che sotto l’edificio.',
@@ -3349,7 +3490,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'Aggiungi all’elemento il/i set di proprietà richiesti dal BEP/EIR del progetto prima di esportare.',
+        'Aggiungi i set di proprietà richiesti dal BEP/EIR del progetto. Anche i Pset sull’oggetto tipo contano (le occorrenze li ereditano), quindi definirli una volta sul tipo è una correzione valida.',
       tools: {
         revit:
           'Aggiungi i parametri mancanti e mappali sul Pset richiesto tramite un file User Defined PropertySets referenziato nella configurazione di esportazione IFC.',
@@ -3359,6 +3500,8 @@ export const RULE_REMEDIATION: Partial<
           'Aggiungi le proprietà come UDA e mappale sul Pset richiesto nei set di proprietà aggiuntivi dell’esportazione IFC.',
         allplan:
           'Crea gli attributi e mappali sul Pset richiesto nella configurazione di esportazione IFC.',
+        civil3d:
+          'Aggiungi i dati come set di proprietà sugli oggetti, oppure mappa le proprietà esistenti sul Pset richiesto nelle impostazioni/mappatura di esportazione IFC.',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -3377,7 +3520,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'Assegna un materiale all’elemento così che trasporti dati di materiale (atteso a partire dal LOD 200/300).',
+        'Assegna un materiale perché l’elemento porti dati di materiale. Un materiale sul tipo dell’elemento conta (le occorrenze lo ereditano), quindi definirlo una volta sul tipo è una correzione valida.',
       tools: {
         revit:
           'Assegna un materiale alla struttura dell’elemento (Modifica tipo ▸ Struttura, o il parametro Materiale). Revit esporta i materiali definiti come IfcMaterial / set di strati.',
@@ -3387,6 +3530,8 @@ export const RULE_REMEDIATION: Partial<
           'Imposta il materiale della parte nelle sue proprietà; Tekla lo esporta come materiale IFC associato.',
         allplan:
           'Assegna un attributo di materiale/formato all’elemento così che venga esportato con un’associazione di materiale.',
+        civil3d:
+          'Le parti di tubazioni e strutture hanno un materiale nelle proprietà della parte; verifica che le impostazioni/mappatura di esportazione IFC lo scrivano come IfcMaterial.',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -3449,7 +3594,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'Aggiungi un edificio alla struttura spaziale — definisci un IfcBuilding nella configurazione del progetto dello strumento di authoring.',
+        'Un modello di edificio richiede un IfcBuilding nella struttura spaziale: aggiungilo nella configurazione di progetto dello strumento di authoring. Non viene segnalato per modelli di infrastruttura IFC 4.3 (strada, ponte, ferrovia, opera marittima o altra), che non richiedono un edificio.',
       tools: {
         revit:
           'Revit crea l’edificio automaticamente; la sua assenza indica di solito un’esportazione personalizzata solo del sito. Verifica che il progetto abbia Livelli e usa l’assegnazione edificio predefinita nelle opzioni IFC.',
@@ -3459,6 +3604,8 @@ export const RULE_REMEDIATION: Partial<
           'Definisci l’edificio nelle impostazioni della struttura spaziale dell’esportazione IFC.',
         allplan:
           'Aggiungi un nodo edificio nella palette della struttura dell’edificio.',
+        civil3d:
+          'Per un modello di ingegneria civile, esporta IFC 4.3 così la strada o l’opera prende il posto dell’edificio e questo controllo non si applica.',
       },
     },
     RULE_MISSING_STOREY: {
@@ -3634,7 +3781,7 @@ export const RULE_REMEDIATION: Partial<
     // ── Classificazione ──────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'Allega un riferimento di classificazione (Uniclass, OmniClass, ecc.) così che l’elemento porti il suo codice standard come IfcRelAssociatesClassification.',
+        'Associa un riferimento di classificazione (Uniclass, OmniClass…) come IfcRelAssociatesClassification. Una classificazione sul tipo dell’elemento conta (le occorrenze la ereditano), quindi assegnarla una volta sul tipo è una correzione valida.',
       tools: {
         revit:
           'Usa un componente aggiuntivo di classificazione (es. il gratuito Classification Manager for Revit) per assegnare un codice Uniclass/OmniClass, o mappa un parametro condiviso su IfcClassificationReference nella configurazione di esportazione IFC. Senza mappatura Revit non esporta alcuna classificazione.',
@@ -3644,12 +3791,14 @@ export const RULE_REMEDIATION: Partial<
           'Assegna la classificazione tramite una UDA o la mappatura proprietà Tekla–IFC, poi mappa quell’attributo su IfcClassificationReference nei set di proprietà aggiuntivi dell’esportazione IFC.',
         allplan:
           'Assegna il codice di classificazione tramite gli attributi dell’oggetto e assicurati che la configurazione di esportazione IFC lo mappi su IfcClassificationReference.',
+        civil3d:
+          'Salva il codice in un set di proprietà o in una proprietà dell’oggetto e mappalo su IfcClassificationReference nelle impostazioni/mappatura di esportazione IFC, se la tua versione dell’esportazione supporta la mappatura delle classificazioni.',
       },
     },
     // ── MEP ──────────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'Assegna gli elementi MEP a un sistema così che vengano esportati all’interno di un IfcSystem — necessario per il coordinamento basato sui sistemi.',
+        'Conta qualsiasi IfcSystem (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Se il modello non ha alcun sistema ricevi un unico messaggio a livello di modello: attiva sistemi o reti nell’esportazione. Altrimenti assegna gli elementi elencati a un sistema.',
       tools: {
         revit:
           'Assicurati che canali/tubazioni/apparecchiature appartengano a un Sistema di Revit denominato; gli elementi non assegnati vengono esportati senza IfcSystem. Usa il Browser di sistema per individuarli e assegnarli.',
@@ -3657,6 +3806,8 @@ export const RULE_REMEDIATION: Partial<
           'Assegna gli elementi MEP a un sistema MEP nel MEP Modeler così che vengano esportati all’interno di un IfcSystem.',
         allplan:
           'Assegna gli oggetti MEP a un sistema/rete così che vengano esportati all’interno di un IfcSystem.',
+        civil3d:
+          'Le reti di tubazioni a gravità e in pressione possono essere scritte come sistemi di distribuzione se il tuo esportatore IFC lo supporta; controlla le impostazioni di esportazione IFC ed esporta ogni rete come sistema.',
       },
     },
     // ── Geometria e salute del file ──────────────────────────────────
@@ -3676,7 +3827,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'Mantieni il modello vicino all’origine interna e georeferenzialo correttamente, invece di modellare a grandi coordinate reali.',
+        'Tieni la geometria vicino a un’origine locale e salva la posizione reale in IfcMapConversion (con IfcProjectedCRS). I modelli georeferenziati (IfcMapConversion o ePset_MapConversion) ricevono solo una nota informativa; coordinate grandi senza georeferenziazione ricevono un avviso.',
       tools: {
         revit:
           'Non modellare lontano dall’origine interna di Revit. Usa le Coordinate condivise con un Punto topografico / Punto base del progetto ed esporta con le coordinate condivise correnti così che la geometria resti vicina all’origine mentre la georeferenziazione è preservata.',
@@ -3686,6 +3837,8 @@ export const RULE_REMEDIATION: Partial<
           'Imposta il punto base/di lavoro e mantieni il modello vicino all’origine; usa il punto base dell’esportazione IFC così che le coordinate non siano enormi.',
         allplan:
           'Imposta una georeferenziazione/punto base del progetto e mantieni la geometria vicina all’origine invece che a coordinate reali.',
+        civil3d:
+          'Assegna un sistema di coordinate al disegno (Impostazioni disegno) prima di esportare, così l’esportazione IFC può scrivere IfcMapConversion. Se l’esportazione offre un’origine locale o uno spostamento, usalo perché la geometria resti vicina all’origine.',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -3746,16 +3899,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'Esporta in metrico SI (millimetri/metri) — le unità imperiali rompono l’interoperabilità con la maggior parte degli strumenti IFC/BIM.',
+        'Le unità imperiali sono IFC valido (IfcConversionBasedUnit), quindi un modello in piedi/pollici riceve solo una nota informativa con il fattore di conversione. È un avviso solo quando un fattore di conversione manca, non è positivo o non ha un’unità SI: riesporta con impostazioni di unità corrette.',
       tools: {
         revit:
-          'Le unità interne di Revit sono imperiali, ma l’IFC deve essere metrico. Imposta le Unità di progetto su metrico (o verifica che l’esportazione IFC usi SI/metrico) così l’IFCSIUNIT è in metri.',
+          'Revit scrive fattori di conversione corretti per le unità di progetto imperiali. Se un fattore risulta mancante o non valido, aggiorna l’esportatore IFC e riesporta; passa le Unità di progetto al metrico solo se il progetto lo richiede.',
         archicad:
-          'Imposta le Unità di lavoro (e di calcolo) del progetto su metrico così lo schema IFC esporta unità di lunghezza SI.',
+          'Controlla le Unità di lavoro e le unità del Traduttore IFC, poi riesporta perché ogni unità abbia una conversione valida in SI.',
         tekla:
-          'Cambia ambiente/ruolo o le impostazioni di esportazione su metrico così il LENGTHUNIT dell’IFC è SI (mm/m).',
+          'Controlla le unità nelle impostazioni di esportazione IFC e riesporta perché l’unità di lunghezza abbia una conversione SI valida.',
         allplan:
-          'Imposta le unità di lunghezza su metrico nelle opzioni di progetto così l’esportazione IFC usa unità SI.',
+          'Controlla le unità nella configurazione di esportazione IFC e riesporta perché ogni unità abbia una conversione valida in SI.',
+        civil3d:
+          'Controlla le unità del disegno e quelle delle impostazioni di esportazione IFC. Piedi e piedi topografici USA vanno bene purché l’esportazione scriva il fattore di conversione; riesporta se il fattore viene segnalato.',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -3774,7 +3929,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'Collega i segmenti MEP tramite porte — tubi/canali scollegati esportano senza relazioni IfcDistributionPort e rompono il tracciamento dei sistemi.',
+        'Se nessun elemento del modello ha porte ricevi una sola nota informativa: la connettività si può verificare solo se l’esportazione scrive le porte (IfcDistributionPort), e le reti a gravità di Civil 3D spesso non ne hanno. Gli avvisi per segmento indicano che le porte esistono ma alcuni segmenti non sono stati collegati; correggi quei giunti.',
       tools: {
         revit:
           'Canali/tubi scollegati esportano senza porte. Correggi i connettori aperti nel modello MEP (niente interruzioni/estremità libere), tieni i segmenti uniti in sistemi connessi e attiva l’esportazione di sistemi/porte così vengono scritte le relazioni IfcDistributionPort.',
@@ -3784,6 +3939,8 @@ export const RULE_REMEDIATION: Partial<
           'Il MEP non è il dominio di Tekla; modella il MEP connesso nello strumento MEP dedicato così i segmenti portano porte, poi federa.',
         allplan:
           'Modella i percorsi MEP collegati da estremità a estremità (niente estremità aperte) così l’esportazione IFC scrive le porte di distribuzione tra i segmenti.',
+        civil3d:
+          'Le reti a gravità collegano tubazioni e strutture senza porte, quindi l’esportazione di solito non ne scrive. Se il tuo esportatore offre l’esportazione di porte o connessioni, attivala; altrimenti la nota informativa è prevista.',
       },
     },
   },
@@ -3801,6 +3958,8 @@ export const RULE_REMEDIATION: Partial<
           '零件的 Name 字段映射到 IfcName。打开零件属性，输入 Name，并确认 IFC 导出设置将该属性映射到 IfcName。',
         allplan:
           '通过“属性”面板分配一个 Allplan 映射到 IfcName 的属性，或在 IFC 导出配置中设置 IfcName 映射。',
+        civil3d:
+          'Civil 3D 按对象和管网设置中的命名模板为对象命名；请确认模板能生成名称，并且 IFC 导出将对象名称映射到 IfcName。',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -3829,6 +3988,8 @@ export const RULE_REMEDIATION: Partial<
           '运行编号（图纸与报告 ▸ 编号），使每个零件获得映射到 Name 的唯一位置/零件标记。',
         allplan:
           '通过属性面板分配唯一的属性值（例如构件编号），使同级构件不共用名称。',
+        civil3d:
+          '在管网设置中设置管道和结构的命名模板（例如管网名称加计数器），使每根管道和每个结构都有唯一名称；必要时重命名现有零件。',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -3876,30 +4037,34 @@ export const RULE_REMEDIATION: Partial<
     // ── 结构与层级 ────────────────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        '将构件放入空间容器（楼层或空间）中，使其出现在模型树和下游工具中。',
+        '该元素没有被任何空间结构包含，即使通过其所属的组件或元素也没有（会沿聚合和嵌套关系查找）。添加一个 IfcRelContainedInSpatialStructure，将其放入恰好一个容器：楼层、空间、场地、设施或设施部分。仅被引用（IfcRelReferencedInSpatialStructure）的元素属于警告：它仍需要一个包含关系。',
       tools: {
         revit:
           '孤立构件源于未分配到标高的构件（组、导入几何、无主体构件）。将构件分配到标高，使 Revit 将其导出到 IfcBuildingStorey 内。',
         archicad:
           '检查构件的“归属楼层”设置——没有归属楼层的构件会作为孤立构件导出。为其分配一个。',
         tekla:
-          '将零件分配到 IFC 导出所用的阶段/标高结构，使其获得空间容器；检查导出的空间结构设置。',
+          '将零件分配到 IFC 导出所用的空间层级中，使其获得容器。组件中的零件通过组件定位，因此请确认组件本身已被包含。',
         allplan:
           '在建筑结构面板中将构件分配到楼层节点，使其不会被孤立导出。',
+        civil3d:
+          '确保每个导出对象都在 IFC 导出设置/映射中分配给某个空间元素（场地、道路、设施或设施部分）；映射之外的对象会在没有包含关系的情况下写出。',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        '将构件移入正确的空间容器——物理建筑构件应属于楼层（或空间），而非直接位于场地或项目之下。',
+        '将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。',
       tools: {
         revit:
-          '将构件重新分配到建筑标高。场地构件和地形可位于场地范围，但建筑构件必须位于某个标高上。',
+          '将建筑元素指定到某个标高，使其导出到 IfcBuildingStorey 中。地形、场地构件和室外工程可以留在场地层级。',
         archicad:
-          '将构件的“归属楼层”设置为正确的楼层；避免将建筑构件置于场地范围。',
+          '将元素的主楼层设为正确的楼层。景观和室外工程可以留在场地上。',
         tekla:
-          '调整 IFC 导出中的空间容器映射，使零件归入正确的楼层而非场地。',
+          '检查 IFC 导出设置中的空间层级，使建筑零件落在楼层中。对于桥梁或其他基础设施，导出 IFC 4.3 并将零件分配给设施而不是场地。',
         allplan:
-          '在建筑结构中将对象移动到正确的楼层节点。',
+          '将建筑元素移到建筑结构中的楼层节点；只有场地对象需要保留在场地层级。',
+        civil3d:
+          '使用 IFC 4.3 导出（Civil 3D 2024 或更高版本），并在 IFC 导出设置/映射中将道路模型、管网和其他对象分配给 IfcRoad 或 IfcFacility 及其部分，而不是场地。留在场地上的管道仍然是有效的 IFC；这只是一条信息提示。',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -3918,16 +4083,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        '确保空间结构遵循 项目 ▸ 场地 ▸ 建筑 ▸ 楼层。在导出前于创作工具的项目设置中修复。',
+        '空间结构必须正确嵌套：建筑为 项目 ▸ 场地 ▸ 建筑 ▸ 楼层。在 IFC 4.3 中，设施（IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility）位于场地或项目之下，其部分（IfcFacilityPart、IfcRoadPart、IfcBridgePart…）位于所属设施之下。',
       tools: {
         revit:
           'Revit 会根据 项目 ▸ 场地 ▸ 建筑 ▸ 标高 自动构建该层级。层级损坏通常意味着缺少标高或使用了自定义导出——确认标高存在，并使用默认的 IFC 场地/建筑分配。',
         archicad:
           '在 IFC 转换器和楼层设置中检查层级：楼层位于建筑之下，建筑位于场地之下。',
         tekla:
-          '在 IFC 导出对话框中配置完整的空间层级（项目/场地/建筑/楼层），使其完整且顺序正确。',
+          '在 IFC 导出对话框中完整、按正确顺序配置空间层级。对于以 IFC 4.3 导出的桥梁，将桥梁部分放在 IfcBridge 之下。',
         allplan:
-          '在导出前于结构面板中定义完整的建筑结构（项目/场地/建筑/楼层）。',
+          '导出前在结构面板中定义完整结构（项目/场地/建筑/楼层）；对于桥梁，将其部分嵌套在桥梁之下。',
+        civil3d:
+          '在 IFC 4.3 导出设置/映射中，将道路或设施放在场地之下，并将其部分放在道路或设施之下，而不是直接放在项目之下。',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -3946,7 +4113,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        '将构件放入楼层中，而非直接置于建筑之下。',
+        '这是警告而不是错误：元素直接包含在 IfcBuilding 中，这符合 IFC 模式。请将其放入楼层，以便在明细表和模型树中按楼层显示。没有楼层的建筑由“缺少楼层”规则报告。',
       tools: {
         revit:
           '将构件分配到标高，使其导出到 IfcBuildingStorey 之下而非建筑之下。',
@@ -3975,7 +4142,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        '在导出前为构件添加项目 BEP/EIR 所要求的属性集。',
+        '添加项目 BEP/EIR 要求的属性集。类型对象上的属性集同样有效（实例会继承），因此在类型上定义一次即是有效的修复。',
       tools: {
         revit:
           '添加缺失的参数，并通过在 IFC 导出设置中引用的 User Defined PropertySets 文件将其映射到所需的 Pset。',
@@ -3985,6 +4152,8 @@ export const RULE_REMEDIATION: Partial<
           '将属性添加为 UDA，并在 IFC 导出的附加属性集中将其映射到所需的 Pset。',
         allplan:
           '创建属性并在 IFC 导出配置中将其映射到所需的 Pset。',
+        civil3d:
+          '将数据作为特性集添加到对象上，或在 IFC 导出设置/映射中将现有对象特性映射到所需的 Pset。',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -4003,7 +4172,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        '为构件分配材料，使其承载材料数据（自 LOD 200/300 起要求）。',
+        '为元素指定材质，使其带有材质数据。元素类型上的材质同样有效（实例会继承），因此在类型上定义一次即是有效的修复。',
       tools: {
         revit:
           '为构件的结构分配材料（编辑类型 ▸ 结构，或“材质”参数）。Revit 将已定义材料导出为 IfcMaterial / 层集。',
@@ -4013,6 +4182,8 @@ export const RULE_REMEDIATION: Partial<
           '在零件属性中设置零件材料；Tekla 将其导出为关联的 IFC 材料。',
         allplan:
           '为构件分配材料/格式属性，使其带材料关联导出。',
+        civil3d:
+          '管道和结构零件在其零件特性中带有材质；请确认 IFC 导出设置/映射将其写为 IfcMaterial。',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -4075,7 +4246,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        '向空间结构添加建筑——在创作工具的项目设置中定义 IfcBuilding。',
+        '建筑模型的空间结构需要一个 IfcBuilding：请在创作工具的项目设置中添加。对于不需要建筑的 IFC 4.3 基础设施模型（道路、桥梁、铁路、港口或其他设施），不会报告此项。',
       tools: {
         revit:
           'Revit 会自动创建建筑；缺失通常意味着仅场地的自定义导出。确认项目有标高，并在 IFC 选项中使用默认建筑分配。',
@@ -4085,6 +4256,8 @@ export const RULE_REMEDIATION: Partial<
           '在 IFC 导出空间结构设置中定义建筑。',
         allplan:
           '在建筑结构面板中添加建筑节点。',
+        civil3d:
+          '对于土木模型，请导出 IFC 4.3，让道路或设施取代建筑的位置，此检查即不适用。',
       },
     },
     RULE_MISSING_STOREY: {
@@ -4260,7 +4433,7 @@ export const RULE_REMEDIATION: Partial<
     // ── 分类 ──────────────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        '附加分类参照（Uniclass、OmniClass 等），使构件以 IfcRelAssociatesClassification 承载其标准代码。',
+        '通过 IfcRelAssociatesClassification 关联分类引用（Uniclass、OmniClass…）。元素类型上的分类同样有效（实例会继承），因此在类型上指定一次即是有效的修复。',
       tools: {
         revit:
           '使用分类插件（例如免费的 Classification Manager for Revit）分配 Uniclass/OmniClass 代码，或在 IFC 导出设置中将共享参数映射到 IfcClassificationReference。没有映射，Revit 不会导出分类。',
@@ -4270,12 +4443,14 @@ export const RULE_REMEDIATION: Partial<
           '通过 UDA 或 Tekla–IFC 属性映射分配分类，然后在 IFC 导出的附加属性集中将该属性映射到 IfcClassificationReference。',
         allplan:
           '通过对象属性分配分类代码，并确保 IFC 导出配置将其映射到 IfcClassificationReference。',
+        civil3d:
+          '将编码存入特性集或对象特性，如果你的导出版本支持分类映射，就在 IFC 导出设置/映射中将其映射到 IfcClassificationReference。',
       },
     },
     // ── 机电（MEP） ───────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        '将机电构件分配到系统，使其在 IfcSystem 内导出——基于系统的协调所必需。',
+        '任何 IfcSystem 都算数（IfcDistributionSystem、IfcDistributionCircuit、IfcBuildingSystem）。如果模型完全没有系统，只会收到一条模型级消息：请在导出中启用系统或管网。否则，请将列出的元素分配给某个系统。',
       tools: {
         revit:
           '确保风管/管道/设备属于已命名的 Revit 系统；未分配的构件导出时没有 IfcSystem。使用系统浏览器查找并分配它们。',
@@ -4283,6 +4458,8 @@ export const RULE_REMEDIATION: Partial<
           '在 MEP Modeler 中将机电构件分配到机电系统，使其在 IfcSystem 内导出。',
         allplan:
           '将机电对象分配到系统/网络，使其在 IfcSystem 内导出。',
+        civil3d:
+          '如果你的 IFC 导出器支持，重力管网和压力管网可以作为分配系统写出；请检查 IFC 导出设置，并将每个管网导出为一个系统。',
       },
     },
     // ── 几何与文件健康 ────────────────────────────────────────────
@@ -4302,7 +4479,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        '使模型靠近内部原点并正确进行地理参照，而非在巨大的真实世界坐标处建模。',
+        '让几何体靠近局部原点，并将真实位置存入 IfcMapConversion（配合 IfcProjectedCRS）。已地理配准的模型（IfcMapConversion 或 ePset_MapConversion）只会收到信息提示；没有地理配准的大坐标会收到警告。',
       tools: {
         revit:
           '不要远离 Revit 的内部原点建模。使用带测量点/项目基点的共享坐标，并以当前共享坐标导出，使几何靠近原点同时保留地理参照。',
@@ -4312,6 +4489,8 @@ export const RULE_REMEDIATION: Partial<
           '设置基点/工作点并使模型靠近原点；使用 IFC 导出基点，使坐标不至于过大。',
         allplan:
           '设置项目地理参照/基点，并使几何靠近原点而非位于真实世界坐标。',
+        civil3d:
+          '导出前为图形指定坐标系（图形设置），使 IFC 导出能够写入 IfcMapConversion。如果导出提供局部原点或偏移选项，请使用它，让几何体靠近原点。',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -4372,16 +4551,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        '以公制 SI（毫米/米）导出 —— 英制长度单位会破坏与大多数 IFC/BIM 工具的互操作性。',
+        '英制单位是有效的 IFC（IfcConversionBasedUnit），因此英尺/英寸模型只会收到一条注明换算系数的信息提示。只有当换算系数缺失、非正数或没有 SI 单位时才是警告：请使用正确的单位设置重新导出。',
       tools: {
         revit:
-          'Revit 内部单位为英制，但 IFC 应为公制。导出前将项目单位设为公制（或确认 IFC 导出使用 SI/公制），使文件的 IFCSIUNIT 以米为基准。',
+          'Revit 会为英制项目单位写入正确的换算系数。如果某个系数被标记为缺失或无效，请更新 IFC 导出器并重新导出；只有项目要求时才将项目单位改为公制。',
         archicad:
-          '将项目的工作单位（及计算单位）设为公制，使 IFC 模式导出 SI 长度单位。',
+          '检查工作单位和 IFC 转换器中的单位设置，然后重新导出，使每个单位都有有效的 SI 换算。',
         tekla:
-          '将环境/角色或导出设置切换为公制，使 IFC 的 LENGTHUNIT 为 SI（mm/m）。',
+          '检查 IFC 导出设置中的单位并重新导出，使长度单位有有效的 SI 换算。',
         allplan:
-          '在项目选项中将长度单位设为公制，使 IFC 导出使用 SI 单位。',
+          '检查 IFC 导出配置中的单位并重新导出，使每个单位都有有效的 SI 换算。',
+        civil3d:
+          '检查图形单位和 IFC 导出设置中的单位。只要导出写入换算系数，英尺和美国测量英尺都没有问题；如果系数被标记，请重新导出。',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -4400,7 +4581,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        '通过端口连接 MEP 段 —— 断开的管道/风管导出时缺少 IfcDistributionPort 关系，会破坏系统追踪。',
+        '如果模型中没有任何元素带端口，只会收到一条信息提示：只有导出写入端口（IfcDistributionPort）时才能检查连接性，而 Civil 3D 的重力管网通常没有端口。按管段的警告表示模型有端口，但有些管段漏了连接；请修复这些连接处。',
       tools: {
         revit:
           '断开的风管/管道导出时没有端口。修复 MEP 模型中的开放连接件（无间隙/松端），使各段连入相连的系统，并启用系统/端口导出，以写出 IfcDistributionPort 关系。',
@@ -4410,6 +4591,8 @@ export const RULE_REMEDIATION: Partial<
           'MEP 不是 Tekla 的领域；请在专用 MEP 工具中建模连通的 MEP 使各段带端口，然后再联合（federate）。',
         allplan:
           '将 MEP 走线端到端连通建模（无开放端），使 IFC 导出在各段之间写出分配端口。',
+        civil3d:
+          '重力管网中管道与结构的连接不通过端口，因此导出通常不写端口。如果你的导出器提供端口或连接导出，请启用；否则出现这条信息提示属正常。',
       },
     },
   },
@@ -4427,6 +4610,8 @@ export const RULE_REMEDIATION: Partial<
           '部材の Name フィールドが IFC Name に割り当てられます。部材プロパティを開いて Name を入力し、IFC エクスポート設定でその属性が IfcName に割り当てられていることを確認します。',
         allplan:
           'プロパティ パレットで Allplan が IfcName に割り当てる属性を設定するか、IFC エクスポート構成で IfcName のマッピングを設定します。',
+        civil3d:
+          'Civil 3D はオブジェクト設定と管路網設定の命名テンプレートでオブジェクトに名前を付けます。テンプレートが名前を生成し、IFC エクスポートがオブジェクト名を IfcName にマッピングしていることを確認します。',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -4455,6 +4640,8 @@ export const RULE_REMEDIATION: Partial<
           '採番（図面とレポート ▸ 採番）を実行し、各部材が Name に割り当てられる一意の位置／部材マークを得るようにします。',
         allplan:
           '属性パレットで一意の属性値（例：部材番号）を割り当て、兄弟要素が同じ Name を共有しないようにします。',
+        civil3d:
+          '管路網の設定で管と構造物の命名テンプレート（例：管路網名＋カウンター）を設定し、すべての管と構造物に一意の名前が付くようにします。必要に応じて既存のパーツの名前を変更します。',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -4502,30 +4689,34 @@ export const RULE_REMEDIATION: Partial<
     // ── 構造と階層 ───────────────────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'モデルツリーや後工程ツールに表示されるよう、要素を空間コンテナ（階または空間）の中に配置します。',
+        '要素がどこにも包含されていません。所属するアセンブリや親要素を経由しても見つかりません（集約と入れ子をたどります）。IfcRelContainedInSpatialStructure を追加し、ちょうど 1 つのコンテナ（階、空間、敷地、施設、施設パーツ）に配置します。参照のみ（IfcRelReferencedInSpatialStructure）の要素は警告です。包含が 1 つ必要な点は変わりません。',
       tools: {
         revit:
           '孤立要素はレベルに割り当てられていない要素（グループ、インポート ジオメトリ、非ホスト要素）から生じます。要素をレベルに割り当て、Revit が IfcBuildingStorey 内にエクスポートするようにします。',
         archicad:
           '要素のホーム ストーリー設定を確認します。ホーム ストーリーのない要素は孤立としてエクスポートされます。割り当ててください。',
         tekla:
-          'IFC エクスポートで使用するフェーズ／レベル構造に部材を割り当て、空間コンテナを得るようにします。エクスポートの空間構造設定を確認します。',
+          'IFC エクスポートで使う空間階層に部材を割り当て、コンテナを得られるようにします。アセンブリの部材はアセンブリ経由で配置されるため、アセンブリ自体が包含されているか確認します。',
         allplan:
           '建物構造パレットで要素を階ノードに割り当て、孤立してエクスポートされないようにします。',
+        civil3d:
+          'エクスポートするすべてのオブジェクトが、IFC エクスポートの設定/マッピングで空間要素（敷地、道路、施設、施設パーツ）に割り当てられていることを確認します。マッピング外のオブジェクトは包含なしで書き出されます。',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        '要素を正しい空間コンテナに移動します。物理的な建築要素は敷地やプロジェクト直下ではなく階（または空間）に属します。',
+        'IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。',
       tools: {
         revit:
-          '要素を建物のレベルに再割り当てします。敷地構成要素や地形は敷地スコープで問題ありませんが、建築要素はレベル上に置く必要があります。',
+          '建物要素をレベルに割り当て、IfcBuildingStorey 内にエクスポートされるようにします。地形、敷地コンポーネント、外構は敷地レベルのままで構いません。',
         archicad:
-          '要素のホーム ストーリーを正しい階に設定します。建築要素を敷地スコープに置かないようにします。',
+          '要素のホーム ストーリーを正しい階に設定します。造園や外構は敷地上のままで構いません。',
         tekla:
-          'IFC エクスポートの空間コンテナ マッピングを調整し、部材が敷地ではなく正しい階に配置されるようにします。',
+          'IFC エクスポート設定の空間階層を確認し、建物の部材が階に入るようにします。橋梁などのインフラは IFC 4.3 でエクスポートし、部材を敷地ではなく施設に割り当てます。',
         allplan:
-          'オブジェクトを建物構造内の正しい階ノードに移動します。',
+          '建物要素を建物構造の階ノードへ移動します。敷地レベルに残すのは敷地オブジェクトだけです。',
+        civil3d:
+          'IFC 4.3 エクスポート（Civil 3D 2024 以降）を使い、IFC エクスポートの設定/マッピングでコリドー、管路網などのオブジェクトを敷地ではなく IfcRoad または IfcFacility とそのパーツに割り当てます。敷地上の配管も有効な IFC なので、これは情報としての案内です。',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -4544,16 +4735,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        '空間構造が プロジェクト ▸ 敷地 ▸ 建物 ▸ 階 に従うようにします。エクスポート前にオーサリング ツールのプロジェクト設定で修正します。',
+        '空間構造は正しく入れ子になっている必要があります。建物ではプロジェクト ▸ 敷地 ▸ 建物 ▸ 階。IFC 4.3 では施設（IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility）が敷地またはプロジェクトの下に、そのパーツ（IfcFacilityPart、IfcRoadPart、IfcBridgePart…）が所属する施設の下に入ります。',
       tools: {
         revit:
           'Revit は プロジェクト ▸ 敷地 ▸ 建物 ▸ レベル からこの階層を自動構築します。階層の破損は通常、レベルの欠落かカスタム エクスポートが原因です。レベルの存在を確認し、既定の IFC 敷地／建物割り当てを使います。',
         archicad:
           'IFC 変換設定とストーリー設定で階層を確認します。階は建物の下、建物は敷地の下に置きます。',
         tekla:
-          'IFC エクスポート ダイアログで完全な空間階層（プロジェクト／敷地／建物／階）を構成し、過不足なく正しい順序にします。',
+          'IFC エクスポート ダイアログで空間階層を漏れなく正しい順序で設定します。IFC 4.3 でエクスポートする橋梁は、橋梁パーツを IfcBridge の下に置きます。',
         allplan:
-          'エクスポート前に、構造パレットで完全な建物構造（プロジェクト／敷地／建物／階）を定義します。',
+          'エクスポート前に構造パレットで完全な構造（プロジェクト/敷地/建物/階）を定義します。橋梁ではパーツを橋梁の下に入れ子にします。',
+        civil3d:
+          'IFC 4.3 エクスポートの設定/マッピングで、道路または施設を敷地の下に、そのパーツを道路または施設の下に置きます。プロジェクトの直下には置きません。',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -4572,7 +4765,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        '要素を建物直下ではなく階の中に配置します。',
+        'エラーではなく警告です。要素が IfcBuilding に直接包含されており、これはスキーマ上有効です。集計表やモデルツリーで階ごとに表示されるよう、階に配置します。階のない建物は「階の欠落」ルールで報告されます。',
       tools: {
         revit:
           '要素をレベルに割り当て、建物ではなく IfcBuildingStorey の下にエクスポートされるようにします。',
@@ -4601,7 +4794,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'エクスポート前に、プロジェクトの BEP／EIR で定義された必須プロパティ セットを要素に追加します。',
+        'プロジェクトの BEP/EIR が求めるプロパティセットを追加します。タイプオブジェクトのプロパティセットも有効（インスタンスが継承）なので、タイプに一度定義するのも正しい修正です。',
       tools: {
         revit:
           '不足しているパラメータを追加し、IFC エクスポート設定で参照される User Defined PropertySets ファイルを介して必須 Pset に割り当てます。',
@@ -4611,6 +4804,8 @@ export const RULE_REMEDIATION: Partial<
           'プロパティを UDA として追加し、IFC エクスポートの追加プロパティ セットで必須 Pset に割り当てます。',
         allplan:
           '属性を作成し、IFC エクスポート構成で必須 Pset に割り当てます。',
+        civil3d:
+          'データをオブジェクトのプロパティ セットとして追加するか、IFC エクスポートの設定/マッピングで既存のオブジェクト プロパティを必要な Pset にマッピングします。',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -4629,7 +4824,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        '材料データ（LOD 200／300 以降で期待される）を保持するよう、要素に材料を割り当てます。',
+        '要素がマテリアル情報を持つよう、マテリアルを割り当てます。要素のタイプに付いたマテリアルも有効（インスタンスが継承）なので、タイプに一度設定するのも正しい修正です。',
       tools: {
         revit:
           '要素の構造（タイプ編集 ▸ 構造、または材料パラメータ）に材料を割り当てます。Revit は定義された材料を IfcMaterial／レイヤー セットとしてエクスポートします。',
@@ -4639,6 +4834,8 @@ export const RULE_REMEDIATION: Partial<
           '部材プロパティで部材材料を設定します。Tekla はそれを関連付けられた IFC 材料としてエクスポートします。',
         allplan:
           '要素に材料／フォーマット属性を割り当て、材料の関連付け付きでエクスポートされるようにします。',
+        civil3d:
+          '管や構造物のパーツはパーツのプロパティにマテリアルを持っています。IFC エクスポートの設定/マッピングでそれが IfcMaterial として書き出されることを確認します。',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -4701,7 +4898,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        '空間構造に建物を追加します。オーサリング ツールのプロジェクト設定で IfcBuilding を定義します。',
+        '建物モデルの空間構造には IfcBuilding が必要です。オーサリングツールのプロジェクト設定で追加します。建物を必要としない IFC 4.3 のインフラモデル（道路、橋梁、鉄道、港湾などの施設）では報告されません。',
       tools: {
         revit:
           'Revit は建物を自動作成します。欠落は通常、敷地のみのカスタム エクスポートが原因です。プロジェクトにレベルがあることを確認し、IFC オプションで既定の建物割り当てを使います。',
@@ -4711,6 +4908,8 @@ export const RULE_REMEDIATION: Partial<
           'IFC エクスポートの空間構造設定で建物を定義します。',
         allplan:
           '建物構造パレットに建物ノードを追加します。',
+        civil3d:
+          '土木モデルは IFC 4.3 でエクスポートすると、道路や施設が建物の代わりになり、このチェックは適用されません。',
       },
     },
     RULE_MISSING_STOREY: {
@@ -4886,7 +5085,7 @@ export const RULE_REMEDIATION: Partial<
     // ── 分類 ─────────────────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        '分類参照（Uniclass、OmniClass など）を付与し、要素が標準コードを IfcRelAssociatesClassification として保持するようにします。',
+        'IfcRelAssociatesClassification で分類参照（Uniclass、OmniClass…）を関連付けます。要素のタイプに付いた分類も有効（インスタンスが継承）なので、タイプに一度割り当てるのも正しい修正です。',
       tools: {
         revit:
           '分類アドイン（例：無料の Classification Manager for Revit）で Uniclass／OmniClass コードを割り当てるか、IFC エクスポート設定で共有パラメータを IfcClassificationReference に割り当てます。マッピングがないと Revit は分類を出力しません。',
@@ -4896,12 +5095,14 @@ export const RULE_REMEDIATION: Partial<
           'UDA または Tekla–IFC プロパティ マッピングで分類を割り当て、その属性を IFC エクスポートの追加プロパティ セットで IfcClassificationReference に割り当てます。',
         allplan:
           'オブジェクト属性で分類コードを割り当て、IFC エクスポート構成がそれを IfcClassificationReference に割り当てるようにします。',
+        civil3d:
+          'コードをプロパティ セットまたはオブジェクト プロパティに保存し、エクスポートのバージョンが分類マッピングに対応していれば、IFC エクスポートの設定/マッピングで IfcClassificationReference にマッピングします。',
       },
     },
     // ── MEP ──────────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'MEP 要素をシステムに割り当て、IfcSystem の中にエクスポートされるようにします。システム単位の調整に必要です。',
+        'どの IfcSystem でも有効です（IfcDistributionSystem、IfcDistributionCircuit、IfcBuildingSystem）。モデルにシステムが 1 つもない場合はモデル単位のメッセージが 1 件だけ出ます。エクスポートでシステムやネットワークを有効にします。それ以外は、一覧の要素をシステムに割り当てます。',
       tools: {
         revit:
           'ダクト／配管／機器が名前付きの Revit システムに属していることを確認します。未割り当ての要素は IfcSystem なしでエクスポートされます。システム ブラウザで見つけて割り当てます。',
@@ -4909,6 +5110,8 @@ export const RULE_REMEDIATION: Partial<
           'MEP モデラーで MEP 要素を MEP システムに割り当て、IfcSystem 内にエクスポートされるようにします。',
         allplan:
           'MEP オブジェクトをシステム／ネットワークに割り当て、IfcSystem 内にエクスポートされるようにします。',
+        civil3d:
+          'IFC エクスポーターが対応していれば、管路網（自然流下）と圧力管路網は分配システムとして書き出せます。IFC エクスポート設定を確認し、各管路網をシステムとしてエクスポートします。',
       },
     },
     // ── ジオメトリとファイル健全性 ───────────────────────────────────
@@ -4928,7 +5131,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        '大きな実世界座標でモデリングする代わりに、モデルを内部原点の近くに保ち、適切に座標参照します。',
+        'ジオメトリはローカル原点の近くに置き、実世界の位置は IfcMapConversion（IfcProjectedCRS と併用）に記録します。ジオリファレンス済みのモデル（IfcMapConversion または ePset_MapConversion）には情報メモが出るだけで、ジオリファレンスのない大きな座標には警告が出ます。',
       tools: {
         revit:
           'Revit の内部原点から遠くでモデリングしないでください。測量点／プロジェクト基準点を用いた共有座標を使い、現在の共有座標でエクスポートすることで、座標参照を保ちつつジオメトリを原点近くに保ちます。',
@@ -4938,6 +5141,8 @@ export const RULE_REMEDIATION: Partial<
           '基準／作業点を設定してモデルを原点近くに保ち、座標が巨大にならないよう IFC エクスポートの基準点を使います。',
         allplan:
           'プロジェクトの座標参照／基準点を設定し、実世界座標ではなく原点近くにジオメトリを保ちます。',
+        civil3d:
+          'エクスポート前に図面に座標系を割り当て（図面設定）、IFC エクスポートが IfcMapConversion を書き出せるようにします。エクスポートにローカル原点やオフセットのオプションがあれば使い、ジオメトリを原点の近くに保ちます。',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -4998,16 +5203,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'メートル法 SI（ミリメートル/メートル）でエクスポート —— ヤード・ポンド長さ単位は多くの IFC/BIM ツールとの相互運用性を壊します。',
+        'ヤード・ポンド単位は有効な IFC（IfcConversionBasedUnit）なので、フィート/インチのモデルには換算係数を示す情報メモが出るだけです。警告になるのは換算係数が欠落している、正でない、または SI 単位がない場合だけです。正しい単位設定で再エクスポートします。',
       tools: {
         revit:
-          'Revit の内部単位はヤード・ポンドですが、IFC はメートル法であるべきです。エクスポート前にプロジェクト単位をメートル法に設定（または IFC エクスポートが SI/メートル法を使うことを確認）し、IFCSIUNIT がメートル基準になるようにします。',
+          'Revit はヤード・ポンドのプロジェクト単位に正しい換算係数を書き出します。係数が欠落または無効と表示された場合は IFC エクスポーターを更新して再エクスポートします。プロジェクト単位をメートル法に変えるのはプロジェクトが求める場合だけです。',
         archicad:
-          'プロジェクトの作業単位（および計算単位）をメートル法に設定し、IFC スキーマが SI 長さ単位をエクスポートするようにします。',
+          '作業単位と IFC トランスレータの単位設定を確認し、各単位に有効な SI 換算があるよう再エクスポートします。',
         tekla:
-          '環境/ロールまたはエクスポート設定をメートル法に切り替え、IFC の LENGTHUNIT を SI（mm/m）にします。',
+          'IFC エクスポート設定の単位を確認し、長さ単位に有効な SI 換算があるよう再エクスポートします。',
         allplan:
-          'プロジェクトオプションで長さ単位をメートル法に設定し、IFC エクスポートが SI 単位を使うようにします。',
+          'IFC エクスポート構成の単位を確認し、各単位に有効な SI 換算があるよう再エクスポートします。',
+        civil3d:
+          '図面単位と IFC エクスポート設定の単位を確認します。エクスポートが換算係数を書き出していれば、フィートや US 測量フィートで問題ありません。係数が指摘された場合は再エクスポートします。',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -5026,7 +5233,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'MEP セグメントをポートで接続 —— 切断された配管/ダクトは IfcDistributionPort 関係なしにエクスポートされ、系統追跡を壊します。',
+        'モデル内にポートを持つ要素が 1 つもない場合は、情報メモが 1 件だけ出ます。接続性はエクスポートがポート（IfcDistributionPort）を書き出す場合にしか確認できず、Civil 3D の自然流下管路網にはポートがないことがよくあります。セグメントごとの警告は、ポートはあるが一部のセグメントが接続されていないことを示します。その接合部を修正します。',
       tools: {
         revit:
           '切断されたダクト/配管はポートなしでエクスポートされます。MEP モデルの開いたコネクタ（隙間/遊端なし）を修正し、セグメントを接続された系統に保ち、系統/ポートのエクスポートを有効化して IfcDistributionPort 関係が書き出されるようにします。',
@@ -5036,6 +5243,8 @@ export const RULE_REMEDIATION: Partial<
           'MEP は Tekla の領域ではありません。専用の MEP ツールで接続された MEP をモデリングしてセグメントにポートを持たせ、その後フェデレートします。',
         allplan:
           'MEP の経路を端から端まで接続してモデリングし（開いた端なし）、IFC エクスポートがセグメント間に分配ポートを書き出すようにします。',
+        civil3d:
+          '自然流下の管路網はポートを使わずに管と構造物を接続するため、エクスポートには通常ポートが書き出されません。エクスポーターにポートや接続のエクスポートがあれば有効にします。なければ、この情報メモは想定どおりです。',
       },
     },
   },
@@ -5053,6 +5262,8 @@ export const RULE_REMEDIATION: Partial<
           'ฟิลด์ Name ของชิ้นส่วนจะแมปไปยัง IFC Name เปิดพร็อพเพอร์ตี้ของชิ้นส่วน ป้อน Name แล้วยืนยันว่าการตั้งค่าส่งออก IFC แมปแอตทริบิวต์นั้นไปยัง IfcName',
         allplan:
           'กำหนดแอตทริบิวต์ที่ Allplan แมปไปยัง IfcName ผ่านพาเลต Properties หรือกำหนดการแมป IfcName ในการตั้งค่าส่งออก IFC',
+        civil3d:
+          'Civil 3D ตั้งชื่อวัตถุจากแม่แบบการตั้งชื่อในการตั้งค่าวัตถุและเครือข่าย ตรวจว่าแม่แบบสร้างชื่อได้ และการส่งออก IFC แมปชื่อวัตถุไปยัง IfcName',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -5081,6 +5292,8 @@ export const RULE_REMEDIATION: Partial<
           'รันการกำหนดหมายเลข (Drawings & reports ▸ Numbering) เพื่อให้แต่ละชิ้นส่วนได้ mark ตำแหน่ง/ชิ้นส่วนที่ไม่ซ้ำซึ่งแมปไปยัง Name',
         allplan:
           'กำหนดค่าแอตทริบิวต์ที่ไม่ซ้ำ (เช่น เลขชิ้นส่วน) ผ่านพาเลตแอตทริบิวต์ เพื่อให้องค์ประกอบพี่น้องไม่ใช้ Name ร่วมกัน',
+        civil3d:
+          'ตั้งแม่แบบการตั้งชื่อท่อและโครงสร้างในการตั้งค่าเครือข่ายท่อ (เช่น ชื่อเครือข่ายตามด้วยตัวนับ) เพื่อให้ท่อและโครงสร้างทุกชิ้นมีชื่อไม่ซ้ำ เปลี่ยนชื่อชิ้นส่วนที่มีอยู่หากจำเป็น',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -5128,30 +5341,34 @@ export const RULE_REMEDIATION: Partial<
     // ── โครงสร้างและลำดับชั้น ──────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'วางองค์ประกอบไว้ในคอนเทนเนอร์เชิงพื้นที่ (ชั้นหรือพื้นที่) เพื่อให้ปรากฏในโครงสร้างโมเดลและในเครื่องมือปลายทาง',
+        'องค์ประกอบไม่ได้ถูกบรรจุอยู่ที่ใดเลย แม้ผ่านชุดประกอบหรือองค์ประกอบที่มันเป็นส่วนหนึ่ง (ติดตามทั้ง aggregation และ nesting) เพิ่ม IfcRelContainedInSpatialStructure ที่วางองค์ประกอบไว้ในคอนเทนเนอร์เพียงหนึ่งเดียว: ชั้น พื้นที่ ที่ตั้ง สิ่งก่อสร้าง หรือส่วนของสิ่งก่อสร้าง องค์ประกอบที่ถูกอ้างอิงอย่างเดียว (IfcRelReferencedInSpatialStructure) เป็นคำเตือน: ยังต้องมีการบรรจุหนึ่งรายการ',
       tools: {
         revit:
           'องค์ประกอบกำพร้ามาจากองค์ประกอบที่ไม่ได้กำหนดให้ Level (กลุ่ม จีโอเมตรีนำเข้า องค์ประกอบไม่มีโฮสต์) กำหนดองค์ประกอบให้ Level เพื่อให้ Revit ส่งออกภายใน IfcBuildingStorey',
         archicad:
           'ตรวจการตั้งค่า Home Story ขององค์ประกอบ — องค์ประกอบที่ไม่มี home story จะส่งออกเป็นกำพร้า กำหนดให้ด้วย',
         tekla:
-          'กำหนดชิ้นส่วนให้โครงสร้าง phase/level ที่ใช้ในการส่งออก IFC เพื่อให้ได้คอนเทนเนอร์เชิงพื้นที่ ตรวจการตั้งค่าโครงสร้างเชิงพื้นที่ของการส่งออก',
+          'กำหนดชิ้นส่วนให้ลำดับชั้นเชิงพื้นที่ที่การส่งออก IFC ใช้ เพื่อให้มีคอนเทนเนอร์ ชิ้นส่วนของชุดประกอบถูกวางผ่านชุดประกอบ จึงต้องตรวจว่าชุดประกอบเองถูกบรรจุแล้ว',
         allplan:
           'กำหนดองค์ประกอบให้โหนดชั้นในพาเลตโครงสร้างอาคาร เพื่อไม่ให้ส่งออกแบบกำพร้า',
+        civil3d:
+          'ตรวจให้แน่ใจว่าวัตถุที่ส่งออกทุกชิ้นถูกกำหนดให้องค์ประกอบเชิงพื้นที่ (ที่ตั้ง ถนน สิ่งก่อสร้าง หรือส่วนของสิ่งก่อสร้าง) ในการตั้งค่า/การแมปการส่งออก IFC วัตถุที่อยู่นอกการแมปจะถูกเขียนโดยไม่มีการบรรจุ',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'ย้ายองค์ประกอบไปยังคอนเทนเนอร์เชิงพื้นที่ที่ถูกต้อง — องค์ประกอบอาคารทางกายภาพอยู่ในชั้น (หรือพื้นที่) ไม่ใช่ใต้ Site หรือ Project โดยตรง',
+        'การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน',
       tools: {
         revit:
-          'กำหนดองค์ประกอบใหม่ให้ Level ของอาคาร ส่วนประกอบไซต์และภูมิประเทศอยู่ในขอบเขตไซต์ได้ แต่องค์ประกอบอาคารต้องอยู่บน Level',
+          'กำหนดองค์ประกอบอาคารให้ Level เพื่อให้ส่งออกภายใน IfcBuildingStorey ภูมิประเทศ ส่วนประกอบที่ตั้ง และงานภายนอกอยู่ที่ระดับที่ตั้งได้',
         archicad:
-          'ตั้ง Home Story ขององค์ประกอบให้เป็นชั้นที่ถูกต้อง หลีกเลี่ยงการวางองค์ประกอบอาคารในขอบเขตไซต์',
+          'ตั้ง Home Story ขององค์ประกอบเป็นชั้นที่ถูกต้อง งานภูมิทัศน์และงานภายนอกอยู่บนที่ตั้งได้',
         tekla:
-          'ปรับการแมปคอนเทนเนอร์เชิงพื้นที่ในการส่งออก IFC เพื่อให้ชิ้นส่วนอยู่ในชั้นที่ถูกต้องแทนไซต์',
+          'ตรวจลำดับชั้นเชิงพื้นที่ในการตั้งค่าการส่งออก IFC เพื่อให้ชิ้นส่วนอาคารอยู่ในชั้น สำหรับสะพานหรือโครงสร้างพื้นฐานอื่น ให้ส่งออก IFC 4.3 และกำหนดชิ้นส่วนให้สิ่งก่อสร้างแทนที่ตั้ง',
         allplan:
-          'ย้ายออบเจ็กต์ไปยังโหนดชั้นที่ถูกต้องในโครงสร้างอาคาร',
+          'ย้ายองค์ประกอบอาคารไปที่โหนดชั้นในโครงสร้างอาคาร เฉพาะวัตถุของที่ตั้งเท่านั้นที่ควรอยู่ระดับที่ตั้ง',
+        civil3d:
+          'ใช้การส่งออก IFC 4.3 (Civil 3D 2024 ขึ้นไป) และในการตั้งค่า/การแมปการส่งออก IFC ให้กำหนด corridor เครือข่ายท่อ และวัตถุอื่นให้ IfcRoad หรือ IfcFacility และส่วนของมันแทนที่ตั้ง ท่อที่อยู่บนที่ตั้งยังเป็น IFC ที่ถูกต้อง นี่เป็นเพียงคำแนะนำเชิงข้อมูล',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -5170,16 +5387,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'ตรวจให้โครงสร้างเชิงพื้นที่เป็นไปตาม Project ▸ Site ▸ Building ▸ Storey แก้ในการตั้งค่าโครงการของเครื่องมือก่อนส่งออก',
+        'โครงสร้างเชิงพื้นที่ต้องซ้อนกันอย่างถูกต้อง: Project ▸ Site ▸ Building ▸ Storey สำหรับอาคาร ใน IFC 4.3 สิ่งก่อสร้าง (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) อยู่ใต้ที่ตั้งหรือโครงการ และส่วนของมัน (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) อยู่ใต้สิ่งก่อสร้างของตน',
       tools: {
         revit:
           'Revit สร้างลำดับชั้นนี้อัตโนมัติจาก Project ▸ Site ▸ Building ▸ Levels ลำดับชั้นที่เสียมักหมายถึง Level ขาดหายหรือการส่งออกแบบกำหนดเอง — ตรวจว่ามี Levels และใช้การกำหนดไซต์/อาคาร IFC ค่าเริ่มต้น',
         archicad:
           'ตรวจลำดับชั้นใน IFC Translator และ Story Settings: ชั้นอยู่ใต้อาคาร อาคารอยู่ใต้ไซต์',
         tekla:
-          'กำหนดลำดับชั้นเชิงพื้นที่ทั้งหมด (project/site/building/storey) ในกล่องโต้ตอบส่งออก IFC ให้ครบและเรียงถูกต้อง',
+          'กำหนดลำดับชั้นเชิงพื้นที่ในหน้าต่างส่งออก IFC ให้ครบและเรียงถูกต้อง สำหรับสะพานที่ส่งออกเป็น IFC 4.3 ให้วางส่วนของสะพานไว้ใต้ IfcBridge',
         allplan:
-          'กำหนดโครงสร้างอาคารทั้งหมด (project/site/building/storey) ในพาเลตโครงสร้างก่อนส่งออก',
+          'กำหนดโครงสร้างครบถ้วน (project/site/building/storey) ในพาเลตโครงสร้างก่อนส่งออก สำหรับสะพาน ให้ซ้อนส่วนต่าง ๆ ไว้ใต้สะพาน',
+        civil3d:
+          'ในการตั้งค่า/การแมปการส่งออก IFC 4.3 ให้วางถนนหรือสิ่งก่อสร้างไว้ใต้ที่ตั้ง และวางส่วนของมันไว้ใต้ถนนหรือสิ่งก่อสร้าง ไม่ใช่ใต้โครงการโดยตรง',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -5198,7 +5417,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'วางองค์ประกอบไว้ในชั้นแทนที่จะอยู่ใต้อาคารโดยตรง',
+        'เป็นคำเตือน ไม่ใช่ข้อผิดพลาด: องค์ประกอบถูกบรรจุใน IfcBuilding โดยตรง ซึ่งถูกต้องตามสคีมา ให้วางไว้ในชั้นเพื่อให้แสดงแยกตามชั้นในตารางและโครงสร้างโมเดล อาคารที่ไม่มีชั้นจะถูกรายงานโดยกฎชั้นที่ขาดหาย',
       tools: {
         revit:
           'กำหนดองค์ประกอบให้ Level เพื่อให้ส่งออกใต้ IfcBuildingStorey แทนอาคาร',
@@ -5227,7 +5446,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'เพิ่ม property set ที่จำเป็นซึ่งกำหนดโดย BEP/EIR ของโครงการให้องค์ประกอบก่อนส่งออก',
+        'เพิ่มชุดคุณสมบัติที่ BEP/EIR ของโครงการกำหนด Pset บนอ็อบเจกต์ type ก็นับ (อินสแตนซ์สืบทอด) ดังนั้นกำหนดครั้งเดียวบน type ก็เป็นการแก้ไขที่ถูกต้อง',
       tools: {
         revit:
           'เพิ่มพารามิเตอร์ที่ขาดและแมปไปยัง Pset ที่จำเป็นผ่านไฟล์ User Defined PropertySets ที่อ้างอิงในการตั้งค่าส่งออก IFC',
@@ -5237,6 +5456,8 @@ export const RULE_REMEDIATION: Partial<
           'เพิ่มพร็อพเพอร์ตี้เป็น UDA และแมปไปยัง Pset ที่จำเป็นใน additional property sets ของการส่งออก IFC',
         allplan:
           'สร้างแอตทริบิวต์และแมปไปยัง Pset ที่จำเป็นในการตั้งค่าส่งออก IFC',
+        civil3d:
+          'เพิ่มข้อมูลเป็น property set บนวัตถุ หรือแมปคุณสมบัติวัตถุที่มีอยู่ไปยัง Pset ที่กำหนดในการตั้งค่า/การแมปการส่งออก IFC',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -5255,7 +5476,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'กำหนดวัสดุให้องค์ประกอบเพื่อให้มีข้อมูลวัสดุ (คาดหวังตั้งแต่ LOD 200/300 เป็นต้นไป)',
+        'กำหนดวัสดุเพื่อให้องค์ประกอบมีข้อมูลวัสดุ วัสดุบน type ขององค์ประกอบก็นับ (อินสแตนซ์สืบทอด) ดังนั้นกำหนดครั้งเดียวบน type ก็เป็นการแก้ไขที่ถูกต้อง',
       tools: {
         revit:
           'กำหนดวัสดุให้โครงสร้างขององค์ประกอบ (Edit Type ▸ Structure หรือพารามิเตอร์ Material) Revit ส่งออกวัสดุที่กำหนดเป็น IfcMaterial / layer set',
@@ -5265,6 +5486,8 @@ export const RULE_REMEDIATION: Partial<
           'ตั้งวัสดุของชิ้นส่วนในพร็อพเพอร์ตี้ Tekla ส่งออกเป็นวัสดุ IFC ที่เกี่ยวข้อง',
         allplan:
           'กำหนดแอตทริบิวต์วัสดุ/รูปแบบให้องค์ประกอบเพื่อให้ส่งออกพร้อมการเชื่อมโยงวัสดุ',
+        civil3d:
+          'ชิ้นส่วนท่อและโครงสร้างมีวัสดุอยู่ในคุณสมบัติชิ้นส่วน ตรวจว่าการตั้งค่า/การแมปการส่งออก IFC เขียนเป็น IfcMaterial',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -5327,7 +5550,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'เพิ่มอาคารในโครงสร้างเชิงพื้นที่ — กำหนด IfcBuilding ในการตั้งค่าโครงการของเครื่องมือ',
+        'โมเดลอาคารต้องมี IfcBuilding ในโครงสร้างเชิงพื้นที่: เพิ่มในการตั้งค่าโครงการของเครื่องมือสร้างโมเดล ไม่รายงานสำหรับโมเดลโครงสร้างพื้นฐาน IFC 4.3 (ถนน สะพาน ทางรถไฟ ท่าเรือ หรือสิ่งก่อสร้างอื่น) ซึ่งไม่ต้องมีอาคาร',
       tools: {
         revit:
           'Revit สร้างอาคารอัตโนมัติ การขาดหายมักหมายถึงการส่งออกแบบกำหนดเองเฉพาะไซต์ ตรวจว่าโครงการมี Levels และใช้การกำหนดอาคารค่าเริ่มต้นในตัวเลือก IFC',
@@ -5337,6 +5560,8 @@ export const RULE_REMEDIATION: Partial<
           'กำหนดอาคารในการตั้งค่าโครงสร้างเชิงพื้นที่ของการส่งออก IFC',
         allplan:
           'เพิ่มโหนดอาคารในพาเลตโครงสร้างอาคาร',
+        civil3d:
+          'สำหรับโมเดลงานโยธา ให้ส่งออก IFC 4.3 เพื่อให้ถนนหรือสิ่งก่อสร้างแทนที่อาคาร และการตรวจนี้จะไม่ใช้',
       },
     },
     RULE_MISSING_STOREY: {
@@ -5512,7 +5737,7 @@ export const RULE_REMEDIATION: Partial<
     // ── การจัดประเภท (Classification) ─────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'แนบการอ้างอิงการจัดประเภท (Uniclass, OmniClass ฯลฯ) เพื่อให้องค์ประกอบมีรหัสมาตรฐานเป็น IfcRelAssociatesClassification',
+        'เชื่อมการอ้างอิงการจำแนก (Uniclass, OmniClass…) ผ่าน IfcRelAssociatesClassification การจำแนกบน type ขององค์ประกอบก็นับ (อินสแตนซ์สืบทอด) ดังนั้นกำหนดครั้งเดียวบน type ก็เป็นการแก้ไขที่ถูกต้อง',
       tools: {
         revit:
           'ใช้ add-in การจัดประเภท (เช่น Classification Manager for Revit ที่ใช้ฟรี) เพื่อกำหนดรหัส Uniclass/OmniClass หรือแมปพารามิเตอร์ที่แชร์ไปยัง IfcClassificationReference ในการตั้งค่าส่งออก IFC หากไม่มีการแมป Revit จะไม่ส่งออกการจัดประเภท',
@@ -5522,12 +5747,14 @@ export const RULE_REMEDIATION: Partial<
           'กำหนดการจัดประเภทผ่าน UDA หรือการแมปพร็อพเพอร์ตี้ Tekla–IFC แล้วแมปแอตทริบิวต์นั้นไปยัง IfcClassificationReference ใน additional property sets ของการส่งออก IFC',
         allplan:
           'กำหนดรหัสการจัดประเภทผ่านแอตทริบิวต์ของออบเจ็กต์ และตรวจให้การตั้งค่าส่งออก IFC แมปไปยัง IfcClassificationReference',
+        civil3d:
+          'เก็บรหัสไว้ใน property set หรือคุณสมบัติวัตถุ และแมปไปยัง IfcClassificationReference ในการตั้งค่า/การแมปการส่งออก IFC หากเวอร์ชันการส่งออกของคุณรองรับการแมปการจำแนก',
       },
     },
     // ── MEP ──────────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'กำหนดองค์ประกอบ MEP ให้ระบบเพื่อให้ส่งออกภายใน IfcSystem — จำเป็นต่อการประสานงานตามระบบ',
+        'IfcSystem ใดก็นับ (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem) หากโมเดลไม่มีระบบเลย จะได้รับข้อความระดับโมเดลเพียงข้อความเดียว: เปิดการส่งออกระบบหรือเครือข่าย มิฉะนั้นให้กำหนดองค์ประกอบในรายการให้ระบบ',
       tools: {
         revit:
           'ตรวจว่าท่อลม/ท่อ/อุปกรณ์อยู่ในระบบ Revit ที่มีชื่อ องค์ประกอบที่ไม่ได้กำหนดจะส่งออกโดยไม่มี IfcSystem ใช้ System Browser เพื่อหาและกำหนด',
@@ -5535,6 +5762,8 @@ export const RULE_REMEDIATION: Partial<
           'กำหนดองค์ประกอบ MEP ให้ระบบ MEP ใน MEP Modeler เพื่อให้ส่งออกภายใน IfcSystem',
         allplan:
           'กำหนดออบเจ็กต์ MEP ให้ระบบ/เครือข่ายเพื่อให้ส่งออกภายใน IfcSystem',
+        civil3d:
+          'เครือข่ายท่อแบบไหลด้วยแรงโน้มถ่วงและแบบแรงดันสามารถเขียนเป็นระบบจ่าย (distribution system) ได้หากตัวส่งออก IFC รองรับ ตรวจการตั้งค่าการส่งออก IFC และส่งออกแต่ละเครือข่ายเป็นระบบ',
       },
     },
     // ── เรขาคณิตและความสมบูรณ์ของไฟล์ ─────────────────────────────
@@ -5554,7 +5783,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'รักษาโมเดลให้อยู่ใกล้จุดกำเนิดภายในและทำ georeference อย่างเหมาะสม แทนการสร้างโมเดลที่พิกัดโลกจริงขนาดใหญ่',
+        'เก็บเรขาคณิตไว้ใกล้จุดกำเนิดท้องถิ่น และบันทึกตำแหน่งจริงใน IfcMapConversion (ร่วมกับ IfcProjectedCRS) โมเดลที่อ้างอิงพิกัดภูมิศาสตร์แล้ว (IfcMapConversion หรือ ePset_MapConversion) ได้รับเพียงหมายเหตุข้อมูล พิกัดขนาดใหญ่ที่ไม่มีการอ้างอิงพิกัดจะได้รับคำเตือน',
       tools: {
         revit:
           'อย่าสร้างโมเดลไกลจากจุดกำเนิดภายในของ Revit ใช้ Shared Coordinates กับ Survey Point / Project Base Point และส่งออกด้วย shared coordinates ปัจจุบันเพื่อให้จีโอเมตรีอยู่ใกล้จุดกำเนิดขณะที่รักษา georeferencing',
@@ -5564,6 +5793,8 @@ export const RULE_REMEDIATION: Partial<
           'ตั้งจุดฐาน/จุดทำงานและเก็บโมเดลใกล้จุดกำเนิด ใช้จุดฐานของการส่งออก IFC เพื่อไม่ให้พิกัดใหญ่เกินไป',
         allplan:
           'ตั้ง georeferencing/จุดฐานของโครงการและเก็บจีโอเมตรีใกล้จุดกำเนิดแทนพิกัดโลกจริง',
+        civil3d:
+          'กำหนดระบบพิกัดให้แบบ (Drawing Settings) ก่อนส่งออก เพื่อให้การส่งออก IFC เขียน IfcMapConversion ได้ หากการส่งออกมีตัวเลือกจุดกำเนิดท้องถิ่นหรือการเลื่อนพิกัด ให้ใช้เพื่อให้เรขาคณิตอยู่ใกล้จุดกำเนิด',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -5624,16 +5855,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'ส่งออกเป็นเมตริก SI (มิลลิเมตร/เมตร) —— หน่วยความยาวอิมพีเรียลทำให้ทำงานร่วมกับเครื่องมือ IFC/BIM ส่วนใหญ่ไม่ได้',
+        'หน่วยอิมพีเรียลเป็น IFC ที่ถูกต้อง (IfcConversionBasedUnit) โมเดลฟุต/นิ้วจึงได้รับเพียงหมายเหตุข้อมูลที่ระบุตัวคูณแปลงหน่วย จะเป็นคำเตือนเฉพาะเมื่อตัวคูณแปลงหน่วยขาดหาย ไม่เป็นบวก หรือไม่มีหน่วย SI: ให้ส่งออกใหม่ด้วยการตั้งค่าหน่วยที่ถูกต้อง',
       tools: {
         revit:
-          'หน่วยภายในของ Revit เป็นอิมพีเรียล แต่ IFC ควรเป็นเมตริก ตั้ง Project Units เป็นเมตริก (หรือยืนยันว่าการส่งออก IFC ใช้ SI/เมตริก) ก่อนส่งออก เพื่อให้ IFCSIUNIT อิงเมตร',
+          'Revit เขียนตัวคูณแปลงหน่วยที่ถูกต้องสำหรับหน่วยโครงการแบบอิมพีเรียล หากตัวคูณถูกแจ้งว่าขาดหายหรือไม่ถูกต้อง ให้อัปเดตตัวส่งออก IFC แล้วส่งออกใหม่ เปลี่ยน Project Units เป็นเมตริกเฉพาะเมื่อโครงการกำหนด',
         archicad:
-          'ตั้ง Working Units (และหน่วยคำนวณ) ของโปรเจกต์เป็นเมตริก เพื่อให้สคีมา IFC ส่งออกหน่วยความยาว SI',
+          'ตรวจ Working Units และการตั้งค่าหน่วยของ IFC Translator แล้วส่งออกใหม่ให้ทุกหน่วยมีการแปลงเป็น SI ที่ถูกต้อง',
         tekla:
-          'สลับ environment/role หรือการตั้งค่าส่งออกเป็นเมตริก เพื่อให้ LENGTHUNIT ของ IFC เป็น SI (mm/m)',
+          'ตรวจหน่วยในการตั้งค่าการส่งออก IFC แล้วส่งออกใหม่ให้หน่วยความยาวมีการแปลงเป็น SI ที่ถูกต้อง',
         allplan:
-          'ตั้งหน่วยความยาวเป็นเมตริกในตัวเลือกโปรเจกต์ เพื่อให้การส่งออก IFC ใช้หน่วย SI',
+          'ตรวจหน่วยในการกำหนดค่าการส่งออก IFC แล้วส่งออกใหม่ให้ทุกหน่วยมีการแปลงเป็น SI ที่ถูกต้อง',
+        civil3d:
+          'ตรวจหน่วยของแบบและหน่วยในการตั้งค่าการส่งออก IFC ฟุตและฟุตสำรวจของสหรัฐฯ ใช้ได้ตราบที่การส่งออกเขียนตัวคูณแปลงหน่วย ส่งออกใหม่หากตัวคูณถูกแจ้ง',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -5652,7 +5885,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'เชื่อมเซกเมนต์ MEP ผ่านพอร์ต —— ท่อ/ดักต์ที่ขาดการเชื่อมจะส่งออกโดยไม่มีความสัมพันธ์ IfcDistributionPort และทำให้การไล่ระบบเสีย',
+        'เมื่อไม่มีองค์ประกอบใดในโมเดลมีพอร์ต จะได้รับหมายเหตุข้อมูลเพียงรายการเดียว: ตรวจการเชื่อมต่อได้เฉพาะเมื่อการส่งออกเขียนพอร์ต (IfcDistributionPort) และเครือข่ายแรงโน้มถ่วงของ Civil 3D มักไม่มีพอร์ต คำเตือนรายท่อนหมายความว่ามีพอร์ต แต่บางท่อนไม่ได้เชื่อมต่อ ให้แก้จุดต่อเหล่านั้น',
       tools: {
         revit:
           'ดักต์/ท่อที่ขาดการเชื่อมจะส่งออกโดยไม่มีพอร์ต แก้ตัวเชื่อมที่เปิดอยู่ในโมเดล MEP (ไม่มีช่องว่าง/ปลายลอย) ให้เซกเมนต์ต่อกันเป็นระบบที่เชื่อมถึงกัน และเปิดการส่งออกระบบ/พอร์ต เพื่อเขียนความสัมพันธ์ IfcDistributionPort',
@@ -5662,6 +5895,8 @@ export const RULE_REMEDIATION: Partial<
           'MEP ไม่ใช่ขอบเขตของ Tekla ให้สร้างโมเดล MEP ที่เชื่อมต่อในเครื่องมือ MEP เฉพาะ เพื่อให้เซกเมนต์มีพอร์ต แล้วจึงรวมโมเดล',
         allplan:
           'สร้างเส้นทาง MEP ที่เชื่อมต่อกันตลอดปลายถึงปลาย (ไม่มีปลายเปิด) เพื่อให้การส่งออก IFC เขียนพอร์ตการกระจายระหว่างเซกเมนต์',
+        civil3d:
+          'เครือข่ายแรงโน้มถ่วงเชื่อมท่อกับโครงสร้างโดยไม่ใช้พอร์ต การส่งออกจึงมักไม่มีพอร์ต หากตัวส่งออกมีตัวเลือกส่งออกพอร์ตหรือการเชื่อมต่อ ให้เปิดใช้ ไม่เช่นนั้นหมายเหตุข้อมูลนี้เป็นเรื่องปกติ',
       },
     },
   },
@@ -5679,6 +5914,8 @@ export const RULE_REMEDIATION: Partial<
           'El camp Name de la peça s’assigna a l’IfcName. Obre les propietats de la peça, introdueix un Name i confirma que la configuració d’exportació IFC assigna aquest atribut a IfcName.',
         allplan:
           'Assigna un atribut que Allplan mapegi a IfcName mitjançant la paleta de Propietats, o defineix el mapatge d’IfcName a la configuració d’exportació IFC.',
+        civil3d:
+          'Civil 3D anomena els objectes amb les plantilles de nom dels ajustos d’objecte i de xarxa; comprova que la plantilla generi un nom i que l’exportació IFC mapi el nom de l’objecte a IfcName.',
       },
     },
     RULE_EMPTY_LONGNAME: {
@@ -5707,6 +5944,8 @@ export const RULE_REMEDIATION: Partial<
           'Executa la numeració (Dibuixos i informes ▸ Numeració) perquè cada peça obtingui una marca de posició/peça única assignada al Name.',
         allplan:
           'Assigna valors d’atribut únics (p. ex. número de component) mitjançant la paleta d’atributs perquè els germans no comparteixin Nom.',
+        civil3d:
+          'Configura les plantilles de nom de canonades i estructures als ajustos de la xarxa (per exemple, nom de la xarxa més un comptador) perquè cada canonada i estructura tingui un nom únic; reanomena les peces existents si cal.',
       },
     },
     RULE_NAMING_CONVENTION: {
@@ -5754,30 +5993,34 @@ export const RULE_REMEDIATION: Partial<
     // ── Estructura i jerarquia ───────────────────────────────────────
     RULE_ORPHAN_ELEMENT: {
       summary:
-        'Col·loca l’element dins d’un contenidor espacial (planta o espai) perquè aparegui a l’arbre del model i a les eines posteriors.',
+        'L’element no és contingut enlloc, ni tan sols a través del conjunt o element del qual forma part (se segueixen l’agregació i la nidificació). Afegeix una IfcRelContainedInSpatialStructure que el col·loqui en exactament un contenidor: planta, espai, emplaçament, instal·lació o part d’instal·lació. Un element només referenciat (IfcRelReferencedInSpatialStructure) és un avís: encara necessita una contenció.',
       tools: {
         revit:
           'Els orfes venen d’elements no assignats a un Nivell (grups, geometria importada, elements sense amfitrió). Assigna l’element a un Nivell perquè Revit l’exporti dins d’un IfcBuildingStorey.',
         archicad:
           'Comprova la configuració de Planta d’origen de l’element — els elements sense planta d’origen s’exporten com a orfes. Assigna-n’hi una.',
         tekla:
-          'Assigna la peça a l’estructura de fase/nivell que usa l’exportació IFC perquè rebi un contenidor espacial; comprova la configuració d’estructura espacial de l’exportació.',
+          'Assigna la peça a la jerarquia espacial que fa servir l’exportació IFC perquè tingui contenidor. Les peces d’un conjunt se situen a través del conjunt, així que comprova que el conjunt mateix estigui contingut.',
         allplan:
           'Assigna l’element a un node de planta a la paleta d’estructura de l’edifici perquè no s’exporti orfe.',
+        civil3d:
+          'Comprova que cada objecte exportat estigui assignat a un element espacial (emplaçament, carretera, instal·lació o part d’instal·lació) als ajustos/mapatge d’exportació IFC; els objectes fora del mapatge s’escriuen sense contenció.',
       },
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Mou l’element al contenidor espacial correcte — els elements d’edificació físics pertanyen a una planta (o espai), no directament sota el Lloc o el Projecte.',
+        'Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts.',
       tools: {
         revit:
-          'Reassigna l’element a un Nivell d’edifici. Els components del lloc i la topografia poden estar a l’abast del lloc, però els elements d’edificació han d’estar en un Nivell.',
+          'Assigna l’element de l’edifici a un Nivell perquè s’exporti en un IfcBuildingStorey. La topografia, els components d’emplaçament i la urbanització poden quedar a l’emplaçament.',
         archicad:
-          'Defineix la Planta d’origen de l’element a la planta correcta; evita col·locar elements d’edificació a l’abast del lloc.',
+          'Ajusta la Planta d’origen de l’element a la planta correcta. El paisatgisme i la urbanització poden quedar a l’emplaçament.',
         tekla:
-          'Ajusta el mapatge del contenidor espacial a l’exportació IFC perquè les peces vagin a la planta correcta en lloc del lloc.',
+          'Revisa la jerarquia espacial als ajustos d’exportació IFC perquè les peces de l’edifici quedin en una planta. Per a un pont o una altra infraestructura, exporta IFC 4.3 i assigna les peces a la instal·lació en lloc de l’emplaçament.',
         allplan:
-          'Mou l’objecte al node de planta correcte a l’estructura de l’edifici.',
+          'Mou els elements de l’edifici a un node de planta a l’estructura de l’edifici; només els objectes d’emplaçament han de quedar a nivell d’emplaçament.',
+        civil3d:
+          'Fes servir l’exportació IFC 4.3 (Civil 3D 2024 o posterior) i, als ajustos/mapatge d’exportació IFC, assigna obres lineals, xarxes de canonades i altres objectes a l’IfcRoad o IfcFacility i les seves parts en lloc de l’emplaçament. Les canonades a l’emplaçament continuen sent IFC vàlid; això és només una indicació informativa.',
       },
     },
     RULE_BROKEN_AGGREGATE: {
@@ -5796,16 +6039,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_SPATIAL_HIERARCHY: {
       summary:
-        'Assegura’t que l’estructura espacial segueixi Projecte ▸ Lloc ▸ Edifici ▸ Planta. Corregeix-ho a la configuració del projecte de l’eina abans d’exportar.',
+        'L’estructura espacial ha d’estar ben niada: Projecte ▸ Emplaçament ▸ Edifici ▸ Planta en edificis. En IFC 4.3, una instal·lació (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) va sota l’emplaçament o el projecte, i les seves parts (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sota la seva instal·lació.',
       tools: {
         revit:
           'Revit construeix aquesta jerarquia automàticament des de Projecte ▸ Lloc ▸ Edifici ▸ Nivells. Una jerarquia trencada sol indicar Nivells absents o una exportació personalitzada — verifica que existeixin Nivells i usa l’assignació de lloc/edifici IFC per defecte.',
         archicad:
           'Comprova la jerarquia al Traductor IFC i a la Configuració de plantes: les plantes sota l’edifici, l’edifici sota el lloc.',
         tekla:
-          'Configura la jerarquia espacial completa (projecte/lloc/edifici/planta) al diàleg d’exportació IFC perquè sigui completa i ordenada correctament.',
+          'Configura la jerarquia espacial al diàleg d’exportació IFC perquè sigui completa i ben ordenada. Per a un pont exportat en IFC 4.3, col·loca les parts del pont sota l’IfcBridge.',
         allplan:
-          'Defineix l’estructura completa de l’edifici (projecte/lloc/edifici/planta) a la paleta d’estructura abans d’exportar.',
+          'Defineix l’estructura completa (projecte/emplaçament/edifici/planta) a la paleta d’estructura abans d’exportar; en un pont, nia les seves parts sota el pont.',
+        civil3d:
+          'Als ajustos/mapatge d’exportació IFC 4.3, col·loca la carretera o instal·lació sota l’emplaçament i les seves parts sota la carretera o instal·lació, no directament sota el projecte.',
       },
     },
     RULE_CIRCULAR_REFERENCE: {
@@ -5824,7 +6069,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_ELEMENT_IN_BUILDING: {
       summary:
-        'Col·loca l’element dins d’una planta en lloc de directament sota l’edifici.',
+        'És un avís, no un error: l’element és contingut directament a IfcBuilding, cosa vàlida segons l’esquema. Posa’l en una planta perquè surti per nivell a les taules i a l’arbre del model. Els edificis sense plantes els informa la regla de planta absent.',
       tools: {
         revit:
           'Assigna l’element a un Nivell perquè s’exporti sota un IfcBuildingStorey en lloc de l’edifici.',
@@ -5853,7 +6098,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_PROPERTY_SET: {
       summary:
-        'Afegeix el/s conjunt/s de propietats requerit/s definit/s pel BEP/EIR del projecte a l’element abans d’exportar.',
+        'Afegeix els conjunts de propietats que exigeix el BEP/EIR del projecte. Els Psets de l’objecte tipus també compten (les instàncies els hereten), així que definir-los un cop al tipus és una correcció vàlida.',
       tools: {
         revit:
           'Afegeix els paràmetres absents i assigna’ls al Pset requerit mitjançant un arxiu User Defined PropertySets referenciat a la configuració d’exportació IFC.',
@@ -5863,6 +6108,8 @@ export const RULE_REMEDIATION: Partial<
           'Afegeix les propietats com a UDA i assigna-les al Pset requerit als conjunts de propietats addicionals de l’exportació IFC.',
         allplan:
           'Crea els atributs i assigna’ls al Pset requerit a la configuració d’exportació IFC.',
+        civil3d:
+          'Afegeix les dades com a conjunts de propietats als objectes, o mapa les propietats existents al Pset requerit als ajustos/mapatge d’exportació IFC.',
       },
     },
     RULE_EMPTY_PROPERTY_VALUE: {
@@ -5881,7 +6128,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_MATERIAL: {
       summary:
-        'Assigna un material a l’element perquè porti dades de material (esperades a partir de LOD 200/300).',
+        'Assigna un material perquè l’element porti dades de material. Un material al tipus de l’element compta (les instàncies l’hereten), així que definir-lo un cop al tipus és una correcció vàlida.',
       tools: {
         revit:
           'Assigna un material a l’estructura de l’element (Editar tipus ▸ Estructura, o el paràmetre Material). Revit exporta els materials definits com a IfcMaterial / conjunts de capes.',
@@ -5891,6 +6138,8 @@ export const RULE_REMEDIATION: Partial<
           'Defineix el material de la peça a les propietats de la peça; Tekla l’exporta com el material IFC associat.',
         allplan:
           'Assigna un atribut de material/format a l’element perquè s’exporti amb una associació de material.',
+        civil3d:
+          'Les peces de canonades i estructures porten un material a les seves propietats de peça; comprova que els ajustos/mapatge d’exportació IFC l’escriguin com a IfcMaterial.',
       },
     },
     RULE_INVALID_IFC_VERSION: {
@@ -5953,7 +6202,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_MISSING_BUILDING: {
       summary:
-        'Afegeix un edifici a l’estructura espacial — defineix un IfcBuilding a la configuració del projecte de l’eina.',
+        'Un model d’edifici necessita un IfcBuilding a la seva estructura espacial: afegeix-lo a la configuració del projecte de l’eina d’autoria. No s’informa en models d’infraestructura IFC 4.3 (carretera, pont, ferrocarril, instal·lació marítima o una altra), que no necessiten edifici.',
       tools: {
         revit:
           'Revit crea l’edifici automàticament; un d’absent sol indicar una exportació personalitzada només del lloc. Verifica que el projecte tingui Nivells i usa l’assignació d’edifici per defecte a les opcions IFC.',
@@ -5963,6 +6212,8 @@ export const RULE_REMEDIATION: Partial<
           'Defineix l’edifici a la configuració d’estructura espacial de l’exportació IFC.',
         allplan:
           'Afegeix un node d’edifici a la paleta d’estructura de l’edifici.',
+        civil3d:
+          'En un model d’obra civil, exporta IFC 4.3 perquè la carretera o la instal·lació ocupi el lloc de l’edifici i aquesta comprovació no s’apliqui.',
       },
     },
     RULE_MISSING_STOREY: {
@@ -6138,7 +6389,7 @@ export const RULE_REMEDIATION: Partial<
     // ── Classificació ────────────────────────────────────────────────
     RULE_MISSING_CLASSIFICATION: {
       summary:
-        'Adjunta una referència de classificació (Uniclass, OmniClass, etc.) perquè l’element porti el seu codi estàndard com a IfcRelAssociatesClassification.',
+        'Associa una referència de classificació (Uniclass, OmniClass…) com a IfcRelAssociatesClassification. Una classificació al tipus de l’element compta (les instàncies l’hereten), així que assignar-la un cop al tipus és una correcció vàlida.',
       tools: {
         revit:
           'Usa un complement de classificació (p. ex. el gratuït Classification Manager for Revit) per assignar un codi Uniclass/OmniClass, o assigna un paràmetre compartit a IfcClassificationReference a la configuració d’exportació IFC. Sense un mapatge, Revit no exporta cap classificació.',
@@ -6148,12 +6399,14 @@ export const RULE_REMEDIATION: Partial<
           'Assigna la classificació mitjançant un UDA o el mapatge de propietats Tekla–IFC, després assigna aquest atribut a IfcClassificationReference als conjunts de propietats addicionals de l’exportació IFC.',
         allplan:
           'Assigna el codi de classificació mitjançant els atributs de l’objecte i assegura’t que la configuració d’exportació IFC l’assigni a IfcClassificationReference.',
+        civil3d:
+          'Desa el codi en un conjunt de propietats o propietat de l’objecte i mapa’l a IfcClassificationReference als ajustos/mapatge d’exportació IFC, si la teva versió d’exportació admet mapar classificacions.',
       },
     },
     // ── MEP ──────────────────────────────────────────────────────────
     RULE_MEP_SYSTEM_MISSING: {
       summary:
-        'Assigna els elements MEP a un sistema perquè s’exportin dins d’un IfcSystem — necessari per a la coordinació basada en sistemes.',
+        'Compta qualsevol IfcSystem (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Si el model no té cap sistema, reps un únic missatge a nivell de model: activa els sistemes o xarxes a l’exportació. Si no, assigna els elements llistats a un sistema.',
       tools: {
         revit:
           'Assegura’t que conductes/canonades/equips pertanyin a un Sistema de Revit amb nom; els elements no assignats s’exporten sense IfcSystem. Usa el Navegador de sistemes per trobar-los i assignar-los.',
@@ -6161,6 +6414,8 @@ export const RULE_REMEDIATION: Partial<
           'Assigna els elements MEP a un sistema MEP al MEP Modeler perquè s’exportin dins d’un IfcSystem.',
         allplan:
           'Assigna els objectes MEP a un sistema/xarxa perquè s’exportin dins d’un IfcSystem.',
+        civil3d:
+          'Les xarxes de canonades per gravetat i a pressió es poden escriure com a sistemes de distribució si el teu exportador IFC ho permet; revisa els ajustos d’exportació IFC i exporta cada xarxa com a sistema.',
       },
     },
     // ── Geometria i salut de l’arxiu ─────────────────────────────────
@@ -6180,7 +6435,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_COORDINATE_OFFSET: {
       summary:
-        'Mantén el model a prop de l’origen intern i georeferencia’l correctament, en lloc de modelar en coordenades reals grans.',
+        'Mantén la geometria a prop d’un origen local i desa la posició real a IfcMapConversion (amb IfcProjectedCRS). Els models georeferenciats (IfcMapConversion o ePset_MapConversion) només reben una nota informativa; les coordenades grans sense georeferència reben un avís.',
       tools: {
         revit:
           'No modelis lluny de l’origen intern de Revit. Usa Coordenades compartides amb un Punt topogràfic / Punt base del projecte i exporta amb les coordenades compartides actuals perquè la geometria es mantingui a prop de l’origen mentre es preserva la georeferenciació.',
@@ -6190,6 +6445,8 @@ export const RULE_REMEDIATION: Partial<
           'Defineix el punt base/de treball i mantén el model a prop de l’origen; usa el punt base de l’exportació IFC perquè les coordenades no siguin enormes.',
         allplan:
           'Defineix una georeferenciació/punt base del projecte i mantén la geometria a prop de l’origen en lloc de coordenades reals.',
+        civil3d:
+          'Assigna un sistema de coordenades al dibuix (Configuració del dibuix) abans d’exportar perquè l’exportació IFC pugui escriure IfcMapConversion. Si l’exportació ofereix una opció d’origen local o desplaçament, fes-la servir perquè la geometria quedi a prop de l’origen.',
       },
     },
     RULE_FILE_SIZE_ANOMALY: {
@@ -6250,16 +6507,18 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_UNIT_CONSISTENCY: {
       summary:
-        'Exporta en mètric SI (mil·límetres/metres) — les unitats imperials trenquen la interoperabilitat amb la majoria d’eines IFC/BIM.',
+        'Les unitats imperials són IFC vàlid (IfcConversionBasedUnit), així que un model en peus/polzades només rep una nota informativa amb el factor de conversió. Només és un avís quan falta un factor de conversió, no és positiu o no té unitat SI: torna a exportar amb una configuració d’unitats correcta.',
       tools: {
         revit:
-          'Les unitats internes de Revit són imperials, però l’IFC ha de ser mètric. Posa les Unitats de projecte en mètric (o confirma que l’exportació IFC usa SI/mètric) perquè l’IFCSIUNIT sigui en metres.',
+          'Revit escriu factors de conversió correctes per a unitats de projecte imperials. Si es marca un factor absent o no vàlid, actualitza l’exportador IFC i torna a exportar; canvia les Unitats de projecte a mètric només si el projecte ho exigeix.',
         archicad:
-          'Configura les Unitats de Treball (i de Càlcul) del projecte en mètric perquè l’esquema IFC exporti unitats de longitud SI.',
+          'Revisa les Unitats de Treball i les unitats del Traductor IFC i torna a exportar perquè cada unitat tingui una conversió vàlida a SI.',
         tekla:
-          'Canvia l’entorn/rol o els ajustos d’exportació a mètric perquè el LENGTHUNIT de l’IFC sigui SI (mm/m).',
+          'Revisa les unitats als ajustos d’exportació IFC i torna a exportar perquè la unitat de longitud tingui una conversió SI vàlida.',
         allplan:
-          'Configura les unitats de longitud en mètric a les opcions del projecte perquè l’exportació IFC usi unitats SI.',
+          'Revisa les unitats a la configuració d’exportació IFC i torna a exportar perquè cada unitat tingui una conversió vàlida a SI.',
+        civil3d:
+          'Revisa les unitats del dibuix i les dels ajustos d’exportació IFC. Els peus i els peus topogràfics dels EUA són vàlids si l’exportació escriu el factor de conversió; torna a exportar si es marca el factor.',
       },
     },
     RULE_SPACE_AREA_MISSING: {
@@ -6278,7 +6537,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_CONNECTED_MEP: {
       summary:
-        'Connecta els segments MEP mitjançant ports — canonades/conductes desconnectats s’exporten sense relacions IfcDistributionPort i trenquen el traçat de sistemes.',
+        'Si cap element del model no té ports, reps una sola nota informativa: la connectivitat només es pot comprovar si l’exportació escriu ports (IfcDistributionPort), i les xarxes per gravetat de Civil 3D sovint no en tenen. Els avisos per segment indiquen que hi ha ports però alguns segments han quedat sense connectar; corregeix aquestes unions.',
       tools: {
         revit:
           'Els conductes/canonades desconnectats s’exporten sense ports. Corregeix els connectors oberts al model MEP (sense buits ni extrems solts), mantén els segments units en sistemes connectats i activa l’exportació de sistemes/ports perquè s’escriguin les relacions IfcDistributionPort.',
@@ -6288,6 +6547,8 @@ export const RULE_REMEDIATION: Partial<
           'El MEP no és el domini de Tekla; modela el MEP connectat a l’eina MEP corresponent perquè els segments portin ports, i després fedèra-ho.',
         allplan:
           'Modela els traçats MEP connectats d’extrem a extrem (sense extrems oberts) perquè l’exportació IFC escrigui els ports de distribució entre segments.',
+        civil3d:
+          'Les xarxes per gravetat connecten canonades i estructures sense ports, així que l’exportació no en sol escriure cap. Si el teu exportador ofereix exportar ports o connexions, activa-ho; si no, la nota informativa és l’esperat.',
       },
     },
   },
