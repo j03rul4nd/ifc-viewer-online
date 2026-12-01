@@ -1,10 +1,12 @@
-// Terrain metrics (T-345) against analytic surfaces and an independent reference.
+// Terrain metrics (T-345) against analytic surfaces and GDAL 3.10.2.
 //
-// Reference: GDAL is not installable on the dev machine, so __fixtures__/ref-*.json
-// come from __fixtures__/make-reference.py — an independent numpy implementation of
-// gdaldem's Horn slope/aspect, gdallocationinfo -r bilinear and gdal_rasterize
-// (cell centre) clipping, reading the IGN tiles with tifffile (not our reader).
-//   python src/lib/geo/analysis/__fixtures__/make-reference.py
+// __fixtures__/ref-<site>-{slope,aspect,misc}.json come from GDAL 3.10.2 itself via
+// __fixtures__/make-reference-gdal.py (Python bindings):
+//   gdal.DEMProcessing slope|aspect alg=Horn computeEdges  (= gdaldem -compute_edges), all cells
+//   Band.InterpolateAtPoint bilinear                         (= gdallocationinfo -r bilinear)
+//   gdal.ContourGenerateEx interval 1 base 0.5               (= gdal_contour -i 1 -off 0.5)
+//   gdal.RasterizeLayer cell-centre mask for cut/fill
+//   python src/lib/geo/analysis/__fixtures__/make-reference-gdal.py
 // Fixtures: IGN MDT05 WCS (Elevacion25830_5) 64×64 @ 5 m, Sierra Nevada and
 // Artxanda (Bilbao); the flat Madrid tile from the elevation fixtures as a third site.
 import { describe, it, expect } from 'vitest'
@@ -36,24 +38,27 @@ function ignGrid(file: string, dir = '__fixtures__'): AnalysisGrid {
 }
 
 interface Ref {
-  nx: number; ny: number; dx: number; dy: number
-  slopeInterior: number[]; aspectInterior: number[]
+  gdal: string; nx: number; ny: number; dx: number; dy: number
+  slope: number[]; aspect: number[]
   points: [number, number][]; bilinear: number[]
+  contours: Record<string, [number, number]>
   polygon: [number, number][]; platformZ: number; cutM3: number; fillM3: number
 }
-const ref = (site: string): Ref => JSON.parse(readFileSync(resolve(__dirname, '__fixtures__', `ref-${site}.json`), 'utf8'))
+const load = (site: string, part: string): unknown => JSON.parse(readFileSync(resolve(__dirname, '__fixtures__', `ref-${site}-${part}.json`), 'utf8'))
+const ref = (site: string): Ref => ({ ...(load(site, 'misc') as Ref), slope: load(site, 'slope') as number[], aspect: load(site, 'aspect') as number[] })
 const circDiff = (a: number, b: number): number => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d }
 const circle = (cx: number, cy: number, r: number, n = 256): XY[] =>
   Array.from({ length: n }, (_, k) => [cx + r * Math.cos((2 * Math.PI * k) / n), cy + r * Math.sin((2 * Math.PI * k) / n)] as XY)
 
 describe('slope / aspect (Horn 3x3)', () => {
-  it('a plane gives its exact slope and aspect everywhere, edges included', () => {
+  it('a plane gives its exact slope and aspect on interior cells', () => {
     // Rises 0.2 per m to the east, 0.1 per m to the north → faces WSW.
     const g = synth(20, 16, 2, (x, y) => 100 + 0.2 * x + 0.1 * y)
     const sa = slopeAspect(g)
     const s = (Math.atan(Math.hypot(0.2, 0.1)) * 180) / Math.PI
     const a = (Math.atan2(-0.2, -0.1) * 180) / Math.PI + 360
-    for (let k = 0; k < g.nx * g.ny; k++) {
+    for (let j = 1; j < g.ny - 1; j++) for (let i = 1; i < g.nx - 1; i++) {
+      const k = j * g.nx + i
       expect(sa.slopeDeg[k]).toBeCloseTo(s, 3)
       expect(circDiff(sa.aspectDeg[k], a)).toBeLessThan(1e-3)
     }
@@ -78,20 +83,20 @@ describe('slope / aspect (Horn 3x3)', () => {
   })
 
   for (const site of ['sierra-nevada', 'bilbao-artxanda']) {
-    it(`matches the Horn reference on the IGN ${site} tile`, () => {
+    it(`matches gdaldem -compute_edges on every cell of the IGN ${site} tile`, () => {
       const g = ignGrid(`ign-${site}-64.tif`)
       const r = ref(site)
+      expect(r.gdal).toBe('3.10.2')
       expect([g.nx, g.ny, g.dxM, g.dyM]).toEqual([r.nx, r.ny, r.dx, r.dy])
       const sa = slopeAspect(g)
-      const iw = r.nx - 2
-      let within = 0, max = 0, n = 0, aspMax = 0
-      for (let j = 1; j < r.ny - 1; j++) for (let i = 1; i < r.nx - 1; i++) {
-        const k = j * r.nx + i, rk = (j - 1) * iw + (i - 1)
-        const d = Math.abs(sa.slopeDeg[k] - r.slopeInterior[rk])
-        n++; if (d <= 0.1) within++; max = Math.max(max, d)
-        const ra = r.aspectInterior[rk]
-        if (ra === -1) expect(sa.aspectDeg[k]).toBe(-1)
-        else if (r.slopeInterior[rk] >= 2) aspMax = Math.max(aspMax, circDiff(sa.aspectDeg[k], ra))
+      let within = 0, max = 0, aspMax = 0
+      const n = r.nx * r.ny
+      for (let k = 0; k < n; k++) {
+        const d = Math.abs(sa.slopeDeg[k] - r.slope[k])
+        if (d <= 0.1) within++
+        max = Math.max(max, d)
+        if (r.aspect[k] === -1) expect(sa.aspectDeg[k]).toBe(-1)
+        else if (r.slope[k] >= 2) aspMax = Math.max(aspMax, circDiff(sa.aspectDeg[k], r.aspect[k]))
       }
       expect(within / n).toBeGreaterThanOrEqual(0.99)
       expect(max).toBeLessThanOrEqual(0.5)
@@ -146,7 +151,7 @@ describe('profile', () => {
   })
 
   for (const site of ['sierra-nevada', 'bilbao-artxanda']) {
-    it(`bilinear heights match the reference on IGN ${site} within 0.05 m`, () => {
+    it(`bilinear heights match gdallocationinfo -r bilinear on IGN ${site} within 0.05 m`, () => {
       const g = ignGrid(`ign-${site}-64.tif`)
       const r = ref(site)
       r.points.forEach(([x, y], k) => expect(Math.abs(heightAt(g, x, y) - r.bilinear[k])).toBeLessThanOrEqual(0.05))
@@ -208,10 +213,36 @@ describe('contours', () => {
     }
   })
 
+  for (const site of ['sierra-nevada', 'bilbao-artxanda']) {
+    it(`matches gdal_contour line count per level and total length on IGN ${site}`, () => {
+      const g = ignGrid(`ign-${site}-64.tif`)
+      const r = ref(site)
+      const fc = contours(g, { interval: 1, base: 0.5, local: true })
+      const ours = new Map<number, [number, number]>()
+      for (const f of fc.features) {
+        const c = f.geometry.coordinates
+        let len = 0
+        for (let k = 1; k < c.length; k++) len += Math.hypot(c[k][0] - c[k - 1][0], c[k][1] - c[k - 1][1])
+        const o = ours.get(f.properties.elev) ?? [0, 0]
+        ours.set(f.properties.elev, [o[0] + 1, o[1] + len])
+      }
+      const levels = Object.keys(r.contours).map(Number).sort((a, b) => a - b)
+      expect([...ours.keys()].sort((a, b) => a - b)).toEqual(levels)
+      let gl = 0, ol = 0, gc = 0, oc = 0
+      for (const e of levels) {
+        const [c, l] = r.contours[String(e)], [c2, l2] = ours.get(e)!
+        expect(c2).toBe(c)
+        gl += l; ol += l2; gc += c; oc += c2
+      }
+      expect(oc).toBe(gc)
+      expect(Math.abs(ol - gl) / gl).toBeLessThan(0.01)
+    })
+  }
+
   it('saddles split into two lines and NaN squares are skipped', () => {
     const h = [10, 0, 0, 10] // 2×2 saddle, centre 5
     expect(traceLevel(h, 2, 2, 4).length).toBe(2)
-    expect(traceLevel([10, NaN, 0, 10], 2, 2, 4).length).toBe(0)
+    expect(traceLevel([10, 10, 10, 10, NaN, 10, 10, 10, 10], 3, 3, 4).length).toBe(0)
   })
 
   it('emits lon/lat when the grid has a bbox', () => {
@@ -247,7 +278,7 @@ describe('cut / fill', () => {
   })
 
   for (const site of ['sierra-nevada', 'bilbao-artxanda']) {
-    it(`matches the rasterize-clipped reference on IGN ${site} within 1 %`, () => {
+    it(`matches the gdal_rasterize-clipped reference on IGN ${site} within 1 %`, () => {
       const g = ignGrid(`ign-${site}-64.tif`)
       const r = ref(site)
       const cf = cutFill(g, [r.polygon], r.platformZ)

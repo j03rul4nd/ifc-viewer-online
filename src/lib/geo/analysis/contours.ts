@@ -1,7 +1,8 @@
 // ─── analysis/contours ────────────────────────────────────────────────────────
 // Contour lines by marching squares over cell centres, joined into polylines,
+// out to the raster boundary as GDAL does,
 // as a GeoJSON FeatureCollection of LineStrings with an `elev` property.
-// Saddles are resolved with the mean of the four corners. Squares touching a
+// Saddles are resolved from the mean of the four corners, as GDAL does. Squares touching a
 // NaN corner are skipped. Pure, worker-safe.
 
 import type { Provenance } from '../elevation/types'
@@ -54,7 +55,17 @@ export function contours(g: AnalysisGrid, opts: ContourOptions): ContourCollecti
 }
 
 /** Polylines of one level in pixel coords (integers = cell centres). */
-export function traceLevel(h: ArrayLike<number>, nx: number, ny: number, level: number): Array<{ pts: [number, number][]; closed: boolean }> {
+export function traceLevel(src: ArrayLike<number>, sx: number, sy: number, level: number): Array<{ pts: [number, number][]; closed: boolean }> {
+  // Like GDAL ContourGenerate (pixel-is-area): lines run out to the raster boundary.
+  // The grid is padded with a ring that repeats the edge values and sits ON the
+  // boundary (pixel −0.5 / n − 0.5), so crossings along the border are traced too.
+  const nx = sx + 2, ny = sy + 2
+  const h = new Float64Array(nx * ny)
+  for (let j = 0; j < ny; j++) {
+    const jj = Math.min(Math.max(j - 1, 0), sy - 1)
+    for (let i = 0; i < nx; i++) h[j * nx + i] = src[jj * sx + Math.min(Math.max(i - 1, 0), sx - 1)]
+  }
+  const toSrc = (p: number, n: number): number => Math.min(Math.max(p - 1, -0.5), n - 0.5)
   // Edge ids: horizontal (i,j)-(i+1,j) = 2k, vertical (i,j)-(i,j+1) = 2k+1, k = j·nx+i.
   const point = new Map<number, [number, number]>()
   const links = new Map<number, number[]>()
@@ -62,7 +73,8 @@ export function traceLevel(h: ArrayLike<number>, nx: number, ny: number, level: 
     if (point.has(id)) return
     const va = h[ja * nx + ia], vb = h[jb * nx + ib]
     const t = vb === va ? 0.5 : (level - va) / (vb - va)
-    point.set(id, [ia + t * (ib - ia), ja + t * (jb - ja)])
+    const pa: [number, number] = [toSrc(ia, sx), toSrc(ja, sy)], pb: [number, number] = [toSrc(ib, sx), toSrc(jb, sy)]
+    point.set(id, [pa[0] + t * (pb[0] - pa[0]), pa[1] + t * (pb[1] - pa[1])])
   }
   const link = (a: number, b: number): void => {
     let la = links.get(a); if (!la) links.set(a, (la = [])); la.push(b)
@@ -81,9 +93,10 @@ export function traceLevel(h: ArrayLike<number>, nx: number, ny: number, level: 
       if (c !== d) { cross(i, j + 1, i + 1, j + 1, bottom); es.push(bottom) }
       if (d !== a) { cross(i, j, i, j + 1, left); es.push(left) }
       if (es.length === 2) { link(es[0], es[1]); continue }
-      // Saddle: four crossings.
-      const centreAbove = (tl + tr + br + bl) / 4 >= level
-      const separateTlBr = a ? !centreAbove : centreAbove
+      // Saddle: four crossings. Resolved like GDAL 3.10 ContourGenerate (checked level by
+      // level on the IGN fixtures): when the corner mean is above the level the
+      // top-left and bottom-right corners are cut off, otherwise the other two.
+      const separateTlBr = (tl + tr + br + bl) / 4 > level
       if (separateTlBr) { link(left, top); link(right, bottom) } else { link(top, right); link(bottom, left) }
     }
   }

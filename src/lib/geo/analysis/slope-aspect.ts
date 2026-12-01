@@ -127,8 +127,7 @@ export interface SlopeAspect {
 /**
  * Horn 3×3 slope and aspect for every cell, like
  * `gdaldem slope -compute_edges` / `gdaldem aspect -compute_edges`.
- * Missing neighbours (edges, NaN) are extrapolated as 2·centre − opposite,
- * or the centre itself when the opposite is missing too.
+ * Edges follow gdaldem's extrapolation; no-data neighbours take the centre value.
  */
 export function slopeAspect(g: AnalysisGrid): SlopeAspect {
   const { heights: h, nx, ny, dxM, dyM } = g
@@ -153,18 +152,28 @@ export function slopeAspect(g: AnalysisGrid): SlopeAspect {
       // eslint-disable-next-line no-self-compare
       if (!(w0 === w0 && w1 === w1 && w2 === w2 && w3 === w3 && w5 === w5 && w6 === w6 && w7 === w7 && w8 === w8)) {
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) win[(dj + 1) * 3 + di + 1] = at(i + di, j + dj)
-        // Edge neighbours first (2·c − opposite, else c), then corners from their opposite
-        // or, failing that, from the two edge neighbours (exact on a plane).
-        for (const w of [1, 3, 5, 7]) {
-          if (Number.isFinite(win[w])) continue
-          const o = win[8 - w]
-          win[w] = Number.isFinite(o) ? 2 * c - o : c
+        // gdaldem -compute_edges (checked cell by cell against GDAL 3.10.2):
+        // on an edge the missing row/column is extrapolated, 2·centre line − opposite; at a
+        // corner the missing row is extrapolated and the missing column repeats the
+        // centre column. A no-data neighbour inside the grid takes the centre value.
+        const offN = j === 0, offS = j === ny - 1, offW = i === 0, offE = i === nx - 1
+        const corner = (offN || offS) && (offW || offE)
+        for (const w of [1, 7, 3, 5]) if (!Number.isFinite(win[w])) { const o = win[8 - w]; win[w] = Number.isFinite(o) ? 2 * c - o : c }
+        if (corner) {
+          const mc = offW ? 0 : 2 // missing column
+          const oc = 2 - mc
+          const r = offN ? 0 : 6, orow = 6 - r // missing row / opposite row
+          win[r + oc] = Number.isFinite(win[r + oc]) ? win[r + oc] : 2 * win[3 + oc] - win[orow + oc]
+          for (const row of [0, 3, 6]) win[row + mc] = win[row + 1]
         }
-        for (const w of [0, 2, 6, 8]) {
-          if (Number.isFinite(win[w])) continue
-          const o = win[8 - w]
-          win[w] = Number.isFinite(o) ? 2 * c - o : win[(w - (w % 3)) + 1] + win[3 + (w % 3)] - c
+        else if (offN || offS) {
+          const r = offN ? 0 : 6, orow = 6 - r
+          for (const col of [0, 2]) if (!Number.isFinite(win[r + col])) win[r + col] = 2 * win[3 + col] - win[orow + col]
+        } else if (offW || offE) {
+          const mc = offW ? 0 : 2, oc = 2 - mc
+          for (const row of [0, 6]) if (!Number.isFinite(win[row + mc])) win[row + mc] = 2 * win[row + 1] - win[row + oc]
         }
+        for (let w = 0; w < 9; w++) if (!Number.isFinite(win[w])) win[w] = c
         w0 = win[0]; w1 = win[1]; w2 = win[2]; w3 = win[3]; w5 = win[5]; w6 = win[6]; w7 = win[7]; w8 = win[8]
       }
       // 0 1 2 / 3 4 5 / 6 7 8, row 0 = north.
