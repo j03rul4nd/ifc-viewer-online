@@ -31,7 +31,27 @@ describe('ICGC terrain-RGB decode', () => {
     expect(decodeMapboxTerrainRgb(1, 182, 198, 255)).toBeCloseTo(1232.6, 1) // Sant Jeroni, IGN 1236 m
     expect(decodeMapboxTerrainRgb(1, 134, 168, 255)).toBeCloseTo(0.8, 1) // Hotel Vela, shoreline
     expect(decodeMapboxTerrainRgb(1, 2, 3, 0)).toBe(0)
-    expect(ICGC_MET5_SOURCE.decode).toBe(decodeMapboxTerrainRgb)
+    expect(ICGC_MET5_SOURCE.decode(1, 154, 159, 255)).toBeCloseTo(decodeMapboxTerrainRgb(1, 154, 159, 255), 5)
     expect(ICGC_MET5_SOURCE.url).toContain('geoserveis.icgc.cat')
+  })
+})
+
+describe('ICGC 512 px tiles', () => {
+  it('picks pixels instead of interpolating', async () => {
+    const { pickTilePixels } = await import('./dem-sources')
+    const src = new Uint8ClampedArray(512 * 512 * 4)
+    // Checkerboard of two encoded heights: any blend would invent a third.
+    for (let i = 0; i < 512 * 512; i++) src.set((i + Math.floor(i / 512)) % 2 ? [1, 154, 159, 255] : [1, 182, 198, 255], i * 4)
+    const out = pickTilePixels(src, 512, 256)
+    expect(out.length).toBe(256 * 256 * 4)
+    for (let i = 0; i < 256 * 256; i++) expect([154, 182]).toContain(out[i * 4 + 1])
+    expect(pickTilePixels(out, 256, 256)).toBe(out)
+  })
+
+  it('reads the sea off Hotel Vela as 0 m, the shore as land', async () => {
+    const { ICGC_MET5_SOURCE } = await import('./dem-sources')
+    expect(ICGC_MET5_SOURCE.decode(1, 128, 205, 255)).toBe(0) // −149.1 m bathymetry, z12 tile 2072/1530
+    expect(ICGC_MET5_SOURCE.decode(1, 134, 168, 255)).toBeCloseTo(0.8, 1)
+    expect(ICGC_MET5_SOURCE.decode(1, 154, 159, 255)).toBeCloseTo(511.9, 1)
   })
 })
