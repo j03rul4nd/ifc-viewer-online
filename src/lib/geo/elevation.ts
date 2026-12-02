@@ -88,7 +88,9 @@ async function sampleFrom(
     if (!ctx2d) throw new Error('2d context unavailable')
     ctx2d.drawImage(bitmap, 0, 0)
     const data = ctx2d.getImageData(0, 0, bitmap.width, bitmap.height).data
-    const o = pixelOffset(px, py, bitmap.width)
+    // Tiles may be larger than 256 px (ICGC serves 512) on the same XYZ grid.
+    const k = bitmap.width / TILE_DIM
+    const o = pixelOffset(Math.floor(px * k), Math.floor(py * k), bitmap.width)
     const elevation = dem.decode(data[o], data[o + 1], data[o + 2], data[o + 3])
     log.debug(`elevation @ ${lat.toFixed(5)},${lon.toFixed(5)} = ${elevation.toFixed(1)} m (${dem.id})`)
     return elevation
