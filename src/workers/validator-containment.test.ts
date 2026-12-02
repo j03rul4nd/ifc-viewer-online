@@ -319,3 +319,21 @@ describe('Auto-fix containment, round-tripped through the validator', () => {
     expect(of(await validate(out), 'RULE_ORPHAN_ELEMENT')).toEqual([])
   }, 60000)
 })
+
+describe('Optional IfcSite (buildingSMART IFC 4.3 sample models)', () => {
+  const B = `#4=IFCBUILDING('0YvctVUKr0kugbFTf53O9O',$,'B',$,$,$,$,$,.ELEMENT.,$,$,$);`
+  it('a building directly under the project is fine when the model has no site', async () => {
+    const issues = await validate(ifc('IFC4X3_ADD2', [PROJECT, B, `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#1,(#4));`]))
+    expect(of(issues, 'RULE_SPATIAL_HIERARCHY')).toEqual([])
+  }, 60000)
+  it('…but is flagged when a site exists and is skipped', async () => {
+    const issues = await validate(ifc('IFC4', [PROJECT, SITE, AGG_SITE, B, `#5=IFCRELAGGREGATES('0YvctVUKr0kugbFTf53O9P',$,$,$,#1,(#4));`]))
+    expect(of(issues, 'RULE_SPATIAL_HIERARCHY')).toHaveLength(1)
+  }, 60000)
+  it('an element without a Name is a warning (Name is OPTIONAL)', async () => {
+    const issues = await validate(ifc('IFC4', [PROJECT, SITE, AGG_SITE,
+      `#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',$,$,$,$,$,$,$,$);`,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#11),#2);`]))
+    expect(of(issues, 'RULE_EMPTY_NAME').map((i) => i.severity)).toEqual(['warning'])
+  }, 60000)
+})

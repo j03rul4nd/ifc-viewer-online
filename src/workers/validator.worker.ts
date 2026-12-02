@@ -622,7 +622,8 @@ async function ruleEmptyName(
           issues.push({
             id: newIssueId(),
             ruleId: 'RULE_EMPTY_NAME',
-            severity: 'error',
+            // Name is OPTIONAL in the schema: a quality gap, not an invalid file.
+            severity: 'warning',
             expressId: id,
             globalId: getStr(ent.GlobalId),
             ifcClass: TYPE_NAME[typeId] ?? ifcClassNameFromCode(typeId) ?? 'IfcElement',
@@ -1229,7 +1230,11 @@ async function ruleSpatialHierarchy(
   }
 
   check(IFCSITE,          [IFCPROJECT, IFCSITE], 'IfcSite must be under IfcProject (or a parent IfcSite).')
-  check(IFCBUILDING,      [IFCSITE, IFCBUILDING, ...infra], 'IfcBuilding must be under IfcSite, not directly under IfcProject.')
+  // IfcSite is optional: with no site in the model, a building directly under
+  // the project is the normal root (all buildingSMART IFC 4.3 sample models do
+  // this). Only a model that has a site and skips it is inconsistent.
+  const hasSite = api.GetLineIDsWithType(modelId, IFCSITE).size() > 0
+  check(IFCBUILDING,      [IFCSITE, IFCBUILDING, ...infra, ...(hasSite ? [] : [IFCPROJECT])], 'IfcBuilding must be under IfcSite, not directly under IfcProject.')
   check(IFCBUILDINGSTOREY,[IFCBUILDING, IFCBUILDINGSTOREY], 'IfcBuildingStorey must be under IfcBuilding.')
   check(IFCSPACE,         [IFCBUILDINGSTOREY, IFCSPACE, IFCSITE, IFCBUILDING, ...infra], 'IfcSpace must be under a Site, Building, Storey or another IfcSpace.')
 

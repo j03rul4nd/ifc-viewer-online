@@ -610,7 +610,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_EMPTY_NAME: {
     id: 'RULE_EMPTY_NAME', label: 'Nombre vacío',
     description: 'El elemento no tiene nombre asignado',
-    category: 'quality', standard: 'IFC schema', defaultSeverity: 'error', autoFixable: false,
+    category: 'quality', standard: 'IFC schema', defaultSeverity: 'warning', autoFixable: false,
   },
   RULE_EMPTY_LONGNAME: {
     id: 'RULE_EMPTY_LONGNAME', label: 'LongName vacío',
