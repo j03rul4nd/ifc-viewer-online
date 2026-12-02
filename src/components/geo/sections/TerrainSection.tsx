@@ -29,7 +29,7 @@ export function TerrainSection() {
     contextDetail: st.contextDetail,
   })))
   const placement = useGeoStore((st) => st.placement)
-  const dem = useDemSource(ctl.getGeo)
+  const dem = useDemSource(ctl.getGeo, s.terrainStatus)
 
   return (
     <Group>
@@ -135,7 +135,7 @@ export function TerrainSection() {
  * until the relief is back up after the teardown, then reads provenance and
  * the default source the automatic path used.
  */
-function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null) {
+function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null, terrainStatus?: string) {
   const [ref, setRef] = useState<ProviderRef | null>(null)
   const [provenance, setProvenance] = useState<Provenance | null>(null)
   const [defaultSourceId, setDefaultSourceId] = useState<string | null>(null)
@@ -146,6 +146,13 @@ function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null) {
     const p = getGeo()
     if (p) void p.then((geo) => setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)).catch(() => undefined)
   }, [getGeo])
+  // The automatic relief is a mosaic with its own provenance (T-356): read it
+  // whenever a build lands, not only after an explicit choice.
+  useEffect(() => {
+    if (terrainStatus !== 'ready') return
+    const p = getGeo()
+    if (p) void p.then((geo) => { setProvenance(geo.getTerrainProvenance?.() ?? null) }).catch(() => undefined)
+  }, [getGeo, terrainStatus])
   const choose = (next: ProviderRef | null): void => {
     const id = ++run.current
     setRef(next)

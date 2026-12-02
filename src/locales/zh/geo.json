@@ -567,7 +567,8 @@
       "unavailable": "{{source}} 不可用；已改用 {{used}}。",
       "timeout": "{{source}} 耗时过长；地形未重建。"
     },
-    "coverageShare": "三维地形片 {{area}}%，建筑 {{building}}%"
+    "coverageShare": "三维地形片 {{area}}%，建筑 {{building}}%",
+    "mosaic": "3D 地形块的数据源"
   },
   "floodOfficial": {
     "title": "官方洪水淹没区",

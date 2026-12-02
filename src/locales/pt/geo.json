@@ -567,7 +567,8 @@
       "unavailable": "{{source}} não está disponível; gerado com {{used}}.",
       "timeout": "{{source}} demorou demasiado; o relevo não foi regenerado."
     },
-    "coverageShare": "{{area}} % do recorte de terreno 3D, {{building}} % do edifício"
+    "coverageShare": "{{area}} % do recorte de terreno 3D, {{building}} % do edifício",
+    "mosaic": "Fontes do recorte de terreno 3D"
   },
   "floodOfficial": {
     "title": "Zonas inundáveis oficiais",

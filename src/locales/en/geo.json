@@ -566,7 +566,8 @@
       "unavailable": "{{source}} is not available; built from {{used}}.",
       "timeout": "{{source}} took too long; the relief was not rebuilt."
     },
-    "coverageShare": "{{area}}% of the 3D terrain patch, {{building}}% of the building"
+    "coverageShare": "{{area}}% of the 3D terrain patch, {{building}}% of the building",
+    "mosaic": "Sources in the 3D terrain patch"
   },
   "floodOfficial": {
     "title": "Official flood zones",

@@ -24,6 +24,7 @@ import { buildTerrainPatch, tileNormalizedCenter, TERRAIN_EDGE_FADE, type Terrai
 import { footprintToMap } from './footprint/to-map'
 import { footprintFromFragments, footprintFromObjects, withOrigin, type FragmentsGeometrySource, type SceneFootprint } from './footprint/scene-adapter'
 import type { Provenance, ProviderRef } from './elevation/types'
+import { MOSAIC_REF_ID } from './elevation/mosaic'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
 import {
   buildBuildingsGeometrySliced,
@@ -1646,7 +1647,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         elevation: elevationRef ? {
           ...elevationRef,
           params: { ...elevationRef.params, footprintRadiusM: bounds ? Math.hypot(bounds.size.x, bounds.size.z) / 2 : 50 },
-        } : null,
+        } : {
+          // Automatic: the ranked multi-source mosaic (T-356, elevation/mosaic).
+          id: MOSAIC_REF_ID,
+          params: { footprintRadiusM: bounds ? Math.hypot(bounds.size.x, bounds.size.z) / 2 : 50 },
+        },
         orthoLevelCap: fidelityOrthoCap(fidelityPlan({ terrainOn: true })),
       })
       if (token !== terrainToken || !engine || !geoRoot) {

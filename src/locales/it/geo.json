@@ -567,7 +567,8 @@
       "unavailable": "{{source}} non è disponibile; creato con {{used}}.",
       "timeout": "{{source}} ha impiegato troppo; il rilievo non è stato ricreato."
     },
-    "coverageShare": "{{area}}% della porzione di terreno 3D, {{building}}% dell’edificio"
+    "coverageShare": "{{area}}% della porzione di terreno 3D, {{building}}% dell’edificio",
+    "mosaic": "Fonti della porzione di terreno 3D"
   },
   "floodOfficial": {
     "title": "Aree allagabili ufficiali",

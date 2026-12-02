@@ -567,7 +567,8 @@
       "unavailable": "{{source}} no està disponible; generat amb {{used}}.",
       "timeout": "{{source}} ha trigat massa; el relleu no s’ha regenerat."
     },
-    "coverageShare": "{{area}} % del pegat de terreny 3D, {{building}} % de l’edifici"
+    "coverageShare": "{{area}} % del pegat de terreny 3D, {{building}} % de l’edifici",
+    "mosaic": "Fonts del pegat de terreny 3D"
   },
   "floodOfficial": {
     "title": "Zones inundables oficials",

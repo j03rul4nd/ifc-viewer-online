@@ -567,7 +567,8 @@
       "unavailable": "{{source}} は利用できません。{{used}} で作成しました。",
       "timeout": "{{source}} の処理に時間がかかりすぎたため、地形は再作成されませんでした。"
     },
-    "coverageShare": "3D地形パッチの {{area}}%、建物の {{building}}%"
+    "coverageShare": "3D地形パッチの {{area}}%、建物の {{building}}%",
+    "mosaic": "3D地形パッチのソース"
   },
   "floodOfficial": {
     "title": "公式浸水想定区域",

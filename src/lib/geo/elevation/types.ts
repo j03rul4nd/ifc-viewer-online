@@ -49,6 +49,22 @@ export interface Provenance {
   limitations: string[]
   label: ProvenanceLabel
   requestUrl?: string
+  /**
+   * The 3D terrain patch was a MOSAIC (T-356): every source that contributed
+   * cells, best-ranked first, with its share of the patch (shares sum to 1).
+   * The primary fields above describe the source with the largest share.
+   */
+  mosaic?: MosaicShare[]
+}
+
+/** One source's part in a mosaic patch. */
+export interface MosaicShare {
+  sourceId: string
+  label: string
+  attribution: string
+  resolutionM: number
+  /** Share of the patch cells, 0-1. */
+  share: number
 }
 
 export interface GridRequest {

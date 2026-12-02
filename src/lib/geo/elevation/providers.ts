@@ -405,3 +405,35 @@ export function selectProvider(lat: number, lon: number, prefs: SelectPrefs = {}
   if (ign.covers(lat, lon)) return ign
   return reg.find((p) => p.meta.id === TERRARIUM_SOURCE.id)!
 }
+
+/** Does a provider's coverage touch the bbox at all? */
+export function coverageIntersects(meta: ElevationMeta, b: Bbox4326): boolean {
+  return meta.coverage === 'global'
+    || meta.coverage.some((c) => c[0] <= b[2] && c[2] >= b[0] && c[1] <= b[3] && c[3] >= b[1])
+}
+
+/** Native-resolution rank of the free regional sources, finest first. */
+const MOSAIC_ORDER = [ICGC_MET5_SOURCE.id, 'ign-mdt', GSI_DEM10B_SOURCE.id, 'copernicus-glo30', TERRARIUM_SOURCE.id]
+
+/**
+ * The ranked chain of sources for one terrain patch (T-356): each later one
+ * only fills the cells the earlier ones left empty. Explicit choice > user
+ * file > ICGC MET 5 m > IGN MDT > GSI DEM10B > Copernicus (paid flag only) >
+ * Terrarium, keeping those whose coverage touches the patch. Terrarium (global)
+ * is always last, so the chain always ends in full coverage.
+ * `selectProvider` keeps answering the single-source question.
+ */
+export function mosaicChain(lat: number, lon: number, bbox: Bbox4326, prefs: SelectPrefs = {}): ElevationProvider[] {
+  const reg = buildRegistry(prefs)
+  const out: ElevationProvider[] = []
+  const add = (p: ElevationProvider | null | undefined): void => {
+    if (p && !out.some((x) => x.meta.id === p.meta.id)) out.push(p)
+  }
+  if (prefs.explicitId) add(reg.find((x) => x.meta.id === prefs.explicitId && (x.covers(lat, lon) || coverageIntersects(x.meta, bbox))))
+  if (prefs.user && coverageIntersects(prefs.user.meta, bbox)) add(prefs.user)
+  for (const id of MOSAIC_ORDER) {
+    const p = reg.find((x) => x.meta.id === id)
+    if (p && coverageIntersects(p.meta, bbox)) add(p)
+  }
+  return out
+}
