@@ -279,7 +279,7 @@ export default function ValidationExportModal({
       disclaimer: t('export.report.disclaimer'),
       generatedBy: t('export.report.generatedBy'),
       // Product names — identical in every locale, so not i18n keys.
-      toolNames: { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla Structures', allplan: 'Allplan' },
+      toolNames: { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla Structures', allplan: 'Allplan', civil3d: 'Civil 3D' },
     }
     return buildDeliveryReportHtml({
       fileName,

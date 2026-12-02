@@ -28,7 +28,18 @@
     "moreControls": "Every control is in Advanced",
     "adjust": "Adjust",
     "sectionFailed": "This section could not be shown.",
-    "sectionRetry": "Try again"
+    "sectionRetry": "Try again",
+    "provenance": {
+      "toggle": "Mapa de procedència de dades",
+      "cls": {
+        "observed": "Observat",
+        "reconstructed": "Reconstruït",
+        "attribute-derived": "Derivat d'atributs",
+        "interpolated": "Interpolat",
+        "procedural": "Procedural (generat)",
+        "visual-only": "Només visual"
+      }
+    }
   },
   "consent": {
     "title": "Load map tiles?",
@@ -186,7 +197,9 @@
     },
     "mapStyle": "Estil de mapa",
     "buildingsFallback": "Servidor d’OpenStreetMap ocupat — creat a partir de les tessel·les del mapa, amb menys detall",
-    "vector": "Vectorial"
+    "vector": "Vectorial",
+    "hybridNeedsTerrain": "L'ortofoto nítida al voltant del model es col·loca sobre el terreny 3D. Amb el terreny apagat només veus la foto general del mapa, menys nítida.",
+    "hybridTerrainOn": "Activa el terreny 3D"
   },
   "placement": {
     "title": "Placement",
@@ -272,7 +285,52 @@
       "detailed": "Storeys, lit materials and moving water.",
       "showcase": "Adds authored 3D trees, vehicles and furniture (about {{kb}} KB, downloaded once)."
     },
-    "offHint": "Pick a view now — it is applied as soon as the map is on."
+    "offHint": "Pick a view now — it is applied as soon as the map is on.",
+    "profile": {
+      "title": "Fidelitat de dades",
+      "fast": {
+        "name": "Ràpid",
+        "desc": "El mínim: només OpenStreetMap. El millor per a mòbils."
+      },
+      "balanced": {
+        "name": "Equilibrat",
+        "desc": "Afegeix els edificis del Cadastre i l'ortofoto propera."
+      },
+      "high": {
+        "name": "Alta fidelitat",
+        "desc": "Tot: inventari d'arbrat de Barcelona, ortofoto més nítida i Cadastre més ampli."
+      },
+      "offline": {
+        "name": "Sense connexió",
+        "desc": "Només el que ja és a la memòria cau d'aquest dispositiu. Cap petició nova."
+      },
+      "forced": "Aquest dispositiu té poca memòria: s'usa Ràpid perquè la pàgina no es recarregui.",
+      "budget": "≈{{dl}} / {{dlMax}} MB de baixada · ≈{{mem}} / {{memMax}} MB de memòria · objectiu {{fps}} fps (estimat)",
+      "skipped": "Omès: {{layer}} — {{reason}}",
+      "layer": {
+        "catastro": "Edificis del Cadastre",
+        "ortho": "Ortofoto propera",
+        "bcnTrees": "Inventari d'arbrat de Barcelona",
+        "provenance": "Mapa de procedència"
+      },
+      "reason": {
+        "profile": "no inclòs en aquest perfil",
+        "budget": "supera el pressupost del perfil",
+        "offline": "necessita connexió",
+        "coverage": "sense dades en aquest emplaçament",
+        "device": "desactivat per protegir la memòria d'aquest dispositiu",
+        "needsHybridTerrain": "necessita el mapa base Híbrid amb el Terreny 3D activat",
+        "timeout": "el servei no ha respost a temps",
+        "error": "el servei ha fallat",
+        "empty": "el servei no té dades aquí",
+        "noCacheSource": "no és a la memòria cau d'aquest dispositiu"
+      },
+      "noCache": "Sense dades a la memòria cau per a {{count}} tessel·les del mapa: queden en blanc sense connexió.",
+      "peak": "Pic mentre es baixa l'inventari d'arbrat: uns {{peak}} / {{memMax}} MB",
+      "sourceMissing": "{{layer}} no ha arribat — {{reason}}",
+      "sourcePending": "{{layer}} encara està arribant…",
+      "heap": "Pàgina sencera ≈{{heap}} MB (visor, model i entorn), fins a ≈{{peak}} MB al pic"
+    }
   },
   "scene": {
     "building": "Building the surroundings… {{pct}}%",

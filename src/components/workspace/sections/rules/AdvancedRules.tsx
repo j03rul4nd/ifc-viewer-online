@@ -15,7 +15,7 @@ import {
 import { useR } from './rules-i18n'
 
 const SEV: Record<EirSeverity, string> = { error: 'var(--danger)', warning: 'var(--warn)', info: 'var(--text-dim)', ignored: 'var(--text-faint)' }
-const TOOL: Record<string, string> = { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla', allplan: 'Allplan' }
+const TOOL: Record<string, string> = { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D' }
 
 function PhasePicker({ value, onChange }: { value: Phase; onChange: (p: Phase) => void }) {
   const r = useR()

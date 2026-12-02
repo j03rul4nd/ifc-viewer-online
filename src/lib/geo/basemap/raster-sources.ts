@@ -13,9 +13,10 @@
 // allowed, attribution "PNOA cedido por © IGN"); Catastro data is free reuse
 // with attribution ("Dirección General del Catastro"). Both are Spanish
 // coverage only — outside the bbox they are simply not requested.
+import { gatedFetch } from '../net-gate'
 
 export interface RasterSource {
-  id: 'pnoa' | 'cadastre' | 'hillshade'
+  id: 'pnoa' | 'icgc' | 'cadastre' | 'hillshade'
   attribution: string
   /** lon/lat box where the source has data — outside it, no request. */
   coverage: { west: number; south: number; east: number; north: number }
@@ -91,6 +92,49 @@ export const PNOA: RasterSource = {
     }
     return out
   },
+}
+
+// ICGC multibase ortho (Catalonia, 25 cm, CC-BY 4.0, ACAO *). XYZ order z/x/y.
+const CATALONIA = { west: 0.15, south: 40.5, east: 3.35, north: 42.9 }
+/** Rough Catalan outline (lon, lat): the bbox alone would take in Aragón and Valencia. */
+const CATALONIA_RING: ReadonlyArray<readonly [number, number]> = [
+  [0.16, 40.72], [0.52, 40.52], [1.2, 40.5], [3.4, 41.6], [3.4, 42.45], [2.6, 42.35],
+  [1.75, 42.5], [1.45, 42.6], [0.7, 42.88], [0.66, 42.7], [0.75, 42.3], [0.35, 41.75],
+  [0.38, 41.25], [0.2, 41.1],
+]
+
+function inRing(lon: number, lat: number, ring: ReadonlyArray<readonly [number, number]>): boolean {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j]
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
+export const ICGC: RasterSource = {
+  id: 'icgc',
+  attribution: '© Institut Cartogràfic i Geològic de Catalunya (ICGC, CC-BY 4.0)',
+  coverage: CATALONIA,
+  minzoom: 6,
+  maxzoom: 20,
+  wmts: {
+    maxLevel: 19,
+    url: (level, col, row) => `https://geoserveis.icgc.cat/icc_mapesmultibase/noutm/wmts/orto/GRID3857/${level}/${col}/${row}.jpeg`,
+  },
+  urlsFor() { return [] },
+}
+
+/**
+ * The orthophoto for a ground point: ICGC inside Catalonia (its own flight,
+ * usually newer than the PNOA mosaic there), PNOA elsewhere in Spain, null
+ * outside — the basemap's own far texture stays.
+ */
+export function orthoSourceAt(lon: number, lat: number): RasterSource | null {
+  if (inRing(lon, lat, CATALONIA_RING)) return ICGC
+  const s = SPAIN
+  if (lon >= s.west && lon <= s.east && lat >= s.south && lat <= s.north) return PNOA
+  return null
 }
 
 export const CADASTRE: RasterSource = {
@@ -174,7 +218,7 @@ export const HILLSHADE: RasterSource = {
     const k = 2 ** (z - dz)
     const [req] = HILLSHADE.urlsFor(z, x, y)
     try {
-      const res = await fetch(req.url, { signal, mode: 'cors' })
+      const res = await gatedFetch(req.url, { signal, mode: 'cors' })
       if (!res.ok) return []
       const bmp = await createImageBitmap(await res.blob())
       const n = bmp.width
@@ -207,7 +251,7 @@ export const HILLSHADE: RasterSource = {
   },
 }
 
-export const RASTER_SOURCES = { pnoa: PNOA, cadastre: CADASTRE, hillshade: HILLSHADE } as const
+export const RASTER_SOURCES = { pnoa: PNOA, icgc: ICGC, cadastre: CADASTRE, hillshade: HILLSHADE } as const
 
 /** What a style asks of a source, and where it goes in the paint order. */
 export interface RasterUse {
@@ -250,7 +294,7 @@ export async function loadRaster(
   const reqs = plannedRequests(src, z, x, y)
   const results = await Promise.all(reqs.map(async (r) => {
     try {
-      const res = await fetch(r.url, { signal, mode: 'cors' })
+      const res = await gatedFetch(r.url, { signal, mode: 'cors' })
       if (!res.ok) return null
       const blob = await res.blob()
       if (!blob.type.startsWith('image/')) return null // WMS errors come back as XML
@@ -293,6 +337,8 @@ export function squareRasterPlan(
   square: { cx: number; cy: number; half: number },
   z: number,
   maxTiles: number,
+  /** Deepest WMTS level allowed (memory-constrained devices ask for less). */
+  levelCap = Infinity,
 ): SquareRasterPlan {
   const none: SquareRasterPlan = { level: -1, pieces: [] }
   const w = src.wmts
@@ -303,7 +349,7 @@ export function squareRasterPlan(
   if (!intersects(src.coverage, box)) return none
   const eps = 1e-12
   // Surface tiles at style zoom z use WMTS level z + 1 (see urlsFor).
-  for (let level = Math.min(w.maxLevel, z + 1); level >= src.minzoom + 1; level--) {
+  for (let level = Math.min(w.maxLevel, levelCap, z + 1); level >= src.minzoom + 1; level--) {
     const n = 2 ** level
     const c0 = Math.max(0, Math.floor((rx0 + 0.5) * n)), c1 = Math.min(n - 1, Math.ceil((rx1 + 0.5) * n - eps) - 1)
     const r0 = Math.max(0, Math.floor((0.5 - ry1) * n)), r1 = Math.min(n - 1, Math.ceil((0.5 - ry0) * n - eps) - 1)

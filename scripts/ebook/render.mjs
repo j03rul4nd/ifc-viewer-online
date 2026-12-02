@@ -39,6 +39,7 @@ const TOOL_LABEL = {
   archicad: 'ArchiCAD',
   tekla:    'Tekla Structures',
   allplan:  'Allplan',
+  civil3d:  'Civil 3D',
 }
 
 // ── Inline markup ─────────────────────────────────────────────────────────────

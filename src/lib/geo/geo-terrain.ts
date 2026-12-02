@@ -38,6 +38,7 @@ import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-deta
 import { isMemoryConstrained } from '../loading/device-profile'
 import { loadTileJson } from './basemap/tilejson'
 import type { Provenance, ProviderRef } from './elevation/types'
+import { isNetOffline } from './net-gate'
 
 const log = createLogger('GeoTerrain')
 
@@ -126,6 +127,11 @@ export interface TerrainBuildOptions {
    * site's RGB tile source, exactly as before.
    */
   elevation?: ProviderRef | null
+  /**
+   * Highest ortho WMTS level the close-up squares may ask for (fidelity
+   * profile, T-359a); 0 = no imagery requests. Absent = the device default.
+   */
+  orthoLevelCap?: number
 }
 
 /** Provenance of the last patch built from a named provider (null = the default path). */
@@ -306,7 +312,7 @@ async function buildTerrainPatchFrom(
   const patch = assemblePatch(
     result, placement.lat, Math.min(MAX_ANISOTROPY, opts.maxAnisotropy ?? 1),
     latLonToNormalized(placement.lat, placement.lon), opts.keepHalfM ?? DEFAULT_KEEP_HALF_M,
-    vector,
+    vector, opts.orthoLevelCap,
   )
   patch.provenance = lastProvenance
   return patch
@@ -324,6 +330,7 @@ function assemblePatch(
   anchorN: { nx: number; ny: number } | null = null,
   keepHalfM: number = DEFAULT_KEEP_HALF_M,
   vector: VectorDrape | null = null,
+  orthoLevelCap?: number,
 ): TerrainPatch {
   const { zoom, grid, centerTx, centerTy, anchorElevation, heights, normals, detail, sky } = data
   const coarse = data.coarse ?? null
@@ -364,6 +371,7 @@ function assemblePatch(
     baseTexelN: () => baseTexelN,
     anisotropy,
     constrained: isMemoryConstrained(),
+    orthoLevelCap,
   })
   detailLayer.attach(material)
   detailLayer.setSource(vector)
@@ -891,6 +899,6 @@ function runTerrainWorker(message: TerrainWorkerIn, timeoutMs: number): Promise<
     }
     worker.onerror = (e): void => done(() => reject(new Error(e.message || 'terrain worker error')))
 
-    worker.postMessage(message)
+    worker.postMessage({ ...message, offline: isNetOffline() })
   })
 }

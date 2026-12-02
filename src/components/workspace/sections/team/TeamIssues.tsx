@@ -365,8 +365,8 @@ function GuestsDialog({ tt, onClose }: { tt: TeamTx; onClose: () => void }) {
   )
 }
 
-type Remediation = { summary: string; tools: Partial<Record<'revit' | 'archicad' | 'tekla' | 'allplan', string>> }
-const TOOL_NAME = { revit: 'Revit', archicad: 'ArchiCAD', tekla: 'Tekla', allplan: 'Allplan' } as const
+type Remediation = { summary: string; tools: Partial<Record<'revit' | 'archicad' | 'tekla' | 'allplan' | 'civil3d', string>> }
+const TOOL_NAME = { revit: 'Revit', archicad: 'ArchiCAD', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D' } as const
 
 /** How to fix it in the authoring tool, from the hand-written remediation corpus (no AI). Loaded on demand. */
 export function FixSuggestion({ rule, tt }: { rule: string; tt: TeamTx }) {

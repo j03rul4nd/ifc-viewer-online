@@ -143,11 +143,21 @@
     },
     "map": {
       "unnamed": "Gebäude ohne Namen",
+      "tree": "Baum",
+      "treeProcedural": "Baum (prozedural)",
       "height": "Höhe",
       "estimated": "geschätzt",
       "storeys": "Geschosse",
       "osmId": "OSM-ID",
-      "contextNote": "Umgebung aus OpenStreetMap — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert."
+      "contextNote": "Umgebung aus OpenStreetMap — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert.",
+      "overtureId": "Overture-ID",
+      "contextNoteOverture": "Umgebung aus Overture Maps — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert.",
+      "catastroId": "Katasterreferenz",
+      "contextNoteCatastro": "Umgebung aus dem spanischen Kataster (Catastro) — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert.",
+      "bcnId": "Ref. Stadt Barcelona",
+      "contextNoteBcn": "Umgebung aus dem Baumkataster der Stadt Barcelona — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert.",
+      "seededId": "ID",
+      "contextNoteSeeded": "Vom Viewer erzeugt, um die Szene zu füllen — keine Daten und nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert."
     }
   }
 }

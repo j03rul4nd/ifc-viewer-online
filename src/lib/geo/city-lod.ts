@@ -21,6 +21,7 @@ import {
 import { seatBuilding } from './city-cells-look'
 import type { ContextTone } from './building-mesh'
 import type { CellRequest, CellResponse } from '../../workers/city-cells.worker'
+import { isNetOffline } from './net-gate'
 
 /** Cells being built at once. One worker: more would only queue behind it. */
 const MAX_IN_FLIGHT = 2
@@ -300,7 +301,7 @@ export function createCityLod(): CityLod {
       type: 'build-cell', id, template, x: u.x, y: u.y, tile: u.tile, lod: u.lod,
       anchorLat: anchor.lat, anchorLon: anchor.lon, contextTone: tone, exclude,
     }
-    ensureWorker().postMessage(msg)
+    ensureWorker().postMessage({ ...msg, offline: isNetOffline() })
   }
 
   /** Step the meshes that are dissolving in. Every frame, a handful at most. */

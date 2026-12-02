@@ -119,6 +119,11 @@ const REAL_CAPTURE_BY_KEY = {
     badge: { en: 'LOCAL · NOTHING UPLOADED', es: 'EN LOCAL · SIN SUBIR NADA' },
     shortTitle: 'VALIDATE IFC LOCALLY',
   },
+  'ifc-4-3-validation-false-positives': {
+    source: 'public/blog/images/ifc-validation-errors-list-fix-guide.jpg',
+    badge: { en: 'IFC 4.3 · INFRASTRUCTURE', es: 'IFC 4.3 · INFRAESTRUCTURA' },
+    shortTitle: 'IFC 4.3 FALSE POSITIVES',
+  },
   'ids-check-local-workflow': {
     source: 'public/blog/images/ifc-ids-check-walls-fire-rating-result.jpg',
     badge: { en: 'IDS · EVERY DELIVERY', es: 'IDS · CADA ENTREGA' },

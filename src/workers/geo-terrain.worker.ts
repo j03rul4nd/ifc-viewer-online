@@ -25,7 +25,7 @@
 
 import { latLonToTileFloat, normalizedToLatLon } from '../lib/geo/geo-math'
 import { applyShanghaiGround, inShanghaiGround, loadShanghaiGround } from '../lib/geo/shanghai-ground'
-import { demSourceById, demTileUrl, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
+import { demSourceById, demTileUrl, pickTilePixels, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
 import { clampHeightGrid, despeckleHeightGrid } from '../lib/geo/height-grid-clamp'
 import { lowerEnvelope, isFlatGround, capFlatGround } from '../lib/geo/lower-envelope'
 import { WEB_MERCATOR_WORLD_M } from '../lib/geo/geo-math'
@@ -49,6 +49,7 @@ import { providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/el
 import { TERRARIUM_SOURCE } from '../lib/geo/dem-sources'
 import { blendWithFill, cleanFill, coverageInDisc, restoreKept } from '../lib/geo/elevation/patch-merge'
 import type { Bbox4326, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
+import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 const PATCH_TILES = 3
 const PATCH_PX = PATCH_TILES * TERRAIN_TILE_DIM // 768
@@ -107,7 +108,8 @@ export interface VectorDrape {
   language: string
 }
 
-export type TerrainWorkerIn = TerrainBuildRequest | TerrainDrapeRequest
+/** Offline fidelity profile (T-359a): no DEM / drape tile request leaves the worker. */
+export type TerrainWorkerIn = (TerrainBuildRequest | TerrainDrapeRequest) & { offline?: boolean }
 
 export type TerrainWorkerOut =
   | {
@@ -145,6 +147,7 @@ export type TerrainWorkerOut =
 
 self.onmessage = (e: MessageEvent<TerrainWorkerIn>): void => {
   const msg = e.data
+  setNetOffline(msg?.offline === true)
   if (msg?.type === 'build-terrain') void handleBuild(msg)
   else if (msg?.type === 'drape-terrain') void handleDrape(msg)
 }
@@ -337,9 +340,9 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
 // ── Elevation provider (T-344b) ─────────────────────────────────────────────────
 
 const workerIO: ElevIO = {
-  fetch: (input, init) => fetch(input, init),
+  fetch: (input, init) => gatedFetch(input, init),
   decodeImage: async (url, signal) => {
-    const res = await fetch(url, { signal })
+    const res = await gatedFetch(url, { signal })
     if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
     const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
     try {
@@ -565,18 +568,21 @@ async function blitHeights(
 }
 
 async function fetchTilePixels(url: string): Promise<Uint8ClampedArray> {
-  const res = await fetch(url)
+  const res = await gatedFetch(url)
   if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
   // Heights, not colours: no colour management, no premultiplied alpha (the
   // ICGC tiles carry alpha, and premultiplying would rewrite the RGB of a
   // half-transparent pixel — a different height).
+  // Decoded at native size (ICGC serves 512 px) and brought to 256 in JS by
+  // picking pixels: Safari ignores createImageBitmap resize options, and any
+  // interpolation would blend encoded colours into wrong heights.
   const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
   try {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('2d context unavailable in worker')
     ctx.drawImage(bitmap, 0, 0)
-    return ctx.getImageData(0, 0, TERRAIN_TILE_DIM, TERRAIN_TILE_DIM).data
+    return pickTilePixels(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data, bitmap.width, TERRAIN_TILE_DIM)
   } finally {
     bitmap.close()
   }
@@ -624,7 +630,7 @@ async function compositeImagery(
       .replace('{y}', String(ty))
       .replace('{s}', 'a')
     try {
-      const res = await fetch(url)
+      const res = await gatedFetch(url)
       if (!res.ok) return
       const bmp = await createImageBitmap(await res.blob())
       try {
@@ -650,7 +656,7 @@ function vectorTile(template: string, z: number, x: number, y: number): Promise<
   let p = vectorTiles.get(key)
   if (!p) {
     p = (async () => {
-      const res = await fetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
+      const res = await gatedFetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
       if (!res.ok) return null
       const [{ VectorTile }, { default: Pbf }] = await Promise.all([import('@mapbox/vector-tile'), import('pbf')])
       return toPaintTile(new VectorTile(new Pbf(await res.arrayBuffer())) as unknown as Parameters<typeof toPaintTile>[0])

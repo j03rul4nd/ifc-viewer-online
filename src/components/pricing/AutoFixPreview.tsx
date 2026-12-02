@@ -105,7 +105,7 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
   return (
     <div className="mt-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[11px]" role="status">
       <p className="font-medium text-[var(--text)]">
-        {nothing ? 'Nothing to fix for these rules.' : `${report.missingType.elementsLinked} elements typed · ${report.duplicateName.renamed} names made unique`}
+        {nothing ? 'Nothing to fix for these rules.' : `${report.missingType.elementsLinked} elements typed · ${report.duplicateName.renamed} names made unique · ${(report.containment?.contained ?? 0) + (report.containment?.moved ?? 0)} elements placed`}
         <span className="text-[var(--text-faint)] font-normal"> · {report.schema} · {state.ms} ms</span>
       </p>
       {!nothing && state.compare.status === 'running' && <p className="mt-1.5 text-[var(--text-dim)]">Re-checking the fixed file…</p>}

@@ -12,7 +12,7 @@
 
 import proj4 from 'proj4'
 import { parseAsc, sampleDem, type DemRaster } from '../../../features/flood/raster/dem-import'
-import { TERRARIUM_SOURCE, ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, demTileUrl, type DemSource } from '../dem-sources'
+import { TERRARIUM_SOURCE, ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, demTileUrl, pickTilePixels, type DemSource } from '../dem-sources'
 import { latLonToTileFloat } from '../geo-math'
 import { resolveCrs } from '../crs'
 import { openTiff, readWindow, bufferSource, blobSource, httpSource, type CrsBbox } from './tiff-reader'
@@ -125,6 +125,14 @@ export function decodeRgbTile(
 }
 
 /**
+ * A decoded RGB tile brought to RGB_TILE_DIM by picking pixels (ICGC serves
+ * 512 px): no interpolation, which would blend encoded colours into wrong heights.
+ */
+function tilePixels(img: { data: Uint8ClampedArray; width: number }): Uint8ClampedArray {
+  return pickTilePixels(img.data, img.width, RGB_TILE_DIM)
+}
+
+/**
  * The worker's 3×3-tile unified grid (768²) around tile (cx, cy): same tiles,
  * same order, same decode. For the T-344b wiring, behaviour unchanged.
  */
@@ -137,7 +145,7 @@ export async function buildRgbPatch(dem: DemSource, cx: number, cy: number, zoom
       const col = k % 3
       const row = Math.floor(k / 3)
       const img = await io.decodeImage!(demTileUrl(dem, zoom, cx - 1 + col, cy - 1 + row))
-      decodeRgbTile(img.data, dem, unified, P, col * RGB_TILE_DIM, row * RGB_TILE_DIM)
+      decodeRgbTile(tilePixels(img), dem, unified, P, col * RGB_TILE_DIM, row * RGB_TILE_DIM)
     }),
   )
   return unified
@@ -180,7 +188,7 @@ export class RgbTileProvider implements ElevationProvider {
       Array.from({ length: tw * th }, async (_, k) => {
         const col = k % tw, row = Math.floor(k / tw)
         const img = await io.decodeImage!(demTileUrl(this.source, z, tx0 + col, ty0 + row), req.signal)
-        decodeRgbTile(img.data, this.source, mosaic, W, col * RGB_TILE_DIM, row * RGB_TILE_DIM)
+        decodeRgbTile(tilePixels(img), this.source, mosaic, W, col * RGB_TILE_DIM, row * RGB_TILE_DIM)
       }),
     )
     // Mosaic in global pixel space; y negated so row 0 is the top (north).

@@ -128,7 +128,7 @@ const THEME_COLOR = '#100F0C'
 const SKIP = new Set(Object.keys(HANDWRITTEN_FIX_GUIDES))
 
 const TOOL_LABEL: Record<AuthoringTool, string> = {
-  revit: 'Revit', archicad: 'ArchiCAD', tekla: 'Tekla', allplan: 'Allplan',
+  revit: 'Revit', archicad: 'ArchiCAD', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D',
 }
 
 // ── Hand-authored UI chrome (everything that isn't corpus content) ─────────────
