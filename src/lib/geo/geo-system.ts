@@ -98,7 +98,7 @@ import {
   budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
   type BudgetGate, type DeviceTier, type FrameVerdict, type LayerKey, type SceneLayerStat, type SceneReport,
 } from './scene-budget'
-import { buildSkyEnvironment } from './sky-environment'
+import { buildSkyEnvironment, isSkyWarm, releaseSkyShaders, warmSkyShaders } from './sky-environment'
 import { buildSkyDomePixels, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
 import { createStreetGrading } from './terrain-grading'
 import { clipLineToBox } from './way-clip'
@@ -1337,6 +1337,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let correctedPatch: TerrainPatch | null = null
   /** Rebuilding costs a PMREM pass, so a slider drag must not do it per frame. */
   let skyTimer: ReturnType<typeof setTimeout> | null = null
+  /** A sky is waiting for its shaders (`skyShadersReady`). */
+  let skyWarmPending = false
 
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
@@ -3389,6 +3391,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applySky(): void {
     if (!engine) return
     aimKeyLight()
+    if (!skyShadersReady()) return
     // The sun moved, and it is painted on the dome as well as in the light.
     applyBackdrop()
     const next = buildSkyEnvironment(ctx.renderer, {
@@ -3475,6 +3478,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyBackdrop(): void {
     const light = currentLight()
     if (!light || !engine) return
+    if (!skyShadersReady()) return
     const sun = sunNow()
     const px = buildSkyDomePixels({
       zenith: light.sky.zenith, horizon: light.sky.horizon, haze: light.fog,
@@ -3742,8 +3746,28 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     skyTimer = setTimeout(() => { skyTimer = null; applySky() }, 160)
   }
 
+  /**
+   * Whether the sky can be drawn without compiling its shaders on the spot
+   * (sky-environment.ts, "Shader warm-up"). The first time, it cannot: the
+   * warm-up starts, the sky waits for it — a few frames, while the tiles are
+   * still arriving — and one `applySky` then paints the dome and the light
+   * together. That compile used to be most of the long task when the map opened.
+   */
+  function skyShadersReady(): boolean {
+    if (isSkyWarm(ctx.renderer)) return true
+    if (!skyWarmPending) {
+      skyWarmPending = true
+      void warmSkyShaders(ctx.renderer).then(() => {
+        skyWarmPending = false
+        if (engine) applySky()
+      })
+    }
+    return false
+  }
+
   function teardownSky(): void {
     if (skyTimer !== null) { clearTimeout(skyTimer); skyTimer = null }
+    releaseSkyShaders(ctx.renderer)
     skyEnvironment?.dispose()
     skyEnvironment = null
   }
