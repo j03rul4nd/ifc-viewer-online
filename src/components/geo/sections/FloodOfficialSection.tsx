@@ -12,7 +12,7 @@ import { sampleGswOccurrence, type GswResult } from '../../../lib/geo/flood-offi
 import { Caption, Hint } from '../ui'
 
 /** Decode an image URL to RGBA on the main thread (OffscreenCanvas when there is one). */
-async function decodeImage(url: string, signal?: AbortSignal): Promise<DecodedImage> {
+export async function decodeImage(url: string, signal?: AbortSignal): Promise<DecodedImage> {
   const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`image HTTP ${res.status}`)
   const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })

@@ -638,6 +638,8 @@ export interface GeoSystemAPI {
   refreshModelFootprints?(): Promise<void>
   /** The models' plan as [lon, lat] rings (projected plan when computed, else the box). Empty when off. */
   getModelFootprint4326?(): Array<Array<[number, number]>>
+  /** How getModelFootprint4326 was obtained (site report). */
+  getModelFootprintMethod?(): 'aabb' | 'projected-hull' | 'projected-outline'
   /** The map's root object (terrain, buildings, trees…): occluders for the solar analysis. Null when off. */
   getContextRoot(): THREE.Object3D | null
   /**
@@ -1948,6 +1950,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     getModelFootprint4326() {
       return modelPlanRings4326()
+    },
+
+    getModelFootprintMethod() {
+      if (!projectedFootprints?.length) return 'aabb' as const
+      return projectedFootprints.every((pf) => pf.footprint?.method === 'hull') ? 'projected-hull' as const : 'projected-outline' as const
     },
 
     async getOsmContext() {

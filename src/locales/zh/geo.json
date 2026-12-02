@@ -544,5 +544,62 @@
     "noDepth": "无数据",
     "samples": "{{n}}/{{of}} 个点有数据",
     "depthNote": "建筑水深:仅取轮廓内部的点。地块最大值可能来自相邻的河道或街道。"
+  },
+  "siteReport": {
+    "title": "场地报告",
+    "kicker": "场地报告 · 地形、洪水、日照",
+    "run": "生成场地报告",
+    "rerun": "重新生成报告",
+    "running": "生成中…",
+    "platform": "场地平台 (m)",
+    "balanced": "挖填平衡 (挖方 = 填方)",
+    "balancedShort": "平衡",
+    "bearing": "方位 (°)",
+    "length": "长度 (m)",
+    "inputsHint": "平台标高：绝对高程，留空 = 挖填平衡。剖面：穿过占地中心的直线，方位自正北顺时针。",
+    "restored": "已从本设备恢复 ({{date}})",
+    "savedLocal": "仅随项目保存在本设备上。",
+    "userDemNote": "该报告使用了您自己的高程文件。请在高程来源中重新放入该文件以重新生成。",
+    "overlayNote": "仅在查看器中，不在 IFC 文件内",
+    "yes": "是",
+    "no": "否",
+    "noValue": "无数据",
+    "metric": "指标",
+    "value": "数值",
+    "source": "来源",
+    "field": "字段",
+    "location": "位置",
+    "siteGuid": "IfcSite GUID",
+    "footprint": "占地",
+    "date": "日期",
+    "profileLine": "剖面线",
+    "demCard": "高程来源",
+    "method": "方法",
+    "limitations": "局限",
+    "retrieved": "获取于",
+    "profileChart": "高程剖面",
+    "horizonChart": "地平线 (DEM)",
+    "simulatedTitle": "模拟情景",
+    "simulatedIntro": "这些部分来自模拟，而非官方地图或测量。模拟已关闭，因此未运行。",
+    "sourcesTitle": "来源",
+    "sec": {
+      "terrain": "地形",
+      "floodOfficial": "官方洪水区",
+      "floodSimulated": "洪水模拟",
+      "hazardSimulated": "边坡灾害模拟",
+      "solar": "日照与地平线"
+    },
+    "label": {
+      "official": "官方",
+      "observed": "观测",
+      "dem-derived": "DEM 推导",
+      "simulated": "模拟"
+    },
+    "status": {
+      "ok": "正常",
+      "no-data": "无数据",
+      "not-run": "未运行",
+      "error": "失败"
+    }
   }
 }

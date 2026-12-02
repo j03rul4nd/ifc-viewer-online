@@ -544,5 +544,62 @@
     "noDepth": "sense dada",
     "samples": "{{n}}/{{of}} punts amb dada",
     "depthNote": "Calat de l'edifici: punts estrictament dins de la petjada. El màxim de la parcel·la pot ser una llera o un carrer contigu."
+  },
+  "siteReport": {
+    "title": "Informe de parcel·la",
+    "kicker": "Informe de parcel·la · terreny, inundació, sol",
+    "run": "Genera l'informe de parcel·la",
+    "rerun": "Torna a generar l'informe",
+    "running": "Generant…",
+    "platform": "Plataforma (m)",
+    "balanced": "Compensada (desmunt = terraplè)",
+    "balancedShort": "compensada",
+    "bearing": "Rumb (°)",
+    "length": "Longitud (m)",
+    "inputsHint": "Cota de plataforma: alçada absoluta, buit = compensada. Perfil: línia pel centre de la petjada, rumb des del nord en sentit horari.",
+    "restored": "Restaurat d'aquest dispositiu ({{date}})",
+    "savedLocal": "Desat amb el projecte només en aquest dispositiu.",
+    "userDemNote": "L'informe va fer servir el teu fitxer d'elevació. Torna'l a deixar a la font d'elevació per regenerar-lo.",
+    "overlayNote": "només al visor, no és a l'IFC",
+    "yes": "sí",
+    "no": "no",
+    "noValue": "sense dades",
+    "metric": "Mètrica",
+    "value": "Valor",
+    "source": "Font",
+    "field": "Camp",
+    "location": "Ubicació",
+    "siteGuid": "GUID d'IfcSite",
+    "footprint": "Petjada",
+    "date": "Data",
+    "profileLine": "Línia de perfil",
+    "demCard": "Font d'elevació",
+    "method": "Mètode",
+    "limitations": "Limitacions",
+    "retrieved": "obtingut",
+    "profileChart": "Perfil d'elevació",
+    "horizonChart": "Horitzó (MDT)",
+    "simulatedTitle": "Escenari simulat",
+    "simulatedIntro": "Aquestes seccions surten de simulacions, no de mapes oficials ni de mesures. Amb les simulacions desactivades no s'han executat.",
+    "sourcesTitle": "Fonts",
+    "sec": {
+      "terrain": "Terreny",
+      "floodOfficial": "Zones inundables oficials",
+      "floodSimulated": "Simulació d'inundació",
+      "hazardSimulated": "Simulació de perill de vessant",
+      "solar": "Sol i horitzó"
+    },
+    "label": {
+      "official": "Oficial",
+      "observed": "Observat",
+      "dem-derived": "Derivat del MDT",
+      "simulated": "Simulat"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "Sense dades",
+      "not-run": "No executat",
+      "error": "Error"
+    }
   }
 }

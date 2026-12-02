@@ -544,5 +544,62 @@
     "noDepth": "sem dado",
     "samples": "{{n}}/{{of}} pontos com dado",
     "depthNote": "Altura no edifício: pontos estritamente dentro da implantação. O máximo do lote pode ser um canal ou uma rua contígua."
+  },
+  "siteReport": {
+    "title": "Relatório do terreno",
+    "kicker": "Relatório do terreno · terreno, cheias, sol",
+    "run": "Gerar relatório do terreno",
+    "rerun": "Gerar relatório de novo",
+    "running": "A gerar…",
+    "platform": "Plataforma (m)",
+    "balanced": "Compensada (escavação = aterro)",
+    "balancedShort": "compensada",
+    "bearing": "Rumo (°)",
+    "length": "Comprimento (m)",
+    "inputsHint": "Cota da plataforma: altura absoluta, vazio = compensada. Perfil: linha pelo centro da implantação, rumo a partir do norte no sentido horário.",
+    "restored": "Restaurado deste dispositivo ({{date}})",
+    "savedLocal": "Guardado com o projeto apenas neste dispositivo.",
+    "userDemNote": "O relatório usou o seu próprio ficheiro de elevação. Largue-o de novo na fonte de elevação para o gerar com ele.",
+    "overlayNote": "só no visualizador, não está no IFC",
+    "yes": "sim",
+    "no": "não",
+    "noValue": "sem dados",
+    "metric": "Métrica",
+    "value": "Valor",
+    "source": "Fonte",
+    "field": "Campo",
+    "location": "Localização",
+    "siteGuid": "GUID do IfcSite",
+    "footprint": "Implantação",
+    "date": "Data",
+    "profileLine": "Linha de perfil",
+    "demCard": "Fonte de elevação",
+    "method": "Método",
+    "limitations": "Limitações",
+    "retrieved": "obtido",
+    "profileChart": "Perfil de elevação",
+    "horizonChart": "Horizonte (MDT)",
+    "simulatedTitle": "Cenário simulado",
+    "simulatedIntro": "Estas secções vêm de simulações, não de mapas oficiais nem de medições. Com as simulações desligadas não foram executadas.",
+    "sourcesTitle": "Fontes",
+    "sec": {
+      "terrain": "Terreno",
+      "floodOfficial": "Zonas inundáveis oficiais",
+      "floodSimulated": "Simulação de cheia",
+      "hazardSimulated": "Simulação de perigo de vertente",
+      "solar": "Sol e horizonte"
+    },
+    "label": {
+      "official": "Oficial",
+      "observed": "Observado",
+      "dem-derived": "Derivado do MDT",
+      "simulated": "Simulado"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "Sem dados",
+      "not-run": "Não executado",
+      "error": "Falhou"
+    }
   }
 }

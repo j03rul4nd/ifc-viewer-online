@@ -544,5 +544,62 @@
     "noDepth": "データなし",
     "samples": "{{n}}/{{of}} 点でデータあり",
     "depthNote": "建物の浸水深: フットプリント内部の点のみ。敷地の最大値は隣接する水路や道路の可能性があります。"
+  },
+  "siteReport": {
+    "title": "敷地レポート",
+    "kicker": "敷地レポート · 地形・浸水・日照",
+    "run": "敷地レポートを作成",
+    "rerun": "レポートを再作成",
+    "running": "作成中…",
+    "platform": "造成面 (m)",
+    "balanced": "切盛バランス (切土 = 盛土)",
+    "balancedShort": "バランス",
+    "bearing": "方位 (°)",
+    "length": "長さ (m)",
+    "inputsHint": "造成面の高さ: 絶対標高、空欄 = 切盛バランス。断面: フットプリント中心を通る線、北から時計回りの方位。",
+    "restored": "この端末から復元 ({{date}})",
+    "savedLocal": "この端末のプロジェクトにのみ保存されます。",
+    "userDemNote": "このレポートはお使いの標高ファイルを使用しました。再作成するには標高ソースにもう一度ドロップしてください。",
+    "overlayNote": "ビューアのみ、IFCファイルには含まれません",
+    "yes": "はい",
+    "no": "いいえ",
+    "noValue": "データなし",
+    "metric": "指標",
+    "value": "値",
+    "source": "出典",
+    "field": "項目",
+    "location": "位置",
+    "siteGuid": "IfcSite GUID",
+    "footprint": "フットプリント",
+    "date": "日付",
+    "profileLine": "断面線",
+    "demCard": "標高ソース",
+    "method": "手法",
+    "limitations": "制約",
+    "retrieved": "取得",
+    "profileChart": "標高断面",
+    "horizonChart": "地平線 (DEM)",
+    "simulatedTitle": "シミュレーションシナリオ",
+    "simulatedIntro": "これらの項目は公式地図や測定ではなくシミュレーションによるものです。シミュレーションが無効のため実行されていません。",
+    "sourcesTitle": "出典一覧",
+    "sec": {
+      "terrain": "地形",
+      "floodOfficial": "公式浸水想定区域",
+      "floodSimulated": "浸水シミュレーション",
+      "hazardSimulated": "斜面災害シミュレーション",
+      "solar": "日照と地平線"
+    },
+    "label": {
+      "official": "公式",
+      "observed": "観測",
+      "dem-derived": "DEM由来",
+      "simulated": "シミュレーション"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "データなし",
+      "not-run": "未実行",
+      "error": "失敗"
+    }
   }
 }

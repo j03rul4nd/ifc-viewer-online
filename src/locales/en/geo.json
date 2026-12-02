@@ -543,5 +543,62 @@
     "noDepth": "no data",
     "samples": "{{n}}/{{of}} points with data",
     "depthNote": "Building depth: points strictly inside the footprint. Plot max may be a channel or street next to it."
+  },
+  "siteReport": {
+    "title": "Site report",
+    "kicker": "Site report · terrain, flood, sun",
+    "run": "Build site report",
+    "rerun": "Rebuild site report",
+    "running": "Building…",
+    "platform": "Platform (m)",
+    "balanced": "Balanced (cut = fill)",
+    "balancedShort": "balanced",
+    "bearing": "Bearing (°)",
+    "length": "Length (m)",
+    "inputsHint": "Platform level: absolute height, empty = balanced. Profile: a line through the footprint centre, bearing clockwise from north.",
+    "restored": "Restored from this device ({{date}})",
+    "savedLocal": "Saved with the project on this device only.",
+    "userDemNote": "The report used your own elevation file. Drop it again in the elevation source to rebuild with it.",
+    "overlayNote": "viewer only, not in the IFC file",
+    "yes": "yes",
+    "no": "no",
+    "noValue": "no data",
+    "metric": "Metric",
+    "value": "Value",
+    "source": "Source",
+    "field": "Field",
+    "location": "Location",
+    "siteGuid": "IfcSite GUID",
+    "footprint": "Footprint",
+    "date": "Date",
+    "profileLine": "Profile line",
+    "demCard": "Elevation source",
+    "method": "Method",
+    "limitations": "Limitations",
+    "retrieved": "retrieved",
+    "profileChart": "Elevation profile",
+    "horizonChart": "Horizon (DEM)",
+    "simulatedTitle": "Simulated scenario",
+    "simulatedIntro": "These sections come from simulations, not official maps or measurements. With the simulations switched off they were not run.",
+    "sourcesTitle": "Sources",
+    "sec": {
+      "terrain": "Terrain",
+      "floodOfficial": "Official flood zones",
+      "floodSimulated": "Flood simulation",
+      "hazardSimulated": "Slope hazard simulation",
+      "solar": "Sun and horizon"
+    },
+    "label": {
+      "official": "Official",
+      "observed": "Observed",
+      "dem-derived": "DEM-derived",
+      "simulated": "Simulated"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "No data",
+      "not-run": "Not run",
+      "error": "Failed"
+    }
   }
 }

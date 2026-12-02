@@ -544,5 +544,62 @@
     "noDepth": "keine Daten",
     "samples": "{{n}}/{{of}} Punkte mit Daten",
     "depthNote": "Gebäudetiefe: Punkte strikt innerhalb des Grundrisses. Das Grundstücksmaximum kann ein Gerinne oder eine angrenzende Straße sein."
+  },
+  "siteReport": {
+    "title": "Grundstücksbericht",
+    "kicker": "Grundstücksbericht · Gelände, Hochwasser, Sonne",
+    "run": "Grundstücksbericht erstellen",
+    "rerun": "Bericht neu erstellen",
+    "running": "Wird erstellt…",
+    "platform": "Plattform (m)",
+    "balanced": "Ausgeglichen (Abtrag = Auftrag)",
+    "balancedShort": "ausgeglichen",
+    "bearing": "Richtung (°)",
+    "length": "Länge (m)",
+    "inputsHint": "Plattformhöhe: absolute Höhe, leer = ausgeglichen. Profil: Linie durch die Mitte des Grundrisses, Richtung im Uhrzeigersinn ab Nord.",
+    "restored": "Von diesem Gerät wiederhergestellt ({{date}})",
+    "savedLocal": "Nur auf diesem Gerät mit dem Projekt gespeichert.",
+    "userDemNote": "Der Bericht nutzte Ihre eigene Höhendatei. Legen Sie sie erneut in der Höhenquelle ab, um ihn damit neu zu erstellen.",
+    "overlayNote": "nur im Viewer, nicht in der IFC-Datei",
+    "yes": "ja",
+    "no": "nein",
+    "noValue": "keine Daten",
+    "metric": "Kennwert",
+    "value": "Wert",
+    "source": "Quelle",
+    "field": "Feld",
+    "location": "Standort",
+    "siteGuid": "IfcSite-GUID",
+    "footprint": "Grundriss",
+    "date": "Datum",
+    "profileLine": "Profillinie",
+    "demCard": "Höhenquelle",
+    "method": "Methode",
+    "limitations": "Einschränkungen",
+    "retrieved": "abgerufen",
+    "profileChart": "Höhenprofil",
+    "horizonChart": "Horizont (DGM)",
+    "simulatedTitle": "Simuliertes Szenario",
+    "simulatedIntro": "Diese Abschnitte stammen aus Simulationen, nicht aus amtlichen Karten oder Messungen. Bei ausgeschalteten Simulationen wurden sie nicht ausgeführt.",
+    "sourcesTitle": "Quellen",
+    "sec": {
+      "terrain": "Gelände",
+      "floodOfficial": "Amtliche Überschwemmungsgebiete",
+      "floodSimulated": "Hochwassersimulation",
+      "hazardSimulated": "Hanggefahr-Simulation",
+      "solar": "Sonne und Horizont"
+    },
+    "label": {
+      "official": "Amtlich",
+      "observed": "Beobachtet",
+      "dem-derived": "Aus DGM abgeleitet",
+      "simulated": "Simuliert"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "Keine Daten",
+      "not-run": "Nicht ausgeführt",
+      "error": "Fehler"
+    }
   }
 }

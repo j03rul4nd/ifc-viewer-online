@@ -11,6 +11,7 @@ import { CONTOUR_INTERVALS } from '../../../lib/geo/terrain-look'
 import { useGeoCtl } from '../useGeoController'
 import { DemSourcePanel } from '../DemSourcePanel'
 import { FloodOfficialSection } from './FloodOfficialSection'
+import { SiteReportSection } from './SiteReportSection'
 import type { Provenance, ProviderRef } from '../../../lib/geo/elevation/types'
 import type { GeoSystemAPI } from '../../../lib/geo/geo-system'
 import { Caption, Choices, Expander, Group, Hint, LookSlider, Notice, SwitchRow } from '../ui'
@@ -123,6 +124,7 @@ export function TerrainSection() {
 
       {/* Official flood zones need the plan, not the relief: shown either way. */}
       <FloodOfficialSection />
+      <SiteReportSection dem={dem.ref} onRestoreDem={dem.choose} />
     </Group>
   )
 }

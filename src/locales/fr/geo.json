@@ -544,5 +544,62 @@
     "noDepth": "pas de donnée",
     "samples": "{{n}}/{{of}} points avec donnée",
     "depthNote": "Hauteur du bâtiment : points strictement dans l'emprise. Le max de la parcelle peut être un chenal ou une rue voisine."
+  },
+  "siteReport": {
+    "title": "Rapport de parcelle",
+    "kicker": "Rapport de parcelle · terrain, inondation, soleil",
+    "run": "Générer le rapport de parcelle",
+    "rerun": "Régénérer le rapport",
+    "running": "Génération…",
+    "platform": "Plateforme (m)",
+    "balanced": "Équilibrée (déblai = remblai)",
+    "balancedShort": "équilibrée",
+    "bearing": "Azimut (°)",
+    "length": "Longueur (m)",
+    "inputsHint": "Niveau de plateforme : altitude absolue, vide = équilibrée. Profil : ligne passant par le centre de l'emprise, azimut depuis le nord dans le sens horaire.",
+    "restored": "Restauré depuis cet appareil ({{date}})",
+    "savedLocal": "Enregistré avec le projet sur cet appareil uniquement.",
+    "userDemNote": "Le rapport utilisait votre propre fichier d'altitude. Déposez-le à nouveau dans la source d'altitude pour le régénérer.",
+    "overlayNote": "visionneuse uniquement, absent du fichier IFC",
+    "yes": "oui",
+    "no": "non",
+    "noValue": "pas de données",
+    "metric": "Indicateur",
+    "value": "Valeur",
+    "source": "Source",
+    "field": "Champ",
+    "location": "Emplacement",
+    "siteGuid": "GUID IfcSite",
+    "footprint": "Emprise",
+    "date": "Date",
+    "profileLine": "Ligne de profil",
+    "demCard": "Source d'altitude",
+    "method": "Méthode",
+    "limitations": "Limites",
+    "retrieved": "récupéré",
+    "profileChart": "Profil altimétrique",
+    "horizonChart": "Horizon (MNT)",
+    "simulatedTitle": "Scénario simulé",
+    "simulatedIntro": "Ces sections proviennent de simulations, pas de cartes officielles ni de mesures. Simulations désactivées : elles n'ont pas été exécutées.",
+    "sourcesTitle": "Sources",
+    "sec": {
+      "terrain": "Terrain",
+      "floodOfficial": "Zones inondables officielles",
+      "floodSimulated": "Simulation d'inondation",
+      "hazardSimulated": "Simulation d'aléa de versant",
+      "solar": "Soleil et horizon"
+    },
+    "label": {
+      "official": "Officiel",
+      "observed": "Observé",
+      "dem-derived": "Dérivé du MNT",
+      "simulated": "Simulé"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "Pas de données",
+      "not-run": "Non exécuté",
+      "error": "Échec"
+    }
   }
 }

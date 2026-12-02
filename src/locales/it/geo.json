@@ -544,5 +544,62 @@
     "noDepth": "nessun dato",
     "samples": "{{n}}/{{of}} punti con dato",
     "depthNote": "Tirante dell'edificio: punti strettamente dentro l'impronta. Il massimo del lotto può essere un alveo o una strada vicina."
+  },
+  "siteReport": {
+    "title": "Rapporto del lotto",
+    "kicker": "Rapporto del lotto · terreno, alluvione, sole",
+    "run": "Genera rapporto del lotto",
+    "rerun": "Rigenera rapporto",
+    "running": "Generazione…",
+    "platform": "Piattaforma (m)",
+    "balanced": "Bilanciata (scavo = riporto)",
+    "balancedShort": "bilanciata",
+    "bearing": "Direzione (°)",
+    "length": "Lunghezza (m)",
+    "inputsHint": "Quota piattaforma: altezza assoluta, vuoto = bilanciata. Profilo: linea per il centro dell'impronta, direzione in senso orario dal nord.",
+    "restored": "Ripristinato da questo dispositivo ({{date}})",
+    "savedLocal": "Salvato con il progetto solo su questo dispositivo.",
+    "userDemNote": "Il rapporto usava il tuo file di quota. Rilascialo di nuovo nella sorgente di quota per rigenerarlo.",
+    "overlayNote": "solo nel visualizzatore, non nel file IFC",
+    "yes": "sì",
+    "no": "no",
+    "noValue": "nessun dato",
+    "metric": "Metrica",
+    "value": "Valore",
+    "source": "Fonte",
+    "field": "Campo",
+    "location": "Posizione",
+    "siteGuid": "GUID IfcSite",
+    "footprint": "Impronta",
+    "date": "Data",
+    "profileLine": "Linea di profilo",
+    "demCard": "Sorgente di quota",
+    "method": "Metodo",
+    "limitations": "Limitazioni",
+    "retrieved": "ottenuto",
+    "profileChart": "Profilo altimetrico",
+    "horizonChart": "Orizzonte (DTM)",
+    "simulatedTitle": "Scenario simulato",
+    "simulatedIntro": "Queste sezioni provengono da simulazioni, non da mappe ufficiali né da misure. Con le simulazioni disattivate non sono state eseguite.",
+    "sourcesTitle": "Fonti",
+    "sec": {
+      "terrain": "Terreno",
+      "floodOfficial": "Aree allagabili ufficiali",
+      "floodSimulated": "Simulazione di alluvione",
+      "hazardSimulated": "Simulazione di pericolo di versante",
+      "solar": "Sole e orizzonte"
+    },
+    "label": {
+      "official": "Ufficiale",
+      "observed": "Osservato",
+      "dem-derived": "Derivato dal DTM",
+      "simulated": "Simulato"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "Nessun dato",
+      "not-run": "Non eseguito",
+      "error": "Errore"
+    }
   }
 }

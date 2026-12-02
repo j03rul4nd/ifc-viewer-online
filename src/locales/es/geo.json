@@ -543,5 +543,62 @@
     "noDepth": "sin dato",
     "samples": "{{n}}/{{of}} puntos con dato",
     "depthNote": "Calado del edificio: puntos estrictamente dentro de la huella. El máximo de la parcela puede ser un cauce o una calle contigua."
+  },
+  "siteReport": {
+    "title": "Informe de parcela",
+    "kicker": "Informe de parcela · terreno, inundación, sol",
+    "run": "Generar informe de parcela",
+    "rerun": "Regenerar informe",
+    "running": "Generando…",
+    "platform": "Plataforma (m)",
+    "balanced": "Compensada (desmonte = terraplén)",
+    "balancedShort": "compensada",
+    "bearing": "Rumbo (°)",
+    "length": "Longitud (m)",
+    "inputsHint": "Cota de plataforma: altura absoluta, vacío = compensada. Perfil: línea por el centro de la huella, rumbo desde el norte en sentido horario.",
+    "restored": "Restaurado de este dispositivo ({{date}})",
+    "savedLocal": "Guardado con el proyecto solo en este dispositivo.",
+    "userDemNote": "El informe usó tu propio fichero de elevación. Vuelve a soltarlo en la fuente de elevación para regenerarlo con él.",
+    "overlayNote": "solo en el visor, no está en el IFC",
+    "yes": "sí",
+    "no": "no",
+    "noValue": "sin datos",
+    "metric": "Métrica",
+    "value": "Valor",
+    "source": "Fuente",
+    "field": "Campo",
+    "location": "Ubicación",
+    "siteGuid": "GUID de IfcSite",
+    "footprint": "Huella",
+    "date": "Fecha",
+    "profileLine": "Línea de perfil",
+    "demCard": "Fuente de elevación",
+    "method": "Método",
+    "limitations": "Limitaciones",
+    "retrieved": "obtenido",
+    "profileChart": "Perfil de elevación",
+    "horizonChart": "Horizonte (MDT)",
+    "simulatedTitle": "Escenario simulado",
+    "simulatedIntro": "Estas secciones salen de simulaciones, no de mapas oficiales ni de mediciones. Con las simulaciones desactivadas no se ejecutaron.",
+    "sourcesTitle": "Fuentes",
+    "sec": {
+      "terrain": "Terreno",
+      "floodOfficial": "Zonas inundables oficiales",
+      "floodSimulated": "Simulación de inundación",
+      "hazardSimulated": "Simulación de peligro de ladera",
+      "solar": "Sol y horizonte"
+    },
+    "label": {
+      "official": "Oficial",
+      "observed": "Observado",
+      "dem-derived": "Derivado del MDT",
+      "simulated": "Simulado"
+    },
+    "status": {
+      "ok": "OK",
+      "no-data": "Sin datos",
+      "not-run": "No ejecutado",
+      "error": "Error"
+    }
   }
 }
