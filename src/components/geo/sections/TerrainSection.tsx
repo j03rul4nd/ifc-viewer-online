@@ -3,12 +3,17 @@
 // Everything past the switch re-bakes from data already in memory — dragging a
 // slider never refetches.
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useGeoStore } from '../../../stores/geoStore'
 import { CONTOUR_INTERVALS } from '../../../lib/geo/terrain-look'
 import { useGeoCtl } from '../useGeoController'
+import { DemSourcePanel } from '../DemSourcePanel'
+import { FloodOfficialSection } from './FloodOfficialSection'
+import { SiteReportSection } from './SiteReportSection'
+import type { Provenance, ProviderRef } from '../../../lib/geo/elevation/types'
+import type { GeoSystemAPI } from '../../../lib/geo/geo-system'
 import { Caption, Choices, Expander, Group, Hint, LookSlider, Notice, SwitchRow } from '../ui'
 
 export function TerrainSection() {
@@ -23,6 +28,8 @@ export function TerrainSection() {
     terrainLook: st.terrainLook,
     contextDetail: st.contextDetail,
   })))
+  const placement = useGeoStore((st) => st.placement)
+  const dem = useDemSource(ctl.getGeo)
 
   return (
     <Group>
@@ -58,6 +65,12 @@ export function TerrainSection() {
           {/* This style INFERS vegetation belts from altitude — it is not
               observed land cover, and must never be read as such. */}
           {s.terrainStyle === 'ecosystem' && <Notice tone="warn">{t('layers.styleEcosystemNote')}</Notice>}
+          <DemSourcePanel
+            lat={placement?.lat ?? null} lon={placement?.lon ?? null}
+            value={dem.ref} onChange={dem.choose} provenance={dem.provenance}
+            defaultSourceId={dem.defaultSourceId} loading={dem.loading} failed={dem.failed}
+            paidEnabled={false} paidProxyUrl={null}
+          />
           {/* Procedural ground only bites on this style, and the switch for it
               lives in another tab — so say so here rather than let it look broken. */}
           {s.terrainStyle === 'ecosystem' && s.contextDetail === 'simple' && (
@@ -108,6 +121,55 @@ export function TerrainSection() {
           )}
         </>
       )}
+
+      {/* Official flood zones need the plan, not the relief: shown either way. */}
+      <FloodOfficialSection />
+      <SiteReportSection dem={dem.ref} onRestoreDem={dem.choose} />
     </Group>
   )
 }
+
+/**
+ * The relief's elevation source and the provenance of the patch actually
+ * built. The rebuild runs inside geo-system, so the card polls (1 s, ≤ 90 s)
+ * until the relief is back up after the teardown, then reads provenance and
+ * the default source the automatic path used.
+ */
+function useDemSource(getGeo: () => Promise<GeoSystemAPI> | null) {
+  const [ref, setRef] = useState<ProviderRef | null>(null)
+  const [provenance, setProvenance] = useState<Provenance | null>(null)
+  const [defaultSourceId, setDefaultSourceId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState<false | 'timeout' | 'fetch'>(false)
+  const run = useRef(0)
+  useEffect(() => {
+    const p = getGeo()
+    if (p) void p.then((geo) => setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)).catch(() => undefined)
+  }, [getGeo])
+  const choose = (next: ProviderRef | null): void => {
+    const id = ++run.current
+    setRef(next)
+    setLoading(true)
+    setFailed(false)
+    const p = getGeo()
+    if (!p) { setLoading(false); return }
+    // setElevationSource resolves when the rebuilt relief is up (or rejects);
+    // the timeout only guards a promise that never settles.
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), DEM_TIMEOUT_MS) })
+    void p.then((geo) => Promise.race([geo.setElevationSource?.(next) ?? Promise.resolve(), timeout]).then(
+      () => {
+        if (id !== run.current) return
+        setProvenance(geo.getTerrainProvenance?.() ?? null)
+        setDefaultSourceId(geo.getTerrainInfo()?.source ?? null)
+        setFailed(geo.getTerrainInfo()?.relief === true ? false : 'fetch')
+      },
+      (err: unknown) => { if (id === run.current) setFailed(err instanceof Error && err.message === 'timeout' ? 'timeout' : 'fetch') },
+    )).catch(() => { if (id === run.current) setFailed('fetch') })
+      .finally(() => { if (timer) clearTimeout(timer); if (id === run.current) setLoading(false) })
+  }
+  return { ref, provenance, defaultSourceId, loading, failed, choose }
+}
+
+/** Longer than the terrain worker's own build timeout, so its fallback can land first. */
+const DEM_TIMEOUT_MS = 75_000

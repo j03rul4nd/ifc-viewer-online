@@ -4,6 +4,7 @@
 // the heatmap in the scene and answers "what is under the cursor".
 
 import * as THREE from 'three'
+import type { HorizonMask } from './horizon'
 import {
   buildSensorSet, groundGrid, sampleTriangles, sensorKindFor, growExtent, plateIsGlass,
   type SensorElement, type SensorKind, type SensorSet, type PointSample,
@@ -133,7 +134,7 @@ export interface HoverInfo {
 
 export interface SolarAnalysisAPI {
   buildSensors(o: SensorOptions, onProgress?: (f: number) => void): Promise<SensorSet>
-  run(sensors: SensorSet, period: AnalysisPeriod, path: SunPathOptions, o?: { onProgress?: (f: number) => void; signal?: AbortSignal; albedo?: number }): Promise<AnalysisRun>
+  run(sensors: SensorSet, period: AnalysisPeriod, path: SunPathOptions, o?: { onProgress?: (f: number) => void; signal?: AbortSignal; albedo?: number; horizon?: HorizonMask | null }): Promise<AnalysisRun>
   /**
    * Draw a run. With `override`, the heatmap shows those values (a comparison's
    * B − A) with their own colours instead of the metric.
@@ -619,6 +620,7 @@ export function createSolarAnalysis(ctx: SolarAnalysisContext): SolarAnalysisAPI
         const passiveShare = samples.some((sm) => sm.passive) ? 0.05 : 0
         const { signedBeamWh, ...result } = await runExposure(engineCtx, sensors, samples, days, {
           onProgress: (f) => o.onProgress?.(0.15 + f * (0.85 - passiveShare)), signal: o.signal,
+          horizon: o.horizon ?? null,
         })
         let isoWh = 0, ghiWh = 0
         for (const sm of samples) { isoWh += sm.diffuseIso * sm.hours; ghiWh += sm.irradiance.ghi * sm.hours }

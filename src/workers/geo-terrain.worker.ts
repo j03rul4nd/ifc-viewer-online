@@ -45,6 +45,10 @@ import {
 import { getMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
 import { paintTile, toPaintTile, type PaintTile } from '../lib/geo/basemap/vector-painter'
 import { contentFrameFor } from '../lib/geo/basemap/tile-frame'
+import { providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/elevation/providers'
+import { TERRARIUM_SOURCE } from '../lib/geo/dem-sources'
+import { blendWithFill, cleanFill, coverageInDisc, restoreKept } from '../lib/geo/elevation/patch-merge'
+import type { Bbox4326, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
 import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 const PATCH_TILES = 3
@@ -73,6 +77,12 @@ export interface TerrainBuildRequest {
   imageryZoom: number | null
   /** Paint the drape from vector tiles in this style instead (see VectorDrape). */
   vector?: VectorDrape | null
+  /**
+   * An elevation provider (lib/geo/elevation) instead of `dem`. Absent = the
+   * RGB tile path exactly as before. Params the worker reads: `file` (Blob,
+   * for 'user-raster'), `meta` (overrides for it), `paidEnabled`, `paidProxyUrl`.
+   */
+  provider?: ProviderRef | null
 }
 
 export interface TerrainDrapeRequest {
@@ -129,6 +139,8 @@ export type TerrainWorkerOut =
        * failed — the flat map then stays flat, as before WP2.
        */
       coarse: CoarseDem | null
+      /** Where the heights came from. Set only when the request named a `provider`. */
+      provenance?: Provenance
     }
   | { type: 'drape-done'; id: string; imagery: ImageBitmap | null }
   | { type: 'error'; id: string; message: string }
@@ -153,13 +165,26 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
 
     // Unified 768² height grid — all 9 tiles decoded into one array.
     const unified = new Float32Array(PATCH_PX * PATCH_PX)
-    await Promise.all(
-      Array.from({ length: 9 }, (_, k) => {
-        const col = k % 3
-        const row = Math.floor(k / 3)
-        return blitHeights(unified, demSourceById(req.dem), cx - 1 + col, cy - 1 + row, req.zoom, col, row)
-      }),
-    )
+    let provenance: Provenance | undefined
+    let bareEarth = demSourceById(req.dem).bareEarth
+    // Cells that hold the chosen source's own samples, untouched by any
+    // blend: real data the clean-up below must not alter (null = none).
+    let keep: Float32Array | null = null
+    if (req.provider) {
+      const filled = await fillFromProvider(unified, req.provider, req.lat, req.lon, cx, cy, req.zoom)
+      provenance = filled.provenance
+      keep = filled.keep
+      // With a Terrarium fill around it, the fill still needs the clean-up.
+      bareEarth = filled.surface === 'DTM' && !filled.mixedFill
+    } else {
+      await Promise.all(
+        Array.from({ length: 9 }, (_, k) => {
+          const col = k % 3
+          const row = Math.floor(k / 3)
+          return blitHeights(unified, demSourceById(req.dem), cx - 1 + col, cy - 1 + row, req.zoom, col, row)
+        }),
+      )
+    }
 
     // SPECKLE FIRST, because the two later steps are both hurt by it: the
     // clamp's percentiles are cleaner without it, and the envelope's erosion
@@ -208,7 +233,7 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
       / (2 ** req.zoom * TERRAIN_TILE_DIM)
     // A bare-earth source (dem-sources.ts) has no buildings to take out: the
     // opening would only erode real ground.
-    const envelope = demSourceById(req.dem).bareEarth
+    const envelope = bareEarth
       ? { maxDropM: 0, meanDropM: 0, radiusPx: 0 }
       : lowerEnvelope(unified, PATCH_PX, PATCH_PX, pxM)
     if (envelope.maxDropM > 1) {
@@ -221,7 +246,7 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
 
     // A surface model of a delta city keeps whole districts as plateaus the
     // opening cannot see past (lower-envelope, flat river deltas).
-    if (!demSourceById(req.dem).bareEarth && isFlatGround(req.lat, req.lon)) {
+    if (!bareEarth && isFlatGround(req.lat, req.lon)) {
       // Where the ground itself is shipped with the app, the surface model is
       // only asked where the water is (shanghai-ground). The cap is the
       // fallback for the rest of the delta: its level depends on the patch.
@@ -245,6 +270,12 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
         console.info(`[GeoTerrain] flat ground: capped ${flat.capped} samples at ${flat.capM.toFixed(1)} m`)
       }
     }
+
+    // The clean-up above (despeckle, clamp, lower envelope, flat cap) is for
+    // the global surface mosaic. A named source's grid was merged from its own
+    // samples plus an already-cleaned fill: it goes back exactly as merged —
+    // a cliff in a 5 m survey is not a speckle or a building.
+    if (keep) restoreKept(unified, keep)
 
     const verts = req.grid + 1
     const spacingM = vertexSpacingM(req.lat, req.zoom, req.grid)
@@ -292,17 +323,173 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
     const transfers: Transferable[] = [heights.buffer, normals.buffer, detail.buffer, sky.buffer]
     if (imagery) transfers.push(imagery)
     if (coarse) transfers.push(coarse.heights.buffer)
+    const done: Extract<TerrainWorkerOut, { type: 'done' }> = {
+      type: 'done', id: req.id, zoom: req.zoom, grid: req.grid,
+      centerTx: cx, centerTy: cy, anchorElevation, heights, normals, detail, sky, imagery, coarse,
+    }
+    if (provenance) done.provenance = provenance
     ;(self.postMessage as (msg: TerrainWorkerOut, transfer: Transferable[]) => void)(
-      {
-        type: 'done', id: req.id, zoom: req.zoom, grid: req.grid,
-        centerTx: cx, centerTy: cy, anchorElevation, heights, normals, detail, sky, imagery, coarse,
-      },
+      done,
       transfers,
     )
   } catch (err) {
     postError(req.id, err)
   }
 }
+
+// ── Elevation provider (T-344b) ─────────────────────────────────────────────────
+
+const workerIO: ElevIO = {
+  fetch: (input, init) => gatedFetch(input, init),
+  decodeImage: async (url, signal) => {
+    const res = await gatedFetch(url, { signal })
+    if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
+    const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+    try {
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('2d context unavailable in worker')
+      ctx.drawImage(bitmap, 0, 0)
+      return { data: ctx.getImageData(0, 0, bitmap.width, bitmap.height).data, width: bitmap.width, height: bitmap.height }
+    } finally {
+      bitmap.close()
+    }
+  },
+}
+
+const tileLon = (tx: number, n: number): number => (tx / n) * 360 - 180
+const tileLat = (ty: number, n: number): number => (Math.atan(Math.sinh(Math.PI * (1 - (2 * ty) / n))) * 180) / Math.PI
+
+/** NaN-aware bilinear sample of a HeightGrid at fractional cell coords. */
+function sampleGrid(g: HeightGrid, gi: number, gj: number): number {
+  const i0 = Math.max(0, Math.min(g.nx - 1, Math.floor(gi)))
+  const j0 = Math.max(0, Math.min(g.ny - 1, Math.floor(gj)))
+  const i1 = Math.min(g.nx - 1, i0 + 1)
+  const j1 = Math.min(g.ny - 1, j0 + 1)
+  const tx = Math.max(0, Math.min(1, gi - i0))
+  const ty = Math.max(0, Math.min(1, gj - j0))
+  let sum = 0
+  let w = 0
+  const add = (i: number, j: number, wt: number): void => {
+    const v = g.heights[j * g.nx + i]
+    if (wt > 0 && !Number.isNaN(v)) { sum += v * wt; w += wt }
+  }
+  add(i0, j0, (1 - tx) * (1 - ty))
+  add(i1, j0, tx * (1 - ty))
+  add(i0, j1, (1 - tx) * ty)
+  add(i1, j1, tx * ty)
+  return w > 0 ? sum / w : NaN
+}
+
+/** Resample a lat/lon HeightGrid into the 768² mercator patch. Returns the NaN share. */
+function resampleIntoPatch(unified: Float32Array, g: HeightGrid, cx: number, cy: number, zoom: number): number {
+  const n = 2 ** zoom
+  const [w, s, e, nn] = g.bbox4326
+  let missing = 0
+  for (let y = 0; y < PATCH_PX; y++) {
+    const lat = tileLat(cy - 1 + (y + 0.5) / TERRAIN_TILE_DIM, n)
+    const gj = ((nn - lat) / (nn - s)) * g.ny - 0.5
+    for (let x = 0; x < PATCH_PX; x++) {
+      const lon = tileLon(cx - 1 + (x + 0.5) / TERRAIN_TILE_DIM, n)
+      const v = sampleGrid(g, ((lon - w) / (e - w)) * g.nx - 0.5, gj)
+      unified[y * PATCH_PX + x] = v
+      if (Number.isNaN(v)) missing++
+    }
+  }
+  return missing / unified.length
+}
+
+async function blitTerrarium(target: Float32Array, cx: number, cy: number, zoom: number): Promise<void> {
+  await Promise.all(Array.from({ length: 9 }, (_, k) => {
+    const col = k % 3
+    const row = Math.floor(k / 3)
+    return blitHeights(target, TERRARIUM_SOURCE, cx - 1 + col, cy - 1 + row, zoom, col, row)
+  }))
+}
+
+function terrariumProvenance(reason: string | null): Provenance {
+  const m = new RgbTileProvider(TERRARIUM_SOURCE).meta
+  return {
+    sourceId: m.id, sourceLabel: m.label, licence: m.licence, attribution: m.attribution,
+    retrievedAt: new Date().toISOString(), sourceDate: m.date, resolutionM: m.resolutionM, crs: m.crs,
+    verticalDatum: m.verticalDatum, surface: m.surface, method: 'XYZ terrain-RGB tiles',
+    limitations: reason ? [`Fallback to Terrarium: ${reason}`] : [], label: m.kind, requestUrl: TERRARIUM_SOURCE.url,
+  }
+}
+
+/**
+ * Fill the patch from the named provider. Out of coverage, a failed fetch or
+ * more than half nodata ⇒ the whole patch from Terrarium (and the provenance
+ * says so); a few holes ⇒ only those pixels from Terrarium.
+ */
+async function fillFromProvider(
+  unified: Float32Array, ref: ProviderRef, lat: number, lon: number, cx: number, cy: number, zoom: number,
+): Promise<Filled> {
+  const params = ref.params ?? {}
+  const file = typeof Blob !== 'undefined' && params.file instanceof Blob ? params.file : null
+  const metaOverrides = params.meta && typeof params.meta === 'object' ? params.meta as Record<string, never> : {}
+  const provider = providerById(ref.id, {
+    paidEnabled: params.paidEnabled === true,
+    paidProxyUrl: typeof params.paidProxyUrl === 'string' ? params.paidProxyUrl : null,
+    user: file ? new UserRasterProvider(file, metaOverrides) : null,
+  })
+  const fallback = async (code: FallbackCode, reason: string): Promise<Filled> => {
+    console.warn(`[GeoTerrain] ${ref.id}: ${reason}; using Terrarium`)
+    await blitTerrarium(unified, cx, cy, zoom)
+    return { provenance: terrariumProvenance(`(${code}) ${ref.id}: ${reason}`), surface: 'DSM', keep: null, mixedFill: false }
+  }
+  if (!provider) return fallback('unavailable', 'provider not available')
+  if (ref.id === TERRARIUM_SOURCE.id) {
+    await blitTerrarium(unified, cx, cy, zoom)
+    return { provenance: terrariumProvenance(null), surface: provider.meta.surface, keep: null, mixedFill: false }
+  }
+  if (!provider.covers(lat, lon)) return fallback('noCover', 'site outside its coverage')
+  const n = 2 ** zoom
+  const bbox: Bbox4326 = [tileLon(cx - 1, n), tileLat(cy + 2, n), tileLon(cx + 2, n), tileLat(cy - 1, n)]
+  const pxM = (WEB_MERCATOR_WORLD_M * Math.cos((lat * Math.PI) / 180)) / (n * TERRAIN_TILE_DIM)
+  let grid: HeightGrid
+  try {
+    grid = await provider.fetchGrid({ bbox4326: bbox, targetCellM: pxM }, workerIO)
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    return fallback(/does not cover/i.test(msg) ? 'noCover' : /no data|nodata/i.test(msg) ? 'nodata' : 'fetch', msg)
+  }
+  const missing = resampleIntoPatch(unified, grid, cx, cy, zoom)
+  // MERGE, not all-or-nothing: a user DEM or an IGN tile is often smaller
+  // than the patch. Only the model's own ground must be covered.
+  const footR = typeof params.footprintRadiusM === 'number' && params.footprintRadiusM > 0 ? params.footprintRadiusM : 50
+  const footCover = coverageInDisc(unified, PATCH_PX, (() => {
+    const t = latLonToTileFloat(lat, lon, zoom)
+    return { x: (t.fx - (cx - 1)) * TERRAIN_TILE_DIM, y: (t.fy - (cy - 1)) * TERRAIN_TILE_DIM }
+  })(), footR / pxM)
+  if (footCover < FOOTPRINT_MIN_COVER) {
+    return fallback(missing >= 0.999 ? 'noCover' : 'nodata', `${Math.round(footCover * 100)}% of the model footprint has data`)
+  }
+  const provenance = grid.provenance
+  const cover = `${((1 - missing) * 100).toFixed(1)}% of the patch, ${(footCover * 100).toFixed(0)}% of the model footprint`
+  if (missing > 0) {
+    const fill = new Float32Array(unified.length)
+    await blitTerrarium(fill, cx, cy, zoom)
+    // The mosaic's clean-up runs on the FILL alone, before the merge: the
+    // chosen source's samples are never despeckled, clamped or eroded.
+    cleanFill(fill, PATCH_PX, pxM)
+    const offset = blendWithFill(unified, fill, PATCH_PX, Math.max(4, Math.round(BLEND_M / pxM)))
+    provenance.limitations = [...provenance.limitations,
+      `Coverage: ${cover}; Terrarium elsewhere (shifted ${offset.toFixed(1)} m to meet it, blended over ${BLEND_M} m)`]
+  } else {
+    provenance.limitations = [...provenance.limitations, `Coverage: ${cover}`]
+  }
+  // The merged grid is final: the whole-grid clean-up must not touch it.
+  return { provenance, surface: provider.meta.surface, keep: Float32Array.from(unified), mixedFill: missing > 0 }
+}
+
+interface Filled { provenance: Provenance; surface: SurfaceKind; keep: Float32Array | null; mixedFill: boolean }
+
+type FallbackCode = 'noCover' | 'nodata' | 'fetch' | 'unavailable'
+/** Share of the model footprint that must have source data, else fall back fully. */
+const FOOTPRINT_MIN_COVER = 0.9
+/** Width of the seam between the chosen source and the Terrarium fill, metres. */
+const BLEND_M = 250
 
 // ── Coarse city relief (WP2) ────────────────────────────────────────────────────
 

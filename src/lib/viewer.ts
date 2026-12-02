@@ -5262,6 +5262,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           getActiveModelId: () => currentModelId ?? null,
           getActiveModelBounds: () => self.getModelBounds(),
           getActiveModelFootprint: () => self.getModelFootprint(),
+          // Real plan footprints are projected from these (footprint/scene-adapter).
+          getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
+          getModelFragments: () => [...modelObjects.values()].map((m) => ({ model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
           // EVERY model, not just the active one. A federated delivery is one
           // building in three files, and the active one is whichever finished
           // loading last — routinely the MEP set, whose plan is a plant room.

@@ -72,11 +72,11 @@ export function parseAsc(text: string): DemRaster {
 
 // ── TIFF ─────────────────────────────────────────────────────────────────────
 
-const TYPE_SIZE: Record<number, number> = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8, 17: 8 }
+export const TYPE_SIZE: Record<number, number> = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8, 17: 8 }
 
-interface Ifd { [tag: number]: number[] | string }
+export interface Ifd { [tag: number]: number[] | string }
 
-function readIfd(dv: DataView, le: boolean, offset: number): Ifd {
+export function readIfd(dv: DataView, le: boolean, offset: number): Ifd {
   const n = dv.getUint16(offset, le)
   const out: Ifd = {}
   for (let k = 0; k < n; k++) {
@@ -180,11 +180,11 @@ export function lzwDecode(input: Uint8Array, expected: number): Uint8Array {
   return out
 }
 
-function inflate(src: Uint8Array): Uint8Array {
+export function inflate(src: Uint8Array): Uint8Array {
   try { return unzlibSync(src) } catch { return inflateSync(src) }
 }
 
-interface Layout {
+export interface Layout {
   bytesPerSample: number
   sampleFormat: number
   le: boolean
@@ -193,7 +193,7 @@ interface Layout {
 }
 
 /** Decodes one chunk (strip or tile) of w × h pixels into floats (first sample of each pixel). */
-function decodeChunk(raw: Uint8Array, w: number, h: number, L: Layout): Float32Array {
+export function decodeChunk(raw: Uint8Array, w: number, h: number, L: Layout): Float32Array {
   const bps = L.bytesPerSample
   const rowBytes = w * L.spp * bps
   const bytes = raw.length >= rowBytes * h ? raw : (() => { const b = new Uint8Array(rowBytes * h); b.set(raw); return b })()
