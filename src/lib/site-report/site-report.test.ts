@@ -8,7 +8,10 @@ import { parseCsv, siteReportCsv, SITE_REPORT_CSV_HEADER } from './csv'
 import { runTerrain, autoInterval, profileLine } from './terrain-run'
 import { loadSiteProject, saveSiteProject, siteProjectKey, applySitePsetOverlay, type KvBackend } from './project-store'
 import { useSitePsetOverlay } from './pset-overlay'
-import { composeSiteReport, type CanvasLike } from '../report/site-report-pdf'
+import { composeSiteReport, textKey, type CanvasLike } from '../report/site-report-pdf'
+import { roofSun, type RoofInput } from './roof-sun'
+
+const ROOF: RoofInput = { guid: '1roofGuid0000000000000', name: 'Roof', ifcClass: 'IFCROOF', planes: [{ e: 0, n: -Math.sin(Math.PI / 6), u: Math.cos(Math.PI / 6), areaM2: 100 }] }
 
 const AT = new Date('2026-12-01T10:00:00Z')
 const prov = (over: Partial<Provenance> = {}): Provenance => ({
@@ -159,10 +162,48 @@ describe('site report model', () => {
     for (const k of SITE_REPORT_JSON_SCHEMA.required) expect(back).toHaveProperty(k)
   })
 
-  it('pset summary: flood hit + sun hours with their labels', () => {
-    const ps = siteReportPset(buildSiteReport(input()))
-    expect(ps.find((p) => p.name === 'FloodZoneT100')).toMatchObject({ value: true, label: 'official' })
-    expect(ps.find((p) => p.name === 'SunHoursWithHorizon')!.label).toBe('dem-derived')
+  it('pset: site summary on IfcSite (metadata unlabelled), sun on each roof GUID', () => {
+    const r = buildSiteReport(input({ solarRoofs: roofSun([ROOF], mask, LAT, LON, 2025, null) }))
+    const ps = siteReportPset(r)
+    const site = ps[r.meta.model.siteGuid!]
+    expect(site.find((p) => p.name === 'FloodZoneT100')).toMatchObject({ value: true, label: 'official' })
+    expect(site.find((p) => p.name === 'SunHoursWithHorizon')!.label).toBe('dem-derived')
+    expect(site.find((p) => p.name === 'DemSource')!.label).toBeNull()
+    expect(site.find((p) => p.name === 'ReportDate')!.label).toBeNull()
+    expect(ps[ROOF.guid].map((p) => p.name)).toContain('RoofSunHoursWithTerrain')
+  })
+
+  it('sun per roof: terrain lowers hours and irradiation; method says what ran', () => {
+    const res = roofSun([ROOF, { ...ROOF, guid: 'north', planes: [{ e: 0, n: Math.sin(0.5), u: Math.cos(0.5), areaM2: 50 }] }], { stepDeg: 1, elevDeg: new Float32Array(360).fill(10) }, LAT, LON, 2025, null)
+    const [south, north] = res.roofs
+    expect(south.sunHoursTerrain).toBeLessThan(south.sunHoursOpen)
+    expect(south.kWhM2Terrain).toBeLessThan(south.kWhM2Open)
+    expect(south.kWhM2Open).toBeGreaterThan(north.kWhM2Open)
+    expect(south.azimuthDeg).toBeCloseTo(180, 0)
+    expect(south.tiltDeg).toBeCloseTo(30, 0)
+    expect(res.method).toMatch(/clear sky/)
+    expect(res.limitations.join(' ')).toMatch(/No shading by the building/)
+    const r = buildSiteReport(input({ solarRoofs: res }))
+    expect(validateSiteReport(r)).toEqual([])
+    const row = r.sections.solarRoofs.rows.find((x) => x.metric === 'roof_sun_hours_terrain' && x.guid === ROOF.guid)!
+    expect(r.sources[row.prov].method).toBe(res.method)
+    expect(r.sources[r.sections.solar.prov].method).toMatch(/^DEM horizon mask/)
+  })
+
+  it('every provenance text and metric of a full report has a translation key (es)', async () => {
+    const es = (await import('../../locales/es/geo.json')).default as { siteReport: { txt: Record<string, string>; m: Record<string, string> } }
+    const r = buildSiteReport(input({ solarRoofs: roofSun([ROOF], mask, LAT, LON, 2025, null) }))
+    const texts = new Set<string>()
+    for (const p of r.sources) { texts.add(p.method); p.limitations.forEach((l) => texts.add(l)) }
+    for (const s of texts) {
+      if (['WCS GetCoverage', 'WMS GetMap + GetFeatureInfo', 'shadow-map + DEM horizon', 'Surface water seen by satellite, not flood hazard'].includes(s) && !es.siteReport.txt[textKey(s).key.slice(15)]) continue // test fixtures
+      const k = textKey(s).key.replace('siteReport.txt.', '')
+      expect(es.siteReport.txt[k], s).toBeTruthy()
+    }
+    for (const id of SECTION_IDS) for (const row of r.sections[id].rows) {
+      const m = row.metric.replace(/^(T10|T100|T500|MarinaT100)_/, '').replace(/^aspect_[A-Z]+_area$/, 'aspect_area')
+      expect(es.siteReport.m[m], row.metric).toBeTruthy()
+    }
   })
 
   it('helpers: auto interval and profile line', () => {

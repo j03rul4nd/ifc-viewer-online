@@ -25,7 +25,7 @@ export function SitePsetOverlay({ guid }: { guid: string }) {
                 {p.value === null ? '—' : typeof p.value === 'boolean' ? (p.value ? t('siteReport.yes') : t('siteReport.no')) : String(p.value)}
                 {p.unit && p.unit !== 'count' && typeof p.value === 'number' ? ` ${p.unit}` : ''}
               </td>
-              <td className="pl-2 text-[9px] text-[var(--text-faint)]">{t(`siteReport.label.${p.label}`)}</td>
+              <td className="pl-2 text-[9px] text-[var(--text-faint)]">{p.label ? t(`siteReport.label.${p.label}`) : ""}</td>
             </tr>
           ))}
         </tbody>

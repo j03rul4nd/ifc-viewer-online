@@ -15,13 +15,14 @@ import type { GswResult } from '../geo/flood-official/jrc-gsw'
 import { ASPECT_BINS } from '../geo/analysis/slope-aspect'
 import { solarPosition } from '../solar/solar-position'
 import { belowHorizon, horizonSkyView, type HorizonMask } from '../solar-analysis/horizon'
+import type { RoofSunResult } from './roof-sun'
 
 export const SITE_REPORT_SCHEMA = 'ifcvo.site-report/1' as const
 export const PROVENANCE_LABELS: readonly ProvenanceLabel[] = ['official', 'observed', 'dem-derived', 'simulated']
 
 export type FootprintMethod = 'aabb' | 'projected-hull' | 'projected-outline'
-export type SectionId = 'terrain' | 'floodOfficial' | 'floodSimulated' | 'hazardSimulated' | 'solar'
-export const SECTION_IDS: readonly SectionId[] = ['terrain', 'floodOfficial', 'floodSimulated', 'hazardSimulated', 'solar']
+export type SectionId = 'terrain' | 'floodOfficial' | 'floodSimulated' | 'hazardSimulated' | 'solar' | 'solarRoofs'
+export const SECTION_IDS: readonly SectionId[] = ['terrain', 'floodOfficial', 'floodSimulated', 'hazardSimulated', 'solar', 'solarRoofs']
 export type SectionStatus = 'ok' | 'no-data' | 'not-run' | 'error'
 export type Value = number | string | boolean | null
 
@@ -63,7 +64,7 @@ export interface SiteReport {
     model: { name: string; siteGuid: string | null; georef: { lat: number; lon: number; source: string } }
     inputs: { platformZ: number | null; profileBearingDeg: number; profileLengthM: number; demSourceId: string }
   }
-  footprint: { polygon4326: Array<Array<[number, number]>>; areaM2: number; method: FootprintMethod }
+  footprint: { polygon4326: Array<Array<[number, number]>>; areaM2: number; method: FootprintMethod; /** Why the projected footprint was not used. */ reason?: string }
   /** Deduplicated provenance records. */
   sources: Provenance[]
   sections: {
@@ -72,6 +73,7 @@ export interface SiteReport {
     floodSimulated: ReportSection
     hazardSimulated: ReportSection
     solar: SolarSection
+    solarRoofs: ReportSection
   }
 }
 
@@ -102,6 +104,8 @@ export interface SiteReportInput {
   terrain?: TerrainResult | { error: string; grid?: Provenance } | null
   floodOfficial?: { flood: FloodOfficialResult | null; gsw: GswResult | null; error?: string } | null
   solar?: SolarResult | { error: string } | null
+  /** Sun per roof (by GUID) with and without the terrain occluder. */
+  solarRoofs?: RoofSunResult | { error: string } | null
   /** Build flags of the simulations. Off ⇒ "not run". */
   simulated: { flood: boolean; hazard: boolean }
 }
@@ -253,7 +257,8 @@ export function buildSiteReport(input: SiteReportInput): SiteReport {
   else if ('error' in sIn) solar = { status: 'error', reason: sIn.error, prov: src.add(stubProvenance('dem-horizon', 'DEM horizon', 'dem-derived', 'failed', [sIn.error], at)), rows: [] }
   else {
     const m = sIn.mask
-    const p = src.add(m.provenance)
+    // What ran here: the mask and hourly sun positions, no shadow map.
+    const p = src.add({ ...m.provenance, method: `DEM horizon mask; annual sun-up hours from hourly sun positions ${sIn.year}; no building shading` })
     const el = Array.from(m.elevDeg, (v) => r1(v))
     const hours = sunHoursWithHorizon(m, sIn.lat, sIn.lon, sIn.year)
     const a = (metric: string, value: Value, unit: string): void => { rows.push({ metric, value, unit, guid, prov: p }) }
@@ -269,12 +274,32 @@ export function buildSiteReport(input: SiteReportInput): SiteReport {
     solar = { status: 'ok', prov: p, rows, horizon: { stepDeg: m.stepDeg, elevDeg: el } }
   }
 
+  // Sun per roof, with and without the far terrain.
+  let solarRoofs: ReportSection
+  const rIn = input.solarRoofs
+  const maskProv = sIn && !('error' in sIn) ? sIn.mask.provenance : null
+  if (!rIn) solarRoofs = { status: 'not-run', prov: src.add(stubProvenance('roof-sun', 'Sun per roof', 'dem-derived', 'not run', [], at)), rows: [] }
+  else if ('error' in rIn) solarRoofs = { status: 'error', reason: rIn.error, prov: src.add(stubProvenance('roof-sun', 'Sun per roof', 'dem-derived', 'failed', [rIn.error], at)), rows: [] }
+  else {
+    const base = maskProv ?? stubProvenance('roof-sun', 'Sun per roof', 'dem-derived', '', [], at)
+    const p = src.add({ ...base, method: rIn.method, limitations: [...base.limitations, ...rIn.limitations], label: 'dem-derived' })
+    const rows: ReportRow[] = []
+    for (const r of rIn.roofs) {
+      const a = (metric: string, value: Value, unit: string): void => { rows.push({ metric, value, unit, guid: r.guid, prov: p }) }
+      a('roof_area', r.areaM2, 'm2'); a('roof_tilt', r.tiltDeg, 'deg'); a('roof_azimuth', r.azimuthDeg, 'deg')
+      a('roof_sun_hours_open', r.sunHoursOpen, 'h/yr'); a('roof_sun_hours_terrain', r.sunHoursTerrain, 'h/yr')
+      a('roof_irradiation_open', r.kWhM2Open, 'kWh/m2/yr'); a('roof_irradiation_terrain', r.kWhM2Terrain, 'kWh/m2/yr')
+      a('roof_terrain_loss', r.kWhM2Open ? r1((1 - r.kWhM2Terrain / r.kWhM2Open) * 100, 1) : null, '%')
+    }
+    solarRoofs = { status: rIn.roofs.length ? 'ok' : 'no-data', reason: rIn.roofs.length ? undefined : 'no-roofs', prov: p, rows }
+  }
+
   return {
     schema: SITE_REPORT_SCHEMA,
     meta: { createdAt: at.toISOString(), appVersion: input.appVersion, model: input.model, inputs: input.inputs },
     footprint: input.footprint,
     sources: src.list,
-    sections: { terrain, floodOfficial, floodSimulated, hazardSimulated, solar },
+    sections: { terrain, floodOfficial, floodSimulated, hazardSimulated, solar, solarRoofs },
   }
 }
 
@@ -319,7 +344,7 @@ export const SITE_REPORT_JSON_SCHEMA = {
   properties: {
     schema: { const: SITE_REPORT_SCHEMA },
     meta: { type: 'object', required: ['createdAt', 'appVersion', 'model', 'inputs'] },
-    footprint: { type: 'object', required: ['polygon4326', 'areaM2', 'method'], properties: { method: { enum: ['aabb', 'projected-hull', 'projected-outline'] } } },
+    footprint: { type: 'object', required: ['polygon4326', 'areaM2', 'method'], properties: { method: { enum: ['aabb', 'projected-hull', 'projected-outline'] }, reason: { type: 'string' } } },
     sources: { type: 'array', items: PROV_SCHEMA },
     sections: { type: 'object', required: SECTION_IDS, additionalProperties: false, properties: Object.fromEntries(SECTION_IDS.map((k) => [k, SECTION_SCHEMA])) },
   },
@@ -362,8 +387,10 @@ export function validateSiteReport(x: unknown): string[] {
   return errs
 }
 
-/** The flat site summary shown as `Pset_IfcvoSite` (viewer overlay, never written to the file). */
-export function siteReportPset(r: SiteReport): Array<{ name: string; value: Value; unit: string; label: ProvenanceLabel }> {
+export interface PsetProp { name: string; value: Value; unit: string; /** null: metadata, not a measured value. */ label: ProvenanceLabel | null }
+
+/** `Pset_IfcvoSite` per GUID (viewer overlay, never written to the file): the site summary on the IfcSite, sun figures on each roof. */
+export function siteReportPset(r: SiteReport): Record<string, PsetProp[]> {
   const pick: Record<string, string> = {
     terrain_mean_z: 'TerrainMeanElevation', terrain_min_z: 'TerrainMinElevation', terrain_max_z: 'TerrainMaxElevation',
     platform_z: 'PlatformLevel', cut_volume: 'CutVolume', fill_volume: 'FillVolume',
@@ -372,14 +399,29 @@ export function siteReportPset(r: SiteReport): Array<{ name: string; value: Valu
     T100_building_depth_max: 'FloodDepthT100Max', jrc_occurrence_max: 'SurfaceWaterOccurrenceMax',
     sun_hours_with_horizon: 'SunHoursWithHorizon', sky_view_factor: 'SkyViewFactor',
   }
-  const out: Array<{ name: string; value: Value; unit: string; label: ProvenanceLabel }> = []
-  for (const id of SECTION_IDS) {
-    for (const row of r.sections[id].rows) {
-      const name = pick[row.metric]
-      if (name) out.push({ name, value: row.value, unit: row.unit, label: r.sources[row.prov].label })
-    }
+  const roofPick: Record<string, string> = {
+    roof_sun_hours_terrain: 'RoofSunHoursWithTerrain', roof_sun_hours_open: 'RoofSunHoursNoTerrain',
+    roof_irradiation_terrain: 'RoofIrradiationWithTerrain', roof_irradiation_open: 'RoofIrradiationNoTerrain',
   }
-  out.push({ name: 'DemSource', value: r.sources[r.sections.terrain.prov]?.sourceLabel ?? null, unit: '', label: r.sources[r.sections.terrain.prov]?.label ?? 'dem-derived' })
-  out.push({ name: 'ReportDate', value: r.meta.createdAt, unit: '', label: 'dem-derived' })
+  const out: Record<string, PsetProp[]> = {}
+  const site = r.meta.model.siteGuid
+  if (site) {
+    const list: PsetProp[] = []
+    for (const id of SECTION_IDS) {
+      if (id === 'solarRoofs') continue
+      for (const row of r.sections[id].rows) {
+        const name = pick[row.metric]
+        if (name) list.push({ name, value: row.value, unit: row.unit, label: r.sources[row.prov].label })
+      }
+    }
+    list.push({ name: 'DemSource', value: r.sources[r.sections.terrain.prov]?.sourceLabel ?? null, unit: '', label: null })
+    list.push({ name: 'ReportDate', value: r.meta.createdAt.slice(0, 10), unit: '', label: null })
+    out[site] = list
+  }
+  for (const row of r.sections.solarRoofs.rows) {
+    const name = roofPick[row.metric]
+    if (!name || !row.guid || row.guid.startsWith('local:')) continue
+    ;(out[row.guid] ??= []).push({ name, value: row.value, unit: row.unit, label: r.sources[row.prov].label })
+  }
   return out
 }

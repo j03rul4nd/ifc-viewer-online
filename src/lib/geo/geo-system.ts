@@ -22,7 +22,7 @@ import { OPENFREEMAP_TILEJSON } from './providers'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { buildTerrainPatch, tileNormalizedCenter, TERRAIN_EDGE_FADE, type TerrainPatch } from './geo-terrain'
 import { footprintToMap } from './footprint/to-map'
-import { footprintFromObjects, withOrigin, type SceneFootprint } from './footprint/scene-adapter'
+import { footprintFromFragments, footprintFromObjects, withOrigin, type FragmentsGeometrySource, type SceneFootprint } from './footprint/scene-adapter'
 import type { Provenance, ProviderRef } from './elevation/types'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
 import {
@@ -378,6 +378,8 @@ export interface GeoSystemContext {
    * oriented outlines and then the bounds are used, as before.
    */
   getModelObjects?(): THREE.Object3D[] | null
+  /** Per model, its fragments geometry API + root object (GPU meshes drop their vertices). */
+  getModelFragments?(): Array<{ model: FragmentsGeometrySource; object: THREE.Object3D }> | null
   /** Translate one model by a scene-space delta. */
   setModelOffset?(modelId: string, offset: { x: number; y: number; z: number }): void
   /** Turn one model to an absolute pivot yaw about a world point, which stays put. */
@@ -640,6 +642,8 @@ export interface GeoSystemAPI {
   getModelFootprint4326?(): Array<Array<[number, number]>>
   /** How getModelFootprint4326 was obtained (site report). */
   getModelFootprintMethod?(): 'aabb' | 'projected-hull' | 'projected-outline'
+  /** Why the method is 'aabb' (null when projected or unknown). */
+  getModelFootprintReason?(): string | null
   /** The map's root object (terrain, buildings, trees…): occluders for the solar analysis. Null when off. */
   getContextRoot(): THREE.Object3D | null
   /**
@@ -1073,19 +1077,34 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Per model, its projected plan (re-centred frame + origin), once computed. */
   let projectedFootprints: SceneFootprint[] | null = null
   let footprintRun = 0
+  /** Why the projected footprint is missing (AABB fallback), for the report. */
+  let footprintReason: string | null = null
   async function computeModelFootprints(): Promise<void> {
+    const frags = ctx.getModelFragments?.() ?? null
     const roots = ctx.getModelObjects?.()
-    if (!roots || roots.length === 0) { projectedFootprints = null; return }
+    if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; return }
     const run = ++footprintRun
     const t0 = performance.now()
     const out: SceneFootprint[] = []
-    for (const root of roots) {
-      const fp = await footprintFromObjects([root])
-      if (run !== footprintRun) return
-      if (fp.footprint) out.push(fp)
+    footprintReason = null
+    if (frags && frags.length) {
+      for (const f of frags) {
+        f.object.updateMatrixWorld(true)
+        const fp = await footprintFromFragments(f.model, f.object.matrixWorld)
+        if (run !== footprintRun) return
+        if (fp.footprint) { out.push(fp); if (fp.reason) footprintReason = fp.reason }
+        else footprintReason = fp.reason ?? 'no footprint'
+      }
+    } else {
+      for (const root of roots ?? []) {
+        let fp: SceneFootprint
+        try { fp = await footprintFromObjects([root]) } catch (e) { footprintReason = e instanceof Error ? e.message : String(e); continue }
+        if (run !== footprintRun) return
+        if (fp.footprint) out.push(fp)
+      }
     }
     projectedFootprints = out.length > 0 ? out : null
-    log.info(`projected footprints: ${out.length}/${roots.length} models, ${(performance.now() - t0).toFixed(0)} ms`)
+    log.info(`projected footprints: ${out.length}/${(frags?.length || roots?.length) ?? 0} models (${frags?.length ? "fragments" : "meshes"}), ${(performance.now() - t0).toFixed(0)} ms`)
     if (osmFeatures && footprintKey() !== builtFootprintKey) void requestRebuild()
   }
 
@@ -1950,6 +1969,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     getModelFootprint4326() {
       return modelPlanRings4326()
+    },
+
+    getModelFootprintReason() {
+      return footprintReason
     },
 
     getModelFootprintMethod() {

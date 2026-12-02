@@ -148,29 +148,41 @@ class Doc {
 export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> {
   const { report: r, t } = inp
   const nf = (v: number, d = 2): string => v.toLocaleString(inp.locale, { maximumFractionDigits: d })
+  const unit = (u: string): string => (u === 'm2' ? 'm²' : u === 'm3' ? 'm³' : u === 'deg' ? '°' : u === 'kWh/m2/yr' ? 'kWh/m²·a' : u === 'h/yr' ? 'h/a' : u)
   const fmt = (row: ReportRow): string =>
     row.value === null ? t('siteReport.noValue') : typeof row.value === 'boolean' ? (row.value ? t('siteReport.yes') : t('siteReport.no'))
-      : typeof row.value === 'number' ? `${nf(row.value)}${row.unit && row.unit !== 'count' ? ` ${row.unit}` : ''}` : String(row.value)
+      : typeof row.value === 'number' ? `${nf(row.value)}${row.unit && row.unit !== 'count' && row.unit !== '' ? (row.unit === 'deg' || row.unit === '%' ? unit(row.unit) : ` ${unit(row.unit)}`) : ''}`
+        : row.metric === 'dem_surface' ? t(`siteReport.surface.${row.value}`, { defaultValue: String(row.value) }) : String(row.value)
+  const metric = (m: string): string => {
+    const per = /^(T10|T100|T500|MarinaT100)_(.+)$/.exec(m)
+    if (per) return `${per[1] === 'MarinaT100' ? 'T100 (marina)' : per[1]} · ${t(`siteReport.m.${per[2]}`, { defaultValue: per[2] })}`
+    const asp = /^aspect_([A-Z]+)_area$/.exec(m)
+    if (asp) return t('siteReport.m.aspect_area', { dir: t(`siteReport.compass.${asp[1]}`) })
+    return t(`siteReport.m.${m}`, { defaultValue: m })
+  }
+  const text = (s: string): string => localizeText(s, t)
+  const reason = (x: string): string => t(`siteReport.reason.${x}`, { defaultValue: x })
   const labelText = (l: ProvenanceLabel): string => t(`siteReport.label.${l}`)
   const doc = new Doc(inp.makeCanvas ?? defaultCanvas, `${t('siteReport.title')} · ${r.meta.model.name} · ifcvieweronline.eu`)
 
   const provLine = (p: Provenance): void => {
     doc.need(60)
     const w = doc.badge(p.label, labelText(p.label), M, doc.y)
-    doc.text(`${p.sourceLabel} · ${p.resolutionM ? `${nf(p.resolutionM, 1)} m · ` : ''}EPSG:${p.crs} · ${p.verticalDatum} · ${p.sourceDate}`, M + w + 16, doc.y + 26, 21, C.dim)
+    const stub = p.sourceDate === '—'
+    doc.text(stub ? text(p.sourceLabel) : `${text(p.sourceLabel)} · ${p.resolutionM ? `${nf(p.resolutionM, 1)} m · ` : ''}EPSG:${p.crs} · ${p.verticalDatum} · ${p.sourceDate}`, M + w + 16, doc.y + 26, 21, C.dim)
     doc.y += 46
-    doc.para(`${t('siteReport.method')}: ${p.method}`, 20, C.faint)
-    if (p.limitations.length) doc.para(`${t('siteReport.limitations')}: ${p.limitations.join('; ')}`, 20, C.faint)
+    doc.para(`${t('siteReport.method')}: ${text(p.method)}`, 20, C.faint)
+    if (p.limitations.length) doc.para(`${t('siteReport.limitations')}: ${p.limitations.map(text).join('; ')}`, 20, C.faint)
     doc.y += 10
   }
   const rowsTable = (rows: ReportRow[]): void => {
     if (!rows.length) return
     doc.table([t('siteReport.metric'), t('siteReport.value'), t('siteReport.source')],
-      rows.map((row) => [t(`siteReport.m.${row.metric}`, { defaultValue: row.metric }), fmt(row), `${r.sources[row.prov].sourceLabel} (${labelText(r.sources[row.prov].label)})`]), [5, 3, 5])
+      rows.map((row) => [metric(row.metric), fmt(row), `${r.sources[row.prov].sourceLabel} (${labelText(r.sources[row.prov].label)})`]), [5, 3, 5])
   }
   const sectionStatus = (id: SectionId): void => {
     const s = r.sections[id]
-    if (s.status !== 'ok') doc.para(`${t(`siteReport.status.${s.status}`)}${s.reason ? ` (${s.reason})` : ''}`, 24, C.dim)
+    if (s.status !== 'ok') doc.para(`${t(`siteReport.status.${s.status}`)}${s.reason ? ` (${reason(s.reason)})` : ''}`, 24, C.dim)
   }
 
   // Cover.
@@ -183,7 +195,8 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
   doc.table([t('siteReport.field'), t('siteReport.value')], [
     [t('siteReport.location'), `${r.meta.model.georef.lat.toFixed(5)}, ${r.meta.model.georef.lon.toFixed(5)}`],
     [t('siteReport.siteGuid'), r.meta.model.siteGuid ?? '—'],
-    [t('siteReport.footprint'), `${nf(r.footprint.areaM2, 1)} m² · ${r.footprint.method}`],
+    [t('siteReport.footprint'), `${nf(r.footprint.areaM2, 1)} m² · ${t(`siteReport.fpMethod.${r.footprint.method}`)}`],
+    ...(r.footprint.method === 'aabb' || r.footprint.reason ? [[t('siteReport.footprintNote'), r.footprint.reason ? text(r.footprint.reason) : text("Footprint from the model's bounding box")] as [string, string]] : []),
     [t('siteReport.date'), new Date(r.meta.createdAt).toLocaleString(inp.locale)],
     [t('siteReport.platform'), r.meta.inputs.platformZ === null ? t('siteReport.balanced') : `${nf(r.meta.inputs.platformZ)} m`],
     [t('siteReport.profileLine'), `${nf(r.meta.inputs.profileBearingDeg, 0)}° · ${nf(r.meta.inputs.profileLengthM, 0)} m`],
@@ -265,6 +278,28 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
     }
   }
 
+  // Sun per roof.
+  doc.newPage()
+  doc.h1(t('siteReport.sec.solarRoofs'))
+  sectionStatus('solarRoofs')
+  const sr = r.sections.solarRoofs
+  if (sr.status === 'ok') {
+    provLine(r.sources[sr.prov])
+    doc.para(t('siteReport.roofsIntro'), 22)
+    const byGuid = new Map<string, Map<string, ReportRow>>()
+    for (const row of sr.rows) {
+      const g = row.guid ?? '-'
+      if (!byGuid.has(g)) byGuid.set(g, new Map())
+      byGuid.get(g)!.set(row.metric, row)
+    }
+    const v = (m: Map<string, ReportRow>, k: string, d = 0): string => { const x = m.get(k)?.value; return typeof x === 'number' ? nf(x, d) : '—' }
+    doc.table(
+      [t('siteReport.roofCol.roof'), t('siteReport.roofCol.area'), t('siteReport.roofCol.orientation'), t('siteReport.roofCol.hoursOpen'), t('siteReport.roofCol.hoursTerrain'), t('siteReport.roofCol.kwhOpen'), t('siteReport.roofCol.kwhTerrain')],
+      [...byGuid].map(([g, m]) => [g, `${v(m, 'roof_area', 1)} m²`, `${v(m, 'roof_tilt')}° / ${v(m, 'roof_azimuth')}°`, v(m, 'roof_sun_hours_open'), v(m, 'roof_sun_hours_terrain'), v(m, 'roof_irradiation_open'), v(m, 'roof_irradiation_terrain')]),
+      [4.2, 1.6, 1.8, 1.4, 1.8, 1.8, 2.4], 18,
+    )
+  }
+
   // Simulated scenarios: own page, own style.
   doc.newPage()
   doc.h1(t('siteReport.simulatedTitle'))
@@ -294,4 +329,18 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
   }
   const bytes = buildImagePdf(pages, { title: `${t('siteReport.title')} — ${r.meta.model.name}`, subject: r.schema, author: 'IFC Viewer Online' })
   return new Blob([bytes], { type: 'application/pdf' })
+}
+
+/** Provenance text in the report's language: numbers become {{n0}}… and the template is looked up by slug. */
+export function textKey(s: string): { key: string; vars: Record<string, string> } {
+  const vars: Record<string, string> = {}
+  let i = 0
+  const tpl = s.replace(/\d+(?:[.,]\d+)?/g, (m) => { vars[`n${i}`] = m; return `{{n${i++}}}` })
+  const slug = tpl.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60)
+  return { key: `siteReport.txt.${slug}`, vars }
+}
+
+export function localizeText(s: string, t: (key: string, vars?: Record<string, unknown>) => string): string {
+  const { key, vars } = textKey(s)
+  return t(key, { ...vars, defaultValue: s, interpolation: { escapeValue: false } })
 }

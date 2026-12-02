@@ -65,3 +65,66 @@ describe('scene-adapter', () => {
     console.info(`[scene-adapter] 1.23M-vertex model: ${r.vertices} copied, ${r.ms.toFixed(0)} ms, ${yields} yields`)
   })
 })
+
+describe('fragments geometry source (GPU meshes keep no vertices)', () => {
+  // A 20 × 10 m slab as two triangles, 0.3 m thick top only.
+  const slab = { positions: new Float32Array([0, 0, 0, 20, 0, 0, 20, 0, 10, 0, 0, 0, 20, 0, 10, 0, 0, 10]), indices: new Uint32Array([0, 1, 2, 3, 4, 5]) }
+  const model = (over: Partial<{ cats: Record<string, number[]>; fail: boolean }> = {}) => ({
+    getItemsOfCategories: async () => { if (over.fail) throw new Error('boom'); return over.cats ?? { IFCSLAB: [1] } },
+    getItemsGeometry: async (ids: number[]) => ids.map(() => [slab]),
+  })
+  it('projects the plan from the fragments API', async () => {
+    const { footprintFromFragments } = await import('./scene-adapter')
+    const fp = await footprintFromFragments(model(), new THREE.Matrix4(), { yieldFn: async () => {} })
+    expect(fp.footprint).not.toBeNull()
+    expect(fp.footprint!.areaM2).toBeGreaterThan(180)
+    expect(fp.footprint!.areaM2).toBeLessThan(220)
+  })
+  it('never throws: an API failure becomes a reason', async () => {
+    const { footprintFromFragments } = await import('./scene-adapter')
+    const fp = await footprintFromFragments(model({ fail: true }), null, { yieldFn: async () => {} })
+    expect(fp.footprint).toBeNull()
+    expect(fp.reason).toMatch(/boom/)
+  })
+  it('skips meshes whose position array was released after upload', async () => {
+    const g = new THREE.BufferGeometry()
+    const attr = new THREE.BufferAttribute(new Float32Array(9), 3)
+    ;(attr as unknown as { array: unknown }).array = undefined
+    g.setAttribute('position', attr)
+    const fp = await footprintFromObjects([new THREE.Mesh(g)], { yieldFn: async () => {} })
+    expect(fp.footprint).toBeNull()
+  })
+})
+
+describe('ground level under a pit', () => {
+  it('a small sunken slab does not become the footprint', async () => {
+    const { footprintFromFragments } = await import('./scene-adapter')
+    const quad = (x0: number, z0: number, x1: number, z1: number, y: number) => ({
+      positions: new Float32Array([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1]),
+    })
+    const parts = [quad(0, 0, 1.5, 3, -1.2), quad(0, 0, 30, 20, 0)]
+    const model = {
+      getItemsOfCategories: async () => ({ IFCSLAB: [1, 2] }),
+      getItemsGeometry: async (ids: number[]) => ids.map((i) => [parts[i - 1]]),
+    }
+    const fp = await footprintFromFragments(model, null, { yieldFn: async () => {} })
+    expect(fp.footprint!.areaM2).toBeGreaterThan(550)
+  })
+})
+
+describe('floors carried as roofs', () => {
+  it('uses the plan of the whole model when the ground band is a stair landing', async () => {
+    const { footprintFromFragments } = await import('./scene-adapter')
+    const quad = (x0: number, z0: number, x1: number, z1: number, y: number) => ({
+      positions: new Float32Array([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1]),
+    })
+    const parts: Record<number, ReturnType<typeof quad>> = { 1: quad(0, 0, 2, 3, 0), 2: quad(0, 0, 40, 30, 25) }
+    const model = {
+      getItemsOfCategories: async () => ({ IFCSLAB: [1], IFCROOF: [2] }),
+      getItemsGeometry: async (ids: number[]) => ids.map((i) => [parts[i]]),
+    }
+    const fp = await footprintFromFragments(model, null, { yieldFn: async () => {} })
+    expect(fp.footprint!.areaM2).toBeGreaterThan(1100)
+    expect(fp.reason).toMatch(/whole model/)
+  })
+})

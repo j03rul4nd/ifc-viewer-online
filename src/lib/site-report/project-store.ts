@@ -16,6 +16,8 @@ export interface SavedSiteProject {
   /** Elevation source chosen (a user file cannot be kept: id + name only). */
   dem: { id: string; label?: string } | null
   inputs: { platformZ: number | null; bearingDeg: number; lengthM: number }
+  /** Terrain 3D was on when the report was saved. */
+  terrainOn?: boolean
 }
 
 export interface KvBackend {
@@ -78,6 +80,6 @@ export async function deleteSiteProject(key: string, kv: KvBackend = indexedDbBa
 
 /** Show the report's site summary as Pset_IfcvoSite on its IfcSite GUID. */
 export function applySitePsetOverlay(r: SiteReport): void {
-  const guid = r.meta.model.siteGuid
-  if (guid) useSitePsetOverlay.getState().setForGuid(guid, siteReportPset(r))
+  const st = useSitePsetOverlay.getState()
+  for (const [guid, props] of Object.entries(siteReportPset(r))) st.setForGuid(guid, props)
 }

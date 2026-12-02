@@ -24,6 +24,12 @@ import { isHazardEnabled } from '../../../features/hazard/flag'
 import { buildSiteReport, SECTION_IDS, type SiteReport, type SiteReportInput } from '../../../lib/site-report/model'
 import { computeSiteTerrainInWorker } from '../../../lib/site-report/client'
 import { siteReportCsv } from '../../../lib/site-report/csv'
+import { collectRoofs, type RoofSourceModel } from '../../../lib/site-report/roof-collect'
+import { roofSun } from '../../../lib/site-report/roof-sun'
+import { cachedTypicalSky } from '../../../lib/solar-analysis/climate'
+import { indexTree } from '../../../lib/clash/collect'
+import type { FragmentsGeometrySource } from '../../../lib/geo/footprint/scene-adapter'
+import * as THREE from 'three'
 import { applySitePsetOverlay, loadSiteProject, saveSiteProject, siteProjectKey } from '../../../lib/site-report/project-store'
 
 function findSiteGuid(nodes: SpatialNode[]): string | null {
@@ -79,6 +85,8 @@ export function SiteReportSection({ dem, onRestoreDem }: {
       setPlatform(p.inputs.platformZ === null ? '' : String(p.inputs.platformZ))
       setBearing(String(p.inputs.bearingDeg)); setLength(String(p.inputs.lengthM))
       setRestored(p.savedAt)
+      // The relief first (the DEM card lives under it), then its source.
+      if (p.terrainOn !== undefined && useGeoStore.getState().terrainEnabled !== p.terrainOn) ctl.toggleTerrain(p.terrainOn)
       if (p.dem?.id === 'user-raster') setDemNote(true)
       else if ((p.dem?.id ?? null) !== (dem?.id ?? null)) onRestoreDem(p.dem ? { id: p.dem.id } : null)
     })
@@ -95,6 +103,7 @@ export function SiteReportSection({ dem, onRestoreDem }: {
     setBusy(true); setError(null)
     try {
       const geo = await p
+      if ((geo.getModelFootprintMethod?.() ?? 'aabb') === 'aabb') await geo.refreshModelFootprints?.().catch(() => undefined)
       const rings = geo.getModelFootprint4326?.() ?? []
       if (!rings.length) { setError(t('floodOfficial.noPlan')); return }
       const platformZ = platform.trim() === '' ? null : Number(platform.replace(',', '.'))
@@ -111,15 +120,41 @@ export function SiteReportSection({ dem, onRestoreDem }: {
           .catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) })),
       ])
       if (ac.signal.aborted) return
+      // Sun per roof, with and without the terrain occluder.
+      let roofs: SiteReportInput['solarRoofs'] = null
+      if (!('error' in horizon)) {
+        try {
+          const viewer = ctl.viewerApiRef.current
+          const o0 = geo.sceneOfLatLon(placement.lat, placement.lon)
+          const oN = geo.sceneOfLatLon(placement.lat + 1e-4, placement.lon)
+          const oE = geo.sceneOfLatLon(placement.lat, placement.lon + 1e-4)
+          if (viewer && o0 && oN && oE) {
+            const north = oN.clone().sub(o0).setY(0).normalize(), east = oE.clone().sub(o0).setY(0).normalize()
+            const trees = useValidationStore.getState().spatialTrees
+            const models: RoofSourceModel[] = viewer.getLoadedModelIds().flatMap((id) => {
+              const fm = viewer.getFragmentsModel(id) as (FragmentsGeometrySource & { object: THREE.Object3D }) | null
+              if (!fm?.object) return []
+              const ids = new Map([...indexTree(trees[id] ?? tree)].map(([k, v]) => [k, { guid: v.guid, name: v.name }]))
+              return [{ model: fm, object: fm.object, ids }]
+            })
+            const list = await collectRoofs(models, east, north)
+            roofs = roofSun(list, horizon, placement.lat, placement.lon, new Date().getUTCFullYear() - 1, cachedTypicalSky(placement.lat, placement.lon))
+          } else roofs = { error: 'viewer-not-ready' }
+        } catch (e) { roofs = { error: e instanceof Error ? e.message : String(e) } }
+      } else roofs = { error: horizon.error }
       const year = new Date().getUTCFullYear() - 1
       const inputR: SiteReportInput = {
         appVersion: APP_VERSION,
         model: { name: fileName ?? 'model', siteGuid, georef: { lat: placement.lat, lon: placement.lon, source: placement.source ?? 'manual' } },
         inputs: { platformZ: Number.isFinite(platformZ) ? platformZ : null, profileBearingDeg: bearingDeg, profileLengthM: lengthM, demSourceId: dem?.id ?? 'auto' },
-        footprint: { polygon4326: rings, areaM2: Math.round(ringsAreaM2(rings) * 10) / 10, method: geo.getModelFootprintMethod?.() ?? 'aabb' },
+        footprint: {
+          polygon4326: rings, areaM2: Math.round(ringsAreaM2(rings) * 10) / 10, method: geo.getModelFootprintMethod?.() ?? 'aabb',
+          ...(geo.getModelFootprintReason?.() ? { reason: geo.getModelFootprintReason!()! } : {}),
+        },
         terrain,
         floodOfficial: { flood, gsw, error: flood ? undefined : 'service-unavailable' },
         solar: 'error' in horizon ? horizon : { mask: horizon, lat: placement.lat, lon: placement.lon, year },
+        solarRoofs: roofs,
         simulated: { flood: isFloodEnabled(), hazard: isHazardEnabled() },
       }
       const r = buildSiteReport(inputR)
@@ -130,6 +165,7 @@ export function SiteReportSection({ dem, onRestoreDem }: {
           key, savedAt: r.meta.createdAt, report: r,
           dem: dem ? { id: dem.id, label: (dem.params?.meta as { label?: string } | undefined)?.label } : null,
           inputs: { platformZ: r.meta.inputs.platformZ, bearingDeg, lengthM },
+          terrainOn: useGeoStore.getState().terrainEnabled,
         })
         setRestored(ok ? null : restored)
       }

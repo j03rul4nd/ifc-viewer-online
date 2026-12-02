@@ -22,6 +22,10 @@ import { collectFootprintTriangles, FOOTPRINT_CLASSES, type FootprintMeshSource 
 import { projectFootprint, type Footprint } from './project-footprint'
 
 export interface SceneFootprintOptions {
+  /** Height of the ground band above the lowest point, m. Default 1.5; Infinity = the whole height. */
+  bandM?: number
+  /** Use every mesh, not only the structural classes. */
+  allClasses?: boolean
   /** Cap on copied triangle vertices (default 600k ≈ 7 MB of Float32). */
   maxVertices?: number
   /** Work slice before yielding to the event loop, ms. */
@@ -75,7 +79,11 @@ function gatherMeshes(roots: ReadonlyArray<THREE.Object3D>): MeshRef[] {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh || !mesh.geometry) return
       const attr = mesh.geometry.getAttribute('position') as MeshRef['attr'] | undefined
-      if (!attr || attr.count < 3) return
+      // Fragments release the CPU copy after upload: count stays, array goes.
+      const arr = (attr as { array?: ArrayLike<number> } | undefined)?.array
+      if (!attr || attr.count < 3 || !arr || arr.length < attr.count * 3) return
+      const ia = mesh.geometry.getIndex()
+      if (ia && !(ia.array && ia.array.length >= ia.count)) return
       const index = mesh.geometry.getIndex()
       const tris = index ? Math.floor(index.count / 3) : Math.floor(attr.count / 3)
       if (tris === 0) return
@@ -110,7 +118,8 @@ export async function footprintFromObjects(
   const maxVertices = options.maxVertices ?? 600_000
   const t0 = now()
 
-  const meshes = gatherMeshes(roots)
+  let meshes: MeshRef[]
+  try { meshes = gatherMeshes(roots) } catch { meshes = [] }
   // Origin: centre of the world box from geometry bounding boxes (cheap).
   const box = new THREE.Box3()
   const tmp = new THREE.Box3()
@@ -125,7 +134,7 @@ export async function footprintFromObjects(
 
   const structural = new Set(FOOTPRINT_CLASSES)
   const isStructural = (m: MeshRef): boolean => !!m.ifcClass && structural.has(m.ifcClass)
-  const anyStructural = meshes.some(isStructural)
+  const anyStructural = !options.allClasses && meshes.some(isStructural)
   const accept = (m: MeshRef): boolean => !anyStructural || isStructural(m)
   let sliceStart = now()
   const tick = async (): Promise<void> => {
@@ -148,7 +157,7 @@ export async function footprintFromObjects(
       }
     }
   }
-  const ceiling = Number.isFinite(minY) ? minY + BAND_M : Infinity
+  const ceiling = Number.isFinite(minY) ? minY + (options.bandM ?? BAND_M) : Infinity
 
   // Pass B: copy in-band triangles, re-centred, one per occupancy cell. Many
   // small triangles in one 0.5 m cell add nothing to the raster, and uniform
@@ -209,7 +218,7 @@ export async function footprintFromObjects(
   }
   if (options.signal?.aborted) throw new DOMException('aborted', 'AbortError')
   await yieldFn()
-  const tris = collectFootprintTriangles(() => sources, { maxVertices })
+  const tris = collectFootprintTriangles(() => sources, { maxVertices, bandM: options.bandM ?? BAND_M, ...(options.allClasses ? { classes: [] } : {}) })
   const footprint = projectFootprint(tris)
   return { footprint, originX, originZ, vertices: copied, ms: now() - t0 }
 }
@@ -221,4 +230,110 @@ export function withOrigin<T>(
   originZ: number,
 ): (x: number, z: number) => T {
   return (x, z) => toNormalized(x + originX, z + originZ)
+}
+
+// ── Fragments geometry API (what the viewer still holds) ─────────────────────
+
+/** The subset of a ThatOpen FragmentsModel this module reads. */
+export interface FragmentsGeometrySource {
+  getItemsOfCategories(categories: RegExp[]): Promise<Record<string, number[]>>
+  getItemsGeometry(localIds: number[]): Promise<Array<Array<{
+    transform?: THREE.Matrix4
+    positions?: Float32Array | Float64Array
+    indices?: Uint8Array | Uint16Array | Uint32Array
+  }>>>
+}
+
+const FOOTPRINT_CATEGORY = new RegExp(`^(${FOOTPRINT_CLASSES.join('|')})$`, 'i')
+
+/**
+ * Projected footprint read through the fragments geometry API (the GPU
+ * meshes no longer keep their vertices). Structural classes first, every
+ * class when there are none. Builds throw-away meshes in the model's world
+ * frame and runs footprintFromObjects on them. Never throws: no data ⇒
+ * `footprint: null` (the caller falls back to the AABB) with a reason.
+ */
+export async function footprintFromFragments(
+  model: FragmentsGeometrySource,
+  matrixWorld: THREE.Matrix4 | null,
+  options: SceneFootprintOptions = {},
+): Promise<SceneFootprint & { reason?: string }> {
+  const empty = (reason: string): SceneFootprint & { reason: string } => ({ footprint: null, originX: 0, originZ: 0, vertices: 0, ms: 0, reason })
+  const group = new THREE.Group()
+  const disposables: THREE.BufferGeometry[] = []
+  try {
+    let byCat: Record<string, number[]> = {}
+    try { byCat = await model.getItemsOfCategories([/.*/]) } catch (e) { return empty(`categories: ${e instanceof Error ? e.message : String(e)}`) }
+    const all = Object.entries(byCat).filter(([c]) => !/^IFC(SITE|SPACE|OPENINGELEMENT|ANNOTATION|GRID|BUILDING|BUILDINGSTOREY|PROJECT|VIRTUALELEMENT)$/i.test(c))
+    const pick = all
+    const cap = options.maxVertices ?? 600_000
+    let verts = 0
+    const tmp = new THREE.Matrix4()
+    for (const [cat, ids] of pick) {
+      for (let b = 0; b < ids.length && verts < cap * 4; b += 150) {
+        if (options.signal?.aborted) throw new DOMException('aborted', 'AbortError')
+        let geo: Awaited<ReturnType<FragmentsGeometrySource['getItemsGeometry']>> = []
+        try { geo = await model.getItemsGeometry(ids.slice(b, b + 150)) } catch { continue }
+        for (const parts of geo) for (const p of parts ?? []) {
+          if (!p?.positions || p.positions.length < 9) continue
+          const g = new THREE.BufferGeometry()
+          g.setAttribute('position', new THREE.BufferAttribute(p.positions instanceof Float32Array ? p.positions : Float32Array.from(p.positions), 3))
+          if (p.indices?.length) g.setIndex(new THREE.BufferAttribute(p.indices instanceof Uint8Array ? Uint16Array.from(p.indices) : p.indices, 1))
+          const mesh = new THREE.Mesh(g)
+          mesh.matrixAutoUpdate = false
+          tmp.copy(p.transform ?? new THREE.Matrix4())
+          if (matrixWorld) tmp.premultiply(matrixWorld)
+          mesh.matrix.copy(tmp)
+          mesh.userData.ifcClass = cat.toUpperCase()
+          group.add(mesh)
+          disposables.push(g)
+          verts += p.positions.length / 3
+        }
+        await (options.yieldFn ?? defaultYield)()
+      }
+    }
+    if (!group.children.length) return empty('no geometry from the fragments API')
+    // Ground band on the structural classes (slabs, walls, columns, footings).
+    const structural = group.clone(false)
+    for (const o of [...group.children]) if (FOOTPRINT_CATEGORY.test(String(o.userData.ifcClass))) structural.add(o.clone(false))
+    dropBelowGround(structural)
+    const band = structural.children.length ? await footprintFromObjects([structural], options) : null
+    // The whole building seen from above. Some models carry their floors as
+    // roofs or coverings and only stair landings as slabs: the band then
+    // holds a few m², and the plan of everything is the honest footprint.
+    const whole = await footprintFromObjects([group], { ...options, bandM: Infinity, allClasses: true })
+    const bandArea = band?.footprint?.areaM2 ?? 0
+    const wholeArea = whole.footprint?.areaM2 ?? 0
+    if (band?.footprint && bandArea >= wholeArea * 0.3) return band
+    if (whole.footprint) return { ...whole, reason: bandArea ? `ground band only ${bandArea.toFixed(0)} m² of ${wholeArea.toFixed(0)} m²: plan of the whole model used` : undefined }
+    return { ...(band ?? whole), reason: 'projection produced no footprint' }
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e
+    return empty(e instanceof Error ? e.message : String(e))
+  } finally {
+    for (const g of disposables) g.dispose()
+  }
+}
+
+/**
+ * A pit, a lift sump or a sunken step is often the LOWEST slab, and the
+ * footprint band (lowest Y + 1.5 m) would then hold only it. The ground level
+ * is taken where a real share of the plan starts: parts sorted by their lowest
+ * point, the first level at which 15 % of the summed plan area is reached.
+ * Parts that start more than 0.5 m below it are left out.
+ */
+export function dropBelowGround(group: THREE.Group): void {
+  group.updateMatrixWorld(true)
+  const box = new THREE.Box3()
+  const parts = group.children.map((o) => {
+    const m = o as THREE.Mesh
+    m.geometry.computeBoundingBox()
+    box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld)
+    return { o, minY: box.min.y, area: Math.max(0, (box.max.x - box.min.x) * (box.max.z - box.min.z)) }
+  }).sort((a, b) => a.minY - b.minY)
+  const total = parts.reduce((s, p) => s + p.area, 0)
+  if (!total) return
+  let acc = 0, base = parts[0].minY
+  for (const p of parts) { acc += p.area; if (acc >= total * 0.15) { base = p.minY; break } }
+  for (const p of parts) if (p.minY < base - 0.5) group.remove(p.o)
 }

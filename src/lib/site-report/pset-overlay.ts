@@ -8,7 +8,7 @@ import type { ProvenanceLabel } from '../geo/elevation/types'
 
 export const SITE_PSET_NAME = 'Pset_IfcvoSite'
 
-export interface OverlayProp { name: string; value: number | string | boolean | null; unit: string; label: ProvenanceLabel }
+export interface OverlayProp { name: string; value: number | string | boolean | null; unit: string; label: ProvenanceLabel | null }
 
 interface OverlayState {
   /** GUID → properties. */
