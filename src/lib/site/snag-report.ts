@@ -68,7 +68,7 @@ export function buildSnagReportPdf(
       if (s.assignee) parts.push(`${labels.assignee}: ${s.assignee}`)
       if (s.dueDate) parts.push(`${labels.due}: ${s.dueDate}${isOverdue(s, today) ? ` (${labels.overdue})` : ''}`)
       if (s.unitId) parts.push(`${labels.unit}: ${s.unitName ?? s.unitId}`)
-      const loc = s.location.globalId ?? s.location.sheet ?? s.location.drawingId
+      const loc = s.location.label ?? s.location.sheet ?? s.location.drawingId ?? s.location.globalId
       if (loc) parts.push(`${labels.location}: ${loc}`)
       text(parts.join(' | '), M + 4, 8.5, false, '0.3 0.3 0.3'); doc.y -= 12
       for (const line of desc) { text(line, M + 4, 9); doc.y -= 11 }

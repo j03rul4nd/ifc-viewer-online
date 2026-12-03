@@ -7,12 +7,15 @@
 import { ITEM_DATA_CONFIG, parseItemData } from '../ifc-item-data'
 import { raceAbort } from '../steel/collect'
 import { toProgressElement, type ProgressElement } from './progress'
+import { readStoreyNames } from './storey-index'
 
 export const PROGRESS_BATCH = 500
 
 export interface ProgressFragmentsLike {
   getItemsIdsWithGeometry(): Promise<number[]>
   getItemsData(ids: number[], config: unknown): Promise<unknown[]>
+  /** When present, items are grouped by the IfcBuildingStorey above them, not their IfcSpace. */
+  getSpatialStructure?: () => Promise<unknown>
 }
 
 export interface ProgressCollectModel { id: string; fragments: ProgressFragmentsLike }
@@ -40,6 +43,8 @@ export async function collectProgressElements(
   const out: ProgressElement[] = []
   let done = 0
   for (const { model, ids } of plan) {
+    if (signal?.aborted) throw abortError()
+    const storeys = await readStoreyNames(model.fragments)
     for (let b = 0; b < ids.length; b += PROGRESS_BATCH) {
       if (signal?.aborted) throw abortError()
       const batch = ids.slice(b, b + PROGRESS_BATCH)
@@ -51,7 +56,9 @@ export async function collectProgressElements(
       for (let k = 0; k < batch.length; k++) {
         const raw = data[k]
         if (!raw || typeof raw !== 'object') continue
-        out.push(toProgressElement(model.id, batch[k], parseItemData(raw as Record<string, unknown>)))
+        const el = toProgressElement(model.id, batch[k], parseItemData(raw as Record<string, unknown>))
+        const real = storeys.get(batch[k])
+        out.push(real ? { ...el, storey: real } : el)
       }
       done += batch.length
       onProgress?.(done, total)

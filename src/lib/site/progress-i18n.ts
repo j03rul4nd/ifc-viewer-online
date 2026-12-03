@@ -24,6 +24,8 @@ const en = {
   delta: '{{delta}} pts since {{date}}',
   total: 'Total',
   elements: '{{n}} elements',
+  basisCount: 'by count', basisVolume: 'by volume',
+  otherVolume: '{{pct}} % by volume', otherCount: '{{pct}} % by count',
   computing: 'Calculating…',
   saveError: 'Could not save in this browser: changes last until you close the tab.',
 }
@@ -31,6 +33,7 @@ export type ProgressTextKey = keyof typeof en
 type Dict = Partial<Record<ProgressTextKey, string>>
 
 const es: Dict = {
+  basisCount: 'por recuento', basisVolume: 'por volumen', otherVolume: '{{pct}} % por volumen', otherCount: '{{pct}} % por recuento',
   title: 'Avance de obra', subtitle: 'Marca elementos como ejecutados y ve el avance por planta. Se guarda en este navegador.',
   close: 'Cerrar', needModel: 'Carga al menos un modelo IFC.', selection: '{{n}} seleccionados',
   noSelection: 'Selecciona elementos en 3D para marcarlos.', not_started: 'Sin empezar', in_progress: 'En curso', done: 'Terminado',
@@ -40,6 +43,7 @@ const es: Dict = {
   saveError: 'No se pudo guardar en este navegador: los cambios duran hasta cerrar la pestaña.',
 }
 const ca: Dict = {
+  basisCount: 'per recompte', basisVolume: 'per volum', otherVolume: '{{pct}} % per volum', otherCount: '{{pct}} % per recompte',
   title: "Avanç d'obra", subtitle: "Marca elements com a executats i mira l'avanç per planta. Es desa en aquest navegador.",
   close: 'Tanca', needModel: 'Carrega almenys un model IFC.', selection: '{{n}} seleccionats',
   noSelection: 'Selecciona elements en 3D per marcar-los.', not_started: 'Sense començar', in_progress: 'En curs', done: 'Acabat',
@@ -49,6 +53,7 @@ const ca: Dict = {
   saveError: "No s'ha pogut desar en aquest navegador: els canvis duren fins que tanquis la pestanya.",
 }
 const fr: Dict = {
+  basisCount: 'par nombre', basisVolume: 'par volume', otherVolume: '{{pct}} % par volume', otherCount: '{{pct}} % par nombre',
   title: 'Avancement du chantier', subtitle: "Marquez les éléments réalisés et suivez l'avancement par niveau. Enregistré dans ce navigateur.",
   close: 'Fermer', needModel: 'Chargez au moins un modèle IFC.', selection: '{{n}} sélectionnés',
   noSelection: 'Sélectionnez des éléments en 3D pour les marquer.', not_started: 'Non commencé', in_progress: 'En cours', done: 'Terminé',
@@ -58,6 +63,7 @@ const fr: Dict = {
   saveError: "Impossible d'enregistrer dans ce navigateur : les changements durent jusqu'à la fermeture de l'onglet.",
 }
 const de: Dict = {
+  basisCount: 'nach Anzahl', basisVolume: 'nach Volumen', otherVolume: '{{pct}} % nach Volumen', otherCount: '{{pct}} % nach Anzahl',
   title: 'Baufortschritt', subtitle: 'Bauteile als ausgeführt markieren und den Fortschritt je Geschoss sehen. In diesem Browser gespeichert.',
   close: 'Schließen', needModel: 'Laden Sie mindestens ein IFC-Modell.', selection: '{{n}} ausgewählt',
   noSelection: 'Bauteile in 3D auswählen, um sie zu markieren.', not_started: 'Nicht begonnen', in_progress: 'In Arbeit', done: 'Fertig',
@@ -67,6 +73,7 @@ const de: Dict = {
   saveError: 'Speichern in diesem Browser fehlgeschlagen: Änderungen bleiben bis zum Schließen des Tabs.',
 }
 const it: Dict = {
+  basisCount: 'per numero', basisVolume: 'per volume', otherVolume: '{{pct}} % per volume', otherCount: '{{pct}} % per numero',
   title: 'Avanzamento lavori', subtitle: "Segna gli elementi eseguiti e vedi l'avanzamento per piano. Salvato in questo browser.",
   close: 'Chiudi', needModel: 'Carica almeno un modello IFC.', selection: '{{n}} selezionati',
   noSelection: 'Seleziona elementi in 3D per segnarli.', not_started: 'Non iniziato', in_progress: 'In corso', done: 'Completato',
@@ -76,6 +83,7 @@ const it: Dict = {
   saveError: 'Impossibile salvare in questo browser: le modifiche durano fino alla chiusura della scheda.',
 }
 const pt: Dict = {
+  basisCount: 'por contagem', basisVolume: 'por volume', otherVolume: '{{pct}} % por volume', otherCount: '{{pct}} % por contagem',
   title: 'Avanço da obra', subtitle: 'Marque elementos executados e veja o avanço por piso. Guardado neste navegador.',
   close: 'Fechar', needModel: 'Carregue pelo menos um modelo IFC.', selection: '{{n}} selecionados',
   noSelection: 'Selecione elementos em 3D para os marcar.', not_started: 'Não iniciado', in_progress: 'Em curso', done: 'Concluído',
@@ -85,6 +93,7 @@ const pt: Dict = {
   saveError: 'Não foi possível guardar neste navegador: as alterações duram até fechar o separador.',
 }
 const ja: Dict = {
+  basisCount: '個数', basisVolume: '体積', otherVolume: '体積 {{pct}} %', otherCount: '個数 {{pct}} %',
   title: '施工進捗', subtitle: '要素を施工済みとしてマークし、階ごとの進捗を確認します。このブラウザに保存されます。',
   close: '閉じる', needModel: 'IFCモデルを1つ以上読み込んでください。', selection: '{{n}} 件選択',
   noSelection: '3Dで要素を選択してマークします。', not_started: '未着手', in_progress: '施工中', done: '完了',
@@ -94,6 +103,7 @@ const ja: Dict = {
   saveError: 'このブラウザに保存できませんでした。変更はタブを閉じるまで有効です。',
 }
 const zh: Dict = {
+  basisCount: '按数量', basisVolume: '按体积', otherVolume: '按体积 {{pct}} %', otherCount: '按数量 {{pct}} %',
   title: '施工进度', subtitle: '将构件标记为已完成，并按楼层查看进度。保存在此浏览器中。',
   close: '关闭', needModel: '请至少加载一个 IFC 模型。', selection: '已选 {{n}} 个',
   noSelection: '在 3D 中选择构件进行标记。', not_started: '未开始', in_progress: '进行中', done: '已完成',
@@ -103,6 +113,7 @@ const zh: Dict = {
   saveError: '无法保存到此浏览器：更改仅在关闭标签页前有效。',
 }
 const th: Dict = {
+  basisCount: 'ตามจำนวน', basisVolume: 'ตามปริมาตร', otherVolume: '{{pct}} % ตามปริมาตร', otherCount: '{{pct}} % ตามจำนวน',
   title: 'ความคืบหน้างานก่อสร้าง', subtitle: 'ทำเครื่องหมายองค์ประกอบที่สร้างแล้วและดูความคืบหน้าตามชั้น บันทึกในเบราว์เซอร์นี้',
   close: 'ปิด', needModel: 'โหลดโมเดล IFC อย่างน้อยหนึ่งไฟล์', selection: 'เลือก {{n}} รายการ',
   noSelection: 'เลือกองค์ประกอบใน 3D เพื่อทำเครื่องหมาย', not_started: 'ยังไม่เริ่ม', in_progress: 'กำลังดำเนินการ', done: 'เสร็จแล้ว',

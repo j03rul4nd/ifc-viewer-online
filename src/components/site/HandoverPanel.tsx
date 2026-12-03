@@ -2,7 +2,7 @@
 // Opened from a unit row: checklist per room, meters, keys, both signatures,
 // then a signed PDF. Defects become snags for the unit. Saved in IndexedDB.
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from '../../i18n'
 import { downloadBlob } from '../compare/ui'
 import SignaturePad from './SignaturePad'
@@ -16,6 +16,7 @@ import { buildHandoverPdf, type HandoverReportLabels } from '../../lib/site/hand
 import { loadPhoto, loadSnags, saveSnag } from '../../lib/site/snag-store'
 import { canvasTextRasterizer, pngDataUrlToJpeg } from '../../lib/site/pdf-text-raster'
 import type { PdfImage } from '../../lib/site/pdf-doc'
+import { createLatest, debounce } from '../../lib/site/latest'
 
 interface Props {
   unit: HandoverUnit
@@ -34,7 +35,10 @@ export default function HandoverPanel({ unit, project, onClose, onSigned }: Prop
   const { t } = useTranslation('site')
   const ht = useCallback((k: string, o?: Record<string, unknown>) => String(t(`handover.${k}`, o as never)), [t])
   const [list, setList] = useState<Handover[]>([])
-  const [h, setH] = useState<Handover | null>(null)
+  const [h, setHState] = useState<Handover | null>(null)
+  // The newest record, ahead of the render: quick marks in one tick all land.
+  const latest = useRef(createLatest<Handover | null>(null)).current
+  const setH = useCallback((x: Handover | null) => { latest.set(x); setHState(x) }, [latest])
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -54,18 +58,25 @@ export default function HandoverPanel({ unit, project, onClose, onSigned }: Prop
     setH(next)
     setList((l) => [next, ...l.filter((x) => x.id !== next.id)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
     saveHandover(project, next).catch(() => setMessage(ht('saveFailed')))
-  }, [project, ht])
+  }, [project, ht, setH])
 
   const readOnly = h?.status === 'signed'
-  const patch = (p: HandoverPatch) => { if (h && !readOnly) persist(updateHandover(h, p)) }
+  const patch = useCallback((p: HandoverPatch) => {
+    const cur = latest.get()
+    if (cur && cur.status !== 'signed') persist(updateHandover(cur, p))
+  }, [latest, persist])
+  // Typed fields save while typing (after a pause) and on blur / unmount.
+  const patchSoon = useMemo(() => debounce(patch, 400), [patch])
+  useEffect(() => () => patchSoon.flush(), [patchSoon])
 
   const catLabel = (c: HandoverCategory) => ht(`cat.${c}`)
   const mark = async (itemId: string, result: HandoverResult) => {
-    if (!h || readOnly) return
-    const item = h.checklist.find((i) => i.id === itemId)
+    const cur = latest.get()
+    if (!cur || cur.status === 'signed') return
+    const item = cur.checklist.find((i) => i.id === itemId)
     if (!item) return
     const title = `${unit.name} · ${item.room || ht('general')} · ${catLabel(item.category)}`
-    const r = markItem(h, itemId, result, { title, trade: ht(`trade.${CATEGORY_TRADE[item.category]}`) })
+    const r = markItem(cur, itemId, result, { title, trade: ht(`trade.${CATEGORY_TRADE[item.category]}`) })
     persist(r.handover)
     if (r.snag) {
       try { await saveSnag(project, r.snag); setMessage(ht('snagCreated')) } catch { setMessage(ht('saveFailed')) }
@@ -76,9 +87,11 @@ export default function HandoverPanel({ unit, project, onClose, onSigned }: Prop
   const summary = useMemo(() => (h ? handoverSummary(h) : null), [h])
 
   const sign = () => {
-    if (!h || !canSign(h)) return
+    patchSoon.flush()
+    const cur = latest.get()
+    if (!cur || !canSign(cur)) return
     if (typeof window !== 'undefined' && !window.confirm(ht('confirmSign'))) return
-    const signed = signHandover(h)
+    const signed = signHandover(cur)
     persist(signed)
     onSigned(signed)
   }
@@ -95,6 +108,8 @@ export default function HandoverPanel({ unit, project, onClose, onSigned }: Prop
   })
 
   const exportPdf = async () => {
+    patchSoon.flush()
+    const h = latest.get()
     if (!h) return
     setBusy(true)
     try {
@@ -140,13 +155,13 @@ export default function HandoverPanel({ unit, project, onClose, onSigned }: Prop
 
       {list.length > 1 && (
         <label className="flex flex-col gap-1 text-xs">{ht('previous')}
-          <select className={input} value={h.id} onChange={(e) => { const x = list.find((l) => l.id === e.target.value); if (x) setH(x) }}>
+          <select className={input} value={h.id} onChange={(e) => { patchSoon.flush(); const x = list.find((l) => l.id === e.target.value); if (x) setH(x) }}>
             {list.map((x) => <option key={x.id} value={x.id}>{x.date} · {x.buyerName || '-'} · {x.status === 'signed' ? ht('signed') : ht('draft')}</option>)}
           </select>
         </label>
       )}
       <div className="flex flex-wrap gap-1.5">
-        {readOnly && <button type="button" className={btn} onClick={() => setH(createHandover(unit))}>{ht('new')}</button>}
+        {readOnly && <button type="button" className={btn} onClick={() => { patchSoon.flush(); setH(createHandover(unit)) }}>{ht('new')}</button>}
         {!readOnly && list.some((x) => x.id === h.id) && <button type="button" className={btn} onClick={() => void removeDraft()}>{ht('deleteDraft')}</button>}
         <button type="button" className={btn} disabled={busy} onClick={() => void exportPdf()}>{ht('exportPdf')}</button>
       </div>
@@ -158,10 +173,12 @@ export default function HandoverPanel({ unit, project, onClose, onSigned }: Prop
           <input type="date" className={input} value={h.date} onChange={(e) => patch({ date: e.target.value })} />
         </label>
         <label className="flex flex-col gap-1 text-xs">{ht('buyer')}
-          <input className={input} defaultValue={h.buyerName} key={`b-${h.id}`} onBlur={(e) => patch({ buyerName: e.target.value.trim() })} />
+          <input className={input} defaultValue={h.buyerName} key={`b-${h.id}`}
+            onChange={(e) => patchSoon({ buyerName: e.target.value.trim() })} onBlur={() => patchSoon.flush()} />
         </label>
         <label className="flex flex-col gap-1 text-xs">{ht('buyerId')}
-          <input className={input} defaultValue={h.buyerIdOptional ?? ''} key={`i-${h.id}`} onBlur={(e) => patch({ buyerIdOptional: e.target.value.trim() || undefined })} />
+          <input className={input} defaultValue={h.buyerIdOptional ?? ''} key={`i-${h.id}`}
+            onChange={(e) => patchSoon({ buyerIdOptional: e.target.value.trim() || undefined })} onBlur={() => patchSoon.flush()} />
         </label>
         <label className="flex flex-col gap-1 text-xs">{ht('attendees')}
           <textarea className={input} rows={2} placeholder={ht('attendeesHint')} defaultValue={h.attendees.join('\n')} key={`a-${h.id}`}
@@ -187,7 +204,7 @@ export default function HandoverPanel({ unit, project, onClose, onSigned }: Prop
               </div>
               {(it.result === 'defect' || it.note) && (
                 <input className={input} placeholder={ht('note')} defaultValue={it.note ?? ''} key={`n-${h.id}-${it.id}`} disabled={readOnly}
-                  onBlur={(e) => { if (!readOnly && (e.target.value.trim() || undefined) !== it.note) persist(setItemNote(h, it.id, e.target.value)) }} />
+                  onBlur={(e) => { if (!readOnly && (e.target.value.trim() || undefined) !== it.note) { const cur = latest.get(); if (cur) persist(setItemNote(cur, it.id, e.target.value)) } }} />
               )}
             </div>
           ))}

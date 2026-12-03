@@ -167,19 +167,21 @@ export interface ProgressRow {
   volumeDone: number
   /** null when no element of the group has a volume. */
   percentVolume: number | null
+  /** How many elements of the group carry a volume. */
+  volumeCount: number
   areaTotal: number
   areaDone: number
   percentArea: number | null
 }
 
-interface Acc { total: number; ns: number; ip: number; dn: number; frac: number; vT: number; vD: number; aT: number; aD: number }
+interface Acc { total: number; ns: number; ip: number; dn: number; frac: number; vT: number; vD: number; vN: number; aT: number; aD: number }
 
 const groupOf = (e: ProgressElement, by: GroupBy): string => (by === 'storey' ? e.storey : e.ifcClass) || NO_GROUP
 
 function accumulate(acc: Map<string, Acc>, e: ProgressElement, state: ProgressState, by: GroupBy): void {
   const g = groupOf(e, by)
   let a = acc.get(g)
-  if (!a) { a = { total: 0, ns: 0, ip: 0, dn: 0, frac: 0, vT: 0, vD: 0, aT: 0, aD: 0 }; acc.set(g, a) }
+  if (!a) { a = { total: 0, ns: 0, ip: 0, dn: 0, frac: 0, vT: 0, vD: 0, vN: 0, aT: 0, aD: 0 }; acc.set(g, a) }
   const r = state.get(progressKey(e.modelId, e.globalId, e.expressId))
   const f = recordFraction(r)
   a.total++
@@ -187,7 +189,7 @@ function accumulate(acc: Map<string, Acc>, e: ProgressElement, state: ProgressSt
   else if (r.status === 'in_progress') a.ip++
   else a.dn++
   a.frac += f
-  if (e.volume && e.volume > 0) { a.vT += e.volume; a.vD += e.volume * f }
+  if (e.volume && e.volume > 0) { a.vT += e.volume; a.vD += e.volume * f; a.vN++ }
   if (e.area && e.area > 0) { a.aT += e.area; a.aD += e.area * f }
 }
 
@@ -197,12 +199,26 @@ function finish(acc: Map<string, Acc>): ProgressRow[] {
     rows.push({
       key, total: a.total, notStarted: a.ns, inProgress: a.ip, done: a.dn,
       percentCount: a.total ? (a.frac / a.total) * 100 : 0,
-      volumeTotal: a.vT, volumeDone: a.vD, percentVolume: a.vT > 0 ? (a.vD / a.vT) * 100 : null,
+      volumeTotal: a.vT, volumeDone: a.vD, percentVolume: a.vT > 0 ? (a.vD / a.vT) * 100 : null, volumeCount: a.vN,
       areaTotal: a.aT, areaDone: a.aD, percentArea: a.aT > 0 ? (a.aD / a.aT) * 100 : null,
     })
   }
   rows.sort((x, y) => (x.key === NO_GROUP ? 1 : y.key === NO_GROUP ? -1 : x.key.localeCompare(y.key, undefined, { numeric: true })))
   return rows
+}
+
+/**
+ * The percentage a progress bar leads with. Volume weighting only when EVERY
+ * element of the group has a volume: with a partial coverage (doors, windows
+ * and furniture usually carry none) one finished door would read as 0 %, so
+ * the count (done = 1, in progress = its percent) leads instead. The other
+ * basis, when there is one, is shown next to it.
+ */
+export function headlinePercent(row: ProgressRow): { percent: number; basis: 'count' | 'volume'; other: number | null } {
+  if (row.percentVolume !== null && row.volumeCount === row.total && row.total > 0) {
+    return { percent: row.percentVolume, basis: 'volume', other: row.percentCount }
+  }
+  return { percent: row.percentCount, basis: 'count', other: row.percentVolume }
 }
 
 /** Synchronous aggregate: tests and workers. UI paths use aggregateProgressChunked. */
@@ -231,10 +247,10 @@ export async function aggregateProgressChunked(
 /** Totals over a set of rows. */
 export function progressTotals(rows: readonly ProgressRow[]): ProgressRow {
   const acc = new Map<string, Acc>()
-  const a: Acc = { total: 0, ns: 0, ip: 0, dn: 0, frac: 0, vT: 0, vD: 0, aT: 0, aD: 0 }
+  const a: Acc = { total: 0, ns: 0, ip: 0, dn: 0, frac: 0, vT: 0, vD: 0, vN: 0, aT: 0, aD: 0 }
   for (const r of rows) {
     a.total += r.total; a.ns += r.notStarted; a.ip += r.inProgress; a.dn += r.done
-    a.frac += (r.percentCount / 100) * r.total; a.vT += r.volumeTotal; a.vD += r.volumeDone; a.aT += r.areaTotal; a.aD += r.areaDone
+    a.frac += (r.percentCount / 100) * r.total; a.vT += r.volumeTotal; a.vD += r.volumeDone; a.vN += r.volumeCount; a.aT += r.areaTotal; a.aD += r.areaDone
   }
   acc.set('total', a)
   return finish(acc)[0]
