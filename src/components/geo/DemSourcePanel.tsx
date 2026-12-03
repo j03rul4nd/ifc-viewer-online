@@ -75,7 +75,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   const nameOf = (id: string, fallback?: string): string =>
     id === DEM_IDS.terrarium ? t('dem.terrarium') : id === DEM_IDS.user ? (userFile?.name ?? t('dem.user')) : RGB_NAMES[id] ?? fallback ?? metas.get(id)?.meta.label ?? id
   const selectedId = props.value?.id ?? DEM_IDS.terrarium
-  const cardId = props.value ? selectedId : autoId
+  // Automatic + a built mosaic: describe the source that really leads the patch.
+  const builtLead = props.loading !== true && props.provenance?.mosaic?.length ? props.provenance.sourceId : null
+  const cardId = props.value ? selectedId : builtLead ?? autoId
   const covers = (id: string): boolean => {
     const p = metas.get(id)
     if (!p || props.lat === null || props.lon === null) return true
