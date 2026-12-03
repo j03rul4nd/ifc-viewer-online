@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from '../../i18n'
 import {
-  SNAG_PRIORITIES, SNAG_STATUSES, createSnag, distinctTrades, distinctUnits, filterSnags, unitLabels, isOverdue,
+  SNAG_PRIORITIES, SNAG_STATUSES, createSnag, distinctTrades, distinctUnits, filterSnags, unitLabels, unitNameOf, resolveUnitInput, isOverdue,
   nextStatuses, snagStats, snagsToCsv, transitionSnag, updateSnag,
   type Snag, type SnagFilter, type SnagLocation, type SnagPriority, type SnagStatus,
 } from '../../lib/site/snags'
@@ -14,8 +14,9 @@ import { deleteSnag, loadPhoto, loadSnags, newPhotoId, onSnagSaved, savePhoto, s
 import { canvasTextRasterizer } from '../../lib/site/pdf-text-raster'
 import { compressPhoto } from '../../lib/site/photo'
 import { buildSnagReportPdf, type ReportLabels, type ReportPhoto } from '../../lib/site/snag-report'
+import { useSiteStore } from '../../stores/siteStore'
 
-export interface SnagSelection { modelId: string; expressId: number; globalId?: string }
+export interface SnagSelection { modelId: string; expressId: number; globalId?: string; /** Element name and class, for people. */ label?: string }
 
 export interface SnagPanelProps {
   /** Separates snag lists per project/site. */
@@ -38,12 +39,13 @@ interface FormState {
   priority: SnagPriority
   assignee: string
   dueDate: string
-  unitId: string
+  /** The unit's name as typed or picked; resolved to a unit key on save. */
+  unit: string
   location: SnagLocation
   photoIds: string[]
 }
 
-const emptyForm = (): FormState => ({ title: '', description: '', trade: '', priority: 'medium', assignee: '', dueDate: '', unitId: '', location: {}, photoIds: [] })
+const emptyForm = (): FormState => ({ title: '', description: '', trade: '', priority: 'medium', assignee: '', dueDate: '', unit: '', location: {}, photoIds: [] })
 
 function download(data: BlobPart, type: string, name: string) {
   const url = URL.createObjectURL(new Blob([data], { type }))
@@ -69,7 +71,7 @@ function Thumb({ project, id, onRemove }: { project: string; id: string; onRemov
   )
 }
 
-const formOf = (s: Snag): FormState => ({ id: s.id, title: s.title, description: s.description, trade: s.trade, priority: s.priority, assignee: s.assignee, dueDate: s.dueDate, unitId: s.unitId ?? '', location: s.location, photoIds: s.photoIds })
+const formOf = (s: Snag, known?: ReadonlyMap<string, string>): FormState => ({ id: s.id, title: s.title, description: s.description, trade: s.trade, priority: s.priority, assignee: s.assignee, dueDate: s.dueDate, unit: unitNameOf(s, known), location: s.location, photoIds: s.photoIds })
 
 export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, onSnagsChange, openSnagId, onOpened }: SnagPanelProps) {
   const { t } = useTranslation('site')
@@ -78,6 +80,9 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
   const [form, setForm] = useState<FormState | null>(null)
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
+  // Units read in the units sub-tab (if any) name older records and feed the suggestions.
+  const modelUnits = useSiteStore((s) => (s.unitsKey === projectKey ? s.units : null))
+  const known = useMemo(() => new Map((modelUnits ?? []).map((u) => [u.id, u.name])), [modelUnits])
 
   useEffect(() => {
     let alive = true
@@ -101,20 +106,23 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
     if (!openSnagId) return
     const s = snags.find((x) => x.id === openSnagId)
     if (!s) return
-    setForm(formOf(s)); onOpened?.()
-  }, [openSnagId, snags, onOpened])
+    setForm(formOf(s, known)); onOpened?.()
+  }, [openSnagId, snags, onOpened, known])
 
   const visible = useMemo(() => filterSnags(snags, filter), [snags, filter])
   const stats = useMemo(() => snagStats(snags), [snags])
   const trades = useMemo(() => distinctTrades(snags), [snags])
-  const units = useMemo(() => distinctUnits(snags), [snags])
-  const unitNames = useMemo(() => unitLabels(snags), [snags])
+  const units = useMemo(() => distinctUnits(snags, known), [snags, known])
+  const unitNames = useMemo(() => unitLabels(snags, known), [snags, known])
+  // Every unit name worth suggesting: from the model and from earlier snags.
+  const unitChoices = useMemo(() => new Map([...known, ...unitNames]), [known, unitNames])
+  const unitOptions = useMemo(() => [...new Set(unitChoices.values())].sort((a, b) => a.localeCompare(b)), [unitChoices])
 
   const submit = async () => {
     if (!form) return
     if (!form.title.trim()) { setError(t('titleRequired')); return }
     setError(undefined)
-    const fields = { title: form.title, description: form.description, trade: form.trade.trim(), priority: form.priority, assignee: form.assignee, dueDate: form.dueDate, unitId: form.unitId.trim() || undefined, location: form.location, photoIds: form.photoIds }
+    const fields = { title: form.title, description: form.description, trade: form.trade.trim(), priority: form.priority, assignee: form.assignee, dueDate: form.dueDate, ...resolveUnitInput(form.unit, unitChoices), location: form.location, photoIds: form.photoIds }
     const existing = form.id ? snags.find((s) => s.id === form.id) : undefined
     await persist(existing ? updateSnag(existing, fields) : createSnag(fields))
     setForm(null)
@@ -182,16 +190,16 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
           </label>
           <label>{t('fieldDue')}<input type="date" className={input} value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} /></label>
           <label>{t('fieldAssignee')}<input className={input} value={form.assignee} onChange={(e) => setForm({ ...form, assignee: e.target.value })} /></label>
-          <label>{t('fieldUnit')}<input className={input} list="snag-units" value={form.unitId} onChange={(e) => setForm({ ...form, unitId: e.target.value })} /></label>
+          <label>{t('fieldUnit')}<input className={input} list="snag-units" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} /></label>
         </div>
-        <datalist id="snag-units">{units.map((u) => <option key={u} value={u} />)}</datalist>
+        <datalist id="snag-units">{unitOptions.map((u) => <option key={u} value={u} />)}</datalist>
         <div className="flex flex-wrap items-center gap-2">
           {form.location.globalId || form.location.expressId !== undefined
             ? <>
-                <span className="text-xs opacity-80">{t('attached')}: {form.location.globalId ?? form.location.expressId}</span>
+                <span className="text-xs opacity-80">{t('attached')}: {form.location.label ?? form.location.globalId ?? form.location.expressId}</span>
                 <button type="button" className="text-xs underline" onClick={() => setForm({ ...form, location: {} })}>{t('detach')}</button>
               </>
-            : selection && <button type="button" className="rounded border border-white/15 px-2 py-1 text-xs" onClick={() => setForm({ ...form, location: { modelId: selection.modelId, expressId: selection.expressId, globalId: selection.globalId } })}>{t('attachSelection')}</button>}
+            : selection && <button type="button" className="rounded border border-white/15 px-2 py-1 text-xs" onClick={() => setForm({ ...form, location: { modelId: selection.modelId, expressId: selection.expressId, globalId: selection.globalId, ...(selection.label ? { label: selection.label } : {}) } })}>{t('attachSelection')}</button>}
         </div>
         <div className="flex flex-wrap gap-2">
           {form.photoIds.map((id) => <Thumb key={id} project={projectKey} id={id} onRemove={() => setForm({ ...form, photoIds: form.photoIds.filter((p) => p !== id) })} />)}
@@ -213,7 +221,7 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
     <div className="flex flex-col gap-2 p-3 text-sm">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold">{t('title')}</h3>
-        <button type="button" className="rounded bg-white/15 px-2 py-1 text-xs" onClick={() => setForm({ ...emptyForm(), location: selection ? { modelId: selection.modelId, expressId: selection.expressId, globalId: selection.globalId } : {} })}>{t('new')}</button>
+        <button type="button" className="rounded bg-white/15 px-2 py-1 text-xs" onClick={() => setForm({ ...emptyForm(), location: selection ? { modelId: selection.modelId, expressId: selection.expressId, globalId: selection.globalId, label: selection.label } : {} })}>{t('new')}</button>
       </div>
       <p className="text-xs opacity-70">{t('stats', { total: stats.total, open: stats.byStatus.open + stats.byStatus.in_progress, overdue: stats.overdue })}</p>
       <input className={input} placeholder={t('search')} value={filter.text ?? ''} onChange={(e) => setFilter({ ...filter, text: e.target.value })} />
@@ -230,7 +238,7 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
           <option value="">{t('allUnits')}</option>
           {units.map((u) => <option key={u} value={u}>{unitNames.get(u) ?? u}</option>)}
         </select>
-        <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={!!filter.overdue} onChange={(e) => setFilter({ ...filter, overdue: e.target.checked })} />{t('overdueOnly')}</label>
+        <label htmlFor="snag-overdue-only" className="flex items-center gap-1 text-xs"><input id="snag-overdue-only" type="checkbox" aria-label={t('overdueOnly')} checked={!!filter.overdue} onChange={(e) => setFilter({ ...filter, overdue: e.target.checked })} />{t('overdueOnly')}</label>
       </div>
       <div className="flex gap-2">
         <button type="button" className="rounded border border-white/15 px-2 py-1 text-xs" disabled={!visible.length} onClick={exportCsv}>{t('exportCsv')}</button>
@@ -246,7 +254,7 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
               <span className="text-xs opacity-70">{t(`priority_${s.priority}`)}</span>
             </div>
             <div className="text-xs opacity-70">
-              {[t(`status_${s.status}`), s.trade, s.unitName ?? s.unitId, s.assignee, s.dueDate].filter(Boolean).join(' · ')}
+              {[t(`status_${s.status}`), s.trade, unitNameOf(s, known), s.assignee, s.dueDate].filter(Boolean).join(' · ')}
               {isOverdue(s) && <span className="ml-1 text-red-400">{t('overdue')}</span>}
             </div>
             {s.photoIds.length > 0 && <div className="mt-1 flex gap-1">{s.photoIds.slice(0, 4).map((id) => <Thumb key={id} project={projectKey} id={id} />)}</div>}
@@ -255,7 +263,7 @@ export function SnagPanel({ projectKey = 'default', selection, onFocusLocation, 
                 <option value="">{t('moveTo')}</option>
                 {nextStatuses(s.status).map((n) => <option key={n} value={n}>{t(`status_${n}`)}</option>)}
               </select>
-              <button type="button" className="underline" onClick={() => setForm(formOf(s))}>{t('edit')}</button>
+              <button type="button" className="underline" onClick={() => setForm(formOf(s, known))}>{t('edit')}</button>
               <button type="button" className="underline opacity-70" onClick={() => void remove(s)}>{t('delete')}</button>
             </div>
           </li>

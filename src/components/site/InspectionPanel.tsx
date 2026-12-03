@@ -17,7 +17,7 @@ import {
 } from '../../lib/site/inspections'
 import { deleteInspectionDraft, deleteTemplate, loadInspections, loadTemplates, saveInspection, saveTemplate } from '../../lib/site/inspection-store'
 import { buildInspectionPdf, type InspectionReportLabels } from '../../lib/site/site-records-pdf'
-import { deletePhoto, loadPhoto, newPhotoId, savePhoto, saveSnag } from '../../lib/site/snag-store'
+import { deletePhoto, loadPhoto, loadSnags, newPhotoId, savePhoto, saveSnag } from '../../lib/site/snag-store'
 import { compressPhoto } from '../../lib/site/photo'
 import { canvasTextRasterizer, pngDataUrlToJpeg } from '../../lib/site/pdf-text-raster'
 import { collectUnits, type Unit, type UnitsFragmentsLike } from '../../lib/site/units'
@@ -306,7 +306,11 @@ function InspectionEditor({ ins, project, it, viewerApiRef, selectedGlobalId, bu
         if (p) photos.set(id, { jpeg: new Uint8Array(await p.blob.arrayBuffer()), width: p.width, height: p.height })
       }
       const signature = ins.signature ? await pngDataUrlToJpeg(ins.signature) : null
-      const pdf = buildInspectionPdf(ins, labels(), { project: project && project !== 'default' ? project : undefined, photos, signature, rasterize: canvasTextRasterizer() })
+      let snagTitles = new Map<string, string>()
+      if (ins.items.some((x) => x.snagId)) {
+        try { snagTitles = new Map((await loadSnags(project)).map((sn) => [sn.id, sn.title])) } catch { /* ids, then */ }
+      }
+      const pdf = buildInspectionPdf(ins, labels(), { project: project && project !== 'default' ? project : undefined, photos, signature, snagTitles, rasterize: canvasTextRasterizer() })
       const safe = ins.templateName.replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 60) || 'inspection'
       downloadBlob(new Blob([pdf as BlobPart], { type: 'application/pdf' }), `inspection-${safe}-${ins.date}.pdf`)
     } catch { setMessage(it('saveFailed')) } finally { setBusy(false) }

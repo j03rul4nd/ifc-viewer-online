@@ -10,7 +10,7 @@ import { localDate } from '../../lib/site/local-date'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ViewerAPI } from '../../lib/viewer'
 import {
-  aggregateProgressChunked, compareSnapshots, NO_GROUP, PROGRESS_STATUSES, progressCsv, progressTotals, setProgress,
+  aggregateProgressChunked, compareSnapshots, headlinePercent, NO_GROUP, PROGRESS_STATUSES, progressCsv, progressTotals, setProgress,
   rebindState, stateFromRecords, takeSnapshot,
   type GroupBy, type ProgressElement, type ProgressRow, type ProgressSnapshot, type ProgressState, type ProgressStatus,
 } from '../../lib/site/progress'
@@ -162,13 +162,14 @@ function ProgressBar({ label, row, pct, t, delta }: {
   label: string; row: ProgressRow; pct: Intl.NumberFormat
   t: ReturnType<typeof useProgressT>['t']; delta?: string
 }) {
-  const main = row.percentVolume ?? row.percentCount
+  // Count leads unless every element has a volume (see headlinePercent).
+  const head = headlinePercent(row)
   const w = (n: number): string => `${row.total ? (n / row.total) * 100 : 0}%`
   return (
     <div className="text-[11px]">
       <div className="flex items-baseline gap-2">
         <span className="flex-1 min-w-0 truncate font-medium">{label}</span>
-        <span className="tabular-nums">{pct.format(main)} %</span>
+        <span className="tabular-nums" title={t(head.basis === 'volume' ? 'basisVolume' : 'basisCount')}>{pct.format(head.percent)} %</span>
       </div>
       <div className="h-2 rounded-full bg-[var(--surface-2,#0001)] overflow-hidden flex" role="img"
         aria-label={`${t('done')} ${row.done} · ${t('in_progress')} ${row.inProgress} · ${t('not_started')} ${row.notStarted}`}>
@@ -176,7 +177,8 @@ function ProgressBar({ label, row, pct, t, delta }: {
         <div style={{ width: w(row.inProgress) }} className="bg-[var(--warning,#d9a33a)]" />
       </div>
       <div className="text-[10px] text-[var(--text-dim)] flex gap-2">
-        <span>{t('elements', { n: row.total })}</span>
+        <span>{t('done')} {row.done}/{row.total} · {t(head.basis === 'volume' ? 'basisVolume' : 'basisCount')}</span>
+        {head.other !== null && <span>{t(head.basis === 'volume' ? 'otherCount' : 'otherVolume', { pct: pct.format(head.other) })}</span>}
         {delta && <span>{delta}</span>}
       </div>
     </div>

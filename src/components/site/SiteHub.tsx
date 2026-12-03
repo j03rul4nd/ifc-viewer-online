@@ -14,9 +14,11 @@ import { useSceneStore } from '../../stores/sceneStore'
 import { useSiteStore, type SiteTab } from '../../stores/siteStore'
 import { siteProjectKey } from '../../lib/site/unit-store'
 import { collectProgressElements, type ProgressFragmentsLike } from '../../lib/site/progress-collect'
-import type { SnagLocation } from '../../lib/site/snags'
+import { selectionLabel, type SnagLocation } from '../../lib/site/snags'
 import { locateTarget } from '../../lib/site/locate'
 import { loadSnags } from '../../lib/site/snag-store'
+import { clearUnitColors } from '../../lib/site/unit-colors'
+import { onSiteColorModeChange } from '../../lib/site/site-colors'
 
 const SnagPanel = React.lazy(() => import('./SnagPanel'))
 const UnitsPanel = React.lazy(() => import('./UnitsPanel'))
@@ -29,7 +31,7 @@ interface Props {
   selected: SelectedInfo | null
 }
 
-export interface SiteSelection { modelId: string; expressId: number; globalId: string | null }
+export interface SiteSelection { modelId: string; expressId: number; globalId: string | null; label?: string }
 
 export default function SiteHub({ viewerApiRef, selected }: Props) {
   const { t } = useTranslation('site')
@@ -43,11 +45,24 @@ export default function SiteHub({ viewerApiRef, selected }: Props) {
   const elements = useSiteStore((s) => (s.elementsKey === project ? s.elements : null))
   const [reading, setReading] = useState<{ done: number; total: number } | null>(null)
 
-  // Pins show while this tab is on screen.
+  // Pins show while this tab is on screen. Unit colours go when it closes.
   useEffect(() => {
     useSiteStore.getState().setActive(true)
-    return () => useSiteStore.getState().setActive(false)
+    // Another site colouring (progress) took over: the units toggle goes off.
+    const off = onSiteColorModeChange((m) => { if (m !== 'units') useSiteStore.getState().setUnitsColorOn(false) })
+    return () => {
+      off()
+      useSiteStore.getState().setActive(false)
+      useSiteStore.getState().setUnitsColorOn(false)
+      void clearUnitColors()
+    }
   }, [])
+
+  // Models changed: the units list read for the old ones no longer applies.
+  useEffect(() => {
+    const st = useSiteStore.getState()
+    if (st.unitsKey !== null && st.unitsKey !== project) { st.setUnits(null, null); st.setUnitsColorOn(false); void clearUnitColors() }
+  }, [project])
 
   // Pins need the list even before the snags sub-tab is opened.
   useEffect(() => {
@@ -62,10 +77,11 @@ export default function SiteHub({ viewerApiRef, selected }: Props) {
     const expressId = selected ? Number(selected.id) : NaN
     const modelId = selected?.modelId ?? models[0]?.id
     if (!selected || !modelId || !Number.isFinite(expressId)) { setSelection(null); return }
-    setSelection({ modelId, expressId, globalId: null })
+    const label = selectionLabel(selected.name, selected.type)
+    setSelection({ modelId, expressId, globalId: null, label })
     let alive = true
     viewerApiRef.current?.getGlobalIds([expressId], modelId)
-      .then(([g]) => { if (alive && g) setSelection({ modelId, expressId, globalId: g }) })
+      .then(([g]) => { if (alive && g) setSelection({ modelId, expressId, globalId: g, label }) })
       .catch(() => { /* keep the express id */ })
     return () => { alive = false }
   }, [selected, models, viewerApiRef])
@@ -116,7 +132,7 @@ export default function SiteHub({ viewerApiRef, selected }: Props) {
         {tab === 'snags' && (
           <SnagPanel projectKey={project} onFocusLocation={focus} onSnagsChange={setSnags}
             openSnagId={openSnagId} onOpened={onOpened}
-            selection={selection ? { modelId: selection.modelId, expressId: selection.expressId, globalId: selection.globalId ?? undefined } : null} />
+            selection={selection ? { modelId: selection.modelId, expressId: selection.expressId, globalId: selection.globalId ?? undefined, label: selection.label } : null} />
         )}
         {tab === 'units' && <UnitsPanel viewerApiRef={viewerApiRef} />}
         {tab === 'progress' && (elements ? (

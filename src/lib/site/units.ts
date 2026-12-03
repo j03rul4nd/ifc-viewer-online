@@ -3,7 +3,8 @@
 // that, a single IfcSpace. Pure: the reading through fragments lives in
 // collectUnits, which only feeds these functions (same split as lib/steel).
 
-import { ITEM_DATA_CONFIG, parseItemData, type IFCQuantitySet } from '../ifc-item-data'
+import { ITEM_DATA_CONFIG, parseItemData, type IFCPropertySet, type IFCQuantitySet } from '../ifc-item-data'
+import { readStoreyNames } from './storey-index'
 
 export const UNIT_STATUSES = ['available', 'reserved', 'sold', 'in_works', 'delivered', 'post_sale'] as const
 export type UnitStatus = typeof UNIT_STATUSES[number]
@@ -33,6 +34,8 @@ export interface SpaceRecord {
   longName: string | null
   storey: string | null
   quantitySets: IFCQuantitySet[]
+  /** Property sets, for files that carry the area as a plain property (Revit "Area"). */
+  propertySets?: IFCPropertySet[]
 }
 
 export interface ZoneRecord {
@@ -51,14 +54,32 @@ export function isUnitStatus(s: unknown): s is UnitStatus {
   return typeof s === 'string' && (UNIT_STATUSES as readonly string[]).includes(s)
 }
 
-/** NetFloorArea → GrossFloorArea → null, Qto_SpaceBaseQuantities first, then any other set. */
-export function spaceArea(qsets: IFCQuantitySet[]): number | null {
+const PSET_AREA_NAMES = ['netfloorarea', 'grossfloorarea', 'area']
+
+function psetNumber(v: unknown): number | null {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? parseFloat(v.replace(',', '.')) : NaN
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/**
+ * NetFloorArea → GrossFloorArea, Qto_SpaceBaseQuantities first, then any other
+ * quantity set; failing that, a NetFloorArea / GrossFloorArea / Area property
+ * in any property set; else null.
+ */
+export function spaceArea(qsets: IFCQuantitySet[], psets: IFCPropertySet[] = []): number | null {
   const ordered = [...qsets].sort((a, b) =>
     Number(b.name === 'Qto_SpaceBaseQuantities') - Number(a.name === 'Qto_SpaceBaseQuantities'))
   for (const name of ['NetFloorArea', 'GrossFloorArea']) {
     for (const qs of ordered) {
       const q = qs.quantities.find((x) => x.name === name && typeof x.value === 'number' && Number.isFinite(x.value) && x.value > 0)
       if (q) return q.value as number
+    }
+  }
+  for (const name of PSET_AREA_NAMES) {
+    for (const ps of psets) for (const p of ps.properties ?? []) {
+      if (p.name?.trim().toLowerCase() !== name) continue
+      const v = psetNumber(p.value)
+      if (v !== null) return v
     }
   }
   return null
@@ -95,7 +116,7 @@ export function buildUnits(modelId: string, spaces: SpaceRecord[], zones: ZoneRe
     const members = z.memberIds.map((id) => byId.get(id)).filter((s): s is SpaceRecord => !!s)
     if (!members.length) continue
     members.forEach((m) => used.add(m.expressId))
-    const areas = members.map((m) => spaceArea(m.quantitySets))
+    const areas = members.map((m) => spaceArea(m.quantitySets, m.propertySets))
     const storeys = [...new Set(members.map((m) => m.storey).filter((s): s is string => !!s))]
     out.push({
       id: unitKey(z.globalId, storeys[0] ?? null, label(z.name, z.longName, `#${z.expressId}`)), globalId: z.globalId, modelId,
@@ -110,7 +131,7 @@ export function buildUnits(modelId: string, spaces: SpaceRecord[], zones: ZoneRe
     if (used.has(s.expressId)) continue
     out.push({
       id: unitKey(s.globalId, s.storey, label(s.name, s.longName, `#${s.expressId}`)), globalId: s.globalId, modelId, expressIds: [s.expressId],
-      name: label(s.name, s.longName, `#${s.expressId}`), storey: s.storey, area: spaceArea(s.quantitySets), status: 'available',
+      name: label(s.name, s.longName, `#${s.expressId}`), storey: s.storey, area: spaceArea(s.quantitySets, s.propertySets), status: 'available',
     })
   }
   return out
@@ -269,6 +290,7 @@ export function groupByStorey(units: Unit[]): Array<{ storey: string; units: Uni
 export interface UnitsFragmentsLike {
   getItemsOfCategories(categories: RegExp[]): Promise<Record<string, number[]>>
   getItemsData(ids: number[], config: unknown): Promise<unknown[]>
+  getSpatialStructure?: () => Promise<unknown>
 }
 
 const ZONE_CONFIG = {
@@ -306,13 +328,14 @@ export async function collectUnits(models: Array<{ id: string; fragments: UnitsF
     try { ids = [...new Set(Object.values(await m.fragments.getItemsOfCategories([/^IFCSPACE$/i])).flat())] } catch { continue }
     if (!ids.length) continue
     const spaces: SpaceRecord[] = []
+    const storeys = await readStoreyNames(m.fragments)
     for (let i = 0; i < ids.length; i += BATCH) {
       if (signal?.aborted) throw new DOMException('aborted', 'AbortError')
       const chunk = ids.slice(i, i + BATCH)
       const raws = await m.fragments.getItemsData(chunk, ITEM_DATA_CONFIG)
       raws.forEach((raw, j) => {
         const d = parseItemData(raw as ParseInput)
-        spaces.push({ expressId: chunk[j], globalId: d.globalId, name: d.name, longName: d.longName, storey: d.storey, quantitySets: d.quantitySets })
+        spaces.push({ expressId: chunk[j], globalId: d.globalId, name: d.name, longName: d.longName, storey: storeys.get(chunk[j]) ?? d.storey, quantitySets: d.quantitySets, propertySets: d.propertySets })
       })
       await tick()
     }

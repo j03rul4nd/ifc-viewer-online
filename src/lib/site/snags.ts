@@ -4,6 +4,7 @@
 // point, or a spot on a drawing) and photos. Pure data, no browser APIs.
 
 import { localDate } from './local-date'
+import { fileNameOfModelId } from '../loading/model-id'
 
 export type SnagStatus = 'open' | 'in_progress' | 'resolved' | 'closed'
 export type SnagPriority = 'low' | 'medium' | 'high' | 'critical'
@@ -15,10 +16,18 @@ export interface SnagLocation {
   modelId?: string
   expressId?: number
   globalId?: string
+  /** What the element is, for people: "Door · Puerta 900" (name and class). */
+  label?: string
   point?: [number, number, number]
   drawingId?: string
   sheet?: string
   uv?: [number, number]
+}
+
+/** "Puerta 900 · IfcDoor": what a snag shows for its element instead of a GlobalId. */
+export function selectionLabel(name: string | undefined, type: string | undefined): string | undefined {
+  const n = name?.trim(); const c = type?.trim()
+  return [n, c && c !== n ? c : ''].filter(Boolean).join(' · ') || undefined
 }
 
 export interface SnagHistoryEntry {
@@ -129,7 +138,7 @@ export function filterSnags(snags: readonly Snag[], f: SnagFilter, today: Date =
     (!f.trade || s.trade === f.trade) &&
     (!f.unitId || s.unitId === f.unitId) &&
     (!f.overdue || isOverdue(s, today)) &&
-    (!text || `${s.title} ${s.description} ${s.assignee} ${s.trade} ${s.unitId ?? ''}`.toLowerCase().includes(text)),
+    (!text || `${s.title} ${s.description} ${s.assignee} ${s.trade} ${unitNameOf(s)}`.toLowerCase().includes(text)),
   )
 }
 
@@ -160,15 +169,39 @@ export function distinctTrades(snags: readonly Snag[]): string[] {
   return [...new Set(snags.map((s) => s.trade).filter(Boolean))].sort((a, b) => a.localeCompare(b))
 }
 
-export function distinctUnits(snags: readonly Snag[]): string[] {
-  return [...new Set(snags.map((s) => s.unitId ?? '').filter(Boolean))].sort((a, b) => a.localeCompare(b))
+/** What to show for a snag's unit: its name, else (older records) the key. */
+export function unitNameOf(s: Pick<Snag, 'unitId' | 'unitName'>, known?: ReadonlyMap<string, string>): string {
+  return s.unitName || (s.unitId ? known?.get(s.unitId) ?? s.unitId : '')
 }
 
-/** Unit key -> display name (the last name seen; the key itself when none). */
-export function unitLabels(snags: readonly Snag[]): Map<string, string> {
+/** Unit keys of the snags, sorted by their display name. */
+export function distinctUnits(snags: readonly Snag[], known?: ReadonlyMap<string, string>): string[] {
+  const labels = unitLabels(snags, known)
+  return [...labels.keys()].sort((a, b) => (labels.get(a) as string).localeCompare(labels.get(b) as string) || a.localeCompare(b))
+}
+
+/**
+ * Unit key -> display name: the last name a snag stored, else the name of the
+ * unit read from the model (`known`), else the key itself.
+ */
+export function unitLabels(snags: readonly Snag[], known?: ReadonlyMap<string, string>): Map<string, string> {
   const m = new Map<string, string>()
-  for (const s of snags) if (s.unitId) m.set(s.unitId, s.unitName || m.get(s.unitId) || s.unitId)
+  for (const s of snags) if (s.unitId) m.set(s.unitId, s.unitName || m.get(s.unitId) || known?.get(s.unitId) || s.unitId)
   return m
+}
+
+/**
+ * The unit field of the snag form holds a name. A name (or key) of a known unit
+ * links to that unit's key; anything else is a free-text unit whose key is the
+ * text itself. Empty clears both.
+ */
+export function resolveUnitInput(text: string, known: ReadonlyMap<string, string>): { unitId?: string; unitName?: string } {
+  const t = text.trim()
+  if (!t) return { unitId: undefined, unitName: undefined }
+  const lc = t.toLowerCase()
+  for (const [id, name] of known) if (name.trim().toLowerCase() === lc) return { unitId: id, unitName: name }
+  if (known.has(t)) return { unitId: t, unitName: known.get(t) as string }
+  return { unitId: t, unitName: t }
 }
 
 /** Groups by trade (empty trade last), each group sorted by priority then creation. */
@@ -192,15 +225,19 @@ function csvCell(v: string | number | undefined): string {
   return /[",\n\r;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 
-export const SNAG_CSV_HEADER = ['id', 'title', 'description', 'trade', 'status', 'priority', 'assignee', 'due_date', 'overdue', 'unit', 'created_at', 'updated_at', 'model_id', 'express_id', 'global_id', 'drawing_id', 'sheet', 'photos'] as const
+export const SNAG_CSV_HEADER = ['id', 'title', 'description', 'trade', 'status', 'priority', 'assignee', 'due_date', 'overdue', 'unit', 'unit_id', 'created_at', 'updated_at', 'model_id', 'express_id', 'global_id', 'drawing_id', 'sheet', 'photos'] as const
 
+/**
+ * `unit` is the name, `unit_id` the stable key; `model_id` is the file name
+ * (the runtime id carries a per-load timestamp).
+ */
 export function snagsToCsv(snags: readonly Snag[], today: Date = new Date()): string {
   const rows = [SNAG_CSV_HEADER.join(',')]
   for (const s of snags) {
     rows.push([
       s.id, s.title, s.description, s.trade, s.status, s.priority, s.assignee, s.dueDate,
-      isOverdue(s, today) ? 'yes' : 'no', s.unitId, s.createdAt, s.updatedAt,
-      s.location.modelId, s.location.expressId, s.location.globalId, s.location.drawingId, s.location.sheet,
+      isOverdue(s, today) ? 'yes' : 'no', unitNameOf(s), s.unitId, s.createdAt, s.updatedAt,
+      s.location.modelId ? fileNameOfModelId(s.location.modelId) : undefined, s.location.expressId, s.location.globalId, s.location.drawingId, s.location.sheet,
       s.photoIds.length,
     ].map(csvCell).join(','))
   }

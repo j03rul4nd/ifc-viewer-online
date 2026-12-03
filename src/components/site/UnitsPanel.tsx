@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ViewerAPI } from '../../lib/viewer'
 import { useSceneStore } from '../../stores/sceneStore'
+import { useSiteStore } from '../../stores/siteStore'
 import { downloadBlob } from '../compare/ui'
 import {
   UNIT_STATUSES, NO_STOREY, applyStates, collectUnits, countByStatus, groupByStorey, mergeCsv, statesOf, unitsCsv,
@@ -14,7 +15,6 @@ import {
 import { loadUnitStates, saveUnitStates, siteProjectKey } from '../../lib/site/unit-store'
 import { STATUS_COLORS, applyUnitColors, clearUnitColors, isolateUnits } from '../../lib/site/unit-colors'
 import { useUnitsT, type UnitsTextKey } from '../../lib/site/units-i18n'
-import { onSiteColorModeChange } from '../../lib/site/site-colors'
 import { useTranslation } from '../../i18n'
 
 const HandoverPanel = React.lazy(() => import('./HandoverPanel'))
@@ -29,13 +29,16 @@ export default function UnitsPanel({ viewerApiRef }: Props) {
   const { t, lang } = useUnitsT()
   const models = useSceneStore((s) => s.models)
   const project = useMemo(() => siteProjectKey(models), [models])
-  const [units, setUnits] = useState<Unit[] | null>(null)
+  // Lives in the site store so leaving the sub-tab and coming back keeps both.
+  const units = useSiteStore((s) => (s.unitsKey === project ? s.units : null))
+  const setUnits = useCallback((u: Unit[] | null) => useSiteStore.getState().setUnits(project, u), [project])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [filter, setFilter] = useState<UnitStatus | 'all'>('all')
   const [query, setQuery] = useState('')
-  const [colorOn, setColorOn] = useState(false)
+  const colorOn = useSiteStore((s) => s.unitsColorOn)
+  const setColorOn = useSiteStore((s) => s.setUnitsColorOn)
   const [isolated, setIsolated] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const { t: st } = useTranslation('site')
@@ -44,18 +47,17 @@ export default function UnitsPanel({ viewerApiRef }: Props) {
   const n1 = useMemo(() => new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), [lang])
 
   const uncolor = useCallback(() => clearUnitColors(), [])
-  // Another site colouring (progress) took over: this toggle goes off.
-  useEffect(() => onSiteColorModeChange((m) => { if (m !== 'units') setColorOn(false) }), [])
   const unisolate = useCallback(() => {
     const v = viewerApiRef.current
     if (v && isolated) { try { isolateUnits(v, [], false) } catch { /* viewer gone */ } }
     setIsolated(null)
   }, [viewerApiRef, isolated])
 
-  // Restore the view on unmount.
-  const cleanupRef = useRef({ uncolor, unisolate })
-  cleanupRef.current = { uncolor, unisolate }
-  useEffect(() => () => { void cleanupRef.current.uncolor(); cleanupRef.current.unisolate() }, [])
+  // Undo the isolation on unmount. Colours stay: SiteHub clears them when the
+  // site tab closes, the toggle clears them when turned off.
+  const cleanupRef = useRef({ unisolate })
+  cleanupRef.current = { unisolate }
+  useEffect(() => () => { cleanupRef.current.unisolate() }, [])
 
   const run = useCallback(async () => {
     const v = viewerApiRef.current
@@ -73,15 +75,12 @@ export default function UnitsPanel({ viewerApiRef }: Props) {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally { setBusy(false) }
-  }, [models, project, viewerApiRef])
-
-  // Models changed: the old list no longer applies.
-  useEffect(() => { setUnits(null); setIsolated(null); void clearUnitColors() }, [project])
+  }, [models, project, viewerApiRef, setUnits])
 
   const commit = useCallback((next: Unit[]) => {
     setUnits(next)
     saveUnitStates(project, statesOf(next)).catch(() => setMessage(t('saveFailed')))
-  }, [project, t])
+  }, [project, t, setUnits])
 
   const patch = (id: string, p: Partial<Unit>) => units && commit(units.map((u) => (u.id === id ? { ...u, ...p } : u)))
 

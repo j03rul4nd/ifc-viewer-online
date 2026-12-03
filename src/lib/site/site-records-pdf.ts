@@ -34,6 +34,8 @@ export interface InspectionReportInput {
   project?: string
   photos?: ReadonlyMap<string, PdfImage>
   signature?: PdfImage | null
+  /** snag id → title, so a failed item names its snag instead of the internal id. */
+  snagTitles?: ReadonlyMap<string, string>
   rasterize?: TextRasterizer
 }
 
@@ -64,7 +66,7 @@ export function buildInspectionPdf(i: Inspection, labels: InspectionReportLabels
       doc.text(res, PAGE_W - M - 70, 9.5, true, it.result ? RESULT_RGB[it.result] : GREY)
       for (const l of lines) { doc.text(l, M + 4, 9.5); doc.y -= 12 }
       if (it.note) { doc.text(`${labels.note}:`, M + 12, 8.5, true, GREY); doc.y -= 11; para(doc, it.note, M + 12, 8.5) }
-      if (it.snagId) { doc.text(`${labels.snag}: ${it.snagId}`, M + 12, 8, false, GREY); doc.y -= 10 }
+      if (it.snagId) { doc.text(`${labels.snag}: ${input.snagTitles?.get(it.snagId) ?? it.snagId}`, M + 12, 8, false, GREY); doc.y -= 10 }
       const ph = it.photoIds.map((id) => input.photos?.get(id)).filter((p): p is PdfImage => !!p)
       drawPhotoRow(doc, ph, M + 12, PHOTO_H)
       doc.hline(doc.y + 3)
