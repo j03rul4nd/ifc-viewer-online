@@ -194,7 +194,13 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const list = [...geo.getAttributions()]
     // The elevation source in use: the regional one where it covers the site.
     if (s.terrainEnabled && s.terrainStatus === 'ready') {
-      list.push(s.placement ? demSourceFor(s.placement.lat, s.placement.lon).attribution : TERRARIUM_ATTRIBUTION)
+      // A mosaic patch (T-356) credits every source that contributed cells.
+      const mosaic = geo.getTerrainProvenance?.()?.mosaic
+      if (mosaic?.length) {
+        for (const m of mosaic) if (m.attribution && !list.includes(m.attribution)) list.push(m.attribution)
+      } else {
+        list.push(s.placement ? demSourceFor(s.placement.lat, s.placement.lon).attribution : TERRARIUM_ATTRIBUTION)
+      }
       // Shanghai's ground level is DeltaDTM's (CC BY): credited where it is used.
       if (s.placement && inShanghaiGround(s.placement.lat, s.placement.lon)) list.push(SHANGHAI_GROUND_ATTRIBUTION)
     }

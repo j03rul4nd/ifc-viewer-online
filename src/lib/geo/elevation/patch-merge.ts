@@ -76,11 +76,14 @@ function boxBlur(a: Float32Array, W: number, r: number): void {
  *    where the two DEMs disagree locally, i.e. on cliffs);
  *  - with distance into the hole the correction eases from that local R to
  *    the mean offset over `band` cells, so the far fill stays one surface;
- *  - source cells within band/4 of a hole ease into the corrected fill.
+ *  - source cells within band/4 of a hole ease into the corrected fill
+ *    (unless `easeSource` is false: then the source's samples stay bit-exact
+ *    and the whole seam correction lives on the filling side — the mosaic).
  *
  * Returns the mean offset (source − fill along the seam), metres.
  */
-export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, band: number): number {
+export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, band: number, opts: { easeSource?: boolean } = {}): number {
+  const easeSource = opts.easeSource !== false
   const N = W * W
   const isHole = new Uint8Array(N)
   for (let k = 0; k < N; k++) isHole[k] = Number.isNaN(g[k]) ? 1 : 0
@@ -114,12 +117,53 @@ export function blendWithFill(g: Float32Array, fill: Float32Array, W: number, ba
     if (isHole[k]) {
       const t = Math.min(1, dToSource[k] / band)
       g[k] = fill[k] + local * (1 - t) + offset * t
-    } else if (dToHole[k] < inner) {
+    } else if (easeSource && dToHole[k] < inner) {
       const w = dToHole[k] / inner
       g[k] = g[k] * w + (fill[k] + local) * (1 - w)
     }
   }
   return offset
+}
+
+/** Per-cell source index value for "no source yet". */
+export const NO_SOURCE = 255
+
+/**
+ * One layer of a ranked mosaic (T-356): `layer` fills ONLY the cells of `g`
+ * that are still NaN; cells already set (higher-ranked sources) are never
+ * altered. The seam blend runs on the filling side only. `index` records the
+ * layer number of each newly filled cell. Returns the cells filled and the
+ * mean seam offset (metres).
+ */
+export function mergeLayer(
+  g: Float32Array, index: Uint8Array, layer: Float32Array, layerNo: number, W: number, band: number,
+): { filled: number; offset: number } {
+  let holes = 0
+  let real = 0
+  for (let k = 0; k < g.length; k++) {
+    if (Number.isNaN(g[k])) holes++
+    else real++
+  }
+  if (holes === 0) return { filled: 0, offset: 0 }
+  let offset = 0
+  if (real === 0) g.set(layer)
+  else offset = blendWithFill(g, layer, W, band, { easeSource: false })
+  let filled = 0
+  for (let k = 0; k < g.length; k++) {
+    if (index[k] === NO_SOURCE && !Number.isNaN(g[k])) { index[k] = layerNo; filled++ }
+  }
+  return { filled, offset }
+}
+
+/** Share of the assigned cells per layer number (sums to 1 over the assigned cells). */
+export function layerShares(index: Uint8Array, layers: number): number[] {
+  const counts = new Array<number>(layers).fill(0)
+  let total = 0
+  for (let k = 0; k < index.length; k++) {
+    const v = index[k]
+    if (v !== NO_SOURCE && v < layers) { counts[v]++; total++ }
+  }
+  return counts.map((c) => (total ? c / total : 0))
 }
 
 /** Put saved samples back after a clean-up pass (NaN = leave). In place. */

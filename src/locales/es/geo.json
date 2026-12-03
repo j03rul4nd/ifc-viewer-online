@@ -566,7 +566,8 @@
       "unavailable": "{{source}} no está disponible; generado con {{used}}.",
       "timeout": "{{source}} tardó demasiado; el relieve no se regeneró."
     },
-    "coverageShare": "{{area}} % del parche de terreno 3D, {{building}} % del edificio"
+    "coverageShare": "{{area}} % del parche de terreno 3D, {{building}} % del edificio",
+    "mosaic": "Fuentes del parche de terreno 3D"
   },
   "floodOfficial": {
     "title": "Zonas inundables oficiales",

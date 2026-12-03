@@ -75,7 +75,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   const nameOf = (id: string, fallback?: string): string =>
     id === DEM_IDS.terrarium ? t('dem.terrarium') : id === DEM_IDS.user ? (userFile?.name ?? t('dem.user')) : RGB_NAMES[id] ?? fallback ?? metas.get(id)?.meta.label ?? id
   const selectedId = props.value?.id ?? DEM_IDS.terrarium
-  const cardId = props.value ? selectedId : autoId
+  // Automatic + a built mosaic: describe the source that really leads the patch.
+  const builtLead = props.loading !== true && props.provenance?.mosaic?.length ? props.provenance.sourceId : null
+  const cardId = props.value ? selectedId : builtLead ?? autoId
   const covers = (id: string): boolean => {
     const p = metas.get(id)
     if (!p || props.lat === null || props.lon === null) return true
@@ -111,7 +113,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
     } : null)
   const loading = props.loading === true
   const prov = loading ? null : props.provenance ?? null
-  const fallback = prov !== null && prov.sourceId !== cardId
+  // The automatic relief is a ranked mosaic (T-356): several sources by design, not a fallback.
+  const mosaic = !props.value && prov?.mosaic?.length ? prov.mosaic : null
+  const fallback = prov !== null && !mosaic && prov.sourceId !== cardId
   // The worker tags its fallback limitation with a reason code.
   const reasonMatch = prov?.limitations.map((l) => /^Fallback to Terrarium: \((\w+)\)/.exec(l)).find(Boolean)
   const reason = reasonMatch?.[1] ?? 'unavailable'
@@ -173,6 +177,19 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
             {row('date', prov?.sourceDate ?? meta.date)}
             {row('surface', surfaceText(prov?.surface ?? meta.surface))}
           </dl>}
+          {!loading && mosaic && (
+            <div className="mt-1" data-testid="dem-mosaic">
+              <div className="text-[11px] text-[var(--text-muted,#8a93a0)]">{t('dem.mosaic')}</div>
+              <ul className="text-[11px]">
+                {mosaic.map((m) => (
+                  <li key={m.sourceId} className="flex justify-between gap-3" data-testid={`dem-mosaic-${m.sourceId}`}>
+                    <span>{nameOf(m.sourceId, m.label)}{m.resolutionM > 0 ? ` · ${m.resolutionM.toFixed(m.resolutionM < 10 ? 1 : 0)} m` : ''}</span>
+                    <span>{(m.share * 100).toFixed(m.share < 0.01 ? 2 : 1)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {prov && prov.limitations.length > 0 && (
             <ul className="mt-1 text-[11px] list-disc pl-4" data-testid="dem-limitations">
               {prov.limitations.map((l) => <li key={l}>{l}</li>)}

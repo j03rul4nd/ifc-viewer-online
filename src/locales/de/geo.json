@@ -567,7 +567,8 @@
       "unavailable": "{{source}} ist nicht verfügbar; erstellt aus {{used}}.",
       "timeout": "{{source}} hat zu lange gedauert; das Relief wurde nicht neu erstellt."
     },
-    "coverageShare": "{{area}} % des 3D-Geländeausschnitts, {{building}} % des Gebäudes"
+    "coverageShare": "{{area}} % des 3D-Geländeausschnitts, {{building}} % des Gebäudes",
+    "mosaic": "Quellen im 3D-Geländeausschnitt"
   },
   "floodOfficial": {
     "title": "Amtliche Überschwemmungsgebiete",

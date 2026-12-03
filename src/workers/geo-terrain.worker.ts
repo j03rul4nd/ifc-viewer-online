@@ -45,11 +45,12 @@ import {
 import { getMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
 import { paintTile, toPaintTile, type PaintTile } from '../lib/geo/basemap/vector-painter'
 import { contentFrameFor } from '../lib/geo/basemap/tile-frame'
-import { providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/elevation/providers'
+import { mosaicChain, providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/elevation/providers'
 import { TERRARIUM_SOURCE } from '../lib/geo/dem-sources'
 import { blendWithFill, cleanFill, coverageInDisc, restoreKept } from '../lib/geo/elevation/patch-merge'
-import type { Bbox4326, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
-import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
+import type { Bbox4326, ElevationProvider, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
+import { gatedFetch, isNetOffline, setNetOffline } from '../lib/geo/net-gate'
+import { buildMosaic, MOSAIC_REF_ID } from '../lib/geo/elevation/mosaic'
 
 const PATCH_TILES = 3
 const PATCH_PX = PATCH_TILES * TERRAIN_TILE_DIM // 768
@@ -170,7 +171,18 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
     // Cells that hold the chosen source's own samples, untouched by any
     // blend: real data the clean-up below must not alter (null = none).
     let keep: Float32Array | null = null
-    if (req.provider) {
+    // Set when the patch is a multi-source mosaic (T-356): already final.
+    let mosaicFinal = false
+    const mosaic = req.provider?.id === MOSAIC_REF_ID && !isNetOffline()
+      ? await fillMosaic(unified, req.provider, req.lat, req.lon, cx, cy, req.zoom).catch((err: unknown) => {
+        console.warn('[GeoTerrain] mosaic failed, using the default source:', err instanceof Error ? err.message : err)
+        return null
+      })
+      : null
+    if (mosaic) {
+      provenance = mosaic.provenance
+      mosaicFinal = true
+    } else if (req.provider && req.provider.id !== MOSAIC_REF_ID) {
       const filled = await fillFromProvider(unified, req.provider, req.lat, req.lon, cx, cy, req.zoom)
       provenance = filled.provenance
       keep = filled.keep
@@ -186,90 +198,9 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
       )
     }
 
-    // SPECKLE FIRST, because the two later steps are both hurt by it: the
-    // clamp's percentiles are cleaner without it, and the envelope's erosion
-    // would smear a one-pixel pit across its whole window.
-    const speck = despeckleHeightGrid(unified, PATCH_PX, PATCH_PX)
-    if (speck.replaced > 0) {
-      console.info(
-        `[GeoTerrain] despeckle: replaced ${speck.replaced} isolated samples ` +
-        `(${((speck.replaced / (PATCH_PX * PATCH_PX)) * 100).toFixed(3)}%)`,
-      )
-    }
-
-    // OUTLIERS OUT BEFORE THE RESAMPLE, not after.
-    //
-    // The terrarium mosaic carries a fraction of a per cent of rubbish — voids,
-    // water artefacts, edge pixels. Measured on the z15 tile over Lujiazui: 62
-    // of 65 536 samples below −20 m in a city that is flat at about 4 m.
-    //
-    // Order matters. The bicubic resample below RINGS at a discontinuity and
-    // throws the overshoot into the neighbouring vertices, so one void pixel
-    // becomes a crater tens of metres across. Clamping the unified grid first
-    // means the kernel never sees the cliff; clamping the output afterwards
-    // would leave the crater and only flatten its floor.
-    const clamp = clampHeightGrid(unified)
-    if (clamp.share > 0.02) {
-      console.warn(
-        `[GeoTerrain] elevation grid: clamped ${(clamp.share * 100).toFixed(1)}% of ` +
-        `samples to [${clamp.loM.toFixed(0)}, ${clamp.hiM.toFixed(0)}] m — the raster ` +
-        'for this area is mostly outside its own plausible range',
-      )
-    }
-
-    // BARE GROUND, NOT THE SURFACE THAT STANDS ON IT.
-    //
-    // The mosaic is a surface model, so every building in it was a lump of
-    // terrain — and then the OSM building was drawn on top of its own radar
-    // shadow, the same building counted twice. Measured over Lujiazui after the
-    // anchor and outlier fixes the mesh still spanned 114 m in a flat city, and
-    // the high end of that was towers rather than landform.
-    //
-    // A morphological opening is the standard estimator, and `terrain-truth`
-    // already names it as what its own percentile approximates. Applied to the
-    // unified grid before the resample, for the same reason as the clamp: the
-    // bicubic kernel must never see the cliff.
-    const pxM = (WEB_MERCATOR_WORLD_M * Math.cos((req.lat * Math.PI) / 180))
-      / (2 ** req.zoom * TERRAIN_TILE_DIM)
-    // A bare-earth source (dem-sources.ts) has no buildings to take out: the
-    // opening would only erode real ground.
-    const envelope = bareEarth
-      ? { maxDropM: 0, meanDropM: 0, radiusPx: 0 }
-      : lowerEnvelope(unified, PATCH_PX, PATCH_PX, pxM)
-    if (envelope.maxDropM > 1) {
-      console.info(
-        `[GeoTerrain] lower envelope: window ${envelope.radiusPx}px (~${pxM.toFixed(1)} m/px), ` +
-        `removed up to ${envelope.maxDropM.toFixed(0)} m of surface, ` +
-        `${envelope.meanDropM.toFixed(1)} m on average`,
-      )
-    }
-
-    // A surface model of a delta city keeps whole districts as plateaus the
-    // opening cannot see past (lower-envelope, flat river deltas).
-    if (!bareEarth && isFlatGround(req.lat, req.lon)) {
-      // Where the ground itself is shipped with the app, the surface model is
-      // only asked where the water is (shanghai-ground). The cap is the
-      // fallback for the rest of the delta: its level depends on the patch.
-      const lats = new Float64Array(PATCH_PX)
-      const lons = new Float64Array(PATCH_PX)
-      for (let i = 0; i < PATCH_PX; i++) {
-        const t = (i + 0.5) / TERRAIN_TILE_DIM
-        lons[i] = normalizedToLatLon((cx - 1 + t) / n - 0.5, 0).lon
-        lats[i] = normalizedToLatLon(0, 0.5 - (cy - 1 + t) / n).lat
-      }
-      const covered = inShanghaiGround(lats[0], lons[0]) && inShanghaiGround(lats[PATCH_PX - 1], lons[PATCH_PX - 1])
-      const ground = covered ? await loadShanghaiGround().catch(() => null) : null
-      if (ground) {
-        const known = applyShanghaiGround(unified, lats, lons, ground)
-        console.info(
-          `[GeoTerrain] Shanghai ground: ${known.minM.toFixed(1)}–${known.maxM.toFixed(1)} m, ` +
-          `${known.water} samples of water`,
-        )
-      } else {
-        const flat = capFlatGround(unified)
-        console.info(`[GeoTerrain] flat ground: capped ${flat.capped} samples at ${flat.capM.toFixed(1)} m`)
-      }
-    }
+    // A mosaic is final as merged (its own fill was cleaned per layer): the
+    // whole-grid clean-up would only alter real samples.
+    if (!mosaicFinal) await cleanSurface(unified, req, cx, cy, n, bareEarth)
 
     // The clean-up above (despeckle, clamp, lower envelope, flat cap) is for
     // the global surface mosaic. A named source's grid was merged from its own
@@ -483,6 +414,73 @@ async function fillFromProvider(
   return { provenance, surface: provider.meta.surface, keep: Float32Array.from(unified), mixedFill: missing > 0 }
 }
 
+/**
+ * The automatic patch as a ranked MOSAIC (T-356): the best source keeps its
+ * cells, each lower one fills what is left. Null when the chain is just the
+ * global mosaic (the default path builds that exactly as before).
+ */
+async function fillMosaic(
+  unified: Float32Array, ref: ProviderRef, lat: number, lon: number, cx: number, cy: number, zoom: number,
+): Promise<{ provenance: Provenance } | null> {
+  const params = ref.params ?? {}
+  const n = 2 ** zoom
+  const bbox: Bbox4326 = [tileLon(cx - 1, n), tileLat(cy + 2, n), tileLon(cx + 2, n), tileLat(cy - 1, n)]
+  const pxM = (WEB_MERCATOR_WORLD_M * Math.cos((lat * Math.PI) / 180)) / (n * TERRAIN_TILE_DIM)
+  const chain = mosaicChain(lat, lon, bbox, {
+    paidEnabled: params.paidEnabled === true,
+    paidProxyUrl: typeof params.paidProxyUrl === 'string' ? params.paidProxyUrl : null,
+  })
+  if (chain.length <= 1) return null
+  const res = await buildMosaic(unified, chain, {
+    W: PATCH_PX, band: Math.max(4, Math.round(BLEND_M / pxM)), pxM,
+    fetchLayer: (p, target) => mosaicLayer(p, target, cx, cy, zoom, pxM, bbox),
+  })
+  console.info(`[GeoTerrain] mosaic: ${res.shares.map((s) => `${s.sourceId} ${(s.share * 100).toFixed(1)}%`).join(', ')}`)
+  return { provenance: res.provenance }
+}
+
+/** One mosaic layer into `target` (NaN where the source has nothing). */
+async function mosaicLayer(
+  p: ElevationProvider, target: Float32Array, cx: number, cy: number, zoom: number, pxM: number, bbox: Bbox4326,
+): Promise<Provenance> {
+  if (p instanceof RgbTileProvider && zoom <= p.source.maxZoom) {
+    // Same tiles, same pixels as the default path: no resample.
+    const results = await Promise.allSettled(Array.from({ length: 9 }, (_, k) => {
+      const col = k % 3
+      const row = Math.floor(k / 3)
+      return blitHeights(target, p.source, cx - 1 + col, cy - 1 + row, zoom, col, row)
+    }))
+    const failed = results.filter((r) => r.status === 'rejected') as PromiseRejectedResult[]
+    if (failed.length === 9) throw failed[0].reason instanceof Error ? failed[0].reason : new Error(String(failed[0].reason))
+    // Regional tile services answer 0 m outside their area: keep only the
+    // cells inside the source's own coverage boxes.
+    if (p.meta.coverage !== 'global') {
+      const boxes = p.meta.coverage
+      const n = 2 ** zoom
+      let inside = 0
+      for (let y = 0; y < PATCH_PX; y++) {
+        const la = tileLat(cy - 1 + (y + 0.5) / TERRAIN_TILE_DIM, n)
+        for (let x = 0; x < PATCH_PX; x++) {
+          const lo = tileLon(cx - 1 + (x + 0.5) / TERRAIN_TILE_DIM, n)
+          if (boxes.some((b) => lo >= b[0] && lo <= b[2] && la >= b[1] && la <= b[3])) inside++
+          else target[y * PATCH_PX + x] = NaN
+        }
+      }
+      if (inside === 0) throw new Error('outside its coverage')
+    }
+    const m = p.meta
+    return {
+      sourceId: m.id, sourceLabel: m.label, licence: m.licence, attribution: m.attribution,
+      retrievedAt: new Date().toISOString(), sourceDate: m.date, resolutionM: m.resolutionM, crs: m.crs,
+      verticalDatum: m.verticalDatum, surface: m.surface, method: `XYZ terrain-RGB tiles z${zoom}`,
+      limitations: failed.length ? [`${failed.length} of 9 tiles failed`] : [], label: m.kind, requestUrl: p.source.url,
+    }
+  }
+  const grid = await p.fetchGrid({ bbox4326: bbox, targetCellM: pxM }, workerIO)
+  resampleIntoPatch(target, grid, cx, cy, zoom)
+  return grid.provenance
+}
+
 interface Filled { provenance: Provenance; surface: SurfaceKind; keep: Float32Array | null; mixedFill: boolean }
 
 type FallbackCode = 'noCover' | 'nodata' | 'fetch' | 'unavailable'
@@ -540,6 +538,96 @@ async function handleDrape(req: TerrainDrapeRequest): Promise<void> {
   } catch (err) {
     postError(req.id, err)
   }
+}
+
+/** The clean-up of the global surface mosaic: despeckle, clamp, lower envelope, flat cap. */
+async function cleanSurface(
+  unified: Float32Array, req: TerrainBuildRequest, cx: number, cy: number, n: number, bareEarth: boolean,
+): Promise<void> {
+    // SPECKLE FIRST, because the two later steps are both hurt by it: the
+    // clamp's percentiles are cleaner without it, and the envelope's erosion
+    // would smear a one-pixel pit across its whole window.
+    const speck = despeckleHeightGrid(unified, PATCH_PX, PATCH_PX)
+    if (speck.replaced > 0) {
+      console.info(
+        `[GeoTerrain] despeckle: replaced ${speck.replaced} isolated samples ` +
+        `(${((speck.replaced / (PATCH_PX * PATCH_PX)) * 100).toFixed(3)}%)`,
+      )
+    }
+
+    // OUTLIERS OUT BEFORE THE RESAMPLE, not after.
+    //
+    // The terrarium mosaic carries a fraction of a per cent of rubbish — voids,
+    // water artefacts, edge pixels. Measured on the z15 tile over Lujiazui: 62
+    // of 65 536 samples below −20 m in a city that is flat at about 4 m.
+    //
+    // Order matters. The bicubic resample below RINGS at a discontinuity and
+    // throws the overshoot into the neighbouring vertices, so one void pixel
+    // becomes a crater tens of metres across. Clamping the unified grid first
+    // means the kernel never sees the cliff; clamping the output afterwards
+    // would leave the crater and only flatten its floor.
+    const clamp = clampHeightGrid(unified)
+    if (clamp.share > 0.02) {
+      console.warn(
+        `[GeoTerrain] elevation grid: clamped ${(clamp.share * 100).toFixed(1)}% of ` +
+        `samples to [${clamp.loM.toFixed(0)}, ${clamp.hiM.toFixed(0)}] m — the raster ` +
+        'for this area is mostly outside its own plausible range',
+      )
+    }
+
+    // BARE GROUND, NOT THE SURFACE THAT STANDS ON IT.
+    //
+    // The mosaic is a surface model, so every building in it was a lump of
+    // terrain — and then the OSM building was drawn on top of its own radar
+    // shadow, the same building counted twice. Measured over Lujiazui after the
+    // anchor and outlier fixes the mesh still spanned 114 m in a flat city, and
+    // the high end of that was towers rather than landform.
+    //
+    // A morphological opening is the standard estimator, and `terrain-truth`
+    // already names it as what its own percentile approximates. Applied to the
+    // unified grid before the resample, for the same reason as the clamp: the
+    // bicubic kernel must never see the cliff.
+    const pxM = (WEB_MERCATOR_WORLD_M * Math.cos((req.lat * Math.PI) / 180))
+      / (2 ** req.zoom * TERRAIN_TILE_DIM)
+    // A bare-earth source (dem-sources.ts) has no buildings to take out: the
+    // opening would only erode real ground.
+    const envelope = bareEarth
+      ? { maxDropM: 0, meanDropM: 0, radiusPx: 0 }
+      : lowerEnvelope(unified, PATCH_PX, PATCH_PX, pxM)
+    if (envelope.maxDropM > 1) {
+      console.info(
+        `[GeoTerrain] lower envelope: window ${envelope.radiusPx}px (~${pxM.toFixed(1)} m/px), ` +
+        `removed up to ${envelope.maxDropM.toFixed(0)} m of surface, ` +
+        `${envelope.meanDropM.toFixed(1)} m on average`,
+      )
+    }
+
+    // A surface model of a delta city keeps whole districts as plateaus the
+    // opening cannot see past (lower-envelope, flat river deltas).
+    if (!bareEarth && isFlatGround(req.lat, req.lon)) {
+      // Where the ground itself is shipped with the app, the surface model is
+      // only asked where the water is (shanghai-ground). The cap is the
+      // fallback for the rest of the delta: its level depends on the patch.
+      const lats = new Float64Array(PATCH_PX)
+      const lons = new Float64Array(PATCH_PX)
+      for (let i = 0; i < PATCH_PX; i++) {
+        const t = (i + 0.5) / TERRAIN_TILE_DIM
+        lons[i] = normalizedToLatLon((cx - 1 + t) / n - 0.5, 0).lon
+        lats[i] = normalizedToLatLon(0, 0.5 - (cy - 1 + t) / n).lat
+      }
+      const covered = inShanghaiGround(lats[0], lons[0]) && inShanghaiGround(lats[PATCH_PX - 1], lons[PATCH_PX - 1])
+      const ground = covered ? await loadShanghaiGround().catch(() => null) : null
+      if (ground) {
+        const known = applyShanghaiGround(unified, lats, lons, ground)
+        console.info(
+          `[GeoTerrain] Shanghai ground: ${known.minM.toFixed(1)}–${known.maxM.toFixed(1)} m, ` +
+          `${known.water} samples of water`,
+        )
+      } else {
+        const flat = capFlatGround(unified)
+        console.info(`[GeoTerrain] flat ground: capped ${flat.capped} samples at ${flat.capM.toFixed(1)} m`)
+      }
+    }
 }
 
 function postError(id: string, err: unknown): void {

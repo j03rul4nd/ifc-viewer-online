@@ -567,7 +567,8 @@
       "unavailable": "{{source}} n’est pas disponible ; construit avec {{used}}.",
       "timeout": "{{source}} a pris trop de temps ; le relief n’a pas été reconstruit."
     },
-    "coverageShare": "{{area}} % de la dalle de terrain 3D, {{building}} % du bâtiment"
+    "coverageShare": "{{area}} % de la dalle de terrain 3D, {{building}} % du bâtiment",
+    "mosaic": "Sources du patch de terrain 3D"
   },
   "floodOfficial": {
     "title": "Zones inondables officielles",
