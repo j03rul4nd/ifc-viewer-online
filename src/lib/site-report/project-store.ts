@@ -18,6 +18,8 @@ export interface SavedSiteProject {
   inputs: { platformZ: number | null; bearingDeg: number; lengthM: number }
   /** Terrain 3D was on when the report was saved. */
   terrainOn?: boolean
+  /** The map was showing when the report was saved, and the user has not turned it off since. */
+  mapOn?: boolean
 }
 
 export interface KvBackend {
@@ -70,6 +72,35 @@ export async function loadSiteProject(key: string, kv: KvBackend = indexedDbBack
     if (!v || typeof v !== 'object' || validateSiteReport(v.report).length) return null
     return v
   } catch { return null }
+}
+
+/** Remember whether the map is showing for this project (no-op when nothing is stored). */
+export async function setSiteProjectMapOn(key: string, on: boolean, kv: KvBackend = indexedDbBackend): Promise<void> {
+  const p = await loadSiteProject(key, kv)
+  if (p && p.mapOn !== on) await saveSiteProject({ ...p, mapOn: on }, kv)
+}
+
+/**
+ * Whether a reload should bring the map back by itself: a stored site report
+ * that was made on the map, in the full viewer only (never in an embed, in
+ * client mode or after a map crash), with the tile consent already given, and
+ * the map not already on its way.
+ */
+export function shouldRestoreSiteMap(c: {
+  saved: Pick<SavedSiteProject, 'mapOn'> | null; consentGiven: boolean; mapMode: string
+  embedded: boolean; clientMode: boolean; safeMapSession: boolean
+}): boolean {
+  return !!c.saved?.mapOn && c.consentGiven && c.mapMode === 'off' && !c.embedded && !c.clientMode && !c.safeMapSession
+}
+
+/** GUID of the first IfcSite in a spatial tree. */
+export function findSiteGuid(nodes: ReadonlyArray<{ ifcClass: string; globalId?: string; children?: ReadonlyArray<unknown> }>): string | null {
+  for (const n of nodes) {
+    if (n.ifcClass.toUpperCase() === 'IFCSITE' && n.globalId) return n.globalId
+    const c = findSiteGuid((n.children ?? []) as typeof nodes)
+    if (c) return c
+  }
+  return null
 }
 
 export async function deleteSiteProject(key: string, kv: KvBackend = indexedDbBackend): Promise<void> {
