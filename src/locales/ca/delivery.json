@@ -109,7 +109,8 @@
     },
     "supplierNext": "Descarrega l'informe i envia'l amb el teu model. El receptor pot comprovar que no s'ha editat.",
     "noneFound": "obligatori, no n'hi ha cap al model",
-    "dropHintSupplier": "Diversos alhora. No es puja res."
+    "dropHintSupplier": "Diversos alhora. No es puja res.",
+    "retry": "Torna-ho a provar"
   },
   "report": {
     "docTitle": "Comprovació de lliurament IFC",

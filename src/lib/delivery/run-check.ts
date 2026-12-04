@@ -29,6 +29,22 @@ export interface RunCheckOptions {
   onPhase?: (phase: CheckPhase, pct: number) => void
 }
 
+/** Retries once after a short pause; an abort is never retried. */
+export async function withRetry<T>(signal: AbortSignal | undefined, run: () => Promise<T>, attempts = 2, pauseMs = 800): Promise<T> {
+  let last: unknown
+  for (let i = 0; i < attempts; i++) {
+    if (signal?.aborted) break
+    try {
+      return await run()
+    } catch (err) {
+      if (signal?.aborted) throw err
+      last = err
+      if (i < attempts - 1) await new Promise((r) => setTimeout(r, pauseMs))
+    }
+  }
+  throw last ?? new Error('aborted')
+}
+
 export function rulesForPackage(payload: RequirementsPayload): RulesConfig {
   const profile = payload.p ? VALIDATION_PROFILES.find((p) => p.id === payload.p) : undefined
   return profile ? profile.rules : DEFAULT_RULES
@@ -44,33 +60,25 @@ export async function runSubmissionCheck(
   onPhase?.('hash', 0)
   const fileSha256 = await sha256Hex(file.bytes)
 
-  let validation: ValidationResult | null = null
-  let validationError = false
-  // The validator runs whenever there is a minimum score, and also without
-  // one, because its failing rules are the fix list the supplier needs.
+  // A worker that fails to start (WASM fetch refused, a flaky connection, a
+  // worker killed under memory pressure) gets one fresh retry. If it still
+  // fails, the check throws: a row that says "could not check, retry" is
+  // honest, a report that says "does not meet" for an unchecked file is not.
+  // The validator runs even without a minimum score: its failing rules are the
+  // fix list the supplier needs.
   onPhase?.('rules', 0)
-  try {
-    validation = await validateBytes(file.bytes, {
-      modelId: `delivery-${fileSha256.slice(0, 12)}`,
-      rules: rulesForPackage(payload),
-      signal,
-      onProgress: (pct) => onPhase?.('rules', pct),
-    })
-  } catch (err) {
-    if (signal?.aborted) throw err
-    validationError = true
-  }
+  const validation: ValidationResult = await withRetry(signal, () => validateBytes(file.bytes, {
+    modelId: `delivery-${fileSha256.slice(0, 12)}`,
+    rules: rulesForPackage(payload),
+    signal,
+    onProgress: (pct) => onPhase?.('rules', pct),
+  }))
 
   let ids: IdsResult | null = null
-  let idsError = false
   if (typeof payload.x === 'string') {
     onPhase?.('ids', 0)
-    try {
-      ids = (await runIds(payload.x, file.bytes, { signal, onProgress: (pct) => onPhase?.('ids', pct) })).result
-    } catch (err) {
-      if (signal?.aborted) throw err
-      idsError = true
-    }
+    const xml = payload.x
+    ids = (await withRetry(signal, () => runIds(xml, file.bytes, { signal, onProgress: (pct) => onPhase?.('ids', pct) }))).result
   }
 
   onPhase?.('report', 100)
@@ -81,9 +89,7 @@ export async function runSubmissionCheck(
     payload,
     packageId: pkgId,
     validation,
-    validationError: validationError && typeof payload.s === 'number',
     ids,
-    idsError,
     naming: payload.n ? checkNaming(payload.n, file.name) : null,
     checkedAt: new Date().toISOString(),
     app: `IFC Viewer Online ${APP_VERSION}`,

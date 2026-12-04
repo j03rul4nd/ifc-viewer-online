@@ -109,7 +109,8 @@
     },
     "supplierNext": "Download the report and send it with your model. The receiver can check it was not edited.",
     "noneFound": "required, none found in the model",
-    "dropHintSupplier": "Several at once. Nothing is uploaded."
+    "dropHintSupplier": "Several at once. Nothing is uploaded.",
+    "retry": "Retry"
   },
   "report": {
     "docTitle": "IFC delivery check",

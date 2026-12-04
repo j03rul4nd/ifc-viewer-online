@@ -109,7 +109,8 @@
     },
     "supplierNext": "Téléchargez le rapport et envoyez-le avec votre modèle. Le destinataire peut vérifier qu'il n'a pas été modifié.",
     "noneFound": "obligatoire, aucun trouvé dans le modèle",
-    "dropHintSupplier": "Plusieurs à la fois. Rien n'est envoyé."
+    "dropHintSupplier": "Plusieurs à la fois. Rien n'est envoyé.",
+    "retry": "Réessayer"
   },
   "report": {
     "docTitle": "Vérification de livraison IFC",

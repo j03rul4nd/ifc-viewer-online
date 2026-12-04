@@ -189,6 +189,16 @@ export function parseReportText(text: string): SubmissionReport | null {
 
 export type Decision = 'accepted' | 'rejected' | 'open'
 
+/**
+ * One decision per submission, not per file hash: the same bytes sent twice
+ * (or a report next to its IFC) are two submissions a receiver judges apart.
+ * An IFC check is identified by its file name and check time; a dropped report
+ * by the hash of the report file itself.
+ */
+export function submissionId(row: { key: string; fromReport?: boolean; report?: Pick<SubmissionReport, 'file' | 'checkedAt'> }): string {
+  if (!row.report) return row.key
+  return row.fromReport ? row.key : `ifc:${row.report.file.name}:${row.report.checkedAt}`
+}
 export interface SummaryRow {
   report: SubmissionReport
   decision: Decision

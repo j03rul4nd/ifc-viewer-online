@@ -109,7 +109,8 @@
     },
     "supplierNext": "Descarregue o relatório e envie-o com o seu modelo. O destinatário pode verificar que não foi editado.",
     "noneFound": "obrigatório, nenhum encontrado no modelo",
-    "dropHintSupplier": "Vários de uma vez. Nada é enviado."
+    "dropHintSupplier": "Vários de uma vez. Nada é enviado.",
+    "retry": "Tentar de novo"
   },
   "report": {
     "docTitle": "Verificação de entrega IFC",

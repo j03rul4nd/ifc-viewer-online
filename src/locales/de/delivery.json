@@ -109,7 +109,8 @@
     },
     "supplierNext": "Laden Sie den Bericht herunter und senden Sie ihn mit Ihrem Modell. Der Empfänger kann prüfen, dass er nicht bearbeitet wurde.",
     "noneFound": "erforderlich, keines im Modell gefunden",
-    "dropHintSupplier": "Mehrere auf einmal. Es wird nichts hochgeladen."
+    "dropHintSupplier": "Mehrere auf einmal. Es wird nichts hochgeladen.",
+    "retry": "Erneut versuchen"
   },
   "report": {
     "docTitle": "IFC-Lieferprüfung",

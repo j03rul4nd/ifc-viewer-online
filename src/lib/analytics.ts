@@ -254,10 +254,17 @@ export function trackEmailCaptured(props: {
   source:              string
   already_subscribed:  boolean
   locale:              string
-}): void {
+}, lead?: LeadProps): void {
   track('email_captured', props)
-  // Every email form is a lead: one funnel event across all surfaces.
-  track('lead_submitted', { surface: 'email_capture', source: props.source })
+  // Every email form is a lead: one funnel event across all surfaces. A form
+  // with its own surface (delivery control) sends that one instead, never both.
+  track('lead_submitted', lead ? { source: props.source, ...lead } : { surface: 'email_capture', source: props.source })
+}
+
+/** What an email form adds to its single `lead_submitted`. */
+export interface LeadProps {
+  surface: 'delivery_control'
+  topic?: string; category?: string; role?: string
 }
 
 /**
