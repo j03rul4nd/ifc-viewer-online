@@ -17,6 +17,7 @@ import IntegrationsHub from './landing/IntegrationsHub'
 import { INTEGRATIONS_COPY } from './landing/home-integrations'
 import { HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from './landing/home-copy'
 import { LocaleSuggestion } from './LocaleSuggestion'
+import { LandingMobileMenu } from './landing/LandingMobileMenu'
 import { HeroFigure, ShowcaseSection, CompareSection } from './landing/HomeShowcase'
 import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
 import { SHOWCASE_COPY, DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
@@ -315,7 +316,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           aria-label="Main navigation"
         >
           {/* Logo */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <Icons.Logo size={22} aria-hidden="true" />
             <span className="text-[14px] sm:text-[15px] font-semibold tracking-tight whitespace-nowrap">IFC Viewer</span>
           </div>
@@ -367,26 +368,23 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             </button>
           </div>
 
-          {/* Mobile: Blog + Pricing + GitHub icon + theme toggle + language selector + primary CTA */}
-          <div className="flex md:hidden items-center gap-1.5 min-w-0">
-            <a
-              href={`${import.meta.env.BASE_URL}${pricingPath(langShort).slice(1)}`}
-              onClick={() => trackProEntryClick({ source: 'landing' })}
-              className="text-[13px] font-medium text-[var(--text-dim)] px-1 py-1 no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >{t('nav.pricing')}</a>
-            <a
-              href={blogBase}
-              onClick={(e) => { e.preventDefault(); onNavigateToBlog(langShort) }}
-              className="text-[13px] font-medium text-[var(--text-dim)] bg-transparent border-0 px-1 py-1 cursor-pointer hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >Blog</a>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer"
-              className="w-9 h-9 hidden sm:flex items-center justify-center rounded-lg text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
-              aria-label="GitHub repository"
-            >
-              {GITHUB_SVG}
-            </a>
-            <ThemeToggleBtn theme={landingTheme} onToggle={onToggleLandingTheme} />
-            <LanguageSelectorNav landingTheme={landingTheme} />
+          {/* Mobile (< md): logo + menu + primary CTA; everything else lives in the menu. */}
+          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
+            <LandingMobileMenu
+              menuLabel={t('nav.menu', { defaultValue: 'Menu' })}
+              theme={landingTheme}
+              onToggleTheme={onToggleLandingTheme}
+              links={[
+                { href: '#features', label: t('nav.features') },
+                { href: '#how', label: t('nav.howItWorks') },
+                { href: '#fix-guides', label: t('nav.fixGuides') },
+                { href: '#integrations', label: INTEGRATIONS_COPY[homeLang(langShort)].nav },
+                { href: '#faq', label: t('nav.faq') },
+                { href: blogBase, label: 'Blog', onClick: (e) => { e.preventDefault(); onNavigateToBlog(langShort) } },
+                { href: `${import.meta.env.BASE_URL}${pricingPath(langShort).slice(1)}`, label: t('nav.pricing'), onClick: () => trackProEntryClick({ source: 'landing' }) },
+                { href: GITHUB_URL, label: t('nav.github'), external: true },
+              ]}
+            />
             <button
               onClick={onLaunch}
               className="inline-flex items-center gap-1.5 h-9 px-3 text-[13px] font-semibold rounded-[9px] bg-[var(--accent)] text-white active:brightness-90 cursor-pointer whitespace-nowrap"

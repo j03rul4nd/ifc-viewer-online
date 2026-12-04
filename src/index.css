@@ -176,6 +176,11 @@ html, body {
   height: 100%;
 }
 
+/* Safety net only: layouts must fit on their own (see Landing mobile menu). */
+html {
+  overflow-x: clip;
+}
+
 body {
   font-family: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
   font-feature-settings: 'ss01', 'cv11';

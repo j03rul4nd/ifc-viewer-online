@@ -35,6 +35,20 @@ describe('static home: content visible in #root', () => {
   })
 })
 
+describe('static home nav', () => {
+  it('adds a collapsible nav with per-language links', () => {
+    const out = moveNoscriptToRoot(DOC.replace('<html>', '<html lang="de">'))
+    expect(out).toContain('aria-label="Main navigation"')
+    expect(out).toMatch(/<details><summary>Menu<\/summary>/)
+    expect(out).toContain('href="/de/preise/"')
+    expect(out).toContain('href="/de/blog/"')
+    expect(out).toMatch(/\.static-home table\{[^}]*overflow-x:auto/)
+  })
+  it('defaults to English paths', () => {
+    expect(moveNoscriptToRoot(DOC)).toContain('href="/pricing/"')
+  })
+})
+
 describe('sign-up shell', () => {
   const tpl = `<head><title>Home</title><meta name="description" content="d" /><link rel="canonical" href="https://www.ifcvieweronline.eu/" />
 <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/" />
