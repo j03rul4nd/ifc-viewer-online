@@ -39,7 +39,10 @@
     "faq": "คำถามที่พบบ่อย",
     "github": "GitHub",
     "sdk": "SDK",
-    "pricing": "ราคา"
+    "pricing": "ราคา",
+    "menu": "เมนู",
+    "lightMode": "โหมดสว่าง",
+    "darkMode": "โหมดมืด"
   },
   "compatible": {
     "label": "รองรับเครื่องมือสร้าง BIM หลักทุกตัว"

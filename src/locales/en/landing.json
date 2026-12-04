@@ -40,7 +40,10 @@
     "faq": "FAQ",
     "github": "GitHub",
     "sdk": "SDK",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "menu": "Menu",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode"
   },
   "compatible": {
     "label": "Compatible with every major BIM authoring tool"

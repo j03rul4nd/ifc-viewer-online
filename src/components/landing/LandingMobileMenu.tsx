@@ -21,11 +21,13 @@ interface Props {
   theme: 'dark' | 'light'
   onToggleTheme: () => void
   menuLabel?: string
+  lightLabel?: string
+  darkLabel?: string
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled])'
 
-export function LandingMobileMenu({ links, theme, onToggleTheme, menuLabel = 'Menu' }: Props) {
+export function LandingMobileMenu({ links, theme, onToggleTheme, menuLabel = 'Menu', lightLabel = 'Light mode', darkLabel = 'Dark mode' }: Props) {
   const [open, setOpen] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -103,7 +105,7 @@ export function LandingMobileMenu({ links, theme, onToggleTheme, menuLabel = 'Me
           </ul>
           <div className="mt-2 border-t border-[var(--border)] pt-2">
             <button type="button" className={`${itemCls} w-full text-left bg-transparent border-0 cursor-pointer`} onClick={onToggleTheme}>
-              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              {theme === 'dark' ? lightLabel : darkLabel}
             </button>
             <div role="group" aria-label="Language" className="flex flex-wrap gap-1 px-2 pt-1 pb-1">
               {LOCALE_REGISTRY.map((l) => (

@@ -39,7 +39,10 @@
     "faq": "Preguntes freqüents",
     "github": "GitHub",
     "sdk": "SDK",
-    "pricing": "Preus"
+    "pricing": "Preus",
+    "menu": "Menú",
+    "lightMode": "Mode clar",
+    "darkMode": "Mode fosc"
   },
   "compatible": {
     "label": "Compatible amb totes les eines d'autoria BIM principals"
