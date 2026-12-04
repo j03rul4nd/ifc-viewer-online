@@ -83,6 +83,40 @@ let _initialized = false
 // is the fast in-module gate the hot `track()` path checks.
 let _optedOut = false
 
+/** Headless browsers, crawlers and audit tools. Plain Linux desktop Chrome is not matched. */
+const BOT_UA_RE = /headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i
+
+/** Automation or a crawler: never initialise the SDK for these. */
+export function isBotTraffic(
+  ua: string | null | undefined = typeof navigator !== 'undefined' ? navigator.userAgent : '',
+  webdriver: boolean = typeof navigator !== 'undefined' && navigator.webdriver === true,
+): boolean {
+  if (webdriver) return true
+  if (!ua) return true
+  return BOT_UA_RE.test(ua)
+}
+
+/** Only the production host reports (no *.pages.dev previews, no translate proxies, no mirrors). */
+const PRODUCTION_HOSTS = new Set(['www.ifcvieweronline.eu', 'ifcvieweronline.eu'])
+export function isProductionHost(hostname: string = typeof location !== 'undefined' ? location.hostname : ''): boolean {
+  return PRODUCTION_HOSTS.has(hostname.toLowerCase())
+}
+
+const INTERNAL_FLAG_KEY = 'ifc_internal'
+/** `?internal=1` marks this browser as ours (`?internal=0` clears it); every event then carries is_internal. */
+export function readInternalFlag(
+  search: string = typeof location !== 'undefined' ? location.search : '',
+): boolean {
+  try {
+    const q = new URLSearchParams(search).get('internal')
+    if (q === '1') localStorage.setItem(INTERNAL_FLAG_KEY, '1')
+    else if (q === '0') localStorage.removeItem(INTERNAL_FLAG_KEY)
+    return localStorage.getItem(INTERNAL_FLAG_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i
 
 /**
@@ -108,6 +142,7 @@ export function initAnalytics(): void {
   const host = import.meta.env.VITE_POSTHOG_HOST as string | undefined
 
   if (!key || _initialized || _optedOut || isLocalTraffic()) return
+  if (isBotTraffic() || !isProductionHost()) return
 
   posthog.init(key, {
     api_host:        host ?? 'https://eu.i.posthog.com',
@@ -134,6 +169,9 @@ export function initAnalytics(): void {
     },
   })
 
+  if (readInternalFlag()) {
+    try { posthog.register({ is_internal: true }) } catch { /* SDK not ready */ }
+  }
   _initialized = true
 }
 
@@ -218,6 +256,8 @@ export function trackEmailCaptured(props: {
   locale:              string
 }): void {
   track('email_captured', props)
+  // Every email form is a lead: one funnel event across all surfaces.
+  track('lead_submitted', { surface: 'email_capture', source: props.source })
 }
 
 /**
@@ -1078,8 +1118,15 @@ export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'm
   track('blog_cta_clicked', props)
 }
 
-/** A blog lead form accepted by the server. No name, no email. */
-export function trackLeadSubmitted(props: { topic: string; category: string; role: string; source: 'blog' | 'delivery_control' }): void {
+/**
+ * A lead form accepted by the server (only after a successful response).
+ * `surface` is the form family, `source` its placement. No name, no email.
+ */
+export function trackLeadSubmitted(props: {
+  surface: 'blog' | 'msp_global' | 'feature_request' | 'email_capture' | 'delivery_control'
+  source: string
+  topic?: string; category?: string; role?: string; feature?: string
+}): void {
   track('lead_submitted', props)
 }
 

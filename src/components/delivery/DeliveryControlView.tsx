@@ -492,7 +492,7 @@ function EarlyAccess({ role }: { role: 'receiver' | 'supplier' }) {
           source={`delivery_control:early_access:${role}`}
           label={t('early.label')}
           text={{ submit: t('early.submit'), thanks: t('early.thanks'), error: t('early.error') }}
-          onDone={() => trackLeadSubmitted({ topic: 'delivery_control', category: 'early_access', role, source: 'delivery_control' })}
+          onDone={() => trackLeadSubmitted({ surface: 'delivery_control', source: 'early_access', topic: 'delivery_control', category: 'early_access', role })}
         />
       </div>
     </aside>
