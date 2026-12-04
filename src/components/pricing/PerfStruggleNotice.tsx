@@ -58,7 +58,7 @@ export default function PerfStruggleNotice({ report, onClose, onHideCategories, 
         <button type="button" onClick={close} aria-label={t('perfNotice.close')} className="-mt-1 -mr-1 h-7 w-7 rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">×</button>
       </div>
       <p className="mt-1 text-[var(--text)]">
-        {t(perfObservationKey(report), { fps: report.fps, seconds: Math.round(report.load_s ?? 0), size: report.size_mb ?? '?' })}
+        {t(perfObservationKey(report) as 'perfNotice.seen.fps', { fps: report.fps, seconds: Math.round(report.load_s ?? 0), size: report.size_mb ?? '?' })}
       </p>
       <p className="mt-2">{t('perfNotice.freeNow')}</p>
       <ul className="mt-1 ml-4 list-disc space-y-0.5">

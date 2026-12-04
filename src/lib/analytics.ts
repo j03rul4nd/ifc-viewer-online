@@ -1005,7 +1005,7 @@ export function trackServerProcessingInterest(props: { file_size_mb: number; sou
  * only — never the file name. Fired once per trigger kind per session; it is
  * the demand signal for streamed loading, shown or not.
  */
-export interface PerfStruggleProps {
+export type PerfStruggleProps = {
   trigger: string
   fps: number | null; load_s: number | null; size_mb: number | null; heap_pct: number | null
   device_memory: number | null; cores: number | null; is_mobile: boolean
