@@ -109,7 +109,8 @@
     },
     "supplierNext": "Scarica il report e invialo con il tuo modello. Il destinatario può verificare che non sia stato modificato.",
     "noneFound": "obbligatorio, nessuno trovato nel modello",
-    "dropHintSupplier": "Più file insieme. Non viene caricato nulla."
+    "dropHintSupplier": "Più file insieme. Non viene caricato nulla.",
+    "retry": "Riprova"
   },
   "report": {
     "docTitle": "Verifica di consegna IFC",

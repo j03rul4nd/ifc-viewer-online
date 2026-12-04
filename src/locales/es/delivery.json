@@ -109,7 +109,8 @@
     },
     "supplierNext": "Descarga el informe y envíalo con tu modelo. El receptor puede comprobar que no se editó.",
     "noneFound": "obligatorio, no hay ninguno en el modelo",
-    "dropHintSupplier": "Varios a la vez. No se sube nada."
+    "dropHintSupplier": "Varios a la vez. No se sube nada.",
+    "retry": "Reintentar"
   },
   "report": {
     "docTitle": "Comprobación de entrega IFC",

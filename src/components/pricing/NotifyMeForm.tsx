@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { subscribeEmail } from '../../lib/subscribe'
-import { trackEmailCaptured } from '../../lib/analytics'
+import { trackEmailCaptured, type LeadProps } from '../../lib/analytics'
 
 /** "Not available yet — tell me when it is" capture behind every fake door. */
-export default function NotifyMeForm({ source, label, compact = false, text, onDone, initialEmail }: {
+export default function NotifyMeForm({ source, label, compact = false, text, onDone, initialEmail, lead }: {
+  /** The surface's own lead properties: sent as the one `lead_submitted` instead of the generic one. */
+  lead?: LeadProps
   /** Prefill (e.g. the signed-in account's email) so it is one tap. */
   initialEmail?: string | null
   /** Subscriber source tag, e.g. `pricing:pro` — lets us segment the list later. */
@@ -29,7 +31,7 @@ export default function NotifyMeForm({ source, label, compact = false, text, onD
     const r = await subscribeEmail(value, source, i18n.language)
     if (r.ok || r.already || (r.disabled && import.meta.env.DEV)) {
       setStatus('done')
-      trackEmailCaptured({ source, already_subscribed: !!r.already, locale: i18n.language })
+      trackEmailCaptured({ source, already_subscribed: !!r.already, locale: i18n.language }, lead)
       onDone?.()
     } else {
       setStatus('error')

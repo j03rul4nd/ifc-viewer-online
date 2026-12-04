@@ -15,7 +15,7 @@ import { packageFromHash, packageId } from '../../lib/delivery/package'
 import { runSubmissionCheck, type CheckPhase } from '../../lib/delivery/run-check'
 import {
   buildReportHtml, buildSummaryHtml, parseReportText, shortHash, summaryToCsv, verifyReport,
-  type Decision, type ReportIntegrity, type ReportStrings, type SubmissionReport,
+  submissionId, type Decision, type ReportIntegrity, type ReportStrings, type SubmissionReport,
 } from '../../lib/delivery/submission'
 import { getRuleLabel, type ValidationIssue } from '../../types'
 import { getRuleRemediation } from '../../i18n/rule-remediation'
@@ -23,7 +23,7 @@ import type { IdsResult } from '../../lib/ids/ids-types'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
-import { trackLeadSubmitted, trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
+import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
 import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
 import NotifyMeForm from '../pricing/NotifyMeForm'
@@ -56,11 +56,26 @@ const DEMO_FILES = [
   '/HelloWorld.ifc',
 ]
 
+async function fetchDemoFile(url: string, name: string): Promise<File> {
+  let last: unknown
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url, { cache: attempt ? 'reload' : 'default' })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      return new File([await res.blob()], name, { type: 'application/octet-stream' })
+    } catch (err) {
+      last = err
+      await new Promise((r) => setTimeout(r, 600 * (attempt + 1)))
+    }
+  }
+  throw last
+}
+
 const EMPTY_STATE: BuilderState = { title: '', issuer: '', useScore: true, minScore: 70, profile: 'basic', ids: null, naming: null }
 
-const decisionKey = (pkg: string, sha: string): string => `ifc-delivery-decision:${pkg}:${sha}`
-function readDecision(pkg: string, sha: string): Decision {
-  try { const v = localStorage.getItem(decisionKey(pkg, sha)); return v === 'accepted' || v === 'rejected' ? v : 'open' } catch { return 'open' }
+const decisionKey = (pkg: string, sub: string): string => `ifc-delivery-decision:${pkg}:${sub}`
+function readDecision(pkg: string, sub: string): Decision {
+  try { const v = localStorage.getItem(decisionKey(pkg, sub)); return v === 'accepted' || v === 'rejected' ? v : 'open' } catch { return 'open' }
 }
 function writeDecision(pkg: string, sha: string, d: Decision): void {
   try { if (d === 'open') localStorage.removeItem(decisionKey(pkg, sha)); else localStorage.setItem(decisionKey(pkg, sha), d) } catch { /* private mode */ }
@@ -133,13 +148,13 @@ export default function DeliveryControlView() {
         toast(t('check.notIfc', { name: f.name }), 'error')
       }
     }
-    batchSize.current = ifcs.length || batchSize.current
+    batchSize.current = isDemo ? DEMO_FILES.length : ifcs.length || batchSize.current
     setRows((prev) => {
       const known = new Set(prev.map((r) => r.key))
       const fresh = reports.filter((r) => !known.has(r.key) && (known.add(r.key), true))
       return [...prev, ...fresh, ...ifcs]
     })
-  }, [t])
+  }, [t, isDemo])
 
   const running = rows.some((r) => r.status === 'running')
   useEffect(() => {
@@ -167,7 +182,7 @@ export default function DeliveryControlView() {
         })
       } catch {
         if (controller.signal.aborted) patch({ status: 'queued', phase: undefined, pct: undefined })
-        else { patch({ status: 'error', file: undefined }); toast(t('check.failedFile', { name: next.name }), 'error') }
+        else { patch({ status: 'error', phase: undefined, pct: undefined }); toast(t('check.failedFile', { name: next.name }), 'error') }
       }
     })()
   }, [rows, running, payload, pkgId, role, isDemo, t])
@@ -180,17 +195,18 @@ export default function DeliveryControlView() {
   // Reports and IFCs for the same bytes vouch for each other.
   const ifcHashes = useMemo(() => new Set(rows.filter((r) => !r.fromReport && r.report).map((r) => r.report!.file.sha256)), [rows])
 
-  // Decisions: local, per package and file hash.
+  // Decisions: local, per package and submission.
   useEffect(() => {
     if (!pkgId) return
     const next: Record<string, Decision> = {}
-    for (const r of rows) if (r.report) next[r.report.file.sha256] = readDecision(pkgId, r.report.file.sha256)
+    for (const r of rows) if (r.report) { const id = submissionId(r); next[id] = readDecision(pkgId, id) }
     setDecisions(next)
   }, [rows, pkgId])
-  const decide = (sha: string, d: Decision): void => {
-    writeDecision(pkgId, sha, d)
-    setDecisions((prev) => ({ ...prev, [sha]: d }))
+  const decide = (sub: string, d: Decision): void => {
+    writeDecision(pkgId, sub, d)
+    setDecisions((prev) => ({ ...prev, [sub]: d }))
   }
+  const retry = (key: string): void => setRows((prev) => prev.map((r) => (r.key === key && r.status === 'error' ? { ...r, status: 'queued' } : r)))
 
   // ── Demo ────────────────────────────────────────────────────────────────────
   const demoStarted = useRef(false)
@@ -207,12 +223,20 @@ export default function DeliveryControlView() {
     delete naming.rv
     setBuilder({ title: 'Poblenou · coordination stage 2', issuer: 'Demo contractor', useScore: true, minScore: 80, profile: 'quality', ids: { xml: ex.xml, name: ex.fileName }, naming })
     setTab('check')
-    void Promise.all(DEMO_FILES.map(async (url) => {
-      const res = await fetch(url)
-      if (!res.ok) return null
-      return new File([await res.blob()], url.split('/').pop()!, { type: 'application/octet-stream' })
-    })).then((files) => enqueue(files.filter((f): f is File => !!f)))
-  }, [isDemo, enqueue, ti])
+    // One model at a time, each with a retry, queued as soon as it arrives: a
+    // file that will not download is reported and skipped, never the whole demo.
+    void (async () => {
+      for (const url of DEMO_FILES) {
+        const name = url.split('/').pop()!
+        try {
+          const file = await fetchDemoFile(url, name)
+          await enqueue([file])
+        } catch {
+          toast(t('check.failedFile', { name }), 'error')
+        }
+      }
+    })()
+  }, [isDemo, enqueue, ti, t])
 
   // ── Strings for the downloadable files ─────────────────────────────────────
   const reportStrings = (r: SubmissionReport): ReportStrings => {
@@ -232,7 +256,7 @@ export default function DeliveryControlView() {
   }
 
   const done = rows.filter((r) => r.report)
-  const summaryRows = done.map((r) => ({ report: r.report!, decision: decisions[r.report!.file.sha256] ?? 'open', integrity: r.integrity }))
+  const summaryRows = done.map((r) => ({ report: r.report!, decision: decisions[submissionId(r)] ?? 'open', integrity: r.integrity }))
 
   const downloadReport = (r: Row, format: 'html' | 'json'): void => {
     const rep = r.report!
@@ -362,7 +386,8 @@ export default function DeliveryControlView() {
                   <ul className="m-0 p-0 list-none flex flex-col gap-2">
                     {rows.map((r) => {
                       const rep = r.report
-                      const decision = rep ? decisions[rep.file.sha256] ?? 'open' : 'open'
+                      const sub = submissionId(r)
+                      const decision = rep ? decisions[sub] ?? 'open' : 'open'
                       const otherPkg = rep && r.fromReport && pkgId && rep.package.id !== pkgId
                       return (
                         <li key={r.key} className="rounded-lg border border-[var(--border)] bg-[var(--surface)]">
@@ -373,7 +398,7 @@ export default function DeliveryControlView() {
                               <p className="m-0 text-[11.5px] text-[var(--text-faint)]">
                                 {r.status === 'queued' && t('check.queued')}
                                 {r.status === 'running' && t(`check.phase.${r.phase ?? 'hash'}`, { pct: r.pct ?? 0 })}
-                                {r.status === 'error' && t('check.failedFile', { name: r.name })}
+                                {r.status === 'error' && <>{t('check.failedFile', { name: r.name })} <button type="button" className="ml-1 underline text-[var(--accent)]" onClick={() => retry(r.key)}>{t('check.retry')}</button></>}
                                 {rep && (
                                   <>
                                     {shortHash(rep.file.sha256)}
@@ -395,11 +420,11 @@ export default function DeliveryControlView() {
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {role === 'receiver' && (decision === 'open' ? (
                                     <>
-                                      <button type="button" className={`${btn} text-[var(--ok)]`} onClick={() => decide(rep.file.sha256, 'accepted')}>{t('check.accept')}</button>
-                                      <button type="button" className={`${btn} text-[var(--danger)]`} onClick={() => decide(rep.file.sha256, 'rejected')}>{t('check.reject')}</button>
+                                      <button type="button" className={`${btn} text-[var(--ok)]`} onClick={() => decide(sub, 'accepted')}>{t('check.accept')}</button>
+                                      <button type="button" className={`${btn} text-[var(--danger)]`} onClick={() => decide(sub, 'rejected')}>{t('check.reject')}</button>
                                     </>
                                   ) : (
-                                    <button type="button" className={btn} onClick={() => decide(rep.file.sha256, 'open')} title={t('check.undo')}>
+                                    <button type="button" className={btn} onClick={() => decide(sub, 'open')} title={t('check.undo')}>
                                       {t(decision === 'accepted' ? 'check.accepted' : 'check.rejected')} ↺
                                     </button>
                                   ))}
@@ -492,7 +517,7 @@ function EarlyAccess({ role }: { role: 'receiver' | 'supplier' }) {
           source={`delivery_control:early_access:${role}`}
           label={t('early.label')}
           text={{ submit: t('early.submit'), thanks: t('early.thanks'), error: t('early.error') }}
-          onDone={() => trackLeadSubmitted({ surface: 'delivery_control', source: 'early_access', topic: 'delivery_control', category: 'early_access', role })}
+          lead={{ surface: 'delivery_control', topic: 'delivery_control', category: 'early_access', role }}
         />
       </div>
     </aside>
