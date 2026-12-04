@@ -239,13 +239,13 @@ export const CSS = `
     h1 span { display: block; color: var(--lc-text-2); font-weight: 600; font-size: 0.62em; line-height: 1.25; letter-spacing: -0.015em; margin-top: 10px; }
     .lead { font-size: 18px; line-height: 1.6; color: var(--lc-text-2); max-width: 640px; margin-bottom: 28px; }
     .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: var(--r-ctl); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
     .btn:hover { filter: brightness(1.1); }
     main a.btn { color: var(--lc-on-accent); }
     .alt { font-size: 15px; }
     .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
     .shot { margin: 40px 0 0; }
-    .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
     .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
     .hero + .section { margin-top: 40px; }
@@ -254,12 +254,12 @@ export const CSS = `
     .sub { font-size: 16px; color: var(--lc-text-2); margin-bottom: 28px; max-width: 720px; }
     h2 + .cols, h2 + .table-wrap, h2 + .prose, h2 + .steps, h2 + .shot, h2 + .form, h2 + .faq { margin-top: 28px; }
     .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; }
+    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); padding: 22px 24px; }
     .col h3 { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
     .col ul { list-style: none; display: grid; gap: 10px; }
     .col li { font-size: 15px; color: var(--lc-text-2); padding-left: 16px; position: relative; }
     .col li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lc-text-3); }
-    .table-wrap { border: 1px solid var(--lc-line); border-radius: 10px; overflow: hidden; background: var(--lc-panel); }
+    .table-wrap { border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; background: var(--lc-panel); }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     thead th { text-align: left; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lc-text-3); padding: 12px 18px; border-bottom: 1px solid var(--lc-line); }
     tbody th { text-align: left; font-weight: 600; color: var(--lc-text); padding: 14px 18px; vertical-align: top; width: 18%; min-width: 150px; }
@@ -276,7 +276,7 @@ export const CSS = `
     .steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--lc-accent-text); }
     .steps h3 { font-size: 16px; font-weight: 650; margin: 4px 0 6px; }
     .steps p { font-size: 15px; color: var(--lc-text-2); }
-    .faq { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-panel); }
+    .faq { border: 1px solid var(--lc-line); border-radius: var(--r-media); background: var(--lc-panel); }
     .faq div { padding: 20px 24px; }
     .faq div + div { border-top: 1px solid var(--lc-line); }
     .faq h3 { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
@@ -284,7 +284,7 @@ export const CSS = `
     .form { display: grid; gap: 16px; max-width: 720px; }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .form label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
-    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
+    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-ctl); padding: 10px 12px; min-height: 44px; width: 100%; }
     .form .btn { justify-self: start; }
     .form-note { font-size: 14px; color: var(--lc-text-3); }
     .related { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; font-size: 15px; }
@@ -294,7 +294,7 @@ export const CSS = `
     .links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 10px; }
     .links a { font-size: 14px; text-decoration: none; }
     .copy { font-size: 13px; }
-    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: 4px; }
+    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: var(--r-ctl); }
     @media (max-width: 700px) {
       .container { padding: 0 16px; }
       .hero { padding-top: 36px; }

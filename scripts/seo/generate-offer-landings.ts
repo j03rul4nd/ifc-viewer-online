@@ -53,7 +53,7 @@ export const demoHref = (o: Offer, l: Lang): string => (o === 'delivery' && LIVE
 export const ctaPricing = (o: Offer, l: Lang): string => `${pricingPath(l)}?role=${ROLE[o]}`
 export const videoSrc = (o: Offer, ext: 'webm' | 'mp4') => `${VIDEO_DIR}${VIDEO[o].id}-demo.${ext}`
 export const posterSrc = (o: Offer) => `${VIDEO_DIR}${VIDEO[o].id}-poster.jpg`
-export const stepSrc = (o: Offer, i: number) => `${VIDEO_DIR}${VIDEO[o].id}-step-${i + 1}.jpg`
+export const stepSrc = (o: Offer, i: number, light = false) => `${VIDEO_DIR}${VIDEO[o].id}-step-${i + 1}${light ? '-light' : ''}.jpg`
 export const captionsSrc = (o: Offer, l: Lang) => `${VIDEO_DIR}captions/${VIDEO[o].id}.${l}.vtt`
 
 /** Where a [text](key) link goes, in the page's language. */
@@ -124,6 +124,8 @@ ${p.video.cues.map((c) => `            <li>${esc(c)}</li>`).join('\n')}
 }
 
 function stepsSection(o: Offer, l: Lang): string {
+  // Dark capture by default; a light capture (when recorded) replaces it in light mode.
+  const img = (src: string, alt: string, cls: string) => `<img${cls} src="${src}" width="1280" height="720" alt="${esc(alt)}" loading="lazy" decoding="async" />`
   const p = page(o, l), ui = COPY[l].ui, d = DETAILS[l]
   const tabs = p.steps.items.map((s, i) => `<button type="button" role="tab" id="st-${i}" aria-controls="sp-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${esc(ui.step)} ${i + 1}</span>${esc(s.h)}</button>`).join('\n            ')
   const panels = p.steps.items.map((s, i) => {
@@ -131,7 +133,7 @@ function stepsSection(o: Offer, l: Lang): string {
     const marks = pts.map(([x, y], j) => `<span class="co" style="left:${x}%;top:${y}%" aria-hidden="true">${j + 1}</span>`).join('')
     return `<div role="tabpanel" id="sp-${i}" aria-labelledby="st-${i}"${i === 0 ? '' : ' hidden'}>
             <p>${esc(s.p)}</p>
-            <div class="cap"><img src="${stepSrc(o, i)}" width="1280" height="720" alt="${esc(s.alt)}" loading="lazy" decoding="async" />${marks}</div>
+            <div class="cap">${img(stepSrc(o, i), s.alt, '')}${existsSync(join(PUBLIC, stepSrc(o, i, true))) ? img(stepSrc(o, i, true), s.alt, ' class="lt"') : ''}${marks}</div>
             <ol class="co-list">${labels.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
           </div>`
   }).join('\n          ')
@@ -259,7 +261,7 @@ function captureSection(o: Offer, l: Lang): string {
 // One radius for controls, one for media; hairlines instead of boxed cards.
 // Colours come only from the --lc-* theme tokens (light and dark).
 const CSS = `${CORE_CSS}
-    :root { --r-ctl: 4px; --r-media: 6px; --hair: 1px solid var(--lc-line); }
+    :root { --hair: 1px solid var(--lc-line); }
     .num { font-variant-numeric: tabular-nums; }
     .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
     .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
@@ -296,6 +298,9 @@ const CSS = `${CORE_CSS}
     .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
     .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
     .cap { position: relative; }
+    .cap img.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap:has(img.lt) img:not(.lt) { display: none; } :root:not([data-theme="dark"]) .cap img.lt { display: block; } }
+    :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
     .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
     .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
     .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }

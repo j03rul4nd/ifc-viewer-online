@@ -33,7 +33,7 @@ const btn = 'h-8 px-3 rounded-[4px] border border-[var(--border-control)] text-[
 const quiet = 'h-7 px-0 text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap'
 const small = 'text-[11.5px] text-[var(--text-faint)]'
 const section = 'm-0 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]'
-const iconBtn = 'w-6 h-6 inline-flex items-center justify-center rounded-[4px] text-[12px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--bg-hover)]'
+const iconBtn = 'w-6 h-6 [@media(pointer:coarse)]:w-10 [@media(pointer:coarse)]:h-10 inline-flex items-center justify-center rounded-[4px] text-[12px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--bg-hover)]'
 // Desktop with a mouse: row tools appear on hover/focus. Touch: always visible.
 const revealOnHover = '[@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity'
 // One grid for every facet line: label 120 | operator 110 | value. Mobile: label on top, operator + value below.
@@ -383,7 +383,7 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
         {preview.state === 'running' && <span className="text-[var(--text-faint)]">{t('author.previewRunning')}</span>}
         {preview.state === 'error' && <span className="text-[var(--danger)]">{t('author.previewError')}</span>}
         {preview.result && preview.state !== 'error' && (
-          <span data-testid="ids-author-score" className="sm:ml-auto tabular-nums">{t('author.previewSummary', { pass: preview.result.passedSpecs, fail: preview.result.failedSpecs, na: preview.result.naSpecs })}</span>
+          <span data-testid="ids-author-score" className="sm:ml-auto tabular-nums">{t('author.previewSummary', { pass: preview.result.passedSpecs, count: preview.result.passedSpecs + preview.result.failedSpecs + preview.result.naSpecs })}{preview.result.naSpecs > 0 && <> · {t('author.previewNa', { count: preview.result.naSpecs })}</>}</span>
         )}
         {model && issues.length > 0 && <span>{t('author.previewBlocked')}</span>}
       </div>
@@ -450,16 +450,16 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
                   <input aria-label={t('author.specName')} value={s.name} onChange={(e) => updateSpec(i, { name: e.target.value })}
                     className="flex-1 min-w-0 h-8 px-1 rounded-[4px] bg-transparent border border-transparent text-[15px] font-semibold text-[var(--text)] outline-none hover:border-[var(--border)] focus:border-[var(--accent)]" />
                 ) : (
-                  <button type="button" onClick={() => setOpen(i)} className="flex-1 min-w-0 h-8 px-1 text-left text-[15px] font-semibold text-[var(--text)] truncate">{name}</button>
+                  <button type="button" onClick={() => setOpen(i)} title={name} className="flex-1 min-w-0 min-h-8 py-1 px-1 text-left text-[15px] leading-snug font-semibold text-[var(--text)] [overflow-wrap:anywhere]">{name}</button>
                 )}
                 {specIssues.length > 0 && <span className="text-[11.5px] text-[var(--danger)] shrink-0">{t('author.issueCount', { n: specIssues.length })}</span>}
                 {r && preview.state !== 'error' && (
                   <span className="shrink-0 text-[12px] tabular-nums whitespace-nowrap" data-testid="ids-author-spec-result"
                     title={r.status === 'na' ? undefined : t('author.counts', { pass: r.passedCount, fail: r.failedCount, total: r.applicableCount })}>
                     {r.status === 'na' ? <span className="text-[var(--text-faint)]">{t('author.na')}</span> : (<>
-                      <span className="text-[var(--ok)]">{t('author.passN', { n: r.passedCount })}</span>
+                      <span className="text-[var(--ok)]">{t('author.passN', { count: r.passedCount })}</span>
                       <span className="text-[var(--text-faint)]"> · </span>
-                      <span className={r.failedCount ? 'text-[var(--danger)]' : 'text-[var(--text-faint)]'}>{t('author.failN', { n: r.failedCount })}</span>
+                      <span className={r.failedCount ? 'text-[var(--danger)]' : 'text-[var(--text-faint)]'}>{t('author.failN', { count: r.failedCount })}</span>
                     </>)}
                   </span>
                 )}
@@ -488,7 +488,7 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
                             const cur = new Set(versions)
                             if (on) cur.delete(v); else cur.add(v)
                             updateSpec(i, { ifcVersions: IDS_IFC_VERSIONS.filter((x) => cur.has(x)) })
-                          }} className={`h-7 px-2 font-mono text-[11.5px] ${k ? 'border-l border-[var(--border-control)]' : ''} ${on ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-faint)] hover:text-[var(--text)]'}`}>{v}</button>
+                          }} className={`h-7 px-2 font-mono text-[11.5px] ${k ? 'border-l border-[var(--border-control)]' : ''} ${on ? 'bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-[var(--accent)] font-semibold shadow-[inset_0_-2px_0_var(--accent)]' : 'text-[var(--text-faint)] hover:text-[var(--text)]'}`}>{on && <span aria-hidden className="mr-1">✓</span>}{v}</button>
                         )
                       })}
                     </div>
@@ -535,14 +535,14 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
             </li>
           )
         })}
-        <li>
+        <li className="pl-3 sm:pl-4">
           <button type="button" className={quiet} onClick={() => addSpecs([blankSpec(t('author.newSpec', { n: nSpecs + 1 }))], 'blank')}>{t('author.addSpec')}</button>
         </li>
       </ol>
 
       {/* Sticky commit bar: always reachable in a long IDS. */}
       <div className="sticky bottom-0 z-20 -mx-3 px-3 py-2.5 border-t border-[var(--border)] bg-[var(--bg)] flex flex-col-reverse sm:flex-row sm:items-center gap-2">
-        <div className="min-w-0 sm:flex-1 text-[12px] text-[var(--text-dim)]">
+        <div className="min-w-0 sm:flex-1 pl-3 sm:pl-4 text-[12px] text-[var(--text-dim)]">
           <p className="m-0 font-mono text-[var(--text)] truncate">{initialName ? t('author.editing', { name: initialName }) : fileName}</p>
           <p className="m-0 tabular-nums">
             {t('author.specCount', { count: nSpecs })}

@@ -191,7 +191,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         </label>
       </div>
 
-      <fieldset className="m-0 min-w-0 p-3 rounded-md border border-[var(--border)] flex flex-col gap-2">
+      <fieldset className="m-0 min-w-0 p-0 pt-3 border-0 border-t border-[var(--border)] flex flex-col gap-2">
         <label className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text)]">
           <input type="checkbox" checked={state.useScore} onChange={(e) => set({ useScore: e.target.checked })} />
           {t('builder.score')}
@@ -210,8 +210,8 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         )}
       </fieldset>
 
-      <fieldset className="m-0 min-w-0 p-3 rounded-md border border-[var(--border)] flex flex-col gap-2">
-        <legend className="px-1 text-[13px] text-[var(--text)]">{t('builder.ids')}</legend>
+      <fieldset className="m-0 min-w-0 p-0 pt-3 border-0 border-t border-[var(--border)] flex flex-col gap-2">
+        <legend className="float-left w-full p-0 mb-2 text-[13px] text-[var(--text)]">{t('builder.ids')}</legend>
         {state.ids ? (
           <div className="flex items-center gap-2 text-[12.5px] text-[var(--text)]">
             <span className="truncate font-mono">{t('builder.idsLoaded', { name: state.ids.name })}</span>
@@ -241,13 +241,13 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         )}
       </fieldset>
 
-      <fieldset className="m-0 min-w-0 p-3 rounded-md border border-[var(--border)] flex flex-col gap-2">
+      <fieldset className="m-0 min-w-0 p-0 pt-3 border-0 border-t border-[var(--border)] flex flex-col gap-2">
         <label className="flex items-center gap-2 text-[13px] text-[var(--text)]">
           <input type="checkbox" checked={!!state.naming} onChange={(e) => set({ naming: e.target.checked ? preset() : null })} />
           {t('builder.naming')}
         </label>
         <p className="m-0 text-[12px] text-[var(--text-faint)]">{t('builder.namingHint')}</p>
-        {state.naming && <div className="min-w-0 max-w-full overflow-hidden"><NamingRuleEditor rule={state.naming} onChange={(n) => set({ naming: n })} /></div>}
+        {state.naming && <div className="min-w-0 max-w-full overflow-hidden [&>div]:pl-0"><NamingRuleEditor rule={state.naming} onChange={(n) => set({ naming: n })} /></div>}
         {state.naming && state.naming.f.length > 0 && <NamingExample rule={state.naming} />}
       </fieldset>
 
