@@ -191,7 +191,9 @@ export type DeliveryControlText = {
 const prefix = (lang?: string) => (lang ? `/${lang}` : '')
 const deliveryHref = (lang?: string) => `${SITE}/delivery/?demo=1${lang ? `&lang=${lang}` : ''}`
 const fixHref = (lang: string | undefined, rule: string) => `${SITE}${prefix(lang)}/fix/${rule}/`
-const link = ([before, text, after]: Linked, href: string): RichText => [before, { text, href }, after]
+// Empty pieces are dropped: the translation segmenter does not keep empty strings.
+const link = ([before, text, after]: Linked, href: string): RichText =>
+  [before, { text, href }, after].filter((part) => part !== '')
 
 const shot = (name: string, w: number, h: number, s: Shot): ContentBlock => ({
   type: 'image',
