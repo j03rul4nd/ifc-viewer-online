@@ -107,7 +107,9 @@
       "bcfAll": "BCF (alle)",
       "summary": "Übersicht exportieren"
     },
-    "supplierNext": "Laden Sie den Bericht herunter und senden Sie ihn mit Ihrem Modell. Der Empfänger kann prüfen, dass er nicht bearbeitet wurde."
+    "supplierNext": "Laden Sie den Bericht herunter und senden Sie ihn mit Ihrem Modell. Der Empfänger kann prüfen, dass er nicht bearbeitet wurde.",
+    "noneFound": "erforderlich, keines im Modell gefunden",
+    "dropHintSupplier": "Mehrere auf einmal. Es wird nichts hochgeladen."
   },
   "report": {
     "docTitle": "IFC-Lieferprüfung",
@@ -132,7 +134,8 @@
     "fingerprint": "Fingerabdruck des Berichts",
     "verifyNote": "Zur Kontrolle: Öffnen Sie ifcvieweronline.eu/delivery/ mit denselben Anforderungen und legen Sie diesen Bericht zusammen mit dem IFC ab. Jede Änderung am Bericht ändert seinen Fingerabdruck; jede Änderung am IFC ändert seinen SHA-256.",
     "disclaimer": "Automatische Selbstprüfung im Browser. Sie ist weder eine Freigabe durch den Empfänger noch eine offizielle Zertifizierung.",
-    "summaryTitle": "Lieferübersicht"
+    "summaryTitle": "Lieferübersicht",
+    "noneFound": "erforderlich, keines im Modell gefunden"
   },
   "early": {
     "badge": "Früher Zugang",

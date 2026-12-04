@@ -243,6 +243,8 @@ export interface ReportStrings {
   namingPass: string
   namingFail: string
   failingSpecs: string
+  /** A required spec that applies to nothing in the model. */
+  noneFound: string
   fixHeading: string
   noFixes: string
   elements: string
@@ -264,6 +266,22 @@ const fill = (s: string, vars: Record<string, string | number>): string =>
 const stateMark = (s: CheckState): string => (s === 'pass' ? '✔' : s === 'fail' ? '✘' : '…')
 
 /** Self-contained printable report (print to PDF); embeds the JSON so the receiver can re-verify it. */
+/** Printed documents live outside the app theme: fixed ink-on-paper colours. */
+const P = {
+  ink: '#111', // theme-allow-color: printed report, outside the app theme
+  paper: '#fff', // theme-allow-color: printed report, outside the app theme
+  muted: '#555', // theme-allow-color: printed report, outside the app theme
+  passBg: '#e8f7ee', // theme-allow-color: printed report, outside the app theme
+  pass: '#0b6b33', // theme-allow-color: printed report, outside the app theme
+  failBg: '#fdecec', // theme-allow-color: printed report, outside the app theme
+  fail: '#a11', // theme-allow-color: printed report, outside the app theme
+  rule: '#ddd', // theme-allow-color: printed report, outside the app theme
+  sub: '#444', // theme-allow-color: printed report, outside the app theme
+  warn: '#8a5a00', // theme-allow-color: printed report, outside the app theme
+  faint: '#666', // theme-allow-color: printed report, outside the app theme
+  hash: '#777', // theme-allow-color: printed report, outside the app theme
+}
+
 export function buildReportHtml(r: SubmissionReport, s: ReportStrings, lang = 'en'): string {
   const rows: string[] = []
   if (r.score) {
@@ -272,7 +290,7 @@ export function buildReportHtml(r: SubmissionReport, s: ReportStrings, lang = 'e
   if (r.ids) {
     const txt = r.ids.error ? s.idsError : fill(s.idsLine, { name: r.ids.name ?? 'IDS', passed: r.ids.passed, total: r.ids.total })
     const failing = r.ids.failing.length
-      ? `<div class="sub">${escapeHtml(s.failingSpecs)}<ul>${r.ids.failing.slice(0, 20).map((f) => `<li>${escapeHtml(f.name)} — ${f.failed}/${f.applicable}</li>`).join('')}</ul></div>`
+      ? `<div class="sub">${escapeHtml(s.failingSpecs)}<ul>${r.ids.failing.slice(0, 20).map((f) => `<li>${escapeHtml(f.name)} — ${f.applicable === 0 ? escapeHtml(s.noneFound) : `${f.failed}/${f.applicable}`}</li>`).join('')}</ul></div>`
       : ''
     rows.push(`<tr class="${r.ids.state}"><td>${stateMark(r.ids.state)}</td><td>${escapeHtml(txt)}${failing}</td></tr>`)
   }
@@ -291,14 +309,14 @@ export function buildReportHtml(r: SubmissionReport, s: ReportStrings, lang = 'e
   return `<!doctype html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(s.docTitle)} — ${escapeHtml(r.file.name)}</title>
 <style>
-body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;max-width:760px;margin:24px auto;padding:0 16px}
-h1{font-size:20px;margin:0 0 4px}.muted{color:#555;font-size:12.5px}.verdict{font-size:18px;font-weight:700;margin:14px 0;padding:10px 12px;border-radius:8px}
-.verdict.pass{background:#e8f7ee;color:#0b6b33}.verdict.fail{background:#fdecec;color:#a11}
-table{width:100%;border-collapse:collapse;margin:8px 0}td{border-top:1px solid #ddd;padding:7px 6px;vertical-align:top}td:first-child{width:22px;font-weight:700}
-tr.pass td:first-child{color:#0b6b33}tr.fail td:first-child{color:#a11}.sub{font-size:12.5px;color:#444}ul,ol{margin:4px 0 0 18px;padding:0}
-li.error b{color:#a11}li.warning b{color:#8a5a00}.n{color:#666;font-size:12px}h2{font-size:15px;margin:18px 0 4px}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12px;margin:8px 0}dt{color:#666}dd{margin:0;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
-footer{margin-top:20px;font-size:11.5px;color:#666;border-top:1px solid #ddd;padding-top:8px}
+body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:${P.ink};background:${P.paper};max-width:760px;margin:24px auto;padding:0 16px}
+h1{font-size:20px;margin:0 0 4px}.muted{color:${P.muted};font-size:12.5px}.verdict{font-size:18px;font-weight:700;margin:14px 0;padding:10px 12px;border-radius:8px}
+.verdict.pass{background:${P.passBg};color:${P.pass}}.verdict.fail{background:${P.failBg};color:${P.fail}}
+table{width:100%;border-collapse:collapse;margin:8px 0}td{border-top:1px solid ${P.rule};padding:7px 6px;vertical-align:top}td:first-child{width:22px;font-weight:700}
+tr.pass td:first-child{color:${P.pass}}tr.fail td:first-child{color:${P.fail}}.sub{font-size:12.5px;color:${P.sub}}ul,ol{margin:4px 0 0 18px;padding:0}
+li.error b{color:${P.fail}}li.warning b{color:${P.warn}}.n{color:${P.faint};font-size:12px}h2{font-size:15px;margin:18px 0 4px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;font-size:12px;margin:8px 0}dt{color:${P.faint}}dd{margin:0;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+footer{margin-top:20px;font-size:11.5px;color:${P.faint};border-top:1px solid ${P.rule};padding-top:8px}
 </style></head><body>
 <h1>${escapeHtml(r.package.title)}</h1>
 <div class="muted">${escapeHtml(s.docTitle)}${r.package.issuer ? ` · ${escapeHtml(fill(s.from, { issuer: r.package.issuer }))}` : ''}</div>
@@ -335,9 +353,9 @@ export function buildSummaryHtml(rows: SummaryRow[], s: SummaryStrings, lang = '
     + `<td>${r.naming ? (r.naming.state === 'pass' ? '✔' : '✘') : '—'}</td>`
     + `<td>${escapeHtml(s.decisions[decision])}</td></tr>`).join('')
   return `<!doctype html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><title>${escapeHtml(s.title)}</title>
-<style>body{font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:24px}h1{font-size:18px;margin:0}p{margin:4px 0 12px;color:#444}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #ddd;padding:6px}th{font-size:12px;color:#555}
-tr.pass .v{color:#0b6b33;font-weight:600}tr.fail .v{color:#a11;font-weight:600}.h{font:11px ui-monospace,Consolas,monospace;color:#777}footer{margin-top:14px;font-size:11px;color:#666}</style></head><body>
+<style>body{font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:${P.ink};margin:24px}h1{font-size:18px;margin:0}p{margin:4px 0 12px;color:${P.sub}}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid ${P.rule};padding:6px}th{font-size:12px;color:${P.muted}}
+tr.pass .v{color:${P.pass};font-weight:600}tr.fail .v{color:${P.fail};font-weight:600}.h{font:11px ui-monospace,Consolas,monospace;color:${P.hash}}footer{margin-top:14px;font-size:11px;color:${P.faint}}</style></head><body>
 <h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(s.packageLine)} · ${escapeHtml(s.counts)}</p>
 <table><thead><tr>${s.cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
 <footer>${escapeHtml(s.disclaimer)}</footer></body></html>`

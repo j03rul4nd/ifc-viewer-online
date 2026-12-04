@@ -107,7 +107,9 @@
       "bcfAll": "BCF (tutti)",
       "summary": "Esporta il riepilogo"
     },
-    "supplierNext": "Scarica il report e invialo con il tuo modello. Il destinatario può verificare che non sia stato modificato."
+    "supplierNext": "Scarica il report e invialo con il tuo modello. Il destinatario può verificare che non sia stato modificato.",
+    "noneFound": "obbligatorio, nessuno trovato nel modello",
+    "dropHintSupplier": "Più file insieme. Non viene caricato nulla."
   },
   "report": {
     "docTitle": "Verifica di consegna IFC",
@@ -132,7 +134,8 @@
     "fingerprint": "Impronta del report",
     "verifyNote": "Per verificarlo: apri ifcvieweronline.eu/delivery/ con gli stessi requisiti e trascina questo report insieme all'IFC. Qualsiasi modifica al report cambia la sua impronta; qualsiasi modifica all'IFC cambia il suo SHA-256.",
     "disclaimer": "Autoverifica automatica eseguita nel browser. Non è un'approvazione del destinatario né una certificazione ufficiale.",
-    "summaryTitle": "Riepilogo delle consegne"
+    "summaryTitle": "Riepilogo delle consegne",
+    "noneFound": "obbligatorio, nessuno trovato nel modello"
   },
   "early": {
     "badge": "Accesso anticipato",

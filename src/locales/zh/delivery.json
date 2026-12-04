@@ -107,7 +107,9 @@
       "bcfAll": "BCF（全部）",
       "summary": "导出汇总"
     },
-    "supplierNext": "下载报告并与模型一起发送。接收方可以检查它没有被修改。"
+    "supplierNext": "下载报告并与模型一起发送。接收方可以检查它没有被修改。",
+    "noneFound": "必需，但模型中未找到",
+    "dropHintSupplier": "可一次多个。不会上传任何内容。"
   },
   "report": {
     "docTitle": "IFC 交付检查",
@@ -132,7 +134,8 @@
     "fingerprint": "报告指纹",
     "verifyNote": "验证方法：用相同的要求打开 ifcvieweronline.eu/delivery/，把此报告和 IFC 一起拖入。对报告的任何修改都会改变其指纹；对 IFC 的任何修改都会改变其 SHA-256。",
     "disclaimer": "在浏览器中运行的自动自检。它不是接收方的批准，也不是官方认证。",
-    "summaryTitle": "交付汇总"
+    "summaryTitle": "交付汇总",
+    "noneFound": "必需，但模型中未找到"
   },
   "early": {
     "badge": "抢先体验",

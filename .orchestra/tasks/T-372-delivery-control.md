@@ -48,3 +48,10 @@ Supplier mode = opened from a `#r=` link: package locked, no tabs, "download the
 - Hosted, server-signed certificate per submission (existing dark certify backend) — shown as early access only.
 - IfcProject status/revision cross-check (`n.pj`) is evaluated on the file name only in /delivery/ (headless, no IfcProject read yet).
 - Not in the sitemap yet (SEO epic decides).
+
+## Verification (2026-12-04)
+
+- `tsc -b` 0; `npm run build` OK (writes `dist/delivery/index.html`).
+- vitest: new `src/lib/delivery/delivery.test.ts` + `src/locales/delivery-parity.test.ts` green; full suite has 12 failures, all pre-existing in `scripts/` (blender, shopify, seo sitemap/landing-chrome/blog-images, modal-migration, viewport-lane, colour-guard for other files). None touch delivery files.
+- Browser-tested on the production build (`vite preview`): the demo checks 4 repo models (poblenou A/S/M + HelloWorld): 1 meets, 2 fail the "has walls" IDS, 1 fails ISO naming. The subcontractor link opens supplier mode and checks `hotel-vela/BCN-IVO-ZZ-XX-M3-M-0002.ifc`. A re-dropped HTML report shows "Report not edited · Same file as the report"; an edited JSON shows "Report edited after the check". Mobile 375 px OK. Shots in `T-372-shots/`.
+- The sample models are clean, so they all score 100 on the `quality` profile and the demo's fix list reads "No rule found problems". A model with rule issues shows the localised fix hints.

@@ -107,7 +107,9 @@
       "bcfAll": "BCF (tous)",
       "summary": "Exporter le récapitulatif"
     },
-    "supplierNext": "Téléchargez le rapport et envoyez-le avec votre modèle. Le destinataire peut vérifier qu'il n'a pas été modifié."
+    "supplierNext": "Téléchargez le rapport et envoyez-le avec votre modèle. Le destinataire peut vérifier qu'il n'a pas été modifié.",
+    "noneFound": "obligatoire, aucun trouvé dans le modèle",
+    "dropHintSupplier": "Plusieurs à la fois. Rien n'est envoyé."
   },
   "report": {
     "docTitle": "Vérification de livraison IFC",
@@ -132,7 +134,8 @@
     "fingerprint": "Empreinte du rapport",
     "verifyNote": "Pour vérifier : ouvrez ifcvieweronline.eu/delivery/ avec les mêmes exigences et déposez ce rapport avec l'IFC. Toute modification du rapport change son empreinte ; toute modification de l'IFC change son SHA-256.",
     "disclaimer": "Auto-vérification automatique faite dans le navigateur. Ce n'est ni une approbation du destinataire ni une certification officielle.",
-    "summaryTitle": "Récapitulatif des livraisons"
+    "summaryTitle": "Récapitulatif des livraisons",
+    "noneFound": "obligatoire, aucun trouvé dans le modèle"
   },
   "early": {
     "badge": "Accès anticipé",

@@ -107,7 +107,9 @@
       "bcfAll": "BCF (all)",
       "summary": "Export summary"
     },
-    "supplierNext": "Download the report and send it with your model. The receiver can check it was not edited."
+    "supplierNext": "Download the report and send it with your model. The receiver can check it was not edited.",
+    "noneFound": "required, none found in the model",
+    "dropHintSupplier": "Several at once. Nothing is uploaded."
   },
   "report": {
     "docTitle": "IFC delivery check",
@@ -132,7 +134,8 @@
     "fingerprint": "Report fingerprint",
     "verifyNote": "To verify: open ifcvieweronline.eu/delivery/ with the same requirements and drop this report together with the IFC. Any edit to the report changes its fingerprint; any change to the IFC changes its SHA-256.",
     "disclaimer": "Automatic self-check run in the browser. It is not an approval by the receiver and not an official certification.",
-    "summaryTitle": "Delivery summary"
+    "summaryTitle": "Delivery summary",
+    "noneFound": "required, none found in the model"
   },
   "early": {
     "badge": "Early access",

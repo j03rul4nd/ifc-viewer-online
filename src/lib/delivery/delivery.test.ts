@@ -141,7 +141,7 @@ describe('submission check results', () => {
     const strings: ReportStrings = {
       docTitle: 'Delivery check', from: 'Requested by {issuer}', verdictPass: 'Meets', verdictFail: 'Does not meet',
       requirement: 'R', result: 'Res', scoreLine: 'Health Score {value} (min {min})', idsLine: '{name}: {passed}/{total}',
-      idsError: 'IDS could not run', namingLine: 'Name {name}', namingPass: 'ok', namingFail: 'ko', failingSpecs: 'Failing',
+      idsError: 'IDS could not run', namingLine: 'Name {name}', namingPass: 'ok', namingFail: 'ko', failingSpecs: 'Failing', noneFound: 'none found',
       fixHeading: 'Fix', noFixes: 'None', elements: '{count} elements', file: 'File', fileHash: 'SHA-256', checked: 'Checked',
       fingerprint: 'Fingerprint', verifyNote: 'v', disclaimer: 'd', namingIssues: [], fixText: {},
     }

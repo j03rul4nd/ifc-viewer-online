@@ -212,7 +212,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
 
       {!payload && <p className="m-0 text-[12.5px] text-[var(--text-faint)]">{t('builder.needTitle')}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={!payload} onClick={onCheck} className="h-9 px-4 rounded-md bg-[var(--accent)] text-white text-[13px] font-medium disabled:opacity-40 hover:brightness-110">
+        <button type="button" disabled={!payload} onClick={onCheck} className="h-9 px-4 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-medium disabled:opacity-40 hover:brightness-110">
           {t('builder.checkNow')}
         </button>
         <button type="button" disabled={!payload || busy} onClick={() => void copyLink()} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--accent)]">

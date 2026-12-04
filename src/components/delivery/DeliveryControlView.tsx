@@ -22,6 +22,7 @@ import { getRuleRemediation } from '../../i18n/rule-remediation'
 import type { IdsResult } from '../../lib/ids/ids-types'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
+import { sha256Hex } from '../../lib/certify/canonical'
 import { trackLeadSubmitted, trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
 import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
@@ -123,9 +124,11 @@ export default function DeliveryControlView() {
       if (isIfc(f.name)) {
         ifcs.push({ key: `${f.name}:${f.size}:${f.lastModified}:${Math.random()}`, name: f.name, status: 'queued', file: f })
       } else if (isReportFile(f.name)) {
-        const r = parseReportText(await f.text())
+        const text = await f.text()
+        const r = parseReportText(text)
         if (!r) { toast(t('check.notIfc', { name: f.name }), 'error'); continue }
-        reports.push({ key: `report:${r.fingerprint}`, name: r.file.name, status: 'done', report: r, fromReport: true, integrity: await verifyReport(r) })
+        // Keyed by the file's own bytes: an edited copy keeps the original's fingerprint field.
+        reports.push({ key: `report:${await sha256Hex(text)}`, name: r.file.name, status: 'done', report: r, fromReport: true, integrity: await verifyReport(r) })
       } else {
         toast(t('check.notIfc', { name: f.name }), 'error')
       }
@@ -133,7 +136,8 @@ export default function DeliveryControlView() {
     batchSize.current = ifcs.length || batchSize.current
     setRows((prev) => {
       const known = new Set(prev.map((r) => r.key))
-      return [...prev, ...reports.filter((r) => !known.has(r.key)), ...ifcs]
+      const fresh = reports.filter((r) => !known.has(r.key) && (known.add(r.key), true))
+      return [...prev, ...fresh, ...ifcs]
     })
   }, [t])
 
@@ -201,7 +205,7 @@ export default function DeliveryControlView() {
     ])
     delete naming.st
     delete naming.rv
-    setBuilder({ title: 'Poblenou · coordination stage 2', issuer: 'Demo contractor', useScore: true, minScore: 70, profile: 'basic', ids: { xml: ex.xml, name: ex.fileName }, naming })
+    setBuilder({ title: 'Poblenou · coordination stage 2', issuer: 'Demo contractor', useScore: true, minScore: 80, profile: 'quality', ids: { xml: ex.xml, name: ex.fileName }, naming })
     setTab('check')
     void Promise.all(DEMO_FILES.map(async (url) => {
       const res = await fetch(url)
@@ -219,7 +223,7 @@ export default function DeliveryControlView() {
       docTitle: k('docTitle'), from: k('from'), verdictPass: k('verdictPass'), verdictFail: k('verdictFail'),
       requirement: k('requirement'), result: k('result'), scoreLine: k('scoreLine'), idsLine: k('idsLine'),
       idsError: k('idsError'), namingLine: k('namingLine'), namingPass: k('namingPass'), namingFail: k('namingFail'),
-      failingSpecs: k('failingSpecs'), fixHeading: k('fixHeading'), noFixes: k('noFixes'), elements: k('elements'),
+      failingSpecs: k('failingSpecs'), noneFound: k('noneFound'), fixHeading: k('fixHeading'), noFixes: k('noFixes'), elements: k('elements'),
       file: k('file'), fileHash: k('fileHash'), checked: k('checked'), fingerprint: k('fingerprint'),
       verifyNote: k('verifyNote'), disclaimer: k('disclaimer'),
       namingIssues: (r.naming?.issues ?? []).map((i) => issueText(ti, i)),
@@ -333,8 +337,8 @@ export default function DeliveryControlView() {
                   className={`flex flex-col items-center justify-center gap-2 px-4 py-7 rounded-xl border-2 border-dashed text-center transition-colors ${dragging ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border-strong)]'}`}
                 >
                   <p className="m-0 text-[14px] font-medium">{t('check.drop')}</p>
-                  <p className="m-0 max-w-[560px] text-[12px] text-[var(--text-faint)]">{t('check.dropHint')}</p>
-                  <button type="button" onClick={() => fileInput.current?.click()} className="mt-1 h-9 px-4 rounded-md bg-[var(--accent)] text-white text-[13px] font-medium hover:brightness-110">{t('check.choose')}</button>
+                  <p className="m-0 max-w-[560px] text-[12px] text-[var(--text-faint)]">{t(role === 'supplier' ? 'check.dropHintSupplier' : 'check.dropHint')}</p>
+                  <button type="button" onClick={() => fileInput.current?.click()} className="mt-1 h-9 px-4 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-medium hover:brightness-110">{t('check.choose')}</button>
                   <input ref={fileInput} type="file" multiple accept=".ifc,.html,.htm,.json" className="hidden"
                     onChange={(e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; void enqueue(fs) }} />
                 </div>
@@ -363,7 +367,7 @@ export default function DeliveryControlView() {
                       return (
                         <li key={r.key} className="rounded-lg border border-[var(--border)] bg-[var(--surface)]">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
-                            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${!rep ? 'bg-[var(--text-faint)]' : rep.verdict === 'pass' ? 'bg-emerald-500' : 'bg-red-500'}`} aria-hidden />
+                            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${!rep ? 'bg-[var(--text-faint)]' : rep.verdict === 'pass' ? 'bg-[var(--ok)]' : 'bg-[var(--danger)]'}`} aria-hidden />
                             <div className="min-w-0 flex-1 basis-[220px]">
                               <p className="m-0 truncate font-mono text-[12.5px]" title={r.name}>{r.name}</p>
                               <p className="m-0 text-[11.5px] text-[var(--text-faint)]">
@@ -373,17 +377,17 @@ export default function DeliveryControlView() {
                                 {rep && (
                                   <>
                                     {shortHash(rep.file.sha256)}
-                                    {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-emerald-400' : 'text-red-400'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
+                                    {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
                                     {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}
-                                    {otherPkg && <> · <span className="text-amber-400">{t('check.otherPackage', { title: rep.package.title })}</span></>}
+                                    {otherPkg && <> · <span className="text-[var(--warn)]">{t('check.otherPackage', { title: rep.package.title })}</span></>}
                                   </>
                                 )}
                               </p>
                             </div>
                             {rep && (
                               <>
-                                <span className={`text-[12.5px] font-semibold ${rep.verdict === 'pass' ? 'text-emerald-400' : 'text-red-400'}`}>{t(rep.verdict === 'pass' ? 'check.pass' : 'check.fail')}</span>
-                                <span className="hidden sm:flex gap-3 text-[12px] text-[var(--text-dim)]">
+                                <span className={`text-[12.5px] font-semibold ${rep.verdict === 'pass' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}`}>{t(rep.verdict === 'pass' ? 'check.pass' : 'check.fail')}</span>
+                                <span className="flex gap-3 text-[12px] text-[var(--text-dim)]">
                                   {rep.score && <span title={t('check.col.score')}>HS {rep.score.value ?? '—'}/{rep.score.min}</span>}
                                   {rep.ids && <span title={t('check.col.ids')}>IDS {rep.ids.passed}/{rep.ids.total}</span>}
                                   {rep.naming && <span title={t('check.col.naming')}>{rep.naming.state === 'pass' ? '✔' : '✘'} {t('check.col.naming')}</span>}
@@ -391,8 +395,8 @@ export default function DeliveryControlView() {
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {role === 'receiver' && (decision === 'open' ? (
                                     <>
-                                      <button type="button" className={`${btn} text-emerald-400`} onClick={() => decide(rep.file.sha256, 'accepted')}>{t('check.accept')}</button>
-                                      <button type="button" className={`${btn} text-red-400`} onClick={() => decide(rep.file.sha256, 'rejected')}>{t('check.reject')}</button>
+                                      <button type="button" className={`${btn} text-[var(--ok)]`} onClick={() => decide(rep.file.sha256, 'accepted')}>{t('check.accept')}</button>
+                                      <button type="button" className={`${btn} text-[var(--danger)]`} onClick={() => decide(rep.file.sha256, 'rejected')}>{t('check.reject')}</button>
                                     </>
                                   ) : (
                                     <button type="button" className={btn} onClick={() => decide(rep.file.sha256, 'open')} title={t('check.undo')}>
@@ -414,7 +418,7 @@ export default function DeliveryControlView() {
                                     {rep.ids.failing.length > 0 && (
                                       <ul className="m-0 mt-1 pl-4 text-[12px] text-[var(--text-faint)]">
                                         <li className="list-none -ml-4">{t('check.failingSpecs')}</li>
-                                        {rep.ids.failing.slice(0, 10).map((f, k) => <li key={k}>{f.name} — {f.failed}/{f.applicable}</li>)}
+                                        {rep.ids.failing.slice(0, 10).map((f, k) => <li key={k}>{f.name} — {f.applicable === 0 ? t('check.noneFound') : `${f.failed}/${f.applicable}`}</li>)}
                                       </ul>
                                     )}
                                   </div>
@@ -436,7 +440,7 @@ export default function DeliveryControlView() {
                                   <ol className="m-0 pl-5 flex flex-col gap-1.5">
                                     {rep.fixes.map((f) => (
                                       <li key={f.ruleId}>
-                                        <span className={f.severity === 'error' ? 'text-red-400 font-medium' : 'text-amber-400 font-medium'}>{getRuleLabel(f.ruleId, lang)}</span>
+                                        <span className={f.severity === 'error' ? 'text-[var(--danger)] font-medium' : 'text-[var(--warn)] font-medium'}>{getRuleLabel(f.ruleId, lang)}</span>
                                         <span className="text-[var(--text-faint)]"> · {t('check.elements', { count: f.count })}</span>
                                         {getRuleRemediation(f.ruleId, lang)?.summary && <p className="m-0 text-[12px] text-[var(--text-dim)]">{getRuleRemediation(f.ruleId, lang)!.summary}</p>}
                                       </li>
