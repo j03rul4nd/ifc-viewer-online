@@ -308,6 +308,14 @@
       "integer": "Ganzzahl"
     },
     "moveUp": "{{name}} nach oben",
-    "moveDown": "{{name}} nach unten"
+    "moveDown": "{{name}} nach unten",
+    "more": "Mehr",
+    "sources": "Weitere Quellen",
+    "actions": "Aktionen für {{name}}",
+    "passN": "{{n}} bestanden",
+    "failN": "{{n}} fehlgeschlagen",
+    "unsaved": "ungespeicherte Änderungen",
+    "specCount_one": "{{count}} Spezifikation",
+    "specCount_other": "{{count}} Spezifikationen"
   }
 }

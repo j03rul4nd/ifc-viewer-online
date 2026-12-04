@@ -308,6 +308,14 @@
       "integer": "Entier"
     },
     "moveUp": "Monter {{name}}",
-    "moveDown": "Descendre {{name}}"
+    "moveDown": "Descendre {{name}}",
+    "more": "Plus",
+    "sources": "Autres sources",
+    "actions": "Actions pour {{name}}",
+    "passN": "{{n}} conformes",
+    "failN": "{{n}} en échec",
+    "unsaved": "modifications non enregistrées",
+    "specCount_one": "{{count}} spécification",
+    "specCount_other": "{{count}} spécifications"
   }
 }

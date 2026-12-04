@@ -308,6 +308,14 @@
       "integer": "Enter"
     },
     "moveUp": "Puja {{name}}",
-    "moveDown": "Baixa {{name}}"
+    "moveDown": "Baixa {{name}}",
+    "more": "Més",
+    "sources": "Altres fonts",
+    "actions": "Accions de {{name}}",
+    "passN": "{{n}} compleixen",
+    "failN": "{{n}} fallen",
+    "unsaved": "canvis sense desar",
+    "specCount_one": "{{count}} especificació",
+    "specCount_other": "{{count}} especificacions"
   }
 }

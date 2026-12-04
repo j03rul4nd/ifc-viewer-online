@@ -308,6 +308,14 @@
       "integer": "Intero"
     },
     "moveUp": "Sposta su {{name}}",
-    "moveDown": "Sposta giù {{name}}"
+    "moveDown": "Sposta giù {{name}}",
+    "more": "Altro",
+    "sources": "Altre fonti",
+    "actions": "Azioni per {{name}}",
+    "passN": "{{n}} superati",
+    "failN": "{{n}} non superati",
+    "unsaved": "modifiche non salvate",
+    "specCount_one": "{{count}} specifica",
+    "specCount_other": "{{count}} specifiche"
   }
 }

@@ -308,6 +308,14 @@
       "integer": "จำนวนเต็ม"
     },
     "moveUp": "เลื่อน {{name}} ขึ้น",
-    "moveDown": "เลื่อน {{name}} ลง"
+    "moveDown": "เลื่อน {{name}} ลง",
+    "more": "เพิ่มเติม",
+    "sources": "แหล่งอื่น",
+    "actions": "การทำงานสำหรับ {{name}}",
+    "passN": "ผ่าน {{n}}",
+    "failN": "ไม่ผ่าน {{n}}",
+    "unsaved": "มีการเปลี่ยนแปลงที่ยังไม่บันทึก",
+    "specCount_other": "{{count}} ข้อกำหนด",
+    "specCount_one": "{{count}} ข้อกำหนด"
   }
 }

@@ -308,6 +308,14 @@
       "integer": "整数"
     },
     "moveUp": "上移 {{name}}",
-    "moveDown": "下移 {{name}}"
+    "moveDown": "下移 {{name}}",
+    "more": "更多",
+    "sources": "其他来源",
+    "actions": "{{name}} 的操作",
+    "passN": "通过 {{n}}",
+    "failN": "未通过 {{n}}",
+    "unsaved": "有未保存的更改",
+    "specCount_other": "{{count}} 条规范",
+    "specCount_one": "{{count}} 条规范"
   }
 }
