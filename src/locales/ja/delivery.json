@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. 要件",
-    "check": "2. 提出物をチェック"
+    "check": "2. 提出物をチェック",
+    "requirementsShort": "要件",
+    "submissionsShort": "提出物"
   },
   "supplier": {
     "label": "{{issuer}} からの要件",
@@ -53,7 +55,11 @@
     "summaryIds": "IDS {{name}} を満たす",
     "summaryNaming": "{{fields}} 個のフィールドを「{{sep}}」で区切ったファイル名",
     "idsWrite": "要件を作成",
-    "idsEdit": "要件を編集"
+    "idsEdit": "要件を編集",
+    "edit": "編集",
+    "namingShort": "{{fields}} 項目、「{{sep}}」",
+    "namingExample": "例",
+    "minScoreShort": "最低スコア"
   },
   "check": {
     "noPackage": "先に要件を決めるか、パッケージファイルを開いてください。",
@@ -112,7 +118,11 @@
     "supplierNext": "レポートをダウンロードし、モデルと一緒に送ってください。受領側は編集されていないことを確認できます。",
     "noneFound": "必須ですが、モデル内に見つかりません",
     "dropHintSupplier": "複数まとめて可。何もアップロードされません。",
-    "retry": "再試行"
+    "retry": "再試行",
+    "progress": "{{total}} 件中 {{done}} 件確認済み",
+    "queuedCount": "{{count}} 件待機中",
+    "dropStrip": ".ifc ファイル、または編集されていないか確認するレポート (.html/.json) をドロップ",
+    "dropStripSupplier": ".ifc ファイルをドロップしてください。何もアップロードされません。"
   },
   "report": {
     "docTitle": "IFC 納品チェック",

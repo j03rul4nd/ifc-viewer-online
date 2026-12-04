@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. Requirements",
-    "check": "2. Check submissions"
+    "check": "2. Check submissions",
+    "requirementsShort": "Requirements",
+    "submissionsShort": "Submissions"
   },
   "supplier": {
     "label": "Requirements from {{issuer}}",
@@ -53,7 +55,11 @@
     "summaryIds": "Pass the IDS {{name}}",
     "summaryNaming": "File name following {{fields}} fields, separated by \"{{sep}}\"",
     "idsWrite": "Write requirements",
-    "idsEdit": "Edit requirements"
+    "idsEdit": "Edit requirements",
+    "edit": "Edit",
+    "namingShort": "{{fields}} fields, \"{{sep}}\"",
+    "namingExample": "Example",
+    "minScoreShort": "Min. score"
   },
   "check": {
     "noPackage": "Set the requirements first, or open a package file.",
@@ -112,7 +118,11 @@
     "supplierNext": "Download the report and send it with your model. The receiver can check it was not edited.",
     "noneFound": "required, none found in the model",
     "dropHintSupplier": "Several at once. Nothing is uploaded.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "progress": "{{done}} of {{total}} checked",
+    "queuedCount": "{{count}} queued",
+    "dropStrip": "Drop .ifc files, or a report (.html/.json) to verify it was not edited",
+    "dropStripSupplier": "Drop your .ifc files. Nothing is uploaded."
   },
   "report": {
     "docTitle": "IFC delivery check",

@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. ข้อกำหนด",
-    "check": "2. ตรวจงานที่ส่ง"
+    "check": "2. ตรวจงานที่ส่ง",
+    "requirementsShort": "ข้อกำหนด",
+    "submissionsShort": "งานที่ส่ง"
   },
   "supplier": {
     "label": "ข้อกำหนดจาก {{issuer}}",
@@ -53,7 +55,11 @@
     "summaryIds": "ผ่าน IDS {{name}}",
     "summaryNaming": "ชื่อไฟล์มี {{fields}} ฟิลด์ คั่นด้วย \"{{sep}}\"",
     "idsWrite": "เขียนข้อกำหนด",
-    "idsEdit": "แก้ไขข้อกำหนด"
+    "idsEdit": "แก้ไขข้อกำหนด",
+    "edit": "แก้ไข",
+    "namingShort": "{{fields}} ฟิลด์, \"{{sep}}\"",
+    "namingExample": "ตัวอย่าง",
+    "minScoreShort": "คะแนนขั้นต่ำ"
   },
   "check": {
     "noPackage": "กำหนดข้อกำหนดก่อน หรือเปิดไฟล์ชุดข้อกำหนด",
@@ -112,7 +118,11 @@
     "supplierNext": "ดาวน์โหลดรายงานแล้วส่งพร้อมโมเดลของคุณ ผู้รับตรวจได้ว่ารายงานไม่ถูกแก้ไข",
     "noneFound": "จำเป็น แต่ไม่พบในโมเดล",
     "dropHintSupplier": "วางได้หลายไฟล์พร้อมกัน ไม่มีการอัปโหลดใดๆ",
-    "retry": "ลองอีกครั้ง"
+    "retry": "ลองอีกครั้ง",
+    "progress": "ตรวจแล้ว {{done}} จาก {{total}}",
+    "queuedCount": "รอคิว {{count}}",
+    "dropStrip": "วางไฟล์ .ifc หรือรายงาน (.html/.json) เพื่อตรวจว่าไม่ได้ถูกแก้ไข",
+    "dropStripSupplier": "วางไฟล์ .ifc ของคุณ ไม่มีการอัปโหลดใดๆ"
   },
   "report": {
     "docTitle": "การตรวจการส่งมอบ IFC",

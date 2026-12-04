@@ -28,7 +28,7 @@ import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 import { LocaleSuggestion } from '../LocaleSuggestion'
-import PackageBuilder, { PackageSummary, payloadFromState, stateFromPayload, type BuilderState } from './PackageBuilder'
+import PackageBuilder, { PackageSummary, payloadFromState, requirementCount, stateFromPayload, type BuilderState } from './PackageBuilder'
 import { downloadText, printHtml, stemOf } from './download'
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from '../../theme'
@@ -99,7 +99,8 @@ export default function DeliveryControlView() {
 
   const isDemo = useMemo(() => new URLSearchParams(window.location.search).get('demo') === '1', [])
   const [role, setRole] = useState<'receiver' | 'supplier'>('receiver')
-  const [tab, setTab] = useState<'requirements' | 'check'>('requirements')
+  // The demo opens on the check and stays there; only a click opens the requirements.
+  const [tab, setTab] = useState<'requirements' | 'check'>(() => (isDemo ? 'check' : 'requirements'))
   const [builder, setBuilder] = useState<BuilderState>(EMPTY_STATE)
   const [source, setSource] = useState<'builder' | 'imported_ids' | 'imported_package'>('builder')
   const [locked, setLocked] = useState<RequirementsPayload | null>(null)
@@ -109,6 +110,8 @@ export default function DeliveryControlView() {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({})
   const [open, setOpen] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
+  /** Demo models still downloading: counted in the totals before they are queued. */
+  const [demoPending, setDemoPending] = useState(0)
   const abortRef = useRef<AbortController | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const batchSize = useRef(0)
@@ -195,6 +198,7 @@ export default function DeliveryControlView() {
 
   const stop = (): void => {
     abortRef.current?.abort()
+    setDemoPending(0)
     setRows((prev) => prev.filter((r) => r.status !== 'queued' && r.status !== 'running'))
   }
 
@@ -228,7 +232,7 @@ export default function DeliveryControlView() {
     delete naming.st
     delete naming.rv
     setBuilder({ title: 'Poblenou · coordination stage 2', issuer: 'Demo contractor', useScore: true, minScore: 80, profile: 'quality', ids: { xml: ex.xml, name: ex.fileName }, naming })
-    setTab('check')
+    setDemoPending(DEMO_FILES.length)
     // One model at a time, each with a retry, queued as soon as it arrives: a
     // file that will not download is reported and skipped, never the whole demo.
     void (async () => {
@@ -236,8 +240,11 @@ export default function DeliveryControlView() {
         const name = url.split('/').pop()!
         try {
           const file = await fetchDemoFile(url, name)
+          // Same tick as enqueue's setRows: the total never flickers.
+          setDemoPending((n) => Math.max(0, n - 1))
           await enqueue([file])
         } catch {
+          setDemoPending((n) => Math.max(0, n - 1))
           toast(t('check.failedFile', { name }), 'error')
         }
       }
@@ -298,8 +305,9 @@ export default function DeliveryControlView() {
   }, lang)
 
   // ── Render ──────────────────────────────────────────────────────────────────
-  const btn = 'h-8 px-2.5 rounded-md border border-[var(--border-control)] text-[12px] text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-40'
-  const tabBtn = (id: 'requirements' | 'check') => `h-9 px-3 rounded-md text-[13px] font-medium ${tab === id ? 'bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border-strong)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`
+  const btn = 'h-8 px-2.5 rounded-md border border-[var(--border-control)] text-[12px] text-[var(--text)] hover:border-[var(--text-faint)] disabled:opacity-40'
+  const link = 'p-0 text-[12.5px] text-[var(--text-dim)] underline-offset-2 hover:underline hover:text-[var(--text)]'
+  const tabBtn = (id: 'requirements' | 'check') => `-mb-px h-10 px-0.5 border-b-2 text-[13px] tabular-nums ${tab === id ? 'border-[var(--text)] text-[var(--text)] font-medium' : 'border-transparent text-[var(--text-dim)] hover:text-[var(--text)]'}`
 
   const onDrop = (e: React.DragEvent): void => {
     e.preventDefault()
@@ -307,14 +315,42 @@ export default function DeliveryControlView() {
     void enqueue([...e.dataTransfer.files])
   }
 
+  // Counts in the list header and the tab: queued files count from the start.
+  const unfinished = rows.filter((r) => r.status === 'queued' || r.status === 'running').length + demoPending
+  const totalCount = rows.length + demoPending
+  const progressLine = unfinished > 0
+    ? `${t('check.progress', { done: done.length, total: totalCount })} · ${t('check.queuedCount', { count: unfinished })}`
+    : t('check.summary', { pass: passCount, total: done.length })
+
+  /** One line that says why a submission fails, with numbers from the check. */
+  const verdictText = (rep: SubmissionReport): string => {
+    if (rep.verdict === 'pass') return t('check.pass')
+    let why = ''
+    if (rep.score && rep.score.state !== 'pass') why = `${t('check.col.score')} ${rep.score.value ?? '—'} < ${rep.score.min}`
+    else if (rep.ids && rep.ids.state !== 'pass') {
+      const f = rep.ids.failing[0]
+      why = rep.ids.error ? t('check.idsError') : f ? `IDS: ${f.name} (${f.applicable === 0 ? t('check.noneFound') : `${f.failed}/${f.applicable}`})` : `IDS ${rep.ids.passed}/${rep.ids.total}`
+    } else if (rep.naming && rep.naming.state !== 'pass' && rep.naming.issues[0]) why = `${t('check.col.naming')}: ${issueText(ti, rep.naming.issues[0])}`
+    return why ? `${t('check.fail')} · ${why}` : t('check.fail')
+  }
+
+  // Desktop: File · Score · IDS · Name · Verdict · actions. Phone: file on top, the three numbers, then the verdict.
+  const grid = 'grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1.4fr)_96px_52px_48px_minmax(0,2fr)_196px] sm:items-center'
+  const num = 'flex items-baseline justify-between sm:justify-end tabular-nums text-[12.5px] sm:text-[13px]'
+  const mLabel = 'sm:hidden mr-1 whitespace-nowrap text-[11px] text-[var(--text-faint)]'
+
   return (
     <div className="min-h-full bg-[var(--bg)] text-[var(--text)]">
       <main className="mx-auto w-full max-w-[1040px] px-4 py-6 sm:py-10 flex flex-col gap-6">
-        <LocaleSuggestion mode="switch" className="-mb-3 flex items-center gap-3 text-[13px] text-[var(--text-dim)]" />
         <header className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-3">
-            <p className="m-0 text-[12px] uppercase tracking-wide text-[var(--accent)]">{t('header.eyebrow')}</p>
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <nav aria-label="Breadcrumb" className="text-[12.5px] text-[var(--text-dim)]">
+              <a href="/" className="hover:text-[var(--text)]">IFC Viewer</a>
+              <span className="mx-1.5 text-[var(--text-faint)]" aria-hidden>/</span>
+              <span className="text-[var(--text)]" aria-current="page">{t('header.eyebrow')}</span>
+            </nav>
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+              <LocaleSuggestion mode="switch" className="flex items-center gap-2 text-[12.5px] text-[var(--text-dim)]" />
               <button
                 type="button"
                 onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : themeMode === 'light' ? 'system' : 'dark')}
@@ -329,24 +365,27 @@ export default function DeliveryControlView() {
           </div>
           {role === 'supplier' && locked ? (
             <>
-              <p className="m-0 text-[12px] text-[var(--text-faint)]">{locked.i ? t('supplier.label', { issuer: locked.i }) : t('supplier.labelNoIssuer')}</p>
+              <p className="m-0 mt-2 text-[12px] text-[var(--text-faint)]">{locked.i ? t('supplier.label', { issuer: locked.i }) : t('supplier.labelNoIssuer')}</p>
               <h1 className="m-0 text-[22px] sm:text-[26px] font-semibold leading-tight">{locked.t}</h1>
               <p className="m-0 max-w-[720px] text-[13.5px] text-[var(--text-muted)]">{t('supplier.intro')}</p>
-              <PackageSummary payload={locked} />
             </>
           ) : (
             <>
-              <h1 className="m-0 text-[22px] sm:text-[28px] font-semibold leading-tight">{t('header.title')}</h1>
+              <h1 className="m-0 mt-2 text-[22px] sm:text-[28px] font-semibold leading-tight">{t('header.title')}</h1>
               <p className="m-0 max-w-[760px] text-[13.5px] text-[var(--text-muted)]">{t('header.intro')}</p>
-              {isDemo && <p className="m-0 self-start px-2 py-0.5 rounded bg-[var(--surface-2)] text-[12px] text-[var(--text-dim)]">{t('header.demoBadge')}</p>}
+              {isDemo && <p className="m-0 text-[12.5px] text-[var(--text-faint)]">{t('header.demoBadge')}.</p>}
             </>
           )}
         </header>
 
         {role === 'receiver' && (
-          <nav className="flex gap-2" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'requirements'} className={tabBtn('requirements')} onClick={() => setTab('requirements')}>{t('tabs.requirements')}</button>
-            <button type="button" role="tab" aria-selected={tab === 'check'} className={tabBtn('check')} onClick={() => setTab('check')}>{t('tabs.check')}</button>
+          <nav className="sticky top-0 z-10 -mx-4 px-4 flex gap-6 border-b border-[var(--border)] bg-[var(--bg)]" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === 'requirements'} className={tabBtn('requirements')} onClick={() => setTab('requirements')}>
+              {t('tabs.requirementsShort')} <span className="text-[var(--text-faint)]">· {requirementCount(payload)}</span>
+            </button>
+            <button type="button" role="tab" aria-selected={tab === 'check'} className={tabBtn('check')} onClick={() => setTab('check')}>
+              {t('tabs.submissionsShort')} <span className="text-[var(--text-faint)]">· {done.length}/{totalCount}</span>
+            </button>
           </nav>
         )}
 
@@ -366,29 +405,28 @@ export default function DeliveryControlView() {
               <p className="m-0 text-[13px] text-[var(--text-dim)]">{t('check.noPackage')}</p>
             ) : (
               <>
-                {role === 'receiver' && (
-                  <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
-                    <p className="m-0 text-[13px] font-medium">{payload.t}{payload.i ? <span className="text-[var(--text-faint)] font-normal"> · {payload.i}</span> : null}</p>
-                    <div className="mt-1"><PackageSummary payload={payload} /></div>
+                <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)] md:items-start">
+                  <div
+                    onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={onDrop}
+                    className={`flex min-h-[64px] items-center gap-3 px-4 py-3 rounded-md border border-dashed transition-colors ${dragging ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border-strong)]'}`}
+                  >
+                    <p className="m-0 min-w-0 flex-1 text-[13px] text-[var(--text-muted)]">{t(role === 'supplier' ? 'check.dropStripSupplier' : 'check.dropStrip')}</p>
+                    <button type="button" onClick={() => fileInput.current?.click()} className="shrink-0 h-8 px-3 rounded-md border border-[var(--border-control)] bg-[var(--surface)] text-[12.5px] font-medium text-[var(--text)] hover:border-[var(--text-faint)]">{t('check.choose')}</button>
+                    <input ref={fileInput} type="file" multiple accept=".ifc,.html,.htm,.json" className="hidden"
+                      onChange={(e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; void enqueue(fs) }} />
                   </div>
-                )}
-                <div
-                  onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={onDrop}
-                  className={`flex flex-col items-center justify-center gap-2 px-4 py-7 rounded-xl border-2 border-dashed text-center transition-colors ${dragging ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border-strong)]'}`}
-                >
-                  <p className="m-0 text-[14px] font-medium">{t('check.drop')}</p>
-                  <p className="m-0 max-w-[560px] text-[12px] text-[var(--text-faint)]">{t(role === 'supplier' ? 'check.dropHintSupplier' : 'check.dropHint')}</p>
-                  <button type="button" onClick={() => fileInput.current?.click()} className="mt-1 h-9 px-4 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-medium hover:brightness-110">{t('check.choose')}</button>
-                  <input ref={fileInput} type="file" multiple accept=".ifc,.html,.htm,.json" className="hidden"
-                    onChange={(e) => { const fs = [...(e.target.files ?? [])]; e.target.value = ''; void enqueue(fs) }} />
+                  <div className="min-w-0">
+                    {role === 'receiver' && <p className="m-0 mb-1 truncate text-[13px] font-medium">{payload.t}{payload.i ? <span className="text-[var(--text-faint)] font-normal"> · {payload.i}</span> : null}</p>}
+                    <PackageSummary payload={payload} onEdit={role === 'receiver' ? () => setTab('requirements') : undefined} />
+                  </div>
                 </div>
 
-                {rows.length > 0 && (
+                {totalCount > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="m-0 mr-auto text-[13px] font-medium">{t('check.summary', { pass: passCount, total: done.length })}</p>
-                    {rows.some((r) => r.status === 'queued' || r.status === 'running') && <button type="button" className={btn} onClick={stop}>{t('check.cancel')}</button>}
+                    <p className="m-0 mr-auto text-[13px] font-medium tabular-nums" aria-live="polite">{progressLine}</p>
+                    {unfinished > 0 && rows.length > 0 && <button type="button" className={btn} onClick={stop}>{t('check.cancel')}</button>}
                     {role === 'receiver' && done.length > 0 && (
                       <>
                         <button type="button" className={btn} onClick={() => { downloadText(summaryToCsv(summaryRows), `${stemOf(payload.t)}.summary.csv`, 'text/csv'); trackSubmissionReportDownloaded({ format: 'csv', scope: 'summary' }) }}>{t('check.export.csv')}</button>
@@ -396,63 +434,81 @@ export default function DeliveryControlView() {
                         <button type="button" className={btn} disabled={!done.some((r) => !r.fromReport && r.report!.verdict === 'fail')} onClick={downloadBcfAll}>{t('check.export.bcfAll')}</button>
                       </>
                     )}
-                    <button type="button" className={btn} disabled={running} onClick={() => setRows([])}>{t('check.clear')}</button>
+                    {rows.length > 0 && <button type="button" className={btn} disabled={running} onClick={() => setRows([])}>{t('check.clear')}</button>}
                   </div>
                 )}
 
                 {rows.length > 0 && (
-                  <ul className="m-0 p-0 list-none flex flex-col gap-2">
-                    {rows.map((r) => {
+                  <div role="table" className="rounded-md border border-[var(--border)] bg-[var(--surface)]">
+                    <div role="row" className={`${grid} hidden sm:grid px-3 py-2 border-b border-[var(--border)] text-[11.5px] text-[var(--text-faint)]`}>
+                      <span role="columnheader">{t('check.col.file')}</span>
+                      <span role="columnheader" className="text-right">{t('check.col.score')}</span>
+                      <span role="columnheader" className="text-right">IDS</span>
+                      <span role="columnheader" className="text-right">{t('check.col.naming')}</span>
+                      <span role="columnheader">{t('check.col.verdict')}</span>
+                      <span role="columnheader" className="sr-only">{t('check.col.decision')}</span>
+                    </div>
+                    {rows.map((r, idx) => {
                       const rep = r.report
                       const sub = submissionId(r)
                       const decision = rep ? decisions[sub] ?? 'open' : 'open'
                       const otherPkg = rep && r.fromReport && pkgId && rep.package.id !== pkgId
+                      const pct = r.status === 'running' ? (r.phase === 'report' ? 100 : r.pct ?? 0) : 0
                       return (
-                        <li key={r.key} className="rounded-lg border border-[var(--border)] bg-[var(--surface)]">
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
-                            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${!rep ? 'bg-[var(--text-faint)]' : rep.verdict === 'pass' ? 'bg-[var(--ok)]' : 'bg-[var(--danger)]'}`} aria-hidden />
-                            <div className="min-w-0 flex-1 basis-[220px]">
+                        <div key={r.key} role="rowgroup" className={idx > 0 ? 'border-t border-[var(--border)]' : ''}>
+                          <div role="row" className={`${grid} px-3 py-2.5`}>
+                            <div role="cell" className="col-span-3 sm:col-span-1 min-w-0">
                               <p className="m-0 truncate font-mono text-[12.5px]" title={r.name}>{r.name}</p>
-                              <p className="m-0 text-[11.5px] text-[var(--text-faint)]">
-                                {r.status === 'queued' && t('check.queued')}
-                                {r.status === 'running' && t(`check.phase.${r.phase ?? 'hash'}`, { pct: r.pct ?? 0 })}
-                                {r.status === 'error' && <>{t('check.failedFile', { name: r.name })} <button type="button" className="ml-1 underline text-[var(--accent)]" onClick={() => retry(r.key)}>{t('check.retry')}</button></>}
-                                {rep && (
-                                  <>
-                                    {shortHash(rep.file.sha256)}
-                                    {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
-                                    {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}
-                                    {otherPkg && <> · <span className="text-[var(--warn)]">{t('check.otherPackage', { title: rep.package.title })}</span></>}
-                                  </>
-                                )}
-                              </p>
+                              {rep && (
+                                <p className="m-0 truncate text-[11.5px] text-[var(--text-faint)] tabular-nums">
+                                  {shortHash(rep.file.sha256)}
+                                  {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
+                                  {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}
+                                  {otherPkg && <> · <span className="text-[var(--warn)]">{t('check.otherPackage', { title: rep.package.title })}</span></>}
+                                </p>
+                              )}
                             </div>
-                            {rep && (
-                              <>
-                                <span className={`text-[12.5px] font-semibold ${rep.verdict === 'pass' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}`}>{t(rep.verdict === 'pass' ? 'check.pass' : 'check.fail')}</span>
-                                <span className="flex gap-3 text-[12px] text-[var(--text-dim)]">
-                                  {rep.score && <span title={t('check.col.score')}>HS {rep.score.value ?? '—'}/{rep.score.min}</span>}
-                                  {rep.ids && <span title={t('check.col.ids')}>IDS {rep.ids.passed}/{rep.ids.total}</span>}
-                                  {rep.naming && <span title={t('check.col.naming')}>{rep.naming.state === 'pass' ? '✔' : '✘'} {t('check.col.naming')}</span>}
-                                </span>
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  {role === 'receiver' && (decision === 'open' ? (
-                                    <>
-                                      <button type="button" className={`${btn} text-[var(--ok)]`} onClick={() => decide(sub, 'accepted')}>{t('check.accept')}</button>
-                                      <button type="button" className={`${btn} text-[var(--danger)]`} onClick={() => decide(sub, 'rejected')}>{t('check.reject')}</button>
-                                    </>
-                                  ) : (
-                                    <button type="button" className={btn} onClick={() => decide(sub, 'open')} title={t('check.undo')}>
-                                      {t(decision === 'accepted' ? 'check.accepted' : 'check.rejected')} ↺
-                                    </button>
-                                  ))}
-                                  <button type="button" className={btn} onClick={() => setOpen(open === r.key ? null : r.key)} aria-expanded={open === r.key}>{t(open === r.key ? 'check.hide' : 'check.details')}</button>
+                            <span role="cell" className={`${num} ${rep?.score?.state === 'fail' ? 'text-[var(--danger)]' : ''}`}>
+                              <span className={mLabel}>{t('check.col.score')}</span>
+                              {rep?.score ? <span>{rep.score.value ?? '—'}<span className="text-[var(--text-faint)]">/{rep.score.min}</span></span> : <span className="text-[var(--text-faint)]">—</span>}
+                            </span>
+                            <span role="cell" className={`${num} ${rep?.ids?.state === 'fail' ? 'text-[var(--danger)]' : ''}`}>
+                              <span className={mLabel}>IDS</span>
+                              {rep?.ids ? <span>{rep.ids.error ? '!' : `${rep.ids.passed}/${rep.ids.total}`}</span> : <span className="text-[var(--text-faint)]">—</span>}
+                            </span>
+                            <span role="cell" className={`${num} ${rep?.naming?.state === 'fail' ? 'text-[var(--danger)]' : ''}`}>
+                              <span className={mLabel}>{t('check.col.naming')}</span>
+                              {rep?.naming ? <span>{rep.naming.state === 'pass' ? '✓' : '✕'}</span> : <span className="text-[var(--text-faint)]">—</span>}
+                            </span>
+                            <div role="cell" className="col-span-3 sm:col-span-1 min-w-0 text-[12.5px]">
+                              {r.status === 'queued' && <span className="text-[var(--text-faint)]">{t('check.queued')}</span>}
+                              {r.status === 'running' && (
+                                <div className="flex items-center gap-2">
+                                  <span className="shrink-0 tabular-nums text-[var(--text-dim)]">{t(`check.phase.${r.phase && (pct > 0 || r.phase === 'report') ? r.phase : 'hash'}`, { pct })}</span>
+                                  <span className="h-1 min-w-[40px] flex-1 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                                    <span className="block h-full bg-[var(--text-dim)] transition-[width]" style={{ width: `${pct}%` }} />
+                                  </span>
                                 </div>
-                              </>
-                            )}
+                              )}
+                              {r.status === 'error' && <span className="text-[var(--danger)]">{t('check.failedFile', { name: r.name })} <button type="button" className={`${link} underline`} onClick={() => retry(r.key)}>{t('check.retry')}</button></span>}
+                              {rep && <span className={`block truncate ${rep.verdict === 'pass' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}`} title={verdictText(rep)}>{verdictText(rep)}</span>}
+                            </div>
+                            <div role="cell" className="col-span-3 sm:col-span-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
+                              {rep && role === 'receiver' && (decision === 'open' ? (
+                                <>
+                                  <button type="button" className={link} onClick={() => decide(sub, 'accepted')}>{t('check.accept')}</button>
+                                  <button type="button" className={link} onClick={() => decide(sub, 'rejected')}>{t('check.reject')}</button>
+                                </>
+                              ) : (
+                                <button type="button" className={`${link} ${decision === 'accepted' ? '!text-[var(--ok)]' : '!text-[var(--danger)]'}`} onClick={() => decide(sub, 'open')} title={t('check.undo')}>
+                                  {t(decision === 'accepted' ? 'check.accepted' : 'check.rejected')} ↺
+                                </button>
+                              ))}
+                              {rep && <button type="button" className={link} onClick={() => setOpen(open === r.key ? null : r.key)} aria-expanded={open === r.key}>{t(open === r.key ? 'check.hide' : 'check.details')}</button>}
+                            </div>
                           </div>
                           {rep && open === r.key && (
-                            <div className="border-t border-[var(--border)] p-3 flex flex-col gap-3 text-[12.5px]">
+                            <div className="border-t border-[var(--border)] bg-[var(--bg)] px-3 py-3 flex flex-col gap-3 text-[12.5px]">
                               <div className="flex flex-col gap-1 text-[var(--text-muted)]">
                                 {rep.score && <p className="m-0">{rep.score.state === 'pass' ? '✔' : '✘'} {t('check.col.score')}: {rep.score.value ?? '—'} / {rep.score.min}</p>}
                                 {rep.ids && (
@@ -500,10 +556,10 @@ export default function DeliveryControlView() {
                               {role === 'supplier' && <p className="m-0 text-[12px] text-[var(--text-faint)]">{t('check.supplierNext')}</p>}
                             </div>
                           )}
-                        </li>
+                        </div>
                       )
                     })}
-                  </ul>
+                  </div>
                 )}
               </>
             )}
@@ -521,8 +577,8 @@ function EarlyAccess({ role }: { role: 'receiver' | 'supplier' }) {
   const { t: tt } = useTranslation('delivery' as never)
   const t = tt as unknown as Tf
   return (
-    <aside className="p-4 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] flex flex-col gap-2">
-      <span className="self-start px-2 py-0.5 rounded bg-[var(--accent)]/15 text-[11px] font-semibold uppercase tracking-wide text-[var(--accent)]">{t('early.badge')}</span>
+    <aside className="p-4 rounded-md border border-[var(--border)] bg-[var(--surface)] flex flex-col gap-2">
+      <span className="text-[12px] text-[var(--text-faint)]">{t('early.badge')}</span>
       <h2 className="m-0 text-[15px] font-semibold">{t('early.title')}</h2>
       <p className="m-0 text-[12.5px] text-[var(--text-dim)]">{t('early.intro')}</p>
       <ul className="m-0 pl-5 text-[12.5px] text-[var(--text-muted)] flex flex-col gap-0.5">

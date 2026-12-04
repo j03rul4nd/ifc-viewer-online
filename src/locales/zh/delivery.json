@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. 要求",
-    "check": "2. 检查提交"
+    "check": "2. 检查提交",
+    "requirementsShort": "要求",
+    "submissionsShort": "提交"
   },
   "supplier": {
     "label": "来自 {{issuer}} 的要求",
@@ -53,7 +55,11 @@
     "summaryIds": "通过 IDS {{name}}",
     "summaryNaming": "文件名含 {{fields}} 个字段，以“{{sep}}”分隔",
     "idsWrite": "编写要求",
-    "idsEdit": "编辑要求"
+    "idsEdit": "编辑要求",
+    "edit": "编辑",
+    "namingShort": "{{fields}} 个字段，\"{{sep}}\"",
+    "namingExample": "示例",
+    "minScoreShort": "最低分数"
   },
   "check": {
     "noPackage": "请先设定要求，或打开一个要求包文件。",
@@ -112,7 +118,11 @@
     "supplierNext": "下载报告并与模型一起发送。接收方可以检查它没有被修改。",
     "noneFound": "必需，但模型中未找到",
     "dropHintSupplier": "可一次多个。不会上传任何内容。",
-    "retry": "重试"
+    "retry": "重试",
+    "progress": "已检查 {{done}} / {{total}}",
+    "queuedCount": "{{count}} 个排队中",
+    "dropStrip": "拖入 .ifc 文件，或拖入报告 (.html/.json) 以验证其未被编辑",
+    "dropStripSupplier": "拖入你的 .ifc 文件。不会上传任何内容。"
   },
   "report": {
     "docTitle": "IFC 交付检查",

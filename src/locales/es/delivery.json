@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. Requisitos",
-    "check": "2. Comprobar envíos"
+    "check": "2. Comprobar envíos",
+    "requirementsShort": "Requisitos",
+    "submissionsShort": "Entregas"
   },
   "supplier": {
     "label": "Requisitos de {{issuer}}",
@@ -53,7 +55,11 @@
     "summaryIds": "Cumplir el IDS {{name}}",
     "summaryNaming": "Nombre de archivo con {{fields}} campos, separados por \"{{sep}}\"",
     "idsWrite": "Redactar requisitos",
-    "idsEdit": "Editar requisitos"
+    "idsEdit": "Editar requisitos",
+    "edit": "Editar",
+    "namingShort": "{{fields}} campos, \"{{sep}}\"",
+    "namingExample": "Ejemplo",
+    "minScoreShort": "Puntuación mín."
   },
   "check": {
     "noPackage": "Define primero los requisitos o abre un archivo de paquete.",
@@ -112,7 +118,11 @@
     "supplierNext": "Descarga el informe y envíalo con tu modelo. El receptor puede comprobar que no se editó.",
     "noneFound": "obligatorio, no hay ninguno en el modelo",
     "dropHintSupplier": "Varios a la vez. No se sube nada.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "progress": "{{done}} de {{total}} comprobados",
+    "queuedCount": "{{count}} en cola",
+    "dropStrip": "Suelta archivos .ifc, o un informe (.html/.json) para verificar que no se editó",
+    "dropStripSupplier": "Suelta tus archivos .ifc. No se sube nada."
   },
   "report": {
     "docTitle": "Comprobación de entrega IFC",

@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. Anforderungen",
-    "check": "2. Einreichungen prüfen"
+    "check": "2. Einreichungen prüfen",
+    "requirementsShort": "Anforderungen",
+    "submissionsShort": "Lieferungen"
   },
   "supplier": {
     "label": "Anforderungen von {{issuer}}",
@@ -53,7 +55,11 @@
     "summaryIds": "Das IDS {{name}} zu erfüllen",
     "summaryNaming": "Einen Dateinamen mit {{fields}} Feldern, getrennt durch „{{sep}}“",
     "idsWrite": "Anforderungen schreiben",
-    "idsEdit": "Anforderungen bearbeiten"
+    "idsEdit": "Anforderungen bearbeiten",
+    "edit": "Bearbeiten",
+    "namingShort": "{{fields}} Felder, „{{sep}}“",
+    "namingExample": "Beispiel",
+    "minScoreShort": "Min. Score"
   },
   "check": {
     "noPackage": "Legen Sie zuerst die Anforderungen fest oder öffnen Sie eine Paketdatei.",
@@ -112,7 +118,11 @@
     "supplierNext": "Laden Sie den Bericht herunter und senden Sie ihn mit Ihrem Modell. Der Empfänger kann prüfen, dass er nicht bearbeitet wurde.",
     "noneFound": "erforderlich, keines im Modell gefunden",
     "dropHintSupplier": "Mehrere auf einmal. Es wird nichts hochgeladen.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "progress": "{{done}} von {{total}} geprüft",
+    "queuedCount": "{{count}} in der Warteschlange",
+    "dropStrip": ".ifc-Dateien ablegen, oder einen Bericht (.html/.json), um zu prüfen, dass er nicht bearbeitet wurde",
+    "dropStripSupplier": "Legen Sie Ihre .ifc-Dateien ab. Nichts wird hochgeladen."
   },
   "report": {
     "docTitle": "IFC-Lieferprüfung",
