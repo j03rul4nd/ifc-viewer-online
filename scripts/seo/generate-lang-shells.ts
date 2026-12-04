@@ -55,6 +55,7 @@ import { HOME_COPY } from '../../src/components/landing/home-copy'
 import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref } from '../../src/components/landing/home-guide'
 import { COMPARE_ROWS, SHOWCASE_COPY, examplesPath } from '../../src/components/landing/home-showcase'
 import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
+import { moveNoscriptToRoot } from './static-home'
 import { heroPreloads, homePictures, imageObjects, noscriptFigures } from './home-images'
 
 const SITE = (process.env.VITE_SITE_URL || 'https://www.ifcvieweronline.eu').replace(/\/$/, '')
@@ -379,6 +380,8 @@ export function generateLangShells(distDir: string): LangShellsResult {
 
       let html = tweakHead(template, { lang, title, description, canonical }, jsonLdFor(lang, t, canonical))
       html = html.replace('</body>', `${noscriptBlock(lang, t)}\n</body>`)
+      // The text as visible HTML in #root, not only <noscript> (static-home.ts).
+      html = moveNoscriptToRoot(html)
 
       const outDir = path.join(distDir, lang)
       mkdirSync(outDir, { recursive: true })

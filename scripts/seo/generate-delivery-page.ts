@@ -13,7 +13,7 @@ const ROUTE = '/delivery/'
 
 export const DELIVERY_SEO = {
   title: 'IFC Delivery Control: Check Subcontractor Models Before They Arrive',
-  description: 'Set the requirements for an IFC delivery once (IDS, minimum Health Score, ISO 19650 file name), send subcontractors a link, and receive models checked in their browser with a verifiable report. Free, no upload.',
+  description: 'Set IFC delivery requirements once (IDS, minimum Health Score, ISO 19650 file name), send subcontractors a link, get models checked in their browser. Free.',
   keywords: 'IFC delivery control, IFC submission check, IDS check subcontractor, ISO 19650 file naming check, BIM model acceptance, IFC requirements package',
   image: '/blog/images/3d-sketch-twisted-tower-browser-1600x900.jpg',
   imageAlt: 'IFC delivery control: requirements, submissions and verdicts',
@@ -63,6 +63,10 @@ export function renderDeliveryShell(template: string): string {
   set(/(<meta\s+name="twitter:image:alt"\s+content=")[^"]*(")/, esc(imageAlt))
   // The home page's language set and structured data describe the home page.
   html = html.replace(/<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/>\s*/g, '')
+  // English only: name itself for en and as x-default so the language set is complete.
+  html = html.replace(/(<link\s+rel="canonical"[^>]*>)/, `$1
+  <link rel="alternate" hreflang="en" href="${esc(canonical)}" />
+  <link rel="alternate" hreflang="x-default" href="${esc(canonical)}" />`)
   html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '')
   const appLd = {
     '@context': 'https://schema.org', '@type': 'WebApplication', name: 'IFC Delivery Control', url: canonical, description, image,

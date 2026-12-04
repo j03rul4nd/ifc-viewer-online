@@ -176,7 +176,7 @@ export function chromeLinks(l: Lang) {
       { href: pricingPath(l), label: c.pricing },
     ],
     open: home(l),
-    steps: [`${home(l)}?model=${encodeURIComponent(SAMPLE_MODEL)}`, '/sign-up', pricingPath(l)],
+    steps: [`${home(l)}?model=${encodeURIComponent(SAMPLE_MODEL)}`, '/sign-up/', pricingPath(l)],
   }
 }
 

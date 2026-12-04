@@ -10,6 +10,8 @@ import { generateMspPage } from './scripts/seo/generate-msp-page'
 import { generateTwinBuilderPage } from './scripts/seo/generate-twin-builder-page'
 import { generateSketchPage } from './scripts/seo/generate-sketch-page'
 import { generateDeliveryPage } from './scripts/seo/generate-delivery-page'
+import { generateSignupPage } from './scripts/seo/generate-signup-page'
+import { moveNoscriptToRoot } from './scripts/seo/static-home'
 import { generateLangShells } from './scripts/seo/generate-lang-shells'
 import { addHomeImagesToSitemap, injectHomeImages } from './scripts/seo/home-images'
 
@@ -169,6 +171,7 @@ function generateMspPageShell(): import('vite').Plugin {
       const r = generateMspPage(distDir)
       generateSketchPage(distDir)
       generateDeliveryPage(distDir)
+      generateSignupPage(distDir)
       const tb = generateTwinBuilderPage(distDir)
       r.pages += tb.pages; r.errors += tb.errors
       // eslint-disable-next-line no-console
@@ -219,7 +222,8 @@ function injectHomePictures(): import('vite').Plugin {
     closeBundle() {
       const distIndex = path.resolve(__dirname, 'dist', 'index.html')
       if (existsSync(distIndex)) {
-        writeFileSync(distIndex, injectHomeImages(readFileSync(distIndex, 'utf-8'), process.env.BASE_PATH || '/'))
+        // Then the home's text becomes the visible first paint inside #root (static-home.ts).
+        writeFileSync(distIndex, moveNoscriptToRoot(injectHomeImages(readFileSync(distIndex, 'utf-8'), process.env.BASE_PATH || '/')))
       }
       const sitemap = path.resolve(__dirname, 'dist', 'sitemap.xml')
       if (existsSync(sitemap)) {

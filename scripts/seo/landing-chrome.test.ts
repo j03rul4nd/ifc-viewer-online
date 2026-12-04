@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..')
 const PUBLIC = path.join(ROOT, 'public')
 
 // Routes produced at build time (dist only) or by the React app, so they are not in public/.
-const GENERATED = [/^\/([a-z]{2}\/)?fix\/$/, /^\/([a-z]{2}\/)?blog\/$/, /^\/sign-up$/, /^\/([a-z]{2}\/)?(\?.*)?$/]
+const GENERATED = [/^\/([a-z]{2}\/)?fix\/$/, /^\/([a-z]{2}\/)?blog\/$/, /^\/sign-up\/$/, /^\/([a-z]{2}\/)?(\?.*)?$/]
 
 function linkExists(href: string): boolean {
   if (GENERATED.some((r) => r.test(href))) return true
