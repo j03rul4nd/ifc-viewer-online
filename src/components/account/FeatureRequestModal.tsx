@@ -21,7 +21,7 @@ import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { Modal } from '../Modal'
 import { openAccountModal, useCloudAccountStore } from '../../stores/cloudAccountStore'
 import {
-  trackFeatureRequestChosen, trackFeatureRequestOpened, trackFeatureRequestStep, trackFeatureRequestSubmitted, trackRcFeedbackSent,
+  trackFeatureRequestChosen, trackFeatureRequestOpened, trackFeatureRequestStep, trackFeatureRequestSubmitted, trackLeadSubmitted, trackRcFeedbackSent,
 } from '../../lib/analytics'
 import { markSeen, noteAnswered, readSignals, savePendingDraft, suggestedFeatures } from '../../lib/feedback-gate'
 import {
@@ -304,6 +304,7 @@ export default function FeatureRequestModal() {
     trackFeatureRequestSubmitted({
       feature: feature as string, source, detailed: more, frequency, today, payer, beta, call, has_case: need.trim().length >= 20,
     })
+    trackLeadSubmitted({ surface: 'feature_request', source, feature: feature as string })
     setView('sent')
     void loadMine(false)
   }

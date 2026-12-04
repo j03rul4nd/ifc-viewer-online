@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { PilotIdeas, INTENTS, type Intent } from './msp/EventPanels'
 import { FeatureSheet, FEATURES, type FeatureId } from './msp/FeatureSheet'
 import {
-  trackEventPageViewed, trackEventDemoOpened, trackEventDemoInteraction, trackEventContactSent,
+  trackEventPageViewed, trackEventDemoOpened, trackEventDemoInteraction, trackEventContactSent, trackLeadSubmitted,
   type EventEntry,
 } from '../lib/analytics'
 
@@ -292,6 +292,7 @@ function Contact({ entry, profile, feature }: { entry: EventEntry; profile: Prof
       if (res.ok && data?.ok) {
         setSend({ kind: 'sent' })
         trackEventContactSent({ event: EVENT_ID, entry, profile: profile ?? 'none', feature: feature ?? 'none' })
+        trackLeadSubmitted({ surface: 'msp_global', source: entry, role: profile ?? 'none', feature: feature ?? 'none' })
       } else {
         setSend({ kind: 'error', msg: data?.error ?? 'Something went wrong on my side. Please try again, or find me on LinkedIn.' })
       }
