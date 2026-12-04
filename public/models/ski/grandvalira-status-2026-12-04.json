@@ -1,0 +1,1219 @@
+{
+  "resortId": "grandvalira",
+  "updatedAt": "2026-12-04T14:36:54.411Z",
+  "lifts": [
+    {
+      "id": "encamp:funicamp",
+      "name": "Funicamp",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:tk-cortals",
+      "name": "TK Cortals",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:tk-cortals-ii",
+      "name": "TK Cortals II",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:tk-cortals-iii",
+      "name": "TK Cortals III",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:tsd6-pla-de-les-pedres",
+      "name": "TSD6 Pla de les Pedres",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:tsf4-colibri",
+      "name": "TSF4 Colibrí",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:tsf4-enradort",
+      "name": "TSF4 Enradort",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:canillo",
+      "name": "Canillo",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tapis-jardi-forn",
+      "name": "Tapís Jardí Forn",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tapis-tubbing",
+      "name": "Tapís Tubbing",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tk-encampadana",
+      "name": "TK Encampadana",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tk-forn",
+      "name": "TK Forn",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tsd4-portella",
+      "name": "TSD4 Portella",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tsf4-clots",
+      "name": "TSF4 Clots",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tsf4-junior-canillo",
+      "name": "TSF4 Júnior Canillo",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:tsf4-seig",
+      "name": "TSF4 Seig",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tapis-escola-riba",
+      "name": "Tapís Escola Riba",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tapis-jardi-riba",
+      "name": "Tapís Jardí Riba",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tc10-tarter",
+      "name": "TC10 Tarter",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tk-font-roges",
+      "name": "TK Font Roges",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tk-llosada",
+      "name": "TK Llosada",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tk-refugi",
+      "name": "TK Refugi",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tk-riba",
+      "name": "TK Riba",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tsd4-tarter",
+      "name": "TSD4 Tarter",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tsd6-llosada",
+      "name": "TSD6 Llosada",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tsd6-tosa-espiolets",
+      "name": "TSD6 Tosa Espiolets",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tsf2-riba",
+      "name": "TSF2 Riba",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tsf4-pi-de-migdia",
+      "name": "TSF4 Pi de Migdia",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:soldeu",
+      "name": "Soldeu",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tapis-estany",
+      "name": "Tapís Estany",
+      "status": "open"
+    },
+    {
+      "id": "soldeu:tapis-jardi-espiolets",
+      "name": "Tapís Jardí Espiolets",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tk-bassots",
+      "name": "TK Bassots",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tk-escola",
+      "name": "TK Escola",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tk-eslalom",
+      "name": "TK Eslàlom",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tk-espiolets",
+      "name": "TK Espiolets",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tk-gall-de-bosc",
+      "name": "TK Gall de Bosc",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tlc-espiolets",
+      "name": "TLC Espiolets",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tlc-gall-de-bosc",
+      "name": "TLC Gall de Bosc",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tlc-solana",
+      "name": "TLC Solana",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tsd6-pla-de-les-pedres",
+      "name": "TSD6 Pla de les Pedres",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tsd6-solana",
+      "name": "TSD6 Solana",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tsd6-soldeu",
+      "name": "TSD6 Soldeu",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tsf4-assaladors",
+      "name": "TSF4 Assaladors",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tsf4-planell-de-la-font",
+      "name": "TSF4 Planell de la Font",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:tsf4-solanelles",
+      "name": "TSF4 Solanelles",
+      "status": "closed"
+    },
+    {
+      "id": "peretol:tk-bordes",
+      "name": "TK Bordes",
+      "status": "closed"
+    },
+    {
+      "id": "peretol:tk-peretol",
+      "name": "TK Peretol",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tapis-jardi",
+      "name": "Tapís Jardí",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-clot",
+      "name": "TK Clot",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-coma-iii",
+      "name": "TK Coma III",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-llac-del-cubil",
+      "name": "TK Llac del Cubil",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-montmalus",
+      "name": "TK Montmalús",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-moreto",
+      "name": "TK Moretó",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-pessons",
+      "name": "TK Pessons",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-pessons-ii",
+      "name": "TK Pessons II",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tk-valira",
+      "name": "TK Valira",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tsd4-cubil",
+      "name": "TSD4 Cubil",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tsd4-les-antenes",
+      "name": "TSD4 Les Antenes",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tsd6-coma-blanca",
+      "name": "TSD6 Coma Blanca",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tsd6-pic-blanc",
+      "name": "TSD6 Pic Blanc",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tsf4-llac-del-cubil",
+      "name": "TSF4 Llac del Cubil",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tsf4-xavi",
+      "name": "TSF4 Xavi",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tapis-les-abelletes",
+      "name": "Tapís Les Abelletes",
+      "status": "open"
+    },
+    {
+      "id": "el-pas-de-la-casa:tc10-els-pioners",
+      "name": "TC10 Els Pioners",
+      "status": "open"
+    },
+    {
+      "id": "el-pas-de-la-casa:tk-les-abelletes",
+      "name": "TK Les Abelletes",
+      "status": "scheduled"
+    },
+    {
+      "id": "el-pas-de-la-casa:tk-pic-negre",
+      "name": "TK Pic Negre",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tlc-riberal-i",
+      "name": "TLC Riberal I",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tlc-riberal-ii",
+      "name": "TLC Riberal II",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tsd4-pas-de-la-casa",
+      "name": "TSD4 Pas de la Casa",
+      "status": "open"
+    },
+    {
+      "id": "el-pas-de-la-casa:tsd6-font-negre",
+      "name": "TSD6 Font Negre",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tsf2-coll-dels-isards",
+      "name": "TSF2 Coll dels Isards",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tsf4-costa-rodona",
+      "name": "TSF4 Costa Rodona",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tsf4-solana",
+      "name": "TSF4 Solana",
+      "status": "closed"
+    }
+  ],
+  "runs": [
+    {
+      "id": "encamp:cortals-i",
+      "name": "Cortals I",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:cortals-ii",
+      "name": "Cortals II",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:baladre",
+      "name": "Baladre",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:cortalets",
+      "name": "Cortalets",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:cortals",
+      "name": "Cortals",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:enllac",
+      "name": "Enllaç",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:la-burna",
+      "name": "La Burna",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:les-deveses",
+      "name": "Les deveses",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:neret",
+      "name": "Neret",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:riu-cubil",
+      "name": "Riu Cubil",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:solanella-xl",
+      "name": "Solanella XL",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:xicoia",
+      "name": "Xicoia",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:colibri",
+      "name": "Colibrí",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:concordia",
+      "name": "Concòrdia",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:enradort",
+      "name": "Enradort",
+      "status": "closed"
+    },
+    {
+      "id": "encamp:riu-solanelles",
+      "name": "Riu Solanelles",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:escola",
+      "name": "Escola",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:forn-i",
+      "name": "Forn I",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:forn-ii",
+      "name": "Forn II",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:jardi-forn",
+      "name": "Jardí Forn",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:junior",
+      "name": "Júnior",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:cadernera",
+      "name": "Cadernera",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:daina",
+      "name": "Daina",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:geneta",
+      "name": "Geneta",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:perdiu",
+      "name": "Perdiu",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:picot",
+      "name": "Picot",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:rossinyol",
+      "name": "Rossinyol",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:la-font",
+      "name": "La Font",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:la-pala",
+      "name": "La Pala",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:seig",
+      "name": "Seig",
+      "status": "closed"
+    },
+    {
+      "id": "canillo:gaig",
+      "name": "Gaig",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:jardi-riba",
+      "name": "Jardí Riba",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:riba-i",
+      "name": "Riba I",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:riba-ii",
+      "name": "Riba II",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:enllac-esquirol",
+      "name": "Enllaç Esquirol",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:esquirol",
+      "name": "Esquirol",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:guineu",
+      "name": "Guineu",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:oreneta",
+      "name": "Oreneta",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:pi-de-migdia",
+      "name": "Pi de Migdia",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:teixo",
+      "name": "Teixó",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:variant-tamarro",
+      "name": "Variant Tamarro",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:acces-miquel",
+      "name": "Accés Miquel",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:corb",
+      "name": "Corb",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:esparver",
+      "name": "Esparver",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:isard",
+      "name": "Isard",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:llop",
+      "name": "Llop",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:miquel-baro",
+      "name": "Miquel Baró",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:mussol",
+      "name": "Mussol",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:tamarro",
+      "name": "Tamarro",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:aliga",
+      "name": "Àliga",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:muflo",
+      "name": "Mufló",
+      "status": "closed"
+    },
+    {
+      "id": "el-tarter:voltor",
+      "name": "Voltor",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:bassots",
+      "name": "Bassots",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:escola-i",
+      "name": "Escola I",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:escola-soldeu",
+      "name": "Escola Soldeu",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:espiolets",
+      "name": "Espiolets",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:estany",
+      "name": "Estany",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:jardi-espiolets",
+      "name": "Jardí Espiolets",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:astoret",
+      "name": "Astoret",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:bosc-fosc",
+      "name": "Bosc fosc",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:fura",
+      "name": "Fura",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:gall-de-bosc",
+      "name": "Gall de Bosc",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:marmota",
+      "name": "Marmota",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:obac-de-la-solana",
+      "name": "Obac de la Solana",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:obaga",
+      "name": "Obaga",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:os",
+      "name": "Ós",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:paniquera",
+      "name": "Paniquera",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:solana",
+      "name": "Solana",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:variant-duc",
+      "name": "Variant Duc",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:cucut",
+      "name": "Cucut",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:duc",
+      "name": "Duc",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:llebre",
+      "name": "Llebre",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:obagot-i",
+      "name": "Obagot I",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:obagot-ii",
+      "name": "Obagot II",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:obagot-iii",
+      "name": "Obagot III",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:pardal",
+      "name": "Pardal",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:pinet",
+      "name": "Pinet",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:pla-de-les-pedres",
+      "name": "Pla de les Pedres",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:salvans",
+      "name": "Salvans",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:serra-de-les-solanelles",
+      "name": "Serra de les Solanelles",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:serrat-de-la-posa",
+      "name": "Serrat de la Posa",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:torrallardona",
+      "name": "Torrallardona",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:trito",
+      "name": "Tritó",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:avet",
+      "name": "Avet",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:cabirol",
+      "name": "Cabirol",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:eslalom",
+      "name": "Eslàlom",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:falco",
+      "name": "Falcó",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:la-cova",
+      "name": "La Cova",
+      "status": "closed"
+    },
+    {
+      "id": "soldeu:trencalos",
+      "name": "Trencalós",
+      "status": "closed"
+    },
+    {
+      "id": "peretol:bordes-1",
+      "name": "Bordes 1",
+      "status": "closed"
+    },
+    {
+      "id": "peretol:bordes-2",
+      "name": "Bordes 2",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:jardi-de-neu",
+      "name": "Jardí de neu",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:pessons",
+      "name": "Pessons",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:valira-1",
+      "name": "Valira 1",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:valira-2",
+      "name": "Valira 2",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:bosc",
+      "name": "Bosc",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:bosquet",
+      "name": "Bosquet",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:cami-dels-pessons",
+      "name": "Camí dels Pessons",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:clot",
+      "name": "Clot",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:fugida-i",
+      "name": "Fugida I",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:fugida-ii",
+      "name": "Fugida II",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:fugida-iii",
+      "name": "Fugida III",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:l-avi",
+      "name": "L'Avi",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:pastora",
+      "name": "Pastora",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:portella",
+      "name": "Portella",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tobogan",
+      "name": "Tobogan",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tortuga",
+      "name": "Tortuga",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:aigues-tortes",
+      "name": "Aigües Tortes",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:diagonal",
+      "name": "Diagonal",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:gencana",
+      "name": "Gençana",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:grandalles",
+      "name": "Grandalles",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:grio",
+      "name": "Grió",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:menera",
+      "name": "Menera",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:montmalus",
+      "name": "Montmalús",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:moreto",
+      "name": "Moretó",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:pala-central",
+      "name": "Pala central",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:pala-nova",
+      "name": "Pala Nova",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:perdiu-blanca",
+      "name": "Perdiu Blanca",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:pista-llarga",
+      "name": "Pista llarga",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:serrat-pinos",
+      "name": "Serrat Pinós",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:antenes",
+      "name": "Antenes",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:granota",
+      "name": "Granota",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:mirador",
+      "name": "Mirador",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:riberal",
+      "name": "Riberal",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tamarro",
+      "name": "Tamarro",
+      "status": "closed"
+    },
+    {
+      "id": "grau-roig:tub-del-bosc",
+      "name": "Tub del Bosc",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:abelletes",
+      "name": "Abelletes",
+      "status": "open"
+    },
+    {
+      "id": "el-pas-de-la-casa:escola",
+      "name": "Escola",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:jardi-de-neu",
+      "name": "Jardí de neu",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:fletxa",
+      "name": "Fletxa",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:isards",
+      "name": "Isards",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:pioners",
+      "name": "Pioners",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:port",
+      "name": "Port",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:tubs",
+      "name": "Tubs",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:directa-i",
+      "name": "Directa I",
+      "status": "open"
+    },
+    {
+      "id": "el-pas-de-la-casa:directa-ii",
+      "name": "Directa II",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:gavatxa",
+      "name": "Gavatxa",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:llac",
+      "name": "Llac",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:estadi-francesc-viladomat",
+      "name": "Estadi Francesc Viladomat",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:fis",
+      "name": "FIS",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:jordi-angles",
+      "name": "Jordi Anglès",
+      "status": "closed"
+    },
+    {
+      "id": "el-pas-de-la-casa:taupes",
+      "name": "Taupes",
+      "status": "closed"
+    }
+  ],
+  "counters": {
+    "skiable-kms-progress": {
+      "open": 5,
+      "total": 215
+    },
+    "parkings-progress": {
+      "open": 15,
+      "total": 15
+    },
+    "slopes-progress": {
+      "open": 2,
+      "total": 142
+    },
+    "facilities-progress": {
+      "open": 4,
+      "total": 73
+    },
+    "facilities-progress_encamp": {
+      "open": 0,
+      "total": 7
+    },
+    "slopes-progress_encamp": {
+      "open": 0,
+      "total": 16
+    },
+    "children-tracks-progress_encamp": {
+      "open": 0,
+      "total": 1
+    },
+    "facilities-progress_canillo": {
+      "open": 0,
+      "total": 9
+    },
+    "slopes-progress_canillo": {
+      "open": 0,
+      "total": 15
+    },
+    "children-tracks-progress_canillo": {
+      "open": 0,
+      "total": 1
+    },
+    "activities-progress_canillo": {
+      "open": 0,
+      "total": 2
+    },
+    "facilities-progress_el-tarter": {
+      "open": 0,
+      "total": 12
+    },
+    "slopes-progress_el-tarter": {
+      "open": 0,
+      "total": 21
+    },
+    "snowparks-progress_el-tarter": {
+      "open": 0,
+      "total": 1
+    },
+    "special-zones-progress_el-tarter": {
+      "open": 0,
+      "total": 2
+    },
+    "children-tracks-progress_el-tarter": {
+      "open": 0,
+      "total": 1
+    },
+    "activities-progress_el-tarter": {
+      "open": 0,
+      "total": 1
+    },
+    "facilities-progress_soldeu": {
+      "open": 1,
+      "total": 17
+    },
+    "slopes-progress_soldeu": {
+      "open": 0,
+      "total": 37
+    },
+    "special-zones-progress_soldeu": {
+      "open": 0,
+      "total": 4
+    },
+    "children-tracks-progress_soldeu": {
+      "open": 0,
+      "total": 2
+    },
+    "facilities-progress_peretol": {
+      "open": 0,
+      "total": 2
+    },
+    "slopes-progress_peretol": {
+      "open": 0,
+      "total": 2
+    },
+    "snowparks-progress_peretol": {
+      "open": 0,
+      "total": 1
+    },
+    "facilities-progress_grau-roig": {
+      "open": 0,
+      "total": 15
+    },
+    "slopes-progress_grau-roig": {
+      "open": 0,
+      "total": 35
+    },
+    "snowparks-progress_grau-roig": {
+      "open": 0,
+      "total": 1
+    },
+    "special-zones-progress_grau-roig": {
+      "open": 0,
+      "total": 1
+    },
+    "children-tracks-progress_grau-roig": {
+      "open": 0,
+      "total": 2
+    },
+    "facilities-progress_el-pas-de-la-casa": {
+      "open": 3,
+      "total": 11
+    },
+    "slopes-progress_el-pas-de-la-casa": {
+      "open": 2,
+      "total": 16
+    },
+    "special-zones-progress_el-pas-de-la-casa": {
+      "open": 0,
+      "total": 2
+    },
+    "children-tracks-progress_el-pas-de-la-casa": {
+      "open": 0,
+      "total": 1
+    }
+  },
+  "source": "https://www.grandvalira.com/ca/estacio/estat-de-pistes",
+  "note": "Demo-only snapshot; not for redistribution."
+}

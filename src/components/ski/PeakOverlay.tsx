@@ -14,6 +14,9 @@ import {
 } from '../../lib/ski/photo-peaks'
 import { fetchOverpassWithMirrors } from '../../lib/geo/buildings'
 
+/** The `ski` namespace loads lazily, so its keys are not in the typed resources. */
+type SkiT = (key: string, defaultOrVars?: string | Record<string, unknown>, vars?: Record<string, unknown>) => string
+
 const PEAKS_URL = '/models/ski/grandvalira-peaks.geojson'
 const LOW_SCORE = 0.8
 const ANALYSIS_W = 480
@@ -48,7 +51,8 @@ async function skylineOf(url: string): Promise<{ rows: Float32Array; width: numb
 type Phase = 'idle' | 'working' | 'done' | 'error'
 
 export function PeakOverlay({ onClose }: { onClose?: () => void }) {
-  const { t } = useTranslation()
+  const { t: tRaw } = useTranslation('ski' as never)
+  const t = tRaw as unknown as SkiT
   const [phase, setPhase] = useState<Phase>('idle')
   const [message, setMessage] = useState('')
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
@@ -71,8 +75,8 @@ export function PeakOverlay({ onClose }: { onClose?: () => void }) {
     if (!exif.ok) {
       setPhase('error')
       setMessage(exif.reason === 'heic'
-        ? t('ski.peaks.heic', 'HEIC photos are not supported yet. Export the photo as JPEG (Share → Save as JPEG, or set Camera → Formats → Most Compatible) and try again.')
-        : t('ski.peaks.noGps', 'This photo has no GPS position. Take it with location enabled, as a JPEG.'))
+        ? t('peaks.heic', 'HEIC photos are not supported yet. Export the photo as JPEG (Share → Save as JPEG, or set Camera → Formats → Most Compatible) and try again.')
+        : t('peaks.noGps', 'This photo has no GPS position. Take it with location enabled, as a JPEG.'))
       return
     }
     const url = URL.createObjectURL(file)
@@ -91,7 +95,7 @@ export function PeakOverlay({ onClose }: { onClose?: () => void }) {
       })
       setMask(m); setPeaks(list); setMatch(r); setSize({ w: sky.width, h: sky.height })
       setPhase('done')
-      if (!r) setMessage(t('ski.peaks.noSky', 'No clear sky line found in this photo.'))
+      if (!r) setMessage(t('peaks.noSky', 'No clear sky line found in this photo.'))
     } catch (e) {
       if ((e as Error).name === 'AbortError') return
       setPhase('error'); setMessage((e as Error).message)
@@ -110,18 +114,18 @@ export function PeakOverlay({ onClose }: { onClose?: () => void }) {
     <div className="flex flex-col gap-2 p-3 text-sm" data-testid="peak-overlay">
       <div className="flex items-center gap-2">
         <label className="cursor-pointer rounded border px-2 py-1">
-          {t('ski.peaks.pick', 'Choose a mountain photo (JPEG with GPS)')}
+          {t('peaks.pick', 'Choose a mountain photo (JPEG with GPS)')}
           <input type="file" accept="image/jpeg,image/heic,image/*" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void onFile(f) }} />
         </label>
-        {phase === 'working' && <span>{t('ski.peaks.working', 'Reading the horizon…')}</span>}
-        {onClose && <button type="button" className="ml-auto" onClick={onClose} aria-label={t('common.close', 'Close')}>×</button>}
+        {phase === 'working' && <span>{t('peaks.working', 'Reading the horizon…')}</span>}
+        {onClose && <button type="button" className="ml-auto" onClick={onClose} aria-label={t('close', 'Close')}>×</button>}
       </div>
       {message && <p role="status">{message}</p>}
       {photoUrl && phase !== 'error' && (
         <div className="relative w-full select-none" style={{ aspectRatio: `${size.w} / ${size.h}` }}>
           <img src={photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <svg viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 h-full w-full" aria-label={t('ski.peaks.labels', 'Peak labels')}>
+          <svg viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 h-full w-full" aria-label={t('peaks.labels', 'Peak labels')}>
             {labels.map((p) => (
               <g key={`${p.name}-${p.lat}`} transform={`translate(${p.x},${p.y})`}>
                 <line y1={0} y2={-26} stroke="white" strokeWidth={1} />
@@ -135,11 +139,11 @@ export function PeakOverlay({ onClose }: { onClose?: () => void }) {
       )}
       {match && (
         <div className="flex flex-wrap items-center gap-2">
-          <span>{t('ski.peaks.fit', 'Match')}: {Math.round(match.score * 100)}% · {Math.round((match.yawDeg + nudge + 360) % 360)}°</span>
-          {low && <span>{t('ski.peaks.lowFit', 'Low match: nudge the direction until the labels sit on the peaks.')}</span>}
+          <span>{t('peaks.fit', 'Match')}: {Math.round(match.score * 100)}% · {Math.round((match.yawDeg + nudge + 360) % 360)}°</span>
+          {low && <span>{t('peaks.lowFit', 'Low match: nudge the direction until the labels sit on the peaks.')}</span>}
           <button type="button" className="rounded border px-2" onClick={() => setNudge((n) => n - 1)}>◀ 1°</button>
           <button type="button" className="rounded border px-2" onClick={() => setNudge((n) => n + 1)}>1° ▶</button>
-          <span className="opacity-70">{t('ski.peaks.source', 'Terrain: DEM-derived horizon; peaks: OpenStreetMap contributors.')}</span>
+          <span className="opacity-70">{t('peaks.source', 'Terrain: DEM-derived horizon; peaks: OpenStreetMap contributors.')}</span>
         </div>
       )}
     </div>

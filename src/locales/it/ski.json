@@ -1,0 +1,71 @@
+{
+  "title": "Sci",
+  "close": "Chiudi",
+  "waitingMap": "In attesa della mappa e del terreno…",
+  "building": "Posa di piste e impianti sul terreno…",
+  "fly": {
+    "title": "Sorvola una pista o un impianto",
+    "search": "Cerca piste e impianti",
+    "stop": "Ferma",
+    "none": "Nessuna pista o impianto con questo nome."
+  },
+  "peaks": {
+    "open": "Riconosci le cime in una foto",
+    "heic": "Le foto HEIC non sono ancora supportate. Esporta la foto in JPEG (Condividi → Salva come JPEG, oppure Fotocamera → Formati → Più compatibile) e riprova.",
+    "noGps": "Questa foto non ha una posizione GPS. Scattala con la localizzazione attiva, in JPEG.",
+    "noSky": "Nessuna linea del cielo chiara in questa foto.",
+    "pick": "Scegli una foto di montagna (JPEG con GPS)",
+    "working": "Lettura dell'orizzonte…",
+    "labels": "Nomi delle cime",
+    "fit": "Corrispondenza",
+    "lowFit": "Corrispondenza bassa: ruota la direzione finché i nomi non stanno sulle cime.",
+    "source": "Terreno: orizzonte calcolato dal DEM; cime: contributori di OpenStreetMap."
+  },
+  "photo360": {
+    "add": "Aggiungi foto 360",
+    "toggle": "Entra / esci dalla foto 360",
+    "failed": "Impossibile posizionare la foto 360: {{message}}"
+  },
+  "splat": {
+    "hint": "Hai uno splat gaussiano (.spz, .ply) di una pista? Trascinalo nel visualizzatore con il suo georef.json per posizionarlo qui.",
+    "tooManySplats": "\"{{file}}\" non è stato aperto: ha {{count}} splat e questo dispositivo è limitato a {{max}}.",
+    "georef": "\"{{file}}\" non è stato aperto: il suo georef.json non è valido ({{detail}}).",
+    "noViewer": "\"{{file}}\" non è stato aperto: la vista 3D non è ancora pronta. Riprova tra poco.",
+    "failed": "\"{{file}}\" non può essere aperto come splat gaussiano: {{detail}}"
+  },
+  "status": {
+    "title": "Stato di impianti e piste",
+    "show": "Colora impianti e piste in base allo stato",
+    "snapshot": "Istantanea del {{date}} — non in diretta",
+    "note": "Salvata una volta dalla pagina pubblica di stato del comprensorio per questa demo. Impianti e piste non abbinati mantengono il loro colore abituale.",
+    "state": {
+      "open": "Aperto",
+      "closed": "Chiuso",
+      "hold": "In attesa",
+      "scheduled": "Programmato"
+    },
+    "connect": "Lo stato in diretta arriva dal feed del tuo comprensorio. Contattaci per collegarlo.",
+    "paid": "Lo stato in diretta di impianti e piste dal feed del tuo comprensorio fa parte di Pro."
+  },
+  "weather": {
+    "title": "Meteo per settore",
+    "load": "Mostra il meteo per settore",
+    "loading": "Caricamento previsioni…",
+    "retry": "Previsioni non disponibili. Riprova",
+    "snow": "Neve (in quota)",
+    "temp": "Temp. quota / base",
+    "wind": "Vento",
+    "freezing": "Zero termico",
+    "source": "Previsioni: {{source}}. Solo demo.",
+    "paid": "Il meteo per settore richiede un fornitore meteo in un piano a pagamento."
+  },
+  "ndsi": {
+    "show": "Copertura nevosa da Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Ricevi un'email quando sarà disponibile",
+    "submit": "Avvisami",
+    "thanks": "Grazie, ti scriveremo.",
+    "error": "Impossibile salvare l'email. Riprova."
+  }
+}

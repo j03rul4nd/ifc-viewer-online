@@ -1,0 +1,71 @@
+{
+  "title": "滑雪",
+  "close": "关闭",
+  "waitingMap": "正在等待地图和地形…",
+  "building": "正在将雪道和缆车贴合到地形上…",
+  "fly": {
+    "title": "沿雪道或缆车飞行",
+    "search": "搜索雪道和缆车",
+    "stop": "停止",
+    "none": "没有该名称的雪道或缆车。"
+  },
+  "peaks": {
+    "open": "识别照片中的山峰",
+    "heic": "暂不支持 HEIC 照片。请将照片导出为 JPEG（共享 → 存储为 JPEG，或 相机 → 格式 → 兼容性最佳）后重试。",
+    "noGps": "这张照片没有 GPS 位置。请开启定位并以 JPEG 格式拍摄。",
+    "noSky": "这张照片中未找到清晰的天际线。",
+    "pick": "选择一张山景照片（带 GPS 的 JPEG）",
+    "working": "正在读取地平线…",
+    "labels": "山峰标注",
+    "fit": "匹配度",
+    "lowFit": "匹配度低：调整方向，直到标注落在山峰上。",
+    "source": "地形：由 DEM 计算的地平线；山峰：OpenStreetMap 贡献者。"
+  },
+  "photo360": {
+    "add": "添加 360 照片",
+    "toggle": "进入 / 退出 360 照片",
+    "failed": "无法放置 360 照片：{{message}}"
+  },
+  "splat": {
+    "hint": "有雪道的高斯泼溅文件（.spz、.ply）吗？将它与 georef.json 一起拖入查看器即可放置在这里。",
+    "tooManySplats": "未打开“{{file}}”：它有 {{count}} 个泼溅点，此设备上限为 {{max}}。",
+    "georef": "未打开“{{file}}”：其 georef.json 无效（{{detail}}）。",
+    "noViewer": "未打开“{{file}}”：3D 视图尚未就绪，请稍后重试。",
+    "failed": "无法将“{{file}}”作为高斯泼溅打开：{{detail}}"
+  },
+  "status": {
+    "title": "缆车和雪道状态",
+    "show": "按状态为缆车和雪道着色",
+    "snapshot": "{{date}} 快照 — 非实时",
+    "note": "为本演示从雪场公开状态页面保存一次。未匹配的缆车和雪道保持原有颜色。",
+    "state": {
+      "open": "开放",
+      "closed": "关闭",
+      "hold": "暂停",
+      "scheduled": "计划中"
+    },
+    "connect": "实时状态来自您雪场自己的数据源。请联系我们进行接入。",
+    "paid": "来自您雪场数据源的缆车和雪道实时状态属于 Pro 功能。"
+  },
+  "weather": {
+    "title": "分区天气",
+    "load": "显示各分区天气",
+    "loading": "正在加载预报…",
+    "retry": "预报不可用。重试",
+    "snow": "积雪（山顶）",
+    "temp": "气温 山顶 / 山脚",
+    "wind": "风速",
+    "freezing": "零度线高度",
+    "source": "预报：{{source}}。仅限演示。",
+    "paid": "分区天气需要付费套餐中的天气数据提供方。"
+  },
+  "ndsi": {
+    "show": "Sentinel-2 积雪覆盖（{{date}}）"
+  },
+  "upsell": {
+    "email": "可用时通过邮件通知我",
+    "submit": "通知我",
+    "thanks": "谢谢，我们会给您写信。",
+    "error": "无法保存邮箱，请重试。"
+  }
+}

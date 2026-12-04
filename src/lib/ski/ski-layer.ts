@@ -18,7 +18,7 @@ import * as THREE from 'three'
 import type { LayerStyle, StyleGroup } from '../layers/style-groups'
 import { defaultGroupStyle, defaultLayerStyle } from '../layers/style-groups'
 import type { ProvenanceSource } from '../geo/provenance'
-import { SKI_ATTRIBUTION, type LonLat, type SkiArea, type SkiDifficulty } from './ski-data'
+import { SKI_ATTRIBUTION, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiRun } from './ski-data'
 
 // ── Colours ───────────────────────────────────────────────────────────────────
 
@@ -143,6 +143,14 @@ export interface SkiLayerOptions {
   sagRatio?: number
   /** Build text labels (needs a 2D canvas; off in workers/tests without one). */
   labels?: boolean
+  /** Lift types that get a name label (null = every lift). Keeps the overview readable. */
+  labelLiftKinds?: readonly string[] | null
+  /** Only peaks at or above this elevation get a label, metres. */
+  peakLabelMinEleM?: number
+  /** Colour override per run (e.g. open/closed status); null keeps the difficulty colour. */
+  runColor?: ((run: SkiRun) => string | null) | null
+  /** Colour override per lift cable; null keeps LIFT_COLOR. */
+  liftColor?: ((lift: SkiLift) => string | null) | null
 }
 
 export interface SkiLabel { text: string; position: THREE.Vector3; kind: 'lift' | 'peak' }
@@ -156,6 +164,7 @@ export interface BuiltSkiLayer {
 
 const DEFAULTS: Required<SkiLayerOptions> = {
   runWidthM: RUN_WIDTH_M, liftM: 1.5, stepM: 15, pylonHeightM: 12, stationHeightM: 5, sagRatio: 0.025, labels: true,
+  labelLiftKinds: null, peakLabelMinEleM: 0, runColor: null, liftColor: null,
 }
 
 type P3 = { x: number; y: number; z: number }
@@ -239,6 +248,9 @@ export function liftSupports(line: readonly LonLat[], proj: SkiProjection, pylon
   })
 }
 
+/** Label height as a fraction of the viewport (sprite with sizeAttenuation off). */
+const LABEL_SCREEN_H = 0.024
+
 function labelSprite(text: string, color: string): THREE.Sprite | null {
   if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
@@ -256,9 +268,10 @@ function labelSprite(text: string, color: string): THREE.Sprite | null {
   ctx.fillText(text, 10, 21)
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })
+  // Constant on-screen size (a 64 m label vanishes in the resort overview).
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false })
   const s = new THREE.Sprite(mat)
-  s.scale.set(w * 1.6, 64, 1)
+  s.scale.set(LABEL_SCREEN_H * (w / 40), LABEL_SCREEN_H, 1)
   s.renderOrder = 10
   return s
 }
@@ -280,7 +293,7 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
   // Runs: one merged mesh per colour (5 draw calls for the whole resort).
   const byColor = new Map<string, number[][]>()
   for (const run of area.runs) {
-    const color = SKI_COLORS[run.difficulty]
+    const color = o.runColor?.(run) ?? SKI_COLORS[run.difficulty]
     const list = byColor.get(color) ?? []
     for (const line of run.lines) {
       list.push(Array.from(ribbonPositions(drapeLine(line, proj, o.stepM, o.liftM), o.runWidthM, isDashed(run.difficulty))))
@@ -303,26 +316,30 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
   }
 
   // Lifts: cables (sagging spans) + pylon masts, all as line segments.
-  const cable: number[] = []
+  const cables = new Map<string, number[]>()
   const masts: number[] = []
   for (const lift of area.lifts) {
     const sup = liftSupports(lift.line, proj, o.pylonHeightM, o.stationHeightM)
+    const liftColor = o.liftColor?.(lift) ?? LIFT_COLOR
+    const cable = cables.get(liftColor) ?? []
+    cables.set(liftColor, cable)
     for (let i = 1; i < sup.length; i++) {
       const span = catenarySpan(sup[i - 1], sup[i], o.sagRatio)
       for (let k = 1; k < span.length; k++) cable.push(span[k - 1].x, span[k - 1].y, span[k - 1].z, span[k].x, span[k].y, span[k].z)
     }
     for (const s of sup) masts.push(s.x, s.base, s.z, s.x, s.y, s.z)
-    if (lift.name && sup.length) {
+    if (lift.name && sup.length && (!o.labelLiftKinds || o.labelLiftKinds.includes(lift.kind))) {
       const top = sup[sup.length - 1]
       labels.push({ text: lift.name, position: new THREE.Vector3(top.x, top.y + 25, top.z), kind: 'lift' })
     }
   }
-  if (cable.length) {
+  for (const [color, cable] of cables) {
+    if (!cable.length) continue
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.Float32BufferAttribute(cable, 3))
-    const mat = new THREE.LineBasicMaterial({ color: LIFT_COLOR })
+    const mat = new THREE.LineBasicMaterial({ color })
     geometries.push(geo); materials.push(mat)
-    const seg = new THREE.LineSegments(geo, mat); seg.name = 'ski-lift-cables'; group.add(seg)
+    const seg = new THREE.LineSegments(geo, mat); seg.name = color === LIFT_COLOR ? 'ski-lift-cables' : `ski-lift-cables-${color}`; group.add(seg)
   }
   if (masts.length) {
     const geo = new THREE.BufferGeometry()
@@ -332,10 +349,12 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
     const seg = new THREE.LineSegments(geo, mat); seg.name = 'ski-lift-pylons'; group.add(seg)
   }
 
-  // Peaks: the label stands at the summit's surveyed height (not the DEM's).
+  // Peaks: the label stands on the displayed relief (scene heights are relative
+  // to the map anchor, so the surveyed elevation is shown in the text only).
   for (const p of area.peaks) {
+    if (p.ele < o.peakLabelMinEleM) continue
     const { x, z } = proj.project(p.at[0], p.at[1])
-    labels.push({ text: peakLabel(p.name, p.ele), position: new THREE.Vector3(x, Math.max(p.ele, ground(proj, x, z)) + 30, z), kind: 'peak' })
+    labels.push({ text: peakLabel(p.name, p.ele), position: new THREE.Vector3(x, ground(proj, x, z) + 30, z), kind: 'peak' })
   }
 
   if (o.labels) {

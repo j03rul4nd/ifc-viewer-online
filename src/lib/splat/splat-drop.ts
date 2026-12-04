@@ -59,11 +59,30 @@ export function disposeAllSplats(): void {
   for (const h of open.splice(0)) h.dispose()
 }
 
+/** Why a splat was not opened, for a message the visitor can act on. */
+export type SplatFailure =
+  | { file: string; reason: 'tooManySplats'; count: number; max: number }
+  | { file: string; reason: 'georef'; detail: string }
+  | { file: string; reason: 'noViewer' }
+  | { file: string; reason: 'failed'; detail: string }
+
+/** Classify an error thrown by loadSplat (pure; the error name is enough). */
+export function splatFailureOf(file: string, e: unknown): SplatFailure {
+  if (e && typeof e === 'object' && (e as { name?: string }).name === 'SplatBudgetError') {
+    const b = e as { count?: number; max?: number }
+    return { file, reason: 'tooManySplats', count: Number(b.count ?? 0), max: Number(b.max ?? 0) }
+  }
+  const detail = e instanceof Error ? e.message : String(e)
+  if (detail.startsWith('georef:') || e instanceof SyntaxError) return { file, reason: 'georef', detail }
+  return { file, reason: 'failed', detail }
+}
+
 /**
  * Open the splats of a drop; returns the files that are NOT splats (plain
  * point-cloud .ply files and unused georef sidecars go back to normal routing).
+ * Every splat that is refused or fails is reported through `onError`.
  */
-export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost | null): Promise<File[]> {
+export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost | null, onError?: (f: SplatFailure) => void): Promise<File[]> {
   const { isSplatPlyFile, loadSplat } = await import('./splat-layer')
   const splats = [...split.splats]
   const back: File[] = []
@@ -73,7 +92,11 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
   }
   if (splats.length === 0) return [...back, ...split.georefs]
   const h = host()
-  if (!h) { log.warn('no viewer to place splats in'); return back }
+  if (!h) {
+    log.warn('no viewer to place splats in')
+    for (const file of splats) onError?.({ file: file.name, reason: 'noViewer' })
+    return back
+  }
   for (const file of splats) {
     try {
       const sidecar = georefFor(file.name, split.georefs)
@@ -88,6 +111,7 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
       open.push(handle)
     } catch (e) {
       log.error(`could not open splat ${file.name}`, e)
+      onError?.(splatFailureOf(file.name, e))
     }
   }
   return back

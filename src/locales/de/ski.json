@@ -1,0 +1,71 @@
+{
+  "title": "Ski",
+  "close": "Schließen",
+  "waitingMap": "Warte auf Karte und Gelände…",
+  "building": "Pisten und Lifte werden auf das Gelände gelegt…",
+  "fly": {
+    "title": "Entlang einer Piste oder eines Lifts fliegen",
+    "search": "Pisten und Lifte suchen",
+    "stop": "Stopp",
+    "none": "Keine Piste und kein Lift mit diesem Namen."
+  },
+  "peaks": {
+    "open": "Gipfel in einem Foto erkennen",
+    "heic": "HEIC-Fotos werden noch nicht unterstützt. Exportiere das Foto als JPEG (Teilen → Als JPEG sichern, oder Kamera → Formate → Maximale Kompatibilität) und versuche es erneut.",
+    "noGps": "Dieses Foto hat keine GPS-Position. Nimm es mit aktivierter Ortung als JPEG auf.",
+    "noSky": "Keine klare Horizontlinie in diesem Foto gefunden.",
+    "pick": "Bergfoto wählen (JPEG mit GPS)",
+    "working": "Horizont wird gelesen…",
+    "labels": "Gipfelbeschriftungen",
+    "fit": "Übereinstimmung",
+    "lowFit": "Geringe Übereinstimmung: Richtung anpassen, bis die Beschriftungen auf den Gipfeln sitzen.",
+    "source": "Gelände: Horizont aus dem DGM; Gipfel: OpenStreetMap-Mitwirkende."
+  },
+  "photo360": {
+    "add": "360°-Foto hinzufügen",
+    "toggle": "360°-Foto betreten / verlassen",
+    "failed": "360°-Foto konnte nicht platziert werden: {{message}}"
+  },
+  "splat": {
+    "hint": "Du hast einen Gaussian Splat (.spz, .ply) einer Piste? Zieh ihn mit seiner georef.json in den Viewer, um ihn hier zu platzieren.",
+    "tooManySplats": "\"{{file}}\" wurde nicht geöffnet: Er hat {{count}} Splats, dieses Gerät ist auf {{max}} begrenzt.",
+    "georef": "\"{{file}}\" wurde nicht geöffnet: Seine georef.json ist ungültig ({{detail}}).",
+    "noViewer": "\"{{file}}\" wurde nicht geöffnet: Die 3D-Ansicht ist noch nicht bereit. Versuche es gleich noch einmal.",
+    "failed": "\"{{file}}\" konnte nicht als Gaussian Splat geöffnet werden: {{detail}}"
+  },
+  "status": {
+    "title": "Lift- und Pistenstatus",
+    "show": "Lifte und Pisten nach Status einfärben",
+    "snapshot": "Momentaufnahme {{date}} — nicht live",
+    "note": "Für diese Demo einmal von der öffentlichen Statusseite des Skigebiets gespeichert. Nicht zugeordnete Lifte und Pisten behalten ihre übliche Farbe.",
+    "state": {
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "hold": "Angehalten",
+      "scheduled": "Geplant"
+    },
+    "connect": "Der Live-Status kommt aus dem eigenen Feed deines Skigebiets. Kontaktiere uns, um ihn anzubinden.",
+    "paid": "Live-Status von Liften und Pisten aus dem Feed deines Skigebiets ist Teil von Pro."
+  },
+  "weather": {
+    "title": "Wetter je Sektor",
+    "load": "Wetter je Sektor anzeigen",
+    "loading": "Prognose wird geladen…",
+    "retry": "Prognose nicht verfügbar. Erneut versuchen",
+    "snow": "Schnee (Berg)",
+    "temp": "Temp. Berg / Tal",
+    "wind": "Wind",
+    "freezing": "Nullgradgrenze",
+    "source": "Prognose: {{source}}. Nur Demo.",
+    "paid": "Wetter je Sektor braucht einen Wetteranbieter in einem bezahlten Plan."
+  },
+  "ndsi": {
+    "show": "Schneebedeckung aus Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Per E-Mail benachrichtigen, sobald verfügbar",
+    "submit": "Benachrichtigen",
+    "thanks": "Danke — wir melden uns.",
+    "error": "E-Mail konnte nicht gespeichert werden. Bitte erneut versuchen."
+  }
+}
