@@ -30,6 +30,9 @@ import {
 } from './solution-landings/pages'
 import type { Lang, PageCopy, Section, Solution, SourceKey } from './solution-landings/types'
 import { COPY } from './solution-landings/copy'
+import { SLUGS as OFFER_SLUGS } from './offer-landings/pages'
+import { COPY as OFFER_COPY } from './offer-landings/copy'
+import type { Offer } from './offer-landings/types'
 
 export { COPY }
 
@@ -45,8 +48,20 @@ const appPath = (l: Lang) => (l === 'en' ? '/' : `/${l}/`)
 export const page = (s: Solution, l: Lang): PageCopy => COPY[l].pages[s]
 export const pagePath = (s: Solution, l: Lang): string => `/${SLUGS[s][l]}/`
 export const pageUrl = (s: Solution, l: Lang): string => `${SITE}${pagePath(s, l)}`
-/** The page's call to action: the plan on /pricing/, opened by ?role=. */
-export const ctaHref = (s: Solution, l: Lang): string => `${pricingPath(l)}?role=${ROLE[s]}`
+/** The plan on /pricing/, opened by ?role=. */
+export const planHref = (s: Solution, l: Lang): string => `${pricingPath(l)}?role=${ROLE[s]}`
+/** The paid offer each buyer page leads to (D-370): delivery control for those who receive, the one-off report for those who deliver. */
+export const OFFER: Record<Solution, Offer> = { contractors: 'delivery', engineering: 'report' }
+export const offerPath = (s: Solution, l: Lang): string => `/${OFFER_SLUGS[OFFER[s]][l]}/`
+/** The page's call to action: the offer page's early-access form. */
+export const ctaHref = (s: Solution, l: Lang): string => `${offerPath(s, l)}#early-access`
+/** The button says what the offer page's form does. */
+export const ctaText = (s: Solution, l: Lang): string => OFFER_COPY[l].pages[OFFER[s]].cta
+/** A box under the hero buttons naming the offer, in the offer page's own words. */
+function offerBox(s: Solution, l: Lang): string {
+  const o = OFFER_COPY[l].pages[OFFER[s]]
+  return `<p class="offer-box"><a href="${offerPath(s, l)}" data-cta="solution_${s}_offer"><strong>${esc(o.nav)}</strong></a> · ${esc(o.h1[1])}</p>`
+}
 const imgPath = (s: Shot) => `/${IMAGE_DIR}${s.file}.jpg`
 export const imgUrl = (s: Shot) => `${SITE}${imgPath(s)}`
 export const postPath = (k: keyof typeof POSTS, l: Lang) => `${pre(l)}/blog/${POSTS[k]}/`
@@ -57,7 +72,7 @@ const HERO_POST: Record<Solution, keyof typeof POSTS> = { contractors: 'postRece
 export function linkTarget(key: string, l: Lang, s: Solution): string | null {
   switch (key) {
     case 'viewer': return appPath(l)
-    case 'pricing': return ctaHref(s, l)
+    case 'pricing': return planHref(s, l)
     case 'contractors': case 'engineering': return pagePath(key, l)
     case 'postReception': case 'postClash': case 'postBatch': case 'postSupplier': return postPath(key, l)
     case 'validator': return l === 'en' ? '/ifc-validator/' : `/${l}/${VALIDATOR_SLUG[l]}/`
@@ -158,6 +173,8 @@ const CSS = `${CORE_CSS}
     .flow h3 { font-size: 18px; font-weight: 650; margin-bottom: 8px; }
     .flow p { font-size: 15px; color: var(--lc-text-2); }
     .tag { display: inline-block; font-size: 13px; font-weight: 600; color: var(--lc-text-2); border: 1px solid var(--lc-line); border-radius: 6px; padding: 1px 8px; margin-bottom: 10px; }
+    .offer-box { margin-top: 20px; font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
+    .offer-box a { color: var(--lc-text); }
     .preview-note { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-panel); padding: 14px 18px; color: var(--lc-text-2); }
     @media (max-width: 860px) { .flow li { grid-template-columns: 1fr; } }
 `
@@ -230,9 +247,10 @@ ${json(ld)}
         <h1>${esc(p.h1[0])} <span>${esc(p.h1[1])}</span></h1>
         <p class="lead">${rich(p.lead, l, s)}</p>
         <div class="go">
-          <a href="${ctaHref(s, l)}" class="btn" data-cta="solution_${s}">${esc(p.cta)}</a>
+          <a href="${ctaHref(s, l)}" class="btn" data-cta="solution_${s}">${esc(ctaText(s, l))}</a>
           <a href="${postPath(HERO_POST[s], l)}" class="alt">${esc(p.cta2)}</a>
         </div>
+        ${offerBox(s, l)}
         <p class="note preview-note">${esc(p.note)}</p>
         ${picture(hero, p.hero.alt, p.hero.cap, true)}
       </div>
@@ -255,6 +273,7 @@ ${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l, s)}</p
         <p class="label">${esc(ui.related)}</p>
         <ul class="related">
           <li><a href="${pagePath(other, l)}">${esc(page(other, l).nav)}</a></li>
+          <li><a href="${offerPath(s, l)}">${esc(OFFER_COPY[l].pages[OFFER[s]].nav)}</a></li>
 ${posts.map((k) => `          <li><a href="${postPath(k, l)}">${esc(ui[k])}</a></li>`).join('\n')}
           <li><a href="${pricingPath(l)}">${esc(ui.pricing)}</a></li>
         </ul>
@@ -265,7 +284,7 @@ ${posts.map((k) => `          <li><a href="${postPath(k, l)}">${esc(ui[k])}</a><
       <div class="container">
         <h2>${esc(p.bottom[0])}</h2>
         <p>${esc(p.bottom[1])}</p>
-        <a href="${ctaHref(s, l)}" class="btn" data-cta="solution_${s}_bottom">${esc(p.cta)}</a>
+        <a href="${ctaHref(s, l)}" class="btn" data-cta="solution_${s}_bottom">${esc(ctaText(s, l))}</a>
       </div>
     </section>
   </main>

@@ -121,14 +121,14 @@ describe('solution landings: nothing looks available before it is', () => {
       expect(html.split('<p class="tag">').length - 1, `${s}/${l}`).toBe(FLOW[s].length)
     })
   })
-  it('sends to the plan on pricing, not to a sign-up or checkout', () => {
+  it('sends to the offer page early-access form, not to a sign-up or checkout', () => {
     each((s, l) => {
       const html = readFileSync(file(s, l), 'utf8')
       expect(html.includes(`href="${ctaHref(s, l)}" class="btn"`), `${s}/${l}`).toBe(true)
       expect(html, `${s}/${l}`).not.toMatch(/checkout|stripe/i)
     })
-    expect(ctaHref('contractors', 'en')).toBe('/pricing/?role=receive')
-    expect(ctaHref('engineering', 'es')).toBe(`${pricingPath('es')}?role=team`)
+    expect(ctaHref('contractors', 'en')).toBe('/ifc-delivery-control/#early-access')
+    expect(ctaHref('engineering', 'es')).toBe('/es/certificado-ifc/#early-access')
   })
 })
 

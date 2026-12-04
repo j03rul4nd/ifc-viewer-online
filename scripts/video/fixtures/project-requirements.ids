@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ids xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd" xmlns="http://standards.buildingsmart.org/IDS">
+  <info>
+    <title>Project information requirements</title>
+    <description>Delivery requirements every subcontractor model must meet before it is sent.</description>
+  </info>
+  <specifications>
+    <specification name="Walls declare whether they are external" ifcVersion="IFC2X3 IFC4">
+      <applicability maxOccurs="unbounded"><entity><name><simpleValue>IFCWALLSTANDARDCASE</simpleValue></name></entity></applicability>
+      <requirements>
+        <property><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>IsExternal</simpleValue></baseName></property>
+      </requirements>
+    </specification>
+    <specification name="Walls carry a fire rating" ifcVersion="IFC2X3 IFC4">
+      <applicability maxOccurs="unbounded"><entity><name><simpleValue>IFCWALLSTANDARDCASE</simpleValue></name></entity></applicability>
+      <requirements>
+        <property><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName></property>
+      </requirements>
+    </specification>
+    <specification name="Doors carry a fire rating" ifcVersion="IFC2X3 IFC4">
+      <applicability maxOccurs="unbounded"><entity><name><simpleValue>IFCDOOR</simpleValue></name></entity></applicability>
+      <requirements>
+        <property><propertySet><simpleValue>Pset_DoorCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName></property>
+      </requirements>
+    </specification>
+    <specification name="Every element has a name" ifcVersion="IFC2X3 IFC4">
+      <applicability maxOccurs="unbounded"><entity><name><simpleValue>IFCDOOR</simpleValue></name></entity></applicability>
+      <requirements>
+        <attribute><name><simpleValue>Name</simpleValue></name></attribute>
+      </requirements>
+    </specification>
+    <specification name="Spaces have a long name" ifcVersion="IFC2X3 IFC4">
+      <applicability maxOccurs="unbounded"><entity><name><simpleValue>IFCSPACE</simpleValue></name></entity></applicability>
+      <requirements>
+        <attribute><name><simpleValue>LongName</simpleValue></name></attribute>
+      </requirements>
+    </specification>
+  </specifications>
+</ids>

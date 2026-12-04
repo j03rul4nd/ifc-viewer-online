@@ -135,9 +135,9 @@ describe('localized home shells', () => {
       expect(h1[0]?.startsWith('<h1>Visor IFC gratis online')).toBe(true)
     })
 
-    it('states the hero capture and the three of «El visor en acción», with Spanish alt text', () => {
+    it('states the hero capture and the five of «El visor en acción», with Spanish alt text', () => {
       const pics = homePictures('es')
-      expect(pics).toHaveLength(4)
+      expect(pics).toHaveLength(6)
       expect(SHOWCASE_COPY.es.label).toBe('El visor en acción')
       for (const p of pics) {
         expect(html).toContain(`<img src="${p.url}" alt="${attr(p.alt)}"`)
