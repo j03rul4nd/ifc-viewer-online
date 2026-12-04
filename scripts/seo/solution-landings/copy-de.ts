@@ -104,18 +104,18 @@ export const copy: LangCopy = {
       bottom: ['Sie erhalten Modelle von Nachunternehmern?', 'Sagen Sie uns, wie viele Projekte und Lieferanten Sie haben. Wir wählen einige Pilotprojekte für Reception aus.'],
     },
     engineering: {
-      title: 'BIM-Koordination für Ingenieurbüros – Team-Plan',
-      desc: 'Modelle, die der Bauherr beim ersten Mal annimmt: gemeinsame Regeln, Kollisionsläufe, Issues mit Lösungsvorschlag, Freigabesperre. Team-Plan als Vorschau.',
+      title: 'BIM-Koordination für Ingenieurbüros – Project-Plan',
+      desc: 'Modelle, die der Bauherr beim ersten Mal annimmt: gemeinsame Regeln, Kollisionsläufe, Issues mit Lösungsvorschlag, Freigabesperre. Project-Plan als Vorschau.',
       nav: 'Für Ingenieurbüros',
-      kicker: 'Für Ingenieurbüros und Planungsbüros · Team-Plan · Vorschau',
+      kicker: 'Für Ingenieurbüros und Planungsbüros · Project-Plan · Vorschau',
       h1: ['Modelle liefern, die der Bauherr beim ersten Mal annimmt', 'für Ingenieurbüros und Planungsbüros, die mehrere Gewerke koordinieren'],
       lead: 'Ein einheitliches Regelwerk für das Büro, Kollisionsläufe im Browser, Issues mit Kameraansicht und Lösungsvorschlag und eine Sperre, die verhindert, dass ein Modell unter Ihrem Mindestscore veröffentlicht wird. Der Bauherr sieht den Fortschritt, ohne dass Sie ihn aufschreiben.',
-      cta: 'Auf die Team-Warteliste',
+      cta: 'Auf die Project-Warteliste',
       cta2: 'Mehr zur Kollisionsprüfung im Browser',
-      note: 'Vorschau: Der Team-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells mit Ihrer IDS ist kostenlos und funktioniert schon heute.',
+      note: 'Vorschau: Der Project-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells mit Ihrer IDS ist kostenlos und funktioniert schon heute.',
       hero: {
-        alt: 'Team-Dashboard mit Beispieldaten: Health Score je Projekt und sein Trend, offene Issues je Person und gefährdete Termine',
-        cap: 'Das Team-Dashboard mit Beispieldaten: Zustand jedes Projekts, Auslastung je Person und gefährdete Termine. Oberfläche auf Spanisch.',
+        alt: 'Project-Dashboard mit Beispieldaten: Health Score je Projekt und sein Trend, offene Issues je Person und gefährdete Termine',
+        cap: 'Das Project-Dashboard mit Beispieldaten: Zustand jedes Projekts, Auslastung je Person und gefährdete Termine. Oberfläche auf Spanisch.',
       },
       sections: [
         {
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'So funktioniert es', h2: 'Vom Büro-Regelwerk zum veröffentlichten Modell',
-          sub: 'Alle Aufnahmen unten zeigen den Team-Entwurf mit Beispieldaten. Die Oberfläche ist auf Spanisch.',
+          sub: 'Alle Aufnahmen unten zeigen den Project-Entwurf mit Beispieldaten. Die Oberfläche ist auf Spanisch.',
           steps: [
             { h: 'Regeln einmal schreiben, als Sätze', p: 'Klasse, Bedingung, Anforderung und Schweregrad, einschließlich Geometrie (Freiraum vor Türen, lichte Höhe) und Beziehungen (Tür in einer Wand). Jede Regel ist IDS 1.0.', alt: 'Regeleditor mit Geometrie- und Beziehungsregeln, Ergebnissen am Beispielmodell und einem erstellten Issue mit Korrektur', cap: 'Geometrie- und Beziehungsregeln, an einem Beispielmodell geprüft.' },
             { h: 'Sie als Büro verwalten', p: 'Eine gemeinsame Bibliothek mit Versionen, Autor, Prüfung und Freigabe (der Autor gibt seine eigene Regel nicht frei), Kommentaren und Export nach IDS.', alt: 'Regelbibliothek des Büros mit einer Version in Prüfung, den Änderungen von v2 zu v3 und Kommentaren', cap: 'Ein Regelsatz in Prüfung: was sich geändert hat, wer ihn freigibt und die Historie.' },
@@ -157,7 +157,7 @@ export const copy: LangCopy = {
         {
           kind: 'table', label: 'Vergleich', h2: 'Neben den üblichen Koordinationswerkzeugen',
           sub: 'Jede Anbieterspalte gibt nur wieder, was auf der Seite des Anbieters an dem Tag stand, an dem wir sie gelesen haben.',
-          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Team (Vorschau)'],
+          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Project (Vorschau)'],
           rows: [
             ['Veröffentlichter Preis', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € pro Nutzer und Monat bei jährlicher Abrechnung', 'Pro Lizenz und Jahr: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Project-Plan: 149 € im Monat pro Projekt, fünf Plätze enthalten. Noch nicht erhältlich'],
             ['Issues', 'BCF-basiertes Issue-Management mit Plug-ins für BIM-Werkzeuge', 'BCF-Issue-Management ab Essential', 'Issues mit Kamera, Frist und Korrekturvorschlag; BCF rein und raus (Vorschau)'],
@@ -165,7 +165,7 @@ export const copy: LangCopy = {
             ['Gäste', 'Ein oder zwei Gastkonten je zahlendem Nutzer, je nach Plan', 'Auf der Preisseite nicht angegeben', 'Gäste kommentieren kostenlos'],
           ],
           after: [
-            'Solibri ist die stärkere Wahl für tiefgehende regelbasierte Prüfung am Desktop, BIMcollab für einen großen werkzeugübergreifenden Issue-Workflow. Team ist für Büros, die Regeln, Kollisionen, Issues und das Bauherren-Update an einem Ort im Browser haben wollen.',
+            'Solibri ist die stärkere Wahl für tiefgehende regelbasierte Prüfung am Desktop, BIMcollab für einen großen werkzeugübergreifenden Issue-Workflow. Project ist für Büros, die Regeln, Kollisionen, Issues und das Bauherren-Update an einem Ort im Browser haben wollen.',
           ],
           sources: ['bimcollab', 'solibri'],
         },
@@ -173,20 +173,20 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Kostenlos und Vorschau', h2: 'Was heute funktioniert und was Vorschau ist',
           cols: [
             { h: 'Kostenlos, heute verfügbar', items: ['Mehrere IFC-Dateien im Browser öffnen und föderieren', 'Jedes Modell mit Ihrer IDS 1.0 und 44 Regeln prüfen', 'BCF-Import und -Export, Versionsvergleich', 'Die [Korrekturanleitungen](fix) zu jeder Regel'] },
-            { h: 'Team-Plan, in der Vorschau', items: ['Regelbibliothek des Büros mit Freigabe', 'Kollisionsprüfung zwischen Gewerken', 'Gemeinsame Issues mit Korrekturvorschlag, Freigabesperre', 'Bauherren-Updates je Phase'] },
+            { h: 'Project-Plan, in der Vorschau', items: ['Regelbibliothek des Büros mit Freigabe', 'Kollisionsprüfung zwischen Gewerken', 'Gemeinsame Issues mit Korrekturvorschlag, Freigabesperre', 'Bauherren-Updates je Phase'] },
           ],
         },
       ],
       faq: [
-        ['Kann ich Team heute nutzen?', 'Noch nicht. Es ist entworfen und wird mit Beispieldaten gezeigt. [Tragen Sie sich in die Warteliste ein](pricing), um zu erfahren, wann es startet. Ein Modell mit Ihrer IDS zu prüfen ist kostenlos und funktioniert heute im [Viewer](viewer).'],
+        ['Kann ich Project heute nutzen?', 'Noch nicht. Es ist entworfen und wird mit Beispieldaten gezeigt. [Tragen Sie sich in die Warteliste ein](pricing), um zu erfahren, wann es startet. Ein Modell mit Ihrer IDS zu prüfen ist kostenlos und funktioniert heute im [Viewer](viewer).'],
         ['Ist die Kollisionsprüfung kostenlos?', 'Nein. Die Kollisionsprüfung zwischen Gewerken ist ein neues Werkzeug und wird kostenpflichtig. Öffnen, Föderieren und Prüfen jedes Modells bleiben kostenlos. Mehr im Beitrag zur [Kollisionsprüfung im Browser](postClash).'],
-        ['Können wir die IDS unseres Bauherrn verwenden?', 'Ja, und dieser Teil ist heute kostenlos. In Team können Sie eine IDS außerdem in die Bibliothek des Büros importieren und ihre Versionen behalten.'],
+        ['Können wir die IDS unseres Bauherrn verwenden?', 'Ja, und dieser Teil ist heute kostenlos. In Project können Sie eine IDS außerdem in die Bibliothek des Büros importieren und ihre Versionen behalten.'],
         ['Ersetzt es BIMcollab oder Solibri?', 'Nicht für jedes Team. Siehe den Vergleich oben, mit den Preisen von ihren Seiten und dem Datum, an dem wir sie gelesen haben.'],
         ['Was wird es kosten?', 'Geplant im Project-Plan: 149 € im Monat pro Projekt, fünf Plätze enthalten; Gäste sind kostenlos. Die Preise können sich bis zum Start ändern; siehe die [Pläne](pricing).'],
         ['Können wir einen ganzen Ordner mit Modellen prüfen?', 'Auch das gehört zur kostenpflichtigen Vorschau: So funktioniert die [Stapelvalidierung](postBatch).'],
       ],
       faqSources: ['bimcollab', 'solibri'],
-      bottom: ['Sie koordinieren mehrere Gewerke?', 'Tragen Sie sich in die Team-Warteliste ein und sagen Sie uns, wie viele Bearbeiter Sie haben. Wir melden uns, wenn es startet.'],
+      bottom: ['Sie koordinieren mehrere Gewerke?', 'Tragen Sie sich in die Project-Warteliste ein und sagen Sie uns, wie viele Bearbeiter Sie haben. Wir melden uns, wenn es startet.'],
     },
   },
 }

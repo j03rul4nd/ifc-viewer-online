@@ -1,3 +1,4 @@
+import { scrollPageTop } from '../lib/nav/scrollOnNavigate'
 import React from 'react'
 import { motion } from 'framer-motion'
 import { getBlogPost, getBlogPostsByLang, getFeaturedPost, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
@@ -1246,7 +1247,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     setQuery('')
     setCategory('all')
     if (slug) trackBlogTopicOpened({ topic: slug, from, lang })
-    window.scrollTo(0, 0)
+    scrollPageTop()
   }, [lang])
 
   const categories = React.useMemo(() => {
@@ -1968,7 +1969,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
   React.useLayoutEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1))
     if (id.startsWith(':~:')) return // text fragment: the browser scrolls to it
-    if (!id || id.includes('=')) { window.scrollTo(0, 0); return }
+    if (!id || id.includes('=')) { scrollPageTop(); return }
     let tries = 0
     let timer = 0
     const aim = () => {

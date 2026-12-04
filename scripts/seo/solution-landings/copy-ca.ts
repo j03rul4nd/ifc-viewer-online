@@ -104,17 +104,17 @@ export const copy: LangCopy = {
       bottom: ['Reps models de subcontractistes?', 'Explica\'ns quants projectes i proveïdors tens. Estem triant uns quants projectes pilot per a Reception.'],
     },
     engineering: {
-      title: 'Coordinació BIM per a enginyeries i estudis — pla Team',
-      desc: 'Lliura models que el client accepta a la primera: regles compartides, col·lisions, incidències amb correcció i control de publicació. Team en vista prèvia.',
+      title: 'Coordinació BIM per a enginyeries i estudis — pla Project',
+      desc: 'Lliura models que el client accepta a la primera: regles compartides, col·lisions, incidències amb correcció i control de publicació. Project en vista prèvia.',
       nav: 'Per a enginyeries',
-      kicker: 'Per a enginyeries i estudis · Pla Team · Vista prèvia',
+      kicker: 'Per a enginyeries i estudis · Pla Project · Vista prèvia',
       h1: ['Lliura models que el client accepta a la primera', 'per a enginyeries i estudis que coordinen diverses disciplines'],
       lead: 'Un únic conjunt de regles d\'empresa, col·lisions al navegador, incidències amb la càmera i una correcció suggerida, i un control que impedeix publicar un model per sota de la teva puntuació mínima. El client veu l\'avenç sense que l\'hagis de redactar.',
-      cta: 'Apunta\'m a la llista de Team',
+      cta: 'Apunta\'m a la llista de Project',
       cta2: 'Detecció de col·lisions al navegador',
-      note: 'Vista prèvia: el pla Team està dissenyat i es mostra aquí amb dades d\'exemple. Encara no està a la venda i no es desa res. Comprovar un model amb el teu IDS és gratuït i funciona avui.',
+      note: 'Vista prèvia: el pla Project està dissenyat i es mostra aquí amb dades d\'exemple. Encara no està a la venda i no es desa res. Comprovar un model amb el teu IDS és gratuït i funciona avui.',
       hero: {
-        alt: 'Panell de Team amb dades d\'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc',
+        alt: 'Panell de Project amb dades d\'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc',
         cap: 'El panell de l\'equip, amb dades d\'exemple: salut de cada projecte, càrrega per persona i terminis en risc. Interfície en castellà.',
       },
       sections: [
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Com funciona', h2: 'De les regles d\'empresa a un model publicat',
-          sub: 'Totes les captures són el disseny de Team amb dades d\'exemple. La interfície és en castellà.',
+          sub: 'Totes les captures són el disseny de Project amb dades d\'exemple. La interfície és en castellà.',
           steps: [
             { h: 'Escriu les regles una vegada, com a frases', p: 'Classe, condició, requisit i gravetat, inclosa la geometria (espai lliure davant de portes, alçada lliure) i les relacions (porta en un mur). Cada regla és IDS 1.0.', alt: 'Editor de regles amb regles de geometria i de relació, resultats sobre el model d\'exemple i una incidència creada amb la seva correcció', cap: 'Regles de geometria i de relació comprovades en un model d\'exemple.' },
             { h: 'Gestiona-les com a empresa', p: 'Una biblioteca compartida amb versions, autor, revisió i aprovació (l\'autor no aprova la seva pròpia regla), comentaris i exportació a IDS.', alt: 'Biblioteca de regles d\'empresa amb una versió en revisió, els canvis de v2 a v3 i comentaris', cap: 'Un conjunt de regles en revisió: què ha canviat, qui l\'aprova i l\'historial.' },
@@ -157,7 +157,7 @@ export const copy: LangCopy = {
         {
           kind: 'table', label: 'Comparativa', h2: 'Al costat de les eines de coordinació habituals',
           sub: 'Cada columna d\'un fabricant diu només el que deia la seva pròpia pàgina el dia que la vam llegir.',
-          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Team (vista prèvia)'],
+          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Project (vista prèvia)'],
           rows: [
             ['Preu publicat', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € per usuari al mes amb facturació anual', 'Per llicència l\'any: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Pla Project: 149 € al mes per projecte, cinc places incloses. Encara no està a la venda'],
             ['Incidències', 'Gestió d\'incidències basada en BCF amb plug-ins per a eines BIM', 'Gestió d\'incidències BCF des d\'Essential', 'Incidències amb càmera, termini i correcció suggerida; BCF d\'entrada i sortida (vista prèvia)'],
@@ -165,7 +165,7 @@ export const copy: LangCopy = {
             ['Convidats', 'Un o dos comptes de convidat per usuari de pagament, segons el pla', 'No consta a la pàgina de preus', 'Els convidats comenten de franc'],
           ],
           after: [
-            'Solibri és la millor opció per a una comprovació profunda per regles a l\'escriptori i BIMcollab per a un flux d\'incidències ampli entre eines. Team és per a estudis que volen regles, col·lisions, incidències i l\'actualització al client en un sol lloc, al navegador.',
+            'Solibri és la millor opció per a una comprovació profunda per regles a l\'escriptori i BIMcollab per a un flux d\'incidències ampli entre eines. Project és per a estudis que volen regles, col·lisions, incidències i l\'actualització al client en un sol lloc, al navegador.',
           ],
           sources: ['bimcollab', 'solibri'],
         },
@@ -173,20 +173,20 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Gratuït i vista prèvia', h2: 'Què funciona avui i què és vista prèvia',
           cols: [
             { h: 'Gratuït, disponible avui', items: ['Obrir i federar diversos fitxers IFC al navegador', 'Comprovar cada model amb el teu IDS 1.0 i 44 regles', 'Importar i exportar BCF, comparar versions', 'Les [guies de correcció](fix) de cada regla'] },
-            { h: 'Pla Team, en vista prèvia', items: ['Biblioteca de regles d\'empresa amb aprovació', 'Detecció de col·lisions entre disciplines', 'Incidències compartides amb correcció suggerida, control de publicació', 'Actualitzacions al client per fase'] },
+            { h: 'Pla Project, en vista prèvia', items: ['Biblioteca de regles d\'empresa amb aprovació', 'Detecció de col·lisions entre disciplines', 'Incidències compartides amb correcció suggerida, control de publicació', 'Actualitzacions al client per fase'] },
           ],
         },
       ],
       faq: [
-        ['Puc fer servir Team avui?', 'Encara no. Està dissenyat i es mostra amb dades d\'exemple. [Apunta\'t a la llista d\'espera](pricing) per saber quan obre. Comprovar un model amb el teu IDS és gratuït i funciona avui al [visor](viewer).'],
+        ['Puc fer servir Project avui?', 'Encara no. Està dissenyat i es mostra amb dades d\'exemple. [Apunta\'t a la llista d\'espera](pricing) per saber quan obre. Comprovar un model amb el teu IDS és gratuït i funciona avui al [visor](viewer).'],
         ['La detecció de col·lisions és gratuïta?', 'No. La detecció de col·lisions entre disciplines és una eina nova i serà de pagament. Obrir, federar i comprovar cada model continua sent gratuït. Més a l\'article sobre [detecció de col·lisions al navegador](postClash).'],
-        ['Podem fer servir l\'IDS del nostre client?', 'Sí, i aquesta part és gratuïta avui. A Team també pots importar un IDS a la biblioteca de l\'empresa i conservar-ne les versions.'],
+        ['Podem fer servir l\'IDS del nostre client?', 'Sí, i aquesta part és gratuïta avui. A Project també pots importar un IDS a la biblioteca de l\'empresa i conservar-ne les versions.'],
         ['Substitueix BIMcollab o Solibri?', 'No per a tots els equips. Mira la comparativa de dalt, amb els preus de les seves pàgines i la data en què les vam llegir.'],
         ['Quant costarà?', 'Està previst dins del pla Project, 149 € al mes per projecte amb cinc places incloses; els convidats són gratuïts. Els preus poden canviar abans del llançament; consulta els [plans](pricing).'],
         ['Podem comprovar una carpeta sencera de models?', 'Això també forma part de la vista prèvia de pagament: llegeix com funciona la [validació per lots](postBatch).'],
       ],
       faqSources: ['bimcollab', 'solibri'],
-      bottom: ['Coordines diverses disciplines?', 'Apunta\'t a la llista d\'espera de Team i explica\'ns quants editors teniu. T\'escriurem quan obri.'],
+      bottom: ['Coordines diverses disciplines?', 'Apunta\'t a la llista d\'espera de Project i explica\'ns quants editors teniu. T\'escriurem quan obri.'],
     },
   },
 }

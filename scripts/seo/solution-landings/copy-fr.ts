@@ -104,17 +104,17 @@ export const copy: LangCopy = {
       bottom: ['Vous recevez des modèles de sous-traitants ?', 'Dites-nous combien de projets et de fournisseurs vous avez. Nous sélectionnons quelques projets pilotes pour Reception.'],
     },
     engineering: {
-      title: 'Coordination BIM pour bureaux d’études — offre Team',
-      desc: 'Des modèles acceptés du premier coup : règles partagées, conflits, problèmes avec correction suggérée, contrôle avant publication. Offre Team en aperçu.',
+      title: 'Coordination BIM pour bureaux d’études — offre Project',
+      desc: 'Des modèles acceptés du premier coup : règles partagées, conflits, problèmes avec correction suggérée, contrôle avant publication. Offre Project en aperçu.',
       nav: 'Pour les bureaux d’études',
-      kicker: 'Pour bureaux d’études et agences de conception · Offre Team · Aperçu',
+      kicker: 'Pour bureaux d’études et agences de conception · Offre Project · Aperçu',
       h1: ['Livrez des modèles que le client accepte du premier coup', 'pour les bureaux d’études et agences qui coordonnent plusieurs disciplines'],
       lead: 'Un seul jeu de règles pour l’entreprise, la détection de conflits dans le navigateur, des problèmes avec la vue caméra et une correction suggérée, et un verrou qui empêche de publier un modèle sous votre score minimal. Le client voit l’avancement sans que vous ayez à l’écrire.',
-      cta: 'Rejoindre la liste d’attente Team',
+      cta: 'Rejoindre la liste d’attente Project',
       cta2: 'La détection de conflits dans le navigateur',
-      note: 'Aperçu : l’offre Team est conçue et présentée ici avec des données d’exemple. Elle n’est pas encore en vente et rien n’est enregistré. Vérifier un modèle avec votre IDS est gratuit et fonctionne dès aujourd’hui.',
+      note: 'Aperçu : l’offre Project est conçue et présentée ici avec des données d’exemple. Elle n’est pas encore en vente et rien n’est enregistré. Vérifier un modèle avec votre IDS est gratuit et fonctionne dès aujourd’hui.',
       hero: {
-        alt: 'Tableau de bord Team avec des données d’exemple : Health Score par projet et sa tendance, problèmes ouverts par personne et échéances menacées',
+        alt: 'Tableau de bord Project avec des données d’exemple : Health Score par projet et sa tendance, problèmes ouverts par personne et échéances menacées',
         cap: 'Le tableau de bord de l’équipe, avec des données d’exemple : santé de chaque projet, charge par personne et échéances menacées. Interface en espagnol.',
       },
       sections: [
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Comment ça marche', h2: 'Des règles de l’entreprise au modèle publié',
-          sub: 'Toutes les captures ci-dessous montrent la conception de Team avec des données d’exemple. L’interface est en espagnol.',
+          sub: 'Toutes les captures ci-dessous montrent la conception de Project avec des données d’exemple. L’interface est en espagnol.',
           steps: [
             { h: 'Écrivez les règles une fois, sous forme de phrases', p: 'Classe, condition, exigence et gravité, y compris la géométrie (dégagement devant les portes, hauteur libre) et les relations (porte dans un mur). Chaque règle est en IDS 1.0.', alt: 'Éditeur de règles avec des règles de géométrie et de relation, les résultats sur le modèle d’exemple et un problème créé avec sa correction', cap: 'Règles de géométrie et de relation vérifiées sur un modèle d’exemple.' },
             { h: 'Gérez-les à l’échelle de l’entreprise', p: 'Une bibliothèque partagée avec versions, auteur, relecture et approbation (l’auteur n’approuve pas sa propre règle), commentaires et export en IDS.', alt: 'Bibliothèque de règles de l’entreprise avec une version en relecture, les changements de v2 à v3 et des commentaires', cap: 'Un jeu de règles en relecture : ce qui a changé, qui l’approuve et l’historique.' },
@@ -157,7 +157,7 @@ export const copy: LangCopy = {
         {
           kind: 'table', label: 'Comparaison', h2: 'À côté des outils de coordination habituels',
           sub: 'Chaque colonne d’éditeur ne reprend que ce que la page de cet éditeur indiquait le jour où nous l’avons lue.',
-          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Team (aperçu)'],
+          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Project (aperçu)'],
           rows: [
             ['Prix publié', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € par utilisateur et par mois en facturation annuelle', 'Par licence et par an : Essential 1 428 €, Advanced 2 109 €, Premium 2 772 €', 'Offre Project : 149 € par mois et par projet, cinq places incluses. Pas encore en vente'],
             ['Problèmes', 'Gestion des problèmes basée sur BCF avec des plug-ins pour les outils BIM', 'Gestion des problèmes BCF dès Essential', 'Problèmes avec caméra, échéance et correction suggérée ; BCF en entrée et en sortie (aperçu)'],
@@ -165,7 +165,7 @@ export const copy: LangCopy = {
             ['Invités', 'Un ou deux comptes invités par utilisateur payant, selon l’offre', 'Non indiqué sur la page tarifs', 'Les invités commentent gratuitement'],
           ],
           after: [
-            'Solibri est le meilleur choix pour une vérification approfondie par règles sur poste de travail, et BIMcollab pour un vaste flux de problèmes entre outils. Team s’adresse aux bureaux qui veulent les règles, les conflits, les problèmes et le point client au même endroit, dans le navigateur.',
+            'Solibri est le meilleur choix pour une vérification approfondie par règles sur poste de travail, et BIMcollab pour un vaste flux de problèmes entre outils. Project s’adresse aux bureaux qui veulent les règles, les conflits, les problèmes et le point client au même endroit, dans le navigateur.',
           ],
           sources: ['bimcollab', 'solibri'],
         },
@@ -173,20 +173,20 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Gratuit et aperçu', h2: 'Ce qui fonctionne aujourd’hui et ce qui est en aperçu',
           cols: [
             { h: 'Gratuit, disponible aujourd’hui', items: ['Ouvrir et fédérer plusieurs fichiers IFC dans le navigateur', 'Vérifier chaque modèle avec votre IDS 1.0 et 44 règles', 'Import et export BCF, comparaison de versions', 'Les [guides de correction](fix) de chaque règle'] },
-            { h: 'Offre Team, en aperçu', items: ['Bibliothèque de règles de l’entreprise avec approbation', 'Détection de conflits entre disciplines', 'Problèmes partagés avec correction suggérée, contrôle avant publication', 'Points d’avancement client par phase'] },
+            { h: 'Offre Project, en aperçu', items: ['Bibliothèque de règles de l’entreprise avec approbation', 'Détection de conflits entre disciplines', 'Problèmes partagés avec correction suggérée, contrôle avant publication', 'Points d’avancement client par phase'] },
           ],
         },
       ],
       faq: [
-        ['Puis-je utiliser Team aujourd’hui ?', 'Pas encore. L’offre est conçue et présentée avec des données d’exemple. [Rejoignez la liste d’attente](pricing) pour être prévenu de son ouverture. Vérifier un modèle avec votre IDS est gratuit et fonctionne aujourd’hui dans le [visualiseur](viewer).'],
+        ['Puis-je utiliser Project aujourd’hui ?', 'Pas encore. L’offre est conçue et présentée avec des données d’exemple. [Rejoignez la liste d’attente](pricing) pour être prévenu de son ouverture. Vérifier un modèle avec votre IDS est gratuit et fonctionne aujourd’hui dans le [visualiseur](viewer).'],
         ['La détection de conflits est-elle gratuite ?', 'Non. La détection de conflits entre disciplines est un nouvel outil et sera payante. Ouvrir, fédérer et vérifier chaque modèle reste gratuit. Plus de détails dans l’article sur la [détection de conflits dans le navigateur](postClash).'],
-        ['Pouvons-nous utiliser l’IDS de notre client ?', 'Oui, et cette partie est gratuite dès aujourd’hui. Dans Team, vous pouvez aussi importer un IDS dans la bibliothèque de l’entreprise et en conserver les versions.'],
+        ['Pouvons-nous utiliser l’IDS de notre client ?', 'Oui, et cette partie est gratuite dès aujourd’hui. Dans Project, vous pouvez aussi importer un IDS dans la bibliothèque de l’entreprise et en conserver les versions.'],
         ['Est-ce que cela remplace BIMcollab ou Solibri ?', 'Pas pour toutes les équipes. Voir la comparaison ci-dessus, avec les prix de leurs pages et la date à laquelle nous les avons lues.'],
         ['Combien cela coûtera-t-il ?', 'C’est prévu dans l’offre Project, 149 € par mois et par projet, cinq places incluses ; les invités sont gratuits. Les prix peuvent changer avant le lancement ; voir les [offres](pricing).'],
         ['Pouvons-nous vérifier tout un dossier de modèles ?', 'Cela fait aussi partie de l’aperçu payant : découvrez comment fonctionne la [validation par lots](postBatch).'],
       ],
       faqSources: ['bimcollab', 'solibri'],
-      bottom: ['Vous coordonnez plusieurs disciplines ?', 'Rejoignez la liste d’attente Team et dites-nous combien d’éditeurs vous avez. Nous vous écrirons à l’ouverture.'],
+      bottom: ['Vous coordonnez plusieurs disciplines ?', 'Rejoignez la liste d’attente Project et dites-nous combien d’éditeurs vous avez. Nous vous écrirons à l’ouverture.'],
     },
   },
 }

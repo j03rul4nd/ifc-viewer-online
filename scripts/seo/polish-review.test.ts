@@ -18,6 +18,13 @@ describe('stale plan prices', () => {
       }
     }
   })
+
+  it('solution landings name the Project plan, not the retired Team plan (D-370)', () => {
+    for (const f of readdirSync(path.join(ROOT, 'scripts/seo/solution-landings')).filter((x) => /^copy-.*\.ts$/.test(x))) {
+      const s = read(`scripts/seo/solution-landings/${f}`)
+      expect(s, f).not.toMatch(/Team( plan|-Plan|-Warteliste| プラン| 方案| waitlist)|(plan|pla|offre|piano|plano|Plano|Plan|Offre|Piano|Pla|แผน) Team\b|IFC Viewer Online Team/)
+    }
+  })
 })
 
 describe('offer pages on narrow screens', () => {
