@@ -22,6 +22,7 @@ import { INTEGRATION_POSTS_EN } from './blog-integrations-en.ts'
 import { LEAD_POSTS_EN } from './blog-leads-en.ts'
 import { MCP_TOOLS_POSTS_EN } from './blog-mcp-tools-en.ts'
 import { FALSE_POSITIVES_POSTS_EN } from './blog-validation-false-positives-en.ts'
+import { DELIVERY_CONTROL_POSTS_EN } from './blog-delivery-control-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
 // Content data — no JSX, no static imports (the translated packs at the
@@ -396,6 +397,7 @@ export interface BlogPost {
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
 const EN_POSTS_SOURCE: BlogPost[] = [
+  ...DELIVERY_CONTROL_POSTS_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,
