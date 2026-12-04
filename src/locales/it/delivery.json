@@ -301,6 +301,13 @@
         "courses": "Gli strati della pavimentazione hanno materiale e appartengono a una pavimentazione",
         "earthworks": "Il rilevato è classificato"
       }
-    }
+    },
+    "rangeBase": "Tipo numerico",
+    "base": {
+      "double": "Decimale",
+      "integer": "Intero"
+    },
+    "moveUp": "Sposta su {{name}}",
+    "moveDown": "Sposta giù {{name}}"
   }
 }

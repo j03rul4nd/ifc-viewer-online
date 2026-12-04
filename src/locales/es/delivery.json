@@ -301,6 +301,13 @@
         "courses": "Las capas del firme tienen material y pertenecen a un firme",
         "earthworks": "El relleno de tierras está clasificado"
       }
-    }
+    },
+    "rangeBase": "Tipo numérico",
+    "base": {
+      "double": "Decimal",
+      "integer": "Entero"
+    },
+    "moveUp": "Subir {{name}}",
+    "moveDown": "Bajar {{name}}"
   }
 }

@@ -12,8 +12,8 @@ import { writeIds } from '../../lib/ids/ids-writer'
 import { runIds } from '../../lib/ids/ids-runner'
 import {
   blankFacet, blankSpec, buildTemplate, facetCount, IDS_CARDINALITIES, IDS_FACET_KINDS, IDS_IFC_VERSIONS,
-  IDS_PARTOF_RELATIONS, IDS_TEMPLATE_IDS, learnProbeDoc, profileModel, specsFromSuggestions, suggestFromProfile,
-  suggestionKey, validateDraft, type IdsFacetKind, type IdsTemplateId, type Suggestion,
+  IDS_PARTOF_RELATIONS, IDS_TEMPLATE_IDS, learnProbeDoc, moveItem, RANGE_BASES, rangeBaseFor, specsFromSuggestions, suggestFromProfile,
+  suggestionKey, validateDraft, type IdsFacetKind, type RangeBase, type IdsTemplateId, type Suggestion,
 } from '../../lib/ids/ids-author'
 import type { IdsCardinality, IdsDocument, IdsFacet, IdsResult, IdsSpecification, IdsValue } from '../../lib/ids/ids-types'
 import { trackIdsAuthoredSpec, trackIdsExported, trackIdsTemplateUsed } from '../../lib/analytics'
@@ -44,8 +44,10 @@ function modeOf(v: IdsValue | undefined): ValueMode {
 
 const num = (s: string): number | undefined => (s.trim() === '' ? undefined : Number(s))
 
-function ValueEditor({ value, onChange, t, label, allowAny, modes }: {
+function ValueEditor({ value, onChange, t, label, allowAny, modes, dataType }: {
   value: IdsValue | undefined; onChange: (v: IdsValue | undefined) => void; t: T; label: string; allowAny: boolean; modes?: ValueMode[]
+  /** Property data type, when known: picks xs:integer vs xs:double for a new range. */
+  dataType?: string
 }) {
   const mode = modeOf(value)
   const all: ValueMode[] = modes ?? ['exact', 'enum', 'pattern', 'bounds', 'length']
@@ -56,7 +58,7 @@ function ValueEditor({ value, onChange, t, label, allowAny, modes }: {
     else if (m === 'exact') onChange({ simpleValue: value && 'simpleValue' in value ? value.simpleValue : '' })
     else if (m === 'enum') onChange({ restriction: { enumeration: [''] } })
     else if (m === 'pattern') onChange({ restriction: { pattern: '.*' } })
-    else if (m === 'bounds') onChange({ restriction: { base: 'xs:double', minInclusive: 0 } })
+    else if (m === 'bounds') onChange({ restriction: { base: rangeBaseFor(dataType), minInclusive: 0 } })
     else onChange({ restriction: { minLength: 1 } })
   }
   return (
@@ -77,8 +79,12 @@ function ValueEditor({ value, onChange, t, label, allowAny, modes }: {
         <input aria-label={label} className={`${field} flex-1 min-w-[8rem] font-mono`} value={r.pattern ?? ''} onChange={(e) => onChange({ restriction: { ...r, pattern: e.target.value } })} />
       )}
       {mode === 'bounds' && (<>
-        <input aria-label={t('author.min')} placeholder={t('author.min')} inputMode="decimal" className={`${field} w-20`} value={r.minInclusive ?? ''} onChange={(e) => onChange({ restriction: { ...r, minInclusive: num(e.target.value) } })} />
-        <input aria-label={t('author.max')} placeholder={t('author.max')} inputMode="decimal" className={`${field} w-20`} value={r.maxInclusive ?? ''} onChange={(e) => onChange({ restriction: { ...r, maxInclusive: num(e.target.value) } })} />
+        <select aria-label={t('author.rangeBase')} className={field} value={r.base === 'xs:integer' ? 'xs:integer' : 'xs:double'}
+          onChange={(e) => onChange({ restriction: { ...r, base: e.target.value as RangeBase } })}>
+          {RANGE_BASES.map((b) => <option key={b} value={b}>{t(`author.base.${b === 'xs:integer' ? 'integer' : 'double'}`)}</option>)}
+        </select>
+        <input aria-label={t('author.min')} placeholder={t('author.min')} inputMode={r.base === 'xs:integer' ? 'numeric' : 'decimal'} className={`${field} w-20`} value={r.minInclusive ?? ''} onChange={(e) => onChange({ restriction: { ...r, minInclusive: num(e.target.value) } })} />
+        <input aria-label={t('author.max')} placeholder={t('author.max')} inputMode={r.base === 'xs:integer' ? 'numeric' : 'decimal'} className={`${field} w-20`} value={r.maxInclusive ?? ''} onChange={(e) => onChange({ restriction: { ...r, maxInclusive: num(e.target.value) } })} />
       </>)}
       {mode === 'length' && (<>
         <input aria-label={t('author.minLength')} placeholder={t('author.minLength')} inputMode="numeric" className={`${field} w-20`} value={r.minLength ?? ''} onChange={(e) => onChange({ restriction: { ...r, minLength: num(e.target.value) } })} />
@@ -110,7 +116,7 @@ function FacetEditor({ facet, onChange, t }: { facet: IdsFacet; onChange: (f: Id
         <input aria-label={t('author.f.dataType')} className={`${field} w-40 font-mono`} placeholder="IFCLABEL" value={facet.dataType ?? ''}
           onChange={(e) => onChange({ ...facet, dataType: e.target.value.trim() ? e.target.value.toUpperCase() : undefined })} />
       </div>
-      <ValueEditor t={t} label={t('author.f.value')} value={facet.value} allowAny onChange={(v) => onChange({ ...facet, value: v })} />
+      <ValueEditor t={t} label={t('author.f.value')} value={facet.value} allowAny dataType={facet.dataType} onChange={(v) => onChange({ ...facet, value: v })} />
     </>)
     case 'classification': return (<>
       <ValueEditor t={t} label={t('author.f.system')} value={facet.system} allowAny modes={['exact', 'enum', 'pattern']} onChange={(v) => onChange({ ...facet, system: v })} />
@@ -133,8 +139,20 @@ function FacetEditor({ facet, onChange, t }: { facet: IdsFacet; onChange: (f: Id
   }
 }
 
-function FacetRow({ facet, cardinality, onFacet, onCardinality, onRemove, t, issue }: {
-  facet: IdsFacet; cardinality?: IdsCardinality; onFacet: (f: IdsFacet) => void; onCardinality?: (c: IdsCardinality) => void; onRemove: () => void; t: T; issue?: string
+/** Up/down buttons; disabled at the ends so keyboard focus order stays predictable. */
+function MoveButtons({ t, onMove, first, last, label }: { t: T; onMove: (d: -1 | 1) => void; first: boolean; last: boolean; label: string }) {
+  const cls = `w-7 h-7 rounded-md border border-[var(--border-control)] text-[12px] text-[var(--text)] hover:border-[var(--accent)] disabled:opacity-30`
+  return (
+    <span className="flex gap-1 shrink-0">
+      <button type="button" className={cls} disabled={first} aria-label={t('author.moveUp', { name: label })} title={t('author.moveUp', { name: label })} onClick={() => onMove(-1)}>↑</button>
+      <button type="button" className={cls} disabled={last} aria-label={t('author.moveDown', { name: label })} title={t('author.moveDown', { name: label })} onClick={() => onMove(1)}>↓</button>
+    </span>
+  )
+}
+
+function FacetRow({ facet, cardinality, onFacet, onCardinality, onRemove, onMove, first, last, t, issue }: {
+  facet: IdsFacet; cardinality?: IdsCardinality; onFacet: (f: IdsFacet) => void; onCardinality?: (c: IdsCardinality) => void; onRemove: () => void
+  onMove: (d: -1 | 1) => void; first: boolean; last: boolean; t: T; issue?: string
 }) {
   return (
     <div className={`flex flex-col gap-1.5 p-2 rounded-md border ${issue ? 'border-[var(--danger)]' : 'border-[var(--border)]'} bg-transparent`}>
@@ -145,7 +163,9 @@ function FacetRow({ facet, cardinality, onFacet, onCardinality, onRemove, t, iss
             {IDS_CARDINALITIES.map((c) => <option key={c} value={c}>{t(`author.card.${c}`)}</option>)}
           </select>
         )}
-        <button type="button" onClick={onRemove} className={`ml-auto ${small} hover:text-[var(--text)]`}>{t('author.remove')}</button>
+        <span className="ml-auto" />
+        <MoveButtons t={t} onMove={onMove} first={first} last={last} label={t(`author.kind.${facet.kind}`)} />
+        <button type="button" onClick={onRemove} className={`${small} hover:text-[var(--text)]`}>{t('author.remove')}</button>
       </div>
       <FacetEditor facet={facet} onChange={onFacet} t={t} />
       {issue && <p className="m-0 text-[11.5px] text-[var(--danger)]">{issue}</p>}
@@ -214,8 +234,9 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
     if (!learnMode.current) return
     setLearn({ state: 'running', suggestions: [], picked: new Set() })
     try {
-      const out = await runIds(learnProbeDoc(), bytes, { returnElements: true })
-      const suggestions = suggestFromProfile(profileModel(out.elements ?? []))
+      // The worker aggregates and returns only the per-class summary.
+      const out = await runIds(learnProbeDoc(), bytes, { profile: true })
+      const suggestions = suggestFromProfile(out.profile ?? { classes: [], classificationSystems: [] })
       setLearn({ state: 'done', schema: out.result.modelSchema, suggestions, picked: new Set(suggestions.filter((s) => s.kind !== 'property' && s.coverage >= 0.95).map(suggestionKey)) })
     } catch {
       setLearn(null)
@@ -255,6 +276,11 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
   }
 
   const specResult = (i: number) => preview.result?.specs[i]
+
+  const moveSpec = (i: number, d: -1 | 1): void => {
+    setDoc((x) => ({ ...x, specifications: moveItem(x.specifications, i, i + d) }))
+    setOpen((o) => (o === i ? i + d : o === i + d ? i : o))
+  }
 
   return (
     <div className="flex flex-col gap-3" data-testid="ids-author">
@@ -327,7 +353,8 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
           const isOpen = open === i
           return (
             <li key={i} className="rounded-lg border border-[var(--border)]">
-              <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} className="w-full flex items-center gap-2 px-3 py-2 text-left">
+              <div className="flex items-center gap-1 pr-2">
+              <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 text-left">
                 <span className="text-[13px] font-medium text-[var(--text)] truncate">{s.name || t('author.unnamed')}</span>
                 {specIssues.length > 0 && <span className="text-[11px] text-[var(--danger)] shrink-0">{t('author.issueCount', { n: specIssues.length })}</span>}
                 {r && preview.state !== 'error' && (
@@ -336,6 +363,8 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
                   </span>
                 )}
               </button>
+              <MoveButtons t={t} first={i === 0} last={i === doc.specifications.length - 1} label={s.name || t('author.unnamed')} onMove={(d) => moveSpec(i, d)} />
+              </div>
               {isOpen && (
                 <div className="flex flex-col gap-2 px-3 pb-3">
                   <div className="flex flex-wrap items-center gap-2">
@@ -365,6 +394,8 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
                     <FacetRow key={`a${j}`} facet={f} t={t}
                       issue={specIssues.filter((x) => x.facet === `a${j}`).map((x) => issueText(x.code)).join(' · ') || undefined}
                       onFacet={(nf) => updateSpec(i, { applicability: s.applicability.map((x, k) => (k === j ? nf : x)) })}
+                      first={j === 0} last={j === s.applicability.length - 1}
+                      onMove={(d) => updateSpec(i, { applicability: moveItem(s.applicability, j, j + d) })}
                       onRemove={() => updateSpec(i, { applicability: s.applicability.filter((_, k) => k !== j) })} />
                   ))}
                   <AddFacet t={t} label={t('author.addApplicability')} onAdd={(k) => updateSpec(i, { applicability: [...s.applicability, blankFacet(k)] })} />
@@ -375,6 +406,8 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
                       issue={specIssues.filter((x) => x.facet === `r${j}`).map((x) => issueText(x.code)).join(' · ') || undefined}
                       onFacet={(nf) => updateSpec(i, { requirements: s.requirements.map((x, k) => (k === j ? { ...x, facet: nf } : x)) })}
                       onCardinality={(c) => updateSpec(i, { requirements: s.requirements.map((x, k) => (k === j ? { ...x, cardinality: c } : x)) })}
+                      first={j === 0} last={j === s.requirements.length - 1}
+                      onMove={(d) => updateSpec(i, { requirements: moveItem(s.requirements, j, j + d) })}
                       onRemove={() => updateSpec(i, { requirements: s.requirements.filter((_, k) => k !== j) })} />
                   ))}
                   <AddFacet t={t} label={t('author.addRequirement')} onAdd={(k) => updateSpec(i, { requirements: [...s.requirements, { facet: blankFacet(k), cardinality: 'required' }] })} />

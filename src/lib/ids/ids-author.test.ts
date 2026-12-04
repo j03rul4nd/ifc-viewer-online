@@ -5,7 +5,7 @@ import { runIdsChecks } from './ids-engine'
 import { IDS_EXAMPLES } from './ids-examples'
 import {
   blankFacet, blankSpec, buildTemplate, IDS_FACET_KINDS, IDS_TEMPLATE_IDS, learnProbeDoc, normalizeIds,
-  profileModel, specsFromSuggestions, suggestFromProfile, validateDraft,
+  moveItem, PROFILE_SAMPLE_CAP, PROFILE_SAMPLE_LEN, profileModel, rangeBaseFor, specsFromSuggestions, suggestFromProfile, validateDraft,
 } from './ids-author'
 import type { IdsDocument, IdsElement } from './ids-types'
 
@@ -112,5 +112,97 @@ describe('learn from model', () => {
 
   it('probe doc is valid IDS', () => {
     expect(validateDraft(learnProbeDoc())).toEqual([])
+  })
+})
+
+describe('learn from model: profile summary', () => {
+  it('keeps capped, distinct, truncated samples and the first known data type', () => {
+    const els: IdsElement[] = Array.from({ length: 20 }, (_, i) => ({
+      expressId: i, ifcClass: 'IFCBEAM', attributes: {}, name: 'B',
+      psets: { P: { Code: i < 2 ? 'same' : `v${i}`, Long: 'x'.repeat(200), Empty: '' } },
+      ...(i === 3 ? { psetTypes: { P: { Code: 'IFCLABEL' } } } : {}),
+    }))
+    const props = profileModel(els).classes[0].properties
+    const code = props.find((p) => p.name === 'Code')!
+    expect(code.count).toBe(20)
+    expect(code.samples).toEqual(['same', 'v2', 'v3', 'v4', 'v5'])
+    expect(code.samples!.length).toBe(PROFILE_SAMPLE_CAP)
+    expect(code.dataType).toBe('IFCLABEL')
+    expect(props.find((p) => p.name === 'Long')!.samples).toEqual(['x'.repeat(PROFILE_SAMPLE_LEN)])
+    expect(props.find((p) => p.name === 'Empty')!.samples).toBeUndefined()
+  })
+
+  it('summary size does not grow with element count', () => {
+    const mk = (n: number): IdsElement[] => Array.from({ length: n }, (_, i) => ({
+      expressId: i, ifcClass: i % 2 ? 'IFCWALL' : 'IFCSLAB', attributes: { Name: `E${i}` }, name: `E${i}`,
+      psets: { Pset_X: { Ref: `R${i}`, Width: i } },
+    }))
+    const small = JSON.stringify(profileModel(mk(100))).length
+    const big = JSON.stringify(profileModel(mk(20_000))).length
+    expect(big).toBeLessThan(small * 1.2)
+  })
+})
+
+describe('reorder', () => {
+  it('moves items and clamps', () => {
+    expect(moveItem(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c'])
+    expect(moveItem(['a', 'b', 'c'], 2, 1)).toEqual(['a', 'c', 'b'])
+    expect(moveItem(['a', 'b', 'c'], 0, -1)).toEqual(['a', 'b', 'c'])
+    expect(moveItem(['a', 'b', 'c'], 2, 5)).toEqual(['a', 'b', 'c'])
+    expect(moveItem(['a', 'b', 'c'], 9, 0)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('reordered specs and facets export and re-import in the new order', () => {
+    const doc = buildTemplate('structural', (k) => k)
+    const s0 = doc.specifications[1]
+    const reordered: IdsDocument = {
+      ...doc,
+      specifications: moveItem(doc.specifications, 1, 0).map((s, i) => (i === 0
+        ? { ...s, requirements: moveItem(s.requirements, 1, 0), applicability: s.applicability }
+        : s)),
+    }
+    const back = roundTrip(reordered)
+    expect(back.specifications.map((s) => s.name)).toEqual(reordered.specifications.map((s) => s.name))
+    expect(back.specifications[0].name).toBe(s0.name)
+    expect(normalizeIds(back)).toEqual(normalizeIds(reordered))
+    const names = back.specifications[0].requirements.map((r) => r.facet.kind === 'property' && 'simpleValue' in r.facet.baseName ? r.facet.baseName.simpleValue : '')
+    expect(names).toEqual(['IsExternal', 'LoadBearing'])
+  })
+})
+
+describe('range base type', () => {
+  it('picks xs:integer for integer IFC types, xs:double otherwise', () => {
+    expect(rangeBaseFor('IFCINTEGER')).toBe('xs:integer')
+    expect(rangeBaseFor('ifccountmeasure')).toBe('xs:integer')
+    expect(rangeBaseFor('IFCLENGTHMEASURE')).toBe('xs:double')
+    expect(rangeBaseFor('IFCREAL')).toBe('xs:double')
+    expect(rangeBaseFor(undefined)).toBe('xs:double')
+  })
+
+  for (const base of ['xs:integer', 'xs:double'] as const) {
+    it(`round-trips a ${base} range`, () => {
+      const doc: IdsDocument = { title: 'r', specifications: [{
+        name: 's', ifcVersions: ['IFC4'], applicability: [{ kind: 'entity', name: { simpleValue: 'IFCWALL' } }],
+        requirements: [{ cardinality: 'required', facet: {
+          kind: 'property', propertySet: { simpleValue: 'P' }, baseName: { simpleValue: 'N' }, dataType: base === 'xs:integer' ? 'IFCINTEGER' : 'IFCLENGTHMEASURE',
+          value: { restriction: { base, minInclusive: 1, maxInclusive: base === 'xs:integer' ? 4 : 2.5 } },
+        } }],
+      }] }
+      const xml = writeIds(doc, { title: 'r' })
+      expect(xml).toContain(`base="${base}"`)
+      const back = parseIds(xml)
+      const f = back.specifications[0].requirements[0].facet
+      expect(f.kind === 'property' && f.value && 'restriction' in f.value ? f.value.restriction : null)
+        .toMatchObject({ base, minInclusive: 1, maxInclusive: base === 'xs:integer' ? 4 : 2.5 })
+      expect(writeIds(back, { title: 'r' })).toBe(xml)
+    })
+  }
+
+  it('flags fractional bounds on an xs:integer range', () => {
+    const doc: IdsDocument = { specifications: [{
+      name: 's', applicability: [{ kind: 'entity', name: { simpleValue: 'IFCWALL' } }],
+      requirements: [{ cardinality: 'required', facet: { kind: 'attribute', name: { simpleValue: 'Tag' }, value: { restriction: { base: 'xs:integer', minInclusive: 1.5 } } } }],
+    }] }
+    expect(validateDraft(doc).map((i) => i.code)).toEqual(['notNumber'])
   })
 })

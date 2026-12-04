@@ -280,6 +280,15 @@ export function langOf(html: string): Lang {
 const MOJIBAKE: [string, string][] = [['â†’', '→'], ['â€”', '—'], ['â€“', '–'], ['â€™', '’'], ['â€œ', '“'], ['â€\u009d', '”'], ['âœ“', '✓'], ['Â·', '·'], ['â€¦', '…']]
 
 export function applyChrome(input: string): string {
+  // Work in LF and hand back the input's line endings: the chrome blocks are
+  // LF strings, so on a CRLF checkout (core.autocrlf) a processed page would
+  // otherwise come back mixed and never be a fixed point.
+  const crlf = input.includes('\r\n')
+  const out = applyChromeLf(input.replace(/\r\n/g, '\n'))
+  return crlf ? out.replace(/\n/g, '\r\n') : out
+}
+
+function applyChromeLf(input: string): string {
   let html = input
   for (const [bad, good] of MOJIBAKE) html = html.split(bad).join(good)
   const l = langOf(html)

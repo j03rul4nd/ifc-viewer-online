@@ -432,7 +432,8 @@ export const IdsCheckMsgSchema = z.object({
   buffer:  z.instanceof(ArrayBuffer),
   doc:     IdsDocumentSchema,
   /** returnElements: also send back the gathered elements (the rules studio tests rules on them). */
-  options: z.object({ modelSchemaHint: z.string().optional(), returnElements: z.boolean().optional() }).optional(),
+  /** profile: skip the checks and send back only a per-class ModelProfile (the IDS editor's "learn from model"). */
+  options: z.object({ modelSchemaHint: z.string().optional(), returnElements: z.boolean().optional(), profile: z.boolean().optional() }).optional(),
 })
 
 export const IdsCancelMsgSchema = z.object({
@@ -456,6 +457,8 @@ export const IdsResultMsgSchema = z.object({
   result: IdsResultSchema,
   /** Only when the check asked for them (options.returnElements). Shape: IdsElement. */
   elements: z.array(z.record(z.string(), z.unknown())).optional(),
+  /** Only when the check asked for it (options.profile). Shape: ModelProfile (ids-author). */
+  profile: z.record(z.string(), z.unknown()).optional(),
 })
 
 export const IdsErrorMsgSchema = z.object({

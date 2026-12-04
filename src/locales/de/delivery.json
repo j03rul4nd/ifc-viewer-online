@@ -301,6 +301,13 @@
         "courses": "Fahrbahnschichten haben Material und gehören zu einem Oberbau",
         "earthworks": "Erdbau-Auffüllung ist klassifiziert"
       }
-    }
+    },
+    "rangeBase": "Zahlentyp",
+    "base": {
+      "double": "Dezimal",
+      "integer": "Ganzzahl"
+    },
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten"
   }
 }

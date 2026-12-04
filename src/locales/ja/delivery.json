@@ -301,6 +301,13 @@
         "courses": "舗装層に材料があり舗装に属する",
         "earthworks": "盛土が分類されている"
       }
-    }
+    },
+    "rangeBase": "数値の型",
+    "base": {
+      "double": "小数",
+      "integer": "整数"
+    },
+    "moveUp": "{{name}} を上へ",
+    "moveDown": "{{name}} を下へ"
   }
 }
