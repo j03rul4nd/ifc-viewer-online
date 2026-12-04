@@ -444,6 +444,9 @@ export default defineConfig({
           // main bundle". src/lib/cobie/xlsx.ts imports it dynamically, so
           // returning undefined lets Rollup co-locate it with that importer.
           if (id.includes('/exceljs/')) return
+          // Spark (Gaussian splats, ~3 MB) is imported only by
+          // src/lib/splat/splat-layer.ts when a splat is opened: own lazy chunk.
+          if (id.includes('@sparkjsdev/')) return 'vendor-spark'
           // three.js — large 3D engine, changes infrequently
           if (id.includes('/three/')) return 'vendor-three'
           // IFC engine — @thatopen/* + web-ifc JS side
