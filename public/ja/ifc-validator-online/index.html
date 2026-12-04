@@ -375,6 +375,76 @@ footer a:hover{color:var(--lc-text)!important}
       </div>
     </section>
 
+    <section class="section" id="rules">
+      <div class="container">
+        <p class="label">ルール</p>
+        <h2>IFC バリデーターがチェックするすべてのルール</h2>
+        <p class="sub">44 件のルールを、バリデーターと同じグループで並べています。各ルールから、その意味と Revit・Archicad・Tekla・Allplan・Civil 3D での修正方法へ進めます。</p>
+        <div class="cols rules">
+          <div class="col"><h3>IFC スキーマ</h3><ul>
+            <li><a href="/ja/fix/broken-aggregate/">壊れた集約</a></li>
+            <li><a href="/ja/fix/circular-reference/">循環参照</a></li>
+            <li><a href="/ja/fix/invalid-ifc-version/">無効な IFC バージョン</a></li>
+            <li><a href="/ja/fix/missing-project/">欠落したプロジェクト</a></li>
+            <li><a href="/ja/fix/file-description-missing/">ファイル説明なし</a></li>
+            <li><a href="/ja/fix/file-author-missing/">ファイル作成者なし</a></li>
+            <li><a href="/ja/fix/unit-consistency/">ヤード・ポンド法の長さ単位</a></li>
+            <li><a href="/tools/fix-duplicate-guids/">重複した GUID</a></li>
+            <li><a href="/tools/fix-duplicate-guids/">無効な GUID 形式</a></li>
+          </ul></div>
+          <div class="col"><h3>空間構造</h3><ul>
+            <li><a href="/ja/fix/orphan-element/">孤立要素</a></li>
+            <li><a href="/ja/fix/wrong-container/">誤ったコンテナ</a></li>
+            <li><a href="/ja/fix/spatial-hierarchy/">空間階層</a></li>
+            <li><a href="/ja/fix/element-in-building/">ビル内の要素</a></li>
+            <li><a href="/ja/fix/missing-building/">欠落したビル</a></li>
+            <li><a href="/ja/fix/missing-storey/">欠落した階</a></li>
+            <li><a href="/ja/fix/empty-storey/">空の階</a></li>
+            <li><a href="/ja/fix/storey-elevation-missing/">階の高さが欠落</a></li>
+            <li><a href="/ja/fix/opening-without-host/">ホストのない開口</a></li>
+            <li><a href="/ja/fix/storey-elevation-duplicate/">階高さの重複</a></li>
+            <li><a href="/ja/fix/storey-elevation-order/">階の高さが順不同</a></li>
+          </ul></div>
+          <div class="col"><h3>データ品質</h3><ul>
+            <li><a href="/ja/fix/empty-name/">空の名前</a></li>
+            <li><a href="/ja/fix/empty-longname/">空のロング名</a></li>
+            <li><a href="/ja/fix/duplicate-name/">重複した名前</a></li>
+            <li><a href="/ja/fix/naming-convention/">命名規則</a></li>
+            <li><a href="/ja/fix/missing-type/">欠落したタイプ</a></li>
+            <li><a href="/ja/fix/missing-property-set/">欠落した Pset</a></li>
+            <li><a href="/ja/fix/empty-property-value/">空のプロパティ値</a></li>
+            <li><a href="/ja/fix/missing-material/">欠落したマテリアル</a></li>
+            <li><a href="/ja/fix/project-longname-missing/">プロジェクトにロング名なし</a></li>
+            <li><a href="/ja/fix/proxy-overuse/">プロキシの過剰使用</a></li>
+            <li><a href="/ja/fix/coordinate-offset/">大きな座標オフセット</a></li>
+            <li><a href="/ja/fix/file-size-anomaly/">ファイルサイズの異常</a></li>
+            <li><a href="/ja/fix/space-area-missing/">スペースの床面積が不足</a></li>
+          </ul></div>
+          <div class="col"><h3>分類</h3><ul>
+            <li><a href="/ja/fix/missing-classification/">欠落した分類</a></li>
+          </ul></div>
+          <div class="col"><h3>LOD / LOIN</h3><ul>
+            <li><a href="/ja/fix/lod-pset-missing/">LOD Pset 欠落</a></li>
+            <li><a href="/ja/fix/lod-quantity-missing/">LOD 数量欠落</a></li>
+            <li><a href="/ja/fix/lod-material-layer-missing/">マテリアル層なし</a></li>
+          </ul></div>
+          <div class="col"><h3>ISO 19650</h3><ul>
+            <li><a href="/ja/fix/iso19650-project-info/">ISO 19650 プロジェクト情報</a></li>
+            <li><a href="/ja/fix/iso19650-author-info/">ISO 19650 作成者情報</a></li>
+            <li><a href="/ja/fix/iso19650-filename/">ISO 19650 ファイル名</a></li>
+          </ul></div>
+          <div class="col"><h3>MEP</h3><ul>
+            <li><a href="/ja/fix/mep-system-missing/">MEP システム欠落</a></li>
+            <li><a href="/ja/fix/connected-mep/">未接続の MEP セグメント</a></li>
+          </ul></div>
+          <div class="col"><h3>干渉検出</h3><ul>
+            <li><a href="/ja/fix/element-clash/">要素の干渉</a></li>
+            <li><a href="/ja/fix/clash-mep-structural/">MEP/構造干渉</a></li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+
     <section class="section">
       <div class="container">
         <p class="label">制限</p>

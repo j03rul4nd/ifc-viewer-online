@@ -20,7 +20,7 @@ import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
 import { RULE_REMEDIATION, AUTHORING_TOOLS, type AuthoringTool } from '../../src/i18n/rule-remediation'
 import { RULE_TRANSLATIONS, RULE_METADATA, VALIDATION_CATEGORY_LABELS, RULE_COUNT } from '../../src/types'
 import {
-  FIX_GUIDE_LANGS, FIX_GUIDE_LANG_PATH, HANDWRITTEN_FIX_GUIDES, fixGuideSlug,
+  FIX_GUIDE_LANGS, FIX_GUIDE_LANG_PATH, HANDWRITTEN_FIX_GUIDES, fixGuideSlug, fixGuidePath,
   type FixGuideLang,
 } from '../../src/lib/fix-guide-url'
 import { validatorPath, solibriPath, toolLandings } from '../../src/lib/localized-landings'
@@ -1307,6 +1307,34 @@ function categoriesOf(bases: RuleBase[]): { cats: string[]; byCat: Map<string, R
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)
   })
   return { cats, byCat }
+}
+
+/**
+ * Every rule that has a guide, grouped by category in CATEGORY_ORDER, with its
+ * label in `lang` and the root-relative path of its guide in that language.
+ * The validator landings (generate-core-landings.ts) list it so the page that
+ * owns "IFC validator" states what is checked and links each rule to its fix.
+ */
+export interface RuleIndexGroup { cat: string; label: string; rules: { ruleId: string; label: string; path: string; severity: string }[] }
+export function ruleIndex(lang: Lang, localesDir: string): RuleIndexGroup[] {
+  const loc = loadLocaleData(localesDir)[lang]
+  // The rules with a hand-written guide (GUIDs) have no generated page but are
+  // checked all the same; they keep their place, linked to that guide.
+  const handwritten: RuleBase[] = [...SKIP].filter((id) => RULE_METADATA[id]).map((ruleId) => ({
+    ruleId, slug: slugOf(ruleId), category: RULE_METADATA[ruleId].category ?? 'quality',
+    standard: '', severity: RULE_METADATA[ruleId].defaultSeverity ?? 'warning', autoFixable: true,
+  }))
+  const { cats, byCat } = categoriesOf([...buildBases(), ...handwritten])
+  return cats.map((cat) => ({
+    cat,
+    label: catLabelOf(cat, loc),
+    rules: (byCat.get(cat) ?? []).map((b) => ({
+      ruleId: b.ruleId,
+      label: labelOf(b.ruleId, lang),
+      path: `/${fixGuidePath(b.ruleId, lang)}`,
+      severity: b.severity,
+    })),
+  }))
 }
 
 function catLabelOf(cat: string, loc: LocaleData): string {

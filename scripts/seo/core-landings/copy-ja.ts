@@ -16,6 +16,9 @@ export const copy: LangCopy = {
     pricing: '料金',
     embedCta: 'サンプル IFC で検証を実行',
     embedSub: 'このページにバリデーターを読み込みます。何もアップロードされません。',
+    rulesLabel: 'ルール',
+    rulesTitle: 'IFC バリデーターがチェックするすべてのルール',
+    rulesSub: '{n} 件のルールを、バリデーターと同じグループで並べています。各ルールから、その意味と Revit・Archicad・Tekla・Allplan・Civil 3D での修正方法へ進めます。',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────

@@ -16,6 +16,9 @@ export const copy: LangCopy = {
     pricing: '价格',
     embedCta: '在示例 IFC 上运行验证',
     embedSub: '在本页面中加载验证器。不会上传任何内容。',
+    rulesLabel: '规则',
+    rulesTitle: 'IFC 验证器检查的全部规则',
+    rulesSub: '共 {n} 条规则，按验证器中的分组排列。每条规则都链接到其含义，以及在 Revit、Archicad、Tekla、Allplan 或 Civil 3D 中的修复方法。',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────

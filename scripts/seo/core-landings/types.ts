@@ -74,6 +74,11 @@ export interface UiCopy {
   pricing: string
   embedCta: string
   embedSub: string
+  /** The validator page's list of every rule, each linked to its fix guide. */
+  rulesLabel: string
+  rulesTitle: string
+  /** `{n}` is replaced with the number of rules listed. */
+  rulesSub: string
 }
 
 export interface LangCopy { ui: UiCopy; pages: Record<Family, PageCopy> }
