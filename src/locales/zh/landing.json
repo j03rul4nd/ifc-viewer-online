@@ -39,7 +39,10 @@
     "faq": "常见问题",
     "github": "GitHub",
     "sdk": "SDK",
-    "pricing": "价格"
+    "pricing": "价格",
+    "menu": "菜单",
+    "lightMode": "浅色模式",
+    "darkMode": "深色模式"
   },
   "compatible": {
     "label": "兼容所有主流 BIM 创作工具"

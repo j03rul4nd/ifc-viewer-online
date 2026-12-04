@@ -48,7 +48,7 @@ describe('redirects for offer slugs without their language prefix', () => {
 
 describe('SPA shell soft-404 guard', () => {
   it('knows the /delivery/ route', () => {
-    const known = read('index.html').match(/var known = (\/.*\/)\n/)
+    const known = read('index.html').replace(/\r\n/g, '\n').match(/var known = (\/.*\/)\n/)
     expect(known).toBeTruthy()
     // eslint-disable-next-line no-new-func
     const re = new Function(`return ${known![1]}`)() as RegExp
@@ -65,5 +65,17 @@ describe('SPA shell soft-404 guard', () => {
 describe('home delivery line', () => {
   it('links every home language to its localized delivery-control page', () => {
     for (const l of HOME_LANGS) expect(DELIVERY_LINE[l].href).toBe(`/${SLUGS.delivery[l]}/`)
+  })
+})
+
+describe('home mobile menu theme toggle', () => {
+  it('has a localized light/dark label in every home language', () => {
+    const en = JSON.parse(read('src/locales/en/landing.json')).nav
+    for (const l of HOME_LANGS) {
+      const nav = JSON.parse(read(`src/locales/${l}/landing.json`)).nav
+      expect(nav.lightMode, l).toBeTruthy()
+      expect(nav.darkMode, l).toBeTruthy()
+      if (l !== 'en') expect(nav.lightMode, l).not.toBe(en.lightMode)
+    }
   })
 })

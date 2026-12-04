@@ -39,7 +39,10 @@
     "faq": "よくある質問",
     "github": "GitHub",
     "sdk": "SDK",
-    "pricing": "料金"
+    "pricing": "料金",
+    "menu": "メニュー",
+    "lightMode": "ライトモード",
+    "darkMode": "ダークモード"
   },
   "compatible": {
     "label": "主要な BIM 作成ツールすべてに対応"

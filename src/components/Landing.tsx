@@ -372,6 +372,8 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           <div className="flex md:hidden items-center gap-2 flex-shrink-0">
             <LandingMobileMenu
               menuLabel={t('nav.menu', { defaultValue: 'Menu' })}
+              lightLabel={t('nav.lightMode', { defaultValue: 'Light mode' })}
+              darkLabel={t('nav.darkMode', { defaultValue: 'Dark mode' })}
               theme={landingTheme}
               onToggleTheme={onToggleLandingTheme}
               links={[
