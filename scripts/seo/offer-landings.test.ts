@@ -10,6 +10,7 @@ import {
 import { LANGS, OFFERS, PRICE, SLUGS, VIDEO } from './offer-landings/pages'
 import type { Lang, Offer } from './offer-landings/types'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
+import { DETAILS } from './offer-landings/details'
 
 const ROOT = resolve(__dirname, '../..')
 const PUBLIC = join(ROOT, 'public')
@@ -106,6 +107,22 @@ describe('offer landings: pages on disk', () => {
       expect(readFileSync(file('delivery', l), 'utf8')).toContain('id="roi"')
       expect(readFileSync(file('report', l), 'utf8')).not.toContain('id="roi"')
     }
+  })
+  it('working-sheet layout: no pill, one FAQ, callouts, spec table, single CTA', () => {
+    each((o, l) => {
+      const html = readFileSync(file(o, l), 'utf8')
+      expect(html).not.toContain('class="badge"')
+      expect(html).toContain('class="eyebrow"')
+      expect(html.match(/class="qa"/g)?.length, `${o}/${l}`).toBe(1)
+      expect(html.match(/class="co"/g)?.length).toBe(8)
+      expect(html).toContain('class="spec"')
+      expect(html).not.toContain('class="bottom"')
+      expect(html.match(/href="#early-access"/g)?.length).toBe(1)
+      expect(html).toContain(`data-cta="${o}_bottom"`)
+    })
+  })
+  it('details copy has the same shape in every language', () => {
+    for (const l of LANGS) expect(shape(DETAILS[l]), l).toEqual(shape(DETAILS.en))
   })
   it('is in the sitemap in every language', () => {
     const xml = readFileSync(join(PUBLIC, 'sitemap.xml'), 'utf8')

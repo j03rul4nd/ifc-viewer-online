@@ -66,26 +66,42 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "เรามีโปรแกรมตรวจบนเดสก์ท็อปอยู่แล้ว",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ใช้ต่อสำหรับงานประสาน ระบบนี้ย้ายการตรวจครั้งแรกไปที่ผู้ส่งมอบก่อนโมเดลถึงคุณ และผู้ส่งมอบไม่ต้องมีไลเซนส์"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ผู้รับเหมาช่วงของเราจะไม่ใช้เครื่องมือใหม่",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ไม่ต้องติดตั้งและไม่ต้องสร้างบัญชี เพียงเปิดลิงก์แล้ววางไฟล์ในเบราว์เซอร์"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "เราไม่มีไฟล์ IDS",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "เริ่มจากแม่แบบตามสาขา แล้วปรับร่วมกับเราระหว่างนำร่อง"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "โมเดลของเราไปอยู่ที่ไหน",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "การตรวจทำงานในเบราว์เซอร์ของผู้ส่งมอบ โมเดลไม่ถูกอัปโหลด เก็บเฉพาะผลและบันทึกการส่งมอบในสหภาพยุโรป"
+          }
+        },
+        {
+          "@type": "Question",
           "name": "การควบคุมการส่งมอบใช้ได้แล้วหรือยัง",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "การตรวจใช้ได้แล้ว: โหลด IFC และไฟล์ IDS ใน โปรแกรมตรวจฟรี ลิงก์โครงการ ประวัติ และรายงานที่แชร์ได้อยู่ในช่วงเข้าใช้ก่อนกับห้าโครงการนำร่อง"
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "ต่างจากหน้าสำหรับผู้รับเหมาอย่างไร",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "หน้าสำหรับผู้รับเหมา อธิบายพื้นที่ทำงานทั้งหมดสำหรับผู้รับโมเดล หน้านี้เน้นการตรวจการส่งมอบและราคา"
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "อะไรนับเป็นการตรวจหนึ่งครั้ง",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "โมเดลหนึ่งรายการที่ตรวจตามข้อกำหนดโครงการและบันทึกในประวัติ รวมการตรวจที่ผู้ส่งมอบทำก่อนส่งด้วย"
           }
         },
         {
@@ -201,40 +217,94 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
-    .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
-    .outcomes div { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; }
-    .outcomes strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--lc-text); }
-    .outcomes h3 { font-size: 16px; font-weight: 650; margin: 4px 0 8px; }
-    .outcomes p { font-size: 15px; color: var(--lc-text-2); }
+    :root { --r-ctl: 4px; --r-media: 6px; --hair: 1px solid var(--lc-line); }
+    .num { font-variant-numeric: tabular-nums; }
+    .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
+    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
+    table.facts tbody th, table.facts td { padding-left: 0; }
+    table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .proof .shot { margin-top: 40px; }
+    .price-line { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; padding-top: 12px; border-top: var(--hair); }
+    .price-line div { display: flex; gap: 10px; align-items: baseline; }
+    .price-line dt { font-size: 14px; color: var(--lc-text-3); }
+    .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
+    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
+    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+    .figs div + div { padding-left: 16px; border-left: var(--hair); }
+    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
+    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
+    .figs .res dd { color: var(--lc-accent-text); }
+    .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
+    .claims dt { font-size: 15px; color: var(--lc-text-2); }
+    .claims dt strong { color: var(--lc-text); font-weight: 650; }
+    .claims dd { font-size: 22px; font-weight: 650; text-align: right; color: var(--lc-text); }
     .video { margin: 0; }
-    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: var(--hair); background: var(--lc-panel); }
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-color: var(--lc-accent-text); }
+    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
+    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
+    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
+    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
+    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
+    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
     .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .stepper img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
-    .st-nav { display: flex; gap: 10px; margin-top: 12px; }
-    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: 1px solid var(--lc-line); border-radius: 8px; padding: 0 16px; min-height: 44px; cursor: pointer; }
-    .roi { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; display: grid; gap: 18px; }
-    .roi-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .roi label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
-    .roi input { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-canvas); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
-    .roi-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; border-top: 1px solid var(--lc-line); padding-top: 16px; }
-    .roi-out dt { font-size: 14px; color: var(--lc-text-2); }
-    .roi-out dd { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-    .roi .note { margin-top: 0; }
-    .mini { font-size: 16px; font-weight: 650; margin: 24px 0 8px; }
-    .assume, .trust { font-size: 15px; color: var(--lc-text-2); max-width: 760px; margin-left: 20px; display: grid; gap: 8px; }
-    .trust { margin-top: 24px; }
+    .cap { position: relative; }
+    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
+    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
+    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
+    .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
+    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
+    .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
+    .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
+    .sheet tbody:first-child tr:first-child th, .sheet tbody:first-child tr:first-child td { border-top: 0; }
+    .sheet th { font-weight: 500; color: var(--lc-text-2); width: auto; min-width: 0; }
+    .sheet td.num { width: 10rem; text-align: right; color: var(--lc-text); font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; white-space: nowrap; }
+    .sheet td.why { width: 32%; font-size: 13px; color: var(--lc-text-3); padding-left: 16px; }
+    .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 1px solid var(--lc-text-3); }
+    .sheet .total th { color: var(--lc-text); font-weight: 650; }
+    .sheet .total td.num { font-weight: 700; color: var(--lc-accent-text); }
+    .roi input { font: inherit; font-family: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; color: var(--lc-text); background: var(--lc-canvas); border: var(--hair); padding: 8px 10px; min-height: 40px; width: 100%; max-width: 8rem; }
+    .assume { margin: 18px 0 0 18px; display: grid; gap: 6px; }
+    .qa { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .qa div { padding: 16px 0; border-bottom: var(--hair); }
+    .qa dt { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
+    .qa dd { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .spec { max-width: 860px; margin-top: 20px; border-top: var(--hair); border-bottom: var(--hair); }
+    .spec th { width: 11rem; min-width: 0; padding-left: 0; font-weight: 500; color: var(--lc-text-3); }
+    .spec td { padding-left: 0; }
+    .capture .sub { margin-bottom: 20px; }
+    .free { margin-top: 28px; font-size: 15px; }
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
     .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .outcomes strong { font-size: 26px; } }
+    @media (max-width: 860px) {
+      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
+      .figs div:nth-child(-n+2) { border-top: 0; }
+      .figs .res { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
+    @media (max-width: 560px) {
+      .sheet, .sheet tbody, .sheet tr { display: block; }
+      .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
+      .sheet tbody:first-child tr:first-child { border-top: 0; }
+      .sheet .out tr:first-child { border-top: 1px solid var(--lc-text-3); }
+      .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
+      .sheet td.why { grid-column: 1 / -1; padding: 0; }
+      .sheet td.why:empty { display: none; }
+      .co { min-width: 18px; height: 18px; font-size: 13px; }
+      .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+      .claims dd { font-size: 18px; }
+      .spec th { width: 7.5rem; }
+    }
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
@@ -242,6 +312,10 @@
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
       table.facts tbody tr + tr { border-top: 1px solid var(--lc-line); }
+      .spec, .spec tbody, .spec tr, .spec th, .spec td { display: block; width: auto; }
+      .spec th { padding: 10px 0 2px; }
+      .spec td { padding: 0 0 10px; border-top: 0; }
+      .spec tr + tr th { border-top: var(--hair); }
     }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -306,7 +380,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container">
-        <p class="badge">สำหรับผู้รับเหมาและผู้จัดการ BIM ที่รับโมเดล IFC</p>
+        <p class="eyebrow">สำหรับผู้รับเหมาและผู้จัดการ BIM ที่รับโมเดล IFC</p>
         <h1>หยุดรับโมเดล IFC ที่ไม่ผ่านข้อกำหนดของคุณ <span>ผู้ส่งมอบตรวจก่อนส่ง คุณได้รับรายงาน ไม่ใช่เรื่องไม่คาดคิด</span></h1>
         <p class="lead">เผยแพร่ข้อกำหนดของโครงการครั้งเดียวในรูปแบบลิงก์ ผู้รับเหมาช่วงทุกรายตรวจโมเดลของตนในเบราว์เซอร์ ฟรีและไม่ต้องอัปโหลด คุณได้รับผลพร้อมการส่งมอบแต่ละครั้ง และมีประวัติที่ใช้แสดงได้เมื่อเกิดข้อพิพาท</p>
         <div class="go">
@@ -328,11 +402,14 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">สิ่งที่เปลี่ยนไป</p>
         <h2>ตรวจน้อยลง รอบน้อยลง และมีบันทึกที่เชื่อถือได้</h2>
-        <div class="outcomes">
-          <div><strong>~22 ชม./เดือน</strong><h3>เวลาตรวจที่ได้คืน</h3><p>ประมาณการสำหรับ 20 โมเดลต่อเดือน โมเดลละ 1.5 ชม. ส่งกลับ 40% ใช้เครื่องคำนวณด้านล่างกับตัวเลขของคุณ</p></div>
-          <div><strong>1 รอบ</strong><h3>แทนที่จะเป็นสองหรือสามรอบ</h3><p>ผู้ส่งมอบเห็นสิ่งที่ไม่ผ่านก่อนส่ง โมเดลที่ถึงมือคุณจึงผ่านกฎของคุณแล้ว</p></div>
-          <div><strong>100%</strong><h3>ของการส่งมอบมีบันทึก</h3><p>ใครส่งอะไร เมื่อไร และผลเป็นอย่างไร มีประโยชน์เมื่อความล่าช้าหรือข้อเรียกร้องย้อนกลับมาในหลายเดือนต่อมา</p></div>
-        </div>
+        <dl class="figs">
+          <div><dt>จำนวนโมเดล IFC ที่ได้รับต่อเดือน</dt><dd class="num">20</dd></div>
+          <div><dt>ชั่วโมงในการตรวจหนึ่งโมเดลด้วยมือ</dt><dd class="num">1.5 h</dd></div>
+          <div><dt>สัดส่วนที่ส่งกลับให้แก้อีกรอบ (%)</dt><dd class="num">40%</dd></div>
+          <div><dt>สัดส่วนเวลาตรวจสอบที่ลดลง</dt><dd class="num">75%</dd></div>
+          <div class="res"><dt>ชั่วโมงตรวจสอบที่ได้คืนในแต่ละเดือน</dt><dd class="num">32 h</dd></div>
+        </dl>
+        <p class="src">ค่าเริ่มต้น (20 โมเดล, 1.5 ชม., 40%, 45 €/ชม.) เป็นตัวอย่าง ไม่ใช่ค่าเฉลี่ยจากลูกค้า เป็นการประมาณเท่านั้น ลองใช้ตัวเลขของคุณเอง และขอเข้าร่วมโครงการนำร่องเพื่อวัดผลในโครงการจริง</p>
       </div>
     </section>
 
@@ -375,6 +452,7 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">ลองขั้นตอน</p>
         <h2>สี่ขั้นตอน จากข้อกำหนดสู่การส่งมอบที่ยอมรับ</h2>
         <p class="sub">คลิกดูแต่ละขั้นตอน ทุกภาพเป็นภาพจริงของผลิตภัณฑ์</p>
+        <p class="sample">โมเดลตัวอย่าง: <code>Ifc2x3_Duplex_Architecture.ifc</code> <span class="num">· 2.3 MB · IFC2X3</span></p>
         <div class="stepper" data-steps="4">
           <div role="tablist" class="st-tabs">
             <button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0"><span>ขั้นตอน 1</span>โหลดข้อกำหนด</button>
@@ -384,22 +462,25 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>ไฟล์ IDS ของคุณหรือแม่แบบตามสาขากลายเป็นกฎของโครงการ</p>
-            <img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="โมเดลและข้อกำหนด IDS ที่โหลดในโปรแกรมดู" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="โมเดลและข้อกำหนด IDS ที่โหลดในโปรแกรมดู" loading="lazy" decoding="async" /><span class="co" style="left:36.6%;top:44.6%" aria-hidden="true">1</span><span class="co" style="left:53.8%;top:44.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>โหลดไฟล์ IDS แล้ว</li><li>ข้อกำหนด 5 ข้อ (specs)</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>ผู้รับเหมาช่วงเปิดลิงก์และเห็นข้อกำหนดที่ไม่ผ่านก่อนส่ง</p>
-            <img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="ผลการตรวจ IDS พร้อมข้อกำหนดที่ไม่ผ่าน" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="ผลการตรวจ IDS พร้อมข้อกำหนดที่ไม่ผ่าน" loading="lazy" decoding="async" /><span class="co" style="left:32.3%;top:60.4%" aria-hidden="true">1</span><span class="co" style="left:44%;top:60.4%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>คะแนน 65 / 100</li><li>ข้อกำหนด 1 ข้อไม่ผ่าน</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>ข้อกำหนดที่ไม่ผ่านแต่ละข้อชี้ไปยังองค์ประกอบใน 3D และคุณสมบัติที่ขาด</p>
-            <img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="องค์ประกอบที่ไม่ผ่านถูกไฮไลต์ในโมเดล 3D" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="องค์ประกอบที่ไม่ผ่านถูกไฮไลต์ในโมเดล 3D" loading="lazy" decoding="async" /><span class="co" style="left:24%;top:76.8%" aria-hidden="true">1</span><span class="co" style="left:44%;top:81.2%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>กฎที่ไม่ผ่าน: ผนังผ่าน 0 จาก 57</li><li>องค์ประกอบ, GUID และ Pset_WallCommon.FireRating ที่ขาด</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>การส่งมอบมาพร้อมผล พร้อมยอมรับ ส่งกลับ หรือส่งต่อเป็น BCF</p>
-            <img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="หน้าต่างส่งออกพร้อมตัวเลือกรายงานและ BCF" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="หน้าต่างส่งออกพร้อมตัวเลือกรายงานและ BCF" loading="lazy" decoding="async" /><span class="co" style="left:81.3%;top:75.5%" aria-hidden="true">1</span><span class="co" style="left:80.5%;top:79.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>รายงาน HTML</li><li>BCF สำหรับ BIMcollab / Solibri</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">ก่อนหน้า</button><button type="button" class="ghost" data-step="1">ถัดไป</button></div>
-          <p class="note">ภาพจริงของผลิตภัณฑ์พร้อมข้อมูลตัวอย่าง</p>
         </div>
       </div>
     </section>
@@ -410,26 +491,28 @@ footer a:hover{color:var(--lc-text)!important}
         <h2>การตรวจสอบด้วยมือมีต้นทุนเท่าไรในวันนี้</h2>
         <p class="sub">ปรับตัวเลขให้ตรงกับโครงการของคุณ ผลลัพธ์เป็นการประมาณจากข้อมูลของคุณ ไม่ใช่คำสัญญา</p>
         <form class="roi" id="roi" data-plan="149" onsubmit="return false">
-          <div class="roi-in">
-            <label>จำนวนโมเดล IFC ที่ได้รับต่อเดือน<input type="number" inputmode="decimal" id="roi-models" value="20" min="0" max="2000" step="1" /></label>
-            <label>ชั่วโมงในการตรวจหนึ่งโมเดลด้วยมือ<input type="number" inputmode="decimal" id="roi-hours" value="1.5" min="0" max="40" step="0.25" /></label>
-            <label>สัดส่วนที่ส่งกลับให้แก้อีกรอบ (%)<input type="number" inputmode="decimal" id="roi-returned" value="40" min="0" max="100" step="5" /></label>
-            <label>ต้นทุนต่อชั่วโมง (€)<input type="number" inputmode="decimal" id="roi-rate" value="45" min="0" max="500" step="1" /></label>
-          </div>
-          <dl class="roi-out" aria-live="polite">
-            <div><dt>ชั่วโมงตรวจสอบที่ได้คืนในแต่ละเดือน</dt><dd id="roi-h">–</dd></div>
-            <div><dt>ต้นทุนของชั่วโมงเหล่านั้น</dt><dd id="roi-m">–</dd></div>
-            <div><dt>หลังหักแผน Project</dt><dd id="roi-n">–</dd></div>
-          </dl>
-          <p class="note">แผน Project: 149 € ต่อเดือนต่อโครงการที่ใช้งาน</p>
+          <table class="sheet">
+            <tbody>
+            <tr><th scope="row"><label for="roi-models">จำนวนโมเดล IFC ที่ได้รับต่อเดือน</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-models" value="20" min="0" max="2000" step="1" /></td><td class="why">ตัวอย่าง</td></tr>
+            <tr><th scope="row"><label for="roi-hours">ชั่วโมงในการตรวจหนึ่งโมเดลด้วยมือ</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-hours" value="1.5" min="0" max="40" step="0.25" /></td><td class="why">ตัวอย่าง</td></tr>
+            <tr><th scope="row"><label for="roi-returned">สัดส่วนที่ส่งกลับให้แก้อีกรอบ (%)</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-returned" value="40" min="0" max="100" step="5" /></td><td class="why">ตัวอย่าง</td></tr>
+            <tr><th scope="row"><label for="roi-rate">ต้นทุนต่อชั่วโมง (€)</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-rate" value="45" min="0" max="500" step="1" /></td><td class="why">ตัวอย่าง</td></tr>
+            <tr><th scope="row">สัดส่วนเวลาตรวจสอบที่ลดลง</th><td class="num">75%</td><td class="why">สมมติฐานของเรา</td></tr>
+            </tbody>
+            <tbody class="out" aria-live="polite">
+            <tr><th scope="row">ชั่วโมงตรวจสอบที่ได้คืนในแต่ละเดือน</th><td class="num" id="roi-h">–</td><td class="why"></td></tr>
+            <tr><th scope="row">ต้นทุนของชั่วโมงเหล่านั้น</th><td class="num" id="roi-m">–</td><td class="why"></td></tr>
+            <tr><th scope="row">แผน Project</th><td class="num">−€149</td><td class="why">แผน Project: 149 € ต่อเดือนต่อโครงการที่ใช้งาน</td></tr>
+            <tr class="total"><th scope="row">หลังหักแผน Project</th><td class="num" id="roi-n">–</td><td class="why"></td></tr>
+            </tbody>
+          </table>
         </form>
-        <h3 class="mini">สมมติฐานของการประมาณ</h3>
-        <ul class="assume">
+        <ol class="src assume" aria-label="สมมติฐานของการประมาณ">
           <li>ทุกโมเดลที่ส่งกลับจะถูกตรวจใหม่ทั้งหมด หนึ่งรอบจึงมีต้นทุนเท่ากับการตรวจครั้งแรก</li>
           <li>เมื่อผู้ส่งมอบตรวจตามข้อกำหนดของคุณก่อนส่ง เวลาตรวจของคุณจะลดลงประมาณ 75% คุณยังคงตรวจรายงานและโมเดล สัดส่วนนี้เป็นสมมติฐานของเรา ไม่ใช่ผลที่วัดได้</li>
           <li>ค่าเริ่มต้น (20 โมเดล, 1.5 ชม., 40%, 45 €/ชม.) เป็นตัวอย่าง ไม่ใช่ค่าเฉลี่ยจากลูกค้า</li>
-        </ul>
-        <p class="note">เป็นการประมาณเท่านั้น ลองใช้ตัวเลขของคุณเอง และขอเข้าร่วมโครงการนำร่องเพื่อวัดผลในโครงการจริง</p>
+        </ol>
+        <p class="src">เป็นการประมาณเท่านั้น ลองใช้ตัวเลขของคุณเอง และขอเข้าร่วมโครงการนำร่องเพื่อวัดผลในโครงการจริง</p>
       </div>
     </section>
 
@@ -450,28 +533,32 @@ footer a:hover{color:var(--lc-text)!important}
 
     <section class="section">
       <div class="container">
-        <p class="label">ข้อกังวล</p>
-        <h2>สิ่งที่มักถามก่อนเข้าร่วมนำร่อง</h2>
-        <div class="faq">
-          <div><h3>เรามีโปรแกรมตรวจบนเดสก์ท็อปอยู่แล้ว</h3><p>ใช้ต่อสำหรับงานประสาน ระบบนี้ย้ายการตรวจครั้งแรกไปที่ผู้ส่งมอบก่อนโมเดลถึงคุณ และผู้ส่งมอบไม่ต้องมีไลเซนส์</p></div>
-          <div><h3>ผู้รับเหมาช่วงของเราจะไม่ใช้เครื่องมือใหม่</h3><p>ไม่ต้องติดตั้งและไม่ต้องสร้างบัญชี เพียงเปิดลิงก์แล้ววางไฟล์ในเบราว์เซอร์</p></div>
-          <div><h3>เราไม่มีไฟล์ IDS</h3><p>เริ่มจากแม่แบบตามสาขา แล้วปรับร่วมกับเราระหว่างนำร่อง</p></div>
-          <div><h3>โมเดลของเราไปอยู่ที่ไหน</h3><p>การตรวจทำงานในเบราว์เซอร์ของผู้ส่งมอบ โมเดลไม่ถูกอัปโหลด เก็บเฉพาะผลและบันทึกการส่งมอบในสหภาพยุโรป</p></div>
-        </div>
+        <p class="label">คำถามที่พบบ่อย</p>
+        <h2>คำถามที่ผู้ซื้อมักถาม</h2>
+        <dl class="qa">
+          <div><dt>เรามีโปรแกรมตรวจบนเดสก์ท็อปอยู่แล้ว</dt><dd>ใช้ต่อสำหรับงานประสาน ระบบนี้ย้ายการตรวจครั้งแรกไปที่ผู้ส่งมอบก่อนโมเดลถึงคุณ และผู้ส่งมอบไม่ต้องมีไลเซนส์</dd></div>
+          <div><dt>ผู้รับเหมาช่วงของเราจะไม่ใช้เครื่องมือใหม่</dt><dd>ไม่ต้องติดตั้งและไม่ต้องสร้างบัญชี เพียงเปิดลิงก์แล้ววางไฟล์ในเบราว์เซอร์</dd></div>
+          <div><dt>เราไม่มีไฟล์ IDS</dt><dd>เริ่มจากแม่แบบตามสาขา แล้วปรับร่วมกับเราระหว่างนำร่อง</dd></div>
+          <div><dt>โมเดลของเราไปอยู่ที่ไหน</dt><dd>การตรวจทำงานในเบราว์เซอร์ของผู้ส่งมอบ โมเดลไม่ถูกอัปโหลด เก็บเฉพาะผลและบันทึกการส่งมอบในสหภาพยุโรป</dd></div>
+          <div><dt>การควบคุมการส่งมอบใช้ได้แล้วหรือยัง</dt><dd>การตรวจใช้ได้แล้ว: โหลด IFC และไฟล์ IDS ใน <a href="/th/ifc-validator-online/">โปรแกรมตรวจฟรี</a> ลิงก์โครงการ ประวัติ และรายงานที่แชร์ได้อยู่ในช่วงเข้าใช้ก่อนกับห้าโครงการนำร่อง</dd></div>
+          <div><dt>ลองกับโครงการของเราเองได้ไหม</dt><dd>ได้ นั่นคือโครงการนำร่อง: หนึ่งโครงการ สองที่นั่ง และตรวจ 50 ครั้งใน 14 วัน ไม่ต้องใช้บัตร</dd></div>
+        </dl>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <p class="label">ความน่าเชื่อถือและความเป็นส่วนตัว</p>
-        <h2>ออกแบบให้โมเดลของคุณอยู่ที่เดิม</h2>
-        <ul class="trust">
-          <li>การตรวจทำงานในเบราว์เซอร์: ไม่ต้องอัปโหลดไฟล์ IFC เพื่อตรวจ</li>
-          <li>โฮสต์ในสหภาพยุโรป และการวิเคราะห์แบบไม่ใช้คุกกี้ที่ให้ความสำคัญกับ GDPR</li>
-          <li>มีข้อตกลงการประมวลผลข้อมูลเมื่อร้องขอสำหรับโครงการนำร่อง</li>
-          <li>ไม่ต้องใช้บัตรเพื่อเข้าร่วมนำร่อง ออกได้ทุกเมื่อและเก็บประวัติไว้ 30 วัน</li>
-          <li>IDS 1.0 และ BCF มาตรฐานเปิดของ buildingSMART ไม่ผูกติดกับผู้ขาย</li>
-        </ul>
+        <h2>ความน่าเชื่อถือและความเป็นส่วนตัว</h2>
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">การประมวลผล</th><td>การตรวจทำงานในเบราว์เซอร์: ไม่ต้องอัปโหลดไฟล์ IFC เพื่อตรวจ</td></tr>
+            <tr><th scope="row">โฮสติ้ง</th><td>โฮสต์ในสหภาพยุโรป และการวิเคราะห์แบบไม่ใช้คุกกี้ที่ให้ความสำคัญกับ GDPR</td></tr>
+            <tr><th scope="row">สัญญา</th><td>มีข้อตกลงการประมวลผลข้อมูลเมื่อร้องขอสำหรับโครงการนำร่อง</td></tr>
+            <tr><th scope="row">บัญชี</th><td>ไม่ต้องใช้บัตรเพื่อเข้าร่วมนำร่อง ออกได้ทุกเมื่อและเก็บประวัติไว้ 30 วัน</td></tr>
+            <tr><th scope="row">มาตรฐาน</th><td>IDS 1.0 และ BCF มาตรฐานเปิดของ buildingSMART ไม่ผูกติดกับผู้ขาย</td></tr>
+            <tr><th scope="row">สัญญาอนุญาต</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -489,19 +576,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">เราใช้อีเมลของคุณเพื่อตอบกลับเรื่องนี้เท่านั้น ไม่มีจดหมายข่าวหากคุณไม่ได้ขอ <a href="/privacy/">ความเป็นส่วนตัว</a></p>
         </form>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <p class="label">คำถามที่พบบ่อย</p>
-        <h2>คำถามที่ผู้ซื้อมักถาม</h2>
-        <div class="faq">
-          <div><h3>การควบคุมการส่งมอบใช้ได้แล้วหรือยัง</h3><p>การตรวจใช้ได้แล้ว: โหลด IFC และไฟล์ IDS ใน <a href="/th/ifc-validator-online/">โปรแกรมตรวจฟรี</a> ลิงก์โครงการ ประวัติ และรายงานที่แชร์ได้อยู่ในช่วงเข้าใช้ก่อนกับห้าโครงการนำร่อง</p></div>
-          <div><h3>ต่างจากหน้าสำหรับผู้รับเหมาอย่างไร</h3><p><a href="/th/for-contractors/">หน้าสำหรับผู้รับเหมา</a> อธิบายพื้นที่ทำงานทั้งหมดสำหรับผู้รับโมเดล หน้านี้เน้นการตรวจการส่งมอบและราคา</p></div>
-          <div><h3>อะไรนับเป็นการตรวจหนึ่งครั้ง</h3><p>โมเดลหนึ่งรายการที่ตรวจตามข้อกำหนดโครงการและบันทึกในประวัติ รวมการตรวจที่ผู้ส่งมอบทำก่อนส่งด้วย</p></div>
-          <div><h3>ลองกับโครงการของเราเองได้ไหม</h3><p>ได้ นั่นคือโครงการนำร่อง: หนึ่งโครงการ สองที่นั่ง และตรวจ 50 ครั้งใน 14 วัน ไม่ต้องใช้บัตร</p></div>
-        </div>
+        <p class="free"><a href="/delivery/?demo=1" data-cta="delivery_bottom">เดโมการตรวจรับงานส่งมอบ IFC (ภาษาอังกฤษ) →</a></p>
       </div>
     </section>
 
@@ -510,19 +585,11 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">ที่เกี่ยวข้อง</p>
         <ul class="related">
           <li><a href="/th/ifc-compliance-report/">รายงานความสอดคล้อง IFC</a></li>
-          <li><a href="/th/for-contractors/">&quot;ต่างจากหน้าสำหรับผู้รับเหมาอย่างไร&quot;,&quot;[หน้าสำหรับผู้รับเหมา</a></li>
+          <li><a href="/th/for-contractors/">หน้าสำหรับผู้รับเหมา</a></li>
           <li><a href="/th/for-engineering/">engineering</a></li>
-          <li><a href="/th/ifc-validator-online/">[&quot;การควบคุมการส่งมอบใช้ได้แล้วหรือยัง&quot;,&quot;การตรวจใช้ได้แล้ว: โหลด IFC และไฟล์ IDS ใน [โปรแกรมตรวจฟรี</a></li>
+          <li><a href="/th/ifc-validator-online/">โปรแกรมตรวจฟรี</a></li>
           <li><a href="/th/pricing/?role=receive" data-cta="delivery_pricing">ราคา</a></li>
         </ul>
-      </div>
-    </section>
-
-    <section class="bottom">
-      <div class="container">
-        <h2>รับโมเดลที่ผ่านข้อกำหนดแล้ว</h2>
-        <p>ห้าโครงการนำร่อง ฟรีตลอดช่วงนำร่อง</p>
-        <a href="#early-access" class="btn" data-cta="delivery_bottom">ขอสิทธิ์เข้าใช้ก่อน (นำร่อง 5 ที่)</a>
       </div>
     </section>
   </main>
