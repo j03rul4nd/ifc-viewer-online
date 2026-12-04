@@ -1054,7 +1054,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "In quale piano sarà incluso?",
-        a: "La posta per committente e progetto è prevista dal piano Team in su. I prezzi previsti sono nella pagina dei prezzi.",
+        a: "La posta per committente e progetto è prevista dal piano Project in su. I prezzi previsti sono nella pagina dei prezzi.",
       },
     ],
     content: [
@@ -1252,7 +1252,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         text: [
           "Aprire, verificare e condividere un modello nel visualizzatore resta gratuito, come oggi, e lo stesso vale per l'",
           { text: "Health Score", to: "ifc-health-score-guide" },
-          ". La posta di progetto ha bisogno di un server per l'invio, quindi è prevista dal piano Team in su.",
+          ". La posta di progetto ha bisogno di un server per l'invio, quindi è prevista dal piano Project in su.",
         ],
       },
       {
@@ -2392,7 +2392,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "In quale piano sarà?",
-        a: "Scrittura, test e copertura sono previsti in Pro; la libreria aziendale condivisa con approvazione è prevista in Team. I prezzi previsti sono nella pagina dei prezzi.",
+        a: "Scrittura, test e copertura sono previsti in Pro; la libreria aziendale condivisa con approvazione è prevista in Project. I prezzi previsti sono nella pagina dei prezzi.",
       },
     ],
     content: [
@@ -2691,7 +2691,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         variant: "info",
         title: "Anteprima",
         text: [
-          "La libreria di regole aziendale è costruita con dati di esempio e non è ancora aperta. È prevista per il piano Team. Se preferisci vederla in una call, ",
+          "La libreria di regole aziendale è costruita con dati di esempio e non è ancora aperta. È prevista per il piano Project. Se preferisci vederla in una call, ",
           { text: "parlane con noi", href: "https://www.ifcvieweronline.eu/for-contractors/" },
           ".",
         ],
@@ -3069,7 +3069,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["", "BIMcollab Platform", "IFC Viewer Online Team (anteprima)"],
+        headers: ["", "BIMcollab Platform", "IFC Viewer Online Project (anteprima)"],
         rows: [
           [
             "Prezzo per persona",
@@ -3085,12 +3085,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
             "Clash detection, regole, automazioni e l'aggiornamento al cliente",
           ],
         ],
-        caption: "Fonte: bimcollab.com/pricing, letta il 12 novembre 2026; la pagina non indica un numero minimo di utenti. Per postazione, BIMcollab costa meno se servono solo le segnalazioni; Team include più delle sole segnalazioni. I nostri prezzi previsti sono nella pagina dei prezzi.",
+        caption: "Fonte: bimcollab.com/pricing, letta il 12 novembre 2026; la pagina non indica un numero minimo di utenti. Per postazione, BIMcollab costa meno se servono solo le segnalazioni; Project include più delle sole segnalazioni. I nostri prezzi previsti sono nella pagina dei prezzi.",
       },
       {
         type: "p",
         text: [
-          "Se ti servono solo le segnalazioni, una piattaforma dedicata costa meno per persona. Team ha senso quando lo stesso team coordina anche le interferenze (vedi ",
+          "Se ti servono solo le segnalazioni, una piattaforma dedicata costa meno per persona. Project ha senso quando lo stesso team coordina anche le interferenze (vedi ",
           { text: "la clash detection nel browser", to: "ifc-clash-detection-browser" },
           ") e controlla le consegne in automatico.",
         ],
@@ -3110,7 +3110,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         text: [
           "Le segnalazioni condivise sono in anteprima. ",
           { text: "Iscriviti alla lista d'attesa", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          ", o scopri come il piano Team si inserisce in ",
+          ", o scopri come il piano Project si inserisce in ",
           { text: "uno studio di ingegneria", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -3225,7 +3225,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "image",
         src: "blog/images/automation-connect-watched-folder.jpg",
         alt: "Collegamento di una cartella monitorata: il comando per un'attività pianificata e la chiave da incollare",
-        caption: "Anteprima di design con dati di esempio, interfaccia in spagnolo. La chiave non è reale e nulla viene controllato finché il piano Team non sarà aperto.",
+        caption: "Anteprima di design con dati di esempio, interfaccia in spagnolo. La chiave non è reale e nulla viene controllato finché il piano Project non sarà aperto.",
         width: 1600,
         height: 1263,
         srcSet: [
@@ -3465,7 +3465,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Quante email sono incluse?",
-        a: "Previsto: Pro 200 al mese inviate a mano; Team 1.000 al mese con automazioni; Reception 3.000 al mese e il tuo dominio di invio.",
+        a: "Previsto: Pro 200 al mese inviate a mano; Project 1.000 al mese con automazioni; Reception 3.000 al mese e il tuo dominio di invio.",
       },
     ],
     content: [
@@ -3650,7 +3650,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         rows: [
           ["Free", "Condivisione di un link al modello nel visualizzatore, come oggi"],
           ["Pro", "Fino a 200 email al mese, inviate a mano con i modelli"],
-          ["Team", "Fino a 1.000 al mese, con automazioni, segmenti e test dell'oggetto"],
+          ["Project", "Fino a 1.000 al mese, con automazioni, segmenti e test dell'oggetto"],
           ["Reception", "Fino a 3.000 al mese, «consegna accettata» al committente, il tuo dominio"],
         ],
         caption: "Limiti previsti. I prezzi di ogni piano sono nella pagina dei prezzi.",
@@ -3740,7 +3740,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Quanto costerà?",
-        a: "La clash detection è prevista nel piano Pro e il coordinamento (assegnazione, stati condivisi, report) nel piano Team. I prezzi previsti sono nella pagina dei prezzi.",
+        a: "La clash detection è prevista nel piano Pro e il coordinamento (assegnazione, stati condivisi, report) nel piano Project. I prezzi previsti sono nella pagina dei prezzi.",
       },
     ],
     content: [
@@ -3885,14 +3885,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "ul",
         items: [
           "Pro: esporta l'interferenza come BCF 2.1 o 3.0, con camera e componenti, e aprila in BIMcollab, Solibri o Navisworks.",
-          "Team: assegnala a una persona con una scadenza (viaggia nel BCF come AssignedTo e DueDate), e tutto il team vede gli stessi stati.",
+          "Project: assegnala a una persona con una scadenza (viaggia nel BCF come AssignedTo e DueDate), e tutto il team vede gli stessi stati.",
         ],
       },
       {
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Una facciata continua che attraversa un solaio di 339 mm, inquadrata in 3D, con il GlobalId di entrambi gli elementi e il pulsante per creare una segnalazione",
-        caption: "Test locale dello spazio di lavoro sul nostro server con i modelli di prova di Hotel Vela (file IFC reali), interfaccia in spagnolo. Non ancora aperto. Assegnare, condividere gli stati e creare segnalazioni fanno parte del piano Team.",
+        caption: "Test locale dello spazio di lavoro sul nostro server con i modelli di prova di Hotel Vela (file IFC reali), interfaccia in spagnolo. Non ancora aperto. Assegnare, condividere gli stati e creare segnalazioni fanno parte del piano Project.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -3941,7 +3941,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
-      { type: "h2", text: "E il cliente lo sa senza aprire il modello (anteprima, Team)" },
+      { type: "h2", text: "E il cliente lo sa senza aprire il modello (anteprima, Project)" },
       {
         type: "p",
         text: "Gli stessi numeri dell'andamento possono finire nell'aggiornamento che il team invia al cliente: «12 interferenze risolte questa settimana», con un link a una pagina di progetto dove vede il riepilogo e la vista 3D e può scrivere una domanda che torna al team come conversazione. Non serve un account.",
@@ -4221,7 +4221,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Le regole non sono le stesse in ogni fase: S2 non richiede ciò che richiede S4. Nella libreria di regole aziendale (anteprima, piano Team) ogni regola porta con sé la sua fase ISO 19650, qualcuno diverso dall'autore approva ogni versione, e prima che una regola cambi vedi quali elementi ne sono interessati. Il link che ricevono i tuoi subappaltatori punta sempre alla versione approvata per la fase in corso; i vecchi link non si rompono.",
+        text: "Le regole non sono le stesse in ogni fase: S2 non richiede ciò che richiede S4. Nella libreria di regole aziendale (anteprima, piano Project) ogni regola porta con sé la sua fase ISO 19650, qualcuno diverso dall'autore approva ogni versione, e prima che una regola cambi vedi quali elementi ne sono interessati. Il link che ricevono i tuoi subappaltatori punta sempre alla versione approvata per la fase in corso; i vecchi link non si rompono.",
       },
       {
         type: "p",
@@ -4419,7 +4419,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
             "Nel pilota, preparato a mano ogni settimana",
             "Anteprima (piano Ricezione)",
           ],
-          ["Regole per fase con approvazione e l'effetto di ogni modifica", "No", "Anteprima (piano Team)"],
+          ["Regole per fase con approvazione e l'effetto di ogni modifica", "No", "Anteprima (piano Project)"],
           ["Aggiornamento automatico al cliente dal tuo dominio", "No", "Anteprima (piano Ricezione)"],
         ],
       },

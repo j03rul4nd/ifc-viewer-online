@@ -858,7 +858,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         a: "它们按邮件应有的方式构建：表格布局、内联样式、Outlook 条件注释、所有客户端都有的字体、深色版本，以及 375 px 的手机布局。我们已在浏览器引擎中检查过；在真实邮件客户端中的测试会在开放发送之前完成。",
       },
       { q: "可以使用自己的品牌吗？", a: "可以：刊物名称、你的强调色（若可读性不足会自动加深）、三种字体搭配之一，以及你的事务所和业主的标志。" },
-      { q: "它会包含在哪个套餐中？", a: "业主邮件和项目邮件计划纳入 Team 及以上套餐。计划价格见定价页面。" },
+      { q: "它会包含在哪个套餐中？", a: "业主邮件和项目邮件计划纳入 Project 及以上套餐。计划价格见定价页面。" },
     ],
     content: [
       {
@@ -1015,7 +1015,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: [
           "在查看器中打开、检查和分享模型仍像现在一样免费，",
           { text: "Health Score", to: "ifc-health-score-guide" },
-          " 也是如此。项目邮件需要服务器来发送，因此计划纳入 Team 及以上套餐。",
+          " 也是如此。项目邮件需要服务器来发送，因此计划纳入 Project 及以上套餐。",
         ],
       },
       {
@@ -1999,7 +1999,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         a: "不会。每一条数据规则和关系规则都会写成 buildingSMART 标准的 IDS 1.0，因此可以在任何 IDS 检查工具中运行，包括查看器里的免费检查工具。",
       },
       { q: "规则可以检查几何吗？", a: "预览中支持：门前的净空间和空间的净高。目前这些规则运行在示例几何（长方体）上；在真实模型上，将使用碰撞检查已经在读取的几何数据。" },
-      { q: "它会放在哪个方案里？", a: "编写、测试和覆盖率计划放在 Pro 中；带审批的公司共享规则库计划放在 Team 中。计划价格见定价页面。" },
+      { q: "它会放在哪个方案里？", a: "编写、测试和覆盖率计划放在 Pro 中；带审批的公司共享规则库计划放在 Project 中。计划价格见定价页面。" },
     ],
     content: [
       {
@@ -2243,7 +2243,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         variant: "info",
         title: "预览",
         text: [
-          "公司规则库已按示例数据搭建，尚未开放，计划放在 Team 方案中。如果你更想通过一次通话来了解，可以",
+          "公司规则库已按示例数据搭建，尚未开放，计划放在 Project 方案中。如果你更想通过一次通话来了解，可以",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/for-contractors/" },
           "。",
         ],
@@ -2585,7 +2585,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["", "BIMcollab Platform", "IFC Viewer Online Team（预览）"],
+        headers: ["", "BIMcollab Platform", "IFC Viewer Online Project（预览）"],
         rows: [
           [
             "每人价格",
@@ -2597,14 +2597,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["BCF 2.1 / 3.0", "是", "是，可导入和导出"],
           ["还包含什么", "问题平台；Zoom 和 Nexus 视方案而定", "碰撞检查、规则、自动化和客户更新"],
         ],
-        caption: "来源：bimcollab.com/pricing，查阅于 2026 年 11 月 12 日；页面未说明最少用户数。只看问题管理的话，按席位计算 BIMcollab 更便宜；Team 包含的不止问题管理。我们的计划价格见定价页面。",
+        caption: "来源：bimcollab.com/pricing，查阅于 2026 年 11 月 12 日；页面未说明最少用户数。只看问题管理的话，按席位计算 BIMcollab 更便宜；Project 包含的不止问题管理。我们的计划价格见定价页面。",
       },
       {
         type: "p",
         text: [
           "如果你只需要问题管理，专门的问题平台每人的价格更低。如果同一个团队还要协调碰撞（见",
           { text: "浏览器中的碰撞检查", to: "ifc-clash-detection-browser" },
-          "），并且自动检查交付物，Team 才更划算。",
+          "），并且自动检查交付物，Project 才更划算。",
         ],
       },
       { type: "h2", text: "现在就能免费做的事" },
@@ -2622,7 +2622,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: [
           "共享问题目前处于预览阶段。",
           { text: "加入候补名单", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          "，或者看看 Team 方案如何适用于",
+          "，或者看看 Project 方案如何适用于",
           { text: "工程公司", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           "。",
         ],
@@ -2730,7 +2730,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "image",
         src: "blog/images/automation-connect-watched-folder.jpg",
         alt: "连接监控文件夹：计划任务的命令和需要粘贴的密钥",
-        caption: "使用示例数据的设计预览，西班牙语界面。密钥不是真实的，在 Team 方案开放之前不会检查任何内容。",
+        caption: "使用示例数据的设计预览，西班牙语界面。密钥不是真实的，在 Project 方案开放之前不会检查任何内容。",
         width: 1600,
         height: 1263,
         srcSet: [
@@ -2949,7 +2949,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { q: "现在可以发送这些更新吗？", a: "不可以。发送功能是关闭的：这些界面使用示例数据，没有任何内容会离开浏览器。目前可以免费在查看器中分享模型链接。" },
       { q: "你们会跟踪客户是否打开了邮件吗？", a: "不会。没有跟踪像素。只统计项目链接的点击次数，按邮件统计，绝不按个人统计，少于 3 次时显示为“<3”。" },
       { q: "谁会收到这些更新？", a: "只有已同意接收的联系人，每封邮件都带有一键退订。退订之后，只有客户本人才能重新订阅。" },
-      { q: "包含多少封邮件？", a: "计划如下：Pro 每月 200 封，手动发送；Team 每月 1,000 封，支持自动化；Reception 每月 3,000 封，并可使用你自己的发送域名。" },
+      { q: "包含多少封邮件？", a: "计划如下：Pro 每月 200 封，手动发送；Project 每月 1,000 封，支持自动化；Reception 每月 3,000 封，并可使用你自己的发送域名。" },
     ],
     content: [
       {
@@ -3109,7 +3109,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         rows: [
           ["Free", "在查看器中分享模型链接，与现在相同"],
           ["Pro", "每月最多 200 封邮件，用模板手动发送"],
-          ["Team", "每月最多 1,000 封，支持自动化、分组和标题测试"],
+          ["Project", "每月最多 1,000 封，支持自动化、分组和标题测试"],
           ["Reception", "每月最多 3,000 封，向开发商发送“交付物已接受”，可使用你自己的域名"],
         ],
         caption: "计划中的额度。各方案的价格见定价页面。",
@@ -3189,7 +3189,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         q: "它能处理多大的模型？",
         a: "一个 94 MB、含 144 万个三角面的 IFC 在笔记本电脑上做全部对全部检测，用时约 8 秒。超过 1 到 2 GB 时浏览器内存会不够用，这时桌面软件是更好的选择。",
       },
-      { q: "价格是多少？", a: "碰撞检查计划放在 Pro 套餐中，协调功能（分配责任人、共享状态、报告）放在 Team 套餐中。计划价格见价格页面。" },
+      { q: "价格是多少？", a: "碰撞检查计划放在 Pro 套餐中，协调功能（分配责任人、共享状态、报告）放在 Project 套餐中。计划价格见价格页面。" },
     ],
     content: [
       {
@@ -3324,14 +3324,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ul",
         items: [
           "Pro：将碰撞导出为 BCF 2.1 或 3.0，包含相机和构件，可在 BIMcollab、Solibri 或 Navisworks 中打开。",
-          "Team：把它分配给某人并设定截止日期（在 BCF 中以 AssignedTo 和 DueDate 传递），整个团队看到的是同一套状态。",
+          "Project：把它分配给某人并设定截止日期（在 BCF 中以 AssignedTo 和 DueDate 传递），整个团队看到的是同一套状态。",
         ],
       },
       {
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "一面幕墙穿过楼板 339 mm，在 3D 中聚焦显示，附两个构件的 GlobalId 和创建问题的按钮",
-        caption: "在我们自己的服务器上用 Hotel Vela 测试模型（真实 IFC 文件）对工作区进行的本地测试，界面为西班牙语。尚未开放。分配、共享状态和创建问题属于 Team 方案。",
+        caption: "在我们自己的服务器上用 Hotel Vela 测试模型（真实 IFC 文件）对工作区进行的本地测试，界面为西班牙语。尚未开放。分配、共享状态和创建问题属于 Project 方案。",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -3370,7 +3370,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
-      { type: "h2", text: "业主无需打开模型也能了解进展（预览版，Team）" },
+      { type: "h2", text: "业主无需打开模型也能了解进展（预览版，Project）" },
       {
         type: "p",
         text: "趋势中的同一组数字可以放进团队发给业主的进展通报：“本周解决了 12 个碰撞”，并附上项目页面的链接，业主在那里可以看到摘要和 3D 视图，还可以提问，问题会以讨论串的形式回到团队。他们不需要账户。",
@@ -3597,7 +3597,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "每个阶段的规则并不相同：S2 不会要求 S4 所要求的内容。在公司规则库中（预览版，Team 套餐），每条规则都标明其 ISO 19650 阶段，每个版本由作者以外的人批准，规则变更前你可以看到变更会影响哪些构件。分包商收到的链接始终指向当前阶段已批准的版本；旧链接不会失效。",
+        text: "每个阶段的规则并不相同：S2 不会要求 S4 所要求的内容。在公司规则库中（预览版，Project 套餐），每条规则都标明其 ISO 19650 阶段，每个版本由作者以外的人批准，规则变更前你可以看到变更会影响哪些构件。分包商收到的链接始终指向当前阶段已批准的版本；旧链接不会失效。",
       },
       {
         type: "p",
@@ -3765,7 +3765,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["按项目的收件箱、一屏决策、带快捷键的队列", "无", "预览版（Reception 套餐）"],
           ["带指纹的记录和 CSV、各供应商合规表", "无", "预览版（Reception 套餐）"],
           ["给现场管理层的报告", "试点中每周手工编制", "预览版（Reception 套餐）"],
-          ["按阶段的规则，含审批和每次变更的影响", "无", "预览版（Team 套餐）"],
+          ["按阶段的规则，含审批和每次变更的影响", "无", "预览版（Project 套餐）"],
           ["从你的域名自动向业主发送进展通报", "无", "预览版（Reception 套餐）"],
         ],
       },

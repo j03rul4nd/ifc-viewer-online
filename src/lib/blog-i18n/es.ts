@@ -1055,7 +1055,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿En qué plan estará?",
-        a: "El correo al cliente y de proyecto está previsto para Team y superiores. Los precios previstos están en la página de precios.",
+        a: "El correo al cliente y de proyecto está previsto para Project y superiores. Los precios previstos están en la página de precios.",
       },
     ],
     content: [
@@ -1253,7 +1253,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         text: [
           "Abrir, comprobar y compartir un modelo en el visor sigue siendo gratis, como hoy, y también el ",
           { text: "Health Score", to: "ifc-health-score-guide" },
-          ". El correo de proyecto necesita un servidor para enviar, así que está previsto para Team y superiores.",
+          ". El correo de proyecto necesita un servidor para enviar, así que está previsto para Project y superiores.",
         ],
       },
       {
@@ -2392,7 +2392,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿En qué plan estará?",
-        a: "Escribir, probar y la cobertura están previstos para Pro; la biblioteca compartida de empresa con aprobación está prevista para Team. Los precios previstos están en la página de precios.",
+        a: "Escribir, probar y la cobertura están previstos para Pro; la biblioteca compartida de empresa con aprobación está prevista para Project. Los precios previstos están en la página de precios.",
       },
     ],
     content: [
@@ -2694,7 +2694,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         variant: "info",
         title: "Vista previa",
         text: [
-          "La biblioteca de reglas de empresa está construida con datos de ejemplo y todavía no está abierta. Está prevista para el plan Team. Si prefieres verla en una llamada, ",
+          "La biblioteca de reglas de empresa está construida con datos de ejemplo y todavía no está abierta. Está prevista para el plan Project. Si prefieres verla en una llamada, ",
           { text: "habla con nosotros", href: "https://www.ifcvieweronline.eu/for-contractors/" },
           ".",
         ],
@@ -3072,7 +3072,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["", "BIMcollab Platform", "IFC Viewer Online Team (vista previa)"],
+        headers: ["", "BIMcollab Platform", "IFC Viewer Online Project (vista previa)"],
         rows: [
           [
             "Precio por persona",
@@ -3088,12 +3088,12 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "Detección de colisiones, reglas, automatizaciones y la actualización al cliente",
           ],
         ],
-        caption: "Fuente: bimcollab.com/pricing, consultada el 12 de noviembre de 2026; la página no indica un mínimo de usuarios. Por plaza, BIMcollab es más barato solo para incidencias; Team incluye más que incidencias. Nuestros precios previstos están en la página de precios.",
+        caption: "Fuente: bimcollab.com/pricing, consultada el 12 de noviembre de 2026; la página no indica un mínimo de usuarios. Por plaza, BIMcollab es más barato solo para incidencias; Project incluye más que incidencias. Nuestros precios previstos están en la página de precios.",
       },
       {
         type: "p",
         text: [
-          "Si lo único que necesitas son incidencias, una plataforma dedicada cuesta menos por persona. Team tiene sentido cuando el mismo equipo también coordina colisiones (consulta ",
+          "Si lo único que necesitas son incidencias, una plataforma dedicada cuesta menos por persona. Project tiene sentido cuando el mismo equipo también coordina colisiones (consulta ",
           { text: "detección de colisiones en el navegador", to: "ifc-clash-detection-browser" },
           ") y comprueba las entregas automáticamente.",
         ],
@@ -3113,7 +3113,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         text: [
           "Las incidencias compartidas están en vista previa. ",
           { text: "Apúntate a la lista de espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          " o mira cómo encaja el plan Team en ",
+          " o mira cómo encaja el plan Project en ",
           { text: "una ingeniería", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -3230,7 +3230,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/automation-connect-watched-folder.jpg",
         alt: "Conexión de una carpeta vigilada: el comando de una tarea programada y la clave que hay que pegar",
-        caption: "Vista previa de diseño con datos de ejemplo, interfaz en español. La clave no es real y no se comprueba nada hasta que se abra el plan Team.",
+        caption: "Vista previa de diseño con datos de ejemplo, interfaz en español. La clave no es real y no se comprueba nada hasta que se abra el plan Project.",
         width: 1600,
         height: 1263,
         srcSet: [
@@ -3471,7 +3471,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Cuántos correos incluye?",
-        a: "Previsto: Pro 200 al mes enviados a mano; Team 1.000 al mes con automatizaciones; Reception 3.000 al mes y tu propio dominio de envío.",
+        a: "Previsto: Pro 200 al mes enviados a mano; Project 1.000 al mes con automatizaciones; Reception 3.000 al mes y tu propio dominio de envío.",
       },
     ],
     content: [
@@ -3656,7 +3656,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         rows: [
           ["Free", "Compartir un enlace al modelo en el visor, como hoy"],
           ["Pro", "Hasta 200 correos al mes, enviados a mano con plantillas"],
-          ["Team", "Hasta 1.000 al mes, con automatizaciones, segmentos y pruebas de asunto"],
+          ["Project", "Hasta 1.000 al mes, con automatizaciones, segmentos y pruebas de asunto"],
           ["Reception", "Hasta 3.000 al mes, «entrega aceptada» al promotor, tu propio dominio"],
         ],
         caption: "Límites previstos. Los precios de cada plan están en la página de precios.",
@@ -3747,7 +3747,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Cuánto costará?",
-        a: "La detección de colisiones está prevista en el plan Pro, y la coordinación (asignar, estados compartidos, el informe) en Team. Los precios previstos están en la página de precios.",
+        a: "La detección de colisiones está prevista en el plan Pro, y la coordinación (asignar, estados compartidos, el informe) en Project. Los precios previstos están en la página de precios.",
       },
     ],
     content: [
@@ -3895,14 +3895,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "ul",
         items: [
           "Pro: exportas la colisión como BCF 2.1 o 3.0, con cámara y componentes, y la abres en BIMcollab, Solibri o Navisworks.",
-          "Team: la asignas a una persona con fecha límite (viaja en el BCF como AssignedTo y DueDate), y todo el equipo ve los mismos estados.",
+          "Project: la asignas a una persona con fecha límite (viaja en el BCF como AssignedTo y DueDate), y todo el equipo ve los mismos estados.",
         ],
       },
       {
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Un muro cortina que atraviesa un forjado 339 mm, enfocado en 3D, con el GlobalId de ambos elementos y el botón para crear una incidencia",
-        caption: "Prueba local del espacio de trabajo en nuestro propio servidor con los modelos de prueba de Hotel Vela (archivos IFC reales), interfaz en español. Aún no está abierto. Asignar, compartir estados y crear incidencias forman parte del plan Team.",
+        caption: "Prueba local del espacio de trabajo en nuestro propio servidor con los modelos de prueba de Hotel Vela (archivos IFC reales), interfaz en español. Aún no está abierto. Asignar, compartir estados y crear incidencias forman parte del plan Project.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -3951,7 +3951,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
-      { type: "h2", text: "Y el cliente se entera sin abrir el modelo (vista previa, Team)" },
+      { type: "h2", text: "Y el cliente se entera sin abrir el modelo (vista previa, Project)" },
       {
         type: "p",
         text: "Las mismas cifras de la tendencia pueden ir en el parte que el equipo manda al cliente: «esta semana se resolvieron 12 colisiones», con un enlace a una página del proyecto donde ve el resumen y el 3D y puede escribir una pregunta que vuelve al equipo como hilo. No hace falta que tenga cuenta.",
@@ -4225,7 +4225,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Las reglas no son las mismas en cada fase: en S2 no se piden las de S4. En la biblioteca de reglas de la empresa (vista previa, plan Team) cada regla lleva su fase ISO 19650, una persona distinta del autor aprueba cada versión, y antes de cambiar una regla ves a qué elementos afecta el cambio. El enlace que reciben tus subcontratas apunta siempre a la versión aprobada para la fase vigente; los enlaces antiguos no se rompen.",
+        text: "Las reglas no son las mismas en cada fase: en S2 no se piden las de S4. En la biblioteca de reglas de la empresa (vista previa, plan Project) cada regla lleva su fase ISO 19650, una persona distinta del autor aprueba cada versión, y antes de cambiar una regla ves a qué elementos afecta el cambio. El enlace que reciben tus subcontratas apunta siempre a la versión aprobada para la fase vigente; los enlaces antiguos no se rompen.",
       },
       {
         type: "p",
@@ -4420,7 +4420,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "En el piloto, preparado a mano cada semana",
             "Vista previa (plan Recepción)",
           ],
-          ["Reglas por fase con aprobación y el efecto de cada cambio", "No", "Vista previa (plan Team)"],
+          ["Reglas por fase con aprobación y el efecto de cada cambio", "No", "Vista previa (plan Project)"],
           ["Parte automático al cliente desde tu dominio", "No", "Vista previa (plan Recepción)"],
         ],
       },

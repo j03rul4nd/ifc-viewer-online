@@ -1058,7 +1058,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "En quin pla estarà?",
-        a: "El correu de client i de projecte està previst per a Team i plans superiors. Els preus previstos són a la pàgina de preus.",
+        a: "El correu de client i de projecte està previst per a Project i plans superiors. Els preus previstos són a la pàgina de preus.",
       },
     ],
     content: [
@@ -1256,7 +1256,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: [
           "Obrir, verificar i compartir un model al visor continua sent gratuït, com avui, i també el ",
           { text: "Health Score", to: "ifc-health-score-guide" },
-          ". El correu de projecte necessita un servidor per enviar, així que està previst per a Team i plans superiors.",
+          ". El correu de projecte necessita un servidor per enviar, així que està previst per a Project i plans superiors.",
         ],
       },
       {
@@ -2402,7 +2402,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "A quin pla estarà?",
-        a: "Escriure, provar i la cobertura estan previstos per a Pro; la biblioteca compartida de l'empresa amb aprovació està prevista per a Team. Els preus previstos són a la pàgina de preus.",
+        a: "Escriure, provar i la cobertura estan previstos per a Pro; la biblioteca compartida de l'empresa amb aprovació està prevista per a Project. Els preus previstos són a la pàgina de preus.",
       },
     ],
     content: [
@@ -2704,7 +2704,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         variant: "info",
         title: "Previsualització",
         text: [
-          "La biblioteca de regles d'empresa està feta amb dades d'exemple i encara no està oberta. Està prevista per al pla Team. Si prefereixes veure-la en una trucada, ",
+          "La biblioteca de regles d'empresa està feta amb dades d'exemple i encara no està oberta. Està prevista per al pla Project. Si prefereixes veure-la en una trucada, ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/for-contractors/" },
           ".",
         ],
@@ -3082,7 +3082,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["", "BIMcollab Platform", "IFC Viewer Online Team (previsualització)"],
+        headers: ["", "BIMcollab Platform", "IFC Viewer Online Project (previsualització)"],
         rows: [
           [
             "Preu per persona",
@@ -3098,12 +3098,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Detecció de col·lisions, regles, automatitzacions i l'informe al client",
           ],
         ],
-        caption: "Font: bimcollab.com/pricing, consultada el 12 de novembre de 2026; la pàgina no indica cap nombre mínim d'usuaris. Per plaça, BIMcollab és més barat només per a incidències; Team inclou més que incidències. Els nostres preus previstos són a la pàgina de preus.",
+        caption: "Font: bimcollab.com/pricing, consultada el 12 de novembre de 2026; la pàgina no indica cap nombre mínim d'usuaris. Per plaça, BIMcollab és més barat només per a incidències; Project inclou més que incidències. Els nostres preus previstos són a la pàgina de preus.",
       },
       {
         type: "p",
         text: [
-          "Si només necessites incidències, una plataforma d'incidències específica costa menys per persona. Team té sentit quan el mateix equip també coordina col·lisions (vegeu ",
+          "Si només necessites incidències, una plataforma d'incidències específica costa menys per persona. Project té sentit quan el mateix equip també coordina col·lisions (vegeu ",
           { text: "detecció de col·lisions al navegador", to: "ifc-clash-detection-browser" },
           ") i comprova els lliuraments automàticament.",
         ],
@@ -3123,7 +3123,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: [
           "Les incidències compartides estan en previsualització. ",
           { text: "Apunta't a la llista d'espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          ", o mira com encaixa el pla Team en ",
+          ", o mira com encaixa el pla Project en ",
           { text: "una enginyeria", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -3240,7 +3240,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "image",
         src: "blog/images/automation-connect-watched-folder.jpg",
         alt: "Connexió d'una carpeta vigilada: l'ordre per a una tasca programada i la clau per enganxar",
-        caption: "Previsualització de disseny amb dades d'exemple, interfície en castellà. La clau no és real i no es comprova res fins que s'obri el pla Team.",
+        caption: "Previsualització de disseny amb dades d'exemple, interfície en castellà. La clau no és real i no es comprova res fins que s'obri el pla Project.",
         width: 1600,
         height: 1263,
         srcSet: [
@@ -3481,7 +3481,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quants correus s'inclouen?",
-        a: "Previst: Pro 200 al mes enviats a mà; Team 1.000 al mes amb automatitzacions; Reception 3.000 al mes i el teu propi domini d'enviament.",
+        a: "Previst: Pro 200 al mes enviats a mà; Project 1.000 al mes amb automatitzacions; Reception 3.000 al mes i el teu propi domini d'enviament.",
       },
     ],
     content: [
@@ -3666,7 +3666,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         rows: [
           ["Free", "Compartir un enllaç al model al visor, com ara"],
           ["Pro", "Fins a 200 correus al mes, enviats a mà amb plantilles"],
-          ["Team", "Fins a 1.000 al mes, amb automatitzacions, segments i proves d'assumpte"],
+          ["Project", "Fins a 1.000 al mes, amb automatitzacions, segments i proves d'assumpte"],
           ["Reception", "Fins a 3.000 al mes, «lliurament acceptat» al promotor, el teu propi domini"],
         ],
         caption: "Límits previstos. Els preus de cada pla són a la pàgina de preus.",
@@ -3757,7 +3757,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quant costarà?",
-        a: "La detecció de col·lisions està prevista al pla Pro, i la coordinació (assignar, estats compartits, l'informe) al Team. Els preus previstos són a la pàgina de preus.",
+        a: "La detecció de col·lisions està prevista al pla Pro, i la coordinació (assignar, estats compartits, l'informe) al Project. Els preus previstos són a la pàgina de preus.",
       },
     ],
     content: [
@@ -3902,14 +3902,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ul",
         items: [
           "Pro: exporta la col·lisió com a BCF 2.1 o 3.0, amb càmera i components, i obre-la a BIMcollab, Solibri o Navisworks.",
-          "Team: assigna-la a una persona amb data límit (viatja al BCF com a AssignedTo i DueDate), i tot l'equip veu els mateixos estats.",
+          "Project: assigna-la a una persona amb data límit (viatja al BCF com a AssignedTo i DueDate), i tot l'equip veu els mateixos estats.",
         ],
       },
       {
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Un mur cortina que travessa un forjat 339 mm, enfocat en 3D, amb el GlobalId dels dos elements i el botó per crear una incidència",
-        caption: "Prova local de l'espai de treball al nostre propi servidor amb els models de prova de Hotel Vela (fitxers IFC reals), interfície en castellà. Encara no està obert. Assignar, compartir estats i crear incidències pertany al pla Team.",
+        caption: "Prova local de l'espai de treball al nostre propi servidor amb els models de prova de Hotel Vela (fitxers IFC reals), interfície en castellà. Encara no està obert. Assignar, compartir estats i crear incidències pertany al pla Project.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -3958,7 +3958,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
-      { type: "h2", text: "I el client s'assabenta sense obrir el model (vista prèvia, Team)" },
+      { type: "h2", text: "I el client s'assabenta sense obrir el model (vista prèvia, Project)" },
       {
         type: "p",
         text: "Les mateixes xifres de la tendència poden anar a l'actualització que l'equip envia al client: \"12 col·lisions resoltes aquesta setmana\", amb un enllaç a una pàgina del projecte on veu el resum i la vista 3D i pot escriure una pregunta que torna a l'equip com a fil. No necessita compte.",
@@ -4232,7 +4232,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Les regles no són les mateixes a cada fase: l'S2 no demana el que demana l'S4. A la biblioteca de regles de l'empresa (vista prèvia, pla Team) cada regla porta la seva fase ISO 19650, algú que no és l'autor aprova cada versió, i abans que una regla canviï veus quins elements afecta el canvi. L'enllaç que reben els teus subcontractistes apunta sempre a la versió aprovada per a la fase actual; els enllaços antics no es trenquen.",
+        text: "Les regles no són les mateixes a cada fase: l'S2 no demana el que demana l'S4. A la biblioteca de regles de l'empresa (vista prèvia, pla Project) cada regla porta la seva fase ISO 19650, algú que no és l'autor aprova cada versió, i abans que una regla canviï veus quins elements afecta el canvi. L'enllaç que reben els teus subcontractistes apunta sempre a la versió aprovada per a la fase actual; els enllaços antics no es trenquen.",
       },
       {
         type: "p",
@@ -4427,7 +4427,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Al pilot, preparat a mà cada setmana",
             "Vista prèvia (pla Recepció)",
           ],
-          ["Regles per fase amb aprovació i l'efecte de cada canvi", "No", "Vista prèvia (pla Team)"],
+          ["Regles per fase amb aprovació i l'efecte de cada canvi", "No", "Vista prèvia (pla Project)"],
           ["Actualització automàtica al client des del teu domini", "No", "Vista prèvia (pla Recepció)"],
         ],
       },

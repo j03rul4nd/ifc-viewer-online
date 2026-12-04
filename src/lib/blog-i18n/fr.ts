@@ -1066,7 +1066,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Dans quel plan sera-t-il inclus ?",
-        a: "Les e-mails client et projet sont prévus à partir du plan Team. Les prix prévus figurent sur la page des tarifs.",
+        a: "Les e-mails client et projet sont prévus à partir du plan Project. Les prix prévus figurent sur la page des tarifs.",
       },
     ],
     content: [
@@ -1267,7 +1267,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: [
           "Ouvrir, contrôler et partager une maquette dans la visionneuse reste gratuit, comme aujourd'hui, tout comme le ",
           { text: "Health Score", to: "ifc-health-score-guide" },
-          ". Les e-mails de projet ont besoin d'un serveur pour l'envoi ; ils sont donc prévus à partir du plan Team.",
+          ". Les e-mails de projet ont besoin d'un serveur pour l'envoi ; ils sont donc prévus à partir du plan Project.",
         ],
       },
       {
@@ -2423,7 +2423,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Dans quelle offre sera-t-elle ?",
-        a: "L'écriture, les tests et la couverture sont prévus dans Pro ; la bibliothèque d'entreprise partagée avec approbation est prévue dans Team. Les prix prévus figurent sur la page des tarifs.",
+        a: "L'écriture, les tests et la couverture sont prévus dans Pro ; la bibliothèque d'entreprise partagée avec approbation est prévue dans Project. Les prix prévus figurent sur la page des tarifs.",
       },
     ],
     content: [
@@ -2722,7 +2722,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         variant: "info",
         title: "Aperçu",
         text: [
-          "La bibliothèque de règles d'entreprise est construite avec des données d'exemple et n'est pas encore ouverte. Elle est prévue pour l'offre Team. Si vous préférez la voir lors d'un appel, ",
+          "La bibliothèque de règles d'entreprise est construite avec des données d'exemple et n'est pas encore ouverte. Elle est prévue pour l'offre Project. Si vous préférez la voir lors d'un appel, ",
           { text: "parlons-en", href: "https://www.ifcvieweronline.eu/for-contractors/" },
           ".",
         ],
@@ -3108,7 +3108,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["", "BIMcollab Platform", "IFC Viewer Online Team (aperçu)"],
+        headers: ["", "BIMcollab Platform", "IFC Viewer Online Project (aperçu)"],
         rows: [
           [
             "Prix par personne",
@@ -3124,12 +3124,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
             "Détection des conflits, règles, automatisations et le point client",
           ],
         ],
-        caption: "Source : bimcollab.com/pricing, consulté le 12 novembre 2026 ; la page n'indique pas de nombre minimal d'utilisateurs. Par licence, BIMcollab est moins cher pour les seuls problèmes ; Team inclut plus que les problèmes. Nos prix prévus figurent sur la page des tarifs.",
+        caption: "Source : bimcollab.com/pricing, consulté le 12 novembre 2026 ; la page n'indique pas de nombre minimal d'utilisateurs. Par licence, BIMcollab est moins cher pour les seuls problèmes ; Project inclut plus que les problèmes. Nos prix prévus figurent sur la page des tarifs.",
       },
       {
         type: "p",
         text: [
-          "Si les problèmes sont tout ce dont vous avez besoin, une plateforme dédiée coûte moins cher par personne. Team a du sens quand la même équipe coordonne aussi les conflits (voir ",
+          "Si les problèmes sont tout ce dont vous avez besoin, une plateforme dédiée coûte moins cher par personne. Project a du sens quand la même équipe coordonne aussi les conflits (voir ",
           { text: "la détection des conflits dans le navigateur", to: "ifc-clash-detection-browser" },
           ") et contrôle les livraisons automatiquement.",
         ],
@@ -3149,7 +3149,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: [
           "Les problèmes partagés sont en aperçu. ",
           { text: "Rejoignez la liste d'attente", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          ", ou voyez comment l'offre Team convient à ",
+          ", ou voyez comment l'offre Project convient à ",
           { text: "un bureau d'études", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -3266,7 +3266,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/automation-connect-watched-folder.jpg",
         alt: "Connexion d'un dossier surveillé : la commande d'une tâche planifiée et la clé à coller",
-        caption: "Aperçu de conception avec des données d'exemple, interface en espagnol. La clé n'est pas réelle et rien n'est contrôlé tant que l'offre Team n'est pas ouverte.",
+        caption: "Aperçu de conception avec des données d'exemple, interface en espagnol. La clé n'est pas réelle et rien n'est contrôlé tant que l'offre Project n'est pas ouverte.",
         width: 1600,
         height: 1263,
         srcSet: [
@@ -3514,7 +3514,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Combien d'e-mails sont inclus ?",
-        a: "Prévu : Pro 200 par mois envoyés à la main ; Team 1 000 par mois avec automatisations ; Reception 3 000 par mois et votre propre domaine d'envoi.",
+        a: "Prévu : Pro 200 par mois envoyés à la main ; Project 1 000 par mois avec automatisations ; Reception 3 000 par mois et votre propre domaine d'envoi.",
       },
     ],
     content: [
@@ -3694,7 +3694,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         rows: [
           ["Free", "Partage d'un lien vers la maquette dans la visionneuse, comme aujourd'hui"],
           ["Pro", "Jusqu'à 200 e-mails par mois, envoyés à la main avec des modèles"],
-          ["Team", "Jusqu'à 1 000 par mois, avec automatisations, segments et tests d'objet"],
+          ["Project", "Jusqu'à 1 000 par mois, avec automatisations, segments et tests d'objet"],
           [
             "Reception",
             "Jusqu'à 3 000 par mois, « livraison acceptée » au maître d'ouvrage, votre propre domaine",
@@ -3788,7 +3788,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Combien cela coûtera-t-il ?",
-        a: "La détection de conflits est prévue dans l'offre Pro, et la coordination (assignation, états partagés, rapport) dans l'offre Team. Les prix prévus figurent sur la page des tarifs.",
+        a: "La détection de conflits est prévue dans l'offre Pro, et la coordination (assignation, états partagés, rapport) dans l'offre Project. Les prix prévus figurent sur la page des tarifs.",
       },
     ],
     content: [
@@ -3933,14 +3933,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ul",
         items: [
           "Pro : exporter le conflit en BCF 2.1 ou 3.0, avec la caméra et les composants, et l'ouvrir dans BIMcollab, Solibri ou Navisworks.",
-          "Team : l'assigner à une personne avec une échéance (elle voyage dans le BCF sous AssignedTo et DueDate), et toute l'équipe voit les mêmes états.",
+          "Project : l'assigner à une personne avec une échéance (elle voyage dans le BCF sous AssignedTo et DueDate), et toute l'équipe voit les mêmes états.",
         ],
       },
       {
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Un mur-rideau qui traverse une dalle de 339 mm, centré en 3D, avec le GlobalId des deux éléments et le bouton pour créer un problème",
-        caption: "Test local de l’espace de travail sur notre propre serveur avec les maquettes de test Hotel Vela (vrais fichiers IFC), interface en espagnol. Pas encore ouvert. L’assignation, le partage des états et la création de problèmes font partie de l’offre Team.",
+        caption: "Test local de l’espace de travail sur notre propre serveur avec les maquettes de test Hotel Vela (vrais fichiers IFC), interface en espagnol. Pas encore ouvert. L’assignation, le partage des états et la création de problèmes font partie de l’offre Project.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -3989,7 +3989,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
-      { type: "h2", text: "Et le client est informé sans ouvrir la maquette (aperçu, Team)" },
+      { type: "h2", text: "Et le client est informé sans ouvrir la maquette (aperçu, Project)" },
       {
         type: "p",
         text: "Les mêmes chiffres de l'évolution peuvent figurer dans le point que l'équipe envoie au client : « 12 conflits résolus cette semaine », avec un lien vers une page de projet où il voit le résumé et la vue 3D et peut écrire une question qui revient à l'équipe sous forme de fil de discussion. Il n'a pas besoin de compte.",
@@ -4272,7 +4272,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Les règles ne sont pas les mêmes à chaque étape : S2 ne demande pas ce que demande S4. Dans la bibliothèque de règles de l'entreprise (aperçu, offre Team), chaque règle porte son étape ISO 19650, quelqu'un d'autre que l'auteur approuve chaque version, et avant qu'une règle change vous voyez quels éléments le changement touche. Le lien que reçoivent vos sous-traitants pointe toujours vers la version approuvée pour l'étape en cours ; les anciens liens ne cassent pas.",
+        text: "Les règles ne sont pas les mêmes à chaque étape : S2 ne demande pas ce que demande S4. Dans la bibliothèque de règles de l'entreprise (aperçu, offre Project), chaque règle porte son étape ISO 19650, quelqu'un d'autre que l'auteur approuve chaque version, et avant qu'une règle change vous voyez quels éléments le changement touche. Le lien que reçoivent vos sous-traitants pointe toujours vers la version approuvée pour l'étape en cours ; les anciens liens ne cassent pas.",
       },
       {
         type: "p",
@@ -4470,7 +4470,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
             "Dans le pilote, préparé à la main chaque semaine",
             "Aperçu (offre Réception)",
           ],
-          ["Règles par étape avec approbation et effet de chaque changement", "Non", "Aperçu (offre Team)"],
+          ["Règles par étape avec approbation et effet de chaque changement", "Non", "Aperçu (offre Project)"],
           ["Mise à jour automatique du client depuis votre domaine", "Non", "Aperçu (offre Réception)"],
         ],
       },
