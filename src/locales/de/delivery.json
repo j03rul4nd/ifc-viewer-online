@@ -51,7 +51,9 @@
     "summaryTitle": "Dieses Paket verlangt",
     "summaryScore": "Einen Health Score von mindestens {{min}}",
     "summaryIds": "Das IDS {{name}} zu erfüllen",
-    "summaryNaming": "Einen Dateinamen mit {{fields}} Feldern, getrennt durch „{{sep}}“"
+    "summaryNaming": "Einen Dateinamen mit {{fields}} Feldern, getrennt durch „{{sep}}“",
+    "idsWrite": "Anforderungen schreiben",
+    "idsEdit": "Anforderungen bearbeiten"
   },
   "check": {
     "noPackage": "Legen Sie zuerst die Anforderungen fest oder öffnen Sie eine Paketdatei.",
@@ -150,5 +152,155 @@
     "thanks": "Danke. Wir schreiben einmal, wenn es startet.",
     "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "free": "Alles auf dieser Seite bleibt kostenlos: die Anforderungen, die Prüfung und die Berichte."
+  },
+  "author": {
+    "defaultTitle": "Projektanforderungen",
+    "newSpec": "Spezifikation {{n}}",
+    "title": "IDS-Titel",
+    "template": "Mit einer Vorlage beginnen",
+    "learn": "Aus einem Modell lernen",
+    "import": ".ids importieren",
+    "previewModel": "Vorschau mit {{name}}",
+    "previewNone": "Kein Referenzmodell: Wählen Sie eine IFC-Datei, um beim Bearbeiten erfüllt und nicht erfüllt zu sehen.",
+    "previewChange": "Modell wechseln",
+    "previewPick": "Referenz-IFC wählen",
+    "previewRunning": "Wird geprüft…",
+    "previewError": "Die Vorschau konnte mit diesem Modell nicht ausgeführt werden.",
+    "previewSummary": "{{pass}} erfüllt · {{fail}} nicht erfüllt · {{na}} nicht anwendbar",
+    "previewBlocked": "Korrigieren Sie die markierten Felder, um die Vorschau zu aktualisieren.",
+    "learnTitle": "Was das Modell enthält",
+    "learnRunning": "Modell wird gelesen…",
+    "learnEmpty": "In diesem Modell wurden keine Elemente mit Daten gefunden.",
+    "learnHint": "Haken Sie an, was jede Lieferung enthalten muss. Der Prozentsatz zeigt, wie viele Elemente dieser Klasse es bereits haben.",
+    "learnAdd": "{{n}} Anforderungen hinzufügen",
+    "learnSpecName": "Angaben zu {{cls}}",
+    "learnFailed": "Diese IFC-Datei konnte nicht gelesen werden.",
+    "importFailed": "Diese Datei ist keine gültige IDS.",
+    "cancel": "Abbrechen",
+    "unnamed": "Unbenannte Spezifikation",
+    "issueCount": "{{n}} zu korrigieren",
+    "na": "n/a",
+    "counts": "{{pass}}/{{total}} erfüllt · {{fail}} nicht erfüllt",
+    "specName": "Name der Spezifikation",
+    "specCardinality": "Elemente im Modell",
+    "description": "Beschreibung (optional)",
+    "ifcVersion": "IFC-Version",
+    "applicability": "Gilt für",
+    "applicabilityHint": "Geprüft werden Elemente, die alle diese Filter erfüllen.",
+    "addApplicability": "+ Filter hinzufügen",
+    "requirements": "Muss haben",
+    "addRequirement": "+ Anforderung hinzufügen",
+    "firstFailures": "Nicht erfüllt: {{names}}",
+    "duplicate": "Duplizieren",
+    "removeSpec": "Spezifikation löschen",
+    "addSpec": "+ Spezifikation hinzufügen",
+    "fixFirst": "{{n}} Felder vor dem Export korrigieren",
+    "download": ".ids herunterladen",
+    "apply": "Im Paket verwenden",
+    "editing": "Bearbeitet: {{name}}",
+    "remove": "Entfernen",
+    "cardinality": "Kardinalität",
+    "enumHint": "Werte durch Kommas getrennt",
+    "min": "Min.",
+    "max": "Max.",
+    "minLength": "Min. Länge",
+    "maxLength": "Max. Länge",
+    "mode": {
+      "any": "Beliebiger Wert",
+      "exact": "Genau",
+      "enum": "Einer von",
+      "pattern": "Muster",
+      "bounds": "Bereich",
+      "length": "Länge"
+    },
+    "kind": {
+      "entity": "Entität",
+      "attribute": "Attribut",
+      "property": "Eigenschaft",
+      "classification": "Klassifikation",
+      "material": "Material",
+      "partOf": "Teil von"
+    },
+    "card": {
+      "required": "Erforderlich",
+      "optional": "Optional",
+      "prohibited": "Verboten"
+    },
+    "specCard": {
+      "required": "Mindestens eins",
+      "optional": "Null oder mehr",
+      "prohibited": "Keins erlaubt"
+    },
+    "f": {
+      "entityName": "IFC-Klasse",
+      "predefinedType": "Vordefinierter Typ",
+      "attributeName": "Attribut",
+      "value": "Wert",
+      "pset": "Eigenschaftssatz",
+      "property": "Eigenschaft",
+      "dataType": "Datentyp",
+      "system": "System",
+      "code": "Code",
+      "material": "Material",
+      "relation": "Beziehung",
+      "parent": "Übergeordnete Klasse"
+    },
+    "sugg": {
+      "name": "Name ausgefüllt",
+      "material": "Material zugewiesen",
+      "classification": "Klassifiziert ({{system}})"
+    },
+    "issue": {
+      "noSpecs": "Fügen Sie mindestens eine Spezifikation hinzu.",
+      "specName": "Geben Sie der Spezifikation einen Namen.",
+      "noApplicability": "Fügen Sie mindestens einen Filter unter „Gilt für“ hinzu.",
+      "noIfcVersion": "Wählen Sie mindestens eine IFC-Version.",
+      "emptyValue": "Dieses Feld braucht einen Wert.",
+      "badEntity": "IFC-Klassen werden großgeschrieben, z. B. IFCWALL.",
+      "badPattern": "Dieses Muster ist kein gültiger regulärer Ausdruck.",
+      "badBounds": "Das Minimum ist größer als das Maximum.",
+      "badLength": "Längen sind ganze Zahlen, und das Minimum darf das Maximum nicht übersteigen.",
+      "emptyEnumeration": "Geben Sie mindestens einen Wert an, durch Kommas getrennt.",
+      "badDataType": "Datentypen sind IFC-Namen, z. B. IFCLABEL.",
+      "badRelation": "Unbekannte Beziehung.",
+      "notNumber": "Geben Sie eine Zahl ein."
+    },
+    "tpl": {
+      "naming": {
+        "title": "Benennung (ISO 19650)",
+        "project": "Projekt hat Name und Langname",
+        "storeys": "Geschosse folgen dem Ebenencode",
+        "elementNames": "Hauptbauteile haben einen sinnvollen Namen",
+        "spaces": "Räume haben Nummer und Namen"
+      },
+      "cobie": {
+        "title": "Übergabe (COBie-lite)",
+        "facility": "Liegenschaft hat einen Namen",
+        "spaces": "Räume haben Name, Langname und Fläche",
+        "components": "Komponenten tragen Name und Kennzeichen",
+        "typeInfo": "Typen tragen Hersteller und Modell"
+      },
+      "structural": {
+        "title": "Tragwerk",
+        "members": "Tragende Bauteile haben ein Material",
+        "beams": "Träger geben tragend und außenliegend an",
+        "columns": "Stützen geben tragend an",
+        "slabs": "Decken geben tragend und Material an",
+        "contained": "Tragwerk ist einem Geschoss zugeordnet"
+      },
+      "mep": {
+        "title": "TGA",
+        "systems": "Rohre, Kanäle und Trassen gehören zu einem System",
+        "terminals": "Luftauslässe haben eine Referenz",
+        "equipment": "Geräte haben Kennzeichen und Hersteller"
+      },
+      "infra": {
+        "title": "Infrastruktur (IFC 4.3)",
+        "alignment": "Achsen sind benannt",
+        "facility": "Straße, Bahn und Brücke sind benannt und beschrieben",
+        "courses": "Fahrbahnschichten haben Material und gehören zu einem Oberbau",
+        "earthworks": "Erdbau-Auffüllung ist klassifiziert"
+      }
+    }
   }
 }

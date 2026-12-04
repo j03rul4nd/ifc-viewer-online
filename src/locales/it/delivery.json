@@ -51,7 +51,9 @@
     "summaryTitle": "Questo pacchetto richiede",
     "summaryScore": "Un Health Score di almeno {{min}}",
     "summaryIds": "Rispettare l'IDS {{name}}",
-    "summaryNaming": "Un nome file con {{fields}} campi, separati da \"{{sep}}\""
+    "summaryNaming": "Un nome file con {{fields}} campi, separati da \"{{sep}}\"",
+    "idsWrite": "Scrivi i requisiti",
+    "idsEdit": "Modifica i requisiti"
   },
   "check": {
     "noPackage": "Definisci prima i requisiti o apri un file di pacchetto.",
@@ -150,5 +152,155 @@
     "thanks": "Grazie. Scriveremo una volta, all'apertura.",
     "error": "Impossibile salvare. Riprova.",
     "free": "Tutto ciò che è in questa pagina resta gratuito: i requisiti, la verifica e i report."
+  },
+  "author": {
+    "defaultTitle": "Requisiti di progetto",
+    "newSpec": "Specifica {{n}}",
+    "title": "Titolo dell'IDS",
+    "template": "Parti da un modello",
+    "learn": "Impara da un modello IFC",
+    "import": "Importa .ids",
+    "previewModel": "Anteprima su {{name}}",
+    "previewNone": "Nessun modello di riferimento: scegli un IFC per vedere conformi e non conformi mentre modifichi.",
+    "previewChange": "Cambia modello",
+    "previewPick": "Scegli un IFC di riferimento",
+    "previewRunning": "Verifica in corso…",
+    "previewError": "Impossibile eseguire l'anteprima su questo modello.",
+    "previewSummary": "{{pass}} conformi · {{fail}} non conformi · {{na}} non applicabili",
+    "previewBlocked": "Correggi i campi segnalati per aggiornare l'anteprima.",
+    "learnTitle": "Cosa contiene il modello",
+    "learnRunning": "Lettura del modello…",
+    "learnEmpty": "Nessun elemento con dati in questo modello.",
+    "learnHint": "Spunta ciò che ogni consegna deve contenere. La percentuale indica quanti elementi di quella classe lo hanno già.",
+    "learnAdd": "Aggiungi {{n}} requisiti",
+    "learnSpecName": "Informazioni {{cls}}",
+    "learnFailed": "Impossibile leggere il file IFC.",
+    "importFailed": "Il file non è un IDS valido.",
+    "cancel": "Annulla",
+    "unnamed": "Specifica senza nome",
+    "issueCount": "{{n}} da correggere",
+    "na": "n/a",
+    "counts": "{{pass}}/{{total}} conformi · {{fail}} non conformi",
+    "specName": "Nome della specifica",
+    "specCardinality": "Elementi nel modello",
+    "description": "Descrizione (facoltativa)",
+    "ifcVersion": "Versione IFC",
+    "applicability": "Si applica a",
+    "applicabilityHint": "Vengono verificati gli elementi che soddisfano tutti questi filtri.",
+    "addApplicability": "+ Aggiungi un filtro",
+    "requirements": "Deve avere",
+    "addRequirement": "+ Aggiungi un requisito",
+    "firstFailures": "Non conformi: {{names}}",
+    "duplicate": "Duplica",
+    "removeSpec": "Elimina specifica",
+    "addSpec": "+ Aggiungi specifica",
+    "fixFirst": "{{n}} campi da correggere prima dell'esportazione",
+    "download": "Scarica .ids",
+    "apply": "Usa nel pacchetto",
+    "editing": "Modifica di {{name}}",
+    "remove": "Rimuovi",
+    "cardinality": "Cardinalità",
+    "enumHint": "Valori separati da virgole",
+    "min": "Min",
+    "max": "Max",
+    "minLength": "Lunghezza min.",
+    "maxLength": "Lunghezza max.",
+    "mode": {
+      "any": "Qualsiasi valore",
+      "exact": "Esattamente",
+      "enum": "Uno tra",
+      "pattern": "Pattern",
+      "bounds": "Intervallo",
+      "length": "Lunghezza"
+    },
+    "kind": {
+      "entity": "Entità",
+      "attribute": "Attributo",
+      "property": "Proprietà",
+      "classification": "Classificazione",
+      "material": "Materiale",
+      "partOf": "Parte di"
+    },
+    "card": {
+      "required": "Obbligatorio",
+      "optional": "Facoltativo",
+      "prohibited": "Vietato"
+    },
+    "specCard": {
+      "required": "Almeno uno",
+      "optional": "Zero o più",
+      "prohibited": "Nessuno ammesso"
+    },
+    "f": {
+      "entityName": "Classe IFC",
+      "predefinedType": "Tipo predefinito",
+      "attributeName": "Attributo",
+      "value": "Valore",
+      "pset": "Set di proprietà",
+      "property": "Proprietà",
+      "dataType": "Tipo di dato",
+      "system": "Sistema",
+      "code": "Codice",
+      "material": "Materiale",
+      "relation": "Relazione",
+      "parent": "Classe contenitore"
+    },
+    "sugg": {
+      "name": "Nome compilato",
+      "material": "Materiale assegnato",
+      "classification": "Classificato ({{system}})"
+    },
+    "issue": {
+      "noSpecs": "Aggiungi almeno una specifica.",
+      "specName": "Dai un nome alla specifica.",
+      "noApplicability": "Aggiungi almeno un filtro \"Si applica a\".",
+      "noIfcVersion": "Scegli almeno una versione IFC.",
+      "emptyValue": "Questo campo richiede un valore.",
+      "badEntity": "Le classi IFC si scrivono in maiuscolo, come IFCWALL.",
+      "badPattern": "Questo pattern non è un'espressione regolare valida.",
+      "badBounds": "Il minimo è maggiore del massimo.",
+      "badLength": "Le lunghezze sono numeri interi e il minimo non può superare il massimo.",
+      "emptyEnumeration": "Indica almeno un valore, separati da virgole.",
+      "badDataType": "I tipi di dato sono nomi IFC, come IFCLABEL.",
+      "badRelation": "Relazione sconosciuta.",
+      "notNumber": "Inserisci un numero."
+    },
+    "tpl": {
+      "naming": {
+        "title": "Denominazione (ISO 19650)",
+        "project": "Il progetto ha nome e nome esteso",
+        "storeys": "I piani seguono il codice di livello",
+        "elementNames": "Gli elementi principali hanno un nome utile",
+        "spaces": "Gli spazi hanno numero e nome"
+      },
+      "cobie": {
+        "title": "Consegna (COBie-lite)",
+        "facility": "La struttura ha un nome",
+        "spaces": "Gli spazi hanno nome, nome esteso e superficie",
+        "components": "I componenti hanno nome e sigla",
+        "typeInfo": "I tipi hanno produttore e modello"
+      },
+      "structural": {
+        "title": "Strutture",
+        "members": "Gli elementi strutturali hanno un materiale",
+        "beams": "Le travi indicano portante ed esterno",
+        "columns": "I pilastri indicano portante",
+        "slabs": "I solai indicano portante e materiale",
+        "contained": "La struttura è collocata su un piano"
+      },
+      "mep": {
+        "title": "Impianti (MEP)",
+        "systems": "Tubi, condotte e passerelle appartengono a un impianto",
+        "terminals": "I terminali d'aria hanno un riferimento",
+        "equipment": "Le apparecchiature hanno sigla e produttore"
+      },
+      "infra": {
+        "title": "Infrastrutture (IFC 4.3)",
+        "alignment": "I tracciati hanno un nome",
+        "facility": "Strada, ferrovia e ponte hanno nome e descrizione",
+        "courses": "Gli strati della pavimentazione hanno materiale e appartengono a una pavimentazione",
+        "earthworks": "Il rilevato è classificato"
+      }
+    }
   }
 }

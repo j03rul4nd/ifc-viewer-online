@@ -51,7 +51,9 @@
     "summaryTitle": "此要求包要求",
     "summaryScore": "Health Score 至少 {{min}}",
     "summaryIds": "通过 IDS {{name}}",
-    "summaryNaming": "文件名含 {{fields}} 个字段，以“{{sep}}”分隔"
+    "summaryNaming": "文件名含 {{fields}} 个字段，以“{{sep}}”分隔",
+    "idsWrite": "编写要求",
+    "idsEdit": "编辑要求"
   },
   "check": {
     "noPackage": "请先设定要求，或打开一个要求包文件。",
@@ -150,5 +152,155 @@
     "thanks": "谢谢。开放时我们只写信一次。",
     "error": "无法保存，请重试。",
     "free": "本页的所有功能保持免费：要求、检查和报告。"
+  },
+  "author": {
+    "defaultTitle": "项目要求",
+    "newSpec": "规范 {{n}}",
+    "title": "IDS 标题",
+    "template": "从模板开始",
+    "learn": "从模型学习",
+    "import": "导入 .ids",
+    "previewModel": "在 {{name}} 上预览",
+    "previewNone": "没有参考模型：选择一个 IFC，即可在编辑时看到通过和未通过的数量。",
+    "previewChange": "更换模型",
+    "previewPick": "选择参考 IFC",
+    "previewRunning": "正在检查…",
+    "previewError": "无法在此模型上运行预览。",
+    "previewSummary": "通过 {{pass}} · 未通过 {{fail}} · 不适用 {{na}}",
+    "previewBlocked": "修正标记的字段以更新预览。",
+    "learnTitle": "模型包含的内容",
+    "learnRunning": "正在读取模型…",
+    "learnEmpty": "此模型中没有找到带数据的构件。",
+    "learnHint": "勾选每次交付必须包含的内容。百分比表示该类构件中已具备的比例。",
+    "learnAdd": "添加 {{n}} 条要求",
+    "learnSpecName": "{{cls}} 信息",
+    "learnFailed": "无法读取该 IFC 文件。",
+    "importFailed": "该文件不是有效的 IDS。",
+    "cancel": "取消",
+    "unnamed": "未命名规范",
+    "issueCount": "{{n}} 处待修正",
+    "na": "n/a",
+    "counts": "通过 {{pass}}/{{total}} · 未通过 {{fail}}",
+    "specName": "规范名称",
+    "specCardinality": "模型中的构件",
+    "description": "描述（可选）",
+    "ifcVersion": "IFC 版本",
+    "applicability": "适用于",
+    "applicabilityHint": "符合以下全部条件的构件将被检查。",
+    "addApplicability": "+ 添加筛选条件",
+    "requirements": "必须具有",
+    "addRequirement": "+ 添加要求",
+    "firstFailures": "未通过：{{names}}",
+    "duplicate": "复制",
+    "removeSpec": "删除规范",
+    "addSpec": "+ 添加规范",
+    "fixFirst": "导出前需修正 {{n}} 个字段",
+    "download": "下载 .ids",
+    "apply": "用于交付包",
+    "editing": "正在编辑 {{name}}",
+    "remove": "移除",
+    "cardinality": "基数",
+    "enumHint": "用逗号分隔的值",
+    "min": "最小",
+    "max": "最大",
+    "minLength": "最小长度",
+    "maxLength": "最大长度",
+    "mode": {
+      "any": "任意值",
+      "exact": "等于",
+      "enum": "其中之一",
+      "pattern": "模式",
+      "bounds": "范围",
+      "length": "长度"
+    },
+    "kind": {
+      "entity": "实体",
+      "attribute": "属性",
+      "property": "属性集属性",
+      "classification": "分类",
+      "material": "材料",
+      "partOf": "隶属于"
+    },
+    "card": {
+      "required": "必需",
+      "optional": "可选",
+      "prohibited": "禁止"
+    },
+    "specCard": {
+      "required": "至少一个",
+      "optional": "零个或多个",
+      "prohibited": "不允许"
+    },
+    "f": {
+      "entityName": "IFC 类",
+      "predefinedType": "预定义类型",
+      "attributeName": "属性",
+      "value": "值",
+      "pset": "属性集",
+      "property": "属性名",
+      "dataType": "数据类型",
+      "system": "体系",
+      "code": "编码",
+      "material": "材料",
+      "relation": "关系",
+      "parent": "上级类"
+    },
+    "sugg": {
+      "name": "已填写名称",
+      "material": "已分配材料",
+      "classification": "已分类（{{system}}）"
+    },
+    "issue": {
+      "noSpecs": "请至少添加一个规范。",
+      "specName": "请为规范命名。",
+      "noApplicability": "请在\"适用于\"中至少添加一个筛选条件。",
+      "noIfcVersion": "请至少选择一个 IFC 版本。",
+      "emptyValue": "此字段需要值。",
+      "badEntity": "IFC 类需大写，例如 IFCWALL。",
+      "badPattern": "此模式不是有效的正则表达式。",
+      "badBounds": "最小值大于最大值。",
+      "badLength": "长度必须为整数，且最小值不能超过最大值。",
+      "emptyEnumeration": "请至少填写一个值，用逗号分隔。",
+      "badDataType": "数据类型是 IFC 名称，例如 IFCLABEL。",
+      "badRelation": "未知关系。",
+      "notNumber": "请输入数字。"
+    },
+    "tpl": {
+      "naming": {
+        "title": "命名（ISO 19650）",
+        "project": "项目有名称和全称",
+        "storeys": "楼层遵循层级编码",
+        "elementNames": "主要构件有有意义的名称",
+        "spaces": "空间有编号和名称"
+      },
+      "cobie": {
+        "title": "移交（COBie-lite）",
+        "facility": "设施有名称",
+        "spaces": "空间有名称、全称和面积",
+        "components": "部件有名称和标签",
+        "typeInfo": "类型有制造商和型号"
+      },
+      "structural": {
+        "title": "结构",
+        "members": "结构构件有材料",
+        "beams": "梁注明是否承重及是否外部",
+        "columns": "柱注明是否承重",
+        "slabs": "楼板注明是否承重及材料",
+        "contained": "结构放置在楼层中"
+      },
+      "mep": {
+        "title": "机电（MEP）",
+        "systems": "管道、风管和桥架属于某个系统",
+        "terminals": "风口有参考编号",
+        "equipment": "设备有标签和制造商"
+      },
+      "infra": {
+        "title": "基础设施（IFC 4.3）",
+        "alignment": "线路有名称",
+        "facility": "道路、铁路和桥梁有名称和描述",
+        "courses": "路面结构层有材料并属于路面",
+        "earthworks": "填方已分类"
+      }
+    }
   }
 }

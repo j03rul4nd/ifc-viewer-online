@@ -3,7 +3,7 @@
 // file name. Exports a package file and a subcontractor link. Everything is
 // local; nothing here talks to a server.
 
-import React, { useRef, useState } from 'react'
+import React, { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { VALIDATION_PROFILES } from '../../types'
 import { IDS_EXAMPLES } from '../../lib/ids/ids-examples'
@@ -15,6 +15,8 @@ import NamingRuleEditor, { useIsoPreset } from '../requirements/NamingRuleEditor
 import { downloadText } from './download'
 
 type Tf = (k: string, o?: Record<string, unknown>) => string
+
+const IdsAuthor = lazy(() => import('./IdsAuthor'))
 
 export interface BuilderState {
   title: string
@@ -79,6 +81,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
   const idsInput = useRef<HTMLInputElement>(null)
   const pkgInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  const [authoring, setAuthoring] = useState(false)
   const set = (patch: Partial<BuilderState>): void => onChange({ ...state, ...patch })
   const payload = payloadFromState(state)
 
@@ -171,7 +174,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         )}
       </fieldset>
 
-      <fieldset className="m-0 p-3 rounded-lg border border-[var(--border)] flex flex-col gap-2">
+      <fieldset className="m-0 p-3 rounded-lg border border-[var(--border)] flex flex-col gap-2 min-w-0">
         <legend className="px-1 text-[13px] text-[var(--text)]">{t('builder.ids')}</legend>
         {state.ids ? (
           <div className="flex items-center gap-2 text-[12.5px] text-[var(--text)]">
@@ -182,6 +185,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
           <p className="m-0 text-[12px] text-[var(--text-faint)]">{t('builder.idsNone')}</p>
         )}
         <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setAuthoring(true)} disabled={authoring} className="h-8 px-3 rounded-md border border-[var(--accent)] text-[12.5px] text-[var(--text)] disabled:opacity-40">{state.ids ? t('builder.idsEdit') : t('builder.idsWrite')}</button>
           <button type="button" onClick={() => idsInput.current?.click()} className="h-8 px-3 rounded-md border border-[var(--border-control)] text-[12.5px] text-[var(--text)] hover:border-[var(--accent)]">{t('builder.idsImport')}</button>
           <input ref={idsInput} type="file" accept=".ids,.xml" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readIds(f) }} />
           <select aria-label={t('builder.idsExample')} value="" onChange={(e) => {
@@ -192,6 +196,13 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
             {IDS_EXAMPLES.map((x) => <option key={x.id} value={x.id}>{ti(`examples.${x.labelKey}Name` as never)}</option>)}
           </select>
         </div>
+        {authoring && (
+          <Suspense fallback={null}>
+            <IdsAuthor initialXml={state.ids?.xml} initialName={state.ids?.name}
+              onApply={(xml, name) => { set({ ids: { xml, name } }); setAuthoring(false) }}
+              onClose={() => setAuthoring(false)} />
+          </Suspense>
+        )}
       </fieldset>
 
       <fieldset className="m-0 p-3 rounded-lg border border-[var(--border)] flex flex-col gap-2">

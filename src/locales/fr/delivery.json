@@ -51,7 +51,9 @@
     "summaryTitle": "Ce paquet demande",
     "summaryScore": "Un Health Score d'au moins {{min}}",
     "summaryIds": "Respecter l'IDS {{name}}",
-    "summaryNaming": "Un nom de fichier à {{fields}} champs, séparés par « {{sep}} »"
+    "summaryNaming": "Un nom de fichier à {{fields}} champs, séparés par « {{sep}} »",
+    "idsWrite": "Rédiger les exigences",
+    "idsEdit": "Modifier les exigences"
   },
   "check": {
     "noPackage": "Définissez d'abord les exigences ou ouvrez un fichier de paquet.",
@@ -150,5 +152,155 @@
     "thanks": "Merci. Nous écrirons une fois, à l'ouverture.",
     "error": "Impossible d'enregistrer. Réessayez.",
     "free": "Tout ce qui est sur cette page reste gratuit : les exigences, la vérification et les rapports."
+  },
+  "author": {
+    "defaultTitle": "Exigences du projet",
+    "newSpec": "Spécification {{n}}",
+    "title": "Titre de l'IDS",
+    "template": "Partir d'un modèle type",
+    "learn": "Apprendre d'une maquette",
+    "import": "Importer un .ids",
+    "previewModel": "Aperçu sur {{name}}",
+    "previewNone": "Aucune maquette de référence : choisissez un IFC pour voir les réussites et les échecs pendant l'édition.",
+    "previewChange": "Changer de maquette",
+    "previewPick": "Choisir un IFC de référence",
+    "previewRunning": "Vérification…",
+    "previewError": "L'aperçu n'a pas pu s'exécuter sur cette maquette.",
+    "previewSummary": "{{pass}} conformes · {{fail}} en échec · {{na}} non applicables",
+    "previewBlocked": "Corrigez les champs signalés pour mettre à jour l'aperçu.",
+    "learnTitle": "Ce que contient la maquette",
+    "learnRunning": "Lecture de la maquette…",
+    "learnEmpty": "Aucun élément avec des données dans cette maquette.",
+    "learnHint": "Cochez ce que chaque livraison doit contenir. Le pourcentage indique combien d'éléments de cette classe l'ont déjà.",
+    "learnAdd": "Ajouter {{n}} exigences",
+    "learnSpecName": "Informations {{cls}}",
+    "learnFailed": "Impossible de lire ce fichier IFC.",
+    "importFailed": "Ce fichier n'est pas un IDS valide.",
+    "cancel": "Annuler",
+    "unnamed": "Spécification sans nom",
+    "issueCount": "{{n}} à corriger",
+    "na": "n/a",
+    "counts": "{{pass}}/{{total}} conformes · {{fail}} en échec",
+    "specName": "Nom de la spécification",
+    "specCardinality": "Éléments présents dans la maquette",
+    "description": "Description (facultative)",
+    "ifcVersion": "Version IFC",
+    "applicability": "S'applique à",
+    "applicabilityHint": "Les éléments qui répondent à tous ces filtres sont vérifiés.",
+    "addApplicability": "+ Ajouter un filtre",
+    "requirements": "Doit avoir",
+    "addRequirement": "+ Ajouter une exigence",
+    "firstFailures": "En échec : {{names}}",
+    "duplicate": "Dupliquer",
+    "removeSpec": "Supprimer la spécification",
+    "addSpec": "+ Ajouter une spécification",
+    "fixFirst": "{{n}} champs à corriger avant l'export",
+    "download": "Télécharger le .ids",
+    "apply": "Utiliser dans le dossier",
+    "editing": "Modification de {{name}}",
+    "remove": "Retirer",
+    "cardinality": "Cardinalité",
+    "enumHint": "Valeurs séparées par des virgules",
+    "min": "Min",
+    "max": "Max",
+    "minLength": "Longueur min.",
+    "maxLength": "Longueur max.",
+    "mode": {
+      "any": "Toute valeur",
+      "exact": "Exactement",
+      "enum": "L'un de",
+      "pattern": "Motif",
+      "bounds": "Plage",
+      "length": "Longueur"
+    },
+    "kind": {
+      "entity": "Entité",
+      "attribute": "Attribut",
+      "property": "Propriété",
+      "classification": "Classification",
+      "material": "Matériau",
+      "partOf": "Fait partie de"
+    },
+    "card": {
+      "required": "Obligatoire",
+      "optional": "Facultatif",
+      "prohibited": "Interdit"
+    },
+    "specCard": {
+      "required": "Au moins un",
+      "optional": "Zéro ou plus",
+      "prohibited": "Aucun autorisé"
+    },
+    "f": {
+      "entityName": "Classe IFC",
+      "predefinedType": "Type prédéfini",
+      "attributeName": "Attribut",
+      "value": "Valeur",
+      "pset": "Jeu de propriétés",
+      "property": "Propriété",
+      "dataType": "Type de donnée",
+      "system": "Système",
+      "code": "Code",
+      "material": "Matériau",
+      "relation": "Relation",
+      "parent": "Classe parente"
+    },
+    "sugg": {
+      "name": "Nom renseigné",
+      "material": "Matériau attribué",
+      "classification": "Classé ({{system}})"
+    },
+    "issue": {
+      "noSpecs": "Ajoutez au moins une spécification.",
+      "specName": "Nommez la spécification.",
+      "noApplicability": "Ajoutez au moins un filtre « S'applique à ».",
+      "noIfcVersion": "Choisissez au moins une version IFC.",
+      "emptyValue": "Ce champ doit avoir une valeur.",
+      "badEntity": "Les classes IFC s'écrivent en majuscules, comme IFCWALL.",
+      "badPattern": "Ce motif n'est pas une expression régulière valide.",
+      "badBounds": "Le minimum est supérieur au maximum.",
+      "badLength": "Les longueurs sont des entiers et le minimum ne peut pas dépasser le maximum.",
+      "emptyEnumeration": "Indiquez au moins une valeur, séparées par des virgules.",
+      "badDataType": "Les types de donnée sont des noms IFC, comme IFCLABEL.",
+      "badRelation": "Relation inconnue.",
+      "notNumber": "Saisissez un nombre."
+    },
+    "tpl": {
+      "naming": {
+        "title": "Nommage (ISO 19650)",
+        "project": "Le projet a un nom et un nom long",
+        "storeys": "Les niveaux suivent le code de niveau",
+        "elementNames": "Les éléments principaux ont un nom utile",
+        "spaces": "Les espaces ont un numéro et un nom"
+      },
+      "cobie": {
+        "title": "Remise (COBie-lite)",
+        "facility": "Le site a un nom",
+        "spaces": "Les espaces ont nom, nom long et surface",
+        "components": "Les composants portent un nom et un repère",
+        "typeInfo": "Les types portent fabricant et modèle"
+      },
+      "structural": {
+        "title": "Structure",
+        "members": "Les éléments porteurs ont un matériau",
+        "beams": "Les poutres indiquent porteur et extérieur",
+        "columns": "Les poteaux indiquent porteur",
+        "slabs": "Les dalles indiquent porteur et matériau",
+        "contained": "La structure est placée sur un niveau"
+      },
+      "mep": {
+        "title": "CVC-Plomberie-Électricité",
+        "systems": "Tuyaux, gaines et chemins de câbles appartiennent à un réseau",
+        "terminals": "Les bouches d'air ont une référence",
+        "equipment": "Les équipements ont un repère et un fabricant"
+      },
+      "infra": {
+        "title": "Infrastructure (IFC 4.3)",
+        "alignment": "Les axes sont nommés",
+        "facility": "Route, voie ferrée et pont sont nommés et décrits",
+        "courses": "Les couches de chaussée ont un matériau et appartiennent à une chaussée",
+        "earthworks": "Le remblai est classé"
+      }
+    }
   }
 }

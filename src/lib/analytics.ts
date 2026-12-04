@@ -1211,6 +1211,21 @@ export function trackSubmissionReportDownloaded(props: { format: 'html' | 'json'
   track('submission_report_downloaded', props)
 }
 
+/** IDS editor: a specification was added (blank, from the model, or from a template). */
+export function trackIdsAuthoredSpec(props: { source: 'blank' | 'model' | 'template' | 'imported'; facet_count: number; spec_count: number }): void {
+  track('ids_authored_spec', props)
+}
+
+/** IDS editor: the draft left the editor (.ids download or into the delivery package). */
+export function trackIdsExported(props: { target: 'file' | 'package'; spec_count: number; facet_count: number }): void {
+  track('ids_exported', props)
+}
+
+/** IDS editor: a starter template was applied. */
+export function trackIdsTemplateUsed(props: { template: string }): void {
+  track('ids_template_used', props)
+}
+
 export function trackRequirementsLinkOpened(props: { has_score: boolean; has_ids: boolean; valid: boolean }): void {
   track('requirements_link_opened', props)
 }

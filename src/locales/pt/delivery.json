@@ -51,7 +51,9 @@
     "summaryTitle": "Este pacote pede",
     "summaryScore": "Health Score de pelo menos {{min}}",
     "summaryIds": "Cumprir o IDS {{name}}",
-    "summaryNaming": "Nome de ficheiro com {{fields}} campos, separados por \"{{sep}}\""
+    "summaryNaming": "Nome de ficheiro com {{fields}} campos, separados por \"{{sep}}\"",
+    "idsWrite": "Escrever requisitos",
+    "idsEdit": "Editar requisitos"
   },
   "check": {
     "noPackage": "Defina primeiro os requisitos ou abra um ficheiro de pacote.",
@@ -150,5 +152,155 @@
     "thanks": "Obrigado. Escreveremos uma vez, quando abrir.",
     "error": "Não foi possível guardar. Tente de novo.",
     "free": "Tudo nesta página continua grátis: os requisitos, a verificação e os relatórios."
+  },
+  "author": {
+    "defaultTitle": "Requisitos do projeto",
+    "newSpec": "Especificação {{n}}",
+    "title": "Título do IDS",
+    "template": "Começar com um modelo",
+    "learn": "Aprender com um modelo IFC",
+    "import": "Importar .ids",
+    "previewModel": "Pré-visualização em {{name}}",
+    "previewNone": "Sem modelo de referência: escolha um IFC para ver aprovados e reprovados enquanto edita.",
+    "previewChange": "Mudar modelo",
+    "previewPick": "Escolher um IFC de referência",
+    "previewRunning": "A verificar…",
+    "previewError": "Não foi possível executar a pré-visualização neste modelo.",
+    "previewSummary": "{{pass}} aprovadas · {{fail}} reprovadas · {{na}} não aplicáveis",
+    "previewBlocked": "Corrija os campos marcados para atualizar a pré-visualização.",
+    "learnTitle": "O que o modelo contém",
+    "learnRunning": "A ler o modelo…",
+    "learnEmpty": "Não foram encontrados elementos com dados neste modelo.",
+    "learnHint": "Marque o que cada entrega deve conter. A percentagem indica quantos elementos dessa classe já o têm.",
+    "learnAdd": "Adicionar {{n}} requisitos",
+    "learnSpecName": "Informação de {{cls}}",
+    "learnFailed": "Não foi possível ler esse ficheiro IFC.",
+    "importFailed": "Esse ficheiro não é um IDS válido.",
+    "cancel": "Cancelar",
+    "unnamed": "Especificação sem nome",
+    "issueCount": "{{n}} por corrigir",
+    "na": "n/a",
+    "counts": "{{pass}}/{{total}} aprovados · {{fail}} reprovados",
+    "specName": "Nome da especificação",
+    "specCardinality": "Elementos no modelo",
+    "description": "Descrição (opcional)",
+    "ifcVersion": "Versão IFC",
+    "applicability": "Aplica-se a",
+    "applicabilityHint": "São verificados os elementos que cumprem todos estes filtros.",
+    "addApplicability": "+ Adicionar filtro",
+    "requirements": "Deve ter",
+    "addRequirement": "+ Adicionar requisito",
+    "firstFailures": "Reprovados: {{names}}",
+    "duplicate": "Duplicar",
+    "removeSpec": "Eliminar especificação",
+    "addSpec": "+ Adicionar especificação",
+    "fixFirst": "{{n}} campos por corrigir antes de exportar",
+    "download": "Descarregar .ids",
+    "apply": "Usar no pacote",
+    "editing": "A editar {{name}}",
+    "remove": "Remover",
+    "cardinality": "Cardinalidade",
+    "enumHint": "Valores separados por vírgulas",
+    "min": "Mín.",
+    "max": "Máx.",
+    "minLength": "Comprimento mín.",
+    "maxLength": "Comprimento máx.",
+    "mode": {
+      "any": "Qualquer valor",
+      "exact": "Exatamente",
+      "enum": "Um de",
+      "pattern": "Padrão",
+      "bounds": "Intervalo",
+      "length": "Comprimento"
+    },
+    "kind": {
+      "entity": "Entidade",
+      "attribute": "Atributo",
+      "property": "Propriedade",
+      "classification": "Classificação",
+      "material": "Material",
+      "partOf": "Parte de"
+    },
+    "card": {
+      "required": "Obrigatório",
+      "optional": "Opcional",
+      "prohibited": "Proibido"
+    },
+    "specCard": {
+      "required": "Pelo menos um",
+      "optional": "Zero ou mais",
+      "prohibited": "Nenhum permitido"
+    },
+    "f": {
+      "entityName": "Classe IFC",
+      "predefinedType": "Tipo predefinido",
+      "attributeName": "Atributo",
+      "value": "Valor",
+      "pset": "Conjunto de propriedades",
+      "property": "Propriedade",
+      "dataType": "Tipo de dado",
+      "system": "Sistema",
+      "code": "Código",
+      "material": "Material",
+      "relation": "Relação",
+      "parent": "Classe superior"
+    },
+    "sugg": {
+      "name": "Nome preenchido",
+      "material": "Material atribuído",
+      "classification": "Classificado ({{system}})"
+    },
+    "issue": {
+      "noSpecs": "Adicione pelo menos uma especificação.",
+      "specName": "Dê um nome à especificação.",
+      "noApplicability": "Adicione pelo menos um filtro em \"Aplica-se a\".",
+      "noIfcVersion": "Escolha pelo menos uma versão IFC.",
+      "emptyValue": "Este campo precisa de um valor.",
+      "badEntity": "As classes IFC escrevem-se em maiúsculas, como IFCWALL.",
+      "badPattern": "Este padrão não é uma expressão regular válida.",
+      "badBounds": "O mínimo é maior do que o máximo.",
+      "badLength": "Os comprimentos são números inteiros e o mínimo não pode exceder o máximo.",
+      "emptyEnumeration": "Indique pelo menos um valor, separados por vírgulas.",
+      "badDataType": "Os tipos de dado são nomes IFC, como IFCLABEL.",
+      "badRelation": "Relação desconhecida.",
+      "notNumber": "Introduza um número."
+    },
+    "tpl": {
+      "naming": {
+        "title": "Nomenclatura (ISO 19650)",
+        "project": "O projeto tem nome e nome longo",
+        "storeys": "Os pisos seguem o código de nível",
+        "elementNames": "Os elementos principais têm um nome útil",
+        "spaces": "Os espaços têm número e nome"
+      },
+      "cobie": {
+        "title": "Entrega (COBie-lite)",
+        "facility": "A instalação tem nome",
+        "spaces": "Os espaços têm nome, nome longo e área",
+        "components": "Os componentes têm nome e etiqueta",
+        "typeInfo": "Os tipos têm fabricante e modelo"
+      },
+      "structural": {
+        "title": "Estruturas",
+        "members": "Os elementos estruturais têm material",
+        "beams": "As vigas indicam se são portantes e exteriores",
+        "columns": "Os pilares indicam se são portantes",
+        "slabs": "As lajes indicam se são portantes e o material",
+        "contained": "A estrutura está colocada num piso"
+      },
+      "mep": {
+        "title": "Instalações (MEP)",
+        "systems": "Tubagens, condutas e caminhos de cabos pertencem a um sistema",
+        "terminals": "As grelhas de ar têm referência",
+        "equipment": "Os equipamentos têm etiqueta e fabricante"
+      },
+      "infra": {
+        "title": "Infraestrutura (IFC 4.3)",
+        "alignment": "Os alinhamentos têm nome",
+        "facility": "Estrada, ferrovia e ponte têm nome e descrição",
+        "courses": "As camadas do pavimento têm material e pertencem a um pavimento",
+        "earthworks": "O aterro está classificado"
+      }
+    }
   }
 }
