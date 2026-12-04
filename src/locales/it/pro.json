@@ -144,8 +144,8 @@
     "intro": "Scegli cosa ti frena di più oggi. Leggo ogni risposta io stesso e ti rispondo qui.",
     "feature": {
       "big_files": {
-        "title": "Aprire file molto grandi",
-        "hint": "Modelli oltre 400 MB che oggi non entrano nel browser"
+        "title": "Caricamento in streaming per modelli pesanti",
+        "hint": "Carichi il modello sui nostri server e si apre un pezzo alla volta, adattato al tuo dispositivo (accesso anticipato)"
       },
       "versions": {
         "title": "Progetti nel cloud con versioni",

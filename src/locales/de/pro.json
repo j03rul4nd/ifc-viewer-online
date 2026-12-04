@@ -144,8 +144,8 @@
     "intro": "Wähle, was dich heute am meisten bremst. Ich lese jede Antwort selbst und antworte dir hier.",
     "feature": {
       "big_files": {
-        "title": "Sehr große Dateien öffnen",
-        "hint": "Modelle über 400 MB, die heute nicht in den Browser passen"
+        "title": "Streaming-Laden für schwere Modelle",
+        "hint": "Auf unsere Server hochladen, und das Modell wird schrittweise geladen, angepasst an Ihr Gerät (Early Access)"
       },
       "versions": {
         "title": "Cloud-Projekte mit Versionen",

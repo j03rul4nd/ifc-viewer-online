@@ -9,9 +9,9 @@
     "mapFailed": "无法打开地图模式：{{message}}",
     "scanLoadFailed": "无法加载链接中的扫描数据：{{message}}",
     "loadFailedNamed": "无法加载 \"{{fileName}}\" — {{reason}}",
-    "serverProcessingAction": "在服务器上处理（即将推出）",
-    "serverProcessingOffer": "此文件对浏览器来说太大。在服务器上处理会对您有帮助吗？",
-    "serverProcessingNoted": "已记录：大文件的服务器处理即将加入 Pro。在此之前，请尝试分段导出模型或减少属性。",
+    "serverProcessingAction": "大模型流式加载（抢先体验）",
+    "serverProcessingOffer": "此文件对这台设备来说可能太大。从我们的服务器流式加载会对你有帮助吗？",
+    "serverProcessingNoted": "已记录 — 大模型流式加载即将开放抢先体验。目前可以：隐藏类别、使用剖切框，或分部分导出模型。",
     "batchLoaded_other": "{{name}} — 已加载 {{count}} 个模型",
     "batchPartial": "{{name}} — 已加载 {{loaded}} 个，{{failed}} 个失败",
     "dropUnsupported_other": "{{count}} 个文件的格式不受支持",
@@ -59,12 +59,34 @@
     "idsInvalid": "无法读取此要求链接中的 IDS。"
   },
   "largeFileDoor": {
-    "title": "此文件对浏览器来说太大",
-    "body": "您的 {{size}} MB 文件无法在此打开。大文件目前还不能在服务器上处理——留下您的邮箱，我会手动与您一起处理此文件，并在大文件可以直接打开时通知您。",
+    "title": "此文件对这台设备来说太大",
+    "body": "你的 {{size}} MB 文件无法在这里打开：在浏览器中能否打开取决于设备的内存。大模型流式加载正在开发中 — 上传到我们的服务器后，模型会按你的设备逐步加载。留下邮箱加入抢先体验，我也会亲自帮你打开这个文件。",
     "notifyLabel": "您的邮箱",
     "submit": "发送",
     "thanks": "谢谢——我会就此文件给您写信。",
     "error": "无法保存，请重试。",
     "dismiss": "以后再说"
+  },
+  "perfNotice": {
+    "title": "这个问题可以解决",
+    "seen": {
+      "fps": "你的设备正以约 {{fps}} FPS 渲染此模型。",
+      "slow": "此模型让你的设备负荷很重：查看器响应变慢。",
+      "slowLoad": "这个 {{size}} MB 的模型在此设备上用了 {{seconds}} 秒才打开。",
+      "heap": "此模型几乎用尽了浏览器允许的内存。",
+      "contextLost": "由于图形内存耗尽，浏览器重置了 3D 视图。",
+      "openFailure": "此模型无法放入此设备的内存。"
+    },
+    "freeNow": "现在就能免费做的：",
+    "tipHide": "隐藏不需要的类别",
+    "tipSection": "对正在处理的部分使用剖切框",
+    "tipClose": "关闭其他标签页和模型",
+    "earlyTitle": "大模型流式加载 — 抢先体验",
+    "earlyBody": "开发中：将模型上传到我们的服务器，按你设备的承受能力逐步加载，让非常大的模型在手机上也能打开。目前尚未提供；在浏览器中打开文件仍然免费。",
+    "notifyLabel": "加入抢先体验名单",
+    "submit": "加入",
+    "thanks": "谢谢 — 抢先体验开放时我们会给你发邮件。",
+    "dontShow": "不再显示",
+    "close": "关闭"
   }
 }

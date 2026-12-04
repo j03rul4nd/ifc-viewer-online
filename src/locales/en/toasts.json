@@ -9,9 +9,9 @@
     "mapFailed": "Map mode could not open: {{message}}",
     "scanLoadFailed": "Could not load the linked scan: {{message}}",
     "loadFailedNamed": "\"{{fileName}}\" could not be loaded — {{reason}}",
-    "serverProcessingAction": "Process on server (coming soon)",
-    "serverProcessingOffer": "This file is too large for the browser. Would server processing help you?",
-    "serverProcessingNoted": "Noted — server processing for large files is coming to Pro. For now, try exporting the model in parts or with fewer properties.",
+    "serverProcessingAction": "Streamed loading for heavy models (early access)",
+    "serverProcessingOffer": "This file may be too heavy for this device. Would streamed loading from our servers help you?",
+    "serverProcessingNoted": "Noted — streamed loading for heavy models is in early access soon. For now: hide categories, use a section box, or export the model in parts.",
     "batchLoaded_one": "{{name}} — {{count}} model loaded",
     "batchLoaded_other": "{{name}} — {{count}} models loaded",
     "batchPartial": "{{name}} — {{loaded}} loaded, {{failed}} failed",
@@ -61,12 +61,34 @@
     "idsInvalid": "The IDS in this requirements link could not be read."
   },
   "largeFileDoor": {
-    "title": "This file is too big for the browser",
-    "body": "Your {{size}} MB file did not open here. Big files are not handled on a server yet — leave your email and I will process this file with you by hand, and tell you when large files open directly.",
+    "title": "This file is too big for this device",
+    "body": "Your {{size}} MB file did not open here: in the browser, success depends on your device's memory. Streamed loading for heavy models is in the works — upload to our servers and the model loads step by step, adapted to your device. Leave your email for early access and I will also help you open this file by hand.",
     "notifyLabel": "Your email",
     "submit": "Send",
     "thanks": "Thanks — I will write to you about this file.",
     "error": "Could not save it. Try again.",
     "dismiss": "Not now"
+  },
+  "perfNotice": {
+    "title": "This is fixable",
+    "seen": {
+      "fps": "Your device is rendering this model at about {{fps}} FPS.",
+      "slow": "This model is keeping your device busy: the viewer responds slowly.",
+      "slowLoad": "This {{size}} MB model took {{seconds}} s to open on this device.",
+      "heap": "This model is using most of the memory your browser allows.",
+      "contextLost": "The browser reset the 3D view because the graphics memory ran out.",
+      "openFailure": "This model did not fit in this device's memory."
+    },
+    "freeNow": "What helps now, for free:",
+    "tipHide": "Hide categories you do not need",
+    "tipSection": "Use a section box on the part you work on",
+    "tipClose": "Close other tabs and models",
+    "earlyTitle": "Streamed loading for heavy models — early access",
+    "earlyBody": "In the works: upload the model to our servers and it loads step by step, adapted to what your device can take, so very heavy models open even on phones. It is not available yet; opening files in your browser stays free.",
+    "notifyLabel": "Join the early-access list",
+    "submit": "Join",
+    "thanks": "Thanks — we will email you when early access opens.",
+    "dontShow": "Do not show this again",
+    "close": "Close"
   }
 }

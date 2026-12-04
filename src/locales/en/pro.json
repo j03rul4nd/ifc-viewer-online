@@ -272,8 +272,8 @@
     "intro": "Pick what holds you back most today. I read every answer myself and reply here.",
     "feature": {
       "big_files": {
-        "title": "Open very large files",
-        "hint": "Models over 400 MB that do not fit in the browser today"
+        "title": "Streamed loading for heavy models",
+        "hint": "Upload to our servers and the model loads step by step, adapted to your device (early access)"
       },
       "versions": {
         "title": "Cloud projects with versions",

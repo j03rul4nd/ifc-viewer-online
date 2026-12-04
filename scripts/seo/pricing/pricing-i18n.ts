@@ -87,7 +87,7 @@ const en: PricingCopy = {
     "why": {
       "free": "Free covers it: viewer, Health Score, IDS and BCF, with nothing uploaded.",
       "report": "One-off report: one model checked on our servers, with a report you can share.",
-      "pro": "Pro: reports with your logo, large files on our servers and projects in the cloud.",
+      "pro": "Pro: reports with your logo, streamed loading for heavy models (early access) and projects in the cloud.",
       "project": "Project: your IDS requirements per project and a delivery link that checks before you accept.",
       "organization": "Organization: every project, with company IDS templates and roles.",
       "api": "API: IFC and IDS checks for your platform, paid per check. The client SDK stays free.",
@@ -295,7 +295,7 @@ const es: PricingCopy = {
     "why": {
       "free": "Te basta el gratuito: visor, Health Score, IDS y BCF, sin subir nada.",
       "report": "Informe puntual: un modelo revisado en nuestros servidores, con un informe que puedes compartir.",
-      "pro": "Pro: informes con tu logo, archivos grandes en nuestros servidores y proyectos en la nube.",
+      "pro": "Pro: informes con tu logo, carga por streaming para modelos pesados (acceso anticipado) y proyectos en la nube.",
       "project": "Proyecto: tus requisitos IDS por proyecto y un enlace de entrega que comprueba antes de aceptar.",
       "organization": "Organización: todos tus proyectos, con plantillas IDS de empresa y roles.",
       "api": "API: comprobaciones IFC e IDS para tu plataforma, pago por chequeo. El SDK de cliente sigue siendo gratis.",
@@ -503,7 +503,7 @@ const de: PricingCopy = {
     "why": {
       "free": "Kostenlos reicht: Viewer, Health Score, IDS und BCF, ohne Upload.",
       "report": "Einzelbericht: ein Modell, geprüft auf unseren Servern, mit einem teilbaren Bericht.",
-      "pro": "Pro: Berichte mit Ihrem Logo, große Dateien auf unseren Servern und Projekte in der Cloud.",
+      "pro": "Pro: Berichte mit Ihrem Logo, Streaming-Laden für schwere Modelle (Early Access) und Projekte in der Cloud.",
       "project": "Projekt: Ihre IDS-Anforderungen je Projekt und ein Lieferlink, der vor der Annahme prüft.",
       "organization": "Organisation: alle Projekte, mit firmenweiten IDS-Vorlagen und Rollen.",
       "api": "API: IFC- und IDS-Prüfungen für Ihre Plattform, bezahlt pro Prüfung. Das Client-SDK bleibt kostenlos.",
@@ -711,7 +711,7 @@ const fr: PricingCopy = {
     "why": {
       "free": "L’offre gratuite suffit : visionneuse, Health Score, IDS et BCF, sans rien envoyer.",
       "report": "Rapport ponctuel : un modèle vérifié sur nos serveurs, avec un rapport à partager.",
-      "pro": "Pro : rapports à votre logo, gros fichiers sur nos serveurs et projets dans le cloud.",
+      "pro": "Pro : rapports à votre logo, chargement en streaming pour modèles lourds (accès anticipé) et projets dans le cloud.",
       "project": "Projet : vos exigences IDS par projet et un lien de livraison qui vérifie avant d’accepter.",
       "organization": "Organisation : tous vos projets, avec des modèles IDS d’entreprise et des rôles.",
       "api": "API : vérifications IFC et IDS pour votre plateforme, payées à la vérification. Le SDK client reste gratuit.",
@@ -919,7 +919,7 @@ const pt: PricingCopy = {
     "why": {
       "free": "O gratuito resolve: visualizador, Health Score, IDS e BCF, sem enviar nada.",
       "report": "Relatório avulso: um modelo verificado nos nossos servidores, com um relatório para compartilhar.",
-      "pro": "Pro: relatórios com o seu logotipo, arquivos grandes nos nossos servidores e projetos na nuvem.",
+      "pro": "Pro: relatórios com o seu logotipo, carregamento por streaming para modelos pesados (acesso antecipado) e projetos na nuvem.",
       "project": "Projeto: os seus requisitos IDS por projeto e um link de entrega que verifica antes de aceitar.",
       "organization": "Organização: todos os projetos, com modelos IDS da empresa e funções.",
       "api": "API: verificações IFC e IDS para a sua plataforma, pagas por verificação. O SDK de cliente continua gratuito.",
@@ -1127,7 +1127,7 @@ const it: PricingCopy = {
     "why": {
       "free": "Ti basta il gratuito: visualizzatore, Health Score, IDS e BCF, senza caricare nulla.",
       "report": "Report singolo: un modello verificato sui nostri server, con un report da condividere.",
-      "pro": "Pro: report con il tuo logo, file grandi sui nostri server e progetti nel cloud.",
+      "pro": "Pro: report con il tuo logo, caricamento in streaming per modelli pesanti (accesso anticipato) e progetti nel cloud.",
       "project": "Progetto: i tuoi requisiti IDS per progetto e un link di consegna che verifica prima di accettare.",
       "organization": "Organizzazione: tutti i progetti, con modelli IDS aziendali e ruoli.",
       "api": "API: verifiche IFC e IDS per la tua piattaforma, pagate a verifica. L’SDK client resta gratis.",
@@ -1335,7 +1335,7 @@ const ca: PricingCopy = {
     "why": {
       "free": "En tens prou amb el gratuït: visor, Health Score, IDS i BCF, sense pujar res.",
       "report": "Informe puntual: un model revisat als nostres servidors, amb un informe que pots compartir.",
-      "pro": "Pro: informes amb el teu logo, fitxers grans als nostres servidors i projectes al núvol.",
+      "pro": "Pro: informes amb el teu logo, càrrega per streaming per a models pesats (accés anticipat) i projectes al núvol.",
       "project": "Projecte: els teus requisits IDS per projecte i un enllaç de lliurament que comprova abans d’acceptar.",
       "organization": "Organització: tots els projectes, amb plantilles IDS d’empresa i rols.",
       "api": "API: comprovacions IFC i IDS per a la teva plataforma, pagament per comprovació. L’SDK de client continua sent gratuït.",
@@ -1543,7 +1543,7 @@ const zh: PricingCopy = {
     "why": {
       "free": "免费版就够用：查看器、Health Score、IDS 和 BCF，无需上传任何内容。",
       "report": "单次报告：在我们的服务器上检查一个模型，并生成可分享的报告。",
-      "pro": "Pro：带你的标志的报告、在我们服务器上处理大文件、云端项目。",
+      "pro": "Pro：带你的标志的报告、大模型流式加载（抢先体验）、云端项目。",
       "project": "项目：按项目设定 IDS 要求，交付链接在接收前先行检查。",
       "organization": "组织：覆盖所有项目，提供企业 IDS 模板和角色。",
       "api": "API：为你的平台提供 IFC 和 IDS 检查，按次计费。客户端 SDK 仍然免费。",
@@ -1751,7 +1751,7 @@ const ja: PricingCopy = {
     "why": {
       "free": "無料で十分です：ビューア、Health Score、IDS、BCF。何もアップロードしません。",
       "report": "単発レポート：当社サーバーで 1 モデルを検査し、共有できるレポートを作成します。",
-      "pro": "Pro：自社ロゴ入りレポート、当社サーバーでの大容量ファイル、クラウド上のプロジェクト。",
+      "pro": "Pro：自社ロゴ入りレポート、重いモデルのストリーミング読み込み (先行アクセス)、クラウド上のプロジェクト。",
       "project": "プロジェクト：プロジェクトごとの IDS 要件と、受け入れ前に検査する納品リンク。",
       "organization": "組織：すべてのプロジェクトで、全社共通の IDS テンプレートとロール。",
       "api": "API：プラットフォーム向けの IFC・IDS 検査、検査ごとの課金。クライアント SDK は引き続き無料です。",
@@ -1959,7 +1959,7 @@ const th: PricingCopy = {
     "why": {
       "free": "แผนฟรีก็เพียงพอ: โปรแกรมดู, Health Score, IDS และ BCF โดยไม่ต้องอัปโหลดอะไร",
       "report": "รายงานครั้งเดียว: ตรวจโมเดลหนึ่งไฟล์บนเซิร์ฟเวอร์ของเรา พร้อมรายงานที่แชร์ได้",
-      "pro": "Pro: รายงานที่มีโลโก้ของคุณ ไฟล์ขนาดใหญ่บนเซิร์ฟเวอร์ของเรา และโครงการบนคลาวด์",
+      "pro": "Pro: รายงานที่มีโลโก้ของคุณ การโหลดแบบสตรีมสำหรับโมเดลขนาดใหญ่ (เข้าถึงก่อนใคร) และโครงการบนคลาวด์",
       "project": "โครงการ: ข้อกำหนด IDS ของแต่ละโครงการ และลิงก์ส่งมอบที่ตรวจก่อนรับ",
       "organization": "องค์กร: ทุกโครงการ พร้อมเทมเพลต IDS ขององค์กรและบทบาทผู้ใช้",
       "api": "API: การตรวจ IFC และ IDS สำหรับแพลตฟอร์มของคุณ คิดค่าบริการต่อครั้ง SDK ฝั่งไคลเอนต์ยังคงฟรี",

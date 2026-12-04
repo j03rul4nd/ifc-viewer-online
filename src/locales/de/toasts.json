@@ -9,9 +9,9 @@
     "mapFailed": "Der Kartenmodus ließ sich nicht öffnen: {{message}}",
     "scanLoadFailed": "Der verlinkte Scan konnte nicht geladen werden: {{message}}",
     "loadFailedNamed": "\"{{fileName}}\" konnte nicht geladen werden — {{reason}}",
-    "serverProcessingAction": "Auf dem Server verarbeiten (demnächst)",
-    "serverProcessingOffer": "Diese Datei ist zu groß für den Browser. Würde Ihnen die Verarbeitung auf einem Server helfen?",
-    "serverProcessingNoted": "Notiert — Serververarbeitung großer Dateien kommt mit Pro. Exportiere das Modell bis dahin in Teilen oder mit weniger Eigenschaften.",
+    "serverProcessingAction": "Streaming-Laden für schwere Modelle (Early Access)",
+    "serverProcessingOffer": "Diese Datei könnte für dieses Gerät zu schwer sein. Würde Ihnen Streaming-Laden von unseren Servern helfen?",
+    "serverProcessingNoted": "Notiert — Streaming-Laden für schwere Modelle kommt bald als Early Access. Bis dahin: Kategorien ausblenden, eine Schnittbox nutzen oder das Modell in Teilen exportieren.",
     "batchLoaded_one": "{{name}} — {{count}} Modell geladen",
     "batchLoaded_other": "{{name}} — {{count}} Modelle geladen",
     "batchPartial": "{{name}} — {{loaded}} geladen, {{failed}} fehlgeschlagen",
@@ -61,12 +61,34 @@
     "idsInvalid": "Die IDS in diesem Anforderungslink konnte nicht gelesen werden."
   },
   "largeFileDoor": {
-    "title": "Diese Datei ist zu groß für den Browser",
-    "body": "Ihre {{size}}-MB-Datei ließ sich hier nicht öffnen. Große Dateien werden noch nicht auf einem Server verarbeitet — hinterlassen Sie Ihre E-Mail, dann bearbeite ich diese Datei manuell mit Ihnen und sage Bescheid, sobald große Dateien direkt öffnen.",
+    "title": "Diese Datei ist zu groß für dieses Gerät",
+    "body": "Ihre {{size}}-MB-Datei ließ sich hier nicht öffnen: im Browser hängt der Erfolg vom Speicher Ihres Geräts ab. Streaming-Laden für schwere Modelle ist in Arbeit — Sie laden auf unsere Server hoch, und das Modell wird schrittweise geladen, angepasst an Ihr Gerät. Hinterlassen Sie Ihre E-Mail für den Early Access, und ich helfe Ihnen auch, diese Datei von Hand zu öffnen.",
     "notifyLabel": "Ihre E-Mail",
     "submit": "Senden",
     "thanks": "Danke — ich schreibe Ihnen zu dieser Datei.",
     "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "dismiss": "Nicht jetzt"
+  },
+  "perfNotice": {
+    "title": "Das lässt sich lösen",
+    "seen": {
+      "fps": "Ihr Gerät stellt dieses Modell mit etwa {{fps}} FPS dar.",
+      "slow": "Dieses Modell lastet Ihr Gerät aus: der Viewer reagiert langsam.",
+      "slowLoad": "Dieses {{size}}-MB-Modell brauchte auf diesem Gerät {{seconds}} s zum Öffnen.",
+      "heap": "Dieses Modell nutzt fast den gesamten Speicher, den Ihr Browser erlaubt.",
+      "contextLost": "Der Browser hat die 3D-Ansicht zurückgesetzt, weil der Grafikspeicher voll war.",
+      "openFailure": "Dieses Modell passte nicht in den Speicher dieses Geräts."
+    },
+    "freeNow": "Was jetzt hilft, kostenlos:",
+    "tipHide": "Blenden Sie Kategorien aus, die Sie nicht brauchen",
+    "tipSection": "Nutzen Sie eine Schnittbox für den Bereich, an dem Sie arbeiten",
+    "tipClose": "Schließen Sie andere Tabs und Modelle",
+    "earlyTitle": "Streaming-Laden für schwere Modelle — Early Access",
+    "earlyBody": "In Arbeit: Sie laden das Modell auf unsere Server, und es wird schrittweise geladen, angepasst an das, was Ihr Gerät schafft — so öffnen sich sehr schwere Modelle sogar auf Smartphones. Noch nicht verfügbar; Dateien im Browser zu öffnen bleibt kostenlos.",
+    "notifyLabel": "Auf die Early-Access-Liste",
+    "submit": "Eintragen",
+    "thanks": "Danke — wir schreiben Ihnen, sobald der Early Access startet.",
+    "dontShow": "Nicht mehr anzeigen",
+    "close": "Schließen"
   }
 }

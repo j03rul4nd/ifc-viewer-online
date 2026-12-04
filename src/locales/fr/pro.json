@@ -144,8 +144,8 @@
     "intro": "Choisissez ce qui vous freine le plus aujourd’hui. Je lis chaque réponse moi-même et vous réponds ici.",
     "feature": {
       "big_files": {
-        "title": "Ouvrir de très gros fichiers",
-        "hint": "Des maquettes de plus de 400 Mo qui ne passent pas dans le navigateur"
+        "title": "Chargement en streaming pour modèles lourds",
+        "hint": "Envoyez le modèle sur nos serveurs et il se charge progressivement, adapté à votre appareil (accès anticipé)"
       },
       "versions": {
         "title": "Projets dans le cloud avec versions",

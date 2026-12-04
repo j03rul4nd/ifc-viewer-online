@@ -9,9 +9,9 @@
     "mapFailed": "Le mode carte n'a pas pu s'ouvrir : {{message}}",
     "scanLoadFailed": "Impossible de charger le scan du lien : {{message}}",
     "loadFailedNamed": "Impossible de charger \"{{fileName}}\" — {{reason}}",
-    "serverProcessingAction": "Traiter sur le serveur (bientôt)",
-    "serverProcessingOffer": "Ce fichier est trop volumineux pour le navigateur. Un traitement sur serveur vous aiderait-il ?",
-    "serverProcessingNoted": "Noté — le traitement serveur des gros fichiers arrive avec Pro. En attendant, exportez le modèle en plusieurs parties ou avec moins de propriétés.",
+    "serverProcessingAction": "Chargement en streaming pour modèles lourds (accès anticipé)",
+    "serverProcessingOffer": "Ce fichier est peut-être trop lourd pour cet appareil. Un chargement en streaming depuis nos serveurs vous aiderait-il ?",
+    "serverProcessingNoted": "Noté — le chargement en streaming pour modèles lourds arrive bientôt en accès anticipé. En attendant : masquez des catégories, utilisez une boîte de coupe ou exportez le modèle en parties.",
     "batchLoaded_one": "{{name}} — {{count}} modèle chargé",
     "batchLoaded_other": "{{name}} — {{count}} modèles chargés",
     "batchPartial": "{{name}} — {{loaded}} chargés, {{failed}} en échec",
@@ -61,12 +61,34 @@
     "idsInvalid": "L’IDS de ce lien d’exigences n’a pas pu être lu."
   },
   "largeFileDoor": {
-    "title": "Ce fichier est trop volumineux pour le navigateur",
-    "body": "Votre fichier de {{size}} Mo ne s'est pas ouvert ici. Les gros fichiers ne sont pas encore traités sur un serveur — laissez votre e-mail et je traiterai ce fichier avec vous à la main, puis je vous préviendrai quand les gros fichiers s'ouvriront directement.",
+    "title": "Ce fichier est trop lourd pour cet appareil",
+    "body": "Votre fichier de {{size}} Mo ne s'est pas ouvert ici : dans le navigateur, la réussite dépend de la mémoire de votre appareil. Le chargement en streaming pour modèles lourds est en préparation — vous l'envoyez sur nos serveurs et le modèle se charge progressivement, adapté à votre appareil. Laissez votre e-mail pour l'accès anticipé et je vous aiderai aussi à ouvrir ce fichier à la main.",
     "notifyLabel": "Votre e-mail",
     "submit": "Envoyer",
     "thanks": "Merci — je vous écrirai au sujet de ce fichier.",
     "error": "Échec de l'enregistrement. Réessayez.",
     "dismiss": "Pas maintenant"
+  },
+  "perfNotice": {
+    "title": "Il y a une solution",
+    "seen": {
+      "fps": "Votre appareil affiche ce modèle à environ {{fps}} FPS.",
+      "slow": "Ce modèle occupe votre appareil : la visionneuse répond lentement.",
+      "slowLoad": "Ce modèle de {{size}} Mo a mis {{seconds}} s à s'ouvrir sur cet appareil.",
+      "heap": "Ce modèle utilise presque toute la mémoire autorisée par votre navigateur.",
+      "contextLost": "Le navigateur a réinitialisé la vue 3D car la mémoire graphique était épuisée.",
+      "openFailure": "Ce modèle ne tenait pas dans la mémoire de cet appareil."
+    },
+    "freeNow": "Ce qui aide dès maintenant, gratuitement :",
+    "tipHide": "Masquez les catégories dont vous n'avez pas besoin",
+    "tipSection": "Utilisez une boîte de coupe sur la partie où vous travaillez",
+    "tipClose": "Fermez les autres onglets et modèles",
+    "earlyTitle": "Chargement en streaming pour modèles lourds — accès anticipé",
+    "earlyBody": "En préparation : vous envoyez le modèle sur nos serveurs et il se charge progressivement, adapté à ce que votre appareil supporte, pour que les modèles très lourds s'ouvrent même sur téléphone. Pas encore disponible ; ouvrir des fichiers dans votre navigateur reste gratuit.",
+    "notifyLabel": "Rejoindre la liste d'accès anticipé",
+    "submit": "M'inscrire",
+    "thanks": "Merci — nous vous écrirons à l'ouverture de l'accès anticipé.",
+    "dontShow": "Ne plus afficher",
+    "close": "Fermer"
   }
 }

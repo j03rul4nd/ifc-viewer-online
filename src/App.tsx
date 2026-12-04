@@ -122,6 +122,9 @@ import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
+import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
+import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
+import { noticeAllowed, readNoticeOptOut, PERF_NOTICE_GRACE_MS } from './lib/perf/perf-thresholds'
 import { batchCountBucket, shouldOfferBatchFolder } from './lib/batch-folder-door'
 import { useCompareStore } from './stores/compareStore'
 import { planCompareOverlay } from './lib/compare/overlay'
@@ -317,6 +320,8 @@ import {
   errorKindOf,
   trackRequirementsLinkOpened,
   trackServerProcessingOffered,
+  trackPerfStruggleDetected,
+  trackPerfNotice,
   trackBatchFolderInterest,
   trackIdsFileLoaded,
 } from './lib/analytics'
@@ -1134,6 +1139,16 @@ export default function App() {
   const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
   const largeFileDoorShownRef = useRef(false)
 
+  // Performance struggle notice: the monitor reports a device that cannot keep
+  // up with a heavy model (always measured, for demand); the small card shows at
+  // most once per session, never in the first 10 s, never in embeds/client
+  // mode/tours/studios, never over another prompt — the large-file door counts
+  // as this session's prompt.
+  const perfMonitorRef = useRef<PerfMonitor | null>(null)
+  const [perfPending, setPerfPending] = useState<StruggleReport | null>(null)
+  const [perfNotice, setPerfNotice] = useState<StruggleReport | null>(null)
+  const perfNoticeShownRef = useRef(false)
+
   // An answer chosen before signing in comes back after it, ready to send.
   // OAuth sign-in reloads the page (often onto the landing), so this listens
   // on every route, not only the viewer.
@@ -1710,6 +1725,7 @@ export default function App() {
   const loadHooks: LoadingHooks = {
     beforeSubmit: ({ sceneEmpty }) => {
       setRoute('viewer')
+      perfMonitorRef.current?.noteLoadStart()
       setLoadError(null)
       // D-19: only the first model of an empty scene resets interaction state.
       // Loading more models must not disturb selection/visibility.
@@ -1783,6 +1799,7 @@ export default function App() {
       })
 
       const isDemo = ctx.origin === 'demo' || ctx.origin === 'companion' || DEMO_FILENAMES.has(info.fileName)
+      if (!fromCache) perfMonitorRef.current?.noteLoadDone(info.fileSize / 1_048_576)
       trackFileOpened({
         file_size_mb:  Math.round((info.fileSize / 1_048_576) * 10) / 10,
         element_count: info.elementCount,
@@ -1841,8 +1858,10 @@ export default function App() {
       // we measure. No server processing exists: an inline door (LargeFileDoor)
       // asks for an email instead — once per session, full viewer only.
       const sizeMb = Math.round(job.sizeBytes / 1_048_576)
+      perfMonitorRef.current?.noteLoadFailed(job.sizeBytes / 1_048_576, errorKindOf(error.message))
       if (sizeMb >= LARGE_FILE_FAKE_DOOR_MB && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
         largeFileDoorShownRef.current = true
+        perfNoticeShownRef.current = true
         setLargeFileDoorMb(sizeMb)
         // Exposure, so zero emails can be told apart from zero chances.
         trackServerProcessingOffered({ file_size_mb: sizeMb, source: 'failure' })
@@ -2270,6 +2289,49 @@ export default function App() {
       setMobileSidebarOpen(true)
     }
   }, [setPendingSidebarTab, setMobileSidebarOpen, setDualView])
+
+  // The monitor runs only in the full viewer; it samples frames only while the
+  // user drags/zooms the canvas, so an idle viewer costs nothing.
+  const perfMonitorOn = route === 'viewer' && largeFileDoorOkRef.current
+  useEffect(() => {
+    if (!perfMonitorOn) return
+    const m = new PerfMonitor({
+      hasModel: () => useSceneStore.getState().models.length > 0,
+      onStruggle: (r) => {
+        trackPerfStruggleDetected(r)
+        setPerfPending((cur) => cur ?? r)
+      },
+    })
+    m.start()
+    perfMonitorRef.current = m
+    if (import.meta.env.DEV) (window as unknown as { __ifcPerf?: PerfMonitor }).__ifcPerf = m
+    return () => { m.stop(); if (perfMonitorRef.current === m) perfMonitorRef.current = null }
+  }, [perfMonitorOn])
+
+  const perfOtherPrompt = largeFileDoorMb !== null || batchDoorCount !== null || showIdsModal
+  useEffect(() => {
+    if (!perfPending || perfNotice) return
+    const since = perfMonitorRef.current?.sinceFirstInteraction() ?? null
+    const gate = {
+      surfaceOk: largeFileDoorOkRef.current,
+      otherPromptOpen: perfOtherPrompt,
+      shownThisSession: perfNoticeShownRef.current,
+      optedOut: readNoticeOptOut(),
+      sinceFirstInteractionMs: since,
+    }
+    if (noticeAllowed(gate)) {
+      perfNoticeShownRef.current = true
+      setPerfNotice(perfPending)
+      setPerfPending(null)
+      trackPerfNotice('shown', { trigger: perfPending.trigger })
+      return
+    }
+    if (gate.shownThisSession || gate.optedOut || !gate.surfaceOk) { setPerfPending(null); return }
+    // Still inside the grace period (or behind another prompt): look again.
+    const wait = since == null ? 2_000 : Math.max(500, PERF_NOTICE_GRACE_MS - since)
+    const id = window.setTimeout(() => setPerfPending((cur) => (cur ? { ...cur } : cur)), wait)
+    return () => window.clearTimeout(id)
+  }, [perfPending, perfNotice, perfOtherPrompt])
 
   // The tree follows a selection made in the 3D view while both are on
   // screen — the point of having them side by side. `follow` opens and
@@ -5909,6 +5971,14 @@ export default function App() {
       )}
       {largeFileDoorMb !== null && batchDoorCount === null && !showIdsModal && (
         <LargeFileDoor sizeMb={largeFileDoorMb} onClose={() => setLargeFileDoorMb(null)} />
+      )}
+      {perfNotice && (
+        <PerfStruggleNotice
+          report={perfNotice}
+          onClose={() => setPerfNotice(null)}
+          onHideCategories={() => openSidebarTab('cats')}
+          onSectionBox={() => { void viewerApiRef.current?.getSections().enableBox('model') }}
+        />
       )}
 
       {/* ── Version comparison (sets of IFCs, IDS across versions, BCF sync) ── */}

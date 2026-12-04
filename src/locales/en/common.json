@@ -196,7 +196,7 @@
     "large": {
       "rowNote": "Large — may take several minutes",
       "banner": "Large IFC detected. This model may take several minutes to process. The viewer will remain usable while it loads.",
-      "memoryWarning": "This file may be too large for this device: the browser has limited memory for 3D models, and most failed loads are files over 300 MB. If it fails, split the model by discipline or storey, or validate it without 3D."
+      "memoryWarning": "You can still open it for free, but whether it works depends on this device's memory and graphics: most failed loads are files over 300 MB. If it struggles, hide categories, split the model by discipline or storey, or validate it without 3D. Streamed loading for heavy models is coming (early access)."
     },
     "errors": {
       "titleMany": "None of these files can be loaded",

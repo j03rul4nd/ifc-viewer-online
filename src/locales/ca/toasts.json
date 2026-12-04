@@ -9,9 +9,9 @@
     "mapFailed": "No s'ha pogut obrir el mode mapa: {{message}}",
     "scanLoadFailed": "No s'ha pogut carregar l'escaneig de l'enllaç: {{message}}",
     "loadFailedNamed": "No s'ha pogut carregar \"{{fileName}}\" — {{reason}}",
-    "serverProcessingAction": "Processar al servidor (properament)",
-    "serverProcessingOffer": "Aquest fitxer és massa gran per al navegador. T'ajudaria processar-lo en un servidor?",
-    "serverProcessingNoted": "Anotat: el processament al servidor de fitxers grans arribarà al pla Pro. Mentrestant, prova d'exportar el model per parts o amb menys propietats.",
+    "serverProcessingAction": "Càrrega per streaming per a models pesats (accés anticipat)",
+    "serverProcessingOffer": "Aquest fitxer pot ser massa pesat per a aquest dispositiu. T'ajudaria carregar-lo per streaming des dels nostres servidors?",
+    "serverProcessingNoted": "Anotat — la càrrega per streaming per a models pesats arribarà aviat en accés anticipat. De moment: amaga categories, fes servir una capsa de secció o exporta el model per parts.",
     "batchLoaded_one": "{{name}} — {{count}} model carregat",
     "batchLoaded_other": "{{name}} — {{count}} models carregats",
     "batchPartial": "{{name}} — {{loaded}} carregats, {{failed}} amb error",
@@ -61,12 +61,34 @@
     "idsInvalid": "No s'ha pogut llegir l'IDS d'aquest enllaç de requisits."
   },
   "largeFileDoor": {
-    "title": "Aquest fitxer és massa gran per al navegador",
-    "body": "El teu fitxer de {{size}} MB no s'ha pogut obrir aquí. Els fitxers grans encara no es processen en un servidor: deixa el teu correu i el processaré amb tu a mà, i t'avisaré quan els fitxers grans s'obrin directament.",
+    "title": "Aquest fitxer és massa gran per a aquest dispositiu",
+    "body": "El teu fitxer de {{size}} MB no s'ha obert aquí: al navegador, l'èxit depèn de la memòria del dispositiu. Estem preparant la càrrega per streaming per a models pesats: el puges als nostres servidors i el model es carrega per parts, adaptat al teu dispositiu. Deixa el teu correu per a l'accés anticipat i també t'ajudo a obrir aquest fitxer a mà.",
     "notifyLabel": "El teu correu",
     "submit": "Envia",
     "thanks": "Gràcies — t'escriuré sobre aquest fitxer.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "dismiss": "Ara no"
+  },
+  "perfNotice": {
+    "title": "Això té solució",
+    "seen": {
+      "fps": "El teu dispositiu mostra aquest model a uns {{fps}} FPS.",
+      "slow": "Aquest model té ocupat el teu dispositiu: el visor respon a poc a poc.",
+      "slowLoad": "Aquest model de {{size}} MB ha trigat {{seconds}} s a obrir-se en aquest dispositiu.",
+      "heap": "Aquest model fa servir gairebé tota la memòria que permet el navegador.",
+      "contextLost": "El navegador ha reiniciat la vista 3D perquè s'ha quedat sense memòria gràfica.",
+      "openFailure": "Aquest model no cabia a la memòria d'aquest dispositiu."
+    },
+    "freeNow": "El que ajuda ara, gratis:",
+    "tipHide": "Amaga les categories que no necessites",
+    "tipSection": "Fes servir una capsa de secció a la part on treballes",
+    "tipClose": "Tanca altres pestanyes i models",
+    "earlyTitle": "Càrrega per streaming per a models pesats — accés anticipat",
+    "earlyBody": "En desenvolupament: puges el model als nostres servidors i es carrega per parts, adaptat al que aguanta el teu dispositiu, perquè els models molt pesats s'obrin fins i tot en mòbils. Encara no està disponible; obrir fitxers al navegador continua sent gratis.",
+    "notifyLabel": "Apunta't a la llista d'accés anticipat",
+    "submit": "Apuntar-me",
+    "thanks": "Gràcies — t'escriurem quan obri l'accés anticipat.",
+    "dontShow": "No ho tornis a mostrar",
+    "close": "Tanca"
   }
 }
