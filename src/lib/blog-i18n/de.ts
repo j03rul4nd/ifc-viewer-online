@@ -1051,7 +1051,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "In welchem Tarif wird es enthalten sein?",
-        a: "Bauherren- und Projekt-E-Mails sind für Team und höher geplant. Die geplanten Preise stehen auf der Preisseite.",
+        a: "Bauherren- und Projekt-E-Mails sind für Project und höher geplant. Die geplanten Preise stehen auf der Preisseite.",
       },
     ],
     content: [
@@ -1252,7 +1252,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         text: [
           "Ein Modell im Viewer öffnen, prüfen und teilen bleibt kostenlos wie heute, ebenso der ",
           { text: "Health Score", to: "ifc-health-score-guide" },
-          ". Projekt-E-Mails brauchen für den Versand einen Server, deshalb sind sie für Team und höher geplant.",
+          ". Projekt-E-Mails brauchen für den Versand einen Server, deshalb sind sie für Project und höher geplant.",
         ],
       },
       {
@@ -2399,7 +2399,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "In welchem Tarif wird es enthalten sein?",
-        a: "Schreiben, Testen und Abdeckung sind für Pro geplant; die gemeinsame Firmenbibliothek mit Freigabe ist für Team geplant. Die geplanten Preise stehen auf der Preisseite.",
+        a: "Schreiben, Testen und Abdeckung sind für Pro geplant; die gemeinsame Firmenbibliothek mit Freigabe ist für Project geplant. Die geplanten Preise stehen auf der Preisseite.",
       },
     ],
     content: [
@@ -2701,7 +2701,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         variant: "info",
         title: "Vorschau",
         text: [
-          "Die Firmen-Regelbibliothek ist mit Beispieldaten gebaut und noch nicht freigeschaltet. Sie ist für den Team-Tarif geplant. Wenn Sie sie lieber in einem Gespräch sehen möchten, ",
+          "Die Firmen-Regelbibliothek ist mit Beispieldaten gebaut und noch nicht freigeschaltet. Sie ist für den Project-Tarif geplant. Wenn Sie sie lieber in einem Gespräch sehen möchten, ",
           { text: "sprechen Sie mit uns", href: "https://www.ifcvieweronline.eu/for-contractors/" },
           ".",
         ],
@@ -3089,7 +3089,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["", "BIMcollab Platform", "IFC Viewer Online Team (Vorschau)"],
+        headers: ["", "BIMcollab Platform", "IFC Viewer Online Project (Vorschau)"],
         rows: [
           [
             "Preis pro Person",
@@ -3105,12 +3105,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             "Kollisionsprüfung, Regeln, Automatisierungen und das Auftraggeber-Update",
           ],
         ],
-        caption: "Quelle: bimcollab.com/pricing, abgerufen am 12. November 2026; die Seite nennt keine Mindestanzahl an Nutzern. Pro Platz ist BIMcollab für Issues allein günstiger; Team enthält mehr als Issues. Unsere geplanten Preise stehen auf der Preisseite.",
+        caption: "Quelle: bimcollab.com/pricing, abgerufen am 12. November 2026; die Seite nennt keine Mindestanzahl an Nutzern. Pro Platz ist BIMcollab für Issues allein günstiger; Project enthält mehr als Issues. Unsere geplanten Preise stehen auf der Preisseite.",
       },
       {
         type: "p",
         text: [
-          "Wenn Sie nur Issues brauchen, kostet eine spezialisierte Issue-Plattform pro Person weniger. Team lohnt sich, wenn dasselbe Team auch Kollisionen koordiniert (siehe ",
+          "Wenn Sie nur Issues brauchen, kostet eine spezialisierte Issue-Plattform pro Person weniger. Project lohnt sich, wenn dasselbe Team auch Kollisionen koordiniert (siehe ",
           { text: "Kollisionsprüfung im Browser", to: "ifc-clash-detection-browser" },
           ") und Lieferungen automatisch prüft.",
         ],
@@ -3133,7 +3133,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             text: "Tragen Sie sich in die Warteliste ein",
             href: "https://www.ifcvieweronline.eu/pricing/?role=team",
           },
-          ", oder sehen Sie, wie der Team-Tarif zu ",
+          ", oder sehen Sie, wie der Project-Tarif zu ",
           { text: "einem Ingenieurbüro", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           " passt.",
         ],
@@ -3249,7 +3249,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/automation-connect-watched-folder.jpg",
         alt: "Einen überwachten Ordner verbinden: der Befehl für eine geplante Aufgabe und der einzufügende Schlüssel",
-        caption: "Design-Vorschau mit Beispieldaten, spanische Oberfläche. Der Schlüssel ist nicht echt, und es wird nichts geprüft, bevor der Team-Tarif öffnet.",
+        caption: "Design-Vorschau mit Beispieldaten, spanische Oberfläche. Der Schlüssel ist nicht echt, und es wird nichts geprüft, bevor der Project-Tarif öffnet.",
         width: 1600,
         height: 1263,
         srcSet: [
@@ -3500,7 +3500,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Wie viele E-Mails sind enthalten?",
-        a: "Geplant: Pro 200 im Monat, von Hand versendet; Team 1.000 im Monat mit Automatisierungen; Reception 3.000 im Monat und Ihre eigene Versanddomain.",
+        a: "Geplant: Pro 200 im Monat, von Hand versendet; Project 1.000 im Monat mit Automatisierungen; Reception 3.000 im Monat und Ihre eigene Versanddomain.",
       },
     ],
     content: [
@@ -3683,7 +3683,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         rows: [
           ["Free", "Einen Link zum Modell im Viewer teilen, wie heute"],
           ["Pro", "Bis zu 200 E-Mails im Monat, von Hand mit Vorlagen versendet"],
-          ["Team", "Bis zu 1.000 im Monat, mit Automatisierungen, Segmenten und Betreff-Tests"],
+          ["Project", "Bis zu 1.000 im Monat, mit Automatisierungen, Segmenten und Betreff-Tests"],
           ["Reception", "Bis zu 3.000 im Monat, „Lieferung angenommen“ an den Bauherrn, Ihre eigene Domain"],
         ],
         caption: "Geplante Limits. Die Preise der einzelnen Tarife stehen auf der Preisseite.",
@@ -3777,7 +3777,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Was wird es kosten?",
-        a: "Die Kollisionsprüfung ist für den Pro-Tarif vorgesehen, die Koordination (Zuweisen, gemeinsame Status, der Bericht) für Team. Die geplanten Preise stehen auf der Preisseite.",
+        a: "Die Kollisionsprüfung ist für den Pro-Tarif vorgesehen, die Koordination (Zuweisen, gemeinsame Status, der Bericht) für Project. Die geplanten Preise stehen auf der Preisseite.",
       },
     ],
     content: [
@@ -3925,14 +3925,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "ul",
         items: [
           "Pro: Exportieren Sie die Kollision als BCF 2.1 oder 3.0, mit Kamera und Komponenten, und öffnen Sie sie in BIMcollab, Solibri oder Navisworks.",
-          "Team: Weisen Sie sie einer Person mit Fälligkeitsdatum zu (im BCF als AssignedTo und DueDate), und das ganze Team sieht dieselben Status.",
+          "Project: Weisen Sie sie einer Person mit Fälligkeitsdatum zu (im BCF als AssignedTo und DueDate), und das ganze Team sieht dieselben Status.",
         ],
       },
       {
         type: "image",
         src: "blog/images/live-clash-focus-create-issue.jpg",
         alt: "Eine Vorhangfassade, die eine Geschossdecke um 339 mm durchdringt, in 3D fokussiert, mit der GlobalId beider Bauteile und der Schaltfläche zum Anlegen eines Issues",
-        caption: "Lokaler Test des Arbeitsbereichs auf unserem eigenen Server mit den Testmodellen von Hotel Vela (echte IFC-Dateien), spanische Oberfläche. Noch nicht geöffnet. Zuweisen, gemeinsame Status und das Anlegen von Issues gehören zum Team-Tarif.",
+        caption: "Lokaler Test des Arbeitsbereichs auf unserem eigenen Server mit den Testmodellen von Hotel Vela (echte IFC-Dateien), spanische Oberfläche. Noch nicht geöffnet. Zuweisen, gemeinsame Status und das Anlegen von Issues gehören zum Project-Tarif.",
         width: 1600,
         height: 1000,
         srcSet: [
@@ -3981,7 +3981,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
-      { type: "h2", text: "Und der Auftraggeber erfährt es, ohne das Modell zu öffnen (Vorschau, Team)" },
+      { type: "h2", text: "Und der Auftraggeber erfährt es, ohne das Modell zu öffnen (Vorschau, Project)" },
       {
         type: "p",
         text: "Dieselben Zahlen aus dem Trend können in das Update einfließen, das das Team an den Auftraggeber schickt: „12 Kollisionen diese Woche gelöst“, mit einem Link zu einer Projektseite, auf der er die Zusammenfassung und die 3D-Ansicht sieht und eine Frage schreiben kann, die als Gesprächsfaden zum Team zurückkommt. Ein Konto braucht er dafür nicht.",
@@ -4267,7 +4267,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Die Regeln sind nicht in jeder Phase gleich: S2 verlangt nicht, was S4 verlangt. In der Regelbibliothek des Unternehmens (Vorschau, Team-Tarif) trägt jede Regel ihre ISO-19650-Phase, jede Version wird von jemand anderem als dem Autor freigegeben, und bevor sich eine Regel ändert, sehen Sie, welche Bauteile die Änderung betrifft. Der Link, den Ihre Subunternehmer erhalten, zeigt immer auf die für die aktuelle Phase freigegebene Version; alte Links brechen nicht.",
+        text: "Die Regeln sind nicht in jeder Phase gleich: S2 verlangt nicht, was S4 verlangt. In der Regelbibliothek des Unternehmens (Vorschau, Project-Tarif) trägt jede Regel ihre ISO-19650-Phase, jede Version wird von jemand anderem als dem Autor freigegeben, und bevor sich eine Regel ändert, sehen Sie, welche Bauteile die Änderung betrifft. Der Link, den Ihre Subunternehmer erhalten, zeigt immer auf die für die aktuelle Phase freigegebene Version; alte Links brechen nicht.",
       },
       {
         type: "p",
@@ -4462,7 +4462,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             "Im Pilotprojekt jede Woche von Hand erstellt",
             "Vorschau (Reception-Tarif)",
           ],
-          ["Regeln pro Phase mit Freigabe und der Auswirkung jeder Änderung", "Nein", "Vorschau (Team-Tarif)"],
+          ["Regeln pro Phase mit Freigabe und der Auswirkung jeder Änderung", "Nein", "Vorschau (Project-Tarif)"],
           ["Automatisches Update an den Auftraggeber von Ihrer Domain", "Nein", "Vorschau (Reception-Tarif)"],
         ],
       },

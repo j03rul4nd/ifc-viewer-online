@@ -1,6 +1,6 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
 
-// Three tools that are built but not open yet: clash detection (Pro/Team),
+// Three tools that are built but not open yet: clash detection (Pro/Project),
 // receiving subcontractor models (Reception) and checking a folder (Pro).
 // Written from the closed drafts of 2026-11-12 (docs-planning/blog-borradores).
 //
@@ -65,7 +65,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { q: 'Are my models uploaded to run the clash tests?', a: 'No. The geometry is read and tested in your browser, so the models stay on your computer.' },
       { q: 'What kinds of clash does it find?', a: 'Hard clashes, where two elements pass through each other (tested triangle against triangle, not only bounding boxes), and clearance clashes, where two elements are closer than a set distance.' },
       { q: 'How big a model can it handle?', a: 'A 94 MB IFC with 1.44 million triangles was tested all against all in about 8 seconds on a laptop. Above 1 to 2 GB the browser runs out of memory and a desktop tool is the better choice.' },
-      { q: 'How much will it cost?', a: 'Clash detection is planned for the Pro plan, and coordination (assigning, shared states, the report) for Team. The planned prices are on the pricing page.' },
+      { q: 'How much will it cost?', a: 'Clash detection is planned for the Pro plan, and coordination (assigning, shared states, the report) for Project. The planned prices are on the pricing page.' },
     ],
     content: [
       { type: 'callout', variant: 'info', title: 'Preview', text: ['Clash detection is built and measured, but it is not open yet. The screenshots use sample models. If you want to try it when it opens, ', { text: 'join the waitlist', href: `${SITE}/pricing/?role=team` }, '.'] },
@@ -120,17 +120,17 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
         type: 'ul',
         items: [
           'Pro: export the clash as BCF 2.1 or 3.0, with camera and components, and open it in BIMcollab, Solibri or Navisworks.',
-          'Team: assign it to a person with a due date (it travels in the BCF as AssignedTo and DueDate), and the whole team sees the same states.',
+          'Project: assign it to a person with a due date (it travels in the BCF as AssignedTo and DueDate), and the whole team sees the same states.',
         ],
       },
-      shot('live-clash-focus-create-issue', 1600, 1000, 'A curtain wall crossing a floor slab by 339 mm, focused in 3D, with the GlobalId of both elements and the button to create an issue', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet. Assigning, sharing states and creating issues belong to the Team plan.'),
+      shot('live-clash-focus-create-issue', 1600, 1000, 'A curtain wall crossing a floor slab by 339 mm, focused in 3D, with the GlobalId of both elements and the button to create an issue', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet. Assigning, sharing states and creating issues belong to the Project plan.'),
       { type: 'p', text: ['Not sure whether to use BCF 2.1 or 3.0? We have a ', { text: 'comparison of how each stores the camera', to: 'bcf-2-1-vs-3-0-viewpoints' }, '.'] },
       { type: 'h2', text: 'A report you can show' },
       { type: 'p', text: 'The coordination report carries the 10 most expensive clashes with their pictures, the trend, the estimated total and the breakdown by test, storey and person. It is printable HTML: save it as PDF and attach it to the minutes.' },
       shot('clash-detection-coordination-report', 800, 491, 'Coordination report with pictures of the most expensive clashes', 'Design preview with sample data, Spanish interface.'),
       { type: 'p', text: 'The list can also be reviewed on a phone: only the rows on screen are drawn. With the 4,827 results of the tower, sorting, filtering or changing a state takes under 100 ms.' },
       shot('clash-detection-phone', 469, 1015, 'Clash list on a phone, in dark mode', 'Design preview with sample data, Spanish interface.'),
-      { type: 'h2', text: 'And the client finds out without opening the model (preview, Team)' },
+      { type: 'h2', text: 'And the client finds out without opening the model (preview, Project)' },
       { type: 'p', text: 'The same figures from the trend can go into the update the team sends to the client: "12 clashes resolved this week", with a link to a project page where they see the summary and the 3D view and can write a question that comes back to the team as a thread. They do not need an account.' },
       shot('client-update-clash-summary-template', 1440, 900, 'Email template for the client with the block of resolved clashes', 'Design preview with sample data, Spanish interface. Sending is switched off.'),
       { type: 'h2', text: 'Beyond two elements touching (preview)' },
@@ -225,7 +225,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'You create a requirements link with your profile (EIR or IDS rules), the minimum score and your ISO 19650 naming convention. You paste it into the BEP, the tender documents or the email to subcontractors. The supplier opens it, drops their IFC and sees whether you will accept it: the file is checked in their browser and never leaves their computer. No account needed.' },
       { type: 'p', text: 'If the name or the score fails, they are told before sending, field by field, with a link to how to fix it.' },
       shot('subcontractor-requirements-link-what-to-fix', 1600, 1111, 'The page the supplier sees: their model does not meet the requirements, what to fix and how', 'Design preview with sample data, Spanish interface. Checking with the link is free today; the contractor\'s branding and the receipt belong to the Reception plan.'),
-      { type: 'p', text: 'The rules are not the same at every stage: S2 does not ask for what S4 asks for. In the company rule library (preview, Team plan) each rule carries its ISO 19650 stage, someone other than the author approves each version, and before a rule changes you see which elements the change affects. The link your subcontractors receive always points to the version approved for the current stage; old links do not break.' },
+      { type: 'p', text: 'The rules are not the same at every stage: S2 does not ask for what S4 asks for. In the company rule library (preview, Project plan) each rule carries its ISO 19650 stage, someone other than the author approves each version, and before a rule changes you see which elements the change affects. The link your subcontractors receive always points to the version approved for the current stage; old links do not break.' },
       { type: 'p', text: ['With the Reception plan (preview) the same page also delivers the file: the supplier checks it, presses send and gets a receipt with the SHA-256 fingerprint of the file, then sees your decision on their own deliveries. More on that page in ', { text: 'an upload page for suppliers without an account', to: 'supplier-ifc-upload-page-no-account' }, '.'] },
       shot('live-supplier-upload-check', 1320, 1480, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted, and a receipt with the SHA-256 of the file', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet. Server deliveries belong to the Reception plan.'),
       shot('rule-version-effect-subcontractor-link', 1440, 1000, 'Effect of a new rule version on the model, and the link for subcontractors with the approved version', 'Design preview with sample data, Spanish interface.'),
@@ -262,7 +262,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
           ['Inbox per project, one-screen decision, queue with shortcuts', 'No', 'Preview (Reception plan)'],
           ['Fingerprinted log and CSV, compliance sheet per supplier', 'No', 'Preview (Reception plan)'],
           ['Report for site management', 'In the pilot, prepared by hand each week', 'Preview (Reception plan)'],
-          ['Rules per stage with approval and the effect of each change', 'No', 'Preview (Team plan)'],
+          ['Rules per stage with approval and the effect of each change', 'No', 'Preview (Project plan)'],
           ['Automatic update to the client from your domain', 'No', 'Preview (Reception plan)'],
         ],
       },

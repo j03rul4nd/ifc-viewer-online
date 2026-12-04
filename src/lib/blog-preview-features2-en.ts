@@ -1,9 +1,9 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
 
 // The other five posts of the 2026-11-12 proposal (docs-planning/blog-borradores/00):
-// custom rules (Pro), the company rule library (Team), shared BCF issues (Team),
-// automatic checks on every delivery (Team/Developer) and the client update
-// (Team/Reception). Same rules as blog-preview-features-en.ts:
+// custom rules (Pro), the company rule library (Project), shared BCF issues (Project),
+// automatic checks on every delivery (Project/Developer) and the client update
+// (Project/Reception). Same rules as blog-preview-features-en.ts:
 //   - Every paid tool is a PREVIEW. Calls to action: the waitlist and "talk to
 //     us" (/pricing/?role=…, /for-engineering/, /for-contractors/).
 //   - What is free today is said to be free, and is the secondary action.
@@ -73,7 +73,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       { q: 'Can I write my own rules today?', a: 'You can already check models against your own profiles for free: the EIR editor and IDS files work in the viewer. Writing rules as a sentence with a live preview, test cases and the coverage matrix are in preview and not open yet.' },
       { q: 'Are the rules locked into your tool?', a: 'No. Every data and relation rule is written out as IDS 1.0, the buildingSMART standard, so it runs in any IDS checker, including the free one in the viewer.' },
       { q: 'Can the rules check geometry?', a: 'In preview: free space in front of doors and the clear height of spaces. Today those rules run on sample geometry (boxes); on real models they will use the geometry that clash detection already reads.' },
-      { q: 'Which plan will it be in?', a: 'Writing, testing and coverage are planned for Pro; the shared company library with approval is planned for Team. The planned prices are on the pricing page.' },
+      { q: 'Which plan will it be in?', a: 'Writing, testing and coverage are planned for Pro; the shared company library with approval is planned for Project. The planned prices are on the pricing page.' },
     ],
     content: [
       { type: 'callout', variant: 'info', title: 'Preview', text: ['Checking a model against your rules is free today and will stay free. The rule editor described here is built but not open; the screenshots use a sample model. ', { text: 'Join the waitlist', href: `${SITE}/pricing/?role=solo` }, ' to try it when it opens.'] },
@@ -158,7 +158,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       { q: 'Can I take the rules elsewhere?', a: 'Yes. The approved version exports as IDS 1.0, and IDS files can be imported into the library.' },
     ],
     content: [
-      { type: 'callout', variant: 'info', title: 'Preview', text: ['The company rule library is built with sample data and is not open yet. It is planned for the Team plan. If you would rather see it on a call, ', { text: 'talk to us', href: `${SITE}/for-contractors/` }, '.'] },
+      { type: 'callout', variant: 'info', title: 'Preview', text: ['The company rule library is built with sample data and is not open yet. It is planned for the Project plan. If you would rather see it on a call, ', { text: 'talk to us', href: `${SITE}/for-contractors/` }, '.'] },
       { type: 'p', text: 'In most firms the checking rules live in one person\'s head, or in a file that one person edits. That works until someone relaxes a rule for one project and every other project inherits it, or until a subcontractor asks which version of the requirements they were checked against and nobody can say.' },
       { type: 'p', text: ['Writing a rule well is one problem (we cover it in ', { text: 'writing and testing your own rules', to: 'write-test-custom-bim-rules' }, '). Governing who changes the company\'s rules, and when, is another.'] },
       {
@@ -267,7 +267,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       { type: 'p', text: ['BIMcollab is the best-known shared BCF platform. Prices from its official page, read on 12 November 2026. ', { cite: 'bimcollab-pricing' }, ' ', { cite: 'ivo-pricing' }] },
       {
         type: 'table',
-        headers: ['', 'BIMcollab Platform', 'IFC Viewer Online Team (preview)'],
+        headers: ['', 'BIMcollab Platform', 'IFC Viewer Online Project (preview)'],
         rows: [
           ['Price per person', 'Basic €12.50, Advanced €18.75, Enterprise €25 per user per month, billed yearly (€19, €29, €39 billed monthly)', '€119 per project a month, billed yearly (5 seats included)'],
           ['Guests (client, contractor)', 'See their plans', 'Free, no seat'],
@@ -275,13 +275,13 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
           ['BCF 2.1 / 3.0', 'Yes', 'Yes, import and export'],
           ['What else is included', 'Issue platform; Zoom and Nexus per plan', 'Clash detection, rules, automations and the client update'],
         ],
-        caption: 'Source: bimcollab.com/pricing, read on 12 November 2026; the page states no minimum number of users. Per seat, BIMcollab is cheaper for issues alone; Team includes more than issues. Our planned prices are on the pricing page.',
+        caption: 'Source: bimcollab.com/pricing, read on 12 November 2026; the page states no minimum number of users. Per seat, BIMcollab is cheaper for issues alone; Project includes more than issues. Our planned prices are on the pricing page.',
       },
-      { type: 'p', text: ['If issues are all you need, a dedicated issue platform costs less per person. Team makes sense when the same team also coordinates clashes (see ', { text: 'clash detection in the browser', to: 'ifc-clash-detection-browser' }, ') and checks deliveries automatically.'] },
+      { type: 'p', text: ['If issues are all you need, a dedicated issue platform costs less per person. Project makes sense when the same team also coordinates clashes (see ', { text: 'clash detection in the browser', to: 'ifc-clash-detection-browser' }, ') and checks deliveries automatically.'] },
       { type: 'h2', text: 'What you can already do for free' },
       { type: 'p', text: ['Open several IFC models together, create BCF issues from the viewer and export or import BCF 2.1 and 3.0. Free, in your browser. ', { text: 'Open the viewer', href: `${SITE}/` }, '.'] },
       { type: 'h2', text: 'Does your team share issues by email today?' },
-      { type: 'p', text: ['Shared issues are in preview. ', { text: 'Join the waitlist', href: `${SITE}/pricing/?role=team` }, ', or see how the Team plan fits ', { text: 'an engineering firm', href: `${SITE}/for-engineering/` }, '.'] },
+      { type: 'p', text: ['Shared issues are in preview. ', { text: 'Join the waitlist', href: `${SITE}/pricing/?role=team` }, ', or see how the Project plan fits ', { text: 'an engineering firm', href: `${SITE}/for-engineering/` }, '.'] },
     ],
   },
 
@@ -325,7 +325,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       { type: 'feature-demo', step: 'naming', free: 'validator', role: 'build', talk: 'engineering' },
       { type: 'h2', text: 'Connect a source in three steps' },
       { type: 'p', text: 'A wizard asks for the source (watched folder, CI, API), the profile to check with (your house standard, ISO 19650 names, the client\'s IDS) and what to do if a delivery fails. At the end it shows the snippet to copy: a scheduled task for the folder, a YAML step for CI, or a curl call. Only new or changed files are sent.' },
-      shot('automation-connect-watched-folder', 1600, 1263, 'Connecting a watched folder: the command for a scheduled task and the key to paste', `${ES_UI} The key is not real and nothing is checked until the Team plan opens.`),
+      shot('automation-connect-watched-folder', 1600, 1263, 'Connecting a watched folder: the command for a scheduled task and the key to paste', `${ES_UI} The key is not real and nothing is checked until the Project plan opens.`),
       { type: 'h2', text: 'See the result before you switch it on' },
       { type: 'p', text: 'An automation set up blind tends to be switched off after its first noisy week. So the wizard runs the chosen profile on your deliveries of the last week: "of 31 deliveries, 25 would pass, 6 would fail and 5 issues would open; the most common failure: doors without FireRating."' },
       shot('automation-preview-last-week', 1600, 1263, 'Wizard step with the profile and the preview of what would have happened to last week\'s deliveries', `${ES_UI}`),
@@ -390,7 +390,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       { q: 'Can I send these updates today?', a: 'No. Sending is switched off: the screens use sample data and nothing leaves the browser. Sharing a link to the model in the viewer is free today.' },
       { q: 'Do you track whether the client opened the email?', a: 'No. There is no tracking pixel. Only clicks on the project link are counted, per message and never per person, and fewer than 3 shows as "<3".' },
       { q: 'Who receives the updates?', a: 'Only contacts who gave their consent, with one-click unsubscribe in every email. After unsubscribing, only the client can subscribe again.' },
-      { q: 'How many emails are included?', a: 'Planned: Pro 200 a month sent by hand; Team 1,000 a month with automations; Reception 3,000 a month and your own sending domain.' },
+      { q: 'How many emails are included?', a: 'Planned: Pro 200 a month sent by hand; Project 1,000 a month with automations; Reception 3,000 a month and your own sending domain.' },
     ],
     content: [
       { type: 'callout', variant: 'info', title: 'Preview', text: ['The client update is designed and built, but sending is switched off and the screenshots use sample data. ', { text: 'Join the waitlist', href: `${SITE}/pricing/?role=team` }, ' to try it when it opens.'] },
@@ -444,7 +444,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
         rows: [
           ['Free', 'Sharing a link to the model in the viewer, as today'],
           ['Pro', 'Up to 200 emails a month, sent by hand with templates'],
-          ['Team', 'Up to 1,000 a month, with automations, segments and subject tests'],
+          ['Project', 'Up to 1,000 a month, with automations, segments and subject tests'],
           ['Reception', 'Up to 3,000 a month, "delivery accepted" to the developer, your own domain'],
         ],
         caption: 'Planned limits. The prices of each plan are on the pricing page.',

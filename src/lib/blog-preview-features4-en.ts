@@ -67,7 +67,7 @@ export const PREVIEW_FEATURE_POSTS4_EN: BlogPost[] = [
       { q: 'Where do the numbers come from?', a: 'From the project: the Health Score of the federated model, clashes by discipline pair, BCF issues, version changes and failed IDS requirements. Where a project has no data yet, the template shows sample figures and says so.' },
       { q: 'Do they work in Outlook and on phones?', a: 'They are built the way email has to be built: tables, inline styles, Outlook conditionals, fonts every client has, a dark version and a phone layout at 375 px. We have checked them in a browser engine; checks in real mail clients come before sending opens.' },
       { q: 'Can I use my own brand?', a: 'Yes: the publication name, your accent colour (it is darkened automatically if it would be hard to read), one of three type pairings, and your studio and client logos.' },
-      { q: 'Which plan will it be in?', a: 'Client and project mail is planned for Team and above. The planned prices are on the pricing page.' },
+      { q: 'Which plan will it be in?', a: 'Client and project mail is planned for Project and above. The planned prices are on the pricing page.' },
     ],
     content: [
       PREVIEW,
@@ -126,7 +126,7 @@ export const PREVIEW_FEATURE_POSTS4_EN: BlogPost[] = [
       { type: 'related', to: 'subcontractor-model-change-email' },
       { type: 'related', to: 'weekly-bim-client-update' },
       { type: 'h2', text: 'What is free and what is planned' },
-      { type: 'p', text: ['Opening, checking and sharing a model in the viewer stays free, as today, and so does the ', { text: 'Health Score', to: 'ifc-health-score-guide' }, '. Project mail needs a server to send, so it is planned for Team and above.'] },
+      { type: 'p', text: ['Opening, checking and sharing a model in the viewer stays free, as today, and so does the ', { text: 'Health Score', to: 'ifc-health-score-guide' }, '. Project mail needs a server to send, so it is planned for Project and above.'] },
       CTA,
     ],
   },
