@@ -16,7 +16,12 @@ import { parseManifest } from '../lib/federation-manifest'
 import { saveToLibrary } from '../lib/federation-library'
 import FederationLibraryList, { downloadManifest } from './FederationLibraryList'
 import FederationComparePanel from './FederationComparePanel'
-import { manifestFromSession, modelCountBucket, FEDERATION_FILE_SUFFIX } from '../lib/federation-session'
+import { manifestFromSession, modelCountBucket, FEDERATION_FILE_SUFFIX, type SessionInput } from '../lib/federation-session'
+import type { ModelSummary } from '../lib/federation-manifest'
+import { alignmentSection, clashSection, summaryFromScan } from '../lib/federation-deep-session'
+import { useFederationCheckStore } from '../stores/federationCheckStore'
+import { useValidationStore } from '../stores/validationStore'
+import { useClashStore } from '../stores/clashStore'
 import { restoreAndReport } from '../lib/federation-restore'
 import { useFederationOpenStore } from '../stores/federationOpenStore'
 import { trackFeatureUsed } from '../lib/analytics'
@@ -28,6 +33,22 @@ interface Props {
   chipClass?: string
   /** Called once the IFC files were handed to the loader (e.g. close the dialog). */
   onStarted?: () => void
+}
+
+/** Summary, alignment and clash sections from what this session has (all optional). */
+function deepSections(models: SceneModel[]): Pick<SessionInput, 'summaryById' | 'alignment' | 'clash'> {
+  const check = useFederationCheckStore.getState()
+  const scores = useValidationStore.getState().cachedResultsByModel
+  const summaryById: Record<string, ModelSummary> = {}
+  for (const m of models) {
+    const e = check.scans[m.id]
+    const s = summaryFromScan(e && 'facts' in e ? e.facts : null, scores[m.id]?.qualityScore)
+    if (Object.keys(s).length > 0) summaryById[m.id] = s
+  }
+  const clash = useClashStore.getState()
+  const alignment = alignmentSection(check.diagnoses, check.checkedAt, check.referenceId, check.applied)
+  const clashOut = clashSection(clash.results, clash.records, clash.matrix, clash.lastRun)
+  return { summaryById, ...(alignment ? { alignment } : {}), ...(clashOut ? { clash: clashOut } : {}) }
 }
 
 const newId = (): string => `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
@@ -51,6 +72,7 @@ export default function FederationFileControls({ variant, models = [], chipClass
       id: newId(), name, models, parked: fed.parked,
       opacityById: fed.opacityById, disciplineById: fed.disciplineById, colorByDiscipline: fed.colorByDiscipline,
       views: fed.views,
+      ...deepSections(models),
     })
     downloadManifest(manifest)
     void saveToLibrary(manifest).then(() => useFederationOpenStore.getState().bumpLibrary())

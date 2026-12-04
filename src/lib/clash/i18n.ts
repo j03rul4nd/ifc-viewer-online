@@ -74,6 +74,7 @@ const en = {
   capturing: "Taking images {{done}} / {{total}}",
   reportTopCost: "Most expensive to resolve (estimate)",
   estimate: "estimate",
+  exportCsv: "CSV",
 }
 
 export type ClashTextKey = keyof typeof en
@@ -144,6 +145,7 @@ const es: Dict = {
   capturing: "Tomando imágenes {{done}} / {{total}}",
   reportTopCost: "Más caras de resolver (estimación)",
   estimate: "estimación",
+  exportCsv: "CSV",
 }
 
 const ca: Dict = {
@@ -211,6 +213,7 @@ const ca: Dict = {
   capturing: "Fent imatges {{done}} / {{total}}",
   reportTopCost: "Més cares de resoldre (estimació)",
   estimate: "estimació",
+  exportCsv: "CSV",
 }
 
 const de: Dict = {
@@ -278,6 +281,7 @@ const de: Dict = {
   capturing: "Bilder werden erstellt {{done}} / {{total}}",
   reportTopCost: "Teuerste Lösungen (Schätzung)",
   estimate: "Schätzung",
+  exportCsv: "CSV",
 }
 
 const fr: Dict = {
@@ -345,6 +349,7 @@ const fr: Dict = {
   capturing: "Captures {{done}} / {{total}}",
   reportTopCost: "Les plus coûteux à résoudre (estimation)",
   estimate: "estimation",
+  exportCsv: "CSV",
 }
 
 const it: Dict = {
@@ -412,6 +417,7 @@ const it: Dict = {
   capturing: "Acquisizione immagini {{done}} / {{total}}",
   reportTopCost: "Più costose da risolvere (stima)",
   estimate: "stima",
+  exportCsv: "CSV",
 }
 
 const pt: Dict = {
@@ -479,6 +485,7 @@ const pt: Dict = {
   capturing: "A captar imagens {{done}} / {{total}}",
   reportTopCost: "Mais caras de resolver (estimativa)",
   estimate: "estimativa",
+  exportCsv: "CSV",
 }
 
 const ja: Dict = {
@@ -546,6 +553,7 @@ const ja: Dict = {
   capturing: "画像を作成中 {{done}} / {{total}}",
   reportTopCost: "解決コストが高い順（推定）",
   estimate: "推定",
+  exportCsv: "CSV",
 }
 
 const zh: Dict = {
@@ -613,6 +621,7 @@ const zh: Dict = {
   capturing: "正在截图 {{done}} / {{total}}",
   reportTopCost: "解决成本最高（估算）",
   estimate: "估算",
+  exportCsv: "CSV",
 }
 
 const th: Dict = {
@@ -680,6 +689,7 @@ const th: Dict = {
   capturing: "กำลังถ่ายภาพ {{done}} / {{total}}",
   reportTopCost: "แก้ไขแพงที่สุด (ประมาณ)",
   estimate: "ประมาณ",
+  exportCsv: "CSV",
 }
 
 export const CLASH_TEXTS: Record<string, Dict> = { en, es, ca, de, fr, it, pt, ja, zh, th }

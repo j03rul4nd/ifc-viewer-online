@@ -35,6 +35,8 @@ import { cloudSync, isClashCloudEnabled, localSync, projectKey } from '../../lib
 import { getPaidToken, paidApi, paidApiBase } from '../../lib/cloud/paid-client'
 import { usePaidDataSource } from '../../hooks/usePaidQuery'
 import { downloadBcfBlob } from '../../lib/bcf'
+import { clashesToCsv, clashPairs } from '../../lib/federation-deep-session'
+import { trackClashExported, trackClashRun } from '../../lib/analytics'
 import * as THREE from 'three'
 
 interface Props { viewerApiRef: React.MutableRefObject<ViewerAPI | null> }
@@ -173,6 +175,7 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
       const next = reconcile(prev, out.results, out.ranTests, now, (r) => clashTitle(r), testName)
       const resolvedSince = Object.keys(next).filter((k) => next[k].status === 'resolved' && prev[k] && prev[k].status !== 'resolved').length
       setRun(out.results, next, { elements: out.elements, triangles: out.triangles, ms: out.collectMs + out.testMs, collectMs: out.collectMs, at: now, resolvedSince })
+      trackClashRun({ pairs: clashPairs(out.results), elements: out.elements, clashes: out.results.length, ms: out.collectMs + out.testMs })
       const sup = applySuppression(out.results, st.rules)
       st.addTrend(trendPoint(now, collect.map((c) => c.fileName), sup.shown, next, sup.suppressed))
     } catch (err) {
@@ -196,6 +199,18 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
   const exportBcf = () => {
     const topics = clashesToBcfTopics(visible, records, testName)
     downloadBcfBlob(topics, `clashes-${new Date().toISOString().slice(0, 10)}.bcfzip`, '2.1')
+    trackClashExported({ format: 'bcf' })
+  }
+
+  const exportCsv = () => {
+    const csv = clashesToCsv(visible, records, testName)
+    const a = document.createElement('a')
+    // BOM first so spreadsheet apps read the file as UTF-8.
+    a.href = URL.createObjectURL(new Blob([String.fromCharCode(0xfeff) + csv], { type: 'text/csv;charset=utf-8' }))
+    a.download = `clashes-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+    trackClashExported({ format: 'csv' })
   }
 
   const openReport = async (withShots: boolean) => {
@@ -217,6 +232,7 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
       try { viewer.isolateElements([], false); if (cam) viewer.setCameraLookAt(cam.position, cam.target, false) } catch { /* fine */ }
       setShotProgress(null)
     }
+    trackClashExported({ format: 'report' })
     const html = coordinationReportHtml({ lang, project: models.map((m) => m.fileName).join(', '), results: shown, records, testName, shots, trend, suppressed })
     const w = window.open('', '_blank')
     if (!w) {
@@ -257,6 +273,7 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
               <button type="button" className={btn} onClick={() => setPanel((p) => (p === 'matrix' ? 'none' : 'matrix'))} aria-expanded={panel === 'matrix'}>{t('matrix')} ({matrix?.tests.filter((x) => x.enabled).length ?? 0})</button>
               <button type="button" className={btn} onClick={() => setPanel((p) => (p === 'rules' ? 'none' : 'rules'))} aria-expanded={panel === 'rules'} data-testid="clash-rules-toggle">{t('rules')} ({rules.filter((r) => r.enabled).length})</button>
               {results.length > 0 && <button type="button" className={btn} onClick={exportBcf} title={t('exportBcfHint')}>{t('exportBcf')}</button>}
+              {results.length > 0 && <button type="button" className={btn} onClick={exportCsv} data-testid="clash-csv">{t('exportCsv')}</button>}
               {results.length > 0 && team && <button type="button" className={btn} onClick={() => void openReport(true)} data-testid="clash-report">{t('reportShots')}</button>}
             </>
           )}

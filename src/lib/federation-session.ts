@@ -7,6 +7,7 @@
 import type { ModelTransform } from '../types'
 import {
   buildManifest, baseName, type FederationManifestV1, type ManifestModelInput, type ManifestView, type RefId,
+  type ManifestAlignment, type ManifestClash, type ModelSummary,
   MAX_MANIFEST_VIEWS, MAX_VIEW_ID, MAX_VIEW_NAME, MAX_VIEW_SECTIONS,
 } from './federation-manifest'
 import type { FederationView } from './federation'
@@ -37,6 +38,11 @@ export interface SessionInput {
   colorByDiscipline: boolean
   /** Saved views (keyed by file name, as federationStore keeps them). Those naming no file of the set are left out. */
   views?: FederationView[]
+  /** Federation summary per model id. */
+  summaryById?: Record<string, ModelSummary>
+  /** Alignment check and clash run, model references as model ids. */
+  alignment?: ManifestAlignment
+  clash?: ManifestClash
 }
 
 /** File-name-keyed view → manifest view keyed by session model key. */
@@ -74,6 +80,8 @@ export function manifestFromSession(s: SessionInput): FederationManifestV1 {
       if (m.placedByHand) r.placedByHand = true
       const d = s.disciplineById?.[m.id]
       if (d) r.discipline = d
+      const sum = s.summaryById?.[m.id]
+      if (sum) r.summary = sum
       return r
     }),
     ...s.parked.map((p) => ({
@@ -94,6 +102,8 @@ export function manifestFromSession(s: SessionInput): FederationManifestV1 {
     id: s.id, name: s.name, now: s.now, build: s.build,
     models, colorByDiscipline: s.colorByDiscipline,
     ...(views.length > 0 ? { views } : {}),
+    ...(s.alignment ? { alignment: s.alignment } : {}),
+    ...(s.clash ? { clash: s.clash } : {}),
   })
 }
 

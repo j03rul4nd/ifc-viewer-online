@@ -764,6 +764,7 @@ export default function ScenePanel({
             }}
             onPark={handlePark}
             onUnpark={handleUnpark}
+            viewerApiRef={viewerApiRef}
           />
         )}
 

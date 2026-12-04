@@ -15,6 +15,8 @@ import { useFederationOpenStore, type FederationOpenSource } from '../stores/fed
 import { parseManifest } from './federation-manifest'
 import { toast } from '../stores/toastStore'
 import i18n from '../i18n/config'
+import { recordsFromManifest } from './federation-deep-session'
+import { parseMatrix } from './clash/model'
 
 export type RestoreApplier = (modelId: string, apply: RestoreApply) => void
 let applier: RestoreApplier | null = null
@@ -97,6 +99,14 @@ export async function restoreAndReport(manifest: FederationManifestV1, files: Fi
   const open = useFederationOpenStore.getState()
   open.setPending(null)
   const miss = await runFederationRestore(manifest, files, source)
+  if (manifest.clash) {
+    // Clash decisions travel with the file; the store module loads with them only.
+    const records = recordsFromManifest(manifest.clash)
+    const matrix = manifest.clash.matrix ? parseMatrix(JSON.stringify(manifest.clash.matrix)) : null
+    if (Object.keys(records).length > 0 || matrix) {
+      void import('../stores/clashStore').then(({ useClashStore }) => useClashStore.getState().importRecords(records, matrix))
+    }
+  }
   open.setMissing(miss)
   if (miss.length > 0) toast(`${i18n.t('common:federationFile.missing', { count: miss.length })}: ${miss.join(', ')}`, 'warning')
 }

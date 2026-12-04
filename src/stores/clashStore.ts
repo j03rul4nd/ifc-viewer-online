@@ -46,6 +46,8 @@ interface ClashState {
   setMatrix: (m: ClashMatrix) => void
   setRun: (results: ClashResult[], records: Record<string, ClashRecord>, info: ClashRunInfo) => void
   updateRecord: (key: string, patch: Partial<ClashRecord>) => void
+  /** Decisions (and a matrix, if none is set) from a saved federation file. Newer wins per key. */
+  importRecords: (records: Record<string, ClashRecord>, matrix?: ClashMatrix | null) => void
   setGroupBy: (g: GroupBy) => void
   setSortBy: (s: SortBy) => void
   setStatusFilter: (s: ClashStatus | 'all') => void
@@ -86,6 +88,13 @@ export const useClashStore = create<ClashState>()((set, get) => ({
     const prev = get().records
     set({ results, records, lastRun, selectedKey: null })
     persist(get, set, prev, records)
+  },
+  importRecords: (incoming, matrix) => {
+    const prev = get().records
+    const records = mergeRecords(prev, incoming)
+    set({ records })
+    persist(get, set, prev, records)
+    if (matrix && !get().matrix) { write(MATRIX_KEY, matrix); set({ matrix }) }
   },
   updateRecord: (key, patch) => {
     const prev = get().records
