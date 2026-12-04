@@ -654,6 +654,21 @@ export function trackFeatureUsed(props: {
   track('feature_used', props)
 }
 
+// ── Federation coordination check + clash ───────────────────────────────────
+// Counts only — never file names, coordinates or element ids.
+
+export function trackFederationAlignmentChecked(props: { models: number; issues: number }): void {
+  track('federation_alignment_checked', { models: props.models, issues: props.issues })
+}
+
+export function trackClashRun(props: { pairs: number; elements: number; clashes: number; ms: number }): void {
+  track('clash_run', { pairs: props.pairs, elements: props.elements, clashes: props.clashes, ms: Math.round(props.ms) })
+}
+
+export function trackClashExported(props: { format: 'bcf' | 'csv' | 'report' }): void {
+  track('clash_exported', { format: props.format })
+}
+
 // ── Data integration ─────────────────────────────────────────────────────────
 // INV-5: categories and bucketed counts only — never file names, sizes, URLs
 // or coordinates. `data_added` means "handed to a loader or the IFC review",

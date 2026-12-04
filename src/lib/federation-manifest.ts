@@ -34,7 +34,47 @@ export interface FederationModelRef {
   opacity: number
   transform?: ModelTransform
   placedByHand?: boolean
+  /** Federation summary (shareable facts read from the file; no names of people). */
+  summary?: ModelSummary
 }
+
+/** What the federation summary knows about one file. All optional. */
+export interface ModelSummary {
+  unit?: string
+  app?: string
+  organization?: string
+  elements?: number
+  storeys?: number
+  georef?: 'map' | 'site' | 'none'
+  crs?: string
+  /** Last validation score (0–100) seen in this session. */
+  score?: number
+}
+
+/** Alignment check result and the temporary alignments applied. */
+export interface ManifestAlignment {
+  checkedAt: string
+  referenceId?: RefId
+  issues: Array<{ a: RefId; b: RefId; code: string; severity: 'error' | 'warning' | 'info'; value?: number }>
+  applied: Array<{ refId: RefId; against: RefId; method: string; offset: Vec3; at: string }>
+}
+
+/** Clash run saved with the federation: the matrix, a capped result list and decisions. */
+export interface ManifestClash {
+  at: string
+  matrix?: unknown
+  stats: { elements: number; clashes: number; ms: number; pairs: number }
+  results: Array<{
+    key: string; test: string; kind: 'hard' | 'clearance'; distance: number; depth: number; point: Vec3
+    a: ManifestClashSide; b: ManifestClashSide
+  }>
+  records: Record<string, { status: string; note?: string; assignee?: string; due?: string; firstSeen?: string; lastSeen?: string; updatedAt?: string }>
+  truncated?: boolean
+}
+export interface ManifestClashSide { refId?: RefId; guid?: string; category: string; storey?: string; name?: string }
+
+export const MAX_MANIFEST_CLASHES = 1000
+export const MAX_MANIFEST_ALIGN = 500
 
 export interface ManifestView {
   id: string
@@ -69,6 +109,8 @@ export interface FederationManifestV1 {
   zones?: Array<{ id: string; name: string; refIds: RefId[] }>
   camera?: { position: Vec3; target: Vec3 }
   compare?: { baselineIds: string[] }
+  alignment?: ManifestAlignment
+  clash?: ManifestClash
 }
 
 // ── Build ────────────────────────────────────────────────────────────────────
@@ -86,6 +128,7 @@ export interface ManifestModelInput {
   transform?: ModelTransform
   discipline?: string
   placedByHand?: boolean
+  summary?: ModelSummary
 }
 
 export interface ManifestInput {
@@ -103,6 +146,9 @@ export interface ManifestInput {
   zones?: Array<{ id: string; name: string; keys: string[] }>
   camera?: { position: Vec3; target: Vec3 }
   compare?: { baselineIds: string[] }
+  /** Model references in here are input model keys (mapped to refIds). */
+  alignment?: ManifestAlignment
+  clash?: ManifestClash
 }
 
 /** Strip any directory part (POSIX or Windows) — only the basename is kept. */
@@ -145,6 +191,7 @@ export function buildManifest(input: ManifestInput): FederationManifestV1 {
     if (m.discipline) ref.discipline = m.discipline
     if (m.transform) ref.transform = JSON.parse(JSON.stringify(m.transform)) as ModelTransform
     if (m.placedByHand) ref.placedByHand = true
+    if (m.summary && Object.keys(m.summary).length > 0) ref.summary = { ...m.summary }
     return ref
   })
 
@@ -178,6 +225,44 @@ export function buildManifest(input: ManifestInput): FederationManifestV1 {
   }
   if (input.camera) manifest.camera = { position: [...input.camera.position], target: [...input.camera.target] }
   if (input.compare) manifest.compare = { baselineIds: [...input.compare.baselineIds] }
+  const ref = (k: string | undefined) => (k ? keyToRef.get(k) : undefined)
+  if (input.alignment) {
+    const al = input.alignment
+    const referenceId = ref(al.referenceId)
+    manifest.alignment = {
+      checkedAt: al.checkedAt,
+      ...(referenceId ? { referenceId } : {}),
+      issues: al.issues.flatMap((i) => { const a = ref(i.a), b = ref(i.b); return a && b ? [{ ...i, a, b }] : [] }).slice(0, MAX_MANIFEST_ALIGN),
+      applied: al.applied.flatMap((x) => {
+        const r = ref(x.refId), g = ref(x.against)
+        return r && g ? [{ ...x, refId: r, against: g, offset: [...x.offset] as Vec3 }] : []
+      }).slice(0, MAX_MANIFEST_ALIGN),
+    }
+  }
+  if (input.clash) {
+    const cl = input.clash
+    const side = (s: ManifestClashSide): ManifestClashSide => {
+      const out: ManifestClashSide = { category: s.category }
+      const r = ref(s.refId)
+      if (r) out.refId = r
+      if (s.guid) out.guid = s.guid
+      if (s.storey) out.storey = s.storey
+      if (s.name) out.name = s.name.slice(0, 120)
+      return out
+    }
+    const results = cl.results.slice(0, MAX_MANIFEST_CLASHES)
+    const keys = new Set(results.map((r) => r.key))
+    const records: ManifestClash['records'] = {}
+    for (const [k, v] of Object.entries(cl.records)) if (keys.has(k)) records[k] = { ...v }
+    manifest.clash = {
+      at: cl.at,
+      stats: { ...cl.stats },
+      ...(cl.matrix !== undefined ? { matrix: cl.matrix } : {}),
+      results: results.map((r) => ({ ...r, point: [...r.point] as Vec3, a: side(r.a), b: side(r.b) })),
+      records,
+      ...(cl.truncated || cl.results.length > MAX_MANIFEST_CLASHES ? { truncated: true } : {}),
+    }
+  }
   return manifest
 }
 
@@ -222,6 +307,7 @@ function checkModel(m: unknown, p: string): void {
   need(isNum(o.opacity), `${p}.opacity`)
   for (const k of ['sha256', 'schema', 'discipline', 'stackKey', 'supersededBy']) optStr(o, k, p)
   if (o.placedByHand !== undefined) need(typeof o.placedByHand === 'boolean', `${p}.placedByHand`)
+  if (o.summary !== undefined) need(isObj(o.summary), `${p}.summary`)
   if (o.container !== undefined) {
     need(isObj(o.container), `${p}.container`)
     for (const v of Object.values(o.container as object)) need(isStr(v), `${p}.container`)
@@ -282,6 +368,22 @@ function checkV1(o: Record<string, unknown>): void {
   if (o.compare !== undefined) {
     const c = o.compare
     need(isObj(c) && Array.isArray(c.baselineIds) && c.baselineIds.every(isStr), 'compare')
+  }
+  if (o.alignment !== undefined) {
+    const a = o.alignment
+    need(isObj(a) && isStr(a.checkedAt) && Array.isArray(a.issues) && Array.isArray(a.applied), 'alignment')
+    const al = a as { issues: unknown[]; applied: unknown[] }
+    need(al.issues.length <= MAX_MANIFEST_ALIGN && al.applied.length <= MAX_MANIFEST_ALIGN, 'alignment')
+    al.issues.forEach((i, k) => need(isObj(i) && isStr(i.a) && isStr(i.b) && isStr(i.code) && isStr(i.severity), `alignment.issues[${k}]`))
+    al.applied.forEach((x, k) => need(isObj(x) && isStr(x.refId) && isStr(x.against) && isStr(x.method) && isVec3(x.offset), `alignment.applied[${k}]`))
+  }
+  if (o.clash !== undefined) {
+    const c = o.clash
+    need(isObj(c) && isStr(c.at) && isObj(c.stats) && Array.isArray(c.results) && isObj(c.records), 'clash')
+    const cl = c as { results: unknown[]; records: Record<string, unknown> }
+    need(cl.results.length <= MAX_MANIFEST_CLASHES, 'clash.results')
+    cl.results.forEach((r, k) => need(isObj(r) && isStr(r.key) && isStr(r.test) && isVec3(r.point) && isObj(r.a) && isObj(r.b), `clash.results[${k}]`))
+    need(Object.values(cl.records).every((r) => isObj(r) && isStr(r.status)), 'clash.records')
   }
 }
 
