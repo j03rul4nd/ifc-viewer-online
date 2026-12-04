@@ -95,8 +95,8 @@ export default function RulesStudio(_: SectionProps) {
   return (
     <>
       <Head title={r('Rules')} sub={r('Write your own rules as a sentence, test them, see what they cover and govern them as a company. Every rule is IDS 1.0, so it runs in any checker.')} />
-      <Banner tone="info" title={r('Preview on a sample model · Pro and Team plans')}>
-        {r('Checking against your rules stays free in the viewer. Writing, testing and governing rules here is part of Pro; the shared library with approval is Team.')}
+      <Banner tone="info" title={r('Preview on a sample model · Pro and Project plans')}>
+        {r('Checking against your rules stays free in the viewer. Writing, testing and governing rules here is part of Pro; the shared library with approval is Project.')}
       </Banner>
       {syncMsg && <p role="status" className="text-[12.5px] text-[var(--text-dim)] mb-2">{syncMsg}</p>}
       {conflict && (

@@ -247,7 +247,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
           </div>
           <div className="hidden lg:flex flex-col gap-0.5">
             {work.filter((s) => !s.soon && canUse(plan, s)).map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={false} go={go} variant="side" />)}
-            {work.some((s) => !s.soon && !canUse(plan, s)) && <p className="mt-4 mb-1 px-2.5 text-[12px] text-[var(--text-faint)]">{tx("Team plan")}</p>}
+            {work.some((s) => !s.soon && !canUse(plan, s)) && <p className="mt-4 mb-1 px-2.5 text-[12px] text-[var(--text-faint)]">{tx("Project plan")}</p>}
             {work.filter((s) => !s.soon && !canUse(plan, s)).map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked go={go} variant="side" />)}
             <details className="mt-4 group" open={soonActive || undefined}>
               <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[28px] px-2.5 text-[12px] text-[var(--text-faint)] hover:text-[var(--text)]">

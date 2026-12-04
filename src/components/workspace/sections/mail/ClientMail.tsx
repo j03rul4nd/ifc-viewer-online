@@ -143,7 +143,7 @@ export default function ClientMail({ data }: SectionProps) {
     <div>
       <Head title={mx('Client updates')} sub={mx('Keep each client up to date with what really moved in their project: Health Score, accepted models, closed issues, milestones and a 3D view.')} />
       <div className="mb-4">
-        <Banner tone="info" title={mx('Coming soon · Team plan')}>{mx('Sample data. Sending is off: approving a message builds it and shows it, and nothing leaves your browser.')}</Banner>
+        <Banner tone="info" title={mx('Coming soon · Project plan')}>{mx('Sample data. Sending is off: approving a message builds it and shows it, and nothing leaves your browser.')}</Banner>
       </div>
       <PlanBar mx={mx} plan={plan} setPlan={setPlan} sent={SENT_THIS_MONTH} />
       <div className="flex flex-wrap items-center gap-2 mb-4">

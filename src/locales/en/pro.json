@@ -525,7 +525,7 @@
     },
     "plan": {
       "title": "Plans",
-      "sub": "What you keep for free, and what Pro and Team add.",
+      "sub": "What you keep for free, and what Pro and Project add.",
       "current": "Your plan",
       "soon": "Soon",
       "freeNote": "Forever, nothing is taken away",
@@ -561,8 +561,8 @@
       "title": "Your team",
       "body": "Add or remove editors and download invoices in the billing portal. Reviewers and guests are free.",
       "cta": "Manage seats",
-      "upsell": "Working with {{min}} or more people? Team adds shared BCF issues and a check on every upload.",
-      "upsellCta": "See Team"
+      "upsell": "Working with {{min}} or more people? Project adds shared BCF issues and a check on every upload.",
+      "upsellCta": "See Project"
     },
     "billing": {
       "title": "Billing",

@@ -24,7 +24,7 @@ export const PAID_FEATURE_DEFS: PaidFeatureDef[] = [
   { id: 'server_autofix', code: 'P8', family: 'files', plan: 'pro', status: 'soon', server: true, section: 'jobs',
     title: 'Server auto-fix for big files', pitch: 'Get a corrected IFC and a before/after report for files the browser cannot hold.' },
   { id: 'hosted_api', code: 'P9', family: 'api', plan: 'pro', status: 'preview', server: true, section: 'api',
-    title: 'Hosted validation API', pitch: '500 calls a month on Pro, 2,000 on Team, with a visible usage counter.' },
+    title: 'Hosted validation API', pitch: '500 calls a month on Pro, 2,000 on Project, with a visible usage counter.' },
   { id: 'cloud_sheets', code: 'D1', family: 'files', plan: 'pro', status: 'planned', server: true, section: 'projects',
     title: 'Drawing sheets in the cloud', pitch: 'A register per project, revisions that are never overwritten, and a CSV for handover.' },
   { id: 'dwg_conversion', code: 'D2', family: 'files', plan: 'pro', status: 'planned', server: true, section: 'jobs',
@@ -66,7 +66,7 @@ export const PAID_FEATURE_DEFS: PaidFeatureDef[] = [
   { id: 'notify_chat', code: 'W4', family: 'integrations', plan: 'team', status: 'soon', server: true, section: 'integrations',
     title: 'Alerts in Teams, Slack and Google Chat', pitch: 'New issue, rejected delivery or a score drop, with a link to the exact view.' },
   { id: 'white_label', code: 'W7', family: 'sharing', plan: 'team', status: 'planned', server: false,
-    title: 'Your brand on viewer and report', pitch: 'Your logo on Team; your own domain on Enterprise.' },
+    title: 'Your brand on viewer and report', pitch: 'Your logo on Project; your own domain on Enterprise.' },
   { id: 'webhooks', code: 'I4', family: 'integrations', plan: 'team', status: 'soon', server: true, section: 'integrations',
     title: 'Webhooks for n8n, Zapier, Make and Power Automate', pitch: 'Signed events when a delivery arrives, a validation ends, an issue opens or a score drops.' },
 

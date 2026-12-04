@@ -397,7 +397,7 @@
     },
     "plan": {
       "title": "Plans",
-      "sub": "El que tens gratis i el que afegeixen Pro i Team.",
+      "sub": "El que tens gratis i el que afegeixen Pro i Project.",
       "current": "El teu pla",
       "soon": "Aviat",
       "freeNote": "Per sempre, no es treu res",
@@ -433,8 +433,8 @@
       "title": "El teu equip",
       "body": "Afegeix o treu editors i descarrega factures al portal de facturació. Revisors i convidats són gratuïts.",
       "cta": "Gestionar llocs",
-      "upsell": "Treballeu {{min}} persones o més? Team afegeix incidències BCF compartides i una comprovació a cada pujada.",
-      "upsellCta": "Veure Team"
+      "upsell": "Treballeu {{min}} persones o més? Project afegeix incidències BCF compartides i una comprovació a cada pujada.",
+      "upsellCta": "Veure Project"
     },
     "billing": {
       "title": "Facturació",
