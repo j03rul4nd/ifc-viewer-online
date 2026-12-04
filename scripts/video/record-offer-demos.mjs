@@ -4,6 +4,7 @@
 // Needs the app served at APP_URL (vite dev or `vite preview` of a build).
 // Writes public/videos/offer/<scene>-demo.webm, -poster.jpg/.webp,
 // -step-1..4.jpg and scripts/video/out/<scene>-cues.json.
+// THEME=light: only the step stills, as <scene>-step-N-light.jpg (no video, no poster).
 import { chromium } from 'playwright-core'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, renameSync, rmSync, writeFileSync, readFileSync, statSync, copyFileSync } from 'node:fs'
@@ -20,6 +21,7 @@ const PUB = 'public/videos/offer'
 const MODEL = 'public/Ifc2x3_Duplex_Architecture.ifc'
 const IDS = 'scripts/video/fixtures/project-requirements.ids'
 mkdirSync(OUT, { recursive: true }); mkdirSync(PUB, { recursive: true })
+const LIGHT = process.env.THEME === 'light'
 const log = (...a) => console.log(`[${scene}]`, ...a)
 
 const browser = await chromium.launch({ executablePath: EXE, headless: process.env.HEADLESS === '1',
@@ -34,8 +36,8 @@ page.on('pageerror', (e) => log('pageerror', e.message.slice(0, 160)))
 page.on('filechooser', async (fc) => { log('filechooser'); await fc.setFiles(nextFile) })
 let nextFile = MODEL
 
-await page.addInitScript(() => {
-  try { localStorage.setItem('ifc-locale', 'en') } catch {}
+await page.addInitScript((light) => {
+  try { localStorage.setItem('ifc-locale', 'en'); if (light) localStorage.setItem('ifc-theme', 'light') } catch {}
   // Visible cursor: headless captures have none.
   const add = () => {
     if (document.getElementById('__rec_cursor')) return
@@ -48,7 +50,7 @@ await page.addInitScript(() => {
     addEventListener('mouseup', () => { c.style.scale = '1' }, true)
   }
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', add); else add()
-})
+}, LIGHT)
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 const now = () => (Date.now() - tVideo) / 1000
@@ -91,7 +93,7 @@ function cueEnd() { const c = cues[cues.length - 1]; if (c && c.end == null) c.e
 function cue(step) { cueEnd(); cueStart(step) }
 
 async function shot(name) {
-  const p = `${PUB}/${scene}-${name}.jpg`
+  const p = `${PUB}/${scene}-${name}${LIGHT ? '-light' : ''}.jpg`
   await page.screenshot({ path: p, type: 'jpeg', quality: 80 })
   log('shot', p)
 }
@@ -223,6 +225,7 @@ await ctx.close()
 const raw = `${OUT}/${scene}-raw.webm`
 rmSync(raw, { force: true }); renameSync(videoPath, raw)
 if (flowFailed) { await browser.close(); log('flow failed — raw kept, nothing encoded'); process.exit(1) }
+if (LIGHT) { rmSync(raw, { force: true }); await browser.close(); log('light stills done'); process.exit(0) }
 
 // ── encode: trim the warm-up, drop audio, VP8 at a modest bitrate ────────────
 const total = now()

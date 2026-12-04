@@ -58,7 +58,7 @@ export default function NamingRuleEditor({ rule, onChange }: { rule: NamingRule;
               placeholder={f.d ? t('requirements.naming.digits') : t('requirements.naming.anyValue')}
               onChange={(e) => { const v = splitList(e.target.value); setField(i, { v: v.length ? v : undefined }) }} />
             <button type="button" disabled={rule.f.length <= 1} onClick={() => onChange({ ...rule, f: rule.f.filter((_, k) => k !== i) })}
-              className="text-[11px] text-[var(--text-faint)] hover:text-[var(--text)] disabled:opacity-30" aria-label={t('requirements.naming.removeField')}>
+              className="[@media(pointer:coarse)]:min-w-10 [@media(pointer:coarse)]:min-h-10 text-[11px] text-[var(--text-faint)] hover:text-[var(--text)] disabled:opacity-30" aria-label={t('requirements.naming.removeField')}>
               ✕
             </button>
           </li>

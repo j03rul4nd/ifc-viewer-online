@@ -184,7 +184,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export const CHROME_CSS = `<style data-landing-chrome>
 ${TOKEN_CSS}
-.lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid ${TOKENS.line};border-radius:8px;background:transparent;color:${TOKENS.text2};cursor:pointer}
+:root{--r-ctl:4px;--r-media:6px}
+.lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid ${TOKENS.line};border-radius:var(--r-ctl);background:transparent;color:${TOKENS.text2};cursor:pointer}
 .lc-theme:hover{color:${TOKENS.text}}
 .lc-theme:focus-visible{outline:2px solid ${TOKENS.accentText};outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:${TOKENS.canvas};border-bottom:1px solid ${TOKENS.line}}
@@ -193,20 +194,19 @@ ${TOKEN_CSS}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:${TOKENS.text2};font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:${TOKENS.text}}
-.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:8px;background:${TOKENS.accent};color:${TOKENS.onAccent};font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:${TOKENS.accent};color:${TOKENS.onAccent};font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
 .lc-btn:hover{filter:brightness(1.1)}
-.lc-top a:focus-visible,.lc-next a:focus-visible{outline:2px solid ${TOKENS.accentText};outline-offset:2px;border-radius:4px}
+.lc-top a:focus-visible,.lc-next a:focus-visible{outline:2px solid ${TOKENS.accentText};outline-offset:2px;border-radius:var(--r-ctl)}
 @media (max-width:820px){.lc-nav{display:none}.lc-top .lc-in{gap:12px}}
 .lc-next{border-top:1px solid ${TOKENS.line};background:${TOKENS.canvas};padding:56px 16px}
 .lc-next .lc-in{max-width:1120px;margin:0 auto}
 .lc-next h2{color:${TOKENS.text};font-size:24px;line-height:1.25;margin:0 0 6px}
-.lc-next .lc-lead{color:${TOKENS.text2};font-size:15px;margin:0 0 24px}
-.lc-next ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.lc-next li a{display:block;height:100%;box-sizing:border-box;padding:18px;border:1px solid ${TOKENS.line};border-radius:10px;background:${TOKENS.panel};text-decoration:none}
-.lc-next li a:hover{border-color:${TOKENS.text2}}
-.lc-next .lc-n{color:${TOKENS.accentText};font-size:13px;font-weight:600}
-.lc-next strong{display:block;color:${TOKENS.text};font-size:16px;margin:6px 0 4px}
-.lc-next li span:last-child{color:${TOKENS.text2};font-size:14px;line-height:1.5}
+.lc-next .lc-lead{color:${TOKENS.text2};font-size:15px;line-height:1.5;margin:0 0 20px;max-width:640px}
+.lc-next .lc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.lc-next .lc-acts .lc-btn{min-height:44px}
+.lc-next .lc-link{color:${TOKENS.text};font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:${TOKENS.line};min-height:44px;display:inline-flex;align-items:center}
+.lc-next .lc-link:hover{text-decoration-color:currentColor}
+@media (max-width:560px){.lc-next .lc-acts{flex-direction:column;align-items:flex-start;gap:4px}}
 /* First screen: a page, not a template. Left-aligned like /pricing/, no glow or dot field,
    and the pill above the h1 becomes a plain line of facts. */
 section.hero{text-align:left!important;background:none!important}
@@ -246,10 +246,11 @@ export function renderNextStep(l: Lang): string {
   return `<section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">${esc(c.nextTitle)}</h2>
-      <p class="lc-lead">${esc(c.nextLead)}</p>
-      <ol>
-        ${c.steps.map(([t, d], i) => `<li><a href="${k.steps[i]}"><span class="lc-n">${i + 1}</span><strong>${esc(t)}</strong><span>${esc(d)}</span></a></li>`).join('\n        ')}
-      </ol>
+      <p class="lc-lead">${esc(c.steps[0][1])} ${esc(c.nextLead)}</p>
+      <div class="lc-acts">
+        <a class="lc-btn" href="${k.steps[0]}">${esc(c.steps[0][0])}</a>
+        ${c.steps.slice(1).map(([t, d], i) => `<a class="lc-link" href="${k.steps[i + 1]}" title="${esc(d)}">${esc(t)} →</a>`).join('\n        ')}
+      </div>
     </div>
   </section>`
 }

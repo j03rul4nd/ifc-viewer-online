@@ -137,4 +137,18 @@ describe('landing chrome', () => {
   it('no broken encoding left in any landing', () => {
     for (const f of landingFiles()) expect(readFileSync(f, 'utf8'), f).not.toMatch(/â€|â†|Â·/)
   })
+
+  it('next step: one primary action and two text links, not numbered cards', () => {
+    for (const l of LANGS) {
+      const html = renderNextStep(l)
+      expect(html.match(/class="lc-btn"/g)?.length, l).toBe(1)
+      expect(html.match(/class="lc-link"/g)?.length, l).toBe(2)
+      expect(html, l).not.toMatch(/<ol>|class="lc-n"/)
+    }
+  })
+
+  it('chrome CSS uses the radius tokens, not literal 8px/10px', () => {
+    expect(CHROME_CSS).not.toMatch(/border-radius:\s*(8|10)px/)
+    expect(CHROME_CSS).toMatch(/--r-ctl:4px/)
+  })
 })
