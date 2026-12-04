@@ -308,6 +308,14 @@
       "integer": "Whole number"
     },
     "moveUp": "Move {{name}} up",
-    "moveDown": "Move {{name}} down"
+    "moveDown": "Move {{name}} down",
+    "more": "More",
+    "sources": "Other sources",
+    "actions": "Actions for {{name}}",
+    "passN": "{{n}} pass",
+    "failN": "{{n}} fail",
+    "unsaved": "unsaved changes",
+    "specCount_one": "{{count}} specification",
+    "specCount_other": "{{count}} specifications"
   }
 }

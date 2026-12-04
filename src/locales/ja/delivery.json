@@ -308,6 +308,14 @@
       "integer": "整数"
     },
     "moveUp": "{{name}} を上へ",
-    "moveDown": "{{name}} を下へ"
+    "moveDown": "{{name}} を下へ",
+    "more": "その他",
+    "sources": "その他の取り込み元",
+    "actions": "{{name}} の操作",
+    "passN": "合格 {{n}}",
+    "failN": "不合格 {{n}}",
+    "unsaved": "未保存の変更あり",
+    "specCount_other": "仕様 {{count}} 件",
+    "specCount_one": "仕様 {{count}} 件"
   }
 }
