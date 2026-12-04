@@ -137,7 +137,7 @@ function FacetRow({ facet, cardinality, onFacet, onCardinality, onRemove, t, iss
   facet: IdsFacet; cardinality?: IdsCardinality; onFacet: (f: IdsFacet) => void; onCardinality?: (c: IdsCardinality) => void; onRemove: () => void; t: T; issue?: string
 }) {
   return (
-    <div className={`flex flex-col gap-1.5 p-2 rounded-md border ${issue ? 'border-[var(--danger,#d33)]' : 'border-[var(--border)]'} bg-[var(--surface-1,transparent)]`}>
+    <div className={`flex flex-col gap-1.5 p-2 rounded-md border ${issue ? 'border-[var(--danger)]' : 'border-[var(--border)]'} bg-transparent`}>
       <div className="flex items-center gap-2">
         <span className="text-[12px] font-semibold text-[var(--text)]">{t(`author.kind.${facet.kind}`)}</span>
         {onCardinality && cardinality && (
@@ -148,7 +148,7 @@ function FacetRow({ facet, cardinality, onFacet, onCardinality, onRemove, t, iss
         <button type="button" onClick={onRemove} className={`ml-auto ${small} hover:text-[var(--text)]`}>{t('author.remove')}</button>
       </div>
       <FacetEditor facet={facet} onChange={onFacet} t={t} />
-      {issue && <p className="m-0 text-[11.5px] text-[var(--danger,#d33)]">{issue}</p>}
+      {issue && <p className="m-0 text-[11.5px] text-[var(--danger)]">{issue}</p>}
     </div>
   )
 }
@@ -274,7 +274,7 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
         <span>{model ? t('author.previewModel', { name: model.name }) : t('author.previewNone')}</span>
         <button type="button" className={btn} onClick={() => { learnMode.current = false; ifcInput.current?.click() }}>{model ? t('author.previewChange') : t('author.previewPick')}</button>
         {preview.state === 'running' && <span>{t('author.previewRunning')}</span>}
-        {preview.state === 'error' && <span className="text-[var(--danger,#d33)]">{t('author.previewError')}</span>}
+        {preview.state === 'error' && <span className="text-[var(--danger)]">{t('author.previewError')}</span>}
         {preview.result && preview.state !== 'error' && (
           <span data-testid="ids-author-score">{t('author.previewSummary', { pass: preview.result.passedSpecs, fail: preview.result.failedSpecs, na: preview.result.naSpecs })}</span>
         )}
@@ -329,7 +329,7 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
             <li key={i} className="rounded-lg border border-[var(--border)]">
               <button type="button" onClick={() => setOpen(isOpen ? -1 : i)} className="w-full flex items-center gap-2 px-3 py-2 text-left">
                 <span className="text-[13px] font-medium text-[var(--text)] truncate">{s.name || t('author.unnamed')}</span>
-                {specIssues.length > 0 && <span className="text-[11px] text-[var(--danger,#d33)] shrink-0">{t('author.issueCount', { n: specIssues.length })}</span>}
+                {specIssues.length > 0 && <span className="text-[11px] text-[var(--danger)] shrink-0">{t('author.issueCount', { n: specIssues.length })}</span>}
                 {r && preview.state !== 'error' && (
                   <span className="ml-auto shrink-0 text-[11.5px] font-mono text-[var(--text-dim)]" data-testid="ids-author-spec-result">
                     {r.status === 'na' ? t('author.na') : t('author.counts', { pass: r.passedCount, fail: r.failedCount, total: r.applicableCount })}
@@ -379,7 +379,7 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
                   ))}
                   <AddFacet t={t} label={t('author.addRequirement')} onAdd={(k) => updateSpec(i, { requirements: [...s.requirements, { facet: blankFacet(k), cardinality: 'required' }] })} />
 
-                  {specIssues.filter((x) => !x.facet).map((x, k) => <p key={k} className="m-0 text-[11.5px] text-[var(--danger,#d33)]">{issueText(x.code)}</p>)}
+                  {specIssues.filter((x) => !x.facet).map((x, k) => <p key={k} className="m-0 text-[11.5px] text-[var(--danger)]">{issueText(x.code)}</p>)}
                   {r && r.failures.length > 0 && (
                     <p className={`m-0 ${small}`}>{t('author.firstFailures', { names: r.failures.slice(0, 3).map((f) => f.name || `#${f.expressId}`).join(', ') })}</p>
                   )}
@@ -397,10 +397,10 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={btn} onClick={() => addSpecs([blankSpec(t('author.newSpec', { n: doc.specifications.length + 1 }))], 'blank')}>{t('author.addSpec')}</button>
         <span className="flex-1" />
-        {issues.length > 0 && <span className="text-[12px] text-[var(--danger,#d33)]">{t('author.fixFirst', { n: issues.length })}</span>}
+        {issues.length > 0 && <span className="text-[12px] text-[var(--danger)]">{t('author.fixFirst', { n: issues.length })}</span>}
         <button type="button" className={btn} onClick={onClose}>{t('author.cancel')}</button>
         <button type="button" className={btn} disabled={issues.length > 0} onClick={doDownload}>{t('author.download')}</button>
-        <button type="button" className={`${btn} bg-[var(--accent)] text-[var(--accent-contrast,#fff)] border-transparent`} disabled={issues.length > 0} onClick={doApply}>{t('author.apply')}</button>
+        <button type="button" className={`${btn} bg-[var(--accent)] text-[var(--accent-contrast)] border-transparent`} disabled={issues.length > 0} onClick={doApply}>{t('author.apply')}</button>
       </div>
       {initialName && <p className={`m-0 ${small}`}>{t('author.editing', { name: initialName })}</p>}
     </div>
