@@ -1,0 +1,50 @@
+import { describe, it, expect } from 'vitest'
+import { moveNoscriptToRoot, STATIC_HOME_CLASS } from './static-home'
+import { renderSignupShell } from './generate-signup-page'
+
+const DOC = `<html><head><title>x</title></head><body>
+<noscript><div style="padding:2rem"><h1>Free IFC Viewer</h1><p>Intro.</p><p><strong>JavaScript is required to run IFC Viewer Online.</strong> Please enable it.</p><ul><li><a href="/ifc-validator/">IFC Validator</a></li></ul></div></noscript>
+<div id="root"></div>
+<script type="module" src="/assets/index.js"></script>
+<noscript><section><h2>Features</h2><article><h3>Fast</h3><p>Body.</p></article></section></noscript>
+</body></html>`
+
+describe('static home: content visible in #root', () => {
+  const out = moveNoscriptToRoot(DOC)
+  const root = out.split('<div id="root">')[1]?.split('</div></div>')[0] ?? ''
+
+  it('puts the h1, links and features inside #root', () => {
+    expect(root).toContain(`class="${STATIC_HOME_CLASS}"`)
+    expect(root).toContain('<h1>Free IFC Viewer</h1>')
+    expect(root).toContain('href="/ifc-validator/"')
+    expect(root).toContain('<h2>Features</h2>')
+  })
+  it('keeps only the JavaScript note in <noscript>', () => {
+    const blocks = [...out.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)].map((m) => m[1])
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]).toMatch(/JavaScript is required/)
+    expect(root).not.toMatch(/JavaScript is required/)
+  })
+  it('leaves the app script in place and is idempotent', () => {
+    expect(out).toContain('<script type="module" src="/assets/index.js"></script>')
+    expect(moveNoscriptToRoot(out)).toBe(out)
+  })
+  it('leaves a document without an empty #root alone', () => {
+    const shell = DOC.replace('<div id="root"></div>', '<div id="root"><main>x</main></div>')
+    expect(moveNoscriptToRoot(shell)).toBe(shell)
+  })
+})
+
+describe('sign-up shell', () => {
+  const tpl = `<head><title>Home</title><meta name="description" content="d" /><link rel="canonical" href="https://www.ifcvieweronline.eu/" />
+<link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/" />
+<script type="application/ld+json">{}</script></head><body><div id="root"></div></body>`
+  const html = renderSignupShell(tpl)
+  it('has its own canonical, is noindex, and drops the home hreflang and JSON-LD', () => {
+    expect(html).toContain('href="https://www.ifcvieweronline.eu/sign-up/"')
+    expect(html).toContain('<meta name="robots" content="noindex,follow" />')
+    expect(html).not.toContain('hreflang=')
+    expect(html).not.toContain('application/ld+json')
+    expect(html).toContain('<div id="root"></div>')
+  })
+})
