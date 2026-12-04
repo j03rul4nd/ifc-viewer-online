@@ -56,7 +56,7 @@ export default function BlogLeadForm(props: {
       const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null
       if (res.ok && data?.ok) {
         setSend({ kind: 'sent' })
-        trackLeadSubmitted({ topic: interest, category, role: role || 'none', source: 'blog' })
+        trackLeadSubmitted({ surface: 'blog', source: `blog_${category}`.slice(0, 40), topic: interest, category, role: role || 'none' })
       } else {
         setSend({ kind: 'error', msg: t('lead.errorServer') })
       }
