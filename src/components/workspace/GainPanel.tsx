@@ -10,7 +10,7 @@ import { GAIN_ASSUMPTIONS, GAIN_DEFAULTS, estimateGain, type GainInput, type Gai
 import { Field, Panel, inputClass } from './ui'
 import { useTx, wsLocale } from './i18n'
 
-const PLAN_NAME: Record<GainPlan, string> = { pro: 'Pro', team: 'Team', reception: 'Reception' }
+const PLAN_NAME: Record<GainPlan, string> = { pro: 'Pro', team: 'Project', reception: 'Reception' }
 const num = (n: number, digits = 1) => new Intl.NumberFormat(wsLocale(), { maximumFractionDigits: digits }).format(n)
 const pct = (n: number) => `${Math.round(n * 100)} %`
 

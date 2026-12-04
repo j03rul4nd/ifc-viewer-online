@@ -291,7 +291,7 @@ function ExportDialog({ tt, shown, total, onClose }: { tt: TeamTx; shown: number
           </select>
         </Field>
         <p className="text-[12.5px] text-[var(--text-dim)]">{tt('Includes cameras, comments, status and due dates. Opens in BIMcollab, Solibri, Revit and any BCF tool.')}</p>
-        {done && <p role="status" className="text-[12.5px] text-[var(--text-dim)]">{tt('Preview only: nothing is downloaded until the Team plan opens.')}</p>}
+        {done && <p role="status" className="text-[12.5px] text-[var(--text-dim)]">{tt('Preview only: nothing is downloaded until the Project plan opens.')}</p>}
       </div>
     </Dialog>
   )

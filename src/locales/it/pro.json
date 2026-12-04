@@ -397,7 +397,7 @@
     },
     "plan": {
       "title": "Piani",
-      "sub": "Cosa resta gratis e cosa aggiungono Pro e Team.",
+      "sub": "Cosa resta gratis e cosa aggiungono Pro e Project.",
       "current": "Il tuo piano",
       "soon": "Presto",
       "freeNote": "Per sempre, non si toglie nulla",
@@ -433,8 +433,8 @@
       "title": "Il tuo team",
       "body": "Aggiungi o rimuovi editor e scarica le fatture nel portale di fatturazione. Revisori e ospiti sono gratis.",
       "cta": "Gestisci i posti",
-      "upsell": "Lavorate in {{min}} o più? Team aggiunge segnalazioni BCF condivise e un controllo a ogni caricamento.",
-      "upsellCta": "Vedi Team"
+      "upsell": "Lavorate in {{min}} o più? Project aggiunge segnalazioni BCF condivise e un controllo a ogni caricamento.",
+      "upsellCta": "Vedi Project"
     },
     "billing": {
       "title": "Fatturazione",

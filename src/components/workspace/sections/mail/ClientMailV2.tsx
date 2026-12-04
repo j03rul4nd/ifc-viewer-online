@@ -10,7 +10,7 @@ import { QUOTA, OVERAGE_PER_1000_EUR, canReceive, clientSummary, projectTimeline
 import { CAPS, PHASE_TEMPLATES, abWinner, checkDns, dnsRecords, isDomain, phaseTemplate, planFor, segmentMembers, threadOf, variantOf, type PhaseTemplate, type Segment, type ThreadPost } from './v2'
 import { AB_RESULT, ANSWERS, SEGMENTS } from './sample'
 
-export const PLAN_LABELS: Record<MailPlan, string> = { pro: 'Pro', team: 'Team', reception: 'Reception', enterprise: 'Enterprise' }
+export const PLAN_LABELS: Record<MailPlan, string> = { pro: 'Pro', team: 'Project', reception: 'Reception', enterprise: 'Enterprise' }
 export const PHASE_LABELS: Record<PhaseTemplate, string> = { kickoff: 'Project start', delivery: 'Delivery accepted', milestone: 'Milestone reached', closeout: 'Handover' }
 export const HINT_LABELS = { missing: 'Not found yet', 'merge-spf': 'Add the include to your existing SPF record; do not create a second one', 'two-spf': 'Two SPF records: merge them into one', wrong: 'Points somewhere else' } as const
 export const GATE_TEXTS = { automations: 'Automations send by event and on a schedule.', segments: 'Segments send to a group of clients at once.', abTest: 'A/B subjects compare two subjects by clicks.', ownDomain: 'Your own sender domain.' } as const

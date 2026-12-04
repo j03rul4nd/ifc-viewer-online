@@ -397,7 +397,7 @@
     },
     "plan": {
       "title": "套餐",
-      "sub": "免费保留的功能，以及 Pro 和 Team 增加的功能。",
+      "sub": "免费保留的功能，以及 Pro 和 Project 增加的功能。",
       "current": "当前套餐",
       "soon": "即将推出",
       "freeNote": "永久免费，不会取消任何功能",
@@ -433,8 +433,8 @@
       "title": "您的团队",
       "body": "在账单门户中添加或移除编辑者并下载发票。审阅者和访客免费。",
       "cta": "管理席位",
-      "upsell": "团队有 {{min}} 人或以上？Team 提供共享 BCF 问题和每次上传时的检查。",
-      "upsellCta": "查看 Team"
+      "upsell": "团队有 {{min}} 人或以上？Project 提供共享 BCF 问题和每次上传时的检查。",
+      "upsellCta": "查看 Project"
     },
     "billing": {
       "title": "账单",

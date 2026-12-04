@@ -230,7 +230,7 @@ function ConnectWizard({ tt, onClose, onDone }: { tt: TeamTx; onClose: () => voi
           <p className="text-[12.5px] text-[var(--text-dim)]">{kind === 'folder' ? tt('Run this on the machine that sees the folder. It only uploads new or changed files.') : kind === 'ci' ? tt('Add this step to your pipeline and save the key as a secret.') : tt('Post each file; the answer has the report link, and the webhook follows.')}</p>
           <pre className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[11.5px] leading-[1.55] overflow-x-auto whitespace-pre"><code>{snippet(kind, profile)}</code></pre>
           <CopyField label={tt('Key for this source')} value="ws_live_9Hc2…preview" secret />
-          <p className="text-[12px] text-[var(--text-faint)]">{tt('Preview: the key is not real and nothing is checked until the Team plan opens.')}</p>
+          <p className="text-[12px] text-[var(--text-faint)]">{tt('Preview: the key is not real and nothing is checked until the Project plan opens.')}</p>
         </div>
       )}
     </Dialog>
@@ -260,7 +260,7 @@ function WebhookDialog({ tt, hook, onClose, onSave }: { tt: TeamTx; hook: Webhoo
         </fieldset>
         <CopyField label={tt('Signing secret')} value="whsec_3f9a…preview" secret />
         <p className="text-[12px] text-[var(--text-faint)]">{tt('Each call is signed with this secret (HMAC-SHA256 header) so your side can reject anything else.')}</p>
-        {tested === 'ok' && <p role="status" className="text-[12.5px] text-[var(--text-dim)]">{tt('Preview: a real test call is sent once the Team plan opens.')}</p>}
+        {tested === 'ok' && <p role="status" className="text-[12.5px] text-[var(--text-dim)]">{tt('Preview: a real test call is sent once the Project plan opens.')}</p>}
         {tested === 'bad' && <p role="alert" className="text-[12.5px] text-[var(--danger)]">{tt('Use an https:// address.')}</p>}
       </div>
     </Dialog>

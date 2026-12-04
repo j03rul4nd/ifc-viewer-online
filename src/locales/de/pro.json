@@ -397,7 +397,7 @@
     },
     "plan": {
       "title": "Pläne",
-      "sub": "Was Sie kostenlos behalten und was Pro und Team hinzufügen.",
+      "sub": "Was Sie kostenlos behalten und was Pro und Project hinzufügen.",
       "current": "Ihr Plan",
       "soon": "Bald",
       "freeNote": "Dauerhaft, nichts wird weggenommen",
@@ -433,8 +433,8 @@
       "title": "Ihr Team",
       "body": "Editoren hinzufügen oder entfernen und Rechnungen im Abrechnungsportal herunterladen. Prüfer und Gäste sind kostenlos.",
       "cta": "Plätze verwalten",
-      "upsell": "Arbeiten Sie zu {{min}} oder mehr? Team bietet gemeinsame BCF-Issues und eine Prüfung bei jedem Upload.",
-      "upsellCta": "Team ansehen"
+      "upsell": "Arbeiten Sie zu {{min}} oder mehr? Project bietet gemeinsame BCF-Issues und eine Prüfung bei jedem Upload.",
+      "upsellCta": "Project ansehen"
     },
     "billing": {
       "title": "Abrechnung",

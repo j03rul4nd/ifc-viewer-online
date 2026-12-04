@@ -397,7 +397,7 @@
     },
     "plan": {
       "title": "Planos",
-      "sub": "O que você mantém de graça e o que Pro e Team acrescentam.",
+      "sub": "O que você mantém de graça e o que Pro e Project acrescentam.",
       "current": "Seu plano",
       "soon": "Em breve",
       "freeNote": "Para sempre, nada é retirado",
@@ -433,8 +433,8 @@
       "title": "Sua equipe",
       "body": "Adicione ou remova editores e baixe faturas no portal de cobrança. Revisores e convidados são grátis.",
       "cta": "Gerenciar assentos",
-      "upsell": "Vocês são {{min}} pessoas ou mais? O Team adiciona ocorrências BCF compartilhadas e uma verificação a cada envio.",
-      "upsellCta": "Ver Team"
+      "upsell": "Vocês são {{min}} pessoas ou mais? O Project adiciona ocorrências BCF compartilhadas e uma verificação a cada envio.",
+      "upsellCta": "Ver Project"
     },
     "billing": {
       "title": "Cobrança",

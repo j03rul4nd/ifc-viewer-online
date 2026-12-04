@@ -397,7 +397,7 @@
     },
     "plan": {
       "title": "Offres",
-      "sub": "Ce que vous gardez gratuitement, et ce qu'ajoutent Pro et Team.",
+      "sub": "Ce que vous gardez gratuitement, et ce qu'ajoutent Pro et Project.",
       "current": "Votre offre",
       "soon": "Bientôt",
       "freeNote": "Pour toujours, rien n'est retiré",
@@ -433,8 +433,8 @@
       "title": "Votre équipe",
       "body": "Ajoutez ou retirez des éditeurs et téléchargez les factures dans le portail de facturation. Relecteurs et invités sont gratuits.",
       "cta": "Gérer les postes",
-      "upsell": "Vous travaillez à {{min}} ou plus ? Team ajoute des problèmes BCF partagés et un contrôle à chaque envoi.",
-      "upsellCta": "Voir Team"
+      "upsell": "Vous travaillez à {{min}} ou plus ? Project ajoute des problèmes BCF partagés et un contrôle à chaque envoi.",
+      "upsellCta": "Voir Project"
     },
     "billing": {
       "title": "Facturation",
