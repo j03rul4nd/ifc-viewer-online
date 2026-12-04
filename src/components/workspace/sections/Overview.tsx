@@ -150,7 +150,7 @@ function RecentActivity({ data }: { data: WorkspaceData }) {
 export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
   const { can } = useAccess()
-  const plan = data.account.plan === 'team' ? 'Team' : 'Pro'
+  const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>

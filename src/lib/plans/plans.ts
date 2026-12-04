@@ -1,4 +1,7 @@
-// ─── Plan catalogue (doc 12 §2 + doc 17 §3, B2B ladder 2026-11-11) ──────────
+// ─── Plan catalogue (D-370, 2026-12-04; docs/business-growth/06 §3) ─────────
+// Keys are internal entitlement keys: 'reception' is sold as Project and
+// 'developer' as API. 'team' (per editor) is retired from the public list and
+// kept only for the workspace preview until it is re-modelled.
 // Prices are the best estimate, validated in the November calls (doc 12 §7).
 // Change them here and nowhere else.
 
@@ -15,7 +18,7 @@ export const PLAN_DEFS: PlanDef[] = [
   {
     key: 'pro', name: 'Pro', audience: 'Freelancers and one-person studios',
     promise: 'My file opens, my client sees it and there is a record.',
-    monthlyEur: 47, yearlyEur: 468,
+    monthlyEur: 29, yearlyEur: 288,
     quotas: { storageGb: 20, maxFileMb: 1024, apiCallsMonth: 500, cloudCreditsMonth: 20, aiCreditsMonth: 50 },
     includes: ['large_files', 'cloud_projects', 'client_link', 'certificates', 'score_history', 'qualified_timestamp', 'weekly_digest', 'server_autofix', 'hosted_api', 'cloud_storage_pickers', 'email_preview', 'email_tracking', 'clash_detection'],
     extends: 'free', highlighted: true,
@@ -29,17 +32,17 @@ export const PLAN_DEFS: PlanDef[] = [
     extends: 'pro',
   },
   {
-    key: 'reception', name: 'Reception', audience: 'Contractors, developers, owners and FM teams that receive models',
+    key: 'reception', name: 'Project', audience: 'Contractors, developers, owners and FM teams that receive models',
     promise: 'Only what complies reaches me, and I know which supplier delivers well.',
-    monthlyEur: 348, yearlyEur: 3480, unit: 'project', minUnits: 1, fromEur: 290,
+    monthlyEur: 149, yearlyEur: 1428, unit: 'project', minUnits: 1, fromEur: 149,
     quotas: { storageGb: 50, maxFileMb: 3072, apiCallsMonth: 2000, cloudCreditsMonth: 100, aiCreditsMonth: 200, suppliers: 15 },
     includes: ['saved_requirements', 'delivery_inbox', 'accept_reject', 'supplier_record', 'portfolio', 'sealed_register', 'cde_export', 'closeout_report'],
     extends: 'team',
   },
   {
-    key: 'developer', name: 'Developer', audience: 'Platforms, CDEs and AI agents',
+    key: 'developer', name: 'API', audience: 'Platforms, CDEs and AI agents',
     promise: 'Validate IFC by API, pay for what you use.',
-    monthlyEur: 179, yearlyEur: 1788,
+    monthlyEur: 99, yearlyEur: null,
     quotas: { storageGb: null, maxFileMb: 1024, apiCallsMonth: null, cloudCreditsMonth: 5000, aiCreditsMonth: null },
     includes: ['api_credits'],
     extends: 'free',
@@ -47,15 +50,15 @@ export const PLAN_DEFS: PlanDef[] = [
   {
     key: 'enterprise', name: 'Enterprise', audience: 'Public bodies and large contractors',
     promise: 'Reception across the whole portfolio, with SSO, DPA and an isolated deployment.',
-    monthlyEur: null, yearlyEur: null, fromEur: 15000,
+    monthlyEur: null, yearlyEur: null, fromEur: 12000,
     quotas: { storageGb: null, maxFileMb: null, apiCallsMonth: null, cloudCreditsMonth: null, aiCreditsMonth: null },
     includes: [],
     extends: 'reception',
   },
 ]
 
-/** Reception portfolio, unlimited projects and suppliers, from (doc 12 §2). */
-export const RECEPTION_UNLIMITED_EUR = 790
+/** Organization, unlimited projects, from (D-370). */
+export const RECEPTION_UNLIMITED_EUR = 490
 
 export const ADDONS: AddOnDef[] = [
   { id: 'public_links', name: 'Public web links', description: 'Embeddable public links on your website. Bandwidth grows with your traffic, so it is priced apart.', priceEur: 15, per: '10,000 views / month', on: ['team', 'reception'], status: 'planned' },

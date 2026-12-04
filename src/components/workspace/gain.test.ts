@@ -10,17 +10,17 @@ import { SECTIONS } from './registry'
 import { TOURS } from '../../lib/workspace-tours/tours'
 
 describe('estimated gain', () => {
-  it('costs are our list prices from doc 12 §2', () => {
-    expect(planMonthlyEur('pro')).toBe(39)
+  it('costs are our list prices from D-370', () => {
+    expect(planMonthlyEur('pro')).toBe(24)
     expect(planMonthlyEur('team')).toBe(177) // 59 × 3 editors
-    expect(planMonthlyEur('reception')).toBe(290)
+    expect(planMonthlyEur('reception')).toBe(149)
   })
 
   it('defaults: 12 models × 2.5 h → 17.7 h and €797 a month', () => {
     const g = estimateGain(GAIN_DEFAULTS, 'pro')
     expect(g.hours).toBe(17.7)
     expect(g.savedEur).toBe(797)
-    expect(g.netEur).toBe(797 - 39)
+    expect(g.netEur).toBe(797 - 24)
     expect(g.paybackDays).toBe(1)
   })
 
@@ -44,14 +44,14 @@ describe('front page of the paid workspace', () => {
     expect(html).not.toMatch(/would you pay|what you pay|your budget/i)
   })
 
-  it('plans: five columns, doc 12 prices, free stays free', () => {
+  it('plans: four columns, D-370 prices, free stays free', () => {
     const html = renderToStaticMarkup(createElement(PlanComparison, { current: 'pro' }))
-    for (const n of ['Free', 'Pro', 'Team', 'Reception', 'Enterprise']) expect(html).toContain(n)
+    for (const n of ['Free', 'Pro', 'Project', 'Enterprise']) expect(html).toContain(n)
     expect(html).toContain('stays free')
-    expect(html).toMatch(/39/)
-    expect(html).toMatch(/59/)
-    expect(html).toMatch(/290/)
-    expect(html).toMatch(/15[.,\s ]?000/)
+    expect(html).toMatch(/24/)
+    expect(html).toMatch(/119/)
+    expect(html).toMatch(/12[.,\s ]?000/)
+    expect(html).not.toMatch(/per editor|\/ editor/)
   })
 
   it('trust: EU data, verifiable certificates, open-source engine', () => {
@@ -66,7 +66,7 @@ describe('front page of the paid workspace', () => {
     const html = renderToStaticMarkup(createElement(LockedSection, { section: s, current: 'pro', period: 'yearly', onUpgrade: () => {}, preview: createElement('p', null, 'REAL SCREEN') }))
     expect(html).toContain('REAL SCREEN')
     expect(html).toContain('data-locked-preview')
-    expect(html).toContain('Upgrade to Team')
+    expect(html).toContain('Upgrade to Project')
   })
 
   it('the overview tour has five steps', () => {

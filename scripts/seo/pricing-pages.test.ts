@@ -4,29 +4,37 @@ import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CSS, eur, renderPricingPage } from './generate-pricing-pages'
+import { CSS, esc, eur, eurCents, renderPricingPage } from './generate-pricing-pages'
+import { ENTERPRISE_FROM_EUR_YEAR, ONE_OFF_REPORT, ORGANIZATION_FROM_EUR, PLANS } from '../../src/lib/pricing/catalog'
 
 const ROOT = path.resolve(__dirname, '..', '..')
 
 describe('pricing data', () => {
-  it('keeps the prices of docs-planning/12 (B2B ladder, 2026-11-11)', () => {
-    expect(PRICES.pro).toEqual({ perMonthYearly: 39, yearly: 468, monthly: 47 })
-    expect(PRICES.team).toEqual({ perEditorMonthYearly: 59, yearlyPerEditor: 708, monthlyPerEditor: 71, minEditors: 3 })
-    expect(PRICES.reception).toEqual({ fromPerProject: 290, suppliersPerProject: 15, fromPortfolio: 790 })
-    expect(PRICES.developer).toEqual({ perMonthYearly: 149, yearly: 1788, monthly: 179 })
-    expect(PRICES.enterprise.fromYearly).toBe(15000)
+  it('keeps the prices of D-370 (docs/business-growth/06 §3)', () => {
+    expect(PRICES.report).toEqual({ single: 19, pack5: 69, keptMonths: 12 })
+    expect(PRICES.pro).toEqual({ monthly: 29, perMonthYearly: 24, yearly: 288 })
+    expect(PRICES.project).toEqual({ monthly: 149, perMonthYearly: 119, yearly: 1428, seats: 5 })
+    expect(PRICES.organization.fromMonthly).toBe(490)
+    expect(PRICES.api).toEqual({ monthly: 99, includedChecks: 1000, perCheck: 0.05 })
+    expect(PRICES.enterprise.fromYearly).toBe(12000)
     expect(PRICES.founder).toEqual({ discountPct: 30, customers: 10, months: 12 })
   })
 
-  it('yearly is twelve times the headline, and month to month is about 20 % more', () => {
-    for (const [head, year, month] of [
-      [PRICES.pro.perMonthYearly, PRICES.pro.yearly, PRICES.pro.monthly],
-      [PRICES.team.perEditorMonthYearly, PRICES.team.yearlyPerEditor, PRICES.team.monthlyPerEditor],
-      [PRICES.developer.perMonthYearly, PRICES.developer.yearly, PRICES.developer.monthly],
-    ]) {
-      expect(year).toBe(head * 12)
-      expect(Math.abs(month / head - 1.2)).toBeLessThan(0.02)
+  it('yearly is twelve times the yearly headline, and month to month costs more', () => {
+    for (const p of [PRICES.pro, PRICES.project]) {
+      expect(p.yearly).toBe(p.perMonthYearly * 12)
+      expect(p.monthly).toBeGreaterThan(p.perMonthYearly)
     }
+  })
+
+  it('matches the app catalogue (one price list)', () => {
+    const pro = PLANS.find((p) => p.id === 'pro')!
+    const project = PLANS.find((p) => p.id === 'team')!
+    expect([pro.monthlyEur, pro.yearlyEur]).toEqual([PRICES.pro.monthly, PRICES.pro.yearly])
+    expect([project.name, project.monthlyEur, project.yearlyEur]).toEqual(['Project', PRICES.project.monthly, PRICES.project.yearly])
+    expect(ONE_OFF_REPORT).toMatchObject({ priceEur: PRICES.report.single, pack5Eur: PRICES.report.pack5 })
+    expect(ORGANIZATION_FROM_EUR).toBe(PRICES.organization.fromMonthly)
+    expect(ENTERPRISE_FROM_EUR_YEAR).toBe(PRICES.enterprise.fromYearly)
   })
 
   it('the free plan gets nothing that needs a server', () => {
@@ -36,11 +44,12 @@ describe('pricing data', () => {
   })
 
   it('every role leads to a plan, and the waitlist role follows the plan', () => {
-    expect(PLAN_FOR_ROLE).toEqual({ open: 'free', solo: 'pro', team: 'team', receive: 'reception', build: 'developer' })
-    expect(waitlistRoleFor('reception')).toBe('receive')
+    expect(PLAN_FOR_ROLE).toEqual({ open: 'free', once: 'report', solo: 'pro', receive: 'project', build: 'api' })
+    expect(waitlistRoleFor('project')).toBe('receive')
+    expect(waitlistRoleFor('organization')).toBe('receive')
     expect(waitlistRoleFor('enterprise')).toBe('receive')
-    expect(waitlistRoleFor('developer')).toBe('build')
-    expect(waitlistRoleFor('team')).toBe('deliver')
+    expect(waitlistRoleFor('api')).toBe('build')
+    expect(waitlistRoleFor('report')).toBe('deliver')
   })
 })
 
@@ -89,15 +98,30 @@ describe('pricing page HTML', () => {
 
   it.each(PRICING_LANGS)('%s: prices on the page are the data, formatted for the language', (lang) => {
     const html = renderPricingPage(lang)
-    for (const n of [39, 468, 47, 59, 708, 71, 290, 790, 149, 15000]) expect(html, `${lang} ${n}`).toContain(eur(lang, n).replace(/&/g, '&amp;'))
+    for (const n of [19, 69, 29, 24, 288, 149, 119, 1428, 490, 99, 12000]) expect(html, `${lang} ${n}`).toContain(eur(lang, n).replace(/&/g, '&amp;'))
+    expect(html).toContain(eurCents(lang, 0.05))
+  })
+
+  it.each(PRICING_LANGS)('%s: no retired plan or price is left (D-370)', (lang) => {
+    const html = renderPricingPage(lang)
+    for (const n of [39, 47, 59, 71, 290, 790, 179, 15000]) expect(html, `${lang} ${n}`).not.toContain(eur(lang, n).replace(/&/g, '&amp;'))
+    for (const p of ['team', 'reception', 'developer']) expect(html).not.toContain(`data-plan="${p}"`)
+  })
+
+  it.each(PRICING_LANGS)('%s: every paid plan says it is early access, and unbuilt features say coming', (lang) => {
+    const html = renderPricingPage(lang)
+    const c = COPY[lang]
+    // Pro, Project, Organization, one-off report and API.
+    expect(html.split(esc(c.price.soon)).length - 1).toBe(5)
+    for (const r of ['storage', 'checks', 'link', 'ids', 'history'] as const) expect(c.rows[r].label).toMatch(/[(（].+[)）]$/)
   })
 
   it('works without JavaScript: every plan and every row is in the HTML', () => {
     const html = renderPricingPage('en')
-    for (const p of ['free', 'pro', 'team']) expect(html).toContain(`id="h-${p}"`)
+    for (const p of ['free', 'pro', 'project']) expect(html).toContain(`id="h-${p}"`)
     for (const g of GROUPS) for (const r of g.rows) expect(html).toContain(COPY.en.rows[r.id].label)
     expect(html).toContain('id="reception"')
-    expect(html).toContain('data-plan="developer"')
+    for (const p of ['report', 'api', 'organization', 'enterprise']) expect(html).toContain(`data-plan="${p}"`)
   })
 
   it('plan cells say included / not included to screen readers, not only with a symbol', () => {

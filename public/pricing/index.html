@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pricing — IFC Viewer Online</title>
-  <meta name="description" content="Everything in your browser is free: IFC viewer, Health Score, IDS, BCF. Pro, Team and Reception add EU storage, client links, quality gates and delivery intake." />
+  <meta name="description" content="Everything in your browser is free: IFC viewer, Health Score, IDS, BCF. Paid plans — one-off report, Pro, Project, Organization and API — are in early access." />
   <meta name="robots" content="index, follow" />
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -22,14 +22,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ifcvieweronline.eu/pricing/" />
   <meta property="og:title" content="Pricing — IFC Viewer Online" />
-  <meta property="og:description" content="Everything in your browser is free: IFC viewer, Health Score, IDS, BCF. Pro, Team and Reception add EU storage, client links, quality gates and delivery intake." />
+  <meta property="og:description" content="Everything in your browser is free: IFC viewer, Health Score, IDS, BCF. Paid plans — one-off report, Pro, Project, Organization and API — are in early access." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.ifcvieweronline.eu/pricing/","url":"https://www.ifcvieweronline.eu/pricing/","name":"Pricing — IFC Viewer Online","description":"Everything in your browser is free: IFC viewer, Health Score, IDS, BCF. Pro, Team and Reception add EU storage, client links, quality gates and delivery intake.","isPartOf":{"@id":"https://www.ifcvieweronline.eu/"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which plan is right for me?","acceptedAnswer":{"@type":"Answer","text":"If you open and check models, Free. If you send models to clients on your own, Pro. If several people in a firm deliver models, Team, from three editors. If you collect models from subcontractors, Reception."}},{"@type":"Question","name":"Will the free viewer stay free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Everything that runs in your browser stays free for good: viewer, measuring, sections, Health Score, 44 rules, IDS 1.0, BCF and the SDK. Paid plans only add what needs our servers, or new tools for teams."}},{"@type":"Question","name":"Can I pay today?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Paid plans open to the waitlist first. Leave your email and we write once, when your plan opens. Prices may still change before launch; the waitlist keeps the founding offer."}},{"@type":"Question","name":"Where are files stored on paid plans?","acceptedAnswer":{"@type":"Answer","text":"On servers in the EU. On the free plan nothing is uploaded: your browser opens the file."}},{"@type":"Question","name":"Do my suppliers pay for Reception?","acceptedAnswer":{"@type":"Answer","text":"No. Suppliers check their files against your requirements free, in their browser. Reception is paid by whoever receives the deliveries."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.ifcvieweronline.eu/pricing/","url":"https://www.ifcvieweronline.eu/pricing/","name":"Pricing — IFC Viewer Online","description":"Everything in your browser is free: IFC viewer, Health Score, IDS, BCF. Paid plans — one-off report, Pro, Project, Organization and API — are in early access.","isPartOf":{"@id":"https://www.ifcvieweronline.eu/"},"inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which plan is right for me?","acceptedAnswer":{"@type":"Answer","text":"If you open and check models, Free. If you need to prove one model to a client, a one-off report. If you send models to clients regularly, Pro. If you receive models from subcontractors on a project, Project; across many projects, Organization."}},{"@type":"Question","name":"Will the free viewer stay free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Everything that runs in your browser stays free, with no limits: viewer, measuring, sections, comparing, Health Score, 44 rules, IDS 1.0, BCF, export and the SDK. Paid plans only add what needs our servers or works across a team."}},{"@type":"Question","name":"Can I pay today?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Paid plans are in early access and open to the waitlist first. Leave your email and we write once, when your plan opens. Features marked as coming are not available yet."}},{"@type":"Question","name":"Where are files stored on paid plans?","acceptedAnswer":{"@type":"Answer","text":"On servers in the EU. On the free plan nothing is uploaded: your browser opens the file."}},{"@type":"Question","name":"Do my subcontractors pay?","acceptedAnswer":{"@type":"Answer","text":"No. Subcontractors check their files against your requirements free, in their browser, and never take a seat. Project is paid by whoever receives the deliveries."}}]}]}</script>
   <style>
 :root{
   --canvas:#100f0c;--panel:#181714;--raised:#21201d;--line:#34332e;
@@ -120,9 +120,9 @@ h3{font-size:var(--t-l)}
 .grp-h button::before{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
 .grp-h button[aria-expanded="false"]::before{transform:rotate(-45deg)}
 .pick-tag{display:none;font-size:var(--t-s);font-weight:600;color:var(--accent-text);margin-bottom:4px}
-.cmp[data-pick="free"] .c-free,.cmp[data-pick="pro"] .c-pro,.cmp[data-pick="team"] .c-team{background:var(--pick)}
-.cmp[data-pick="free"] thead .c-free,.cmp[data-pick="pro"] thead .c-pro,.cmp[data-pick="team"] thead .c-team{box-shadow:inset 0 3px 0 var(--accent-text);background:linear-gradient(var(--pick),var(--pick)),var(--canvas)}
-.cmp[data-pick="free"] thead .c-free .pick-tag,.cmp[data-pick="pro"] thead .c-pro .pick-tag,.cmp[data-pick="team"] thead .c-team .pick-tag{display:block}
+.cmp[data-pick="free"] .c-free,.cmp[data-pick="pro"] .c-pro,.cmp[data-pick="project"] .c-project{background:var(--pick)}
+.cmp[data-pick="free"] thead .c-free,.cmp[data-pick="pro"] thead .c-pro,.cmp[data-pick="project"] thead .c-project{box-shadow:inset 0 3px 0 var(--accent-text);background:linear-gradient(var(--pick),var(--pick)),var(--canvas)}
+.cmp[data-pick="free"] thead .c-free .pick-tag,.cmp[data-pick="pro"] thead .c-pro .pick-tag,.cmp[data-pick="project"] thead .c-project .pick-tag{display:block}
 .founder{margin-top:14px;font-size:var(--t-s);color:var(--text-2)}
 .show{display:none;border:0}
 @media (max-width:719px){
@@ -137,9 +137,9 @@ h3{font-size:var(--t-l)}
   .cmp thead,.cmp thead tr,.cmp thead th{display:block;width:100%}
   .cmp thead th,.cmp thead td{position:static;padding:16px 10px 18px}
   .cmp thead .corner{display:none}
-  .cmp[data-show="free"] .c-pro,.cmp[data-show="free"] .c-team,
-  .cmp[data-show="pro"] .c-free,.cmp[data-show="pro"] .c-team,
-  .cmp[data-show="team"] .c-free,.cmp[data-show="team"] .c-pro{display:none}
+  .cmp[data-show="free"] .c-pro,.cmp[data-show="free"] .c-project,
+  .cmp[data-show="pro"] .c-free,.cmp[data-show="pro"] .c-project,
+  .cmp[data-show="project"] .c-free,.cmp[data-show="project"] .c-pro{display:none}
   .grp-h th{padding-top:22px!important}
   .cmp tbody th,.cmp td{padding:12px 10px}
   .note{display:none}
@@ -152,7 +152,7 @@ h3{font-size:var(--t-l)}
 .recv ol{padding-left:20px;display:grid;gap:10px;color:var(--text-2)}
 .recv ol strong{color:var(--text);font-weight:600}
 #reception.picked .recv{border-color:var(--accent-text);box-shadow:inset 0 3px 0 var(--accent-text)}
-#reception.picked .pick-tag,#row-developer.picked .pick-tag{display:block}
+#reception.picked .pick-tag,#more .row.picked .pick-tag{display:block}
 
 .rows{margin-top:20px;border-top:1px solid var(--line)}
 .row{display:grid;gap:8px 28px;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -187,7 +187,7 @@ h3{font-size:var(--t-l)}
 </style>
 </head>
 <body>
-  <a class="skip" href="#plans">For people who deliver models</a>
+  <a class="skip" href="#plans">Plans side by side</a>
   <header class="top">
     <div class="wrap bar">
       <a href="/" class="logo">IFC Viewer Online</a>
@@ -206,19 +206,19 @@ h3{font-size:var(--t-l)}
     <section class="hero wrap">
       <h1>Free in your browser. Paid when our servers work for you.</h1>
       <p class="lead">Opening, measuring and checking IFC files stays free for good. Paid plans add EU storage, links for your client, team quality gates and a desk that receives deliveries from your supply chain.</p>
-      <p class="status"><span class="dot" aria-hidden="true"></span>Paid plans are not on sale yet. The waitlist gets them first, with the founding offer.</p>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Paid plans are not on sale yet: they are in early access. Features marked as coming are being built; the waitlist gets them first, with the founding offer.</p>
     </section>
 
     <section class="pick wrap" aria-labelledby="pick-l">
-      <fieldset><legend id="pick-l">What do you do with IFC files?</legend><div class="opts"><label><input type="radio" name="role" value="open" data-plan-for="free" /><span>Open and check a model now and then</span></label><label><input type="radio" name="role" value="solo" data-plan-for="pro" /><span>Deliver models to clients, on my own</span></label><label><input type="radio" name="role" value="team" data-plan-for="team" /><span>Deliver models as a studio or firm</span></label><label><input type="radio" name="role" value="receive" data-plan-for="reception" /><span>Receive models from suppliers</span></label><label><input type="radio" name="role" value="build" data-plan-for="developer" /><span>Build software on top</span></label></div></fieldset>
-      <div class="answers" aria-live="polite"><p class="answer" data-role="open" hidden><span>Free covers it: viewer, Health Score, IDS and BCF, with nothing uploaded.</span> <a href="#plans">See the plan ↓</a></p><p class="answer" data-role="solo" hidden><span>Pro: open files too large for a browser and send your client a link.</span> <a href="#plans">See the plan ↓</a></p><p class="answer" data-role="team" hidden><span>Team: one house standard, a quality gate on every upload, and a portal for your client.</span> <a href="#plans">See the plan ↓</a></p><p class="answer" data-role="receive" hidden><span>Reception: suppliers check against your requirements before they send.</span> <a href="#reception">See the plan ↓</a></p><p class="answer" data-role="build" hidden><span>Developer: the hosted validation API. The client SDK stays free.</span> <a href="#more">See the plan ↓</a></p></div>
+      <fieldset><legend id="pick-l">What do you do with IFC files?</legend><div class="opts"><label><input type="radio" name="role" value="open" data-plan-for="free" /><span>Open and check a model now and then</span></label><label><input type="radio" name="role" value="once" data-plan-for="report" /><span>Prove one model’s quality to a client</span></label><label><input type="radio" name="role" value="solo" data-plan-for="pro" /><span>Deliver models to clients, on my own</span></label><label><input type="radio" name="role" value="receive" data-plan-for="project" /><span>Receive models from subcontractors on a project</span></label><label><input type="radio" name="role" value="build" data-plan-for="api" /><span>Build software on top</span></label></div></fieldset>
+      <div class="answers" aria-live="polite"><p class="answer" data-role="open" hidden><span>Free covers it: viewer, Health Score, IDS and BCF, with nothing uploaded.</span> <a href="#plans">See the plan ↓</a></p><p class="answer" data-role="once" hidden><span>One-off report: one model checked on our servers, with a report you can share.</span> <a href="#more">See the plan ↓</a></p><p class="answer" data-role="solo" hidden><span>Pro: reports with your logo, large files on our servers and projects in the cloud.</span> <a href="#plans">See the plan ↓</a></p><p class="answer" data-role="receive" hidden><span>Project: your IDS requirements per project and a delivery link that checks before you accept.</span> <a href="#plans">See the plan ↓</a></p><p class="answer" data-role="build" hidden><span>API: IFC and IDS checks for your platform, paid per check. The client SDK stays free.</span> <a href="#more">See the plan ↓</a></p></div>
     </section>
     <section class="sec wrap" id="plans" aria-labelledby="plans-h">
-      <h2 id="plans-h">For people who deliver models</h2>
-      <p class="sub">Architects, engineers and BIM coordinators who send IFC to a client.</p>
-      <fieldset class="show" aria-controls="cmp"><legend>Plan</legend><label><input type="radio" name="show" value="free" /><span>Free</span></label><label><input type="radio" name="show" value="pro" checked /><span>Pro</span></label><label><input type="radio" name="show" value="team" /><span>Team</span></label></fieldset>
+      <h2 id="plans-h">Plans side by side</h2>
+      <p class="sub">From checking a model now and then to controlling every delivery on a project.</p>
+      <fieldset class="show" aria-controls="cmp"><legend>Plan</legend><label><input type="radio" name="show" value="free" /><span>Free</span></label><label><input type="radio" name="show" value="pro" checked /><span>Pro</span></label><label><input type="radio" name="show" value="project" /><span>Project</span></label></fieldset>
       <table class="cmp" id="cmp" data-show="pro">
-        <colgroup><col class="c-label" /><col class="c-free" /><col class="c-pro" /><col class="c-team" /></colgroup>
+        <colgroup><col class="c-label" /><col class="c-free" /><col class="c-pro" /><col class="c-project" /></colgroup>
         <thead><tr><td class="corner"></td>
           <th scope="col" class="c-free" id="h-free">
             <span class="pick-tag">Fits what you do</span>
@@ -230,99 +230,102 @@ h3{font-size:var(--t-l)}
           <th scope="col" class="c-pro" id="h-pro">
             <span class="pick-tag">Fits what you do</span>
             <span class="plan-name">Pro</span>
-            <p class="price"><strong>€39 / month, billed yearly</strong></p><p class="meta">€468 a year · €47 / month if paid monthly</p>
+            <p class="price"><strong>€29 / month</strong></p><p class="meta">€24 / month billed yearly (€288 a year)</p><p class="meta soon">Early access: not on sale yet</p>
             <p class="meta who">One person</p>
             <form class="wl" data-plan="pro"><label for="wl-pro">Work email</label><span class="wl-row"><input id="wl-pro" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Reserve launch price</button></span><span class="msg" role="status"></span></form>
           </th>
-          <th scope="col" class="c-team" id="h-team">
+          <th scope="col" class="c-project" id="h-project">
             <span class="pick-tag">Fits what you do</span>
-            <span class="plan-name">Team</span>
-            <p class="price"><strong>€59 per editor / month, billed yearly</strong></p><p class="meta">€708 a year · €71 / month if paid monthly</p><p class="meta">3 editors minimum</p>
-            <p class="meta who">Studios and engineering firms</p>
-            <form class="wl" data-plan="team"><label for="wl-team">Work email</label><span class="wl-row"><input id="wl-team" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Reserve launch price</button></span><span class="msg" role="status"></span></form>
+            <span class="plan-name">Project</span>
+            <p class="price"><strong>€149 per active project / month</strong></p><p class="meta">€119 / month billed yearly (€1,428 a year)</p><p class="meta">5 seats included</p><p class="meta soon">Early access: not on sale yet</p>
+            <p class="meta who">Per active project</p>
+            <form class="wl" data-plan="project"><label for="wl-project">Work email</label><span class="wl-row"><input id="wl-project" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Reserve launch price</button></span><span class="msg" role="status"></span></form>
           </th>
         </tr></thead>
         <tbody class="grp" id="g-files">
           <tr class="grp-h"><th colspan="4" scope="colgroup"><button type="button" aria-expanded="true" aria-controls="g-files">Files and storage</button></th></tr>
           <tr>
-            <th scope="row">Everything in your browser<span class="note">Viewer, sections, measuring, Health Score with 44 rules, IDS 1.0, BCF, map, embed SDK. No account; files never leave your browser.</span></th>
-            <td class="c-free"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td><td class="c-pro"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td><td class="c-team"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
+            <th scope="row">Everything in your browser<span class="note">Viewer, sections, measuring, comparing, Health Score with 44 rules, IDS 1.0, BCF, export, embed SDK. No account and no limits; files never leave your browser. Free forever.</span></th>
+            <td class="c-free"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td><td class="c-pro"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td><td class="c-project"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
           </tr>
           <tr>
-            <th scope="row">Storage in the EU, with versions</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">20 GB</td><td class="c-team">100 GB per editor, shared</td>
+            <th scope="row">Cloud storage in the EU (coming)</th>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">20 GB</td><td class="c-project">100 GB</td>
           </tr>
           <tr>
-            <th scope="row">Files too large for a browser</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">Up to 1 GB per file</td><td class="c-team">Up to 3 GB per file</td>
+            <th scope="row">Checks on our servers (coming)</th>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">20 a month, files up to 1 GB</td><td class="c-project">150 a month</td>
           </tr>
         </tbody>
         <tbody class="grp" id="g-share">
           <tr class="grp-h"><th colspan="4" scope="colgroup"><button type="button" aria-expanded="true" aria-controls="g-share">Sharing with your client</button></th></tr>
           <tr>
-            <th scope="row">A link for your client</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">Password and expiry</td><td class="c-team">Client portal with your logo</td>
+            <th scope="row">Shareable report and delivery link (coming)</th>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">Reports with your logo</td><td class="c-project">Delivery link that checks before accepting</td>
           </tr>
           <tr>
-            <th scope="row">Reviewers and guests</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-team">Free, not counted as editors</td>
+            <th scope="row">Subcontractors who deliver</th>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-project">Unlimited and free, not counted as seats</td>
           </tr>
         </tbody>
         <tbody class="grp" id="g-quality">
           <tr class="grp-h"><th colspan="4" scope="colgroup"><button type="button" aria-expanded="true" aria-controls="g-quality">Quality across the team</button></th></tr>
           <tr>
-            <th scope="row">Quality gate on every upload</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-team"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
+            <th scope="row">IDS requirements per project, checked on every delivery (coming)</th>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-project"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
           </tr>
           <tr>
-            <th scope="row">House standard, roles, ISO 19650 states</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-team"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
+            <th scope="row">Auditable delivery history (coming)</th>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-project"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
           </tr>
         </tbody>
         <tbody class="grp" id="g-contract">
           <tr class="grp-h"><th colspan="4" scope="colgroup"><button type="button" aria-expanded="true" aria-controls="g-contract">Automation and contract</button></th></tr>
           <tr>
-            <th scope="row">Hosted validation API</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">500 checks / month</td><td class="c-team">2,000 checks / month per team</td>
+            <th scope="row">Seats</th>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro">1 person</td><td class="c-project">5 included</td>
           </tr>
           <tr>
             <th scope="row">Data processing agreement</th>
-            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-team"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
+            <td class="c-free"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-pro"><span class="no" aria-hidden="true">—</span><span class="sr">Not included</span></td><td class="c-project"><span class="yes" aria-hidden="true">✓</span><span class="sr">Included</span></td>
           </tr>
         </tbody>
       </table>
-      <p class="founder">Founding offer for Team and Reception: 30% off for 12 months for the first 10 customers, in exchange for a published case study.</p>
+      <p class="founder">Founding offer for Project and Organization: 30% off for 12 months for the first 10 customers, in exchange for a published case study.</p>
     </section>
 
     <section class="sec wrap" id="reception" aria-labelledby="reception-h">
-      <h2 id="reception-h">For people who receive models</h2>
-      <p class="sub">Contractors, developers, owners and facility managers who collect models from many suppliers.</p>
+      <h2 id="reception-h">For firms with many projects</h2>
+      <p class="sub">Contractors, developers and owners who receive models across several projects.</p>
       <div class="recv">
         <div>
           <span class="pick-tag">Fits what you do</span>
-          <h3>Reception</h3>
-          <p class="price"><strong>From €290 / month per active project, up to 15 suppliers</strong></p>
-          <p class="meta">Portfolio: from €790 / month, unlimited projects and suppliers</p>
-          <p class="body">Stop receiving models you have to send back. Your suppliers check their files free against your requirements before sending; you only receive what complies, and you see who delivers well.</p>
-          <form class="wl" data-plan="reception"><label for="wl-reception">Work email</label><span class="wl-row"><input id="wl-reception" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Talk to us</button></span><span class="msg" role="status"></span></form>
+          <h3>Organization</h3>
+          <p class="price"><strong>From €490 / month</strong></p>
+          <p class="meta">Unlimited projects, 25 seats, company IDS templates, roles and portfolio reports.</p>
+          <p class="meta soon">Early access: not on sale yet</p>
+          <p class="body">Stop receiving models you have to send back. Your subcontractors check their files free against your requirements before sending; you only receive what complies. The same flow as Project, across every project.</p>
+          <form class="wl" data-plan="organization"><label for="wl-organization">Work email</label><span class="wl-row"><input id="wl-organization" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Talk to us</button></span><span class="msg" role="status"></span></form>
         </div>
-        <ol><li><strong>Publish your requirements</strong> as a link or QR for tenders and contracts: IDS, rules, minimum score, naming.</li><li><strong>Suppliers check for free</strong> in their browser and fix before sending.</li><li><strong>A delivery inbox</strong> checks each file again, keeps the version and accepts or rejects it with BCF issues.</li><li><strong>A record per supplier:</strong> deliveries, accepted first time, score trend.</li><li><strong>A close-out report</strong> on the information received, ready for maintenance.</li></ol>
+        <ol><li><strong>Publish your requirements</strong> as an IDS per project, with a link or QR for tenders and contracts.</li><li><strong>Subcontractors check for free</strong> in their browser and fix before sending.</li><li><strong>A delivery link</strong> checks each file again and accepts or rejects it with BCF issues (coming).</li><li><strong>A record per supplier:</strong> deliveries, accepted first time, score trend (coming).</li><li><strong>A shareable report</strong> for every delivery, kept for your records (coming).</li></ol>
       </div>
     </section>
 
     <section class="sec wrap" id="more" aria-labelledby="more-h">
-      <h2 id="more-h">Building on top, or a whole portfolio</h2>
+      <h2 id="more-h">Pay once, build on top, or go enterprise</h2>
       <dl class="rows">
-        <div class="row" id="row-developer"><dt><span class="pick-tag">Fits what you do</span>Developer<span class="meta">€149 / month, billed yearly, + usage</span></dt>
-          <dd><p>The client-side SDK is free. Developer adds a hosted validation API for platforms, CDEs and automations.</p><form class="wl" data-plan="developer"><label for="wl-developer">Work email</label><span class="wl-row"><input id="wl-developer" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Reserve launch price</button></span><span class="msg" role="status"></span></form></dd></div>
-        <div class="row" id="row-enterprise"><dt>Enterprise<span class="meta">From €15,000 / year</span></dt>
-          <dd><p>Reception across a portfolio, single sign-on, a data processing agreement and an on-premise option with no internet access. <a href="/on-premise-ifc-validator/">On-premise validator</a></p><form class="wl" data-plan="enterprise"><label for="wl-enterprise">Work email</label><span class="wl-row"><input id="wl-enterprise" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Talk to us</button></span><span class="msg" role="status"></span></form></dd></div>
+        <div class="row" id="row-report"><dt><span class="pick-tag">Fits what you do</span>One-off report<span class="meta">€19 per model · 5 for €69</span></dt>
+          <dd><p>One model checked on our servers, with a shareable report kept for 12 months. No subscription.</p><p class="meta soon">Early access: not on sale yet</p><form class="wl" data-plan="report"><label for="wl-report">Work email</label><span class="wl-row"><input id="wl-report" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Reserve launch price</button></span><span class="msg" role="status"></span></form></dd></div>
+        <div class="row" id="row-api"><dt><span class="pick-tag">Fits what you do</span>API<span class="meta">€99 / month, 1,000 checks included, then €0.05 per check</span></dt>
+          <dd><p>IFC and IDS validation by API for platforms, CDEs and automations, with a spending cap. The client-side SDK stays free.</p><p class="meta soon">Early access: not on sale yet</p><form class="wl" data-plan="api"><label for="wl-api">Work email</label><span class="wl-row"><input id="wl-api" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Reserve launch price</button></span><span class="msg" role="status"></span></form></dd></div>
+        <div class="row" id="row-enterprise"><dt>Enterprise<span class="meta">From €12,000 / year</span></dt>
+          <dd><p>Single sign-on, a data processing agreement, an SLA and an on-premise option with no internet access. On request. <a href="/on-premise-ifc-validator/">On-premise validator</a></p><form class="wl" data-plan="enterprise"><label for="wl-enterprise">Work email</label><span class="wl-row"><input id="wl-enterprise" name="email" type="email" required autocomplete="email" placeholder="you@company.com" /><button type="submit" class="btn btn-main">Talk to us</button></span><span class="msg" role="status"></span></form></dd></div>
       </dl>
     </section>
 
     <section class="sec wrap" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
-      <div class="faq"><details><summary>Which plan is right for me?</summary><p>If you open and check models, Free. If you send models to clients on your own, Pro. If several people in a firm deliver models, Team, from three editors. If you collect models from subcontractors, Reception.</p></details><details><summary>Will the free viewer stay free?</summary><p>Yes. Everything that runs in your browser stays free for good: viewer, measuring, sections, Health Score, 44 rules, IDS 1.0, BCF and the SDK. Paid plans only add what needs our servers, or new tools for teams.</p></details><details><summary>Can I pay today?</summary><p>Not yet. Paid plans open to the waitlist first. Leave your email and we write once, when your plan opens. Prices may still change before launch; the waitlist keeps the founding offer.</p></details><details><summary>Where are files stored on paid plans?</summary><p>On servers in the EU. On the free plan nothing is uploaded: your browser opens the file.</p></details><details><summary>Do my suppliers pay for Reception?</summary><p>No. Suppliers check their files against your requirements free, in their browser. Reception is paid by whoever receives the deliveries.</p></details></div>
+      <div class="faq"><details><summary>Which plan is right for me?</summary><p>If you open and check models, Free. If you need to prove one model to a client, a one-off report. If you send models to clients regularly, Pro. If you receive models from subcontractors on a project, Project; across many projects, Organization.</p></details><details><summary>Will the free viewer stay free?</summary><p>Yes. Everything that runs in your browser stays free, with no limits: viewer, measuring, sections, comparing, Health Score, 44 rules, IDS 1.0, BCF, export and the SDK. Paid plans only add what needs our servers or works across a team.</p></details><details><summary>Can I pay today?</summary><p>Not yet. Paid plans are in early access and open to the waitlist first. Leave your email and we write once, when your plan opens. Features marked as coming are not available yet.</p></details><details><summary>Where are files stored on paid plans?</summary><p>On servers in the EU. On the free plan nothing is uploaded: your browser opens the file.</p></details><details><summary>Do my subcontractors pay?</summary><p>No. Subcontractors check their files against your requirements free, in their browser, and never take a seat. Project is paid by whoever receives the deliveries.</p></details></div>
     </section>
   </main>
 
@@ -335,7 +338,7 @@ h3{font-size:var(--t-l)}
   <script>(function(){
 var LANG='en';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
-var TABLE={free:1,pro:1,team:1};
+var TABLE={free:1,pro:1,project:1};
 var cmp=document.getElementById('cmp');
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
@@ -362,8 +365,8 @@ function pick(role,fromUser){
   var plan=input.dataset.planFor;
   document.querySelectorAll('.answer').forEach(function(a){a.hidden=a.dataset.role!==role});
   if(TABLE[plan]){cmp.dataset.pick=plan;show(plan)}else{delete cmp.dataset.pick}
-  document.getElementById('reception').classList.toggle('picked',plan==='reception');
-  document.getElementById('row-developer').classList.toggle('picked',plan==='developer');
+  document.getElementById('reception').classList.toggle('picked',plan==='organization');
+  document.querySelectorAll('#more .row').forEach(function(r){r.classList.toggle('picked',r.id==='row-'+plan)});
   if(fromUser){var u=new URL(location.href);u.searchParams.set('role',role);history.replaceState(null,'',u);track('pricing_role_picked',{role:role,plan:plan})}
 }
 document.querySelectorAll('.pick input').forEach(function(i){i.addEventListener('change',function(){pick(i.value,true)})});

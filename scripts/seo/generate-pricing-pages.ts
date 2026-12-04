@@ -49,21 +49,30 @@ export function eur(lang: PricingLang, n: number): string {
 
 // ── Pieces ────────────────────────────────────────────────────────────────────
 
+/** Euros with cents, for per-check prices ("€0.05"). */
+export function eurCents(lang: PricingLang, n: number): string {
+  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n).replace(/ /g, ' ')
+}
+
+const soon = (c: PricingCopy): string => `<p class="meta soon">${esc(c.price.soon)}</p>`
+
 function priceHead(lang: PricingLang, c: PricingCopy, plan: TablePlan): string {
   if (plan === 'free') return `<p class="price"><strong>${esc(fill(c.price.free, { p: eur(lang, 0) }))}</strong></p>`
   if (plan === 'pro') {
-    return `<p class="price"><strong>${esc(fill(c.price.month, { p: eur(lang, PRICES.pro.perMonthYearly) }))}</strong></p>`
-      + `<p class="meta">${esc(fill(c.price.yearly, { y: eur(lang, PRICES.pro.yearly), m: eur(lang, PRICES.pro.monthly) }))}</p>`
+    return `<p class="price"><strong>${esc(fill(c.price.month, { p: eur(lang, PRICES.pro.monthly) }))}</strong></p>`
+      + `<p class="meta">${esc(fill(c.price.yearly, { y: eur(lang, PRICES.pro.perMonthYearly), t: eur(lang, PRICES.pro.yearly) }))}</p>`
+      + soon(c)
   }
-  return `<p class="price"><strong>${esc(fill(c.price.editorMonth, { p: eur(lang, PRICES.team.perEditorMonthYearly) }))}</strong></p>`
-    + `<p class="meta">${esc(fill(c.price.yearly, { y: eur(lang, PRICES.team.yearlyPerEditor), m: eur(lang, PRICES.team.monthlyPerEditor) }))}</p>`
-    + `<p class="meta">${esc(fill(c.price.minEditors, { n: PRICES.team.minEditors }))}</p>`
+  return `<p class="price"><strong>${esc(fill(c.price.projectMonth, { p: eur(lang, PRICES.project.monthly) }))}</strong></p>`
+    + `<p class="meta">${esc(fill(c.price.yearly, { y: eur(lang, PRICES.project.perMonthYearly), t: eur(lang, PRICES.project.yearly) }))}</p>`
+    + `<p class="meta">${esc(fill(c.price.seats, { n: PRICES.project.seats }))}</p>`
+    + soon(c)
 }
 
 function ctaFor(c: PricingCopy, plan: Plan, lang: PricingLang): string {
   if (plan === 'free') return `<a class="btn btn-quiet" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="table_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
   // The email field sits on the plan itself: one field and one button, no dialog.
-  const label = plan === 'enterprise' || plan === 'reception' ? c.cta.talk : c.cta.reserve
+  const label = plan === 'enterprise' || plan === 'organization' ? c.cta.talk : c.cta.reserve
   const id = `wl-${plan}`
   return `<form class="wl" data-plan="${plan}">`
     + `<label for="${id}">${esc(c.dialog.email)}</label>`
@@ -110,7 +119,7 @@ function picker(c: PricingCopy): string {
   const opts = ROLES.map((r) => `<label><input type="radio" name="role" value="${r}" data-plan-for="${PLAN_FOR_ROLE[r]}" /><span>${esc(c.pick.roles[r])}</span></label>`).join('')
   const answers = ROLES.map((r) => {
     const plan = PLAN_FOR_ROLE[r]
-    const target = (TABLE_PLANS as readonly string[]).includes(plan) ? '#plans' : plan === 'reception' ? '#reception' : '#more'
+    const target = (TABLE_PLANS as readonly string[]).includes(plan) ? '#plans' : plan === 'organization' ? '#reception' : '#more'
     return `<p class="answer" data-role="${r}" hidden><span>${esc(c.pick.why[plan])}</span> <a href="${target}">${esc(c.pick.see)} ↓</a></p>`
   }).join('')
   return `
@@ -129,11 +138,12 @@ function reception(lang: PricingLang, c: PricingCopy): string {
       <div class="recv">
         <div>
           <span class="pick-tag">${esc(c.plans.recommended)}</span>
-          <h3>${esc(c.names.reception)}</h3>
-          <p class="price"><strong>${esc(fill(r.perProject, { p: eur(lang, PRICES.reception.fromPerProject), n: PRICES.reception.suppliersPerProject }))}</strong></p>
-          <p class="meta">${esc(fill(r.unlimited, { p: eur(lang, PRICES.reception.fromPortfolio) }))}</p>
+          <h3>${esc(c.names.organization)}</h3>
+          <p class="price"><strong>${esc(fill(r.org, { p: eur(lang, PRICES.organization.fromMonthly) }))}</strong></p>
+          <p class="meta">${esc(r.orgBody)}</p>
+          ${soon(c)}
           <p class="body">${esc(r.body)}</p>
-          ${ctaFor(c, 'reception', lang)}
+          ${ctaFor(c, 'organization', lang)}
         </div>
         <ol>${r.steps.map((s) => `<li><strong>${esc(s.b)}</strong> ${esc(s.t)}</li>`).join('')}</ol>
       </div>
@@ -146,8 +156,10 @@ function more(lang: PricingLang, c: PricingCopy): string {
     <section class="sec wrap" id="more" aria-labelledby="more-h">
       <h2 id="more-h">${esc(m.h2)}</h2>
       <dl class="rows">
-        <div class="row" id="row-developer"><dt><span class="pick-tag">${esc(c.plans.recommended)}</span>${esc(c.names.developer)}<span class="meta">${esc(fill(m.devPrice, { p: eur(lang, PRICES.developer.perMonthYearly) }))}</span></dt>
-          <dd><p>${esc(m.dev)}</p>${ctaFor(c, 'developer', lang)}</dd></div>
+        <div class="row" id="row-report"><dt><span class="pick-tag">${esc(c.plans.recommended)}</span>${esc(c.names.report)}<span class="meta">${esc(fill(m.reportPrice, { p: eur(lang, PRICES.report.single), q: eur(lang, PRICES.report.pack5) }))}</span></dt>
+          <dd><p>${esc(fill(m.report, { n: PRICES.report.keptMonths }))}</p>${soon(c)}${ctaFor(c, 'report', lang)}</dd></div>
+        <div class="row" id="row-api"><dt><span class="pick-tag">${esc(c.plans.recommended)}</span>${esc(c.names.api)}<span class="meta">${esc(fill(m.apiPrice, { p: eur(lang, PRICES.api.monthly), n: new Intl.NumberFormat(lang).format(PRICES.api.includedChecks), c: eurCents(lang, PRICES.api.perCheck) }))}</span></dt>
+          <dd><p>${esc(m.api)}</p>${soon(c)}${ctaFor(c, 'api', lang)}</dd></div>
         <div class="row" id="row-enterprise"><dt>${esc(c.names.enterprise)}<span class="meta">${esc(fill(m.entPrice, { p: eur(lang, PRICES.enterprise.fromYearly) }))}</span></dt>
           <dd><p>${esc(m.ent)} <a href="/on-premise-ifc-validator/">${esc(m.onPrem)}</a></p>${ctaFor(c, 'enterprise', lang)}</dd></div>
       </dl>
@@ -347,9 +359,9 @@ h3{font-size:var(--t-l)}
 .grp-h button::before{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
 .grp-h button[aria-expanded="false"]::before{transform:rotate(-45deg)}
 .pick-tag{display:none;font-size:var(--t-s);font-weight:600;color:var(--accent-text);margin-bottom:4px}
-.cmp[data-pick="free"] .c-free,.cmp[data-pick="pro"] .c-pro,.cmp[data-pick="team"] .c-team{background:var(--pick)}
-.cmp[data-pick="free"] thead .c-free,.cmp[data-pick="pro"] thead .c-pro,.cmp[data-pick="team"] thead .c-team{box-shadow:inset 0 3px 0 var(--accent-text);background:linear-gradient(var(--pick),var(--pick)),var(--canvas)}
-.cmp[data-pick="free"] thead .c-free .pick-tag,.cmp[data-pick="pro"] thead .c-pro .pick-tag,.cmp[data-pick="team"] thead .c-team .pick-tag{display:block}
+.cmp[data-pick="free"] .c-free,.cmp[data-pick="pro"] .c-pro,.cmp[data-pick="project"] .c-project{background:var(--pick)}
+.cmp[data-pick="free"] thead .c-free,.cmp[data-pick="pro"] thead .c-pro,.cmp[data-pick="project"] thead .c-project{box-shadow:inset 0 3px 0 var(--accent-text);background:linear-gradient(var(--pick),var(--pick)),var(--canvas)}
+.cmp[data-pick="free"] thead .c-free .pick-tag,.cmp[data-pick="pro"] thead .c-pro .pick-tag,.cmp[data-pick="project"] thead .c-project .pick-tag{display:block}
 .founder{margin-top:14px;font-size:var(--t-s);color:var(--text-2)}
 .show{display:none;border:0}
 @media (max-width:719px){
@@ -364,9 +376,9 @@ h3{font-size:var(--t-l)}
   .cmp thead,.cmp thead tr,.cmp thead th{display:block;width:100%}
   .cmp thead th,.cmp thead td{position:static;padding:16px 10px 18px}
   .cmp thead .corner{display:none}
-  .cmp[data-show="free"] .c-pro,.cmp[data-show="free"] .c-team,
-  .cmp[data-show="pro"] .c-free,.cmp[data-show="pro"] .c-team,
-  .cmp[data-show="team"] .c-free,.cmp[data-show="team"] .c-pro{display:none}
+  .cmp[data-show="free"] .c-pro,.cmp[data-show="free"] .c-project,
+  .cmp[data-show="pro"] .c-free,.cmp[data-show="pro"] .c-project,
+  .cmp[data-show="project"] .c-free,.cmp[data-show="project"] .c-pro{display:none}
   .grp-h th{padding-top:22px!important}
   .cmp tbody th,.cmp td{padding:12px 10px}
   .note{display:none}
@@ -379,7 +391,7 @@ h3{font-size:var(--t-l)}
 .recv ol{padding-left:20px;display:grid;gap:10px;color:var(--text-2)}
 .recv ol strong{color:var(--text);font-weight:600}
 #reception.picked .recv{border-color:var(--accent-text);box-shadow:inset 0 3px 0 var(--accent-text)}
-#reception.picked .pick-tag,#row-developer.picked .pick-tag{display:block}
+#reception.picked .pick-tag,#more .row.picked .pick-tag{display:block}
 
 .rows{margin-top:20px;border-top:1px solid var(--line)}
 .row{display:grid;gap:8px 28px;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -421,7 +433,7 @@ h3{font-size:var(--t-l)}
 const SCRIPT = `(function(){
 var LANG='__LANG__';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
-var TABLE={free:1,pro:1,team:1};
+var TABLE={free:1,pro:1,project:1};
 var cmp=document.getElementById('cmp');
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
@@ -448,8 +460,8 @@ function pick(role,fromUser){
   var plan=input.dataset.planFor;
   document.querySelectorAll('.answer').forEach(function(a){a.hidden=a.dataset.role!==role});
   if(TABLE[plan]){cmp.dataset.pick=plan;show(plan)}else{delete cmp.dataset.pick}
-  document.getElementById('reception').classList.toggle('picked',plan==='reception');
-  document.getElementById('row-developer').classList.toggle('picked',plan==='developer');
+  document.getElementById('reception').classList.toggle('picked',plan==='organization');
+  document.querySelectorAll('#more .row').forEach(function(r){r.classList.toggle('picked',r.id==='row-'+plan)});
   if(fromUser){var u=new URL(location.href);u.searchParams.set('role',role);history.replaceState(null,'',u);track('pricing_role_picked',{role:role,plan:plan})}
 }
 document.querySelectorAll('.pick input').forEach(function(i){i.addEventListener('change',function(){pick(i.value,true)})});
