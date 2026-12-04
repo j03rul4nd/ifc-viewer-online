@@ -3,7 +3,7 @@
 // (doc 24 §4, points 2 and 4):
 //
 //   contractors   /for-contractors/   contractors and developers who RECEIVE models (Reception plan)
-//   engineering   /for-engineering/   engineering firms and studios that DELIVER them (Team plan)
+//   engineering   /for-engineering/   engineering firms and studios that DELIVER them (Project plan)
 //
 // Both plans are previews: the pages say so in the first screen, tag every
 // step of the flow and send to /pricing/?role=… (talk to us / waitlist).

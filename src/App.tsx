@@ -331,6 +331,7 @@ import {
 // ModelTree.tsx for what the outcome means and why there is one.
 import type { ModelTreeHandle, RevealOutcome } from './components/ModelTree'
 import { LIGHTS } from './lib/cover/lighting'
+import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
 export type { ModelTreeHandle, RevealOutcome }
 
 /**
@@ -957,6 +958,9 @@ export default function App() {
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
+
+  // New pages start at the top; Back/Forward restore the saved offset.
+  useEffect(() => installScrollOnNavigate(), [])
 
   // ── First-session welcome (F2) ─────────────────────────────────────────────
   // The FIRST time this browser sees the user signed in, route them to
@@ -5076,7 +5080,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <SharedReportView
               payload={sharedReport}
@@ -5091,7 +5095,7 @@ export default function App() {
         )}
 
         {route === 'deliver' && (
-          <motion.div key="deliver" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="absolute inset-0 overflow-y-auto">
+          <motion.div key="deliver" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} data-route-scroller className="absolute inset-0 overflow-y-auto">
             <React.Suspense fallback={null}><LazySupplierUploadPage /></React.Suspense>
           </motion.div>
         )}
@@ -5101,7 +5105,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <VerifyCertificateView hash={verifyHash} onNavigateToLanding={handleNavigateToLanding} />
           </motion.div>
@@ -5113,7 +5117,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <WelcomeView onStart={handleNavigateToLanding} theme={landingTheme} />
           </motion.div>
@@ -5125,7 +5129,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyEbookView onNavigateToLanding={handleNavigateToLanding} book={ebookByRoute(ebookRoute)} />
@@ -5161,7 +5165,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyDeliveryControlView />
@@ -5175,7 +5179,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyMspGlobalView />
@@ -5189,7 +5193,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyAuthPage
@@ -5211,7 +5215,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <DashboardView
               onNavigateHome={handleNavigateToLanding}
@@ -5229,7 +5233,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <AdminView
               onBack={() => handleSpaNavigate('/dashboard')}
@@ -5245,7 +5249,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyCallBookingView
@@ -5263,7 +5267,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyFeedbackAdminView onBack={() => handleSpaNavigate('/dashboard')} onSignIn={() => handleSpaNavigate('/sign-in')} theme={landingTheme} />
@@ -5298,7 +5302,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <Blog
               slug={blogSlug}
@@ -5318,7 +5322,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyWorkspacePreview onNavigateHome={handleNavigateToLanding} />
@@ -5332,7 +5336,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyPlansSite onNavigateHome={handleNavigateToLanding} />
@@ -5346,7 +5350,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <PrivacyPolicy onNavigateToLanding={handleNavigateToLanding} />
           </motion.div>
@@ -5358,7 +5362,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <TermsOfUse onNavigateToLanding={handleNavigateToLanding} />
           </motion.div>

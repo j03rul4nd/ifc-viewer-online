@@ -104,17 +104,17 @@ export const copy: LangCopy = {
       bottom: ['Receiving models from subcontractors?', 'Tell us how many projects and suppliers you have. We are choosing a few pilot projects for Reception.'],
     },
     engineering: {
-      title: 'BIM Coordination for Engineering Firms — Team Plan',
-      desc: 'Deliver models the client accepts the first time: shared rules, clash runs, issues with a suggested fix and a publish gate. Team plan in preview.',
+      title: 'BIM Coordination for Engineering Firms — Project Plan',
+      desc: 'Deliver models the client accepts the first time: shared rules, clash runs, issues with a suggested fix and a publish gate. Project plan in preview.',
       nav: 'For engineering firms',
-      kicker: 'For engineering firms and design studios · Team plan · Preview',
+      kicker: 'For engineering firms and design studios · Project plan · Preview',
       h1: ['Deliver models the client accepts the first time', 'for engineering firms and design studios that coordinate several disciplines'],
       lead: 'One set of company rules, clash runs in the browser, issues with the camera and a suggested fix, and a gate that stops a model below your minimum score from being published. The client sees the progress without you writing it.',
-      cta: 'Join the Team waitlist',
+      cta: 'Join the Project waitlist',
       cta2: 'Read about clash detection in the browser',
-      note: 'Preview: the Team plan is designed and shown here with sample data. It is not on sale yet and nothing is saved. Checking a model with your IDS is free and works today.',
+      note: 'Preview: the Project plan is designed and shown here with sample data. It is not on sale yet and nothing is saved. Checking a model with your IDS is free and works today.',
       hero: {
-        alt: 'Team dashboard with sample data: Health Score per project and its trend, open issues per person and deadlines at risk',
+        alt: 'Project dashboard with sample data: Health Score per project and its trend, open issues per person and deadlines at risk',
         cap: 'The team dashboard, with sample data: health of each project, load per person and deadlines at risk. Interface in Spanish.',
       },
       sections: [
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'How it works', h2: 'From company rules to a published model',
-          sub: 'Every capture below is the Team design with sample data. The interface is in Spanish.',
+          sub: 'Every capture below is the Project design with sample data. The interface is in Spanish.',
           steps: [
             { h: 'Write the rules once, as sentences', p: 'Class, condition, requirement and severity, including geometry (clearance in front of doors, free height) and relations (door in a wall). Every rule is IDS 1.0.', alt: 'Rule editor with geometry and relation rules, results on the sample model and an issue created with its fix', cap: 'Geometry and relation rules checked on a sample model.' },
             { h: 'Govern them as a company', p: 'A shared library with versions, author, review and approval (the author does not approve their own rule), comments and export to IDS.', alt: 'Company rule library with a version under review, the changes from v2 to v3 and comments', cap: 'A rule set in review: what changed, who approves it and the history.' },
@@ -157,7 +157,7 @@ export const copy: LangCopy = {
         {
           kind: 'table', label: 'Comparison', h2: 'Next to the usual coordination tools',
           sub: 'Each vendor column says only what that vendor\'s own page said on the day we read it.',
-          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Team (preview)'],
+          head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Project (preview)'],
           rows: [
             ['Published price', 'Basic €12.50, Advanced €18.75, Enterprise €25 per user a month billed yearly', 'Per licence a year: Essential €1,428, Advanced €2,109, Premium €2,772', 'Project plan: €149 a month per project, five seats included. Not on sale yet'],
             ['Issues', 'BCF-based issue management with plug-ins for BIM tools', 'BCF issue management from Essential', 'Issues with camera, deadline and suggested fix; BCF in and out (preview)'],
@@ -165,7 +165,7 @@ export const copy: LangCopy = {
             ['Guests', 'One or two guest accounts per paid user, depending on the plan', 'Not stated on the pricing page', 'Guests comment for free'],
           ],
           after: [
-            'Solibri is the stronger choice for deep rule-based checking on the desktop and BIMcollab for a large issue workflow across tools. Team is for studios that want rules, clashes, issues and the client update in one place, in the browser.',
+            'Solibri is the stronger choice for deep rule-based checking on the desktop and BIMcollab for a large issue workflow across tools. Project is for studios that want rules, clashes, issues and the client update in one place, in the browser.',
           ],
           sources: ['bimcollab', 'solibri'],
         },
@@ -173,20 +173,20 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Free and preview', h2: 'What works today and what is a preview',
           cols: [
             { h: 'Free, available today', items: ['Opening and federating several IFC files in the browser', 'Checking each model with your IDS 1.0 and 44 rules', 'BCF import and export, comparing versions', 'The [fix guides](fix) for every rule'] },
-            { h: 'Team plan, in preview', items: ['Company rule library with approval', 'Clash detection between disciplines', 'Shared issues with suggested fix, publish gate', 'Client updates by phase'] },
+            { h: 'Project plan, in preview', items: ['Company rule library with approval', 'Clash detection between disciplines', 'Shared issues with suggested fix, publish gate', 'Client updates by phase'] },
           ],
         },
       ],
       faq: [
-        ['Can I use Team today?', 'Not yet. It is designed and shown with sample data. [Join the waitlist](pricing) to hear when it opens. Checking a model with your IDS is free and works today in the [viewer](viewer).'],
+        ['Can I use Project today?', 'Not yet. It is designed and shown with sample data. [Join the waitlist](pricing) to hear when it opens. Checking a model with your IDS is free and works today in the [viewer](viewer).'],
         ['Is clash detection free?', 'No. Clash detection between disciplines is a new tool and it will be paid. Opening, federating and checking each model stays free. More in the post on [clash detection in the browser](postClash).'],
-        ['Can we use our client\'s IDS?', 'Yes, and that part is free today. In Team you can also import an IDS into the company library and keep its versions.'],
+        ['Can we use our client\'s IDS?', 'Yes, and that part is free today. In Project you can also import an IDS into the company library and keep its versions.'],
         ['Does it replace BIMcollab or Solibri?', 'Not for every team. See the comparison above, with the prices from their pages and the date we read them.'],
         ['How much will it cost?', 'It is planned within the Project plan, €149 a month per project with five seats included; guests are free. Prices may change before launch; see the [plans](pricing).'],
         ['Can we check a whole folder of models?', 'That is part of the paid preview too: read how [batch validation](postBatch) works.'],
       ],
       faqSources: ['bimcollab', 'solibri'],
-      bottom: ['Coordinating several disciplines?', 'Join the Team waitlist and tell us how many editors you have. We will write when it opens.'],
+      bottom: ['Coordinating several disciplines?', 'Join the Project waitlist and tell us how many editors you have. We will write when it opens.'],
     },
   },
 }
