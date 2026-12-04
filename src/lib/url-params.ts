@@ -365,6 +365,18 @@ export function parseInvitePath(pathname?: string): string | undefined {
  * every one we write ourselves, is root-relative — and it makes the tail of a
  * rejected URL stay rejected.
  */
+/**
+ * Scenes shipped with the site, opened by a short name: `?scene=grandvalira`
+ * reads `/scenes/grandvalira.scene.json`. Anything else is taken as a URL.
+ */
+export const NAMED_SCENES: readonly string[] = ['grandvalira']
+
+/** A `?scene=` value to the address to fetch (a named scene → its bundled file). */
+export function resolveSceneParam(v: string | null | undefined): string {
+  const raw = (v ?? '').trim()
+  return NAMED_SCENES.includes(raw.toLowerCase()) ? `/scenes/${raw.toLowerCase()}.scene.json` : raw
+}
+
 export function isLoadableUrl(u: string): boolean {
   const raw = u?.trim()
   if (!raw) return false
@@ -475,7 +487,7 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     finish: parseFinish(p.get('finish')),
     camera: parseCamera(p.get('camera')),
     hideFeatures: (p.get('hide') ?? '').split(',').map((x) => x.trim()).filter((x) => /^[nwr]\d{1,15}$/.test(x)).slice(0, 200),
-    sceneUrl: [p.get('scene') ?? ''].map((u) => u.trim()).find(isLoadableUrl),
+    sceneUrl: [resolveSceneParam(p.get('scene'))].find(isLoadableUrl),
     overrides: {
       toolbar:        parseBool(p.get('toolbar')),
       tree:           parseBool(p.get('tree')),
