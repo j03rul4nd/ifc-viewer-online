@@ -15,7 +15,8 @@ import CountUp       from './reactbits/CountUp'
 import ProfilePaths  from './landing/ProfilePaths'
 import IntegrationsHub from './landing/IntegrationsHub'
 import { INTEGRATIONS_COPY } from './landing/home-integrations'
-import { HOME_COPY, PRIMARY_FEATURES, homeLang } from './landing/home-copy'
+import { HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from './landing/home-copy'
+import { LocaleSuggestion } from './LocaleSuggestion'
 import { HeroFigure, ShowcaseSection, CompareSection } from './landing/HomeShowcase'
 import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
 import { SHOWCASE_COPY, DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
@@ -395,6 +396,8 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           </div>
         </nav>
 
+        <LocaleSuggestion mode="navigate" />
+
         {/* ── Hero ── */}
         <header
           className="relative max-w-[1200px] mx-auto px-4 sm:px-7 pt-8 sm:pt-12 pb-10 sm:pb-[60px] text-left"
@@ -423,6 +426,12 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             style={{ fontSize: 'clamp(14px, 3.5vw, 19px)' }}
           >
             {t('hero.subtitleFull')}
+          </p>
+
+          {/* Secondary line: the receiving side of a delivery. */}
+          <p className="mt-3 mb-0 text-[13px] sm:text-[14px] text-[var(--text-dim)]" data-testid="home-delivery-line">
+            {DELIVERY_LINE[homeLang(langShort)].q}{' '}
+            <a href={DELIVERY_LINE[homeLang(langShort)].href} className="text-[var(--accent-2)] underline underline-offset-2">{DELIVERY_LINE[homeLang(langShort)].link}</a>
           </p>
 
           {/* CTA row */}

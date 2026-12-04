@@ -95,7 +95,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Nichts. Der Viewer, die 44 Regeln, IDS, die Korrekturen und jeder Export auf dieser Seite sind kostenlos, ohne Konto, auch für kommerzielle Arbeit. Der Quellcode ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne (Pro für 19 € im Monat, Team für 35 € pro Bearbeiter im Monat) sind für Dinge gedacht, die einen Server brauchen, etwa das Speichern von Modellen und gespeicherte Regelsätze. Sie sind noch nicht im Verkauf; auf der [Preisseite](pricing) steht, was jeder Plan enthalten wird.',
+            'Bezahlte Pläne sind für Dinge gedacht, die einen Server brauchen, etwa das Speichern von Modellen und gespeicherte Regelsätze. Sie sind noch nicht im Verkauf; auf der [Preisseite](pricing) steht, was jeder Plan enthalten wird.',
           ],
         },
       ],
@@ -357,7 +357,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Der Viewer, die Regeln, IDS, die Korrekturen und die Exporte sind kostenlos, ohne Konto, auch für kommerzielle Projekte. Der Quellcode ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne (Pro für 19 € im Monat, Team für 35 € pro Bearbeiter im Monat) werden Dinge ergänzen, die einen Server brauchen; sie sind noch nicht im Verkauf. Siehe die [Preisseite](pricing).',
+            'Bezahlte Pläne werden Dinge ergänzen, die einen Server brauchen; sie sind noch nicht im Verkauf. Siehe die [Preisseite](pricing).',
           ],
         },
       ],

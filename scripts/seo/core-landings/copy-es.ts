@@ -95,7 +95,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Precio', h2: 'Cuánto cuesta',
           ps: [
             'Nada. El visor, las 44 reglas, IDS, las correcciones y todas las exportaciones de esta página son gratis, sin cuenta, también para trabajo comercial. El código fuente es público bajo licencia MIT en [GitHub](github).',
-            'Los planes de pago (Pro a 19 € al mes, Team a 35 € por editor al mes) son para lo que necesita un servidor, como almacenar modelos y guardar conjuntos de reglas. Todavía no están a la venta; la [página de precios](pricing) explica qué incluirá cada uno.',
+            'Los planes de pago son para lo que necesita un servidor, como almacenar modelos y guardar conjuntos de reglas. Todavía no están a la venta; la [página de precios](pricing) explica qué incluirá cada uno.',
           ],
         },
       ],
@@ -357,7 +357,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Precio', h2: 'Cuánto cuesta',
           ps: [
             'El visor, las reglas, IDS, las correcciones y las exportaciones son gratis, sin cuenta, también para proyectos comerciales. El código fuente es público bajo licencia MIT en [GitHub](github).',
-            'Los planes de pago (Pro a 19 € al mes, Team a 35 € por editor al mes) añadirán lo que necesita un servidor; todavía no están a la venta. Consulta la [página de precios](pricing).',
+            'Los planes de pago añadirán lo que necesita un servidor; todavía no están a la venta. Consulta la [página de precios](pricing).',
           ],
         },
       ],

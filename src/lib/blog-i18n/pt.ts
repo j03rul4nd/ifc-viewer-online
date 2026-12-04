@@ -22334,7 +22334,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           [
             "IFC Viewer Online",
             "Navegador",
-            "Grátis; planos pagos a partir de €19 por mês acrescentam recursos de servidor",
+            "Grátis; planos pagos a partir de €29 por mês acrescentam recursos de servidor",
             "44 regras fixas e pontuação de 0 a 100",
             "Sim, IDS 1.0",
             "Fica no navegador",

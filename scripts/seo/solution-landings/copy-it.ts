@@ -151,7 +151,7 @@ export const copy: LangCopy = {
             ['Totale', '', '', '1.032 min ≈ 17 h'],
           ],
           after: [
-            'A 45 € l’ora sono circa 775 € al mese. Team è previsto a 59 € per editor al mese con fatturazione annuale, minimo tre editor (177 € al mese), quindi secondo queste ipotesi si ripaga circa quattro volte.',
+            'A 45 € l’ora sono circa 775 € al mese. Il piano Project costa 149 € al mese per progetto con cinque postazioni incluse, quindi secondo queste ipotesi si ripaga circa cinque volte.',
           ],
         },
         {
@@ -159,7 +159,7 @@ export const copy: LangCopy = {
           sub: 'Ogni colonna di un fornitore riporta solo ciò che diceva la sua pagina il giorno in cui l’abbiamo letta.',
           head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Team (anteprima)'],
           rows: [
-            ['Prezzo pubblicato', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € per utente al mese con fatturazione annuale', 'Per licenza all’anno: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Previsto: 59 € per editor al mese con fatturazione annuale, minimo tre editor. Non ancora in vendita'],
+            ['Prezzo pubblicato', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € per utente al mese con fatturazione annuale', 'Per licenza all’anno: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Piano Project: 149 € al mese per progetto, cinque postazioni incluse. Non ancora in vendita'],
             ['Segnalazioni', 'Gestione delle segnalazioni basata su BCF con plug-in per gli strumenti BIM', 'Gestione delle segnalazioni BCF da Essential', 'Segnalazioni con camera, scadenza e correzione suggerita; BCF in entrata e in uscita (anteprima)'],
             ['Regole', 'Regole di clash e smart view condivise per l’uso in BIMcollab Zoom', 'Regole predefinite da Essential; regole personalizzate da Advanced; governance delle regole in Premium', 'Regole come frasi, IDS 1.0, libreria condivisa con approvazione (anteprima)'],
             ['Ospiti', 'Uno o due account ospite per utente pagante, a seconda del piano', 'Non indicato nella pagina dei prezzi', 'Gli ospiti commentano gratis'],
@@ -182,7 +182,7 @@ export const copy: LangCopy = {
         ['La clash detection è gratuita?', 'No. La clash detection tra discipline è un nuovo strumento e sarà a pagamento. Aprire, federare e verificare ogni modello resta gratuito. Di più nell’articolo sulla [clash detection nel browser](postClash).'],
         ['Possiamo usare l’IDS del nostro committente?', 'Sì, e questa parte è gratuita già oggi. In Team puoi anche importare un IDS nella libreria aziendale e conservarne le versioni.'],
         ['Sostituisce BIMcollab o Solibri?', 'Non per tutti i team. Vedi il confronto qui sopra, con i prezzi delle loro pagine e la data in cui le abbiamo lette.'],
-        ['Quanto costerà?', 'È previsto a 59 € per editor al mese con fatturazione annuale, minimo tre editor; gli ospiti sono gratuiti. I prezzi possono cambiare prima del lancio; vedi i [piani](pricing).'],
+        ['Quanto costerà?', 'È previsto nel piano Project, 149 € al mese per progetto con cinque postazioni incluse; gli ospiti sono gratuiti. I prezzi possono cambiare prima del lancio; vedi i [piani](pricing).'],
         ['Possiamo verificare un’intera cartella di modelli?', 'Anche questo fa parte dell’anteprima a pagamento: leggi come funziona la [validazione in blocco](postBatch).'],
       ],
       faqSources: ['bimcollab', 'solibri'],

@@ -143,6 +143,20 @@ export function homeLang(lang: string): HomeLang {
   return (HOME_LANGS as readonly string[]).includes(lang) ? (lang as HomeLang) : 'en'
 }
 
+/** One secondary line under the hero: the receiving side, pointing at the delivery-control offer page. */
+export const DELIVERY_LINE: Record<HomeLang, { q: string; link: string; href: string }> = {
+  en: { q: 'Receiving models from subcontractors?', link: 'IFC delivery control — early access', href: '/ifc-delivery-control/' },
+  es: { q: '¿Recibes modelos de subcontratistas?', link: 'Control de entregas IFC — acceso anticipado', href: '/es/control-entregas-ifc/' },
+  de: { q: 'Sie erhalten Modelle von Nachunternehmern?', link: 'IFC-Lieferkontrolle — Early Access', href: '/de/ifc-lieferkontrolle/' },
+  fr: { q: 'Vous recevez des modèles de sous-traitants ?', link: 'Contrôle des livraisons IFC — accès anticipé', href: '/fr/controle-livraisons-ifc/' },
+  pt: { q: 'Recebe modelos de subempreiteiros?', link: 'Controlo de entregas IFC — acesso antecipado', href: '/pt/controlo-entregas-ifc/' },
+  it: { q: 'Ricevi modelli dai subappaltatori?', link: 'Controllo consegne IFC — accesso anticipato', href: '/it/controllo-consegne-ifc/' },
+  ca: { q: 'Rebeu models de subcontractistes?', link: 'Control de lliuraments IFC — accés anticipat', href: '/ca/control-lliuraments-ifc/' },
+  zh: { q: '要接收分包商的模型？', link: 'IFC 交付检查 — 抢先体验', href: '/zh/ifc-delivery-control/' },
+  ja: { q: '協力会社からモデルを受け取りますか？', link: 'IFC 納品チェック — 先行アクセス', href: '/ja/ifc-delivery-control/' },
+  th: { q: 'รับโมเดลจากผู้รับเหมาช่วงอยู่หรือไม่?', link: 'การตรวจรับไฟล์ IFC — ทดลองใช้ก่อน', href: '/th/ifc-delivery-control/' },
+}
+
 /** Where each path leads. `null` = open the viewer in place. */
 export function pathHref(id: PathId, lang: string): string | null {
   if (id === 'deliver') return null

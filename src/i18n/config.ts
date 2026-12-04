@@ -5,6 +5,11 @@ import resourcesToBackend from 'i18next-resources-to-backend'
 
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './registry'
 import { loadLocaleNamespace } from './lazyLoader'
+import { isPinnedDefaultPath } from './pinnedDefault'
+
+// '/' and '/delivery/' are served in English; they ignore stored and browser
+// languages (see pinnedDefault.ts) and do not overwrite the stored choice.
+const PINNED_DEFAULT = typeof window !== 'undefined' && isPinnedDefaultPath(window.location.pathname)
 
 // ── Re-export everything callers need (single import surface) ─────────────────
 export { SUPPORTED_LOCALES, DEFAULT_LOCALE, LOCALE_REGISTRY } from './registry'
@@ -136,11 +141,11 @@ void i18n
       // embed, a blog demo, the SDK). Applied only later, from App, it raced the
       // namespaces the detected language had already started loading, and an
       // `?lang=en` iframe in a Spanish browser could stay Spanish.
-      order:              ['querystring', 'path', 'localStorage', 'navigator'],
+      order:              PINNED_DEFAULT ? ['querystring', 'path'] : ['querystring', 'path', 'localStorage', 'navigator'],
       lookupQuerystring:  'lang',
       lookupFromPathIndex: 0,
       lookupLocalStorage: 'ifc-locale',
-      caches:             ['localStorage'],
+      caches:             PINNED_DEFAULT ? [] : ['localStorage'],
     },
     fallbackLng:   DEFAULT_LOCALE,
     supportedLngs: SUPPORTED_LOCALES,

@@ -97,7 +97,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'Nothing. The viewer, the 44 rules, IDS, the fixes and every export on this page are free, without an account, also for commercial work. The source code is public under the MIT licence on [GitHub](github).',
-            'Paid plans (Pro at €19 a month, Team at €35 per editor a month) are for things that need a server, such as storing models and saved rule sets. They are not on sale yet; the [pricing page](pricing) says what each one will include.',
+            'Paid plans are for things that need a server, such as storing models and saved rule sets. They are not on sale yet; the [pricing page](pricing) says what each one will include.',
           ],
         },
       ],
@@ -359,7 +359,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'The viewer, the rules, IDS, the fixes and the exports are free, without an account, also for commercial projects. The source is public under the MIT licence on [GitHub](github).',
-            'Paid plans (Pro at €19 a month, Team at €35 per editor a month) will add things that need a server; they are not on sale yet. See the [pricing page](pricing).',
+            'Paid plans will add things that need a server; they are not on sale yet. See the [pricing page](pricing).',
           ],
         },
       ],

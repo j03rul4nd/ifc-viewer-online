@@ -151,7 +151,7 @@ export const copy: LangCopy = {
             ['Gesamt', '', '', '1.032 min ≈ 17 h'],
           ],
           after: [
-            'Bei 45 € pro Stunde sind das rund 775 € im Monat. Team ist mit 59 € pro Bearbeiter und Monat bei jährlicher Abrechnung geplant, mindestens drei Bearbeiter (177 € im Monat), und würde sich nach diesen Annahmen etwa vierfach bezahlt machen.',
+            'Bei 45 € pro Stunde sind das rund 775 € im Monat. Der Project-Plan kostet 149 € im Monat pro Projekt mit fünf enthaltenen Plätzen und würde sich nach diesen Annahmen etwa fünffach bezahlt machen.',
           ],
         },
         {
@@ -159,7 +159,7 @@ export const copy: LangCopy = {
           sub: 'Jede Anbieterspalte gibt nur wieder, was auf der Seite des Anbieters an dem Tag stand, an dem wir sie gelesen haben.',
           head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Team (Vorschau)'],
           rows: [
-            ['Veröffentlichter Preis', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € pro Nutzer und Monat bei jährlicher Abrechnung', 'Pro Lizenz und Jahr: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Geplant: 59 € pro Bearbeiter und Monat bei jährlicher Abrechnung, mindestens drei Bearbeiter. Noch nicht erhältlich'],
+            ['Veröffentlichter Preis', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € pro Nutzer und Monat bei jährlicher Abrechnung', 'Pro Lizenz und Jahr: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Project-Plan: 149 € im Monat pro Projekt, fünf Plätze enthalten. Noch nicht erhältlich'],
             ['Issues', 'BCF-basiertes Issue-Management mit Plug-ins für BIM-Werkzeuge', 'BCF-Issue-Management ab Essential', 'Issues mit Kamera, Frist und Korrekturvorschlag; BCF rein und raus (Vorschau)'],
             ['Regeln', 'Kollisionsregeln und Smart Views, gemeinsam nutzbar in BIMcollab Zoom', 'Vordefinierte Regeln ab Essential; eigene Regeln ab Advanced; Regel-Governance in Premium', 'Regeln als Sätze, IDS 1.0, gemeinsame Bibliothek mit Freigabe (Vorschau)'],
             ['Gäste', 'Ein oder zwei Gastkonten je zahlendem Nutzer, je nach Plan', 'Auf der Preisseite nicht angegeben', 'Gäste kommentieren kostenlos'],
@@ -182,7 +182,7 @@ export const copy: LangCopy = {
         ['Ist die Kollisionsprüfung kostenlos?', 'Nein. Die Kollisionsprüfung zwischen Gewerken ist ein neues Werkzeug und wird kostenpflichtig. Öffnen, Föderieren und Prüfen jedes Modells bleiben kostenlos. Mehr im Beitrag zur [Kollisionsprüfung im Browser](postClash).'],
         ['Können wir die IDS unseres Bauherrn verwenden?', 'Ja, und dieser Teil ist heute kostenlos. In Team können Sie eine IDS außerdem in die Bibliothek des Büros importieren und ihre Versionen behalten.'],
         ['Ersetzt es BIMcollab oder Solibri?', 'Nicht für jedes Team. Siehe den Vergleich oben, mit den Preisen von ihren Seiten und dem Datum, an dem wir sie gelesen haben.'],
-        ['Was wird es kosten?', 'Geplant sind 59 € pro Bearbeiter und Monat bei jährlicher Abrechnung, mindestens drei Bearbeiter; Gäste sind kostenlos. Die Preise können sich bis zum Start ändern; siehe die [Pläne](pricing).'],
+        ['Was wird es kosten?', 'Geplant im Project-Plan: 149 € im Monat pro Projekt, fünf Plätze enthalten; Gäste sind kostenlos. Die Preise können sich bis zum Start ändern; siehe die [Pläne](pricing).'],
         ['Können wir einen ganzen Ordner mit Modellen prüfen?', 'Auch das gehört zur kostenpflichtigen Vorschau: So funktioniert die [Stapelvalidierung](postBatch).'],
       ],
       faqSources: ['bimcollab', 'solibri'],

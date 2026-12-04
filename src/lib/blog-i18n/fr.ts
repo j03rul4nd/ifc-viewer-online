@@ -22375,7 +22375,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           [
             "IFC Viewer Online",
             "Navigateur",
-            "Gratuit ; les offres payantes à partir de 19 € par mois ajoutent des fonctions serveur",
+            "Gratuit ; les offres payantes à partir de 29 € par mois ajoutent des fonctions serveur",
             "44 règles fixes et une note de 0 à 100",
             "Oui, IDS 1.0",
             "Reste dans le navigateur",

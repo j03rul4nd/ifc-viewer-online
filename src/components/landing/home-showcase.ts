@@ -149,7 +149,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'Made for', us: 'Opening an IFC and knowing whether it can be delivered: viewer, Health Score, 44 rules, IDS, fixes and export', solibri: 'Rule-based model checking and clash detection workflows', flinker: '“The IFC viewer for Microsoft”: SharePoint, Teams, Excel, Power BI and the browser' },
         start: { label: 'To start', us: 'Nothing: no install, no account. The file is read in your browser and never uploaded', solibri: 'A licence, from the Solibri store or through sales', flinker: 'Nothing for the browser viewer; Microsoft 365 for the Teams and SharePoint apps' },
-        price: { label: 'Price', us: 'Free to view, validate, fix and export', solibri: 'From €99 to €2,772 per licence per year', flinker: 'Community viewer free; Enterprise priced per deployment' },
+        price: { label: 'Price', us: 'Free to view, validate, fix and export', solibri: 'Solibri: from €99 to €2,772 per licence per year (list price, 2026)', flinker: 'Community viewer free; Enterprise priced per deployment' },
         choose: { label: 'Choose it when', us: 'You need an answer about a model today, on any computer, and want to see it on a 3D map of its site', solibri: 'You need clash matrices and rules written for your own project', flinker: 'Your projects already live in SharePoint and Teams' },
       },
       note: 'Solibri and Flinker details from solibri.com/pricing and flinker.app, read on 10 November 2026.',
@@ -204,7 +204,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'Pensado para', us: 'Abrir un IFC y saber si se puede entregar: visor, Health Score, 44 reglas, IDS, correcciones y exportación', solibri: 'Comprobación de modelos por reglas y flujos de detección de colisiones', flinker: '«El visor IFC para Microsoft»: SharePoint, Teams, Excel, Power BI y el navegador' },
         start: { label: 'Para empezar', us: 'Nada: sin instalar y sin cuenta. El archivo se lee en tu navegador y no se sube', solibri: 'Una licencia, en la tienda de Solibri o con su equipo comercial', flinker: 'Nada para el visor web; Microsoft 365 para las apps de Teams y SharePoint' },
-        price: { label: 'Precio', us: 'Gratis para ver, validar, corregir y exportar', solibri: 'De 99 € a 2.772 € por licencia y año', flinker: 'Visor Community gratis; Enterprise con precio por despliegue' },
+        price: { label: 'Precio', us: 'Gratis para ver, validar, corregir y exportar', solibri: 'Solibri: de 99 € a 2.772 € por licencia y año (precio de lista, 2026)', flinker: 'Visor Community gratis; Enterprise con precio por despliegue' },
         choose: { label: 'Elígelo si', us: 'Necesitas una respuesta sobre un modelo hoy, en cualquier ordenador, y verlo en un mapa 3D de su emplazamiento', solibri: 'Necesitas matrices de colisiones y reglas escritas para tu proyecto', flinker: 'Tus proyectos ya viven en SharePoint y Teams' },
       },
       note: 'Datos de Solibri y Flinker tomados de solibri.com/pricing y flinker.app, leídos el 10 de noviembre de 2026.',
@@ -259,7 +259,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'Gemacht für', us: 'Ein IFC öffnen und wissen, ob es abgegeben werden kann: Viewer, Health Score, 44 Regeln, IDS, Korrekturen und Export', solibri: 'Regelbasierte Modellprüfung und Workflows zur Kollisionserkennung', flinker: '„Der IFC-Viewer für Microsoft“: SharePoint, Teams, Excel, Power BI und der Browser' },
         start: { label: 'Zum Start', us: 'Nichts: keine Installation, kein Konto. Die Datei wird im Browser gelesen und nie hochgeladen', solibri: 'Eine Lizenz, aus dem Solibri-Shop oder über den Vertrieb', flinker: 'Nichts für den Browser-Viewer; Microsoft 365 für die Teams- und SharePoint-Apps' },
-        price: { label: 'Preis', us: 'Kostenlos ansehen, prüfen, korrigieren und exportieren', solibri: 'Von 99 € bis 2.772 € pro Lizenz und Jahr', flinker: 'Community-Viewer kostenlos; Enterprise mit Preis pro Bereitstellung' },
+        price: { label: 'Preis', us: 'Kostenlos ansehen, prüfen, korrigieren und exportieren', solibri: 'Solibri: von 99 € bis 2.772 € pro Lizenz und Jahr (Listenpreis, Stand 2026)', flinker: 'Community-Viewer kostenlos; Enterprise mit Preis pro Bereitstellung' },
         choose: { label: 'Die richtige Wahl, wenn', us: 'Sie heute eine Antwort zu einem Modell brauchen, an jedem Rechner, und es auf einer 3D-Karte seines Standorts sehen wollen', solibri: 'Sie Kollisionsmatrizen und eigene Regeln für Ihr Projekt brauchen', flinker: 'Ihre Projekte bereits in SharePoint und Teams liegen' },
       },
       note: 'Angaben zu Solibri und Flinker von solibri.com/pricing und flinker.app, gelesen am 10. November 2026.',
@@ -314,7 +314,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'Conçu pour', us: 'Ouvrir un IFC et savoir s’il peut être livré : visionneuse, Health Score, 44 règles, IDS, corrections et export', solibri: 'Contrôle de maquettes par règles et détection de clashs', flinker: '« La visionneuse IFC pour Microsoft » : SharePoint, Teams, Excel, Power BI et le navigateur' },
         start: { label: 'Pour commencer', us: 'Rien : ni installation ni compte. Le fichier est lu dans votre navigateur et n’est jamais envoyé', solibri: 'Une licence, sur la boutique Solibri ou auprès du service commercial', flinker: 'Rien pour la visionneuse web ; Microsoft 365 pour les apps Teams et SharePoint' },
-        price: { label: 'Prix', us: 'Gratuit pour voir, contrôler, corriger et exporter', solibri: 'De 99 € à 2 772 € par licence et par an', flinker: 'Visionneuse Community gratuite ; Enterprise au tarif par déploiement' },
+        price: { label: 'Prix', us: 'Gratuit pour voir, contrôler, corriger et exporter', solibri: 'Solibri : de 99 € à 2 772 € par licence et par an (prix catalogue, 2026)', flinker: 'Visionneuse Community gratuite ; Enterprise au tarif par déploiement' },
         choose: { label: 'À choisir si', us: 'Vous avez besoin d’une réponse sur une maquette aujourd’hui, sur n’importe quel ordinateur, et de la voir sur une carte 3D de son site', solibri: 'Vous avez besoin de matrices de clashs et de règles écrites pour votre projet', flinker: 'Vos projets vivent déjà dans SharePoint et Teams' },
       },
       note: 'Informations sur Solibri et Flinker tirées de solibri.com/pricing et flinker.app, lues le 10 novembre 2026.',
@@ -369,7 +369,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'Feito para', us: 'Abrir um IFC e saber se pode ser entregue: visualizador, Health Score, 44 regras, IDS, correções e exportação', solibri: 'Verificação de modelos por regras e fluxos de deteção de colisões', flinker: '«O visualizador IFC para Microsoft»: SharePoint, Teams, Excel, Power BI e o navegador' },
         start: { label: 'Para começar', us: 'Nada: sem instalação e sem conta. O ficheiro é lido no navegador e nunca é enviado', solibri: 'Uma licença, na loja da Solibri ou através da equipa comercial', flinker: 'Nada para o visualizador web; Microsoft 365 para as apps de Teams e SharePoint' },
-        price: { label: 'Preço', us: 'Grátis para ver, validar, corrigir e exportar', solibri: 'De 99 € a 2772 € por licença e por ano', flinker: 'Visualizador Community grátis; Enterprise com preço por implementação' },
+        price: { label: 'Preço', us: 'Grátis para ver, validar, corrigir e exportar', solibri: 'Solibri: de 99 € a 2772 € por licença e por ano (preço de tabela, 2026)', flinker: 'Visualizador Community grátis; Enterprise com preço por implementação' },
         choose: { label: 'Escolha-o se', us: 'Precisa de uma resposta sobre um modelo hoje, em qualquer computador, e de o ver num mapa 3D do local', solibri: 'Precisa de matrizes de colisões e de regras escritas para o seu projeto', flinker: 'Os seus projetos já vivem no SharePoint e no Teams' },
       },
       note: 'Dados da Solibri e da Flinker retirados de solibri.com/pricing e flinker.app, lidos a 10 de novembro de 2026.',
@@ -424,7 +424,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'Pensato per', us: 'Aprire un IFC e sapere se si può consegnare: visualizzatore, Health Score, 44 regole, IDS, correzioni ed esportazione', solibri: 'Controllo dei modelli basato su regole e flussi di clash detection', flinker: '«Il visualizzatore IFC per Microsoft»: SharePoint, Teams, Excel, Power BI e il browser' },
         start: { label: 'Per iniziare', us: 'Niente: nessuna installazione, nessun account. Il file viene letto nel browser e non viene mai caricato', solibri: 'Una licenza, dallo store Solibri o tramite l’ufficio vendite', flinker: 'Niente per il visualizzatore web; Microsoft 365 per le app di Teams e SharePoint' },
-        price: { label: 'Prezzo', us: 'Gratis per visualizzare, validare, correggere ed esportare', solibri: 'Da 99 € a 2.772 € per licenza all’anno', flinker: 'Visualizzatore Community gratuito; Enterprise con prezzo per installazione' },
+        price: { label: 'Prezzo', us: 'Gratis per visualizzare, validare, correggere ed esportare', solibri: 'Solibri: da 99 € a 2.772 € per licenza all’anno (prezzo di listino, 2026)', flinker: 'Visualizzatore Community gratuito; Enterprise con prezzo per installazione' },
         choose: { label: 'Sceglilo se', us: 'Ti serve una risposta su un modello oggi, su qualsiasi computer, e vuoi vederlo su una mappa 3D del suo sito', solibri: 'Ti servono matrici di clash e regole scritte per il tuo progetto', flinker: 'I tuoi progetti vivono già in SharePoint e Teams' },
       },
       note: 'Dati su Solibri e Flinker tratti da solibri.com/pricing e flinker.app, letti il 10 novembre 2026.',
@@ -479,7 +479,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'Pensat per a', us: 'Obrir un IFC i saber si es pot lliurar: visor, Health Score, 44 regles, IDS, correccions i exportació', solibri: 'Comprovació de models per regles i fluxos de detecció de col·lisions', flinker: '«El visor IFC per a Microsoft»: SharePoint, Teams, Excel, Power BI i el navegador' },
         start: { label: 'Per començar', us: 'Res: sense instal·lar i sense compte. El fitxer es llegeix al navegador i no es puja mai', solibri: 'Una llicència, a la botiga de Solibri o amb l’equip comercial', flinker: 'Res per al visor web; Microsoft 365 per a les apps de Teams i SharePoint' },
-        price: { label: 'Preu', us: 'Gratis per veure, validar, corregir i exportar', solibri: 'De 99 € a 2.772 € per llicència i any', flinker: 'Visor Community gratuït; Enterprise amb preu per desplegament' },
+        price: { label: 'Preu', us: 'Gratis per veure, validar, corregir i exportar', solibri: 'Solibri: de 99 € a 2.772 € per llicència i any (preu de catàleg, 2026)', flinker: 'Visor Community gratuït; Enterprise amb preu per desplegament' },
         choose: { label: 'Tria’l si', us: 'Necessites una resposta sobre un model avui, en qualsevol ordinador, i veure’l en un mapa 3D del seu emplaçament', solibri: 'Necessites matrius de col·lisions i regles escrites per al teu projecte', flinker: 'Els teus projectes ja viuen a SharePoint i Teams' },
       },
       note: 'Dades de Solibri i Flinker extretes de solibri.com/pricing i flinker.app, llegides el 10 de novembre de 2026.',
@@ -534,7 +534,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: '用途', us: '打开 IFC 并判断能否交付：查看器、健康评分、44 条规则、IDS、修复与导出', solibri: '基于规则的模型检查与碰撞检测流程', flinker: '“面向 Microsoft 的 IFC 查看器”：SharePoint、Teams、Excel、Power BI 和浏览器' },
         start: { label: '开始使用需要', us: '什么都不需要：无需安装，无需账号。文件在浏览器中读取，从不上传', solibri: '一份许可证，可在 Solibri 商店购买或联系销售', flinker: '浏览器查看器无需任何条件；Teams 和 SharePoint 应用需要 Microsoft 365' },
-        price: { label: '价格', us: '查看、检查、修复和导出均免费', solibri: '每个许可证每年 99 至 2,772 欧元', flinker: 'Community 查看器免费；Enterprise 按部署定价' },
+        price: { label: '价格', us: '查看、检查、修复和导出均免费', solibri: 'Solibri：每个许可证每年 99 至 2,772 欧元（2026 年标价）', flinker: 'Community 查看器免费；Enterprise 按部署定价' },
         choose: { label: '适合的情况', us: '今天就要对模型得出结论，任何电脑都能用，并想在场地的三维地图上查看它', solibri: '需要碰撞矩阵和为项目定制的规则', flinker: '项目已经放在 SharePoint 和 Teams 里' },
       },
       note: 'Solibri 与 Flinker 的信息来自 solibri.com/pricing 和 flinker.app，读取于 2026 年 11 月 10 日。',
@@ -589,7 +589,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: '用途', us: 'IFC を開いて納品できるかを知る：ビューア、Health Score、44 ルール、IDS、修正と書き出し', solibri: 'ルールベースのモデルチェックと干渉チェックのワークフロー', flinker: '「Microsoft のための IFC ビューア」：SharePoint、Teams、Excel、Power BI、ブラウザ' },
         start: { label: '始めるには', us: '何も不要：インストールもアカウントもなし。ファイルはブラウザ内で読み込まれ、アップロードされません', solibri: 'ライセンス（Solibri ストアまたは営業経由）', flinker: 'ブラウザ版ビューアは何も不要。Teams・SharePoint アプリには Microsoft 365' },
-        price: { label: '価格', us: '表示・チェック・修正・書き出しは無料', solibri: '1 ライセンスあたり年間 99〜2,772 ユーロ', flinker: 'Community ビューアは無料。Enterprise は導入ごとの価格' },
+        price: { label: '価格', us: '表示・チェック・修正・書き出しは無料', solibri: 'Solibri：1 ライセンスあたり年間 99〜2,772 ユーロ（2026 年の定価）', flinker: 'Community ビューアは無料。Enterprise は導入ごとの価格' },
         choose: { label: '向いている場合', us: '今日、どのパソコンでもモデルの答えが必要で、敷地の 3D マップ上でも見たい', solibri: '干渉マトリクスやプロジェクト専用のルールが必要', flinker: 'プロジェクトがすでに SharePoint と Teams にある' },
       },
       note: 'Solibri と Flinker の情報は solibri.com/pricing と flinker.app より（2026 年 11 月 10 日閲覧）。',
@@ -644,7 +644,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       rows: {
         madeFor: { label: 'ทำมาเพื่อ', us: 'เปิด IFC แล้วรู้ว่าส่งมอบได้หรือไม่: โปรแกรมดู, Health Score, 44 กฎ, IDS, การแก้ไขและส่งออก', solibri: 'การตรวจโมเดลตามกฎและขั้นตอนตรวจจับการชน', flinker: '“โปรแกรมดู IFC สำหรับ Microsoft”: SharePoint, Teams, Excel, Power BI และเบราว์เซอร์' },
         start: { label: 'สิ่งที่ต้องมีก่อนเริ่ม', us: 'ไม่ต้องมีอะไร: ไม่ต้องติดตั้ง ไม่ต้องมีบัญชี ไฟล์ถูกอ่านในเบราว์เซอร์และไม่ถูกอัปโหลด', solibri: 'ไลเซนส์ จากร้านค้าของ Solibri หรือผ่านฝ่ายขาย', flinker: 'ไม่ต้องมีอะไรสำหรับโปรแกรมดูบนเบราว์เซอร์; Microsoft 365 สำหรับแอป Teams และ SharePoint' },
-        price: { label: 'ราคา', us: 'ดู ตรวจ แก้ไข และส่งออกได้ฟรี', solibri: '99 ถึง 2,772 ยูโรต่อไลเซนส์ต่อปี', flinker: 'โปรแกรมดู Community ฟรี; Enterprise คิดราคาตามการติดตั้ง' },
+        price: { label: 'ราคา', us: 'ดู ตรวจ แก้ไข และส่งออกได้ฟรี', solibri: 'Solibri: 99 ถึง 2,772 ยูโรต่อไลเซนส์ต่อปี (ราคาตั้ง ปี 2026)', flinker: 'โปรแกรมดู Community ฟรี; Enterprise คิดราคาตามการติดตั้ง' },
         choose: { label: 'เหมาะเมื่อ', us: 'คุณต้องการคำตอบเกี่ยวกับโมเดลวันนี้ บนคอมพิวเตอร์เครื่องใดก็ได้ และอยากเห็นมันบนแผนที่ 3 มิติของที่ตั้ง', solibri: 'คุณต้องการเมทริกซ์การชนและกฎที่เขียนขึ้นสำหรับโครงการของคุณ', flinker: 'โครงการของคุณอยู่ใน SharePoint และ Teams อยู่แล้ว' },
       },
       note: 'ข้อมูลของ Solibri และ Flinker มาจาก solibri.com/pricing และ flinker.app อ่านเมื่อวันที่ 10 พฤศจิกายน 2026',
