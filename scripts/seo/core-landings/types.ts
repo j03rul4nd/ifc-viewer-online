@@ -79,6 +79,8 @@ export interface UiCopy {
   rulesTitle: string
   /** `{n}` is replaced with the number of rules listed. */
   rulesSub: string
+  /** One line on the validator-side pillars pointing at the delivery control demo; `<a>…</a>` marks the link text. */
+  deliveryNote: string
 }
 
 export interface LangCopy { ui: UiCopy; pages: Record<Family, PageCopy> }

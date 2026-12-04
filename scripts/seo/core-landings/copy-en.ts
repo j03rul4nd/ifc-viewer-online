@@ -21,6 +21,7 @@ export const copy: LangCopy = {
     rulesLabel: 'The rules',
     rulesTitle: 'Every rule the IFC validator checks',
     rulesSub: '{n} rules, grouped as the validator groups them. Each one links to what it means and how to fix it in Revit, Archicad, Tekla, Allplan or Civil 3D.',
+    deliveryNote: 'Checking models from subcontractors? Set the requirements once and send them a link: <a>try the delivery control demo</a>.',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────

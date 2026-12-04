@@ -173,7 +173,7 @@ ${PAGE_ORDER.map((id) => section(c, id)).join('\n')}
     <nav aria-label="Languages" class="langs">${INTEGRATIONS_LANGS.map((l) => l === lang
       ? `<span aria-current="page">${LANG_NAME[l]}</span>`
       : `<a href="${integrationsPath(l)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
-    <p><a href="${home(lang)}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(c.nav.pricing)}</a><a href="/sdk/">SDK</a><a href="/privacy">${esc(c.foot.privacy)}</a><a href="/terms">${esc(c.foot.terms)}</a></p>
+    <p><a href="${home(lang)}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(c.nav.pricing)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.foot.privacy)}</a><a href="/terms/">${esc(c.foot.terms)}</a></p>
   </footer>
   <script>document.getElementById('theme').addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})</script>
 </body>

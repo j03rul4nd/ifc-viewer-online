@@ -1143,6 +1143,16 @@ function diagram(tr) {
 }
 
 // ── render ────────────────────────────────────────────────────────────────────
+// Canonical + reciprocal hreflang: every localized /sdk/ page names itself and
+// all its siblings, with English as x-default.
+const SITE_URL = 'https://www.ifcvieweronline.eu'
+const pageUrl = (l) => `${SITE_URL}/sdk/${l === 'en' ? '' : l + '/'}`
+function headLinks(lang) {
+  return [`<link rel="canonical" href="${pageUrl(lang)}" />`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />`].join('\n  ')
+}
+
 function page(lang) {
   const t = T[lang]
   const tr = (k) => (t[k] != null ? t[k] : (T.en[k] != null ? T.en[k] : ''))
@@ -1372,6 +1382,7 @@ function page(lang) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
+  ${headLinks(lang)}
   <meta name="color-scheme" content="dark light" />
   <title>${esc(t.title)}</title>
   <meta name="description" content="${esc(t.desc)}" />
