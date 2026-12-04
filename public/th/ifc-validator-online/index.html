@@ -375,6 +375,76 @@ footer a:hover{color:var(--lc-text)!important}
       </div>
     </section>
 
+    <section class="section" id="rules">
+      <div class="container">
+        <p class="label">กฎ</p>
+        <h2>กฎทั้งหมดที่ตัวตรวจสอบ IFC ตรวจ</h2>
+        <p class="sub">44 กฎ จัดกลุ่มเหมือนในตัวตรวจสอบ แต่ละกฎลิงก์ไปยังความหมายและวิธีแก้ไขใน Revit, Archicad, Tekla, Allplan หรือ Civil 3D</p>
+        <div class="cols rules">
+          <div class="col"><h3>IFC Schema</h3><ul>
+            <li><a href="/th/fix/broken-aggregate/">การรวมเสียหาย</a></li>
+            <li><a href="/th/fix/circular-reference/">การอ้างอิงแบบวงกลม</a></li>
+            <li><a href="/th/fix/invalid-ifc-version/">เวอร์ชัน IFC ไม่ถูกต้อง</a></li>
+            <li><a href="/th/fix/missing-project/">โครงการหายไป</a></li>
+            <li><a href="/th/fix/file-description-missing/">ไม่มีคำอธิบายไฟล์</a></li>
+            <li><a href="/th/fix/file-author-missing/">ไม่มีผู้เขียนไฟล์</a></li>
+            <li><a href="/th/fix/unit-consistency/">หน่วยความยาวแบบอิมพีเรียล</a></li>
+            <li><a href="/tools/fix-duplicate-guids/">GUID ซ้ำกัน</a></li>
+            <li><a href="/tools/fix-duplicate-guids/">รูปแบบ GUID ไม่ถูกต้อง</a></li>
+          </ul></div>
+          <div class="col"><h3>โครงสร้างเชิงพื้นที่</h3><ul>
+            <li><a href="/th/fix/orphan-element/">องค์ประกอบกำพร้า</a></li>
+            <li><a href="/th/fix/wrong-container/">ตัวบรรจุไม่ถูกต้อง</a></li>
+            <li><a href="/th/fix/spatial-hierarchy/">ลำดับชั้นเชิงพื้นที่</a></li>
+            <li><a href="/th/fix/element-in-building/">องค์ประกอบในอาคาร</a></li>
+            <li><a href="/th/fix/missing-building/">อาคารหายไป</a></li>
+            <li><a href="/th/fix/missing-storey/">ชั้นหายไป</a></li>
+            <li><a href="/th/fix/empty-storey/">ชั้นว่างเปล่า</a></li>
+            <li><a href="/th/fix/storey-elevation-missing/">ระดับชั้นหายไป</a></li>
+            <li><a href="/th/fix/opening-without-host/">ช่องเปิดไม่มีโฮสต์</a></li>
+            <li><a href="/th/fix/storey-elevation-duplicate/">ระดับชั้นซ้ำกัน</a></li>
+            <li><a href="/th/fix/storey-elevation-order/">ลำดับชั้นผิด</a></li>
+          </ul></div>
+          <div class="col"><h3>คุณภาพข้อมูล</h3><ul>
+            <li><a href="/th/fix/empty-name/">ชื่อว่างเปล่า</a></li>
+            <li><a href="/th/fix/empty-longname/">ชื่อยาวว่างเปล่า</a></li>
+            <li><a href="/th/fix/duplicate-name/">ชื่อซ้ำกัน</a></li>
+            <li><a href="/th/fix/naming-convention/">หลักเกณฑ์การตั้งชื่อ</a></li>
+            <li><a href="/th/fix/missing-type/">ประเภทหายไป</a></li>
+            <li><a href="/th/fix/missing-property-set/">Pset หายไป</a></li>
+            <li><a href="/th/fix/empty-property-value/">ค่าคุณสมบัติว่างเปล่า</a></li>
+            <li><a href="/th/fix/missing-material/">วัสดุหายไป</a></li>
+            <li><a href="/th/fix/project-longname-missing/">โครงการไม่มีชื่อยาว</a></li>
+            <li><a href="/th/fix/proxy-overuse/">การใช้ proxy มากเกินไป</a></li>
+            <li><a href="/th/fix/coordinate-offset/">ค่าชดเชยพิกัดขนาดใหญ่</a></li>
+            <li><a href="/th/fix/file-size-anomaly/">ความผิดปกติขนาดไฟล์</a></li>
+            <li><a href="/th/fix/space-area-missing/">พื้นที่ไม่มีพื้นที่ใช้สอย</a></li>
+          </ul></div>
+          <div class="col"><h3>การจำแนกประเภท</h3><ul>
+            <li><a href="/th/fix/missing-classification/">การจำแนกประเภทหายไป</a></li>
+          </ul></div>
+          <div class="col"><h3>LOD / LOIN</h3><ul>
+            <li><a href="/th/fix/lod-pset-missing/">LOD Pset หายไป</a></li>
+            <li><a href="/th/fix/lod-quantity-missing/">ปริมาณ LOD หายไป</a></li>
+            <li><a href="/th/fix/lod-material-layer-missing/">ไม่มีชั้นวัสดุ</a></li>
+          </ul></div>
+          <div class="col"><h3>ISO 19650</h3><ul>
+            <li><a href="/th/fix/iso19650-project-info/">ข้อมูลโครงการ ISO 19650</a></li>
+            <li><a href="/th/fix/iso19650-author-info/">ข้อมูลผู้เขียน ISO 19650</a></li>
+            <li><a href="/th/fix/iso19650-filename/">ชื่อไฟล์ ISO 19650</a></li>
+          </ul></div>
+          <div class="col"><h3>MEP</h3><ul>
+            <li><a href="/th/fix/mep-system-missing/">ระบบ MEP หายไป</a></li>
+            <li><a href="/th/fix/connected-mep/">ส่วนท่อ MEP ไม่ได้เชื่อมต่อ</a></li>
+          </ul></div>
+          <div class="col"><h3>การตรวจจับการชน</h3><ul>
+            <li><a href="/th/fix/element-clash/">การชนขององค์ประกอบ</a></li>
+            <li><a href="/th/fix/clash-mep-structural/">การชน MEP/โครงสร้าง</a></li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+
     <section class="section">
       <div class="container">
         <p class="label">ข้อจำกัด</p>

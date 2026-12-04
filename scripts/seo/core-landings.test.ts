@@ -15,7 +15,7 @@ import type { Family, Lang, PageCopy, Section } from './core-landings/types'
 import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
 import { DEFAULT_RULES, RULE_COUNT } from '../../src/types'
-import { SOLIBRI_SLUG, VALIDATOR_SLUG } from '../../src/lib/localized-landings'
+import { SOLIBRI_SLUG, VALIDATOR_SLUG, validatorLabel } from '../../src/lib/localized-landings'
 
 const PUBLIC = resolve(__dirname, '../../public')
 const lf = (s: string) => s.replace(/\r\n/g, '\n')
@@ -65,6 +65,19 @@ describe('core landings: pages on disk', () => {
       for (const f of FAMILIES) expect(SLUGS[f][l].startsWith(`${l}/`), `${f}/${l}`).toBe(true)
     }
     expect(new Set(FAMILIES.flatMap((f) => LANGS.map((l) => SLUGS[f][l]))).size).toBe(FAMILIES.length * LANGS.length)
+  })
+  it('give links to the validator its own short name', () => {
+    for (const l of LANGS) expect(validatorLabel(l), l).toBe(page('validator', l).nav)
+  })
+  it('list every rule on the validator page, each linked to its fix guide', () => {
+    for (const l of LANGS) {
+      const html = readFileSync(join(PUBLIC, SLUGS.validator[l], 'index.html'), 'utf-8')
+      const section = html.split('id="rules"')[1]?.split('</section>')[0] ?? ''
+      const links = [...section.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1])
+      expect(links.length, l).toBe(RULE_COUNT)
+      expect(section, l).toMatch(new RegExp(`[>\\s]${RULE_COUNT}\\s`))
+      for (const href of links) expect(href.startsWith(l === 'en' ? '/fix/' : `/${l}/fix/`) || href.startsWith('/tools/'), href).toBe(true)
+    }
   })
   it('keep the titles that were already in the index', () => {
     each((f, l) => { if (KEPT_TITLES[f][l]) expect(pageTitle(f, l)).toBe(KEPT_TITLES[f][l]) })

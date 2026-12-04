@@ -25,6 +25,7 @@
 import { BLOG_TOOLS, toolById, toolCopy, toolHref } from '../../src/lib/blog-tools'
 import { foundationalPosts, lastTouched, topicsFor, type Topic } from '../../src/lib/blog-topics'
 import { slugify as slugifyHeading } from '../../src/lib/blog-related'
+import { validatorLabel, validatorPath } from '../../src/lib/localized-landings'
 import path    from 'path'
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
 import {
@@ -597,6 +598,7 @@ function postBodyFallback(post: BlogPost, prefix: string, primaryImage: SearchIm
           </header>
           ${post.content.map((block) => renderFallbackBlock(block, prefix)).join('\n          ')}
           ${post.references?.length ? `<section><h2>${esc(ui.references)}</h2><ol>${post.references.map((r) => `<li id="ref-${esc(r.id)}">${r.url ? `<a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>` : r.to ? `<a href="/${prefix}blog/${encodeURIComponent(r.to)}/">${esc(r.title)}</a>` : esc(r.title)}${r.source ? ` — ${esc(r.source)}` : ''}${r.note ? `. ${esc(r.note)}` : ''}</li>`).join('')}</ol></section>` : ''}
+          ${post.categorySlug === 'validation' ? `<p><a href="${SITE}/${validatorPath(post.lang ?? 'en')}">${esc(validatorLabel(post.lang ?? 'en'))}</a></p>` : ''}
           <p><a href="${articleUrl}">${esc(post.title)}</a></p>
         </article>
       </main>

@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
 import { withRights } from './image-metadata'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
+import { ruleIndex } from './generate-fix-pages'
 import {
   COMPARED_ON, CONTACT_EMAIL, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
   LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
@@ -174,6 +175,27 @@ ${s.steps.map(([h, b]) => `          <li><h3>${esc(h)}</h3><p>${rich(b, l)}</p><
       <div class="container">
         ${head(s.label, s.h2, 'sub' in s ? s.sub : undefined, l)}
         ${body}${sources}
+      </div>
+    </section>`
+}
+
+/**
+ * The validator page states every rule it checks, by category, each linked to
+ * its fix guide in the page's language: what the page that owns "IFC validator"
+ * should say as text, and the link from the pillar down to the /fix/ pages.
+ */
+function rulesSection(l: Lang): string {
+  const ui = COPY[l].ui
+  const groups = ruleIndex(l, join(ROOT, 'src', 'locales'))
+  const n = groups.reduce((a, g) => a + g.rules.length, 0)
+  return `    <section class="section" id="rules">
+      <div class="container">
+        ${head(ui.rulesLabel, ui.rulesTitle, ui.rulesSub.replace('{n}', String(n)), l)}
+        <div class="cols rules">
+${groups.map((g) => `          <div class="col"><h3>${esc(g.label)}</h3><ul>
+${g.rules.map((r) => `            <li><a href="${r.path}">${esc(r.label)}</a></li>`).join('\n')}
+          </ul></div>`).join('\n')}
+        </div>
       </div>
     </section>`
 }
@@ -326,7 +348,7 @@ export function renderRaw(f: Family, l: Lang): string {
     const html = section(s, f, l)
     if (hasShot || i !== 1) return html
     return html.replace(/\n      <\/div>\n    <\/section>$/, `\n        ${picture(second, p.shots[1].alt, p.shots[1].cap, false)}\n      </div>\n    </section>`)
-  }).join('\n\n')
+  }).map((html, i) => (f === 'validator' && i === 0 ? `${html}\n\n${rulesSection(l)}` : html)).join('\n\n')
   const heroSet = hero.webp.map((w) => `/${IMAGE_DIR}${hero.file}-${w}.webp ${w}w`).join(', ')
 
   return `<!doctype html>

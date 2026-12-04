@@ -16,6 +16,9 @@ export const copy: LangCopy = {
     pricing: 'Precios',
     embedCta: 'Ejecuta la validación en un IFC de ejemplo',
     embedSub: 'Carga el validador en esta página. No se sube nada.',
+    rulesLabel: 'Las reglas',
+    rulesTitle: 'Todas las reglas que comprueba el validador IFC',
+    rulesSub: '{n} reglas, agrupadas como las agrupa el validador. Cada una enlaza a qué significa y cómo corregirla en Revit, Archicad, Tekla, Allplan o Civil 3D.',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────

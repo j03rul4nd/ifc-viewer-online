@@ -57,6 +57,29 @@ export function validatorPath(lang: string): string {
   return isLandingLang(lang) ? `${lang}/${VALIDATOR_SLUG[lang]}/` : 'ifc-validator/'
 }
 
+/**
+ * Link text for the validator landing: the page's own short name (`nav` in
+ * scripts/seo/core-landings/copy-<lang>.ts — core-landings.test.ts keeps the
+ * two equal). It is the query the page is meant to rank for, so links to it
+ * say exactly that.
+ */
+export const VALIDATOR_LABEL: Record<LandingLang | 'en', string> = {
+  en: 'IFC Validator',
+  es: 'Validador IFC',
+  de: 'IFC-Validator',
+  fr: 'Validateur IFC',
+  pt: 'Validador IFC',
+  it: 'Validatore IFC',
+  ca: 'Validador IFC',
+  zh: 'IFC 验证器',
+  ja: 'IFC バリデーター',
+  th: 'ตัวตรวจสอบ IFC',
+}
+
+export function validatorLabel(lang: string): string {
+  return isLandingLang(lang) ? VALIDATOR_LABEL[lang] : VALIDATOR_LABEL.en
+}
+
 export function solibriPath(lang: string): string {
   return isLandingLang(lang) ? `${lang}/${SOLIBRI_SLUG[lang]}/` : 'solibri-alternative/'
 }

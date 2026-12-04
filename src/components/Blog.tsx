@@ -27,6 +27,7 @@ import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
 import { HERO_SIZES, heroSources } from '../lib/blog-hero'
 import { localizedSrc } from '../lib/blog-image-lang'
+import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
 import { QuoteShare, SectionLink, SelectionShare } from './blog/ShareKit'
 import { StatRow } from './blog/EditorialBlocks'
@@ -2204,6 +2205,16 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
                 </React.Fragment>
               ))}
               <BlogCta position="end" {...ctaProps} />
+              {post.categorySlug === 'validation' && (
+                // Validation posts link the landing that owns "IFC validator",
+                // with that query as the anchor, so the posts support it
+                // instead of competing with it.
+                <p className="mt-6 text-[14px]">
+                  <a href={`/${validatorPath(post.lang ?? 'en')}`} className={INLINE_LINK_CLASS} data-cta="blog_validator_landing">
+                    {validatorLabel(post.lang ?? 'en')} →
+                  </a>
+                </p>
+              )}
             </div>
 
             <ReferenceList />
