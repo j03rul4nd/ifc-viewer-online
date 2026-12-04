@@ -2579,7 +2579,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "Precio",
             "Desde 1.428 €/año (Essential), 2.109 €/año (Advanced), por licencia",
             "Gratis",
-            "Previsto dentro de Pro, desde 39 €/mes",
+            "Previsto dentro de Pro, desde 29 €/mes",
           ],
         ],
         caption: "Fuente: solibri.com/pricing, consultada el 12 de noviembre de 2026. Solibri tiene muchas más reglas geométricas que nosotros; esa es su fortaleza. Nuestros precios previstos están en la página de precios.",
@@ -2822,7 +2822,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           [
             "Precio",
             "2.772 €/año por licencia",
-            "Previsto dentro de Team, desde 59 € por editor al mes (mínimo 3 editores)",
+            "Previsto dentro de Proyecto, desde 149 € por proyecto al mes (5 puestos incluidos)",
           ],
         ],
         caption: "Fuente: solibri.com/pricing, consultada el 12 de noviembre de 2026. Nuestros precios previstos están en la página de precios.",
@@ -2914,7 +2914,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Cuánto costará?",
-        a: "Las incidencias compartidas están previstas para el plan Team, desde 59 € por editor al mes facturado anualmente, con un mínimo de 3 editores. Los precios previstos están en la página de precios.",
+        a: "Las incidencias compartidas están previstas para el plan Proyecto, desde 149 € por proyecto al mes (119 € con facturación anual), con 5 puestos incluidos. Los precios previstos están en la página de precios.",
       },
     ],
     content: [
@@ -3077,7 +3077,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           [
             "Precio por persona",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € por usuario al mes, facturado anualmente (19 €, 29 €, 39 € facturado mensualmente)",
-            "59 € por editor al mes, facturado anualmente (mínimo 3 editores)",
+            "119 € por proyecto al mes, facturado anualmente (5 puestos incluidos)",
           ],
           ["Invitados (cliente, contratista)", "Consulta sus planes", "Gratis, sin plaza"],
           ["Solución sugerida por herramienta de modelado", "No", "Sí"],
@@ -3361,8 +3361,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "table",
         headers: ["", "Speckle Automate", "IFC Viewer Online (vista previa)"],
         rows: [
-          ["Plan", "Solo planes a medida", "Team (automatizaciones) y Developer (API)"],
-          ["Precio público", "No", "Previsto: Team desde 59 € por editor al mes; Developer desde 149 €/mes"],
+          ["Plan", "Solo planes a medida", "Proyecto (automatizaciones) y API"],
+          ["Precio público", "No", "Previsto: Proyecto desde 149 € por proyecto al mes; API desde 99 €/mes + 0,05 € por comprobación"],
           [
             "Funciona directamente sobre IFC",
             "A través del modelo propio de Speckle",
@@ -4029,7 +4029,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "Consultar en la tienda de Autodesk",
             "Desde 1.428 €/año (Essential) o 2.109 €/año (Advanced), por licencia",
             "Consultar en bimcollab.com",
-            "Previsto: Pro desde 39 €/mes; coordinación en Team desde 59 €/editor",
+            "Previsto: Pro desde 29 €/mes; coordinación en Proyecto desde 149 € por proyecto al mes",
           ],
         ],
         caption: "Fuentes: solibri.com/pricing, consultado el 12 de noviembre de 2026. Navisworks y BIMcollab Zoom no mostraban ese día un precio que pudiéramos leer en sus webs oficiales. Nuestros precios previstos están en la página de precios.",
@@ -4653,7 +4653,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "Precio",
             "Visor gratis; plugins de pago (consultar en su tienda)",
             "Desde 1.428 €/año por licencia (Essential)",
-            "Previsto dentro de Pro, desde 39 €/mes",
+            "Previsto dentro de Pro, desde 29 €/mes",
           ],
         ],
         caption: "Fuentes: solibri.com/pricing y bimvision.eu/en/plugins, consultados el 12 de noviembre de 2026 (la página de plugins de BIMvision no muestra precios). Nuestros precios previstos están en la página de precios.",

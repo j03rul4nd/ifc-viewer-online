@@ -66,7 +66,7 @@ export const copy: LangCopy = {
             ['Total', '', '', '1.340 min ≈ 22 h'],
           ],
           after: [
-            'A 45 € l\'hora són uns 1.000 € al mes. El pla Reception està previst des de 290 € per projecte al mes, així que amb aquests supòsits recupera unes tres vegades el seu cost. No es compten la feina refeta ni les penalitzacions evitades.',
+            'A 45 € l\'hora són uns 1.000 € al mes. El pla Projecte està previst des de 149 € per projecte al mes, així que amb aquests supòsits recupera unes sis vegades el seu cost. No es compten la feina refeta ni les penalitzacions evitades.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const copy: LangCopy = {
           sub: 'Cada columna d\'un fabricant diu només el que deia la seva pròpia pàgina el dia que la vam llegir. Si la pàgina no diu res, la cel·la ho indica.',
           head: ['', 'Catenda Hub', 'Dalux Box', 'Autodesk Construction Cloud', 'IFC Viewer Online Reception (vista prèvia)'],
           rows: [
-            ['Preu publicat', 'Per projecte, segons el pressupost d\'obra: uns 400 € al mes per a un projecte de 10 M€, uns 1.100 € per a 50 M€; pressupost a petició', 'Cap a la pàgina del producte; formulari de contacte', 'Cap; pressupost per paquet, amb preus per usuari, projecte i compte', 'Previst: des de 290 € per projecte al mes amb 15 proveïdors, o 790 € il·limitat. Encara no està a la venda'],
+            ['Preu publicat', 'Per projecte, segons el pressupost d\'obra: uns 400 € al mes per a un projecte de 10 M€, uns 1.100 € per a 50 M€; pressupost a petició', 'Cap a la pàgina del producte; formulari de contacte', 'Cap; pressupost per paquet, amb preus per usuari, projecte i compte', 'Previst: des de 149 € per projecte al mes amb 15 proveïdors, o Organització des de 490 € amb projectes il·limitats. Encara no està a la venda'],
             ['Els proveïdors necessiten llicència', 'No: "Your subs don\'t need a licence to log a defect" (els teus subcontractistes no necessiten llicència per registrar un defecte)', 'No consta a la pàgina', 'No consta a la pàgina', 'Sense compte: comproven de franc al navegador'],
             ['Comprovar models amb requisits', 'No consta a la pàgina de preus', 'Sí: validar dades i geometria del model amb els requisits del projecte', 'El paquet Model Management inclou condicionament de models, coordinació i detecció de col·lisions', 'Regles i IDS 1.0 amb una puntuació per lliurament. Comprovar és gratuït avui; la safata d\'entrada és en vista prèvia'],
             ['Aprovació dels models rebuts', 'No consta a la pàgina de preus', 'Fluxos d\'aprovació i una convenció de noms de fitxer obligatòria', 'No consta a la pàgina de preus', 'Acceptar o retornar amb motius i elements en 3D (vista prèvia)'],
@@ -97,7 +97,7 @@ export const copy: LangCopy = {
         ['Els subcontractistes paguen o necessiten compte?', 'No. Obren el teu enllaç i comproven el seu model de franc al navegador. Paga qui rep i gestiona els lliuraments. Com funciona: [pàgina de pujada per a proveïdors sense compte](postSupplier).'],
         ['Substitueix Catenda, Dalux o Autodesk Construction Cloud?', 'No. Comprova el model abans que arribi al teu CDE i funciona amb qualsevol CDE. Cada CDE té el seu propi flux; mira la comparativa de dalt amb la data en què vam llegir les seves pàgines.'],
         ['Es puja el model per comprovar-lo?', 'En la comprovació gratuïta, no: s\'executa al navegador del subcontractista. A Reception, el lliurament que acceptes es desa per a tu a la UE.'],
-        ['Quant costarà?', 'Està previst des de 290 € per projecte al mes amb 15 proveïdors, o 790 € per a projectes il·limitats. Els preus poden canviar abans del llançament; consulta els [plans](pricing).'],
+        ['Quant costarà?', 'Està previst des de 149 € per projecte al mes amb 15 proveïdors, o Organització des de 490 € amb projectes il·limitats. Els preus poden canviar abans del llançament; consulta els [plans](pricing).'],
         ['D\'on surt la xifra d\'estalvi?', 'Dels supòsits de la taula de dalt: nombre de lliuraments, minuts per tasca i la part que estalvia cada tasca. Són supòsits, no mesures, i els pots canviar al resum.'],
       ],
       faqSources: ['catenda', 'dalux', 'acc'],

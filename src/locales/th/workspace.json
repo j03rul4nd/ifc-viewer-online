@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} ขั้นตอน",
   "{{count}} steps_one": "{{count}} ขั้นตอน",
   "{{count}} waiting for you": "{{count}} รายการรอคุณตอบ",
-  "{{credits}} credits → {{total}} a month on Developer ({{perFile}} per file).": "{{credits}} เครดิต → {{total}} ต่อเดือนบน Developer ({{perFile}} ต่อไฟล์)",
+  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} เครดิต → {{total}} ต่อเดือนบน API ({{perFile}} ต่อไฟล์)",
   "{{done}} of {{total}}": "{{done}} จาก {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · เพิ่มที่อยู่ที่สองสำหรับฝ่ายบัญชี",
   "{{job}} failed on {{file}}": "{{job}} ล้มเหลวที่ {{file}}",

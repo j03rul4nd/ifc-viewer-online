@@ -66,7 +66,7 @@ export const copy: LangCopy = {
             ['Total', '', '', '1,340 min ≈ 22 h'],
           ],
           after: [
-            'At €45 an hour that is about €1,000 a month. The Reception plan is planned from €290 per project a month, so by these assumptions it pays back about three times its cost. Rework and penalties avoided are not counted.',
+            'At €45 an hour that is about €1,000 a month. The Project plan is planned from €149 per project a month, so by these assumptions it pays back about six times its cost. Rework and penalties avoided are not counted.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const copy: LangCopy = {
           sub: 'Each vendor column says only what that vendor\'s own page said on the day we read it. Where a page says nothing, the cell says so.',
           head: ['', 'Catenda Hub', 'Dalux Box', 'Autodesk Construction Cloud', 'IFC Viewer Online Reception (preview)'],
           rows: [
-            ['Published price', 'Per project, by construction value: about €400 a month for a €10M project, about €1,100 for €50M; quote on request', 'None on the product page; contact form', 'None; a quote per bundle, with user, project and account-based pricing', 'Planned: from €290 per project a month with 15 suppliers, or €790 unlimited. Not on sale yet'],
+            ['Published price', 'Per project, by construction value: about €400 a month for a €10M project, about €1,100 for €50M; quote on request', 'None on the product page; contact form', 'None; a quote per bundle, with user, project and account-based pricing', 'Planned: from €149 per project a month with 15 suppliers, or Organization from €490 for unlimited projects. Not on sale yet'],
             ['Suppliers need a licence', 'No: "Your subs don\'t need a licence to log a defect"', 'Not stated on the page', 'Not stated on the page', 'No account: they check for free in the browser'],
             ['Checking models against requirements', 'Not stated on the pricing page', 'Yes: validate model data and geometry against project requirements', 'The Model Management bundle lists model conditioning, coordination and clash detection', 'Rules and IDS 1.0 with a score per delivery. Checking is free today; the inbox is in preview'],
             ['Approval of received models', 'Not stated on the pricing page', 'Approval workflows and an enforceable file naming convention', 'Not stated on the pricing page', 'Accept or return with reasons and 3D elements (preview)'],
@@ -97,7 +97,7 @@ export const copy: LangCopy = {
         ['Do subcontractors pay or need an account?', 'No. They open your link and check their model for free in the browser. Paying is for whoever receives and manages the deliveries. How the upload page works: [an upload page for suppliers without an account](postSupplier).'],
         ['Does it replace Catenda, Dalux or Autodesk Construction Cloud?', 'No. It checks the model before it reaches your CDE and works whichever CDE you use. Each CDE has its own workflow; see the comparison above with the date we read their pages.'],
         ['Is the model uploaded to check it?', 'For the free check, no: it runs in the subcontractor\'s browser. In Reception, the delivery you accept is stored for you in the EU.'],
-        ['How much will it cost?', 'It is planned from €290 per project a month with 15 suppliers, or €790 for unlimited projects. Prices may change before launch; see the [plans](pricing).'],
+        ['How much will it cost?', 'It is planned from €149 per project a month with 15 suppliers, or Organization from €490 for unlimited projects. Prices may change before launch; see the [plans](pricing).'],
         ['Where does the savings figure come from?', 'From the assumptions in the table above: number of deliveries, minutes per task and the share each task saves. They are assumptions, not measurements, and you can change them in the overview.'],
       ],
       faqSources: ['catenda', 'dalux', 'acc'],

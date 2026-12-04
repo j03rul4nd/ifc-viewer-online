@@ -2589,7 +2589,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             "Preis",
             "Ab 1.428 €/Jahr (Essential), 2.109 €/Jahr (Advanced), pro Lizenz",
             "Kostenlos",
-            "Geplant in Pro enthalten, ab 39 €/Monat",
+            "Geplant in Pro enthalten, ab 29 €/Monat",
           ],
         ],
         caption: "Quelle: solibri.com/pricing, abgerufen am 12. November 2026. Solibri hat weit mehr geometrische Regeln als wir; das ist seine Stärke. Unsere geplanten Preise stehen auf der Preisseite.",
@@ -2833,7 +2833,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           [
             "Preis",
             "2.772 €/Jahr pro Lizenz",
-            "Geplant in Team enthalten, ab 59 € pro Editor und Monat (mindestens 3 Editoren)",
+            "Geplant in Projekt enthalten, ab 149 € pro Projekt und Monat (5 Plätze inklusive)",
           ],
         ],
         caption: "Quelle: solibri.com/pricing, abgerufen am 12. November 2026. Unsere geplanten Preise stehen auf der Preisseite.",
@@ -2928,7 +2928,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Was wird es kosten?",
-        a: "Gemeinsame Issues sind für den Team-Tarif geplant, ab 59 € pro Editor und Monat bei jährlicher Abrechnung, mit mindestens 3 Editoren. Die geplanten Preise stehen auf der Preisseite.",
+        a: "Gemeinsame Issues sind für den Projekt-Tarif geplant, ab 149 € pro Projekt und Monat (119 € bei jährlicher Abrechnung), mit 5 Plätzen inklusive. Die geplanten Preise stehen auf der Preisseite.",
       },
     ],
     content: [
@@ -3094,7 +3094,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           [
             "Preis pro Person",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € pro Nutzer und Monat bei jährlicher Abrechnung (19 €, 29 €, 39 € bei monatlicher Abrechnung)",
-            "59 € pro Editor und Monat bei jährlicher Abrechnung (mindestens 3 Editoren)",
+            "119 € pro Projekt und Monat bei jährlicher Abrechnung (5 Plätze inklusive)",
           ],
           ["Gäste (Auftraggeber, Auftragnehmer)", "Siehe deren Tarife", "Kostenlos, ohne Platz"],
           ["Vorgeschlagene Korrektur je Autorensoftware", "Nein", "Ja"],
@@ -3380,11 +3380,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "table",
         headers: ["", "Speckle Automate", "IFC Viewer Online (Vorschau)"],
         rows: [
-          ["Tarif", "Nur individuelle Tarife", "Team (Automatisierungen) und Developer (API)"],
+          ["Tarif", "Nur individuelle Tarife", "Projekt (Automatisierungen) und API"],
           [
             "Öffentlicher Preis",
             "Nein",
-            "Geplant: Team ab 59 € pro Editor und Monat; Developer ab 149 €/Monat",
+            "Geplant: Projekt ab 149 € pro Projekt und Monat; API ab 99 €/Monat + 0,05 € pro Prüfung",
           ],
           ["Arbeitet direkt mit IFC", "Über Speckles eigenes Modell", "Ja, mit IDS 1.0 oder AIA-Profilen"],
           ["Vorschau auf die letzte Woche vor dem Aktivieren", "Ergebnisse pro Lauf", "Ja"],
@@ -4065,7 +4065,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             "Siehe Autodesk Store",
             "Ab 1.428 €/Jahr (Essential) oder 2.109 €/Jahr (Advanced), pro Lizenz",
             "Siehe bimcollab.com",
-            "Geplant: Pro ab 39 €/Monat; Koordination in Team ab 59 € pro Editor und Monat",
+            "Geplant: Pro ab 29 €/Monat; Koordination in Projekt ab 149 € pro Projekt und Monat",
           ],
         ],
         caption: "Quellen: solibri.com/pricing, abgelesen am 12. November 2026. Für Navisworks und BIMcollab Zoom war an diesem Tag auf den offiziellen Seiten kein lesbarer Preis zu sehen. Unsere geplanten Preise stehen auf der Preisseite.",
@@ -4701,7 +4701,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             "Preis",
             "Viewer kostenlos; Plugins kostenpflichtig (siehe deren Store)",
             "Ab 1.428 €/Jahr pro Lizenz (Essential)",
-            "Geplant im Pro-Tarif, ab 39 €/Monat",
+            "Geplant im Pro-Tarif, ab 29 €/Monat",
           ],
         ],
         caption: "Quellen: solibri.com/pricing und bimvision.eu/en/plugins, abgelesen am 12. November 2026 (die BIMvision-Plugin-Seite zeigt keine Preise). Unsere geplanten Preise stehen auf der Preisseite.",

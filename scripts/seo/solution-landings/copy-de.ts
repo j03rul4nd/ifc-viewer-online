@@ -66,7 +66,7 @@ export const copy: LangCopy = {
             ['Gesamt', '', '', '1.340 min ≈ 22 h'],
           ],
           after: [
-            'Bei 45 € pro Stunde sind das rund 1.000 € im Monat. Der Reception-Plan ist ab 290 € pro Projekt und Monat geplant und würde sich nach diesen Annahmen etwa dreifach bezahlt machen. Vermiedene Nacharbeit und Vertragsstrafen sind nicht eingerechnet.',
+            'Bei 45 € pro Stunde sind das rund 1.000 € im Monat. Der Projekt-Plan ist ab 149 € pro Projekt und Monat geplant und würde sich nach diesen Annahmen etwa sechsfach bezahlt machen. Vermiedene Nacharbeit und Vertragsstrafen sind nicht eingerechnet.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const copy: LangCopy = {
           sub: 'Jede Anbieterspalte gibt nur wieder, was auf der Seite des Anbieters an dem Tag stand, an dem wir sie gelesen haben. Wo eine Seite nichts sagt, steht das in der Zelle.',
           head: ['', 'Catenda Hub', 'Dalux Box', 'Autodesk Construction Cloud', 'IFC Viewer Online Reception (Vorschau)'],
           rows: [
-            ['Veröffentlichter Preis', 'Pro Projekt, nach Bauvolumen: rund 400 € im Monat für ein 10-Mio.-€-Projekt, rund 1.100 € für 50 Mio. €; Angebot auf Anfrage', 'Keiner auf der Produktseite; Kontaktformular', 'Keiner; Angebot pro Paket, mit Preisen nach Nutzern, Projekten und Konto', 'Geplant: ab 290 € pro Projekt und Monat mit 15 Lieferanten oder 790 € unbegrenzt. Noch nicht erhältlich'],
+            ['Veröffentlichter Preis', 'Pro Projekt, nach Bauvolumen: rund 400 € im Monat für ein 10-Mio.-€-Projekt, rund 1.100 € für 50 Mio. €; Angebot auf Anfrage', 'Keiner auf der Produktseite; Kontaktformular', 'Keiner; Angebot pro Paket, mit Preisen nach Nutzern, Projekten und Konto', 'Geplant: ab 149 € pro Projekt und Monat mit 15 Lieferanten oder Organisation ab 490 € mit unbegrenzten Projekten. Noch nicht erhältlich'],
             ['Lieferanten brauchen eine Lizenz', 'Nein: "Your subs don\'t need a licence to log a defect" (Ihre Nachunternehmer brauchen keine Lizenz, um einen Mangel zu erfassen)', 'Auf der Seite nicht angegeben', 'Auf der Seite nicht angegeben', 'Kein Konto: Sie prüfen kostenlos im Browser'],
             ['Modellprüfung gegen Anforderungen', 'Auf der Preisseite nicht angegeben', 'Ja: Modelldaten und Geometrie gegen Projektanforderungen validieren', 'Das Paket Model Management nennt Modellaufbereitung, Koordination und Kollisionsprüfung', 'Regeln und IDS 1.0 mit Score je Lieferung. Die Prüfung ist heute kostenlos; der Eingang ist in der Vorschau'],
             ['Freigabe erhaltener Modelle', 'Auf der Preisseite nicht angegeben', 'Freigabe-Workflows und eine durchsetzbare Dateibenennungskonvention', 'Auf der Preisseite nicht angegeben', 'Annehmen oder mit Gründen und 3D-Elementen zurückgeben (Vorschau)'],
@@ -97,7 +97,7 @@ export const copy: LangCopy = {
         ['Zahlen Nachunternehmer oder brauchen sie ein Konto?', 'Nein. Sie öffnen Ihren Link und prüfen ihr Modell kostenlos im Browser. Bezahlt wird von dem, der die Lieferungen erhält und verwaltet. So funktioniert es: [Upload-Seite für Lieferanten ohne Konto](postSupplier).'],
         ['Ersetzt es Catenda, Dalux oder Autodesk Construction Cloud?', 'Nein. Es prüft das Modell, bevor es Ihre CDE erreicht, und funktioniert mit jeder CDE. Jede CDE hat ihren eigenen Workflow; siehe den Vergleich oben mit dem Datum, an dem wir ihre Seiten gelesen haben.'],
         ['Wird das Modell zur Prüfung hochgeladen?', 'Bei der kostenlosen Prüfung nicht: Sie läuft im Browser des Nachunternehmers. In Reception wird die angenommene Lieferung für Sie in der EU gespeichert.'],
-        ['Was wird es kosten?', 'Geplant sind ab 290 € pro Projekt und Monat mit 15 Lieferanten oder 790 € für unbegrenzte Projekte. Die Preise können sich bis zum Start ändern; siehe die [Pläne](pricing).'],
+        ['Was wird es kosten?', 'Geplant sind ab 149 € pro Projekt und Monat mit 15 Lieferanten oder Organisation ab 490 € mit unbegrenzten Projekten. Die Preise können sich bis zum Start ändern; siehe die [Pläne](pricing).'],
         ['Woher kommt die Einsparungszahl?', 'Aus den Annahmen in der Tabelle oben: Anzahl der Lieferungen, Minuten je Aufgabe und der eingesparte Anteil je Aufgabe. Es sind Annahmen, keine Messungen, und Sie können sie in der Übersicht ändern.'],
       ],
       faqSources: ['catenda', 'dalux', 'acc'],

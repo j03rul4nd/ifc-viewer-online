@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} 步",
   "{{count}} steps_one": "{{count}} 步",
   "{{count}} waiting for you": "{{count}} 个等待你回复",
-  "{{credits}} credits → {{total}} a month on Developer ({{perFile}} per file).": "{{credits}} 积分 → Developer 每月 {{total}}（每个文件 {{perFile}}）。",
+  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} 积分 → API 每月 {{total}}（每个文件 {{perFile}}）。",
   "{{done}} of {{total}}": "{{done}} / {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · 为财务团队添加第二个地址",
   "{{job}} failed on {{file}}": "{{job}} 在 {{file}} 上失败",

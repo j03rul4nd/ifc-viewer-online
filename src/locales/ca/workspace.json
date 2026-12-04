@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} passos",
   "{{count}} steps_one": "{{count}} pas",
   "{{count}} waiting for you": "{{count}} esperant la teva resposta",
-  "{{credits}} credits → {{total}} a month on Developer ({{perFile}} per file).": "{{credits}} crèdits → {{total}} al mes a Developer ({{perFile}} per fitxer).",
+  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} crèdits → {{total}} al mes a API ({{perFile}} per fitxer).",
   "{{done}} of {{total}}": "{{done}} de {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · afegeix una altra adreça per al teu equip de comptabilitat",
   "{{job}} failed on {{file}}": "{{job}} ha fallat a {{file}}",
