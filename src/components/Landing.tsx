@@ -18,7 +18,7 @@ import { INTEGRATIONS_COPY } from './landing/home-integrations'
 import { HOME_COPY, PRIMARY_FEATURES, homeLang } from './landing/home-copy'
 import { HeroFigure, ShowcaseSection, CompareSection } from './landing/HomeShowcase'
 import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
-import { SHOWCASE_COPY, examplesPath } from './landing/home-showcase'
+import { SHOWCASE_COPY, DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
 import BimoMascot, { type BimoMood } from './mascot/BimoMascot'
 
 interface LandingProps {
@@ -543,6 +543,8 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             validation: validatorHref,
             skyline: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
             aerial: `${blogBase}ifc-coordinates-georeferencing/`,
+            ids: validatorHref,
+            delivery: `${import.meta.env.BASE_URL}${DELIVERY_SLUG[homeLang(langShort)]}/`,
           }}
         />
 

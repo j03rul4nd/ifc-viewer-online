@@ -166,7 +166,7 @@ describe('home page pictures: what a crawler is told', () => {
     const xml = read('public/sitemap.xml')
     const out = addHomeImagesToSitemap(xml, ['en', 'es'])
     expect(addHomeImagesToSitemap(out, ['en', 'es'])).toBe(out)
-    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(8)
+    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(12)
     const en = out.slice(out.indexOf('<loc>https://www.ifcvieweronline.eu/</loc>'))
     expect(en.slice(0, en.indexOf('</url>'))).toContain(`${HERO_IMAGE.file}.jpg`)
   })

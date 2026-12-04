@@ -18,7 +18,7 @@ import type { HomeLang } from './home-copy'
 
 export const HOME_IMAGE_DIR = 'images/home/'
 
-export type ShotId = 'validation' | 'skyline' | 'aerial'
+export type ShotId = 'validation' | 'ids' | 'skyline' | 'aerial' | 'delivery'
 
 export interface HomeImage {
   /** File name without extension, under HOME_IMAGE_DIR. */
@@ -35,12 +35,23 @@ export const HERO_IMAGE: HomeImage = {
 /** The 3D view alone, cropped from the hero: a full app window is unreadable on a phone. */
 export const HERO_MOBILE = { file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map-mobile-800.webp', width: 800, height: 600 }
 
-export const SHOT_ORDER: ShotId[] = ['validation', 'skyline', 'aerial']
+export const SHOT_ORDER: ShotId[] = ['validation', 'ids', 'skyline', 'aerial', 'delivery']
 
 export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
   validation: { file: 'ifc-validation-health-score-issues-in-3d', width: 1600, height: 900, webp: [800, 1600] },
   skyline: { file: 'ifc-models-shanghai-skyline-openstreetmap-3d', width: 1600, height: 900, webp: [800, 1600] },
   aerial: { file: 'ifc-viewer-3d-city-context-lujiazui-aerial', width: 1600, height: 900, webp: [800, 1600] },
+  // A frame of the delivery-control demo video (scripts/video/record-offer-demos.mjs).
+  ids: { file: 'ifc-ids-check-failing-requirements-in-3d', width: 1280, height: 720, webp: [800, 1280] },
+  // The review queue of the delivery-control preview, with sample data.
+  delivery: { file: 'ifc-delivery-control-review-queue', width: 1600, height: 1406, webp: [800, 1600] },
+}
+
+/** The IFC delivery control page in each language (mirrors scripts/seo/offer-landings/pages.ts). */
+export const DELIVERY_SLUG: Record<HomeLang, string> = {
+  en: 'ifc-delivery-control', es: 'es/control-entregas-ifc', de: 'de/ifc-lieferkontrolle', fr: 'fr/controle-livraisons-ifc',
+  pt: 'pt/controlo-entregas-ifc', it: 'it/controllo-consegne-ifc', ca: 'ca/control-lliuraments-ifc',
+  zh: 'zh/ifc-delivery-control', ja: 'ja/ifc-delivery-control', th: 'th/ifc-delivery-control',
 }
 
 /** The scene in the hero picture, as a link that opens it in the viewer. */
@@ -117,6 +128,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Aerial view of three IFC towers on a 3D map of Lujiazui, Shanghai, inside the bend of the Huangpu river',
         cta: 'How IFC georeferencing works',
       },
+      ids: {
+        title: 'Check a model against the client\'s IDS',
+        body: 'Load the IDS file and every requirement passes or fails on its own line. A failing one lists the elements and the missing property, and one click shows them in 3D. Free, in the browser.',
+        alt: 'IFC model checked against an IDS file: one requirement fails on 57 walls, with the selected wall outlined in 3D',
+        cta: 'Check an IFC against IDS',
+      },
+      delivery: {
+        title: 'Receive only models that comply',
+        body: 'For contractors who receive IFC from subcontractors: publish the requirements once as a link, suppliers check before sending and you get a report with each delivery. In early access.',
+        alt: 'Review queue of received IFC deliveries with their check results, shown with sample data',
+        cta: 'See IFC delivery control',
+      },
     },
     illustration: 'Illustration (generated image), not a capture of the viewer.',
     compare: {
@@ -159,6 +182,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         body: 'Cada archivo conserva su árbol, sus propiedades y su validación, y todos comparten el mapa. Mide entre edificios, corta una sección o estudia el sol sobre todo el emplazamiento.',
         alt: 'Vista aérea de tres torres IFC sobre un mapa 3D de Lujiazui, Shanghái, dentro del meandro del río Huangpu',
         cta: 'Cómo funciona la georreferenciación IFC',
+      },
+      ids: {
+        title: 'Comprueba un modelo contra el IDS del cliente',
+        body: 'Carga el archivo IDS y cada requisito aparece en su línea: cumple o no. Si falla, lista los elementos y la propiedad que falta, y un clic los muestra en 3D. Gratis, en el navegador.',
+        alt: 'Modelo IFC comprobado contra un archivo IDS: un requisito falla en 57 muros y el muro seleccionado aparece resaltado en 3D',
+        cta: 'Comprobar un IFC con IDS',
+      },
+      delivery: {
+        title: 'Recibe solo modelos que cumplen',
+        body: 'Para constructoras que reciben IFC de subcontratas: publica los requisitos una vez como enlace, el proveedor comprueba antes de enviar y tú recibes un informe con cada entrega. En acceso anticipado.',
+        alt: 'Cola de revisión de entregas IFC recibidas con su resultado, con datos de ejemplo',
+        cta: 'Ver control de entregas IFC',
       },
     },
     illustration: 'Ilustración (imagen generada), no es una captura del visor.',
@@ -203,6 +238,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Luftbild von drei IFC-Türmen auf einer 3D-Karte von Lujiazui, Shanghai, in der Schleife des Huangpu',
         cta: 'So funktioniert die IFC-Georeferenzierung',
       },
+      ids: {
+        title: 'Ein Modell gegen die IDS des Auftraggebers prüfen',
+        body: 'Laden Sie die IDS-Datei, und jede Anforderung steht in einer eigenen Zeile: erfüllt oder nicht. Bei Fehlern sehen Sie die Bauteile und die fehlende Eigenschaft, mit einem Klick in 3D. Kostenlos im Browser.',
+        alt: 'IFC-Modell gegen eine IDS-Datei geprüft: eine Anforderung schlägt bei 57 Wänden fehl, die gewählte Wand ist in 3D hervorgehoben',
+        cta: 'IFC gegen IDS prüfen',
+      },
+      delivery: {
+        title: 'Nur Modelle annehmen, die passen',
+        body: 'Für Bauunternehmen, die IFC von Nachunternehmern erhalten: Anforderungen einmal als Link veröffentlichen, Lieferanten prüfen vor dem Senden, Sie erhalten zu jeder Lieferung einen Bericht. Im Early Access.',
+        alt: 'Prüfliste eingegangener IFC-Lieferungen mit ihrem Ergebnis, mit Beispieldaten',
+        cta: 'IFC-Lieferkontrolle ansehen',
+      },
     },
     illustration: 'Illustration (generiertes Bild), keine Aufnahme des Viewers.',
     compare: {
@@ -245,6 +292,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         body: 'Chaque fichier garde son arborescence, ses propriétés et son contrôle, et tous partagent la carte. Mesurez entre les bâtiments, coupez une section ou étudiez l’ensoleillement de tout le site.',
         alt: 'Vue aérienne de trois tours IFC sur une carte 3D de Lujiazui, à Shanghai, dans la boucle du Huangpu',
         cta: 'Comment fonctionne le géoréférencement IFC',
+      },
+      ids: {
+        title: 'Vérifier un modèle avec l\'IDS du client',
+        body: 'Chargez le fichier IDS : chaque exigence a sa ligne, conforme ou non. En cas d\'échec, les éléments et la propriété manquante s\'affichent, et un clic les montre en 3D. Gratuit, dans le navigateur.',
+        alt: 'Modèle IFC vérifié avec un fichier IDS : une exigence échoue sur 57 murs, le mur sélectionné est surligné en 3D',
+        cta: 'Vérifier un IFC avec IDS',
+      },
+      delivery: {
+        title: 'Ne recevoir que des modèles conformes',
+        body: 'Pour les entreprises générales qui reçoivent des IFC de sous-traitants : publiez les exigences une fois sous forme de lien, le fournisseur vérifie avant d\'envoyer et vous recevez un rapport à chaque livraison. En accès anticipé.',
+        alt: 'File de revue des livraisons IFC reçues avec leur résultat, avec des données d\'exemple',
+        cta: 'Voir le contrôle des livraisons IFC',
       },
     },
     illustration: 'Illustration (image générée), pas une capture de la visionneuse.',
@@ -289,6 +348,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Vista aérea de três torres IFC sobre um mapa 3D de Lujiazui, Xangai, dentro da curva do rio Huangpu',
         cta: 'Como funciona a georreferenciação IFC',
       },
+      ids: {
+        title: 'Verifique um modelo com o IDS do cliente',
+        body: 'Carregue o ficheiro IDS e cada requisito aparece na sua linha: cumpre ou não. Se falhar, lista os elementos e a propriedade em falta, e um clique mostra-os em 3D. Grátis, no navegador.',
+        alt: 'Modelo IFC verificado com um ficheiro IDS: um requisito falha em 57 paredes e a parede selecionada aparece destacada em 3D',
+        cta: 'Verificar um IFC com IDS',
+      },
+      delivery: {
+        title: 'Receba só modelos que cumprem',
+        body: 'Para construtoras que recebem IFC de subempreiteiros: publique os requisitos uma vez como link, o fornecedor verifica antes de enviar e recebe um relatório com cada entrega. Em acesso antecipado.',
+        alt: 'Fila de revisão de entregas IFC recebidas com o resultado, com dados de exemplo',
+        cta: 'Ver controlo de entregas IFC',
+      },
     },
     illustration: 'Ilustração (imagem gerada), não é uma captura do visualizador.',
     compare: {
@@ -331,6 +402,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         body: 'Ogni file conserva il suo albero, le sue proprietà e la sua validazione, e tutti condividono la mappa. Misura tra gli edifici, taglia una sezione o studia il sole su tutto il sito.',
         alt: 'Vista aerea di tre torri IFC su una mappa 3D di Lujiazui, Shanghai, nell’ansa del fiume Huangpu',
         cta: 'Come funziona la georeferenziazione IFC',
+      },
+      ids: {
+        title: 'Verifica un modello con l\'IDS del cliente',
+        body: 'Carica il file IDS e ogni requisito ha la sua riga: soddisfatto o no. Se fallisce, elenca gli elementi e la proprietà mancante, e un clic li mostra in 3D. Gratis, nel browser.',
+        alt: 'Modello IFC verificato con un file IDS: un requisito fallisce su 57 muri, il muro selezionato è evidenziato in 3D',
+        cta: 'Verifica un IFC con IDS',
+      },
+      delivery: {
+        title: 'Ricevi solo modelli conformi',
+        body: 'Per le imprese che ricevono IFC dai subappaltatori: pubblica i requisiti una volta come link, il fornitore verifica prima di inviare e tu ricevi un report a ogni consegna. In accesso anticipato.',
+        alt: 'Coda di revisione delle consegne IFC ricevute con il loro esito, con dati di esempio',
+        cta: 'Scopri il controllo consegne IFC',
       },
     },
     illustration: 'Illustrazione (immagine generata), non una cattura del visualizzatore.',
@@ -375,6 +458,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Vista aèria de tres torres IFC sobre un mapa 3D de Lujiazui, Xangai, dins el meandre del riu Huangpu',
         cta: 'Com funciona la georeferenciació IFC',
       },
+      ids: {
+        title: 'Comprova un model amb l\'IDS del client',
+        body: 'Carrega el fitxer IDS i cada requisit surt a la seva línia: compleix o no. Si falla, llista els elements i la propietat que falta, i un clic els mostra en 3D. Gratis, al navegador.',
+        alt: 'Model IFC comprovat amb un fitxer IDS: un requisit falla en 57 murs i el mur seleccionat apareix ressaltat en 3D',
+        cta: 'Comprovar un IFC amb IDS',
+      },
+      delivery: {
+        title: 'Rep només models que compleixen',
+        body: 'Per a constructores que reben IFC de subcontractistes: publica els requisits una vegada com a enllaç, el proveïdor comprova abans d\'enviar i reps un informe amb cada lliurament. En accés anticipat.',
+        alt: 'Cua de revisió de lliuraments IFC rebuts amb el resultat, amb dades d\'exemple',
+        cta: 'Veure el control de lliuraments IFC',
+      },
     },
     illustration: 'Il·lustració (imatge generada), no és una captura del visor.',
     compare: {
@@ -417,6 +512,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         body: '每个文件保留各自的结构树、属性和检查结果，并共用同一张地图。可在建筑之间测量、剖切，或对整个场地做日照分析。',
         alt: '黄浦江弯道内，上海陆家嘴三维地图上三座 IFC 塔楼的鸟瞰图',
         cta: 'IFC 地理配准的工作方式',
+      },
+      ids: {
+        title: '按客户的 IDS 检查模型',
+        body: '加载 IDS 文件后，每条要求单独一行显示是否通过。未通过时列出相关构件和缺失的属性，点击即可在 3D 中查看。免费，在浏览器中运行。',
+        alt: '按 IDS 文件检查的 IFC 模型：一条要求在 57 面墙上未通过，所选墙体在 3D 中高亮显示',
+        cta: '用 IDS 检查 IFC',
+      },
+      delivery: {
+        title: '只接收合格的模型',
+        body: '适用于接收分包商 IFC 的总包单位：将要求一次性发布为链接，供应商发送前自行检查，您随每次交付收到一份报告。抢先体验中。',
+        alt: '已接收 IFC 交付的审核队列及检查结果（示例数据）',
+        cta: '了解 IFC 交付控制',
       },
     },
     illustration: '示意图（生成图像），并非查看器截图。',
@@ -461,6 +568,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: '黄浦江の湾曲部にある上海・陸家嘴の 3D マップ上に置かれた 3 棟の IFC タワーの俯瞰図',
         cta: 'IFC のジオリファレンスの仕組み',
       },
+      ids: {
+        title: '発注者の IDS でモデルをチェック',
+        body: 'IDS ファイルを読み込むと、要件ごとに合否が 1 行で表示されます。不合格の場合は該当要素と不足しているプロパティを表示し、クリックで 3D に表示します。ブラウザで無料。',
+        alt: 'IDS ファイルでチェックした IFC モデル：1 つの要件が 57 枚の壁で不合格、選択した壁を 3D で強調表示',
+        cta: 'IDS で IFC をチェック',
+      },
+      delivery: {
+        title: '要件を満たすモデルだけを受け取る',
+        body: '協力会社から IFC を受け取る元請向け：要件をリンクとして一度公開すれば、送付前に協力会社がチェックし、納品ごとにレポートが届きます。早期アクセス中。',
+        alt: '受領した IFC 納品のレビュー一覧とチェック結果（サンプルデータ）',
+        cta: 'IFC 納品管理を見る',
+      },
     },
     illustration: 'イラスト（生成画像）であり、ビューアのキャプチャではありません。',
     compare: {
@@ -503,6 +622,18 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         body: 'แต่ละไฟล์ยังมีโครงสร้าง คุณสมบัติ และผลตรวจของตัวเอง และทั้งหมดใช้แผนที่ร่วมกัน วัดระยะระหว่างอาคาร ตัดภาคตัด หรือศึกษาแสงแดดทั้งพื้นที่ได้',
         alt: 'ภาพมุมสูงของหอคอย IFC สามหลังบนแผนที่ 3 มิติของลู่เจียจุ่ย เซี่ยงไฮ้ ภายในโค้งแม่น้ำหวงผู่',
         cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
+      },
+      ids: {
+        title: 'ตรวจโมเดลตาม IDS ของลูกค้า',
+        body: 'โหลดไฟล์ IDS แล้วแต่ละข้อกำหนดจะแสดงในบรรทัดของตัวเองว่าผ่านหรือไม่ผ่าน หากไม่ผ่านจะแสดงองค์ประกอบและพร็อพเพอร์ตีที่ขาด คลิกเดียวเพื่อดูใน 3D ฟรีในเบราว์เซอร์',
+        alt: 'โมเดล IFC ที่ตรวจด้วยไฟล์ IDS: ข้อกำหนดหนึ่งข้อไม่ผ่านใน 57 ผนัง และผนังที่เลือกถูกไฮไลต์ใน 3D',
+        cta: 'ตรวจ IFC ด้วย IDS',
+      },
+      delivery: {
+        title: 'รับเฉพาะโมเดลที่ผ่านข้อกำหนด',
+        body: 'สำหรับผู้รับเหมาหลักที่รับ IFC จากผู้รับเหมาช่วง: เผยแพร่ข้อกำหนดครั้งเดียวเป็นลิงก์ ผู้ส่งตรวจก่อนส่ง และคุณได้รับรายงานพร้อมทุกการส่งมอบ อยู่ในช่วงทดลองใช้ก่อน',
+        alt: 'คิวตรวจสอบการส่งมอบ IFC ที่ได้รับพร้อมผลการตรวจ (ข้อมูลตัวอย่าง)',
+        cta: 'ดูการควบคุมการส่งมอบ IFC',
       },
     },
     illustration: 'ภาพประกอบ (ภาพที่สร้างขึ้น) ไม่ใช่ภาพจับหน้าจอของโปรแกรมดู',
