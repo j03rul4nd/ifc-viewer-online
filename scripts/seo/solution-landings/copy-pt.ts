@@ -104,7 +104,7 @@ export const copy: LangCopy = {
       bottom: ['Você recebe modelos de subempreiteiros?', 'Diga quantos projetos e fornecedores você tem. Estamos escolhendo alguns projetos-piloto para o Reception.'],
     },
     engineering: {
-      title: 'Coordenação BIM para escritórios de engenharia — plano Project',
+      title: 'Coordenação BIM para engenharias — plano Project',
       desc: 'Modelos aceitos na primeira entrega: regras compartilhadas, conflitos, ocorrências com correção e controle de publicação. Plano Project em prévia.',
       nav: 'Para escritórios de engenharia',
       kicker: 'Para escritórios de engenharia e de projeto · Plano Project · Prévia',

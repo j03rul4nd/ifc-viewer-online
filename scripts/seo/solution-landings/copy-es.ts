@@ -105,7 +105,7 @@ export const copy: LangCopy = {
     },
     engineering: {
       title: 'Coordinación BIM para ingenierías y estudios — plan Project',
-      desc: 'Entrega modelos que el cliente acepta a la primera: reglas compartidas, colisiones, incidencias con corrección y control de publicación. Project en vista previa.',
+      desc: 'Entrega modelos que el cliente acepta a la primera: reglas compartidas, colisiones, incidencias con corrección y control al publicar. Project en vista previa.',
       nav: 'Para ingenierías',
       kicker: 'Para ingenierías y estudios · Plan Project · Vista previa',
       h1: ['Entrega modelos que el cliente acepta a la primera', 'para ingenierías y estudios que coordinan varias disciplinas'],
