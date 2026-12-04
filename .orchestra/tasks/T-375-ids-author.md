@@ -22,3 +22,10 @@
 - Learn-from-model on very large models returns all gathered elements to the main thread (one-off, but memory heavy).
 - No drag reorder of specs/facets; no xs:base type picker for ranges (writes xs:double).
 - Live preview loads the reference IFC in memory per edit (copied buffer per run).
+
+## Informe (gaps fix, 2026-12-04, branch fix/ids-author-gaps)
+- Learn from model: `runIds(..., { profile: true })` -> the IDS worker runs `profileModel` itself (no checks) and replies with the `ModelProfile` only (per class counts, pset/property coverage, classification systems, first data type, <=5 distinct samples <=60 chars). `worker-schemas` gained `options.profile` / `profile`. Bench (`IDS_LEARN_BENCH=1 [IDS_LEARN_MODEL=...] npx vitest run scripts/ids/learn-memory.test.ts --reporter=verbose`; v8 structured-clone size / main-thread heap of the reply): cras 66 MB (261 el.) 0.2->0.0 MB / 0.5->0.0 MB; Helsinki (870 el.) 1.09->0.03 / 2.01->0.09 MB; Hotel Vela (1470 el.) 0.96->0.01 / 1.75->0.01 MB. Worker-side gather peak unchanged.
+- Reorder: up/down buttons (aria-label "Move X up/down", disabled at the ends) for specs and facets; `moveItem` helper; export follows the new order (round-trip test). No drag.
+- Ranges: `rangeBaseFor(dataType)` -> xs:integer for integer IFC types, else xs:double; manual base select; validateDraft flags fractional bounds on xs:integer. Round-trip tests for both.
+- landing-chrome: `applyChrome` works in LF and returns the input's EOL (CRLF checkouts were never a fixed point). offer-landings test now compares LF-normalised like core-landings.
+- Verified: tsc -b 0; vitest ids + worker + delivery parity + scripts/seo green (35 files, 723 tests); browser vite EN + ES: keyboard spec reorder, integer range on IFCINTEGER, learn on Hotel Vela 68 suggestions, no page errors.

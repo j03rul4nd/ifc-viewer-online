@@ -13,6 +13,8 @@ import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 
 const ROOT = resolve(__dirname, '../..')
 const PUBLIC = join(ROOT, 'public')
+// Compare line endings out: a CRLF checkout (core.autocrlf) must not fail the guard.
+const lf = (s: string) => s.replace(/\r\n/g, '\n')
 const file = (o: Offer, l: Lang) => join(PUBLIC, SLUGS[o][l], 'index.html')
 const each = (fn: (o: Offer, l: Lang) => void) => { for (const o of OFFERS) for (const l of LANGS) fn(o, l) }
 
@@ -57,8 +59,8 @@ describe('offer landings: pages on disk', () => {
   it('public/ is what the generator writes (run npm run seo:offers)', () => {
     each((o, l) => {
       expect(existsSync(file(o, l)), `${o}/${l}`).toBe(true)
-      expect(readFileSync(file(o, l), 'utf8') === render(o, l), `${o}/${l}`).toBe(true)
-      expect(readFileSync(join(PUBLIC, captionsSrc(o, l)), 'utf8'), `${o}/${l} vtt`).toBe(vtt(o, l))
+      expect(lf(readFileSync(file(o, l), 'utf8')) === lf(render(o, l)), `${o}/${l}`).toBe(true)
+      expect(lf(readFileSync(join(PUBLIC, captionsSrc(o, l)), 'utf8')), `${o}/${l} vtt`).toBe(lf(vtt(o, l)))
     })
   })
   it('the video, poster and step pictures exist, and the video never autoplays', () => {

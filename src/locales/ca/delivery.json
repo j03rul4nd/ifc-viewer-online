@@ -301,6 +301,13 @@
         "courses": "Les capes del ferm tenen material i pertanyen a un ferm",
         "earthworks": "El reblert de terres està classificat"
       }
-    }
+    },
+    "rangeBase": "Tipus numèric",
+    "base": {
+      "double": "Decimal",
+      "integer": "Enter"
+    },
+    "moveUp": "Puja {{name}}",
+    "moveDown": "Baixa {{name}}"
   }
 }

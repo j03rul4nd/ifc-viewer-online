@@ -301,6 +301,13 @@
         "courses": "Pavement courses have a material and belong to a pavement",
         "earthworks": "Earthworks fill is classified"
       }
-    }
+    },
+    "rangeBase": "Number type",
+    "base": {
+      "double": "Decimal",
+      "integer": "Whole number"
+    },
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down"
   }
 }

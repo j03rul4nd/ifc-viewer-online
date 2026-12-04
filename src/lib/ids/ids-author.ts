@@ -73,6 +73,7 @@ function valueIssues(v: IdsValue | undefined, required: boolean): DraftIssueCode
   for (const k of ['minInclusive', 'maxInclusive', 'minExclusive', 'maxExclusive', 'minLength', 'maxLength', 'length'] as const) {
     const n = r[k]
     if (n != null && !Number.isFinite(n)) out.push('notNumber')
+    else if (n != null && r.base === 'xs:integer' && k.endsWith('clusive') && !Number.isInteger(n)) out.push('notNumber')
   }
   const lo = r.minInclusive ?? r.minExclusive
   const hi = r.maxInclusive ?? r.maxExclusive
@@ -133,6 +134,31 @@ export function facetCount(doc: IdsDocument): number {
 
 // â”€â”€ Semantic normalisation (round-trip) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
+// --- Reordering ---
+
+/** A copy of `list` with item `from` moved to index `to` (clamped). Out-of-range `from` -> unchanged copy. */
+export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
+  const out = [...list]
+  if (from < 0 || from >= out.length) return out
+  const dest = Math.max(0, Math.min(out.length - 1, to))
+  const [it] = out.splice(from, 1)
+  out.splice(dest, 0, it)
+  return out
+}
+
+// --- Range base type ---
+
+export const RANGE_BASES = ['xs:double', 'xs:integer'] as const
+export type RangeBase = (typeof RANGE_BASES)[number]
+
+/** IFC value types whose values are whole numbers. */
+const INTEGER_TYPES = new Set(['IFCINTEGER', 'IFCCOUNTMEASURE', 'IFCDAYINMONTHNUMBER', 'IFCMONTHINYEARNUMBER', 'IFCYEARNUMBER', 'IFCTIMESTAMP', 'IFCDIMENSIONCOUNT', 'IFCCARDINALPOINTREFERENCE'])
+
+/** xs:integer for integer IFC types, xs:double for any other (or unknown) data type. */
+export function rangeBaseFor(dataType: string | undefined): RangeBase {
+  return dataType && INTEGER_TYPES.has(dataType.toUpperCase()) ? 'xs:integer' : 'xs:double'
+}
+
 function normValue(v: IdsValue | undefined): unknown {
   if (!v) return undefined
   if ('simpleValue' in v) return { s: v.simpleValue }
@@ -171,7 +197,11 @@ export function normalizeIds(doc: IdsDocument): unknown {
 
 // â”€â”€ Learn from model â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-export interface ModelPropertyStat { pset: string; name: string; count: number; dataType?: string }
+export interface ModelPropertyStat {
+  pset: string; name: string; count: number; dataType?: string
+  /** Up to PROFILE_SAMPLE_CAP distinct example values (each ≤ PROFILE_SAMPLE_LEN chars). */
+  samples?: string[]
+}
 export interface ModelClassStat {
   ifcClass: string
   count: number
@@ -202,6 +232,10 @@ export function learnProbeDoc(): IdsDocument {
   }
 }
 
+/** Distinct sample values kept per property, and their max length — keeps the worker's reply small. */
+export const PROFILE_SAMPLE_CAP = 5
+export const PROFILE_SAMPLE_LEN = 60
+
 const SKIP_CLASSES = new Set(['IFCOPENINGELEMENT', 'IFCSPACE', 'IFCSITE', 'IFCBUILDING', 'IFCBUILDINGSTOREY', 'IFCPROJECT', 'IFCANNOTATION', 'IFCGRID'])
 
 /** Aggregate gathered elements into per-class statistics (one pass, no model access). */
@@ -221,8 +255,16 @@ export function profileModel(elements: IdsElement[]): ModelProfile {
       for (const name of Object.keys(props)) {
         const key = `${pset}\u0000${name}`
         const p = c.props.get(key)
-        if (p) p.count++
-        else c.props.set(key, { pset, name, count: 1, dataType: el.psetTypes?.[pset]?.[name] })
+        let stat = p
+        if (stat) stat.count++
+        else { stat = { pset, name, count: 1, dataType: el.psetTypes?.[pset]?.[name] }; c.props.set(key, stat) }
+        if (!stat.dataType) stat.dataType = el.psetTypes?.[pset]?.[name]
+        const raw = props[name]
+        if (raw != null && raw !== '' && (stat.samples?.length ?? 0) < PROFILE_SAMPLE_CAP) {
+          const v = String(raw).slice(0, PROFILE_SAMPLE_LEN)
+          const list = stat.samples ?? (stat.samples = [])
+          if (!list.includes(v)) list.push(v)
+        }
       }
     }
   }

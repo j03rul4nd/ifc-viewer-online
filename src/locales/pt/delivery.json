@@ -301,6 +301,13 @@
         "courses": "As camadas do pavimento têm material e pertencem a um pavimento",
         "earthworks": "O aterro está classificado"
       }
-    }
+    },
+    "rangeBase": "Tipo numérico",
+    "base": {
+      "double": "Decimal",
+      "integer": "Inteiro"
+    },
+    "moveUp": "Mover {{name}} para cima",
+    "moveDown": "Mover {{name}} para baixo"
   }
 }

@@ -301,6 +301,13 @@
         "courses": "Les couches de chaussée ont un matériau et appartiennent à une chaussée",
         "earthworks": "Le remblai est classé"
       }
-    }
+    },
+    "rangeBase": "Type numérique",
+    "base": {
+      "double": "Décimal",
+      "integer": "Entier"
+    },
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}"
   }
 }
