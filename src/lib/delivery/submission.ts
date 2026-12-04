@@ -318,7 +318,7 @@ export function buildReportHtml(r: SubmissionReport, s: ReportStrings, lang = 'e
   const json = JSON.stringify(r).replace(/</g, '\\u003c')
   return `<!doctype html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(s.docTitle)} — ${escapeHtml(r.file.name)}</title>
-<style>
+<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:${P.ink};background:${P.paper};max-width:760px;margin:24px auto;padding:0 16px}
 h1{font-size:20px;margin:0 0 4px}.muted{color:${P.muted};font-size:12.5px}.verdict{font-size:18px;font-weight:700;margin:14px 0;padding:10px 12px;border-radius:8px}
 .verdict.pass{background:${P.passBg};color:${P.pass}}.verdict.fail{background:${P.failBg};color:${P.fail}}
@@ -363,7 +363,7 @@ export function buildSummaryHtml(rows: SummaryRow[], s: SummaryStrings, lang = '
     + `<td>${r.naming ? (r.naming.state === 'pass' ? '✔' : '✘') : '—'}</td>`
     + `<td>${escapeHtml(s.decisions[decision])}</td></tr>`).join('')
   return `<!doctype html><html lang="${escapeHtml(lang)}"><head><meta charset="utf-8"><title>${escapeHtml(s.title)}</title>
-<style>body{font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:${P.ink};margin:24px}h1{font-size:18px;margin:0}p{margin:4px 0 12px;color:${P.sub}}
+<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:${P.ink};background:${P.paper};margin:24px}h1{font-size:18px;margin:0}p{margin:4px 0 12px;color:${P.sub}}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid ${P.rule};padding:6px}th{font-size:12px;color:${P.muted}}
 tr.pass .v{color:${P.pass};font-weight:600}tr.fail .v{color:${P.fail};font-weight:600}.h{font:11px ui-monospace,Consolas,monospace;color:${P.hash}}footer{margin-top:14px;font-size:11px;color:${P.faint}}</style></head><body>
 <h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(s.packageLine)} · ${escapeHtml(s.counts)}</p>

@@ -29,6 +29,8 @@ import { issueText } from '../requirements/RequirementsBanner'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 import PackageBuilder, { PackageSummary, payloadFromState, stateFromPayload, type BuilderState } from './PackageBuilder'
 import { downloadText, printHtml, stemOf } from './download'
+import { Monitor, Moon, Sun } from 'lucide-react'
+import { useTheme } from '../../theme'
 
 type Tf = (k: string, o?: Record<string, unknown>) => string
 
@@ -89,6 +91,9 @@ export default function DeliveryControlView() {
   const { t: tt, i18n } = useTranslation('delivery' as never)
   const t = tt as unknown as Tf
   const { t: ti } = useTranslation('ids')
+  const { t: tb } = useTranslation('toolbar')
+  const { mode: themeMode, setMode: setThemeMode } = useTheme()
+  const themeLabel = tb('theme.toggle', { mode: themeMode === 'light' ? tb('theme.light') : themeMode === 'system' ? tb('theme.system') : tb('theme.dark') })
   const lang = i18n.language
 
   const isDemo = useMemo(() => new URLSearchParams(window.location.search).get('demo') === '1', [])
@@ -307,7 +312,18 @@ export default function DeliveryControlView() {
         <header className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <p className="m-0 text-[12px] uppercase tracking-wide text-[var(--accent)]">{t('header.eyebrow')}</p>
-            <a href="/" className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)]">{t('header.backToViewer')}</a>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : themeMode === 'light' ? 'system' : 'dark')}
+                title={themeLabel}
+                aria-label={themeLabel}
+                className="flex items-center justify-center h-8 w-8 rounded-md text-[var(--text-dim)] hover:bg-[var(--bg-hover)] hover:text-[var(--text)]"
+              >
+                {themeMode === 'light' ? <Sun aria-hidden size={15} /> : themeMode === 'system' ? <Monitor aria-hidden size={15} /> : <Moon aria-hidden size={15} />}
+              </button>
+              <a href="/" className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)]">{t('header.backToViewer')}</a>
+            </div>
           </div>
           {role === 'supplier' && locked ? (
             <>
