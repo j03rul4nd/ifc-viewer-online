@@ -76,7 +76,7 @@
   <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -93,7 +93,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -127,7 +127,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -144,7 +144,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -161,7 +161,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -178,7 +178,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -195,7 +195,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -212,7 +212,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -229,7 +229,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -2645,178 +2645,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/tracking-globe/" />
   </url>
 <!-- tracking-globe:end -->
-  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pricing/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/precios/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/preise/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/tarifs/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/precos/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/prezzi/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/preus/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/pricing/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/pricing/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/pricing/</loc>
-    <lastmod>2026-11-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <!-- pricing:end -->
   <!-- solution-landings:start (scripts/seo/generate-solution-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/for-contractors/</loc>
@@ -3309,6 +3137,178 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/client-updates-send-by-phase.jpg</image:loc></image:image>
   </url>
   <!-- solution-landings:end -->
+  <!-- integrations:start (scripts/seo/generate-integrations-page.ts) -->
+  <url>
+    <loc>https://www.ifcvieweronline.eu/integrations/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/integraciones/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/integrationen/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/integrations/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/integracoes/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/integrazioni/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/integracions/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/integrations/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/integrations/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/integrations/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
+  </url>
+  <!-- integrations:end -->
   <!-- core-landings:start (scripts/seo/generate-core-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-validator/</loc>
@@ -4451,520 +4451,4 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-viewer-mac-1440x900-section-cut.jpg</image:loc></image:image>
   </url>
   <!-- core-landings:end -->
-  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/precios/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/preise/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/tarifs/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/precos/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/prezzi/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/preus/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <!-- pricing:end -->
-  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/precios/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/preise/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/tarifs/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/precos/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/prezzi/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/preus/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/pricing/</loc>
-    <lastmod>2026-11-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/precios/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/preise/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/tarifs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/precos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/prezzi/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/preus/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/pricing/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/pricing/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/pricing/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/pricing/" />
-  </url>
-  <!-- pricing:end -->
-  <!-- integrations:start (scripts/seo/generate-integrations-page.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/integrations/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/integraciones/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/integrationen/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/integrations/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/integracoes/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/integrazioni/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/integracions/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/integrations/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/integrations/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/integrations/</loc>
-    <lastmod>2026-11-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/integrations/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/integraciones/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/integrationen/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/integrations/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/integracoes/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/integrazioni/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/integracions/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/integrations/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/integrations/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/integrations/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
-  </url>
-  <!-- integrations:end -->
 </urlset>

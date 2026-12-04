@@ -64,7 +64,7 @@ describe('workspace preview (design on sample data)', () => {
     const html = renderToStaticMarkup(createElement(CheckoutDialog, { item: { kind: 'plan', plan: 'pro', period: 'monthly' }, onClose: () => {} }))
     expect(html).toContain('VAT 21% (ES)')
     expect(html).toContain('Buying for a company')
-    expect(html).toMatch(/Pay .*47/)
+    expect(html).toMatch(/Pay .*29/)
   })
 
   it('every section is reachable by URL and Team is locked for Pro', () => {
@@ -74,7 +74,7 @@ describe('workspace preview (design on sample data)', () => {
     expect(canUse('pro', team)).toBe(false)
     expect(canUse('team', team)).toBe(true)
     const html = renderToStaticMarkup(createElement(LockedSection, { section: team, current: 'pro', period: 'monthly', onUpgrade: () => {} }))
-    expect(html).toContain('Upgrade to Team')
+    expect(html).toContain('Upgrade to Project')
   })
 
   it('lists render as phone cards and as a tablet/desktop table', () => {

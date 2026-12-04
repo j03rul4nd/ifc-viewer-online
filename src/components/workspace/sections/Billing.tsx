@@ -40,7 +40,7 @@ export default function Billing({ data, actions }: SectionProps) {
               ? <Primary onClick={() => {}}>{tx("Resume plan")}</Primary>
               : <>
                   {!yearly && a.plan !== 'team' && <Quiet onClick={() => actions.buy({ kind: 'plan', plan: a.plan, period: 'yearly' })}>{tx("Switch to yearly")}</Quiet>}
-                  {a.plan === 'pro' && <Quiet onClick={() => actions.buy({ kind: 'plan', plan: 'team', period: a.billing })}>{tx("Upgrade to Team")}</Quiet>}
+                  {a.plan === 'pro' && <Quiet onClick={() => actions.buy({ kind: 'plan', plan: 'team', period: a.billing })}>{tx('Upgrade to {{plan}}', { plan: tx('Project') })}</Quiet>}
                 </>}
           </div>
         </Panel>

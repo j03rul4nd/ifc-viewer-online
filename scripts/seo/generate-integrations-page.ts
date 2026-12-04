@@ -205,7 +205,7 @@ function main(): void {
   const sm = path.join(ROOT, 'public/sitemap.xml')
   let xml = readFileSync(sm, 'utf-8')
   const block = `  <!-- integrations:start (scripts/seo/generate-integrations-page.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- integrations:end -->\n`
-  const re = /  <!-- integrations:start[\s\S]*?<!-- integrations:end -->\n/
+  const re = /  <!-- integrations:start[\s\S]*?<!-- integrations:end -->\r?\n/
   xml = re.test(xml) ? xml.replace(re, block) : xml.replace('</urlset>', `${block}</urlset>`)
   writeFileSync(sm, xml)
   console.log(`integrations: ${INTEGRATIONS_LANGS.length} pages written`)

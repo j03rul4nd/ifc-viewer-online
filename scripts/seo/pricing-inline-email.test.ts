@@ -7,7 +7,7 @@ import { renderPricingPage } from './generate-pricing-pages'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { COPY } from './pricing/pricing-i18n'
 
-const PAID = ['pro', 'team', 'developer', 'reception', 'enterprise']
+const PAID = ['report', 'pro', 'project', 'organization', 'api', 'enterprise']
 const flush = () => new Promise((r) => setTimeout(r, 0))
 
 function open(lang: 'en' | 'es', ok: boolean, query = '') {
@@ -45,18 +45,18 @@ describe('inline email on paid plans', () => {
   })
 
   it('posts the expected payload with the picked role, and reports success without the email', async () => {
-    const { dom, doc, events, posts } = open('es', true, '?role=team')
-    const form = doc.querySelector<HTMLFormElement>('form.wl[data-plan="team"]')!
+    const { dom, doc, events, posts } = open('es', true, '?role=receive')
+    const form = doc.querySelector<HTMLFormElement>('form.wl[data-plan="project"]')!
     const input = form.querySelector('input')!
     input.dispatchEvent(new dom.window.Event('focus'))
     input.dispatchEvent(new dom.window.Event('focus'))
     input.value = 'a@b.com'
     form.dispatchEvent(new dom.window.Event('submit', { cancelable: true }))
     await flush(); await flush(); await flush()
-    expect(posts).toEqual([{ url: 'https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev/subscribe', email: 'a@b.com', source: 'pricing:team:team', locale: 'es' }])
+    expect(posts).toEqual([{ url: 'https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev/subscribe', email: 'a@b.com', source: 'pricing:project:receive', locale: 'es' }])
     expect(events.filter((e) => e.event === 'pricing_email_focus')).toHaveLength(1)
-    expect(events.find((e) => e.event === 'pricing_email_focus')!.properties.plan).toBe('team')
-    expect(events.find((e) => e.event === 'email_captured')!.properties.source).toBe('pricing:team:team')
+    expect(events.find((e) => e.event === 'pricing_email_focus')!.properties.plan).toBe('project')
+    expect(events.find((e) => e.event === 'email_captured')!.properties.source).toBe('pricing:project:receive')
     expect(JSON.stringify(events)).not.toContain('a@b.com')
     expect(form.classList.contains('done')).toBe(true)
     expect(form.querySelector('.msg')!.textContent).toBe(COPY.es.dialog.ok)

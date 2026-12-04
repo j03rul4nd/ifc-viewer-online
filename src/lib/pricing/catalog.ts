@@ -59,27 +59,40 @@ export interface Plan {
   highlighted?: boolean
 }
 
-// Prices from docs-planning/12 §2 (2026-11-11). Team is €71 per editor month to
-// month (€59 billed yearly) with a 3-editor minimum, sold here as its minimum bundle; reviewers and guests are
-// free. The full catalogue, with Reception and Developer, is lib/plans/plans.ts.
+// Prices follow D-370 (2026-12-04, docs/business-growth/06 §3), the same list as
+// the public /pricing pages (scripts/seo/pricing/pricing-data.ts). Ids are
+// internal and kept stable for the workspace preview: 'team' is sold as Project
+// (per active project, 5 seats included) and 'business' as Organization. Billing
+// is off: every paid plan is early access, and features not built yet are
+// marked "coming" where they are shown.
 export const PLANS: Plan[] = [
   {
     id: 'free', name: 'Free', audience: 'Anyone with an IFC', monthlyEur: 0, yearlyEur: 0,
     features: ['Viewer, measure, section, multi-model', 'Health Score, rule checks and IDS', 'Requirements links, delivery report, BCF', 'Runs 100% in your browser — files never leave it'],
   },
   {
-    id: 'pro', name: 'Pro', audience: 'Freelancers, 1 person', monthlyEur: 47, yearlyEur: 468, highlighted: true,
-    features: ['Large files on EU servers (up to 1 GB)', 'Projects with versions, 20 GB', 'A link for your client, with password and expiry', 'Verifiable certificates with your logo', 'Score history and what got worse'],
+    id: 'pro', name: 'Pro', audience: 'Freelancers, 1 person', monthlyEur: 29, yearlyEur: 288, highlighted: true,
+    features: ['Reports with your logo (early access)', 'Large files checked on EU servers, 20 a month (coming)', 'Cloud projects, 20 GB (coming)', 'Auto-fix on the server (coming)'],
   },
   {
-    id: 'team', name: 'Team', audience: 'Studios — €59 per editor billed yearly, 3 minimum', monthlyEur: 213, yearlyEur: 2124,
-    features: ['Quality gate on every upload', 'House standard shared across projects', 'Team BCF issues — reviewers and guests free', 'Client portal with your logo', 'ISO 19650 states and audit log'],
+    id: 'team', name: 'Project', audience: 'Per active project — 5 seats included', monthlyEur: 149, yearlyEur: 1428,
+    features: ['IDS requirements per project (early access)', 'Delivery link that checks before accepting (coming)', 'Auditable delivery history (coming)', 'Subcontractors deliver free, not counted as seats'],
   },
   {
-    id: 'business', name: 'Enterprise', audience: 'Reception across a portfolio, on-premise', monthlyEur: null, yearlyEur: null,
-    features: ['Reception plan on every project', 'SSO, SLA and DPA', 'Air-gapped on-premise appliance', 'From €15,000 a year'],
+    id: 'business', name: 'Organization', audience: 'From €490 a month — unlimited projects', monthlyEur: null, yearlyEur: null,
+    features: ['Company IDS templates (coming)', 'Roles and portfolio reports (coming)', 'Priority support', 'Enterprise with SSO, DPA and on-premise: from €12,000 a year, on request'],
   },
 ]
+
+/** One-off report (D-370): one model, server-checked, shareable report kept 12 months. Early access. */
+export const ONE_OFF_REPORT = { priceEur: 19, pack5Eur: 69, keptMonths: 12 } as const
+
+/** Organization and Enterprise are "from" prices, sold through a conversation. */
+export const ORGANIZATION_FROM_EUR = 490
+export const ENTERPRISE_FROM_EUR_YEAR = 12000
+
+/** Founder offer (D-370): −30 % for 12 months, Project and Organization only, first 10 customers. */
+export const FOUNDER_OFFER = { discountPct: 30, months: 12, customers: 10, plans: ['team', 'business'] as PlanId[] } as const
 
 /**
  * Rules the validation panel fixes free, in the browser (GUID regeneration and
