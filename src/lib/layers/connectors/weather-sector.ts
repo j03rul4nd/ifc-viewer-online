@@ -54,12 +54,38 @@ export interface SectorWeather {
   top: WeatherSample[]
 }
 
-/** Fetch base + top forecasts for each sector (2 calls per sector). */
-export async function fetchSectorWeather(
+/** Forecasts are reused for this long within a session. */
+export const WEATHER_CACHE_MS = 15 * 60_000
+const cache = new Map<string, { at: number; value: Promise<SectorWeather[]> }>()
+
+/** Tests only. */
+export function clearSectorWeatherCache(): void { cache.clear() }
+
+/**
+ * Base + top forecasts for each sector: ONE batched request when the provider
+ * can (Open-Meteo takes coordinate lists), else 2 per sector. Cached 15 min.
+ */
+export function fetchSectorWeather(
   provider: WeatherProvider,
   sectors: SkiSector[] = GRANDVALIRA_SECTORS,
   hours = 48,
+  now = Date.now(),
 ): Promise<SectorWeather[]> {
+  const key = `${provider.id}|${hours}|${sectors.map((s) => s.id).join(',')}`
+  const hit = cache.get(key)
+  if (hit && now - hit.at < WEATHER_CACHE_MS) return hit.value
+  const value = loadSectorWeather(provider, sectors, hours)
+  cache.set(key, { at: now, value })
+  value.catch(() => { if (cache.get(key)?.value === value) cache.delete(key) })
+  return value
+}
+
+async function loadSectorWeather(provider: WeatherProvider, sectors: SkiSector[], hours: number): Promise<SectorWeather[]> {
+  if (provider.forecastMany) {
+    const qs = sectors.flatMap((s) => [s.base, s.top])
+    const r = await provider.forecastMany(qs, hours)
+    return sectors.map((sector, i) => ({ sector, base: r[2 * i] ?? [], top: r[2 * i + 1] ?? [] }))
+  }
   return Promise.all(sectors.map(async (sector) => {
     const [base, top] = await Promise.all([provider.forecast(sector.base, hours), provider.forecast(sector.top, hours)])
     return { sector, base, top }

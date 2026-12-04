@@ -18,12 +18,14 @@ export interface OpenMeteoOptions {
   fetchImpl?: typeof fetch
 }
 
-export function openMeteoUrl(q: WeatherQuery, hours: number, opts: OpenMeteoOptions = {}): string {
+export function openMeteoUrl(q: WeatherQuery | WeatherQuery[], hours: number, opts: OpenMeteoOptions = {}): string {
   const base = opts.baseUrl ?? (opts.apiKey ? OPEN_METEO_COMMERCIAL_URL : OPEN_METEO_FREE_URL)
+  // Several points go in one request as comma-separated lists.
+  const qs = Array.isArray(q) ? q : [q]
   const p = new URLSearchParams({
-    latitude: q.lat.toFixed(4),
-    longitude: q.lon.toFixed(4),
-    elevation: String(Math.round(q.elevation)),
+    latitude: qs.map((x) => x.lat.toFixed(4)).join(','),
+    longitude: qs.map((x) => x.lon.toFixed(4)).join(','),
+    elevation: qs.map((x) => String(Math.round(x.elevation))).join(','),
     hourly: HOURLY,
     wind_speed_unit: 'kmh',
     timezone: 'UTC',
@@ -62,6 +64,16 @@ export function createOpenMeteoProvider(opts: OpenMeteoOptions = {}): WeatherPro
       const res = await f(openMeteoUrl(q, hours, opts))
       if (!res.ok) throw new Error(`open-meteo: HTTP ${res.status}`)
       return parseOpenMeteo(await res.json())
+    },
+    async forecastMany(qs, hours = 48) {
+      if (!qs.length) return []
+      const f = opts.fetchImpl ?? fetch
+      const res = await f(openMeteoUrl(qs, hours, opts))
+      if (!res.ok) throw new Error(`open-meteo: HTTP ${res.status}`)
+      const json = await res.json() as unknown
+      // One location answers an object, several an array in request order.
+      const list = Array.isArray(json) ? json : [json]
+      return qs.map((_, i) => parseOpenMeteo(list[i]))
     },
   }
 }

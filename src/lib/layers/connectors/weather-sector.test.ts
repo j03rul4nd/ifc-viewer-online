@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createOpenMeteoProvider, openMeteoUrl, parseOpenMeteo } from './open-meteo'
-import { fetchSectorWeather, GRANDVALIRA_SECTORS, resolveWeatherProvider } from './weather-sector'
+import { clearSectorWeatherCache, fetchSectorWeather, GRANDVALIRA_SECTORS, resolveWeatherProvider, WEATHER_CACHE_MS } from './weather-sector'
 import type { WeatherProvider } from './weather-provider'
 
 const body = {
@@ -62,5 +62,26 @@ describe('weather-sector', () => {
     expect(forecast).toHaveBeenCalledTimes(4)
     expect(forecast).toHaveBeenCalledWith(GRANDVALIRA_SECTORS[0].top, 12)
     expect(r[1].top[0].snowDepthM).toBe(0.42)
+  })
+})
+
+describe('batched sector weather', () => {
+  it('sends all 12 points in ONE Open-Meteo request and caches it for 15 min', async () => {
+    clearSectorWeatherCache()
+    const f = vi.fn(async (url: string) => {
+      const n = new URL(url).searchParams.get('latitude')!.split(',').length
+      return new Response(JSON.stringify(Array.from({ length: n }, () => body)), { status: 200 })
+    })
+    const p = createOpenMeteoProvider({ fetchImpl: f as unknown as typeof fetch })
+    const t0 = 1_000_000
+    const r = await fetchSectorWeather(p, GRANDVALIRA_SECTORS, 24, t0)
+    expect(f).toHaveBeenCalledTimes(1)
+    expect(new URL(f.mock.calls[0][0]).searchParams.get('elevation')!.split(',')).toHaveLength(12)
+    expect(r).toHaveLength(6)
+    expect(r[5].top[0].snowDepthM).toBe(0.42)
+    await fetchSectorWeather(p, GRANDVALIRA_SECTORS, 24, t0 + 14 * 60_000)
+    expect(f).toHaveBeenCalledTimes(1)
+    await fetchSectorWeather(p, GRANDVALIRA_SECTORS, 24, t0 + WEATHER_CACHE_MS + 1)
+    expect(f).toHaveBeenCalledTimes(2)
   })
 })

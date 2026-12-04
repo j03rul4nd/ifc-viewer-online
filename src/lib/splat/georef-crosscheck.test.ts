@@ -19,6 +19,17 @@ describe('georef.json written by georef.py', () => {
     expect(m.slice(12)).toEqual([0, 0, 0, 1])
   })
 
+  it('keeps the object provenance georef.py writes, with a one-line summary', () => {
+    const g = parseSplatGeoref(sample)
+    if (!g.ok) throw new Error(g.error)
+    expect(g.value.provenance).toContain('model_aligner')
+    expect(g.value.provenance).toContain('Insta360 X4')
+    expect(g.value.provenanceDetail?.gpsSource).toBe('test')
+    const s = parseSplatGeoref({ ...sample, provenance: 'manual' })
+    expect(s.ok && s.value.provenance).toBe('manual')
+    expect(s.ok && s.value.provenanceDetail).toBeUndefined()
+  })
+
   it('maps a splat-local point to the same ENU point georef.apply() gives', () => {
     const g = parseSplatGeoref(sample)
     if (!g.ok) throw new Error(g.error)

@@ -28,7 +28,10 @@ export interface SplatGeoref {
   originENU: [number, number, number]
   /** Row-major 4×4, splat-local → grid-axis ENU metres relative to the origin. */
   matrixRowMajor: number[]
+  /** One-line summary (georef.py writes an object: camera, gpsSource, steps). */
   provenance: string
+  /** The object form as written, when it was one. */
+  provenanceDetail?: Record<string, unknown>
 }
 
 export type GeorefParse = { ok: true; value: SplatGeoref } | { ok: false; error: string }
@@ -39,6 +42,20 @@ function finiteArray(v: unknown, n: number): number[] | null {
   if (!Array.isArray(v) || v.length !== n) return null
   const out = v.map(Number)
   return out.every(Number.isFinite) ? out : null
+}
+
+/** A georef provenance (string, or georef.py's object) as one line. */
+export function provenanceSummary(v: unknown): string {
+  if (typeof v === 'string') return v
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return ''
+  const o = v as Record<string, unknown>
+  const parts: string[] = []
+  const steps = Array.isArray(o.steps) ? o.steps.map((x) => (x && typeof x === 'object' ? String((x as Record<string, unknown>).step ?? '') : String(x))).filter(Boolean) : []
+  if (steps.length) parts.push(steps.join(' + '))
+  if (typeof o.camera === 'string' && o.camera) parts.push(o.camera)
+  if (typeof o.gpsSource === 'string' && o.gpsSource) parts.push(`GPS: ${o.gpsSource}`)
+  if (typeof o.created === 'string' && o.created) parts.push(o.created.slice(0, 10))
+  return parts.join(' · ')
 }
 
 /** Validate a parsed georef.json. Never throws. */
@@ -67,7 +84,8 @@ export function parseSplatGeoref(json: unknown): GeorefParse {
       epsg,
       originENU: [origin[0], origin[1], origin[2]],
       matrixRowMajor: m,
-      provenance: typeof o.provenance === 'string' ? o.provenance : '',
+      provenance: provenanceSummary(o.provenance),
+      ...(o.provenance && typeof o.provenance === 'object' && !Array.isArray(o.provenance) ? { provenanceDetail: o.provenance as Record<string, unknown> } : {}),
     },
   }
 }

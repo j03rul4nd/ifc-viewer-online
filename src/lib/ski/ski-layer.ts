@@ -47,7 +47,10 @@ export function isDashed(d: SkiDifficulty): boolean {
 }
 
 /** Ribbon width, metres — wide enough to read from a mountain-scale view. */
-export const RUN_WIDTH_M = 14
+export const RUN_WIDTH_M = 18
+
+/** Ribbon fill opacity: the slope stays readable through the piste. */
+export const RUN_OPACITY = 0.55
 
 interface DifficultyGroup { key: string; label: string; values: SkiDifficulty[]; color: string }
 
@@ -194,6 +197,27 @@ export function drapeLine(line: readonly LonLat[], proj: SkiProjection, stepM: n
 }
 
 /**
+ * Both edges and the centre of a ribbon as line-segment pairs: the darker
+ * outline, and a 1-px centre line that keeps a run visible from afar where
+ * an 18 m ribbon is thinner than a pixel.
+ */
+export function ribbonLines(pts: readonly P3[], widthM: number): { edges: number[]; centre: number[] } {
+  const edges: number[] = []; const centre: number[] = []
+  const half = widthM / 2
+  const side = (i: number) => {
+    const a = pts[Math.max(0, i - 1)]; const b = pts[Math.min(pts.length - 1, i + 1)]
+    const dx = b.x - a.x; const dz = b.z - a.z; const len = Math.hypot(dx, dz) || 1
+    return { sx: -dz / len * half, sz: dx / len * half }
+  }
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]; const b = pts[i]; const sa = side(i - 1); const sb = side(i)
+    edges.push(a.x + sa.sx, a.y, a.z + sa.sz, b.x + sb.sx, b.y, b.z + sb.sz, a.x - sa.sx, a.y, a.z - sa.sz, b.x - sb.sx, b.y, b.z - sb.sz)
+    centre.push(a.x, a.y, a.z, b.x, b.y, b.z)
+  }
+  return { edges, centre }
+}
+
+/**
  * Flat ribbon along a draped polyline: two vertices per point, offset
  * sideways in the horizontal plane. `dashed` keeps every other ~3-step
  * stretch only.
@@ -292,13 +316,32 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
 
   // Runs: one merged mesh per colour (5 draw calls for the whole resort).
   const byColor = new Map<string, number[][]>()
+  const linesByColor = new Map<string, { edges: number[]; centre: number[] }>()
   for (const run of area.runs) {
     const color = o.runColor?.(run) ?? SKI_COLORS[run.difficulty]
     const list = byColor.get(color) ?? []
+    const ln = linesByColor.get(color) ?? { edges: [], centre: [] }
     for (const line of run.lines) {
-      list.push(Array.from(ribbonPositions(drapeLine(line, proj, o.stepM, o.liftM), o.runWidthM, isDashed(run.difficulty))))
+      const pts = drapeLine(line, proj, o.stepM, o.liftM)
+      list.push(Array.from(ribbonPositions(pts, o.runWidthM, isDashed(run.difficulty))))
+      const r = ribbonLines(pts, o.runWidthM)
+      for (const v of r.edges) ln.edges.push(v)
+      for (const v of r.centre) ln.centre.push(v)
     }
     byColor.set(color, list)
+    linesByColor.set(color, ln)
+  }
+  // Darker outline + 1-px centre line (visible from afar), one draw call each per colour.
+  for (const [color, ln] of linesByColor) {
+    const dark = '#' + new THREE.Color(color).multiplyScalar(0.55).getHexString()
+    for (const [kind, arr, c] of [['edge', ln.edges, dark], ['centre', ln.centre, color]] as const) {
+      if (!arr.length) continue
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3))
+      const mat = new THREE.LineBasicMaterial({ color: c })
+      geometries.push(geo); materials.push(mat)
+      const seg = new THREE.LineSegments(geo, mat); seg.name = `ski-runs-${kind}-${color}`; seg.renderOrder = 2; group.add(seg)
+    }
   }
   for (const [color, parts] of byColor) {
     const flat = new Float32Array(parts.reduce((n, p) => n + p.length, 0))
@@ -307,11 +350,15 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
     if (!flat.length) continue
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.BufferAttribute(flat, 3))
-    const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    const mat = new THREE.MeshBasicMaterial({
+      color, side: THREE.DoubleSide, transparent: true, opacity: RUN_OPACITY, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    })
     geometries.push(geo); materials.push(mat)
     triangles += flat.length / 9
     const mesh = new THREE.Mesh(geo, mat)
     mesh.name = `ski-runs-${color}`
+    mesh.renderOrder = 1
     group.add(mesh)
   }
 

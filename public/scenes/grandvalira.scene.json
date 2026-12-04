@@ -35,7 +35,7 @@
       "style": {
         "color": "#8a8f98",
         "opacity": 1,
-        "widthM": 14,
+        "widthM": 18,
         "fill": false,
         "extrudeM": 0,
         "pointRadiusM": 12
@@ -60,7 +60,7 @@
               },
               "line": {
                 "color": "#2e9b43",
-                "widthM": 14,
+                "widthM": 18,
                 "opacity": 1
               },
               "area": {
@@ -98,7 +98,7 @@
               },
               "line": {
                 "color": "#1f6fd1",
-                "widthM": 14,
+                "widthM": 18,
                 "opacity": 1
               },
               "area": {
@@ -136,7 +136,7 @@
               },
               "line": {
                 "color": "#d7263d",
-                "widthM": 14,
+                "widthM": 18,
                 "opacity": 1
               },
               "area": {
@@ -174,7 +174,7 @@
               },
               "line": {
                 "color": "#111111",
-                "widthM": 14,
+                "widthM": 18,
                 "opacity": 1
               },
               "area": {
@@ -213,7 +213,7 @@
               },
               "line": {
                 "color": "#f28c18",
-                "widthM": 14,
+                "widthM": 18,
                 "opacity": 0.75
               },
               "area": {
@@ -248,7 +248,7 @@
           },
           "line": {
             "color": "#8a8f98",
-            "widthM": 8.4,
+            "widthM": 10.799999999999999,
             "opacity": 0.8
           },
           "area": {
@@ -308,7 +308,7 @@
       "style": {
         "color": "#3b3b3b",
         "opacity": 1,
-        "widthM": 14,
+        "widthM": 18,
         "fill": false,
         "extrudeM": 0,
         "pointRadiusM": 12
@@ -388,7 +388,7 @@
       "style": {
         "color": "#5a4632",
         "opacity": 1,
-        "widthM": 14,
+        "widthM": 18,
         "fill": false,
         "extrudeM": 0,
         "pointRadiusM": 12

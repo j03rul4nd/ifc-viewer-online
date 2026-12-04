@@ -31,4 +31,6 @@ export interface WeatherProvider {
   readonly attribution: string
   /** Hourly samples for the next `hours` hours. */
   forecast(q: WeatherQuery, hours?: number): Promise<WeatherSample[]>
+  /** Optional batch: one request for many points, results in the same order. */
+  forecastMany?(qs: WeatherQuery[], hours?: number): Promise<WeatherSample[][]>
 }
