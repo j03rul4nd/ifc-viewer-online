@@ -332,3 +332,62 @@ export function fidelityWorkerPlan(req: {
     bcnTrees: req.bcnTrees !== false,
   }
 }
+
+// ─── Place presets (E-SKI, T-385j) ───────────────────────────────────────────
+// A place preset is a named location with the view that suits it. Grandvalira
+// opens with `?scene=grandvalira` (public/scenes/grandvalira.scene.json): the
+// relief view, the ski snapshot as data layers, and avalanche slope classes.
+
+/** Avalanche-terrain slope classes, degrees (lower bound inclusive). */
+export const SLOPE_CLASSES_DEG: readonly number[] = [30, 35, 40, 45]
+
+export const SLOPE_CLASS_COLORS: readonly string[] = ['#f5e663', '#f39c34', '#e0412b', '#8e2a8f']
+
+/** Class index for a slope angle: -1 below 30°, 0 = 30–35, 1 = 35–40, 2 = 40–45, 3 = ≥45. */
+export function slopeClass(deg: number): number {
+  let c = -1
+  for (let i = 0; i < SLOPE_CLASSES_DEG.length; i++) if (deg >= SLOPE_CLASSES_DEG[i]) c = i
+  return c
+}
+
+/**
+ * Slope angles over a regular height grid (row-major, `spacingM` apart):
+ * central differences. One pass over a DEM tile already in memory.
+ */
+export function slopeGridDeg(heights: ArrayLike<number>, w: number, h: number, spacingM: number): Float32Array {
+  const out = new Float32Array(w * h)
+  const at = (x: number, y: number): number => heights[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))]
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (at(x + 1, y) - at(x - 1, y)) / ((x === 0 || x === w - 1 ? 1 : 2) * spacingM)
+    const dy = (at(x, y + 1) - at(x, y - 1)) / ((y === 0 || y === h - 1 ? 1 : 2) * spacingM)
+    out[y * w + x] = Math.atan(Math.hypot(dx, dy)) * 180 / Math.PI
+  }
+  return out
+}
+
+export interface PlacePreset {
+  id: string
+  name: string
+  lat: number
+  lon: number
+  /** [west, south, east, north] degrees. */
+  bbox: readonly [number, number, number, number]
+  /** View preset it opens in. */
+  view: ScenePresetId
+  /** Shade slopes by SLOPE_CLASSES_DEG. */
+  slopeClasses: boolean
+  /** The scene document `?scene=<id>` opens. */
+  sceneUrl: string
+}
+
+export const PLACE_PRESETS: readonly PlacePreset[] = [
+  {
+    id: 'grandvalira', name: 'Grandvalira (Andorra)', lat: 42.553, lon: 1.69,
+    bbox: [1.55, 42.48, 1.8, 42.6], view: 'relief', slopeClasses: true,
+    sceneUrl: '/scenes/grandvalira.scene.json',
+  },
+]
+
+export function placePresetById(id: string): PlacePreset | null {
+  return PLACE_PRESETS.find((p) => p.id === id.toLowerCase()) ?? null
+}
