@@ -9,9 +9,9 @@
     "mapFailed": "No se pudo abrir el modo mapa: {{message}}",
     "scanLoadFailed": "No se pudo cargar el escaneo del enlace: {{message}}",
     "loadFailedNamed": "No se pudo cargar \"{{fileName}}\" — {{reason}}",
-    "serverProcessingAction": "Procesar en servidor (próximamente)",
-    "serverProcessingOffer": "Este archivo es demasiado grande para el navegador. ¿Te ayudaría procesarlo en un servidor?",
-    "serverProcessingNoted": "Anotado: el procesado en servidor de archivos grandes llegará al plan Pro. Mientras tanto, prueba a exportar el modelo por partes o con menos propiedades.",
+    "serverProcessingAction": "Carga por streaming para modelos pesados (acceso anticipado)",
+    "serverProcessingOffer": "Este archivo puede ser demasiado pesado para este dispositivo. ¿Te ayudaría cargarlo por streaming desde nuestros servidores?",
+    "serverProcessingNoted": "Anotado — la carga por streaming para modelos pesados llegará pronto en acceso anticipado. De momento: oculta categorías, usa una caja de sección o exporta el modelo por partes.",
     "batchLoaded_one": "{{name}} — {{count}} modelo cargado",
     "batchLoaded_other": "{{name}} — {{count}} modelos cargados",
     "batchPartial": "{{name}} — {{loaded}} cargados, {{failed}} con error",
@@ -61,12 +61,34 @@
     "idsInvalid": "No se pudo leer el IDS de este enlace de requisitos."
   },
   "largeFileDoor": {
-    "title": "Este archivo es demasiado grande para el navegador",
-    "body": "Tu archivo de {{size}} MB no se ha podido abrir aquí. Los archivos grandes aún no se procesan en un servidor: deja tu email y lo procesaré contigo a mano, y te avisaré cuando los archivos grandes abran directamente.",
+    "title": "Este archivo es demasiado grande para este dispositivo",
+    "body": "Tu archivo de {{size}} MB no se ha abierto aquí: en el navegador, el éxito depende de la memoria de tu dispositivo. Estamos preparando la carga por streaming para modelos pesados: lo subes a nuestros servidores y el modelo se carga por partes, adaptado a tu dispositivo. Deja tu email para el acceso anticipado y también te ayudo a abrir este archivo a mano.",
     "notifyLabel": "Tu email",
     "submit": "Enviar",
     "thanks": "Gracias — te escribiré sobre este archivo.",
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "dismiss": "Ahora no"
+  },
+  "perfNotice": {
+    "title": "Esto tiene solución",
+    "seen": {
+      "fps": "Tu dispositivo muestra este modelo a unos {{fps}} FPS.",
+      "slow": "Este modelo tiene ocupado a tu dispositivo: el visor responde despacio.",
+      "slowLoad": "Este modelo de {{size}} MB ha tardado {{seconds}} s en abrirse en este dispositivo.",
+      "heap": "Este modelo usa casi toda la memoria que permite tu navegador.",
+      "contextLost": "El navegador ha reiniciado la vista 3D porque se quedó sin memoria gráfica.",
+      "openFailure": "Este modelo no cabía en la memoria de este dispositivo."
+    },
+    "freeNow": "Lo que ayuda ya, gratis:",
+    "tipHide": "Oculta las categorías que no necesitas",
+    "tipSection": "Usa una caja de sección en la parte en la que trabajas",
+    "tipClose": "Cierra otras pestañas y modelos",
+    "earlyTitle": "Carga por streaming para modelos pesados — acceso anticipado",
+    "earlyBody": "En desarrollo: subes el modelo a nuestros servidores y se carga por partes, adaptado a lo que aguanta tu dispositivo, para que los modelos muy pesados se abran incluso en móviles. Aún no está disponible; abrir archivos en tu navegador sigue siendo gratis.",
+    "notifyLabel": "Apúntate a la lista de acceso anticipado",
+    "submit": "Apuntarme",
+    "thanks": "Gracias — te escribiremos cuando abra el acceso anticipado.",
+    "dontShow": "No volver a mostrar",
+    "close": "Cerrar"
   }
 }

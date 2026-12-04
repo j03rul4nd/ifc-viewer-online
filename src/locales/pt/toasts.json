@@ -9,9 +9,9 @@
     "mapFailed": "Não foi possível abrir o modo mapa: {{message}}",
     "scanLoadFailed": "Não foi possível carregar o scan do link: {{message}}",
     "loadFailedNamed": "Não foi possível carregar \"{{fileName}}\" — {{reason}}",
-    "serverProcessingAction": "Processar no servidor (em breve)",
-    "serverProcessingOffer": "Este ficheiro é demasiado grande para o navegador. Ajudaria processá-lo num servidor?",
-    "serverProcessingNoted": "Anotado: o processamento em servidor de ficheiros grandes chegará ao Pro. Entretanto, experimente exportar o modelo por partes ou com menos propriedades.",
+    "serverProcessingAction": "Carregamento por streaming para modelos pesados (acesso antecipado)",
+    "serverProcessingOffer": "Este ficheiro pode ser demasiado pesado para este dispositivo. Ajudaria carregá-lo por streaming a partir dos nossos servidores?",
+    "serverProcessingNoted": "Anotado — o carregamento por streaming para modelos pesados chega em breve em acesso antecipado. Por agora: oculte categorias, use uma caixa de corte ou exporte o modelo por partes.",
     "batchLoaded_one": "{{name}} — {{count}} modelo carregado",
     "batchLoaded_other": "{{name}} — {{count}} modelos carregados",
     "batchPartial": "{{name}} — {{loaded}} carregados, {{failed}} com falha",
@@ -61,12 +61,34 @@
     "idsInvalid": "Não foi possível ler o IDS deste link de requisitos."
   },
   "largeFileDoor": {
-    "title": "Este ficheiro é demasiado grande para o navegador",
-    "body": "O seu ficheiro de {{size}} MB não abriu aqui. Ficheiros grandes ainda não são processados num servidor — deixe o seu email e processarei este ficheiro consigo à mão, e aviso quando ficheiros grandes abrirem diretamente.",
+    "title": "Este ficheiro é demasiado grande para este dispositivo",
+    "body": "O seu ficheiro de {{size}} MB não abriu aqui: no navegador, o sucesso depende da memória do seu dispositivo. O carregamento por streaming para modelos pesados está em preparação — envia para os nossos servidores e o modelo carrega por partes, adaptado ao seu dispositivo. Deixe o seu email para o acesso antecipado e eu também o ajudo a abrir este ficheiro à mão.",
     "notifyLabel": "O seu email",
     "submit": "Enviar",
     "thanks": "Obrigado — vou escrever-lhe sobre este ficheiro.",
     "error": "Não foi possível guardar. Tente novamente.",
     "dismiss": "Agora não"
+  },
+  "perfNotice": {
+    "title": "Isto tem solução",
+    "seen": {
+      "fps": "O seu dispositivo mostra este modelo a cerca de {{fps}} FPS.",
+      "slow": "Este modelo está a ocupar o seu dispositivo: o visualizador responde devagar.",
+      "slowLoad": "Este modelo de {{size}} MB demorou {{seconds}} s a abrir neste dispositivo.",
+      "heap": "Este modelo usa quase toda a memória que o seu navegador permite.",
+      "contextLost": "O navegador reiniciou a vista 3D porque a memória gráfica acabou.",
+      "openFailure": "Este modelo não coube na memória deste dispositivo."
+    },
+    "freeNow": "O que ajuda já, grátis:",
+    "tipHide": "Oculte as categorias de que não precisa",
+    "tipSection": "Use uma caixa de corte na parte em que trabalha",
+    "tipClose": "Feche outros separadores e modelos",
+    "earlyTitle": "Carregamento por streaming para modelos pesados — acesso antecipado",
+    "earlyBody": "Em preparação: envia o modelo para os nossos servidores e ele carrega por partes, adaptado ao que o seu dispositivo aguenta, para que modelos muito pesados abram até em telemóveis. Ainda não está disponível; abrir ficheiros no navegador continua grátis.",
+    "notifyLabel": "Entrar na lista de acesso antecipado",
+    "submit": "Inscrever-me",
+    "thanks": "Obrigado — escrevemos-lhe quando abrir o acesso antecipado.",
+    "dontShow": "Não mostrar novamente",
+    "close": "Fechar"
   }
 }

@@ -144,8 +144,8 @@
     "intro": "Tria el que més et frena avui. Llegeixo cada resposta jo mateix i et contesto aquí.",
     "feature": {
       "big_files": {
-        "title": "Obrir fitxers molt grans",
-        "hint": "Models de més de 400 MB que avui no caben al navegador"
+        "title": "Càrrega per streaming per a models pesats",
+        "hint": "Puges el model als nostres servidors i es carrega per parts, adaptat al teu dispositiu (accés anticipat)"
       },
       "versions": {
         "title": "Projectes al núvol amb versions",

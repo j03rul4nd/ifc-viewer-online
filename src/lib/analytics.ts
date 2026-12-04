@@ -262,10 +262,13 @@ export function trackEmailCaptured(props: {
 }
 
 /** What an email form adds to its single `lead_submitted`. */
-export interface LeadProps {
-  surface: 'delivery_control'
-  topic?: string; category?: string; role?: string
-}
+export type LeadProps =
+  | { surface: 'delivery_control'; topic?: string; category?: string; role?: string }
+  | {
+      /** The struggle notice: a heavy model this device could not handle well. */
+      surface: 'perf_struggle'
+      trigger: string; fps: number | null; load_s: number | null; size_mb: number | null; device_memory: number | null
+    }
 
 /**
  * Fake-door click on a paid plan, credit pack or feature that is not on sale
@@ -994,6 +997,31 @@ export type ServerProcessingSource = 'failure' | 'precheck'
 export function trackServerProcessingInterest(props: { file_size_mb: number; source?: ServerProcessingSource; step?: 'email_left' }): void {
   noteFeedbackSignal('large_file')
   track('server_processing_interest', props)
+}
+
+/**
+ * The performance monitor saw this device struggle with a model (low FPS,
+ * slow load, heap near its limit, GPU context lost, memory failure). Numbers
+ * only — never the file name. Fired once per trigger kind per session; it is
+ * the demand signal for streamed loading, shown or not.
+ */
+export interface PerfStruggleProps {
+  trigger: string
+  fps: number | null; load_s: number | null; size_mb: number | null; heap_pct: number | null
+  device_memory: number | null; cores: number | null; is_mobile: boolean
+}
+
+export function trackPerfStruggleDetected(props: PerfStruggleProps): void {
+  noteFeedbackSignal('large_file')
+  track('perf_struggle_detected', props)
+}
+
+/** The struggle notice was shown / dismissed / its early-access CTA used. */
+export function trackPerfNotice(
+  step: 'shown' | 'dismissed' | 'cta_clicked',
+  props: { trigger: string; dont_show_again?: boolean; action?: 'email_focus' | 'email_left' | 'hide_categories' | 'section_box' },
+): void {
+  track(`perf_notice_${step}`, props)
 }
 
 /** The server-processing door was shown (exposure; no file name). */

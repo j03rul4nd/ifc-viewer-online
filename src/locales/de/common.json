@@ -196,7 +196,7 @@
     "large": {
       "rowNote": "Groß — kann einige Minuten dauern",
       "banner": "Große IFC-Datei erkannt. Die Verarbeitung dieses Modells kann einige Minuten dauern. Der Viewer bleibt währenddessen nutzbar.",
-      "memoryWarning": "Diese Datei ist für dieses Gerät möglicherweise zu groß: Der Browser hat nur begrenzten Speicher für 3D-Modelle, und die meisten fehlgeschlagenen Ladevorgänge betreffen Dateien über 300 MB. Wenn es fehlschlägt, teilen Sie das Modell nach Gewerk oder Geschoss auf oder prüfen Sie es ohne 3D."
+      "memoryWarning": "Sie können sie trotzdem kostenlos öffnen, aber ob es klappt, hängt von Speicher und Grafik dieses Geräts ab: die meisten fehlgeschlagenen Ladevorgänge sind Dateien über 300 MB. Wenn es hakt, blenden Sie Kategorien aus, teilen Sie das Modell nach Gewerk oder Geschoss oder prüfen Sie es ohne 3D. Streaming-Laden für schwere Modelle ist unterwegs (Early Access)."
     },
     "errors": {
       "titleMany": "Keine dieser Dateien kann geladen werden",

@@ -196,7 +196,7 @@
     "large": {
       "rowNote": "Grande — puede tardar varios minutos",
       "banner": "IFC grande detectado. Este modelo puede tardar varios minutos en procesarse. El visor seguirá siendo utilizable mientras se carga.",
-      "memoryWarning": "Este archivo puede ser demasiado grande para este dispositivo: el navegador tiene memoria limitada para modelos 3D y la mayoría de cargas fallidas son archivos de más de 300 MB. Si falla, divide el modelo por disciplina o planta, o valídalo sin 3D."
+      "memoryWarning": "Puedes abrirlo gratis igualmente, pero que funcione depende de la memoria y la gráfica de este dispositivo: la mayoría de cargas fallidas son archivos de más de 300 MB. Si va lento, oculta categorías, divide el modelo por disciplina o planta, o valídalo sin 3D. La carga por streaming para modelos pesados está en camino (acceso anticipado)."
     },
     "errors": {
       "titleMany": "Ninguno de estos archivos se puede cargar",

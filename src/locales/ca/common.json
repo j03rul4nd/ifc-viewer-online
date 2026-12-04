@@ -196,7 +196,7 @@
     "large": {
       "rowNote": "Gran — pot trigar uns quants minuts",
       "banner": "S'ha detectat un IFC gran. Aquest model pot trigar uns quants minuts a processar-se. El visualitzador continuarà sent utilitzable mentre es carrega.",
-      "memoryWarning": "Aquest fitxer pot ser massa gran per a aquest dispositiu: el navegador té memòria limitada per a models 3D i la majoria de càrregues fallides són fitxers de més de 300 MB. Si falla, divideix el model per disciplina o planta, o valida'l sense 3D."
+      "memoryWarning": "Pots obrir-lo gratis igualment, però que funcioni depèn de la memòria i la gràfica d'aquest dispositiu: la majoria de càrregues fallides són fitxers de més de 300 MB. Si va lent, amaga categories, divideix el model per disciplina o planta, o valida'l sense 3D. La càrrega per streaming per a models pesats és en camí (accés anticipat)."
     },
     "errors": {
       "titleMany": "Cap d'aquests fitxers no es pot carregar",
