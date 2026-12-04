@@ -105,7 +105,7 @@ export const copy: LangCopy = {
     },
     engineering: {
       title: 'Coordinació BIM per a enginyeries i estudis — pla Project',
-      desc: 'Lliura models que el client accepta a la primera: regles compartides, col·lisions, incidències amb correcció i control de publicació. Project en vista prèvia.',
+      desc: 'Lliura models que el client accepta a la primera: regles compartides, col·lisions, incidències amb correcció i control en publicar. Project en vista prèvia.',
       nav: 'Per a enginyeries',
       kicker: 'Per a enginyeries i estudis · Pla Project · Vista prèvia',
       h1: ['Lliura models que el client accepta a la primera', 'per a enginyeries i estudis que coordinen diverses disciplines'],

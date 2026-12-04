@@ -3165,6 +3165,368 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/integrations/" />
   </url>
   <!-- integrations:end -->
+  <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ifc-delivery-control/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/control-entregas-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/ifc-delivery-control/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/ifc-delivery-control/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/ifc-delivery-control/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ifc-compliance-report/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/certificado-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/ifc-pruefbericht/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/report-conformita-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/certificat-ifc/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/ifc-compliance-report/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/ifc-compliance-report/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/ifc-compliance-report/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
+  </url>
+  <!-- offer-landings:end -->
   <!-- solution-landings:start (scripts/seo/generate-solution-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/for-contractors/</loc>
@@ -3657,368 +4019,6 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/client-updates-send-by-phase.jpg</image:loc></image:image>
   </url>
   <!-- solution-landings:end -->
-  <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/control-entregas-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/reception-review-queue-before-after.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/certificado-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/ifc-pruefbericht/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/report-conformita-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/certificat-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/home/ifc-validation-health-score-issues-in-3d.jpg</image:loc></image:image>
-  </url>
-  <!-- offer-landings:end -->
   <!-- core-landings:start (scripts/seo/generate-core-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-validator/</loc>
