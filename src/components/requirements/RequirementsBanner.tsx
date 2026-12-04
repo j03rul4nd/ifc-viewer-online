@@ -23,7 +23,7 @@ const STATE_STYLE: Record<CheckState, { dot: string; text: string }> = {
 }
 
 /** One line per naming problem, in the supplier's language. */
-function issueText(tf: unknown, i: NamingIssue): string {
+export function issueText(tf: unknown, i: NamingIssue): string {
   // Keys are built from the issue code, so the typed key union is bypassed here.
   const t = tf as (k: string, o?: Record<string, unknown>) => string
   switch (i.code) {

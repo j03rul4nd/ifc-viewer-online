@@ -92,6 +92,7 @@ const LazyRequestUpdates = React.lazy(() => import('./components/account/Request
 const LazyEbookView = React.lazy(() => import('./components/EbookView'))
 // /msp-global — event page behind the MSP GLOBAL 2026 QR.
 const LazyMspGlobalView = React.lazy(() => import('./components/MspGlobalView'))
+const LazyDeliveryControlView = React.lazy(() => import('./components/delivery/DeliveryControlView'))
 // /twin-builder — build your own AGV or import twin, all in the browser.
 const LazyTwinBuilderView = React.lazy(() => import('./components/twin-builder/TwinBuilderView'))
 // /sketch — draw in 3D with a pen, references beside the drawing.
@@ -672,6 +673,8 @@ export default function App() {
     const apply = (): void => {
       const hash = window.location.hash
       if (!hash.startsWith('#r=')) return
+      // /delivery/ checks its own files against the link; the viewer stays out of it.
+      if (/\/delivery\/?$/.test(window.location.pathname)) return
       void (async () => {
         const { decodeRequirements, requirementsFromHash } = await import('./lib/requirements/requirements-link')
         const linked = await decodeRequirements(requirementsFromHash(hash) ?? '')
@@ -761,10 +764,12 @@ export default function App() {
       if (decodeReportHash(window.location.hash)) return 'report'
       // A deep-linked model (or explicit embed) opens straight into the viewer.
       if (urlParams.modelUrls.length > 0 || urlParams.embed) return 'viewer'
-      // A requirements link opens on the viewer, ready for the supplier's file.
-      if (window.location.hash.startsWith('#r=')) return 'viewer'
       const base = import.meta.env.BASE_URL ?? '/'
       const rel = window.location.pathname.replace(base.replace(/\/$/, ''), '') || '/'
+      // Delivery control (/delivery/) reads its own `#r=` requirements.
+      if (rel === '/delivery' || rel === '/delivery/') return 'delivery'
+      // A requirements link opens on the viewer, ready for the supplier's file.
+      if (window.location.hash.startsWith('#r=')) return 'viewer'
       if (BLOG_LANG_RE.test(rel) || rel.startsWith('/blog')) return 'blog'
       if (rel === '/privacy' || rel.startsWith('/privacy/')) return 'privacy'
       if (rel === '/terms'   || rel.startsWith('/terms/'))   return 'terms'
@@ -794,7 +799,7 @@ export default function App() {
   // Locale-driven document meta. Disabled on routes that own their own title
   // and share metadata. This hook lives in the parent, so it would otherwise
   // overwrite blog/article meta after the child effect has set it.
-  useSeo({ enabled: route !== 'ebook' && route !== 'blog' && route !== 'msp' && route !== 'twin' && route !== 'sketch' })
+  useSeo({ enabled: route !== 'ebook' && route !== 'blog' && route !== 'msp' && route !== 'delivery' && route !== 'twin' && route !== 'sketch' })
 
   // /verify/<cert_hash> — public certificate verification (F1). NOT in the
   // sitemap (the space of hashes is unbounded).
@@ -912,6 +917,8 @@ export default function App() {
         setRoute('plans')
       } else if (rel === '/msp-global' || rel === '/msp-global/') {
         setRoute('msp')
+      } else if (rel === '/delivery' || rel === '/delivery/') {
+        setRoute('delivery')
       } else if (rel === '/twin-builder' || rel === '/twin-builder/') {
         setRoute('twin')
       } else if (rel === '/sketch' || rel === '/sketch/') {
@@ -5084,6 +5091,20 @@ export default function App() {
               <LazySketchStudio />
             </React.Suspense>
           </div>
+        )}
+
+        {route === 'delivery' && (
+          <motion.div
+            key="delivery"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="absolute inset-0 overflow-y-auto"
+          >
+            <React.Suspense fallback={null}>
+              <LazyDeliveryControlView />
+            </React.Suspense>
+          </motion.div>
         )}
 
         {route === 'msp' && (
