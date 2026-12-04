@@ -271,6 +271,7 @@ import { useCaptureStore } from './stores/captureStore'
 import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
+import { splitSplatDrop, dropMayHoldSplats, openSplatDrop } from './lib/splat/splat-drop'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -2376,8 +2377,20 @@ export default function App() {
     })
   }, [openSceneFromFile, tToolbar])
 
-  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia } = {}): void => {
+  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // Gaussian splats (.spz, or a .ply with 3DGS properties) open on their own;
+    // a .ply header must be read first, so the rest of the drop waits for it.
+    if (!opts.splatChecked && !clientMode) {
+      const sd = splitSplatDrop(files)
+      if (dropMayHoldSplats(sd)) {
+        void openSplatDrop(sd, () => viewerApiRef.current?.splatHost() ?? null).then((back) => {
+          const rest = [...sd.rest, ...back]
+          if (rest.length > 0) routeDroppedFiles(rest, { ...opts, splatChecked: true })
+        })
+        return
+      }
+    }
     setShowAddData(false)
     // A saved federation opens as one (never as an IFC). IFCs dropped with it
     // satisfy the restore; without them the upload dialog asks for the files.

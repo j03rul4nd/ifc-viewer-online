@@ -993,6 +993,8 @@ export interface ViewerAPI {
   // ─── Technical drawings (see docs/DRAWINGS.md) ───────────────────────────────
   /** What drawings need of the scene: where to lay a sheet in 3D and how to redraw. */
   drawingHost(): { scene: THREE.Scene; requestRender(): void }
+  /** What the Gaussian-splat and 360-photo layers need: scene, WebGL renderer, live camera, canvas. */
+  splatHost(): { scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera(): THREE.Camera; canvas: HTMLCanvasElement; requestRender(): void; getView(): { position: THREE.Vector3; target: THREE.Vector3 }; setView(position: THREE.Vector3, target: THREE.Vector3): void } | null
   /** The shared scene picker (measure/section snapping); used by the As-Built point-pair tool. */
   getScenePicker(): import('./measure/picker').ScenePicker
   /** Every visible model's triangles in scene space, per IFC class; the source of plans and sections. */
@@ -5088,6 +5090,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
 
     getScenePicker() { return picker },
+
+    splatHost() {
+      if (!world.renderer) return null
+      const r = world.renderer
+      return { scene: world.scene.three, renderer: r.three, camera: () => world.camera.three, canvas: r.three.domElement, requestRender: () => { r.needsUpdate = true },
+        getView: () => ({ position: world.camera.controls.getPosition(new THREE.Vector3()), target: world.camera.controls.getTarget(new THREE.Vector3()) }),
+        setView: (p, t) => { void world.camera.controls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false); r.needsUpdate = true },
+      }
+    },
 
     drawingHost() {
       return { scene: world.scene.three, requestRender: () => { if (world.renderer) world.renderer.needsUpdate = true } }
