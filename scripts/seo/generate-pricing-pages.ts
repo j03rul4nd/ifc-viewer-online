@@ -521,7 +521,7 @@ function main(): void {
   const sm = path.join(ROOT, 'public/sitemap.xml')
   let xml = readFileSync(sm, 'utf-8')
   const block = `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- pricing:end -->\n`
-  const re = /  <!-- pricing:start[\s\S]*?<!-- pricing:end -->\n/
+  const re = /  <!-- pricing:start[\s\S]*?<!-- pricing:end -->\r?\n/
   const old = /  <!-- Pricing \(EN, static\) -->\r?\n  <url>\r?\n    <loc>[^<]*\/pricing\/<\/loc>[\s\S]*?<\/url>\r?\n/
   if (re.test(xml)) xml = xml.replace(re, block)
   else if (old.test(xml)) xml = xml.replace(old, block)

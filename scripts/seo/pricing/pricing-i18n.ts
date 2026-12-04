@@ -271,7 +271,7 @@ const es: PricingCopy = {
   "htmlLang": "es",
   "meta": {
     "title": "Precios — IFC Viewer Online",
-    "description": "Todo lo que corre en tu navegador es gratis: visor IFC, Health Score, IDS y BCF. Los planes de pago (informe puntual, Pro, Proyecto, Organización y API) están en acceso anticipado."
+    "description": "Todo lo que corre en tu navegador es gratis: visor IFC, Health Score, IDS y BCF. Los planes de pago están en acceso anticipado."
   },
   "nav": {
     "validator": "Validador",
@@ -479,7 +479,7 @@ const de: PricingCopy = {
   "htmlLang": "de",
   "meta": {
     "title": "Preise — IFC Viewer Online",
-    "description": "Alles im Browser ist kostenlos: IFC-Viewer, Health Score, IDS, BCF. Die bezahlten Pläne – Einzelbericht, Pro, Projekt, Organisation und API – sind im Early Access."
+    "description": "Alles im Browser ist kostenlos: IFC-Viewer, Health Score, IDS, BCF. Die bezahlten Pläne (Pro, Projekt, Organisation, API) sind im Early Access."
   },
   "nav": {
     "validator": "Validator",
@@ -687,7 +687,7 @@ const fr: PricingCopy = {
   "htmlLang": "fr",
   "meta": {
     "title": "Tarifs — IFC Viewer Online",
-    "description": "Tout ce qui tourne dans votre navigateur est gratuit : visionneuse IFC, Health Score, IDS, BCF. Les offres payantes – rapport ponctuel, Pro, Projet, Organisation et API – sont en accès anticipé."
+    "description": "Tout ce qui tourne dans votre navigateur est gratuit : visionneuse IFC, Health Score, IDS, BCF. Les offres payantes sont en accès anticipé."
   },
   "nav": {
     "validator": "Validateur",
@@ -895,7 +895,7 @@ const pt: PricingCopy = {
   "htmlLang": "pt",
   "meta": {
     "title": "Preços — IFC Viewer Online",
-    "description": "Tudo o que roda no navegador é gratuito: visualizador IFC, Health Score, IDS, BCF. Os planos pagos – relatório avulso, Pro, Projeto, Organização e API – estão em acesso antecipado."
+    "description": "Tudo o que roda no navegador é gratuito: visualizador IFC, Health Score, IDS, BCF. Os planos pagos estão em acesso antecipado."
   },
   "nav": {
     "validator": "Validador",
@@ -1103,7 +1103,7 @@ const it: PricingCopy = {
   "htmlLang": "it",
   "meta": {
     "title": "Prezzi — IFC Viewer Online",
-    "description": "Tutto ciò che gira nel browser è gratis: visualizzatore IFC, Health Score, IDS, BCF. I piani a pagamento – report singolo, Pro, Progetto, Organizzazione e API – sono in accesso anticipato."
+    "description": "Tutto ciò che gira nel browser è gratis: visualizzatore IFC, Health Score, IDS, BCF. I piani a pagamento sono in accesso anticipato."
   },
   "nav": {
     "validator": "Validatore",
@@ -1311,7 +1311,7 @@ const ca: PricingCopy = {
   "htmlLang": "ca",
   "meta": {
     "title": "Preus — IFC Viewer Online",
-    "description": "Tot el que funciona al navegador és gratuït: visor IFC, Health Score, IDS i BCF. Els plans de pagament (informe puntual, Pro, Projecte, Organització i API) són en accés anticipat."
+    "description": "Tot el que funciona al navegador és gratuït: visor IFC, Health Score, IDS i BCF. Els plans de pagament són en accés anticipat."
   },
   "nav": {
     "validator": "Validador",
@@ -1935,7 +1935,7 @@ const th: PricingCopy = {
   "htmlLang": "th",
   "meta": {
     "title": "ราคา — IFC Viewer Online",
-    "description": "ทุกอย่างในเบราว์เซอร์ใช้ฟรี: โปรแกรมดู IFC, Health Score, IDS, BCF แผนแบบชำระเงิน ได้แก่ รายงานครั้งเดียว, Pro, โครงการ, องค์กร และ API อยู่ในช่วงทดลองใช้ก่อนเปิดตัว"
+    "description": "ทุกอย่างในเบราว์เซอร์ใช้ฟรี: โปรแกรมดู IFC, Health Score, IDS, BCF แผนแบบชำระเงินอยู่ในช่วงทดลองใช้ก่อนเปิดตัว"
   },
   "nav": {
     "validator": "ตัวตรวจสอบ",
