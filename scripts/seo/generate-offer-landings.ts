@@ -27,7 +27,8 @@ import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
-import { HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SITE, SLUGS, VIDEO, VIDEO_DIR, type Shot } from './offer-landings/pages'
+import { CALLOUTS, HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SAMPLE_MODEL, SITE, SLUGS, VIDEO, VIDEO_DIR, type Shot } from './offer-landings/pages'
+import { DETAILS } from './offer-landings/details'
 import type { Lang, Offer, OfferCopy } from './offer-landings/types'
 import { COPY } from './offer-landings/copy'
 import { DELIVERY_LINK_LABEL } from './delivery-demo'
@@ -91,8 +92,7 @@ function picture(s: Shot, alt: string, cap: string): string {
 
 const sec = (label: string, h2: string, body: string, extra = '') => `    <section class="section"${extra}>
       <div class="container">
-        <p class="label">${esc(label)}</p>
-        <h2>${esc(h2)}</h2>
+        ${label ? `<p class="label">${esc(label)}</p>\n        ` : ''}<h2>${esc(h2)}</h2>
         ${body}
       </div>
     </section>`
@@ -124,48 +124,115 @@ ${p.video.cues.map((c) => `            <li>${esc(c)}</li>`).join('\n')}
 }
 
 function stepsSection(o: Offer, l: Lang): string {
-  const p = page(o, l), ui = COPY[l].ui
+  const p = page(o, l), ui = COPY[l].ui, d = DETAILS[l]
   const tabs = p.steps.items.map((s, i) => `<button type="button" role="tab" id="st-${i}" aria-controls="sp-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><span>${esc(ui.step)} ${i + 1}</span>${esc(s.h)}</button>`).join('\n            ')
-  const panels = p.steps.items.map((s, i) => `<div role="tabpanel" id="sp-${i}" aria-labelledby="st-${i}"${i === 0 ? '' : ' hidden'}>
+  const panels = p.steps.items.map((s, i) => {
+    const pts = CALLOUTS[o][i], labels = d.callouts[o][i]
+    const marks = pts.map(([x, y], j) => `<span class="co" style="left:${x}%;top:${y}%" aria-hidden="true">${j + 1}</span>`).join('')
+    return `<div role="tabpanel" id="sp-${i}" aria-labelledby="st-${i}"${i === 0 ? '' : ' hidden'}>
             <p>${esc(s.p)}</p>
-            <img src="${stepSrc(o, i)}" width="1280" height="720" alt="${esc(s.alt)}" loading="lazy" decoding="async" />
-          </div>`).join('\n          ')
+            <div class="cap"><img src="${stepSrc(o, i)}" width="1280" height="720" alt="${esc(s.alt)}" loading="lazy" decoding="async" />${marks}</div>
+            <ol class="co-list">${labels.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+          </div>`
+  }).join('\n          ')
   return sec(p.steps.label, p.steps.h2, `<p class="sub">${esc(p.steps.sub)}</p>
+        <p class="sample">${esc(d.sample)}: <code>${SAMPLE_MODEL.file}</code> <span class="num">· ${SAMPLE_MODEL.size} · ${SAMPLE_MODEL.schema}</span></p>
         <div class="stepper" data-steps="${p.steps.items.length}">
           <div role="tablist" class="st-tabs">
             ${tabs}
           </div>
           ${panels}
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">${esc(ui.prev)}</button><button type="button" class="ghost" data-step="1">${esc(ui.next)}</button></div>
-          <p class="note">${esc(ui.sample)}</p>
         </div>`)
 }
 
+/** ROI defaults: an example, labelled as such in the copy. */
+export const ROI_DEFAULTS = { models: 20, hours: 1.5, returned: 40, rate: 45 } as const
+
 function roiSection(o: Offer, l: Lang): string {
-  const r = COPY[l].roi
-  const field = (id: string, label: string, value: number, min: number, max: number, step: number) =>
-    `<label>${esc(label)}<input type="number" inputmode="decimal" id="roi-${id}" value="${value}" min="${min}" max="${max}" step="${step}" /></label>`
+  const r = COPY[l].roi, d = DETAILS[l]
+  const pct = new Intl.NumberFormat(l, { style: 'percent' }).format(ROI_SAVED_SHARE)
+  const eur = new Intl.NumberFormat(l, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(PRICE.project)
+  const row = (id: keyof typeof ROI_DEFAULTS, label: string, min: number, max: number, step: number) =>
+    `<tr><th scope="row"><label for="roi-${id}">${esc(label)}</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-${id}" value="${ROI_DEFAULTS[id]}" min="${min}" max="${max}" step="${step}" /></td><td class="why">${esc(d.example)}</td></tr>`
   return sec(r.label, r.h2, `<p class="sub">${esc(r.sub)}</p>
         <form class="roi" id="roi" data-plan="${PRICE.project}" onsubmit="return false">
-          <div class="roi-in">
-            ${field('models', r.models, 20, 0, 2000, 1)}
-            ${field('hours', r.hours, 1.5, 0, 40, 0.25)}
-            ${field('returned', r.returned, 40, 0, 100, 5)}
-            ${field('rate', r.rate, 45, 0, 500, 1)}
-          </div>
-          <dl class="roi-out" aria-live="polite">
-            <div><dt>${esc(r.outHours)}</dt><dd id="roi-h">–</dd></div>
-            <div><dt>${esc(r.outMoney)}</dt><dd id="roi-m">–</dd></div>
-            <div><dt>${esc(r.outNet)}</dt><dd id="roi-n">–</dd></div>
-          </dl>
-          <p class="note">${esc(r.vsPlan.replace('{plan}', String(PRICE.project)))}</p>
+          <table class="sheet">
+            <tbody>
+            ${row('models', r.models, 0, 2000, 1)}
+            ${row('hours', r.hours, 0, 40, 0.25)}
+            ${row('returned', r.returned, 0, 100, 5)}
+            ${row('rate', r.rate, 0, 500, 1)}
+            <tr><th scope="row">${esc(d.saved)}</th><td class="num">${pct}</td><td class="why">${esc(d.assumption)}</td></tr>
+            </tbody>
+            <tbody class="out" aria-live="polite">
+            <tr><th scope="row">${esc(r.outHours)}</th><td class="num" id="roi-h">–</td><td class="why"></td></tr>
+            <tr><th scope="row">${esc(r.outMoney)}</th><td class="num" id="roi-m">–</td><td class="why"></td></tr>
+            <tr><th scope="row">${esc(d.plan)}</th><td class="num">−${eur}</td><td class="why">${esc(r.vsPlan.replace('{plan}', String(PRICE.project)))}</td></tr>
+            <tr class="total"><th scope="row">${esc(r.outNet)}</th><td class="num" id="roi-n">–</td><td class="why"></td></tr>
+            </tbody>
+          </table>
         </form>
-        <h3 class="mini">${esc(r.assumptionsH)}</h3>
-        <ul class="assume">
+        <ol class="src assume" aria-label="${esc(r.assumptionsH)}">
 ${r.assumptions.map((a) => `          <li>${esc(a)}</li>`).join('\n')}
-        </ul>
-        <p class="note">${esc(r.disclaimer)}</p>`)
+        </ol>
+        <p class="src">${esc(r.disclaimer)}</p>`)
 }
+
+/** What changes: the calculator defaults as one row of figures (delivery), or claim → figure (report). */
+function outcomesSection(o: Offer, l: Lang): string {
+  const p = page(o, l)
+  if (o === 'report') {
+    return sec(p.outcomes.label, p.outcomes.h2, `<dl class="claims">
+${p.outcomes.items.map((x) => `          <div><dt><strong>${esc(x.h)}.</strong> ${rich(x.p, l, o)}</dt><dd class="num">${esc(x.n)}</dd></div>`).join('\n')}
+        </dl>`)
+  }
+  const r = COPY[l].roi, d = DETAILS[l]
+  const nf = new Intl.NumberFormat(l, { maximumFractionDigits: 2 })
+  const pct = (x: number) => new Intl.NumberFormat(l, { style: 'percent' }).format(x)
+  const hours = ROI_DEFAULTS.models * ROI_DEFAULTS.hours * (1 + ROI_DEFAULTS.returned / 100) * ROI_SAVED_SHARE
+  const cells: [string, string][] = [
+    [r.models, nf.format(ROI_DEFAULTS.models)],
+    [r.hours, `${nf.format(ROI_DEFAULTS.hours)} h`],
+    [r.returned, pct(ROI_DEFAULTS.returned / 100)],
+    [d.saved, pct(ROI_SAVED_SHARE)],
+  ]
+  return sec(p.outcomes.label, p.outcomes.h2, `<dl class="figs">
+${cells.map(([k, v]) => `          <div><dt>${esc(k)}</dt><dd class="num">${v}</dd></div>`).join('\n')}
+          <div class="res"><dt>${esc(r.outHours)}</dt><dd class="num">${new Intl.NumberFormat(l, { maximumFractionDigits: 0 }).format(hours)} h</dd></div>
+        </dl>
+        <p class="src">${esc(r.assumptions[2])} ${esc(r.disclaimer)}</p>`)
+}
+
+/** Objections and FAQ as one list (delivery drops the FAQ entries about other pages and check counting). */
+export function faqItems(o: Offer, l: Lang): [string, string][] {
+  const p = page(o, l)
+  const faq = o === 'delivery' ? [p.faq[0], p.faq[3]] : p.faq
+  return [...p.objections.items, ...faq]
+}
+
+function faqSection(o: Offer, l: Lang): string {
+  const ui = COPY[l].ui
+  return sec(ui.faqLabel, ui.faqTitle, `<dl class="qa">
+${faqItems(o, l).map(([q, a]) => `          <div><dt>${esc(q)}</dt><dd>${rich(a, l, o)}</dd></div>`).join('\n')}
+        </dl>`)
+}
+
+const GITHUB = 'https://github.com/j03rul4nd/ifc-viewer-online'
+/** Trust as a key/value spec table; the values are the copy's own trust lines. */
+function trustSection(o: Offer, l: Lang): string {
+  const p = page(o, l), k = DETAILS[l].trust
+  const keys = o === 'delivery' ? [k.processing, k.hosting, k.dpa, k.account, k.standards] : [k.processing, k.storage, k.account, k.standards]
+  const rows: [string, string][] = p.trust.items.map((v, i) => [keys[i] ?? '', rich(v, l, o)])
+  rows.push([k.licence, `MIT · <a href="${GITHUB}" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a>`])
+  return sec('', p.trust.label, `<table class="spec">
+          <tbody>
+${rows.map(([a, b]) => `            <tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join('\n')}
+          </tbody>
+        </table>`)
+}
+
+const demoLabel = (o: Offer, l: Lang) => (o === 'delivery' && LIVE_DEMO ? DELIVERY_LINK_LABEL[l] : page(o, l).cta2)
 
 function captureSection(o: Offer, l: Lang): string {
   const p = page(o, l), ui = COPY[l].ui
@@ -183,46 +250,103 @@ function captureSection(o: Offer, l: Lang): string {
           <p class="msg" role="status"></p>
           <p class="form-note">${rich(ui.privacy, l, o)}</p>
         </form>
+        <p class="free"><a href="${demoHref(o, l)}" data-cta="${o}_bottom">${esc(demoLabel(o, l))} →</a></p>
       </div>
     </section>`
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
+// One radius for controls, one for media; hairlines instead of boxed cards.
+// Colours come only from the --lc-* theme tokens (light and dark).
 const CSS = `${CORE_CSS}
-    .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
-    .outcomes div { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; }
-    .outcomes strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--lc-text); }
-    .outcomes h3 { font-size: 16px; font-weight: 650; margin: 4px 0 8px; }
-    .outcomes p { font-size: 15px; color: var(--lc-text-2); }
+    :root { --r-ctl: 4px; --r-media: 6px; --hair: 1px solid var(--lc-line); }
+    .num { font-variant-numeric: tabular-nums; }
+    .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
+    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
+    table.facts tbody th, table.facts td { padding-left: 0; }
+    table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .proof .shot { margin-top: 40px; }
+    .price-line { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; padding-top: 12px; border-top: var(--hair); }
+    .price-line div { display: flex; gap: 10px; align-items: baseline; }
+    .price-line dt { font-size: 14px; color: var(--lc-text-3); }
+    .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
+    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
+    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+    .figs div + div { padding-left: 16px; border-left: var(--hair); }
+    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
+    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
+    .figs .res dd { color: var(--lc-accent-text); }
+    .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
+    .claims dt { font-size: 15px; color: var(--lc-text-2); }
+    .claims dt strong { color: var(--lc-text); font-weight: 650; }
+    .claims dd { font-size: 22px; font-weight: 650; text-align: right; color: var(--lc-text); }
     .video { margin: 0; }
-    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: var(--hair); background: var(--lc-panel); }
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-color: var(--lc-accent-text); }
+    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
+    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
+    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
+    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
+    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
+    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
     .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .stepper img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
-    .st-nav { display: flex; gap: 10px; margin-top: 12px; }
-    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: 1px solid var(--lc-line); border-radius: 8px; padding: 0 16px; min-height: 44px; cursor: pointer; }
-    .roi { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; display: grid; gap: 18px; }
-    .roi-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .roi label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
-    .roi input { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-canvas); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
-    .roi-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; border-top: 1px solid var(--lc-line); padding-top: 16px; }
-    .roi-out dt { font-size: 14px; color: var(--lc-text-2); }
-    .roi-out dd { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-    .roi .note { margin-top: 0; }
-    .mini { font-size: 16px; font-weight: 650; margin: 24px 0 8px; }
-    .assume, .trust { font-size: 15px; color: var(--lc-text-2); max-width: 760px; margin-left: 20px; display: grid; gap: 8px; }
-    .trust { margin-top: 24px; }
+    .cap { position: relative; }
+    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
+    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
+    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
+    .co-list li::before { content: counter(co); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
+    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
+    .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
+    .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
+    .sheet tbody:first-child tr:first-child th, .sheet tbody:first-child tr:first-child td { border-top: 0; }
+    .sheet th { font-weight: 500; color: var(--lc-text-2); width: auto; min-width: 0; }
+    .sheet td.num { width: 10rem; text-align: right; color: var(--lc-text); font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; white-space: nowrap; }
+    .sheet td.why { width: 32%; font-size: 13px; color: var(--lc-text-3); padding-left: 16px; }
+    .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 1px solid var(--lc-text-3); }
+    .sheet .total th { color: var(--lc-text); font-weight: 650; }
+    .sheet .total td.num { font-weight: 700; color: var(--lc-accent-text); }
+    .roi input { font: inherit; font-family: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; color: var(--lc-text); background: var(--lc-canvas); border: var(--hair); padding: 8px 10px; min-height: 40px; width: 100%; max-width: 8rem; }
+    .assume { margin: 18px 0 0 18px; display: grid; gap: 6px; }
+    .qa { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .qa div { padding: 16px 0; border-bottom: var(--hair); }
+    .qa dt { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
+    .qa dd { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .spec { max-width: 860px; margin-top: 20px; border-top: var(--hair); border-bottom: var(--hair); }
+    .spec th { width: 11rem; min-width: 0; padding-left: 0; font-weight: 500; color: var(--lc-text-3); }
+    .spec td { padding-left: 0; }
+    .capture .sub { margin-bottom: 20px; }
+    .free { margin-top: 28px; font-size: 15px; }
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
     .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .outcomes strong { font-size: 26px; } }
+    @media (max-width: 860px) {
+      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
+      .figs div:nth-child(-n+2) { border-top: 0; }
+      .figs .res { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
+    @media (max-width: 560px) {
+      .sheet, .sheet tbody, .sheet tr { display: block; }
+      .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
+      .sheet tbody:first-child tr:first-child { border-top: 0; }
+      .sheet .out tr:first-child { border-top: 1px solid var(--lc-text-3); }
+      .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
+      .sheet td.why { grid-column: 1 / -1; padding: 0; }
+      .sheet td.why:empty { display: none; }
+      .co { min-width: 18px; height: 18px; font-size: 11px; }
+      .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+      .claims dd { font-size: 18px; }
+      .spec th { width: 7.5rem; }
+    }
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
@@ -230,6 +354,10 @@ const CSS = `${CORE_CSS}
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
       table.facts tbody tr + tr { border-top: 1px solid var(--lc-line); }
+      .spec, .spec tbody, .spec tr, .spec th, .spec td { display: block; width: auto; }
+      .spec th { padding: 10px 0 2px; }
+      .spec td { padding: 0 0 10px; border-top: 0; }
+      .spec tr + tr th { border-top: var(--hair); }
     }
 `
 
@@ -311,7 +439,7 @@ export function renderRaw(o: Offer, l: Lang): string {
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: p.title, description: p.desc, inLanguage: l, isPartOf: { '@id': `${SITE}/` }, dateModified: LASTMOD },
       { '@type': 'VideoObject', name: p.video.title, description: plain(p.video.cues.join(' ')), thumbnailUrl: `${SITE}${posterSrc(o)}`, contentUrl: `${SITE}${videoSrc(o, 'webm')}`,
         uploadDate: LASTMOD, duration: `PT${VIDEO[o].duration}S`, inLanguage: l },
-      { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
+      { '@type': 'FAQPage', mainEntity: faqItems(o, l).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: ui.home, item: `${SITE}${app}` },
         { '@type': 'ListItem', position: 2, name: p.nav, item: canonical },
@@ -360,21 +488,24 @@ ${json(ld)}
   <main>
     <section class="hero">
       <div class="container">
-        <p class="badge">${esc(p.kicker)}</p>
+        <p class="eyebrow">${esc(p.kicker)}</p>
         <h1>${esc(p.h1[0])} <span>${esc(p.h1[1])}</span></h1>
         <p class="lead">${rich(p.lead, l, o)}</p>
         <div class="go">
           <a href="#early-access" class="btn" data-cta="${o}_hero">${esc(p.cta)}</a>
-          <a href="${demoHref(o, l)}" class="alt" data-cta="${o}_demo">${esc(o === 'delivery' && LIVE_DEMO ? DELIVERY_LINK_LABEL[l] : p.cta2)}</a>
+          <a href="${demoHref(o, l)}" class="alt" data-cta="${o}_demo">${esc(demoLabel(o, l))}</a>
         </div>
         <p class="note">${esc(p.note)}</p>
+        ${o === 'report' ? `<div class="proof">
         ${picture(hero, p.hero.alt, p.hero.cap)}
+        <dl class="price-line">
+${p.price.rows.slice(0, 2).map((r) => `          <div><dt>${esc(r[0])}</dt><dd class="num">${esc(r[1])}</dd></div>`).join('\n')}
+        </dl>
+        </div>` : picture(hero, p.hero.alt, p.hero.cap)}
       </div>
     </section>
 
-${sec(p.outcomes.label, p.outcomes.h2, `<div class="outcomes">
-${p.outcomes.items.map((x) => `          <div><strong>${esc(x.n)}</strong><h3>${esc(x.h)}</h3><p>${rich(x.p, l, o)}</p></div>`).join('\n')}
-        </div>`)}
+${outcomesSection(o, l)}
 
 ${sec(p.cost.label, p.cost.h2, p.cost.ps.map((x) => `<p class="prose">${rich(x, l, o)}</p>`).join('\n        '))}
 
@@ -389,19 +520,11 @@ ${p.price.rows.map((r) => `            <tr><th scope="row">${esc(r[0])}</th><td>
         </table></div>
         <p class="after">${rich(p.price.after, l, o)}</p>`)}
 
-${sec(p.objections.label, p.objections.h2, `<div class="faq">
-${p.objections.items.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l, o)}</p></div>`).join('\n')}
-        </div>`)}
+${faqSection(o, l)}
 
-${sec(p.trust.label, p.trust.h2, `<ul class="trust">
-${p.trust.items.map((x) => `          <li>${rich(x, l, o)}</li>`).join('\n')}
-        </ul>`)}
+${trustSection(o, l)}
 
 ${captureSection(o, l)}
-
-${sec(ui.faqLabel, ui.faqTitle, `<div class="faq">
-${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l, o)}</p></div>`).join('\n')}
-        </div>`)}
 
     <section class="section">
       <div class="container">
@@ -413,14 +536,6 @@ ${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l, o)}</p
           <li><a href="${validatorPath(l)}">${esc(linkLabel('validator', l))}</a></li>
           <li><a href="${ctaPricing(o, l)}" data-cta="${o}_pricing">${esc(ui.pricing)}</a></li>
         </ul>
-      </div>
-    </section>
-
-    <section class="bottom">
-      <div class="container">
-        <h2>${esc(p.bottom[0])}</h2>
-        <p>${esc(p.bottom[1])}</p>
-        <a href="#early-access" class="btn" data-cta="${o}_bottom">${esc(p.cta)}</a>
       </div>
     </section>
   </main>
@@ -444,7 +559,7 @@ ${OFFERS.map((x) => `        <a href="${pagePath(x, l)}">${esc(page(x, l).nav)}<
 /** Link texts for the related list: the first [text](key) of that key in the copy, else the nav names. */
 function linkLabel(key: 'contractors' | 'engineering' | 'validator', l: Lang): string {
   const all = JSON.stringify(COPY[l])
-  const m = new RegExp(`\\[([^\\]]+)\\]\\(${key}\\)`).exec(all)
+  const m = new RegExp(`\\[([^\\]\\["]+)\\]\\(${key}\\)`).exec(all)
   return m ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : key
 }
 

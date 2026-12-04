@@ -55,5 +55,27 @@ export const VIDEO: Record<Offer, Video> = {
   report: { id: 'report', duration: 63, cues: [[0, 20], [20, 26], [26, 32], [32, 43], [43, 49], [49, 63]] },
 }
 
+/** The model in every capture and video (scripts/video/record-offer-demos.mjs). */
+export const SAMPLE_MODEL = { file: 'Ifc2x3_Duplex_Architecture.ifc', size: '2.3 MB', schema: 'IFC2X3' } as const
+
+/**
+ * Numbered callouts on each step capture, as [x %, y %] of the 1280×720 frame,
+ * pointing at real UI elements. Labels per language in details.ts.
+ */
+export const CALLOUTS: Record<Offer, [[number, number], [number, number]][]> = {
+  delivery: [
+    [[36.6, 44.6], [53.8, 44.6]], // IDS file chip, "5 specs"
+    [[32.3, 60.4], [44, 60.4]], // score ring, "1 fail"
+    [[24, 76.8], [44, 81.2]], // failing rule row, GUID + missing property
+    [[81.3, 75.5], [80.5, 79.6]], // HTML, BCF in the export menu
+  ],
+  report: [
+    [[42.3, 3.2], [57, 57.6]], // Validate button, file chip with size
+    [[47.1, 3.2], [27.2, 77.6]], // score + issue count, top rule
+    [[27.9, 84.9], [95.9, 89.4]], // duplicate-name rule, "Fix all 4"
+    [[37.3, 49.6], [38.3, 61.4]], // Certificate tile, Delivery report tile
+  ],
+}
+
 /** [text](key) targets. */
 export const LINK_KEYS = ['viewer', 'validator', 'pricing', 'delivery', 'report', 'contractors', 'engineering', 'privacy'] as const

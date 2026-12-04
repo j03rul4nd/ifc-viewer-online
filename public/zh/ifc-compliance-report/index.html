@@ -66,6 +66,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "客户会认可吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "报告列出所依据的规则和 IDS，并带有文件指纹。任何持有链接的人都能验证。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "检查免费，为什么还要付费？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "您不必付费。免费证书足以应对许多交付；付费报告增加托管链接和 12 个月的记录。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我的模型会被保留吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "托管报告的文件仅处理一次，24 小时后删除。只保留报告。"
+          }
+        },
+        {
+          "@type": "Question",
           "name": "19 € 的报告现在可以使用吗？",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -193,40 +217,94 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
-    .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
-    .outcomes div { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; }
-    .outcomes strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--lc-text); }
-    .outcomes h3 { font-size: 16px; font-weight: 650; margin: 4px 0 8px; }
-    .outcomes p { font-size: 15px; color: var(--lc-text-2); }
+    :root { --r-ctl: 4px; --r-media: 6px; --hair: 1px solid var(--lc-line); }
+    .num { font-variant-numeric: tabular-nums; }
+    .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
+    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
+    table.facts tbody th, table.facts td { padding-left: 0; }
+    table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .proof .shot { margin-top: 40px; }
+    .price-line { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; padding-top: 12px; border-top: var(--hair); }
+    .price-line div { display: flex; gap: 10px; align-items: baseline; }
+    .price-line dt { font-size: 14px; color: var(--lc-text-3); }
+    .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
+    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
+    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+    .figs div + div { padding-left: 16px; border-left: var(--hair); }
+    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
+    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
+    .figs .res dd { color: var(--lc-accent-text); }
+    .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
+    .claims dt { font-size: 15px; color: var(--lc-text-2); }
+    .claims dt strong { color: var(--lc-text); font-weight: 650; }
+    .claims dd { font-size: 22px; font-weight: 650; text-align: right; color: var(--lc-text); }
     .video { margin: 0; }
-    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: var(--hair); background: var(--lc-panel); }
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-color: var(--lc-accent-text); }
+    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
+    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
+    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
+    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
+    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
+    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
     .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .stepper img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
-    .st-nav { display: flex; gap: 10px; margin-top: 12px; }
-    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: 1px solid var(--lc-line); border-radius: 8px; padding: 0 16px; min-height: 44px; cursor: pointer; }
-    .roi { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; display: grid; gap: 18px; }
-    .roi-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .roi label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
-    .roi input { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-canvas); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
-    .roi-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; border-top: 1px solid var(--lc-line); padding-top: 16px; }
-    .roi-out dt { font-size: 14px; color: var(--lc-text-2); }
-    .roi-out dd { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-    .roi .note { margin-top: 0; }
-    .mini { font-size: 16px; font-weight: 650; margin: 24px 0 8px; }
-    .assume, .trust { font-size: 15px; color: var(--lc-text-2); max-width: 760px; margin-left: 20px; display: grid; gap: 8px; }
-    .trust { margin-top: 24px; }
+    .cap { position: relative; }
+    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
+    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
+    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
+    .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
+    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
+    .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
+    .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
+    .sheet tbody:first-child tr:first-child th, .sheet tbody:first-child tr:first-child td { border-top: 0; }
+    .sheet th { font-weight: 500; color: var(--lc-text-2); width: auto; min-width: 0; }
+    .sheet td.num { width: 10rem; text-align: right; color: var(--lc-text); font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; white-space: nowrap; }
+    .sheet td.why { width: 32%; font-size: 13px; color: var(--lc-text-3); padding-left: 16px; }
+    .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 1px solid var(--lc-text-3); }
+    .sheet .total th { color: var(--lc-text); font-weight: 650; }
+    .sheet .total td.num { font-weight: 700; color: var(--lc-accent-text); }
+    .roi input { font: inherit; font-family: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; color: var(--lc-text); background: var(--lc-canvas); border: var(--hair); padding: 8px 10px; min-height: 40px; width: 100%; max-width: 8rem; }
+    .assume { margin: 18px 0 0 18px; display: grid; gap: 6px; }
+    .qa { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .qa div { padding: 16px 0; border-bottom: var(--hair); }
+    .qa dt { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
+    .qa dd { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .spec { max-width: 860px; margin-top: 20px; border-top: var(--hair); border-bottom: var(--hair); }
+    .spec th { width: 11rem; min-width: 0; padding-left: 0; font-weight: 500; color: var(--lc-text-3); }
+    .spec td { padding-left: 0; }
+    .capture .sub { margin-bottom: 20px; }
+    .free { margin-top: 28px; font-size: 15px; }
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
     .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .outcomes strong { font-size: 26px; } }
+    @media (max-width: 860px) {
+      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
+      .figs div:nth-child(-n+2) { border-top: 0; }
+      .figs .res { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
+    @media (max-width: 560px) {
+      .sheet, .sheet tbody, .sheet tr { display: block; }
+      .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
+      .sheet tbody:first-child tr:first-child { border-top: 0; }
+      .sheet .out tr:first-child { border-top: 1px solid var(--lc-text-3); }
+      .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
+      .sheet td.why { grid-column: 1 / -1; padding: 0; }
+      .sheet td.why:empty { display: none; }
+      .co { min-width: 18px; height: 18px; font-size: 13px; }
+      .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+      .claims dd { font-size: 18px; }
+      .spec th { width: 7.5rem; }
+    }
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
@@ -234,6 +312,10 @@
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
       table.facts tbody tr + tr { border-top: 1px solid var(--lc-line); }
+      .spec, .spec tbody, .spec tr, .spec th, .spec td { display: block; width: auto; }
+      .spec th { padding: 10px 0 2px; }
+      .spec td { padding: 0 0 10px; border-top: 0; }
+      .spec tr + tr th { border-top: var(--hair); }
     }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -298,7 +380,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container">
-        <p class="badge">面向交付 IFC 模型的工程师和 BIM 建模人员</p>
+        <p class="eyebrow">面向交付 IFC 模型的工程师和 BIM 建模人员</p>
         <h1>在客户说不合规之前，证明您的 IFC 模型合规。 <span>单个模型的可分享报告。无需订阅。</span></h1>
         <p class="lead">在浏览器中免费按基本规则和客户的 IDS 检查模型，无需上传。需要出示结果时，获取带验证链接的报告，附在交付中。</p>
         <div class="go">
@@ -306,6 +388,7 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/zh/ifc-validator-online/" class="alt" data-cta="report_demo">免费检查我的模型</a>
         </div>
         <p class="note">检查和可打印证书目前在查看器中免费提供。带验证链接的托管报告（每个模型 19 €，五个 69 €）处于抢先体验阶段：目前不收费。</p>
+        <div class="proof">
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="/images/home/ifc-validation-health-score-issues-in-3d-800.webp 800w, /images/home/ifc-validation-health-score-issues-in-3d-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
@@ -313,6 +396,11 @@ footer a:hover{color:var(--lc-text)!important}
           </picture>
           <figcaption>查看器中的验证：评分、问题和 3D 中的构件。</figcaption>
         </figure>
+        <dl class="price-line">
+          <div><dt>浏览器中检查</dt><dd class="num">0 €</dd></div>
+          <div><dt>单次报告</dt><dd class="num">每个模型 19 €</dd></div>
+        </dl>
+        </div>
       </div>
     </section>
 
@@ -320,11 +408,11 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">您能得到什么</p>
         <h2>首次交付即被接收</h2>
-        <div class="outcomes">
-          <div><strong>0 €</strong><h3>先了解情况</h3><p>完整检查在您的浏览器中免费运行。只有需要托管报告时才付费。</p></div>
-          <div><strong>1 个链接</strong><h3>客户可自行验证</h3><p>报告带有该文件的指纹，任何人都能确认它对应您发送的模型。</p></div>
-          <div><strong>19 €</strong><h3>按模型，而非按月</h3><p>适用于偶尔需要证明的交付。五份报告 69 €。</p></div>
-        </div>
+        <dl class="claims">
+          <div><dt><strong>先了解情况.</strong> 完整检查在您的浏览器中免费运行。只有需要托管报告时才付费。</dt><dd class="num">0 €</dd></div>
+          <div><dt><strong>客户可自行验证.</strong> 报告带有该文件的指纹，任何人都能确认它对应您发送的模型。</dt><dd class="num">1 个链接</dd></div>
+          <div><dt><strong>按模型，而非按月.</strong> 适用于偶尔需要证明的交付。五份报告 69 €。</dt><dd class="num">19 €</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -367,6 +455,7 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">体验流程</p>
         <h2>四个步骤，从文件到报告</h2>
         <p class="sub">逐步点击查看。每张图都是产品的真实截图。</p>
+        <p class="sample">示例模型: <code>Ifc2x3_Duplex_Architecture.ifc</code> <span class="num">· 2.3 MB · IFC2X3</span></p>
         <div class="stepper" data-steps="4">
           <div role="tablist" class="st-tabs">
             <button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0"><span>步骤 1</span>打开模型</button>
@@ -376,22 +465,25 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>将 IFC 拖入浏览器。不上传任何内容。</p>
-            <img src="/videos/offer/report-step-1.jpg" width="1280" height="720" alt="查看器中已加载的 IFC 模型" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-1.jpg" width="1280" height="720" alt="查看器中已加载的 IFC 模型" loading="lazy" decoding="async" /><span class="co" style="left:42.3%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:57%;top:57.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>验证</li><li>本地打开：2.3 MB</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>问题按规则分组，并给出 0 到 100 的评分。</p>
-            <img src="/videos/offer/report-step-2.jpg" width="1280" height="720" alt="验证后的 Health Score" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-2.jpg" width="1280" height="720" alt="验证后的 Health Score" loading="lazy" decoding="async" /><span class="co" style="left:47.1%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:27.2%;top:77.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>评分 79 · 168 个问题</li><li>首要规则：缺少类型，119 个构件</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>每个问题都显示构件及修复方法。</p>
-            <img src="/videos/offer/report-step-3.jpg" width="1280" height="720" alt="选中构件的问题详情" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-3.jpg" width="1280" height="720" alt="选中构件的问题详情" loading="lazy" decoding="async" /><span class="co" style="left:27.9%;top:84.9%" aria-hidden="true">1</span><span class="co" style="left:95.9%;top:89.4%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>规则：名称重复，4 个构件</li><li>可在浏览器中修复</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>免费打印证书，或获取带验证链接的托管报告。</p>
-            <img src="/videos/offer/report-step-4.jpg" width="1280" height="720" alt="带证书选项的导出对话框" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-4.jpg" width="1280" height="720" alt="带证书选项的导出对话框" loading="lazy" decoding="async" /><span class="co" style="left:37.3%;top:49.6%" aria-hidden="true">1</span><span class="co" style="left:38.3%;top:61.4%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>证书</li><li>交付报告（HTML）</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">上一步</button><button type="button" class="ghost" data-step="1">下一步</button></div>
-          <p class="note">产品真实截图，使用示例数据。</p>
         </div>
       </div>
     </section>
@@ -414,26 +506,31 @@ footer a:hover{color:var(--lc-text)!important}
 
     <section class="section">
       <div class="container">
-        <p class="label">常见疑虑</p>
-        <h2>购买报告前大家会问的问题</h2>
-        <div class="faq">
-          <div><h3>客户会认可吗？</h3><p>报告列出所依据的规则和 IDS，并带有文件指纹。任何持有链接的人都能验证。</p></div>
-          <div><h3>检查免费，为什么还要付费？</h3><p>您不必付费。免费证书足以应对许多交付；付费报告增加托管链接和 12 个月的记录。</p></div>
-          <div><h3>我的模型会被保留吗？</h3><p>托管报告的文件仅处理一次，24 小时后删除。只保留报告。</p></div>
-        </div>
+        <p class="label">常见问题</p>
+        <h2>采购方常问的问题</h2>
+        <dl class="qa">
+          <div><dt>客户会认可吗？</dt><dd>报告列出所依据的规则和 IDS，并带有文件指纹。任何持有链接的人都能验证。</dd></div>
+          <div><dt>检查免费，为什么还要付费？</dt><dd>您不必付费。免费证书足以应对许多交付；付费报告增加托管链接和 12 个月的记录。</dd></div>
+          <div><dt>我的模型会被保留吗？</dt><dd>托管报告的文件仅处理一次，24 小时后删除。只保留报告。</dd></div>
+          <div><dt>19 € 的报告现在可以使用吗？</dt><dd>处于抢先体验阶段，不收费。检查和可打印证书已可在<a href="/zh/ifc-validator-online/">验证器</a>中免费使用。</dd></div>
+          <div><dt>检查哪些规则？</dt><dd>验证器的 44 条基本质量规则，以及您加载的任何 IDS 文件，例如客户的文件。</dd></div>
+          <div><dt>我每月向多个客户交付。</dt><dd>那么 Pro 更合适；如果您也接收他人的模型，<a href="/zh/ifc-delivery-control/">IFC 交付管控</a>更适合。</dd></div>
+        </dl>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <p class="label">信任与隐私</p>
-        <h2>您的模型始终属于您</h2>
-        <ul class="trust">
-          <li>免费检查在本地运行：不上传 IFC 文件。</li>
-          <li>托管报告的原文件在欧盟境内处理，24 小时后删除。</li>
-          <li>检查无需账户；仅需邮箱接收报告链接。</li>
-          <li>buildingSMART 的 IDS 1.0，与客户使用的格式相同。</li>
-        </ul>
+        <h2>信任与隐私</h2>
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">处理</th><td>免费检查在本地运行：不上传 IFC 文件。</td></tr>
+            <tr><th scope="row">存储</th><td>托管报告的原文件在欧盟境内处理，24 小时后删除。</td></tr>
+            <tr><th scope="row">账户</th><td>检查无需账户；仅需邮箱接收报告链接。</td></tr>
+            <tr><th scope="row">标准</th><td>buildingSMART 的 IDS 1.0，与客户使用的格式相同。</td></tr>
+            <tr><th scope="row">许可证</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -451,18 +548,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">您的邮箱仅用于回复此事。除非您要求，不会发送通讯。<a href="/privacy/">隐私政策</a>。</p>
         </form>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <p class="label">常见问题</p>
-        <h2>采购方常问的问题</h2>
-        <div class="faq">
-          <div><h3>19 € 的报告现在可以使用吗？</h3><p>处于抢先体验阶段，不收费。检查和可打印证书已可在<a href="/zh/ifc-validator-online/">验证器</a>中免费使用。</p></div>
-          <div><h3>检查哪些规则？</h3><p>验证器的 44 条基本质量规则，以及您加载的任何 IDS 文件，例如客户的文件。</p></div>
-          <div><h3>我每月向多个客户交付。</h3><p>那么 Pro 更合适；如果您也接收他人的模型，<a href="/zh/ifc-delivery-control/">IFC 交付管控</a>更适合。</p></div>
-        </div>
+        <p class="free"><a href="/zh/ifc-validator-online/" data-cta="report_bottom">免费检查我的模型 →</a></p>
       </div>
     </section>
 
@@ -471,19 +557,11 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">相关内容</p>
         <ul class="related">
           <li><a href="/zh/ifc-delivery-control/">IFC 交付管控</a></li>
-          <li><a href="/zh/for-contractors/">&quot;这与总包页面有什么不同？&quot;,&quot;[总包页面</a></li>
+          <li><a href="/zh/for-contractors/">总包页面</a></li>
           <li><a href="/zh/for-engineering/">engineering</a></li>
-          <li><a href="/zh/ifc-validator-online/">[&quot;交付管控现在可以使用吗？&quot;,&quot;检查本身可以：在[免费验证器</a></li>
+          <li><a href="/zh/ifc-validator-online/">免费验证器</a></li>
           <li><a href="/zh/pricing/?role=solo" data-cta="report_pricing">价格</a></li>
         </ul>
-      </div>
-    </section>
-
-    <section class="bottom">
-      <div class="container">
-        <h2>带着证据交付</h2>
-        <p>现在免费检查。需要证明时再申请托管报告。</p>
-        <a href="#early-access" class="btn" data-cta="report_bottom">申请抢先体验</a>
       </div>
     </section>
   </main>

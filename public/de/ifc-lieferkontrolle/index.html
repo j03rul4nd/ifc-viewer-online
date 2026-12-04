@@ -66,26 +66,42 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "Wir haben schon ein Desktop-Prüfwerkzeug.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Behalten Sie es für die Koordination. Hier verlagert sich die erste Prüfung zum Lieferanten, bevor das Modell bei Ihnen ankommt, und der Lieferant braucht keine Lizenz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Unsere Nachunternehmer nutzen kein weiteres Werkzeug.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Es gibt nichts zu installieren und kein Konto anzulegen: Sie öffnen einen Link und ziehen ihre Datei in den Browser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wir haben keine IDS-Datei.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Starten Sie mit einer Vorlage je Gewerk und passen Sie sie im Pilot gemeinsam mit uns an."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wohin gehen unsere Modelle?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die Prüfung läuft im Browser des Lieferanten; das Modell wird dafür nicht hochgeladen. Gespeichert werden nur das Ergebnis und der Liefernachweis, in der EU."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Ist die Lieferkontrolle heute verfügbar?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Die Prüfung selbst ja: Laden Sie ein IFC und eine IDS-Datei in den kostenlosen Validator. Projektlink, Historie und geteilte Berichte sind im Early Access mit fünf Pilotprojekten."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Was unterscheidet diese Seite von der Seite für Bauunternehmen?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Die Seite für Bauunternehmen erklärt den gesamten Arbeitsbereich für alle, die Modelle erhalten. Diese Seite behandelt die Lieferprüfung und ihren Preis."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Was zählt als Prüfung?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Ein Modell, das gegen die Projektanforderungen geprüft und in der Historie erfasst wird. Prüfungen der Lieferanten vor dem Versand sind enthalten."
           }
         },
         {
@@ -201,40 +217,94 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
-    .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
-    .outcomes div { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; }
-    .outcomes strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--lc-text); }
-    .outcomes h3 { font-size: 16px; font-weight: 650; margin: 4px 0 8px; }
-    .outcomes p { font-size: 15px; color: var(--lc-text-2); }
+    :root { --r-ctl: 4px; --r-media: 6px; --hair: 1px solid var(--lc-line); }
+    .num { font-variant-numeric: tabular-nums; }
+    .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
+    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
+    table.facts tbody th, table.facts td { padding-left: 0; }
+    table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .proof .shot { margin-top: 40px; }
+    .price-line { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; padding-top: 12px; border-top: var(--hair); }
+    .price-line div { display: flex; gap: 10px; align-items: baseline; }
+    .price-line dt { font-size: 14px; color: var(--lc-text-3); }
+    .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
+    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
+    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+    .figs div + div { padding-left: 16px; border-left: var(--hair); }
+    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
+    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
+    .figs .res dd { color: var(--lc-accent-text); }
+    .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
+    .claims dt { font-size: 15px; color: var(--lc-text-2); }
+    .claims dt strong { color: var(--lc-text); font-weight: 650; }
+    .claims dd { font-size: 22px; font-weight: 650; text-align: right; color: var(--lc-text); }
     .video { margin: 0; }
-    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: var(--hair); background: var(--lc-panel); }
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-color: var(--lc-accent-text); }
+    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
+    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
+    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
+    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
+    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
+    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
     .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .stepper img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
-    .st-nav { display: flex; gap: 10px; margin-top: 12px; }
-    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: 1px solid var(--lc-line); border-radius: 8px; padding: 0 16px; min-height: 44px; cursor: pointer; }
-    .roi { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; display: grid; gap: 18px; }
-    .roi-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .roi label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
-    .roi input { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-canvas); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
-    .roi-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; border-top: 1px solid var(--lc-line); padding-top: 16px; }
-    .roi-out dt { font-size: 14px; color: var(--lc-text-2); }
-    .roi-out dd { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-    .roi .note { margin-top: 0; }
-    .mini { font-size: 16px; font-weight: 650; margin: 24px 0 8px; }
-    .assume, .trust { font-size: 15px; color: var(--lc-text-2); max-width: 760px; margin-left: 20px; display: grid; gap: 8px; }
-    .trust { margin-top: 24px; }
+    .cap { position: relative; }
+    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
+    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
+    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
+    .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
+    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
+    .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
+    .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
+    .sheet tbody:first-child tr:first-child th, .sheet tbody:first-child tr:first-child td { border-top: 0; }
+    .sheet th { font-weight: 500; color: var(--lc-text-2); width: auto; min-width: 0; }
+    .sheet td.num { width: 10rem; text-align: right; color: var(--lc-text); font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; white-space: nowrap; }
+    .sheet td.why { width: 32%; font-size: 13px; color: var(--lc-text-3); padding-left: 16px; }
+    .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 1px solid var(--lc-text-3); }
+    .sheet .total th { color: var(--lc-text); font-weight: 650; }
+    .sheet .total td.num { font-weight: 700; color: var(--lc-accent-text); }
+    .roi input { font: inherit; font-family: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; color: var(--lc-text); background: var(--lc-canvas); border: var(--hair); padding: 8px 10px; min-height: 40px; width: 100%; max-width: 8rem; }
+    .assume { margin: 18px 0 0 18px; display: grid; gap: 6px; }
+    .qa { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .qa div { padding: 16px 0; border-bottom: var(--hair); }
+    .qa dt { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
+    .qa dd { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .spec { max-width: 860px; margin-top: 20px; border-top: var(--hair); border-bottom: var(--hair); }
+    .spec th { width: 11rem; min-width: 0; padding-left: 0; font-weight: 500; color: var(--lc-text-3); }
+    .spec td { padding-left: 0; }
+    .capture .sub { margin-bottom: 20px; }
+    .free { margin-top: 28px; font-size: 15px; }
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
     .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .outcomes strong { font-size: 26px; } }
+    @media (max-width: 860px) {
+      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
+      .figs div:nth-child(-n+2) { border-top: 0; }
+      .figs .res { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
+    @media (max-width: 560px) {
+      .sheet, .sheet tbody, .sheet tr { display: block; }
+      .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
+      .sheet tbody:first-child tr:first-child { border-top: 0; }
+      .sheet .out tr:first-child { border-top: 1px solid var(--lc-text-3); }
+      .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
+      .sheet td.why { grid-column: 1 / -1; padding: 0; }
+      .sheet td.why:empty { display: none; }
+      .co { min-width: 18px; height: 18px; font-size: 13px; }
+      .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+      .claims dd { font-size: 18px; }
+      .spec th { width: 7.5rem; }
+    }
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
@@ -242,6 +312,10 @@
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
       table.facts tbody tr + tr { border-top: 1px solid var(--lc-line); }
+      .spec, .spec tbody, .spec tr, .spec th, .spec td { display: block; width: auto; }
+      .spec th { padding: 10px 0 2px; }
+      .spec td { padding: 0 0 10px; border-top: 0; }
+      .spec tr + tr th { border-top: var(--hair); }
     }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -306,7 +380,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container">
-        <p class="badge">Für Bauunternehmen und BIM-Manager, die IFC-Modelle erhalten</p>
+        <p class="eyebrow">Für Bauunternehmen und BIM-Manager, die IFC-Modelle erhalten</p>
         <h1>Nehmen Sie keine IFC-Modelle mehr an, die Ihre Anforderungen verfehlen. <span>Lieferanten prüfen vor dem Versand. Sie erhalten einen Bericht, keine Überraschung.</span></h1>
         <p class="lead">Veröffentlichen Sie die Projektanforderungen einmal als Link. Jeder Nachunternehmer prüft sein Modell im Browser dagegen, kostenlos und ohne Upload. Sie erhalten das Ergebnis mit jeder Lieferung und eine Historie, die Sie im Streitfall vorlegen können.</p>
         <div class="go">
@@ -328,11 +402,14 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">Was sich ändert</p>
         <h2>Weniger Prüfung, weniger Runden, ein belastbarer Nachweis</h2>
-        <div class="outcomes">
-          <div><strong>~22 h/Monat</strong><h3>Prüfzeit, die Sie zurückgewinnen</h3><p>Schätzung für 20 Modelle im Monat à 1,5 h mit 40 % Rücklauf. Nutzen Sie den Rechner unten mit Ihren eigenen Zahlen.</p></div>
-          <div><strong>1 Runde</strong><h3>Statt zwei oder drei</h3><p>Lieferanten sehen vor dem Versand, was fehlschlägt. Das Modell, das bei Ihnen ankommt, hat Ihre Regeln bereits bestanden.</p></div>
-          <div><strong>100 %</strong><h3>Der Lieferungen dokumentiert</h3><p>Wer was wann mit welchem Ergebnis geliefert hat. Nützlich, wenn Monate später eine Verzögerung oder ein Nachtrag auf den Tisch kommt.</p></div>
-        </div>
+        <dl class="figs">
+          <div><dt>Erhaltene IFC-Modelle pro Monat</dt><dd class="num">20</dd></div>
+          <div><dt>Stunden für die manuelle Prüfung eines Modells</dt><dd class="num">1,5 h</dd></div>
+          <div><dt>Anteil, der zur Nachbesserung zurückgeht (%)</dt><dd class="num">40 %</dd></div>
+          <div><dt>Anteil der eingesparten Prüfzeit</dt><dd class="num">75 %</dd></div>
+          <div class="res"><dt>Prüfstunden, die Sie monatlich zurückgewinnen könnten</dt><dd class="num">32 h</dd></div>
+        </dl>
+        <p class="src">Die Standardwerte (20 Modelle, 1,5 h, 40 %, 45 €/h) sind ein Beispiel, kein Kundendurchschnitt. Nur eine Schätzung. Rechnen Sie mit Ihren eigenen Zahlen und fragen Sie nach dem Pilot, um es an einem echten Projekt zu messen.</p>
       </div>
     </section>
 
@@ -375,6 +452,7 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">Ablauf testen</p>
         <h2>Vier Schritte von den Anforderungen zur angenommenen Lieferung</h2>
         <p class="sub">Klicken Sie sich durch die Schritte. Jedes Bild ist eine echte Aufnahme des Produkts.</p>
+        <p class="sample">Beispielmodell: <code>Ifc2x3_Duplex_Architecture.ifc</code> <span class="num">· 2.3 MB · IFC2X3</span></p>
         <div class="stepper" data-steps="4">
           <div role="tablist" class="st-tabs">
             <button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0"><span>Schritt 1</span>Anforderungen laden</button>
@@ -384,22 +462,25 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>Ihre IDS-Datei oder eine Vorlage je Gewerk wird zu den Projektregeln.</p>
-            <img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="Modell und IDS-Anforderungen im Viewer geladen" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="Modell und IDS-Anforderungen im Viewer geladen" loading="lazy" decoding="async" /><span class="co" style="left:36.6%;top:44.6%" aria-hidden="true">1</span><span class="co" style="left:53.8%;top:44.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>IDS-Datei geladen</li><li>5 Anforderungen (Specs)</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>Der Nachunternehmer öffnet den Link und sieht vor dem Versand, welche Anforderungen fehlschlagen.</p>
-            <img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="IDS-Prüfergebnis mit nicht erfüllten Anforderungen" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="IDS-Prüfergebnis mit nicht erfüllten Anforderungen" loading="lazy" decoding="async" /><span class="co" style="left:32.3%;top:60.4%" aria-hidden="true">1</span><span class="co" style="left:44%;top:60.4%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>Score 65 / 100</li><li>1 Anforderung nicht erfüllt</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>Jede nicht erfüllte Anforderung zeigt auf die Elemente in 3D und das fehlende Merkmal.</p>
-            <img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="Fehlerhafte Elemente im 3D-Modell hervorgehoben" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="Fehlerhafte Elemente im 3D-Modell hervorgehoben" loading="lazy" decoding="async" /><span class="co" style="left:24%;top:76.8%" aria-hidden="true">1</span><span class="co" style="left:44%;top:81.2%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>Fehlende Regel: 0 von 57 Wänden</li><li>Element, GUID und fehlendes Pset_WallCommon.FireRating</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>Die Lieferung kommt mit ihrem Ergebnis, bereit zum Annehmen, Zurückschicken oder Weiterleiten als BCF.</p>
-            <img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="Exportdialog mit Bericht- und BCF-Optionen" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="Exportdialog mit Bericht- und BCF-Optionen" loading="lazy" decoding="async" /><span class="co" style="left:81.3%;top:75.5%" aria-hidden="true">1</span><span class="co" style="left:80.5%;top:79.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>HTML-Bericht</li><li>BCF für BIMcollab / Solibri</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">Zurück</button><button type="button" class="ghost" data-step="1">Weiter</button></div>
-          <p class="note">Echte Aufnahme des Produkts mit Beispieldaten.</p>
         </div>
       </div>
     </section>
@@ -410,26 +491,28 @@ footer a:hover{color:var(--lc-text)!important}
         <h2>Was die manuelle Prüfung Sie heute kostet</h2>
         <p class="sub">Passen Sie die Werte an Ihre Projekte an. Das Ergebnis ist eine Schätzung mit Ihren Daten, kein Versprechen.</p>
         <form class="roi" id="roi" data-plan="149" onsubmit="return false">
-          <div class="roi-in">
-            <label>Erhaltene IFC-Modelle pro Monat<input type="number" inputmode="decimal" id="roi-models" value="20" min="0" max="2000" step="1" /></label>
-            <label>Stunden für die manuelle Prüfung eines Modells<input type="number" inputmode="decimal" id="roi-hours" value="1.5" min="0" max="40" step="0.25" /></label>
-            <label>Anteil, der zur Nachbesserung zurückgeht (%)<input type="number" inputmode="decimal" id="roi-returned" value="40" min="0" max="100" step="5" /></label>
-            <label>Kosten einer Stunde (€)<input type="number" inputmode="decimal" id="roi-rate" value="45" min="0" max="500" step="1" /></label>
-          </div>
-          <dl class="roi-out" aria-live="polite">
-            <div><dt>Prüfstunden, die Sie monatlich zurückgewinnen könnten</dt><dd id="roi-h">–</dd></div>
-            <div><dt>Was diese Stunden kosten</dt><dd id="roi-m">–</dd></div>
-            <div><dt>Nach Abzug des Project-Plans</dt><dd id="roi-n">–</dd></div>
-          </dl>
-          <p class="note">Project-Plan: 149 € pro Monat und aktivem Projekt.</p>
+          <table class="sheet">
+            <tbody>
+            <tr><th scope="row"><label for="roi-models">Erhaltene IFC-Modelle pro Monat</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-models" value="20" min="0" max="2000" step="1" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row"><label for="roi-hours">Stunden für die manuelle Prüfung eines Modells</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-hours" value="1.5" min="0" max="40" step="0.25" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row"><label for="roi-returned">Anteil, der zur Nachbesserung zurückgeht (%)</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-returned" value="40" min="0" max="100" step="5" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row"><label for="roi-rate">Kosten einer Stunde (€)</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-rate" value="45" min="0" max="500" step="1" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row">Anteil der eingesparten Prüfzeit</th><td class="num">75 %</td><td class="why">unsere Annahme</td></tr>
+            </tbody>
+            <tbody class="out" aria-live="polite">
+            <tr><th scope="row">Prüfstunden, die Sie monatlich zurückgewinnen könnten</th><td class="num" id="roi-h">–</td><td class="why"></td></tr>
+            <tr><th scope="row">Was diese Stunden kosten</th><td class="num" id="roi-m">–</td><td class="why"></td></tr>
+            <tr><th scope="row">Projekt-Tarif</th><td class="num">−149 €</td><td class="why">Project-Plan: 149 € pro Monat und aktivem Projekt.</td></tr>
+            <tr class="total"><th scope="row">Nach Abzug des Project-Plans</th><td class="num" id="roi-n">–</td><td class="why"></td></tr>
+            </tbody>
+          </table>
         </form>
-        <h3 class="mini">Annahmen hinter der Schätzung</h3>
-        <ul class="assume">
+        <ol class="src assume" aria-label="Annahmen hinter der Schätzung">
           <li>Jedes zurückgeschickte Modell wird erneut vollständig geprüft, eine Runde kostet also so viel wie die erste Prüfung.</li>
           <li>Wenn Lieferanten vor dem Versand gegen Ihre Anforderungen prüfen, entfallen etwa 75 % Ihrer Prüfzeit; Bericht und Modell sehen Sie weiterhin durch. Dieser Anteil ist unsere Annahme, kein Messergebnis.</li>
           <li>Die Standardwerte (20 Modelle, 1,5 h, 40 %, 45 €/h) sind ein Beispiel, kein Kundendurchschnitt.</li>
-        </ul>
-        <p class="note">Nur eine Schätzung. Rechnen Sie mit Ihren eigenen Zahlen und fragen Sie nach dem Pilot, um es an einem echten Projekt zu messen.</p>
+        </ol>
+        <p class="src">Nur eine Schätzung. Rechnen Sie mit Ihren eigenen Zahlen und fragen Sie nach dem Pilot, um es an einem echten Projekt zu messen.</p>
       </div>
     </section>
 
@@ -450,28 +533,32 @@ footer a:hover{color:var(--lc-text)!important}
 
     <section class="section">
       <div class="container">
-        <p class="label">Einwände</p>
-        <h2>Was vor einem Pilot gefragt wird</h2>
-        <div class="faq">
-          <div><h3>Wir haben schon ein Desktop-Prüfwerkzeug.</h3><p>Behalten Sie es für die Koordination. Hier verlagert sich die erste Prüfung zum Lieferanten, bevor das Modell bei Ihnen ankommt, und der Lieferant braucht keine Lizenz.</p></div>
-          <div><h3>Unsere Nachunternehmer nutzen kein weiteres Werkzeug.</h3><p>Es gibt nichts zu installieren und kein Konto anzulegen: Sie öffnen einen Link und ziehen ihre Datei in den Browser.</p></div>
-          <div><h3>Wir haben keine IDS-Datei.</h3><p>Starten Sie mit einer Vorlage je Gewerk und passen Sie sie im Pilot gemeinsam mit uns an.</p></div>
-          <div><h3>Wohin gehen unsere Modelle?</h3><p>Die Prüfung läuft im Browser des Lieferanten; das Modell wird dafür nicht hochgeladen. Gespeichert werden nur das Ergebnis und der Liefernachweis, in der EU.</p></div>
-        </div>
+        <p class="label">FAQ</p>
+        <h2>Was Käufer fragen</h2>
+        <dl class="qa">
+          <div><dt>Wir haben schon ein Desktop-Prüfwerkzeug.</dt><dd>Behalten Sie es für die Koordination. Hier verlagert sich die erste Prüfung zum Lieferanten, bevor das Modell bei Ihnen ankommt, und der Lieferant braucht keine Lizenz.</dd></div>
+          <div><dt>Unsere Nachunternehmer nutzen kein weiteres Werkzeug.</dt><dd>Es gibt nichts zu installieren und kein Konto anzulegen: Sie öffnen einen Link und ziehen ihre Datei in den Browser.</dd></div>
+          <div><dt>Wir haben keine IDS-Datei.</dt><dd>Starten Sie mit einer Vorlage je Gewerk und passen Sie sie im Pilot gemeinsam mit uns an.</dd></div>
+          <div><dt>Wohin gehen unsere Modelle?</dt><dd>Die Prüfung läuft im Browser des Lieferanten; das Modell wird dafür nicht hochgeladen. Gespeichert werden nur das Ergebnis und der Liefernachweis, in der EU.</dd></div>
+          <div><dt>Ist die Lieferkontrolle heute verfügbar?</dt><dd>Die Prüfung selbst ja: Laden Sie ein IFC und eine IDS-Datei in den <a href="/de/ifc-validator-online/">kostenlosen Validator</a>. Projektlink, Historie und geteilte Berichte sind im Early Access mit fünf Pilotprojekten.</dd></div>
+          <div><dt>Können wir es an unserem eigenen Projekt testen?</dt><dd>Ja, das ist der Pilot: ein Projekt, zwei Plätze und 50 Prüfungen für 14 Tage, ohne Karte.</dd></div>
+        </dl>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <p class="label">Vertrauen und Datenschutz</p>
-        <h2>So gebaut, dass Ihre Modelle bleiben, wo sie sind</h2>
-        <ul class="trust">
-          <li>Prüfungen laufen lokal im Browser: Die IFC-Datei wird dafür nicht hochgeladen.</li>
-          <li>Hosting in der EU und DSGVO-konforme Analyse ohne Cookies.</li>
-          <li>Auftragsverarbeitungsvertrag für Pilotprojekte auf Anfrage.</li>
-          <li>Keine Karte für den Pilot; Sie können jederzeit aussteigen und Ihre Historie 30 Tage behalten.</li>
-          <li>IDS 1.0 und BCF, offene Standards von buildingSMART, also kein Lock-in.</li>
-        </ul>
+        <h2>Vertrauen und Datenschutz</h2>
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Verarbeitung</th><td>Prüfungen laufen lokal im Browser: Die IFC-Datei wird dafür nicht hochgeladen.</td></tr>
+            <tr><th scope="row">Hosting</th><td>Hosting in der EU und DSGVO-konforme Analyse ohne Cookies.</td></tr>
+            <tr><th scope="row">Vertrag</th><td>Auftragsverarbeitungsvertrag für Pilotprojekte auf Anfrage.</td></tr>
+            <tr><th scope="row">Konto</th><td>Keine Karte für den Pilot; Sie können jederzeit aussteigen und Ihre Historie 30 Tage behalten.</td></tr>
+            <tr><th scope="row">Standards</th><td>IDS 1.0 und BCF, offene Standards von buildingSMART, also kein Lock-in.</td></tr>
+            <tr><th scope="row">Lizenz</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -489,19 +576,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">Wir nutzen Ihre E-Mail nur für die Antwort hierauf. Kein Newsletter, außer Sie wünschen ihn. <a href="/privacy/">Datenschutz</a>.</p>
         </form>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <p class="label">FAQ</p>
-        <h2>Was Käufer fragen</h2>
-        <div class="faq">
-          <div><h3>Ist die Lieferkontrolle heute verfügbar?</h3><p>Die Prüfung selbst ja: Laden Sie ein IFC und eine IDS-Datei in den <a href="/de/ifc-validator-online/">kostenlosen Validator</a>. Projektlink, Historie und geteilte Berichte sind im Early Access mit fünf Pilotprojekten.</p></div>
-          <div><h3>Was unterscheidet diese Seite von der Seite für Bauunternehmen?</h3><p>Die <a href="/de/fuer-bauunternehmen/">Seite für Bauunternehmen</a> erklärt den gesamten Arbeitsbereich für alle, die Modelle erhalten. Diese Seite behandelt die Lieferprüfung und ihren Preis.</p></div>
-          <div><h3>Was zählt als Prüfung?</h3><p>Ein Modell, das gegen die Projektanforderungen geprüft und in der Historie erfasst wird. Prüfungen der Lieferanten vor dem Versand sind enthalten.</p></div>
-          <div><h3>Können wir es an unserem eigenen Projekt testen?</h3><p>Ja, das ist der Pilot: ein Projekt, zwei Plätze und 50 Prüfungen für 14 Tage, ohne Karte.</p></div>
-        </div>
+        <p class="free"><a href="/delivery/?demo=1" data-cta="delivery_bottom">Demo der IFC-Lieferkontrolle (auf Englisch) →</a></p>
       </div>
     </section>
 
@@ -510,19 +585,11 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">Verwandte Seiten</p>
         <ul class="related">
           <li><a href="/de/ifc-pruefbericht/">IFC-Konformitätsbericht</a></li>
-          <li><a href="/de/fuer-bauunternehmen/">&quot;Was unterscheidet diese Seite von der Seite für Bauunternehmen?&quot;,&quot;Die [Seite für Bauunternehmen</a></li>
+          <li><a href="/de/fuer-bauunternehmen/">Seite für Bauunternehmen</a></li>
           <li><a href="/de/fuer-ingenieurbueros/">engineering</a></li>
-          <li><a href="/de/ifc-validator-online/">[&quot;Ist die Lieferkontrolle heute verfügbar?&quot;,&quot;Die Prüfung selbst ja: Laden Sie ein IFC und eine IDS-Datei in den [kostenlosen Validator</a></li>
+          <li><a href="/de/ifc-validator-online/">Kostenlosen Validator</a></li>
           <li><a href="/de/preise/?role=receive" data-cta="delivery_pricing">Preise</a></li>
         </ul>
-      </div>
-    </section>
-
-    <section class="bottom">
-      <div class="container">
-        <h2>Modelle erhalten, die bereits konform sind</h2>
-        <p>Fünf Pilotprojekte, kostenlos während der Pilotphase.</p>
-        <a href="#early-access" class="btn" data-cta="delivery_bottom">Early Access anfragen (5 Pilotplätze)</a>
       </div>
     </section>
   </main>

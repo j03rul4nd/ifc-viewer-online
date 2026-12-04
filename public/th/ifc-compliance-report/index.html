@@ -66,6 +66,30 @@
       "mainEntity": [
         {
           "@type": "Question",
+          "name": "ลูกค้าจะยอมรับไหม",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "รายงานระบุกฎและ IDS ที่ใช้ตรวจ และมีลายนิ้วมือของไฟล์ ทุกคนที่มีลิงก์ยืนยันได้"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ทำไมต้องจ่ายถ้าการตรวจฟรี",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ไม่จำเป็นต้องจ่าย ใบรับรองฟรีเพียงพอสำหรับการส่งมอบหลายครั้ง รายงานแบบเสียเงินเพิ่มลิงก์แบบโฮสต์และบันทึก 12 เดือน"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "โมเดลของฉันถูกเก็บไว้ไหม",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "สำหรับรายงานแบบโฮสต์ ไฟล์ถูกประมวลผลครั้งเดียวและลบภายใน 24 ชั่วโมง เก็บไว้เฉพาะรายงาน"
+          }
+        },
+        {
+          "@type": "Question",
           "name": "รายงาน 19 € ใช้ได้แล้วหรือยัง",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -193,40 +217,94 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
-    .outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
-    .outcomes div { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; }
-    .outcomes strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--lc-text); }
-    .outcomes h3 { font-size: 16px; font-weight: 650; margin: 4px 0 8px; }
-    .outcomes p { font-size: 15px; color: var(--lc-text-2); }
+    :root { --r-ctl: 4px; --r-media: 6px; --hair: 1px solid var(--lc-line); }
+    .num { font-variant-numeric: tabular-nums; }
+    .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
+    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
+    table.facts tbody th, table.facts td { padding-left: 0; }
+    table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .proof .shot { margin-top: 40px; }
+    .price-line { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; padding-top: 12px; border-top: var(--hair); }
+    .price-line div { display: flex; gap: 10px; align-items: baseline; }
+    .price-line dt { font-size: 14px; color: var(--lc-text-3); }
+    .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
+    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
+    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+    .figs div + div { padding-left: 16px; border-left: var(--hair); }
+    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
+    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
+    .figs .res dd { color: var(--lc-accent-text); }
+    .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
+    .claims dt { font-size: 15px; color: var(--lc-text-2); }
+    .claims dt strong { color: var(--lc-text); font-weight: 650; }
+    .claims dd { font-size: 22px; font-weight: 650; text-align: right; color: var(--lc-text); }
     .video { margin: 0; }
-    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: var(--hair); background: var(--lc-panel); }
     .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
     .transcript summary { cursor: pointer; color: var(--lc-text); }
     .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
-    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
-    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); }
-    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-color: var(--lc-accent-text); }
+    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
+    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
+    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
+    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
+    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
+    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
     .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
-    .stepper img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
-    .st-nav { display: flex; gap: 10px; margin-top: 12px; }
-    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: 1px solid var(--lc-line); border-radius: 8px; padding: 0 16px; min-height: 44px; cursor: pointer; }
-    .roi { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; display: grid; gap: 18px; }
-    .roi-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .roi label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
-    .roi input { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-canvas); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
-    .roi-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; border-top: 1px solid var(--lc-line); padding-top: 16px; }
-    .roi-out dt { font-size: 14px; color: var(--lc-text-2); }
-    .roi-out dd { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
-    .roi .note { margin-top: 0; }
-    .mini { font-size: 16px; font-weight: 650; margin: 24px 0 8px; }
-    .assume, .trust { font-size: 15px; color: var(--lc-text-2); max-width: 760px; margin-left: 20px; display: grid; gap: 8px; }
-    .trust { margin-top: 24px; }
+    .cap { position: relative; }
+    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
+    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
+    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
+    .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
+    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
+    .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
+    .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
+    .sheet tbody:first-child tr:first-child th, .sheet tbody:first-child tr:first-child td { border-top: 0; }
+    .sheet th { font-weight: 500; color: var(--lc-text-2); width: auto; min-width: 0; }
+    .sheet td.num { width: 10rem; text-align: right; color: var(--lc-text); font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; white-space: nowrap; }
+    .sheet td.why { width: 32%; font-size: 13px; color: var(--lc-text-3); padding-left: 16px; }
+    .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 1px solid var(--lc-text-3); }
+    .sheet .total th { color: var(--lc-text); font-weight: 650; }
+    .sheet .total td.num { font-weight: 700; color: var(--lc-accent-text); }
+    .roi input { font: inherit; font-family: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; color: var(--lc-text); background: var(--lc-canvas); border: var(--hair); padding: 8px 10px; min-height: 40px; width: 100%; max-width: 8rem; }
+    .assume { margin: 18px 0 0 18px; display: grid; gap: 6px; }
+    .qa { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .qa div { padding: 16px 0; border-bottom: var(--hair); }
+    .qa dt { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
+    .qa dd { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .spec { max-width: 860px; margin-top: 20px; border-top: var(--hair); border-bottom: var(--hair); }
+    .spec th { width: 11rem; min-width: 0; padding-left: 0; font-weight: 500; color: var(--lc-text-3); }
+    .spec td { padding-left: 0; }
+    .capture .sub { margin-bottom: 20px; }
+    .free { margin-top: 28px; font-size: 15px; }
     .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
     .msg.ok { color: var(--lc-accent-text); }
     .lead.done .form-row, .lead.done .btn { display: none; }
     .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
-    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .outcomes strong { font-size: 26px; } }
+    @media (max-width: 860px) {
+      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
+      .figs div:nth-child(-n+2) { border-top: 0; }
+      .figs .res { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
+    @media (max-width: 560px) {
+      .sheet, .sheet tbody, .sheet tr { display: block; }
+      .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
+      .sheet tbody:first-child tr:first-child { border-top: 0; }
+      .sheet .out tr:first-child { border-top: 1px solid var(--lc-text-3); }
+      .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
+      .sheet td.why { grid-column: 1 / -1; padding: 0; }
+      .sheet td.why:empty { display: none; }
+      .co { min-width: 18px; height: 18px; font-size: 13px; }
+      .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+      .claims dd { font-size: 18px; }
+      .spec th { width: 7.5rem; }
+    }
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
@@ -234,6 +312,10 @@
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }
       table.facts tbody tr + tr { border-top: 1px solid var(--lc-line); }
+      .spec, .spec tbody, .spec tr, .spec th, .spec td { display: block; width: auto; }
+      .spec th { padding: 10px 0 2px; }
+      .spec td { padding: 0 0 10px; border-top: 0; }
+      .spec tr + tr th { border-top: var(--hair); }
     }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -298,7 +380,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container">
-        <p class="badge">สำหรับวิศวกรและผู้จัดทำ BIM ที่ส่งมอบโมเดล IFC</p>
+        <p class="eyebrow">สำหรับวิศวกรและผู้จัดทำ BIM ที่ส่งมอบโมเดล IFC</p>
         <h1>พิสูจน์ว่าโมเดล IFC ของคุณผ่าน ก่อนที่ลูกค้าจะบอกว่าไม่ผ่าน <span>รายงานที่แชร์ได้สำหรับหนึ่งโมเดล ไม่ต้องสมัครสมาชิก</span></h1>
         <p class="lead">ตรวจโมเดลตามกฎพื้นฐานและ IDS ของลูกค้าในเบราว์เซอร์ ฟรีและไม่ต้องอัปโหลด เมื่อต้องแสดงผล รับรายงานพร้อมลิงก์ยืนยันเพื่อแนบไปกับการส่งมอบ</p>
         <div class="go">
@@ -306,6 +388,7 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/th/ifc-validator-online/" class="alt" data-cta="report_demo">ตรวจโมเดลของฉันฟรี</a>
         </div>
         <p class="note">การตรวจและใบรับรองที่พิมพ์ได้ใช้ฟรีวันนี้ในโปรแกรมดู รายงานแบบโฮสต์พร้อมลิงก์ยืนยัน (19 € ต่อโมเดล, 69 € สำหรับห้ารายการ) อยู่ในช่วงเข้าใช้ก่อน ยังไม่มีการเก็บเงิน</p>
+        <div class="proof">
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="/images/home/ifc-validation-health-score-issues-in-3d-800.webp 800w, /images/home/ifc-validation-health-score-issues-in-3d-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
@@ -313,6 +396,11 @@ footer a:hover{color:var(--lc-text)!important}
           </picture>
           <figcaption>การตรวจสอบในโปรแกรมดู: คะแนน ปัญหา และองค์ประกอบใน 3D</figcaption>
         </figure>
+        <dl class="price-line">
+          <div><dt>ตรวจในเบราว์เซอร์</dt><dd class="num">0 €</dd></div>
+          <div><dt>รายงานครั้งเดียว</dt><dd class="num">19 € ต่อโมเดล</dd></div>
+        </dl>
+        </div>
       </div>
     </section>
 
@@ -320,11 +408,11 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">สิ่งที่คุณได้</p>
         <h2>ได้รับการยอมรับตั้งแต่การส่งครั้งแรก</h2>
-        <div class="outcomes">
-          <div><strong>0 €</strong><h3>เพื่อรู้ผล</h3><p>การตรวจเต็มรูปแบบทำงานฟรีในเบราว์เซอร์ จ่ายเฉพาะเมื่อต้องการรายงานแบบโฮสต์</p></div>
-          <div><strong>1 ลิงก์</strong><h3>ที่ลูกค้ายืนยันได้</h3><p>รายงานมีลายนิ้วมือของไฟล์ ทุกคนจึงยืนยันได้ว่าอ้างถึงโมเดลที่คุณส่ง</p></div>
-          <div><strong>19 €</strong><h3>ต่อโมเดล ไม่ใช่ต่อเดือน</h3><p>สำหรับการส่งมอบเป็นครั้งคราวที่ต้องพิสูจน์ ห้ารายงานในราคา 69 €</p></div>
-        </div>
+        <dl class="claims">
+          <div><dt><strong>เพื่อรู้ผล.</strong> การตรวจเต็มรูปแบบทำงานฟรีในเบราว์เซอร์ จ่ายเฉพาะเมื่อต้องการรายงานแบบโฮสต์</dt><dd class="num">0 €</dd></div>
+          <div><dt><strong>ที่ลูกค้ายืนยันได้.</strong> รายงานมีลายนิ้วมือของไฟล์ ทุกคนจึงยืนยันได้ว่าอ้างถึงโมเดลที่คุณส่ง</dt><dd class="num">1 ลิงก์</dd></div>
+          <div><dt><strong>ต่อโมเดล ไม่ใช่ต่อเดือน.</strong> สำหรับการส่งมอบเป็นครั้งคราวที่ต้องพิสูจน์ ห้ารายงานในราคา 69 €</dt><dd class="num">19 €</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -367,6 +455,7 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">ลองขั้นตอน</p>
         <h2>สี่ขั้นตอน จากไฟล์ของคุณสู่รายงาน</h2>
         <p class="sub">คลิกดูแต่ละขั้นตอน ทุกภาพเป็นภาพจริงของผลิตภัณฑ์</p>
+        <p class="sample">โมเดลตัวอย่าง: <code>Ifc2x3_Duplex_Architecture.ifc</code> <span class="num">· 2.3 MB · IFC2X3</span></p>
         <div class="stepper" data-steps="4">
           <div role="tablist" class="st-tabs">
             <button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0"><span>ขั้นตอน 1</span>เปิดโมเดล</button>
@@ -376,22 +465,25 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>วาง IFC ในเบราว์เซอร์ ไม่มีการอัปโหลด</p>
-            <img src="/videos/offer/report-step-1.jpg" width="1280" height="720" alt="โมเดล IFC ที่โหลดในโปรแกรมดู" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-1.jpg" width="1280" height="720" alt="โมเดล IFC ที่โหลดในโปรแกรมดู" loading="lazy" decoding="async" /><span class="co" style="left:42.3%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:57%;top:57.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>ตรวจสอบ</li><li>เปิดในเครื่อง: 2.3 MB</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>คะแนน 0 ถึง 100 และปัญหาที่จัดกลุ่มตามกฎ</p>
-            <img src="/videos/offer/report-step-2.jpg" width="1280" height="720" alt="Health Score หลังการตรวจสอบ" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-2.jpg" width="1280" height="720" alt="Health Score หลังการตรวจสอบ" loading="lazy" decoding="async" /><span class="co" style="left:47.1%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:27.2%;top:77.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>คะแนน 79 · 168 ปัญหา</li><li>กฎหลัก: ไม่มีประเภท, 119 องค์ประกอบ</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>แต่ละปัญหาแสดงองค์ประกอบและวิธีแก้</p>
-            <img src="/videos/offer/report-step-3.jpg" width="1280" height="720" alt="รายละเอียดปัญหาพร้อมองค์ประกอบที่เลือก" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-3.jpg" width="1280" height="720" alt="รายละเอียดปัญหาพร้อมองค์ประกอบที่เลือก" loading="lazy" decoding="async" /><span class="co" style="left:27.9%;top:84.9%" aria-hidden="true">1</span><span class="co" style="left:95.9%;top:89.4%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>กฎ: ชื่อซ้ำ, 4 องค์ประกอบ</li><li>แก้ไขได้ในเบราว์เซอร์</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>พิมพ์ใบรับรองฟรี หรือรับรายงานแบบโฮสต์พร้อมลิงก์ยืนยัน</p>
-            <img src="/videos/offer/report-step-4.jpg" width="1280" height="720" alt="หน้าต่างส่งออกพร้อมตัวเลือกใบรับรอง" loading="lazy" decoding="async" />
+            <div class="cap"><img src="/videos/offer/report-step-4.jpg" width="1280" height="720" alt="หน้าต่างส่งออกพร้อมตัวเลือกใบรับรอง" loading="lazy" decoding="async" /><span class="co" style="left:37.3%;top:49.6%" aria-hidden="true">1</span><span class="co" style="left:38.3%;top:61.4%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>ใบรับรอง</li><li>รายงานการส่งมอบ (HTML)</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">ก่อนหน้า</button><button type="button" class="ghost" data-step="1">ถัดไป</button></div>
-          <p class="note">ภาพจริงของผลิตภัณฑ์พร้อมข้อมูลตัวอย่าง</p>
         </div>
       </div>
     </section>
@@ -414,26 +506,31 @@ footer a:hover{color:var(--lc-text)!important}
 
     <section class="section">
       <div class="container">
-        <p class="label">ข้อกังวล</p>
-        <h2>สิ่งที่มักถามก่อนจ่ายค่ารายงาน</h2>
-        <div class="faq">
-          <div><h3>ลูกค้าจะยอมรับไหม</h3><p>รายงานระบุกฎและ IDS ที่ใช้ตรวจ และมีลายนิ้วมือของไฟล์ ทุกคนที่มีลิงก์ยืนยันได้</p></div>
-          <div><h3>ทำไมต้องจ่ายถ้าการตรวจฟรี</h3><p>ไม่จำเป็นต้องจ่าย ใบรับรองฟรีเพียงพอสำหรับการส่งมอบหลายครั้ง รายงานแบบเสียเงินเพิ่มลิงก์แบบโฮสต์และบันทึก 12 เดือน</p></div>
-          <div><h3>โมเดลของฉันถูกเก็บไว้ไหม</h3><p>สำหรับรายงานแบบโฮสต์ ไฟล์ถูกประมวลผลครั้งเดียวและลบภายใน 24 ชั่วโมง เก็บไว้เฉพาะรายงาน</p></div>
-        </div>
+        <p class="label">คำถามที่พบบ่อย</p>
+        <h2>คำถามที่ผู้ซื้อมักถาม</h2>
+        <dl class="qa">
+          <div><dt>ลูกค้าจะยอมรับไหม</dt><dd>รายงานระบุกฎและ IDS ที่ใช้ตรวจ และมีลายนิ้วมือของไฟล์ ทุกคนที่มีลิงก์ยืนยันได้</dd></div>
+          <div><dt>ทำไมต้องจ่ายถ้าการตรวจฟรี</dt><dd>ไม่จำเป็นต้องจ่าย ใบรับรองฟรีเพียงพอสำหรับการส่งมอบหลายครั้ง รายงานแบบเสียเงินเพิ่มลิงก์แบบโฮสต์และบันทึก 12 เดือน</dd></div>
+          <div><dt>โมเดลของฉันถูกเก็บไว้ไหม</dt><dd>สำหรับรายงานแบบโฮสต์ ไฟล์ถูกประมวลผลครั้งเดียวและลบภายใน 24 ชั่วโมง เก็บไว้เฉพาะรายงาน</dd></div>
+          <div><dt>รายงาน 19 € ใช้ได้แล้วหรือยัง</dt><dd>อยู่ในช่วงเข้าใช้ก่อน ไม่มีการชำระเงิน การตรวจและใบรับรองที่พิมพ์ได้ใช้ฟรีแล้วใน <a href="/th/ifc-validator-online/">โปรแกรมตรวจ</a></dd></div>
+          <div><dt>ตรวจกฎอะไรบ้าง</dt><dd>กฎคุณภาพพื้นฐาน 44 ข้อของโปรแกรมตรวจ รวมถึงไฟล์ IDS ที่คุณโหลด เช่น ของลูกค้า</dd></div>
+          <div><dt>ฉันส่งมอบให้ลูกค้าหลายรายทุกเดือน</dt><dd>Pro เหมาะกว่า หรือหากคุณรับโมเดลจากผู้อื่นด้วย <a href="/th/ifc-delivery-control/">การควบคุมการส่งมอบ IFC</a> จะเหมาะกว่า</dd></div>
+        </dl>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <p class="label">ความน่าเชื่อถือและความเป็นส่วนตัว</p>
-        <h2>โมเดลยังเป็นของคุณ</h2>
-        <ul class="trust">
-          <li>การตรวจฟรีทำงานในเครื่อง: ไม่มีการอัปโหลดไฟล์ IFC</li>
-          <li>สำหรับรายงานแบบโฮสต์ ไฟล์ต้นฉบับถูกลบภายใน 24 ชั่วโมง ในสหภาพยุโรป</li>
-          <li>ไม่ต้องมีบัญชีเพื่อตรวจ ใช้อีเมลเพื่อรับลิงก์รายงานเท่านั้น</li>
-          <li>IDS 1.0 จาก buildingSMART รูปแบบเดียวกับที่ลูกค้าของคุณใช้</li>
-        </ul>
+        <h2>ความน่าเชื่อถือและความเป็นส่วนตัว</h2>
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">การประมวลผล</th><td>การตรวจฟรีทำงานในเครื่อง: ไม่มีการอัปโหลดไฟล์ IFC</td></tr>
+            <tr><th scope="row">การจัดเก็บ</th><td>สำหรับรายงานแบบโฮสต์ ไฟล์ต้นฉบับถูกลบภายใน 24 ชั่วโมง ในสหภาพยุโรป</td></tr>
+            <tr><th scope="row">บัญชี</th><td>ไม่ต้องมีบัญชีเพื่อตรวจ ใช้อีเมลเพื่อรับลิงก์รายงานเท่านั้น</td></tr>
+            <tr><th scope="row">มาตรฐาน</th><td>IDS 1.0 จาก buildingSMART รูปแบบเดียวกับที่ลูกค้าของคุณใช้</td></tr>
+            <tr><th scope="row">สัญญาอนุญาต</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -451,18 +548,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">เราใช้อีเมลของคุณเพื่อตอบกลับเรื่องนี้เท่านั้น ไม่มีจดหมายข่าวหากคุณไม่ได้ขอ <a href="/privacy/">ความเป็นส่วนตัว</a></p>
         </form>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <p class="label">คำถามที่พบบ่อย</p>
-        <h2>คำถามที่ผู้ซื้อมักถาม</h2>
-        <div class="faq">
-          <div><h3>รายงาน 19 € ใช้ได้แล้วหรือยัง</h3><p>อยู่ในช่วงเข้าใช้ก่อน ไม่มีการชำระเงิน การตรวจและใบรับรองที่พิมพ์ได้ใช้ฟรีแล้วใน <a href="/th/ifc-validator-online/">โปรแกรมตรวจ</a></p></div>
-          <div><h3>ตรวจกฎอะไรบ้าง</h3><p>กฎคุณภาพพื้นฐาน 44 ข้อของโปรแกรมตรวจ รวมถึงไฟล์ IDS ที่คุณโหลด เช่น ของลูกค้า</p></div>
-          <div><h3>ฉันส่งมอบให้ลูกค้าหลายรายทุกเดือน</h3><p>Pro เหมาะกว่า หรือหากคุณรับโมเดลจากผู้อื่นด้วย <a href="/th/ifc-delivery-control/">การควบคุมการส่งมอบ IFC</a> จะเหมาะกว่า</p></div>
-        </div>
+        <p class="free"><a href="/th/ifc-validator-online/" data-cta="report_bottom">ตรวจโมเดลของฉันฟรี →</a></p>
       </div>
     </section>
 
@@ -471,19 +557,11 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="label">ที่เกี่ยวข้อง</p>
         <ul class="related">
           <li><a href="/th/ifc-delivery-control/">ควบคุมการส่งมอบ IFC</a></li>
-          <li><a href="/th/for-contractors/">&quot;ต่างจากหน้าสำหรับผู้รับเหมาอย่างไร&quot;,&quot;[หน้าสำหรับผู้รับเหมา</a></li>
+          <li><a href="/th/for-contractors/">หน้าสำหรับผู้รับเหมา</a></li>
           <li><a href="/th/for-engineering/">engineering</a></li>
-          <li><a href="/th/ifc-validator-online/">[&quot;การควบคุมการส่งมอบใช้ได้แล้วหรือยัง&quot;,&quot;การตรวจใช้ได้แล้ว: โหลด IFC และไฟล์ IDS ใน [โปรแกรมตรวจฟรี</a></li>
+          <li><a href="/th/ifc-validator-online/">โปรแกรมตรวจฟรี</a></li>
           <li><a href="/th/pricing/?role=solo" data-cta="report_pricing">ราคา</a></li>
         </ul>
-      </div>
-    </section>
-
-    <section class="bottom">
-      <div class="container">
-        <h2>ส่งมอบพร้อมหลักฐาน</h2>
-        <p>ตรวจฟรีตอนนี้ ขอรายงานแบบโฮสต์เมื่อต้องพิสูจน์</p>
-        <a href="#early-access" class="btn" data-cta="report_bottom">ขอสิทธิ์เข้าใช้ก่อน</a>
       </div>
     </section>
   </main>
