@@ -147,8 +147,17 @@ export const LANG_CONFIG: Record<string, {
  * the same rule `getBlogPostsByLang` applies at runtime, so the static shells
  * and the SPA can never disagree about which URL a post lives at.
  */
-export function postsFor(lang: string): BlogPost[] {
+export function allPostsFor(lang: string): BlogPost[] {
   return EVERY_BLOG_POST.filter(p => (p.lang ?? 'en') === lang)
+}
+
+/**
+ * The posts of a language that are listed: blog index, topic hubs, sitemap,
+ * llms.txt. Unlisted posts (`unlisted: true`) still get their own page — with
+ * noindex — but appear in none of these.
+ */
+export function postsFor(lang: string): BlogPost[] {
+  return allPostsFor(lang).filter(p => !p.unlisted)
 }
 
 /** The language a URL prefix belongs to ('' → en, 'ja/' → ja). */
@@ -195,6 +204,8 @@ interface PageMeta {
   bodyFallback?: string
   publishedTime?: string
   modifiedTime?: string
+  /** Keep the page out of search results (unlisted posts). */
+  noindex?: boolean
 }
 
 /**
@@ -209,7 +220,7 @@ function tweakHtml(template: string, meta: PageMeta): string {
 
   html = html.replace(
     /(<meta\s+name="robots"\s+content=")[^"]*(")/,
-    '$1index, follow, max-image-preview:large, max-snippet:-1$2',
+    meta.noindex ? '$1noindex, follow$2' : '$1index, follow, max-image-preview:large, max-snippet:-1$2',
   )
 
   // 1. <title>
@@ -559,7 +570,9 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'video': {
       const width = block.width ?? 1280
       const height = block.height ?? 720
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><a href="${esc(mediaUrl(block.src))}"><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.title)}" width="${width}" height="${height}" loading="lazy" decoding="async" /></a>${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure></section>`
+      const img = `<img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.title)}" width="${width}" height="${height}" loading="lazy" decoding="async" />`
+      // No src yet: the video is still being recorded, so the poster links nowhere.
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure>${block.src ? `<a href="${esc(mediaUrl(block.src))}">${img}</a>` : img}${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure></section>`
     }
     case 'ifc-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><p>${esc(block.schema)} · ${esc(block.size)}</p><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
@@ -918,8 +931,8 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
       result.errors++
     }
 
-    // Per-post pages
-    for (const post of posts) {
+    // Per-post pages — unlisted ones too, marked noindex.
+    for (const post of allPostsFor(lang)) {
       try {
         const canonical = `${SITE}/${cfg.prefix}blog/${post.slug}/`
         const images = postImages(post)
@@ -945,6 +958,7 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
             imageSrcSet: heroSrcSet(post, distDir),
             preloadImage: Boolean(post.heroImage),
             ogType: 'article',
+            noindex: post.unlisted,
             bodyFallback: postBodyFallback(post, cfg.prefix, primaryImage),
             publishedTime: isoDateTime(post.date),
             modifiedTime: isoDateTime(post.dateModified ?? post.date),

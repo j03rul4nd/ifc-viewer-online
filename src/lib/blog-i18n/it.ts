@@ -8,6 +8,7 @@
 
 import type { BlogPost } from '../blog-posts'
 import { INTEGRATION_POSTS_IT } from './integrations-it'
+import { SKI_TWIN_POSTS_IT } from './ski-twin-it'
 import { LEAD_POSTS_IT } from './leads-it'
 import { MCP_TOOLS_POSTS_IT } from './mcp-tools-it'
 import { FALSE_POSITIVES_POSTS_IT } from './validation-false-positives-it'
@@ -24835,6 +24836,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     ],
   },
   ...INTEGRATION_POSTS_IT,
+  ...SKI_TWIN_POSTS_IT,
   ...LEAD_POSTS_IT,
   ...MCP_TOOLS_POSTS_IT,
   ...FALSE_POSITIVES_POSTS_IT,
