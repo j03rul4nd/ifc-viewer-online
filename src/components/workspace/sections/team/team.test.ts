@@ -119,9 +119,9 @@ describe('team v2', () => {
   it('every profile has a preview that adds up', () => {
     for (const p of PROFILES) { const v = PROFILE_PREVIEW[p.id]; expect(v.fail).toBeLessThanOrEqual(v.checked); expect(v.issues).toBeLessThanOrEqual(v.fail) }
   })
-  it('cost comparison uses the 59 € seat and dated ranges', () => {
+  it('cost comparison uses the 119 € Project plan (5 seats) and dated ranges', () => {
     const c = costCompare(6)
-    expect(c.ours).toBe(354)
+    expect(c.ours).toBe(238)
     expect(c.theirs[0]).toBeLessThan(c.theirs[1])
     expect(trend(PROJECT_HEALTH[0].weeks)).toBe(2)
   })

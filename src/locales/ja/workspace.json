@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} ステップ",
   "{{count}} steps_one": "{{count}} ステップ",
   "{{count}} waiting for you": "{{count}} 件があなたの返信待ち",
-  "{{credits}} credits → {{total}} a month on Developer ({{perFile}} per file).": "{{credits}} クレジット → Developer で月 {{total}}（1 ファイルあたり {{perFile}}）。",
+  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} クレジット → API で月 {{total}}（1 ファイルあたり {{perFile}}）。",
   "{{done}} of {{total}}": "{{total}} 件中 {{done}} 件",
   "{{email}} · add a second address for your accounts team": "{{email}} · 経理担当用に 2 つ目のアドレスを追加",
   "{{job}} failed on {{file}}": "{{job}} が {{file}} で失敗しました",

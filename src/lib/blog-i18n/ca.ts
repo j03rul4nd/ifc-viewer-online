@@ -2589,7 +2589,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Preu",
             "Des de 1.428 €/any (Essential), 2.109 €/any (Advanced), per llicència",
             "Gratuït",
-            "Previst dins de Pro, des de 39 €/mes",
+            "Previst dins de Pro, des de 29 €/mes",
           ],
         ],
         caption: "Font: solibri.com/pricing, consultada el 12 de novembre de 2026. Solibri té moltes més regles geomètriques que nosaltres; és el seu punt fort. Els nostres preus previstos són a la pàgina de preus.",
@@ -2832,7 +2832,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Preu",
             "2.772 €/any per llicència",
-            "Previst dins de Team, des de 59 € per editor al mes (mínim 3 editors)",
+            "Previst dins de Projecte, des de 149 € per projecte al mes (5 places incloses)",
           ],
         ],
         caption: "Font: solibri.com/pricing, consultada el 12 de novembre de 2026. Els nostres preus previstos són a la pàgina de preus.",
@@ -2924,7 +2924,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quant costarà?",
-        a: "Les incidències compartides estan previstes per al pla Team, des de 59 € per editor al mes facturat anualment, amb un mínim de 3 editors. Els preus previstos són a la pàgina de preus.",
+        a: "Les incidències compartides estan previstes per al pla Projecte, des de 149 € per projecte al mes (119 € amb facturació anual), amb 5 places incloses. Els preus previstos són a la pàgina de preus.",
       },
     ],
     content: [
@@ -3087,7 +3087,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Preu per persona",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € per usuari i mes, facturat anualment (19 €, 29 €, 39 € facturat mensualment)",
-            "59 € per editor al mes, facturat anualment (mínim 3 editors)",
+            "119 € per projecte al mes, facturat anualment (5 places incloses)",
           ],
           ["Convidats (client, contractista)", "Vegeu-ne els plans", "Gratis, sense plaça"],
           ["Solució suggerida per programa de modelatge", "No", "Sí"],
@@ -3371,8 +3371,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "table",
         headers: ["", "Speckle Automate", "IFC Viewer Online (previsualització)"],
         rows: [
-          ["Pla", "Només plans a mida", "Team (automatitzacions) i Developer (API)"],
-          ["Preu públic", "No", "Previst: Team des de 59 € per editor al mes; Developer des de 149 €/mes"],
+          ["Pla", "Només plans a mida", "Projecte (automatitzacions) i API"],
+          ["Preu públic", "No", "Previst: Projecte des de 149 € per projecte al mes; API des de 99 €/mes + 0,05 € per comprovació"],
           [
             "Treballa directament amb IFC",
             "Mitjançant el model propi de Speckle",
@@ -4036,7 +4036,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Vegeu la botiga d'Autodesk",
             "Des de 1.428 €/any (Essential) o 2.109 €/any (Advanced), per llicència",
             "Vegeu bimcollab.com",
-            "Previst: Pro des de 39 €/mes; coordinació a Team des de 59 €/editor",
+            "Previst: Pro des de 29 €/mes; coordinació a Projecte des de 149 € per projecte al mes",
           ],
         ],
         caption: "Fonts: solibri.com/pricing, consultada el 12 de novembre de 2026. Navisworks i BIMcollab Zoom no mostraven aquell dia un preu que poguéssim llegir als seus llocs oficials. Els nostres preus previstos són a la pàgina de preus.",
@@ -4660,7 +4660,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Preu",
             "Visor gratuït; plugins de pagament (vegeu la seva botiga)",
             "Des de 1.428 €/any per llicència (Essential)",
-            "Previst dins de Pro, des de 39 €/mes",
+            "Previst dins de Pro, des de 29 €/mes",
           ],
         ],
         caption: "Fonts: solibri.com/pricing i bimvision.eu/en/plugins, consultades el 12 de novembre de 2026 (la pàgina de plugins de BIMvision no mostra preus). Els nostres preus previstos són a la pàgina de preus.",

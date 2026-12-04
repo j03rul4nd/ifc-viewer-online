@@ -107,9 +107,9 @@ export function CostCompare({ tt }: { tt: TeamTx }) {
             <p className="mt-1 text-[11.5px] text-[var(--text-faint)]">BIMcollab {range(c.bimcollab)} · Solibri {range(c.solibri)}</p>
           </div>
           <div className="rounded-[8px] border-2 border-[var(--accent)] p-3 min-w-0">
-            <p className="text-[12px] text-[var(--text-faint)]">{tt('Team plan: issues, automatic checks and publication gate')}</p>
+            <p className="text-[12px] text-[var(--text-faint)]">{tt('Project plan: issues, automatic checks and publication gate')}</p>
             <p className="mt-1 text-[18px] font-semibold tabular-nums">{eur(c.ours)}</p>
-            <p className="mt-1 text-[11.5px] text-[var(--text-faint)]">{tt('59 € per editor billed yearly · clients and contractors free')}</p>
+            <p className="mt-1 text-[11.5px] text-[var(--text-faint)]">{tt('119 € per project of 5 seats billed yearly · clients and contractors free')}</p>
           </div>
         </div>
         <p className="mt-3 text-[11.5px] text-[var(--text-faint)]">{tt('Public list prices on the vendors’ pricing pages, consulted {{date}}, VAT excluded. Solibri also does checks we do not; compare with your own quote.', { date: COST_SOURCE_DATE })}</p>

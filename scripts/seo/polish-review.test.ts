@@ -14,6 +14,7 @@ describe('stale plan prices', () => {
         const s = read(`${dir}/${f}`)
         expect(s, `${dir}/${f}`).not.toMatch(/Team[^'\n]{0,20}(35|59) ?(€|ユーロ|欧元)|Team[^'\n]{0,20}€ ?(35|59)\b/)
         expect(s, `${dir}/${f}`).not.toMatch(/€59 per editor|59 € (por|per|pro|par) (editor|Bearbeiter|éditeur)/)
+        expect(s, `${dir}/${f}`).not.toMatch(/€ ?[27]90\b|\b[27]90 ?€/)
       }
     }
   })

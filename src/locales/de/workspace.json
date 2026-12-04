@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} Schritte",
   "{{count}} steps_one": "{{count}} Schritt",
   "{{count}} waiting for you": "{{count}} warten auf Ihre Antwort",
-  "{{credits}} credits → {{total}} a month on Developer ({{perFile}} per file).": "{{credits}} Credits → {{total}} pro Monat mit Developer ({{perFile}} pro Datei).",
+  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} Credits → {{total}} pro Monat mit API ({{perFile}} pro Datei).",
   "{{done}} of {{total}}": "{{done}} von {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · fügen Sie eine zweite Adresse für Ihre Buchhaltung hinzu",
   "{{job}} failed on {{file}}": "{{job}} ist bei {{file}} fehlgeschlagen",

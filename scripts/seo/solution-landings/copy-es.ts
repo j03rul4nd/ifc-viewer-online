@@ -66,7 +66,7 @@ export const copy: LangCopy = {
             ['Total', '', '', '1.340 min ≈ 22 h'],
           ],
           after: [
-            'A 45 € la hora son unos 1.000 € al mes. El plan Reception está previsto desde 290 € por proyecto al mes, así que con estos supuestos recupera unas tres veces su coste. No se cuentan el retrabajo ni las penalizaciones evitadas.',
+            'A 45 € la hora son unos 1.000 € al mes. El plan Proyecto está previsto desde 149 € por proyecto al mes, así que con estos supuestos recupera unas seis veces su coste. No se cuentan el retrabajo ni las penalizaciones evitadas.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const copy: LangCopy = {
           sub: 'Cada columna de un fabricante dice solo lo que decía su propia página el día que la leímos. Si la página no dice nada, la celda lo indica.',
           head: ['', 'Catenda Hub', 'Dalux Box', 'Autodesk Construction Cloud', 'IFC Viewer Online Reception (vista previa)'],
           rows: [
-            ['Precio publicado', 'Por proyecto, según el presupuesto de obra: unos 400 € al mes para un proyecto de 10 M€, unos 1.100 € para 50 M€; presupuesto a petición', 'Ninguno en la página del producto; formulario de contacto', 'Ninguno; presupuesto por paquete, con precios por usuario, proyecto y cuenta', 'Previsto: desde 290 € por proyecto al mes con 15 proveedores, o 790 € ilimitado. Aún no está a la venta'],
+            ['Precio publicado', 'Por proyecto, según el presupuesto de obra: unos 400 € al mes para un proyecto de 10 M€, unos 1.100 € para 50 M€; presupuesto a petición', 'Ninguno en la página del producto; formulario de contacto', 'Ninguno; presupuesto por paquete, con precios por usuario, proyecto y cuenta', 'Previsto: desde 149 € por proyecto al mes con 15 proveedores, u Organización desde 490 € con proyectos ilimitados. Aún no está a la venta'],
             ['Los proveedores necesitan licencia', 'No: "Your subs don\'t need a licence to log a defect" (tus subcontratas no necesitan licencia para registrar un defecto)', 'No consta en la página', 'No consta en la página', 'Sin cuenta: comprueban gratis en el navegador'],
             ['Comprobar modelos con requisitos', 'No consta en la página de precios', 'Sí: validar datos y geometría del modelo con los requisitos del proyecto', 'El paquete Model Management incluye acondicionamiento de modelos, coordinación y detección de colisiones', 'Reglas e IDS 1.0 con una puntuación por entrega. Comprobar es gratis hoy; la bandeja de entrada está en vista previa'],
             ['Aprobación de los modelos recibidos', 'No consta en la página de precios', 'Flujos de aprobación y una convención de nombres de archivo obligatoria', 'No consta en la página de precios', 'Aceptar o devolver con motivos y elementos en 3D (vista previa)'],
@@ -97,7 +97,7 @@ export const copy: LangCopy = {
         ['¿Las subcontratas pagan o necesitan cuenta?', 'No. Abren tu enlace y comprueban su modelo gratis en el navegador. Paga quien recibe y gestiona las entregas. Cómo funciona: [página de subida para proveedores sin cuenta](postSupplier).'],
         ['¿Sustituye a Catenda, Dalux o Autodesk Construction Cloud?', 'No. Comprueba el modelo antes de que llegue a tu CDE y funciona con cualquier CDE. Cada CDE tiene su propio flujo; mira la comparativa de arriba con la fecha en que leímos sus páginas.'],
         ['¿Se sube el modelo para comprobarlo?', 'En la comprobación gratuita, no: se ejecuta en el navegador de la subcontrata. En Reception, la entrega que aceptas se guarda para ti en la UE.'],
-        ['¿Cuánto costará?', 'Está previsto desde 290 € por proyecto al mes con 15 proveedores, o 790 € para proyectos ilimitados. Los precios pueden cambiar antes del lanzamiento; consulta los [planes](pricing).'],
+        ['¿Cuánto costará?', 'Está previsto desde 149 € por proyecto al mes con 15 proveedores, u Organización desde 490 € con proyectos ilimitados. Los precios pueden cambiar antes del lanzamiento; consulta los [planes](pricing).'],
         ['¿De dónde sale la cifra de ahorro?', 'De los supuestos de la tabla de arriba: número de entregas, minutos por tarea y la parte que ahorra cada tarea. Son supuestos, no mediciones, y puedes cambiarlos en el resumen.'],
       ],
       faqSources: ['catenda', 'dalux', 'acc'],

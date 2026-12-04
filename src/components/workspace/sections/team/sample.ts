@@ -268,7 +268,7 @@ export const PROFILE_PREVIEW: Record<string, { checked: number; fail: number; is
  */
 export const COST_SOURCE_DATE = '2026-05-25'
 export function costCompare(editors: number, checkers = 2) {
-  const ours = 59 * editors
+  const ours = 119 * Math.ceil(editors / 5)
   const bimcollab = [12.5 * editors, 25 * editors] as const
   const solibri = [(1428 / 12) * checkers, (2772 / 12) * checkers] as const
   return { ours, bimcollab, solibri, theirs: [bimcollab[0] + solibri[0], bimcollab[1] + solibri[1]] as const }

@@ -66,7 +66,7 @@ export const copy: LangCopy = {
             ['Total', '', '', '1 340 min ≈ 22 h'],
           ],
           after: [
-            'À 45 € de l’heure, cela fait environ 1 000 € par mois. L’offre Reception est prévue à partir de 290 € par projet et par mois : selon ces hypothèses, elle rapporterait environ trois fois son coût. Les reprises et pénalités évitées ne sont pas comptées.',
+            'À 45 € de l’heure, cela fait environ 1 000 € par mois. L’offre Projet est prévue à partir de 149 € par projet et par mois : selon ces hypothèses, elle rapporterait environ six fois son coût. Les reprises et pénalités évitées ne sont pas comptées.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const copy: LangCopy = {
           sub: 'Chaque colonne d’éditeur ne reprend que ce que la page de cet éditeur indiquait le jour où nous l’avons lue. Quand une page ne dit rien, la cellule le précise.',
           head: ['', 'Catenda Hub', 'Dalux Box', 'Autodesk Construction Cloud', 'IFC Viewer Online Reception (aperçu)'],
           rows: [
-            ['Prix publié', 'Par projet, selon le montant des travaux : environ 400 € par mois pour un projet de 10 M€, environ 1 100 € pour 50 M€ ; devis sur demande', 'Aucun sur la page produit ; formulaire de contact', 'Aucun ; devis par bundle, avec une tarification par utilisateur, par projet et par compte', 'Prévu : à partir de 290 € par projet et par mois avec 15 fournisseurs, ou 790 € en illimité. Pas encore en vente'],
+            ['Prix publié', 'Par projet, selon le montant des travaux : environ 400 € par mois pour un projet de 10 M€, environ 1 100 € pour 50 M€ ; devis sur demande', 'Aucun sur la page produit ; formulaire de contact', 'Aucun ; devis par bundle, avec une tarification par utilisateur, par projet et par compte', 'Prévu : à partir de 149 € par projet et par mois avec 15 fournisseurs, ou Organisation à partir de 490 € en projets illimités. Pas encore en vente'],
             ['Licence requise pour les fournisseurs', 'Non : "Your subs don\'t need a licence to log a defect" (vos sous-traitants n’ont pas besoin de licence pour signaler un défaut)', 'Non indiqué sur la page', 'Non indiqué sur la page', 'Sans compte : ils vérifient gratuitement dans le navigateur'],
             ['Vérification des modèles selon les exigences', 'Non indiqué sur la page tarifs', 'Oui : valider les données et la géométrie du modèle selon les exigences du projet', 'Le bundle Model Management mentionne la préparation des modèles, la coordination et la détection de conflits', 'Règles et IDS 1.0 avec un score par livraison. La vérification est gratuite aujourd’hui ; la boîte de réception est en aperçu'],
             ['Approbation des modèles reçus', 'Non indiqué sur la page tarifs', 'Circuits d’approbation et convention de nommage des fichiers imposable', 'Non indiqué sur la page tarifs', 'Accepter ou renvoyer avec motifs et éléments 3D (aperçu)'],
@@ -97,7 +97,7 @@ export const copy: LangCopy = {
         ['Les sous-traitants paient-ils ou ont-ils besoin d’un compte ?', 'Non. Ils ouvrent votre lien et vérifient leur modèle gratuitement dans le navigateur. C’est celui qui reçoit et gère les livraisons qui paie. Comment ça marche : [une page de dépôt pour fournisseurs sans compte](postSupplier).'],
         ['Est-ce que cela remplace Catenda, Dalux ou Autodesk Construction Cloud ?', 'Non. Cela vérifie le modèle avant qu’il n’atteigne votre CDE et fonctionne quel que soit le CDE utilisé. Chaque CDE a son propre flux ; voir la comparaison ci-dessus avec la date à laquelle nous avons lu leurs pages.'],
         ['Le modèle est-il téléversé pour être vérifié ?', 'Pour la vérification gratuite, non : elle s’exécute dans le navigateur du sous-traitant. Dans Reception, la livraison que vous acceptez est stockée pour vous dans l’UE.'],
-        ['Combien cela coûtera-t-il ?', 'C’est prévu à partir de 290 € par projet et par mois avec 15 fournisseurs, ou 790 € pour des projets illimités. Les prix peuvent changer avant le lancement ; voir les [offres](pricing).'],
+        ['Combien cela coûtera-t-il ?', 'C’est prévu à partir de 149 € par projet et par mois avec 15 fournisseurs, ou Organisation à partir de 490 € en projets illimités. Les prix peuvent changer avant le lancement ; voir les [offres](pricing).'],
         ['D’où vient le chiffre d’économies ?', 'Des hypothèses du tableau ci-dessus : nombre de livraisons, minutes par tâche et part économisée par tâche. Ce sont des hypothèses, pas des mesures, et vous pouvez les modifier dans la vue d’ensemble.'],
       ],
       faqSources: ['catenda', 'dalux', 'acc'],

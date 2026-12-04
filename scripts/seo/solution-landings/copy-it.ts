@@ -66,7 +66,7 @@ export const copy: LangCopy = {
             ['Totale', '', '', '1.340 min ≈ 22 h'],
           ],
           after: [
-            'A 45 € l’ora sono circa 1.000 € al mese. Il piano Reception è previsto da 290 € per progetto al mese, quindi secondo queste ipotesi si ripaga circa tre volte. Rilavorazioni e penali evitate non sono conteggiate.',
+            'A 45 € l’ora sono circa 1.000 € al mese. Il piano Progetto è previsto da 149 € per progetto al mese, quindi secondo queste ipotesi si ripaga circa sei volte. Rilavorazioni e penali evitate non sono conteggiate.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const copy: LangCopy = {
           sub: 'Ogni colonna di un fornitore riporta solo ciò che diceva la sua pagina il giorno in cui l’abbiamo letta. Dove una pagina non dice nulla, la cella lo indica.',
           head: ['', 'Catenda Hub', 'Dalux Box', 'Autodesk Construction Cloud', 'IFC Viewer Online Reception (anteprima)'],
           rows: [
-            ['Prezzo pubblicato', 'Per progetto, in base al valore dell’opera: circa 400 € al mese per un progetto da 10 M€, circa 1.100 € per 50 M€; preventivo su richiesta', 'Nessuno nella pagina del prodotto; modulo di contatto', 'Nessuno; preventivo per bundle, con prezzi per utente, progetto e account', 'Previsto: da 290 € per progetto al mese con 15 fornitori, o 790 € illimitato. Non ancora in vendita'],
+            ['Prezzo pubblicato', 'Per progetto, in base al valore dell’opera: circa 400 € al mese per un progetto da 10 M€, circa 1.100 € per 50 M€; preventivo su richiesta', 'Nessuno nella pagina del prodotto; modulo di contatto', 'Nessuno; preventivo per bundle, con prezzi per utente, progetto e account', 'Previsto: da 149 € per progetto al mese con 15 fornitori, o Organizzazione da 490 € con progetti illimitati. Non ancora in vendita'],
             ['Licenza necessaria per i fornitori', 'No: "Your subs don\'t need a licence to log a defect" (i tuoi subappaltatori non hanno bisogno di licenza per segnalare un difetto)', 'Non indicato nella pagina', 'Non indicato nella pagina', 'Senza account: verificano gratis nel browser'],
             ['Verifica dei modelli rispetto ai requisiti', 'Non indicato nella pagina dei prezzi', 'Sì: validare dati e geometria del modello rispetto ai requisiti di progetto', 'Il bundle Model Management elenca preparazione dei modelli, coordinamento e clash detection', 'Regole e IDS 1.0 con un punteggio per consegna. La verifica è gratuita oggi; la casella di ricezione è in anteprima'],
             ['Approvazione dei modelli ricevuti', 'Non indicato nella pagina dei prezzi', 'Flussi di approvazione e una convenzione di denominazione dei file vincolante', 'Non indicato nella pagina dei prezzi', 'Accettare o restituire con motivazioni ed elementi 3D (anteprima)'],
@@ -97,7 +97,7 @@ export const copy: LangCopy = {
         ['I subappaltatori pagano o hanno bisogno di un account?', 'No. Aprono il tuo link e verificano il loro modello gratis nel browser. Paga chi riceve e gestisce le consegne. Come funziona: [pagina di caricamento per fornitori senza account](postSupplier).'],
         ['Sostituisce Catenda, Dalux o Autodesk Construction Cloud?', 'No. Verifica il modello prima che arrivi al tuo CDE e funziona con qualunque CDE usi. Ogni CDE ha il proprio flusso; vedi il confronto qui sopra con la data in cui abbiamo letto le loro pagine.'],
         ['Il modello viene caricato per verificarlo?', 'Per la verifica gratuita no: avviene nel browser del subappaltatore. In Reception, la consegna che accetti viene archiviata per te nell’UE.'],
-        ['Quanto costerà?', 'È previsto da 290 € per progetto al mese con 15 fornitori, o 790 € per progetti illimitati. I prezzi possono cambiare prima del lancio; vedi i [piani](pricing).'],
+        ['Quanto costerà?', 'È previsto da 149 € per progetto al mese con 15 fornitori, o Organizzazione da 490 € con progetti illimitati. I prezzi possono cambiare prima del lancio; vedi i [piani](pricing).'],
         ['Da dove viene la cifra del risparmio?', 'Dalle ipotesi nella tabella qui sopra: numero di consegne, minuti per attività e quota risparmiata per ciascuna. Sono ipotesi, non misure, e puoi modificarle nella panoramica.'],
       ],
       faqSources: ['catenda', 'dalux', 'acc'],
