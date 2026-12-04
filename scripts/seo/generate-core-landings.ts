@@ -29,6 +29,7 @@ import { applyChrome } from './landing-chrome'
 import { withRights } from './image-metadata'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { ruleIndex } from './generate-fix-pages'
+import { DELIVERY_DEMO } from './delivery-demo'
 import {
   COMPARED_ON, CONTACT_EMAIL, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
   LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
@@ -200,6 +201,16 @@ ${g.rules.map((r) => `            <li><a href="${r.path}">${esc(r.label)}</a></l
     </section>`
 }
 
+/** Pillars where checking supplier models is the job: they point at the delivery control demo. */
+export const DELIVERY_FAMILIES: Family[] = ['validator', 'cloud', 'webchecker']
+function deliveryNote(f: Family, l: Lang): string {
+  if (!DELIVERY_FAMILIES.includes(f)) return ''
+  const html = esc(COPY[l].ui.deliveryNote).replace('&lt;a&gt;', `<a href="${DELIVERY_DEMO}">`).replace('&lt;/a&gt;', '</a>')
+  return `    <section class="section" id="delivery">
+      <div class="container"><p class="lead">${html}</p></div>
+    </section>`
+}
+
 function hreflang(f: Family): string {
   return [...LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${pageUrl(f, l)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${pageUrl(f, 'en')}" />`].join('\n')
@@ -348,7 +359,7 @@ export function renderRaw(f: Family, l: Lang): string {
     const html = section(s, f, l)
     if (hasShot || i !== 1) return html
     return html.replace(/\n      <\/div>\n    <\/section>$/, `\n        ${picture(second, p.shots[1].alt, p.shots[1].cap, false)}\n      </div>\n    </section>`)
-  }).map((html, i) => (f === 'validator' && i === 0 ? `${html}\n\n${rulesSection(l)}` : html)).join('\n\n')
+  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l)].filter(Boolean).join('\n\n') : html)).join('\n\n')
   const heroSet = hero.webp.map((w) => `/${IMAGE_DIR}${hero.file}-${w}.webp ${w}w`).join(', ')
 
   return `<!doctype html>

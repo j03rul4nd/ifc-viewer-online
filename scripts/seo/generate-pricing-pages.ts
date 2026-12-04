@@ -255,7 +255,7 @@ ${faq(c)}
     <nav aria-label="${esc(c.plans.show)}" class="langs">${PRICING_LANGS.map((l) => l === lang
       ? `<span aria-current="page">${LANG_NAME[l]}</span>`
       : `<a href="${pricingPath(l)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
-    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/${SOLUTION_SLUGS.contractors[lang]}/">${esc(SOLUTION_COPY[lang].pages.contractors.nav)}</a><a href="/${SOLUTION_SLUGS.engineering[lang]}/">${esc(SOLUTION_COPY[lang].pages.engineering.nav)}</a><a href="/sdk/">SDK</a><a href="/privacy">${esc(c.footer.privacy)}</a><a href="/terms">${esc(c.footer.terms)}</a></p>
+    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/${SOLUTION_SLUGS.contractors[lang]}/">${esc(SOLUTION_COPY[lang].pages.contractors.nav)}</a><a href="/${SOLUTION_SLUGS.engineering[lang]}/">${esc(SOLUTION_COPY[lang].pages.engineering.nav)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>

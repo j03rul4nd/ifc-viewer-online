@@ -168,6 +168,16 @@ function langSwitcher(current) {
   }).join('<span style="color:var(--border)"> · </span>')
 }
 
+// Canonical + reciprocal hreflang: every localized /embed/ page names itself and
+// all its siblings, with English as x-default.
+const SITE_URL = 'https://www.ifcvieweronline.eu'
+const pageUrl = (l) => `${SITE_URL}/embed/${l === 'en' ? '' : l + '/'}`
+function headLinks(lang) {
+  return [`<link rel="canonical" href="${pageUrl(lang)}" />`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />`].join('\n  ')
+}
+
 function page(lang) {
   const t = T[lang]
   // app base relative to this page: en at /embed/, lang at /embed/<lang>/
@@ -178,6 +188,7 @@ function page(lang) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
+  ${headLinks(lang)}
   <title>${esc(t.title)}</title>
   <meta name="description" content="${escAttr(t.desc)}" />
   <style>

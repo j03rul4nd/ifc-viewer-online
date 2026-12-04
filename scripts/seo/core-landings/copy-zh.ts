@@ -19,6 +19,7 @@ export const copy: LangCopy = {
     rulesLabel: '规则',
     rulesTitle: 'IFC 验证器检查的全部规则',
     rulesSub: '共 {n} 条规则，按验证器中的分组排列。每条规则都链接到其含义，以及在 Revit、Archicad、Tekla、Allplan 或 Civil 3D 中的修复方法。',
+    deliveryNote: '需要检查分包商提交的模型？只需设定一次要求并发送链接：<a>试用交付检查演示</a>（英文）。',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
