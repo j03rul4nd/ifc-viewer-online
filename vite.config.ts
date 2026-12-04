@@ -9,6 +9,7 @@ import { generateEbookPage } from './scripts/seo/generate-ebook-page'
 import { generateMspPage } from './scripts/seo/generate-msp-page'
 import { generateTwinBuilderPage } from './scripts/seo/generate-twin-builder-page'
 import { generateSketchPage } from './scripts/seo/generate-sketch-page'
+import { generateDeliveryPage } from './scripts/seo/generate-delivery-page'
 import { generateLangShells } from './scripts/seo/generate-lang-shells'
 import { addHomeImagesToSitemap, injectHomeImages } from './scripts/seo/home-images'
 
@@ -167,6 +168,7 @@ function generateMspPageShell(): import('vite').Plugin {
       if (!existsSync(distDir)) return
       const r = generateMspPage(distDir)
       generateSketchPage(distDir)
+      generateDeliveryPage(distDir)
       const tb = generateTwinBuilderPage(distDir)
       r.pages += tb.pages; r.errors += tb.errors
       // eslint-disable-next-line no-console

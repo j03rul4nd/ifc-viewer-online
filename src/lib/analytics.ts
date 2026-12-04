@@ -317,7 +317,7 @@ export function trackInviteFeedbackDismissed(props: {
  */
 export function trackRouteChanged(props: {
   to:   'viewer' | 'report'
-  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver'
+  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'delivery'
 }): void {
   track('route_changed', props)
 }
@@ -1079,7 +1079,7 @@ export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'm
 }
 
 /** A blog lead form accepted by the server. No name, no email. */
-export function trackLeadSubmitted(props: { topic: string; category: string; role: string; source: 'blog' }): void {
+export function trackLeadSubmitted(props: { topic: string; category: string; role: string; source: 'blog' | 'delivery_control' }): void {
   track('lead_submitted', props)
 }
 
@@ -1134,6 +1134,29 @@ export function trackRequirementsLinkCreated(props: { has_score: boolean; has_id
 }
 
 /** A supplier opened a requirements link. */
+// ── Delivery control (/delivery/) ─────────────────────────────────────────────
+// Counts and booleans only: never file names, titles, issuers or IDS content.
+
+/** A requirements package was exported as a file. */
+export function trackRequirementsPackageCreated(props: { has_score: boolean; has_ids: boolean; has_naming: boolean; has_profile: boolean; source: 'builder' | 'imported_ids' | 'imported_package' }): void {
+  track('requirements_package_created', props)
+}
+
+/** A submission link (/delivery/#r=…) was copied. */
+export function trackSubmissionLinkCreated(props: { has_score: boolean; has_ids: boolean; has_naming: boolean }): void {
+  track('submission_link_created', props)
+}
+
+/** One IFC file finished its check against a package. */
+export function trackSubmissionChecked(props: { pass: boolean; role: 'supplier' | 'receiver'; batch_size: number; score_bucket: string | null; ids_pass?: boolean; naming_pass?: boolean; demo: boolean }): void {
+  track('submission_checked', props)
+}
+
+/** A submission report or the receiver's summary left the browser as a file. */
+export function trackSubmissionReportDownloaded(props: { format: 'html' | 'json' | 'csv' | 'pdf' | 'bcf'; scope: 'single' | 'summary'; pass?: boolean }): void {
+  track('submission_report_downloaded', props)
+}
+
 export function trackRequirementsLinkOpened(props: { has_score: boolean; has_ids: boolean; valid: boolean }): void {
   track('requirements_link_opened', props)
 }
