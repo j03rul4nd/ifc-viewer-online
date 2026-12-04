@@ -11,6 +11,7 @@ import { INTEGRATION_POSTS_IT } from './integrations-it'
 import { LEAD_POSTS_IT } from './leads-it'
 import { MCP_TOOLS_POSTS_IT } from './mcp-tools-it'
 import { FALSE_POSITIVES_POSTS_IT } from './validation-false-positives-it'
+import { DELIVERY_CONTROL_POSTS_IT } from './delivery-control-it'
 
 export const BLOG_POSTS_IT: BlogPost[] = [
   {
@@ -24837,4 +24838,5 @@ export const BLOG_POSTS_IT: BlogPost[] = [
   ...LEAD_POSTS_IT,
   ...MCP_TOOLS_POSTS_IT,
   ...FALSE_POSITIVES_POSTS_IT,
+  ...DELIVERY_CONTROL_POSTS_IT,
 ]

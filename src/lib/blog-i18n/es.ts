@@ -13,6 +13,7 @@ import { INTEGRATION_POSTS_ES } from './integrations-es'
 import { LEAD_POSTS_ES } from './leads-es'
 import { MCP_TOOLS_POSTS_ES } from './mcp-tools-es'
 import { FALSE_POSITIVES_POSTS_ES } from './validation-false-positives-es'
+import { DELIVERY_CONTROL_POSTS_ES } from './delivery-control-es'
 
 export const BLOG_POSTS_ES_PACK: BlogPost[] = [
   {
@@ -22378,4 +22379,5 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
   ...LEAD_POSTS_ES,
   ...MCP_TOOLS_POSTS_ES,
   ...FALSE_POSITIVES_POSTS_ES,
+  ...DELIVERY_CONTROL_POSTS_ES,
 ]

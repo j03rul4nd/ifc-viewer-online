@@ -119,6 +119,26 @@ const REAL_CAPTURE_BY_KEY = {
     badge: { en: 'LOCAL · NOTHING UPLOADED', es: 'EN LOCAL · SIN SUBIR NADA' },
     shortTitle: 'VALIDATE IFC LOCALLY',
   },
+  'ifc-delivery-control-walkthrough': {
+    source: 'public/blog/images/delivery-control-receiver-summary.jpg',
+    badge: { en: 'FREE · IN THE BROWSER', es: 'GRATIS · EN EL NAVEGADOR' },
+    shortTitle: 'IFC DELIVERY CONTROL',
+  },
+  'ids-template-for-subcontractors': {
+    source: 'public/blog/images/delivery-control-ids-sample-results.jpg',
+    badge: { en: 'SAMPLE IDS · DOWNLOAD', es: 'IDS DE EJEMPLO · DESCARGA' },
+    shortTitle: 'IDS FOR SUBCONTRACTORS',
+  },
+  'ifc-handover-acceptance-iso-19650': {
+    source: 'public/blog/images/delivery-control-requirements-package.jpg',
+    badge: { en: 'ISO 19650 · RECEIVER', es: 'ISO 19650 · QUIEN RECIBE' },
+    shortTitle: 'IFC HANDOVER ACCEPTANCE',
+  },
+  'verifiable-ifc-quality-report': {
+    source: 'public/blog/images/delivery-control-report-html.jpg',
+    badge: { en: 'SHA-256 · VERIFIABLE', es: 'SHA-256 · VERIFICABLE' },
+    shortTitle: 'VERIFIABLE IFC REPORT',
+  },
   'ifc-4-3-validation-false-positives': {
     source: 'public/blog/images/ifc-validation-errors-list-fix-guide.jpg',
     badge: { en: 'IFC 4.3 · INFRASTRUCTURE', es: 'IFC 4.3 · INFRAESTRUCTURA' },
