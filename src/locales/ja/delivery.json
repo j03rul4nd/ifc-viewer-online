@@ -51,7 +51,9 @@
     "summaryTitle": "このパッケージの要件",
     "summaryScore": "Health Score {{min}} 以上",
     "summaryIds": "IDS {{name}} を満たす",
-    "summaryNaming": "{{fields}} 個のフィールドを「{{sep}}」で区切ったファイル名"
+    "summaryNaming": "{{fields}} 個のフィールドを「{{sep}}」で区切ったファイル名",
+    "idsWrite": "要件を作成",
+    "idsEdit": "要件を編集"
   },
   "check": {
     "noPackage": "先に要件を決めるか、パッケージファイルを開いてください。",
@@ -150,5 +152,155 @@
     "thanks": "ありがとうございます。開始時に一度だけご連絡します。",
     "error": "保存できませんでした。もう一度お試しください。",
     "free": "このページの機能はすべて無料のままです：要件、チェック、レポート。"
+  },
+  "author": {
+    "defaultTitle": "プロジェクト要件",
+    "newSpec": "仕様 {{n}}",
+    "title": "IDS タイトル",
+    "template": "テンプレートから始める",
+    "learn": "モデルから学習",
+    "import": ".ids を読み込む",
+    "previewModel": "{{name}} でプレビュー",
+    "previewNone": "参照モデルなし：IFC を選ぶと、編集しながら合格・不合格の件数を確認できます。",
+    "previewChange": "モデルを変更",
+    "previewPick": "参照 IFC を選択",
+    "previewRunning": "チェック中…",
+    "previewError": "このモデルではプレビューを実行できませんでした。",
+    "previewSummary": "合格 {{pass}} · 不合格 {{fail}} · 対象外 {{na}}",
+    "previewBlocked": "マークされた項目を直すとプレビューが更新されます。",
+    "learnTitle": "モデルの内容",
+    "learnRunning": "モデルを読み込み中…",
+    "learnEmpty": "このモデルにはデータを持つ要素が見つかりませんでした。",
+    "learnHint": "すべての納品に含めるべき項目にチェックを入れてください。割合は、そのクラスの要素のうち既に満たしている数です。",
+    "learnAdd": "要件を {{n}} 件追加",
+    "learnSpecName": "{{cls}} の情報",
+    "learnFailed": "この IFC ファイルを読み込めませんでした。",
+    "importFailed": "このファイルは有効な IDS ではありません。",
+    "cancel": "キャンセル",
+    "unnamed": "名前のない仕様",
+    "issueCount": "修正 {{n}} 件",
+    "na": "n/a",
+    "counts": "合格 {{pass}}/{{total}} · 不合格 {{fail}}",
+    "specName": "仕様名",
+    "specCardinality": "モデル内の要素",
+    "description": "説明（任意）",
+    "ifcVersion": "IFC バージョン",
+    "applicability": "適用対象",
+    "applicabilityHint": "これらすべてに一致する要素をチェックします。",
+    "addApplicability": "+ フィルターを追加",
+    "requirements": "必須項目",
+    "addRequirement": "+ 要件を追加",
+    "firstFailures": "不合格: {{names}}",
+    "duplicate": "複製",
+    "removeSpec": "仕様を削除",
+    "addSpec": "+ 仕様を追加",
+    "fixFirst": "エクスポート前に {{n}} 件の項目を修正",
+    "download": ".ids をダウンロード",
+    "apply": "パッケージで使用",
+    "editing": "{{name}} を編集中",
+    "remove": "削除",
+    "cardinality": "カーディナリティ",
+    "enumHint": "カンマ区切りの値",
+    "min": "最小",
+    "max": "最大",
+    "minLength": "最小長",
+    "maxLength": "最大長",
+    "mode": {
+      "any": "任意の値",
+      "exact": "完全一致",
+      "enum": "いずれか",
+      "pattern": "パターン",
+      "bounds": "範囲",
+      "length": "長さ"
+    },
+    "kind": {
+      "entity": "エンティティ",
+      "attribute": "属性",
+      "property": "プロパティ",
+      "classification": "分類",
+      "material": "材料",
+      "partOf": "所属"
+    },
+    "card": {
+      "required": "必須",
+      "optional": "任意",
+      "prohibited": "禁止"
+    },
+    "specCard": {
+      "required": "1 つ以上",
+      "optional": "0 個以上",
+      "prohibited": "不可"
+    },
+    "f": {
+      "entityName": "IFC クラス",
+      "predefinedType": "定義済みタイプ",
+      "attributeName": "属性",
+      "value": "値",
+      "pset": "プロパティセット",
+      "property": "プロパティ",
+      "dataType": "データ型",
+      "system": "体系",
+      "code": "コード",
+      "material": "材料",
+      "relation": "関係",
+      "parent": "親クラス"
+    },
+    "sugg": {
+      "name": "名前が入力済み",
+      "material": "材料が割り当て済み",
+      "classification": "分類済み（{{system}}）"
+    },
+    "issue": {
+      "noSpecs": "仕様を 1 つ以上追加してください。",
+      "specName": "仕様に名前を付けてください。",
+      "noApplicability": "「適用対象」にフィルターを 1 つ以上追加してください。",
+      "noIfcVersion": "IFC バージョンを 1 つ以上選んでください。",
+      "emptyValue": "この項目には値が必要です。",
+      "badEntity": "IFC クラスは IFCWALL のように大文字で書きます。",
+      "badPattern": "このパターンは有効な正規表現ではありません。",
+      "badBounds": "最小値が最大値より大きくなっています。",
+      "badLength": "長さは整数で、最小は最大を超えられません。",
+      "emptyEnumeration": "値をカンマ区切りで 1 つ以上入力してください。",
+      "badDataType": "データ型は IFCLABEL のような IFC 名です。",
+      "badRelation": "不明な関係です。",
+      "notNumber": "数値を入力してください。"
+    },
+    "tpl": {
+      "naming": {
+        "title": "命名（ISO 19650）",
+        "project": "プロジェクトに名前と正式名がある",
+        "storeys": "階が階コードに従っている",
+        "elementNames": "主要要素に意味のある名前がある",
+        "spaces": "スペースに番号と名前がある"
+      },
+      "cobie": {
+        "title": "引き渡し（COBie-lite）",
+        "facility": "施設に名前がある",
+        "spaces": "スペースに名前・正式名・面積がある",
+        "components": "部材に名前とタグがある",
+        "typeInfo": "タイプにメーカーと型番がある"
+      },
+      "structural": {
+        "title": "構造",
+        "members": "構造部材に材料がある",
+        "beams": "梁に耐力・外部の指定がある",
+        "columns": "柱に耐力の指定がある",
+        "slabs": "スラブに耐力と材料がある",
+        "contained": "構造が階に配置されている"
+      },
+      "mep": {
+        "title": "設備（MEP）",
+        "systems": "配管・ダクト・ケーブルラックが系統に属する",
+        "terminals": "吹出口に参照番号がある",
+        "equipment": "機器にタグとメーカーがある"
+      },
+      "infra": {
+        "title": "インフラ（IFC 4.3）",
+        "alignment": "線形に名前がある",
+        "facility": "道路・鉄道・橋に名前と説明がある",
+        "courses": "舗装層に材料があり舗装に属する",
+        "earthworks": "盛土が分類されている"
+      }
+    }
   }
 }

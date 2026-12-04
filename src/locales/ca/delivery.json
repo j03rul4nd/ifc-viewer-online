@@ -51,7 +51,9 @@
     "summaryTitle": "Aquest paquet demana",
     "summaryScore": "Health Score d'almenys {{min}}",
     "summaryIds": "Complir l'IDS {{name}}",
-    "summaryNaming": "Nom de fitxer amb {{fields}} camps, separats per \"{{sep}}\""
+    "summaryNaming": "Nom de fitxer amb {{fields}} camps, separats per \"{{sep}}\"",
+    "idsWrite": "Redacta els requisits",
+    "idsEdit": "Edita els requisits"
   },
   "check": {
     "noPackage": "Defineix primer els requisits o obre un fitxer de paquet.",
@@ -150,5 +152,155 @@
     "thanks": "Gràcies. T'escriurem un cop, quan obri.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "free": "Tot el que hi ha en aquesta pàgina continua sent gratuït: els requisits, la comprovació i els informes."
+  },
+  "author": {
+    "defaultTitle": "Requisits del projecte",
+    "newSpec": "Especificació {{n}}",
+    "title": "Títol de l'IDS",
+    "template": "Comença amb una plantilla",
+    "learn": "Aprèn d'un model",
+    "import": "Importa .ids",
+    "previewModel": "Previsualització a {{name}}",
+    "previewNone": "Sense model de referència: tria un IFC per veure quants compleixen i fallen mentre edites.",
+    "previewChange": "Canvia el model",
+    "previewPick": "Tria un IFC de referència",
+    "previewRunning": "Comprovant…",
+    "previewError": "No s'ha pogut executar la previsualització amb aquest model.",
+    "previewSummary": "{{pass}} compleixen · {{fail}} fallen · {{na}} no s'apliquen",
+    "previewBlocked": "Corregeix els camps marcats per actualitzar la previsualització.",
+    "learnTitle": "Què conté el model",
+    "learnRunning": "Llegint el model…",
+    "learnEmpty": "No s'han trobat elements amb dades en aquest model.",
+    "learnHint": "Marca el que ha de contenir cada lliurament. El percentatge indica quants elements d'aquesta classe ja ho tenen.",
+    "learnAdd": "Afegeix {{n}} requisits",
+    "learnSpecName": "Informació de {{cls}}",
+    "learnFailed": "No s'ha pogut llegir aquest fitxer IFC.",
+    "importFailed": "Aquest fitxer no és un IDS vàlid.",
+    "cancel": "Cancel·la",
+    "unnamed": "Especificació sense nom",
+    "issueCount": "{{n}} per corregir",
+    "na": "n/a",
+    "counts": "{{pass}}/{{total}} compleixen · {{fail}} fallen",
+    "specName": "Nom de l'especificació",
+    "specCardinality": "Elements al model",
+    "description": "Descripció (opcional)",
+    "ifcVersion": "Versió IFC",
+    "applicability": "S'aplica a",
+    "applicabilityHint": "Es comproven els elements que compleixen tots aquests filtres.",
+    "addApplicability": "+ Afegeix un filtre",
+    "requirements": "Ha de tenir",
+    "addRequirement": "+ Afegeix un requisit",
+    "firstFailures": "Fallen: {{names}}",
+    "duplicate": "Duplica",
+    "removeSpec": "Elimina l'especificació",
+    "addSpec": "+ Afegeix una especificació",
+    "fixFirst": "{{n}} camps per corregir abans d'exportar",
+    "download": "Baixa el .ids",
+    "apply": "Fes-lo servir al paquet",
+    "editing": "Editant {{name}}",
+    "remove": "Treu",
+    "cardinality": "Cardinalitat",
+    "enumHint": "Valors separats per comes",
+    "min": "Mín.",
+    "max": "Màx.",
+    "minLength": "Longitud mín.",
+    "maxLength": "Longitud màx.",
+    "mode": {
+      "any": "Qualsevol valor",
+      "exact": "Exactament",
+      "enum": "Un de",
+      "pattern": "Patró",
+      "bounds": "Interval",
+      "length": "Longitud"
+    },
+    "kind": {
+      "entity": "Entitat",
+      "attribute": "Atribut",
+      "property": "Propietat",
+      "classification": "Classificació",
+      "material": "Material",
+      "partOf": "Part de"
+    },
+    "card": {
+      "required": "Obligatori",
+      "optional": "Opcional",
+      "prohibited": "Prohibit"
+    },
+    "specCard": {
+      "required": "Almenys un",
+      "optional": "Zero o més",
+      "prohibited": "Cap permès"
+    },
+    "f": {
+      "entityName": "Classe IFC",
+      "predefinedType": "Tipus predefinit",
+      "attributeName": "Atribut",
+      "value": "Valor",
+      "pset": "Conjunt de propietats",
+      "property": "Propietat",
+      "dataType": "Tipus de dada",
+      "system": "Sistema",
+      "code": "Codi",
+      "material": "Material",
+      "relation": "Relació",
+      "parent": "Classe contenidora"
+    },
+    "sugg": {
+      "name": "Nom omplert",
+      "material": "Material assignat",
+      "classification": "Classificat ({{system}})"
+    },
+    "issue": {
+      "noSpecs": "Afegeix almenys una especificació.",
+      "specName": "Posa nom a l'especificació.",
+      "noApplicability": "Afegeix almenys un filtre a \"S'aplica a\".",
+      "noIfcVersion": "Tria almenys una versió IFC.",
+      "emptyValue": "Aquest camp necessita un valor.",
+      "badEntity": "Les classes IFC van en majúscules, com IFCWALL.",
+      "badPattern": "Aquest patró no és una expressió regular vàlida.",
+      "badBounds": "El mínim és més gran que el màxim.",
+      "badLength": "Les longituds són nombres enters i el mínim no pot superar el màxim.",
+      "emptyEnumeration": "Indica almenys un valor, separats per comes.",
+      "badDataType": "Els tipus de dada són noms IFC, com IFCLABEL.",
+      "badRelation": "Relació desconeguda.",
+      "notNumber": "Introdueix un nombre."
+    },
+    "tpl": {
+      "naming": {
+        "title": "Nomenclatura (ISO 19650)",
+        "project": "El projecte té nom i nom llarg",
+        "storeys": "Les plantes segueixen el codi de nivell",
+        "elementNames": "Els elements principals tenen un nom útil",
+        "spaces": "Els espais tenen número i nom"
+      },
+      "cobie": {
+        "title": "Lliurament (COBie-lite)",
+        "facility": "La instal·lació té nom",
+        "spaces": "Els espais tenen nom, nom llarg i superfície",
+        "components": "Els components porten nom i etiqueta",
+        "typeInfo": "Els tipus porten fabricant i model"
+      },
+      "structural": {
+        "title": "Estructures",
+        "members": "Els elements estructurals tenen material",
+        "beams": "Les bigues indiquen si són portants i exteriors",
+        "columns": "Els pilars indiquen si són portants",
+        "slabs": "Els forjats indiquen si són portants i el material",
+        "contained": "L'estructura està situada en una planta"
+      },
+      "mep": {
+        "title": "Instal·lacions (MEP)",
+        "systems": "Canonades, conductes i safates pertanyen a un sistema",
+        "terminals": "Els difusors tenen referència",
+        "equipment": "Els equips tenen etiqueta i fabricant"
+      },
+      "infra": {
+        "title": "Infraestructura (IFC 4.3)",
+        "alignment": "Els eixos tenen nom",
+        "facility": "Carretera, via i pont tenen nom i descripció",
+        "courses": "Les capes del ferm tenen material i pertanyen a un ferm",
+        "earthworks": "El reblert de terres està classificat"
+      }
+    }
   }
 }

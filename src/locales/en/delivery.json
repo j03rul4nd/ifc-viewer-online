@@ -51,7 +51,9 @@
     "summaryTitle": "This package asks for",
     "summaryScore": "Health Score of at least {{min}}",
     "summaryIds": "Pass the IDS {{name}}",
-    "summaryNaming": "File name following {{fields}} fields, separated by \"{{sep}}\""
+    "summaryNaming": "File name following {{fields}} fields, separated by \"{{sep}}\"",
+    "idsWrite": "Write requirements",
+    "idsEdit": "Edit requirements"
   },
   "check": {
     "noPackage": "Set the requirements first, or open a package file.",
@@ -150,5 +152,155 @@
     "thanks": "Thanks. We will write once, when it opens.",
     "error": "Could not save it. Try again.",
     "free": "Everything on this page stays free: the requirements, the check and the reports."
+  },
+  "author": {
+    "defaultTitle": "Project requirements",
+    "newSpec": "Specification {{n}}",
+    "title": "IDS title",
+    "template": "Start from a template",
+    "learn": "Learn from a model",
+    "import": "Import .ids",
+    "previewModel": "Preview on {{name}}",
+    "previewNone": "No reference model: pick an IFC to see pass and fail counts while you edit.",
+    "previewChange": "Change model",
+    "previewPick": "Pick a reference IFC",
+    "previewRunning": "Checking…",
+    "previewError": "The preview could not run on this model.",
+    "previewSummary": "{{pass}} pass · {{fail}} fail · {{na}} not applicable",
+    "previewBlocked": "Fix the marked fields to update the preview.",
+    "learnTitle": "What the model contains",
+    "learnRunning": "Reading the model…",
+    "learnEmpty": "No elements with data were found in this model.",
+    "learnHint": "Tick what every delivery must contain. The percentage is how many elements of that class already have it.",
+    "learnAdd": "Add {{n}} requirements",
+    "learnSpecName": "{{cls}} information",
+    "learnFailed": "Could not read that IFC file.",
+    "importFailed": "That file is not a valid IDS.",
+    "cancel": "Cancel",
+    "unnamed": "Unnamed specification",
+    "issueCount": "{{n}} to fix",
+    "na": "n/a",
+    "counts": "{{pass}}/{{total}} pass · {{fail}} fail",
+    "specName": "Specification name",
+    "specCardinality": "Elements in the model",
+    "description": "Description (optional)",
+    "ifcVersion": "IFC version",
+    "applicability": "Applies to",
+    "applicabilityHint": "Elements that match all of these are checked.",
+    "addApplicability": "+ Add a filter",
+    "requirements": "Must have",
+    "addRequirement": "+ Add a requirement",
+    "firstFailures": "Failing: {{names}}",
+    "duplicate": "Duplicate",
+    "removeSpec": "Delete specification",
+    "addSpec": "+ Add specification",
+    "fixFirst": "{{n}} fields to fix before export",
+    "download": "Download .ids",
+    "apply": "Use in package",
+    "editing": "Editing {{name}}",
+    "remove": "Remove",
+    "cardinality": "Cardinality",
+    "enumHint": "Values separated by commas",
+    "min": "Min",
+    "max": "Max",
+    "minLength": "Min length",
+    "maxLength": "Max length",
+    "mode": {
+      "any": "Any value",
+      "exact": "Exactly",
+      "enum": "One of",
+      "pattern": "Pattern",
+      "bounds": "Range",
+      "length": "Length"
+    },
+    "kind": {
+      "entity": "Entity",
+      "attribute": "Attribute",
+      "property": "Property",
+      "classification": "Classification",
+      "material": "Material",
+      "partOf": "Part of"
+    },
+    "card": {
+      "required": "Required",
+      "optional": "Optional",
+      "prohibited": "Prohibited"
+    },
+    "specCard": {
+      "required": "At least one",
+      "optional": "Zero or more",
+      "prohibited": "None allowed"
+    },
+    "f": {
+      "entityName": "IFC class",
+      "predefinedType": "Predefined type",
+      "attributeName": "Attribute",
+      "value": "Value",
+      "pset": "Property set",
+      "property": "Property",
+      "dataType": "Data type",
+      "system": "System",
+      "code": "Code",
+      "material": "Material",
+      "relation": "Relation",
+      "parent": "Parent class"
+    },
+    "sugg": {
+      "name": "Name filled in",
+      "material": "Material assigned",
+      "classification": "Classified ({{system}})"
+    },
+    "issue": {
+      "noSpecs": "Add at least one specification.",
+      "specName": "Name the specification.",
+      "noApplicability": "Add at least one \"Applies to\" filter.",
+      "noIfcVersion": "Pick at least one IFC version.",
+      "emptyValue": "This field needs a value.",
+      "badEntity": "IFC classes are written in capitals, like IFCWALL.",
+      "badPattern": "This pattern is not a valid regular expression.",
+      "badBounds": "The minimum is greater than the maximum.",
+      "badLength": "Lengths are whole numbers and the minimum cannot exceed the maximum.",
+      "emptyEnumeration": "List at least one value, separated by commas.",
+      "badDataType": "Data types are IFC names, like IFCLABEL.",
+      "badRelation": "Unknown relation.",
+      "notNumber": "Enter a number."
+    },
+    "tpl": {
+      "naming": {
+        "title": "Naming (ISO 19650)",
+        "project": "Project has a name and long name",
+        "storeys": "Storeys follow the level code",
+        "elementNames": "Main elements have a meaningful name",
+        "spaces": "Spaces have a number and a name"
+      },
+      "cobie": {
+        "title": "Handover (COBie-lite)",
+        "facility": "Facility has a name",
+        "spaces": "Spaces have name, long name and area",
+        "components": "Components carry a name and a tag",
+        "typeInfo": "Types carry manufacturer and model"
+      },
+      "structural": {
+        "title": "Structural",
+        "members": "Structural members have a material",
+        "beams": "Beams state load bearing and exterior",
+        "columns": "Columns state load bearing",
+        "slabs": "Slabs state load bearing and material",
+        "contained": "Structure is placed on a storey"
+      },
+      "mep": {
+        "title": "MEP",
+        "systems": "Pipes, ducts and trays belong to a system",
+        "terminals": "Air terminals have a reference",
+        "equipment": "Equipment has a tag and manufacturer"
+      },
+      "infra": {
+        "title": "Infrastructure (IFC 4.3)",
+        "alignment": "Alignments are named",
+        "facility": "Road, railway and bridge are named and described",
+        "courses": "Pavement courses have a material and belong to a pavement",
+        "earthworks": "Earthworks fill is classified"
+      }
+    }
   }
 }
