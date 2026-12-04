@@ -22194,7 +22194,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           [
             "IFC Viewer Online",
             "Browser",
-            "Kostenlos; kostenpflichtige Tarife ab 19 € im Monat ergänzen Serverfunktionen",
+            "Kostenlos; kostenpflichtige Tarife ab 29 € im Monat ergänzen Serverfunktionen",
             "44 feste Regeln und ein Score von 0 bis 100",
             "Ja, IDS 1.0",
             "Bleibt im Browser",

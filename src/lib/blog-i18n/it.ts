@@ -22361,7 +22361,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           [
             "IFC Viewer Online",
             "Browser",
-            "Gratuito; i piani a pagamento da 19 € al mese aggiungono funzioni su server",
+            "Gratuito; i piani a pagamento da 29 € al mese aggiungono funzioni su server",
             "44 regole fisse e un punteggio da 0 a 100",
             "Sì, IDS 1.0",
             "Resta nel browser",

@@ -882,6 +882,10 @@ export interface MapFeaturePickedEvent {
     heightM?: number;
     /** True when the height was inferred from tags rather than surveyed. */
     heightEstimated: boolean;
+    /** Dataset the feature came from, e.g. `osm-overpass`, `overture`. Since FUSION F1. */
+    sourceId?: string;
+    /** Provenance class: observed, reconstructed, attribute-derived, interpolated, procedural, visual-only. */
+    provenanceClass?: string;
 }
 /** A background preset name. */
 export type BackgroundPreset = 'studio' | 'white' | 'paper' | 'blueprint' | 'sky';

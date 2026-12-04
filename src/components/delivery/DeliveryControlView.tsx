@@ -27,6 +27,7 @@ import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../l
 import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
 import NotifyMeForm from '../pricing/NotifyMeForm'
+import { LocaleSuggestion } from '../LocaleSuggestion'
 import PackageBuilder, { PackageSummary, payloadFromState, stateFromPayload, type BuilderState } from './PackageBuilder'
 import { downloadText, printHtml, stemOf } from './download'
 import { Monitor, Moon, Sun } from 'lucide-react'
@@ -309,6 +310,7 @@ export default function DeliveryControlView() {
   return (
     <div className="min-h-full bg-[var(--bg)] text-[var(--text)]">
       <main className="mx-auto w-full max-w-[1040px] px-4 py-6 sm:py-10 flex flex-col gap-6">
+        <LocaleSuggestion mode="switch" className="-mb-3 flex items-center gap-3 text-[13px] text-[var(--text-dim)]" />
         <header className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <p className="m-0 text-[12px] uppercase tracking-wide text-[var(--accent)]">{t('header.eyebrow')}</p>

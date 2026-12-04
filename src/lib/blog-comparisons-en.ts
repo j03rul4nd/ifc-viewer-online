@@ -210,7 +210,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
         type: 'table',
         headers: ['Tool', 'Runs on', 'Published price', 'Rule checks', 'IDS', 'Where the file goes'],
         rows: [
-          ['IFC Viewer Online', 'Browser', 'Free; paid plans from €19 a month add server features', '44 fixed rules and a 0–100 score', 'Yes, IDS 1.0', 'Stays in the browser'],
+          ['IFC Viewer Online', 'Browser', 'Free; paid plans from €29 a month add server features', '44 fixed rules and a 0–100 score', 'Yes, IDS 1.0', 'Stays in the browser'],
           ['Solibri', 'Not stated on the pricing page', 'Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772 per licence per year', 'Predefined rules from Essential, custom rules from Advanced', 'From Advanced', 'Not stated'],
           ['buildingSMART validation service', 'Browser', 'Free, account required', 'STEP syntax, schema, normative rules, industry practices', 'Not mentioned', 'Uploaded, 256 MB at most'],
           ['BIMcollab Zoom', 'Not stated on the product page', 'Platform plans €12.50, €18.75 and €25 per user per month, billed yearly', 'Clash management, Smart Views, lists', 'Yes', 'Not stated'],

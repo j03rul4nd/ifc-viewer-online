@@ -19,6 +19,9 @@ export const DELIVERY_SEO = {
   imageAlt: 'IFC delivery control: requirements, submissions and verdicts',
 }
 
+/** One-line outcome under the h1 of the static shell. */
+export const DELIVERY_OUTCOME = 'Know which subcontractor models meet your requirements before they reach your coordination model.'
+
 export const DELIVERY_FAQ: { q: string; a: string }[] = [
   { q: 'Do subcontractors need an account?', a: 'No. They open the link, drop their IFC and see pass or fail per requirement in their browser. The file is not uploaded.' },
   { q: 'What can the requirements include?', a: 'An IDS file, a minimum Health Score with a rule profile, and an ISO 19650 file name convention. Any combination.' },
@@ -31,6 +34,8 @@ function body(): string {
   return [
     '<main>',
     '<h1>IFC delivery control</h1>',
+    `<p>${esc(DELIVERY_OUTCOME)}</p>`,
+    '<p><a href="/ifc-delivery-control/">Hosted delivery control for teams: early access</a></p>',
     `<p>${esc(DELIVERY_SEO.description)}</p>`,
     ``,
     '<h2>Questions</h2>',

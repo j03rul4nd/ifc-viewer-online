@@ -151,7 +151,7 @@ export const copy: LangCopy = {
             ['Total', '', '', '1,032 min ≈ 17 h'],
           ],
           after: [
-            'At €45 an hour that is about €775 a month. Team is planned at €59 per editor a month billed yearly, with three editors minimum (€177 a month), so by these assumptions it pays back about four times its cost.',
+            'At €45 an hour that is about €775 a month. The Project plan is €149 a month per project with five seats included, so by these assumptions it pays back about five times its cost.',
           ],
         },
         {
@@ -159,7 +159,7 @@ export const copy: LangCopy = {
           sub: 'Each vendor column says only what that vendor\'s own page said on the day we read it.',
           head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Team (preview)'],
           rows: [
-            ['Published price', 'Basic €12.50, Advanced €18.75, Enterprise €25 per user a month billed yearly', 'Per licence a year: Essential €1,428, Advanced €2,109, Premium €2,772', 'Planned: €59 per editor a month billed yearly, three editors minimum. Not on sale yet'],
+            ['Published price', 'Basic €12.50, Advanced €18.75, Enterprise €25 per user a month billed yearly', 'Per licence a year: Essential €1,428, Advanced €2,109, Premium €2,772', 'Project plan: €149 a month per project, five seats included. Not on sale yet'],
             ['Issues', 'BCF-based issue management with plug-ins for BIM tools', 'BCF issue management from Essential', 'Issues with camera, deadline and suggested fix; BCF in and out (preview)'],
             ['Rules', 'Clash rules and smart views shared for use in BIMcollab Zoom', 'Predefined rules from Essential; custom rules from Advanced; rule governance in Premium', 'Rules as sentences, IDS 1.0, shared library with approval (preview)'],
             ['Guests', 'One or two guest accounts per paid user, depending on the plan', 'Not stated on the pricing page', 'Guests comment for free'],
@@ -182,7 +182,7 @@ export const copy: LangCopy = {
         ['Is clash detection free?', 'No. Clash detection between disciplines is a new tool and it will be paid. Opening, federating and checking each model stays free. More in the post on [clash detection in the browser](postClash).'],
         ['Can we use our client\'s IDS?', 'Yes, and that part is free today. In Team you can also import an IDS into the company library and keep its versions.'],
         ['Does it replace BIMcollab or Solibri?', 'Not for every team. See the comparison above, with the prices from their pages and the date we read them.'],
-        ['How much will it cost?', 'It is planned at €59 per editor a month billed yearly, three editors minimum; guests are free. Prices may change before launch; see the [plans](pricing).'],
+        ['How much will it cost?', 'It is planned within the Project plan, €149 a month per project with five seats included; guests are free. Prices may change before launch; see the [plans](pricing).'],
         ['Can we check a whole folder of models?', 'That is part of the paid preview too: read how [batch validation](postBatch) works.'],
       ],
       faqSources: ['bimcollab', 'solibri'],

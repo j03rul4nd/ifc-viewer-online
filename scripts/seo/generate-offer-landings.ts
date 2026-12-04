@@ -223,6 +223,14 @@ const CSS = `${CORE_CSS}
     .lead.done .form-row, .lead.done .btn { display: none; }
     .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
     @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .outcomes strong { font-size: 26px; } }
+    @media (max-width: 480px) {
+      table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
+      table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
+      table.facts tbody th { padding-bottom: 2px; }
+      table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
+      table.facts tbody tr { padding: 8px 0; }
+      table.facts tbody tr + tr { border-top: 1px solid var(--lc-line); }
+    }
 `
 
 // Funnel events and the early-access form. Plain ES5, no dependencies.
