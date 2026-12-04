@@ -53,16 +53,52 @@ export function payloadFromState(s: BuilderState): RequirementsPayload | null {
   return hasRequirement(p) ? p : null
 }
 
-/** "This package asks for" — shared by the builder and the supplier header. */
-export function PackageSummary({ payload }: { payload: RequirementsPayload }) {
+/** Count of requirements in a package (score, IDS, file name). */
+export const requirementCount = (p: RequirementsPayload | null): number =>
+  p ? Number(typeof p.s === 'number') + Number(!!p.x) + Number(!!p.n) : 0
+
+/** What the package asks for, as one compact definition list. Shown once:
+ *  next to the drop zone (receiver) or under the supplier header. */
+export function PackageSummary({ payload, onEdit }: { payload: RequirementsPayload; onEdit?: () => void }) {
   const { t: tt } = useTranslation('delivery' as never)
   const t = tt as unknown as Tf
+  const dt = 'text-[var(--text-faint)]'
+  const dd = 'm-0 min-w-0 truncate text-[var(--text)] tabular-nums'
   return (
-    <ul className="m-0 p-0 list-none flex flex-col gap-1 text-[12.5px] text-[var(--text-muted)]">
-      {typeof payload.s === 'number' && <li>· {t('builder.summaryScore', { min: payload.s })}</li>}
-      {payload.x && <li>· {t('builder.summaryIds', { name: payload.xn ?? 'IDS' })}</li>}
-      {payload.n && <li>· {t('builder.summaryNaming', { fields: payload.n.f.length, sep: payload.n.sep })}</li>}
-    </ul>
+    <dl className="m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-[12.5px]">
+      {typeof payload.s === 'number' && <><dt className={dt}>{t('builder.minScoreShort')}</dt><dd className={dd}>{payload.s}</dd></>}
+      {payload.x && <><dt className={dt}>IDS</dt><dd className={`${dd} font-mono text-[12px]`} title={payload.xn ?? 'IDS'}>{payload.xn ?? 'IDS'}</dd></>}
+      {payload.n && <><dt className={dt}>{t('check.col.naming')}</dt><dd className={dd}>{t('builder.namingShort', { fields: payload.n.f.length, sep: payload.n.sep })}</dd></>}
+      {onEdit && (
+        <dd className="col-start-2 m-0 pt-0.5">
+          <button type="button" onClick={onEdit} className="p-0 text-[12.5px] text-[var(--text-dim)] underline underline-offset-2 hover:text-[var(--text)]">{t('builder.edit')}</button>
+        </dd>
+      )}
+    </dl>
+  )
+}
+
+/** A concrete file name that satisfies the rule, one span per field. */
+function NamingExample({ rule }: { rule: NonNullable<RequirementsPayload['n']> }) {
+  const { t: tt } = useTranslation('delivery' as never)
+  const t = tt as unknown as Tf
+  const sample = (f: NonNullable<RequirementsPayload['n']>['f'][number]): string => {
+    if (f.v?.length) return f.v[0]
+    const len = Math.max(f.mn ?? 0, Math.min(f.mx ?? 3, 3), 2)
+    return f.d ? '1'.padStart(Math.max(len, 4), '0') : 'X'.repeat(len)
+  }
+  return (
+    <p className="m-0 flex flex-wrap items-baseline gap-x-2 text-[12px] text-[var(--text-faint)]">
+      <span>{t('builder.namingExample')}</span>
+      <code className="font-mono text-[12.5px] break-all">
+        {rule.f.map((f, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <span className="text-[var(--text-faint)]">{rule.sep}</span>}
+            <span title={f.c} className={i % 2 ? 'text-[var(--accent)]' : 'text-[var(--text)]'}>{sample(f)}</span>
+          </React.Fragment>
+        ))}
+      </code>
+    </p>
   )
 }
 
@@ -137,7 +173,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
           <h2 className="m-0 text-[16px] font-semibold text-[var(--text)]">{t('builder.title')}</h2>
           <p className="m-0 mt-0.5 text-[12.5px] text-[var(--text-faint)]">{t('builder.intro')}</p>
         </div>
-        <button type="button" onClick={() => pkgInput.current?.click()} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[12.5px] text-[var(--text)] hover:border-[var(--accent)]">
+        <button type="button" onClick={() => pkgInput.current?.click()} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[12.5px] text-[var(--text)] hover:border-[var(--text-faint)]">
           {t('builder.importPackage')}
         </button>
         <input ref={pkgInput} type="file" accept=".json,.ids,.xml,application/json" className="hidden"
@@ -155,7 +191,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         </label>
       </div>
 
-      <fieldset className="m-0 p-3 rounded-lg border border-[var(--border)] flex flex-col gap-2">
+      <fieldset className="m-0 min-w-0 p-3 rounded-md border border-[var(--border)] flex flex-col gap-2">
         <label className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text)]">
           <input type="checkbox" checked={state.useScore} onChange={(e) => set({ useScore: e.target.checked })} />
           {t('builder.score')}
@@ -174,7 +210,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         )}
       </fieldset>
 
-      <fieldset className="m-0 p-3 rounded-lg border border-[var(--border)] flex flex-col gap-2 min-w-0">
+      <fieldset className="m-0 min-w-0 p-3 rounded-md border border-[var(--border)] flex flex-col gap-2">
         <legend className="px-1 text-[13px] text-[var(--text)]">{t('builder.ids')}</legend>
         {state.ids ? (
           <div className="flex items-center gap-2 text-[12.5px] text-[var(--text)]">
@@ -185,8 +221,8 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
           <p className="m-0 text-[12px] text-[var(--text-faint)]">{t('builder.idsNone')}</p>
         )}
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setAuthoring(true)} disabled={authoring} className="h-8 px-3 rounded-md border border-[var(--accent)] text-[12.5px] text-[var(--text)] disabled:opacity-40">{state.ids ? t('builder.idsEdit') : t('builder.idsWrite')}</button>
-          <button type="button" onClick={() => idsInput.current?.click()} className="h-8 px-3 rounded-md border border-[var(--border-control)] text-[12.5px] text-[var(--text)] hover:border-[var(--accent)]">{t('builder.idsImport')}</button>
+          <button type="button" onClick={() => setAuthoring(true)} disabled={authoring} className="h-8 px-3 rounded-md border border-[var(--border-control)] text-[12.5px] hover:border-[var(--text-faint)] text-[var(--text)] disabled:opacity-40">{state.ids ? t('builder.idsEdit') : t('builder.idsWrite')}</button>
+          <button type="button" onClick={() => idsInput.current?.click()} className="h-8 px-3 rounded-md border border-[var(--border-control)] text-[12.5px] text-[var(--text)] hover:border-[var(--text-faint)]">{t('builder.idsImport')}</button>
           <input ref={idsInput} type="file" accept=".ids,.xml" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readIds(f) }} />
           <select aria-label={t('builder.idsExample')} value="" onChange={(e) => {
             const ex = IDS_EXAMPLES.find((x) => x.id === e.target.value)
@@ -205,31 +241,26 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         )}
       </fieldset>
 
-      <fieldset className="m-0 p-3 rounded-lg border border-[var(--border)] flex flex-col gap-2">
+      <fieldset className="m-0 min-w-0 p-3 rounded-md border border-[var(--border)] flex flex-col gap-2">
         <label className="flex items-center gap-2 text-[13px] text-[var(--text)]">
           <input type="checkbox" checked={!!state.naming} onChange={(e) => set({ naming: e.target.checked ? preset() : null })} />
           {t('builder.naming')}
         </label>
         <p className="m-0 text-[12px] text-[var(--text-faint)]">{t('builder.namingHint')}</p>
-        {state.naming && <NamingRuleEditor rule={state.naming} onChange={(n) => set({ naming: n })} />}
+        {state.naming && <div className="min-w-0 max-w-full overflow-hidden"><NamingRuleEditor rule={state.naming} onChange={(n) => set({ naming: n })} /></div>}
+        {state.naming && state.naming.f.length > 0 && <NamingExample rule={state.naming} />}
       </fieldset>
 
-      {payload && (
-        <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--border)]">
-          <p className="m-0 mb-1 text-[12px] font-medium text-[var(--text-dim)]">{t('builder.summaryTitle')}</p>
-          <PackageSummary payload={payload} />
-        </div>
-      )}
 
       {!payload && <p className="m-0 text-[12.5px] text-[var(--text-faint)]">{t('builder.needTitle')}</p>}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <button type="button" disabled={!payload} onClick={onCheck} className="h-9 px-4 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-medium disabled:opacity-40 hover:brightness-110">
           {t('builder.checkNow')}
         </button>
-        <button type="button" disabled={!payload || busy} onClick={() => void copyLink()} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--accent)]">
+        <button type="button" disabled={!payload || busy} onClick={() => void copyLink()} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--text-faint)]">
           {t('builder.copyLink')}
         </button>
-        <button type="button" disabled={!payload} onClick={download} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--accent)]">
+        <button type="button" disabled={!payload} onClick={download} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--text-faint)]">
           {t('builder.download')}
         </button>
       </div>

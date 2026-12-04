@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. Requisiti",
-    "check": "2. Verifica gli invii"
+    "check": "2. Verifica gli invii",
+    "requirementsShort": "Requisiti",
+    "submissionsShort": "Consegne"
   },
   "supplier": {
     "label": "Requisiti di {{issuer}}",
@@ -53,7 +55,11 @@
     "summaryIds": "Rispettare l'IDS {{name}}",
     "summaryNaming": "Un nome file con {{fields}} campi, separati da \"{{sep}}\"",
     "idsWrite": "Scrivi i requisiti",
-    "idsEdit": "Modifica i requisiti"
+    "idsEdit": "Modifica i requisiti",
+    "edit": "Modifica",
+    "namingShort": "{{fields}} campi, \"{{sep}}\"",
+    "namingExample": "Esempio",
+    "minScoreShort": "Punteggio min."
   },
   "check": {
     "noPackage": "Definisci prima i requisiti o apri un file di pacchetto.",
@@ -112,7 +118,11 @@
     "supplierNext": "Scarica il report e invialo con il tuo modello. Il destinatario può verificare che non sia stato modificato.",
     "noneFound": "obbligatorio, nessuno trovato nel modello",
     "dropHintSupplier": "Più file insieme. Non viene caricato nulla.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "progress": "{{done}} di {{total}} verificati",
+    "queuedCount": "{{count}} in coda",
+    "dropStrip": "Trascina file .ifc, o un report (.html/.json) per verificare che non sia stato modificato",
+    "dropStripSupplier": "Trascina i tuoi file .ifc. Non viene caricato nulla."
   },
   "report": {
     "docTitle": "Verifica di consegna IFC",

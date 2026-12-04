@@ -12,7 +12,9 @@
   },
   "tabs": {
     "requirements": "1. Exigences",
-    "check": "2. Vérifier les envois"
+    "check": "2. Vérifier les envois",
+    "requirementsShort": "Exigences",
+    "submissionsShort": "Livraisons"
   },
   "supplier": {
     "label": "Exigences de {{issuer}}",
@@ -53,7 +55,11 @@
     "summaryIds": "Respecter l'IDS {{name}}",
     "summaryNaming": "Un nom de fichier à {{fields}} champs, séparés par « {{sep}} »",
     "idsWrite": "Rédiger les exigences",
-    "idsEdit": "Modifier les exigences"
+    "idsEdit": "Modifier les exigences",
+    "edit": "Modifier",
+    "namingShort": "{{fields}} champs, « {{sep}} »",
+    "namingExample": "Exemple",
+    "minScoreShort": "Score min."
   },
   "check": {
     "noPackage": "Définissez d'abord les exigences ou ouvrez un fichier de paquet.",
@@ -112,7 +118,11 @@
     "supplierNext": "Téléchargez le rapport et envoyez-le avec votre modèle. Le destinataire peut vérifier qu'il n'a pas été modifié.",
     "noneFound": "obligatoire, aucun trouvé dans le modèle",
     "dropHintSupplier": "Plusieurs à la fois. Rien n'est envoyé.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "progress": "{{done}} sur {{total}} vérifiés",
+    "queuedCount": "{{count}} en attente",
+    "dropStrip": "Déposez des fichiers .ifc, ou un rapport (.html/.json) pour vérifier qu'il n'a pas été modifié",
+    "dropStripSupplier": "Déposez vos fichiers .ifc. Rien n'est envoyé."
   },
   "report": {
     "docTitle": "Vérification de livraison IFC",
