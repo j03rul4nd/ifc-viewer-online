@@ -83,5 +83,37 @@
     "cafe": "Cafetería / bar",
     "parking": "Aparcamiento",
     "lake": "Lago"
+  },
+  "wind": {
+    "title": "Viento",
+    "show": "Mostrar el campo de viento 3D",
+    "loading": "Cargando viento…",
+    "error": "Datos de viento no disponibles. Desmarca y vuelve a intentarlo.",
+    "paid": "El campo de viento animado y la exposición al viento por remonte forman parte del plan de esquí de pago.",
+    "legend": "Velocidad del viento (km/h)",
+    "scale": {
+      "calm": "Calma",
+      "light": "Flojo",
+      "moderate": "Moderado",
+      "strong": "Fuerte",
+      "gusty": "Rachas"
+    },
+    "exposure": "Colorear remontes y pistas por exposición al viento",
+    "rating": {
+      "good": "Buena",
+      "moderate": "Moderada",
+      "poor": "Mala"
+    },
+    "chip": "Exposición al viento: {{rating}} (rachas {{gust}} km/h)",
+    "note": "La exposición usa umbrales de racha aproximados en la estación superior y a lo largo de la línea. Es una estimación, no la decisión operativa de la estación."
+  },
+  "timeline": {
+    "label": "Hora",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "live": "En directo",
+    "now": "Ahora",
+    "ahead": "dentro de {{h}} h",
+    "ago": "hace {{h}} h"
   }
 }

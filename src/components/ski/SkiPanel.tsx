@@ -30,6 +30,10 @@ import type { WeatherSample } from '../../lib/layers/connectors/weather-provider
 import { isLowMemoryDevice } from '../../lib/geo/scene-budget'
 import type { EquirectPin } from '../../lib/ski/equirect-pin'
 import { SKI_EXTRA_LEGEND, SKI_LEGEND } from '../../lib/ski/ski-layer'
+import { loadWindGrid, resolveWindProvider, type WindGrid } from '../../lib/ski/ski-wind-grid'
+import { WIND_COLOR_STOPS, WIND_RATING_COLORS, type WindRating } from '../../lib/ski/ski-wind'
+import { snapHour, useSkiTime } from '../../lib/ski/ski-time'
+import SkiTimeline from './SkiTimeline'
 
 /** The `ski` namespace loads lazily, so its keys are not in the typed resources. */
 type SkiT = (key: string, defaultOrVars?: string | Record<string, unknown>, vars?: Record<string, unknown>) => string
@@ -88,6 +92,12 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
   const [ndsi, setNdsi] = useState<NdsiOverlay | null>(null)
   const [ndsiOn, setNdsiOn] = useState(false)
   const [pin, setPin] = useState<EquirectPin | null>(null)
+  const [windOn, setWindOn] = useState(false)
+  const [windGrid, setWindGrid] = useState<WindGrid | null>(null)
+  const [windState, setWindState] = useState<'idle' | 'loading' | 'error'>('idle')
+  const [exposure, setExposure] = useState<Map<string, { rating: WindRating; gustKmh: number }> | null>(null)
+  const [exposureOn, setExposureOn] = useState(false)
+  const timeMs = useSkiTime((s) => s.currentMs)
   const twinRef = useRef<SkiTwin | null>(null)
   const pinRef = useRef<EquirectPin | null>(null)
   const framedRef = useRef(false)
@@ -170,6 +180,45 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
       .catch(() => setWeatherState('error'))
   }, [provider])
 
+  // Wind field (ski-wind.ts) on the shared timeline (ski-time.ts).
+  const windProvider = useMemo(() => resolveWindProvider({
+    plan, scene: demo ? 'grandvalira' : null,
+    serverUrl: (import.meta.env.VITE_SKI_SERVER_URL as string | undefined) ?? null,
+  }), [plan, demo])
+  useEffect(() => {
+    const twin = twinRef.current
+    if (!ready || !twin) return
+    if (!windOn || !windProvider) { void twin.setWind(null); setExposure(null); return }
+    let cancelled = false
+    setWindState('loading')
+    loadWindGrid(windProvider)
+      .then(async (g) => {
+        if (cancelled) return
+        setWindGrid(g); setWindState('idle')
+        if (await twin.setWind(g, useSkiTime.getState().currentMs)) setExposure(twin.windExposure())
+      })
+      .catch((e) => { console.warn('[ski] wind:', e); if (!cancelled) setWindState('error') })
+    return () => { cancelled = true }
+  }, [windOn, windProvider, ready])
+  const hour = snapHour(timeMs)
+  useEffect(() => {
+    const twin = twinRef.current
+    if (!twin || !windOn || !windGrid) return
+    twin.setWindTime(timeMs)
+  }, [timeMs, windOn, windGrid])
+  useEffect(() => {
+    const twin = twinRef.current
+    if (twin && windOn && windGrid) setExposure(twin.windExposure())
+  }, [hour, windOn, windGrid])
+  // The overlay recolours the ski layer only when a rating actually changes.
+  const ratingKey = useMemo(() => (exposure ? [...exposure].map(([k, v]) => `${k}=${v.rating}`).join('|') : ''), [exposure])
+  useEffect(() => {
+    const twin = twinRef.current
+    if (!twin || !ready) return
+    const on = exposureOn && windOn && !!exposure
+    void twin.setExposureOverlay(on ? new Map([...exposure!].map(([k, v]) => [k, v.rating])) : null)
+  }, [exposureOn, windOn, ratingKey, ready])
+
   const items = useMemo(() => (area ? skiItems(area) : []), [area])
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -247,6 +296,17 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
               >
                 <span aria-hidden className="w-4 text-center">{it.kind === 'lift' ? '⌁' : '◆'}</span>
                 <span className="min-w-0 flex-1 truncate">{it.name}</span>
+                {(() => {
+                  const ex = windOn ? exposure?.get(`${it.kind}:${it.id}`) : undefined
+                  return ex ? (
+                    <span
+                      data-testid="ski-wind-chip" title={t('wind.chip', { rating: t(`wind.rating.${ex.rating}`), gust: Math.round(ex.gustKmh) })}
+                      className="shrink-0 rounded px-1 text-[10px] font-semibold text-white" /* theme-allow-color: label on the rating colour */ style={{ background: WIND_RATING_COLORS[ex.rating] }}
+                    >
+                      {Math.round(ex.gustKmh)}
+                    </span>
+                  ) : null
+                })()}
                 <span className="shrink-0 tabular-nums opacity-60">{flying === it.id ? t('fly.stop') : `${(it.lengthM / 1000).toFixed(1)} km`}</span>
               </button>
             </li>
@@ -337,6 +397,49 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
         )}
       </section>
 
+      <section className="flex flex-col gap-1.5" data-testid="ski-wind">
+        <h3 className="font-semibold">{t('wind.title')}</h3>
+        {!windProvider ? (
+          <>
+            <p className="opacity-80">{t('wind.paid')}</p>
+            <NotifyMeForm compact source="ski:wind" label={t('upsell.email')} text={{ submit: t('upsell.submit'), thanks: t('upsell.thanks'), error: t('upsell.error') }} />
+          </>
+        ) : (
+          <>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={windOn} disabled={!ready} onChange={(e) => setWindOn(e.target.checked)} data-testid="ski-wind-toggle" />
+              {windState === 'loading' ? t('wind.loading') : windState === 'error' ? t('wind.error') : t('wind.show')}
+            </label>
+            {windOn && windGrid && (
+              <>
+                <ul className="flex flex-wrap gap-x-2.5 gap-y-1" aria-label={t('wind.legend')}>
+                  {WIND_COLOR_STOPS.map((s) => (
+                    <li key={s.key} className="flex items-center gap-1">
+                      <span aria-hidden className="inline-block h-1 w-4 rounded-sm" style={{ background: s.color }} />
+                      {t(`wind.scale.${s.key}`)} <span className="opacity-60">{s.kmh}+</span>
+                    </li>
+                  ))}
+                </ul>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={exposureOn} onChange={(e) => setExposureOn(e.target.checked)} />
+                  {t('wind.exposure')}
+                </label>
+                <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                  {(['good', 'moderate', 'poor'] as WindRating[]).map((r) => (
+                    <li key={r} className="flex items-center gap-1">
+                      <span aria-hidden className="inline-block h-2 w-3 rounded-sm" style={{ background: WIND_RATING_COLORS[r] }} />
+                      {t(`wind.rating.${r}`)}
+                    </li>
+                  ))}
+                </ul>
+                <p className="opacity-70">{t('wind.note')}</p>
+                <p className="opacity-70">{t('weather.source', { source: windGrid.attribution })}</p>
+              </>
+            )}
+          </>
+        )}
+      </section>
+
       {ndsi && (
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={ndsiOn} onChange={(e) => setNdsiOn(e.target.checked)} />
@@ -368,6 +471,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
         <MobileSheet open={open} onClose={() => setOpen(false)} label={t('title')} snapPoints={[0.5, 0.92]}>
           <div className="h-full overflow-y-auto px-4 pb-6">{body}</div>
         </MobileSheet>
+        {windOn && windGrid && !open && <SkiTimeline compact />}
         {peaks}
       </>
     )
@@ -382,6 +486,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
         </button>
         {open && <div className="max-h-[60vh] overflow-y-auto px-3 pb-3">{body}</div>}
       </div>
+      {windOn && windGrid && <SkiTimeline />}
       {peaks}
     </>
   )

@@ -83,5 +83,37 @@
     "cafe": "Café / bar",
     "parking": "Estacionamento",
     "lake": "Lago"
+  },
+  "wind": {
+    "title": "Vento",
+    "show": "Mostrar o campo de vento 3D",
+    "loading": "A carregar o vento…",
+    "error": "Dados de vento indisponíveis. Desmarque e tente de novo.",
+    "paid": "O campo de vento animado e a exposição ao vento por teleférico fazem parte do plano de esqui pago.",
+    "legend": "Velocidade do vento (km/h)",
+    "scale": {
+      "calm": "Calmo",
+      "light": "Fraco",
+      "moderate": "Moderado",
+      "strong": "Forte",
+      "gusty": "Rajadas"
+    },
+    "exposure": "Colorir teleféricos e pistas pela exposição ao vento",
+    "rating": {
+      "good": "Boa",
+      "moderate": "Moderada",
+      "poor": "Má"
+    },
+    "chip": "Exposição ao vento: {{rating}} (rajadas {{gust}} km/h)",
+    "note": "A exposição usa limiares de rajada aproximados na estação superior e ao longo da linha. É uma estimativa, não a decisão operacional da estância."
+  },
+  "timeline": {
+    "label": "Hora",
+    "play": "Reproduzir",
+    "pause": "Pausa",
+    "live": "Ao vivo",
+    "now": "Agora",
+    "ahead": "daqui a {{h}} h",
+    "ago": "há {{h}} h"
   }
 }

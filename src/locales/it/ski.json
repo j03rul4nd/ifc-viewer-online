@@ -83,5 +83,37 @@
     "cafe": "Caffè / bar",
     "parking": "Parcheggio",
     "lake": "Lago"
+  },
+  "wind": {
+    "title": "Vento",
+    "show": "Mostra il campo di vento 3D",
+    "loading": "Caricamento del vento…",
+    "error": "Dati del vento non disponibili. Deseleziona e riprova.",
+    "paid": "Il campo di vento animato e l'esposizione al vento per impianto fanno parte del piano sci a pagamento.",
+    "legend": "Velocità del vento (km/h)",
+    "scale": {
+      "calm": "Calma",
+      "light": "Debole",
+      "moderate": "Moderato",
+      "strong": "Forte",
+      "gusty": "Raffiche"
+    },
+    "exposure": "Colora impianti e piste per esposizione al vento",
+    "rating": {
+      "good": "Buona",
+      "moderate": "Moderata",
+      "poor": "Scarsa"
+    },
+    "chip": "Esposizione al vento: {{rating}} (raffiche {{gust}} km/h)",
+    "note": "L'esposizione usa soglie di raffica approssimative alla stazione a monte e lungo la linea. È una stima, non la decisione operativa della stazione."
+  },
+  "timeline": {
+    "label": "Ora",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "live": "Live",
+    "now": "Adesso",
+    "ahead": "tra {{h}} h",
+    "ago": "{{h}} h fa"
   }
 }

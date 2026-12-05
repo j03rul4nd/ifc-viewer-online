@@ -83,5 +83,37 @@
     "cafe": "Café / Bar",
     "parking": "Parkplatz",
     "lake": "See"
+  },
+  "wind": {
+    "title": "Wind",
+    "show": "3D-Windfeld anzeigen",
+    "loading": "Wind wird geladen…",
+    "error": "Winddaten nicht verfügbar. Abwählen und erneut versuchen.",
+    "paid": "Das animierte Windfeld und die Windexposition pro Lift sind Teil des kostenpflichtigen Ski-Plans.",
+    "legend": "Windgeschwindigkeit (km/h)",
+    "scale": {
+      "calm": "Still",
+      "light": "Schwach",
+      "moderate": "Mäßig",
+      "strong": "Stark",
+      "gusty": "Böig"
+    },
+    "exposure": "Lifte und Pisten nach Windexposition einfärben",
+    "rating": {
+      "good": "Gut",
+      "moderate": "Mäßig",
+      "poor": "Schlecht"
+    },
+    "chip": "Windexposition: {{rating}} (Böen {{gust}} km/h)",
+    "note": "Die Exposition nutzt ungefähre Böen-Schwellen an der Bergstation und entlang der Linie. Eine Schätzung, nicht die Betriebsentscheidung des Skigebiets."
+  },
+  "timeline": {
+    "label": "Zeit",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "live": "Live",
+    "now": "Jetzt",
+    "ahead": "in {{h}} h",
+    "ago": "vor {{h}} h"
   }
 }

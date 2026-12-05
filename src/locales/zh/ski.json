@@ -83,5 +83,37 @@
     "cafe": "咖啡馆 / 酒吧",
     "parking": "停车场",
     "lake": "湖泊"
+  },
+  "wind": {
+    "title": "风",
+    "show": "显示三维风场",
+    "loading": "正在加载风数据…",
+    "error": "风数据不可用。取消勾选后重试。",
+    "paid": "动态风场和各缆车的风暴露评估属于付费滑雪方案。",
+    "legend": "风速 (km/h)",
+    "scale": {
+      "calm": "静风",
+      "light": "微风",
+      "moderate": "中等",
+      "strong": "强风",
+      "gusty": "阵风"
+    },
+    "exposure": "按风暴露给缆车和雪道着色",
+    "rating": {
+      "good": "良好",
+      "moderate": "一般",
+      "poor": "较差"
+    },
+    "chip": "风暴露：{{rating}}（阵风 {{gust}} km/h）",
+    "note": "风暴露按顶站和沿线的阵风近似阈值估算，并非雪场的运营决定。"
+  },
+  "timeline": {
+    "label": "时间",
+    "play": "播放",
+    "pause": "暂停",
+    "live": "实时",
+    "now": "现在",
+    "ahead": "{{h}} 小时后",
+    "ago": "{{h}} 小时前"
   }
 }

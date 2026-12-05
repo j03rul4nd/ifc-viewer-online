@@ -83,5 +83,37 @@
     "cafe": "Café / bar",
     "parking": "Car park",
     "lake": "Lake"
+  },
+  "wind": {
+    "title": "Wind",
+    "show": "Show the 3D wind field",
+    "loading": "Loading wind…",
+    "error": "Wind data unavailable. Untick and try again.",
+    "paid": "The animated wind field and wind exposure per lift are part of the paid ski plan.",
+    "legend": "Wind speed (km/h)",
+    "scale": {
+      "calm": "Calm",
+      "light": "Light",
+      "moderate": "Moderate",
+      "strong": "Strong",
+      "gusty": "Gusty"
+    },
+    "exposure": "Colour lifts and runs by wind exposure",
+    "rating": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "poor": "Poor"
+    },
+    "chip": "Wind exposure: {{rating}} (gusts {{gust}} km/h)",
+    "note": "Exposure uses approximate gust thresholds at the top station and along the line. It is an estimate, not the resort's operating decision."
+  },
+  "timeline": {
+    "label": "Time",
+    "play": "Play",
+    "pause": "Pause",
+    "live": "Live",
+    "now": "Now",
+    "ahead": "in {{h}} h",
+    "ago": "{{h}} h ago"
   }
 }
