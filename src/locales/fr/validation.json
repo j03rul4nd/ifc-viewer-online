@@ -539,5 +539,17 @@
     "thanks": "Merci, nous vous écrirons au sujet de l'accès anticipé.",
     "error": "Échec de l'enregistrement. Réessayez.",
     "dismiss": "Fermer"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} depuis la dernière analyse",
+    "versus": "{{cur}} vs {{prev}} : {{fixed}} corrigés, {{added}} nouveaux",
+    "changes": "{{fixed}} corrigés, {{added}} nouveaux",
+    "firstRun": "Analyse enregistrée pour {{project}}. Vérifiez la prochaine version pour voir l'évolution.",
+    "deviceOnly": "Cet appareil uniquement",
+    "deviceOnlyTitle": "Stocké dans ce navigateur. Rien n'est envoyé.",
+    "synced": "Synchronisé",
+    "offer": "Gardez cet historique sur tous vos appareils. Gratuit.",
+    "offerCta": "Se connecter",
+    "offerDismiss": "Plus tard"
   }
 }

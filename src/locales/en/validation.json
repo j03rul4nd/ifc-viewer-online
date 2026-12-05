@@ -539,5 +539,17 @@
     "thanks": "Thanks — we'll email you about early access.",
     "error": "Could not save it. Try again.",
     "dismiss": "Dismiss"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} since last run",
+    "versus": "{{cur}} vs {{prev}}: {{fixed}} fixed, {{added}} new",
+    "changes": "{{fixed}} fixed, {{added}} new",
+    "firstRun": "Run saved for {{project}}. Check the next version to see the trend.",
+    "deviceOnly": "This device only",
+    "deviceOnlyTitle": "Stored in this browser. Nothing is uploaded.",
+    "synced": "Synced",
+    "offer": "Keep this history on all your devices. Free.",
+    "offerCta": "Sign in",
+    "offerDismiss": "Not now"
   }
 }

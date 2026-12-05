@@ -538,5 +538,17 @@
     "thanks": "谢谢，我们会就抢先体验联系你。",
     "error": "无法保存，请重试。",
     "dismiss": "关闭"
+  },
+  "memory": {
+    "sinceLast": "自上次检查 {{from}} → {{to}}",
+    "versus": "{{cur}} 对比 {{prev}}：已修复 {{fixed}}，新增 {{added}}",
+    "changes": "已修复 {{fixed}}，新增 {{added}}",
+    "firstRun": "已保存 {{project}} 的结果。检查下一个版本即可查看趋势。",
+    "deviceOnly": "仅此设备",
+    "deviceOnlyTitle": "保存在此浏览器中，不会上传任何内容。",
+    "synced": "已同步",
+    "offer": "在所有设备上保留此历史记录。免费。",
+    "offerCta": "登录",
+    "offerDismiss": "以后再说"
   }
 }

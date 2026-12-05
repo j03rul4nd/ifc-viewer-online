@@ -539,5 +539,17 @@
     "thanks": "Gràcies, t'escriurem sobre l'accés anticipat.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "dismiss": "Descarta"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} des de l'última revisió",
+    "versus": "{{cur}} davant {{prev}}: {{fixed}} corregides, {{added}} noves",
+    "changes": "{{fixed}} corregides, {{added}} noves",
+    "firstRun": "Revisió desada per a {{project}}. Comprova la propera versió per veure l'evolució.",
+    "deviceOnly": "Només aquest dispositiu",
+    "deviceOnlyTitle": "Desat en aquest navegador. No es puja res.",
+    "synced": "Sincronitzat",
+    "offer": "Conserva aquest historial a tots els teus dispositius. Gratis.",
+    "offerCta": "Inicia sessió",
+    "offerDismiss": "Ara no"
   }
 }

@@ -539,5 +539,17 @@
     "thanks": "Grazie, ti scriveremo per l'accesso anticipato.",
     "error": "Impossibile salvare. Riprova.",
     "dismiss": "Chiudi"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} dall'ultima verifica",
+    "versus": "{{cur}} vs {{prev}}: {{fixed}} risolti, {{added}} nuovi",
+    "changes": "{{fixed}} risolti, {{added}} nuovi",
+    "firstRun": "Verifica salvata per {{project}}. Controlla la prossima versione per vedere l'andamento.",
+    "deviceOnly": "Solo questo dispositivo",
+    "deviceOnlyTitle": "Salvato in questo browser. Non viene caricato nulla.",
+    "synced": "Sincronizzato",
+    "offer": "Conserva questa cronologia su tutti i tuoi dispositivi. Gratis.",
+    "offerCta": "Accedi",
+    "offerDismiss": "Non ora"
   }
 }

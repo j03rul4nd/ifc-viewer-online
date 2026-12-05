@@ -538,5 +538,17 @@
     "thanks": "ありがとうございます。早期アクセスについてご連絡します。",
     "error": "保存できませんでした。もう一度お試しください。",
     "dismiss": "閉じる"
+  },
+  "memory": {
+    "sinceLast": "前回から {{from}} → {{to}}",
+    "versus": "{{cur}} 対 {{prev}}：{{fixed}} 件解決、{{added}} 件新規",
+    "changes": "{{fixed}} 件解決、{{added}} 件新規",
+    "firstRun": "{{project}} の結果を保存しました。次のバージョンを検証すると推移が見られます。",
+    "deviceOnly": "このデバイスのみ",
+    "deviceOnlyTitle": "このブラウザに保存。アップロードはされません。",
+    "synced": "同期済み",
+    "offer": "この履歴をすべてのデバイスで保持できます。無料。",
+    "offerCta": "サインイン",
+    "offerDismiss": "後で"
   }
 }

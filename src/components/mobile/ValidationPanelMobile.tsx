@@ -34,6 +34,7 @@ import * as Icons from '../Icons'
 import { MobileSheet } from './MobileSheet'
 import { FloodValidationSlot } from '../../features/flood/ui/FloodValidationSlot'
 import { MobileActionSheet, type SheetAction } from './MobileActionSheet'
+import ProjectMemoryBar from '../ProjectMemoryBar'
 import {
   SheetHeaderBar, ScoreHero, StatPill, PrimaryCTA, Chip, Segmented, Strip,
   MobileSearch, MobileEmpty,
@@ -357,6 +358,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   {runDiff.scoreDelta !== 0 ? ` · ${t('runDiff.scoreDelta', { delta: `${runDiff.scoreDelta > 0 ? '+' : ''}${runDiff.scoreDelta}` })}` : ''}
                 </Strip>
               )}
+              <ProjectMemoryBar hidden={busy} />
               {mutedCount > 0 && !busy && (
                 <Strip tone="info" action={{ label: t('waivers.restoreAll'), onClick: unmuteAll }}>
                   {t('waivers.mutedCount', { count: mutedCount })}

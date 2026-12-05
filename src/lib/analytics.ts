@@ -432,6 +432,29 @@ export function trackValidationCompleted(props: {
   track('validation_completed', props)
 }
 
+// ── Project memory (T-392) ────────────────────────────────────────────────────
+// Numbers only: never file names, project names or rule details.
+
+export function trackSnapshotSaved(props: { n_in_project: number; store: 'local' | 'account' }): void {
+  track('history_snapshot_saved', props)
+}
+
+export function trackTrendShown(props: { delta: number; new_version: boolean; runs: number }): void {
+  track('history_compare_shown', props)
+}
+
+export function trackSigninOfferShown(props: { surface: 'validation_panel' }): void {
+  track('signin_offer_shown', props)
+}
+
+export function trackSigninOfferClicked(props: { surface: 'validation_panel'; action: 'sign_in' | 'dismiss' }): void {
+  track('signin_offer_clicked', props)
+}
+
+export function trackReturnSession(props: { days_since_last: number }): void {
+  track('return_session', props)
+}
+
 /**
  * First time a user selects an element in the 3D scene during a session.
  * This is the real "aha moment" — passive loading is not engagement, clicking is.

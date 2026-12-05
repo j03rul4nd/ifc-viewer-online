@@ -8,6 +8,7 @@ import React, {
 } from 'react'
 import { createPortal } from 'react-dom'
 import Bimo from './mascot/Bimo'
+import ProjectMemoryBar from './ProjectMemoryBar'
 import { emotionForScore } from './mascot/bimo-face'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
@@ -3275,6 +3276,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             {!isRunning && runDiff && showRunDiff && (
               <RunDiffBar diff={runDiff} onDismiss={() => setShowRunDiff(false)} />
             )}
+
+            {/* Project memory: trend across runs/versions + calm sign-in offer (T-392) */}
+            <ProjectMemoryBar hidden={isRunning} />
 
             {/* Waiver bar — muted issues are excluded from the score/counts above */}
             {!isRunning && mutedCount > 0 && (
