@@ -6,12 +6,14 @@
  *   the source tag, so generated pages that only send {email, source, locale}
  *   still land in the right segment.
  * - confirmationEmail(): one plain, first-person mail per interest (or the account
- *   welcome for signed-in Pro reservations); es/en, others fall back to en.
+ *   welcome for signed-in Pro reservations), in the 10 site languages.
+ * - sendPreviewMail(): one rendered kind × locale to a test inbox ("[TEST] ").
  * - unsubscribe tokens: HMAC of the email with a Worker secret.
  *
- * Nothing here sends anything. The Worker only sends when LEAD_MAIL_LIVE=true.
+ * Lead mails only go out when LEAD_MAIL_LIVE=true; previews only through the
+ * admin-token route, inside the same mail budget.
  */
-import { renderLeadMail, type MailKind } from './lead-mail-copy'
+import { renderLeadMail, MAIL_KINDS, type MailKind } from './lead-mail-copy'
 
 import { mailBudgetOk, recordMail } from '../spend/spend-guard'
 
@@ -194,4 +196,55 @@ export async function recordLead(
   await recordMail(kv, 1, deps.now ?? new Date())
   await kv.put(key, JSON.stringify({ ...rec, mailed_at: now }))
   return { stored: true, duplicate: false, mailed: true }
+}
+
+// ── Previews to a test inbox (POST /mail-preview, admin only) ───────────────
+
+export type PreviewOutcome = { ok: true } | { ok: false; status: number; error: string }
+
+/**
+ * Render one kind × locale and send it to `to` with a "[TEST] " subject.
+ * Counts against the shared daily/monthly mail budget (and KILL_MAIL).
+ * Never stores a lead. Needs RESEND_API_KEY + LEAD_MAIL_FROM, not LEAD_MAIL_LIVE.
+ */
+export async function sendPreviewMail(
+  env: Record<string, unknown>,
+  body: { to?: unknown; kind?: unknown; locale?: unknown },
+  deps: { fetch?: typeof fetch; now?: Date } = {},
+): Promise<PreviewOutcome> {
+  const to = typeof body.to === 'string' ? body.to.trim().toLowerCase() : ''
+  if (to.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { ok: false, status: 400, error: 'bad to' }
+  const kind = String(body.kind ?? '') as MailKind
+  if (!MAIL_KINDS.includes(kind)) return { ok: false, status: 400, error: 'bad kind' }
+  const locale = typeof body.locale === 'string' ? body.locale : 'en'
+  if (!env.RESEND_API_KEY || !env.LEAD_MAIL_FROM) return { ok: false, status: 503, error: 'mail not configured' }
+  const kv = env.LEADS as KV | undefined
+  const now = deps.now ?? new Date()
+  if (!(await mailBudgetOk(kv, env, now))) return { ok: false, status: 429, error: 'mail budget' }
+  const base = typeof env.APP_URL === 'string' && env.APP_URL ? env.APP_URL : 'https://www.ifcvieweronline.eu/'
+  const worker = (typeof env.WORKER_PUBLIC_URL === 'string' && env.WORKER_PUBLIC_URL ? env.WORKER_PUBLIC_URL : DEFAULT_WORKER).replace(/\/$/, '')
+  const secret = typeof env.LEAD_UNSUB_SECRET === 'string' ? env.LEAD_UNSUB_SECRET : ''
+  const token = secret ? await unsubscribeToken(secret, to) : 'preview'
+  const unsubscribeUrl = `${worker}/unsubscribe?e=${encodeURIComponent(to)}&t=${token}`
+  const mail = renderLeadMail(kind, locale, { base, unsubscribeUrl })
+  try {
+    const res = await (deps.fetch ?? fetch)('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${String(env.RESEND_API_KEY)}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: env.LEAD_MAIL_FROM,
+        to: [to],
+        reply_to: typeof env.LEAD_MAIL_REPLY_TO === 'string' && env.LEAD_MAIL_REPLY_TO ? env.LEAD_MAIL_REPLY_TO : 'hola@ifcvieweronline.eu',
+        subject: `[TEST] ${mail.subject}`,
+        html: mail.html,
+        text: mail.text,
+        tags: [{ name: 'kind', value: `preview_${kind}` }],
+      }),
+    })
+    if (!res.ok) return { ok: false, status: 502, error: 'resend error' }
+  } catch {
+    return { ok: false, status: 502, error: 'resend error' }
+  }
+  await recordMail(kv, 1, now)
+  return { ok: true }
 }

@@ -84,10 +84,11 @@ describe('recordLead', () => {
 })
 
 describe('confirmation copy', () => {
-  it('es and en, others fall back to en', () => {
+  it('every site language has its own copy; only unknown locales get en', () => {
     const o = { base: 'https://www.ifcvieweronline.eu/', unsubscribeUrl: 'https://w/unsubscribe?x' }
     expect(confirmationEmail({ interest: 'delivery_control', locale: 'es' }, o).subject).toBe('El modelo que llega mal el viernes')
-    expect(confirmationEmail({ interest: 'streaming', locale: 'de' }, o).subject).toBe('Your model was too heavy. My fault.')
+    expect(confirmationEmail({ interest: 'streaming', locale: 'de' }, o).subject).toBe('Dein Modell war zu schwer. Meine Schuld.')
+    expect(confirmationEmail({ interest: 'streaming', locale: 'nl' }, o).subject).toBe('Your model was too heavy. My fault.')
     expect(confirmationEmail({ interest: 'report_19', locale: 'en' }, o).text).toMatch(/Just hit reply\./)
   })
 
