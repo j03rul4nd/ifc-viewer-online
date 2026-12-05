@@ -539,5 +539,17 @@
     "thanks": "Gracias, te escribiremos sobre el acceso anticipado.",
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "dismiss": "Descartar"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} desde la última revisión",
+    "versus": "{{cur}} frente a {{prev}}: {{fixed}} corregidas, {{added}} nuevas",
+    "changes": "{{fixed}} corregidas, {{added}} nuevas",
+    "firstRun": "Revisión guardada para {{project}}. Comprueba la próxima versión para ver la evolución.",
+    "deviceOnly": "Solo este dispositivo",
+    "deviceOnlyTitle": "Guardado en este navegador. No se sube nada.",
+    "synced": "Sincronizado",
+    "offer": "Conserva este historial en todos tus dispositivos. Gratis.",
+    "offerCta": "Iniciar sesión",
+    "offerDismiss": "Ahora no"
   }
 }

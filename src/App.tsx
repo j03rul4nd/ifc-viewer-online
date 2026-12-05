@@ -260,6 +260,9 @@ import { canonicalIfcType } from './lib/url-params'
 import { useModelStore } from './stores/modelStore'
 import { useEditorStore } from './stores/editorStore'
 import { useSceneStore } from './stores/sceneStore'
+import { recordValidationRun, useProjectMemoryStore } from './stores/projectMemoryStore'
+import { schemaFromHeader } from './lib/history/snapshot'
+import { takeReturnSession } from './lib/history/signin-offer'
 import { useTakeoffStore } from './stores/takeoffStore'
 import { useFederationStore } from './stores/federationStore'
 import { setRestoreApplier, openFederationFile, setViewHooks } from './lib/federation-restore'
@@ -322,6 +325,7 @@ import {
   trackFileOpened,
   trackDualScreenActive,
   trackValidationCompleted,
+  trackReturnSession,
   trackLandingCtaClicked,
   trackValidationPanelOpened,
   trackRouteChanged,
@@ -2128,6 +2132,30 @@ export default function App() {
       duration_ms:   result.durationMs,
       top_rule:      topRule,
     })
+    // Project memory (T-392): a numbers-only snapshot of this run, kept on
+    // this device. Never inside someone else's page.
+    if (!isEmbedded() && !embedChrome.embed) {
+      const sceneModels = useSceneStore.getState().models
+      const targetId = sceneModels.length === 1
+        ? sceneModels[0].id
+        : useValidationStore.getState().activeValidationModelId
+      const target = sceneModels.find((m) => m.id === targetId)
+      if (target) {
+        let schema: string | null = null
+        try {
+          const buf = useModelStore.getState().getBuffer(target.id)
+          if (buf) schema = schemaFromHeader(new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(2048, buf.byteLength))))
+        } catch { /* schema is optional */ }
+        void recordValidationRun(result, {
+          fileName: target.fileName,
+          elementCount: target.elementCount,
+          schema,
+          surfaceOk: largeFileDoorOkRef.current,
+          accountEnabled: isAccountEnabled(),
+          signedIn: useCloudAccountStore.getState().status === 'signed-in',
+        })
+      }
+    }
     // Surface the Health Score + counts to an embedding host (CDE dashboard,
     // SDK) — for runs the visitor started; queued runs announce themselves.
     if (result === announcedResultRef.current || queuedRunRef.current > 0) return
@@ -3038,6 +3066,7 @@ export default function App() {
     modelRegistry.clear()
     clearScene()
     useFederationStore.getState().reset()
+    useProjectMemoryStore.getState().reset()
     appBus.emit('model:cleared', undefined)
     // Clean up Sprint 7+8 panel state and viewer tools
     setMeasurementPanelOpen(false)
@@ -3062,6 +3091,20 @@ export default function App() {
     else if (path.startsWith('/sign-up')) setRoute('signup')
     else if (path.startsWith('/account')) setRoute('account')
     else setRoute('landing')
+  }, [])
+
+  // Project memory (T-392): the offer opens sign-in in a new tab so the
+  // loaded model stays put; the Clerk session reaches this tab on its own.
+  // `return_session` counts days since the previous visit (local only).
+  useEffect(() => {
+    if (isEmbedded() || embedChrome.embed) return
+    if (isAccountEnabled()) {
+      useProjectMemoryStore.getState().setSignInHandler(() => { window.open('/sign-in', '_blank', 'noopener') })
+    }
+    const days = takeReturnSession()
+    if (days !== null && days >= 1) trackReturnSession({ days_since_last: days })
+    return () => useProjectMemoryStore.getState().setSignInHandler(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // ── Load model(s) from remote URLs (shared by ?model= and postMessage) ────

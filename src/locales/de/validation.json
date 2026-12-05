@@ -539,5 +539,17 @@
     "thanks": "Danke, wir melden uns zum Early Access.",
     "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "dismiss": "Schließen"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} seit der letzten Prüfung",
+    "versus": "{{cur}} vs. {{prev}}: {{fixed}} behoben, {{added}} neu",
+    "changes": "{{fixed}} behoben, {{added}} neu",
+    "firstRun": "Prüfung für {{project}} gespeichert. Prüfen Sie die nächste Version, um den Verlauf zu sehen.",
+    "deviceOnly": "Nur dieses Gerät",
+    "deviceOnlyTitle": "In diesem Browser gespeichert. Nichts wird hochgeladen.",
+    "synced": "Synchronisiert",
+    "offer": "Diesen Verlauf auf allen Geräten behalten. Kostenlos.",
+    "offerCta": "Anmelden",
+    "offerDismiss": "Nicht jetzt"
   }
 }
