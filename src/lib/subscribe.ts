@@ -19,6 +19,8 @@ export async function subscribeEmail(
   email: string,
   source: string = 'landing',
   locale: string = 'en',
+  /** Lead context the Worker stores with the record (surface, interest, plan, the consent text shown). */
+  extra: { surface?: string; interest?: string; plan?: string; consent?: string } = {},
 ): Promise<SubscribeResult> {
   const endpoint = import.meta.env.VITE_SUBSCRIBE_URL as string | undefined
 
@@ -34,7 +36,7 @@ export async function subscribeEmail(
     const res = await fetch(endpoint, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ email, source, locale }),
+      body:    JSON.stringify(subscribePayload(email, source, locale, extra)),
     })
 
     const data = await res.json() as SubscribeResult
@@ -49,4 +51,16 @@ export async function subscribeEmail(
     console.error('[subscribe] Error:', message)
     return { ok: false, error: message }
   }
+}
+
+/** The exact body POSTed to the Worker's /subscribe. */
+export function subscribePayload(
+  email: string,
+  source: string,
+  locale: string,
+  extra: { surface?: string; interest?: string; plan?: string; consent?: string } = {},
+): Record<string, string> {
+  const body: Record<string, string> = { email, source, locale }
+  for (const k of ['surface', 'interest', 'plan', 'consent'] as const) if (extra[k]) body[k] = extra[k]!
+  return body
 }
