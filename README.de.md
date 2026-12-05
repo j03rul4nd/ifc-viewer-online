@@ -87,6 +87,11 @@ Die meisten IFC-Validierungstools haben mindestens einen dieser Reibungspunkte:
 |---|---|
 | **IFC Health Check** | 44 Validierungsregeln, live aus einem Web Worker gestreamt, zusammengefasst in einem einzigen **Health Score (0–100)**. |
 | **buildingSMART IDS** | Lade eine `.ids`-Datei und prüfe das Modell gegen eine Information Delivery Specification — vollständige Abdeckung aller IDS-1.0-Facetten, validiert gegen die offiziellen buildingSMART-Testfälle. Bestanden/Fehlgeschlagen pro Spezifikation, Export nach JSON/CSV/HTML/BCF. |
+| **Lieferkontrolle** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/): Der Empfänger legt ein Anforderungspaket fest und verschickt einen Link; Lieferanten ziehen ihre IFC-Dateien hinein, sehen, was zu korrigieren ist, und senden einen Bericht zurück, den der Empfänger erneut prüfen kann. Annehmen / ablehnen und Export als CSV / PDF / BCF. Alles im Browser. |
+| **Visueller IDS-Editor** | IDS-1.0-Spezifikationen ohne XML schreiben: alle Facetten, Kardinalität, Wertebeschränkungen, Vorlagen, aus einem Modell gelernte Vorschläge und eine Live-Vorschau bestanden/nicht bestanden gegen ein Referenz-IFC. Export als `.ids`. |
+| **Föderationsprüfung** | Im Szene-Panel: pro Datei Disziplin, Schema, Einheiten, Autorensoftware und Georeferenzierung; was nicht zum Referenzmodell passt, wie man es an der Quelle behebt, und eine temporäre Ausrichtung per Klick. |
+| **Kollisionsprüfung (Pro)** | Kollisionstests zwischen Disziplinen in einem Worker, mit Ausschlussregeln, Matrixvorlagen und einem Bericht mit Bildern. |
+| **Große Modelle** | Ist ein Modell zu schwer für das Gerät, sagt ein dezenter Hinweis, was gemessen wurde und was sofort hilft. Gestreamtes Laden großer Dateien ist im Early Access. |
 | **3D-Kartenmodus (GIS)** | Platziere ein georeferenziertes Modell auf einer realen Basiskarte (OpenStreetMap / Topo / Satellit) und optionalem 3D-Gelände, in derselben 3D-Szene. Die Georeferenzierung wird automatisch aus der IFC extrahiert; das Modell verlässt nie den Browser. Per Build-Flag aktivierbar (`VITE_FEATURE_GIS`). |
 | **3D-Viewer** | WebGL-Rendering über Three.js + `@thatopen/components`. Multi-Modell-Laden mit unabhängigen Transformationen, SSAO, Edge-Rendering, Bloom, 2D-Grundrisse und Live-Schnitte. |
 | **Nicht-destruktiver Editor** | Eigenschaftswerte ändern, GUIDs reparieren, Elemente umbenennen. Jede Änderung ist ein Diff mit vollständigem Undo/Redo. Exportiere eine korrigierte IFC-Binärdatei — Diffs werden in einem Worker angewendet, ohne Server. |
@@ -222,8 +227,8 @@ Jede Worker-Nachricht wird zur Laufzeit mit [Zod](https://zod.dev)-Schemata (`sr
 
 | Schicht | Technologie |
 |---|---|
-| IFC-Parsing | [web-ifc](https://github.com/ThatOpenCompany/web-ifc) (WebAssembly) |
-| 3D-Rendering | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpenCompany/engine_components) |
+| IFC-Parsing | [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (WebAssembly) |
+| 3D-Rendering | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpen/engine_components) |
 | UI | React 18 + Tailwind CSS + Radix UI |
 | Animationen | Framer Motion + GSAP |
 | State | Zustand 5 (13 Stores: model, scene, validation, editor, ui, takeoff, toast, bcf, ids, geo, waiver, capture, presentation) |
@@ -350,12 +355,28 @@ Das Produkt ist technisch ausgereift (Multi-Modell-Viewer, 44-Regeln-Validator, 
 
 - **Behebungstabelle** — deterministischer Inhalt „So behebst du das in Revit / ArchiCAD / Tekla“ pro Regel, in i18n geschrieben (keine KI, kein Server).
 - **Crawlbare Berichte** — den Teilen-Link von einem URL-Hash zu einer zustandslosen Edge-Route verschieben, damit Berichte in sozialen Netzen/Suche entfaltet werden (das Modell verlässt weiterhin nie den Browser).
-- **Revisions-Diff** — zwei Versionen eines Modells per GlobalId vergleichen.
 - **buildingSMART IDS** — vollstaendige IDS-1.0-Abdeckung, validiert gegen die offiziellen bSI-Testfaelle. Lade eine beliebige `.ids`, erhalte Bestanden/Fehlgeschlagen pro Spezifikation, exportiere nach JSON/CSV/HTML/BCF.
 - **3D-Kartenmodus / GIS** — georeferenziertes Modell auf einer realen Basiskarte + 3D-Gelaende, in der bestehenden Szene (per Flag aktivierbar).
 - **Solibri-Paritaet-Backlog** — Regelvorlagen, Information Takeoff, Clash-Gruppierung/Praesentationen. Siehe [`ROADMAP.md`](ROADMAP.md).
 
 Siehe [`ROADMAP.md`](ROADMAP.md) für den vollständigen Plan und die ausdrücklich zurückgestellten Punkte.
+
+---
+
+## Bezahlpläne
+
+Early Access: Die Abrechnung ist noch nicht aktiv. Der kostenlose Viewer bleibt kostenlos.
+
+| Plan | Preis | Was hinzukommt |
+|---|---|---|
+| **Einzelbericht** | 19 € | Ein verifizierbarer Bericht, ohne Abo |
+| **Pro** | 29 €/Monat (24 €/Monat jährlich) | Eine Person: Kollisionsprüfung, große Dateien serverseitig verarbeitet, Cloud-Projekte, private Links, Zertifikate mit Ihrem Logo |
+| **Projekt** | 149 €/Monat (119 €/Monat jährlich) pro Projekt, 5 Plätze | Gemeinsames Issue-Management, Prüfung bei jedem Upload, Firmenstandard (EIR/IDS, Benennung), Lieferportal und Audit-Log |
+| **Organisation** | ab 490 €/Monat | Projekte über ein ganzes Portfolio |
+| **API** | 99 €/Monat + 0,05 € pro Prüfung | Gehostete Validierungs-API für Plattformen und CDEs |
+| **Enterprise** | ab 12.000 €/Jahr | SSO, AVV, SLA und isolierte / On-Premise-Bereitstellung |
+
+Details unter [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/).
 
 ---
 
@@ -386,6 +407,6 @@ Wenn dir dieses Projekt Zeit gespart hat, hilft ein ⭐ anderen BIM-Leuten, es z
 
 <div align="center">
 
-*Erstellt mit [@thatopen/components](https://github.com/ThatOpenCompany/engine_components), [web-ifc](https://github.com/ThatOpenCompany/web-ifc) und [Three.js](https://threejs.org/).*
+*Erstellt mit [@thatopen/components](https://github.com/ThatOpen/engine_components), [web-ifc](https://github.com/ThatOpen/engine_web-ifc) und [Three.js](https://threejs.org/).*
 
 </div>

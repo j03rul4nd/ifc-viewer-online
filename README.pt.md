@@ -87,6 +87,11 @@ A maioria das ferramentas de validação IFC tem pelo menos um destes pontos de 
 |---|---|
 | **IFC Health Check** | 44 regras de validação, transmitidas ao vivo de um Web Worker, resumidas em um único **Health Score (0–100)**. |
 | **buildingSMART IDS** | Carregue um arquivo `.ids` e verifique o modelo contra uma Information Delivery Specification — cobertura completa das facetas do IDS 1.0, validada com os casos de teste oficiais do buildingSMART. Aprovado/reprovado por especificação, exportação para JSON/CSV/HTML/BCF. |
+| **Controlo de entregas** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/): quem recebe define um pacote de requisitos e envia um link; os fornecedores largam os seus IFC, veem o que corrigir e devolvem um relatório que o recetor pode voltar a verificar. Aceitar / rejeitar e exportar para CSV / PDF / BCF. Tudo no navegador. |
+| **Editor visual de IDS** | Escreva especificações IDS 1.0 sem XML: todas as facetas, cardinalidade, restrições de valor, modelos, sugestões aprendidas de um modelo e pré-visualização ao vivo de aprovado/reprovado contra um IFC de referência. Exporta para `.ids`. |
+| **Verificação da federação** | No painel Cena: por ficheiro, disciplina, esquema, unidades, aplicação de origem e georreferência; o que não alinha com o modelo de referência, como corrigir na origem e um alinhamento temporário com um clique. |
+| **Deteção de conflitos (Pro)** | Testes de conflito entre disciplinas num worker, com regras de exclusão, modelos de matriz e relatório com imagens. |
+| **Modelos pesados** | Quando um modelo é demasiado pesado para o dispositivo, um aviso discreto diz o que foi medido e o que ajuda já. O carregamento em streaming de ficheiros grandes está em acesso antecipado. |
 | **Modo Mapa 3D (GIS)** | Coloque um modelo georreferenciado sobre um mapa base real (OpenStreetMap / topográfico / satélite) e terreno 3D opcional, dentro da mesma cena 3D. O georreferenciamento é extraído automaticamente do IFC; o modelo nunca sai do navegador. Ativável por flag de build (`VITE_FEATURE_GIS`). |
 | **Visualizador 3D** | Renderização WebGL via Three.js + `@thatopen/components`. Carga multi-modelo com transformações independentes, SSAO, edge rendering, bloom, plantas 2D e cortes de seção ao vivo. |
 | **Editor não destrutivo** | Edite valores de propriedade, corrija GUIDs, renomeie elementos. Cada mudança é um diff com undo/redo completo. Exporte um IFC corrigido — diffs aplicados em um worker, sem servidor. |
@@ -222,8 +227,8 @@ Cada mensagem de worker é validada em tempo de execução com schemas [Zod](htt
 
 | Camada | Tecnologia |
 |---|---|
-| Análise IFC | [web-ifc](https://github.com/ThatOpenCompany/web-ifc) (WebAssembly) |
-| Renderização 3D | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpenCompany/engine_components) |
+| Análise IFC | [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (WebAssembly) |
+| Renderização 3D | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpen/engine_components) |
 | UI | React 18 + Tailwind CSS + Radix UI |
 | Animações | Framer Motion + GSAP |
 | Estado | Zustand 5 (13 stores: model, scene, validation, editor, ui, takeoff, toast, bcf, ids, geo, waiver, capture, presentation) |
@@ -350,12 +355,28 @@ O produto é tecnicamente maduro (visualizador multi-modelo, validador de 44 reg
 
 - **Tabela de remediação** — conteúdo determinístico "como corrigir isto no Revit / ArchiCAD / Tekla" por regra, escrito em i18n (sem IA, sem servidor).
 - **Relatórios rastreáveis** — mover o link de compartilhamento de um hash de URL para uma rota edge stateless, para que os relatórios se expandam em redes/buscadores (o modelo continua nunca saindo do navegador).
-- **Diff de revisões** — comparar duas versões de um modelo por GlobalId.
 - **buildingSMART IDS** — cobertura completa do IDS 1.0, validada com os casos de teste oficiais do bSI. Carregue qualquer `.ids`, obtenha aprovado/reprovado por especificação, exporte para JSON/CSV/HTML/BCF.
 - **Modo Mapa 3D / GIS** — modelo georreferenciado sobre um mapa base real + terreno 3D, dentro da cena existente (ativável por flag).
 - **Backlog de paridade com Solibri** — modelos de regras, takeoff de informação, agrupamento de clashes/apresentações. Veja [`ROADMAP.md`](ROADMAP.md).
 
 Veja [`ROADMAP.md`](ROADMAP.md) para o plano completo e os itens explicitamente adiados.
+
+---
+
+## Planos pagos
+
+Acesso antecipado: a faturação ainda não está ativa. O visualizador gratuito continua gratuito.
+
+| Plano | Preço | O que acrescenta |
+|---|---|---|
+| **Relatório avulso** | 19 € | Um relatório verificável, sem subscrição |
+| **Pro** | 29 €/mês (24 €/mês anual) | Uma pessoa: deteção de conflitos, ficheiros grandes processados no servidor, projetos na nuvem, links privados, certificados com o seu logótipo |
+| **Projeto** | 149 €/mês (119 €/mês anual) por projeto, 5 lugares | Gestor de problemas partilhado, validação em cada envio, padrão da empresa (EIR/IDS, nomenclatura), portal de entregas e registo de auditoria |
+| **Organização** | desde 490 €/mês | Projetos de toda uma carteira |
+| **API** | 99 €/mês + 0,05 € por verificação | API de validação alojada para plataformas e CDE |
+| **Enterprise** | desde 12.000 €/ano | SSO, DPA, SLA e implementação isolada / on-premise |
+
+Detalhes em [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/).
 
 ---
 
@@ -386,6 +407,6 @@ Se este projeto te poupou tempo, uma ⭐ ajuda outras pessoas do mundo BIM a enc
 
 <div align="center">
 
-*Construído com [@thatopen/components](https://github.com/ThatOpenCompany/engine_components), [web-ifc](https://github.com/ThatOpenCompany/web-ifc) e [Three.js](https://threejs.org/).*
+*Construído com [@thatopen/components](https://github.com/ThatOpen/engine_components), [web-ifc](https://github.com/ThatOpen/engine_web-ifc) e [Three.js](https://threejs.org/).*
 
 </div>

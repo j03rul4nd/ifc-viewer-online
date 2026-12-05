@@ -87,6 +87,11 @@
 |---|---|
 | **IFC ヘルスチェック** | 44 の検証ルールを Web Worker からライブにストリーミングし、単一の **Health Score（0〜100）** にまとめます。 |
 | **buildingSMART IDS** | `.ids` ファイルを読み込み、Information Delivery Specification に対してモデルをチェック — IDS 1.0 の全ファセットに対応し、buildingSMART 公式テストケースで検証済み。仕様ごとに合否判定、JSON/CSV/HTML/BCF にエクスポート。 |
+| **納品チェック** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/)：受領側が要件パッケージを設定してリンクを送信。協力会社は IFC をドロップして修正点を確認し、受領側が再検証できるレポートを返します。承認／却下、CSV / PDF / BCF へのエクスポート。すべてブラウザ内で動作します。 |
+| **ビジュアル IDS エディタ** | XML を書かずに IDS 1.0 仕様を作成：全ファセット、カーディナリティ、値の制約、テンプレート、モデルからの提案、参照 IFC に対する合否のライブプレビュー。`.ids` としてエクスポート。 |
+| **フェデレーションチェック** | シーンパネルで、ファイルごとの分野・スキーマ・単位・作成アプリ・ジオリファレンスを表示。参照モデルと合わない点、元データでの直し方、ワンクリックの一時的な位置合わせ。 |
+| **干渉チェック（Pro）** | 分野間の干渉テストを Worker で実行。除外ルール、マトリクステンプレート、画像付きレポート。 |
+| **重いモデル** | 端末にとってモデルが重すぎる場合、測定内容と今すぐできる対策を控えめな通知で表示。大容量ファイルのストリーミング読み込みはアーリーアクセス中です。 |
 | **3D マップモード (GIS)** | ジオリファレンス済みモデルを実世界のベースマップ（OpenStreetMap／地形図／衛星）と任意の 3D 地形の上に、同じ 3D シーン内で配置。ジオリファレンス情報は IFC から自動抽出され、モデルはブラウザから外に出ません。ビルドフラグで切り替え（`VITE_FEATURE_GIS`）。 |
 | **3D ビューア** | Three.js + `@thatopen/components` による WebGL レンダリング。独立トランスフォーム付きのマルチモデル読み込み、SSAO、エッジ描画、ブルーム、2D 平面図、リアルタイム断面。 |
 | **非破壊エディタ** | プロパティ値の編集、GUID の修正、要素のリネーム。すべての変更は完全な Undo/Redo 付きの差分（diff）です。修正済み IFC バイナリをエクスポート——差分は Worker で適用、サーバー不要。 |
@@ -222,8 +227,8 @@ BCF 2.1 エクスポートは、同じ問題を Navisworks や BIMcollab が理�
 
 | レイヤー | 技術 |
 |---|---|
-| IFC 解析 | [web-ifc](https://github.com/ThatOpenCompany/web-ifc)（WebAssembly） |
-| 3D 描画 | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpenCompany/engine_components) |
+| IFC 解析 | [web-ifc](https://github.com/ThatOpen/engine_web-ifc)（WebAssembly） |
+| 3D 描画 | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpen/engine_components) |
 | UI | React 18 + Tailwind CSS + Radix UI |
 | アニメーション | Framer Motion + GSAP |
 | 状態管理 | Zustand 5（13 ストア：model, scene, validation, editor, ui, takeoff, toast, bcf, ids, geo, waiver, capture, presentation） |
@@ -350,12 +355,28 @@ cf-worker/         # Cloudflare Worker — ステートレスなメール収集�
 
 - **修正手順テーブル** — ルールごとに「Revit / ArchiCAD / Tekla での直し方」を決定論的に i18n で記述（AI なし、サーバーなし）。
 - **クロール可能なレポート** — 共有リンクを URL ハッシュからステートレスなエッジルートへ移し、SNS・検索でレポートが展開されるように（モデルは引き続きブラウザから出ません）。
-- **リビジョン差分** — GlobalId でモデルの2バージョンを比較。
 - **buildingSMART IDS** — IDS 1.0 を完全にカバーし、bSI 公式テストケースで検証済み。任意の `.ids` を読み込み、仕様ごとに合否を取得し、JSON/CSV/HTML/BCF にエクスポート。
 - **3D マップモード / GIS** — ジオリファレンス済みモデルを実世界のベースマップ + 3D 地形の上に、既存のシーン内で配置（フラグで切り替え）。
 - **Solibri パリティ バックログ** — ルールテンプレート、情報テイクオフ、クラッシュのグルーピング/プレゼンテーション。[`ROADMAP.md`](ROADMAP.md) を参照。
 
 完全な計画と明示的に保留した項目は [`ROADMAP.md`](ROADMAP.md) を参照してください。
+
+---
+
+## 有料プラン
+
+アーリーアクセス：課金はまだ有効ではありません。無料のビューアは今後も無料です。
+
+| プラン | 価格 | 追加される機能 |
+|---|---|---|
+| **単発レポート** | 19 € | 検証可能なレポート 1 件、サブスクリプション不要 |
+| **Pro** | 29 €/月（年払い 24 €/月） | 個人向け：干渉チェック、大容量ファイルのサーバー処理、クラウドプロジェクト、非公開リンク、ロゴ入り証明書 |
+| **Project** | プロジェクトごとに 149 €/月（年払い 119 €/月）、5 席 | 共有イシュー管理、アップロードごとの検証、社内標準（EIR/IDS、命名規則）、納品ポータル、監査ログ |
+| **Organization** | 490 €/月から | ポートフォリオ全体のプロジェクト |
+| **API** | 99 €/月 + チェック 1 回 0.05 € | プラットフォーム・CDE 向けのホスト型検証 API |
+| **Enterprise** | 12,000 €/年から | SSO、DPA、SLA、分離環境／オンプレミス導入 |
+
+詳細は [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/) を参照してください。
 
 ---
 
@@ -386,6 +407,6 @@ cf-worker/         # Cloudflare Worker — ステートレスなメール収集�
 
 <div align="center">
 
-*[@thatopen/components](https://github.com/ThatOpenCompany/engine_components)、[web-ifc](https://github.com/ThatOpenCompany/web-ifc)、[Three.js](https://threejs.org/) で構築。*
+*[@thatopen/components](https://github.com/ThatOpen/engine_components)、[web-ifc](https://github.com/ThatOpen/engine_web-ifc)、[Three.js](https://threejs.org/) で構築。*
 
 </div>
