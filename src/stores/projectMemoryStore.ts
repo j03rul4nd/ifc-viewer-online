@@ -6,7 +6,9 @@
 import { create } from 'zustand'
 import type { ValidationResult } from '../types'
 import { buildSnapshot, trendOf, type HealthSnapshot } from '../lib/history/snapshot'
-import { HISTORY_SYNC_ENABLED, localBackend, type HistoryBackend } from '../lib/history/history-store'
+import { HISTORY_SYNC_ENABLED, accountBackend, localBackend, type HistoryBackend } from '../lib/history/history-store'
+import { createAccountHistoryClient } from '../lib/history/account-history-client'
+import { useCloudAccountStore } from './cloudAccountStore'
 import { markOfferDismissed, markOfferShown, offerAllowed, readOfferState } from '../lib/history/signin-offer'
 import { trackSigninOfferClicked, trackSigninOfferShown, trackSnapshotSaved } from '../lib/analytics'
 
@@ -46,15 +48,24 @@ export const useProjectMemoryStore = create<ProjectMemoryState>()((set, get) => 
 }))
 
 let backend: HistoryBackend | null = null
-function getBackend(): HistoryBackend {
-  // HISTORY_SYNC_ENABLED is off until the account client (T-392a) ships;
-  // then signed-in users get accountBackend(client) here.
-  void HISTORY_SYNC_ENABLED
-  return (backend ??= localBackend())
+let local: HistoryBackend | null = null
+let account: HistoryBackend | null = null
+
+/** Re-picked per run: the user may sign in (or out) between runs. */
+function getBackend(ctx: Pick<RunContext, 'signedIn' | 'accountEnabled'>): HistoryBackend {
+  if (backend) return backend
+  local ??= localBackend()
+  if (HISTORY_SYNC_ENABLED && ctx.signedIn && ctx.accountEnabled) {
+    return (account ??= accountBackend(createAccountHistoryClient(async () => {
+      const fn = useCloudAccountStore.getState().getToken
+      return fn ? fn() : null
+    }), local))
+  }
+  return local
 }
 
-/** Test seam. */
-export function __setHistoryBackend(b: HistoryBackend | null): void { backend = b }
+/** Test seam: force a backend, or null to restore the per-run pick. */
+export function __setHistoryBackend(b: HistoryBackend | null): void { backend = b; account = null }
 
 export interface RunContext {
   fileName: string
@@ -70,8 +81,9 @@ export interface RunContext {
 export async function recordValidationRun(result: ValidationResult, ctx: RunContext): Promise<void> {
   try {
     const snap = buildSnapshot(result, ctx)
-    const history = await getBackend().add(snap)
-    trackSnapshotSaved({ n_in_project: history.length, store: getBackend().kind })
+    const store = getBackend(ctx)
+    const history = await store.add(snap)
+    trackSnapshotSaved({ n_in_project: history.length, store: store.kind })
     const st = readOfferState()
     const show = offerAllowed({
       surfaceOk: ctx.surfaceOk, accountEnabled: ctx.accountEnabled, signedIn: ctx.signedIn,
@@ -82,7 +94,7 @@ export async function recordValidationRun(result: ValidationResult, ctx: RunCont
       projectKey: snap.projectKey,
       projectLabel: snap.projectLabel,
       history,
-      storeKind: getBackend().kind,
+      storeKind: store.kind,
       showOffer: show || (s.showOffer && s.projectKey === snap.projectKey),
     }))
   } catch { /* history is a nicety; never break validation */ }
