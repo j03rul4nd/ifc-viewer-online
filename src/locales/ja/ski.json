@@ -83,5 +83,82 @@
     "cafe": "カフェ / バー",
     "parking": "駐車場",
     "lake": "湖"
+  },
+  "wind": {
+    "title": "風",
+    "show": "3D風場を表示",
+    "loading": "風データを読み込み中…",
+    "error": "風データを取得できません。チェックを外して再試行してください。",
+    "paid": "アニメーション風場とリフトごとの風の影響は有料スキープランの機能です。",
+    "legend": "風速 (km/h)",
+    "scale": {
+      "calm": "静穏",
+      "light": "弱い",
+      "moderate": "やや強い",
+      "strong": "強い",
+      "gusty": "突風"
+    },
+    "exposure": "風の影響でリフトとコースを色分け",
+    "rating": {
+      "good": "良好",
+      "moderate": "注意",
+      "poor": "不良"
+    },
+    "chip": "風の影響: {{rating}}（突風 {{gust}} km/h）",
+    "note": "山頂駅と路線沿いの突風に概算のしきい値を使った推定です。スキー場の運行判断ではありません。"
+  },
+  "timeline": {
+    "label": "時刻",
+    "play": "再生",
+    "pause": "一時停止",
+    "live": "ライブ",
+    "now": "現在",
+    "ahead": "{{h}} 時間後",
+    "ago": "{{h}} 時間前"
+  },
+  "conditions": {
+    "title": "ライブ状況",
+    "paid": "リフト運行状況・積雪・レーダーのライブ表示は Pro でご利用いただけます。",
+    "loading": "状況を読み込み中…",
+    "counters": "コース {{runs}}/{{runsTotal}}、リフト {{lifts}}/{{liftsTotal}} 営業中",
+    "updated": "更新 {{time}} · {{source}}",
+    "snapshot": "スナップショット（ライブではありません）",
+    "snowLayer": "地形上の雪",
+    "mode": {
+      "off": "オフ",
+      "depth": "積雪深",
+      "avalanche": "雪崩危険度"
+    },
+    "fresh": "新雪（24 時間）",
+    "noBpa": "現在、雪崩情報はありません。",
+    "approx": "概算：少数の報告値とモデル値を標高と斜面の向きで配分しています。",
+    "radar": "降水レーダー（直近 2 時間）",
+    "play": "再生",
+    "pause": "一時停止",
+    "radarFrames": "{{count}} フレーム",
+    "rose": "斜面の向き別の雪崩危険度",
+    "bpa": "雪崩危険度：{{level}}/5（欧州基準）",
+    "error": "一部のライブデータを読み込めませんでした。",
+    "card": {
+      "open": "リフト {{lifts}}/{{liftsTotal}} · コース {{runs}}/{{runsTotal}}",
+      "snow": "積雪 麓–山頂",
+      "quality": "雪質",
+      "temp": "気温 山頂 / 麓",
+      "wind": "風",
+      "fresh": "新雪 24h",
+      "bpa": "雪崩",
+      "updated": "更新 {{time}}"
+    },
+    "quality": {
+      "powder": "パウダー",
+      "spring": "春雪",
+      "hard": "硬雪",
+      "wet": "湿雪"
+    },
+    "forecastNote": "予報の時間帯: リフト状況は最新の発表、雪と風は予報です。",
+    "modelEstimate": "モデル推定",
+    "radarForecast": "レーダーは観測のみのため、予報の時間帯には表示されません。",
+    "radarNearest": "この時刻のレーダー画像はありません。最も近いもの（{{time}}）を表示しています。",
+    "sectors": "セクター"
   }
 }

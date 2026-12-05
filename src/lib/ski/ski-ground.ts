@@ -132,7 +132,31 @@ export interface BuiltGround {
   mesh: THREE.Mesh
   /** Re-read the terrain under the drape if it changed (finer DEM tiles arrive as the camera moves). True when it did. */
   refreshIfChanged(): boolean
+  /** Height (scene y) of the drawn drape at a scene point, lift included; null outside it. */
+  heightAt(x: number, z: number): number | null
   dispose(): void
+}
+
+/**
+ * Bilinear height of a (cols+1)×(rows+1) vertex grid (xyz per vertex, row-major)
+ * at a scene point. The grid's lon/lat lines project to a near-affine lattice:
+ * invert the affine of its corners, then interpolate the four vertices. Null outside.
+ */
+export function gridHeightAt(pos: ArrayLike<number>, cols: number, rows: number, x: number, z: number): number | null {
+  const W = cols + 1
+  const x0 = pos[0]; const z0 = pos[2]
+  const ax = pos[cols * 3] - x0; const az = pos[cols * 3 + 2] - z0
+  const bx = pos[rows * W * 3] - x0; const bz = pos[rows * W * 3 + 2] - z0
+  const det = ax * bz - az * bx
+  if (!det) return null
+  const px = x - x0; const pz = z - z0
+  const u = (px * bz - pz * bx) / det; const v = (ax * pz - az * px) / det
+  if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) return null
+  const fi = u * cols; const fj = v * rows
+  const i = Math.min(cols - 1, Math.floor(fi)); const j = Math.min(rows - 1, Math.floor(fj))
+  const tx = fi - i; const tz = fj - j
+  const y = (ii: number, jj: number) => pos[(jj * W + ii) * 3 + 1]
+  return (y(i, j) * (1 - tx) + y(i + 1, j) * tx) * (1 - tz) + (y(i, j + 1) * (1 - tx) + y(i + 1, j + 1) * tx) * tz
 }
 
 /** Mesh over [w, s, e, n], `cols`×`rows` cells, lifted `liftM` above the terrain (like the NDSI overlay). */
@@ -212,6 +236,7 @@ export async function buildSkiGround(host: GroundHost, imageUrl: string, bounds:
       geom.computeBoundingSphere()
       return true
     },
+    heightAt: (x, z) => gridHeightAt(pos, cols, rows, x, z),
     dispose: () => { mesh.removeFromParent(); geom.dispose(); mat.dispose(); tex.dispose() },
   }
 }
@@ -348,6 +373,9 @@ export class SkiScenery {
   constructor(private readonly opts: { lowMemory: boolean; capScale: number; onGroundChanged?: () => void }) {}
 
   get groundLiftM(): number { return this.ground ? GROUND_LIFT_M : 0 }
+
+  /** Height of the drawn ground drape (lift included) at a scene point; null without a drape or outside it. */
+  heightAt(x: number, z: number): number | null { return this.ground?.heightAt(x, z) ?? null }
 
   async build(geo: SceneryGeo, view: SceneryView, runsUrl: string, liftsUrl: string): Promise<boolean> {
     const metaRes = await fetch(LANDCOVER_URL)

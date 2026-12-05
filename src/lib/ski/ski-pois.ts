@@ -30,14 +30,14 @@ export interface PoiStyle {
 }
 
 export const POI_STYLES: Record<SkiPoiKind, PoiStyle> = {
-  restaurant: { color: '#c0572b', labelMaxM: 5000, priority: 5 },
-  alpine_hut: { color: '#7a5230', labelMaxM: 6000, priority: 5 },
-  cafe: { color: '#9a6a3a', labelMaxM: 3000, priority: 3 },
-  lake: { color: '#2f6f9a', labelMaxM: 4500, priority: 4 },
-  ski_school: { color: '#2f7d4f', labelMaxM: 3000, priority: 2 },
-  ski_rental: { color: '#5a5f9a', labelMaxM: 2500, priority: 1 },
-  parking: { color: '#2a5db0', labelMaxM: 3000, priority: 1 },
-  snow_cannon: { color: '#7f8a94', labelMaxM: 0, priority: 0 },
+  restaurant: { color: '#c0572b', labelMaxM: 5000, priority: 5 }, // theme-allow-color: 3D scene material
+  alpine_hut: { color: '#7a5230', labelMaxM: 6000, priority: 5 }, // theme-allow-color: 3D scene material
+  cafe: { color: '#9a6a3a', labelMaxM: 3000, priority: 3 }, // theme-allow-color: 3D scene material
+  lake: { color: '#2f6f9a', labelMaxM: 4500, priority: 4 }, // theme-allow-color: 3D scene material
+  ski_school: { color: '#2f7d4f', labelMaxM: 3000, priority: 2 }, // theme-allow-color: 3D scene material
+  ski_rental: { color: '#5a5f9a', labelMaxM: 2500, priority: 1 }, // theme-allow-color: 3D scene material
+  parking: { color: '#2a5db0', labelMaxM: 3000, priority: 1 }, // theme-allow-color: 3D scene material
+  snow_cannon: { color: '#7f8a94', labelMaxM: 0, priority: 0 }, // theme-allow-color: 3D scene material
 }
 
 /** Kinds drawn as a building. */
@@ -48,10 +48,10 @@ export const LABEL_MIN_GAP_M = 300
 
 export const MAX_SNOW_CANNONS = 800
 
-const WALL = '#b9ad9c'
-const ROOF = '#5b514b'
-const WATER = '#3f7395'
-const PARKING = '#5d6166'
+const WALL = '#b9ad9c' // theme-allow-color: 3D scene material
+const ROOF = '#5b514b' // theme-allow-color: 3D scene material
+const WATER = '#3f7395' // theme-allow-color: 3D scene material
+const PARKING = '#5d6166' // theme-allow-color: 3D scene material
 
 /** "Pi de Migdia · 2100 m"; elevation rounded to 10 m, either part optional. */
 export function poiLabelText(name: string | null, eleM: number | null): string | null {
@@ -87,7 +87,7 @@ function ground(proj: PoisProjection, x: number, z: number): number {
 
 /** Little pictogram per kind, drawn in white on the icon disc. */
 function drawIcon(ctx: CanvasRenderingContext2D, kind: SkiPoiKind, cx: number, cy: number, r: number): void {
-  ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'
+  ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 2.4; ctx.lineCap = 'round' // theme-allow-color: 3D scene material
   const s = r * 0.55
   ctx.beginPath()
   switch (kind) {
@@ -130,12 +130,12 @@ export function iconLabelSprite(text: string, kind: SkiPoiKind | 'snow_park', co
   ctx.font = font
   const w = Math.ceil(ctx.measureText(text).width) + H + 14
   canvas.width = w; canvas.height = H
-  ctx.fillStyle = 'rgba(255,255,255,0.9)'
+  ctx.fillStyle = 'rgba(255,255,255,0.9)' // theme-allow-color: 3D scene material
   ctx.beginPath(); ctx.roundRect?.(0, 0, w, H, 8); if (!ctx.roundRect) ctx.rect(0, 0, w, H); ctx.fill()
   ctx.fillStyle = color
   ctx.beginPath(); ctx.arc(H / 2, H / 2, R, 0, Math.PI * 2); ctx.fill()
   if (kind !== 'snow_park') drawIcon(ctx, kind, H / 2, H / 2, R)
-  ctx.font = font; ctx.fillStyle = '#1d1f22'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'
+  ctx.font = font; ctx.fillStyle = '#1d1f22'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left' // theme-allow-color: 3D scene material
   ctx.fillText(text, H + 4, H / 2 + 1)
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
@@ -284,7 +284,7 @@ export function buildSkiPois(pois: readonly SkiPoi[], proj: PoisProjection, opti
   }
   inst(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), wallMat, boxes, 'ski-poi-boxes')
   inst(new THREE.BoxGeometry(1.1, 0.06, 1.1).translate(0, 1.0, 0), roofMat, boxes.map((m) => m.clone()), 'ski-poi-box-roofs')
-  const cannonMat = new THREE.MeshLambertMaterial({ color: '#9aa3ab' }); materials.push(cannonMat)
+  const cannonMat = new THREE.MeshLambertMaterial({ color: '#9aa3ab' }); materials.push(cannonMat) // theme-allow-color: 3D scene material
   const pole = new THREE.CylinderGeometry(0.09, 0.12, 4.5, 5).translate(0, 2.25, 0)
   const head = new THREE.CylinderGeometry(0.35, 0.25, 0.9, 6).rotateX(Math.PI / 2.6).translate(0, 4.6, 0.2)
   const cannonGeo = new THREE.BufferGeometry()

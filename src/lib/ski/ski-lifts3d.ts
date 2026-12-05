@@ -77,12 +77,12 @@ export const SAG_RATIO = 0.025
 export const MAX_VEHICLES = 6000
 export const MAX_PYLONS = 2500
 
-export const LIFT_GREYS = { pylon: '#8c9196', steel: '#5b6066', station: '#a9aeb3', roof: '#6f757b', seat: '#3c4146', belt: '#2f3236' } as const
+export const LIFT_GREYS = { pylon: '#8c9196', steel: '#5b6066', station: '#a9aeb3', roof: '#6f757b', seat: '#3c4146', belt: '#2f3236' } as const // theme-allow-color: 3D scene material
 /** The one accent: gondola cabin bodies. Generic, not the resort's verified livery. */
-export const CABIN_ACCENT = '#b8312f'
-const GLASS = '#5f7d92'
+export const CABIN_ACCENT = '#b8312f' // theme-allow-color: 3D scene material
+const GLASS = '#5f7d92' // theme-allow-color: 3D scene material
 /** Tinted cabin windows (opaque: no sorting, reads as dark glass). */
-const CABIN_GLASS = '#3d5262'
+const CABIN_GLASS = '#3d5262' // theme-allow-color: 3D scene material
 
 function ground(proj: Lifts3dProjection, x: number, z: number): number {
   const g = proj.groundAt(x, z)

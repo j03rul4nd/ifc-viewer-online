@@ -83,5 +83,82 @@
     "cafe": "Cafeteria / bar",
     "parking": "Aparcament",
     "lake": "Estany"
+  },
+  "wind": {
+    "title": "Vent",
+    "show": "Mostra el camp de vent 3D",
+    "loading": "Carregant el vent…",
+    "error": "Dades de vent no disponibles. Desmarca i torna-ho a provar.",
+    "paid": "El camp de vent animat i l'exposició al vent per remuntador formen part del pla d'esquí de pagament.",
+    "legend": "Velocitat del vent (km/h)",
+    "scale": {
+      "calm": "Calma",
+      "light": "Fluix",
+      "moderate": "Moderat",
+      "strong": "Fort",
+      "gusty": "Ràfegues"
+    },
+    "exposure": "Acoloreix remuntadors i pistes per exposició al vent",
+    "rating": {
+      "good": "Bona",
+      "moderate": "Moderada",
+      "poor": "Dolenta"
+    },
+    "chip": "Exposició al vent: {{rating}} (ràfegues {{gust}} km/h)",
+    "note": "L'exposició fa servir llindars de ràfega aproximats a l'estació superior i al llarg de la línia. És una estimació, no la decisió operativa de l'estació."
+  },
+  "timeline": {
+    "label": "Hora",
+    "play": "Reprodueix",
+    "pause": "Pausa",
+    "live": "En directe",
+    "now": "Ara",
+    "ahead": "d'aquí a {{h}} h",
+    "ago": "fa {{h}} h"
+  },
+  "conditions": {
+    "title": "Condicions en directe",
+    "paid": "L'estat dels remuntadors, la neu i el radar de la teva estació en directe formen part de Pro.",
+    "loading": "Carregant condicions…",
+    "counters": "{{runs}}/{{runsTotal}} pistes i {{lifts}}/{{liftsTotal}} remuntadors oberts",
+    "updated": "Actualitzat {{time}} · {{source}}",
+    "snapshot": "instantània, no en directe",
+    "snowLayer": "Neu sobre el terreny",
+    "mode": {
+      "off": "Desactivat",
+      "depth": "Gruix de neu",
+      "avalanche": "Perill d'allaus"
+    },
+    "fresh": "Neu nova (24 h)",
+    "noBpa": "Ara mateix no hi ha butlletí d'allaus.",
+    "approx": "Aproximació: uns quants valors informats i modelitzats repartits per altitud i orientació.",
+    "radar": "Radar de precipitació (últimes 2 h)",
+    "play": "Reproduir",
+    "pause": "Pausa",
+    "radarFrames": "{{count}} imatges",
+    "rose": "Perill d'allaus per orientació",
+    "bpa": "Perill d'allaus: {{level}}/5 (escala europea)",
+    "error": "No s'han pogut carregar algunes dades en directe.",
+    "card": {
+      "open": "Remuntadors {{lifts}}/{{liftsTotal}} · Pistes {{runs}}/{{runsTotal}}",
+      "snow": "Neu base–cim",
+      "quality": "Qualitat",
+      "temp": "Temp. cim / base",
+      "wind": "Vent",
+      "fresh": "Nova 24 h",
+      "bpa": "Allaus",
+      "updated": "Actualitzat {{time}}"
+    },
+    "quality": {
+      "powder": "Pols",
+      "spring": "Primavera",
+      "hard": "Dura",
+      "wet": "Humida"
+    },
+    "forecastNote": "Hora de previsió: l'estat dels remuntadors és l'últim parte; neu i vent són previsió.",
+    "modelEstimate": "Estimació del model",
+    "radarForecast": "El radar només mostra observacions, així que s'amaga en hores de previsió.",
+    "radarNearest": "No hi ha imatge de radar per a aquesta hora; es mostra la més propera ({{time}}).",
+    "sectors": "Sectors"
   }
 }

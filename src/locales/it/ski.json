@@ -83,5 +83,82 @@
     "cafe": "Caffè / bar",
     "parking": "Parcheggio",
     "lake": "Lago"
+  },
+  "wind": {
+    "title": "Vento",
+    "show": "Mostra il campo di vento 3D",
+    "loading": "Caricamento del vento…",
+    "error": "Dati del vento non disponibili. Deseleziona e riprova.",
+    "paid": "Il campo di vento animato e l'esposizione al vento per impianto fanno parte del piano sci a pagamento.",
+    "legend": "Velocità del vento (km/h)",
+    "scale": {
+      "calm": "Calma",
+      "light": "Debole",
+      "moderate": "Moderato",
+      "strong": "Forte",
+      "gusty": "Raffiche"
+    },
+    "exposure": "Colora impianti e piste per esposizione al vento",
+    "rating": {
+      "good": "Buona",
+      "moderate": "Moderata",
+      "poor": "Scarsa"
+    },
+    "chip": "Esposizione al vento: {{rating}} (raffiche {{gust}} km/h)",
+    "note": "L'esposizione usa soglie di raffica approssimative alla stazione a monte e lungo la linea. È una stima, non la decisione operativa della stazione."
+  },
+  "timeline": {
+    "label": "Ora",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "live": "Live",
+    "now": "Adesso",
+    "ahead": "tra {{h}} h",
+    "ago": "{{h}} h fa"
+  },
+  "conditions": {
+    "title": "Condizioni in diretta",
+    "paid": "Lo stato degli impianti, la neve e il radar della tua stazione in diretta fanno parte di Pro.",
+    "loading": "Caricamento condizioni…",
+    "counters": "{{runs}}/{{runsTotal}} piste e {{lifts}}/{{liftsTotal}} impianti aperti",
+    "updated": "Aggiornato {{time}} · {{source}}",
+    "snapshot": "istantanea, non in diretta",
+    "snowLayer": "Neve sul terreno",
+    "mode": {
+      "off": "Spento",
+      "depth": "Altezza neve",
+      "avalanche": "Pericolo valanghe"
+    },
+    "fresh": "Neve fresca (24 h)",
+    "noBpa": "Al momento non è disponibile alcun bollettino valanghe.",
+    "approx": "Approssimazione: pochi valori rilevati e modellati distribuiti per quota ed esposizione.",
+    "radar": "Radar precipitazioni (ultime 2 h)",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "radarFrames": "{{count}} immagini",
+    "rose": "Pericolo valanghe per esposizione",
+    "bpa": "Pericolo valanghe: {{level}}/5 (scala europea)",
+    "error": "Alcuni dati in diretta non sono stati caricati.",
+    "card": {
+      "open": "Impianti {{lifts}}/{{liftsTotal}} · Piste {{runs}}/{{runsTotal}}",
+      "snow": "Neve valle–vetta",
+      "quality": "Qualità",
+      "temp": "Temp. vetta / valle",
+      "wind": "Vento",
+      "fresh": "Fresca 24 h",
+      "bpa": "Valanghe",
+      "updated": "Aggiornato {{time}}"
+    },
+    "quality": {
+      "powder": "Polvere",
+      "spring": "Primaverile",
+      "hard": "Dura",
+      "wet": "Bagnata"
+    },
+    "forecastNote": "Ora di previsione: lo stato degli impianti è l'ultimo bollettino; neve e vento sono previsioni.",
+    "modelEstimate": "Stima del modello",
+    "radarForecast": "Il radar mostra solo osservazioni, quindi è nascosto nelle ore di previsione.",
+    "radarNearest": "Nessuna immagine radar per quell'ora; si mostra la più vicina ({{time}}).",
+    "sectors": "Settori"
   }
 }

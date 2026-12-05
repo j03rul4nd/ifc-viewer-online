@@ -16,6 +16,10 @@ import { isLowMemoryDevice, propCapScale } from '../geo/scene-budget'
 import { GRANDVALIRA_FILES, lineLengthM, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiRun } from './ski-data'
 import { buildSkiLayer, drapeLine, type BuiltSkiLayer, type SkiProjection } from './ski-layer'
 import { flythroughPath } from './ski-tour'
+import { rateExposure, SkiWindLayer, WIND_RATING_COLORS, type WindRating } from './ski-wind'
+import type { WindGrid } from './ski-wind-grid'
+import { areaBounds, SkiSnowLayer, type SnowLayerInput } from './ski-snow-layer'
+import { SkiRadarLayer, type RadarFrame } from './ski-radar'
 import { matchStatusToOsm, type LiftRunState, type LiftStatus } from '../layers/connectors/lift-status'
 
 // ── Pure ──────────────────────────────────────────────────────────────────────
@@ -148,6 +152,11 @@ export class SkiTwin {
   private ndsi: { mesh: THREE.Mesh; dispose(): void } | null = null
   private scenery: SkiScenery | null = null
   private flight: { raf: number; stop(): void } | null = null
+  private wind: SkiWindLayer | null = null
+  /** Wind-exposure colours replace the status colours while set (ski-wind.ts). */
+  private exposureColors: Map<string, WindRating> | null = null
+  private snow: { layer: SkiSnowLayer; input: SnowLayerInput } | null = null
+  private radar: SkiRadarLayer | null = null
   private disposed = false
 
   constructor(private readonly host: SkiTwinHost, readonly area: SkiArea) {
@@ -171,17 +180,22 @@ export class SkiTwin {
       if (this.disposed) return false
     }
     const st = this.status
+    const ex = this.exposureColors
     const next = buildSkiLayer(this.area, projectionOf(geo), {
       // The overview names the main lifts and the high summits only.
       labelLiftKinds: ['gondola', 'chair_lift', 'cable_car', 'mixed_lift', 'funicular'],
       peakLabelMinEleM: 2750,
-      runColor: st ? (r) => { const s = st.runs.get(r.id); return s ? STATUS_COLORS[s] : null } : null,
-      liftColor: st ? (l) => { const s = st.lifts.get(l.id); return s ? STATUS_COLORS[s] : null } : null,
+      runColor: ex ? (r) => { const v = ex.get(`run:${r.id}`); return v ? WIND_RATING_COLORS[v] : STATUS_COLORS.scheduled } : st ? (r) => { const s = st.runs.get(r.id); return s ? STATUS_COLORS[s] : null } : null,
+      liftColor: ex ? (l) => { const v = ex.get(`lift:${l.id}`); return v ? WIND_RATING_COLORS[v] : STATUS_COLORS.scheduled } : st ? (l) => { const s = st.lifts.get(l.id); return s ? STATUS_COLORS[s] : null } : null,
     })
     this.layer?.dispose()
     this.layer = next
     if (this.scenery?.groundLiftM) { next.group.position.y += this.scenery.groundLiftM; nudgeOnDrape(next.group) }
     h.scene.add(next.group)
+    // The wind ribbons ride on the drape too.
+    this.wind?.refreshHeights()
+    // Snow zones follow the relief: re-drape them on the (possibly finer) terrain.
+    if (this.snow) { this.snow.layer.build(geo, areaBounds(this.area), this.scenery?.groundLiftM ?? 0); this.nudge(this.snow.layer.object); this.snow.layer.update(this.snow.input) }
     h.requestRender()
     return true
   }
@@ -213,6 +227,54 @@ export class SkiTwin {
     this.status = status ? statusMaps(this.area, status) : null
     await this.build()
     return this.status
+  }
+
+  /** Show the animated wind field for a grid (null removes it). */
+  async setWind(grid: WindGrid | null, timeMs = Date.now()): Promise<boolean> {
+    if (!grid) { this.wind?.dispose(); this.wind = null; return false }
+    if (this.wind) { this.wind.setGrid(grid); this.wind.setTime(timeMs); return true }
+    const h = this.host.splatHost()
+    const geo = await this.host.getGeo()
+    if (!h || !geo.isActive() || this.disposed) return false
+    const scenery = this.scenery
+    const w = new SkiWindLayer(geo, h, grid, {
+      capScale: propCapScale(isLowMemoryDevice()), groundLiftM: scenery?.groundLiftM ?? 0,
+      // Ride on the drawn drape (ski-ground.ts), the surface the eye sees.
+      surfaceAt: scenery?.groundLiftM ? (x, z) => scenery.heightAt(x, z) : null,
+    })
+    w.setTime(timeMs)
+    if (!w.build()) { w.dispose(); return false }
+    this.nudge(w.group)
+    this.wind = w
+    return true
+  }
+
+  setWindTime(ms: number): void { this.wind?.setTime(ms) }
+
+  /** Wind-exposure rating per `lift:<id>` / `run:<id>` for the wind layer's current hour. */
+  windExposure(): Map<string, { rating: WindRating; gustKmh: number }> {
+    const out = new Map<string, { rating: WindRating; gustKmh: number }>()
+    const w = this.wind
+    if (!w) return out
+    const rate = (kind: 'lift' | 'run', id: string, line: LonLat[]) => {
+      if (line.length < 2) return
+      const step = Math.max(1, Math.floor(line.length / 12))
+      const gusts: number[] = []
+      for (let i = 0; i < line.length; i += step) { const s = w.sampleLonLat(line[i][0], line[i][1]); if (s) gusts.push(s.gust) }
+      // The top station: the higher end of the line.
+      const a = w.sampleLonLat(line[0][0], line[0][1]); const b = w.sampleLonLat(line[line.length - 1][0], line[line.length - 1][1])
+      const top = a && b ? (a.elevM > b.elevM ? a : b) : a ?? b
+      if (top) out.set(`${kind}:${id}`, rateExposure(kind, top.gust, gusts))
+    }
+    for (const l of this.area.lifts) rate('lift', l.id, l.line)
+    for (const r of this.area.runs) { const line = itemLine(this.area, 'run', r.id); if (line) rate('run', r.id, line) }
+    return out
+  }
+
+  /** Colour runs and lifts by wind exposure (null restores the status / difficulty colours). */
+  async setExposureOverlay(ratings: Map<string, WindRating> | null): Promise<void> {
+    this.exposureColors = ratings
+    await this.build()
   }
 
   /** Drape an NDSI PNG on the terrain over its bounds. Null overlay removes it. */
@@ -255,6 +317,43 @@ export class SkiTwin {
     return true
   }
 
+  /** Snow zones / avalanche bands draped on the terrain (ski-snow-layer.ts). Null removes them. */
+  async setSnow(input: SnowLayerInput | null): Promise<boolean> {
+    const h = this.host.splatHost()
+    if (!input || !h) { this.snow?.layer.dispose(); this.snow = null; return false }
+    const geo = await this.host.getGeo()
+    if (!geo.isActive() || this.disposed) return false
+    if (!this.snow) {
+      const layer = new SkiSnowLayer(h)
+      layer.build(geo, areaBounds(this.area), this.scenery?.groundLiftM ?? 0)
+      this.nudge(layer.object)
+      this.snow = { layer, input }
+    }
+    this.snow.input = input
+    this.snow.layer.update(input)
+    return true
+  }
+
+  /** Radar frames draped on the terrain, showing the frame at `time`. Null removes it. */
+  async setRadar(frames: RadarFrame[] | null, time: Date = new Date()): Promise<SkiRadarLayer | null> {
+    this.radar?.dispose(); this.radar = null
+    const h = this.host.splatHost()
+    if (!frames || !frames.length || !h) return null
+    const geo = await this.host.getGeo()
+    if (!geo.isActive() || this.disposed) return null
+    const r = new SkiRadarLayer(h)
+    this.radar = r
+    const n = await r.load(geo, frames, areaBounds(this.area, 0.03), time, this.scenery?.groundLiftM ?? 0)
+    if (this.radar !== r) return null
+    this.nudge(r.object)
+    return n ? r : null
+  }
+
+  /** Overlays on the ground drape take its depth nudge, or the drape hides them. */
+  private nudge(o: THREE.Object3D | null): void {
+    if (o && this.scenery?.groundLiftM) nudgeOnDrape(o)
+  }
+
   /** Fly the camera along a run or lift. Resolves when it ends or is stopped. */
   async fly(kind: 'run' | 'lift', id: string, opts: { speedMps?: number; maxS?: number } = {}): Promise<boolean> {
     this.stopFlight()
@@ -292,8 +391,11 @@ export class SkiTwin {
     if (this.disposed) return
     this.disposed = true
     this.stopFlight()
+    this.wind?.dispose(); this.wind = null
     this.layer?.dispose(); this.layer = null
     this.ndsi?.dispose(); this.ndsi = null
+    this.snow?.layer.dispose(); this.snow = null
+    this.radar?.dispose(); this.radar = null
     this.scenery?.dispose(); this.scenery = null
     const g = globalThis as Record<string, unknown>
     if ((g.__ifcSkiTwin as { twin?: unknown } | undefined)?.twin === this) delete g.__ifcSkiTwin

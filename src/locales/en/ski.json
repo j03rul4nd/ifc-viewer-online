@@ -83,5 +83,82 @@
     "cafe": "Café / bar",
     "parking": "Car park",
     "lake": "Lake"
+  },
+  "wind": {
+    "title": "Wind",
+    "show": "Show the 3D wind field",
+    "loading": "Loading wind…",
+    "error": "Wind data unavailable. Untick and try again.",
+    "paid": "The animated wind field and wind exposure per lift are part of the paid ski plan.",
+    "legend": "Wind speed (km/h)",
+    "scale": {
+      "calm": "Calm",
+      "light": "Light",
+      "moderate": "Moderate",
+      "strong": "Strong",
+      "gusty": "Gusty"
+    },
+    "exposure": "Colour lifts and runs by wind exposure",
+    "rating": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "poor": "Poor"
+    },
+    "chip": "Wind exposure: {{rating}} (gusts {{gust}} km/h)",
+    "note": "Exposure uses approximate gust thresholds at the top station and along the line. It is an estimate, not the resort's operating decision."
+  },
+  "timeline": {
+    "label": "Time",
+    "play": "Play",
+    "pause": "Pause",
+    "live": "Live",
+    "now": "Now",
+    "ahead": "in {{h}} h",
+    "ago": "{{h}} h ago"
+  },
+  "conditions": {
+    "title": "Live conditions",
+    "paid": "Live lift status, snow and radar for your resort are part of Pro.",
+    "loading": "Loading conditions…",
+    "counters": "{{runs}}/{{runsTotal}} runs, {{lifts}}/{{liftsTotal}} lifts open",
+    "updated": "Updated {{time}} · {{source}}",
+    "snapshot": "snapshot, not live",
+    "snowLayer": "Snow on the terrain",
+    "mode": {
+      "off": "Off",
+      "depth": "Snow depth",
+      "avalanche": "Avalanche danger"
+    },
+    "fresh": "Fresh snow (24 h)",
+    "noBpa": "No avalanche bulletin available right now.",
+    "approx": "Approximation: a few reported and modelled values spread by elevation and slope aspect.",
+    "radar": "Precipitation radar (last 2 h)",
+    "play": "Play",
+    "pause": "Pause",
+    "radarFrames": "{{count}} frames",
+    "rose": "Avalanche danger by aspect",
+    "bpa": "Avalanche danger: {{level}}/5 (European scale)",
+    "error": "Some live data could not be loaded.",
+    "card": {
+      "open": "Lifts {{lifts}}/{{liftsTotal}} · Runs {{runs}}/{{runsTotal}}",
+      "snow": "Snow base–top",
+      "quality": "Quality",
+      "temp": "Temp top / base",
+      "wind": "Wind",
+      "fresh": "Fresh 24 h",
+      "bpa": "Avalanche",
+      "updated": "Updated {{time}}"
+    },
+    "quality": {
+      "powder": "Powder",
+      "spring": "Spring",
+      "hard": "Hard",
+      "wet": "Wet"
+    },
+    "forecastNote": "Forecast hour: lift status shows the latest report; snow and wind are forecasts.",
+    "modelEstimate": "Model estimate",
+    "radarForecast": "Radar shows observations only, so it is hidden on forecast hours.",
+    "radarNearest": "No radar frame for that hour; showing the nearest one ({{time}}).",
+    "sectors": "Sectors"
   }
 }

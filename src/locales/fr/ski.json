@@ -83,5 +83,82 @@
     "cafe": "Café / bar",
     "parking": "Parking",
     "lake": "Lac"
+  },
+  "wind": {
+    "title": "Vent",
+    "show": "Afficher le champ de vent 3D",
+    "loading": "Chargement du vent…",
+    "error": "Données de vent indisponibles. Décochez et réessayez.",
+    "paid": "Le champ de vent animé et l'exposition au vent par remontée font partie de l'offre ski payante.",
+    "legend": "Vitesse du vent (km/h)",
+    "scale": {
+      "calm": "Calme",
+      "light": "Faible",
+      "moderate": "Modéré",
+      "strong": "Fort",
+      "gusty": "Rafales"
+    },
+    "exposure": "Colorer remontées et pistes selon l'exposition au vent",
+    "rating": {
+      "good": "Bonne",
+      "moderate": "Modérée",
+      "poor": "Mauvaise"
+    },
+    "chip": "Exposition au vent : {{rating}} (rafales {{gust}} km/h)",
+    "note": "L'exposition utilise des seuils de rafale approximatifs à la gare d'arrivée et le long de la ligne. C'est une estimation, pas la décision d'exploitation de la station."
+  },
+  "timeline": {
+    "label": "Heure",
+    "play": "Lecture",
+    "pause": "Pause",
+    "live": "Direct",
+    "now": "Maintenant",
+    "ahead": "dans {{h}} h",
+    "ago": "il y a {{h}} h"
+  },
+  "conditions": {
+    "title": "Conditions en direct",
+    "paid": "L'état des remontées, la neige et le radar de votre station en direct font partie de Pro.",
+    "loading": "Chargement des conditions…",
+    "counters": "{{runs}}/{{runsTotal}} pistes et {{lifts}}/{{liftsTotal}} remontées ouvertes",
+    "updated": "Mis à jour {{time}} · {{source}}",
+    "snapshot": "instantané, pas en direct",
+    "snowLayer": "Neige sur le terrain",
+    "mode": {
+      "off": "Désactivé",
+      "depth": "Hauteur de neige",
+      "avalanche": "Risque d'avalanche"
+    },
+    "fresh": "Neige fraîche (24 h)",
+    "noBpa": "Aucun bulletin d'avalanche disponible pour le moment.",
+    "approx": "Approximation : quelques valeurs relevées et modélisées réparties selon l'altitude et l'orientation.",
+    "radar": "Radar de précipitations (2 dernières h)",
+    "play": "Lire",
+    "pause": "Pause",
+    "radarFrames": "{{count}} images",
+    "rose": "Risque d'avalanche par orientation",
+    "bpa": "Risque d'avalanche : {{level}}/5 (échelle européenne)",
+    "error": "Certaines données en direct n'ont pas pu être chargées.",
+    "card": {
+      "open": "Remontées {{lifts}}/{{liftsTotal}} · Pistes {{runs}}/{{runsTotal}}",
+      "snow": "Neige bas–haut",
+      "quality": "Qualité",
+      "temp": "Temp. haut / bas",
+      "wind": "Vent",
+      "fresh": "Fraîche 24 h",
+      "bpa": "Avalanche",
+      "updated": "Mis à jour {{time}}"
+    },
+    "quality": {
+      "powder": "Poudreuse",
+      "spring": "Printemps",
+      "hard": "Dure",
+      "wet": "Humide"
+    },
+    "forecastNote": "Heure de prévision : l'état des remontées est le dernier bulletin ; neige et vent sont des prévisions.",
+    "modelEstimate": "Estimation du modèle",
+    "radarForecast": "Le radar ne montre que des observations : il est masqué aux heures de prévision.",
+    "radarNearest": "Pas d'image radar pour cette heure ; affichage de la plus proche ({{time}}).",
+    "sectors": "Secteurs"
   }
 }

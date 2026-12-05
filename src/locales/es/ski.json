@@ -83,5 +83,82 @@
     "cafe": "Cafetería / bar",
     "parking": "Aparcamiento",
     "lake": "Lago"
+  },
+  "wind": {
+    "title": "Viento",
+    "show": "Mostrar el campo de viento 3D",
+    "loading": "Cargando viento…",
+    "error": "Datos de viento no disponibles. Desmarca y vuelve a intentarlo.",
+    "paid": "El campo de viento animado y la exposición al viento por remonte forman parte del plan de esquí de pago.",
+    "legend": "Velocidad del viento (km/h)",
+    "scale": {
+      "calm": "Calma",
+      "light": "Flojo",
+      "moderate": "Moderado",
+      "strong": "Fuerte",
+      "gusty": "Rachas"
+    },
+    "exposure": "Colorear remontes y pistas por exposición al viento",
+    "rating": {
+      "good": "Buena",
+      "moderate": "Moderada",
+      "poor": "Mala"
+    },
+    "chip": "Exposición al viento: {{rating}} (rachas {{gust}} km/h)",
+    "note": "La exposición usa umbrales de racha aproximados en la estación superior y a lo largo de la línea. Es una estimación, no la decisión operativa de la estación."
+  },
+  "timeline": {
+    "label": "Hora",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "live": "En directo",
+    "now": "Ahora",
+    "ahead": "dentro de {{h}} h",
+    "ago": "hace {{h}} h"
+  },
+  "conditions": {
+    "title": "Condiciones en directo",
+    "paid": "El estado de remontes, la nieve y el radar de tu estación en directo forman parte de Pro.",
+    "loading": "Cargando condiciones…",
+    "counters": "{{runs}}/{{runsTotal}} pistas y {{lifts}}/{{liftsTotal}} remontes abiertos",
+    "updated": "Actualizado {{time}} · {{source}}",
+    "snapshot": "instantánea, no en directo",
+    "snowLayer": "Nieve sobre el terreno",
+    "mode": {
+      "off": "Desactivado",
+      "depth": "Espesor de nieve",
+      "avalanche": "Peligro de aludes"
+    },
+    "fresh": "Nieve nueva (24 h)",
+    "noBpa": "Ahora mismo no hay boletín de aludes.",
+    "approx": "Aproximación: unos pocos valores informados y modelizados repartidos por altitud y orientación.",
+    "radar": "Radar de precipitación (últimas 2 h)",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "radarFrames": "{{count}} imágenes",
+    "rose": "Peligro de aludes por orientación",
+    "bpa": "Peligro de aludes: {{level}}/5 (escala europea)",
+    "error": "No se pudieron cargar algunos datos en directo.",
+    "card": {
+      "open": "Remontes {{lifts}}/{{liftsTotal}} · Pistas {{runs}}/{{runsTotal}}",
+      "snow": "Nieve base–cima",
+      "quality": "Calidad",
+      "temp": "Temp. cima / base",
+      "wind": "Viento",
+      "fresh": "Nueva 24 h",
+      "bpa": "Aludes",
+      "updated": "Actualizado {{time}}"
+    },
+    "quality": {
+      "powder": "Polvo",
+      "spring": "Primavera",
+      "hard": "Dura",
+      "wet": "Húmeda"
+    },
+    "forecastNote": "Hora de previsión: el estado de remontes es el último parte; nieve y viento son previsión.",
+    "modelEstimate": "Estimación del modelo",
+    "radarForecast": "El radar solo muestra observaciones, así que se oculta en horas de previsión.",
+    "radarNearest": "No hay imagen de radar para esa hora; se muestra la más cercana ({{time}}).",
+    "sectors": "Sectores"
   }
 }
