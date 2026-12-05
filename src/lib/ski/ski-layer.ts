@@ -31,17 +31,17 @@ import { propCapScale } from '../geo/scene-budget'
  * (itinéraires) are orange and drawn dashed.
  */
 export const SKI_COLORS: Record<SkiDifficulty, string> = {
-  novice: '#2e9b43',
-  easy: '#1f6fd1',
-  intermediate: '#d7263d',
-  advanced: '#111111',
-  expert: '#111111',
-  freeride: '#f28c18',
-  extreme: '#f28c18',
-  unknown: '#8a8f98',
+  novice: '#2e9b43', // theme-allow-color: 3D scene material
+  easy: '#1f6fd1', // theme-allow-color: 3D scene material
+  intermediate: '#d7263d', // theme-allow-color: 3D scene material
+  advanced: '#111111', // theme-allow-color: 3D scene material
+  expert: '#111111', // theme-allow-color: 3D scene material
+  freeride: '#f28c18', // theme-allow-color: 3D scene material
+  extreme: '#f28c18', // theme-allow-color: 3D scene material
+  unknown: '#8a8f98', // theme-allow-color: 3D scene material
 }
 
-export const LIFT_COLOR = '#3b3b3b'
+export const LIFT_COLOR = '#3b3b3b' // theme-allow-color: 3D scene material
 
 /**
  * Off-piste and special pistes. Freeride itineraries orange and ski touring
@@ -49,18 +49,18 @@ export const LIFT_COLOR = '#3b3b3b'
  * nordic tracks teal; sled runs violet; snow parks a highlighted pink area.
  */
 export const OFFPISTE_COLORS: Record<SkiOffPisteKind, string> = {
-  freeride: '#f28c18',
-  skitour: '#e3c214',
-  nordic: '#1b9aa0',
-  sled: '#8a5cc7',
-  snow_park: '#e0368a',
+  freeride: '#f28c18', // theme-allow-color: 3D scene material
+  skitour: '#e3c214', // theme-allow-color: 3D scene material
+  nordic: '#1b9aa0', // theme-allow-color: 3D scene material
+  sled: '#8a5cc7', // theme-allow-color: 3D scene material
+  snow_park: '#e0368a', // theme-allow-color: 3D scene material
 }
 
 /** Drawn as dashed lines (no ribbon). */
 export function isOffPisteDashed(k: SkiOffPisteKind): boolean {
   return k === 'freeride' || k === 'skitour' || k === 'sled'
 }
-export const PEAK_COLOR = '#5a4632'
+export const PEAK_COLOR = '#5a4632' // theme-allow-color: 3D scene material
 
 /** Drawn dashed: off-piste / itinerary routes. */
 export function isDashed(d: SkiDifficulty): boolean {
@@ -379,7 +379,7 @@ function labelSprite(text: string, color: string): THREE.Sprite | null {
   const w = Math.ceil(ctx.measureText(text).width) + 20
   canvas.width = w; canvas.height = 40
   ctx.font = font
-  ctx.fillStyle = 'rgba(255,255,255,0.88)'
+  ctx.fillStyle = 'rgba(255,255,255,0.88)' // theme-allow-color: 3D scene material
   ctx.fillRect(0, 0, w, 40)
   ctx.fillStyle = color
   ctx.textBaseline = 'middle'
@@ -560,7 +560,7 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
   if (masts.length) {
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.Float32BufferAttribute(masts, 3))
-    const mat = new THREE.LineBasicMaterial({ color: '#6b6b6b' })
+    const mat = new THREE.LineBasicMaterial({ color: '#6b6b6b' }) // theme-allow-color: 3D scene material
     geometries.push(geo); materials.push(mat)
     const seg = new THREE.LineSegments(geo, mat); seg.name = 'ski-lift-pylons'; group.add(seg)
   }

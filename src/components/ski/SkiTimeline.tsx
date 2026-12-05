@@ -15,9 +15,11 @@ const TZ = 'Europe/Andorra'
 export interface SkiTimelineProps {
   /** Phone layout: full width above the bottom bar. */
   compact?: boolean
+  /** Inside the Ski panel (no floating position). */
+  inline?: boolean
 }
 
-export default function SkiTimeline({ compact = false }: SkiTimelineProps) {
+export default function SkiTimeline({ compact = false, inline = false }: SkiTimelineProps) {
   const { t: tRaw, i18n } = useTranslation('ski' as never)
   const t = tRaw as unknown as SkiT
   const { startMs, endMs, currentMs, live, playing } = useSkiTime()
@@ -38,10 +40,12 @@ export default function SkiTimeline({ compact = false }: SkiTimelineProps) {
 
   return (
     <div
-      data-testid="ski-timeline"
-      className={`z-20 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs text-[var(--text)] shadow-lg backdrop-blur ${compact
-        ? 'fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+4.25rem)]'
-        : 'absolute bottom-14 left-[324px] right-3 max-w-[720px]'}`}
+      data-testid={inline ? 'ski-timeline-inline' : 'ski-timeline'}
+      className={inline
+        ? 'flex items-center gap-2 text-xs text-[var(--text)]'
+        : `z-20 flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs text-[var(--text)] shadow-lg backdrop-blur ${compact
+          ? 'fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+4.25rem)]'
+          : 'absolute bottom-14 left-[324px] right-3 max-w-[720px]'}`}
     >
       <button
         type="button" onClick={togglePlay} aria-pressed={playing} aria-label={playing ? t('timeline.pause') : t('timeline.play')}
@@ -63,7 +67,7 @@ export default function SkiTimeline({ compact = false }: SkiTimelineProps) {
           {dayTicks(startMs, endMs).map((d) => (
             <div key={d} aria-hidden className="pointer-events-none absolute top-0 h-6" style={{ left: pct(d) }}>
               <div className="h-2.5 w-px bg-[var(--text)] opacity-40" />
-              {!compact || (d - startMs) / span < 0.9 ? <div className="mt-[7px] -translate-x-1/2 whitespace-nowrap text-[10px] leading-none opacity-60">{dayFmt.format(d)}</div> : null}
+              {!(compact || inline) || (d - startMs) / span < 0.9 ? <div className="mt-[7px] -translate-x-1/2 whitespace-nowrap text-[10px] leading-none opacity-60">{dayFmt.format(d)}</div> : null}
             </div>
           ))}
           <div aria-hidden className="pointer-events-none absolute top-[5px] h-4 w-0.5 -translate-x-1/2 bg-[var(--accent)]" style={{ left: pct(Math.min(endMs, Math.max(startMs, now))) }} title={t('timeline.now')} />

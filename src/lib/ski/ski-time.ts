@@ -93,6 +93,17 @@ export const useSkiTime = create<SkiTimeState>()((set, get) => ({
   },
 }))
 
+/** Within this of now a timeline time counts as "now". */
+export const NOW_SLACK_MS = 30 * 60_000
+
+export type TimePhase = 'now' | 'past' | 'forecast'
+
+/** Is a timeline time now, in the past (observations) or ahead (forecast)? */
+export function timePhase(ms: number, now = Date.now(), live = false): TimePhase {
+  if (live || Math.abs(ms - now) <= NOW_SLACK_MS) return 'now'
+  return ms < now ? 'past' : 'forecast'
+}
+
 /** Listen to the current time outside React. */
 export function subscribeSkiTime(fn: (currentMs: number, s: SkiTimeState) => void): () => void {
   return useSkiTime.subscribe((s, prev) => { if (s.currentMs !== prev.currentMs) fn(s.currentMs, s) })

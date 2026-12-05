@@ -141,6 +141,32 @@ export const SNOW_SCALE: Array<{ cm: number; color: string }> = [
   { cm: 300, color: '#542788' }, // theme-allow-color (data scale)
 ]
 
+/** Top of the fixed depth scale (cm). */
+export const SNOW_SCALE_MAX_CM = SNOW_SCALE[SNOW_SCALE.length - 1].cm
+
+/** A depth range the colour scale is stretched over (model-only data is often thin). */
+export interface SnowScaleFit { minCm: number; maxCm: number }
+
+/**
+ * Fit the colour scale to the model profile's range (aspect ±15 % included),
+ * so a thin early-season model does not paint everything one colour. Null
+ * without data. The range is at least 20 cm wide and never below 0.
+ */
+export function fitSnowScale(profile: SnowProfilePoint[] | null | undefined): SnowScaleFit | null {
+  const ds = (profile ?? []).map((p) => p.depthCm).filter((d) => Number.isFinite(d))
+  if (!ds.length) return null
+  let lo = Math.max(0, Math.min(...ds) * 0.85); let hi = Math.max(...ds) * 1.15
+  if (hi - lo < 20) { const mid = (lo + hi) / 2; lo = Math.max(0, mid - 10); hi = lo + 20 }
+  return { minCm: Math.floor(lo), maxCm: Math.ceil(hi) }
+}
+
+/** A depth mapped onto the fixed scale's domain through a fit (identity without one). */
+export function scaledDepth(cm: number, fit: SnowScaleFit | null | undefined): number {
+  if (!fit) return cm
+  const k = (cm - fit.minCm) / Math.max(1, fit.maxCm - fit.minCm)
+  return Math.min(1, Math.max(0, k)) * SNOW_SCALE_MAX_CM
+}
+
 /** Fresh snow highlight (teal stands apart from the orange–purple scale). */
 export const FRESH_COLOR = '#00a6a6' // theme-allow-color (data scale)
 /** Fresh snow counts from this many cm in 24 h. */

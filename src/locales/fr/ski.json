@@ -154,6 +154,11 @@
       "spring": "Printemps",
       "hard": "Dure",
       "wet": "Humide"
-    }
+    },
+    "forecastNote": "Heure de prévision : l'état des remontées est le dernier bulletin ; neige et vent sont des prévisions.",
+    "modelEstimate": "Estimation du modèle",
+    "radarForecast": "Le radar ne montre que des observations : il est masqué aux heures de prévision.",
+    "radarNearest": "Pas d'image radar pour cette heure ; affichage de la plus proche ({{time}}).",
+    "sectors": "Secteurs"
   }
 }

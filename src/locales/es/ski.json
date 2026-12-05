@@ -154,6 +154,11 @@
       "spring": "Primavera",
       "hard": "Dura",
       "wet": "Húmeda"
-    }
+    },
+    "forecastNote": "Hora de previsión: el estado de remontes es el último parte; nieve y viento son previsión.",
+    "modelEstimate": "Estimación del modelo",
+    "radarForecast": "El radar solo muestra observaciones, así que se oculta en horas de previsión.",
+    "radarNearest": "No hay imagen de radar para esa hora; se muestra la más cercana ({{time}}).",
+    "sectors": "Sectores"
   }
 }

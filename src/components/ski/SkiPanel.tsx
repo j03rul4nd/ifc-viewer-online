@@ -21,9 +21,10 @@ import NotifyMeForm from '../pricing/NotifyMeForm'
 import { toast } from '../../stores/toastStore'
 import { loadGrandvalira, SKI_ATTRIBUTION, type SkiArea } from '../../lib/ski/ski-data'
 import { GRANDVALIRA_NDSI_URL, parseNdsiBounds, skiItems, SkiTwin, type NdsiOverlay, type SkiItem } from '../../lib/ski/ski-twin'
-import SkiConditionsPanel, { useSkiConditions } from './SkiConditionsPanel'
-import { fetchSectorWeather, resolveWeatherProvider, type SectorWeather } from '../../lib/layers/connectors/weather-sector'
-import type { WeatherSample } from '../../lib/layers/connectors/weather-provider'
+import {
+  SkiConditionsUpsell, SkiRadarSection, SkiSectorsSection, SkiSnowSection, SkiStatusSection, useSkiConditions,
+} from './SkiConditionsPanel'
+import { RAINVIEWER_ATTRIBUTION } from '../../lib/ski/ski-radar'
 import { isLowMemoryDevice } from '../../lib/geo/scene-budget'
 import type { EquirectPin } from '../../lib/ski/equirect-pin'
 import { SKI_EXTRA_LEGEND, SKI_LEGEND } from '../../lib/ski/ski-layer'
@@ -39,14 +40,8 @@ const PeakOverlay = React.lazy(() => import('./PeakOverlay'))
 
 const SKI_FILE_RE = /\/models\/ski\/grandvalira-(runs|lifts|peaks)\.geojson/
 
-/** The sample closest to now (forecasts start at midnight UTC). */
-function nowSample(xs: WeatherSample[]): WeatherSample | null {
-  if (!xs.length) return null
-  const now = Date.now()
-  return xs.reduce((a, b) => (Math.abs(Date.parse(b.time) - now) < Math.abs(Date.parse(a.time) - now) ? b : a))
-}
-
-const fmt = (v: number | null, unit: string, k = 1): string => (v === null || !Number.isFinite(v) ? '—' : `${Math.round(v * k)} ${unit}`)
+/** Credits the panel always lists (data the twin may draw: radar, weather/snow model). */
+export const SKI_DATA_CREDITS = [RAINVIEWER_ATTRIBUTION, 'Weather and snow model: Open-Meteo.com (CC BY 4.0)'] as const
 
 /** The flat data layers the scene document loads stay as the fallback; hidden while the 3D layer stands. */
 function setFlatFallbackVisible(visible: boolean): void {
@@ -82,8 +77,6 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
   const [query, setQuery] = useState('')
   const [flying, setFlying] = useState<string | null>(null)
   const [peaksOpen, setPeaksOpen] = useState(false)
-  const [weather, setWeather] = useState<SectorWeather[] | null>(null)
-  const [weatherState, setWeatherState] = useState<'idle' | 'loading' | 'error'>('idle')
   const [ndsi, setNdsi] = useState<NdsiOverlay | null>(null)
   const [ndsiOn, setNdsiOn] = useState(false)
   const [pin, setPin] = useState<EquirectPin | null>(null)
@@ -93,6 +86,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
   const [exposure, setExposure] = useState<Map<string, { rating: WindRating; gustKmh: number }> | null>(null)
   const [exposureOn, setExposureOn] = useState(false)
   const timeMs = useSkiTime((s) => s.currentMs)
+  const timeLive = useSkiTime((s) => s.live)
   const twinRef = useRef<SkiTwin | null>(null)
   const pinRef = useRef<EquirectPin | null>(null)
   const framedRef = useRef(false)
@@ -146,22 +140,14 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
 
   const getTwin = useCallback(() => twinRef.current, [])
   // Live conditions live here (not in the sheet body) so overlays and polling outlast a closed sheet.
-  const conditions = useSkiConditions({ twin: getTwin, ready, demo, plan })
+  // The shared timeline drives them: a past hour = stored status / nearest radar frame, ahead = forecast.
+  const conditions = useSkiConditions({ twin: getTwin, ready, demo, plan, time: new Date(timeMs), live: timeLive })
 
   useEffect(() => {
     const twin = twinRef.current
     if (!ready || !twin) return
     void twin.setNdsi(ndsiOn ? ndsi : null).catch((e) => console.warn('[ski] ndsi:', e))
   }, [ndsiOn, ndsi, ready])
-
-  const provider = useMemo(() => resolveWeatherProvider({ plan, scene: demo ? 'grandvalira' : null }), [plan, demo])
-  const loadWeather = useCallback(() => {
-    if (!provider) return
-    setWeatherState('loading')
-    fetchSectorWeather(provider, undefined, 24)
-      .then((w) => { setWeather(w); setWeatherState('idle') })
-      .catch(() => setWeatherState('error'))
-  }, [provider])
 
   // Wind field (ski-wind.ts) on the shared timeline (ski-time.ts).
   const windProvider = useMemo(() => resolveWindProvider({
@@ -242,110 +228,26 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
     }
   }, [viewerApiRef, isMobile, t])
 
+  const c = conditions
+  const timedLayerOn = (windOn && !!windGrid) || c.snowMode !== 'off' || c.radarOn
+  const credits = [
+    SKI_ATTRIBUTION,
+    ...(ready ? (twinRef.current?.sceneryAttribution ?? []) : []),
+    ...SKI_DATA_CREDITS,
+    ...(ndsiOn && ndsi ? [ndsi.attribution] : []),
+  ]
+
+  // One order on desktop and phone: Time → Status → Wind → Snow → Radar → Sectors → Runs/lifts → Tools → credits.
   const body = (
     <div className="flex min-h-0 flex-col gap-3 text-xs" data-testid="ski-panel">
       {!ready && <p className="text-[var(--text-dim)]">{mapMode === 'on' ? t('building') : t('waitingMap')}</p>}
 
-      <details className="flex flex-col gap-1" data-testid="ski-legend">
-        <summary className="cursor-pointer font-semibold">{t('legend.title')}</summary>
-        <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
-          {[...SKI_LEGEND.map((g) => ({ key: g.key, color: g.color, dashed: g.key === 'freeride', area: false })), ...SKI_EXTRA_LEGEND].map((r) => (
-            <li key={r.key} className="flex items-center gap-1.5">
-              <span aria-hidden className="inline-block h-2 w-4 shrink-0 rounded-sm" style={r.dashed
-                ? { backgroundImage: `repeating-linear-gradient(90deg, ${r.color} 0 4px, transparent 4px 7px)` }
-                : { background: r.color, opacity: r.area ? 0.7 : 1 }} />
-              <span className="truncate">{t(`legend.${r.key}`)}</span>
-            </li>
-          ))}
-        </ul>
-      </details>
-
-      <section className="flex flex-col gap-1.5">
-        <h3 className="font-semibold">{t('fly.title')}</h3>
-        <input
-          type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('fly.search')} aria-label={t('fly.search')}
-          className="w-full rounded border border-[var(--border)] bg-transparent px-2 py-1"
-        />
-        <ul className="max-h-48 overflow-y-auto pr-1" aria-label={t('fly.title')}>
-          {shown.map((it) => (
-            <li key={`${it.kind}:${it.id}`}>
-              <button
-                type="button" disabled={!ready} data-testid="ski-fly"
-                onClick={() => void fly(it)}
-                className="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left hover:bg-[var(--border)] disabled:opacity-50"
-              >
-                <span aria-hidden className="w-4 text-center">{it.kind === 'lift' ? '⌁' : '◆'}</span>
-                <span className="min-w-0 flex-1 truncate">{it.name}</span>
-                {(() => {
-                  const ex = windOn ? exposure?.get(`${it.kind}:${it.id}`) : undefined
-                  return ex ? (
-                    <span
-                      data-testid="ski-wind-chip" title={t('wind.chip', { rating: t(`wind.rating.${ex.rating}`), gust: Math.round(ex.gustKmh) })}
-                      className="shrink-0 rounded px-1 text-[10px] font-semibold text-white" /* theme-allow-color: label on the rating colour */ style={{ background: WIND_RATING_COLORS[ex.rating] }}
-                    >
-                      {Math.round(ex.gustKmh)}
-                    </span>
-                  ) : null
-                })()}
-                <span className="shrink-0 tabular-nums opacity-60">{flying === it.id ? t('fly.stop') : `${(it.lengthM / 1000).toFixed(1)} km`}</span>
-              </button>
-            </li>
-          ))}
-          {area && shown.length === 0 && <li className="opacity-60">{t('fly.none')}</li>}
-        </ul>
+      <section className="flex flex-col gap-1" data-testid="ski-time">
+        <h3 className="font-semibold">{t('timeline.label')}</h3>
+        <SkiTimeline inline />
       </section>
 
-      <section className="flex flex-wrap gap-1.5">
-        <button type="button" className="rounded border border-[var(--border)] px-2 py-1" onClick={() => setPeaksOpen(true)}>
-          {t('peaks.open')}
-        </button>
-        <label className="cursor-pointer rounded border border-[var(--border)] px-2 py-1">
-          {t('photo360.add')}
-          <input type="file" accept="image/jpeg" className="hidden" disabled={!ready}
-            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void addPhoto(f) }} />
-        </label>
-        {pin && (
-          <button type="button" className="rounded border border-[var(--border)] px-2 py-1" onClick={() => (pin.inside ? pin.exit() : void pin.enter())}>
-            {t('photo360.toggle')}
-          </button>
-        )}
-      </section>
-      <p className="opacity-70">{t('splat.hint')}</p>
-
-      <SkiConditionsPanel c={conditions} compact={isMobile} />
-
-      <section className="flex flex-col gap-1.5">
-        <h3 className="font-semibold">{t('weather.title')}</h3>
-        {!provider ? (
-          <>
-            <p className="opacity-80">{t('weather.paid')}</p>
-            <NotifyMeForm compact source="ski:weather" label={t('upsell.email')} text={{ submit: t('upsell.submit'), thanks: t('upsell.thanks'), error: t('upsell.error') }} />
-          </>
-        ) : !weather ? (
-          <button type="button" className="self-start rounded border border-[var(--border)] px-2 py-1" disabled={weatherState === 'loading'} onClick={loadWeather}>
-            {weatherState === 'loading' ? t('weather.loading') : weatherState === 'error' ? t('weather.retry') : t('weather.load')}
-          </button>
-        ) : (
-          <>
-            <ul className="grid grid-cols-2 gap-1.5">
-              {weather.map((w) => {
-                const top = nowSample(w.top); const base = nowSample(w.base)
-                return (
-                  <li key={w.sector.id} className="rounded border border-[var(--border)] p-1.5" data-testid="ski-weather-card">
-                    <div className="font-medium">{w.sector.name}</div>
-                    <div>{t('weather.snow')}: {fmt(top?.snowDepthM ?? null, 'cm', 100)}</div>
-                    <div>{t('weather.temp')}: {fmt(top?.temperatureC ?? null, '°C')} / {fmt(base?.temperatureC ?? null, '°C')}</div>
-                    <div>{t('weather.wind')}: {fmt(top?.windKmh ?? null, 'km/h')}</div>
-                    <div>{t('weather.freezing')}: {fmt(top?.freezingLevelM ?? null, 'm')}</div>
-                  </li>
-                )
-              })}
-            </ul>
-            <p className="opacity-70">{t('weather.source', { source: provider.attribution })}</p>
-          </>
-        )}
-      </section>
+      {c.source ? <SkiStatusSection c={c} /> : <SkiConditionsUpsell />}
 
       <section className="flex flex-col gap-1.5" data-testid="ski-wind">
         <h3 className="font-semibold">{t('wind.title')}</h3>
@@ -389,15 +291,81 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
           </>
         )}
       </section>
+      {c.source && <SkiSnowSection c={c} />}
+      {c.source && <SkiRadarSection c={c} />}
+      {(c.source || c.provider) && <SkiSectorsSection c={c} compact={isMobile} />}
 
+      <section className="flex flex-col gap-1.5">
+        <h3 className="font-semibold">{t('fly.title')}</h3>
+        <input
+          type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('fly.search')} aria-label={t('fly.search')}
+          className="w-full rounded border border-[var(--border)] bg-transparent px-2 py-1"
+        />
+        <ul className="max-h-48 overflow-y-auto pr-1" aria-label={t('fly.title')}>
+          {shown.map((it) => (
+            <li key={`${it.kind}:${it.id}`}>
+              <button
+                type="button" disabled={!ready} data-testid="ski-fly"
+                onClick={() => void fly(it)}
+                className="flex w-full items-center gap-2 rounded px-1.5 py-1 text-left hover:bg-[var(--border)] disabled:opacity-50"
+              >
+                <span aria-hidden className="w-4 text-center">{it.kind === 'lift' ? '⌁' : '◆'}</span>
+                <span className="min-w-0 flex-1 truncate">{it.name}</span>
+                {(() => {
+                  const ex = windOn ? exposure?.get(`${it.kind}:${it.id}`) : undefined
+                  return ex ? (
+                    <span
+                      data-testid="ski-wind-chip" title={t('wind.chip', { rating: t(`wind.rating.${ex.rating}`), gust: Math.round(ex.gustKmh) })}
+                      className="shrink-0 rounded px-1 text-[10px] font-semibold text-white" /* theme-allow-color: label on the rating colour */ style={{ background: WIND_RATING_COLORS[ex.rating] }}
+                    >
+                      {Math.round(ex.gustKmh)}
+                    </span>
+                  ) : null
+                })()}
+                <span className="shrink-0 tabular-nums opacity-60">{flying === it.id ? t('fly.stop') : `${(it.lengthM / 1000).toFixed(1)} km`}</span>
+              </button>
+            </li>
+          ))}
+          {area && shown.length === 0 && <li className="opacity-60">{t('fly.none')}</li>}
+        </ul>
+      </section>
+      <details className="flex flex-col gap-1" data-testid="ski-legend">
+        <summary className="cursor-pointer font-semibold">{t('legend.title')}</summary>
+        <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
+          {[...SKI_LEGEND.map((g) => ({ key: g.key, color: g.color, dashed: g.key === 'freeride', area: false })), ...SKI_EXTRA_LEGEND].map((r) => (
+            <li key={r.key} className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block h-2 w-4 shrink-0 rounded-sm" style={r.dashed
+                ? { backgroundImage: `repeating-linear-gradient(90deg, ${r.color} 0 4px, transparent 4px 7px)` }
+                : { background: r.color, opacity: r.area ? 0.7 : 1 }} />
+              <span className="truncate">{t(`legend.${r.key}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <section className="flex flex-wrap gap-1.5">
+        <button type="button" className="rounded border border-[var(--border)] px-2 py-1" onClick={() => setPeaksOpen(true)}>
+          {t('peaks.open')}
+        </button>
+        <label className="cursor-pointer rounded border border-[var(--border)] px-2 py-1">
+          {t('photo360.add')}
+          <input type="file" accept="image/jpeg" className="hidden" disabled={!ready}
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void addPhoto(f) }} />
+        </label>
+        {pin && (
+          <button type="button" className="rounded border border-[var(--border)] px-2 py-1" onClick={() => (pin.inside ? pin.exit() : void pin.enter())}>
+            {t('photo360.toggle')}
+          </button>
+        )}
+      </section>
+      <p className="opacity-70">{t('splat.hint')}</p>
       {ndsi && (
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={ndsiOn} onChange={(e) => setNdsiOn(e.target.checked)} />
           {t('ndsi.show', { date: ndsi.date ?? '—' })}
         </label>
       )}
-
-      <p className="opacity-60">{SKI_ATTRIBUTION}{ready ? (twinRef.current?.sceneryAttribution ?? []).map((a) => ` · ${a}`).join('') : ''}{ndsiOn && ndsi ? ` · ${ndsi.attribution}` : ''}</p>
+      <p className="opacity-60" data-testid="ski-credits">{credits.join(' · ')}</p>
     </div>
   )
 
@@ -421,7 +389,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
         <MobileSheet open={open} onClose={() => setOpen(false)} label={t('title')} snapPoints={[0.5, 0.92]}>
           <div className="h-full overflow-y-auto px-4 pb-6">{body}</div>
         </MobileSheet>
-        {windOn && windGrid && !open && <SkiTimeline compact />}
+        {timedLayerOn && !open && <SkiTimeline compact />}
         {peaks}
       </>
     )
@@ -436,7 +404,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
         </button>
         {open && <div className="max-h-[60vh] overflow-y-auto px-3 pb-3">{body}</div>}
       </div>
-      {windOn && windGrid && <SkiTimeline />}
+      {timedLayerOn && !open && <SkiTimeline />}
       {peaks}
     </>
   )

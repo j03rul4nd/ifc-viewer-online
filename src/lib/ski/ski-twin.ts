@@ -192,6 +192,8 @@ export class SkiTwin {
     this.layer = next
     if (this.scenery?.groundLiftM) { next.group.position.y += this.scenery.groundLiftM; nudgeOnDrape(next.group) }
     h.scene.add(next.group)
+    // The wind ribbons ride on the drape too.
+    this.wind?.refreshHeights()
     // Snow zones follow the relief: re-drape them on the (possibly finer) terrain.
     if (this.snow) { this.snow.layer.build(geo, areaBounds(this.area), this.scenery?.groundLiftM ?? 0); this.nudge(this.snow.layer.object); this.snow.layer.update(this.snow.input) }
     h.requestRender()
@@ -234,9 +236,15 @@ export class SkiTwin {
     const h = this.host.splatHost()
     const geo = await this.host.getGeo()
     if (!h || !geo.isActive() || this.disposed) return false
-    const w = new SkiWindLayer(geo, h, grid, { capScale: propCapScale(isLowMemoryDevice()), groundLiftM: this.scenery?.groundLiftM ?? 0 })
+    const scenery = this.scenery
+    const w = new SkiWindLayer(geo, h, grid, {
+      capScale: propCapScale(isLowMemoryDevice()), groundLiftM: scenery?.groundLiftM ?? 0,
+      // Ride on the drawn drape (ski-ground.ts), the surface the eye sees.
+      surfaceAt: scenery?.groundLiftM ? (x, z) => scenery.heightAt(x, z) : null,
+    })
     w.setTime(timeMs)
     if (!w.build()) { w.dispose(); return false }
+    this.nudge(w.group)
     this.wind = w
     return true
   }

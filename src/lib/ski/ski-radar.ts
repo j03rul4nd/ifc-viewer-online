@@ -81,6 +81,29 @@ export function frameIndexAt(frames: RadarFrame[], time: Date): number {
   return k
 }
 
+/** The frame nearest to `time` (either side); -1 when none. */
+export function nearestFrameIndex(frames: RadarFrame[], time: Date): number {
+  let k = -1; let best = Infinity
+  frames.forEach((f, i) => { const d = Math.abs(f.time.getTime() - time.getTime()); if (d < best) { best = d; k = i } })
+  return k
+}
+
+/** A frame further than this from the timeline time is flagged as "nearest available". */
+export const RADAR_STALE_MS = 30 * 60_000
+
+/**
+ * What the radar shows for a timeline time: hidden on forecast hours (radar is
+ * observation only), else the nearest frame and how far it is from the time.
+ */
+export function radarForTime(frames: RadarFrame[], timeMs: number, phase: 'now' | 'past' | 'forecast'):
+  { hidden: 'forecast' | 'none' } | { index: number; gapMs: number; stale: boolean } {
+  if (phase === 'forecast') return { hidden: 'forecast' }
+  const index = nearestFrameIndex(frames, new Date(timeMs))
+  if (index < 0) return { hidden: 'none' }
+  const gapMs = Math.abs(frames[index].time.getTime() - timeMs)
+  return { index, gapMs, stale: gapMs > RADAR_STALE_MS }
+}
+
 /** Slippy tile (x, y, fractional) of a lon/lat at zoom z. */
 export function lonLatToTile(lon: number, lat: number, z: number): { x: number; y: number } {
   const n = 2 ** z
@@ -195,10 +218,10 @@ export class SkiRadarLayer {
     this.onFrame?.(this.frames[i], i)
   }
 
-  /** Show the frame at (or just before) `time`. */
+  /** Show the frame nearest to `time`. */
   setTime(time: Date): void {
     this.pause()
-    const i = frameIndexAt(this.frames, time)
+    const i = nearestFrameIndex(this.frames, time)
     if (i >= 0) this.show(i)
   }
 

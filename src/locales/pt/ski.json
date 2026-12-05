@@ -154,6 +154,11 @@
       "spring": "Primavera",
       "hard": "Dura",
       "wet": "Húmida"
-    }
+    },
+    "forecastNote": "Hora de previsão: o estado dos teleféricos é o último boletim; neve e vento são previsão.",
+    "modelEstimate": "Estimativa do modelo",
+    "radarForecast": "O radar só mostra observações, por isso fica oculto nas horas de previsão.",
+    "radarNearest": "Sem imagem de radar para essa hora; mostra-se a mais próxima ({{time}}).",
+    "sectors": "Setores"
   }
 }

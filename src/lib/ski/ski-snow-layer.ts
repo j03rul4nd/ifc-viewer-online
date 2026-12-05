@@ -11,8 +11,8 @@ import * as THREE from 'three'
 import type { GeoSystemAPI } from '../geo/geo-system'
 import type { LonLat, SkiArea } from './ski-data'
 import {
-  aspectFromGradient, aspectOf, blendSnowDepth, bpaLevelAt, bpaRgb, profileFreshAt, snowCellRgb,
-  type BpaBulletin, type SnowProfilePoint, type StationSnow,
+  aspectFromGradient, aspectOf, blendSnowDepth, bpaLevelAt, bpaRgb, profileFreshAt, scaledDepth, snowCellRgb,
+  type BpaBulletin, type SnowScaleFit, type SnowProfilePoint, type StationSnow,
 } from './ski-snow'
 
 /** [west, south, east, north] in degrees. */
@@ -73,6 +73,8 @@ export interface SnowLayerInput {
   /** Resort-wide fresh snow (24 h) when there is no profile value. */
   fresh24hCm?: number | null
   bpa?: BpaBulletin | null
+  /** Stretch the colour scale over this range (model-only estimate); null = the fixed 0–300 cm scale. */
+  fit?: SnowScaleFit | null
   /** The timeline time the data refers to (kept for the caller; data is already sampled). */
   time?: Date
 }
@@ -90,7 +92,7 @@ export function snowCellRgba(elevM: number, aspectDeg: number | null, input: Sno
   const d = blendSnowDepth(elevM, aspectDeg, input.station, input.profile)
   if (d === null) return [0, 0, 0, 0]
   const fresh = input.profile?.length ? profileFreshAt(elevM, input.profile) : (input.fresh24hCm ?? null)
-  const [r, g, b] = snowCellRgb(d, fresh)
+  const [r, g, b] = snowCellRgb(scaledDepth(d, input.fit), fresh)
   return [r, g, b, SNOW_ALPHA]
 }
 

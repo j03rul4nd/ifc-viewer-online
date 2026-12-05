@@ -154,6 +154,11 @@
       "spring": "春雪",
       "hard": "硬雪",
       "wet": "湿雪"
-    }
+    },
+    "forecastNote": "预报时段：缆车状态为最新报告；雪和风为预报。",
+    "modelEstimate": "模型估算",
+    "radarForecast": "雷达只显示观测数据，因此预报时段不显示。",
+    "radarNearest": "该时刻没有雷达图像；显示最接近的一帧（{{time}}）。",
+    "sectors": "区域"
   }
 }

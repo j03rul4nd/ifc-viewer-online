@@ -505,18 +505,18 @@ export function createVegetationLayer(caps: { trees: number; scrub: number; rock
   const group = new THREE.Group()
   group.name = 'ski-vegetation'
   const canopyGeo = yUp(canopyGeometry('needleleaf'))
-  paintSnow(canopyGeo, new THREE.Color('#183024'), new THREE.Color('#dfe7ee'), 0.8)
+  paintSnow(canopyGeo, new THREE.Color('#183024'), new THREE.Color('#dfe7ee'), 0.8) // theme-allow-color: 3D scene material
   const trunkGeo = yUp(trunkGeometry('needleleaf'))
   const scrubGeo = new THREE.IcosahedronGeometry(1, 1)
   scrubGeo.scale(1, 0.45, 1); scrubGeo.translate(0, 0.15, 0)
-  paintSnow(scrubGeo, new THREE.Color('#2f4632'), new THREE.Color('#f2f5f8'), 0.15)
+  paintSnow(scrubGeo, new THREE.Color('#2f4632'), new THREE.Color('#f2f5f8'), 0.15) // theme-allow-color: 3D scene material
   const rockGeo = new THREE.DodecahedronGeometry(1, 0)
   rockGeo.scale(1, 0.6, 0.8)
   const rockFlat = rockGeo.toNonIndexed(); rockGeo.dispose(); rockFlat.computeVertexNormals()
-  paintSnow(rockFlat, new THREE.Color('#5d5a56'), new THREE.Color('#e9edf1'), 0.6)
+  paintSnow(rockFlat, new THREE.Color('#5d5a56'), new THREE.Color('#e9edf1'), 0.6) // theme-allow-color: 3D scene material
 
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 })
-  const trunkMat = new THREE.MeshStandardMaterial({ color: '#5a3e2b', roughness: 1, metalness: 0 })
+  const trunkMat = new THREE.MeshStandardMaterial({ color: '#5a3e2b', roughness: 1, metalness: 0 }) // theme-allow-color: 3D scene material
   const canopy = new THREE.InstancedMesh(canopyGeo, mat, Math.max(1, caps.trees))
   const trunk = new THREE.InstancedMesh(trunkGeo, trunkMat, Math.max(1, caps.trees))
   const scrub = new THREE.InstancedMesh(scrubGeo, mat, Math.max(1, caps.scrub))

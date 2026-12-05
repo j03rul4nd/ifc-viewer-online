@@ -154,6 +154,11 @@
       "spring": "Primaverile",
       "hard": "Dura",
       "wet": "Bagnata"
-    }
+    },
+    "forecastNote": "Ora di previsione: lo stato degli impianti è l'ultimo bollettino; neve e vento sono previsioni.",
+    "modelEstimate": "Stima del modello",
+    "radarForecast": "Il radar mostra solo osservazioni, quindi è nascosto nelle ore di previsione.",
+    "radarNearest": "Nessuna immagine radar per quell'ora; si mostra la più vicina ({{time}}).",
+    "sectors": "Settori"
   }
 }

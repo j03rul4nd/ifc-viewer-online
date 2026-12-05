@@ -216,6 +216,12 @@ export interface SkiWindOptions {
   capScale?: number
   /** Extra lift of the drape the relief sits on (ski-ground). */
   groundLiftM?: number
+  /**
+   * Height (scene y) of the surface actually drawn (the ski-ground drape, lift
+   * included) at a scene point; null where it does not cover. The ribbons ride
+   * on it so they sit just above what the eye sees, not above a coarser DEM.
+   */
+  surfaceAt?: ((x: number, z: number) => number | null) | null
   /** Forest cover 0..1 at a scene point (sheltering); optional. */
   forestAt?: ((x: number, z: number) => number) | null
 }
@@ -224,8 +230,10 @@ export interface SkiWindOptions {
 const FX = 96; const FZ = 80
 /** The height raster the streaklines ride on is finer (ridges are not cut). */
 const HS = 4; const HX = (FX - 1) * HS + 1; const HZ = (FZ - 1) * HS + 1
-/** The streaklines float this far above the relief. */
-const DRAPE_M = 55
+/** The streaklines float this far above the drawn surface (8–15 m band). */
+export const WIND_AGL_M = 12
+/** Without a drape to read, the map's tiles bulge above groundAtWorld by tens of metres: float higher. */
+const WIND_AGL_NO_DRAPE_M = 40
 /**
  * On-screen drift (m/s of scene) = VIS_K · √(wind m/s): compressed so a calm day
  * still moves and a storm does not blur — the colour carries the real speed.
@@ -331,7 +339,7 @@ export class SkiWindLayer {
     // Fine drape heights (max of the cell's corners would float; the exact sample is enough at this pitch).
     let lh = y0
     for (let j = 0; j < HZ; j++) for (let i = 0; i < HX; i++) {
-      const y = this.geo.groundAtWorld(this.x0 + (i * this.dx) / HS, this.z0 + (j * this.dz) / HS) ?? lh
+      const y = this.surfaceY(this.x0 + (i * this.dx) / HS, this.z0 + (j * this.dz) / HS) ?? lh
       lh = y
       this.hgt[j * HX + i] = y
     }
@@ -404,6 +412,25 @@ export class SkiWindLayer {
     return a[k] * (1 - tx) * (1 - tz) + a[k + 1] * tx * (1 - tz) + a[k + HX] * (1 - tx) * tz + a[k + HX + 1] * tx * tz
   }
 
+  /** The drawn surface height, or the terrain plus the drape's lift. */
+  private surfaceY(x: number, z: number): number | null {
+    const d = this.opts.surfaceAt?.(x, z)
+    if (d != null && Number.isFinite(d)) return d
+    const g = this.geo.groundAtWorld(x, z)
+    return g == null ? null : g + (this.opts.groundLiftM ?? 0) + (this.opts.surfaceAt ? 0 : WIND_AGL_NO_DRAPE_M - WIND_AGL_M)
+  }
+
+  /** Re-read the surface the ribbons ride on (finer terrain arrived under the drape). */
+  refreshHeights(): void {
+    if (!this.ready) return
+    let lh = this.hgt[0]
+    for (let j = 0; j < HZ; j++) for (let i = 0; i < HX; i++) {
+      const y = this.surfaceY(this.x0 + (i * this.dx) / HS, this.z0 + (j * this.dz) / HS) ?? lh
+      lh = y
+      this.hgt[j * HX + i] = y
+    }
+  }
+
   /** Speed and gust (km/h, terrain-adjusted) at a lon/lat for the current hour. */
   sampleLonLat(lon: number, lat: number): { speed: number; gust: number; elevM: number } | null {
     if (!this.ready) return null
@@ -419,7 +446,7 @@ export class SkiWindLayer {
   private respawn(p: number, initial: boolean): void {
     const x = this.x0 + Math.random() * this.dx * (FX - 1)
     const z = this.z0 + Math.random() * this.dz * (FZ - 1)
-    const y = this.groundY(x, z) + DRAPE_M + (this.opts.groundLiftM ?? 0)
+    const y = this.groundY(x, z) + WIND_AGL_M
     const o = p * TRAIL * 3
     for (let t = 0; t < TRAIL; t++) { this.trail[o + t * 3] = x; this.trail[o + t * 3 + 1] = y; this.trail[o + t * 3 + 2] = z }
     this.life[p] = 2.5 + Math.random() * 3.5
@@ -445,7 +472,7 @@ export class SkiWindLayer {
     const pos = this.geom.getAttribute('position') as THREE.BufferAttribute
     const col = this.geom.getAttribute('color') as THREE.BufferAttribute
     const P = pos.array as Float32Array; const C = col.array as Float32Array
-    const lift = DRAPE_M + (this.opts.groundLiftM ?? 0)
+    const lift = WIND_AGL_M
     const rgb = { r: 0, g: 0, b: 0 }
     for (let p = 0; p < this.n; p++) {
       const o = p * TRAIL * 3

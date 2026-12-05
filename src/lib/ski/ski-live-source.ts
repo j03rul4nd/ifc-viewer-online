@@ -213,6 +213,21 @@ export class SkiLiveSource {
 
   private url(path: string): string { return `${this.o.serverUrl ?? ''}${path}` }
 
+  private readonly cache = new Map<string, { at: number; value: Promise<unknown> }>()
+
+  /**
+   * The same answer for `ttlMs` (the demo's fixture and model profile cover
+   * every hour of the timeline: scrubbing must not refetch them).
+   */
+  private cached(url: string, ttlMs: number): Promise<unknown> {
+    const hit = this.cache.get(url)
+    if (hit && Date.now() - hit.at < ttlMs) return hit.value
+    const value = this.json(url)
+    this.cache.set(url, { at: Date.now(), value })
+    value.catch(() => { if (this.cache.get(url)?.value === value) this.cache.delete(url) })
+    return value
+  }
+
   private async json(url: string): Promise<unknown> {
     const r = await this.f(url)
     if (!r.ok) throw new Error(`ski-live: HTTP ${r.status} for ${url}`)
@@ -234,7 +249,7 @@ export class SkiLiveSource {
       const data = normaliseLiveStatus(raw)
       return { data, source: SERVER_SOURCE, updatedAt: data.updatedAt, snapshot: !isNow(time) }
     }
-    const data = normaliseLiveStatus(await this.json(GRANDVALIRA_STATUS_URL))
+    const data = normaliseLiveStatus(await this.cached(GRANDVALIRA_STATUS_URL, POLL_MS.status))
     return { data, source: FIXTURE_SOURCE, updatedAt: data.updatedAt, snapshot: true }
   }
 
@@ -245,7 +260,7 @@ export class SkiLiveSource {
       return { data, source: SERVER_SOURCE, updatedAt: data.updatedAt, snapshot: !isNow(time) }
     }
     const p = this.o.snowPoint ?? { lat: 42.555, lon: 1.67 }
-    const profile = parseOpenMeteoSnow(await this.json(openMeteoSnowUrl(p.lat, p.lon)), SNOW_PROFILE_ELEVS, time)
+    const profile = parseOpenMeteoSnow(await this.cached(openMeteoSnowUrl(p.lat, p.lon), POLL_MS.snow), SNOW_PROFILE_ELEVS, time)
     const hour = new Date(Math.round(time.getTime() / 3600_000) * 3600_000).toISOString()
     const top = profile.length ? profile[profile.length - 1] : null
     const data: LiveSnow = { profile, updatedAt: hour }

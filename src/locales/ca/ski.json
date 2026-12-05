@@ -154,6 +154,11 @@
       "spring": "Primavera",
       "hard": "Dura",
       "wet": "Humida"
-    }
+    },
+    "forecastNote": "Hora de previsió: l'estat dels remuntadors és l'últim parte; neu i vent són previsió.",
+    "modelEstimate": "Estimació del model",
+    "radarForecast": "El radar només mostra observacions, així que s'amaga en hores de previsió.",
+    "radarNearest": "No hi ha imatge de radar per a aquesta hora; es mostra la més propera ({{time}}).",
+    "sectors": "Sectors"
   }
 }

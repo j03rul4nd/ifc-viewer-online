@@ -154,6 +154,11 @@
       "spring": "Firn",
       "hard": "Hart",
       "wet": "Nass"
-    }
+    },
+    "forecastNote": "Prognosestunde: der Liftstatus ist der letzte Bericht; Schnee und Wind sind Prognosen.",
+    "modelEstimate": "Modellschätzung",
+    "radarForecast": "Das Radar zeigt nur Beobachtungen und ist in Prognosestunden ausgeblendet.",
+    "radarNearest": "Kein Radarbild für diese Stunde; das nächstgelegene wird gezeigt ({{time}}).",
+    "sectors": "Sektoren"
   }
 }

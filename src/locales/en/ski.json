@@ -154,6 +154,11 @@
       "spring": "Spring",
       "hard": "Hard",
       "wet": "Wet"
-    }
+    },
+    "forecastNote": "Forecast hour: lift status shows the latest report; snow and wind are forecasts.",
+    "modelEstimate": "Model estimate",
+    "radarForecast": "Radar shows observations only, so it is hidden on forecast hours.",
+    "radarNearest": "No radar frame for that hour; showing the nearest one ({{time}}).",
+    "sectors": "Sectors"
   }
 }
