@@ -83,5 +83,45 @@
     "cafe": "Cafetería / bar",
     "parking": "Aparcamiento",
     "lake": "Lago"
+  },
+  "conditions": {
+    "title": "Condiciones en directo",
+    "paid": "El estado de remontes, la nieve y el radar de tu estación en directo forman parte de Pro.",
+    "loading": "Cargando condiciones…",
+    "counters": "{{runs}}/{{runsTotal}} pistas y {{lifts}}/{{liftsTotal}} remontes abiertos",
+    "updated": "Actualizado {{time}} · {{source}}",
+    "snapshot": "instantánea, no en directo",
+    "snowLayer": "Nieve sobre el terreno",
+    "mode": {
+      "off": "Desactivado",
+      "depth": "Espesor de nieve",
+      "avalanche": "Peligro de aludes"
+    },
+    "fresh": "Nieve nueva (24 h)",
+    "noBpa": "Ahora mismo no hay boletín de aludes.",
+    "approx": "Aproximación: unos pocos valores informados y modelizados repartidos por altitud y orientación.",
+    "radar": "Radar de precipitación (últimas 2 h)",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "radarFrames": "{{count}} imágenes",
+    "rose": "Peligro de aludes por orientación",
+    "bpa": "Peligro de aludes: {{level}}/5 (escala europea)",
+    "error": "No se pudieron cargar algunos datos en directo.",
+    "card": {
+      "open": "Remontes {{lifts}}/{{liftsTotal}} · Pistas {{runs}}/{{runsTotal}}",
+      "snow": "Nieve base–cima",
+      "quality": "Calidad",
+      "temp": "Temp. cima / base",
+      "wind": "Viento",
+      "fresh": "Nueva 24 h",
+      "bpa": "Aludes",
+      "updated": "Actualizado {{time}}"
+    },
+    "quality": {
+      "powder": "Polvo",
+      "spring": "Primavera",
+      "hard": "Dura",
+      "wet": "Húmeda"
+    }
   }
 }

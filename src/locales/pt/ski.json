@@ -83,5 +83,45 @@
     "cafe": "Café / bar",
     "parking": "Estacionamento",
     "lake": "Lago"
+  },
+  "conditions": {
+    "title": "Condições em direto",
+    "paid": "O estado dos teleféricos, a neve e o radar da sua estância em direto fazem parte do Pro.",
+    "loading": "A carregar condições…",
+    "counters": "{{runs}}/{{runsTotal}} pistas e {{lifts}}/{{liftsTotal}} teleféricos abertos",
+    "updated": "Atualizado {{time}} · {{source}}",
+    "snapshot": "instantâneo, não em direto",
+    "snowLayer": "Neve no terreno",
+    "mode": {
+      "off": "Desligado",
+      "depth": "Espessura de neve",
+      "avalanche": "Perigo de avalanche"
+    },
+    "fresh": "Neve fresca (24 h)",
+    "noBpa": "De momento não há boletim de avalanches.",
+    "approx": "Aproximação: alguns valores reportados e modelados distribuídos por altitude e orientação.",
+    "radar": "Radar de precipitação (últimas 2 h)",
+    "play": "Reproduzir",
+    "pause": "Pausa",
+    "radarFrames": "{{count}} imagens",
+    "rose": "Perigo de avalanche por orientação",
+    "bpa": "Perigo de avalanche: {{level}}/5 (escala europeia)",
+    "error": "Não foi possível carregar alguns dados em direto.",
+    "card": {
+      "open": "Teleféricos {{lifts}}/{{liftsTotal}} · Pistas {{runs}}/{{runsTotal}}",
+      "snow": "Neve base–topo",
+      "quality": "Qualidade",
+      "temp": "Temp. topo / base",
+      "wind": "Vento",
+      "fresh": "Fresca 24 h",
+      "bpa": "Avalanche",
+      "updated": "Atualizado {{time}}"
+    },
+    "quality": {
+      "powder": "Pó",
+      "spring": "Primavera",
+      "hard": "Dura",
+      "wet": "Húmida"
+    }
   }
 }

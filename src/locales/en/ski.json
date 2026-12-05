@@ -83,5 +83,45 @@
     "cafe": "Café / bar",
     "parking": "Car park",
     "lake": "Lake"
+  },
+  "conditions": {
+    "title": "Live conditions",
+    "paid": "Live lift status, snow and radar for your resort are part of Pro.",
+    "loading": "Loading conditions…",
+    "counters": "{{runs}}/{{runsTotal}} runs, {{lifts}}/{{liftsTotal}} lifts open",
+    "updated": "Updated {{time}} · {{source}}",
+    "snapshot": "snapshot, not live",
+    "snowLayer": "Snow on the terrain",
+    "mode": {
+      "off": "Off",
+      "depth": "Snow depth",
+      "avalanche": "Avalanche danger"
+    },
+    "fresh": "Fresh snow (24 h)",
+    "noBpa": "No avalanche bulletin available right now.",
+    "approx": "Approximation: a few reported and modelled values spread by elevation and slope aspect.",
+    "radar": "Precipitation radar (last 2 h)",
+    "play": "Play",
+    "pause": "Pause",
+    "radarFrames": "{{count}} frames",
+    "rose": "Avalanche danger by aspect",
+    "bpa": "Avalanche danger: {{level}}/5 (European scale)",
+    "error": "Some live data could not be loaded.",
+    "card": {
+      "open": "Lifts {{lifts}}/{{liftsTotal}} · Runs {{runs}}/{{runsTotal}}",
+      "snow": "Snow base–top",
+      "quality": "Quality",
+      "temp": "Temp top / base",
+      "wind": "Wind",
+      "fresh": "Fresh 24 h",
+      "bpa": "Avalanche",
+      "updated": "Updated {{time}}"
+    },
+    "quality": {
+      "powder": "Powder",
+      "spring": "Spring",
+      "hard": "Hard",
+      "wet": "Wet"
+    }
   }
 }

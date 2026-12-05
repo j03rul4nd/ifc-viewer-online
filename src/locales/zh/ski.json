@@ -83,5 +83,45 @@
     "cafe": "咖啡馆 / 酒吧",
     "parking": "停车场",
     "lake": "湖泊"
+  },
+  "conditions": {
+    "title": "实时状况",
+    "paid": "雪场缆车状态、积雪和雷达的实时数据属于 Pro 功能。",
+    "loading": "正在加载状况…",
+    "counters": "雪道 {{runs}}/{{runsTotal}}，缆车 {{lifts}}/{{liftsTotal}} 开放",
+    "updated": "更新于 {{time}} · {{source}}",
+    "snapshot": "快照，非实时",
+    "snowLayer": "地形上的积雪",
+    "mode": {
+      "off": "关闭",
+      "depth": "积雪深度",
+      "avalanche": "雪崩危险"
+    },
+    "fresh": "新雪（24 小时）",
+    "noBpa": "目前没有雪崩公告。",
+    "approx": "近似值：将少量报告值和模型值按海拔和坡向分布。",
+    "radar": "降水雷达（最近 2 小时）",
+    "play": "播放",
+    "pause": "暂停",
+    "radarFrames": "{{count}} 帧",
+    "rose": "按坡向的雪崩危险",
+    "bpa": "雪崩危险：{{level}}/5（欧洲等级）",
+    "error": "部分实时数据无法加载。",
+    "card": {
+      "open": "缆车 {{lifts}}/{{liftsTotal}} · 雪道 {{runs}}/{{runsTotal}}",
+      "snow": "积雪 山脚–山顶",
+      "quality": "雪质",
+      "temp": "气温 山顶 / 山脚",
+      "wind": "风",
+      "fresh": "新雪 24h",
+      "bpa": "雪崩",
+      "updated": "更新于 {{time}}"
+    },
+    "quality": {
+      "powder": "粉雪",
+      "spring": "春雪",
+      "hard": "硬雪",
+      "wet": "湿雪"
+    }
   }
 }

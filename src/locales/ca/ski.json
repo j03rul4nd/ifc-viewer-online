@@ -83,5 +83,45 @@
     "cafe": "Cafeteria / bar",
     "parking": "Aparcament",
     "lake": "Estany"
+  },
+  "conditions": {
+    "title": "Condicions en directe",
+    "paid": "L'estat dels remuntadors, la neu i el radar de la teva estació en directe formen part de Pro.",
+    "loading": "Carregant condicions…",
+    "counters": "{{runs}}/{{runsTotal}} pistes i {{lifts}}/{{liftsTotal}} remuntadors oberts",
+    "updated": "Actualitzat {{time}} · {{source}}",
+    "snapshot": "instantània, no en directe",
+    "snowLayer": "Neu sobre el terreny",
+    "mode": {
+      "off": "Desactivat",
+      "depth": "Gruix de neu",
+      "avalanche": "Perill d'allaus"
+    },
+    "fresh": "Neu nova (24 h)",
+    "noBpa": "Ara mateix no hi ha butlletí d'allaus.",
+    "approx": "Aproximació: uns quants valors informats i modelitzats repartits per altitud i orientació.",
+    "radar": "Radar de precipitació (últimes 2 h)",
+    "play": "Reproduir",
+    "pause": "Pausa",
+    "radarFrames": "{{count}} imatges",
+    "rose": "Perill d'allaus per orientació",
+    "bpa": "Perill d'allaus: {{level}}/5 (escala europea)",
+    "error": "No s'han pogut carregar algunes dades en directe.",
+    "card": {
+      "open": "Remuntadors {{lifts}}/{{liftsTotal}} · Pistes {{runs}}/{{runsTotal}}",
+      "snow": "Neu base–cim",
+      "quality": "Qualitat",
+      "temp": "Temp. cim / base",
+      "wind": "Vent",
+      "fresh": "Nova 24 h",
+      "bpa": "Allaus",
+      "updated": "Actualitzat {{time}}"
+    },
+    "quality": {
+      "powder": "Pols",
+      "spring": "Primavera",
+      "hard": "Dura",
+      "wet": "Humida"
+    }
   }
 }

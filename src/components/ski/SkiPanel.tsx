@@ -1,7 +1,7 @@
 // ─── SkiPanel ─────────────────────────────────────────────────────────────────
 // The compact panel of the Grandvalira twin (`?scene=grandvalira`): runs and
 // lifts to fly along, peak finder, 360 photos, splat hint, lift status from a
-// saved snapshot, sector weather and the optional snow-cover overlay. It owns
+// live conditions (SkiConditionsPanel), sector weather and the optional snow-cover overlay. It owns
 // the SkiTwin (3D ski layer) and disposes it when the scene goes away.
 //
 // Desktop: a small card bottom-left. Phone: a "Ski" button opening a sheet.
@@ -20,11 +20,8 @@ import { MobileSheet } from '../mobile/MobileSheet'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 import { toast } from '../../stores/toastStore'
 import { loadGrandvalira, SKI_ATTRIBUTION, type SkiArea } from '../../lib/ski/ski-data'
-import {
-  GRANDVALIRA_NDSI_URL, GRANDVALIRA_STATUS_URL, parseNdsiBounds, skiItems, snapshotDate, STATUS_COLORS, SkiTwin,
-  type NdsiOverlay, type SkiItem,
-} from '../../lib/ski/ski-twin'
-import { liftStatusEnabled, normaliseLiftStatus, type LiftRunState, type LiftStatus } from '../../lib/layers/connectors/lift-status'
+import { GRANDVALIRA_NDSI_URL, parseNdsiBounds, skiItems, SkiTwin, type NdsiOverlay, type SkiItem } from '../../lib/ski/ski-twin'
+import SkiConditionsPanel, { useSkiConditions } from './SkiConditionsPanel'
 import { fetchSectorWeather, resolveWeatherProvider, type SectorWeather } from '../../lib/layers/connectors/weather-sector'
 import type { WeatherSample } from '../../lib/layers/connectors/weather-provider'
 import { isLowMemoryDevice } from '../../lib/geo/scene-budget'
@@ -81,8 +78,6 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
   const [query, setQuery] = useState('')
   const [flying, setFlying] = useState<string | null>(null)
   const [peaksOpen, setPeaksOpen] = useState(false)
-  const [status, setStatus] = useState<LiftStatus | null>(null)
-  const [statusOn, setStatusOn] = useState(false)
   const [weather, setWeather] = useState<SectorWeather[] | null>(null)
   const [weatherState, setWeatherState] = useState<'idle' | 'loading' | 'error'>('idle')
   const [ndsi, setNdsi] = useState<NdsiOverlay | null>(null)
@@ -139,21 +134,9 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
     setFlatFallbackVisible(true)
   }, [])
 
-  // Lift status: our demo shows the saved snapshot; a resort's own feed is a Pro connector.
-  useEffect(() => {
-    const twin = twinRef.current
-    if (!ready || !twin) return
-    if (!statusOn) { void twin.setStatus(null); return }
-    void (async () => {
-      let s = status
-      if (!s) {
-        const res = await fetch(GRANDVALIRA_STATUS_URL)
-        s = normaliseLiftStatus(await res.json(), 'grandvalira')
-        setStatus(s)
-      }
-      await twin.setStatus(s)
-    })().catch((e) => { console.warn('[ski] status:', e); setStatusOn(false) })
-  }, [statusOn, ready, status])
+  const getTwin = useCallback(() => twinRef.current, [])
+  // Live conditions live here (not in the sheet body) so overlays and polling outlast a closed sheet.
+  const conditions = useSkiConditions({ twin: getTwin, ready, demo, plan })
 
   useEffect(() => {
     const twin = twinRef.current
@@ -209,8 +192,6 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
       toast(t('photo360.failed', { message: e instanceof Error ? e.message : String(e) }), 'error')
     }
   }, [viewerApiRef, isMobile, t])
-
-  const statusLegend: LiftRunState[] = ['open', 'closed', 'hold', 'scheduled']
 
   const body = (
     <div className="flex min-h-0 flex-col gap-3 text-xs" data-testid="ski-panel">
@@ -272,38 +253,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
       </section>
       <p className="opacity-70">{t('splat.hint')}</p>
 
-      <section className="flex flex-col gap-1.5">
-        <h3 className="font-semibold">{t('status.title')}</h3>
-        {demo ? (
-          <>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={statusOn} disabled={!ready} onChange={(e) => setStatusOn(e.target.checked)} />
-              {t('status.show')}
-            </label>
-            {statusOn && status && (
-              <>
-                <p className="font-medium" data-testid="ski-status-snapshot">{t('status.snapshot', { date: snapshotDate(status) })}</p>
-                <ul className="flex flex-wrap gap-x-3 gap-y-1">
-                  {statusLegend.map((s) => (
-                    <li key={s} className="flex items-center gap-1">
-                      <span aria-hidden className="inline-block h-2 w-3 rounded-sm" style={{ background: STATUS_COLORS[s] }} />
-                      {t(`status.state.${s}`)}
-                    </li>
-                  ))}
-                </ul>
-                <p className="opacity-70">{t('status.note')}</p>
-              </>
-            )}
-          </>
-        ) : liftStatusEnabled(plan) ? (
-          <p className="opacity-80">{t('status.connect')}</p>
-        ) : (
-          <>
-            <p className="opacity-80">{t('status.paid')}</p>
-            <NotifyMeForm compact source="ski:lift-status" label={t('upsell.email')} text={{ submit: t('upsell.submit'), thanks: t('upsell.thanks'), error: t('upsell.error') }} />
-          </>
-        )}
-      </section>
+      <SkiConditionsPanel c={conditions} compact={isMobile} />
 
       <section className="flex flex-col gap-1.5">
         <h3 className="font-semibold">{t('weather.title')}</h3>
