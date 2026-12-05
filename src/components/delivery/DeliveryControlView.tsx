@@ -12,6 +12,7 @@ import { IDS_EXAMPLES } from '../../lib/ids/ids-examples'
 import { isoPreset } from '../../lib/requirements/iso-naming'
 import type { RequirementsPayload } from '../../lib/requirements/requirements-link'
 import { packageFromHash, packageId } from '../../lib/delivery/package'
+import { readDeliveryPrefill } from '../../lib/delivery/prefill'
 import { runSubmissionCheck, type CheckPhase } from '../../lib/delivery/run-check'
 import {
   buildReportHtml, buildSummaryHtml, parseReportText, shortHash, summaryToCsv, verifyReport,
@@ -119,6 +120,19 @@ export default function DeliveryControlView() {
   useEffect(() => {
     document.title = t('meta.title')
   }, [t, lang])
+
+  // From the viewer's pain card: `?score=&prefill=` seeds the builder with the
+  // minimum score and the IDS the model just failed.
+  useEffect(() => {
+    if (window.location.hash.startsWith('#r=')) return
+    const p = readDeliveryPrefill(window.location.search)
+    if (!p) return
+    setBuilder((b) => ({
+      ...b,
+      ...(p.minScore !== undefined ? { useScore: true, minScore: p.minScore } : {}),
+      ...(p.ids ? { ids: p.ids, title: b.title || p.ids.name.replace(/\.(ids|xml)$/i, '') } : {}),
+    }))
+  }, [])
 
   // A subcontractor link (`#r=`) locks the package and opens the check.
   useEffect(() => {

@@ -525,5 +525,19 @@
       "alsoFixEmpty": "Also fill {{count}} empty name",
       "alsoFixEmpty_other": "Also fill {{count}} empty names"
     }
+  },
+  "painCard": {
+    "aria": "Delivery control offer",
+    "idsFailed_one": "{{count}} of {{total}} IDS requirement failed on this model",
+    "idsFailed_other": "{{count}} of {{total}} IDS requirements failed on this model",
+    "scoreLow": "Health Score {{score}}: below the {{min}} you would accept",
+    "offer": "Check every subcontractor delivery against these requirements before you accept it.",
+    "product": "IFC delivery control (early access)",
+    "cta": "Set up delivery control",
+    "emailLabel": "Or leave your email for early access:",
+    "submit": "Request access",
+    "thanks": "Thanks — we'll email you about early access.",
+    "error": "Could not save it. Try again.",
+    "dismiss": "Dismiss"
   }
 }

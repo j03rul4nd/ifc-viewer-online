@@ -525,5 +525,19 @@
   "runDiff": {
     "summary": "Des de l’última execució: {{resolved}} resolts · {{added}} nous",
     "scoreDelta": "{{delta}} pts"
+  },
+  "painCard": {
+    "aria": "Oferta de control d'entregues",
+    "idsFailed_one": "{{count}} de {{total}} requisit IDS no es compleix en aquest model",
+    "idsFailed_other": "{{count}} de {{total}} requisits IDS no es compleixen en aquest model",
+    "scoreLow": "Health Score {{score}}: per sota del {{min}} que acceptaries",
+    "offer": "Comprova cada entrega dels subcontractistes amb aquests requisits abans d'acceptar-la.",
+    "product": "Control d'entregues IFC (accés anticipat)",
+    "cta": "Configura el control d'entregues",
+    "emailLabel": "O deixa el teu correu per a l'accés anticipat:",
+    "submit": "Demana accés",
+    "thanks": "Gràcies, t'escriurem sobre l'accés anticipat.",
+    "error": "No s'ha pogut desar. Torna-ho a provar.",
+    "dismiss": "Descarta"
   }
 }

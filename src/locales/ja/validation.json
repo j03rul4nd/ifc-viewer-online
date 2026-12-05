@@ -525,5 +525,18 @@
   "runDiff": {
     "summary": "前回の実行から：解決 {{resolved}} · 新規 {{added}}",
     "scoreDelta": "{{delta}} 点"
+  },
+  "painCard": {
+    "aria": "納品チェックのご案内",
+    "idsFailed_other": "このモデルは IDS 要件 {{total}} 件中 {{count}} 件を満たしていません",
+    "scoreLow": "Health Score {{score}}：受け入れ基準 {{min}} を下回っています",
+    "offer": "協力会社からの納品を、受け入れる前にこの要件で毎回チェックできます。",
+    "product": "IFC 納品チェック（早期アクセス）",
+    "cta": "納品チェックを設定",
+    "emailLabel": "早期アクセスのご案内をメールで受け取る：",
+    "submit": "アクセスを申請",
+    "thanks": "ありがとうございます。早期アクセスについてご連絡します。",
+    "error": "保存できませんでした。もう一度お試しください。",
+    "dismiss": "閉じる"
   }
 }

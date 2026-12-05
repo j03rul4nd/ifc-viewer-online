@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
+import { setPainCardSurface } from './lib/pain/pain-card'
 import { useTranslation } from 'react-i18next'
 import { useFederationOpenStore } from './stores/federationOpenStore'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -1153,6 +1154,8 @@ export default function App() {
     studioOpen: clipStudioOpen || coverStudioOpen,
     quiet: Boolean(effectiveChrome.quiet),
   })
+  // The pain card after a failing check follows the same surface rules.
+  setPainCardSurface(largeFileDoorOkRef.current)
   const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
   const largeFileDoorShownRef = useRef(false)
 

@@ -525,5 +525,18 @@
   "runDiff": {
     "summary": "自上次运行：已解决 {{resolved}} · 新增 {{added}}",
     "scoreDelta": "{{delta}} 分"
+  },
+  "painCard": {
+    "aria": "交付检查推荐",
+    "idsFailed_other": "此模型有 {{count}} / {{total}} 项 IDS 要求未通过",
+    "scoreLow": "Health Score {{score}}：低于你可接受的 {{min}}",
+    "offer": "在接收之前，用这些要求检查每一份分包商交付。",
+    "product": "IFC 交付检查（抢先体验）",
+    "cta": "设置交付检查",
+    "emailLabel": "或留下邮箱获取抢先体验：",
+    "submit": "申请体验",
+    "thanks": "谢谢，我们会就抢先体验联系你。",
+    "error": "无法保存，请重试。",
+    "dismiss": "关闭"
   }
 }
