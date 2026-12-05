@@ -53,7 +53,7 @@ export const copy: LangCopy = {
       cta: 'Request early access (5 pilot places)',
       cta2: 'Try the free check now',
       note: 'Checking a model against IDS requirements in the browser works today, for free. The project link, delivery history and shared reports are in early access: we are opening five pilot projects.',
-      hero: { alt: 'Review queue of received IFC deliveries with results before and after correction', cap: 'Review queue of a project: each delivery arrives with its check result.' },
+      hero: { alt: 'Delivery control result: 1 of 4 deliveries accepted, three rejected, each with the failing check and the fix', cap: 'The sample deliveries checked against an IDS, a minimum Health Score and the ISO 19650 file name.' },
       outcomes: {
         label: 'What changes',
         h2: 'Less checking, fewer rounds, a record that holds up',
@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: 'Request early access',
       cta2: 'Check my model for free',
       note: 'The check and a printable certificate are free today in the viewer. The hosted report with a verification link (19 € per model, 69 € for five) is in early access: no payment is taken yet.',
-      hero: { alt: 'IFC model with its Health Score and the issues highlighted in 3D', cap: 'Validation in the viewer: score, issues and the elements in 3D.' },
+      hero: { alt: 'Delivery report of a passing IFC with each check, the file SHA-256, the report fingerprint and how to verify it', cap: 'The report a supplier sends: any edit changes its fingerprint.' },
       outcomes: {
         label: 'What it gets you',
         h2: 'Accepted at the first delivery',

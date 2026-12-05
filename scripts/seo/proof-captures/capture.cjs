@@ -1,0 +1,232 @@
+// ─── Proof captures ───────────────────────────────────────────────────────────
+// The pictures that back the paid offers on /pricing/, the offer pages and the
+// home: the product itself, with the numbers it actually computed. Nothing is
+// mocked or retouched — every figure on these pictures (deliveries accepted,
+// clashes, issues, FPS) is what the app printed in this run, and the script
+// logs those figures so the alt texts can be checked against them.
+//
+//   npx vite --port 3341
+//   node scripts/seo/proof-captures/capture.cjs [--base http://localhost:3341] [--only clash-isolated,…] [--raw <dir>]
+//
+// Writes public/screens/proof/<id>.jpg and <id>.webp at 2× (1.5× when a 2×
+// picture does not fit in 200 KB). JPEG and WebP are encoded by a canvas in the
+// same browser (no sharp here). Needs a local Chrome (CHROME_PATH).
+//
+// The heavy-model notice is measured, not staged: the Shanghai Tower IFC
+// (90 MB) is opened in a browser without a GPU (software rendering, like a
+// low-end laptop) and orbited until the viewer's own FPS monitor reports it.
+
+const fs = require('fs')
+const path = require('path')
+const { chromium } = require('playwright-core')
+
+const ROOT = path.resolve(__dirname, '../../..')
+const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback }
+const BASE = arg('base', 'http://localhost:3341').replace(/\/$/, '')
+const ONLY = arg('only', '').split(',').filter(Boolean)
+const RAW = arg('raw', '')
+const OUT = path.join(ROOT, 'public/screens/proof')
+const MAX_BYTES = 200 * 1024
+const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+
+const VELA = '/models/hotel-vela/BCN-IVO-ZZ-XX-M3'
+const HOTEL = `${VELA}-A-0002.ifc,${VELA}-S-0002.ifc,${VELA}-M-0002.ifc`
+const TOWER = '/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc'
+const DRAWER = '[data-bottom-drawer="validation"]'
+
+const sleep = (page, ms) => page.waitForTimeout(ms)
+const text = (page) => page.evaluate(() => document.body.innerText)
+const waitText = (page, re, timeout = 180000) => page.waitForFunction((s) => new RegExp(s).test(document.body.innerText), re.source, { timeout, polling: 500 })
+
+/** Open a route with a clean profile: no remembered panels, no analytics. */
+async function open(page, url, { theme } = {}) {
+  await page.goto(`${BASE}/favicon.svg`, { waitUntil: 'commit' })
+  await page.evaluate((theme) => {
+    localStorage.clear(); sessionStorage.clear()
+    localStorage.setItem('ifc.analytics.optout', '1')
+    if (theme) localStorage.setItem('lp-theme', theme)
+  }, theme)
+  await page.goto(BASE + url, { waitUntil: 'load', timeout: 180000 })
+}
+
+/** Viewer: wait until every model is in and the load card is gone. */
+async function viewerReady(page) {
+  await waitText(page, /All models loaded|Health Score|Model ready to validate/, 240000).catch(() => {})
+  await page.waitForSelector('canvas', { timeout: 240000 })
+  await sleep(page, 4000)
+}
+
+/** Put the left tree away so the 3D view gets the room. */
+async function hideTree(page) {
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => { const r = x.getBoundingClientRect(); return r.y < 80 && r.y > 50 && r.x > 150 && r.x < 260 })
+    b?.click()
+  })
+  await sleep(page, 800)
+}
+
+async function collapseDrawer(page) {
+  const c = page.locator(DRAWER).getByRole('button', { name: 'Collapse panel' })
+  if (await c.count()) { await c.first().click(); await sleep(page, 900) }
+}
+
+async function openClash(page) {
+  await page.getByRole('button', { name: 'Tools', exact: true }).first().click(); await sleep(page, 800)
+  await page.getByText('Clash detection').first().click(); await sleep(page, 2500)
+  await page.getByRole('button', { name: 'Run tests' }).first().click()
+  await waitText(page, /issues from \d+ clashes/)
+  await sleep(page, 1500)
+}
+
+/** Delivery demo: all four checked, decided as the checks say. */
+async function deliveryDecided(page) {
+  await waitText(page, /\d of 4 meet the requirements/, 240000)
+  await sleep(page, 1500)
+  const rows = page.locator('tr, [role=row], li').filter({ has: page.getByRole('button', { name: 'Accept', exact: true }) })
+  const names = ['A-0001', 'S-0001', 'M-0001', 'HelloWorld']
+  for (const n of names) {
+    const row = page.locator('div, tr').filter({ hasText: n }).filter({ has: page.getByRole('button', { name: 'Reject', exact: true }) }).last()
+    const meets = n === 'A-0001'
+    await row.getByRole('button', { name: meets ? 'Accept' : 'Reject', exact: true }).first().click()
+    await sleep(page, 300)
+  }
+  void rows
+  await waitText(page, /1 of 4 deliveries accepted/, 10000)
+  await page.mouse.move(5, 5)
+  await sleep(page, 800)
+}
+
+/** From the "N of 4 meet" line to the end of the submissions table. */
+async function deliveryClip(page) {
+  return page.evaluate(() => {
+    const h = [...document.querySelectorAll('h1,h2,h3,p,div')].find((e) => /^\d of 4 meet the requirements$/.test(e.textContent.trim()))
+    const fixes = [...document.querySelectorAll('*')].filter((e) => /^Fix: Rename the file/.test(e.textContent.trim()))
+    const box = h.getBoundingClientRect(), end = fixes[fixes.length - 1].getBoundingClientRect()
+    const top = box.top + window.scrollY - 18
+    return { x: 120, y: top, width: 1040, height: end.bottom + window.scrollY + 34 - top }
+  })
+}
+
+const JOBS = {
+  // 1. Delivery control: the demo decided — one accepted, three rejected with the reason.
+  'delivery-result-light': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'light', run: deliveryDecided, clip: deliveryClip },
+  'delivery-result-dark': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'dark', run: deliveryDecided, clip: deliveryClip },
+  // 1b. The IDS editor of the same page: the requirement the deliveries were checked against.
+  'ids-editor': { width: 1280, height: 860, url: '/delivery/?demo=1', theme: 'light', run: async (page) => {
+    await waitText(page, /\d of 4 meet the requirements/, 240000)
+    await page.getByRole('tab', { name: /Requirements/ }).or(page.getByRole('button', { name: /^Requirements/ })).first().click()
+    await sleep(page, 1500)
+    await page.getByRole('button', { name: 'Edit requirements', exact: true }).click()
+    await sleep(page, 2500)
+    await waitText(page, /Checking…/, 5000).catch(() => {})
+    await page.waitForFunction(() => !/Checking…/.test(document.body.innerText), null, { timeout: 120000 }).catch(() => {})
+    const top = (await page.getByText('IDS the model must pass').first().boundingBox()).y
+    await page.mouse.wheel(0, top - 24)
+    await sleep(page, 1500)
+  } },
+  // 3. The delivery report of the passing file: fingerprint and how to verify it.
+  'delivery-report': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: async (page, ctx) => {
+    await deliveryDecided(page)
+    await page.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 800)
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: /^Report|HTML report/ }).first().click()])
+    const file = path.join(ctx.tmp, dl.suggestedFilename()); await dl.saveAs(file)
+    await page.goto('file:///' + file.replace(/\\/g, '/')); await sleep(page, 1500)
+  }, clip: async () => ({ x: 236, y: 12, width: 808, height: 536 }) },
+  // 2. Clash detection on the Hotel Vela federation: the issue list and one clash isolated in a section box.
+  'clash-isolated': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${HOTEL}`, run: async (page) => {
+    await viewerReady(page)
+    await openClash(page)
+    await collapseDrawer(page)
+    await hideTree(page)
+    await page.getByRole('button', { name: 'See-through', exact: true }).click(); await sleep(page, 400)
+    await page.getByRole('button', { name: 'Section box', exact: true }).click(); await sleep(page, 400)
+    await page.getByText('C-4C4B37', { exact: false }).first().click(); await sleep(page, 1200)
+    await page.getByText('Raking Sail Edge Frame - Level 05', { exact: false }).first().click(); await sleep(page, 1500)
+    await page.getByRole('button', { name: 'Show', exact: true }).last().click(); await sleep(page, 4000)
+  } },
+  // 4. A heavy model on a device without a GPU: the notice with the FPS the viewer measured.
+  'heavy-model-notice': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${TOWER}`, noGpu: true, run: async (page) => {
+    await viewerReady(page)
+    const c = await page.locator('canvas').first().boundingBox()
+    const cx = c.x + c.width / 2, cy = c.y + c.height / 2
+    const t0 = Date.now()
+    while (Date.now() - t0 < 120000 && !(await page.locator('[data-testid="perf-struggle-notice"]').count())) {
+      await page.mouse.move(cx, cy); await page.mouse.down()
+      for (let i = 0; i < 20; i++) await page.mouse.move(cx + Math.sin(i / 3) * 200, cy + Math.cos(i / 4) * 60)
+      await page.mouse.up()
+    }
+    await page.waitForSelector('[data-testid="perf-struggle-notice"]', { timeout: 5000 })
+    await sleep(page, 1500)
+  } },
+  // 5a. Validation drawer on the federation.
+  'viewer-validation': { width: 1440, height: 900, url: `/?lang=en&model=${HOTEL}`, run: async (page) => {
+    await viewerReady(page)
+    await page.locator(DRAWER).waitFor()
+    await waitText(page, /FIX FIRST|Fix first/i, 120000).catch(() => {})
+    await hideTree(page)
+    await sleep(page, 2500)
+  } },
+  // 5b. Federation coordination check in the Scene panel.
+  'viewer-federation-check': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${HOTEL}`, run: async (page) => {
+    await viewerReady(page)
+    await collapseDrawer(page)
+    await hideTree(page)
+    await page.getByRole('button', { name: 'Scene', exact: true }).first().click(); await sleep(page, 2000)
+    await page.getByRole('button', { name: 'Coordination check', exact: true }).first().click(); await sleep(page, 1500)
+    await page.getByRole('button', { name: 'Check alignment', exact: true }).click(); await sleep(page, 8000)
+    const q = page.getByRole('button', { name: 'Quick clash check', exact: true }); if (await q.count()) { await q.click(); await sleep(page, 15000) }
+  } },
+}
+
+async function encode(enc, png, scale) {
+  const out = await enc.evaluate(async ({ b64, scale, max }) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())
+    const draw = (k, type, q) => {
+      const c = document.createElement('canvas')
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k)
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, c.width, c.height)
+      return c.toDataURL(type, q).split(',')[1]
+    }
+    const fit = (type, k) => { for (let q = 0.86; q >= 0.5; q -= 0.06) { const d = draw(k, type, q); if (d.length * 0.75 <= max) return d } return null }
+    for (const k of [1, 0.75]) {
+      const jpg = fit('image/jpeg', k), webp = fit('image/webp', k)
+      if (jpg && webp) return { jpg, webp, k: scale * k, w: Math.round(bmp.width * k), h: Math.round(bmp.height * k) }
+    }
+    throw new Error('does not fit in the size budget')
+  }, { b64: png.toString('base64'), scale, max: MAX_BYTES })
+  return { ...out, jpg: Buffer.from(out.jpg, 'base64'), webp: Buffer.from(out.webp, 'base64') }
+}
+
+async function main() {
+  fs.mkdirSync(OUT, { recursive: true })
+  if (RAW) fs.mkdirSync(RAW, { recursive: true })
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'proof-'))
+  const todo = Object.entries(JOBS).filter(([id]) => !ONLY.length || ONLY.includes(id))
+  let failed = 0
+  for (const [id, j] of todo) {
+    const browser = await chromium.launch({
+      executablePath: CHROME, headless: true,
+      args: j.noGpu ? ['--disable-gpu', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+    })
+    try {
+      const ctx = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: 1, acceptDownloads: true })
+      const page = await ctx.newPage()
+      await open(page, j.url, j)
+      await j.run(page, { tmp })
+      const clip = j.clip ? await j.clip(page) : { x: 0, y: 0, width: j.width, height: j.height }
+      const cdp = await ctx.newCDPSession(page)
+      const png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 }, captureBeyondViewport: true })).data, 'base64')
+      if (RAW) fs.writeFileSync(path.join(RAW, `${id}.png`), png)
+      const enc = await ctx.newPage()
+      const { jpg, webp, k, w, h } = await encode(enc, png, 2)
+      fs.writeFileSync(path.join(OUT, `${id}.jpg`), jpg)
+      fs.writeFileSync(path.join(OUT, `${id}.webp`), webp)
+      const figures = (await text(page).catch(() => '')).match(/\d+ of 4 deliveries accepted|\d+ issues from \d+ clashes|\d+ clashes in \d+ groups|\d+ FPS[^\n]*|[^\n]*\bfps\b[^\n]*/gi)
+      console.log('ok  ', id, `${w}×${h} @${k}x`, `jpg ${Math.round(jpg.length / 1024)} KB`, `webp ${Math.round(webp.length / 1024)} KB`, '|', [...new Set(figures ?? [])].slice(0, 4).join(' · '))
+    } catch (e) { failed++; console.log('FAIL', id, String(e).slice(0, 400)) }
+    await browser.close()
+  }
+  if (failed) process.exitCode = 1
+}
+
+main()
