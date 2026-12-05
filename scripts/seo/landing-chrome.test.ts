@@ -101,6 +101,8 @@ describe('landing chrome', () => {
       expect(head, f).toContain("localStorage.getItem('lp-theme')")
       expect(head, f).toContain('prefers-color-scheme: light')
       expect(head, f).toContain(':root[data-theme="light"]')
+      // native <select> popups: options take the theme's panel/text, not the UA dark default
+      expect(head, f).toContain('select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}')
       expect(html.match(/data-lc-theme aria/g)?.length, f).toBe(1)
     }
   })

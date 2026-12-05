@@ -61,7 +61,8 @@ const block = (t: Record<string, string>) => Object.entries(t).map(([k, x]) => `
 export const TOKEN_CSS = `:root{${block(THEMES.dark)};color-scheme:dark}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){${block(THEMES.light)};color-scheme:light}}
 :root[data-theme="light"]{${block(THEMES.light)};color-scheme:light}
-html,body{background:${v('canvas')}!important;color:${v('text')}}`
+html,body{background:${v('canvas')}!important;color:${v('text')}}
+select option,select optgroup{background-color:${v('panel')};color:${v('text')}}`
 
 /** Literal colours found in the landings → the role they play. */
 const HEX: Record<string, Token> = {
