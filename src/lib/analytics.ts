@@ -87,6 +87,8 @@ let _optedOut = false
 const BOT_UA_RE = /headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i
 
 /** Automation or a crawler: never initialise the SDK for these. */
+import { createEventBudget, HIGH_VOLUME_SAMPLE } from './spend/event-budget'
+
 export function isBotTraffic(
   ua: string | null | undefined = typeof navigator !== 'undefined' ? navigator.userAgent : '',
   webdriver: boolean = typeof navigator !== 'undefined' && navigator.webdriver === true,
@@ -141,6 +143,8 @@ export function initAnalytics(): void {
   const key  = import.meta.env.VITE_POSTHOG_KEY  as string | undefined
   const host = import.meta.env.VITE_POSTHOG_HOST as string | undefined
 
+  // Kill switch: VITE_ANALYTICS_OFF=true ships a build that sends nothing.
+  if (import.meta.env.VITE_ANALYTICS_OFF === 'true') return
   if (!key || _initialized || _optedOut || isLocalTraffic()) return
   if (isBotTraffic() || !isProductionHost()) return
 
@@ -177,6 +181,8 @@ export function initAnalytics(): void {
 
 // ── Internal ──────────────────────────────────────────────────────────────────
 
+const _eventBudget = createEventBudget({ perEvent: 20, total: 200, sample: HIGH_VOLUME_SAMPLE })
+
 function track(event: string, properties?: Record<string, unknown>): void {
   // Dev-only page mock for e2e scripts: `window.__phMock = []` collects what
   // would be sent (local traffic never initialises PostHog).
@@ -185,6 +191,8 @@ function track(event: string, properties?: Record<string, unknown>): void {
     if (Array.isArray(sink)) sink.push([event, properties ?? {}])
   }
   if (!_initialized || _optedOut) return
+  // Spend guard: per-session caps + sampling keep us far below the free quota.
+  if (!_eventBudget.allow(event)) return
   posthog.capture(event, properties)
 }
 
@@ -1421,4 +1429,19 @@ export function onRevisionCompareFlag(cb: (enabled: boolean) => void): () => voi
   } catch {
     return () => {}
   }
+}
+
+// ── Section views (home story) ──────────────────────────────────────────────
+const _sectionsSeen = new Set<string>()
+
+/**
+ * A landing section scrolled into view. Once per section per page view (keyed
+ * by path), and through the same per-session budget as every other event.
+ */
+export function trackSectionViewed(section: string, props?: Record<string, unknown>): void {
+  const path = typeof location !== 'undefined' ? location.pathname : ''
+  const key = `${path}#${section}`
+  if (_sectionsSeen.has(key)) return
+  _sectionsSeen.add(key)
+  track('section_viewed', { section, ...props })
 }

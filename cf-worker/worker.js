@@ -24,6 +24,7 @@
  * Free tier limits (2026): CF Workers 100,000 req/day · Resend 3,000 emails/month.
  */
 
+import { gateWrite, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
 import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash } from '../src/lib/leads/lead-mail.ts'
 
 const ALLOWED_ORIGINS = [
@@ -1408,6 +1409,9 @@ const b64utf8 = (s) => {
 /** Best effort: a failed mail never fails the booking. */
 async function sendBookingMail(env, b, cancel) {
   if (!env.RESEND_API_KEY || !env.BOOKING_FROM) return false
+  // Shared Resend budget (daily <=50, monthly <=2,500); over it the booking still stands.
+  const mailCount = env.BOOKING_NOTIFY ? 2 : 1
+  if (!(await mailBudgetOk(env.LEADS, env, new Date(), mailCount))) return false
   const L = BOOKING_MAIL[b.lang] ?? BOOKING_MAIL.en
   let when
   try {
@@ -1438,7 +1442,7 @@ async function sendBookingMail(env, b, cancel) {
         headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: env.BOOKING_FROM, reply_to: env.BOOKING_REPLY_TO || 'hola@ifcvieweronline.eu', ...m, attachments: [{ filename: 'call.ics', content: ics }] }),
       })
-      if (!res.ok) { ok = false; console.error('[worker] booking mail', res.status) }
+      if (!res.ok) { ok = false; console.error('[worker] booking mail', res.status) } else await recordMail(env.LEADS, 1)
     } catch { ok = false }
   }
   return ok
@@ -1551,6 +1555,12 @@ export default {
         const c = corsHeaders(origin)
         if (!c) return new Response(null, { status: 403 })
         return new Response(null, { status: 204, headers: c })
+      }
+
+      // ── Spend guard: kill switch + global daily write cap (fails closed) ────
+      const gate = await gateWrite(env, env.LEADS ?? env.BENCH, url.pathname, request.method)
+      if (!gate.ok) {
+        return jsonResponse({ ok: false, error: gate.reason, message: TRY_LATER }, 503, { ...cors, 'Retry-After': '3600' })
       }
 
       // ── Internal paths, reached only through the Vercel proxy ───────────────
