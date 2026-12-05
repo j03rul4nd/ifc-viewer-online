@@ -7,8 +7,8 @@ import { buildSkiPosts, type SkiText } from '../blog-ski-twin-en'
 const T: SkiText = {
   lang: 'pt',
   category: 'Gêmeos digitais',
-  previewTitle: 'Pré-visualização',
-  preview: 'As camadas de esqui descritas aqui estão construídas e em pré-visualização: ainda não estão abertas no visualizador público. Os vídeos são gravados em Grandvalira depois da viagem de captura; até lá, cada um mostra um quadro provisório.',
+  previewTitle: 'Disponível já',
+  preview: ['As camadas de esqui gratuitas — pistas e teleféricos sobre o terreno, o voo, o visualizador de capturas 3D, os pinos 360 e o identificador de picos — estão abertas no visualizador: ', 'abrir Grandvalira em 3D', '. As funções de servidor (feed de estado dos teleféricos, meteorologia por setor, vídeo para 3D) são pagas e estão disponíveis a pedido. Os vídeos são gravados em Grandvalira depois da viagem de captura; até lá, cada um mostra um quadro provisório.'],
   pending: 'Vídeo em produção.',
   tiersH: 'O que é gratuito e o que é pago',
   tiersHeaders: ['Função', 'Gratuito, no seu navegador', 'Pago, processado nos nossos servidores'],
@@ -23,7 +23,7 @@ const T: SkiText = {
     ['Meteorologia e neve por setor', 'Link para previsões públicas', 'Previsão licenciada ou estações da própria estância'],
     ['Cobertura de neve por satélite', '—', 'Processamento do Sentinel-2 por data'],
   ],
-  tiersCaption: 'As funções gratuitas correm no navegador do leitor e não enviam nada. As pagas precisam de processamento na nossa infraestrutura e ainda não estão abertas.',
+  tiersCaption: 'As funções gratuitas correm no navegador do leitor e não enviam nada. As pagas precisam de processamento na nossa infraestrutura e estão disponíveis a pedido.',
   creditsTitle: 'Dados e créditos',
   credits: 'Pistas, teleféricos, postes e picos: © colaboradores do OpenStreetMap, disponível sob a Open Database Licence (ODbL), via OpenSkiMap. Terreno: Copernicus DEM GLO-30, © DLR e.V. e © Airbus Defence and Space GmbH, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA. Cobertura de neve: contém dados modificados do Copernicus Sentinel-2. Meteorologia: Open-Meteo, CC BY 4.0. Grandvalira apenas nomeia o lugar; este trabalho não é afiliado nem apoiado pela estância.',
   cta: ['Gere uma estância de esqui, uma operadora de montanha ou uma engenharia de teleféricos? ', 'Junte-se à lista de espera', ' e abrimos-lhe primeiro as camadas pagas, no seu próprio domínio.'],
@@ -37,7 +37,7 @@ const T: SkiText = {
       faqs: [
         { q: 'Que câmaras usaram?', a: 'Uma Insta360 X4 para vídeo 360 com GPS, um iPhone para fotos com GPS no ficheiro e uma DJI Osmo Pocket 3 para vídeo estabilizado sem GPS.' },
         { q: 'Posso ver o resultado no telemóvel?', a: 'Sim. As capturas publicadas ficam por volta de um milhão de splats para abrirem num iPhone recente. As maiores são para computador.' },
-        { q: 'Converter vídeo em 3D é gratuito?', a: 'Não. Ver uma captura publicada é gratuito. Converter vídeo em 3D precisa de processamento por GPU nos nossos servidores e faz parte dos planos pagos, que ainda não estão abertos.' },
+        { q: 'Converter vídeo em 3D é gratuito?', a: 'Não. Ver uma captura publicada é gratuito. Converter vídeo em 3D precisa de processamento por GPU nos nossos servidores e faz parte dos planos pagos, disponíveis a pedido.' },
       ],
       intro: 'Uma estância de esqui são algumas centenas de hectares de terreno, uma rede de pistas e dezenas de teleféricos. Quase todas as suas vistas 3D são desenhadas à mão para um mapa de pistas. Quisemos ver até onde chega um único dia de gravação: o que um esquiador com três câmaras de consumo consegue captar e como fica depois de colocado sobre o terreno real.',
       takeaways: [

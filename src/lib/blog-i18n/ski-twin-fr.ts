@@ -7,8 +7,8 @@ import { buildSkiPosts, type SkiText } from '../blog-ski-twin-en'
 const T: SkiText = {
   lang: 'fr',
   category: 'Jumeaux numériques',
-  previewTitle: 'Aperçu',
-  preview: 'Les couches ski décrites ici sont construites et en aperçu : elles ne sont pas encore ouvertes dans la visionneuse publique. Les vidéos sont tournées à Grandvalira après le voyage de captation ; d’ici là, chacune affiche une image provisoire.',
+  previewTitle: 'Disponible maintenant',
+  preview: ['Les couches ski gratuites — pistes et remontées sur le terrain, le survol, la visionneuse de captures 3D, les repères 360 et l’identification des sommets — sont ouvertes dans la visionneuse : ', 'ouvrir Grandvalira en 3D', '. Les fonctions serveur (flux d’état des remontées, météo par secteur, vidéo vers 3D) sont payantes et disponibles sur demande. Les vidéos sont tournées à Grandvalira après le voyage de captation ; d’ici là, chacune affiche une image provisoire.'],
   pending: 'Vidéo en production.',
   tiersH: 'Ce qui est gratuit et ce qui est payant',
   tiersHeaders: ['Fonction', 'Gratuit, dans votre navigateur', 'Payant, traité sur nos serveurs'],
@@ -23,7 +23,7 @@ const T: SkiText = {
     ['Météo et neige par secteur', 'Lien vers des prévisions publiques', 'Prévision sous licence ou stations de la station'],
     ['Couverture neigeuse par satellite', '—', 'Traitement Sentinel-2 par date'],
   ],
-  tiersCaption: 'Les fonctions gratuites tournent dans le navigateur du lecteur et n’envoient rien. Les fonctions payantes demandent un traitement sur notre infrastructure et ne sont pas encore ouvertes.',
+  tiersCaption: 'Les fonctions gratuites tournent dans le navigateur du lecteur et n’envoient rien. Les fonctions payantes demandent un traitement sur notre infrastructure et sont disponibles sur demande.',
   creditsTitle: 'Données et crédits',
   credits: 'Pistes, remontées, pylônes et sommets : © contributeurs d’OpenStreetMap, disponible sous Open Database Licence (ODbL), via OpenSkiMap. Terrain : Copernicus DEM GLO-30, © DLR e.V. et © Airbus Defence and Space GmbH, fourni dans le cadre de COPERNICUS par l’Union européenne et l’ESA. Couverture neigeuse : contient des données Copernicus Sentinel-2 modifiées. Météo : Open-Meteo, CC BY 4.0. Grandvalira désigne seulement le lieu ; ce travail n’est ni affilié ni approuvé par la station.',
   cta: ['Vous exploitez un domaine skiable, des remontées ou un bureau d’études en transport par câble ? ', 'Inscrivez-vous sur la liste d’attente', ' et nous vous ouvrirons les couches payantes en premier, sur votre propre domaine.'],
@@ -37,7 +37,7 @@ const T: SkiText = {
       faqs: [
         { q: 'Quelles caméras avez-vous utilisées ?', a: 'Une Insta360 X4 pour la vidéo 360 avec GPS, un iPhone pour des photos avec GPS dans le fichier et une DJI Osmo Pocket 3 pour de la vidéo stabilisée sans GPS.' },
         { q: 'Puis-je voir le résultat sur un téléphone ?', a: 'Oui. Les captures publiées sont limitées à environ un million de splats pour s’ouvrir sur un iPhone récent. Les plus grandes sont prévues pour un ordinateur.' },
-        { q: 'Transformer une vidéo en 3D est-il gratuit ?', a: 'Non. Voir une capture publiée est gratuit. Transformer une vidéo en 3D demande un traitement GPU sur nos serveurs et fait partie des offres payantes, pas encore ouvertes.' },
+        { q: 'Transformer une vidéo en 3D est-il gratuit ?', a: 'Non. Voir une capture publiée est gratuit. Transformer une vidéo en 3D demande un traitement GPU sur nos serveurs et fait partie des offres payantes, disponibles sur demande.' },
       ],
       intro: 'Une station de ski, c’est quelques centaines d’hectares de terrain, un réseau de pistes et des dizaines de remontées. Presque toutes ses vues 3D sont dessinées à la main pour un plan des pistes. Nous voulions voir jusqu’où va une seule journée de tournage : ce qu’un skieur avec trois caméras grand public peut capter, et à quoi cela ressemble une fois posé sur le vrai terrain.',
       takeaways: [

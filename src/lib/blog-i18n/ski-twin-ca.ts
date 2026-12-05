@@ -7,8 +7,8 @@ import { buildSkiPosts, type SkiText } from '../blog-ski-twin-en'
 const T: SkiText = {
   lang: 'ca',
   category: 'Bessons digitals',
-  previewTitle: 'Vista prèvia',
-  preview: 'Les capes d’esquí que es descriuen aquí estan construïdes i en vista prèvia: encara no estan obertes al visor públic. Els vídeos es graven a Grandvalira després del viatge de captura; fins aleshores cadascun mostra un fotograma provisional.',
+  previewTitle: 'Disponible ja',
+  preview: ['Les capes d’esquí gratuïtes —pistes i remuntadors sobre el terreny, el vol, el visor de captures 3D, els pins 360 i l’identificador de cims— estan obertes al visor: ', 'obre Grandvalira en 3D', '. Les funcions de servidor (feed d’estat dels remuntadors, meteorologia per sector, vídeo a 3D) són de pagament i estan disponibles sota petició. Els vídeos es graven a Grandvalira després del viatge de captura; fins aleshores cadascun mostra un fotograma provisional.'],
   pending: 'Vídeo en producció.',
   tiersH: 'Què és gratuït i què és de pagament',
   tiersHeaders: ['Funció', 'Gratis, al teu navegador', 'De pagament, processat als nostres servidors'],
@@ -23,7 +23,7 @@ const T: SkiText = {
     ['Meteo i neu per sector', 'Enllaç a previsions públiques', 'Previsió amb llicència o estacions de la mateixa estació'],
     ['Cobertura de neu per satèl·lit', '—', 'Processament de Sentinel-2 per data'],
   ],
-  tiersCaption: 'Les funcions gratuïtes s’executen al navegador del lector i no pugen res. Les de pagament necessiten processament a la nostra infraestructura i encara no estan obertes.',
+  tiersCaption: 'Les funcions gratuïtes s’executen al navegador del lector i no pugen res. Les de pagament necessiten processament a la nostra infraestructura i estan disponibles sota petició.',
   creditsTitle: 'Dades i crèdits',
   credits: 'Pistes, remuntadors, torres i cims: © col·laboradors d’OpenStreetMap, disponible sota l’Open Database Licence (ODbL), via OpenSkiMap. Terreny: Copernicus DEM GLO-30, © DLR e.V. i © Airbus Defence and Space GmbH, proporcionat sota COPERNICUS per la Unió Europea i l’ESA. Cobertura de neu: conté dades modificades de Copernicus Sentinel-2. Meteo: Open-Meteo, CC BY 4.0. Grandvalira només anomena el lloc; aquest treball no està afiliat ni avalat per l’estació.',
   cta: ['Gestiones una estació d’esquí, una operadora de muntanya o una enginyeria de remuntadors? ', 'Apunta’t a la llista d’espera', ' i t’obrirem primer les capes de pagament, al teu propi domini.'],
@@ -37,7 +37,7 @@ const T: SkiText = {
       faqs: [
         { q: 'Quines càmeres vau fer servir?', a: 'Una Insta360 X4 per a vídeo 360 amb GPS, un iPhone per a fotos amb GPS a l’arxiu i una DJI Osmo Pocket 3 per a vídeo estabilitzat sense GPS.' },
         { q: 'Puc veure el resultat al mòbil?', a: 'Sí. Les captures publicades es limiten a un milió de splats aproximadament perquè s’obrin en un iPhone recent. Les més grans són per a escriptori.' },
-        { q: 'Convertir vídeo en 3D és gratis?', a: 'No. Veure una captura publicada és gratis. Convertir vídeo en 3D necessita processament per GPU als nostres servidors i forma part dels plans de pagament, que encara no estan oberts.' },
+        { q: 'Convertir vídeo en 3D és gratis?', a: 'No. Veure una captura publicada és gratis. Convertir vídeo en 3D necessita processament per GPU als nostres servidors i forma part dels plans de pagament, disponibles sota petició.' },
       ],
       intro: 'Una estació d’esquí són uns quants centenars d’hectàrees de terreny, una xarxa de pistes i desenes de remuntadors. Gairebé totes les seves vistes 3D es dibuixen a mà per a un plànol de pistes. Volíem veure fins on arriba un sol dia de gravació: què pot capturar un esquiador amb tres càmeres de consum i com es veu un cop col·locat sobre el terreny real.',
       takeaways: [
