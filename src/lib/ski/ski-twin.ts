@@ -18,6 +18,8 @@ import { buildSkiLayer, drapeLine, type BuiltSkiLayer, type SkiProjection } from
 import { flythroughPath } from './ski-tour'
 import { rateExposure, SkiWindLayer, WIND_RATING_COLORS, type WindRating } from './ski-wind'
 import type { WindGrid } from './ski-wind-grid'
+import { areaBounds, SkiSnowLayer, type SnowLayerInput } from './ski-snow-layer'
+import { SkiRadarLayer, type RadarFrame } from './ski-radar'
 import { matchStatusToOsm, type LiftRunState, type LiftStatus } from '../layers/connectors/lift-status'
 
 // ── Pure ──────────────────────────────────────────────────────────────────────
@@ -153,6 +155,8 @@ export class SkiTwin {
   private wind: SkiWindLayer | null = null
   /** Wind-exposure colours replace the status colours while set (ski-wind.ts). */
   private exposureColors: Map<string, WindRating> | null = null
+  private snow: { layer: SkiSnowLayer; input: SnowLayerInput } | null = null
+  private radar: SkiRadarLayer | null = null
   private disposed = false
 
   constructor(private readonly host: SkiTwinHost, readonly area: SkiArea) {
@@ -188,6 +192,8 @@ export class SkiTwin {
     this.layer = next
     if (this.scenery?.groundLiftM) { next.group.position.y += this.scenery.groundLiftM; nudgeOnDrape(next.group) }
     h.scene.add(next.group)
+    // Snow zones follow the relief: re-drape them on the (possibly finer) terrain.
+    if (this.snow) { this.snow.layer.build(geo, areaBounds(this.area), this.scenery?.groundLiftM ?? 0); this.nudge(this.snow.layer.object); this.snow.layer.update(this.snow.input) }
     h.requestRender()
     return true
   }
@@ -303,6 +309,43 @@ export class SkiTwin {
     return true
   }
 
+  /** Snow zones / avalanche bands draped on the terrain (ski-snow-layer.ts). Null removes them. */
+  async setSnow(input: SnowLayerInput | null): Promise<boolean> {
+    const h = this.host.splatHost()
+    if (!input || !h) { this.snow?.layer.dispose(); this.snow = null; return false }
+    const geo = await this.host.getGeo()
+    if (!geo.isActive() || this.disposed) return false
+    if (!this.snow) {
+      const layer = new SkiSnowLayer(h)
+      layer.build(geo, areaBounds(this.area), this.scenery?.groundLiftM ?? 0)
+      this.nudge(layer.object)
+      this.snow = { layer, input }
+    }
+    this.snow.input = input
+    this.snow.layer.update(input)
+    return true
+  }
+
+  /** Radar frames draped on the terrain, showing the frame at `time`. Null removes it. */
+  async setRadar(frames: RadarFrame[] | null, time: Date = new Date()): Promise<SkiRadarLayer | null> {
+    this.radar?.dispose(); this.radar = null
+    const h = this.host.splatHost()
+    if (!frames || !frames.length || !h) return null
+    const geo = await this.host.getGeo()
+    if (!geo.isActive() || this.disposed) return null
+    const r = new SkiRadarLayer(h)
+    this.radar = r
+    const n = await r.load(geo, frames, areaBounds(this.area, 0.03), time, this.scenery?.groundLiftM ?? 0)
+    if (this.radar !== r) return null
+    this.nudge(r.object)
+    return n ? r : null
+  }
+
+  /** Overlays on the ground drape take its depth nudge, or the drape hides them. */
+  private nudge(o: THREE.Object3D | null): void {
+    if (o && this.scenery?.groundLiftM) nudgeOnDrape(o)
+  }
+
   /** Fly the camera along a run or lift. Resolves when it ends or is stopped. */
   async fly(kind: 'run' | 'lift', id: string, opts: { speedMps?: number; maxS?: number } = {}): Promise<boolean> {
     this.stopFlight()
@@ -343,6 +386,8 @@ export class SkiTwin {
     this.wind?.dispose(); this.wind = null
     this.layer?.dispose(); this.layer = null
     this.ndsi?.dispose(); this.ndsi = null
+    this.snow?.layer.dispose(); this.snow = null
+    this.radar?.dispose(); this.radar = null
     this.scenery?.dispose(); this.scenery = null
     const g = globalThis as Record<string, unknown>
     if ((g.__ifcSkiTwin as { twin?: unknown } | undefined)?.twin === this) delete g.__ifcSkiTwin

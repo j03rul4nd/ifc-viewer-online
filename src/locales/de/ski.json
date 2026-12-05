@@ -115,5 +115,45 @@
     "now": "Jetzt",
     "ahead": "in {{h}} h",
     "ago": "vor {{h}} h"
+  },
+  "conditions": {
+    "title": "Live-Bedingungen",
+    "paid": "Live-Liftstatus, Schnee und Radar für Ihr Skigebiet sind Teil von Pro.",
+    "loading": "Bedingungen werden geladen…",
+    "counters": "{{runs}}/{{runsTotal}} Pisten, {{lifts}}/{{liftsTotal}} Lifte offen",
+    "updated": "Aktualisiert {{time}} · {{source}}",
+    "snapshot": "Momentaufnahme, nicht live",
+    "snowLayer": "Schnee im Gelände",
+    "mode": {
+      "off": "Aus",
+      "depth": "Schneehöhe",
+      "avalanche": "Lawinengefahr"
+    },
+    "fresh": "Neuschnee (24 h)",
+    "noBpa": "Derzeit ist kein Lawinenlagebericht verfügbar.",
+    "approx": "Näherung: wenige gemeldete und modellierte Werte, nach Höhe und Exposition verteilt.",
+    "radar": "Niederschlagsradar (letzte 2 h)",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "radarFrames": "{{count}} Bilder",
+    "rose": "Lawinengefahr nach Exposition",
+    "bpa": "Lawinengefahr: {{level}}/5 (europäische Skala)",
+    "error": "Einige Live-Daten konnten nicht geladen werden.",
+    "card": {
+      "open": "Lifte {{lifts}}/{{liftsTotal}} · Pisten {{runs}}/{{runsTotal}}",
+      "snow": "Schnee Tal–Berg",
+      "quality": "Qualität",
+      "temp": "Temp. Berg / Tal",
+      "wind": "Wind",
+      "fresh": "Neu 24 h",
+      "bpa": "Lawinen",
+      "updated": "Aktualisiert {{time}}"
+    },
+    "quality": {
+      "powder": "Pulver",
+      "spring": "Firn",
+      "hard": "Hart",
+      "wet": "Nass"
+    }
   }
 }
