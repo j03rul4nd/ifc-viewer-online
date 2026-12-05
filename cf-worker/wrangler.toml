@@ -30,6 +30,11 @@ FEEDBACK_ADMIN_IDS = "user_3LmQIZhfjNlCn5seaan6KVrLAnX"
 BOOKING_FROM   = "Joel · IFC Viewer Online <hola@ifcvieweronline.eu>"
 BOOKING_NOTIFY = "privacy@ifcvieweronline.eu"
 
+# Lead follow-up mail (one confirmation per email per interest). Remove LEAD_MAIL_LIVE to stop.
+LEAD_MAIL_LIVE      = "true"
+LEAD_MAIL_FROM      = "Joel · IFC Viewer Online <hola@ifcvieweronline.eu>"
+LEAD_MAIL_DAILY_CAP = "50"
+
 # ── Rate limiting (Workers Rate Limiting API) ───────────────────────────────────
 # Per-IP token buckets. `period` must be 10 or 60 (seconds). `namespace_id` is any
 # integer unique to this Worker. Requires a recent Wrangler. If these bindings are
