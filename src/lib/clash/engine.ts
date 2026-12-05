@@ -10,6 +10,7 @@
 //                            reach the tolerance (so 1 mm brushes are dropped);
 //                clearance → closest distance below the tolerance.
 
+import { DUPLICATE_TEST } from './quality'
 import { buildBvh, bvhDistance, bvhIntersect, pointInside, type ItemBvh, type V3 } from './geometry'
 
 export type ClashKind = 'hard' | 'clearance'
@@ -35,6 +36,10 @@ export interface EngineInput {
   modelIndex: Uint16Array | number[]
   /** Assembly group per element (-1 = none): pairs in one group are never tested. */
   group?: Int32Array | number[]
+  /** Class id per element: enables the duplicate-element pass. */
+  classIndex?: Int32Array | number[]
+  /** Elements to scan for duplicates (any discipline). */
+  duplicates?: ArrayLike<number>
   tests: EngineTest[]
 }
 
@@ -69,48 +74,118 @@ export function elementBoxes(positions: Float32Array, offsets: ArrayLike<number>
   return out
 }
 
-/** Candidate pairs whose boxes come within `grow` of each other (sort-and-sweep). */
-export function broadPhase(boxes: Float32Array, a: ArrayLike<number>, b: ArrayLike<number>, grow: number): Array<[number, number]> {
-  // Sweep along the axis the elements spread over most.
-  const all = new Set<number>([...Array.from(a), ...Array.from(b)])
-  let axis = 0, best = -1
-  for (let k = 0; k < 3; k++) {
-    let lo = Infinity, hi = -Infinity
-    for (const i of all) { if (boxes[i * 6] > boxes[i * 6 + 3]) continue; lo = Math.min(lo, boxes[i * 6 + k]); hi = Math.max(hi, boxes[i * 6 + 3 + k]) }
-    if (hi - lo > best) { best = hi - lo; axis = k }
+/**
+ * Static box tree over element boxes (median split on the widest axis).
+ * Leaves hold up to 4 elements. Built once per side, queried per element.
+ */
+export interface BoxTree { nodes: Float32Array; meta: Int32Array; items: Int32Array }
+
+export function buildBoxTree(boxes: Float32Array, items: number[]): BoxTree {
+  const ids = Int32Array.from(items.filter((i) => boxes[i * 6] <= boxes[i * 6 + 3]))
+  const nodes: number[] = []
+  const meta: number[] = [] // per node: left child (or -1 leaf), right child / start, count
+  const build = (lo: number, hi: number): number => {
+    const id = meta.length / 3
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity
+    for (let k = lo; k < hi; k++) {
+      const b = ids[k] * 6
+      x0 = Math.min(x0, boxes[b]); y0 = Math.min(y0, boxes[b + 1]); z0 = Math.min(z0, boxes[b + 2])
+      x1 = Math.max(x1, boxes[b + 3]); y1 = Math.max(y1, boxes[b + 4]); z1 = Math.max(z1, boxes[b + 5])
+    }
+    nodes.push(x0, y0, z0, x1, y1, z1)
+    meta.push(-1, lo, hi - lo)
+    if (hi - lo <= 4) return id
+    const ext = [x1 - x0, y1 - y0, z1 - z0]
+    const axis = ext[0] >= ext[1] && ext[0] >= ext[2] ? 0 : ext[1] >= ext[2] ? 1 : 2
+    const sub = Array.from(ids.subarray(lo, hi)).sort((p, q) => (boxes[p * 6 + axis] + boxes[p * 6 + 3 + axis]) - (boxes[q * 6 + axis] + boxes[q * 6 + 3 + axis]))
+    ids.set(sub, lo)
+    const mid = (lo + hi) >> 1
+    const l = build(lo, mid)
+    const r = build(mid, hi)
+    meta[id * 3] = l; meta[id * 3 + 1] = r
+    return id
   }
-  const inA = new Set(Array.from(a)), inB = new Set(Array.from(b))
-  const ev = [...all].filter((i) => boxes[i * 6] <= boxes[i * 6 + 3]).sort((p, q) => boxes[p * 6 + axis] - boxes[q * 6 + axis])
-  let activeA: number[] = [], activeB: number[] = []
+  if (ids.length) build(0, ids.length)
+  return { nodes: Float32Array.from(nodes), meta: Int32Array.from(meta), items: ids }
+}
+
+/** Elements of the tree whose boxes come within `grow` of box i. */
+export function queryBoxTree(t: BoxTree, boxes: Float32Array, i: number, grow: number, out: number[]): void {
+  if (!t.items.length) return
+  const b = i * 6
+  const stack = [0]
+  while (stack.length) {
+    const n = stack.pop()!
+    const o = n * 6
+    if (t.nodes[o] > boxes[b + 3] + grow || t.nodes[o + 3] < boxes[b] - grow
+      || t.nodes[o + 1] > boxes[b + 4] + grow || t.nodes[o + 4] < boxes[b + 1] - grow
+      || t.nodes[o + 2] > boxes[b + 5] + grow || t.nodes[o + 5] < boxes[b + 2] - grow) continue
+    const left = t.meta[n * 3]
+    if (left >= 0) { stack.push(left, t.meta[n * 3 + 1]); continue }
+    const start = t.meta[n * 3 + 1], count = t.meta[n * 3 + 2]
+    for (let k = start; k < start + count; k++) {
+      const j = t.items[k], c = j * 6
+      if (boxes[c] > boxes[b + 3] + grow || boxes[b] > boxes[c + 3] + grow
+        || boxes[c + 1] > boxes[b + 4] + grow || boxes[b + 1] > boxes[c + 4] + grow
+        || boxes[c + 2] > boxes[b + 5] + grow || boxes[b + 2] > boxes[c + 5] + grow) continue
+      out.push(j)
+    }
+  }
+}
+
+/** Candidate pairs [a, b] whose boxes come within `grow` of each other (BVH over set B). */
+export function broadPhase(boxes: Float32Array, a: ArrayLike<number>, b: ArrayLike<number>, grow: number): Array<[number, number]> {
+  const tree = buildBoxTree(boxes, Array.from(b))
+  const inB = new Set(Array.from(b))
+  const n = boxes.length / 6
   const seen = new Set<number>()
   const out: Array<[number, number]> = []
-  const overlaps = (i: number, j: number) => {
-    for (let k = 0; k < 3; k++) {
-      if (boxes[i * 6 + k] > boxes[j * 6 + 3 + k] + grow || boxes[j * 6 + k] > boxes[i * 6 + 3 + k] + grow) return false
+  const hits: number[] = []
+  for (const i of Array.from(a)) {
+    if (boxes[i * 6] > boxes[i * 6 + 3]) continue
+    hits.length = 0
+    queryBoxTree(tree, boxes, i, grow, hits)
+    for (const j of hits) {
+      if (j === i) continue
+      // An element in both sets meets its partner twice: keep the first.
+      if (inB.has(i)) {
+        const key = Math.min(i, j) * n + Math.max(i, j)
+        if (seen.has(key)) continue
+        seen.add(key)
+      }
+      out.push([i, j])
     }
-    return true
   }
-  const n = boxes.length / 6
-  const push = (x: number, y: number) => {
-    if (x === y) return
-    const lo = Math.min(x, y), hi = Math.max(x, y)
-    const key = lo * n + hi
-    if (seen.has(key)) return
-    seen.add(key)
-    out.push(inA.has(x) && inB.has(y) ? [x, y] : [y, x])
-  }
-  let sinceCompact = 0
-  for (const i of ev) {
-    const start = boxes[i * 6 + axis]
-    if (++sinceCompact > 256) {
-      activeA = activeA.filter((j) => boxes[j * 6 + 3 + axis] + grow >= start)
-      activeB = activeB.filter((j) => boxes[j * 6 + 3 + axis] + grow >= start)
-      sinceCompact = 0
+  return out
+}
+
+/**
+ * Duplicate elements: same class, boxes equal within `tol` on every side and
+ * about the same triangle count (a copy pasted twice, a wall exported by two
+ * trades). Hashing the rounded min corner keeps it linear.
+ */
+export function findDuplicates(boxes: Float32Array, offsets: ArrayLike<number>, classIndex: ArrayLike<number>, candidates: ArrayLike<number>, tol = 0.01): Array<[number, number]> {
+  const cell = Math.max(tol * 4, 0.02)
+  const grid = new Map<string, number[]>()
+  const out: Array<[number, number]> = []
+  for (const i of Array.from(candidates)) {
+    const o = i * 6
+    if (boxes[o] > boxes[o + 3]) continue
+    const kx = Math.round(boxes[o] / cell), ky = Math.round(boxes[o + 1] / cell), kz = Math.round(boxes[o + 2] / cell)
+    const tris = (offsets[i + 1] - offsets[i]) / 9
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      for (const j of grid.get(`${classIndex[i]}:${kx + dx},${ky + dy},${kz + dz}`) ?? []) {
+        let same = true
+        for (let k = 0; k < 6 && same; k++) if (Math.abs(boxes[o + k] - boxes[j * 6 + k]) > tol) same = false
+        if (!same) continue
+        const tj = (offsets[j + 1] - offsets[j]) / 9
+        if (Math.abs(tris - tj) > Math.max(2, 0.1 * Math.max(tris, tj))) continue
+        out.push([j, i])
+      }
     }
-    if (inA.has(i)) for (const j of activeB) if (boxes[j * 6 + 3 + axis] + grow >= start && overlaps(i, j)) push(i, j)
-    if (inB.has(i)) for (const j of activeA) if (boxes[j * 6 + 3 + axis] + grow >= start && overlaps(i, j)) push(j, i)
-    if (inA.has(i)) activeA.push(i)
-    if (inB.has(i)) activeB.push(i)
+    const key = `${classIndex[i]}:${kx},${ky},${kz}`
+    const l = grid.get(key)
+    if (l) l.push(i); else grid.set(key, [i])
   }
   return out
 }
@@ -142,6 +217,14 @@ export function runClashTests(input: EngineInput, onProgress?: (p: EngineProgres
     return t
   }
   const out: EngineClash[] = []
+  if (input.classIndex && input.duplicates && input.duplicates.length) {
+    const dups = findDuplicates(boxes, offsets, input.classIndex, input.duplicates)
+    for (const [i, j] of dups) {
+      const b = i * 6
+      out.push({ test: DUPLICATE_TEST, a: i, b: j, kind: 'hard', distance: 0, depth: Math.min(boxes[b + 3] - boxes[b], boxes[b + 4] - boxes[b + 1], boxes[b + 5] - boxes[b + 2]), point: [(boxes[b] + boxes[b + 3]) / 2, (boxes[b + 1] + boxes[b + 4]) / 2, (boxes[b + 2] + boxes[b + 5]) / 2] })
+    }
+    onProgress?.({ test: DUPLICATE_TEST, done: 1, total: 1 })
+  }
   for (const test of input.tests) {
     const tol = Math.max(0, test.tolerance)
     const pairs = broadPhase(boxes, test.a, test.b, test.kind === 'clearance' ? tol : 0)

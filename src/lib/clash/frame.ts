@@ -53,3 +53,37 @@ export function clashShot(point: P, a: Box3Like | null, b: Box3Like | null): Cla
   const up = Math.sin(Math.PI / 6), flat = Math.cos(Math.PI / 6)
   return { target, position: { x: point[0] + hx * flat * dist, y: point[1] + up * dist, z: point[2] + hz * flat * dist } }
 }
+
+export interface BoxCut { point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }
+
+/**
+ * A section box around the clash: six half-spaces in scene axes, each keeping
+ * the inside (normal points in), padded so both elements read in context.
+ * Same shape as the section system's cuts and BCF's clipping planes.
+ */
+export function sectionBoxCuts(b: Box3Like, pad = 0.6): BoxCut[] {
+  const lo = { x: b.min.x - pad, y: b.min.y - pad, z: b.min.z - pad }
+  const hi = { x: b.max.x + pad, y: b.max.y + pad, z: b.max.z + pad }
+  return [
+    { point: { x: lo.x, y: b.min.y, z: b.min.z }, normal: { x: 1, y: 0, z: 0 } },
+    { point: { x: hi.x, y: b.min.y, z: b.min.z }, normal: { x: -1, y: 0, z: 0 } },
+    { point: { x: b.min.x, y: lo.y, z: b.min.z }, normal: { x: 0, y: 1, z: 0 } },
+    { point: { x: b.min.x, y: hi.y, z: b.min.z }, normal: { x: 0, y: -1, z: 0 } },
+    { point: { x: b.min.x, y: b.min.y, z: lo.z }, normal: { x: 0, y: 0, z: 1 } },
+    { point: { x: b.min.x, y: b.min.y, z: hi.z }, normal: { x: 0, y: 0, z: -1 } },
+  ]
+}
+
+/** The box both elements fill, or a cube around the clash point when a box is missing. */
+export function pairBox(point: P, a: Box3Like | null, b: Box3Like | null, fallback = 1): Box3Like {
+  const boxes = [a, b].filter((x): x is Box3Like => !!x && isFinite(x.min.x) && x.max.x >= x.min.x)
+  if (!boxes.length) return { min: { x: point[0] - fallback, y: point[1] - fallback, z: point[2] - fallback }, max: { x: point[0] + fallback, y: point[1] + fallback, z: point[2] + fallback } }
+  // A slab or facade would make the box the whole floor: clamp each side to
+  // a few metres around the clash point.
+  const R = 3
+  const min = { x: Infinity, y: Infinity, z: Infinity }, max = { x: -Infinity, y: -Infinity, z: -Infinity }
+  for (const bx of boxes) for (const k of ['x', 'y', 'z'] as const) { min[k] = Math.min(min[k], bx.min[k]); max[k] = Math.max(max[k], bx.max[k]) }
+  const c = { x: point[0], y: point[1], z: point[2] }
+  for (const k of ['x', 'y', 'z'] as const) { min[k] = Math.max(min[k], c[k] - R); max[k] = Math.min(max[k], c[k] + R) }
+  return { min, max }
+}

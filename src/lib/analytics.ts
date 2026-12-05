@@ -668,7 +668,22 @@ export function trackClashRun(props: { pairs: number; elements: number; clashes:
   track('clash_run', { pairs: props.pairs, elements: props.elements, clashes: props.clashes, ms: Math.round(props.ms) })
 }
 
-export function trackClashExported(props: { format: 'bcf' | 'csv' | 'report' }): void {
+export type ClashGateSurface = 'panel_list' | 'panel_export' | 'federation_summary'
+
+/** A free run of clash detection: the counts are real, the list is a preview. */
+export function trackClashPreviewRun(props: { surface: 'panel' | 'federation_summary'; issues: number; clashes: number; ms: number }): void {
+  track('clash_preview_run', { surface: props.surface, issues: props.issues, clashes: props.clashes, ms: Math.round(props.ms) })
+}
+
+export function trackClashGateShown(props: { surface: ClashGateSurface; hidden: number }): void {
+  track('clash_gate_shown', { surface: props.surface, hidden: props.hidden })
+}
+
+export function trackClashLead(props: { surface: ClashGateSurface }): void {
+  track('clash_lead', { surface: props.surface })
+}
+
+export function trackClashExported(props: { format: 'bcf' | 'bcf3' | 'csv' | 'report' }): void {
   track('clash_exported', { format: props.format })
 }
 

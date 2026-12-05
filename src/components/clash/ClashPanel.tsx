@@ -30,13 +30,15 @@ import { applySuppression, parseRuleList, type SuppressRule } from '../../lib/cl
 import { estimateCost, sortByCost, totalCost } from '../../lib/clash/cost'
 import { TEMPLATE_IDS, templateMatrix, type TemplateId } from '../../lib/clash/templates'
 import { trendPoint, trendPolyline } from '../../lib/clash/trend'
-import { clashShot } from '../../lib/clash/frame'
+import { clashShot, pairBox, sectionBoxCuts } from '../../lib/clash/frame'
+import { applyIgnore, DEFAULT_IGNORE, DUPLICATE_TEST, FREE_PREVIEW_ISSUES, shortId, type IgnoreOptions } from '../../lib/clash/quality'
+import ClashGate from './ClashGate'
 import { cloudSync, isClashCloudEnabled, localSync, projectKey } from '../../lib/clash/sync'
 import { getPaidToken, paidApi, paidApiBase } from '../../lib/cloud/paid-client'
 import { usePaidDataSource } from '../../hooks/usePaidQuery'
 import { downloadBcfBlob } from '../../lib/bcf'
 import { clashesToCsv, clashPairs } from '../../lib/federation-deep-session'
-import { trackClashExported, trackClashRun } from '../../lib/analytics'
+import { trackClashExported, trackClashPreviewRun, trackClashRun } from '../../lib/analytics'
 import * as THREE from 'three'
 
 interface Props { viewerApiRef: React.MutableRefObject<ViewerAPI | null> }
@@ -60,9 +62,11 @@ export default function ClashPanel({ viewerApiRef }: Props) {
   const setOpen = useClashStore((s) => s.setOpen)
   const pro = useFeatureAccess('clash_detection').state === 'available'
   const team = useFeatureAccess('clash_coordination').state === 'available'
+  // Unmounted by the toolbar toggle as well as by ×: never leave the scene ghosted or boxed.
+  useEffect(() => () => clearFocus(viewerApiRef.current), [viewerApiRef])
   const close = useCallback(() => {
     setOpen(false)
-    try { viewerApiRef.current?.isolateElements([], false) } catch { /* viewer gone */ }
+    clearFocus(viewerApiRef.current)
   }, [setOpen, viewerApiRef])
 
   return (
@@ -72,23 +76,14 @@ export default function ClashPanel({ viewerApiRef }: Props) {
           <div className="text-[12.5px] font-semibold text-[var(--text)] flex items-center gap-1.5">
             {t('title')}
             <span className="text-[9.5px] font-mono uppercase tracking-[0.08em] px-1.5 py-[1px] rounded border border-[var(--border)] text-[var(--text-dim)]">{team ? 'Team' : 'Pro'}</span>
+            {!pro && <span className="text-[9.5px] font-mono uppercase tracking-[0.08em] text-[var(--text-faint)]" data-testid="clash-preview-badge">preview</span>}
           </div>
           <div className="text-[10.5px] text-[var(--text-dim)] leading-snug">{t('subtitle')}</div>
         </div>
         <button type="button" onClick={close} aria-label={t('close')} className="text-[var(--text-dim)] hover:text-[var(--text)] text-[16px] leading-none px-1 max-md:hidden">×</button>
       </div>
-      {pro ? <ClashWorkspace viewerApiRef={viewerApiRef} team={team} t={t} lang={lang} /> : <Upsell t={t} />}
+      <ClashWorkspace viewerApiRef={viewerApiRef} pro={pro} team={team} t={t} lang={lang} />
     </ViewportPanel>
-  )
-}
-
-function Upsell({ t }: { t: T }) {
-  return (
-    <div className="p-3 space-y-2.5">
-      <div className="text-[12px] font-semibold text-[var(--text)]">{t('upsellTitle')}</div>
-      <p className="text-[11.5px] leading-relaxed text-[var(--text-dim)]">{t('upsellBody')}</p>
-      <a href="/pricing/" className={`${btnPrimary} inline-flex items-center`}>{t('upsellCta')}</a>
-    </div>
   )
 }
 
@@ -100,7 +95,7 @@ const settle = (ms: number) => new Promise<void>((r) => setTimeout(() => {
   requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(done); r() }))
 }, ms))
 
-function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['viewerApiRef']; team: boolean; t: T; lang: string }) {
+function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Props['viewerApiRef']; pro: boolean; team: boolean; t: T; lang: string }) {
   const sceneModels = useSceneStore((s) => s.models)
   const disciplineById = useFederationStore((s) => s.disciplineById)
   const matrix = useClashStore((s) => s.matrix)
@@ -148,9 +143,16 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
   const [shotProgress, setShotProgress] = useState<{ done: number; total: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
-  const testName = useCallback((id: string) => matrix?.tests.find((x) => x.id === id)?.name ?? id, [matrix])
+  const [ign, setIgn] = useState<IgnoreOptions>(DEFAULT_IGNORE)
+  const [dups, setDups] = useState(true)
+  const [gate, setGate] = useState(false)
+  const [view, setViewState] = useState<FocusView>(focusView)
+  const setView = (v: FocusView) => { focusView = v; setViewState(v) }
+  const testName = useCallback((id: string) => (id === DUPLICATE_TEST ? t('duplicate') : matrix?.tests.find((x) => x.id === id)?.name ?? id), [matrix, t])
 
-  const { shown, suppressed } = useMemo(() => applySuppression(results, rules), [results, rules])
+  const { shown: afterRules, suppressed } = useMemo(() => applySuppression(results, rules), [results, rules])
+  const { kept: shown, ignored } = useMemo(() => applyIgnore(afterRules, ign), [afterRules, ign])
+  const ignoredN = ignored.same_system + ignored.insulation + ignored.opening + ignored.duplicate_of_self
 
   const run = useCallback(async () => {
     const viewer = viewerApiRef.current
@@ -168,14 +170,15 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
         return [{ id: m.id, fileName: m.fileName, discipline: m.discipline, fragments, matrixWorld: obj ? obj.matrixWorld.clone() as THREE.Matrix4 : null, tree: trees[m.id] ?? [] }]
       })
       setProgress({ phase: 'collect', done: 0, total: 1 })
-      const out = await runMatrix(collect, matrix, setProgress, ac.signal)
+      const out = await runMatrix(collect, matrix, setProgress, ac.signal, { duplicates: dups })
       const st = useClashStore.getState()
       const prev = st.records
       const now = new Date().toISOString()
       const next = reconcile(prev, out.results, out.ranTests, now, (r) => clashTitle(r), testName)
       const resolvedSince = Object.keys(next).filter((k) => next[k].status === 'resolved' && prev[k] && prev[k].status !== 'resolved').length
       setRun(out.results, next, { elements: out.elements, triangles: out.triangles, ms: out.collectMs + out.testMs, collectMs: out.collectMs, at: now, resolvedSince })
-      trackClashRun({ pairs: clashPairs(out.results), elements: out.elements, clashes: out.results.length, ms: out.collectMs + out.testMs })
+      if (pro) trackClashRun({ pairs: clashPairs(out.results), elements: out.elements, clashes: out.results.length, ms: out.collectMs + out.testMs })
+      else trackClashPreviewRun({ surface: 'panel', issues: groupClashes(applyIgnore(out.results, ign).kept, 'issue').length, clashes: out.results.length, ms: out.collectMs + out.testMs })
       const sup = applySuppression(out.results, st.rules)
       st.addTrend(trendPoint(now, collect.map((c) => c.fileName), sup.shown, next, sup.suppressed))
     } catch (err) {
@@ -184,25 +187,44 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
       setProgress(null)
       abortRef.current = null
     }
-  }, [viewerApiRef, matrix, models, setRun, testName])
+  }, [viewerApiRef, matrix, models, setRun, testName, dups, pro, ign])
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
   const visible = useMemo(() => shown.filter((r) => statusFilter === 'all' || (records[r.key]?.status ?? 'new') === statusFilter), [shown, records, statusFilter])
-  const groups = useMemo(() => (sortBy === 'cost' ? [{ key: 'cost', label: '', clashes: sortByCost(visible) }] : groupClashes(visible, groupBy, testName)), [visible, groupBy, sortBy, testName])
+  const allGroups = useMemo(() => (!pro ? groupClashes(visible, 'issue') : sortBy === 'cost' ? [{ key: 'cost', label: '', clashes: sortByCost(visible) }] : groupClashes(visible, groupBy, testName)), [visible, groupBy, sortBy, testName, pro])
+  const issueCount = useMemo(() => (!pro || groupBy === 'issue' ? allGroups.length : groupClashes(visible, 'issue').length), [allGroups, visible, groupBy, pro])
+  // Free preview: the first issues in full, every count real, the rest behind the card.
+  const groups = useMemo(() => (pro ? allGroups : allGroups.slice(0, FREE_PREVIEW_ISSUES)), [allGroups, pro])
+  const hiddenIssues = pro ? 0 : Math.max(0, allGroups.length - groups.length)
+  const flatList = useMemo(() => groups.flatMap((g) => g.clashes), [groups])
+  const onKey = (e: React.KeyboardEvent) => {
+    if ((e.target as HTMLElement).closest('input,textarea,select')) return
+    const st = useClashStore.getState()
+    const i = flatList.findIndex((r) => r.key === st.selectedKey)
+    const go = (j: number) => { const r = flatList[Math.max(0, Math.min(flatList.length - 1, j))]; if (!r) return; st.select(r.key); void focusClash(viewerApiRef.current, r) }
+    if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); go(i + 1) }
+    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); go(i - 1) }
+    else if (e.key === 'Escape' && st.selectedKey) { st.select(null); clearFocus(viewerApiRef.current) }
+    else if (pro && st.selectedKey && (e.key === 'a' || e.key === 'A')) st.updateRecord(st.selectedKey, { status: 'approved' })
+    else if (pro && st.selectedKey && (e.key === 'r' || e.key === 'R')) st.updateRecord(st.selectedKey, { status: 'resolved' })
+  }
   const elementGroups = useMemo(() => (sortBy === 'cost' ? groupClashes(visible, 'element').length : 0), [visible, sortBy])
   const counts = useMemo(() => statusCounts(records, shown.map((r) => r.key)), [records, shown])
   const cost = useMemo(() => totalCost(visible.filter((r) => { const s = records[r.key]?.status ?? 'new'; return s === 'new' || s === 'active' })), [visible, records])
   const selected = useMemo(() => (selectedKey ? results.find((r) => r.key === selectedKey) ?? null : null), [selectedKey, results])
   const eur = (n: number) => n.toLocaleString(lang.slice(0, 2))
 
-  const exportBcf = () => {
-    const topics = clashesToBcfTopics(visible, records, testName)
-    downloadBcfBlob(topics, `clashes-${new Date().toISOString().slice(0, 10)}.bcfzip`, '2.1')
-    trackClashExported({ format: 'bcf' })
+  const exportBcf = (version: '2.1' | '3.0') => {
+    if (!pro) { setGate(true); return }
+    const boxes = Object.fromEntries(visible.map((r) => [r.key, pairBox(r.point, null, null, 1)]))
+    const topics = clashesToBcfTopics(visible, records, testName, undefined, boxes)
+    downloadBcfBlob(topics, `clashes-${new Date().toISOString().slice(0, 10)}${version === '3.0' ? '-bcf3' : ''}.bcfzip`, version)
+    trackClashExported({ format: version === '3.0' ? 'bcf3' : 'bcf' })
   }
 
   const exportCsv = () => {
+    if (!pro) { setGate(true); return }
     const csv = clashesToCsv(visible, records, testName)
     const a = document.createElement('a')
     // BOM first so spreadsheet apps read the file as UTF-8.
@@ -214,6 +236,7 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
   }
 
   const openReport = async (withShots: boolean) => {
+    if (!pro) { setGate(true); return }
     // Pictures first, window after: a new tab takes focus, and a tab in the
     // background stops drawing, so every picture would be the same frame.
     const shots: Record<string, string> = {}
@@ -224,12 +247,12 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
       const cam = viewer.getCameraViewpoint?.() ?? null
       setShotProgress({ done: 0, total: top.length })
       for (const [i, r] of top.entries()) {
-        await focusClash(viewer, r, false)
+        await focusClash(viewer, r, false, false)
         await settle(450)
         try { const img = viewer.takeSnapshot(0.6); if (img) shots[r.key] = await toJpeg(img) } catch { /* no image for this one */ }
         setShotProgress({ done: i + 1, total: top.length })
       }
-      try { viewer.isolateElements([], false); if (cam) viewer.setCameraLookAt(cam.position, cam.target, false) } catch { /* fine */ }
+      try { clearFocus(viewer); if (cam) viewer.setCameraLookAt(cam.position, cam.target, false) } catch { /* fine */ }
       setShotProgress(null)
     }
     trackClashExported({ format: 'report' })
@@ -253,7 +276,7 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
   const pct = progress && progress.total ? Math.round((progress.done / progress.total) * 100) : 0
   const busy = !!progress || !!shotProgress
   return (
-    <div className="flex flex-col min-h-0 flex-1">
+    <div className="flex flex-col min-h-0 flex-1 outline-none" tabIndex={-1} onKeyDown={onKey} data-testid="clash-workspace">
       <div className="shrink-0 px-3 py-2 border-b border-[var(--border)] space-y-2">
         <div className="flex items-center gap-1.5 flex-wrap">
           {busy ? (
@@ -272,9 +295,10 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
               <button type="button" className={btnPrimary} onClick={run} disabled={!matrix?.tests.some((x) => x.enabled)} data-testid="clash-run">{t('run')}</button>
               <button type="button" className={btn} onClick={() => setPanel((p) => (p === 'matrix' ? 'none' : 'matrix'))} aria-expanded={panel === 'matrix'}>{t('matrix')} ({matrix?.tests.filter((x) => x.enabled).length ?? 0})</button>
               <button type="button" className={btn} onClick={() => setPanel((p) => (p === 'rules' ? 'none' : 'rules'))} aria-expanded={panel === 'rules'} data-testid="clash-rules-toggle">{t('rules')} ({rules.filter((r) => r.enabled).length})</button>
-              {results.length > 0 && <button type="button" className={btn} onClick={exportBcf} title={t('exportBcfHint')}>{t('exportBcf')}</button>}
+              {results.length > 0 && <button type="button" className={btn} onClick={() => exportBcf('2.1')} title={t('exportBcfHint')} data-testid="clash-bcf">{t('exportBcf')}</button>}
+              {results.length > 0 && <button type="button" className={btn} onClick={() => exportBcf('3.0')} title={t('exportBcfHint')}>{t('exportBcf3')}</button>}
               {results.length > 0 && <button type="button" className={btn} onClick={exportCsv} data-testid="clash-csv">{t('exportCsv')}</button>}
-              {results.length > 0 && team && <button type="button" className={btn} onClick={() => void openReport(true)} data-testid="clash-report">{t('reportShots')}</button>}
+              {results.length > 0 && <button type="button" className={btn} onClick={() => void openReport(true)} data-testid="clash-report">{t('exportReport')}</button>}
             </>
           )}
         </div>
@@ -282,8 +306,10 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
         {lastRun && !busy && (
           <div className="text-[10.5px] text-[var(--text-dim)] space-y-0.5">
             <div>
-              {t('summary', { n: shown.length, groups: sortBy === 'cost' ? elementGroups : groups.length, el: lastRun.elements.toLocaleString(lang), s: (lastRun.ms / 1000).toFixed(1) })}
+              {t('summary', { n: shown.length, groups: sortBy === 'cost' && pro ? elementGroups : allGroups.length, el: lastRun.elements.toLocaleString(lang), s: (lastRun.ms / 1000).toFixed(1) })}
+              {' · '}<span data-testid="clash-issue-count">{t('issuesSummary', { n: issueCount, c: shown.length })}</span>
               {suppressed > 0 && <> · {t('suppressed', { n: suppressed })}</>}
+              {ignoredN > 0 && <> · {t('ignoredN', { n: ignoredN })}</>}
               {lastRun.resolvedSince > 0 && <> · {t('resolvedSince', { n: lastRun.resolvedSince })}</>}
             </div>
             {cost > 0 && <div title={t('costHint')}>{t('costTotal', { eur: eur(cost) })} <span className="text-[var(--text-faint)]">({t('estimate')})</span></div>}
@@ -295,6 +321,14 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
 
       {panel === 'matrix' && matrix && (
         <MatrixEditor matrix={matrix} onChange={setMatrix} disciplines={disciplines} fileNames={models.map((m) => m.fileName)} categories={categories} t={t} onError={setError} />
+      )}
+      {panel === 'rules' && (
+        <div className="shrink-0 px-3 pt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-[var(--text-dim)]" data-testid="clash-ignore">
+          {(['sameSystem', 'insulation', 'openings'] as const).map((k) => (
+            <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={ign[k]} onChange={(e) => setIgn({ ...ign, [k]: e.target.checked })} />{t(k === 'sameSystem' ? 'ign_same_system' : k === 'insulation' ? 'ign_insulation' : 'ign_opening')}</label>
+          ))}
+          <label className="flex items-center gap-1"><input type="checkbox" checked={dups} onChange={(e) => setDups(e.target.checked)} />{t('ign_duplicates')}</label>
+        </div>
       )}
       {panel === 'rules' && <RulesEditor rules={rules} onChange={setRules} categories={categories} t={t} />}
 
@@ -309,18 +343,23 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
             ))}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <label className="flex items-center gap-1.5 text-[10.5px] text-[var(--text-dim)]">
+            {pro && <label className="flex items-center gap-1.5 text-[10.5px] text-[var(--text-dim)]">
               {t('sortBy')}
               <select className={input} value={sortBy} onChange={(e) => setSortBy(e.target.value as 'group' | 'cost')} data-testid="clash-sort">
                 <option value="group">{t('sort_group')}</option>
                 <option value="cost">{t('sort_cost')}</option>
               </select>
-            </label>
-            {sortBy === 'group' && (
+            </label>}
+            <div className="flex items-center gap-1 ml-auto" role="group">
+              <button type="button" className={chip(view.mode === 'ghost')} onClick={() => setView({ ...view, mode: 'ghost' })} aria-pressed={view.mode === 'ghost'}>{t('ghost')}</button>
+              <button type="button" className={chip(view.mode === 'isolate')} onClick={() => setView({ ...view, mode: 'isolate' })} aria-pressed={view.mode === 'isolate'}>{t('isolateMode')}</button>
+              <button type="button" className={chip(view.box)} onClick={() => { const v = { ...view, box: !view.box }; setView(v); if (!v.box) clearBox(viewerApiRef.current); else if (selected) void focusClash(viewerApiRef.current, selected) }} aria-pressed={view.box} data-testid="clash-box">{t('sectionBox')}</button>
+            </div>
+            {pro && sortBy === 'group' && (
               <label className="flex items-center gap-1.5 text-[10.5px] text-[var(--text-dim)]">
                 {t('groupBy')}
                 <select className={input} value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)}>
-                  {(['element', 'storey', 'system', 'test', 'none'] as const).map((g) => <option key={g} value={g}>{t(`by_${g}`)}</option>)}
+                  {(['issue', 'element', 'storey', 'system', 'test', 'none'] as const).map((g) => <option key={g} value={g}>{t(`by_${g}`)}</option>)}
                 </select>
               </label>
             )}
@@ -330,8 +369,11 @@ function ClashWorkspace({ viewerApiRef, team, t, lang }: { viewerApiRef: Props['
 
       {!lastRun && !progress && <div className="p-3 text-[11.5px] text-[var(--text-dim)]">{t('notRun')}</div>}
       {lastRun && !shown.length && <div className="p-3 text-[11.5px] text-[var(--text-dim)]">{t('noClashes')}</div>}
-      <VirtualList groups={groups} flat={sortBy === 'cost' || groupBy === 'none'} viewerApiRef={viewerApiRef} t={t} testName={testName} lang={lang} />
-      {selected && <Detail r={selected} viewerApiRef={viewerApiRef} team={team} t={t} lang={lang} />}
+      {!pro && lastRun && hiddenIssues > 0 && <div className="shrink-0 px-3 py-1.5 text-[10.5px] text-[var(--text-dim)] border-b border-[var(--border)]" data-testid="clash-preview-note">{t('previewNote', { n: groups.length, total: allGroups.length })}</div>}
+      <VirtualList groups={groups} flat={pro && (sortBy === 'cost' || groupBy === 'none')} viewerApiRef={viewerApiRef} t={t} testName={testName} lang={lang} />
+      {!pro && lastRun && (hiddenIssues > 0 || gate) && <div className="shrink-0 px-3 py-2 border-t border-[var(--border)]"><ClashGate surface={gate ? 'panel_export' : 'panel_list'} hidden={hiddenIssues} t={t} /></div>}
+      {selected && <Detail r={selected} viewerApiRef={viewerApiRef} pro={pro} team={team} t={t} lang={lang} />}
+      {lastRun && flatList.length > 0 && <div className="shrink-0 px-3 py-1 text-[9.5px] text-[var(--text-faint)] max-md:hidden">{t('keysHint')}</div>}
     </div>
   )
 }
@@ -354,7 +396,7 @@ function TrendChart({ points, t }: { points: ReturnType<typeof trendPoint>[]; t:
   )
 }
 
-type Row = { kind: 'head'; key: string; label: string; n: number } | { kind: 'clash'; r: ClashResult }
+type Row = { kind: 'head'; key: string; label: string; n: number; keys: string[] } | { kind: 'clash'; r: ClashResult }
 
 /** Only the rows on screen are rendered; heights are fixed so scrolling is arithmetic. */
 function VirtualList({ groups, flat, viewerApiRef, t, testName, lang }: {
@@ -374,7 +416,7 @@ function VirtualList({ groups, flat, viewerApiRef, t, testName, lang }: {
   const rows = useMemo(() => {
     const out: Row[] = []
     for (const g of groups) {
-      if (!flat) out.push({ kind: 'head', key: g.key, label: g.label, n: g.clashes.length })
+      if (!flat) out.push({ kind: 'head', key: g.key, label: g.label, n: g.clashes.length, keys: g.clashes.slice(0, 8).map((r) => r.key) })
       if (flat || openGroups.has(g.key)) for (const r of g.clashes) out.push({ kind: 'clash', r })
     }
     return out
@@ -402,6 +444,7 @@ function VirtualList({ groups, flat, viewerApiRef, t, testName, lang }: {
               <button key={`h:${row.key}`} type="button" style={style} onClick={() => toggle(row.key)} aria-expanded={openGroups.has(row.key)}
                 className="flex items-center gap-2 px-3 text-left border-b border-[var(--border)] hover:bg-[var(--surface-2)]">
                 <span className="text-[10px] text-[var(--text-faint)] w-2">{openGroups.has(row.key) ? '▾' : '▸'}</span>
+                <HeadThumb keys={row.keys} />
                 <span className="flex-1 min-w-0 truncate text-[11.5px] font-medium text-[var(--text)]">{row.label}</span>
                 <span className="text-[10.5px] font-mono text-[var(--text-dim)]">{row.n}</span>
               </button>
@@ -413,10 +456,36 @@ function VirtualList({ groups, flat, viewerApiRef, t, testName, lang }: {
   )
 }
 
-async function focusClash(viewer: ViewerAPI | null, r: ClashResult, animate = true): Promise<void> {
+export interface FocusView { mode: 'ghost' | 'isolate'; box: boolean }
+/** How a clash is shown; module-level so the row, the keys and the detail agree. */
+let focusView: FocusView = { mode: 'ghost', box: false }
+let boxApplied = false
+/** Small pictures of each issue, taken when it is first shown (key → JPEG data URL). */
+const thumbs = new Map<string, string>()
+const thumbListeners = new Set<() => void>()
+function useThumb(key: string): string | undefined {
+  const [, bump] = useState(0)
+  useEffect(() => { const f = () => bump((n) => n + 1); thumbListeners.add(f); return () => { thumbListeners.delete(f) } }, [])
+  return thumbs.get(key)
+}
+
+function clearBox(viewer: ViewerAPI | null): void {
+  if (!boxApplied || !viewer) return
+  try { viewer.getSections().applyPlanes([]) } catch { /* gone */ }
+  boxApplied = false
+}
+
+function clearFocus(viewer: ViewerAPI | null): void {
+  if (!viewer) return
+  try { viewer.isolateElements([], false) } catch { /* viewer gone */ }
+  try { viewer.setIdsHighlights([], false) } catch { /* viewer gone */ }
+  clearBox(viewer)
+}
+
+async function focusClash(viewer: ViewerAPI | null, r: ClashResult, animate = true, shoot = true): Promise<void> {
   if (!viewer) return
   try {
-    // Isolate both with their parts: a curtain wall's glass and mullions are
+    // Both elements with their parts: a curtain wall's glass and mullions are
     // child items, and isolating only the wall would hide them.
     const targets: Array<{ expressId: number; modelId: string }> = []
     for (const e of [r.a, r.b]) {
@@ -425,15 +494,31 @@ async function focusClash(viewer: ViewerAPI | null, r: ClashResult, animate = tr
       const kids = await fm?.getItemsChildren?.([e.localId]).catch(() => [] as number[]) ?? []
       for (const k of kids.slice(0, 2000)) targets.push({ expressId: k, modelId: e.modelId })
     }
-    viewer.isolateElements(targets, true)
+    if (focusView.mode === 'ghost') {
+      // The pair in colour, everything else see-through: context stays readable.
+      viewer.isolateElements([], false)
+      viewer.setIdsHighlights(targets, true, { ghostOpacity: 0.08 })
+    } else {
+      viewer.setIdsHighlights([], false)
+      viewer.isolateElements(targets, true)
+    }
     viewer.selectElement(r.a.localId, r.a.modelId)
     // Frame on the two elements' boxes: across the smaller one, sized on it.
     const [ba, bb] = await Promise.all([
       viewer.getElementsBox([r.a.localId], r.a.modelId).catch(() => null),
       viewer.getElementsBox([r.b.localId], r.b.modelId).catch(() => null),
     ])
+    if (focusView.box) {
+      viewer.getSections().applyPlanes(sectionBoxCuts(pairBox(r.point, ba, bb), 0.4))
+      boxApplied = true
+    } else clearBox(viewer)
     const shot = clashShot(r.point, ba, bb)
     viewer.setCameraLookAt(shot.position, shot.target, animate)
+    if (shoot && !thumbs.has(r.key) && viewer.takeSnapshot) {
+      await settle(animate ? 900 : 300)
+      const img = viewer.takeSnapshot(0.25)
+      if (img) { thumbs.set(r.key, await toJpeg(img, 0.7)); thumbListeners.forEach((f) => f()) }
+    }
   } catch { /* viewer busy: the list still works */ }
 }
 
@@ -455,6 +540,14 @@ function toJpeg(dataUrl: string, quality = 0.82): Promise<string> {
   })
 }
 
+function HeadThumb({ keys }: { keys: string[] }) {
+  useThumb(keys[0] ?? '')
+  const src = keys.map((k) => thumbs.get(k)).find(Boolean)
+  return src
+    ? <img src={src} alt="" className="w-9 h-6 object-cover rounded-[3px] border border-[var(--border)] shrink-0" />
+    : <span className="w-9 h-6 rounded-[3px] border border-dashed border-[var(--border)] shrink-0" aria-hidden />
+}
+
 const ClashRow = React.memo(function ClashRow({ r, style, viewerApiRef, t, testName, lang }: { r: ClashResult; style: React.CSSProperties; viewerApiRef: Props['viewerApiRef']; t: T; testName: (id: string) => string; lang: string }) {
   const status = useClashStore((s) => s.records[r.key]?.status ?? 'new')
   const assignee = useClashStore((s) => s.records[r.key]?.assignee)
@@ -467,7 +560,7 @@ const ClashRow = React.memo(function ClashRow({ r, style, viewerApiRef, t, testN
       onClick={() => { select(selected ? null : r.key); if (!selected) void focusClash(viewerApiRef.current, r) }}>
       <span className="mt-[5px] w-2 h-2 rounded-full shrink-0" style={{ background: STATUS_COLOR[status] }} title={t(`status_${status}`)} />
       <span className="flex-1 min-w-0">
-        <span className="flex gap-2 text-[11.5px] text-[var(--text)]"><span className="truncate flex-1">{clashTitle(r)}</span><span className="font-mono text-[10px] text-[var(--text-dim)] shrink-0" title={t('costHint')}>{t('cost', { eur: estimateCost(r).toLocaleString(lang.slice(0, 2)) })}</span></span>
+        <span className="flex gap-2 text-[11.5px] text-[var(--text)]"><span className="font-mono text-[10px] text-[var(--text-faint)] shrink-0 pt-[1px]">{shortId(r.key)}</span><span className="truncate flex-1">{clashTitle(r)}</span><span className="font-mono text-[10px] text-[var(--text-dim)] shrink-0" title={t('costHint')}>{t('cost', { eur: estimateCost(r).toLocaleString(lang.slice(0, 2)) })}</span></span>
         <span className="block text-[10px] text-[var(--text-dim)] truncate">
           {testName(r.test)} · {r.kind === 'hard' ? t('overlap', { mm }) : t('gap', { mm })}{r.a.storey || r.b.storey ? ` · ${r.a.storey || r.b.storey}` : ''}{assignee ? ` · ${assignee}` : ''}
         </span>
@@ -476,34 +569,44 @@ const ClashRow = React.memo(function ClashRow({ r, style, viewerApiRef, t, testN
   )
 })
 
-function Detail({ r, viewerApiRef, team, t, lang }: { r: ClashResult; viewerApiRef: Props['viewerApiRef']; team: boolean; t: T; lang: string }) {
+function Detail({ r, viewerApiRef, pro, team, t, lang }: { r: ClashResult; viewerApiRef: Props['viewerApiRef']; pro: boolean; team: boolean; t: T; lang: string }) {
   const rec = useClashStore((s) => s.records[r.key])
   const update = useClashStore((s) => s.updateRecord)
   const select = useClashStore((s) => s.select)
+  const thumb = useThumb(r.key)
   const status = rec?.status ?? 'new'
+  const mm = Math.round((r.kind === 'hard' ? r.depth : r.distance) * 1000)
   return (
     <div className="shrink-0 border-t border-[var(--border-strong)] px-3 py-2 space-y-1.5 bg-[var(--surface-1,transparent)]" data-testid="clash-detail">
       <div className="flex items-start gap-2">
-        <div className="flex-1 min-w-0 text-[11.5px] font-medium text-[var(--text)] truncate">{clashTitle(r)}</div>
-        <span className="text-[10px] font-mono text-[var(--text-dim)]" title={t('costHint')}>{t('cost', { eur: estimateCost(r).toLocaleString(lang.slice(0, 2)) })} · {t('estimate')}</span>
+        {thumb && <img src={thumb} alt="" className="w-20 h-12 object-cover rounded-[4px] border border-[var(--border)] shrink-0" data-testid="clash-thumb" />}
+        <div className="flex-1 min-w-0">
+          <div className="text-[11.5px] font-medium text-[var(--text)] truncate"><span className="font-mono text-[10px] text-[var(--text-faint)] mr-1.5">{shortId(r.key)}</span>{clashTitle(r)}</div>
+          <div className="text-[10.5px] text-[var(--text-dim)]" data-testid="clash-depth">
+            {r.kind === 'hard' ? t('penetration', { mm }) : t('distanceMm', { mm })} · {t('cost', { eur: estimateCost(r).toLocaleString(lang.slice(0, 2)) })} <span className="text-[var(--text-faint)]">({t('estimate')})</span>
+          </div>
+        </div>
         <button type="button" className="text-[var(--text-dim)] hover:text-[var(--text)] leading-none" aria-label={t('close')} onClick={() => select(null)}>×</button>
       </div>
       <div className="text-[10px] text-[var(--text-faint)] font-mono break-all">{r.a.category} {r.a.guid ?? ''} · {r.a.fileName}<br />{r.b.category} {r.b.guid ?? ''} · {r.b.fileName}</div>
       <div className="flex gap-1 flex-wrap">
         <button type="button" className={btn} onClick={() => void focusClash(viewerApiRef.current, r)}>{t('focus')}</button>
-        {status !== 'approved' && <button type="button" className={btn} onClick={() => update(r.key, { status: 'approved' })}>{t('approve')}</button>}
-        {status === 'approved' && <button type="button" className={btn} onClick={() => update(r.key, { status: 'active' })}>{t('reopen')}</button>}
+        {pro && (['active', 'resolved', 'approved'] as const).map((s) => (
+          <button key={s} type="button" className={`${btn} ${status === s ? '!border-[var(--border-strong)] bg-[var(--surface-2)]' : ''}`} aria-pressed={status === s} onClick={() => update(r.key, { status: s })} data-testid={`clash-status-${s}`}>
+            <span className="inline-block w-1.5 h-1.5 rounded-full mr-1 align-middle" style={{ background: STATUS_COLOR[s] }} />{s === 'resolved' ? t('resolveBtn') : s === 'approved' ? t('approve') : t('status_active')}
+          </button>
+        ))}
       </div>
+      {pro && <input key={`n${r.key}`} className={`${input} w-full`} placeholder={t('comment')} aria-label={t('comment')} defaultValue={rec?.note ?? ''} onBlur={(e) => update(r.key, { note: e.target.value.trim() || undefined })} data-testid="clash-comment" />}
       {team && <IssueFromClash r={r} t={t} />}
       {team ? (
         <div className="grid grid-cols-2 gap-1.5" key={r.key}>
           <input className={input} placeholder={t('assignee')} aria-label={t('assignee')} defaultValue={rec?.assignee ?? ''} onBlur={(e) => update(r.key, { assignee: e.target.value.trim() || undefined })} />
           <input className={input} type="date" aria-label={t('due')} defaultValue={rec?.due ?? ''} onChange={(e) => update(r.key, { due: e.target.value || undefined })} />
-          <input className={`${input} col-span-2`} placeholder={t('note')} aria-label={t('note')} defaultValue={rec?.note ?? ''} onBlur={(e) => update(r.key, { note: e.target.value.trim() || undefined })} />
         </div>
-      ) : (
+      ) : pro ? (
         <div className="text-[10px] text-[var(--text-faint)]">{t('teamOnly')}</div>
-      )}
+      ) : null}
     </div>
   )
 }
