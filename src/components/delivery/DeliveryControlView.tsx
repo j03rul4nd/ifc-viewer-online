@@ -527,7 +527,7 @@ export default function DeliveryControlView() {
                               {rep?.score
                                 ? <span className="inline-flex items-center gap-1.5" title={t('why.scoreFound', { value: rep.score.value ?? '—', min: rep.score.min })}>
                                     {pill(rep.score.state === 'pass', String(rep.score.value ?? '—'))}
-                                    <span className="text-[11px] text-[var(--text-faint)]">{t('why.min', { min: rep.score.min })}</span>
+                                    <span className="hidden sm:inline text-[11px] text-[var(--text-faint)]">{t('why.min', { min: rep.score.min })}</span>
                                   </span>
                                 : <span className="text-[var(--text-faint)]">—</span>}
                             </span>
