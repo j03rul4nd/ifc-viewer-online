@@ -97,7 +97,9 @@ describe('ski-layer', () => {
       const m = o as unknown as { geometry?: { addEventListener(e: string, f: () => void): void } }
       m.geometry?.addEventListener('dispose', () => disposed.push(o.name))
     })
-    const meshes = built.group.children.length
+    // The 3D lifts / POIs sit in nested groups: count every object that owns a geometry.
+    let meshes = 0
+    built.group.traverse((o) => { if ((o as unknown as { geometry?: unknown }).geometry) meshes++ })
     built.dispose()
     expect(disposed.length).toBe(meshes)
     expect(built.group.children.length).toBe(0)

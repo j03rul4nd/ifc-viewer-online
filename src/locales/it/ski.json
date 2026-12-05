@@ -67,5 +67,21 @@
     "submit": "Avvisami",
     "thanks": "Grazie, ti scriveremo.",
     "error": "Impossibile salvare l'email. Riprova."
+  },
+  "legend": {
+    "title": "Legenda",
+    "green": "Verde (principiante)",
+    "blue": "Blu (facile)",
+    "red": "Rossa (intermedia)",
+    "black": "Nera (difficile)",
+    "freeride": "Freeride (itinerario)",
+    "skitour": "Scialpinismo",
+    "nordic": "Sci di fondo",
+    "sled": "Slittino",
+    "snow_park": "Snowpark",
+    "restaurant": "Ristorante in quota",
+    "cafe": "Caffè / bar",
+    "parking": "Parcheggio",
+    "lake": "Lago"
   }
 }

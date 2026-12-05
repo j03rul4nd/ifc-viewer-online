@@ -67,5 +67,21 @@
     "submit": "Notify me",
     "thanks": "Thanks — we will write to you.",
     "error": "Could not save the email. Try again."
+  },
+  "legend": {
+    "title": "Legend",
+    "green": "Green (beginner)",
+    "blue": "Blue (easy)",
+    "red": "Red (intermediate)",
+    "black": "Black (advanced)",
+    "freeride": "Freeride (itinerary)",
+    "skitour": "Ski touring",
+    "nordic": "Cross-country",
+    "sled": "Sledging",
+    "snow_park": "Snowpark",
+    "restaurant": "Mountain restaurant",
+    "cafe": "Café / bar",
+    "parking": "Car park",
+    "lake": "Lake"
   }
 }

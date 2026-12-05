@@ -67,5 +67,21 @@
     "submit": "Avísame",
     "thanks": "Gracias, te escribiremos.",
     "error": "No se pudo guardar el correo. Inténtalo de nuevo."
+  },
+  "legend": {
+    "title": "Leyenda",
+    "green": "Verde (principiante)",
+    "blue": "Azul (fácil)",
+    "red": "Roja (intermedia)",
+    "black": "Negra (difícil)",
+    "freeride": "Freeride (itinerario)",
+    "skitour": "Esquí de travesía",
+    "nordic": "Esquí de fondo",
+    "sled": "Trineo",
+    "snow_park": "Snowpark",
+    "restaurant": "Restaurante de montaña",
+    "cafe": "Cafetería / bar",
+    "parking": "Aparcamiento",
+    "lake": "Lago"
   }
 }
