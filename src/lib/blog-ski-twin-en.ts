@@ -9,7 +9,8 @@ import { SKI_VIDEO_SHOTS, type SkiShotId } from './blog-ski-video-shots.ts'
 // block shows the pending poster.
 //
 // Honesty rules for these posts:
-//   - The ski layers are in PREVIEW (built, not yet open in the public viewer).
+//   - The free ski layers are LIVE at /?scene=grandvalira; paid server features
+//     (lift-status feed, sector weather, footage → 3D) are on request.
 //   - Free = runs in the reader's browser. Paid = processing on our servers
 //     (footage → 3D, georeferencing, lift-status feed, satellite snow cover).
 //   - Lift status in the videos comes from a recorded demo snapshot and says so.
@@ -80,7 +81,8 @@ export type SkiText = {
   lang?: string
   category: string
   previewTitle: string
-  preview: string
+  /** Before the link · link text (the live scene) · after. */
+  preview: [string, string, string]
   /** Under every video still being recorded. */
   pending: string
   tiersH: string
@@ -102,7 +104,7 @@ export function buildSkiPosts(T: SkiText): BlogPost[] {
     if (a.shots.length !== shots.length) throw new Error(`ski ${T.lang ?? 'en'}/${key}: ${a.shots.length} shot texts for ${shots.length} shots`)
     if (a.sections.length < shots.length) throw new Error(`ski ${T.lang ?? 'en'}/${key}: fewer sections than shots`)
     const content: ContentBlock[] = [
-      { type: 'callout', variant: 'info', title: T.previewTitle, text: T.preview },
+      { type: 'callout', variant: 'info', title: T.previewTitle, text: [T.preview[0], { text: T.preview[1], href: `${SITE}/?scene=grandvalira` }, T.preview[2]] },
       { type: 'p', text: a.intro },
       { type: 'takeaways', items: a.takeaways },
     ]
@@ -156,8 +158,8 @@ export function buildSkiPosts(T: SkiText): BlogPost[] {
 
 const EN: SkiText = {
   category: 'Digital twins',
-  previewTitle: 'Preview',
-  preview: 'The ski layers described here are built and in preview: they are not open in the public viewer yet. The videos are recorded in Grandvalira after the capture trip; until then each one shows a placeholder frame.',
+  previewTitle: 'Available now',
+  preview: ['The free ski layers — pistes and lifts on the terrain, the fly-through, the 3D capture viewer, 360 pins and the peak finder — are open in the viewer: ', 'open Grandvalira in 3D', '. The server features (lift-status feed, sector weather, footage to 3D) are paid and available on request. The videos are recorded in Grandvalira after the capture trip; until then each one shows a placeholder frame.'],
   pending: 'Video in production.',
   tiersH: 'What is free and what is paid',
   tiersHeaders: ['Feature', 'Free, in your browser', 'Paid, processed on our servers'],
@@ -172,7 +174,7 @@ const EN: SkiText = {
     ['Weather and snow per sector', 'Link to public forecasts', 'Licensed forecast or the resort\'s stations'],
     ['Satellite snow cover', '—', 'Sentinel-2 processing per date'],
   ],
-  tiersCaption: 'Free features run in the reader\'s browser and upload nothing. Paid features need processing on our infrastructure and are not open yet.',
+  tiersCaption: 'Free features run in the reader\'s browser and upload nothing. Paid features need processing on our infrastructure and are available on request.',
   creditsTitle: 'Data and credits',
   credits: 'Pistes, lifts, pylons and peaks: © OpenStreetMap contributors, available under the Open Database Licence (ODbL), via OpenSkiMap. Terrain: Copernicus DEM GLO-30, © DLR e.V. and © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA. Snow cover: contains modified Copernicus Sentinel-2 data. Weather: Open-Meteo, CC BY 4.0. Grandvalira names the place only; this work is not affiliated with or endorsed by the resort.',
   cta: ['Run a ski area, a mountain operation or a lift engineering firm? ', 'Join the waitlist', ' and we will open the paid layers to you first, on your own domain.'],
@@ -186,7 +188,7 @@ const EN: SkiText = {
       faqs: [
         { q: 'Which cameras did you use?', a: 'An Insta360 X4 for 360 video with GPS, an iPhone for photos with GPS in the file, and a DJI Osmo Pocket 3 for stabilised video without GPS.' },
         { q: 'Can I view the result on a phone?', a: 'Yes. Published captures are kept to about one million splats so they open on a recent iPhone. Larger captures are meant for desktop.' },
-        { q: 'Is turning footage into 3D free?', a: 'No. Viewing a published capture is free. Turning video into 3D needs GPU processing on our servers and is part of the paid plans, which are not open yet.' },
+        { q: 'Is turning footage into 3D free?', a: 'No. Viewing a published capture is free. Turning video into 3D needs GPU processing on our servers and is part of the paid plans, available on request.' },
       ],
       intro: 'A ski resort is a few hundred hectares of terrain, a network of runs and dozens of lifts. Most 3D views of one are drawn by hand for a piste map. We wanted to see how far a single day of footage gets you: what a skier with three consumer cameras can capture, and what it looks like once it sits on the real terrain.',
       takeaways: [
