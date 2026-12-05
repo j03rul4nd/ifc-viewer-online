@@ -150,7 +150,9 @@ export class SkiTwin {
   private flight: { raf: number; stop(): void } | null = null
   private disposed = false
 
-  constructor(private readonly host: SkiTwinHost, readonly area: SkiArea) {}
+  constructor(private readonly host: SkiTwinHost, readonly area: SkiArea) {
+    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcSkiTwin = { twin: this, host }
+  }
 
   /** (Re)build the 3D layer on the current terrain. False when the map is off. */
   async build(): Promise<boolean> {
@@ -293,6 +295,8 @@ export class SkiTwin {
     this.layer?.dispose(); this.layer = null
     this.ndsi?.dispose(); this.ndsi = null
     this.scenery?.dispose(); this.scenery = null
+    const g = globalThis as Record<string, unknown>
+    if ((g.__ifcSkiTwin as { twin?: unknown } | undefined)?.twin === this) delete g.__ifcSkiTwin
     this.host.splatHost()?.requestRender()
   }
 }

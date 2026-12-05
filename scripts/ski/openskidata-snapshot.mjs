@@ -16,6 +16,7 @@
 // snapshot asks Overpass for the box only. Run by hand, at most once a day:
 //
 //   node scripts/ski/openskidata-snapshot.mjs
+//   node scripts/ski/openskidata-snapshot.mjs --pois-only   (re-filter mountain food only)
 //
 // Licence: © OpenStreetMap contributors, ODbL 1.0. Properties are normalised to
 // a flat, small set so the layers style on one field.
@@ -23,6 +24,7 @@
 import { writeFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { closed, coords, isMountainFood, landuseAreas, rings, round } from './osm-geom.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = resolve(ROOT, 'public/models/ski')
@@ -51,13 +53,19 @@ const QUERY = `[out:json][timeout:180];
   nwr["leisure"="snow_park"](${B});
   wr["natural"="water"](${B});
   node["man_made"="snow_cannon"](${B});
+  wr["landuse"~"^(winter_sports|residential)$"](${B});
 )->.all;
 node.all["aerialway"="station"]->.st;
 way(around.st:45)["building"]->.stb;
 (.all; .stb;);
 out tags geom;`
 
-async function overpass() {
+/** Ski-area and village polygons only (used by --pois-only to re-filter an existing snapshot). */
+const AREAS_QUERY = `[out:json][timeout:120];
+wr["landuse"~"^(winter_sports|residential)$"](${B});
+out tags geom;`
+
+async function overpass(query = QUERY) {
   let last
   // Public instances are often at capacity: several rounds over the mirrors with a growing pause.
   for (let round = 0; round < 6; round++) for (const url of ENDPOINTS) {
@@ -65,7 +73,7 @@ async function overpass() {
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: 'data=' + encodeURIComponent(QUERY),
+        body: 'data=' + encodeURIComponent(query),
       })
       if (!res.ok) throw new Error(`${url} answered ${res.status}`)
       const text = await res.text()
@@ -81,7 +89,6 @@ async function overpass() {
   throw last
 }
 
-const round = (n) => Math.round(n * 1e6) / 1e6
 const num = (v) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'))
   return Number.isFinite(n) ? n : null
@@ -98,31 +105,6 @@ const minutes = (v) => {
   return num(s)
 }
 
-const coords = (geom) => geom.filter((p) => p && Number.isFinite(p.lon)).map((p) => [round(p.lon), round(p.lat)])
-const same = (a, b) => a[0] === b[0] && a[1] === b[1]
-const closed = (c) => c.length >= 4 && same(c[0], c[c.length - 1])
-
-/** Join open member ways end to end into rings (multipolygon outers). */
-function rings(parts) {
-  const out = []; const open = parts.filter((p) => p.length >= 2).map((p) => [...p])
-  while (open.length) {
-    let ring = open.shift()
-    let grew = true
-    while (!closed(ring) && grew) {
-      grew = false
-      const end = ring[ring.length - 1]
-      for (let i = 0; i < open.length; i++) {
-        const p = open[i]
-        if (same(p[0], end)) ring = ring.concat(p.slice(1))
-        else if (same(p[p.length - 1], end)) ring = ring.concat([...p].reverse().slice(1))
-        else continue
-        open.splice(i, 1); grew = true; break
-      }
-    }
-    if (closed(ring)) out.push(ring)
-  }
-  return out
-}
 
 function centroid(c) {
   let x = 0; let y = 0
@@ -157,6 +139,7 @@ function toCollections(json) {
   const runs = []; const off = []; const lifts = []; const stations = []; const pois = []; const peaks = []
   const wayIdsInRuns = new Set()
   const pylons = []
+  const areas = landuseAreas(els)
 
   for (const el of els) {
     const t = el.tags ?? {}
@@ -284,6 +267,7 @@ function toCollections(json) {
     // Inside the ski area: next to a piste or a lift (village bars and car parks away from the slopes are dropped).
     const reach = kind === 'parking' ? 250 : kind === 'alpine_hut' ? 1500 : 120
     if (!near(point, reach)) continue
+    if ((kind === 'restaurant' || kind === 'cafe') && !isMountainFood(point, num(t.ele), areas)) continue
     if (kind === 'parking' && t.access && ['private', 'no'].includes(t.access)) continue
     pois.push({ type: 'Feature', id: `${el.type}/${el.id}`, geometry: footprint ? { type: 'Polygon', coordinates: [footprint] } : { type: 'Point', coordinates: point }, properties: {
       id: `${el.type}/${el.id}`, name: t.name ?? null, kind, ele: num(t.ele), at: point,
@@ -300,7 +284,25 @@ function toCollections(json) {
 
 const ATTRIBUTION = '© OpenStreetMap contributors (ODbL 1.0), via OpenSkiMap / OpenSkiData'
 
+/** --pois-only: re-filter the restaurants/cafés of the existing pois snapshot against fresh landuse areas. */
+async function poisOnly() {
+  const { readFile } = await import('node:fs/promises')
+  const file = resolve(OUT, 'grandvalira-pois.geojson')
+  const fc = JSON.parse(await readFile(file, 'utf8'))
+  const areas = landuseAreas((await overpass(AREAS_QUERY)).elements ?? [])
+  const before = fc.features.length
+  fc.features = fc.features.filter((f) => {
+    const k = f.properties.kind
+    if (k !== 'restaurant' && k !== 'cafe') return true
+    const at = f.properties.at ?? f.geometry.coordinates
+    return isMountainFood(at, f.properties.ele ?? null, areas)
+  })
+  await writeFile(file, JSON.stringify(fc) + '\n')
+  console.log(`areas: ${areas.ski.length} ski, ${areas.village.length} village; pois ${before} -> ${fc.features.length}`)
+}
+
 async function main() {
+  if (process.argv[2] === '--pois-only') return poisOnly()
   const cached = process.argv[2]
   const json = cached ? JSON.parse(await (await import('node:fs/promises')).readFile(cached, 'utf8')) : await overpass()
   // SKI_RAW=<file> keeps the raw Overpass answer, to rebuild offline with `node … <file>`.

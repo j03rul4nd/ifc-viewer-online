@@ -94,6 +94,33 @@ function skiNudge<M extends THREE.Material>(material: M): M {
   return material
 }
 
+/** Distances (m) over which the drape fades from snow-lit to its imagery colours. */
+export const NEAR_SNOW_M = [250, 1400] as const
+
+/**
+ * Close to the eye, lighten the drape's dark texels toward snow. The 2016
+ * winter mosaic paints forests as dark blotches (~20 m pixels), which reads as
+ * forest from afar but as a black floor under the instanced trees up close,
+ * where the trees themselves carry the darkness. Dark texels are lifted most;
+ * bright snow is unchanged, and beyond NEAR_SNOW_M[1] the imagery is as is.
+ */
+function nearSnow<M extends THREE.Material>(material: M): M {
+  const previous = material.onBeforeCompile
+  const previousKey = material.customProgramCacheKey.bind(material)
+  material.onBeforeCompile = (shader, renderer) => {
+    previous.call(material, shader, renderer)
+    shader.vertexShader = 'varying float vSkiEyeDist;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvSkiEyeDist = -mvPosition.z;')
+    shader.fragmentShader = 'varying float vSkiEyeDist;\n' + shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  {
+    float nearK = 1.0 - smoothstep(${NEAR_SNOW_M[0].toFixed(1)}, ${NEAR_SNOW_M[1].toFixed(1)}, vSkiEyeDist);
+    float darkK = 1.0 - dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.92, 0.95), nearK * 0.7 * darkK);
+  }`)
+  }
+  material.customProgramCacheKey = () => `${previousKey()}|ski-near-snow`
+  return material
+}
+
 export interface GroundHost {
   sceneOfLatLon(lat: number, lon: number): { x: number; z: number } | null
   groundAtWorld(x: number, z: number): number | null
@@ -168,7 +195,7 @@ export async function buildSkiGround(host: GroundHost, imageUrl: string, bounds:
   geom.setIndex(new THREE.BufferAttribute(idx, 1))
   geom.computeBoundingSphere()
   // Nudged (SKI_EYE_NUDGE) so the lift keeps winning against the map's terrain far away.
-  const mat = skiNudge(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }))
+  const mat = skiNudge(nearSnow(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })))
   const mesh = new THREE.Mesh(geom, mat)
   mesh.name = 'ski-ground'
   mesh.renderOrder = 0
@@ -199,6 +226,84 @@ export function nudgeOnDrape(root: THREE.Object3D): void {
       skiNudge(mat)
     }
   })
+}
+
+// ── Map tiles under the drape ─────────────────────────────────────────────────
+
+/** Inset of the map-tile hole from the drape edge, metres (the drape overlaps the seam). */
+export const MAP_HOLE_INSET_M = 60
+
+/**
+ * Edge lines (nx, nz, d) of a convex quad in the scene plane, inset by `insetM`,
+ * such that a point is inside when nx·x + nz·z + d ≥ 0 for all four.
+ */
+export function quadEdges(quad: ReadonlyArray<{ x: number; z: number }>, insetM: number): THREE.Vector3[] {
+  let area = 0
+  for (let i = 0; i < quad.length; i++) { const a = quad[i]; const b = quad[(i + 1) % quad.length]; area += a.x * b.z - b.x * a.z }
+  const sign = area >= 0 ? 1 : -1
+  return quad.map((a, i) => {
+    const b = quad[(i + 1) % quad.length]
+    const dx = b.x - a.x; const dz = b.z - a.z; const len = Math.hypot(dx, dz) || 1
+    // Inward normal of edge a→b.
+    const nx = (-dz / len) * sign; const nz = (dx / len) * sign
+    return new THREE.Vector3(nx, nz, -(nx * a.x + nz * a.z) - insetM)
+  })
+}
+
+export function insideEdges(edges: readonly THREE.Vector3[], x: number, z: number): boolean {
+  return edges.every((e) => e.x * x + e.y * z + e.z >= 0)
+}
+
+/**
+ * Cut the drape's footprint out of the map's terrain tiles. On phones the map
+ * keeps coarse tiles near the camera (a 9×9 grid over 7 km): their chords
+ * stand tens of metres above the valley floors and hid the winter drape, the
+ * runs and the plants under a flat sheet of map (Grau Roig at 375 px). Inside
+ * the footprint the drape is the ground, so the tiles are discarded there; the
+ * map outside is untouched. New tiles are patched as they load (from the
+ * drape's onBeforeRender). Uniforms are shared: dispose() turns every patched
+ * tile back on without recompiling.
+ */
+export function createMapHole(scene: THREE.Scene, quad: ReadonlyArray<{ x: number; z: number }>, insetM = MAP_HOLE_INSET_M): { patch(): number; dispose(): void } {
+  const edges = quadEdges(quad, insetM)
+  const uniforms = { uSkiHoleOn: { value: 1 }, uSkiHoleEdges: { value: edges } }
+  const patched = new WeakSet<THREE.Material>()
+  const patchMaterial = (material: THREE.Material) => {
+    patched.add(material)
+    const previous = material.onBeforeCompile
+    const previousKey = material.customProgramCacheKey.bind(material)
+    material.onBeforeCompile = (shader, renderer) => {
+      previous.call(material, shader, renderer)
+      shader.uniforms.uSkiHoleOn = uniforms.uSkiHoleOn
+      shader.uniforms.uSkiHoleEdges = uniforms.uSkiHoleEdges
+      shader.vertexShader = 'varying vec2 vSkiHoleXZ;\n' + shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\nvSkiHoleXZ = (modelMatrix * vec4(transformed, 1.0)).xz;')
+      shader.fragmentShader = 'uniform float uSkiHoleOn;\nuniform vec3 uSkiHoleEdges[4];\nvarying vec2 vSkiHoleXZ;\n'
+        + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+  if (uSkiHoleOn > 0.5) {
+    bool inside = true;
+    for (int i = 0; i < 4; i++) inside = inside && dot(uSkiHoleEdges[i].xy, vSkiHoleXZ) + uSkiHoleEdges[i].z >= 0.0;
+    if (inside) discard;
+  }`)
+    }
+    material.customProgramCacheKey = () => `${previousKey()}|ski-hole`
+    material.needsUpdate = true
+  }
+  let disposed = false
+  return {
+    patch() {
+      if (disposed) return 0
+      const root = scene.getObjectByName('basemap-engine')
+      let n = 0
+      root?.traverse((o) => {
+        const mesh = o as THREE.Mesh
+        if (!mesh.isMesh) return
+        for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) if (m && !patched.has(m)) { patchMaterial(m); n++ }
+      })
+      return n
+    },
+    dispose() { disposed = true; uniforms.uSkiHoleOn.value = 0 },
+  }
 }
 
 // ── Scenery (ground + vegetation, kept around the camera) ─────────────────────
@@ -232,6 +337,7 @@ export const GROUND_LIFT_M = 3
 export class SkiScenery {
   private ground: BuiltGround | null = null
   private veg: BuiltVegetation | null = null
+  private hole: ReturnType<typeof createMapHole> | null = null
   private timer: ReturnType<typeof setInterval> | null = null
   private last: { x: number; y: number; near: number } | null = null
   private disposed = false
@@ -261,7 +367,18 @@ export class SkiScenery {
     }
     if (this.disposed) { ground?.dispose(); return false }
     this.ground = ground
-    if (ground) view.scene.add(ground.mesh)
+    if (ground) {
+      view.scene.add(ground.mesh)
+      const [w0, s0, e0, n0] = meta.bounds
+      const corners = [[w0, s0], [e0, s0], [e0, n0], [w0, n0]].map(([lon, lat]) => geo.sceneOfLatLon(lat, lon))
+      if (corners.every(Boolean)) {
+        const hole = createMapHole(view.scene, corners as Array<{ x: number; z: number }>)
+        this.hole = hole
+        hole.patch()
+        // Tiles load between frames: patch them before the frame they first draw in.
+        ground.mesh.onBeforeRender = () => { hole.patch() }
+      }
+    }
     const caps = {
       trees: Math.round(VEGETATION_CAPS.trees * this.opts.capScale),
       scrub: Math.round(VEGETATION_CAPS.scrub * this.opts.capScale),
@@ -320,6 +437,9 @@ export class SkiScenery {
     this.disposed = true
     if (this.timer) clearInterval(this.timer)
     this.timer = null
+    this.hole?.dispose(); this.hole = null
+    const g = globalThis as Record<string, unknown>
+    if ((g.__ifcSkiScenery as { scenery?: unknown } | undefined)?.scenery === this) delete g.__ifcSkiScenery
     this.ground?.dispose(); this.ground = null
     this.veg?.dispose(); this.veg = null
   }

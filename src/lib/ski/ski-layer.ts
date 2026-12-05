@@ -73,6 +73,13 @@ export const RUN_WIDTH_M = 18
 /** Ribbon fill opacity: the slope stays readable through the piste. */
 export const RUN_OPACITY = 0.55
 
+/**
+ * Longest triangle edge of a draped area piste, metres. The fill is a faint wash
+ * under the ribbons, so a coarse drape (about 4× fewer triangles than 45 m)
+ * reads the same; the ground drape's eye nudge keeps it above the terrain.
+ */
+export const AREA_MAX_EDGE_M = 90
+
 /** Fill opacity of pistes mapped as areas: a wash, so overlapping areas and the snow stay readable. */
 export const AREA_OPACITY = 0.18
 
@@ -412,7 +419,7 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
       // Area pistes (their mapped width) get a light wash, apart from the ribbons.
       const key = `${color}|area`
       const fills = byColor.get(key) ?? []
-      fills.push(Array.from(drapePolygon(run.area, proj, o.liftM, 45)))
+      fills.push(Array.from(drapePolygon(run.area, proj, o.liftM, AREA_MAX_EDGE_M, 4)))
       byColor.set(key, fills)
       const pts = drapeLine(run.area, proj, o.stepM, o.liftM)
       for (let i = 1; i < pts.length; i++) ln.edges.push(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z, pts[i].x, pts[i].y, pts[i].z)

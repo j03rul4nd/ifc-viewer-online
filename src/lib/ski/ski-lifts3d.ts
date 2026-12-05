@@ -23,6 +23,7 @@
 // Scene convention (repo-wide): x = east, y = up, z = −north, metres.
 
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import type { LonLat, SkiLift, SkiStation } from './ski-data'
 
 export interface Lifts3dProjection {
@@ -80,6 +81,8 @@ export const LIFT_GREYS = { pylon: '#8c9196', steel: '#5b6066', station: '#a9aeb
 /** The one accent: gondola cabin bodies. Generic, not the resort's verified livery. */
 export const CABIN_ACCENT = '#b8312f'
 const GLASS = '#5f7d92'
+/** Tinted cabin windows (opaque: no sorting, reads as dark glass). */
+const CABIN_GLASS = '#3d5262'
 
 function ground(proj: Lifts3dProjection, x: number, z: number): number {
   const g = proj.groundAt(x, z)
@@ -197,21 +200,67 @@ function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
 const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z)
 const rod = (r: number, h: number, x = 0, yTop = 0, z = 0, seg = 5) => new THREE.CylinderGeometry(r, r, h, seg).translate(x, yTop - h / 2, z)
 
-/** Local frame of a vehicle: origin at the cable grip, +z along the line, hanging in −y. */
+/** Rounded (bevelled) box centred at (x, y, z); low segment counts keep it cheap. */
+const rbox = (w: number, h: number, d: number, r: number, x = 0, y = 0, z = 0, seg = 1) =>
+  new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01)).translate(x, y, z)
+/** Rod from a to b (local frame). */
+function strut(r: number, a: [number, number, number], b: [number, number, number], seg = 3): THREE.BufferGeometry {
+  const va = new THREE.Vector3(...a); const vb = new THREE.Vector3(...b)
+  const len = va.distanceTo(vb)
+  const g = new THREE.CylinderGeometry(r, r, len, seg, 1, true)
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()))
+  return g.translate((va.x + vb.x) / 2, (va.y + vb.y) / 2, (va.z + vb.z) / 2)
+}
+
+/** Gondola cabin outer size (8–10 seats): across × height × along, metres. */
+export const CABIN_SIZE_M = { w: 1.95, h: 2.3, d: 2.25 } as const
+
+/**
+ * Local frame of a vehicle: origin at the cable grip, +z along the line,
+ * hanging in −y. A rounded 8–10 seat cabin: body-colour lower shell and roof
+ * cap around a dark wrap-around window band, a grip on the cable and a hanger
+ * arm down to a roof mount (so nothing floats).
+ */
 export function cabinGeometry(): { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steel: THREE.BufferGeometry } {
+  const { w, d } = CABIN_SIZE_M
+  const roofTop = -1.5
   return {
-    steel: merge([rod(0.07, 2.4, 0, 0, 0), box(0.25, 0.25, 1.4, 0, -0.05, 0)]),
-    body: merge([box(1.9, 0.55, 2.1, 0, -2.75, 0), box(1.9, 0.5, 2.1, 0, -4.35, 0), box(1.6, 0.2, 1.8, 0, -2.4, 0)]),
-    glass: box(1.86, 1.05, 2.06, 0, -3.55, 0),
+    steel: merge([
+      box(0.32, 0.34, 0.7, 0, 0, 0), // grip clamped on the cable
+      strut(0.065, [0, -0.15, 0], [0, -0.75, 0.12], 4),
+      strut(0.065, [0, -0.75, 0.12], [0, roofTop - 0.02, 0], 4), // hanger arm, slight dog-leg
+      box(0.6, 0.08, 0.6, 0, roofTop - 0.02, 0), // roof mount plate
+      box(w - 0.4, 0.08, d - 0.4, 0, roofTop - 2.3 - 0.03, 0), // floor skirt
+    ]),
+    body: merge([
+      rbox(w - 0.16, 0.28, d - 0.16, 0.12, 0, roofTop - 0.14, 0), // roof cap
+      rbox(w, 0.95, d, 0.22, 0, roofTop - 2.3 + 0.475, 0), // lower shell
+      // Corner pillars between the windows.
+      ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => box(0.13, 1.14, 0.13, sx * (w / 2 - 0.1), roofTop - 0.81, sz * (d / 2 - 0.1)))),
+    ]),
+    glass: rbox(w - 0.06, 1.14, d - 0.06, 0.2, 0, roofTop - 0.81, 0),
   }
 }
 
+/** Chair: grip, hanger, seat cushion, tilted back, safety bar with footrest. */
 export function chairGeometry(seats: number, bubble: boolean): { seat: THREE.BufferGeometry; steel: THREE.BufferGeometry; glass: THREE.BufferGeometry | null } {
   const w = Math.max(1, seats) * 0.58
+  const hw = w / 2
+  const back = box(w, 0.6, 0.09).rotateX(-0.22).translate(0, -2.72, -0.2)
   return {
-    steel: merge([rod(0.05, 2.5, 0, 0, 0), box(w, 0.06, 0.06, 0, -2.5, 0), box(0.05, 0.05, 0.7, 0, -3.25, 0.45), box(w, 0.05, 0.05, 0, -3.25, 0.8)]),
-    seat: merge([box(w, 0.12, 0.55, 0, -3.0, 0.1), box(w, 0.6, 0.1, 0, -2.7, -0.18)]),
-    glass: bubble ? merge([box(w + 0.1, 0.06, 0.9, 0, -2.45, 0.35), box(w + 0.1, 0.9, 0.06, 0, -2.9, 0.8)]) : null,
+    steel: merge([
+      box(0.22, 0.24, 0.5, 0, 0, 0), // grip
+      strut(0.05, [0, -0.1, -0.25], [0, -2.45, -0.25], 4),
+      box(w, 0.06, 0.06, 0, -2.45, -0.25), // top rail behind the back
+      strut(0.035, [-hw, -2.45, -0.25], [-hw, -3.02, 0.05], 4), strut(0.035, [hw, -2.45, -0.25], [hw, -3.02, 0.05], 4),
+      // Safety bar: pivots at the rail ends, comes down in front of the riders.
+      strut(0.03, [-hw, -2.45, -0.25], [-hw, -2.6, 0.55], 4), strut(0.03, [hw, -2.45, -0.25], [hw, -2.6, 0.55], 4),
+      box(w, 0.045, 0.045, 0, -2.6, 0.55),
+      strut(0.025, [-hw * 0.5, -2.6, 0.55], [-hw * 0.5, -3.35, 0.62], 4), strut(0.025, [hw * 0.5, -2.6, 0.55], [hw * 0.5, -3.35, 0.62], 4),
+      box(w * 0.7, 0.04, 0.16, 0, -3.36, 0.62), // footrest
+    ]),
+    seat: merge([box(w, 0.12, 0.55, 0, -3.05, 0.1), back]),
+    glass: bubble ? merge([box(w + 0.12, 0.06, 0.95, 0, -2.42, 0.3), box(w + 0.12, 0.85, 0.06, 0, -2.85, 0.78)]) : null,
   }
 }
 
@@ -273,6 +322,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
   const mCabin = mat(CABIN_ACCENT); const mSeat = mat(LIFT_GREYS.seat)
   const mGlass = mat(GLASS, { transparent: true, opacity: 0.55 })
   const mBelt = mat(LIFT_GREYS.belt)
+  const mt = (c: string) => mat(c)
 
   // Vehicle budget: shrink density evenly when the resort would exceed the cap.
   const vehicleCap = Math.max(50, Math.floor(MAX_VEHICLES * capScale))
@@ -411,7 +461,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
 
   const cab = cabinGeometry()
   addInst(cab.body, mCabin, cabins, 'ski-cabins')
-  addInst(cab.glass, mGlass, cabins, 'ski-cabin-glass')
+  addInst(cab.glass, mt(CABIN_GLASS), cabins, 'ski-cabin-glass')
   addInst(cab.steel, mSteel, cabins, 'ski-cabin-hangers')
   for (const [key, list] of chairs) {
     const [seats, bubble] = key.split(':').map(Number)
