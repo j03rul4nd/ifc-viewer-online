@@ -5,13 +5,13 @@
  * - normalizeSubscribe(): cleans a /subscribe body and derives the interest from
  *   the source tag, so generated pages that only send {email, source, locale}
  *   still land in the right segment.
- * - confirmationEmail(): one honest confirmation per interest, rendered with the
- *   editorial mail renderer (es/en content, other languages fall back to en).
+ * - confirmationEmail(): one plain, first-person mail per interest (or the account
+ *   welcome for signed-in Pro reservations); es/en, others fall back to en.
  * - unsubscribe tokens: HMAC of the email with a Worker secret.
  *
  * Nothing here sends anything. The Worker only sends when LEAD_MAIL_LIVE=true.
  */
-import { renderIssue, type Issue, type Publication } from '../../components/workspace/sections/mail/editorial/render'
+import { renderLeadMail, type MailKind } from './lead-mail-copy'
 
 export const INTERESTS = ['delivery_control', 'clash', 'streaming', 'report_19', 'project_plan', 'pro', 'other'] as const
 export type Interest = typeof INTERESTS[number]
@@ -106,89 +106,18 @@ export function leadMailEnabled(env: Record<string, unknown>): boolean {
 }
 
 // ── Content ─────────────────────────────────────────────────────────────────
+// Copy + plain renderer live in ./lead-mail-copy (es/en, other languages → en).
 
-interface Copy { name: string; today: string; proof: string; coming: string }
-type Lang2 = 'es' | 'en'
-
-const COPY: Record<Interest, Record<Lang2, Copy> & { path: string }> = {
-  delivery_control: {
-    path: '/ifc-delivery-control/',
-    en: { name: 'Delivery control', today: 'The demo checks a delivered IFC against your requirements and shows what passes, what fails and who has to fix it.', proof: 'Try the demo with a sample delivery', coming: 'A hosted reception link for your subcontractors, delivery history per project and a notice when a new version arrives.' },
-    es: { name: 'Control de entregas', today: 'La demo revisa un IFC entregado contra tus requisitos y enseña qué pasa, qué falla y quién tiene que corregirlo.', proof: 'Prueba la demo con una entrega de ejemplo', coming: 'Un enlace de recepción alojado para tus subcontratas, historial de entregas por proyecto y aviso cuando llega una versión nueva.' },
-  },
-  project_plan: {
-    path: '/delivery',
-    en: { name: 'the Project plan', today: 'The delivery demo runs in your browser today: requirements, results per model and the decisions you take on each issue.', proof: 'Open the delivery demo', coming: 'One hosted project with a shared link, version history and seats for the team, at the founding price we showed you.' },
-    es: { name: 'el plan Proyecto', today: 'La demo de entregas ya funciona en tu navegador: requisitos, resultados por modelo y las decisiones que tomas en cada incidencia.', proof: 'Abre la demo de entregas', coming: 'Un proyecto alojado con enlace compartido, historial de versiones y puestos para el equipo, al precio fundador que viste.' },
-  },
-  clash: {
-    path: '/',
-    en: { name: 'Clash detection', today: 'The viewer already finds hard clashes between two models in your browser, without uploading them.', proof: 'Open the viewer with your models', coming: 'Saved clash runs, status per clash shared with the team and BCF out to the tools you already use.' },
-    es: { name: 'Detección de colisiones', today: 'El visor ya encuentra colisiones duras entre dos modelos en tu navegador, sin subirlos.', proof: 'Abre el visor con tus modelos', coming: 'Ejecuciones guardadas, estado de cada colisión compartido con el equipo y BCF hacia las herramientas que ya usas.' },
-  },
-  streaming: {
-    path: '/',
-    en: { name: 'Large model streaming', today: 'The viewer opens most models in the browser; very large files depend on the memory of your device, which is where you hit the limit.', proof: 'See what opens today', coming: 'Models converted once on our side and streamed in pieces, so a file of several hundred MB opens on a normal laptop.' },
-    es: { name: 'Streaming de modelos grandes', today: 'El visor abre la mayoría de modelos en el navegador; los muy grandes dependen de la memoria de tu equipo, y ahí es donde chocaste.', proof: 'Mira qué abre hoy', coming: 'Modelos convertidos una vez en nuestro lado y servidos por partes, para que un archivo de cientos de MB abra en un portátil normal.' },
-  },
-  report_19: {
-    path: '/ifc-compliance-report/',
-    en: { name: 'the compliance report', today: 'The validator scores your model, lists the failing requirements and explains how to fix each one, free and in your browser.', proof: 'See a sample report', coming: 'A signed report you can send to the client, checks against your own requirement set and a history per delivery.' },
-    es: { name: 'el informe de conformidad', today: 'El validador puntúa tu modelo, lista los requisitos que fallan y explica cómo corregir cada uno, gratis y en tu navegador.', proof: 'Mira un informe de ejemplo', coming: 'Un informe firmado que puedes enviar al cliente, comprobación contra tu propio conjunto de requisitos e historial por entrega.' },
-  },
-  pro: {
-    path: '/pricing/',
-    en: { name: 'Pro', today: 'Everything in the free viewer and validator keeps working in your browser.', proof: 'See what each plan includes', coming: 'The paid plans are not on sale yet. We will write when they are, once.' },
-    es: { name: 'Pro', today: 'Todo lo del visor y el validador gratuitos sigue funcionando en tu navegador.', proof: 'Mira qué incluye cada plan', coming: 'Los planes de pago aún no están a la venta. Te escribiremos cuando lo estén, una vez.' },
-  },
-  other: {
-    path: '/',
-    en: { name: 'IFC Viewer Online', today: 'The viewer and validator work in your browser, free.', proof: 'Open the viewer', coming: 'We will write when what you asked for is ready.' },
-    es: { name: 'IFC Viewer Online', today: 'El visor y el validador funcionan en tu navegador, gratis.', proof: 'Abre el visor', coming: 'Te escribiremos cuando lo que pediste esté listo.' },
-  },
+/** Signed-in users reserve Pro with source `checkout_disabled:*`: they get the account welcome. */
+export function mailKindOf(lead: Pick<SubscribeLead, 'interest'> & { source?: string }): MailKind {
+  return lead.source?.startsWith('checkout_disabled') ? 'welcome' : lead.interest
 }
 
-const FRAME: Record<Lang2, { subject: (n: string) => string; head: (n: string) => string; lede: string; today: string; coming: string; reply: string; why: string; unsub: string }> = {
-  en: {
-    subject: (n) => `You're on the early-access list for ${n}`,
-    head: (n) => `You're on the list for ${n}`,
-    lede: 'Thanks for leaving your email. This is the only message you get until there is something real to show you.',
-    today: 'What it does today', coming: "What's coming",
-    reply: 'Reply to this email and tell me your case: the model, the tool it comes from and what you need to check. I read every reply.',
-    why: 'You get this because you asked to hear about it on ifcvieweronline.eu.', unsub: 'Unsubscribe',
-  },
-  es: {
-    subject: (n) => `Estás en la lista de acceso anticipado de ${n}`,
-    head: (n) => `Estás en la lista de ${n}`,
-    lede: 'Gracias por dejar tu email. Es el único mensaje que recibirás hasta que haya algo real que enseñarte.',
-    today: 'Qué hace hoy', coming: 'Qué viene',
-    reply: 'Responde a este email y cuéntame tu caso: el modelo, la herramienta de la que sale y qué necesitas comprobar. Leo todas las respuestas.',
-    why: 'Recibes esto porque pediste que te avisáramos en ifcvieweronline.eu.', unsub: 'Darse de baja',
-  },
-}
-
-const PUB: Publication = {
-  name: 'IFC Viewer Online', tagline: 'Early access', project: 'Early access', phase: '', rev: '', code: 'IVO-EA',
-  editor: { name: 'Joel', role: 'IFC Viewer Online' }, studio: { name: 'IFC Viewer Online' },
-  accent: '#00696a', pairing: 'editorial', address: 'ifcvieweronline.eu',
-}
-
-export function confirmationEmail(lead: Pick<SubscribeLead, 'interest' | 'locale'>, o: { base: string; unsubscribeUrl: string; date?: string }) {
-  const lang: Lang2 = lead.locale === 'es' ? 'es' : 'en'
-  const c = COPY[lead.interest][lang]
-  const f = FRAME[lang]
-  const href = new URL(COPY[lead.interest].path, o.base).toString()
-  const issue: Issue = {
-    templateId: `lead_${lead.interest}`, audience: 'client', register: 'editorial', to: c.name, kicker: 'Early access',
-    subject: f.subject(c.name), preheader: f.lede, number: 1, date: o.date ?? new Date().toISOString().slice(0, 10),
-    blocks: [
-      { id: 'e', k: 'editor', headline: f.head(c.name), lede: f.lede, sign: false },
-      { id: 'l', k: 'list', items: [{ term: f.today, text: c.today }, { term: f.coming, text: c.coming }] },
-      { id: 'c', k: 'cta', label: c.proof, href },
-      { id: 'n', k: 'note', text: f.reply },
-    ],
-  }
-  return renderIssue(issue, PUB, { lang, scheme: 'light', unsubscribeUrl: o.unsubscribeUrl, footer: { why: f.why, unsubscribe: f.unsub, signature: 'Joel · IFC Viewer Online' } })
+export function confirmationEmail(
+  lead: Pick<SubscribeLead, 'interest' | 'locale'> & { source?: string },
+  o: { base: string; unsubscribeUrl: string; date?: string; scheme?: 'auto' | 'light' | 'dark' },
+) {
+  return renderLeadMail(mailKindOf(lead), lead.locale, { base: o.base, unsubscribeUrl: o.unsubscribeUrl, scheme: o.scheme })
 }
 
 // ── Store + (optionally) confirm ────────────────────────────────────────────

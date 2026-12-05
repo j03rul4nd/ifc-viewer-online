@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { interestOf, normalizeSubscribe, recordLead, confirmationEmail, leadMailEnabled, unsubscribeToken, verifyUnsubscribe, leadKey, type KV } from './lead-mail'
+import { renderLeadMail, MAIL_KINDS } from './lead-mail-copy'
 import { subscribePayload } from '../subscribe'
 // @ts-expect-error plain JS Worker module
 import worker from '../../../cf-worker/worker.js'
@@ -85,9 +86,28 @@ describe('recordLead', () => {
 describe('confirmation copy', () => {
   it('es and en, others fall back to en', () => {
     const o = { base: 'https://www.ifcvieweronline.eu/', unsubscribeUrl: 'https://w/unsubscribe?x' }
-    expect(confirmationEmail({ interest: 'delivery_control', locale: 'es' }, o).subject).toMatch(/^Estás en la lista/)
-    expect(confirmationEmail({ interest: 'streaming', locale: 'de' }, o).subject).toMatch(/^You're on the early-access list/)
-    expect(confirmationEmail({ interest: 'report_19', locale: 'en' }, o).text).toMatch(/Reply to this email/)
+    expect(confirmationEmail({ interest: 'delivery_control', locale: 'es' }, o).subject).toBe('El modelo que llega mal el viernes')
+    expect(confirmationEmail({ interest: 'streaming', locale: 'de' }, o).subject).toBe('Your model was too heavy. My fault.')
+    expect(confirmationEmail({ interest: 'report_19', locale: 'en' }, o).text).toMatch(/Just hit reply\./)
+  })
+
+  it('signed-in Pro reservations get the account welcome', () => {
+    const o = { base: 'https://www.ifcvieweronline.eu/', unsubscribeUrl: 'https://w/unsubscribe?x' }
+    const m = confirmationEmail({ interest: 'pro', locale: 'en', source: 'checkout_disabled:welcome' }, o)
+    expect(m.subject).toMatch(/^You are in/)
+    expect(m.html).toContain('/call?utm_source=email')
+    expect(confirmationEmail({ interest: 'pro', locale: 'en', source: 'pricing:pro' }, o).subject).toMatch(/^Before you pay me/)
+  })
+
+  it.each(MAIL_KINDS.flatMap((k) => [[k, 'en'], [k, 'es']] as const))('%s/%s: short subject, three steps, reply ask, unsubscribe, no hype', (k, l) => {
+    const m = renderLeadMail(k, l, { base: 'https://www.ifcvieweronline.eu/', unsubscribeUrl: 'https://w/unsubscribe?x' })
+    expect(m.subject.length).toBeLessThanOrEqual(45)
+    expect(m.html.match(/<li /g)).toHaveLength(3)
+    expect(m.text).toMatch(l === 'es' ? /Dale a responder/ : /Just hit reply/)
+    expect(m.html).toContain('https://w/unsubscribe?x')
+    expect(m.html).not.toMatch(/<img[^>]+(width="1"|height="1")/)
+    expect(m.html).toContain('/email/joel-avatar.png')
+    expect(`${m.subject} ${m.text}`).not.toMatch(/welcome aboard|bienvenid|exciting|revolutionary|\bAI\b|\bIA\b|[\u{1F300}-\u{1FAFF}]/iu)
   })
 })
 
