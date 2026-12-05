@@ -207,7 +207,8 @@ export class SkiRadarLayer {
   get object(): THREE.Mesh | null { return this.mesh }
   get frameCount(): number { return this.frames.length }
   get currentFrame(): RadarFrame | null { return this.frames[this.index] ?? null }
-  get playing(): boolean { return this.timer !== null }
+  /** True while looping, also while the tab is hidden (the loop resumes when it shows). */
+  get playing(): boolean { return this.loopMs !== null }
 
   private show(i: number): void {
     if (!this.mat || !this.textures[i]) return
@@ -225,14 +226,31 @@ export class SkiRadarLayer {
     if (i >= 0) this.show(i)
   }
 
-  /** Loop through the last 2 h, one frame every `stepMs`. */
+  /** Step of the running loop (null = paused). */
+  private loopMs: number | null = null
+  private readonly onVis = () => { if (document.hidden) this.stopTimer(); else this.startTimer() }
+
+  /** Loop through the last 2 h, one frame every `stepMs`; no timer runs while the tab is hidden. */
   play(stepMs = 600): void {
     this.pause()
-    if (this.frames.length < 2) return
-    this.timer = setInterval(() => this.show((this.index + 1) % this.frames.length), stepMs)
+    if (this.frames.length < 2 || this.disposed) return
+    this.loopMs = stepMs
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onVis)
+    this.startTimer()
   }
 
-  pause(): void { if (this.timer) clearInterval(this.timer); this.timer = null }
+  pause(): void {
+    this.loopMs = null
+    this.stopTimer()
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.onVis)
+  }
+
+  private startTimer(): void {
+    if (this.timer || this.loopMs === null || (typeof document !== 'undefined' && document.hidden)) return
+    this.timer = setInterval(() => this.show((this.index + 1) % this.frames.length), this.loopMs)
+  }
+
+  private stopTimer(): void { if (this.timer) clearInterval(this.timer); this.timer = null }
 
   private clear(): void {
     this.pause()

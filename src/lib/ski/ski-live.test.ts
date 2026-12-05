@@ -146,3 +146,27 @@ describe('sector samples', () => {
     expect(sampleAt(xs, Date.parse('2026-12-04T10:00:00Z'))).toBeNull()
   })
 })
+
+describe('radar loop and tab visibility', () => {
+  it('stops the interval while hidden, resumes when visible, clears on dispose', async () => {
+    const { SkiRadarLayer } = await import('./ski-radar')
+    const l = new SkiRadarLayer({ scene: new THREE.Scene(), requestRender: () => {} })
+    const priv = l as unknown as { frames: RadarFrame[]; timer: unknown }
+    priv.frames = [0, 1].map((m) => ({ time: new Date(m * 600_000), kind: 'tile', url: `u${m}` }))
+    const setHidden = (h: boolean) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+    l.play(100)
+    expect(priv.timer).not.toBeNull()
+    setHidden(true)
+    expect(priv.timer).toBeNull()
+    expect(l.playing).toBe(true)
+    setHidden(false)
+    expect(priv.timer).not.toBeNull()
+    l.dispose()
+    expect(priv.timer).toBeNull()
+    setHidden(false)
+    expect(priv.timer).toBeNull()
+  })
+})
