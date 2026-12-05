@@ -4,7 +4,10 @@ import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CSS, esc, eur, eurCents, renderPricingPage } from './generate-pricing-pages'
+import { CAPTURES, CSS, NOTIFY_PLANS, PAGE_CSS, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { PAGE_COPY } from './pricing/pricing-page-copy'
+import { chromeLinks } from './landing-chrome'
+import { JSDOM } from 'jsdom'
 import { ENTERPRISE_FROM_EUR_YEAR, ONE_OFF_REPORT, ORGANIZATION_FROM_EUR, PLANS } from '../../src/lib/pricing/catalog'
 
 const ROOT = path.resolve(__dirname, '..', '..')
@@ -108,36 +111,116 @@ describe('pricing page HTML', () => {
     for (const p of ['team', 'reception', 'developer']) expect(html).not.toContain(`data-plan="${p}"`)
   })
 
-  it.each(PRICING_LANGS)('%s: every paid plan says it is early access, and unbuilt features say coming', (lang) => {
-    const html = renderPricingPage(lang)
+  it.each(PRICING_LANGS)('%s: every paid plan says early access, never that it can be bought', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const soonText = COPY[lang].price.soon
+    // Report, Pro, Project cards + Organization, API, Enterprise.
+    expect(doc.querySelectorAll('.badge.early')).toHaveLength(6)
+    for (const b of doc.querySelectorAll('.badge.early')) expect(b.textContent).toBe(soonText)
+    expect(doc.querySelector('#plan-free .badge.now')?.textContent).toBe(PAGE_COPY[lang].now)
+    const text = doc.body.textContent!.toLowerCase()
+    for (const bad of ['buy now', 'checkout', 'subscribe now', 'add to cart', 'comprar ahora', 'jetzt kaufen']) expect(text).not.toContain(bad)
+    // The "now" column only lists what runs in the browser; the roadmap column holds the server features.
+    const next = doc.querySelector('#now-next .next')!.textContent!
+    for (const r of ['storage', 'checks', 'link', 'ids', 'history'] as const) expect(next).toContain(stripComing(COPY[lang].rows[r].label))
+    expect(doc.querySelector('#now-next .now')!.textContent).toContain(COPY[lang].rows.browser.note!)
+  })
+
+  it.each(PRICING_LANGS)('%s: one large price per card, 3–5 inclusions, one real capture', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    expect(doc.querySelectorAll('article.card')).toHaveLength(4)
+    for (const plan of ['free', 'report', 'pro', 'project'] as const) {
+      const card = doc.getElementById(`plan-${plan}`)!
+      const amts = [...card.querySelectorAll('.amt')].map((e) => e.textContent)
+      const want = plan === 'free' ? [eur(lang, 0)] : plan === 'report' ? [eur(lang, 19)]
+        : plan === 'pro' ? [eur(lang, 29), eur(lang, 24)] : [eur(lang, 149), eur(lang, 119)]
+      expect(amts, plan).toEqual(want)
+      const n = card.querySelectorAll('.inc li').length
+      expect(n, plan).toBeGreaterThanOrEqual(3)
+      expect(n, plan).toBeLessThanOrEqual(5)
+      expect(inclusions(lang, plan).every((s) => !/[(（]/.test(s)), plan).toBe(true)
+      const img = card.querySelectorAll('figure.shot img')
+      expect(img, plan).toHaveLength(1)
+      expect(img[0].getAttribute('src')).toBe(CAPTURES[plan].src)
+      expect(card.querySelector('figcaption')!.textContent).toBe(PAGE_COPY[lang].alt[plan])
+    }
+  })
+
+  it('every capture is a real file in public/', () => {
+    for (const c of Object.values(CAPTURES)) expect(existsSync(path.join(ROOT, 'public', c.src)), c.src).toBe(true)
+  })
+
+  it.each(PRICING_LANGS)('%s: monthly/yearly switch is two radios, monthly by default', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const r = doc.querySelectorAll<HTMLInputElement>('input[name="bill"]')
+    expect([...r].map((i) => i.value)).toEqual(['monthly', 'yearly'])
+    expect(r[0].checked).toBe(true)
+    expect(CSS + PAGE_CSS).toContain('.plans:has(#bill-y:checked) .pm{display:none}')
+  })
+
+  it.each(PRICING_LANGS)('%s: SEO — title and description length, JSON-LD offers follow D-370', (lang) => {
     const c = COPY[lang]
-    // Pro, Project, Organization, one-off report and API.
-    expect(html.split(esc(c.price.soon)).length - 1).toBe(5)
-    for (const r of ['storage', 'checks', 'link', 'ids', 'history'] as const) expect(c.rows[r].label).toMatch(/[(（].+[)）]$/)
+    expect(c.meta.title.length, 'title').toBeLessThanOrEqual(65)
+    expect(c.meta.description.length, 'description').toBeLessThanOrEqual(160)
+    const html = renderPricingPage(lang)
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])
+    const product = ld['@graph'].find((g: { '@type': string }) => g['@type'] === 'Product')
+    const byName = Object.fromEntries(product.offers.map((o: { name: string; price: string; availability: string }) => [o.name, o]))
+    expect(byName[c.names.free]).toMatchObject({ price: '0', priceCurrency: 'EUR', availability: 'https://schema.org/InStock' })
+    const paid: [string, number][] = [[c.names.report, 19], [c.names.pro, 29], [c.names.project, 149], [c.names.organization, 490], [c.names.api, 99], [c.names.enterprise, 12000]]
+    for (const [name, price] of paid) expect(byName[name], name).toMatchObject({ price: String(price), priceCurrency: 'EUR', availability: 'https://schema.org/PreOrder' })
+    expect(product.offers).toHaveLength(7)
   })
 
-  it('works without JavaScript: every plan and every row is in the HTML', () => {
-    const html = renderPricingPage('en')
-    for (const p of ['free', 'pro', 'project']) expect(html).toContain(`id="h-${p}"`)
-    for (const g of GROUPS) for (const r of g.rows) expect(html).toContain(COPY.en.rows[r.id].label)
-    expect(html).toContain('id="reception"')
-    for (const p of ['report', 'api', 'organization', 'enterprise']) expect(html).toContain(`data-plan="${p}"`)
+  it.each(PRICING_LANGS)('%s: the home header (logo, landing nav, current page marked)', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const header = doc.querySelector('header.site')!
+    expect(header.querySelector('.brand svg')).not.toBeNull()
+    expect(header.querySelector('.brand')!.textContent).toBe('IFC Viewer')
+    expect([...header.querySelectorAll('.links a')].map((a) => a.getAttribute('href'))).toEqual(chromeLinks(lang).nav.map((n) => n.href))
+    expect(header.querySelector('[aria-current="page"]')!.getAttribute('href')).toBe(pricingPath(lang))
+    expect(header.querySelector('.ic-sun')).not.toBeNull()
+    expect(header.querySelector('.ic-moon')).not.toBeNull()
   })
 
-  it('plan cells say included / not included to screen readers, not only with a symbol', () => {
+  it('works without JavaScript: every plan and the one email form are in the HTML', () => {
     const html = renderPricingPage('en')
-    expect(html).toContain('<span class="sr">Included</span>')
-    expect(html).toContain('<span class="sr">Not included</span>')
+    for (const p of ['free', 'report', 'pro', 'project', 'organization', 'api', 'enterprise']) expect(html).toContain(`id="plan-${p}"`)
+    expect(html.match(/<form/g)).toHaveLength(1)
+    for (const p of NOTIFY_PLANS) expect(html).toContain(`href="?plan=${p}#notify"`)
   })
 
-  it('choices are real radio buttons (keyboard and screen readers for free)', () => {
-    const html = renderPricingPage('en')
-    expect(html.match(/type="radio" name="role"/g)).toHaveLength(ROLES.length)
-    expect(html.match(/type="radio" name="show"/g)).toHaveLength(3)
+  it('the FAQ is styled (no default triangle)', () => {
+    expect(PAGE_CSS).toContain('.faq summary::-webkit-details-marker{display:none}')
+    expect(PAGE_CSS).toContain('list-style:none')
+  })
+})
+
+describe('pricing page copy (cards) ×10', () => {
+  const paths = (o: unknown, pre = ''): string[] =>
+    typeof o === 'string' ? [pre] : Array.isArray(o) ? o.flatMap((v, i) => paths(v, `${pre}[${i}]`))
+      : Object.entries(o as object).flatMap(([k, v]) => paths(v, pre ? `${pre}.${k}` : k))
+  const get = (o: unknown, p: string): unknown => p.split(/\.|\[|\]/).filter(Boolean).reduce<unknown>((a, k) => (a as Record<string, unknown>)?.[k], o)
+  const enPaths = paths(PAGE_COPY.en)
+  it.each(PRICING_LANGS)('%s has every string with the same placeholders', (lang) => {
+    expect(paths(PAGE_COPY[lang])).toEqual(enPaths)
+    const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join()
+    for (const p of enPaths) {
+      const v = get(PAGE_COPY[lang], p) as string
+      expect(v.trim().length, `${lang}: ${p}`).toBeGreaterThan(0)
+      expect(ph(v), `${lang}: ${p}`).toBe(ph(get(PAGE_COPY.en, p) as string))
+    }
   })
 })
 
 describe('pricing styles', () => {
+  it('page sheet: colours only in the token blocks, nothing under 13 px', () => {
+    const outside = PAGE_CSS.replace(/:root\{[^}]*\}/, '').replace(/@media \(prefers-color-scheme: light\)\{:root:not\(\[data-theme="dark"\]\)\{[^}]*\}\}/, '').replace(/:root\[data-theme="light"\]\{[^}]*\}/, '')
+    expect(outside.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi) ?? []).toEqual([])
+    const sizes = [...PAGE_CSS.matchAll(/font-size:(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]))
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13)
+  })
+
   it('colours live only in the theme token blocks', () => {
     const outside = CSS.replace(/:root\{[^}]*\}/, '').replace(/@media \(prefers-color-scheme: light\)\{:root:not\(\[data-theme="dark"\]\)\{[^}]*\}\}/, '').replace(/:root\[data-theme="light"\]\{[^}]*\}/, '')
     expect(outside.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi) ?? []).toEqual([])

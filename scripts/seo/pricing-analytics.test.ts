@@ -34,13 +34,13 @@ describe('pricing page analytics', () => {
     const viewed = sent.find((e) => e.event === 'pricing_viewed')
     expect(viewed?.properties.role).toBe('receive')
 
-    const role = doc.querySelector<HTMLInputElement>('.pick input[value="solo"]')!
-    role.checked = true
-    role.dispatchEvent(new dom.window.Event('change'))
-    doc.querySelector<HTMLInputElement>('form.wl input')!.dispatchEvent(new dom.window.Event('focus'))
+    const yearly = doc.querySelector<HTMLInputElement>('#bill-y')!
+    yearly.checked = true
+    yearly.dispatchEvent(new dom.window.Event('change'))
+    doc.querySelector<HTMLInputElement>('form.notify input[type="email"]')!.dispatchEvent(new dom.window.Event('focus'))
     doc.querySelector<HTMLElement>('[data-cta]')!.click()
 
-    for (const name of ['$pageview', 'pricing_viewed', 'pricing_role_picked', 'pricing_intent', 'pricing_cta_clicked']) {
+    for (const name of ['$pageview', 'pricing_viewed', 'pricing_billing_toggled', 'pricing_intent', 'pricing_cta_clicked']) {
       expect(sent.map((e) => e.event), name).toContain(name)
     }
     const session = sent[0].properties.$session_id as string
