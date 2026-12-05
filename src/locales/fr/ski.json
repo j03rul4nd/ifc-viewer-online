@@ -83,5 +83,37 @@
     "cafe": "Café / bar",
     "parking": "Parking",
     "lake": "Lac"
+  },
+  "wind": {
+    "title": "Vent",
+    "show": "Afficher le champ de vent 3D",
+    "loading": "Chargement du vent…",
+    "error": "Données de vent indisponibles. Décochez et réessayez.",
+    "paid": "Le champ de vent animé et l'exposition au vent par remontée font partie de l'offre ski payante.",
+    "legend": "Vitesse du vent (km/h)",
+    "scale": {
+      "calm": "Calme",
+      "light": "Faible",
+      "moderate": "Modéré",
+      "strong": "Fort",
+      "gusty": "Rafales"
+    },
+    "exposure": "Colorer remontées et pistes selon l'exposition au vent",
+    "rating": {
+      "good": "Bonne",
+      "moderate": "Modérée",
+      "poor": "Mauvaise"
+    },
+    "chip": "Exposition au vent : {{rating}} (rafales {{gust}} km/h)",
+    "note": "L'exposition utilise des seuils de rafale approximatifs à la gare d'arrivée et le long de la ligne. C'est une estimation, pas la décision d'exploitation de la station."
+  },
+  "timeline": {
+    "label": "Heure",
+    "play": "Lecture",
+    "pause": "Pause",
+    "live": "Direct",
+    "now": "Maintenant",
+    "ahead": "dans {{h}} h",
+    "ago": "il y a {{h}} h"
   }
 }

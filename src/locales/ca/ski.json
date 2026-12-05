@@ -83,5 +83,37 @@
     "cafe": "Cafeteria / bar",
     "parking": "Aparcament",
     "lake": "Estany"
+  },
+  "wind": {
+    "title": "Vent",
+    "show": "Mostra el camp de vent 3D",
+    "loading": "Carregant el vent…",
+    "error": "Dades de vent no disponibles. Desmarca i torna-ho a provar.",
+    "paid": "El camp de vent animat i l'exposició al vent per remuntador formen part del pla d'esquí de pagament.",
+    "legend": "Velocitat del vent (km/h)",
+    "scale": {
+      "calm": "Calma",
+      "light": "Fluix",
+      "moderate": "Moderat",
+      "strong": "Fort",
+      "gusty": "Ràfegues"
+    },
+    "exposure": "Acoloreix remuntadors i pistes per exposició al vent",
+    "rating": {
+      "good": "Bona",
+      "moderate": "Moderada",
+      "poor": "Dolenta"
+    },
+    "chip": "Exposició al vent: {{rating}} (ràfegues {{gust}} km/h)",
+    "note": "L'exposició fa servir llindars de ràfega aproximats a l'estació superior i al llarg de la línia. És una estimació, no la decisió operativa de l'estació."
+  },
+  "timeline": {
+    "label": "Hora",
+    "play": "Reprodueix",
+    "pause": "Pausa",
+    "live": "En directe",
+    "now": "Ara",
+    "ahead": "d'aquí a {{h}} h",
+    "ago": "fa {{h}} h"
   }
 }
