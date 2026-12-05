@@ -701,6 +701,20 @@ kbd {
   color: var(--text);
 }
 
+/* ── Native select popups follow the active theme ───────────────────────────
+   Chrome/Edge paint the <option> list from the select's color-scheme and the
+   option's own colors. Wrappers that override the page theme (.lp-light /
+   .lp-dark) must carry color-scheme too, or the popup stays dark inside a
+   light page (and vice versa). */
+.lp-light { color-scheme: light; }
+.lp-dark { color-scheme: dark; }
+select option,
+select optgroup {
+  background-color: var(--surface);
+  color: var(--text);
+}
+select option:disabled { color: var(--text-faint); }
+
 /* Applied via .lp-light wrapper — never touches the IFC viewer.                */
 
 /* Every token that carries TEXT clears WCAG AA (4.5:1) on both --bg and
