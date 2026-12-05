@@ -236,7 +236,7 @@ BCF 2.1 导出会把相同的问题封装到 Navisworks 和 BIMcollab 能识别�
 | 分析 | PostHog（客户端，无 PII） |
 | 构建 | Vite 6 + TypeScript（strict） |
 | 测试 | Vitest（jsdom） |
-| 部署 | Vercel（静态，零后端） |
+| 部署 | Cloudflare Pages（静态，零后端） |
 
 ---
 

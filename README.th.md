@@ -236,7 +236,7 @@ worker อิสระหลายตัวช่วยให้ UI ตอบส
 | Analytics | PostHog (ฝั่งไคลเอนต์ ไม่มี PII) |
 | Build | Vite 6 + TypeScript (strict) |
 | เทสต์ | Vitest (jsdom) |
-| Deploy | Vercel (สแตติก ไม่มี backend) |
+| Deploy | Cloudflare Pages (สแตติก ไม่มี backend) |
 
 ---
 

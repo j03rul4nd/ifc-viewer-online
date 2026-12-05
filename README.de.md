@@ -236,7 +236,7 @@ Jede Worker-Nachricht wird zur Laufzeit mit [Zod](https://zod.dev)-Schemata (`sr
 | Analytics | PostHog (clientseitig, keine PII) |
 | Build | Vite 6 + TypeScript (strict) |
 | Tests | Vitest (jsdom) |
-| Deployment | Vercel (statisch, kein Backend) |
+| Deployment | Cloudflare Pages (statisch, kein Backend) |
 
 ---
 

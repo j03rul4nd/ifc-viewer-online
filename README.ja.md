@@ -236,7 +236,7 @@ BCF 2.1 エクスポートは、同じ問題を Navisworks や BIMcollab が理�
 | 分析 | PostHog（クライアント側、PII なし） |
 | ビルド | Vite 6 + TypeScript（strict） |
 | テスト | Vitest（jsdom） |
-| デプロイ | Vercel（静的、バックエンドなし） |
+| デプロイ | Cloudflare Pages（静的、バックエンドなし） |
 
 ---
 
