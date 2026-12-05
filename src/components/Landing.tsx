@@ -11,16 +11,17 @@ import { trackEmailCaptured, trackProEntryClick } from '../lib/analytics'
 import { LanguageSelectorNav } from './LanguageSelector'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import * as Icons from './Icons'
-import CountUp       from './reactbits/CountUp'
-import ProfilePaths  from './landing/ProfilePaths'
 import IntegrationsHub from './landing/IntegrationsHub'
 import { INTEGRATIONS_COPY } from './landing/home-integrations'
 import { HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from './landing/home-copy'
 import { LocaleSuggestion } from './LocaleSuggestion'
 import { LandingMobileMenu } from './landing/LandingMobileMenu'
-import { HeroFigure, ShowcaseSection, CompareSection } from './landing/HomeShowcase'
+import { HeroFigure, CompareSection } from './landing/HomeShowcase'
+import { ProofSection, HowSection, JobsSection, TrustSection, PaidSection, MoreSection } from './landing/HomeStory'
+import { STORY, STORY_ORDER } from './landing/home-story'
+import { observeSections, SECTION_ATTR } from './landing/section-views'
 import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
-import { SHOWCASE_COPY, DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
+import { DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
 import BimoMascot, { type BimoMood } from './mascot/BimoMascot'
 
 interface LandingProps {
@@ -61,12 +62,6 @@ function ThemeToggleBtn({ theme, onToggle }: { theme: 'dark' | 'light'; onToggle
 
 const GITHUB_URL = 'https://github.com/j03rul4nd/ifc-viewer-online'
 
-const GITHUB_SVG = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-  </svg>
-)
-
 // ── FAQ accordion ─────────────────────────────────────────────────────────────
 function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false)
@@ -96,93 +91,6 @@ function FAQItem({ q, a }: { q: string; a: string }) {
     </div>
   )
 }
-
-// ── Hero preview card ─────────────────────────────────────────────────────────
-function HeroPreview({ lightBg }: { lightBg?: boolean }) {
-  const tooltipBg = lightBg
-    ? 'bg-[var(--surface)] shadow-sm'
-    : 'bg-[var(--surface)]'
-  return (
-    <div className="relative bg-[var(--bg)] flex overflow-hidden">
-      {/* 3D render — always shown */}
-      <div className="flex-1 relative overflow-hidden bg-black min-w-0">
-        <img
-          src={`${import.meta.env.BASE_URL}Renderizado_3D_detallado_de_edificio_modular.png`}
-          alt="Illustration: exploded view of a modular building with labels on its walls, slabs, beams and ducts"
-          className="w-full h-auto block"
-          width="1536"
-          height="1024"
-          loading="lazy"
-          decoding="async"
-        />
-        {/* Element tooltip — smaller on mobile */}
-        <div className={`absolute top-[46%] right-[4%] border border-[var(--border-strong)] rounded-lg px-2 sm:px-3 py-1.5 sm:py-2 text-[13px] backdrop-blur-md ${tooltipBg}`}>
-          <div className="font-mono text-[13px] text-[var(--accent-2)] mb-0.5">IfcWall</div>
-          <div className="font-medium">Exterior — 300mm</div>
-          <div className="text-[var(--text-dim)] text-[13px] mt-0.5">REI 60 · Load bearing</div>
-        </div>
-      </div>
-
-      {/* Validation panel mock — hidden on narrow screens */}
-      <div className="hidden sm:flex w-[220px] md:w-[260px] border-l border-[var(--border)] bg-[var(--surface)] flex-col shrink-0 overflow-hidden" aria-label="Validation panel preview">
-        {/* Panel header */}
-        <div className="px-3 py-2.5 border-b border-[var(--border)] flex items-center justify-between bg-[var(--surface-2)]">
-          <span className="font-mono text-[13px] text-[var(--text-faint)] tracking-[0.1em]">VALIDATION</span>
-          <div className="flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-[var(--ok)]" aria-hidden="true" />
-            <span className="text-[13px] font-semibold" style={{ color: 'var(--ok)' }}>87 / 100</span>
-          </div>
-        </div>
-
-        {/* Issue rows */}
-        <div className="flex-1 overflow-hidden p-2 flex flex-col gap-1" aria-hidden="true">
-          {[
-            { dot: 'var(--danger)', label: '3 duplicate GUIDs' },
-            { dot: 'var(--warn)',   label: '2 orphan elements' },
-            { dot: 'var(--warn)',   label: 'Coordinate offset > 10 km' },
-            { dot: 'var(--accent-2)', label: '18 empty property values' },
-            { dot: 'var(--ok)',     label: 'Spatial hierarchy OK' },
-            { dot: 'var(--ok)',     label: 'No MEP / structural clashes' },
-          ].map((row, i) => (
-            <div key={i} className="flex items-start gap-2 px-2 py-1.5 rounded-[6px] bg-[var(--surface-2)] text-[13px]">
-              <div className="w-1.5 h-1.5 rounded-full shrink-0 mt-[3px]" style={{ background: row.dot }} />
-              <span className="text-[var(--text-dim)] leading-tight truncate">{row.label}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Score bar */}
-        <div className="px-3 py-2.5 border-t border-[var(--border)]" aria-hidden="true">
-          <div className="flex justify-between text-[13px] text-[var(--text-faint)] mb-1.5">
-            <span>Health Score</span>
-            <span className="font-semibold" style={{ color: 'var(--ok)' }}>87</span>
-          </div>
-          <div className="h-[3px] bg-[var(--border)] rounded-full overflow-hidden">
-            <div className="h-full rounded-full" style={{ width: '87%', background: 'var(--ok)' }} />
-          </div>
-          <div className="text-[13px] text-[var(--text-faint)] mt-1.5">Processed in-browser · 0 uploads</div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ── Animation helpers ─────────────────────────────────────────────────────────
-
-// ── Feature icon map (static — icons don't need i18n) ─────────────────────────
-// Order mirrors the features array in locales: validator, IDS, 3D map, BCF,
-// multi-model, drag&drop, OPFS cache, editing, QTO, measurements, floor plans,
-// export, schemas, renderer, indexer.
-const FEATURE_ICONS = [
-  Icons.Sparkles, Icons.Shield,   Icons.Globe,    Icons.Comment,
-  Icons.Layers,   Icons.Upload,   Icons.Zap,      Icons.Ruler,
-  Icons.Building, Icons.Ruler,    Icons.Building, Icons.Upload,
-  Icons.Zap,      Icons.Sparkles, Icons.Layers,
-] as const
-
-// ── Privacy section icon map ───────────────────────────────────────────────────
-// Order: zero-uploads, verify-devtools, open-source, privacy-policy
-const PRIVACY_ICONS = [Icons.Lock, Icons.Eye, Icons.Zap, Icons.FileIfc] as const
 
 // ── Fix-guide categories ────────────────────────────────────────────────────
 // The 8 validation categories, each backed by a static, crawlable silo page at
@@ -278,20 +186,10 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
   // call .map() on a string — EN fallback shows until the new namespace arrives.
   const raw = {
     features:     t('features',              { returnObjects: true }),
-    typing:       t('typing',                { returnObjects: true }),
-    stats:        t('stats',                 { returnObjects: true }),
-    steps:        t('steps',                 { returnObjects: true }),
     faq:          t('faq',                   { returnObjects: true }),
-    privacyCards: t('privacySection.cards',  { returnObjects: true }),
   }
 
-  const FEATURES = (Array.isArray(raw.features) ? raw.features as Array<{ title: string; body: string; tip: string }> : [])
-    .map((f, i) => ({ ...f, icon: FEATURE_ICONS[i] ?? Icons.Upload }))
-
-  const PRIVACY_CARDS = (Array.isArray(raw.privacyCards) ? raw.privacyCards as Array<{ title: string; body: string }> : [])
-    .map((c, i) => ({ ...c, icon: PRIVACY_ICONS[i] ?? Icons.Check }))
-  const STATS        = Array.isArray(raw.stats)   ? raw.stats  as Array<{ label: string }> : []
-  const STEPS        = Array.isArray(raw.steps)   ? raw.steps  as Array<{ n: string; title: string; body: string }> : []
+  const FEATURES = Array.isArray(raw.features) ? raw.features as Array<{ title: string; body: string; tip: string }> : []
   const FAQ          = Array.isArray(raw.faq)     ? raw.faq    as Array<{ q: string; a: string }> : []
 
   // Keep <html lang> in sync — i18n.language updates synchronously on changeLanguage
@@ -300,6 +198,15 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
     document.documentElement.lang = i18n.language
   }, [i18n.language])
 
+  const story = STORY[homeLang(langShort)]
+
+  // section_viewed, once per section per visit (section-views.ts).
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => {
+    if (!scrollRef.current) return
+    return observeSections(scrollRef.current, langShort, STORY_ORDER)
+  }, [langShort])
+
   return (
     <Tooltip.Provider delayDuration={300}>
       {/*
@@ -307,7 +214,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         div owns the vertical scroll so momentum / rubber-band works correctly.
         -webkit-overflow-scrolling is set here for older Safari compat.
       */}
-      <div data-theme={landingTheme === 'dark' ? 'dark' : undefined} className={`landing-scroll absolute inset-0 overflow-auto bg-[var(--bg)] text-[var(--text)]${landingTheme === 'light' ? ' lp-light' : ' lp-dark'}`}>
+      <div ref={scrollRef} data-theme={landingTheme === 'dark' ? 'dark' : undefined} className={`landing-scroll absolute inset-0 overflow-auto bg-[var(--bg)] text-[var(--text)]${landingTheme === 'light' ? ' lp-light' : ' lp-dark'}`}>
 
         {/* ── Nav ── */}
         <nav
@@ -398,18 +305,13 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
 
         <LocaleSuggestion mode="navigate" />
 
-        {/* ── Hero ── */}
+        {/* ── 1. Hero: the pain, one button, the real capture ── */}
         <header
+          {...{ [SECTION_ATTR]: 'hero' }}
           className="relative max-w-[1200px] mx-auto px-4 sm:px-7 pt-8 sm:pt-12 pb-10 sm:pb-[60px] text-left"
           style={{ zIndex: 2 }}
         >
-          {/* What it costs and where it runs, as a line of text (no pill). */}
-          <p className="m-0 mb-4 sm:mb-5 text-[13px] sm:text-[14px] text-[var(--text-dim)]">
-            <span className="sm:hidden">{t('hero.badgeMobile')}</span>
-            <span className="hidden sm:inline">{t('hero.badge')}</span>
-          </p>
-
-          {/* H1 */}
+          {/* H1: the searched term, then the result in the reader's words. */}
           <h1
             className="font-semibold tracking-[-0.03em] leading-[1.08] mb-4 sm:mb-5 max-w-[900px] text-balance"
             style={{ fontSize: 'clamp(30px, 5.6vw, 54px)' }}
@@ -420,27 +322,16 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             {HOME_COPY[homeLang(langShort)].h1}
           </h1>
 
-          {/* Subtitle */}
           <p
-            className="text-[var(--text-dim)] leading-[1.5] sm:leading-[1.45] max-w-[700px] tracking-[-0.005em]"
-            style={{ fontSize: 'clamp(14px, 3.5vw, 19px)' }}
+            className="text-[var(--text-dim)] leading-[1.5] max-w-[680px] tracking-[-0.005em] m-0"
+            style={{ fontSize: 'clamp(15px, 3.6vw, 19px)' }}
           >
-            {t('hero.subtitleFull')}
+            {story.sub}
           </p>
 
-          {/* Secondary line: the receiving side of a delivery. */}
-          <p className="mt-3 mb-0 text-[13px] sm:text-[14px] text-[var(--text-dim)]" data-testid="home-delivery-line">
-            {DELIVERY_LINE[homeLang(langShort)].q}{' '}
-            <a href={DELIVERY_LINE[homeLang(langShort)].href} className="text-[var(--accent-2)] underline underline-offset-2">{DELIVERY_LINE[homeLang(langShort)].link}</a>
-          </p>
-
-          {/* CTA row */}
-          <div
-            className="flex gap-3 mt-6 sm:mt-7 flex-wrap items-center"
-          >
-            {/* Phone first: one tap loads the sample model. Only 24% of phone
-                visitors opened a model (desktop 57%) — few carry an IFC on
-                their phone, and the second button used to be GitHub. */}
+          {/* One primary action. On a phone few people carry an IFC, so the
+              button loads the sample model there (24% vs 57% opened a model). */}
+          <div className="flex gap-x-5 gap-y-3 mt-6 sm:mt-7 flex-wrap items-center">
             <button
               type="button"
               onClick={onLaunch}
@@ -449,298 +340,65 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
               <Icons.ArrowRight size={15} />
               {t('actions.loadDemo')}
             </button>
-            <button type="button" onClick={onOpenUpload} className="inline-flex items-center gap-2 h-11 px-5 rounded-[10px] border border-[var(--border-strong)] text-[var(--text)] sm:border-transparent sm:bg-[var(--accent)] sm:text-white font-semibold hover:brightness-110 active:brightness-95 transition-[filter] cursor-pointer">
-              <span className="inline-flex items-center gap-2 text-[13px] sm:text-[14px] font-medium">
-                <Icons.Upload size={14} />
-                {t('actions.openAnIfc')}
-              </span>
+            <button type="button" onClick={onOpenUpload} className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-[10px] bg-[var(--accent)] text-white text-[14px] font-semibold hover:brightness-110 active:brightness-95 transition-[filter] cursor-pointer">
+              <Icons.Upload size={14} />
+              {story.open}
             </button>
-
-            <a
-              href={GITHUB_URL}
-              target="_blank" rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-2 h-[38px] px-4 text-[13px] sm:text-[14px] font-medium rounded-[9px] border border-[var(--border-strong)] text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors no-underline"
-              aria-label="View source code on GitHub"
-            >
-              {GITHUB_SVG}
-              {t('actions.viewOnGithub')}
-            </a>
-          </div>
-
-          {/* Trust line */}
-          <div
-            className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--text-faint)]"
-          >
-            <span className="hidden sm:inline">{t('hero.trustLine')}</span>
-            <span className="sm:hidden">{t('hero.trustLineMobile')}</span>
-            <span aria-hidden="true">·</span>
-            <button
-              onClick={onNavigateToPrivacy}
-              className="inline-flex items-center gap-1 font-medium cursor-pointer bg-transparent border-0 p-0 hover:underline underline-offset-2 transition-colors"
-              style={{ color: 'var(--ok)' }}
-            >
-              <Icons.Lock size={9} />
-              Privacy Policy
+            <button type="button" onClick={onOpenUpload} className="sm:hidden text-[14px] text-[var(--accent-2)] font-medium underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer">
+              {story.open}
+            </button>
+            <button type="button" onClick={onOpenDemoGallery} className="hidden sm:inline text-[14px] text-[var(--text-dim)] hover:text-[var(--accent-2)] underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer">
+              {story.sample}
             </button>
           </div>
 
-          {/* Demo gallery link — captures users who don't have an IFC at hand */}
-          <div
-            className="mt-3"
-          >
-            <button
-              onClick={onOpenDemoGallery}
-              className="text-[13px] text-[var(--text-faint)] hover:text-[var(--accent-2)] transition-colors cursor-pointer underline-offset-2 hover:underline"
-            >
-              {t('demoGallery.openCta')} →
-            </button>
-          </div>
+          <p className="mt-4 mb-0 text-[13px] sm:text-[14px] text-[var(--text-faint)]">{story.facts}</p>
+
+          {/* The receiving side of a delivery, as a text link (paid offer page). */}
+          <p className="mt-2 mb-0 text-[13px] sm:text-[14px] text-[var(--text-dim)]" data-testid="home-delivery-line">
+            <a href={DELIVERY_LINE[homeLang(langShort)].href} className="text-[var(--accent-2)] underline underline-offset-2">{story.receiving}</a>
+          </p>
 
           {/* The product itself: a capture of the viewer, not an illustration. */}
           <HeroFigure lang={langShort} />
         </header>
 
-        {/* ── Compatible strip ── */}
-        <section
-          className="border-t border-b border-[var(--border)] py-5 sm:py-[26px] px-4 sm:px-7 text-center"
-          style={{ zIndex: 2, position: 'relative' }}
-          aria-label="Supported BIM authoring tools"
-        >
-          <div className="text-[13px] text-[var(--text-faint)] mb-3 sm:mb-4 font-medium">
-            {t('compatible.label')}
-          </div>
-          <div className="flex gap-4 sm:gap-10 justify-center flex-wrap text-[13px] sm:text-[15px] font-medium text-[var(--text-dim)] tracking-tight">
-            {['Revit', 'ArchiCAD', 'Tekla', 'Allplan', 'Vectorworks', 'BricsCAD BIM'].map((name) => (
-              <span key={name}>{name}</span>
-            ))}
-          </div>
-        </section>
+        <ProofSection lang={langShort} onOpenUpload={onOpenUpload} />
 
-        {/* ── Stats strip ── */}
-        <section
-          className="border-b border-[var(--border)] py-10 sm:py-[52px] px-4 sm:px-7"
-          style={{
-            zIndex: 2,
-            position: 'relative',
-          }}
-          aria-label="Key statistics"
-        >
-          <div className="max-w-[900px] mx-auto grid grid-cols-2 gap-y-8 sm:gap-y-10 gap-x-4 sm:gap-x-6 sm:grid-cols-4">
-            {[
-              { to: 44,  suffix: '',  stiffness: 70,  numCls: '' },
-              { to: 4,   suffix: '',  stiffness: 90,  numCls: '' },
-              { to: 100, suffix: '%', stiffness: 60,  numCls: '' },
-              { to: 0,   suffix: '',  stiffness: 90,  numCls: 'text-[var(--ok)]' },
-            ].map((s, i) => (
-              <CountUp
-                key={i}
-                to={s.to}
-                suffix={s.suffix}
-                label={STATS[i]?.label ?? ''}
-                stiffness={s.stiffness}
-                damping={22}
-                numberClassName={`text-[38px] sm:text-[52px] font-semibold tracking-[-0.04em] ${s.numCls || 'text-[var(--text)]'}`}
-                labelClassName="text-[13px] text-[var(--text-faint)] mt-1 tracking-[0.02em]"
-              />
-            ))}
-          </div>
-        </section>
+        <HowSection lang={langShort} />
 
-        <ShowcaseSection
+        <JobsSection
           lang={langShort}
           links={{
-            validation: validatorHref,
-            skyline: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
-            aerial: `${blogBase}ifc-coordinates-georeferencing/`,
             ids: validatorHref,
             delivery: `${import.meta.env.BASE_URL}${DELIVERY_SLUG[homeLang(langShort)]}/`,
+            sdk: '/sdk/',
           }}
         />
 
+        <TrustSection lang={langShort} githubUrl={GITHUB_URL} onNavigateToPrivacy={onNavigateToPrivacy} />
+
         <CompareSection lang={langShort} solibriHref={solibriHref} />
 
-        <ProfilePaths lang={langShort} onLaunch={onLaunch} />
+        <PaidSection
+          lang={langShort}
+          deliveryHref={`${import.meta.env.BASE_URL}${DELIVERY_SLUG[homeLang(langShort)]}/`}
+          pricingHref={`${import.meta.env.BASE_URL}${pricingPath(langShort).slice(1)}`}
+          onPricingClick={() => trackProEntryClick({ source: 'landing' })}
+        />
+
+        <MoreSection
+          lang={langShort}
+          links={{
+            skyline: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
+            aerial: `${blogBase}ifc-coordinates-georeferencing/`,
+          }}
+          primary={PRIMARY_FEATURES.map((idx) => FEATURES[idx]).filter(Boolean)}
+          rest={FEATURES.filter((_, i) => !(PRIMARY_FEATURES as readonly number[]).includes(i))}
+        />
 
         {/* «IFC-Datei öffnen», «ouvrir un fichier IFC», «abrir un archivo IFC»: answered where the language is searched that way. */}
         <HomeGuideSection lang={langShort} />
-
-        {/* ── Privacy & Security ── */}
-        <section
-          id="privacy-security"
-          className="border-t border-[var(--border)] py-14 sm:py-[90px] px-4 sm:px-7"
-          aria-labelledby="privacy-heading"
-        >
-          <div className="max-w-[1200px] mx-auto">
-            <div className="text-center mb-10 sm:mb-[60px]">
-              <div className="text-[13px] font-medium mb-2 sm:mb-2.5" style={{ color: 'var(--ok)' }}>
-                {t('privacySection.label')}
-              </div>
-              <h2
-                id="privacy-heading"
-                className="font-semibold tracking-[-0.03em] m-0"
-                style={{ fontSize: 'clamp(24px, 6.5vw, 42px)' }}
-              >
-                {t('privacySection.title')}
-              </h2>
-              <p className="text-[14px] sm:text-[16px] text-[var(--text-dim)] mt-3 max-w-[540px] mx-auto">
-                {t('privacySection.subtitle')}
-              </p>
-            </div>
-
-            <div
-              className="lp-card-grid grid border border-[var(--border)] rounded-xl sm:rounded-2xl overflow-hidden"
-              style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}
-            >
-              {PRIVACY_CARDS.map((card, i) => (
-                <div
-                  key={i}
-                  className="p-5 sm:p-7 bg-[var(--surface)] hover:bg-[var(--surface-2)] transition-colors"
-                >
-                  <div
-                    className="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] rounded-lg flex items-center justify-center mb-3 sm:mb-4"
-                    style={{ background: 'color-mix(in srgb, var(--ok) 10%, transparent)', color: 'var(--ok)' }}
-                    aria-hidden="true"
-                  >
-                    <card.icon size={15} />
-                  </div>
-                  <div className="text-[14px] sm:text-[15px] font-semibold tracking-tight mb-1.5">
-                    {card.title}
-                  </div>
-                  <div className="text-[13px] text-[var(--text-dim)] leading-[1.55]">{card.body}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="text-center mt-8 sm:mt-10">
-              <button
-                onClick={onNavigateToPrivacy}
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline underline-offset-2 cursor-pointer bg-transparent border-0 p-0 transition-colors"
-                style={{ color: 'var(--ok)' }}
-              >
-                <Icons.Lock size={11} />
-                {t('privacySection.ctaText')}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Features ── */}
-        <section id="features" className="max-w-[1200px] mx-auto px-4 sm:px-7 py-14 sm:py-[90px]" aria-labelledby="features-heading">
-          <div className="text-center mb-10 sm:mb-[60px]">
-            <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5">
-              {t('featuresSection.label')}
-            </div>
-            <h2
-              id="features-heading"
-              className="font-semibold tracking-[-0.03em] m-0"
-              style={{ fontSize: 'clamp(24px, 6.5vw, 42px)' }}
-            >
-              {t('featuresSection.title')}
-            </h2>
-            <p className="text-[14px] sm:text-[16px] text-[var(--text-dim)] mt-3 max-w-[600px] mx-auto">
-              {t('featuresSection.subtitle')}
-            </p>
-          </div>
-
-          {/* Feature cards grid */}
-          <div
-            className="lp-card-grid grid border border-[var(--border)] rounded-xl sm:rounded-2xl overflow-hidden"
-            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}
-          >
-            {PRIMARY_FEATURES.map((idx) => FEATURES[idx]).filter(Boolean).map((f, i) => (
-              <div className="w-full" key={i}>
-                <div
-                  className="p-5 sm:p-7 h-full bg-[var(--surface)] hover:bg-[var(--surface-2)] transition-colors"
-                >
-                  <Tooltip.Root>
-                    <Tooltip.Trigger asChild>
-                      <div
-                        className="w-[30px] sm:w-[34px] h-[30px] sm:h-[34px] rounded-lg bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-[var(--accent-2)] flex items-center justify-center mb-3 sm:mb-4 cursor-default"
-                        aria-hidden="true"
-                      >
-                        <f.icon size={15} />
-                      </div>
-                    </Tooltip.Trigger>
-                    <Tooltip.Portal>
-                      <Tooltip.Content
-                        side="top"
-                        sideOffset={6}
-                        className="px-2.5 py-1.5 rounded-lg text-[13px] font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-dim)] shadow-xl backdrop-blur-sm z-50 select-none"
-                      >
-                        {f.tip}
-                        <Tooltip.Arrow className="fill-[var(--border)]" />
-                      </Tooltip.Content>
-                    </Tooltip.Portal>
-                  </Tooltip.Root>
-
-                  <div className="text-[14px] sm:text-[15px] font-semibold tracking-tight mb-1.5">
-                    {f.title}
-                  </div>
-                  <div className="text-[13px] sm:text-[14px] text-[var(--text-dim)] leading-[1.55]">{f.body}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* The generated picture that used to open the page: kept, lower, and
-              labelled for what it is. */}
-          <figure className="m-0 mt-10 sm:mt-14 max-w-[920px] mx-auto">
-            <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
-              <HeroPreview lightBg={landingTheme === 'light'} />
-            </div>
-            <figcaption className="mt-3 text-[13px] text-[var(--text-faint)] text-center">
-              {SHOWCASE_COPY[homeLang(langShort)].illustration}
-            </figcaption>
-          </figure>
-
-          {/* The rest, without competing with the six above. */}
-          <div className="mt-8 sm:mt-10 text-center">
-            <h3 className="text-[13px] font-medium text-[var(--text-dim)] m-0 mb-3">{HOME_COPY[homeLang(langShort)].moreFeatures}</h3>
-            <ul className="list-none m-0 p-0 flex flex-wrap justify-center gap-2" data-testid="more-features">
-              {FEATURES.filter((_, i) => !(PRIMARY_FEATURES as readonly number[]).includes(i)).map((f) => (
-                <li key={f.title} className="text-[13px] text-[var(--text-dim)] px-3 py-1.5 rounded-full border border-[var(--border)]" title={f.body}>{f.title}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* ── How it works ── */}
-        <section id="how" className="border-t border-[var(--border)] py-14 sm:py-[90px] px-4 sm:px-7" aria-labelledby="how-heading">
-          <div className="max-w-[1200px] mx-auto">
-            <div className="text-center mb-10 sm:mb-[60px]">
-              <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5">
-                {t('howItWorksSection.label')}
-              </div>
-              <h2
-                id="how-heading"
-                className="font-semibold tracking-[-0.03em] m-0"
-                style={{ fontSize: 'clamp(24px, 6.5vw, 42px)' }}
-              >
-                {t('howItWorksSection.title')}
-              </h2>
-            </div>
-
-            <div className="grid gap-4 sm:gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
-              {STEPS.map((s, i) => (
-                <div key={i} className="rounded-xl w-full border border-[var(--border)] bg-[var(--surface)]">
-                  <div
-                    className="p-5 sm:p-[26px] h-full"
-                  >
-                    <div
-                      className="text-[24px] sm:text-[28px] font-semibold mb-3 tracking-tight"
-                      style={{ color: 'var(--accent-2)' }}
-                      aria-hidden="true"
-                    >
-                      {s.n}
-                    </div>
-                    <div className="text-[15px] sm:text-[16px] font-semibold tracking-tight mb-2">{s.title}</div>
-                    <div className="text-[13px] text-[var(--text-dim)] leading-[1.55]">{s.body}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* ── Fix guides (internal linking → crawlable /fix/ SEO pages) ── */}
         <section
@@ -809,87 +467,10 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         {/* ── Integrations ── */}
         <IntegrationsHub lang={langShort} />
 
-        {/* ── Open source callout ── */}
-        <section
-          className="border-t border-[var(--border)] py-10 sm:py-[60px] px-4 sm:px-7"
-          aria-labelledby="opensource-heading"
-        >
-          <div className="max-w-[760px] mx-auto text-center">
-            {/* Light mode: inner card with border + shadow */}
-            {landingTheme === 'light' && (
-              <div
-                className="relative mx-auto mb-8 sm:mb-10 rounded-2xl border border-[color-mix(in_srgb,var(--accent)_18%,transparent)] overflow-hidden"
-                style={{
-                  background: 'var(--surface)',
-                  boxShadow: '0 1px 3px color-mix(in srgb, var(--text) 8%, transparent)',
-                  backdropFilter: 'blur(8px)',
-                  padding: 'clamp(28px, 5vw, 52px)',
-                }}
-              >
-                <div className="relative">
-                  <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5">
-                    {t('openSource.label')}
-                  </div>
-                  <h2
-                    id="opensource-heading"
-                    className="font-semibold tracking-[-0.03em] mb-3 sm:mb-4"
-                    style={{ fontSize: 'clamp(20px, 5.5vw, 32px)' }}
-                  >
-                    {t('openSource.title')}
-                  </h2>
-                  <p className="text-[13.5px] sm:text-[15px] text-[var(--text-dim)] leading-[1.55] mb-6 sm:mb-7 max-w-[540px] mx-auto">
-                    {t('openSource.body')}
-                  </p>
-                  <div className="flex gap-3 justify-center flex-wrap">
-                    <a
-                      href={GITHUB_URL}
-                      target="_blank" rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 h-[38px] px-4 sm:px-5 text-[13.5px] sm:text-[14px] font-medium rounded-[9px] border border-[var(--border-strong)] text-[var(--text)] hover:bg-[color-mix(in_srgb,var(--accent)_6%,transparent)] transition-colors no-underline"
-                      aria-label="View source code on GitHub"
-                    >
-                      {GITHUB_SVG}
-                      {t('actions.viewSourceOnGithub')}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Dark mode: original layout */}
-            {landingTheme === 'dark' && (
-              <>
-                <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5">
-                  {t('openSource.label')}
-                </div>
-                <h2
-                  id="opensource-heading"
-                  className="font-semibold tracking-[-0.03em] mb-3 sm:mb-4"
-                  style={{ fontSize: 'clamp(20px, 5.5vw, 32px)' }}
-                >
-                  {t('openSource.title')}
-                </h2>
-                <p className="text-[13.5px] sm:text-[15px] text-[var(--text-dim)] leading-[1.55] mb-6 sm:mb-7 max-w-[540px] mx-auto">
-                  {t('openSource.body')}
-                </p>
-                <div className="flex gap-3 justify-center flex-wrap">
-                  <a
-                    href={GITHUB_URL}
-                    target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 h-[38px] px-4 sm:px-5 text-[13.5px] sm:text-[14px] font-medium rounded-[9px] border border-[var(--border-strong)] text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors no-underline"
-                    aria-label="View source code on GitHub"
-                  >
-                    {GITHUB_SVG}
-                    {t('actions.viewSourceOnGithub')}
-                  </a>
-                </div>
-              </>
-            )}
-          </div>
-        </section>
-
         {/* ── FAQ ── */}
         <section
           id="faq"
+          {...{ [SECTION_ATTR]: 'faq' }}
           className="border-t border-[var(--border)] py-12 sm:py-[90px] px-4 sm:px-7"
           aria-labelledby="faq-heading"
           itemScope
@@ -909,6 +490,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
 
         {/* ── Final CTA ── */}
         <section
+          {...{ [SECTION_ATTR]: 'final' }}
           className="border-t border-[var(--border)] py-14 sm:py-20 px-4 sm:px-7 text-center"
           style={{ position: 'relative', overflow: 'hidden', minHeight: '300px' }}
         >
@@ -920,27 +502,15 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
               className="font-semibold tracking-[-0.03em] mb-3 sm:mb-4"
               style={{ fontSize: 'clamp(28px, 8vw, 48px)' }}
             >
-              {t('finalCta.title')}
+              {story.final.title}
             </h2>
 
             <p
               className="text-[14px] sm:text-[16px] text-[var(--text-dim)] mb-2 sm:mb-3"
             >
-              {t('finalCta.subtitle')}
+              {story.final.sub}
             </p>
 
-            <p
-              className="text-[13px] text-[var(--text-faint)] mb-7 sm:mb-8"
-            >
-              {t('finalCta.githubLine')}{' '}
-              <a
-                href={GITHUB_URL}
-                target="_blank" rel="noopener noreferrer"
-                className="text-[var(--accent-2)] hover:underline"
-              >
-                GitHub
-              </a>
-            </p>
 
             <div
               className="flex flex-col items-center gap-3"

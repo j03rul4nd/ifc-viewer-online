@@ -120,15 +120,13 @@ describe('home page: where the pictures sit', () => {
     expect(header).not.toContain('<HeroPreview')
   })
 
-  it('keeps the generated picture, lower down and labelled as an illustration', () => {
-    const at = src.lastIndexOf('<HeroPreview')
-    expect(at).toBeGreaterThan(src.indexOf('id="features"'))
-    expect(src.slice(at, at + 600)).toContain('.illustration}')
-    expect(src).toMatch(/alt="Illustration:/)
+  it('drops the generated picture: every image on the page is a capture', () => {
+    expect(src).not.toContain('<HeroPreview')
+    expect(src).not.toMatch(/alt="Illustration:/)
   })
 
-  it('shows the captures and the comparison before the three paths', () => {
-    const order = ['<ShowcaseSection', '<CompareSection', '<ProfilePaths'].map((t) => src.indexOf(t))
+  it('tells the story in order: proof, steps, jobs, trust, comparison, paid step, the rest', () => {
+    const order = ['<ProofSection', '<HowSection', '<JobsSection', '<TrustSection', '<CompareSection', '<PaidSection', '<MoreSection'].map((t) => src.indexOf(t))
     expect(order.every((n) => n > 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
@@ -137,6 +135,11 @@ describe('home page: where the pictures sit', () => {
     const comp = read('src/components/landing/HomeShowcase.tsx')
     expect(comp.match(/fetchpriority: 'high'/g)).toHaveLength(1)
     expect(comp.match(/loading="lazy"/g)).toHaveLength(1)
+  })
+
+  it('shows every capture once, each next to the words about it', () => {
+    const story = read('src/components/landing/HomeStory.tsx')
+    for (const id of SHOT_ORDER) expect(story, id).toMatch(new RegExp(`'${id}'|"${id}"`))
   })
 })
 

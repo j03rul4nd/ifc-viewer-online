@@ -15,7 +15,7 @@ import { generateLangShells } from '../../../scripts/seo/generate-lang-shells'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
 const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf8')
-const SOURCES = ['src/components/Landing.tsx', 'src/components/landing/ProfilePaths.tsx', 'src/components/landing/HomeShowcase.tsx', 'src/components/landing/HomeGuide.tsx', 'src/components/landing/IntegrationsHub.tsx'].map((p) => [p, read(p)] as const)
+const SOURCES = ['src/components/Landing.tsx', 'src/components/landing/HomeStory.tsx', 'src/components/landing/HomeShowcase.tsx', 'src/components/landing/HomeGuide.tsx', 'src/components/landing/IntegrationsHub.tsx'].map((p) => [p, read(p)] as const)
 
 describe('home page design', () => {
   it('uses no animated background or text-effect components', () => {
@@ -205,9 +205,9 @@ describe('localized home shells', () => {
       expect(shell('ja')).not.toContain('undefined')
     })
 
-    it('the page renders them from the same data, after the three paths', () => {
+    it('the page renders them from the same data, after the two jobs', () => {
       const src = read('src/components/Landing.tsx')
-      expect(src.indexOf('<HomeGuideSection')).toBeGreaterThan(src.indexOf('<ProfilePaths'))
+      expect(src.indexOf('<HomeGuideSection')).toBeGreaterThan(src.indexOf('<JobsSection'))
       expect(read('src/components/landing/HomeGuide.tsx')).toContain('HOME_GUIDE[')
     })
   })
