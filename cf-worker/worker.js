@@ -24,6 +24,8 @@
  * Free tier limits (2026): CF Workers 100,000 req/day · Resend 3,000 emails/month.
  */
 
+import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash } from '../src/lib/leads/lead-mail.ts'
+
 const ALLOWED_ORIGINS = [
   'https://www.ifcvieweronline.eu',
   'https://ifcvieweronline.eu',
@@ -175,16 +177,28 @@ async function handleSubscribe(request, env, cors) {
     return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, cors ?? {})
   }
 
-  const { email, source = 'landing', locale = 'en' } = body
+  const lead = normalizeSubscribe(body)
+  const { email, source, locale } = lead
 
   if (!isValidEmail(email)) {
     return jsonResponse({ ok: false, error: 'Invalid email address' }, 422, cors ?? {})
+  }
+
+  // Our own copy first (one record per email per interest, KV): the lead is
+  // kept even if Resend is down, and this is what /subscribers lists. Sends
+  // the single confirmation only when LEAD_MAIL_LIVE=true (default off).
+  let outcome = { stored: false, duplicate: false, mailed: false }
+  try {
+    outcome = await recordLead(env, lead)
+  } catch (err) {
+    console.error('[worker] lead store failed:', err instanceof Error ? err.message : 'unknown')
   }
 
   const audienceId = env.RESEND_AUDIENCE_ID
   const apiKey     = env.RESEND_API_KEY
 
   if (!apiKey || !audienceId) {
+    if (outcome.stored) return jsonResponse({ ok: true, already: outcome.duplicate }, 200, cors ?? {})
     console.error('[worker] Missing RESEND_API_KEY or RESEND_AUDIENCE_ID secret')
     return jsonResponse({ ok: false, error: 'Service not configured' }, 503, cors ?? {})
   }
@@ -204,7 +218,7 @@ async function handleSubscribe(request, env, cors) {
           unsubscribed: false,
           first_name: '',
           last_name:  '',
-          data: { source, locale, signed_up_at: new Date().toISOString() },
+          data: { source, locale, surface: lead.surface, interest: lead.interest, plan: lead.plan, signed_up_at: new Date().toISOString() },
         }),
       },
     )
@@ -220,10 +234,70 @@ async function handleSubscribe(request, env, cors) {
     // Log the status only — the Resend error body can echo the submitted email
     // address, and personal data must not leak into logs (GDPR data minimisation).
     console.error('[worker] Resend error status:', resendRes.status)
+    if (outcome.stored) return jsonResponse({ ok: true, already: outcome.duplicate }, 200, cors ?? {})
     return jsonResponse({ ok: false, error: 'Subscription failed' }, 500, cors ?? {})
   }
 
   return jsonResponse({ ok: true }, 200, cors ?? {})
+}
+
+async function handleUnsubscribe(url, env) {
+  const email = String(url.searchParams.get('e') ?? '').trim().toLowerCase()
+  const token = String(url.searchParams.get('t') ?? '')
+  const appUrl = env.APP_URL || DEFAULT_APP_URL
+  const page = (title, desc, status) => new Response(renderMessageHtml(appUrl, title, desc), {
+    status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+  })
+  if (!(await verifyUnsubscribe(env.LEAD_UNSUB_SECRET, email, token))) {
+    return page('Link not valid', 'This unsubscribe link is not valid. Reply to any of our emails and we will remove you by hand.', 400)
+  }
+  if (env.LEADS) await env.LEADS.put(`unsub:${await emailHash(email)}`, new Date().toISOString())
+  if (env.RESEND_API_KEY && env.RESEND_AUDIENCE_ID) {
+    try {
+      await fetch(`https://api.resend.com/audiences/${env.RESEND_AUDIENCE_ID}/contacts/${encodeURIComponent(email)}`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unsubscribed: true }),
+      })
+    } catch { /* KV flag above already stops our mail */ }
+  }
+  return page('Unsubscribed', 'Done. You will not get more emails from IFC Viewer Online.', 200)
+}
+
+const SUBSCRIBER_FIELDS = ['created_at', 'last_at', 'count', 'interest', 'source', 'surface', 'plan', 'locale', 'email', 'mailed_at', 'consent']
+
+/** GET /subscribers[?interest=clash][&source=pain:][&format=json] — Bearer LEADS_ADMIN_TOKEN. */
+async function handleSubscribersExport(request, url, env) {
+  const auth = request.headers.get('Authorization') ?? ''
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
+  if (!env.LEADS_ADMIN_TOKEN || !safeEqual(token, env.LEADS_ADMIN_TOKEN)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
+  }
+  if (!env.LEADS) return jsonResponse({ ok: false, error: 'LEADS not bound' }, 503)
+  const interest = (url.searchParams.get('interest') ?? '').replace(/[^a-z0-9_]/g, '')
+  const sourcePrefix = url.searchParams.get('source') ?? ''
+  const rows = []
+  let cursor
+  do {
+    const pageRes = await env.LEADS.list({ prefix: interest ? `sub:${interest}:` : 'sub:', cursor })
+    for (const k of pageRes.keys) {
+      const raw = await env.LEADS.get(k.name)
+      if (!raw) continue
+      try {
+        const r = JSON.parse(raw)
+        if (!sourcePrefix || String(r.source ?? '').startsWith(sourcePrefix)) rows.push(r)
+      } catch { /* skip */ }
+    }
+    cursor = pageRes.list_complete ? undefined : pageRes.cursor
+  } while (cursor)
+  rows.sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+  const noStore = { 'Cache-Control': 'no-store' }
+  if (url.searchParams.get('format') === 'json') return jsonResponse({ ok: true, subscribers: rows }, 200, noStore)
+  const csv = [SUBSCRIBER_FIELDS.join(','), ...rows.map((r) => SUBSCRIBER_FIELDS.map((f) => csvCell(r[f])).join(','))].join('\r\n')
+  return new Response('﻿' + csv + '\r\n', {
+    status: 200,
+    headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="subscribers.csv"', ...noStore },
+  })
 }
 
 // ── Report rendering ──────────────────────────────────────────────────────────
@@ -1546,6 +1620,15 @@ export default {
       // Email capture
       if (url.pathname === '/subscribe' && request.method === 'POST') {
         return await handleSubscribe(request, env, corsHeaders(origin))
+      }
+      // Unsubscribe link in the confirmation mail (GET opens a page, POST is
+      // the one-click List-Unsubscribe-Post from mail clients).
+      if (url.pathname === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) {
+        return await handleUnsubscribe(url, env)
+      }
+      // Leads by interest/source for 1:1 follow-up (LEADS_ADMIN_TOKEN).
+      if (url.pathname === '/subscribers' && request.method === 'GET') {
+        return await handleSubscribersExport(request, url, env)
       }
 
       return jsonResponse({ ok: false, error: 'Not found' }, 404, cors)

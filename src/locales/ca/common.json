@@ -407,5 +407,8 @@
       "noOldMatch": "Cap dels fitxers triats no pertany a aquesta federació.",
       "sizeUnknown": "mida desconeguda"
     }
+  },
+  "notify": {
+    "consent": "Fem servir aquest email només per escriure’t sobre aquesta funció: una confirmació ara i una altra quan estigui llesta. Dona’t de baixa amb un clic des de qualsevol email."
   }
 }

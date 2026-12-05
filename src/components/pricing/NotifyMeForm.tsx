@@ -19,7 +19,8 @@ export default function NotifyMeForm({ source, label, compact = false, text, onD
   onDone?: () => void
 }) {
   const copy = text ?? { submit: 'Notify me', thanks: "Thanks — we'll email you once, when it launches.", error: 'Could not save it. Try again.' }
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const consent = t('common:notify.consent', { defaultValue: 'We use this email only to write about this feature. Unsubscribe in one click from any email.' })
   const [email, setEmail] = useState(initialEmail ?? '')
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
 
@@ -28,7 +29,11 @@ export default function NotifyMeForm({ source, label, compact = false, text, onD
     const value = email.trim()
     if (!value) return
     setStatus('loading')
-    const r = await subscribeEmail(value, source, i18n.language)
+    const r = await subscribeEmail(value, source, i18n.language, {
+      surface: typeof lead?.surface === 'string' ? lead.surface : undefined,
+      interest: (lead as { topic?: string } | undefined)?.topic,
+      consent: `${label} ${consent}`.trim(),
+    })
     if (r.ok || r.already || (r.disabled && import.meta.env.DEV)) {
       setStatus('done')
       trackEmailCaptured({ source, already_subscribed: !!r.already, locale: i18n.language }, lead)
@@ -63,6 +68,7 @@ export default function NotifyMeForm({ source, label, compact = false, text, onD
           {copy.submit}
         </button>
       </div>
+      <p className="m-0 text-[11px] leading-snug text-[var(--text-faint,var(--text-dim))]">{consent}</p>
       {status === 'error' && <p className="text-[11.5px] text-[var(--error,#f85149)]" role="alert">{copy.error}</p>}
     </form>
   )

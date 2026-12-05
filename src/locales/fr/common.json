@@ -407,5 +407,8 @@
       "noOldMatch": "Aucun des fichiers choisis n'appartient à cette fédération.",
       "sizeUnknown": "taille inconnue"
     }
+  },
+  "notify": {
+    "consent": "Nous utilisons cet e-mail uniquement pour vous écrire sur cette fonction : une confirmation maintenant, puis quand elle sera prête. Désinscription en un clic depuis chaque e-mail."
   }
 }
