@@ -62,12 +62,12 @@ const CARD_PLANS: readonly CardPlan[] = ['free', 'report', 'pro', 'project']
 export const NOTIFY_PLANS = ['report', 'pro', 'project', 'organization', 'api', 'enterprise'] as const
 type NotifyPlan = (typeof NOTIFY_PLANS)[number]
 
-/** One real product capture per plan (already in public/, reused from the blog). */
+/** One real product capture per plan (public/screens/proof/, made by scripts/seo/proof-captures/capture.cjs). */
 export const CAPTURES: Record<CardPlan, { src: string; w: number; h: number }> = {
-  free: { src: '/blog/images/ifc-viewer-online-federated-models-properties-800x450.jpg', w: 800, h: 450 },
-  report: { src: '/blog/images/delivery-control-report-html.jpg', w: 1440, h: 1000 },
-  pro: { src: '/blog/images/clash-detection-4827-clashes-94mb-tower.webp', w: 800, h: 491 },
-  project: { src: '/blog/images/delivery-control-receiver-summary.jpg', w: 1440, h: 1000 },
+  free: { src: '/screens/proof/viewer-federation-check.jpg', w: 2880, h: 1800 },
+  report: { src: '/screens/proof/delivery-report.jpg', w: 1616, h: 1072 },
+  pro: { src: '/screens/proof/clash-isolated.jpg', w: 2880, h: 1800 },
+  project: { src: '/screens/proof/delivery-result-light.jpg', w: 2080, h: 961 },
 }
 
 /** A row label without its trailing "(coming)": the card already says early access. */
@@ -119,7 +119,7 @@ function card(lang: PricingLang, plan: CardPlan): string {
           <p class="outcome">${esc(p.outcome[plan])}</p>
           <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
           ${cta}
-          <figure class="shot"><img src="${img.src}" width="${img.w}" height="${img.h}" alt="" loading="lazy" decoding="async" /><figcaption>${esc(p.alt[plan])}</figcaption></figure>
+          <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="" loading="lazy" decoding="async" /></picture><figcaption>${esc(p.alt[plan])}</figcaption></figure>
         </article>`
 }
 

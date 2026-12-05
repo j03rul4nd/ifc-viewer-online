@@ -53,7 +53,7 @@ export const copy: LangCopy = {
       cta: 'Early Access anfragen (5 Pilotplätze)',
       cta2: 'Kostenlose Prüfung jetzt testen',
       note: 'Die Prüfung eines Modells gegen IDS-Anforderungen im Browser funktioniert heute schon, kostenlos. Projektlink, Lieferhistorie und geteilte Berichte sind im Early Access: Wir öffnen fünf Pilotprojekte.',
-      hero: { alt: 'Prüfliste erhaltener IFC-Lieferungen mit Ergebnissen vor und nach der Korrektur', cap: 'Prüfliste eines Projekts: Jede Lieferung kommt mit ihrem Prüfergebnis.' },
+      hero: { alt: 'Ergebnis der Lieferkontrolle: 1 von 4 Lieferungen angenommen, drei abgelehnt, jeweils mit der fehlgeschlagenen PrÃ¼fung und der Korrektur', cap: 'Die Beispiel-Lieferungen, geprÃ¼ft gegen eine IDS, einen Mindest-Health-Score und den Dateinamen nach ISO 19650.' },
       outcomes: {
         label: 'Was sich ändert',
         h2: 'Weniger Prüfung, weniger Runden, ein belastbarer Nachweis',
@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: 'Early Access anfragen',
       cta2: 'Mein Modell kostenlos prüfen',
       note: 'Die Prüfung und ein druckbares Zertifikat sind heute im Viewer kostenlos. Der gehostete Bericht mit Prüflink (19 € pro Modell, 69 € für fünf) ist im Early Access: Noch wird nichts berechnet.',
-      hero: { alt: 'IFC-Modell mit Health Score und in 3D hervorgehobenen Problemen', cap: 'Validierung im Viewer: Score, Probleme und die Elemente in 3D.' },
+      hero: { alt: 'Lieferbericht einer bestandenen IFC mit jeder PrÃ¼fung, SHA-256 der Datei, Fingerabdruck des Berichts und PrÃ¼fanleitung', cap: 'Der Bericht, den ein Lieferant schickt: jede Ã„nderung Ã¤ndert seinen Fingerabdruck.' },
       outcomes: {
         label: 'Was Sie davon haben',
         h2: 'Angenommen bei der ersten Lieferung',

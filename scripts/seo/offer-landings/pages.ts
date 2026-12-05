@@ -35,12 +35,13 @@ export interface Shot { path: string; width: number; height: number; webp: [numb
 
 export const HERO: Record<Offer, Shot> = {
   delivery: {
-    path: '/images/solutions/reception-review-queue-before-after.jpg', width: 1600, height: 1406,
-    webp: [[800, '/images/solutions/reception-review-queue-before-after-800.webp'], [1600, '/images/solutions/reception-review-queue-before-after-1600.webp']],
+    // Proof captures: scripts/seo/proof-captures/capture.cjs (real run of the /delivery/ demo).
+    path: '/screens/proof/delivery-result-light.jpg', width: 2080, height: 961,
+    webp: [[2080, '/screens/proof/delivery-result-light.webp']],
   },
   report: {
-    path: '/images/home/ifc-validation-health-score-issues-in-3d.jpg', width: 1600, height: 900,
-    webp: [[800, '/images/home/ifc-validation-health-score-issues-in-3d-800.webp'], [1600, '/images/home/ifc-validation-health-score-issues-in-3d-1600.webp']],
+    path: '/screens/proof/delivery-report.jpg', width: 1616, height: 1072,
+    webp: [[1616, '/screens/proof/delivery-report.webp']],
   },
 }
 

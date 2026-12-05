@@ -53,7 +53,7 @@ export const copy: LangCopy = {
       cta: "Richiedi accesso anticipato (5 posti pilota)",
       cta2: "Prova subito la verifica gratuita",
       note: "La verifica di un modello rispetto ai requisiti IDS nel browser funziona già oggi, gratis. Link di progetto, storico delle consegne e report condivisi sono in accesso anticipato: stiamo aprendo cinque progetti pilota.",
-      hero: { alt: "Coda di revisione delle consegne IFC ricevute con i risultati prima e dopo la correzione", cap: "Coda di revisione di un progetto: ogni consegna arriva con il risultato della verifica." },
+      hero: { alt: 'Risultato del controllo consegne: 1 consegna su 4 accettata, tre rifiutate, ognuna con il controllo non superato e la correzione', cap: 'Le consegne di esempio verificate rispetto a un IDS, un Health Score minimo e il nome file ISO 19650.' },
       outcomes: {
         label: "Cosa cambia",
         h2: "Meno controlli, meno revisioni, una traccia che regge",
@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: "Richiedi accesso anticipato",
       cta2: "Verifica gratis il mio modello",
       note: "La verifica e un certificato stampabile sono già gratuiti nel visualizzatore. Il report ospitato con link di verifica (19 € a modello, 69 € per cinque) è in accesso anticipato: per ora non viene addebitato alcun pagamento.",
-      hero: { alt: "Modello IFC con Health Score e problemi evidenziati in 3D", cap: "Validazione nel visualizzatore: punteggio, problemi ed elementi in 3D." },
+      hero: { alt: 'Rapporto di consegna di un IFC conforme con ogni controllo, lo SHA-256 del file, lâ€™impronta del rapporto e come verificarlo', cap: 'Il rapporto che invia un fornitore: ogni modifica cambia la sua impronta.' },
       outcomes: {
         label: "Cosa ottieni",
         h2: "Accettato alla prima consegna",
