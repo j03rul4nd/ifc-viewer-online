@@ -73,7 +73,7 @@ export const useClashStore = create<ClashState>()((set, get) => ({
   records: read<Record<string, ClashRecord>>(RECORDS_KEY) ?? {},
   results: [],
   lastRun: null,
-  groupBy: 'element',
+  groupBy: 'issue',
   sortBy: 'group',
   statusFilter: 'all',
   selectedKey: null,

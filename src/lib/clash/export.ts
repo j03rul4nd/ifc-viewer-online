@@ -6,12 +6,15 @@ import type { BcfTopic, BcfViewpoint } from '../../types'
 import { groupClashes, statusCounts, type ClashRecord, type ClashResult, type ClashStatus } from './model'
 import { clashText, type ClashTextKey } from './i18n'
 import { estimateCost, sortByCost } from './cost'
+import { clippingPlanesFromCuts } from '../bcf-viewpoint'
+import { sectionBoxCuts, type Box3Like } from './frame'
+import { shortId, stableUuid } from './quality'
 import { trendSvg, type TrendPoint } from './trend'
 
 const BCF_STATUS: Record<ClashStatus, string> = { new: 'Open', active: 'Active', resolved: 'Resolved', approved: 'Closed' }
 
 /** A camera looking at the clash point from above and to the side. */
-export function clashViewpoint(r: ClashResult, guid: string): BcfViewpoint {
+export function clashViewpoint(r: ClashResult, guid: string, box?: Box3Like | null): BcfViewpoint {
   const [x, y, z] = r.point
   const dist = 4
   const pos = { x: x + dist * 0.6, y: y + dist * 0.55, z: z + dist * 0.6 }
@@ -29,10 +32,12 @@ export function clashViewpoint(r: ClashResult, guid: string): BcfViewpoint {
     cameraUp: { x: ux / ul, y: uy / ul, z: uz / ul },
     fieldOfView: 60,
     componentGuids: [r.a.guid, r.b.guid].filter((g): g is string => !!g),
+    // A section box around the pair, when its extent is known (scene axes;
+    // exportBcfZip writes it in IFC axes per bcf-viewpoint).
+    ...(box ? { clippingPlanes: clippingPlanesFromCuts(sectionBoxCuts(box)) } : {}),
   }
 }
 
-const uuid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`)
 
 const mm = (m: number) => Math.round(m * 1000)
 
@@ -46,13 +51,15 @@ export function clashesToBcfTopics(
   records: Record<string, ClashRecord>,
   testName: (id: string) => string,
   author = 'IFC Viewer Online',
+  boxes?: Record<string, Box3Like>,
 ): BcfTopic[] {
   return results.map((r) => {
     const rec = records[r.key]
     const what = r.kind === 'hard' ? `overlap ${mm(r.depth)} mm` : `gap ${mm(r.distance)} mm`
     return {
-      guid: uuid(),
-      title: clashTitle(r),
+      // Stable per clash: a second export updates the topic in the other tool.
+      guid: stableUuid(r.key),
+      title: `${shortId(r.key)} ${clashTitle(r)}`,
       description: [
         `${testName(r.test)} · ${r.kind} · ${what}`,
         `A: ${r.a.category} ${r.a.guid ?? ''} (${r.a.fileName})`,
@@ -68,7 +75,7 @@ export function clashesToBcfTopics(
       assignedTo: rec?.assignee || undefined,
       dueDate: rec?.due ? new Date(rec.due).toISOString() : undefined,
       labels: [testName(r.test), r.a.storey || r.b.storey].filter(Boolean) as string[],
-      viewpoints: [clashViewpoint(r, uuid())],
+      viewpoints: [clashViewpoint(r, stableUuid(`vp${r.key}`), boxes?.[r.key])],
       comments: [],
       source: 'generated',
     } satisfies BcfTopic

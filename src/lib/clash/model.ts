@@ -3,6 +3,7 @@
 // The panel and the store only glue these to the viewer.
 
 import type { ClashKind } from './engine'
+import { groupIssues, pairClearance, pairTolerance } from './quality'
 
 // ── selection sets ─────────────────────────────────────────────────────────────
 
@@ -107,10 +108,13 @@ export function defaultMatrix(disciplines: string[]): ClashMatrix {
     tests.push(mk(d[0] ? `${d[0]} × ${d[0]}` : 'All × All', 'hard', 0.01, [], [], false))
   } else {
     for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) {
-      tests.push(mk(`${d[i]} × ${d[j]}`, 'hard', 0.01, [d[i]], [d[j]], true))
+      tests.push(mk(`${d[i]} × ${d[j]}`, 'hard', pairTolerance(d[i], d[j]), [d[i]], [d[j]], true))
     }
-    const mep = d.filter((x) => x === 'M' || x === 'E' || x === 'P')
-    if (mep.length && d.includes('S')) tests.push(mk(`${mep.join('+')} ↔ S 50 mm`, 'clearance', 0.05, mep, ['S'], true))
+    // Soft clashes where one trade needs room around the other (MEP ↔ S 50 mm…).
+    for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) {
+      const gap = pairClearance(d[i], d[j])
+      if (gap != null) tests.push(mk(`${d[i]} ↔ ${d[j]} ${Math.round(gap * 1000)} mm`, 'clearance', gap, [d[i]], [d[j]], true))
+    }
   }
   return { version: 1, name: 'Coordination', tests }
 }
@@ -210,7 +214,7 @@ export function reconcile(
 
 // ── grouping ───────────────────────────────────────────────────────────────────
 
-export type GroupBy = 'storey' | 'system' | 'element' | 'test' | 'none'
+export type GroupBy = 'issue' | 'storey' | 'system' | 'element' | 'test' | 'none'
 
 export interface ClashGroup {
   key: string
@@ -225,6 +229,13 @@ export interface ClashGroup {
  */
 export function groupClashes(results: ClashResult[], by: GroupBy, testName: (id: string) => string = (id) => id): ClashGroup[] {
   if (by === 'none') return [{ key: 'all', label: '', clashes: results }]
+  if (by === 'issue') {
+    return groupIssues(results).map((i) => ({
+      key: i.id,
+      label: [i.id, i.lead.name || i.lead.category, i.storey, i.cell].filter(Boolean).join(' · '),
+      clashes: i.clashes,
+    }))
+  }
   const groups = new Map<string, ClashGroup>()
   const add = (key: string, label: string, r: ClashResult) => {
     let g = groups.get(key)

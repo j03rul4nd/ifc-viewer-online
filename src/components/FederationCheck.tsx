@@ -19,6 +19,7 @@ import { useValidationStore } from '../stores/validationStore'
 import { useFedCheckT, type FedCheckKey } from '../lib/federation-check-i18n'
 import { useScenePlacement } from '../hooks/useScenePlacement'
 import { trackFederationAlignmentChecked } from '../lib/analytics'
+import ClashTeaser from './clash/ClashTeaser'
 
 interface Props {
   models: SceneModel[]
@@ -232,6 +233,7 @@ export default function FederationCheck({ models, viewerApiRef, chipClass }: Pro
           </ul>
         </>
       )}
+      {loaded.length >= 2 && <ClashTeaser models={loaded} viewerApiRef={viewerApiRef} chipClass={chipClass} />}
     </div>
   )
 }

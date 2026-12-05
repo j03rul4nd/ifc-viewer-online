@@ -3,6 +3,7 @@
 
 import type { EngineClash, EngineInput, EngineProgress } from './engine'
 import type { ClashWorkerOut } from './clash.worker'
+import { DUPLICATE_TEST } from './quality'
 import { collectElements, type CollectModel } from './collect'
 import { assemblyGroups, clashKey, selectIndexes, type ClashMatrix, type ClashResult } from './model'
 
@@ -41,7 +42,7 @@ function inWorker(input: EngineInput & { positions: Float32Array }, onProgress: 
   })
 }
 
-export async function runMatrix(models: CollectModel[], matrix: ClashMatrix, onProgress: (p: RunProgress) => void, signal?: AbortSignal): Promise<RunOutcome> {
+export async function runMatrix(models: CollectModel[], matrix: ClashMatrix, onProgress: (p: RunProgress) => void, signal?: AbortSignal, opts: { duplicates?: boolean } = {}): Promise<RunOutcome> {
   const tests = matrix.tests.filter((t) => t.enabled)
   const t0 = performance.now()
   const col = await collectElements(models, tests.flatMap((t) => [t.a, t.b]), (done, total) => onProgress({ phase: 'collect', done, total }), signal)
@@ -51,8 +52,12 @@ export async function runMatrix(models: CollectModel[], matrix: ClashMatrix, onP
     a: selectIndexes(t.a, col.elements), b: selectIndexes(t.b, col.elements),
   }))
   const triangles = col.positions.length / 9
+  // Duplicate pass over everything any test looks at, by class.
+  const classIds = new Map<string, number>()
+  const classIndex = Int32Array.from(col.elements.map((e) => { let k = classIds.get(e.category); if (k === undefined) classIds.set(e.category, (k = classIds.size)); return k }))
+  const duplicates = opts.duplicates === false ? [] : [...new Set(engineTests.flatMap((t) => [...t.a, ...t.b]))]
   const clashes = await inWorker(
-    { positions: col.positions, offsets: col.offsets, modelIndex: col.modelIndex, group: assemblyGroups(col.elements), tests: engineTests },
+    { positions: col.positions, offsets: col.offsets, modelIndex: col.modelIndex, group: assemblyGroups(col.elements), classIndex, duplicates, tests: engineTests },
     (p) => onProgress({ phase: 'test', done: p.done, total: p.total, test: p.test }),
     signal,
   )
@@ -60,5 +65,5 @@ export async function runMatrix(models: CollectModel[], matrix: ClashMatrix, onP
     const a = col.elements[c.a], b = col.elements[c.b]
     return { key: clashKey(c.test, a, b), test: c.test, kind: c.kind, a, b, distance: c.distance, depth: c.depth, point: c.point }
   })
-  return { results, ranTests: new Set(tests.map((t) => t.id)), elements: col.elements.length, triangles, collectMs: t1 - t0, testMs: performance.now() - t1 }
+  return { results, ranTests: new Set([...tests.map((t) => t.id), ...(duplicates.length ? [DUPLICATE_TEST] : [])]), elements: col.elements.length, triangles, collectMs: t1 - t0, testMs: performance.now() - t1 }
 }
