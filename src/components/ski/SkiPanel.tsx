@@ -327,7 +327,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
         </label>
       )}
 
-      <p className="opacity-60">{SKI_ATTRIBUTION}{ndsiOn && ndsi ? ` · ${ndsi.attribution}` : ''}</p>
+      <p className="opacity-60">{SKI_ATTRIBUTION}{ready ? (twinRef.current?.sceneryAttribution ?? []).map((a) => ` · ${a}`).join('') : ''}{ndsiOn && ndsi ? ` · ${ndsi.attribution}` : ''}</p>
     </div>
   )
 
