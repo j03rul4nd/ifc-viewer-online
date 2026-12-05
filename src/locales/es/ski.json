@@ -1,0 +1,71 @@
+{
+  "title": "Esquí",
+  "close": "Cerrar",
+  "waitingMap": "Esperando el mapa y el terreno…",
+  "building": "Colocando pistas y remontes sobre el terreno…",
+  "fly": {
+    "title": "Volar sobre una pista o remonte",
+    "search": "Buscar pistas y remontes",
+    "stop": "Parar",
+    "none": "No hay pista ni remonte con ese nombre."
+  },
+  "peaks": {
+    "open": "Identificar cimas en una foto",
+    "heic": "Las fotos HEIC aún no son compatibles. Exporta la foto como JPEG (Compartir → Guardar como JPEG, o Cámara → Formatos → Más compatible) y vuelve a intentarlo.",
+    "noGps": "Esta foto no tiene posición GPS. Hazla con la ubicación activada, en JPEG.",
+    "noSky": "No se encuentra una línea de cielo clara en esta foto.",
+    "pick": "Elige una foto de montaña (JPEG con GPS)",
+    "working": "Leyendo el horizonte…",
+    "labels": "Nombres de cimas",
+    "fit": "Ajuste",
+    "lowFit": "Ajuste bajo: gira la dirección hasta que los nombres queden sobre las cimas.",
+    "source": "Terreno: horizonte calculado del MDT; cimas: colaboradores de OpenStreetMap."
+  },
+  "photo360": {
+    "add": "Añadir foto 360",
+    "toggle": "Entrar / salir de la foto 360",
+    "failed": "No se pudo colocar la foto 360: {{message}}"
+  },
+  "splat": {
+    "hint": "¿Tienes un splat gaussiano (.spz, .ply) de una pista? Suéltalo en el visor con su georef.json para colocarlo aquí.",
+    "tooManySplats": "No se abrió \"{{file}}\": tiene {{count}} splats y este dispositivo admite {{max}}.",
+    "georef": "No se abrió \"{{file}}\": su georef.json no es válido ({{detail}}).",
+    "noViewer": "No se abrió \"{{file}}\": la vista 3D aún no está lista. Vuelve a intentarlo en un momento.",
+    "failed": "\"{{file}}\" no se pudo abrir como splat gaussiano: {{detail}}"
+  },
+  "status": {
+    "title": "Estado de remontes y pistas",
+    "show": "Colorear remontes y pistas según su estado",
+    "snapshot": "Instantánea {{date}} — no en directo",
+    "note": "Guardada una vez de la página pública de estado de la estación para esta demo. Los remontes y pistas sin coincidencia conservan su color habitual.",
+    "state": {
+      "open": "Abierto",
+      "closed": "Cerrado",
+      "hold": "En espera",
+      "scheduled": "Programado"
+    },
+    "connect": "El estado en directo llega del propio feed de tu estación. Contáctanos para conectarlo.",
+    "paid": "El estado en directo de remontes y pistas desde el feed de tu estación forma parte de Pro."
+  },
+  "weather": {
+    "title": "Tiempo por sector",
+    "load": "Ver el tiempo por sector",
+    "loading": "Cargando previsión…",
+    "retry": "Previsión no disponible. Reintentar",
+    "snow": "Nieve (cota alta)",
+    "temp": "Temp. alta / base",
+    "wind": "Viento",
+    "freezing": "Isoterma 0 °C",
+    "source": "Previsión: {{source}}. Solo demo.",
+    "paid": "El tiempo por sector necesita un proveedor meteorológico en un plan de pago."
+  },
+  "ndsi": {
+    "show": "Cobertura de nieve de Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Recibir un correo cuando esté disponible",
+    "submit": "Avísame",
+    "thanks": "Gracias, te escribiremos.",
+    "error": "No se pudo guardar el correo. Inténtalo de nuevo."
+  }
+}

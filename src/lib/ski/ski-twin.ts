@@ -1,0 +1,276 @@
+// ─── ski-twin ─────────────────────────────────────────────────────────────────
+// The live Grandvalira twin (`?scene=grandvalira`): builds the 3D ski layer
+// (ski-layer.ts) on the running map's terrain, recolours it from a lift/run
+// status snapshot, drapes an optional NDSI snow overlay and flies the camera
+// along a run or a lift (ski-tour.ts). One dispose() frees every GPU resource.
+//
+// The pure helpers (status colours, item list, NDSI bounds) are exported and
+// tested; the SkiTwin class only glues them to the viewer.
+
+import * as THREE from 'three'
+import type { GeoSystemAPI } from '../geo/geo-system'
+import type { SceneAnchor } from '../geo/scene-anchor'
+import { placePresetById } from '../geo/scene-presets'
+import { lineLengthM, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiRun } from './ski-data'
+import { buildSkiLayer, drapeLine, type BuiltSkiLayer, type SkiProjection } from './ski-layer'
+import { flythroughPath } from './ski-tour'
+import { matchStatusToOsm, type LiftRunState, type LiftStatus } from '../layers/connectors/lift-status'
+
+// ── Pure ──────────────────────────────────────────────────────────────────────
+
+/** Demo status snapshot (scripts/ski/demo-status-snapshot.mjs, one fetch, saved). */
+export const GRANDVALIRA_STATUS_URL = '/models/ski/grandvalira-status-2026-12-04.json'
+/** Optional NDSI snow overlay (scripts/ski/ndsi.py --out …/grandvalira-ndsi): bounds JSON + PNG beside it. */
+export const GRANDVALIRA_NDSI_URL = '/models/ski/grandvalira-ndsi.json'
+
+export const STATUS_COLORS: Record<LiftRunState, string> = {
+  open: '#2e9e4f',
+  closed: '#c0392b',
+  hold: '#e6a700',
+  scheduled: '#7f8c8d',
+}
+
+/** The anchor the scene claims when no model anchors it: the place's centre at the origin, north up. */
+export function grandvaliraAnchor(): SceneAnchor {
+  const p = placePresetById('grandvalira')!
+  return {
+    lat: p.lat, lon: p.lon, elevationM: null,
+    scene: { x: 0, y: 0, z: 0 }, rotationDeg: 0, grid: null, source: 'vector', label: p.name,
+  }
+}
+
+export interface SkiStatusMaps {
+  runs: Map<string, LiftRunState>
+  lifts: Map<string, LiftRunState>
+  matched: { lifts: number; runs: number }
+}
+
+/** Status per run / lift id, matched by OSM ref then by name. */
+export function statusMaps(area: SkiArea, status: LiftStatus): SkiStatusMaps {
+  const toFeatures = (xs: Array<SkiRun | SkiLift>) => xs.map((x) => ({ id: x.id, properties: { name: x.name, ref: x.ref } }))
+  const lifts = new Map<string, LiftRunState>()
+  const runs = new Map<string, LiftRunState>()
+  for (const m of matchStatusToOsm(status.lifts, toFeatures(area.lifts))) lifts.set(String(m.featureId), m.entry.status)
+  for (const m of matchStatusToOsm(status.runs, toFeatures(area.runs))) runs.set(String(m.featureId), m.entry.status)
+  return { runs, lifts, matched: { lifts: lifts.size, runs: runs.size } }
+}
+
+/** `2026-12-04` from the snapshot's ISO timestamp (the label says "snapshot <date>"). */
+export function snapshotDate(status: Pick<LiftStatus, 'updatedAt'>): string {
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(status.updatedAt ?? '')
+  return m ? m[1] : '—'
+}
+
+export interface SkiItem {
+  kind: 'run' | 'lift'
+  id: string
+  name: string
+  /** Run difficulty or lift type (OSM aerialway). */
+  detail: SkiDifficulty | string
+  lengthM: number
+}
+
+/** Named runs and lifts, longest line per item, sorted by name. */
+export function skiItems(area: SkiArea): SkiItem[] {
+  const out: SkiItem[] = []
+  for (const r of area.runs) {
+    if (!r.name) continue
+    out.push({ kind: 'run', id: r.id, name: r.name, detail: r.difficulty, lengthM: Math.round(r.lines.reduce((n, l) => n + lineLengthM(l), 0)) })
+  }
+  for (const l of area.lifts) {
+    if (!l.name) continue
+    out.push({ kind: 'lift', id: l.id, name: l.name, detail: l.kind, lengthM: Math.round(lineLengthM(l.line)) })
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+/** The path a fly-through follows: a lift's line, or a run's longest part. */
+export function itemLine(area: SkiArea, kind: 'run' | 'lift', id: string): LonLat[] | null {
+  if (kind === 'lift') return area.lifts.find((l) => l.id === id)?.line ?? null
+  const run = area.runs.find((r) => r.id === id)
+  if (!run || !run.lines.length) return null
+  return run.lines.reduce((a, b) => (lineLengthM(b) > lineLengthM(a) ? b : a))
+}
+
+export interface NdsiOverlay {
+  imageUrl: string
+  bounds: [number, number, number, number]
+  date: string | null
+  attribution: string
+}
+
+/** Bounds JSON written by scripts/ski/ndsi.py; the PNG sits beside it with the same stem. */
+export function parseNdsiBounds(json: unknown, jsonUrl: string): NdsiOverlay | null {
+  if (!json || typeof json !== 'object') return null
+  const o = json as Record<string, unknown>
+  const b = o.bounds
+  if (!Array.isArray(b) || b.length !== 4 || !b.every((v) => Number.isFinite(Number(v)))) return null
+  const [w, s, e, n] = b.map(Number)
+  if (!(e > w && n > s)) return null
+  if (o.crs !== undefined && o.crs !== 'EPSG:4326') return null
+  const imageUrl = typeof o.image === 'string' ? new URL(o.image, new URL(jsonUrl, 'http://x/')).pathname : jsonUrl.replace(/\.json$/i, '.png')
+  return {
+    imageUrl,
+    bounds: [w, s, e, n],
+    date: typeof o.date === 'string' ? o.date : null,
+    attribution: typeof o.attribution === 'string' ? o.attribution : 'Contains modified Copernicus Sentinel data',
+  }
+}
+
+// ── Runtime ───────────────────────────────────────────────────────────────────
+
+/** The slice of the viewer the twin needs. */
+export interface SkiTwinHost {
+  getGeo(): Promise<GeoSystemAPI>
+  splatHost(): {
+    scene: THREE.Scene
+    requestRender(): void
+    getView(): { position: THREE.Vector3; target: THREE.Vector3 }
+    setView(position: THREE.Vector3, target: THREE.Vector3): void
+  } | null
+}
+
+function projectionOf(geo: GeoSystemAPI): SkiProjection {
+  return {
+    project(lon, lat) {
+      const v = geo.sceneOfLatLon(lat, lon)
+      return v ? { x: v.x, z: v.z } : { x: 0, z: 0 }
+    },
+    groundAt: (x, z) => geo.groundAtWorld(x, z),
+  }
+}
+
+export class SkiTwin {
+  private layer: BuiltSkiLayer | null = null
+  private status: SkiStatusMaps | null = null
+  private ndsi: { mesh: THREE.Mesh; dispose(): void } | null = null
+  private flight: { raf: number; stop(): void } | null = null
+  private disposed = false
+
+  constructor(private readonly host: SkiTwinHost, readonly area: SkiArea) {}
+
+  /** (Re)build the 3D layer on the current terrain. False when the map is off. */
+  async build(): Promise<boolean> {
+    const geo = await this.host.getGeo()
+    const h = this.host.splatHost()
+    if (this.disposed || !h || !geo.isActive()) return false
+    const st = this.status
+    const next = buildSkiLayer(this.area, projectionOf(geo), {
+      // The overview names the main lifts and the high summits only.
+      labelLiftKinds: ['gondola', 'chair_lift', 'cable_car', 'mixed_lift', 'funicular'],
+      peakLabelMinEleM: 2750,
+      runColor: st ? (r) => { const s = st.runs.get(r.id); return s ? STATUS_COLORS[s] : null } : null,
+      liftColor: st ? (l) => { const s = st.lifts.get(l.id); return s ? STATUS_COLORS[s] : null } : null,
+    })
+    this.layer?.dispose()
+    this.layer = next
+    h.scene.add(next.group)
+    h.requestRender()
+    return true
+  }
+
+  get stats(): BuiltSkiLayer['stats'] | null { return this.layer?.stats ?? null }
+
+  /** Aerial view of the whole area, looking north from above the south slopes. */
+  async frameArea(): Promise<boolean> {
+    const geo = await this.host.getGeo()
+    const h = this.host.splatHost()
+    const p = placePresetById('grandvalira')
+    if (!h || !p || !geo.isActive()) return false
+    const c = geo.sceneOfLatLon(p.lat, p.lon)
+    if (!c) return false
+    const y = geo.groundAtWorld(c.x, c.z) ?? c.y
+    const target = new THREE.Vector3(c.x, y, c.z)
+    h.setView(new THREE.Vector3(c.x, y + 6500, c.z + 9000), target)
+    return true
+  }
+
+  /** Colour runs/lifts from a status snapshot (null = by difficulty again). */
+  async setStatus(status: LiftStatus | null): Promise<SkiStatusMaps | null> {
+    this.status = status ? statusMaps(this.area, status) : null
+    await this.build()
+    return this.status
+  }
+
+  /** Drape an NDSI PNG on the terrain over its bounds. Null overlay removes it. */
+  async setNdsi(overlay: NdsiOverlay | null): Promise<boolean> {
+    this.ndsi?.dispose(); this.ndsi = null
+    const h = this.host.splatHost()
+    if (!overlay || !h) { h?.requestRender(); return false }
+    const geo = await this.host.getGeo()
+    if (!geo.isActive() || this.disposed) return false
+    const tex = await new THREE.TextureLoader().loadAsync(overlay.imageUrl)
+    tex.colorSpace = THREE.SRGBColorSpace
+    const [w, s, e, n] = overlay.bounds
+    const N = 96
+    const pos = new Float32Array((N + 1) * (N + 1) * 3)
+    const uv = new Float32Array((N + 1) * (N + 1) * 2)
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+      const lon = w + (e - w) * (i / N); const lat = n - (n - s) * (j / N)
+      const v = geo.sceneOfLatLon(lat, lon)
+      const k = j * (N + 1) + i
+      const x = v?.x ?? 0; const z = v?.z ?? 0
+      pos[k * 3] = x; pos[k * 3 + 1] = (geo.groundAtWorld(x, z) ?? 0) + 3; pos[k * 3 + 2] = z
+      uv[k * 2] = i / N; uv[k * 2 + 1] = 1 - j / N
+    }
+    const idx: number[] = []
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const a = j * (N + 1) + i; const b = a + 1; const c = a + N + 1; const d = c + 1
+      idx.push(a, c, b, b, c, d)
+    }
+    const geom = new THREE.BufferGeometry()
+    geom.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    geom.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+    geom.setIndex(idx)
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 })
+    const mesh = new THREE.Mesh(geom, mat)
+    mesh.name = 'ski-ndsi'
+    mesh.renderOrder = 1
+    h.scene.add(mesh)
+    h.requestRender()
+    this.ndsi = { mesh, dispose: () => { mesh.removeFromParent(); geom.dispose(); mat.dispose(); tex.dispose() } }
+    return true
+  }
+
+  /** Fly the camera along a run or lift. Resolves when it ends or is stopped. */
+  async fly(kind: 'run' | 'lift', id: string, opts: { speedMps?: number; maxS?: number } = {}): Promise<boolean> {
+    this.stopFlight()
+    const line = itemLine(this.area, kind, id)
+    const h = this.host.splatHost()
+    if (!line || line.length < 2 || !h) return false
+    const geo = await this.host.getGeo()
+    if (!geo.isActive()) return false
+    const pts = drapeLine(line, projectionOf(geo), 20, 0)
+    if (pts.length < 2) return false
+    // A lift is flown bottom → top; a run top → bottom (OSM ways run downhill already).
+    const path = flythroughPath(pts, { heightM: kind === 'lift' ? 40 : 60, speedMps: opts.speedMps ?? 60 })
+    const durationMs = Math.min(opts.maxS ?? 45, Math.max(6, path.durationS)) * 1000
+    return new Promise<boolean>((resolve) => {
+      const t0 = performance.now()
+      const p = new THREE.Vector3(); const t = new THREE.Vector3()
+      let done = false
+      const finish = (ok: boolean) => { if (done) return; done = true; cancelAnimationFrame(this.flight?.raf ?? 0); this.flight = null; resolve(ok) }
+      const step = () => {
+        const k = Math.min(1, (performance.now() - t0) / durationMs)
+        const cam = path.sample(k)
+        h.setView(p.set(cam.position.x, cam.position.y, cam.position.z), t.set(cam.target.x, cam.target.y, cam.target.z))
+        if (k >= 1) { finish(true); return }
+        if (this.flight) this.flight.raf = requestAnimationFrame(step)
+      }
+      this.flight = { raf: requestAnimationFrame(step), stop: () => finish(false) }
+    })
+  }
+
+  get flying(): boolean { return this.flight !== null }
+
+  stopFlight(): void { this.flight?.stop() }
+
+  dispose(): void {
+    if (this.disposed) return
+    this.disposed = true
+    this.stopFlight()
+    this.layer?.dispose(); this.layer = null
+    this.ndsi?.dispose(); this.ndsi = null
+    this.host.splatHost()?.requestRender()
+  }
+}

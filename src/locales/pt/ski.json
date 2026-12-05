@@ -1,0 +1,71 @@
+{
+  "title": "Esqui",
+  "close": "Fechar",
+  "waitingMap": "À espera do mapa e do terreno…",
+  "building": "A colocar pistas e teleféricos sobre o terreno…",
+  "fly": {
+    "title": "Sobrevoar uma pista ou teleférico",
+    "search": "Procurar pistas e teleféricos",
+    "stop": "Parar",
+    "none": "Nenhuma pista ou teleférico com esse nome."
+  },
+  "peaks": {
+    "open": "Identificar picos numa foto",
+    "heic": "As fotos HEIC ainda não são suportadas. Exporte a foto como JPEG (Partilhar → Guardar como JPEG, ou Câmara → Formatos → Mais compatível) e tente de novo.",
+    "noGps": "Esta foto não tem posição GPS. Tire-a com a localização ativada, em JPEG.",
+    "noSky": "Não foi encontrada uma linha de céu clara nesta foto.",
+    "pick": "Escolher uma foto de montanha (JPEG com GPS)",
+    "working": "A ler o horizonte…",
+    "labels": "Nomes dos picos",
+    "fit": "Ajuste",
+    "lowFit": "Ajuste baixo: rode a direção até os nomes ficarem sobre os picos.",
+    "source": "Terreno: horizonte calculado do MDT; picos: colaboradores do OpenStreetMap."
+  },
+  "photo360": {
+    "add": "Adicionar foto 360",
+    "toggle": "Entrar / sair da foto 360",
+    "failed": "Não foi possível colocar a foto 360: {{message}}"
+  },
+  "splat": {
+    "hint": "Tem um splat gaussiano (.spz, .ply) de uma pista? Largue-o no visualizador com o seu georef.json para o colocar aqui.",
+    "tooManySplats": "\"{{file}}\" não foi aberto: tem {{count}} splats e este dispositivo está limitado a {{max}}.",
+    "georef": "\"{{file}}\" não foi aberto: o seu georef.json não é válido ({{detail}}).",
+    "noViewer": "\"{{file}}\" não foi aberto: a vista 3D ainda não está pronta. Tente de novo dentro de momentos.",
+    "failed": "\"{{file}}\" não pôde ser aberto como splat gaussiano: {{detail}}"
+  },
+  "status": {
+    "title": "Estado de teleféricos e pistas",
+    "show": "Colorir teleféricos e pistas por estado",
+    "snapshot": "Instantâneo de {{date}} — não é em direto",
+    "note": "Guardado uma vez da página pública de estado da estância para esta demo. Teleféricos e pistas sem correspondência mantêm a cor habitual.",
+    "state": {
+      "open": "Aberto",
+      "closed": "Fechado",
+      "hold": "Em espera",
+      "scheduled": "Programado"
+    },
+    "connect": "O estado em direto vem do feed da sua estância. Contacte-nos para o ligar.",
+    "paid": "O estado em direto de teleféricos e pistas a partir do feed da sua estância faz parte do Pro."
+  },
+  "weather": {
+    "title": "Meteorologia por setor",
+    "load": "Mostrar meteorologia por setor",
+    "loading": "A carregar a previsão…",
+    "retry": "Previsão indisponível. Tentar de novo",
+    "snow": "Neve (topo)",
+    "temp": "Temp. topo / base",
+    "wind": "Vento",
+    "freezing": "Isotérmica 0 °C",
+    "source": "Previsão: {{source}}. Apenas demo.",
+    "paid": "A meteorologia por setor precisa de um fornecedor meteorológico num plano pago."
+  },
+  "ndsi": {
+    "show": "Cobertura de neve do Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Receber um e-mail quando estiver disponível",
+    "submit": "Avisar-me",
+    "thanks": "Obrigado, vamos escrever-lhe.",
+    "error": "Não foi possível guardar o e-mail. Tente de novo."
+  }
+}

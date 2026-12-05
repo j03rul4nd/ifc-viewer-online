@@ -11,7 +11,7 @@
 
 import { parseSceneDoc, sceneToQuery, type SceneDoc } from './scene-doc'
 import { decodeSceneLink, sceneLinkValue } from './scene-link'
-import { setSceneParams, isLoadableUrl } from '../url-params'
+import { setSceneParams, isLoadableUrl, resolveSceneParam } from '../url-params'
 
 export interface BootedScene {
   doc: SceneDoc
@@ -33,7 +33,7 @@ export function hasSceneInLocation(loc: Pick<Location, 'search' | 'hash'> = wind
 async function readScene(loc: Pick<Location, 'search' | 'hash' | 'href'>): Promise<{ from: string; text: string }> {
   const packed = sceneLinkValue(loc.hash)
   if (packed) return { from: 'link', text: await decodeSceneLink(packed) }
-  const url = (new URLSearchParams(loc.search).get('scene') ?? '').trim()
+  const url = resolveSceneParam(new URLSearchParams(loc.search).get('scene'))
   if (!isLoadableUrl(url)) throw new Error('scene: the address is not an http(s) URL or a "/" path.')
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS)

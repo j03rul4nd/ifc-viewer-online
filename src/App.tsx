@@ -93,6 +93,13 @@ const LazyEbookView = React.lazy(() => import('./components/EbookView'))
 // /msp-global — event page behind the MSP GLOBAL 2026 QR.
 const LazyMspGlobalView = React.lazy(() => import('./components/MspGlobalView'))
 const LazyDeliveryControlView = React.lazy(() => import('./components/delivery/DeliveryControlView'))
+const LazySkiPanel = React.lazy(() => import('./components/ski/SkiPanel'))
+
+/** `?scene=grandvalira`: our own ski-area twin showcase (DARK, see docs-planning/40). */
+function isSkiDemoScene(): boolean {
+  if (typeof window === 'undefined') return false
+  return (new URLSearchParams(window.location.search).get('scene') ?? '').trim().toLowerCase() === 'grandvalira' && !!bootedScene()
+}
 // /twin-builder — build your own AGV or import twin, all in the browser.
 const LazyTwinBuilderView = React.lazy(() => import('./components/twin-builder/TwinBuilderView'))
 // /sketch — draw in 3D with a pen, references beside the drawing.
@@ -259,6 +266,8 @@ import { splitFederationDrop, openDroppedFederation } from './lib/federation-dro
 import { resolveView, clampOpacity, type ViewLook } from './lib/federation'
 import { useFederationLook } from './hooks/useFederationLook'
 import { useGeoStore } from './stores/geoStore'
+import { useSceneAnchorStore } from './stores/sceneAnchorStore'
+import { anchorToPlacement } from './lib/geo/scene-anchor'
 import { parseBackgroundSpec } from './lib/scene/background'
 import { planCutY } from './lib/cover/cuts'
 import { applyTemplate, PRESENTATION_TEMPLATES, type PresentationTemplateId } from './lib/templates/presentationTemplates'
@@ -274,6 +283,7 @@ import { useCaptureStore } from './stores/captureStore'
 import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
+import { splitSplatDrop, dropMayHoldSplats, openSplatDrop } from './lib/splat/splat-drop'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -626,6 +636,7 @@ export default function App() {
   // Parsed once at mount; drives auto-loading remote models and the chrome a
   // host iframe (blog, CDE panel, third-party screen) should show.
   const urlParams   = useMemo(() => parseAppUrlParams(), [])
+  const skiScene    = useMemo(() => isSkiDemoScene(), [])
   const embedChrome = useMemo(() => resolveEmbedChrome(urlParams), [urlParams])
 
   // ── Client presentation skin (D-25) ───────────────────────────────────────
@@ -770,6 +781,8 @@ export default function App() {
       if (decodeReportHash(window.location.hash)) return 'report'
       // A deep-linked model (or explicit embed) opens straight into the viewer.
       if (urlParams.modelUrls.length > 0 || urlParams.embed) return 'viewer'
+      // A place scene (`?scene=grandvalira`) is map + terrain + data, no model.
+      if (isSkiDemoScene()) return 'viewer'
       const base = import.meta.env.BASE_URL ?? '/'
       const rel = window.location.pathname.replace(base.replace(/\/$/, ''), '') || '/'
       // Delivery control (/delivery/) reads its own `#r=` requirements.
@@ -1619,6 +1632,29 @@ export default function App() {
     if (notes.length > 0) toast(`${doc.meta.title} — ${notes.join(' ')}`, 'info', { duration: 16000 })
     if (warnings.length > 0) console.warn('[scene] parts skipped:', warnings)
   }, [loadingState])
+  // `?scene=grandvalira` has no model: the place anchors the map, which comes
+  // up with its terrain (the ski layer drapes on it, SkiPanel). A model loaded
+  // later keeps its own georeference; this only runs on an empty scene.
+  const skiMapRequestedRef = useRef(false)
+  useEffect(() => {
+    if (!skiScene || skiMapRequestedRef.current || !isGisEnabled()) return
+    if (loadsActive || sceneModels.length > 0) return
+    skiMapRequestedRef.current = true
+    void import('./lib/ski/ski-twin').then(({ grandvaliraAnchor }) => {
+      const anchors = useSceneAnchorStore.getState()
+      const geo = useGeoStore.getState()
+      if (!anchors.anchor && !geo.placement) geo.setPlacement(anchorToPlacement(anchors.claim(grandvaliraAnchor())))
+      return dispatchPanelCommand('sdk:site', { enabled: true, terrain: true }, {
+        unavailable: 'Map mode did not come up in time', timeoutMs: 120_000, subscriberTimeoutMs: 60_000,
+      })
+    }).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : String(err)
+      if (message === MAP_CONSENT_DECLINED) { toast(tToasts('model.mapDeclined'), 'info'); return }
+      console.error('[App] ski scene map failed:', message)
+      toast(tToasts('model.mapFailed', { message }), 'error')
+    })
+  }, [skiScene, loadsActive, sceneModels.length, tToasts])
+
   // Keep a phone's screen on while something runs on its own: a big model
   // streaming in, or a tour playing. See useWakeLock.
   useWakeLock(loadsActive || tourMode === 'playing')
@@ -2442,8 +2478,25 @@ export default function App() {
     })
   }, [openSceneFromFile, tToolbar])
 
-  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia } = {}): void => {
+  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // Gaussian splats (.spz, or a .ply with 3DGS properties) open on their own;
+    // a .ply header must be read first, so the rest of the drop waits for it.
+    if (!opts.splatChecked && !clientMode) {
+      const sd = splitSplatDrop(files)
+      if (dropMayHoldSplats(sd)) {
+        void openSplatDrop(sd, () => viewerApiRef.current?.splatHost() ?? null, (f) => {
+          void i18n.loadNamespaces('ski').then(() => {
+            const vars = { file: f.file, ...('count' in f ? { count: f.count, max: f.max } : {}), ...('detail' in f ? { detail: f.detail } : {}) }
+            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), 'error', { duration: 12000 })
+          })
+        }).then((back) => {
+          const rest = [...sd.rest, ...back]
+          if (rest.length > 0) routeDroppedFiles(rest, { ...opts, splatChecked: true })
+        })
+        return
+      }
+    }
     setShowAddData(false)
     // A saved federation opens as one (never as an IFC). IFCs dropped with it
     // satisfy the restore; without them the upload dialog asks for the files.
@@ -5657,9 +5710,16 @@ export default function App() {
                       a scene or the SDK asks for is answered by this controller
                       (sdk:site) — without it `?map=…&ui=client` never came up. */}
                   {/* A slope-hazard study needs no model: a KMZ anchors the map (hazard/anchor.ts). */}
-                  {isGisEnabled() && (sceneModels.length > 0 || isHazardEnabled()) && (
+                  {isGisEnabled() && (sceneModels.length > 0 || isHazardEnabled() || skiScene) && (
                     <React.Suspense fallback={null}>
                       <GeoPanel viewerApiRef={viewerApiRef} panel={!clientMode} />
+                    </React.Suspense>
+                  )}
+
+                  {/* Grandvalira ski twin (`?scene=grandvalira`): 3D pistes/lifts, fly-throughs, status, weather */}
+                  {skiScene && isGisEnabled() && !clientMode && (
+                    <React.Suspense fallback={null}>
+                      <LazySkiPanel viewerApiRef={viewerApiRef} demo />
                     </React.Suspense>
                   )}
 

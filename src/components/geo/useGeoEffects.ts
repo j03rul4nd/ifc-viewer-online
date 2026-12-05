@@ -9,6 +9,7 @@
 import React, { useEffect, useRef } from 'react'
 import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
+import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { appBus, MAP_CONSENT_DECLINED } from '../../lib/event-bus'
 import { publishInspectorTarget } from '../../lib/inspector'
 import { consentFromEventPage, emitEmbedEvent, isEmbeddedByOtherSite } from '../../lib/url-params'
@@ -92,6 +93,21 @@ export function useGeoEffects(
         if (useGeoStore.getState().mapMode !== 'on') {
           const activeModelId = useSceneStore.getState().activeModelId
           const viewer = viewerApiRef.current
+          // No model, but a scene anchored the map (a scan, a KMZ, a place
+          // scene like `?scene=grandvalira`): the map opens on that placement.
+          const anchored = !activeModelId && useSceneAnchorStore.getState().anchor ? useGeoStore.getState().placement : null
+          if (anchored && viewer) {
+            if (!useGeoStore.getState().consentGiven) {
+              if (!isEmbeddedByOtherSite() && !consentFromEventPage()) {
+                const accepted = await new Promise<boolean>((decide) => ctl.setFlow({ kind: 'consent', decide }))
+                if (!accepted) throw new Error(MAP_CONSENT_DECLINED)
+              } else {
+                useGeoStore.getState().setConsent(true, false)
+              }
+            }
+            await ctl.enableWithPlacement(anchored, null)
+            if (useGeoStore.getState().mapMode !== 'on') throw new Error('Map mode failed to start — the tile provider may be unreachable')
+          } else {
           if (!activeModelId || !viewer) {
             throw new Error('No model in the scene — site context needs a loaded model')
           }
@@ -114,6 +130,7 @@ export function useGeoEffects(
           await ctl.enableWithPlacement(resolved.value, g)
           if (useGeoStore.getState().mapMode !== 'on') {
             throw new Error('Map mode failed to start — the tile provider may be unreachable')
+          }
           }
         }
 

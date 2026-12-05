@@ -1,0 +1,71 @@
+{
+  "title": "Esquí",
+  "close": "Tancar",
+  "waitingMap": "Esperant el mapa i el terreny…",
+  "building": "Col·locant pistes i remuntadors sobre el terreny…",
+  "fly": {
+    "title": "Volar per una pista o remuntador",
+    "search": "Cercar pistes i remuntadors",
+    "stop": "Aturar",
+    "none": "No hi ha cap pista ni remuntador amb aquest nom."
+  },
+  "peaks": {
+    "open": "Identificar cims en una foto",
+    "heic": "Les fotos HEIC encara no són compatibles. Exporta la foto com a JPEG (Comparteix → Desa com a JPEG, o Càmera → Formats → Més compatible) i torna-ho a provar.",
+    "noGps": "Aquesta foto no té posició GPS. Fes-la amb la ubicació activada, en JPEG.",
+    "noSky": "No s'ha trobat una línia de cel clara en aquesta foto.",
+    "pick": "Tria una foto de muntanya (JPEG amb GPS)",
+    "working": "Llegint l'horitzó…",
+    "labels": "Noms dels cims",
+    "fit": "Ajust",
+    "lowFit": "Ajust baix: gira la direcció fins que els noms quedin sobre els cims.",
+    "source": "Terreny: horitzó calculat del MDT; cims: col·laboradors d'OpenStreetMap."
+  },
+  "photo360": {
+    "add": "Afegir foto 360",
+    "toggle": "Entrar / sortir de la foto 360",
+    "failed": "No s'ha pogut col·locar la foto 360: {{message}}"
+  },
+  "splat": {
+    "hint": "Tens un splat gaussià (.spz, .ply) d'una pista? Deixa'l anar al visor amb el seu georef.json per col·locar-lo aquí.",
+    "tooManySplats": "No s'ha obert \"{{file}}\": té {{count}} splats i aquest dispositiu n'admet {{max}}.",
+    "georef": "No s'ha obert \"{{file}}\": el seu georef.json no és vàlid ({{detail}}).",
+    "noViewer": "No s'ha obert \"{{file}}\": la vista 3D encara no està a punt. Torna-ho a provar d'aquí a un moment.",
+    "failed": "\"{{file}}\" no s'ha pogut obrir com a splat gaussià: {{detail}}"
+  },
+  "status": {
+    "title": "Estat de remuntadors i pistes",
+    "show": "Acolorir remuntadors i pistes segons l'estat",
+    "snapshot": "Instantània del {{date}} — no en directe",
+    "note": "Desada una vegada de la pàgina pública d'estat de l'estació per a aquesta demo. Els remuntadors i pistes sense coincidència mantenen el seu color habitual.",
+    "state": {
+      "open": "Obert",
+      "closed": "Tancat",
+      "hold": "En espera",
+      "scheduled": "Programat"
+    },
+    "connect": "L'estat en directe arriba del feed de la teva estació. Contacta'ns per connectar-lo.",
+    "paid": "L'estat en directe de remuntadors i pistes des del feed de la teva estació forma part de Pro."
+  },
+  "weather": {
+    "title": "Temps per sector",
+    "load": "Mostrar el temps per sector",
+    "loading": "Carregant la previsió…",
+    "retry": "Previsió no disponible. Torna-ho a provar",
+    "snow": "Neu (cota alta)",
+    "temp": "Temp. alta / base",
+    "wind": "Vent",
+    "freezing": "Isoterma 0 °C",
+    "source": "Previsió: {{source}}. Només demo.",
+    "paid": "El temps per sector necessita un proveïdor meteorològic en un pla de pagament."
+  },
+  "ndsi": {
+    "show": "Cobertura de neu de Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Rebre un correu quan estigui disponible",
+    "submit": "Avisa'm",
+    "thanks": "Gràcies, t'escriurem.",
+    "error": "No s'ha pogut desar el correu. Torna-ho a provar."
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "title": "Ski",
+  "close": "Fermer",
+  "waitingMap": "En attente de la carte et du relief…",
+  "building": "Pistes et remontées posées sur le relief…",
+  "fly": {
+    "title": "Survoler une piste ou une remontée",
+    "search": "Rechercher pistes et remontées",
+    "stop": "Arrêter",
+    "none": "Aucune piste ni remontée de ce nom."
+  },
+  "peaks": {
+    "open": "Identifier les sommets d'une photo",
+    "heic": "Les photos HEIC ne sont pas encore prises en charge. Exportez la photo en JPEG (Partager → Enregistrer en JPEG, ou Appareil photo → Formats → Le plus compatible) et réessayez.",
+    "noGps": "Cette photo n'a pas de position GPS. Prenez-la avec la localisation activée, en JPEG.",
+    "noSky": "Aucune ligne de ciel nette dans cette photo.",
+    "pick": "Choisir une photo de montagne (JPEG avec GPS)",
+    "working": "Lecture de l'horizon…",
+    "labels": "Noms des sommets",
+    "fit": "Correspondance",
+    "lowFit": "Correspondance faible : ajustez la direction jusqu'à ce que les noms soient sur les sommets.",
+    "source": "Relief : horizon calculé depuis le MNT ; sommets : contributeurs OpenStreetMap."
+  },
+  "photo360": {
+    "add": "Ajouter une photo 360",
+    "toggle": "Entrer / sortir de la photo 360",
+    "failed": "Impossible de placer la photo 360 : {{message}}"
+  },
+  "splat": {
+    "hint": "Vous avez un splat gaussien (.spz, .ply) d'une piste ? Déposez-le dans le visualiseur avec son georef.json pour le placer ici.",
+    "tooManySplats": "« {{file}} » n'a pas été ouvert : il compte {{count}} splats et cet appareil est limité à {{max}}.",
+    "georef": "« {{file}} » n'a pas été ouvert : son georef.json n'est pas valide ({{detail}}).",
+    "noViewer": "« {{file}} » n'a pas été ouvert : la vue 3D n'est pas encore prête. Réessayez dans un instant.",
+    "failed": "« {{file}} » n'a pas pu être ouvert comme splat gaussien : {{detail}}"
+  },
+  "status": {
+    "title": "État des remontées et pistes",
+    "show": "Colorer remontées et pistes selon leur état",
+    "snapshot": "Instantané du {{date}} — pas en direct",
+    "note": "Enregistré une fois depuis la page d'état publique de la station pour cette démo. Les remontées et pistes non associées gardent leur couleur habituelle.",
+    "state": {
+      "open": "Ouvert",
+      "closed": "Fermé",
+      "hold": "En attente",
+      "scheduled": "Programmé"
+    },
+    "connect": "L'état en direct provient du flux de votre station. Contactez-nous pour le connecter.",
+    "paid": "L'état en direct des remontées et pistes depuis le flux de votre station fait partie de Pro."
+  },
+  "weather": {
+    "title": "Météo par secteur",
+    "load": "Afficher la météo par secteur",
+    "loading": "Chargement des prévisions…",
+    "retry": "Prévisions indisponibles. Réessayer",
+    "snow": "Neige (sommet)",
+    "temp": "Temp. sommet / bas",
+    "wind": "Vent",
+    "freezing": "Isotherme 0 °C",
+    "source": "Prévisions : {{source}}. Démo uniquement.",
+    "paid": "La météo par secteur nécessite un fournisseur météo dans une offre payante."
+  },
+  "ndsi": {
+    "show": "Enneigement Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Recevoir un e-mail quand ce sera disponible",
+    "submit": "Me prévenir",
+    "thanks": "Merci, nous vous écrirons.",
+    "error": "Impossible d'enregistrer l'e-mail. Réessayez."
+  }
+}

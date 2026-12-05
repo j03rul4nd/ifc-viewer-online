@@ -1,0 +1,118 @@
+// ─── Splat files in a drop ──────────────────────────────────────────────────────
+// The global drop handler asks this module first: .spz/.splat/.ksplat/.sog are
+// always splats; a .ply is a splat only when its header carries the 3DGS
+// properties (otherwise it stays a point cloud). A `georef.json` or
+// `<name>.georef.json` in the same drop places the splat. Spark and the splat
+// layer are imported only when a splat is actually opened.
+
+import { isSplatExtension, splatExtensionOf } from './splat-format'
+import type { SplatHost, SplatLayerHandle } from './splat-layer'
+import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
+import { isLowMemoryDevice } from '../geo/scene-budget'
+import { createLogger } from '../logger'
+
+const log = createLogger('splat-drop')
+
+export interface SplatDropSplit {
+  splats: File[]
+  /** .ply files whose header still has to be read. */
+  plys: File[]
+  georefs: File[]
+  rest: File[]
+}
+
+function isGeorefName(name: string): boolean {
+  const n = name.trim().toLowerCase()
+  return n === 'georef.json' || n.endsWith('.georef.json')
+}
+
+/** Synchronous split by name only. */
+export function splitSplatDrop(files: readonly File[]): SplatDropSplit {
+  const out: SplatDropSplit = { splats: [], plys: [], georefs: [], rest: [] }
+  for (const f of files) {
+    if (isSplatExtension(f.name)) out.splats.push(f)
+    else if (splatExtensionOf(f.name) === '.ply') out.plys.push(f)
+    else if (isGeorefName(f.name)) out.georefs.push(f)
+    else out.rest.push(f)
+  }
+  return out
+}
+
+/** True when the drop needs the splat path at all (a georef alone does not). */
+export function dropMayHoldSplats(s: SplatDropSplit): boolean {
+  return s.splats.length > 0 || s.plys.length > 0
+}
+
+/** Pick the sidecar for a splat: `<stem>.georef.json`, else a lone `georef.json`. */
+export function georefFor(splatName: string, georefs: readonly File[]): File | null {
+  const stem = splatName.toLowerCase().replace(/\.[^.]+$/, '')
+  return georefs.find((g) => g.name.toLowerCase() === `${stem}.georef.json`)
+    ?? (georefs.length === 1 ? georefs[0] : null)
+}
+
+const open: SplatLayerHandle[] = []
+
+/** Every splat opened from a drop (for disposal on scene reset). */
+export function openSplats(): readonly SplatLayerHandle[] { return open }
+
+export function disposeAllSplats(): void {
+  for (const h of open.splice(0)) h.dispose()
+}
+
+/** Why a splat was not opened, for a message the visitor can act on. */
+export type SplatFailure =
+  | { file: string; reason: 'tooManySplats'; count: number; max: number }
+  | { file: string; reason: 'georef'; detail: string }
+  | { file: string; reason: 'noViewer' }
+  | { file: string; reason: 'failed'; detail: string }
+
+/** Classify an error thrown by loadSplat (pure; the error name is enough). */
+export function splatFailureOf(file: string, e: unknown): SplatFailure {
+  if (e && typeof e === 'object' && (e as { name?: string }).name === 'SplatBudgetError') {
+    const b = e as { count?: number; max?: number }
+    return { file, reason: 'tooManySplats', count: Number(b.count ?? 0), max: Number(b.max ?? 0) }
+  }
+  const detail = e instanceof Error ? e.message : String(e)
+  if (detail.startsWith('georef:') || e instanceof SyntaxError) return { file, reason: 'georef', detail }
+  return { file, reason: 'failed', detail }
+}
+
+/**
+ * Open the splats of a drop; returns the files that are NOT splats (plain
+ * point-cloud .ply files and unused georef sidecars go back to normal routing).
+ * Every splat that is refused or fails is reported through `onError`.
+ */
+export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost | null, onError?: (f: SplatFailure) => void): Promise<File[]> {
+  const { isSplatPlyFile, loadSplat } = await import('./splat-layer')
+  const splats = [...split.splats]
+  const back: File[] = []
+  for (const ply of split.plys) {
+    if (await isSplatPlyFile(ply).catch(() => false)) splats.push(ply)
+    else back.push(ply)
+  }
+  if (splats.length === 0) return [...back, ...split.georefs]
+  const h = host()
+  if (!h) {
+    log.warn('no viewer to place splats in')
+    for (const file of splats) onError?.({ file: file.name, reason: 'noViewer' })
+    return back
+  }
+  for (const file of splats) {
+    try {
+      const sidecar = georefFor(file.name, split.georefs)
+      const georef = sidecar ? JSON.parse(await sidecar.text()) as unknown : undefined
+      const store = useSceneAnchorStore.getState()
+      const handle = await loadSplat(h, { type: 'file', file }, {
+        georef,
+        anchor: store.anchor,
+        claimAnchor: (a) => { store.claim(a) },
+        lowMemory: isLowMemoryDevice(),
+      })
+      open.push(handle)
+    } catch (e) {
+      log.error(`could not open splat ${file.name}`, e)
+      onError?.(splatFailureOf(file.name, e))
+    }
+  }
+  return back
+}
