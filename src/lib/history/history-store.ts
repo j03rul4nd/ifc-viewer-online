@@ -1,9 +1,8 @@
 // ─── Project memory: where snapshots live ────────────────────────────────────
 // `HistoryBackend` is the seam between the UI and storage. Today only the
 // local backend ships: IndexedDB on this device, no network, works signed out.
-// The account sync (T-392a Worker `/account/history`) plugs in as a second
-// backend behind HISTORY_SYNC_ENABLED; until that client is on main the flag
-// stays off and nothing leaves the browser.
+// Signed-in users get `accountBackend` on top: it also syncs to the Worker
+// `/account/history`. Signed out, nothing leaves the browser.
 
 import type { HealthSnapshot } from './snapshot'
 import { sameRun } from './snapshot'
@@ -11,8 +10,8 @@ import { sameRun } from './snapshot'
 export const MAX_SNAPSHOTS_PER_PROJECT = 50
 export const MAX_PROJECTS = 20
 
-/** Account sync for history. Off until the T-392a client ships on main. */
-export const HISTORY_SYNC_ENABLED = false
+/** Account sync for history (signed-in users only). */
+export const HISTORY_SYNC_ENABLED = true
 
 export interface HistoryBackend {
   readonly kind: 'local' | 'account'
@@ -21,23 +20,38 @@ export interface HistoryBackend {
   add(snapshot: HealthSnapshot): Promise<HealthSnapshot[]>
 }
 
-/**
- * Contract the account backend will implement (T-392a): GET/POST
- * /account/history, GET /account/history/:projectKey. Kept as a type so the
- * UI does not change when it lands.
- */
+/** Network seam for the account backend (Worker /account/history). Calls may throw. */
 export interface AccountHistoryClient {
   listHistory(projectKey: string): Promise<HealthSnapshot[]>
   postSnapshot(snapshot: HealthSnapshot): Promise<void>
 }
 
-export function accountBackend(client: AccountHistoryClient): HistoryBackend {
+/** Union of two histories: same `ts` = same run (local copy wins), oldest first, capped. */
+export function mergeHistories(local: readonly HealthSnapshot[], remote: readonly HealthSnapshot[]): HealthSnapshot[] {
+  const byTs = new Map<number, HealthSnapshot>()
+  for (const s of remote) if (Number.isFinite(s.ts)) byTs.set(s.ts, s)
+  for (const s of local) byTs.set(s.ts, s)
+  return [...byTs.values()].sort((a, b) => a.ts - b.ts).slice(-MAX_SNAPSHOTS_PER_PROJECT)
+}
+
+/**
+ * Local first (never loses a run, works offline), then the server. Reads
+ * merge both; any network/auth failure falls back to the local copy silently.
+ */
+export function accountBackend(client: AccountHistoryClient, local: HistoryBackend): HistoryBackend {
+  async function remote(key: string): Promise<HealthSnapshot[]> {
+    try { return await client.listHistory(key) } catch { return [] }
+  }
   return {
     kind: 'account',
-    list: (k) => client.listHistory(k),
+    async list(key) {
+      const [mine, theirs] = await Promise.all([local.list(key), remote(key)])
+      return mergeHistories(mine, theirs)
+    },
     async add(s) {
-      await client.postSnapshot(s)
-      return client.listHistory(s.projectKey)
+      const mine = await local.add(s)
+      try { await client.postSnapshot(s) } catch { /* offline / quota: local copy stands */ }
+      return mergeHistories(mine, await remote(s.projectKey))
     },
   }
 }

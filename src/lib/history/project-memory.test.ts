@@ -73,7 +73,7 @@ describe('history store', () => {
     expect(h[h.length - 1].score).toBe(59)
   })
   it('local backend works without IndexedDB and without network', async () => {
-    expect(HISTORY_SYNC_ENABLED).toBe(false)
+    expect(HISTORY_SYNC_ENABLED).toBe(true)
     const b = localBackend()
     const s1 = buildSnapshot(result(40, { a: 5 }), { fileName: 'X_v1.ifc', elementCount: 1 }, 1)
     const s2 = buildSnapshot(result(70, { a: 2 }), { fileName: 'X_v2.ifc', elementCount: 1 }, 2)
