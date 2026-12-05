@@ -119,7 +119,7 @@ function card(lang: PricingLang, plan: CardPlan): string {
           <p class="outcome">${esc(p.outcome[plan])}</p>
           <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
           ${cta}
-          <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="" loading="lazy" decoding="async" /></picture><figcaption>${esc(p.alt[plan])}</figcaption></figure>
+          <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(p.alt[plan])}" loading="lazy" decoding="async" /></picture><figcaption>${esc(p.alt[plan])}</figcaption></figure>
         </article>`
 }
 

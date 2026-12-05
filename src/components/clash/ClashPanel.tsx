@@ -70,7 +70,7 @@ export default function ClashPanel({ viewerApiRef }: Props) {
   }, [setOpen, viewerApiRef])
 
   return (
-    <ViewportPanel id="clash" open={open} onClose={close} label={t('title')} mobile="sheet" widthPx={400} maxHeight="calc(100dvh - 120px)">
+    <ViewportPanel id="clash" open={open} onClose={close} label={t('title')} mobile="sheet" widthPx={400}>
       <div className="shrink-0 px-3 pt-2.5 pb-2 border-b border-[var(--border)] flex items-start gap-2">
         <div className="flex-1 min-w-0">
           <div className="text-[12.5px] font-semibold text-[var(--text)] flex items-center gap-1.5">

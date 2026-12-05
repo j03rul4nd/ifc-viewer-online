@@ -8,6 +8,7 @@
 //             peek = card, half = list, full = table.
 // While it is open it owns the overlay channel (validation / IDS paused).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Modal } from '../Modal'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { RevisionChange } from '../../lib/compare/revision-types'
 import {
@@ -574,17 +575,15 @@ export default function RevisionWorkspace({ viewerApiRef, onClose: closeNow, onB
     await cleanupDone.current
     await onRemoveModels(ids)
   }
-  const closeDialog = closing && (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--scrim)] p-4" role="dialog" aria-modal="true" aria-labelledby="rc-close-title" data-testid="rc-close-dialog">
-      <div className={`${panel} w-full max-w-[380px] rounded-2xl p-4 flex flex-col gap-2`}>
-        <h2 id="rc-close-title" className="m-0 text-[14px] font-semibold text-[var(--text)]">{t('rc.close.title')}</h2>
-        <p className="m-0 text-[12px] text-[var(--text-dim)]">{t('rc.close.body')}</p>
+  const closeDialog = (
+    <Modal open={closing} onClose={() => setClosing(false)} title={t('rc.close.title')} description={t('rc.close.body')} size="sm">
+      <div className="flex flex-col gap-2" data-testid="rc-close-dialog">
         <button type="button" data-testid="rc-close-remove-both" onClick={() => void leave([...idsA, ...idsB])} className="min-h-11 px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] text-left">{t('rc.close.removeBoth')}</button>
         <button type="button" data-testid="rc-close-remove-a" onClick={() => void leave(idsA)} className="min-h-11 px-3 rounded-lg border border-[var(--border)] text-[13px] text-[var(--text)] text-left">{t('rc.close.removeA')}</button>
         <button type="button" data-testid="rc-close-keep" onClick={() => void leave([])} className="min-h-11 px-3 rounded-lg border border-[var(--border)] text-[13px] text-[var(--text-dim)] text-left">{t('rc.close.keep')}</button>
         <button type="button" onClick={() => setClosing(false)} className="self-end h-9 px-3 text-[12px] text-[var(--text-faint)]">{t('rc.close.cancel')}</button>
       </div>
-    </div>
+    </Modal>
   )
 
   const header = (

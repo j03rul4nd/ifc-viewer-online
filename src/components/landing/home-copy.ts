@@ -160,6 +160,6 @@ export const DELIVERY_LINE: Record<HomeLang, { q: string; link: string; href: st
 /** Where each path leads. `null` = open the viewer in place. */
 export function pathHref(id: PathId, lang: string): string | null {
   if (id === 'deliver') return null
-  if (id === 'receive') return `${pricingPath(lang)}#reception`
+  if (id === 'receive') return `${pricingPath(lang)}#plan-project`
   return '/sdk/'
 }
