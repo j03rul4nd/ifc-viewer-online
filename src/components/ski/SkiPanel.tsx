@@ -7,6 +7,7 @@
 // Desktop: a small card bottom-left. Phone: a "Ski" button opening a sheet.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Modal } from '../Modal'
 import { useTranslation } from 'react-i18next'
 import * as THREE from 'three'
 import type { ViewerAPI } from '../../lib/viewer'
@@ -331,13 +332,11 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
   )
 
   const peaks = peaksOpen && (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-3" role="dialog" aria-modal="true" aria-label={t('peaks.open')}>
-      <div className="max-h-full w-full max-w-3xl overflow-auto rounded-lg bg-[var(--surface)] text-[var(--text)] shadow-xl">
-        <React.Suspense fallback={null}>
-          <PeakOverlay onClose={() => setPeaksOpen(false)} />
-        </React.Suspense>
-      </div>
-    </div>
+    <Modal open onClose={() => setPeaksOpen(false)} title={t('peaks.open')} size="lg" bare>
+      <React.Suspense fallback={null}>
+        <PeakOverlay onClose={() => setPeaksOpen(false)} />
+      </React.Suspense>
+    </Modal>
   )
 
   if (isMobile) {

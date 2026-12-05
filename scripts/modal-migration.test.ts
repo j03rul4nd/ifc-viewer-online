@@ -56,7 +56,6 @@ const NOT_YET_MIGRATED = new Set([
   'UploadOverlay.tsx',
   'blog/CopyForAI.tsx',
   'dashboard/AdminView.tsx',
-  'dashboard/DashboardView.tsx',
   'mobile/IdsFailurePager.tsx',
   'mobile/MobileActionSheet.tsx',
   'mobile/MobileSheet.tsx',

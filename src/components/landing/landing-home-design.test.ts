@@ -252,8 +252,8 @@ describe('pricing pages link to the home in their own language', () => {
     it(`${l}: logo, header button and footer go to ${l === 'en' ? '/' : `/${l}/`}`, () => {
       const home = l === 'en' ? '/' : `/${l}/`
       const html = read(path.join('public', pricingPath(l), 'index.html'))
-      expect(html).toContain(`<a href="${home}" class="logo">`)
-      expect(html).toContain(`<a href="${home}" class="btn btn-quiet" data-cta="header_open">`)
+      expect(html).toContain(`<a href="${home}" class="brand" hreflang="${l}">`)
+      expect(html).toContain(`<a href="${home}" class="btn btn-main btn-s" data-cta="header_open" hreflang="${l}">`)
       if (l !== 'en') expect(html, 'no link to the English home').not.toMatch(/href="\/"/)
     })
   }

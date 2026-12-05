@@ -264,8 +264,8 @@ export const DEMO_MODELS: DemoModel[] = [
       'https://github.com/j03rul4nd/ifc-viewer-online/blob/main/scripts/blender/build-district.py',
     sourceLabel: 'Authored with Blender + Bonsai',
     schema: 'IFC4',
-    approximateSize: '258 KB',
-    sizeBytes: 263_610,
+    approximateSize: '253 KB',
+    sizeBytes: 259_302,
     featured: true,
   },
   {
@@ -282,8 +282,8 @@ export const DEMO_MODELS: DemoModel[] = [
       'https://github.com/j03rul4nd/ifc-viewer-online/blob/main/scripts/blender/build-district.py',
     sourceLabel: 'Authored with Blender + Bonsai',
     schema: 'IFC4',
-    approximateSize: '371 KB',
-    sizeBytes: 379_754,
+    approximateSize: '365 KB',
+    sizeBytes: 373_446,
   },
   {
     id: 'torre-poblenou',
@@ -297,8 +297,8 @@ export const DEMO_MODELS: DemoModel[] = [
       'https://github.com/j03rul4nd/ifc-viewer-online/blob/main/scripts/blender/build-tower.py',
     sourceLabel: 'Authored with Blender + Bonsai',
     schema: 'IFC4',
-    approximateSize: '3.5 MB',
-    sizeBytes: 3_489_029,
+    approximateSize: '3.4 MB',
+    sizeBytes: 3_433_606,
     featured: true,
   },
   {
@@ -367,7 +367,7 @@ export const DEMO_MODELS: DemoModel[] = [
     sourceLabel: 'Authored with Blender + Bonsai · plan © OpenStreetMap contributors',
     schema: 'IFC4',
     approximateSize: '37 KB',
-    sizeBytes: 38_359,
+    sizeBytes: 37_837,
   },
   {
     id: 'ciutadella-pavilion',
@@ -400,7 +400,7 @@ export const DEMO_MODELS: DemoModel[] = [
     sourceLabel: 'Authored with Blender + Bonsai',
     schema: 'IFC4',
     approximateSize: '51 KB',
-    sizeBytes: 52_144,
+    sizeBytes: 51_283,
   },
 
   // ── Residential ──────────────────────────────────────────────────────────
