@@ -24,15 +24,15 @@ import type { IdsResult } from '../../lib/ids/ids-types'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
-import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
+import { trackSubmissionChecked, trackSubmissionReportDownloaded, type LeadProps } from '../../lib/analytics'
+import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delivery/failures'
 import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 import { LocaleSuggestion } from '../LocaleSuggestion'
 import PackageBuilder, { PackageSummary, payloadFromState, requirementCount, stateFromPayload, type BuilderState } from './PackageBuilder'
 import { downloadText, printHtml, stemOf } from './download'
-import { Monitor, Moon, Sun } from 'lucide-react'
-import { useTheme } from '../../theme'
+import { Check, Moon, Sun, X } from 'lucide-react'
 
 type Tf = (k: string, o?: Record<string, unknown>) => string
 
@@ -85,6 +85,12 @@ function writeDecision(pkg: string, sha: string, d: Decision): void {
   try { if (d === 'open') localStorage.removeItem(decisionKey(pkg, sha)); else localStorage.setItem(decisionKey(pkg, sha), d) } catch { /* private mode */ }
 }
 
+const SITE_THEME_KEY = 'lp-theme'
+function readSiteTheme(): 'light' | 'dark' {
+  try { const v = localStorage.getItem(SITE_THEME_KEY); if (v === 'light' || v === 'dark') return v } catch { /* private mode */ }
+  try { return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark' } catch { return 'dark' }
+}
+
 const scoreBucket = (v: number | null | undefined): string | null => (typeof v === 'number' ? `${Math.floor(v / 10) * 10}` : null)
 const isIfc = (name: string): boolean => /\.ifc$/i.test(name)
 const isReportFile = (name: string): boolean => /\.(html?|json)$/i.test(name)
@@ -94,8 +100,16 @@ export default function DeliveryControlView() {
   const t = tt as unknown as Tf
   const { t: ti } = useTranslation('ids')
   const { t: tb } = useTranslation('toolbar')
-  const { mode: themeMode, setMode: setThemeMode } = useTheme()
-  const themeLabel = tb('theme.toggle', { mode: themeMode === 'light' ? tb('theme.light') : themeMode === 'system' ? tb('theme.system') : tb('theme.dark') })
+  // Same setting as the home and pricing pages: a saved choice, else the system.
+  const [theme, setTheme] = useState<'light' | 'dark'>(readSiteTheme)
+  const toggleTheme = (): void => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem(SITE_THEME_KEY, next) } catch { /* private mode */ }
+    setTheme(next)
+  }
+  const themeLabel = tb('theme.toggle', { mode: theme === 'light' ? tb('theme.light') : tb('theme.dark') })
+  /** Accept on a failing row asks once, inline. */
+  const [confirming, setConfirming] = useState<string | null>(null)
   const lang = i18n.language
 
   const isDemo = useMemo(() => new URLSearchParams(window.location.search).get('demo') === '1', [])
@@ -336,25 +350,42 @@ export default function DeliveryControlView() {
     ? `${t('check.progress', { done: done.length, total: totalCount })} · ${t('check.queuedCount', { count: unfinished })}`
     : t('check.summary', { pass: passCount, total: done.length })
 
-  /** One line that says why a submission fails, with numbers from the check. */
-  const verdictText = (rep: SubmissionReport): string => {
-    if (rep.verdict === 'pass') return t('check.pass')
-    let why = ''
-    if (rep.score && rep.score.state !== 'pass') why = `${t('check.col.score')} ${rep.score.value ?? '—'} < ${rep.score.min}`
-    else if (rep.ids && rep.ids.state !== 'pass') {
-      const f = rep.ids.failing[0]
-      why = rep.ids.error ? t('check.idsError') : f ? `IDS: ${f.name} (${f.applicable === 0 ? t('check.noneFound') : `${f.failed}/${f.applicable}`})` : `IDS ${rep.ids.passed}/${rep.ids.total}`
-    } else if (rep.naming && rep.naming.state !== 'pass' && rep.naming.issues[0]) why = `${t('check.col.naming')}: ${issueText(ti, rep.naming.issues[0])}`
-    return why ? `${t('check.fail')} · ${why}` : t('check.fail')
+  /** One failed requirement: what, the value found against the one required, and what to fix. */
+  const failureRow = (f: FailureLine): { what: string; found: string; fix: string } => {
+    switch (f.kind) {
+      case 'score': {
+        const rule = f.topFix ? getRuleLabel(f.topFix.ruleId, lang) : ''
+        const summary = f.topFix ? getRuleRemediation(f.topFix.ruleId, lang)?.summary ?? '' : ''
+        return {
+          what: t('check.col.score'),
+          found: t('why.scoreFound', { value: f.value ?? '—', min: f.min }),
+          fix: f.topFix ? t('why.scoreFix', { rule, count: f.topFix.count, summary }) : t('why.scoreFixGeneric'),
+        }
+      }
+      case 'idsError': return { what: 'IDS', found: t('check.idsError'), fix: t('why.idsErrorFix') }
+      case 'ids': return f.applicable === 0
+        ? { what: `IDS · ${f.spec}`, found: t('why.idsNoneFound'), fix: t('why.idsNoneFix') }
+        : { what: `IDS · ${f.spec}`, found: t('why.idsFound', { failed: f.failed, applicable: f.applicable }), fix: t('why.idsFix') }
+      case 'naming': return { what: t('why.fileName'), found: issueText(ti, f.issue), fix: t('why.namingFix') }
+    }
   }
 
+  const pill = (ok: boolean, label: string): React.ReactElement => (
+    <span className={`inline-flex items-center gap-1 h-[22px] px-2 rounded-full border text-[12px] font-medium whitespace-nowrap ${ok ? 'border-[color-mix(in_srgb,var(--ok)_45%,transparent)] bg-[color-mix(in_srgb,var(--ok)_12%,transparent)] text-[var(--ok)]' : 'border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[var(--danger)]'}`}>
+      {ok ? <Check aria-hidden size={12} strokeWidth={2.5} /> : <X aria-hidden size={12} strokeWidth={2.5} />}{label}
+    </span>
+  )
+  const tally = tallyDecisions(summaryRows.map((r) => r.decision))
+  const btnPrimary = 'h-8 px-3 rounded-md bg-[var(--text)] text-[var(--bg)] text-[12.5px] font-medium hover:opacity-90'
+  const btnSecondary = 'h-8 px-3 rounded-md border border-[var(--border-control)] bg-[var(--surface)] text-[12.5px] font-medium text-[var(--text)] hover:border-[var(--text-faint)]'
+
   // Desktop: File · Score · IDS · Name · Verdict · actions. Phone: file on top, the three numbers, then the verdict.
-  const grid = 'grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1.4fr)_96px_52px_48px_minmax(0,2fr)_196px] sm:items-center'
+  const grid = 'grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-1 sm:grid-cols-[minmax(0,1.6fr)_112px_52px_48px_minmax(0,1.1fr)_minmax(0,1.5fr)] sm:items-center'
   const num = 'flex items-baseline justify-between sm:justify-end tabular-nums text-[12.5px] sm:text-[13px]'
   const mLabel = 'sm:hidden mr-1 whitespace-nowrap text-[11px] text-[var(--text-faint)]'
 
   return (
-    <div className="min-h-full bg-[var(--bg)] text-[var(--text)]">
+    <div className={`min-h-full bg-[var(--bg)] text-[var(--text)] ${theme === 'light' ? 'lp-light' : ''}`} data-theme={theme}>
       <main className="mx-auto w-full max-w-[1040px] px-4 py-6 sm:py-10 flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -367,12 +398,12 @@ export default function DeliveryControlView() {
               <LocaleSuggestion mode="switch" className="flex items-center gap-2 text-[12.5px] text-[var(--text-dim)]" />
               <button
                 type="button"
-                onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : themeMode === 'light' ? 'system' : 'dark')}
+                onClick={toggleTheme}
                 title={themeLabel}
                 aria-label={themeLabel}
                 className="flex items-center justify-center h-8 w-8 rounded-md text-[var(--text-dim)] hover:bg-[var(--bg-hover)] hover:text-[var(--text)]"
               >
-                {themeMode === 'light' ? <Sun aria-hidden size={15} /> : themeMode === 'system' ? <Monitor aria-hidden size={15} /> : <Moon aria-hidden size={15} />}
+                {theme === 'light' ? <Sun aria-hidden size={15} /> : <Moon aria-hidden size={15} />}
               </button>
               <a href="/" className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)]">{t('header.backToViewer')}</a>
             </div>
@@ -439,7 +470,16 @@ export default function DeliveryControlView() {
 
                 {totalCount > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="m-0 mr-auto text-[13px] font-medium tabular-nums" aria-live="polite">{progressLine}</p>
+                    <div className="mr-auto flex flex-col" aria-live="polite">
+                      <p className="m-0 text-[13px] font-medium tabular-nums">{progressLine}</p>
+                      {role === 'receiver' && unfinished === 0 && tally.total > 0 && (
+                        <p className="m-0 text-[12.5px] text-[var(--text-dim)] tabular-nums">
+                          {t('why.accepted', { accepted: tally.accepted, count: tally.total })}
+                          {tally.rejected > 0 && <> · {t('why.rejected', { count: tally.rejected })}</>}
+                          {tally.open > 0 && <> · {t('why.open', { count: tally.open })}</>}
+                        </p>
+                      )}
+                    </div>
                     {unfinished > 0 && rows.length > 0 && <button type="button" className={btn} onClick={stop}>{t('check.cancel')}</button>}
                     {role === 'receiver' && done.length > 0 && (
                       <>
@@ -482,9 +522,14 @@ export default function DeliveryControlView() {
                                 </p>
                               )}
                             </div>
-                            <span role="cell" className={`${num} ${rep?.score?.state === 'fail' ? 'text-[var(--danger)]' : ''}`}>
+                            <span role="cell" className={num}>
                               <span className={mLabel}>{t('check.col.score')}</span>
-                              {rep?.score ? <span>{rep.score.value ?? '—'}<span className="text-[var(--text-faint)]">/{rep.score.min}</span></span> : <span className="text-[var(--text-faint)]">—</span>}
+                              {rep?.score
+                                ? <span className="inline-flex items-center gap-1.5" title={t('why.scoreFound', { value: rep.score.value ?? '—', min: rep.score.min })}>
+                                    {pill(rep.score.state === 'pass', String(rep.score.value ?? '—'))}
+                                    <span className="text-[11px] text-[var(--text-faint)]">{t('why.min', { min: rep.score.min })}</span>
+                                  </span>
+                                : <span className="text-[var(--text-faint)]">—</span>}
                             </span>
                             <span role="cell" className={`${num} ${rep?.ids?.state === 'fail' ? 'text-[var(--danger)]' : ''}`}>
                               <span className={mLabel}>IDS</span>
@@ -505,22 +550,43 @@ export default function DeliveryControlView() {
                                 </div>
                               )}
                               {r.status === 'error' && <span className="text-[var(--danger)]">{t('check.failedFile', { name: r.name })} <button type="button" className={`${link} underline`} onClick={() => retry(r.key)}>{t('check.retry')}</button></span>}
-                              {rep && <span className={`block truncate ${rep.verdict === 'pass' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}`} title={verdictText(rep)}>{verdictText(rep)}</span>}
+                              {rep && pill(rep.verdict === 'pass', rep.verdict === 'pass' ? t('check.pass') : t('check.fail'))}
                             </div>
                             <div role="cell" className="col-span-3 sm:col-span-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
-                              {rep && role === 'receiver' && (decision === 'open' ? (
-                                <>
-                                  <button type="button" className={link} onClick={() => decide(sub, 'accepted')}>{t('check.accept')}</button>
-                                  <button type="button" className={link} onClick={() => decide(sub, 'rejected')}>{t('check.reject')}</button>
-                                </>
+                              {rep && role === 'receiver' && (decision !== 'open' ? (
+                                <span className="inline-flex items-center gap-2" role="status">
+                                  {pill(decision === 'accepted', t(decision === 'accepted' ? 'check.accepted' : 'check.rejected'))}
+                                  <button type="button" className={link} onClick={() => decide(sub, 'open')}>{t('check.undo')}</button>
+                                </span>
+                              ) : confirming === sub ? (
+                                <span className="inline-flex flex-wrap items-center gap-2">
+                                  <span className="text-[12px] text-[var(--text-dim)]">{t('why.confirmAccept')}</span>
+                                  <button type="button" className={btnPrimary} onClick={() => { decide(sub, 'accepted'); setConfirming(null) }}>{t('why.confirmYes')}</button>
+                                  <button type="button" className={link} onClick={() => setConfirming(null)}>{t('why.confirmNo')}</button>
+                                </span>
                               ) : (
-                                <button type="button" className={`${link} ${decision === 'accepted' ? '!text-[var(--ok)]' : '!text-[var(--danger)]'}`} onClick={() => decide(sub, 'open')} title={t('check.undo')}>
-                                  {t(decision === 'accepted' ? 'check.accepted' : 'check.rejected')} ↺
-                                </button>
+                                <>
+                                  {/* The likely decision is the primary one: accept what meets, reject what does not. */}
+                                  <button type="button" className={rep.verdict === 'pass' ? btnPrimary : btnSecondary} onClick={() => (rep.verdict === 'pass' ? decide(sub, 'accepted') : setConfirming(sub))}>{t('check.accept')}</button>
+                                  <button type="button" className={rep.verdict === 'pass' ? btnSecondary : btnPrimary} onClick={() => decide(sub, 'rejected')}>{t('check.reject')}</button>
+                                </>
                               ))}
                               {rep && <button type="button" className={link} onClick={() => setOpen(open === r.key ? null : r.key)} aria-expanded={open === r.key}>{t(open === r.key ? 'check.hide' : 'check.details')}</button>}
                             </div>
                           </div>
+                          {rep && rep.verdict === 'fail' && (
+                            <ul className="m-0 px-3 pb-3 -mt-0.5 flex flex-col gap-2 list-none" aria-label={t('why.heading')}>
+                              {failureLines(rep).map((f, k) => {
+                                const row = failureRow(f)
+                                return (
+                                  <li key={k} className="grid gap-x-3 gap-y-0.5 text-[12.5px] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] pl-3 border-l-2 border-[color-mix(in_srgb,var(--danger)_55%,transparent)]">
+                                    <p className="m-0"><span className="font-medium text-[var(--text)]">{row.what}</span> <span className="text-[var(--text-muted)]">· {row.found}</span></p>
+                                    <p className="m-0 text-[var(--text-dim)]"><span className="text-[var(--text-faint)]">{t('why.fixLabel')} </span>{row.fix}</p>
+                                  </li>
+                                )
+                              })}
+                            </ul>
+                          )}
                           {rep && open === r.key && (
                             <div className="border-t border-[var(--border)] bg-[var(--bg)] px-3 py-3 flex flex-col gap-3 text-[12.5px]">
                               <div className="flex flex-col gap-1 text-[var(--text-muted)]">
@@ -580,7 +646,7 @@ export default function DeliveryControlView() {
           </section>
         )}
 
-        <EarlyAccess role={role} />
+        {isDemo && role === 'receiver' ? <ProjectOffer lang={lang} /> : <EarlyAccess role={role} />}
         <p className="m-0 text-[12px] text-[var(--text-faint)]">{t('early.free')}</p>
       </main>
     </div>
@@ -607,6 +673,41 @@ function EarlyAccess({ role }: { role: 'receiver' | 'supplier' }) {
           text={{ submit: t('early.submit'), thanks: t('early.thanks'), error: t('early.error') }}
           lead={{ surface: 'delivery_control', topic: 'delivery_control', category: 'early_access', role }}
         />
+      </div>
+    </aside>
+  )
+}
+
+/** End of the demo: what the hosted version costs, and a way to get it first. */
+function ProjectOffer({ lang }: { lang: string }) {
+  const { t: tt } = useTranslation('delivery' as never)
+  const t = tt as unknown as Tf
+  const eur = (n: number): string => new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
+  return (
+    <aside className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 grid gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-2 min-w-0">
+        <span className="text-[12px] text-[var(--text-faint)]">{t('offer.eyebrow')}</span>
+        <h2 className="m-0 text-[17px] font-semibold leading-snug">{t('offer.title')}</h2>
+        <p className="m-0 text-[13px] text-[var(--text-muted)]">{t('offer.intro')}</p>
+        <ul className="m-0 pl-5 text-[12.5px] text-[var(--text-muted)] flex flex-col gap-1">
+          <li>{t('offer.link')}</li>
+          <li>{t('offer.history')}</li>
+          <li>{t('offer.seats', { count: 5 })}</li>
+        </ul>
+      </div>
+      <div className="flex flex-col gap-2 min-w-0 md:border-l md:border-[var(--border)] md:pl-5">
+        <p className="m-0 tabular-nums"><span className="text-[22px] font-semibold">{eur(149)}</span> <span className="text-[12.5px] text-[var(--text-dim)]">{t('offer.perProject')}</span></p>
+        <p className="m-0 text-[12.5px] text-[var(--text-dim)] tabular-nums">{t('offer.annual', { price: eur(119) })}</p>
+        <p className="m-0 text-[12.5px] text-[var(--text-muted)]">{t('offer.founding')}</p>
+        <div className="mt-1">
+          <NotifyMeForm
+            source="delivery_demo:project_plan"
+            label={t('offer.label')}
+            text={{ submit: t('offer.submit'), thanks: t('offer.thanks'), error: t('early.error') }}
+            // delivery_demo is not in LeadProps yet (src/lib/analytics.ts was out of scope for this change).
+            lead={{ surface: 'delivery_demo', topic: 'project_plan', category: 'early_access', role: 'receiver' } as unknown as LeadProps}
+          />
+        </div>
       </div>
     </aside>
   )
