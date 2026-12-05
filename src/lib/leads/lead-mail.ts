@@ -13,6 +13,8 @@
  */
 import { renderIssue, type Issue, type Publication } from '../../components/workspace/sections/mail/editorial/render'
 
+import { mailBudgetOk, recordMail } from '../spend/spend-guard'
+
 export const INTERESTS = ['delivery_control', 'clash', 'streaming', 'report_19', 'project_plan', 'pro', 'other'] as const
 export type Interest = typeof INTERESTS[number]
 
@@ -202,7 +204,6 @@ export interface LeadRecord extends SubscribeLead { created_at: string; last_at:
 
 export type LeadOutcome = { stored: boolean; duplicate: boolean; mailed: boolean; skipped?: 'off' | 'cap' | 'unsubscribed' | 'error' | 'no_kv' }
 
-const DEFAULT_DAILY_CAP = 50
 const DEFAULT_WORKER = 'https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev'
 
 /**
@@ -233,11 +234,9 @@ export async function recordLead(
 
   if (!leadMailEnabled(env)) return { stored: true, duplicate: false, mailed: false, skipped: 'off' }
   if (await kv.get(`unsub:${await emailHash(lead.email)}`)) return { stored: true, duplicate: false, mailed: false, skipped: 'unsubscribed' }
-  // Global daily cap: protects the free Resend quota from a burst of signups.
-  const dayKey = `leadmail-count:${now.slice(0, 10)}`
-  const sent = Number(await kv.get(dayKey)) || 0
-  const cap = Number(env.LEAD_MAIL_DAILY_CAP) || DEFAULT_DAILY_CAP
-  if (sent >= cap) return { stored: true, duplicate: false, mailed: false, skipped: 'cap' }
+  // Global daily (≤50) + monthly (≤2,500) caps shared with every Resend mail:
+  // protect the free quota from a burst of signups. Fail closed.
+  if (!(await mailBudgetOk(kv, env, deps.now ?? new Date()))) return { stored: true, duplicate: false, mailed: false, skipped: 'cap' }
 
   const base = typeof env.APP_URL === 'string' && env.APP_URL ? env.APP_URL : 'https://www.ifcvieweronline.eu/'
   const worker = (typeof env.WORKER_PUBLIC_URL === 'string' && env.WORKER_PUBLIC_URL ? env.WORKER_PUBLIC_URL : DEFAULT_WORKER).replace(/\/$/, '')
@@ -263,7 +262,7 @@ export async function recordLead(
   } catch {
     return { stored: true, duplicate: false, mailed: false, skipped: 'error' }
   }
-  await kv.put(dayKey, String(sent + 1), { expirationTtl: 2 * 86_400 })
+  await recordMail(kv, 1, deps.now ?? new Date())
   await kv.put(key, JSON.stringify({ ...rec, mailed_at: now }))
   return { stored: true, duplicate: false, mailed: true }
 }
