@@ -25,7 +25,7 @@
  */
 
 import { gateWrite, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
-import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash } from '../src/lib/leads/lead-mail.ts'
+import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash, sendPreviewMail } from '../src/lib/leads/lead-mail.ts'
 
 const ALLOWED_ORIGINS = [
   'https://www.ifcvieweronline.eu',
@@ -266,6 +266,24 @@ async function handleUnsubscribe(url, env) {
 }
 
 const SUBSCRIBER_FIELDS = ['created_at', 'last_at', 'count', 'interest', 'source', 'surface', 'plan', 'locale', 'email', 'mailed_at', 'consent']
+
+/**
+ * POST /mail-preview {to, kind, locale} — Bearer LEADS_ADMIN_TOKEN.
+ * Sends one rendered lifecycle/lead mail to a test inbox with "[TEST] " in the
+ * subject. Inside the shared mail budget and KILL_MAIL; never stores a lead.
+ */
+async function handleMailPreview(request, env) {
+  const auth = request.headers.get('Authorization') ?? ''
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
+  if (!env.LEADS_ADMIN_TOKEN || !safeEqual(token, env.LEADS_ADMIN_TOKEN)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
+  }
+  let body
+  try { body = await request.json() } catch { return jsonResponse({ ok: false, error: 'Bad JSON' }, 400) }
+  if (!body || typeof body !== 'object') return jsonResponse({ ok: false, error: 'Bad JSON' }, 400)
+  const r = await sendPreviewMail(env, body)
+  return r.ok ? jsonResponse({ ok: true }) : jsonResponse({ ok: false, error: r.error }, r.status)
+}
 
 /** GET /subscribers[?interest=clash][&source=pain:][&format=json] — Bearer LEADS_ADMIN_TOKEN. */
 async function handleSubscribersExport(request, url, env) {
@@ -1639,6 +1657,10 @@ export default {
       // Leads by interest/source for 1:1 follow-up (LEADS_ADMIN_TOKEN).
       if (url.pathname === '/subscribers' && request.method === 'GET') {
         return await handleSubscribersExport(request, url, env)
+      }
+      // Test sends of the mails to an inbox (LEADS_ADMIN_TOKEN, mail budget).
+      if (url.pathname === '/mail-preview' && request.method === 'POST') {
+        return await handleMailPreview(request, env)
       }
 
       return jsonResponse({ ok: false, error: 'Not found' }, 404, cors)
