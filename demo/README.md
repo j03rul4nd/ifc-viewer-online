@@ -6,7 +6,7 @@ su IFC as-built correspondiente. Los datos proceden de
 usan bajo CC BY 4.0 con la atribución y los cambios documentados en
 [`LICENSE.md`](LICENSE.md).
 
-![Alineación Point Cloud + IFC](captures/alignment-perspective.png)
+Las capturas (`captures/alignment-*.png`) se generan en local y no están en el repositorio.
 
 ## Resultado validado
 

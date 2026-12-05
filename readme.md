@@ -71,6 +71,8 @@ English · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Fran�
 | **Fix guides** | Step-by-step remediation per rule for Revit, ArchiCAD, Tekla and Allplan. The guide opens on the tool the model was exported from. Also published as static [`/fix/`](https://www.ifcvieweronline.eu/fix/) pages in 10 languages. |
 | **buildingSMART IDS 1.0** | Load an `.ids` file and check the model against it: all six facets (entity, attribute, property, classification, material, partOf), tested against the official buildingSMART test cases. Export to JSON / CSV / HTML / BCF. |
 | **EIR profiles and requirements** | Build an Exchange Information Requirements profile (or import it from an Excel template) that compiles to IDS, and share a requirements link with suppliers. |
+| **Delivery control** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/): the receiver sets a requirements package and sends a link; suppliers drop their IFCs, see what to fix and send back a report the receiver can re-check; accept / reject and export to CSV / PDF / BCF. Runs in the browser. |
+| **Visual IDS editor** | Write IDS 1.0 specifications without XML: every facet, cardinality, value restrictions, starter templates, suggestions learned from a model and a live pass/fail preview against a reference IFC. Export as `.ids`. |
 | **Version compare** | Compare *sets* of IFCs between deliveries by GlobalId, check that IDS compliance did not regress, and sync the BCF issue list. See [`docs/VERSION_COMPARE.md`](docs/VERSION_COMPARE.md). |
 | **Non-destructive editor** | Edit properties, fix GUIDs, rename elements. Every change is a diff with undo/redo; the corrected IFC is written in a worker. |
 | **BCF 2.1 / 3.0** | Import, create and comment topics in a BCF panel; viewpoints, measurements and validation findings travel inside the issue. Works with Navisworks, BIMcollab, Solibri and any BCF-compatible CDE. |
@@ -81,10 +83,13 @@ English · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Fran�
 | Capability | What you get |
 |---|---|
 | **Federation** | Drop a whole project at once: many IFCs, folders, ZIP, RAR or 7z. A federation bar groups models by discipline, with colour, opacity, versions and saved views. Every load is a queued job you can follow, cancel or retry. |
+| **Federation check** | A coordination check in the Scene panel: per file discipline, schema, units, authoring app and georeference, what does not line up with the reference, how to fix it at the source, and a one-click temporary alignment. |
+| **Clash detection (Pro)** | Clash tests between disciplines in a worker, with ignore rules, matrix templates and a report with images. Free users see what it does. |
 | **Coordinates** | Models with UTM coordinates in their vertices, or a local model next to a georeferenced one, are lined up through `IfcMapConversion`. See [`docs/FAR_COORDINATES.md`](docs/FAR_COORDINATES.md). |
 | **Measure** | Distance, area, angle, clearance and shortest gap; CAD dimensions (aligned, chain, baseline, level, radius, arc, angular, ordinate, leaders) with polar tracking and snaps; quantity takeoff with pass/fail requirements; routes on foot, by bike or by car inside buildings and across the city ([`docs/ROUTING.md`](docs/ROUTING.md)). |
 | **Explore** | Spatial tree and scene tree, section cuts, 2D floor plans, walk mode, arrow-key navigation, SSAO, edges and bloom. |
 | **Present** | Guided issue tours, a presentation director, screenshot / GIF / MP4 capture with a clip editor, a cover studio with 20 templates, and a client mode for showing a model to someone who does not use BIM tools. |
+| **Heavy models** | When a model is too heavy for the device, a small notice says what was measured and what helps now. Streamed loading for large files is in early access. |
 | **OPFS cache** | Parsed geometry is cached in the browser's private file system, so reloads skip conversion. |
 | **Mobile** | Bottom sheets for every panel, a floating nav and touch controls down to 320 px, with a lighter scene on phones. |
 | **10 languages** | EN · ES · FR · DE · PT · JA · CA · ZH · IT · TH |
@@ -237,7 +242,7 @@ flowchart TD
 | i18n | i18next (10 languages) |
 | Analytics | PostHog EU, cookieless, no PII, opt-out respected |
 | Build / tests | Vite 6 + TypeScript (strict) · Vitest |
-| Deploy | Vercel (static) · Cloudflare Worker for share links and contact forms (never sees the model) |
+| Deploy | Cloudflare Pages (static) · Cloudflare Worker for share links and contact forms (never sees the model) |
 
 ---
 
@@ -260,6 +265,7 @@ The dev server sends `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin
 | `npm test` | Vitest suite |
 | `npx tsc -b` | Type check |
 | `npm run build` | SDK + embed pages + type check + production build into `dist/` |
+| `npm run deploy:pages` | Upload `dist/` to Cloudflare Pages (run after `npm run build`) |
 | `npm run build:sdk` | Only the SDK and its docs (`public/sdk/`) |
 | `npm run frags` | Pre-compute `.frag` geometry for the demo models |
 | `npm run props`, `npm run tower`, … | Rebuild demo assets with Blender 4.5 (`scripts/blender/`) |
@@ -378,15 +384,18 @@ New validation rules, translations and bug fixes are especially welcome. Read [`
 
 The viewer, the 44-rule validator and Health Score, one-click fixes and fix guides, buildingSMART IDS, EIR profiles, the editor and IFC export, BCF import/export, version compare, measuring and takeoff, sections and floor plans, capture and presentations, the 3D map, point clouds and data layers, solar / flood / slope analyses, digital twins and scene documents, the JS SDK, iframe embedding and the WordPress plugin. All of it runs in your browser, with no account.
 
-**Paid plans (planned, not live yet)**
+**Paid plans (early access: billing is not on yet)**
 
-| Plan | For | What it adds |
+| Plan | Price | What it adds |
 |---|---|---|
-| **Pro** | One person | Large files processed on the server, cloud projects with versions and "what changed", private links for clients (expiry, password), cloud BCF issues with free guests, verifiable certificates with your logo |
-| **Team** | Studios and engineering firms (from 3 editors; reviewers and guests free) | A shared BCF issue manager, automatic validation on every upload that turns failures into assigned issues, a company standard (EIR/IDS profiles, naming), a client portal with your logo, a publishing gate with audit log, monthly reports |
-| **Reception** | Contractors, developers, owners and FM teams who *receive* models | Publish your requirements as a link; suppliers check and fix for free in their browser and deliver through it; you get an inbox of what passed, what failed and who delivers well |
-| **Developer** | Platforms and CDEs | Hosted validation API, billed by use |
-| **Enterprise** | Large contractors and public bodies | Reception across a portfolio, SSO, DPA, SLA and isolated / on-premise deployment |
+| **One-off report** | 19 € | A single verifiable report, no subscription |
+| **Pro** | 29 €/month (24 €/month annual) | One person: clash detection, large files processed on the server, cloud projects with versions, private client links, verifiable certificates with your logo |
+| **Project** | 149 €/month (119 €/month annual) per project, 5 seats | A shared issue manager, automatic validation on every upload, a company standard (EIR/IDS, naming), delivery portal and audit log |
+| **Organization** | from 490 €/month | Projects across a portfolio |
+| **API** | 99 €/month + 0.05 € per check | Hosted validation API for platforms and CDEs |
+| **Enterprise** | from 12,000 €/year | SSO, DPA, SLA and isolated / on-premise deployment |
+
+See [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/).
 
 > **Not everything is in this repo.** The paid plans are built on **private, closed-source code**: the cloud backend and API, accounts and billing, storage, server processing and the team workspace. That code lives in private repositories and is not covered by the MIT license. Some paid screens exist here only as hidden UI behind flags; they do nothing without the private backend. This repo is the full free product, not the whole company.
 

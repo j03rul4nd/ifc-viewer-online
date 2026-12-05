@@ -236,7 +236,7 @@ Ogni messaggio del worker viene validato a runtime con schemi [Zod](https://zod.
 | Analytics | PostHog (lato client, senza PII) |
 | Build | Vite 6 + TypeScript (strict) |
 | Test | Vitest (jsdom) |
-| Deploy | Vercel (statico, zero backend) |
+| Deploy | Cloudflare Pages (statico, zero backend) |
 
 ---
 

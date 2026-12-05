@@ -236,7 +236,7 @@ Cada missatge de worker es valida en temps d'execució amb esquemes [Zod](https:
 | Analítica | PostHog (client, sense PII) |
 | Build | Vite 6 + TypeScript (strict) |
 | Tests | Vitest (jsdom) |
-| Desplegament | Vercel (estàtic, zero backend) |
+| Desplegament | Cloudflare Pages (estàtic, zero backend) |
 
 ---
 

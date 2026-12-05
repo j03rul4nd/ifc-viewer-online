@@ -236,7 +236,7 @@ Chaque message de worker est validé à l'exécution avec des schémas [Zod](htt
 | Analytique | PostHog (côté client, sans PII) |
 | Build | Vite 6 + TypeScript (strict) |
 | Tests | Vitest (jsdom) |
-| Déploiement | Vercel (statique, zéro backend) |
+| Déploiement | Cloudflare Pages (statique, zéro backend) |
 
 ---
 
