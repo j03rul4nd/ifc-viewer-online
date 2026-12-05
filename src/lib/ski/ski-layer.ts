@@ -18,7 +18,10 @@ import * as THREE from 'three'
 import type { LayerStyle, StyleGroup } from '../layers/style-groups'
 import { defaultGroupStyle, defaultLayerStyle } from '../layers/style-groups'
 import type { ProvenanceSource } from '../geo/provenance'
-import { SKI_ATTRIBUTION, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiRun } from './ski-data'
+import { SKI_ATTRIBUTION, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiOffPisteKind, type SkiRun } from './ski-data'
+import { buildLifts3d, liftFamily, FAMILY, offsetTrack, type BuiltLifts3d } from './ski-lifts3d'
+import { buildSkiPois, elevationDatum, iconLabelSprite, POI_STYLES, type BuiltPois } from './ski-pois'
+import { propCapScale } from '../geo/scene-budget'
 
 // ── Colours ───────────────────────────────────────────────────────────────────
 
@@ -39,6 +42,24 @@ export const SKI_COLORS: Record<SkiDifficulty, string> = {
 }
 
 export const LIFT_COLOR = '#3b3b3b'
+
+/**
+ * Off-piste and special pistes. Freeride itineraries orange and ski touring
+ * yellow, both dashed lines with no ribbon (not groomed, not patrolled);
+ * nordic tracks teal; sled runs violet; snow parks a highlighted pink area.
+ */
+export const OFFPISTE_COLORS: Record<SkiOffPisteKind, string> = {
+  freeride: '#f28c18',
+  skitour: '#e3c214',
+  nordic: '#1b9aa0',
+  sled: '#8a5cc7',
+  snow_park: '#e0368a',
+}
+
+/** Drawn as dashed lines (no ribbon). */
+export function isOffPisteDashed(k: SkiOffPisteKind): boolean {
+  return k === 'freeride' || k === 'skitour' || k === 'sled'
+}
 export const PEAK_COLOR = '#5a4632'
 
 /** Drawn dashed: off-piste / itinerary routes. */
@@ -52,6 +73,9 @@ export const RUN_WIDTH_M = 18
 /** Ribbon fill opacity: the slope stays readable through the piste. */
 export const RUN_OPACITY = 0.55
 
+/** Fill opacity of pistes mapped as areas: a wash, so overlapping areas and the snow stay readable. */
+export const AREA_OPACITY = 0.18
+
 interface DifficultyGroup { key: string; label: string; values: SkiDifficulty[]; color: string }
 
 /** The legend rows, in reading order (one row per colour). */
@@ -62,6 +86,23 @@ export const SKI_LEGEND: readonly DifficultyGroup[] = [
   { key: 'black', label: 'Black (advanced)', values: ['advanced', 'expert'], color: SKI_COLORS.advanced },
   { key: 'freeride', label: 'Freeride (itinerary)', values: ['freeride', 'extreme'], color: SKI_COLORS.freeride },
 ]
+
+export interface SkiLegendRow { key: string; color: string; dashed?: boolean; area?: boolean }
+
+/** Legend rows for the other classes the 3D layer draws (labels come from the `ski` locale: `legend.<key>`). */
+export const SKI_EXTRA_LEGEND: readonly SkiLegendRow[] = [
+  { key: 'skitour', color: OFFPISTE_COLORS.skitour, dashed: true },
+  { key: 'nordic', color: OFFPISTE_COLORS.nordic },
+  { key: 'sled', color: OFFPISTE_COLORS.sled, dashed: true },
+  { key: 'snow_park', color: OFFPISTE_COLORS.snow_park, area: true },
+  { key: 'restaurant', color: POI_STYLES.restaurant.color },
+  { key: 'cafe', color: POI_STYLES.cafe.color },
+  { key: 'parking', color: POI_STYLES.parking.color },
+  { key: 'lake', color: POI_STYLES.lake.color, area: true },
+]
+
+/** Every legend key (each needs `legend.<key>` in the ski locales). */
+export const SKI_LEGEND_KEYS: readonly string[] = ['green', 'blue', 'red', 'black', 'freeride', ...SKI_EXTRA_LEGEND.map((r) => r.key)]
 
 /** Group style for the vector-layer system: one group per piste colour, keyed on `difficulty`. */
 export function skiRunsLayerStyle(): LayerStyle {
@@ -100,7 +141,7 @@ export function skiProvenanceSource(retrievedAt: string, snapshotDate?: string):
     sourceDate: snapshotDate,
     retrievedAt,
     method: 'overpass-snapshot',
-    limitations: ['static snapshot: piste opening, grooming and snow are not live', 'pistes mapped as relations only are not included'],
+    limitations: ['static snapshot: piste opening, grooming and snow are not live', 'cabin, chair and building colours are generic, not the real liveries'],
   }
 }
 
@@ -154,20 +195,26 @@ export interface SkiLayerOptions {
   runColor?: ((run: SkiRun) => string | null) | null
   /** Colour override per lift cable; null keeps LIFT_COLOR. */
   liftColor?: ((lift: SkiLift) => string | null) | null
+  /** Lifts as 3D pylons, cabins, chairs, hangers and stations (ski-lifts3d.ts). */
+  lifts3d?: boolean
+  /** Restaurants, huts, car parks, lakes and snow cannons (ski-pois.ts). */
+  pois?: boolean
+  /** Instance cap multiplier; default scene-budget propCapScale() (×0.25 on low-memory phones). */
+  capScale?: number | null
 }
 
-export interface SkiLabel { text: string; position: THREE.Vector3; kind: 'lift' | 'peak' }
+export interface SkiLabel { text: string; position: THREE.Vector3; kind: 'lift' | 'peak' | 'snowpark' }
 
 export interface BuiltSkiLayer {
   group: THREE.Group
   labels: SkiLabel[]
-  stats: { runs: number; lifts: number; peaks: number; triangles: number }
+  stats: { runs: number; lifts: number; peaks: number; triangles: number; offPiste: number; vehicles: number; pylons: number; pois: number }
   dispose(): void
 }
 
 const DEFAULTS: Required<SkiLayerOptions> = {
   runWidthM: RUN_WIDTH_M, liftM: 1.5, stepM: 15, pylonHeightM: 12, stationHeightM: 5, sagRatio: 0.025, labels: true,
-  labelLiftKinds: null, peakLabelMinEleM: 0, runColor: null, liftColor: null,
+  labelLiftKinds: null, peakLabelMinEleM: 0, runColor: null, liftColor: null, lifts3d: true, pois: true, capScale: null,
 }
 
 type P3 = { x: number; y: number; z: number }
@@ -272,6 +319,46 @@ export function liftSupports(line: readonly LonLat[], proj: SkiProjection, pylon
   })
 }
 
+/**
+ * A flat polygon draped on the terrain: triangulated in plan, every triangle
+ * split until no edge is longer than `maxEdgeM`, each vertex on the ground +
+ * lift. Returns triangle positions.
+ */
+export function drapePolygon(ring: readonly LonLat[], proj: SkiProjection, liftM: number, maxEdgeM = 30, maxDepth = 5): Float32Array {
+  const pts = ring.map(([lon, lat]) => proj.project(lon, lat))
+  if (pts.length > 2 && pts[0].x === pts[pts.length - 1].x && pts[0].z === pts[pts.length - 1].z) pts.pop()
+  if (pts.length < 3) return new Float32Array(0)
+  const tris = THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(p.x, p.z)), [])
+  const out: number[] = []
+  type V = { x: number; z: number }
+  const mid = (a: V, b: V): V => ({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 })
+  const emit = (a: V, b: V, c: V, depth: number) => {
+    const longest = Math.max(Math.hypot(a.x - b.x, a.z - b.z), Math.hypot(b.x - c.x, b.z - c.z), Math.hypot(c.x - a.x, c.z - a.z))
+    if (longest > maxEdgeM && depth < maxDepth) {
+      const ab = mid(a, b); const bc = mid(b, c); const ca = mid(c, a)
+      emit(a, ab, ca, depth + 1); emit(ab, b, bc, depth + 1); emit(ca, bc, c, depth + 1); emit(ab, bc, ca, depth + 1)
+      return
+    }
+    for (const v of [a, b, c]) out.push(v.x, ground(proj, v.x, v.z) + liftM, v.z)
+  }
+  for (const [i, j, k] of tris) emit(pts[i], pts[j], pts[k], 0)
+  return new Float32Array(out)
+}
+
+/** Every other `dashM` stretch of a draped polyline as line-segment pairs. */
+export function dashedSegments(pts: readonly P3[], dashM: number): number[] {
+  const out: number[] = []
+  let walked = 0
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]; const b = pts[i]
+    const d = Math.hypot(b.x - a.x, b.z - a.z)
+    const on = Math.floor((walked + d / 2) / dashM) % 2 === 0
+    if (on) out.push(a.x, a.y, a.z, b.x, b.y, b.z)
+    walked += d
+  }
+  return out
+}
+
 /** Label height as a fraction of the viewport (sprite with sizeAttenuation off). */
 const LABEL_SCREEN_H = 0.024
 
@@ -293,7 +380,7 @@ function labelSprite(text: string, color: string): THREE.Sprite | null {
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   // Constant on-screen size (a 64 m label vanishes in the resort overview).
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false })
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false, fog: false })
   const s = new THREE.Sprite(mat)
   s.scale.set(LABEL_SCREEN_H * (w / 40), LABEL_SCREEN_H, 1)
   s.renderOrder = 10
@@ -321,6 +408,17 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
     const color = o.runColor?.(run) ?? SKI_COLORS[run.difficulty]
     const list = byColor.get(color) ?? []
     const ln = linesByColor.get(color) ?? { edges: [], centre: [] }
+    if (run.area) {
+      // Area pistes (their mapped width) get a light wash, apart from the ribbons.
+      const key = `${color}|area`
+      const fills = byColor.get(key) ?? []
+      fills.push(Array.from(drapePolygon(run.area, proj, o.liftM, 45)))
+      byColor.set(key, fills)
+      const pts = drapeLine(run.area, proj, o.stepM, o.liftM)
+      for (let i = 1; i < pts.length; i++) ln.edges.push(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z, pts[i].x, pts[i].y, pts[i].z)
+      byColor.set(color, list); linesByColor.set(color, ln)
+      continue
+    }
     for (const line of run.lines) {
       const pts = drapeLine(line, proj, o.stepM, o.liftM)
       list.push(Array.from(ribbonPositions(pts, o.runWidthM, isDashed(run.difficulty))))
@@ -343,7 +441,8 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
       const seg = new THREE.LineSegments(geo, mat); seg.name = `ski-runs-${kind}-${color}`; seg.renderOrder = 2; group.add(seg)
     }
   }
-  for (const [color, parts] of byColor) {
+  for (const [key, parts] of byColor) {
+    const [color, kind] = key.split('|')
     const flat = new Float32Array(parts.reduce((n, p) => n + p.length, 0))
     let off = 0
     for (const p of parts) { flat.set(p, off); off += p.length }
@@ -351,30 +450,93 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.BufferAttribute(flat, 3))
     const mat = new THREE.MeshBasicMaterial({
-      color, side: THREE.DoubleSide, transparent: true, opacity: RUN_OPACITY, depthWrite: false,
+      color, side: THREE.DoubleSide, transparent: true, opacity: kind === 'area' ? AREA_OPACITY : RUN_OPACITY, depthWrite: false,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     })
     geometries.push(geo); materials.push(mat)
     triangles += flat.length / 9
     const mesh = new THREE.Mesh(geo, mat)
-    mesh.name = `ski-runs-${color}`
+    mesh.name = kind ? `ski-run-areas-${color}` : `ski-runs-${color}`
     mesh.renderOrder = 1
     group.add(mesh)
   }
 
-  // Lifts: cables (sagging spans) + pylon masts, all as line segments.
+  // Off-piste: dashed lines (freeride, touring, sled), a solid line (nordic),
+  // a highlighted area or wide ribbon with a label (snow parks). No piste ribbon.
+  const offLines = new Map<string, number[]>()
+  const parkFill: number[] = []
+  for (const r of area.offPiste ?? []) {
+    const color = OFFPISTE_COLORS[r.kind]
+    const arr = offLines.get(color) ?? []
+    offLines.set(color, arr)
+    if (r.kind === 'snow_park') {
+      if (r.area) for (const v of drapePolygon(r.area, proj, o.liftM + 0.3)) parkFill.push(v)
+      else for (const l of r.lines) for (const v of ribbonPositions(drapeLine(l, proj, o.stepM, o.liftM + 0.3), 26)) parkFill.push(v)
+      const ring = r.area ?? r.lines[0]
+      const c = ring.reduce((a, p) => [a[0] + p[0] / ring.length, a[1] + p[1] / ring.length], [0, 0])
+      const { x, z } = proj.project(c[0], c[1])
+      if (!labels.some((l) => l.kind === 'snowpark' && Math.hypot(l.position.x - x, l.position.z - z) < 400)) {
+        labels.push({ text: r.name && !/snow ?park/i.test(r.name) ? `Snowpark · ${r.name}` : 'Snowpark', position: new THREE.Vector3(x, ground(proj, x, z) + 20, z), kind: 'snowpark' })
+      }
+    }
+    for (const l of r.lines) {
+      const pts = drapeLine(l, proj, 8, o.liftM + 0.5)
+      const seg = isOffPisteDashed(r.kind) ? dashedSegments(pts, r.kind === 'sled' ? 10 : 24) : (() => {
+        const a: number[] = []
+        for (let i = 1; i < pts.length; i++) a.push(pts[i - 1].x, pts[i - 1].y, pts[i - 1].z, pts[i].x, pts[i].y, pts[i].z)
+        return a
+      })()
+      for (const v of seg) arr.push(v)
+      // Second, slightly offset pass so a dashed line reads at 2 px wide.
+      if (isOffPisteDashed(r.kind)) for (let i = 0; i < seg.length; i += 3) arr.push(seg[i] + 1.2, seg[i + 1] + 0.3, seg[i + 2])
+    }
+  }
+  for (const [color, arr] of offLines) {
+    if (!arr.length) continue
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3))
+    const mat = new THREE.LineBasicMaterial({ color })
+    geometries.push(geo); materials.push(mat)
+    const seg = new THREE.LineSegments(geo, mat); seg.name = `ski-offpiste-${color}`; seg.renderOrder = 2; group.add(seg)
+  }
+  if (parkFill.length) {
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(parkFill, 3))
+    const mat = new THREE.MeshBasicMaterial({
+      color: OFFPISTE_COLORS.snow_park, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+    })
+    geometries.push(geo); materials.push(mat)
+    triangles += parkFill.length / 9
+    const mesh = new THREE.Mesh(geo, mat); mesh.name = 'ski-snowparks'; mesh.renderOrder = 1; group.add(mesh)
+  }
+
+  // Lifts in 3D (pylons, vehicles, stations); the cables below follow the same supports.
+  const capScale = o.capScale ?? propCapScale()
+  let lifts3d: BuiltLifts3d | null = null
+  if (o.lifts3d) {
+    lifts3d = buildLifts3d(area.lifts, area.stations ?? [], proj, { capScale, sagRatio: o.sagRatio })
+    group.add(lifts3d.group)
+  }
+
+  // Lifts: cables (sagging spans, an up and a down cable) + pylon masts when not in 3D.
   const cables = new Map<string, number[]>()
   const masts: number[] = []
   for (const lift of area.lifts) {
-    const sup = liftSupports(lift.line, proj, o.pylonHeightM, o.stationHeightM)
+    const fam = liftFamily(lift.kind)
+    const sup = lifts3d?.supports.get(lift.id) ?? liftSupports(lift.line, proj, o.pylonHeightM, o.stationHeightM)
+    if (lifts3d && fam === 'carpet') continue
     const liftColor = o.liftColor?.(lift) ?? LIFT_COLOR
     const cable = cables.get(liftColor) ?? []
     cables.set(liftColor, cable)
-    for (let i = 1; i < sup.length; i++) {
-      const span = catenarySpan(sup[i - 1], sup[i], o.sagRatio)
-      for (let k = 1; k < span.length; k++) cable.push(span[k - 1].x, span[k - 1].y, span[k - 1].z, span[k].x, span[k].y, span[k].z)
+    const track = lifts3d ? FAMILY[fam].trackM / 2 : 0
+    for (const t of track ? [offsetTrack(sup, track), offsetTrack(sup, -track)] : [sup]) {
+      for (let i = 1; i < t.length; i++) {
+        const span = catenarySpan(t[i - 1], t[i], o.sagRatio)
+        for (let k = 1; k < span.length; k++) cable.push(span[k - 1].x, span[k - 1].y, span[k - 1].z, span[k].x, span[k].y, span[k].z)
+      }
     }
-    for (const s of sup) masts.push(s.x, s.base, s.z, s.x, s.y, s.z)
+    if (!lifts3d) for (const s of sup) masts.push(s.x, s.base, s.z, s.x, s.y, s.z)
     if (lift.name && sup.length && (!o.labelLiftKinds || o.labelLiftKinds.includes(lift.kind))) {
       const top = sup[sup.length - 1]
       labels.push({ text: lift.name, position: new THREE.Vector3(top.x, top.y + 25, top.z), kind: 'lift' })
@@ -404,9 +566,21 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
     labels.push({ text: peakLabel(p.name, p.ele), position: new THREE.Vector3(x, ground(proj, x, z) + 30, z), kind: 'peak' })
   }
 
+  // Restaurants, huts, car parks, lakes, snow cannons. Elevations not mapped in
+  // OSM come from the terrain, offset to surveyed heights with the peaks.
+  let pois: BuiltPois | null = null
+  if (o.pois && area.pois?.length) {
+    const datumM = elevationDatum(area.peaks.map((p) => {
+      const { x, z } = proj.project(p.at[0], p.at[1])
+      return { ele: p.ele, groundY: proj.groundAt(x, z) }
+    }))
+    pois = buildSkiPois(area.pois, proj, { capScale, labels: o.labels, datumM })
+    group.add(pois.group)
+  }
+
   if (o.labels) {
     for (const l of labels) {
-      const s = labelSprite(l.text, l.kind === 'peak' ? PEAK_COLOR : LIFT_COLOR)
+      const s = l.kind === 'snowpark' ? iconLabelSprite(l.text, 'snow_park', OFFPISTE_COLORS.snow_park) : labelSprite(l.text, l.kind === 'peak' ? PEAK_COLOR : LIFT_COLOR)
       if (!s) continue
       s.position.copy(l.position)
       materials.push(s.material)
@@ -418,10 +592,16 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
   return {
     group,
     labels,
-    stats: { runs: area.runs.length, lifts: area.lifts.length, peaks: area.peaks.length, triangles },
+    stats: {
+      runs: area.runs.length, lifts: area.lifts.length, peaks: area.peaks.length, triangles,
+      offPiste: area.offPiste?.length ?? 0, vehicles: lifts3d?.stats.vehicles ?? 0, pylons: lifts3d?.stats.pylons ?? 0,
+      pois: area.pois?.length ?? 0,
+    },
     dispose() {
       if (disposed) return
       disposed = true
+      lifts3d?.dispose()
+      pois?.dispose()
       group.removeFromParent()
       for (const g of geometries) g.dispose()
       for (const m of materials) {

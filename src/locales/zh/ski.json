@@ -67,5 +67,21 @@
     "submit": "通知我",
     "thanks": "谢谢，我们会给您写信。",
     "error": "无法保存邮箱，请重试。"
+  },
+  "legend": {
+    "title": "图例",
+    "green": "绿道（初级）",
+    "blue": "蓝道（简单）",
+    "red": "红道（中级）",
+    "black": "黑道（高级）",
+    "freeride": "自由滑（路线）",
+    "skitour": "登山滑雪",
+    "nordic": "越野滑雪",
+    "sled": "雪橇",
+    "snow_park": "单板公园",
+    "restaurant": "山地餐厅",
+    "cafe": "咖啡馆 / 酒吧",
+    "parking": "停车场",
+    "lake": "湖泊"
   }
 }

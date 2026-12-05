@@ -67,5 +67,21 @@
     "submit": "Me prévenir",
     "thanks": "Merci, nous vous écrirons.",
     "error": "Impossible d'enregistrer l'e-mail. Réessayez."
+  },
+  "legend": {
+    "title": "Légende",
+    "green": "Verte (débutant)",
+    "blue": "Bleue (facile)",
+    "red": "Rouge (intermédiaire)",
+    "black": "Noire (difficile)",
+    "freeride": "Freeride (itinéraire)",
+    "skitour": "Ski de randonnée",
+    "nordic": "Ski de fond",
+    "sled": "Luge",
+    "snow_park": "Snowpark",
+    "restaurant": "Restaurant d'altitude",
+    "cafe": "Café / bar",
+    "parking": "Parking",
+    "lake": "Lac"
   }
 }

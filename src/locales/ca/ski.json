@@ -67,5 +67,21 @@
     "submit": "Avisa'm",
     "thanks": "Gràcies, t'escriurem.",
     "error": "No s'ha pogut desar el correu. Torna-ho a provar."
+  },
+  "legend": {
+    "title": "Llegenda",
+    "green": "Verda (principiant)",
+    "blue": "Blava (fàcil)",
+    "red": "Vermella (intermèdia)",
+    "black": "Negra (difícil)",
+    "freeride": "Freeride (itinerari)",
+    "skitour": "Esquí de muntanya",
+    "nordic": "Esquí de fons",
+    "sled": "Trineu",
+    "snow_park": "Snowpark",
+    "restaurant": "Restaurant de muntanya",
+    "cafe": "Cafeteria / bar",
+    "parking": "Aparcament",
+    "lake": "Estany"
   }
 }
