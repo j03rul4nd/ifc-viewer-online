@@ -263,7 +263,7 @@ export function trackEmailCaptured(props: {
 
 /** What an email form adds to its single `lead_submitted`. */
 export type LeadProps =
-  | { surface: 'delivery_control'; topic?: string; category?: string; role?: string }
+  | { surface: 'delivery_control' | 'delivery_demo'; topic?: string; category?: string; role?: string }
   | {
       /** The struggle notice: a heavy model this device could not handle well. */
       surface: 'perf_struggle'
@@ -1201,7 +1201,7 @@ export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'm
  * `surface` is the form family, `source` its placement. No name, no email.
  */
 export function trackLeadSubmitted(props: {
-  surface: 'blog' | 'msp_global' | 'feature_request' | 'email_capture' | 'delivery_control'
+  surface: 'blog' | 'msp_global' | 'feature_request' | 'email_capture' | 'delivery_control' | 'delivery_demo' | 'pain_validation' | 'perf_struggle' | 'pricing'
   source: string
   topic?: string; category?: string; role?: string; feature?: string
 }): void {

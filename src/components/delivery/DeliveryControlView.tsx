@@ -6,7 +6,7 @@
 // Everything runs in this browser. The hosted parts (portal, history,
 // notifications) are early access with an email, not functional billing.
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IDS_EXAMPLES } from '../../lib/ids/ids-examples'
 import { isoPreset } from '../../lib/requirements/iso-naming'
@@ -24,7 +24,7 @@ import type { IdsResult } from '../../lib/ids/ids-types'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
-import { trackSubmissionChecked, trackSubmissionReportDownloaded, type LeadProps } from '../../lib/analytics'
+import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
 import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delivery/failures'
 import { toast } from '../../stores/toastStore'
 import { issueText } from '../requirements/RequirementsBanner'
@@ -107,6 +107,14 @@ export default function DeliveryControlView() {
     try { localStorage.setItem(SITE_THEME_KEY, next) } catch { /* private mode */ }
     setTheme(next)
   }
+  // The page (html color-scheme, background, native select popups) follows the
+  // same theme as the content; restore the app theme when leaving.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const prev = root.getAttribute('data-theme')
+    root.setAttribute('data-theme', theme)
+    return () => { if (prev) root.setAttribute('data-theme', prev); else root.removeAttribute('data-theme') }
+  }, [theme])
   const themeLabel = tb('theme.toggle', { mode: theme === 'light' ? tb('theme.light') : tb('theme.dark') })
   /** Accept on a failing row asks once, inline. */
   const [confirming, setConfirming] = useState<string | null>(null)
@@ -704,8 +712,7 @@ function ProjectOffer({ lang }: { lang: string }) {
             source="delivery_demo:project_plan"
             label={t('offer.label')}
             text={{ submit: t('offer.submit'), thanks: t('offer.thanks'), error: t('early.error') }}
-            // delivery_demo is not in LeadProps yet (src/lib/analytics.ts was out of scope for this change).
-            lead={{ surface: 'delivery_demo', topic: 'project_plan', category: 'early_access', role: 'receiver' } as unknown as LeadProps}
+            lead={{ surface: 'delivery_demo', topic: 'project_plan', category: 'early_access', role: 'receiver' }}
           />
         </div>
       </div>
