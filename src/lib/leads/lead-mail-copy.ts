@@ -428,11 +428,13 @@ export function renderLeadMail(
   }
   const img = new URL(IMG(c.image.file), o.base).toString()
   const dark = o.scheme === 'dark'
-  const fg = dark ? '#e8e6e1' : '#1b1b19'
-  const bg = dark ? '#151514' : '#ffffff'
-  const muted = dark ? '#9b9890' : '#6b6a65'
-  const rule = dark ? '#2e2d2a' : '#e7e5df'
-  const link = dark ? '#7cc4c4' : '#00696a'
+  const fg = dark ? '#e8e6e1' : '#1b1b19' // theme-allow-color: email client
+  const bg = dark ? '#151514' : '#ffffff' // theme-allow-color: email client
+  const muted = dark ? '#9b9890' : '#6b6a65' // theme-allow-color: email client
+  const rule = dark ? '#2e2d2a' : '#e7e5df' // theme-allow-color: email client
+  const link = dark ? '#7cc4c4' : '#00696a' // theme-allow-color: email client
+  const frBg = dark ? '#1d1c1a' : '#faf9f6' // theme-allow-color: email client
+  const DARK_CSS = '@media (prefers-color-scheme: dark){body,.w{background:#151514!important}.t{color:#e8e6e1!important}.m{color:#9b9890!important}.l{color:#7cc4c4!important}.r{border-color:#2e2d2a!important}.fr{border-color:#2e2d2a!important;background:#1d1c1a!important}}' // theme-allow-color: email client
   const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
   const P = `margin:0 0 18px;font-size:17px;line-height:1.65;color:${fg}`
   const A = `color:${link};text-decoration:underline`
@@ -441,7 +443,7 @@ export function renderLeadMail(
   ).join('')
   const para = (ps: string[]) => ps.map((p) => `<p class="t" style="${P}">${esc(p)}</p>`).join('\n')
   const auto = o.scheme === 'light' || o.scheme === 'dark' ? '' : `
-@media (prefers-color-scheme: dark){body,.w{background:#151514!important}.t{color:#e8e6e1!important}.m{color:#9b9890!important}.l{color:#7cc4c4!important}.r{border-color:#2e2d2a!important}.fr{border-color:#2e2d2a!important;background:#1d1c1a!important}}`
+${DARK_CSS}`
   const html = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(c.subject)}</title><style>${auto}</style></head>
 <body style="margin:0;padding:0;background:${bg}">
 <div style="display:none;max-height:0;overflow:hidden">${esc(c.pre)}</div>
@@ -452,7 +454,7 @@ ${para(c.open)}
 ${c.photo ? `<img src="${esc(new URL('/email/' + c.photo.file, o.base).toString())}" alt="" width="580" style="display:block;width:100%;max-width:580px;height:auto;border:0;border-radius:4px;margin:6px 0 8px"><p class="m" style="margin:0 0 28px;font-size:13px;line-height:1.5;font-style:italic;color:${muted}">${esc(c.photo.caption)}</p>` : ''}
 <p class="t" style="${P};margin-bottom:10px"><strong>${esc(c.stepsTitle)}</strong></p>
 <ol class="t" style="margin:0 0 26px;padding-left:22px">${steps}</ol>
-<div class="fr" style="border:1px solid ${rule};border-radius:6px;padding:6px;background:${dark ? '#1d1c1a' : '#faf9f6'};margin:0 0 8px"><img src="${esc(img)}" alt="${esc(c.image.alt)}" width="566" style="display:block;width:100%;max-width:566px;height:auto;border:0;border-radius:3px"></div>
+<div class="fr" style="border:1px solid ${rule};border-radius:6px;padding:6px;background:${frBg};margin:0 0 8px"><img src="${esc(img)}" alt="${esc(c.image.alt)}" width="566" style="display:block;width:100%;max-width:566px;height:auto;border:0;border-radius:3px"></div>
 <p class="m" style="margin:0 0 28px;font-size:13px;line-height:1.5;font-style:italic;color:${muted}">${esc(c.image.caption)}</p>
 ${para(c.close)}
 <p class="t" style="${P};margin-bottom:4px">${esc(f.sign)}</p>
