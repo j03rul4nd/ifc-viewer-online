@@ -57,6 +57,7 @@ import { COMPARE_ROWS, SHOT_ORDER, SHOWCASE_COPY, examplesPath } from '../../src
 import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { moveNoscriptToRoot } from './static-home'
 import { heroPreloads, homePictures, imageObjects, noscriptFigures } from './home-images'
+import { storyFinalHtml, storyHeroHtml, storySectionsHtml } from './home-story-html'
 
 const SITE = (process.env.VITE_SITE_URL || 'https://www.ifcvieweronline.eu').replace(/\/$/, '')
 
@@ -259,13 +260,16 @@ function noscriptBlock(lang: Lang, t: LandingLocale): string {
     '<noscript>',
     // Same h1 as the rendered page (home-copy.ts): search term, then the result.
     `<h1>${esc(HOME_COPY[lang].kicker)}: ${esc(HOME_COPY[lang].h1)}</h1>`,
-    `<p>${esc(t.hero.subtitleFull)}</p>`,
+    // Same story, same order as the page (home-story.ts).
+    storyHeroHtml(lang),
     // The page's pictures, with alt text in this language (home-images.ts).
     noscriptFigures(lang),
-    guideBlock(lang),
+    storySectionsHtml(lang),
     compareBlock(lang),
     `<section><h2>${esc(t.featuresSection.title)}</h2><p>${esc(t.featuresSection.subtitle)}</p>${features}</section>`,
+    guideBlock(lang),
     `<section><h2>${esc(t.faqSection.title)}</h2>${faq}</section>`,
+    storyFinalHtml(lang),
     `<ul>${links.join('')}</ul>`,
     `<ul>${languageLinks()}</ul>`,
     '</noscript>',

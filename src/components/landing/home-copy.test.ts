@@ -43,10 +43,10 @@ describe('home page copy', () => {
     }
   })
 
-  it('the headline is rendered from this module, and the paths sit before the feature list', () => {
+  it('the headline is rendered from this module, and the two jobs sit before the feature list', () => {
     const src = read('src/components/Landing.tsx')
     expect(src).toContain('{HOME_COPY[homeLang(langShort)].h1}')
-    expect(src.indexOf('<ProfilePaths')).toBeGreaterThan(0)
-    expect(src.indexOf('<ProfilePaths')).toBeLessThan(src.indexOf('id="features"'))
+    expect(src.indexOf('<JobsSection')).toBeGreaterThan(0)
+    expect(src.indexOf('<JobsSection')).toBeLessThan(src.indexOf('<MoreSection'))
   })
 })

@@ -14,6 +14,7 @@ import { generateSignupPage } from './scripts/seo/generate-signup-page'
 import { moveNoscriptToRoot } from './scripts/seo/static-home'
 import { generateLangShells } from './scripts/seo/generate-lang-shells'
 import { addHomeImagesToSitemap, injectHomeImages } from './scripts/seo/home-images'
+import { storyFinalHtml, storySectionsHtml } from './scripts/seo/home-story-html'
 
 // ── Static landing content injection ─────────────────────────────────────────
 // Reads src/locales/en/landing.json after the build and injects the FAQ and
@@ -50,10 +51,6 @@ function injectLandingContent(): import('vite').Plugin {
         `<article><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></article>`
       ).join('\n')
 
-      const stepsHtml = t.steps.map(s =>
-        `<section><h3>${esc(s.n)}. ${esc(s.title)}</h3><p>${esc(s.body)}</p></section>`
-      ).join('\n')
-
       const faqHtml = t.faq.map(item =>
         `<div><h3>${esc(item.q)}</h3><p>${esc(item.a)}</p></div>`
       ).join('\n')
@@ -62,11 +59,11 @@ function injectLandingContent(): import('vite').Plugin {
         '<noscript>',
         // index.html's own <noscript> already carries the page <h1>; a second
         // one here gave the home two competing headings.
-        `<h2>${esc(t.hero.h1)} ${esc(t.hero.h1Accent)}</h2>`,
-        `<p>${esc(t.hero.subtitleFull)}</p>`,
+        // The same story, in the same order, as the page (home-story.ts).
+        storySectionsHtml('en'),
         `<section><h2>${esc(t.featuresSection.title)}</h2><p>${esc(t.featuresSection.subtitle)}</p>${featuresHtml}</section>`,
-        `<section><h2>${esc(t.howItWorksSection.title)}</h2>${stepsHtml}</section>`,
         `<section><h2>${esc(t.faqSection.title)}</h2>${faqHtml}</section>`,
+        storyFinalHtml('en'),
         '</noscript>',
       ].join('\n')
 

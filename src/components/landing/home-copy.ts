@@ -24,7 +24,7 @@ interface HomeCopy {
 export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   en: {
     kicker: 'Free IFC viewer online',
-    h1: 'Check an IFC before you deliver it, or before you accept it',
+    h1: 'Find what is wrong with an IFC model before anyone else does',
     pathsTitle: 'Where do you sit in the delivery?',
     paths: {
       deliver: { who: 'You deliver models', title: 'Send it without rejections', body: 'Health Score, 44 rules, the client’s IDS and BCF issues — before the model leaves your office.', cta: 'Check a model' },
@@ -35,7 +35,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   es: {
     kicker: 'Visor IFC gratis online',
-    h1: 'Comprueba un IFC antes de entregarlo, o antes de aceptarlo',
+    h1: 'Encuentra los fallos de un modelo IFC antes que nadie',
     pathsTitle: '¿En qué lado de la entrega estás?',
     paths: {
       deliver: { who: 'Entregas modelos', title: 'Entrega sin rechazos', body: 'Health Score, 44 reglas, el IDS del cliente e incidencias BCF, antes de que el modelo salga de tu oficina.', cta: 'Comprobar un modelo' },
@@ -46,7 +46,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   de: {
     kicker: 'IFC Viewer kostenlos online',
-    h1: 'IFC-Modelle prüfen, bevor Sie sie abgeben – oder annehmen',
+    h1: 'Fehler im IFC-Modell finden, bevor es jemand anderes tut',
     pathsTitle: 'Auf welcher Seite der Übergabe stehen Sie?',
     paths: {
       deliver: { who: 'Sie liefern Modelle', title: 'Abgeben ohne Rückweisung', body: 'Health Score, 44 Regeln, die IDS des Auftraggebers und BCF-Themen – bevor das Modell Ihr Büro verlässt.', cta: 'Modell prüfen' },
@@ -57,7 +57,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   fr: {
     kicker: 'Visionneuse IFC gratuite en ligne',
-    h1: 'Contrôlez un IFC avant de le livrer, ou avant de l’accepter',
+    h1: 'Trouvez les erreurs d’une maquette IFC avant tout le monde',
     pathsTitle: 'De quel côté de la livraison êtes-vous ?',
     paths: {
       deliver: { who: 'Vous livrez des maquettes', title: 'Livrer sans refus', body: 'Health Score, 44 règles, l’IDS du client et les sujets BCF, avant que la maquette ne quitte votre bureau.', cta: 'Contrôler une maquette' },
@@ -68,7 +68,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   pt: {
     kicker: 'Visualizador IFC grátis online',
-    h1: 'Verifique um IFC antes de o entregar, ou antes de o aceitar',
+    h1: 'Encontre os erros de um modelo IFC antes de mais ninguém',
     pathsTitle: 'De que lado da entrega está?',
     paths: {
       deliver: { who: 'Entrega modelos', title: 'Entregar sem rejeições', body: 'Health Score, 44 regras, o IDS do cliente e questões BCF, antes de o modelo sair do seu escritório.', cta: 'Verificar um modelo' },
@@ -79,7 +79,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   it: {
     kicker: 'Visualizzatore IFC online gratuito',
-    h1: 'Controlla un IFC prima di consegnarlo, o prima di accettarlo',
+    h1: 'Trova gli errori di un modello IFC prima di chiunque altro',
     pathsTitle: 'Da che parte della consegna sei?',
     paths: {
       deliver: { who: 'Consegni modelli', title: 'Consegna senza respinte', body: 'Health Score, 44 regole, l’IDS del committente e segnalazioni BCF, prima che il modello esca dal tuo studio.', cta: 'Controlla un modello' },
@@ -90,7 +90,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   ca: {
     kicker: 'Visor IFC gratuït en línia',
-    h1: 'Comprova un IFC abans de lliurar-lo, o abans d’acceptar-lo',
+    h1: 'Troba els errors d’un model IFC abans que ningú',
     pathsTitle: 'A quin costat del lliurament ets?',
     paths: {
       deliver: { who: 'Lliures models', title: 'Lliura sense rebutjos', body: 'Health Score, 44 regles, l’IDS del client i incidències BCF, abans que el model surti del teu despatx.', cta: 'Comprovar un model' },
@@ -101,7 +101,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   zh: {
     kicker: '免费在线 IFC 查看器',
-    h1: '在交付或验收之前检查 IFC 模型',
+    h1: '抢在别人之前，找出 IFC 模型里的问题',
     pathsTitle: '您在交付链的哪一端？',
     paths: {
       deliver: { who: '您负责交付模型', title: '一次交付，不被退回', body: '健康评分、44 条规则、业主的 IDS 和 BCF 问题——在模型离开办公室之前完成检查。', cta: '检查模型' },
@@ -112,7 +112,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   ja: {
     kicker: '無料のオンライン IFC ビューア',
-    h1: 'IFC を納品する前に、受け取る前にチェック',
+    h1: 'IFC モデルの問題を、誰よりも先に見つける',
     pathsTitle: '納品のどちら側ですか？',
     paths: {
       deliver: { who: 'モデルを納品する', title: '差し戻しなしで納品', body: 'Health Score、44 ルール、発注者の IDS、BCF 課題を、モデルが社外に出る前に確認。', cta: 'モデルをチェック' },
@@ -123,7 +123,7 @@ export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   },
   th: {
     kicker: 'โปรแกรมดูไฟล์ IFC ออนไลน์ฟรี',
-    h1: 'ตรวจ IFC ก่อนส่งมอบ หรือก่อนรับมอบ',
+    h1: 'หาจุดผิดในโมเดล IFC ก่อนคนอื่นจะเจอ',
     pathsTitle: 'คุณอยู่ฝั่งไหนของการส่งมอบ',
     paths: {
       deliver: { who: 'คุณส่งมอบโมเดล', title: 'ส่งมอบโดยไม่ถูกตีกลับ', body: 'Health Score, 44 กฎ, IDS ของเจ้าของงาน และประเด็น BCF ก่อนโมเดลออกจากสำนักงาน', cta: 'ตรวจโมเดล' },
@@ -145,7 +145,7 @@ export function homeLang(lang: string): HomeLang {
 
 /** One secondary line under the hero: the receiving side, pointing at the delivery-control offer page. */
 export const DELIVERY_LINE: Record<HomeLang, { q: string; link: string; href: string }> = {
-  en: { q: 'Receiving models from subcontractors?', link: 'IFC delivery control — early access', href: '/ifc-delivery-control/' },
+  en: { q: 'Receiving models from subcontractors?', link: 'IFC delivery control, early access', href: '/ifc-delivery-control/' },
   es: { q: '¿Recibes modelos de subcontratistas?', link: 'Control de entregas IFC — acceso anticipado', href: '/es/control-entregas-ifc/' },
   de: { q: 'Sie erhalten Modelle von Nachunternehmern?', link: 'IFC-Lieferkontrolle — Early Access', href: '/de/ifc-lieferkontrolle/' },
   fr: { q: 'Vous recevez des modèles de sous-traitants ?', link: 'Contrôle des livraisons IFC — accès anticipé', href: '/fr/controle-livraisons-ifc/' },
