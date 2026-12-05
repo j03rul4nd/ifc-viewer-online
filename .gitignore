@@ -89,3 +89,4 @@ integrations/shopify/license/private/
 
 # Residential sample IFCs (CC BY 4.0, see fixtures/residential/SOURCES.md) — download locally, not committed
 fixtures/residential/*.ifc
+scripts/ski/.cache/

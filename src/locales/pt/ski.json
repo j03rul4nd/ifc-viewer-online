@@ -67,5 +67,21 @@
     "submit": "Avisar-me",
     "thanks": "Obrigado, vamos escrever-lhe.",
     "error": "Não foi possível guardar o e-mail. Tente de novo."
+  },
+  "legend": {
+    "title": "Legenda",
+    "green": "Verde (iniciante)",
+    "blue": "Azul (fácil)",
+    "red": "Vermelha (intermédia)",
+    "black": "Preta (difícil)",
+    "freeride": "Freeride (itinerário)",
+    "skitour": "Esqui de travessia",
+    "nordic": "Esqui de fundo",
+    "sled": "Trenó",
+    "snow_park": "Snowpark",
+    "restaurant": "Restaurante de montanha",
+    "cafe": "Café / bar",
+    "parking": "Estacionamento",
+    "lake": "Lago"
   }
 }

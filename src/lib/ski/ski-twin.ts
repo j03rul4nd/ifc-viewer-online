@@ -11,7 +11,9 @@ import * as THREE from 'three'
 import type { GeoSystemAPI } from '../geo/geo-system'
 import type { SceneAnchor } from '../geo/scene-anchor'
 import { placePresetById } from '../geo/scene-presets'
-import { lineLengthM, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiRun } from './ski-data'
+import { nudgeOnDrape, SkiScenery, type SceneryStats } from './ski-ground'
+import { isLowMemoryDevice, propCapScale } from '../geo/scene-budget'
+import { GRANDVALIRA_FILES, lineLengthM, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiRun } from './ski-data'
 import { buildSkiLayer, drapeLine, type BuiltSkiLayer, type SkiProjection } from './ski-layer'
 import { flythroughPath } from './ski-tour'
 import { matchStatusToOsm, type LiftRunState, type LiftStatus } from '../layers/connectors/lift-status'
@@ -144,16 +146,30 @@ export class SkiTwin {
   private layer: BuiltSkiLayer | null = null
   private status: SkiStatusMaps | null = null
   private ndsi: { mesh: THREE.Mesh; dispose(): void } | null = null
+  private scenery: SkiScenery | null = null
   private flight: { raf: number; stop(): void } | null = null
   private disposed = false
 
-  constructor(private readonly host: SkiTwinHost, readonly area: SkiArea) {}
+  constructor(private readonly host: SkiTwinHost, readonly area: SkiArea) {
+    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcSkiTwin = { twin: this, host }
+  }
 
   /** (Re)build the 3D layer on the current terrain. False when the map is off. */
   async build(): Promise<boolean> {
     const geo = await this.host.getGeo()
     const h = this.host.splatHost()
     if (this.disposed || !h || !geo.isActive()) return false
+    // Ground drape + vegetation (ski-ground.ts), built once; the ski layer rides on the drape's lift.
+    if (!this.scenery) {
+      const lowMemory = isLowMemoryDevice()
+      this.scenery = new SkiScenery({
+        lowMemory, capScale: propCapScale(lowMemory),
+        // The runs are draped at build time: re-drape them when finer terrain arrives.
+        onGroundChanged: () => { void this.build() },
+      })
+      await this.scenery.build(geo, h, GRANDVALIRA_FILES.runs, GRANDVALIRA_FILES.lifts).catch((e) => { console.warn('[ski] scenery:', e); return false })
+      if (this.disposed) return false
+    }
     const st = this.status
     const next = buildSkiLayer(this.area, projectionOf(geo), {
       // The overview names the main lifts and the high summits only.
@@ -164,12 +180,19 @@ export class SkiTwin {
     })
     this.layer?.dispose()
     this.layer = next
+    if (this.scenery?.groundLiftM) { next.group.position.y += this.scenery.groundLiftM; nudgeOnDrape(next.group) }
     h.scene.add(next.group)
     h.requestRender()
     return true
   }
 
   get stats(): BuiltSkiLayer['stats'] | null { return this.layer?.stats ?? null }
+
+  /** Vegetation instance counts and ground state (null before the first build). */
+  get sceneryStats(): SceneryStats | null { return this.scenery?.stats ?? null }
+
+  /** Credits for the land-cover / imagery data the scenery uses (shown in the Ski panel). */
+  get sceneryAttribution(): string[] { return this.scenery?.attribution ?? [] }
 
   /** Aerial view of the whole area, looking north from above the south slopes. */
   async frameArea(): Promise<boolean> {
@@ -271,6 +294,9 @@ export class SkiTwin {
     this.stopFlight()
     this.layer?.dispose(); this.layer = null
     this.ndsi?.dispose(); this.ndsi = null
+    this.scenery?.dispose(); this.scenery = null
+    const g = globalThis as Record<string, unknown>
+    if ((g.__ifcSkiTwin as { twin?: unknown } | undefined)?.twin === this) delete g.__ifcSkiTwin
     this.host.splatHost()?.requestRender()
   }
 }

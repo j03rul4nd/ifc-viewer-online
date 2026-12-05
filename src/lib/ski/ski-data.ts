@@ -21,8 +21,10 @@ export interface SkiRun {
   name: string | null
   difficulty: SkiDifficulty
   ref: string | null
-  /** One or more polylines (a MultiLineString keeps its parts). */
+  /** One or more polylines (a MultiLineString keeps its parts). For an area: its outline. */
   lines: LonLat[][]
+  /** Outer ring when the piste is mapped as an area (`area=yes`, its real width), else absent. */
+  area?: LonLat[] | null
 }
 
 export interface SkiLift {
@@ -33,6 +35,56 @@ export interface SkiLift {
   ref: string | null
   /** Vertices: bottom station, pylons, top station (the way's own nodes). */
   line: LonLat[]
+  /** People per hour (`aerialway:capacity`). */
+  capacity?: number | null
+  /** Seats per chair / places per cabin (`aerialway:occupancy`). */
+  occupancy?: number | null
+  /** Chair with a weather hood (`aerialway:bubble`). */
+  bubble?: boolean | null
+  heating?: boolean | null
+  /** Ride time, minutes (`aerialway:duration`). */
+  durationMin?: number | null
+  /** Indices into `line` that are mapped pylons; null/absent = unknown. */
+  pylons?: number[] | null
+}
+
+/** Non-groomed and special pistes, drawn apart from the downhill ribbons. */
+export type SkiOffPisteKind = 'freeride' | 'skitour' | 'nordic' | 'sled' | 'snow_park'
+export const SKI_OFFPISTE_KINDS: readonly SkiOffPisteKind[] = ['freeride', 'skitour', 'nordic', 'sled', 'snow_park']
+
+export interface SkiOffPiste {
+  id: string
+  name: string | null
+  kind: SkiOffPisteKind
+  lines: LonLat[][]
+  /** Outer ring when mapped as an area (snow parks), else null. */
+  area: LonLat[] | null
+}
+
+export interface SkiStation {
+  id: string
+  name: string | null
+  /** A mapped station node, or a building footprint next to one. */
+  kind: 'station' | 'station_building'
+  at: LonLat
+  footprint: LonLat[] | null
+  /** Mapped height, metres (from `height` or `building:levels`), else null. */
+  heightM: number | null
+}
+
+export type SkiPoiKind = 'restaurant' | 'cafe' | 'alpine_hut' | 'ski_school' | 'ski_rental' | 'parking' | 'lake' | 'snow_cannon'
+export const SKI_POI_KINDS: readonly SkiPoiKind[] = ['restaurant', 'cafe', 'alpine_hut', 'ski_school', 'ski_rental', 'parking', 'lake', 'snow_cannon']
+
+export interface SkiPoi {
+  id: string
+  name: string | null
+  kind: SkiPoiKind
+  /** Label point (centroid for an area). */
+  at: LonLat
+  /** Building / car park / lake outline, else null. */
+  footprint: LonLat[] | null
+  ele: number | null
+  levels: number | null
 }
 
 export interface SkiPeak {
@@ -47,6 +99,10 @@ export interface SkiArea {
   runs: SkiRun[]
   lifts: SkiLift[]
   peaks: SkiPeak[]
+  /** Layers of the extended snapshot (absent with an older snapshot). */
+  offPiste?: SkiOffPiste[]
+  stations?: SkiStation[]
+  pois?: SkiPoi[]
 }
 
 /** Grandvalira box, [west, south, east, north] degrees (Pas de la Casa → Encamp). */
@@ -70,6 +126,25 @@ function lonLat(v: unknown): LonLat | null {
   const lon = Number(v[0]); const lat = Number(v[1])
   if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null
   return [lon, lat]
+}
+
+function ringOf(geom: unknown): LonLat[] | null {
+  if (!isObj(geom) || geom.type !== 'Polygon' || !Array.isArray(geom.coordinates) || !Array.isArray(geom.coordinates[0])) return null
+  const r = (geom.coordinates[0] as unknown[]).map(lonLat).filter((p): p is LonLat => p !== null)
+  return r.length >= 4 ? r : null
+}
+
+function pointOf(geom: unknown): LonLat | null {
+  return isObj(geom) && geom.type === 'Point' ? lonLat(geom.coordinates) : null
+}
+
+/** Mean of a ring's distinct vertices (closing vertex dropped). */
+export function ringCentre(ring: readonly LonLat[]): LonLat {
+  const closedRing = ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]
+  const n = closedRing ? ring.length - 1 : ring.length
+  let x = 0; let y = 0
+  for (let i = 0; i < n; i++) { x += ring[i][0]; y += ring[i][1] }
+  return [x / Math.max(1, n), y / Math.max(1, n)]
 }
 
 function linesOf(geom: unknown): LonLat[][] {
@@ -109,9 +184,11 @@ export function parseRuns(input: unknown): SkiRun[] {
     const type = str(p['piste:type'])
     if (type && type !== 'downhill') return
     if (Array.isArray(p.uses) && !p.uses.includes('downhill')) return
-    const lines = linesOf(f.geometry)
+    const area = ringOf(f.geometry)
+    const lines = area ? [area] : linesOf(f.geometry)
     if (!lines.length) return
     out.push({
+      ...(area ? { area } : {}),
       id: idOf(f, p, i, 'run'),
       name: str(p.name) ?? str(p['piste:name']),
       difficulty: normalizeDifficulty(p.difficulty ?? p['piste:difficulty']),
@@ -132,7 +209,16 @@ export function parseLifts(input: unknown): SkiLift[] {
     if (!lines.length) return
     // A lift is one cable: the parts of a MultiLineString are joined in order.
     const line = lines.flat()
-    out.push({ id: idOf(f, p, i, 'lift'), name: str(p.name), kind, ref: str(p.ref), line })
+    const bool = (v: unknown): boolean | null => (v === true || v === 'yes' ? true : v === false || v === 'no' ? false : null)
+    const pylons = Array.isArray(p.pylons) && lines.length === 1
+      ? p.pylons.map(Number).filter((k) => Number.isInteger(k) && k > 0 && k < line.length - 1)
+      : null
+    out.push({
+      id: idOf(f, p, i, 'lift'), name: str(p.name), kind, ref: str(p.ref), line,
+      capacity: num(p.capacity ?? p['aerialway:capacity']), occupancy: num(p.occupancy ?? p['aerialway:occupancy']),
+      bubble: bool(p.bubble ?? p['aerialway:bubble']), heating: bool(p.heating ?? p['aerialway:heating']),
+      durationMin: num(p.durationMin), pylons,
+    })
   })
   return out
 }
@@ -150,6 +236,53 @@ export function parsePeaks(input: unknown): SkiPeak[] {
   return out.sort((a, b) => b.ele - a.ele)
 }
 
+export function parseOffPiste(input: unknown): SkiOffPiste[] {
+  const out: SkiOffPiste[] = []
+  featuresOf(input).forEach((f, i) => {
+    const p = propsOf(f)
+    const raw = str(p.kind) ?? str(p['piste:type'])
+    const diff = normalizeDifficulty(p.difficulty ?? p['piste:difficulty'])
+    const kind: SkiOffPisteKind | null = (SKI_OFFPISTE_KINDS as readonly string[]).includes(raw ?? '') ? raw as SkiOffPisteKind
+      : raw === 'downhill' && (diff === 'freeride' || diff === 'extreme') ? 'freeride' : null
+    if (!kind) return
+    const area = ringOf(f.geometry)
+    const lines = area ? [area] : linesOf(f.geometry)
+    if (!lines.length) return
+    out.push({ id: idOf(f, p, i, 'off'), name: str(p.name) ?? str(p['piste:name']), kind, lines, area })
+  })
+  return out
+}
+
+export function parseStations(input: unknown): SkiStation[] {
+  const out: SkiStation[] = []
+  featuresOf(input).forEach((f, i) => {
+    const p = propsOf(f)
+    const footprint = ringOf(f.geometry)
+    const at = footprint ? ringCentre(footprint) : pointOf(f.geometry)
+    if (!at) return
+    const levels = num(p.levels)
+    out.push({
+      id: idOf(f, p, i, 'station'), name: str(p.name), kind: footprint ? 'station_building' : 'station', at, footprint,
+      heightM: num(p.height) ?? (levels !== null ? levels * 3.2 : null),
+    })
+  })
+  return out
+}
+
+export function parsePois(input: unknown): SkiPoi[] {
+  const out: SkiPoi[] = []
+  featuresOf(input).forEach((f, i) => {
+    const p = propsOf(f)
+    const kind = str(p.kind)
+    if (!kind || !(SKI_POI_KINDS as readonly string[]).includes(kind)) return
+    const footprint = ringOf(f.geometry)
+    const at = lonLat(p.at) ?? (footprint ? ringCentre(footprint) : pointOf(f.geometry))
+    if (!at) return
+    out.push({ id: idOf(f, p, i, 'poi'), name: str(p.name), kind: kind as SkiPoiKind, at, footprint, ele: num(p.ele), levels: num(p.levels) })
+  })
+  return out
+}
+
 function inBox(p: LonLat, b: readonly [number, number, number, number]): boolean {
   return p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]
 }
@@ -160,6 +293,9 @@ export function filterToBox(area: SkiArea, box: readonly [number, number, number
     runs: area.runs.filter((r) => r.lines.some((l) => l.some((p) => inBox(p, box)))),
     lifts: area.lifts.filter((l) => l.line.some((p) => inBox(p, box))),
     peaks: area.peaks.filter((p) => inBox(p.at, box)),
+    offPiste: area.offPiste?.filter((r) => r.lines.some((l) => l.some((p) => inBox(p, box)))),
+    stations: area.stations?.filter((s) => inBox(s.at, box)),
+    pois: area.pois?.filter((p) => inBox(p.at, box)),
   }
 }
 
@@ -175,14 +311,29 @@ export function lineLengthM(line: readonly LonLat[]): number {
 }
 
 /** The three snapshot files parsed together. */
-export function parseSkiArea(runs: unknown, lifts: unknown, peaks: unknown): SkiArea {
-  return { runs: parseRuns(runs), lifts: parseLifts(lifts), peaks: parsePeaks(peaks) }
+export function parseSkiArea(
+  runs: unknown, lifts: unknown, peaks: unknown,
+  extra: { offPiste?: unknown; stations?: unknown; pois?: unknown } = {},
+): SkiArea {
+  // Freeride routes may sit in the runs file (difficulty freeride): they join the off-piste set.
+  const all = parseRuns(runs)
+  const isFree = (r: SkiRun) => r.difficulty === 'freeride' || r.difficulty === 'extreme'
+  const freeride: SkiOffPiste[] = all.filter(isFree).map((r) => ({ id: r.id, name: r.name, kind: 'freeride', lines: r.lines, area: r.area ?? null }))
+  return {
+    runs: all.filter((r) => !isFree(r)), lifts: parseLifts(lifts), peaks: parsePeaks(peaks),
+    offPiste: [...freeride, ...(extra.offPiste ? parseOffPiste(extra.offPiste) : [])],
+    stations: extra.stations ? parseStations(extra.stations) : [],
+    pois: extra.pois ? parsePois(extra.pois) : [],
+  }
 }
 
 export const GRANDVALIRA_FILES = {
   runs: '/models/ski/grandvalira-runs.geojson',
   lifts: '/models/ski/grandvalira-lifts.geojson',
   peaks: '/models/ski/grandvalira-peaks.geojson',
+  offPiste: '/models/ski/grandvalira-offpiste.geojson',
+  stations: '/models/ski/grandvalira-stations.geojson',
+  pois: '/models/ski/grandvalira-pois.geojson',
 } as const
 
 /** Fetch and parse the Grandvalira snapshot (same origin, static files). */
@@ -192,6 +343,11 @@ export async function loadGrandvalira(fetchFn: typeof fetch = fetch): Promise<Sk
     if (!res.ok) throw new Error(`ski: ${url} answered ${res.status}`)
     return res.json()
   }
-  const [r, l, p] = await Promise.all([get(GRANDVALIRA_FILES.runs), get(GRANDVALIRA_FILES.lifts), get(GRANDVALIRA_FILES.peaks)])
-  return parseSkiArea(r, l, p)
+  // The extended layers are optional: a missing file leaves them empty.
+  const opt = (url: string): Promise<unknown> => get(url).catch(() => null)
+  const [r, l, p, o, s, q] = await Promise.all([
+    get(GRANDVALIRA_FILES.runs), get(GRANDVALIRA_FILES.lifts), get(GRANDVALIRA_FILES.peaks),
+    opt(GRANDVALIRA_FILES.offPiste), opt(GRANDVALIRA_FILES.stations), opt(GRANDVALIRA_FILES.pois),
+  ])
+  return parseSkiArea(r, l, p, { offPiste: o, stations: s, pois: q })
 }

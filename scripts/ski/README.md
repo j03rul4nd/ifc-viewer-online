@@ -88,3 +88,16 @@ Check: `python -m pytest scripts/ski/tests -q` (synthetic data, no GPU).
 ```
 `matrix4x4` maps splat-local coordinates to the local East/North/Up frame (metres) whose origin is
 `originENU`. `icp_dem.py` pre-multiplies its correction and appends a step to `provenance.steps`.
+
+## Land cover, vegetation and winter ground (T-389)
+
+```powershell
+node scripts/ski/landcover-snapshot.mjs   # Overpass: wood/forest/scrub/heath/grassland/bare_rock/scree → scripts/ski/.cache/
+python scripts/ski/landcover.py           # + ESA WorldCover 2021 v200 (10 m COG) + Sentinel-2 cloudless 2016 (EOX)
+```
+
+Writes `public/models/ski/grandvalira-landcover.{png,json}` (RGB = WorldCover class, OSM cover code, tree share;
+~20 m cells) and `grandvalira-ground-winter.jpg` (summer mosaic turned to a snow-season ground, ~10 m). Read by
+`src/lib/ski/ski-vegetation.ts` / `ski-ground.ts`. Licences: WorldCover CC BY 4.0, OSM ODbL, S2 cloudless **2016
+only** (CC BY 4.0; 2017+ layers are non-commercial). Copernicus HRL Tree Cover Density needs an account, so the tree
+share comes from WorldCover. Ecological thresholds live in `VEGETATION_CONFIG` and are approximate.

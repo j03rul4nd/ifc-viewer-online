@@ -29,6 +29,7 @@ import { fetchSectorWeather, resolveWeatherProvider, type SectorWeather } from '
 import type { WeatherSample } from '../../lib/layers/connectors/weather-provider'
 import { isLowMemoryDevice } from '../../lib/geo/scene-budget'
 import type { EquirectPin } from '../../lib/ski/equirect-pin'
+import { SKI_EXTRA_LEGEND, SKI_LEGEND } from '../../lib/ski/ski-layer'
 
 /** The `ski` namespace loads lazily, so its keys are not in the typed resources. */
 type SkiT = (key: string, defaultOrVars?: string | Record<string, unknown>, vars?: Record<string, unknown>) => string
@@ -109,6 +110,8 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
     let cancelled = false
     const twin = twinRef.current ?? new SkiTwin(viewer, area)
     twinRef.current = twin
+    // Dev only: lets the screenshot script frame lifts and POIs.
+    if (import.meta.env.DEV) (window as unknown as { __skiTwin?: SkiTwin }).__skiTwin = twin
     void (async () => {
       const geo = await viewer.getGeo()
       await geo.settled()
@@ -212,6 +215,20 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
   const body = (
     <div className="flex min-h-0 flex-col gap-3 text-xs" data-testid="ski-panel">
       {!ready && <p className="text-[var(--text-dim)]">{mapMode === 'on' ? t('building') : t('waitingMap')}</p>}
+
+      <details className="flex flex-col gap-1" data-testid="ski-legend">
+        <summary className="cursor-pointer font-semibold">{t('legend.title')}</summary>
+        <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
+          {[...SKI_LEGEND.map((g) => ({ key: g.key, color: g.color, dashed: g.key === 'freeride', area: false })), ...SKI_EXTRA_LEGEND].map((r) => (
+            <li key={r.key} className="flex items-center gap-1.5">
+              <span aria-hidden className="inline-block h-2 w-4 shrink-0 rounded-sm" style={r.dashed
+                ? { backgroundImage: `repeating-linear-gradient(90deg, ${r.color} 0 4px, transparent 4px 7px)` }
+                : { background: r.color, opacity: r.area ? 0.7 : 1 }} />
+              <span className="truncate">{t(`legend.${r.key}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       <section className="flex flex-col gap-1.5">
         <h3 className="font-semibold">{t('fly.title')}</h3>
@@ -327,7 +344,7 @@ export default function SkiPanel({ viewerApiRef, demo }: SkiPanelProps) {
         </label>
       )}
 
-      <p className="opacity-60">{SKI_ATTRIBUTION}{ndsiOn && ndsi ? ` · ${ndsi.attribution}` : ''}</p>
+      <p className="opacity-60">{SKI_ATTRIBUTION}{ready ? (twinRef.current?.sceneryAttribution ?? []).map((a) => ` · ${a}`).join('') : ''}{ndsiOn && ndsi ? ` · ${ndsi.attribution}` : ''}</p>
     </div>
   )
 

@@ -67,5 +67,21 @@
     "submit": "Benachrichtigen",
     "thanks": "Danke — wir melden uns.",
     "error": "E-Mail konnte nicht gespeichert werden. Bitte erneut versuchen."
+  },
+  "legend": {
+    "title": "Legende",
+    "green": "Grün (Anfänger)",
+    "blue": "Blau (leicht)",
+    "red": "Rot (mittel)",
+    "black": "Schwarz (schwer)",
+    "freeride": "Freeride (Skiroute)",
+    "skitour": "Skitour",
+    "nordic": "Langlauf",
+    "sled": "Rodeln",
+    "snow_park": "Snowpark",
+    "restaurant": "Berghütte / Restaurant",
+    "cafe": "Café / Bar",
+    "parking": "Parkplatz",
+    "lake": "See"
   }
 }
