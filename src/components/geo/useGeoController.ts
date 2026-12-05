@@ -35,6 +35,7 @@ import {
 import { TERRARIUM_ATTRIBUTION } from '../../lib/geo/elevation'
 import { demSourceFor } from '../../lib/geo/dem-sources'
 import { inShanghaiGround, SHANGHAI_GROUND_ATTRIBUTION } from '../../lib/geo/shanghai-ground'
+import { getExtraAttributions, onExtraAttributions } from '../../lib/geo/extra-attributions'
 import { BUILDINGS_ATTRIBUTION, OVERTURE_ATTRIBUTION } from '../../lib/geo/buildings'
 import { lowerDetail } from '../../lib/geo/scene-budget'
 import { withSourceCredits } from './MapAttribution'
@@ -215,6 +216,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       // The city came from the basemap's vector tiles (Overpass was down).
       if (s.buildingsFallback) list.push('OpenFreeMap © OpenMapTiles')
     }
+    // Layers drawn outside the geo system (ski land cover / winter imagery).
+    for (const c of getExtraAttributions()) if (!list.includes(c)) list.push(c)
     // Then every dataset the scene's features actually came from (provenance).
     const sources = s.buildingsEnabled && s.buildingsStatus === 'ready' ? [...geo.getProvenanceSources()] : []
     if (ortho?.attribution && !list.includes(ortho.attribution)) sources.push(ortho)
@@ -233,6 +236,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   }, [getGeo])
   const refreshAttributionsRef = useRef(refreshAttributions)
   refreshAttributionsRef.current = refreshAttributions
+  useEffect(() => onExtraAttributions(() => { void refreshAttributionsRef.current?.() }), [])
 
   // ── Terrain ──────────────────────────────────────────────────────────────────
   const applyTerrain = useCallback(async (enabled: boolean): Promise<void> => {

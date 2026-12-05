@@ -9,6 +9,7 @@
 // The shading maths is pure and tested; buildSkiGround glues it to the viewer.
 
 import * as THREE from 'three'
+import { setExtraAttributions } from '../geo/extra-attributions'
 import {
   buildCorridors, createVegetationLayer, LANDCOVER_URL, linesOfGeoJson, loadLandcoverGrid, localFrame, parseLandcoverMeta,
   planVegetation, toLocal, VEGETATION_CAPS, VEGETATION_CONFIG, type BuiltVegetation, type Species,
@@ -405,6 +406,7 @@ export class SkiScenery {
       },
     }
     this.attribution = [meta.attribution, ...(ground && meta.groundAttribution ? [meta.groundAttribution] : [])]
+    setExtraAttributions('ski-scenery', this.attribution)
     const tick = () => {
       if (this.disposed || !geo.isActive()) return
       const v = view.getView()
@@ -438,6 +440,7 @@ export class SkiScenery {
     if (this.timer) clearInterval(this.timer)
     this.timer = null
     this.hole?.dispose(); this.hole = null
+    setExtraAttributions('ski-scenery', null)
     const g = globalThis as Record<string, unknown>
     if ((g.__ifcSkiScenery as { scenery?: unknown } | undefined)?.scenery === this) delete g.__ifcSkiScenery
     this.ground?.dispose(); this.ground = null

@@ -47,6 +47,18 @@ export function withSourceCredits(
   return out
 }
 
+/**
+ * Collapsed chip text. CC BY sources drawn over the map (ESA WorldCover land
+ * cover, EOX Sentinel-2 imagery) must stay credited while collapsed, so their
+ * short names join OpenStreetMap's; the chip expands to the full lines.
+ */
+export function collapsedCredit(attributions: readonly string[]): string {
+  const parts = ['© OSM']
+  if (attributions.some((a) => /WorldCover/i.test(a))) parts.push('ESA')
+  if (attributions.some((a) => /\bEOX\b/.test(a))) parts.push('EOX')
+  return parts.length > 1 ? parts.join(' · ') : '© OpenStreetMap'
+}
+
 export function MapAttribution({ attributions }: { attributions: readonly string[] }) {
   const { t } = useTranslation('geo')
   const [open, setOpen] = useState(true)
@@ -92,7 +104,7 @@ export function MapAttribution({ attributions }: { attributions: readonly string
           title={t('attribution.show')}
           onClick={() => setOpen(true)}
         >
-          ⓘ © OpenStreetMap
+          ⓘ {collapsedCredit(attributions)}
         </button>
       )}
     </div>
