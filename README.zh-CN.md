@@ -87,6 +87,11 @@
 |---|---|
 | **IFC 健康检查** | 44 条校验规则，由 Web Worker 实时流式返回，汇总为一个**健康评分（0–100）**。 |
 | **buildingSMART IDS** | 加载 `.ids` 文件，根据 Information Delivery Specification 检查模型 —— 完整覆盖 IDS 1.0 的全部分面，已通过 buildingSMART 官方测试用例验证。按规范给出通过/未通过，可导出为 JSON/CSV/HTML/BCF。 |
+| **交付控制** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/)：接收方设定需求包并发送链接；供应商拖入 IFC，查看需要修改的内容，并返回接收方可复核的报告。接受／拒绝，导出 CSV / PDF / BCF。全部在浏览器中运行。 |
+| **可视化 IDS 编辑器** | 无需编写 XML 即可创建 IDS 1.0 规范：所有 facet、基数、取值约束、模板、从模型学习的建议，以及针对参考 IFC 的实时通过／失败预览。导出为 `.ids`。 |
+| **联合模型检查** | 在场景面板中：逐个文件显示专业、schema、单位、创作软件和地理参照；与参考模型不一致之处、如何在源头修复，以及一键临时对齐。 |
+| **碰撞检测（Pro）** | 在 Worker 中进行专业间碰撞测试，支持忽略规则、矩阵模板和带图片的报告。 |
+| **大型模型** | 当模型对设备来说过重时，一条简短提示会说明测得的情况以及当下可行的办法。大文件流式加载处于抢先体验阶段。 |
 | **3D 地图模式（GIS）** | 在同一个 3D 场景中，将带地理参考的模型放置到真实底图（OpenStreetMap／地形图／卫星）和可选的 3D 地形之上。地理参考信息从 IFC 自动提取；模型始终不离开浏览器。通过构建标志启用（`VITE_FEATURE_GIS`）。 |
 | **3D 查看器** | 基于 Three.js + `@thatopen/components` 的 WebGL 渲染。支持多模型加载与独立变换、SSAO、边缘渲染、辉光、2D 楼层平面图和实时剖切。 |
 | **非破坏性编辑器** | 编辑属性值、修复 GUID、重命名构件。每次更改都是一个 diff，支持完整的撤销/重做。导出修正后的 IFC 二进制 —— diff 在 Worker 中应用，无需服务器。 |
@@ -222,8 +227,8 @@ BCF 2.1 导出会把相同的问题封装到 Navisworks 和 BIMcollab 能识别�
 
 | 层 | 技术 |
 |---|---|
-| IFC 解析 | [web-ifc](https://github.com/ThatOpenCompany/web-ifc)（WebAssembly） |
-| 3D 渲染 | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpenCompany/engine_components) |
+| IFC 解析 | [web-ifc](https://github.com/ThatOpen/engine_web-ifc)（WebAssembly） |
+| 3D 渲染 | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpen/engine_components) |
 | 界面 | React 18 + Tailwind CSS + Radix UI |
 | 动画 | Framer Motion + GSAP |
 | 状态管理 | Zustand 5（13 个 store：model、scene、validation、editor、ui、takeoff、toast、bcf、ids、geo、waiver、capture、presentation） |
@@ -350,12 +355,28 @@ cf-worker/         # Cloudflare Worker —— 无状态邮件采集代理（绝�
 
 - **修复指引表** —— 每条规则的确定性“如何在 Revit / ArchiCAD / Tekla 中修复”内容，写入 i18n（无 AI、无服务器）。
 - **可抓取的报告** —— 把分享链接从 URL 哈希改为无状态边缘路由，使报告能在社交/搜索中正常展开（模型仍绝不离开浏览器）。
-- **版本对比（Revision diff）** —— 按 GlobalId 对比模型的两个版本。
 - **buildingSMART IDS** —— 完整覆盖 IDS 1.0，已通过 bSI 官方测试用例验证。加载任意 `.ids`，按规范获得通过/未通过，导出为 JSON/CSV/HTML/BCF。
 - **3D 地图模式 / GIS** —— 在现有场景中，将带地理参考的模型置于真实底图 + 3D 地形之上（可通过标志启用）。
 - **Solibri 对标待办** —— 规则模板、信息算量、碰撞分组/演示。参见 [`ROADMAP.md`](ROADMAP.md)。
 
 完整计划及明确推迟的项目见 [`ROADMAP.md`](ROADMAP.md)。
+
+---
+
+## 付费方案
+
+抢先体验：尚未开启收费。免费查看器将一直免费。
+
+| 方案 | 价格 | 新增内容 |
+|---|---|---|
+| **单次报告** | 19 € | 一份可验证的报告，无需订阅 |
+| **Pro** | 29 €/月（按年 24 €/月） | 个人：碰撞检测、大文件服务器处理、云端项目、私密链接、带你的标志的证书 |
+| **Project** | 每个项目 149 €/月（按年 119 €/月），5 个席位 | 共享问题管理、每次上传自动校验、企业标准（EIR/IDS、命名）、交付门户和审计日志 |
+| **Organization** | 490 €/月起 | 整个项目组合中的项目 |
+| **API** | 99 €/月 + 每次检查 0.05 € | 面向平台和 CDE 的托管校验 API |
+| **Enterprise** | 12,000 €/年起 | SSO、DPA、SLA 以及隔离／本地部署 |
+
+详情见 [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/)。
 
 ---
 
@@ -386,6 +407,6 @@ cf-worker/         # Cloudflare Worker —— 无状态邮件采集代理（绝�
 
 <div align="center">
 
-*基于 [@thatopen/components](https://github.com/ThatOpenCompany/engine_components)、[web-ifc](https://github.com/ThatOpenCompany/web-ifc) 和 [Three.js](https://threejs.org/) 构建。*
+*基于 [@thatopen/components](https://github.com/ThatOpen/engine_components)、[web-ifc](https://github.com/ThatOpen/engine_web-ifc) 和 [Three.js](https://threejs.org/) 构建。*
 
 </div>

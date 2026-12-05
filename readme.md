@@ -234,8 +234,8 @@ flowchart TD
 
 | Layer | Technology |
 |---|---|
-| IFC parsing | [web-ifc](https://github.com/ThatOpenCompany/web-ifc) (WebAssembly) |
-| 3D rendering | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpenCompany/engine_components) / fragments |
+| IFC parsing | [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (WebAssembly) |
+| 3D rendering | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpen/engine_components) / fragments |
 | Maps | [3d-tiles-renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS), OpenFreeMap vector tiles, OpenStreetMap / Overture data |
 | UI | React 18 + Tailwind CSS + Radix UI, Framer Motion + GSAP |
 | State | Zustand 5 |
@@ -413,6 +413,6 @@ If this project saved you time, a ⭐ helps other BIM people find it.
 
 <div align="center">
 
-*Built with [@thatopen/components](https://github.com/ThatOpenCompany/engine_components), [web-ifc](https://github.com/ThatOpenCompany/web-ifc) and [Three.js](https://threejs.org/).*
+*Built with [@thatopen/components](https://github.com/ThatOpen/engine_components), [web-ifc](https://github.com/ThatOpen/engine_web-ifc) and [Three.js](https://threejs.org/).*
 
 </div>

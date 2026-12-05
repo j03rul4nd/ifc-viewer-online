@@ -87,6 +87,11 @@ La mayoría de las herramientas de validación IFC tienen al menos uno de estos 
 |---|---|
 | **IFC Health Check** | 44 reglas de validación, transmitidas en vivo desde un Web Worker, resumidas en un único **Health Score (0–100)**. |
 | **buildingSMART IDS** | Carga un archivo `.ids` y comprueba el modelo contra una Information Delivery Specification — cobertura completa de las facetas de IDS 1.0, validada contra los casos de prueba oficiales de buildingSMART. Aprobado/fallido por especificación, exportación a JSON/CSV/HTML/BCF. |
+| **Control de entregas** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/): quien recibe define un paquete de requisitos y envía un enlace; los proveedores sueltan sus IFC, ven qué corregir y devuelven un informe que el receptor puede volver a comprobar. Aceptar / rechazar y exportar a CSV / PDF / BCF. Todo en el navegador. |
+| **Editor visual de IDS** | Escribe especificaciones IDS 1.0 sin XML: todas las facetas, cardinalidad, restricciones de valor, plantillas, sugerencias aprendidas de un modelo y vista previa en vivo de aprobado/fallido contra un IFC de referencia. Exporta a `.ids`. |
+| **Comprobación de federación** | En el panel Escena: por archivo, disciplina, esquema, unidades, aplicación de origen y georreferencia; qué no cuadra con el modelo de referencia, cómo arreglarlo en origen y una alineación temporal con un clic. |
+| **Detección de colisiones (Pro)** | Pruebas de colisión entre disciplinas en un worker, con reglas de exclusión, plantillas de matriz e informe con imágenes. |
+| **Modelos pesados** | Si un modelo es demasiado pesado para el dispositivo, un aviso discreto dice qué se ha medido y qué ayuda ya. La carga en streaming de archivos grandes está en acceso anticipado. |
 | **Modo Mapa 3D (GIS)** | Coloca un modelo georreferenciado sobre un mapa base real (OpenStreetMap / topográfico / satélite) y terreno 3D opcional, dentro de la misma escena 3D. La georreferenciación se extrae automáticamente del IFC; el modelo nunca sale del navegador. Activable por flag de build (`VITE_FEATURE_GIS`). |
 | **Visor 3D** | Renderizado WebGL con Three.js + `@thatopen/components`. Carga multi-modelo con transformaciones independientes, SSAO, edge rendering, bloom, plantas 2D y cortes de sección en vivo. |
 | **Editor no destructivo** | Edita valores de propiedad, corrige GUIDs, renombra elementos. Cada cambio es un diff con undo/redo completo. Exporta un IFC corregido — los diffs se aplican en un worker, sin servidor. |
@@ -222,8 +227,8 @@ Cada mensaje de worker se valida en tiempo de ejecución con esquemas [Zod](http
 
 | Capa | Tecnología |
 |---|---|
-| Parseo IFC | [web-ifc](https://github.com/ThatOpenCompany/web-ifc) (WebAssembly) |
-| Renderizado 3D | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpenCompany/engine_components) |
+| Parseo IFC | [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (WebAssembly) |
+| Renderizado 3D | [Three.js](https://threejs.org/) + [@thatopen/components](https://github.com/ThatOpen/engine_components) |
 | UI | React 18 + Tailwind CSS + Radix UI |
 | Animaciones | Framer Motion + GSAP |
 | Estado | Zustand 5 (13 stores: model, scene, validation, editor, ui, takeoff, toast, bcf, ids, geo, waiver, capture, presentation) |
@@ -357,10 +362,26 @@ El producto es técnicamente maduro (visor multi-modelo, validador de 44 reglas,
 
 **Planificado:**
 
-- **Diff de revisiones** — comparar dos versiones de un modelo por GlobalId.
 - **Backlog de paridad con Solibri** — plantillas de reglas, takeoff de información, agrupación de clashes/presentaciones. Ver [`ROADMAP.md`](ROADMAP.md).
 
 Consulta [`ROADMAP.md`](ROADMAP.md) para el plan completo y los puntos explícitamente diferidos.
+
+---
+
+## Planes de pago
+
+Acceso anticipado: el cobro aún no está activo. El visor gratuito sigue siendo gratuito.
+
+| Plan | Precio | Qué añade |
+|---|---|---|
+| **Informe puntual** | 19 € | Un informe verificable, sin suscripción |
+| **Pro** | 29 €/mes (24 €/mes anual) | Una persona: detección de colisiones, archivos grandes procesados en servidor, proyectos en la nube, enlaces privados, certificados con tu logo |
+| **Proyecto** | 149 €/mes (119 €/mes anual) por proyecto, 5 puestos | Gestor de incidencias compartido, validación en cada subida, estándar de empresa (EIR/IDS, nomenclatura), portal de entregas y registro de auditoría |
+| **Organización** | desde 490 €/mes | Proyectos de toda una cartera |
+| **API** | 99 €/mes + 0,05 € por comprobación | API de validación alojada para plataformas y CDE |
+| **Enterprise** | desde 12.000 €/año | SSO, DPA, SLA y despliegue aislado / on-premise |
+
+Detalles en [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/).
 
 ---
 
@@ -391,6 +412,6 @@ Si este proyecto te ahorró tiempo, una ⭐ ayuda a que otra gente del mundo BIM
 
 <div align="center">
 
-*Construido con [@thatopen/components](https://github.com/ThatOpenCompany/engine_components), [web-ifc](https://github.com/ThatOpenCompany/web-ifc) y [Three.js](https://threejs.org/).*
+*Construido con [@thatopen/components](https://github.com/ThatOpen/engine_components), [web-ifc](https://github.com/ThatOpen/engine_web-ifc) y [Three.js](https://threejs.org/).*
 
 </div>
