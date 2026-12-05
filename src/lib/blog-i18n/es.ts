@@ -10,6 +10,7 @@
 
 import type { BlogPost } from '../blog-posts'
 import { INTEGRATION_POSTS_ES } from './integrations-es'
+import { SKI_TWIN_POSTS_ES } from './ski-twin-es'
 import { LEAD_POSTS_ES } from './leads-es'
 import { MCP_TOOLS_POSTS_ES } from './mcp-tools-es'
 import { FALSE_POSITIVES_POSTS_ES } from './validation-false-positives-es'
@@ -22376,6 +22377,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     translationKey: "common-ifc-model-errors",
   },
   ...INTEGRATION_POSTS_ES,
+  ...SKI_TWIN_POSTS_ES,
   ...LEAD_POSTS_ES,
   ...MCP_TOOLS_POSTS_ES,
   ...FALSE_POSITIVES_POSTS_ES,

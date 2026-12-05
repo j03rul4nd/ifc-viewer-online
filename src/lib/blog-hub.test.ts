@@ -32,7 +32,7 @@ describe('blog hub discovery', () => {
   // measured rather than asserted from either side's expectation.
   it('returns every English spatial guide for the spatial journey', () => {
     const spatial = getBlogHubCopy('en').journeys.find((journey) => journey.id === 'spatial')!
-    const results = filterBlogPosts(BLOG_POSTS, { journey: spatial })
+    const results = filterBlogPosts(BLOG_POSTS.filter((p) => !p.unlisted), { journey: spatial })
     expect(results.map((post) => post.slug)).toEqual(expect.arrayContaining([
       'ifc-point-cloud-browser-scan-to-bim',
       'ifc-point-cloud-plans-live-data-one-scene',

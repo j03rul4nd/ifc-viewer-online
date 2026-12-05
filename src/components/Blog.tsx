@@ -1,7 +1,7 @@
 import { scrollPageTop } from '../lib/nav/scrollOnNavigate'
 import React from 'react'
 import { motion } from 'framer-motion'
-import { getBlogPost, getBlogPostsByLang, getFeaturedPost, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
+import { getBlogPost, getBlogPostsByLang, getFeaturedPost, listedPosts, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
 import * as Icons from './Icons'
 import { EBOOKS, PRIMARY_EBOOK, ebookById } from '../lib/ebook'
 import SpotlightCard  from './reactbits/SpotlightCard'
@@ -421,6 +421,18 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       return (
         <figure className="my-9">
           <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-black">
+            {!block.src ? (
+              // Still being recorded: the poster alone, never an empty player.
+              <img
+                src={asset(block.poster)}
+                alt={`${block.title}. ${block.description}`}
+                width={block.width ?? 960}
+                height={block.height ?? 540}
+                loading="lazy"
+                decoding="async"
+                className="block aspect-video w-full bg-black object-cover"
+              />
+            ) : (
             <video
               src={asset(block.src)}
               poster={asset(block.poster)}
@@ -436,6 +448,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
             >
               <a href={asset(block.src)}>Download {block.title}</a>
             </video>
+            )}
           </div>
           <figcaption className="mt-2.5 text-center text-[12px] text-[var(--text-faint)]">
             {block.caption ?? block.description}
@@ -1215,7 +1228,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   landingTheme: 'dark' | 'light'
   onToggleLandingTheme: () => void
 }) {
-  const posts    = React.useMemo(() => getBlogPostsByLang(lang), [lang])
+  const posts    = React.useMemo(() => listedPosts(getBlogPostsByLang(lang)), [lang])
   const featured = React.useMemo(() => getFeaturedPost(lang), [lang])
   const copy     = React.useMemo(() => getBlogHubCopy(lang), [lang])
   const chrome   = editorialCopy(lang).post
@@ -1937,7 +1950,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
 }) {
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const postTopic = React.useMemo(
-    () => topicsFor(getBlogPostsByLang(post.lang ?? 'en'), post.lang ?? 'en').find((t) => t.slug === post.categorySlug),
+    () => topicsFor(listedPosts(getBlogPostsByLang(post.lang ?? 'en')), post.lang ?? 'en').find((t) => t.slug === post.categorySlug),
     [post.lang, post.categorySlug],
   )
   const recsNav = React.useMemo<RecsNav>(() => ({

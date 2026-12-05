@@ -13,6 +13,10 @@ import { BLOG_POSTS, BLOG_POSTS_ES, BLOG_POSTS_DE, BLOG_POSTS_FR, type BlogPost 
 import { TRANSLATED_POSTS } from '../../src/lib/blog-i18n'
 import { topicsFor } from '../../src/lib/blog-topics'
 
+/** Posts that appear in lists, sitemap and llms.txt; unlisted ones only get a noindex page. */
+const LISTED = BLOG_POSTS.filter((p) => !p.unlisted)
+const UNLISTED = BLOG_POSTS.filter((p) => p.unlisted)
+
 // Total expected pages across all languages:
 // each language contributes 1 index page + N post pages + its topic hubs.
 const LANG_ARRAYS: Array<readonly [string, BlogPost[]]> = [
@@ -25,7 +29,7 @@ const BY_LANG = new Map<string, BlogPost[]>()
 for (const [lang, arr] of LANG_ARRAYS) BY_LANG.set(lang, [...(BY_LANG.get(lang) ?? []), ...arr])
 const EXPECTED_PAGES = [...BY_LANG]
   .filter(([, arr]) => arr.length > 0)
-  .reduce((sum, [lang, arr]) => sum + 1 + arr.length + topicsFor(arr, lang).length, 0)
+  .reduce((sum, [lang, arr]) => sum + 1 + arr.length + topicsFor(arr.filter((p) => !p.unlisted), lang).length, 0)
 
 const SITE  = 'https://www.ifcvieweronline.eu'
 const OUT   = path.join(process.cwd(), '.blog-test-out')
@@ -151,14 +155,14 @@ describe('generateBlogPages — blog index (/blog/)', () => {
 
   it('lists all posts in JSON-LD', () => {
     const html = readFileSync(file, 'utf-8')
-    for (const post of BLOG_POSTS) {
+    for (const post of LISTED) {
       expect(html).toContain(`/blog/${post.slug}/`)
     }
   })
 
   it('exposes every article cover and link in the static fallback', () => {
     const html = readFileSync(file, 'utf-8')
-    for (const post of BLOG_POSTS) {
+    for (const post of LISTED) {
       expect(html).toContain(`/blog/covers/${post.slug}.png`)
       expect(html).toContain(`/blog/${post.slug}/`)
     }
@@ -168,7 +172,7 @@ describe('generateBlogPages — blog index (/blog/)', () => {
   it('links every topic hub and lists the library in the static fallback', () => {
     const html = readFileSync(file, 'utf-8')
     expect(html).toContain('Explore by topic')
-    for (const topic of topicsFor(BLOG_POSTS, 'en')) {
+    for (const topic of topicsFor(LISTED, 'en')) {
       expect(html).toContain(`href="${SITE}/blog/topic/${topic.slug}/"`)
     }
     expect(html).toContain('All IFC guides')
@@ -222,7 +226,7 @@ describe('generateBlogPages — per-post pages (EN)', () => {
   })
 
   it('each post publishes an indexable, article-specific static fallback and cover', () => {
-    for (const post of BLOG_POSTS) {
+    for (const post of LISTED) {
       const html = readFileSync(path.join(OUT, 'blog', post.slug, 'index.html'), 'utf-8')
       expect(html).toContain('content="index, follow, max-image-preview:large, max-snippet:-1"')
       expect(html).toContain('property="og:type" content="article"')
@@ -295,6 +299,42 @@ describe('generateBlogPages — per-post pages (EN)', () => {
   })
 })
 
+describe('generateBlogPages — unlisted posts', () => {
+  const ALL_LANG_UNLISTED = [...BY_LANG].flatMap(([lang, arr]) => arr.filter((p) => p.unlisted).map((p) => ({ lang, slug: p.slug })))
+
+  it('has unlisted posts to check, in every language', () => {
+    expect(UNLISTED.length).toBeGreaterThan(0)
+    expect(new Set(ALL_LANG_UNLISTED.map((p) => p.lang)).size).toBe(BY_LANG.size)
+  })
+
+  it('publishes each one at its URL with noindex', () => {
+    for (const { lang, slug } of ALL_LANG_UNLISTED) {
+      const dir = lang === 'en' ? ['blog', slug] : [lang, 'blog', slug]
+      const html = readFileSync(path.join(OUT, ...dir, 'index.html'), 'utf-8')
+      expect(html, `${lang}/${slug}`).toContain('<meta name="robots" content="noindex, follow"')
+      expect(html).not.toContain('index, follow, max-image-preview')
+    }
+  })
+
+  it('keeps them out of the blog indexes, the sitemap and llms.txt', () => {
+    const xml = readFileSync(path.join(OUT, 'sitemap.xml'), 'utf-8')
+    const llms = readFileSync(path.join(OUT, 'llms.txt'), 'utf-8')
+    for (const { lang, slug } of ALL_LANG_UNLISTED) {
+      const prefix = lang === 'en' ? '' : `${lang}/`
+      expect(xml).not.toContain(`${SITE}/${prefix}blog/${slug}/`)
+      expect(llms).not.toContain(`/blog/${slug}/`)
+      const index = readFileSync(path.join(OUT, ...prefix.split('/').filter(Boolean), 'blog', 'index.html'), 'utf-8')
+      expect(index, `${lang} index lists ${slug}`).not.toContain(`/${prefix}blog/${slug}/`)
+    }
+  })
+
+  it('shows a pending video as its poster, linking nowhere', () => {
+    const html = readFileSync(path.join(OUT, 'blog', UNLISTED[0].slug, 'index.html'), 'utf-8')
+    expect(html).toContain('ski-video-pending.svg')
+    expect(html).not.toMatch(/<a href="[^"]*\/"><img src="[^"]*ski-video-pending/)
+  })
+})
+
 describe('generateBlogPages — per-post pages (ES)', () => {
   it('creates an index.html for every ES post', () => {
     for (const post of BLOG_POSTS_ES) {
@@ -325,7 +365,7 @@ describe('generateBlogPages — sitemap injection', () => {
 
   it('injects all post URLs into sitemap.xml', () => {
     const xml = readFileSync(path.join(OUT, 'sitemap.xml'), 'utf-8')
-    for (const post of BLOG_POSTS) {
+    for (const post of LISTED) {
       expect(xml).toContain(`${SITE}/blog/${post.slug}/`)
       expect(xml).toContain(`${SITE}/blog/covers/${post.slug}.png`)
     }
@@ -347,7 +387,7 @@ describe('generateBlogPages — sitemap injection', () => {
     const xml = readFileSync(path.join(OUT, 'sitemap.xml'), 'utf-8')
     const indexLocs = (xml.match(new RegExp(`<loc>${SITE}/blog/</loc>`, 'g')) ?? []).length
     expect(indexLocs).toBe(1)
-    for (const post of BLOG_POSTS) {
+    for (const post of LISTED) {
       const postLocs = (xml.match(new RegExp(`<loc>${SITE}/blog/${post.slug}/</loc>`, 'g')) ?? []).length
       expect(postLocs, `${post.slug} should have one sitemap <loc>`).toBe(1)
     }
@@ -365,7 +405,7 @@ describe('generateBlogPages — llms.txt injection', () => {
 
   it('lists every post in llms.txt', () => {
     const txt = readFileSync(path.join(OUT, 'llms.txt'), 'utf-8')
-    for (const post of BLOG_POSTS) {
+    for (const post of LISTED) {
       expect(txt).toContain(post.slug)
     }
   })
@@ -465,7 +505,7 @@ describe('generateBlogPages — sitemap completeness', () => {
       '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
       `  <url><loc>${SITE}/blog/</loc></url>\n` +
-      `  <url><loc>${SITE}/blog/${BLOG_POSTS[0].slug}/</loc></url>\n` +
+      `  <url><loc>${SITE}/blog/${LISTED[0].slug}/</loc></url>\n` +
       '</urlset>\n',
     )
 
@@ -473,13 +513,13 @@ describe('generateBlogPages — sitemap completeness', () => {
     expect(r.sitemap).toBe(true)
 
     const xml = readFileSync(path.join(dir, 'sitemap.xml'), 'utf-8')
-    for (const post of BLOG_POSTS) {
+    for (const post of LISTED) {
       expect(xml, `${post.slug} missing from the sitemap`).toContain(`<loc>${SITE}/blog/${post.slug}/</loc>`)
     }
     // The entry that was already there is not duplicated.
-    const dupes = (xml.match(new RegExp(`<loc>${SITE}/blog/${BLOG_POSTS[0].slug}/</loc>`, 'g')) ?? []).length
+    const dupes = (xml.match(new RegExp(`<loc>${SITE}/blog/${LISTED[0].slug}/</loc>`, 'g')) ?? []).length
     expect(dupes).toBe(1)
-    expect(xml).toContain(`${SITE}/blog/covers/${BLOG_POSTS[0].slug}.png`)
+    expect(xml).toContain(`${SITE}/blog/covers/${LISTED[0].slug}.png`)
 
     rmSync(partial, { force: true })
     rmSync(dir, { recursive: true, force: true })
@@ -489,7 +529,7 @@ describe('generateBlogPages — sitemap completeness', () => {
 // ── Topic hubs ────────────────────────────────────────────────────────────────
 
 describe('generateBlogPages — topic hubs', () => {
-  const topics = topicsFor(BLOG_POSTS, 'en')
+  const topics = topicsFor(LISTED, 'en')
 
   it('writes a page per English topic, and only for topics with enough guides', () => {
     expect(topics.length).toBeGreaterThan(0)

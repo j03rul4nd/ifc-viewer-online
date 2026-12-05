@@ -16,6 +16,7 @@ import { PREVIEW_FEATURE_POSTS_EN } from './blog-preview-features-en.ts'
 import { PREVIEW_FEATURE_POSTS2_EN } from './blog-preview-features2-en.ts'
 import { PREVIEW_FEATURE_POSTS3_EN } from './blog-preview-features3-en.ts'
 import { PREVIEW_FEATURE_POSTS4_EN } from './blog-preview-features4-en.ts'
+import { SKI_TWIN_POSTS_EN } from './blog-ski-twin-en.ts'
 import { ASBUILT_POSTS_EN } from './blog-asbuilt-en.ts'
 import { WORDPRESS_POSTS_EN } from './blog-wordpress-en.ts'
 import { INTEGRATION_POSTS_EN } from './blog-integrations-en.ts'
@@ -241,7 +242,10 @@ export type ContentBlock =
     }
   | {
       type: 'video'
+      /** Empty while the video is still being recorded: the poster is shown alone. */
       src: string
+      /** Id of the shot in a video manifest (blog-ski-video-shots.ts), for media still to record. */
+      shotId?: string
       poster: string
       title: string
       description: string
@@ -337,6 +341,12 @@ export interface BlogPost {
   categorySlug: string
   author: string
   featured?: boolean
+  /**
+   * Published at its URL but kept out of every list: noindex, not in the blog
+   * index, topic hubs, recommendations, the sitemap or llms.txt. For posts
+   * waiting on media (the ski-twin posts wait for their videos).
+   */
+  unlisted?: boolean
   heroImage?: string
   heroAlt?: string
   /** Attribution used for the primary article image in structured data. */
@@ -397,6 +407,7 @@ export interface BlogPost {
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
 const EN_POSTS_SOURCE: BlogPost[] = [
+  ...SKI_TWIN_POSTS_EN,
   ...DELIVERY_CONTROL_POSTS_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
@@ -9536,11 +9547,16 @@ export function getBlogPostsByLang(lang: string): BlogPost[] {
   return pack ? [...written, ...pack] : written
 }
 
+/** The posts that appear in lists (blog index, hubs, recommendations, sitemap). */
+export function listedPosts(posts: BlogPost[]): BlogPost[] {
+  return posts.filter((p) => !p.unlisted)
+}
+
 export function getBlogPost(slug: string, lang = 'en'): BlogPost | undefined {
   return getBlogPostsByLang(lang).find(p => p.slug === slug)
 }
 
 export function getFeaturedPost(lang = 'en'): BlogPost {
-  const posts = getBlogPostsByLang(lang)
+  const posts = listedPosts(getBlogPostsByLang(lang))
   return posts.find(p => p.featured) ?? posts[0] ?? BLOG_POSTS[0]
 }

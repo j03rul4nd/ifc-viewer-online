@@ -1,7 +1,7 @@
 import React from 'react'
 import * as Icons from '../Icons'
 import { Modal } from '../Modal'
-import { getBlogPost, getBlogPostsByLang, type BlogPost } from '../../lib/blog-posts'
+import { getBlogPost, getBlogPostsByLang, listedPosts, type BlogPost } from '../../lib/blog-posts'
 import { postSections, relatedPosts, type RelatedPost } from '../../lib/blog-related'
 import { toolById, toolCopy, toolHref, toolsForPost, type BlogTool } from '../../lib/blog-tools'
 import { editorialCopy, type EditorialCopy } from '../../lib/blog-editorial-copy'
@@ -245,7 +245,7 @@ export function ContinueReading({ post }: { post: BlogPost }) {
     return () => io.disconnect()
   }, [post.slug])
 
-  const recs = React.useMemo(() => relatedPosts(post, getBlogPostsByLang(nav.lang), 5, read), [post, nav.lang, read])
+  const recs = React.useMemo(() => relatedPosts(post, listedPosts(getBlogPostsByLang(nav.lang)), 5, read), [post, nav.lang, read])
   const tools = React.useMemo(() => toolsForPost(post, 3), [post])
   const [next, ...more] = recs
   if (!next && tools.length === 0) return null
