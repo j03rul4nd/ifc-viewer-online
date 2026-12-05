@@ -26,6 +26,9 @@ import * as Icons from './Icons'
 import { drawerHeightCss, IDS_DRAWER_MIN_PX } from '../lib/ui/lane'
 import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
 import { DrawerResizeGrip } from './DrawerResizeGrip'
+import PainUpgradeCard from './pro/PainUpgradeCard'
+import { idsFails } from '../lib/pain/pain-card'
+import { writeIds } from '../lib/ids/ids-writer'
 import type { TFunction } from 'i18next'
 import type { ViewerAPI } from '../lib/viewer'
 import type { IdsReason, IdsResult, IdsSpecResult } from '../lib/ids/ids-types'
@@ -384,6 +387,18 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
         >
           {t('states.unreadableEntities', { count: result.unreadableEntities ?? 0 })}
         </div>
+      )}
+
+      {/* A failing IDS run: offer delivery control with these same requirements. */}
+      {result && !stale && !busy && idsFails(result.failedSpecs) && (
+        <PainUpgradeCard
+          kind="ids_fail"
+          panel="ids"
+          score={result.score}
+          failed={result.failedSpecs}
+          total={result.totalSpecs}
+          getIds={() => (doc ? { xml: writeIds(doc), name: fileName ?? 'requirements.ids' } : null)}
+        />
       )}
 
       {/* Since-last-run strip (P7-3) */}

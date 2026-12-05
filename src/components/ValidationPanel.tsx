@@ -75,6 +75,9 @@ import { postBenchmark, fetchBenchmark, benchmarkReady, type BenchStats } from '
 import { useIsMobile } from '../hooks/useIsMobile'
 import ValidationPanelMobile from './mobile/ValidationPanelMobile'
 import ScoreUpsell from './pricing/ScoreUpsell'
+import PainUpgradeCard from './pro/PainUpgradeCard'
+import { scoreFails } from '../lib/pain/pain-card'
+import { writeIds } from '../lib/ids/ids-writer'
 import { FloodValidationSlot } from '../features/flood/ui/FloodValidationSlot'
 import { DRAWER_DEFAULT_RATIO, DRAWER_MIN_PX, DRAWER_RATIO_MAX, drawerHeightCss } from '../lib/ui/lane'
 import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
@@ -1774,6 +1777,12 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
       removeCustomProfile:    s.removeCustomProfile,
     })),
   )
+  // Pain card at a low score: replaces the lighter ScoreUpsell while shown.
+  const [painShown, setPainShown] = useState(false)
+  const painIds = useCallback((): { xml: string; name: string } | null => {
+    const s = useIdsStore.getState()
+    return s.doc ? { xml: writeIds(s.doc), name: s.fileName ?? 'requirements.ids' } : null
+  }, [])
   const { validationPanelOpen, toggleValidationPanel } = useUIStore(
     useShallow((s) => ({ validationPanelOpen: s.validationPanelOpen, toggleValidationPanel: s.toggleValidationPanel })),
   )
@@ -3100,7 +3109,17 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
 
       {/* ── Next step after the score: price-free interest capture, shown to everyone ── */}
       {/* The rule it names skips what this panel already fixes free (GUIDs, names). */}
-      {result && (
+      {result && scoreFails(result.qualityScore) && (
+        <PainUpgradeCard
+          kind="score_low"
+          panel="validation"
+          score={result.qualityScore ?? 0}
+          failed={result.stats?.errors ?? 0}
+          getIds={painIds}
+          onShown={() => setPainShown(true)}
+        />
+      )}
+      {result && !painShown && (
         <ScoreUpsell
           score={result.qualityScore ?? 0}
           modelId={result.issues.find((i) => i.modelId)?.modelId}

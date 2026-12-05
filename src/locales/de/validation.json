@@ -525,5 +525,19 @@
   "runDiff": {
     "summary": "Seit dem letzten Lauf: {{resolved}} behoben · {{added}} neu",
     "scoreDelta": "{{delta}} Pkt."
+  },
+  "painCard": {
+    "aria": "Angebot Lieferkontrolle",
+    "idsFailed_one": "{{count}} von {{total}} IDS-Anforderung in diesem Modell nicht erfüllt",
+    "idsFailed_other": "{{count}} von {{total}} IDS-Anforderungen in diesem Modell nicht erfüllt",
+    "scoreLow": "Health Score {{score}}: unter den {{min}}, die Sie akzeptieren würden",
+    "offer": "Prüfen Sie jede Lieferung Ihrer Nachunternehmer gegen diese Anforderungen, bevor Sie sie annehmen.",
+    "product": "IFC-Lieferkontrolle (Early Access)",
+    "cta": "Lieferkontrolle einrichten",
+    "emailLabel": "Oder E-Mail für den Early Access hinterlassen:",
+    "submit": "Zugang anfragen",
+    "thanks": "Danke, wir melden uns zum Early Access.",
+    "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "dismiss": "Schließen"
   }
 }

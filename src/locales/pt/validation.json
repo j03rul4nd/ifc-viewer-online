@@ -525,5 +525,19 @@
   "runDiff": {
     "summary": "Desde a última execução: {{resolved}} resolvidos · {{added}} novos",
     "scoreDelta": "{{delta}} pts"
+  },
+  "painCard": {
+    "aria": "Oferta de controlo de entregas",
+    "idsFailed_one": "{{count}} de {{total}} requisito IDS falhou neste modelo",
+    "idsFailed_other": "{{count}} de {{total}} requisitos IDS falharam neste modelo",
+    "scoreLow": "Health Score {{score}}: abaixo dos {{min}} que aceitaria",
+    "offer": "Verifique cada entrega dos subempreiteiros com estes requisitos antes de a aceitar.",
+    "product": "Controlo de entregas IFC (acesso antecipado)",
+    "cta": "Configurar controlo de entregas",
+    "emailLabel": "Ou deixe o seu email para o acesso antecipado:",
+    "submit": "Pedir acesso",
+    "thanks": "Obrigado, vamos escrever-lhe sobre o acesso antecipado.",
+    "error": "Não foi possível guardar. Tente novamente.",
+    "dismiss": "Fechar"
   }
 }

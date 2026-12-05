@@ -525,5 +525,19 @@
   "runDiff": {
     "summary": "Depuis la dernière exécution : {{resolved}} résolus · {{added}} nouveaux",
     "scoreDelta": "{{delta}} pts"
+  },
+  "painCard": {
+    "aria": "Offre de contrôle des livraisons",
+    "idsFailed_one": "{{count}} exigence IDS sur {{total}} non respectée dans ce modèle",
+    "idsFailed_other": "{{count}} exigences IDS sur {{total}} non respectées dans ce modèle",
+    "scoreLow": "Health Score {{score}} : sous les {{min}} que vous accepteriez",
+    "offer": "Vérifiez chaque livraison de vos sous-traitants avec ces exigences avant de l'accepter.",
+    "product": "Contrôle des livraisons IFC (accès anticipé)",
+    "cta": "Configurer le contrôle des livraisons",
+    "emailLabel": "Ou laissez votre e-mail pour l'accès anticipé :",
+    "submit": "Demander l'accès",
+    "thanks": "Merci, nous vous écrirons au sujet de l'accès anticipé.",
+    "error": "Échec de l'enregistrement. Réessayez.",
+    "dismiss": "Fermer"
   }
 }

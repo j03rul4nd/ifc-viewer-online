@@ -269,6 +269,19 @@ export type LeadProps =
       surface: 'perf_struggle'
       trigger: string; fps: number | null; load_s: number | null; size_mb: number | null; device_memory: number | null
     }
+  | {
+      /** The pain card after a failing check (Health Score or IDS). */
+      surface: 'pain_validation'
+      kind: 'ids_fail' | 'score_low'; score: number
+    }
+
+/** Pain card after a failing check: shown / opened delivery control / dismissed. */
+export function trackPainCard(
+  action: 'shown' | 'clicked' | 'dismissed',
+  props: { kind: 'ids_fail' | 'score_low'; panel: 'validation' | 'ids'; score: number; failed: number },
+): void {
+  track(`pain_card_${action}`, props)
+}
 
 /**
  * Fake-door click on a paid plan, credit pack or feature that is not on sale

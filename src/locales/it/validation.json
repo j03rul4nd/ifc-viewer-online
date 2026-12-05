@@ -525,5 +525,19 @@
   "runDiff": {
     "summary": "Dall’ultima esecuzione: {{resolved}} risolti · {{added}} nuovi",
     "scoreDelta": "{{delta}} pt"
+  },
+  "painCard": {
+    "aria": "Offerta di controllo consegne",
+    "idsFailed_one": "{{count}} requisito IDS su {{total}} non rispettato in questo modello",
+    "idsFailed_other": "{{count}} requisiti IDS su {{total}} non rispettati in questo modello",
+    "scoreLow": "Health Score {{score}}: sotto il {{min}} che accetteresti",
+    "offer": "Verifica ogni consegna dei subappaltatori con questi requisiti prima di accettarla.",
+    "product": "Controllo consegne IFC (accesso anticipato)",
+    "cta": "Configura il controllo consegne",
+    "emailLabel": "Oppure lascia la tua email per l'accesso anticipato:",
+    "submit": "Richiedi accesso",
+    "thanks": "Grazie, ti scriveremo per l'accesso anticipato.",
+    "error": "Impossibile salvare. Riprova.",
+    "dismiss": "Chiudi"
   }
 }
