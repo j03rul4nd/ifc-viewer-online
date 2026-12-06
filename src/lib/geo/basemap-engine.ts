@@ -43,6 +43,7 @@ import { createVectorOverlay, VECTOR_TILE_PX } from './basemap/vector-overlay'
 import { createScreenLabelLayer, setLabelHorizonFactor, setLabelKeepBonus, type ScreenLabelLayer } from './basemap/screen-labels'
 import { getMapStyle } from './basemap/map-styles'
 import { sampleCoarseN } from './coarse-dem'
+import { TILE_NATURE, setNatureStyle } from './natural-ground-shader'
 import { createReliefBoundsPlugin, displaceTileScene, type TileRelief } from './basemap/tile-displace'
 import { gatedFetch, isNetOffline } from './net-gate'
 
@@ -312,6 +313,7 @@ export function createBasemapEngine(): BasemapEngine {
       }
     }
     underlayBase.set(groundColorFor(p))
+    setNatureStyle(TILE_NATURE, p.vector?.styleId ?? null)
     ;(underlay.material as THREE.MeshBasicMaterial).color.copy(underlayBase).multiply(tint)
     const overlay = p.vector
       ? createVectorOverlay({

@@ -1,0 +1,187 @@
+// ─── Natural ground: the terrain drape's shader half ──────────────────────────
+//
+// See natural-ground.ts for the why. This file only rewires the drape material:
+// a per-vertex `aNature` colour (altitude/slope belt, baked on the CPU) replaces
+// the drape's EMPTY-LAND colour, and deepens its pale wood/grass tints, with two
+// octaves of value noise in metres so open ground is never one flat tone.
+//
+// Composes with terrain-detail-layer: it wraps whatever onBeforeCompile is
+// already there instead of replacing it.
+
+import * as THREE from 'three'
+import type { MapStyleId } from './basemap/map-styles'
+import { getMapStyle } from './basemap/map-styles'
+
+/** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
+const NATURAL_STYLES: ReadonlySet<MapStyleId> = new Set(['standard', 'light'])
+
+export function natureEnabledFor(styleId: MapStyleId | null | undefined): boolean {
+  return !!styleId && NATURAL_STYLES.has(styleId)
+}
+
+export interface NatureUniforms {
+  uNatureOn: { value: number }
+  uNatureBg: { value: THREE.Color }
+  uNatureWood: { value: THREE.Color }
+  uNatureGrass: { value: THREE.Color }
+  uNaturePark: { value: THREE.Color }
+  uNatureMetres: { value: number }
+  /**
+   * > 0 = also take any pale, near-neutral colour as empty land, up to this
+   * chroma (sRGB, 0-1). The flat tiles mix a
+   * hillshade raster into their paint, so their empty land is the background
+   * colour times a shade, and an exact match misses most of it.
+   */
+  uNatureLoose: { value: number }
+}
+
+export function createNatureUniforms(metresPerUnit: number): NatureUniforms {
+  return {
+    uNatureOn: { value: 0 },
+    uNatureBg: { value: new THREE.Color() },
+    uNatureWood: { value: new THREE.Color() },
+    uNatureGrass: { value: new THREE.Color() },
+    uNaturePark: { value: new THREE.Color() },
+    uNatureMetres: { value: metresPerUnit },
+    uNatureLoose: { value: 0 },
+  }
+}
+
+/**
+ * The effect is on only when BOTH hold: the style draws empty land as unknown
+ * ground, and the site is in the mountains. In a city, unmapped land is mostly
+ * paved, and turning it to meadow would be a lie about Shanghai or Barcelona.
+ */
+const gates = new WeakMap<NatureUniforms, { style: boolean; montane: boolean }>()
+function gate(u: NatureUniforms): { style: boolean; montane: boolean } {
+  let g = gates.get(u)
+  if (!g) { g = { style: false, montane: false }; gates.set(u, g) }
+  return g
+}
+
+export function setNatureMontane(u: NatureUniforms, montane: boolean): void {
+  const g = gate(u)
+  g.montane = montane
+  u.uNatureOn.value = g.style && g.montane ? 1 : 0
+}
+
+/** Point the uniforms at a style's palette, or switch the effect off. */
+export function setNatureStyle(u: NatureUniforms, styleId: MapStyleId | null | undefined): void {
+  const g = gate(u)
+  g.style = natureEnabledFor(styleId)
+  u.uNatureOn.value = g.style && g.montane ? 1 : 0
+  if (!g.style) return
+  const pal = getMapStyle(styleId!).palette
+  // THREE.Color.set takes sRGB hex and stores linear — the space the drape
+  // texture is sampled in.
+  u.uNatureBg.value.set(pal.background)
+  u.uNatureWood.value.set(pal.wood)
+  u.uNatureGrass.value.set(pal.grass)
+  u.uNaturePark.value.set(pal.park)
+}
+
+/**
+ * Where the noise is anchored, in normalized units, for a mesh at `nx, ny`:
+ * its offset from a coarse 1/256 grid. Done on the CPU in doubles because a
+ * normalized coordinate is ~0.5 and float32 has about 2 m of precision there —
+ * the fine mottle would turn to blocks. Seams fall every ~150 km.
+ */
+export function natureOffset(nx: number, ny: number): THREE.Vector2 {
+  return new THREE.Vector2(nx - Math.floor(nx * 256) / 256, ny - Math.floor(ny * 256) / 256)
+}
+
+/** Already wired: a material is never wrapped twice. */
+const ATTACHED = Symbol('nature')
+
+export function attachNature(
+  material: THREE.MeshBasicMaterial, u: NatureUniforms, offset = new THREE.Vector2(),
+): void {
+  const tagged = material as THREE.MeshBasicMaterial & { [ATTACHED]?: { value: THREE.Vector2 } }
+  if (tagged[ATTACHED]) { tagged[ATTACHED].value.copy(offset); return }
+  const uOffset = { value: offset.clone() }
+  tagged[ATTACHED] = uOffset
+  const prev = material.onBeforeCompile
+  const prevKey = material.customProgramCacheKey()
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer)
+    Object.assign(shader.uniforms, u, { uNatureOffset: uOffset })
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute vec3 aNature;
+varying vec3 vNature;
+varying vec2 vNatureM;
+uniform float uNatureMetres;
+uniform vec2 uNatureOffset;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vNature = aNature;
+vNatureM = ( position.xy + uNatureOffset ) * uNatureMetres;`)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vNature;
+varying vec2 vNatureM;
+uniform float uNatureOn;
+uniform vec3 uNatureBg;
+uniform vec3 uNatureWood;
+uniform vec3 uNatureGrass;
+uniform vec3 uNaturePark;
+uniform float uNatureLoose;
+float natHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float natNoise( vec2 p ) {
+	vec2 i = floor( p ), f = fract( p );
+	f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( natHash( i ), natHash( i + vec2( 1, 0 ) ), f.x ),
+	            mix( natHash( i + vec2( 0, 1 ) ), natHash( i + vec2( 1, 1 ) ), f.x ), f.y );
+}
+float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( lo, hi, distance( a, b ) ); }`)
+      .replace('#include <color_fragment>', `#ifdef USE_MAP
+if ( uNatureOn > 0.5 ) {
+	vec3 s = sampledDiffuseColor.rgb;
+	// Broad drifts (~60 m: drainage, grazing) and fine mottle (~9 m).
+	float broad = natNoise( vNatureM / 60.0 ) * 0.65 + natNoise( vNatureM / 23.0 ) * 0.35;
+	float fine = natNoise( vNatureM / 9.0 );
+	vec3 base = vNature;
+	// Drier, yellower drifts; lusher, deeper hollows. Saturation, not just value.
+	base *= mix( vec3( 0.90, 0.93, 0.94 ), vec3( 1.07, 1.05, 0.94 ), broad );
+	base *= 0.95 + 0.08 * fine;
+	// Empty land is either painted in the background colour (the terrain
+	// drape) or left transparent for the underlay to show (the flat tiles).
+	float isBg = max( natNear( s, uNatureBg, 0.012, 0.035 ), 1.0 - sampledDiffuseColor.a );
+	if ( uNatureLoose > 0.0 ) {
+		vec3 g = sqrt( max( s, vec3( 0.0 ) ) ); // ~sRGB, where the palette was chosen
+		float chroma = max( g.r, max( g.g, g.b ) ) - min( g.r, min( g.g, g.b ) );
+		float lum = dot( g, vec3( 0.2126, 0.7152, 0.0722 ) );
+		float neutral = 1.0 - smoothstep( uNatureLoose, uNatureLoose * 1.3, chroma );
+		// On the patch pure white is a road and is kept. The far tiles' roads
+		// are a pixel wide, while their sunlit empty slopes reach white.
+		float hi = uNatureLoose > 0.05 ? 2.0 : 0.985;
+		float pale = smoothstep( 0.55, 0.65, lum ) * ( 1.0 - smoothstep( hi, hi + 0.013, lum ) );
+		isBg = max( isBg, neutral * pale );
+	}
+	float isWood = natNear( s, uNatureWood, 0.02, 0.06 );
+	float isGrass = max( natNear( s, uNatureGrass, 0.02, 0.06 ), natNear( s, uNaturePark, 0.02, 0.06 ) );
+	// A wood without its trees drawn yet is a deep, cool understorey.
+	vec3 wood = base * vec3( 0.58, 0.70, 0.60 );
+	vec3 grass = base * vec3( 0.97, 1.03, 0.95 );
+	vec3 c = diffuseColor.rgb;
+	c = mix( c, base, isBg );
+	c = mix( c, wood, isWood );
+	c = mix( c, grass, isGrass );
+	diffuseColor.rgb = c;
+	diffuseColor.a = max( diffuseColor.a, isBg );
+}
+#endif
+#include <color_fragment>`)
+  }
+  material.customProgramCacheKey = () => `${prevKey}+nature`
+  material.needsUpdate = true
+}
+
+/**
+ * The flat map's own copy, for the far hills the coarse relief lifts the
+ * basemap tiles onto (tile-displace). One set for every tile; the engine
+ * points it at the current style and geo-system switches it on for montane
+ * sites only.
+ */
+export const TILE_NATURE: NatureUniforms = createNatureUniforms(1)
+// Far tiles also fade their landcover in at low zoom, a pale grey-green.
+TILE_NATURE.uNatureLoose.value = 0.12

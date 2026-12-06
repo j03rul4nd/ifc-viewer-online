@@ -35,11 +35,14 @@ import {
 } from './lane-markings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
-  jitter, foliageColor, variate, buildingRegion, coverSpeciesMix, speciesFor,
+  jitter, foliageColor, variate, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
   broadleafVariant,
-  type TreeShape, type BuildingRegion, type BroadleafVariant,
+  type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
 import { canopyGeometry, trunkGeometry, TREE_PROPORTIONS } from './tree-geometry'
+import {
+  groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
+} from './natural-ground'
 import { plantingClearanceSteps } from './planting-clearance'
 import { isShanghai } from './shanghai-region'
 import { roofPropAnchors } from './roof-props'
@@ -342,6 +345,24 @@ function surfaceLayerSteps(
     : buildSimpleSurface(features, layer, opts)
 }
 
+const montaneTone = new THREE.Color()
+
+/** Linear RGB for a mapped green polygon's vertex on a montane site. */
+function montaneGreenAt(
+  frame: GroundFrame, nx: number, ny: number, cover: GreenCover, lines: NatureLines,
+): [number, number, number] {
+  const d = 6 * frame.mToN // metres either side for the slope
+  const h = frame.groundM(nx, ny)
+  const gx = (frame.groundM(nx + d, ny) - frame.groundM(nx - d, ny)) / 12
+  const gy = (frame.groundM(nx, ny + d) - frame.groundM(nx, ny - d)) / 12
+  const slopeDeg = (Math.atan(Math.hypot(gx, gy)) * 180) / Math.PI
+  const xM = nx / frame.mToN, yM = ny / frame.mToN
+  const noise = groundNoise(xM % 100000, yM % 100000, 45) * 0.7 + groundNoise(xM % 100000, yM % 100000, 11) * 0.3
+  const c = mappedGreenColor(naturalGroundColor(h, slopeDeg, lines), cover, softShade(gx, gy), noise)
+  montaneTone.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace)
+  return [montaneTone.r, montaneTone.g, montaneTone.b]
+}
+
 function* buildSimpleSurface(
   features: ReadonlyArray<OsmFeature>,
   layer: SurfaceLayerKind,
@@ -350,6 +371,8 @@ function* buildSimpleSurface(
   const frame = groundFrameFor(opts)
   const mToN = frame.mToN
   const lift = LIFT_M[layer]
+  const montane = frame.hasTerrain && isMontane(opts.anchorLat, opts.anchorElevationM)
+  const natureLinesHere = montane ? natureLines(opts.anchorLat) : null
 
   // Typed, growing sinks — see growable-array. Plain arrays here were most of
   // the greenery layer's cost on a district, and all of it garbage collection.
@@ -386,6 +409,9 @@ function* buildSimpleSurface(
     // lawn, shingle is not dune sand, and OSM already tells us. Painting them
     // all one colour per layer throws that away.
     const tone = layer === 'water' ? null : (f.style.tone ?? FALLBACK_TONE[layer])
+    // On a mountain site a mapped meadow or wood takes the open-ground colour
+    // of where it lies, shifted by what it is, shaded and mottled (T-363).
+    const montaneCover = montane && layer === 'green' ? (f.style.cover ?? 'bare') : null
     // The shore of a beach: how far each vertex is from the sea, in metres.
     const shoreOf = layer === 'sand' ? seaDistanceFor(features, frame) : null
 
@@ -404,7 +430,10 @@ function* buildSimpleSurface(
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
             : frame.groundZ(p.x, p.y) + lift * mToN
           positions.push(p.x, p.y, z)
-          if (tone && shoreOf) {
+          if (montaneCover) {
+            const c = montaneGreenAt(frame, p.x, p.y, montaneCover, natureLinesHere!)
+            colors.push(c[0], c[1], c[2])
+          } else if (tone && shoreOf) {
             const t = shoreTone(tone, shoreOf(p.x, p.y), p.x / mToN, p.y / mToN)
             colors.push(t[0], t[1], t[2])
           } else if (tone) colors.push(tone[0], tone[1], tone[2])
@@ -3465,7 +3494,7 @@ function* seededTrees(
   features: ReadonlyArray<OsmFeature>,
   mToN: number,
   excludeAt: ((nx: number, ny: number) => boolean) | null | undefined,
-  regionName: BuildingRegion,
+  regionName: VegetationRegion,
 ): Steps<PlacedTree[]> {
   const green = features.filter(
     (f) => f.kind === 'green' && f.ring && f.ring.length >= 3
@@ -3820,9 +3849,9 @@ function* treeLayerSteps(
   // Untagged woods are given the species their part of the world grows. Without
   // a longitude there is no region to ask, so the guess falls back to the
   // broadleaf-dominant default rather than inventing a location.
-  const regionName = opts.anchorLon === undefined
+  const regionName: VegetationRegion = opts.anchorLon === undefined
     ? 'generic'
-    : buildingRegion(opts.anchorLat, opts.anchorLon)
+    : vegetationRegion(opts.anchorLat, opts.anchorLon, opts.anchorElevationM)
   const parkKeepOut = isShanghai(opts.anchorLat, opts.anchorLon) ? buildKeepOut(features.flatMap(f => {
     if (!f.ring) return []
     if (f.kind === 'green' && f.style.cover === 'bare') return [f.ring.map(p => {
@@ -3963,7 +3992,7 @@ function* treeLayerSteps(
           pos.set(t.nx, t.ny, t.baseZ)
           scale.set(t.radiusM * mToN, t.radiusM * mToN, t.totalM * mToN)
           mesh.setMatrixAt(i, m.compose(pos, quat, scale))
-          const [r, gr, b] = foliageColor(placed.id, shape)
+          const [r, gr, b] = foliageColor(placed.id, shape, regionName)
           tint[i * 3] = r
           tint[i * 3 + 1] = gr
           tint[i * 3 + 2] = b
@@ -4003,7 +4032,7 @@ function* treeLayerSteps(
       pos.set(t.nx, t.ny, t.baseZ + (t.trunkM - dropM) * mToN)
       scale.set(t.radiusM * mToN, t.radiusM * mToN, (canopyM + dropM) * mToN)
       canopy.setMatrixAt(i, m.compose(pos, quat, scale))
-      canopy.setColorAt(i, color.setRGB(...foliageColor(placed.id, t.shape)))
+      canopy.setColorAt(i, color.setRGB(...foliageColor(placed.id, t.shape, regionName)))
 
       const trunkR = Math.max(0.12, t.radiusM * t.p.trunkRadius) * mToN
       pos.set(t.nx, t.ny, t.baseZ)

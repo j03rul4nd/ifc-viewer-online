@@ -18,6 +18,10 @@
 
 import * as THREE from 'three'
 import { coarseTexelN, sampleCoarseN, type CoarseDem } from '../coarse-dem'
+import { WEB_MERCATOR_WORLD_M } from '../geo-math'
+import { isMontane } from '../feature-variation'
+import { naturalGroundColor, natureLines } from '../natural-ground'
+import { TILE_NATURE, attachNature, natureOffset, setNatureMontane } from '../natural-ground-shader'
 
 export interface TileRelief {
   dem: CoarseDem
@@ -94,7 +98,54 @@ function readFlat(mesh: TileMesh): FlatTile | null {
  * Lift one tile scene onto the relief (or flatten it back with null). Safe to
  * call again: the grid is rebuilt only when its segment count changes.
  */
+/** Latitude of the anchor, from the scale the relief was built at. */
+function reliefLatDeg(r: TileRelief): number {
+  const cos = 1 / (r.metresToN * WEB_MERCATOR_WORLD_M)
+  return (Math.acos(Math.min(1, Math.max(-1, cos))) * 180) / Math.PI
+}
+
+const natureTone = new THREE.Color()
+/** Unit light direction (east, north, up): north-west, 45 degrees high. */
+const SUN = [-0.5, 0.5, Math.SQRT1_2] as const
+
+/**
+ * Open-ground colour per vertex, for the hills beyond the fine patch (see
+ * natural-ground). Written on every tile so the shader always has the
+ * attribute; it only shows where TILE_NATURE is switched on.
+ */
+function bakeTileNature(geometry: THREE.BufferGeometry, relief: TileRelief | null, segments: number, cx: number, cy: number): void {
+  const pos = geometry.getAttribute('position') as THREE.BufferAttribute
+  let attr = geometry.getAttribute('aNature') as THREE.BufferAttribute | undefined
+  if (!attr || attr.count !== pos.count) {
+    attr = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3)
+    geometry.setAttribute('aNature', attr)
+  }
+  if (!relief) return
+  const lines = natureLines(reliefLatDeg(relief))
+  const metresN = 1 / relief.metresToN
+  for (let i = 0; i < pos.count; i++) {
+    const x = cx + pos.getX(i), y = cy + pos.getY(i)
+    const h = sampleCoarseN(relief.dem, x, y)
+    // Slope from the DEM itself, one texel either side.
+    const d = coarseTexelN(relief.dem)
+    const gx = (sampleCoarseN(relief.dem, x + d, y) - sampleCoarseN(relief.dem, x - d, y)) / (2 * d * metresN)
+    const gy = (sampleCoarseN(relief.dem, x, y + d) - sampleCoarseN(relief.dem, x, y - d)) / (2 * d * metresN)
+    const slopeDeg = (Math.atan(Math.hypot(gx, gy)) * 180) / Math.PI
+    const c = naturalGroundColor(h, slopeDeg, lines)
+    // The tiles carry no hillshade of their own in this colour: a soft one
+    // from the north-west, or the far hills read as flat cut-outs.
+    const len = Math.hypot(gx, gy, 1)
+    const lambert = (-gx * SUN[0] - gy * SUN[1] + SUN[2]) / len
+    const shade = 0.72 + 0.34 * Math.max(0, lambert)
+    natureTone.setRGB(c.r * shade, c.g * shade, c.b * shade, THREE.SRGBColorSpace)
+    attr.setXYZ(i, natureTone.r, natureTone.g, natureTone.b)
+  }
+  attr.needsUpdate = true
+}
+
 export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | null): void {
+  setNatureMontane(TILE_NATURE, !!relief && isMontane(reliefLatDeg(relief), relief.anchorM))
+  if (relief) TILE_NATURE.uNatureMetres.value = 1 / relief.metresToN
   scene.traverse((o) => {
     const mesh = o as TileMesh
     if (!(mesh as THREE.Mesh).isMesh) return
@@ -127,6 +178,13 @@ export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | nu
     pos.needsUpdate = true
     geometry.computeBoundingBox()
     geometry.computeBoundingSphere()
+    bakeTileNature(geometry, relief, segments, cx, cy)
+    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    for (const m of materials) {
+      if ((m as THREE.MeshBasicMaterial).isMeshBasicMaterial) {
+        attachNature(m as THREE.MeshBasicMaterial, TILE_NATURE, natureOffset(cx, cy))
+      }
+    }
   })
 }
 
