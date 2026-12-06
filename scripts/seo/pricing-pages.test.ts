@@ -4,7 +4,7 @@ import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CAPTURES, CSS, NOTIFY_PLANS, PAGE_CSS, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { CAPTURES, CSS, captureAlt, NOTIFY_PLANS, PAGE_CSS, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { chromeLinks } from './landing-chrome'
 import { JSDOM } from 'jsdom'
@@ -142,7 +142,7 @@ describe('pricing page HTML', () => {
       const img = card.querySelectorAll('figure.shot img')
       expect(img, plan).toHaveLength(1)
       expect(img[0].getAttribute('src')).toBe(CAPTURES[plan].src)
-      expect(card.querySelector('figcaption')!.textContent).toBe(PAGE_COPY[lang].alt[plan])
+      expect(card.querySelector('figcaption')!.textContent).toBe(captureAlt(lang, plan))
     }
   })
 

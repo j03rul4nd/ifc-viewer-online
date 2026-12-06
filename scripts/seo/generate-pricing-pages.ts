@@ -24,6 +24,7 @@ import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pric
 import { PRICES } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
 import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
+import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
@@ -64,10 +65,18 @@ type NotifyPlan = (typeof NOTIFY_PLANS)[number]
 
 /** One real product capture per plan (public/screens/proof/, made by scripts/seo/proof-captures/capture.cjs). */
 export const CAPTURES: Record<CardPlan, { src: string; w: number; h: number }> = {
-  free: { src: '/screens/proof/viewer-federation-check.jpg', w: 2880, h: 1800 },
-  report: { src: '/screens/proof/delivery-report.jpg', w: 1616, h: 1072 },
-  pro: { src: '/screens/proof/clash-isolated.jpg', w: 2880, h: 1800 },
+  free: { src: '/screens/plans/wukang-3d-dark.jpg', w: 2160, h: 1350 },
+  report: { src: '/screens/plans/wukang-health.jpg', w: 2880, h: 1800 },
+  pro: { src: '/screens/plans/wukang-clash.jpg', w: 2880, h: 1800 },
   project: { src: '/screens/proof/delivery-result-light.jpg', w: 2080, h: 961 },
+}
+
+/** Alt text of a card's capture: the Wukang shots share the detail pages' wording. */
+export function captureAlt(lang: PricingLang, plan: CardPlan): string {
+  const d = DETAIL_COPY[lang]
+  if (plan === 'free') return d.realCapture
+  if (plan === 'report' || plan === 'pro') return d.plans[plan].features[0].alt
+  return PAGE_COPY[lang].alt.project
 }
 
 /** A row label without its trailing "(coming)": the card already says early access. */
@@ -83,11 +92,11 @@ export function inclusions(lang: PricingLang, plan: CardPlan): string[] {
   return [r.link.project!, stripComing(r.ids.label), withValue('guests', 'project'), fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
 }
 
-const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-const CLOCK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
-const LOGO = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg>'
-const SUN = '<svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
-const MOON = '<svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+export const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+export const CLOCK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+export const LOGO = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg>'
+export const SUN = '<svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+export const MOON = '<svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
 
 /** Big number + unit line; Pro and Project carry both billing periods, CSS shows one. */
 function price(lang: PricingLang, plan: CardPlan): string {
@@ -119,7 +128,8 @@ function card(lang: PricingLang, plan: CardPlan): string {
           <p class="outcome">${esc(p.outcome[plan])}</p>
           <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
           ${cta}
-          <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(p.alt[plan])}" loading="lazy" decoding="async" /></picture><figcaption>${esc(p.alt[plan])}</figcaption></figure>
+          ${free ? '' : `<a class="more-link" href="${pricingPath(lang)}${plan}/" hreflang="${lang}">${esc(DETAIL_COPY[lang].seeAll.replace('{name}', c.names[plan]))} →</a>`}
+          <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(captureAlt(lang, plan))}" loading="lazy" decoding="async" /></picture><figcaption>${esc(captureAlt(lang, plan))}</figcaption></figure>
         </article>`
 }
 
@@ -554,6 +564,8 @@ h3{font-size:var(--t-l)}
 .inc.later li{color:var(--text-2)}
 .inc.later svg{color:var(--warn)}
 .card .btn{width:100%}
+.more-link{font-size:14px;font-weight:600;text-decoration:none;text-align:center}
+.more-link:hover{text-decoration:underline}
 .shot{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--canvas)}
 .shot img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
 .shot figcaption{padding:8px 10px;font-size:var(--t-s);color:var(--text-2);border-top:1px solid var(--line)}

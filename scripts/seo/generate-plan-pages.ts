@@ -1,0 +1,326 @@
+// ── Plan detail pages ×10: /pricing/<plan>/ ──────────────────────────────────
+//
+//   npx tsx scripts/seo/generate-plan-pages.ts
+//
+// One page per paid plan card on /pricing/ (report, pro, project) in every
+// pricing language, plus their block in public/sitemap.xml. Same chrome, tokens
+// and stylesheet as the pricing page (generate-pricing-pages.ts); the pictures
+// and clips are real captures of the app on the Wukang Mansion IFC
+// (scripts/seo/plan-captures/capture.cjs) and the delivery demo
+// (scripts/seo/proof-captures/capture.cjs). Billing is off: the call to action
+// is the pricing page's one email form, with the plan preselected.
+
+import path from 'path'
+import { mkdirSync, readFileSync, writeFileSync } from 'fs'
+import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
+import { PRICES } from './pricing/pricing-data'
+import { COPY } from './pricing/pricing-i18n'
+import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
+import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
+import { COPY as CHROME, chromeLinks } from './landing-chrome'
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
+const SITE = 'https://www.ifcvieweronline.eu'
+const LANG_NAME: Record<PricingLang, string> = {
+  en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português', it: 'Italiano', ca: 'Català', zh: '中文', ja: '日本語', th: 'ไทย',
+}
+
+export const planPath = (lang: PricingLang, plan: DetailPlan): string => `${pricingPath(lang)}${plan}/`
+
+const jsonEsc = (s: string): string => s.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+
+/** Width and height of a JPEG in public/, read from its SOF marker. */
+export function jpgSize(src: string): { w: number; h: number } {
+  const b = readFileSync(path.join(ROOT, 'public', src))
+  let i = 2
+  while (i < b.length) {
+    const m = b[i + 1], len = b.readUInt16BE(i + 2)
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }
+    i += 2 + len
+  }
+  throw new Error(`no size in ${src}`)
+}
+
+/** A still (jpg + webp) or a clip (webm + poster). */
+export type Media = { still: string } | { clip: string }
+
+const P = '/screens/plans/', R = '/screens/proof/'
+export const HERO: Record<DetailPlan, Media> = {
+  report: { still: `${P}wukang-health.jpg` },
+  pro: { clip: `${P}clip-orbit` },
+  project: { still: `${R}delivery-result-light.jpg` },
+}
+export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {
+  report: [{ still: `${P}wukang-health.jpg` }, { clip: `${P}clip-health` }, { still: `${R}delivery-report.jpg` }],
+  pro: [{ still: `${P}wukang-clash.jpg` }, { clip: `${P}clip-clash` }, { still: `${R}delivery-report.jpg` }, { still: `${P}wukang-3d-light.jpg` }],
+  project: [{ still: `${R}delivery-result-light.jpg` }, { still: `${R}ids-editor.jpg` }, { still: `${R}delivery-result-dark.jpg` }, { still: `${P}wukang-health.jpg` }],
+}
+
+function media(m: Media, alt: string, note: string, eager = false): string {
+  if ('still' in m) {
+    const { w, h } = jpgSize(m.still)
+    return `<picture><source srcset="${m.still.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${m.still}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
+  }
+  const poster = `${m.clip}-poster.jpg`, { w, h } = jpgSize(poster)
+  return `<video class="clip" muted loop playsinline preload="none" width="${w}" height="${h}" poster="${poster}" aria-label="${esc(alt)}" title="${esc(note)}"><source src="${m.clip}.webm" type="video/webm" /></video>`
+}
+
+function vars(lang: PricingLang, plan: DetailPlan): Record<string, string | number> {
+  const d = plan === 'pro' ? PRICES.pro : PRICES.project
+  return {
+    name: COPY[lang].names[plan],
+    p: eur(lang, plan === 'report' ? PRICES.report.single : d.monthly),
+    y: eur(lang, d.perMonthYearly), t: eur(lang, d.yearly),
+    q: eur(lang, PRICES.report.pack5), k: PRICES.report.keptMonths, s: PRICES.project.seats,
+    f: PRICES.founder.customers, d: PRICES.founder.discountPct, m: PRICES.founder.months,
+  }
+}
+const fill = (s: string, v: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? `{${k}}`))
+
+/** Titles stay inside the 60 characters a results page shows (serp-budget.test.ts). */
+export function shortTitle(s: string): string {
+  if (s.length <= 60) return s
+  let t = s.replace(/\s*\|\s*IFC Viewer Online\s*$/, '')
+  if (t.length > 60) { const m = t.split(/\s[—–-]\s|：|:\s/); if (m.length > 1 && m[0].length <= 60) { const rest = m.slice(1).join(' '); t = rest.length <= 60 && rest.length >= 20 ? rest.charAt(0).toUpperCase() + rest.slice(1) : m[0] } }
+  if (t.length > 60) { const cut = t.slice(0, 60); const i = Math.max(cut.lastIndexOf(','), cut.lastIndexOf('，'), cut.lastIndexOf('、')); t = (i > 30 ? cut.slice(0, i) : cut.slice(0, cut.lastIndexOf(' ') > 30 ? cut.lastIndexOf(' ') : 60)).trim() }
+  return t
+}
+
+export function planMeta(lang: PricingLang, plan: DetailPlan): { title: string; description: string } {
+  const v = vars(lang, plan), t = DETAIL_COPY[lang].plans[plan]
+  return { title: shortTitle(fill(t.title, v)), description: fill(t.description, v) }
+}
+
+export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
+  const c = COPY[lang], d = DETAIL_COPY[lang], t = d.plans[plan], v = vars(lang, plan), f = (s: string) => esc(fill(s, v))
+  const url = SITE + planPath(lang, plan)
+  const { title, description } = planMeta(lang, plan)
+  const notify = `${pricingPath(lang)}?plan=${plan}#notify`
+  const home = lang === 'en' ? '/' : `/${lang}/`
+  const links = chromeLinks(lang)
+  const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
+    `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
+  const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': url, url, name: title, description, inLanguage: lang, isPartOf: { '@id': `${SITE}/` } },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: c.meta.title.split(' — ')[0], item: SITE + pricingPath(lang) },
+        { '@type': 'ListItem', position: 2, name: c.names[plan], item: url }] },
+      { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
+        offers: { '@type': 'Offer', price: String(price), priceCurrency: 'EUR', availability: 'https://schema.org/PreOrder', url } },
+      { '@type': 'FAQPage', mainEntity: t.faq.map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: fill(a, v) } })) },
+    ],
+  }
+  const hero = HERO[plan]
+  // Pro's report section shows the delivery report picture: use the report page's caption for it.
+  const altOf = (i: number) => (plan === 'pro' && i === 2 ? d.plans.report.features[2].alt : t.features[i].alt)
+  const features = t.features.map((x, i) => `
+      <section class="feat${i % 2 ? ' flip' : ''}" aria-labelledby="f-${i}">
+        <div class="feat-text">
+          <p class="num">${String(i + 1).padStart(2, '0')}</p>
+          <h2 id="f-${i}">${f(x.h)}</h2>
+          <p class="body">${f(x.body)}</p>
+          <dl class="pair">
+            <div><dt>${esc(d.problemLabel)}</dt><dd>${f(x.problem)}</dd></div>
+            <div class="gain"><dt>${esc(d.savedLabel)}</dt><dd>${f(x.saved)}</dd></div>
+          </dl>
+        </div>
+        <figure class="frame">${media(FEATURE_MEDIA[plan][i], fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
+      </section>`).join('')
+  const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
+
+  return `<!doctype html>
+<html lang="${c.htmlLang}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}" />
+  <meta name="robots" content="index, follow" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="canonical" href="${url}" />
+${alternates}
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="${url}" />
+  <meta property="og:title" content="${esc(title)}" />
+  <meta property="og:description" content="${esc(description)}" />
+  <meta property="og:site_name" content="IFC Viewer Online" />
+  <meta property="og:image" content="${SITE}${'still' in hero ? hero.still : `${hero.clip}-poster.jpg`}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/fonts.css" />
+  <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
+  <style>${PAGE_CSS}${DETAIL_CSS}</style>
+</head>
+<body>
+  <a class="skip" href="#main">${esc(t.h1)}</a>
+  <header class="site">
+    <div class="wrap bar">
+      <a href="${home}" class="brand" hreflang="${lang}">${LOGO}<span>IFC Viewer</span></a>
+      <nav class="links" aria-label="${esc(CHROME[lang].menu)}">
+        ${links.nav.map((n) => n.href === pricingPath(lang) ? `<a href="${n.href}" aria-current="page">${esc(n.label)}</a>` : `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
+      </nav>
+      <div class="acts">
+        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}">${SUN}${MOON}</button>
+        <a href="${home}" class="btn btn-main btn-s" hreflang="${lang}">${esc(c.nav.open)}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="d-hero wrap">
+      <nav class="crumb" aria-label="breadcrumb"><a href="${pricingPath(lang)}" hreflang="${lang}">← ${esc(d.back)}</a></nav>
+      <p class="badge early">${CLOCK}${esc(c.names[plan])} · ${esc(d.early)}</p>
+      <h1>${esc(t.h1)}</h1>
+      <p class="lead">${f(t.lead)}</p>
+      <p class="d-price">${f(t.priceLine)}</p>
+      <div class="d-ctas"><a class="btn btn-main" href="${notify}" hreflang="${lang}">${f(d.ctaBtn)}</a><a class="btn btn-quiet" href="${home}" hreflang="${lang}">${esc(d.ctaFree)}</a></div>
+      <figure class="frame hero-frame">${media(hero, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
+    </section>
+
+    <section class="wrap proof" aria-labelledby="proof-h">
+      <h2 id="proof-h">${esc(d.proofH)}</h2>
+      <ul>${t.proof.map((p) => `<li><strong>${esc(p.n)}</strong><span>${esc(p.label)}</span></li>`).join('')}</ul>
+      <p class="proof-note">${esc(d.proofNote)}</p>
+    </section>
+
+    <div class="wrap feats">${features}
+    </div>
+
+    <section class="sec wrap" aria-labelledby="cmp-h">
+      <h2 id="cmp-h">${esc(d.compareH)}</h2>
+      <div class="tbl"><table class="d-cmp">
+        <thead><tr><th scope="col">${esc(d.colTask)}</th><th scope="col">${esc(d.colHand)}</th><th scope="col">${esc(d.colGeneric)}</th><th scope="col" class="us">${esc(c.names[plan])}</th></tr></thead>
+        <tbody>${t.compare.map((r) => `<tr><th scope="row">${f(r.row)}</th><td>${f(r.hand)}</td><td>${f(r.generic)}</td><td class="us">${f(r.plan)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="faq-h">
+      <h2 id="faq-h">${esc(d.faqH)}</h2>
+      <div class="faq">${t.faq.map((x) => `<details><summary>${f(x.q)}</summary><p>${f(x.a)}</p></details>`).join('')}</div>
+    </section>
+
+    <section class="sec wrap">
+      <div class="d-cta">
+        <h2>${f(d.ctaH)}</h2>
+        <p class="sub">${esc(d.ctaSub)}</p>
+        <div class="d-ctas"><a class="btn btn-main" href="${notify}" hreflang="${lang}">${f(d.ctaBtn)}</a><a class="btn btn-quiet" href="${home}" hreflang="${lang}">${esc(d.ctaFree)}</a></div>
+      </div>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="other-h">
+      <h2 id="other-h">${esc(d.otherH)}</h2>
+      <div class="others">${others}<a class="other" href="${pricingPath(lang)}" hreflang="${lang}"><span>${esc(d.back)}</span><span class="o-out">${esc(c.plans.h2)}</span></a></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <nav aria-label="${esc(LANG_NAME[lang])}" class="langs">${PRICING_LANGS.map((l) => l === lang
+      ? `<span aria-current="page">${LANG_NAME[l]}</span>`
+      : `<a href="${planPath(l, plan)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
+    <p><a href="${home}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(d.back)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
+  </footer>
+  <script>${SCRIPT}</script>
+</body>
+</html>
+`
+}
+
+// Roles only; colour values come from the pricing page's token blocks.
+export const DETAIL_CSS = `
+.d-hero{padding-top:28px}
+.crumb a{font-size:var(--t-s);color:var(--text-2);text-decoration:none}
+.crumb a:hover{color:var(--text)}
+.d-hero .badge{margin-top:22px}
+.d-hero h1{margin-top:12px;max-width:24ch}
+.d-price{margin-top:16px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.d-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.frame img,.frame video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top left;background:var(--canvas)}
+.frame figcaption{padding:10px 14px;font-size:var(--t-s);color:var(--text-2);border-top:1px solid var(--line)}
+.hero-frame{margin-top:36px}
+.proof{padding-top:56px}
+.proof ul{list-style:none;display:grid;gap:1px;margin-top:18px;grid-template-columns:minmax(0,1fr);background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+@media (min-width:720px){.proof ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.proof li{display:flex;flex-direction:column;gap:4px;padding:20px 22px;background:var(--panel)}
+.proof strong{font-size:32px;font-weight:650;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.proof span{font-size:14px;color:var(--text-2)}
+.proof-note{margin-top:10px;font-size:var(--t-s);color:var(--text-3)}
+.feats{display:grid;gap:72px;padding-top:80px}
+.feat{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feat.flip .feat-text{order:2}}
+.num{font-size:var(--t-s);font-weight:600;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.feat h2{margin-top:6px}
+.feat .body{margin-top:12px;color:var(--text-2)}
+.pair{display:grid;gap:12px;margin-top:18px}
+.pair div{padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.pair dt{font-size:var(--t-s);font-weight:600;color:var(--text-3)}
+.pair dd{margin-top:2px;font-size:14px;color:var(--text-2)}
+.pair .gain{border-color:var(--accent-text)}
+.pair .gain dt{color:var(--accent-text)}
+.pair .gain dd{color:var(--text)}
+.tbl{margin-top:20px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.d-cmp{width:100%;min-width:640px;border-collapse:collapse;font-size:14px}
+.d-cmp th,.d-cmp td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.d-cmp tbody tr:last-child th,.d-cmp tbody tr:last-child td{border-bottom:0}
+.d-cmp thead th{font-size:var(--t-s);color:var(--text-2);font-weight:600;background:var(--panel)}
+.d-cmp tbody th{font-weight:600;color:var(--text)}
+.d-cmp td{color:var(--text-2)}
+.d-cmp .us{color:var(--text);box-shadow:inset 2px 0 0 var(--accent-text)}
+.d-cmp thead .us{color:var(--accent-text)}
+.d-cta{padding:32px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+@media (max-width:719px){.d-cta{padding:22px}}
+.others{display:grid;gap:12px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:720px){.others{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.other{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--text)}
+.other:hover{border-color:var(--accent-text)}
+.other span:first-child{font-weight:650}
+.o-out{font-size:14px;color:var(--text-2)}
+`
+
+// Theme switch and clips: play only on screen, never with reduced motion.
+const SCRIPT = `(function(){
+document.getElementById('theme').addEventListener('click',function(){
+  var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+  var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}});
+var still=matchMedia('(prefers-reduced-motion: reduce)');
+var vids=[].slice.call(document.querySelectorAll('video.clip'));
+if(!('IntersectionObserver' in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
+  if(e.isIntersecting&&!still.matches){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{threshold:.35});
+vids.forEach(function(v){io.observe(v)});
+})();`
+
+export function planSitemapBlock(lastmod: string): string {
+  return DETAIL_PLANS.flatMap((plan) => PRICING_LANGS.map((l) => [
+    '  <url>',
+    `    <loc>${SITE}${planPath(l, plan)}</loc>`,
+    `    <lastmod>${lastmod}</lastmod>`,
+    '    <changefreq>monthly</changefreq>',
+    '    <priority>0.7</priority>',
+    ...PRICING_LANGS.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${planPath(a, plan)}" />`),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`,
+    '  </url>',
+  ].join('\n'))).join('\n')
+}
+
+function main(): void {
+  for (const l of PRICING_LANGS) for (const p of DETAIL_PLANS) {
+    const dir = path.join(ROOT, 'public', planPath(l, p))
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, 'index.html'), renderPlanPage(l, p))
+  }
+  const sm = path.join(ROOT, 'public/sitemap.xml')
+  let xml = readFileSync(sm, 'utf-8')
+  const block = `  <!-- plan-detail:start (scripts/seo/generate-plan-pages.ts) -->\n${planSitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- plan-detail:end -->\n`
+  const re = /  <!-- plan-detail:start[\s\S]*?<!-- plan-detail:end -->\r?\n/
+  const after = /(  <!-- pricing:end -->\r?\n)/
+  xml = re.test(xml) ? xml.replace(re, block) : after.test(xml) ? xml.replace(after, `${block}`) : xml.replace('</urlset>', `${block}</urlset>`)
+  writeFileSync(sm, xml)
+  console.log(`plan detail: ${PRICING_LANGS.length * DETAIL_PLANS.length} pages written`)
+}
+
+if (process.argv[1] && /generate-plan-pages\.ts$/.test(process.argv[1])) main()
