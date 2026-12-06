@@ -17,7 +17,7 @@ export const SCENES: SceneId[] = ['clash', 'ids', 'bcf', 'flow']
 export function writeExplainers(): { files: number; bytes: number } {
   mkdirSync(EXPLAINER_DIR, { recursive: true })
   let files = 0, bytes = 0
-  for (const lang of Object.keys(ISO_STRINGS)) {
+  for (const lang of ['en']) { // other languages are inline on the pages; files on request
     for (const id of SCENES) {
       const svg = explainerSvgFile(id, lang)
       writeFileSync(join(EXPLAINER_DIR, lang === 'en' ? `${id}.svg` : `${id}.${lang}.svg`), svg)

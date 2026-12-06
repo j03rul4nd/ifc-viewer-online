@@ -25,8 +25,8 @@ import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
 import { explainerCss, explainerFigure } from '../iso/figure'
 
-/** Isometric explainers (scripts/iso) shown on an offer page, English only until translated. */
-const EXPLAINERS = (o: Offer, l: Lang): string => (o === 'delivery' && l === 'en' ? explainerFigure('flow', l) + explainerFigure('bcf', l) : '')
+/** Isometric explainers (scripts/iso) shown on an offer page. */
+const EXPLAINERS = (o: Offer, l: Lang): string => (o === 'delivery' ? explainerFigure('flow', l) + explainerFigure('bcf', l) : '')
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'

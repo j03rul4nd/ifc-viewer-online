@@ -137,7 +137,6 @@ function clashScene(S: IsoStrings): Scene {
   const layers: Layer[] = [
     { prisms: below, dz: DZ_BELOW, cls: 'l0' },
     { prisms: f2, dz: 0, cls: 'l1' },
-    { prisms: rest.filter((p) => p.el?.cls === 'slab').map((p) => ({ ...p, z0: e1 + 3.27, z1: e1 + 3.47, mat: 's' })), dz: DZ_ABOVE, cls: 'gh l2', topOnly: true },
   ]
   const shadows = (i: number) =>
     i === 0 ? shadow(below.filter((p) => p.mat === 'c' && (p as ScenePrism).el?.cls === 'slab').map((p) => p.pts), e0 - 0.2, VIEW, SCALE, id, 0.35) + shadow(slab2, e0 + 0.05 - (DZ_BELOW), VIEW, SCALE, id, 0.0)
@@ -161,50 +160,51 @@ function clashScene(S: IsoStrings): Scene {
   })
   branchPts.forEach((p) => marks.push(sphere(p, 5)))
 
-  // group bracket over the main-duct clashes
-  const mid = hitPts[Math.floor(hitPts.length / 2)] ?? [0, 0]
   const b = L.b
   const pins: string[] = []
   const deepest = mainHits.reduce((m, h) => Math.max(m, h.mm), 0)
-  // 1 structure (a beam not in clash), 2 the duct, 3 the clash group, 4 section cut
-  const beam = rest.find((p) => p.el?.cls === 'column')
-  if (beam) { const c = centroid(beam); const at = screen([c[0], c[1], beam.z1], VIEW, SCALE); pins.push(pin(1, [at[0] - 70, b.y0 + 30], at)) }
+  const near = (at: Vec2, dx: number, dy: number): Vec2 => [at[0] + dx, at[1] + dy]
+  // 1 structure (the column nearest the viewer), 2 the duct, 3 the clash group, 4 section cut
+  const cols = rest.filter((p) => p.el?.cls === 'column').map((p) => { const c = centroid(p); return screen([c[0], c[1], p.z1], VIEW, SCALE) })
+  const col = cols.sort((u, v) => v[1] - u[1])[0]
+  if (col) pins.push(pin(1, near(col, -34, -36), col))
   {
-    const [x, y] = toWorld(CROP.s1 - 1.0, (DUCT_MAIN.t0 + DUCT_MAIN.t1) / 2)
+    const [x, y] = toWorld(CROP.s1 - 0.6, (DUCT_MAIN.t0 + DUCT_MAIN.t1) / 2)
     const at = screen([x, y, DUCT_MAIN.z1], VIEW, SCALE)
-    pins.push(pin(2, [at[0] + 40, at[1] - 70], at))
+    pins.push(pin(2, near(at, 34, -34), at))
   }
-  pins.push(pin(3, [mid[0] - 30, mid[1] - 90], mid, 'danger'))
+  const mid = hitPts[Math.floor(hitPts.length / 2)] ?? [0, 0]
+  pins.push(pin(3, near(mid, 0, -50), mid, 'danger'))
   {
-    const [x, y] = toWorld(CROP.s0, -8)
-    const at = screen([x, y, e1 + 1.5], VIEW, SCALE)
-    pins.push(pin(4, [at[0] - 50, at[1] + 60], at, 'muted'))
+    const [x, y] = toWorld(CROP.s0, CROP.t0 + 0.6)
+    const at = screen([x, y, e1 - 0.1], VIEW, SCALE)
+    pins.push(pin(4, near(at, -34, 30), at, 'muted'))
   }
 
-  // zoom callout on the deepest clash
-  const zi = mainHits.findIndex((h) => h.mm === deepest)
-  const zp = hitPts[zi] ?? mid
-  const ZR = 92, ZK = 3.2
-  const zc: Vec2 = [b.x1 - ZR + 10, b.y1 - ZR + 30]
-  // dimension: beam soffit to duct top at the crossing
+  // zoom on the clash nearest the viewer, clear of callout 4
+  const zi = hitPts.reduce((best, p, i) => (p[1] > hitPts[best][1] ? i : best), 0)
+  const zp: Vec2 = hitPts[zi] ? [hitPts[zi][0], hitPts[zi][1] + 6] : mid
+  const ZR = 104, ZK = 4.2
+  const zc: Vec2 = [b.x1 - ZR + 6, b.y1 - ZR + 24]
   const hp = mainHits[zi]?.p
   let dim = ''
   if (hp) {
     const [cx, cy] = centroid(hp)
     const [s] = toWing(cx, cy)
-    const [x, y] = toWorld(s, DUCT_MAIN.t0)
+    const [x, y] = toWorld(s + 0.2, DUCT_MAIN.t0)
     const top = screen([x, y, DUCT_MAIN.z1], VIEW, SCALE), soffit = screen([x, y, hp.z0], VIEW, SCALE)
     const map = (p: Vec2): Vec2 => [zc[0] + (p[0] - zp[0]) * ZK, zc[1] + (p[1] - zp[1]) * ZK]
     const A = map(top), B = map(soffit)
-    const xo = A[0] - 34
-    dim = `<g class="dim"><path d="M${f1(A[0] - 6)} ${f1(A[1])}H${f1(xo - 6)}M${f1(B[0] - 6)} ${f1(B[1])}H${f1(xo - 6)}M${f1(xo)} ${f1(A[1])}V${f1(B[1])}M${f1(xo - 4)} ${f1(A[1] + 4)}L${f1(xo + 4)} ${f1(A[1] - 4)}M${f1(xo - 4)} ${f1(B[1] + 4)}L${f1(xo + 4)} ${f1(B[1] - 4)}"/></g>`
+    const xo = A[0] + 34 // inside the lens, right of the crossing
+    const tick = (y: number) => `M${f1(xo - 5)} ${f1(y + 5)}L${f1(xo + 5)} ${f1(y - 5)}`
+    dim = `<g class="dim"><path class="ext" d="M${f1(A[0])} ${f1(A[1])}H${f1(xo + 8)}M${f1(B[0])} ${f1(B[1])}H${f1(xo + 8)}"/><path d="M${f1(xo)} ${f1(A[1])}V${f1(B[1])}${tick(A[1])}${tick(B[1])}"/><text x="${f1(xo + 12)}" y="${f1((A[1] + B[1]) / 2 + 4.5)}">${deepest} mm</text></g>`
   }
-  const zoomPrisms = f2.filter((p) => { const c = centroid(p); const h = hp ? centroid(hp) : c; return p.key === 'duct-main' || Math.hypot(c[0] - h[0], c[1] - h[1]) < 4.5 })
+  const zoomPrisms = f2.filter((p) => { const c = centroid(p); const h = hp ? centroid(hp) : c; return p.key === 'duct-main' || (p.el?.cls !== 'wall' && p.el?.cls !== 'window' && p.el?.cls !== 'door' && Math.hypot(c[0] - h[0], c[1] - h[1]) < 3) })
   const zr = renderPrisms(zoomPrisms, VIEW, SCALE * ZK)
-  const zoomFaces = `<g class="fc" transform="translate(${f1(zc[0] - zp[0] * ZK)} ${f1(zc[1] - zp[1] * ZK)})">${zr.svg}</g>${sphere(zc, 13)}`
-  const zoom = `<g class="zoom"><path class="ld" d="M${f1(zp[0])} ${f1(zp[1])}L${f1(zc[0] - ZR * 0.72)} ${f1(zc[1] - ZR * 0.72)}"/><circle class="zr0" cx="${f1(zp[0])}" cy="${f1(zp[1])}" r="${f1(ZR / ZK)}"/><circle class="zbg" cx="${f1(zc[0])}" cy="${f1(zc[1])}" r="${ZR}"/><g clip-path="url(#${id}-zc)">${zoomFaces}</g><circle class="zr" cx="${f1(zc[0])}" cy="${f1(zc[1])}" r="${ZR}"/>${dim}<g class="tag"><rect x="${f1(zc[0] - 62)}" y="${f1(zc[1] + ZR - 14)}" width="124" height="28" rx="14"/><text x="${f1(zc[0])}" y="${f1(zc[1] + ZR + 5)}">${S.clash.zoom.replace('{mm}', String(deepest))}</text></g></g>`
+  const zoomFaces = `<g class="fc" transform="translate(${f1(zc[0] - zp[0] * ZK)} ${f1(zc[1] - zp[1] * ZK)})">${zr.svg}</g>`
+  const zoom = `<g class="zoom"><path class="ld" d="M${f1(zp[0] + 8)} ${f1(zp[1] + 6)}L${f1(zc[0] - ZR * 0.7)} ${f1(zc[1] - ZR * 0.7)}"/><circle class="zbg" cx="${f1(zc[0])}" cy="${f1(zc[1])}" r="${ZR}"/><g clip-path="url(#${id}-zc)">${zoomFaces}</g><circle class="zr" cx="${f1(zc[0])}" cy="${f1(zc[1])}" r="${ZR}"/>${dim}<text class="zcap" x="${f1(zc[0])}" y="${f1(zc[1] + ZR + 20)}">${S.clash.zoom.replace('{mm}', String(deepest))}</text></g>`
   const pad = 24
-  const x0 = b.x0 - pad - 40, y0 = b.y0 - pad, x1 = b.x1 + pad, y1 = b.y1 + pad + 30
+  const x0 = b.x0 - pad - 40, y0 = b.y0 - pad - 30, x1 = b.x1 + pad, y1 = b.y1 + pad + 40
   return {
     id: 'clash',
     title: S.clash.title,
@@ -269,11 +269,11 @@ function idsScene(S: IsoStrings): Scene {
   const untested = pick((p) => p.el?.cls === 'column' && toWing(...centroid(p).slice(0, 2) as Vec2)[1] > -6)
   const top = (p?: ScenePrism): Vec2 | null => (p ? screen([centroid(p)[0], centroid(p)[1], p.z1], VIEW, SCALE) : null)
   const a1 = top(failed), a2 = top(passed), a3 = top(untested)
-  if (a1) pins.push(pin(1, [a1[0] + 10, b.y0 + 10], a1, 'danger'))
-  if (a2) pins.push(pin(2, [a2[0] - 60, a2[1] + 70], a2, 'ok'))
-  if (a3) pins.push(pin(3, [b.x1 - 10, a3[1] + 120], a3, 'muted'))
+  if (a1) pins.push(pin(1, [a1[0] + 30, a1[1] - 42], a1, 'danger'))
+  if (a2) pins.push(pin(2, [a2[0] - 34, a2[1] + 36], a2, 'ok'))
+  if (a3) pins.push(pin(3, [a3[0] + 34, a3[1] - 36], a3, 'muted'))
   const pad = 30
-  const x0 = b.x0 - pad - 30, y0 = b.y0 - pad, x1 = b.x1 + pad + 30, y1 = b.y1 + pad + 40
+  const x0 = b.x0 - pad - 30, y0 = b.y0 - pad - 40, x1 = b.x1 + pad + 30, y1 = b.y1 + pad + 40
   return {
     id: 'ids',
     title: S.ids.title,
@@ -327,7 +327,7 @@ function bcfScene(S: IsoStrings): Scene {
   const cam = screen(cam3, VIEW, SCALE)
   const tgt = screen(tgt3, VIEW, SCALE)
   const frustum = `<g class="fr"><path class="frf" d="${pathOf(cs)}"/>${cs.map((c) => `<path class="frl" d="M${f1(cam[0])} ${f1(cam[1])}L${f1(c[0])} ${f1(c[1])}"/>`).join('')}<path class="frw" d="${pathOf(cs)}"/><g class="cam" transform="translate(${f1(cam[0])} ${f1(cam[1])})"><rect x="-13" y="-9" width="22" height="18" rx="3"/><path d="M9 -5L17 -9V9L9 5Z"/><circle cx="-2" cy="0" r="4.5" class="lens"/></g>${sphere(tgt, 6.5)}</g>`
-  const pins = [pin(1, [cam[0] - 40, cam[1] - 60], cam, 'accent'), pin(2, [tgt[0] + 70, tgt[1] - 80], tgt, 'danger')]
+  const pins = [pin(1, [cam[0] - 40, cam[1] - 30], cam, 'accent'), pin(2, [tgt[0] + 40, tgt[1] + 36], tgt, 'danger')]
 
   // thumbnail: the snapshot seen from the camera azimuth, cropped around the target
   const camAz = (Math.atan2(-(tgt3[0] - cam3[0]), tgt3[1] - cam3[1]) * 180) / Math.PI

@@ -2,6 +2,8 @@
 // drawing carries numbers and markers, the notes beside it carry the sentences.
 // {n} and {mm} are filled in from the scene's own geometry.
 
+import { ISO_I18N } from './strings-i18n'
+
 export type IsoLang = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
 
 export interface IsoStrings {
@@ -18,7 +20,7 @@ const en: IsoStrings = {
   legend: { structure: 'Structure', duct: 'Ductwork', walls: 'Walls and fit-out', cut: 'Section cut', clash: 'Clash', pass: 'Passed', fail: 'Failed', untested: 'Not tested', context: 'Floors above and below' },
   clash: {
     title: 'Clash detection on a revealed floor',
-    desc: 'Exploded cutaway of floor 2: the floor below and the slab above are lifted apart. A supply duct crosses {n} beams; each crossing is marked with its overlap in millimetres and grouped into one issue.',
+    desc: 'Exploded cutaway of floor 2, lifted off the floor below. A supply duct crosses {n} beams; each crossing is marked with its overlap in millimetres and grouped into one issue.',
     kicker: 'Clash detection',
     group1: 'Duct × beams: {n} clashes, one group',
     group2: 'Branch ducts × walls: {n}',
@@ -67,7 +69,7 @@ const en: IsoStrings = {
   },
 }
 
-export const ISO_STRINGS: Record<IsoLang, IsoStrings> = { en } as Record<IsoLang, IsoStrings>
+export const ISO_STRINGS: Record<IsoLang, IsoStrings> = { en, ...ISO_I18N }
 
 export function isoStrings(lang: string): IsoStrings {
   return ISO_STRINGS[lang as IsoLang] ?? en
