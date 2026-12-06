@@ -35,6 +35,9 @@ import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook } from './geo
 import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
+import { naturalGroundColor, natureLines } from './natural-ground'
+import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
+import { isMontane } from './feature-variation'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { loadTileJson } from './basemap/tilejson'
 import type { Provenance, ProviderRef } from './elevation/types'
@@ -375,6 +378,20 @@ function assemblePatch(
   })
   detailLayer.attach(material)
   detailLayer.setSource(vector)
+  // Open ground the map left empty, drawn as meadow/turf/rock/snow by altitude
+  // and slope instead of the near-white that reads as snow (natural-ground.ts).
+  const natureUniforms = createNatureUniforms(1 / metresToNormalized)
+  // The drape mixes a hillshade raster into the style's paint, so empty land
+  // is the background colour times a shade: match it loosely (see the shader).
+  natureUniforms.uNatureLoose.value = 0.02
+  setNatureStyle(natureUniforms, vector?.styleId)
+  setNatureMontane(natureUniforms, isMontane(anchorLat, anchorElevation))
+  attachNature(material, natureUniforms, natureOffset(centre.nx, centre.ny))
+  const natureLinesHere = natureLines(anchorLat)
+  const natureColors = new Float32Array(pos.count * 3)
+  const natureAttr = new THREE.BufferAttribute(natureColors, 3)
+  geometry.setAttribute('aNature', natureAttr)
+  const natureTone = new THREE.Color()
   /**
    * Built on first use: allocating its attribute costs ~2.4 MB on a 385² patch,
    * which is not worth paying for every user who never turns detail up.
@@ -516,6 +533,16 @@ function assemblePatch(
       nrm.setXYZ(idx, effectiveNormals[o], effectiveNormals[o + 1], effectiveNormals[o + 2])
     }
     nrm.needsUpdate = true
+    for (let idx = 0; idx < verts * verts; idx++) {
+      const nz = effectiveNormals[idx * 3 + 2]
+      const slopeDeg = (Math.acos(Math.min(1, Math.max(0, nz))) * 180) / Math.PI
+      const c = naturalGroundColor(effective[idx], slopeDeg, natureLinesHere)
+      natureTone.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace)
+      natureColors[idx * 3] = natureTone.r
+      natureColors[idx * 3 + 1] = natureTone.g
+      natureColors[idx * 3 + 2] = natureTone.b
+    }
+    natureAttr.needsUpdate = true
     geometry.computeBoundingSphere()
   }
 
@@ -798,6 +825,7 @@ function assemblePatch(
       applyDrape(result.imagery)
       // The squares are the old map until this moment; from here, the new one.
       detailLayer.setSource(nextVector)
+      setNatureStyle(natureUniforms, nextVector?.styleId)
       log.debug(`redraped with "${provider?.id ?? 'none'}"`)
     },
 
