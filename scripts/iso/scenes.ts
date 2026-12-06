@@ -86,7 +86,7 @@ export function defs(id: string): string {
 
 /** Numbered pin with a leader to an anchor (screen coordinates). */
 export function pin(n: number | string, at: Vec2, to: Vec2, tone = 'accent'): string {
-  return `<g class="pin ${tone}"><path class="ld" d="M${f1(to[0])} ${f1(to[1])}L${f1(at[0])} ${f1(at[1])}"/><circle class="dot" cx="${f1(to[0])}" cy="${f1(to[1])}" r="3.5"/><circle class="bub" cx="${f1(at[0])}" cy="${f1(at[1])}" r="15"/><text x="${f1(at[0])}" y="${f1(at[1] + 5.5)}">${n}</text></g>`
+  return `<g class="pin ${tone} n${n}"><path class="ld" d="M${f1(to[0])} ${f1(to[1])}L${f1(at[0])} ${f1(at[1])}"/><circle class="dot" cx="${f1(to[0])}" cy="${f1(to[1])}" r="3.5"/><circle class="bub" cx="${f1(at[0])}" cy="${f1(at[1])}" r="15"/><text x="${f1(at[0])}" y="${f1(at[1] + 5.5)}">${n}</text></g>`
 }
 
 /** Clash sphere: flat disc, darker rim, a lit cap. Reads as a ball without a gradient. */

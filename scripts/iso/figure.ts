@@ -5,6 +5,58 @@
 import { f1 } from './iso-render'
 import { drawingCss, MATERIALS, NEUTRAL, standaloneTokens, tones } from './palette'
 import { buildScene, type Drawing, type Scene, type SceneId } from './scenes'
+import { PLAYER_JS } from './player'
+
+// ── Motion ───────────────────────────────────────────────────────────────────
+// A short story per figure (about 8 s, then it holds on the end state): the
+// geometry settles, the problem appears, the callouts arrive one by one with
+// their note lit in sync, then the verdict (chips, checks, dimensions). Only
+// opacity and the individual translate / scale properties are animated, never
+// `transform` (that would override the SVG transform attributes). Everything
+// sits behind prefers-reduced-motion: no-preference and `.isx-on` (set by the
+// player when the figure is on screen), so the static render IS the end state.
+const PIN_T = (n: number) => 2.6 + n * 0.7
+const MOTION_CSS = [
+  '.isx-fig{position:relative}',
+  '.isx-ctl{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:1}',
+  '.isx-ctl button{width:30px;height:30px;border-radius:50%;border:1px solid var(--lc-line);background:var(--lc-panel);color:var(--lc-text);font:600 13px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}',
+  '.isx-ctl button:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}',
+  '.isx-ctl [aria-pressed="true"] .ip,.isx-ctl [aria-pressed="false"] .ir{display:none}',
+  '@media (prefers-reduced-motion:reduce){.isx-ctl{display:none}}',
+  '@media (prefers-reduced-motion:no-preference){',
+  '.isx-on .isx .fc{animation:isx-rise .9s cubic-bezier(.2,.7,.2,1) both}',
+  '.isx-on .isx .l1{animation-delay:.45s}.isx-on .isx .l2{animation-delay:.9s}.isx-on .isx .v1{animation-delay:.6s}.isx-on .isx .v2{animation-delay:1.2s}.isx-on .isx .v3{animation-delay:1.8s}',
+  '.isx-on .isx .fr{animation:isx-pop .6s ease-out both;animation-delay:2s}.isx-on .isx .f2{animation-delay:2.8s}.isx-on .isx .f3{animation-delay:3.6s}',
+  '.isx-on .isx .marks,.isx-on .isx .cl{animation:isx-pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:2.1s}',
+  '.isx-on .isx .marks .cl{animation:none}',
+  ...[1, 2, 3, 4, 5].map((n) => `.isx-on .isx .pin.n${n}{animation:isx-pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:${PIN_T(n)}s}`),
+  '.isx-on .isx .pin:not([class*=" n"]){animation:isx-pop .45s both;animation-delay:5.6s}',
+  '.isx-on .isx .zoom,.isx-on .isx .dim,.isx-on .isx .tolh,.isx-on .isx .chip,.isx-on .isx .chk,.isx-on .isx .arw{animation:isx-pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:6.2s}',
+  '.isx-on .isx .marks .arw,.isx-on .isx .marks .chk{animation:none}',
+  ...[1, 2, 3, 4, 5].map((n) => `.isx-on .isx-notes li:nth-child(${n}){animation:isx-note .5s ease-out both;animation-delay:${PIN_T(n)}s}`),
+  '.isx-on .isx-card,.isx-on .isx-legend{animation:isx-note .6s both;animation-delay:6.6s}',
+  ...[1, 2, 3, 4].map((n) => `.isx-on .isx-flow li:nth-child(${n}){animation:isx-rise .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:${(n - 1) * 1.7}s}`),
+  '.isx-on .isx-flow li .isx-mini .pin,.isx-on .isx-flow li .isx-mini .chip,.isx-on .isx-flow li .isx-mini .chk,.isx-on .isx-flow li .isx-mini .cl{animation-delay:inherit}',
+  '.isx-paused,.isx-paused *{animation-play-state:paused!important}',
+  '}',
+  '@keyframes isx-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}',
+  '@keyframes isx-pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}',
+  '@keyframes isx-note{from{opacity:.25}to{opacity:1}}',
+  '.isx .pin,.isx .chip,.isx .chk,.isx .cl,.isx .marks,.isx .fr,.isx .zoom,.isx .dim{transform-box:fill-box;transform-origin:center}',
+].join('')
+
+const CTL: Record<string, [string, string, string]> = {
+  en: ['Replay', 'Pause', 'Play'], es: ['Repetir', 'Pausa', 'Reproducir'], de: ['Wiederholen', 'Pause', 'Abspielen'], fr: ['Rejouer', 'Pause', 'Lecture'],
+  pt: ['Repetir', 'Pausa', 'Reproduzir'], it: ['Ripeti', 'Pausa', 'Riproduci'], ca: ['Repeteix', 'Pausa', 'Reprodueix'], zh: ['重播', '暂停', '播放'], ja: ['もう一度', '一時停止', '再生'], th: ['เล่นซ้ำ', 'หยุดชั่วคราว', 'เล่น'],
+}
+
+function controls(lang: string): string {
+  const [rp, pa, pl] = CTL[lang] ?? CTL.en
+  return `<div class="isx-ctl"><button type="button" data-isx-act="toggle" aria-pressed="false" aria-label="${pa}" data-pause="${pa}" data-play="${pl}"><span class="ip" aria-hidden="true">❚❚</span><span class="ir" aria-hidden="true">▶</span></button><button type="button" data-isx-act="replay" aria-label="${rp}"><span aria-hidden="true">↻</span></button></div>`
+}
+
+/** Inline player script; include once per static page (explainerCss() pages). */
+export const explainerScript = (): string => `<script>${PLAYER_JS}</script>`
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -32,9 +84,6 @@ const MARKS_CSS = [
   '.isx .chip rect{fill:var(--x-panel);stroke:var(--x-text2);stroke-width:1.2}.isx .chip text{fill:var(--x-text);font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}.isx .chip.ok rect{stroke:var(--x-ok)}.isx .chip.danger rect{stroke:var(--x-danger)}.isx .chip.accent rect{stroke:var(--x-accent)}.isx .chip.warn rect{stroke:var(--x-warn)}',
   '.isx .chk{fill:var(--x-ok)}.isx .chk path{fill:none;stroke:var(--x-canvas);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}',
   '.isx text.st{fill:var(--x-text);font:600 15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}.isx text.sb{fill:var(--x-text2);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}.isx text.sk{fill:var(--x-accent);font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase}',
-  // motion: the exploded floors settle into place as the figure scrolls in
-  '@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.isx .lift{animation:isx-lift linear both;animation-timeline:view();animation-range:entry 10% cover 45%}.isx .marks,.isx .pin,.isx .zoom,.isx .fr{animation:isx-in linear both;animation-timeline:view();animation-range:cover 30% cover 50%}}}',
-  '@keyframes isx-lift{from{translate:0 var(--y);opacity:.2}to{translate:0 0;opacity:1}}@keyframes isx-in{from{opacity:0}to{opacity:1}}',
 ].join('')
 
 /** Layout of the HTML figure; colours from the landing tokens with fallbacks. */
@@ -75,7 +124,7 @@ const FIGURE_CSS = [
 ].join('')
 
 export function explainerCss(): string {
-  return drawingCss() + MARKS_CSS + FIGURE_CSS
+  return drawingCss() + MARKS_CSS + FIGURE_CSS + MOTION_CSS
 }
 
 /** Tiny isometric cube in a material's three tones (legend swatch). */
@@ -103,7 +152,8 @@ export function explainerFigure(id: SceneId, lang = 'en'): string {
   const key = `${id}/${lang}`
   const hit = figCache.get(key)
   if (hit) return hit
-  const out = figureOf(id, lang)
+  // the player script is guarded (window.__isx): several figures on a page bind once
+  const out = figureOf(id, lang) + explainerScript()
   figCache.set(key, out)
   return out
 }
@@ -118,9 +168,9 @@ function figureOf(id: SceneId, lang: string): string {
       const bar = c ? `<div class="isx-bar" aria-hidden="true"><i style="width:${f1((c.pass / tot) * 100)}%;background:var(--lc-ok)"></i><i style="width:${f1((c.fail / tot) * 100)}%;background:var(--lc-danger)"></i></div>` : ''
       return `<li><div class="isx-mini">${svgEl(st.drawing, `${fid}-${i}`, st.title, st.body)}</div>${bar}<h4>${esc(st.title)}</h4><p>${esc(st.body)}</p></li>`
     }).join('')
-    return `<figure class="isx-fig isx-fig-flow" aria-label="${esc(s.title)}"><div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : s.cols === 4 ? ' isx-flow4' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
+    return `<figure class="isx-fig isx-fig-flow" data-isx aria-label="${esc(s.title)}">${controls(lang)}<div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : s.cols === 4 ? ' isx-flow4' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
   }
-  return `<figure class="isx-fig isx-fig-${id}"><div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}</div>${sideHtml(s)}</div></figure>`
+  return `<figure class="isx-fig isx-fig-${id}" data-isx>${controls(lang)}<div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}</div>${sideHtml(s)}</div></figure>`
 }
 
 // ── Blog fragment ────────────────────────────────────────────────────────────
@@ -159,7 +209,7 @@ function wrap(text: string, max: number): string[] {
 /** One self-contained SVG (drawing + notes column). Theme follows prefers-color-scheme. */
 export function explainerSvgFile(id: SceneId, lang = 'en'): string {
   const s = buildScene(id, lang)
-  const css = explainerCss().replace(FIGURE_CSS, '')
+  const css = explainerCss().replace(FIGURE_CSS, '').replace(MOTION_CSS, '')
   const bg = `${standaloneTokens()}.bgp{fill:var(--lc-panel)}.bgc{fill:var(--lc-canvas)}`
   const fid = `isxf-${id}`
   if (s.steps) {

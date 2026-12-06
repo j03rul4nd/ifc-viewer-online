@@ -73,7 +73,7 @@ function frustum(cam3: Vec3, tgt3: Vec3, view: View, scale: number, n: number | 
   const corner = (sx: number, sy: number): Vec3 => [tgt3[0] + right[0] * sx + up[0] * sy, tgt3[1] + right[1] * sx + up[1] * sy, tgt3[2] + right[2] * sx + up[2] * sy]
   const cs = [corner(-w, h), corner(w, h), corner(w, -h), corner(-w, -h)].map((c) => screen(c, view, scale))
   const cam = screen(cam3, view, scale), tgt = screen(tgt3, view, scale)
-  const svg = `<g class="fr"><path class="frf" d="${pathOf(cs)}"/>${cs.map((c) => `<path class="frl" d="M${f1(cam[0])} ${f1(cam[1])}L${f1(c[0])} ${f1(c[1])}"/>`).join('')}<path class="frw" d="${pathOf(cs)}"/><g class="cam" transform="translate(${f1(cam[0])} ${f1(cam[1])})"><rect x="-13" y="-9" width="22" height="18" rx="3"/><path d="M9 -5L17 -9V9L9 5Z"/><circle cx="-2" cy="0" r="4.5" class="lens"/></g></g>`
+  const svg = `<g class="fr f${n}"><path class="frf" d="${pathOf(cs)}"/>${cs.map((c) => `<path class="frl" d="M${f1(cam[0])} ${f1(cam[1])}L${f1(c[0])} ${f1(c[1])}"/>`).join('')}<path class="frw" d="${pathOf(cs)}"/><g class="cam" transform="translate(${f1(cam[0])} ${f1(cam[1])})"><rect x="-13" y="-9" width="22" height="18" rx="3"/><path d="M9 -5L17 -9V9L9 5Z"/><circle cx="-2" cy="0" r="4.5" class="lens"/></g></g>`
   void n
   return { svg, cam, tgt }
 }

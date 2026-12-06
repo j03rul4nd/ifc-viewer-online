@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { clipPrism, project, renderPrisms, type Prism } from './iso-render'
 import { overlap } from './geometry'
 import { buildScene, type SceneId } from './scenes'
-import { explainerFigure, explainerFragment, explainerSvgFile } from './figure'
+import { explainerCss, explainerFigure, explainerFragment, explainerSvgFile } from './figure'
 import { VARIANTS } from './variants'
 import { BLOG_SCENES } from './build-explainers'
 import { ISO_STRINGS } from './strings'
@@ -96,4 +96,33 @@ describe('explainers in the blog', () => {
     const scenes = used.map((u) => u.scene)
     expect(new Set(scenes).size).toBe(scenes.length)
   })
+})
+
+describe('motion', () => {
+  const css = explainerCss()
+  const open = '@media (prefers-reduced-motion:no-preference){'
+  it('animates only behind prefers-reduced-motion: no-preference', () => {
+    const a = css.indexOf(open), b = css.indexOf('}@keyframes isx-rise', a)
+    expect(a).toBeGreaterThan(0)
+    const outside = css.slice(0, a) + css.slice(b + 1)
+    expect(outside).not.toMatch(/animation\s*:/)
+    expect(css).toContain('@media (prefers-reduced-motion:reduce){.isx-ctl{display:none}}')
+  })
+  it('animates opacity, translate and scale only, never transform', () => {
+    const frames = css.match(/@keyframes [^{]+\{(?:[^{}]*\{[^}]*\})+\}/g) ?? []
+    expect(frames.length).toBeGreaterThanOrEqual(3)
+    for (const f of frames) expect(f).not.toMatch(/transform\s*:/)
+  })
+  for (const id of ['clash', 'ids', 'bcf', 'flow', ...VARIANTS] as SceneId[]) {
+    it(`${id}: the static render is the end state, with keyboard controls`, () => {
+      const s = buildScene(id)
+      const fig = explainerFigure(id).replace(/<script>[\s\S]*?<\/script>/g, '')
+      // the drawing markup is untouched: motion lives in CSS keyed on .isx-on
+      for (const d of s.steps ? s.steps.map((x) => x.drawing) : [s.drawing]) expect(fig).toContain(d.body)
+      expect(fig).not.toContain('isx-on')
+      expect(fig).toMatch(/<button type="button" data-isx-act="replay" aria-label="Replay">/)
+      expect(fig).toMatch(/data-isx-act="toggle" aria-pressed="false" aria-label="Pause"/)
+      expect(explainerSvgFile(id)).not.toMatch(/isx-rise|<script/)
+    })
+  }
 })
