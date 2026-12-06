@@ -6,16 +6,18 @@ import { f1 } from './iso-render'
 import { drawingCss, MATERIALS, NEUTRAL, standaloneTokens, tones } from './palette'
 import { buildScene, type Drawing, type Scene, type SceneId } from './scenes'
 import { PLAYER_JS } from './player'
+import { storyCss, unrole } from './stories'
 
 // ── Motion ───────────────────────────────────────────────────────────────────
-// A short story per figure (about 8 s, then it holds on the end state): the
-// geometry settles, the problem appears, the callouts arrive one by one with
-// their note lit in sync, then the verdict (chips, checks, dimensions). Only
-// opacity and the individual translate / scale properties are animated, never
-// `transform` (that would override the SVG transform attributes). Everything
-// sits behind prefers-reduced-motion: no-preference and `.isx-on` (set by the
-// player when the figure is on screen), so the static render IS the end state.
-const PIN_T = (n: number) => 2.6 + n * 0.7
+// Every scene tells its own short story (Scene.story, see stories.ts): 6-10 s,
+// then it holds on the end state, with the note or step being told lit in sync.
+// Only opacity, the individual translate / scale properties, stroke-dashoffset
+// and one integer counter are animated, never `transform` (that would override
+// the SVG transform attributes). Everything sits behind prefers-reduced-motion:
+// no-preference and `.isx-on` (set by the player when the figure is on screen),
+// so the static render IS the end state. This sheet holds the shared keyframes;
+// each figure carries its own timeline in a small <style>.
+const E = 'cubic-bezier(.2,.7,.2,1)'
 const MOTION_CSS = [
   '.isx-fig{position:relative}',
   '.isx-ctl{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:1}',
@@ -23,27 +25,32 @@ const MOTION_CSS = [
   '.isx-ctl button:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}',
   '.isx-ctl [aria-pressed="true"] .ip,.isx-ctl [aria-pressed="false"] .ir{display:none}',
   '@media (prefers-reduced-motion:reduce){.isx-ctl{display:none}}',
-  '@media (prefers-reduced-motion:no-preference){',
-  '.isx-on .isx .fc{animation:isx-rise .9s cubic-bezier(.2,.7,.2,1) both}',
-  '.isx-on .isx .l1{animation-delay:.45s}.isx-on .isx .l2{animation-delay:.9s}.isx-on .isx .v1{animation-delay:.6s}.isx-on .isx .v2{animation-delay:1.2s}.isx-on .isx .v3{animation-delay:1.8s}',
-  '.isx-on .isx .fr{animation:isx-pop .6s ease-out both;animation-delay:2s}.isx-on .isx .f2{animation-delay:2.8s}.isx-on .isx .f3{animation-delay:3.6s}',
-  '.isx-on .isx .marks,.isx-on .isx .cl{animation:isx-pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:2.1s}',
-  '.isx-on .isx .marks .cl{animation:none}',
-  ...[1, 2, 3, 4, 5].map((n) => `.isx-on .isx .pin.n${n}{animation:isx-pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:${PIN_T(n)}s}`),
-  '.isx-on .isx .pin:not([class*=" n"]){animation:isx-pop .45s both;animation-delay:5.6s}',
-  '.isx-on .isx .zoom,.isx-on .isx .dim,.isx-on .isx .tolh,.isx-on .isx .chip,.isx-on .isx .chk,.isx-on .isx .arw{animation:isx-pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:6.2s}',
-  '.isx-on .isx .marks .arw,.isx-on .isx .marks .chk{animation:none}',
-  ...[1, 2, 3, 4, 5].map((n) => `.isx-on .isx-notes li:nth-child(${n}){animation:isx-note .5s ease-out both;animation-delay:${PIN_T(n)}s}`),
-  '.isx-on .isx-card,.isx-on .isx-legend{animation:isx-note .6s both;animation-delay:6.6s}',
-  ...[1, 2, 3, 4].map((n) => `.isx-on .isx-flow li:nth-child(${n}){animation:isx-rise .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:${(n - 1) * 1.7}s}`),
-  '.isx-on .isx-flow li .isx-mini .pin,.isx-on .isx-flow li .isx-mini .chip,.isx-on .isx-flow li .isx-mini .chk,.isx-on .isx-flow li .isx-mini .cl{animation-delay:inherit}',
-  '.isx-paused,.isx-paused *{animation-play-state:paused!important}',
-  '}',
-  '@keyframes isx-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}',
-  '@keyframes isx-pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}',
-  '@keyframes isx-note{from{opacity:.25}to{opacity:1}}',
-  '.isx .pin,.isx .chip,.isx .chk,.isx .cl,.isx .marks,.isx .fr,.isx .zoom,.isx .dim{transform-box:fill-box;transform-origin:center}',
+  // marks that only exist while a story plays, and the "being told" highlight
+  '.isx .r-ghost>*{opacity:0}.isx .r-fl{fill:none;stroke:var(--x-danger);stroke-width:2}.isx .r-snap{fill:var(--x-accent);fill-opacity:.14;stroke:var(--x-accent);stroke-width:2}',
+  '.isx-notes li,.isx-flow li,.isx-card code{position:relative;isolation:isolate}',
+  '.isx-notes li::after,.isx-flow li::after,.isx-card code::after{content:"";position:absolute;inset:-4px -8px;border-radius:8px;background:var(--lc-accent);opacity:0;z-index:-1;pointer-events:none}',
+  '.isx-flow li::after{inset:-6px}',
+  '.isx-bar i{transform-origin:left}.isx-legend b{font-variant-numeric:tabular-nums}',
+  '.isx .pin,.isx .chip,.isx .chk,.isx .cl,.isx .marks,.isx .fr,.isx .zoom,.isx .dim,.isx .cam,.isx .r-fl{transform-box:fill-box;transform-origin:center}',
+  '@property --isx-n{syntax:"<integer>";inherits:false;initial-value:0}',
+  '.isx-paused,.isx-paused *,.isx-paused *::after{animation-play-state:paused!important}',
+  '@keyframes isx-in{from{opacity:0}}',
+  '@keyframes isx-rise{from{opacity:0;translate:0 14px}}',
+  '@keyframes isx-pop{from{opacity:0;scale:.6}}',
+  '@keyframes isx-note{from{opacity:.3}}',
+  '@keyframes isx-side{from{opacity:0;translate:24px 0}}',
+  '@keyframes isx-lit{0%,100%{opacity:0}25%,70%{opacity:.13}}',
+  '@keyframes isx-pulse{0%,100%{opacity:1}35%{opacity:.3}}',
+  '@keyframes isx-slide{from{translate:var(--dx,0) var(--dy,0);opacity:var(--o0,0)}}',
+  '@keyframes isx-sep{from{translate:0 var(--y)}}',
+  '@keyframes isx-draw{from{stroke-dasharray:400;stroke-dashoffset:400}to{stroke-dasharray:400;stroke-dashoffset:0}}',
+  '@keyframes isx-grow{from{scale:0 1}}',
+  '@keyframes isx-feed{0%{opacity:1;translate:0 0}45%{opacity:0;translate:var(--dx) var(--dy)}46%{opacity:0;translate:0 0}100%{opacity:1;translate:0 0}}',
+  '@keyframes isx-ring{0%{opacity:.9;scale:.5}100%{opacity:0;scale:2.6}}',
+  '@keyframes isx-flick{0%,100%{opacity:0}25%,70%{opacity:1}}',
+  '@keyframes isx-gone{from{opacity:1}to{opacity:0;scale:.6}}',
 ].join('')
+void E
 
 const CTL: Record<string, [string, string, string]> = {
   en: ['Replay', 'Pause', 'Play'], es: ['Repetir', 'Pausa', 'Reproducir'], de: ['Wiederholen', 'Pause', 'Abspielen'], fr: ['Rejouer', 'Pause', 'Lecture'],
@@ -119,6 +126,8 @@ const FIGURE_CSS = [
   '.isx-flow2{grid-template-columns:repeat(2,minmax(0,1fr))}.isx-flowfoot{padding:0 20px 16px}.isx-flowfoot .isx-legend{border-top:0;padding-top:0}',
   '@media (max-width:520px){.isx-flow.isx-flow4{grid-template-columns:1fr 1fr;gap:14px 10px}.isx-flow4 h4{font-size:13.5px}.isx-flow4 p{font-size:12.5px}}',
   '.isx-chk{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lc-text-2)}',
+  // stack the drawing above the notes when the figure itself is narrow (blog column, sidebars), whatever the viewport
+  '.isx-fig{container-type:inline-size}@container (max-width:900px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}}',
   '@media (max-width:860px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}.isx-flow,.isx-flow2{grid-template-columns:1fr 1fr}.isx-flow li+li::before{display:none}}',
   '@media (max-width:520px){.isx-flow,.isx-flow2{grid-template-columns:1fr;gap:18px}.isx-stage{padding:6px}.isx-side{padding:16px}}',
 ].join('')
@@ -138,8 +147,11 @@ function svgEl(d: Drawing, id: string, title: string, desc: string, cls = 'isx-s
   return `<svg class="${cls}" viewBox="${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}" role="img" aria-labelledby="${id}-t ${id}-d"><title id="${id}-t">${esc(title)}</title><desc id="${id}-d">${esc(desc)}</desc><defs>${d.defs}</defs><g class="isx">${d.body}</g></svg>`
 }
 
+/** A leading ✓ / ✗ of a property row in its own span, so the story can reveal it. */
+const mark = (l: string) => l.replace(/^([✓✗])/, '<span class="isx-mk">$1</span>')
+
 function sideHtml(s: Scene): string {
-  const cards = s.cards.map((c) => `<div class="isx-card"><div class="isx-ct"><span>${c.n ? `#${c.n} ` : ''}${esc(c.title)}</span>${c.status ? `<span class="isx-st ${c.status.tone}">${esc(c.status.label)}</span>` : ''}</div>${c.lines.map((l) => (c.kind === 'rule' ? `<code>${esc(l)}</code>` : `<span class="isx-d">${esc(l)}</span>`)).join('')}${c.thumb ?? ''}</div>`).join('')
+  const cards = s.cards.map((c) => `<div class="isx-card"><div class="isx-ct"><span>${c.n ? `#${c.n} ` : ''}${esc(c.title)}</span>${c.status ? `<span class="isx-st ${c.status.tone}">${esc(c.status.label)}</span>` : ''}</div>${c.lines.map((l) => (c.kind === 'rule' ? `<code>${mark(esc(l))}</code>` : `<span class="isx-d">${esc(l)}</span>`)).join('')}${c.thumb ?? ''}</div>`).join('')
   const notes = `<ol class="isx-notes">${s.notes.map((n) => `<li><span class="isx-n ${n.tone ?? ''}${n.n ? '' : ' blank'}">${n.n ?? ''}</span><span>${esc(n.text)}</span></li>`).join('')}</ol>`
   const legend = `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>`
   return `<div class="isx-side"><div><p class="isx-k">${esc(s.kicker)}</p><p class="isx-t">${esc(s.title)}</p></div>${cards}${notes}${legend}</div>`
@@ -158,6 +170,8 @@ export function explainerFigure(id: SceneId, lang = 'en'): string {
   return out
 }
 
+const story = (s: Scene) => (s.story ? `<style>${storyCss(s.id, s.story)}</style>` : '')
+
 function figureOf(id: SceneId, lang: string): string {
   const s = buildScene(id, lang)
   const fid = `isx-${id}-${lang}`
@@ -168,9 +182,9 @@ function figureOf(id: SceneId, lang: string): string {
       const bar = c ? `<div class="isx-bar" aria-hidden="true"><i style="width:${f1((c.pass / tot) * 100)}%;background:var(--lc-ok)"></i><i style="width:${f1((c.fail / tot) * 100)}%;background:var(--lc-danger)"></i></div>` : ''
       return `<li><div class="isx-mini">${svgEl(st.drawing, `${fid}-${i}`, st.title, st.body)}</div>${bar}<h4>${esc(st.title)}</h4><p>${esc(st.body)}</p></li>`
     }).join('')
-    return `<figure class="isx-fig isx-fig-flow" data-isx aria-label="${esc(s.title)}">${controls(lang)}<div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : s.cols === 4 ? ' isx-flow4' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
+    return `<figure class="isx-fig isx-fig-flow isx-s-${id}" data-isx aria-label="${esc(s.title)}">${story(s)}${controls(lang)}<div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : s.cols === 4 ? ' isx-flow4' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
   }
-  return `<figure class="isx-fig isx-fig-${id}" data-isx>${controls(lang)}<div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}</div>${sideHtml(s)}</div></figure>`
+  return `<figure class="isx-fig isx-fig-${id} isx-s-${id}" data-isx>${story(s)}${controls(lang)}<div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}</div>${sideHtml(s)}</div></figure>`
 }
 
 // ── Blog fragment ────────────────────────────────────────────────────────────
@@ -220,7 +234,7 @@ export function explainerSvgFile(id: SceneId, lang = 'en'): string {
       const x = pad + i * (W + gap)
       const lines = wrap(st.body, 40)
       const arrow = i ? `<path class="ld" d="M${x - gap + 8} ${pad + 100}l8 8-8 8"/>` : ''
-      return `${arrow}<g transform="translate(${x} ${pad + 44})"><rect class="bgc" width="${W}" height="${f1(h)}" rx="8"/><g transform="scale(${Math.round(k * 1000) / 1000}) translate(${f1(-vx)} ${f1(-vy)})">${st.drawing.body}</g><text class="st" y="${f1(h + 28)}">${i + 1}. ${esc(st.title)}</text>${lines.map((l, j) => `<text class="sb" y="${f1(h + 50 + j * 18)}">${esc(l)}</text>`).join('')}</g>`
+      return `${arrow}<g transform="translate(${x} ${pad + 44})"><rect class="bgc" width="${W}" height="${f1(h)}" rx="8"/><g transform="scale(${Math.round(k * 1000) / 1000}) translate(${f1(-vx)} ${f1(-vy)})">${unrole(st.drawing.body)}</g><text class="st" y="${f1(h + 28)}">${i + 1}. ${esc(st.title)}</text>${lines.map((l, j) => `<text class="sb" y="${f1(h + 50 + j * 18)}">${esc(l)}</text>`).join('')}</g>`
     })
     const H = 44 + Math.max(...s.steps.map((st) => (st.drawing.viewBox[3] * W) / st.drawing.viewBox[2])) + 130 + pad
     const Wt = pad * 2 + W * s.steps.length + gap * (s.steps.length - 1)
@@ -238,7 +252,7 @@ export function explainerSvgFile(id: SceneId, lang = 'en'): string {
   y += 12
   s.legend.forEach((l) => { lines.push(`<g transform="translate(${f1(vx + vw + 28)} ${f1(vy + y - 12)})"><path class="${l.mat === 'k' ? 'k' : l.mat + '0'}" d="M0 0h14v14H0z"/></g><text class="sb" x="${f1(vx + vw + 50)}" y="${f1(vy + y)}">${esc(l.label)}${l.count !== undefined ? ` · ${l.count}` : ''}</text>`); y += 22 })
   const H = Math.max(vh, y + 20)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(vx)} ${f1(vy)} ${f1(vw + SIDE)} ${f1(H)}" role="img" aria-labelledby="${fid}-t ${fid}-d"><title id="${fid}-t">${esc(s.title)}</title><desc id="${fid}-d">${esc(s.desc)}</desc><style>${css}${bg}</style><defs>${s.drawing.defs}</defs><rect class="bgc" x="${f1(vx)}" y="${f1(vy)}" width="${f1(vw)}" height="${f1(H)}"/><rect class="bgp" x="${f1(vx + vw)}" y="${f1(vy)}" width="${SIDE}" height="${f1(H)}"/><g class="isx">${s.drawing.body}${lines.join('')}</g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f1(vx)} ${f1(vy)} ${f1(vw + SIDE)} ${f1(H)}" role="img" aria-labelledby="${fid}-t ${fid}-d"><title id="${fid}-t">${esc(s.title)}</title><desc id="${fid}-d">${esc(s.desc)}</desc><style>${css}${bg}</style><defs>${s.drawing.defs}</defs><rect class="bgc" x="${f1(vx)}" y="${f1(vy)}" width="${f1(vw)}" height="${f1(H)}"/><rect class="bgp" x="${f1(vx + vw)}" y="${f1(vy)}" width="${SIDE}" height="${f1(H)}"/><g class="isx">${unrole(s.drawing.body)}${lines.join('')}</g></svg>`
 }
 
 export const MATERIAL_KEYS = Object.keys(MATERIALS)

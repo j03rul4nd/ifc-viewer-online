@@ -7,6 +7,10 @@ import { VARIANTS } from './variants'
 import { BLOG_SCENES } from './build-explainers'
 import { ISO_STRINGS } from './strings'
 import { ALL_BLOG_POSTS } from '../../src/lib/blog-posts'
+import { unrole } from './stories'
+import { createHash } from 'node:crypto'
+
+const ALL = ['clash', 'ids', 'bcf', 'flow', ...VARIANTS] as SceneId[]
 
 const box = (x: number, y: number, w: number, d: number, z0: number, z1: number, mat = 'w'): Prism => ({
   pts: [[x, y], [x + w, y], [x + w, y + d], [x, y + d]], z0, z1, mat,
@@ -98,31 +102,64 @@ describe('explainers in the blog', () => {
   })
 })
 
+// sha256 (16 hex) of the still drawing of every scene before the stories were
+// added: the roles and ghosts the stories add must leave exactly this picture.
+const STILL: Record<string, string> = {
+  clash: 'e46657139d6a0fab', ids: '9c7eecdf2e313726', bcf: 'bf8e550c760352c4', flow: '430608b5672a931b',
+  'clash-void': 'aa7b5e0ca64e3859', 'clash-reroute': '5f3f29d85cb53f4a', 'clash-layers': 'e24a5cada70a94ed',
+  'ids-sieve': '88409a816fb832b7', 'ids-inspector': '11ed9e3a3d1f488c', 'ids-heatmap': '58bfffc0032361e2',
+  'bcf-viewpoints': '1bbe52fc7bffbd91', 'bcf-lifecycle': 'b436d960aa7e783d', 'bcf-roundtrip': 'e91b4c570786e855',
+  'flow-versions': 'da75b63aa6fbc9a3', 'flow-gate': 'a31ea51acc38b952',
+}
+const sha = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16)
+
 describe('motion', () => {
   const css = explainerCss()
   const open = '@media (prefers-reduced-motion:no-preference){'
-  it('animates only behind prefers-reduced-motion: no-preference', () => {
-    const a = css.indexOf(open), b = css.indexOf('}@keyframes isx-rise', a)
-    expect(a).toBeGreaterThan(0)
-    const outside = css.slice(0, a) + css.slice(b + 1)
-    expect(outside).not.toMatch(/animation\s*:/)
+  /** The story <style> of a figure, split into what plays with motion and the rest. */
+  const storyOf = (fig: string) => {
+    const st = /<style>([\s\S]*?)<\/style>/.exec(fig)?.[1] ?? ''
+    const a = st.indexOf(open)
+    let depth = 0, b = a + open.length - 1
+    for (; b < st.length; b++) { if (st[b] === '{') depth++; else if (st[b] === '}' && --depth === 0) break }
+    return { st, inside: st.slice(a, b + 1), outside: st.slice(0, a) + st.slice(b + 1) }
+  }
+  it('the shared sheet holds keyframes and the controls, no timeline', () => {
+    expect(css).not.toMatch(/animation\s*:/)
     expect(css).toContain('@media (prefers-reduced-motion:reduce){.isx-ctl{display:none}}')
   })
-  it('animates opacity, translate and scale only, never transform', () => {
-    const frames = css.match(/@keyframes [^{]+\{(?:[^{}]*\{[^}]*\})+\}/g) ?? []
-    expect(frames.length).toBeGreaterThanOrEqual(3)
-    for (const f of frames) expect(f).not.toMatch(/transform\s*:/)
+  it('animates opacity, translate, scale, dash offset and a counter only, never transform', () => {
+    const all = css + ALL.map((id) => storyOf(explainerFigure(id)).st).join('')
+    const frames = all.match(/@keyframes [^{]+\{(?:[^{}]*\{[^}]*\})+\}/g) ?? []
+    expect(frames.length).toBeGreaterThanOrEqual(10)
+    for (const f of frames) {
+      expect(f).not.toMatch(/transform\s*:/)
+      for (const [, prop] of f.matchAll(/[{;]\s*([a-z-]+)\s*:/g)) expect(['opacity', 'translate', 'scale', 'stroke-dasharray', 'stroke-dashoffset', '--isx-n']).toContain(prop)
+    }
   })
-  for (const id of ['clash', 'ids', 'bcf', 'flow', ...VARIANTS] as SceneId[]) {
-    it(`${id}: the static render is the end state, with keyboard controls`, () => {
+  for (const id of ALL) {
+    it(`${id}: its own story, behind no-preference, 6-10 s, still picture unchanged`, () => {
       const s = buildScene(id)
       const fig = explainerFigure(id).replace(/<script>[\s\S]*?<\/script>/g, '')
-      // the drawing markup is untouched: motion lives in CSS keyed on .isx-on
-      for (const d of s.steps ? s.steps.map((x) => x.drawing) : [s.drawing]) expect(fig).toContain(d.body)
-      expect(fig).not.toContain('isx-on')
+      expect(s.story, id).toBeTruthy()
+      const { inside, outside } = storyOf(fig)
+      expect(inside).toMatch(/animation:/)
+      expect(outside).not.toMatch(/animation\s*:/)
+      // each beat scoped to this figure, playing only while the player sets .isx-on
+      for (const sel of inside.slice(open.length).match(/[^{}]+(?=\{)/g) ?? []) for (const one of sel.split(',')) expect(one.trim().startsWith(`.isx-on.isx-s-${id} `), one).toBe(true)
+      const ends = [...inside.matchAll(/animation:\S+ ([\d.]+)s \S+ ([\d.]+)s/g)].map((m) => Number(m[1]) + Number(m[2]))
+      const len = Math.max(...ends)
+      expect(len, id).toBeGreaterThanOrEqual(6)
+      expect(len, id).toBeLessThanOrEqual(10.5)
+      // the still drawing (reduced motion, no script, .svg files) is the picture before the stories
+      expect(sha((s.steps ? s.steps.map((x) => unrole(x.drawing.body)) : [unrole(s.drawing.body)]).join('\n')), id).toBe(STILL[id])
+      expect(explainerSvgFile(id)).not.toMatch(/r-ghost|class="[^"]*\br-|<script|animation/)
+      expect(fig).not.toMatch(/class="[^"]*isx-on/)
       expect(fig).toMatch(/<button type="button" data-isx-act="replay" aria-label="Replay">/)
       expect(fig).toMatch(/data-isx-act="toggle" aria-pressed="false" aria-label="Pause"/)
-      expect(explainerSvgFile(id)).not.toMatch(/isx-rise|<script/)
     })
   }
+  it('unrole drops roles, empty wrappers and ghosts only', () => {
+    expect(unrole('<g class="fc"><path class="d0 r-duct" d="M0 0"/><g class="r-h"><circle r="1"/></g><g class="r-ghost"><g><path/></g></g></g>')).toBe('<g class="fc"><path class="d0" d="M0 0"/><circle r="1"/></g>')
+  })
 })

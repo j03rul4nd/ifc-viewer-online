@@ -10,6 +10,7 @@ import { centroid, floor, overlap, toWing, toWorld, wingBox, type Crop, type Sce
 import { loadWukang, type Element } from './wukang'
 import { isoStrings, type IsoStrings } from './strings'
 import { buildVariant, isVariant, type VariantId } from './variants'
+import { beat, type Story } from './stories'
 
 export type BaseSceneId = 'clash' | 'ids' | 'bcf' | 'flow'
 export type SceneId = BaseSceneId | VariantId
@@ -39,6 +40,8 @@ export interface Scene {
   steps?: { title: string; body: string; drawing: Drawing; counts?: { pass: number; fail: number; untested: number }; badge?: string }[]
   /** Columns of the steps strip (default 4). */
   cols?: number
+  /** The animated story of the figure (stories.ts). */
+  story?: Story
 }
 
 export const VIEW: View = { az: -78, el: 33 }
@@ -90,8 +93,8 @@ export function pin(n: number | string, at: Vec2, to: Vec2, tone = 'accent'): st
 }
 
 /** Clash sphere: flat disc, darker rim, a lit cap. Reads as a ball without a gradient. */
-export function sphere(at: Vec2, r = 7): string {
-  return `<g class="cl"><circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${r + 3}" class="clh"/><circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${r}" class="clb"/><circle cx="${f1(at[0] - r * 0.32)}" cy="${f1(at[1] - r * 0.32)}" r="${f1(r * 0.38)}" class="clc"/></g>`
+export function sphere(at: Vec2, r = 7, role = ''): string {
+  return `<g class="cl${role ? ' ' + role : ''}"><circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${r + 3}" class="clh"/><circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${r}" class="clb"/><circle cx="${f1(at[0] - r * 0.32)}" cy="${f1(at[1] - r * 0.32)}" r="${f1(r * 0.38)}" class="clc"/></g>`
 }
 
 export function storeyElev(i: number) { return loadWukang().storeys[i].elev }
@@ -132,8 +135,8 @@ function clashScene(S: IsoStrings): Scene {
   const { rest, main, mainHits, branchHits } = clashes()
   const hitKeys = new Set(mainHits.map((h) => (h.p as ScenePrism).key))
   const branchKeys = new Set(branchHits.map((h) => h.p.key))
-  const f2 = rest.map((p) => (hitKeys.has(p.key) || branchKeys.has(p.key) ? { ...p, mat: 'F' } : p))
-  f2.push({ ...main, key: 'duct-main' } as ScenePrism)
+  const f2 = rest.map((p) => (hitKeys.has(p.key) || branchKeys.has(p.key) ? { ...p, mat: 'F', cls: 'r-hit' } : p))
+  f2.push({ ...main, key: 'duct-main', cls: 'r-duct' } as ScenePrism)
   const below = floor({ storey: 0, crop: CROP, skip: ['sanitary', 'proxy', 'light', 'covering', 'window', 'door', 'railing'], cutHeight: 1.1, mat: (e) => (e.cls === 'slab' ? 'c' : e.cls === 'column' ? 'b' : 'c') })
   const DZ_BELOW = -3.2, DZ_ABOVE = 3.4
   const e0 = storeyElev(0), e1 = storeyElev(1)
@@ -201,7 +204,7 @@ function clashScene(S: IsoStrings): Scene {
     const A = map(top), B = map(soffit)
     const xo = A[0] + 34 // inside the lens, right of the crossing
     const tick = (y: number) => `M${f1(xo - 5)} ${f1(y + 5)}L${f1(xo + 5)} ${f1(y - 5)}`
-    dim = `<g class="dim"><path class="ext" d="M${f1(A[0])} ${f1(A[1])}H${f1(xo + 8)}M${f1(B[0])} ${f1(B[1])}H${f1(xo + 8)}"/><path d="M${f1(xo)} ${f1(A[1])}V${f1(B[1])}${tick(A[1])}${tick(B[1])}"/><text x="${f1(xo + 12)}" y="${f1((A[1] + B[1]) / 2 + 4.5)}">${deepest} mm</text></g>`
+    dim = `<g class="dim"><path class="ext" d="M${f1(A[0])} ${f1(A[1])}H${f1(xo + 8)}M${f1(B[0])} ${f1(B[1])}H${f1(xo + 8)}"/><path class="r-dl" d="M${f1(xo)} ${f1(A[1])}V${f1(B[1])}${tick(A[1])}${tick(B[1])}"/><text x="${f1(xo + 12)}" y="${f1((A[1] + B[1]) / 2 + 4.5)}">${deepest} mm</text></g>`
   }
   const zoomPrisms = f2.filter((p) => { const c = centroid(p); const h = hp ? centroid(hp) : c; return p.key === 'duct-main' || (p.el?.cls !== 'wall' && p.el?.cls !== 'window' && p.el?.cls !== 'door' && Math.hypot(c[0] - h[0], c[1] - h[1]) < 3) })
   const zr = renderPrisms(zoomPrisms, VIEW, SCALE * ZK)
@@ -209,14 +212,35 @@ function clashScene(S: IsoStrings): Scene {
   const zoom = `<g class="zoom"><path class="ld" d="M${f1(zp[0] + 8)} ${f1(zp[1] + 6)}L${f1(zc[0] - ZR * 0.7)} ${f1(zc[1] - ZR * 0.7)}"/><circle class="zbg" cx="${f1(zc[0])}" cy="${f1(zc[1])}" r="${ZR}"/><g clip-path="url(#${id}-zc)">${zoomFaces}</g><circle class="zr" cx="${f1(zc[0])}" cy="${f1(zc[1])}" r="${ZR}"/>${dim}<text class="zcap" x="${f1(zc[0])}" y="${f1(zc[1] + ZR + 20)}">${S.clash.zoom.replace('{mm}', String(deepest))}</text></g>`
   const pad = 24
   const x0 = b.x0 - pad - 40, y0 = b.y0 - pad - 30, x1 = b.x1 + pad, y1 = b.y1 + pad + 40
+  // story: the duct slides in along the wing, the contacts flash, the separate
+  // clashes merge into group 3, the lens measures the deepest one, then the branches
+  const slide = (() => { const [ax, ay] = toWorld(CROP.s0, (DUCT_MAIN.t0 + DUCT_MAIN.t1) / 2), [bx, by] = toWorld(CROP.s0 - 5, (DUCT_MAIN.t0 + DUCT_MAIN.t1) / 2); const A = screen([ax, ay, 0], VIEW, SCALE), B = screen([bx, by, 0], VIEW, SCALE); return `;--dx:${f1(B[0] - A[0])}px;--dy:${f1(B[1] - A[1])}px` })()
+  const bub = near(mid, 0, -50)
+  const ghost = `<g class="r-ghost">${hitPts.map((p) => `<circle class="r-fl" cx="${f1(p[0])}" cy="${f1(p[1])}" r="9"/>`).join('')}${hitPts.map((p) => `<path class="ld r-mg" d="M${f1(p[0])} ${f1(p[1])}L${f1(bub[0])} ${f1(bub[1])}"/>`).join('')}</g>`
+  const T0 = 2.3
+  const story: Story = {
+    notes: [0.4, 1.3, 3.6, 6.6, 5.6],
+    end: 7.2,
+    beats: [
+      beat('.r-duct', 'isx-slide', 1.3, 1.2, slide),
+      beat('.r-hit', 'isx-pulse', T0, 1.1),
+      ...hitPts.flatMap((_, i) => [beat(`.marks .cl:nth-child(${i + 1})`, 'isx-pop', T0 + i * 0.15, 0.5), beat(`.r-ghost circle:nth-of-type(${i + 1})`, 'isx-ring', T0 + i * 0.15, 1)]),
+      beat('.r-mg', 'isx-flick', 3.1, 1.1),
+      beat('.zoom', 'isx-in', 4.4, 0.7),
+      beat('.r-dl', 'isx-draw', 4.9, 0.8),
+      beat('.dim text', 'isx-in', 5.5, 0.4),
+      ...branchPts.map((_, j) => beat(`.marks .cl:nth-child(${hitPts.length + j + 1})`, 'isx-pop', 5.6 + j * 0.15, 0.5)),
+    ],
+  }
   return {
     id: 'clash',
+    story,
     title: S.clash.title,
     desc: S.clash.desc.replace('{n}', String(mainHits.length)),
     kicker: S.clash.kicker,
     drawing: {
       defs: defs(id) + `<clipPath id="${id}-zc"><circle cx="${f1(zc[0])}" cy="${f1(zc[1])}" r="${ZR}"/></clipPath>`,
-      body: `<g id="${id}-draw">${L.svg}<g class="marks">${marks.join('')}</g></g>${pins.join('')}${zoom}`,
+      body: `<g id="${id}-draw">${L.svg}<g class="marks">${marks.join('')}</g>${ghost}</g>${pins.join('')}${zoom}`,
       viewBox: [x0, y0, x1 - x0, y1 - y0],
     },
     notes: [
@@ -263,8 +287,16 @@ function idsScene(S: IsoStrings): Scene {
     if (p.mat === 'P') counts.pass++; else if (p.mat === 'F') counts.fail++; else counts.untested++
   }
   const slab = rest.filter((p) => p.el?.cls === 'slab').map((p) => p.pts)
-  const L = layersSvg([{ prisms: rest, dz: 0, cls: 'l1' }], VIEW, SCALE, () => shadow(slab, storeyElev(1) - 0.3, VIEW, SCALE, id, 0.32))
+  const role: Record<string, string> = { P: 'r-p', F: 'r-f', U: 'r-u' }
+  const L = layersSvg([{ prisms: rest.map((p) => (role[p.mat] ? { ...p, cls: role[p.mat] } : p)), dz: 0, cls: 'l1' }], VIEW, SCALE, () => shadow(slab, storeyElev(1) - 0.3, VIEW, SCALE, id, 0.32))
   const b = L.b
+  // story: the slab, then what the rule does not apply to, then the walls that pass, then the ones that fail
+  const story: Story = {
+    notes: [4.2, 2.6, 1],
+    end: 0.4,
+    counts: [{ li: 1, to: counts.pass, t: 2.6, d: 1.2 }, { li: 2, to: counts.fail, t: 4.2, d: 0.9 }, { li: 3, to: counts.untested, t: 1, d: 1 }],
+    beats: [beat('.r-u', 'isx-rise', 1, 0.8), beat('.r-p', 'isx-rise', 2.6, 0.9), beat('.r-f', 'isx-rise', 4.2, 0.9, ',isx-pulse 1.1s ease-in-out 5.1s both')],
+  }
   // pin 1 on a failed partition, 2 on a passed façade wall, 3 on an untested column
   const pins: string[] = []
   const pick = (f: (p: ScenePrism) => boolean) => rest.filter(f).sort((a, b2) => a.key.localeCompare(b2.key))[0]
@@ -280,6 +312,7 @@ function idsScene(S: IsoStrings): Scene {
   const x0 = b.x0 - pad - 30, y0 = b.y0 - pad - 40, x1 = b.x1 + pad + 30, y1 = b.y1 + pad + 40
   return {
     id: 'ids',
+    story,
     title: S.ids.title,
     desc: S.ids.desc,
     kicker: S.ids.kicker,
@@ -310,11 +343,16 @@ function bcfScene(S: IsoStrings): Scene {
   const { rest, main, mainHits } = clashes()
   const hit = mainHits[Math.floor(mainHits.length / 2)]
   const hitKeys = new Set(mainHits.map((h) => (h.p as ScenePrism).key))
-  const prisms = rest.map((p) => (hitKeys.has(p.key) ? { ...p, mat: 'F' } : p))
+  const prisms = rest.map((p) => (hitKeys.has(p.key) ? { ...p, mat: 'F', cls: 'r-hit' } : p))
   prisms.push({ ...main, key: 'duct-main' } as ScenePrism)
   const slab = rest.filter((p) => p.el?.cls === 'slab').map((p) => p.pts)
   const L = layersSvg([{ prisms, dz: 0, cls: 'l1' }], VIEW, SCALE, () => shadow(slab, storeyElev(1) - 0.3, VIEW, SCALE, id, 0.32))
   const b = L.b
+  const story: Story = {
+    notes: [1.2, 3.4],
+    end: 5.3,
+    beats: [beat('.fr .cam', 'isx-pop', 1.2, 0.5), beat('.fr .frl', 'isx-in', 1.7, 0.8), beat('.fr .frf,.fr .frw', 'isx-in', 2.3, 0.8), beat('.fr .cl', 'isx-pop', 3.4, 0.5), beat('.r-ghost circle', 'isx-ring', 3.4, 1), beat('.r-hit', 'isx-pulse', 3.4, 1.1)],
+  }
 
   // the viewpoint: camera on the corridor side, above, looking at the clash
   const tgt3: Vec3 = (() => { const c = centroid(hit.p); const [s] = toWing(c[0], c[1]); const [x, y] = toWorld(s, (DUCT_MAIN.t0 + DUCT_MAIN.t1) / 2); return [x, y, 6.85] })()
@@ -330,7 +368,7 @@ function bcfScene(S: IsoStrings): Scene {
   const cs = [corner(-1.6, 1), corner(1.6, 1), corner(1.6, -1), corner(-1.6, -1)].map((c) => screen(c, VIEW, SCALE))
   const cam = screen(cam3, VIEW, SCALE)
   const tgt = screen(tgt3, VIEW, SCALE)
-  const frustum = `<g class="fr"><path class="frf" d="${pathOf(cs)}"/>${cs.map((c) => `<path class="frl" d="M${f1(cam[0])} ${f1(cam[1])}L${f1(c[0])} ${f1(c[1])}"/>`).join('')}<path class="frw" d="${pathOf(cs)}"/><g class="cam" transform="translate(${f1(cam[0])} ${f1(cam[1])})"><rect x="-13" y="-9" width="22" height="18" rx="3"/><path d="M9 -5L17 -9V9L9 5Z"/><circle cx="-2" cy="0" r="4.5" class="lens"/></g>${sphere(tgt, 6.5)}</g>`
+  const frustum = `<g class="r-ghost"><circle class="r-fl" cx="${f1(screen(tgt3, VIEW, SCALE)[0])}" cy="${f1(screen(tgt3, VIEW, SCALE)[1])}" r="9"/></g><g class="fr"><path class="frf" d="${pathOf(cs)}"/>${cs.map((c) => `<path class="frl" d="M${f1(cam[0])} ${f1(cam[1])}L${f1(c[0])} ${f1(c[1])}"/>`).join('')}<path class="frw" d="${pathOf(cs)}"/><g class="cam" transform="translate(${f1(cam[0])} ${f1(cam[1])})"><rect x="-13" y="-9" width="22" height="18" rx="3"/><path d="M9 -5L17 -9V9L9 5Z"/><circle cx="-2" cy="0" r="4.5" class="lens"/></g>${sphere(tgt, 6.5)}</g>`
   const pins = [pin(1, [cam[0] - 40, cam[1] - 30], cam, 'accent'), pin(2, [tgt[0] + 40, tgt[1] + 36], tgt, 'danger')]
 
   // thumbnail: the snapshot seen from the camera azimuth, cropped around the target
@@ -352,6 +390,7 @@ function bcfScene(S: IsoStrings): Scene {
   const x0 = Math.min(b.x0, cam[0] - 80) - pad, y0 = Math.min(b.y0, cam[1] - 80) - pad, x1 = b.x1 + pad, y1 = b.y1 + pad
   return {
     id: 'bcf',
+    story,
     title: S.bcf.title,
     desc: S.bcf.desc,
     kicker: S.bcf.kicker,
@@ -413,7 +452,12 @@ function flowScene(S: IsoStrings): Scene {
       },
     }
   })
-  return { id: 'flow', title: S.flow.title, desc: S.flow.desc, kicker: '', drawing: steps[0].drawing, notes: [], legend: [{ mat: 'U', label: S.legend.untested }, { mat: 'F', label: S.legend.fail }, { mat: 'P', label: S.legend.pass }], cards: [], steps }
+  const T = [0, 1.7, 3.4, 5.1]
+  const story: Story = {
+    steps: T,
+    beats: T.flatMap((t, i) => [beat(`.isx-flow li:nth-child(${i + 1}) .isx-bar i`, 'isx-grow', t + 0.5, 0.9), beat(`.isx-flow li:nth-child(${i + 1}) .pin`, 'isx-pop', t + 0.8, 0.5)]),
+  }
+  return { id: 'flow', story, title: S.flow.title, desc: S.flow.desc, kicker: '', drawing: steps[0].drawing, notes: [], legend: [{ mat: 'U', label: S.legend.untested }, { mat: 'F', label: S.legend.fail }, { mat: 'P', label: S.legend.pass }], cards: [], steps }
 }
 
 export function buildScene(id: SceneId, lang = 'en'): Scene {
