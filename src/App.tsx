@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
+import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
 import { useTranslation } from 'react-i18next'
 import { useFederationOpenStore } from './stores/federationOpenStore'
@@ -862,21 +863,12 @@ export default function App() {
   })
   const [accent, setAccent] = useState(() => urlParams.accent ?? '#0A8481')
 
-  const [landingTheme, setLandingTheme] = useState<'dark' | 'light'>(() => {
-    // A saved choice wins; otherwise follow the system (light for most office desktops).
-    try {
-      const saved = localStorage.getItem('lp-theme')
-      if (saved === 'dark' || saved === 'light') return saved
-    } catch { /* ignore */ }
-    try { return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark' } catch { return 'dark' }
-  })
+  // One site theme: the landing, the editor and the static pages share it
+  // (ThemeProvider stores it under both 'ifc-theme' and 'lp-theme').
+  const { resolvedTheme: landingTheme, setMode: setThemeMode } = useTheme()
   const handleToggleLandingTheme = useCallback((): void => {
-    setLandingTheme((cur) => {
-      const next = cur === 'dark' ? 'light' : 'dark'
-      try { localStorage.setItem('lp-theme', next) } catch { /* ignore */ }
-      return next
-    })
-  }, [])
+    setThemeMode(landingTheme === 'dark' ? 'light' : 'dark')
+  }, [landingTheme, setThemeMode])
 
   // ── URL helpers for legal pages ──────────────────────────────────────────
   const legalUrl = (page: 'privacy' | 'terms'): string => {

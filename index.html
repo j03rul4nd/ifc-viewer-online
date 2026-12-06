@@ -18,24 +18,20 @@
     <meta name="msvalidate.01" content="28703E14279EDFF9A8680E82F2E86DFA" />
     <link rel="canonical" href="https://www.ifcvieweronline.eu/" />
     <script>
-      // Theme before first paint (mirrors src/theme/themeCore.ts). Default dark.
+      // Theme before first paint (mirrors src/theme/themeCore.ts): one site
+      // theme. lp-theme (landing/static pages) wins, then ifc-theme, then system.
       (function () {
         var t = 'dark'
         try {
+          var l = localStorage.getItem('lp-theme')
           var m = localStorage.getItem('ifc-theme')
-          if (m === 'light' || m === 'dark') t = m
-          else if (m === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+          if (l === 'light' || l === 'dark') m = l
+          if (m !== 'light' && m !== 'dark') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+          t = m
         } catch (e) {}
         try {
           var q = new URLSearchParams(location.search).get('theme')
           if (q === 'light' || q === 'dark') t = q
-        } catch (e) {}
-        try {
-          // /delivery follows the site (landing) theme: lp-theme, else the system.
-          if (/^\/delivery(\/|$)/.test(location.pathname)) {
-            var l = localStorage.getItem('lp-theme')
-            t = l === 'light' || l === 'dark' ? l : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-          }
         } catch (e) {}
         document.documentElement.setAttribute('data-theme', t)
       })()
