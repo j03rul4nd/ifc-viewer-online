@@ -339,19 +339,24 @@ function idsInspector(V: VariantStrings, S: IsoStrings): Scene {
   const walls = all.filter((p) => p.el?.cls === 'wall')
   const dist = (p: ScenePrism) => Math.hypot(centroid(p)[0] - door.cx, centroid(p)[1] - door.cy)
   const target = [...walls].sort((a, b) => dist(a) - dist(b))[0]
-  const prisms = all.map((p) => (p === target ? { ...p, mat: 'F' } : p.el?.cls === 'door' ? { ...p, mat: 'U' } : p.el?.cls === 'slab' ? p : { ...p, mat: 'c' }))
+  // one element, alone on a strip of floor: the wall and the door hosted in it
+  const near = (p: ScenePrism) => Math.hypot(centroid(p)[0] - centroid(target)[0], centroid(p)[1] - centroid(target)[1]) < 2.2
+  const [ws, wt] = toWing(centroid(target)[0], centroid(target)[1])
+  const pad = cropPrism(wingBox(ws - 2.8, ws + 2.8, wt - 1.4, wt + 1.4, e1 - 0.2, e1, 's'), C)
+  const prisms: Prism[] = [...(pad ? [{ ...pad, cutEdges: [] }] : []), { ...target, mat: 'F', cutEdges: [] }, ...all.filter((p) => p.el?.cls === 'door' && near(p)).map((p) => ({ ...p, mat: 'U' }))]
   const view: View = { az: -64, el: 28 }
-  const sc = 46
-  const slab = all.filter((p) => p.el?.cls === 'slab').map((p) => p.pts)
+  const sc = 58
+  const slab = pad ? [pad.pts] : []
   const r = renderPrisms(prisms, view, sc)
   const sh = shadow(slab, e1 - 0.3, view, sc, id, 0.3)
   const top = (p: Prism): Vec2 => screen([centroid(p)[0], centroid(p)[1], p.z1], view, sc)
   const dp = all.find((p) => p.el?.id === door.id)
-  const pins = [target ? pin(1, [top(target)[0] + 36, top(target)[1] - 44], top(target), 'danger') : '', dp ? pin(2, [top(dp)[0] - 40, top(dp)[1] - 40], top(dp), 'muted') : '']
+  void dp
+  const pins = [pin(1, [top(target)[0] + 40, top(target)[1] - 48], top(target), 'danger')]
   const T = V.idsInspector
   return scene('ids-inspector', T, { defs: defs(id), body: `<g class="fc">${sh}${r.svg}</g>${pins.join('')}`, viewBox: vb(boxOf(r), 40, 70, 40, 30) },
-    T.notes.map((text, i) => ({ n: i < 2 ? i + 1 : undefined, text, tone: (['danger', 'muted', 'danger'] as const)[i] })),
-    [{ mat: 'F', label: S.legend.fail }, { mat: 'U', label: S.legend.untested }, { mat: 'c', label: S.legend.context }],
+    T.notes.filter((_, i) => i !== 1).map((text, i) => ({ n: i === 0 ? 1 : undefined, text, tone: 'danger' as const })),
+    [{ mat: 'F', label: S.legend.fail }, { mat: 'U', label: S.legend.untested }],
     [{ kind: 'rule', title: T.card, lines: T.lines, status: { label: S.legend.fail, tone: 'danger' } }])
 }
 
@@ -474,7 +479,7 @@ function bcfLifecycle(V: VariantStrings, S: IsoStrings): Scene {
       drawing: { defs: i === 0 ? `<filter id="isx-lc-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>` : '', body: `<g class="fc">${sh}${r.svg}</g>${mark}`, viewBox: vb(boxOf(r), 14, 70, 24, 14) } as Drawing,
     }
   })
-  return { id: 'bcf-lifecycle', title: T.title, desc: T.desc, kicker: T.kicker, drawing: steps[0].drawing, notes: [], legend: [{ mat: 'F', label: S.legend.clash }, { mat: 'd', label: S.legend.duct }, { mat: 'b', label: S.legend.structure }], cards: [], steps }
+  return { id: 'bcf-lifecycle', title: T.title, desc: T.desc, kicker: T.kicker, drawing: steps[0].drawing, notes: [], legend: [{ mat: 'F', label: S.legend.clash }, { mat: 'd', label: S.legend.duct }, { mat: 'b', label: S.legend.structure }], cards: [], steps, cols: 4 }
 }
 
 // ── BCF: round trip between two programs ─────────────────────────────────────

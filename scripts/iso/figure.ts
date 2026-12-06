@@ -68,6 +68,7 @@ const FIGURE_CSS = [
   '.isx-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--lc-line)}.isx-bar i{display:block}',
   '.isx-flowhead{padding:18px 20px 0}',
   '.isx-flow2{grid-template-columns:repeat(2,minmax(0,1fr))}.isx-flowfoot{padding:0 20px 16px}.isx-flowfoot .isx-legend{border-top:0;padding-top:0}',
+  '@media (max-width:520px){.isx-flow.isx-flow4{grid-template-columns:1fr 1fr;gap:14px 10px}.isx-flow4 h4{font-size:13.5px}.isx-flow4 p{font-size:12.5px}}',
   '.isx-chk{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lc-text-2)}',
   '@media (max-width:860px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}.isx-flow,.isx-flow2{grid-template-columns:1fr 1fr}.isx-flow li+li::before{display:none}}',
   '@media (max-width:520px){.isx-flow,.isx-flow2{grid-template-columns:1fr;gap:18px}.isx-stage{padding:6px}.isx-side{padding:16px}}',
@@ -117,7 +118,7 @@ function figureOf(id: SceneId, lang: string): string {
       const bar = c ? `<div class="isx-bar" aria-hidden="true"><i style="width:${f1((c.pass / tot) * 100)}%;background:var(--lc-ok)"></i><i style="width:${f1((c.fail / tot) * 100)}%;background:var(--lc-danger)"></i></div>` : ''
       return `<li><div class="isx-mini">${svgEl(st.drawing, `${fid}-${i}`, st.title, st.body)}</div>${bar}<h4>${esc(st.title)}</h4><p>${esc(st.body)}</p></li>`
     }).join('')
-    return `<figure class="isx-fig isx-fig-flow" aria-label="${esc(s.title)}"><div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
+    return `<figure class="isx-fig isx-fig-flow" aria-label="${esc(s.title)}"><div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : s.cols === 4 ? ' isx-flow4' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
   }
   return `<figure class="isx-fig isx-fig-${id}"><div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}</div>${sideHtml(s)}</div></figure>`
 }
