@@ -139,7 +139,7 @@ export function mappedGreenColor(
 /** Multipliers on the open-ground colour per cover class. */
 const COVER_SHIFT: Record<'forest' | 'shrub' | 'orchard' | 'park' | 'bare', Rgb> = {
   // A wood's floor under the canopy: deep and cool, so the trees on it read.
-  forest: { r: 0.62, g: 0.74, b: 0.66 },
+  forest: { r: 0.72, g: 0.82, b: 0.72 },
   shrub: { r: 0.86, g: 0.88, b: 0.80 },
   orchard: { r: 0.95, g: 1.0, b: 0.9 },
   // Mown and watered: the greenest note on the site.

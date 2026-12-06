@@ -94,6 +94,7 @@ import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
+import { setNatureLight } from './natural-ground-shader'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
   budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
@@ -3444,6 +3445,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       Math.sin(alt),
       -Math.cos(alt) * Math.cos(az),
     ).multiplyScalar(distance)
+    aimNatureLight()
+  }
+
+  /** The painted mountain ground follows the same sun, in the look's colours (T-364). */
+  function aimNatureLight(): void {
+    const light = mapLook ? currentLight() : null
+    if (!light) { setNatureLight(null); return }
+    const az = (sunNow().az * Math.PI) / 180
+    const alt = (sunNow().alt * Math.PI) / 180
+    setNatureLight(new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az)),
+      light.keyColor, light.sky.zenith)
   }
 
   /**
@@ -3454,6 +3466,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyLook(): void {
     if (!mapLook || !engine) return
     const light = currentLight()!
+    aimNatureLight()
     setFacadeLook(BUILDING_FINISHES[mapLook.finish], light)
     engine.setTint(light.mapTint)
     ctx.renderer.toneMappingExposure = light.exposure
