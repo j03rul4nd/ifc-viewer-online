@@ -112,7 +112,7 @@ const it: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flusso di ricezione delle consegne, dal pacchetto alla decisione', caption: 'Tutto il flusso in una schermata. Catturato dalla versione che funziona.' },
       close: [
-        'Il piano aggiunge il progetto ospitato: link condiviso, storico delle versioni e 5 postazioni, a 149 € al mese (119 € al mese con l’annuale). I primi 10 clienti hanno il 30 % di sconto per 12 mesi.',
+        'Il piano aggiunge il progetto ospitato: link condiviso, storico delle versioni e 5 postazioni, a {{price.project.monthly}} al mese ({{price.project.perMonthYearly}} al mese con l’annuale). I primi 10 clienti hanno il 30 % di sconto per 12 mesi.',
         'È in accesso anticipato e non è in vendita. Ti scrivo una volta quando apre, con queste condizioni.',
       ],
       ps: 'P.S. Quanti subappaltatori ti mandano modelli in un progetto tipico? Quel numero decide se ti conviene.',
@@ -312,8 +312,8 @@ const it: LangPack = {
       ],
       stepsTitle: 'Cosa c’è:',
       steps: [
-        { lead: 'Pro, 29 € al mese.', text: 'Per una persona. Oppure 288 € all’anno, cioè 24 € al mese.' },
-        { lead: 'Progetto, 149 € al mese.', text: 'Per progetto attivo, 5 postazioni incluse, subappaltatori gratis. 119 € al mese con l’annuale.' },
+        { lead: 'Pro, {{price.pro.monthly}} al mese.', text: 'Per una persona. Oppure {{price.pro.yearly}} all’anno, cioè {{price.pro.perMonthYearly}} al mese.' },
+        { lead: 'Progetto, {{price.project.monthly}} al mese.', text: 'Per progetto attivo, 5 postazioni incluse, subappaltatori gratis. {{price.project.perMonthYearly}} al mese con l’annuale.' },
         { lead: 'Condizioni da fondatore.', text: 'I primi 10 clienti di Progetto o Organizzazione hanno il 30 % di sconto per 12 mesi.', link: { label: 'Vedi i piani', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flusso di ricezione delle consegne, dal pacchetto alla decisione', caption: 'Il flusso delle consegne che il piano Progetto ospita. Catturato dalla versione che funziona.' },

@@ -112,7 +112,7 @@ const zh: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: '从交付包到决定的交付接收流程', caption: '整个流程在一个屏幕上。截自正在运行的版本。' },
       close: [
-        '这个方案增加托管项目：共享链接、版本历史和 5 个席位，每月 149 €（按年付每月 119 €）。前 10 位客户 12 个月享 30 % 折扣。',
+        '这个方案增加托管项目：共享链接、版本历史和 5 个席位，每月 {{price.project.monthly}}（按年付每月 {{price.project.perMonthYearly}}）。前 10 位客户 12 个月享 30 % 折扣。',
         '它在抢先体验中，还不出售。开放时我会带着这些条件写一封信。',
       ],
       ps: '附言：一个普通项目里，有多少家分包给你发模型？这个数字决定它值不值得。',
@@ -312,8 +312,8 @@ const zh: LangPack = {
       ],
       stepsTitle: '具体内容：',
       steps: [
-        { lead: 'Pro，每月 29 €。', text: '适合一个人。或者每年 288 €，相当于每月 24 €。' },
-        { lead: '项目，每月 149 €。', text: '按活跃项目计费，含 5 个席位，分包免费。按年付每月 119 €。' },
+        { lead: 'Pro，每月 {{price.pro.monthly}}。', text: '适合一个人。或者每年 {{price.pro.yearly}}，相当于每月 {{price.pro.perMonthYearly}}。' },
+        { lead: '项目，每月 {{price.project.monthly}}。', text: '按活跃项目计费，含 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。' },
         { lead: '创始用户条件。', text: '项目或组织方案的前 10 位客户，12 个月享 30 % 折扣。', link: { label: '查看方案', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: '从交付包到决定的交付接收流程', caption: '项目方案托管的交付流程。截自正在运行的版本。' },

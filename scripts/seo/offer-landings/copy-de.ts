@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Teilen Sie es als Link. Der Nachunternehmer prüft vor dem Versand, kostenlos und ohne Upload.',
           'Sie erhalten nur, was besteht, mit Bericht. Fehlerhafte Elemente werden im Modell gezeigt.',
           'Alles bleibt in der Projekthistorie: wer was wann mit welchem Ergebnis geliefert hat.',
-          '149 € pro Monat und Projekt. Fragen Sie nach einem der fünf Pilotplätze.',
+          '{{price.project.monthly}} pro Monat und Projekt. Fragen Sie nach einem der fünf Pilotplätze.',
         ],
       },
       steps: {
@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: 'Preis',
         h2: 'Ein Preis pro aktivem Projekt',
         rows: [
-          ['Project', '149 € / Monat (119 € bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), 150 Prüfungen im Monat, Projekthistorie und geteilte Berichte'],
+          ['Project', '{{price.project.monthly}} / Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), 150 Prüfungen im Monat, Projekthistorie und geteilte Berichte'],
           ['Gründerangebot', '−30 % für 12 Monate', 'Für die ersten 10 Projekte, gegen eine veröffentlichte Fallstudie und ein 30-minütiges Interview nach drei Monaten'],
           ['Lieferanten', '0 €', 'Sie prüfen im Browser ohne Konto. Genau darum geht es.'],
         ],
@@ -137,15 +137,15 @@ export const copy: LangCopy = {
       bottom: ['Modelle erhalten, die bereits konform sind', 'Fünf Pilotprojekte, kostenlos während der Pilotphase.'],
     },
     report: {
-      title: 'Einmaliger IFC-Konformitätsbericht für Kunden: 19 €',
-      desc: 'Belegen Sie, dass Ihr IFC-Modell die Vorgaben des Kunden erfüllt. Kostenlos im Browser prüfen, dann Bericht mit Prüflink erhalten. 19 € pro Modell.',
+      title: 'Einmaliger IFC-Konformitätsbericht für Kunden: {{price.report.single}}',
+      desc: 'Belegen Sie, dass Ihr IFC-Modell die Vorgaben des Kunden erfüllt. Kostenlos im Browser prüfen, dann Bericht mit Prüflink erhalten. {{price.report.single}} pro Modell.',
       nav: 'IFC-Konformitätsbericht',
       kicker: 'Für Ingenieure und BIM-Autoren, die IFC-Modelle liefern',
       h1: ['Belegen Sie die Konformität Ihres IFC-Modells, bevor der Kunde das Gegenteil behauptet.', 'Ein teilbarer Bericht für ein Modell. Ohne Abo.'],
       lead: 'Prüfen Sie Ihr Modell im Browser gegen die Grundregeln und die IDS Ihres Kunden, kostenlos und ohne Upload. Wenn Sie das Ergebnis vorlegen müssen, erhalten Sie einen Bericht mit Prüflink für die Lieferung.',
       cta: 'Early Access anfragen',
       cta2: 'Mein Modell kostenlos prüfen',
-      note: 'Die Prüfung und ein druckbares Zertifikat sind heute im Viewer kostenlos. Der gehostete Bericht mit Prüflink (19 € pro Modell, 69 € für fünf) ist im Early Access: Noch wird nichts berechnet.',
+      note: 'Die Prüfung und ein druckbares Zertifikat sind heute im Viewer kostenlos. Der gehostete Bericht mit Prüflink ({{price.report.single}} pro Modell, {{price.report.pack5}} für fünf) ist im Early Access: Noch wird nichts berechnet.',
       hero: { alt: 'Lieferbericht einer bestandenen IFC mit jeder PrÃ¼fung, SHA-256 der Datei, Fingerabdruck des Berichts und PrÃ¼fanleitung', cap: 'Der Bericht, den ein Lieferant schickt: jede Ã„nderung Ã¤ndert seinen Fingerabdruck.' },
       outcomes: {
         label: 'Was Sie davon haben',
@@ -153,7 +153,7 @@ export const copy: LangCopy = {
         items: [
           { n: '0 €', h: 'Um es herauszufinden', p: 'Die vollständige Prüfung läuft kostenlos in Ihrem Browser. Sie zahlen nur, wenn Sie den gehosteten Bericht brauchen.' },
           { n: '1 Link', h: 'Den Ihr Kunde prüfen kann', p: 'Der Bericht trägt einen Fingerabdruck der exakten Datei, sodass jeder bestätigen kann, dass er sich auf Ihr gesendetes Modell bezieht.' },
-          { n: '19 €', h: 'Pro Modell, nicht pro Monat', p: 'Für die gelegentliche Lieferung, die belegt werden muss. Fünf Berichte für 69 €.' },
+          { n: '{{price.report.single}}', h: 'Pro Modell, nicht pro Monat', p: 'Für die gelegentliche Lieferung, die belegt werden muss. Fünf Berichte für {{price.report.pack5}}.' },
         ],
       },
       cost: {
@@ -175,7 +175,7 @@ export const copy: LangCopy = {
           'Prüfen Sie die Grundregeln und die IDS-Anforderungen Ihres Kunden.',
           'Jedes Problem zeigt auf das Element, so beheben Sie zuerst das Wichtige.',
           'Exportieren Sie ein Zertifikat für die Lieferung.',
-          '19 € pro Modell für den gehosteten Bericht, ohne Abo. Testen Sie es mit Ihrer Datei.',
+          '{{price.report.single}} pro Modell für den gehosteten Bericht, ohne Abo. Testen Sie es mit Ihrer Datei.',
         ],
       },
       steps: {
@@ -194,9 +194,9 @@ export const copy: LangCopy = {
         h2: 'Zahlen pro Modell, nur wenn Sie einen Nachweis brauchen',
         rows: [
           ['Prüfung im Browser', '0 €', 'Validierung, IDS 1.0, Health Score und druckbares Zertifikat, ohne Limits'],
-          ['Einzelbericht', '19 € pro Modell', 'Gehosteter Bericht mit Prüflink für 12 Monate; die Datei wird einmal verarbeitet und nach 24 Stunden gelöscht'],
-          ['5er-Paket', '69 €', 'Fünf Berichte, einlösbar innerhalb von 12 Monaten'],
-          ['Pro', '29 € / Monat (24 € bei jährlicher Abrechnung)', 'Wenn Sie jede Woche liefern: gespeicherte Projekte, Berichte mit eigenem Branding und große Dateien'],
+          ['Einzelbericht', '{{price.report.single}} pro Modell', 'Gehosteter Bericht mit Prüflink für 12 Monate; die Datei wird einmal verarbeitet und nach 24 Stunden gelöscht'],
+          ['5er-Paket', '{{price.report.pack5}}', 'Fünf Berichte, einlösbar innerhalb von 12 Monaten'],
+          ['Pro', '{{price.pro.monthly}} / Monat ({{price.pro.perMonthYearly}} bei jährlicher Abrechnung)', 'Wenn Sie jede Woche liefern: gespeicherte Projekte, Berichte mit eigenem Branding und große Dateien'],
         ],
         after: 'Heute wird nichts berechnet: Der gehostete Bericht ist im Early Access. Preise zzgl. MwSt. Alle Pläne unter [Preise](pricing).',
       },
@@ -220,7 +220,7 @@ export const copy: LangCopy = {
         ],
       },
       faq: [
-        ['Ist der Bericht für 19 € heute verfügbar?', 'Er ist im Early Access, ohne Bezahlung. Prüfung und druckbares Zertifikat funktionieren bereits kostenlos im [Validator](validator).'],
+        ['Ist der Bericht für {{price.report.single}} heute verfügbar?', 'Er ist im Early Access, ohne Bezahlung. Prüfung und druckbares Zertifikat funktionieren bereits kostenlos im [Validator](validator).'],
         ['Welche Regeln werden geprüft?', 'Die 44 Grundregeln zur Qualität im Validator, dazu jede IDS-Datei, die Sie laden, etwa die Ihres Kunden.'],
         ['Ich liefere jeden Monat an mehrere Kunden.', 'Dann passt Pro besser oder, wenn Sie auch Modelle von anderen erhalten, die [IFC-Lieferkontrolle](delivery).'],
       ],

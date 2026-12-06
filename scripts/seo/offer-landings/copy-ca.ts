@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Compartiu-ho com a enllaç. La subcontracta comprova el model abans d’enviar, gratis i sense pujar res.',
           'Només rebeu el que passa, amb el seu informe. Els elements que fallen es veuen al model.',
           'Tot queda a l’historial del projecte: qui ha entregat què, quan i amb quin resultat.',
-          '149 € al mes per projecte. Demaneu una de les cinc places pilot.',
+          '{{price.project.monthly}} al mes per projecte. Demaneu una de les cinc places pilot.',
         ],
       },
       steps: {
@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: 'Preu',
         h2: 'Un preu per projecte actiu',
         rows: [
-          ['Project', '149 € / mes (119 € amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), 150 comprovacions al mes, historial del projecte i informes compartits'],
+          ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), 150 comprovacions al mes, historial del projecte i informes compartits'],
           ['Oferta fundadora', '−30% durant 12 mesos', 'Per als 10 primers projectes, a canvi d’un cas publicat i una entrevista de 30 minuts al cap de tres mesos'],
           ['Proveïdors', '0 €', 'Comproven al navegador sense compte. Aquesta és la idea.'],
         ],
@@ -137,15 +137,15 @@ export const copy: LangCopy = {
       bottom: ['Rebeu models que ja compleixen', 'Cinc projectes pilot, gratuïts mentre duri el pilot.'],
     },
     report: {
-      title: 'Informe de conformitat IFC per al client: 19 €',
-      desc: 'Demostreu que el vostre model IFC compleix les normes del client. Comproveu-lo gratis al navegador i obteniu un informe amb enllaç de verificació. 19 €.',
+      title: 'Informe de conformitat IFC per al client: {{price.report.single}}',
+      desc: 'Demostreu que el vostre model IFC compleix les normes del client. Comproveu-lo gratis al navegador i obteniu un informe amb enllaç de verificació. {{price.report.single}}.',
       nav: 'Informe de conformitat IFC',
       kicker: 'Per a enginyers i autors BIM que entreguen models IFC',
       h1: ['Demostreu que el vostre model IFC compleix, abans que el client digui que no.', 'Un informe compartible per a un model. Sense subscripció.'],
       lead: 'Comproveu el model amb les regles bàsiques i l’IDS del client al navegador, gratis i sense pujar-lo. Quan hàgiu de mostrar el resultat, obteniu un informe amb enllaç de verificació per adjuntar a l’entrega.',
       cta: 'Sol·licitar accés anticipat',
       cta2: 'Comprovar el meu model gratis',
-      note: 'La comprovació i un certificat imprimible són gratuïts avui al visor. L’informe allotjat amb enllaç de verificació (19 € per model, 69 € per cinc) és en accés anticipat: encara no es cobra res.',
+      note: 'La comprovació i un certificat imprimible són gratuïts avui al visor. L’informe allotjat amb enllaç de verificació ({{price.report.single}} per model, {{price.report.pack5}} per cinc) és en accés anticipat: encara no es cobra res.',
       hero: { alt: 'Informe de lliurament dâ€™un IFC que compleix amb cada comprovaciÃ³, el SHA-256 del fitxer, lâ€™empremta de lâ€™informe i com verificar-lo', cap: 'Lâ€™informe que envia un proveÃ¯dor: qualsevol ediciÃ³ en canvia lâ€™empremta.' },
       outcomes: {
         label: 'Què us aporta',
@@ -153,7 +153,7 @@ export const copy: LangCopy = {
         items: [
           { n: '0 €', h: 'Per saber-ho', p: 'La comprovació completa s’executa gratis al navegador. Només pagueu si necessiteu l’informe allotjat.' },
           { n: '1 enllaç', h: 'Que el client pot verificar', p: 'L’informe porta una empremta del fitxer exacte, perquè qualsevol confirmi que es refereix al model que vau enviar.' },
-          { n: '19 €', h: 'Per model, no al mes', p: 'Per a l’entrega puntual que cal demostrar. Cinc informes per 69 €.' },
+          { n: '{{price.report.single}}', h: 'Per model, no al mes', p: 'Per a l’entrega puntual que cal demostrar. Cinc informes per {{price.report.pack5}}.' },
         ],
       },
       cost: {
@@ -175,7 +175,7 @@ export const copy: LangCopy = {
           'Comproveu les regles bàsiques i els requisits IDS del client.',
           'Cada problema apunta a l’element, així corregiu primer el que importa.',
           'Exporteu un certificat per adjuntar a l’entrega.',
-          '19 € per model per a l’informe allotjat, sense subscripció. Proveu-ho amb el vostre fitxer.',
+          '{{price.report.single}} per model per a l’informe allotjat, sense subscripció. Proveu-ho amb el vostre fitxer.',
         ],
       },
       steps: {
@@ -194,9 +194,9 @@ export const copy: LangCopy = {
         h2: 'Pagueu per model, només quan necessiteu proves',
         rows: [
           ['Comprovació al navegador', '0 €', 'Validació, IDS 1.0, Health Score i certificat imprimible, sense límits'],
-          ['Informe puntual', '19 € per model', 'Informe allotjat amb enllaç de verificació durant 12 mesos; el fitxer es processa una vegada i s’esborra al cap de 24 hores'],
-          ['Paquet de 5', '69 €', 'Cinc informes per fer servir en 12 mesos'],
-          ['Pro', '29 € / mes (24 € amb facturació anual)', 'Si entregueu cada setmana: projectes desats, informes amb la vostra marca i fitxers grans'],
+          ['Informe puntual', '{{price.report.single}} per model', 'Informe allotjat amb enllaç de verificació durant 12 mesos; el fitxer es processa una vegada i s’esborra al cap de 24 hores'],
+          ['Paquet de 5', '{{price.report.pack5}}', 'Cinc informes per fer servir en 12 mesos'],
+          ['Pro', '{{price.pro.monthly}} / mes ({{price.pro.perMonthYearly}} amb facturació anual)', 'Si entregueu cada setmana: projectes desats, informes amb la vostra marca i fitxers grans'],
         ],
         after: 'Avui no es cobra res: l’informe allotjat és en accés anticipat. Preus sense IVA. Vegeu tots els plans a [preus](pricing).',
       },
@@ -220,7 +220,7 @@ export const copy: LangCopy = {
         ],
       },
       faq: [
-        ['L’informe de 19 € ja està disponible?', 'És en accés anticipat, sense pagament. La comprovació i el certificat imprimible ja funcionen gratis al [validador](validator).'],
+        ['L’informe de {{price.report.single}} ja està disponible?', 'És en accés anticipat, sense pagament. La comprovació i el certificat imprimible ja funcionen gratis al [validador](validator).'],
         ['Quines regles es comproven?', 'Les 44 regles bàsiques de qualitat del validador, més qualsevol fitxer IDS que carregueu, com el del client.'],
         ['Entrego a diversos clients cada mes.', 'Aleshores us convé més Pro o, si també rebeu models d’altres, el [control d’entregues IFC](delivery).'],
       ],

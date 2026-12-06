@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Partagez-le en lien. Le sous-traitant vérifie avant d\'envoyer, gratuitement et sans rien téléverser.',
           'Vous ne recevez que ce qui passe, avec son rapport. Les éléments en échec sont montrés dans la maquette.',
           'Tout reste dans l\'historique du projet : qui a livré quoi, quand et avec quel résultat.',
-          '149 € par mois et par projet. Demandez l\'une des cinq places pilotes.',
+          '{{price.project.monthly}} par mois et par projet. Demandez l\'une des cinq places pilotes.',
         ],
       },
       steps: {
@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: 'Prix',
         h2: 'Un prix par projet actif',
         rows: [
-          ['Project', '149 € / mois (119 € en facturation annuelle)', '5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), 150 vérifications par mois, historique du projet et rapports partagés'],
+          ['Project', '{{price.project.monthly}} / mois ({{price.project.perMonthYearly}} en facturation annuelle)', '5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), 150 vérifications par mois, historique du projet et rapports partagés'],
           ['Offre fondateur', '−30 % pendant 12 mois', 'Pour les 10 premiers projets, en échange d\'un cas publié et d\'un entretien de 30 minutes après trois mois'],
           ['Fournisseurs', '0 €', 'Ils vérifient dans le navigateur sans compte. C\'est tout l\'intérêt.'],
         ],
@@ -137,15 +137,15 @@ export const copy: LangCopy = {
       bottom: ['Recevoir des maquettes déjà conformes', 'Cinq projets pilotes, gratuits pendant le pilote.'],
     },
     report: {
-      title: 'Rapport de conformité IFC ponctuel pour le client : 19 €',
-      desc: 'Prouvez que votre IFC respecte les règles du client. Vérification gratuite dans le navigateur, puis rapport partageable avec lien de contrôle. 19 € par modèle.',
+      title: 'Rapport de conformité IFC ponctuel pour le client : {{price.report.single}}',
+      desc: 'Prouvez que votre IFC respecte les règles du client. Vérification gratuite dans le navigateur, puis rapport partageable avec lien de contrôle. {{price.report.single}} par modèle.',
       nav: 'Rapport de conformité IFC',
       kicker: 'Pour les ingénieurs et auteurs BIM qui livrent des maquettes IFC',
       h1: ['Prouvez que votre maquette IFC est conforme, avant que le client ne dise le contraire.', 'Un rapport partageable pour une maquette. Sans abonnement.'],
       lead: 'Vérifiez votre maquette selon les règles de base et l\'IDS de votre client dans le navigateur, gratuitement et sans la téléverser. Quand vous devez montrer le résultat, obtenez un rapport avec lien de vérification à joindre à la livraison.',
       cta: 'Demander l\'accès anticipé',
       cta2: 'Vérifier ma maquette gratuitement',
-      note: 'La vérification et un certificat imprimable sont gratuits aujourd\'hui dans la visionneuse. Le rapport hébergé avec lien de vérification (19 € par maquette, 69 € les cinq) est en accès anticipé : aucun paiement n\'est encore demandé.',
+      note: 'La vérification et un certificat imprimable sont gratuits aujourd\'hui dans la visionneuse. Le rapport hébergé avec lien de vérification ({{price.report.single}} par maquette, {{price.report.pack5}} les cinq) est en accès anticipé : aucun paiement n\'est encore demandé.',
       hero: { alt: 'Rapport de livraison dâ€™un IFC conforme avec chaque contrÃ´le, le SHA-256 du fichier, lâ€™empreinte du rapport et comment le vÃ©rifier', cap: 'Le rapport quâ€™envoie un fournisseur : toute modification change son empreinte.' },
       outcomes: {
         label: 'Ce que vous y gagnez',
@@ -153,7 +153,7 @@ export const copy: LangCopy = {
         items: [
           { n: '0 €', h: 'Pour savoir', p: 'La vérification complète s\'exécute gratuitement dans votre navigateur. Vous ne payez que si vous avez besoin du rapport hébergé.' },
           { n: '1 lien', h: 'Que votre client peut vérifier', p: 'Le rapport porte l\'empreinte du fichier exact : chacun peut confirmer qu\'il se rapporte à la maquette envoyée.' },
-          { n: '19 €', h: 'Par maquette, pas par mois', p: 'Pour la livraison occasionnelle qui doit être prouvée. Cinq rapports pour 69 €.' },
+          { n: '{{price.report.single}}', h: 'Par maquette, pas par mois', p: 'Pour la livraison occasionnelle qui doit être prouvée. Cinq rapports pour {{price.report.pack5}}.' },
         ],
       },
       cost: {
@@ -175,7 +175,7 @@ export const copy: LangCopy = {
           'Vérifiez les règles de base et les exigences IDS de votre client.',
           'Chaque problème renvoie à l\'élément : vous corrigez d\'abord l\'essentiel.',
           'Exportez un certificat à joindre à la livraison.',
-          '19 € par maquette pour le rapport hébergé, sans abonnement. Essayez avec votre fichier.',
+          '{{price.report.single}} par maquette pour le rapport hébergé, sans abonnement. Essayez avec votre fichier.',
         ],
       },
       steps: {
@@ -194,9 +194,9 @@ export const copy: LangCopy = {
         h2: 'Payez par maquette, seulement quand il faut prouver',
         rows: [
           ['Vérification dans le navigateur', '0 €', 'Validation, IDS 1.0, Health Score et certificat imprimable, sans limite'],
-          ['Rapport ponctuel', '19 € par maquette', 'Rapport hébergé avec lien de vérification pendant 12 mois ; le fichier est traité une fois et supprimé après 24 heures'],
-          ['Pack de 5', '69 €', 'Cinq rapports à utiliser sous 12 mois'],
-          ['Pro', '29 € / mois (24 € en facturation annuelle)', 'Si vous livrez chaque semaine : projets enregistrés, rapports à votre marque et gros fichiers'],
+          ['Rapport ponctuel', '{{price.report.single}} par maquette', 'Rapport hébergé avec lien de vérification pendant 12 mois ; le fichier est traité une fois et supprimé après 24 heures'],
+          ['Pack de 5', '{{price.report.pack5}}', 'Cinq rapports à utiliser sous 12 mois'],
+          ['Pro', '{{price.pro.monthly}} / mois ({{price.pro.perMonthYearly}} en facturation annuelle)', 'Si vous livrez chaque semaine : projets enregistrés, rapports à votre marque et gros fichiers'],
         ],
         after: 'Aucun paiement aujourd\'hui : le rapport hébergé est en accès anticipé. Prix HT. Voir tous les plans sur [tarifs](pricing).',
       },
@@ -220,7 +220,7 @@ export const copy: LangCopy = {
         ],
       },
       faq: [
-        ['Le rapport à 19 € est-il disponible aujourd\'hui ?', 'Il est en accès anticipé, sans paiement. La vérification et le certificat imprimable fonctionnent déjà gratuitement dans le [validateur](validator).'],
+        ['Le rapport à {{price.report.single}} est-il disponible aujourd\'hui ?', 'Il est en accès anticipé, sans paiement. La vérification et le certificat imprimable fonctionnent déjà gratuitement dans le [validateur](validator).'],
         ['Quelles règles sont vérifiées ?', 'Les 44 règles de qualité de base du validateur, plus tout fichier IDS que vous chargez, comme celui de votre client.'],
         ['Je livre à plusieurs clients chaque mois.', 'Alors Pro convient mieux ou, si vous recevez aussi des maquettes d\'autres intervenants, le [contrôle des livraisons IFC](delivery).'],
       ],

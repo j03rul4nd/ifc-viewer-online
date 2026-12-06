@@ -66,7 +66,7 @@ export const copy: LangCopy = {
             ['Total', '', '', '1.340 min ≈ 22 h'],
           ],
           after: [
-            'A 45 € la hora son unos 1.000 € al mes. El plan Proyecto está previsto desde 149 € por proyecto al mes, así que con estos supuestos recupera unas seis veces su coste. No se cuentan el retrabajo ni las penalizaciones evitadas.',
+            'A 45 € la hora son unos 1.000 € al mes. El plan Proyecto está previsto desde {{price.project.monthly}} por proyecto al mes, así que con estos supuestos recupera unas seis veces su coste. No se cuentan el retrabajo ni las penalizaciones evitadas.',
           ],
         },
         {
@@ -74,7 +74,7 @@ export const copy: LangCopy = {
           sub: 'Cada columna de un fabricante dice solo lo que decía su propia página el día que la leímos. Si la página no dice nada, la celda lo indica.',
           head: ['', 'Catenda Hub', 'Dalux Box', 'Autodesk Construction Cloud', 'IFC Viewer Online Reception (vista previa)'],
           rows: [
-            ['Precio publicado', 'Por proyecto, según el presupuesto de obra: unos 400 € al mes para un proyecto de 10 M€, unos 1.100 € para 50 M€; presupuesto a petición', 'Ninguno en la página del producto; formulario de contacto', 'Ninguno; presupuesto por paquete, con precios por usuario, proyecto y cuenta', 'Previsto: desde 149 € por proyecto al mes con 15 proveedores, u Organización desde 490 € con proyectos ilimitados. Aún no está a la venta'],
+            ['Precio publicado', 'Por proyecto, según el presupuesto de obra: unos 400 € al mes para un proyecto de 10 M€, unos 1.100 € para 50 M€; presupuesto a petición', 'Ninguno en la página del producto; formulario de contacto', 'Ninguno; presupuesto por paquete, con precios por usuario, proyecto y cuenta', 'Previsto: desde {{price.project.monthly}} por proyecto al mes con 15 proveedores, u Organización desde {{price.organization.fromMonthly}} con proyectos ilimitados. Aún no está a la venta'],
             ['Los proveedores necesitan licencia', 'No: "Your subs don\'t need a licence to log a defect" (tus subcontratas no necesitan licencia para registrar un defecto)', 'No consta en la página', 'No consta en la página', 'Sin cuenta: comprueban gratis en el navegador'],
             ['Comprobar modelos con requisitos', 'No consta en la página de precios', 'Sí: validar datos y geometría del modelo con los requisitos del proyecto', 'El paquete Model Management incluye acondicionamiento de modelos, coordinación y detección de colisiones', 'Reglas e IDS 1.0 con una puntuación por entrega. Comprobar es gratis hoy; la bandeja de entrada está en vista previa'],
             ['Aprobación de los modelos recibidos', 'No consta en la página de precios', 'Flujos de aprobación y una convención de nombres de archivo obligatoria', 'No consta en la página de precios', 'Aceptar o devolver con motivos y elementos en 3D (vista previa)'],
@@ -97,7 +97,7 @@ export const copy: LangCopy = {
         ['¿Las subcontratas pagan o necesitan cuenta?', 'No. Abren tu enlace y comprueban su modelo gratis en el navegador. Paga quien recibe y gestiona las entregas. Cómo funciona: [página de subida para proveedores sin cuenta](postSupplier).'],
         ['¿Sustituye a Catenda, Dalux o Autodesk Construction Cloud?', 'No. Comprueba el modelo antes de que llegue a tu CDE y funciona con cualquier CDE. Cada CDE tiene su propio flujo; mira la comparativa de arriba con la fecha en que leímos sus páginas.'],
         ['¿Se sube el modelo para comprobarlo?', 'En la comprobación gratuita, no: se ejecuta en el navegador de la subcontrata. En Reception, la entrega que aceptas se guarda para ti en la UE.'],
-        ['¿Cuánto costará?', 'Está previsto desde 149 € por proyecto al mes con 15 proveedores, u Organización desde 490 € con proyectos ilimitados. Los precios pueden cambiar antes del lanzamiento; consulta los [planes](pricing).'],
+        ['¿Cuánto costará?', 'Está previsto desde {{price.project.monthly}} por proyecto al mes con 15 proveedores, u Organización desde {{price.organization.fromMonthly}} con proyectos ilimitados. Los precios pueden cambiar antes del lanzamiento; consulta los [planes](pricing).'],
         ['¿De dónde sale la cifra de ahorro?', 'De los supuestos de la tabla de arriba: número de entregas, minutos por tarea y la parte que ahorra cada tarea. Son supuestos, no mediciones, y puedes cambiarlos en el resumen.'],
       ],
       faqSources: ['catenda', 'dalux', 'acc'],
@@ -151,7 +151,7 @@ export const copy: LangCopy = {
             ['Total', '', '', '1.032 min ≈ 17 h'],
           ],
           after: [
-            'A 45 € la hora son unos 775 € al mes. El plan Project cuesta 149 € al mes por proyecto con cinco puestos incluidos, así que con estos supuestos recupera unas cinco veces su coste.',
+            'A 45 € la hora son unos 775 € al mes. El plan Project cuesta {{price.project.monthly}} al mes por proyecto con cinco puestos incluidos, así que con estos supuestos recupera unas cinco veces su coste.',
           ],
         },
         {
@@ -159,7 +159,7 @@ export const copy: LangCopy = {
           sub: 'Cada columna de un fabricante dice solo lo que decía su propia página el día que la leímos.',
           head: ['', 'BIMcollab', 'Solibri', 'IFC Viewer Online Project (vista previa)'],
           rows: [
-            ['Precio publicado', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € por usuario al mes con facturación anual', 'Por licencia al año: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Plan Project: 149 € al mes por proyecto, cinco puestos incluidos. Aún no está a la venta'],
+            ['Precio publicado', 'Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € por usuario al mes con facturación anual', 'Por licencia al año: Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €', 'Plan Project: {{price.project.monthly}} al mes por proyecto, cinco puestos incluidos. Aún no está a la venta'],
             ['Incidencias', 'Gestión de incidencias basada en BCF con plug-ins para herramientas BIM', 'Gestión de incidencias BCF desde Essential', 'Incidencias con cámara, plazo y corrección sugerida; BCF de entrada y salida (vista previa)'],
             ['Reglas', 'Reglas de colisión y smart views compartidas para usar en BIMcollab Zoom', 'Reglas predefinidas desde Essential; reglas propias desde Advanced; gobierno de reglas en Premium', 'Reglas como frases, IDS 1.0, biblioteca compartida con aprobación (vista previa)'],
             ['Invitados', 'Una o dos cuentas de invitado por usuario de pago, según el plan', 'No consta en la página de precios', 'Los invitados comentan gratis'],
@@ -182,7 +182,7 @@ export const copy: LangCopy = {
         ['¿La detección de colisiones es gratis?', 'No. La detección de colisiones entre disciplinas es una herramienta nueva y será de pago. Abrir, federar y comprobar cada modelo sigue siendo gratis. Más en el artículo sobre [detección de colisiones en el navegador](postClash).'],
         ['¿Podemos usar el IDS de nuestro cliente?', 'Sí, y esa parte es gratis hoy. En Project también puedes importar un IDS a la biblioteca de la empresa y conservar sus versiones.'],
         ['¿Sustituye a BIMcollab o Solibri?', 'No para todos los equipos. Mira la comparativa de arriba, con los precios de sus páginas y la fecha en que las leímos.'],
-        ['¿Cuánto costará?', 'Está previsto en el plan Project, 149 € al mes por proyecto con cinco puestos incluidos; los invitados son gratis. Los precios pueden cambiar antes del lanzamiento; consulta los [planes](pricing).'],
+        ['¿Cuánto costará?', 'Está previsto en el plan Project, {{price.project.monthly}} al mes por proyecto con cinco puestos incluidos; los invitados son gratis. Los precios pueden cambiar antes del lanzamiento; consulta los [planes](pricing).'],
         ['¿Podemos comprobar una carpeta entera de modelos?', 'Eso también forma parte de la vista previa de pago: lee cómo funciona la [validación por lotes](postBatch).'],
       ],
       faqSources: ['bimcollab', 'solibri'],

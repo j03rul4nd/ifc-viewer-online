@@ -2590,7 +2590,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Preu",
             "Des de 1.428 €/any (Essential), 2.109 €/any (Advanced), per llicència",
             "Gratuït",
-            "Previst dins de Pro, des de 29 €/mes",
+            "Previst dins de Pro, des de {{price.pro.monthly}}/mes",
           ],
         ],
         caption: "Font: solibri.com/pricing, consultada el 12 de novembre de 2026. Solibri té moltes més regles geomètriques que nosaltres; és el seu punt fort. Els nostres preus previstos són a la pàgina de preus.",
@@ -2833,7 +2833,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Preu",
             "2.772 €/any per llicència",
-            "Previst dins de Projecte, des de 149 € per projecte al mes (5 places incloses)",
+            "Previst dins de Projecte, des de {{price.project.monthly}} per projecte al mes (5 places incloses)",
           ],
         ],
         caption: "Font: solibri.com/pricing, consultada el 12 de novembre de 2026. Els nostres preus previstos són a la pàgina de preus.",
@@ -2925,7 +2925,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quant costarà?",
-        a: "Les incidències compartides estan previstes per al pla Projecte, des de 149 € per projecte al mes (119 € amb facturació anual), amb 5 places incloses. Els preus previstos són a la pàgina de preus.",
+        a: "Les incidències compartides estan previstes per al pla Projecte, des de {{price.project.monthly}} per projecte al mes ({{price.project.perMonthYearly}} amb facturació anual), amb 5 places incloses. Els preus previstos són a la pàgina de preus.",
       },
     ],
     content: [
@@ -3088,7 +3088,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Preu per persona",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € per usuari i mes, facturat anualment (19 €, 29 €, 39 € facturat mensualment)",
-            "119 € per projecte al mes, facturat anualment (5 places incloses)",
+            "{{price.project.perMonthYearly}} per projecte al mes, facturat anualment (5 places incloses)",
           ],
           ["Convidats (client, contractista)", "Vegeu-ne els plans", "Gratis, sense plaça"],
           ["Solució suggerida per programa de modelatge", "No", "Sí"],
@@ -3373,7 +3373,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         headers: ["", "Speckle Automate", "IFC Viewer Online (previsualització)"],
         rows: [
           ["Pla", "Només plans a mida", "Projecte (automatitzacions) i API"],
-          ["Preu públic", "No", "Previst: Projecte des de 149 € per projecte al mes; API des de 99 €/mes + 0,05 € per comprovació"],
+          ["Preu públic", "No", "Previst: Projecte des de {{price.project.monthly}} per projecte al mes; API des de {{price.api.monthly}}/mes + {{price.api.perCheck}} per comprovació"],
           [
             "Treballa directament amb IFC",
             "Mitjançant el model propi de Speckle",
@@ -4037,7 +4037,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Vegeu la botiga d'Autodesk",
             "Des de 1.428 €/any (Essential) o 2.109 €/any (Advanced), per llicència",
             "Vegeu bimcollab.com",
-            "Previst: Pro des de 29 €/mes; coordinació a Projecte des de 149 € per projecte al mes",
+            "Previst: Pro des de {{price.pro.monthly}}/mes; coordinació a Projecte des de {{price.project.monthly}} per projecte al mes",
           ],
         ],
         caption: "Fonts: solibri.com/pricing, consultada el 12 de novembre de 2026. Navisworks i BIMcollab Zoom no mostraven aquell dia un preu que poguéssim llegir als seus llocs oficials. Els nostres preus previstos són a la pàgina de preus.",
@@ -4661,7 +4661,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Preu",
             "Visor gratuït; plugins de pagament (vegeu la seva botiga)",
             "Des de 1.428 €/any per llicència (Essential)",
-            "Previst dins de Pro, des de 29 €/mes",
+            "Previst dins de Pro, des de {{price.pro.monthly}}/mes",
           ],
         ],
         caption: "Fonts: solibri.com/pricing i bimvision.eu/en/plugins, consultades el 12 de novembre de 2026 (la pàgina de plugins de BIMvision no mostra preus). Els nostres preus previstos són a la pàgina de preus.",
@@ -22315,7 +22315,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "IFC Viewer Online",
             "Navegador",
-            "Gratuït; els plans de pagament des de 29 € al mes afegeixen funcions de servidor",
+            "Gratuït; els plans de pagament des de {{price.pro.monthly}} al mes afegeixen funcions de servidor",
             "44 regles fixes i una puntuació de 0 a 100",
             "Sí, IDS 1.0",
             "Es queda al navegador",

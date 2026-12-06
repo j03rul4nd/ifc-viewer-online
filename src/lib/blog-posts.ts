@@ -1,4 +1,5 @@
 import { SHANGHAI_POSTS_ES } from './blog-shanghai-es.ts'
+import { resolvePriceTokensDeep } from './pricing/plans.ts'
 import { SHANGHAI_POSTS_EN } from './blog-shanghai-en.ts'
 import { TWIN_POSTS_EN } from './blog-twins-en.ts'
 import { TWIN_CLUSTER_POSTS_EN } from './blog-twin-cluster-en.ts'
@@ -9477,7 +9478,7 @@ function relinkRetired(value: unknown): unknown {
 export function withoutRetired(posts: BlogPost[]): BlogPost[] {
   return posts
     .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS))
-    .map((p) => relinkRetired(p) as BlogPost)
+    .map((p) => resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en'))
 }
 
 /** English library as published (retired posts removed). */

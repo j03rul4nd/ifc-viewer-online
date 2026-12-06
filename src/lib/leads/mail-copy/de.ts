@@ -112,7 +112,7 @@ const de: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Ablauf der Lieferannahme vom Paket bis zur Entscheidung', caption: 'Der ganze Ablauf auf einem Bildschirm. Aus der laufenden Version aufgenommen.' },
       close: [
-        'Der Plan ergänzt das gehostete Projekt: geteilter Link, Versionsverlauf und 5 Plätze, für 149 € im Monat (119 € im Monat bei jährlicher Zahlung). Die ersten 10 Kunden bekommen 30 % Rabatt für 12 Monate.',
+        'Der Plan ergänzt das gehostete Projekt: geteilter Link, Versionsverlauf und 5 Plätze, für {{price.project.monthly}} im Monat ({{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung). Die ersten 10 Kunden bekommen 30 % Rabatt für 12 Monate.',
         'Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet, mit diesen Konditionen.',
       ],
       ps: 'PS: Wie viele Nachunternehmer schicken dir bei einem typischen Projekt Modelle? Diese Zahl entscheidet, ob es sich für dich lohnt.',
@@ -312,8 +312,8 @@ const de: LangPack = {
       ],
       stepsTitle: 'Was es gibt:',
       steps: [
-        { lead: 'Pro, 29 € im Monat.', text: 'Für eine Person. Oder 288 € im Jahr, also 24 € im Monat.' },
-        { lead: 'Projekt, 149 € im Monat.', text: 'Pro aktivem Projekt, 5 Plätze inklusive, Nachunternehmer kostenlos. 119 € im Monat bei jährlicher Zahlung.' },
+        { lead: 'Pro, {{price.pro.monthly}} im Monat.', text: 'Für eine Person. Oder {{price.pro.yearly}} im Jahr, also {{price.pro.perMonthYearly}} im Monat.' },
+        { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Pro aktivem Projekt, 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.' },
         { lead: 'Gründerkonditionen.', text: 'Die ersten 10 Kunden mit Projekt oder Organisation bekommen 30 % Rabatt für 12 Monate.', link: { label: 'Pläne ansehen', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Ablauf der Lieferannahme vom Paket bis zur Entscheidung', caption: 'Der Lieferablauf, den der Projekt-Plan hostet. Aus der laufenden Version aufgenommen.' },

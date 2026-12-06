@@ -2580,7 +2580,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
             "Prezzo",
             "Da 1.428 €/anno (Essential), 2.109 €/anno (Advanced), per licenza",
             "Gratis",
-            "Previsto nel piano Pro, da €29/mese",
+            "Previsto nel piano Pro, da {{price.pro.monthly}}/mese",
           ],
         ],
         caption: "Fonte: solibri.com/pricing, letta il 12 novembre 2026. Solibri ha molte più regole geometriche di noi; è il suo punto di forza. I nostri prezzi previsti sono nella pagina dei prezzi.",
@@ -2820,7 +2820,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           [
             "Prezzo",
             "2.772 €/anno per licenza",
-            "Previsto nel piano Progetto, da €149 per progetto al mese (5 postazioni incluse)",
+            "Previsto nel piano Progetto, da {{price.project.monthly}} per progetto al mese (5 postazioni incluse)",
           ],
         ],
         caption: "Fonte: solibri.com/pricing, letta il 12 novembre 2026. I nostri prezzi previsti sono nella pagina dei prezzi.",
@@ -2912,7 +2912,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Quanto costerà?",
-        a: "Le segnalazioni condivise sono previste nel piano Progetto, da €149 per progetto al mese (€119 con fatturazione annuale), con 5 postazioni incluse. I prezzi previsti sono nella pagina dei prezzi.",
+        a: "Le segnalazioni condivise sono previste nel piano Progetto, da {{price.project.monthly}} per progetto al mese ({{price.project.perMonthYearly}} con fatturazione annuale), con 5 postazioni incluse. I prezzi previsti sono nella pagina dei prezzi.",
       },
     ],
     content: [
@@ -3075,7 +3075,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           [
             "Prezzo per persona",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise €25 per utente al mese, fatturazione annuale (€19, €29, €39 con fatturazione mensile)",
-            "€119 per progetto al mese, fatturazione annuale (5 postazioni incluse)",
+            "{{price.project.perMonthYearly}} per progetto al mese, fatturazione annuale (5 postazioni incluse)",
           ],
           ["Ospiti (cliente, impresa)", "Vedi i loro piani", "Gratis, senza postazione"],
           ["Correzione suggerita per software di authoring", "No", "Sì"],
@@ -3358,7 +3358,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         headers: ["", "Speckle Automate", "IFC Viewer Online (anteprima)"],
         rows: [
           ["Piano", "Solo piani personalizzati", "Progetto (automazioni) e API"],
-          ["Prezzo pubblico", "No", "Previsto: Progetto da €149 per progetto al mese; API da €99/mese + €0,05 per controllo"],
+          ["Prezzo pubblico", "No", "Previsto: Progetto da {{price.project.monthly}} per progetto al mese; API da {{price.api.monthly}}/mese + {{price.api.perCheck}} per controllo"],
           ["Lavora direttamente su IFC", "Tramite il modello di Speckle", "Sì, con profili IDS 1.0 o EIR"],
           ["Anteprima sulla settimana scorsa prima di attivare", "Risultati per esecuzione", "Sì"],
           ["Un errore apre una segnalazione con la correzione", "Dipende dalla funzione che scrivi", "Sì"],
@@ -4026,7 +4026,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
             "Vedi lo store di Autodesk",
             "Da 1.428 €/anno (Essential) o 2.109 €/anno (Advanced), per licenza",
             "Vedi bimcollab.com",
-            "Previsto: Pro da 29 €/mese; coordinamento nel piano Progetto da 149 € per progetto al mese",
+            "Previsto: Pro da {{price.pro.monthly}}/mese; coordinamento nel piano Progetto da {{price.project.monthly}} per progetto al mese",
           ],
         ],
         caption: "Fonti: solibri.com/pricing, letta il 12 novembre 2026. Navisworks e BIMcollab Zoom quel giorno non mostravano sui loro siti ufficiali un prezzo leggibile. I nostri prezzi previsti sono nella pagina dei prezzi.",
@@ -4656,7 +4656,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
             "Prezzo",
             "Visualizzatore gratuito; plugin a pagamento (vedi il loro store)",
             "Da 1.428 €/anno per licenza (Essential)",
-            "Previsto nel piano Pro, da 29 €/mese",
+            "Previsto nel piano Pro, da {{price.pro.monthly}}/mese",
           ],
         ],
         caption: "Fonti: solibri.com/pricing e bimvision.eu/en/plugins, lette il 12 novembre 2026 (la pagina dei plugin di BIMvision non mostra i prezzi). I nostri prezzi previsti sono nella pagina dei prezzi.",
@@ -22362,7 +22362,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           [
             "IFC Viewer Online",
             "Browser",
-            "Gratuito; i piani a pagamento da 29 € al mese aggiungono funzioni su server",
+            "Gratuito; i piani a pagamento da {{price.pro.monthly}} al mese aggiungono funzioni su server",
             "44 regole fisse e un punteggio da 0 a 100",
             "Sì, IDS 1.0",
             "Resta nel browser",

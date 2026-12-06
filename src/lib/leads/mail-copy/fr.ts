@@ -112,7 +112,7 @@ const fr: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flux de réception, du paquet à la décision', caption: 'Tout le flux sur un écran. Capturé sur la version qui fonctionne.' },
       close: [
-        'L’offre ajoute le projet hébergé : un lien partagé, l’historique des versions et 5 postes, à 149 € par mois (119 € par mois en annuel). Les 10 premiers clients ont 30 % de remise pendant 12 mois.',
+        'L’offre ajoute le projet hébergé : un lien partagé, l’historique des versions et 5 postes, à {{price.project.monthly}} par mois ({{price.project.perMonthYearly}} par mois en annuel). Les 10 premiers clients ont 30 % de remise pendant 12 mois.',
         'C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture, avec ces conditions.',
       ],
       ps: 'P.-S. Combien de sous-traitants vous envoient des maquettes sur un projet type ? Ce chiffre dit si ça vaut le coup pour vous.',
@@ -312,8 +312,8 @@ const fr: LangPack = {
       ],
       stepsTitle: 'Ce qui est proposé :',
       steps: [
-        { lead: 'Pro, 29 € par mois.', text: 'Pour une personne. Ou 288 € par an, soit 24 € par mois.' },
-        { lead: 'Projet, 149 € par mois.', text: 'Par projet actif, 5 postes inclus, sous-traitants gratuits. 119 € par mois en annuel.' },
+        { lead: 'Pro, {{price.pro.monthly}} par mois.', text: 'Pour une personne. Ou {{price.pro.yearly}} par an, soit {{price.pro.perMonthYearly}} par mois.' },
+        { lead: 'Projet, {{price.project.monthly}} par mois.', text: 'Par projet actif, 5 postes inclus, sous-traitants gratuits. {{price.project.perMonthYearly}} par mois en annuel.' },
         { lead: 'Conditions fondateur.', text: 'Les 10 premiers clients Projet ou Organisation ont 30 % de remise pendant 12 mois.', link: { label: 'Voir les offres', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flux de réception, du paquet à la décision', caption: 'Le flux de livraison qu’héberge l’offre Projet. Capturé sur la version qui fonctionne.' },

@@ -112,7 +112,7 @@ const ja: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'パッケージから判断までの受け取りの流れ', caption: '流れ全体がひとつの画面に。動いているバージョンから撮りました。' },
       close: [
-        'このプランではホスト型のプロジェクトが加わります。共有リンク、版の履歴、5 席で、月 149 €（年払いなら月 119 €）。最初の 10 社は 12 か月間 30 % 引きです。',
+        'このプランではホスト型のプロジェクトが加わります。共有リンク、版の履歴、5 席で、月 {{price.project.monthly}}（年払いなら月 {{price.project.perMonthYearly}}）。最初の 10 社は 12 か月間 30 % 引きです。',
         '早期アクセス中で、販売はしていません。開始したら、この条件で一度だけお知らせします。',
       ],
       ps: '追伸：一般的なプロジェクトで、何社の協力会社からモデルが届きますか。その数で、元が取れるかが決まります。',
@@ -312,8 +312,8 @@ const ja: LangPack = {
       ],
       stepsTitle: '内容：',
       steps: [
-        { lead: 'Pro、月 29 €。', text: 'おひとり向け。年払いなら 288 €、月あたり 24 € です。' },
-        { lead: 'プロジェクト、月 149 €。', text: 'アクティブなプロジェクトごと、5 席込み、協力会社は無料。年払いなら月 119 €。' },
+        { lead: 'Pro、月 {{price.pro.monthly}}。', text: 'おひとり向け。年払いなら {{price.pro.yearly}}、月あたり {{price.pro.perMonthYearly}} です。' },
+        { lead: 'プロジェクト、月 {{price.project.monthly}}。', text: 'アクティブなプロジェクトごと、5 席込み、協力会社は無料。年払いなら月 {{price.project.perMonthYearly}}。' },
         { lead: '創業メンバー向けの条件。', text: 'プロジェクトまたは組織プランの最初の 10 社は、12 か月間 30 % 引きです。', link: { label: 'プランを見る', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'パッケージから判断までの受け取りの流れ', caption: 'プロジェクトプランがホストする納品の流れ。動いているバージョンから撮りました。' },

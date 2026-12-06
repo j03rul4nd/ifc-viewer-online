@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Share it as a link. The subcontractor checks their model before sending, free and without uploading anything.',
           'You only receive what passes, with its report. Failing elements are shown in the model.',
           'Everything stays in the project history: who delivered what, when and with what result.',
-          '149 € per month per project. Ask for one of the five pilot places.',
+          '{{price.project.monthly}} per month per project. Ask for one of the five pilot places.',
         ],
       },
       steps: {
@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: 'Price',
         h2: 'One price per active project',
         rows: [
-          ['Project', '149 € / month (119 € billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), 150 checks a month, project history and shared reports'],
+          ['Project', '{{price.project.monthly}} / month ({{price.project.perMonthYearly}} billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), 150 checks a month, project history and shared reports'],
           ['Founder offer', '−30% for 12 months', 'For the first 10 projects, in exchange for a published case and a 30-minute interview after three months'],
           ['Suppliers', '0 €', 'They check in the browser with no account. That is the point.'],
         ],
@@ -137,15 +137,15 @@ export const copy: LangCopy = {
       bottom: ['Receive models that already comply', 'Five pilot projects, free while the pilot lasts.'],
     },
     report: {
-      title: 'One-off IFC compliance report for your client: 19 €',
-      desc: 'Prove that your IFC model meets the client\'s rules. Check it in the browser for free, then get a shareable report with a verification link. 19 € per model.',
+      title: 'One-off IFC compliance report for your client: {{price.report.single}}',
+      desc: 'Prove that your IFC model meets the client\'s rules. Check it in the browser for free, then get a shareable report with a verification link. {{price.report.single}} per model.',
       nav: 'IFC compliance report',
       kicker: 'For engineers and BIM authors who deliver IFC models',
       h1: ['Prove your IFC model complies, before the client says it does not.', 'A shareable report for one model. No subscription.'],
       lead: 'Check your model against the basic rules and your client\'s IDS in the browser, free and without uploading it. When you need to show the result, get a report with a verification link to attach to the delivery.',
       cta: 'Request early access',
       cta2: 'Check my model for free',
-      note: 'The check and a printable certificate are free today in the viewer. The hosted report with a verification link (19 € per model, 69 € for five) is in early access: no payment is taken yet.',
+      note: 'The check and a printable certificate are free today in the viewer. The hosted report with a verification link ({{price.report.single}} per model, {{price.report.pack5}} for five) is in early access: no payment is taken yet.',
       hero: { alt: 'Delivery report of a passing IFC with each check, the file SHA-256, the report fingerprint and how to verify it', cap: 'The report a supplier sends: any edit changes its fingerprint.' },
       outcomes: {
         label: 'What it gets you',
@@ -153,7 +153,7 @@ export const copy: LangCopy = {
         items: [
           { n: '0 €', h: 'To find out', p: 'The full check runs in your browser for free. You pay only if you need the hosted report.' },
           { n: '1 link', h: 'Your client can verify', p: 'The report carries a fingerprint of the exact file, so anyone can confirm it refers to the model you sent.' },
-          { n: '19 €', h: 'Per model, not per month', p: 'For the occasional delivery that has to be proven. Five reports for 69 €.' },
+          { n: '{{price.report.single}}', h: 'Per model, not per month', p: 'For the occasional delivery that has to be proven. Five reports for {{price.report.pack5}}.' },
         ],
       },
       cost: {
@@ -175,7 +175,7 @@ export const copy: LangCopy = {
           'Check the basic rules and your client\'s IDS requirements.',
           'Every issue points to the element, so you fix what matters first.',
           'Export a certificate to attach to the delivery.',
-          '19 € per model for the hosted report, no subscription. Try it with your file.',
+          '{{price.report.single}} per model for the hosted report, no subscription. Try it with your file.',
         ],
       },
       steps: {
@@ -194,9 +194,9 @@ export const copy: LangCopy = {
         h2: 'Pay per model, only when you need proof',
         rows: [
           ['Check in the browser', '0 €', 'Validation, IDS 1.0, Health Score and printable certificate, without limits'],
-          ['One-off report', '19 € per model', 'Hosted report with a verification link for 12 months; the file is processed once and deleted after 24 hours'],
-          ['Pack of 5', '69 €', 'Five reports to use within 12 months'],
-          ['Pro', '29 € / month (24 € billed yearly)', 'If you deliver every week: saved projects, branded reports and large files'],
+          ['One-off report', '{{price.report.single}} per model', 'Hosted report with a verification link for 12 months; the file is processed once and deleted after 24 hours'],
+          ['Pack of 5', '{{price.report.pack5}}', 'Five reports to use within 12 months'],
+          ['Pro', '{{price.pro.monthly}} / month ({{price.pro.perMonthYearly}} billed yearly)', 'If you deliver every week: saved projects, branded reports and large files'],
         ],
         after: 'No payment is taken today: the hosted report is in early access. Prices exclude VAT. See all plans on [pricing](pricing).',
       },
@@ -220,7 +220,7 @@ export const copy: LangCopy = {
         ],
       },
       faq: [
-        ['Is the 19 € report available today?', 'It is in early access, without payment. The check and the printable certificate already work for free in the [validator](validator).'],
+        ['Is the {{price.report.single}} report available today?', 'It is in early access, without payment. The check and the printable certificate already work for free in the [validator](validator).'],
         ['Which rules are checked?', 'The 44 basic quality rules of the validator, plus any IDS file you load, such as your client\'s.'],
         ['I deliver to several clients every month.', 'Then Pro or, if you receive models from others too, [IFC delivery control](delivery) fits better.'],
       ],

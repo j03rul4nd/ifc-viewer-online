@@ -112,7 +112,7 @@ const es: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flujo de recepción de entregas, del paquete a la decisión', caption: 'Todo el flujo en una pantalla. Capturado de la versión que funciona.' },
       close: [
-        'El plan añade el proyecto alojado: enlace compartido, historial de versiones y 5 puestos, a 149 € al mes (119 € al mes en anual). Los 10 primeros clientes tienen un 30 % de descuento durante 12 meses.',
+        'El plan añade el proyecto alojado: enlace compartido, historial de versiones y 5 puestos, a {{price.project.monthly}} al mes ({{price.project.perMonthYearly}} al mes en anual). Los 10 primeros clientes tienen un 30 % de descuento durante 12 meses.',
         'Está en acceso anticipado y no se vende. Te escribo una vez cuando abra, con esas condiciones.',
       ],
       ps: 'P.D. ¿Cuántas subcontratas te mandan modelos en un proyecto normal? Ese número decide si te compensa.',
@@ -312,8 +312,8 @@ const es: LangPack = {
       ],
       stepsTitle: 'Lo que hay:',
       steps: [
-        { lead: 'Pro, 29 € al mes.', text: 'Para una persona. O 288 € al año, que son 24 € al mes.' },
-        { lead: 'Proyecto, 149 € al mes.', text: 'Por proyecto activo, 5 puestos incluidos, subcontratas gratis. 119 € al mes en anual.' },
+        { lead: 'Pro, {{price.pro.monthly}} al mes.', text: 'Para una persona. O {{price.pro.yearly}} al año, que son {{price.pro.perMonthYearly}} al mes.' },
+        { lead: 'Proyecto, {{price.project.monthly}} al mes.', text: 'Por proyecto activo, 5 puestos incluidos, subcontratas gratis. {{price.project.perMonthYearly}} al mes en anual.' },
         { lead: 'Condiciones de fundador.', text: 'Los 10 primeros clientes de Proyecto u Organización tienen un 30 % de descuento durante 12 meses.', link: { label: 'Ver los planes', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flujo de recepción de entregas, del paquete a la decisión', caption: 'El flujo de entregas que aloja el plan Proyecto. Capturado de la versión que funciona.' },

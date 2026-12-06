@@ -14,6 +14,7 @@
 import { pricingPath } from '../pricing/pricing-paths'
 import { MAIL_LANGS, type LangPack, type MailKind, type MailLang } from './mail-copy/types'
 import en from './mail-copy/en'
+import { resolvePriceTokensDeep } from '../pricing/plans'
 import es from './mail-copy/es'
 import fr from './mail-copy/fr'
 import de from './mail-copy/de'
@@ -27,7 +28,10 @@ import ca from './mail-copy/ca'
 export type { MailInterest, MailKind, LifecycleKind, MailLang } from './mail-copy/types'
 export { MAIL_LANGS } from './mail-copy/types'
 
-const PACKS: Record<MailLang, LangPack> = { en, es, fr, de, pt, it, zh, ja, th, ca }
+// Prices in the copy are {{price.…}} placeholders filled from src/lib/pricing/plans.ts.
+const PACKS = Object.fromEntries(
+  Object.entries({ en, es, fr, de, pt, it, zh, ja, th, ca }).map(([l, p]) => [l, resolvePriceTokensDeep(p, l)]),
+) as Record<MailLang, LangPack>
 
 /** Letters to people with an account; their footer says so. */
 const ACCOUNT_KINDS: ReadonlySet<MailKind> = new Set<MailKind>(['signin_welcome', 'first_upload', 'performance_tips', 'error_tips', 'checkout_abandoned', 'purchase_receipt'])
