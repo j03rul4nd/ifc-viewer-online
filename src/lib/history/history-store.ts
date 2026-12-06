@@ -18,6 +18,8 @@ export interface HistoryBackend {
   list(projectKey: string): Promise<HealthSnapshot[]>
   /** Adds a snapshot and returns the project's history after the write. */
   add(snapshot: HealthSnapshot): Promise<HealthSnapshot[]>
+  /** Every stored snapshot on this device (local backend only). */
+  listAll?(): Promise<HealthSnapshot[]>
 }
 
 /** Network seam for the account backend (Worker /account/history). Calls may throw. */
@@ -120,6 +122,15 @@ export function localBackend(): HistoryBackend {
   return {
     kind: 'local',
     async list(key) { return (await read(key))?.snapshots ?? [] },
+    async listAll() {
+      const d = await db()
+      let recs: ProjectRecord[] = [...memory.values()]
+      if (d) {
+        try { recs = await reqP(d.transaction(STORE).objectStore(STORE).getAll()) as ProjectRecord[] }
+        catch { /* memory copy */ }
+      }
+      return recs.flatMap((r) => r.snapshots ?? [])
+    },
     async add(s) {
       const prev = (await read(s.projectKey))?.snapshots ?? []
       const snapshots = appendSnapshot(prev, s)
