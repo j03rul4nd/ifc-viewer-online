@@ -15,6 +15,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from './pricing/pricing-data'
 import { COPY } from './pricing/pricing-i18n'
+import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
@@ -128,7 +129,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
           </dl>
         </div>
         <figure class="frame">${media(FEATURE_MEDIA[plan][i], fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
-      </section>`).join('')
+      </section>${PLAN_EXPLAINERS[plan][i] ? `
+      ${isoFigure(PLAN_EXPLAINERS[plan][i]!, lang)}` : ''}`).join('')
   const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
 
   return `<!doctype html>
@@ -153,7 +155,7 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${DETAIL_CSS}</style>
+  <style>${PAGE_CSS}${DETAIL_CSS}${isoCss()}</style>
 </head>
 <body>
   <a class="skip" href="#main">${esc(t.h1)}</a>
