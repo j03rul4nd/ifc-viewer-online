@@ -63,7 +63,8 @@ import {
   type SolvedProfile, type VerticalWay, type ProfileSampler,
 } from './vertical-network'
 import { createGroundResolver } from './terrain-truth'
-import { roadNetworkSteps, type NetworkWay } from './road-network'
+import { roadNetworkSteps, type NetworkWay, type RoadRibbon, type RoadJunctionSurface } from './road-network'
+import { buildFootprintIndex, clearJunction, clearRibbon } from './road-clearance'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import {
@@ -154,6 +155,13 @@ export interface LayerMeshOptions {
    * it.
    */
   focusN?: { nx: number; ny: number } | null
+  /**
+   * Plan outlines of the loaded models, normalized. The road builder keeps
+   * carriageways out of them as it does out of OSM buildings (road-clearance):
+   * the model's own OSM footprint has been suppressed, so without this the
+   * asphalt would run straight under it.
+   */
+  solidFootprints?: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>> | null
 }
 
 /** Fallback light, matching DEFAULT_TERRAIN_LOOK — NW at 45°, cartographic. */
@@ -1749,6 +1757,36 @@ function* linearLayerSteps(
    */
   let lift = baseLift
 
+  /**
+   * Buildings a carriageway must not enter: OSM footprints standing on the
+   * ground (an open canopy or a part lifted over the street does not count)
+   * plus the loaded models' plans. Built lazily, once per layer.
+   */
+  let footprintIndex: ReturnType<typeof buildFootprintIndex> | null = null
+  const clearanceOpts = { margin: 0.5 * mToN, minHalf: 1.5 * mToN, step: 1.5 * mToN }
+  const clearNetwork = <N extends { ribbons: RoadRibbon[]; junctions: RoadJunctionSurface[] }>(net: N): N => {
+    if (!footprintIndex) {
+      const rings: Array<ReadonlyArray<{ x: number; y: number }>> = []
+      for (const f of features) {
+        if (f.kind !== 'building' || !f.ring || f.style.openCanopy) continue
+        if ((f.height.minHeightM ?? 0) > 2) continue
+        rings.push(projectRing(f.ring))
+      }
+      for (const r of opts.solidFootprints ?? []) rings.push(r)
+      footprintIndex = buildFootprintIndex(rings, 50 * mToN)
+    }
+    if (footprintIndex.size === 0) return net
+    const idx = footprintIndex
+    const ribbons = net.ribbons.map((r) => {
+      const structure = opts.vertical?.get(r.sourceId)?.structure ?? 'ground'
+      return structure === 'ground' ? clearRibbon(r, idx, clearanceOpts) : r
+    })
+    const onGround = (id: string) => (opts.vertical?.get(id)?.structure ?? 'ground') === 'ground'
+    const junctions = net.junctions.map((j) =>
+      j.sourceIds.every(onGround) ? clearJunction(j, idx, clearanceOpts.margin) : j)
+    return { ...net, ribbons, junctions }
+  }
+
   // Typed, growing sinks — see growable-array for the 1.5 s this saves.
   const positions = new GrowableArray('f64')
   const colors = new GrowableArray('f32')
@@ -2530,7 +2568,9 @@ function* linearLayerSteps(
     // nothing at equal depth, and equal depth is exactly what two overlapping
     // networks produce.
     lift = baseLift + CLASS_LIFT_M[cls] * mToN
-    const network = yield* roadNetworkSteps(classWays, { mToN })
+    const rawNetwork = yield* roadNetworkSteps(classWays, { mToN })
+    // Surveyed footprints beat guessed road widths: see road-clearance.
+    const network = kind === 'road' ? clearNetwork(rawNetwork) : rawNetwork
     // Class-wide fallback, still used by the paths that do not go through the
     // road network (rail alignments, area ways). Ribbons override it per way.
     const drop = ROAD_CLASS_KERB_M[cls] * mToN
