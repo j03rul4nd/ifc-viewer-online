@@ -166,6 +166,11 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
               basis="Legitimate interest (Art. 6(1)(f)) — not sent if you object to analytics (below) or your browser signals GPC / Do Not Track"
             />
             <TableRow
+              data="When you are signed in: project health results (scores, issue counts, and the project name taken from the file name), stored on our EU server (Neon, Frankfurt, Germany)"
+              purpose="Show your project history across your devices; you can delete it from your account at any time"
+              basis="Contract (Art. 6(1)(b)) — part of the account service you signed up for; never the model contents"
+            />
+            <TableRow
               data="Invitation / referral tag from a link (e.g. ?ref=… or /i/…)"
               purpose="See which outreach or article a visit came from, to improve it"
               basis="Legitimate interest (Art. 6(1)(f)) — a non-personal campaign label, session-only, no cookie"

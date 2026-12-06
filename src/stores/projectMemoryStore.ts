@@ -8,6 +8,7 @@ import type { ValidationResult } from '../types'
 import { buildSnapshot, trendOf, type HealthSnapshot } from '../lib/history/snapshot'
 import { HISTORY_SYNC_ENABLED, accountBackend, localBackend, type HistoryBackend } from '../lib/history/history-store'
 import { createAccountHistoryClient } from '../lib/history/account-history-client'
+import { uploadLocalHistoryOnSignIn } from '../lib/history/signin-upload'
 import { useCloudAccountStore } from './cloudAccountStore'
 import { markOfferDismissed, markOfferShown, offerAllowed, readOfferState } from '../lib/history/signin-offer'
 import { trackSigninOfferClicked, trackSigninOfferShown, trackSnapshotSaved } from '../lib/analytics'
@@ -63,6 +64,24 @@ function getBackend(ctx: Pick<RunContext, 'signedIn' | 'accountEnabled'>): Histo
   }
   return local
 }
+
+/** Sign-in: upload this device's local runs once per user (background, silent). */
+let uploadedFor: string | null = null
+function onAccountChange(status: string, userId: string | null): void {
+  if (!HISTORY_SYNC_ENABLED || status !== 'signed-in' || !userId || uploadedFor === userId) return
+  uploadedFor = userId
+  local ??= localBackend()
+  const client = createAccountHistoryClient(async () => {
+    const fn = useCloudAccountStore.getState().getToken
+    return fn ? fn() : null
+  })
+  void uploadLocalHistoryOnSignIn({ userId, local, client })
+}
+try {
+  const s0 = useCloudAccountStore.getState()
+  onAccountChange(s0.status, s0.userId)
+  useCloudAccountStore.subscribe((s) => onAccountChange(s.status, s.userId))
+} catch { /* never block the UI */ }
 
 /** Test seam: force a backend, or null to restore the per-run pick. */
 export function __setHistoryBackend(b: HistoryBackend | null): void { backend = b; account = null }
