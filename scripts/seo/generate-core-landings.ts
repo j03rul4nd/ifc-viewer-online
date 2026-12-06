@@ -50,7 +50,7 @@ import { explainerCss, explainerFigure } from '../iso/figure'
 
 /** Isometric explainers (scripts/iso). */
 const explainers = (f: Family, l: Lang): string =>
-  f === 'validator' ? `<section class="isx-sec"><div class="wrap">${explainerFigure('ids', l)}${explainerFigure('clash', l)}</div></section>` : ''
+  f === 'validator' ? `<section class="isx-sec"><div class="wrap">${explainerFigure('ids', l)}${explainerFigure('clash-layers', l)}</div></section>` : ''
 
 // Prices are written as {{price.…}} placeholders and filled from src/lib/pricing/plans.ts.
 export const COPY: Record<Lang, LangCopy> = Object.fromEntries(

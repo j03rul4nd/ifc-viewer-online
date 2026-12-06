@@ -3,7 +3,7 @@
 // — or (2) one self-contained .svg file under public/images/explainers/.
 
 import { f1 } from './iso-render'
-import { drawingCss, MATERIALS, standaloneTokens, tones } from './palette'
+import { drawingCss, MATERIALS, NEUTRAL, standaloneTokens, tones } from './palette'
 import { buildScene, type Drawing, type Scene, type SceneId } from './scenes'
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -25,6 +25,12 @@ const MARKS_CSS = [
   '.isx .frf{fill:var(--x-accent);fill-opacity:.12}.isx .frw{fill:none;stroke:var(--x-accent);stroke-width:1.5}.isx .frl{stroke:var(--x-accent);stroke-width:1.2;stroke-dasharray:4 3}',
   '.isx .cam rect,.isx .cam path{fill:var(--x-accent)}.isx .cam .lens{fill:var(--x-canvas)}',
   '.isx .tbg{fill:var(--x-canvas)}',
+  '.isx .tol path{fill-opacity:.32;stroke-dasharray:3 3}.isx .tolh{fill:none;stroke:var(--x-danger);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}',
+  '.isx .vl{fill:none;stroke:var(--x-danger);stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.isx .ring{fill:var(--x-canvas);stroke:var(--x-danger);stroke-width:2}',
+  '.isx .arw{fill:none;stroke:var(--x-text2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.isx .arw.ok{stroke:var(--x-ok)}.isx .arw.danger{stroke:var(--x-danger)}.isx .arw.accent{stroke:var(--x-accent)}',
+  '.isx .win{fill:var(--x-panel);stroke:var(--x-line);stroke-width:1.5}.isx .wbar{fill:var(--x-line)}.isx .wdot{fill:var(--x-text2);opacity:.5}',
+  '.isx .chip rect{fill:var(--x-panel);stroke:var(--x-text2);stroke-width:1.2}.isx .chip text{fill:var(--x-text);font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}.isx .chip.ok rect{stroke:var(--x-ok)}.isx .chip.danger rect{stroke:var(--x-danger)}.isx .chip.accent rect{stroke:var(--x-accent)}.isx .chip.warn rect{stroke:var(--x-warn)}',
+  '.isx .chk{fill:var(--x-ok)}.isx .chk path{fill:none;stroke:var(--x-canvas);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}',
   '.isx text.st{fill:var(--x-text);font:600 15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}.isx text.sb{fill:var(--x-text2);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}.isx text.sk{fill:var(--x-accent);font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase}',
   // motion: the exploded floors settle into place as the figure scrolls in
   '@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.isx .lift{animation:isx-lift linear both;animation-timeline:view();animation-range:entry 10% cover 45%}.isx .marks,.isx .pin,.isx .zoom,.isx .fr{animation:isx-in linear both;animation-timeline:view();animation-range:cover 30% cover 50%}}}',
@@ -61,8 +67,10 @@ const FIGURE_CSS = [
   '.isx-flow p{margin:0;font-size:13.5px;line-height:1.5;color:var(--lc-text-2)}',
   '.isx-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--lc-line)}.isx-bar i{display:block}',
   '.isx-flowhead{padding:18px 20px 0}',
-  '@media (max-width:860px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}.isx-flow{grid-template-columns:1fr 1fr}.isx-flow li+li::before{display:none}}',
-  '@media (max-width:520px){.isx-flow{grid-template-columns:1fr;gap:18px}.isx-stage{padding:6px}.isx-side{padding:16px}}',
+  '.isx-flow2{grid-template-columns:repeat(2,minmax(0,1fr))}.isx-flowfoot{padding:0 20px 16px}.isx-flowfoot .isx-legend{border-top:0;padding-top:0}',
+  '.isx-chk{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lc-text-2)}',
+  '@media (max-width:860px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}.isx-flow,.isx-flow2{grid-template-columns:1fr 1fr}.isx-flow li+li::before{display:none}}',
+  '@media (max-width:520px){.isx-flow,.isx-flow2{grid-template-columns:1fr;gap:18px}.isx-stage{padding:6px}.isx-side{padding:16px}}',
 ].join('')
 
 export function explainerCss(): string {
@@ -93,13 +101,33 @@ export function explainerFigure(id: SceneId, lang = 'en'): string {
   const fid = `isx-${id}-${lang}`
   if (s.steps) {
     const items = s.steps.map((st, i) => {
-      const tot = st.counts.pass + st.counts.fail + st.counts.untested || 1
-      const bar = `<div class="isx-bar" aria-hidden="true"><i style="width:${f1((st.counts.pass / tot) * 100)}%;background:var(--lc-ok)"></i><i style="width:${f1((st.counts.fail / tot) * 100)}%;background:var(--lc-danger)"></i></div>`
+      const c = st.counts
+      const tot = c ? c.pass + c.fail + c.untested || 1 : 1
+      const bar = c ? `<div class="isx-bar" aria-hidden="true"><i style="width:${f1((c.pass / tot) * 100)}%;background:var(--lc-ok)"></i><i style="width:${f1((c.fail / tot) * 100)}%;background:var(--lc-danger)"></i></div>` : ''
       return `<li><div class="isx-mini">${svgEl(st.drawing, `${fid}-${i}`, st.title, st.body)}</div>${bar}<h4>${esc(st.title)}</h4><p>${esc(st.body)}</p></li>`
     }).join('')
-    return `<figure class="isx-fig isx-fig-flow" aria-label="${esc(s.title)}"><div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow">${items}</ol></figure>`
+    return `<figure class="isx-fig isx-fig-flow" aria-label="${esc(s.title)}"><div class="isx-flowhead"><p class="isx-t">${esc(s.title)}</p><p class="isx-d">${esc(s.desc)}</p></div><ol class="isx-flow${s.cols === 2 ? ' isx-flow2' : ''}">${items}</ol>${s.notes.length || s.legend.length ? `<div class="isx-flowfoot">${s.legend.length ? `<ul class="isx-legend">${s.legend.map((l) => `<li>${cube(l.mat)}${esc(l.label)}${l.count !== undefined ? ` <b>${l.count}</b>` : ''}</li>`).join('')}</ul>` : ''}</div>` : ''}</figure>`
   }
   return `<figure class="isx-fig isx-fig-${id}"><div class="isx-grid"><div class="isx-stage">${svgEl(s.drawing, fid, s.title, s.desc)}</div>${sideHtml(s)}</div></figure>`
+}
+
+// ── Blog fragment ────────────────────────────────────────────────────────────
+
+/**
+ * The landing roles (--lc-*) mapped onto the app's own theme tokens
+ * (src/index.css), so the figure follows the blog's dark / .lp-light switch,
+ * not the OS preference. No literal colour here.
+ */
+const HOST_CSS = [
+  '.isx-host{--lc-canvas:var(--bg);--lc-panel:var(--surface);--lc-line:var(--border);--lc-text:var(--text);--lc-text-2:var(--text-secondary);--lc-text-3:var(--text-tertiary);--lc-accent:var(--accent);--lc-on-accent:var(--accent-contrast);--lc-accent-text:var(--accent);--lc-ok:var(--ok);--lc-warn:var(--warn);--lc-danger:var(--danger);--lc-shadow:var(--bg)}',
+  '.lp-light .isx-host{--lc-shadow:var(--text)}',
+  `.isx-host .isx.isx.isx{${NEUTRAL.dark}}.lp-light .isx-host .isx.isx.isx{${NEUTRAL.light}}`,
+  '.isx-host .isx-fig{margin:0}',
+].join('')
+
+/** Self-contained HTML fragment (styles + figure) for a blog post. */
+export function explainerFragment(id: SceneId, lang = 'en'): string {
+  return `<style>${explainerCss()}${HOST_CSS}</style>${explainerFigure(id, lang)}`
 }
 
 // ── Standalone .svg ──────────────────────────────────────────────────────────
@@ -132,8 +160,8 @@ export function explainerSvgFile(id: SceneId, lang = 'en'): string {
       const arrow = i ? `<path class="ld" d="M${x - gap + 8} ${pad + 100}l8 8-8 8"/>` : ''
       return `${arrow}<g transform="translate(${x} ${pad + 44})"><rect class="bgc" width="${W}" height="${f1(h)}" rx="8"/><g transform="scale(${Math.round(k * 1000) / 1000}) translate(${f1(-vx)} ${f1(-vy)})">${st.drawing.body}</g><text class="st" y="${f1(h + 28)}">${i + 1}. ${esc(st.title)}</text>${lines.map((l, j) => `<text class="sb" y="${f1(h + 50 + j * 18)}">${esc(l)}</text>`).join('')}</g>`
     })
-    const H = 44 + 230 + 130 + pad
-    const Wt = pad * 2 + W * 4 + gap * 3
+    const H = 44 + Math.max(...s.steps.map((st) => (st.drawing.viewBox[3] * W) / st.drawing.viewBox[2])) + 130 + pad
+    const Wt = pad * 2 + W * s.steps.length + gap * (s.steps.length - 1)
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Wt} ${H}" role="img" aria-labelledby="${fid}-t ${fid}-d"><title id="${fid}-t">${esc(s.title)}</title><desc id="${fid}-d">${esc(s.desc)}</desc><style>${css}${bg}</style><defs>${s.steps.map((st) => st.drawing.defs).join('')}</defs><rect class="bgp" width="100%" height="100%"/><g class="isx"><text class="st" x="${pad}" y="${pad + 14}">${esc(s.title)}</text>${cells.join('')}</g></svg>`
   }
   const [vx, vy, vw, vh] = s.drawing.viewBox

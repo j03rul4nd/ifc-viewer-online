@@ -1415,6 +1415,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "Pequeños detalles que lo hacen leerse como un documento" },
       {
         type: "ul",
@@ -2450,6 +2451,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "Prueba la regla antes de que llegue a nadie" },
       {
         type: "p",
@@ -2962,6 +2964,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "La cámara forma parte de la incidencia" },
       {
         type: "p",
@@ -3800,6 +3803,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "Que una herramienta encuentre muchos choques no es una virtud. Lo que cuenta es lo rápido que llegas a la lista corta.",
       },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "Pruebas duras y con holgura, organizadas en una matriz" },
       { type: "p", text: "Hay dos tipos de prueba:" },
       {
@@ -4201,6 +4205,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           ". Esta entrada va del paso siguiente: cómo recibir.",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "Paso 1 (gratis hoy): que el proveedor compruebe antes de enviar" },
       {
         type: "p",
@@ -13017,6 +13022,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "Léelo en voz alta y es exactamente la frase del EIR: todo IfcDoor debe tener un FireRating en Pset_DoorCommon, guardado como label. El minOccurs=\"1\" de la aplicabilidad añade una segunda afirmación que se pasa por alto con facilidad: el modelo debe contener al menos una puerta. Sin él, un modelo sin ninguna puerta pasa, y eso rara vez es lo que alguien quería decir.",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "Las seis facetas y qué comprueba realmente cada una" },
       {
         type: "table",
@@ -13437,6 +13443,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 frente a 3.0: las diferencias que rompen las importaciones" },
       {
         type: "image",
@@ -21647,6 +21654,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "El flujo de trabajo descrito aquí lleva menos de cinco minutos para un modelo típico y produce un informe de comprobación que sirve como registro de conformidad. Puede ejecutarlo cada autor BIM antes de cada subida al CDE, y los coordinadores BIM como control de entrada para los modelos recibidos.",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "El flujo de comprobación en cuatro pasos" },
       {
         type: "code",

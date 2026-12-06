@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { clipPrism, project, renderPrisms, type Prism } from './iso-render'
 import { overlap } from './geometry'
 import { buildScene, type SceneId } from './scenes'
-import { explainerFigure, explainerSvgFile } from './figure'
+import { explainerFigure, explainerFragment, explainerSvgFile } from './figure'
+import { VARIANTS } from './variants'
+import { BLOG_SCENES } from './build-explainers'
+import { ISO_STRINGS } from './strings'
+import { ALL_BLOG_POSTS } from '../../src/lib/blog-posts'
 
 const box = (x: number, y: number, w: number, d: number, z0: number, z1: number, mat = 'w'): Prism => ({
   pts: [[x, y], [x + w, y], [x + w, y + d], [x, y + d]], z0, z1, mat,
@@ -47,7 +51,7 @@ describe('clipPrism', () => {
 })
 
 describe('scenes', () => {
-  for (const id of ['clash', 'ids', 'bcf', 'flow'] as SceneId[]) {
+  for (const id of ['clash', 'ids', 'bcf', 'flow', ...VARIANTS] as SceneId[]) {
     it(`${id}: valid viewBox, no NaN, small enough`, () => {
       const s = buildScene(id)
       const vb = s.drawing.viewBox
@@ -65,5 +69,31 @@ describe('scenes', () => {
   it('clash scene finds real duct × beam overlaps', () => {
     const s = buildScene('clash')
     expect(s.legend.find((l) => l.mat === 'F')!.count).toBeGreaterThan(0)
+  })
+  it('every variant renders in every language with its own words', () => {
+    for (const id of VARIANTS) {
+      const en = buildScene(id, 'en')
+      for (const lang of Object.keys(ISO_STRINGS)) {
+        const s = buildScene(id, lang)
+        const html = explainerFragment(id, lang)
+        expect(html, `${id}/${lang}`).not.toMatch(/NaN|undefined|Infinity|\{[a-z0-9]+\}/)
+        if (lang !== 'en') expect(s.title, `${id}/${lang}`).not.toBe(en.title)
+      }
+    }
+  })
+  it('the blog fragments carry no literal colour', () => {
+    for (const id of BLOG_SCENES) expect(explainerFragment(id)).not.toMatch(/#[0-9a-f]{3,8}|rgba?\(/i)
+  })
+})
+
+describe('explainers in the blog', () => {
+  const used = ALL_BLOG_POSTS.flatMap((p) => p.content.filter((b) => b.type === 'explainer').map((b) => ({ slug: p.slug, scene: (b as { scene: string }).scene })))
+  it('use scenes that have blog fragments', () => {
+    expect(used.length).toBeGreaterThanOrEqual(9)
+    for (const u of used) expect(BLOG_SCENES, u.slug).toContain(u.scene)
+  })
+  it('never repeat a picture across posts', () => {
+    const scenes = used.map((u) => u.scene)
+    expect(new Set(scenes).size).toBe(scenes.length)
   })
 })

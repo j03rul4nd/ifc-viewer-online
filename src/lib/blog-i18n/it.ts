@@ -1414,6 +1414,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "Piccoli dettagli che lo fanno leggere come un documento" },
       {
         type: "ul",
@@ -2450,6 +2451,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "Testa la regola prima che arrivi a qualcuno" },
       {
         type: "p",
@@ -2959,6 +2961,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "La camera fa parte della segnalazione" },
       {
         type: "p",
@@ -3793,6 +3796,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Uno strumento che trova molte interferenze non ti sta facendo un favore. Conta quanto in fretta arrivi all'elenco breve.",
       },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "Test hard e di distanza, organizzati in una matrice" },
       { type: "p", text: "Ci sono due tipi di test:" },
       {
@@ -4197,6 +4201,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ". Questo articolo riguarda il passo successivo: come ricevere.",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "Passo 1 (gratis oggi): il fornitore controlla prima di inviare" },
       {
         type: "p",
@@ -13703,6 +13708,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Letta ad alta voce è esattamente la frase dell'EIR: ogni IfcDoor deve avere un FireRating in Pset_DoorCommon, salvato come label. Il minOccurs=\"1\" nell'applicabilità aggiunge una seconda affermazione facile da trascurare: il modello deve contenere almeno una porta. Senza, un modello senza alcuna porta passa, e raramente è ciò che si intendeva.",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "Le sei facet e cosa verifica davvero ognuna" },
       {
         type: "table",
@@ -14113,6 +14119,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 contro 3.0: le differenze che rompono le importazioni" },
       {
         type: "image",
@@ -15114,6 +15121,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         section: "Come correggere i GUID duplicati",
         why: "La correzione completa per l'errore più comune, per ogni strumento di authoring.",
       },
+      { type: "explainer", scene: "ids-heatmap" },
       { type: "h2", text: "2. Elementi orfani" },
       {
         type: "p",
@@ -22718,6 +22726,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Il flusso descritto qui richiede meno di cinque minuti per un modello tipico e produce un report di controllo che funge da registrazione di conformità. Può essere eseguito dai singoli autori BIM prima di ogni caricamento sul CDE, e dai BIM Coordinator come controllo di ingresso sui modelli ricevuti.",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "Il flusso di controllo in quattro passaggi" },
       {
         type: "code",

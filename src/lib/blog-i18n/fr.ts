@@ -1435,6 +1435,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "Les petits détails qui en font un document" },
       {
         type: "ul",
@@ -2481,6 +2482,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "Tester la règle avant qu'elle n'atteigne quiconque" },
       {
         type: "p",
@@ -2998,6 +3000,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "La caméra fait partie du problème" },
       {
         type: "p",
@@ -3841,6 +3844,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Un outil qui trouve beaucoup de conflits ne vous rend pas service. Ce qui compte, c'est la rapidité avec laquelle vous arrivez à la liste courte.",
       },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "Tests stricts et de tolérance, organisés en matrice" },
       { type: "p", text: "Il existe deux types de test :" },
       {
@@ -4248,6 +4252,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ". Cet article traite de l'étape suivante : comment recevoir.",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "Étape 1 (gratuite aujourd'hui) : le fournisseur vérifie avant d'envoyer" },
       {
         type: "p",
@@ -13800,6 +13805,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Lisez-la à voix haute : c'est exactement la phrase de l'EIR. Chaque IfcDoor doit avoir un FireRating dans Pset_DoorCommon, stocké comme label. Le minOccurs=\"1\" de l'applicabilité ajoute une seconde affirmation facile à manquer : le modèle doit contenir au moins une porte. Sans lui, un modèle sans aucune porte passe, ce qui est rarement l'intention de qui que ce soit.",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "Les six facettes et ce que chacune teste vraiment" },
       {
         type: "table",
@@ -14210,6 +14216,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 contre 3.0 : les différences qui cassent les imports" },
       {
         type: "image",
@@ -15104,6 +15111,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         section: "Comment corriger les GUID en double",
         why: "La correction complète de l'erreur la plus courante, pour chaque outil de modélisation.",
       },
+      { type: "explainer", scene: "ids-heatmap" },
       { type: "h2", text: "2. Éléments orphelins" },
       {
         type: "p",
@@ -22738,6 +22746,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Le déroulé décrit ici prend moins de cinq minutes pour une maquette type et produit un rapport de vérification qui sert de preuve de conformité. Il peut être exécuté par chaque auteur BIM avant chaque dépôt sur le CDE, et par les coordinateurs BIM comme contrôle de passage sur les maquettes entrantes.",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "Le déroulé de vérification en quatre étapes" },
       {
         type: "code",

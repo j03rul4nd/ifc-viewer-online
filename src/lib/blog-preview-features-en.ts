@@ -85,6 +85,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'We tested a real 94 MB IFC (the Shanghai Tower: 2,134 elements and 1.44 million triangles), all against all. Result: 4,827 clashes in 1,069 groups. Almost all of them were the façade against its own mullions and transoms, which in that file come as separate elements and not as parts of the curtain wall.' },
       shot('clash-detection-4827-clashes-94mb-tower', 800, 491, 'Clash test on the Shanghai Tower IFC: 4,827 results in groups and the time each step took', 'Design preview with sample data, Spanish interface. Geometry read in 0.7 s and tests in about 8 s on a laptop, with no server.'),
       { type: 'p', text: 'A tool that finds a lot of clashes is not doing you a favour. What counts is how fast you get to the short list.' },
+      { type: 'explainer', scene: 'clash-void' },
       { type: 'h2', text: 'Hard and clearance tests, organised in a matrix' },
       { type: 'p', text: 'There are two kinds of test:' },
       {
@@ -221,6 +222,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
         ],
       },
       { type: 'p', text: ['To pin down what to require, start with ', { text: 'IFC acceptance criteria', to: 'ifc-acceptance-criteria' }, ' and with ', { text: 'which quality clauses to put in the BEP', to: 'bim-execution-plan-ifc-quality-clauses' }, '. This post is about the next step: how to receive.'] },
+      { type: 'explainer', scene: 'flow-gate' },
       { type: 'h2', text: 'Step 1 (free today): the supplier checks before sending' },
       { type: 'p', text: 'You create a requirements link with your profile (EIR or IDS rules), the minimum score and your ISO 19650 naming convention. You paste it into the BEP, the tender documents or the email to subcontractors. The supplier opens it, drops their IFC and sees whether you will accept it: the file is checked in their browser and never leaves their computer. No account needed.' },
       { type: 'p', text: 'If the name or the score fails, they are told before sending, field by field, with a link to how to fix it.' },

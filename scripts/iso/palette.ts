@@ -26,13 +26,15 @@ export const MATERIALS: Record<string, { top: string; label: string }> = {
   P: { top: mix(T('ok'), 82, N), label: 'pass' },
   F: { top: mix(T('danger'), 84, N), label: 'fail' },
   U: { top: mix(N, 62, T('text-3')), label: 'untested' },
+  M: { top: mix(T('warn'), 80, N), label: 'partial' },
+  T: { top: mix(T('danger'), 45, N), label: 'tolerance' },
 }
 
 export function tones(top: string): [string, string, string] {
   return [top, mix(top, 80, T('shadow')), mix(top, 62, T('shadow'))]
 }
 
-const NEUTRAL = {
+export const NEUTRAL = {
   dark: `--x-n:${mix(T('text'), 86, T('canvas'))}`,
   light: `--x-n:${mix(T('panel'), 92, T('line'))}`,
 }
@@ -45,7 +47,7 @@ export function drawingCss(): string {
     r.push(`.isx .${k}0{fill:${t[0]}}.isx .${k}1{fill:${t[1]}}.isx .${k}2{fill:${t[2]}}`)
   }
   r.push(`.isx .k{fill:${mix(T('text-2'), 62, T('canvas'))}}.isx .fc path{stroke:${T('shadow')}}`)
-  r.push(`.isx{${NEUTRAL.dark};--x-ok:${T('ok')};--x-danger:${T('danger')};--x-accent:${T('accent-text')};--x-text:${T('text')};--x-text2:${T('text-2')};--x-line:${T('line')};--x-panel:${T('panel')};--x-canvas:${T('canvas')};--x-shadow:${T('shadow')};--x-white:${T('on-accent')}}`)
+  r.push(`.isx{${NEUTRAL.dark};--x-ok:${T('ok')};--x-danger:${T('danger')};--x-warn:${T('warn')};--x-accent:${T('accent-text')};--x-text:${T('text')};--x-text2:${T('text-2')};--x-line:${T('line')};--x-panel:${T('panel')};--x-canvas:${T('canvas')};--x-shadow:${T('shadow')};--x-white:${T('on-accent')}}`)
   r.push(`@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .isx{${NEUTRAL.light}}}:root[data-theme="light"] .isx{${NEUTRAL.light}}`)
   return r.join('')
 }

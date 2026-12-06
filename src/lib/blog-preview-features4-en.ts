@@ -183,6 +183,7 @@ export const PREVIEW_FEATURE_POSTS4_EN: BlogPost[] = [
         ],
       },
       shot('mail-weekly-report-top', 1280, 1900, 'Weekly coordination report: masthead, headline, Health Score stamp, three figures, clashes by discipline pair and model view', SAMPLE),
+      { type: 'explainer', scene: 'clash-reroute' },
       { type: 'h2', text: 'Small details that make it read like a document' },
       { type: 'ul', items: [
         'Grid axes A to F along the top, like a drawing sheet, so it is recognisable in the inbox.',

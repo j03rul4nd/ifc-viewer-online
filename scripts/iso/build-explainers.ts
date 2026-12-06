@@ -5,14 +5,30 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { explainerCss, explainerFigure, explainerSvgFile } from './figure'
+import { explainerCss, explainerFigure, explainerFragment, explainerSvgFile } from './figure'
 import { ISO_STRINGS } from './strings'
 import type { SceneId } from './scenes'
+import { VARIANTS } from './variants'
 import { TOKEN_CSS } from '../seo/landing-chrome'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const EXPLAINER_DIR = join(ROOT, 'public', 'images', 'explainers')
-export const SCENES: SceneId[] = ['clash', 'ids', 'bcf', 'flow']
+export const SCENES: SceneId[] = ['clash', 'ids', 'bcf', 'flow', ...VARIANTS]
+
+/** Scenes used by blog posts ({ type: 'explainer' }), written as HTML fragments ×10 languages. */
+export const BLOG_SCENES: SceneId[] = ['clash-void', 'clash-reroute', 'ids-sieve', 'ids-inspector', 'ids-heatmap', 'bcf-viewpoints', 'bcf-lifecycle', 'flow-versions', 'flow-gate']
+export const FRAGMENT_DIR = join(EXPLAINER_DIR, 'fig')
+
+export function writeFragments(): { files: number; bytes: number } {
+  mkdirSync(FRAGMENT_DIR, { recursive: true })
+  let files = 0, bytes = 0
+  for (const lang of Object.keys(ISO_STRINGS)) for (const id of BLOG_SCENES) {
+    const html = explainerFragment(id, lang)
+    writeFileSync(join(FRAGMENT_DIR, `${id}.${lang}.html`), html)
+    files++; bytes += html.length
+  }
+  return { files, bytes }
+}
 
 export function writeExplainers(): { files: number; bytes: number } {
   mkdirSync(EXPLAINER_DIR, { recursive: true })
@@ -31,6 +47,8 @@ const args = process.argv.slice(2)
 if (process.argv[1] && fileURLToPath(import.meta.url).replace(/\\/g, '/').endsWith(process.argv[1].replace(/\\/g, '/').replace(/^.*scripts\//, 'scripts/'))) {
   const r = writeExplainers()
   console.log(`[explainers] ${r.files} files, ${(r.bytes / 1024).toFixed(0)} KB`)
+  const fr = writeFragments()
+  console.log(`[explainers] ${fr.files} blog fragments, ${(fr.bytes / 1024).toFixed(0)} KB`)
   const i = args.indexOf('--preview')
   if (i >= 0) {
     const dir = args[i + 1]

@@ -1420,6 +1420,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "Kleine Details, die ihn wie ein Dokument wirken lassen" },
       {
         type: "ul",
@@ -2460,6 +2461,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "Die Regel testen, bevor sie jemanden erreicht" },
       {
         type: "p",
@@ -2979,6 +2981,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "Die Kamera gehört zum Issue" },
       {
         type: "p",
@@ -3833,6 +3836,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "p",
         text: "Ein Werkzeug, das viele Kollisionen findet, erweist Ihnen keinen Dienst. Entscheidend ist, wie schnell Sie bei der kurzen Liste ankommen.",
       },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "Harte Tests und Abstandstests in einer Matrix" },
       { type: "p", text: "Es gibt zwei Arten von Tests:" },
       {
@@ -4243,6 +4247,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ". Dieser Beitrag behandelt den nächsten Schritt: wie man empfängt.",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "Schritt 1 (heute kostenlos): Der Lieferant prüft vor dem Versand" },
       {
         type: "p",
@@ -13748,6 +13753,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "p",
         text: "Laut gelesen ist es genau der AIA-Satz: Jede IfcDoor muss ein FireRating in Pset_DoorCommon haben, gespeichert als Label. Das minOccurs=\"1\" in der Anwendbarkeit fügt eine zweite, leicht übersehene Aussage hinzu: Das Modell muss mindestens eine Tür enthalten. Ohne sie besteht ein Modell ganz ohne Türen – was selten gemeint war.",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "Die sechs Facetten und was jede wirklich prüft" },
       {
         type: "table",
@@ -14159,6 +14165,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 gegen 3.0: die Unterschiede, an denen Importe scheitern" },
       {
         type: "image",
@@ -22551,6 +22558,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "p",
         text: "Der hier beschriebene Workflow dauert für ein typisches Modell weniger als fünf Minuten und erzeugt einen Prüfbericht, der als Konformitätsnachweis dient. Er kann von einzelnen BIM-Autoren vor jedem CDE-Upload durchgeführt werden und von BIM-Koordinatoren als Torprüfung für eingehende Modelle.",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "Der vierstufige Prüfworkflow" },
       {
         type: "code",

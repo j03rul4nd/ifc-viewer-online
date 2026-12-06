@@ -291,6 +291,12 @@ export type ContentBlock =
       role: 'solo' | 'team' | 'receive' | 'build'
       talk: 'contractors' | 'engineering'
     }
+  /**
+   * Isometric explainer drawing (scripts/iso): the figure, its title and notes
+   * come pre-rendered per language from public/images/explainers/fig/, so the
+   * translation packs only repeat the scene id.
+   */
+  | { type: 'explainer'; scene: string }
   | { type: 'stat-row'; stats: Array<{ value: number; suffix?: string; prefix?: string; label: string }> }
   | { type: 'feature-grid'; items: Array<{ icon: string; title: string; body: string }> }
   | { type: 'comparison'; left: { label: string; color: string; items: string[] }; right: { label: string; color: string; items: string[] } }
@@ -1622,6 +1628,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'code', lang: 'xml', text: "<specification name=\"Doors carry a fire rating\" ifcVersion=\"IFC4\">\n  <applicability minOccurs=\"1\">\n    <entity><name><simpleValue>IFCDOOR</simpleValue></name></entity>\n  </applicability>\n  <requirements>\n    <property dataType=\"IFCLABEL\">\n      <propertySet><simpleValue>Pset_DoorCommon</simpleValue></propertySet>\n      <baseName><simpleValue>FireRating</simpleValue></baseName>\n    </property>\n  </requirements>\n</specification>" },
       { type: 'p', text: "Read it aloud and it is exactly the EIR sentence: every IfcDoor must have a FireRating in Pset_DoorCommon, stored as a label. The minOccurs=\"1\" on the applicability adds a second, easily-missed claim — the model must contain at least one door. Without it, a model with no doors at all passes, which is rarely what anybody meant." },
 
+      { type: 'explainer', scene: 'ids-sieve' },
       { type: 'h2', text: 'The six facets, and what each one really tests' },
       {
         type: 'table',
@@ -1824,6 +1831,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "A BCF file is a zip. Inside it, one folder per topic, each holding a markup.bcf (the topic, its comments and its viewpoint list), one or more .bcfv viewpoint files (camera, selection, visibility, clipping planes) and optional PNG snapshots. Everything is plain XML. You can unzip one and read it, and when a tool misbehaves, you should." },
       { type: 'code', lang: 'text', text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …" },
 
+      { type: 'explainer', scene: 'bcf-viewpoints' },
       { type: 'h2', text: '2.1 versus 3.0: the differences that break imports' },
       {
         type: "image",
@@ -2407,6 +2415,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "A GlobalId is the permanent identity of an IFC element — it survives model merges, version updates, and software migrations. When two elements share the same GUID, every tool that relies on stable references (BCF workflows, Revit link tracking, CDE versioning) breaks silently." },
       { type: 'callout', variant: 'tip', text: "In Revit: File → Export → IFC → Modify Setup → Advanced → set \"Export IFC GUIDs\" to \"Keep Existing\". This preserves stable GlobalIds rather than regenerating them on every export." },
       { type: 'related', to: 'duplicate-guids-ifc', section: 'How to Fix Duplicate GUIDs', why: 'The full fix for the most common error, per authoring tool.' },
+      { type: 'explainer', scene: 'ids-heatmap' },
       { type: 'h2', text: '2. Orphan Elements' },
       { type: 'p', text: "An orphan is a physical element with no spatial container in the IFC hierarchy — it exists in the file but doesn't appear in Project → Site → Building → Storey. Most viewers skip orphans entirely. The cause is usually elements placed on a level without being associated with a floor plan, or linked-file elements that lost their host storey on export." },
       { type: 'h2', text: '3. Wrong Container' },
@@ -7177,6 +7186,7 @@ Project acceptance or rejection`,
         type: 'p',
         text: 'The workflow described here takes less than five minutes for a typical model and produces a checking report that serves as a conformance record. It can be run by individual BIM authors before every CDE upload, and by BIM coordinators as a gate check on incoming models.',
       },
+      { type: 'explainer', scene: 'flow-versions' },
       { type: 'h2', text: 'The Four-Step Checking Workflow' },
       {
         type: 'code',

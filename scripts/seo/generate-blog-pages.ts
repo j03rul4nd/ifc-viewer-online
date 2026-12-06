@@ -43,6 +43,9 @@ import { serpWidth } from '../../src/lib/serp-width'
 import { HERO_SIZES, heroSources } from '../../src/lib/blog-hero'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { withRights, type DigitalSourceType, type ImageRights } from './image-metadata'
+import { explainerCss, explainerFigure } from '../iso/figure'
+import { standaloneTokens } from '../iso/palette'
+import type { SceneId } from '../iso/scenes'
 
 const SITE = (process.env.VITE_SITE_URL || 'https://www.ifcvieweronline.eu').replace(/\/$/, '')
 const OG_IMAGE = `${SITE}/og-image.png`
@@ -558,6 +561,9 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
     case 'sketch-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="500" loading="lazy" decoding="async" /></figure><p><a href="/sketch/">${esc(block.labels.open)}</a></p></section>`
+    case 'explainer':
+      // The same figure the app fetches, inline: drawing, title and notes in the page's language.
+      return `<style>${standaloneTokens()}${explainerCss()}</style>${explainerFigure(block.scene as SceneId, langOf(prefix))}`
     case 'feature-demo': {
       // No iframe for a crawler: what the demo shows, the sample-data note and the ladder.
       const lang = langOf(prefix)
