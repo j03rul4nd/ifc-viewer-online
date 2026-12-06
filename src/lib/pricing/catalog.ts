@@ -45,7 +45,13 @@ export const CREDIT_PACKS: CreditPack[] = [
   { id: 'pack_49', name: 'Studio',  priceEur: 49, credits: 650, bonus: '+30%' },
 ]
 
+import { PRICES, PLAN_NAMES, formatEur, formatNumber } from './plans'
+
+/** Internal ids (stable for the workspace preview): 'team' is sold as Project, 'business' as Organization. Public names come from plans.ts. */
 export type PlanId = 'free' | 'pro' | 'team' | 'business'
+
+/** Public plan id (src/lib/pricing/plans.ts) for each internal id. */
+export const PUBLIC_PLAN_OF: Record<PlanId, 'free' | 'pro' | 'project' | 'organization'> = { free: 'free', pro: 'pro', team: 'project', business: 'organization' }
 export type BillingPeriod = 'monthly' | 'yearly'
 
 export interface Plan {
@@ -59,40 +65,40 @@ export interface Plan {
   highlighted?: boolean
 }
 
-// Prices follow D-370 (2026-12-04, docs/business-growth/06 §3), the same list as
-// the public /pricing pages (scripts/seo/pricing/pricing-data.ts). Ids are
+// Prices come from src/lib/pricing/plans.ts (D-370), the same source as the
+// public /pricing pages, the blog and the landings. Ids are
 // internal and kept stable for the workspace preview: 'team' is sold as Project
 // (per active project, 5 seats included) and 'business' as Organization. Billing
 // is off: every paid plan is early access, and features not built yet are
 // marked "coming" where they are shown.
 export const PLANS: Plan[] = [
   {
-    id: 'free', name: 'Free', audience: 'Anyone with an IFC', monthlyEur: 0, yearlyEur: 0,
+    id: 'free', name: PLAN_NAMES.free, audience: 'Anyone with an IFC', monthlyEur: 0, yearlyEur: 0,
     features: ['Viewer, measure, section, multi-model', 'Health Score, rule checks and IDS', 'Requirements links, delivery report, BCF', 'Runs 100% in your browser — files never leave it'],
   },
   {
-    id: 'pro', name: 'Pro', audience: 'Freelancers, 1 person', monthlyEur: 29, yearlyEur: 288, highlighted: true,
+    id: 'pro', name: PLAN_NAMES.pro, audience: 'Freelancers, 1 person', monthlyEur: PRICES.pro.monthly, yearlyEur: PRICES.pro.yearly, highlighted: true,
     features: ['Reports with your logo (early access)', 'Large files checked on EU servers, 20 a month (coming)', 'Cloud projects, 20 GB (coming)', 'Auto-fix on the server (coming)'],
   },
   {
-    id: 'team', name: 'Project', audience: 'Per active project — 5 seats included', monthlyEur: 149, yearlyEur: 1428,
+    id: 'team', name: PLAN_NAMES.project, audience: `Per active project — ${PRICES.project.seats} seats included`, monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly,
     features: ['IDS requirements per project (early access)', 'Delivery link that checks before accepting (coming)', 'Auditable delivery history (coming)', 'Subcontractors deliver free, not counted as seats'],
   },
   {
-    id: 'business', name: 'Organization', audience: 'From €490 a month — unlimited projects', monthlyEur: null, yearlyEur: null,
-    features: ['Company IDS templates (coming)', 'Roles and portfolio reports (coming)', 'Priority support', 'Enterprise with SSO, DPA and on-premise: from €12,000 a year, on request'],
+    id: 'business', name: PLAN_NAMES.organization, audience: `From ${formatEur(PRICES.organization.fromMonthly)} a month — unlimited projects`, monthlyEur: null, yearlyEur: null,
+    features: ['Company IDS templates (coming)', 'Roles and portfolio reports (coming)', 'Priority support', `Enterprise with SSO, DPA and on-premise: from €${formatNumber(PRICES.enterprise.fromYearly)} a year, on request`],
   },
 ]
 
 /** One-off report (D-370): one model, server-checked, shareable report kept 12 months. Early access. */
-export const ONE_OFF_REPORT = { priceEur: 19, pack5Eur: 69, keptMonths: 12 } as const
+export const ONE_OFF_REPORT = { priceEur: PRICES.report.single, pack5Eur: PRICES.report.pack5, keptMonths: PRICES.report.keptMonths } as const
 
 /** Organization and Enterprise are "from" prices, sold through a conversation. */
-export const ORGANIZATION_FROM_EUR = 490
-export const ENTERPRISE_FROM_EUR_YEAR = 12000
+export const ORGANIZATION_FROM_EUR = PRICES.organization.fromMonthly
+export const ENTERPRISE_FROM_EUR_YEAR = PRICES.enterprise.fromYearly
 
 /** Founder offer (D-370): −30 % for 12 months, Project and Organization only, first 10 customers. */
-export const FOUNDER_OFFER = { discountPct: 30, months: 12, customers: 10, plans: ['team', 'business'] as PlanId[] } as const
+export const FOUNDER_OFFER = { discountPct: PRICES.founder.discountPct, months: PRICES.founder.months, customers: PRICES.founder.customers, plans: ['team', 'business'] as PlanId[] } as const
 
 /**
  * Rules the validation panel fixes free, in the browser (GUID regeneration and

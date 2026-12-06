@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import { PRICES, formatEur } from '../pricing/plans'
 import { renderLeadMail, MAIL_KINDS, MAIL_LANGS, mailLang } from './lead-mail-copy'
 import { sendPreviewMail } from './lead-mail'
 import { SUPPORTED_LOCALES } from '../../i18n/registry'
@@ -48,7 +49,8 @@ describe('lifecycle mails', () => {
 
   it('payments_open states the catalogue prices', () => {
     const t = renderLeadMail('payments_open', 'en', O).text
-    for (const s of ['29 €', '288 €', '149 €', '119 €', '30 %', '12 months', 'first 10']) expect(t).toContain(s)
+    const P = PRICES, e = (n: number) => formatEur(n, 'en')
+    for (const s of [e(P.pro.monthly), e(P.pro.yearly), e(P.project.monthly), e(P.project.perMonthYearly), '30 %', '12 months', 'first 10']) expect(t).toContain(s)
   })
 
   it('account letters say sync is on and files are never uploaded', () => {

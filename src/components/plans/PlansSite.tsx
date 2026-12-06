@@ -14,6 +14,7 @@ import { quoteApi, validationCredits, API_CREDIT_EUR, MB_PER_CREDIT, CREDITS_PER
 import { AI_ACTIONS, AI_CREDIT_EUR, AI_DISCLAIMER, MIN_AI_MARGIN, estimateAi } from '../../lib/plans/ai-credits'
 import type { FeatureStatus, PaidFeatureDef, PlanDef, PlanKey } from '../../lib/plans/types'
 import { trackPricingIntent } from '../../lib/analytics'
+import { PRICES } from '../../lib/pricing/plans'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 
 export type PlansPage = 'overview' | 'pro' | 'team' | 'reception' | 'api' | 'ai-credits'
@@ -131,7 +132,7 @@ function Overview() {
         })}
       </div>
       <p className="text-[12.5px] text-[var(--text-dim)] mt-5">
-        Founder offer: {Math.round(FOUNDER_OFFER.discount * 100)}% off Project and Organization for {FOUNDER_OFFER.months} months, for the first {FOUNDER_OFFER.seats} customers who share a case study. Building on top of us? <a href={hrefOf('api')} className="underline">Developer API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
+        Founder offer: {Math.round(FOUNDER_OFFER.discount * 100)}% off Project and Organization for {FOUNDER_OFFER.months} months, for the first {FOUNDER_OFFER.seats} customers who share a case study. Building on top of us? <a href={hrefOf('api')} className="underline">API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
       </p>
 
       <h2 className="text-[18px] font-semibold mt-14 mb-3">Add-ons</h2>
@@ -273,7 +274,7 @@ function AiCreditsPage() {
       <div className="grid gap-3 md:grid-cols-3 mb-12">
         {[
           ['Our own unit', 'An AI credit is not a provider token. If AI prices change, we revise the rate with 30 days\' notice — never silently.'],
-          ['Hard monthly cap', 'Pro includes 50 a month, Team and Reception 200. When they run out, AI stops until next month or until you add a pack.'],
+          ['Hard monthly cap', 'Pro includes 50 a month, Project 200. When they run out, AI stops until next month or until you add a pack.'],
           ['Always disclosed', `Every result says: “${AI_DISCLAIMER}” and stays a draft until someone reviews it.`],
         ].map(([t, b]) => <div key={t} className="rounded-[12px] border border-[var(--border)] p-4"><p className="text-[14px] font-medium">{t}</p><p className="text-[13px] text-[var(--text-dim)] mt-1">{b}</p></div>)}
       </div>
@@ -288,7 +289,7 @@ function AiCreditsPage() {
         <label className="block text-[13.5px] font-medium">Pages in the client's PDF <span className="tabular-nums">{pages}</span>
           <input type="range" min={1} max={200} value={pages} onChange={(e) => setPages(Number(e.target.value))} className="w-full mt-2 accent-[var(--accent)]" />
         </label>
-        <p className="text-[14px] mt-3 tabular-nums">An EIR draft uses about <strong>{cost}</strong> credits — {cost <= 200 ? 'within' : 'over'} a Team month.</p>
+        <p className="text-[14px] mt-3 tabular-nums">An EIR draft uses about <strong>{cost}</strong> credits — {cost <= 200 ? 'within' : 'over'} a Project month.</p>
       </div>
       <p className="text-[12px] text-[var(--text-faint)] mt-4">Every helper is priced at least {MIN_AI_MARGIN}× over what it costs us, measured, so a provider price rise never turns into a loss or a surprise bill.</p>
     </>
@@ -325,7 +326,7 @@ export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => vo
     switch (page) {
       case 'pro': return <PlanPage plan="pro" kicker="Pro · for one person" title="Your file opens, your client sees it, and there's a record."
         body="Large files on EU servers, projects with versions, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
-        proof={[{ label: 'a month, or €288 a year', value: EUR(29) }, { label: 'largest file on our servers', value: '1 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
+        proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'largest file on our servers', value: '1 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
       case 'reception': return <ReceptionPage />
       case 'api': return <ApiPage />
       case 'ai-credits': return <AiCreditsPage />

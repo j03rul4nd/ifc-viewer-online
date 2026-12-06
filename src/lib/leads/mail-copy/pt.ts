@@ -112,7 +112,7 @@ const pt: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Fluxo de receção de entregas, do pacote à decisão', caption: 'Todo o fluxo num ecrã. Capturado da versão que funciona.' },
       close: [
-        'O plano acrescenta o projeto alojado: link partilhado, histórico de versões e 5 lugares, por 149 € por mês (119 € por mês no anual). Os 10 primeiros clientes têm 30 % de desconto durante 12 meses.',
+        'O plano acrescenta o projeto alojado: link partilhado, histórico de versões e 5 lugares, por {{price.project.monthly}} por mês ({{price.project.perMonthYearly}} por mês no anual). Os 10 primeiros clientes têm 30 % de desconto durante 12 meses.',
         'Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir, com essas condições.',
       ],
       ps: 'P.S. Quantos subempreiteiros lhe enviam modelos num projeto normal? Esse número decide se compensa.',
@@ -312,8 +312,8 @@ const pt: LangPack = {
       ],
       stepsTitle: 'O que há:',
       steps: [
-        { lead: 'Pro, 29 € por mês.', text: 'Para uma pessoa. Ou 288 € por ano, que são 24 € por mês.' },
-        { lead: 'Projeto, 149 € por mês.', text: 'Por projeto ativo, 5 lugares incluídos, subempreiteiros grátis. 119 € por mês no anual.' },
+        { lead: 'Pro, {{price.pro.monthly}} por mês.', text: 'Para uma pessoa. Ou {{price.pro.yearly}} por ano, que são {{price.pro.perMonthYearly}} por mês.' },
+        { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Por projeto ativo, 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.' },
         { lead: 'Condições de fundador.', text: 'Os 10 primeiros clientes de Projeto ou Organização têm 30 % de desconto durante 12 meses.', link: { label: 'Ver os planos', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Fluxo de receção de entregas, do pacote à decisão', caption: 'O fluxo de entregas que o plano Projeto aloja. Capturado da versão que funciona.' },

@@ -18,6 +18,7 @@
 // tokens only (--bg, --surface, --border, --text*, --accent, --ok, --warn,
 // --danger), so `.lp-light` flips the whole page.
 
+import { PRICES, planName } from '../../lib/pricing/plans'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore, openFeatureRequest } from '../../stores/cloudAccountStore'
@@ -163,11 +164,11 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
 
   const lang = i18n.language || undefined
   const prices = useMemo(() => {
-    const pro = planDef('pro'), team = planDef('team')
+    const pro = planDef('pro'), team = planDef('reception')
     return {
       pro: fmtEur(Math.round((pro.yearlyEur ?? 0) / 12), lang), proMonthly: fmtEur(pro.monthlyEur ?? 0, lang),
       team: fmtEur(Math.round((team.yearlyEur ?? 0) / 12), lang), teamMonthly: fmtEur(team.monthlyEur ?? 0, lang),
-      teamMin: team.minUnits ?? 3,
+      teamMin: PRICES.project.seats,
     }
   }, [lang])
   const pricing = (role: 'solo' | 'team') => `${pricingPath((i18n.language ?? 'en').slice(0, 2))}?role=${role}`
@@ -227,7 +228,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   const goPlan = () => { cta('locked_feature'); setTab('overview'); requestAnimationFrame(() => document.getElementById('dash-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   const scoreColor = (n: number) => (n >= SCORE_OK ? 'var(--ok)' : 'var(--warn)')
 
-  const planLabel = { free: 'Free', pro: 'Pro', org: 'Team' }[entitlement.plan]
+  const planLabel = { free: 'Free', pro: 'Pro', org: 'Organization' }[entitlement.plan]
 
   // ── Overview blocks ─────────────────────────────────────────────────────────
   const continueBlock = certs.length > 0 && (
@@ -301,7 +302,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
           items={[[t('dash.plan.free1'), false], [t('dash.plan.free2'), false], [t('dash.plan.free3'), false], [t('dash.plan.free4'), false]]} />
         <PlanCol name="Pro" price={t('dash.plan.perMonth', { amount: prices.pro })} note={t('dash.plan.proNote', { amount: prices.proMonthly })} soonLabel={t('dash.plan.soon')}
           items={[[t('dash.plan.pro1'), false], [t('dash.plan.pro2'), false], [t('dash.plan.pro3'), true], [t('dash.plan.pro4'), true], [t('dash.plan.pro5'), true]]} />
-        <PlanCol name="Team" price={t('dash.plan.perEditor', { amount: prices.team })} note={t('dash.plan.teamNote', { amount: prices.teamMonthly, min: prices.teamMin })} soonLabel={t('dash.plan.soon')}
+        <PlanCol name={planName('project', lang)} price={t('dash.plan.perEditor', { amount: prices.team })} note={t('dash.plan.teamNote', { amount: prices.teamMonthly, min: prices.teamMin })} soonLabel={t('dash.plan.soon')}
           items={[[t('dash.plan.team1'), false], [t('dash.plan.team2'), true], [t('dash.plan.team3'), true], [t('dash.plan.team4'), true]]} />
       </div>
       <div className="p-5 border-t flex flex-wrap items-center gap-x-5 gap-y-3" style={{ borderColor: 'var(--border)' }}>

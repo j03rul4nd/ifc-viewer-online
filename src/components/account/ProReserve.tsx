@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 import { isProReserved, reservePro, takeWelcome } from '../../lib/cloud/pro-reserve'
 import type { ProReserveSurface } from '../../lib/analytics'
+import { PRICES, formatEur } from '../../lib/pricing/plans'
 
 type Phase = 'idle' | 'sending' | 'done' | 'failed'
 
@@ -31,7 +32,7 @@ export function ProReserveBlock({ surface }: { surface: ProReserveSurface }) {
   return (
     <div className="flex flex-col gap-1.5" data-testid="pro-reserve">
       <p className="text-[12px] font-medium text-[var(--text)]">{t('reserve.title')}</p>
-      <p className="text-[11px] leading-snug text-[var(--text-muted)]">{t('reserve.body')}</p>
+      <p className="text-[11px] leading-snug text-[var(--text-muted)]">{t('reserve.body', { price: formatEur(PRICES.pro.monthly, i18n.language || 'en') })}</p>
       <button
         onClick={() => void onReserve()}
         disabled={phase === 'sending'}

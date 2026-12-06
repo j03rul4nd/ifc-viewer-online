@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           "Partilhe-o como link. A subempreitada verifica o modelo antes de enviar, grátis e sem carregar nada.",
           "Só recebe o que cumpre, com o relatório. Os elementos com falhas aparecem no modelo.",
           "Tudo fica no histórico do projeto: quem entregou o quê, quando e com que resultado.",
-          "149 € por mês por projeto. Peça uma das cinco vagas piloto.",
+          "{{price.project.monthly}} por mês por projeto. Peça uma das cinco vagas piloto.",
         ],
       },
       steps: {
@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: "Preço",
         h2: "Um preço por projeto ativo",
         rows: [
-          ["Project", "149 € / mês (119 € com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), 150 verificações por mês, histórico do projeto e relatórios partilhados"],
+          ["Project", "{{price.project.monthly}} / mês ({{price.project.perMonthYearly}} com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), 150 verificações por mês, histórico do projeto e relatórios partilhados"],
           ["Oferta fundador", "−30% durante 12 meses", "Para os primeiros 10 projetos, em troca de um caso publicado e de uma entrevista de 30 minutos ao fim de três meses"],
           ["Fornecedores", "0 €", "Verificam no navegador sem conta. É essa a ideia."],
         ],
@@ -137,15 +137,15 @@ export const copy: LangCopy = {
       bottom: ["Receba modelos que já cumprem", "Cinco projetos piloto, grátis enquanto durar o piloto."],
     },
     report: {
-      title: "Relatório de conformidade IFC para o seu cliente: 19 €",
-      desc: "Prove que o seu modelo IFC cumpre as regras do cliente. Verifique-o grátis no navegador e obtenha um relatório com link de verificação. 19 € por modelo.",
+      title: "Relatório de conformidade IFC para o seu cliente: {{price.report.single}}",
+      desc: "Prove que o seu modelo IFC cumpre as regras do cliente. Verifique-o grátis no navegador e obtenha um relatório com link de verificação. {{price.report.single}} por modelo.",
       nav: "Relatório de conformidade IFC",
       kicker: "Para engenheiros e autores BIM que entregam modelos IFC",
       h1: ["Prove que o seu modelo IFC cumpre, antes que o cliente diga que não.", "Um relatório partilhável para um modelo. Sem subscrição."],
       lead: "Verifique o seu modelo contra as regras básicas e o IDS do seu cliente no navegador, grátis e sem o carregar. Quando precisar de mostrar o resultado, obtenha um relatório com link de verificação para anexar à entrega.",
       cta: "Pedir acesso antecipado",
       cta2: "Verificar o meu modelo grátis",
-      note: "A verificação e um certificado imprimível já são gratuitos no visualizador. O relatório alojado com link de verificação (19 € por modelo, 69 € por cinco) está em acesso antecipado: ainda não é cobrado nenhum pagamento.",
+      note: "A verificação e um certificado imprimível já são gratuitos no visualizador. O relatório alojado com link de verificação ({{price.report.single}} por modelo, {{price.report.pack5}} por cinco) está em acesso antecipado: ainda não é cobrado nenhum pagamento.",
       hero: { alt: 'RelatÃ³rio de entrega de um IFC conforme com cada verificaÃ§Ã£o, o SHA-256 do ficheiro, a impressÃ£o digital do relatÃ³rio e como verificÃ¡-lo', cap: 'O relatÃ³rio que um fornecedor envia: qualquer ediÃ§Ã£o muda a sua impressÃ£o digital.' },
       outcomes: {
         label: "O que ganha",
@@ -153,7 +153,7 @@ export const copy: LangCopy = {
         items: [
           { n: "0 €", h: "Para saber", p: "A verificação completa corre no seu navegador, grátis. Só paga se precisar do relatório alojado." },
           { n: "1 link", h: "Que o cliente pode verificar", p: "O relatório inclui uma impressão digital do ficheiro exato, para que qualquer pessoa confirme que se refere ao modelo enviado." },
-          { n: "19 €", h: "Por modelo, não por mês", p: "Para a entrega ocasional que tem de ser provada. Cinco relatórios por 69 €." },
+          { n: "{{price.report.single}}", h: "Por modelo, não por mês", p: "Para a entrega ocasional que tem de ser provada. Cinco relatórios por {{price.report.pack5}}." },
         ],
       },
       cost: {
@@ -175,7 +175,7 @@ export const copy: LangCopy = {
           "Verifique as regras básicas e os requisitos IDS do seu cliente.",
           "Cada problema aponta para o elemento, para corrigir primeiro o que importa.",
           "Exporte um certificado para anexar à entrega.",
-          "19 € por modelo pelo relatório alojado, sem subscrição. Experimente com o seu ficheiro.",
+          "{{price.report.single}} por modelo pelo relatório alojado, sem subscrição. Experimente com o seu ficheiro.",
         ],
       },
       steps: {
@@ -194,9 +194,9 @@ export const copy: LangCopy = {
         h2: "Pague por modelo, só quando precisar de prova",
         rows: [
           ["Verificação no navegador", "0 €", "Validação, IDS 1.0, Health Score e certificado imprimível, sem limites"],
-          ["Relatório avulso", "19 € por modelo", "Relatório alojado com link de verificação durante 12 meses; o ficheiro é processado uma vez e apagado ao fim de 24 horas"],
-          ["Pack de 5", "69 €", "Cinco relatórios para usar em 12 meses"],
-          ["Pro", "29 € / mês (24 € com faturação anual)", "Se entrega todas as semanas: projetos guardados, relatórios com a sua marca e ficheiros grandes"],
+          ["Relatório avulso", "{{price.report.single}} por modelo", "Relatório alojado com link de verificação durante 12 meses; o ficheiro é processado uma vez e apagado ao fim de 24 horas"],
+          ["Pack de 5", "{{price.report.pack5}}", "Cinco relatórios para usar em 12 meses"],
+          ["Pro", "{{price.pro.monthly}} / mês ({{price.pro.perMonthYearly}} com faturação anual)", "Se entrega todas as semanas: projetos guardados, relatórios com a sua marca e ficheiros grandes"],
         ],
         after: "Hoje não é cobrado nenhum pagamento: o relatório alojado está em acesso antecipado. Preços sem IVA. Veja todos os planos em [preços](pricing).",
       },
@@ -220,7 +220,7 @@ export const copy: LangCopy = {
         ],
       },
       faq: [
-        ["O relatório de 19 € já está disponível?", "Está em acesso antecipado, sem pagamento. A verificação e o certificado imprimível já funcionam gratuitamente no [validador](validator)."],
+        ["O relatório de {{price.report.single}} já está disponível?", "Está em acesso antecipado, sem pagamento. A verificação e o certificado imprimível já funcionam gratuitamente no [validador](validator)."],
         ["Que regras são verificadas?", "As 44 regras básicas de qualidade do validador, mais qualquer ficheiro IDS que carregue, como o do seu cliente."],
         ["Entrego a vários clientes todos os meses.", "Então o Pro ou, se também recebe modelos de terceiros, o [controlo de entregas IFC](delivery) adequa-se melhor."],
       ],

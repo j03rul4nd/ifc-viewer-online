@@ -112,7 +112,7 @@ const en: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Delivery reception flow from package to decision', caption: 'The whole flow on one screen. Captured from the working build.' },
       close: [
-        'The plan adds the hosted project: a shared link, version history and 5 seats, at 149 € a month (119 € a month on the annual plan). The first 10 customers get 30 % off for 12 months.',
+        'The plan adds the hosted project: a shared link, version history and 5 seats, at {{price.project.monthly}} a month ({{price.project.perMonthYearly}} a month on the annual plan). The first 10 customers get 30 % off for 12 months.',
         'It is in early access and not on sale. I will write once when it opens, with those terms.',
       ],
       ps: 'P.S. How many subcontractors send you models on a typical project? That number decides if this is worth it for you.',
@@ -312,8 +312,8 @@ const en: LangPack = {
       ],
       stepsTitle: 'What is on the table:',
       steps: [
-        { lead: 'Pro, 29 € a month.', text: 'For one person. Or 288 € a year, which is 24 € a month.' },
-        { lead: 'Project, 149 € a month.', text: 'Per active project, 5 seats included, subcontractors free. 119 € a month on the annual plan.' },
+        { lead: 'Pro, {{price.pro.monthly}} a month.', text: 'For one person. Or {{price.pro.yearly}} a year, which is {{price.pro.perMonthYearly}} a month.' },
+        { lead: 'Project, {{price.project.monthly}} a month.', text: 'Per active project, 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.' },
         { lead: 'Founder terms.', text: 'The first 10 customers on Project or Organization get 30 % off for 12 months.', link: { label: 'See the plans', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Delivery reception flow from package to decision', caption: 'The delivery flow that the Project plan hosts. Captured from the working build.' },

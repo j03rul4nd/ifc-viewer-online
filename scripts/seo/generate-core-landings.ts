@@ -35,6 +35,7 @@ import {
   LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
 } from './core-landings/pages'
 import type { Family, FormSection, Lang, LangCopy, PageCopy, Section, SourceKey } from './core-landings/types'
+import { resolvePriceTokensDeep } from '../../src/lib/pricing/plans'
 import { copy as en } from './core-landings/copy-en'
 import { copy as es } from './core-landings/copy-es'
 import { copy as de } from './core-landings/copy-de'
@@ -46,7 +47,10 @@ import { copy as zh } from './core-landings/copy-zh'
 import { copy as ja } from './core-landings/copy-ja'
 import { copy as th } from './core-landings/copy-th'
 
-export const COPY: Record<Lang, LangCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }
+// Prices are written as {{price.…}} placeholders and filled from src/lib/pricing/plans.ts.
+export const COPY: Record<Lang, LangCopy> = Object.fromEntries(
+  Object.entries({ en, es, de, fr, pt, it, ca, zh, ja, th }).map(([l, c]) => [l, resolvePriceTokensDeep(c, l)]),
+) as Record<Lang, LangCopy>
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PUBLIC = join(ROOT, 'public')

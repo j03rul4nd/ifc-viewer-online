@@ -112,7 +112,7 @@ const ca: LangPack = {
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flux de recepció d’entregues, del paquet a la decisió', caption: 'Tot el flux en una pantalla. Capturat de la versió que funciona.' },
       close: [
-        'El pla afegeix el projecte allotjat: enllaç compartit, historial de versions i 5 llocs, a 149 € al mes (119 € al mes en anual). Els 10 primers clients tenen un 30 % de descompte durant 12 mesos.',
+        'El pla afegeix el projecte allotjat: enllaç compartit, historial de versions i 5 llocs, a {{price.project.monthly}} al mes ({{price.project.perMonthYearly}} al mes en anual). Els 10 primers clients tenen un 30 % de descompte durant 12 mesos.',
         'És en accés anticipat i no es ven. T’escric un cop quan obri, amb aquestes condicions.',
       ],
       ps: 'P.D. Quantes subcontractes t’envien models en un projecte normal? Aquest número decideix si et compensa.',
@@ -312,8 +312,8 @@ const ca: LangPack = {
       ],
       stepsTitle: 'El que hi ha:',
       steps: [
-        { lead: 'Pro, 29 € al mes.', text: 'Per a una persona. O 288 € l’any, que són 24 € al mes.' },
-        { lead: 'Projecte, 149 € al mes.', text: 'Per projecte actiu, 5 llocs inclosos, subcontractes gratis. 119 € al mes en anual.' },
+        { lead: 'Pro, {{price.pro.monthly}} al mes.', text: 'Per a una persona. O {{price.pro.yearly}} l’any, que són {{price.pro.perMonthYearly}} al mes.' },
+        { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per projecte actiu, 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.' },
         { lead: 'Condicions de fundador.', text: 'Els 10 primers clients de Projecte o Organització tenen un 30 % de descompte durant 12 mesos.', link: { label: 'Veure els plans', path: '@pricing' } },
       ],
       image: { file: 'live-reception-demo-flow.jpg', alt: 'Flux de recepció d’entregues, del paquet a la decisió', caption: 'El flux d’entregues que allotja el pla Projecte. Capturat de la versió que funciona.' },

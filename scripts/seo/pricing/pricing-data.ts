@@ -7,15 +7,8 @@
 // Monthly is the price month to month; yearly billing lowers it (Pro 24, Project
 // 119). Organization and Enterprise are "from" prices sold through a
 // conversation. Billing is off: every paid plan is early access / waitlist.
-export const PRICES = {
-  report: { single: 19, pack5: 69, keptMonths: 12 },
-  pro: { monthly: 29, perMonthYearly: 24, yearly: 288 },
-  project: { monthly: 149, perMonthYearly: 119, yearly: 1428, seats: 5 },
-  organization: { fromMonthly: 490 },
-  api: { monthly: 99, includedChecks: 1000, perCheck: 0.05 },
-  enterprise: { fromYearly: 12000 },
-  founder: { discountPct: 30, customers: 10, months: 12 },
-} as const
+// PRICES lives in src/lib/pricing/plans.ts (the single source); re-exported here.
+export { PRICES } from '../../../src/lib/pricing/plans'
 
 /** Plans compared side by side in the table. */
 export const TABLE_PLANS = ['free', 'pro', 'project'] as const
