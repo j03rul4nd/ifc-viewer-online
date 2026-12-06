@@ -47,7 +47,7 @@ export type Media = { still: string } | { clip: string }
 const P = '/screens/plans/', R = '/screens/proof/'
 export const HERO: Record<DetailPlan, Media> = {
   report: { still: `${P}wukang-health.jpg` },
-  pro: { clip: `${P}clip-orbit` },
+  pro: { still: `${P}wukang-hero.jpg` },
   project: { still: `${R}delivery-result-light.jpg` },
 }
 export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {

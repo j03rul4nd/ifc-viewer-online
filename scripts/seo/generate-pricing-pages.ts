@@ -65,9 +65,9 @@ type NotifyPlan = (typeof NOTIFY_PLANS)[number]
 
 /** One real product capture per plan (public/screens/proof/, made by scripts/seo/proof-captures/capture.cjs). */
 export const CAPTURES: Record<CardPlan, { src: string; w: number; h: number }> = {
-  free: { src: '/screens/plans/wukang-3d-dark.jpg', w: 2160, h: 1350 },
-  report: { src: '/screens/plans/wukang-health.jpg', w: 2880, h: 1800 },
-  pro: { src: '/screens/plans/wukang-clash.jpg', w: 2880, h: 1800 },
+  free: { src: '/screens/plans/wukang-3d-light.jpg', w: 2160, h: 1350 },
+  report: { src: '/screens/plans/wukang-health.jpg', w: 2160, h: 1350 },
+  pro: { src: '/screens/plans/wukang-clash.jpg', w: 1728, h: 1080 },
   project: { src: '/screens/proof/delivery-result-light.jpg', w: 2080, h: 961 },
 }
 

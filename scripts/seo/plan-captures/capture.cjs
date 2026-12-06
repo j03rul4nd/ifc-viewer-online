@@ -58,22 +58,35 @@ async function clean(page, { drawer = false } = {}) {
   await sleep(page, 500)
 }
 
-/** A 3/4 view: the app's own 3D preset, then a short orbit and a little zoom. */
-async function threeQuarter(page, dx = -170, dy = 30, zoom = 2) {
-  // The viewer's own fit-on-load framing is already a 3/4 view; nudge it.
-  dx = Math.round(dx / 3); dy = Math.round(dy / 3); zoom = Math.max(0, zoom - 1)
-  const c = await page.locator('canvas').first().boundingBox()
-  const x = c.x + c.width * 0.45, y = c.y + c.height * 0.5
-  await page.mouse.move(x, y); await page.mouse.down()
-  for (let i = 1; i <= 20; i++) await page.mouse.move(x + (dx * i) / 20, y + (dy * i) / 20)
-  await page.mouse.up(); await sleep(page, 500)
-  for (let i = 0; i < zoom; i++) { await page.mouse.wheel(0, -40); await sleep(page, 150) }
-  void zoom
-  await page.mouse.move(c.x + 4, c.y + c.height - 4)
-  await sleep(page, 1500)
+/**
+ * The viewer's own fit-on-load framing is the picture we want: the curved
+ * corner of the Wukang Mansion seen from slightly below, the whole building in
+ * frame. No orbit, so every shot shares one camera (v2: the nudged and zoomed
+ * views of v1 came out cropped, or far too close).
+ */
+async function corner(page, out = 0) {
+  // With the side panel open the fit is tighter: one step back gives the building room.
+  await page.mouse.move(520, 500)
+  for (let i = 0; i < out; i++) { await page.mouse.wheel(0, 40); await sleep(page, 900) }
+  await page.mouse.move(960, 26); await sleep(page, 1200)
 }
 
-async function dark(page) { /* the app opens dark */ void page }
+/** Transient chrome off the picture: the cache badge and any toast. */
+async function tidy(page) {
+  await page.evaluate(() => {
+    for (const e of document.querySelectorAll('button,div,span')) {
+      const s = e.textContent?.trim() ?? ''
+      if (/^\d+ cached$/.test(s) && e.children.length <= 2) e.style.visibility = 'hidden'
+    }
+    for (const e of document.querySelectorAll('*')) {
+      if (e.children.length < 8 && /^Fix these issues automatically/.test(e.textContent?.trim() ?? '')) { const x = [...(e.parentElement?.querySelectorAll('button') ?? [])].find((b) => /^[×✕x]$/.test(b.textContent.trim()) || /close|dismiss/i.test(b.getAttribute('aria-label') ?? '')); if (x) { x.click(); break } }
+    }
+    for (const t of document.querySelectorAll('[role="status"],[data-sonner-toast],[class*="toast"]')) t.style.visibility = 'hidden'
+  })
+  await page.mouse.move(960, 26)
+  await sleep(page, 400)
+}
+
 async function light(page) { const t = page.getByRole('button', { name: /^Theme:/ }); await t.first().click(); await sleep(page, 1200) }
 
 async function runClash(page) {
@@ -84,42 +97,41 @@ async function runClash(page) {
   await sleep(page, 1500)
 }
 
+/**
+ * One clash shown in context: the model ghosted (see-through), the two
+ * clashing elements in the highlight colour with their box, the camera back on
+ * the whole building (the 3D preset), then two steps closer.
+ */
+async function clashInContext(page, group = 2) {
+  await page.getByText(/^C-[0-9A-F]{6}/).nth(group).click(); await sleep(page, 1200)
+  await page.getByText(/overlap \d+ mm/).first().click(); await sleep(page, 2500)
+  await page.keyboard.press('Digit5'); await sleep(page, 2200)
+  await page.mouse.move(740, 470)
+  for (let i = 0; i < 2; i++) { await page.mouse.wheel(0, -60); await sleep(page, 900) }
+  await sleep(page, 800)
+}
+
+const CLASH_URL = `/?lang=en&validate=0&model=${MODEL}`
+const HEALTH_URL = `/?lang=en&model=${MODEL}`
+const healthReady = (p) => waitText(p, /FIX FIRST|Fix first/i, 120000).catch(() => {})
+
+// Every shot is light theme and the same corner camera (v2).
 const JOBS = {
-  // The model itself, 3/4, dark and light: the opening picture of every page.
-  'wukang-3d-dark': { url: `/?lang=en&validate=0&model=${MODEL}`, run: async (p) => { await clean(p); await threeQuarter(p) } },
-  'wukang-3d-light': { url: `/?lang=en&validate=0&model=${MODEL}`, run: async (p) => { await light(p); await clean(p); await threeQuarter(p) } },
-  // Health Score with the "fix first" list (what a one-off report certifies).
-  'wukang-health': { url: `/?lang=en&model=${MODEL}`, run: async (p) => {
-    await waitText(p, /FIX FIRST|Fix first/i, 120000).catch(() => {})
-    await clean(p, { drawer: true }); await threeQuarter(p, -150, 20, 1)
-  } },
-  // Clash detection: the issue list and one clash walked to in see-through.
-  'wukang-clash': { url: `/?lang=en&validate=0&model=${MODEL}`, run: async (p) => {
-    await clean(p); await threeQuarter(p, -150, 20, 0); await runClash(p)
-    await click(p, 'See-through')
-    await p.getByText(/^C-[0-9A-F]{6}/).nth(2).click(); await sleep(p, 1200); await p.getByText(/overlap \d+ mm/).first().click(); await sleep(p, 3000); await p.mouse.move(700, 450); for (let i = 0; i < 3; i++) { await p.mouse.wheel(0, 50); await sleep(p, 250) } await sleep(p, 1200)
-    await p.mouse.move(40, 880); await sleep(p, 800)
-  } },
-  'wukang-clash-light': { url: `/?lang=en&validate=0&model=${MODEL}`, run: async (p) => {
-    await light(p); await clean(p); await threeQuarter(p, -150, 20, 0); await runClash(p)
-    await click(p, 'See-through')
-    await p.getByText(/^C-[0-9A-F]{6}/).nth(2).click(); await sleep(p, 1200); await p.getByText(/overlap \d+ mm/).first().click(); await sleep(p, 3000); await p.mouse.move(700, 450); for (let i = 0; i < 3; i++) { await p.mouse.wheel(0, 50); await sleep(p, 250) } await sleep(p, 1200)
-    await p.mouse.move(40, 880); await sleep(p, 800)
+  // Pro hero: the building and the clash summary beside it.
+  'wukang-hero': { url: CLASH_URL, run: async (p) => { await light(p); await clean(p); await runClash(p); await corner(p, 1) } },
+  // The model alone (free card, Pro cloud section).
+  'wukang-3d-light': { url: CLASH_URL, run: async (p) => { await light(p); await clean(p); await corner(p) } },
+  // Health Score with the "fix first" list (report hero and sections).
+  'wukang-health': { url: HEALTH_URL, run: async (p) => { await light(p); await healthReady(p); await clean(p, { drawer: true }); await corner(p) } },
+  // Clash detection: one clash highlighted on the ghosted building.
+  'wukang-clash': { url: CLASH_URL, run: async (p) => {
+    await light(p); await clean(p); await corner(p); await runClash(p)
+    await click(p, 'See-through'); await clashInContext(p, 2)
   } },
   // Clips.
-  'clip-orbit': { url: `/?lang=en&validate=0&model=${MODEL}`, clip: true, width: 1280, height: 800, run: async (p) => { await clean(p); await threeQuarter(p, -120, 20, 1) },
-    act: async (p) => {
-      const c = await p.locator('canvas').first().boundingBox(); const x = c.x + c.width * 0.5, y = c.y + c.height * 0.5
-      await p.mouse.move(x, y); await p.mouse.down()
-      for (let i = 1; i <= 160; i++) { await p.mouse.move(x + i * 2.4, y + Math.sin(i / 50) * 12); await sleep(p, 40) }
-      await p.mouse.up(); await sleep(p, 600)
-    } },
-  'clip-clash': { url: `/?lang=en&validate=0&model=${MODEL}`, clip: true, width: 1280, height: 800, run: async (p) => { await clean(p); await threeQuarter(p, -150, 20, 0); await runClash(p); await click(p, 'See-through') },
-    act: async (p) => {
-      const items = p.getByText(/^C-[0-9A-F]{6}/)
-      for (const n of [0, 2, 4, 7]) { await items.nth(n).click(); await sleep(p, 2200) }
-    } },
-  'clip-health': { url: `/?lang=en&model=${MODEL}`, clip: true, width: 1280, height: 800, run: async (p) => { await waitText(p, /FIX FIRST|Fix first/i, 120000).catch(() => {}); await clean(p, { drawer: true }); await threeQuarter(p, -150, 20, 0) },
+  'clip-clash': { url: CLASH_URL, clip: true, width: 1280, height: 800, run: async (p) => { await light(p); await clean(p); await corner(p); await runClash(p); await click(p, 'See-through'); await tidy(p) },
+    act: async (p) => { for (const g of [0, 4]) { await clashInContext(p, g); await tidy(p); await sleep(p, 1000) } } },
+  'clip-health': { url: HEALTH_URL, clip: true, width: 1280, height: 800, run: async (p) => { await light(p); await healthReady(p); await clean(p, { drawer: true }); await corner(p); await tidy(p) },
     act: async (p) => {
       const show = p.getByRole('button', { name: 'Show in 3D' })
       for (const n of [0, 1]) { if (await show.nth(n).count()) { await show.nth(n).click(); await sleep(p, 3200) } }
@@ -185,12 +197,13 @@ async function main() {
       const page = await ctx.newPage()
       await open(page, j.url)
       await j.run(page, { tmp })
+      await tidy(page)
       const cdp = await ctx.newCDPSession(page)
       const enc = await ctx.newPage()
       if (j.clip) {
         const frames = []
         cdp.on('Page.screencastFrame', (f) => { frames.push({ data: f.data, t: f.metadata.timestamp }); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}) })
-        await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 80, maxWidth: width, maxHeight: height, everyNthFrame: 2 })
+        await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 80, maxWidth: width, maxHeight: height, everyNthFrame: 3 })
         await j.act(page)
         await cdp.send('Page.stopScreencast')
         const poster = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale: 1 } })).data, 'base64')
