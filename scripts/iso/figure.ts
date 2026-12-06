@@ -96,7 +96,18 @@ function sideHtml(s: Scene): string {
 }
 
 /** HTML <figure> for a static page. Include explainerCss() once per page. */
+const figCache = new Map<string, string>()
+
 export function explainerFigure(id: SceneId, lang = 'en'): string {
+  const key = `${id}/${lang}`
+  const hit = figCache.get(key)
+  if (hit) return hit
+  const out = figureOf(id, lang)
+  figCache.set(key, out)
+  return out
+}
+
+function figureOf(id: SceneId, lang: string): string {
   const s = buildScene(id, lang)
   const fid = `isx-${id}-${lang}`
   if (s.steps) {
