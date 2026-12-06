@@ -241,7 +241,10 @@ function copyWebIfcWasm() {
       mkdirSync(dst, { recursive: true })
       for (const file of wasmFiles) {
         const srcPath = path.join(src, file)
-        if (existsSync(srcPath)) copyFileSync(srcPath, path.join(dst, file))
+        // Never ship without it: a missing or mismatched web-ifc.wasm breaks
+        // every IFC load and validation ("Import #0 \"a\": module is not an object").
+        if (!existsSync(srcPath)) throw new Error(`copy-web-ifc-wasm: ${srcPath} missing — run npm ci`)
+        copyFileSync(srcPath, path.join(dst, file))
       }
     },
   }
