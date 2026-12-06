@@ -53,7 +53,7 @@ import { solibriPath, toolLandings, validatorPath } from '../../src/lib/localize
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { HOME_COPY } from '../../src/components/landing/home-copy'
 import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref } from '../../src/components/landing/home-guide'
-import { COMPARE_ROWS, SHOT_ORDER, SHOWCASE_COPY, examplesPath } from '../../src/components/landing/home-showcase'
+import { COMPARE_ROWS, SHOWCASE_COPY, examplesPath } from '../../src/components/landing/home-showcase'
 import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { moveNoscriptToRoot } from './static-home'
 import { heroPreloads, homePictures, imageObjects, noscriptFigures } from './home-images'
@@ -167,8 +167,8 @@ function tweakHead(template: string, meta: ShellMeta, jsonLd: Record<string, unk
   // og:locale is EN in the template; point it at this shell's language.
   html = html.replace(/(<meta\s+property="og:locale"\s+content=")[^"]*(")/, `$1${OG_LOCALE[meta.lang]}$2`)
 
-  // The share image is a Shanghai capture; the aerial shot's alt says what it shows in this language.
-  const shareAlt = esc(homePictures(meta.lang)[1 + SHOT_ORDER.indexOf('aerial')].alt).replace(/"/g, '&quot;')
+  // The share image is cropped from the hero capture; the hero's alt says what it shows in this language.
+  const shareAlt = esc(homePictures(meta.lang)[0].alt).replace(/"/g, '&quot;')
   html = html.replace(/(<meta\s+property="og:image:alt"\s+content=")[^"]*(")/, `$1${shareAlt}$2`)
   html = html.replace(/(<meta\s+name="twitter:image:alt"\s+content=")[^"]*(")/, `$1${shareAlt}$2`)
 

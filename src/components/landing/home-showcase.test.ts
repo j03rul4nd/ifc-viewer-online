@@ -184,7 +184,7 @@ describe('home page pictures: what a crawler is told', () => {
       expect(html, l).toContain(`alt="${esc(SHOWCASE_COPY[l].heroAlt)}"`)
       expect(html, l).toContain('"primaryImageOfPage"')
       expect(html.match(/rel="preload" as="image"/g), l).toHaveLength(2)
-      expect(html, l).toContain(`property="og:image:alt" content="${esc(SHOWCASE_COPY[l].shots.aerial.alt)}"`)
+      expect(html, l).toContain(`property="og:image:alt" content="${esc(SHOWCASE_COPY[l].heroAlt)}"`)
       expect(html, l).toContain(HOME_COPY[l].kicker)
     }
   })

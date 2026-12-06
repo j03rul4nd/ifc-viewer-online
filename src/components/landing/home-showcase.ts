@@ -40,9 +40,10 @@ export const SHOT_ORDER: ShotId[] = ['validation', 'ids', 'properties', 'aerial'
 export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
   // The steel-hall demo: validation run, first duplicate-name issue framed (`look` none, 820x594 css at 2x).
   validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 1159, webp: [800, 1600] },
-  // Hotel Vela architecture model, a level-15 curtain wall selected, viewport and panel cropped.
-  properties: { file: 'ifc-element-properties-selected-curtain-wall', width: 1600, height: 1115, webp: [800, 1600] },
-  aerial: { file: 'ifc-viewer-3d-city-context-lujiazui-aerial', width: 1600, height: 900, webp: [800, 1600] },
+  // Wukang Mansion (owner-supplied LOD300 IFC, georeferenced) on the OSM city, an F7 wall selected (872x684 css at 2x).
+  properties: { file: 'wukang-mansion-ifc-wall-properties-on-3d-city-map', width: 1600, height: 1255, webp: [800, 1600] },
+  // The three Shanghai demo models with the Map panel open (920x680 css at 2x, map labels hidden).
+  aerial: { file: 'shanghai-ifc-models-georeferenced-on-3d-city-map-panel', width: 1600, height: 880, webp: [800, 1600] },
   // A frame of the delivery-control demo video (scripts/video/record-offer-demos.mjs).
   ids: { file: 'ifc-ids-check-failing-requirements-in-3d', width: 1280, height: 720, webp: [800, 1280] },
   // The review queue of the delivery-control preview, with sample data.
@@ -118,13 +119,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'Click any element, read its IFC data',
         body: 'Select a part of the model and the panel shows its class, storey, attributes and property sets, straight from the file. Copy the GlobalId, isolate the element or find it in the tree.',
-        alt: 'Curtain wall selected on level 15 of a hotel IFC model, outlined in 3D, with its IFC class, storey, attributes and GlobalId in the properties panel',
+        alt: 'External wall of the Wukang Mansion IFC model selected on its Shanghai street, with its IFC class, storey, GlobalId, tag and 37 property sets in the properties panel',
         cta: 'See more example models',
       },
       aerial: {
         title: 'Several models, one coordinate system',
         body: 'Each file keeps its own tree, properties and validation, and all of them share the map. Measure between buildings, cut a section or study the sun over the whole site.',
-        alt: 'Aerial view of three IFC towers on a 3D map of Lujiazui, Shanghai, inside the bend of the Huangpu river',
+        alt: 'Three IFC towers in Lujiazui, Shanghai, placed on the 3D city map by their own georeferencing, with the map panel showing the coordinates read from the IFC and the view modes',
         cta: 'How IFC georeferencing works',
       },
       ids: {
@@ -172,13 +173,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'Haz clic en un elemento y lee sus datos IFC',
         body: 'Selecciona una pieza del modelo y el panel muestra su clase, planta, atributos y conjuntos de propiedades, tal como vienen en el archivo. Copia el GlobalId, aísla el elemento o búscalo en el árbol.',
-        alt: 'Muro cortina seleccionado en la planta 15 de un modelo IFC de hotel, resaltado en 3D, con su clase IFC, planta, atributos y GlobalId en el panel de propiedades',
+        alt: 'Muro exterior del modelo IFC del Wukang Mansion seleccionado en su calle de Shanghái, con su clase IFC, planta, GlobalId, etiqueta y 37 conjuntos de propiedades en el panel',
         cta: 'Ver más modelos de ejemplo',
       },
       aerial: {
         title: 'Varios modelos, un solo sistema de coordenadas',
         body: 'Cada archivo conserva su árbol, sus propiedades y su validación, y todos comparten el mapa. Mide entre edificios, corta una sección o estudia el sol sobre todo el emplazamiento.',
-        alt: 'Vista aérea de tres torres IFC sobre un mapa 3D de Lujiazui, Shanghái, dentro del meandro del río Huangpu',
+        alt: 'Tres torres IFC en Lujiazui, Shanghái, colocadas en el mapa 3D de la ciudad por su propia georreferenciación, con el panel del mapa mostrando las coordenadas leídas del IFC y los modos de vista',
         cta: 'Cómo funciona la georreferenciación IFC',
       },
       ids: {
@@ -226,13 +227,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'Element anklicken, IFC-Daten lesen',
         body: 'Wählen Sie ein Bauteil aus, und das Panel zeigt Klasse, Geschoss, Attribute und Property Sets direkt aus der Datei. GlobalId kopieren, Element isolieren oder im Baum finden.',
-        alt: 'Ausgewählte Vorhangfassade im 15. Geschoss eines Hotel-IFC-Modells, in 3D hervorgehoben, mit IFC-Klasse, Geschoss, Attributen und GlobalId im Eigenschaften-Panel',
+        alt: 'Außenwand des Wukang-Mansion-IFC-Modells an seiner Straße in Shanghai ausgewählt, mit IFC-Klasse, Geschoss, GlobalId, Tag und 37 Property Sets im Eigenschaften-Panel',
         cta: 'Weitere Beispielmodelle ansehen',
       },
       aerial: {
         title: 'Mehrere Modelle, ein Koordinatensystem',
         body: 'Jede Datei behält ihren Baum, ihre Eigenschaften und ihre Prüfung, und alle teilen sich die Karte. Zwischen Gebäuden messen, einen Schnitt legen oder die Sonne über dem ganzen Grundstück untersuchen.',
-        alt: 'Luftbild von drei IFC-Türmen auf einer 3D-Karte von Lujiazui, Shanghai, in der Schleife des Huangpu',
+        alt: 'Drei IFC-Türme in Lujiazui, Shanghai, über ihre eigene Georeferenzierung auf der 3D-Stadtkarte platziert, mit dem Karten-Panel, das die aus der IFC gelesenen Koordinaten und die Ansichten zeigt',
         cta: 'So funktioniert die IFC-Georeferenzierung',
       },
       ids: {
@@ -280,13 +281,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'Cliquez sur un élément, lisez ses données IFC',
         body: 'Sélectionnez une pièce de la maquette : le panneau affiche sa classe, son niveau, ses attributs et ses jeux de propriétés, tels qu’ils sont dans le fichier. Copiez le GlobalId, isolez l’élément ou retrouvez-le dans l’arbre.',
-        alt: 'Mur-rideau sélectionné au niveau 15 d’une maquette IFC d’hôtel, mis en évidence en 3D, avec sa classe IFC, son niveau, ses attributs et son GlobalId dans le panneau des propriétés',
+        alt: 'Mur extérieur de la maquette IFC du Wukang Mansion sélectionné dans sa rue de Shanghai, avec sa classe IFC, son niveau, son GlobalId, son tag et 37 jeux de propriétés dans le panneau',
         cta: 'Voir d’autres maquettes d’exemple',
       },
       aerial: {
         title: 'Plusieurs maquettes, un seul système de coordonnées',
         body: 'Chaque fichier garde son arborescence, ses propriétés et son contrôle, et tous partagent la carte. Mesurez entre les bâtiments, coupez une section ou étudiez l’ensoleillement de tout le site.',
-        alt: 'Vue aérienne de trois tours IFC sur une carte 3D de Lujiazui, à Shanghai, dans la boucle du Huangpu',
+        alt: 'Trois tours IFC à Lujiazui, Shanghai, placées sur la carte 3D de la ville par leur propre géoréférencement, avec le panneau de carte affichant les coordonnées lues dans l’IFC et les modes de vue',
         cta: 'Comment fonctionne le géoréférencement IFC',
       },
       ids: {
@@ -334,13 +335,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'Clique num elemento e leia os seus dados IFC',
         body: 'Selecione uma peça do modelo e o painel mostra a classe, o piso, os atributos e os conjuntos de propriedades, tal como vêm no ficheiro. Copie o GlobalId, isole o elemento ou encontre-o na árvore.',
-        alt: 'Fachada-cortina selecionada no piso 15 de um modelo IFC de hotel, destacada em 3D, com a classe IFC, o piso, os atributos e o GlobalId no painel de propriedades',
+        alt: 'Parede exterior do modelo IFC do Wukang Mansion selecionada na sua rua de Xangai, com a classe IFC, o piso, o GlobalId, a etiqueta e 37 conjuntos de propriedades no painel',
         cta: 'Ver mais modelos de exemplo',
       },
       aerial: {
         title: 'Vários modelos, um só sistema de coordenadas',
         body: 'Cada ficheiro mantém a sua árvore, propriedades e validação, e todos partilham o mapa. Meça entre edifícios, corte uma secção ou estude o sol em todo o local.',
-        alt: 'Vista aérea de três torres IFC sobre um mapa 3D de Lujiazui, Xangai, dentro da curva do rio Huangpu',
+        alt: 'Três torres IFC em Lujiazui, Xangai, colocadas no mapa 3D da cidade pela sua própria georreferenciação, com o painel do mapa a mostrar as coordenadas lidas do IFC e os modos de vista',
         cta: 'Como funciona a georreferenciação IFC',
       },
       ids: {
@@ -388,13 +389,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'Clicca un elemento e leggi i suoi dati IFC',
         body: 'Seleziona una parte del modello e il pannello mostra classe, piano, attributi e property set, così come sono nel file. Copia il GlobalId, isola l’elemento o trovalo nell’albero.',
-        alt: 'Facciata continua selezionata al livello 15 di un modello IFC di hotel, evidenziata in 3D, con classe IFC, piano, attributi e GlobalId nel pannello delle proprietà',
+        alt: 'Muro esterno del modello IFC del Wukang Mansion selezionato nella sua strada di Shanghai, con classe IFC, piano, GlobalId, tag e 37 property set nel pannello',
         cta: 'Vedi altri modelli di esempio',
       },
       aerial: {
         title: 'Più modelli, un solo sistema di coordinate',
         body: 'Ogni file conserva il suo albero, le sue proprietà e la sua validazione, e tutti condividono la mappa. Misura tra gli edifici, taglia una sezione o studia il sole su tutto il sito.',
-        alt: 'Vista aerea di tre torri IFC su una mappa 3D di Lujiazui, Shanghai, nell’ansa del fiume Huangpu',
+        alt: 'Tre torri IFC a Lujiazui, Shanghai, collocate sulla mappa 3D della città dalla loro georeferenziazione, con il pannello mappa che mostra le coordinate lette dall’IFC e le modalità di vista',
         cta: 'Come funziona la georeferenziazione IFC',
       },
       ids: {
@@ -442,13 +443,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'Fes clic en un element i llegeix-ne les dades IFC',
         body: 'Selecciona una peça del model i el panell en mostra la classe, la planta, els atributs i els conjunts de propietats, tal com vénen al fitxer. Copia el GlobalId, aïlla l’element o troba’l a l’arbre.',
-        alt: 'Mur cortina seleccionat a la planta 15 d’un model IFC d’hotel, ressaltat en 3D, amb la classe IFC, la planta, els atributs i el GlobalId al panell de propietats',
+        alt: 'Mur exterior del model IFC del Wukang Mansion seleccionat al seu carrer de Xangai, amb la classe IFC, la planta, el GlobalId, l’etiqueta i 37 conjunts de propietats al panell',
         cta: 'Veure més models d’exemple',
       },
       aerial: {
         title: 'Diversos models, un sol sistema de coordenades',
         body: 'Cada fitxer conserva el seu arbre, les seves propietats i la seva validació, i tots comparteixen el mapa. Mesura entre edificis, talla una secció o estudia el sol sobre tot l’emplaçament.',
-        alt: 'Vista aèria de tres torres IFC sobre un mapa 3D de Lujiazui, Xangai, dins el meandre del riu Huangpu',
+        alt: 'Tres torres IFC a Lujiazui, Xangai, col·locades al mapa 3D de la ciutat per la seva pròpia georeferenciació, amb el panell del mapa mostrant les coordenades llegides de l’IFC i els modes de vista',
         cta: 'Com funciona la georeferenciació IFC',
       },
       ids: {
@@ -496,13 +497,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: '点击任意构件，读取其 IFC 数据',
         body: '选中模型中的构件，面板即显示其类别、楼层、属性和属性集，均直接来自文件。可复制 GlobalId、隔离该构件或在结构树中定位。',
-        alt: '酒店 IFC 模型第 15 层选中的幕墙在 3D 中高亮，属性面板显示其 IFC 类别、楼层、属性和 GlobalId',
+        alt: '在上海街道上的武康大楼 IFC 模型中选中一面外墙，属性面板显示其 IFC 类别、楼层、GlobalId、标记和 37 个属性集',
         cta: '查看更多示例模型',
       },
       aerial: {
         title: '多个模型，同一坐标系',
         body: '每个文件保留各自的结构树、属性和检查结果，并共用同一张地图。可在建筑之间测量、剖切，或对整个场地做日照分析。',
-        alt: '黄浦江弯道内，上海陆家嘴三维地图上三座 IFC 塔楼的鸟瞰图',
+        alt: '上海陆家嘴的三座 IFC 塔楼按各自的地理参照放置在三维城市地图上，地图面板显示从 IFC 读取的坐标和视图模式',
         cta: 'IFC 地理配准的工作方式',
       },
       ids: {
@@ -550,13 +551,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: '要素をクリックして IFC データを読む',
         body: 'モデルの部材を選ぶと、クラス、階、属性、プロパティセットをファイルのままパネルに表示。GlobalId のコピー、要素の分離、ツリーでの検索もできます。',
-        alt: 'ホテルの IFC モデル 15 階で選択したカーテンウォールを 3D でハイライトし、IFC クラス、階、属性、GlobalId をプロパティパネルに表示',
+        alt: '上海の通りに建つ武康大楼の IFC モデルで外壁を選択し、IFC クラス、階、GlobalId、タグ、37 のプロパティセットをパネルに表示',
         cta: 'ほかのサンプルモデルを見る',
       },
       aerial: {
         title: '複数モデルを一つの座標系で',
         body: '各ファイルは自分のツリー、プロパティ、チェック結果を保ったまま、同じ地図を共有します。建物間の計測、断面、敷地全体の日照検討ができます。',
-        alt: '黄浦江の湾曲部にある上海・陸家嘴の 3D マップ上に置かれた 3 棟の IFC タワーの俯瞰図',
+        alt: '上海・陸家嘴の 3 棟の IFC タワーを各自のジオリファレンスで 3D 都市地図に配置し、地図パネルに IFC から読んだ座標と表示モードを表示',
         cta: 'IFC のジオリファレンスの仕組み',
       },
       ids: {
@@ -604,13 +605,13 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       properties: {
         title: 'คลิกชิ้นส่วนใดก็ได้ แล้วอ่านข้อมูล IFC',
         body: 'เลือกชิ้นส่วนของโมเดล แผงจะแสดงคลาส ชั้น แอตทริบิวต์ และชุดคุณสมบัติ ตามที่อยู่ในไฟล์ คัดลอก GlobalId แยกแสดงชิ้นส่วน หรือค้นหาในโครงสร้างต้นไม้ได้',
-        alt: 'ผนังม่านที่เลือกบนชั้น 15 ของโมเดล IFC โรงแรม ไฮไลต์ในมุมมอง 3 มิติ พร้อมคลาส IFC ชั้น แอตทริบิวต์ และ GlobalId ในแผงคุณสมบัติ',
+        alt: 'ผนังภายนอกของโมเดล IFC อาคาร Wukang Mansion บนถนนในเซี่ยงไฮ้ที่ถูกเลือก พร้อมคลาส IFC ชั้น GlobalId แท็ก และชุดคุณสมบัติ 37 ชุดในแผงคุณสมบัติ',
         cta: 'ดูโมเดลตัวอย่างเพิ่มเติม',
       },
       aerial: {
         title: 'หลายโมเดล ระบบพิกัดเดียว',
         body: 'แต่ละไฟล์ยังมีโครงสร้าง คุณสมบัติ และผลตรวจของตัวเอง และทั้งหมดใช้แผนที่ร่วมกัน วัดระยะระหว่างอาคาร ตัดภาคตัด หรือศึกษาแสงแดดทั้งพื้นที่ได้',
-        alt: 'ภาพมุมสูงของหอคอย IFC สามหลังบนแผนที่ 3 มิติของลู่เจียจุ่ย เซี่ยงไฮ้ ภายในโค้งแม่น้ำหวงผู่',
+        alt: 'หอคอย IFC สามหลังในลู่เจียจุ่ย เซี่ยงไฮ้ วางบนแผนที่เมือง 3 มิติตามการอ้างอิงพิกัดของตัวเอง พร้อมแผงแผนที่แสดงพิกัดที่อ่านจาก IFC และโหมดมุมมอง',
         cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
       },
       ids: {
