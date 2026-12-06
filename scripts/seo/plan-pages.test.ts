@@ -1,0 +1,58 @@
+﻿import { existsSync } from 'fs'
+import path from 'path'
+import { describe, expect, it } from 'vitest'
+import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
+import { DETAIL_COPY, DETAIL_EN, DETAIL_PLANS } from './pricing/plan-detail-copy'
+import { FEATURE_MEDIA, HERO, planMeta, planPath, planSitemapBlock, renderPlanPage, type Media } from './generate-plan-pages'
+import { renderPricingPage } from './generate-pricing-pages'
+
+const PUBLIC = path.resolve(__dirname, '../../public')
+const files = (m: Media) => ('still' in m ? [m.still, m.still.replace(/\.jpg$/, '.webp')] : [`${m.clip}.webm`, `${m.clip}-poster.jpg`, `${m.clip}-poster.webp`])
+
+describe('plan detail pages', () => {
+  it('has copy for every language with the English shape', () => {
+    for (const l of PRICING_LANGS) {
+      const d = DETAIL_COPY[l]
+      expect(d, l).toBeTruthy()
+      for (const p of DETAIL_PLANS) {
+        expect(d.plans[p].features.length, `${l} ${p}`).toBe(DETAIL_EN.plans[p].features.length)
+        expect(d.plans[p].proof.length, `${l} ${p}`).toBe(3)
+        expect(d.plans[p].compare.length, `${l} ${p}`).toBe(DETAIL_EN.plans[p].compare.length)
+      }
+    }
+  })
+
+  it('every picture and clip exists, one per feature', () => {
+    for (const p of DETAIL_PLANS) {
+      expect(FEATURE_MEDIA[p].length).toBe(DETAIL_EN.plans[p].features.length)
+      for (const m of [HERO[p], ...FEATURE_MEDIA[p]]) for (const f of files(m)) expect(existsSync(path.join(PUBLIC, f)), f).toBe(true)
+    }
+  })
+
+  for (const l of PRICING_LANGS) for (const p of DETAIL_PLANS) {
+    it(`${l} ${p}: meta, canonical, hreflang, no placeholders`, () => {
+      const html = renderPlanPage(l, p)
+      const { description, title } = planMeta(l, p)
+      expect(description.length, description).toBeLessThanOrEqual(160)
+      expect(title.length).toBeGreaterThan(10)
+      expect(title.length, title).toBeLessThanOrEqual(60)
+      expect(html).toContain(`<link rel="canonical" href="https://www.ifcvieweronline.eu${planPath(l, p)}" />`)
+      expect(html.match(/rel="alternate" hreflang=/g)?.length).toBe(PRICING_LANGS.length + 1)
+      expect(html).not.toMatch(/\{(name|p|y|t|q|k|s|f|d|m)\}/)
+      expect(html).toContain(`${pricingPath(l)}?plan=${p}#notify`)
+      expect(html).toMatch(/<video[^>]*muted[^>]*loop[^>]*playsinline|<picture>/)
+    })
+  }
+
+  it('pricing cards link to each detail page', () => {
+    for (const l of PRICING_LANGS) {
+      const html = renderPricingPage(l)
+      for (const p of DETAIL_PLANS) expect(html, `${l} ${p}`).toContain(`href="${planPath(l, p)}"`)
+    }
+  })
+
+  it('sitemap lists every page with alternates', () => {
+    const xml = planSitemapBlock('2026-12-06')
+    expect(xml.match(/<loc>/g)?.length).toBe(PRICING_LANGS.length * DETAIL_PLANS.length)
+  })
+})
