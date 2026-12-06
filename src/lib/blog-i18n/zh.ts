@@ -1150,6 +1150,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "让它读起来像正式文件的小细节" },
       {
         type: "ul",
@@ -2053,6 +2054,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "在规则到达任何人之前先测试" },
       {
         type: "p",
@@ -2481,6 +2483,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "相机视角是问题的一部分" },
       {
         type: "p",
@@ -3238,6 +3241,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         credit: "IFC Viewer Online",
       },
       { type: "p", text: "找出大量碰撞的工具并不是在帮你。真正重要的是你多快能拿到那份短清单。" },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "硬碰撞和净距检测，组织成矩阵" },
       { type: "p", text: "检测分两种：" },
       {
@@ -3576,6 +3580,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。本文讲的是下一步：如何接收。",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "第 1 步（现在免费）：供应商在发送前自查" },
       {
         type: "p",
@@ -11709,6 +11714,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "把它读出来，就是 EIR 里的那句话：每个 IfcDoor 都必须在 Pset_DoorCommon 中有 FireRating，并以 label 类型存储。适用范围上的 minOccurs=\"1\" 还附加了一条容易被忽略的要求：模型中至少要有一扇门。没有它，一个完全没有门的模型也会通过——这很少是任何人的本意。",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "六种 facet，以及它们真正检查什么" },
       {
         type: "table",
@@ -12054,6 +12060,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 与 3.0：导致导入失败的区别" },
       {
         type: "image",
@@ -12918,6 +12925,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "在 Revit 中：File → Export → IFC → Modify Setup → Advanced → 将“Export IFC GUIDs”设为“Keep Existing”。这样可以保留稳定的 GlobalId，而不是每次导出时重新生成。",
       },
       { type: "related", to: "duplicate-guids-ifc", section: "如何修复重复 GUID", why: "这一最常见错误的完整修复方法，按建模软件分别说明。" },
+      { type: "explainer", scene: "ids-heatmap" },
       { type: "h2", text: "2. 孤立构件" },
       {
         type: "p",
@@ -19617,6 +19625,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "对于典型的模型，这里介绍的流程不到五分钟就能完成，并生成一份可作为合规记录的检查报告。BIM 建模人员可以在每次上传 CDE 之前自行运行，BIM 协调员也可以把它作为接收模型时的关口检查。",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "四步检查流程" },
       {
         type: "code",

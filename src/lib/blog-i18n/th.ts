@@ -1361,6 +1361,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "รายละเอียดเล็กๆ ที่ทำให้อ่านเหมือนเอกสาร" },
       {
         type: "ul",
@@ -2367,6 +2368,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "ทดสอบกฎก่อนส่งถึงมือใคร" },
       {
         type: "p",
@@ -2857,6 +2859,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "มุมกล้องเป็นส่วนหนึ่งของประเด็น" },
       {
         type: "p",
@@ -3686,6 +3689,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "p",
         text: "เครื่องมือที่หาจุดชนได้มากมายไม่ได้ช่วยอะไรคุณ สิ่งที่สำคัญคือคุณไปถึงรายการสั้นๆ ได้เร็วแค่ไหน",
       },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "การทดสอบการชนจริงและการชนแบบระยะห่างในเมทริกซ์" },
       { type: "p", text: "การทดสอบมีสองแบบ:" },
       {
@@ -4080,6 +4084,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           " บทความนี้พูดถึงขั้นถัดไป: วิธีรับงาน",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "ขั้นที่ 1 (ฟรีวันนี้): ผู้ส่งงานตรวจก่อนส่ง" },
       {
         type: "p",
@@ -13335,6 +13340,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "p",
         text: "ลองอ่านออกเสียงดู มันคือประโยคใน EIR เป๊ะ ๆ คือ IfcDoor ทุกชิ้นต้องมี FireRating ใน Pset_DoorCommon และเก็บเป็นชนิด label ส่วน minOccurs=\"1\" ในขอบเขตการใช้เพิ่มเงื่อนไขข้อที่สองที่มักถูกมองข้าม คือโมเดลต้องมีประตูอย่างน้อยหนึ่งบาน ถ้าไม่มีเงื่อนไขนี้ โมเดลที่ไม่มีประตูเลยก็จะผ่าน ซึ่งแทบไม่มีใครตั้งใจแบบนั้น",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "facet ทั้ง 6 และสิ่งที่แต่ละตัวตรวจจริง ๆ" },
       {
         type: "table",
@@ -13735,6 +13741,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 กับ 3.0: ความต่างที่ทำให้การนำเข้าพัง" },
       {
         type: "image",
@@ -14706,6 +14713,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         section: "วิธีแก้ GUID ซ้ำ",
         why: "วิธีแก้ข้อผิดพลาดที่พบบ่อยที่สุดแบบครบถ้วน แยกตามซอฟต์แวร์สร้างโมเดล",
       },
+      { type: "explainer", scene: "ids-heatmap" },
       { type: "h2", text: "2. องค์ประกอบกำพร้า" },
       {
         type: "p",
@@ -22174,6 +22182,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "p",
         text: "ขั้นตอนที่อธิบายในบทความนี้ใช้เวลาไม่ถึง 5 นาทีสำหรับโมเดลทั่วไป และได้รายงานผลการตรวจที่ใช้เป็นหลักฐานความสอดคล้อง (conformance record) ได้ ผู้สร้างโมเดล BIM แต่ละคนรันได้เองก่อนอัปโหลดเข้า CDE ทุกครั้ง และผู้ประสานงาน BIM (BIM Coordinator) ก็ใช้เป็นด่านตรวจโมเดลที่ส่งเข้ามาได้",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "ขั้นตอนการตรวจสอบ 4 ขั้น" },
       {
         type: "code",

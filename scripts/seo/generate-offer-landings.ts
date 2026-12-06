@@ -26,7 +26,7 @@ import { applyChrome } from './landing-chrome'
 import { explainerCss, explainerFigure } from '../iso/figure'
 
 /** Isometric explainers (scripts/iso) shown on an offer page. */
-const EXPLAINERS = (o: Offer, l: Lang): string => (o === 'delivery' ? explainerFigure('flow', l) + explainerFigure('bcf', l) : '')
+const EXPLAINERS = (o: Offer, l: Lang): string => (o === 'delivery' ? explainerFigure('flow-gate', l) + explainerFigure('bcf-roundtrip', l) : '')
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'

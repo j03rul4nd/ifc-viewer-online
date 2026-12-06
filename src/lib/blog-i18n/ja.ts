@@ -1234,6 +1234,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "文書らしく読ませる細部" },
       {
         type: "ul",
@@ -2190,6 +2191,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "誰かに届く前にルールをテストする" },
       {
         type: "p",
@@ -2633,6 +2635,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "カメラも課題の一部" },
       {
         type: "p",
@@ -3420,6 +3423,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         credit: "IFC Viewer Online",
       },
       { type: "p", text: "干渉を大量に見つけるツールが役に立つとは限りません。大事なのは、短いリストにどれだけ早くたどり着けるかです。" },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "ハードクラッシュとクリアランスのテストをマトリクスで整理" },
       { type: "p", text: "テストは2種類あります。" },
       {
@@ -3784,6 +3788,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "から始めてください。この記事はその次のステップ、受け取り方についてです。",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "ステップ1（現在無料）：協力会社が送信前にチェックする" },
       {
         type: "p",
@@ -12326,6 +12331,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "声に出して読むと、まさに EIR の一文です。すべての IfcDoor は Pset_DoorCommon に label として FireRating を持たなければならない。適用範囲にある minOccurs=\"1\" は、見落とされがちな 2 つ目の条件を加えます。モデルには少なくとも 1 枚のドアが含まれていなければならない、ということです。これがないと、ドアが 1 枚もないモデルも合格してしまいます。それを意図する人はまずいません。",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "6 つのファセットと、それぞれが実際に検査するもの" },
       {
         type: "table",
@@ -12691,6 +12697,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 と 3.0：インポートを壊す違い" },
       {
         type: "image",
@@ -13608,6 +13615,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         section: "GUIDの重複を修正する方法",
         why: "最もよくあるエラーの完全な修正手順を、オーサリングツール（BIMソフト）ごとに解説。",
       },
+      { type: "explainer", scene: "ids-heatmap" },
       { type: "h2", text: "2. 孤立要素" },
       {
         type: "p",
@@ -20678,6 +20686,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "ここで紹介するワークフローは、一般的なモデルなら5分もかからずに終わり、適合記録として使えるチェックレポートを作成できます。個々のBIM作成者がCDEへのアップロードのたびに実行することも、BIMコーディネーターが受け取るモデルのゲートチェックとして実行することもできます。",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "4ステップのチェックワークフロー" },
       {
         type: "code",

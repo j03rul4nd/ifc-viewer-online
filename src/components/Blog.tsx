@@ -40,6 +40,7 @@ import { foundationalPosts, freshness, inboundLinks, lastTouched, topicsFor, wha
 import { BLOG_TOOLS, toolCopy, toolHref, type BlogTool } from '../lib/blog-tools'
 import { trackBlogFeedback, trackBlogPostOpened, trackBlogSearch, trackBlogToolClicked, trackBlogTopicOpened, type BlogSurface } from '../lib/analytics'
 import './blog/editorial.css'
+import { Explainer } from './blog/Explainer'
 import { Bars, Callout, Decision, Steps, Takeaways, Term } from './blog/EditorialBlocks'
 import { BimoChecklist, BimoFeedback, BimoQuiz, BimoTip } from './mascot/BimoBlocks'
 import Bimo from './mascot/Bimo'
@@ -362,6 +363,9 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
 
     case 'bars':
       return <Bars title={block.title} unit={block.unit} max={block.max} caption={block.caption} items={block.items} lang={lang} />
+
+    case 'explainer':
+      return <Explainer scene={block.scene} lang={lang} />
 
     case 'feature-demo':
       return <FeatureDemo step={block.step} free={block.free} role={block.role} talk={block.talk} lang={lang} />

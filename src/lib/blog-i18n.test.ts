@@ -57,6 +57,7 @@ function skeleton(block: ContentBlock, whole: boolean): unknown {
     case 'spatial-demo': return { type: block.type, demo: block.demo, poster: block.poster }
     case 'video': return { type: block.type, src: block.src, poster: block.poster }
     case 'stat-row': return { type: block.type, values: block.stats.map((s) => s.value) }
+    case 'explainer': return { type: block.type, scene: block.scene }
     case 'health-score': return { type: block.type, scores: block.items.map((i) => i.score) }
     case 'bars': return { type: block.type, values: block.items.map((i) => i.value) }
     case 'table': return { type: block.type, cols: block.headers.length, rows: block.rows.map((r) => r.length) }

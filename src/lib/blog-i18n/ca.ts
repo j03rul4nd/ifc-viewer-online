@@ -1418,6 +1418,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "clash-reroute" },
       { type: "h2", text: "Petits detalls que el fan llegir com un document" },
       {
         type: "ul",
@@ -2460,6 +2461,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { cite: "bsi-ids" },
         ],
       },
+      { type: "explainer", scene: "ids-inspector" },
       { type: "h2", text: "Prova la regla abans que arribi a ningú" },
       {
         type: "p",
@@ -2972,6 +2974,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "explainer", scene: "bcf-lifecycle" },
       { type: "h2", text: "La càmera forma part de la incidència" },
       {
         type: "p",
@@ -3810,6 +3813,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Una eina que troba moltes col·lisions no et fa cap favor. El que compta és com de ràpid arribes a la llista curta.",
       },
+      { type: "explainer", scene: "clash-void" },
       { type: "h2", text: "Proves dures i de distància lliure, organitzades en una matriu" },
       { type: "p", text: "Hi ha dos tipus de prova:" },
       {
@@ -4208,6 +4212,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ". Aquest article tracta el pas següent: com rebre.",
         ],
       },
+      { type: "explainer", scene: "flow-gate" },
       { type: "h2", text: "Pas 1 (gratuït avui): el proveïdor revisa abans d'enviar" },
       {
         type: "p",
@@ -13672,6 +13677,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Llegeix-ho en veu alta i és exactament la frase de l'EIR: tot IfcDoor ha de tenir un FireRating a Pset_DoorCommon, desat com a label. El minOccurs=\"1\" de l'aplicabilitat afegeix una segona afirmació fàcil de passar per alt: el model ha de contenir com a mínim una porta. Sense això, un model sense cap porta passa, i això rarament és el que algú volia dir.",
       },
+      { type: "explainer", scene: "ids-sieve" },
       { type: "h2", text: "Les sis facetes i què comprova realment cadascuna" },
       {
         type: "table",
@@ -14086,6 +14092,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         lang: "text",
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
+      { type: "explainer", scene: "bcf-viewpoints" },
       { type: "h2", text: "2.1 davant de 3.0: les diferències que trenquen les importacions" },
       {
         type: "image",
@@ -15080,6 +15087,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         section: "Com corregir els GUID duplicats",
         why: "La solució completa per a l'error més habitual, per a cada eina d'autoria.",
       },
+      { type: "explainer", scene: "ids-heatmap" },
       { type: "h2", text: "2. Elements orfes" },
       {
         type: "p",
@@ -22677,6 +22685,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "El flux de treball que es descriu aquí triga menys de cinc minuts per a un model típic i genera un informe de comprovació que serveix com a registre de compliment. El pot executar cada autor BIM abans de cada pujada al CDE, i també els coordinadors BIM com a comprovació de porta sobre els models entrants.",
       },
+      { type: "explainer", scene: "flow-versions" },
       { type: "h2", text: "El flux de treball de comprovació en quatre passos" },
       {
         type: "code",

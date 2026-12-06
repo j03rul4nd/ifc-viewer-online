@@ -9,8 +9,10 @@ import { f1, project, renderPrisms, screen, type Prism, type Vec2, type Vec3, ty
 import { centroid, floor, overlap, toWing, toWorld, wingBox, type Crop, type ScenePrism } from './geometry'
 import { loadWukang, type Element } from './wukang'
 import { isoStrings, type IsoStrings } from './strings'
+import { buildVariant, isVariant, type VariantId } from './variants'
 
-export type SceneId = 'clash' | 'ids' | 'bcf' | 'flow'
+export type BaseSceneId = 'clash' | 'ids' | 'bcf' | 'flow'
+export type SceneId = BaseSceneId | VariantId
 
 export interface Note { n?: number; text: string; tone?: 'ok' | 'danger' | 'accent' | 'muted' }
 export interface LegendItem { mat: string; label: string; count?: number }
@@ -34,19 +36,21 @@ export interface Scene {
   legend: LegendItem[]
   cards: Card[]
   /** Workflow only: one mini drawing per step. */
-  steps?: { title: string; body: string; drawing: Drawing; counts: { pass: number; fail: number; untested: number }; badge?: string }[]
+  steps?: { title: string; body: string; drawing: Drawing; counts?: { pass: number; fail: number; untested: number }; badge?: string }[]
+  /** Columns of the steps strip (default 4). */
+  cols?: number
 }
 
-const VIEW: View = { az: -78, el: 33 }
-const SCALE = 24
+export const VIEW: View = { az: -78, el: 33 }
+export const SCALE = 24
 
 // The bay of the main wing used by every scene: three structural bays between
 // gridlines, façade to corridor, cut on both ends and on the courtyard side.
-const CROP: Crop = { s0: 6.2, s1: 21.6, t0: -15.4, t1: -1.6 }
+export const CROP: Crop = { s0: 6.2, s1: 21.6, t0: -15.4, t1: -1.6 }
 
 const lift = (dz: number) => -dz * Math.cos((VIEW.el * Math.PI) / 180) * SCALE
 
-interface Layer { prisms: Prism[]; dz: number; cls?: string; topOnly?: boolean }
+export interface Layer { prisms: Prism[]; dz: number; cls?: string; topOnly?: boolean }
 
 function bounds(list: { minX: number; minY: number; maxX: number; maxY: number; dy: number }[]) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
@@ -54,15 +58,15 @@ function bounds(list: { minX: number; minY: number; maxX: number; maxY: number; 
   return { x0, y0, x1, y1 }
 }
 
-const pathOf = (pts: Vec2[]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f1(x)} ${f1(y)}`).join('') + 'Z'
+export const pathOf = (pts: Vec2[]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${f1(x)} ${f1(y)}`).join('') + 'Z'
 
 /** Soft contact shadow of plan polygons dropped on height z, in screen space. */
-function shadow(polys: Vec2[][], z: number, view: View, scale: number, id: string, opacity = 0.28): string {
+export function shadow(polys: Vec2[][], z: number, view: View, scale: number, id: string, opacity = 0.28): string {
   const d = polys.map((p) => pathOf(p.map(([x, y]) => screen([x + 0.25, y - 0.35, z], view, scale)))).join('')
   return `<path class="sh" d="${d}" filter="url(#${id}-blur)" opacity="${opacity}"/>`
 }
 
-function layersSvg(layers: Layer[], view: View, scale: number, extra?: (i: number) => string) {
+export function layersSvg(layers: Layer[], view: View, scale: number, extra?: (i: number) => string) {
   const parts: string[] = []
   const bs: { minX: number; minY: number; maxX: number; maxY: number; dy: number }[] = []
   let faces = 0
@@ -76,24 +80,24 @@ function layersSvg(layers: Layer[], view: View, scale: number, extra?: (i: numbe
   return { svg: parts.join(''), b: bounds(bs), faces }
 }
 
-function defs(id: string): string {
+export function defs(id: string): string {
   return `<filter id="${id}-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>`
 }
 
 /** Numbered pin with a leader to an anchor (screen coordinates). */
-function pin(n: number | string, at: Vec2, to: Vec2, tone = 'accent'): string {
+export function pin(n: number | string, at: Vec2, to: Vec2, tone = 'accent'): string {
   return `<g class="pin ${tone}"><path class="ld" d="M${f1(to[0])} ${f1(to[1])}L${f1(at[0])} ${f1(at[1])}"/><circle class="dot" cx="${f1(to[0])}" cy="${f1(to[1])}" r="3.5"/><circle class="bub" cx="${f1(at[0])}" cy="${f1(at[1])}" r="15"/><text x="${f1(at[0])}" y="${f1(at[1] + 5.5)}">${n}</text></g>`
 }
 
 /** Clash sphere: flat disc, darker rim, a lit cap. Reads as a ball without a gradient. */
-function sphere(at: Vec2, r = 7): string {
+export function sphere(at: Vec2, r = 7): string {
   return `<g class="cl"><circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${r + 3}" class="clh"/><circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${r}" class="clb"/><circle cx="${f1(at[0] - r * 0.32)}" cy="${f1(at[1] - r * 0.32)}" r="${f1(r * 0.38)}" class="clc"/></g>`
 }
 
-function storeyElev(i: number) { return loadWukang().storeys[i].elev }
+export function storeyElev(i: number) { return loadWukang().storeys[i].elev }
 
 /** Floor 2 (storey 1) of the crop, the ceiling slab split off. */
-function floor2(mat?: (e: Element) => string | undefined, skip: string[] = ['sanitary', 'proxy', 'light', 'covering']) {
+export function floor2(mat?: (e: Element) => string | undefined, skip: string[] = ['sanitary', 'proxy', 'light', 'covering']) {
   const all = floor({ storey: 1, crop: CROP, skip, mat })
   const ceiling = all.filter((p) => p.el?.cls === 'slab' && p.z0 > storeyElev(1) + 1)
   const rest = all.filter((p) => !ceiling.includes(p))
@@ -413,6 +417,7 @@ function flowScene(S: IsoStrings): Scene {
 }
 
 export function buildScene(id: SceneId, lang = 'en'): Scene {
+  if (isVariant(id)) return buildVariant(id, lang)
   const S = isoStrings(lang)
   if (id === 'clash') return clashScene(S)
   if (id === 'ids') return idsScene(S)
