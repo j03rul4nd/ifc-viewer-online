@@ -546,7 +546,7 @@ export async function buildSpatialTree(modelId?: string): Promise<void> {
  *                  worker. Pass true when the user explicitly triggers a re-run
  *                  so that changed profiles / rules always take effect.
  */
-export async function runValidation(modelId?: string, rules?: RulesConfig, force = false): Promise<void> {
+export async function runValidation(modelId?: string, rules?: RulesConfig, force = false, _retried = false): Promise<void> {
   // Resolve the target model — explicit arg wins; otherwise use the active scene model
   const resolvedId  = modelId ?? useSceneStore.getState().activeModelId ?? null
   const ifcBuffer   = resolveBuffer(resolvedId ?? undefined)
@@ -666,6 +666,10 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     // declare the run hung. `settled` guarantees the first terminal event wins, so
     // a `done` arriving 1 ms after the watchdog can't flip error → complete.
     let settled = false
+    // True once worker 0 has answered this run. An error before that, with no
+    // message, is a failed script/WASM load, not a rule crash: retry once on a
+    // fresh worker instead of surfacing "crashed: undefined" to the user.
+    let w0Alive = false
     let lastRuleId: string | null = null
     let watchdogTimer: ReturnType<typeof setTimeout> | null = null
     const clearWatchdog = (): void => {
@@ -800,6 +804,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     const handler0 = (e: MessageEvent<ValidatorOutMessage>): void => {
       const raw = e.data
       if (!raw || raw.id !== id) return
+      w0Alive = true
       resetWatchdog()
 
       const parsed = parseValidatorMsg(raw)
@@ -897,9 +902,17 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
       if (settled) return
       settled = true
       _pool[0] = null
+      if (!w0Alive && !e.message && !_retried) {
+        log.warn('Worker 0 failed to start — retrying once on a fresh worker')
+        cleanup()
+        worker0.terminate()
+        if (worker1) { worker1.terminate(); _pool[1] = null }
+        runValidation(modelId, rules, force, true).then(resolve, reject)
+        return
+      }
       const workerErr = new WorkerError(
         'WORKER_CRASHED',
-        `Validator worker crashed: ${e.message}. Validation is temporarily unavailable.`,
+        `Validator worker crashed: ${e.message || 'the worker failed to start'}. Validation is temporarily unavailable.`,
         { filename: e.filename, lineno: e.lineno, colno: e.colno },
       )
       log.error('Worker 0 script error — disposing instance:', formatDevError(workerErr))
