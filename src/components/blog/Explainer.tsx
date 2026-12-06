@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { bindIsx } from '../../../scripts/iso/player'
 
 /**
  * Isometric explainer figure for a blog post. The figure (inline SVG drawing,
@@ -34,6 +35,9 @@ export function Explainer({ scene, lang }: { scene: string; lang: string }) {
       .catch(() => {})
     return () => { alive = false }
   }, [near, scene, lang])
+
+  // innerHTML does not run the fragment's own <script>: bind the player here
+  useEffect(() => { if (html && ref.current) bindIsx(ref.current) }, [html])
 
   return (
     <div
