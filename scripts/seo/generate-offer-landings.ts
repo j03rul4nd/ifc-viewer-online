@@ -23,6 +23,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
+import { explainerCss, explainerFigure } from '../iso/figure'
+
+/** Isometric explainers (scripts/iso) shown on an offer page, English only until translated. */
+const EXPLAINERS = (o: Offer, l: Lang): string => (o === 'delivery' && l === 'en' ? explainerFigure('flow', l) + explainerFigure('bcf', l) : '')
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
@@ -139,7 +143,7 @@ function stepsSection(o: Offer, l: Lang): string {
   }).join('\n          ')
   return sec(p.steps.label, p.steps.h2, `<p class="sub">${esc(p.steps.sub)}</p>
         <p class="sample">${esc(d.sample)}: <code>${SAMPLE_MODEL.file}</code> <span class="num">· ${SAMPLE_MODEL.size} · ${SAMPLE_MODEL.schema}</span></p>
-        <div class="stepper" data-steps="${p.steps.items.length}">
+        ${EXPLAINERS(o, l)}<div class="stepper" data-steps="${p.steps.items.length}">
           <div role="tablist" class="st-tabs">
             ${tabs}
           </div>
@@ -484,7 +488,7 @@ ${[...LANGS.map((x) => `  <link rel="alternate" hreflang="${x}" href="${pageUrl(
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}  </style>
+  <style>${CSS}${EXPLAINERS(o, l) ? explainerCss() : ''}  </style>
 </head>
 <body>
   <header>

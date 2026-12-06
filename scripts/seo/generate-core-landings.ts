@@ -46,6 +46,11 @@ import { copy as ca } from './core-landings/copy-ca'
 import { copy as zh } from './core-landings/copy-zh'
 import { copy as ja } from './core-landings/copy-ja'
 import { copy as th } from './core-landings/copy-th'
+import { explainerCss, explainerFigure } from '../iso/figure'
+
+/** Isometric explainers (scripts/iso), English only until their words are translated. */
+const explainers = (f: Family, l: Lang): string =>
+  f === 'validator' && l === 'en' ? `<section class="isx-sec"><div class="wrap">${explainerFigure('ids', l)}${explainerFigure('clash', l)}</div></section>` : ''
 
 // Prices are written as {{price.…}} placeholders and filled from src/lib/pricing/plans.ts.
 export const COPY: Record<Lang, LangCopy> = Object.fromEntries(
@@ -363,7 +368,7 @@ export function renderRaw(f: Family, l: Lang): string {
     const html = section(s, f, l)
     if (hasShot || i !== 1) return html
     return html.replace(/\n      <\/div>\n    <\/section>$/, `\n        ${picture(second, p.shots[1].alt, p.shots[1].cap, false)}\n      </div>\n    </section>`)
-  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l)].filter(Boolean).join('\n\n') : html)).join('\n\n')
+  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l)].filter(Boolean).join('\n\n') : i === 1 && explainers(f, l) ? `${html}\n\n${explainers(f, l)}` : html)).join('\n\n')
   const heroSet = hero.webp.map((w) => `/${IMAGE_DIR}${hero.file}-${w}.webp ${w}w`).join(', ')
 
   return `<!doctype html>
@@ -398,7 +403,7 @@ ${hreflang(f)}
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}  </style>
+  <style>${CSS}${explainers(f, l) ? explainerCss() : ''}  </style>
 </head>
 <body>
   <header>
