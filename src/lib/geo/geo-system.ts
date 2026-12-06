@@ -1108,7 +1108,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * enumerate them; the axis-aligned bounds are the last resort, coarse for a
    * rotated model but never absent.
    */
-  function modelPlanPolygons(): THREE.Vector2[][] {
+  function modelPlanPolygons(projectedOnly = false): THREE.Vector2[][] {
     if (!geoRoot || !placement) return []
     const scratch = new THREE.Vector3()
     const mToNEarly = metresToNormalized(placement.lat)
@@ -1136,6 +1136,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       ).footprints.map((f) => f.polygon)).filter((poly) => poly.length >= 3)
       if (polys.length > 0) return polys
     }
+    // A box is fine for deleting the OSM block under a model, but far too
+    // coarse to trim streets against: a wedge's box covers the road beside it.
+    if (projectedOnly) return []
 
     // Prefer the ORIENTED outlines. A building at an angle to the world axes —
     // which, on the Cerda grid, is every building — has an axis-aligned box
@@ -3027,7 +3030,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // task: a district's road network is over a million vertices, and the
       // builder hands the thread back between features, ribbons and junctions.
       case 'road': case 'rail': {
-        const built = await buildLinearLayerSliced(features, key, opts, { alive })
+        // Roads keep clear of the loaded models as of OSM buildings; the
+        // model's own OSM outline was suppressed, so its plan stands in.
+        const linearOpts = key === 'road' && suppressContext
+          ? { ...opts, solidFootprints: modelPlanPolygons(true) }
+          : opts
+        const built = await buildLinearLayerSliced(features, key, linearOpts, { alive })
         if (built === undefined) return undefined
         reportSurfaceLoss(key, features, built)
         return { objects: built ? [built.object] : [] }
