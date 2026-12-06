@@ -74,7 +74,7 @@ describe('home page pictures: every language', () => {
   for (const l of HOME_LANGS) {
     it(`${l}: alt text, captions and the comparison are written`, () => {
       const c = SHOWCASE_COPY[l]
-      for (const s of [c.heroAlt, c.heroCaption, c.heroCaptionPanel, c.heroOpen, c.label, c.title, c.sub, c.illustration]) expect(s.trim()).not.toBe('')
+      for (const s of [c.heroAlt, c.heroCaption, c.heroOpen, c.label, c.title, c.sub, c.illustration]) expect(s.trim()).not.toBe('')
       expect(c.heroAlt).toMatch(/IFC/)
       for (const id of SHOT_ORDER) {
         const s = c.shots[id]
@@ -84,9 +84,9 @@ describe('home page pictures: every language', () => {
         expect(s.alt, id).not.toBe(s.title)
       }
       // The numbers the validation capture shows are the numbers the text quotes.
-      expect(c.shots.validation.body).toMatch(/77/)
-      expect(c.shots.validation.body).toMatch(/610/)
-      expect(c.shots.validation.body).toMatch(/423/)
+      expect(c.shots.validation.body).toMatch(/88/)
+      expect(c.shots.validation.body).toMatch(/158/)
+      expect(c.shots.validation.alt).toMatch(/316/)
       for (const r of COMPARE_ROWS) for (const k of ['label', 'us', 'solibri', 'flinker'] as const) expect(c.compare.rows[r][k].trim(), `${r}.${k}`).not.toBe('')
       // Competitors' prices as they publish them, and the day they were read.
       expect(c.compare.rows.price.solibri.replace(/[\s.,]/g, '')).toMatch(/99.*2772/)
@@ -184,7 +184,7 @@ describe('home page pictures: what a crawler is told', () => {
       expect(html, l).toContain(`alt="${esc(SHOWCASE_COPY[l].heroAlt)}"`)
       expect(html, l).toContain('"primaryImageOfPage"')
       expect(html.match(/rel="preload" as="image"/g), l).toHaveLength(2)
-      expect(html, l).toContain(`property="og:image:alt" content="${esc(SHOWCASE_COPY[l].shots.skyline.alt)}"`)
+      expect(html, l).toContain(`property="og:image:alt" content="${esc(SHOWCASE_COPY[l].shots.aerial.alt)}"`)
       expect(html, l).toContain(HOME_COPY[l].kicker)
     }
   })

@@ -169,7 +169,7 @@ export function PaidSection({ lang, deliveryHref, pricingHref, onPricingClick }:
 // ── 7. More: the rest of the viewer ───────────────────────────────────────────
 export function MoreSection({ lang, links, primary, rest }: {
   lang: string
-  links: { skyline: string; aerial: string }
+  links: { properties: string; aerial: string }
   primary: Array<{ title: string; body: string }>
   rest: Array<{ title: string; body: string }>
 }) {
@@ -183,7 +183,7 @@ export function MoreSection({ lang, links, primary, rest }: {
           <h2 id="features-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
         </div>
         <div className="grid gap-10 md:gap-8 md:grid-cols-2">
-          {(['skyline', 'aerial'] as const).map((id) => (
+          {(['properties', 'aerial'] as const).map((id) => (
             <article key={id}>
               <ShotFigure lang={lang} id={id} sizes="(max-width: 767px) 100vw, 600px" />
               <h3 className="text-[17px] font-semibold tracking-tight m-0 mt-4 mb-2">{shots[id].title}</h3>

@@ -44,7 +44,7 @@ export function homePictures(lang: string): HomePicture[] {
     url: `${SITE}/${HOME_IMAGE_DIR}${image.file}.jpg`, width: image.width, height: image.height, alt, caption, image,
   })
   return [
-    of(HERO_IMAGE, c.heroAlt, `${c.heroCaption} ${c.heroCaptionPanel}`),
+    of(HERO_IMAGE, c.heroAlt, c.heroCaption),
     ...SHOT_ORDER.map((id) => of(SHOT_IMAGES[id], c.shots[id].alt, `${c.shots[id].title}. ${c.shots[id].body}`)),
   ]
 }
