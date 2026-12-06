@@ -18,7 +18,7 @@ import type { HomeLang } from './home-copy'
 
 export const HOME_IMAGE_DIR = 'images/home/'
 
-export type ShotId = 'validation' | 'ids' | 'skyline' | 'aerial' | 'delivery'
+export type ShotId = 'validation' | 'ids' | 'properties' | 'aerial' | 'delivery'
 
 export interface HomeImage {
   /** File name without extension, under HOME_IMAGE_DIR. */
@@ -32,14 +32,16 @@ export interface HomeImage {
 export const HERO_IMAGE: HomeImage = {
   file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map', width: 1920, height: 1080, webp: [1200, 1920],
 }
-/** The 3D view alone, cropped from the hero: a full app window is unreadable on a phone. */
+/** A 4:3 crop of the hero for phones, centred on the three towers. */
 export const HERO_MOBILE = { file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map-mobile-800.webp', width: 800, height: 600 }
 
-export const SHOT_ORDER: ShotId[] = ['validation', 'ids', 'skyline', 'aerial', 'delivery']
+export const SHOT_ORDER: ShotId[] = ['validation', 'ids', 'properties', 'aerial', 'delivery']
 
 export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
-  validation: { file: 'ifc-validation-health-score-issues-in-3d', width: 1600, height: 900, webp: [800, 1600] },
-  skyline: { file: 'ifc-models-shanghai-skyline-openstreetmap-3d', width: 1600, height: 900, webp: [800, 1600] },
+  // The steel-hall demo: validation run, first duplicate-name issue framed (`look` none, 820x594 css at 2x).
+  validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 1159, webp: [800, 1600] },
+  // Hotel Vela architecture model, a level-15 curtain wall selected, viewport and panel cropped.
+  properties: { file: 'ifc-element-properties-selected-curtain-wall', width: 1600, height: 1115, webp: [800, 1600] },
   aerial: { file: 'ifc-viewer-3d-city-context-lujiazui-aerial', width: 1600, height: 900, webp: [800, 1600] },
   // A frame of the delivery-control demo video (scripts/video/record-offer-demos.mjs).
   ids: { file: 'ifc-ids-check-failing-requirements-in-3d', width: 1280, height: 720, webp: [800, 1280] },
@@ -81,8 +83,6 @@ interface Shot { title: string; body: string; alt: string; cta: string }
 export interface ShowcaseCopy {
   heroAlt: string
   heroCaption: string
-  /** What the side panel shows: only said where the picture has the panel (not the phone crop). */
-  heroCaptionPanel: string
   heroOpen: string
   label: string
   title: string
@@ -102,9 +102,8 @@ export interface ShowcaseCopy {
 
 export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
   en: {
-    heroAlt: 'IFC Viewer Online with three IFC models — Shanghai Tower, Shanghai World Financial Center and Oriental Pearl Tower — on a 3D OpenStreetMap city, and the IFC properties of a selected curtain wall',
+    heroAlt: 'IFC Viewer Online with three IFC models — Shanghai Tower, Shanghai World Financial Center and Oriental Pearl Tower — on a 3D OpenStreetMap city',
     heroCaption: 'Three IFC files open at once: Shanghai Tower, SWFC and the Oriental Pearl, placed on the OpenStreetMap city by their own georeferencing.',
-    heroCaptionPanel: 'On the right, the properties of the selected IfcCurtainWall.',
     heroOpen: 'Open this scene in the viewer',
     label: 'The viewer at work',
     title: 'Real models on real screens',
@@ -112,14 +111,14 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     shots: {
       validation: {
         title: 'A verdict in seconds, and where each problem is',
-        body: 'These three models score 77 out of 100. The panel says what to fix first — 610 elements without a type, 423 without a long name — and one click paints them in 3D.',
-        alt: 'IFC validation panel with Health Score 77, the list of issues and the affected elements highlighted in the 3D model',
+        body: 'This steel hall scores 88 out of 100. The panel ranks what to fix first — 158 members with a duplicate name, 158 without a type — and steps through them one by one, each outlined in 3D.',
+        alt: 'IFC validation of a steel hall: 316 warnings ranked by rule, with the first affected column outlined in 3D',
         cta: 'Validate an IFC online',
       },
-      skyline: {
-        title: 'Your model in its real surroundings',
-        body: 'A georeferenced IFC lands on the map with the OpenStreetMap buildings, streets and water around it. A building nobody has measured is drawn low and marked as assumed: the context never invents a skyline.',
-        alt: 'IFC models of Shanghai Tower, Shanghai World Financial Center and Oriental Pearl Tower on the Lujiazui waterfront, seen across the Huangpu river',
+      properties: {
+        title: 'Click any element, read its IFC data',
+        body: 'Select a part of the model and the panel shows its class, storey, attributes and property sets, straight from the file. Copy the GlobalId, isolate the element or find it in the tree.',
+        alt: 'Curtain wall selected on level 15 of a hotel IFC model, outlined in 3D, with its IFC class, storey, attributes and GlobalId in the properties panel',
         cta: 'See more example models',
       },
       aerial: {
@@ -157,9 +156,8 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   es: {
-    heroAlt: 'IFC Viewer Online con tres modelos IFC —Shanghai Tower, Shanghai World Financial Center y la torre Perla Oriental— sobre la ciudad 3D de OpenStreetMap y las propiedades IFC de un muro cortina seleccionado',
+    heroAlt: 'IFC Viewer Online con tres modelos IFC —Shanghai Tower, Shanghai World Financial Center y la torre Perla Oriental— sobre la ciudad 3D de OpenStreetMap',
     heroCaption: 'Tres archivos IFC abiertos a la vez: Shanghai Tower, SWFC y la Perla Oriental, colocados sobre la ciudad de OpenStreetMap por su propia georreferenciación.',
-    heroCaptionPanel: 'A la derecha, las propiedades del IfcCurtainWall seleccionado.',
     heroOpen: 'Abrir esta escena en el visor',
     label: 'El visor en acción',
     title: 'Modelos reales en pantallas reales',
@@ -167,14 +165,14 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     shots: {
       validation: {
         title: 'Un veredicto en segundos, y dónde está cada problema',
-        body: 'Estos tres modelos sacan un 77 sobre 100. El panel dice qué arreglar primero —610 elementos sin tipo, 423 sin nombre largo— y un clic los pinta en 3D.',
-        alt: 'Panel de validación IFC con Health Score 77, la lista de incidencias y los elementos afectados resaltados en el modelo 3D',
+        body: 'Esta nave de acero saca 88 sobre 100. El panel ordena qué arreglar primero —158 barras con nombre duplicado, 158 sin tipo— y las recorre una a una, cada una resaltada en 3D.',
+        alt: 'Validación IFC de una nave de acero: 316 avisos ordenados por regla y el primer pilar afectado resaltado en 3D',
         cta: 'Validar un IFC online',
       },
-      skyline: {
-        title: 'Tu modelo en su entorno real',
-        body: 'Un IFC georreferenciado cae en el mapa con los edificios, calles y agua de OpenStreetMap a su alrededor. Un edificio que nadie ha medido se dibuja bajo y se marca como supuesto: el entorno nunca se inventa un skyline.',
-        alt: 'Modelos IFC de Shanghai Tower, Shanghai World Financial Center y la torre Perla Oriental en la ribera de Lujiazui, vistos desde el otro lado del río Huangpu',
+      properties: {
+        title: 'Haz clic en un elemento y lee sus datos IFC',
+        body: 'Selecciona una pieza del modelo y el panel muestra su clase, planta, atributos y conjuntos de propiedades, tal como vienen en el archivo. Copia el GlobalId, aísla el elemento o búscalo en el árbol.',
+        alt: 'Muro cortina seleccionado en la planta 15 de un modelo IFC de hotel, resaltado en 3D, con su clase IFC, planta, atributos y GlobalId en el panel de propiedades',
         cta: 'Ver más modelos de ejemplo',
       },
       aerial: {
@@ -212,9 +210,8 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   de: {
-    heroAlt: 'IFC Viewer Online mit drei IFC-Modellen – Shanghai Tower, Shanghai World Financial Center und Oriental Pearl Tower – auf der 3D-Stadt aus OpenStreetMap und den IFC-Eigenschaften einer ausgewählten Vorhangfassade',
+    heroAlt: 'IFC Viewer Online mit drei IFC-Modellen – Shanghai Tower, Shanghai World Financial Center und Oriental Pearl Tower – auf der 3D-Stadt aus OpenStreetMap',
     heroCaption: 'Drei IFC-Dateien gleichzeitig geöffnet: Shanghai Tower, SWFC und Oriental Pearl, über ihre eigene Georeferenzierung auf der OpenStreetMap-Stadt platziert.',
-    heroCaptionPanel: 'Rechts die Eigenschaften der ausgewählten IfcCurtainWall.',
     heroOpen: 'Diese Szene im Viewer öffnen',
     label: 'Der Viewer im Einsatz',
     title: 'Echte Modelle auf echten Bildschirmen',
@@ -222,14 +219,14 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     shots: {
       validation: {
         title: 'Ein Urteil in Sekunden – und wo jedes Problem liegt',
-        body: 'Diese drei Modelle erreichen 77 von 100 Punkten. Das Panel zeigt, was zuerst zu beheben ist – 610 Elemente ohne Typ, 423 ohne LongName – und ein Klick färbt sie in 3D ein.',
-        alt: 'IFC-Prüfpanel mit Health Score 77, der Liste der Befunde und den betroffenen Elementen im 3D-Modell hervorgehoben',
+        body: 'Diese Stahlhalle erreicht 88 von 100 Punkten. Das Panel ordnet, was zuerst zu beheben ist – 158 Bauteile mit doppeltem Namen, 158 ohne Typ – und geht sie einzeln durch, jedes in 3D hervorgehoben.',
+        alt: 'IFC-Validierung einer Stahlhalle: 316 Warnungen nach Regel geordnet, die erste betroffene Stütze in 3D hervorgehoben',
         cta: 'IFC online prüfen',
       },
-      skyline: {
-        title: 'Ihr Modell in seiner echten Umgebung',
-        body: 'Ein georeferenziertes IFC landet auf der Karte, mit Gebäuden, Straßen und Wasser aus OpenStreetMap rundherum. Ein Gebäude, das niemand vermessen hat, wird niedrig gezeichnet und als Annahme markiert: Die Umgebung erfindet keine Skyline.',
-        alt: 'IFC-Modelle von Shanghai Tower, Shanghai World Financial Center und Oriental Pearl Tower am Ufer von Lujiazui, über den Huangpu gesehen',
+      properties: {
+        title: 'Element anklicken, IFC-Daten lesen',
+        body: 'Wählen Sie ein Bauteil aus, und das Panel zeigt Klasse, Geschoss, Attribute und Property Sets direkt aus der Datei. GlobalId kopieren, Element isolieren oder im Baum finden.',
+        alt: 'Ausgewählte Vorhangfassade im 15. Geschoss eines Hotel-IFC-Modells, in 3D hervorgehoben, mit IFC-Klasse, Geschoss, Attributen und GlobalId im Eigenschaften-Panel',
         cta: 'Weitere Beispielmodelle ansehen',
       },
       aerial: {
@@ -267,24 +264,23 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   fr: {
-    heroAlt: 'IFC Viewer Online avec trois maquettes IFC — Shanghai Tower, Shanghai World Financial Center et la tour Perle de l’Orient — sur la ville 3D d’OpenStreetMap, et les propriétés IFC d’un mur-rideau sélectionné',
+    heroAlt: 'IFC Viewer Online avec trois maquettes IFC — Shanghai Tower, Shanghai World Financial Center et la tour Perle de l’Orient — sur la ville 3D d’OpenStreetMap',
     heroCaption: 'Trois fichiers IFC ouverts en même temps : Shanghai Tower, SWFC et la Perle de l’Orient, placés sur la ville OpenStreetMap par leur propre géoréférencement.',
-    heroCaptionPanel: 'À droite, les propriétés de l’IfcCurtainWall sélectionné.',
     heroOpen: 'Ouvrir cette scène dans la visionneuse',
     label: 'La visionneuse à l’œuvre',
     title: 'De vraies maquettes sur de vrais écrans',
     sub: 'Captures de la visionneuse dans un onglet de navigateur, avec nos maquettes de démonstration publiques. Rien n’a été envoyé sur un serveur.',
     shots: {
       validation: {
-        title: 'Un verdict en quelques secondes, et l’emplacement de chaque problème',
-        body: 'Ces trois maquettes obtiennent 77 sur 100. Le panneau indique quoi corriger d’abord — 610 éléments sans type, 423 sans nom long — et un clic les colore en 3D.',
-        alt: 'Panneau de contrôle IFC avec un Health Score de 77, la liste des anomalies et les éléments concernés surlignés dans la maquette 3D',
+        title: 'Un verdict en quelques secondes, et l’endroit de chaque problème',
+        body: 'Ce hall en acier obtient 88 sur 100. Le panneau classe ce qu’il faut corriger d’abord — 158 barres au nom en double, 158 sans type — et les parcourt une à une, chacune mise en évidence en 3D.',
+        alt: 'Validation IFC d’un hall en acier : 316 avertissements classés par règle, le premier poteau concerné mis en évidence en 3D',
         cta: 'Contrôler un IFC en ligne',
       },
-      skyline: {
-        title: 'Votre maquette dans son environnement réel',
-        body: 'Un IFC géoréférencé se pose sur la carte, entouré des bâtiments, des rues et de l’eau d’OpenStreetMap. Un bâtiment que personne n’a mesuré est dessiné bas et signalé comme supposé : le contexte n’invente jamais une skyline.',
-        alt: 'Maquettes IFC de la Shanghai Tower, du Shanghai World Financial Center et de la tour Perle de l’Orient sur la rive de Lujiazui, vues depuis l’autre rive du Huangpu',
+      properties: {
+        title: 'Cliquez sur un élément, lisez ses données IFC',
+        body: 'Sélectionnez une pièce de la maquette : le panneau affiche sa classe, son niveau, ses attributs et ses jeux de propriétés, tels qu’ils sont dans le fichier. Copiez le GlobalId, isolez l’élément ou retrouvez-le dans l’arbre.',
+        alt: 'Mur-rideau sélectionné au niveau 15 d’une maquette IFC d’hôtel, mis en évidence en 3D, avec sa classe IFC, son niveau, ses attributs et son GlobalId dans le panneau des propriétés',
         cta: 'Voir d’autres maquettes d’exemple',
       },
       aerial: {
@@ -322,9 +318,8 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   pt: {
-    heroAlt: 'IFC Viewer Online com três modelos IFC — Shanghai Tower, Shanghai World Financial Center e a torre Pérola Oriental — sobre a cidade 3D do OpenStreetMap e as propriedades IFC de uma fachada-cortina selecionada',
+    heroAlt: 'IFC Viewer Online com três modelos IFC — Shanghai Tower, Shanghai World Financial Center e a torre Pérola Oriental — sobre a cidade 3D do OpenStreetMap',
     heroCaption: 'Três ficheiros IFC abertos ao mesmo tempo: Shanghai Tower, SWFC e a Pérola Oriental, colocados sobre a cidade do OpenStreetMap pela sua própria georreferenciação.',
-    heroCaptionPanel: 'À direita, as propriedades do IfcCurtainWall selecionado.',
     heroOpen: 'Abrir esta cena no visualizador',
     label: 'O visualizador em ação',
     title: 'Modelos reais em ecrãs reais',
@@ -332,14 +327,14 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     shots: {
       validation: {
         title: 'Um veredicto em segundos, e onde está cada problema',
-        body: 'Estes três modelos obtêm 77 em 100. O painel diz o que corrigir primeiro — 610 elementos sem tipo, 423 sem nome longo — e um clique pinta-os em 3D.',
-        alt: 'Painel de validação IFC com Health Score 77, a lista de problemas e os elementos afetados realçados no modelo 3D',
+        body: 'Este pavilhão de aço tem 88 em 100. O painel ordena o que corrigir primeiro — 158 barras com nome duplicado, 158 sem tipo — e percorre-as uma a uma, cada uma destacada em 3D.',
+        alt: 'Validação IFC de um pavilhão de aço: 316 avisos ordenados por regra, com o primeiro pilar afetado destacado em 3D',
         cta: 'Validar um IFC online',
       },
-      skyline: {
-        title: 'O seu modelo na envolvente real',
-        body: 'Um IFC georreferenciado pousa no mapa com os edifícios, ruas e água do OpenStreetMap à volta. Um edifício que ninguém mediu é desenhado baixo e marcado como suposto: a envolvente nunca inventa um skyline.',
-        alt: 'Modelos IFC da Shanghai Tower, do Shanghai World Financial Center e da torre Pérola Oriental na margem de Lujiazui, vistos do outro lado do rio Huangpu',
+      properties: {
+        title: 'Clique num elemento e leia os seus dados IFC',
+        body: 'Selecione uma peça do modelo e o painel mostra a classe, o piso, os atributos e os conjuntos de propriedades, tal como vêm no ficheiro. Copie o GlobalId, isole o elemento ou encontre-o na árvore.',
+        alt: 'Fachada-cortina selecionada no piso 15 de um modelo IFC de hotel, destacada em 3D, com a classe IFC, o piso, os atributos e o GlobalId no painel de propriedades',
         cta: 'Ver mais modelos de exemplo',
       },
       aerial: {
@@ -377,9 +372,8 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   it: {
-    heroAlt: 'IFC Viewer Online con tre modelli IFC — Shanghai Tower, Shanghai World Financial Center e la torre Perla d’Oriente — sulla città 3D di OpenStreetMap e le proprietà IFC di una facciata continua selezionata',
+    heroAlt: 'IFC Viewer Online con tre modelli IFC — Shanghai Tower, Shanghai World Financial Center e la torre Perla d’Oriente — sulla città 3D di OpenStreetMap',
     heroCaption: 'Tre file IFC aperti insieme: Shanghai Tower, SWFC e la Perla d’Oriente, posizionati sulla città di OpenStreetMap dalla loro georeferenziazione.',
-    heroCaptionPanel: 'A destra, le proprietà dell’IfcCurtainWall selezionato.',
     heroOpen: 'Apri questa scena nel visualizzatore',
     label: 'Il visualizzatore al lavoro',
     title: 'Modelli veri su schermi veri',
@@ -387,14 +381,14 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     shots: {
       validation: {
         title: 'Un verdetto in pochi secondi, e dove si trova ogni problema',
-        body: 'Questi tre modelli ottengono 77 su 100. Il pannello dice cosa correggere per primo — 610 elementi senza tipo, 423 senza nome lungo — e un clic li colora in 3D.',
-        alt: 'Pannello di validazione IFC con Health Score 77, l’elenco dei problemi e gli elementi interessati evidenziati nel modello 3D',
+        body: 'Questo capannone in acciaio ottiene 88 su 100. Il pannello ordina cosa correggere prima — 158 aste con nome duplicato, 158 senza tipo — e le scorre una per una, ciascuna evidenziata in 3D.',
+        alt: 'Validazione IFC di un capannone in acciaio: 316 avvisi ordinati per regola, con il primo pilastro coinvolto evidenziato in 3D',
         cta: 'Valida un IFC online',
       },
-      skyline: {
-        title: 'Il tuo modello nel suo contesto reale',
-        body: 'Un IFC georeferenziato si posa sulla mappa con edifici, strade e acqua di OpenStreetMap intorno. Un edificio che nessuno ha misurato viene disegnato basso e segnato come ipotizzato: il contesto non inventa mai uno skyline.',
-        alt: 'Modelli IFC di Shanghai Tower, Shanghai World Financial Center e torre Perla d’Oriente sul lungofiume di Lujiazui, visti dall’altra sponda del fiume Huangpu',
+      properties: {
+        title: 'Clicca un elemento e leggi i suoi dati IFC',
+        body: 'Seleziona una parte del modello e il pannello mostra classe, piano, attributi e property set, così come sono nel file. Copia il GlobalId, isola l’elemento o trovalo nell’albero.',
+        alt: 'Facciata continua selezionata al livello 15 di un modello IFC di hotel, evidenziata in 3D, con classe IFC, piano, attributi e GlobalId nel pannello delle proprietà',
         cta: 'Vedi altri modelli di esempio',
       },
       aerial: {
@@ -432,9 +426,8 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   ca: {
-    heroAlt: 'IFC Viewer Online amb tres models IFC —Shanghai Tower, Shanghai World Financial Center i la torre Perla d’Orient— sobre la ciutat 3D d’OpenStreetMap i les propietats IFC d’un mur cortina seleccionat',
+    heroAlt: 'IFC Viewer Online amb tres models IFC —Shanghai Tower, Shanghai World Financial Center i la torre Perla d’Orient— sobre la ciutat 3D d’OpenStreetMap',
     heroCaption: 'Tres fitxers IFC oberts alhora: Shanghai Tower, SWFC i la Perla d’Orient, col·locats sobre la ciutat d’OpenStreetMap per la seva pròpia georeferenciació.',
-    heroCaptionPanel: 'A la dreta, les propietats de l’IfcCurtainWall seleccionat.',
     heroOpen: 'Obrir aquesta escena al visor',
     label: 'El visor en acció',
     title: 'Models reals en pantalles reals',
@@ -442,14 +435,14 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     shots: {
       validation: {
         title: 'Un veredicte en segons, i on és cada problema',
-        body: 'Aquests tres models treuen un 77 sobre 100. El panell diu què cal arreglar primer —610 elements sense tipus, 423 sense nom llarg— i un clic els pinta en 3D.',
-        alt: 'Panell de validació IFC amb Health Score 77, la llista d’incidències i els elements afectats ressaltats al model 3D',
+        body: 'Aquesta nau d’acer treu 88 sobre 100. El panell ordena què cal arreglar primer —158 barres amb nom duplicat, 158 sense tipus— i les recorre una a una, cadascuna ressaltada en 3D.',
+        alt: 'Validació IFC d’una nau d’acer: 316 avisos ordenats per regla i el primer pilar afectat ressaltat en 3D',
         cta: 'Validar un IFC en línia',
       },
-      skyline: {
-        title: 'El teu model en el seu entorn real',
-        body: 'Un IFC georeferenciat cau al mapa amb els edificis, carrers i aigua d’OpenStreetMap al voltant. Un edifici que ningú ha mesurat es dibuixa baix i es marca com a suposat: l’entorn no s’inventa mai un skyline.',
-        alt: 'Models IFC de la Shanghai Tower, el Shanghai World Financial Center i la torre Perla d’Orient a la riba de Lujiazui, vistos des de l’altra banda del riu Huangpu',
+      properties: {
+        title: 'Fes clic en un element i llegeix-ne les dades IFC',
+        body: 'Selecciona una peça del model i el panell en mostra la classe, la planta, els atributs i els conjunts de propietats, tal com vénen al fitxer. Copia el GlobalId, aïlla l’element o troba’l a l’arbre.',
+        alt: 'Mur cortina seleccionat a la planta 15 d’un model IFC d’hotel, ressaltat en 3D, amb la classe IFC, la planta, els atributs i el GlobalId al panell de propietats',
         cta: 'Veure més models d’exemple',
       },
       aerial: {
@@ -487,24 +480,23 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   zh: {
-    heroAlt: 'IFC Viewer Online 中的三个 IFC 模型——上海中心大厦、上海环球金融中心和东方明珠塔——位于 OpenStreetMap 三维城市上，右侧为所选幕墙的 IFC 属性',
+    heroAlt: 'IFC Viewer Online 中的三个 IFC 模型——上海中心大厦、上海环球金融中心和东方明珠塔——位于 OpenStreetMap 三维城市上',
     heroCaption: '同时打开三个 IFC 文件：上海中心大厦、环球金融中心和东方明珠，按各自的地理配准放置在 OpenStreetMap 城市上。',
-    heroCaptionPanel: '右侧是所选 IfcCurtainWall 的属性。',
     heroOpen: '在查看器中打开此场景',
     label: '查看器实拍',
     title: '真实模型，真实画面',
     sub: '以下均为查看器在浏览器标签页中运行公开演示模型的截图，没有任何文件上传到服务器。',
     shots: {
       validation: {
-        title: '几秒得出结论，并指出每个问题的位置',
-        body: '这三个模型得分 77（满分 100）。面板列出应优先修复的问题——610 个构件缺少类型、423 个缺少长名称——点一下即可在三维中高亮。',
-        alt: 'IFC 检查面板：健康评分 77、问题列表，以及在三维模型中高亮显示的相关构件',
+        title: '几秒钟给出结论，并指出每个问题在哪里',
+        body: '这座钢结构厂房得分 88/100。面板按优先级列出要先修复的问题——158 个构件名称重复、158 个缺少类型——并逐个跳转，每个都在 3D 中高亮。',
+        alt: '钢结构厂房的 IFC 校验：316 条警告按规则排序，第一个受影响的柱在 3D 中高亮',
         cta: '在线检查 IFC',
       },
-      skyline: {
-        title: '把模型放进真实环境',
-        body: '带地理配准的 IFC 会落在地图上，周围是 OpenStreetMap 的建筑、街道和水体。没有实测高度的建筑会画得较低并标为“假定”：周边环境绝不凭空造出天际线。',
-        alt: '陆家嘴滨江的上海中心大厦、上海环球金融中心和东方明珠塔 IFC 模型，隔黄浦江远眺',
+      properties: {
+        title: '点击任意构件，读取其 IFC 数据',
+        body: '选中模型中的构件，面板即显示其类别、楼层、属性和属性集，均直接来自文件。可复制 GlobalId、隔离该构件或在结构树中定位。',
+        alt: '酒店 IFC 模型第 15 层选中的幕墙在 3D 中高亮，属性面板显示其 IFC 类别、楼层、属性和 GlobalId',
         cta: '查看更多示例模型',
       },
       aerial: {
@@ -542,24 +534,23 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   ja: {
-    heroAlt: 'IFC Viewer Online で 3 つの IFC モデル（上海タワー、上海環球金融中心、東方明珠塔）を OpenStreetMap の 3D 都市上に表示し、選択したカーテンウォールの IFC プロパティを表示している画面',
+    heroAlt: 'IFC Viewer Online で 3 つの IFC モデル（上海タワー、上海環球金融中心、東方明珠塔）を OpenStreetMap の 3D 都市上に表示',
     heroCaption: '3 つの IFC ファイルを同時に表示：上海タワー、SWFC、東方明珠塔を、それぞれのジオリファレンスで OpenStreetMap の都市上に配置。',
-    heroCaptionPanel: '右側は選択した IfcCurtainWall のプロパティです。',
     heroOpen: 'このシーンをビューアで開く',
     label: '実際のビューア',
     title: '本物のモデル、本物の画面',
     sub: '公開デモモデルをブラウザのタブで動かしたビューアのキャプチャです。サーバーには何もアップロードしていません。',
     shots: {
       validation: {
-        title: '数秒で判定、問題の場所もわかる',
-        body: 'この 3 モデルのスコアは 100 点中 77 点。パネルが優先して直す項目（タイプ未設定 610 要素、LongName なし 423 要素）を示し、ワンクリックで 3D 上に色付けします。',
-        alt: 'Health Score 77、指摘一覧、3D モデル上でハイライトされた該当要素を表示する IFC チェックパネル',
+        title: '数秒で判定、問題の場所もひと目で',
+        body: 'この鉄骨倉庫のスコアは 100 点中 88 点。パネルが先に直すべき項目を並べ（名前の重複 158 部材、タイプなし 158 部材）、1 件ずつ 3D でハイライトしながら確認できます。',
+        alt: '鉄骨倉庫の IFC 検証：316 件の警告をルール別に並べ、最初の該当柱を 3D でハイライト',
         cta: 'IFC をオンラインでチェック',
       },
-      skyline: {
-        title: 'モデルを実際の周辺環境の中に',
-        body: 'ジオリファレンス付きの IFC は、OpenStreetMap の建物・道路・水域に囲まれて地図上に配置されます。高さが測量されていない建物は低く描かれ「仮定」と表示されるため、周辺が架空のスカイラインを作ることはありません。',
-        alt: '黄浦江越しに見た陸家嘴ウォーターフロントの上海タワー、上海環球金融中心、東方明珠塔の IFC モデル',
+      properties: {
+        title: '要素をクリックして IFC データを読む',
+        body: 'モデルの部材を選ぶと、クラス、階、属性、プロパティセットをファイルのままパネルに表示。GlobalId のコピー、要素の分離、ツリーでの検索もできます。',
+        alt: 'ホテルの IFC モデル 15 階で選択したカーテンウォールを 3D でハイライトし、IFC クラス、階、属性、GlobalId をプロパティパネルに表示',
         cta: 'ほかのサンプルモデルを見る',
       },
       aerial: {
@@ -597,24 +588,23 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   th: {
-    heroAlt: 'IFC Viewer Online แสดงโมเดล IFC สามโมเดล ได้แก่ Shanghai Tower, Shanghai World Financial Center และหอไข่มุกตะวันออก บนเมือง 3 มิติจาก OpenStreetMap พร้อมคุณสมบัติ IFC ของผนังม่านที่เลือก',
+    heroAlt: 'IFC Viewer Online แสดงโมเดล IFC สามโมเดล ได้แก่ Shanghai Tower, Shanghai World Financial Center และหอไข่มุกตะวันออก บนเมือง 3 มิติจาก OpenStreetMap',
     heroCaption: 'เปิดไฟล์ IFC สามไฟล์พร้อมกัน: Shanghai Tower, SWFC และหอไข่มุกตะวันออก วางบนเมืองจาก OpenStreetMap ตามพิกัดอ้างอิงของแต่ละไฟล์',
-    heroCaptionPanel: 'ด้านขวาคือคุณสมบัติของ IfcCurtainWall ที่เลือก',
     heroOpen: 'เปิดฉากนี้ในโปรแกรมดู',
     label: 'โปรแกรมดูขณะใช้งานจริง',
     title: 'โมเดลจริงบนหน้าจอจริง',
     sub: 'ภาพจับหน้าจอของโปรแกรมดูที่ทำงานในแท็บเบราว์เซอร์ด้วยโมเดลสาธิตสาธารณะของเรา ไม่มีการอัปโหลดสิ่งใดไปยังเซิร์ฟเวอร์',
     shots: {
       validation: {
-        title: 'รู้ผลในไม่กี่วินาที และรู้ว่าปัญหาอยู่ตรงไหน',
-        body: 'โมเดลทั้งสามได้ 77 จาก 100 คะแนน แผงจะบอกว่าควรแก้อะไรก่อน เช่น 610 ชิ้นส่วนไม่มีชนิด และ 423 ชิ้นส่วนไม่มีชื่อยาว แล้วคลิกครั้งเดียวเพื่อระบายสีใน 3 มิติ',
-        alt: 'แผงตรวจสอบ IFC แสดง Health Score 77 รายการปัญหา และชิ้นส่วนที่เกี่ยวข้องถูกเน้นในโมเดล 3 มิติ',
+        title: 'ได้ผลตรวจในไม่กี่วินาที และรู้ว่าปัญหาแต่ละจุดอยู่ตรงไหน',
+        body: 'โรงงานโครงเหล็กนี้ได้ 88 จาก 100 แผงจะเรียงสิ่งที่ควรแก้ก่อน — ชิ้นส่วนชื่อซ้ำ 158 ชิ้น ไม่มีประเภท 158 ชิ้น — และไล่ดูทีละชิ้น โดยไฮไลต์แต่ละชิ้นในมุมมอง 3 มิติ',
+        alt: 'การตรวจสอบ IFC ของโรงงานโครงเหล็ก: คำเตือน 316 รายการเรียงตามกฎ พร้อมไฮไลต์เสาต้นแรกที่มีปัญหาในมุมมอง 3 มิติ',
         cta: 'ตรวจ IFC ออนไลน์',
       },
-      skyline: {
-        title: 'โมเดลของคุณในสภาพแวดล้อมจริง',
-        body: 'IFC ที่มีพิกัดอ้างอิงจะวางลงบนแผนที่ พร้อมอาคาร ถนน และแหล่งน้ำจาก OpenStreetMap โดยรอบ อาคารที่ไม่มีใครวัดความสูงจะถูกวาดให้เตี้ยและระบุว่าเป็นค่าสมมติ บริบทจึงไม่สร้างเส้นขอบฟ้าที่ไม่มีอยู่จริง',
-        alt: 'โมเดล IFC ของ Shanghai Tower, Shanghai World Financial Center และหอไข่มุกตะวันออกริมน้ำลู่เจียจุ่ย มองข้ามแม่น้ำหวงผู่',
+      properties: {
+        title: 'คลิกชิ้นส่วนใดก็ได้ แล้วอ่านข้อมูล IFC',
+        body: 'เลือกชิ้นส่วนของโมเดล แผงจะแสดงคลาส ชั้น แอตทริบิวต์ และชุดคุณสมบัติ ตามที่อยู่ในไฟล์ คัดลอก GlobalId แยกแสดงชิ้นส่วน หรือค้นหาในโครงสร้างต้นไม้ได้',
+        alt: 'ผนังม่านที่เลือกบนชั้น 15 ของโมเดล IFC โรงแรม ไฮไลต์ในมุมมอง 3 มิติ พร้อมคลาส IFC ชั้น แอตทริบิวต์ และ GlobalId ในแผงคุณสมบัติ',
         cta: 'ดูโมเดลตัวอย่างเพิ่มเติม',
       },
       aerial: {

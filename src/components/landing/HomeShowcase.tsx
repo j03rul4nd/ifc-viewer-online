@@ -44,7 +44,6 @@ export function HeroFigure({ lang }: { lang: string }) {
       </div>
       <figcaption className="mt-3 text-[13px] sm:text-[14px] leading-[1.5] text-[var(--text-dim)] max-w-[860px]">
         {c.heroCaption}{' '}
-        <span className="hidden sm:inline">{c.heroCaptionPanel}{' '}</span>
         {/* 124 MB of models: offered where a desk and a connection are likely. */}
         <a href={sceneHref} className="hidden sm:inline text-[var(--accent-2)] font-medium no-underline hover:underline underline-offset-2 whitespace-nowrap">
           {c.heroOpen} →

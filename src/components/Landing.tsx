@@ -390,7 +390,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         <MoreSection
           lang={langShort}
           links={{
-            skyline: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
+            properties: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
             aerial: `${blogBase}ifc-coordinates-georeferencing/`,
           }}
           primary={PRIMARY_FEATURES.map((idx) => FEATURES[idx]).filter(Boolean)}
