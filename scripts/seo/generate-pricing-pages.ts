@@ -25,6 +25,7 @@ import { PRICES } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
 import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
+import { isoCss, isoFigure } from './pricing/iso-explainers'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
@@ -269,7 +270,7 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}</style>
+  <style>${PAGE_CSS}${isoCss()}</style>
 </head>
 <body>
   <a class="skip" href="#plans">${esc(c.plans.h2)}</a>
@@ -292,6 +293,7 @@ ${alternates}
       <p class="lead">${esc(c.lead)}</p>
     </section>
 ${plans(lang)}
+    <section class="wrap isx-strip">${isoFigure('flow', lang)}</section>
 ${more(lang)}
 ${split(lang)}
 ${notify(lang)}
