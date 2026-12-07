@@ -1,0 +1,62 @@
+# Cloudflare Worker — IFC Viewer deliverables (jobs). Design: docs-planning/51-home-worker.md (D-386).
+# Account MUST stay on the Workers Free plan (it fails instead of billing). R2 is the only metered
+# service and is protected by STORAGE_CAP_BYTES. Free plan only: D1 is the queue (no Queues), KV is read-only kill-switch, R2 via presigned URLs.
+
+name = "ifc-viewer-jobs"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+APP_URL           = "https://www.ifcvieweronline.eu/"
+CLERK_ISSUER      = "https://clerk.ifcvieweronline.eu"
+# Done-for-you jobs run by Joel are treated as pro (no taste/trial consumed) (comma-separated Clerk ids).
+ADMIN_USER_IDS    = "user_3LmQIZhfjNlCn5seaan6KVrLAnX"
+STORAGE_CAP_BYTES = "8589934592"
+DAILY_JOB_CAP     = "30"
+# Conversion model: lifetime taste credits per kind, trial window opened at the first taste.
+TASTE_CREDITS     = "1"
+TRIAL_DAYS        = "14"
+TRIAL_JOB_CAP     = "3"
+# Global budget guards: tripping any of them answers 503 capacity (waitlist), never spends.
+MAX_TRIALS_PER_DAY = "5"
+MAX_ACTIVE_TRIALS  = "30"
+FREE_SHARE_DAYS   = "7"
+PRO_SHARE_DAYS    = "90"
+# Public origin of this Worker (links in cron mails). Set after the first deploy.
+JOBS_URL          = "https://ifc-viewer-jobs.workers.dev"
+R2_BUCKET_NAME    = "ifc-jobs"
+# Set to the account id (not a secret): https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
+R2_ACCOUNT_ID     = ""
+# Delivery mail through Resend. Remove JOBS_MAIL_FROM to stop sending.
+JOBS_MAIL_FROM    = "Joel · IFC Viewer Online <hola@ifcvieweronline.eu>"
+# Secrets (wrangler secret put …): RESEND_API_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
+# RUNNER_TOKEN (>= 32 bytes), POSTHOG_KEY
+
+[[d1_databases]]
+binding       = "DB"
+database_name = "ifc-jobs"
+database_id   = "REPLACE_WITH_D1_ID"
+
+[[r2_buckets]]
+binding     = "BUCKET"
+bucket_name = "ifc-jobs"
+
+# Kill-switch: keys `jobs:off` and `jobs:off:<kind>` (any value = off). Read-only from the Worker.
+[[kv_namespaces]]
+binding = "JOBS_FLAGS"
+id      = "REPLACE_WITH_KV_ID"
+
+[[unsafe.bindings]]
+name         = "JOBS_LIMITER"
+type         = "ratelimit"
+namespace_id = "1101"
+simple       = { limit = 10, period = 60 }
+
+[[unsafe.bindings]]
+name         = "SHARE_LIMITER"
+type         = "ratelimit"
+namespace_id = "1102"
+simple       = { limit = 60, period = 60 }
+
+[triggers]
+crons = ["17 * * * *"]

@@ -1,0 +1,250 @@
+// Run: node --test cf-jobs/worker.test.mjs   (Node 22; D1 emulated with node:sqlite)
+import { test, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import worker, { deps, resetCaches, cleanup, validateFiles } from './worker.js'
+import { presign } from './presign.js'
+
+// ---- fakes ------------------------------------------------------------------
+function fakeD1() {
+  const db = new DatabaseSync(':memory:')
+  db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    first: async () => db.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    run: async () => { const r = db.prepare(sql).run(...args); return { meta: { changes: Number(r.changes) } } },
+  })
+  return { prepare: (sql) => stmt(sql), raw: db }
+}
+function fakeR2() {
+  const objects = new Map()
+  return {
+    objects,
+    head: async (k) => (objects.has(k) ? { size: objects.get(k).length } : null),
+    get: async (k) => (objects.has(k) ? { body: objects.get(k), text: async () => objects.get(k) } : null),
+    delete: async (keys) => { for (const k of [].concat(keys)) objects.delete(k) },
+  }
+}
+const RUNNER = 'r'.repeat(40)
+let env, mails, now
+beforeEach(() => {
+  resetCaches()
+  now = Date.UTC(2026, 11, 7, 12)
+  mails = []
+  deps.now = () => now
+  deps.verify = async (token) => (token.startsWith('user_') ? { sub: token, email: `${token}@example.com` } : null)
+  deps.sendMail = async (_env, to, subject) => { mails.push({ to, subject }); return true }
+  const flags = new Map()
+  env = {
+    DB: fakeD1(), BUCKET: fakeR2(), JOBS_FLAGS: { get: async (k) => flags.get(k) ?? null, flags },
+    RUNNER_TOKEN: RUNNER, R2_ACCOUNT_ID: 'acc', R2_ACCESS_KEY_ID: 'AK', R2_SECRET_ACCESS_KEY: 'SK',
+    APP_URL: 'https://www.ifcvieweronline.eu/', ADMIN_USER_IDS: 'user_admin',
+    TASTE_CREDITS: '1', TRIAL_DAYS: '14', TRIAL_JOB_CAP: '3', FREE_SHARE_DAYS: '7', PRO_SHARE_DAYS: '90',
+    DAILY_JOB_CAP: '30', MAX_TRIALS_PER_DAY: '5', MAX_ACTIVE_TRIALS: '30', STORAGE_CAP_BYTES: String(8 * 1024 ** 3),
+  }
+})
+
+const call = (method, path, { user, body, token } = {}) => worker.fetch(new Request(`https://jobs.test${path}`, {
+  method,
+  headers: { ...(user ? { Authorization: `Bearer ${user}` } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' },
+  body: body ? JSON.stringify(body) : undefined,
+}), env, { waitUntil() {} })
+
+const compareFiles = [
+  { role: 'pdf', name: 'report.pdf', bytes: 10, type: 'application/pdf' },
+  { role: 'diff_json', name: 'diff.json', bytes: 2, type: 'application/json' },
+]
+async function create(user, kind = 'honey_compare', files = compareFiles) {
+  const res = await call('POST', '/v1/jobs', { user, body: { kind, files } })
+  return { res, body: await res.json() }
+}
+function upload(body, files, override = {}) {
+  for (const u of body.uploads) {
+    const f = files.find((x) => x.role === u.role)
+    env.BUCKET.objects.set(u.key, override[u.role] ?? (f.role === 'diff_json' ? '{}' : 'x'.repeat(f.bytes)))
+  }
+}
+async function deliver(user, kind = 'honey_compare', files = compareFiles) {
+  const { res, body } = await create(user, kind, files)
+  assert.equal(res.status, 201)
+  upload(body, files)
+  const done = await call('POST', `/v1/jobs/${body.jobId}/complete`, { user })
+  return { create: body, done: await done.json(), status: done.status }
+}
+
+// ---- tests ------------------------------------------------------------------
+test('rejects requests without a valid session', async () => {
+  assert.equal((await call('GET', '/v1/quota')).status, 401)
+  assert.equal((await call('GET', '/v1/quota', { user: 'bogus' })).status, 401)
+})
+
+test('validates roles and signed size caps', () => {
+  assert.equal(validateFiles('honey_compare', compareFiles), null)
+  assert.equal(validateFiles('honey_compare', [{ role: 'ifc', name: 'a', bytes: 1, type: 'a/b' }]), 'bad_role')
+  assert.equal(validateFiles('honey_compare', [{ role: 'pdf', name: 'a', bytes: 26 * 1024 * 1024, type: 'application/pdf' }]), 'bad_size')
+  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 151 * 1024 * 1024, type: 'application/octet-stream' }]), 'bad_size')
+  assert.equal(validateFiles('nope', compareFiles), 'bad_kind')
+})
+
+test('presigned PUT signs content-length and content-type', async () => {
+  const { body } = await create('user_a')
+  const url = new URL(body.uploads[0].url)
+  assert.equal(url.host, 'acc.r2.cloudflarestorage.com')
+  assert.equal(url.searchParams.get('X-Amz-SignedHeaders'), 'content-length;content-type;host')
+  assert.equal(url.searchParams.get('X-Amz-Expires'), '900')
+  assert.match(url.pathname, /^\/ifc-jobs\/out\/[\w-]+\/pdf$/)
+})
+
+test('SigV4 presign matches the AWS documented example', async () => {
+  const url = await presign({
+    method: 'GET', host: 'examplebucket.s3.amazonaws.com', path: '/test.txt', region: 'us-east-1',
+    accessKeyId: 'AKIAIOSFODNN7EXAMPLE', secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+    expiresIn: 86400, date: new Date('2013-05-24T00:00:00Z'),
+  })
+  assert.equal(new URL(url).searchParams.get('X-Amz-Signature'), 'aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404')
+})
+
+test('first taste opens a 14-day trial; trial caps at 3 jobs total; then 402 upgrade', async () => {
+  const first = await deliver('user_a')
+  assert.equal(first.status, 200)
+  let q = await (await call('GET', '/v1/quota', { user: 'user_a' })).json()
+  assert.equal(q.plan, 'trial')
+  assert.equal(q.trial.until, now + 14 * 86400000)
+  assert.equal(q.trial.used, 1)
+  assert.equal(q.taste.compare.remaining, 0)
+  assert.equal((await deliver('user_a')).status, 200)
+  assert.equal((await deliver('user_a', 'honey_fix_report', [{ role: 'ifc', name: 'f.ifc', bytes: 5, type: 'application/octet-stream' }])).status, 200)
+  const fourth = await create('user_a')
+  assert.equal(fourth.res.status, 402)
+  assert.deepEqual(fourth.body, { reason: 'upgrade' })
+})
+
+test('taste credits are lifetime, not monthly: no reset next month after the trial lapses', async () => {
+  await deliver('user_b')
+  now += 60 * 86400000 // two months later, trial over
+  const again = await create('user_b')
+  assert.equal(again.res.status, 402)
+  assert.equal(again.body.reason, 'upgrade')
+  // A different kind still has its own taste credit (no new trial window).
+  const frag = await create('user_b', 'large_frag', [{ role: 'ifc_in', name: 'm.ifc', bytes: 4, type: 'application/octet-stream' }])
+  assert.equal(frag.res.status, 201)
+  assert.equal(frag.body.tier, 'free')
+})
+
+test('a failed upload does not consume the allowance', async () => {
+  const { body } = await create('user_c')
+  upload(body, compareFiles, { pdf: 'short' })
+  const res = await call('POST', `/v1/jobs/${body.jobId}/complete`, { user: 'user_c' })
+  assert.equal(res.status, 400)
+  assert.equal((await res.json()).error, 'upload_mismatch')
+  const q = await (await call('GET', '/v1/quota', { user: 'user_c' })).json()
+  assert.equal(q.taste.compare.remaining, 1)
+  assert.equal(env.BUCKET.objects.size, 0)
+})
+
+test('paid plans are not limited and keep outputs 90 days; free/trial 7 days', async () => {
+  env.DB.raw.exec("INSERT INTO accounts (user_id, plan, trial_jobs) VALUES ('user_pro','pro',0)")
+  for (let i = 0; i < 4; i++) {
+    const r = await deliver('user_pro')
+    assert.equal(r.status, 200)
+    assert.equal(r.done.expiresAt, now + 90 * 86400000)
+  }
+  const t = await deliver('user_t')
+  assert.equal(t.done.expiresAt, now + 7 * 86400000)
+})
+
+test('share page is noindex, attachment-only downloads, revocable, expires', async () => {
+  const { done, create: c } = await deliver('user_d')
+  assert.equal(mails.length, 1)
+  const page = await call('GET', `/s/${done.shareId}`)
+  assert.equal(page.status, 200)
+  assert.match(page.headers.get('X-Robots-Tag'), /noindex/)
+  assert.match(page.headers.get('Content-Security-Policy'), /default-src 'none'/)
+  assert.match(await page.text(), /ref=rr-/)
+  const file = await call('GET', `/s/${done.shareId}/pdf`)
+  assert.match(file.headers.get('Content-Disposition'), /^attachment/)
+  assert.equal(file.headers.get('X-Content-Type-Options'), 'nosniff')
+  assert.equal(env.DB.raw.prepare('SELECT opens FROM jobs').get().opens, 1)
+  // Someone else cannot revoke; the owner can.
+  assert.equal((await call('DELETE', `/v1/jobs/${c.jobId}`, { user: 'user_x' })).status, 404)
+  assert.equal((await call('DELETE', `/v1/jobs/${c.jobId}`, { user: 'user_d' })).status, 200)
+  assert.equal((await call('GET', `/s/${done.shareId}`)).status, 404)
+  assert.equal(env.BUCKET.objects.size, 0)
+})
+
+test('kill-switch pauses new jobs and the runner claim', async () => {
+  env.JOBS_FLAGS.flags.set('jobs:off', '1')
+  const r = await create('user_e')
+  assert.equal(r.res.status, 503)
+  assert.equal(r.body.reason, 'paused')
+  assert.equal((await call('POST', '/v1/runner/claim', { token: RUNNER })).status, 204)
+})
+
+test('runner: auth, priority pro > trial > free, done delivers, fail refunds', async () => {
+  const frag = [{ role: 'ifc_in', name: 'm.ifc', bytes: 4, type: 'application/octet-stream' }]
+  assert.equal((await call('POST', '/v1/runner/claim', { token: 'short' })).status, 401)
+  // Free (lapsed trial) job first in time, then a pro one.
+  await deliver('user_f'); now += 30 * 86400000
+  const free = await deliver('user_f', 'large_frag', frag)
+  assert.equal(free.done.status, 'queued')
+  now += 1000
+  env.DB.raw.exec("INSERT INTO accounts (user_id, plan, trial_jobs) VALUES ('user_p','founder',0)")
+  const pro = await deliver('user_p', 'large_frag', frag)
+  const claim = await (await call('POST', '/v1/runner/claim', { token: RUNNER })).json()
+  assert.equal(claim.jobId, pro.create.jobId)
+  env.BUCKET.objects.set(`out/${claim.jobId}/model.frag`, 'frag-bytes')
+  const done = await call('POST', `/v1/runner/${claim.jobId}/done`, { token: RUNNER })
+  assert.equal(done.status, 200)
+  assert.equal(env.BUCKET.objects.has(`in/${claim.jobId}/ifc_in`), false)
+  const next = await (await call('POST', '/v1/runner/claim', { token: RUNNER })).json()
+  assert.equal(next.jobId, free.create.jobId)
+  const fail = await call('POST', `/v1/runner/${next.jobId}/fail`, { token: RUNNER, body: { errorKind: 'bad_ifc' } })
+  assert.equal((await fail.json()).status, 'failed')
+  const q = await (await call('GET', '/v1/quota', { user: 'user_f' })).json()
+  assert.equal(q.taste.frag.remaining, 1)
+})
+
+test('cron: expired lease retries then fails; done outputs expire and are deleted', async () => {
+  const frag = [{ role: 'ifc_in', name: 'm.ifc', bytes: 4, type: 'application/octet-stream' }]
+  const j = await deliver('user_g', 'large_frag', frag)
+  await call('POST', '/v1/runner/claim', { token: RUNNER })
+  now += 16 * 60000
+  await cleanup(env)
+  assert.equal(env.DB.raw.prepare('SELECT status, attempts FROM jobs WHERE id=?').get(j.create.jobId).status, 'queued')
+  await call('POST', '/v1/runner/claim', { token: RUNNER })
+  now += 16 * 60000
+  await cleanup(env)
+  assert.equal(env.DB.raw.prepare('SELECT status FROM jobs WHERE id=?').get(j.create.jobId).status, 'failed')
+
+  const d = await deliver('user_h')
+  now += 8 * 86400000
+  await cleanup(env)
+  assert.equal(env.DB.raw.prepare('SELECT status FROM jobs WHERE id=?').get(d.create.jobId).status, 'expired')
+  assert.equal((await call('GET', `/s/${d.done.shareId}`)).status, 404)
+  assert.equal([...env.BUCKET.objects.keys()].filter((k) => k.includes(d.create.jobId)).length, 0)
+})
+
+test('global daily cap answers 503 capacity', async () => {
+  env.DAILY_JOB_CAP = '1'
+  await create('user_i')
+  const r = await create('user_j')
+  assert.equal(r.res.status, 503)
+  assert.equal(r.body.reason, 'capacity')
+})
+
+test('trial guards: max trials per day and storage cap answer 503 capacity before any upload URL', async () => {
+  env.MAX_TRIALS_PER_DAY = '1'
+  await deliver('user_k')
+  const r = await create('user_l')
+  assert.equal(r.res.status, 503)
+  assert.equal(r.body.reason, 'capacity')
+  assert.equal(r.body.uploads, undefined)
+  const q = await (await call('GET', '/v1/quota', { user: 'user_l' })).json()
+  assert.equal(q.taste.compare.remaining, 1)
+  env.MAX_TRIALS_PER_DAY = '5'; env.MAX_ACTIVE_TRIALS = '1'
+  assert.equal((await create('user_m')).res.status, 503)
+  env.MAX_ACTIVE_TRIALS = '30'; env.STORAGE_CAP_BYTES = '5'
+  assert.equal((await create('user_n')).body.reason, 'capacity')
+})
