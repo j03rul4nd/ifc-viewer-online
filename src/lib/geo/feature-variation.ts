@@ -682,3 +682,28 @@ export function materialTone(material: string | undefined): [number, number, num
   const first = material.split(';')[0].trim().toLowerCase()
   return MATERIAL_TONES[first] ?? null
 }
+
+/**
+ * Mountain woods by altitude and aspect (T-366): conifers take over upslope and
+ * on shaded north-facing ground, broadleaf keeps the warm valley floor. Only
+ * swaps between the two round/spire silhouettes; palms and columnar trees are
+ * a planted choice and stay. `reliefM` is height above the model's ground,
+ * `northness` -1 (faces south) … 1 (faces north). Deterministic per id.
+ */
+export function altitudeShape(id: string, shape: TreeShape, reliefM: number, northness: number): TreeShape {
+  if (shape !== 'broadleaf' && shape !== 'needleleaf') return shape
+  const p = Math.max(0.08, Math.min(0.95, 0.3 + reliefM / 260 + northness * 0.22))
+  return variate(id, 71) < p ? 'needleleaf' : 'broadleaf'
+}
+
+/**
+ * One tone per stand (T-366): a ~40 m patch of wood shares a brightness and a
+ * warm/cool lean, so the canopy reads as painted clumps rather than every
+ * crown drawing its own colour from one bag. Multipliers around 1.
+ */
+export function clumpTone(xM: number, yM: number): [number, number, number] {
+  const key = `${Math.floor(xM / 40)},${Math.floor(yM / 40)}`
+  const v = 0.86 + variate(key, 72) * 0.26
+  const warm = (variate(key, 73) - 0.5) * 0.16
+  return [v * (1 + warm), v, v * (1 - warm * 1.4)]
+}

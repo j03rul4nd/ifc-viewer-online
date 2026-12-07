@@ -35,7 +35,7 @@ import {
 } from './lane-markings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
-  jitter, foliageColor, variate, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
+  jitter, foliageColor, variate, altitudeShape, clumpTone, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
   broadleafVariant,
   type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
@@ -3983,6 +3983,23 @@ function* treeLayerSteps(
   const excludePlanting = (x:number,y:number) => !!opts.excludeAt?.(x,y) || !!parkKeepOut?.(x/mToN,y/mToN)
   yield
   const grown = yield* seededTrees(features, mToN, excludePlanting, regionName)
+  // Presentation, mountain sites (T-366): species by altitude and aspect, so
+  // conifer bands climb the slopes and the shaded side, broadleaf the valley.
+  const showcaseLook = opts.quality === 'detailed' && !!opts.assets && frame.hasTerrain
+    && isMontane(opts.anchorLat, opts.anchorElevationM)
+  const focusN = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
+  if (showcaseLook) {
+    const z0 = frame.groundZ(focusN.nx, focusN.ny)
+    const d = 8 * mToN
+    for (const t of grown) {
+      const relief = (frame.groundZ(t.nx, t.ny) - z0) / mToN
+      // Map +y is north: ground rising to the south faces north.
+      const slopeNS = (frame.groundZ(t.nx, t.ny - d) - frame.groundZ(t.nx, t.ny + d)) / (2 * d)
+      t.shape = altitudeShape(t.id, t.shape, relief, Math.max(-1, Math.min(1, slopeNS * 3)))
+    }
+  }
+  const toneAt = (nx: number, ny: number): [number, number, number] =>
+    showcaseLook ? clumpTone((nx - focusN.nx) / mToN, (ny - focusN.ny) / mToN) : [1, 1, 1]
   const trees = [...mapped, ...grown]
   if (trees.length === 0) return null
   const focus = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
@@ -4113,12 +4130,18 @@ function* treeLayerSteps(
           pos.set(t.nx, t.ny, t.baseZ)
           // Break the stamped look (T-364): each crown a little wider one way
           // than the other, squatter or lankier, and leaning a few degrees.
-          const sx = 0.82 + variate(placed.id, 21) * 0.36, sy = 0.82 + variate(placed.id, 22) * 0.36
-          scale.set(t.radiusM * mToN * sx, t.radiusM * mToN * sy, t.totalM * mToN * (0.88 + variate(placed.id, 23) * 0.24))
+          // Presentation widens the spread (T-366): squat bushy crowns beside
+          // tall narrow ones, not one lollipop stamped across a hillside.
+          const spread = showcaseLook ? 0.6 : 0.36
+          const sx = 1 - spread / 2 + variate(placed.id, 21) * spread, sy = 1 - spread / 2 + variate(placed.id, 22) * spread
+          const tall = showcaseLook ? 0.76 + variate(placed.id, 23) * 0.5 : 0.88 + variate(placed.id, 23) * 0.24
+          scale.set(t.radiusM * mToN * sx, t.radiusM * mToN * sy, t.totalM * mToN * tall)
           lean.setFromAxisAngle(leanAxis.set(Math.cos(variate(placed.id, 24) * 6.283), Math.sin(variate(placed.id, 24) * 6.283), 0), (variate(placed.id, 25) - 0.5) * 0.12)
           quat.premultiply(lean)
           mesh.setMatrixAt(i, m.compose(pos, quat, scale))
-          const [r, gr, b] = foliageColor(placed.id, shape, regionName)
+          const [r0, g0, b0] = foliageColor(placed.id, shape, regionName)
+          const k = toneAt(placed.nx, placed.ny)
+          const r = Math.min(1, r0 * k[0]), gr = Math.min(1, g0 * k[1]), b = Math.min(1, b0 * k[2])
           tint[i * 3] = r
           tint[i * 3 + 1] = gr
           tint[i * 3 + 2] = b
@@ -4158,7 +4181,8 @@ function* treeLayerSteps(
       pos.set(t.nx, t.ny, t.baseZ + (t.trunkM - dropM) * mToN)
       scale.set(t.radiusM * mToN, t.radiusM * mToN, (canopyM + dropM) * mToN)
       canopy.setMatrixAt(i, m.compose(pos, quat, scale))
-      canopy.setColorAt(i, color.setRGB(...foliageColor(placed.id, t.shape, regionName)))
+      const fc = foliageColor(placed.id, t.shape, regionName), k = toneAt(placed.nx, placed.ny)
+      canopy.setColorAt(i, color.setRGB(fc[0] * k[0], fc[1] * k[1], fc[2] * k[2]))
 
       const trunkR = Math.max(0.12, t.radiusM * t.p.trunkRadius) * mToN
       pos.set(t.nx, t.ny, t.baseZ)
