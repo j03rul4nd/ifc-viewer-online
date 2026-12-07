@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三维地形上的 IFC — 让模型置身鲜活的山地景观</title>
+  <meta name="description" content="在浏览器中打开 IFC，放到真实三维地形上：花开的草甸、树木、陡坡岩石和远山薄雾。免费，无需上传。" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+  <meta property="og:title" content="三维地形上的 IFC — 让模型置身鲜活的山地景观" />
+  <meta property="og:description" content="在浏览器中打开 IFC，放到真实三维地形上：花开的草甸、树木、陡坡岩石和远山薄雾。免费，无需上传。" />
+  <meta property="og:site_name" content="IFC Viewer Online" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/gis/og-ifc-on-3d-mountain-terrain.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="KIT 的 FZK-Haus IFC 住宅位于比利牛斯山维耶拉上方开花的山地草甸上，三维地形，背后是村镇和山谷薄雾，IFC Viewer Online" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="三维地形上的 IFC — 让模型置身鲜活的山地景观" />
+  <meta name="twitter:description" content="在浏览器中打开 IFC，放到真实三维地形上：花开的草甸、树木、陡坡岩石和远山薄雾。免费，无需上传。" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/gis/og-ifc-on-3d-mountain-terrain.jpg" />
+  <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+  <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+  <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+  <link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+  <link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+  <link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+  <link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+  <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+  <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+  <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha-800.webp 800w, /images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha-1600.webp 1600w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/fonts.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/",
+      "url": "https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/",
+      "name": "三维地形上的 IFC — 让模型置身鲜活的山地景观",
+      "description": "在浏览器中打开 IFC，放到真实三维地形上：花开的草甸、树木、陡坡岩石和远山薄雾。免费，无需上传。",
+      "inLanguage": "zh",
+      "isPartOf": {
+        "@id": "https://www.ifcvieweronline.eu/"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg#image"
+      },
+      "dateModified": "2026-12-07"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg",
+      "width": 1600,
+      "height": 900,
+      "name": "KIT 的 FZK-Haus IFC 住宅位于比利牛斯山维耶拉上方开花的山地草甸上，三维地形，背后是村镇和山谷薄雾，IFC Viewer Online",
+      "caption": "FZK-Haus（KIT）位于比利牛斯山维耶拉上方的山坡：IGN 高程、OpenStreetMap 村镇、展示模式。",
+      "inLanguage": "zh",
+      "representativeOfPage": true,
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online · map data © OpenStreetMap contributors · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "copyrightNotice": "© 2026 IFC Viewer Online · map data © OpenStreetMap contributors (ODbL) · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg",
+      "width": 1600,
+      "height": 900,
+      "name": "比利牛斯山维耶拉上方的山脊，陡坡上有岩石，山坡林木葱郁，远峰笼罩蓝色薄雾，IFC Viewer Online 三维地形",
+      "caption": "从山谷上方看：林木覆盖的山坡、陡坡岩石、远峰薄雾。",
+      "inLanguage": "zh",
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online · map data © OpenStreetMap contributors · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "copyrightNotice": "© 2026 IFC Viewer Online · map data © OpenStreetMap contributors (ODbL) · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg",
+      "width": 1600,
+      "height": 900,
+      "name": "KIT 的 FZK-Haus IFC 住宅位于比利牛斯山坡的野花草甸中，背后有树木，IFC Viewer Online 三维地形",
+      "caption": "草甸中的住宅，背后的山坡上有树木。",
+      "inLanguage": "zh",
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online · map data © OpenStreetMap contributors · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "copyrightNotice": "© 2026 IFC Viewer Online · map data © OpenStreetMap contributors (ODbL) · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg",
+      "width": 1600,
+      "height": 958,
+      "name": "KIT 的 FZK-Haus IFC 住宅位于维耶拉边缘的 IGN 地形山坡上，地图面板列出高程来源、许可和基准",
+      "caption": "地图面板注明高程来源、许可和高程基准。",
+      "inLanguage": "zh",
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online · map data © OpenStreetMap contributors · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "copyrightNotice": "© 2026 IFC Viewer Online · map data © OpenStreetMap contributors (ODbL) · elevation MDT © Instituto Geográfico Nacional (CC BY 4.0) · FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "免费吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "是的。打开 IFC、三维地图、地形和展示外观都属于免费查看器的功能，无需账户。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我的 IFC 会被上传吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。文件在你的浏览器中读取。只会下载地图瓦片、高程和 OpenStreetMap 数据来绘制场地。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "地形数据来自哪里？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "来自公开的高程模型：西班牙 IGN MDT、加泰罗尼亚 ICGC、日本 GSI，其他地区使用全球模型。地图面板会注明当前使用的来源及其许可。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我的模型没有坐标，还能放置吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。如果 IFC 没有地理配准，查看器会请你在地图上选择位置，之后还可以移动和旋转模型。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "我的笔记本电脑能运行吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "展示模式会在模型附近绘制数百万个三角形。带独立显卡的较新笔记本可以胜任；在手机和旧电脑上请使用简洁外观，更朴素也快得多。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "IFC Viewer Online",
+          "item": "https://www.ifcvieweronline.eu/zh/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "三维地形上的 IFC",
+          "item": "https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--lc-canvas); color: var(--lc-text); font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Noto Sans', sans-serif; line-height: 1.55; }
+    a { color: inherit; }
+    main a { color: var(--lc-accent-text); text-underline-offset: 3px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 56px 0 24px; }
+    .badge { font-size: 14px; color: var(--lc-text-2); margin-bottom: 18px; }
+    h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 20px; max-width: 18ch; }
+    h1 span { display: block; color: var(--lc-text-2); font-weight: 600; font-size: 0.62em; line-height: 1.25; letter-spacing: -0.015em; margin-top: 10px; }
+    .lead { font-size: 18px; line-height: 1.6; color: var(--lc-text-2); max-width: 640px; margin-bottom: 28px; }
+    .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: var(--r-ctl); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { filter: brightness(1.1); }
+    main a.btn { color: var(--lc-on-accent); }
+    .alt { font-size: 15px; }
+    .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
+    .shot { margin: 40px 0 0; }
+    .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
+    .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
+    .hero + .section { margin-top: 40px; }
+    .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--lc-accent-text); text-transform: uppercase; margin-bottom: 10px; }
+    h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; max-width: 26ch; }
+    .sub { font-size: 16px; color: var(--lc-text-2); margin-bottom: 28px; max-width: 720px; }
+    h2 + .cols, h2 + .table-wrap, h2 + .prose, h2 + .steps, h2 + .shot, h2 + .form, h2 + .faq { margin-top: 28px; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); padding: 22px 24px; }
+    .col h3 { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
+    .col ul { list-style: none; display: grid; gap: 10px; }
+    .col li { font-size: 15px; color: var(--lc-text-2); padding-left: 16px; position: relative; }
+    .col li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lc-text-3); }
+    .table-wrap { border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; background: var(--lc-panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    thead th { text-align: left; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lc-text-3); padding: 12px 18px; border-bottom: 1px solid var(--lc-line); }
+    tbody th { text-align: left; font-weight: 600; color: var(--lc-text); padding: 14px 18px; vertical-align: top; width: 18%; min-width: 150px; }
+    td { padding: 14px 18px; vertical-align: top; color: var(--lc-text-2); }
+    tbody tr + tr th, tbody tr + tr td { border-top: 1px solid var(--lc-line); }
+    table.cmp td:last-child { color: var(--lc-text); }
+    .after, .prose { font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
+    .after { margin-top: 18px; }
+    .prose + .prose { margin-top: 14px; }
+    .src { font-size: 13px; color: var(--lc-text-3); margin-top: 18px; max-width: 720px; }
+    main .src a { color: var(--lc-text-2); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .steps li { counter-increment: step; border-top: 2px solid var(--lc-line); padding-top: 14px; }
+    .steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--lc-accent-text); }
+    .steps h3 { font-size: 16px; font-weight: 650; margin: 4px 0 6px; }
+    .steps p { font-size: 15px; color: var(--lc-text-2); }
+    .faq { border: 1px solid var(--lc-line); border-radius: var(--r-media); background: var(--lc-panel); }
+    .faq div { padding: 20px 24px; }
+    .faq div + div { border-top: 1px solid var(--lc-line); }
+    .faq h3 { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
+    .faq p { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .form { display: grid; gap: 16px; max-width: 720px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .form label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
+    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-ctl); padding: 10px 12px; min-height: 44px; width: 100%; }
+    .form .btn { justify-self: start; }
+    .form-note { font-size: 14px; color: var(--lc-text-3); }
+    .related { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; font-size: 15px; }
+    .bottom { padding: 56px 0 64px; border-top: 1px solid var(--lc-line); }
+    .bottom p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 24px; }
+    footer { border-top: 1px solid var(--lc-line); padding: 24px 0; }
+    .links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 10px; }
+    .links a { font-size: 14px; text-decoration: none; }
+    .copy { font-size: 13px; }
+    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: var(--r-ctl); }
+    @media (max-width: 700px) {
+      .container { padding: 0 16px; }
+      .hero { padding-top: 36px; }
+      .section { padding: 44px 0; }
+      table.cmp thead { display: none; }
+      table.cmp tr, table.cmp th, table.cmp td { display: block; width: auto; }
+      table.cmp tbody th { padding-bottom: 4px; }
+      table.cmp td { padding-top: 4px; padding-bottom: 10px; }
+      table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
+      table.facts tbody th { width: 34%; min-width: 0; }
+      table.facts thead { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); padding: 22px 24px; }
+    .card h3 { font-size: 16px; font-weight: 650; margin-bottom: 8px; }
+    .card p { font-size: 15px; color: var(--lc-text-2); }
+    .ba { position: relative; display: grid; gap: 12px; }
+    .ba img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); user-select: none; }
+    .ba-a, .ba-b { position: relative; }
+    .ba-tag { position: absolute; top: 12px; font-size: 13px; font-weight: 600; color: var(--lc-text); background: color-mix(in srgb,var(--lc-shadow) 55%,transparent); border-radius: 6px; padding: 3px 10px; pointer-events: none; }
+    .ba-tag-a { left: 12px; } .ba-tag-b { right: 12px; }
+    .ba-line, .ba-range { display: none; }
+    .ba.ba-on { display: block; touch-action: pan-y; cursor: ew-resize; }
+    .ba.ba-on .ba-b { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); }
+    .ba.ba-on .ba-line { display: block; position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--lc-on-accent); box-shadow: 0 0 0 1px color-mix(in srgb,var(--lc-shadow) 25%,transparent); pointer-events: none; }
+    .ba-knob { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: var(--lc-on-accent); box-shadow: 0 2px 10px color-mix(in srgb,var(--lc-shadow) 35%,transparent); }
+    .ba-knob::before, .ba-knob::after { content: ''; position: absolute; top: 50%; width: 0; height: 0; margin-top: -6px; border: 6px solid transparent; }
+    .ba-knob::before { left: 5px; border-right-color: var(--lc-text-3); } .ba-knob::after { right: 5px; border-left-color: var(--lc-text-3); }
+    .ba.ba-on .ba-range { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 44px; opacity: 0; cursor: ew-resize; margin: 0; }
+    .ba.ba-on .ba-range:focus-visible { opacity: 0.6; }
+    .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .gallery .shot { margin-top: 20px; }
+    .gallery .shot:first-child { grid-column: 1 / -1; margin-top: 0; }
+    .live { position: relative; border-radius: var(--r-media); overflow: hidden; border: 1px solid var(--lc-line); background: var(--lc-panel); aspect-ratio: 16 / 9; }
+    .live img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.8); }
+    .live-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-shadow: 0 6px 24px color-mix(in srgb,var(--lc-shadow) 35%,transparent); }
+    .live iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .credits { font-size: 13px; color: var(--lc-text-3); max-width: 760px; }
+    @media (max-width: 760px) { .gallery { grid-template-columns: 1fr; } .live { aspect-ratio: 4 / 5; } }
+  </style>
+  <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <style data-landing-chrome>
+:root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
+:root{--r-ctl:4px;--r-media:6px}
+.lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
+.lc-theme:hover{color:var(--lc-text)}
+.lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
+.lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
+.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-nav{display:flex;gap:18px;flex-wrap:wrap}
+.lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
+.lc-nav a:hover{color:var(--lc-text)}
+.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lc-btn:hover{filter:brightness(1.1)}
+.lc-top a:focus-visible,.lc-next a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:var(--r-ctl)}
+@media (max-width:820px){.lc-nav{display:none}.lc-top .lc-in{gap:12px}}
+.lc-next{border-top:1px solid var(--lc-line);background:var(--lc-canvas);padding:56px 16px}
+.lc-next .lc-in{max-width:1120px;margin:0 auto}
+.lc-next h2{color:var(--lc-text);font-size:24px;line-height:1.25;margin:0 0 6px}
+.lc-next .lc-lead{color:var(--lc-text-2);font-size:15px;line-height:1.5;margin:0 0 20px;max-width:640px}
+.lc-next .lc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.lc-next .lc-acts .lc-btn{min-height:44px}
+.lc-next .lc-link{color:var(--lc-text);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--lc-line);min-height:44px;display:inline-flex;align-items:center}
+.lc-next .lc-link:hover{text-decoration-color:currentColor}
+@media (max-width:560px){.lc-next .lc-acts{flex-direction:column;align-items:flex-start;gap:4px}}
+/* First screen: a page, not a template. Left-aligned like /pricing/, no glow or dot field,
+   and the pill above the h1 becomes a plain line of facts. */
+section.hero{text-align:left!important;background:none!important}
+section.hero::before,section.hero .hero-bg{display:none!important}
+section.hero .container>*{margin-left:0!important;margin-right:auto!important}
+section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
+section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
+section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
+section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
+footer a:hover{color:var(--lc-text)!important}
+
+</style>
+</head>
+<body>
+  <header class="lc-top" data-landing-chrome>
+    <div class="lc-in">
+      <a href="/zh/" class="lc-logo">IFC Viewer Online</a>
+      <nav class="lc-nav" aria-label="主菜单">
+        <a href="/zh/">查看器</a>
+        <a href="/zh/for-contractors/">解决方案</a>
+        <a href="/zh/ifc-viewer-examples/">示例</a>
+        <a href="/zh/fix/">修复指南</a>
+        <a href="/zh/blog/">博客</a>
+        <a href="/zh/pricing/">价格</a>
+      </nav>
+      <button type="button" class="lc-theme" data-lc-theme aria-label="切换浅色或深色" title="切换浅色或深色"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+      <a href="/zh/" class="lc-btn">打开查看器</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="badge">地图 · 展示模式</p>
+        <h1>把 IFC 模型放到真实的三维地形上 <span>置身鲜活的山地景观，直接在浏览器中</span></h1>
+        <p class="lead">拖入一个 IFC 文件，查看器会把它放到场地的真实地形上，周围是来自 OpenStreetMap 的村镇。把地图切换到“展示”，山坡便鲜活起来：树木、开花的林下植被、野花草甸、陡坡处的岩石，以及远处山脊上的蓝色薄雾。免费，文件不会离开你的电脑。</p>
+        <div class="go">
+          <a href="#live" class="btn" data-cta="terrain_hero">打开实时场景</a>
+          <a href="/zh/" class="alt">打开免费 IFC 查看器</a>
+        </div>
+        <figure class="shot">
+          <a href="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg"><picture>
+            <source type="image/webp" srcset="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha-800.webp 800w, /images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg" width="1600" height="900" alt="KIT 的 FZK-Haus IFC 住宅位于比利牛斯山维耶拉上方开花的山地草甸上，三维地形，背后是村镇和山谷薄雾，IFC Viewer Online" fetchpriority="high" />
+          </picture></a>
+          <figcaption>FZK-Haus（KIT）位于比利牛斯山维耶拉上方的山坡：IGN 高程、OpenStreetMap 村镇、展示模式。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="container">
+        <p class="label">简洁或展示</p>
+        <h2>同一座山谷，两种外观</h2>
+        <p class="sub">拖动分隔条。“简洁”让地图轻快，适合工作；“展示”绘制完整景观，适合发给客户的图片。</p>
+        <div class="ba" data-ba style="--x: 50%">
+          <div class="ba-a"><picture>
+              <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-simple-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-simple-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+              <img src="/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg" width="1600" height="900" alt="三维地形上的维耶拉山谷（简洁外观）：光滑的圆形树木和平坦的绿色山坡，FZK-Haus IFC 住宅位于山坡上" loading="lazy" decoding="async" draggable="false" />
+            </picture>
+            <span class="ba-tag ba-tag-a">简洁</span>
+          </div>
+          <div class="ba-b" aria-hidden="false"><picture>
+              <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+              <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="同一山谷的展示外观：由叶片组成的阔叶树与针叶树、草甸以及远处山脊上的蓝色薄雾" loading="lazy" decoding="async" draggable="false" />
+            </picture>
+            <span class="ba-tag ba-tag-b">展示</span>
+          </div>
+          <span class="ba-line" aria-hidden="true"><span class="ba-knob"></span></span>
+          <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="在简洁与展示外观之间移动分隔条" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">展示模式增加了什么</p>
+        <h2>是景观，而不是一块绿地毯</h2>
+        <div class="cards">
+          <div class="card"><h3>有真实树冠的树木</h3><p>阔叶树和针叶树的树冠由叶片卡片构成，光线可以透过。在山地场地，树种搭配随海拔和坡向变化。</p></div>
+          <div class="card"><h3>林下植被与花开的草甸</h3><p>树下有灌木和草丛，建筑周围是野花草甸，只在模型附近绘制，使场景保持流畅。</p></div>
+          <div class="card"><h3>陡坡处的岩石</h3><p>陡峭的坡面变为裸露岩石，平缓地面保持绿色，依据地形本身的坡度判断。</p></div>
+          <div class="card"><h3>远山上的薄雾</h3><p>远处的山峦融入蓝色空气中，就像户外一样，视线首先落在建筑上。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">图库</p>
+        <h2>在查看器中截取，未经修饰</h2>
+        <div class="gallery">
+        <figure class="shot">
+          <a href="/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg"><picture>
+            <source type="image/webp" srcset="/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha-800.webp 800w, /images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg" width="1600" height="900" alt="比利牛斯山维耶拉上方的山脊，陡坡上有岩石，山坡林木葱郁，远峰笼罩蓝色薄雾，IFC Viewer Online 三维地形" loading="lazy" decoding="async" />
+          </picture></a>
+          <figcaption>从山谷上方看：林木覆盖的山坡、陡坡岩石、远峰薄雾。</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg"><picture>
+            <source type="image/webp" srcset="/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain-800.webp 800w, /images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain-1600.webp 1600w" sizes="(max-width: 760px) 100vw, 528px" />
+            <img src="/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg" width="1600" height="900" alt="KIT 的 FZK-Haus IFC 住宅位于比利牛斯山坡的野花草甸中，背后有树木，IFC Viewer Online 三维地形" loading="lazy" decoding="async" />
+          </picture></a>
+          <figcaption>草甸中的住宅，背后的山坡上有树木。</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg"><picture>
+            <source type="image/webp" srcset="/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source-800.webp 800w, /images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source-1600.webp 1600w" sizes="(max-width: 760px) 100vw, 528px" />
+            <img src="/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg" width="1600" height="958" alt="KIT 的 FZK-Haus IFC 住宅位于维耶拉边缘的 IGN 地形山坡上，地图面板列出高程来源、许可和基准" loading="lazy" decoding="async" />
+          </picture></a>
+          <figcaption>地图面板注明高程来源、许可和高程基准。</figcaption>
+        </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="live">
+      <div class="container">
+        <p class="label">试一试</p>
+        <h2>亲自在场景中漫游</h2>
+        <p class="sub">点击一下，即在此加载查看器，FZK-Haus 位于维耶拉上方的山坡上。旋转、拉近到草甸，或以<a href="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&map=terrain,buildings,showcase&look=golden&validate=0&camera=-24,17,33,6,3,-5">全屏</a>打开。</p>
+        <div class="live" data-live="/zh/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;ui=client" data-title="维耶拉上方三维地形上的 FZK-Haus IFC 模型，在 IFC Viewer Online 中实时查看">
+          <picture>
+            <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+          </picture>
+          <button type="button" class="btn live-btn" data-cta="terrain_live">加载实时三维场景</button>
+        </div>
+        <p class="note">将下载约 3 MB 的模型以及地形和地图瓦片。在带独立显卡的电脑上最流畅；在手机上建议使用简洁外观。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">方法</p>
+        <h2>三步，大约一分钟</h2>
+        <ol class="steps">
+          <li><h3>打开你的 IFC</h3><p>把文件拖入<a href="/zh/">查看器</a>。文件在浏览器中读取，不会上传。</p></li>
+          <li><h3>打开地图</h3><p>模型按其自身的<a href="/zh/blog/ifc-coordinates-georeferencing/">地理配准</a>放置；如果没有，就在地图上选择位置。打开地形和建筑。</p></li>
+          <li><h3>选择展示</h3><p>在地图面板中选择“展示”。用 Clip Studio 录制飞行视频或截取静态图片。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">哪些是测量数据，哪些是绘制的</p>
+        <h2>真实的地面，示意性的植被</h2>
+        <p class="prose">地形、街道和建筑是数据：高程来自公开模型（西班牙 IGN、加泰罗尼亚 ICGC、日本 GSI，其他地区使用全球模型），村镇来自 OpenStreetMap。</p>
+        <p class="prose">植被是为画面而绘制的。树林和树木出现在 OpenStreetMap 标注的位置，但每棵树的树种、大小以及草甸中的花朵都是示意性的，并非实测。需要朴素的工作视图时请使用简洁外观。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">常见问题</p>
+        <h2>问题</h2>
+        <div class="faq">
+          <div><h3>免费吗？</h3><p>是的。打开 IFC、三维地图、地形和展示外观都属于免费<a href="/zh/">查看器</a>的功能，无需账户。</p></div>
+          <div><h3>我的 IFC 会被上传吗？</h3><p>不会。文件在你的浏览器中读取。只会下载地图瓦片、高程和 OpenStreetMap 数据来绘制场地。</p></div>
+          <div><h3>地形数据来自哪里？</h3><p>来自公开的高程模型：西班牙 IGN MDT、加泰罗尼亚 ICGC、日本 GSI，其他地区使用全球模型。地图面板会注明当前使用的来源及其许可。</p></div>
+          <div><h3>我的模型没有坐标，还能放置吗？</h3><p>可以。如果 IFC 没有地理配准，查看器会请你在地图上选择位置，之后还可以移动和旋转模型。</p></div>
+          <div><h3>我的笔记本电脑能运行吗？</h3><p>展示模式会在模型附近绘制数百万个三角形。带独立显卡的较新笔记本可以胜任；在手机和旧电脑上请使用简洁外观，更朴素也快得多。</p></div>
+        </div>
+        <p class="credits" data-credits>致谢: FZK-Haus IFC 模型 © IAI / 卡尔斯鲁厄理工学院（KIT），可自由使用 · 高程 MDT © Instituto Geográfico Nacional（CC BY 4.0）· 地图数据 © OpenStreetMap 贡献者（ODbL）。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">相关</p>
+        <ul class="related">
+          <li><a href="/zh/">打开免费 IFC 查看器</a></li>
+          <li><a href="/zh/blog/ifc-coordinates-georeferencing/">IFC 地理配准如何工作</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="bottom">
+      <div class="container">
+        <h2>把你自己的项目放到它的山坡上</h2>
+        <p>打开 IFC，打开地图，选择展示。免费，在浏览器中。</p>
+        <a href="/zh/" class="btn" data-cta="terrain_bottom">打开免费 IFC 查看器</a>
+      </div>
+    </section>
+  </main>
+  <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
+    <div class="lc-in">
+      <h2 id="lc-next-h">下一步</h2>
+      <p class="lc-lead">一分钟内在真实 IFC 上查看健康评分和未通过的规则。 免费，在浏览器中运行，不上传任何文件。</p>
+      <div class="lc-acts">
+        <a class="lc-btn" href="/zh/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">打开示例模型</a>
+        <a class="lc-link" href="/sign-up/" title="保存检查结果，并与团队或业主共享报告。">创建免费账户 →</a>
+        <a class="lc-link" href="/zh/pricing/" title="Pro、Team，以及面向接收交付方的模型验收。">比较方案 →</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="container">
+      <div class="links">
+        <a href="/zh/">IFC Viewer Online</a>
+        <a href="/zh/ifc-on-3d-terrain/">三维地形上的 IFC</a>
+      </div>
+      <p class="copy">IFC Viewer Online © 2026 · MIT</p>
+    </div>
+  </footer>
+<script>
+  (function () {
+    document.querySelectorAll('[data-ba]').forEach(function (el) {
+      el.classList.add('ba-on');
+      var r = el.querySelector('.ba-range');
+      var set = function (v) { el.style.setProperty('--x', v + '%'); };
+      r.addEventListener('input', function () { set(r.value); });
+      var drag = function (e) {
+        var b = el.getBoundingClientRect();
+        var v = Math.max(0, Math.min(100, ((e.clientX - b.left) / b.width) * 100));
+        r.value = String(Math.round(v)); set(v);
+      };
+      el.addEventListener('pointerdown', function (e) { if (e.target === r) return; el.setPointerCapture(e.pointerId); drag(e); el.onpointermove = drag; });
+      el.addEventListener('pointerup', function () { el.onpointermove = null; });
+    });
+    document.querySelectorAll('[data-live]').forEach(function (box) {
+      var btn = box.querySelector('button');
+      btn.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = box.getAttribute('data-live');
+        f.title = box.getAttribute('data-title');
+        f.allow = 'fullscreen; xr-spatial-tracking';
+        f.setAttribute('allowfullscreen', '');
+        box.classList.add('live-on');
+        box.replaceChildren(f);
+      });
+    });
+  })();
+</script>
+<script data-landing-chrome>document.querySelectorAll('[data-lc-theme]').forEach(function(b){b.addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})})</script>
+</body>
+</html>
