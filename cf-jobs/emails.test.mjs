@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import worker, { deps, resetCaches, cleanup, sendMail, unsubToken } from './worker.js'
-import { readyEmail, lifecycleEmail, STRINGS, LOCALES, pickLang } from './emails.js'
+import { readyEmail, lifecycleEmail, STRINGS, EXPIRY_STRINGS, LOCALES, pickLang } from './emails.js'
 
 const DAY = 86_400_000
 function fakeD1() {
@@ -81,12 +81,34 @@ test('ready mail via Resend: locale, html, List-Unsubscribe header, sent once', 
   assert.equal(b.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click')
 })
 
-test('no unsubscribe secret -> nothing is sent; LEAD_UNSUB_SECRET is reused', async () => {
+test('no JOBS_UNSUB_SECRET -> nothing is sent (no LEAD fallback), one clear error per cron', async () => {
   delete env.JOBS_UNSUB_SECRET
-  addDone('a'); await cleanup(env)
+  env.LEAD_UNSUB_SECRET = 'l'.repeat(32)
+  const errs = []; const orig = console.error; console.error = (...a) => errs.push(a.join(' '))
+  try { addDone('a'); addTrial('t', 3); const r = await cleanup(env); assert.equal(r.mail, 'no_unsub_secret') } finally { console.error = orig }
   assert.equal(calls.length, 0)
-  env.LEAD_UNSUB_SECRET = 'l'.repeat(32); await cleanup(env)
+  assert.equal(errs.length, 1); assert.match(errs[0], /JOBS_UNSUB_SECRET/)
+})
+
+test('expiry notice: localized, unsubscribe link + headers, once', async () => {
+  env.DB.raw.prepare("INSERT INTO jobs (id,user_id,email,kind,status,created_at,share_id,expires_at,locale,email_sent_at) VALUES ('e','u','e@x.com','honey_compare','done',?,'sh_e',?,'it',1)")
+    .run(now, now + 2 * DAY)
+  await cleanup(env); await cleanup(env)
   assert.equal(calls.length, 1)
+  const b = calls[0].body
+  assert.equal(b.subject, EXPIRY_STRINGS.it[0])
+  assert.ok(b.text.includes('/s/sh_e') && b.text.includes('/u?e=e%40x.com&t=') && b.html)
+  assert.match(b.headers['List-Unsubscribe'], /\/u\?e=e%40x\.com/)
+  assert.ok(LOCALES.every((l) => EXPIRY_STRINGS[l]?.length === 2))
+})
+
+test('unsubscribed users get no ready, retry or expiry mail', async () => {
+  env.DB.raw.prepare("INSERT INTO unsubscribes (email, at) VALUES ('a@x.com', 1), ('e@x.com', 1)").run()
+  addDone('a')
+  env.DB.raw.prepare("INSERT INTO jobs (id,user_id,email,kind,status,created_at,share_id,expires_at,locale,email_sent_at) VALUES ('e','u','E@x.com','honey_compare','done',?,'sh_e',?,'en',1)")
+    .run(now, now + 2 * DAY)
+  await cleanup(env); await cleanup(env)
+  assert.equal(calls.length, 0)
 })
 
 test('daily mail cap is respected across ready and trial mails', async () => {
@@ -137,7 +159,11 @@ test('unsubscribe link: bad token rejected, valid token stops trial mails', asyn
   const bad = await worker.fetch(new Request('https://jobs.test/u?e=t%40x.com&t=nope'), env, { waitUntil() {} })
   assert.equal(bad.status, 400)
   const t = await unsubToken(env.JOBS_UNSUB_SECRET, 't@x.com')
-  const ok = await worker.fetch(new Request(`https://jobs.test/u?e=t%40x.com&t=${t}`, { method: 'POST' }), env, { waitUntil() {} })
+  const get = await worker.fetch(new Request(`https://jobs.test/u?e=t%40x.com&t=${t}`), env, { waitUntil() {} })
+  assert.equal(get.status, 200)
+  assert.match(await get.text(), /<form method="post"/)
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM unsubscribes').get().n, 0) // GET never unsubscribes
+  const ok = await worker.fetch(new Request(`https://jobs.test/u?e=t%40x.com&t=${t}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' }), env, { waitUntil() {} })
   assert.equal(ok.status, 200)
   await cleanup(env)
   assert.equal(calls.length, 0)

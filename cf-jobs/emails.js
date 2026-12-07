@@ -139,6 +139,26 @@ export function readyEmail({ lang, shareUrl, expiresAt, summary, unsubUrl }) {
   return { subject: t.readySubject, text, html }
 }
 
+const EXPIRY = {
+  en: ['Your link expires soon', 'Your shared deliverable expires on {date}:'],
+  es: ['Tu enlace caduca pronto', 'Tu entregable compartido caduca el {date}:'],
+  ca: ["El teu enllaç caduca aviat", "El teu entregable compartit caduca el {date}:"],
+  de: ['Ihr Link läuft bald ab', 'Ihr geteiltes Ergebnis läuft am {date} ab:'],
+  fr: ['Votre lien expire bientôt', 'Votre livrable partagé expire le {date} :'],
+  it: ['Il tuo link scade presto', 'Il tuo deliverable condiviso scade il {date}:'],
+  pt: ['O seu link expira em breve', 'O seu entregável partilhado expira a {date}:'],
+  ja: ['リンクの有効期限が近づいています', '共有された成果物は{date}に期限切れになります:'],
+  zh: ['您的链接即将过期', '您共享的交付成果将于{date}过期：'],
+  th: ['ลิงก์ของคุณใกล้หมดอายุ', 'งานส่งมอบที่แชร์ของคุณจะหมดอายุวันที่ {date}:'],
+}
+export const EXPIRY_STRINGS = EXPIRY
+
+/** Expiry notice, 3 days before the link ends. */
+export function expiryEmail({ lang, shareUrl, expiresAt, unsubUrl }) {
+  const l = pickLang(lang); const t = T[l]; const [subject, body] = EXPIRY[l]
+  return { subject, ...render(l, [fill(body, { date: fmtDate(expiresAt, l) }), { link: shareUrl }], unsubUrl, t) }
+}
+
 export const LIFECYCLE = ['trial_d3', 'trial_d10', 'trial_d14', 'trial_d30']
 
 /** Trial lifecycle email. stage in LIFECYCLE. offerUntil: ms or null (no offer line). */

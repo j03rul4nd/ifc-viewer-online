@@ -12,7 +12,7 @@
 // Without credits or trial: 402 { reason: 'upgrade' }. Paid plans: no limit.
 
 import { presignR2 } from './presign.js'
-import { readyEmail, lifecycleEmail, pickLang } from './emails.js'
+import { readyEmail, expiryEmail, lifecycleEmail, pickLang } from './emails.js'
 
 export const KINDS = {
   honey_compare: { roles: ['pdf', 'bcf', 'diff_json'], client: true },
@@ -152,7 +152,7 @@ export async function sendMail(env, to, subject, text, extra = {}) {
   return res.ok
 }
 const shareBase = (env, request) => (request ? new URL(request.url).origin : String(env.JOBS_URL || '').replace(/\/$/, ''))
-const unsubSecret = (env) => env.JOBS_UNSUB_SECRET || env.LEAD_UNSUB_SECRET || ''
+const unsubSecret = (env) => env.JOBS_UNSUB_SECRET || ''
 const normEmail = (e) => String(e ?? '').trim().toLowerCase()
 export async function unsubToken(secret, email) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
@@ -180,6 +180,7 @@ async function mailReady(env, job, base) {
   if (!(await underCap(env))) return false
   const u = await unsubUrl(env, base, job.email)
   if (!u) return false // never send without an unsubscribe link
+  if (await isUnsubscribed(env, job.email)) return false
   const m = readyEmail({ lang: job.locale, shareUrl: `${base}/s/${job.share_id}`, expiresAt: job.expires_at, summary: parseSummary(job.summary), unsubUrl: u })
   const ok = await deps.sendMail(env, job.email, m.subject, m.text, { html: m.html, unsubUrl: u })
   if (ok) await env.DB.prepare('UPDATE jobs SET email_sent_at=? WHERE id=?').bind(deps.now(), job.id).run()
@@ -230,15 +231,20 @@ export async function trialMails(env, base) {
   return sent
 }
 
-async function unsubscribeRoute(env, url) {
+// GET only shows a confirm form (link scanners must not unsubscribe); POST
+// (form or RFC 8058 one-click) unsubscribes.
+async function unsubscribeRoute(request, env, url) {
   const email = normEmail(url.searchParams.get('e'))
   const token = url.searchParams.get('t') ?? ''
   const secret = unsubSecret(env)
   const want = secret && email ? await unsubToken(secret, email) : ''
-  const page = (msg, status) => new Response(`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><p>${escapeHtml(msg)}</p>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
-  if (!want || !sameSecret(token, want)) return page('This unsubscribe link is not valid. Reply to any of our emails and we will remove you by hand.', 400)
+  const page = (inner, status) => new Response(`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width">${inner}`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } })
+  if (!want || !sameSecret(token, want)) return page('<p>This unsubscribe link is not valid. Reply to any of our emails and we will remove you by hand.</p>', 400)
+  if (request.method === 'GET') {
+    return page(`<p>Stop emails from IFC Viewer Online to ${escapeHtml(email)}?</p><form method="post" action="${escapeHtml(url.pathname + url.search)}"><button type="submit">Unsubscribe</button></form>`, 200)
+  }
   await env.DB.prepare('INSERT OR IGNORE INTO unsubscribes (email, at) VALUES (?,?)').bind(email, deps.now()).run()
-  return page('Done. You will not get more emails from IFC Viewer Online.', 200)
+  return page('<p>Done. You will not get more emails from IFC Viewer Online.</p>', 200)
 }
 
 // ---- accounts / allowance ---------------------------------------------------
@@ -596,15 +602,22 @@ export async function cleanup(env) {
     await deleteKeys(env, parseFiles(j))
   }
   const base = shareBase(env)
+  if (!env.JOBS_UNSUB_SECRET) {
+    console.error('ifc-viewer-jobs: JOBS_UNSUB_SECRET is not set; all emails skipped this run')
+    return { leases: leases.length, stale: stale.length, expired: old.length, trial: 0, mail: 'no_unsub_secret' }
+  }
+  const notUnsub = 'AND lower(email) NOT IN (SELECT email FROM unsubscribes)'
   // Mail retries (Resend 429/outage).
-  const unsent = await all("SELECT * FROM jobs WHERE status='done' AND email_sent_at IS NULL LIMIT 20")
+  const unsent = await all(`SELECT * FROM jobs WHERE status='done' AND email_sent_at IS NULL ${notUnsub} LIMIT 20`)
   for (const j of unsent) await mailReady(env, j, base).catch(() => false)
   // Expiry notice 3 days before the end, once.
-  const soon = await all("SELECT * FROM jobs WHERE status='done' AND expiry_notice_at IS NULL AND email_sent_at IS NOT NULL AND expires_at<? LIMIT 20", now + 3 * DAY)
+  const soon = await all(`SELECT * FROM jobs WHERE status='done' AND expiry_notice_at IS NULL AND email_sent_at IS NOT NULL AND expires_at<? ${notUnsub} LIMIT 20`, now + 3 * DAY)
   for (const j of soon) {
     if (!(await underCap(env))) break
-    const ok = await deps.sendMail(env, j.email, 'Your IFC Viewer Online link expires soon',
-      `Your shared deliverable expires on ${new Date(j.expires_at).toISOString().slice(0, 10)}:\n${base}/s/${j.share_id}\n\nJoel - IFC Viewer Online`).catch(() => false)
+    if (await isUnsubscribed(env, j.email)) continue
+    const u = await unsubUrl(env, base, j.email)
+    const m = expiryEmail({ lang: j.locale, shareUrl: `${base}/s/${j.share_id}`, expiresAt: j.expires_at, unsubUrl: u })
+    const ok = await deps.sendMail(env, j.email, m.subject, m.text, { html: m.html, unsubUrl: u }).catch(() => false)
     if (ok) await db.prepare('UPDATE jobs SET expiry_notice_at=? WHERE id=?').bind(now, j.id).run()
   }
   const trial = await trialMails(env, base).catch(() => 0)
@@ -617,7 +630,7 @@ export async function handle(request, env, ctx) {
   const parts = url.pathname.split('/').filter(Boolean)
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(request) })
   if (parts[0] === 's' && request.method === 'GET') return sharePage(request, env, ctx, parts[1] ?? '', parts[2])
-  if (parts[0] === 'u' && (request.method === 'GET' || request.method === 'POST')) return unsubscribeRoute(env, url)
+  if (parts[0] === 'u' && (request.method === 'GET' || request.method === 'POST')) return unsubscribeRoute(request, env, url)
   if (parts[0] !== 'v1') return new Response('Not found', { status: 404 })
   if (parts[1] === 'runner') return runnerRoute(request, env, parts.slice(2))
 
