@@ -459,6 +459,12 @@ export function trackSigninOfferClicked(props: { surface: 'validation_panel'; ac
   track('signin_offer_clicked', props)
 }
 
+// Honey funnel (T-403): typed helpers live in `src/lib/honey/events.ts`; this
+// bridge keeps them behind the same opt-out, bot filter and spend guard.
+export function trackHoneyEvent(event: string, properties?: Record<string, unknown>): void {
+  track(event, properties)
+}
+
 export function trackReturnSession(props: { days_since_last: number }): void {
   track('return_session', props)
 }
