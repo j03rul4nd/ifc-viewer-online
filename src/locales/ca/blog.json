@@ -46,7 +46,8 @@
       "steel": "Mira un amidament d'acer sobre una nau real, al navegador.",
       "large": "Obre el teu IFC gran al navegador, no es puja res.",
       "twin": "Obre el teu IFC al navegador i mira'l com a bessó.",
-      "open": "Obre el teu propi IFC al navegador, no es puja res."
+      "open": "Obre el teu propi IFC al navegador, no es puja res.",
+      "map": "Mira el teu IFC sobre el terreny real, amb el poble al voltant."
     },
     "midTitle": {
       "validation": "Prova-ho amb el teu propi model",
@@ -54,7 +55,8 @@
       "steel": "Prova l'amidament d'acer en una nau real",
       "large": "Prova-ho amb el teu model més pesat",
       "twin": "Comença el bessó des del teu model",
-      "open": "Prova-ho amb el teu propi fitxer"
+      "open": "Prova-ho amb el teu propi fitxer",
+      "map": "Posa el teu model a la seva parcel·la"
     },
     "midBody": {
       "validation": "Vaig fer el visor perquè obris un IFC i vegis el seu Health Score en un minut, en local. Validation Pro hi afegeix el conjunt complet de regles i informes.",
@@ -62,7 +64,8 @@
       "steel": "Perfils, longituds i pesos agrupats per perfil, aïllats en 3D i exportats. Steel Takeoff ho fa amb els teus propis models.",
       "large": "El visor obre fitxers grans al teu navegador. Per a conjunts federats de diversos models estic construint la federació de models grans a Pro.",
       "twin": "El teu model és la base del bessó. Twin hi afegeix dades en directe, capes i escenes.",
-      "open": "El visor funciona al teu navegador; el teu fitxer mai surt del teu ordinador."
+      "open": "El visor funciona al teu navegador; el teu fitxer mai surt del teu ordinador.",
+      "map": "Obre un IFC i el visor el col·loca sobre terreny 3D real amb el poble d’OpenStreetMap al voltant. Presentació hi afegeix arbres, prats i boira. Gratuït, al navegador."
     },
     "primary": "Obre el teu IFC al visor",
     "primarySteel": "Obre la demo d'amidament d'acer",
@@ -73,7 +76,8 @@
       "steel_takeoff": "Steel Takeoff",
       "large_models": "models grans i federació (Pro)",
       "twin": "bessó digital",
-      "viewer": "el visor"
+      "viewer": "el visor",
+      "map": "Mapa 3D"
     },
     "lead": {
       "title": "Vols saber quan {{feature}} encaixa amb la teva feina?",
@@ -99,6 +103,8 @@
         "owner_operator": "Propietat / explotació",
         "other": "Altre"
       }
-    }
+    },
+    "primaryMap": "Obrir l’escena de muntanya",
+    "secondaryMap": "Veure què fa el mapa"
   }
 }

@@ -133,3 +133,16 @@ describe('blog cta locale parity', () => {
     }
   })
 })
+
+describe('map interest', () => {
+  it('sends the map posts to the mountain scene and its page, with no plans link', () => {
+    const post = { slug: 'ifc-coordinates-georeferencing', title: 'IFC coordinates', categorySlug: 'export-fixes' }
+    expect(postInterest(post)).toBe('map')
+    const o = blogOffer('map', 'es')
+    expect(o.viewerHref).toMatch(/^\/es\/\?model=\/models\/fzk-haus\/.*utm_source=blog&utm_medium=cta$/)
+    expect(o.secondaryHref).toBe('/es/ifc-sobre-terreno-3d/')
+  })
+  it('leaves twin posts on the twin offer', () => {
+    expect(postInterest({ slug: 'barcelona-digital-twin-open-data', title: 'Barcelona twin', categorySlug: 'digital-twins' })).toBe('twin')
+  })
+})

@@ -28,7 +28,7 @@ export const GALLERY: Shot[] = [
 export const OG = s('og-ifc-on-3d-mountain-terrain', 1200, 630, [])
 
 /** The live scene: FZK-Haus, its IfcSite moved to Vielha, on terrain + buildings in Presentation. */
-export const LIVE_QUERY = '?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&map=terrain,buildings,showcase&look=golden&validate=0&camera=-24,17,33,6,3,-5'
+export { TERRAIN_SCENE_QUERY as LIVE_QUERY } from '../../../src/lib/terrain-landing-paths'
 
 export const OSM = 'map data © OpenStreetMap contributors'
 export const KIT = 'FZK-Haus IFC model © IAI / Karlsruhe Institute of Technology (KIT), free for unrestricted use'

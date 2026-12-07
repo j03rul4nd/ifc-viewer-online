@@ -46,7 +46,8 @@
       "steel": "Voyez un métré acier sur un vrai hangar, dans le navigateur.",
       "large": "Ouvrez votre gros IFC dans le navigateur, rien n'est envoyé.",
       "twin": "Ouvrez votre IFC dans le navigateur et voyez-le comme un jumeau.",
-      "open": "Ouvrez votre propre IFC dans le navigateur, rien n'est envoyé."
+      "open": "Ouvrez votre propre IFC dans le navigateur, rien n'est envoyé.",
+      "map": "Voyez votre IFC sur le vrai terrain, avec le village autour."
     },
     "midTitle": {
       "validation": "Essayez sur votre propre maquette",
@@ -54,7 +55,8 @@
       "steel": "Essayez le métré acier sur un vrai hangar",
       "large": "Essayez avec votre maquette la plus lourde",
       "twin": "Démarrez le jumeau depuis votre maquette",
-      "open": "Essayez avec votre propre fichier"
+      "open": "Essayez avec votre propre fichier",
+      "map": "Posez votre maquette sur son terrain"
     },
     "midBody": {
       "validation": "J'ai conçu le visualiseur pour que vous ouvriez un IFC et voyiez son Health Score en une minute, en local. Validation Pro ajoute le jeu de règles complet et les rapports.",
@@ -62,7 +64,8 @@
       "steel": "Profils, longueurs et poids regroupés par profil, isolés en 3D et exportés. Steel Takeoff le fait sur vos propres maquettes.",
       "large": "Le visualiseur ouvre de gros fichiers dans votre navigateur. Pour les ensembles fédérés de plusieurs maquettes, je construis la fédération de grands modèles dans Pro.",
       "twin": "Votre maquette est la base du jumeau. Twin y ajoute données en direct, couches et scènes.",
-      "open": "Le visualiseur tourne dans votre navigateur ; votre fichier ne quitte jamais votre ordinateur."
+      "open": "Le visualiseur tourne dans votre navigateur ; votre fichier ne quitte jamais votre ordinateur.",
+      "map": "Ouvrez un IFC et la visionneuse le pose sur un vrai terrain 3D avec le village OpenStreetMap autour. Présentation ajoute arbres, prairies et brume. Gratuit, dans le navigateur."
     },
     "primary": "Ouvrir votre IFC dans le visualiseur",
     "primarySteel": "Ouvrir la démo de métré acier",
@@ -73,7 +76,8 @@
       "steel_takeoff": "Steel Takeoff",
       "large_models": "grands modèles et fédération (Pro)",
       "twin": "jumeau numérique",
-      "viewer": "le visualiseur"
+      "viewer": "le visualiseur",
+      "map": "Carte 3D"
     },
     "lead": {
       "title": "Envie de savoir quand {{feature}} conviendra à votre travail ?",
@@ -99,6 +103,8 @@
         "owner_operator": "Maître d'ouvrage / exploitant",
         "other": "Autre"
       }
-    }
+    },
+    "primaryMap": "Ouvrir la scène de montagne",
+    "secondaryMap": "Voir ce que fait la carte"
   }
 }

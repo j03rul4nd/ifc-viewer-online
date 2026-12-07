@@ -46,7 +46,8 @@
       "steel": "Guarda un computo dell'acciaio su un vero capannone, nel browser.",
       "large": "Apri il tuo IFC pesante nel browser, non viene caricato nulla.",
       "twin": "Apri il tuo IFC nel browser e guardalo come gemello.",
-      "open": "Apri il tuo IFC nel browser, non viene caricato nulla."
+      "open": "Apri il tuo IFC nel browser, non viene caricato nulla.",
+      "map": "Guarda il tuo IFC sul terreno reale, con il paese intorno."
     },
     "midTitle": {
       "validation": "Provalo sul tuo modello",
@@ -54,7 +55,8 @@
       "steel": "Prova il computo dell'acciaio su un capannone reale",
       "large": "Provalo con il tuo modello più pesante",
       "twin": "Parti dal tuo modello per il gemello",
-      "open": "Provalo con il tuo file"
+      "open": "Provalo con il tuo file",
+      "map": "Metti il modello sul suo lotto"
     },
     "midBody": {
       "validation": "Ho creato il visualizzatore perché tu possa aprire un IFC e vedere il suo Health Score in un minuto, in locale. Validation Pro aggiunge il set completo di regole e i report.",
@@ -62,7 +64,8 @@
       "steel": "Profili, lunghezze e pesi raggruppati per profilo, isolati in 3D ed esportati. Steel Takeoff lo fa sui tuoi modelli.",
       "large": "Il visualizzatore apre file grandi nel tuo browser. Per insiemi federati di più modelli sto costruendo la federazione di modelli grandi in Pro.",
       "twin": "Il tuo modello è la base del gemello. Twin aggiunge dati in tempo reale, livelli e scene.",
-      "open": "Il visualizzatore funziona nel tuo browser; il tuo file non lascia mai il computer."
+      "open": "Il visualizzatore funziona nel tuo browser; il tuo file non lascia mai il computer.",
+      "map": "Apri un IFC e il visualizzatore lo posa su un vero terreno 3D con il paese di OpenStreetMap intorno. Presentazione aggiunge alberi, prati e foschia. Gratis, nel browser."
     },
     "primary": "Apri il tuo IFC nel visualizzatore",
     "primarySteel": "Apri la demo del computo acciaio",
@@ -73,7 +76,8 @@
       "steel_takeoff": "Steel Takeoff",
       "large_models": "modelli grandi e federazione (Pro)",
       "twin": "gemello digitale",
-      "viewer": "il visualizzatore"
+      "viewer": "il visualizzatore",
+      "map": "Mappa 3D"
     },
     "lead": {
       "title": "Vuoi sapere quando {{feature}} fa per il tuo lavoro?",
@@ -99,6 +103,8 @@
         "owner_operator": "Proprietario / gestore",
         "other": "Altro"
       }
-    }
+    },
+    "primaryMap": "Apri la scena di montagna",
+    "secondaryMap": "Vedi cosa fa la mappa"
   }
 }

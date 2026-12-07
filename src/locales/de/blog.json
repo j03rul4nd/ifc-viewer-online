@@ -46,7 +46,8 @@
       "steel": "Sehen Sie eine Stahl-Mengenermittlung an einer echten Halle, im Browser.",
       "large": "Öffnen Sie Ihr großes IFC im Browser, nichts wird hochgeladen.",
       "twin": "Öffnen Sie Ihr IFC im Browser und sehen Sie es als Zwilling.",
-      "open": "Öffnen Sie Ihr eigenes IFC im Browser, nichts wird hochgeladen."
+      "open": "Öffnen Sie Ihr eigenes IFC im Browser, nichts wird hochgeladen.",
+      "map": "Sehen Sie Ihr IFC auf echtem Gelände, mit dem Ort ringsum."
     },
     "midTitle": {
       "validation": "Probieren Sie es mit Ihrem eigenen Modell",
@@ -54,7 +55,8 @@
       "steel": "Testen Sie die Stahl-Mengenermittlung an einer echten Halle",
       "large": "Probieren Sie es mit Ihrem schwersten Modell",
       "twin": "Starten Sie den Zwilling mit Ihrem Modell",
-      "open": "Probieren Sie es mit Ihrer eigenen Datei"
+      "open": "Probieren Sie es mit Ihrer eigenen Datei",
+      "map": "Setzen Sie Ihr Modell auf sein Grundstück"
     },
     "midBody": {
       "validation": "Ich habe den Viewer gebaut, damit Sie ein IFC öffnen und in einer Minute seinen Health Score sehen, lokal. Validation Pro ergänzt den vollständigen Regelsatz und Berichte.",
@@ -62,7 +64,8 @@
       "steel": "Profile, Längen und Gewichte nach Profil gruppiert, in 3D isoliert und exportiert. Steel Takeoff macht das mit Ihren eigenen Modellen.",
       "large": "Der Viewer öffnet große Dateien in Ihrem Browser. Für föderierte Sätze aus mehreren Modellen baue ich die Föderation großer Modelle in Pro.",
       "twin": "Ihr Modell ist die Basis des Zwillings. Twin ergänzt Live-Daten, Ebenen und Szenen.",
-      "open": "Der Viewer läuft in Ihrem Browser; Ihre Datei verlässt nie Ihren Rechner."
+      "open": "Der Viewer läuft in Ihrem Browser; Ihre Datei verlässt nie Ihren Rechner.",
+      "map": "IFC öffnen, und der Viewer setzt es auf echtes 3D-Gelände mit dem OpenStreetMap-Ort ringsum. Präsentation ergänzt Bäume, Wiesen und Dunst. Kostenlos, im Browser."
     },
     "primary": "Ihr IFC im Viewer öffnen",
     "primarySteel": "Stahl-Demo öffnen",
@@ -73,7 +76,8 @@
       "steel_takeoff": "Steel Takeoff",
       "large_models": "große Modelle und Föderation (Pro)",
       "twin": "Digitaler Zwilling",
-      "viewer": "den Viewer"
+      "viewer": "den Viewer",
+      "map": "3D-Karte"
     },
     "lead": {
       "title": "Möchten Sie erfahren, wann {{feature}} zu Ihrer Arbeit passt?",
@@ -99,6 +103,8 @@
         "owner_operator": "Eigentümer / Betreiber",
         "other": "Andere"
       }
-    }
+    },
+    "primaryMap": "Bergszene öffnen",
+    "secondaryMap": "Was die Karte kann"
   }
 }

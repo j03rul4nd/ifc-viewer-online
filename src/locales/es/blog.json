@@ -46,7 +46,8 @@
       "steel": "Mira una medición de acero sobre una nave real, en el navegador.",
       "large": "Abre tu IFC grande en el navegador, no se sube nada.",
       "twin": "Abre tu IFC en el navegador y míralo como gemelo.",
-      "open": "Abre tu propio IFC en el navegador, no se sube nada."
+      "open": "Abre tu propio IFC en el navegador, no se sube nada.",
+      "map": "Mira tu IFC sobre el terreno real, con el pueblo alrededor."
     },
     "midTitle": {
       "validation": "Pruébalo con tu propio modelo",
@@ -54,7 +55,8 @@
       "steel": "Prueba la medición de acero en una nave real",
       "large": "Pruébalo con tu modelo más pesado",
       "twin": "Empieza el gemelo desde tu modelo",
-      "open": "Pruébalo con tu propio archivo"
+      "open": "Pruébalo con tu propio archivo",
+      "map": "Pon tu modelo en su parcela"
     },
     "midBody": {
       "validation": "Hice el visor para que abras un IFC y veas su Health Score en un minuto, en local. Validation Pro añade el conjunto completo de reglas e informes.",
@@ -62,7 +64,8 @@
       "steel": "Perfiles, longitudes y pesos agrupados por perfil, aislados en 3D y exportados. Steel Takeoff lo hace con tus propios modelos.",
       "large": "El visor abre archivos grandes en tu navegador. Para conjuntos federados de varios modelos estoy construyendo la federación de modelos grandes en Pro.",
       "twin": "Tu modelo es la base del gemelo. Twin añade datos en vivo, capas y escenas encima.",
-      "open": "El visor funciona en tu navegador; tu archivo nunca sale de tu ordenador."
+      "open": "El visor funciona en tu navegador; tu archivo nunca sale de tu ordenador.",
+      "map": "Abre un IFC y el visor lo coloca sobre terreno 3D real con el pueblo de OpenStreetMap alrededor. Presentación añade árboles, prados y bruma. Gratis, en el navegador."
     },
     "primary": "Abre tu IFC en el visor",
     "primarySteel": "Abre la demo de medición de acero",
@@ -73,7 +76,8 @@
       "steel_takeoff": "Steel Takeoff",
       "large_models": "modelos grandes y federación (Pro)",
       "twin": "gemelo digital",
-      "viewer": "el visor"
+      "viewer": "el visor",
+      "map": "Mapa 3D"
     },
     "lead": {
       "title": "¿Quieres saber cuándo {{feature}} encaja con tu trabajo?",
@@ -99,6 +103,8 @@
         "owner_operator": "Propiedad / explotación",
         "other": "Otro"
       }
-    }
+    },
+    "primaryMap": "Abrir la escena de montaña",
+    "secondaryMap": "Ver qué hace el mapa"
   }
 }
