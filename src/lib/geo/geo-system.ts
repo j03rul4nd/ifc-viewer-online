@@ -12,6 +12,7 @@
 // This module is loaded via dynamic import (separate chunk) — never import it
 // statically from entry-path code.
 
+import { variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
@@ -1230,6 +1231,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * polygon would come up straight through the model, which is the very artefact
    * suppression exists to prevent, arriving by a new route.
    */
+  /** Garden rings around the model, innermost first: [metres, share of trees kept]. */
+  const TREE_GARDEN_RINGS_M: ReadonlyArray<readonly [number, number]> = [[22, 0], [34, 0.3], [46, 0.55], [58, 0.8]]
   function modelExclusion(forTrees = false): ((nx: number, ny: number) => boolean) | null {
     // Trees never grow through the model, whether or not the context around
     // it is suppressed (T-364): a wood planted across the house is always wrong.
@@ -1240,9 +1243,25 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // A tree is a point with a crown; a couple of metres of clearance keeps
     // branches out of the facades rather than merely out of the plan. Trees
     // get a garden around the house: 15 m.
-    const clearance = (forTrees ? 15 : DEFAULT_MARGIN_M * 2) * metresToNormalized(placement.lat)
-    const grown = polys.map((poly) => expandPolygon(poly, clearance))
-    return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+    const mToN = metresToNormalized(placement.lat)
+    if (!forTrees) {
+      const grown = polys.map((poly) => expandPolygon(poly, DEFAULT_MARGIN_M * 2 * mToN))
+      return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+    }
+    // T-365: a hard 15 m ring still left the house sunk in a wood. Trees now
+    // keep 22 m clear and then thin out gradually to 58 m, so the house stands
+    // in an open garden that blends into the wood instead of a cut-out hole.
+    const rings = TREE_GARDEN_RINGS_M.map(([m, keep]) => ({ keep, polys: polys.map((poly) => expandPolygon(poly, m * mToN)) }))
+    return (nx, ny) => {
+      const p = { x: nx, y: ny }
+      for (const r of rings) {
+        if (!r.polys.some((g) => pointInPolygon(p, g))) continue
+        if (r.keep <= 0) return true
+        // Stable per position: a tree that survives keeps surviving.
+        return variate(`${Math.round(nx / mToN)},${Math.round(ny / mToN)}`, 41) > r.keep
+      }
+      return false
+    }
   }
 
   /**

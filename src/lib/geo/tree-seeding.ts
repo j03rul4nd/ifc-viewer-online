@@ -441,7 +441,10 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
   }
 
   const rows = region.cover === 'orchard'
-  const axis = rows ? principalAxis(ring) : { cos: 1, sin: 0 }
+  // Woods (T-365): the lattice is turned by a per-region angle, so its residual
+  // order never lines up with the contour lines a hillside is viewed along.
+  const turn = variate(region.id, 31) * Math.PI
+  const axis = rows ? principalAxis(ring) : { cos: Math.cos(turn), sin: Math.sin(turn) }
   // Rows: 8 % of the spacing is enough to stop the trees looking stamped, and
   // little enough that the lines still read from the air. Scatter: 42 % is as
   // far as a point can move inside its own cell without crossing into the next.
@@ -474,8 +477,23 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
       // into world metres — so rows follow the field rather than the compass.
       const lx = ix * spacing + jx
       const ly = iy * spacing + jy
-      const x = cx + lx * axis.cos - ly * axis.sin
-      const y = cy + lx * axis.sin + ly * axis.cos
+      let x = cx + lx * axis.cos - ly * axis.sin
+      let y = cy + lx * axis.sin + ly * axis.cos
+      // Clumps (T-365): pull each tree two-fifths of the way towards the heart of
+      // its stand. Even a full-cell jitter leaves trees evenly spaced, and evenly
+      // spaced crowns on a slope seen edge-on line up into rows; clumped ones
+      // read as copses. Each stand is also one age cohort (`cohort`, below).
+      let cohort = 1
+      if (!rows) {
+        const c = spacing * 3.2
+        const kx = Math.floor(x / c), ky = Math.floor(y / c)
+        const key = `${kx},${ky}`
+        const hx = (kx + 0.2 + variate(key, 33) * 0.6) * c
+        const hy = (ky + 0.2 + variate(key, 34) * 0.6) * c
+        x += (hx - x) * 0.42
+        y += (hy - y) * 0.42
+        cohort = 0.78 + variate(key, 35) * 0.44
+      }
 
       if (x < minX || x > maxX || y < minY || y > maxY) continue
       if (!inside(x, y, ring)) continue
@@ -502,7 +520,7 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
         id,
         x,
         y,
-        heightM: size.heightM * shrink * (0.72 + variate(id, 13) * 0.56) * (0.86 + 0.28 * glade),
+        heightM: size.heightM * shrink * cohort * (0.72 + variate(id, 13) * 0.56) * (0.86 + 0.28 * glade),
         radiusM: size.radiusM * shrink * (0.78 + variate(id, 14) * 0.44),
         shape: region.shape,
         edge,
