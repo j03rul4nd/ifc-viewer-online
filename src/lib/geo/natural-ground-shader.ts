@@ -261,6 +261,26 @@ if ( uNatureOn > 0.5 ) {
 		float wrap = clamp( dot( nn, uNatureSun ) * 0.55 + 0.45, 0.0, 1.0 );
 		vec3 tone = mix( mix( vec3( 1.0 ), uNatureCool, 0.3 ), mix( vec3( 1.0 ), uNatureKey, 0.5 ), smoothstep( 0.2, 0.8, wrap ) );
 		c *= tone * mix( 0.80, 1.10, wrap );
+		// Painted mountains (T-368): steep faces read as rock, not stretched
+		// grass. Warm stone with soft horizontal strata, cooler where shaded;
+		// a scree skirt blends in from ~35 degrees, bare rock past ~50.
+		float steep = smoothstep( 0.78, 0.6, nn.y ) * 0.85;
+		if ( steep > 0.0 ) {
+			float strata = natNoise( vec2( vNatW.y / 3.5, natNoise( vNatureM / 40.0 ) * 3.0 ) );
+			float grain = natNoise( vNatureM / 4.0 + 7.7 );
+			vec3 rock = mix( vec3( 0.50, 0.46, 0.40 ), vec3( 0.72, 0.67, 0.58 ), strata * 0.7 + grain * 0.3 );
+			rock *= mix( uNatureCool * 0.78, uNatureKey * 1.12, smoothstep( 0.15, 0.85, wrap ) );
+			// Grass keeps clinging to ledges: patchy, not a hard cut.
+			float ledge = smoothstep( 0.55, 0.8, natNoise( vNatureM / 12.0 + 3.3 ) ) * ( 1.0 - steep );
+			c = mix( c, rock, steep * ( 1.0 - ledge ) * ( 1.0 - 0.6 * isWood ) );
+		}
+		// Aerial perspective: far ridges recede into a blue, lighter, less
+		// saturated haze, so the valley stacks in layers of depth.
+		float dist = distance( vNatW, cameraPosition );
+		float air = ( 1.0 - exp( -max( dist - 350.0, 0.0 ) / 4200.0 ) ) * 0.6;
+		float gl = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+		c = mix( c, mix( vec3( gl ), c, 0.4 ), air );
+		c = mix( c, vec3( 0.24, 0.36, 0.62 ), air * 0.8 );
 	}
 	diffuseColor.rgb = c;
 	diffuseColor.a = max( diffuseColor.a, isBg );
