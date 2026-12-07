@@ -1233,6 +1233,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   /** Garden rings around the model, innermost first: [metres, share of trees kept]. */
   const TREE_GARDEN_RINGS_M: ReadonlyArray<readonly [number, number]> = [[22, 0], [34, 0.3], [46, 0.55], [58, 0.8]]
+  /** The model's plan plus 1.5 m: ground nothing may grow on (T-367). */
+  function modelFootprint(): ((nx: number, ny: number) => boolean) | null {
+    if (!placement) return null
+    const polys = modelPlanPolygons()
+    if (polys.length === 0) return null
+    const grown = polys.map((poly) => expandPolygon(poly, 1.5 * metresToNormalized(placement!.lat)))
+    return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+  }
   function modelExclusion(forTrees = false): ((nx: number, ny: number) => boolean) | null {
     // Trees never grow through the model, whether or not the context around
     // it is suppressed (T-364): a wood planted across the house is always wrong.
@@ -3124,7 +3132,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
 
       case 'tree': {
-        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: modelExclusion(true) ?? s.exclusion }, { alive })
+        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: modelExclusion(true) ?? s.exclusion, footprintAt: modelFootprint() }, { alive })
         if (built === undefined) return undefined
         seededTreePoints = built?.seeded ?? []
         return { objects: built ? [built.object] : [] }
@@ -3415,8 +3423,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const role = SHADOW_ROLES[kind]
     object.traverse((o) => {
       if (!(o as THREE.Mesh).isMesh) return
-      o.castShadow = role.cast
-      o.receiveShadow = role.receive
+      // Decals (contact shadows) neither cast nor take the sun's shadow.
+      const decal = !!o.userData.noShadow
+      o.castShadow = role.cast && !decal
+      o.receiveShadow = role.receive && !decal
     })
     geoRoot!.add(object)
     const list = layerObjects.get(kind)

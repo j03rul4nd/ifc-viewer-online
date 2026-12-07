@@ -707,3 +707,22 @@ export function clumpTone(xM: number, yM: number): [number, number, number] {
   const warm = (variate(key, 73) - 0.5) * 0.16
   return [v * (1 + warm), v, v * (1 - warm * 1.4)]
 }
+
+/**
+ * Biodiversity you can see (T-367): a living hillside is not one green. Most
+ * trees swing between yellow-green and blue-green; a few broadleaves turn gold
+ * or rust, a few flower white or pink. Returns the tint to use, given the
+ * species tint already computed. Deterministic per id; conifers only swing.
+ */
+export function lushAccent(id: string, shape: TreeShape, tint: [number, number, number]): [number, number, number] {
+  const swing = variate(id, 74) - 0.5
+  let [r, g, b] = [tint[0] * (1 + swing * 0.5), tint[1] * (1 + Math.abs(swing) * 0.15), tint[2] * (1 - swing * 0.7)]
+  if (shape === 'broadleaf') {
+    const roll = variate(id, 75)
+    if (roll < 0.035) [r, g, b] = [0.62, 0.46, 0.12]        // gold
+    else if (roll < 0.055) [r, g, b] = [0.58, 0.26, 0.12]   // rust
+    else if (roll < 0.075) [r, g, b] = [0.80, 0.62, 0.66]   // pink bloom
+    else if (roll < 0.09) [r, g, b] = [0.78, 0.80, 0.72]    // white bloom
+  }
+  return [Math.min(1, r), Math.min(1, g), Math.min(1, b)]
+}
