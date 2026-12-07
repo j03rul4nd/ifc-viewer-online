@@ -1089,6 +1089,8 @@ export default function App() {
   // `?compare` opens revision compare straight away (deep link, 05-ux §10.2).
   const [showCompareModal, setShowCompareModal] = useState(() => new URLSearchParams(window.location.search).has('compare'))
   // The first opening by link reads `?compare=demo&tour=revision`; later ones are the app's own button.
+  // Opened from the version banner on the user's own loaded models: never offer to unload them on close.
+  const [compareFromBanner, setCompareFromBanner] = useState(false)
   const [compareEntry, setCompareEntry] = useState<'ui' | 'link'>(() => (new URLSearchParams(window.location.search).has('compare') ? 'link' : 'ui'))
   // "Compare against a saved federation" → element level: old files are already side A.
   useEffect(() => useFederationOpenStore.subscribe((s, prev) => {
@@ -6100,13 +6102,13 @@ export default function App() {
       <VersionBanner
         surface={{ ...versionOfferSurface, modalOpen: showCompareModal }}
         enabled={rcFlag}
-        onOpenCompare={() => { setCompareEntry('ui'); setShowCompareModal(true) }}
+        onOpenCompare={() => { setCompareEntry('ui'); setCompareFromBanner(true); setShowCompareModal(true) }}
       />
 
       {/* ── Version comparison (sets of IFCs, IDS across versions, BCF sync) ── */}
       {showCompareModal && (
         <React.Suspense fallback={null}>
-          <CompareModal onClose={() => { setShowCompareModal(false); setCompareEntry('ui') }} viewerApiRef={viewerApiRef} entry={compareEntry} revisionEnabled={rcFlag} onRemoveModels={async (ids) => { for (const id of ids) await handleRemoveModel(id) }} />
+          <CompareModal onClose={() => { setShowCompareModal(false); setCompareEntry('ui'); setCompareFromBanner(false) }} viewerApiRef={viewerApiRef} entry={compareEntry} revisionEnabled={rcFlag} onRemoveModels={compareFromBanner ? undefined : async (ids) => { for (const id of ids) await handleRemoveModel(id) }} />
         </React.Suspense>
       )}
 
