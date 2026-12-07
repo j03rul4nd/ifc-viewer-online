@@ -551,5 +551,20 @@
     "offer": "Conserva aquest historial a tots els teus dispositius. Gratis.",
     "offerCta": "Inicia sessió",
     "offerDismiss": "Ara no"
+  },
+  "autoFix": {
+    "headline_one": "Aquest model té {{count}} problema pel qual te'l podrien retornar",
+    "headline_other": "Aquest model té {{count}} problemes pels quals te'l podrien retornar",
+    "fixHere": "Arregla'ls aquí gratis, un a un",
+    "fixAll": "Arreglar-ho tot + certificat a punt per enviar",
+    "packTitle": "El pack «arreglar-ho tot»",
+    "packBody": "Un IFC corregit, un certificat PDF amb el teu logo i un enllaç verificable que el teu client pot obrir. Obre el gener de 2027.",
+    "anchor": "El mateix a Solibri: des de 1.428 €/any",
+    "reserve": "Avisa'm / reservar el meu pack",
+    "emailPlaceholder": "tu@empresa.com",
+    "consent": "Accepto rebre un correu quan obri el pack. Em puc donar de baixa quan vulgui.",
+    "done": "Fet. T'escriurem quan obri.",
+    "error": "No s'ha pogut desar. Torna-ho a provar.",
+    "dismiss": "Amagar"
   }
 }

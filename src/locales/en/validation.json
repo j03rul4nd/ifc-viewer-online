@@ -551,5 +551,20 @@
     "offer": "Keep this history on all your devices. Free.",
     "offerCta": "Sign in",
     "offerDismiss": "Not now"
+  },
+  "autoFix": {
+    "headline_one": "This model has {{count}} problem they could send it back for",
+    "headline_other": "This model has {{count}} problems they could send it back for",
+    "fixHere": "Fix them here for free, one by one",
+    "fixAll": "Fix everything + certificate ready to send",
+    "packTitle": "The fix-everything pack",
+    "packBody": "A corrected IFC, a PDF certificate with your logo and a verifiable link your client can open. Opens in January 2027.",
+    "anchor": "The same in Solibri: from €1,428/year",
+    "reserve": "Notify me / reserve my pack",
+    "emailPlaceholder": "you@company.com",
+    "consent": "I agree to receive an email when the pack opens. I can unsubscribe at any time.",
+    "done": "Done. We will email you when it opens.",
+    "error": "Could not save it. Try again.",
+    "dismiss": "Hide"
   }
 }

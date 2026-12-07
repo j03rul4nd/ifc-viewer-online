@@ -551,5 +551,20 @@
     "offer": "Mantenha este histórico em todos os seus dispositivos. Grátis.",
     "offerCta": "Iniciar sessão",
     "offerDismiss": "Agora não"
+  },
+  "autoFix": {
+    "headline_one": "Este modelo tem {{count}} problema pelo qual o podem devolver",
+    "headline_other": "Este modelo tem {{count}} problemas pelos quais o podem devolver",
+    "fixHere": "Corrija-os aqui grátis, um a um",
+    "fixAll": "Corrigir tudo + certificado pronto a enviar",
+    "packTitle": "O pack «corrigir tudo»",
+    "packBody": "Um IFC corrigido, um certificado PDF com o seu logótipo e um link verificável que o seu cliente pode abrir. Abre em janeiro de 2027.",
+    "anchor": "O mesmo no Solibri: desde 1.428 €/ano",
+    "reserve": "Avise-me / reservar o meu pack",
+    "emailPlaceholder": "voce@empresa.com",
+    "consent": "Aceito receber um email quando o pack abrir. Posso cancelar a qualquer momento.",
+    "done": "Feito. Escreveremos quando abrir.",
+    "error": "Não foi possível guardar. Tente novamente.",
+    "dismiss": "Ocultar"
   }
 }
