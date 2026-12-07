@@ -416,3 +416,7 @@ If this project saved you time, a ⭐ helps other BIM people find it.
 *Built with [@thatopen/components](https://github.com/ThatOpen/engine_components), [web-ifc](https://github.com/ThatOpen/engine_web-ifc) and [Three.js](https://threejs.org/).*
 
 </div>
+
+## Weekly PQL review
+
+Every Monday run `node scripts/pql-report.mjs --days 30` (needs `POSTHOG_PERSONAL_API_KEY` with query read scope and `POSTHOG_PROJECT_ID`, EU PostHog). It prints markdown with sessions per campaign ref (from `$session_entry_url`) and the PQL table (threshold 60, `edu` flagged apart). Paste the result into `.orchestra/USERS.md` and follow up personally with every new PQL.
