@@ -550,5 +550,20 @@
     "offer": "在所有设备上保留此历史记录。免费。",
     "offerCta": "登录",
     "offerDismiss": "以后再说"
+  },
+  "autoFix": {
+    "headline_one": "此模型有 {{count}} 个可能导致被退回的问题",
+    "headline_other": "此模型有 {{count}} 个可能导致被退回的问题",
+    "fixHere": "在此免费逐个修复",
+    "fixAll": "全部修复 + 可直接发送的证书",
+    "packTitle": "“全部修复”套餐",
+    "packBody": "修正后的 IFC、带有您徽标的 PDF 证书，以及客户可打开的可验证链接。2027 年 1 月开放。",
+    "anchor": "Solibri 中同等功能：每年 1,428 € 起",
+    "reserve": "通知我 / 预订我的套餐",
+    "emailPlaceholder": "you@company.com",
+    "consent": "我同意在套餐开放时接收一封邮件。可随时退订。",
+    "done": "已完成。开放时我们会发邮件给您。",
+    "error": "无法保存，请重试。",
+    "dismiss": "隐藏"
   }
 }

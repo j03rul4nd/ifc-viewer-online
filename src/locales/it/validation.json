@@ -551,5 +551,20 @@
     "offer": "Conserva questa cronologia su tutti i tuoi dispositivi. Gratis.",
     "offerCta": "Accedi",
     "offerDismiss": "Non ora"
+  },
+  "autoFix": {
+    "headline_one": "Questo modello ha {{count}} problema per cui potrebbero restituirtelo",
+    "headline_other": "Questo modello ha {{count}} problemi per cui potrebbero restituirtelo",
+    "fixHere": "Correggili qui gratis, uno alla volta",
+    "fixAll": "Correggi tutto + certificato pronto da inviare",
+    "packTitle": "Il pack «correggi tutto»",
+    "packBody": "Un IFC corretto, un certificato PDF con il tuo logo e un link verificabile che il tuo cliente può aprire. Apre a gennaio 2027.",
+    "anchor": "Lo stesso in Solibri: da 1.428 €/anno",
+    "reserve": "Avvisami / prenota il mio pack",
+    "emailPlaceholder": "tu@azienda.it",
+    "consent": "Accetto di ricevere un'email quando il pack apre. Posso annullare l'iscrizione in qualsiasi momento.",
+    "done": "Fatto. Ti scriveremo all'apertura.",
+    "error": "Impossibile salvare. Riprova.",
+    "dismiss": "Nascondi"
   }
 }

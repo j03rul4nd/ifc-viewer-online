@@ -551,5 +551,20 @@
     "offer": "Diesen Verlauf auf allen Geräten behalten. Kostenlos.",
     "offerCta": "Anmelden",
     "offerDismiss": "Nicht jetzt"
+  },
+  "autoFix": {
+    "headline_one": "Dieses Modell hat {{count}} Problem, wegen dem es zurückgeschickt werden könnte",
+    "headline_other": "Dieses Modell hat {{count}} Probleme, wegen denen es zurückgeschickt werden könnte",
+    "fixHere": "Hier kostenlos beheben, eins nach dem anderen",
+    "fixAll": "Alles beheben + versandfertiges Zertifikat",
+    "packTitle": "Das Alles-beheben-Paket",
+    "packBody": "Ein korrigiertes IFC, ein PDF-Zertifikat mit Ihrem Logo und ein überprüfbarer Link für Ihren Auftraggeber. Startet im Januar 2027.",
+    "anchor": "Dasselbe in Solibri: ab 1.428 €/Jahr",
+    "reserve": "Benachrichtigen / mein Paket reservieren",
+    "emailPlaceholder": "sie@firma.de",
+    "consent": "Ich möchte eine E-Mail erhalten, wenn das Paket startet. Abmeldung jederzeit möglich.",
+    "done": "Erledigt. Wir schreiben Ihnen zum Start.",
+    "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "dismiss": "Ausblenden"
   }
 }

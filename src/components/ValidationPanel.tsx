@@ -83,6 +83,7 @@ import { FloodValidationSlot } from '../features/flood/ui/FloodValidationSlot'
 import { DRAWER_DEFAULT_RATIO, DRAWER_MIN_PX, DRAWER_RATIO_MAX, drawerHeightCss } from '../lib/ui/lane'
 import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
 import { DrawerResizeGrip } from './DrawerResizeGrip'
+import { AutoFixOffer } from './honey/AutoFixOffer'
 
 // ── Profile i18n ────────────────────────────────────────────────────────────
 // Built-in profiles (basic/quality/coordination/iso19650/lod300) resolve their
@@ -2973,6 +2974,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           below the profile row, coverage strip and banners: on a laptop it was
           off-screen and 2.4% of validated sessions clicked it. It stays FIRST in
           the scroll, so it is still the first thing seen when the panel opens. */}
+      {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
+        <AutoFixOffer issues={issues} contributions={contributions} language={i18n.language} onJumpToRule={handleJumpToRule} />
+      )}
       {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
         <ExecutiveSummary
           score={result.qualityScore ?? 0}
