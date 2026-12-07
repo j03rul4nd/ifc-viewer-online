@@ -27,7 +27,9 @@
     "redirecting": "Redirigint…"
   },
   "billing": {
-    "notYet": "Els pagaments encara no estan activats — Pro arribarà molt aviat."
+    "notYet": "Els pagaments encara no estan activats — Pro arribarà molt aviat.",
+    "waitlistJoined": "Ets a la llista de Pro, t’avisarem al llançament.",
+    "waitlistFailed": "No t’hem pogut apuntar a la llista de Pro. Torna-ho a provar més tard."
   },
   "reserve": {
     "title": "Reserva Pro a preu de llançament",

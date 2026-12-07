@@ -36,7 +36,7 @@ import { pricingPath } from '../../lib/pricing/pricing-paths'
 import { trackCheckoutStarted, trackDashboardCta } from '../../lib/analytics'
 import { toast } from '../../stores/toastStore'
 import { pageState, type DashboardState } from './dashboard-state'
-import { isBillingEnabled, isBillingOffCode } from '../../lib/cloud/pro-reserve'
+import { isBillingEnabled, isBillingOffCode, handleBillingOffCheckout } from '../../lib/cloud/pro-reserve'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from '../account/ProReserve'
 
 interface DashboardViewProps {
@@ -184,7 +184,13 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
     setBusy('checkout'); trackCheckoutStarted({ interval: 'year' })
     const r = await createCheckout(token, 'year'); setBusy(null)
     if (r.ok) window.location.href = r.value.url
-    else if (isBillingOffCode(r.error.code)) toWaitlist()
+    else if (isBillingOffCode(r.error.code)) {
+      toWaitlist()
+      // Payments not open: the Clerk email joins the Pro waitlist (T-370).
+      setBusy('checkout')
+      await handleBillingOffCheckout(email, (i18n.language || 'en').slice(0, 2), { toast, t })
+      setBusy(null)
+    }
     else toast(t('errors.generic'), 'error')
   }
   const handlePortal = async () => {

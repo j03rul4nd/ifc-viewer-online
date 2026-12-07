@@ -27,7 +27,9 @@
     "redirecting": "正在跳转…"
   },
   "billing": {
-    "notYet": "支付功能尚未开通 — Pro 即将推出。"
+    "notYet": "支付功能尚未开通 — Pro 即将推出。",
+    "waitlistJoined": "您已加入 Pro 名单，发布时我们会通知您。",
+    "waitlistFailed": "无法将您加入 Pro 名单，请稍后再试。"
   },
   "reserve": {
     "title": "以首发价预订 Pro",

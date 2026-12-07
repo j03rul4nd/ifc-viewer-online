@@ -27,7 +27,9 @@
     "redirecting": "Weiterleitung…"
   },
   "billing": {
-    "notYet": "Zahlungen sind noch nicht aktiviert — Pro kommt bald."
+    "notYet": "Zahlungen sind noch nicht aktiviert — Pro kommt bald.",
+    "waitlistJoined": "Du stehst auf der Pro-Liste – wir melden uns zum Start.",
+    "waitlistFailed": "Wir konnten dich nicht auf die Pro-Liste setzen. Bitte versuche es später erneut."
   },
   "reserve": {
     "title": "Pro zum Einführungspreis reservieren",

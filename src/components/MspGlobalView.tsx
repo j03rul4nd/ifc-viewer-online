@@ -10,14 +10,13 @@
 // by the embed's own postMessage events, so every tick is something that really
 // happened in the frame — which is also the integration story we tell.
 //
-// Contacts go to the Worker (POST /api/lead → KV). The page only says "sent"
-// after a 200; any other answer is shown as an error.
+// Contact is a plain mailto link.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { PilotIdeas, INTENTS, type Intent } from './msp/EventPanels'
 import { FeatureSheet, FEATURES, type FeatureId } from './msp/FeatureSheet'
 import {
-  trackEventPageViewed, trackEventDemoOpened, trackEventDemoInteraction, trackEventContactSent, trackLeadSubmitted,
+  trackEventPageViewed, trackEventDemoOpened, trackEventDemoInteraction,
   type EventEntry,
 } from '../lib/analytics'
 
@@ -255,118 +254,15 @@ function Demo({ entry, profile, onTalk, suspended }: { entry: EventEntry; profil
 }
 
 // ── Contact ───────────────────────────────────────────────────────────────────
+// Plain mailto: the old form posted to /api/lead, which has no route in production.
 
-type SendState = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'error'; msg: string }
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-function Contact({ entry, profile, feature }: { entry: EventEntry; profile: Profile | null; feature: FeatureId | null }) {
-  const startedAt = useRef(Date.now())
-  const [send, setSend] = useState<SendState>({ kind: 'idle' })
-  const [fieldError, setFieldError] = useState<string | null>(null)
-  const [intent, setIntent] = useState<Intent | null>(null)
-
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    if (send.kind === 'sending') return
-    const fd = new FormData(e.currentTarget)
-    const val = (k: string) => String(fd.get(k) ?? '').trim()
-    const name = val('name'), email = val('email'), company = val('company'), message = val('message')
-    if (name.length < 2) return setFieldError('Please add your name.')
-    if (!EMAIL_RE.test(email)) return setFieldError('That email address does not look right.')
-    if (message.length < 3) return setFieldError('Tell me briefly what you want to solve.')
-    setFieldError(null)
-    setSend({ kind: 'sending' })
-    try {
-      const res = await fetch('/api/lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name, email, company, message,
-          website: val('website'),
-          elapsed_ms: Date.now() - startedAt.current,
-          event: EVENT_ID, entry, profile: profile ?? '', intent: intent ?? '', feature: feature ?? '',
-        }),
-      })
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null
-      if (res.ok && data?.ok) {
-        setSend({ kind: 'sent' })
-        trackEventContactSent({ event: EVENT_ID, entry, profile: profile ?? 'none', feature: feature ?? 'none' })
-        trackLeadSubmitted({ surface: 'msp_global', source: entry, role: profile ?? 'none', feature: feature ?? 'none' })
-      } else {
-        setSend({ kind: 'error', msg: data?.error ?? 'Something went wrong on my side. Please try again, or find me on LinkedIn.' })
-      }
-    } catch {
-      setSend({ kind: 'error', msg: 'No connection. Your message was not sent. Try again in a moment.' })
-    }
-  }
-
-  if (send.kind === 'sent') {
-    return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6" role="status">
-        <p className="text-[18px] font-semibold text-[var(--text)]">Thanks. I'll write to you this week.</p>
-      </div>
-    )
-  }
-
-  const input = 'mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2.5 text-[16px] text-[var(--text)] placeholder:text-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none'
-  const label = 'block text-[14px] font-medium text-[var(--text)]'
-
+function Contact() {
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-      <fieldset>
-        <legend className={label}>I'm interested in</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {(Object.keys(INTENTS) as Intent[]).map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={intent === k}
-              onClick={() => setIntent(intent === k ? null : k)}
-              className={`rounded-full border px-3.5 py-2 text-[14px] ${
-                intent === k ? 'border-[var(--accent)] bg-[var(--accent)] text-white' : 'border-[var(--border-strong)] text-[var(--text)] hover:bg-[var(--bg)]'
-              }`}
-            >
-              {INTENTS[k]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={label}>Name
-          <input name="name" autoComplete="name" required maxLength={120} className={input} />
-        </label>
-        <label className={label}>Email
-          <input name="email" type="email" inputMode="email" autoComplete="email" required maxLength={254} className={input} />
-        </label>
-      </div>
-      <label className={label}>Company <span className="font-normal text-[var(--text-faint)]">(optional)</span>
-        <input name="company" autoComplete="organization" maxLength={160} className={input} />
-      </label>
-      <label className={label}>What would you use it for?
-        <textarea name="message" required rows={2} maxLength={1000} className={input} placeholder={feature ? `e.g. ${FEATURES[feature].title} for our clients` : profile ? PROFILES[profile].hint : 'One line is enough'} />
-      </label>
-      {/* Honeypot: hidden from people and screen readers; bots fill it. */}
-      <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
-        <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
-      </div>
-      {(fieldError || send.kind === 'error') && (
-        <p role="alert" className="text-[14px] text-[var(--danger)]">{fieldError ?? (send.kind === 'error' ? send.msg : '')}</p>
-      )}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[13px] leading-snug text-[var(--text-faint)]">
-          Only used to reply. No newsletter.{' '}
-          <a href={LINKS.privacy} className="underline hover:text-[var(--text-dim)]">Privacy policy</a>
-        </p>
-        <button
-          type="submit"
-          disabled={send.kind === 'sending'}
-          className="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-[15px] font-semibold text-white hover:brightness-110 disabled:opacity-60"
-        >
-          {send.kind === 'sending' ? 'Sending…' : 'Send'}
-        </button>
-      </div>
-    </form>
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <a href="mailto:hola@ifcvieweronline.eu?subject=MSP%20GLOBAL" className="inline-block rounded-lg bg-[var(--accent)] px-4 py-2 text-[15px] font-semibold text-white hover:brightness-110">
+        Write to hola@ifcvieweronline.eu
+      </a>
+    </div>
   )
 }
 
@@ -693,7 +589,7 @@ export default function MspGlobalView() {
             </ul>
           </div>
           <div className="mt-6 md:mt-8 lg:mt-0">
-            <Contact entry={entry} profile={profile} feature={interest} />
+            <Contact />
           </div>
         </section>
       </div>

@@ -28,7 +28,7 @@ import { toast } from '../../stores/toastStore'
 import { authAppearance } from './authAppearance'
 import { useTheme } from '../../theme'
 import { SheetGrip } from '../mobile/SheetGrip'
-import { isBillingEnabled, isBillingOffCode } from '../../lib/cloud/pro-reserve'
+import { isBillingEnabled, isBillingOffCode, handleBillingOffCheckout } from '../../lib/cloud/pro-reserve'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from './ProReserve'
 
 interface AccountModalProps {
@@ -54,7 +54,7 @@ type BrandingState =
 const LOGO_MIME = /^image\/(png|jpeg|webp)$/
 
 export default function AccountModal({ onClose }: AccountModalProps) {
-  const { t } = useTranslation('pro')
+  const { t, i18n } = useTranslation('pro')
   // Clerk widgets need concrete colours: follow the resolved theme.
   const light = useTheme().resolvedTheme === 'light'
   const status = useCloudAccountStore((s) => s.status)
@@ -213,6 +213,10 @@ export default function AccountModal({ onClose }: AccountModalProps) {
       window.location.href = r.value.url // full-page redirect to Stripe — never embedded
     } else if (isBillingOffCode(r.error.code)) {
       setBillingOff(true)
+      // Payments not open: the Clerk email joins the Pro waitlist (T-370).
+      setBusy('checkout')
+      await handleBillingOffCheckout(email, (i18n.language || 'en').slice(0, 2), { toast, t })
+      setBusy(null)
     } else {
       toast(t('errors.generic'), 'error')
     }
