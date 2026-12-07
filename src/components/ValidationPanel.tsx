@@ -2975,7 +2975,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           off-screen and 2.4% of validated sessions clicked it. It stays FIRST in
           the scroll, so it is still the first thing seen when the panel opens. */}
       {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
-        <AutoFixOffer issues={issues} contributions={contributions} language={i18n.language} onJumpToRule={handleJumpToRule} />
+        <AutoFixOffer issues={issues} contributions={contributions} language={i18n.language} onJumpToRule={handleJumpToRule} score={displayScore} />
       )}
       {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
         <ExecutiveSummary

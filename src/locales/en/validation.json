@@ -555,6 +555,8 @@
   "autoFix": {
     "headline_one": "This model has {{count}} problem they could send it back for",
     "headline_other": "This model has {{count}} problems they could send it back for",
+    "headlineCalm_one": "Good model — but {{count}} error could still get it sent back",
+    "headlineCalm_other": "Good model — but {{count}} errors could still get it sent back",
     "fixHere": "Fix them here for free, one by one",
     "fixAll": "Fix everything + certificate ready to send",
     "packTitle": "The fix-everything pack",

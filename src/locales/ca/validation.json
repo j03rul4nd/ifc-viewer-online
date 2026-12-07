@@ -555,6 +555,8 @@
   "autoFix": {
     "headline_one": "Aquest model té {{count}} problema pel qual te'l podrien retornar",
     "headline_other": "Aquest model té {{count}} problemes pels quals te'l podrien retornar",
+    "headlineCalm_one": "Bon model, però {{count}} error encara podria fer que te’l retornin",
+    "headlineCalm_other": "Bon model, però {{count}} errors encara podrien fer que te’l retornin",
     "fixHere": "Arregla'ls aquí gratis, un a un",
     "fixAll": "Arreglar-ho tot + certificat a punt per enviar",
     "packTitle": "El pack «arreglar-ho tot»",

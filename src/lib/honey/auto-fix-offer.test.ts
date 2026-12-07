@@ -1,5 +1,18 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { selectBlockingTop, autoFixOfferVisible, looksLikeEmail } from './auto-fix-offer'
+import { selectBlockingTop, autoFixOfferVisible, looksLikeEmail, autoFixTone } from './auto-fix-offer'
+
+describe('autoFixTone', () => {
+  it('is calm for good scores (≥85) and alarm below or unknown', () => {
+    expect(autoFixTone(88)).toBe('calm')
+    expect(autoFixTone(85)).toBe('calm')
+    expect(autoFixTone(100)).toBe('calm')
+    expect(autoFixTone(84.9)).toBe('alarm')
+    expect(autoFixTone(40)).toBe('alarm')
+    expect(autoFixTone(null)).toBe('alarm')
+    expect(autoFixTone(undefined)).toBe('alarm')
+    expect(autoFixTone(Number.NaN)).toBe('alarm')
+  })
+})
 import { noteOfferDismissed } from './offer-gate'
 
 const iss = (ruleId: string, severity: string, n = 1) => Array.from({ length: n }, () => ({ ruleId, severity }))

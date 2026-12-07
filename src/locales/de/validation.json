@@ -555,6 +555,8 @@
   "autoFix": {
     "headline_one": "Dieses Modell hat {{count}} Problem, wegen dem es zurückgeschickt werden könnte",
     "headline_other": "Dieses Modell hat {{count}} Probleme, wegen denen es zurückgeschickt werden könnte",
+    "headlineCalm_one": "Gutes Modell – aber {{count}} Fehler könnte es noch zurückschicken lassen",
+    "headlineCalm_other": "Gutes Modell – aber {{count}} Fehler könnten es noch zurückschicken lassen",
     "fixHere": "Hier kostenlos beheben, eins nach dem anderen",
     "fixAll": "Alles beheben + versandfertiges Zertifikat",
     "packTitle": "Das Alles-beheben-Paket",

@@ -48,3 +48,13 @@ export function autoFixOfferVisible(surfaceOk: boolean, blockingTotal: number): 
 export function looksLikeEmail(v: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
 }
+
+/** Health Score at or above which the model reads as good: calm (amber) headline, not red. */
+export const CALM_TONE_MIN_SCORE = 85
+
+export type OfferTone = 'calm' | 'alarm'
+
+/** Headline tone scales with severity, so "Excellent 88" never sits next to a red loss headline. */
+export function autoFixTone(score: number | null | undefined): OfferTone {
+  return typeof score === 'number' && Number.isFinite(score) && score >= CALM_TONE_MIN_SCORE ? 'calm' : 'alarm'
+}

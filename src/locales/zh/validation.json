@@ -554,6 +554,8 @@
   "autoFix": {
     "headline_one": "此模型有 {{count}} 个可能导致被退回的问题",
     "headline_other": "此模型有 {{count}} 个可能导致被退回的问题",
+    "headlineCalm_one": "模型不错，但仍有 {{count}} 个错误可能导致被退回",
+    "headlineCalm_other": "模型不错，但仍有 {{count}} 个错误可能导致被退回",
     "fixHere": "在此免费逐个修复",
     "fixAll": "全部修复 + 可直接发送的证书",
     "packTitle": "“全部修复”套餐",

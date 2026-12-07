@@ -75,7 +75,7 @@ export function guidOverlap(base: readonly string[] | undefined, head: readonly 
 export function matchPair(base: VersionCandidate, head: VersionCandidate): VersionMatch | null {
   if (base.id === head.id) return null
   const overlap = guidOverlap(base.guids, head.guids)
-  const project = (base.projectName?.trim() || head.projectName?.trim() || prettyStem(head.fileName))
+  const project = bannerProjectName(base, head)
   const out = (reason: VersionMatchReason): VersionMatch => ({ baseId: base.id, headId: head.id, reason, project, overlap })
   if (overlap !== null && overlap >= GUID_OVERLAP_MIN) return out('guids')
   const vetoed = overlap !== null && overlap < GUID_UNRELATED_MAX
@@ -102,8 +102,21 @@ function fileNamesDiffer(a: string, b: string): boolean {
   return a.trim().toLowerCase() !== b.trim().toLowerCase()
 }
 
-function prettyStem(fileName: string): string {
-  return fileName.replace(/^.*[\\/]/, '').replace(/\.(ifc|ifczip|ifcxml|frag)$/i, '')
+/** Filename stem with version tokens stripped, original casing kept ("Duplex_v2.ifc" → "Duplex"). */
+export function prettyStem(fileName: string): string {
+  let s = fileName.replace(/^.*[\\/]/, '').replace(/\.(ifc|ifczip|ifcxml|frag)$/i, '')
+  s = s.replace(/[_.]+/g, ' ')
+  for (const re of VERSION_TOKENS) s = s.replace(re, ' ')
+  return s.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ')
+}
+
+/**
+ * What to call the project in the banner: a meaningful IfcProject.Name, else the
+ * version-stripped filename stem (loaded model first). Never the new file's raw name.
+ */
+export function bannerProjectName(base: VersionCandidate, head: VersionCandidate): string {
+  for (const c of [base, head]) if (normalizeProjectName(c.projectName)) return c.projectName!.trim()
+  return prettyStem(base.fileName) || prettyStem(head.fileName) || base.fileName.replace(/^.*[\\/]/, '')
 }
 
 /** GlobalIds from a spatial tree, depth-first, capped. */
