@@ -41,9 +41,9 @@ export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
   // The steel-hall demo: validation run, first duplicate-name issue framed (`look` none, 820x594 css at 2x).
   validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 1159, webp: [800, 1600] },
   // Wukang Mansion (owner-supplied LOD300 IFC, georeferenced) on the OSM city, an F7 wall selected (872x684 css at 2x).
-  properties: { file: 'wukang-mansion-ifc-wall-properties-on-3d-city-map', width: 1600, height: 1255, webp: [800, 1600] },
+  properties: { file: 'wukang-mansion-ifc-wall-properties-on-3d-city-map', width: 1600, height: 1224, webp: [800, 1600] },
   // The three Shanghai demo models with the Map panel open (920x680 css at 2x, map labels hidden).
-  aerial: { file: 'shanghai-ifc-models-georeferenced-on-3d-city-map-panel', width: 1600, height: 880, webp: [800, 1600] },
+  aerial: { file: 'shanghai-ifc-models-georeferenced-on-3d-city-map-panel', width: 1600, height: 951, webp: [800, 1600] },
   // A frame of the delivery-control demo video (scripts/video/record-offer-demos.mjs).
   ids: { file: 'ifc-ids-check-failing-requirements-in-3d', width: 1280, height: 720, webp: [800, 1280] },
   // The review queue of the delivery-control preview, with sample data.

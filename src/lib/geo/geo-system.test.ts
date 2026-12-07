@@ -63,6 +63,7 @@ interface FakePatch {
   setStyle: ReturnType<typeof vi.fn>
   setExaggeration: ReturnType<typeof vi.fn>
   setLook: ReturnType<typeof vi.fn>
+  setPavement: ReturnType<typeof vi.fn>
   setDetailView: ReturnType<typeof vi.fn>
   dispose: ReturnType<typeof vi.fn>
 }
@@ -205,6 +206,7 @@ beforeEach(() => {
       setExaggeration: vi.fn(),
       setLook: vi.fn(),
       setDetailView: vi.fn(),
+      setPavement: vi.fn(),
       dispose: vi.fn(),
     }
     terrainMock.patches.push(patch)

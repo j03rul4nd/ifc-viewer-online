@@ -94,6 +94,7 @@ import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
+import { setNatureLight } from './natural-ground-shader'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
   budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
@@ -1229,13 +1230,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * polygon would come up straight through the model, which is the very artefact
    * suppression exists to prevent, arriving by a new route.
    */
-  function modelExclusion(): ((nx: number, ny: number) => boolean) | null {
-    if (!suppressContext) return null
+  function modelExclusion(forTrees = false): ((nx: number, ny: number) => boolean) | null {
+    // Trees never grow through the model, whether or not the context around
+    // it is suppressed (T-364): a wood planted across the house is always wrong.
+    if (!suppressContext && !forTrees) return null
+    if (!placement) return null
     const polys = modelPlanPolygons()
     if (polys.length === 0) return null
     // A tree is a point with a crown; a couple of metres of clearance keeps
-    // branches out of the facades rather than merely out of the plan.
-    const clearance = DEFAULT_MARGIN_M * metresToNormalized(placement!.lat) * 2
+    // branches out of the facades rather than merely out of the plan. Trees
+    // get a garden around the house: 15 m.
+    const clearance = (forTrees ? 15 : DEFAULT_MARGIN_M * 2) * metresToNormalized(placement.lat)
     const grown = polys.map((poly) => expandPolygon(poly, clearance))
     return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
   }
@@ -1663,6 +1668,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return
       }
       terrain = patch
+      patch.setPavement(contextDetail === 'showcase')
       geoRoot.add(patch.group)
       applyMapLevel()
       // The ground under the anchor is now measured: stand the model on it.
@@ -1899,10 +1905,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // first; the relief changes over when they are ready.
       if (surfaceQuality() === 'detailed') {
         void prebakeSurfaceTextures().then(() => {
-          if (contextDetail === level) terrain?.setQuality(surfaceQuality())
+          if (contextDetail === level) { terrain?.setQuality(surfaceQuality()); terrain?.setPavement(level === 'showcase') }
         })
       } else {
         terrain?.setQuality(surfaceQuality())
+        terrain?.setPavement(contextDetail === 'showcase')
       }
       if (osmFeatures) void requestRebuild()
     },
@@ -3098,7 +3105,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
 
       case 'tree': {
-        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
+        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: modelExclusion(true) ?? s.exclusion }, { alive })
         if (built === undefined) return undefined
         seededTreePoints = built?.seeded ?? []
         return { objects: built ? [built.object] : [] }
@@ -3444,6 +3451,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       Math.sin(alt),
       -Math.cos(alt) * Math.cos(az),
     ).multiplyScalar(distance)
+    aimNatureLight()
+  }
+
+  /** The painted mountain ground follows the same sun, in the look's colours (T-364). */
+  function aimNatureLight(): void {
+    const light = mapLook ? currentLight() : null
+    if (!light) { setNatureLight(null); return }
+    const az = (sunNow().az * Math.PI) / 180
+    const alt = (sunNow().alt * Math.PI) / 180
+    setNatureLight(new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az)),
+      light.keyColor, light.sky.zenith)
   }
 
   /**
@@ -3454,6 +3472,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyLook(): void {
     if (!mapLook || !engine) return
     const light = currentLight()!
+    aimNatureLight()
     setFacadeLook(BUILDING_FINISHES[mapLook.finish], light)
     engine.setTint(light.mapTint)
     ctx.renderer.toneMappingExposure = light.exposure
@@ -3988,9 +4007,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       else if (!drawn && present.has(f.id)) removed.push(f.id)
     }
     prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed })
-    // Late inventory trees: the tree layer is rebuilt too, which re-runs the
-    // seeding against them (planting clearance) and disposes the old meshes.
-    void requestPartial(update.bcnTrees ? ['building', 'tree'] : ['building'])
+    // The tree layer is rebuilt too, which re-runs the seeding against the new
+    // footprints and any late inventory trees (planting clearance) and disposes
+    // the old meshes. Without it a late Catastro house stands inside the wood
+    // that was planted before it arrived (T-364).
+    void requestPartial(update.bcnTrees || admitted.length > 0 ? ['building', 'tree'] : ['building'])
   }
 
   function runBuildingsWorker(message: BuildingsRequest, lateKey?: string): Promise<BuildingsResponse> {

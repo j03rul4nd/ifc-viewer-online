@@ -348,7 +348,14 @@ function surfaceLayerSteps(
   layer: SurfaceLayerKind,
   opts: LayerMeshOptions,
 ): Steps<LayerMesh<THREE.Mesh> | null> {
-  return opts.quality === 'detailed'
+  // On a mountain site the mapped greens are painted in the natural-ground
+  // palette (T-363) - the simple builder's job. The detailed one draws them in
+  // the textured, lit grass material, a dark teal that clashed with the
+  // painted relief around it: hard-edged pale patches wherever the two met
+  // (T-364). Greens only; roads, water and sand keep their detailed surfaces.
+  const montaneGreen = layer === 'green' && groundFrameFor(opts).hasTerrain
+    && isMontane(opts.anchorLat, opts.anchorElevationM)
+  return opts.quality === 'detailed' && !montaneGreen
     ? buildDetailedSurface(features, layer, opts)
     : buildSimpleSurface(features, layer, opts)
 }
@@ -420,6 +427,11 @@ function* buildSimpleSurface(
     // On a mountain site a mapped meadow or wood takes the open-ground colour
     // of where it lies, shifted by what it is, shaded and mottled (T-363).
     const montaneCover = montane && layer === 'green' ? (f.style.cover ?? 'bare') : null
+    // T-364: on a mountain the painted relief already carries meadows and
+    // pasture (natural-ground). Drawing them again as polygons only adds a
+    // flat sheet with a hard edge that dips in and out of the coarse DEM - the
+    // lime patches and dark shards. Woods keep their floor, lifted clear.
+    if (montaneCover && montaneCover !== 'forest') continue
     // The shore of a beach: how far each vertex is from the sea, in metres.
     const shoreOf = layer === 'sand' ? seaDistanceFor(features, frame) : null
 
@@ -436,7 +448,7 @@ function* buildSimpleSurface(
         for (const p of tri) {
           const z = layer === 'water'
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
-            : frame.groundZ(p.x, p.y) + lift * mToN
+            : frame.groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN
           positions.push(p.x, p.y, z)
           if (montaneCover) {
             const c = montaneGreenAt(frame, p.x, p.y, montaneCover, natureLinesHere!)
@@ -3710,7 +3722,45 @@ function unitTree(source: THREE.BufferGeometry): THREE.BufferGeometry | null {
     leaf[i] = g > c.getX(i) && g > c.getZ(i) * 0.9 ? 1 : 0
   }
   geo.setAttribute('aLeaf', new THREE.BufferAttribute(leaf, 1))
+  softenCrownNormals(geo, leaf)
   return geo
+}
+
+/**
+ * Stylized crown shading (T-364): bend the leaves' normals toward the normal
+ * of the ellipsoid the crown fills, so the canopy is lit as one soft, rounded
+ * mass instead of a cluster of hard facets. Bark keeps its own normals. Done
+ * once on the CPU per species: no shader cost, and the cheap path (unlit)
+ * ignores normals anyway.
+ */
+export function softenCrownNormals(geo: THREE.BufferGeometry, leaf: ArrayLike<number>, amount = 0.8): void {
+  const p = geo.getAttribute('position')
+  if (!p) return
+  // Authored crowns may ship without normals (the shader then derives flat
+  // facets per pixel): give them geometric ones first, then soften those.
+  if (!geo.getAttribute('normal')) geo.computeVertexNormals()
+  const n = geo.getAttribute('normal')
+  const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity)
+  const v = new THREE.Vector3()
+  let any = false
+  for (let i = 0; i < p.count; i++) {
+    if (!leaf[i]) continue
+    v.set(p.getX(i), p.getY(i), p.getZ(i)); lo.min(v); hi.max(v); any = true
+  }
+  if (!any) return
+  const c = lo.clone().add(hi).multiplyScalar(0.5)
+  const h = hi.clone().sub(lo).multiplyScalar(0.5).max(new THREE.Vector3(1e-6, 1e-6, 1e-6))
+  const r = new THREE.Vector3()
+  const out = new Float32Array(n.count * 3)
+  for (let i = 0; i < n.count; i++) {
+    v.set(n.getX(i), n.getY(i), n.getZ(i))
+    if (leaf[i]) {
+      r.set(p.getX(i), p.getY(i), p.getZ(i)).sub(c).divide(h).divide(h).normalize()
+      v.lerp(r, amount).normalize()
+    }
+    out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(out, 3))
 }
 
 /**
@@ -3723,29 +3773,57 @@ function createAuthoredTreeMaterial(): THREE.MeshStandardMaterial {
   })
   mat.name = 'authored-tree'
   mat.customProgramCacheKey = () => 'authored-tree'
+  // Wind sway on the map clock (setSurfaceTime finds `uniforms` + `animated`).
+  const uniforms = { uTime: { value: 0 } }
+  mat.userData.uniforms = uniforms
+  mat.userData.animated = true
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = uniforms.uTime
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', /* glsl */ `
         #include <common>
         attribute float aLeaf;
         attribute vec3 aTint;
+        uniform float uTime;
         varying float vLeafness;
         varying vec3 vLeafTint;
+        varying float vUp;
       `)
       .replace('#include <begin_vertex>', /* glsl */ `
         #include <begin_vertex>
         vLeafness = aLeaf;
         vLeafTint = aTint;
+        vUp = position.z;
+        #ifdef USE_INSTANCING
+          // A breeze: the crown sways more toward the top, each tree on its
+          // own phase so a wood ripples rather than marching in step.
+          vec2 seat = instanceMatrix[3].xy * 4.0e5;
+          float ph = (fract(seat.x) + fract(seat.y * 1.31)) * 6.2832;
+          float hh = clamp(position.z, 0.0, 1.0);
+          float gust = sin(uTime * 1.2 + ph) * 0.6 + sin(uTime * 2.7 + ph * 1.7) * 0.25;
+          transformed.xy += vec2(0.8, 0.45) * gust * 0.04 * hh * hh * (0.35 + 0.65 * aLeaf);
+        #endif
       `)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `
         #include <common>
         varying float vLeafness;
         varying vec3 vLeafTint;
+        varying float vUp;
       `)
       .replace('#include <color_fragment>', /* glsl */ `
         #include <color_fragment>
         diffuseColor.rgb = mix(diffuseColor.rgb, vLeafTint, vLeafness * 0.9);
+        // Painterly grade: sunlit tops warm toward yellow-green, the skirt
+        // cools toward teal - colour turns with the form, not only value.
+        vec3 grade = mix(vec3(0.80, 0.93, 1.02), vec3(1.10, 1.05, 0.78), smoothstep(0.3, 1.0, vUp));
+        diffuseColor.rgb *= mix(vec3(1.0), grade, vLeafness);
+      `)
+      .replace('#include <emissivemap_fragment>', /* glsl */ `
+        #include <emissivemap_fragment>
+        // Soft rim against the sky.
+        float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.92, 0.7) * rim * 0.5 * vLeafness;
       `)
   }
   return mat
@@ -4003,6 +4081,8 @@ function* treeLayerSteps(
     return [...groups]
   }
 
+  const lean = new THREE.Quaternion()
+  const leanAxis = new THREE.Vector3()
   for (const [shape, subset] of bySpecies) {
     yield
     // Showcase: one authored mesh IS the whole tree — trunk, limbs and crown in
@@ -4030,7 +4110,12 @@ function* treeLayerSteps(
           // trunk meets the ground without the crown/trunk split the procedural
           // canopies need.
           pos.set(t.nx, t.ny, t.baseZ)
-          scale.set(t.radiusM * mToN, t.radiusM * mToN, t.totalM * mToN)
+          // Break the stamped look (T-364): each crown a little wider one way
+          // than the other, squatter or lankier, and leaning a few degrees.
+          const sx = 0.82 + variate(placed.id, 21) * 0.36, sy = 0.82 + variate(placed.id, 22) * 0.36
+          scale.set(t.radiusM * mToN * sx, t.radiusM * mToN * sy, t.totalM * mToN * (0.88 + variate(placed.id, 23) * 0.24))
+          lean.setFromAxisAngle(leanAxis.set(Math.cos(variate(placed.id, 24) * 6.283), Math.sin(variate(placed.id, 24) * 6.283), 0), (variate(placed.id, 25) - 0.5) * 0.12)
+          quat.premultiply(lean)
           mesh.setMatrixAt(i, m.compose(pos, quat, scale))
           const [r, gr, b] = foliageColor(placed.id, shape, regionName)
           tint[i * 3] = r

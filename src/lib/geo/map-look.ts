@@ -126,10 +126,14 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
     fog: '#c9d6e4', exposure: 1.0, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#ffffff', floodlight: 0, streetTint: '#ffffff', mapTint: '#ffffff', ambient: 1,
   },
   dusk: {
-    id: 'dusk', sunAzimuth: 285, sunAltitude: 5,
-    keyColor: '#ff9a5c', keyIntensity: 1.4,
-    sky: { zenith: '#2c3770', horizon: '#ff9f6b', ground: '#24191a', sunHigh: '#ffd2a0', sunLow: '#ff6a3d', intensity: 0.75 },
-    fog: '#c98d78', exposure: 1.05, windowGlow: 0.55, glowColor: '#ffc27a', groundTint: '#ecc8b6', floodlight: 0.9, streetTint: '#f2d0a8', mapTint: '#ecc8b6', ambient: 0.6,
+    // Golden hour, not sunset: the sun still high enough to rake the slopes
+    // and throw long soft shadows, a blue zenith over a honey horizon, and a
+    // warm haze that pushes the far ridges back (aerial perspective). The
+    // purple-pink sunset of the first cut flattened every mountain site.
+    id: 'dusk', sunAzimuth: 265, sunAltitude: 16,
+    keyColor: '#ffcf8f', keyIntensity: 2.2,
+    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#2a2420', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.9 },
+    fog: '#e6caa4', exposure: 1.05, windowGlow: 0.3, glowColor: '#ffc27a', groundTint: '#fbe9d2', floodlight: 0.5, streetTint: '#f7e2c6', mapTint: '#fbe9d2', ambient: 0.78,
   },
   night: {
     // The moon as key light: high, cold and weak. The scene is carried by the

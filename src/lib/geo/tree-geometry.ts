@@ -25,20 +25,35 @@ import type { TreeShape } from './feature-variation'
  * colours per instance, so vertex colours and UVs would be dead weight across
  * every tree in the scene.
  */
-function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+function merge(parts: THREE.BufferGeometry[], soft = 0): THREE.BufferGeometry {
   const positions: number[] = []
   const normals: number[] = []
   const indices: number[] = []
   let offset = 0
+  const box = new THREE.Box3()
+  const centre = new THREE.Vector3()
+  const v = new THREE.Vector3()
+  const r = new THREE.Vector3()
 
   for (const part of parts) {
     const nonIndexed = part.index ? part.toNonIndexed() : part
     nonIndexed.computeVertexNormals()
     const p = nonIndexed.getAttribute('position')
     const n = nonIndexed.getAttribute('normal')
+    // Soft (stylized) shading: blend the facet normal with the normal of the
+    // ellipsoid the part fills. Flat facets read as 2000s low-poly; a crown lit
+    // as one rounded mass reads as painted foliage, at the same triangle count.
+    box.setFromBufferAttribute(p as THREE.BufferAttribute)
+    box.getCenter(centre)
+    const half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5).max(new THREE.Vector3(1e-6, 1e-6, 1e-6))
     for (let i = 0; i < p.count; i++) {
       positions.push(p.getX(i), p.getY(i), p.getZ(i))
-      normals.push(n.getX(i), n.getY(i), n.getZ(i))
+      v.set(n.getX(i), n.getY(i), n.getZ(i))
+      if (soft > 0) {
+        r.set(p.getX(i), p.getY(i), p.getZ(i)).sub(centre).divide(half).divide(half).normalize()
+        v.lerp(r, soft).normalize()
+      }
+      normals.push(v.x, v.y, v.z)
       indices.push(offset + i)
     }
     offset += p.count
@@ -140,7 +155,7 @@ function broadleafCanopy(): THREE.BufferGeometry {
     put(new THREE.IcosahedronGeometry(1, 1), [1.0, 0.95, 0.9], [0, 0, 0.52]),
     put(new THREE.IcosahedronGeometry(1, 1), [0.62, 0.6, 0.58], [0.42, 0.14, 0.74]),
     put(new THREE.IcosahedronGeometry(1, 1), [0.55, 0.58, 0.5], [-0.36, -0.22, 0.4]),
-  ])
+  ], 0.85)
 }
 
 /**
@@ -152,7 +167,7 @@ function needleleafCanopy(): THREE.BufferGeometry {
     cone(1.00, 0.52, 7, 0),
     cone(0.78, 0.46, 7, 0.30),
     cone(0.52, 0.44, 7, 0.62),
-  ])
+  ], 0.55)
 }
 
 /**
@@ -164,7 +179,7 @@ function columnarCanopy(): THREE.BufferGeometry {
   return merge([
     put(new THREE.IcosahedronGeometry(1, 1), [0.62, 0.62, 1.5], [0, 0, 0.62]),
     cone(0.5, 0.42, 8, 1.5),
-  ])
+  ], 0.8)
 }
 
 /**

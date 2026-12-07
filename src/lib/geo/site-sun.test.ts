@@ -6,11 +6,12 @@ const JUNE = new Date('2026-06-21T12:00:00Z')
 const DECEMBER = new Date('2026-12-21T12:00:00Z')
 
 describe('siteSunFor', () => {
-  it('sets the dusk sun in the west, low', () => {
+  it('sets the golden-hour sun in the west, low', () => {
     const s = siteSunFor('dusk', BCN.lat, BCN.lon, JUNE)!
     expect(s.azimuth).toBeGreaterThan(270)
     expect(s.azimuth).toBeLessThan(320)
-    expect(s.altitude).toBeLessThan(10)
+    expect(s.altitude).toBeLessThan(20) // golden hour: low, but high enough to light the slopes
+    expect(s.altitude).toBeGreaterThan(8)
   })
 
   it('rises in the east', () => {

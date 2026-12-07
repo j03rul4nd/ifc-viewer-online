@@ -90,6 +90,29 @@ export function natureOffset(nx: number, ny: number): THREE.Vector2 {
   return new THREE.Vector2(nx - Math.floor(nx * 256) / 256, ny - Math.floor(ny * 256) / 256)
 }
 
+/**
+ * One light for every natural-ground material (T-364). The painted ground is
+ * unlit (MeshBasic over a drape), which made the slopes a flat, plasticky green.
+ * This adds a soft, wrapped key light from the look's own sun with a warm/cool
+ * split: lit faces take the key colour, faces turned away the sky's cool fill.
+ * `uNatureLit` stays 0 until geo-system aims it, so nothing changes elsewhere.
+ */
+export const NATURE_LIGHT = {
+  uNatureLit: { value: 0 },
+  uNatureSun: { value: new THREE.Vector3(0, 1, 0) },
+  uNatureKey: { value: new THREE.Color(1, 1, 1) },
+  uNatureCool: { value: new THREE.Color(1, 1, 1) },
+}
+
+/** Aim the ground light: world direction TO the sun, key and fill colours (sRGB hex). */
+export function setNatureLight(dir: THREE.Vector3 | null, key?: string, cool?: string): void {
+  if (!dir) { NATURE_LIGHT.uNatureLit.value = 0; return }
+  NATURE_LIGHT.uNatureLit.value = 1
+  NATURE_LIGHT.uNatureSun.value.copy(dir).normalize()
+  if (key) NATURE_LIGHT.uNatureKey.value.set(key)
+  if (cool) NATURE_LIGHT.uNatureCool.value.set(cool)
+}
+
 /** Already wired: a material is never wrapped twice. */
 const ATTACHED = Symbol('nature')
 
@@ -104,21 +127,29 @@ export function attachNature(
   const prevKey = material.customProgramCacheKey()
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
-    Object.assign(shader.uniforms, u, { uNatureOffset: uOffset })
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, { uNatureOffset: uOffset })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec3 aNature;
 varying vec3 vNature;
 varying vec2 vNatureM;
+varying vec3 vNatW;
 uniform float uNatureMetres;
 uniform vec2 uNatureOffset;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vNature = aNature;
 vNatureM = ( position.xy + uNatureOffset ) * uNatureMetres;`)
+      .replace('#include <project_vertex>', `vNatW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+#include <project_vertex>`)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 varying vec3 vNature;
 varying vec2 vNatureM;
+varying vec3 vNatW;
+uniform float uNatureLit;
+uniform vec3 uNatureSun;
+uniform vec3 uNatureKey;
+uniform vec3 uNatureCool;
 uniform float uNatureOn;
 uniform vec3 uNatureBg;
 uniform vec3 uNatureWood;
@@ -141,7 +172,11 @@ if ( uNatureOn > 0.5 ) {
 	float fine = natNoise( vNatureM / 9.0 );
 	vec3 base = vNature;
 	// Drier, yellower drifts; lusher, deeper hollows. Saturation, not just value.
-	base *= mix( vec3( 0.90, 0.93, 0.94 ), vec3( 1.07, 1.05, 0.94 ), broad );
+	base *= mix( vec3( 0.86, 0.91, 0.92 ), vec3( 1.10, 1.07, 0.90 ), broad );
+	// A slower swell (~250 m): sunlit dry slopes against lusher, cooler swales,
+	// so an open hillside reads as painted rather than flat-filled (T-364).
+	float swell = natNoise( vNatureM / 250.0 + 3.7 );
+	base *= mix( vec3( 0.88, 0.95, 0.90 ), vec3( 1.08, 1.04, 0.86 ), swell );
 	base *= 0.95 + 0.08 * fine;
 	// Empty land is either painted in the background colour (the terrain
 	// drape) or left transparent for the underlay to show (the flat tiles).
@@ -160,12 +195,60 @@ if ( uNatureOn > 0.5 ) {
 	float isWood = natNear( s, uNatureWood, 0.02, 0.06 );
 	float isGrass = max( natNear( s, uNatureGrass, 0.02, 0.06 ), natNear( s, uNaturePark, 0.02, 0.06 ) );
 	// A wood without its trees drawn yet is a deep, cool understorey.
-	vec3 wood = base * vec3( 0.58, 0.70, 0.60 );
-	vec3 grass = base * vec3( 0.97, 1.03, 0.95 );
+	// Gentle shifts, not cut-outs (T-364): the landcover polygons are drawn
+	// with hard edges, so a strong contrast between them reads as pasted-on
+	// patches. A wood's floor is a deeper, cooler note of the same ground.
+	vec3 wood = base * vec3( 0.80, 0.88, 0.82 );
+	vec3 grass = base * vec3( 0.99, 1.02, 0.97 );
 	vec3 c = diffuseColor.rgb;
 	c = mix( c, base, isBg );
 	c = mix( c, wood, isWood );
 	c = mix( c, grass, isGrass );
+	{
+		// Wildflower specks and grass tufts on open ground, only where a pixel
+		// is finer than ~0.4 m (close views): further out they would shimmer.
+		float mpp = length( fwidth( vNatureM ) );
+		float near = 1.0 - smoothstep( 0.12, 0.4, mpp );
+		if ( near > 0.0 ) {
+			float open = max( isBg, isGrass ) * ( 1.0 - isWood );
+			vec2 cell = floor( vNatureM / 0.7 );
+			float h = natHash( cell );
+			float meadow = smoothstep( 0.45, 0.75, natNoise( vNatureM / 14.0 ) );
+			vec2 fc = fract( vNatureM / 0.7 ) - 0.5;
+			float dotm = 1.0 - smoothstep( 0.12, 0.22, length( fc ) );
+			float flower = step( 0.93, h ) * meadow * dotm;
+			float pick = natHash( cell + 17.0 );
+			vec3 bloom = pick < 0.45 ? vec3( 0.95, 0.93, 0.82 ) : pick < 0.75 ? vec3( 0.98, 0.80, 0.25 ) : vec3( 0.62, 0.50, 0.85 );
+			// Tufts: darker, cooler strokes in a finer grid.
+			float tuft = smoothstep( 0.55, 0.9, natNoise( vNatureM * vec2( 3.1, 0.9 ) ) ) * 0.12;
+			c *= 1.0 - tuft * open * near;
+			// Undergrowth: a scrubby, darker mottle along the wood's margin, so
+			// the canopy stands in brush rather than on a mown lawn.
+			float margin = isWood * ( 1.0 - isWood ) * 4.0 + isWood * 0.35;
+			float scrub = smoothstep( 0.45, 0.8, natNoise( vNatureM / 1.6 ) ) * margin;
+			c = mix( c, c * vec3( 0.62, 0.72, 0.55 ), clamp( scrub, 0.0, 1.0 ) * near * 0.8 );
+			c = mix( c, bloom, flower * open * near );
+		}
+	}
+	if ( uNatureLoose > 0.05 ) {
+		// Far tiles: their tracks and paths are pure white hairlines that net
+		// the whole mountainside. Paint them as worn earth instead.
+		vec3 gw = sqrt( max( s, vec3( 0.0 ) ) );
+		float lw = dot( gw, vec3( 0.2126, 0.7152, 0.0722 ) );
+		float cw = max( gw.r, max( gw.g, gw.b ) ) - min( gw.r, min( gw.g, gw.b ) );
+		float trail = smoothstep( 0.86, 0.95, lw ) * ( 1.0 - smoothstep( 0.05, 0.1, cw ) ) * ( 1.0 - isBg );
+		c = mix( c, base * vec3( 1.18, 1.08, 0.86 ), trail * 0.8 );
+	}
+	if ( uNatureLit > 0.5 ) {
+		// Wrapped (half-Lambert) key from the look's sun, toon-soft: the slope
+		// facing the light warms and lifts, the far side cools into the sky's
+		// fill. Never black, never a hard terminator.
+		vec3 nn = normalize( cross( dFdx( vNatW ), dFdy( vNatW ) ) );
+		if ( nn.y < 0.0 ) nn = -nn;
+		float wrap = clamp( dot( nn, uNatureSun ) * 0.55 + 0.45, 0.0, 1.0 );
+		vec3 tone = mix( mix( vec3( 1.0 ), uNatureCool, 0.3 ), mix( vec3( 1.0 ), uNatureKey, 0.5 ), smoothstep( 0.2, 0.8, wrap ) );
+		c *= tone * mix( 0.80, 1.10, wrap );
+	}
 	diffuseColor.rgb = c;
 	diffuseColor.a = max( diffuseColor.a, isBg );
 }

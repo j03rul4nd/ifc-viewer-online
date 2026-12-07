@@ -31,7 +31,7 @@ export function siteSunFor(light: LightPresetId, lat: number, lon: number, date:
   const t = dayTimes(date, lat, lon)
   let when: Date | null = null
   if (light === 'dawn') when = t.sunrise ? new Date(t.sunrise.getTime() + 30 * MIN) : null
-  else if (light === 'dusk') when = t.sunset ? new Date(t.sunset.getTime() - 30 * MIN) : null
+  else if (light === 'dusk') when = t.sunset ? new Date(t.sunset.getTime() - 100 * MIN) : null // golden hour
   else when = new Date(t.solarNoon.getTime() + 120 * MIN) // afternoon: long, readable shadows
   if (!when) return null
   const p = sunAt(when, lat, lon)

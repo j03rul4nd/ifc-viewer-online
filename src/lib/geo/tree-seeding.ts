@@ -399,6 +399,19 @@ export interface SeedOptions {
  * The orchard case does the opposite on purpose: a small jitter, on a grid
  * rotated into the plot's own axis, so the rows survive.
  */
+/** Smooth 0-1 field on metres (~35 m stands, ~12 m wobble) for clustering. */
+export function clusterField(x: number, y: number): number {
+  const n = (sx: number, sy: number): number => {
+    const ix = Math.floor(sx), iy = Math.floor(sy)
+    const fx = sx - ix, fy = sy - iy
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy)
+    const h = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
+    const a = h(ix, iy), b = h(ix + 1, iy), c = h(ix, iy + 1), d = h(ix + 1, iy + 1)
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy
+  }
+  return n(x / 35, y / 35) * 0.7 + n(x / 12 + 17, y / 12 + 9) * 0.3
+}
+
 export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTree[] {
   const ring = region.ringM
   if (ring.length < 3) return []
@@ -432,7 +445,10 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
   // Rows: 8 % of the spacing is enough to stop the trees looking stamped, and
   // little enough that the lines still read from the air. Scatter: 42 % is as
   // far as a point can move inside its own cell without crossing into the next.
-  const wobble = rows ? 0.08 : 0.42
+  // T-364: the 0.42 scatter still read as a planted grid on a hillside, and
+  // 8 % made the orchards ruler-straight. A full-cell jitter is close to a
+  // Poisson field; orchards keep their rows but wander a little.
+  const wobble = rows ? 0.3 : 0.5
   const cap = opts.maxTrees ?? Number.POSITIVE_INFINITY
 
   // A rotated grid has to cover the bounding box's own diagonal, since the cells
@@ -464,6 +480,15 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
       if (x < minX || x > maxX || y < minY || y > maxY) continue
       if (!inside(x, y, ring)) continue
       if (opts.blocked?.(x, y)) continue
+      // Clusters and clearings (T-364): a broad noise field thins the canopy
+      // into stands with glades between them instead of an even carpet. Rows
+      // only lose the odd tree - a gap in an orchard, not a meadow in it.
+      const glade = clusterField(x, y)
+      // A wood already thinned for the budget keeps every tree it has left.
+      if (density > 0.5 && (rows ? variate(id, 15) < 0.15 : glade < 0.3 || variate(id, 15) > 0.6 + glade)) continue
+      // A thinned wood still gets small clearings, so its far slopes break up
+      // into stands instead of reading as contour rows.
+      if (density <= 0.5 && !rows && glade < 0.14) continue
 
       const d = distanceToEdge(x, y, ring)
       const edge = edgeBand > 0 ? Math.max(0, Math.min(1, 1 - d / edgeBand)) : 0
@@ -477,7 +502,7 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
         id,
         x,
         y,
-        heightM: size.heightM * shrink * (0.72 + variate(id, 13) * 0.56),
+        heightM: size.heightM * shrink * (0.72 + variate(id, 13) * 0.56) * (0.86 + 0.28 * glade),
         radiusM: size.radiusM * shrink * (0.78 + variate(id, 14) * 0.44),
         shape: region.shape,
         edge,
