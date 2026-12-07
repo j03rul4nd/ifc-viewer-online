@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "text": "This is another version of “{{project}}”. Shall we mark what changed?",
+    "accept": "Show changes",
+    "dismiss": "Dismiss"
+  },
+  "offer": {
+    "title": "Change report to send to site (PDF + BCF)",
+    "body": "We prepare it from this comparison and email it to you, ready to forward. The PDF and BCF buttons above stay free.",
+    "reserve": "Notify me / reserve",
+    "dismiss": "Not now",
+    "emailPlaceholder": "Your email",
+    "consent": "I agree to receive an email about the change report. Unsubscribe at any time.",
+    "submit": "Reserve",
+    "sending": "Sending…",
+    "done": "Reserved. We will email you when it is ready.",
+    "error": "Could not send. Check the email and try again."
+  }
+}

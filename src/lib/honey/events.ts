@@ -41,6 +41,9 @@ export interface HoneyEvents {
   limit_hit: { kind: LimitKind }
   paid_intent: { feature: PaidIntentFeature }
   dfy_requested: { feature: PaidIntentFeature }
+  version_banner_shown: { reason: 'guids' | 'projectName' | 'fileName' }
+  version_banner_accepted: { reason: 'guids' | 'projectName' | 'fileName' }
+  version_banner_dismissed: undefined
   compare_completed: { kind: string; changes: number }
   version_revalidated: undefined
   federation_saved: { models: number }

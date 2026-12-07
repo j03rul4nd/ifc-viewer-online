@@ -25,6 +25,7 @@ import RevisionList, { KindBadge } from './RevisionList'
 import { useRevisionText } from './useRevisionText'
 import { useUIStore } from '../../stores/uiStore'
 import RevisionExports from './RevisionExports'
+import RevisionReportOffer from '../honey/RevisionReportOffer'
 import { HelpButton, RevisionTourHost, TourOffer } from './RevisionHelp'
 
 function useNarrow(): boolean {
@@ -490,7 +491,10 @@ export default function RevisionWorkspace({ viewerApiRef, onClose: closeNow, onB
   const sideName = (files: File[]) => (files.length === 1 ? files[0].name : t('rc.drop.files', { count: files.length }))
   const modes: ViewMode[] = narrow ? ['changes', 'curtain', 'blink'] : ['changes', 'curtain', 'split', 'blink']
   const exportsNode = revisionExportSlot.render?.({ rows, reviews }) ?? (
-    <RevisionExports viewerApiRef={viewerApiRef} rows={rows} reviews={reviews} onDone={() => { void repaint() }} />
+    <>
+      <RevisionExports viewerApiRef={viewerApiRef} rows={rows} reviews={reviews} onDone={() => { void repaint() }} />
+      <RevisionReportOffer />
+    </>
   )
 
   const notices = (

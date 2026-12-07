@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
+import { setVersionOfferSurface } from './lib/honey/version-match'
+import type { OfferSurface } from './lib/honey/offer-gate'
+import VersionBanner from './components/honey/VersionBanner'
 import { useTranslation } from 'react-i18next'
 import { useFederationOpenStore } from './stores/federationOpenStore'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -1086,6 +1089,8 @@ export default function App() {
   // `?compare` opens revision compare straight away (deep link, 05-ux §10.2).
   const [showCompareModal, setShowCompareModal] = useState(() => new URLSearchParams(window.location.search).has('compare'))
   // The first opening by link reads `?compare=demo&tour=revision`; later ones are the app's own button.
+  // Opened from the version banner on the user's own loaded models: never offer to unload them on close.
+  const [compareFromBanner, setCompareFromBanner] = useState(false)
   const [compareEntry, setCompareEntry] = useState<'ui' | 'link'>(() => (new URLSearchParams(window.location.search).has('compare') ? 'link' : 'ui'))
   // "Compare against a saved federation" → element level: old files are already side A.
   useEffect(() => useFederationOpenStore.subscribe((s, prev) => {
@@ -1152,6 +1157,17 @@ export default function App() {
   })
   // The pain card after a failing check follows the same surface rules.
   setPainCardSurface(largeFileDoorOkRef.current)
+  // Momento 2 (honey funnel): "another version?" banner + revision report offer.
+  const versionOfferSurface: OfferSurface = {
+    route,
+    embedded: isEmbedded(),
+    embedParam: embedChrome.embed,
+    clientMode,
+    tourPlaying: tourMode === 'playing',
+    studioOpen: clipStudioOpen || coverStudioOpen,
+    quiet: Boolean(effectiveChrome.quiet),
+  }
+  setVersionOfferSurface(versionOfferSurface)
   const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
   const largeFileDoorShownRef = useRef(false)
 
@@ -6083,10 +6099,16 @@ export default function App() {
         />
       )}
 
+      <VersionBanner
+        surface={{ ...versionOfferSurface, modalOpen: showCompareModal }}
+        enabled={rcFlag}
+        onOpenCompare={() => { setCompareEntry('ui'); setCompareFromBanner(true); setShowCompareModal(true) }}
+      />
+
       {/* ── Version comparison (sets of IFCs, IDS across versions, BCF sync) ── */}
       {showCompareModal && (
         <React.Suspense fallback={null}>
-          <CompareModal onClose={() => { setShowCompareModal(false); setCompareEntry('ui') }} viewerApiRef={viewerApiRef} entry={compareEntry} revisionEnabled={rcFlag} onRemoveModels={async (ids) => { for (const id of ids) await handleRemoveModel(id) }} />
+          <CompareModal onClose={() => { setShowCompareModal(false); setCompareEntry('ui'); setCompareFromBanner(false) }} viewerApiRef={viewerApiRef} entry={compareEntry} revisionEnabled={rcFlag} onRemoveModels={compareFromBanner ? undefined : async (ids) => { for (const id of ids) await handleRemoveModel(id) }} />
         </React.Suspense>
       )}
 
