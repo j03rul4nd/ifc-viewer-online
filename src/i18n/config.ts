@@ -58,6 +58,7 @@ import enVideo       from '../locales/en/video.json'
 import enDrawings    from '../locales/en/drawings.json'
 import enLoading     from '../locales/en/loading.json'
 import enCompare     from '../locales/en/compare.json'
+import enHoneyCompare from '../locales/en/honey-compare.json'
 import enSite        from '../locales/en/site.json'
 
 const EN_RESOURCES = {
@@ -90,6 +91,7 @@ const EN_RESOURCES = {
   drawings:    enDrawings,
   loading:     enLoading,
   compare:     enCompare,
+  'honey-compare': enHoneyCompare,
   site:        enSite,
 } as const
 

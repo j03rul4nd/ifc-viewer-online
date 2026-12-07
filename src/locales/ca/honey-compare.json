@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "text": "És una altra versió de «{{project}}». Et marquem el que ha canviat?",
+    "accept": "Veure canvis",
+    "dismiss": "Descartar"
+  },
+  "offer": {
+    "title": "Informe de canvis per enviar a obra (PDF + BCF)",
+    "body": "El preparem a partir d'aquesta comparació i te l'enviem per correu, a punt per reenviar. Els botons PDF i BCF de dalt continuen sent gratuïts.",
+    "reserve": "Avisa'm / reservar",
+    "dismiss": "Ara no",
+    "emailPlaceholder": "El teu correu",
+    "consent": "Accepto rebre un correu sobre l'informe de canvis. Em puc donar de baixa quan vulgui.",
+    "submit": "Reservar",
+    "sending": "Enviant…",
+    "done": "Reservat. T'escriurem quan estigui llest.",
+    "error": "No s'ha pogut enviar. Revisa el correu i torna-ho a provar."
+  }
+}

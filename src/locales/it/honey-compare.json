@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "text": "È un’altra versione di «{{project}}». Ti segniamo cosa è cambiato?",
+    "accept": "Mostra modifiche",
+    "dismiss": "Chiudi"
+  },
+  "offer": {
+    "title": "Report delle modifiche da inviare in cantiere (PDF + BCF)",
+    "body": "Lo prepariamo da questo confronto e te lo inviamo via email, pronto da inoltrare. I pulsanti PDF e BCF qui sopra restano gratuiti.",
+    "reserve": "Avvisami / prenota",
+    "dismiss": "Non ora",
+    "emailPlaceholder": "La tua email",
+    "consent": "Accetto di ricevere un’email sul report delle modifiche. Posso disiscrivermi in qualsiasi momento.",
+    "submit": "Prenota",
+    "sending": "Invio…",
+    "done": "Prenotato. Ti scriveremo quando sarà pronto.",
+    "error": "Invio non riuscito. Controlla l’email e riprova."
+  }
+}

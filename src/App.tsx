@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
+import { setVersionOfferSurface } from './lib/honey/version-match'
+import type { OfferSurface } from './lib/honey/offer-gate'
+import VersionBanner from './components/honey/VersionBanner'
 import { useTranslation } from 'react-i18next'
 import { useFederationOpenStore } from './stores/federationOpenStore'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -1152,6 +1155,17 @@ export default function App() {
   })
   // The pain card after a failing check follows the same surface rules.
   setPainCardSurface(largeFileDoorOkRef.current)
+  // Momento 2 (honey funnel): "another version?" banner + revision report offer.
+  const versionOfferSurface: OfferSurface = {
+    route,
+    embedded: isEmbedded(),
+    embedParam: embedChrome.embed,
+    clientMode,
+    tourPlaying: tourMode === 'playing',
+    studioOpen: clipStudioOpen || coverStudioOpen,
+    quiet: Boolean(effectiveChrome.quiet),
+  }
+  setVersionOfferSurface(versionOfferSurface)
   const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
   const largeFileDoorShownRef = useRef(false)
 
@@ -6082,6 +6096,12 @@ export default function App() {
           onSectionBox={() => { void viewerApiRef.current?.getSections().enableBox('model') }}
         />
       )}
+
+      <VersionBanner
+        surface={{ ...versionOfferSurface, modalOpen: showCompareModal }}
+        enabled={rcFlag}
+        onOpenCompare={() => { setCompareEntry('ui'); setShowCompareModal(true) }}
+      />
 
       {/* ── Version comparison (sets of IFCs, IDS across versions, BCF sync) ── */}
       {showCompareModal && (

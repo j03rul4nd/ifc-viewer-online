@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "text": "C’est une autre version de « {{project}} ». On vous marque ce qui a changé ?",
+    "accept": "Voir les changements",
+    "dismiss": "Ignorer"
+  },
+  "offer": {
+    "title": "Rapport de modifications à envoyer au chantier (PDF + BCF)",
+    "body": "Nous le préparons à partir de cette comparaison et vous l’envoyons par e-mail, prêt à transférer. Les boutons PDF et BCF ci-dessus restent gratuits.",
+    "reserve": "Prévenez-moi / réserver",
+    "dismiss": "Pas maintenant",
+    "emailPlaceholder": "Votre e-mail",
+    "consent": "J’accepte de recevoir un e-mail au sujet du rapport de modifications. Désinscription possible à tout moment.",
+    "submit": "Réserver",
+    "sending": "Envoi…",
+    "done": "Réservé. Nous vous écrirons quand il sera prêt.",
+    "error": "Envoi impossible. Vérifiez l’e-mail et réessayez."
+  }
+}
