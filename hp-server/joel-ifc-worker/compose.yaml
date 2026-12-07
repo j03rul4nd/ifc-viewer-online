@@ -1,0 +1,38 @@
+# Dockge stack on the shared hp-server: /opt/stacks/joel-ifc-worker
+# .env next to this file: JOBS_URL=https://<cf-jobs host>  RUNNER_TOKEN=<>= 32 chars>
+# Shared with family: 1 GiB, 1.5 CPU, low CPU priority, first to be OOM-killed,
+# one job at a time, pauses while the host has < MIN_FREE_MB available.
+services:
+  joel-ifc-worker:
+    build: { context: ., dockerfile: Dockerfile }
+    container_name: joel-ifc-worker
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - MAX_IFC_BYTES=157286400
+      - MIN_FREE_MB=1024
+      - POLL_S=30
+      - HEARTBEAT_S=60
+      - JOB_TIMEOUT_S=900
+      - CHILD_HEAP_MB=640
+      - WORK_DIR=/work
+      - MEMINFO_PATH=/host/meminfo
+    volumes:
+      - /proc/meminfo:/host/meminfo:ro
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1.5
+    cpu_shares: 256
+    oom_score_adj: 800
+    pids_limit: 128
+    read_only: true
+    user: "10001:10001"
+    tmpfs:
+      - /work:size=600m,uid=10001,gid=10001
+      - /tmp:size=64m,uid=10001,gid=10001
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    labels: { owner: joel }
