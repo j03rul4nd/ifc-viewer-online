@@ -207,7 +207,7 @@ if ( uNatureOn > 0.5 ) {
 	float drift = smoothstep( 0.62, 0.86, natNoise( vNatureM / 18.0 + 5.1 ) );
 	float dpick = natNoise( vNatureM / 90.0 + 2.2 );
 	vec3 dtint = dpick < 0.4 ? vec3( 1.08, 1.08, 1.02 ) : dpick < 0.7 ? vec3( 1.14, 1.08, 0.78 ) : vec3( 1.03, 0.95, 1.10 );
-	vec3 open0 = base * mix( vec3( 1.0 ), dtint, drift * 0.55 );
+	vec3 open0 = base * mix( vec3( 1.0 ), dtint, drift * 0.8 );
 	// Forest floor fades into the meadow (T-366): a mottled, lighter understorey
 	// so the hard edge of the landcover polygon dissolves into brush and shade.
 	float floorN = natNoise( vNatureM / 6.0 + 1.7 );
@@ -229,7 +229,7 @@ if ( uNatureOn > 0.5 ) {
 			float meadow = smoothstep( 0.45, 0.75, natNoise( vNatureM / 14.0 ) );
 			vec2 fc = fract( vNatureM / 0.7 ) - 0.5;
 			float dotm = 1.0 - smoothstep( 0.12, 0.22, length( fc ) );
-			float flower = step( 0.93 - 0.08 * drift, h ) * max( meadow, drift ) * dotm;
+			float flower = step( 0.9 - 0.14 * drift, h ) * max( meadow, drift ) * dotm;
 			float pick = natHash( cell + 17.0 );
 			vec3 bloom = pick < 0.45 ? vec3( 0.95, 0.93, 0.82 ) : pick < 0.75 ? vec3( 0.98, 0.80, 0.25 ) : vec3( 0.62, 0.50, 0.85 );
 			// Tufts: darker, cooler strokes in a finer grid.

@@ -35,7 +35,7 @@ import {
 } from './lane-markings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
-  jitter, foliageColor, variate, altitudeShape, clumpTone, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
+  jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
   broadleafVariant,
   type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
@@ -4164,7 +4164,8 @@ function* treeLayerSteps(
           mesh.setMatrixAt(i, m.compose(pos, quat, scale))
           const [r0, g0, b0] = foliageColor(placed.id, shape, regionName)
           const k = toneAt(placed.nx, placed.ny)
-          const r = Math.min(1, r0 * k[0]), gr = Math.min(1, g0 * k[1]), b = Math.min(1, b0 * k[2])
+          const base: [number, number, number] = [Math.min(1, r0 * k[0]), Math.min(1, g0 * k[1]), Math.min(1, b0 * k[2])]
+          const [r, gr, b] = showcaseLook ? lushAccent(placed.id, shape, base) : base
           tint[i * 3] = r
           tint[i * 3 + 1] = gr
           tint[i * 3 + 2] = b
@@ -4342,13 +4343,18 @@ function* undergrowthMeshes(
   // grass a sunlit yellow-green so the clumps catch the golden light.
   build(shrubs, shrubGeometry(), 'osm-shrubs', (id) => {
     const v = variate(id, 59)
-    return v < 0.12 ? [0.42, 0.40, 0.16] : v < 0.3 ? [0.30, 0.38, 0.14] : [0.16 + v * 0.06, 0.30 + v * 0.08, 0.12]
+    // Flowering scrub (T-367): broom yellow, heather pink, white rose among
+    // the greens, so the margins of the wood read as alive, not as filler.
+    return v < 0.07 ? [0.85, 0.70, 0.12] : v < 0.13 ? [0.72, 0.36, 0.56] : v < 0.17 ? [0.85, 0.85, 0.78]
+      : v < 0.3 ? [0.30, 0.44, 0.12] : [0.14 + v * 0.06, 0.34 + v * 0.1, 0.10]
   })
   build(grass, grassClumpGeometry(), 'osm-grass-clumps', (id) => {
     const v = variate(id, 66)
     // Ground-matched greens with the odd dry stem: the sward should read as
     // the meadow standing up, not as yellow confetti on it.
-    return v < 0.08 ? [0.52, 0.50, 0.24] : [0.24 + v * 0.08, 0.40 + v * 0.08, 0.12 + v * 0.03]
+    // Wildflower tufts among the grass: buttercup, daisy, poppy, cornflower.
+    return v < 0.05 ? [0.95, 0.78, 0.10] : v < 0.08 ? [0.95, 0.95, 0.88] : v < 0.1 ? [0.85, 0.20, 0.12]
+      : v < 0.12 ? [0.35, 0.45, 0.90] : v < 0.17 ? [0.52, 0.50, 0.24] : [0.24 + v * 0.1, 0.44 + v * 0.1, 0.12]
   })
   return out
 }

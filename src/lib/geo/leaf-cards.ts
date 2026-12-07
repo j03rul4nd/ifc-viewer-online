@@ -105,17 +105,20 @@ export function leafAtlas(): THREE.Texture | null {
  */
 export function leafCardGeometry(species: CardSpecies, seed = 1): THREE.BufferGeometry {
   const r = rng(seed * 101 + (species === 'conifer' ? 13 : 3))
-  const pos: number[] = [], nrm: number[] = [], uv: number[] = [], leaf: number[] = [], ao: number[] = []
+  const pos: number[] = [], nrm: number[] = [], uv: number[] = [], leaf: number[] = [], ao: number[] = [], card: number[] = []
   const quad = (c: THREE.Vector3, size: number, n: THREE.Vector3, rot: THREE.Quaternion, u0: number, aoV: number) => {
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
     const uvs = [[u0, 0], [u0 + 0.5, 0], [u0 + 0.5, 1], [u0, 1]]
     const v = new THREE.Vector3()
+    // LOD rank (T-367): random per card, so the cards a far tree drops are
+    // scattered through the crown, never one side of it.
+    const rank = r()
     const pts = corners.map(([x, y]) => v.set(x * size, 0, y * size).applyQuaternion(rot).clone().add(c))
     for (const i of [0, 1, 2, 0, 2, 3]) {
       pos.push(pts[i].x, pts[i].y, pts[i].z)
       nrm.push(n.x, n.y, n.z)
       uv.push(uvs[i][0], uvs[i][1])
-      leaf.push(1); ao.push(aoV)
+      leaf.push(1); ao.push(aoV); card.push(c.x, c.y, c.z, rank)
     }
   }
   // Trunk: a tapered hexagonal prism, bark-dark at the foot.
@@ -131,7 +134,7 @@ export function leafCardGeometry(species: CardSpecies, seed = 1): THREE.BufferGe
       pos.push(p[k][0], p[k][1], p[k][2])
       const am = (a0 + a1) / 2
       nrm.push(Math.cos(am), Math.sin(am), 0)
-      uv.push(0, 0); leaf.push(0); ao.push(p[k][2] / trunkTop * 0.6 + 0.25)
+      uv.push(0, 0); card.push(0, 0, 0, -1); leaf.push(0); ao.push(p[k][2] / trunkTop * 0.6 + 0.25)
     }
   }
   const q = new THREE.Quaternion(), e = new THREE.Euler()
@@ -186,6 +189,7 @@ export function leafCardGeometry(species: CardSpecies, seed = 1): THREE.BufferGe
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
   geo.setAttribute('aLeaf', new THREE.Float32BufferAttribute(leaf, 1))
   geo.setAttribute('aAO', new THREE.Float32BufferAttribute(ao, 1))
+  geo.setAttribute('aCard', new THREE.Float32BufferAttribute(card, 4))
   geo.computeBoundingBox()
   geo.computeBoundingSphere()
   return geo
@@ -223,6 +227,7 @@ export function createLeafCardMaterial(opts: { sun: SurfaceSun; mToN: number }):
         #include <common>
         attribute float aLeaf;
         attribute float aAO;
+        attribute vec4 aCard;
         attribute vec3 aTint;
         uniform float uTime;
         uniform float uMToN;
@@ -244,13 +249,19 @@ export function createLeafCardMaterial(opts: { sun: SurfaceSun; mToN: number }):
           float flutter = sin(uTime * 7.0 + position.x * 23.0 + position.y * 17.0 + ph) * 0.012 * aLeaf;
           transformed.xy += vec2(0.8, 0.45) * gust * 0.035 * hh * hh + flutter;
           transformed.z += flutter;
-          // Far crowns swell a little (pseudo-impostor): distant woods close up
-          // into a continuous canopy instead of counted dots.
+          // Distance LOD (T-367): beyond ~120 m a crown keeps a shrinking,
+          // random share of its cards (down to 30 % past ~700 m) and the
+          // survivors grow to cover the same silhouette. The cut is per card
+          // and continuous with distance, so the change fades in as a dither
+          // rather than popping, and far woods cost a third of the fill.
           vec4 wp = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.6, 1.0);
           float dM = length((viewMatrix * wp).xyz); // scene units are metres
-          float swell = 1.0 + 0.6 * smoothstep(250.0, 1200.0, dM) * aLeaf;
-          transformed.xy *= swell;
-          transformed.z = mix(transformed.z, 0.6 + (transformed.z - 0.6) * swell, aLeaf);
+          float keep = mix(1.0, 0.3, smoothstep(120.0, 700.0, dM));
+          if (aCard.w >= 0.0) {
+            vec3 local = transformed - aCard.xyz;
+            float grow = aCard.w < keep ? inversesqrt(keep) * (1.0 + 0.25 * smoothstep(300.0, 1200.0, dM)) : 0.0;
+            transformed = aCard.xyz * (1.0 + 0.15 * smoothstep(300.0, 1200.0, dM)) + local * grow;
+          }
         #endif
       `)
       .replace('#include <defaultnormal_vertex>', /* glsl */ `
@@ -297,13 +308,17 @@ export function createLeafCardMaterial(opts: { sun: SurfaceSun; mToN: number }):
         #include <color_fragment>
         // Volume AO: the crown's heart and the trunk's foot sit in shade.
         diffuseColor.rgb *= mix(0.32, 1.0, vAO * vAO);
+        // Rich, saturated foliage (T-367): the atlas mixes toward grey, and a
+        // canopy that reads grey reads dead. Push chroma back past the tint.
+        float fl = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+        diffuseColor.rgb = max(mix(vec3(fl), diffuseColor.rgb, 1.0 + 0.45 * vLeaf), 0.0);
       `)
       .replace('#include <emissivemap_fragment>', /* glsl */ `
         #include <emissivemap_fragment>
         vec3 Nw = normalize(vWorldN);
         // Hemisphere fill: cool sky from above, warm bounce from the ground.
         vec3 hemi = mix(vec3(0.16, 0.20, 0.12), vec3(0.36, 0.46, 0.60), Nw.z * 0.5 + 0.5);
-        totalEmissiveRadiance += diffuseColor.rgb * hemi * 0.45 * mix(0.4, 1.0, vAO);
+        totalEmissiveRadiance += diffuseColor.rgb * hemi * 0.3 * mix(0.4, 1.0, vAO);
         // Translucency: sun leaking through the leaves on the far side.
         float back = clamp(dot(-normalize(vViewPosition), (viewMatrix * vec4(uSunDir, 0.0)).xyz), 0.0, 1.0);
         float thin = clamp(1.0 - dot(Nw, uSunDir) * 0.5, 0.0, 1.0);
