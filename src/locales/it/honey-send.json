@@ -1,0 +1,12 @@
+{
+  "title": "Lo invierai?",
+  "body": "Invialo certificato: IFC corretto + report con il tuo logo + link verificabile.",
+  "reserve": "Avvisami / prenota",
+  "dismiss": "Non ora",
+  "emailPlaceholder": "La tua email",
+  "consent": "Accetto di ricevere un'email sull'invio certificato. Posso disiscrivermi quando voglio.",
+  "submit": "Prenota",
+  "sending": "Invio…",
+  "done": "Prenotato. Ti scriveremo quando sarà pronto. Il tuo export o link non cambia.",
+  "error": "Invio non riuscito. Controlla l'email e riprova."
+}

@@ -84,6 +84,8 @@ import { DRAWER_DEFAULT_RATIO, DRAWER_MIN_PX, DRAWER_RATIO_MAX, drawerHeightCss 
 import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
 import { DrawerResizeGrip } from './DrawerResizeGrip'
 import { AutoFixOffer } from './honey/AutoFixOffer'
+import CertifiedSendOffer from './honey/CertifiedSendOffer'
+import type { SendSurface } from '../lib/honey/events'
 
 // ── Profile i18n ────────────────────────────────────────────────────────────
 // Built-in profiles (basic/quality/coordination/iso19650/lod300) resolve their
@@ -1809,6 +1811,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   const [profileModalOpen, setProfileModalOpen] = useState(false)
   const [editingProfile, setEditingProfile]     = useState<ValidationProfile | undefined>(undefined)
   const [exportModalOpen, setExportModalOpen]   = useState(false)
+  const [sendOffer, setSendOffer]               = useState<SendSurface | null>(null)
   const [copying,         setCopying]           = useState(false)
   const [activePanel, setActivePanel]   = useState<'issues' | 'bcf' | 'history'>('issues')
 
@@ -2388,6 +2391,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   // Anyone with the link sees the report without uploading anything.
   const handleShareReport = useCallback(async () => {
     if (!result) return
+    setSendOffer('share')
 
     const payload = validationResultToSharePayload(result, sceneModels[0]?.fileName ?? 'model.ifc')
 
@@ -2914,7 +2918,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
         {/* Export — opens the configurable export modal (multi-model aware) */}
         {result && exportModels.length > 0 && (
           <button
-            onClick={() => setExportModalOpen(true)}
+            onClick={() => { setExportModalOpen(true); setSendOffer('report_export') }}
             className="flex items-center gap-1 px-2 h-6 rounded text-[10px] bg-[var(--surface-2)] text-[var(--text-dim)] border border-[var(--border)] hover:text-[var(--text)] font-medium transition-colors shrink-0"
           >
             <svg width="10" height="10" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="opacity-70">
@@ -2974,6 +2978,10 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           below the profile row, coverage strip and banners: on a laptop it was
           off-screen and 2.4% of validated sessions clicked it. It stays FIRST in
           the scroll, so it is still the first thing seen when the panel opens. */}
+      {/* Momento 3: "sending it on?" — appears after Share / Export was clicked, never before. */}
+      {sendOffer && result && (
+        <CertifiedSendOffer key={sendOffer} surface={sendOffer} className="mx-3 mt-2" />
+      )}
       {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
         <AutoFixOffer issues={issues} contributions={contributions} language={i18n.language} onJumpToRule={handleJumpToRule} score={displayScore} />
       )}

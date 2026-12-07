@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react'
 import { Modal } from './Modal'
 import { useTranslation } from 'react-i18next'
+import CertifiedSendOffer from './honey/CertifiedSendOffer'
 import {
   loadExportPrefs, saveExportPrefs, prefsToExportOptions,
   type IfcExportPrefs,
@@ -238,6 +239,10 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
             )
           })}
         </div>
+        {/* Momento 3: only after an IFC download finished — never delays it. */}
+        {Object.values(statuses).some((s) => s.ifc === 'done') && (
+          <CertifiedSendOffer surface="ifc_export" className="mx-4 my-2" />
+        )}
 
         {/* Advanced — what the exported file will say about itself */}
         <div className="px-4 py-3 border-t border-[var(--border)]">
