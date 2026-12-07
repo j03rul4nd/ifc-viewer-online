@@ -1,0 +1,566 @@
+// ifc-viewer-jobs — deliverable jobs for IFC Viewer Online (docs-planning/51-home-worker.md, D-386).
+// honey_compare / honey_fix_report: the browser uploads outputs it already generated.
+// large_frag: the home runner claims it, converts, uploads model.frag.
+// Free plan only. Files never pass through this Worker: presigned PUT/GET straight to R2.
+//
+// Allowance model (Joel, 2026-12-07): server jobs are a conversion tool, not a
+// recurring free tier. The trial only unlocks zero-cost capacity (free-tier
+// Cloudflare + the home runner); it is never a paid plan for any paid backend.
+// Guards (all env): DAILY_JOB_CAP, STORAGE_CAP_BYTES (checked before any upload
+// URL is issued), MAX_TRIALS_PER_DAY, MAX_ACTIVE_TRIALS -> 503 capacity. Each account has lifetime taste credits per kind; the
+// first taste opens a trial window (TRIAL_DAYS) capped at TRIAL_JOB_CAP jobs.
+// Without credits or trial: 402 { reason: 'upgrade' }. Paid plans: no limit.
+
+import { presignR2 } from './presign.js'
+
+export const KINDS = {
+  honey_compare: { roles: ['pdf', 'bcf', 'diff_json'], client: true },
+  honey_fix_report: { roles: ['ifc', 'cert_pdf', 'report_json'], client: true },
+  large_frag: { roles: ['ifc_in'], client: false },
+}
+const MB = 1024 * 1024
+export const ROLE_MAX_BYTES = {
+  pdf: 25 * MB, cert_pdf: 25 * MB, bcf: 25 * MB,
+  diff_json: 5 * MB, report_json: 5 * MB,
+  ifc: 150 * MB, ifc_in: 150 * MB,
+}
+const MAX_FRAG_OUT = 300 * MB
+const HOUR = 3_600_000
+const DAY = 24 * HOUR
+const LEASE_MS = 15 * 60_000
+const MAX_ATTEMPTS = 2
+const PAID = ['pro', 'founder']
+export const PLANS = ['free', 'trial', 'founder', 'pro']
+const ALLOWED_ORIGINS = [
+  'https://www.ifcvieweronline.eu',
+  'https://ifcvieweronline.eu',
+  'http://localhost:5173',
+  'http://localhost:4173',
+]
+const CLOCK_SKEW_S = 60
+
+// Injectable for tests.
+export const deps = {
+  now: () => Date.now(),
+  verify: (token, env) => verifyClerkToken(token, env),
+  sendMail: (env, to, subject, text) => sendMail(env, to, subject, text),
+}
+
+// ---- helpers ----------------------------------------------------------------
+const b64urlBytes = (s) => {
+  const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4))
+  return Uint8Array.from(b, (c) => c.charCodeAt(0))
+}
+const b64urlJson = (s) => JSON.parse(new TextDecoder().decode(b64urlBytes(s)))
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+export const randomId = (nBytes = 16) => b64url(crypto.getRandomValues(new Uint8Array(nBytes)))
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const admins = (env) => String(env.ADMIN_USER_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+const num = (v, d) => (v !== '' && v != null && Number.isFinite(Number(v)) ? Number(v) : d)
+
+function cors(request) {
+  const origin = request.headers.get('Origin') ?? ''
+  return ALLOWED_ORIGINS.includes(origin)
+    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', Vary: 'Origin' }
+    : {}
+}
+const json = (request, body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(request) } })
+
+function bearer(request) {
+  const auth = request.headers.get('Authorization') ?? ''
+  return auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
+}
+
+// ---- Clerk (same as cf-worker/worker.js) ------------------------------------
+let jwksCache = { issuer: '', at: 0, keys: [] }
+async function clerkKeys(issuer) {
+  if (jwksCache.issuer === issuer && Date.now() - jwksCache.at < HOUR) return jwksCache.keys
+  const res = await fetch(`${issuer}/.well-known/jwks.json`)
+  if (!res.ok) throw new Error(`jwks ${res.status}`)
+  const { keys } = await res.json()
+  jwksCache = { issuer, at: Date.now(), keys: Array.isArray(keys) ? keys : [] }
+  return jwksCache.keys
+}
+
+/** Verifies a Clerk session JWT (RS256). Returns its claims, or null. */
+export async function verifyClerkToken(token, env) {
+  if (typeof token !== 'string') return null
+  const parts = token.split('.')
+  if (parts.length !== 3) return null
+  try {
+    const header = b64urlJson(parts[0])
+    const claims = b64urlJson(parts[1])
+    if (header.alg !== 'RS256') return null
+    const issuer = env.CLERK_ISSUER
+    if (!issuer || claims.iss !== issuer) return null
+    const now = Math.floor(Date.now() / 1000)
+    if (typeof claims.exp !== 'number' || claims.exp < now - CLOCK_SKEW_S) return null
+    if (typeof claims.nbf === 'number' && claims.nbf > now + CLOCK_SKEW_S) return null
+    if (claims.azp && !ALLOWED_ORIGINS.includes(claims.azp)) return null
+    if (typeof claims.sub !== 'string' || !claims.sub.startsWith('user_')) return null
+    const jwk = (await clerkKeys(issuer)).find((k) => k.kid === header.kid)
+    if (!jwk) return null
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'])
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlBytes(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`))
+    return ok ? claims : null
+  } catch {
+    return null
+  }
+}
+
+/** Length-checked constant-time compare for the runner secret (>= 32 chars). */
+function sameSecret(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length || b.length < 32) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
+}
+
+// ---- kill-switch (KV read, 60 s memory cache) -------------------------------
+let flagCache = new Map()
+export function resetCaches() { flagCache = new Map(); jwksCache = { issuer: '', at: 0, keys: [] } }
+async function flag(env, key) {
+  const hit = flagCache.get(key)
+  const now = deps.now()
+  if (hit && now - hit.at < 60_000) return hit.v
+  let v = false
+  try { v = env.JOBS_FLAGS ? (await env.JOBS_FLAGS.get(key)) != null : false } catch { v = false }
+  flagCache.set(key, { v, at: now })
+  return v
+}
+const killed = async (env, kind) => (await flag(env, 'jobs:off')) || (await flag(env, `jobs:off:${kind}`))
+
+async function limited(binding, key) {
+  if (!binding?.limit) return false
+  try { return !(await binding.limit({ key })).success } catch { return false }
+}
+
+// ---- mail (minimal plain text; templates are T-410b) ------------------------
+async function sendMail(env, to, subject, text) {
+  if (!env.RESEND_API_KEY || !env.JOBS_MAIL_FROM) return false
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.JOBS_MAIL_FROM, to: [to], subject, text }),
+  })
+  return res.ok
+}
+const shareBase = (env, request) => (request ? new URL(request.url).origin : String(env.JOBS_URL || '').replace(/\/$/, ''))
+
+async function mailReady(env, job, base) {
+  const days = Math.max(1, Math.round((job.expires_at - deps.now()) / DAY))
+  const ok = await deps.sendMail(env, job.email, 'Your IFC Viewer Online deliverable is ready',
+    `Your deliverable is ready:\n${base}/s/${job.share_id}\n\nThe link works for ${days} days. You can revoke it at any time.\n\nJoel - IFC Viewer Online`)
+  if (ok) await env.DB.prepare('UPDATE jobs SET email_sent_at=? WHERE id=?').bind(deps.now(), job.id).run()
+  return ok
+}
+
+// ---- accounts / allowance ---------------------------------------------------
+async function account(env, userId) {
+  await env.DB.prepare("INSERT OR IGNORE INTO accounts (user_id, plan, trial_jobs, created_at) VALUES (?, 'free', 0, ?)").bind(userId, deps.now()).run()
+  return env.DB.prepare('SELECT * FROM accounts WHERE user_id=?').bind(userId).first()
+}
+const trialActive = (acc, now) => acc?.trial_until != null && acc.trial_until > now
+/** Effective plan: a lapsed trial is free again; admins (done-for-you) count as pro. */
+function effectivePlan(env, acc, userId, now) {
+  if (admins(env).includes(userId)) return 'pro'
+  if (PAID.includes(acc?.plan)) return acc.plan
+  return trialActive(acc, now) ? 'trial' : 'free'
+}
+const shareDays = (env, tier) => (PAID.includes(tier) ? num(env.PRO_SHARE_DAYS, 90) : num(env.FREE_SHARE_DAYS, 7))
+
+/**
+ * Consumes the right allowance atomically. Order: paid plan -> active trial
+ * (cap) -> lifetime taste credit for this kind (the first one opens the trial,
+ * counting as one of its jobs). Otherwise { error: 'upgrade' }.
+ */
+export async function chargeJob(env, userId, kind, jobId) {
+  const now = deps.now()
+  const acc = await account(env, userId)
+  const plan = effectivePlan(env, acc, userId, now)
+  if (PAID.includes(plan)) return { tier: plan, charge: null }
+  if (plan === 'trial') {
+    const r = await env.DB.prepare('UPDATE accounts SET trial_jobs=trial_jobs+1 WHERE user_id=? AND trial_until>? AND trial_jobs<?')
+      .bind(userId, now, num(env.TRIAL_JOB_CAP, 3)).run()
+    if ((r.meta?.changes ?? 0) === 1) return { tier: 'trial', charge: 'trial' }
+  }
+  if (acc.trial_until == null) {
+    // Opening a trial: global budget guards first, so a rush of sign-ups never spends.
+    const dayStart = now - (now % DAY)
+    const t = await env.DB.prepare('SELECT SUM(trial_until-?>=?) AS today, SUM(trial_until>?) AS active FROM accounts WHERE trial_until IS NOT NULL')
+      .bind(num(env.TRIAL_DAYS, 14) * DAY, dayStart, now).first()
+    if ((t?.today ?? 0) >= num(env.MAX_TRIALS_PER_DAY, 5) || (t?.active ?? 0) >= num(env.MAX_ACTIVE_TRIALS, 30)) return { error: 'capacity' }
+  }
+  const r = await env.DB.prepare(`INSERT INTO taste (user_id, kind, job_id, used_at)
+    SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM taste WHERE user_id=? AND kind=?) < ?`)
+    .bind(userId, kind, jobId, now, userId, kind, num(env.TASTE_CREDITS, 1)).run()
+  if ((r.meta?.changes ?? 0) !== 1) return { error: 'upgrade' }
+  if (acc.trial_until == null) {
+    await env.DB.prepare("UPDATE accounts SET plan='trial', trial_until=?, trial_jobs=1 WHERE user_id=? AND trial_until IS NULL")
+      .bind(now + num(env.TRIAL_DAYS, 14) * DAY, userId).run()
+    return { tier: 'trial', charge: 'taste' }
+  }
+  return { tier: trialActive(acc, now) ? 'trial' : 'free', charge: 'taste' }
+}
+
+async function refund(env, job) {
+  if (job.charge === 'taste') await env.DB.prepare('DELETE FROM taste WHERE job_id=?').bind(job.id).run()
+  if (job.charge === 'trial') await env.DB.prepare('UPDATE accounts SET trial_jobs=MAX(trial_jobs-1,0) WHERE user_id=?').bind(job.user_id).run()
+}
+
+async function quota(env, userId) {
+  const now = deps.now()
+  const acc = await account(env, userId)
+  const plan = effectivePlan(env, acc, userId, now)
+  const rows = (await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM taste WHERE user_id=? GROUP BY kind').bind(userId).all()).results ?? []
+  const used = Object.fromEntries(rows.map((r) => [r.kind, r.n]))
+  const credits = num(env.TASTE_CREDITS, 1)
+  const taste = (kind) => ({ used: used[kind] ?? 0, limit: credits, remaining: Math.max(credits - (used[kind] ?? 0), 0) })
+  return {
+    plan,
+    trial: { until: acc?.trial_until ?? null, active: plan === 'trial', used: acc?.trial_jobs ?? 0, limit: num(env.TRIAL_JOB_CAP, 3), days: num(env.TRIAL_DAYS, 14) },
+    taste: { compare: taste('honey_compare'), fix: taste('honey_fix_report'), frag: taste('large_frag') },
+    retentionDays: shareDays(env, plan),
+    killed: {
+      all: await flag(env, 'jobs:off'),
+      compare: await flag(env, 'jobs:off:honey_compare'),
+      fix: await flag(env, 'jobs:off:honey_fix_report'),
+      frag: await flag(env, 'jobs:off:large_frag'),
+    },
+  }
+}
+
+async function deleteKeys(env, files) {
+  const keys = (files ?? []).map((f) => f.key).filter(Boolean)
+  if (keys.length && env.BUCKET) { try { await env.BUCKET.delete(keys) } catch { /* lifecycle rules are the backstop */ } }
+}
+const parseFiles = (job) => { try { return JSON.parse(job.files || '[]') } catch { return [] } }
+
+export function validateFiles(kind, files) {
+  const spec = KINDS[kind]
+  if (!spec) return 'bad_kind'
+  if (!Array.isArray(files) || files.length === 0 || files.length > spec.roles.length) return 'bad_files'
+  const seen = new Set()
+  for (const f of files) {
+    if (!f || !spec.roles.includes(f.role) || seen.has(f.role)) return 'bad_role'
+    seen.add(f.role)
+    if (!Number.isInteger(f.bytes) || f.bytes <= 0 || f.bytes > ROLE_MAX_BYTES[f.role]) return 'bad_size'
+    if (typeof f.name !== 'string' || !f.name || f.name.length > 200) return 'bad_name'
+    if (typeof f.type !== 'string' || !/^[\w.+-]+\/[\w.+-]+$/.test(f.type)) return 'bad_type'
+  }
+  return null
+}
+
+const CAPACITY_MESSAGE = 'We are at capacity for free deliverables right now. Join the waitlist and we will email you as soon as a slot opens.'
+// Budget guard tripped: refuse honestly, never spend.
+const capacity = (request) => json(request, { reason: 'capacity', message: CAPACITY_MESSAGE }, 503)
+
+// ---- user routes ------------------------------------------------------------
+async function createJob(request, env, claims) {
+  let body
+  try { body = await request.json() } catch { return json(request, { error: 'bad_json' }, 400) }
+  const { kind, files, meta } = body ?? {}
+  const bad = validateFiles(kind, files)
+  if (bad) return json(request, { error: bad }, 400)
+  if (await killed(env, kind)) return json(request, { reason: 'paused' }, 503)
+  if (typeof claims.email !== 'string' || !claims.email.includes('@')) return json(request, { error: 'no_email' }, 400)
+  if (await limited(env.JOBS_LIMITER, claims.sub)) return json(request, { reason: 'rate' }, 429)
+
+  const now = deps.now()
+  const dayStart = now - (now % DAY)
+  const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM jobs WHERE created_at>=?').bind(dayStart).first()
+  if ((today?.n ?? 0) >= num(env.DAILY_JOB_CAP, 30)) return capacity(request)
+  const total = files.reduce((s, f) => s + f.bytes, 0)
+  const stored = await env.DB.prepare("SELECT COALESCE(SUM(in_bytes+out_bytes),0) AS b FROM jobs WHERE status IN ('uploading','queued','running','done')").first()
+  if ((stored?.b ?? 0) + total > num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)) return capacity(request)
+
+  const id = randomId(12)
+  const paid = await chargeJob(env, claims.sub, kind, id)
+  if (paid.error === 'capacity') return capacity(request)
+  if (paid.error) return json(request, { reason: 'upgrade' }, 402)
+
+  const client = KINDS[kind].client
+  const storedFiles = files.map((f) => ({
+    role: f.role, name: f.name, bytes: f.bytes, type: f.type,
+    key: `${client ? 'out' : 'in'}/${id}/${f.role}`,
+  }))
+  const ref = typeof meta?.ref === 'string' ? meta.ref.slice(0, 64) : null
+  const locale = typeof meta?.locale === 'string' ? meta.locale.slice(0, 8) : null
+  await env.DB.prepare(`INSERT INTO jobs (id,user_id,email,kind,status,created_at,updated_at,attempts,files,in_bytes,out_bytes,ref,locale,tier,charge)
+    VALUES (?,?,?,?,'uploading',?,?,0,?,?,?,?,?,?,?)`)
+    .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge).run()
+  const uploads = await Promise.all(storedFiles.map(async (f) => ({
+    role: f.role, key: f.key,
+    url: await presignR2(env, 'PUT', f.key, { expiresIn: 900, headers: { 'content-length': f.bytes, 'content-type': f.type }, date: new Date(now) }),
+  })))
+  return json(request, { jobId: id, tier: paid.tier, uploads }, 201)
+}
+
+async function ownedJob(env, id, userId) {
+  const job = await env.DB.prepare('SELECT * FROM jobs WHERE id=?').bind(id).first()
+  return job && job.user_id === userId ? job : null
+}
+
+async function failJob(env, job, errorKind) {
+  await env.DB.prepare("UPDATE jobs SET status='failed', error_kind=?, updated_at=?, lease_until=NULL WHERE id=?").bind(errorKind, deps.now(), job.id).run()
+  await refund(env, job)
+}
+
+async function completeJob(request, env, claims, id) {
+  const job = await ownedJob(env, id, claims.sub)
+  if (!job) return json(request, { error: 'not_found' }, 404)
+  if (job.status !== 'uploading') return json(request, { error: 'bad_state', status: job.status }, 409)
+  const files = parseFiles(job)
+  for (const f of files) {
+    const head = await env.BUCKET.head(f.key)
+    if (!head || head.size !== f.bytes) {
+      await failJob(env, job, 'upload_mismatch')
+      await deleteKeys(env, files)
+      return json(request, { error: 'upload_mismatch', role: f.role }, 400)
+    }
+  }
+  const now = deps.now()
+  if (KINDS[job.kind].client) {
+    const shareId = randomId(16)
+    const expires = now + shareDays(env, job.tier) * DAY
+    await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, updated_at=? WHERE id=?").bind(shareId, expires, now, id).run()
+    await mailReady(env, { ...job, share_id: shareId, expires_at: expires }, shareBase(env, request)).catch(() => false)
+    return json(request, { jobId: id, status: 'done', shareId, expiresAt: expires })
+  }
+  await env.DB.prepare("UPDATE jobs SET status='queued', updated_at=? WHERE id=?").bind(now, id).run()
+  return json(request, { jobId: id, status: 'queued' })
+}
+
+const publicJob = (j) => ({
+  id: j.id, kind: j.kind, status: j.status, tier: j.tier, createdAt: j.created_at, expiresAt: j.expires_at,
+  shareId: j.status === 'done' ? j.share_id : null, opens: j.opens, errorKind: j.error_kind,
+  files: parseFiles(j).map((f) => ({ role: f.role, name: f.name, bytes: f.bytes })),
+})
+
+async function revoke(env, job) {
+  await env.DB.prepare("UPDATE jobs SET status='revoked', updated_at=?, lease_until=NULL WHERE id=?").bind(deps.now(), job.id).run()
+  await deleteKeys(env, [...parseFiles(job), ...(job.kind === 'large_frag' ? [{ key: `out/${job.id}/model.frag` }] : [])])
+}
+
+// ---- runner routes ----------------------------------------------------------
+async function runnerRoute(request, env, parts) {
+  if (!sameSecret(bearer(request), env.RUNNER_TOKEN)) return json(request, { error: 'unauthorized' }, 401)
+  const now = deps.now()
+  if (parts[0] === 'claim' && request.method === 'POST') {
+    if (await killed(env, 'large_frag')) return new Response(null, { status: 204 })
+    // Atomic claim; priority pro/founder, then trial, then free; oldest first.
+    const job = await env.DB.prepare(`UPDATE jobs SET status='running', lease_until=?, updated_at=?
+      WHERE id=(SELECT id FROM jobs WHERE kind='large_frag' AND status='queued' AND attempts<?
+        ORDER BY CASE tier WHEN 'pro' THEN 0 WHEN 'founder' THEN 0 WHEN 'trial' THEN 1 ELSE 2 END, created_at LIMIT 1)
+      AND status='queued' RETURNING *`).bind(now + LEASE_MS, now, MAX_ATTEMPTS).first()
+    if (!job) return new Response(null, { status: 204 })
+    const inFile = parseFiles(job).find((f) => f.role === 'ifc_in')
+    const outKey = `out/${job.id}/model.frag`
+    return json(request, {
+      jobId: job.id,
+      inUrl: await presignR2(env, 'GET', inFile.key, { expiresIn: 900, date: new Date(now) }),
+      outUrl: await presignR2(env, 'PUT', outKey, { expiresIn: 1800, headers: { 'content-type': 'application/octet-stream' }, date: new Date(now) }),
+      maxOutBytes: MAX_FRAG_OUT,
+    })
+  }
+  const id = parts[0]
+  const job = id ? await env.DB.prepare('SELECT * FROM jobs WHERE id=?').bind(id).first() : null
+  if (!job || job.kind !== 'large_frag') return json(request, { error: 'not_found' }, 404)
+  if (job.status !== 'running') return json(request, { error: 'bad_state', status: job.status }, 409)
+  const inFiles = parseFiles(job)
+  if (parts[1] === 'heartbeat' && request.method === 'POST') {
+    await env.DB.prepare('UPDATE jobs SET lease_until=?, updated_at=? WHERE id=?').bind(now + LEASE_MS, now, id).run()
+    return json(request, { ok: true })
+  }
+  if (parts[1] === 'done' && request.method === 'POST') {
+    const outKey = `out/${id}/model.frag`
+    const head = await env.BUCKET.head(outKey)
+    if (!head || head.size <= 0 || head.size > MAX_FRAG_OUT) {
+      await failJob(env, job, 'bad_output')
+      await deleteKeys(env, [...inFiles, { key: outKey }])
+      return json(request, { error: 'bad_output' }, 400)
+    }
+    const shareId = randomId(16)
+    const expires = now + shareDays(env, job.tier) * DAY
+    const files = [{ role: 'frag', name: 'model.frag', bytes: head.size, type: 'application/octet-stream', key: outKey }]
+    await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, out_bytes=?, in_bytes=0, files=?, lease_until=NULL, updated_at=? WHERE id=?")
+      .bind(shareId, expires, head.size, JSON.stringify(files), now, id).run()
+    await deleteKeys(env, inFiles)
+    await mailReady(env, { ...job, share_id: shareId, expires_at: expires }, shareBase(env, request)).catch(() => false)
+    return json(request, { ok: true, shareId })
+  }
+  if (parts[1] === 'fail' && request.method === 'POST') {
+    let body = {}
+    try { body = await request.json() } catch { /* empty body */ }
+    const errorKind = String(body?.errorKind ?? 'error').slice(0, 32)
+    if (errorKind === 'host_pressure') {
+      // Our host was busy: back to the queue, no attempt spent.
+      await env.DB.prepare("UPDATE jobs SET status='queued', lease_until=NULL, updated_at=? WHERE id=?").bind(now, id).run()
+      return json(request, { ok: true, status: 'queued' })
+    }
+    if (job.attempts + 1 < MAX_ATTEMPTS && (errorKind === 'oom' || errorKind === 'timeout')) {
+      await env.DB.prepare("UPDATE jobs SET status='queued', attempts=attempts+1, error_kind=?, lease_until=NULL, updated_at=? WHERE id=?").bind(errorKind, now, id).run()
+      return json(request, { ok: true, status: 'queued' })
+    }
+    await failJob(env, job, errorKind)
+    await deleteKeys(env, inFiles)
+    return json(request, { ok: true, status: 'failed' })
+  }
+  return json(request, { error: 'not_found' }, 404)
+}
+
+// ---- share page -------------------------------------------------------------
+const SHARE_HEADERS = {
+  'X-Robots-Tag': 'noindex, nofollow',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Cache-Control': 'no-store',
+}
+const CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const ROLE_LABEL = { pdf: 'PDF report', bcf: 'BCF topics', diff_json: 'Diff (JSON)', ifc: 'Fixed IFC', cert_pdf: 'Certificate (PDF)', report_json: 'Report (JSON)', frag: 'Model (.frag)' }
+
+const notFound = () => new Response('Not found or expired.', { status: 404, headers: { ...SHARE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } })
+
+async function summaryHtml(env, files) {
+  const diff = files.find((f) => f.role === 'diff_json')
+  if (!diff) return ''
+  try {
+    const obj = await env.BUCKET.get(diff.key)
+    if (!obj) return ''
+    const data = JSON.parse(await obj.text())
+    const summary = data?.summary && typeof data.summary === 'object' ? data.summary : data
+    const rows = Object.entries(summary ?? {}).filter(([, v]) => typeof v === 'number').slice(0, 12)
+    if (!rows.length) return ''
+    return `<table>${rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}</table>`
+  } catch { return '' }
+}
+
+async function sharePage(request, env, ctx, shareId, role) {
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'anon'
+  if (await limited(env.SHARE_LIMITER, ip)) return new Response('Too many requests', { status: 429, headers: SHARE_HEADERS })
+  if (!/^[A-Za-z0-9_-]{22}$/.test(shareId)) return notFound()
+  const job = await env.DB.prepare('SELECT * FROM jobs WHERE share_id=?').bind(shareId).first()
+  if (!job || job.status !== 'done' || (job.expires_at && job.expires_at < deps.now())) return notFound()
+  const files = parseFiles(job).filter((f) => f.key.startsWith('out/'))
+  if (role) {
+    const f = files.find((x) => x.role === role || (role === 'model.frag' && x.role === 'frag'))
+    if (!f) return notFound()
+    const obj = await env.BUCKET.get(f.key)
+    if (!obj) return notFound()
+    const safeName = f.name.replace(/[^\w.\- ]/g, '_')
+    return new Response(obj.body, {
+      headers: {
+        ...SHARE_HEADERS, ...cors(request),
+        'Content-Type': /html|xml|javascript|svg/i.test(f.type) ? 'application/octet-stream' : f.type,
+        'Content-Disposition': `attachment; filename="${safeName}"`,
+        'Content-Length': String(f.bytes),
+      },
+    })
+  }
+  await env.DB.prepare('UPDATE jobs SET opens=opens+1 WHERE id=?').bind(job.id).run()
+  if (env.POSTHOG_KEY) {
+    const p = fetch('https://eu.i.posthog.com/capture/', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: env.POSTHOG_KEY, event: 'honey_shared_open', distinct_id: shareId, properties: { kind: job.kind, $ip: null } }),
+    }).catch(() => {})
+    ctx?.waitUntil?.(p)
+  }
+  const app = new URL(env.APP_URL || 'https://www.ifcvieweronline.eu/')
+  const refUrl = `${app.origin}/?ref=rr-${encodeURIComponent(shareId)}`
+  const buttons = files.map((f) => `<a class="btn" href="/s/${shareId}/${f.role}">${escapeHtml(ROLE_LABEL[f.role] ?? f.role)}</a>`).join('')
+  const open = job.kind === 'large_frag' ? `<a class="btn primary" href="${app.origin}/?frag=${encodeURIComponent(shareId)}">Open in the viewer</a>` : ''
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared deliverable - IFC Viewer Online</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#111}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border:1px solid #ccc;border-radius:6px;color:#111;text-decoration:none}
+.primary{background:#111;color:#fff}table{border-collapse:collapse;margin:16px 0}th,td{padding:4px 12px;border-bottom:1px solid #eee;text-align:left}
+footer{margin-top:40px;font-size:14px;color:#555}</style></head><body>
+<h1>Shared deliverable</h1>${await summaryHtml(env, files)}<p>${open}${buttons}</p>
+<p>Available until ${new Date(job.expires_at).toISOString().slice(0, 10)}.</p>
+<footer>Made with <a href="${refUrl}">IFC Viewer Online</a> - compare your revisions for free.</footer></body></html>`
+  return new Response(html, { headers: { ...SHARE_HEADERS, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP } })
+}
+
+// ---- cron -------------------------------------------------------------------
+export async function cleanup(env) {
+  const now = deps.now()
+  const db = env.DB
+  const all = async (sql, ...args) => (await db.prepare(sql).bind(...args).all()).results ?? []
+  // Expired leases: retry or fail.
+  const leases = await all("SELECT * FROM jobs WHERE status='running' AND lease_until<?", now)
+  for (const j of leases) {
+    if (j.attempts + 1 < MAX_ATTEMPTS) {
+      await db.prepare("UPDATE jobs SET status='queued', attempts=attempts+1, lease_until=NULL, updated_at=? WHERE id=?").bind(now, j.id).run()
+    } else {
+      await failJob(env, j, 'lease_expired'); await deleteKeys(env, parseFiles(j))
+    }
+  }
+  // Stale queue (> 24 h) and abandoned uploads (> 1 h): failed, allowance back.
+  const stale = await all("SELECT * FROM jobs WHERE (status='queued' AND created_at<?) OR (status='uploading' AND created_at<?)", now - DAY, now - HOUR)
+  for (const j of stale) {
+    await failJob(env, j, j.status === 'queued' ? 'stale' : 'upload_abandoned'); await deleteKeys(env, parseFiles(j))
+  }
+  // Delivered past their date: expired, objects deleted.
+  const old = await all("SELECT * FROM jobs WHERE status='done' AND expires_at<?", now)
+  for (const j of old) {
+    await db.prepare("UPDATE jobs SET status='expired', updated_at=? WHERE id=?").bind(now, j.id).run()
+    await deleteKeys(env, parseFiles(j))
+  }
+  const base = shareBase(env)
+  // Mail retries (Resend 429/outage).
+  const unsent = await all("SELECT * FROM jobs WHERE status='done' AND email_sent_at IS NULL LIMIT 20")
+  for (const j of unsent) await mailReady(env, j, base).catch(() => false)
+  // Expiry notice 3 days before the end, once.
+  const soon = await all("SELECT * FROM jobs WHERE status='done' AND expiry_notice_at IS NULL AND email_sent_at IS NOT NULL AND expires_at<? LIMIT 20", now + 3 * DAY)
+  for (const j of soon) {
+    const ok = await deps.sendMail(env, j.email, 'Your IFC Viewer Online link expires soon',
+      `Your shared deliverable expires on ${new Date(j.expires_at).toISOString().slice(0, 10)}:\n${base}/s/${j.share_id}\n\nJoel - IFC Viewer Online`).catch(() => false)
+    if (ok) await db.prepare('UPDATE jobs SET expiry_notice_at=? WHERE id=?').bind(now, j.id).run()
+  }
+  return { leases: leases.length, stale: stale.length, expired: old.length }
+}
+
+// ---- router -----------------------------------------------------------------
+export async function handle(request, env, ctx) {
+  const url = new URL(request.url)
+  const parts = url.pathname.split('/').filter(Boolean)
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(request) })
+  if (parts[0] === 's' && request.method === 'GET') return sharePage(request, env, ctx, parts[1] ?? '', parts[2])
+  if (parts[0] !== 'v1') return new Response('Not found', { status: 404 })
+  if (parts[1] === 'runner') return runnerRoute(request, env, parts.slice(2))
+
+  const claims = await deps.verify(bearer(request), env)
+  if (!claims) return json(request, { error: 'unauthorized' }, 401)
+  const route = parts.slice(1)
+
+  if (route[0] === 'quota' && request.method === 'GET') return json(request, await quota(env, claims.sub))
+  if (route[0] === 'jobs') {
+    if (route.length === 1 && request.method === 'POST') return createJob(request, env, claims)
+    if (route.length === 1 && request.method === 'GET') {
+      const rows = await env.DB.prepare('SELECT * FROM jobs WHERE user_id=? AND created_at>? ORDER BY created_at DESC LIMIT 50')
+        .bind(claims.sub, deps.now() - num(env.PRO_SHARE_DAYS, 90) * DAY).all()
+      return json(request, { jobs: (rows.results ?? []).map(publicJob) })
+    }
+    if (route.length === 3 && route[2] === 'complete' && request.method === 'POST') return completeJob(request, env, claims, route[1])
+    if (route.length === 2) {
+      const job = await ownedJob(env, route[1], claims.sub)
+      if (!job) return json(request, { error: 'not_found' }, 404)
+      if (request.method === 'GET') return json(request, publicJob(job))
+      if (request.method === 'DELETE') { await revoke(env, job); return json(request, { ok: true }) }
+    }
+  }
+  if (route[0] === 'admin' && route[1] === 'share' && route[2] && request.method === 'DELETE') {
+    if (!admins(env).includes(claims.sub)) return json(request, { error: 'forbidden' }, 403)
+    const job = await env.DB.prepare('SELECT * FROM jobs WHERE share_id=?').bind(route[2]).first()
+    if (!job) return json(request, { error: 'not_found' }, 404)
+    await revoke(env, job)
+    return json(request, { ok: true })
+  }
+  return json(request, { error: 'not_found' }, 404)
+}
+
+export default {
+  fetch: (request, env, ctx) => handle(request, env, ctx).catch(() => new Response('Internal error', { status: 500 })),
+  scheduled: (event, env, ctx) => ctx.waitUntil(cleanup(env)),
+}
