@@ -1,0 +1,12 @@
+{
+  "title": "Wollen Sie es versenden?",
+  "body": "Versenden Sie es zertifiziert: korrigierte IFC + Bericht mit Ihrem Logo + überprüfbarer Link.",
+  "reserve": "Benachrichtigen / reservieren",
+  "dismiss": "Nicht jetzt",
+  "emailPlaceholder": "Ihre E-Mail",
+  "consent": "Ich möchte eine E-Mail zum zertifizierten Versand erhalten. Ich kann mich jederzeit abmelden.",
+  "submit": "Reservieren",
+  "sending": "Wird gesendet…",
+  "done": "Reserviert. Wir melden uns, sobald es bereit ist. Ihr Export oder Link bleibt unverändert.",
+  "error": "Senden fehlgeschlagen. Prüfen Sie die E-Mail und versuchen Sie es erneut."
+}

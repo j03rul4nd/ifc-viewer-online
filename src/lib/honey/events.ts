@@ -24,6 +24,9 @@ export function honeySource(feature: PaidIntentFeature): `honey:${PaidIntentFeat
   return `honey:${feature}`
 }
 
+/** Where the "send it certified" offer (Momento 3) appeared. */
+export type SendSurface = 'share' | 'report_export' | 'ifc_export'
+
 export type LimitKind = 'monthly' | 'expiry' | 'trial_end' | 'size'
 export type EmailDomainType = 'business' | 'free' | 'edu' | 'unknown'
 
@@ -44,6 +47,9 @@ export interface HoneyEvents {
   version_banner_shown: { reason: 'guids' | 'projectName' | 'fileName' }
   version_banner_accepted: { reason: 'guids' | 'projectName' | 'fileName' }
   version_banner_dismissed: undefined
+  certified_send_shown: { surface: SendSurface; signed_in: boolean }
+  certified_send_accepted: { surface: SendSurface }
+  certified_send_dismissed: { surface: SendSurface }
   compare_completed: { kind: string; changes: number }
   version_revalidated: undefined
   federation_saved: { models: number }
