@@ -27,7 +27,9 @@
     "redirecting": "リダイレクト中…"
   },
   "billing": {
-    "notYet": "お支払い機能はまだ有効ではありません — Pro は近日公開です。"
+    "notYet": "お支払い機能はまだ有効ではありません — Pro は近日公開です。",
+    "waitlistJoined": "Pro のリストに登録しました。リリース時にお知らせします。",
+    "waitlistFailed": "Pro のリストに登録できませんでした。後でもう一度お試しください。"
   },
   "reserve": {
     "title": "Pro をローンチ価格で予約",

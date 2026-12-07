@@ -1,12 +1,18 @@
 // ─── Blog lead form ───────────────────────────────────────────────────────────
-// Name, email, one role select and an unticked consent box. Posts to /api/lead
-// (Worker /lead → KV) with the same shape as the MSP form. Analytics get the
-// topic and role only — never the name or the email.
+// Name, email, one role select and an unticked consent box. Goes to the
+// subscribe Worker (/subscribe → KV + Resend audience); /api/lead is not routed
+// on the production host. The name is only used for validation. Analytics get
+// the topic and role only — never the name or the email.
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Interest, OfferKey } from '../../lib/blog-cta'
 import { trackLeadSubmitted } from '../../lib/analytics'
+import { subscribeEmail } from '../../lib/subscribe'
+
+/** Subscribe `source` for a blog lead (Worker keeps ≤ 80 chars of [\w:.-]). */
+export const blogLeadSource = (offerKey: string, role: string, slug: string): string =>
+  `blog_lead:${offerKey}:${role || 'none'}:${slug}`.replace(/[^\w:.-]/g, '').slice(0, 80)
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const BLOG_LEAD_ROLES = ['bim_coordinator', 'engineer', 'steel_detailer', 'contractor', 'owner_operator', 'other'] as const
@@ -25,7 +31,6 @@ export default function BlogLeadForm(props: {
   const { slug, category, interest, offerKey, lang } = props
   const { t } = useTranslation('blog', { keyPrefix: 'cta', lng: lang })
   const feature = t(`feature.${offerKey}`)
-  const startedAt = useRef(Date.now())
   const [consent, setConsent] = useState(false)
   const [send, setSend] = useState<SendState>({ kind: 'idle' })
   const [fieldError, setFieldError] = useState<string | null>(null)
@@ -40,21 +45,15 @@ export default function BlogLeadForm(props: {
     if (!EMAIL_RE.test(email)) return setFieldError(t('lead.errorEmail'))
     setFieldError(null)
     setSend({ kind: 'sending' })
+    // Honeypot filled = bot: show the thank-you, send nothing.
+    if (val('website')) { setSend({ kind: 'sent' }); return }
     try {
-      const res = await fetch('/api/lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name, email, company: '',
-          message: `blog:${slug}`.slice(0, 1000),
-          website: val('website'),
-          elapsed_ms: Date.now() - startedAt.current,
-          event: 'blog', entry: category.slice(0, 20), profile: role.slice(0, 20),
-          intent: interest, feature: offerKey,
-        }),
+      // /api/lead has no route on the production host (404/403): use the
+      // subscribe Worker, which is in the bundle and live (T-370).
+      const r = await subscribeEmail(email, blogLeadSource(offerKey, role, slug), lang.slice(0, 2), {
+        surface: 'blog', plan: offerKey, consent: t('lead.consent', { feature }),
       })
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null
-      if (res.ok && data?.ok) {
+      if (r.ok || r.already) {
         setSend({ kind: 'sent' })
         trackLeadSubmitted({ surface: 'blog', source: `blog_${category}`.slice(0, 40), topic: interest, category, role: role || 'none' })
       } else {

@@ -27,7 +27,9 @@
     "redirecting": "Redirection…"
   },
   "billing": {
-    "notYet": "Les paiements ne sont pas encore activés — Pro arrive bientôt."
+    "notYet": "Les paiements ne sont pas encore activés — Pro arrive bientôt.",
+    "waitlistJoined": "Vous êtes sur la liste Pro, nous vous préviendrons au lancement.",
+    "waitlistFailed": "Impossible de vous inscrire sur la liste Pro. Réessayez plus tard."
   },
   "reserve": {
     "title": "Réservez Pro au prix de lancement",

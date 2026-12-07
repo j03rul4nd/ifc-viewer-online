@@ -5,7 +5,7 @@
 // storage is injectable so the logic is unit-tested without a DOM.
 
 import { subscribeEmail, type SubscribeResult } from '../subscribe'
-import { trackEmailCaptured, trackProReserveClicked, type ProReserveSurface } from '../analytics'
+import { trackEmailCaptured, trackProReserveClicked, trackWaitlistJoined, type ProReserveSurface } from '../analytics'
 
 /** Billing is on only when VITE_BILLING_ENABLED is exactly "true" or "1". */
 export function isBillingEnabled(env: Record<string, unknown> = import.meta.env): boolean {
@@ -50,6 +50,50 @@ export async function reservePro(
   try { storage?.setItem(RESERVED_KEY, '1') } catch { /* private mode: in-memory only */ }
   trackEmailCaptured({ source, already_subscribed: Boolean(r.already), locale })
   return 'reserved'
+}
+
+export const PRO_WAITLIST_SOURCE = 'pro_waitlist'
+
+/**
+ * Checkout answered "billing off" (service_disabled / cloud_disabled): the
+ * signed-in user's Clerk email joins the Pro waitlist automatically.
+ * Only 'reserved' may be shown as saved; anything else is an honest failure.
+ */
+export async function joinProWaitlist(
+  email: string | null,
+  locale = 'en',
+  deps: { subscribe?: typeof subscribeEmail; storage?: KV | null } = {},
+): Promise<ReserveOutcome> {
+  const subscribe = deps.subscribe ?? subscribeEmail
+  const storage = deps.storage === undefined ? safeStorage() : deps.storage
+  if (!email) return 'failed'
+  let r: SubscribeResult
+  try { r = await subscribe(email, PRO_WAITLIST_SOURCE, locale) } catch { return 'failed' }
+  if (!r.ok && !r.already) return 'failed'
+  try { storage?.setItem(RESERVED_KEY, '1') } catch { /* private mode */ }
+  trackWaitlistJoined({ source: 'pro_checkout' })
+  trackEmailCaptured({ source: PRO_WAITLIST_SOURCE, already_subscribed: Boolean(r.already), locale })
+  return 'reserved'
+}
+
+/**
+ * Handle a checkout error that means "billing off": join the waitlist once
+ * and report the outcome via toast. Pure enough to test.
+ */
+export async function handleBillingOffCheckout(
+  email: string | null,
+  locale: string,
+  ui: {
+    toast: (msg: string, kind: 'success' | 'error') => void
+    t: (key: 'billing.waitlistJoined' | 'billing.waitlistFailed') => string
+    join?: typeof joinProWaitlist
+  },
+): Promise<ReserveOutcome | 'skipped'> {
+  if (!email) return 'skipped'
+  const r = await (ui.join ?? joinProWaitlist)(email, locale)
+  if (r === 'reserved') ui.toast(ui.t('billing.waitlistJoined'), 'success')
+  else ui.toast(ui.t('billing.waitlistFailed'), 'error')
+  return r
 }
 
 export const NEW_ACCOUNT_WINDOW_MS = 10 * 60 * 1000

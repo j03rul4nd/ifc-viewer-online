@@ -1060,6 +1060,11 @@ export function trackProReserveClicked(props: { surface: ProReserveSurface }): v
   track('pro_reserve_clicked', props)
 }
 
+/** A signed-in user hit Pro checkout while billing is off and joined the Pro waitlist. */
+export function trackWaitlistJoined(props: { source: 'pro_checkout' }): void {
+  track('waitlist_joined', props)
+}
+
 export function trackCheckoutStarted(props: { interval: 'month' | 'year' }): void {
   track('checkout_started', { ...props, source: lastProSource ?? 'unknown' })
 }
