@@ -22,9 +22,10 @@ import path from 'path'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from './pricing/pricing-data'
-import { COPY, type PricingCopy } from './pricing/pricing-i18n'
+import { COPY } from './pricing/pricing-i18n'
 import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
+import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
 import { isoCss, isoFigure } from './pricing/iso-explainers'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
@@ -232,11 +233,81 @@ function notify(lang: PricingLang): string {
     </section>`
 }
 
-function faq(c: PricingCopy): string {
+// ── Story blocks (T-436) ─────────────────────────────────────────────────────
+
+/** Numbers every story string may use, formatted for the language. */
+function storyVars(lang: PricingLang): Record<string, string> {
+  const n = new Intl.NumberFormat(lang)
+  return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly) }
+}
+
+/** Real captures for scenes 1 and 3 (public/screens/proof/); scene 2 is text only. */
+export const SCENE_SHOTS: (null | { src: string; w: number; h: number })[] = [
+  { src: '/screens/proof/viewer-validation.jpg', w: 2880, h: 1800 },
+  null,
+  { src: '/screens/proof/delivery-report.jpg', w: 1616, h: 1072 },
+]
+
+function hero(lang: PricingLang): string {
+  const s = STORY[lang], home = lang === 'en' ? '/' : `/${lang}/`
   return `
-    <section class="sec wrap" aria-labelledby="faq-h">
-      <h2 id="faq-h">${esc(c.faq.h2)}</h2>
-      <div class="faq">${c.faq.items.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+    <section class="hero wrap" id="story-hero" data-block="hero">
+      <h1>${esc(s.h1)}</h1>
+      <p class="lead">${esc(fill(s.lead, storyVars(lang)))}</p>
+      <p class="hero-acts"><a class="btn btn-main" href="${home}" data-cta="hero_check" hreflang="${lang}">${esc(s.cta)}</a>
+        <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">${esc(s.toPlans)}</a></p>
+    </section>`
+}
+
+function scenes(lang: PricingLang): string {
+  const s = STORY[lang]
+  const li = s.scenes.map((sc, i) => {
+    const img = SCENE_SHOTS[i]
+    const fig = img && sc.alt ? `<figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(sc.alt)}" loading="lazy" decoding="async" /></picture></figure>` : ''
+    return `<li><p class="scene-n">${esc(sc.name)}</p><h3>${esc(sc.title)}</h3><p>${esc(sc.body)}</p>${fig}</li>`
+  }).join('')
+  return `
+    <section class="sec wrap" id="story" data-block="scenes" aria-labelledby="story-h">
+      <h2 id="story-h">${esc(s.scenesH2)}</h2>
+      <ol class="scenes">${li}</ol>
+    </section>`
+}
+
+function compare(lang: PricingLang): string {
+  const s = STORY[lang], v = storyVars(lang)
+  const rows = (['time', 'price', 'privacy'] as const).map((k) => {
+    const r = s.cmpRows[k]
+    return `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) => `<td${i === 2 ? ' class="us"' : ''}>${esc(fill(c, v))}</td>`).join('')}</tr>`
+  }).join('')
+  return `
+    <section class="sec wrap" id="compare" data-block="compare" aria-labelledby="compare-h">
+      <h2 id="compare-h">${esc(s.cmpH2)}</h2>
+      <div class="cmp3"><table><thead><tr><td></td>${s.cmpCols.map((c, i) => `<th scope="col"${i === 2 ? ' class="us"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="anchor">${esc(s.cmpNote)}</p>
+    </section>`
+}
+
+/** Objections first (T-436), then the plan questions that were already there. */
+export function faqItems(lang: PricingLang): { q: string; a: string }[] {
+  const v = storyVars(lang)
+  return [...STORY[lang].faq.map(({ q, a }) => ({ q, a: fill(a, v) })), ...COPY[lang].faq.items]
+}
+
+function faq(lang: PricingLang): string {
+  return `
+    <section class="sec wrap" id="faq" data-block="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">${esc(STORY[lang].faqH2)}</h2>
+      <div class="faq">${faqItems(lang).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+    </section>`
+}
+
+function close(lang: PricingLang): string {
+  const s = STORY[lang], home = lang === 'en' ? '/' : `/${lang}/`
+  return `
+    <section class="sec wrap close" id="close" data-block="close" aria-labelledby="close-h">
+      <h2 id="close-h">${esc(s.closeH2)}</h2>
+      <p><a class="btn btn-main" href="${home}" data-cta="close_check" hreflang="${lang}">${esc(s.cta)}</a></p>
+      <p class="small">${esc(s.closeNote)}</p>
     </section>`
 }
 
@@ -271,7 +342,7 @@ export function renderPricingPage(lang: PricingLang): string {
     '@graph': [
       { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description: c.meta.description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
       { '@type': 'Product', name: 'IFC Viewer Online', url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
-      { '@type': 'FAQPage', mainEntity: c.faq.items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'FAQPage', mainEntity: faqItems(lang).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   }
   // Strings the script needs, already in this language.
@@ -318,17 +389,19 @@ ${alternates}
   </header>
 
   <main>
-    <section class="hero wrap">
-      <h1>${esc(c.h1)}</h1>
-      <p class="lead">${esc(c.lead)}</p>
-    </section>
+${hero(lang)}
+${scenes(lang)}
+<div data-block="plans">
 ${plans(lang)}
 ${ladder(lang)}
     <section class="wrap isx-strip">${isoFigure('flow', lang)}</section>
 ${more(lang)}
 ${split(lang)}
 ${notify(lang)}
-${faq(c)}
+</div>
+${compare(lang)}
+${faq(lang)}
+${close(lang)}
   </main>
 
   <footer class="wrap foot">
@@ -651,6 +724,20 @@ h3{font-size:var(--t-l)}
 .tripwire{display:grid;gap:6px;margin-top:4px}
 .tripwire > label,.tripwire .note{font-size:var(--t-s);color:var(--text-2)}
 .tripwire.done .wl-row,.tripwire.done .note{display:none}
+.hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.scenes{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.scenes p{color:var(--text-2);font-size:var(--t-s)}
+.scenes .scene-n{color:var(--accent-text);font-weight:600}
+.cmp3{margin-top:20px;overflow-x:auto}
+.cmp3 table{width:100%;border-collapse:collapse;min-width:560px}
+.cmp3 th,.cmp3 td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:var(--t-s)}
+.cmp3 td{color:var(--text-2)}
+.cmp3 .us{background:var(--panel);color:var(--text)}
+.close{text-align:center}
+.close p{margin-top:16px}
+.close .small{color:var(--text-2);font-size:var(--t-s)}
 .anchor{margin-top:14px;font-size:var(--t-s);color:var(--text-2)}
 
 .faq{margin-top:20px;max-width:820px;border-top:1px solid var(--line)}
