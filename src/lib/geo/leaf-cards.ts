@@ -76,15 +76,15 @@ export function leafAtlas(): THREE.Texture | null {
       for (let k = 0; k < 26; k++) {
         const t = k / 26
         const x0 = side * t * reach, y0 = by + t * 14
-        const v = 120 + r() * 80
-        g.strokeStyle = `rgb(${v * 0.9 | 0},${v | 0},${v * 0.9 | 0})`
-        g.lineWidth = 2.2
+        const v = 95 + r() * 70
+        g.strokeStyle = `rgb(${v * 0.82 | 0},${v | 0},${v * 0.86 | 0})`
+        g.lineWidth = 3
         g.beginPath(); g.moveTo(x0, y0)
         g.lineTo(x0 + side * (6 + r() * 6), y0 - 10 - r() * 8); g.stroke()
         g.beginPath(); g.moveTo(x0, y0)
         g.lineTo(x0 + side * (6 + r() * 6), y0 + 10 + r() * 8); g.stroke()
       }
-      g.strokeStyle = 'rgb(120,105,80)'; g.lineWidth = 2.5
+      g.strokeStyle = 'rgb(70,84,62)'; g.lineWidth = 2.5
       g.beginPath(); g.moveTo(0, by); g.lineTo(side * reach, by + 14); g.stroke()
     }
   }
@@ -144,7 +144,7 @@ export function leafCardGeometry(species: CardSpecies, seed = 1): THREE.BufferGe
       const a = r() * Math.PI * 2, el = (r() - 0.25) * 1.2
       return new THREE.Vector3(Math.cos(a) * Math.cos(el) * 0.55, Math.sin(a) * Math.cos(el) * 0.55, Math.sin(el) * 0.5)
     })
-    for (let i = 0; i < 72; i++) {
+    for (let i = 0; i < 90; i++) {
       const lobe = lobes[i % lobes.length]
       const off = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.7).add(lobe)
       const c = off.clone().multiply(rad).add(centre)
@@ -205,7 +205,7 @@ function sunDir(sun: SurfaceSun): THREE.Vector3 {
  */
 export function createLeafCardMaterial(opts: { sun: SurfaceSun; mToN: number }): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
-    map: leafAtlas(), alphaTest: 0.42, side: THREE.DoubleSide, metalness: 0, roughness: 0.62,
+    map: leafAtlas(), alphaTest: 0.42, side: THREE.DoubleSide, metalness: 0, roughness: 0.75,
   })
   mat.name = 'leaf-cards'
   mat.customProgramCacheKey = () => 'leaf-cards'
@@ -282,7 +282,12 @@ export function createLeafCardMaterial(opts: { sun: SurfaceSun; mToN: number }):
             diffuseColor.a *= texel.a;
             // The atlas carries value only; the instance tint carries hue.
             float lum = dot(texel.rgb, vec3(0.3, 0.59, 0.11));
-            diffuseColor.rgb *= vTint * (0.45 + 0.75 * lum);
+            // Needles (right half of the atlas) are darker and bluer than leaves.
+            float needle = step(0.5, vMapUv.x);
+            // Fir needles hold a deep blue-green under any sun: pull the tint there
+            // so a low golden light does not turn the spruce woods tan.
+            vec3 fir = mix(vTint, vec3(0.10, 0.30, 0.17), 0.7);
+            diffuseColor.rgb *= mix(vTint * (0.45 + 0.75 * lum), fir * (0.8 + 0.6 * lum), needle);
           } else {
             diffuseColor.rgb *= vec3(0.30, 0.22, 0.15);
           }
@@ -297,12 +302,14 @@ export function createLeafCardMaterial(opts: { sun: SurfaceSun; mToN: number }):
         #include <emissivemap_fragment>
         vec3 Nw = normalize(vWorldN);
         // Hemisphere fill: cool sky from above, warm bounce from the ground.
-        vec3 hemi = mix(vec3(0.20, 0.17, 0.11), vec3(0.38, 0.46, 0.58), Nw.z * 0.5 + 0.5);
-        totalEmissiveRadiance += diffuseColor.rgb * hemi * 0.16 * mix(0.4, 1.0, vAO);
+        vec3 hemi = mix(vec3(0.16, 0.20, 0.12), vec3(0.36, 0.46, 0.60), Nw.z * 0.5 + 0.5);
+        totalEmissiveRadiance += diffuseColor.rgb * hemi * 0.45 * mix(0.4, 1.0, vAO);
         // Translucency: sun leaking through the leaves on the far side.
         float back = clamp(dot(-normalize(vViewPosition), (viewMatrix * vec4(uSunDir, 0.0)).xyz), 0.0, 1.0);
         float thin = clamp(1.0 - dot(Nw, uSunDir) * 0.5, 0.0, 1.0);
-        totalEmissiveRadiance += vTint * vec3(1.0, 0.86, 0.45) * pow(back, 3.0) * thin * 0.55 * vLeaf * vAO;
+        // Thin broad leaves glow when backlit; needles hardly transmit at all.
+        float needleT = step(0.5, vMapUv.x);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.6, 1.4, 0.7) * pow(back, 3.0) * thin * 0.6 * vLeaf * vAO * (1.0 - 0.85 * needleT);
       `)
       .replace('#include <opaque_fragment>', /* glsl */ `
         // Aerial perspective: woods fade to blue-grey haze with distance.

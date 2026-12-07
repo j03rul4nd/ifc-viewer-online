@@ -122,8 +122,8 @@ export function seedUndergrowth(input: UndergrowthInput): { shrubs: UndergrowthP
     const y = (iy + variate(id, 83) - 0.5) * NEAR_CELL_M
     if (!input.openGround && !input.greens.some((g) => inside(x, y, g))) continue
     if (grassBlocked(x, y)) continue
-    const size = 0.35 + variate(id, 84) * 0.4
-    grass.push({ id, x, y, radiusM: size, heightM: 0.35 + variate(id, 85) * 0.55 })
+    const size = 0.28 + variate(id, 84) * 0.3
+    grass.push({ id, x, y, radiusM: size, heightM: 0.28 + variate(id, 85) * 0.4 })
     added++
   }
   return { shrubs, grass }

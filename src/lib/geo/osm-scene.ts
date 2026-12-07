@@ -4346,7 +4346,9 @@ function* undergrowthMeshes(
   })
   build(grass, grassClumpGeometry(), 'osm-grass-clumps', (id) => {
     const v = variate(id, 66)
-    return v < 0.1 ? [0.62, 0.58, 0.26] : [0.36 + v * 0.1, 0.52 + v * 0.08, 0.16]
+    // Ground-matched greens with the odd dry stem: the sward should read as
+    // the meadow standing up, not as yellow confetti on it.
+    return v < 0.08 ? [0.52, 0.50, 0.24] : [0.24 + v * 0.08, 0.40 + v * 0.08, 0.12 + v * 0.03]
   })
   return out
 }
