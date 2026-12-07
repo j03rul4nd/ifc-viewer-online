@@ -17,7 +17,8 @@ describe('procedural planting clearance', () => {
     expect(blocked(20, 1.9)).toBe(true)
     expect(blocked(41, -1)).toBe(true)
     expect(blocked(40, 20)).toBe(true)
-    expect(blocked(20, 4)).toBe(false)
+    expect(blocked(20, 3.5)).toBe(true) // road margin keeps crowns off the carriageway
+    expect(blocked(20, 6)).toBe(false)
   })
   it('does not clear parks above tunnels and does clear elevated bridge footprints', () => {
     expect(plantingClearance([{ ...path, vertical: readVerticalTags({ tunnel: 'yes' }) }], project)(20, 0)).toBe(false)
@@ -29,5 +30,16 @@ describe('procedural planting clearance', () => {
       expect(plantingClearance([{ ...path, kind, widthM: undefined, ring: square }], project)(20, 20)).toBe(true)
     }
     expect(plantingClearance([{ ...path, kind: 'rail' }], project)(20, 20)).toBe(false)
+  })
+  it('keeps trunks 3 m clear of a building footprint, but not further', () => {
+    const house: OsmFeature = { ...path, id: 'house', kind: 'building', widthM: undefined,
+      ring: [{ lat: 0, lon: 0 }, { lat: 0, lon: 10 }, { lat: 8, lon: 10 }, { lat: 8, lon: 0 }] }
+    const blocked = plantingClearance([house], project)
+    expect(blocked(5, 4)).toBe(true)
+    expect(blocked(12.5, 4)).toBe(true)
+    expect(blocked(5, -2.5)).toBe(true)
+    expect(blocked(-2, -1.5)).toBe(true)
+    expect(blocked(14, 4)).toBe(false)
+    expect(blocked(5, 12)).toBe(false)
   })
 })

@@ -220,8 +220,13 @@ if ( uNatureOn > 0.5 ) {
 			float pick = natHash( cell + 17.0 );
 			vec3 bloom = pick < 0.45 ? vec3( 0.95, 0.93, 0.82 ) : pick < 0.75 ? vec3( 0.98, 0.80, 0.25 ) : vec3( 0.62, 0.50, 0.85 );
 			// Tufts: darker, cooler strokes in a finer grid.
-			float tuft = smoothstep( 0.6, 0.9, natNoise( vNatureM * vec2( 3.1, 0.9 ) ) ) * 0.06;
+			float tuft = smoothstep( 0.55, 0.9, natNoise( vNatureM * vec2( 3.1, 0.9 ) ) ) * 0.12;
 			c *= 1.0 - tuft * open * near;
+			// Undergrowth: a scrubby, darker mottle along the wood's margin, so
+			// the canopy stands in brush rather than on a mown lawn.
+			float margin = isWood * ( 1.0 - isWood ) * 4.0 + isWood * 0.35;
+			float scrub = smoothstep( 0.45, 0.8, natNoise( vNatureM / 1.6 ) ) * margin;
+			c = mix( c, c * vec3( 0.62, 0.72, 0.55 ), clamp( scrub, 0.0, 1.0 ) * near * 0.8 );
 			c = mix( c, bloom, flower * open * near );
 		}
 	}

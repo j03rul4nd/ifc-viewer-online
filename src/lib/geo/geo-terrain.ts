@@ -38,6 +38,9 @@ import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-deta
 import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
+
+/** Multiplier for a city drape in Presentation: light warm stone, not snow. */
+const PAVEMENT_TINT = 0xb9b2a6
 import { isMemoryConstrained } from '../loading/device-profile'
 import { loadTileJson } from './basemap/tilejson'
 import type { Provenance, ProviderRef } from './elevation/types'
@@ -183,6 +186,12 @@ export interface TerrainPatch {
    * detail blend changes. No refetch in either case.
    */
   setLook(look: TerrainLook): void
+  /**
+   * Presentation only (T-364): tint the near-white basemap drape of a city to
+   * a warm paving tone, so pavements and plazas do not read as snow. Montane
+   * sites keep their natural-ground palette.
+   */
+  setPavement(on: boolean): void
   /**
    * Correct the measured ground where the map KNOWS better than the DEM — the
    * sand of a beach lies below its promenade wall, a step a grid of a few
@@ -429,6 +438,7 @@ function assemblePatch(
   let bitmap: ImageBitmap | null = null
   let style: TerrainStyle = 'imagery'
   let quality: SurfaceQuality = 'simple'
+  let pavement = false
   let exaggeration = 1
   let look: TerrainLook = { ...DEFAULT_TERRAIN_LOOK }
   let groundOverride: ((nx: number, ny: number, measuredM: number) => number) | null = null
@@ -687,7 +697,7 @@ function assemblePatch(
     mesh.material = material
     if (style === 'imagery' && texture) {
       material.map = texture
-      material.color.set(0xffffff)
+      material.color.set(pavement && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff)
     } else {
       material.map = null
       material.color.set(
@@ -834,6 +844,12 @@ function assemblePatch(
       style = next
       applyVisuals()
       recolor()
+    },
+
+    setPavement(on) {
+      if (disposed || pavement === on) return
+      pavement = on
+      applyVisuals()
     },
 
     setQuality(next) {

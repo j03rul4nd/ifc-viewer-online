@@ -486,6 +486,9 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
       const glade = clusterField(x, y)
       // A wood already thinned for the budget keeps every tree it has left.
       if (density > 0.5 && (rows ? variate(id, 15) < 0.15 : glade < 0.3 || variate(id, 15) > 0.6 + glade)) continue
+      // A thinned wood still gets small clearings, so its far slopes break up
+      // into stands instead of reading as contour rows.
+      if (density <= 0.5 && !rows && glade < 0.14) continue
 
       const d = distanceToEdge(x, y, ring)
       const edge = edgeBand > 0 ? Math.max(0, Math.min(1, 1 - d / edgeBand)) : 0
