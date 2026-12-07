@@ -2918,7 +2918,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
         {/* Export — opens the configurable export modal (multi-model aware) */}
         {result && exportModels.length > 0 && (
           <button
-            onClick={() => { setExportModalOpen(true); setSendOffer('report_export') }}
+            onClick={() => setExportModalOpen(true)}
             className="flex items-center gap-1 px-2 h-6 rounded text-[10px] bg-[var(--surface-2)] text-[var(--text-dim)] border border-[var(--border)] hover:text-[var(--text)] font-medium transition-colors shrink-0"
           >
             <svg width="10" height="10" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="opacity-70">

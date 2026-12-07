@@ -38,6 +38,9 @@ import { sha256Hex } from '../lib/certify/canonical'
 import { modelRegistry } from '../lib/model-registry'
 import { buildBadgeMarkdown } from '../lib/share-report'
 import { SheetGrip } from './mobile/SheetGrip'
+import CertifiedSendOffer from './honey/CertifiedSendOffer'
+import { canShowCertifiedSend } from '../lib/honey/certified-send'
+import { versionOfferSurface } from '../lib/honey/version-match'
 
 type ExportFormat = 'json' | 'csv' | 'certificate' | 'bcf' | 'delivery' | 'cobie'
 type Severity = 'error' | 'warning' | 'info'
@@ -181,6 +184,7 @@ export default function ValidationExportModal({
   const [certifyState, setCertifyState] = useState<CertifyUiState>('idle')
   const [copiedKey, setCopiedKey] = useState<'link' | 'badge' | null>(null)
   const [savedToHistory, setSavedToHistory] = useState(false)
+  const [reportDownloaded, setReportDownloaded] = useState(false)
 
   // Close on Escape
   useEffect(() => {
@@ -443,7 +447,9 @@ export default function ValidationExportModal({
       } as const
       trackFeatureUsed({ feature: featureByFormat[format] })
     }
-    onClose()
+    // Stay open only when the "send it certified" offer will actually show.
+    if (canShowCertifiedSend('report_export', versionOfferSurface())) setReportDownloaded(true)
+    else onClose()
   }
 
   // ── Verifiable certificate handlers ────────────────────────────────────────────
@@ -747,6 +753,11 @@ export default function ValidationExportModal({
             </section>
           )}
         </div>
+
+        {/* Momento 3: after the report was downloaded, never before. */}
+        {reportDownloaded && (
+          <CertifiedSendOffer surface="report_export" className="mx-4 my-2 shrink-0" />
+        )}
 
         {/* Footer — live summary + download */}
         <div className="px-4 py-3 border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--text-primary)_2%,transparent)] shrink-0 flex items-center justify-between gap-3">
