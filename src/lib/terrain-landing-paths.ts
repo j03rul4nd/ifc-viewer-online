@@ -36,3 +36,12 @@ export function terrainPath(lang: string): string {
   const l = (lang in TERRAIN_SLUG ? lang : 'en') as TerrainLang
   return `/${TERRAIN_SLUG[l]}/`
 }
+
+/** The mountain scene: FZK-Haus (IfcSite moved to Vielha) on terrain + buildings, Presentation look. */
+export const TERRAIN_SCENE_QUERY = '?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&map=terrain,buildings,showcase&look=golden&validate=0&camera=-24,17,33,6,3,-5'
+
+/** The scene in the viewer, tagged for the funnel (utm values survive analytics-url.ts). */
+export function terrainSceneHref(lang: string, source: string, medium: string): string {
+  const app = lang in TERRAIN_SLUG && lang !== 'en' ? `/${lang}/` : '/'
+  return `${app}${TERRAIN_SCENE_QUERY}&utm_source=${source}&utm_medium=${medium}`
+}

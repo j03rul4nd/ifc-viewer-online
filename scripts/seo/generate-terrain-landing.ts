@@ -44,6 +44,13 @@ export const pagePath = (l: Lang): string => `/${SLUGS[l]}/`
 export const pageUrl = (l: Lang): string => `${SITE}${pagePath(l)}`
 /** The live scene, in the page's language. */
 export const liveHref = (l: Lang): string => `${appPath(l)}${LIVE_QUERY}`
+/**
+ * The scene as a funnel link: utm_source/utm_medium are among the values the
+ * viewer's analytics keep (analytics-url.ts), so the viewer's pageview, then
+ * map_mode_enabled and map_detail_changed, can be tied back to this page.
+ */
+export const sceneHref = (l: Lang, medium: 'hero' | 'embed' | 'fullscreen' | 'bottom'): string =>
+  `${liveHref(l)}&utm_source=terrain_page&utm_medium=${medium}`
 const imgPath = (s: Shot) => `/${IMAGE_DIR}${s.file}.jpg`
 export const imgUrl = (s: Shot) => `${SITE}${imgPath(s)}`
 const srcset = (s: Shot) => s.webp.map((w) => `/${IMAGE_DIR}${s.file}-${w}.webp ${w}w`).join(', ')
@@ -52,7 +59,7 @@ const srcset = (s: Shot) => s.webp.map((w) => `/${IMAGE_DIR}${s.file}-${w}.webp 
 export function linkTarget(key: string, l: Lang): string | null {
   switch (key) {
     case 'viewer': return appPath(l)
-    case 'live': return liveHref(l)
+    case 'live': return sceneHref(l, 'fullscreen')
     case 'georef': return `${pre(l)}/blog/ifc-coordinates-georeferencing/`
     default: return null
   }
@@ -63,7 +70,7 @@ function rich(t: string, l: Lang): string {
   return esc(t).replace(LINK, (_m, text: string, key: string) => {
     const href = linkTarget(key, l)
     if (!href) throw new Error(`unknown link key "${key}" in ${l}: ${t.slice(0, 60)}`)
-    return `<a href="${href}">${text}</a>`
+    return `<a href="${esc(href)}"${key === 'live' ? ' data-cta="terrain_fullscreen"' : ''}>${text}</a>`
   })
 }
 export const plain = (t: string) => t.replace(LINK, '$1')
@@ -110,12 +117,32 @@ function compare(p: TerrainCopy): string {
     </section>`
 }
 
+// Funnel events, cookieless, the same way as the offer pages: PostHog EU,
+// no person profile, one random id per page view, nothing sent from localhost
+// or when the visitor opted out (GPC / DNT / the site's own switch).
+// landing_viewed → cta_clicked {cta} / compare_slider_used / live_scene_loaded.
+const TRACK_JS = `
+    var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+    var visit=(Date.now().toString(16)+Math.random().toString(16).slice(2)).slice(0,32);
+    var h=location.hostname,LOCAL=h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='0.0.0.0'||/[.]local(host)?$/.test(h);
+    function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+      if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+    function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+    var sent=window.__terrainEvents=[];
+    function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'terrain_page',lang:document.documentElement.lang};
+      for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||LOCAL)return;
+      try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+    track('$pageview');track('landing_viewed',{});
+    document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.getAttribute('data-cta')})})});
+`
+
 const BA_JS = `<script>
-  (function () {
+  (function () {${TRACK_JS}
     document.querySelectorAll('[data-ba]').forEach(function (el) {
       el.classList.add('ba-on');
       var r = el.querySelector('.ba-range');
-      var set = function (v) { el.style.setProperty('--x', v + '%'); };
+      var used = false;
+      var set = function (v) { el.style.setProperty('--x', v + '%'); if (!used) { used = true; track('compare_slider_used', {}); } };
       r.addEventListener('input', function () { set(r.value); });
       var drag = function (e) {
         var b = el.getBoundingClientRect();
@@ -133,6 +160,7 @@ const BA_JS = `<script>
         f.title = box.getAttribute('data-title');
         f.allow = 'fullscreen; xr-spatial-tracking';
         f.setAttribute('allowfullscreen', '');
+        track('live_scene_loaded', {});
         box.classList.add('live-on');
         box.replaceChildren(f);
       });
@@ -168,7 +196,7 @@ function live(p: TerrainCopy, l: Lang): string {
       <div class="container">
         ${head2(p.live.label, p.live.h2)}
         <p class="sub">${rich(p.live.p, l)}</p>
-        <div class="live" data-live="${esc(`${liveHref(l)}&ui=client`)}" data-title="${esc(p.live.title)}">
+        <div class="live" data-live="${esc(`${sceneHref(l, 'embed')}&ui=client`)}" data-title="${esc(p.live.title)}">
           <picture>
             <source type="image/webp" srcset="${srcset(poster)}" sizes="${SIZES}" />
             <img src="${imgPath(poster)}" width="${poster.width}" height="${poster.height}" alt="" loading="lazy" decoding="async" />
@@ -291,8 +319,8 @@ ${json(ld)}
         <h1>${esc(p.h1[0])} <span>${esc(p.h1[1])}</span></h1>
         <p class="lead">${rich(p.lead, l)}</p>
         <div class="go">
-          <a href="#live" class="btn" data-cta="terrain_hero">${esc(p.cta)}</a>
-          <a href="${app}" class="alt">${esc(p.cta2)}</a>
+          <a href="${esc(sceneHref(l, 'hero'))}" class="btn" data-cta="terrain_hero">${esc(p.cta)}</a>
+          <a href="${app}" class="alt" data-cta="terrain_viewer">${esc(p.cta2)}</a>
         </div>
         ${picture(HERO, p.hero.alt, p.hero.cap, { hero: true })}
       </div>
@@ -347,7 +375,8 @@ ${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l)}</p></
       <div class="container">
         <h2>${esc(p.bottom[0])}</h2>
         <p>${esc(p.bottom[1])}</p>
-        <a href="${app}" class="btn" data-cta="terrain_bottom">${esc(p.cta2)}</a>
+        <a href="${esc(sceneHref(l, 'bottom'))}" class="btn" data-cta="terrain_bottom">${esc(p.cta)}</a>
+        <p class="note"><a href="${app}" data-cta="terrain_viewer_bottom">${esc(p.cta2)}</a></p>
       </div>
     </section>
   </main>

@@ -380,8 +380,8 @@ footer a:hover{color:var(--lc-text)!important}
         <h1>IFC モデルを実際の 3D 地形の上に <span>生きた山岳風景の中で、ブラウザだけで</span></h1>
         <p class="lead">IFC ファイルをドロップすると、ビューアーが敷地の実際の起伏の上に配置し、周囲に OpenStreetMap の町並みを表示します。マップを「プレゼンテーション」に切り替えると斜面が息づきます。樹木、花咲く下草、野の花の草地、急斜面の岩、遠い尾根の青いかすみ。無料で、ファイルはパソコンの外に出ません。</p>
         <div class="go">
-          <a href="#live" class="btn" data-cta="terrain_hero">ライブシーンを開く</a>
-          <a href="/ja/" class="alt">無料の IFC ビューアーを開く</a>
+          <a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">ライブシーンを開く</a>
+          <a href="/ja/" class="alt" data-cta="terrain_viewer">無料の IFC ビューアーを開く</a>
         </div>
         <figure class="shot">
           <a href="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg"><picture>
@@ -464,8 +464,8 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">試してみる</p>
         <h2>自分でシーンを歩き回る</h2>
-        <p class="sub">クリックすると、ビエリャ上方の斜面に建つ FZK-Haus をここでビューアーに読み込みます。回転、草地へのズーム、または<a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&map=terrain,buildings,showcase&look=golden&validate=0&camera=-24,17,33,6,3,-5">全画面</a>で開けます。</p>
-        <div class="live" data-live="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;ui=client" data-title="ビエリャ上方の 3D 地形上の FZK-Haus IFC モデル、IFC Viewer Online でライブ表示">
+        <p class="sub">クリックすると、ビエリャ上方の斜面に建つ FZK-Haus をここでビューアーに読み込みます。回転、草地へのズーム、または<a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">全画面</a>で開けます。</p>
+        <div class="live" data-live="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="ビエリャ上方の 3D 地形上の FZK-Haus IFC モデル、IFC Viewer Online でライブ表示">
           <picture>
             <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
@@ -526,7 +526,8 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <h2>あなたのプロジェクトを、その斜面に</h2>
         <p>IFC を開き、マップをオンにしてプレゼンテーションを選ぶだけ。無料、ブラウザで。</p>
-        <a href="/ja/" class="btn" data-cta="terrain_bottom">無料の IFC ビューアーを開く</a>
+        <a href="/ja/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">ライブシーンを開く</a>
+        <p class="note"><a href="/ja/" data-cta="terrain_viewer_bottom">無料の IFC ビューアーを開く</a></p>
       </div>
     </section>
   </main>
@@ -552,10 +553,24 @@ footer a:hover{color:var(--lc-text)!important}
   </footer>
 <script>
   (function () {
+    var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+    var visit=(Date.now().toString(16)+Math.random().toString(16).slice(2)).slice(0,32);
+    var h=location.hostname,LOCAL=h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='0.0.0.0'||/[.]local(host)?$/.test(h);
+    function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+      if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+    function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+    var sent=window.__terrainEvents=[];
+    function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'terrain_page',lang:document.documentElement.lang};
+      for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||LOCAL)return;
+      try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+    track('$pageview');track('landing_viewed',{});
+    document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.getAttribute('data-cta')})})});
+
     document.querySelectorAll('[data-ba]').forEach(function (el) {
       el.classList.add('ba-on');
       var r = el.querySelector('.ba-range');
-      var set = function (v) { el.style.setProperty('--x', v + '%'); };
+      var used = false;
+      var set = function (v) { el.style.setProperty('--x', v + '%'); if (!used) { used = true; track('compare_slider_used', {}); } };
       r.addEventListener('input', function () { set(r.value); });
       var drag = function (e) {
         var b = el.getBoundingClientRect();
@@ -573,6 +588,7 @@ footer a:hover{color:var(--lc-text)!important}
         f.title = box.getAttribute('data-title');
         f.allow = 'fullscreen; xr-spatial-tracking';
         f.setAttribute('allowfullscreen', '');
+        track('live_scene_loaded', {});
         box.classList.add('live-on');
         box.replaceChildren(f);
       });

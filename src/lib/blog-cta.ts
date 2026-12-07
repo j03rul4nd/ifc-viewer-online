@@ -5,9 +5,10 @@
 
 import { pricingPath } from './pricing/pricing-paths'
 import { toolById, toolHref } from './blog-tools'
+import { terrainPath, terrainSceneHref } from './terrain-landing-paths'
 
-export type Interest = 'validation' | 'iso19650' | 'steel' | 'large' | 'twin' | 'open'
-export type OfferKey = 'health_pro' | 'iso19650_team' | 'steel_takeoff' | 'large_models' | 'twin' | 'viewer'
+export type Interest = 'validation' | 'iso19650' | 'steel' | 'large' | 'twin' | 'map' | 'open'
+export type OfferKey = 'health_pro' | 'iso19650_team' | 'steel_takeoff' | 'large_models' | 'twin' | 'map' | 'viewer'
 
 export interface PostLike {
   slug: string
@@ -36,7 +37,22 @@ const CATEGORY_RULES: Record<string, Interest> = {
 }
 
 /** The interest of a post on its own, ignoring the session. */
+/**
+ * Posts about putting an IFC on the 3D map (georeferencing, terrain, city
+ * context). Their offer is free: the mountain scene and its page, no plans
+ * link. A list, not a keyword rule: twin posts mention maps too and keep the
+ * twin offer.
+ */
+export const MAP_POSTS: ReadonlySet<string> = new Set([
+  'ifc-coordinates-georeferencing',
+  'view-ifc-on-3d-map-online',
+  'shanghai-city-bim-gis',
+  'ifc-video-3d-terrain-construction-progress',
+  'citygml-vs-ifc-vs-3d-tiles',
+])
+
 export function postInterest(post: PostLike): Interest {
+  if (MAP_POSTS.has(post.slug)) return 'map'
   const hay = [post.slug, post.title, ...(post.keywords ?? [])].join(' ').toLowerCase()
   for (const [re, interest] of KEYWORD_RULES) if (re.test(hay)) return interest
   return CATEGORY_RULES[post.categorySlug] ?? 'open'
@@ -67,6 +83,7 @@ const OFFER_KEY: Record<Interest, OfferKey> = {
   steel: 'steel_takeoff',
   large: 'large_models',
   twin: 'twin',
+  map: 'map',
   open: 'viewer',
 }
 
@@ -84,6 +101,9 @@ export function viewerHome(lang: string): string {
 }
 
 export function blogOffer(interest: Interest, lang: string): BlogOffer {
+  if (interest === 'map') {
+    return { viewerHref: terrainSceneHref(lang, 'blog', 'cta'), secondaryHref: terrainPath(lang), offerKey: 'map' }
+  }
   const viewerHref = interest === 'steel' ? '/?steel=demo&tour=steel' : viewerHome(lang)
   const role = PLAN_ROLE[interest]
   return {

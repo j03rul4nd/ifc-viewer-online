@@ -380,8 +380,8 @@ footer a:hover{color:var(--lc-text)!important}
         <h1>El teu model IFC sobre terreny 3D real <span>en un paisatge de muntanya viu, al navegador</span></h1>
         <p class="lead">Arrossega un fitxer IFC i el visor el col·loca sobre el relleu real de la parcel·la, amb el poble d’OpenStreetMap al voltant. Canvia el mapa a Presentació i el vessant cobra vida: arbres, sotabosc en flor, prats de flors silvestres, roca on el pendent és fort i boira blava a les carenes llunyanes. Gratuït, i el teu fitxer no surt de l’ordinador.</p>
         <div class="go">
-          <a href="#live" class="btn" data-cta="terrain_hero">Obrir l’escena en directe</a>
-          <a href="/ca/" class="alt">Obrir el visor IFC gratuït</a>
+          <a href="/ca/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">Obrir l’escena en directe</a>
+          <a href="/ca/" class="alt" data-cta="terrain_viewer">Obrir el visor IFC gratuït</a>
         </div>
         <figure class="shot">
           <a href="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg"><picture>
@@ -464,8 +464,8 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">Prova-ho</p>
         <h2>Recorre l’escena tu mateix</h2>
-        <p class="sub">Un clic carrega aquí el visor amb la FZK-Haus al seu vessant sobre Vielha. Gira, apropa’t al prat o obre-la a <a href="/ca/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&map=terrain,buildings,showcase&look=golden&validate=0&camera=-24,17,33,6,3,-5">pantalla completa</a>.</p>
-        <div class="live" data-live="/ca/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;ui=client" data-title="Model IFC FZK-Haus sobre terreny 3D sobre Vielha, en directe a IFC Viewer Online">
+        <p class="sub">Un clic carrega aquí el visor amb la FZK-Haus al seu vessant sobre Vielha. Gira, apropa’t al prat o obre-la a <a href="/ca/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">pantalla completa</a>.</p>
+        <div class="live" data-live="/ca/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="Model IFC FZK-Haus sobre terreny 3D sobre Vielha, en directe a IFC Viewer Online">
           <picture>
             <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
@@ -526,7 +526,8 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <h2>Posa el teu projecte al seu vessant</h2>
         <p>Obre un IFC, activa el mapa i tria Presentació. Gratuït, al navegador.</p>
-        <a href="/ca/" class="btn" data-cta="terrain_bottom">Obrir el visor IFC gratuït</a>
+        <a href="/ca/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">Obrir l’escena en directe</a>
+        <p class="note"><a href="/ca/" data-cta="terrain_viewer_bottom">Obrir el visor IFC gratuït</a></p>
       </div>
     </section>
   </main>
@@ -552,10 +553,24 @@ footer a:hover{color:var(--lc-text)!important}
   </footer>
 <script>
   (function () {
+    var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+    var visit=(Date.now().toString(16)+Math.random().toString(16).slice(2)).slice(0,32);
+    var h=location.hostname,LOCAL=h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='0.0.0.0'||/[.]local(host)?$/.test(h);
+    function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+      if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+    function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+    var sent=window.__terrainEvents=[];
+    function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'terrain_page',lang:document.documentElement.lang};
+      for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||LOCAL)return;
+      try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+    track('$pageview');track('landing_viewed',{});
+    document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.getAttribute('data-cta')})})});
+
     document.querySelectorAll('[data-ba]').forEach(function (el) {
       el.classList.add('ba-on');
       var r = el.querySelector('.ba-range');
-      var set = function (v) { el.style.setProperty('--x', v + '%'); };
+      var used = false;
+      var set = function (v) { el.style.setProperty('--x', v + '%'); if (!used) { used = true; track('compare_slider_used', {}); } };
       r.addEventListener('input', function () { set(r.value); });
       var drag = function (e) {
         var b = el.getBoundingClientRect();
@@ -573,6 +588,7 @@ footer a:hover{color:var(--lc-text)!important}
         f.title = box.getAttribute('data-title');
         f.allow = 'fullscreen; xr-spatial-tracking';
         f.setAttribute('allowfullscreen', '');
+        track('live_scene_loaded', {});
         box.classList.add('live-on');
         box.replaceChildren(f);
       });

@@ -45,7 +45,7 @@ import type { BuildingDetail, ContextTone } from '../../lib/geo/building-mesh'
 import { LIGHT_PRESETS, resolveLook } from '../../lib/geo/map-look'
 import { siteSunFor } from '../../lib/geo/site-sun'
 import {
-  trackMapModeEnabled, trackMapModeDisabled, trackMapLayerChanged,
+  trackMapModeEnabled, trackMapModeDisabled, trackMapLayerChanged, trackMapDetailChanged,
   trackMapPlacementSaved, trackMapTerrainToggled, trackMapGeorefExtracted, trackMapError,
 } from '../../lib/analytics'
 import type { ViewerAPI } from '../../lib/viewer'
@@ -416,6 +416,9 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   /** Facade detail — re-extrudes from the cached features, never refetches. */
   const setContextDetail = useCallback((level: BuildingDetail, opts?: { auto?: boolean }): void => {
     const s = useGeoStore.getState()
+    if (s.contextDetail !== level) {
+      trackMapDetailChanged({ level, auto: !!opts?.auto, from_link: new URLSearchParams(location.search).has('map') })
+    }
     s.setContextDetail(level, !opts?.auto)
     // A level chosen by hand supersedes an automatic step-down: the notice
     // offering the old level back would now be offering something else.

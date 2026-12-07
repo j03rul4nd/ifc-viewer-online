@@ -46,7 +46,7 @@ export default function BlogCta(props: { position: CtaPosition; interest: Intere
   }, [interest, position, category, slug])
 
   const click = (target: 'viewer' | 'plans') => () => trackBlogCtaClicked({ topic: interest, position, category, target })
-  const primaryLabel = interest === 'steel' ? t('primarySteel') : t('primary')
+  const primaryLabel = interest === 'steel' ? t('primarySteel') : interest === 'map' ? t('primaryMap') : t('primary')
   const feature = t(`feature.${offer.offerKey}`)
 
   const primary = (
@@ -58,7 +58,7 @@ export default function BlogCta(props: { position: CtaPosition; interest: Intere
   const secondary = offer.secondaryHref && (
     <a href={offer.secondaryHref} onClick={click('plans')} data-cta={`blog_${position}_plans`}
       className="ed-focus text-[14px] font-semibold text-[var(--accent-2)] underline-offset-2 hover:underline">
-      {t('secondary', { feature })}
+      {interest === 'map' ? t('secondaryMap') : t('secondary', { feature })}
     </a>
   )
 

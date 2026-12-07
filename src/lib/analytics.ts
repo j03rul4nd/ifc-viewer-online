@@ -774,6 +774,23 @@ export function trackMapModeEnabled(props: {
   track('map_mode_enabled', props)
 }
 
+/**
+ * The map panel was opened, and from where: the top-level toolbar button or
+ * the Tools menu. Measures whether the map is found at all.
+ */
+export function trackMapPanelOpened(props: { via: 'toolbar' | 'tools_menu' }): void {
+  track('map_panel_opened', props)
+}
+
+/**
+ * The look of the map's context changed (Simple / Detailed / Presentation).
+ * `auto` = stepped down by the frame-time guard, not chosen by the user.
+ * `from_link` = the visit arrived with a `?map=` deep link.
+ */
+export function trackMapDetailChanged(props: { level: 'simple' | 'detailed' | 'showcase'; auto: boolean; from_link: boolean }): void {
+  track('map_detail_changed', props)
+}
+
 /** Map mode disabled (duration in whole seconds). */
 export function trackMapModeDisabled(props: { duration_s: number }): void {
   track('map_mode_disabled', props)

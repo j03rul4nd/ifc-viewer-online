@@ -33,7 +33,7 @@ import { modelRegistry } from '../lib/model-registry'
 import { useCloudAccountStore, isAccountEnabled, openFeatureRequest } from '../stores/cloudAccountStore'
 import { MessageSquarePlus, Moon, Sun, Monitor } from 'lucide-react'
 import { useTheme } from '../theme'
-import { trackProEntryClick, trackExportClicked } from '../lib/analytics'
+import { trackProEntryClick, trackExportClicked, trackMapPanelOpened } from '../lib/analytics'
 import { useSceneContent } from '../hooks/useSceneContent'
 
 // Account surface (F2) — lazy so @clerk/* stays out of the eager bundle (I-1).
@@ -314,8 +314,9 @@ export default function Toolbar({
   const mapModeOn     = useGeoStore((s) => s.mapMode === 'on')
   const tourMode         = usePresentationStore((s) => s.mode)
   const setTourRecording = usePresentationStore((s) => s.setRecording)
-  const toggleGeoPanel = (): void => {
+  const toggleGeoPanel = (via: 'toolbar' | 'tools_menu' = 'tools_menu'): void => {
     const s = useGeoStore.getState()
+    if (!s.panelOpen) trackMapPanelOpened({ via })
     s.setPanelOpen(!s.panelOpen)
   }
   const solarPanelOpen = useSolarStore((s) => s.panelOpen)
@@ -881,6 +882,25 @@ export default function Toolbar({
           )}
         </ToolMenu>
       </div>
+      {/* Map — its own button once a model is open, so the 3D site (terrain,
+          OpenStreetMap city, Presentation look) is found without the Tools
+          menu. Desktop only; phones keep it in Tools. */}
+      {isGisEnabled() && content.models > 0 && (
+        <div className={`${compact ? 'tb-icons ' : ''}hidden md:flex items-center shrink-0 ml-1`}>
+          <button
+            type="button"
+            data-testid="toolbar-map"
+            onClick={() => { toggleGeoPanel('toolbar'); setOpenMenu(null) }}
+            title={t('map')}
+            aria-label={t('map')}
+            aria-pressed={geoPanelOpen || mapModeOn}
+            className={`inline-flex items-center justify-center gap-1.5 h-[28px] min-w-[28px] px-1.5 xl:px-2.5 rounded-[5px] text-[12px] font-medium whitespace-nowrap border transition-colors duration-100 ${geoPanelOpen || mapModeOn ? 'bg-[var(--surface-3,var(--surface-2))] text-[var(--text)] border-[var(--accent)]' : 'bg-transparent text-[var(--text-dim)] border-transparent hover:bg-[var(--surface-2)] hover:text-[var(--text)]'}`}
+          >
+            {MapSVG}
+            <span className="hidden xl:inline">{t('map')}</span>
+          </button>
+        </div>
+      )}
       {/* Screenshot, replay, studios and background — one menu on desktop,
           plain buttons on phones. Owns the replay buffer and the capture /
           studio modals, so it stays mounted at every width. */}

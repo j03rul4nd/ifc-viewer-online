@@ -380,8 +380,8 @@ footer a:hover{color:var(--lc-text)!important}
         <h1>O seu modelo IFC sobre terreno 3D real <span>numa paisagem de montanha viva, no navegador</span></h1>
         <p class="lead">Arraste um ficheiro IFC e o visualizador coloca-o sobre o relevo real do terreno, com a vila do OpenStreetMap à volta. Mude o mapa para Apresentação e a encosta ganha vida: árvores, sub-bosque em flor, prados de flores silvestres, rocha onde a inclinação é forte e neblina azul nas cumeadas distantes. Grátis, e o seu ficheiro não sai do seu computador.</p>
         <div class="go">
-          <a href="#live" class="btn" data-cta="terrain_hero">Abrir a cena ao vivo</a>
-          <a href="/pt/" class="alt">Abrir o visualizador IFC grátis</a>
+          <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">Abrir a cena ao vivo</a>
+          <a href="/pt/" class="alt" data-cta="terrain_viewer">Abrir o visualizador IFC grátis</a>
         </div>
         <figure class="shot">
           <a href="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg"><picture>
@@ -464,8 +464,8 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">Experimente</p>
         <h2>Percorra a cena por si</h2>
-        <p class="sub">Um clique carrega aqui o visualizador com a FZK-Haus na sua encosta acima de Vielha. Rode, aproxime-se do prado ou abra em <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&map=terrain,buildings,showcase&look=golden&validate=0&camera=-24,17,33,6,3,-5">ecrã inteiro</a>.</p>
-        <div class="live" data-live="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;ui=client" data-title="Modelo IFC FZK-Haus sobre terreno 3D acima de Vielha, ao vivo no IFC Viewer Online">
+        <p class="sub">Um clique carrega aqui o visualizador com a FZK-Haus na sua encosta acima de Vielha. Rode, aproxime-se do prado ou abra em <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=fullscreen" data-cta="terrain_fullscreen">ecrã inteiro</a>.</p>
+        <div class="live" data-live="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=embed&amp;ui=client" data-title="Modelo IFC FZK-Haus sobre terreno 3D acima de Vielha, ao vivo no IFC Viewer Online">
           <picture>
             <source type="image/webp" srcset="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look-800.webp 800w, /images/gis/fzk-haus-vielha-3d-terrain-presentation-look-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async" />
@@ -526,7 +526,8 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <h2>Ponha o seu próprio projeto na sua encosta</h2>
         <p>Abra um IFC, ligue o mapa e escolha Apresentação. Grátis, no navegador.</p>
-        <a href="/pt/" class="btn" data-cta="terrain_bottom">Abrir o visualizador IFC grátis</a>
+        <a href="/pt/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=bottom" class="btn" data-cta="terrain_bottom">Abrir a cena ao vivo</a>
+        <p class="note"><a href="/pt/" data-cta="terrain_viewer_bottom">Abrir o visualizador IFC grátis</a></p>
       </div>
     </section>
   </main>
@@ -552,10 +553,24 @@ footer a:hover{color:var(--lc-text)!important}
   </footer>
 <script>
   (function () {
+    var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+    var visit=(Date.now().toString(16)+Math.random().toString(16).slice(2)).slice(0,32);
+    var h=location.hostname,LOCAL=h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='0.0.0.0'||/[.]local(host)?$/.test(h);
+    function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+      if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+    function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+    var sent=window.__terrainEvents=[];
+    function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'terrain_page',lang:document.documentElement.lang};
+      for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||LOCAL)return;
+      try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+    track('$pageview');track('landing_viewed',{});
+    document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.getAttribute('data-cta')})})});
+
     document.querySelectorAll('[data-ba]').forEach(function (el) {
       el.classList.add('ba-on');
       var r = el.querySelector('.ba-range');
-      var set = function (v) { el.style.setProperty('--x', v + '%'); };
+      var used = false;
+      var set = function (v) { el.style.setProperty('--x', v + '%'); if (!used) { used = true; track('compare_slider_used', {}); } };
       r.addEventListener('input', function () { set(r.value); });
       var drag = function (e) {
         var b = el.getBoundingClientRect();
@@ -573,6 +588,7 @@ footer a:hover{color:var(--lc-text)!important}
         f.title = box.getAttribute('data-title');
         f.allow = 'fullscreen; xr-spatial-tracking';
         f.setAttribute('allowfullscreen', '');
+        track('live_scene_loaded', {});
         box.classList.add('live-on');
         box.replaceChildren(f);
       });

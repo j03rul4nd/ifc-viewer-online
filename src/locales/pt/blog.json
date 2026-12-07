@@ -46,7 +46,8 @@
       "steel": "Veja uma medição de aço num pavilhão real, no navegador.",
       "large": "Abra o seu IFC grande no navegador, nada é enviado.",
       "twin": "Abra o seu IFC no navegador e veja-o como gémeo.",
-      "open": "Abra o seu próprio IFC no navegador, nada é enviado."
+      "open": "Abra o seu próprio IFC no navegador, nada é enviado.",
+      "map": "Veja o seu IFC sobre o terreno real, com a vila à volta."
     },
     "midTitle": {
       "validation": "Experimente com o seu próprio modelo",
@@ -54,7 +55,8 @@
       "steel": "Experimente a medição de aço num pavilhão real",
       "large": "Experimente com o seu modelo mais pesado",
       "twin": "Comece o gémeo a partir do seu modelo",
-      "open": "Experimente com o seu próprio ficheiro"
+      "open": "Experimente com o seu próprio ficheiro",
+      "map": "Ponha o seu modelo no seu terreno"
     },
     "midBody": {
       "validation": "Criei o visualizador para que abra um IFC e veja o seu Health Score num minuto, localmente. O Validation Pro acrescenta o conjunto completo de regras e relatórios.",
@@ -62,7 +64,8 @@
       "steel": "Perfis, comprimentos e pesos agrupados por perfil, isolados em 3D e exportados. O Steel Takeoff faz isso nos seus próprios modelos.",
       "large": "O visualizador abre ficheiros grandes no seu navegador. Para conjuntos federados de vários modelos, estou a construir a federação de modelos grandes no Pro.",
       "twin": "O seu modelo é a base do gémeo. O Twin acrescenta dados em tempo real, camadas e cenas.",
-      "open": "O visualizador corre no seu navegador; o seu ficheiro nunca sai do seu computador."
+      "open": "O visualizador corre no seu navegador; o seu ficheiro nunca sai do seu computador.",
+      "map": "Abra um IFC e o visualizador coloca-o sobre terreno 3D real com a vila do OpenStreetMap à volta. Apresentação junta árvores, prados e neblina. Grátis, no navegador."
     },
     "primary": "Abrir o seu IFC no visualizador",
     "primarySteel": "Abrir a demo de medição de aço",
@@ -73,7 +76,8 @@
       "steel_takeoff": "Steel Takeoff",
       "large_models": "modelos grandes e federação (Pro)",
       "twin": "gémeo digital",
-      "viewer": "o visualizador"
+      "viewer": "o visualizador",
+      "map": "Mapa 3D"
     },
     "lead": {
       "title": "Quer saber quando {{feature}} se adequa ao seu trabalho?",
@@ -99,6 +103,8 @@
         "owner_operator": "Dono de obra / gestor",
         "other": "Outro"
       }
-    }
+    },
+    "primaryMap": "Abrir a cena de montanha",
+    "secondaryMap": "Ver o que o mapa faz"
   }
 }
