@@ -44,6 +44,7 @@ import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
 import { plantingClearanceSteps } from './planting-clearance'
+import { seedUndergrowth, type UndergrowthPlant } from './undergrowth'
 import { isShanghai } from './shanghai-region'
 import { roofPropAnchors } from './roof-props'
 import type { RoofProp, RoofPropBuilding, RoofPropKind } from './roof-props'
@@ -4171,12 +4172,118 @@ function* treeLayerSteps(
     group.add(trunks, canopy)
   }
 
+  // Presentation only (T-365): shrubs at the feet of the trees and grass clumps
+  // across the open ground near the model. Two more draws, bounded instances.
+  if (detailed && opts.assets && frame.hasTerrain) {
+    const under = yield* undergrowthMeshes(features, trees, opts, frame, focus, sun)
+    if (under) group.add(...under)
+  }
+
   // Where the grown trees stand, for the provenance map and the census: they
   // are procedural and must be counted as such (T-359, D-353).
   const seeded = grown.map((t) => { const ll = normalizedToLatLon(t.nx, t.ny); return { id: t.id, lat: ll.lat, lon: ll.lon, shape: t.shape } })
   return { object: group, count: trees.length, seeded }
 }
 
+
+/** Unit shrub: a squashed low-poly blob resting on z=0, one unit across. */
+function shrubGeometry(): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(0.5, 0)
+  g.translate(0, 0, 0.32)
+  return g
+}
+
+/** Unit grass clump: nine tapered blades fanning from a common foot, one unit tall. */
+function grassClumpGeometry(): THREE.BufferGeometry {
+  const pos: number[] = []
+  const nrm: number[] = []
+  const BLADES = 9
+  for (let i = 0; i < BLADES; i++) {
+    const a = (i / BLADES) * Math.PI * 2 + (i % 2) * 0.35
+    const c = Math.cos(a), sn = Math.sin(a)
+    // Feet spread over the clump, tips leaning out: a tussock, not a star.
+    const fx = c * 0.12, fy = sn * 0.12
+    const w = 0.13
+    const lean = 0.22 + (i % 3) * 0.09
+    const h = 1 - (i % 3) * 0.2
+    pos.push(fx - sn * w, fy + c * w, 0, fx + sn * w, fy - c * w, 0, c * lean, sn * lean, h)
+    // Up-facing normals: grass lit like the ground it grows from, no dark backs.
+    for (let k = 0; k < 3; k++) nrm.push(c * 0.3, sn * 0.3, 0.95)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3))
+  return g
+}
+
+function* undergrowthMeshes(
+  features: ReadonlyArray<OsmFeature>,
+  trees: ReadonlyArray<PlacedTree>,
+  opts: LayerMeshOptions,
+  frame: ReturnType<typeof groundFrameFor>,
+  focus: { nx: number; ny: number },
+  sun: NonNullable<LayerMeshOptions['sun']>,
+): Steps<THREE.InstancedMesh[] | null> {
+  const mToN = frame.mToN
+  const toMetres = (pt: LatLonPoint) => {
+    const { nx, ny } = latLonToNormalized(pt.lat, pt.lon)
+    return { x: (nx - focus.nx) / mToN, y: (ny - focus.ny) / mToN }
+  }
+  const clearance = yield* plantingClearanceSteps(features, toMetres)
+  const blocked = (x: number, y: number) =>
+    clearance(x, y) || !!opts.excludeAt?.(focus.nx + x * mToN, focus.ny + y * mToN)
+  const greens = features
+    .filter((f) => f.kind === 'green' && f.ring && f.ring.length >= 3 && f.style.cover && f.style.cover !== 'bare')
+    .map((f) => f.ring!.map(toMetres))
+  yield
+  const { shrubs, grass } = seedUndergrowth({
+    trees: trees.map((t) => ({ id: t.id, x: (t.nx - focus.nx) / mToN, y: (t.ny - focus.ny) / mToN, radiusM: t.radiusM })),
+    greens,
+    openGround: isMontane(opts.anchorLat, opts.anchorElevationM),
+    blocked,
+  })
+  if (shrubs.length + grass.length === 0) return null
+  const m = new THREE.Matrix4()
+  const pos = new THREE.Vector3()
+  const scale = new THREE.Vector3()
+  const quat = new THREE.Quaternion()
+  const zAxis = new THREE.Vector3(0, 0, 1)
+  const color = new THREE.Color()
+  const out: THREE.InstancedMesh[] = []
+  const build = (
+    list: UndergrowthPlant[], geometry: THREE.BufferGeometry, name: string,
+    tone: (id: string) => [number, number, number],
+  ) => {
+    if (list.length === 0) return
+    const material = createFoliageMaterial({ sun, clump: name === 'osm-shrubs' ? 1 : 0.6 })
+    if (name !== 'osm-shrubs') material.side = THREE.DoubleSide
+    const mesh = new THREE.InstancedMesh(geometry, material, list.length)
+    mesh.name = name
+    list.forEach((p, i) => {
+      const nx = focus.nx + p.x * mToN, ny = focus.ny + p.y * mToN
+      quat.setFromAxisAngle(zAxis, variate(p.id, 57) * Math.PI * 2)
+      // Sunk a little, so no clump floats over a downhill side.
+      pos.set(nx, ny, frame.groundZ(nx, ny) - 0.08 * mToN)
+      scale.set(p.radiusM * 2 * mToN, p.radiusM * 2 * mToN * (0.8 + variate(p.id, 58) * 0.4), p.heightM * mToN)
+      mesh.setMatrixAt(i, m.compose(pos, quat, scale))
+      mesh.setColorAt(i, color.setRGB(...tone(p.id)))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    out.push(mesh)
+  }
+  // Painted palette: deep bush greens with the odd olive and autumn-warm one;
+  // grass a sunlit yellow-green so the clumps catch the golden light.
+  build(shrubs, shrubGeometry(), 'osm-shrubs', (id) => {
+    const v = variate(id, 59)
+    return v < 0.12 ? [0.42, 0.40, 0.16] : v < 0.3 ? [0.30, 0.38, 0.14] : [0.16 + v * 0.06, 0.30 + v * 0.08, 0.12]
+  })
+  build(grass, grassClumpGeometry(), 'osm-grass-clumps', (id) => {
+    const v = variate(id, 66)
+    return v < 0.1 ? [0.62, 0.58, 0.26] : [0.36 + v * 0.1, 0.52 + v * 0.08, 0.16]
+  })
+  return out
+}
 
 /** Dispose a layer's GPU resources, whatever shape it took. */
 export function disposeLayer(object: THREE.Object3D): void {
