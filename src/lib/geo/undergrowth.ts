@@ -92,7 +92,10 @@ export function seedUndergrowth(input: UndergrowthInput): { shrubs: UndergrowthP
       continue
     }
     const size = 0.4 + variate(id, 64) * 0.55
-    grass.push({ id, x, y, radiusM: size, heightM: size * (0.9 + variate(id, 65) * 0.8) })
+    // Tall grass near the model (T-366): up to 1.8× within ~80 m, where the
+    // camera is close enough to see it sway, tapering to plain tussocks.
+    const tall = 1 + 0.8 * Math.max(0, 1 - Math.hypot(x, y) / 80)
+    grass.push({ id, x, y, radiusM: size, heightM: size * tall * (0.9 + variate(id, 65) * 0.8) })
   }
   return { shrubs, grass }
 }

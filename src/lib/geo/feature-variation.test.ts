@@ -490,3 +490,24 @@ describe('materialTone — a surveyed material outranks a guessed palette', () =
     }
   })
 })
+
+import { altitudeShape, clumpTone } from './feature-variation'
+describe('altitudeShape / clumpTone (T-366)', () => {
+  const share = (relief: number, north: number) => {
+    let n = 0
+    for (let i = 0; i < 2000; i++) if (altitudeShape(`t${i}`, 'broadleaf', relief, north) === 'needleleaf') n++
+    return n / 2000
+  }
+  it('puts more conifers upslope and on north faces', () => {
+    expect(share(150, 0)).toBeGreaterThan(share(0, 0) + 0.3)
+    expect(share(0, 1)).toBeGreaterThan(share(0, -1) + 0.3)
+  })
+  it('leaves planted silhouettes alone and is deterministic', () => {
+    expect(altitudeShape('x', 'palm', 500, 1)).toBe('palm')
+    expect(altitudeShape('y', 'broadleaf', 40, 0)).toBe(altitudeShape('y', 'broadleaf', 40, 0))
+  })
+  it('shares one tone per 40 m stand', () => {
+    expect(clumpTone(5, 5)).toEqual(clumpTone(30, 12))
+    for (const v of clumpTone(123, 456)) expect(v).toBeGreaterThan(0.7)
+  })
+})

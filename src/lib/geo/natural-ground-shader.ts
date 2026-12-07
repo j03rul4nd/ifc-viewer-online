@@ -198,10 +198,23 @@ if ( uNatureOn > 0.5 ) {
 	// Gentle shifts, not cut-outs (T-364): the landcover polygons are drawn
 	// with hard edges, so a strong contrast between them reads as pasted-on
 	// patches. A wood's floor is a deeper, cooler note of the same ground.
-	vec3 wood = base * vec3( 0.80, 0.88, 0.82 );
-	vec3 grass = base * vec3( 0.99, 1.02, 0.97 );
+	// Meadow patches (T-366): ~35 m blotches of lusher blue-green and sun-dried
+	// gold over the open ground, so a meadow is painted, not one flat green.
+	float patchN = natNoise( vNatureM / 35.0 + 11.3 );
+	base *= mix( vec3( 0.90, 1.02, 0.94 ), vec3( 1.09, 1.03, 0.84 ), smoothstep( 0.3, 0.75, patchN ) );
+	// Wildflower drifts: soft ~18 m sweeps tinted white, buttercup or violet,
+	// visible from afar as colour, close up resolved into specks below.
+	float drift = smoothstep( 0.62, 0.86, natNoise( vNatureM / 18.0 + 5.1 ) );
+	float dpick = natNoise( vNatureM / 90.0 + 2.2 );
+	vec3 dtint = dpick < 0.4 ? vec3( 1.08, 1.08, 1.02 ) : dpick < 0.7 ? vec3( 1.14, 1.08, 0.78 ) : vec3( 1.03, 0.95, 1.10 );
+	vec3 open0 = base * mix( vec3( 1.0 ), dtint, drift * 0.55 );
+	// Forest floor fades into the meadow (T-366): a mottled, lighter understorey
+	// so the hard edge of the landcover polygon dissolves into brush and shade.
+	float floorN = natNoise( vNatureM / 6.0 + 1.7 );
+	vec3 wood = base * mix( vec3( 0.83, 0.90, 0.84 ), vec3( 0.96, 0.99, 0.94 ), floorN );
+	vec3 grass = open0 * vec3( 0.99, 1.02, 0.97 );
 	vec3 c = diffuseColor.rgb;
-	c = mix( c, base, isBg );
+	c = mix( c, open0, isBg );
 	c = mix( c, wood, isWood );
 	c = mix( c, grass, isGrass );
 	{
@@ -216,7 +229,7 @@ if ( uNatureOn > 0.5 ) {
 			float meadow = smoothstep( 0.45, 0.75, natNoise( vNatureM / 14.0 ) );
 			vec2 fc = fract( vNatureM / 0.7 ) - 0.5;
 			float dotm = 1.0 - smoothstep( 0.12, 0.22, length( fc ) );
-			float flower = step( 0.93, h ) * meadow * dotm;
+			float flower = step( 0.93 - 0.08 * drift, h ) * max( meadow, drift ) * dotm;
 			float pick = natHash( cell + 17.0 );
 			vec3 bloom = pick < 0.45 ? vec3( 0.95, 0.93, 0.82 ) : pick < 0.75 ? vec3( 0.98, 0.80, 0.25 ) : vec3( 0.62, 0.50, 0.85 );
 			// Tufts: darker, cooler strokes in a finer grid.
