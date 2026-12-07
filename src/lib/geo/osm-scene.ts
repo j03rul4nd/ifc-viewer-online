@@ -44,6 +44,7 @@ import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
 import { plantingClearanceSteps } from './planting-clearance'
+import { leafAtlas, leafCardGeometry, createLeafCardMaterial, contactShadowGeometry, contactShadowMaterial, type CardSpecies } from './leaf-cards'
 import { seedUndergrowth, type UndergrowthPlant } from './undergrowth'
 import { isShanghai } from './shanghai-region'
 import { roofPropAnchors } from './roof-props'
@@ -138,6 +139,8 @@ export interface LayerMeshOptions {
    * time rather than emptying the canopy.
    */
   assets?: Map<string, THREE.BufferGeometry> | null
+  /** The model's own plan (+ a metre or two): where nothing at all may grow. */
+  footprintAt?: ((nx: number, ny: number) => boolean) | null
   /**
    * Ground the model already occupies, in normalized coordinates. Only the
    * seeded canopy consults it: a mapped tree inside the model is dropped by
@@ -3685,6 +3688,11 @@ const AUTHORED_TREE: Partial<Record<TreeShape, string>> = {
   palm: 'tree-palm',
 }
 
+/** Authored assets that Presentation redraws as leaf cards (T-367). */
+const LEAF_CARD_SPECIES: Record<string, CardSpecies | undefined> = {
+  'tree-broadleaf': 'broadleaf', 'tree-blossom': 'broadleaf', 'tree-olive': 'broadleaf', 'tree-conifer': 'conifer',
+}
+
 /** Authored asset per broadleaf variant — see `broadleafVariant`. */
 const AUTHORED_BROADLEAF: Record<BroadleafVariant, string> = {
   plain: 'tree-broadleaf',
@@ -4115,7 +4123,22 @@ function* treeLayerSteps(
     if (groups.length > 0) {
       for (const g of groups) {
         const unit = g.unit!
-        const mesh = new THREE.InstancedMesh(unit, createAuthoredTreeMaterial(), g.list.length)
+        // Presentation (T-367): broadleaf and conifer crowns become leaf
+        // cards — alpha-tested foliage lit as a volume — instead of the
+        // smooth authored blobs. Regional assets (Shanghai, palms, poplars)
+        // keep their authored meshes.
+        const cardSpecies = LEAF_CARD_SPECIES[g.name]
+        const cards = !!cardSpecies && leafAtlas() !== null
+        const mesh = cards
+          ? new THREE.InstancedMesh(leafCardGeometry(cardSpecies!), createLeafCardMaterial({ sun, mToN }), g.list.length)
+          : new THREE.InstancedMesh(unit, createAuthoredTreeMaterial(), g.list.length)
+        const meshGeo = mesh.geometry
+        if (cards) {
+          // Shadows cut by the leaf alpha, not by each card's square.
+          mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
+            depthPacking: THREE.RGBADepthPacking, map: leafAtlas(), alphaTest: 0.42, side: THREE.DoubleSide,
+          })
+        }
         // Named by SPECIES, not by asset file: 'tree-broadleaf' is the plain
         // broadleaf, and a layer name that leaked the filename would change the
         // name of a mesh nothing else about it changed.
@@ -4147,8 +4170,23 @@ function* treeLayerSteps(
           tint[i * 3 + 2] = b
         })
         mesh.instanceMatrix.needsUpdate = true
-        unit.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3))
+        meshGeo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3))
         group.add(mesh)
+        if (cards) {
+          // Soft contact shadow under every card tree: one transparent draw.
+          const disc = new THREE.InstancedMesh(contactShadowGeometry(), contactShadowMaterial(), g.list.length)
+          disc.name = `${mesh.name}-contact`
+          disc.renderOrder = 3
+          disc.userData.noShadow = true
+          g.list.forEach((placed, i) => {
+            const t = measure(placed)
+            pos.set(t.nx, t.ny, t.baseZ + 0.05 * mToN)
+            const rr = t.radiusM * 0.9 * mToN
+            disc.setMatrixAt(i, m.compose(pos, quat.identity(), scale.set(rr, rr, 1)))
+          })
+          disc.instanceMatrix.needsUpdate = true
+          group.add(disc)
+        }
       }
       continue
     }
@@ -4256,6 +4294,9 @@ function* undergrowthMeshes(
   const clearance = yield* plantingClearanceSteps(features, toMetres)
   const blocked = (x: number, y: number) =>
     clearance(x, y) || !!opts.excludeAt?.(focus.nx + x * mToN, focus.ny + y * mToN)
+  // Grass is a lawn, not a tree: it grows right up to the house (T-367).
+  const grassBlocked = (x: number, y: number) =>
+    clearance(x, y) || !!(opts.footprintAt ?? opts.excludeAt)?.(focus.nx + x * mToN, focus.ny + y * mToN)
   const greens = features
     .filter((f) => f.kind === 'green' && f.ring && f.ring.length >= 3 && f.style.cover && f.style.cover !== 'bare')
     .map((f) => f.ring!.map(toMetres))
@@ -4265,6 +4306,7 @@ function* undergrowthMeshes(
     greens,
     openGround: isMontane(opts.anchorLat, opts.anchorElevationM),
     blocked,
+    grassBlocked,
   })
   if (shrubs.length + grass.length === 0) return null
   const m = new THREE.Matrix4()

@@ -16,6 +16,10 @@ import type { Vec2 } from './surface-tessellation'
 
 export const MAX_SHRUBS = 2200
 export const MAX_GRASS_CLUMPS = 3200
+/** Extra fine tussocks close to the model (T-367): a sward, not dots. */
+export const MAX_NEAR_GRASS = 12000
+export const NEAR_GRASS_RADIUS_M = 55
+const NEAR_CELL_M = 0.9
 /** Shrubs are placed around trees this close to the model. */
 export const UNDERGROWTH_RADIUS_M = 420
 /** Grass clumps cover open ground this close to the model. */
@@ -34,6 +38,8 @@ export interface UndergrowthInput {
   openGround: boolean
   /** True where nothing may grow: buildings, roads, the model. */
   blocked: (x: number, y: number) => boolean
+  /** Where grass may not grow; defaults to `blocked`. */
+  grassBlocked?: (x: number, y: number) => boolean
 }
 
 function inside(x: number, y: number, ring: ReadonlyArray<Vec2>): boolean {
@@ -46,6 +52,7 @@ function inside(x: number, y: number, ring: ReadonlyArray<Vec2>): boolean {
 }
 
 export function seedUndergrowth(input: UndergrowthInput): { shrubs: UndergrowthPlant[]; grass: UndergrowthPlant[] } {
+  const grassBlocked = input.grassBlocked ?? input.blocked
   const shrubs: UndergrowthPlant[] = []
   // Nearest trees first, so the caps cut the far edge and never the foreground.
   const near = input.trees
@@ -96,6 +103,28 @@ export function seedUndergrowth(input: UndergrowthInput): { shrubs: UndergrowthP
     // camera is close enough to see it sway, tapering to plain tussocks.
     const tall = 1 + 0.8 * Math.max(0, 1 - Math.hypot(x, y) / 80)
     grass.push({ id, x, y, radiusM: size, heightM: size * tall * (0.9 + variate(id, 65) * 0.8) })
+  }
+  // Near sward (T-367): a fine jittered field of tussocks around the model,
+  // thinning outward so it hands over to the coarse field and the shader.
+  const ns = Math.ceil(NEAR_GRASS_RADIUS_M / NEAR_CELL_M)
+  const sward: Array<[number, number, number]> = []
+  for (let iy = -ns; iy <= ns; iy++) for (let ix = -ns; ix <= ns; ix++) {
+    const d = Math.hypot(ix, iy) * NEAR_CELL_M
+    if (d <= NEAR_GRASS_RADIUS_M) sward.push([d, ix, iy])
+  }
+  sward.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])
+  let added = 0
+  for (const [d, ix, iy] of sward) {
+    if (added >= MAX_NEAR_GRASS) break
+    const id = `n${ix},${iy}`
+    if (variate(id, 81) > 0.95 - 0.5 * (d / NEAR_GRASS_RADIUS_M)) continue
+    const x = (ix + variate(id, 82) - 0.5) * NEAR_CELL_M
+    const y = (iy + variate(id, 83) - 0.5) * NEAR_CELL_M
+    if (!input.openGround && !input.greens.some((g) => inside(x, y, g))) continue
+    if (grassBlocked(x, y)) continue
+    const size = 0.35 + variate(id, 84) * 0.4
+    grass.push({ id, x, y, radiusM: size, heightM: 0.35 + variate(id, 85) * 0.55 })
+    added++
   }
   return { shrubs, grass }
 }

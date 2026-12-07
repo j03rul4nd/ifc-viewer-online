@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GRASS_RADIUS_M, MAX_GRASS_CLUMPS, MAX_SHRUBS, seedUndergrowth } from './undergrowth'
+import { GRASS_RADIUS_M, MAX_GRASS_CLUMPS, MAX_NEAR_GRASS, MAX_SHRUBS, seedUndergrowth } from './undergrowth'
 
 const square = (h: number) => [{ x: -h, y: -h }, { x: h, y: -h }, { x: h, y: h }, { x: -h, y: h }]
 
@@ -12,7 +12,7 @@ describe('seedUndergrowth', () => {
     expect(a).toEqual(b)
     expect(a.shrubs.length).toBeGreaterThan(0)
     expect(a.shrubs.length).toBeLessThanOrEqual(MAX_SHRUBS)
-    expect(a.grass.length).toBeLessThanOrEqual(MAX_GRASS_CLUMPS)
+    expect(a.grass.length).toBeLessThanOrEqual(MAX_GRASS_CLUMPS + MAX_NEAR_GRASS)
     for (const g of a.grass) expect(Math.hypot(g.x, g.y)).toBeLessThanOrEqual(GRASS_RADIUS_M + 6)
   })
 
