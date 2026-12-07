@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   ref TEXT,
   locale TEXT,
   tier TEXT DEFAULT 'free',   -- plan at creation: free|trial|founder|pro (claim priority, retention)
-  charge TEXT                 -- what it consumed: taste|trial|NULL (refunded on failure)
+  charge TEXT,                -- what it consumed: taste|trial|NULL (refunded on failure)
+  summary TEXT                -- optional JSON {elements,issues,changes} for the ready email (T-410b)
 );
 CREATE INDEX IF NOT EXISTS jobs_queue ON jobs(kind, status, created_at);
 CREATE INDEX IF NOT EXISTS jobs_user ON jobs(user_id, created_at);
@@ -45,3 +46,16 @@ CREATE TABLE IF NOT EXISTS taste (
   used_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS taste_user ON taste(user_id, kind);
+
+-- T-410b: one row per lifecycle email (PK = idempotency) and global unsubscribes.
+CREATE TABLE IF NOT EXISTS mail_log (
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL,          -- trial_d3|trial_d10|trial_d14|trial_d30
+  sent_at INTEGER,
+  PRIMARY KEY (user_id, kind)
+);
+CREATE INDEX IF NOT EXISTS mail_log_day ON mail_log(sent_at);
+CREATE TABLE IF NOT EXISTS unsubscribes (
+  email TEXT PRIMARY KEY,
+  at INTEGER
+);

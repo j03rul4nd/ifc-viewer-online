@@ -39,7 +39,7 @@ beforeEach(() => {
   const flags = new Map()
   env = {
     DB: fakeD1(), BUCKET: fakeR2(), JOBS_FLAGS: { get: async (k) => flags.get(k) ?? null, flags },
-    RUNNER_TOKEN: RUNNER, R2_ACCOUNT_ID: 'acc', R2_ACCESS_KEY_ID: 'AK', R2_SECRET_ACCESS_KEY: 'SK',
+    JOBS_UNSUB_SECRET: 'u'.repeat(32), RUNNER_TOKEN: RUNNER, R2_ACCOUNT_ID: 'acc', R2_ACCESS_KEY_ID: 'AK', R2_SECRET_ACCESS_KEY: 'SK',
     APP_URL: 'https://www.ifcvieweronline.eu/', ADMIN_USER_IDS: 'user_admin',
     TASTE_CREDITS: '1', TRIAL_DAYS: '14', TRIAL_JOB_CAP: '3', FREE_SHARE_DAYS: '7', PRO_SHARE_DAYS: '90',
     DAILY_JOB_CAP: '30', MAX_TRIALS_PER_DAY: '5', MAX_ACTIVE_TRIALS: '30', STORAGE_CAP_BYTES: String(8 * 1024 ** 3),
