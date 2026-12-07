@@ -30,6 +30,8 @@ export interface PageCopy {
   nextH: string
   notifyH2: string
   planLegend: string
+  /** Commitment ladder (free sample, certified pack once, Pro) and the Solibri anchor. `{s}` = Solibri yearly price. */
+  ladder: Record<'h2' | 'freeName' | 'freeBody' | 'packName' | 'packBody' | 'proName' | 'proBody' | 'perMonth' | 'once' | 'anchor' | 'reserveCta' | 'reserved' | 'noCharge', string>
 }
 
 const en: PageCopy = {
@@ -70,6 +72,21 @@ const en: PageCopy = {
   nextH: 'Early access and roadmap: not on sale yet',
   notifyH2: 'Hear when your plan opens',
   planLegend: 'Plan',
+  ladder: {
+    h2: "From free to Pro, one step at a time",
+    freeName: "Free sample",
+    freeBody: "Check your model and see the first fixes, with a free account.",
+    packName: "Certified pack",
+    packBody: "Pay once, no subscription. One model fixed and certified, with a report you can hand over. On sale from January 2027; until then you can reserve it.",
+    proName: "Pro",
+    proBody: "For regular deliveries, cancel any time.",
+    perMonth: "per month",
+    once: "once",
+    anchor: "The same in Solibri: from {s} a year.",
+    reserveCta: "Reserve the pack",
+    reserved: "Reserved. We will write to you in January 2027, before anything is charged.",
+    noCharge: "Reserving does not charge anything.",
+  },
 }
 
 const es: PageCopy = {
@@ -110,6 +127,21 @@ const es: PageCopy = {
   nextH: 'Acceso anticipado y hoja de ruta: aún no a la venta',
   notifyH2: 'Te avisamos cuando abra tu plan',
   planLegend: 'Plan',
+  ladder: {
+    h2: "De gratis a Pro, paso a paso",
+    freeName: "Muestra gratis",
+    freeBody: "Revisa tu modelo y ve los primeros arreglos, con una cuenta gratuita.",
+    packName: "Pack certificado",
+    packBody: "Pago único, sin suscripción. Un modelo arreglado y certificado, con un informe que puedes entregar. A la venta en enero de 2027; hasta entonces puedes reservarlo.",
+    proName: "Pro",
+    proBody: "Para entregas habituales, cancela cuando quieras.",
+    perMonth: "al mes",
+    once: "una vez",
+    anchor: "Lo mismo en Solibri: desde {s} al año.",
+    reserveCta: "Reservar el pack",
+    reserved: "Reservado. Te escribiremos en enero de 2027, antes de cobrar nada.",
+    noCharge: "Reservar no cobra nada.",
+  },
 }
 
 const de: PageCopy = {
@@ -150,6 +182,21 @@ const de: PageCopy = {
   nextH: 'Early Access und Roadmap: noch nicht käuflich',
   notifyH2: 'Erfahren Sie, wenn Ihr Plan startet',
   planLegend: 'Plan',
+  ladder: {
+    h2: "Von kostenlos bis Pro, Schritt für Schritt",
+    freeName: "Kostenlose Probe",
+    freeBody: "Prüfen Sie Ihr Modell und sehen Sie die ersten Korrekturen, mit einem kostenlosen Konto.",
+    packName: "Zertifiziertes Paket",
+    packBody: "Einmalzahlung, kein Abo. Ein Modell korrigiert und zertifiziert, mit einem Bericht zur Übergabe. Erhältlich ab Januar 2027; bis dahin können Sie es reservieren.",
+    proName: "Pro",
+    proBody: "Für regelmäßige Lieferungen, jederzeit kündbar.",
+    perMonth: "pro Monat",
+    once: "einmalig",
+    anchor: "Dasselbe in Solibri: ab {s} pro Jahr.",
+    reserveCta: "Paket reservieren",
+    reserved: "Reserviert. Wir schreiben Ihnen im Januar 2027, bevor etwas berechnet wird.",
+    noCharge: "Reservieren kostet nichts.",
+  },
 }
 
 const fr: PageCopy = {
@@ -190,6 +237,21 @@ const fr: PageCopy = {
   nextH: 'Accès anticipé et feuille de route : pas encore en vente',
   notifyH2: 'Soyez prévenu à l’ouverture de votre offre',
   planLegend: 'Offre',
+  ladder: {
+    h2: "Du gratuit à Pro, étape par étape",
+    freeName: "Échantillon gratuit",
+    freeBody: "Vérifiez votre modèle et voyez les premières corrections, avec un compte gratuit.",
+    packName: "Pack certifié",
+    packBody: "Paiement unique, sans abonnement. Un modèle corrigé et certifié, avec un rapport à remettre. En vente à partir de janvier 2027 ; d’ici là, vous pouvez le réserver.",
+    proName: "Pro",
+    proBody: "Pour des livraisons régulières, résiliable à tout moment.",
+    perMonth: "par mois",
+    once: "une fois",
+    anchor: "La même chose dans Solibri : à partir de {s} par an.",
+    reserveCta: "Réserver le pack",
+    reserved: "Réservé. Nous vous écrirons en janvier 2027, avant tout paiement.",
+    noCharge: "Réserver ne coûte rien.",
+  },
 }
 
 const pt: PageCopy = {
@@ -230,6 +292,21 @@ const pt: PageCopy = {
   nextH: 'Acesso antecipado e roteiro: ainda não à venda',
   notifyH2: 'Saiba quando o seu plano abrir',
   planLegend: 'Plano',
+  ladder: {
+    h2: "Do gratuito ao Pro, passo a passo",
+    freeName: "Amostra gratuita",
+    freeBody: "Verifique o seu modelo e veja as primeiras correções, com uma conta gratuita.",
+    packName: "Pacote certificado",
+    packBody: "Pagamento único, sem subscrição. Um modelo corrigido e certificado, com um relatório para entregar. À venda a partir de janeiro de 2027; até lá pode reservá-lo.",
+    proName: "Pro",
+    proBody: "Para entregas regulares, cancele quando quiser.",
+    perMonth: "por mês",
+    once: "uma vez",
+    anchor: "O mesmo no Solibri: a partir de {s} por ano.",
+    reserveCta: "Reservar o pacote",
+    reserved: "Reservado. Escrevemos-lhe em janeiro de 2027, antes de cobrar o que quer que seja.",
+    noCharge: "Reservar não cobra nada.",
+  },
 }
 
 const it: PageCopy = {
@@ -270,6 +347,21 @@ const it: PageCopy = {
   nextH: 'Accesso anticipato e roadmap: non ancora in vendita',
   notifyH2: 'Ti avvisiamo quando apre il tuo piano',
   planLegend: 'Piano',
+  ladder: {
+    h2: "Dal gratuito a Pro, un passo alla volta",
+    freeName: "Campione gratuito",
+    freeBody: "Controlla il tuo modello e vedi le prime correzioni, con un account gratuito.",
+    packName: "Pacchetto certificato",
+    packBody: "Pagamento unico, nessun abbonamento. Un modello corretto e certificato, con un report da consegnare. In vendita da gennaio 2027; fino ad allora puoi prenotarlo.",
+    proName: "Pro",
+    proBody: "Per consegne regolari, disdici quando vuoi.",
+    perMonth: "al mese",
+    once: "una volta",
+    anchor: "Lo stesso in Solibri: da {s} all’anno.",
+    reserveCta: "Prenota il pacchetto",
+    reserved: "Prenotato. Ti scriveremo a gennaio 2027, prima di addebitare qualsiasi cosa.",
+    noCharge: "Prenotare non costa nulla.",
+  },
 }
 
 const ca: PageCopy = {
@@ -310,6 +402,21 @@ const ca: PageCopy = {
   nextH: 'Accés anticipat i full de ruta: encara no a la venda',
   notifyH2: 'T’avisem quan obri el teu pla',
   planLegend: 'Pla',
+  ladder: {
+    h2: "De gratis a Pro, pas a pas",
+    freeName: "Mostra gratuïta",
+    freeBody: "Revisa el teu model i veu els primers arranjaments, amb un compte gratuït.",
+    packName: "Paquet certificat",
+    packBody: "Pagament únic, sense subscripció. Un model arranjat i certificat, amb un informe que pots lliurar. A la venda el gener de 2027; fins aleshores el pots reservar.",
+    proName: "Pro",
+    proBody: "Per a lliuraments habituals, cancel·la quan vulguis.",
+    perMonth: "al mes",
+    once: "un cop",
+    anchor: "El mateix a Solibri: des de {s} l’any.",
+    reserveCta: "Reservar el paquet",
+    reserved: "Reservat. T’escriurem el gener de 2027, abans de cobrar res.",
+    noCharge: "Reservar no cobra res.",
+  },
 }
 
 const zh: PageCopy = {
@@ -350,6 +457,21 @@ const zh: PageCopy = {
   nextH: '抢先体验与路线图：尚未开售',
   notifyH2: '您的方案开放时通知您',
   planLegend: '方案',
+  ladder: {
+    h2: "从免费到 Pro，一步一步",
+    freeName: "免费试用",
+    freeBody: "用免费账户检查您的模型，查看首批修复。",
+    packName: "认证包",
+    packBody: "一次性付款，无需订阅。修复并认证一个模型，附可交付的报告。2027 年 1 月开售；在此之前可以预订。",
+    proName: "Pro",
+    proBody: "适合经常交付，随时可取消。",
+    perMonth: "每月",
+    once: "一次",
+    anchor: "Solibri 同等功能：每年 {s} 起。",
+    reserveCta: "预订认证包",
+    reserved: "已预订。我们会在 2027 年 1 月收费之前写信给您。",
+    noCharge: "预订不收取任何费用。",
+  },
 }
 
 const ja: PageCopy = {
@@ -390,6 +512,21 @@ const ja: PageCopy = {
   nextH: 'アーリーアクセスとロードマップ：まだ販売していません',
   notifyH2: 'プラン開始時にお知らせします',
   planLegend: 'プラン',
+  ladder: {
+    h2: "無料から Pro まで、一歩ずつ",
+    freeName: "無料サンプル",
+    freeBody: "無料アカウントでモデルをチェックし、最初の修正を確認できます。",
+    packName: "認証パック",
+    packBody: "一回払い、サブスクリプションなし。1 つのモデルを修正・認証し、提出できるレポート付き。2027 年 1 月発売。それまでは予約できます。",
+    proName: "Pro",
+    proBody: "定期的な納品向け。いつでも解約できます。",
+    perMonth: "月額",
+    once: "1 回",
+    anchor: "Solibri で同じことをすると：年 {s} から。",
+    reserveCta: "パックを予約",
+    reserved: "予約しました。請求の前に、2027 年 1 月にご連絡します。",
+    noCharge: "予約に料金はかかりません。",
+  },
 }
 
 const th: PageCopy = {
@@ -430,6 +567,21 @@ const th: PageCopy = {
   nextH: 'ทดลองใช้ก่อนและแผนงาน: ยังไม่เปิดขาย',
   notifyH2: 'รับแจ้งเมื่อแพ็กเกจของคุณเปิด',
   planLegend: 'แพ็กเกจ',
+  ladder: {
+    h2: "จากฟรีสู่ Pro ทีละขั้น",
+    freeName: "ตัวอย่างฟรี",
+    freeBody: "ตรวจโมเดลของคุณและดูการแก้ไขชุดแรก ด้วยบัญชีฟรี",
+    packName: "แพ็กรับรอง",
+    packBody: "จ่ายครั้งเดียว ไม่มีการสมัครสมาชิก โมเดลหนึ่งรายการได้รับการแก้ไขและรับรอง พร้อมรายงานสำหรับส่งมอบ เปิดขายมกราคม 2027 ระหว่างนี้จองไว้ได้",
+    proName: "Pro",
+    proBody: "สำหรับการส่งมอบเป็นประจำ ยกเลิกได้ทุกเมื่อ",
+    perMonth: "ต่อเดือน",
+    once: "ครั้งเดียว",
+    anchor: "แบบเดียวกันใน Solibri: เริ่มต้น {s} ต่อปี",
+    reserveCta: "จองแพ็ก",
+    reserved: "จองแล้ว เราจะเขียนถึงคุณในมกราคม 2027 ก่อนเรียกเก็บเงินใดๆ",
+    noCharge: "การจองไม่มีค่าใช้จ่าย",
+  },
 }
 
 export const PAGE_COPY: Record<PricingLang, PageCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }
