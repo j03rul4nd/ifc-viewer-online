@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Weekly PQL report (docs-planning/50-honey-funnel.md §6 scoring, §8 attribution).
  *
