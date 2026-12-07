@@ -172,7 +172,11 @@ if ( uNatureOn > 0.5 ) {
 	float fine = natNoise( vNatureM / 9.0 );
 	vec3 base = vNature;
 	// Drier, yellower drifts; lusher, deeper hollows. Saturation, not just value.
-	base *= mix( vec3( 0.90, 0.93, 0.94 ), vec3( 1.07, 1.05, 0.94 ), broad );
+	base *= mix( vec3( 0.86, 0.91, 0.92 ), vec3( 1.10, 1.07, 0.90 ), broad );
+	// A slower swell (~250 m): sunlit dry slopes against lusher, cooler swales,
+	// so an open hillside reads as painted rather than flat-filled (T-364).
+	float swell = natNoise( vNatureM / 250.0 + 3.7 );
+	base *= mix( vec3( 0.88, 0.95, 0.90 ), vec3( 1.08, 1.04, 0.86 ), swell );
 	base *= 0.95 + 0.08 * fine;
 	// Empty land is either painted in the background colour (the terrain
 	// drape) or left transparent for the underlay to show (the flat tiles).

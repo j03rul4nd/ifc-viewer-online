@@ -427,6 +427,11 @@ function* buildSimpleSurface(
     // On a mountain site a mapped meadow or wood takes the open-ground colour
     // of where it lies, shifted by what it is, shaded and mottled (T-363).
     const montaneCover = montane && layer === 'green' ? (f.style.cover ?? 'bare') : null
+    // T-364: on a mountain the painted relief already carries meadows and
+    // pasture (natural-ground). Drawing them again as polygons only adds a
+    // flat sheet with a hard edge that dips in and out of the coarse DEM - the
+    // lime patches and dark shards. Woods keep their floor, lifted clear.
+    if (montaneCover && montaneCover !== 'forest') continue
     // The shore of a beach: how far each vertex is from the sea, in metres.
     const shoreOf = layer === 'sand' ? seaDistanceFor(features, frame) : null
 
@@ -443,7 +448,7 @@ function* buildSimpleSurface(
         for (const p of tri) {
           const z = layer === 'water'
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
-            : frame.groundZ(p.x, p.y) + lift * mToN
+            : frame.groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN
           positions.push(p.x, p.y, z)
           if (montaneCover) {
             const c = montaneGreenAt(frame, p.x, p.y, montaneCover, natureLinesHere!)
@@ -4076,6 +4081,8 @@ function* treeLayerSteps(
     return [...groups]
   }
 
+  const lean = new THREE.Quaternion()
+  const leanAxis = new THREE.Vector3()
   for (const [shape, subset] of bySpecies) {
     yield
     // Showcase: one authored mesh IS the whole tree — trunk, limbs and crown in
@@ -4103,7 +4110,12 @@ function* treeLayerSteps(
           // trunk meets the ground without the crown/trunk split the procedural
           // canopies need.
           pos.set(t.nx, t.ny, t.baseZ)
-          scale.set(t.radiusM * mToN, t.radiusM * mToN, t.totalM * mToN)
+          // Break the stamped look (T-364): each crown a little wider one way
+          // than the other, squatter or lankier, and leaning a few degrees.
+          const sx = 0.82 + variate(placed.id, 21) * 0.36, sy = 0.82 + variate(placed.id, 22) * 0.36
+          scale.set(t.radiusM * mToN * sx, t.radiusM * mToN * sy, t.totalM * mToN * (0.88 + variate(placed.id, 23) * 0.24))
+          lean.setFromAxisAngle(leanAxis.set(Math.cos(variate(placed.id, 24) * 6.283), Math.sin(variate(placed.id, 24) * 6.283), 0), (variate(placed.id, 25) - 0.5) * 0.12)
+          quat.premultiply(lean)
           mesh.setMatrixAt(i, m.compose(pos, quat, scale))
           const [r, gr, b] = foliageColor(placed.id, shape, regionName)
           tint[i * 3] = r

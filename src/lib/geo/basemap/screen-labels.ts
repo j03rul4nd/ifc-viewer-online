@@ -22,6 +22,22 @@
 import * as THREE from 'three'
 import type { LabelLayer, Props } from './map-styles'
 
+/**
+ * Label layers left out of the screen labels (T-364). Captures and the
+ * presentation clip keep only place names: shop and POI names read as clutter
+ * in a showcase image. Exposed on `globalThis.__screenLabelHide` in dev.
+ */
+export const SCREEN_LABEL_HIDE = new Set<string>()
+if (import.meta.env?.DEV) (globalThis as Record<string, unknown>).__screenLabelHide = SCREEN_LABEL_HIDE
+
+/**
+ * Point names that sit ON the ground (POIs, trailheads, house numbers) are
+ * depth-tested: a tree or a ridge in front of them hides them, instead of the
+ * name floating over the canopy (T-364). Place names stay on top - they name
+ * an area, not a spot behind a tree.
+ */
+const DEPTH_TESTED = new Set(['poi', 'housenumber'])
+
 export interface ScreenLabelCandidate {
   /** Stable identity across regions and zooms (same place = same key). */
   key: string
@@ -241,7 +257,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     const drawn = drawLabelTexture(e.cand, dpr, fontFamily)
     if (!drawn) return
     const mat = new THREE.SpriteMaterial({
-      map: drawn.tex, transparent: true, depthTest: false, depthWrite: false,
+      map: drawn.tex, transparent: true, depthTest: DEPTH_TESTED.has(e.cand.layer.id), depthWrite: false,
       sizeAttenuation: false, opacity: 0,
     })
     // Labels never go through tone mapping or fog: they are UI, and must read
@@ -353,6 +369,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         distOf.set(e.cand.key, distM)
         v.project(camera)
         if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue
+        if (SCREEN_LABEL_HIDE.has(e.cand.layer.id)) { if (e.sprite) e.sprite.visible = false; continue }
         // Only now, for a name that is actually on screen, rasterise it.
         ensureSprite(e, dpr)
         if (!e.sprite) continue

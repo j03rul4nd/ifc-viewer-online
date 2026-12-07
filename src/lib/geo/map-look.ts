@@ -132,7 +132,7 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
     // purple-pink sunset of the first cut flattened every mountain site.
     id: 'dusk', sunAzimuth: 265, sunAltitude: 16,
     keyColor: '#ffcf8f', keyIntensity: 2.2,
-    sky: { zenith: '#3b66ad', horizon: '#f6cf9c', ground: '#2a2420', sunHigh: '#ffe6bd', sunLow: '#ff9d55', intensity: 0.9 },
+    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#2a2420', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.9 },
     fog: '#e6caa4', exposure: 1.05, windowGlow: 0.3, glowColor: '#ffc27a', groundTint: '#fbe9d2', floodlight: 0.5, streetTint: '#f7e2c6', mapTint: '#fbe9d2', ambient: 0.78,
   },
   night: {
