@@ -264,7 +264,9 @@ if ( uNatureOn > 0.5 ) {
 		// Painted mountains (T-368): steep faces read as rock, not stretched
 		// grass. Warm stone with soft horizontal strata, cooler where shaded;
 		// a scree skirt blends in from ~35 degrees, bare rock past ~50.
-		float steep = smoothstep( 0.78, 0.6, nn.y ) * 0.85;
+		// Only high ground: lower down the steep faces are graded track cuts and
+		// would band the meadow with grey strips (T-369).
+		float steep = smoothstep( 0.78, 0.6, nn.y ) * 0.85 * smoothstep( 600.0, 1000.0, vNatW.y );
 		if ( steep > 0.0 ) {
 			float strata = natNoise( vec2( vNatW.y / 3.5, natNoise( vNatureM / 40.0 ) * 3.0 ) );
 			float grain = natNoise( vNatureM / 4.0 + 7.7 );
