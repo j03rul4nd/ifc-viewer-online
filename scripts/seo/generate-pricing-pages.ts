@@ -153,6 +153,36 @@ function plans(lang: PricingLang): string {
     </section>`
 }
 
+/** Solibri Office, the price anchor (docs-planning/50-honey-funnel.md §15): from €1,428 a year. */
+export const SOLIBRI_FROM_YEARLY = 1428
+/** Email-list source of the €19 certified-pack reservation (T-435); billing opens 2027-01. */
+export const TRIPWIRE_SOURCE = 'tripwire_cert_pack'
+
+/** Commitment ladder: free sample → certified pack, paid once → Pro; plus the Solibri anchor and a reserve form. */
+function ladder(lang: PricingLang): string {
+  const c = COPY[lang], l = PAGE_COPY[lang].ladder
+  const home = lang === 'en' ? '/' : `/${lang}/`
+  return `
+    <section class="sec wrap" id="cert-pack" aria-labelledby="ladder-h">
+      <h2 id="ladder-h">${esc(l.h2)}</h2>
+      <ol class="ladder">
+        <li><h3>${esc(l.freeName)}</h3><p class="step-price">${esc(eur(lang, 0))}</p><p>${esc(l.freeBody)}</p>
+          <a class="link" href="${home}" data-cta="ladder_free" hreflang="${lang}">${esc(c.cta.free)}</a></li>
+        <li class="pack"><h3>${esc(l.packName)}</h3><p class="step-price">${esc(eur(lang, PRICES.report.single))} <span class="unit">${esc(l.once)}</span></p><p>${esc(l.packBody)}</p>
+          <form class="wl tripwire" novalidate data-source="${TRIPWIRE_SOURCE}">
+            <label for="tw-email">${esc(c.dialog.email)}</label>
+            <span class="wl-row"><input id="tw-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
+            <button type="submit" class="btn btn-main">${esc(l.reserveCta)}</button></span>
+            <span class="note">${esc(l.noCharge)}</span>
+            <span class="msg" role="status"></span>
+          </form></li>
+        <li><h3>${esc(l.proName)}</h3><p class="step-price">${esc(eur(lang, PRICES.pro.monthly))} <span class="unit">${esc(l.perMonth)}</span></p><p>${esc(l.proBody)}</p>
+          ${notifyLink(lang, 'pro', PAGE_COPY[lang].notifyCta, 'link')}</li>
+      </ol>
+      <p class="anchor">${esc(fill(l.anchor, { s: eur(lang, SOLIBRI_FROM_YEARLY) }))}</p>
+    </section>`
+}
+
 function more(lang: PricingLang): string {
   const c = COPY[lang], m = c.more, p = PAGE_COPY[lang]
   const item = (plan: 'organization' | 'api' | 'enterprise', priceText: string, body: string, cta: string) => `
@@ -245,7 +275,7 @@ export function renderPricingPage(lang: PricingLang): string {
     ],
   }
   // Strings the script needs, already in this language.
-  const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err }
+  const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: PAGE_COPY[lang].ladder.reserved }
   const home = lang === 'en' ? '/' : `/${lang}/`
   const links = chromeLinks(lang)
   return `<!doctype html>
@@ -293,6 +323,7 @@ ${alternates}
       <p class="lead">${esc(c.lead)}</p>
     </section>
 ${plans(lang)}
+${ladder(lang)}
     <section class="wrap isx-strip">${isoFigure('flow', lang)}</section>
 ${more(lang)}
 ${split(lang)}
@@ -610,6 +641,17 @@ h3{font-size:var(--t-l)}
 .msg{font-size:var(--t-s);min-height:1.4em;color:var(--text-2)}
 .msg.ok{color:var(--accent-text)}
 .notify.done .wl-row,.notify.done .chips{display:none}
+.ladder{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.ladder{grid-template-columns:1fr 1.4fr 1fr}}
+.ladder li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.ladder li.pack{background:var(--panel)}
+.ladder p{color:var(--text-2);font-size:var(--t-s)}
+.ladder .step-price{font-weight:650;font-size:var(--t-l);color:var(--text)}
+.ladder .step-price .unit{font-weight:400;font-size:var(--t-s);color:var(--text-2)}
+.tripwire{display:grid;gap:6px;margin-top:4px}
+.tripwire > label,.tripwire .note{font-size:var(--t-s);color:var(--text-2)}
+.tripwire.done .wl-row,.tripwire.done .note{display:none}
+.anchor{margin-top:14px;font-size:var(--t-s);color:var(--text-2)}
 
 .faq{margin-top:20px;max-width:820px;border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line)}
@@ -685,6 +727,21 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
      track('email_captured',{source:source,surface:'pricing',plan:p,already_subscribed:!!res.d.already});
      track('lead_submitted',{surface:'pricing',source:source,plan:p})}else{throw new Error()}})
    .catch(function(){msg.className='msg';msg.textContent=T.err;submit.disabled=false;track('pricing_email_error',{plan:p})})});
+
+// The €19 certified pack (T-435): billing opens in January 2027, so the button
+// reserves it on the same email list. Only a saved answer is shown as reserved.
+var tw=document.querySelector('form.tripwire');
+if(tw){var twIn=tw.querySelector('input[type="email"]'),twBtn=tw.querySelector('button'),twMsg=tw.querySelector('.msg'),twSrc=tw.dataset.source;
+ tw.addEventListener('submit',function(e){e.preventDefault();var email=twIn.value.trim();
+  track('tripwire_reserve_clicked',{source:twSrc});
+  if(!email||(twIn.checkValidity&&!twIn.checkValidity())){twMsg.className='msg';twMsg.textContent=T.err;twIn.focus();return}
+  twBtn.disabled=true;twMsg.className='msg';twMsg.textContent=T.saving;
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,source:twSrc,locale:LANG})})
+   .then(function(r){return r.json().then(function(d){return{ok:r.ok||d.ok,d:d}})})
+   .then(function(res){if(res.ok||res.d.already){tw.classList.add('done');twMsg.className='msg ok';twMsg.textContent=T.twOk;
+     track('email_captured',{source:twSrc,surface:'pricing',plan:'cert_pack',already_subscribed:!!res.d.already});
+     track('tripwire_reserved',{source:twSrc,already_subscribed:!!res.d.already})}else{throw new Error()}})
+   .catch(function(){twMsg.className='msg';twMsg.textContent=T.err;twBtn.disabled=false;track('pricing_email_error',{plan:'cert_pack'})})})}
 })();`
 
 

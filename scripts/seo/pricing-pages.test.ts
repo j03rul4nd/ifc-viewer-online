@@ -4,7 +4,7 @@ import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CAPTURES, CSS, captureAlt, NOTIFY_PLANS, PAGE_CSS, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { CAPTURES, CSS, captureAlt, NOTIFY_PLANS, PAGE_CSS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { chromeLinks } from './landing-chrome'
 import { JSDOM } from 'jsdom'
@@ -186,7 +186,7 @@ describe('pricing page HTML', () => {
   it('works without JavaScript: every plan and the one email form are in the HTML', () => {
     const html = renderPricingPage('en')
     for (const p of ['free', 'report', 'pro', 'project', 'organization', 'api', 'enterprise']) expect(html).toContain(`id="plan-${p}"`)
-    expect(html.match(/<form/g)).toHaveLength(1)
+    expect(html.match(/<form/g)).toHaveLength(2) // plan form + certified-pack reserve (T-435)
     for (const p of NOTIFY_PLANS) expect(html).toContain(`href="?plan=${p}#notify"`)
   })
 
@@ -256,5 +256,44 @@ describe('generated files', () => {
     const file = path.join(ROOT, 'public', pricingPath(lang), 'index.html')
     expect(existsSync(file), 'run: npx tsx scripts/seo/generate-pricing-pages.ts').toBe(true)
     expect(readFileSync(file, 'utf-8').replace(/\r\n/g, '\n')).toBe(renderPricingPage(lang))
+  })
+})
+
+describe('certified-pack tripwire and Solibri anchor (T-435)', () => {
+  it.each(PRICING_LANGS)('%s: ladder free → €19 once → Pro, the anchor and the reserve form', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const l = PAGE_COPY[lang].ladder
+    const sec = doc.querySelector('#cert-pack')!
+    expect(sec.querySelectorAll('.ladder > li')).toHaveLength(3)
+    expect(sec.querySelector('.pack .step-price')?.textContent).toContain(eur(lang, 19))
+    expect(sec.querySelector('.pack')?.textContent).toContain(l.packBody)
+    expect(sec.querySelector('.anchor')?.textContent).toBe(l.anchor.replace('{s}', eur(lang, SOLIBRI_FROM_YEARLY)))
+    const form = sec.querySelector('form.tripwire') as HTMLFormElement
+    expect(form.dataset.source).toBe('tripwire_cert_pack')
+    expect(form.querySelector('input[type="email"]')).not.toBeNull()
+  })
+
+  it('says pay once, no subscription, on sale January 2027, reservable until then', () => {
+    const l = PAGE_COPY.en.ladder
+    expect(l.packBody).toMatch(/Pay once/)
+    expect(l.packBody).toMatch(/no subscription/)
+    expect(l.packBody).toMatch(/January 2027/)
+    expect(l.packBody).toMatch(/reserve/)
+    for (const lang of PRICING_LANGS) expect(PAGE_COPY[lang].ladder.packBody, lang).toMatch(/2027/)
+  })
+
+  it('never mentions AI and never promises a lifetime discount', () => {
+    for (const lang of PRICING_LANGS) {
+      const s = JSON.stringify(PAGE_COPY[lang].ladder)
+      expect(s, lang).not.toMatch(/\bAI\b|\bIA\b|\bKI\b|artificial|lifetime|de por vida|人工智能/)
+    }
+  })
+
+  it('the script reserves on the list with the tripwire source and tracks it, failing honestly', () => {
+    const html = renderPricingPage('en')
+    expect(TRIPWIRE_SOURCE).toBe('tripwire_cert_pack')
+    expect(html).toContain("track('tripwire_reserved'")
+    expect(html).toContain("track('email_captured',{source:twSrc")
+    expect(html).toContain('twMsg.textContent=T.err')
   })
 })
