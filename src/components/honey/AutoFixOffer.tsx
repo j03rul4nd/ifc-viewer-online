@@ -8,19 +8,21 @@ import { useTranslation } from 'react-i18next'
 import { getRuleLabel } from '../../types'
 import type { ScoreContribution } from '../../lib/quality-score'
 import { painCardSurfaceOk } from '../../lib/pain/pain-card'
-import { autoFixOfferVisible, looksLikeEmail, selectBlockingTop } from '../../lib/honey/auto-fix-offer'
+import { autoFixOfferVisible, autoFixTone, looksLikeEmail, selectBlockingTop } from '../../lib/honey/auto-fix-offer'
 import { trackHoney, trackPaidIntent } from '../../lib/honey/events'
 import { noteOfferDismissed } from '../../lib/honey/offer-gate'
 import { subscribeEmail } from '../../lib/subscribe'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
 export function AutoFixOffer({
-  issues, contributions, language, onJumpToRule,
+  issues, contributions, language, onJumpToRule, score,
 }: {
   issues: readonly { ruleId: string; severity: string }[]
   contributions: readonly ScoreContribution[]
   language: string
   onJumpToRule: (ruleId: string) => void
+  /** Health Score shown next to the offer; sets the headline tone. */
+  score?: number | null
 }) {
   const { t } = useTranslation('validation')
   const accountEmail = useCloudAccountStore((s) => (s.status === 'signed-in' ? s.email : null))
@@ -41,6 +43,7 @@ export function AutoFixOffer({
   }, [visible, accountEmail])
 
   if (!visible) return null
+  const tone = autoFixTone(score)
 
   const dismiss = () => {
     noteOfferDismissed('fixed_model_pack')
@@ -65,8 +68,8 @@ export function AutoFixOffer({
   return (
     <div data-testid="auto-fix-offer" className="px-3 py-3 border-b border-[var(--border-subtle)] shrink-0">
       <div className="flex items-start gap-2">
-        <p className="flex-1 text-[12px] font-semibold text-[var(--danger)]">
-          {t('autoFix.headline', { count: blocking.total })}
+        <p data-tone={tone} className={`flex-1 text-[12px] font-semibold ${tone === 'calm' ? 'text-[var(--warn)]' : 'text-[var(--danger)]'}`}>
+          {t(tone === 'calm' ? 'autoFix.headlineCalm' : 'autoFix.headline', { count: blocking.total })}
         </p>
         <button type="button" onClick={dismiss} title={t('autoFix.dismiss')} aria-label={t('autoFix.dismiss')}
           className="shrink-0 w-5 h-5 flex items-center justify-center rounded text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">

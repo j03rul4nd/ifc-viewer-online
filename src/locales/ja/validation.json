@@ -554,6 +554,8 @@
   "autoFix": {
     "headline_one": "このモデルには差し戻しの原因になりうる問題が {{count}} 件あります",
     "headline_other": "このモデルには差し戻しの原因になりうる問題が {{count}} 件あります",
+    "headlineCalm_one": "良いモデルですが、{{count}} 件のエラーで差し戻される可能性があります",
+    "headlineCalm_other": "良いモデルですが、{{count}} 件のエラーで差し戻される可能性があります",
     "fixHere": "ここで無料で1つずつ修正",
     "fixAll": "すべて修正 + 送付できる証明書",
     "packTitle": "「すべて修正」パック",

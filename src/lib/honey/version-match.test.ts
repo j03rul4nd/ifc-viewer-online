@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
-import { versionStem, normalizeProjectName, guidOverlap, matchPair, findVersionMatch, sampleGuids } from './version-match'
+import { versionStem, normalizeProjectName, guidOverlap, matchPair, findVersionMatch, sampleGuids, bannerProjectName, prettyStem } from './version-match'
 
 const ids = (prefix: string, n: number, from = 0): string[] => Array.from({ length: n }, (_, i) => `${prefix}${i + from}`)
 
@@ -45,7 +45,14 @@ describe('matchPair', () => {
   it('matches versioned file names', () => {
     const m = matchPair({ id: 'a', fileName: 'Hotel_Vela_v1.ifc' }, { id: 'b', fileName: 'Hotel_Vela_v2.ifc' })
     expect(m?.reason).toBe('fileName')
-    expect(m?.project).toBe('Hotel_Vela_v2')
+    expect(m?.project).toBe('Hotel Vela')
+  })
+  it('names the project, never the new file (Duplex_v2 → Duplex)', () => {
+    expect(matchPair({ id: 'a', fileName: 'Duplex.ifc' }, { id: 'b', fileName: 'Duplex_v2.ifc' })?.project).toBe('Duplex')
+    expect(matchPair({ id: 'a', fileName: 'Duplex.ifc', projectName: 'Project' }, { id: 'b', fileName: 'Duplex_v2.ifc', projectName: 'Project' })?.project).toBe('Duplex')
+    expect(bannerProjectName({ id: 'a', fileName: 'Duplex.ifc', projectName: 'Duplex House' }, { id: 'b', fileName: 'Duplex_v2.ifc' })).toBe('Duplex House')
+    expect(bannerProjectName({ id: 'a', fileName: 'x.ifc', projectName: ' ' }, { id: 'b', fileName: 'y.ifc', projectName: 'Tower A' })).toBe('Tower A')
+    expect(prettyStem('C:/m/Duplex_rev B_2026-12-07.ifc')).toBe('Duplex')
   })
   it('matches the same project name and uses it in the banner', () => {
     const m = matchPair({ id: 'a', fileName: 'a.ifc', projectName: 'Hotel Vela' }, { id: 'b', fileName: 'b.ifc', projectName: 'hotel vela' })

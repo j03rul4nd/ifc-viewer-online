@@ -555,6 +555,8 @@
   "autoFix": {
     "headline_one": "Este modelo tem {{count}} problema pelo qual o podem devolver",
     "headline_other": "Este modelo tem {{count}} problemas pelos quais o podem devolver",
+    "headlineCalm_one": "Bom modelo, mas {{count}} erro ainda pode fazer com que o devolvam",
+    "headlineCalm_other": "Bom modelo, mas {{count}} erros ainda podem fazer com que o devolvam",
     "fixHere": "Corrija-os aqui grátis, um a um",
     "fixAll": "Corrigir tudo + certificado pronto a enviar",
     "packTitle": "O pack «corrigir tudo»",
