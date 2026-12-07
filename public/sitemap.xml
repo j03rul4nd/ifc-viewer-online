@@ -4530,6 +4530,238 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report.jpg</image:loc></image:image>
   </url>
   <!-- offer-landings:end -->
+  <!-- terrain-landing:start (scripts/seo/generate-terrain-landing.ts) -->
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <!-- terrain-landing:end -->
   <!-- core-landings:start (scripts/seo/generate-core-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-validator/</loc>

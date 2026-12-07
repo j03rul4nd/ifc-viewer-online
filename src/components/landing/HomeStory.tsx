@@ -8,6 +8,7 @@ import { STORY } from './home-story'
 import { SHOWCASE_COPY } from './home-showcase'
 import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
+import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 
 const SECTION = 'border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7'
 const LABEL = 'text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5'
@@ -189,6 +190,13 @@ export function MoreSection({ lang, links, primary, rest }: {
               <h3 className="text-[17px] font-semibold tracking-tight m-0 mt-4 mb-2">{shots[id].title}</h3>
               <p className="text-[14px] text-[var(--text-dim)] leading-[1.6] m-0 mb-3">{shots[id].body}</p>
               <a href={links[id]} className={LINK}>{shots[id].cta}<Icons.ArrowRight size={14} /></a>
+              {id === 'aerial' && (
+                <div className="mt-2">
+                  <a href={`${import.meta.env.BASE_URL}${terrainPath(homeLang(lang)).slice(1)}`} className={LINK} data-testid="home-terrain-link">
+                    {TERRAIN_LINK[homeLang(lang) as TerrainLang]}<Icons.ArrowRight size={14} />
+                  </a>
+                </div>
+              )}
             </article>
           ))}
         </div>
