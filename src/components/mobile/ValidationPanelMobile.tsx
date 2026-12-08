@@ -34,6 +34,7 @@ import * as Icons from '../Icons'
 import { MobileSheet } from './MobileSheet'
 import { FloodValidationSlot } from '../../features/flood/ui/FloodValidationSlot'
 import { MobileActionSheet, type SheetAction } from './MobileActionSheet'
+import FounderEmailCard from '../pricing/FounderEmailCard'
 import ProjectMemoryBar from '../ProjectMemoryBar'
 import {
   SheetHeaderBar, ScoreHero, StatPill, PrimaryCTA, Chip, Segmented, Strip,
@@ -313,6 +314,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                 {!hasModel ? t('empty.noModelDesc') : t('empty.modelReadyDesc')}
               </div>
             )}
+            {result && !busy && <FounderEmailCard score={result.qualityScore} surface="mobile" />}
 
             {/* Run + profile */}
             <div className="px-4 pt-1 pb-3 flex flex-col gap-2.5">

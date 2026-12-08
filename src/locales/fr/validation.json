@@ -568,5 +568,18 @@
     "done": "C'est noté. Nous vous écrirons à l'ouverture.",
     "error": "Enregistrement impossible. Réessayez.",
     "dismiss": "Masquer"
+  },
+  "founder": {
+    "title": "Prix fondateur",
+    "offer": "Pro ouvre en janvier 2027. Laissez votre email et nous vous gardons −30 % la première année.",
+    "placeholder": "vous@entreprise.com",
+    "emailLabel": "Email",
+    "submit": "Garder mon prix",
+    "thanks": "C'est fait — votre prix fondateur est réservé. Nous vous écrirons à l'ouverture de Pro.",
+    "already": "Vous êtes déjà sur la liste — votre prix fondateur est réservé.",
+    "error": "Enregistrement impossible. Réessayez.",
+    "disabled": "Les inscriptions ne sont pas ouvertes sur ce site pour le moment.",
+    "consent": "Nous utilisons cet email uniquement pour vous prévenir de l'ouverture de Pro. Désinscription en un clic.",
+    "aria": "Offre prix fondateur"
   }
 }

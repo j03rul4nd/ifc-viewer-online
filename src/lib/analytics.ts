@@ -282,6 +282,16 @@ export type LeadProps =
       surface: 'pain_validation'
       kind: 'ids_fail' | 'score_low'; score: number
     }
+  | {
+      /** The founder-price card under the Health Score (D-441). */
+      surface: 'validation_founder'
+      band: 'good' | 'fair' | 'poor'; score: number
+    }
+
+/** Founder-price email card under the Health Score was on screen (once per session). */
+export function trackFounderCardShown(props: { band: 'good' | 'fair' | 'poor'; score: number; surface: 'desktop' | 'mobile' }): void {
+  track('founder_card_shown', props)
+}
 
 /** Pain card after a failing check: shown / opened delivery control / dismissed. */
 export function trackPainCard(

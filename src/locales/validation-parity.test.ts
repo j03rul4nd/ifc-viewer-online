@@ -30,7 +30,7 @@ function flatten(obj: Json, prefix = ''): Record<string, string> {
   return out
 }
 
-const CHECKED_PREFIXES = ['upsell.', 'batchFix.', 'autoFix.']
+const CHECKED_PREFIXES = ['upsell.', 'batchFix.', 'autoFix.', 'founder.']
 
 function checkedOnly(dict: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(dict).filter(([k]) => CHECKED_PREFIXES.some((p) => k.startsWith(p))))

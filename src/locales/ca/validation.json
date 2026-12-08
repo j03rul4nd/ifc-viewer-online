@@ -568,5 +568,18 @@
     "done": "Fet. T'escriurem quan obri.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "dismiss": "Amagar"
+  },
+  "founder": {
+    "title": "Preu de fundador",
+    "offer": "Pro obre el gener de 2027. Deixa el teu correu i et guardem −30 % el primer any.",
+    "placeholder": "tu@empresa.com",
+    "emailLabel": "Correu",
+    "submit": "Guardar el meu preu",
+    "thanks": "Fet: el teu preu de fundador queda guardat. T'escriurem quan obri Pro.",
+    "already": "Ja ets a la llista: el teu preu de fundador està guardat.",
+    "error": "No s'ha pogut guardar. Torna-ho a provar.",
+    "disabled": "Les altes no estan obertes en aquest lloc ara mateix.",
+    "consent": "Només fem servir aquest correu per avisar-te quan obri Pro. Baixa amb un clic.",
+    "aria": "Oferta de preu de fundador"
   }
 }
