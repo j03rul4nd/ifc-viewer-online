@@ -33,6 +33,13 @@ const VELA = '/models/hotel-vela/BCN-IVO-ZZ-XX-M3'
 const HOTEL = `${VELA}-A-0002.ifc,${VELA}-S-0002.ifc,${VELA}-M-0002.ifc`
 const TOWER = '/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc'
 const DRAWER = '[data-bottom-drawer="validation"]'
+const FAIL_MODEL = '/src/lib/ids/ids-fixtures/attribute/fail-attributes_with_empty_strings_always_fail.ifc'
+
+/** Top-left 560×350 (16:10) of the validation drawer, below its resize strip: readable in a /pricing/ card. */
+async function drawerClip(page) {
+  const b = await page.locator(DRAWER).first().boundingBox()
+  return { x: b.x, y: b.y + 21, width: 560, height: Math.min(b.height - 21, 350) }
+}
 
 const sleep = (page, ms) => page.waitForTimeout(ms)
 const text = (page) => page.evaluate(() => document.body.innerText)
@@ -166,6 +173,21 @@ const JOBS = {
     await hideTree(page)
     await sleep(page, 2500)
   } },
+  // 5c. Validation panel cropped to the Health Score and the issues (pricing scene 1).
+  'validation-crop': { width: 1440, height: 1100, url: `/?lang=en&model=${HOTEL}`, run: async (page) => {
+    await viewerReady(page)
+    await page.locator(DRAWER).waitFor()
+    await waitText(page, /FIX FIRST|Fix first/i, 120000).catch(() => {})
+    await sleep(page, 2500)
+  }, clip: drawerClip },
+  // 5d. A model with errors validated: the fix-everything offer over the issue list (pricing scene 2).
+  'auto-fix': { width: 1440, height: 1100, url: `/?lang=en&model=${FAIL_MODEL}`, run: async (page) => {
+    await viewerReady(page)
+    await page.locator(DRAWER).waitFor()
+    await page.waitForSelector('[data-testid="auto-fix-offer"]', { timeout: 120000 })
+    await page.mouse.move(5, 5)
+    await sleep(page, 2500)
+  }, clip: drawerClip },
   // 5b. Federation coordination check in the Scene panel.
   'viewer-federation-check': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${HOTEL}`, run: async (page) => {
     await viewerReady(page)

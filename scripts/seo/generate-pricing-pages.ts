@@ -241,10 +241,10 @@ function storyVars(lang: PricingLang): Record<string, string> {
   return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers) }
 }
 
-/** Real captures for scenes 1 and 3 (public/screens/proof/); scene 2 is text only. */
+/** Real captures for the 3 scenes (public/screens/proof/, scripts/seo/proof-captures/capture.cjs). */
 export const SCENE_SHOTS: (null | { src: string; w: number; h: number })[] = [
-  { src: '/screens/proof/viewer-validation.jpg', w: 2880, h: 1800 },
-  null,
+  { src: '/screens/proof/validation-crop.jpg', w: 1120, h: 700 },
+  { src: '/screens/proof/auto-fix.jpg', w: 1120, h: 700 },
   { src: '/screens/proof/delivery-report.jpg', w: 1616, h: 1072 },
 ]
 
@@ -263,7 +263,7 @@ function scenes(lang: PricingLang): string {
   const s = STORY[lang]
   const li = s.scenes.map((sc, i) => {
     const img = SCENE_SHOTS[i]
-    const fig = img && sc.alt ? `<figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(sc.alt)}" loading="lazy" decoding="async" /></picture></figure>` : ''
+    const fig = img && sc.alt ? `<figure class="shot scene-shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(sc.alt)}" loading="lazy" decoding="async" /></picture></figure>` : ''
     return `<li><p class="scene-n">${esc(sc.name)}</p><h3>${esc(sc.title)}</h3><p>${esc(sc.body)}</p>${fig}</li>`
   }).join('')
   return `
@@ -730,6 +730,9 @@ h3{font-size:var(--t-l)}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
 .scenes p{color:var(--text-2);font-size:var(--t-s)}
 .scenes .scene-n{color:var(--accent-text);font-weight:600}
+.scenes li>p:last-of-type{margin-bottom:8px}
+.scenes .scene-shot{margin-top:auto}
+.scenes .scene-shot img{display:block;aspect-ratio:16/10;object-fit:cover;object-position:top left}
 .cmp3{margin-top:20px;overflow-x:auto}
 .cmp3 table{width:100%;border-collapse:collapse;min-width:560px}
 .cmp3 th,.cmp3 td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:var(--t-s)}

@@ -341,6 +341,18 @@ describe('pricing page as a story (T-436)', () => {
     expect(det[4].textContent).toContain(eur(lang, 19))
   })
 
+  it.each(PRICING_LANGS)('%s: each of the 3 scenes shows a real capture with width, height and alt', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const imgs = [...doc.querySelectorAll('[data-block="scenes"] .scenes > li img')]
+    expect(imgs).toHaveLength(3)
+    for (const img of imgs) {
+      expect(Number(img.getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(img.getAttribute('height'))).toBeGreaterThan(0)
+      expect(img.getAttribute('alt')!.length).toBeGreaterThan(10)
+    }
+    expect(new Set(imgs.map((i) => i.getAttribute('alt'))).size).toBe(3)
+  })
+
   it('every language has every story string, with the English placeholders', () => {
     const flat = (o: unknown, pre = ''): [string, string][] => typeof o === 'string' ? [[pre, o]]
       : Object.entries(o as object).flatMap(([k, v]) => flat(v, `${pre}.${k}`))

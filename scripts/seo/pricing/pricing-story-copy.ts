@@ -34,7 +34,7 @@ const en: StoryCopy = {
   scenesH2: 'From a rejected model to a certified delivery',
   scenes: [
     { name: '1 · Check', title: 'The 3 problems they would send it back for', body: 'Open the IFC and see the Health Score and the issues that would get the model rejected, in plain words.', alt: 'Real capture: Health Score and validation issues of an IFC model in the viewer' },
-    { name: '2 · Fix', title: 'Fix them all at once', body: 'Fix issues one by one for free in the browser, or all at once with the certified pack.' },
+    { name: '2 · Fix', title: 'Fix them all at once', body: 'Fix issues one by one for free in the browser, or all at once with the certified pack.', alt: 'Real capture: validation panel of an IFC model with errors, the offer to fix everything with a certificate and the list of issues' },
     { name: '3 · Send certified', title: 'Corrected IFC + report with your logo + verifiable link', body: 'Hand over the corrected file with a report your client can check from a link.', alt: 'Real capture: delivery report with each check, the file SHA-256 and the report fingerprint' },
   ],
   cmpH2: 'Compared with the usual options',
@@ -65,7 +65,7 @@ const es: StoryCopy = {
   scenesH2: 'De un modelo devuelto a una entrega certificada',
   scenes: [
     { name: '1 · Validar', title: 'Los 3 problemas por los que te lo devolverían', body: 'Abre el IFC y ve el Health Score y los problemas que harían que te rechazaran el modelo, en lenguaje claro.', alt: 'Captura real: Health Score e incidencias de validación de un modelo IFC en el visor' },
-    { name: '2 · Arreglar', title: 'Arréglalos todos de golpe', body: 'Corrige uno a uno gratis en el navegador, o todos de golpe con el pack certificado.' },
+    { name: '2 · Arreglar', title: 'Arréglalos todos de golpe', body: 'Corrige uno a uno gratis en el navegador, o todos de golpe con el pack certificado.', alt: 'Captura real: panel de validación de un modelo IFC con errores, la oferta de arreglarlo todo con certificado y la lista de problemas' },
     { name: '3 · Enviar certificado', title: 'IFC corregido + informe con tu logo + enlace verificable', body: 'Entrega el archivo corregido con un informe que tu cliente puede comprobar desde un enlace.', alt: 'Captura real: informe de entrega con cada comprobación, el SHA-256 del archivo y la huella del informe' },
   ],
   cmpH2: 'Frente a las opciones de siempre',
@@ -96,7 +96,7 @@ const de: StoryCopy = {
   scenesH2: 'Vom zurückgewiesenen Modell zur zertifizierten Lieferung',
   scenes: [
     { name: '1 · Prüfen', title: 'Die 3 Probleme, wegen derer es zurückkäme', body: 'Öffnen Sie die IFC und sehen Sie den Health Score und die Probleme, die zur Ablehnung führen würden, in klaren Worten.', alt: 'Echter Screenshot: Health Score und Prüfergebnisse eines IFC-Modells im Viewer' },
-    { name: '2 · Beheben', title: 'Alle auf einmal beheben', body: 'Beheben Sie Probleme kostenlos einzeln im Browser oder alle auf einmal mit dem Zertifikatspaket.' },
+    { name: '2 · Beheben', title: 'Alle auf einmal beheben', body: 'Beheben Sie Probleme kostenlos einzeln im Browser oder alle auf einmal mit dem Zertifikatspaket.', alt: 'Echter Screenshot: Prüfbereich eines IFC-Modells mit Fehlern, das Angebot, alles mit Zertifikat zu beheben, und die Liste der Probleme' },
     { name: '3 · Zertifiziert senden', title: 'Korrigierte IFC + Bericht mit Ihrem Logo + prüfbarer Link', body: 'Übergeben Sie die korrigierte Datei mit einem Bericht, den Ihr Auftraggeber über einen Link prüfen kann.', alt: 'Echter Screenshot: Lieferbericht mit jeder Prüfung, dem SHA-256 der Datei und dem Fingerabdruck des Berichts' },
   ],
   cmpH2: 'Im Vergleich zu den üblichen Wegen',
@@ -127,7 +127,7 @@ const fr: StoryCopy = {
   scenesH2: 'D’un modèle renvoyé à une livraison certifiée',
   scenes: [
     { name: '1 · Vérifier', title: 'Les 3 problèmes pour lesquels on vous le renverrait', body: 'Ouvrez l’IFC et voyez le Health Score et les problèmes qui feraient rejeter le modèle, en termes clairs.', alt: 'Capture réelle : Health Score et anomalies de validation d’un modèle IFC dans la visionneuse' },
-    { name: '2 · Corriger', title: 'Tout corriger d’un coup', body: 'Corrigez un par un gratuitement dans le navigateur, ou tout d’un coup avec le pack certifié.' },
+    { name: '2 · Corriger', title: 'Tout corriger d’un coup', body: 'Corrigez un par un gratuitement dans le navigateur, ou tout d’un coup avec le pack certifié.', alt: 'Capture réelle : panneau de validation d’un modèle IFC avec erreurs, l’offre de tout corriger avec certificat et la liste des problèmes' },
     { name: '3 · Envoyer certifié', title: 'IFC corrigé + rapport à votre logo + lien vérifiable', body: 'Remettez le fichier corrigé avec un rapport que votre client peut vérifier depuis un lien.', alt: 'Capture réelle : rapport de livraison avec chaque contrôle, le SHA-256 du fichier et l’empreinte du rapport' },
   ],
   cmpH2: 'Face aux solutions habituelles',
@@ -158,7 +158,7 @@ const pt: StoryCopy = {
   scenesH2: 'De um modelo devolvido a uma entrega certificada',
   scenes: [
     { name: '1 · Validar', title: 'Os 3 problemas pelos quais o devolveriam', body: 'Abra o IFC e veja o Health Score e os problemas que fariam rejeitar o modelo, em linguagem clara.', alt: 'Captura real: Health Score e problemas de validação de um modelo IFC no visualizador' },
-    { name: '2 · Corrigir', title: 'Corrija todos de uma vez', body: 'Corrija um a um grátis no navegador, ou todos de uma vez com o pacote certificado.' },
+    { name: '2 · Corrigir', title: 'Corrija todos de uma vez', body: 'Corrija um a um grátis no navegador, ou todos de uma vez com o pacote certificado.', alt: 'Captura real: painel de validação de um modelo IFC com erros, a oferta de corrigir tudo com certificado e a lista de problemas' },
     { name: '3 · Enviar certificado', title: 'IFC corrigido + relatório com o seu logótipo + link verificável', body: 'Entregue o ficheiro corrigido com um relatório que o seu cliente pode verificar a partir de um link.', alt: 'Captura real: relatório de entrega com cada verificação, o SHA-256 do ficheiro e a impressão digital do relatório' },
   ],
   cmpH2: 'Face às opções de sempre',
@@ -189,7 +189,7 @@ const it: StoryCopy = {
   scenesH2: 'Da un modello respinto a una consegna certificata',
   scenes: [
     { name: '1 · Verificare', title: 'I 3 problemi per cui te lo rimanderebbero', body: 'Apri l’IFC e vedi l’Health Score e i problemi che farebbero respingere il modello, in parole semplici.', alt: 'Cattura reale: Health Score e problemi di validazione di un modello IFC nel visualizzatore' },
-    { name: '2 · Correggere', title: 'Correggili tutti in una volta', body: 'Correggi uno per uno gratis nel browser, o tutti in una volta con il pacchetto certificato.' },
+    { name: '2 · Correggere', title: 'Correggili tutti in una volta', body: 'Correggi uno per uno gratis nel browser, o tutti in una volta con il pacchetto certificato.', alt: 'Cattura reale: pannello di validazione di un modello IFC con errori, l’offerta di correggere tutto con certificato e l’elenco dei problemi' },
     { name: '3 · Inviare certificato', title: 'IFC corretto + report con il tuo logo + link verificabile', body: 'Consegna il file corretto con un report che il cliente può verificare da un link.', alt: 'Cattura reale: report di consegna con ogni controllo, lo SHA-256 del file e l’impronta del report' },
   ],
   cmpH2: 'Rispetto alle soluzioni di sempre',
@@ -220,7 +220,7 @@ const ca: StoryCopy = {
   scenesH2: 'D’un model retornat a un lliurament certificat',
   scenes: [
     { name: '1 · Validar', title: 'Els 3 problemes pels quals te’l tornarien', body: 'Obre l’IFC i veu el Health Score i els problemes que farien que et rebutgessin el model, en llenguatge clar.', alt: 'Captura real: Health Score i incidències de validació d’un model IFC al visor' },
-    { name: '2 · Arreglar', title: 'Arregla’ls tots de cop', body: 'Corregeix-los un a un de franc al navegador, o tots de cop amb el paquet certificat.' },
+    { name: '2 · Arreglar', title: 'Arregla’ls tots de cop', body: 'Corregeix-los un a un de franc al navegador, o tots de cop amb el paquet certificat.', alt: 'Captura real: panell de validació d’un model IFC amb errors, l’oferta d’arreglar-ho tot amb certificat i la llista de problemes' },
     { name: '3 · Enviar certificat', title: 'IFC corregit + informe amb el teu logotip + enllaç verificable', body: 'Lliura el fitxer corregit amb un informe que el teu client pot comprovar des d’un enllaç.', alt: 'Captura real: informe de lliurament amb cada comprovació, el SHA-256 del fitxer i l’empremta de l’informe' },
   ],
   cmpH2: 'Davant de les opcions de sempre',
@@ -251,7 +251,7 @@ const zh: StoryCopy = {
   scenesH2: '从被退回的模型到经认证的交付',
   scenes: [
     { name: '1 · 检查', title: '会导致模型被退回的 3 个问题', body: '打开 IFC，即可看到健康评分以及会导致模型被拒收的问题，用通俗的语言说明。', alt: '真实截图：查看器中 IFC 模型的健康评分和校验问题' },
-    { name: '2 · 修复', title: '一次性全部修复', body: '在浏览器中免费逐个修复，或使用认证包一次性全部修复。' },
+    { name: '2 · 修复', title: '一次性全部修复', body: '在浏览器中免费逐个修复，或使用认证包一次性全部修复。', alt: '真实截图：含错误的 IFC 模型的校验面板，带证书一次性全部修复的选项以及问题列表' },
     { name: '3 · 认证后发送', title: '修正后的 IFC + 带您标志的报告 + 可验证链接', body: '交付修正后的文件和一份客户可通过链接核验的报告。', alt: '真实截图：交付报告，含每项检查、文件 SHA-256 和报告指纹' },
   ],
   cmpH2: '与常见做法对比',
@@ -282,7 +282,7 @@ const ja: StoryCopy = {
   scenesH2: '差し戻されたモデルから、認証付きの納品へ',
   scenes: [
     { name: '1 · チェック', title: '差し戻される原因になる 3 つの問題', body: 'IFC を開くと、ヘルススコアと、モデルが却下される原因になる問題がわかりやすく表示されます。', alt: '実際の画面：ビューアーでの IFC モデルのヘルススコアと検証結果' },
-    { name: '2 · 修正', title: 'まとめて一度に修正', body: 'ブラウザーで 1 つずつ無料で修正するか、認証パックでまとめて修正できます。' },
+    { name: '2 · 修正', title: 'まとめて一度に修正', body: 'ブラウザーで 1 つずつ無料で修正するか、認証パックでまとめて修正できます。', alt: '実際の画面：エラーのある IFC モデルの検証パネル、証明書付きで一括修正する提案と問題の一覧' },
     { name: '3 · 認証付きで送る', title: '修正済み IFC + 自社ロゴ入りレポート + 検証可能なリンク', body: '修正済みファイルと、クライアントがリンクから確認できるレポートを納品します。', alt: '実際の画面：各チェック、ファイルの SHA-256、レポートのフィンガープリントを含む納品レポート' },
   ],
   cmpH2: 'よくある方法との比較',
@@ -313,7 +313,7 @@ const th: StoryCopy = {
   scenesH2: 'จากโมเดลที่ถูกตีกลับ สู่การส่งมอบที่ได้รับการรับรอง',
   scenes: [
     { name: '1 · ตรวจสอบ', title: '3 ปัญหาที่ทำให้โมเดลถูกตีกลับ', body: 'เปิดไฟล์ IFC แล้วดู Health Score และปัญหาที่จะทำให้โมเดลถูกปฏิเสธ ด้วยภาษาที่เข้าใจง่าย', alt: 'ภาพหน้าจอจริง: Health Score และปัญหาการตรวจสอบของโมเดล IFC ในโปรแกรมดู' },
-    { name: '2 · แก้ไข', title: 'แก้ทั้งหมดในครั้งเดียว', body: 'แก้ทีละรายการฟรีในเบราว์เซอร์ หรือแก้ทั้งหมดในครั้งเดียวด้วยแพ็กรับรอง' },
+    { name: '2 · แก้ไข', title: 'แก้ทั้งหมดในครั้งเดียว', body: 'แก้ทีละรายการฟรีในเบราว์เซอร์ หรือแก้ทั้งหมดในครั้งเดียวด้วยแพ็กรับรอง', alt: 'ภาพหน้าจอจริง: แผงตรวจสอบของโมเดล IFC ที่มีข้อผิดพลาด ข้อเสนอแก้ไขทั้งหมดพร้อมใบรับรอง และรายการปัญหา' },
     { name: '3 · ส่งแบบรับรอง', title: 'IFC ที่แก้แล้ว + รายงานพร้อมโลโก้ของคุณ + ลิงก์ที่ตรวจสอบได้', body: 'ส่งมอบไฟล์ที่แก้แล้วพร้อมรายงานที่ลูกค้าตรวจสอบได้จากลิงก์', alt: 'ภาพหน้าจอจริง: รายงานการส่งมอบพร้อมการตรวจแต่ละรายการ SHA-256 ของไฟล์ และลายนิ้วมือของรายงาน' },
   ],
   cmpH2: 'เทียบกับวิธีที่ใช้กันทั่วไป',

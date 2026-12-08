@@ -195,6 +195,9 @@ h3{font-size:var(--t-l)}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
 .scenes p{color:var(--text-2);font-size:var(--t-s)}
 .scenes .scene-n{color:var(--accent-text);font-weight:600}
+.scenes li>p:last-of-type{margin-bottom:8px}
+.scenes .scene-shot{margin-top:auto}
+.scenes .scene-shot img{display:block;aspect-ratio:16/10;object-fit:cover;object-position:top left}
 .cmp3{margin-top:20px;overflow-x:auto}
 .cmp3 table{width:100%;border-collapse:collapse;min-width:560px}
 .cmp3 th,.cmp3 td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:var(--t-s)}
@@ -253,7 +256,7 @@ h3{font-size:var(--t-l)}
 
     <section class="sec wrap" id="story" data-block="scenes" aria-labelledby="story-h">
       <h2 id="story-h">差し戻されたモデルから、認証付きの納品へ</h2>
-      <ol class="scenes"><li><p class="scene-n">1 · チェック</p><h3>差し戻される原因になる 3 つの問題</h3><p>IFC を開くと、ヘルススコアと、モデルが却下される原因になる問題がわかりやすく表示されます。</p><figure class="shot"><picture><source srcset="/screens/proof/viewer-validation.webp" type="image/webp" /><img src="/screens/proof/viewer-validation.jpg" width="2880" height="1800" alt="実際の画面：ビューアーでの IFC モデルのヘルススコアと検証結果" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · 修正</p><h3>まとめて一度に修正</h3><p>ブラウザーで 1 つずつ無料で修正するか、認証パックでまとめて修正できます。</p></li><li><p class="scene-n">3 · 認証付きで送る</p><h3>修正済み IFC + 自社ロゴ入りレポート + 検証可能なリンク</h3><p>修正済みファイルと、クライアントがリンクから確認できるレポートを納品します。</p><figure class="shot"><picture><source srcset="/screens/proof/delivery-report.webp" type="image/webp" /><img src="/screens/proof/delivery-report.jpg" width="1616" height="1072" alt="実際の画面：各チェック、ファイルの SHA-256、レポートのフィンガープリントを含む納品レポート" loading="lazy" decoding="async" /></picture></figure></li></ol>
+      <ol class="scenes"><li><p class="scene-n">1 · チェック</p><h3>差し戻される原因になる 3 つの問題</h3><p>IFC を開くと、ヘルススコアと、モデルが却下される原因になる問題がわかりやすく表示されます。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/validation-crop.webp" type="image/webp" /><img src="/screens/proof/validation-crop.jpg" width="1120" height="700" alt="実際の画面：ビューアーでの IFC モデルのヘルススコアと検証結果" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · 修正</p><h3>まとめて一度に修正</h3><p>ブラウザーで 1 つずつ無料で修正するか、認証パックでまとめて修正できます。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/auto-fix.webp" type="image/webp" /><img src="/screens/proof/auto-fix.jpg" width="1120" height="700" alt="実際の画面：エラーのある IFC モデルの検証パネル、証明書付きで一括修正する提案と問題の一覧" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">3 · 認証付きで送る</p><h3>修正済み IFC + 自社ロゴ入りレポート + 検証可能なリンク</h3><p>修正済みファイルと、クライアントがリンクから確認できるレポートを納品します。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/delivery-report.webp" type="image/webp" /><img src="/screens/proof/delivery-report.jpg" width="1616" height="1072" alt="実際の画面：各チェック、ファイルの SHA-256、レポートのフィンガープリントを含む納品レポート" loading="lazy" decoding="async" /></picture></figure></li></ol>
     </section>
 <div data-block="plans">
 

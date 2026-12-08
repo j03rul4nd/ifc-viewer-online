@@ -195,6 +195,9 @@ h3{font-size:var(--t-l)}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
 .scenes p{color:var(--text-2);font-size:var(--t-s)}
 .scenes .scene-n{color:var(--accent-text);font-weight:600}
+.scenes li>p:last-of-type{margin-bottom:8px}
+.scenes .scene-shot{margin-top:auto}
+.scenes .scene-shot img{display:block;aspect-ratio:16/10;object-fit:cover;object-position:top left}
 .cmp3{margin-top:20px;overflow-x:auto}
 .cmp3 table{width:100%;border-collapse:collapse;min-width:560px}
 .cmp3 th,.cmp3 td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:var(--t-s)}
@@ -253,7 +256,7 @@ h3{font-size:var(--t-l)}
 
     <section class="sec wrap" id="story" data-block="scenes" aria-labelledby="story-h">
       <h2 id="story-h">จากโมเดลที่ถูกตีกลับ สู่การส่งมอบที่ได้รับการรับรอง</h2>
-      <ol class="scenes"><li><p class="scene-n">1 · ตรวจสอบ</p><h3>3 ปัญหาที่ทำให้โมเดลถูกตีกลับ</h3><p>เปิดไฟล์ IFC แล้วดู Health Score และปัญหาที่จะทำให้โมเดลถูกปฏิเสธ ด้วยภาษาที่เข้าใจง่าย</p><figure class="shot"><picture><source srcset="/screens/proof/viewer-validation.webp" type="image/webp" /><img src="/screens/proof/viewer-validation.jpg" width="2880" height="1800" alt="ภาพหน้าจอจริง: Health Score และปัญหาการตรวจสอบของโมเดล IFC ในโปรแกรมดู" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · แก้ไข</p><h3>แก้ทั้งหมดในครั้งเดียว</h3><p>แก้ทีละรายการฟรีในเบราว์เซอร์ หรือแก้ทั้งหมดในครั้งเดียวด้วยแพ็กรับรอง</p></li><li><p class="scene-n">3 · ส่งแบบรับรอง</p><h3>IFC ที่แก้แล้ว + รายงานพร้อมโลโก้ของคุณ + ลิงก์ที่ตรวจสอบได้</h3><p>ส่งมอบไฟล์ที่แก้แล้วพร้อมรายงานที่ลูกค้าตรวจสอบได้จากลิงก์</p><figure class="shot"><picture><source srcset="/screens/proof/delivery-report.webp" type="image/webp" /><img src="/screens/proof/delivery-report.jpg" width="1616" height="1072" alt="ภาพหน้าจอจริง: รายงานการส่งมอบพร้อมการตรวจแต่ละรายการ SHA-256 ของไฟล์ และลายนิ้วมือของรายงาน" loading="lazy" decoding="async" /></picture></figure></li></ol>
+      <ol class="scenes"><li><p class="scene-n">1 · ตรวจสอบ</p><h3>3 ปัญหาที่ทำให้โมเดลถูกตีกลับ</h3><p>เปิดไฟล์ IFC แล้วดู Health Score และปัญหาที่จะทำให้โมเดลถูกปฏิเสธ ด้วยภาษาที่เข้าใจง่าย</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/validation-crop.webp" type="image/webp" /><img src="/screens/proof/validation-crop.jpg" width="1120" height="700" alt="ภาพหน้าจอจริง: Health Score และปัญหาการตรวจสอบของโมเดล IFC ในโปรแกรมดู" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · แก้ไข</p><h3>แก้ทั้งหมดในครั้งเดียว</h3><p>แก้ทีละรายการฟรีในเบราว์เซอร์ หรือแก้ทั้งหมดในครั้งเดียวด้วยแพ็กรับรอง</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/auto-fix.webp" type="image/webp" /><img src="/screens/proof/auto-fix.jpg" width="1120" height="700" alt="ภาพหน้าจอจริง: แผงตรวจสอบของโมเดล IFC ที่มีข้อผิดพลาด ข้อเสนอแก้ไขทั้งหมดพร้อมใบรับรอง และรายการปัญหา" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">3 · ส่งแบบรับรอง</p><h3>IFC ที่แก้แล้ว + รายงานพร้อมโลโก้ของคุณ + ลิงก์ที่ตรวจสอบได้</h3><p>ส่งมอบไฟล์ที่แก้แล้วพร้อมรายงานที่ลูกค้าตรวจสอบได้จากลิงก์</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/delivery-report.webp" type="image/webp" /><img src="/screens/proof/delivery-report.jpg" width="1616" height="1072" alt="ภาพหน้าจอจริง: รายงานการส่งมอบพร้อมการตรวจแต่ละรายการ SHA-256 ของไฟล์ และลายนิ้วมือของรายงาน" loading="lazy" decoding="async" /></picture></figure></li></ol>
     </section>
 <div data-block="plans">
 
