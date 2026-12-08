@@ -2,6 +2,7 @@
 // what the list shows (filters applied) with the review states set by the user.
 // PDF and XLSX carry the Pro flag of REVISION_REPORT_PLAN as a label only: no
 // gate yet. Captures first, download after (a background tab stops drawing).
+import { loadBrandLogo } from '../../lib/brand/brand-logo'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../../lib/viewer'
@@ -68,7 +69,7 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
         )
         onDone()
       }
-      const pdfBlob = async () => new Blob([await rr.revisionToPdf(shown, cc.captureImages(caps), text)], { type: 'application/pdf' })
+      const pdfBlob = async () => new Blob([await rr.revisionToPdf(shown, cc.captureImages(caps), text, { brandLogo: loadBrandLogo() })], { type: 'application/pdf' })
       const bcfBlob = () => new Blob([bcf.revisionChangesToBcfZip(diff, { author: 'IFC Viewer Online', sentence: phrase }, caps).bytes], { type: 'application/zip' })
       if (kind === 'pdf') {
         downloadBlob(await pdfBlob(), `${name}.pdf`)

@@ -62,3 +62,18 @@ describe('buildDeliveryReportHtml', () => {
     expect(html).toContain('IFC Viewer Online vTEST')
   })
 })
+
+describe('client logo', () => {
+  const LOGO = 'data:image/png;base64,iVBORw0KGgo='
+  it('embeds the logo when one is set', () => {
+    expect(build([], { brandLogo: LOGO })).toContain(`<img class="brand-logo" src="${LOGO}"`)
+  })
+  it('changes nothing without a logo', () => {
+    expect(build([], { brandLogo: null })).toBe(build([]))
+    expect(build([])).not.toContain('<img class="brand-logo"')
+  })
+  it('ignores anything that is not a raster data URL', () => {
+    expect(build([], { brandLogo: 'data:image/svg+xml;base64,PHN2Zz4=' })).not.toContain('<img class="brand-logo"')
+    expect(build([], { brandLogo: 'x" onerror="alert(1)' })).not.toContain('onerror')
+  })
+})

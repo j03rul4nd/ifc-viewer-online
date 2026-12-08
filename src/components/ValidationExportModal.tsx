@@ -38,6 +38,8 @@ import { sha256Hex } from '../lib/certify/canonical'
 import { modelRegistry } from '../lib/model-registry'
 import { buildBadgeMarkdown } from '../lib/share-report'
 import { SheetGrip } from './mobile/SheetGrip'
+import BrandLogoField from './BrandLogoField'
+import { loadBrandLogo } from '../lib/brand/brand-logo'
 import CertifiedSendOffer from './honey/CertifiedSendOffer'
 import { canShowCertifiedSend } from '../lib/honey/certified-send'
 import { versionOfferSurface } from '../lib/honey/version-match'
@@ -84,6 +86,7 @@ function buildCertificate(
   rules: RulesConfig,
   profileName: string,
   profileId: string,
+  brandLogo?: string | null,
 ): ValidationCertificate {
   const covered   = getCoveredCategories(rules)
   const uncovered = ALL_CATEGORIES.filter((c) => !covered.includes(c))
@@ -107,6 +110,7 @@ function buildCertificate(
     generatedBy:  'IFC Viewer — Validator V2',
     appVersion:   APP_VERSION,
     durationMs:   entry.result.durationMs,
+    ...(brandLogo ? { brandLogo } : {}),
   }
 }
 
@@ -177,6 +181,7 @@ export default function ValidationExportModal({
   const [format, setFormat]           = useState<ExportFormat>('json')
   // 'combined' = one file with all selected models; 'split' = one file per model in a .zip
   const [packaging, setPackaging]     = useState<'combined' | 'split'>('combined')
+  const [brandLogo, setBrandLogo]     = useState<string | null>(() => loadBrandLogo())
 
   // ── Verifiable certificate (F1) — only exists when a backend is configured ────
   type CertifyUiState = 'idle' | 'busy' | 'failed' | { response: CertifyResponse }
@@ -243,7 +248,7 @@ export default function ValidationExportModal({
         return { ext: 'csv', mime: 'text/csv', data: [CSV_HEADER, ...rows].join('\n') }
       }
       case 'certificate': {
-        const cert = buildCertificate(entry, rules, profileName, profileId)
+        const cert = buildCertificate(entry, rules, profileName, profileId, brandLogo)
         return { ext: 'json', mime: 'application/json', data: JSON.stringify(cert, null, 2) }
       }
       case 'bcf': {
@@ -296,6 +301,7 @@ export default function ValidationExportModal({
       locale: i18n.language.slice(0, 2),
       strings: s,
       appLabel: `IFC Viewer Online v${APP_VERSION}`,
+      brandLogo,
     })
   }
 
@@ -338,7 +344,7 @@ export default function ValidationExportModal({
       }
       case 'certificate': {
         // A combined certificate wraps one certificate per model.
-        const certs = selectedModels.map((m) => buildCertificate(m, rules, profileName, profileId))
+        const certs = selectedModels.map((m) => buildCertificate(m, rules, profileName, profileId, brandLogo))
         return { ext: 'json', mime: 'application/json', data: JSON.stringify({ certificates: certs }, null, 2) }
       }
       case 'bcf': {
@@ -577,6 +583,10 @@ export default function ValidationExportModal({
               })}
             </div>
           </section>
+
+          {(format === 'certificate' || format === 'delivery') && (
+            <BrandLogoField logo={brandLogo} onChange={setBrandLogo} />
+          )}
 
           {/* Verifiable certificate (F1) — only rendered with a configured backend */}
           {format === 'certificate' && cloudAvailable && (

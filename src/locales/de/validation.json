@@ -581,5 +581,17 @@
     "disabled": "Anmeldungen sind auf dieser Seite derzeit nicht möglich.",
     "consent": "Wir nutzen diese E-Mail nur, um Sie über den Start von Pro zu informieren. Abmeldung mit einem Klick.",
     "aria": "Gründerpreis-Angebot"
+  },
+  "brandLogo": {
+    "title": "Ihr Logo in Berichten",
+    "hint": "Erscheint im Lieferbericht und wird im Zertifikat gespeichert. PNG, JPG oder SVG, bis 500 KB. Nur in diesem Browser gespeichert.",
+    "upload": "Logo hochladen",
+    "replace": "Ersetzen",
+    "remove": "Entfernen",
+    "errType": "Verwenden Sie eine PNG-, JPG- oder SVG-Datei.",
+    "errSize": "Die Datei ist größer als 500 KB.",
+    "errDecode": "Das Bild konnte nicht gelesen werden.",
+    "errStorage": "Das Logo konnte in diesem Browser nicht gespeichert werden.",
+    "alt": "Ihr Logo"
   }
 }

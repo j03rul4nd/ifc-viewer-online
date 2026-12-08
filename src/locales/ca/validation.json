@@ -581,5 +581,17 @@
     "disabled": "Les altes no estan obertes en aquest lloc ara mateix.",
     "consent": "Només fem servir aquest correu per avisar-te quan obri Pro. Baixa amb un clic.",
     "aria": "Oferta de preu de fundador"
+  },
+  "brandLogo": {
+    "title": "El teu logo als informes",
+    "hint": "Apareix a l'informe de lliurament i es desa al certificat. PNG, JPG o SVG, fins a 500 KB. Només es desa en aquest navegador.",
+    "upload": "Puja el logo",
+    "replace": "Canvia",
+    "remove": "Treu",
+    "errType": "Fes servir un fitxer PNG, JPG o SVG.",
+    "errSize": "El fitxer pesa més de 500 KB.",
+    "errDecode": "No s'ha pogut llegir la imatge.",
+    "errStorage": "No s'ha pogut desar el logo en aquest navegador.",
+    "alt": "El teu logo"
   }
 }
