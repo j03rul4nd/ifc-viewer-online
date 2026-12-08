@@ -139,6 +139,19 @@ const JOBS = {
     const file = path.join(ctx.tmp, dl.suggestedFilename()); await dl.saveAs(file)
     await page.goto('file:///' + file.replace(/\\/g, '/')); await sleep(page, 1500)
   }, clip: async () => ({ x: 236, y: 12, width: 808, height: 536 }) },
+  // 3b. The same real report, cropped to 560×350 (16:10) and zoomed so the title,
+  // the verdict and the first checks read in a /pricing/ card. Only CSS zoom; no edits.
+  'certificate-crop': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: async (page, ctx) => {
+    await deliveryDecided(page)
+    await page.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 800)
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: /^Report|HTML report/ }).first().click()])
+    const file = path.join(ctx.tmp, dl.suggestedFilename()); await dl.saveAs(file)
+    await page.goto('file:///' + file.replace(/\\/g, '/')); await sleep(page, 1500)
+    await page.evaluate(() => { document.documentElement.style.zoom = '1.2' }); await sleep(page, 500)
+  }, clip: async (page) => {
+    const r = await page.evaluate(() => { const h = document.querySelector('h1') || document.body; const b = h.getBoundingClientRect(); return { x: b.x, y: b.y } })
+    return { x: Math.max(0, r.x - 16), y: Math.max(0, r.y - 16), width: 560, height: 350 }
+  } },
   // 2. Clash detection on the Hotel Vela federation: the issue list and one clash isolated in a section box.
   'clash-isolated': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${HOTEL}`, run: async (page) => {
     await viewerReady(page)

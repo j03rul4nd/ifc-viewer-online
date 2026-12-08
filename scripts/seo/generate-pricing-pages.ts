@@ -245,7 +245,7 @@ function storyVars(lang: PricingLang): Record<string, string> {
 export const SCENE_SHOTS: (null | { src: string; w: number; h: number })[] = [
   { src: '/screens/proof/validation-crop.jpg', w: 1120, h: 700 },
   { src: '/screens/proof/auto-fix.jpg', w: 1120, h: 700 },
-  { src: '/screens/proof/delivery-report.jpg', w: 1616, h: 1072 },
+  { src: '/screens/proof/certificate-crop.jpg', w: 1120, h: 700 },
 ]
 
 function hero(lang: PricingLang): string {
