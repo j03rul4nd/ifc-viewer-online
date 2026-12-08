@@ -147,7 +147,7 @@ const en: PricingCopy = {
     },
     "link": {
       "label": "A link your client can open and verify",
-      "pro": "Reports with your logo · coming",
+      "pro": "Reports with your logo",
       "project": "One upload link per project that checks each file before it reaches you"
     },
     "guests": {
@@ -355,7 +355,7 @@ const es: PricingCopy = {
     },
     "link": {
       "label": "Un enlace que tu cliente puede abrir y verificar",
-      "pro": "Informes con tu logo · próximamente",
+      "pro": "Informes con tu logo",
       "project": "Un enlace de subida por proyecto que comprueba cada archivo antes de que te llegue"
     },
     "guests": {
@@ -563,7 +563,7 @@ const de: PricingCopy = {
     },
     "link": {
       "label": "Ein Link, den Ihr Kunde öffnen und verifizieren kann",
-      "pro": "Berichte mit Ihrem Logo · demnächst",
+      "pro": "Berichte mit Ihrem Logo",
       "project": "Ein Upload-Link pro Projekt, der jede Datei prüft, bevor sie bei Ihnen ankommt"
     },
     "guests": {
@@ -771,7 +771,7 @@ const fr: PricingCopy = {
     },
     "link": {
       "label": "Un lien que votre client peut ouvrir et vérifier",
-      "pro": "Rapports avec votre logo · bientôt",
+      "pro": "Rapports avec votre logo",
       "project": "Un lien de dépôt par projet qui vérifie chaque fichier avant qu’il vous parvienne"
     },
     "guests": {
@@ -979,7 +979,7 @@ const pt: PricingCopy = {
     },
     "link": {
       "label": "Um link que o seu cliente pode abrir e verificar",
-      "pro": "Relatórios com o seu logotipo · em breve",
+      "pro": "Relatórios com o seu logotipo",
       "project": "Um link de envio por projeto que verifica cada arquivo antes de chegar a você"
     },
     "guests": {
@@ -1187,7 +1187,7 @@ const it: PricingCopy = {
     },
     "link": {
       "label": "Un link che il tuo cliente può aprire e verificare",
-      "pro": "Report con il tuo logo · in arrivo",
+      "pro": "Report con il tuo logo",
       "project": "Un link di caricamento per progetto che verifica ogni file prima che ti arrivi"
     },
     "guests": {
@@ -1395,7 +1395,7 @@ const ca: PricingCopy = {
     },
     "link": {
       "label": "Un enllaç que el teu client pot obrir i verificar",
-      "pro": "Informes amb el teu logo · aviat",
+      "pro": "Informes amb el teu logo",
       "project": "Un enllaç de pujada per projecte que comprova cada fitxer abans que t’arribi"
     },
     "guests": {
@@ -1603,7 +1603,7 @@ const zh: PricingCopy = {
     },
     "link": {
       "label": "客户可以打开并验证的链接",
-      "pro": "带您标志的报告 · 即将推出",
+      "pro": "带您标志的报告",
       "project": "每个项目一个上传链接，每个文件到您手上之前先检查"
     },
     "guests": {
@@ -1811,7 +1811,7 @@ const ja: PricingCopy = {
     },
     "link": {
       "label": "顧客が開いて検証できるリンク",
-      "pro": "自社ロゴ入りレポート · 近日公開",
+      "pro": "自社ロゴ入りレポート",
       "project": "プロジェクトごとのアップロードリンク。届く前に各ファイルをチェック"
     },
     "guests": {
@@ -2019,7 +2019,7 @@ const th: PricingCopy = {
     },
     "link": {
       "label": "ลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
-      "pro": "รายงานพร้อมโลโก้ของคุณ · เร็ว ๆ นี้",
+      "pro": "รายงานพร้อมโลโก้ของคุณ",
       "project": "ลิงก์อัปโหลดหนึ่งลิงก์ต่อโครงการ ตรวจทุกไฟล์ก่อนถึงมือคุณ"
     },
     "guests": {
