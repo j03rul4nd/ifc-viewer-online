@@ -28,6 +28,7 @@ R2_BUCKET_NAME    = "ifc-jobs"
 # Set to the account id (not a secret): https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com
 R2_ACCOUNT_ID     = "2e2f9f5214aeac6d87ca52a7d1bd4c3f"
 # Delivery mail through Resend. Remove JOBS_MAIL_FROM to stop sending.
+FOUNDER_OFFER_UNTIL = "2027-01-31T23:59:59Z"
 JOBS_MAIL_FROM    = "Joel · IFC Viewer Online <hola@ifcvieweronline.eu>"
 # Secrets (wrangler secret put …): RESEND_API_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
 # RUNNER_TOKEN (>= 32 bytes), POSTHOG_KEY
