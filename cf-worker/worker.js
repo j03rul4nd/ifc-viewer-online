@@ -24,7 +24,7 @@
  * Free tier limits (2026): CF Workers 100,000 req/day · Resend 3,000 emails/month.
  */
 
-import { BENCH_SAMPLE, gateWrite, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
+import { BENCH_SAMPLE, gateWrite, nextBenchWrite, originBlocked, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
 import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash, sendPreviewMail } from '../src/lib/leads/lead-mail.ts'
 
 const ALLOWED_ORIGINS = [
@@ -176,6 +176,11 @@ async function handleSubscribe(request, env, cors) {
   // crash the destructuring below.
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, cors ?? {})
+  }
+
+  // Honeypot: a hidden `website` field real users never fill. Pretend success, write nothing.
+  if (typeof body.website === 'string' && body.website.trim()) {
+    return jsonResponse({ ok: true }, 200, cors ?? {})
   }
 
   const lead = normalizeSubscribe(body)
@@ -876,6 +881,8 @@ async function readBench(env) {
       sum:   Number.isFinite(o.sum) ? o.sum : 0,
       sumSq: Number.isFinite(o.sumSq) ? o.sumSq : 0,
       hist,
+      day:    typeof o.day === 'string' ? o.day : undefined,
+      writes: toCount(o.writes),
     }
   } catch {
     return emptyBench()
@@ -905,8 +912,10 @@ function benchStats(b) {
 }
 
 async function handleBenchPost(request, env, cors) {
-  // Light per-IP guard (fail-open) so a script can't trivially skew the average.
-  if (!(await underLimit(env.REPORT_LIMITER, clientIp(request)))) {
+  // Per-IP guard (fail-open) so a script can't trivially skew the average:
+  // its own tight limiter (5/min), then the shared report one.
+  if (!(await underLimit(env.BENCH_LIMITER, clientIp(request))) ||
+      !(await underLimit(env.REPORT_LIMITER, clientIp(request)))) {
     return jsonResponse({ ok: false, error: 'Too many requests' }, 429, {
       ...(cors ?? {}), 'Retry-After': '60',
     })
@@ -933,6 +942,11 @@ async function handleBenchPost(request, env, cors) {
   const w = BENCH_SAMPLE
   const s = Math.round(score)
   const cur = (await readBench(env)) ?? emptyBench()
+  // Daily cap lives inside the same object → no extra KV write.
+  const stamp = nextBenchWrite(cur)
+  if (!stamp) return jsonResponse({ ok: true, stored: false }, 200, cors ?? {})
+  cur.day    = stamp.day
+  cur.writes = stamp.writes
   cur.n     += w
   cur.sum   += s * w
   cur.sumSq += s * s * w
@@ -1576,6 +1590,12 @@ export default {
         const c = corsHeaders(origin)
         if (!c) return new Response(null, { status: 403 })
         return new Response(null, { status: 204, headers: c })
+      }
+
+      // ── Abuse guard: public write routes need one of our own Origins (no KV touched).
+      // /unsubscribe is deliberately not listed — opting out must always work.
+      if (originBlocked(url.pathname, request.method, request.headers.get('Origin'))) {
+        return jsonResponse({ ok: false, error: 'Forbidden origin' }, 403)
       }
 
       // ── Spend guard: kill switch + global daily write cap (fails closed) ────
