@@ -111,18 +111,37 @@
   },
   "welcome": "Bienvenue ! Vous êtes connecté — vos certificats et profils se synchronisent désormais avec votre compte.",
   "welcomePage": {
-    "title": "Votre compte est prêt",
+    "title": "Votre compte est prêt — voici ce qu'il débloque",
     "titleAnonymous": "Bienvenue sur IFC Viewer Online",
     "signedInAs": "Connecté en tant que {{email}}",
-    "subtitle": "Le validateur gratuit reste gratuit — votre compte ajoute la couche qui persiste entre sessions et appareils.",
-    "historyTitle": "Historique des certificats",
-    "historyBody": "Chaque certificat émis en étant connecté est conservé avec son lien de vérification.",
-    "syncTitle": "Profils synchronisés",
-    "syncBody": "Profils de règles, specs IDS et profils EIR vous suivent sur tous vos appareils.",
-    "brandTitle": "Votre marque",
-    "brandBody": "Votre logo sur le certificat imprimable que voient vos clients.",
-    "cta": "Ouvrez un modèle et commencez à valider",
-    "hint": "Votre compte se trouve derrière le bouton Compte de la barre du visualiseur."
+    "subtitle": "Visualiser et valider restent gratuits. Votre compte conserve vos certificats, profils de règles et votre marque entre sessions et appareils.",
+    "question": "Par quoi voulez-vous commencer ?",
+    "intent": {
+      "validate": {
+        "title": "Valider une maquette",
+        "body": "Ouvrez un IFC et obtenez son Health Score, ses problèmes et ses corrections.",
+        "cta": "Ouvrir une maquette"
+      },
+      "compare": {
+        "title": "Comparer deux révisions",
+        "body": "Voyez ce qui a été ajouté, supprimé ou modifié entre deux versions.",
+        "cta": "Comparer des révisions"
+      },
+      "send": {
+        "title": "Envoyer une maquette corrigée à votre équipe",
+        "body": "Corrigez noms et données dans le navigateur, puis exportez l'IFC et le rapport.",
+        "cta": "Ouvrir la maquette à corriger"
+      }
+    },
+    "proofLabel": "Ce sur quoi vous pouvez compter",
+    "proofSchemas": "IFC2x3, IFC4 et IFC4.3",
+    "proofBrowser": "Fonctionne dans votre navigateur",
+    "proofLocal": "Les fichiers restent sur votre appareil sauf si vous les envoyez",
+    "proofIds": "Contrôles IDS 1.0",
+    "founder": "Prix fondateur dès janvier 2027 : {{pct}} % de remise la première année sur les plans annuels.",
+    "founderLink": "Voir les offres et les prix",
+    "hint": "Votre compte se trouve derrière le bouton Compte de la barre du visualiseur.",
+    "dashboardLink": "Ouvrir votre tableau de bord"
   },
   "manageProfile": "Gérer le profil",
   "backHome": "Retour à IFC Viewer Online",

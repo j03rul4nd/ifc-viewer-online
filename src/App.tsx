@@ -3087,6 +3087,14 @@ export default function App() {
     try { viewerApiRef.current?.cleanupSectionAndPlans() } catch { }
   }, [clearScene, setMeasurementPanelOpen, setActiveMeasurementTool, setClipPanelOpen, setClipPlaneCount, setPlansPanelOpen, setActivePlanViewId])
 
+  // /welcome intent (T-440): leave the welcome page, then open the tool asked for.
+  // Compare opens revision compare; validate and send both start by opening a model.
+  const handleWelcomeIntent = useCallback((intent: 'validate' | 'compare' | 'send'): void => {
+    handleNavigateToLanding()
+    if (intent === 'compare') { setCompareEntry('ui'); setShowCompareModal(true) }
+    else setShowUpload(true)
+  }, [handleNavigateToLanding])
+
   // Lightweight SPA navigation for the account surfaces (dashboard/admin/auth).
   // Mirrors handleNavigateToPrivacy's pushState+setRoute pattern.
   const handleSpaNavigate = useCallback((path: string): void => {
@@ -5226,7 +5234,7 @@ export default function App() {
             transition={{ duration: 0.25 }}
             data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
-            <WelcomeView onStart={handleNavigateToLanding} theme={landingTheme} />
+            <WelcomeView onIntent={handleWelcomeIntent} onOpenDashboard={isAccountEnabled() ? () => handleSpaNavigate('/dashboard') : undefined} theme={landingTheme} />
           </motion.div>
         )}
 

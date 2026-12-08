@@ -475,6 +475,11 @@ export function trackHoneyEvent(event: string, properties?: Record<string, unkno
   track(event, properties)
 }
 
+/** /welcome (T-440): the first thing a new account chose to do. */
+export function trackWelcomeIntent(props: { intent: 'validate' | 'compare' | 'send'; signed_in: boolean }): void {
+  track('welcome_intent_selected', props)
+}
+
 export function trackReturnSession(props: { days_since_last: number }): void {
   track('return_session', props)
 }
