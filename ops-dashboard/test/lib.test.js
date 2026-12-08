@@ -6,15 +6,15 @@ import { fixtureSnapshot } from '../src/fixtures.js';
 import { collectAll } from '../src/sources.js';
 
 test('funnel step and overall rates', () => {
-  const f = computeFunnel([1000, 300, 60, 6]);
+  const f = computeFunnel([1000, 300, 60, 50, 6]);
   assert.equal(f[0].stepRate, 1);
   assert.equal(f[1].stepRate, 0.3);
   assert.equal(f[2].stepRate, 0.2);
-  assert.equal(f[3].overallRate, 0.006);
+  assert.equal(f[4].overallRate, 0.006);
 });
 
 test('funnel handles zeros without NaN', () => {
-  const f = computeFunnel([0, 0, 0, 0]);
+  const f = computeFunnel([0, 0, 0, 0, 0]);
   assert.ok(f.every((s) => s.stepRate === (s === f[0] ? 1 : 0) && s.overallRate === 0));
 });
 
@@ -28,9 +28,9 @@ test('usage thresholds: amber >=50 %, red >=80 %', () => {
 
 test('parse PostHog HogQL totals and weekly', () => {
   const counts = parsePosthogFunnel({ results: [['file_opened', 30], ['$pageview', 100], ['email_captured', 2]] });
-  assert.deepEqual(counts, [100, 30, 0, 2]);
+  assert.deepEqual(counts, [100, 30, 0, 0, 2]);
   const wk = parsePosthogWeekly({ results: [['2026-12-07T00:00:00Z', '$pageview', 5], ['2026-11-30T00:00:00Z', 'file_opened', 2]] });
-  assert.deepEqual(wk, [{ week: '2026-11-30', counts: [0, 2, 0, 0] }, { week: '2026-12-07', counts: [5, 0, 0, 0] }]);
+  assert.deepEqual(wk, [{ week: '2026-11-30', counts: [0, 2, 0, 0, 0] }, { week: '2026-12-07', counts: [5, 0, 0, 0, 0] }]);
   assert.throws(() => parsePosthogFunnel({ error: 'x' }));
 });
 

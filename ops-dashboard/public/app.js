@@ -31,8 +31,8 @@ function lines(series, labels, colors) {
 function weekly(f) {
   if (f.status !== 'ok') return '';
   const wk = f.weekly || [], names = f.steps.map((s) => s.label);
-  const colors = ['#3a6f9f', '#3a8f5c', '#c99a2e', '#c0473f'];
-  const rates = [1, 2, 3].map((i) => wk.map((w) => (w.counts[i - 1] ? (w.counts[i] / w.counts[i - 1]) * 100 : 0)));
+  const colors = ['#3a6f9f', '#3a8f5c', '#c99a2e', '#7a5fb0', '#c0473f'];
+  const rates = names.slice(1).map((_, j) => j + 1).map((i) => wk.map((w) => (w.counts[i - 1] ? (w.counts[i] / w.counts[i - 1]) * 100 : 0)));
   return lines(rates, wk.map((w) => w.week), colors.slice(1)) +
     `<div class="muted">step conversion %: ${names.slice(1).map((n, i) => `<span style="color:${colors[i + 1]}">${esc(n)}</span>`).join(' · ')}</div>`;
 }
