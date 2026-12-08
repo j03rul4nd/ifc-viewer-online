@@ -11,8 +11,10 @@ import { downloadBlob, stamp } from './ui'
 import { useRevisionStore } from './revisionStore'
 import { useRevisionText } from './useRevisionText'
 import { trackRcExport } from '../../lib/analytics'
+import { jobsEnabled, sendJob, jobResultText } from '../../lib/honey/jobs-client'
+import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
-type Kind = 'pdf' | 'xlsx' | 'bcf'
+type Kind = 'pdf' | 'xlsx' | 'bcf' | 'send'
 
 export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }: {
   viewerApiRef: React.MutableRefObject<ViewerAPI | null>
@@ -30,7 +32,7 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
     const s = useRevisionStore.getState()
     if (!s.diff || busy) return
     setBusy(kind)
-    trackRcExport({ format: kind })
+    if (kind !== 'send') trackRcExport({ format: kind })
     try {
       const [rr, cc, bcf] = await Promise.all([
         import('../../lib/compare/report-revision'),
@@ -66,11 +68,23 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
         )
         onDone()
       }
+      const pdfBlob = async () => new Blob([await rr.revisionToPdf(shown, cc.captureImages(caps), text)], { type: 'application/pdf' })
+      const bcfBlob = () => new Blob([bcf.revisionChangesToBcfZip(diff, { author: 'IFC Viewer Online', sentence: phrase }, caps).bytes], { type: 'application/zip' })
       if (kind === 'pdf') {
-        downloadBlob(new Blob([await rr.revisionToPdf(shown, cc.captureImages(caps), text)], { type: 'application/pdf' }), `${name}.pdf`)
+        downloadBlob(await pdfBlob(), `${name}.pdf`)
+      } else if (kind === 'bcf') {
+        downloadBlob(bcfBlob(), `${name}.bcfzip`)
       } else {
-        const { bytes } = bcf.revisionChangesToBcfZip(diff, { author: 'IFC Viewer Online', sentence: phrase }, caps)
-        downloadBlob(new Blob([bytes], { type: 'application/zip' }), `${name}.bcfzip`)
+        // Same bytes the downloads produce, handed to cf-jobs for delivery.
+        const r = await sendJob('honey_compare', [
+          { role: 'pdf', name: `${name}.pdf`, type: 'application/pdf', data: await pdfBlob() },
+          { role: 'bcf', name: `${name}.bcfzip`, type: 'application/zip', data: bcfBlob() },
+          { role: 'diff_json', name: `${name}.json`, type: 'application/json', data: new Blob([JSON.stringify(diff)], { type: 'application/json' }) },
+        ], { locale: i18n.language, summary: { changes: diff.changes.length } }, {
+          getToken: useCloudAccountStore.getState().getToken, deliverable: 'revision_report',
+        })
+        const { toast } = await import('../../stores/toastStore')
+        toast(jobResultText(r), r.ok ? 'success' : 'error')
       }
     } catch (err) {
       const { toast } = await import('../../stores/toastStore')
@@ -92,6 +106,14 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
           {k !== 'bcf' && <span className="px-1 rounded text-[9px] font-semibold border border-[var(--accent)] text-[var(--accent)]">{t('rc.export.pro')}</span>}
         </button>
       ))}
+      {jobsEnabled() && (
+        <button
+          type="button" onClick={() => void run('send')} disabled={!!busy || !rows.length} data-testid="rc-export-send"
+          className="h-8 px-2.5 rounded-md border border-[var(--accent)] text-[11px] text-[var(--accent)] hover:brightness-110 disabled:opacity-50"
+        >
+          {busy === 'send' ? '…' : 'Send report to my team'}
+        </button>
+      )}
       {busy && <span className="text-[10.5px] text-[var(--text-faint)] tabular-nums whitespace-nowrap">{progress}</span>}
     </div>
   )
