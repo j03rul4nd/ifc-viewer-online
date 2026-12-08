@@ -67,3 +67,10 @@ test('without keys every source is not_configured and nothing throws', async () 
   assert.equal(v.funnel.status, 'not_configured');
   assert.ok(v.spend.every((g) => g.status === 'not_configured'));
 });
+
+import { founderRate } from '../src/view.js';
+test('founder card rate uses only founder emails', () => {
+  const r = founderRate({ counts: [100, 50, 40, 20, 9], emailsBySource: [{ source: 'validation_founder', count: 3 }, { source: 'pricing', count: 6 }] });
+  assert.deepEqual(r, { seen: 20, emails: 3, rate: 0.15 });
+  assert.equal(founderRate({ counts: [1, 0, 0, 0, 0], emailsBySource: [] }), null);
+});

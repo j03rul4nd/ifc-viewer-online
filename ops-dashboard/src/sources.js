@@ -25,11 +25,13 @@ export async function collectPosthog(env) {
     const list = FUNNEL_STEPS.map((s) => `'${s.event}'`).join(',');
     const totals = await q(`SELECT event, count(DISTINCT person_id) FROM events WHERE event IN (${list}) AND timestamp > now() - INTERVAL 30 DAY GROUP BY event`);
     const weekly = await q(`SELECT toStartOfWeek(timestamp), event, count(DISTINCT person_id) FROM events WHERE event IN (${list}) AND timestamp > now() - INTERVAL 8 WEEK GROUP BY 1, 2 ORDER BY 1`);
+    const bySrc = await q(`SELECT splitByChar(':', coalesce(toString(properties.source), 'unknown'))[1], count() FROM events WHERE event = 'email_captured' AND timestamp > now() - INTERVAL 30 DAY GROUP BY 1 ORDER BY 2 DESC`);
     const month = await q(`SELECT count() FROM events WHERE timestamp >= toStartOfMonth(now())`);
     return {
       status: 'ok',
       counts: parsePosthogFunnel(totals),
       weekly: parsePosthogWeekly(weekly),
+      emailsBySource: (bySrc.results || []).map(([source, n]) => ({ source: source || 'unknown', count: Number(n) || 0 })),
       eventsThisMonth: Number(month.results?.[0]?.[0]) || 0,
     };
   });
