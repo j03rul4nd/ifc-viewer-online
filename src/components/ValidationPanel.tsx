@@ -42,7 +42,6 @@ import type { ParsedPattern } from '../lib/fix/name-pattern'
 import { predictScoreAfter } from '../lib/fix/score-delta'
 import { runFixChecks, summarizeFixBatch } from '../lib/fix/fix-run'
 import { benchmarkCandidates, defaultBenchmarkDeps } from '../lib/benchmark-guard'
-import { pickUpsellRule } from '../lib/pricing/catalog'
 import { modelRegistry } from '../lib/model-registry'
 import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
 import { DEMO_FILENAMES } from '../demo-models/models'
@@ -75,7 +74,7 @@ import { buildShareUrl, buildBadgeMarkdown, validationResultToSharePayload } fro
 import { postBenchmark, fetchBenchmark, benchmarkReady, type BenchStats } from '../lib/benchmark'
 import { useIsMobile } from '../hooks/useIsMobile'
 import ValidationPanelMobile from './mobile/ValidationPanelMobile'
-import ScoreUpsell from './pricing/ScoreUpsell'
+import FounderEmailCard from './pricing/FounderEmailCard'
 import PainUpgradeCard from './pro/PainUpgradeCard'
 import { scoreFails } from '../lib/pain/pain-card'
 import { writeIds } from '../lib/ids/ids-writer'
@@ -3132,13 +3131,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           onShown={() => setPainShown(true)}
         />
       )}
-      {result && !painShown && (
-        <ScoreUpsell
-          score={result.qualityScore ?? 0}
-          modelId={result.issues.find((i) => i.modelId)?.modelId}
-          topRule={pickUpsellRule(result.stats?.byRule ?? {})}
-        />
-      )}
+      {/* Founder price (D-441): the one email capture here unless the pain card already holds it. */}
+      {result && !painShown && <FounderEmailCard score={result.qualityScore} surface="desktop" />}
       </div>
 
       {/* Pinned while the list scrolls under it. */}

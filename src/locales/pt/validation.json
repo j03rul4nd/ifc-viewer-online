@@ -568,5 +568,18 @@
     "done": "Feito. Escreveremos quando abrir.",
     "error": "Não foi possível guardar. Tente novamente.",
     "dismiss": "Ocultar"
+  },
+  "founder": {
+    "title": "Preço de fundador",
+    "offer": "O Pro abre em janeiro de 2027. Deixe o seu email e guardamos −30 % no primeiro ano.",
+    "placeholder": "voce@empresa.com",
+    "emailLabel": "Email",
+    "submit": "Guardar o meu preço",
+    "thanks": "Feito — o seu preço de fundador está guardado. Escreveremos quando o Pro abrir.",
+    "already": "Já está na lista — o seu preço de fundador está guardado.",
+    "error": "Não foi possível guardar. Tente novamente.",
+    "disabled": "As inscrições não estão abertas neste site de momento.",
+    "consent": "Usamos este email apenas para avisar quando o Pro abrir. Cancele com um clique.",
+    "aria": "Oferta de preço de fundador"
   }
 }

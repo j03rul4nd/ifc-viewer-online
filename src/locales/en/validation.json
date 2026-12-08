@@ -568,5 +568,18 @@
     "done": "Done. We will email you when it opens.",
     "error": "Could not save it. Try again.",
     "dismiss": "Hide"
+  },
+  "founder": {
+    "title": "Founder price",
+    "offer": "Pro opens in January 2027. Leave your email and we keep −30 % on your first year for you.",
+    "placeholder": "you@company.com",
+    "emailLabel": "Email",
+    "submit": "Keep my price",
+    "thanks": "Done — your founder price is saved. We'll write when Pro opens.",
+    "already": "You're already on the list — your founder price is saved.",
+    "error": "Could not save it. Try again.",
+    "disabled": "Sign-ups are not open on this site right now.",
+    "consent": "We only use this email to tell you when Pro opens. Unsubscribe in one click.",
+    "aria": "Founder price offer"
   }
 }

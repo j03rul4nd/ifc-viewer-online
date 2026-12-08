@@ -567,5 +567,18 @@
     "done": "已完成。开放时我们会发邮件给您。",
     "error": "无法保存，请重试。",
     "dismiss": "隐藏"
+  },
+  "founder": {
+    "title": "创始价",
+    "offer": "Pro 将于 2027 年 1 月推出。留下邮箱，我们为您保留首年 −30 % 的优惠。",
+    "placeholder": "you@company.com",
+    "emailLabel": "邮箱",
+    "submit": "保留我的价格",
+    "thanks": "完成——您的创始价已保留。Pro 推出时我们会通知您。",
+    "already": "您已在名单中——您的创始价已保留。",
+    "error": "保存失败，请重试。",
+    "disabled": "本站目前未开放注册。",
+    "consent": "此邮箱仅用于在 Pro 推出时通知您。一键退订。",
+    "aria": "创始价优惠"
   }
 }
