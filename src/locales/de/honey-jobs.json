@@ -1,0 +1,57 @@
+{
+  "sendReport": "Bericht an mein Team senden",
+  "sendFix": "Korrigiertes IFC an mein Team senden",
+  "sending": "Wird gesendet…",
+  "result": {
+    "sent": "Gesendet. Ihr Team erhält einen Link per E-Mail.",
+    "signIn": "Melden Sie sich an, um es an Ihr Team zu senden.",
+    "paused": "Das Senden ist gerade pausiert. Tragen Sie sich in die Warteliste ein, wir schreiben Ihnen.",
+    "capacity": "Wir sind gerade ausgelastet. Tragen Sie sich in die Warteliste ein.",
+    "upgrade": "Ihr kostenloser Versand ist aufgebraucht. Tragen Sie sich für mehr in die Warteliste ein.",
+    "rate": "Zu viele Sendungen hintereinander. Versuchen Sie es in einer Minute erneut.",
+    "upload": "Upload fehlgeschlagen. Erneut versuchen.",
+    "network": "Server nicht erreichbar. Erneut versuchen.",
+    "failed": "Diese Datei konnte nicht gesendet werden."
+  },
+  "panel": {
+    "copy": "Link kopieren",
+    "copied": "Kopiert",
+    "open": "Öffnen",
+    "mine": "Meine Lieferungen",
+    "signIn": "Anmelden",
+    "retry": "Erneut versuchen",
+    "close": "Schließen",
+    "expires": "Link gültig bis {{date}}"
+  },
+  "quota": {
+    "left": "Noch {{left}} von {{limit}} Sendungen",
+    "none": "Keine Sendungen mehr",
+    "paused": "Senden ist pausiert"
+  },
+  "list": {
+    "title": "Meine Lieferungen",
+    "body": "Berichte und korrigierte Dateien, die Sie an Ihr Team gesendet haben. Links laufen von selbst ab.",
+    "empty": "Noch nichts gesendet. Senden Sie einen Revisionsbericht oder ein korrigiertes IFC aus dem Viewer.",
+    "loading": "Wird geladen…",
+    "error": "Ihre Lieferungen konnten nicht geladen werden.",
+    "signIn": "Melden Sie sich an, um Ihre Sendungen zu sehen.",
+    "sent": "Gesendet am {{date}}",
+    "expires": "Läuft ab am {{date}}",
+    "opens": "{{count}} Mal geöffnet",
+    "revoke": "Widerrufen",
+    "revokeConfirm": "Diesen Link widerrufen? Niemand kann ihn mehr öffnen.",
+    "revoked": "Link widerrufen"
+  },
+  "kind": {
+    "compare": "Revisionsbericht",
+    "fix": "Korrigiertes IFC",
+    "frag": "Großes Modell",
+    "other": "Lieferung"
+  },
+  "status": {
+    "revoked": "Widerrufen",
+    "failed": "Fehlgeschlagen",
+    "pending": "In Bearbeitung",
+    "expired": "Abgelaufen"
+  }
+}
