@@ -512,23 +512,90 @@ const SHARE_HEADERS = {
   'Cache-Control': 'no-store',
 }
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-const ROLE_LABEL = { pdf: 'PDF report', bcf: 'BCF topics', diff_json: 'Diff (JSON)', ifc: 'Fixed IFC', cert_pdf: 'Certificate (PDF)', report_json: 'Report (JSON)', frag: 'Model (.frag)' }
+
+const SHARE_I18N = {
+  en: {
+    kicker: 'Shared deliverable', compare: 'Revision report', fix: 'Fixed IFC model', frag: 'Model ready to open',
+    changes: (n) => `${n} change${n === 1 ? '' : 's'} between the two revisions`, issues: (n) => `${n} issue${n === 1 ? '' : 's'} found`,
+    elements: (n) => `${n} elements`, files: 'Files', open: 'Open in the viewer', until: (d) => `available until ${d}`,
+    private: 'Private link: anyone who has it can download these files. Search engines do not index it.',
+    made: 'Made with', cta: 'Compare your own revisions for free', ctaFix: 'Check your own IFC for free',
+    desc: { pdf: 'Readable summary of every change, with captures', bcf: 'Opens in Revit, Solibri, BIMcollab or any BCF tool', diff_json: 'Machine-readable list of changes', ifc: 'Corrected model, ready to deliver', cert_pdf: 'Printable certificate with a verification link', report_json: 'Machine-readable report', frag: 'Pre-processed model that opens fast' },
+    label: { pdf: 'PDF report', bcf: 'BCF topics', diff_json: 'Changes (JSON)', ifc: 'Fixed IFC', cert_pdf: 'Certificate (PDF)', report_json: 'Report (JSON)', frag: 'Model (.frag)' },
+  },
+  es: {
+    kicker: 'Entregable compartido', compare: 'Informe de revisión', fix: 'Modelo IFC corregido', frag: 'Modelo listo para abrir',
+    changes: (n) => `${n} cambio${n === 1 ? '' : 's'} entre las dos revisiones`, issues: (n) => `${n} incidencia${n === 1 ? '' : 's'}`,
+    elements: (n) => `${n} elementos`, files: 'Archivos', open: 'Abrir en el visor', until: (d) => `disponible hasta el ${d}`,
+    private: 'Enlace privado: quien lo tenga puede descargar estos archivos. No aparece en buscadores.',
+    made: 'Hecho con', cta: 'Compara tus propias revisiones gratis', ctaFix: 'Revisa tu propio IFC gratis',
+    desc: { pdf: 'Resumen legible de cada cambio, con capturas', bcf: 'Se abre en Revit, Solibri, BIMcollab o cualquier herramienta BCF', diff_json: 'Lista de cambios para procesar', ifc: 'Modelo corregido, listo para entregar', cert_pdf: 'Certificado imprimible con enlace de verificación', report_json: 'Informe para procesar', frag: 'Modelo preprocesado que abre rápido' },
+    label: { pdf: 'Informe PDF', bcf: 'Temas BCF', diff_json: 'Cambios (JSON)', ifc: 'IFC corregido', cert_pdf: 'Certificado (PDF)', report_json: 'Informe (JSON)', frag: 'Modelo (.frag)' },
+  },
+}
+
+const fmtBytes = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : b >= 1024 ? `${Math.round(b / 1024)} KB` : `${b} B`)
+const FILE_ORDER = ['pdf', 'cert_pdf', 'ifc', 'frag', 'bcf', 'report_json', 'diff_json']
+const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'
+const DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>'
+
+export function renderSharePage({ job, files, shareId, appUrl }) {
+  const lang = String(job.locale ?? 'en').slice(0, 2) === 'es' ? 'es' : 'en'
+  const t = SHARE_I18N[lang]
+  const app = new URL(appUrl || 'https://www.ifcvieweronline.eu/')
+  const refUrl = `${app.origin}/?ref=rr-${encodeURIComponent(shareId)}`
+  const isFix = /fix/.test(job.kind)
+  const title = job.kind === 'large_frag' ? t.frag : isFix ? t.fix : t.compare
+  const sum = parseSummary(job.summary) ?? {}
+  const facts = [
+    Number.isFinite(sum.changes) ? t.changes(sum.changes) : null,
+    Number.isFinite(sum.issues) ? t.issues(sum.issues) : null,
+    Number.isFinite(sum.elements) ? t.elements(sum.elements.toLocaleString(lang)) : null,
+  ].filter(Boolean)
+  const day = (ms) => new Date(ms).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const sorted = [...files].sort((a, b) => FILE_ORDER.indexOf(a.role) - FILE_ORDER.indexOf(b.role))
+  const rows = sorted.map((f, i) => `<a class="file${i === 0 ? ' main' : ''}" href="/s/${shareId}/${f.role}" download>
+<span class="ic">${ICON}</span><span class="txt"><b>${escapeHtml(t.label[f.role] ?? f.role)}</b><small>${escapeHtml(t.desc[f.role] ?? '')}</small></span>
+<span class="sz">${fmtBytes(Number(f.bytes) || 0)}</span><span class="dl">${DL}</span></a>`).join('')
+  const open = job.kind === 'large_frag' ? `<a class="primary" href="${app.origin}/?frag=${encodeURIComponent(shareId)}">${t.open}</a>` : ''
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>${escapeHtml(title)} · IFC Viewer Online</title>
+<style>
+:root{--bg:#f4f3f0;--card:#fff;--text:#16181b;--dim:#575c63;--line:#e3e1dc;--accent:#0f766e;--hover:#f7f6f3}
+@media (prefers-color-scheme:dark){:root{--bg:#111315;--card:#1a1d20;--text:#eceef0;--dim:#a2a8b0;--line:#2b2f34;--accent:#2dd4bf;--hover:#22262a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:48px 20px 32px}
+.brand{font-weight:600;font-size:14px;margin-bottom:32px}.brand a{color:var(--text);text-decoration:none}
+.kicker{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.meta{color:var(--dim);margin:0 0 20px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600}
+h2{font-size:13px;font-weight:600;color:var(--dim);margin:0 0 10px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.file{display:flex;align-items:center;gap:14px;padding:14px 16px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.file:first-child{border-top:0}.file:hover,.file:focus-visible{background:var(--hover);outline:none}
+.ic{color:var(--dim);display:flex}.main .ic,.main .dl{color:var(--accent)}
+.txt{flex:1;min-width:0;display:flex;flex-direction:column}.txt small{color:var(--dim);font-size:13px}
+.sz{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}.dl{display:flex;color:var(--dim)}
+.primary{display:block;text-align:center;margin:0 0 20px;padding:12px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none}
+.note{color:var(--dim);font-size:13px;margin:16px 0 0}
+footer{max-width:620px;margin:0 auto;padding:20px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+footer a{color:var(--text)}
+@media (max-width:480px){main{padding-top:28px}h1{font-size:23px}.txt small{display:none}}
+</style></head><body><main>
+<div class="brand"><a href="${refUrl}">IFC Viewer Online</a></div>
+<p class="kicker">${t.kicker}</p><h1>${escapeHtml(title)}</h1>
+<p class="meta">${escapeHtml(day(job.created_at))} · ${escapeHtml(t.until(day(job.expires_at)))}</p>
+${facts.length ? `<ul class="facts">${facts.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>` : ''}
+${open}<h2>${t.files}</h2><div class="list">${rows}</div>
+<p class="note">${t.private}</p></main>
+<footer><span>${t.made} <a href="${refUrl}">IFC Viewer Online</a></span><a href="${refUrl}">${isFix ? t.ctaFix : t.cta} →</a></footer>
+</body></html>`
+}
 
 const notFound = () => new Response('Not found or expired.', { status: 404, headers: { ...SHARE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } })
-
-async function summaryHtml(env, files) {
-  const diff = files.find((f) => f.role === 'diff_json')
-  if (!diff) return ''
-  try {
-    const obj = await env.BUCKET.get(diff.key)
-    if (!obj) return ''
-    const data = JSON.parse(await obj.text())
-    const summary = data?.summary && typeof data.summary === 'object' ? data.summary : data
-    const rows = Object.entries(summary ?? {}).filter(([, v]) => typeof v === 'number').slice(0, 12)
-    if (!rows.length) return ''
-    return `<table>${rows.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}</table>`
-  } catch { return '' }
-}
 
 async function sharePage(request, env, ctx, shareId, role) {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'anon'
@@ -560,19 +627,7 @@ async function sharePage(request, env, ctx, shareId, role) {
     }).catch(() => {})
     ctx?.waitUntil?.(p)
   }
-  const app = new URL(env.APP_URL || 'https://www.ifcvieweronline.eu/')
-  const refUrl = `${app.origin}/?ref=rr-${encodeURIComponent(shareId)}`
-  const buttons = files.map((f) => `<a class="btn" href="/s/${shareId}/${f.role}">${escapeHtml(ROLE_LABEL[f.role] ?? f.role)}</a>`).join('')
-  const open = job.kind === 'large_frag' ? `<a class="btn primary" href="${app.origin}/?frag=${encodeURIComponent(shareId)}">Open in the viewer</a>` : ''
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Shared deliverable - IFC Viewer Online</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#111}
-.btn{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border:1px solid #ccc;border-radius:6px;color:#111;text-decoration:none}
-.primary{background:#111;color:#fff}table{border-collapse:collapse;margin:16px 0}th,td{padding:4px 12px;border-bottom:1px solid #eee;text-align:left}
-footer{margin-top:40px;font-size:14px;color:#555}</style></head><body>
-<h1>Shared deliverable</h1>${await summaryHtml(env, files)}<p>${open}${buttons}</p>
-<p>Available until ${new Date(job.expires_at).toISOString().slice(0, 10)}.</p>
-<footer>Made with <a href="${refUrl}">IFC Viewer Online</a> - compare your revisions for free.</footer></body></html>`
+  const html = renderSharePage({ job, files, shareId, appUrl: env.APP_URL })
   return new Response(html, { headers: { ...SHARE_HEADERS, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP } })
 }
 
