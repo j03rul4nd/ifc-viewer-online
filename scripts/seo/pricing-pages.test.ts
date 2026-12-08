@@ -316,8 +316,8 @@ describe('pricing page as a story (T-436)', () => {
     const hero = doc.querySelector('[data-block="hero"]')!
     expect(hero.querySelector('h1')!.textContent).toBe(s.h1)
     const lead = hero.querySelector('.lead')!.textContent!
-    expect(lead).toContain(new Intl.NumberFormat(lang).format(2759))
-    expect(lead).toContain(new Intl.NumberFormat(lang).format(6985))
+    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(2759))
+    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(6985))
     expect(lead).toMatch(/4|四/)
     expect(MODELS_WITH_ERRORS / MODELS_CHECKED).toBeCloseTo(0.4, 1)
     const ctas = [...hero.querySelectorAll('a')].map((a) => a.getAttribute('href'))
