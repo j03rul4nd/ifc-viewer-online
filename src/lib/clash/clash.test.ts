@@ -205,6 +205,19 @@ describe('export', () => {
     expect(html).toContain('Informe de coordinación de colisiones')
     expect(html).toContain('Beam × Pipe')
   })
+  it('report header carries the brand logo only when there is one', () => {
+    const base = { lang: 'es', project: 'P', results: [r], records: {}, testName: () => 'T', now: new Date('2026-11-11T10:00:00Z') }
+    const logo = 'data:image/png;base64,iVBORw0KGgo='
+    const plain = coordinationReportHtml(base)
+    expect(plain).toContain('</style></head><body>\n  <h1>')
+    expect(plain).not.toContain('alt="logo"')
+    expect(coordinationReportHtml({ ...base, brandLogo: null })).toBe(plain)
+    expect(coordinationReportHtml({ ...base, brandLogo: 'data:image/svg+xml;base64,AAA' })).toBe(plain)
+    const withLogo = coordinationReportHtml({ ...base, brandLogo: logo })
+    expect(withLogo).toContain(`<img src="${logo}" alt="logo"`)
+    expect(withLogo).toContain('max-height:48px')
+    expect(withLogo.replace(/<img src="data:[^>]*>\n  /, '')).toBe(plain)
+  })
 })
 
 describe('texts', () => {
