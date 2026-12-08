@@ -4,176 +4,141 @@
 // reload the page also end up here instead of the cold landing). Clerk-free
 // by design (I-1): everything it needs comes from cloudAccountStore.
 //
-// Design: a WebGL aurora shader (SoftAurora) sits behind a vibrancy glass
-// card — Apple-style depth, restrained accent colour, generous type scale.
-// prefers-reduced-motion swaps the animated canvas for a static gradient and
-// disables the entrance motion.
+// T-440: first step of the paid funnel. Sober layout (no aurora, no mascot
+// hero), one question — "what do you want to do first?" — answered with three
+// intent buttons that each show a real product capture and deep-link into the
+// app. Then concrete proof facts, the founder offer and where the account lives.
 
-import { useMemo, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
-import AuroraBackdrop from './AuroraBackdrop'
-import BimoMascot, { type BimoMood } from './mascot/BimoMascot'
+import { trackWelcomeIntent } from '../lib/analytics'
+import { PRICES } from '../lib/pricing/plans'
+
+export type WelcomeIntent = 'validate' | 'compare' | 'send'
+
+export const WELCOME_INTENTS: ReadonlyArray<{ id: WelcomeIntent; img: string }> = [
+  { id: 'validate', img: '/screens/proof/viewer-validation.webp' },
+  { id: 'compare', img: '/screens/proof/delivery-report.webp' },
+  { id: 'send', img: '/screens/proof/auto-fix.webp' },
+]
 
 interface WelcomeViewProps {
-  onStart: () => void
+  /** Called after the intent is tracked; App opens the matching tool. */
+  onIntent: (intent: WelcomeIntent) => void
+  /** Opens the account dashboard (only when accounts are enabled). */
+  onOpenDashboard?: () => void
   theme?: 'dark' | 'light'
 }
 
-// ── Icons (SVG, currentColor stroke — no emoji per design system) ─────────────
+const PROOF_KEYS = ['proofSchemas', 'proofBrowser', 'proofLocal', 'proofIds'] as const
 
-const iconProps = {
-  width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none',
-  stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-}
-
-function HistoryIcon() {
-  return (
-    <svg {...iconProps} aria-hidden>
-      <path d="M3 3v5h5" />
-      <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
-      <path d="M12 7v5l3 2" />
-    </svg>
-  )
-}
-function SyncIcon() {
-  return (
-    <svg {...iconProps} aria-hidden>
-      <path d="M21 12a9 9 0 0 0-9-9 9 9 0 0 0-6.3 2.6L3 8" />
-      <path d="M3 3v5h5" />
-      <path d="M3 12a9 9 0 0 0 9 9 9 9 0 0 0 6.3-2.6L21 16" />
-      <path d="M21 21v-5h-5" />
-    </svg>
-  )
-}
-function BrandIcon() {
-  return (
-    <svg {...iconProps} aria-hidden>
-      <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4a1 1 0 0 1 1-1h8a2 2 0 0 1 1.4.6l7.4 7.4a2 2 0 0 1 0 2.8Z" />
-      <circle cx="7.5" cy="7.5" r="1.2" />
-    </svg>
-  )
-}
-export default function WelcomeView({ onStart, theme = 'dark' }: WelcomeViewProps) {
+export default function WelcomeView({ onIntent, onOpenDashboard, theme = 'dark' }: WelcomeViewProps) {
   const { t } = useTranslation('pro')
   const email = useCloudAccountStore((s) => s.email)
   const status = useCloudAccountStore((s) => s.status)
-  const reduce = useReducedMotion()
   const light = theme === 'light'
-  const [mood, setMood] = useState<BimoMood | undefined>()
+  const signedIn = status === 'signed-in'
+  const founderPct = PRICES.founder.discountPct
 
-  const benefits = [
-    { Icon: HistoryIcon, title: t('welcomePage.historyTitle'), body: t('welcomePage.historyBody') },
-    { Icon: SyncIcon, title: t('welcomePage.syncTitle'), body: t('welcomePage.syncBody') },
-    { Icon: BrandIcon, title: t('welcomePage.brandTitle'), body: t('welcomePage.brandBody') },
-  ]
+  const choose = (intent: WelcomeIntent): void => {
+    trackWelcomeIntent({ intent, signed_in: signedIn })
+    onIntent(intent)
+  }
 
-  // Theme-aware materials (Apple vibrancy: translucent surface + hairline).
-  const card = light
-    ? { background: 'rgba(255,255,255,0.72)', borderColor: 'rgba(15,17,35,0.08)', boxShadow: '0 24px 70px -20px rgba(40,48,120,0.28)' }
-    : { background: 'rgba(18,19,26,0.55)', borderColor: 'rgba(255,255,255,0.09)', boxShadow: '0 30px 90px -30px rgba(0,0,0,0.75)' }
-  const tile = light
-    ? { background: 'rgba(255,255,255,0.70)', borderColor: 'rgba(15,17,35,0.08)' }
-    : { background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.07)' }
-
-  const fade = useMemo(
-    () => ({
-      hidden: { opacity: 0, y: reduce ? 0 : 14 },
-      show: (i: number) => ({
-        opacity: 1, y: 0,
-        transition: { duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.06 * i, ease: [0.22, 1, 0.36, 1] as const },
-      }),
-    }),
-    [reduce],
-  )
+  const surface = light
+    ? { background: '#ffffff', borderColor: 'rgba(15,17,35,0.12)' }
+    : { background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.12)' }
 
   return (
-    <div className={`relative min-h-full w-full overflow-hidden ${light ? 'lp-light' : ''}`} style={{ background: 'var(--bg)', color: 'var(--text)' }}>
-      {/* Layer 1 — shared aurora shader backdrop */}
-      <AuroraBackdrop light={light} />
-
-      {/* Layer 2 — content */}
-      <div className="relative z-10 min-h-full w-full flex items-center justify-center px-5 py-14 overflow-y-auto">
-        <div className="w-full max-w-[600px] flex flex-col items-center text-center">
-          {/* Bimo celebrates the sign-up (replaces the old check badge) */}
-          <motion.div custom={0} variants={fade} initial="hidden" animate="show" className="relative w-[150px] h-[150px] -mb-2">
-            <BimoMascot variant="inline" initial="celebrate" greetingKey="welcome" bubble="right" mood={mood} className="absolute inset-0" />
-          </motion.div>
-
-          {/* Headline */}
-          <motion.h1
-            custom={1} variants={fade} initial="hidden" animate="show"
-            className="text-[clamp(28px,4vw,40px)] font-semibold leading-[1.08] tracking-[-0.02em]"
-          >
-            {status === 'signed-in' ? t('welcomePage.title') : t('welcomePage.titleAnonymous')}
-          </motion.h1>
-
-          {status === 'signed-in' && email && (
-            <motion.p
-              custom={2} variants={fade} initial="hidden" animate="show"
-              className="mt-3 text-[13px] font-medium px-3 py-1 rounded-full"
-              style={{ color: 'var(--accent-2)', background: light ? 'rgba(0,105,106,0.08)' : 'rgba(85,202,195,0.12)' }}
-            >
+    <div
+      className={`min-h-full w-full overflow-x-hidden overflow-y-auto ${light ? 'lp-light' : ''}`}
+      style={{ background: 'var(--bg)', color: 'var(--text)' }}
+      data-testid="welcome-view"
+    >
+      <main className="mx-auto w-full max-w-[960px] px-4 sm:px-6 py-10 sm:py-14">
+        {/* 1 — outcome headline */}
+        <header>
+          <h1 className="text-[clamp(26px,4vw,38px)] font-semibold leading-[1.12] tracking-[-0.02em]">
+            {signedIn ? t('welcomePage.title') : t('welcomePage.titleAnonymous')}
+          </h1>
+          {signedIn && email && (
+            <p className="mt-2 text-[13px] break-all" style={{ color: 'var(--text-dim)' }}>
               {t('welcomePage.signedInAs', { email })}
-            </motion.p>
+            </p>
           )}
-
-          <motion.p
-            custom={3} variants={fade} initial="hidden" animate="show"
-            className="mt-4 max-w-[46ch] text-[15px] leading-relaxed"
-            style={{ color: 'var(--text-dim)' }}
-          >
+          <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed" style={{ color: 'var(--text)' }}>
             {t('welcomePage.subtitle')}
-          </motion.p>
+          </p>
+        </header>
 
-          {/* Value card (vibrancy glass) */}
-          <motion.div
-            custom={4} variants={fade} initial="hidden" animate="show"
-            className="mt-9 w-full rounded-[24px] border p-3 backdrop-blur-xl"
-            style={card}
-          >
-            <div className="grid gap-2.5 sm:grid-cols-3">
-              {benefits.map(({ Icon, title, body }) => (
-                <div
-                  key={title}
-                  className="rounded-[16px] border p-4 flex flex-col items-center gap-2 text-center"
-                  style={tile}
-                >
-                  <span className="grid place-items-center w-10 h-10 rounded-[12px]" style={{ color: 'var(--accent-2)', background: light ? 'rgba(0,105,106,0.08)' : 'rgba(85,202,195,0.10)' }}>
-                    <Icon />
+        {/* 2 — intent choice */}
+        <section className="mt-10" aria-labelledby="welcome-intent-q">
+          <h2 id="welcome-intent-q" className="text-[18px] font-semibold">{t('welcomePage.question')}</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {WELCOME_INTENTS.map(({ id, img }, i) => (
+              <button
+                key={id}
+                type="button"
+                data-intent={id}
+                onClick={() => choose(id)}
+                className="group text-left rounded-[14px] border overflow-hidden cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2"
+                style={{ ...surface, ['--tw-ring-color' as string]: 'var(--accent-2)' }}
+              >
+                <img
+                  src={img}
+                  alt=""
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  className="block w-full aspect-[16/9] object-cover object-top border-b"
+                  style={{ borderColor: surface.borderColor }}
+                />
+                <span className="block p-4">
+                  <span className="block text-[15px] font-semibold" style={{ color: 'var(--text)' }}>
+                    {t(`welcomePage.intent.${id}.title`)}
                   </span>
-                  <span className="text-[13px] font-semibold" style={{ color: 'var(--text)' }}>{title}</span>
-                  <span className="text-[12px] leading-snug" style={{ color: 'var(--text-dim)' }}>{body}</span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+                  <span className="mt-1 block text-[13px] leading-snug" style={{ color: 'var(--text-dim)' }}>
+                    {t(`welcomePage.intent.${id}.body`)}
+                  </span>
+                  <span className="mt-3 inline-block text-[13px] font-semibold underline-offset-4 group-hover:underline" style={{ color: 'var(--text)' }}>
+                    {t(`welcomePage.intent.${id}.cta`)} →
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
 
-          {/* CTA */}
-          <motion.div
-            custom={5} variants={fade} initial="hidden" animate="show"
-            className="mt-9 flex flex-col items-center gap-3"
-          >
-            <button
-              onClick={onStart}
-              onPointerEnter={() => setMood({ clip: 'excited', id: Date.now() })}
-              onPointerLeave={() => setMood({ clip: 'idle', id: Date.now() })}
-              className="group relative h-12 px-7 rounded-full text-[14px] font-semibold text-[var(--accent-contrast)] cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-              style={{
-                background: 'linear-gradient(160deg, var(--accent), var(--accent-2))',
-                boxShadow: '0 14px 34px -10px rgba(10,132,129,0.6), inset 0 1px 0 rgba(255,255,255,0.25)',
-                ['--tw-ring-color' as string]: 'var(--accent-2)',
-                ['--tw-ring-offset-color' as string]: 'var(--bg)',
-              }}
-            >
-              {t('welcomePage.cta')}
-            </button>
-            <p className="text-[12px]" style={{ color: 'var(--text-faint)' }}>{t('welcomePage.hint')}</p>
-          </motion.div>
-        </div>
-      </div>
+        {/* 3 — proof strip: facts only */}
+        <section className="mt-10" aria-label={t('welcomePage.proofLabel')}>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-[13px]">
+            {PROOF_KEYS.map((k) => (
+              <li key={k} className="rounded-[10px] border px-3 py-2.5" style={{ ...surface, color: 'var(--text)' }}>
+                {t(`welcomePage.${k}`)}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* 4 — founder offer */}
+        <p className="mt-8 text-[14px] leading-relaxed" style={{ color: 'var(--text)' }}>
+          {t('welcomePage.founder', { pct: founderPct })}{' '}
+          <a href="/pricing/" className="font-semibold underline underline-offset-4">
+            {t('welcomePage.founderLink')}
+          </a>
+        </p>
+
+        {/* 5 — where the account lives */}
+        <p className="mt-6 text-[13px]" style={{ color: 'var(--text-dim)' }}>
+          {t('welcomePage.hint')}
+          {onOpenDashboard && signedIn && (
+            <>
+              {' '}
+              <button type="button" onClick={onOpenDashboard} className="underline underline-offset-4 cursor-pointer" style={{ color: 'var(--text)' }}>
+                {t('welcomePage.dashboardLink')}
+              </button>
+            </>
+          )}
+        </p>
+      </main>
     </div>
   )
 }

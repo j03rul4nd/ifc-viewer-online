@@ -111,18 +111,37 @@
   },
   "welcome": "¡Bienvenido! Sesión iniciada — tus certificados y perfiles ya se sincronizan con tu cuenta.",
   "welcomePage": {
-    "title": "Tu cuenta está lista",
+    "title": "Tu cuenta está lista: esto es lo que desbloquea",
     "titleAnonymous": "Bienvenido a IFC Viewer Online",
     "signedInAs": "Sesión iniciada como {{email}}",
-    "subtitle": "El validador gratuito sigue siendo gratis — tu cuenta añade la capa que persiste entre sesiones y dispositivos.",
-    "historyTitle": "Histórico de certificados",
-    "historyBody": "Cada certificado que emitas con sesión iniciada se guarda con su enlace de verificación.",
-    "syncTitle": "Perfiles sincronizados",
-    "syncBody": "Perfiles de reglas, specs IDS y perfiles EIR te siguen a cualquier dispositivo.",
-    "brandTitle": "Tu marca",
-    "brandBody": "Pon tu logo en el certificado imprimible que ven tus clientes.",
-    "cta": "Abre un modelo y empieza a validar",
-    "hint": "Tu cuenta vive tras el botón Cuenta en la barra del visor."
+    "subtitle": "Ver y validar siguen siendo gratis. Tu cuenta guarda tus certificados, perfiles de reglas y marca entre sesiones y dispositivos.",
+    "question": "¿Qué quieres hacer primero?",
+    "intent": {
+      "validate": {
+        "title": "Validar un modelo",
+        "body": "Abre un IFC y obtén su Health Score, incidencias y correcciones.",
+        "cta": "Abrir un modelo"
+      },
+      "compare": {
+        "title": "Comparar dos revisiones",
+        "body": "Mira qué se añadió, eliminó o cambió entre dos versiones.",
+        "cta": "Comparar revisiones"
+      },
+      "send": {
+        "title": "Enviar un modelo corregido a tu equipo",
+        "body": "Corrige nombres y datos en el navegador y exporta el IFC y el informe.",
+        "cta": "Abrir el modelo a corregir"
+      }
+    },
+    "proofLabel": "En qué puedes confiar",
+    "proofSchemas": "IFC2x3, IFC4 e IFC4.3",
+    "proofBrowser": "Funciona en tu navegador",
+    "proofLocal": "Los archivos se quedan en tu equipo salvo que los envíes",
+    "proofIds": "Comprobaciones IDS 1.0",
+    "founder": "Precio de fundador desde enero de 2027: {{pct}} % de descuento el primer año en planes anuales.",
+    "founderLink": "Ver planes y precios",
+    "hint": "Tu cuenta está tras el botón Cuenta de la barra del visor.",
+    "dashboardLink": "Abrir tu panel"
   },
   "manageProfile": "Gestionar perfil",
   "backHome": "Volver a IFC Viewer Online",

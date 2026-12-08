@@ -111,18 +111,37 @@
   },
   "welcome": "Benvingut! Sessió iniciada — els teus certificats i perfils ja se sincronitzen amb el teu compte.",
   "welcomePage": {
-    "title": "El teu compte està a punt",
+    "title": "El teu compte és a punt: això és el que desbloqueja",
     "titleAnonymous": "Benvingut a IFC Viewer Online",
     "signedInAs": "Sessió iniciada com a {{email}}",
-    "subtitle": "El validador gratuït continua sent gratuït — el teu compte hi afegeix la capa que persisteix entre sessions i dispositius.",
-    "historyTitle": "Històric de certificats",
-    "historyBody": "Cada certificat que emetis amb sessió iniciada es guarda amb el seu enllaç de verificació.",
-    "syncTitle": "Perfils sincronitzats",
-    "syncBody": "Perfils de regles, specs IDS i perfils EIR et segueixen a qualsevol dispositiu.",
-    "brandTitle": "La teva marca",
-    "brandBody": "Posa el teu logo al certificat imprimible que veuen els teus clients.",
-    "cta": "Obre un model i comença a validar",
-    "hint": "El teu compte viu darrere del botó Compte a la barra del visor."
+    "subtitle": "Veure i validar continuen sent gratuïts. El teu compte guarda els certificats, perfils de regles i marca entre sessions i dispositius.",
+    "question": "Què vols fer primer?",
+    "intent": {
+      "validate": {
+        "title": "Validar un model",
+        "body": "Obre un IFC i obtén el seu Health Score, incidències i correccions.",
+        "cta": "Obrir un model"
+      },
+      "compare": {
+        "title": "Comparar dues revisions",
+        "body": "Mira què s'ha afegit, eliminat o canviat entre dues versions.",
+        "cta": "Comparar revisions"
+      },
+      "send": {
+        "title": "Enviar un model corregit al teu equip",
+        "body": "Corregeix noms i dades al navegador i exporta l'IFC i l'informe.",
+        "cta": "Obrir el model a corregir"
+      }
+    },
+    "proofLabel": "En què pots confiar",
+    "proofSchemas": "IFC2x3, IFC4 i IFC4.3",
+    "proofBrowser": "Funciona al teu navegador",
+    "proofLocal": "Els fitxers es queden al teu equip si no els envies",
+    "proofIds": "Comprovacions IDS 1.0",
+    "founder": "Preu de fundador des de gener de 2027: {{pct}} % de descompte el primer any en plans anuals.",
+    "founderLink": "Veure plans i preus",
+    "hint": "El teu compte és darrere el botó Compte de la barra del visor.",
+    "dashboardLink": "Obrir el teu tauler"
   },
   "manageProfile": "Gestiona el perfil",
   "backHome": "Torna a IFC Viewer Online",

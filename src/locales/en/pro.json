@@ -111,18 +111,37 @@
   },
   "welcome": "Welcome! You are signed in — your certificates and profiles now sync to your account.",
   "welcomePage": {
-    "title": "Your account is ready",
+    "title": "Your account is ready — here is what it unlocks",
     "titleAnonymous": "Welcome to IFC Viewer Online",
     "signedInAs": "Signed in as {{email}}",
-    "subtitle": "The free validator stays free — your account adds the layer that lives across sessions and devices.",
-    "historyTitle": "Certificate history",
-    "historyBody": "Every certificate you issue while signed in is kept with its verification link.",
-    "syncTitle": "Profiles in sync",
-    "syncBody": "Rule profiles, IDS specs and EIR profiles follow you to any device.",
-    "brandTitle": "Your brand",
-    "brandBody": "Put your logo on the printable certificate your clients see.",
-    "cta": "Open a model and start validating",
-    "hint": "Your account lives behind the Account button in the viewer toolbar."
+    "subtitle": "Viewing and validating stay free. Your account keeps your certificates, rule profiles and branding across sessions and devices.",
+    "question": "What do you want to do first?",
+    "intent": {
+      "validate": {
+        "title": "Validate a model",
+        "body": "Open an IFC and get its Health Score, issues and fixes.",
+        "cta": "Open a model"
+      },
+      "compare": {
+        "title": "Compare two revisions",
+        "body": "See what was added, removed or changed between two versions.",
+        "cta": "Compare revisions"
+      },
+      "send": {
+        "title": "Send a fixed model to your team",
+        "body": "Fix names and data in the browser, then export the IFC and the report.",
+        "cta": "Open the model to fix"
+      }
+    },
+    "proofLabel": "What you can rely on",
+    "proofSchemas": "IFC2x3, IFC4 and IFC4.3",
+    "proofBrowser": "Runs in your browser",
+    "proofLocal": "Files stay on your device unless you send them",
+    "proofIds": "IDS 1.0 checks",
+    "founder": "Founder price from January 2027: {{pct}} % off the first year on yearly plans.",
+    "founderLink": "See plans and prices",
+    "hint": "Your account lives behind the Account button in the viewer toolbar.",
+    "dashboardLink": "Open your dashboard"
   },
   "manageProfile": "Manage profile",
   "backHome": "Back to IFC Viewer Online",

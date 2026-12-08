@@ -111,18 +111,37 @@
   },
   "welcome": "Benvenuto! Accesso effettuato — i tuoi certificati e profili ora si sincronizzano con il tuo account.",
   "welcomePage": {
-    "title": "Il tuo account è pronto",
-    "titleAnonymous": "Benvenuto in IFC Viewer Online",
+    "title": "Il tuo account è pronto: ecco cosa sblocca",
+    "titleAnonymous": "Benvenuto su IFC Viewer Online",
     "signedInAs": "Accesso effettuato come {{email}}",
-    "subtitle": "Il validatore gratuito resta gratuito — il tuo account aggiunge il livello che persiste tra sessioni e dispositivi.",
-    "historyTitle": "Cronologia certificati",
-    "historyBody": "Ogni certificato emesso da autenticato viene conservato con il suo link di verifica.",
-    "syncTitle": "Profili sincronizzati",
-    "syncBody": "Profili di regole, spec IDS e profili EIR ti seguono su qualsiasi dispositivo.",
-    "brandTitle": "Il tuo brand",
-    "brandBody": "Il tuo logo sul certificato stampabile che vedono i tuoi clienti.",
-    "cta": "Apri un modello e inizia a validare",
-    "hint": "Il tuo account vive dietro il pulsante Account nella barra del viewer."
+    "subtitle": "Visualizzare e validare restano gratuiti. Il tuo account conserva certificati, profili di regole e branding tra sessioni e dispositivi.",
+    "question": "Cosa vuoi fare per primo?",
+    "intent": {
+      "validate": {
+        "title": "Validare un modello",
+        "body": "Apri un IFC e ottieni Health Score, problemi e correzioni.",
+        "cta": "Apri un modello"
+      },
+      "compare": {
+        "title": "Confrontare due revisioni",
+        "body": "Vedi cosa è stato aggiunto, rimosso o modificato tra due versioni.",
+        "cta": "Confronta revisioni"
+      },
+      "send": {
+        "title": "Inviare un modello corretto al team",
+        "body": "Correggi nomi e dati nel browser, poi esporta l'IFC e il report.",
+        "cta": "Apri il modello da correggere"
+      }
+    },
+    "proofLabel": "Su cosa puoi contare",
+    "proofSchemas": "IFC2x3, IFC4 e IFC4.3",
+    "proofBrowser": "Funziona nel tuo browser",
+    "proofLocal": "I file restano sul tuo dispositivo se non li invii",
+    "proofIds": "Controlli IDS 1.0",
+    "founder": "Prezzo fondatore da gennaio 2027: {{pct}} % di sconto il primo anno sui piani annuali.",
+    "founderLink": "Vedi piani e prezzi",
+    "hint": "Il tuo account è dietro il pulsante Account nella barra del visualizzatore.",
+    "dashboardLink": "Apri la dashboard"
   },
   "manageProfile": "Gestisci profilo",
   "backHome": "Torna a IFC Viewer Online",
