@@ -21,7 +21,7 @@ describe('pricing data', () => {
     expect(PRICES.organization.fromMonthly).toBe(490)
     expect(PRICES.api).toEqual({ monthly: 99, includedChecks: 1000, perCheck: 0.05 })
     expect(PRICES.enterprise.fromYearly).toBe(12000)
-    expect(PRICES.founder).toEqual({ discountPct: 30, customers: 10, months: 12 })
+    expect(PRICES.founder).toEqual({ discountPct: 30, customers: 50, months: 12, yearlyOnly: true, closesOn: '2027-01-31' })
   })
 
   it('yearly is twelve times the yearly headline, and month to month costs more', () => {

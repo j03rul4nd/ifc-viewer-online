@@ -47,14 +47,14 @@ const en: StoryCopy = {
   cmpNote: 'Solibri price from its public price list. Times are indicative and depend on the model.',
   faqH2: 'Before you pay',
   faq: [
-    { q: 'Is my file uploaded?', a: 'Not for the free check: the IFC is opened and checked in your browser and never leaves your device. Only the paid certified pack processes the model on our servers, and only when you ask for it.' },
+    { q: 'Is my file uploaded?', a: 'No. The free check and the report run in your browser: the IFC does not leave your device to be checked. A paid report keeps only what you hand over (the report, the fixed file and the link) for 12 months; the original IFC is never stored.' },
     { q: 'What happens in January?', a: 'Paid plans go on sale in January 2027. Until then everything free keeps working, and you can reserve the certified pack without paying anything.' },
-    { q: 'Is there a founding discount?', a: 'Yes: 30% off for the first year for founding customers who subscribe when sales open in January 2027. After the first year the normal price applies.' },
+    { q: 'Is there a founding discount?', a: 'Yes: {d}% off the first year, on yearly billing only, for Pro and Project. {f} places, and the offer closes on 31 January 2027. After the first year the normal price applies.' },
     { q: 'Can I cancel?', a: 'Yes, any time, from your account. There is no minimum term on the monthly plan.' },
     { q: 'What if I do not need it every month?', a: 'Buy one certified pack for {r}, once, with no subscription.' },
   ],
   closeH2: 'Find out today if your model would come back',
-  closeNote: 'First year 30% off for founding customers · on sale from January 2027.',
+  closeNote: 'Founding customers: {d}% off the first year on yearly billing, {f} places · on sale from January 2027.',
 }
 
 const es: StoryCopy = {
@@ -78,14 +78,14 @@ const es: StoryCopy = {
   cmpNote: 'Precio de Solibri según su tarifa pública. Los tiempos son orientativos y dependen del modelo.',
   faqH2: 'Antes de pagar',
   faq: [
-    { q: '¿Se sube mi archivo?', a: 'En la revisión gratuita, no: el IFC se abre y se revisa en tu navegador y nunca sale de tu dispositivo. Solo el pack certificado de pago procesa el modelo en nuestros servidores, y solo cuando tú lo pides.' },
+    { q: '¿Se sube mi archivo?', a: 'No. La revisión gratuita y el informe se hacen en tu navegador: el IFC no sale de tu equipo para revisarse. Un informe de pago guarda solo lo que entregas (el informe, el archivo corregido y el enlace) durante 12 meses; el IFC original nunca se guarda.' },
     { q: '¿Qué pasa en enero?', a: 'Los planes de pago salen a la venta en enero de 2027. Hasta entonces todo lo gratuito sigue funcionando y puedes reservar el pack certificado sin pagar nada.' },
-    { q: '¿Hay descuento de fundador?', a: 'Sí: un 30 % de descuento el primer año para los clientes fundadores que se suscriban al abrir la venta en enero de 2027. Después del primer año se aplica el precio normal.' },
+    { q: '¿Hay descuento de fundador?', a: 'Sí: un {d} % de descuento el primer año, solo con pago anual, en Pro y Proyecto. {f} plazas, y la oferta se cierra el 31 de enero de 2027. Después del primer año se aplica el precio normal.' },
     { q: '¿Puedo cancelar?', a: 'Sí, cuando quieras, desde tu cuenta. El plan mensual no tiene permanencia.' },
     { q: '¿Y si no lo necesito cada mes?', a: 'Compra un pack certificado por {r}, una sola vez, sin suscripción.' },
   ],
   closeH2: 'Descubre hoy si te devolverían el modelo',
-  closeNote: 'Primer año con un 30 % de descuento para clientes fundadores · a la venta en enero de 2027.',
+  closeNote: 'Clientes fundadores: {d} % de descuento el primer año con pago anual, {f} plazas · a la venta desde enero de 2027.',
 }
 
 const de: StoryCopy = {
@@ -109,14 +109,14 @@ const de: StoryCopy = {
   cmpNote: 'Solibri-Preis laut öffentlicher Preisliste. Zeiten sind Richtwerte und hängen vom Modell ab.',
   faqH2: 'Bevor Sie zahlen',
   faq: [
-    { q: 'Wird meine Datei hochgeladen?', a: 'Bei der kostenlosen Prüfung nicht: Die IFC wird in Ihrem Browser geöffnet und geprüft und verlässt Ihr Gerät nie. Nur das kostenpflichtige Zertifikatspaket verarbeitet das Modell auf unseren Servern, und nur auf Ihren Wunsch.' },
+    { q: 'Wird meine Datei hochgeladen?', a: 'Nein. Die kostenlose Prüfung und der Bericht laufen in Ihrem Browser: Das IFC verlässt Ihr Gerät für die Prüfung nicht. Ein bezahlter Bericht speichert nur, was Sie übergeben (Bericht, korrigierte Datei und Link), für 12 Monate; das Original-IFC wird nie gespeichert.' },
     { q: 'Was passiert im Januar?', a: 'Die kostenpflichtigen Pläne sind ab Januar 2027 erhältlich. Bis dahin funktioniert alles Kostenlose weiter, und Sie können das Zertifikatspaket ohne Zahlung reservieren.' },
-    { q: 'Gibt es einen Gründerrabatt?', a: 'Ja: 30 % Rabatt im ersten Jahr für Gründerkunden, die beim Verkaufsstart im Januar 2027 abonnieren. Nach dem ersten Jahr gilt der normale Preis.' },
+    { q: 'Gibt es einen Gründerrabatt?', a: 'Ja: {d} % Rabatt im ersten Jahr, nur bei jährlicher Zahlung, für Pro und Projekt. {f} Plätze; das Angebot endet am 31. Januar 2027. Nach dem ersten Jahr gilt der normale Preis.' },
     { q: 'Kann ich kündigen?', a: 'Ja, jederzeit in Ihrem Konto. Der Monatsplan hat keine Mindestlaufzeit.' },
     { q: 'Und wenn ich es nicht jeden Monat brauche?', a: 'Kaufen Sie ein Zertifikatspaket für {r}, einmalig, ohne Abo.' },
   ],
   closeH2: 'Finden Sie heute heraus, ob Ihr Modell zurückkäme',
-  closeNote: 'Erstes Jahr 30 % günstiger für Gründerkunden · erhältlich ab Januar 2027.',
+  closeNote: 'Gründerkunden: {d} % Rabatt im ersten Jahr bei jährlicher Zahlung, {f} Plätze · erhältlich ab Januar 2027.',
 }
 
 const fr: StoryCopy = {
@@ -140,14 +140,14 @@ const fr: StoryCopy = {
   cmpNote: 'Prix de Solibri selon son tarif public. Les temps sont indicatifs et dépendent du modèle.',
   faqH2: 'Avant de payer',
   faq: [
-    { q: 'Mon fichier est-il envoyé ?', a: 'Pas pour la vérification gratuite : l’IFC est ouvert et vérifié dans votre navigateur et ne quitte jamais votre appareil. Seul le pack certifié payant traite le modèle sur nos serveurs, et seulement à votre demande.' },
+    { q: 'Mon fichier est-il envoyé ?', a: 'Non. La vérification gratuite et le rapport se font dans votre navigateur : l’IFC ne quitte pas votre appareil pour être vérifié. Un rapport payant conserve seulement ce que vous remettez (le rapport, le fichier corrigé et le lien) pendant 12 mois ; l’IFC original n’est jamais stocké.' },
     { q: 'Que se passe-t-il en janvier ?', a: 'Les offres payantes sont en vente à partir de janvier 2027. D’ici là, tout le gratuit continue de fonctionner et vous pouvez réserver le pack certifié sans rien payer.' },
-    { q: 'Y a-t-il une remise fondateur ?', a: 'Oui : 30 % de réduction la première année pour les clients fondateurs qui s’abonnent à l’ouverture des ventes en janvier 2027. Après la première année, le prix normal s’applique.' },
+    { q: 'Y a-t-il une remise fondateur ?', a: 'Oui : {d} % de remise la première année, en paiement annuel uniquement, pour Pro et Projet. {f} places, et l’offre se termine le 31 janvier 2027. Après la première année, le prix normal s’applique.' },
     { q: 'Puis-je résilier ?', a: 'Oui, à tout moment, depuis votre compte. L’offre mensuelle est sans engagement.' },
     { q: 'Et si je n’en ai pas besoin tous les mois ?', a: 'Achetez un pack certifié pour {r}, une seule fois, sans abonnement.' },
   ],
   closeH2: 'Sachez dès aujourd’hui si on vous renverrait le modèle',
-  closeNote: 'Première année à −30 % pour les clients fondateurs · en vente à partir de janvier 2027.',
+  closeNote: 'Clients fondateurs : {d} % de remise la première année en paiement annuel, {f} places · en vente dès janvier 2027.',
 }
 
 const pt: StoryCopy = {
@@ -171,14 +171,14 @@ const pt: StoryCopy = {
   cmpNote: 'Preço do Solibri segundo a sua tabela pública. Os tempos são indicativos e dependem do modelo.',
   faqH2: 'Antes de pagar',
   faq: [
-    { q: 'O meu ficheiro é carregado?', a: 'Na verificação grátis, não: o IFC é aberto e verificado no seu navegador e nunca sai do seu dispositivo. Só o pacote certificado pago processa o modelo nos nossos servidores, e só quando o pede.' },
+    { q: 'O meu ficheiro é carregado?', a: 'Não. A verificação gratuita e o relatório são feitos no seu navegador: o IFC não sai do seu dispositivo para ser verificado. Um relatório pago guarda só o que você entrega (o relatório, o arquivo corrigido e o link) durante 12 meses; o IFC original nunca é guardado.' },
     { q: 'O que acontece em janeiro?', a: 'Os planos pagos ficam à venda em janeiro de 2027. Até lá, tudo o que é grátis continua a funcionar e pode reservar o pacote certificado sem pagar nada.' },
-    { q: 'Há desconto de fundador?', a: 'Sim: 30% de desconto no primeiro ano para os clientes fundadores que subscrevam quando as vendas abrirem em janeiro de 2027. Depois do primeiro ano aplica-se o preço normal.' },
+    { q: 'Há desconto de fundador?', a: 'Sim: {d}% de desconto no primeiro ano, só com pagamento anual, no Pro e no Projeto. {f} vagas, e a oferta termina em 31 de janeiro de 2027. Depois do primeiro ano aplica-se o preço normal.' },
     { q: 'Posso cancelar?', a: 'Sim, quando quiser, na sua conta. O plano mensal não tem fidelização.' },
     { q: 'E se não precisar todos os meses?', a: 'Compre um pacote certificado por {r}, uma só vez, sem subscrição.' },
   ],
   closeH2: 'Descubra hoje se o seu modelo seria devolvido',
-  closeNote: 'Primeiro ano com 30% de desconto para clientes fundadores · à venda a partir de janeiro de 2027.',
+  closeNote: 'Clientes fundadores: {d}% de desconto no primeiro ano com pagamento anual, {f} vagas · à venda a partir de janeiro de 2027.',
 }
 
 const it: StoryCopy = {
@@ -202,14 +202,14 @@ const it: StoryCopy = {
   cmpNote: 'Prezzo di Solibri dal listino pubblico. I tempi sono indicativi e dipendono dal modello.',
   faqH2: 'Prima di pagare',
   faq: [
-    { q: 'Il mio file viene caricato?', a: 'Non nella verifica gratuita: l’IFC viene aperto e verificato nel browser e non lascia mai il tuo dispositivo. Solo il pacchetto certificato a pagamento elabora il modello sui nostri server, e solo quando lo chiedi tu.' },
+    { q: 'Il mio file viene caricato?', a: 'No. La verifica gratuita e il report si fanno nel tuo browser: l’IFC non lascia il tuo dispositivo per essere verificato. Un report a pagamento conserva solo ciò che consegni (il report, il file corretto e il link) per 12 mesi; l’IFC originale non viene mai conservato.' },
     { q: 'Cosa succede a gennaio?', a: 'I piani a pagamento sono in vendita da gennaio 2027. Fino ad allora tutto ciò che è gratuito continua a funzionare e puoi prenotare il pacchetto certificato senza pagare nulla.' },
-    { q: 'C’è uno sconto fondatori?', a: 'Sì: 30% di sconto il primo anno per i clienti fondatori che si abbonano all’apertura delle vendite a gennaio 2027. Dopo il primo anno si applica il prezzo normale.' },
+    { q: 'C’è uno sconto fondatori?', a: 'Sì: {d}% di sconto il primo anno, solo con pagamento annuale, per Pro e Progetto. {f} posti, e l’offerta chiude il 31 gennaio 2027. Dopo il primo anno si applica il prezzo normale.' },
     { q: 'Posso disdire?', a: 'Sì, quando vuoi, dal tuo account. Il piano mensile non ha vincoli di durata.' },
     { q: 'E se non mi serve ogni mese?', a: 'Acquista un pacchetto certificato a {r}, una sola volta, senza abbonamento.' },
   ],
   closeH2: 'Scopri oggi se il tuo modello tornerebbe indietro',
-  closeNote: 'Primo anno con il 30% di sconto per i clienti fondatori · in vendita da gennaio 2027.',
+  closeNote: 'Clienti fondatori: {d}% di sconto il primo anno con pagamento annuale, {f} posti · in vendita da gennaio 2027.',
 }
 
 const ca: StoryCopy = {
@@ -233,14 +233,14 @@ const ca: StoryCopy = {
   cmpNote: 'Preu de Solibri segons la tarifa pública. Els temps són orientatius i depenen del model.',
   faqH2: 'Abans de pagar',
   faq: [
-    { q: 'Es puja el meu fitxer?', a: 'A la revisió gratuïta, no: l’IFC s’obre i es revisa al teu navegador i no surt mai del teu dispositiu. Només el paquet certificat de pagament processa el model als nostres servidors, i només quan tu ho demanes.' },
+    { q: 'Es puja el meu fitxer?', a: 'No. La revisió gratuïta i l’informe es fan al teu navegador: l’IFC no surt del teu equip per revisar-se. Un informe de pagament desa només el que lliures (l’informe, el fitxer corregit i l’enllaç) durant 12 mesos; l’IFC original no es desa mai.' },
     { q: 'Què passa al gener?', a: 'Els plans de pagament surten a la venda el gener de 2027. Fins aleshores tot el que és gratuït continua funcionant i pots reservar el paquet certificat sense pagar res.' },
-    { q: 'Hi ha descompte de fundador?', a: 'Sí: un 30 % de descompte el primer any per als clients fundadors que se subscriguin quan s’obri la venda el gener de 2027. Després del primer any s’aplica el preu normal.' },
+    { q: 'Hi ha descompte de fundador?', a: 'Sí: un {d} % de descompte el primer any, només amb pagament anual, a Pro i Projecte. {f} places, i l’oferta es tanca el 31 de gener de 2027. Després del primer any s’aplica el preu normal.' },
     { q: 'Puc cancel·lar?', a: 'Sí, quan vulguis, des del teu compte. El pla mensual no té permanència.' },
     { q: 'I si no el necessito cada mes?', a: 'Compra un paquet certificat per {r}, un sol cop, sense subscripció.' },
   ],
   closeH2: 'Descobreix avui si et tornarien el model',
-  closeNote: 'Primer any amb un 30 % de descompte per a clients fundadors · a la venda el gener de 2027.',
+  closeNote: 'Clients fundadors: {d} % de descompte el primer any amb pagament anual, {f} places · a la venda des del gener de 2027.',
 }
 
 const zh: StoryCopy = {
@@ -264,14 +264,14 @@ const zh: StoryCopy = {
   cmpNote: 'Solibri 价格来自其公开价目表。时间仅供参考，取决于模型。',
   faqH2: '付款之前',
   faq: [
-    { q: '我的文件会被上传吗？', a: '免费检查不会：IFC 在您的浏览器中打开和检查，绝不会离开您的设备。只有付费认证包会在我们的服务器上处理模型，而且只在您要求时进行。' },
+    { q: '我的文件会被上传吗？', a: '不会。免费检查和报告都在您的浏览器中完成：IFC 不会为了检查而离开您的设备。付费报告只保存您交付的内容（报告、修正后的文件和链接）12 个月；原始 IFC 从不保存。' },
     { q: '一月份会发生什么？', a: '付费方案将于 2027 年 1 月开售。在此之前，所有免费功能照常可用，您也可以免费预订认证包。' },
-    { q: '有创始优惠吗？', a: '有：在 2027 年 1 月开售时订阅的创始客户，第一年享受 30% 折扣。第一年之后按正常价格收费。' },
+    { q: '有创始优惠吗？', a: '有：Pro 和项目方案仅限年付，第一年享 {d}% 折扣。名额 {f} 个，优惠于 2027 年 1 月 31 日截止。第一年之后恢复正常价格。' },
     { q: '可以取消吗？', a: '可以，随时在您的账户中取消。月付方案没有最短期限。' },
     { q: '如果我不是每个月都需要呢？', a: '一次性购买一个认证包，价格 {r}，无需订阅。' },
   ],
   closeH2: '今天就看看您的模型会不会被退回',
-  closeNote: '创始客户第一年 30% 折扣 · 2027 年 1 月开售。',
+  closeNote: '创始客户：年付第一年 {d}% 折扣，名额 {f} 个 · 2027 年 1 月开售。',
 }
 
 const ja: StoryCopy = {
@@ -295,14 +295,14 @@ const ja: StoryCopy = {
   cmpNote: 'Solibri の価格は公開価格表によります。時間は目安で、モデルによって異なります。',
   faqH2: 'お支払いの前に',
   faq: [
-    { q: 'ファイルはアップロードされますか？', a: '無料チェックではされません。IFC はブラウザー内で開いてチェックされ、デバイスから出ることはありません。有料の認証パックのみ、ご依頼いただいた場合に当社サーバーでモデルを処理します。' },
+    { q: 'ファイルはアップロードされますか？', a: 'いいえ。無料チェックとレポートはブラウザで行われ、IFC がチェックのために端末から出ることはありません。有料レポートが保管するのは納品するもの（レポート、修正済みファイル、リンク）だけで、期間は 12 か月。元の IFC は保存しません。' },
     { q: '1 月には何が起きますか？', a: '有料プランは 2027 年 1 月に販売を開始します。それまでは無料機能はすべてそのまま使え、認証パックは支払いなしで予約できます。' },
-    { q: '創業者割引はありますか？', a: 'はい。2027 年 1 月の販売開始時に契約した創業者顧客は、初年度 30% オフです。2 年目以降は通常価格になります。' },
+    { q: '創業者割引はありますか？', a: 'はい：Pro とプロジェクトの年払いに限り、初年度 {d}% オフ。枠は {f} 社、2027 年 1 月 31 日で締め切ります。2 年目以降は通常価格です。' },
     { q: '解約できますか？', a: 'はい、いつでもアカウントから解約できます。月額プランに最低契約期間はありません。' },
     { q: '毎月は必要ない場合は？', a: '認証パックを {r} で 1 回だけ購入できます。サブスクリプションは不要です。' },
   ],
   closeH2: 'モデルが差し戻されるかどうか、今日確かめましょう',
-  closeNote: '創業者顧客は初年度 30% オフ · 2027 年 1 月販売開始。',
+  closeNote: '創業者顧客：年払いで初年度 {d}% オフ、{f} 社限定 · 2027 年 1 月販売開始。',
 }
 
 const th: StoryCopy = {
@@ -326,14 +326,14 @@ const th: StoryCopy = {
   cmpNote: 'ราคา Solibri ตามรายการราคาสาธารณะ เวลาเป็นค่าประมาณและขึ้นอยู่กับโมเดล',
   faqH2: 'ก่อนชำระเงิน',
   faq: [
-    { q: 'ไฟล์ของฉันถูกอัปโหลดไหม', a: 'การตรวจฟรีไม่อัปโหลด: IFC ถูกเปิดและตรวจในเบราว์เซอร์และไม่ออกจากอุปกรณ์ของคุณ มีเพียงแพ็กรับรองแบบชำระเงินที่ประมวลผลโมเดลบนเซิร์ฟเวอร์ของเรา และเฉพาะเมื่อคุณขอเท่านั้น' },
+    { q: 'ไฟล์ของฉันถูกอัปโหลดไหม', a: 'ไม่ การตรวจฟรีและรายงานทำในเบราว์เซอร์ของคุณ: IFC ไม่ออกจากอุปกรณ์เพื่อการตรวจ รายงานแบบชำระเงินเก็บเฉพาะสิ่งที่คุณส่งมอบ (รายงาน ไฟล์ที่แก้แล้ว และลิงก์) เป็นเวลา 12 เดือน ไม่เคยเก็บ IFC ต้นฉบับ' },
     { q: 'เดือนมกราคมจะเกิดอะไรขึ้น', a: 'แผนแบบชำระเงินเริ่มขายในเดือนมกราคม 2027 ก่อนหน้านั้นทุกอย่างที่ฟรียังใช้งานได้ และคุณจองแพ็กรับรองได้โดยไม่ต้องจ่าย' },
-    { q: 'มีส่วนลดผู้ก่อตั้งไหม', a: 'มี: ลด 30% ในปีแรกสำหรับลูกค้าผู้ก่อตั้งที่สมัครเมื่อเปิดขายในเดือนมกราคม 2027 หลังปีแรกใช้ราคาปกติ' },
+    { q: 'มีส่วนลดผู้ก่อตั้งไหม', a: 'มี: ส่วนลด {d}% ในปีแรก เฉพาะการชำระรายปี สำหรับ Pro และโครงการ มี {f} ที่ และข้อเสนอปิดวันที่ 31 มกราคม 2027 หลังปีแรกใช้ราคาปกติ' },
     { q: 'ยกเลิกได้ไหม', a: 'ได้ ทุกเมื่อจากบัญชีของคุณ แผนรายเดือนไม่มีระยะสัญญาขั้นต่ำ' },
     { q: 'ถ้าไม่ได้ใช้ทุกเดือนล่ะ', a: 'ซื้อแพ็กรับรองหนึ่งชุดในราคา {r} ครั้งเดียว ไม่ต้องสมัครสมาชิก' },
   ],
   closeH2: 'รู้วันนี้ว่าโมเดลของคุณจะถูกตีกลับหรือไม่',
-  closeNote: 'ปีแรกลด 30% สำหรับลูกค้าผู้ก่อตั้ง · เริ่มขายมกราคม 2027',
+  closeNote: 'ลูกค้าผู้ก่อตั้ง: ส่วนลด {d}% ในปีแรกเมื่อชำระรายปี มี {f} ที่ · เริ่มขายมกราคม 2027',
 }
 
 export const STORY: Record<PricingLang, StoryCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }

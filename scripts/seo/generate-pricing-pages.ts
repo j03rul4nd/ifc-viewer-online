@@ -121,7 +121,7 @@ function card(lang: PricingLang, plan: CardPlan): string {
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
-    : notifyLink(lang, plan, p.notifyCta, 'btn btn-quiet')
+    : notifyLink(lang, plan, plan === 'project' ? c.cta.talk : p.notifyCta, 'btn btn-quiet')
   return `
         <article class="card c-${plan}" id="plan-${plan}" aria-labelledby="n-${plan}">
           ${badge}
@@ -197,7 +197,7 @@ function more(lang: PricingLang): string {
   return `
     <section class="sec wrap" id="more" aria-labelledby="more-h">
       <h2 id="more-h">${esc(c.reception.h2)}</h2>
-      <div class="minis">${item('organization', fill(c.reception.org, { p: eur(lang, PRICES.organization.fromMonthly) }), esc(c.reception.orgBody), c.cta.talk)}${item('api', fill(m.apiPrice, { p: eur(lang, PRICES.api.monthly), n: new Intl.NumberFormat(lang).format(PRICES.api.includedChecks), c: eurCents(lang, PRICES.api.perCheck) }), esc(m.api), p.notifyCta)}${item('enterprise', fill(m.entPrice, { p: eur(lang, PRICES.enterprise.fromYearly) }), `${esc(m.ent)} <a href="/on-premise-ifc-validator/">${esc(m.onPrem)}</a>`, c.cta.talk)}
+      <div class="minis">${item('organization', fill(c.reception.org, { p: eur(lang, PRICES.organization.fromMonthly) }), esc(c.reception.orgBody), c.cta.talk)}${item('api', fill(m.apiPrice, { p: eur(lang, PRICES.api.monthly), n: new Intl.NumberFormat(lang).format(PRICES.api.includedChecks), c: eurCents(lang, PRICES.api.perCheck) }), esc(m.api), c.cta.talk)}${item('enterprise', fill(m.entPrice, { p: eur(lang, PRICES.enterprise.fromYearly) }), `${esc(m.ent)} <a href="/on-premise-ifc-validator/">${esc(m.onPrem)}</a>`, c.cta.talk)}
       </div>
     </section>`
 }
@@ -238,7 +238,7 @@ function notify(lang: PricingLang): string {
 /** Numbers every story string may use, formatted for the language. */
 function storyVars(lang: PricingLang): Record<string, string> {
   const n = new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions)
-  return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly) }
+  return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers) }
 }
 
 /** Real captures for scenes 1 and 3 (public/screens/proof/); scene 2 is text only. */
@@ -307,7 +307,7 @@ function close(lang: PricingLang): string {
     <section class="sec wrap close" id="close" data-block="close" aria-labelledby="close-h">
       <h2 id="close-h">${esc(s.closeH2)}</h2>
       <p><a class="btn btn-main" href="${home}" data-cta="close_check" hreflang="${lang}">${esc(s.cta)}</a></p>
-      <p class="small">${esc(s.closeNote)}</p>
+      <p class="small">${esc(fill(s.closeNote, storyVars(lang)))}</p>
     </section>`
 }
 
