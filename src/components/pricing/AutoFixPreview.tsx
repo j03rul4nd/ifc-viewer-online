@@ -10,6 +10,8 @@ import { runAutoFix, type AutoFixResult } from '../../lib/autofix/run'
 import type { ProxySuggestion, ProxyTarget } from '../../lib/autofix/proxy'
 import { compareRuns, type FixComparison } from '../../lib/autofix/compare'
 import { runStandaloneValidation } from '../../lib/certify/deep-verify'
+import { jobsEnabled, sendJob, jobResultText } from '../../lib/honey/jobs-client'
+import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
 type Compare = { status: 'running' } | { status: 'done'; c: FixComparison } | { status: 'failed' }
 type State = { phase: 'idle' } | { phase: 'running' } | { phase: 'done'; result: AutoFixResult; ms: number; compare: Compare } | { phase: 'error'; message: string }
@@ -54,6 +56,22 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
   function download(result: AutoFixResult) {
     const stem = (entry?.fileName ?? 'model.ifc').replace(/\.ifc$/i, '')
     void downloadBlob(new Blob([result.bytes.buffer as ArrayBuffer], { type: 'application/x-step' }), `${stem}-fixed.ifc`)
+  }
+
+  const [sending, setSending] = useState<string | null>(null)
+  async function send(result: AutoFixResult, compare: Compare) {
+    if (sending === '…') return
+    setSending('…')
+    const stem = (entry?.fileName ?? 'model.ifc').replace(/\.ifc$/i, '')
+    const report = { report: result.report, comparison: compare.status === 'done' ? compare.c : null }
+    const r = await sendJob('honey_fix_report', [
+      { role: 'ifc', name: `${stem}-fixed.ifc`, type: 'application/x-step', data: new Blob([result.bytes.buffer as ArrayBuffer], { type: 'application/x-step' }) },
+      { role: 'report_json', name: `${stem}-fix-report.json`, type: 'application/json', data: new Blob([JSON.stringify(report)], { type: 'application/json' }) },
+    ], {
+      locale: typeof navigator !== 'undefined' ? navigator.language : undefined,
+      summary: { changes: result.report.changes.length, ...(compare.status === 'done' ? { issues: compare.c.issuesAfter } : {}) },
+    }, { getToken: useCloudAccountStore.getState().getToken, deliverable: 'fixed_model_pack' })
+    setSending(jobResultText(r))
   }
 
   if (state.phase === 'idle') {
@@ -140,6 +158,12 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
           Download fixed IFC
         </button>
       )}
+      {!nothing && jobsEnabled() && (
+        <button onClick={() => void send(state.result, state.compare)} disabled={sending === '…'} className="mt-2 ml-1.5 h-[26px] px-2.5 text-[11px] font-medium rounded-[6px] border border-[var(--accent)] text-[var(--accent)] disabled:opacity-50">
+          {sending === '…' ? '…' : 'Send fixed IFC to my team'}
+        </button>
+      )}
+      {sending && sending !== '…' && <p className="mt-1 text-[var(--text-dim)]">{sending}</p>}
       {proxyPanel}
       <p className="mt-1.5 text-[var(--text-faint)]">Scores use the default rule profile on both files. Your original file is unchanged.</p>
     </div>
