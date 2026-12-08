@@ -122,7 +122,7 @@ const en: PricingCopy = {
     "yearly": "{y} / month billed yearly ({t} a year)",
     "seats": "{n} seats included",
     "soon": "Early access: not on sale yet",
-    "founder": "Founding offer for Project and Organization: {n}% off for {m} months for the first {t} customers, in exchange for a published case study."
+    "founder": "Founding customers get {n}% off the first year when sales open in January 2027. After that, the normal price applies."
   },
   "groups": {
     "files": "Files and storage",
@@ -330,7 +330,7 @@ const es: PricingCopy = {
     "yearly": "{y} / mes con pago anual ({t} al año)",
     "seats": "{n} usuarios incluidos",
     "soon": "Acceso anticipado: aún no está a la venta",
-    "founder": "Oferta de fundador para Proyecto y Organización: {n} % de descuento durante {m} meses para los {t} primeros clientes, a cambio de un caso publicado."
+    "founder": "Los clientes fundadores tienen un {n} % de descuento el primer año al abrir la venta en enero de 2027. Después se aplica el precio normal."
   },
   "groups": {
     "files": "Archivos y almacenamiento",
@@ -538,7 +538,7 @@ const de: PricingCopy = {
     "yearly": "{y} / Monat bei jährlicher Zahlung ({t} pro Jahr)",
     "seats": "{n} Nutzer inklusive",
     "soon": "Early Access: noch nicht im Verkauf",
-    "founder": "Gründerangebot für Projekt und Organisation: {n} % Rabatt für {m} Monate für die ersten {t} Kunden, gegen eine veröffentlichte Fallstudie."
+    "founder": "Gründerkunden erhalten im ersten Jahr {n} % Rabatt, wenn der Verkauf im Januar 2027 startet. Danach gilt der normale Preis."
   },
   "groups": {
     "files": "Dateien und Speicher",
@@ -746,7 +746,7 @@ const fr: PricingCopy = {
     "yearly": "{y} / mois en paiement annuel ({t} par an)",
     "seats": "{n} utilisateurs inclus",
     "soon": "Accès anticipé : pas encore en vente",
-    "founder": "Offre fondateur pour Projet et Organisation : {n} % de réduction pendant {m} mois pour les {t} premiers clients, en échange d’une étude de cas publiée."
+    "founder": "Les clients fondateurs ont {n} % de remise la première année à l’ouverture des ventes en janvier 2027. Ensuite, le prix normal s’applique."
   },
   "groups": {
     "files": "Fichiers et stockage",
@@ -954,7 +954,7 @@ const pt: PricingCopy = {
     "yearly": "{y} / mês no plano anual ({t} por ano)",
     "seats": "{n} usuários incluídos",
     "soon": "Acesso antecipado: ainda não está à venda",
-    "founder": "Oferta de fundador para Projeto e Organização: {n}% de desconto por {m} meses para os {t} primeiros clientes, em troca de um estudo de caso publicado."
+    "founder": "Os clientes fundadores têm {n}% de desconto no primeiro ano quando as vendas abrirem em janeiro de 2027. Depois aplica-se o preço normal."
   },
   "groups": {
     "files": "Arquivos e armazenamento",
@@ -1162,7 +1162,7 @@ const it: PricingCopy = {
     "yearly": "{y} / mese con pagamento annuale ({t} l’anno)",
     "seats": "{n} utenti inclusi",
     "soon": "Accesso anticipato: non ancora in vendita",
-    "founder": "Offerta fondatori per Progetto e Organizzazione: {n}% di sconto per {m} mesi ai primi {t} clienti, in cambio di un caso di studio pubblicato."
+    "founder": "I clienti fondatori hanno il {n}% di sconto il primo anno all’apertura delle vendite a gennaio 2027. Poi si applica il prezzo normale."
   },
   "groups": {
     "files": "File e archiviazione",
@@ -1370,7 +1370,7 @@ const ca: PricingCopy = {
     "yearly": "{y} / mes amb pagament anual ({t} l’any)",
     "seats": "{n} usuaris inclosos",
     "soon": "Accés anticipat: encara no està a la venda",
-    "founder": "Oferta de fundador per a Projecte i Organització: {n} % de descompte durant {m} mesos per als {t} primers clients, a canvi d’un cas publicat."
+    "founder": "Els clients fundadors tenen un {n} % de descompte el primer any quan s’obri la venda el gener de 2027. Després s’aplica el preu normal."
   },
   "groups": {
     "files": "Fitxers i emmagatzematge",
@@ -1578,7 +1578,7 @@ const zh: PricingCopy = {
     "yearly": "按年付费 {y} / 月（每年 {t}）",
     "seats": "含 {n} 个席位",
     "soon": "抢先体验：尚未开售",
-    "founder": "项目和组织方案的创始优惠：前 {t} 位客户 {m} 个月内享 {n}% 折扣，条件是发布一篇客户案例。"
+    "founder": "创始客户在 2027 年 1 月开售时订阅，第一年享 {n}% 折扣，之后恢复正常价格。"
   },
   "groups": {
     "files": "文件与存储",
@@ -1786,7 +1786,7 @@ const ja: PricingCopy = {
     "yearly": "年払いで {y} / 月（年 {t}）",
     "seats": "{n} 席を含む",
     "soon": "アーリーアクセス：まだ販売していません",
-    "founder": "プロジェクトと組織の創業者特典：最初の {t} 社は {m} か月間 {n}% オフ。導入事例の公開が条件です。"
+    "founder": "2027 年 1 月の販売開始時に契約した創業者顧客は初年度 {n}% オフ。その後は通常価格です。"
   },
   "groups": {
     "files": "ファイルと保存",
@@ -1994,7 +1994,7 @@ const th: PricingCopy = {
     "yearly": "{y} / เดือน เมื่อชำระรายปี ({t} ต่อปี)",
     "seats": "รวมผู้ใช้ {n} คน",
     "soon": "ทดลองใช้ก่อนเปิดตัว: ยังไม่เปิดขาย",
-    "founder": "ข้อเสนอผู้ก่อตั้งสำหรับแผนโครงการและองค์กร: ลด {n}% เป็นเวลา {m} เดือน สำหรับลูกค้า {t} รายแรก แลกกับกรณีศึกษาที่เผยแพร่ได้"
+    "founder": "ลูกค้าผู้ก่อตั้งได้รับส่วนลด {n}% ในปีแรกเมื่อเปิดขายในเดือนมกราคม 2027 หลังจากนั้นใช้ราคาปกติ"
   },
   "groups": {
     "files": "ไฟล์และพื้นที่เก็บ",

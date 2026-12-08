@@ -35,7 +35,8 @@ describe('one email form', () => {
   it.each(PRICING_LANGS)('%s: exactly one labelled email field, a plan chip per paid plan, no dialog', (lang) => {
     const doc = new JSDOM(renderPricingPage(lang)).window.document
     expect(doc.querySelector('dialog')).toBeNull()
-    expect(doc.querySelectorAll('input[type="email"]')).toHaveLength(1)
+    // The T-435 tripwire reservation (#tw-email) is a separate, deliberate form.
+    expect(doc.querySelectorAll('input[type="email"]:not(#tw-email)')).toHaveLength(1)
     const form = doc.querySelector('form.notify')!
     const input = form.querySelector('input[type="email"]')!
     expect(form.querySelector(`label[for="${input.id}"]`)?.textContent).toBe(COPY[lang].dialog.email)
