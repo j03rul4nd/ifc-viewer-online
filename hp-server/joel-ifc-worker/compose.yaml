@@ -36,3 +36,11 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
     labels: { owner: joel }
+
+# Fixed subnet: the host firewall (harden.sh, DOCKER-USER) lets this range reach
+# only DNS and HTTPS on the internet, never the home LAN. Keep it in sync.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.230.0/24
