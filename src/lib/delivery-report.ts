@@ -21,6 +21,7 @@
 // and a pre-resolved `strings` bag — it never imports react-i18next `t`
 // (repo gotcha: never thread `t` into a lib; the component resolves strings).
 
+import { isSafeLogoDataUrl } from './brand/brand-logo'
 import { getRuleLabel, type ValidationIssue } from '../types'
 import { getRuleRemediation, AUTHORING_TOOLS, type AuthoringTool } from '../i18n/rule-remediation'
 
@@ -78,6 +79,8 @@ export interface DeliveryReportInput {
   strings: DeliveryReportStrings
   /** App name + version string for the footer. */
   appLabel: string
+  /** Optional client logo (PNG/JPEG data URL). Anything else is ignored. */
+  brandLogo?: string | null
 }
 
 interface RuleGroup {
@@ -164,6 +167,11 @@ export function buildDeliveryReportHtml(input: DeliveryReportInput): string {
     : `<p class="none">${esc(s.noBlockers)}</p>`
   const warningsHtml = warnings.map((g) => renderRuleBlock(g, s, locale)).join('')
 
+  const logoHtml = isSafeLogoDataUrl(input.brandLogo)
+    ? `<img class="brand-logo" src="${input.brandLogo}" alt="">
+    `
+    : ''
+
   return `<!doctype html>
 <html lang="${esc(locale.split('-')[0])}">
 <head>
@@ -175,6 +183,7 @@ export function buildDeliveryReportHtml(input: DeliveryReportInput): string {
   * { box-sizing: border-box; }
   body { font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1a1a1a; background: #fff; margin: 0; padding: 32px; max-width: 820px; margin-inline: auto; }
   header { border-bottom: 2px solid #e3e3e3; padding-bottom: 16px; margin-bottom: 24px; }
+  .brand-logo { display: block; max-height: 56px; max-width: 240px; margin: 0 0 14px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
   .file { color: #666; font-size: 14px; word-break: break-all; }
   .verdict { display: inline-block; margin-top: 14px; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 16px; }
@@ -209,7 +218,7 @@ export function buildDeliveryReportHtml(input: DeliveryReportInput): string {
 </head>
 <body>
   <header>
-    <h1>${esc(s.title)}</h1>
+    ${logoHtml}<h1>${esc(s.title)}</h1>
     <div class="file">${esc(input.fileName)}</div>
     <div class="verdict ${verdictClass}">${esc(verdict)}</div>
     <div class="meta">

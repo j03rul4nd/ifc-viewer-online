@@ -581,5 +581,17 @@
     "disabled": "As inscrições não estão abertas neste site de momento.",
     "consent": "Usamos este email apenas para avisar quando o Pro abrir. Cancele com um clique.",
     "aria": "Oferta de preço de fundador"
+  },
+  "brandLogo": {
+    "title": "O seu logótipo nos relatórios",
+    "hint": "Aparece no relatório de entrega e fica guardado no certificado. PNG, JPG ou SVG, até 500 KB. Guardado apenas neste navegador.",
+    "upload": "Carregar logótipo",
+    "replace": "Substituir",
+    "remove": "Remover",
+    "errType": "Use um ficheiro PNG, JPG ou SVG.",
+    "errSize": "O ficheiro tem mais de 500 KB.",
+    "errDecode": "Não foi possível ler a imagem.",
+    "errStorage": "Não foi possível guardar o logótipo neste navegador.",
+    "alt": "O seu logótipo"
   }
 }

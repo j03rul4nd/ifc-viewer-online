@@ -15,6 +15,7 @@
 // and the pagination (`paginateRevisionReport`) are plain data; the canvas
 // and image decoding are injectable so tests run without a DOM canvas.
 
+import { isSafeLogoDataUrl } from '../brand/brand-logo'
 import type { ChangeKind, RevisionChange, RevisionDiff } from './revision-types'
 import { CHANGE_KIND_PRIORITY } from './revision-types'
 import { buildImagePdf, type PdfTextRun } from '../report/pdf-writer'
@@ -323,6 +324,8 @@ export interface RevisionPdfOptions {
   loadImage?: (dataUrl: string) => Promise<ImageLike | null>
   /** Called after each page is composed. */
   onProgress?: (done: number, total: number) => void
+  /** Client logo (PNG/JPEG data URL), drawn top-right on the cover. */
+  brandLogo?: string | null
 }
 
 // A4 at 150 dpi.
@@ -530,7 +533,15 @@ export async function revisionToPdf(
     const { ctx, toJpeg } = make(PW, PH)
     pageRuns = []
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, PW, PH)
-    if (page.type === 'cover') drawCover(ctx, model, t)
+    if (page.type === 'cover') {
+      drawCover(ctx, model, t)
+      const logo = isSafeLogoDataUrl(opts.brandLogo) ? await load(opts.brandLogo) : null
+      if (logo && logo.width > 0 && logo.height > 0) {
+        const k = Math.min(360 / logo.width, 120 / logo.height, 1)
+        const w = logo.width * k, h = logo.height * k
+        ctx.drawImage(logo, PW - M - w, M, w, h)
+      }
+    }
     else if (page.type === 'summary') drawSummary(ctx, model, t)
     else {
       for (const [j, card] of page.cards.entries()) {

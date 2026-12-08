@@ -581,5 +581,17 @@
     "disabled": "Las altas no están abiertas en este sitio ahora mismo.",
     "consent": "Solo usamos este email para avisarte cuando abra Pro. Baja en un clic.",
     "aria": "Oferta de precio de fundador"
+  },
+  "brandLogo": {
+    "title": "Tu logo en los informes",
+    "hint": "Aparece en el informe de entrega y se guarda en el certificado. PNG, JPG o SVG, hasta 500 KB. Solo se guarda en este navegador.",
+    "upload": "Subir logo",
+    "replace": "Cambiar",
+    "remove": "Quitar",
+    "errType": "Usa un archivo PNG, JPG o SVG.",
+    "errSize": "El archivo pesa más de 500 KB.",
+    "errDecode": "No se ha podido leer la imagen.",
+    "errStorage": "No se ha podido guardar el logo en este navegador.",
+    "alt": "Tu logo"
   }
 }

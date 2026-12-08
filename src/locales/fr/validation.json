@@ -581,5 +581,17 @@
     "disabled": "Les inscriptions ne sont pas ouvertes sur ce site pour le moment.",
     "consent": "Nous utilisons cet email uniquement pour vous prévenir de l'ouverture de Pro. Désinscription en un clic.",
     "aria": "Offre prix fondateur"
+  },
+  "brandLogo": {
+    "title": "Votre logo sur les rapports",
+    "hint": "Affiché sur le rapport de livraison et enregistré dans le certificat. PNG, JPG ou SVG, 500 Ko max. Conservé uniquement dans ce navigateur.",
+    "upload": "Importer un logo",
+    "replace": "Remplacer",
+    "remove": "Retirer",
+    "errType": "Utilisez un fichier PNG, JPG ou SVG.",
+    "errSize": "Le fichier dépasse 500 Ko.",
+    "errDecode": "Impossible de lire l'image.",
+    "errStorage": "Impossible d'enregistrer le logo dans ce navigateur.",
+    "alt": "Votre logo"
   }
 }

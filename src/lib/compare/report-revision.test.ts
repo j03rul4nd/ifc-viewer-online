@@ -152,6 +152,20 @@ describe('PDF on F8', () => {
     expect(rec.texts.filter((s) => s === textTh.noCapture).length).toBe(expected().length)
     expect(rec.texts).toContain(textTh.title)
   })
+
+  it('draws the client logo on the cover only when one is set', async () => {
+    const loaded: string[] = []
+    const loadImage = async (src: string) => { loaded.push(src); return { width: 600, height: 200 } as unknown as ImageBitmap }
+    const without = recorder()
+    await revisionToPdf(diff, {}, text, { createCanvas: without.make, loadImage })
+    expect(without.images.length).toBe(0)
+    expect(loaded.length).toBe(0)
+    const withLogo = recorder()
+    await revisionToPdf(diff, {}, text, { createCanvas: withLogo.make, loadImage, brandLogo: PNG })
+    expect(withLogo.images.length).toBe(1)
+    expect(loaded).toEqual([PNG])
+    expect(withLogo.texts).toEqual(without.texts)
+  })
 })
 
 describe('XLSX on F8', () => {

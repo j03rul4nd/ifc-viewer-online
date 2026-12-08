@@ -581,5 +581,17 @@
     "disabled": "Le iscrizioni non sono aperte su questo sito al momento.",
     "consent": "Usiamo questa email solo per avvisarti quando apre Pro. Disiscrizione con un clic.",
     "aria": "Offerta prezzo fondatore"
+  },
+  "brandLogo": {
+    "title": "Il tuo logo nei report",
+    "hint": "Compare nel report di consegna e viene salvato nel certificato. PNG, JPG o SVG, fino a 500 KB. Salvato solo in questo browser.",
+    "upload": "Carica logo",
+    "replace": "Sostituisci",
+    "remove": "Rimuovi",
+    "errType": "Usa un file PNG, JPG o SVG.",
+    "errSize": "Il file supera 500 KB.",
+    "errDecode": "Impossibile leggere l'immagine.",
+    "errStorage": "Impossibile salvare il logo in questo browser.",
+    "alt": "Il tuo logo"
   }
 }

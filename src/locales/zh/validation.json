@@ -580,5 +580,17 @@
     "disabled": "本站目前未开放注册。",
     "consent": "此邮箱仅用于在 Pro 推出时通知您。一键退订。",
     "aria": "创始价优惠"
+  },
+  "brandLogo": {
+    "title": "在报告中使用您的标志",
+    "hint": "显示在交付报告中，并保存在证书里。PNG、JPG 或 SVG，最大 500 KB。仅保存在此浏览器中。",
+    "upload": "上传标志",
+    "replace": "更换",
+    "remove": "移除",
+    "errType": "请使用 PNG、JPG 或 SVG 文件。",
+    "errSize": "文件超过 500 KB。",
+    "errDecode": "无法读取该图片。",
+    "errStorage": "无法在此浏览器中保存标志。",
+    "alt": "您的标志"
   }
 }

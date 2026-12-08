@@ -581,5 +581,17 @@
     "disabled": "Sign-ups are not open on this site right now.",
     "consent": "We only use this email to tell you when Pro opens. Unsubscribe in one click.",
     "aria": "Founder price offer"
+  },
+  "brandLogo": {
+    "title": "Your logo on reports",
+    "hint": "Shown on the delivery report and stored in the certificate. PNG, JPG or SVG, up to 500 KB. Kept only in this browser.",
+    "upload": "Upload logo",
+    "replace": "Replace",
+    "remove": "Remove",
+    "errType": "Use a PNG, JPG or SVG file.",
+    "errSize": "The file is larger than 500 KB.",
+    "errDecode": "This image could not be read.",
+    "errStorage": "The logo could not be saved in this browser.",
+    "alt": "Your logo"
   }
 }

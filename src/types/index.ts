@@ -976,6 +976,8 @@ export interface ValidationCertificate {
   generatedBy: string
   appVersion: string
   durationMs: number
+  /** Client logo (PNG/JPEG data URL) when the user set one. */
+  brandLogo?: string
 }
 
 // ── Rule i18n ─────────────────────────────────────────────────────────────────
