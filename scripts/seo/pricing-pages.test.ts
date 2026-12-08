@@ -21,7 +21,7 @@ describe('pricing data', () => {
     expect(PRICES.organization.fromMonthly).toBe(490)
     expect(PRICES.api).toEqual({ monthly: 99, includedChecks: 1000, perCheck: 0.05 })
     expect(PRICES.enterprise.fromYearly).toBe(12000)
-    expect(PRICES.founder).toEqual({ discountPct: 30, customers: 10, months: 12 })
+    expect(PRICES.founder).toEqual({ discountPct: 30, customers: 50, months: 12, yearlyOnly: true, closesOn: '2027-01-31' })
   })
 
   it('yearly is twelve times the yearly headline, and month to month costs more', () => {
@@ -339,6 +339,18 @@ describe('pricing page as a story (T-436)', () => {
     expect(det.length).toBeGreaterThanOrEqual(5)
     expect(STORY[lang].faq).toHaveLength(5)
     expect(det[4].textContent).toContain(eur(lang, 19))
+  })
+
+  it.each(PRICING_LANGS)('%s: each of the 3 scenes shows a real capture with width, height and alt', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const imgs = [...doc.querySelectorAll('[data-block="scenes"] .scenes > li img')]
+    expect(imgs).toHaveLength(3)
+    for (const img of imgs) {
+      expect(Number(img.getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(img.getAttribute('height'))).toBeGreaterThan(0)
+      expect(img.getAttribute('alt')!.length).toBeGreaterThan(10)
+    }
+    expect(new Set(imgs.map((i) => i.getAttribute('alt'))).size).toBe(3)
   })
 
   it('every language has every story string, with the English placeholders', () => {

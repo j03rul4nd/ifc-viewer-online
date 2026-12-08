@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>One-off report — IFC quality report you can share</title>
-  <meta name="description" content="One IFC model checked on our servers, with a shareable quality report kept 12 months. €19 per model, no subscription. See what the report contains." />
+  <meta name="description" content="One IFC model checked in your browser, with a report and a verifiable link kept 12 months. €19 per model, no subscription. The original IFC is never stored." />
   <meta name="robots" content="index, follow" />
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -22,14 +22,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ifcvieweronline.eu/pricing/report/" />
   <meta property="og:title" content="One-off report — IFC quality report you can share" />
-  <meta property="og:description" content="One IFC model checked on our servers, with a shareable quality report kept 12 months. €19 per model, no subscription. See what the report contains." />
+  <meta property="og:description" content="One IFC model checked in your browser, with a report and a verifiable link kept 12 months. €19 per model, no subscription. The original IFC is never stored." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/plans/wukang-health.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.ifcvieweronline.eu/pricing/report/","url":"https://www.ifcvieweronline.eu/pricing/report/","name":"One-off report — IFC quality report you can share","description":"One IFC model checked on our servers, with a shareable quality report kept 12 months. €19 per model, no subscription. See what the report contains.","inLanguage":"en","isPartOf":{"@id":"https://www.ifcvieweronline.eu/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pricing","item":"https://www.ifcvieweronline.eu/pricing/"},{"@type":"ListItem","position":2,"name":"One-off report","item":"https://www.ifcvieweronline.eu/pricing/report/"}]},{"@type":"Product","name":"IFC Viewer Online One-off report","url":"https://www.ifcvieweronline.eu/pricing/report/","brand":{"@type":"Brand","name":"IFC Viewer Online"},"offers":{"@type":"Offer","price":"19","priceCurrency":"EUR","availability":"https://schema.org/PreOrder","url":"https://www.ifcvieweronline.eu/pricing/report/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the free check not enough?","acceptedAnswer":{"@type":"Answer","text":"The free Health Score runs in your browser and shows the same rules. The paid report adds a check on our servers and a link that stays online, which is what a client or a contract needs as evidence."}},{"@type":"Question","name":"Where is my model stored?","acceptedAnswer":{"@type":"Answer","text":"On servers in the EU, only to run the check and keep the report. You can delete it at any time."}},{"@type":"Question","name":"Can I buy several?","acceptedAnswer":{"@type":"Answer","text":"Yes: five reports cost €69, to use over any models you deliver."}},{"@type":"Question","name":"When can I buy it?","acceptedAnswer":{"@type":"Answer","text":"Payments are not open yet. Leave your email and you hear first, with the founding terms."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.ifcvieweronline.eu/pricing/report/","url":"https://www.ifcvieweronline.eu/pricing/report/","name":"One-off report — IFC quality report you can share","description":"One IFC model checked in your browser, with a report and a verifiable link kept 12 months. €19 per model, no subscription. The original IFC is never stored.","inLanguage":"en","isPartOf":{"@id":"https://www.ifcvieweronline.eu/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pricing","item":"https://www.ifcvieweronline.eu/pricing/"},{"@type":"ListItem","position":2,"name":"One-off report","item":"https://www.ifcvieweronline.eu/pricing/report/"}]},{"@type":"Product","name":"IFC Viewer Online One-off report","url":"https://www.ifcvieweronline.eu/pricing/report/","brand":{"@type":"Brand","name":"IFC Viewer Online"},"offers":{"@type":"Offer","price":"19","priceCurrency":"EUR","availability":"https://schema.org/PreOrder","url":"https://www.ifcvieweronline.eu/pricing/report/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the free check not enough?","acceptedAnswer":{"@type":"Answer","text":"The free Health Score runs in your browser and shows the same rules. The paid report adds the fixed file and a link that stays online for 12 months, which is what a client or a contract needs as evidence."}},{"@type":"Question","name":"Where is my model stored?","acceptedAnswer":{"@type":"Answer","text":"Nowhere: the original IFC is never stored. Only the report, the fixed file and the link are kept, in the EU, for 12 months. You can delete them at any time."}},{"@type":"Question","name":"Can I buy several?","acceptedAnswer":{"@type":"Answer","text":"Yes: five reports cost €69, to use over any models you deliver."}},{"@type":"Question","name":"When can I buy it?","acceptedAnswer":{"@type":"Answer","text":"Payments are not open yet. Leave your email and you hear first, with the founding terms."}}]}]}</script>
   <style>
 :root{
   --canvas:#100f0c;--panel:#181714;--raised:#21201d;--line:#34332e;
@@ -195,6 +195,9 @@ h3{font-size:var(--t-l)}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
 .scenes p{color:var(--text-2);font-size:var(--t-s)}
 .scenes .scene-n{color:var(--accent-text);font-weight:600}
+.scenes li>p:last-of-type{margin-bottom:8px}
+.scenes .scene-shot{margin-top:auto}
+.scenes .scene-shot img{display:block;aspect-ratio:16/10;object-fit:cover;object-position:top left}
 .cmp3{margin-top:20px;overflow-x:auto}
 .cmp3 table{width:100%;border-collapse:collapse;min-width:560px}
 .cmp3 th,.cmp3 td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:var(--t-s)}
@@ -296,7 +299,7 @@ h3{font-size:var(--t-l)}
       <nav class="crumb" aria-label="breadcrumb"><a href="/pricing/" hreflang="en">← All plans</a></nav>
       <p class="badge early"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>One-off report · Early access: not on sale yet</p>
       <h1>Prove one model’s quality to your client, without a subscription.</h1>
-      <p class="lead">You delivered an IFC and the client asks whether it is any good. The one-off report answers with evidence: every rule checked, what fails, where, and how to fix it, on a link the client can open.</p>
+      <p class="lead">Send one model with proof that it passes: the fixed IFC, a report with every check, and a link your client can verify. Once, no subscription.</p>
       <p class="d-price">€19 per model · 5 models for €69 · no subscription</p>
       <div class="d-ctas"><a class="btn btn-main" href="/pricing/?plan=report#notify" hreflang="en">Tell me when One-off report opens</a><a class="btn btn-quiet" href="/" hreflang="en">Try the free viewer now</a></div>
       <figure class="frame hero-frame"><picture><source srcset="/screens/plans/wukang-health.webp" type="image/webp" /><img src="/screens/plans/wukang-health.jpg" width="2160" height="1350" alt="Real capture of the app, Wukang Mansion IFC (14.7 MB)" fetchpriority="high" decoding="async" /></picture><figcaption>Real capture of the app, Wukang Mansion IFC (14.7 MB)</figcaption></figure>
@@ -337,8 +340,8 @@ h3{font-size:var(--t-l)}
       <section class="feat" aria-labelledby="f-2">
         <div class="feat-text">
           <p class="num">03</p>
-          <h2 id="f-2">Checked on our servers, kept 12 months</h2>
-          <p class="body">The model is checked once on our EU servers and the report stays online for 12 months with the file fingerprint, so anyone can confirm it is the same file.</p>
+          <h2 id="f-2">Checked in your browser, kept 12 months</h2>
+          <p class="body">The model is checked in your browser. The report and the link stay online for 12 months with the file fingerprint, so anyone can confirm it is the same file. The original IFC is never stored.</p>
           <dl class="pair">
             <div><dt>What it removes</dt><dd>A check that only exists on your screen, which nobody else can verify later.</dd></div>
             <div class="gain"><dt>What you get back</dt><dd>When a dispute comes up months later, the report is still there.</dd></div>
@@ -358,7 +361,7 @@ h3{font-size:var(--t-l)}
 
     <section class="sec wrap" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
-      <div class="faq"><details><summary>Is the free check not enough?</summary><p>The free Health Score runs in your browser and shows the same rules. The paid report adds a check on our servers and a link that stays online, which is what a client or a contract needs as evidence.</p></details><details><summary>Where is my model stored?</summary><p>On servers in the EU, only to run the check and keep the report. You can delete it at any time.</p></details><details><summary>Can I buy several?</summary><p>Yes: five reports cost €69, to use over any models you deliver.</p></details><details><summary>When can I buy it?</summary><p>Payments are not open yet. Leave your email and you hear first, with the founding terms.</p></details></div>
+      <div class="faq"><details><summary>Is the free check not enough?</summary><p>The free Health Score runs in your browser and shows the same rules. The paid report adds the fixed file and a link that stays online for 12 months, which is what a client or a contract needs as evidence.</p></details><details><summary>Where is my model stored?</summary><p>Nowhere: the original IFC is never stored. Only the report, the fixed file and the link are kept, in the EU, for 12 months. You can delete them at any time.</p></details><details><summary>Can I buy several?</summary><p>Yes: five reports cost €69, to use over any models you deliver.</p></details><details><summary>When can I buy it?</summary><p>Payments are not open yet. Leave your email and you hear first, with the founding terms.</p></details></div>
     </section>
 
     <section class="sec wrap">

@@ -1,0 +1,73 @@
+// D-437 (T-438/T-439): /pricing ×10 promises only what ships in January 2027.
+import { describe, expect, it } from 'vitest'
+import { PRICING_LANGS, type PricingLang } from '../../src/lib/pricing/pricing-paths'
+import { PRICES } from '../../src/lib/pricing/plans'
+import { COPY } from './pricing/pricing-i18n'
+import { PAGE_COPY } from './pricing/pricing-page-copy'
+import { STORY } from './pricing/pricing-story-copy'
+import { DETAIL_COPY } from './pricing/plan-detail-copy'
+
+const COMING: Record<PricingLang, string> = {
+  en: 'coming', es: 'próximamente', de: 'demnächst', fr: 'bientôt', pt: 'em breve',
+  it: 'in arrivo', ca: 'aviat', zh: '即将推出', ja: '近日公開', th: 'เร็ว ๆ นี้',
+}
+const SERVER: Record<PricingLang, RegExp> = {
+  en: /server/i, es: /servidor/i, de: /server/i, fr: /serveur/i, pt: /servidor/i,
+  it: /server/i, ca: /servidor/i, zh: /服务器/, ja: /サーバ/, th: /เซิร์ฟเวอร์/,
+}
+const YEARLY: Record<PricingLang, RegExp> = {
+  en: /yearly/i, es: /anual/i, de: /jährlich/i, fr: /annuel/i, pt: /anual/i,
+  it: /annual/i, ca: /anual/i, zh: /年付/, ja: /年払い/, th: /รายปี/,
+}
+const FIRST_YEAR: Record<PricingLang, RegExp> = {
+  en: /first year/i, es: /primer año/i, de: /ersten Jahr/i, fr: /première année/i, pt: /primeiro ano/i,
+  it: /primo anno/i, ca: /primer any/i, zh: /第一年/, ja: /初年度/, th: /ปีแรก/,
+}
+
+const strings = (o: unknown): string[] =>
+  typeof o === 'string' ? [o] : Array.isArray(o) ? o.flatMap(strings) : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []
+const vars: Record<string, number> = {
+  n: PRICES.founder.discountPct, t: PRICES.founder.customers, d: PRICES.founder.discountPct,
+  f: PRICES.founder.customers, k: PRICES.report.keptMonths,
+}
+const fill = (s: string) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
+
+describe('founder rule (D-437)', () => {
+  it('is 30% off the first year, yearly only, 50 places, closing 2027-01-31', () => {
+    expect(PRICES.founder).toMatchObject({ discountPct: 30, customers: 50, months: 12, yearlyOnly: true, closesOn: '2027-01-31' })
+  })
+})
+
+describe.each(PRICING_LANGS)('pricing copy (%s)', (lang) => {
+  const all = [COPY[lang], PAGE_COPY[lang], STORY[lang], DETAIL_COPY[lang]].flatMap(strings).map(fill)
+
+  it('never offers 1 GB or 20 GB without the coming mark', () => {
+    const bad = all.filter((s) => /(^|[^\d.,])(1|20)\s?(GB|Go)\b/.test(s) && !s.includes(COMING[lang]))
+    expect(bad).toEqual([])
+  })
+
+  it('says the one-off report runs without our servers and keeps no original IFC', () => {
+    const report = [COPY[lang].pick.why.report, COPY[lang].more.report, ...PAGE_COPY[lang].reportInc, ...strings(DETAIL_COPY[lang].plans.report)]
+    expect(report.filter((s) => SERVER[lang].test(s))).toEqual([])
+  })
+
+  it('states the founder offer: 30%, first year, yearly, 50 places', () => {
+    const founder = [COPY[lang].price.founder, STORY[lang].faq[2].a, STORY[lang].closeNote, DETAIL_COPY[lang].plans.project.faq[3].a].map(fill)
+    for (const s of founder) {
+      expect(s).toContain('30')
+      expect(s).toContain('50')
+      expect(s).toMatch(YEARLY[lang])
+      expect(s).toMatch(FIRST_YEAR[lang])
+      expect(s).not.toMatch(/lifetime|de por vida|à vie|vitalício|a vita|per sempre|终身|永久|ตลอดชีพ|lebenslang/i)
+    }
+  })
+
+})
+
+describe('guided pilot (D-437)', () => {
+  it('sells Project, Organization and API as a guided pilot with a call, not self-service', () => {
+    const c = COPY.en
+    for (const s of [c.pick.why.project, c.pick.why.organization, c.pick.why.api, c.more.api]) expect(s).toContain('Guided pilot, with a call')
+    expect(c.cta.talk).toBe('Ask for a guided pilot')
+  })
+})

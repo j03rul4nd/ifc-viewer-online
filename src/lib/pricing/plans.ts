@@ -20,7 +20,8 @@ export const PRICES = {
   organization: { fromMonthly: 490 },
   api: { monthly: 99, includedChecks: 1000, perCheck: 0.05 },
   enterprise: { fromYearly: 12000 },
-  founder: { discountPct: 30, customers: 10, months: 12 },
+  // D-437: 30% off the first year, yearly billing only, Pro and Project, 50 real places, closes 2027-01-31.
+  founder: { discountPct: 30, customers: 50, months: 12, yearlyOnly: true, closesOn: '2027-01-31' },
 } as const
 
 export type PricedPlan = keyof typeof PRICES
@@ -96,7 +97,7 @@ const ANY_TOKEN_RE = /\{\{\s*(price|n|plan)\.[^}]*\}\}/g
 
 function lookup(kind: string, plan: string, field: string | undefined, lang: string): string | null {
   if (kind === 'plan') return (PLAN_IDS as readonly string[]).includes(plan) && !field ? planName(plan as PublicPlanId, lang) : null
-  const group = (PRICES as Record<string, Record<string, number>>)[plan]
+  const group = (PRICES as unknown as Record<string, Record<string, unknown>>)[plan]
   const v = field ? group?.[field] : undefined
   if (typeof v !== 'number') return null
   return kind === 'price' ? formatEur(v, lang) : formatNumber(v, lang)
