@@ -2,6 +2,7 @@
 // Viewpoints are built in SCENE axes (Y up); exportBcfZip converts them to the
 // IFC axes and real coordinates a .bcfv is written in.
 
+import { canUseBrandLogo, isSafeLogoDataUrl } from '../brand/brand-logo'
 import type { BcfTopic, BcfViewpoint } from '../../types'
 import { groupClashes, statusCounts, type ClashRecord, type ClashResult, type ClashStatus } from './model'
 import { clashText, type ClashTextKey } from './i18n'
@@ -100,6 +101,8 @@ export function coordinationReportHtml(opts: {
   shots?: Record<string, string>
   trend?: TrendPoint[]
   suppressed?: number
+  /** Optional client logo (PNG/JPEG data URL). Anything else is ignored. */
+  brandLogo?: string | null
 }): string {
   const { lang, project, results, records, testName } = opts
   const t = (k: ClashTextKey) => clashText(lang, k)
@@ -131,6 +134,10 @@ export function coordinationReportHtml(opts: {
   <h2>${esc(t('reportTopCost'))}</h2>
   <p class="meta">${esc(t('costHint'))} ${esc(clashText(lang, 'costTotal', { eur: eur(open.reduce((a, r) => a + estimateCost(r), 0)) }))}</p>
   ${top.map((r, i) => `<div class="card">${shots[r.key] ? `<img src="${shots[r.key]}" alt="">` : ''}<div><b>${i + 1}. ${esc(clashTitle(r))}</b><br>${esc(testName(r.test))} · ${esc(r.a.storey || r.b.storey || '—')} · ${esc(records[r.key]?.assignee || t('unassigned'))}<br><span class="pill">≈ ${eur(estimateCost(r))} € (${esc(t('estimate'))})</span></div></div>`).join('')}` : ''
+  const logoHtml = canUseBrandLogo() && isSafeLogoDataUrl(opts.brandLogo)
+    ? `<img src="${opts.brandLogo}" alt="logo" style="display:block;max-height:48px;max-width:240px;margin:0 0 12px">
+  `
+    : ''
   const statusLine = (['new', 'active', 'approved'] as const).map((s) => `<span class="pill">${esc(t(`status_${s}`))}: ${counts[s]}</span>`).join(' ')
   return `<!doctype html>
 <html lang="${esc(lang.slice(0, 2))}"><head><meta charset="utf-8"><title>${esc(t('reportTitle'))} · ${esc(project)}</title>
@@ -144,7 +151,7 @@ export function coordinationReportHtml(opts: {
   .card img{width:220px;height:auto;border-radius:4px;flex:none}
   @media print{body{margin:12mm} h2{break-after:avoid}}
 </style></head><body>
-  <h1>${esc(t('reportTitle'))}</h1>
+  ${logoHtml}<h1>${esc(t('reportTitle'))}</h1>
   <div class="meta">${esc(project)} · ${esc(t('generated'))} ${esc(now.toISOString().slice(0, 16).replace('T', ' '))}</div>
   <div>${esc(t('total'))}: <b>${results.length}</b> · ${statusLine} <span class="pill">${esc(t('status_resolved'))}: ${resolved}</span>${opts.suppressed ? ` <span class="pill">${esc(clashText(lang, 'suppressed', { n: opts.suppressed }))}</span>` : ''}</div>
   ${trendBlock}

@@ -33,6 +33,8 @@ import { trendPoint, trendPolyline } from '../../lib/clash/trend'
 import { clashShot, pairBox, sectionBoxCuts } from '../../lib/clash/frame'
 import { applyIgnore, DEFAULT_IGNORE, DUPLICATE_TEST, FREE_PREVIEW_ISSUES, shortId, type IgnoreOptions } from '../../lib/clash/quality'
 import ClashGate from './ClashGate'
+import BrandLogoField from '../BrandLogoField'
+import { loadBrandLogo } from '../../lib/brand/brand-logo'
 import { cloudSync, isClashCloudEnabled, localSync, projectKey } from '../../lib/clash/sync'
 import { getPaidToken, paidApi, paidApiBase } from '../../lib/cloud/paid-client'
 import { usePaidDataSource } from '../../hooks/usePaidQuery'
@@ -138,6 +140,7 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
     void useClashStore.getState().connectSync(cloud, pKey)
   }, [team, getToken, pKey, paidSource])
 
+  const [brandLogo, setBrandLogo] = useState<string | null>(() => loadBrandLogo())
   const [panel, setPanel] = useState<'none' | 'matrix' | 'rules'>('none')
   const [progress, setProgress] = useState<RunProgress | null>(null)
   const [shotProgress, setShotProgress] = useState<{ done: number; total: number } | null>(null)
@@ -256,7 +259,7 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
       setShotProgress(null)
     }
     trackClashExported({ format: 'report' })
-    const html = coordinationReportHtml({ lang, project: models.map((m) => m.fileName).join(', '), results: shown, records, testName, shots, trend, suppressed })
+    const html = coordinationReportHtml({ lang, project: models.map((m) => m.fileName).join(', '), results: shown, records, testName, shots, trend, suppressed, brandLogo })
     const w = window.open('', '_blank')
     if (!w) {
       // Pop-up blocked (we are no longer inside the click): hand over the file.
@@ -299,6 +302,7 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
               {results.length > 0 && <button type="button" className={btn} onClick={() => exportBcf('3.0')} title={t('exportBcfHint')}>{t('exportBcf3')}</button>}
               {results.length > 0 && <button type="button" className={btn} onClick={exportCsv} data-testid="clash-csv">{t('exportCsv')}</button>}
               {results.length > 0 && <button type="button" className={btn} onClick={() => void openReport(true)} data-testid="clash-report">{t('exportReport')}</button>}
+              {results.length > 0 && <div className="basis-full"><BrandLogoField logo={brandLogo} onChange={setBrandLogo} /></div>}
             </>
           )}
         </div>
