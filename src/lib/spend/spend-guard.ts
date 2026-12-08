@@ -17,6 +17,8 @@ export const MAIL_DAILY_MAX = 50
 export const MAIL_MONTHLY_MAX = 2_500
 /** KV free: 1,000 writes/day. A guarded write costs ~2-3 KV writes (record + counter). */
 export const WRITE_DAILY_MAX = 300
+/** Score benchmark: store one post in N, weighted by N (~250 validations/day → ~25 writes). */
+export const BENCH_SAMPLE = 10
 
 /** Parse an env cap, fall back to `def`, never exceed `max`, never below 0. */
 export function clampCap(raw: unknown, def: number, max: number): number {
@@ -99,6 +101,9 @@ export async function gateWrite(
   if (!feature || method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return { ok: true }
   if (feature === 'UNSUBSCRIBE') return { ok: true }
   if (killed(env, feature)) return { ok: false, reason: 'paused' }
+  // The score benchmark is sampled in its handler (1 write per BENCH_SAMPLE posts),
+  // so it never eats the shared budget that sign-ups and leads depend on.
+  if (feature === 'BENCH') return { ok: true }
   // No KV bound → handlers store nothing (they answer 503 / no-op themselves).
   if (!kv) return { ok: true }
   const cap = clampCap(env.WORKER_WRITE_DAILY_CAP, WRITE_DAILY_MAX, WRITE_DAILY_MAX)
