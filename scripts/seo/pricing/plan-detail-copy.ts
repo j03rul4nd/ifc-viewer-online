@@ -202,7 +202,7 @@ const en: DetailCopy = {
         { q: 'What counts as an active project?', a: 'A project that received or checked a delivery in the month. Closed projects stay readable and are not billed.' },
         { q: 'Do subcontractors need an account?', a: 'They need the delivery link and an email. They never pay and do not count as seats.' },
         { q: 'Can I use my own IDS?', a: 'Yes. Import any IDS 1.0 file or write the requirements in the editor; the free viewer already checks IDS in your browser.' },
-        { q: 'Is there a launch offer?', a: 'The first {f} customers on Project or Organization get {d}% off for {m} months in exchange for a published case study.' },
+        { q: 'Is there a launch offer?', a: 'Founding customers get {d}% off the first year when sales open in January 2027. After that, the normal price applies.' },
         { q: 'When can I buy it?', a: 'Payments are not open yet. Leave your email and you hear first, with the founding terms.' },
       ],
     },
