@@ -1,0 +1,57 @@
+{
+  "sendReport": "Envia l'informe al meu equip",
+  "sendFix": "Envia l'IFC corregit al meu equip",
+  "sending": "Enviant…",
+  "result": {
+    "sent": "Enviat. El teu equip rep un enllaç per correu.",
+    "signIn": "Inicia la sessió per enviar-ho al teu equip.",
+    "paused": "L'enviament està en pausa. Apunta't a la llista d'espera i t'escriurem.",
+    "capacity": "Ara mateix som al límit de capacitat. Apunta't a la llista d'espera.",
+    "upgrade": "Ja has fet servir l'enviament gratuït. Apunta't a la llista d'espera per a més.",
+    "rate": "Massa enviaments seguits. Torna-ho a provar d'aquí a un minut.",
+    "upload": "La pujada ha fallat. Torna-ho a provar.",
+    "network": "No s'ha pogut connectar amb el servidor. Torna-ho a provar.",
+    "failed": "No s'ha pogut enviar aquest fitxer."
+  },
+  "panel": {
+    "copy": "Copia l'enllaç",
+    "copied": "Copiat",
+    "open": "Obre",
+    "mine": "Els meus lliurables",
+    "signIn": "Inicia la sessió",
+    "retry": "Torna-ho a provar",
+    "close": "Tanca",
+    "expires": "Enllaç vàlid fins al {{date}}"
+  },
+  "quota": {
+    "left": "Et queden {{left}} de {{limit}} enviaments",
+    "none": "No et queden enviaments",
+    "paused": "L'enviament està en pausa"
+  },
+  "list": {
+    "title": "Els meus lliurables",
+    "body": "Informes i fitxers corregits que has enviat al teu equip. Els enllaços caduquen sols.",
+    "empty": "Encara no has enviat res. Envia un informe de revisió o un IFC corregit des del visor.",
+    "loading": "Carregant…",
+    "error": "No s'han pogut carregar els teus lliurables.",
+    "signIn": "Inicia la sessió per veure el que has enviat.",
+    "sent": "Enviat {{date}}",
+    "expires": "Caduca {{date}}",
+    "opens": "Obert {{count}} vegades",
+    "revoke": "Revoca",
+    "revokeConfirm": "Vols revocar aquest enllaç? Ningú no el podrà tornar a obrir.",
+    "revoked": "Enllaç revocat"
+  },
+  "kind": {
+    "compare": "Informe de revisió",
+    "fix": "IFC corregit",
+    "frag": "Model gran",
+    "other": "Lliurable"
+  },
+  "status": {
+    "revoked": "Revocat",
+    "failed": "Ha fallat",
+    "pending": "Processant",
+    "expired": "Caducat"
+  }
+}

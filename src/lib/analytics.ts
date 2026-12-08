@@ -1075,7 +1075,7 @@ export function trackDashboardCta(props: {
 }
 
 /** Where a signed-in user tapped "Reserve Pro" while billing is off. No email, no ids (INV-5). */
-export type ProReserveSurface = 'account' | 'dashboard' | 'welcome'
+export type ProReserveSurface = 'account' | 'dashboard' | 'welcome' | 'honey'
 
 export function trackProReserveClicked(props: { surface: ProReserveSurface }): void {
   track('pro_reserve_clicked', props)

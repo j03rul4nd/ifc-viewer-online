@@ -116,6 +116,110 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
   }
 }
 
+// ---- account calls (quota, my deliverables, revoke) ------------------------
+
+export interface TasteQuota { used: number; limit: number; remaining: number }
+export interface JobQuota {
+  plan: string
+  trial: { until: number | null; active: boolean; used: number; limit: number; days: number }
+  taste: { compare: TasteQuota; fix: TasteQuota; frag: TasteQuota }
+  retentionDays: number | null
+  killed: { all: boolean; compare: boolean; fix: boolean; frag: boolean }
+}
+export interface JobSummary {
+  id: string; kind: string; status: string; tier: string | null
+  createdAt: number; expiresAt: number | null; shareId: string | null; shareUrl: string | null
+  opens: number | null; errorKind: string | null
+  files: { role: string; name: string; bytes: number }[]
+}
+export type ApiResult<T> = { ok: true; value: T } | { ok: false; reason: JobFailReason; action: JobAction }
+
+export interface CallOptions {
+  baseUrl?: string | null
+  getToken: (() => Promise<string | null>) | null
+  fetchImpl?: typeof fetch
+}
+
+async function authed(path: string, method: string, opts: CallOptions): Promise<ApiResult<Record<string, unknown>>> {
+  const base = opts.baseUrl === undefined ? jobsBaseUrl() : opts.baseUrl
+  if (!base) return { ok: false, reason: 'disabled', action: 'none' }
+  const token = opts.getToken ? await opts.getToken().catch(() => null) : null
+  if (!token) return { ok: false, reason: 'sign_in', action: 'sign_in' }
+  try {
+    const res = await (opts.fetchImpl ?? fetch)(`${base}${path}`, { method, headers: { Authorization: `Bearer ${token}` } })
+    const body = await readJson(res)
+    if (!res.ok) { const e = mapError(res.status, body) as Extract<JobResult, { ok: false }>; return { ok: false, reason: e.reason, action: e.action } }
+    return { ok: true, value: body }
+  } catch {
+    return { ok: false, reason: 'network', action: 'retry' }
+  }
+}
+
+const n = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : d)
+const nn = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {})
+const taste = (v: unknown): TasteQuota => { const o = obj(v); return { used: n(o.used), limit: n(o.limit), remaining: n(o.remaining) } }
+
+export async function getQuota(opts: CallOptions): Promise<ApiResult<JobQuota>> {
+  const r = await authed('/v1/quota', 'GET', opts)
+  if (!r.ok) return r
+  const b = r.value, tr = obj(b.trial), ta = obj(b.taste), k = obj(b.killed)
+  return { ok: true, value: {
+    plan: typeof b.plan === 'string' ? b.plan : 'free',
+    trial: { until: nn(tr.until), active: tr.active === true, used: n(tr.used), limit: n(tr.limit), days: n(tr.days) },
+    taste: { compare: taste(ta.compare), fix: taste(ta.fix), frag: taste(ta.frag) },
+    retentionDays: nn(b.retentionDays),
+    killed: { all: k.all === true, compare: k.compare === true, fix: k.fix === true, frag: k.frag === true },
+  } }
+}
+
+export async function listJobs(opts: CallOptions): Promise<ApiResult<JobSummary[]>> {
+  const r = await authed('/v1/jobs', 'GET', opts)
+  if (!r.ok) return r
+  const base = (opts.baseUrl === undefined ? jobsBaseUrl() : opts.baseUrl) ?? ''
+  const rows = Array.isArray(r.value.jobs) ? r.value.jobs : []
+  return { ok: true, value: rows.map((x) => {
+    const j = obj(x)
+    const shareId = typeof j.shareId === 'string' ? j.shareId : null
+    return {
+      id: String(j.id ?? ''), kind: String(j.kind ?? ''), status: String(j.status ?? ''),
+      tier: typeof j.tier === 'string' ? j.tier : null,
+      createdAt: n(j.createdAt), expiresAt: nn(j.expiresAt), shareId,
+      shareUrl: shareId ? `${base}/s/${shareId}` : null,
+      opens: nn(j.opens), errorKind: typeof j.errorKind === 'string' ? j.errorKind : null,
+      files: (Array.isArray(j.files) ? j.files : []).map((f) => { const o = obj(f); return { role: String(o.role ?? ''), name: String(o.name ?? ''), bytes: n(o.bytes) } }),
+    }
+  }) }
+}
+
+export async function revokeJob(id: string, opts: CallOptions): Promise<ApiResult<true>> {
+  const r = await authed(`/v1/jobs/${encodeURIComponent(id)}`, 'DELETE', opts)
+  return r.ok ? { ok: true, value: true } : r
+}
+
+/** Sends left for a kind: trial counter while a trial runs, else the free taste. Null = unlimited/unknown (paid plans). */
+export function sendsLeft(q: JobQuota, kind: JobKind): { left: number; limit: number } | null {
+  if ((q.killed.all) || (kind === 'honey_compare' ? q.killed.compare : q.killed.fix)) return { left: 0, limit: 0 }
+  if (q.plan === 'trial' || q.trial.active) return { left: Math.max(q.trial.limit - q.trial.used, 0), limit: q.trial.limit }
+  if (q.plan === 'free') { const t = kind === 'honey_compare' ? q.taste.compare : q.taste.fix; return { left: t.remaining, limit: t.limit } }
+  return null
+}
+
+/** i18n key (namespace `honey-jobs`) for a send result. */
+export function jobResultKey(r: JobResult): string {
+  if (r.ok) return 'result.sent'
+  switch (r.reason) {
+    case 'sign_in': return 'result.signIn'
+    case 'paused': return 'result.paused'
+    case 'capacity': return 'result.capacity'
+    case 'upgrade': return 'result.upgrade'
+    case 'rate': return 'result.rate'
+    case 'upload_failed': case 'upload_mismatch': return 'result.upload'
+    case 'network': return 'result.network'
+    default: return 'result.failed'
+  }
+}
+
 /** One-line English text for a result (i18n ×10 is T-412). */
 export function jobResultText(r: JobResult): string {
   if (r.ok) return 'Sent. Your team gets a link by email.'

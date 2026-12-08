@@ -38,6 +38,7 @@ import { toast } from '../../stores/toastStore'
 import { pageState, type DashboardState } from './dashboard-state'
 import { isBillingEnabled, isBillingOffCode, handleBillingOffCheckout } from '../../lib/cloud/pro-reserve'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from '../account/ProReserve'
+import MyDeliverables from '../honey/MyDeliverables'
 
 interface DashboardViewProps {
   onNavigateHome: () => void
@@ -355,10 +356,10 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
 
   const overview = (() => {
     switch (state) {
-      case 'free_empty': return <>{welcomeBlock}{startBlock}{planBlock}{feedbackLine}</>
-      case 'free_active': return <>{welcomeBlock}{continueBlock}{planBlock}{feedbackLine}</>
-      case 'past_due': return <>{continueBlock || startBlock}{feedbackLine}</>
-      default: return <>{welcomeBlock}{continueBlock || startBlock}{teamUpsell}{feedbackLine}</>
+      case 'free_empty': return <>{welcomeBlock}{startBlock}<MyDeliverables />{planBlock}{feedbackLine}</>
+      case 'free_active': return <>{welcomeBlock}{continueBlock}<MyDeliverables />{planBlock}{feedbackLine}</>
+      case 'past_due': return <>{continueBlock || startBlock}<MyDeliverables />{feedbackLine}</>
+      default: return <>{welcomeBlock}{continueBlock || startBlock}<MyDeliverables />{teamUpsell}{feedbackLine}</>
     }
   })()
 

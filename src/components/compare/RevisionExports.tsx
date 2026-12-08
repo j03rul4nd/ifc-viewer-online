@@ -12,7 +12,8 @@ import { downloadBlob, stamp } from './ui'
 import { useRevisionStore } from './revisionStore'
 import { useRevisionText } from './useRevisionText'
 import { trackRcExport } from '../../lib/analytics'
-import { jobsEnabled, sendJob, jobResultText } from '../../lib/honey/jobs-client'
+import { jobsEnabled, sendJob, type JobResult } from '../../lib/honey/jobs-client'
+import { JobResultPanel, SendQuota } from '../honey/JobResultPanel'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
 type Kind = 'pdf' | 'xlsx' | 'bcf' | 'send'
@@ -28,11 +29,15 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
   const { t: tc, i18n } = useTranslation('compare')
   const [busy, setBusy] = useState<Kind | null>(null)
   const [progress, setProgress] = useState('')
+  const [sent, setSent] = useState<JobResult | null>(null)
+  const [quotaKey, setQuotaKey] = useState(0)
+  const { t: tj } = useTranslation('honey-jobs')
 
   const run = async (kind: Kind): Promise<void> => {
     const s = useRevisionStore.getState()
     if (!s.diff || busy) return
     setBusy(kind)
+    if (kind === 'send') setSent(null)
     if (kind !== 'send') trackRcExport({ format: kind })
     try {
       const [rr, cc, bcf] = await Promise.all([
@@ -84,8 +89,7 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
         ], { locale: i18n.language, summary: { changes: diff.changes.length } }, {
           getToken: useCloudAccountStore.getState().getToken, deliverable: 'revision_report',
         })
-        const { toast } = await import('../../stores/toastStore')
-        toast(jobResultText(r), r.ok ? 'success' : 'error')
+        setSent(r); setQuotaKey((k) => k + 1)
       }
     } catch (err) {
       const { toast } = await import('../../stores/toastStore')
@@ -96,6 +100,7 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
   }
 
   return (
+    <div className="flex flex-col items-end">
     <div className="flex items-center gap-1" data-testid="rc-export-slot" data-tour="rc-exports">
       {(['pdf', 'xlsx', 'bcf'] as const).map((k) => (
         <button
@@ -112,10 +117,17 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
           type="button" onClick={() => void run('send')} disabled={!!busy || !rows.length} data-testid="rc-export-send"
           className="h-8 px-2.5 rounded-md border border-[var(--accent)] text-[11px] text-[var(--accent)] hover:brightness-110 disabled:opacity-50"
         >
-          {busy === 'send' ? '…' : 'Send report to my team'}
+          {busy === 'send' ? tj('sending') : tj('sendReport')}
         </button>
       )}
+      {jobsEnabled() && <SendQuota kind="honey_compare" refreshKey={quotaKey} />}
       {busy && <span className="text-[10.5px] text-[var(--text-faint)] tabular-nums whitespace-nowrap">{progress}</span>}
+    </div>
+    {sent && (
+      <div className="w-full max-w-[360px]">
+        <JobResultPanel result={sent} kind="honey_compare" onRetry={() => { setSent(null); void run('send') }} onClose={() => setSent(null)} />
+      </div>
+    )}
     </div>
   )
 }

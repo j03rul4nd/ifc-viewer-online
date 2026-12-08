@@ -29,6 +29,7 @@ import type enLoading from '../locales/en/loading.json';
 import type enCompare from '../locales/en/compare.json';
 import type enHoneyCompare from '../locales/en/honey-compare.json';
 import type enHoneySend from '../locales/en/honey-send.json';
+import type enHoneyJobs from '../locales/en/honey-jobs.json';
 import type enSite from '../locales/en/site.json';
 
 declare module 'i18next' {
@@ -66,6 +67,7 @@ declare module 'i18next' {
       compare: typeof enCompare;
       'honey-compare': typeof enHoneyCompare;
       'honey-send': typeof enHoneySend;
+      'honey-jobs': typeof enHoneyJobs;
       site: typeof enSite;
     };
   }

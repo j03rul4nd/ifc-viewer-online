@@ -1,0 +1,57 @@
+{
+  "sendReport": "Invia il report al mio team",
+  "sendFix": "Invia l'IFC corretto al mio team",
+  "sending": "Invio…",
+  "result": {
+    "sent": "Inviato. Il tuo team riceve un link via email.",
+    "signIn": "Accedi per inviarlo al tuo team.",
+    "paused": "L'invio è in pausa. Iscriviti alla lista d'attesa e ti scriveremo.",
+    "capacity": "Al momento siamo al limite di capacità. Iscriviti alla lista d'attesa.",
+    "upgrade": "Hai usato il tuo invio gratuito. Iscriviti alla lista d'attesa per averne altri.",
+    "rate": "Troppi invii di fila. Riprova tra un minuto.",
+    "upload": "Caricamento non riuscito. Riprova.",
+    "network": "Impossibile raggiungere il server. Riprova.",
+    "failed": "Impossibile inviare questo file."
+  },
+  "panel": {
+    "copy": "Copia link",
+    "copied": "Copiato",
+    "open": "Apri",
+    "mine": "I miei deliverable",
+    "signIn": "Accedi",
+    "retry": "Riprova",
+    "close": "Chiudi",
+    "expires": "Link valido fino al {{date}}"
+  },
+  "quota": {
+    "left": "Ti restano {{left}} invii su {{limit}}",
+    "none": "Nessun invio rimasto",
+    "paused": "L'invio è in pausa"
+  },
+  "list": {
+    "title": "I miei deliverable",
+    "body": "Report e file corretti inviati al tuo team. I link scadono da soli.",
+    "empty": "Non hai ancora inviato nulla. Invia un report di revisione o un IFC corretto dal visualizzatore.",
+    "loading": "Caricamento…",
+    "error": "Impossibile caricare i tuoi deliverable.",
+    "signIn": "Accedi per vedere cosa hai inviato.",
+    "sent": "Inviato il {{date}}",
+    "expires": "Scade il {{date}}",
+    "opens": "Aperto {{count}} volte",
+    "revoke": "Revoca",
+    "revokeConfirm": "Revocare questo link? Nessuno potrà più aprirlo.",
+    "revoked": "Link revocato"
+  },
+  "kind": {
+    "compare": "Report di revisione",
+    "fix": "IFC corretto",
+    "frag": "Modello grande",
+    "other": "Deliverable"
+  },
+  "status": {
+    "revoked": "Revocato",
+    "failed": "Non riuscito",
+    "pending": "In elaborazione",
+    "expired": "Scaduto"
+  }
+}

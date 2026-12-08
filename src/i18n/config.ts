@@ -60,6 +60,7 @@ import enLoading     from '../locales/en/loading.json'
 import enCompare     from '../locales/en/compare.json'
 import enHoneyCompare from '../locales/en/honey-compare.json'
 import enHoneySend from '../locales/en/honey-send.json'
+import enHoneyJobs from '../locales/en/honey-jobs.json'
 import enSite        from '../locales/en/site.json'
 
 const EN_RESOURCES = {
@@ -94,6 +95,7 @@ const EN_RESOURCES = {
   compare:     enCompare,
   'honey-compare': enHoneyCompare,
   'honey-send': enHoneySend,
+  'honey-jobs': enHoneyJobs,
   site:        enSite,
 } as const
 

@@ -63,6 +63,8 @@ export interface HoneyEvents {
   account_created: { email_domain_type: EmailDomainType }
   edu_ref_landed: undefined
   edu_signed_in: undefined
+  honey_link_copied: { kind: string }
+  honey_revoked: { kind: string }
 }
 export type HoneyEventName = keyof HoneyEvents
 
