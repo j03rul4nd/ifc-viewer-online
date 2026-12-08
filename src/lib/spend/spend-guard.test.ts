@@ -100,3 +100,13 @@ describe('event budget', () => {
     expect(b.allow('c')).toBe(false)
   })
 })
+
+describe('bench never takes the shared write budget', () => {
+  it('POST /bench passes without consuming spend:writes', async () => {
+    const store = new Map<string, string>()
+    const kv = { get: async (k: string) => store.get(k) ?? null, put: async (k: string, v: string) => { store.set(k, v) } }
+    const { gateWrite } = await import('./spend-guard')
+    expect(await gateWrite({}, kv, '/bench', 'POST')).toEqual({ ok: true })
+    expect([...store.keys()].some((k) => k.startsWith('spend:writes'))).toBe(false)
+  })
+})

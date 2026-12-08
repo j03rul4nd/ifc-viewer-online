@@ -24,7 +24,7 @@
  * Free tier limits (2026): CF Workers 100,000 req/day · Resend 3,000 emails/month.
  */
 
-import { gateWrite, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
+import { BENCH_SAMPLE, gateWrite, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
 import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash, sendPreviewMail } from '../src/lib/leads/lead-mail.ts'
 
 const ALLOWED_ORIGINS = [
@@ -928,12 +928,15 @@ async function handleBenchPost(request, env, cors) {
     return jsonResponse({ ok: false, error: 'Invalid score' }, 422, cors ?? {})
   }
 
+  // Sampled: KV free tier allows 1,000 writes/day for the whole account.
+  if (Math.random() >= 1 / BENCH_SAMPLE) return jsonResponse({ ok: true, stored: false }, 200, cors ?? {})
+  const w = BENCH_SAMPLE
   const s = Math.round(score)
   const cur = (await readBench(env)) ?? emptyBench()
-  cur.n     += 1
-  cur.sum   += s
-  cur.sumSq += s * s
-  cur.hist[Math.min(9, Math.floor(s / 10))] += 1
+  cur.n     += w
+  cur.sum   += s * w
+  cur.sumSq += s * s * w
+  cur.hist[Math.min(9, Math.floor(s / 10))] += w
 
   try {
     await env.BENCH.put(BENCH_KEY, JSON.stringify(cur))
