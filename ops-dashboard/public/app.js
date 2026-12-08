@@ -28,6 +28,14 @@ function lines(series, labels, colors) {
     `<text x="${w - 80}" y="${h - 4}">${esc(labels[n - 1])}</text><text x="0" y="12">${Math.round(max)}</text></svg>`;
 }
 
+function sources(f) {
+  if (f.status !== 'ok') return '';
+  const r = f.founderRate;
+  const head = r ? `<div><b>Founder card → email:</b> ${r.emails} / ${r.seen} = ${(r.rate * 100).toFixed(1)} %</div>` : '<div class="muted">Founder card not seen yet</div>';
+  const rows = (f.emailsBySource || []).map((e) => `<li>${esc(e.source)}: ${e.count}</li>`).join('');
+  return head + (rows ? `<div class="muted">Emails by source (30 d)</div><ul>${rows}</ul>` : '');
+}
+
 function weekly(f) {
   if (f.status !== 'ok') return '';
   const wk = f.weekly || [], names = f.steps.map((s) => s.label);
@@ -68,7 +76,7 @@ function host(h, hist, at) {
 fetch('/api/state').then((r) => r.json()).then((s) => {
   $('meta').textContent = `last snapshot ${s.at}${s.fixtures ? ' · FIXTURES' : ''}`;
   $('funnel').innerHTML = funnel(s.funnel);
-  $('weekly').innerHTML = weekly(s.funnel);
+  $('weekly').innerHTML = sources(s.funnel) + weekly(s.funnel);
   $('spend').innerHTML = spend(s.spend);
   $('ready').innerHTML = ready(s.readiness);
   $('host').innerHTML = host(s.host, s.history, s.at);

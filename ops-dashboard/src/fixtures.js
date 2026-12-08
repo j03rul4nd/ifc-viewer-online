@@ -9,7 +9,7 @@ export function fixtureSnapshot(now = new Date('2026-12-08T12:00:00Z')) {
   return {
     at: now.toISOString(),
     sources: {
-      posthog: { status: 'ok', counts: [4200, 1310, 505, 420, 38], weekly, eventsThisMonth: 182000 },
+      posthog: { status: 'ok', counts: [4200, 1310, 505, 420, 38], weekly, eventsThisMonth: 182000, emailsBySource: [{ source: 'validation_founder', count: 21 }, { source: 'pricing', count: 9 }, { source: 'landing_footer', count: 8 }] },
       leads: { status: 'ok', leads: 41, waitlist: 27 },
       kv: { status: 'ok', kvWritesToday: 560, spendWritesToday: 260 },
       clerk: { status: 'ok', users: 133, mau: 61 },
