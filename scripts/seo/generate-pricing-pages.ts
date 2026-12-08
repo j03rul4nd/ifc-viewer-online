@@ -50,7 +50,7 @@ const fill = (s: string, v: Record<string, string | number>): string => s.replac
 
 /** Euros formatted the way the language writes them ("€19", "19 €", "19 €"). */
 export function eur(lang: PricingLang, n: number): string {
-  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n).replace(/\u00a0/g, '\u202f')
+  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' } as Intl.NumberFormatOptions).format(n).replace(/\u00a0/g, '\u202f')
 }
 
 // ── Pieces ────────────────────────────────────────────────────────────────────
@@ -237,7 +237,7 @@ function notify(lang: PricingLang): string {
 
 /** Numbers every story string may use, formatted for the language. */
 function storyVars(lang: PricingLang): Record<string, string> {
-  const n = new Intl.NumberFormat(lang)
+  const n = new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions)
   return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly) }
 }
 
