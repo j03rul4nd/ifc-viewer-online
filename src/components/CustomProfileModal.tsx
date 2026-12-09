@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next'
 import { useValidationStore } from '../stores/validationStore'
 import {
   RULE_METADATA,
+  OPTIONAL_RULE_METADATA,
+  getRuleMetadata,
   DEFAULT_RULES,
   getRuleLabel,
   getRuleDescription,
@@ -94,7 +96,7 @@ function RuleRow({
 }) {
   const { i18n } = useTranslation()
   const locale = i18n.language?.split('-')[0] ?? 'en'
-  const meta = RULE_METADATA[ruleId]
+  const meta = getRuleMetadata(ruleId)
   if (!meta) return null
 
   return (
@@ -208,7 +210,7 @@ function CategorySection({
 
       <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
         {ruleIds.map((ruleId) => {
-          const meta = RULE_METADATA[ruleId]
+          const meta = getRuleMetadata(ruleId)
           const sev = (localRules.severityOverrides?.[ruleId] ?? meta?.defaultSeverity ?? 'warning') as 'error' | 'warning' | 'info'
           return (
             <RuleRow
@@ -278,7 +280,7 @@ export default function CustomProfileModal({ open, onClose, editProfile }: Custo
 
   const setSeverity = (ruleId: string, sev: 'error' | 'warning' | 'info'): void => {
     setLocalRules((prev) => {
-      const meta = RULE_METADATA[ruleId]
+      const meta = getRuleMetadata(ruleId)
       const next = { ...(prev.severityOverrides ?? {}) }
       // Storing the rule's own default is a no-op → drop it to keep profiles clean.
       if (meta && sev === meta.defaultSeverity) delete next[ruleId]
@@ -325,7 +327,7 @@ export default function CustomProfileModal({ open, onClose, editProfile }: Custo
 
   const grouped = useMemo(() => {
     const map = new Map<ValidationCategoryType, string[]>()
-    for (const [ruleId, meta] of Object.entries(RULE_METADATA)) {
+    for (const [ruleId, meta] of Object.entries({ ...RULE_METADATA, ...OPTIONAL_RULE_METADATA })) {
       const cat = meta.category
       const arr = map.get(cat) ?? []
       arr.push(ruleId)

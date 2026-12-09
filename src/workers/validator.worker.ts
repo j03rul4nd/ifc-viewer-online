@@ -131,6 +131,7 @@ import {
 } from 'web-ifc'
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
 import { suggestStoreyForZ, type StoreyLevel } from '../lib/autofix/storey'
+import { rulePsetBooleanAsText, ruleEmptyPset } from './validator-optional-rules'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
@@ -3195,6 +3196,13 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
 
     if (rules.RULE_EMPTY_PROPERTY_VALUE)
       await runRule('RULE_EMPTY_PROPERTY_VALUE', () => ruleEmptyPropertyValue(api!, modelId, idx))
+
+    // Optional rules (off by default, outside DEFAULT_RULES)
+    if (rules.RULE_PSET_BOOLEAN_AS_TEXT)
+      await runRule('RULE_PSET_BOOLEAN_AS_TEXT', async () => rulePsetBooleanAsText(api!, modelId, (id) => getSpatialPath(id, idx)))
+
+    if (rules.RULE_EMPTY_PSET)
+      await runRule('RULE_EMPTY_PSET', async () => ruleEmptyPset(api!, modelId, (id) => getSpatialPath(id, idx)))
 
     if (rules.RULE_MISSING_MATERIAL)
       await runRule('RULE_MISSING_MATERIAL', () => ruleMissingMaterial(api!, modelId, idx))

@@ -252,6 +252,15 @@ export interface ValidationIssue {
    * storey's elevation range). Absent when no storey could be told apart.
    */
   suggestedContainerId?: number
+  /** RULE_PSET_BOOLEAN_AS_TEXT: the IfcPropertySingleValue line, its pset/property names, raw text and parsed boolean. */
+  propertyId?: number
+  psetName?: string
+  propName?: string
+  rawValue?: string
+  parsedBoolean?: boolean
+  /** RULE_EMPTY_PSET: the empty IfcPropertySet and the IfcRelDefinesByProperties lines that reference it. */
+  psetId?: number
+  relIds?: number[]
 }
 
 export interface ValidationResult {
@@ -438,6 +447,12 @@ export interface RulesConfig {
   RULE_COORDINATE_OFFSET?: boolean
   /** File size per physical element exceeds 500 KB — typically over-detailed geometry or embedded textures */
   RULE_FILE_SIZE_ANOMALY?: boolean
+
+  // ── Optional rules (OFF by default, NOT in DEFAULT_RULES — see OPTIONAL_RULE_METADATA)
+  /** Pset_*Common boolean property stored as text ("yes", "true", "1"…) */
+  RULE_PSET_BOOLEAN_AS_TEXT?: boolean
+  /** IfcPropertySet with no properties */
+  RULE_EMPTY_PSET?: boolean
 
   // ── Pro controls (Phase 3) ───────────────────────────────────────────────────
   /** Per-rule severity override, e.g. { RULE_MISSING_MATERIAL: 'error' }. Applied
@@ -1454,6 +1469,42 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
   },
 }
 
+// ── Optional rules ────────────────────────────────────────────────────────────
+// Off by default and deliberately kept OUT of DEFAULT_RULES and RULE_METADATA:
+// RULE_COUNT (and the signed `+rN` certificate version) count only the core
+// rules. Enable them per profile (custom profile editor) or via RulesConfig.
+
+export const OPTIONAL_RULE_METADATA: Record<string, RuleMetadata> = {
+  RULE_PSET_BOOLEAN_AS_TEXT: {
+    id: 'RULE_PSET_BOOLEAN_AS_TEXT', label: 'Boolean stored as text',
+    description: 'A Pset_*Common yes/no property holds text ("yes", "true", "1") instead of IfcBoolean',
+    category: 'quality', standard: 'IFC schema (Pset)', defaultSeverity: 'info', autoFixable: true,
+  },
+  RULE_EMPTY_PSET: {
+    id: 'RULE_EMPTY_PSET', label: 'Empty property set',
+    description: 'IfcPropertySet with no properties',
+    category: 'quality', standard: 'IFC schema', defaultSeverity: 'info', autoFixable: true,
+  },
+}
+
+export const OPTIONAL_RULE_IDS = Object.keys(OPTIONAL_RULE_METADATA)
+
+const OPTIONAL_RULE_TRANSLATIONS: Record<string, Record<string, { label: string; description: string }>> = {
+  en: {
+    RULE_PSET_BOOLEAN_AS_TEXT: { label: 'Boolean stored as text', description: 'A Pset_*Common yes/no property holds text ("yes", "true", "1") instead of IfcBoolean' },
+    RULE_EMPTY_PSET:           { label: 'Empty property set',     description: 'IfcPropertySet with no properties' },
+  },
+  es: {
+    RULE_PSET_BOOLEAN_AS_TEXT: { label: 'Booleano guardado como texto', description: 'Una propiedad sí/no de un Pset_*Common guarda texto ("yes", "true", "1") en vez de IfcBoolean' },
+    RULE_EMPTY_PSET:           { label: 'Property set vacío',           description: 'IfcPropertySet sin ninguna propiedad' },
+  },
+}
+
+/** Metadata for a core or optional rule. */
+export function getRuleMetadata(ruleId: string): RuleMetadata | undefined {
+  return RULE_METADATA[ruleId] ?? OPTIONAL_RULE_METADATA[ruleId]
+}
+
 /**
  * Returns the translated label for a rule ID.
  * Falls back to EN label, then RULE_METADATA base label, then the raw ruleId.
@@ -1463,6 +1514,8 @@ export function getRuleLabel(ruleId: string, locale = 'en'): string {
   return (
     RULE_TRANSLATIONS[lang]?.[ruleId]?.label ??
     RULE_TRANSLATIONS['en']?.[ruleId]?.label ??
+    OPTIONAL_RULE_TRANSLATIONS[lang]?.[ruleId]?.label ??
+    OPTIONAL_RULE_TRANSLATIONS['en']?.[ruleId]?.label ??
     RULE_METADATA[ruleId]?.label ??
     ruleId
   )
@@ -1477,6 +1530,8 @@ export function getRuleDescription(ruleId: string, locale = 'en'): string {
   return (
     RULE_TRANSLATIONS[lang]?.[ruleId]?.description ??
     RULE_TRANSLATIONS['en']?.[ruleId]?.description ??
+    OPTIONAL_RULE_TRANSLATIONS[lang]?.[ruleId]?.description ??
+    OPTIONAL_RULE_TRANSLATIONS['en']?.[ruleId]?.description ??
     RULE_METADATA[ruleId]?.description ??
     ruleId
   )
@@ -1506,6 +1561,12 @@ export type EditDiff =
   | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string
       /** How NominalValue is written. Absent = text (as before); 'IfcBoolean' takes newValue 'true'/'false'. */
       valueType?: 'IfcBoolean' }
+  /**
+   * Delete an (empty) IfcPropertySet `expressId`. Each IfcRelDefinesByProperties
+   * in `relIds` that defines only this pset is deleted too; one that also
+   * defines other psets (IFC4 set) just drops it from its definitions.
+   */
+  | { type: 'DELETE'; expressId: number; relIds: number[] }
   /**
    * Write georeferencing into `IfcSite` (RefLatitude / RefLongitude /
    * RefElevation), so a placement chosen in the app travels with the exported
