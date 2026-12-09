@@ -101,6 +101,21 @@ export function buildSetPropertyCommand(
   }
 }
 
+/** Delete an empty IfcPropertySet (and the rels that only define it). */
+export function buildDeletePsetCommand(
+  psetId: number,
+  relIds: number[],
+  modelId?: string,
+): EditorCommand {
+  return {
+    id:          crypto.randomUUID(),
+    timestamp:   Date.now(),
+    description: `Delete empty property set #${psetId}`,
+    diffs:       [{ type: 'DELETE', expressId: psetId, relIds: [...relIds] }],
+    modelId,
+  }
+}
+
 // ── Diff filtering ─────────────────────────────────────────────────────────────
 
 /**

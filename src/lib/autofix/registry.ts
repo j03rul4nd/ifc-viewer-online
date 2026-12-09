@@ -44,7 +44,40 @@ const orphanFixer: Fixer = {
   },
 }
 
+/** Boolean-as-text → rewrite the property's NominalValue as IfcBoolean. */
+const booleanTextFixer: Fixer = {
+  ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT',
+  safety: 'safe',
+  kind: 'auto',
+  plan: (issue) => {
+    if (issue.propertyId === undefined || issue.parsedBoolean === undefined) return []
+    return [{
+      type: 'SET_PROPERTY',
+      expressId: issue.expressId,
+      psetName: issue.psetName ?? '',
+      propName: issue.propName ?? '',
+      propExpressId: issue.propertyId,
+      oldValue: issue.rawValue ?? '',
+      newValue: issue.parsedBoolean ? 'true' : 'false',
+      valueType: 'IfcBoolean',
+    }]
+  },
+}
+
+/** Empty pset → delete it (and any rel that defined only it). */
+const emptyPsetFixer: Fixer = {
+  ruleId: 'RULE_EMPTY_PSET',
+  safety: 'safe',
+  kind: 'auto',
+  plan: (issue) => {
+    if (issue.psetId === undefined || !issue.relIds?.length) return []
+    return [{ type: 'DELETE', expressId: issue.psetId, relIds: [...issue.relIds] }]
+  },
+}
+
 const FIXERS: readonly Fixer[] = [
+  booleanTextFixer,
+  emptyPsetFixer,
   orphanFixer,
   guidFixer('RULE_DUPLICATE_GUID'),
   guidFixer('RULE_INVALID_GUID_FORMAT'),
@@ -85,7 +118,8 @@ export function selectAutoFixable(issues: readonly ValidationIssue[]): Validatio
   const out: ValidationIssue[] = []
   for (const i of issues) {
     if (!i.autoFixable || !isAutoFixable(i) || getFixer(i.ruleId)?.safety !== 'safe') continue
-    const key = `${i.modelId ?? ''}:${i.expressId}`
+    // One fix per element — except property-level fixes, keyed by their own line.
+    const key = `${i.modelId ?? ''}:${i.expressId}:${i.propertyId ?? ''}:${i.psetId ?? ''}`
     if (seen.has(key)) continue
     seen.add(key)
     out.push(i)
@@ -101,6 +135,8 @@ export function planFixes(issues: readonly ValidationIssue[], ctx: FixContext = 
 function describe(d: DiffCommand): string {
   if (d.type === 'FIX_GUID') return `Fix GUID of #${d.expressId}: regenerated`
   if (d.type === 'REPARENT') return `Contain #${d.expressId} in #${d.newParentExpressId}`
+  if (d.type === 'SET_PROPERTY') return `Set "${d.propName}" in ${d.psetName} to ${d.newValue}`
+  if (d.type === 'DELETE') return `Delete empty property set #${d.expressId}`
   if (d.type === 'RENAME') return `Rename ${d.field} of #${d.expressId}: "${d.oldValue}" → "${d.newValue}"`
   return `Fix #${d.expressId}`
 }

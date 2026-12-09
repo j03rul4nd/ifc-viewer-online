@@ -119,6 +119,32 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
     }
     writeLine(api, modelId, line, written)
 
+  } else if (diff.type === 'DELETE') {
+    // Detach the pset from each rel first: a rel that defines only this pset
+    // goes with it, one that also defines others (IFC4 set) keeps the rest.
+    // Read RAW: web-ifc's typed GetLine drops an IFC4 set of psets here.
+    for (const relId of diff.relIds) {
+      const raw = api.GetRawLineData(modelId, relId)
+      const def: AnyLine = raw?.arguments?.[5]
+      if (Array.isArray(def)) {
+        const rest = def.filter((r: AnyLine) => r?.value !== diff.expressId)
+        if (rest.length === def.length) continue
+        if (rest.length > 0) {
+          const args = [...raw.arguments]
+          args[5] = rest
+          api.WriteRawLineData(modelId, { ...raw, arguments: args })
+          written?.delete(relId)
+          continue
+        }
+      } else if (def?.value !== diff.expressId) {
+        continue
+      }
+      api.DeleteLine(modelId, relId)
+      written?.delete(relId)
+    }
+    api.DeleteLine(modelId, diff.expressId)
+    written?.delete(diff.expressId)
+
   } else if (diff.type === 'SET_GEOREF') {
     // Value shapes here are NOT interchangeable — web-ifc's serializer reads
     // `type` (and, for NumberHandle-derived measures, `name`) off each value,
