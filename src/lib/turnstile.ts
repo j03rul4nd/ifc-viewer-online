@@ -52,6 +52,9 @@ export async function getTurnstileToken(deps: TurnstileDeps = {}): Promise<strin
   const doc = deps.doc ?? (typeof document !== 'undefined' ? document : undefined)
   const win = deps.win ?? (typeof window !== 'undefined' ? (window as unknown as { turnstile?: TurnstileApi }) : undefined)
   if (!doc || !win) return null
+  // Cross-origin isolated pages (COEP, needed by the WASM viewer) block the
+  // Turnstile iframe, so the widget never answers there: skip it.
+  if ((win as unknown as { crossOriginIsolated?: boolean }).crossOriginIsolated) return null
   let api: TurnstileApi
   try { api = await loadScript(doc, win) } catch { return null }
 
