@@ -1,0 +1,76 @@
+import type { ValidationIssue } from '../../types'
+import { generateIfcGuid } from '../diffStore'
+import type { DiffCommand, FixContext, Fixer } from './types'
+
+const guidFixer = (ruleId: string): Fixer => ({
+  ruleId,
+  safety: 'safe',
+  kind: 'auto',
+  plan: (issue, ctx) => {
+    if (!issue.globalId) return []
+    const newGuid = (ctx.generateGuid ?? generateIfcGuid)()
+    return [{ type: 'FIX_GUID', expressId: issue.expressId, oldGuid: issue.globalId, newGuid }]
+  },
+})
+
+const nameFixer = (ruleId: string, field: 'Name' | 'LongName'): Fixer => ({
+  ruleId,
+  safety: 'manual',
+  kind: 'name-edit',
+  field,
+  plan: (issue, ctx) => {
+    const newValue = ctx.newValue?.trim()
+    if (!newValue) return []
+    const oldValue = issue.elementName === '(empty)' ? '' : issue.elementName
+    return [{ type: 'RENAME', expressId: issue.expressId, field, oldValue, newValue }]
+  },
+})
+
+const FIXERS: readonly Fixer[] = [
+  guidFixer('RULE_DUPLICATE_GUID'),
+  guidFixer('RULE_INVALID_GUID_FORMAT'),
+  nameFixer('RULE_EMPTY_NAME', 'Name'),
+  nameFixer('RULE_DUPLICATE_NAME', 'Name'),
+  nameFixer('RULE_NAMING_CONVENTION', 'Name'),
+  nameFixer('RULE_EMPTY_LONGNAME', 'LongName'),
+]
+
+const REGISTRY = new Map(FIXERS.map((f) => [f.ruleId, f]))
+
+export function getFixer(ruleId: string): Fixer | undefined {
+  return REGISTRY.get(ruleId)
+}
+
+/** True if the issue can be fixed with one click (no user input). */
+export function isAutoFixable(issue: ValidationIssue): boolean {
+  return getFixer(issue.ruleId)?.kind === 'auto' && !!issue.globalId
+}
+
+/** True if the rule lets the user type a new Name/LongName. */
+export function isNameEditable(ruleId: string): boolean {
+  return getFixer(ruleId)?.kind === 'name-edit'
+}
+
+/** Field a name-edit rule writes ('Name' by default, as before). */
+export function getEditField(ruleId: string): 'Name' | 'LongName' {
+  return getFixer(ruleId)?.field ?? 'Name'
+}
+
+/** Auto-fixable issues flagged by the validator, one per element (modelId + expressId). */
+export function selectAutoFixable(issues: readonly ValidationIssue[]): ValidationIssue[] {
+  const seen = new Set<string>()
+  const out: ValidationIssue[] = []
+  for (const i of issues) {
+    if (!i.autoFixable || !isAutoFixable(i)) continue
+    const key = `${i.modelId ?? ''}:${i.expressId}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(i)
+  }
+  return out
+}
+
+/** Batch plan: diffs for every auto-fixable issue, deduplicated per element. */
+export function planFixes(issues: readonly ValidationIssue[], ctx: FixContext = {}): DiffCommand[] {
+  return selectAutoFixable(issues).flatMap((i) => getFixer(i.ruleId)!.plan(i, ctx))
+}
