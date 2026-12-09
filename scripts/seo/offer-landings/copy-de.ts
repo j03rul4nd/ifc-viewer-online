@@ -53,7 +53,7 @@ export const copy: LangCopy = {
       cta: 'Early Access anfragen (5 Pilotplätze)',
       cta2: 'Kostenlose Prüfung jetzt testen',
       note: 'Die Prüfung eines Modells gegen IDS-Anforderungen im Browser funktioniert heute schon, kostenlos. Projektlink, Lieferhistorie und geteilte Berichte sind im Early Access: Wir öffnen fünf Pilotprojekte.',
-      hero: { alt: 'Ergebnis der Lieferkontrolle: 1 von 4 Lieferungen angenommen, drei abgelehnt, jeweils mit der fehlgeschlagenen PrÃ¼fung und der Korrektur', cap: 'Die Beispiel-Lieferungen, geprÃ¼ft gegen eine IDS, einen Mindest-Health-Score und den Dateinamen nach ISO 19650.' },
+      hero: { alt: 'Ergebnis der Lieferkontrolle: 1 von 4 Lieferungen angenommen, drei abgelehnt, jeweils mit der fehlgeschlagenen Prüfung und der Korrektur', cap: 'Die Beispiel-Lieferungen, geprüft gegen eine IDS, einen Mindest-Health-Score und den Dateinamen nach ISO 19650.' },
       outcomes: {
         label: 'Was sich ändert',
         h2: 'Weniger Prüfung, weniger Runden, ein belastbarer Nachweis',
@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: 'Early Access anfragen',
       cta2: 'Mein Modell kostenlos prüfen',
       note: 'Die Prüfung und ein druckbares Zertifikat sind heute im Viewer kostenlos. Der gehostete Bericht mit Prüflink ({{price.report.single}} pro Modell, {{price.report.pack5}} für fünf) ist im Early Access: Noch wird nichts berechnet.',
-      hero: { alt: 'Lieferbericht einer bestandenen IFC mit jeder PrÃ¼fung, SHA-256 der Datei, Fingerabdruck des Berichts und PrÃ¼fanleitung', cap: 'Der Bericht, den ein Lieferant schickt: jede Ã„nderung Ã¤ndert seinen Fingerabdruck.' },
+      hero: { alt: 'Lieferbericht einer bestandenen IFC mit jeder Prüfung, SHA-256 der Datei, Fingerabdruck des Berichts und Prüfanleitung', cap: 'Der Bericht, den ein Lieferant schickt: jede Änderung ändert seinen Fingerabdruck.' },
       outcomes: {
         label: 'Was Sie davon haben',
         h2: 'Angenommen bei der ersten Lieferung',

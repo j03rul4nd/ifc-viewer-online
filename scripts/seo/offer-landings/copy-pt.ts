@@ -53,7 +53,7 @@ export const copy: LangCopy = {
       cta: "Pedir acesso antecipado (5 vagas piloto)",
       cta2: "Experimentar a verificação gratuita",
       note: "Verificar um modelo contra requisitos IDS no navegador já funciona hoje, gratuitamente. O link do projeto, o histórico de entregas e os relatórios partilhados estão em acesso antecipado: estamos a abrir cinco projetos piloto.",
-      hero: { alt: 'Resultado do controlo de entregas: 1 de 4 entregas aceite, trÃªs rejeitadas, cada uma com a verificaÃ§Ã£o que falha e a correÃ§Ã£o', cap: 'As entregas de exemplo verificadas contra um IDS, um Health Score mÃ­nimo e o nome de ficheiro ISO 19650.' },
+      hero: { alt: 'Resultado do controlo de entregas: 1 de 4 entregas aceite, três rejeitadas, cada uma com a verificação que falha e a correção', cap: 'As entregas de exemplo verificadas contra um IDS, um Health Score mínimo e o nome de ficheiro ISO 19650.' },
       outcomes: {
         label: "O que muda",
         h2: "Menos verificação, menos rondas, um registo que se sustenta",
@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: "Pedir acesso antecipado",
       cta2: "Verificar o meu modelo grátis",
       note: "A verificação e um certificado imprimível já são gratuitos no visualizador. O relatório alojado com link de verificação ({{price.report.single}} por modelo, {{price.report.pack5}} por cinco) está em acesso antecipado: ainda não é cobrado nenhum pagamento.",
-      hero: { alt: 'RelatÃ³rio de entrega de um IFC conforme com cada verificaÃ§Ã£o, o SHA-256 do ficheiro, a impressÃ£o digital do relatÃ³rio e como verificÃ¡-lo', cap: 'O relatÃ³rio que um fornecedor envia: qualquer ediÃ§Ã£o muda a sua impressÃ£o digital.' },
+      hero: { alt: 'Relatório de entrega de um IFC conforme com cada verificação, o SHA-256 do ficheiro, a impressão digital do relatório e como verificá-lo', cap: 'O relatório que um fornecedor envia: qualquer edição muda a sua impressão digital.' },
       outcomes: {
         label: "O que ganha",
         h2: "Aceite à primeira entrega",

@@ -53,7 +53,7 @@ export const copy: LangCopy = {
       cta: 'Sol·licitar accés anticipat (5 places pilot)',
       cta2: 'Proveu ara la comprovació gratuïta',
       note: 'Comprovar un model amb requisits IDS al navegador funciona avui, gratis. L’enllaç de projecte, l’historial d’entregues i els informes compartits són en accés anticipat: obrim cinc projectes pilot.',
-      hero: { alt: 'Resultat del control de lliuraments: 1 de 4 lliuraments acceptat, tres rebutjats, cadascun amb la comprovaciÃ³ que falla i la correcciÃ³', cap: 'Els lliuraments dâ€™exemple comprovats contra un IDS, un Health Score mÃ­nim i el nom de fitxer ISO 19650.' },
+      hero: { alt: 'Resultat del control de lliuraments: 1 de 4 lliuraments acceptat, tres rebutjats, cadascun amb la comprovació que falla i la correcció', cap: 'Els lliuraments d’exemple comprovats contra un IDS, un Health Score mínim i el nom de fitxer ISO 19650.' },
       outcomes: {
         label: 'Què canvia',
         h2: 'Menys revisió, menys rondes, un registre que s’aguanta',
@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: 'Sol·licitar accés anticipat',
       cta2: 'Comprovar el meu model gratis',
       note: 'La comprovació i un certificat imprimible són gratuïts avui al visor. L’informe allotjat amb enllaç de verificació ({{price.report.single}} per model, {{price.report.pack5}} per cinc) és en accés anticipat: encara no es cobra res.',
-      hero: { alt: 'Informe de lliurament dâ€™un IFC que compleix amb cada comprovaciÃ³, el SHA-256 del fitxer, lâ€™empremta de lâ€™informe i com verificar-lo', cap: 'Lâ€™informe que envia un proveÃ¯dor: qualsevol ediciÃ³ en canvia lâ€™empremta.' },
+      hero: { alt: 'Informe de lliurament d’un IFC que compleix amb cada comprovació, el SHA-256 del fitxer, l’empremta de l’informe i com verificar-lo', cap: 'L’informe que envia un proveïdor: qualsevol edició en canvia l’empremta.' },
       outcomes: {
         label: 'Què us aporta',
         h2: 'Acceptat a la primera entrega',

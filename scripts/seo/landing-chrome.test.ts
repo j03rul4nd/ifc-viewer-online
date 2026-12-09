@@ -137,7 +137,7 @@ describe('landing chrome', () => {
   })
 
   it('no broken encoding left in any landing', () => {
-    for (const f of landingFiles()) expect(readFileSync(f, 'utf8'), f).not.toMatch(/â€|â†|Â·/)
+    for (const f of landingFiles()) expect(readFileSync(f, 'utf8'), f).not.toMatch(/â€|â†|Â·|Ã[-¿]/)
   })
 
   it('next step: one primary action and two text links, not numbered cards', () => {

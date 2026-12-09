@@ -53,7 +53,7 @@ export const copy: LangCopy = {
       cta: 'Demander l\'accès anticipé (5 places pilotes)',
       cta2: 'Essayer la vérification gratuite',
       note: 'La vérification d\'une maquette selon des exigences IDS dans le navigateur fonctionne aujourd\'hui, gratuitement. Le lien projet, l\'historique des livraisons et les rapports partagés sont en accès anticipé : nous ouvrons cinq projets pilotes.',
-      hero: { alt: 'RÃ©sultat du contrÃ´le des livraisons : 1 livraison sur 4 acceptÃ©e, trois refusÃ©es, chacune avec le contrÃ´le en Ã©chec et la correction', cap: 'Les livraisons dâ€™exemple contrÃ´lÃ©es selon un IDS, un Health Score minimum et le nom de fichier ISO 19650.' },
+      hero: { alt: 'Résultat du contrôle des livraisons : 1 livraison sur 4 acceptée, trois refusées, chacune avec le contrôle en échec et la correction', cap: 'Les livraisons d’exemple contrôlées selon un IDS, un Health Score minimum et le nom de fichier ISO 19650.' },
       outcomes: {
         label: 'Ce qui change',
         h2: 'Moins de vérification, moins de tours, une trace qui tient',
@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: 'Demander l\'accès anticipé',
       cta2: 'Vérifier ma maquette gratuitement',
       note: 'La vérification et un certificat imprimable sont gratuits aujourd\'hui dans la visionneuse. Le rapport hébergé avec lien de vérification ({{price.report.single}} par maquette, {{price.report.pack5}} les cinq) est en accès anticipé : aucun paiement n\'est encore demandé.',
-      hero: { alt: 'Rapport de livraison dâ€™un IFC conforme avec chaque contrÃ´le, le SHA-256 du fichier, lâ€™empreinte du rapport et comment le vÃ©rifier', cap: 'Le rapport quâ€™envoie un fournisseur : toute modification change son empreinte.' },
+      hero: { alt: 'Rapport de livraison d’un IFC conforme avec chaque contrôle, le SHA-256 du fichier, l’empreinte du rapport et comment le vérifier', cap: 'Le rapport qu’envoie un fournisseur : toute modification change son empreinte.' },
       outcomes: {
         label: 'Ce que vous y gagnez',
         h2: 'Accepté dès la première livraison',
