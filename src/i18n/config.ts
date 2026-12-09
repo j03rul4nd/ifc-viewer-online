@@ -62,6 +62,9 @@ import enHoneyCompare from '../locales/en/honey-compare.json'
 import enHoneySend from '../locales/en/honey-send.json'
 import enHoneyJobs from '../locales/en/honey-jobs.json'
 import enSite        from '../locales/en/site.json'
+import enAutofixGeo   from '../locales/en/autofix-geo.json'
+import enAutofixProxy from '../locales/en/autofix-proxy.json'
+import enAutofixQto   from '../locales/en/autofix-qto.json'
 
 const EN_RESOURCES = {
   common:      enCommon,
@@ -97,6 +100,9 @@ const EN_RESOURCES = {
   'honey-send': enHoneySend,
   'honey-jobs': enHoneyJobs,
   site:        enSite,
+  'autofix-geo':   enAutofixGeo,
+  'autofix-proxy': enAutofixProxy,
+  'autofix-qto':   enAutofixQto,
 } as const
 
 // ── Init ──────────────────────────────────────────────────────────────────────

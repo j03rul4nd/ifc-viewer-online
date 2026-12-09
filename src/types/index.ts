@@ -1,3 +1,5 @@
+import type { ProxyTarget } from '../lib/autofix/proxy'
+
 export type Route = 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'delivery'
 export type ViewerStyle = 'shaded' | 'blueprint' | 'xray'
 export type LoadPhase = 'reading' | 'parsing' | 'uploading' | 'done'
@@ -1590,6 +1592,56 @@ export type EditDiff =
       oldLat: number | null
       oldLon: number | null
       oldElevationM: number | null
+    }
+  /**
+   * Proxy → class (F4, D-444). The raw line is rewritten in place with the same
+   * expressID, so every inverse relationship (containment, openings, psets,
+   * materials) stays valid. Refused when the proxy has an IfcRelDefinesByType.
+   */
+  | { type: 'RECLASSIFY'; expressId: number; fromClass: 'IFCBUILDINGELEMENTPROXY'; toClass: ProxyTarget }
+  /**
+   * Point an IfcAxis2Placement3D at a NEW IfcCartesianPoint (the old point may
+   * be shared, so it is never mutated). Coordinates in project length units.
+   */
+  | { type: 'SET_PLACEMENT_LOCATION'; axisPlacementId: number; oldCoords: [number, number, number]; newCoords: [number, number, number] }
+  /**
+   * LoGeoRef 50. IFC4/4x3: create or update IfcMapConversion + IfcProjectedCRS
+   * on the Model context `contextId`. IFC2x3: ePset_MapConversion +
+   * ePset_ProjectedCRS on the IfcSite `siteId` (needs `guids`).
+   * `scale: null` writes no Scale. `old` is for undo (null = there was none).
+   */
+  | {
+      type: 'SET_MAP_CONVERSION'
+      contextId: number
+      siteId: number
+      mode: 'create' | 'update'
+      eastings: number
+      northings: number
+      orthogonalHeight: number
+      xAxisAbscissa: number | null
+      xAxisOrdinate: number | null
+      scale: number | null
+      /** e.g. "EPSG:25831" */
+      crsName: string
+      old: { eastings: number; northings: number; orthogonalHeight: number; scale: number | null; crsName: string } | null
+      /** IFC2x3 only: GlobalIds for the two ePsets and their IfcRelDefinesByProperties (one each: IFC2x3 relates a single pset). */
+      guids?: { psetMap: string; psetCrs: string; rel: string; relCrs: string }
+    }
+  /** Replace (or re-prefix) the length unit in IfcUnitAssignment. prefix null = metre. */
+  | { type: 'SET_LENGTH_UNIT'; unitAssignmentId: number; oldUnitId: number | null; prefix: 'MILLI' | 'CENTI' | null }
+  /**
+   * Add an IfcElementQuantity to an element (values in project units).
+   * Refused when the element already has a quantity set of that name: measured
+   * data is never overwritten.
+   */
+  | {
+      type: 'ADD_QTO'
+      expressId: number
+      qtoName: string
+      method: string
+      quantities: { name: string; kind: 'length' | 'area' | 'volume' | 'weight'; value: number }[]
+      qtoGuid: string
+      relGuid: string
     }
 
 export interface EditorCommand {

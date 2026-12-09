@@ -638,5 +638,25 @@
     "blockedSize": "Fixes added without a re-check: the file is too large to re-check in the browser.",
     "blockedDevice": "Fixes added without a re-check: the file is too large to re-check safely on this device.",
     "failed": "Fixes added, but the re-check failed."
+  },
+  "confirmFix": {
+    "open": "Review and fix",
+    "title": {
+      "geo": "Fix georeference and units",
+      "proxy": "Classify proxy elements",
+      "qto": "Write computed quantities"
+    },
+    "description": "Nothing is written until you apply. The fixed file is re-checked and any fix that makes the score worse is rolled back.",
+    "loading": "Reading the model…",
+    "blocked": {
+      "size": "This model is too large to preview fixes in the browser.",
+      "device": "This model is too large to preview fixes on this device. Open it on a computer."
+    },
+    "error": "Could not read the model: {{message}}",
+    "noModel": "The model is no longer loaded.",
+    "apply": "Apply and re-check",
+    "applying": "Applying and re-checking…",
+    "cancel": "Cancel",
+    "close": "Close"
   }
 }

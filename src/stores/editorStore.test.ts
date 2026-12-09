@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEditorStore } from './editorStore'
 import { appBus } from '../lib/event-bus'
 import type { EditDiff, EditorCommand } from '../types'
+import { diffTargetId } from '../lib/edit-diff'
 
 const rename = (expressId: number, newValue = `N${expressId}`): EditDiff =>
   ({ type: 'RENAME', expressId, field: 'Name', oldValue: '', newValue })
@@ -60,7 +61,7 @@ describe('discardForElement (diff-level)', () => {
     s().addCommand(command('batch', [rename(1), rename(2), rename(3)], { modelId: 'A', batchId: 'b' }))
     s().discardForElement(2, 'A')
     expect(s().history).toHaveLength(1)
-    expect(s().history[0].diffs.map((d) => d.expressId)).toEqual([1, 3])
+    expect(s().history[0].diffs.map(diffTargetId)).toEqual([1, 3])
     expect(s().history[0].batchId).toBe('b')
     expect(s().diffs).toHaveLength(2)
   })

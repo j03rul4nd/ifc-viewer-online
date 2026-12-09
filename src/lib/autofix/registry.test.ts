@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { ValidationIssue } from '../../types'
+import { diffTargetId } from '../edit-diff'
 import { getFixer, isAutoFixable, planFixes, getEditField, isNameEditable, planFixCommands, planBatchFixCommands, selectAutoFixable } from './registry'
 
 const issue = (p: Partial<ValidationIssue>): ValidationIssue => ({
@@ -36,7 +37,7 @@ describe('autofix registry', () => {
       issue({ expressId: 3, globalId: null }),
       issue({ expressId: 4, ruleId: 'RULE_EMPTY_NAME' }),
     ], { generateGuid: () => 'G' })
-    expect(diffs.map((d) => d.expressId)).toEqual([1, 1])
+    expect(diffs.map(diffTargetId)).toEqual([1, 1])
   })
 
   it('unknown rule has no fixer', () => {
