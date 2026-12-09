@@ -13,7 +13,7 @@
     "K29"
    ],
    "adviceKey": "tool.tekla.assembly-double-count",
-   "verified": false,
+   "verified": true,
    "sources": [
     "tekla-support"
    ]

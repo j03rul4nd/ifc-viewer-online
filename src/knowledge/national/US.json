@@ -12,9 +12,9 @@
   {
    "name": "OmniClass",
    "codeRegex": "^\\d{2}-\\d{2}",
-   "verified": false,
+   "verified": true,
    "sources": [
-    "nibs-nbims"
+    "nibs-nbims-v3-omniclass"
    ]
   }
  ],
@@ -35,6 +35,7 @@
  "multipliers": [],
  "verified": false,
  "sources": [
-  "nibs-nbims"
+  "nibs-nbims",
+  "nibs-nbims-v3-omniclass"
  ]
 }
