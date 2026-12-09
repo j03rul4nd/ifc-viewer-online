@@ -9,6 +9,93 @@ import { SHOWCASE_COPY } from './home-showcase'
 import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
+import { useState, type FormEvent } from 'react'
+import { FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from '../../lib/founder/founder-list'
+import { subscribeEmail } from '../../lib/subscribe'
+import { trackEmailCaptured } from '../../lib/analytics'
+
+// ── 2b. Founder list: the January 2027 waitlist, after the proof ─────────────
+export function FounderListSection({ lang }: { lang: string }) {
+  const l = founderLang(lang)
+  const c = FOUNDER_COPY[l]
+  const [email, setEmail] = useState('')
+  const [trap, setTrap] = useState('')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    const value = email.trim()
+    if (!value || status === 'loading') return
+    // Honeypot filled: answer as the Worker would (ok), send nothing.
+    if (trap.trim()) { setStatus('done'); return }
+    setStatus('loading')
+    const r = await subscribeEmail(value, HOME_SOURCE, l, { surface: HOME_SOURCE, plan: 'pro_founder', consent: `${fillFounder(c.body, l)} ${c.privacy}` })
+    if (r.ok || r.already) {
+      trackEmailCaptured({ source: HOME_SOURCE, already_subscribed: !!r.already, locale: l }, { surface: 'home_founder' })
+      setStatus('done')
+    } else {
+      setStatus('error')
+    }
+  }
+
+  return (
+    <section id="founder-list" {...{ [SECTION_ATTR]: 'founder' }} className={SECTION} aria-labelledby="founder-heading" data-testid="home-founder">
+      <div className="max-w-[1200px] mx-auto grid gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <div className={LABEL}>{c.label}</div>
+          <h2 id="founder-heading" className={H2} style={{ fontSize: 'clamp(22px, 5vw, 32px)' }}>{c.title}</h2>
+          <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-4">{fillFounder(c.body, l)}</p>
+          <ul className="list-none m-0 p-0 flex flex-col gap-2">
+            {c.points.map((p) => (
+              <li key={p} className="flex gap-2.5 text-[14px] leading-[1.5]">
+                <Icons.Check size={15} className="shrink-0 mt-[3px] text-[var(--accent-2)]" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="lg:col-span-6 flex flex-col justify-center">
+          {status === 'done' ? (
+            <p className="text-[15px] m-0" style={{ color: 'var(--ok)' }} role="status">{c.ok}</p>
+          ) : (
+            <form onSubmit={submit} className="flex flex-col gap-2" noValidate={false}>
+              <label htmlFor="home-founder-email" className="text-[13px] text-[var(--text-dim)]">{c.emailLabel}</label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="home-founder-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={c.placeholder}
+                  className="flex-1 min-w-0 h-11 px-3 text-[15px] rounded-[10px] bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] outline-none focus:border-[var(--accent)]"
+                />
+                <button
+                  type="submit"
+                  disabled={status === 'loading'}
+                  className="shrink-0 h-11 px-5 rounded-[10px] border border-[var(--border-strong)] bg-transparent text-[var(--text)] text-[14px] font-semibold cursor-pointer hover:bg-[var(--surface)] disabled:opacity-60"
+                >
+                  {status === 'loading' ? c.saving : c.submit}
+                </button>
+              </div>
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label>
+              </div>
+              {status === 'error' && <p className="text-[14px] m-0" style={{ color: 'var(--danger)' }} role="alert">{c.err}</p>}
+              <p className="text-[13px] text-[var(--text-dim)] m-0 leading-[1.5]">
+                {c.privacy} <a href="/privacy/" className="text-[var(--accent-2)] underline underline-offset-2">{c.privacyLink}</a>
+              </p>
+            </form>
+          )}
+          <p className="mt-4 mb-0">
+            <a href={founderPath(l)} className={LINK} data-testid="home-founder-more">{c.more}<Icons.ArrowRight size={14} /></a>
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 const SECTION = 'border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7'
 const LABEL = 'text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5'

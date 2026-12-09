@@ -1,0 +1,705 @@
+// ─── Founder list: the January 2027 waitlist ──────────────────────────────────
+// Billing opens in January 2027. Until then, an email on this list keeps the
+// founder price: −{d} % on the first year of yearly Pro or Project (D-370, the
+// same offer as the in-viewer FounderEmailCard and the pricing page). Prices and
+// the offer come from PRICES (src/lib/pricing/plans.ts), never typed here.
+//
+// Used by the home block (HomeStory.tsx, home-story-html.ts) and the /founder/
+// page ×10 (scripts/seo/generate-founder-pages.ts). Every form POSTs to the same
+// Worker /subscribe as the pricing page, with the `website` honeypot.
+
+import { PRICES } from '../pricing/plans'
+import { PRICING_LANGS, type PricingLang } from '../pricing/pricing-paths'
+
+export const FOUNDER_LANGS = PRICING_LANGS
+export type FounderLang = PricingLang
+
+export const SUBSCRIBE_ENDPOINT = 'https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev/subscribe'
+export const HOME_SOURCE = 'home_founder'
+export const PAGE_SOURCE = 'founder_page'
+/** Hidden field real people never fill; the Worker answers ok and stores nothing. */
+export const HONEYPOT = 'website'
+
+const SLUG: Record<FounderLang, string> = {
+  en: 'founder', es: 'fundadores', de: 'gruender', fr: 'fondateurs', pt: 'fundadores',
+  it: 'fondatori', ca: 'fundadors', zh: 'founder', ja: 'founder', th: 'founder',
+}
+
+export function founderLang(lang: string): FounderLang {
+  return (FOUNDER_LANGS as readonly string[]).includes(lang) ? (lang as FounderLang) : 'en'
+}
+
+/** Site-relative path of the founder page, with leading and trailing slash. */
+export function founderPath(lang: string): string {
+  const l = founderLang(lang)
+  return l === 'en' ? `/${SLUG.en}/` : `/${l}/${SLUG[l]}/`
+}
+
+const LOCALE: Record<FounderLang, string> = {
+  en: 'en-IE', es: 'es-ES', de: 'de-DE', fr: 'fr-FR', pt: 'pt-PT', it: 'it-IT', ca: 'ca-ES', zh: 'zh-CN', ja: 'ja-JP', th: 'th-TH',
+}
+
+function eur(l: FounderLang, n: number): string {
+  return new Intl.NumberFormat(LOCALE[l], { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
+}
+
+/** The numbers every text may use, formatted for the language. */
+export function founderValues(lang: string): Record<string, string> {
+  const l = founderLang(lang)
+  const f = PRICES.founder
+  return {
+    m: eur(l, PRICES.pro.monthly),
+    y: eur(l, PRICES.pro.perMonthYearly),
+    t: eur(l, PRICES.pro.yearly),
+    fy: eur(l, Math.round(PRICES.pro.yearly * (100 - f.discountPct)) / 100),
+    pm: eur(l, PRICES.project.monthly),
+    ps: String(PRICES.project.seats),
+    d: String(f.discountPct),
+    n: String(f.customers),
+  }
+}
+
+/** Fill {m} {y} {t} {fy} {pm} {ps} {d} {n}. */
+export function fillFounder(s: string, lang: string): string {
+  const v = founderValues(lang)
+  return s.replace(/\{(\w+)\}/g, (all, k: string) => v[k] ?? all)
+}
+
+export interface FounderCopy {
+  label: string
+  title: string
+  body: string
+  points: [string, string, string]
+  more: string
+  emailLabel: string
+  placeholder: string
+  submit: string
+  saving: string
+  ok: string
+  err: string
+  privacy: string
+  privacyLink: string
+  page: {
+    title: string
+    desc: string
+    nav: string
+    home: string
+    kicker: string
+    h1: string
+    lead: string
+    plansH: string
+    pro: { h: string; price: string; items: string[] }
+    project: { h: string; price: string; items: string[] }
+    free: string
+    offerH: string
+    offer: string[]
+    imgAlt: string
+    imgCap: string
+    faqH: string
+    faq: Array<[string, string]>
+    formH: string
+    pricing: string
+  }
+}
+
+const en: FounderCopy = {
+  label: 'Founder list',
+  title: 'Pro opens in January 2027. Keep the founder price now.',
+  body: 'Leave your email and we keep −{d} % on your first year of Pro for you. Pro is {m} a month, or {y} a month billed yearly. The free viewer stays free.',
+  points: [
+    'Every revision checked, every change marked',
+    'Reports with your logo, as a link your client can verify',
+    'Heavy files up to 150 MB opened for you',
+  ],
+  more: 'More about the founder list',
+  emailLabel: 'Email',
+  placeholder: 'you@company.com',
+  submit: 'Keep my price',
+  saving: 'Saving…',
+  ok: 'Done. Your founder price is saved; we will write when Pro opens.',
+  err: 'Could not save it. Check the address and try again.',
+  privacy: 'We only use this email to tell you when Pro opens. Unsubscribe in one click.',
+  privacyLink: 'Privacy policy',
+  page: {
+    title: 'Founder list: −{d} % on Pro — IFC Viewer Online',
+    desc: 'Pro and Project open in January 2027. Join the founder list and keep −{d} % on your first year. The free IFC viewer stays free.',
+    nav: 'Founder list',
+    home: 'IFC Viewer Online',
+    kicker: 'Founder list · billing opens January 2027',
+    h1: 'Keep the founder price before Pro opens',
+    lead: 'Paid plans open in January 2027. Leave your email now and you keep −{d} % on your first year, on yearly Pro or Project. One email when it opens, nothing else.',
+    plansH: 'What the paid plans add',
+    pro: { h: 'Pro, for one person', price: '{m} / month, or {y} / month billed yearly ({t} a year)', items: [
+      'Every revision checked, every change marked, every report with your name on it',
+      'Reports with your logo, as a link your client can open and verify',
+      'Heavy files up to 150 MB opened for you, 20 a month',
+      'Deliverables kept online in the EU (coming)',
+    ] },
+    project: { h: 'Project, for a team that receives models', price: '{pm} per active project / month, {ps} seats included', items: [
+      'One upload link per project that checks each file before it reaches you',
+      'Subcontractors send for free and never take a seat',
+      'Your requirements checked on every file you receive (coming)',
+    ] },
+    free: 'The free viewer does not change: opening, measuring, the Health Score, IDS and BCF stay free in your browser, with no account.',
+    offerH: 'The founder offer',
+    offer: [
+      '−{d} % on your first year of yearly Pro or Project. On Pro that is {fy} for the first year instead of {t}.',
+      'For the first {n} customers. The offer closes on 31 January 2027; after the first year the normal price applies.',
+      'Joining the list costs nothing and commits you to nothing. When billing opens you decide.',
+    ],
+    imgAlt: 'IFC Viewer Online with a model open and the Health Score panel listing what to fix',
+    imgCap: 'The viewer and the Health Score: free today, and the base the paid plans build on.',
+    faqH: 'Questions',
+    faq: [
+      ['Is the free viewer still free?', 'Yes. Everything that is free in your browser today stays free: viewer, Health Score, IDS, BCF and export. Paid plans only add what needs our servers and new professional tools.'],
+      ['When does billing start?', 'In January 2027. Until then nothing is charged and no card is asked for. We write to the list when it opens.'],
+      ['Can I cancel?', 'Yes, at any time. Monthly plans stop at the end of the month; leaving the list takes one click in any email.'],
+      ['Do my files stay in my browser?', 'For every free feature, yes: the IFC is read on your computer and nothing is uploaded. Only paid features that need a server, such as heavy files opened for you, send a file, and only when you ask.'],
+      ['What do you do with my email?', 'We use it only to tell you when Pro opens and to keep your founder price. No newsletter, no sharing.'],
+    ],
+    formH: 'Join the founder list',
+    pricing: 'See all prices',
+  },
+}
+
+const es: FounderCopy = {
+  label: 'Lista de fundadores',
+  title: 'Pro abre en enero de 2027. Guarda ya el precio de fundador.',
+  body: 'Deja tu email y te guardamos −{d} % el primer año de Pro. Pro cuesta {m} al mes, o {y} al mes con pago anual. El visor gratuito sigue gratis.',
+  points: [
+    'Cada revisión comprobada, cada cambio marcado',
+    'Informes con tu logo, como enlace que tu cliente puede verificar',
+    'Archivos pesados de hasta 150 MB abiertos por ti',
+  ],
+  more: 'Más sobre la lista de fundadores',
+  emailLabel: 'Email',
+  placeholder: 'tu@empresa.com',
+  submit: 'Guardar mi precio',
+  saving: 'Guardando…',
+  ok: 'Hecho. Tu precio de fundador queda guardado; te escribiremos cuando abra Pro.',
+  err: 'No se pudo guardar. Revisa la dirección e inténtalo de nuevo.',
+  privacy: 'Solo usamos este email para avisarte cuando abra Pro. Baja en un clic.',
+  privacyLink: 'Política de privacidad',
+  page: {
+    title: 'Lista de fundadores: −{d} % en Pro — IFC Viewer',
+    desc: 'Pro y Proyecto abren en enero de 2027. Apúntate a la lista de fundadores y guarda −{d} % el primer año. El visor IFC gratuito sigue gratis.',
+    nav: 'Lista de fundadores',
+    home: 'IFC Viewer Online',
+    kicker: 'Lista de fundadores · el cobro abre en enero de 2027',
+    h1: 'Guarda el precio de fundador antes de que abra Pro',
+    lead: 'Los planes de pago abren en enero de 2027. Deja tu email ahora y guardas −{d} % el primer año, en Pro o Proyecto anual. Un email cuando abra, nada más.',
+    plansH: 'Qué añaden los planes de pago',
+    pro: { h: 'Pro, para una persona', price: '{m} / mes, o {y} / mes con pago anual ({t} al año)', items: [
+      'Cada revisión comprobada, cada cambio marcado, cada informe con tu nombre',
+      'Informes con tu logo, como enlace que tu cliente puede abrir y verificar',
+      'Archivos pesados de hasta 150 MB abiertos por ti, 20 al mes',
+      'Entregables guardados en línea en la UE (próximamente)',
+    ] },
+    project: { h: 'Proyecto, para un equipo que recibe modelos', price: '{pm} por proyecto activo / mes, {ps} puestos incluidos', items: [
+      'Un enlace de subida por proyecto que comprueba cada archivo antes de que te llegue',
+      'Los subcontratistas envían gratis y nunca ocupan un puesto',
+      'Tus requisitos comprobados en cada archivo que recibes (próximamente)',
+    ] },
+    free: 'El visor gratuito no cambia: abrir, medir, el Health Score, IDS y BCF siguen gratis en tu navegador, sin cuenta.',
+    offerH: 'La oferta de fundador',
+    offer: [
+      '−{d} % el primer año de Pro o Proyecto con pago anual. En Pro son {fy} el primer año en lugar de {t}.',
+      'Para los primeros {n} clientes. La oferta cierra el 31 de enero de 2027; tras el primer año se aplica el precio normal.',
+      'Apuntarse no cuesta nada ni te compromete a nada. Cuando abra el cobro, decides tú.',
+    ],
+    imgAlt: 'IFC Viewer Online con un modelo abierto y el panel del Health Score con lo que hay que corregir',
+    imgCap: 'El visor y el Health Score: gratis hoy, y la base sobre la que se construyen los planes de pago.',
+    faqH: 'Preguntas',
+    faq: [
+      ['¿El visor gratuito sigue siendo gratis?', 'Sí. Todo lo que hoy es gratis en tu navegador sigue gratis: visor, Health Score, IDS, BCF y exportación. Los planes de pago solo añaden lo que necesita de nuestros servidores y herramientas profesionales nuevas.'],
+      ['¿Cuándo empieza el cobro?', 'En enero de 2027. Hasta entonces no se cobra nada ni se pide tarjeta. Escribiremos a la lista cuando abra.'],
+      ['¿Puedo cancelar?', 'Sí, en cualquier momento. Los planes mensuales terminan a final de mes; salir de la lista es un clic en cualquier email.'],
+      ['¿Mis archivos se quedan en mi navegador?', 'En todas las funciones gratuitas, sí: el IFC se lee en tu ordenador y no se sube nada. Solo las funciones de pago que necesitan servidor, como abrir archivos pesados por ti, envían un archivo, y solo cuando tú lo pides.'],
+      ['¿Qué hacéis con mi email?', 'Solo lo usamos para avisarte cuando abra Pro y guardar tu precio de fundador. Sin boletín y sin cederlo a nadie.'],
+    ],
+    formH: 'Apúntate a la lista de fundadores',
+    pricing: 'Ver todos los precios',
+  },
+}
+
+const de: FounderCopy = {
+  label: 'Gründerliste',
+  title: 'Pro startet im Januar 2027. Sichern Sie sich jetzt den Gründerpreis.',
+  body: 'Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −{d} % im ersten Jahr Pro. Pro kostet {m} im Monat oder {y} im Monat bei jährlicher Zahlung. Der kostenlose Viewer bleibt kostenlos.',
+  points: [
+    'Jede Revision geprüft, jede Änderung markiert',
+    'Berichte mit Ihrem Logo, als Link, den Ihr Auftraggeber prüfen kann',
+    'Große Dateien bis 150 MB werden für Sie geöffnet',
+  ],
+  more: 'Mehr zur Gründerliste',
+  emailLabel: 'E-Mail',
+  placeholder: 'sie@firma.com',
+  submit: 'Preis sichern',
+  saving: 'Wird gespeichert…',
+  ok: 'Erledigt. Ihr Gründerpreis ist gesichert; wir melden uns, wenn Pro startet.',
+  err: 'Speichern fehlgeschlagen. Prüfen Sie die Adresse und versuchen Sie es erneut.',
+  privacy: 'Wir nutzen diese E-Mail nur, um Sie über den Start von Pro zu informieren. Abmeldung mit einem Klick.',
+  privacyLink: 'Datenschutzerklärung',
+  page: {
+    title: 'Gründerliste: −{d} % auf Pro — IFC Viewer Online',
+    desc: 'Pro und Projekt starten im Januar 2027. Tragen Sie sich in die Gründerliste ein und sichern Sie −{d} % im ersten Jahr. Der IFC-Viewer bleibt kostenlos.',
+    nav: 'Gründerliste',
+    home: 'IFC Viewer Online',
+    kicker: 'Gründerliste · Abrechnung ab Januar 2027',
+    h1: 'Den Gründerpreis sichern, bevor Pro startet',
+    lead: 'Die bezahlten Pläne starten im Januar 2027. Hinterlassen Sie jetzt Ihre E-Mail und Sie behalten −{d} % im ersten Jahr, auf Pro oder Projekt jährlich. Eine E-Mail zum Start, sonst nichts.',
+    plansH: 'Was die bezahlten Pläne hinzufügen',
+    pro: { h: 'Pro, für eine Person', price: '{m} / Monat oder {y} / Monat bei jährlicher Zahlung ({t} pro Jahr)', items: [
+      'Jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen',
+      'Berichte mit Ihrem Logo, als Link, den Ihr Auftraggeber öffnen und prüfen kann',
+      'Große Dateien bis 150 MB werden für Sie geöffnet, 20 pro Monat',
+      'Lieferungen online in der EU gespeichert (in Arbeit)',
+    ] },
+    project: { h: 'Projekt, für ein Team, das Modelle erhält', price: '{pm} pro aktivem Projekt / Monat, {ps} Plätze inklusive', items: [
+      'Ein Upload-Link pro Projekt, der jede Datei prüft, bevor sie bei Ihnen ankommt',
+      'Nachunternehmer senden kostenlos und belegen nie einen Platz',
+      'Ihre Anforderungen an jeder erhaltenen Datei geprüft (in Arbeit)',
+    ] },
+    free: 'Der kostenlose Viewer ändert sich nicht: Öffnen, Messen, Health Score, IDS und BCF bleiben kostenlos im Browser, ohne Konto.',
+    offerH: 'Das Gründerangebot',
+    offer: [
+      '−{d} % im ersten Jahr auf Pro oder Projekt mit jährlicher Zahlung. Bei Pro sind das {fy} im ersten Jahr statt {t}.',
+      'Für die ersten {n} Kunden. Das Angebot endet am 31. Januar 2027; nach dem ersten Jahr gilt der normale Preis.',
+      'Die Eintragung kostet nichts und verpflichtet zu nichts. Wenn die Abrechnung startet, entscheiden Sie.',
+    ],
+    imgAlt: 'IFC Viewer Online mit geöffnetem Modell und dem Health-Score-Panel, das zeigt, was zu beheben ist',
+    imgCap: 'Der Viewer und der Health Score: heute kostenlos und die Grundlage der bezahlten Pläne.',
+    faqH: 'Fragen',
+    faq: [
+      ['Bleibt der kostenlose Viewer kostenlos?', 'Ja. Alles, was heute im Browser kostenlos ist, bleibt kostenlos: Viewer, Health Score, IDS, BCF und Export. Bezahlte Pläne fügen nur hinzu, was unsere Server erfordert, und neue professionelle Werkzeuge.'],
+      ['Wann beginnt die Abrechnung?', 'Im Januar 2027. Bis dahin wird nichts berechnet und keine Karte verlangt. Wir schreiben der Liste, wenn es losgeht.'],
+      ['Kann ich kündigen?', 'Ja, jederzeit. Monatliche Pläne enden zum Monatsende; die Liste verlassen Sie mit einem Klick in jeder E-Mail.'],
+      ['Bleiben meine Dateien im Browser?', 'Bei allen kostenlosen Funktionen ja: Die IFC wird auf Ihrem Rechner gelesen, nichts wird hochgeladen. Nur bezahlte Funktionen, die einen Server brauchen, etwa große Dateien für Sie öffnen, senden eine Datei, und nur auf Ihren Wunsch.'],
+      ['Was machen Sie mit meiner E-Mail?', 'Wir nutzen sie nur, um Sie über den Start von Pro zu informieren und Ihren Gründerpreis zu sichern. Kein Newsletter, keine Weitergabe.'],
+    ],
+    formH: 'In die Gründerliste eintragen',
+    pricing: 'Alle Preise ansehen',
+  },
+}
+
+const fr: FounderCopy = {
+  label: 'Liste des fondateurs',
+  title: 'Pro ouvre en janvier 2027. Gardez dès maintenant le prix fondateur.',
+  body: 'Laissez votre email et nous vous gardons −{d} % la première année de Pro. Pro coûte {m} par mois, ou {y} par mois en facturation annuelle. La visionneuse gratuite reste gratuite.',
+  points: [
+    'Chaque révision contrôlée, chaque changement marqué',
+    'Des rapports à votre logo, en lien que votre client peut vérifier',
+    'Fichiers lourds jusqu’à 150 Mo ouverts pour vous',
+  ],
+  more: 'En savoir plus sur la liste des fondateurs',
+  emailLabel: 'Email',
+  placeholder: 'vous@entreprise.com',
+  submit: 'Garder mon prix',
+  saving: 'Enregistrement…',
+  ok: 'C’est fait. Votre prix fondateur est réservé ; nous vous écrirons à l’ouverture de Pro.',
+  err: 'Enregistrement impossible. Vérifiez l’adresse et réessayez.',
+  privacy: 'Nous utilisons cet email uniquement pour vous prévenir de l’ouverture de Pro. Désinscription en un clic.',
+  privacyLink: 'Politique de confidentialité',
+  page: {
+    title: 'Liste des fondateurs : −{d} % sur Pro — IFC Viewer',
+    desc: 'Pro et Projet ouvrent en janvier 2027. Rejoignez la liste des fondateurs et gardez −{d} % la première année. La visionneuse IFC reste gratuite.',
+    nav: 'Liste des fondateurs',
+    home: 'IFC Viewer Online',
+    kicker: 'Liste des fondateurs · facturation dès janvier 2027',
+    h1: 'Gardez le prix fondateur avant l’ouverture de Pro',
+    lead: 'Les offres payantes ouvrent en janvier 2027. Laissez votre email maintenant et vous gardez −{d} % la première année, sur Pro ou Projet annuel. Un email à l’ouverture, rien d’autre.',
+    plansH: 'Ce qu’ajoutent les offres payantes',
+    pro: { h: 'Pro, pour une personne', price: '{m} / mois, ou {y} / mois en facturation annuelle ({t} par an)', items: [
+      'Chaque révision contrôlée, chaque changement marqué, chaque rapport à votre nom',
+      'Des rapports à votre logo, en lien que votre client peut ouvrir et vérifier',
+      'Fichiers lourds jusqu’à 150 Mo ouverts pour vous, 20 par mois',
+      'Livrables conservés en ligne dans l’UE (à venir)',
+    ] },
+    project: { h: 'Projet, pour une équipe qui reçoit des maquettes', price: '{pm} par projet actif / mois, {ps} places incluses', items: [
+      'Un lien de dépôt par projet qui contrôle chaque fichier avant qu’il vous arrive',
+      'Les sous-traitants envoient gratuitement et n’occupent jamais de place',
+      'Vos exigences contrôlées sur chaque fichier reçu (à venir)',
+    ] },
+    free: 'La visionneuse gratuite ne change pas : ouvrir, mesurer, le Health Score, IDS et BCF restent gratuits dans votre navigateur, sans compte.',
+    offerH: 'L’offre fondateur',
+    offer: [
+      '−{d} % la première année de Pro ou Projet en facturation annuelle. Sur Pro, cela fait {fy} la première année au lieu de {t}.',
+      'Pour les {n} premiers clients. L’offre se termine le 31 janvier 2027 ; après la première année, le prix normal s’applique.',
+      'S’inscrire ne coûte rien et n’engage à rien. À l’ouverture de la facturation, vous décidez.',
+    ],
+    imgAlt: 'IFC Viewer Online avec une maquette ouverte et le panneau Health Score listant ce qu’il faut corriger',
+    imgCap: 'La visionneuse et le Health Score : gratuits aujourd’hui, et la base des offres payantes.',
+    faqH: 'Questions',
+    faq: [
+      ['La visionneuse gratuite reste-t-elle gratuite ?', 'Oui. Tout ce qui est gratuit aujourd’hui dans votre navigateur le reste : visionneuse, Health Score, IDS, BCF et export. Les offres payantes n’ajoutent que ce qui demande nos serveurs et de nouveaux outils professionnels.'],
+      ['Quand commence la facturation ?', 'En janvier 2027. D’ici là, rien n’est facturé et aucune carte n’est demandée. Nous écrirons à la liste à l’ouverture.'],
+      ['Puis-je résilier ?', 'Oui, à tout moment. Les offres mensuelles s’arrêtent en fin de mois ; quitter la liste se fait en un clic depuis n’importe quel email.'],
+      ['Mes fichiers restent-ils dans mon navigateur ?', 'Pour toutes les fonctions gratuites, oui : l’IFC est lu sur votre ordinateur et rien n’est envoyé. Seules les fonctions payantes qui demandent un serveur, comme ouvrir des fichiers lourds pour vous, envoient un fichier, et seulement à votre demande.'],
+      ['Que faites-vous de mon email ?', 'Nous l’utilisons seulement pour vous prévenir de l’ouverture de Pro et garder votre prix fondateur. Pas de newsletter, aucun partage.'],
+    ],
+    formH: 'Rejoindre la liste des fondateurs',
+    pricing: 'Voir tous les tarifs',
+  },
+}
+
+const pt: FounderCopy = {
+  label: 'Lista de fundadores',
+  title: 'O Pro abre em janeiro de 2027. Guarde já o preço de fundador.',
+  body: 'Deixe o seu email e guardamos −{d} % no primeiro ano de Pro. O Pro custa {m} por mês, ou {y} por mês com pagamento anual. O visualizador gratuito continua gratuito.',
+  points: [
+    'Cada revisão verificada, cada alteração marcada',
+    'Relatórios com o seu logótipo, como link que o cliente pode verificar',
+    'Ficheiros pesados até 150 MB abertos por si',
+  ],
+  more: 'Mais sobre a lista de fundadores',
+  emailLabel: 'Email',
+  placeholder: 'voce@empresa.com',
+  submit: 'Guardar o meu preço',
+  saving: 'A guardar…',
+  ok: 'Feito. O seu preço de fundador está guardado; escreveremos quando o Pro abrir.',
+  err: 'Não foi possível guardar. Verifique o endereço e tente novamente.',
+  privacy: 'Usamos este email apenas para avisar quando o Pro abrir. Cancele com um clique.',
+  privacyLink: 'Política de privacidade',
+  page: {
+    title: 'Lista de fundadores: −{d} % no Pro — IFC Viewer',
+    desc: 'O Pro e o Projeto abrem em janeiro de 2027. Entre na lista de fundadores e guarde −{d} % no primeiro ano. O visualizador IFC continua gratuito.',
+    nav: 'Lista de fundadores',
+    home: 'IFC Viewer Online',
+    kicker: 'Lista de fundadores · cobrança a partir de janeiro de 2027',
+    h1: 'Guarde o preço de fundador antes de o Pro abrir',
+    lead: 'Os planos pagos abrem em janeiro de 2027. Deixe o seu email agora e guarda −{d} % no primeiro ano, no Pro ou Projeto anual. Um email quando abrir, mais nada.',
+    plansH: 'O que os planos pagos acrescentam',
+    pro: { h: 'Pro, para uma pessoa', price: '{m} / mês, ou {y} / mês com pagamento anual ({t} por ano)', items: [
+      'Cada revisão verificada, cada alteração marcada, cada relatório com o seu nome',
+      'Relatórios com o seu logótipo, como link que o cliente pode abrir e verificar',
+      'Ficheiros pesados até 150 MB abertos por si, 20 por mês',
+      'Entregas guardadas online na UE (em breve)',
+    ] },
+    project: { h: 'Projeto, para uma equipa que recebe modelos', price: '{pm} por projeto ativo / mês, {ps} lugares incluídos', items: [
+      'Um link de envio por projeto que verifica cada ficheiro antes de lhe chegar',
+      'Os subempreiteiros enviam grátis e nunca ocupam um lugar',
+      'Os seus requisitos verificados em cada ficheiro recebido (em breve)',
+    ] },
+    free: 'O visualizador gratuito não muda: abrir, medir, o Health Score, IDS e BCF continuam gratuitos no navegador, sem conta.',
+    offerH: 'A oferta de fundador',
+    offer: [
+      '−{d} % no primeiro ano de Pro ou Projeto com pagamento anual. No Pro são {fy} no primeiro ano em vez de {t}.',
+      'Para os primeiros {n} clientes. A oferta fecha a 31 de janeiro de 2027; depois do primeiro ano aplica-se o preço normal.',
+      'Entrar na lista não custa nada nem o compromete. Quando a cobrança abrir, decide você.',
+    ],
+    imgAlt: 'IFC Viewer Online com um modelo aberto e o painel do Health Score com o que corrigir',
+    imgCap: 'O visualizador e o Health Score: gratuitos hoje, e a base dos planos pagos.',
+    faqH: 'Perguntas',
+    faq: [
+      ['O visualizador gratuito continua gratuito?', 'Sim. Tudo o que hoje é gratuito no navegador continua gratuito: visualizador, Health Score, IDS, BCF e exportação. Os planos pagos só acrescentam o que precisa dos nossos servidores e novas ferramentas profissionais.'],
+      ['Quando começa a cobrança?', 'Em janeiro de 2027. Até lá nada é cobrado e não se pede cartão. Escrevemos à lista quando abrir.'],
+      ['Posso cancelar?', 'Sim, a qualquer momento. Os planos mensais terminam no fim do mês; sair da lista é um clique em qualquer email.'],
+      ['Os meus ficheiros ficam no navegador?', 'Em todas as funções gratuitas, sim: o IFC é lido no seu computador e nada é enviado. Só as funções pagas que precisam de servidor, como abrir ficheiros pesados por si, enviam um ficheiro, e só quando pede.'],
+      ['O que fazem com o meu email?', 'Usamo-lo só para avisar quando o Pro abrir e guardar o seu preço de fundador. Sem newsletter, sem partilha.'],
+    ],
+    formH: 'Entrar na lista de fundadores',
+    pricing: 'Ver todos os preços',
+  },
+}
+
+const it: FounderCopy = {
+  label: 'Lista dei fondatori',
+  title: 'Pro apre a gennaio 2027. Tieni subito il prezzo fondatore.',
+  body: 'Lascia la tua email e ti teniamo il −{d} % sul primo anno di Pro. Pro costa {m} al mese, o {y} al mese con pagamento annuale. Il visualizzatore gratuito resta gratuito.',
+  points: [
+    'Ogni revisione controllata, ogni modifica segnata',
+    'Report con il tuo logo, come link che il cliente può verificare',
+    'File pesanti fino a 150 MB aperti per te',
+  ],
+  more: 'Di più sulla lista dei fondatori',
+  emailLabel: 'Email',
+  placeholder: 'tu@azienda.com',
+  submit: 'Tieni il mio prezzo',
+  saving: 'Salvataggio…',
+  ok: 'Fatto. Il tuo prezzo fondatore è riservato; ti scriveremo quando apre Pro.',
+  err: 'Impossibile salvare. Controlla l’indirizzo e riprova.',
+  privacy: 'Usiamo questa email solo per avvisarti quando apre Pro. Disiscrizione con un clic.',
+  privacyLink: 'Informativa sulla privacy',
+  page: {
+    title: 'Lista dei fondatori: −{d} % su Pro — IFC Viewer',
+    desc: 'Pro e Progetto aprono a gennaio 2027. Entra nella lista dei fondatori e tieni il −{d} % sul primo anno. Il visualizzatore IFC resta gratuito.',
+    nav: 'Lista dei fondatori',
+    home: 'IFC Viewer Online',
+    kicker: 'Lista dei fondatori · pagamenti da gennaio 2027',
+    h1: 'Tieni il prezzo fondatore prima che apra Pro',
+    lead: 'I piani a pagamento aprono a gennaio 2027. Lascia ora la tua email e tieni il −{d} % sul primo anno, su Pro o Progetto annuale. Una email all’apertura, nient’altro.',
+    plansH: 'Cosa aggiungono i piani a pagamento',
+    pro: { h: 'Pro, per una persona', price: '{m} / mese, o {y} / mese con pagamento annuale ({t} l’anno)', items: [
+      'Ogni revisione controllata, ogni modifica segnata, ogni report con il tuo nome',
+      'Report con il tuo logo, come link che il cliente può aprire e verificare',
+      'File pesanti fino a 150 MB aperti per te, 20 al mese',
+      'Consegne conservate online nell’UE (in arrivo)',
+    ] },
+    project: { h: 'Progetto, per un team che riceve modelli', price: '{pm} per progetto attivo / mese, {ps} postazioni incluse', items: [
+      'Un link di caricamento per progetto che controlla ogni file prima che ti arrivi',
+      'I subappaltatori inviano gratis e non occupano mai una postazione',
+      'I tuoi requisiti controllati su ogni file ricevuto (in arrivo)',
+    ] },
+    free: 'Il visualizzatore gratuito non cambia: aprire, misurare, Health Score, IDS e BCF restano gratuiti nel browser, senza account.',
+    offerH: 'L’offerta fondatore',
+    offer: [
+      '−{d} % sul primo anno di Pro o Progetto con pagamento annuale. Su Pro sono {fy} il primo anno invece di {t}.',
+      'Per i primi {n} clienti. L’offerta chiude il 31 gennaio 2027; dopo il primo anno vale il prezzo normale.',
+      'Iscriversi non costa nulla e non impegna a nulla. Quando aprono i pagamenti, decidi tu.',
+    ],
+    imgAlt: 'IFC Viewer Online con un modello aperto e il pannello Health Score con cosa correggere',
+    imgCap: 'Il visualizzatore e l’Health Score: gratuiti oggi, e la base dei piani a pagamento.',
+    faqH: 'Domande',
+    faq: [
+      ['Il visualizzatore gratuito resta gratuito?', 'Sì. Tutto ciò che oggi è gratuito nel browser resta gratuito: visualizzatore, Health Score, IDS, BCF ed esportazione. I piani a pagamento aggiungono solo ciò che richiede i nostri server e nuovi strumenti professionali.'],
+      ['Quando iniziano i pagamenti?', 'A gennaio 2027. Fino ad allora non si paga nulla e non si chiede alcuna carta. Scriveremo alla lista all’apertura.'],
+      ['Posso disdire?', 'Sì, in qualsiasi momento. I piani mensili terminano a fine mese; uscire dalla lista è un clic da qualsiasi email.'],
+      ['I miei file restano nel browser?', 'Per tutte le funzioni gratuite, sì: l’IFC viene letto sul tuo computer e nulla viene caricato. Solo le funzioni a pagamento che richiedono un server, come aprire file pesanti per te, inviano un file, e solo quando lo chiedi.'],
+      ['Cosa fate con la mia email?', 'La usiamo solo per avvisarti quando apre Pro e tenere il tuo prezzo fondatore. Nessuna newsletter, nessuna cessione.'],
+    ],
+    formH: 'Entra nella lista dei fondatori',
+    pricing: 'Vedi tutti i prezzi',
+  },
+}
+
+const ca: FounderCopy = {
+  label: 'Llista de fundadors',
+  title: 'Pro obre el gener de 2027. Guarda ja el preu de fundador.',
+  body: 'Deixa el teu correu i et guardem −{d} % el primer any de Pro. Pro costa {m} al mes, o {y} al mes amb pagament anual. El visor gratuït continua sent gratuït.',
+  points: [
+    'Cada revisió comprovada, cada canvi marcat',
+    'Informes amb el teu logo, com a enllaç que el client pot verificar',
+    'Fitxers pesats de fins a 150 MB oberts per tu',
+  ],
+  more: 'Més sobre la llista de fundadors',
+  emailLabel: 'Correu',
+  placeholder: 'tu@empresa.com',
+  submit: 'Guardar el meu preu',
+  saving: 'Desant…',
+  ok: 'Fet. El teu preu de fundador queda guardat; t’escriurem quan obri Pro.',
+  err: 'No s’ha pogut desar. Revisa l’adreça i torna-ho a provar.',
+  privacy: 'Només fem servir aquest correu per avisar-te quan obri Pro. Baixa amb un clic.',
+  privacyLink: 'Política de privadesa',
+  page: {
+    title: 'Llista de fundadors: −{d} % a Pro — IFC Viewer',
+    desc: 'Pro i Projecte obren el gener de 2027. Apunta’t a la llista de fundadors i guarda −{d} % el primer any. El visor IFC gratuït continua gratuït.',
+    nav: 'Llista de fundadors',
+    home: 'IFC Viewer Online',
+    kicker: 'Llista de fundadors · el cobrament obre el gener de 2027',
+    h1: 'Guarda el preu de fundador abans que obri Pro',
+    lead: 'Els plans de pagament obren el gener de 2027. Deixa ara el teu correu i guardes −{d} % el primer any, a Pro o Projecte anual. Un correu quan obri, res més.',
+    plansH: 'Què afegeixen els plans de pagament',
+    pro: { h: 'Pro, per a una persona', price: '{m} / mes, o {y} / mes amb pagament anual ({t} l’any)', items: [
+      'Cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom',
+      'Informes amb el teu logo, com a enllaç que el client pot obrir i verificar',
+      'Fitxers pesats de fins a 150 MB oberts per tu, 20 al mes',
+      'Lliuraments desats en línia a la UE (aviat)',
+    ] },
+    project: { h: 'Projecte, per a un equip que rep models', price: '{pm} per projecte actiu / mes, {ps} places incloses', items: [
+      'Un enllaç de pujada per projecte que comprova cada fitxer abans que t’arribi',
+      'Els subcontractistes envien de franc i mai no ocupen una plaça',
+      'Els teus requisits comprovats en cada fitxer que reps (aviat)',
+    ] },
+    free: 'El visor gratuït no canvia: obrir, mesurar, el Health Score, IDS i BCF continuen gratuïts al navegador, sense compte.',
+    offerH: 'L’oferta de fundador',
+    offer: [
+      '−{d} % el primer any de Pro o Projecte amb pagament anual. A Pro són {fy} el primer any en lloc de {t}.',
+      'Per als primers {n} clients. L’oferta tanca el 31 de gener de 2027; després del primer any s’aplica el preu normal.',
+      'Apuntar-s’hi no costa res ni et compromet a res. Quan obri el cobrament, decideixes tu.',
+    ],
+    imgAlt: 'IFC Viewer Online amb un model obert i el plafó del Health Score amb el que cal corregir',
+    imgCap: 'El visor i el Health Score: gratuïts avui, i la base dels plans de pagament.',
+    faqH: 'Preguntes',
+    faq: [
+      ['El visor gratuït continua sent gratuït?', 'Sí. Tot el que avui és gratuït al navegador continua gratuït: visor, Health Score, IDS, BCF i exportació. Els plans de pagament només afegeixen el que necessita els nostres servidors i eines professionals noves.'],
+      ['Quan comença el cobrament?', 'El gener de 2027. Fins aleshores no es cobra res ni es demana targeta. Escriurem a la llista quan obri.'],
+      ['Puc cancel·lar?', 'Sí, en qualsevol moment. Els plans mensuals acaben a final de mes; sortir de la llista és un clic en qualsevol correu.'],
+      ['Els meus fitxers es queden al navegador?', 'En totes les funcions gratuïtes, sí: l’IFC es llegeix al teu ordinador i no es puja res. Només les funcions de pagament que necessiten servidor, com obrir fitxers pesats per tu, envien un fitxer, i només quan ho demanes.'],
+      ['Què feu amb el meu correu?', 'Només el fem servir per avisar-te quan obri Pro i guardar el teu preu de fundador. Sense butlletí i sense cedir-lo.'],
+    ],
+    formH: 'Apunta’t a la llista de fundadors',
+    pricing: 'Veure tots els preus',
+  },
+}
+
+const zh: FounderCopy = {
+  label: '创始用户名单',
+  title: 'Pro 将于 2027 年 1 月推出。现在就保留创始价。',
+  body: '留下邮箱，我们为您保留 Pro 首年 −{d} % 的优惠。Pro 每月 {m}，按年付费为每月 {y}。免费查看器继续免费。',
+  points: [
+    '每个修订版都经过检查，每处变更都有标记',
+    '带您标志的报告，以客户可验证的链接提供',
+    '最大 150 MB 的大文件由我们为您打开',
+  ],
+  more: '了解创始用户名单',
+  emailLabel: '邮箱',
+  placeholder: 'you@company.com',
+  submit: '保留我的价格',
+  saving: '正在保存…',
+  ok: '完成。您的创始价已保留；Pro 推出时我们会通知您。',
+  err: '保存失败。请检查邮箱地址后重试。',
+  privacy: '此邮箱仅用于在 Pro 推出时通知您。一键退订。',
+  privacyLink: '隐私政策',
+  page: {
+    title: '创始用户名单：Pro 首年 −{d} % — IFC Viewer Online',
+    desc: 'Pro 和项目版将于 2027 年 1 月推出。加入创始用户名单，保留首年 −{d} % 的优惠。免费 IFC 查看器继续免费。',
+    nav: '创始用户名单',
+    home: 'IFC Viewer Online',
+    kicker: '创始用户名单 · 2027 年 1 月开始收费',
+    h1: '在 Pro 推出前保留创始价',
+    lead: '付费方案将于 2027 年 1 月推出。现在留下邮箱，即可在按年付费的 Pro 或项目版上保留首年 −{d} % 的优惠。推出时只发一封邮件，别无其他。',
+    plansH: '付费方案增加了什么',
+    pro: { h: 'Pro，个人使用', price: '每月 {m}，或按年付费每月 {y}（每年 {t}）', items: [
+      '每个修订版都经过检查，每处变更都有标记，每份报告都署您的名字',
+      '带您标志的报告，以客户可打开并验证的链接提供',
+      '最大 150 MB 的大文件由我们为您打开，每月 20 个',
+      '交付成果在欧盟境内在线保存（即将推出）',
+    ] },
+    project: { h: '项目版，适合接收模型的团队', price: '每个活跃项目每月 {pm}，含 {ps} 个席位', items: [
+      '每个项目一个上传链接，文件到达您之前先经过检查',
+      '分包商免费发送，从不占用席位',
+      '您收到的每个文件都按您的要求检查（即将推出）',
+    ] },
+    free: '免费查看器不会改变：打开、测量、Health Score、IDS 和 BCF 继续在浏览器中免费使用，无需账户。',
+    offerH: '创始优惠',
+    offer: [
+      '按年付费的 Pro 或项目版首年 −{d} %。Pro 首年为 {fy}，而不是 {t}。',
+      '仅限前 {n} 位客户。优惠于 2027 年 1 月 31 日截止；首年之后按正常价格计费。',
+      '加入名单不收费，也没有任何义务。开始收费时由您决定。',
+    ],
+    imgAlt: 'IFC Viewer Online 打开了一个模型，Health Score 面板列出需要修复的问题',
+    imgCap: '查看器和 Health Score：今天免费，也是付费方案的基础。',
+    faqH: '常见问题',
+    faq: [
+      ['免费查看器还免费吗？', '是的。今天在浏览器中免费的一切都继续免费：查看器、Health Score、IDS、BCF 和导出。付费方案只增加需要我们服务器的功能和新的专业工具。'],
+      ['什么时候开始收费？', '2027 年 1 月。在此之前不收任何费用，也不需要银行卡。开始时我们会通知名单上的用户。'],
+      ['可以取消吗？', '可以，随时取消。月付方案在月底结束；在任意邮件中一键即可退出名单。'],
+      ['我的文件会留在浏览器中吗？', '所有免费功能都是如此：IFC 在您的电脑上读取，不上传任何内容。只有需要服务器的付费功能（例如为您打开大文件）才会发送文件，并且只在您要求时发送。'],
+      ['你们如何使用我的邮箱？', '只用于在 Pro 推出时通知您并保留您的创始价。没有新闻通讯，也不共享。'],
+    ],
+    formH: '加入创始用户名单',
+    pricing: '查看全部价格',
+  },
+}
+
+const ja: FounderCopy = {
+  label: '創設者リスト',
+  title: 'Pro は 2027 年 1 月に開始。創設者価格を今のうちに確保。',
+  body: 'メールアドレスを残すと、Pro 初年度の −{d} % を確保します。Pro は月額 {m}、年払いなら月額 {y} です。無料ビューアは無料のままです。',
+  points: [
+    'すべての改訂をチェックし、すべての変更を表示',
+    '自社ロゴ入りのレポートを、クライアントが検証できるリンクで',
+    '最大 150 MB の重いファイルをこちらで開きます',
+  ],
+  more: '創設者リストの詳細',
+  emailLabel: 'メール',
+  placeholder: 'you@company.com',
+  submit: '価格を確保',
+  saving: '保存中…',
+  ok: '完了しました。創設者価格を確保しました。Pro 開始時にお知らせします。',
+  err: '保存できませんでした。アドレスを確認して、もう一度お試しください。',
+  privacy: 'このメールは Pro 開始のお知らせにのみ使用します。ワンクリックで解除できます。',
+  privacyLink: 'プライバシーポリシー',
+  page: {
+    title: '創設者リスト：Pro が −{d} % — IFC Viewer Online',
+    desc: 'Pro とプロジェクトは 2027 年 1 月に開始。創設者リストに登録して初年度 −{d} % を確保。無料の IFC ビューアは無料のままです。',
+    nav: '創設者リスト',
+    home: 'IFC Viewer Online',
+    kicker: '創設者リスト · 課金開始は 2027 年 1 月',
+    h1: 'Pro 開始前に創設者価格を確保',
+    lead: '有料プランは 2027 年 1 月に開始します。今メールアドレスを残すと、年払いの Pro またはプロジェクトで初年度 −{d} % を確保できます。開始時に 1 通送るだけです。',
+    plansH: '有料プランで加わるもの',
+    pro: { h: 'Pro（個人向け）', price: '月額 {m}、または年払いで月額 {y}（年 {t}）', items: [
+      'すべての改訂をチェックし、すべての変更を表示し、すべてのレポートにあなたの名前',
+      '自社ロゴ入りのレポートを、クライアントが開いて検証できるリンクで',
+      '最大 150 MB の重いファイルをこちらで開きます（月 20 件）',
+      '成果物を EU 内にオンライン保存（準備中）',
+    ] },
+    project: { h: 'プロジェクト（モデルを受け取るチーム向け）', price: 'アクティブなプロジェクトごとに月額 {pm}、{ps} 席込み', items: [
+      'プロジェクトごとのアップロードリンクで、届く前に各ファイルをチェック',
+      '協力会社は無料で送信でき、席を使いません',
+      '受け取るすべてのファイルを要件どおりにチェック（準備中）',
+    ] },
+    free: '無料ビューアは変わりません。開く、計測、Health Score、IDS、BCF はブラウザで無料のまま、アカウントも不要です。',
+    offerH: '創設者特典',
+    offer: [
+      '年払いの Pro またはプロジェクトの初年度が −{d} %。Pro なら初年度は {t} ではなく {fy} です。',
+      '先着 {n} 社まで。特典は 2027 年 1 月 31 日に終了し、2 年目以降は通常価格です。',
+      '登録は無料で、何の義務もありません。課金開始時にご判断ください。',
+    ],
+    imgAlt: 'モデルを開いた IFC Viewer Online と、修正点を一覧表示する Health Score パネル',
+    imgCap: 'ビューアと Health Score：今日は無料で、有料プランの土台です。',
+    faqH: 'よくある質問',
+    faq: [
+      ['無料ビューアは無料のままですか？', 'はい。今ブラウザで無料のものはすべて無料のままです：ビューア、Health Score、IDS、BCF、エクスポート。有料プランはサーバーが必要な機能と新しいプロ向けツールを追加するだけです。'],
+      ['課金はいつ始まりますか？', '2027 年 1 月です。それまでは一切請求されず、カードも不要です。開始時にリストへお知らせします。'],
+      ['解約できますか？', 'はい、いつでも。月払いプランは月末で終了し、リストからの解除はどのメールからでもワンクリックです。'],
+      ['ファイルはブラウザ内に留まりますか？', '無料機能ではすべてそうです。IFC はお使いのコンピューターで読み込まれ、何もアップロードされません。重いファイルを開くなどサーバーが必要な有料機能だけが、ご依頼時にのみファイルを送信します。'],
+      ['メールアドレスは何に使いますか？', 'Pro 開始のお知らせと創設者価格の確保にのみ使います。ニュースレターも第三者提供もありません。'],
+    ],
+    formH: '創設者リストに登録',
+    pricing: 'すべての料金を見る',
+  },
+}
+
+const th: FounderCopy = {
+  label: 'รายชื่อผู้ก่อตั้ง',
+  title: 'Pro เปิดเดือนมกราคม 2027 เก็บราคาผู้ก่อตั้งไว้ตั้งแต่ตอนนี้',
+  body: 'ฝากอีเมลไว้ แล้วเราจะเก็บส่วนลด −{d} % ปีแรกของ Pro ไว้ให้คุณ Pro ราคา {m} ต่อเดือน หรือ {y} ต่อเดือนเมื่อจ่ายรายปี ตัวดูฟรียังคงฟรี',
+  points: [
+    'ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง',
+    'รายงานพร้อมโลโก้ของคุณ เป็นลิงก์ที่ลูกค้าตรวจสอบได้',
+    'เราเปิดไฟล์ขนาดใหญ่สูงสุด 150 MB ให้คุณ',
+  ],
+  more: 'ข้อมูลเพิ่มเติมเกี่ยวกับรายชื่อผู้ก่อตั้ง',
+  emailLabel: 'อีเมล',
+  placeholder: 'you@company.com',
+  submit: 'เก็บราคาของฉัน',
+  saving: 'กำลังบันทึก…',
+  ok: 'เรียบร้อย ราคาผู้ก่อตั้งของคุณถูกเก็บไว้แล้ว เราจะแจ้งเมื่อ Pro เปิด',
+  err: 'บันทึกไม่สำเร็จ ตรวจสอบที่อยู่อีเมลแล้วลองอีกครั้ง',
+  privacy: 'เราใช้อีเมลนี้เพื่อแจ้งเมื่อ Pro เปิดเท่านั้น ยกเลิกได้ในคลิกเดียว',
+  privacyLink: 'นโยบายความเป็นส่วนตัว',
+  page: {
+    title: 'รายชื่อผู้ก่อตั้ง: ลด −{d} % สำหรับ Pro — IFC Viewer',
+    desc: 'Pro และ Project เปิดเดือนมกราคม 2027 ลงชื่อในรายชื่อผู้ก่อตั้งและเก็บส่วนลด −{d} % ปีแรก ตัวดู IFC ฟรียังคงฟรี',
+    nav: 'รายชื่อผู้ก่อตั้ง',
+    home: 'IFC Viewer Online',
+    kicker: 'รายชื่อผู้ก่อตั้ง · เริ่มเก็บเงินมกราคม 2027',
+    h1: 'เก็บราคาผู้ก่อตั้งก่อนที่ Pro จะเปิด',
+    lead: 'แผนแบบชำระเงินเปิดเดือนมกราคม 2027 ฝากอีเมลตอนนี้ แล้วคุณจะได้ส่วนลด −{d} % ปีแรก สำหรับ Pro หรือ Project แบบรายปี เราส่งอีเมลฉบับเดียวเมื่อเปิด ไม่มีอย่างอื่น',
+    plansH: 'แผนแบบชำระเงินเพิ่มอะไรบ้าง',
+    pro: { h: 'Pro สำหรับหนึ่งคน', price: '{m} / เดือน หรือ {y} / เดือนเมื่อจ่ายรายปี ({t} ต่อปี)', items: [
+      'ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ',
+      'รายงานพร้อมโลโก้ของคุณ เป็นลิงก์ที่ลูกค้าเปิดและตรวจสอบได้',
+      'เราเปิดไฟล์ขนาดใหญ่สูงสุด 150 MB ให้คุณ 20 ไฟล์ต่อเดือน',
+      'เก็บงานส่งมอบออนไลน์ใน EU (เร็วๆ นี้)',
+    ] },
+    project: { h: 'Project สำหรับทีมที่รับโมเดล', price: '{pm} ต่อโปรเจกต์ที่ใช้งาน / เดือน รวม {ps} ที่นั่ง', items: [
+      'ลิงก์อัปโหลดหนึ่งลิงก์ต่อโปรเจกต์ ตรวจทุกไฟล์ก่อนถึงมือคุณ',
+      'ผู้รับเหมาช่วงส่งได้ฟรีและไม่ใช้ที่นั่ง',
+      'ตรวจข้อกำหนดของคุณกับทุกไฟล์ที่ได้รับ (เร็วๆ นี้)',
+    ] },
+    free: 'ตัวดูฟรีไม่เปลี่ยนแปลง: การเปิด การวัด Health Score, IDS และ BCF ยังฟรีในเบราว์เซอร์ ไม่ต้องมีบัญชี',
+    offerH: 'ข้อเสนอผู้ก่อตั้ง',
+    offer: [
+      'ลด −{d} % ปีแรกสำหรับ Pro หรือ Project แบบรายปี สำหรับ Pro คือ {fy} ในปีแรกแทน {t}',
+      'สำหรับลูกค้า {n} รายแรก ข้อเสนอปิดวันที่ 31 มกราคม 2027 หลังปีแรกใช้ราคาปกติ',
+      'การลงชื่อไม่มีค่าใช้จ่ายและไม่มีข้อผูกมัด เมื่อเปิดเก็บเงิน คุณเป็นผู้ตัดสินใจ',
+    ],
+    imgAlt: 'IFC Viewer Online เปิดโมเดลพร้อมแผง Health Score ที่แสดงสิ่งที่ต้องแก้ไข',
+    imgCap: 'ตัวดูและ Health Score: ฟรีในวันนี้ และเป็นฐานของแผนแบบชำระเงิน',
+    faqH: 'คำถาม',
+    faq: [
+      ['ตัวดูฟรียังฟรีอยู่ไหม', 'ใช่ ทุกอย่างที่ฟรีในเบราว์เซอร์วันนี้ยังคงฟรี: ตัวดู, Health Score, IDS, BCF และการส่งออก แผนแบบชำระเงินเพิ่มเฉพาะสิ่งที่ต้องใช้เซิร์ฟเวอร์ของเราและเครื่องมือมืออาชีพใหม่'],
+      ['เริ่มเก็บเงินเมื่อไร', 'มกราคม 2027 ก่อนหน้านั้นไม่มีการเรียกเก็บเงินและไม่ต้องใช้บัตร เราจะแจ้งรายชื่อเมื่อเปิด'],
+      ['ยกเลิกได้ไหม', 'ได้ทุกเมื่อ แผนรายเดือนสิ้นสุดเมื่อสิ้นเดือน และออกจากรายชื่อได้ในคลิกเดียวจากอีเมลใดก็ได้'],
+      ['ไฟล์ของฉันอยู่ในเบราว์เซอร์ไหม', 'สำหรับทุกฟีเจอร์ฟรี ใช่: IFC ถูกอ่านบนคอมพิวเตอร์ของคุณและไม่มีการอัปโหลด เฉพาะฟีเจอร์แบบชำระเงินที่ต้องใช้เซิร์ฟเวอร์ เช่น เปิดไฟล์ใหญ่ให้คุณ จึงส่งไฟล์ และเฉพาะเมื่อคุณขอ'],
+      ['คุณทำอะไรกับอีเมลของฉัน', 'ใช้เพื่อแจ้งเมื่อ Pro เปิดและเก็บราคาผู้ก่อตั้งของคุณเท่านั้น ไม่มีจดหมายข่าว ไม่แบ่งปัน'],
+    ],
+    formH: 'ลงชื่อในรายชื่อผู้ก่อตั้ง',
+    pricing: 'ดูราคาทั้งหมด',
+  },
+}
+
+export const FOUNDER_COPY: Record<FounderLang, FounderCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }

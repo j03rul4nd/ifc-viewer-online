@@ -8,8 +8,8 @@
 
 import type { HomeLang } from './home-copy'
 
-export type StorySection = 'hero' | 'proof' | 'how' | 'jobs' | 'trust' | 'paid' | 'more' | 'faq' | 'final'
-export const STORY_ORDER: StorySection[] = ['hero', 'proof', 'how', 'jobs', 'trust', 'paid', 'more', 'faq', 'final']
+export type StorySection = 'hero' | 'proof' | 'founder' | 'how' | 'jobs' | 'trust' | 'paid' | 'more' | 'faq' | 'final'
+export const STORY_ORDER: StorySection[] = ['hero', 'proof', 'founder', 'how', 'jobs', 'trust', 'paid', 'more', 'faq', 'final']
 
 interface Item { title: string; body: string }
 

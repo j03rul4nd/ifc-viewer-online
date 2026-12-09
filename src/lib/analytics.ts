@@ -287,6 +287,10 @@ export type LeadProps =
       surface: 'validation_founder'
       band: 'good' | 'fair' | 'poor'; score: number
     }
+  | {
+      /** The founder-list block on the home page (January 2027 waitlist). */
+      surface: 'home_founder'
+    }
 
 /** Founder-price email card under the Health Score was on screen (once per session). */
 export function trackFounderCardShown(props: { band: 'good' | 'fair' | 'poor'; score: number; surface: 'desktop' | 'mobile' }): void {
