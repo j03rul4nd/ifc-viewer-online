@@ -8,7 +8,7 @@
 
 export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 export const DEFAULT_SITE_KEY = '0x4AAAAAAGmxXZAWIAP6Utnk'
-const TIMEOUT_MS = 30_000
+const TIMEOUT_MS = 8_000
 
 interface TurnstileApi {
   render(el: HTMLElement, opts: Record<string, unknown>): string
