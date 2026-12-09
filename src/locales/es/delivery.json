@@ -71,6 +71,7 @@
       "hash": "Leyendo",
       "rules": "Reglas del Health Score {{pct}}%",
       "ids": "IDS {{pct}}%",
+      "clashes": "Colisiones {{pct}}%",
       "report": "Escribiendo el informe"
     },
     "failedFile": "No se pudo leer {{name}}.",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} ahora falla: {{from}} → {{to}}",
         "fixed": "{{label}} corregido: {{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "Máximo de colisiones abiertas",
+      "toggle": "Comprobación de colisiones (revisa cada archivo al comprobarlo)",
+      "summary": "{{elements}} elementos revisados · {{duplicates}} duplicados · {{hard}} colisiones estructura × instalaciones",
+      "kind": {
+        "duplicate": "Duplicado",
+        "hard": "Colisión"
+      },
+      "missing": "Este archivo aún no tiene revisión de colisiones. Activa la comprobación y vuelve a comprobar el archivo.",
+      "scope": "Revisión dentro del archivo: elementos duplicados, y estructura contra tuberías, conductos y cables modelados en el mismo archivo. Las colisiones entre modelos distintos están en el panel de colisiones del visor."
     }
   }
 }

@@ -71,6 +71,7 @@
       "hash": "Reading",
       "rules": "Health Score rules {{pct}}%",
       "ids": "IDS {{pct}}%",
+      "clashes": "Clashes {{pct}}%",
       "report": "Writing report"
     },
     "failedFile": "{{name}} could not be read.",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} now fails: {{from}} → {{to}}",
         "fixed": "{{label}} fixed: {{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "Maximum open clashes",
+      "toggle": "Clash check (scans each file when it is checked)",
+      "summary": "{{elements}} elements scanned · {{duplicates}} duplicates · {{hard}} structure × services clashes",
+      "kind": {
+        "duplicate": "Duplicate",
+        "hard": "Clash"
+      },
+      "missing": "No clash scan for this file yet. Turn the check on, then check the file again.",
+      "scope": "In-file scan: duplicated elements, and structure against pipes, ducts and cables modelled in the same file. Clashes between separate models are in the viewer's clash panel."
     }
   }
 }

@@ -71,6 +71,7 @@
       "hash": "Llegint",
       "rules": "Regles del Health Score {{pct}}%",
       "ids": "IDS {{pct}}%",
+      "clashes": "Col·lisions {{pct}}%",
       "report": "Escrivint l'informe"
     },
     "failedFile": "No s'ha pogut llegir {{name}}.",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} ara falla: {{from}} → {{to}}",
         "fixed": "{{label}} corregit: {{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "Màxim de col·lisions obertes",
+      "toggle": "Comprovació de col·lisions (revisa cada fitxer en comprovar-lo)",
+      "summary": "{{elements}} elements revisats · {{duplicates}} duplicats · {{hard}} col·lisions estructura × instal·lacions",
+      "kind": {
+        "duplicate": "Duplicat",
+        "hard": "Col·lisió"
+      },
+      "missing": "Aquest fitxer encara no té revisió de col·lisions. Activa la comprovació i torna a comprovar el fitxer.",
+      "scope": "Revisió dins del fitxer: elements duplicats, i estructura contra canonades, conductes i cables modelats al mateix fitxer. Les col·lisions entre models diferents són al tauler de col·lisions del visor."
     }
   }
 }

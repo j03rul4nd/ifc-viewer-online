@@ -71,6 +71,7 @@
       "hash": "读取中",
       "rules": "Health Score 规则 {{pct}}%",
       "ids": "IDS {{pct}}%",
+      "clashes": "碰撞 {{pct}}%",
       "report": "正在生成报告"
     },
     "failedFile": "无法读取 {{name}}。",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} 现在未通过：{{from}} → {{to}}",
         "fixed": "{{label}} 已修复：{{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "未解决碰撞上限",
+      "toggle": "碰撞检查（检查时扫描每个文件）",
+      "summary": "已扫描 {{elements}} 个构件 · 重复 {{duplicates}} · 结构 × 机电碰撞 {{hard}}",
+      "kind": {
+        "duplicate": "重复",
+        "hard": "碰撞"
+      },
+      "missing": "此文件尚未进行碰撞扫描。请开启该检查，然后重新检查文件。",
+      "scope": "文件内扫描：重复构件，以及同一文件中结构与管道、风管、电缆的碰撞。不同模型之间的碰撞请在查看器的碰撞面板中查看。"
     }
   }
 }

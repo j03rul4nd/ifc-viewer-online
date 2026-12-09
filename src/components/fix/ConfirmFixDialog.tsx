@@ -123,7 +123,7 @@ export default function ConfirmFixDialog({ fixer, modelId, issues, fileName, add
               data-testid="confirm-fix-apply"
               onClick={apply}
               disabled={busy || probeState.status !== 'ready' || selection === null}
-              className="h-9 px-4 rounded-[8px] text-[12px] font-semibold text-white bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-9 px-4 rounded-[8px] text-[12px] font-semibold text-[var(--accent-contrast)] bg-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {busy ? t('confirmFix.applying') : t('confirmFix.apply')}
             </button>
@@ -139,7 +139,7 @@ export default function ConfirmFixDialog({ fixer, modelId, issues, fileName, add
           <p className="text-[12px] text-[var(--text-dim)]">{t(`confirmFix.blocked.${probeState.reason === 'device_too_large' ? 'device' : 'size'}`)}</p>
         )}
         {probeState.status === 'error' && (
-          <p className="text-[12px] text-[var(--err,#c33)]">{t('confirmFix.error', { message: probeState.message })}</p>
+          <p className="text-[12px] text-[var(--danger)]">{t('confirmFix.error', { message: probeState.message })}</p>
         )}
         {probeState.status === 'ready' && !done && (
           <Suspense fallback={<p className="text-[12px] text-[var(--text-dim)]">{t('confirmFix.loading')}</p>}>
