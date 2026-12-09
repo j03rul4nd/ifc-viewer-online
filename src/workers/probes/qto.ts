@@ -166,18 +166,21 @@ export function profileArea(p: AnyLine): number | null {
       break
     }
     case IFCLSHAPEPROFILEDEF: {
-      const d = n(p.Depth), w = n(p.Width) || d, t = n(p.Thickness), r = n(p.FilletRadius)
-      a = t * (d + w - t) + QUARTER * r * r
+      const d = n(p.Depth), w = n(p.Width) || d, t = n(p.Thickness), r = n(p.FilletRadius), e = n(p.EdgeRadius)
+      // Root fillet adds, the two toe radii take away.
+      a = t * (d + w - t) + QUARTER * r * r - 2 * QUARTER * e * e
       break
     }
     case IFCUSHAPEPROFILEDEF: {
-      const d = n(p.Depth), b = n(p.FlangeWidth), tw = n(p.WebThickness), tf = n(p.FlangeThickness), r = n(p.FilletRadius)
-      a = 2 * b * tf + (d - 2 * tf) * tw + 2 * QUARTER * r * r
+      const d = n(p.Depth), b = n(p.FlangeWidth), tw = n(p.WebThickness), tf = n(p.FlangeThickness), r = n(p.FilletRadius), e = n(p.EdgeRadius)
+      // Parallel flanges (FlangeSlope ignored: tf is the mean thickness).
+      a = 2 * b * tf + (d - 2 * tf) * tw + 2 * QUARTER * r * r - 2 * QUARTER * e * e
       break
     }
     case IFCTSHAPEPROFILEDEF: {
       const d = n(p.Depth), b = n(p.FlangeWidth), tw = n(p.WebThickness), tf = n(p.FlangeThickness), r = n(p.FilletRadius)
-      a = b * tf + (d - tf) * tw + 2 * QUARTER * r * r
+      const fe = n(p.FlangeEdgeRadius), we = n(p.WebEdgeRadius)
+      a = b * tf + (d - tf) * tw + 2 * QUARTER * r * r - 2 * QUARTER * (fe * fe + we * we)
       break
     }
     case IFCRECTANGLEHOLLOWPROFILEDEF: {

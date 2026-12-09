@@ -1,8 +1,11 @@
 // @vitest-environment node
 // F4c: qto probe (real web-ifc) + planner, in mm and m projects, IFC2x3 and IFC4.
 import { describe, it, expect, beforeAll } from 'vitest'
-import { IfcAPI, IFCELEMENTQUANTITY } from 'web-ifc'
-import { probeQto, meshVolumeArea, type QtoProbeResult } from '../../../workers/probes/qto'
+import {
+  IfcAPI, IFCELEMENTQUANTITY, IFCLSHAPEPROFILEDEF, IFCUSHAPEPROFILEDEF, IFCTSHAPEPROFILEDEF,
+  IFCRECTANGLEHOLLOWPROFILEDEF, IFCCIRCLEHOLLOWPROFILEDEF,
+} from 'web-ifc'
+import { probeQto, meshVolumeArea, profileArea, type QtoProbeResult } from '../../../workers/probes/qto'
 import { applyDiffs } from '../../../workers/export-apply'
 import { planQtoFixes, qtoFixer, qtoNameFor, QTO_FREE_LIMIT, QTO_METHOD, summariseQto, toProjectUnits, writableQtoIds } from './qto'
 import type { EditDiff, ValidationIssue } from '../../../types'
@@ -254,4 +257,39 @@ describe('parametric rolled sections (exact area, fillets included)', () => {
       })
     }
   }
+})
+
+describe('profileArea against catalogue sections (mm², ±1 %)', () => {
+  const v = (x: number) => ({ type: 4, value: x })
+  const within = (a: number | null, expected: number) => expect(Math.abs(a! - expected) / expected).toBeLessThan(0.01)
+
+  it('L100x100x10 (r1 12, r2 6): catalogue 1920', () => {
+    // 10·(100+100−10) + (1−π/4)·144 − 2·(1−π/4)·36 = 1915.4
+    within(profileArea({ type: IFCLSHAPEPROFILEDEF, Depth: v(100), Width: v(100), Thickness: v(10), FilletRadius: v(12), EdgeRadius: v(6) }), 1920)
+  })
+
+  it('UPN200 (h 200, b 75, tw 8.5, tf 11.5, r1 11.5, r2 6): parallel-flange geometry', () => {
+    // IFC U has parallel flanges; tf is the catalogue mean flange thickness.
+    // 2·75·11.5 + 177·8.5 + 2·(1−π/4)·11.5² − 2·(1−π/4)·6² = 3270.8 mm².
+    // Catalogue (tapered 8 % flanges) gives 3220: the parallel model reads ~1.6 % high.
+    const a = profileArea({ type: IFCUSHAPEPROFILEDEF, Depth: v(200), FlangeWidth: v(75), WebThickness: v(8.5), FlangeThickness: v(11.5), FilletRadius: v(11.5), EdgeRadius: v(6) })
+    within(a, 3270.8)
+    expect(Math.abs(a! - 3220) / 3220).toBeLessThan(0.02)
+  })
+
+  it('T 100x100x11 (r 10, edge radii 5 / 2.5): by hand', () => {
+    // 100·11 + 89·11 + 2·(1−π/4)·100 − 2·(1−π/4)·(25 + 6.25) = 2079 + 42.92 − 13.41 = 2108.5
+    within(profileArea({ type: IFCTSHAPEPROFILEDEF, Depth: v(100), FlangeWidth: v(100), WebThickness: v(11), FlangeThickness: v(11), FilletRadius: v(10), FlangeEdgeRadius: v(5), WebEdgeRadius: v(2.5) }), 2108.5)
+  })
+
+  it('RHS 200x100x8: hot-finished EN 10210 (ro 12, ri 8) 4471, cold-formed EN 10219 (ro 16, ri 8) 4382', () => {
+    // Catalogue masses 35.1 and 34.4 kg/m ÷ 7850. (4430 sits between the two series.)
+    const rhs = (ro: number) => profileArea({ type: IFCRECTANGLEHOLLOWPROFILEDEF, XDim: v(200), YDim: v(100), WallThickness: v(8), InnerFilletRadius: v(8), OuterFilletRadius: v(ro) })
+    within(rhs(12), 4471)
+    within(rhs(16), 4382)
+  })
+
+  it('CHS 168.3x8: catalogue 4030', () => {
+    within(profileArea({ type: IFCCIRCLEHOLLOWPROFILEDEF, Radius: v(84.15), WallThickness: v(8) }), 4030)
+  })
 })
