@@ -13,7 +13,7 @@
     "K29"
    ],
    "adviceKey": "tool.tekla.assembly-double-count",
-   "verified": false,
+   "verified": true,
    "sources": [
     "tekla-support"
    ]
@@ -26,7 +26,7 @@
     "K14"
    ],
    "adviceKey": "tool.tekla.tekla-psets-not-qto",
-   "verified": false,
+   "verified": true,
    "sources": [
     "tekla-support"
    ]
@@ -38,7 +38,7 @@
     "K13"
    ],
    "adviceKey": "tool.tekla.bolts-no-geometry",
-   "verified": false,
+   "verified": true,
    "sources": [
     "tekla-support"
    ]

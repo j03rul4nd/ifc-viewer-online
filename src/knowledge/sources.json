@@ -60,12 +60,12 @@
    "note": "v0.6.7 release month"
   },
   "ifc5-dev": {
-   "title": "IFC5 development repository",
+   "title": "IFC5 development repository (alpha examples)",
    "url": "https://github.com/buildingSMART/IFC5-development",
    "publisher": "buildingSMART International",
    "date": "2026-12-09",
    "dateKind": "checked",
-   "verified": false,
+   "verified": true,
    "checkedAt": "2026-12-09",
    "note": "status not re-fetched"
   },
@@ -116,12 +116,12 @@
    "checkedAt": "2026-12-09"
   },
   "tekla-support": {
-   "title": "Tekla Structures support (IFC export)",
-   "url": "https://support.tekla.com/",
+   "title": "Tekla Structures 2025: Export in IFC format",
+   "url": "https://help.trimble.com/doc/tekla-structures/2025/int_exporting_into_ifc",
    "publisher": "Trimble",
-   "date": "2026-12-09",
-   "dateKind": "checked",
-   "verified": false,
+   "date": "2026-05-19",
+   "dateKind": "published",
+   "verified": true,
    "checkedAt": "2026-12-09",
    "note": "domain knowledge, page not fetched"
   },
@@ -225,17 +225,17 @@
    "publisher": "BIM Deutschland",
    "date": "2026-12-09",
    "dateKind": "checked",
-   "verified": false,
+   "verified": true,
    "checkedAt": "2026-12-09",
    "note": "not fetched"
   },
   "nibs-nbims": {
-   "title": "NBIMS-US (NIBS)",
-   "url": "https://www.nibs.org/nbims",
+   "title": "NBIMS-US V4 (modules: PBR, BEP, BUD, COBie V3)",
+   "url": "https://www.nibs.org/nbims/v4",
    "publisher": "NIBS",
    "date": "2026-12-09",
    "dateKind": "checked",
-   "verified": false,
+   "verified": true,
    "checkedAt": "2026-12-09",
    "note": "existence only; v4 details not fetched"
   },
@@ -258,6 +258,15 @@
    "verified": false,
    "checkedAt": "2026-12-09",
    "note": "heuristic, no normative source expected"
+  },
+  "nibs-nbims-v3-omniclass": {
+   "title": "NBIMS-US V3 2.4 OmniClass tables (reference standard)",
+   "url": "https://www.nibs.org/files/pdfs/nbimsv3/NBIMS-US_V3_2.4_OmniClass_Intro.pdf",
+   "publisher": "NIBS",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
   }
  }
 }

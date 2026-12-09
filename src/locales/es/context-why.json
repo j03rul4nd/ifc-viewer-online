@@ -243,8 +243,8 @@
     "tekla": {
       "name": "Tekla Structures",
       "assembly-double-count": "Práctica habitual: comprueba que conjuntos y piezas no se cuentan dos veces.",
-      "tekla-psets-not-qto": "Práctica habitual: Tekla escribe Tekla Quantity en vez de los conjuntos Qto_.",
-      "bolts-no-geometry": "Práctica habitual: los tornillos pueden salir sin geometría."
+      "tekla-psets-not-qto": "Tekla en IFC4 siempre escribe cantidades; en IFC2x3 solo escribe las cantidades base si se marca la opci�n Base quantities.",
+      "bolts-no-geometry": "Tekla exporta los tornillos como B-rep; solo faltan cuando la entidad IFC de la pieza es None."
     },
     "allplan": {
       "name": "Allplan",
