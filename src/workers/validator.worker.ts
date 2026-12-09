@@ -130,6 +130,7 @@ import {
   IFCRELREFERENCEDINSPATIALSTRUCTURE,
 } from 'web-ifc'
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
+import { suggestStoreyForZ, type StoreyLevel } from '../lib/autofix/storey'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
@@ -1005,12 +1006,105 @@ function effectiveContainer(id: number, idx: SpatialIndex): number | undefined {
   return undefined
 }
 
+// ── Orphan fix: which storey an element belongs to ───────────────────────────
+
+/** A number out of web-ifc's value wrappers (plain, {value}, or a measure's internals). */
+function numOf(v: unknown): number | undefined {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : undefined
+  if (!v || typeof v !== 'object') return undefined
+  const o = v as { value?: unknown; _representationValue?: unknown; _internalValue?: unknown }
+  for (const c of [o.value, o._representationValue, o._internalValue]) {
+    const n = typeof c === 'number' ? c : typeof c === 'string' ? Number(c) : NaN
+    if (Number.isFinite(n)) return n
+  }
+  return undefined
+}
+
+interface StoreyFinder {
+  /** Storey whose ObjectPlacement is the given IfcLocalPlacement. */
+  byPlacement: Map<number, number>
+  levels: StoreyLevel[]
+  /** IfcLocalPlacement → absolute Z (translations only). */
+  zCache: Map<number, number | undefined>
+}
+
+/**
+ * Absolute Z of an IfcLocalPlacement: the sum of the Z of each Location up the
+ * PlacementRelTo chain. Rotations are ignored — storey and element placements
+ * are tilted in practice almost never, and a wrong guess only costs a
+ * suggestion the user confirms.
+ */
+function placementZ(api: IfcAPI, modelId: number, placementId: number, cache: Map<number, number | undefined>, depth = 0): number | undefined {
+  if (cache.has(placementId)) return cache.get(placementId)
+  if (depth > 64) return undefined
+  let z: number | undefined
+  try {
+    const pl = getLine<{ PlacementRelTo?: MaybeRef; RelativePlacement?: MaybeRef }>(api, modelId, placementId)
+    const axisId = getRefId(pl.RelativePlacement ?? null)
+    let local: number | undefined = 0
+    if (axisId !== null) {
+      const axis = getLine<{ Location?: MaybeRef }>(api, modelId, axisId)
+      const locId = getRefId(axis.Location ?? null)
+      if (locId !== null) {
+        const pt = getLine<{ Coordinates?: unknown[] }>(api, modelId, locId)
+        local = pt.Coordinates && pt.Coordinates.length >= 3 ? numOf(pt.Coordinates[2]) : 0
+      }
+    }
+    const parentId = getRefId(pl.PlacementRelTo ?? null)
+    const base = parentId === null ? 0 : placementZ(api, modelId, parentId, cache, depth + 1)
+    z = local === undefined || base === undefined ? undefined : base + local
+  } catch { z = undefined }
+  cache.set(placementId, z)
+  return z
+}
+
+/** Storeys and their heights; null when a suggestion would be a guess between buildings. */
+function buildStoreyFinder(api: IfcAPI, modelId: number): StoreyFinder | null {
+  if (api.GetLineIDsWithType(modelId, IFCBUILDING).size() > 1) return null
+  const finder: StoreyFinder = { byPlacement: new Map(), levels: [], zCache: new Map() }
+  const ids = api.GetLineIDsWithType(modelId, IFCBUILDINGSTOREY)
+  for (let i = 0; i < ids.size(); i++) {
+    const id = ids.get(i)
+    try {
+      const st = getLine<{ ObjectPlacement?: MaybeRef; Elevation?: unknown }>(api, modelId, id)
+      const plId = getRefId(st.ObjectPlacement ?? null)
+      let elevation: number | undefined
+      if (plId !== null) {
+        finder.byPlacement.set(plId, id)
+        elevation = placementZ(api, modelId, plId, finder.zCache)
+      }
+      elevation ??= numOf(st.Elevation)
+      if (elevation !== undefined) finder.levels.push({ id, elevation })
+    } catch { skipCorrupt() }
+  }
+  return finder.levels.length > 0 || finder.byPlacement.size > 0 ? finder : null
+}
+
+/**
+ * The storey an orphan most likely belongs to: the storey its placement hangs
+ * off, else the storey whose elevation range holds its placement height.
+ */
+function suggestStorey(api: IfcAPI, modelId: number, ent: { ObjectPlacement?: MaybeRef }, finder: StoreyFinder | null): number | undefined {
+  if (!finder) return undefined
+  let plId = getRefId(ent.ObjectPlacement ?? null)
+  if (plId === null) return undefined
+  const start = plId
+  for (let depth = 0; plId !== null && depth < 64; depth++) {
+    const storey = finder.byPlacement.get(plId)
+    if (storey !== undefined) return storey
+    try { plId = getRefId(getLine<{ PlacementRelTo?: MaybeRef }>(api, modelId, plId).PlacementRelTo ?? null) } catch { break }
+  }
+  const z = placementZ(api, modelId, start, finder.zCache)
+  return z === undefined ? undefined : suggestStoreyForZ(finder.levels, z)
+}
+
 async function ruleOrphanElement(
   api: IfcAPI,
   modelId: number,
   idx: SpatialIndex,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
+  let finder: StoreyFinder | null | undefined // built on the first orphan only
   for (const typeId of CONTAINMENT_ELEMENT_TYPES) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {
@@ -1021,7 +1115,9 @@ async function ruleOrphanElement(
         // true orphan.
         const refs = idx.referenced.get(id)
         try {
-          const ent = getLine<IfcBaseEntity>(api, modelId, id)
+          const ent = getLine<IfcBaseEntity & { ObjectPlacement?: MaybeRef }>(api, modelId, id)
+          if (finder === undefined) finder = buildStoreyFinder(api, modelId)
+          const suggested = suggestStorey(api, modelId, ent, finder)
           issues.push({
             id: newIssueId(),
             ruleId: 'RULE_ORPHAN_ELEMENT',
@@ -1034,7 +1130,8 @@ async function ruleOrphanElement(
               ? `Element is only referenced in ${refs.map((r) => TYPE_NAME[idx.entityTypes.get(r) ?? 0] ?? 'a spatial element').join(', ')} — it should also be contained in exactly one spatial element`
               : 'Element is not contained in any spatial structure element',
             path: refs ? getSpatialPath(refs[0], idx).concat(idx.names.get(refs[0]) || `#${refs[0]}`) : [],
-            autoFixable: false,
+            autoFixable: suggested !== undefined,
+            ...(suggested !== undefined ? { suggestedContainerId: suggested } : {}),
           })
         } catch { skipCorrupt() /* corrupt entity — skip */ }
       }

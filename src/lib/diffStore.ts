@@ -90,12 +90,13 @@ export function buildSetPropertyCommand(
   oldValue: string,
   newValue: string,
   modelId?: string,
+  valueType?: 'IfcBoolean',
 ): EditorCommand {
   return {
     id:          crypto.randomUUID(),
     timestamp:   Date.now(),
     description: `Set property "${propName}" in "${psetName}" on #${expressId}: "${oldValue}" → "${newValue}"`,
-    diffs:       [{ type: 'SET_PROPERTY', expressId, psetName, propName, propExpressId, oldValue, newValue }],
+    diffs:       [{ type: 'SET_PROPERTY', expressId, psetName, propName, propExpressId, oldValue, newValue, ...(valueType ? { valueType } : {}) }],
     modelId,
   }
 }

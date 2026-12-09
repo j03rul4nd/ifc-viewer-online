@@ -246,6 +246,12 @@ export interface ValidationIssue {
    * and on results produced before the field existed.
    */
   scopeId?: number
+  /**
+   * RULE_ORPHAN_ELEMENT only: expressId of the storey the element most likely
+   * belongs to (its placement hangs off that storey, or its height falls in the
+   * storey's elevation range). Absent when no storey could be told apart.
+   */
+  suggestedContainerId?: number
 }
 
 export interface ValidationResult {
@@ -1490,9 +1496,16 @@ export type { AuthoringTool, RuleRemediation } from '../i18n/rule-remediation'
 export type EditDiff =
   | { type: 'RENAME';       expressId: number; field: 'Name' | 'LongName' | 'Description'; oldValue: string; newValue: string }
   | { type: 'FIX_GUID';     expressId: number; oldGuid: string; newGuid: string }
-  | { type: 'REPARENT';     expressId: number; oldParentExpressId: number; newParentExpressId: number }
+  /**
+   * Move an element. `relation: 'contain'` skips aggregation and writes spatial
+   * containment only; when the new parent has no IfcRelContainedInSpatialStructure
+   * yet, one is created with `newRelGuid` (orphan fix — oldParentExpressId is 0).
+   */
+  | { type: 'REPARENT';     expressId: number; oldParentExpressId: number; newParentExpressId: number; relation?: 'contain'; newRelGuid?: string }
   /** Edit an IfcPropertySingleValue inside a Pset. propExpressId is the express ID of the property line itself. */
-  | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string }
+  | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string
+      /** How NominalValue is written. Absent = text (as before); 'IfcBoolean' takes newValue 'true'/'false'. */
+      valueType?: 'IfcBoolean' }
   /**
    * Write georeferencing into `IfcSite` (RefLatitude / RefLongitude /
    * RefElevation), so a placement chosen in the app travels with the exported
