@@ -66,3 +66,24 @@ describe('autofix registry', () => {
     expect(planFixCommands(issue({ ruleId: 'RULE_NOPE' }))).toEqual([])
   })
 })
+
+describe('orphan fixer', () => {
+  const orphan = (p: Partial<ValidationIssue> = {}) =>
+    issue({ ruleId: 'RULE_ORPHAN_ELEMENT', expressId: 10, suggestedContainerId: 9, ...p })
+
+  it('plans a containment-only REPARENT into the suggested storey', () => {
+    expect(getFixer('RULE_ORPHAN_ELEMENT')!.plan(orphan(), { generateGuid: () => 'G' })).toEqual([
+      { type: 'REPARENT', expressId: 10, oldParentExpressId: 0, newParentExpressId: 9, relation: 'contain', newRelGuid: 'G' },
+    ])
+  })
+
+  it('plans nothing without a suggestion', () => {
+    expect(getFixer('RULE_ORPHAN_ELEMENT')!.plan(orphan({ suggestedContainerId: undefined }), {})).toEqual([])
+  })
+
+  it('is fixable one at a time but stays out of batch fixes (confirm, not safe)', () => {
+    expect(isAutoFixable(orphan())).toBe(true)
+    expect(planFixCommands(orphan(), { generateGuid: () => 'G' })).toHaveLength(1)
+    expect(selectAutoFixable([orphan()])).toEqual([])
+  })
+})

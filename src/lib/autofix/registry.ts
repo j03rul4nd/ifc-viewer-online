@@ -26,7 +26,26 @@ const nameFixer = (ruleId: string, field: 'Name' | 'LongName'): Fixer => ({
   },
 })
 
+/** Orphan → contain it in the storey the validator suggested (placement/elevation). */
+const orphanFixer: Fixer = {
+  ruleId: 'RULE_ORPHAN_ELEMENT',
+  safety: 'confirm',
+  kind: 'auto',
+  plan: (issue, ctx) => {
+    if (issue.suggestedContainerId === undefined) return []
+    return [{
+      type: 'REPARENT',
+      expressId: issue.expressId,
+      oldParentExpressId: 0,
+      newParentExpressId: issue.suggestedContainerId,
+      relation: 'contain',
+      newRelGuid: (ctx.generateGuid ?? generateIfcGuid)(),
+    }]
+  },
+}
+
 const FIXERS: readonly Fixer[] = [
+  orphanFixer,
   guidFixer('RULE_DUPLICATE_GUID'),
   guidFixer('RULE_INVALID_GUID_FORMAT'),
   nameFixer('RULE_EMPTY_NAME', 'Name'),
@@ -56,12 +75,16 @@ export function getEditField(ruleId: string): 'Name' | 'LongName' {
   return getFixer(ruleId)?.field ?? 'Name'
 }
 
-/** Auto-fixable issues flagged by the validator, one per element (modelId + expressId). */
+/**
+ * Auto-fixable issues flagged by the validator, one per element (modelId + expressId).
+ * Batch fixes take 'safe' fixers only: a 'confirm' fix (an orphan's guessed
+ * storey) is applied one issue at a time, where the user sees it.
+ */
 export function selectAutoFixable(issues: readonly ValidationIssue[]): ValidationIssue[] {
   const seen = new Set<string>()
   const out: ValidationIssue[] = []
   for (const i of issues) {
-    if (!i.autoFixable || !isAutoFixable(i)) continue
+    if (!i.autoFixable || !isAutoFixable(i) || getFixer(i.ruleId)?.safety !== 'safe') continue
     const key = `${i.modelId ?? ''}:${i.expressId}`
     if (seen.has(key)) continue
     seen.add(key)
@@ -77,6 +100,7 @@ export function planFixes(issues: readonly ValidationIssue[], ctx: FixContext = 
 
 function describe(d: DiffCommand): string {
   if (d.type === 'FIX_GUID') return `Fix GUID of #${d.expressId}: regenerated`
+  if (d.type === 'REPARENT') return `Contain #${d.expressId} in #${d.newParentExpressId}`
   if (d.type === 'RENAME') return `Rename ${d.field} of #${d.expressId}: "${d.oldValue}" → "${d.newValue}"`
   return `Fix #${d.expressId}`
 }

@@ -28,7 +28,7 @@
 //     "N edits could not be written" instead of vanishing. REPARENT rewrites
 //     relationship lines found while applying, which this does not cover.
 
-import { IFCRELAGGREGATES, IFCRELCONTAINEDINSPATIALSTRUCTURE, type IfcAPI } from 'web-ifc'
+import { IFCOWNERHISTORY, IFCRELAGGREGATES, IFCRELCONTAINEDINSPATIALSTRUCTURE, type IfcAPI } from 'web-ifc'
 import { degreesToCompoundAngle } from '../lib/geo/geo-math'
 import type { EditDiff } from '../types'
 
@@ -106,7 +106,17 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
 
   } else if (diff.type === 'SET_PROPERTY') {
     const line: AnyLine = readLine(api, modelId, diff.propExpressId, written)
-    line.NominalValue = { type: STRING_TAG, value: diff.newValue }
+    if (diff.valueType === 'IfcBoolean') {
+      const v = diff.newValue.trim().toLowerCase()
+      if (v !== 'true' && v !== 'false') throw new Error(`"${diff.newValue}" is not a boolean`)
+      line.NominalValue = { type: 3, value: v === 'true' ? 'T' : 'F', name: 'IFCBOOLEAN' } // 3 = ENUM tag
+    } else {
+      // NominalValue is a select: web-ifc's writer needs the type name, or the
+      // save throws. Keep the old text type (IfcText stays IfcText), else IfcLabel.
+      const prev = line.NominalValue
+      const name = prev?.type === STRING_TAG && typeof prev.name === 'string' ? prev.name : 'IFCLABEL'
+      line.NominalValue = { type: STRING_TAG, value: diff.newValue, name }
+    }
     writeLine(api, modelId, line, written)
 
   } else if (diff.type === 'SET_GEOREF') {
@@ -168,9 +178,10 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
       break
     }
 
-    // Add to new parent — try aggregation first, then containment
+    // Add to new parent — try aggregation first (unless the diff asks for
+    // containment only), then containment
     let added = false
-    for (let i = 0; i < aggIds.size(); i++) {
+    for (let i = 0; diff.relation !== 'contain' && i < aggIds.size(); i++) {
       const rel: AnyLine = readLine(api, modelId, aggIds.get(i), written)
       if (rel.RelatingObject?.value !== diff.newParentExpressId) continue
       rel.RelatedObjects = [...(rel.RelatedObjects ?? []), { type: 5, value: diff.expressId }]
@@ -184,10 +195,43 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
         if (rel.RelatingStructure?.value !== diff.newParentExpressId) continue
         rel.RelatedElements = [...(rel.RelatedElements ?? []), { type: 5, value: diff.expressId }]
         writeLine(api, modelId, rel, written)
+        added = true
         break
       }
     }
+    if (!added && diff.relation === 'contain') {
+      createContainment(api, modelId, diff.newParentExpressId, diff.expressId, diff.newRelGuid, written)
+    }
   }
+}
+
+/**
+ * Write a new IfcRelContainedInSpatialStructure holding `elementId` in
+ * `structureId` (a storey with no containment yet). The OwnerHistory is the
+ * structure's own, else the file's first one (mandatory in IFC2x3).
+ */
+function createContainment(
+  api: IfcAPI, modelId: number, structureId: number, elementId: number,
+  guid: string | undefined, written?: WrittenLines,
+): void {
+  if (!guid) throw new Error(`#${structureId} has no containment relationship and the edit carries no GUID for a new one`)
+  const structure: AnyLine = readLine(api, modelId, structureId, written)
+  let ownerHistory: AnyLine = structure?.OwnerHistory?.value ? { type: 5, value: structure.OwnerHistory.value } : null
+  if (!ownerHistory) {
+    const ids = api.GetLineIDsWithType(modelId, IFCOWNERHISTORY)
+    if (ids.size() > 0) ownerHistory = { type: 5, value: ids.get(0) }
+  }
+  const rel: AnyLine = {
+    expressID: api.GetMaxExpressID(modelId) + 1,
+    type: IFCRELCONTAINEDINSPATIALSTRUCTURE,
+    GlobalId: { type: STRING_TAG, value: guid },
+    OwnerHistory: ownerHistory,
+    Name: null,
+    Description: null,
+    RelatedElements: [{ type: 5, value: elementId }],
+    RelatingStructure: { type: 5, value: structureId },
+  }
+  writeLine(api, modelId, rel, written)
 }
 
 // ── Lines web-ifc cannot read back whole ─────────────────────────────────────
