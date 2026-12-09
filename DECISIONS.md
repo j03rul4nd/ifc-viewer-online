@@ -1009,3 +1009,15 @@ MISSING_TYPE and PROXY_OVERUSE.
 **Rejected.** Reusing the twin scene document as the container (mixes domains, keyed by file name); keying by file name only; putting local save behind a paywall.
 
 **Consequences.** Someone who receives a local manifest needs the IFC files. The old `ifc-federation-views-v1` views need a one-time migration (next PR).
+
+## D-38 · Direction: BIM quality assurance & delivery platform; the Quality Gate is a pure, versioned policy over existing evidence
+
+**Date:** 2026-12-09 · **Status:** accepted (direction, gate engine), proposed (team-tier price)
+
+**Context.** The founder restated the direction as a BIM QA & delivery platform (quality gate, lightweight CDE, clash, diff, tender compliance, BCF, reports, openCDE). An audit against the code found most modules already live or built dark (`docs/product/PRODUCT_STRATEGY.md` §3). The delivery check only gave pass/fail; there was no notion of blocking vs. non-blocking checks, waivers, human review or a versioned policy.
+
+**Decision.** `docs/product/PRODUCT_STRATEGY.md` becomes the source of truth for direction; it refines, not replaces, the 2026-07 conformance-CDE plan (D-27/D-28 stay). The Quality Gate is a pure function in `src/lib/quality-gate/` that judges the existing `SubmissionReport` (+ clash counts) against a versioned policy and returns one of five outcomes, bound to file sha256, policy fingerprint and time. The first paid slice is the single-user gate in the browser (Pro), no server.
+
+**Rejected.** A second validation pipeline for the gate (duplicates `delivery/run-check`). Putting the gate itself behind the team plan and the server (T1 in `features.ts`): the judgment costs nothing to run; history and sharing are what need a server. Changing public prices to 29/79/199 now: only the team tier differs and it is untested (strategy §7).
+
+**Consequences.** Missing evidence yields `pending_review`, never approval. Waivers need a reason and can expire. Results are evidence that a check ran, never a compliance certificate. Server-side gate history, approvals and states remain in `ifc-cloud-api` (dark) until the first payment.
