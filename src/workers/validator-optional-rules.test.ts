@@ -147,4 +147,17 @@ describe('RULE_EMPTY_PSET + DELETE', () => {
     expect(issues[0]).toMatchObject({ psetId: 30, autoFixable: false })
     expect(planFixes(issues)).toEqual([])
   })
+
+  it('a pset referenced by IfcRelDefinesByTemplate is report-only', () => {
+    const ON_TEMPLATE = file('IFC4', [
+      "#30=IFCPROPERTYSET('2aaaaaaaaaaaaaaaaaaaaa',$,'Pset_Empty',$,());",
+      "#40=IFCRELDEFINESBYPROPERTIES('3aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#30);",
+      "#60=IFCPROPERTYSETTEMPLATE('5aaaaaaaaaaaaaaaaaaaaa',$,'Pset_Empty',$,.PSET_OCCURRENCEDRIVEN.,$,());",
+      "#61=IFCRELDEFINESBYTEMPLATE('6aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#30),#60);",
+    ])
+    const issues = withModel(ON_TEMPLATE, (id) => ruleEmptyPset(api, id))
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ psetId: 30, autoFixable: false })
+    expect(planFixes(issues)).toEqual([])
+  })
 })

@@ -7,7 +7,6 @@ import {
   IFCPROPERTYSET,
   IFCPROPERTYSINGLEVALUE,
   IFCRELDEFINESBYPROPERTIES,
-  IFCTYPEOBJECT,
   type IfcAPI,
 } from 'web-ifc'
 import type { ValidationIssue } from '../types'
@@ -164,16 +163,32 @@ export function rulePsetBooleanAsText(api: IfcAPI, modelId: number, pathOf: Path
   return issues
 }
 
-/** Psets among `wanted` that some IfcTypeObject lists in HasPropertySets (raw arg 5). */
-function psetsOnTypes(api: IfcAPI, modelId: number, wanted: Set<number>): Set<number> {
+function collectRefs(v: AnyLine, wanted: Set<number>, out: Set<number>): void {
+  if (Array.isArray(v)) { for (const x of v) collectRefs(x, wanted, out); return }
+  if (v && typeof v === 'object') {
+    if (v.type === 5 && typeof v.value === 'number') { if (wanted.has(v.value)) out.add(v.value) }
+    else if (Array.isArray(v.value)) collectRefs(v.value, wanted, out)
+  }
+}
+
+/**
+ * Psets among `wanted` referenced by any line that is NOT an
+ * IfcRelDefinesByProperties (a type's HasPropertySets, IfcRelDefinesByTemplate,
+ * anything). Deleting those would leave a dangling reference. Walks every raw
+ * line, so it only runs when the file has an empty pset.
+ */
+function psetsReferencedElsewhere(api: IfcAPI, modelId: number, wanted: Set<number>): Set<number> {
   const out = new Set<number>()
   if (wanted.size === 0) return out
-  const ids = api.GetLineIDsWithType(modelId, IFCTYPEOBJECT, true)
+  const ids = api.GetAllLines(modelId)
   for (let i = 0; i < ids.size(); i++) {
-    let has: AnyLine
-    try { has = api.GetRawLineData(modelId, ids.get(i))?.arguments?.[5] } catch { continue }
-    if (!Array.isArray(has)) continue
-    for (const r of has) { const id = refId(r); if (id !== null && wanted.has(id)) out.add(id) }
+    const id = ids.get(i)
+    if (wanted.has(id)) continue
+    let raw: AnyLine
+    try { raw = api.GetRawLineData(modelId, id) } catch { continue }
+    if (!raw || raw.type === IFCRELDEFINESBYPROPERTIES) continue
+    collectRefs(raw.arguments, wanted, out)
+    if (out.size === wanted.size) break
   }
   return out
 }
@@ -195,7 +210,7 @@ export function ruleEmptyPset(api: IfcAPI, modelId: number, pathOf: PathOf = () 
   }
   // Types are scanned only when there is an empty pset: deleting one a type
   // still lists would leave a dangling reference, so those are report-only.
-  const onTypes = psetsOnTypes(api, modelId, new Set(empty.map(([id]) => id)))
+  const onTypes = psetsReferencedElsewhere(api, modelId, new Set(empty.map(([id]) => id)))
   for (const [psetId, pset] of empty) {
     if (issues.length >= OPTIONAL_RULE_MAX_ISSUES) { skipped++; continue }
     const use = uses.get(psetId)
@@ -211,7 +226,7 @@ export function ruleEmptyPset(api: IfcAPI, modelId: number, pathOf: PathOf = () 
       elementName: psetName,
       message: `Property set "${psetName}" has no properties.`,
       path: use?.firstElem != null ? pathOf(use.firstElem) : [],
-      // Report-only when a type lists it, or no rel reaches it.
+      // Report-only when something else references it, or no rel reaches it.
       autoFixable: relIds.length > 0 && !onTypes.has(psetId),
       psetId,
       relIds,

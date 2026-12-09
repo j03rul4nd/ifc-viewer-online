@@ -382,7 +382,7 @@ export default function CustomProfileModal({ open, onClose, editProfile }: Custo
           className="m-sheet fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[101] w-[540px] max-w-[calc(100vw-1.5rem)] max-h-[90dvh] flex flex-col rounded-2xl outline-none [[data-theme=dark]_&]:shadow-[var(--shadow)]"
           style={{
             background: 'var(--surface)',
-            border: '1px solid var(--border)',
+            border: '1px solid var(--border)',
           }}
         >
           <SheetGrip onClose={() => handleOpenChange(false)} />
