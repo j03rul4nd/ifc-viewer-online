@@ -4,7 +4,8 @@
 // then are the kept fixes added to the editor. This card shows the outcome:
 // score before → after, resolved / rejected counts, and the fixed file.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { LEAN_IDLE, leanDownloadReducer } from '../../lib/autofix/lean-download'
 import { useTranslation } from 'react-i18next'
 import type { EditorCommand, ValidationIssue } from '../../types'
 import { planFixCommands, selectAutoFixable } from '../../lib/autofix/registry'
@@ -108,17 +109,46 @@ export default function FixResultSummary({ state, onDismiss, compact = false }: 
     )
   }
 
+  return <DoneCard state={state} box={box} onDismiss={onDismiss} />
+}
+
+function DoneCard({ state, box, onDismiss }: {
+  state: Extract<VerifiedFixState, { status: 'done' }>
+  box: string
+  onDismiss: () => void
+}) {
+  const { t } = useTranslation('validation')
   const { result, fileName } = state
-  const download = (): void => {
-    const save = (bytes: Uint8Array) => downloadBlob(new Blob([bytes as BlobPart], { type: 'application/x-step' }), fileName)
+  const [lean, dispatch] = useReducer(leanDownloadReducer, LEAN_IDLE)
+  // Prepared bytes are released after READY_TTL_MS (and on unmount, with the state).
+  useEffect(() => {
+    if (lean.kind !== 'ready') return
+    const id = setTimeout(() => dispatch({ type: 'expire', now: Date.now() }), Math.max(0, lean.expiresAt - Date.now()))
+    return () => clearTimeout(id)
+  }, [lean])
+
+  // Called straight from the tap: on browsers without a save picker (iOS
+  // Safari) downloadBlob clicks its link before any await, so the gesture holds.
+  const save = (bytes: Uint8Array): void => {
+    void downloadBlob(new Blob([bytes as BlobPart], { type: 'application/x-step' }), fileName)
       .then(() => trackExportClicked({ format: 'ifc', model_count: 1, source: 'batch_fix' }))
-    if (result.patchedBuffer) { void save(result.patchedBuffer); return }
-    // Lean (phones): nothing was kept; write the same file again now.
+  }
+  const onTap = (): void => {
+    if (result.patchedBuffer) { save(result.patchedBuffer); return }
+    if (lean.kind === 'ready') { save(lean.bytes); dispatch({ type: 'downloaded' }); return }
+    if (lean.kind === 'preparing') return
+    // Lean tap 1: write the file again; tap 2 (a fresh gesture) downloads it.
     const buffer = modelRegistry.getBuffer(state.modelId)
     if (!buffer) return
-    void exportAsIfcDetailed(buffer, result.finalDiffs, { stampHeader: true, ...(result.finalAudit ? { audit: result.finalAudit } : {}) })
-      .then((r) => save(r.bytes))
+    dispatch({ type: 'prepare' })
+    exportAsIfcDetailed(buffer, result.finalDiffs, { stampHeader: true, ...(result.finalAudit ? { audit: result.finalAudit } : {}) })
+      .then((r) => dispatch({ type: 'prepared', bytes: r.bytes, now: Date.now() }))
+      .catch(() => dispatch({ type: 'failed' }))
   }
+  const label: string = result.patchedBuffer || lean.kind === 'ready' ? t('verifiedFix.download')
+    : lean.kind === 'preparing' ? t('verifiedFix.preparing')
+    : lean.kind === 'failed' ? t('verifiedFix.prepareFailed')
+    : t('verifiedFix.prepare')
   return (
     <div className={box} role="status" data-testid="fix-result-summary">
       <div className="flex items-center gap-2 flex-wrap">
@@ -133,11 +163,12 @@ export default function FixResultSummary({ state, onDismiss, compact = false }: 
       </div>
       <div className="flex items-center gap-2 mt-1.5">
         <button
-          onClick={download}
+          onClick={onTap}
+          disabled={lean.kind === 'preparing'}
           className="px-2 h-6 rounded border font-medium"
           style={{ color: 'var(--ok)', borderColor: 'color-mix(in srgb, var(--ok) 30%, transparent)' }}
         >
-          {t('verifiedFix.download')}
+          {label}
         </button>
         <button onClick={onDismiss} className="text-[var(--text-dim)] hover:underline">{t('verifiedFix.dismiss')}</button>
       </div>
