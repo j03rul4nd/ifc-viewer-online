@@ -21,7 +21,7 @@ export const PLAN_DEFS: PlanDef[] = [
     key: 'pro', name: 'Pro', audience: 'Freelancers and one-person studios',
     promise: 'My file opens, my client sees it and there is a record.',
     monthlyEur: PRICES.pro.monthly, yearlyEur: PRICES.pro.yearly,
-    quotas: { storageGb: 20, maxFileMb: 1024, apiCallsMonth: 500, cloudCreditsMonth: 20, aiCreditsMonth: 50 },
+    quotas: { storageGb: 5, maxFileMb: 150, apiCallsMonth: 500, cloudCreditsMonth: 20, aiCreditsMonth: 50 },
     includes: ['large_files', 'cloud_projects', 'client_link', 'certificates', 'score_history', 'qualified_timestamp', 'weekly_digest', 'server_autofix', 'hosted_api', 'cloud_storage_pickers', 'email_preview', 'email_tracking', 'clash_detection', 'cde_files', 'guided_workflows', 'client_templates', 'checklists_goals', 'command_search'],
     extends: 'free', highlighted: true,
   },

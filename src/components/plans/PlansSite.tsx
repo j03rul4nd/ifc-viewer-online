@@ -94,7 +94,7 @@ function Overview() {
   const shown = PLAN_DEFS.filter((p) => p.key !== 'developer')
   return (
     <>
-      <Hero kicker="Plans" title="Everything in your browser stays free. You pay when our servers work for you."
+      <Hero kicker="Plans" title="Everything in your browser stays free. You pay for the work and the record we keep for you."
         body="Viewer, validator, Health Score, IDS, requirements links and reports run on your computer and cost nothing, forever. Paid plans add what needs a server: storage, large files, sharing, team workflow and receiving deliveries." />
       <div role="radiogroup" aria-label="Billing period" className="inline-flex p-0.5 rounded-[8px] border border-[var(--border)] mb-6">
         {(['yearly', 'monthly'] as const).map((p) => (
@@ -187,8 +187,8 @@ function PlanPage({ plan, kicker, title, body, proof }: { plan: PlanKey; kicker:
 function Quotas({ plan }: { plan: PlanDef }) {
   const q = plan.quotas
   const rows: [string, string | null][] = [
-    ['Cloud storage', q.storageGb ? `${q.storageGb} GB` : null],
-    ['Largest file on our servers', q.maxFileMb ? `${q.maxFileMb >= 1024 ? `${q.maxFileMb / 1024} GB` : `${q.maxFileMb} MB`}` : null],
+    ['Deliverables kept for you', q.storageGb ? `${q.storageGb} GB` : null],
+    ['Largest file checked on the server', q.maxFileMb ? `${q.maxFileMb >= 1024 ? `${q.maxFileMb / 1024} GB` : `${q.maxFileMb} MB`}` : null],
     ['Hosted API calls a month', q.apiCallsMonth ? q.apiCallsMonth.toLocaleString('en') : null],
     ['Server credits a month', q.cloudCreditsMonth ? q.cloudCreditsMonth.toLocaleString('en') : null],
     ['AI credits a month (optional)', q.aiCreditsMonth ? q.aiCreditsMonth.toLocaleString('en') : null],
@@ -212,11 +212,11 @@ function ReceptionPage() {
   return (
     <>
       <PlanPage plan="reception" kicker="Project · for teams and whoever receives models" title="Only what complies reaches you. And you know which supplier delivers well."
-        body="Publish your requirements as a link for tenders and contracts. Suppliers check and fix against it for free, in their browser. You receive deliveries re-validated on our servers, accept or reject with a reason, and keep a sealed register."
+        body="Publish your requirements as a link for tenders and contracts. Suppliers check and fix against it for free, in their browser. You receive each delivery with its check report, accept or reject with a reason, and keep a sealed register."
         proof={[{ label: `from, per active project a month, up to ${planDef('reception').quotas.suppliers} suppliers`, value: EUR(planDef('reception').fromEur ?? 0) }, { label: 'unlimited suppliers', value: EUR(RECEPTION_UNLIMITED_EUR) }, { label: 'suppliers never pay to deliver', value: '€0' }]} />
       <h2 className="text-[18px] font-semibold mt-12 mb-3">How it works</h2>
       <ol className="grid gap-3 md:grid-cols-4 text-[13px]">
-        {['You publish requirements: IDS, rules, minimum score, naming — as a link and QR.', 'Each supplier opens the link, checks the model and fixes it in their browser, free.', 'They deliver to your inbox; we re-validate on our servers and seal the delivery.', 'You accept or reject with a reason. Their record updates on its own.'].map((s, i) => (
+        {['You publish requirements: IDS, rules, minimum score, naming — as a link and QR.', 'Each supplier opens the link, checks the model and fixes it in their browser, free.', 'They deliver to your inbox with the report, and the delivery is sealed.', 'You accept or reject with a reason. Their record updates on its own.'].map((s, i) => (
           <li key={s} className="rounded-[12px] border border-[var(--border)] p-4"><span className="text-[var(--text-faint)] tabular-nums">{i + 1}</span><p className="mt-1">{s}</p></li>
         ))}
       </ol>
@@ -238,7 +238,7 @@ function ApiPage() {
   const field = 'w-full h-[36px] rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-2.5 text-[13px]'
   return (
     <>
-      <Hero kicker="Developer API" title="Validate IFC from your platform. Pay only for what runs on our servers."
+      <Hero kicker="Developer API" title="Validate IFC from your platform. Guided pilot, pay only for what you use."
         body="The client SDK runs in your users' browsers with no request limits and stays free. The hosted API validates, stores and compares on EU servers for platforms, CDEs and AI agents.">
         <Cta plan="developer" label="Get an API key" />
         <span className="text-[13px] text-[var(--text-dim)]">{EUR(planDef('developer').monthlyEur ?? 0)} a month, 5,000 credits included</span>
@@ -248,7 +248,7 @@ function ApiPage() {
         <tbody className="divide-y divide-[var(--border)]">
           <tr><td className="px-4 py-2.5">Validate a file up to {MB_PER_CREDIT} MB</td><td className="px-4 py-2.5 text-right">1 credit</td></tr>
           <tr><td className="px-4 py-2.5">Each further {MB_PER_CREDIT} MB started</td><td className="px-4 py-2.5 text-right">+1 credit (400 MB = {validationCredits(400)})</td></tr>
-          <tr><td className="px-4 py-2.5">Store 1 GB for a month</td><td className="px-4 py-2.5 text-right">{CREDITS_PER_GB_MONTH} credits</td></tr>
+          <tr><td className="px-4 py-2.5">Store 1 GB for a month (coming)</td><td className="px-4 py-2.5 text-right">{CREDITS_PER_GB_MONTH} credits</td></tr>
           <tr><td className="px-4 py-2.5">Over the included credits</td><td className="px-4 py-2.5 text-right">{EUR(API_CREDIT_EUR)} each</td></tr>
           <tr><td className="px-4 py-2.5">Job failed on our side</td><td className="px-4 py-2.5 text-right">Credits returned</td></tr>
         </tbody>
@@ -333,8 +333,8 @@ export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => vo
   const body = useMemo(() => {
     switch (page) {
       case 'pro': return <PlanPage plan="pro" kicker="Pro · for one person" title="Your file opens, your client sees it, and there's a record."
-        body="Large files on EU servers, projects with versions, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
-        proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'largest file on our servers', value: '1 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
+        body="Files up to 150 MB checked on EU servers, 5 GB of deliverables kept for you, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
+        proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'largest file checked on the server', value: '150 MB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
       case 'project': return <ReceptionPage />
       case 'api': return <ApiPage />
       case 'ai-credits': return <AiCreditsPage />

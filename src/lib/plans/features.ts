@@ -8,9 +8,9 @@ import type { IntegrationDef, PaidFeatureDef, PlanKey } from './types'
 export const PAID_FEATURE_DEFS: PaidFeatureDef[] = [
   // ── Pro ──
   { id: 'large_files', code: 'P1', family: 'files', plan: 'pro', status: 'soon', server: true, section: 'jobs',
-    title: 'Large files on our servers', pitch: 'IFC files up to 1 GB are converted and validated on EU servers, then open in your browser like any other.' },
+    title: 'Large files on our servers', pitch: 'IFC files up to 150 MB are checked on EU servers, then open in your browser like any other. Bigger files: coming.' },
   { id: 'cloud_projects', code: 'P2', family: 'files', plan: 'pro', status: 'preview', server: true, section: 'projects',
-    title: 'Projects saved in the EU', pitch: '20 GB of cloud storage with versions that are never overwritten. Reopen from any computer.' },
+    title: 'Projects saved in the EU', pitch: 'Project cloud with versions that are never overwritten, 20 GB (coming). Today Pro keeps 5 GB of deliverables.' },
   { id: 'client_link', code: 'P3', family: 'sharing', plan: 'pro', status: 'soon', server: true, section: 'projects',
     title: 'A link for your client', pitch: 'Model, report and score in one link. No install, no account. Optional password and expiry, revocable.' },
   { id: 'certificates', code: 'P4', family: 'proof', plan: 'pro', status: 'live', server: true, section: 'certificates',
