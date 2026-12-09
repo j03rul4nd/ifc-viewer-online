@@ -129,6 +129,22 @@ export function withoutVerifiedResolved<T extends ValidationIssue>(
   return issues.filter((i) => !((i.modelId === undefined || i.modelId === fixed.modelId) && keys.has(verifyIssueKey(i))))
 }
 
+/** Headline counts over the shown issues; the run's own stats when nothing was hidden. */
+export function statsForShownIssues<S extends { total: number; errors: number; warnings: number; info: number }>(
+  runStats: S,
+  runIssueCount: number,
+  shown: readonly ValidationIssue[],
+): S {
+  if (shown.length === runIssueCount) return runStats
+  let errors = 0, warnings = 0, info = 0
+  for (const i of shown) {
+    if (i.severity === 'error') errors++
+    else if (i.severity === 'warning') warnings++
+    else info++
+  }
+  return { ...runStats, total: shown.length, errors, warnings, info }
+}
+
 export function snapshotOf(issues: readonly ValidationIssue[]): ScoreSnapshot {
   const issueCountsByRule: Record<string, number> = {}
   for (const i of issues) issueCountsByRule[i.ruleId] = (issueCountsByRule[i.ruleId] ?? 0) + 1

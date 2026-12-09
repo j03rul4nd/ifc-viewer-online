@@ -51,7 +51,7 @@ import { DEMO_FILENAMES } from '../demo-models/models'
 import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialog'
 import BatchFixResultCard, { BatchFixBar, downloadFixedRun, fixCardView } from './fix/BatchFixResultCard'
 import FixResultSummary, { useVerifiedFix } from './fix/FixResultSummary'
-import { withoutVerifiedResolved } from '../lib/autofix/verify-loop'
+import { statsForShownIssues, withoutVerifiedResolved } from '../lib/autofix/verify-loop'
 import { useEditorHistory } from '../hooks/useEditorHistory'
 import { runValidation, runValidationAll, explainQualityScore, calculateQualityScore } from '../lib/validator'
 import type { ScoreContribution } from '../lib/validator'
@@ -1925,15 +1925,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   // is muted, else recompute over the visible issues so the headline matches the list.
   const stats = useMemo(() => {
     if (!result) return undefined
-    if (mutedCount === 0) return result.stats
-    let errors = 0, warnings = 0, info = 0
-    for (const i of issues) {
-      if (i.severity === 'error') errors++
-      else if (i.severity === 'warning') warnings++
-      else info++
-    }
-    return { ...result.stats, total: issues.length, errors, warnings, info }
-  }, [result, issues, mutedCount])
+    // Muted or verified-fixed issues leave the list: count what is shown.
+    return statsForShownIssues(result.stats, result.issues.length, issues)
+  }, [result, issues])
 
   const displayScore = useMemo(() => {
     if (!result) return null
