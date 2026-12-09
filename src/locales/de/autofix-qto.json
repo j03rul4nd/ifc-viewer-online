@@ -1,1 +1,22 @@
-{}
+{
+  "intro": "Aus der Geometrie berechnete Mengen werden {{count}} Elementen hinzugefügt. Werte werden in den Projekteinheiten geschrieben.",
+  "col": {
+    "class": "Klasse",
+    "count": "Elemente",
+    "sample": "Beispiel",
+    "volume": "Volumen (m³)",
+    "weight": "Gewicht (kg)"
+  },
+  "sample": "{{name}}: {{length}} m, {{volume}} m³",
+  "total": "Summe",
+  "weight": "NetWeight für Stahlelemente schreiben",
+  "density": "Dichte",
+  "method": "Markiert als \"IFCVO computed from geometry\". Vorhandene Mengensätze werden nie überschrieben.",
+  "existing": "Elemente mit vorhandenen Mengen (unverändert): {{count}}",
+  "excluded": "Ausgelassen: {{count}}",
+  "reason": {
+    "unsupported-class": "Klasse nicht unterstützt",
+    "no-geometry": "keine Geometrie",
+    "open-mesh": "Netz nicht geschlossen"
+  }
+}

@@ -1,1 +1,22 @@
-{}
+{
+  "intro": "Quantities computed from geometry will be added to {{count}} elements. Values are written in the project's units.",
+  "col": {
+    "class": "Class",
+    "count": "Elements",
+    "sample": "Example",
+    "volume": "Volume (m³)",
+    "weight": "Weight (kg)"
+  },
+  "sample": "{{name}}: {{length}} m, {{volume}} m³",
+  "total": "Total",
+  "weight": "Write NetWeight on steel elements",
+  "density": "Density",
+  "method": "Marked as \"IFCVO computed from geometry\". Existing quantity sets are never overwritten.",
+  "existing": "Elements that already have quantities (left untouched): {{count}}",
+  "excluded": "Left out: {{count}}",
+  "reason": {
+    "unsupported-class": "class not supported",
+    "no-geometry": "no geometry",
+    "open-mesh": "mesh is not closed"
+  }
+}

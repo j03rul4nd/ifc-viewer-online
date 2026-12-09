@@ -1,1 +1,22 @@
-{}
+{
+  "intro": "S'afegiran quantitats calculades des de la geometria a {{count}} elements. Els valors s'escriuen en les unitats del projecte.",
+  "col": {
+    "class": "Classe",
+    "count": "Elements",
+    "sample": "Exemple",
+    "volume": "Volum (m³)",
+    "weight": "Pes (kg)"
+  },
+  "sample": "{{name}}: {{length}} m, {{volume}} m³",
+  "total": "Total",
+  "weight": "Escriure NetWeight als elements d'acer",
+  "density": "Densitat",
+  "method": "Marcades com a \"IFCVO computed from geometry\". Mai no se sobreescriuen conjunts de quantitats existents.",
+  "existing": "Elements que ja tenen quantitats (sense tocar): {{count}}",
+  "excluded": "Exclosos: {{count}}",
+  "reason": {
+    "unsupported-class": "classe no admesa",
+    "no-geometry": "sense geometria",
+    "open-mesh": "la malla no és tancada"
+  }
+}

@@ -1,1 +1,22 @@
-{}
+{
+  "intro": "ジオメトリから計算した数量を {{count}} 個の要素に追加します。値はプロジェクト単位で書き込まれます。",
+  "col": {
+    "class": "クラス",
+    "count": "要素",
+    "sample": "例",
+    "volume": "体積 (m³)",
+    "weight": "重量 (kg)"
+  },
+  "sample": "{{name}}：{{length}} m、{{volume}} m³",
+  "total": "合計",
+  "weight": "鋼材要素に NetWeight を書き込む",
+  "density": "密度",
+  "method": "\"IFCVO computed from geometry\" として記録されます。既存の数量セットは上書きされません。",
+  "existing": "既に数量がある要素（変更なし）：{{count}}",
+  "excluded": "除外：{{count}}",
+  "reason": {
+    "unsupported-class": "未対応のクラス",
+    "no-geometry": "ジオメトリなし",
+    "open-mesh": "メッシュが閉じていません"
+  }
+}
