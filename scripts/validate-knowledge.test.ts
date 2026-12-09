@@ -65,7 +65,12 @@ describe('knowledge packs', () => {
   })
 
   it('fails when verified=true has no verified source', () => {
-    const r = mutate('tools/tekla.json', (d) => { d.quirks[0].verified = true })
+    // Point the entry at a source that is itself unverified, so the test does
+    // not depend on which quirks happen to be verified in the shipped pack.
+    const r = mutate('tools/tekla.json', (d) => {
+      d.quirks[0].verified = true
+      d.quirks[0].sources = ['allplan-support']
+    })
     expect(r.errors.join('\n')).toMatch(/verified=true but no verified source/)
   })
 })
