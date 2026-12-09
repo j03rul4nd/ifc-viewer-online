@@ -9,6 +9,7 @@ import React, {
 import { createPortal } from 'react-dom'
 import Bimo from './mascot/Bimo'
 import ProjectMemoryBar from './ProjectMemoryBar'
+import ProbableCauseCard from './fix/ProbableCauseCard'
 import { emotionForScore } from './mascot/bimo-face'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
@@ -3272,6 +3273,11 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             {/* Since-last-run comparison (Phase 4) */}
             {!isRunning && runDiff && showRunDiff && (
               <RunDiffBar diff={runDiff} onDismiss={() => setShowRunDiff(false)} />
+            )}
+
+            {/* Probable root cause from issue co-occurrence + exporter (T-453 F1), desktop only */}
+            {!isRunning && !isMobile && result && (
+              <ProbableCauseCard modelId={remediationModelId} issues={result.issues} />
             )}
 
             {/* Project memory: trend across runs/versions + calm sign-in offer (T-392) */}

@@ -593,5 +593,30 @@
     "errDecode": "This image could not be read.",
     "errStorage": "The logo could not be saved in this browser.",
     "alt": "Your logo"
+  },
+  "probableCause": {
+    "title": "Probable cause",
+    "tool": "Exported from {{tool}}",
+    "toolVersion": "Exported from {{tool}} {{version}}",
+    "evidence": "Based on: {{rules}}",
+    "tools": {
+      "revit": "Revit",
+      "tekla": "Tekla Structures",
+      "archicad": "Archicad",
+      "allplan": "Allplan",
+      "vectorworks": "Vectorworks",
+      "civil3d": "Civil 3D",
+      "ifcopenshell": "IfcOpenShell / Bonsai",
+      "other": "another tool",
+      "unknown": "an unknown tool"
+    },
+    "advice": {
+      "revit-export-defaults": "The file looks exported with default settings: elements without an IFC class mapping became proxies and base quantities were off. Set up the IFC class mapping and turn on \"Export base quantities\", then export again.",
+      "revit-shared-coordinates": "The survey offset seems applied twice (in the site placement and in the map conversion). Export with one coordinate base only, for example \"Shared coordinates\" with a recent exporter.",
+      "tekla-no-storeys": "All parts sit in one level. Map the model to building storeys in the export settings so each part lands on its storey.",
+      "script-converter": "The file seems written by a script or converter: the header is empty, OwnerHistory is missing or text encoding is broken. Fix the export script or converter settings.",
+      "guid-copy-cluster": "Several elements share the same GlobalId, typical of copied elements or groups. Regenerate the duplicated IDs.",
+      "mapconversion-scale": "The map conversion scale does not match the project length unit, so the model lands 1000 times off. Set the scale to match the unit (0.001 for millimetres)."
+    }
   }
 }
