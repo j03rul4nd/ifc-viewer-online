@@ -24,6 +24,7 @@ import type { IdsResult } from '../../lib/ids/ids-types'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
+import GatePanel from './GatePanel'
 import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
 import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delivery/failures'
 import { toast } from '../../stores/toastStore'
@@ -597,6 +598,7 @@ export default function DeliveryControlView() {
                           )}
                           {rep && open === r.key && (
                             <div className="border-t border-[var(--border)] bg-[var(--bg)] px-3 py-3 flex flex-col gap-3 text-[12.5px]">
+                              {pkgId && <GatePanel report={rep} pkgId={pkgId} lang={lang} />}
                               <div className="flex flex-col gap-1 text-[var(--text-muted)]">
                                 {rep.score && <p className="m-0">{rep.score.state === 'pass' ? '✔' : '✘'} {t('check.col.score')}: {rep.score.value ?? '—'} / {rep.score.min}</p>}
                                 {rep.ids && (

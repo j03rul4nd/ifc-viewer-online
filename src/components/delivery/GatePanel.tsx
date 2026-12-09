@@ -1,0 +1,234 @@
+// ─── Quality Gate panel for one checked submission ───────────────────────────
+// Judges the delivery report with the package's gate policy (lib/quality-gate),
+// shows the outcome and every check, lets the user waive a failure with a
+// reason, edit the policy (versioned) and download the fingerprinted result.
+// Everything stays in this browser.
+
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { evaluateGate, type GateCheck, type GateOutcome, type GatePolicy, type GateResult, type GateSeverity } from '../../lib/quality-gate/gate'
+import { loadBrand, loadPolicy, loadWaivers, saveBrand, savePolicy, setWaiver } from '../../lib/quality-gate/policy-store'
+import { buildGateReportHtml, gateBcfTopics, type GateBrand, type GateReportStrings } from '../../lib/quality-gate/report'
+import { downloadBcfBlob } from '../../lib/bcf'
+import { clearHistory, compareGate, modelKey, recordGate, type GateHistoryEntry } from '../../lib/quality-gate/history'
+import { downloadText, printHtml, stemOf } from './download'
+import type { SubmissionReport } from '../../lib/delivery/submission'
+import { getRuleLabel } from '../../types'
+
+const OUTCOME_TONE: Record<GateOutcome, string> = {
+  approved: 'text-[var(--ok)] border-[color-mix(in_srgb,var(--ok)_45%,transparent)]',
+  approved_with_observations: 'text-[var(--warn)] border-[color-mix(in_srgb,var(--warn)_45%,transparent)]',
+  rejected: 'text-[var(--danger)] border-[color-mix(in_srgb,var(--danger)_45%,transparent)]',
+  pending_review: 'text-[var(--warn)] border-[color-mix(in_srgb,var(--warn)_45%,transparent)]',
+  processing_error: 'text-[var(--text-muted)] border-[var(--border)]',
+}
+const SEVERITIES: GateSeverity[] = ['blocking', 'observation', 'review']
+const btn = 'h-7 px-2.5 rounded-md border border-[var(--border)] text-[12px] hover:bg-[var(--bg-hover)]'
+
+const MAX_LOGO_BYTES = 200_000
+
+function readLogo(file: File): Promise<string | null> {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > MAX_LOGO_BYTES) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    const fr = new FileReader()
+    fr.onload = () => resolve(typeof fr.result === 'string' ? fr.result : null)
+    fr.onerror = () => resolve(null)
+    fr.readAsDataURL(file)
+  })
+}
+
+export default function GatePanel({ report, pkgId, lang }: { report: SubmissionReport; pkgId: string; lang: string }) {
+  const { t: tt } = useTranslation('delivery' as never)
+  const t = tt as unknown as (k: string, o?: Record<string, unknown>) => string
+  const [policy, setPolicy] = useState<GatePolicy>(() => loadPolicy(pkgId, undefined, report.score?.min))
+  const [waivers, setWaivers] = useState(() => loadWaivers(pkgId, report.file.sha256))
+  const [result, setResult] = useState<GateResult | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [waiving, setWaiving] = useState<string | null>(null)
+  const [reason, setReason] = useState('')
+  const [brand, setBrand] = useState<GateBrand>(() => loadBrand())
+  const [branding, setBranding] = useState(false)
+  const [logoError, setLogoError] = useState(false)
+  const [history, setHistory] = useState<GateHistoryEntry[]>([])
+  const model = modelKey(report)
+
+  useEffect(() => { setPolicy(loadPolicy(pkgId, undefined, report.score?.min)) }, [pkgId, report.score?.min])
+  useEffect(() => { setWaivers(loadWaivers(pkgId, report.file.sha256)) }, [pkgId, report.file.sha256])
+  useEffect(() => {
+    let cancelled = false
+    evaluateGate(policy, { report }, waivers).then((r) => {
+      if (cancelled) return
+      setResult(r)
+      setHistory(recordGate(pkgId, model, r))
+    })
+    return () => { cancelled = true }
+  }, [policy, report, waivers, pkgId, model])
+
+  const byId = useMemo(() => new Map(policy.checks.map((c) => [c.id, c])), [policy])
+
+  const label = (c: GateCheck): string => {
+    switch (c.kind) {
+      case 'min_score': return t('gate.check.min_score', { min: c.min })
+      case 'rule_max': return t('gate.check.rule_max', { rule: getRuleLabel(c.ruleId, lang), max: c.max })
+      case 'clash_max': return t('gate.check.clash_max', { max: c.max })
+      default: return t(`gate.check.${c.kind}`)
+    }
+  }
+
+  const update = (id: string, patch: Partial<GateCheck>) => {
+    setPolicy(savePolicy(pkgId, { ...policy, checks: policy.checks.map((c) => (c.id === id ? ({ ...c, ...patch } as GateCheck) : c)) }))
+  }
+
+  const saveWaiver = (checkId: string, text: string) => {
+    setWaivers(setWaiver(pkgId, report.file.sha256, { checkId, reason: text, by: 'local', at: new Date().toISOString() }))
+    setWaiving(null); setReason('')
+  }
+
+  const reportStrings = (): GateReportStrings => ({
+    title: t('gate.heading'), outcome: result ? t(`gate.outcome.${result.outcome}`) : '',
+    file: t('gate.report.file'), sha: t('gate.report.sha'), policy: t('gate.report.policy'), evaluated: t('gate.report.evaluated'),
+    check: t('gate.report.check'), result: t('gate.report.result'), measured: t('gate.report.measured'), severity: t('gate.report.severity'),
+    fingerprint: t('gate.report.fingerprint'), disclaimer: t('gate.disclaimer'),
+    checkLabel: Object.fromEntries(policy.checks.map((c) => [c.id, label(c)])),
+    state: { pass: t('gate.state.pass'), fail: t('gate.state.fail'), waived: t('gate.state.waived'), missing: t('gate.state.missing') },
+    sev: { blocking: t('gate.sev.blocking'), observation: t('gate.sev.observation'), review: t('gate.sev.review') },
+    waived: t('gate.waivedBy', { reason: '{{reason}}', interpolation: { escapeValue: false } }),
+  })
+  const stem = stemOf(report.file.name)
+  const html = () => buildGateReportHtml(result!, reportStrings(), brand, lang)
+  const bcf = result ? gateBcfTopics(result, reportStrings()) : []
+
+  const updateBrand = (b: GateBrand) => setBrand(saveBrand(b))
+  const onLogo = async (f: File | undefined) => {
+    if (!f) return
+    const url = await readLogo(f)
+    setLogoError(!url)
+    if (url) updateBrand({ ...brand, logo: url })
+  }
+
+  const current = history.find((h) => h.sha256 === report.file.sha256)
+  const cmp = current ? compareGate(current, history) : null
+  const date = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(lang) }
+
+  if (!result) return null
+  return (
+    <section aria-label={t('gate.heading')} className="flex flex-col gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="m-0 text-[13px] font-medium">{t('gate.heading')}</h3>
+        <span data-testid="gate-outcome" className={`rounded-full border px-2 py-0.5 text-[12px] font-medium ${OUTCOME_TONE[result.outcome]}`}>{t(`gate.outcome.${result.outcome}`)}</span>
+        <span className="text-[11.5px] text-[var(--text-faint)] tabular-nums">{t('gate.policyLine', { version: result.policy.version, fp: result.policy.fingerprint.slice(0, 8) })}</span>
+        <span className="ml-auto flex gap-1.5">
+          <button type="button" className={btn} onClick={() => setEditing((v) => !v)} aria-expanded={editing}>{t(editing ? 'gate.editDone' : 'gate.edit')}</button>
+          <button type="button" className={btn} onClick={() => setBranding((v) => !v)} aria-expanded={branding}>{t('gate.brand')}</button>
+        </span>
+      </div>
+      {branding && (
+        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+          <input value={brand.org ?? ''} onChange={(e) => updateBrand({ ...brand, org: e.target.value })} placeholder={t('gate.brandOrg')} aria-label={t('gate.brandOrg')}
+            className="h-7 min-w-[14rem] rounded-md border border-[var(--border)] bg-[var(--bg)] px-2" />
+          <label className={`${btn} inline-flex items-center cursor-pointer`}>
+            {t('gate.brandLogo')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { void onLogo(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+          {brand.logo && <img src={brand.logo} alt="" className="h-7 max-w-[120px] object-contain" />}
+          {brand.logo && <button type="button" className="underline text-[var(--text-dim)]" onClick={() => updateBrand({ ...brand, logo: undefined })}>{t('gate.brandRemove')}</button>}
+          {logoError && <span role="alert" className="text-[var(--danger)]">{t('gate.brandLogoTooBig')}</span>}
+        </div>
+      )}
+      {result.error && <p className="m-0 text-[12px] text-[var(--text-muted)]">{result.error}</p>}
+      <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
+        {result.checks.map((r) => {
+          const c = byId.get(r.id)
+          if (!c) return null
+          const tone = r.outcome === 'pass' ? 'text-[var(--ok)]' : r.outcome === 'fail' ? (r.severity === 'blocking' ? 'text-[var(--danger)]' : 'text-[var(--warn)]') : 'text-[var(--text-muted)]'
+          return (
+            <li key={r.id} className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
+                <span className={`font-medium ${tone}`}>{t(`gate.state.${r.outcome}`)}</span>
+                <span>{label(c)}</span>
+                {r.actual !== null && <span className="text-[var(--text-faint)] tabular-nums">· {r.actual}</span>}
+                {editing ? (
+                  <span className="ml-auto flex items-center gap-1.5">
+                    {c.kind === 'min_score' && (
+                      <input type="number" min={0} max={100} aria-label={t('gate.minScore')} value={c.min}
+                        onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= 0 && n <= 100) update(c.id, { min: Math.round(n) }) }}
+                        className="h-7 w-16 rounded-md border border-[var(--border)] bg-[var(--bg)] px-1.5 text-[12px] tabular-nums" />
+                    )}
+                    <select aria-label={label(c)} value={c.severity} onChange={(e) => update(c.id, { severity: e.target.value as GateSeverity })}
+                      className="h-7 rounded-md border border-[var(--border)] bg-[var(--bg)] px-1 text-[12px]">
+                      {SEVERITIES.map((s) => <option key={s} value={s}>{t(`gate.sev.${s}`)}</option>)}
+                    </select>
+                  </span>
+                ) : (
+                  <span className="ml-auto flex items-center gap-2 text-[11.5px] text-[var(--text-faint)]">
+                    {t(`gate.sev.${r.severity}`)}
+                    {(r.outcome === 'fail' || r.outcome === 'waived') && (
+                      <button type="button" className="underline hover:text-[var(--text)]"
+                        onClick={() => (r.outcome === 'waived' ? saveWaiver(r.id, '') : (setWaiving(r.id), setReason('')))}>
+                        {t(r.outcome === 'waived' ? 'gate.waiveRemove' : 'gate.waive')}
+                      </button>
+                    )}
+                  </span>
+                )}
+              </div>
+              {r.waiver && <p className="m-0 pl-3 text-[12px] text-[var(--text-dim)]">{t('gate.waivedBy', { reason: r.waiver.reason })}</p>}
+              {waiving === r.id && (
+                <form className="flex flex-wrap gap-1.5 pl-3" onSubmit={(e) => { e.preventDefault(); if (reason.trim()) saveWaiver(r.id, reason) }}>
+                  <input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('gate.waiveReason')} aria-label={t('gate.waiveReason')}
+                    className="h-7 min-w-[16rem] flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 text-[12px]" />
+                  <button type="submit" className={btn} disabled={!reason.trim()}>{t('gate.waiveSave')}</button>
+                </form>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <div className="flex flex-col gap-1 border-t border-[var(--border)] pt-2 text-[12.5px]" data-testid="gate-history">
+        <p className="m-0 font-medium">{t('gate.history.heading')}</p>
+        {cmp ? (
+          <>
+            <p className="m-0 text-[var(--text-muted)]">
+              {t('gate.history.since', { file: cmp.previous.file, date: date(cmp.previous.evaluatedAt) })}{' '}
+              <span className={cmp.direction < 0 ? 'text-[var(--danger)] font-medium' : cmp.direction > 0 ? 'text-[var(--ok)] font-medium' : ''}>
+                {t(`gate.outcome.${cmp.outcomeFrom}`)} → {t(`gate.outcome.${cmp.outcomeTo}`)}
+              </span>
+            </p>
+            {cmp.changes.length === 0 ? <p className="m-0 text-[var(--text-faint)]">{t('gate.history.noChange')}</p> : (
+              <ul className="m-0 pl-4">
+                {cmp.changes.map((ch) => {
+                  const c = byId.get(ch.id)
+                  const bad = ch.change === 'worse' || ch.change === 'new_fail'
+                  return (
+                    <li key={ch.id} className={bad ? 'text-[var(--danger)]' : 'text-[var(--ok)]'}>
+                      {t(`gate.history.change.${ch.change}`, { label: c ? label(c) : ch.id, from: ch.from ?? '—', to: ch.to ?? '—' })}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </>
+        ) : <p className="m-0 text-[var(--text-faint)]">{t('gate.history.first')}</p>}
+        {history.length > 1 && (
+          <details className="text-[12px] text-[var(--text-dim)]">
+            <summary className="cursor-pointer">{t('gate.history.revisions', { count: history.length })}</summary>
+            <ol className="m-0 mt-1 pl-4 flex flex-col gap-0.5">
+              {history.map((h) => (
+                <li key={h.sha256} className={h.sha256 === report.file.sha256 ? 'font-medium text-[var(--text)]' : ''}>
+                  {date(h.evaluatedAt)} · {h.file} · {t(`gate.outcome.${h.outcome}`)} · <span className="font-mono">{h.sha256.slice(0, 8)}</span>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="mt-1 underline" onClick={() => { clearHistory(pkgId, model); setHistory([]) }}>{t('gate.history.clear')}</button>
+          </details>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" className={btn} onClick={() => downloadText(html(), `${stem}.gate-report.html`, 'text/html')}>{t('gate.exportHtml')}</button>
+        <button type="button" className={btn} onClick={() => printHtml(html())}>{t('gate.exportPdf')}</button>
+        <button type="button" className={btn} disabled={bcf.length === 0} onClick={() => downloadBcfBlob(bcf, `${stem}.gate.bcfzip`)}>{t('gate.exportBcf', { count: bcf.length })}</button>
+        <button type="button" className={btn} onClick={() => downloadText(JSON.stringify(result, null, 2), `${stem}.gate.json`, 'application/json')}>{t('gate.download')}</button>
+      </div>
+      <p className="m-0 text-[11.5px] text-[var(--text-faint)]">{t('gate.disclaimer')}</p>
+    </section>
+  )
+}

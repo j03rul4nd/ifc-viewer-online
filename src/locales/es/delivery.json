@@ -371,5 +371,77 @@
     "label": "Acceso anticipado: damos de alta los primeros proyectos uno a uno. Déjanos tu email de trabajo.",
     "submit": "Pedir acceso anticipado",
     "thanks": "Gracias. Te escribiremos personalmente para preparar tu proyecto."
+  },
+  "gate": {
+    "heading": "Puerta de calidad",
+    "outcome": {
+      "approved": "Aprobado",
+      "approved_with_observations": "Aprobado con observaciones",
+      "rejected": "Rechazado",
+      "pending_review": "Requiere revisión humana",
+      "processing_error": "No se pudo evaluar"
+    },
+    "policyLine": "Política v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "Las especificaciones IDS se cumplen",
+      "naming": "Nombre de archivo ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Colisiones abiertas ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Cumple",
+      "fail": "No cumple",
+      "waived": "Exceptuado",
+      "missing": "Sin evidencia"
+    },
+    "sev": {
+      "blocking": "Bloquea",
+      "observation": "Observación",
+      "review": "Requiere revisión"
+    },
+    "waive": "Exceptuar",
+    "waiveReason": "Motivo de la excepción",
+    "waiveSave": "Guardar",
+    "waiveRemove": "Quitar excepción",
+    "waivedBy": "Exceptuado: {{reason}}",
+    "edit": "Editar puerta",
+    "editDone": "Hecho",
+    "minScore": "Health Score mínimo",
+    "download": "Resultado de la puerta (JSON)",
+    "disclaimer": "Evidencia de que estas comprobaciones se ejecutaron sobre este archivo. No es una certificación de cumplimiento.",
+    "brand": "Marca",
+    "brandOrg": "Nombre de la organización",
+    "brandLogo": "Logotipo",
+    "brandLogoTooBig": "Usa un PNG, JPEG o WebP de menos de 200 KB.",
+    "brandRemove": "Quitar logotipo",
+    "exportHtml": "Informe",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "Archivo",
+      "sha": "SHA-256",
+      "policy": "Política",
+      "evaluated": "Evaluado",
+      "check": "Comprobación",
+      "result": "Resultado",
+      "measured": "Medido / exigido",
+      "severity": "Gravedad",
+      "fingerprint": "Huella del resultado"
+    },
+    "history": {
+      "heading": "Historial en este navegador",
+      "since": "Desde {{file}} ({{date}}):",
+      "first": "Primera comprobación de este modelo en este navegador.",
+      "noChange": "Ninguna comprobación ha cambiado.",
+      "revisions": "{{count}} revisiones comprobadas",
+      "clear": "Borrar historial",
+      "change": {
+        "worse": "{{label}} ha empeorado: {{from}} → {{to}}",
+        "better": "{{label}} ha mejorado: {{from}} → {{to}}",
+        "new_fail": "{{label}} ahora falla: {{from}} → {{to}}",
+        "fixed": "{{label}} corregido: {{from}} → {{to}}"
+      }
+    }
   }
 }

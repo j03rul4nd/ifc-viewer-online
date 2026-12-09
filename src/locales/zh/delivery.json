@@ -371,5 +371,77 @@
     "label": "抢先体验：我们逐个开通首批项目。请留下您的工作邮箱。",
     "submit": "申请抢先体验",
     "thanks": "谢谢。我们会亲自联系您，为您开通项目。"
+  },
+  "gate": {
+    "heading": "质量关卡",
+    "outcome": {
+      "approved": "通过",
+      "approved_with_observations": "有意见通过",
+      "rejected": "驳回",
+      "pending_review": "需要人工审核",
+      "processing_error": "无法评估"
+    },
+    "policyLine": "策略 v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "IDS 规范通过",
+      "naming": "ISO 19650 文件名",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "未解决碰撞 ≤ {{max}}"
+    },
+    "state": {
+      "pass": "通过",
+      "fail": "未通过",
+      "waived": "已豁免",
+      "missing": "无证据"
+    },
+    "sev": {
+      "blocking": "阻断",
+      "observation": "意见",
+      "review": "需审核"
+    },
+    "waive": "豁免",
+    "waiveReason": "豁免理由",
+    "waiveSave": "保存",
+    "waiveRemove": "撤销豁免",
+    "waivedBy": "已豁免：{{reason}}",
+    "edit": "编辑关卡",
+    "editDone": "完成",
+    "minScore": "最低 Health Score",
+    "download": "关卡结果 (JSON)",
+    "disclaimer": "证明这些检查已在此文件上运行。并非合规认证。",
+    "brand": "品牌",
+    "brandOrg": "组织名称",
+    "brandLogo": "徽标",
+    "brandLogoTooBig": "请使用小于 200 KB 的 PNG、JPEG 或 WebP。",
+    "brandRemove": "移除徽标",
+    "exportHtml": "报告",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "文件",
+      "sha": "SHA-256",
+      "policy": "策略",
+      "evaluated": "评估时间",
+      "check": "检查",
+      "result": "结果",
+      "measured": "实测 / 要求",
+      "severity": "严重程度",
+      "fingerprint": "结果指纹"
+    },
+    "history": {
+      "heading": "本浏览器中的历史",
+      "since": "自 {{file}}（{{date}}）以来：",
+      "first": "这是此模型在本浏览器中的首次检查。",
+      "noChange": "没有检查发生变化。",
+      "revisions": "已检查 {{count}} 个修订",
+      "clear": "清除历史",
+      "change": {
+        "worse": "{{label}} 变差：{{from}} → {{to}}",
+        "better": "{{label}} 改善：{{from}} → {{to}}",
+        "new_fail": "{{label}} 现在未通过：{{from}} → {{to}}",
+        "fixed": "{{label}} 已修复：{{from}} → {{to}}"
+      }
+    }
   }
 }

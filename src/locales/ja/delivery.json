@@ -371,5 +371,77 @@
     "label": "早期アクセス：最初のプロジェクトは一件ずつ設定しています。仕事用のメールアドレスをご記入ください。",
     "submit": "早期アクセスを申し込む",
     "thanks": "ありがとうございます。プロジェクトの設定について個別にご連絡します。"
+  },
+  "gate": {
+    "heading": "品質ゲート",
+    "outcome": {
+      "approved": "承認",
+      "approved_with_observations": "指摘付きで承認",
+      "rejected": "却下",
+      "pending_review": "人による確認が必要",
+      "processing_error": "評価できません"
+    },
+    "policyLine": "ポリシー v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "IDS 仕様に適合",
+      "naming": "ISO 19650 ファイル名",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "未解決の干渉 ≤ {{max}}"
+    },
+    "state": {
+      "pass": "適合",
+      "fail": "不適合",
+      "waived": "免除",
+      "missing": "根拠なし"
+    },
+    "sev": {
+      "blocking": "ブロック",
+      "observation": "指摘",
+      "review": "要確認"
+    },
+    "waive": "免除する",
+    "waiveReason": "免除の理由",
+    "waiveSave": "保存",
+    "waiveRemove": "免除を取り消す",
+    "waivedBy": "免除: {{reason}}",
+    "edit": "ゲートを編集",
+    "editDone": "完了",
+    "minScore": "最低 Health Score",
+    "download": "ゲート結果 (JSON)",
+    "disclaimer": "このファイルでこれらのチェックが実行された証拠です。適合性の認証ではありません。",
+    "brand": "ブランド",
+    "brandOrg": "組織名",
+    "brandLogo": "ロゴ",
+    "brandLogoTooBig": "200 KB 未満の PNG、JPEG、WebP を使用してください。",
+    "brandRemove": "ロゴを削除",
+    "exportHtml": "レポート",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "ファイル",
+      "sha": "SHA-256",
+      "policy": "ポリシー",
+      "evaluated": "評価日時",
+      "check": "チェック",
+      "result": "結果",
+      "measured": "測定値 / 要求値",
+      "severity": "重要度",
+      "fingerprint": "結果のフィンガープリント"
+    },
+    "history": {
+      "heading": "このブラウザの履歴",
+      "since": "{{file}} ({{date}}) から:",
+      "first": "このブラウザでこのモデルを初めてチェックしました。",
+      "noChange": "変化したチェックはありません。",
+      "revisions": "{{count}} 件のリビジョンをチェック済み",
+      "clear": "履歴を消去",
+      "change": {
+        "worse": "{{label}} が悪化: {{from}} → {{to}}",
+        "better": "{{label}} が改善: {{from}} → {{to}}",
+        "new_fail": "{{label}} が不適合に: {{from}} → {{to}}",
+        "fixed": "{{label}} が修正済み: {{from}} → {{to}}"
+      }
+    }
   }
 }

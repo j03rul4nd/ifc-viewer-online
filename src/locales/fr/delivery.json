@@ -371,5 +371,77 @@
     "label": "Accès anticipé : nous ouvrons les premiers projets un par un. Laissez votre e-mail professionnel.",
     "submit": "Demander l’accès anticipé",
     "thanks": "Merci. Nous vous écrirons personnellement pour préparer votre projet."
+  },
+  "gate": {
+    "heading": "Contrôle qualité",
+    "outcome": {
+      "approved": "Approuvé",
+      "approved_with_observations": "Approuvé avec observations",
+      "rejected": "Rejeté",
+      "pending_review": "Revue humaine requise",
+      "processing_error": "Évaluation impossible"
+    },
+    "policyLine": "Politique v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "Spécifications IDS respectées",
+      "naming": "Nom de fichier ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Conflits ouverts ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Conforme",
+      "fail": "Non conforme",
+      "waived": "Dérogé",
+      "missing": "Aucune preuve"
+    },
+    "sev": {
+      "blocking": "Bloquant",
+      "observation": "Observation",
+      "review": "Revue requise"
+    },
+    "waive": "Déroger",
+    "waiveReason": "Motif de la dérogation",
+    "waiveSave": "Enregistrer",
+    "waiveRemove": "Retirer la dérogation",
+    "waivedBy": "Dérogé : {{reason}}",
+    "edit": "Modifier le contrôle",
+    "editDone": "Terminé",
+    "minScore": "Health Score minimal",
+    "download": "Résultat du contrôle (JSON)",
+    "disclaimer": "Preuve que ces vérifications ont été exécutées sur ce fichier. Pas une certification de conformité.",
+    "brand": "Image de marque",
+    "brandOrg": "Nom de l'organisation",
+    "brandLogo": "Logo",
+    "brandLogoTooBig": "Utilisez un PNG, JPEG ou WebP de moins de 200 Ko.",
+    "brandRemove": "Retirer le logo",
+    "exportHtml": "Rapport",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "Fichier",
+      "sha": "SHA-256",
+      "policy": "Politique",
+      "evaluated": "Évalué",
+      "check": "Vérification",
+      "result": "Résultat",
+      "measured": "Mesuré / exigé",
+      "severity": "Gravité",
+      "fingerprint": "Empreinte du résultat"
+    },
+    "history": {
+      "heading": "Historique dans ce navigateur",
+      "since": "Depuis {{file}} ({{date}}) :",
+      "first": "Première vérification de ce modèle dans ce navigateur.",
+      "noChange": "Aucune vérification n'a changé.",
+      "revisions": "{{count}} révisions vérifiées",
+      "clear": "Effacer l'historique",
+      "change": {
+        "worse": "{{label}} s'est dégradé : {{from}} → {{to}}",
+        "better": "{{label}} s'est amélioré : {{from}} → {{to}}",
+        "new_fail": "{{label}} échoue désormais : {{from}} → {{to}}",
+        "fixed": "{{label}} corrigé : {{from}} → {{to}}"
+      }
+    }
   }
 }

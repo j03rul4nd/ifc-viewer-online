@@ -371,5 +371,77 @@
     "label": "เข้าใช้ก่อน: เราเปิดโปรเจกต์แรกๆ ทีละโปรเจกต์ ฝากอีเมลที่ทำงานของคุณไว้",
     "submit": "ขอเข้าใช้ก่อน",
     "thanks": "ขอบคุณ เราจะเขียนถึงคุณโดยตรงเพื่อตั้งค่าโปรเจกต์"
+  },
+  "gate": {
+    "heading": "ด่านคุณภาพ",
+    "outcome": {
+      "approved": "อนุมัติ",
+      "approved_with_observations": "อนุมัติพร้อมข้อสังเกต",
+      "rejected": "ปฏิเสธ",
+      "pending_review": "ต้องให้คนตรวจ",
+      "processing_error": "ประเมินไม่ได้"
+    },
+    "policyLine": "นโยบาย v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "ผ่านข้อกำหนด IDS",
+      "naming": "ชื่อไฟล์ ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "การชนที่ยังเปิด ≤ {{max}}"
+    },
+    "state": {
+      "pass": "ผ่าน",
+      "fail": "ไม่ผ่าน",
+      "waived": "ยกเว้น",
+      "missing": "ไม่มีหลักฐาน"
+    },
+    "sev": {
+      "blocking": "บล็อก",
+      "observation": "ข้อสังเกต",
+      "review": "ต้องตรวจ"
+    },
+    "waive": "ยกเว้น",
+    "waiveReason": "เหตุผลของการยกเว้น",
+    "waiveSave": "บันทึก",
+    "waiveRemove": "ยกเลิกการยกเว้น",
+    "waivedBy": "ยกเว้น: {{reason}}",
+    "edit": "แก้ไขด่าน",
+    "editDone": "เสร็จ",
+    "minScore": "Health Score ขั้นต่ำ",
+    "download": "ผลของด่าน (JSON)",
+    "disclaimer": "หลักฐานว่าการตรวจเหล่านี้ทำงานบนไฟล์นี้ ไม่ใช่การรับรองความสอดคล้อง",
+    "brand": "แบรนด์",
+    "brandOrg": "ชื่อองค์กร",
+    "brandLogo": "โลโก้",
+    "brandLogoTooBig": "ใช้ไฟล์ PNG, JPEG หรือ WebP ขนาดไม่เกิน 200 KB",
+    "brandRemove": "ลบโลโก้",
+    "exportHtml": "รายงาน",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "ไฟล์",
+      "sha": "SHA-256",
+      "policy": "นโยบาย",
+      "evaluated": "เวลาประเมิน",
+      "check": "การตรวจ",
+      "result": "ผลลัพธ์",
+      "measured": "วัดได้ / ที่กำหนด",
+      "severity": "ความรุนแรง",
+      "fingerprint": "ลายนิ้วมือของผลลัพธ์"
+    },
+    "history": {
+      "heading": "ประวัติในเบราว์เซอร์นี้",
+      "since": "ตั้งแต่ {{file}} ({{date}}):",
+      "first": "ตรวจโมเดลนี้ครั้งแรกในเบราว์เซอร์นี้",
+      "noChange": "ไม่มีการตรวจใดเปลี่ยนแปลง",
+      "revisions": "ตรวจแล้ว {{count}} รุ่นแก้ไข",
+      "clear": "ล้างประวัติ",
+      "change": {
+        "worse": "{{label}} แย่ลง: {{from}} → {{to}}",
+        "better": "{{label}} ดีขึ้น: {{from}} → {{to}}",
+        "new_fail": "{{label}} ไม่ผ่านแล้ว: {{from}} → {{to}}",
+        "fixed": "{{label}} แก้ไขแล้ว: {{from}} → {{to}}"
+      }
+    }
   }
 }
