@@ -33,7 +33,7 @@ import { parseAppUrlParams } from '../lib/url-params'
 // Read once, when the page loads: later navigation (landing → viewer) may rewrite the URL.
 const URL_RULE = typeof window === 'undefined' ? undefined : parseAppUrlParams().rule
 import { pendingNamesForModel } from '../lib/diffStore'
-import { getEditField, isAutoFixable, isNameEditable as isNameEditableRule, planBatchFixCommands, planFixCommands, selectAutoFixable } from '../lib/autofix/registry'
+import { getEditField, isAutoFixable, isNameEditable as isNameEditableRule, planFixCommands, selectAutoFixable } from '../lib/autofix/registry'
 import { useBatchFixStore, type FixBatch } from '../stores/batchFixStore'
 import { buildPendingIndex, type PendingIndex } from '../lib/fix/pending'
 import {
@@ -49,6 +49,7 @@ import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
 import { DEMO_FILENAMES } from '../demo-models/models'
 import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialog'
 import BatchFixResultCard, { BatchFixBar, downloadFixedRun, fixCardView } from './fix/BatchFixResultCard'
+import FixResultSummary, { useVerifiedFix } from './fix/FixResultSummary'
 import { useEditorHistory } from '../hooks/useEditorHistory'
 import { runValidation, runValidationAll, explainQualityScore, calculateQualityScore } from '../lib/validator'
 import type { ScoreContribution } from '../lib/validator'
@@ -2063,6 +2064,10 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     onJumpToElement?.(expressId, modelId)
   }, [setSelection, onJumpToElement])
 
+  const verifyFileNames = useMemo(() => Object.fromEntries(sceneModels.map((m) => [m.id, m.fileName])), [sceneModels])
+  const verifiedFix = useVerifiedFix(addCommand, verifyFileNames)
+  const startVerifiedFix = verifiedFix.start
+
   const handleAutoFix = useCallback((issue: ValidationIssue) => {
     if (isAutoFixable(issue) && issue.globalId) {
       trackGuidFixed({ guid_count: 1 })
@@ -2076,8 +2081,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     if (fixable.length === 0) return
     trackGuidFixed({ guid_count: fixable.length })
     trackIssueFixApplied({ rule_id: 'RULE_DUPLICATE_GUID', fix_type: 'batch_guid' })
-    for (const cmd of planBatchFixCommands(fixable)) addCommand(cmd)
-  }, [filtered, addCommand])
+    // Written, re-validated and guarded before the kept fixes reach the editor.
+    startVerifiedFix(fixable)
+  }, [filtered, startVerifiedFix])
 
   const handleNameFix = useCallback((issue: ValidationIssue, field: 'Name' | 'LongName', newValue: string) => {
     void field // the fixer knows its field (getEditField)
@@ -2667,6 +2673,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             batchDisabledReason: batchState.reasons,
             onOpenBatchRename: handleOpenBatchRename,
             fixBatch: showFixCard ? fixBatch : null,
+            verifiedFixSummary: <FixResultSummary compact state={verifiedFix.state} onDismiss={verifiedFix.dismiss} />,
             fixModelIds,
             fixRuns,
             fixSummary,
@@ -3295,6 +3302,11 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
                   {t('waivers.restoreAll')}
                 </button>
               </div>
+            )}
+
+            {/* Verified "Fix all": before -> after on the fixed bytes */}
+            {verifiedFix.state && (
+              <div className="px-3 pt-2"><FixResultSummary state={verifiedFix.state} onDismiss={verifiedFix.dismiss} /></div>
             )}
 
             {/* The fixed file from a batch rename: its own score, never the headline's */}

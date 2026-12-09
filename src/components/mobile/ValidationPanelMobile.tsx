@@ -50,6 +50,8 @@ type GroupBy = 'rule' | 'storey' | 'class'
 
 export interface ValidationMobileVM {
   language: string
+  /** Verified "Fix all" outcome (FixResultSummary, compact); null when idle. */
+  verifiedFixSummary?: React.ReactNode
   result: ValidationResult | null
   stats?: { total: number; errors: number; warnings: number; info: number }
   displayScore: number | null
@@ -424,6 +426,8 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                 </div>
               </div>
             )}
+
+            {vm.verifiedFixSummary && <div className="px-4 pt-3">{vm.verifiedFixSummary}</div>}
 
             {/* The fixed file from a batch rename: its own score, never the hero's */}
             {fixBatch && fixSummary && fixModelIds.length > 0 && (

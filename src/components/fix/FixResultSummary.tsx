@@ -1,0 +1,133 @@
+// ─── FixResultSummary ─────────────────────────────────────────────────────────
+// "Fix all" through the verified loop: the fixes are written, the fixed bytes
+// re-validated, regressing fixers rolled back (or flagged on phones), and only
+// then are the kept fixes added to the editor. This card shows the outcome:
+// score before → after, resolved / rejected counts, and the fixed file.
+
+import { useCallback, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { EditorCommand, ValidationIssue } from '../../types'
+import { planFixCommands, selectAutoFixable } from '../../lib/autofix/registry'
+import { applyAndRevalidate, verifyLoopGate, type FixerBatch, type VerifyLoopResult } from '../../lib/autofix/verify-loop'
+import { fixedFileName } from '../../lib/fix/fix-run'
+import { downloadBlob } from '../../lib/diffStore'
+import { modelRegistry } from '../../lib/model-registry'
+import { trackExportClicked } from '../../lib/analytics'
+import { useValidationStore } from '../../stores/validationStore'
+
+export type VerifiedFixState =
+  | { status: 'running' }
+  | { status: 'done'; result: VerifyLoopResult; fileName: string }
+  | { status: 'blocked' | 'error'; message: string }
+  | null
+
+/** Commands per issue, and the same diffs grouped by fixer rule for the loop. */
+export function planVerified(issues: readonly ValidationIssue[]): { byRule: Map<string, EditorCommand[]>; batches: FixerBatch[] } {
+  const byRule = new Map<string, EditorCommand[]>()
+  for (const i of selectAutoFixable(issues)) {
+    const cmds = planFixCommands(i)
+    if (cmds.length === 0) continue
+    byRule.set(i.ruleId, [...(byRule.get(i.ruleId) ?? []), ...cmds])
+  }
+  const batches = [...byRule].map(([ruleId, cmds]) => ({ ruleId, diffs: cmds.flatMap((c) => c.diffs) }))
+  return { byRule, batches }
+}
+
+/**
+ * Runs one verified fix at a time. Falls back to the plain "add the commands"
+ * path when the loop cannot run (several models, no buffer or result, blocked).
+ */
+export function useVerifiedFix(addCommand: (cmd: EditorCommand) => void, fileNames: Record<string, string>) {
+  const [state, setState] = useState<VerifiedFixState>(null)
+  const running = useRef(false)
+
+  const start = useCallback((issues: readonly ValidationIssue[]): void => {
+    if (running.current) return
+    const { byRule, batches } = planVerified(issues)
+    if (batches.length === 0) return
+    const addAll = (skip: ReadonlySet<string> = new Set()) => {
+      for (const [ruleId, cmds] of byRule) if (!skip.has(ruleId)) for (const c of cmds) addCommand(c)
+    }
+    const modelIds = new Set(selectAutoFixable(issues).map((i) => i.modelId ?? ''))
+    const modelId = modelIds.size === 1 ? [...modelIds][0] : ''
+    const buffer = modelId ? modelRegistry.getBuffer(modelId) : null
+    const before = modelId ? useValidationStore.getState().cachedResultsByModel[modelId] : undefined
+    if (!buffer || !before) { addAll(); return }
+    const gate = verifyLoopGate(buffer.byteLength)
+    if (gate.mode === 'blocked') {
+      addAll()
+      setState({ status: 'blocked', message: gate.reason ?? 'too_large' })
+      return
+    }
+    running.current = true
+    setState({ status: 'running' })
+    applyAndRevalidate(buffer, batches, { modelId, before, mode: gate.mode, rules: useValidationStore.getState().rules })
+      .then((result) => {
+        addAll(new Set(result.rejected))
+        setState({ status: 'done', result, fileName: fixedFileName(fileNames[modelId] ?? 'model.ifc') })
+      })
+      .catch((err: unknown) => {
+        addAll()
+        setState({ status: 'error', message: err instanceof Error ? err.message : String(err) })
+      })
+      .finally(() => { running.current = false })
+  }, [addCommand, fileNames])
+
+  const dismiss = useCallback(() => setState(null), [])
+  return { state, start, dismiss }
+}
+
+export default function FixResultSummary({ state, onDismiss, compact = false }: {
+  state: VerifiedFixState
+  onDismiss: () => void
+  compact?: boolean
+}) {
+  const { t } = useTranslation('validation')
+  if (!state) return null
+  const box = `rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-raised)] ${compact ? 'p-2 text-[12px]' : 'p-2 text-[11px]'}`
+
+  if (state.status === 'running') {
+    return <div className={box} role="status">{t('verifiedFix.running')}</div>
+  }
+  if (state.status !== 'done') {
+    const msg: string = state.status === 'blocked'
+      ? t(state.message === 'device_too_large' ? 'verifiedFix.blockedDevice' : 'verifiedFix.blockedSize')
+      : t('verifiedFix.failed')
+    return (
+      <div className={box} role="status">
+        <span>{msg}</span>
+        <button onClick={onDismiss} className="ml-2 text-[var(--text-dim)] hover:underline">{t('verifiedFix.dismiss')}</button>
+      </div>
+    )
+  }
+
+  const { result, fileName } = state
+  const download = (): void => {
+    const blob = new Blob([result.patchedBuffer as BlobPart], { type: 'application/x-step' })
+    void downloadBlob(blob, fileName).then(() => trackExportClicked({ format: 'ifc', model_count: 1, source: 'batch_fix' }))
+  }
+  return (
+    <div className={box} role="status" data-testid="fix-result-summary">
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="font-medium">{t('verifiedFix.score', { before: result.before.score, after: result.after.score })}</span>
+        <span className="text-[var(--ok)]">{t('verifiedFix.resolved', { count: result.resolved.length })}</span>
+        {result.rejected.length > 0 && (
+          <span className="text-[var(--warn,#E9A23B)]">{t('verifiedFix.rejected', { count: result.rejected.length })}</span>
+        )}
+        {result.review.length > 0 && (
+          <span className="text-[var(--warn,#E9A23B)]">{t('verifiedFix.review', { count: result.review.length })}</span>
+        )}
+      </div>
+      <div className="flex items-center gap-2 mt-1.5">
+        <button
+          onClick={download}
+          className="px-2 h-6 rounded border font-medium"
+          style={{ color: 'var(--ok)', borderColor: 'color-mix(in srgb, var(--ok) 30%, transparent)' }}
+        >
+          {t('verifiedFix.download')}
+        </button>
+        <button onClick={onDismiss} className="text-[var(--text-dim)] hover:underline">{t('verifiedFix.dismiss')}</button>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,262 @@
+// ─── Verified fix loop ────────────────────────────────────────────────────────
+// Apply a set of fixer diffs, re-validate the patched bytes, and keep only the
+// fixers that did not make the file worse. Everything heavy runs in workers:
+// the export worker writes the file (web-ifc WriteLine + SaveModel) and the
+// validator worker checks it. The main thread only compares issue lists.
+//
+// Regression guard: a fixer whose touched elements pick up new issues, or a
+// run whose score drops with no fixer to blame, is rolled back and the export
+// is re-run once without it. The rejected fixers are reported, never retried.
+//
+// Memory: steps are strictly serial (one worker, one web-ifc heap alive at a
+// time; each worker is terminated when its step ends). Each export copies the
+// model buffer once into its worker and transfers the result back.
+//  - 'full' (desktop): the check gets a copy of the patched bytes, so the
+//    original + patched + check copy coexist; a rollback costs one more
+//    export + check, run after the first ones are released.
+//  - 'lean' (phones, iPad, <= 4 GB): the patched bytes are TRANSFERRED to the
+//    check (no copy), no rollback re-run (a regressing fixer is reported as
+//    'review'), and the download bytes are written by one final export once
+//    the check's worker is gone. Never more than one extra full copy.
+//  - 'blocked': too big for this device; the caller shows why.
+
+import type { EditDiff, RulesConfig, ValidationIssue, ValidationResult } from '../../types'
+import { calculateQualityScore } from '../quality-score'
+import { APP_VERSION } from '../app-version'
+import { exportAsIfcDetailed, generateIfcGuid } from '../diffStore'
+import type { AutoFixAudit } from '../../workers/export-apply'
+import { HEADER_RULES } from '../fix/score-delta'
+import { HEAVY_CONVERT_BYTES, isMemoryConstrained } from '../loading/device-profile'
+import { getFixer, selectAutoFixable } from './registry'
+import { BROWSER_AUTOFIX_LIMIT_MB } from './run'
+import type { FixContext } from './types'
+
+export type VerifyLoopMode = 'full' | 'lean' | 'blocked'
+export interface VerifyLoopGate { mode: VerifyLoopMode; reason?: 'too_large' | 'device_too_large' }
+
+/**
+ * How the loop may run for a model of `sizeBytes` on this device. Pure given
+ * `constrained` (isMemoryConstrained: iOS/iPadOS, any mobile, <= 4 GB).
+ */
+export function verifyLoopGate(sizeBytes: number, constrained: boolean = isMemoryConstrained()): VerifyLoopGate {
+  if (sizeBytes > BROWSER_AUTOFIX_LIMIT_MB * 1024 * 1024) return { mode: 'blocked', reason: 'too_large' }
+  if (constrained && sizeBytes >= HEAVY_CONVERT_BYTES) return { mode: 'blocked', reason: 'device_too_large' }
+  return { mode: constrained ? 'lean' : 'full' }
+}
+
+/** The diffs one fixer produced for one run. */
+export interface FixerBatch { ruleId: string; diffs: EditDiff[] }
+
+export interface ScoreSnapshot { score: number; issueCountsByRule: Record<string, number> }
+
+export interface PerFixerOutcome {
+  ruleId: string
+  /** Issues of this fixer's rule gone in the final file. */
+  resolved: number
+  /** New issues on elements this fixer touched (measured on the first run). */
+  introduced: number
+  /** 'review': regressed on a lean (mobile) run, kept but flagged for the user. */
+  status: 'accepted' | 'rejected' | 'review'
+}
+
+export interface VerifyLoopResult {
+  /** The bytes to download. The original bytes when every fixer was rejected. */
+  patchedBuffer: Uint8Array
+  before: ScoreSnapshot
+  after: ScoreSnapshot
+  resolved: string[]
+  introduced: string[]
+  perFixer: PerFixerOutcome[]
+  /** Rule ids whose fixes were rolled back. */
+  rejected: string[]
+  /** Rule ids that regressed on a lean run and were kept for the user to review. */
+  review: string[]
+  mode: Exclude<VerifyLoopMode, 'blocked'>
+  /** Diffs web-ifc refused in the final export. */
+  skippedDiffs: number
+  /** Validation result of the final file. */
+  afterResult: ValidationResult
+}
+
+export interface VerifyLoopOptions {
+  modelId?: string
+  rules?: RulesConfig
+  /** The original file's result; validated here when omitted. */
+  before?: ValidationResult
+  /** Write the IFCVO_AutoFix pset into the file (default true). */
+  audit?: boolean
+  /** Defaults to verifyLoopGate(size).mode; 'blocked' throws. */
+  mode?: VerifyLoopMode
+}
+
+export interface VerifyLoopDeps {
+  exportFn?: (buffer: ArrayBuffer, diffs: EditDiff[], audit: AutoFixAudit | undefined) => Promise<{ bytes: Uint8Array; skippedDiffs: number }>
+  validateFn?: (bytes: Uint8Array, opts: { transfer: boolean }) => Promise<ValidationResult>
+  now?: () => Date
+  generateGuid?: () => string
+}
+
+/** Stable across a fix: expressIds survive web-ifc's save, GUIDs do not. */
+export function verifyIssueKey(i: Pick<ValidationIssue, 'ruleId' | 'expressId' | 'propertyId' | 'psetId'>): string {
+  return `${i.ruleId}::e${i.expressId}::${i.propertyId ?? i.psetId ?? ''}`
+}
+
+export function snapshotOf(issues: readonly ValidationIssue[]): ScoreSnapshot {
+  const issueCountsByRule: Record<string, number> = {}
+  for (const i of issues) issueCountsByRule[i.ruleId] = (issueCountsByRule[i.ruleId] ?? 0) + 1
+  return { score: calculateQualityScore({ issues: issues as ValidationIssue[] }), issueCountsByRule }
+}
+
+/** Every line a diff writes or points at. */
+export function touchedIds(d: EditDiff): number[] {
+  const ids = [d.expressId]
+  if (d.type === 'SET_PROPERTY') ids.push(d.propExpressId)
+  if (d.type === 'REPARENT') ids.push(d.newParentExpressId)
+  if (d.type === 'DELETE') ids.push(...d.relIds)
+  return ids
+}
+
+/** Group the batch-safe auto fixes for these issues by fixer rule. */
+export function planFixerBatches(issues: readonly ValidationIssue[], ctx: FixContext = {}): FixerBatch[] {
+  const byRule = new Map<string, EditDiff[]>()
+  for (const i of selectAutoFixable(issues)) {
+    const diffs = getFixer(i.ruleId)!.plan(i, ctx)
+    if (diffs.length === 0) continue
+    const list = byRule.get(i.ruleId) ?? []
+    list.push(...diffs)
+    byRule.set(i.ruleId, list)
+  }
+  return [...byRule].map(([ruleId, diffs]) => ({ ruleId, diffs }))
+}
+
+const nonHeader = (issues: readonly ValidationIssue[]): ValidationIssue[] => issues.filter((i) => !HEADER_RULES.has(i.ruleId))
+
+const keyed = (issues: readonly ValidationIssue[]): Map<string, ValidationIssue> =>
+  new Map(issues.map((i) => [verifyIssueKey(i), i]))
+
+function compare(before: readonly ValidationIssue[], after: readonly ValidationIssue[]): { resolved: ValidationIssue[]; introduced: ValidationIssue[] } {
+  const b = keyed(before), a = keyed(after)
+  return {
+    resolved: [...b].filter(([k]) => !a.has(k)).map(([, i]) => i),
+    introduced: [...a].filter(([k]) => !b.has(k)).map(([, i]) => i),
+  }
+}
+
+function defaultDeps(opts: VerifyLoopOptions): Required<VerifyLoopDeps> {
+  return {
+    exportFn: (buffer, diffs, audit) => exportAsIfcDetailed(buffer, diffs, { stampHeader: true, ...(audit ? { audit } : {}) }),
+    validateFn: async (bytes, { transfer }) => {
+      const { validateBytes } = await import('../fix/validate-bytes')
+      return validateBytes(bytes, { modelId: opts.modelId ?? 'fixed', transfer, ...(opts.rules ? { rules: opts.rules } : {}) })
+    },
+    now: () => new Date(),
+    generateGuid: generateIfcGuid,
+  }
+}
+
+/**
+ * Apply `batches`, re-validate, roll back regressing fixers once, and report.
+ * `modelBuffer` is not modified or transferred (each export works on a copy).
+ */
+export async function applyAndRevalidate(
+  modelBuffer: ArrayBuffer,
+  batches: readonly FixerBatch[],
+  options: VerifyLoopOptions = {},
+  deps: VerifyLoopDeps = {},
+): Promise<VerifyLoopResult> {
+  const mode = options.mode ?? verifyLoopGate(modelBuffer.byteLength).mode
+  if (mode === 'blocked') throw new Error('This model is too large to fix and re-check on this device.')
+  const lean = mode === 'lean'
+  const d = { ...defaultDeps(options), ...deps }
+  // A copy of the original goes to the check; pass `before` to avoid it.
+  const beforeResult = options.before ?? await d.validateFn(new Uint8Array(modelBuffer), { transfer: false })
+  const beforeIssues = beforeResult.issues
+  const withAudit = options.audit !== false
+  const appliedAt = d.now().toISOString()
+
+  const run = async (accepted: readonly FixerBatch[]) => {
+    const diffs = accepted.flatMap((b) => b.diffs)
+    const audit: AutoFixAudit | undefined = withAudit ? {
+      appliedAt,
+      fixCount: diffs.length,
+      rulesFixed: accepted.map((b) => b.ruleId),
+      toolVersion: `IFC Viewer Online ${APP_VERSION}`,
+      psetGuid: d.generateGuid(),
+      relGuid: d.generateGuid(),
+    } : undefined
+    const exported = await d.exportFn(modelBuffer, diffs, audit)
+    // Lean: the bytes move to the check (detached here) and are rewritten later.
+    const result = await d.validateFn(exported.bytes, { transfer: lean })
+    return { exported, result, diffs, audit }
+  }
+
+  const active = batches.filter((b) => b.diffs.length > 0)
+  let { exported, result, diffs: lastDiffs, audit: lastAudit } = await run(active)
+
+  // ── Regression guard ──
+  const first = compare(nonHeader(beforeIssues), nonHeader(result.issues))
+  const touchedBy = new Map(active.map((b) => [b.ruleId, new Set(b.diffs.flatMap(touchedIds))]))
+  const introducedBy = new Map<string, number>()
+  let unattributed = 0
+  for (const issue of first.introduced) {
+    let hit = false
+    for (const [ruleId, ids] of touchedBy) {
+      if (ids.has(issue.expressId)) { introducedBy.set(ruleId, (introducedBy.get(ruleId) ?? 0) + 1); hit = true }
+    }
+    if (!hit) unattributed++
+  }
+  const scoreDropped = calculateQualityScore({ issues: nonHeader(result.issues) })
+    < calculateQualityScore({ issues: nonHeader(beforeIssues) })
+
+  const suspects = new Set<string>(introducedBy.keys())
+  // Worse with nobody to blame: trust none of it.
+  if ((unattributed > 0 || scoreDropped) && suspects.size === 0) for (const b of active) suspects.add(b.ruleId)
+  // Lean: no second export + check (that would double the peak); flag instead.
+  const rejected = lean ? new Set<string>() : suspects
+  const review = lean ? suspects : new Set<string>()
+
+  let afterResult = result
+  let patchedBuffer = exported.bytes
+  let skippedDiffs = exported.skippedDiffs
+  if (rejected.size > 0) {
+    const kept = active.filter((b) => !rejected.has(b.ruleId))
+    if (kept.length === 0) {
+      patchedBuffer = new Uint8Array(modelBuffer)
+      afterResult = beforeResult
+      skippedDiffs = 0
+    } else {
+      ;({ exported, result } = await run(kept))
+      patchedBuffer = exported.bytes
+      afterResult = result
+      skippedDiffs = exported.skippedDiffs
+    }
+  } else if (lean) {
+    // The checked bytes were handed to the check worker: write them once more.
+    const again = await d.exportFn(modelBuffer, lastDiffs, lastAudit)
+    patchedBuffer = again.bytes
+    skippedDiffs = again.skippedDiffs
+  }
+
+  const final = compare(beforeIssues, afterResult.issues)
+  const resolvedByRule = new Map<string, number>()
+  for (const i of final.resolved) resolvedByRule.set(i.ruleId, (resolvedByRule.get(i.ruleId) ?? 0) + 1)
+
+  return {
+    patchedBuffer,
+    before: snapshotOf(beforeIssues),
+    after: snapshotOf(afterResult.issues),
+    resolved: final.resolved.map(verifyIssueKey),
+    introduced: final.introduced.map(verifyIssueKey),
+    perFixer: active.map((b) => ({
+      ruleId: b.ruleId,
+      resolved: rejected.has(b.ruleId) ? 0 : resolvedByRule.get(b.ruleId) ?? 0,
+      introduced: introducedBy.get(b.ruleId) ?? 0,
+      status: rejected.has(b.ruleId) ? 'rejected' : review.has(b.ruleId) ? 'review' : 'accepted',
+    })),
+    rejected: [...rejected],
+    review: [...review],
+    mode,
+    skippedDiffs,
+    afterResult,
+  }
+}

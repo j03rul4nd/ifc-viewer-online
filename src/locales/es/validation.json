@@ -618,5 +618,20 @@
       "guid-copy-cluster": "Varios elementos comparten el mismo GlobalId, típico de elementos o grupos copiados. Regenera los identificadores duplicados.",
       "mapconversion-scale": "La escala de la conversión de mapa no coincide con la unidad de longitud del proyecto, así que el modelo queda desplazado 1000 veces. Ajusta la escala a la unidad (0,001 para milímetros)."
     }
+  },
+  "verifiedFix": {
+    "running": "Aplicando correcciones y revalidando el archivo corregido…",
+    "score": "Puntuación {{before}} → {{after}}",
+    "resolved_one": "{{count}} resuelta",
+    "resolved_other": "{{count}} resueltas",
+    "rejected_one": "{{count}} corrección revertida",
+    "rejected_other": "{{count}} correcciones revertidas",
+    "review_one": "{{count}} corrección por revisar",
+    "review_other": "{{count}} correcciones por revisar",
+    "download": "Descargar IFC corregido",
+    "dismiss": "Descartar",
+    "blockedSize": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo en el navegador.",
+    "blockedDevice": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo con seguridad en este dispositivo.",
+    "failed": "Correcciones añadidas, pero la revalidación falló."
   }
 }
