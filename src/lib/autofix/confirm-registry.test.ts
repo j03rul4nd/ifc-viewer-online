@@ -25,11 +25,11 @@ const issue = (over: Partial<ValidationIssue> = {}): ValidationIssue => ({
 } as ValidationIssue)
 
 describe('confirm fixers in the registry', () => {
-  it('geo (F4a) and qto (F4c) are registered; proxy not yet', () => {
-    expect(CONFIRM_FIXERS.map((f) => f.kind).sort()).toEqual(['geo', 'qto'])
+  it('registers the geo (F4a), proxy (F4b) and qto (F4c) fixers', () => {
+    expect(CONFIRM_FIXERS.map((f) => f.kind).sort()).toEqual(['geo', 'proxy', 'qto'])
     expect(hasConfirmFixer('RULE_COORDINATE_OFFSET')).toBe(true)
     expect(hasConfirmFixer('RULE_UNIT_CONSISTENCY')).toBe(true)
-    expect(hasConfirmFixer('RULE_PROXY_OVERUSE')).toBe(false)
+    expect(hasConfirmFixer('RULE_PROXY_OVERUSE')).toBe(true)
   })
 
   it('finds a fixer by rule and by kind', () => {
