@@ -10457,6 +10457,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: "どのプロジェクトにも「モデル_最終_v3_JB_新.ifc」のような名前のファイルが並ぶフォルダがあります。そしてどのプロジェクトも、なぜそれが高くつくのかを思い知ります。どの分野のものか、どの区域や階を扱うのか、最新版なのか、昨日誰かが送ってきたファイルが CDE のものと同じなのか、誰にもわかりません。",
       },
       { type: "p", text: "ISO 19650 の答えは、ファイル名をデータに変える規則です。1 つ読めればすべて読めます——プロジェクトのすべてのツールも同じです。" },
+      { type: "p", text: ["名前を目視で確認する代わりに、モデルを", { text: "無料の IFC バリデーター", href: "https://www.ifcvieweronline.eu/ja/ifc-validator-online/" }, "にドロップしてください。ファイル名を ISO 19650 のパターンと照合し、プロジェクト情報と作成者情報もブラウザ内でチェックします。"] },
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
@@ -10886,6 +10887,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "インフラに携わるなら、ついに自分のプロジェクトを記述できるバージョンです。建築に携わる人にとっても重要です。現行バージョンであり、頼りにしている名前のいくつかが変わっているからです。",
       },
+      { type: "p", text: ["IFC4X3 ファイルを受け取ったら、", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" }, " で開いてください。ブラウザで IFC 4.3 を読み込み、施設ツリーを表示し、アップロードせずにモデルをチェックします。"] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -11163,6 +11165,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: "どのビューアでどの IFC モデルを開いても、壁より先に目に入るのはツリーです。一番上にプロジェクト、その下に敷地、建物、階の一覧。ナビゲーションの補助に見えますが、実際にはファイルの骨格です。ビューアやエクスポート、チェッカーのせいにされる問題の驚くほど多くが、このツリーの問題です。",
       },
       { type: "p", text: "このガイドではツリーを図にし、それを作る 2 つの異なる関係を説明し、ツリーを壊すミスとその下流への影響を整理します。" },
+      { type: "p", text: ["自分のモデルのツリーが正しいか確かめるには、", { text: "無料の IFC バリデーター", href: "https://www.ifcvieweronline.eu/ja/ifc-validator-online/" }, "で開いてください。階に属さない要素、欠けている建物や階、順序の乱れた階を指摘し、それぞれを 3D で表示します。"] },
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
@@ -11345,6 +11348,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: "多くの人は IFC ファイルをビューア越しにしか見たことがありません。もったいないことです。.ifc ファイルはプレーンテキストで、10 分読むだけで、ふだん謎のままのことが説明できます。なぜ GUID が重要なのか、見えているのになぜプロパティが「ない」ことになるのか、なぜファイルが大きくなるのか、なぜエクスポートの設定 1 つで下流すべてが壊れるのか。",
       },
       { type: "p", text: "このガイドではファイルを開き、中身を図にします。" },
+      { type: "p", text: ["テキストエディターを使わずに同じ情報を読むには、", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" }, " でファイルを開いてください。要素をクリックすると、クラス、GlobalId、プロパティセットが表示されます。"] },
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
@@ -13017,6 +13021,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: "BIM モデルのスクリーンショットを提案書に載せるのは、考えてみれば奇妙なことです。モデルの価値は 3 次元でデータが詰まっていることなのに、スクリーンショットはその両方を捨ててしまいます。埋め込みビューアなら両方が残ります。読み手は回転・断面表示ができ、要素をクリックしてプロパティを読めます。どのデバイスでも、何もインストールせずに。",
       },
       { type: "p", text: "やること自体は iframe 1 つです。うまくやるには、4 つのパラメータとブラウザのセキュリティルールを 1 つ知っておく必要があります。" },
+      { type: "p", text: ["iframe を手書きせずに用意するには、", { text: "埋め込みビルダー", href: "https://www.ifcvieweronline.eu/embed/" }, " がモデルと設定に合わせてコードを作成します。"] },
       { type: "h2", text: "最小構成の埋め込み" },
       {
         type: "code",
@@ -15305,6 +15310,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "サイズの大きすぎるIFCファイルは、日々の悩みの種です。メールで送るには大きすぎ、開くのに時間がかかり、ブラウザーのビューアーをクラッシュさせがちです。幸い、IFCファイルは冗長な情報だらけなので、大幅な削減が可能です。ただし落とし穴があります。可逆で安全な方法もあれば、受け手が必要とするデータを捨ててしまう方法もあるため、どの順番で試すかが重要になるのです。",
       },
+      { type: "p", text: ["何かを削る前に、ファイルを", { text: "無料の IFC バリデーター", href: "https://www.ifcvieweronline.eu/ja/ifc-validator-online/" }, "にかけてください。要素数に対して異常に重いファイルを指摘し、ファイルはお使いのコンピューターから出ません。"] },
       {
         type: "stat-row",
         stats: [
@@ -15489,6 +15495,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "Web上でのIFCのレンダリングは、すでに解決済みの問題です。ただし、それはライブラリが前提としているパターンに従った場合に限ります。素朴なアプローチ（.ifcを読み込み、解析し、メッシュを構築する。これを毎回行う）を試した開発者は、最初の実務モデルで壁にぶつかります。WebAssemblyがファイルを処理する間、タブが1分以上フリーズするのです。解決策は、より速いパーサーではありません。一度だけ解析し、二度と解析しないことです。",
       },
+      { type: "p", text: [{ text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" }, " は web-ifc、Fragments、three.js で作られています。自分で実装する前に、そこでモデルを開き、このスタックが実際のファイルをどう扱うかを確かめてください。"] },
       { type: "h2", text: "技術スタック" },
       {
         type: "feature-grid",

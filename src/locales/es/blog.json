@@ -105,6 +105,20 @@
       }
     },
     "primaryMap": "Abrir la escena de montaña",
-    "secondaryMap": "Ver qué hace el mapa"
+    "secondaryMap": "Ver qué hace el mapa",
+    "founder": {
+      "title": "Precio de fundador",
+      "offer": "Pro abre en enero de 2027. Deja tu email y te guardamos −30 % el primer año.",
+      "placeholder": "tu@empresa.com",
+      "emailLabel": "Email",
+      "submit": "Guardar mi precio",
+      "thanks": "Hecho: tu precio de fundador queda guardado. Te escribiremos cuando abra Pro.",
+      "already": "Ya estás en la lista: tu precio de fundador está guardado.",
+      "error": "No se pudo guardar. Inténtalo de nuevo.",
+      "disabled": "Las altas no están abiertas en este sitio ahora mismo.",
+      "consent": "Solo usamos este email para avisarte cuando abra Pro. Baja en un clic.",
+      "aria": "Oferta de precio de fundador",
+      "price": "Pro cuesta {{price}} al mes."
+    }
   }
 }

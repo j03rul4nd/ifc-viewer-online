@@ -11602,6 +11602,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "La ISO 19650 risponde con una convenzione che trasforma il nome del file in dati. Quando ne sai leggere uno, li sai leggere tutti — e così ogni strumento del progetto.",
       },
+      { type: "p", text: ["Per controllare i nomi senza leggerli a occhio, trascina il modello nel ", { text: "validatore IFC gratuito", href: "https://www.ifcvieweronline.eu/it/validatore-ifc-online/" }, ": verifica il nome del file rispetto allo schema ISO 19650, insieme ai dati di progetto e autore, nel browser."] },
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
@@ -12071,6 +12072,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Se lavori nelle infrastrutture, è la versione che finalmente descrive i tuoi progetti. Se lavori nell'edilizia, conta comunque: è la versione corrente, e alcuni nomi su cui fai affidamento sono cambiati.",
       },
+      { type: "p", text: ["Quando ti arriva un file IFC4X3, aprilo in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/it/" }, ": legge IFC 4.3 nel browser, mostra l’albero delle opere e controlla il modello senza caricarlo."] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -12375,6 +12377,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Questa guida disegna l'albero, spiega le due diverse relazioni che lo costruiscono ed elenca gli errori che lo rompono, con le conseguenze di ciascuno a valle.",
       },
+      { type: "p", text: ["Per vedere se l’albero del tuo modello regge, aprilo nel ", { text: "validatore IFC gratuito", href: "https://www.ifcvieweronline.eu/it/validatore-ifc-online/" }, ": segnala elementi senza piano, edifici o piani mancanti e piani fuori ordine, e mostra ciascuno in 3D."] },
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
@@ -12612,6 +12615,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         text: "La maggior parte delle persone vede un file IFC solo attraverso un visualizzatore. È un peccato, perché un file .ifc è testo semplice, e dieci minuti passati a leggerne uno spiegano cose che altrimenti restano misteriose: perché i GUID contano, perché una proprietà può «mancare» anche se la vedi, perché i file diventano così grandi, perché un'impostazione sbagliata in esportazione rompe tutto a valle.",
       },
       { type: "p", text: "Questa guida apre il file e disegna cosa c'è dentro." },
+      { type: "p", text: ["Per leggere le stesse cose senza un editor di testo, apri il file in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/it/" }, ": fai clic su un elemento per vederne la classe, il GlobalId e i property set."] },
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
@@ -14474,6 +14478,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Farlo costa un iframe. Farlo bene richiede di conoscere quattro parametri e una regola di sicurezza del browser.",
       },
+      { type: "p", text: ["Per avere l’iframe senza scriverlo a mano, il ", { text: "generatore di embed", href: "https://www.ifcvieweronline.eu/embed/" }, " crea il codice per il tuo modello e le tue impostazioni."] },
       { type: "h2", text: "L'embed minimo" },
       {
         type: "code",
@@ -16917,6 +16922,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "I file IFC sovradimensionati sono un attrito quotidiano: troppo grandi per l'email, lenti da aprire e inclini a mandare in crash i visualizzatori nel browser. La buona notizia è che i file IFC sono pieni di ridondanza, quindi grandi riduzioni sono raggiungibili. Il problema è che alcuni metodi sono senza perdita di dati e sicuri, mentre altri scartano dati di cui il destinatario ha bisogno — quindi l'ordine in cui li provi conta.",
       },
+      { type: "p", text: ["Prima di tagliare qualcosa, passa il file nel ", { text: "validatore IFC gratuito", href: "https://www.ifcvieweronline.eu/it/validatore-ifc-online/" }, ": segnala un file insolitamente pesante per il suo numero di elementi, e il file non lascia il tuo computer."] },
       {
         type: "stat-row",
         stats: [
@@ -17107,6 +17113,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Renderizzare l'IFC sul web è un problema risolto — ma solo se segui lo schema su cui sono costruite le librerie. Gli sviluppatori che provano l'approccio ingenuo (carica il .ifc, analizzalo, costruisci le mesh, ogni volta) sbattono contro un muro al primo modello reale: la scheda si blocca per un minuto o più mentre WebAssembly macina il file. La soluzione non è un parser più veloce; è analizzare una volta sola e mai più.",
       },
+      { type: "p", text: [{ text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/it/" }, " è costruito su web-ifc, Fragments e three.js: aprici un modello per vedere cosa fa questo stack con un file reale prima di scrivere il tuo."] },
       { type: "h2", text: "Lo stack" },
       {
         type: "feature-grid",
