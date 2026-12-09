@@ -243,8 +243,8 @@
     "tekla": {
       "name": "Tekla Structures",
       "assembly-double-count": "Common practice: check assemblies and parts are not counted twice.",
-      "tekla-psets-not-qto": "Common practice: Tekla writes Tekla Quantity instead of Qto_ sets.",
-      "bolts-no-geometry": "Common practice: bolts may export without geometry."
+      "tekla-psets-not-qto": "Tekla IFC4 export always writes quantities; IFC2x3 writes base quantities only with the Base quantities option ticked.",
+      "bolts-no-geometry": "Tekla exports bolts as B-rep; bolts are missing only when the part's IFC entity is None."
     },
     "allplan": {
       "name": "Allplan",
