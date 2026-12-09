@@ -66,7 +66,8 @@ export function useVerifiedFix(addCommand: (cmd: EditorCommand) => void, fileNam
     const baseDiffs = getDiffsForModel(modelId)
     applyAndRevalidate(buffer, batches, { modelId, before, baseDiffs, mode: gate.mode, rules: useValidationStore.getState().rules })
       .then((result) => {
-        addAll(new Set(result.rejected))
+        // Rolled-back and to-review fixers are not applied; the user can apply them one by one.
+        addAll(new Set([...result.rejected, ...result.review]))
         setState({ status: 'done', result, modelId, fileName: fixedFileName(fileNames[modelId] ?? 'model.ifc') })
       })
       .catch((err: unknown) => {

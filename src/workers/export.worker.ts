@@ -63,20 +63,25 @@ self.onmessage = async (e: MessageEvent<ExportInMsg>): Promise<void> => {
     const bytes = new Uint8Array(buffer)
     const modelId = api.OpenModel(bytes)
 
-    // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
-    // their diffs are skipped and counted rather than written.
-    const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
+    let saved: Uint8Array, schema: string | null, skippedDiffs: number
+    try {
+      // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
+      // their diffs are skipped and counted rather than written.
+      const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
 
-    const skippedDiffs = applyDiffs(api, modelId, diffs, (diff, err) => {
-      console.warn('[export.worker] Skipped diff', diff.type, '#' + diff.expressId, '—', String(err))
-    }, lossy)
-    if (audit) appendAuditPset(api, modelId, audit)
+      skippedDiffs = applyDiffs(api, modelId, diffs, (diff, err) => {
+        console.warn('[export.worker] Skipped diff', diff.type, '#' + diff.expressId, '—', String(err))
+      }, lossy)
+      if (audit) appendAuditPset(api, modelId, audit)
 
-    const saved = api.SaveModel(modelId)
-    const schema = (() => {
-      try { return api.GetModelSchema(modelId) || null } catch { return null }
-    })()
-    api.CloseModel(modelId)
+      saved = api.SaveModel(modelId)
+      schema = (() => {
+        try { return api.GetModelSchema(modelId) || null } catch { return null }
+      })()
+    } finally {
+      // Free the web-ifc model even when a step throws.
+      try { api.CloseModel(modelId) } catch { /* already gone */ }
+    }
 
     // Record that this physical file was written here, and when.
     //

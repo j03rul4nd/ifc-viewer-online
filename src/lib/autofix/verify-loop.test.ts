@@ -206,7 +206,9 @@ describe('lean mode (phones)', () => {
     expect(r.perFixer.find((p) => p.ruleId === 'RULE_FAKE')?.status).toBe('review')
     expect(r.patchedBuffer).toBeNull()
     expect(exportSpy).toHaveBeenCalledTimes(1)
-    expect(r.finalDiffs).toEqual([...good[0].diffs, ...bad.diffs])
+    // The fixer under review stays out of the file to download.
+    expect(r.finalDiffs).toEqual(good[0].diffs)
+    expect(r.finalAudit?.rulesFixed).toEqual(["RULE_PSET_BOOLEAN_AS_TEXT"])
   }, 60000)
 })
 

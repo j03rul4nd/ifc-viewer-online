@@ -464,6 +464,9 @@ export function appendAuditPset(api: IfcAPI, modelId: number, audit: AutoFixAudi
     const ids = api.GetLineIDsWithType(modelId, IFCOWNERHISTORY)
     if (ids.size() > 0) ownerHistory = { type: 5, value: ids.get(0) }
   }
+  // IFC2x3 makes OwnerHistory mandatory on IfcRoot: with none to reuse, a
+  // pset would be invalid, so the audit is skipped rather than written with $.
+  if (!ownerHistory && /^IFC2X3/i.test(api.GetModelSchema(modelId) ?? '')) return null
 
   let next = api.GetMaxExpressID(modelId) + 1
   const text = (value: string, name: string): AnyLine => ({ type: STRING_TAG, value: encodeStepText(value), name })

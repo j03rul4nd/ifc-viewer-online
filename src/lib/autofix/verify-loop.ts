@@ -17,10 +17,14 @@
 //  - 'lean' (phones, iPad, <= 4 GB): the patched bytes are TRANSFERRED to the
 //    check (no copy), no rollback re-run (a regressing fixer is reported as
 //    'review'), and no bytes are kept: the caller re-exports on Download.
-//    Never more than one extra full copy.
+//    One extra copy of the JS bytes at a time.
 // Pending edits (baseDiffs) are written into every export; "before" is then
 // measured on original + pending edits, so only fixer diffs are judged.
 //  - 'blocked': too big for this device; the caller shows why.
+// The real peak is inside the worker: web-ifc holds the parsed model at roughly
+// 3-4x the file size (plus the input copy), so a 80 MB file can reach ~400 MB
+// in one worker. Copy-avoidance only trims the edges; the size gate
+// (verifyLoopGate) is what protects phones.
 
 import type { EditDiff, RulesConfig, ValidationIssue, ValidationResult } from '../../types'
 import { calculateQualityScore } from '../quality-score'
@@ -254,6 +258,17 @@ export async function applyAndRevalidate(
     // The checked bytes went to the check worker. Not rewritten here: a phone
     // keeps only the numbers and writes the file again on Download.
     patchedBuffer = null
+    if (review.size > 0) {
+      // Fixers to review stay out of the downloaded file and the editor; the
+      // user applies them one by one. The measured "after" still includes them
+      // (no second check on a phone), which the card's review count signals.
+      const kept = active.filter((b) => !review.has(b.ruleId))
+      const keptDiffs = kept.flatMap((b) => b.diffs)
+      finalDiffs = [...base, ...keptDiffs]
+      finalAudit = lastAudit && keptDiffs.length > 0
+        ? { ...lastAudit, fixCount: keptDiffs.length, rulesFixed: kept.map((b) => b.ruleId) }
+        : undefined
+    }
   }
 
   const final = compare(beforeIssues, afterResult.issues)
