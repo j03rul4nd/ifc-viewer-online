@@ -83,7 +83,7 @@ export function AutoFixOffer({
       </ol>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" onClick={() => blocking.top[0] && onJumpToRule(blocking.top[0].ruleId)}
-          className="px-2.5 h-7 rounded text-[11px] font-semibold bg-[var(--accent)] text-white hover:opacity-90">
+          className="px-2.5 h-7 rounded text-[11px] font-semibold bg-[var(--accent)] text-[var(--accent-contrast)] hover:opacity-90">
           {t('autoFix.fixHere')}
         </button>
         <button type="button" onClick={openPack} aria-expanded={open}
@@ -111,7 +111,7 @@ export function AutoFixOffer({
                 </>
               )}
               <button type="button" onClick={reserve} disabled={!canSend}
-                className="self-start px-2.5 h-7 rounded text-[11px] font-semibold bg-[var(--accent)] text-white disabled:opacity-50">
+                className="self-start px-2.5 h-7 rounded text-[11px] font-semibold bg-[var(--accent)] text-[var(--accent-contrast)] disabled:opacity-50">
                 {t('autoFix.reserve')}
               </button>
               {state === 'error' && <p className="text-[var(--danger)]">{t('autoFix.error')}</p>}

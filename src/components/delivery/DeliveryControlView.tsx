@@ -24,7 +24,7 @@ import type { IdsResult } from '../../lib/ids/ids-types'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
-import GatePanel from './GatePanel'
+import GatePanel, { GateBadge } from './GatePanel'
 import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
 import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delivery/failures'
 import { toast } from '../../stores/toastStore'
@@ -559,7 +559,7 @@ export default function DeliveryControlView() {
                                 </div>
                               )}
                               {r.status === 'error' && <span className="text-[var(--danger)]">{t('check.failedFile', { name: r.name })} <button type="button" className={`${link} underline`} onClick={() => retry(r.key)}>{t('check.retry')}</button></span>}
-                              {rep && pill(rep.verdict === 'pass', rep.verdict === 'pass' ? t('check.pass') : t('check.fail'))}
+                              {rep && <span className="inline-flex flex-wrap items-center gap-1.5">{pill(rep.verdict === 'pass', rep.verdict === 'pass' ? t('check.pass') : t('check.fail'))}{pkgId && <GateBadge report={rep} pkgId={pkgId} />}</span>}
                             </div>
                             <div role="cell" className="col-span-3 sm:col-span-1 flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
                               {rep && role === 'receiver' && (decision !== 'open' ? (

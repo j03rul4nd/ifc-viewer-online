@@ -68,7 +68,8 @@ const SCORE_RANGE_BEFORE = /\b0\s*(?:[–\-~〜]|to|a|bis|à|ถึง)\s*$/iu
 // starts another. A count is written "44 rules" or "44 quality rules", with no
 // punctuation or conjunction in between. A closing tag ("168 个问题</li><li>首要
 // 规则") also separates them: the number and the rule word sit in different elements.
-const SEPARATED_FROM_WORD = /^\d{2,3}[^\d\n]{0,15}?(?:[,;:()]|<\/|\s(?:and|und|et|e|ed|y|i)\s)/iu
+// So does a full stop and a space ("未チェック: 38. ルールは…": 38 elements, then a new sentence).
+const SEPARATED_FROM_WORD = /^\d{2,3}[^\d\n]{0,15}?(?:[,;:()]|\.\s|<\/|\s(?:and|und|et|e|ed|y|i)\s)/iu
 
 // Every content surface that quotes the rule count, loaded raw at test time
 // (same import.meta.glob idiom as ids-testcases.test.ts — no node builtins,

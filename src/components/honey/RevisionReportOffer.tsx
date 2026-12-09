@@ -83,7 +83,7 @@ export default function RevisionReportOffer() {
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
             <span>{t('offer.consent')}</span>
           </label>
-          <button type="submit" disabled={!consent} className="self-start h-8 px-3 rounded-lg bg-[var(--accent)] text-white font-medium disabled:opacity-50">
+          <button type="submit" disabled={!consent} className="self-start h-8 px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] font-medium disabled:opacity-50">
             {t('offer.submit')}
           </button>
           {phase === 'error' && <div role="alert" className="text-[var(--warning)]">{t('offer.error')}</div>}

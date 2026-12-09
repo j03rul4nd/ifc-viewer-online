@@ -65,7 +65,7 @@ export default function FounderEmailCard({ score, surface }: { score: number | n
       <p className="text-[12px] font-semibold text-[var(--text)]">{t('founder.title')}</p>
       <p className="mt-0.5 text-[11.5px] leading-[1.45] text-[var(--text-dim)]">{t('founder.offer')}</p>
       {status === 'done' || status === 'already' ? (
-        <p className="mt-2 text-[12px] text-[var(--ok,#3fb950)]" role="status">
+        <p className="mt-2 text-[12px] text-[var(--ok)]" role="status">
           {t(status === 'done' ? 'founder.thanks' : 'founder.already')}
         </p>
       ) : (
@@ -83,13 +83,13 @@ export default function FounderEmailCard({ score, surface }: { score: number | n
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="shrink-0 h-[32px] px-3 text-[12.5px] font-medium rounded-[7px] bg-[var(--accent)] text-white hover:brightness-110 disabled:opacity-60"
+              className="shrink-0 h-[32px] px-3 text-[12.5px] font-medium rounded-[7px] bg-[var(--accent)] text-[var(--accent-contrast)] hover:brightness-110 disabled:opacity-60"
             >
               {t('founder.submit')}
             </button>
           </div>
           <p className="m-0 text-[10.5px] leading-snug text-[var(--text-faint,var(--text-dim))]">{t('founder.consent')}</p>
-          {status === 'error' && <p className="m-0 text-[11.5px] text-[var(--danger,#f85149)]" role="alert">{t('founder.error')}</p>}
+          {status === 'error' && <p className="m-0 text-[11.5px] text-[var(--danger)]" role="alert">{t('founder.error')}</p>}
           {status === 'disabled' && <p className="m-0 text-[11.5px] text-[var(--text-dim)]" role="status">{t('founder.disabled')}</p>}
         </form>
       )}
