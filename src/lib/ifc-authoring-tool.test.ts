@@ -44,3 +44,12 @@ describe('readStepHeader', () => {
     expect(detectAuthoringToolFromBuffer(null)).toBeNull()
   })
 })
+
+it('uses the display name when no header field names the tool', () => {
+  // Tekla / Archicad keep their own application string, never the Revit fallback
+  expect(detectAuthoringTool(header("FILE_NAME('t.ifc','2026',(''),(''),'Tekla Structures 2024','','');")))
+    .toEqual({ tool: 'tekla', application: 'Tekla Structures 2024' })
+  expect(detectAuthoringTool(header("FILE_NAME('a.ifc','2026',(''),(''),'','Archicad 27','');")))
+    .toEqual({ tool: 'archicad', application: 'Archicad 27' })
+  expect(detectAuthoringTool(header("FILE_NAME('a.ifc','2026',(''),(''),'','','');") + "#5=IFCAPPLICATION(#4,'27','','Tekla');")).toBeNull()
+})

@@ -1,19 +1,14 @@
-// ─── Authoring tool from the IFC header ───────────────────────────────────────
-// Every IFC file starts with a STEP header whose FILE_NAME record names the
-// exporting application (preprocessor_version, originating_system). Reading it
-// lets the remediation steps (i18n/rule-remediation.ts) open on the tool the
-// model actually came from instead of always on Revit.
-//
-// Only the first bytes are read: the header precedes DATA; and it is plain
-// ASCII, so a byte-for-byte decode is enough (no full-file text decode).
-// Revit's exporter leaves its own name out of FILE_NAME ("21.1.0.0 - Exporter
-// 21.1.0.0 - Alternate UI 21.1.0.0") and writes it in the IFCAPPLICATION
-// entity near the top of DATA, so that entity is read as well.
+// ─── Authoring tool from the IFC header (legacy adapter) ──────────────────────
+// The remediation steps (i18n/rule-remediation.ts) open on the tool the model
+// came from. Detection itself lives in lib/autofix (ifc-header.ts parses the
+// STEP header, origin.ts names the tool, including Revit's exporter signature
+// and IFCAPPLICATION); this module only adapts that result to the narrower
+// remediation AuthoringTool type and keeps the old call signatures working.
+// Only the first 64 KiB are read; no full-file text decode.
 
 import type { AuthoringTool } from '../i18n/rule-remediation'
-
-/** The header is tiny; 64 KiB is far more than any FILE_NAME needs. */
-const HEADER_BYTES = 64 * 1024
+import { headerTextFromBuffer, headerToOriginInput, parseIfcHeader } from './autofix/ifc-header'
+import { REVIT_EXPORTER_SIGNATURE, detectAuthoringTool as detectOrigin, matchTool } from './autofix/origin'
 
 export interface DetectedAuthoringTool {
   tool: AuthoringTool
@@ -21,24 +16,14 @@ export interface DetectedAuthoringTool {
   application: string
 }
 
-const MATCHERS: { tool: AuthoringTool; re: RegExp }[] = [
-  // Before Revit: a Civil 3D header must never be read as another Autodesk tool.
-  { tool: 'civil3d', re: /civil\s*3d|autocad civil/i },
-  { tool: 'revit', re: /revit/i },
-  { tool: 'archicad', re: /archicad|graphisoft/i },
-  { tool: 'tekla', re: /tekla/i },
-  { tool: 'allplan', re: /allplan/i },
-]
+const REMEDIATION_TOOLS: readonly string[] = ['revit', 'archicad', 'tekla', 'allplan', 'civil3d'] satisfies AuthoringTool[]
+
+const DISPLAY_NAMES: Record<AuthoringTool, string> = {
+  revit: 'Autodesk Revit', archicad: 'Archicad', tekla: 'Tekla Structures', allplan: 'Allplan', civil3d: 'Civil 3D',
+}
 
 /** The first bytes of a STEP file as text (header plus the first entities). */
-export function readStepStart(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, HEADER_BYTES))
-  let text = ''
-  for (let i = 0; i < bytes.length; i += 0x2000) {
-    text += String.fromCharCode(...bytes.subarray(i, i + 0x2000))
-  }
-  return text
-}
+export const readStepStart = headerTextFromBuffer
 
 /** The header section of a STEP file (text before DATA;). */
 export function readStepHeader(buffer: ArrayBuffer): string {
@@ -47,34 +32,21 @@ export function readStepHeader(buffer: ArrayBuffer): string {
   return end >= 0 ? text.slice(0, end) : text
 }
 
-/** The quoted strings of the first record matching `head`, in order. */
-function recordStrings(text: string, head: RegExp): string[] {
-  const start = text.search(head)
-  if (start < 0) return []
-  const rec = text.slice(start, text.indexOf(');', start) + 1 || undefined)
-  return [...rec.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"))
-}
-
 /**
- * Which supported authoring tool exported the file, if any. Looks at
- * FILE_NAME's originating_system, then preprocessor_version, then the rest of
- * FILE_NAME, then the IFCAPPLICATION entity (exporters disagree on which field
- * they fill). `text` is the start of the file (readStepStart).
+ * Which supported authoring tool exported the file, if any. `text` is the
+ * start of the file (readStepStart). Tools the remediation steps do not cover
+ * (Vectorworks, IfcOpenShell, unknown) give null.
  */
 export function detectAuthoringTool(text: string): DetectedAuthoringTool | null {
-  const strings = recordStrings(text, /FILE_NAME\s*\(/)
-  // FILE_NAME(name, time_stamp, (author…), (organization…), preprocessor_version, originating_system, authorization)
-  const fromFileName = strings.length ? [strings[strings.length - 2], strings[strings.length - 3], ...strings] : []
-  // IFCAPPLICATION(#developer, 'version', 'full name', 'identifier'): quoted strings only
-  const app = recordStrings(text, /IFCAPPLICATION\s*\(/i)
-  for (const s of [...fromFileName, app[1], app[2]].filter((v): v is string => !!v)) {
-    const hit = MATCHERS.find((m) => m.re.test(s))
-    if (hit) return { tool: hit.tool, application: s.trim() }
-  }
-  // Revit's exporter signature, when the application name is nowhere else.
-  const revitExporter = fromFileName.find((s) => /exporter .* alternate ui/i.test(s))
-  if (revitExporter) return { tool: 'revit', application: 'Autodesk Revit' }
-  return null
+  const input = headerToOriginInput(parseIfcHeader(text))
+  const { tool } = detectOrigin(input)
+  if (!REMEDIATION_TOOLS.includes(tool)) return null
+  const application = [input.originatingSystem, input.applicationName, input.preprocessorVersion, input.author, input.organization]
+    .find((s) => matchTool(s) === tool)
+  if (application?.trim()) return { tool: tool as AuthoringTool, application: application.trim() }
+  // No field names the tool: only Revit's exporter signature gets here for Revit.
+  const exporterOnly = tool === 'revit' && REVIT_EXPORTER_SIGNATURE.test(`${input.originatingSystem ?? ''} ${input.preprocessorVersion ?? ''}`)
+  return { tool: tool as AuthoringTool, application: exporterOnly ? 'Autodesk Revit' : DISPLAY_NAMES[tool as AuthoringTool] }
 }
 
 export function detectAuthoringToolFromBuffer(buffer: ArrayBuffer | null): DetectedAuthoringTool | null {

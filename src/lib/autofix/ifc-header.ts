@@ -133,3 +133,23 @@ export function headerToOriginInput(h: IfcHeader): OriginInput {
     schema: h.schema[0],
   }
 }
+
+/** True when FILE_NAME names no originating system, preprocessor, author or organization. */
+export function isHeaderEmpty(h: IfcHeader): boolean {
+  return !h.originatingSystem && !h.preprocessorVersion && h.author.length === 0 && h.organization.length === 0
+}
+
+/**
+ * Broken string encodings in the scanned text: \X2\ / \X4\ escapes that are
+ * not well-formed hex runs closed by \X0\, plus UTF-8 read as latin-1
+ * mojibake (e.g. "Ã©"). Only the header-sized text is scanned.
+ */
+export function countEncodingIssues(text: string): number {
+  let bad = 0
+  for (const m of text.matchAll(/\\X([24])\\([^\\']*)(\\X0\\)?/g)) {
+    const width = m[1] === '2' ? 4 : 8
+    if (!m[3] || m[2].length === 0 || m[2].length % width !== 0 || /[^0-9A-Fa-f]/.test(m[2])) bad++
+  }
+  bad += (text.match(/\u00C3[\u0080-\u00BF]|\u00C2[\u00A0-\u00BF]/g) ?? []).length
+  return bad
+}
