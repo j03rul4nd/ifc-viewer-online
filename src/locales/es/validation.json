@@ -593,5 +593,30 @@
     "errDecode": "No se ha podido leer la imagen.",
     "errStorage": "No se ha podido guardar el logo en este navegador.",
     "alt": "Tu logo"
+  },
+  "probableCause": {
+    "title": "Causa probable",
+    "tool": "Exportado desde {{tool}}",
+    "toolVersion": "Exportado desde {{tool}} {{version}}",
+    "evidence": "Basado en: {{rules}}",
+    "tools": {
+      "revit": "Revit",
+      "tekla": "Tekla Structures",
+      "archicad": "Archicad",
+      "allplan": "Allplan",
+      "vectorworks": "Vectorworks",
+      "civil3d": "Civil 3D",
+      "ifcopenshell": "IfcOpenShell / Bonsai",
+      "other": "otra herramienta",
+      "unknown": "una herramienta desconocida"
+    },
+    "advice": {
+      "revit-export-defaults": "El archivo parece exportado con la configuración por defecto: los elementos sin mapeo de clase IFC quedaron como proxies y las cantidades base estaban desactivadas. Configura el mapeo de clases IFC, activa \"Exportar cantidades base\" y vuelve a exportar.",
+      "revit-shared-coordinates": "El desplazamiento topográfico parece aplicado dos veces (en la ubicación del emplazamiento y en la conversión de mapa). Exporta con una sola base de coordenadas, por ejemplo \"Coordenadas compartidas\" con un exportador reciente.",
+      "tekla-no-storeys": "Todas las piezas están en un solo nivel. Asigna el modelo a plantas en la configuración de exportación para que cada pieza quede en su planta.",
+      "script-converter": "El archivo parece escrito por un script o conversor: la cabecera está vacía, falta OwnerHistory o la codificación de texto está rota. Corrige el script o la configuración del conversor.",
+      "guid-copy-cluster": "Varios elementos comparten el mismo GlobalId, típico de elementos o grupos copiados. Regenera los identificadores duplicados.",
+      "mapconversion-scale": "La escala de la conversión de mapa no coincide con la unidad de longitud del proyecto, así que el modelo queda desplazado 1000 veces. Ajusta la escala a la unidad (0,001 para milímetros)."
+    }
   }
 }

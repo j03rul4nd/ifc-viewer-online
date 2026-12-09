@@ -14,7 +14,7 @@
  *   - mapConversionScale: IfcMapConversion.Scale (undefined if absent)
  *   - siteOffsetMatchesMapConversion: IfcSite offset equals MapConversion E/N
  */
-import type { ValidationIssue } from '@/types'
+import type { ValidationIssue } from '../../types'
 import type { AuthoringOrigin, AuthoringTool } from './origin'
 
 export interface DiagnosisStats {
@@ -45,7 +45,7 @@ export interface Diagnosis {
   evidenceRuleIds: string[]
   /** 0..1 */
   confidence: number
-  /** i18n key: autofix.diagnosis.<id> */
+  /** i18n key: probableCause.advice.<id> */
   adviceKey: string
 }
 
@@ -54,7 +54,7 @@ const AUTHORING_TOOLS: AuthoringTool[] = ['revit', 'tekla', 'archicad', 'allplan
 const clamp = (x: number) => Math.max(0, Math.min(1, Math.round(x * 100) / 100))
 
 function mk(id: DiagnosisId, cause: string, likelyTool: AuthoringTool, evidence: string[], confidence: number): Diagnosis {
-  return { id, cause, likelyTool, evidenceRuleIds: evidence, confidence: clamp(confidence), adviceKey: `autofix.diagnosis.${id}` }
+  return { id, cause, likelyTool, evidenceRuleIds: evidence, confidence: clamp(confidence), adviceKey: `probableCause.advice.${id}` }
 }
 
 /** Returns diagnoses sorted by confidence, highest first. */

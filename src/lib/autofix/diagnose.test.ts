@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { ValidationIssue } from '@/types'
+import type { ValidationIssue } from '../../types'
 import { detectAuthoringTool } from './origin'
 import { diagnose } from './diagnose'
 
@@ -61,7 +61,7 @@ describe('diagnose', () => {
 
   it('Revit defaults: proxies + no Qto', () => {
     const d = diagnose([issue('RULE_PROXY_OVERUSE'), ...many('RULE_LOD_QUANTITY_MISSING', 5)], revit)
-    expect(d[0]).toMatchObject({ id: 'revit-export-defaults', likelyTool: 'revit', confidence: 0.85, adviceKey: 'autofix.diagnosis.revit-export-defaults' })
+    expect(d[0]).toMatchObject({ id: 'revit-export-defaults', likelyTool: 'revit', confidence: 0.85, adviceKey: 'probableCause.advice.revit-export-defaults' })
     expect(d[0].evidenceRuleIds).toEqual(['RULE_PROXY_OVERUSE', 'RULE_LOD_QUANTITY_MISSING'])
   })
   it('Revit defaults via proxyRatio stat, lower confidence for unknown tool', () => {
