@@ -31,8 +31,8 @@ import { parseAppUrlParams } from '../lib/url-params'
 
 // Read once, when the page loads: later navigation (landing → viewer) may rewrite the URL.
 const URL_RULE = typeof window === 'undefined' ? undefined : parseAppUrlParams().rule
-import { buildFixGuidCommand, buildRenameCommand, pendingNamesForModel } from '../lib/diffStore'
-import { getEditField, isAutoFixable, isNameEditable as isNameEditableRule, selectAutoFixable } from '../lib/autofix/registry'
+import { pendingNamesForModel } from '../lib/diffStore'
+import { getEditField, isAutoFixable, isNameEditable as isNameEditableRule, planBatchFixCommands, planFixCommands, selectAutoFixable } from '../lib/autofix/registry'
 import { useBatchFixStore, type FixBatch } from '../stores/batchFixStore'
 import { buildPendingIndex, type PendingIndex } from '../lib/fix/pending'
 import {
@@ -2066,7 +2066,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     if (isAutoFixable(issue) && issue.globalId) {
       trackGuidFixed({ guid_count: 1 })
       trackIssueFixApplied({ rule_id: issue.ruleId, fix_type: 'auto_fix' })
-      addCommand(buildFixGuidCommand(issue.expressId, issue.globalId, issue.modelId))
+      for (const cmd of planFixCommands(issue)) addCommand(cmd)
     }
   }, [addCommand])
 
@@ -2075,14 +2075,12 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     if (fixable.length === 0) return
     trackGuidFixed({ guid_count: fixable.length })
     trackIssueFixApplied({ rule_id: 'RULE_DUPLICATE_GUID', fix_type: 'batch_guid' })
-    for (const issue of fixable) {
-      addCommand(buildFixGuidCommand(issue.expressId, issue.globalId!, issue.modelId))
-    }
+    for (const cmd of planBatchFixCommands(fixable)) addCommand(cmd)
   }, [filtered, addCommand])
 
   const handleNameFix = useCallback((issue: ValidationIssue, field: 'Name' | 'LongName', newValue: string) => {
-    const oldValue = issue.elementName === '(empty)' ? '' : issue.elementName
-    addCommand(buildRenameCommand(issue.expressId, field, oldValue, newValue, issue.modelId))
+    void field // the fixer knows its field (getEditField)
+    for (const cmd of planFixCommands(issue, { newValue })) addCommand(cmd)
     trackIssueFixApplied({ rule_id: issue.ruleId, fix_type: 'name_edit' })
   }, [addCommand])
 
@@ -2524,7 +2522,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     }
   }, [openGroups.size, grouped])
 
-  const autoFixableCount = filtered.filter((i) => i.autoFixable).length
+  const autoFixableCount = selectAutoFixable(filtered).length
 
   // ── Flattened virtual list ────────────────────────────────────────────
   // Headers + visible issue rows + "show more" expanders collapse into a single

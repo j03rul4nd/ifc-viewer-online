@@ -1,4 +1,4 @@
-import type { ValidationIssue } from '../../types'
+import type { EditorCommand, ValidationIssue } from '../../types'
 import { generateIfcGuid } from '../diffStore'
 import type { DiffCommand, FixContext, Fixer } from './types'
 
@@ -73,4 +73,32 @@ export function selectAutoFixable(issues: readonly ValidationIssue[]): Validatio
 /** Batch plan: diffs for every auto-fixable issue, deduplicated per element. */
 export function planFixes(issues: readonly ValidationIssue[], ctx: FixContext = {}): DiffCommand[] {
   return selectAutoFixable(issues).flatMap((i) => getFixer(i.ruleId)!.plan(i, ctx))
+}
+
+function describe(d: DiffCommand): string {
+  if (d.type === 'FIX_GUID') return `Fix GUID of #${d.expressId}: regenerated`
+  if (d.type === 'RENAME') return `Rename ${d.field} of #${d.expressId}: "${d.oldValue}" → "${d.newValue}"`
+  return `Fix #${d.expressId}`
+}
+
+/** One undoable editor command per planned diff (same shape the panels built before). */
+function toCommands(diffs: DiffCommand[], modelId: string | undefined): EditorCommand[] {
+  return diffs.map((d) => ({
+    id: crypto.randomUUID(),
+    timestamp: Date.now(),
+    description: describe(d),
+    diffs: [d],
+    modelId,
+  }))
+}
+
+/** Commands that fix one issue through its fixer; [] if no fixer or nothing to do. */
+export function planFixCommands(issue: ValidationIssue, ctx: FixContext = {}): EditorCommand[] {
+  const fixer = getFixer(issue.ruleId)
+  return fixer ? toCommands(fixer.plan(issue, ctx), issue.modelId) : []
+}
+
+/** Batch commands for every auto-fixable issue, deduplicated per element. */
+export function planBatchFixCommands(issues: readonly ValidationIssue[], ctx: FixContext = {}): EditorCommand[] {
+  return selectAutoFixable(issues).flatMap((i) => planFixCommands(i, ctx))
 }

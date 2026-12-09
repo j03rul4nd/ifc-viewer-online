@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { ValidationIssue } from '../../types'
-import { getFixer, isAutoFixable, planFixes, getEditField, isNameEditable } from './registry'
+import { getFixer, isAutoFixable, planFixes, getEditField, isNameEditable, planFixCommands, planBatchFixCommands, selectAutoFixable } from './registry'
 
 const issue = (p: Partial<ValidationIssue>): ValidationIssue => ({
   id: 'x', ruleId: 'RULE_DUPLICATE_GUID', severity: 'error', expressId: 1,
@@ -53,5 +53,16 @@ describe('autofix registry', () => {
     expect(getEditField('RULE_EMPTY_NAME')).toBe('Name')
     const d = getFixer('RULE_EMPTY_NAME')!.plan(issue({ ruleId: 'RULE_EMPTY_NAME', elementName: '(empty)' }), { newValue: ' Wall ' })
     expect(d).toEqual([{ type: 'RENAME', expressId: 1, field: 'Name', oldValue: '', newValue: 'Wall' }])
+  })
+
+  it('builds editor commands through the fixers', () => {
+    const [c] = planFixCommands(issue({ modelId: 'm', expressId: 5 }), { generateGuid: () => 'G' })
+    expect(c.description).toBe('Fix GUID of #5: regenerated')
+    expect(c.modelId).toBe('m')
+    const [r] = planFixCommands(issue({ ruleId: 'RULE_EMPTY_LONGNAME', elementName: 'a' }), { newValue: 'b' })
+    expect(r.description).toBe('Rename LongName of #1: "a" → "b"')
+    const batch = [issue({}), issue({ ruleId: 'RULE_INVALID_GUID_FORMAT' }), issue({ expressId: 2 })]
+    expect(planBatchFixCommands(batch)).toHaveLength(selectAutoFixable(batch).length)
+    expect(planFixCommands(issue({ ruleId: 'RULE_NOPE' }))).toEqual([])
   })
 })

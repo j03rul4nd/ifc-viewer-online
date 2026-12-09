@@ -8,7 +8,6 @@
 // secondary actions tucked into an overflow sheet so nothing clips off a 320px
 // screen. BCF gets a lighter mobile-fit (the existing panel inside the sheet).
 
-import { getEditField, isNameEditable as isNameEditableRule } from '../../lib/autofix/registry'
 import React, { useState, useMemo, useEffect, useCallback, useRef, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import BcfPanel from '../BcfPanel'
@@ -21,6 +20,7 @@ import type {
 } from '../../types'
 import { fixGuideUrl } from '../../lib/fix-guide-url'
 import type { ScoreContribution } from '../../lib/validator'
+import { getEditField, isNameEditable as isNameEditableRule } from '../../lib/autofix/registry'
 import { isBatchRenameRule, type BatchRenameRule } from '../../lib/fix/batch-rename'
 import type { PendingIndex } from '../../lib/fix/pending'
 import type { FixSummary } from '../../lib/fix/score-delta'
