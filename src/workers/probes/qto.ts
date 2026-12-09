@@ -8,7 +8,8 @@ import {
   IFCWALL, IFCWALLSTANDARDCASE, IFCSLAB, IFCSLABSTANDARDCASE, IFCBEAM, IFCBEAMSTANDARDCASE,
   IFCCOLUMN, IFCCOLUMNSTANDARDCASE, IFCMEMBER, IFCMEMBERSTANDARDCASE, IFCPLATE, IFCPLATESTANDARDCASE,
   IFCRELDEFINESBYPROPERTIES, IFCELEMENTQUANTITY, IFCRELASSOCIATESMATERIAL, IFCMATERIAL,
-  IFCEXTRUDEDAREASOLID, IFCRECTANGLEPROFILEDEF, IFCBOOLEANCLIPPINGRESULT, IFCBOOLEANRESULT,
+  IFCEXTRUDEDAREASOLID, IFCRECTANGLEPROFILEDEF, IFCISHAPEPROFILEDEF, IFCLSHAPEPROFILEDEF, IFCUSHAPEPROFILEDEF,
+  IFCTSHAPEPROFILEDEF, IFCRECTANGLEHOLLOWPROFILEDEF, IFCCIRCLEHOLLOWPROFILEDEF, IFCBOOLEANCLIPPINGRESULT, IFCBOOLEANRESULT,
   IFCPROJECT, IFCSIUNIT, IFCCONVERSIONBASEDUNIT, IFCMEASUREWITHUNIT,
 } from 'web-ifc'
 import { PROBE_LEAN_LIMIT, type ProbeOptions } from './options'
@@ -27,6 +28,8 @@ export interface QtoProbeElement {
   /** Rectangle profile of the extrusion, m (walls: length × width). */
   profileX: number | null
   profileY: number | null
+  /** Exact section area of a parametric profile, m² (null = use volume / depth). */
+  sectionArea: number | null
   /** Closed-mesh volume, m³, and outer surface area, m². */
   volume: number
   area: number
@@ -131,15 +134,73 @@ function bodyExtrusion(api: IfcAPI, modelId: number, el: AnyLine): AnyLine {
     if (!rep) continue
     const id = String(val(rep.RepresentationIdentifier) ?? '')
     if (id && id !== 'Body') continue
-    for (const itemRef of rep.Items ?? []) {
+    const items = rep.Items ?? []
+    for (const itemRef of items) {
       let item = line(api, modelId, val(itemRef))
+      let clipped = false
       for (let guard = 0; item && guard < 8 && (item.type === IFCBOOLEANCLIPPINGRESULT || item.type === IFCBOOLEANRESULT); guard++) {
         item = line(api, modelId, val(item.FirstOperand))
+        clipped = true
       }
-      if (item?.type === IFCEXTRUDEDAREASOLID) return item
+      if (item?.type === IFCEXTRUDEDAREASOLID) return { ext: item, plain: !clipped && items.length === 1 }
     }
   }
   return null
+}
+
+const n = (x: AnyLine): number => { const v = Number(val(x)); return Number.isFinite(v) ? v : 0 }
+const QUARTER = 1 - Math.PI / 4
+
+/**
+ * Exact section area (project units²) of a parametric profile, fillets
+ * included; null for other profiles. web-ifc over-tessellates fillets
+ * (IPE200 reads ~6 % heavy), so rolled sections use this instead of the mesh.
+ */
+export function profileArea(p: AnyLine): number | null {
+  if (!p) return null
+  let a: number
+  switch (p.type) {
+    case IFCISHAPEPROFILEDEF: {
+      const b = n(p.OverallWidth), h = n(p.OverallDepth), tw = n(p.WebThickness), tf = n(p.FlangeThickness), r = n(p.FilletRadius)
+      a = 2 * b * tf + (h - 2 * tf) * tw + 4 * QUARTER * r * r
+      break
+    }
+    case IFCLSHAPEPROFILEDEF: {
+      const d = n(p.Depth), w = n(p.Width) || d, t = n(p.Thickness), r = n(p.FilletRadius)
+      a = t * (d + w - t) + QUARTER * r * r
+      break
+    }
+    case IFCUSHAPEPROFILEDEF: {
+      const d = n(p.Depth), b = n(p.FlangeWidth), tw = n(p.WebThickness), tf = n(p.FlangeThickness), r = n(p.FilletRadius)
+      a = 2 * b * tf + (d - 2 * tf) * tw + 2 * QUARTER * r * r
+      break
+    }
+    case IFCTSHAPEPROFILEDEF: {
+      const d = n(p.Depth), b = n(p.FlangeWidth), tw = n(p.WebThickness), tf = n(p.FlangeThickness), r = n(p.FilletRadius)
+      a = b * tf + (d - tf) * tw + 2 * QUARTER * r * r
+      break
+    }
+    case IFCRECTANGLEHOLLOWPROFILEDEF: {
+      const x = n(p.XDim), y = n(p.YDim), t = n(p.WallThickness), ri = n(p.InnerFilletRadius), ro = n(p.OuterFilletRadius)
+      a = x * y - (x - 2 * t) * (y - 2 * t) - 4 * QUARTER * ro * ro + 4 * QUARTER * ri * ri
+      break
+    }
+    case IFCCIRCLEHOLLOWPROFILEDEF: {
+      const r = n(p.Radius), t = n(p.WallThickness)
+      a = Math.PI * (r * r - (r - t) * (r - t))
+      break
+    }
+    default: return null
+  }
+  return a > 0 && Number.isFinite(a) ? a : null
+}
+
+/** Extrusion straight along its local Z (volume = area × depth holds). */
+function straight(api: IfcAPI, modelId: number, ext: AnyLine): boolean {
+  const d = line(api, modelId, val(ext.ExtrudedDirection))
+  const c = (d?.DirectionRatios ?? []).map(n)
+  const len = Math.hypot(c[0] ?? 0, c[1] ?? 0, c[2] ?? 0)
+  return len > 0 && Math.abs(Math.abs(c[2] ?? 0) / len - 1) < 1e-6
 }
 
 /** Material names reachable from an association (material, layers, profiles, constituents). */
@@ -269,19 +330,24 @@ export function probeQto(api: IfcAPI, modelId: number, opts: ProbeOptions): QtoP
     const stats = meshes.get(id)
     if (!stats) { excluded.push({ expressId: id, ifcClass: cls, reason: 'no-geometry' }); continue }
     if (!stats.closed) { excluded.push({ expressId: id, ifcClass: cls, reason: 'open-mesh' }); continue }
-    const ext = bodyExtrusion(api, modelId, el)
+    const body = bodyExtrusion(api, modelId, el)
+    const ext = body?.ext ?? null
     const depth = Number(val(ext?.Depth))
     const profile = ext ? line(api, modelId, val(ext.SweptArea)) : null
     const rect = profile?.type === IFCRECTANGLEPROFILEDEF
+    const d = Number.isFinite(depth) && depth > 0 ? depth * units.length : null
+    const rawArea = body?.plain && straight(api, modelId, ext) ? profileArea(profile) : null
+    const sectionArea = rawArea !== null ? rawArea * units.length * units.length : null
     const materials = [...(mats.get(id) ?? [])]
     elements.push({
       expressId: id,
       ifcClass: cls,
       name: String(val(el.Name) ?? '') || `#${id}`,
-      depth: Number.isFinite(depth) && depth > 0 ? depth * units.length : null,
+      depth: d,
       profileX: rect ? Number(val(profile.XDim)) * units.length : null,
       profileY: rect ? Number(val(profile.YDim)) * units.length : null,
-      volume: stats.volume,
+      sectionArea,
+      volume: sectionArea !== null && d !== null ? sectionArea * d : stats.volume,
       area: stats.area,
       steel: materials.some((m) => STEEL_MATERIAL.test(m)),
       materials,

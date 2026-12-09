@@ -60,7 +60,7 @@ export function siQuantities(el: QtoProbeElement, density: number, weight: boole
     }
     default: {
       add('Length', 'length', el.depth)
-      add('CrossSectionArea', 'area', el.depth ? el.volume / el.depth : null)
+      add('CrossSectionArea', 'area', el.sectionArea ?? (el.depth ? el.volume / el.depth : null))
       add('OuterSurfaceArea', 'area', el.area)
       add('NetVolume', 'volume', el.volume)
       withWeight()

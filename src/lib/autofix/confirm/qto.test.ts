@@ -208,7 +208,7 @@ describe('planner', () => {
 
   it('preview summary groups by class with sample and totals; skips elements with a qto', () => {
     const el = (id: number, cls: 'IfcBeam' | 'IfcWall', volume: number, existing: string[] = []) => ({
-      expressId: id, ifcClass: cls, name: `E${id}`, depth: 6, profileX: 4, profileY: 0.2, volume, area: 1,
+      expressId: id, ifcClass: cls, name: `E${id}`, depth: 6, profileX: 4, profileY: 0.2, sectionArea: null, volume, area: 1,
       steel: cls === 'IfcBeam', materials: [], existingQtos: existing,
     })
     const p: QtoProbeResult = {
@@ -232,4 +232,26 @@ describe('planner', () => {
     const issues = [{ ruleId: 'RULE_LOD_QUANTITY_MISSING', expressId: 7 }, { ruleId: 'RULE_LOD_QUANTITY_MISSING', expressId: 7 }, { ruleId: 'X', expressId: 9 }] as ValidationIssue[]
     expect(qtoFixer.probeIds!(issues)).toEqual([7])
   })
+})
+
+describe('parametric rolled sections (exact area, fillets included)', () => {
+  // IPE200: b 100, h 200, tw 5.6, tf 8.5, r 12 → A = 2848.4 mm², 6 m ≈ 134 kg.
+  const ipeR = (u: Unit) => {
+    const k = u === 'mm' ? 1 : 0.001
+    return `#30=IFCISHAPEPROFILEDEF(.AREA.,'IPE200',#22,${100 * k},${200 * k},${5.6 * k},${8.5 * k},${12 * k});`
+  }
+  for (const schema of ['IFC4', 'IFC2X3'] as const) {
+    for (const u of ['mm', 'm'] as const) {
+      it(`${schema} ${u}: IfcIShapeProfileDef IPE200 r12 × 6 m`, () => {
+        const r = probe(model(schema, u, 'IFCBEAM', ipeR(u), u === 'mm' ? 6000 : 6, steel))
+        const [el] = r.elements!
+        expect(Math.abs(el.sectionArea! - 2848.4e-6) / 2848.4e-6).toBeLessThan(0.005)
+        const d = planQtoFixes(r, { ids: [40], density: 7850, weight: true }, () => 'g'.padEnd(22, 'x'))[0].diffs[0] as Extract<EditDiff, { type: 'ADD_QTO' }>
+        const by = Object.fromEntries(d.quantities.map((q) => [q.name, q.value]))
+        expect(by.CrossSectionArea / 2848.4e-6).toBeCloseTo(1, 2)
+        expect(by.NetWeight).toBeGreaterThan(133.5); expect(by.NetWeight).toBeLessThan(134.8)
+        expect(by.Length).toBeCloseTo(u === 'mm' ? 6000 : 6, 4)
+      })
+    }
+  }
 })
