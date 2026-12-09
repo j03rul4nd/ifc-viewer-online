@@ -1,1 +1,29 @@
-{}
+{
+  "intro": "Proxies grouped by the class they most likely are. Check the groups to reclassify; you can change the class.",
+  "empty": "No proxy has a clear class from its name, Revit category or shape.",
+  "col": {
+    "group": "Group",
+    "count": "Count",
+    "class": "Class",
+    "confidence": "Confidence",
+    "source": "Source"
+  },
+  "select": "Reclassify {{name}}",
+  "confidence": {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low"
+  },
+  "source": {
+    "name": "Name",
+    "category": "Revit category",
+    "shape": "Shape"
+  },
+  "typed_one": "{{count}} proxy has a type and is left as is.",
+  "typed_other": "{{count}} proxies have a type and are left as is.",
+  "unmatched_one": "{{count}} proxy has no suggestion.",
+  "unmatched_other": "{{count}} proxies have no suggestion.",
+  "truncated": "Only part of the proxies was read on this device.",
+  "keeps": "Each element keeps its GlobalId, containment and properties.",
+  "warning": "A new class may bring new checks (for example a missing type). If the score gets worse the change is rolled back."
+}
