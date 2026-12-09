@@ -32,3 +32,9 @@ describe('getTurnstileToken', () => {
     expect(await getTurnstileToken({ doc: document, win: { turnstile: silent }, timeoutMs: 10 })).toBeNull()
   })
 })
+
+test("skips Turnstile on cross-origin isolated pages", async () => {
+  const { getTurnstileToken } = await import("./turnstile")
+  const token = await getTurnstileToken({ doc: {} as Document, win: { crossOriginIsolated: true } as never })
+  expect(token).toBeNull()
+})
