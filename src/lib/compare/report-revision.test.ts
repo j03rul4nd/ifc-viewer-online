@@ -175,7 +175,9 @@ describe('XLSX on F8', () => {
     const { Workbook } = await import('exceljs')
     const wb = new Workbook()
     await wb.xlsx.load(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)
-    expect(wb.worksheets.map((w) => w.name)).toEqual([text.sheetSummary, text.sheetChanges])
+    expect(wb.worksheets.map((w) => w.name)).toEqual([text.sheetSummary, text.sheetChanges, text.qty!.sheet])
+    const qs = wb.getWorksheet(text.qty!.sheet)!
+    expect(qs.rowCount).toBe(1 + diff.quantities!.length)
     const ws = wb.getWorksheet(text.sheetChanges)!
     const header = (ws.getRow(1).values as unknown[]).slice(1)
     expect(header).toEqual(expect.arrayContaining([text.a, text.b, 'GlobalId']))

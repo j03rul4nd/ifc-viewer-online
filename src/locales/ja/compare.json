@@ -186,6 +186,18 @@
         "property_changed": "{{key}}: {{before}} → {{after}}",
         "properties_changed": "{{count}} 件のプロパティが変更",
         "unchanged": "変更なし"
+      },
+      "qty": {
+        "sheet": "数量",
+        "title": "クラス別数量",
+        "class": "クラス",
+        "countA": "個数 A",
+        "countB": "個数 B",
+        "volA": "体積 A (m³)",
+        "volB": "体積 B (m³)",
+        "delta": "Δ 体積 (m³)",
+        "partial": "{{total}} 要素中 {{measured}} 要素で体積を計測",
+        "none": "2 つのバージョン間で数量の変化はありません"
       }
     }
   },

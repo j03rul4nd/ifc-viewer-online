@@ -111,6 +111,8 @@ export interface RevisionReportText {
   sheetChanges: string
   /** Field labels for the rows the delta adds. */
   fields: { move: string; direction: string; size: string; volume: string }
+  /** DIFF-1 quantities sheet. Optional so older callers keep compiling. */
+  qty?: { sheet: string; class: string; countA: string; countB: string; volA: string; volB: string; delta: string }
 }
 
 type TFn = (key: string, opts?: Record<string, unknown>) => string
@@ -143,6 +145,7 @@ export function revisionReportText(t: TFn, locale: string): RevisionReportText {
     page: (n, total) => k('page', { n, total }),
     sheetSummary: k('sheetSummary'), sheetChanges: k('sheetChanges'),
     fields: { move: k('fields.move'), direction: k('fields.direction'), size: k('fields.size'), volume: k('fields.volume') },
+    qty: { sheet: k('qty.sheet'), class: k('qty.class'), countA: k('qty.countA'), countB: k('qty.countB'), volA: k('qty.volA'), volB: k('qty.volB'), delta: k('qty.delta') },
   }
 }
 
@@ -290,6 +293,18 @@ export async function revisionToXlsx(diff: RevisionDiff, text: RevisionReportTex
   }
   ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: header.length } }
   ws.columns.forEach((c, i) => { c.width = [5, 24, 44, 16, 28, 18, 16, 30, 30, 22, 22, 22, 14][i] ?? 16 })
+
+  if (diff.quantities?.length && text.qty) {
+    const q = text.qty
+    const qs = wb.addWorksheet(q.sheet)
+    qs.addRow([q.class, q.countA, q.countB, 'Δ', q.volA, q.volB, q.delta]).font = { bold: true }
+    qs.views = [{ state: 'frozen', ySplit: 1 }]
+    for (const r of diff.quantities) {
+      qs.addRow([r.ifcClass, r.countBefore, r.countAfter, r.countAfter - r.countBefore,
+        r.volumeBefore, r.volumeAfter, Math.round((r.volumeAfter - r.volumeBefore) * 1000) / 1000])
+    }
+    qs.columns.forEach((c, i) => { c.width = [28, 10, 10, 8, 16, 16, 16][i] ?? 12 })
+  }
 
   const buffer = await wb.xlsx.writeBuffer()
   return new Uint8Array(buffer as ArrayBuffer)

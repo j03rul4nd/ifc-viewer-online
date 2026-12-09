@@ -188,6 +188,18 @@
         "property_changed": "{{key}}: {{before}} → {{after}}",
         "properties_changed": "{{count}} propietats canviades",
         "unchanged": "Sense canvis"
+      },
+      "qty": {
+        "sheet": "Quantitats",
+        "title": "Quantitats per classe",
+        "class": "Classe",
+        "countA": "Nre. A",
+        "countB": "Nre. B",
+        "volA": "Volum A (m³)",
+        "volB": "Volum B (m³)",
+        "delta": "Δ volum (m³)",
+        "partial": "Volum mesurat en {{measured}} de {{total}} elements",
+        "none": "Sense canvis de quantitats entre les dues versions"
       }
     }
   },
