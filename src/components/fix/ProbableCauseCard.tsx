@@ -44,7 +44,8 @@ interface Props {
 /** "Probable cause" card (T-453 F1): detected tool + top root-cause diagnosis. Hidden when none. */
 export default function ProbableCauseCard({ modelId, issues }: Props) {
   const { t } = useTranslation('validation')
-  const { origin, top } = useMemo(() => topDiagnosisForModel(modelId, issues), [modelId, issues])
+  const modelCount = modelRegistry.size()
+  const { origin, top } = useMemo(() => topDiagnosisForModel(modelId, issues, modelCount), [modelId, issues, modelCount])
   if (!top) return null
 
   const toolName = t(`probableCause.tools.${origin.tool}`)

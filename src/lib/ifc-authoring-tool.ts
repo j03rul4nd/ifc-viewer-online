@@ -8,7 +8,7 @@
 
 import type { AuthoringTool } from '../i18n/rule-remediation'
 import { headerTextFromBuffer, headerToOriginInput, parseIfcHeader } from './autofix/ifc-header'
-import { detectAuthoringTool as detectOrigin, matchTool } from './autofix/origin'
+import { REVIT_EXPORTER_SIGNATURE, detectAuthoringTool as detectOrigin, matchTool } from './autofix/origin'
 
 export interface DetectedAuthoringTool {
   tool: AuthoringTool
@@ -17,6 +17,10 @@ export interface DetectedAuthoringTool {
 }
 
 const REMEDIATION_TOOLS: readonly string[] = ['revit', 'archicad', 'tekla', 'allplan', 'civil3d'] satisfies AuthoringTool[]
+
+const DISPLAY_NAMES: Record<AuthoringTool, string> = {
+  revit: 'Autodesk Revit', archicad: 'Archicad', tekla: 'Tekla Structures', allplan: 'Allplan', civil3d: 'Civil 3D',
+}
 
 /** The first bytes of a STEP file as text (header plus the first entities). */
 export const readStepStart = headerTextFromBuffer
@@ -39,7 +43,10 @@ export function detectAuthoringTool(text: string): DetectedAuthoringTool | null 
   if (!REMEDIATION_TOOLS.includes(tool)) return null
   const application = [input.originatingSystem, input.applicationName, input.preprocessorVersion, input.author, input.organization]
     .find((s) => matchTool(s) === tool)
-  return { tool: tool as AuthoringTool, application: application?.trim() || 'Autodesk Revit' }
+  if (application?.trim()) return { tool: tool as AuthoringTool, application: application.trim() }
+  // No field names the tool: only Revit's exporter signature gets here for Revit.
+  const exporterOnly = tool === 'revit' && REVIT_EXPORTER_SIGNATURE.test(`${input.originatingSystem ?? ''} ${input.preprocessorVersion ?? ''}`)
+  return { tool: tool as AuthoringTool, application: exporterOnly ? 'Autodesk Revit' : DISPLAY_NAMES[tool as AuthoringTool] }
 }
 
 export function detectAuthoringToolFromBuffer(buffer: ArrayBuffer | null): DetectedAuthoringTool | null {

@@ -48,7 +48,7 @@ const PATTERNS: Pattern[] = [
   { tool: 'ifcopenshell', re: /ifcopenshell|blenderbim|bonsai/i, version: /(?:ifcopenshell|blenderbim|bonsai)\D*(\d+\.\d+(?:\.\d+)*)/i },
 ]
 
-const REVIT_EXPORTER_SIGNATURE = /exporter\b.*alternate ui/i
+export const REVIT_EXPORTER_SIGNATURE = /exporter\b.*alternate ui/i
 
 const clean = (s?: string | null) => (s ?? '').trim()
 
