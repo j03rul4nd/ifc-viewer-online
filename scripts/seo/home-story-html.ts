@@ -9,6 +9,7 @@ import { homeLang } from '../../src/components/landing/home-copy'
 import { DELIVERY_SLUG } from '../../src/components/landing/home-showcase'
 import { validatorPath } from '../../src/lib/localized-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
+import { FOUNDER_COPY, fillFounder, founderLang, founderPath } from '../../src/lib/founder/founder-list'
 
 const SITE = 'https://www.ifcvieweronline.eu'
 const GITHUB = 'https://github.com/j03rul4nd/ifc-viewer-online'
@@ -35,6 +36,7 @@ export function storySectionsHtml(lang: string): string {
   const a = (href: string, text: string) => `<a href="${href}">${esc(text)}</a>`
   return [
     `<section><h2>${esc(c.proof.title)}</h2><p>${esc(c.proof.body)}</p></section>`,
+    founderHtml(lang),
     `<section><h2>${esc(c.how.title)}</h2><ol>${c.how.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol></section>`,
     `<section><h2>${esc(c.jobs.title)}</h2>` +
       `<article><h3>${esc(c.jobs.deliver.title)}</h3><p>${esc(c.jobs.deliver.body)}</p><p>${a(`${SITE}/${validatorPath(l)}`, c.jobs.deliver.cta)}</p></article>` +
@@ -45,6 +47,15 @@ export function storySectionsHtml(lang: string): string {
     `<section><h2>${esc(c.paid.title)}</h2><p>${esc(c.paid.body)}</p><ul>${c.paid.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` +
       `<p>${a(delivery, c.paid.cta)} · ${a(`${SITE}${pricingPath(l)}`, c.paid.price)}</p></section>`,
   ].join('\n')
+}
+
+/** The founder list after the proof: the offer and a link to the page with the form. */
+export function founderHtml(lang: string): string {
+  const l = founderLang(lang)
+  const f = FOUNDER_COPY[l]
+  return `<section id="founder-list"><h2>${esc(f.title)}</h2><p>${esc(fillFounder(f.body, l))}</p>` +
+    `<ul>${f.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` +
+    `<p><a href="${SITE}${founderPath(l)}">${esc(f.more)}</a></p></section>`
 }
 
 /** The last section: one line and where to start. */

@@ -9932,6 +9932,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "每个项目都有一个文件夹，里面的文件名大概是「模型_最终_v3_JB_新.ifc」。每个项目最后也都会发现这为什么代价高昂：没人知道它属于哪个专业、覆盖哪个区域或楼层、是不是当前版本，也不知道昨天有人发来的文件和 CDE 里的是不是同一个。",
       },
       { type: "p", text: "ISO 19650 的答案是一套把文件名变成数据的规则。会读一个，就会读全部——项目里的每个工具也一样。" },
+      { type: "p", text: ["不想逐个用眼睛核对名称，可以把模型拖进", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "：它在浏览器中按 ISO 19650 规则检查文件名，并检查项目和作者信息。"] },
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
@@ -10332,6 +10333,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "在几乎整个历史中，IFC 都是建筑格式。道路、桥梁和铁路用别的工具建模，用别的格式交换，或者被硬塞进 IFC，变成楼层长得没完没了的「建筑」。以 ISO 16739-1:2024 发布的 IFC 4.3 终结了这一切。",
       },
       { type: "p", text: "如果你做基础设施，这是终于能描述你的项目的版本。如果你做建筑，它同样重要：这是当前版本，而你依赖的一些名称已经变了。" },
+      { type: "p", text: ["收到 IFC4X3 文件时，可以在 ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" }, " 中打开：它在浏览器中读取 IFC 4.3，显示设施树并检查模型，无需上传。"] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -10599,6 +10601,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "在任何查看器中打开任何 IFC 模型，你首先看到的——甚至早于任何一面墙——是一棵树：顶部是项目，然后是场地、建筑和一串楼层。它看起来像导航辅助，实际上却是文件的骨架。很多被归咎于查看器、导出或检查工具的问题，其实都出在这棵树上。",
       },
       { type: "p", text: "本文把这棵树画出来，解释构建它的两种不同关系，并列出破坏它的错误，以及每种错误对下游的影响。" },
+      { type: "p", text: ["想知道自己模型的树是否成立，可以在", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "中打开：它会标出不属于任何楼层的构件、缺失的建筑或楼层以及顺序错乱的楼层，并在 3D 中逐一显示。"] },
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
@@ -10781,6 +10784,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "大多数人只通过查看器看过 IFC 文件。这很可惜，因为 .ifc 文件是纯文本，花十分钟读一读，就能解释很多原本令人困惑的事情：为什么 GUID 很重要，为什么明明看得到的属性会“缺失”，为什么文件这么大，为什么导出时一个错误设置会让下游全部出错。",
       },
       { type: "p", text: "本文打开文件，把里面的内容画出来。" },
+      { type: "p", text: ["不用文本编辑器也能读到这些内容：在 ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" }, " 中打开文件，点击任意构件即可查看其类、GlobalId 和属性集。"] },
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
@@ -12365,6 +12369,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "在方案里放 BIM 模型截图，其实是件挺奇怪的事。模型的意义就在于它是三维的、充满数据的，而截图把这两样都丢掉了。嵌入式查看器则全部保留：读者可以环绕、剖切、点击构件查看属性，在任何设备上，无需安装任何东西。",
       },
       { type: "p", text: "做到这一点只要一个 iframe；做好它，则需要了解四个参数和一条浏览器安全规则。" },
+      { type: "p", text: ["不想手写 iframe，可以用", { text: "嵌入生成器", href: "https://www.ifcvieweronline.eu/embed/" }, "为你的模型和设置生成代码。"] },
       { type: "h2", text: "最简嵌入" },
       {
         type: "code",
@@ -14515,6 +14520,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "IFC 文件过大是每天都会碰到的麻烦：大到发不了邮件，打开缓慢，还容易让浏览器端查看器崩溃。好消息是，IFC 文件中充满冗余，因此大幅缩减是做得到的。问题在于，有些方法无损且安全，另一些则会丢掉接收方需要的数据，所以尝试的先后顺序很重要。",
       },
+      { type: "p", text: ["在删减任何内容之前，先用", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "检查文件：它会标出相对构件数量异常臃肿的文件，而且文件不会离开你的电脑。"] },
       {
         type: "stat-row",
         stats: [
@@ -14694,6 +14700,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "在网页上渲染 IFC 早已是一个已解决的问题，但前提是你遵循这些库所围绕的设计模式。尝试朴素做法（每次都加载 .ifc、解析、构建网格）的开发者，会在第一个真实模型上碰壁：WebAssembly 啃这个文件要一分钟甚至更久，标签页在这段时间里一直卡死。解决办法不是换一个更快的解析器，而是只解析一次，之后再也不解析。",
       },
+      { type: "p", text: [{ text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" }, " 基于 web-ifc、Fragments 和 three.js 构建：在自己动手之前，可以先在那里打开一个模型，看看这套技术栈如何处理真实文件。"] },
       { type: "h2", text: "技术栈" },
       {
         type: "feature-grid",

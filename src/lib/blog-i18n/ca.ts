@@ -11573,6 +11573,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "La ISO 19650 hi respon amb una nomenclatura que converteix el nom del fitxer en dades. Quan en saps llegir un, els saps llegir tots, i també qualsevol eina del projecte.",
       },
+      { type: "p", text: ["Per revisar noms sense llegir-los a ull, arrossega el model al ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": comprova el nom del fitxer amb el patró ISO 19650, juntament amb les dades de projecte i autor, al navegador."] },
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
@@ -12038,6 +12039,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Si treballes en infraestructura, és la versió que per fi descriu els teus projectes. Si treballes en edificació, també importa: és la versió vigent i alguns noms dels quals depens han canviat.",
       },
+      { type: "p", text: ["Quan et arribi un fitxer IFC4X3, obre’l a ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" }, ": llegeix IFC 4.3 al navegador, mostra l’arbre d’instal·lacions i revisa el model sense pujar-lo."] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -12342,6 +12344,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Aquesta guia dibuixa l'arbre, explica les dues relacions diferents que el construeixen i enumera els errors que el trenquen, amb el que provoca cadascun aigües avall.",
       },
+      { type: "p", text: ["Per veure si l’arbre del teu model s’aguanta, obre’l al ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": marca elements sense planta, edificis o plantes que falten i plantes fora d’ordre, i mostra cadascun en 3D."] },
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
@@ -12579,6 +12582,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: "La majoria de gent només veu un fitxer IFC a través d'un visor. És una llàstima, perquè un fitxer .ifc és text pla, i deu minuts llegint-ne un expliquen coses que d'una altra manera continuen sent un misteri: per què importen els GUID, per què una propietat pot «faltar» encara que la vegis, per què els fitxers pesen tant, per què un paràmetre equivocat en una exportació ho trenca tot aigües avall.",
       },
       { type: "p", text: "Aquesta guia obre el fitxer i dibuixa el que hi ha a dins." },
+      { type: "p", text: ["Per llegir el mateix sense un editor de text, obre el fitxer a ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" }, ": fes clic a qualsevol element per veure’n la classe, el GlobalId i els conjunts de propietats."] },
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
@@ -14439,6 +14443,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Fer-ho costa un iframe. Fer-ho bé exigeix conèixer quatre paràmetres i una regla de seguretat del navegador.",
       },
+      { type: "p", text: ["Per obtenir l’iframe sense escriure’l a mà, el ", { text: "generador d’embeds", href: "https://www.ifcvieweronline.eu/embed/" }, " crea el codi per al teu model i la teva configuració."] },
       { type: "h2", text: "L'embed mínim" },
       {
         type: "code",
@@ -16895,6 +16900,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Els fitxers IFC massa grans són una fricció diària: massa grans per enviar per correu, lents d'obrir i propensos a fer fallar els visors del navegador. La bona notícia és que els fitxers IFC estan plens de redundància, de manera que es poden aconseguir reduccions grans. El problema és que alguns mètodes no perden dades i són segurs, mentre que d'altres descarten dades que qui rep el fitxer necessita — per això importa l'ordre en què els proves.",
       },
+      { type: "p", text: ["Abans de retallar res, passa el fitxer pel ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": avisa si el fitxer pesa massa per al seu nombre d’elements, i el fitxer no surt del teu ordinador."] },
       {
         type: "stat-row",
         stats: [
@@ -17084,6 +17090,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Renderitzar IFC al web és un problema resolt, però només si segueixes el patró al voltant del qual estan construïdes les biblioteques. Els desenvolupadors que proven l'enfocament ingenu (carregar el .ifc, analitzar-lo, construir malles, cada vegada) topen amb un mur en el primer model real: la pestanya es congela durant un minut o més mentre WebAssembly processa el fitxer. La solució no és un analitzador més ràpid; és analitzar-lo un cop i no tornar-ho a fer mai més.",
       },
+      { type: "p", text: [{ text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" }, " està fet amb web-ifc, Fragments i three.js: obre-hi un model per veure què fa aquesta pila amb un fitxer real abans d’escriure la teva."] },
       { type: "h2", text: "L'stack" },
       {
         type: "feature-grid",

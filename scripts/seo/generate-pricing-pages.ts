@@ -22,6 +22,7 @@ import path from 'path'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from './pricing/pricing-data'
+import { FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
 import { COPY } from './pricing/pricing-i18n'
 import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
@@ -150,7 +151,7 @@ function plans(lang: PricingLang): string {
       </div>
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
-      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))}</p>
+      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(FOUNDER_COPY[lang].more)}</a></p>
     </section>`
 }
 

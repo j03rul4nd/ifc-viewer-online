@@ -1,15 +1,15 @@
 ﻿/**
- * THE DETAILED DISTRICT FOLLOWS THE CAMERA â€” pure rules (no three, no fetch).
+ * THE DETAILED DISTRICT FOLLOWS THE CAMERA — pure rules (no three, no fetch).
  *
  * The full-detail district (Overpass features, the whole build cascade) used
- * to be one fixed Â±700 m box around the model. Flying elsewhere only showed
- * the city cells. Now the map is cut into BLOCKS of 3Ã—3 z16 tiles (â‰ˆ1.37 km at
+ * to be one fixed ±700 m box around the model. Flying elsewhere only showed
+ * the city cells. Now the map is cut into BLOCKS of 3Ã—3 z16 tiles (≈1.37 km at
  * Barcelona) and, when the camera rests over ground no live block covers, the
  * block under it is fetched and drawn at full detail too.
  *
- * - The anchor's own district (the Â±700 m box of before) is always kept.
+ * - The anchor's own district (the ±700 m box of before) is always kept.
  * - At most `MAX_EXTRA_BLOCKS` more, least recently looked-at dropped first.
- * - Overpass is a shared public service: one request in flight, â‰¥ 10 s between
+ * - Overpass is a shared public service: one request in flight, ≥ 10 s between
  *   two, 60 s quiet after an error, and every answer cached per block
  *   (osm-api-source), so returning to a block asks nothing.
  * - A building is drawn in one place only: a feature belongs to the anchor
@@ -82,7 +82,7 @@ export function inBox(p: LatLonPoint, box: LatLonBox): boolean {
   return p.lat >= box.south && p.lat < box.north && p.lon >= box.west && p.lon < box.east
 }
 
-/** The box Â±halfM around a point (the anchor district's). */
+/** The box ±halfM around a point (the anchor district's). */
 export function boxAround(lat: number, lon: number, halfM: number): LatLonBox {
   const dLat = halfM / 111_320
   const dLon = dLat / Math.cos((lat * Math.PI) / 180)

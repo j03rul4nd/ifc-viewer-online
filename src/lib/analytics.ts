@@ -287,6 +287,10 @@ export type LeadProps =
       surface: 'validation_founder'
       band: 'good' | 'fair' | 'poor'; score: number
     }
+  | {
+      /** The founder-list block on the home page (January 2027 waitlist). */
+      surface: 'home_founder'
+    }
 
 /** Founder-price email card under the Health Score was on screen (once per session). */
 export function trackFounderCardShown(props: { band: 'good' | 'fair' | 'poor'; score: number; surface: 'desktop' | 'mobile' }): void {
@@ -1261,12 +1265,12 @@ export function trackBlogFeedback(props: { slug: string; lang: string; vote: 'ye
 }
 
 /** A topic CTA on a blog post scrolled into view, once per position per page. */
-export function trackBlogCtaViewed(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string }): void {
+export function trackBlogCtaViewed(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; cta?: 'founder' }): void {
   track('blog_cta_viewed', props)
 }
 
 /** A topic CTA clicked: `target` is 'viewer' or 'plans'. */
-export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; target: 'viewer' | 'plans' }): void {
+export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; target: 'viewer' | 'plans' | 'founder'; cta?: 'founder' }): void {
   track('blog_cta_clicked', props)
 }
 

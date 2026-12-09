@@ -146,7 +146,7 @@ export const copy: LangCopy = {
       cta: "Richiedi accesso anticipato",
       cta2: "Verifica gratis il mio modello",
       note: "La verifica e un certificato stampabile sono già gratuiti nel visualizzatore. Il report ospitato con link di verifica ({{price.report.single}} a modello, {{price.report.pack5}} per cinque) è in accesso anticipato: per ora non viene addebitato alcun pagamento.",
-      hero: { alt: 'Rapporto di consegna di un IFC conforme con ogni controllo, lo SHA-256 del file, lâ€™impronta del rapporto e come verificarlo', cap: 'Il rapporto che invia un fornitore: ogni modifica cambia la sua impronta.' },
+      hero: { alt: 'Rapporto di consegna di un IFC conforme con ogni controllo, lo SHA-256 del file, l’impronta del rapporto e come verificarlo', cap: 'Il rapporto che invia un fornitore: ogni modifica cambia la sua impronta.' },
       outcomes: {
         label: "Cosa ottieni",
         h2: "Accettato alla prima consegna",
