@@ -5,7 +5,7 @@
 // score before → after, resolved / rejected counts, and the fixed file.
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { LEAN_IDLE, leanDownloadReducer } from '../../lib/autofix/lean-download'
+import { LEAN_IDLE, afterScoreDisplay, leanDownloadReducer } from '../../lib/autofix/lean-download'
 import { useTranslation } from 'react-i18next'
 import type { EditorCommand, ValidationIssue } from '../../types'
 import { planFixCommands, selectAutoFixable } from '../../lib/autofix/registry'
@@ -153,7 +153,12 @@ function DoneCard({ state, box, onDismiss }: {
   return (
     <div className={box} role="status" data-testid="fix-result-summary">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="font-medium">{t('verifiedFix.score', { before: result.before.score, after: result.after.score })}</span>
+        <span className="font-medium">{(() => {
+          const shown = afterScoreDisplay(result)
+          return shown.kind === 'final'
+            ? t('verifiedFix.score', { before: result.before.score, after: shown.score })
+            : t('verifiedFix.scoreUpTo', { before: result.before.score, after: shown.score, count: shown.reviewCount })
+        })()}</span>
         <span className="text-[var(--ok)]">{t('verifiedFix.resolved', { count: result.resolved.length })}</span>
         {result.rejected.length > 0 && (
           <span className="text-[var(--warn,#E9A23B)]">{t('verifiedFix.rejected', { count: result.rejected.length })}</span>

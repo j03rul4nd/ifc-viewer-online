@@ -632,6 +632,8 @@
     "prepare": "Prepare fixed IFC",
     "preparing": "Preparing…",
     "prepareFailed": "Could not prepare, try again",
+    "scoreUpTo_one": "Score {{before}} → up to {{after}} (incl. {{count}} fix needing review)",
+    "scoreUpTo_other": "Score {{before}} → up to {{after}} (incl. {{count}} fixes needing review)",
     "dismiss": "Dismiss",
     "blockedSize": "Fixes added without a re-check: the file is too large to re-check in the browser.",
     "blockedDevice": "Fixes added without a re-check: the file is too large to re-check safely on this device.",

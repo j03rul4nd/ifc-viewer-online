@@ -632,6 +632,8 @@
     "prepare": "Preparar IFC corregido",
     "preparing": "Preparando…",
     "prepareFailed": "No se pudo preparar; inténtalo de nuevo",
+    "scoreUpTo_one": "Puntuación {{before}} → hasta {{after}} (incl. {{count}} corrección por revisar)",
+    "scoreUpTo_other": "Puntuación {{before}} → hasta {{after}} (incl. {{count}} correcciones por revisar)",
     "dismiss": "Descartar",
     "blockedSize": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo en el navegador.",
     "blockedDevice": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo con seguridad en este dispositivo.",

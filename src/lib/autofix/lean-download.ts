@@ -31,3 +31,15 @@ export function leanDownloadReducer(s: LeanDownloadState, e: LeanDownloadEvent):
     case 'reset':      return LEAN_IDLE
   }
 }
+
+/**
+ * How the card may present the after score. On a lean run with fixes under
+ * review, the measured score includes those fixes (which are not applied), so
+ * it is only an upper bound, never the final score.
+ */
+export function afterScoreDisplay(r: { after: { score: number }; review: readonly string[] }):
+  { kind: 'final'; score: number } | { kind: 'upTo'; score: number; reviewCount: number } {
+  return r.review.length > 0
+    ? { kind: 'upTo', score: r.after.score, reviewCount: r.review.length }
+    : { kind: 'final', score: r.after.score }
+}
