@@ -132,6 +132,7 @@ import {
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
 import { suggestStoreyForZ, type StoreyLevel } from '../lib/autofix/storey'
 import { rulePsetBooleanAsText, ruleEmptyPset } from './validator-optional-rules'
+import { handleProbe, type ProbeMessage } from './probes'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
@@ -3655,11 +3656,12 @@ function skipCorrupt(): void {
   unreadableEntities++
 }
 
-self.onmessage = (e: MessageEvent<ValidateMessage | BuildTreeMessage | ComputeTakeoffMessage | ExtractCobieMessage>): void => {
+self.onmessage = (e: MessageEvent<ValidateMessage | BuildTreeMessage | ComputeTakeoffMessage | ExtractCobieMessage | ProbeMessage>): void => {
   if (e.data.type === 'validate')        void handleValidate(e.data as ValidateMessage)
   if (e.data.type === 'build-tree')      void handleBuildTree(e.data as BuildTreeMessage)
   if (e.data.type === 'compute-takeoff') void handleComputeTakeoff(e.data as ComputeTakeoffMessage)
   if (e.data.type === 'extract-cobie')   void handleExtractCobie(e.data as ExtractCobieMessage)
+  if (e.data.type === 'probe')           void handleProbe(e.data as ProbeMessage, (m) => self.postMessage(m)) // F4 confirm previews
 }
 
 // ── Message types ─────────────────────────────────────────────────────────────

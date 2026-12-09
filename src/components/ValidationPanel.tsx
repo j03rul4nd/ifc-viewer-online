@@ -33,7 +33,7 @@ import { parseAppUrlParams } from '../lib/url-params'
 // Read once, when the page loads: later navigation (landing → viewer) may rewrite the URL.
 const URL_RULE = typeof window === 'undefined' ? undefined : parseAppUrlParams().rule
 import { pendingNamesForModel } from '../lib/diffStore'
-import { getEditField, isAutoFixable, isNameEditable as isNameEditableRule, planFixCommands, selectAutoFixable } from '../lib/autofix/registry'
+import { getConfirmFixer, getEditField, isAutoFixable, isNameEditable as isNameEditableRule, planFixCommands, selectAutoFixable } from '../lib/autofix/registry'
 import { useBatchFixStore, type FixBatch } from '../stores/batchFixStore'
 import { buildPendingIndex, type PendingIndex } from '../lib/fix/pending'
 import {
@@ -49,6 +49,8 @@ import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
 import { resolveAdviceModelId } from '../lib/autofix/diagnosis-stats'
 import { DEMO_FILENAMES } from '../demo-models/models'
 import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialog'
+// F4 confirm fixes: own chunk, loaded when a "Review and fix" is opened.
+const ConfirmFixDialog = React.lazy(() => import('./fix/ConfirmFixDialog'))
 import BatchFixResultCard, { BatchFixBar, downloadFixedRun, fixCardView } from './fix/BatchFixResultCard'
 import FixResultSummary, { useVerifiedFix } from './fix/FixResultSummary'
 import { statsForShownIssues, withoutVerifiedResolved } from '../lib/autofix/verify-loop'
@@ -304,10 +306,12 @@ function PathBreadcrumb({ path }: { path: string[] }) {
 // ── Issue row ─────────────────────────────────────────────────────────────────
 
 function IssueRow({
-  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onAddToBcf, onMute,
+  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onAddToBcf, onMute, onConfirmFix,
 }: {
   issue: ValidationIssue
   hasPendingFix: boolean
+  /** "Review and fix" for rules with a confirm fixer (F4). */
+  onConfirmFix?: (issue: ValidationIssue) => void
   onJumpTo: (issue: ValidationIssue) => void
   onAutoFix: (issue: ValidationIssue) => void
   onNameFix: (issue: ValidationIssue, field: 'Name' | 'LongName', newValue: string) => void
@@ -383,6 +387,16 @@ function IssueRow({
               }
             >
               {editing ? t('issue.cancel') : hasPendingFix ? t('issue.reEdit') : t('issue.rename')}
+            </button>
+          )}
+          {onConfirmFix && getConfirmFixer(issue.ruleId) && (
+            <button
+              data-testid="issue-confirm-fix"
+              onClick={() => onConfirmFix(issue)}
+              className="px-2 h-6 rounded text-[10px] font-medium border transition-colors"
+              style={{ background: 'var(--accent)18', color: 'var(--accent)', borderColor: 'var(--accent)33' }}
+            >
+              {t('confirmFix.open')}
             </button>
           )}
           {issue.autoFixable && !isNameEditable && (
@@ -2170,6 +2184,11 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   }, [batchIssues, pendingIndex, modelFilter, activeValidationModelId, isRunning, result, fixChecking, spatialTrees, sceneModels, t])
 
   const [batchDialog, setBatchDialog] = useState<{ ruleId: BatchRenameRule; beforeScore: number } | null>(null)
+  // F4 confirm fix ("Review and fix"): which rule's fixer, on which model.
+  const [confirmFix, setConfirmFix] = useState<{ ruleId: string; modelId: string } | null>(null)
+  const handleConfirmFix = useCallback((issue: ValidationIssue) => {
+    if (issue.modelId && getConfirmFixer(issue.ruleId)) setConfirmFix({ ruleId: issue.ruleId, modelId: issue.modelId })
+  }, [])
 
   const planBatch = useCallback((ruleId: BatchRenameRule, pattern: ParsedPattern, keepFirst: boolean): BatchRenamePlan => {
     const fallback = activeValidationModelId ?? undefined
@@ -2651,6 +2670,21 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     />
   )
 
+  const confirmFixer = confirmFix ? getConfirmFixer(confirmFix.ruleId) : undefined
+  const confirmFixDialog = confirmFix && confirmFixer && (
+    <React.Suspense fallback={null}>
+      <ConfirmFixDialog
+        key={`${confirmFix.modelId}:${confirmFixer.kind}`}
+        fixer={confirmFixer}
+        modelId={confirmFix.modelId}
+        issues={(result?.issues ?? []).filter((i) => i.modelId === confirmFix.modelId && confirmFixer.ruleIds.includes(i.ruleId))}
+        fileName={verifyFileNames[confirmFix.modelId] ?? 'model.ifc'}
+        addCommand={addCommand}
+        onClose={() => setConfirmFix(null)}
+      />
+    </React.Suspense>
+  )
+
   // Empty names still to fill, offered on the card after a duplicate-name batch.
   const alsoFixEmptyCount = batchState.reasons.RULE_EMPTY_NAME ? 0 : (batchState.counts.RULE_EMPTY_NAME ?? 0)
 
@@ -2701,6 +2735,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           }}
         />
         {batchRenameDialog}
+        {confirmFixDialog}
       </>
     )
   }
@@ -3421,6 +3456,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
                           onNameFix={handleNameFix}
                           onAddToBcf={handleAddIssueToBcf}
                           onMute={handleMute}
+                          onConfirmFix={handleConfirmFix}
                         />
                       )}
                     </div>
@@ -3451,6 +3487,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
       )}
 
       {batchRenameDialog}
+      {confirmFixDialog}
     </div>
   )
 }

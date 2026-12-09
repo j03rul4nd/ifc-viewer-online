@@ -1,6 +1,10 @@
 import type { EditorCommand, ValidationIssue } from '../../types'
 import { generateIfcGuid } from '../diffStore'
-import type { DiffCommand, FixContext, Fixer } from './types'
+import type { ConfirmFixer, ConfirmKind, DiffCommand, FixContext, Fixer } from './types'
+import type { FixerBatch } from './verify-loop'
+import { GEO_CONFIRM_FIXERS } from './confirm/geo'
+import { PROXY_CONFIRM_FIXERS } from './confirm/proxy-class'
+import { QTO_CONFIRM_FIXERS } from './confirm/qto'
 import { PROXY_TARGET_LABEL } from './proxy'
 
 const guidFixer = (ruleId: string): Fixer => ({
@@ -167,4 +171,38 @@ export function planFixCommands(issue: ValidationIssue, ctx: FixContext = {}): E
 /** Batch commands for every auto-fixable issue, deduplicated per element. */
 export function planBatchFixCommands(issues: readonly ValidationIssue[], ctx: FixContext = {}): EditorCommand[] {
   return selectAutoFixable(issues).flatMap((i) => planFixCommands(i, ctx))
+}
+
+// ── Confirm fixers (F4, D-444) ────────────────────────────────────────────────
+// Kept out of REGISTRY on purpose: a confirm fix needs a probe and a preview,
+// so it never reaches isAutoFixable / selectAutoFixable / planFixes.
+
+export const CONFIRM_FIXERS: readonly ConfirmFixer[] = [
+  ...GEO_CONFIRM_FIXERS,
+  ...PROXY_CONFIRM_FIXERS,
+  ...QTO_CONFIRM_FIXERS,
+]
+
+/** The confirm fixer offered for an issue of `ruleId`, if any. */
+export function getConfirmFixer(ruleId: string, fixers: readonly ConfirmFixer[] = CONFIRM_FIXERS): ConfirmFixer | undefined {
+  return fixers.find((f) => f.ruleIds.includes(ruleId))
+}
+
+export function getConfirmFixerByKind(kind: ConfirmKind, fixers: readonly ConfirmFixer[] = CONFIRM_FIXERS): ConfirmFixer | undefined {
+  return fixers.find((f) => f.kind === kind)
+}
+
+/** True if issues of this rule show "Review and fix". */
+export function hasConfirmFixer(ruleId: string, fixers: readonly ConfirmFixer[] = CONFIRM_FIXERS): boolean {
+  return getConfirmFixer(ruleId, fixers) !== undefined
+}
+
+/**
+ * Editor commands for the confirm batches the verified loop kept (rules in
+ * `skip` — rolled back or left for review — are not added).
+ */
+export function confirmBatchesToCommands(
+  batches: readonly FixerBatch[], modelId: string | undefined, skip: ReadonlySet<string> = new Set(),
+): EditorCommand[] {
+  return toCommands(batches.filter((b) => !skip.has(b.ruleId)).flatMap((b) => b.diffs), modelId)
 }

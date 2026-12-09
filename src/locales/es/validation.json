@@ -638,5 +638,25 @@
     "blockedSize": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo en el navegador.",
     "blockedDevice": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo con seguridad en este dispositivo.",
     "failed": "Correcciones añadidas, pero la revalidación falló."
+  },
+  "confirmFix": {
+    "open": "Revisar y arreglar",
+    "title": {
+      "geo": "Arreglar georreferencia y unidades",
+      "proxy": "Clasificar elementos proxy",
+      "qto": "Escribir cantidades calculadas"
+    },
+    "description": "No se escribe nada hasta que lo apliques. El archivo arreglado se vuelve a comprobar y cualquier arreglo que empeore la puntuación se deshace.",
+    "loading": "Leyendo el modelo…",
+    "blocked": {
+      "size": "Este modelo es demasiado grande para previsualizar arreglos en el navegador.",
+      "device": "Este modelo es demasiado grande para previsualizar arreglos en este dispositivo. Ábrelo en un ordenador."
+    },
+    "error": "No se pudo leer el modelo: {{message}}",
+    "noModel": "El modelo ya no está cargado.",
+    "apply": "Aplicar y comprobar",
+    "applying": "Aplicando y comprobando…",
+    "cancel": "Cancelar",
+    "close": "Cerrar"
   }
 }
