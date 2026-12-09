@@ -12,6 +12,21 @@ import { uploadLocalHistoryOnSignIn } from '../lib/history/signin-upload'
 import { useCloudAccountStore } from './cloudAccountStore'
 import { markOfferDismissed, markOfferShown, offerAllowed, readOfferState } from '../lib/history/signin-offer'
 import { trackSigninOfferClicked, trackSigninOfferShown, trackSnapshotSaved } from '../lib/analytics'
+import type { ContextOverride } from '../lib/context/types'
+
+// E-CONTEXT C-6: the user's corrections of the detected context, per project, on this device.
+const CONTEXT_KEY = 'ifc-context-overrides-v1'
+const CONTEXT_MAX_PROJECTS = 50
+function readContextOverrides(): Record<string, ContextOverride> {
+  try {
+    const raw = globalThis.localStorage?.getItem(CONTEXT_KEY)
+    const v = raw ? JSON.parse(raw) : {}
+    return v && typeof v === 'object' ? v : {}
+  } catch { return {} }
+}
+function writeContextOverrides(v: Record<string, ContextOverride>): void {
+  try { globalThis.localStorage?.setItem(CONTEXT_KEY, JSON.stringify(v)) } catch { /* quota / private mode */ }
+}
 
 interface ProjectMemoryState {
   projectKey: string | null
@@ -25,6 +40,10 @@ interface ProjectMemoryState {
   acceptOffer: () => void
   dismissOffer: () => void
   reset: () => void
+  /** Context corrections keyed by project key (falls back to the file name). */
+  contextOverrides: Record<string, ContextOverride>
+  /** Merge a correction; `null` clears the project's override. */
+  setContextOverride: (key: string, patch: ContextOverride | null) => void
 }
 
 export const useProjectMemoryStore = create<ProjectMemoryState>()((set, get) => ({
@@ -46,6 +65,21 @@ export const useProjectMemoryStore = create<ProjectMemoryState>()((set, get) => 
     set({ showOffer: false })
   },
   reset: () => set({ projectKey: null, projectLabel: null, history: [], showOffer: false }),
+  contextOverrides: readContextOverrides(),
+  setContextOverride: (key, patch) => {
+    const all = { ...get().contextOverrides }
+    if (patch === null) delete all[key]
+    else {
+      const merged = { ...all[key], ...patch }
+      for (const k of Object.keys(merged) as (keyof ContextOverride)[]) if (merged[k] === undefined) delete merged[k]
+      delete all[key]
+      if (Object.keys(merged).length) all[key] = merged
+    }
+    const keys = Object.keys(all)
+    for (const k of keys.slice(0, Math.max(0, keys.length - CONTEXT_MAX_PROJECTS))) delete all[k]
+    writeContextOverrides(all)
+    set({ contextOverrides: all })
+  },
 }))
 
 let backend: HistoryBackend | null = null

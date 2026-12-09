@@ -255,5 +255,26 @@
       "large-coordinates": "Common practice: survey coordinates are baked into geometry; use a map conversion.",
       "alignment-geometry-only": "Common practice: check the alignment carries horizontal and vertical layouts."
     }
+  },
+  "ui": {
+    "title": "Detected context",
+    "type": "Project type",
+    "country": "Country",
+    "phase": "Phase",
+    "tool": "Authoring tool",
+    "schema": "IFC schema",
+    "none": "Not detected",
+    "auto": "Automatic",
+    "why": "Why this context?",
+    "evidence": "Based on",
+    "user": "Set by you",
+    "reset": "Use detected context",
+    "lowConfidence": "Low confidence — please check",
+    "phases": {
+      "design": "Design",
+      "as-built": "As-built",
+      "renovation": "Renovation",
+      "unknown": "Unknown"
+    }
   }
 }

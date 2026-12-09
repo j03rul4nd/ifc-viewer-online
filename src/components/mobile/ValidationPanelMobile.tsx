@@ -20,7 +20,8 @@ import type {
 } from '../../types'
 import { fixGuideUrl } from '../../lib/fix-guide-url'
 import type { ScoreContribution } from '../../lib/validator'
-import { getEditField, isNameEditable as isNameEditableRule } from '../../lib/autofix/registry'
+import { getConfirmFixer, getEditField, isNameEditable as isNameEditableRule } from '../../lib/autofix/registry'
+import ContextChips from '../validation/ContextChips'
 import { isBatchRenameRule, type BatchRenameRule } from '../../lib/fix/batch-rename'
 import type { PendingIndex } from '../../lib/fix/pending'
 import type { FixSummary } from '../../lib/fix/score-delta'
@@ -96,6 +97,8 @@ export interface ValidationMobileVM {
   onNameFix: (i: ValidationIssue, field: 'Name' | 'LongName', v: string) => void
   onMute: (i: ValidationIssue) => void
   onAddToBcf: (i: ValidationIssue) => void
+  /** F4 "Review and fix" (confirm dialog); absent ⇒ no button. */
+  onConfirmFix?: (i: ValidationIssue) => void
   onShareReport: () => void
   onCopyForAI: () => void
   onCopyBadge: () => void
@@ -152,7 +155,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
     hasModel, autoFixableCount, pendingFixIds, mutedCount, unmuteAll, runDiff,
     activePanel, setActivePanel, bcfTopicCount, viewer, activeProfileId, customProfiles, setActiveProfile,
     exportModels, rules, resolveProfileName,
-    onRun, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf,
+    onRun, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
     onShareReport, onCopyForAI, onCopyBadge, onBatchFix, onClose, onFloodJump,
     batchCounts, batchDisabledReason, onOpenBatchRename,
     fixBatch, fixModelIds, fixRuns, fixSummary, alsoFixEmptyCount,
@@ -360,6 +363,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   {runDiff.scoreDelta !== 0 ? ` · ${t('runDiff.scoreDelta', { delta: `${runDiff.scoreDelta > 0 ? '+' : ''}${runDiff.scoreDelta}` })}` : ''}
                 </Strip>
               )}
+              <ContextChips hidden={busy} mobile />
               <ProjectMemoryBar hidden={busy} />
               {mutedCount > 0 && !busy && (
                 <Strip tone="info" action={{ label: t('waivers.restoreAll'), onClick: unmuteAll }}>
@@ -525,6 +529,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                         onNameFix={onNameFix}
                         onMute={onMute}
                         onAddToBcf={onAddToBcf}
+                        onConfirmFix={onConfirmFix}
                       />
                     )
                   })
@@ -557,7 +562,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
 
 function IssueGroup({
   groupKey, groupIssues, groupBy, language, open, showAll, onToggle, onShowAll,
-  remediationTool, onSelectTool, batchFix, pendingFixIds, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf,
+  remediationTool, onSelectTool, batchFix, pendingFixIds, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
 }: {
   groupKey: string
   groupIssues: ValidationIssue[]
@@ -577,6 +582,7 @@ function IssueGroup({
   onNameFix: (i: ValidationIssue, field: 'Name' | 'LongName', v: string) => void
   onMute: (i: ValidationIssue) => void
   onAddToBcf: (i: ValidationIssue) => void
+  onConfirmFix?: (i: ValidationIssue) => void
 }) {
   const { t } = useTranslation('validation')
   const label = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
@@ -627,6 +633,7 @@ function IssueGroup({
               onNameFix={onNameFix}
               onMute={onMute}
               onAddToBcf={onAddToBcf}
+              onConfirmFix={onConfirmFix}
             />
           ))}
           {hidden > 0 && (
@@ -643,7 +650,7 @@ function IssueGroup({
 // ── Issue card ────────────────────────────────────────────────────────────────
 
 function IssueCard({
-  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf,
+  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
 }: {
   issue: ValidationIssue
   hasPendingFix: boolean
@@ -652,6 +659,7 @@ function IssueCard({
   onNameFix: (i: ValidationIssue, field: 'Name' | 'LongName', v: string) => void
   onMute: (i: ValidationIssue) => void
   onAddToBcf: (i: ValidationIssue) => void
+  onConfirmFix?: (i: ValidationIssue) => void
 }) {
   const { t, i18n } = useTranslation('validation')
   const [editing, setEditing] = useState(false)
@@ -714,6 +722,11 @@ function IssueCard({
               {t('issue.applyFix')}
             </button>
           ) : null}
+          {onConfirmFix && getConfirmFixer(issue.ruleId) && (
+            <button data-testid="issue-confirm-fix" onClick={() => onConfirmFix(issue)} className="h-9 px-3 rounded-lg text-[12px] font-medium active:scale-[0.97] transition-transform" style={{ background: 'var(--accent)14', color: 'var(--accent-2)', border: '1px solid var(--accent)33', ...TAP }}>
+              {t('confirmFix.open')}
+            </button>
+          )}
           <div className="flex-1" />
           <button onClick={() => onAddToBcf(issue)} aria-label={t('issue.addToBcf')} className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--text-faint)] active:scale-90 transition-transform" style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', ...TAP }}>
             <svg width="13" height="13" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M5 1v8M1 5h8" /></svg>

@@ -255,5 +255,26 @@
       "large-coordinates": "Práctica habitual: las coordenadas topográficas quedan en la geometría; usa una conversión de mapa.",
       "alignment-geometry-only": "Práctica habitual: comprueba que la alineación lleva trazado en planta y alzado."
     }
+  },
+  "ui": {
+    "title": "Contexto detectado",
+    "type": "Tipo de proyecto",
+    "country": "País",
+    "phase": "Fase",
+    "tool": "Herramienta de autoría",
+    "schema": "Esquema IFC",
+    "none": "Sin detectar",
+    "auto": "Automático",
+    "why": "¿Por qué este contexto?",
+    "evidence": "Basado en",
+    "user": "Elegido por ti",
+    "reset": "Usar el contexto detectado",
+    "lowConfidence": "Confianza baja — revísalo",
+    "phases": {
+      "design": "Diseño",
+      "as-built": "As-built",
+      "renovation": "Reforma",
+      "unknown": "Desconocida"
+    }
   }
 }
