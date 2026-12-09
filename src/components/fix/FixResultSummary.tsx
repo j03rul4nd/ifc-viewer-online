@@ -4,20 +4,20 @@
 // then are the kept fixes added to the editor. This card shows the outcome:
 // score before → after, resolved / rejected counts, and the fixed file.
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditorCommand, ValidationIssue } from '../../types'
 import { planFixCommands, selectAutoFixable } from '../../lib/autofix/registry'
 import { applyAndRevalidate, verifyLoopGate, type FixerBatch, type VerifyLoopResult } from '../../lib/autofix/verify-loop'
 import { fixedFileName } from '../../lib/fix/fix-run'
-import { downloadBlob } from '../../lib/diffStore'
+import { downloadBlob, exportAsIfcDetailed, getDiffsForModel } from '../../lib/diffStore'
 import { modelRegistry } from '../../lib/model-registry'
 import { trackExportClicked } from '../../lib/analytics'
 import { useValidationStore } from '../../stores/validationStore'
 
 export type VerifiedFixState =
   | { status: 'running' }
-  | { status: 'done'; result: VerifyLoopResult; fileName: string }
+  | { status: 'done'; result: VerifyLoopResult; fileName: string; modelId: string }
   | { status: 'blocked' | 'error'; message: string }
   | null
 
@@ -61,10 +61,12 @@ export function useVerifiedFix(addCommand: (cmd: EditorCommand) => void, fileNam
     }
     running.current = true
     setState({ status: 'running' })
-    applyAndRevalidate(buffer, batches, { modelId, before, mode: gate.mode, rules: useValidationStore.getState().rules })
+    // Pending edits ride along so the fixed file loses none of them.
+    const baseDiffs = getDiffsForModel(modelId)
+    applyAndRevalidate(buffer, batches, { modelId, before, baseDiffs, mode: gate.mode, rules: useValidationStore.getState().rules })
       .then((result) => {
         addAll(new Set(result.rejected))
-        setState({ status: 'done', result, fileName: fixedFileName(fileNames[modelId] ?? 'model.ifc') })
+        setState({ status: 'done', result, modelId, fileName: fixedFileName(fileNames[modelId] ?? 'model.ifc') })
       })
       .catch((err: unknown) => {
         addAll()
@@ -72,6 +74,11 @@ export function useVerifiedFix(addCommand: (cmd: EditorCommand) => void, fileNam
       })
       .finally(() => { running.current = false })
   }, [addCommand, fileNames])
+
+  // Release the fixed bytes when their model leaves the scene.
+  useEffect(() => {
+    if (state?.status === 'done' && !(state.modelId in fileNames)) setState(null)
+  }, [state, fileNames])
 
   const dismiss = useCallback(() => setState(null), [])
   return { state, start, dismiss }
@@ -103,8 +110,14 @@ export default function FixResultSummary({ state, onDismiss, compact = false }: 
 
   const { result, fileName } = state
   const download = (): void => {
-    const blob = new Blob([result.patchedBuffer as BlobPart], { type: 'application/x-step' })
-    void downloadBlob(blob, fileName).then(() => trackExportClicked({ format: 'ifc', model_count: 1, source: 'batch_fix' }))
+    const save = (bytes: Uint8Array) => downloadBlob(new Blob([bytes as BlobPart], { type: 'application/x-step' }), fileName)
+      .then(() => trackExportClicked({ format: 'ifc', model_count: 1, source: 'batch_fix' }))
+    if (result.patchedBuffer) { void save(result.patchedBuffer); return }
+    // Lean (phones): nothing was kept; write the same file again now.
+    const buffer = modelRegistry.getBuffer(state.modelId)
+    if (!buffer) return
+    void exportAsIfcDetailed(buffer, result.finalDiffs, { stampHeader: true, ...(result.finalAudit ? { audit: result.finalAudit } : {}) })
+      .then((r) => save(r.bytes))
   }
   return (
     <div className={box} role="status" data-testid="fix-result-summary">

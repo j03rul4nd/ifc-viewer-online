@@ -16,8 +16,10 @@
 //    export + check, run after the first ones are released.
 //  - 'lean' (phones, iPad, <= 4 GB): the patched bytes are TRANSFERRED to the
 //    check (no copy), no rollback re-run (a regressing fixer is reported as
-//    'review'), and the download bytes are written by one final export once
-//    the check's worker is gone. Never more than one extra full copy.
+//    'review'), and no bytes are kept: the caller re-exports on Download.
+//    Never more than one extra full copy.
+// Pending edits (baseDiffs) are written into every export; "before" is then
+// measured on original + pending edits, so only fixer diffs are judged.
 //  - 'blocked': too big for this device; the caller shows why.
 
 import type { EditDiff, RulesConfig, ValidationIssue, ValidationResult } from '../../types'
@@ -60,8 +62,14 @@ export interface PerFixerOutcome {
 }
 
 export interface VerifyLoopResult {
-  /** The bytes to download. The original bytes when every fixer was rejected. */
-  patchedBuffer: Uint8Array
+  /**
+   * The bytes to download (pending edits + kept fixes + audit). Null in lean
+   * mode: call `rebuild` on Download instead of keeping a copy alive.
+   */
+  patchedBuffer: Uint8Array | null
+  /** Everything the downloaded file is written from. */
+  finalDiffs: EditDiff[]
+  finalAudit?: AutoFixAudit
   before: ScoreSnapshot
   after: ScoreSnapshot
   resolved: string[]
@@ -85,6 +93,8 @@ export interface VerifyLoopOptions {
   before?: ValidationResult
   /** Write the IFCVO_AutoFix pset into the file (default true). */
   audit?: boolean
+  /** The user's earlier pending edits: written into every export, never judged. */
+  baseDiffs?: readonly EditDiff[]
   /** Defaults to verifyLoopGate(size).mode; 'blocked' throws. */
   mode?: VerifyLoopMode
 }
@@ -168,8 +178,13 @@ export async function applyAndRevalidate(
   if (mode === 'blocked') throw new Error('This model is too large to fix and re-check on this device.')
   const lean = mode === 'lean'
   const d = { ...defaultDeps(options), ...deps }
-  // A copy of the original goes to the check; pass `before` to avoid it.
-  const beforeResult = options.before ?? await d.validateFn(new Uint8Array(modelBuffer), { transfer: false })
+  const base = options.baseDiffs ?? []
+  // "Before" is the file as the user has it: original + pending edits. With
+  // pending edits that means one export + check of them alone; without, a
+  // given result is reused (or the original is checked from a copy).
+  const beforeResult = base.length > 0
+    ? await d.validateFn((await d.exportFn(modelBuffer, [...base], undefined)).bytes, { transfer: true })
+    : options.before ?? await d.validateFn(new Uint8Array(modelBuffer), { transfer: false })
   const beforeIssues = beforeResult.issues
   const withAudit = options.audit !== false
   const appliedAt = d.now().toISOString()
@@ -184,10 +199,10 @@ export async function applyAndRevalidate(
       psetGuid: d.generateGuid(),
       relGuid: d.generateGuid(),
     } : undefined
-    const exported = await d.exportFn(modelBuffer, diffs, audit)
+    const exported = await d.exportFn(modelBuffer, [...base, ...diffs], audit)
     // Lean: the bytes move to the check (detached here) and are rewritten later.
     const result = await d.validateFn(exported.bytes, { transfer: lean })
-    return { exported, result, diffs, audit }
+    return { exported, result, diffs: [...base, ...diffs], audit }
   }
 
   const active = batches.filter((b) => b.diffs.length > 0)
@@ -216,25 +231,29 @@ export async function applyAndRevalidate(
   const review = lean ? suspects : new Set<string>()
 
   let afterResult = result
-  let patchedBuffer = exported.bytes
+  let patchedBuffer: Uint8Array | null = exported.bytes
+  let finalDiffs = lastDiffs
+  let finalAudit = lastAudit
   let skippedDiffs = exported.skippedDiffs
   if (rejected.size > 0) {
     const kept = active.filter((b) => !rejected.has(b.ruleId))
     if (kept.length === 0) {
-      patchedBuffer = new Uint8Array(modelBuffer)
+      finalDiffs = [...base]
+      finalAudit = undefined
       afterResult = beforeResult
-      skippedDiffs = 0
+      const plain = base.length > 0 ? await d.exportFn(modelBuffer, finalDiffs, undefined) : null
+      patchedBuffer = plain ? plain.bytes : new Uint8Array(modelBuffer)
+      skippedDiffs = plain?.skippedDiffs ?? 0
     } else {
-      ;({ exported, result } = await run(kept))
+      ;({ exported, result, diffs: finalDiffs, audit: finalAudit } = await run(kept))
       patchedBuffer = exported.bytes
       afterResult = result
       skippedDiffs = exported.skippedDiffs
     }
   } else if (lean) {
-    // The checked bytes were handed to the check worker: write them once more.
-    const again = await d.exportFn(modelBuffer, lastDiffs, lastAudit)
-    patchedBuffer = again.bytes
-    skippedDiffs = again.skippedDiffs
+    // The checked bytes went to the check worker. Not rewritten here: a phone
+    // keeps only the numbers and writes the file again on Download.
+    patchedBuffer = null
   }
 
   const final = compare(beforeIssues, afterResult.issues)
@@ -243,6 +262,8 @@ export async function applyAndRevalidate(
 
   return {
     patchedBuffer,
+    finalDiffs,
+    ...(finalAudit ? { finalAudit } : {}),
     before: snapshotOf(beforeIssues),
     after: snapshotOf(afterResult.issues),
     resolved: final.resolved.map(verifyIssueKey),

@@ -136,14 +136,14 @@ describe('applyAndRevalidate', () => {
     expect(r.introduced).toEqual([])
     // The second export ran without the rejected diffs.
     expect(exportSpy.mock.calls[1][1]).toEqual(good[0].diffs)
-    expect(new TextDecoder().decode(r.patchedBuffer)).toContain("'W11'")
+    expect(new TextDecoder().decode(r.patchedBuffer!)).toContain("'W11'")
   }, 60000)
 
   it('writes an IFCVO_AutoFix pset on the project that parses back', async () => {
     const before = await validate(new Uint8Array(BUFFER))
     const batches = await batchesFor(before)
     const r = await applyAndRevalidate(BUFFER, batches, { before, mode: 'full' }, DEPS)
-    const id = api.OpenModel(r.patchedBuffer)
+    const id = api.OpenModel(r.patchedBuffer!)
     try {
       const psets = api.GetLineIDsWithType(id, IFCPROPERTYSET)
       let audit: { Name: { value: string }; HasProperties: { value: number }[] } | null = null
@@ -200,12 +200,34 @@ describe('lean mode (phones)', () => {
       { ...DEPS, exportFn: exportSpy, validateFn: validateSpy })
     expect(validateSpy).toHaveBeenCalledTimes(1)
     expect(validateSpy.mock.calls[0][1]).toEqual({ transfer: true })
-    expect(exportSpy).toHaveBeenCalledTimes(2) // check + download bytes, same diffs
-    expect(exportSpy.mock.calls[1][1]).toEqual(exportSpy.mock.calls[0][1])
     expect(r.mode).toBe('lean')
     expect(r.rejected).toEqual([])
     expect(r.review).toEqual(['RULE_FAKE'])
     expect(r.perFixer.find((p) => p.ruleId === 'RULE_FAKE')?.status).toBe('review')
-    expect(r.patchedBuffer.byteLength).toBeGreaterThan(0)
+    expect(r.patchedBuffer).toBeNull()
+    expect(exportSpy).toHaveBeenCalledTimes(1)
+    expect(r.finalDiffs).toEqual([...good[0].diffs, ...bad.diffs])
+  }, 60000)
+})
+
+describe('pending edits', () => {
+  it('writes earlier pending edits into the fixed file and never judges them', async () => {
+    const before = await validate(new Uint8Array(BUFFER))
+    const good = planFixerBatches(before.issues, { generateGuid: guid }).filter((b) => b.ruleId === 'RULE_PSET_BOOLEAN_AS_TEXT')
+    // A pending edit that by itself adds an issue (empty name): kept, not blamed.
+    const pending: EditDiff[] = [
+      { type: 'RENAME', expressId: 10, field: 'Name', oldValue: 'W10', newValue: 'Kept edit' },
+      { type: 'RENAME', expressId: 11, field: 'Name', oldValue: 'W11', newValue: '' },
+    ]
+    const exportSpy = vi.fn(exportFn)
+    const r = await applyAndRevalidate(BUFFER, good, { before, baseDiffs: pending, mode: 'full' }, { ...DEPS, exportFn: exportSpy })
+    expect(r.rejected).toEqual([])
+    expect(r.perFixer[0]).toMatchObject({ ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', status: 'accepted', resolved: 1 })
+    expect(r.introduced).toEqual([])
+    const text = new TextDecoder().decode(r.patchedBuffer!)
+    expect(text).toContain("'Kept edit'")
+    expect(text).toContain('IFCBOOLEAN(.T.)')
+    expect(r.finalDiffs.slice(0, 2)).toEqual(pending)
+    for (const call of exportSpy.mock.calls) expect(call[1].slice(0, 2)).toEqual(pending)
   }, 60000)
 })
