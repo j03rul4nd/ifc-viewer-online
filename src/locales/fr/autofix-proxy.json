@@ -1,1 +1,29 @@
-{}
+{
+  "intro": "Proxies regroupés selon la classe la plus probable. Cochez les groupes à reclasser ; vous pouvez changer la classe.",
+  "empty": "Aucun proxy n'a de classe évidente d'après son nom, sa catégorie Revit ou sa forme.",
+  "col": {
+    "group": "Groupe",
+    "count": "Nb",
+    "class": "Classe",
+    "confidence": "Confiance",
+    "source": "Source"
+  },
+  "select": "Reclasser {{name}}",
+  "confidence": {
+    "high": "Élevée",
+    "medium": "Moyenne",
+    "low": "Faible"
+  },
+  "source": {
+    "name": "Nom",
+    "category": "Catégorie Revit",
+    "shape": "Forme"
+  },
+  "typed_one": "{{count}} proxy a un type et reste tel quel.",
+  "typed_other": "{{count}} proxies ont un type et restent tels quels.",
+  "unmatched_one": "{{count}} proxy sans suggestion.",
+  "unmatched_other": "{{count}} proxies sans suggestion.",
+  "truncated": "Sur cet appareil, seule une partie des proxies a été lue.",
+  "keeps": "Chaque élément garde son GlobalId, son confinement et ses propriétés.",
+  "warning": "Une nouvelle classe peut déclencher de nouveaux contrôles (par ex. type manquant). Si le score baisse, la modification est annulée."
+}

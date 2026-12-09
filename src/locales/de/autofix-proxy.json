@@ -1,1 +1,29 @@
-{}
+{
+  "intro": "Proxies nach ihrer wahrscheinlichsten Klasse gruppiert. Wählen Sie die Gruppen zum Umklassifizieren; die Klasse ist änderbar.",
+  "empty": "Kein Proxy hat anhand von Name, Revit-Kategorie oder Form eine eindeutige Klasse.",
+  "col": {
+    "group": "Gruppe",
+    "count": "Anz.",
+    "class": "Klasse",
+    "confidence": "Sicherheit",
+    "source": "Quelle"
+  },
+  "select": "{{name}} umklassifizieren",
+  "confidence": {
+    "high": "Hoch",
+    "medium": "Mittel",
+    "low": "Niedrig"
+  },
+  "source": {
+    "name": "Name",
+    "category": "Revit-Kategorie",
+    "shape": "Form"
+  },
+  "typed_one": "{{count}} Proxy hat einen Typ und bleibt unverändert.",
+  "typed_other": "{{count}} Proxies haben einen Typ und bleiben unverändert.",
+  "unmatched_one": "{{count}} Proxy ohne Vorschlag.",
+  "unmatched_other": "{{count}} Proxies ohne Vorschlag.",
+  "truncated": "Auf diesem Gerät wurde nur ein Teil der Proxies gelesen.",
+  "keeps": "Jedes Element behält GlobalId, Zuordnung und Eigenschaften.",
+  "warning": "Eine neue Klasse kann neue Prüfungen auslösen (z. B. fehlender Typ). Verschlechtert sich der Score, wird die Änderung zurückgenommen."
+}

@@ -1,1 +1,27 @@
-{}
+{
+  "intro": "按最可能的类别对代理构件分组。勾选要重新分类的组；类别可修改。",
+  "empty": "没有代理构件能从名称、Revit 类别或形状判断出明确的类别。",
+  "col": {
+    "group": "分组",
+    "count": "数量",
+    "class": "类别",
+    "confidence": "置信度",
+    "source": "依据"
+  },
+  "select": "重新分类 {{name}}",
+  "confidence": {
+    "high": "高",
+    "medium": "中",
+    "low": "低"
+  },
+  "source": {
+    "name": "名称",
+    "category": "Revit 类别",
+    "shape": "形状"
+  },
+  "typed_other": "{{count}} 个代理构件有类型，保持不变。",
+  "unmatched_other": "{{count}} 个代理构件没有建议。",
+  "truncated": "此设备上只读取了部分代理构件。",
+  "keeps": "每个构件保留其 GlobalId、空间包含关系和属性。",
+  "warning": "新类别可能触发新的检查（例如缺少类型）。如果得分变差，更改将被撤销。"
+}
