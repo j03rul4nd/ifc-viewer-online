@@ -1,6 +1,7 @@
 import type { EditorCommand, ValidationIssue } from '../../types'
 import { generateIfcGuid } from '../diffStore'
 import type { DiffCommand, FixContext, Fixer } from './types'
+import { PROXY_TARGET_LABEL } from './proxy'
 
 const guidFixer = (ruleId: string): Fixer => ({
   ruleId,
@@ -138,6 +139,11 @@ function describe(d: DiffCommand): string {
   if (d.type === 'SET_PROPERTY') return `Set "${d.propName}" in ${d.psetName} to ${d.newValue}`
   if (d.type === 'DELETE') return `Delete empty property set #${d.expressId}`
   if (d.type === 'RENAME') return `Rename ${d.field} of #${d.expressId}: "${d.oldValue}" → "${d.newValue}"`
+  if (d.type === 'RECLASSIFY') return `Reclassify #${d.expressId} as ${PROXY_TARGET_LABEL[d.toClass]}`
+  if (d.type === 'SET_PLACEMENT_LOCATION') return `Move placement #${d.axisPlacementId} to (${d.newCoords.join(', ')})`
+  if (d.type === 'SET_MAP_CONVERSION') return `${d.mode === 'create' ? 'Add' : 'Update'} map conversion (${d.crsName})`
+  if (d.type === 'SET_LENGTH_UNIT') return `Set length unit to ${d.prefix === 'MILLI' ? 'millimetre' : d.prefix === 'CENTI' ? 'centimetre' : 'metre'}`
+  if (d.type === 'ADD_QTO') return `Add ${d.qtoName} to #${d.expressId}`
   return `Fix #${d.expressId}`
 }
 

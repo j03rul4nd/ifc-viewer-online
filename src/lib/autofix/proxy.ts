@@ -112,7 +112,7 @@ export function suggestProxies(f: StepFile): ProxySuggestion[] {
 const E: StepValue = { k: 'enum', v: 'NOTDEFINED' }
 const N: StepValue = { k: 'null' }
 
-function tailFor(target: ProxyTarget, schema: StepFile['schema']): StepValue[] | null {
+export function tailFor(target: ProxyTarget, schema: StepFile['schema']): StepValue[] | null {
   const ifc4 = schema === 'IFC4' || schema === 'IFC4X3'
   if (!ifc4 && schema !== 'IFC2X3') return null
   switch (target) {

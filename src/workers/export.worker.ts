@@ -12,6 +12,7 @@ import { IfcAPI } from 'web-ifc'
 import { appendAuditPset, applyDiffs, findLossyLines, lineIdsOf, type AutoFixAudit } from './export-apply'
 import { stampIfcHeader, type IfcHeaderStamp } from '../lib/ifc-header'
 import type { EditDiff } from '../types'
+import { diffTargetId } from '../lib/edit-diff'
 
 // Force single-threaded WASM — nested workers (pthreads) fail inside a worker context
 ;((): void => {
@@ -70,7 +71,7 @@ self.onmessage = async (e: MessageEvent<ExportInMsg>): Promise<void> => {
       const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
 
       skippedDiffs = applyDiffs(api, modelId, diffs, (diff, err) => {
-        console.warn('[export.worker] Skipped diff', diff.type, '#' + diff.expressId, '—', String(err))
+        console.warn('[export.worker] Skipped diff', diff.type, '#' + diffTargetId(diff), '—', String(err))
       }, lossy)
       if (audit) appendAuditPset(api, modelId, audit)
 

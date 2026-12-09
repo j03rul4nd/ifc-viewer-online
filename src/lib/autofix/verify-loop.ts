@@ -153,11 +153,15 @@ export function snapshotOf(issues: readonly ValidationIssue[]): ScoreSnapshot {
 
 /** Every line a diff writes or points at. */
 export function touchedIds(d: EditDiff): number[] {
-  const ids = [d.expressId]
-  if (d.type === 'SET_PROPERTY') ids.push(d.propExpressId)
-  if (d.type === 'REPARENT') ids.push(d.newParentExpressId)
-  if (d.type === 'DELETE') ids.push(...d.relIds)
-  return ids
+  switch (d.type) {
+    case 'SET_PROPERTY':           return [d.expressId, d.propExpressId]
+    case 'REPARENT':               return [d.expressId, d.newParentExpressId]
+    case 'DELETE':                 return [d.expressId, ...d.relIds]
+    case 'SET_PLACEMENT_LOCATION': return [d.axisPlacementId]
+    case 'SET_MAP_CONVERSION':     return [d.contextId, d.siteId]
+    case 'SET_LENGTH_UNIT':        return d.oldUnitId === null ? [d.unitAssignmentId] : [d.unitAssignmentId, d.oldUnitId]
+    default:                       return [d.expressId]
+  }
 }
 
 /** Group the batch-safe auto fixes for these issues by fixer rule. */
