@@ -135,4 +135,16 @@ describe('RULE_EMPTY_PSET + DELETE', () => {
     expect(text).not.toMatch(/#30=/)
     expect(text).toMatch(/#40=IFCRELDEFINESBYPROPERTIES\([^;]*#31[^;]*;/)
   })
+
+  it('a pset a type object lists in HasPropertySets is report-only (no dangling ref)', () => {
+    const ON_TYPE = file('IFC4', [
+      "#30=IFCPROPERTYSET('2aaaaaaaaaaaaaaaaaaaaa',$,'Pset_Empty',$,());",
+      "#40=IFCRELDEFINESBYPROPERTIES('3aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#30);",
+      "#50=IFCWALLTYPE('4aaaaaaaaaaaaaaaaaaaaa',$,'WT',$,$,(#30),$,$,$,.STANDARD.);",
+    ])
+    const issues = withModel(ON_TYPE, (id) => ruleEmptyPset(api, id))
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ psetId: 30, autoFixable: false })
+    expect(planFixes(issues)).toEqual([])
+  })
 })

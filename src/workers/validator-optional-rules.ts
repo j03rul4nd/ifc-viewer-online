@@ -7,6 +7,7 @@ import {
   IFCPROPERTYSET,
   IFCPROPERTYSINGLEVALUE,
   IFCRELDEFINESBYPROPERTIES,
+  IFCTYPEOBJECT,
   type IfcAPI,
 } from 'web-ifc'
 import type { ValidationIssue } from '../types'
@@ -163,18 +164,39 @@ export function rulePsetBooleanAsText(api: IfcAPI, modelId: number, pathOf: Path
   return issues
 }
 
+/** Psets among `wanted` that some IfcTypeObject lists in HasPropertySets (raw arg 5). */
+function psetsOnTypes(api: IfcAPI, modelId: number, wanted: Set<number>): Set<number> {
+  const out = new Set<number>()
+  if (wanted.size === 0) return out
+  const ids = api.GetLineIDsWithType(modelId, IFCTYPEOBJECT, true)
+  for (let i = 0; i < ids.size(); i++) {
+    let has: AnyLine
+    try { has = api.GetRawLineData(modelId, ids.get(i))?.arguments?.[5] } catch { continue }
+    if (!Array.isArray(has)) continue
+    for (const r of has) { const id = refId(r); if (id !== null && wanted.has(id)) out.add(id) }
+  }
+  return out
+}
+
 /** IfcPropertySet with zero HasProperties. */
 export function ruleEmptyPset(api: IfcAPI, modelId: number, pathOf: PathOf = () => []): ValidationIssue[] {
   const uses = psetUses(api, modelId)
   const issues: ValidationIssue[] = []
   let skipped = 0
   const psetIds = api.GetLineIDsWithType(modelId, IFCPROPERTYSET)
+  const empty: [number, AnyLine][] = []
   for (let i = 0; i < psetIds.size(); i++) {
     const psetId = psetIds.get(i)
     let pset: AnyLine
     try { pset = api.GetLine(modelId, psetId, false) } catch { continue }
     const props = pset.HasProperties
     if (Array.isArray(props) && props.length > 0) continue
+    empty.push([psetId, pset])
+  }
+  // Types are scanned only when there is an empty pset: deleting one a type
+  // still lists would leave a dangling reference, so those are report-only.
+  const onTypes = psetsOnTypes(api, modelId, new Set(empty.map(([id]) => id)))
+  for (const [psetId, pset] of empty) {
     if (issues.length >= OPTIONAL_RULE_MAX_ISSUES) { skipped++; continue }
     const use = uses.get(psetId)
     const relIds = use?.rels ?? []
@@ -189,9 +211,8 @@ export function ruleEmptyPset(api: IfcAPI, modelId: number, pathOf: PathOf = () 
       elementName: psetName,
       message: `Property set "${psetName}" has no properties.`,
       path: use?.firstElem != null ? pathOf(use.firstElem) : [],
-      // Only psets reached through IfcRelDefinesByProperties: one with no rel
-      // may hang off a type's HasPropertySets, which the delete would dangle.
-      autoFixable: relIds.length > 0,
+      // Report-only when a type lists it, or no rel reaches it.
+      autoFixable: relIds.length > 0 && !onTypes.has(psetId),
       psetId,
       relIds,
       psetName,
