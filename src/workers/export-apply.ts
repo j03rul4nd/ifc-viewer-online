@@ -28,7 +28,10 @@
 //     "N edits could not be written" instead of vanishing. REPARENT rewrites
 //     relationship lines found while applying, which this does not cover.
 
-import { IFCOWNERHISTORY, IFCRELAGGREGATES, IFCRELCONTAINEDINSPATIALSTRUCTURE, type IfcAPI } from 'web-ifc'
+import {
+  IFCOWNERHISTORY, IFCPROJECT, IFCPROPERTYSET, IFCPROPERTYSINGLEVALUE, IFCRELAGGREGATES,
+  IFCRELCONTAINEDINSPATIALSTRUCTURE, IFCRELDEFINESBYPROPERTIES, type IfcAPI,
+} from 'web-ifc'
 import { degreesToCompoundAngle } from '../lib/geo/geo-math'
 import type { EditDiff } from '../types'
 
@@ -427,4 +430,75 @@ export function applyDiffs(
     }
   }
   return skipped
+}
+
+// ── Audit trail ───────────────────────────────────────────────────────────────
+
+/** What the verified-fix loop records in the file it wrote. */
+export interface AutoFixAudit {
+  /** ISO 8601 timestamp of the run. */
+  appliedAt: string
+  fixCount: number
+  rulesFixed: string[]
+  toolVersion: string
+  /** GlobalIds for the new IfcPropertySet and its IfcRelDefinesByProperties. */
+  psetGuid: string
+  relGuid: string
+}
+
+export const AUTOFIX_PSET_NAME = 'IFCVO_AutoFix'
+
+/**
+ * Create an IfcPropertySet "IFCVO_AutoFix" attached to the IfcProject, so the
+ * file itself says which fixes were applied, when, and by what. Only new lines
+ * are written; nothing existing is touched. Returns the pset's expressID, or
+ * null when the file has no IfcProject to hang it on.
+ */
+export function appendAuditPset(api: IfcAPI, modelId: number, audit: AutoFixAudit): number | null {
+  const projects = api.GetLineIDsWithType(modelId, IFCPROJECT)
+  if (projects.size() === 0) return null
+  const projectId = projects.get(0)
+  const project: AnyLine = api.GetLine(modelId, projectId)
+  let ownerHistory: AnyLine = project?.OwnerHistory?.value ? { type: 5, value: project.OwnerHistory.value } : null
+  if (!ownerHistory) {
+    const ids = api.GetLineIDsWithType(modelId, IFCOWNERHISTORY)
+    if (ids.size() > 0) ownerHistory = { type: 5, value: ids.get(0) }
+  }
+  // IFC2x3 makes OwnerHistory mandatory on IfcRoot: with none to reuse, a
+  // pset would be invalid, so the audit is skipped rather than written with $.
+  if (!ownerHistory && /^IFC2X3/i.test(api.GetModelSchema(modelId) ?? '')) return null
+
+  let next = api.GetMaxExpressID(modelId) + 1
+  const text = (value: string, name: string): AnyLine => ({ type: STRING_TAG, value: encodeStepText(value), name })
+  const props: Array<[string, AnyLine]> = [
+    ['AppliedAt', text(audit.appliedAt, 'IFCLABEL')],
+    ['FixCount', { type: 10, value: audit.fixCount, name: 'IFCINTEGER' }],
+    ['RulesFixed', text(audit.rulesFixed.join(','), 'IFCTEXT')],
+    ['ToolVersion', text(audit.toolVersion, 'IFCLABEL')],
+  ]
+  const propIds: number[] = []
+  for (const [name, value] of props) {
+    const id = next++
+    api.WriteLine(modelId, {
+      expressID: id, type: IFCPROPERTYSINGLEVALUE,
+      Name: { type: STRING_TAG, value: name }, Description: null, NominalValue: value, Unit: null,
+    } as AnyLine)
+    propIds.push(id)
+  }
+  const psetId = next++
+  api.WriteLine(modelId, {
+    expressID: psetId, type: IFCPROPERTYSET,
+    GlobalId: { type: STRING_TAG, value: audit.psetGuid }, OwnerHistory: ownerHistory,
+    Name: { type: STRING_TAG, value: AUTOFIX_PSET_NAME }, Description: null,
+    HasProperties: propIds.map((value) => ({ type: 5, value })),
+  } as AnyLine)
+  // Raw: the typed writer throws on IFC4's select-typed RelatingPropertyDefinition.
+  api.WriteRawLineData(modelId, {
+    ID: next++, type: IFCRELDEFINESBYPROPERTIES,
+    arguments: [
+      { type: STRING_TAG, value: audit.relGuid }, ownerHistory, null, null,
+      [{ type: 5, value: projectId }], { type: 5, value: psetId },
+    ],
+  } as AnyLine)
+  return psetId
 }

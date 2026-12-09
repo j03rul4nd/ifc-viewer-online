@@ -9,7 +9,7 @@
 //     { type: 'error', id: string, message: string }
 
 import { IfcAPI } from 'web-ifc'
-import { applyDiffs, findLossyLines, lineIdsOf } from './export-apply'
+import { appendAuditPset, applyDiffs, findLossyLines, lineIdsOf, type AutoFixAudit } from './export-apply'
 import { stampIfcHeader, type IfcHeaderStamp } from '../lib/ifc-header'
 import type { EditDiff } from '../types'
 
@@ -34,6 +34,8 @@ type ExportInMsg = {
    * which is the old behaviour, and a lie the moment a diff was applied.
    */
   stamp?:   IfcHeaderStamp | null
+  /** When set, an IFCVO_AutoFix pset recording the fixes is added to the IfcProject. */
+  audit?:   AutoFixAudit | null
 }
 
 type ExportOutMsg =
@@ -51,7 +53,7 @@ type ExportOutMsg =
 // ── Main message handler ──────────────────────────────────────────────────────
 
 self.onmessage = async (e: MessageEvent<ExportInMsg>): Promise<void> => {
-  const { id, buffer, diffs, wasmBase, stamp } = e.data
+  const { id, buffer, diffs, wasmBase, stamp, audit } = e.data
 
   try {
     const api = new IfcAPI()
@@ -61,19 +63,25 @@ self.onmessage = async (e: MessageEvent<ExportInMsg>): Promise<void> => {
     const bytes = new Uint8Array(buffer)
     const modelId = api.OpenModel(bytes)
 
-    // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
-    // their diffs are skipped and counted rather than written.
-    const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
+    let saved: Uint8Array, schema: string | null, skippedDiffs: number
+    try {
+      // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
+      // their diffs are skipped and counted rather than written.
+      const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
 
-    const skippedDiffs = applyDiffs(api, modelId, diffs, (diff, err) => {
-      console.warn('[export.worker] Skipped diff', diff.type, '#' + diff.expressId, '—', String(err))
-    }, lossy)
+      skippedDiffs = applyDiffs(api, modelId, diffs, (diff, err) => {
+        console.warn('[export.worker] Skipped diff', diff.type, '#' + diff.expressId, '—', String(err))
+      }, lossy)
+      if (audit) appendAuditPset(api, modelId, audit)
 
-    const saved = api.SaveModel(modelId)
-    const schema = (() => {
-      try { return api.GetModelSchema(modelId) || null } catch { return null }
-    })()
-    api.CloseModel(modelId)
+      saved = api.SaveModel(modelId)
+      schema = (() => {
+        try { return api.GetModelSchema(modelId) || null } catch { return null }
+      })()
+    } finally {
+      // Free the web-ifc model even when a step throws.
+      try { api.CloseModel(modelId) } catch { /* already gone */ }
+    }
 
     // Record that this physical file was written here, and when.
     //

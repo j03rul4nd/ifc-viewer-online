@@ -5,6 +5,7 @@
 
 import type { EditDiff, EditorCommand } from '../types'
 import { APP_VERSION } from './app-version'
+import type { AutoFixAudit } from '../workers/export-apply'
 import type { IFCItemData } from './viewer'
 import type { SelectedInfo } from '../types'
 import { useEditorStore } from '../stores/editorStore'
@@ -187,6 +188,8 @@ export interface IfcExportOptions {
   organization?: string[]
   /** FILE_NAME authorization, for deliverables that require one. */
   authorization?: string
+  /** Record the applied fixes in an IFCVO_AutoFix pset on the IfcProject. */
+  audit?: AutoFixAudit
 }
 
 export interface IfcExportResult {
@@ -267,7 +270,7 @@ export async function exportAsIfcDetailed(
     }
 
     worker.postMessage(
-      { type: 'export', id, buffer: bufferCopy, diffs, wasmBase, stamp },
+      { type: 'export', id, buffer: bufferCopy, diffs, wasmBase, stamp, audit: options.audit ?? null },
       [bufferCopy],
     )
   })
