@@ -33,8 +33,8 @@ describe('getTurnstileToken', () => {
   })
 })
 
-it("skips Turnstile on cross-origin isolated pages", async () => {
-  const { getTurnstileToken } = await import("./turnstile")
-  const token = await getTurnstileToken({ doc: {} as Document, win: { crossOriginIsolated: true } as never })
+it("skips Turnstile on cross-origin isolated pages without loading the script", async () => {
+  const token = await getTurnstileToken({ win: { crossOriginIsolated: true } as never })
   expect(token).toBeNull()
+  expect(document.head.querySelector(`script[src="${TURNSTILE_SCRIPT}"]`)).toBeNull()
 })
