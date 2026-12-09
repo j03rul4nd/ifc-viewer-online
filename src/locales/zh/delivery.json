@@ -371,5 +371,44 @@
     "label": "抢先体验：我们逐个开通首批项目。请留下您的工作邮箱。",
     "submit": "申请抢先体验",
     "thanks": "谢谢。我们会亲自联系您，为您开通项目。"
+  },
+  "gate": {
+    "heading": "质量关卡",
+    "outcome": {
+      "approved": "通过",
+      "approved_with_observations": "有意见通过",
+      "rejected": "驳回",
+      "pending_review": "需要人工审核",
+      "processing_error": "无法评估"
+    },
+    "policyLine": "策略 v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "IDS 规范通过",
+      "naming": "ISO 19650 文件名",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "未解决碰撞 ≤ {{max}}"
+    },
+    "state": {
+      "pass": "通过",
+      "fail": "未通过",
+      "waived": "已豁免",
+      "missing": "无证据"
+    },
+    "sev": {
+      "blocking": "阻断",
+      "observation": "意见",
+      "review": "需审核"
+    },
+    "waive": "豁免",
+    "waiveReason": "豁免理由",
+    "waiveSave": "保存",
+    "waiveRemove": "撤销豁免",
+    "waivedBy": "已豁免：{{reason}}",
+    "edit": "编辑关卡",
+    "editDone": "完成",
+    "minScore": "最低 Health Score",
+    "download": "关卡结果 (JSON)",
+    "disclaimer": "证明这些检查已在此文件上运行。并非合规认证。"
   }
 }

@@ -371,5 +371,44 @@
     "label": "เข้าใช้ก่อน: เราเปิดโปรเจกต์แรกๆ ทีละโปรเจกต์ ฝากอีเมลที่ทำงานของคุณไว้",
     "submit": "ขอเข้าใช้ก่อน",
     "thanks": "ขอบคุณ เราจะเขียนถึงคุณโดยตรงเพื่อตั้งค่าโปรเจกต์"
+  },
+  "gate": {
+    "heading": "ด่านคุณภาพ",
+    "outcome": {
+      "approved": "อนุมัติ",
+      "approved_with_observations": "อนุมัติพร้อมข้อสังเกต",
+      "rejected": "ปฏิเสธ",
+      "pending_review": "ต้องให้คนตรวจ",
+      "processing_error": "ประเมินไม่ได้"
+    },
+    "policyLine": "นโยบาย v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "ผ่านข้อกำหนด IDS",
+      "naming": "ชื่อไฟล์ ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "การชนที่ยังเปิด ≤ {{max}}"
+    },
+    "state": {
+      "pass": "ผ่าน",
+      "fail": "ไม่ผ่าน",
+      "waived": "ยกเว้น",
+      "missing": "ไม่มีหลักฐาน"
+    },
+    "sev": {
+      "blocking": "บล็อก",
+      "observation": "ข้อสังเกต",
+      "review": "ต้องตรวจ"
+    },
+    "waive": "ยกเว้น",
+    "waiveReason": "เหตุผลของการยกเว้น",
+    "waiveSave": "บันทึก",
+    "waiveRemove": "ยกเลิกการยกเว้น",
+    "waivedBy": "ยกเว้น: {{reason}}",
+    "edit": "แก้ไขด่าน",
+    "editDone": "เสร็จ",
+    "minScore": "Health Score ขั้นต่ำ",
+    "download": "ผลของด่าน (JSON)",
+    "disclaimer": "หลักฐานว่าการตรวจเหล่านี้ทำงานบนไฟล์นี้ ไม่ใช่การรับรองความสอดคล้อง"
   }
 }

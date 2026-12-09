@@ -371,5 +371,44 @@
     "label": "Acesso antecipado: configuramos os primeiros projetos um a um. Deixe o seu email profissional.",
     "submit": "Pedir acesso antecipado",
     "thanks": "Obrigado. Vamos escrever-lhe pessoalmente para preparar o seu projeto."
+  },
+  "gate": {
+    "heading": "Controlo de qualidade",
+    "outcome": {
+      "approved": "Aprovado",
+      "approved_with_observations": "Aprovado com observações",
+      "rejected": "Rejeitado",
+      "pending_review": "Requer revisão humana",
+      "processing_error": "Não foi possível avaliar"
+    },
+    "policyLine": "Política v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "Especificações IDS cumpridas",
+      "naming": "Nome de ficheiro ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Colisões abertas ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Cumpre",
+      "fail": "Não cumpre",
+      "waived": "Isento",
+      "missing": "Sem evidência"
+    },
+    "sev": {
+      "blocking": "Bloqueia",
+      "observation": "Observação",
+      "review": "Requer revisão"
+    },
+    "waive": "Isentar",
+    "waiveReason": "Motivo da isenção",
+    "waiveSave": "Guardar",
+    "waiveRemove": "Remover isenção",
+    "waivedBy": "Isento: {{reason}}",
+    "edit": "Editar controlo",
+    "editDone": "Concluído",
+    "minScore": "Health Score mínimo",
+    "download": "Resultado do controlo (JSON)",
+    "disclaimer": "Evidência de que estas verificações foram executadas neste ficheiro. Não é uma certificação de conformidade."
   }
 }

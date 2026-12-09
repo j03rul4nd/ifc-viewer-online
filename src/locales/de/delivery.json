@@ -371,5 +371,44 @@
     "label": "Früher Zugang: Wir richten die ersten Projekte einzeln ein. Hinterlassen Sie Ihre geschäftliche E-Mail.",
     "submit": "Frühen Zugang anfragen",
     "thanks": "Danke. Wir schreiben Ihnen persönlich, um Ihr Projekt einzurichten."
+  },
+  "gate": {
+    "heading": "Qualitätstor",
+    "outcome": {
+      "approved": "Freigegeben",
+      "approved_with_observations": "Freigegeben mit Anmerkungen",
+      "rejected": "Abgelehnt",
+      "pending_review": "Manuelle Prüfung nötig",
+      "processing_error": "Auswertung nicht möglich"
+    },
+    "policyLine": "Richtlinie v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "IDS-Spezifikationen erfüllt",
+      "naming": "ISO-19650-Dateiname",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Offene Kollisionen ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Erfüllt",
+      "fail": "Nicht erfüllt",
+      "waived": "Ausgenommen",
+      "missing": "Kein Nachweis"
+    },
+    "sev": {
+      "blocking": "Blockiert",
+      "observation": "Anmerkung",
+      "review": "Prüfung nötig"
+    },
+    "waive": "Ausnehmen",
+    "waiveReason": "Begründung der Ausnahme",
+    "waiveSave": "Speichern",
+    "waiveRemove": "Ausnahme entfernen",
+    "waivedBy": "Ausgenommen: {{reason}}",
+    "edit": "Tor bearbeiten",
+    "editDone": "Fertig",
+    "minScore": "Mindest-Health-Score",
+    "download": "Tor-Ergebnis (JSON)",
+    "disclaimer": "Nachweis, dass diese Prüfungen an dieser Datei liefen. Keine Konformitätszertifizierung."
   }
 }

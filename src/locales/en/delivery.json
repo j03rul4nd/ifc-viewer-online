@@ -371,5 +371,44 @@
     "label": "Early access: we set up the first projects one by one. Leave your work email.",
     "submit": "Request early access",
     "thanks": "Thanks. We will write to you personally to set up your project."
+  },
+  "gate": {
+    "heading": "Quality gate",
+    "outcome": {
+      "approved": "Approved",
+      "approved_with_observations": "Approved with observations",
+      "rejected": "Rejected",
+      "pending_review": "Needs human review",
+      "processing_error": "Could not evaluate"
+    },
+    "policyLine": "Policy v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "IDS specifications pass",
+      "naming": "ISO 19650 file name",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Open clashes ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Pass",
+      "fail": "Fail",
+      "waived": "Waived",
+      "missing": "No evidence"
+    },
+    "sev": {
+      "blocking": "Blocks",
+      "observation": "Observation",
+      "review": "Needs review"
+    },
+    "waive": "Waive",
+    "waiveReason": "Reason for the exception",
+    "waiveSave": "Save",
+    "waiveRemove": "Remove waiver",
+    "waivedBy": "Waived: {{reason}}",
+    "edit": "Edit gate",
+    "editDone": "Done",
+    "minScore": "Minimum Health Score",
+    "download": "Gate result (JSON)",
+    "disclaimer": "Evidence that these checks ran on this file. Not a certification of compliance."
   }
 }

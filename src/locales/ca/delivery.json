@@ -371,5 +371,44 @@
     "label": "Accés anticipat: donem d’alta els primers projectes un per un. Deixa’ns el teu correu de feina.",
     "submit": "Demanar accés anticipat",
     "thanks": "Gràcies. T’escriurem personalment per preparar el teu projecte."
+  },
+  "gate": {
+    "heading": "Porta de qualitat",
+    "outcome": {
+      "approved": "Aprovat",
+      "approved_with_observations": "Aprovat amb observacions",
+      "rejected": "Rebutjat",
+      "pending_review": "Cal revisió humana",
+      "processing_error": "No s'ha pogut avaluar"
+    },
+    "policyLine": "Política v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "Les especificacions IDS es compleixen",
+      "naming": "Nom de fitxer ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Col·lisions obertes ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Compleix",
+      "fail": "No compleix",
+      "waived": "Exceptuat",
+      "missing": "Sense evidència"
+    },
+    "sev": {
+      "blocking": "Bloqueja",
+      "observation": "Observació",
+      "review": "Cal revisió"
+    },
+    "waive": "Exceptuar",
+    "waiveReason": "Motiu de l'excepció",
+    "waiveSave": "Desa",
+    "waiveRemove": "Treu l'excepció",
+    "waivedBy": "Exceptuat: {{reason}}",
+    "edit": "Edita la porta",
+    "editDone": "Fet",
+    "minScore": "Health Score mínim",
+    "download": "Resultat de la porta (JSON)",
+    "disclaimer": "Evidència que aquestes comprovacions s'han executat sobre aquest fitxer. No és una certificació de compliment."
   }
 }

@@ -371,5 +371,44 @@
     "label": "早期アクセス：最初のプロジェクトは一件ずつ設定しています。仕事用のメールアドレスをご記入ください。",
     "submit": "早期アクセスを申し込む",
     "thanks": "ありがとうございます。プロジェクトの設定について個別にご連絡します。"
+  },
+  "gate": {
+    "heading": "品質ゲート",
+    "outcome": {
+      "approved": "承認",
+      "approved_with_observations": "指摘付きで承認",
+      "rejected": "却下",
+      "pending_review": "人による確認が必要",
+      "processing_error": "評価できません"
+    },
+    "policyLine": "ポリシー v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "IDS 仕様に適合",
+      "naming": "ISO 19650 ファイル名",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "未解決の干渉 ≤ {{max}}"
+    },
+    "state": {
+      "pass": "適合",
+      "fail": "不適合",
+      "waived": "免除",
+      "missing": "根拠なし"
+    },
+    "sev": {
+      "blocking": "ブロック",
+      "observation": "指摘",
+      "review": "要確認"
+    },
+    "waive": "免除する",
+    "waiveReason": "免除の理由",
+    "waiveSave": "保存",
+    "waiveRemove": "免除を取り消す",
+    "waivedBy": "免除: {{reason}}",
+    "edit": "ゲートを編集",
+    "editDone": "完了",
+    "minScore": "最低 Health Score",
+    "download": "ゲート結果 (JSON)",
+    "disclaimer": "このファイルでこれらのチェックが実行された証拠です。適合性の認証ではありません。"
   }
 }

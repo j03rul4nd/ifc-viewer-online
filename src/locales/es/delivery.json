@@ -371,5 +371,44 @@
     "label": "Acceso anticipado: damos de alta los primeros proyectos uno a uno. Déjanos tu email de trabajo.",
     "submit": "Pedir acceso anticipado",
     "thanks": "Gracias. Te escribiremos personalmente para preparar tu proyecto."
+  },
+  "gate": {
+    "heading": "Puerta de calidad",
+    "outcome": {
+      "approved": "Aprobado",
+      "approved_with_observations": "Aprobado con observaciones",
+      "rejected": "Rechazado",
+      "pending_review": "Requiere revisión humana",
+      "processing_error": "No se pudo evaluar"
+    },
+    "policyLine": "Política v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "Las especificaciones IDS se cumplen",
+      "naming": "Nombre de archivo ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Colisiones abiertas ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Cumple",
+      "fail": "No cumple",
+      "waived": "Exceptuado",
+      "missing": "Sin evidencia"
+    },
+    "sev": {
+      "blocking": "Bloquea",
+      "observation": "Observación",
+      "review": "Requiere revisión"
+    },
+    "waive": "Exceptuar",
+    "waiveReason": "Motivo de la excepción",
+    "waiveSave": "Guardar",
+    "waiveRemove": "Quitar excepción",
+    "waivedBy": "Exceptuado: {{reason}}",
+    "edit": "Editar puerta",
+    "editDone": "Hecho",
+    "minScore": "Health Score mínimo",
+    "download": "Resultado de la puerta (JSON)",
+    "disclaimer": "Evidencia de que estas comprobaciones se ejecutaron sobre este archivo. No es una certificación de cumplimiento."
   }
 }

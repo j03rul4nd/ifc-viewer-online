@@ -371,5 +371,44 @@
     "label": "Accès anticipé : nous ouvrons les premiers projets un par un. Laissez votre e-mail professionnel.",
     "submit": "Demander l’accès anticipé",
     "thanks": "Merci. Nous vous écrirons personnellement pour préparer votre projet."
+  },
+  "gate": {
+    "heading": "Contrôle qualité",
+    "outcome": {
+      "approved": "Approuvé",
+      "approved_with_observations": "Approuvé avec observations",
+      "rejected": "Rejeté",
+      "pending_review": "Revue humaine requise",
+      "processing_error": "Évaluation impossible"
+    },
+    "policyLine": "Politique v{{version}} · {{fp}}",
+    "check": {
+      "min_score": "Health Score ≥ {{min}}",
+      "ids_pass": "Spécifications IDS respectées",
+      "naming": "Nom de fichier ISO 19650",
+      "rule_max": "{{rule}} ≤ {{max}}",
+      "clash_max": "Conflits ouverts ≤ {{max}}"
+    },
+    "state": {
+      "pass": "Conforme",
+      "fail": "Non conforme",
+      "waived": "Dérogé",
+      "missing": "Aucune preuve"
+    },
+    "sev": {
+      "blocking": "Bloquant",
+      "observation": "Observation",
+      "review": "Revue requise"
+    },
+    "waive": "Déroger",
+    "waiveReason": "Motif de la dérogation",
+    "waiveSave": "Enregistrer",
+    "waiveRemove": "Retirer la dérogation",
+    "waivedBy": "Dérogé : {{reason}}",
+    "edit": "Modifier le contrôle",
+    "editDone": "Terminé",
+    "minScore": "Health Score minimal",
+    "download": "Résultat du contrôle (JSON)",
+    "disclaimer": "Preuve que ces vérifications ont été exécutées sur ce fichier. Pas une certification de conformité."
   }
 }
