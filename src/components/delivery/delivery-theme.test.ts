@@ -22,7 +22,8 @@ describe('delivery shell theme', () => {
     expect(runShell('/delivery/', { 'lp-theme': 'dark' }, true)).toBe('dark')
     expect(runShell('/delivery', { 'lp-theme': 'light' }, false)).toBe('light')
   })
-  it('leaves the app default elsewhere', () => {
-    expect(runShell('/', {}, true)).toBe('dark')
+  it('uses the same site theme everywhere (#784)', () => {
+    expect(runShell('/', {}, true)).toBe('light')
+    expect(runShell('/', { 'ifc-theme': 'dark' }, true)).toBe('dark')
   })
 })

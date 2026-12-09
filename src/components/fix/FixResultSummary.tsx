@@ -161,10 +161,10 @@ function DoneCard({ state, box, onDismiss }: {
         })()}</span>
         <span className="text-[var(--ok)]">{t('verifiedFix.resolved', { count: result.resolved.length })}</span>
         {result.rejected.length > 0 && (
-          <span className="text-[var(--warn,#E9A23B)]">{t('verifiedFix.rejected', { count: result.rejected.length })}</span>
+          <span className="text-[var(--warn)]">{t('verifiedFix.rejected', { count: result.rejected.length })}</span>
         )}
         {result.review.length > 0 && (
-          <span className="text-[var(--warn,#E9A23B)]">{t('verifiedFix.review', { count: result.review.length })}</span>
+          <span className="text-[var(--warn)]">{t('verifiedFix.review', { count: result.review.length })}</span>
         )}
       </div>
       <div className="flex items-center gap-2 mt-1.5">

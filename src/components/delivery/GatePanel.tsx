@@ -37,6 +37,28 @@ function readLogo(file: File): Promise<string | null> {
   })
 }
 
+const GATE_EVENT = 'ifc-gate-outcome'
+
+/** Gate outcome for the Result column: same policy and waivers as the panel, kept in step when the panel re-evaluates. */
+export function GateBadge({ report, pkgId }: { report: SubmissionReport; pkgId: string }) {
+  const { t: tt } = useTranslation('delivery' as never)
+  const t = tt as unknown as (k: string) => string
+  const [outcome, setOutcome] = useState<GateOutcome | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    evaluateGate(loadPolicy(pkgId, undefined, report.score?.min), { report }, loadWaivers(pkgId, report.file.sha256))
+      .then((r) => { if (!cancelled) setOutcome(r.outcome) })
+    const on = (e: Event): void => {
+      const d = (e as CustomEvent<{ pkgId: string; sha256: string; outcome: GateOutcome }>).detail
+      if (d.pkgId === pkgId && d.sha256 === report.file.sha256) setOutcome(d.outcome)
+    }
+    window.addEventListener(GATE_EVENT, on)
+    return () => { cancelled = true; window.removeEventListener(GATE_EVENT, on) }
+  }, [pkgId, report])
+  if (!outcome) return null
+  return <span data-testid="gate-badge" className={`rounded-full border px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap ${OUTCOME_TONE[outcome]}`} title={t('gate.heading')}>{t(`gate.outcome.${outcome}`)}</span>
+}
+
 export default function GatePanel({ report, pkgId, lang }: { report: SubmissionReport; pkgId: string; lang: string }) {
   const { t: tt } = useTranslation('delivery' as never)
   const t = tt as unknown as (k: string, o?: Record<string, unknown>) => string
@@ -60,6 +82,7 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
       if (cancelled) return
       setResult(r)
       setHistory(recordGate(pkgId, model, r))
+      window.dispatchEvent(new CustomEvent(GATE_EVENT, { detail: { pkgId, sha256: report.file.sha256, outcome: r.outcome } }))
     })
     return () => { cancelled = true }
   }, [policy, report, waivers, pkgId, model])

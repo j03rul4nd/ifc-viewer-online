@@ -53,7 +53,7 @@ export default function ProbableCauseCard({ modelId, issues }: Props) {
     <div
       role="note"
       data-testid="probable-cause-card"
-      className="mx-3 mb-2 rounded-md border border-[var(--border,#333)] px-3 py-2 text-xs"
+      className="mx-3 mb-2 rounded-md border border-[var(--border)] px-3 py-2 text-xs"
     >
       <div className="flex items-baseline justify-between gap-2">
         <strong className="text-[13px]">{t('probableCause.title')}</strong>

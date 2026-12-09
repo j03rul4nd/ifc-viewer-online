@@ -94,7 +94,7 @@ export default function VersionBanner({ surface, enabled, onOpenCompare }: {
       className="pointer-events-auto fixed left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+76px)] sm:bottom-6 z-40 w-[min(560px,calc(100vw-24px))] flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-lg text-[12.5px] text-[var(--text)]"
     >
       <span className="flex-1 min-w-[200px]">{t('banner.text', { project: match.project })}</span>
-      <button type="button" onClick={accept} className="h-8 px-3 rounded-lg bg-[var(--accent)] text-white text-[12px] font-medium">
+      <button type="button" onClick={accept} className="h-8 px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-[12px] font-medium">
         {t('banner.accept')}
       </button>
       <button type="button" onClick={dismiss} aria-label={t('banner.dismiss')} title={t('banner.dismiss')} className="h-8 w-8 rounded-lg text-[var(--text-faint)] hover:text-[var(--text)]">✕</button>
