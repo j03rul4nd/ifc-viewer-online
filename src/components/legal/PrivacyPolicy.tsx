@@ -320,7 +320,7 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
         </li>
         <li>
           <strong>Cloudflare</strong> — delivering the demo model files, running the shared-report function, the anonymous Health
-          Score benchmark, and basic abuse protection (rate limiting by IP). Cloudflare processes request metadata (including IP
+          Score benchmark, and basic abuse protection (rate limiting by IP, and Cloudflare Turnstile, a bot check that runs only when you submit an email or contact form). Cloudflare processes request metadata (including IP
           addresses) as part of its infrastructure; see{' '}
           <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer"
              className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>

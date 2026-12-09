@@ -25,6 +25,7 @@
  */
 
 import { BENCH_SAMPLE, gateWrite, nextBenchWrite, originBlocked, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
+import { TURNSTILE_ROUTES, verifyTurnstile, tokenFromRequest } from '../src/lib/spend/turnstile.ts'
 import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash, sendPreviewMail } from '../src/lib/leads/lead-mail.ts'
 
 const ALLOWED_ORIGINS = [
@@ -1596,6 +1597,12 @@ export default {
       // /unsubscribe is deliberately not listed — opting out must always work.
       if (originBlocked(url.pathname, request.method, request.headers.get('Origin'))) {
         return jsonResponse({ ok: false, error: 'Forbidden origin' }, 403)
+      }
+
+      // ── Bot check (Turnstile) on email/lead forms, before any KV or mail ────
+      if (request.method === 'POST' && TURNSTILE_ROUTES.includes(url.pathname)) {
+        const human = await verifyTurnstile(env.TURNSTILE_SECRET, await tokenFromRequest(request), request.headers.get('CF-Connecting-IP'))
+        if (!human) return jsonResponse({ ok: false, error: 'bot_check' }, 403, cors)
       }
 
       // ── Spend guard: kill switch + global daily write cap (fails closed) ────
