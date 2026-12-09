@@ -862,7 +862,9 @@ async function ruleDuplicateGuid(
   const issues: ValidationIssue[] = []
   const seen = new Map<string, number>() // guid → first expressId
 
-  const allTypes = [...ELEMENT_TYPES, ...Array.from(SPATIAL_TYPES)]
+  // CONTAINMENT_ELEMENT_TYPES is a superset of ELEMENT_TYPES (MEP terminals,
+  // fittings, proxies, infra): a copied IfcFlowTerminal must be caught too.
+  const allTypes = [...CONTAINMENT_ELEMENT_TYPES, ...Array.from(SPATIAL_TYPES)]
   for (const typeId of allTypes) {
     const ids = api.GetLineIDsWithType(modelId, typeId)
     for (let i = 0; i < ids.size(); i++) {

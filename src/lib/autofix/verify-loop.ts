@@ -115,6 +115,20 @@ export function verifyIssueKey(i: Pick<ValidationIssue, 'ruleId' | 'expressId' |
   return `${i.ruleId}::e${i.expressId}::${i.propertyId ?? i.psetId ?? ''}`
 }
 
+/**
+ * The displayed issues minus those the verified loop measured as resolved
+ * (`resolvedKeys` from VerifyLoopResult.resolved) on `modelId`, so the list
+ * matches the "after" score without re-running validation.
+ */
+export function withoutVerifiedResolved<T extends ValidationIssue>(
+  issues: T[],
+  fixed: { modelId: string; resolvedKeys: readonly string[] } | null,
+): T[] {
+  if (!fixed || fixed.resolvedKeys.length === 0) return issues
+  const keys = new Set(fixed.resolvedKeys)
+  return issues.filter((i) => !((i.modelId === undefined || i.modelId === fixed.modelId) && keys.has(verifyIssueKey(i))))
+}
+
 export function snapshotOf(issues: readonly ValidationIssue[]): ScoreSnapshot {
   const issueCountsByRule: Record<string, number> = {}
   for (const i of issues) issueCountsByRule[i.ruleId] = (issueCountsByRule[i.ruleId] ?? 0) + 1
