@@ -409,6 +409,25 @@
     "editDone": "Fatto",
     "minScore": "Health Score minimo",
     "download": "Risultato del controllo (JSON)",
-    "disclaimer": "Prova che questi controlli sono stati eseguiti su questo file. Non è una certificazione di conformità."
+    "disclaimer": "Prova che questi controlli sono stati eseguiti su questo file. Non è una certificazione di conformità.",
+    "brand": "Marchio",
+    "brandOrg": "Nome dell'organizzazione",
+    "brandLogo": "Logo",
+    "brandLogoTooBig": "Usa un PNG, JPEG o WebP sotto i 200 KB.",
+    "brandRemove": "Rimuovi logo",
+    "exportHtml": "Report",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "File",
+      "sha": "SHA-256",
+      "policy": "Policy",
+      "evaluated": "Valutato",
+      "check": "Controllo",
+      "result": "Risultato",
+      "measured": "Misurato / richiesto",
+      "severity": "Gravità",
+      "fingerprint": "Impronta del risultato"
+    }
   }
 }

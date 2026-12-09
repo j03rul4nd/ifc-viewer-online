@@ -409,6 +409,25 @@
     "editDone": "完了",
     "minScore": "最低 Health Score",
     "download": "ゲート結果 (JSON)",
-    "disclaimer": "このファイルでこれらのチェックが実行された証拠です。適合性の認証ではありません。"
+    "disclaimer": "このファイルでこれらのチェックが実行された証拠です。適合性の認証ではありません。",
+    "brand": "ブランド",
+    "brandOrg": "組織名",
+    "brandLogo": "ロゴ",
+    "brandLogoTooBig": "200 KB 未満の PNG、JPEG、WebP を使用してください。",
+    "brandRemove": "ロゴを削除",
+    "exportHtml": "レポート",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "ファイル",
+      "sha": "SHA-256",
+      "policy": "ポリシー",
+      "evaluated": "評価日時",
+      "check": "チェック",
+      "result": "結果",
+      "measured": "測定値 / 要求値",
+      "severity": "重要度",
+      "fingerprint": "結果のフィンガープリント"
+    }
   }
 }

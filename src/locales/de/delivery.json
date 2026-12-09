@@ -409,6 +409,25 @@
     "editDone": "Fertig",
     "minScore": "Mindest-Health-Score",
     "download": "Tor-Ergebnis (JSON)",
-    "disclaimer": "Nachweis, dass diese Prüfungen an dieser Datei liefen. Keine Konformitätszertifizierung."
+    "disclaimer": "Nachweis, dass diese Prüfungen an dieser Datei liefen. Keine Konformitätszertifizierung.",
+    "brand": "Branding",
+    "brandOrg": "Name der Organisation",
+    "brandLogo": "Logo",
+    "brandLogoTooBig": "PNG, JPEG oder WebP unter 200 KB verwenden.",
+    "brandRemove": "Logo entfernen",
+    "exportHtml": "Bericht",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "Datei",
+      "sha": "SHA-256",
+      "policy": "Richtlinie",
+      "evaluated": "Ausgewertet",
+      "check": "Prüfung",
+      "result": "Ergebnis",
+      "measured": "Gemessen / gefordert",
+      "severity": "Schweregrad",
+      "fingerprint": "Fingerabdruck des Ergebnisses"
+    }
   }
 }

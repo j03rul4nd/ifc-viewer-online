@@ -34,4 +34,4 @@ certification of compliance**.
 
 ## Next (see PRODUCT_STRATEGY §6)
 
-QG-2 done (panel in /delivery/ submission details). Next: QG-3 report/BCF, QG-4 history, QG-5 clash feed.
+QG-2 and QG-3 done (panel, branded HTML/PDF report, BCF of failing checks). Next: QG-4 history, QG-5 clash feed.

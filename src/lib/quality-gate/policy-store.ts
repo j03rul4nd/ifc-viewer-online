@@ -6,6 +6,7 @@
 
 import { defaultPolicy, validatePolicy, GATE_POLICY_KIND, type GatePolicy, type GateWaiver } from './gate'
 import { canonicalJson } from '../certify/canonical'
+import { isSafeLogo, type GateBrand } from './report'
 
 export interface KvStore { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
@@ -60,4 +61,25 @@ export function setWaiver(policyId: string, sha: string, w: GateWaiver, s?: KvSt
     else kv?.removeItem(waiverKey(policyId, sha))
   } catch { /* private mode */ }
   return next
+}
+
+const BRAND_KEY = 'ifc-gate-brand'
+
+/** Organisation name and logo printed on gate reports (this browser only). */
+export function loadBrand(s?: KvStore): GateBrand {
+  try {
+    const v = JSON.parse(store(s)?.getItem(BRAND_KEY) ?? '{}') as GateBrand
+    return { ...(typeof v.org === 'string' ? { org: v.org.slice(0, 120) } : {}), ...(isSafeLogo(v.logo) ? { logo: v.logo } : {}) }
+  } catch { return {} }
+}
+
+/** Stores the brand; an unsafe logo is dropped. Returns what was stored. */
+export function saveBrand(b: GateBrand, s?: KvStore): GateBrand {
+  const clean: GateBrand = { ...(b.org?.trim() ? { org: b.org.trim().slice(0, 120) } : {}), ...(isSafeLogo(b.logo) ? { logo: b.logo } : {}) }
+  try {
+    const kv = store(s)
+    if (clean.org || clean.logo) kv?.setItem(BRAND_KEY, JSON.stringify(clean))
+    else kv?.removeItem(BRAND_KEY)
+  } catch { /* private mode or quota */ }
+  return clean
 }

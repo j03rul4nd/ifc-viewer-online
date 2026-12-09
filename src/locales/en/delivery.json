@@ -409,6 +409,25 @@
     "editDone": "Done",
     "minScore": "Minimum Health Score",
     "download": "Gate result (JSON)",
-    "disclaimer": "Evidence that these checks ran on this file. Not a certification of compliance."
+    "disclaimer": "Evidence that these checks ran on this file. Not a certification of compliance.",
+    "brand": "Branding",
+    "brandOrg": "Organisation name",
+    "brandLogo": "Logo",
+    "brandLogoTooBig": "Use a PNG, JPEG or WebP under 200 KB.",
+    "brandRemove": "Remove logo",
+    "exportHtml": "Report",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "File",
+      "sha": "SHA-256",
+      "policy": "Policy",
+      "evaluated": "Evaluated",
+      "check": "Check",
+      "result": "Result",
+      "measured": "Measured / required",
+      "severity": "Severity",
+      "fingerprint": "Result fingerprint"
+    }
   }
 }

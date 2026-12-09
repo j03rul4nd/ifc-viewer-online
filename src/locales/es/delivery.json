@@ -409,6 +409,25 @@
     "editDone": "Hecho",
     "minScore": "Health Score mínimo",
     "download": "Resultado de la puerta (JSON)",
-    "disclaimer": "Evidencia de que estas comprobaciones se ejecutaron sobre este archivo. No es una certificación de cumplimiento."
+    "disclaimer": "Evidencia de que estas comprobaciones se ejecutaron sobre este archivo. No es una certificación de cumplimiento.",
+    "brand": "Marca",
+    "brandOrg": "Nombre de la organización",
+    "brandLogo": "Logotipo",
+    "brandLogoTooBig": "Usa un PNG, JPEG o WebP de menos de 200 KB.",
+    "brandRemove": "Quitar logotipo",
+    "exportHtml": "Informe",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "Archivo",
+      "sha": "SHA-256",
+      "policy": "Política",
+      "evaluated": "Evaluado",
+      "check": "Comprobación",
+      "result": "Resultado",
+      "measured": "Medido / exigido",
+      "severity": "Gravedad",
+      "fingerprint": "Huella del resultado"
+    }
   }
 }

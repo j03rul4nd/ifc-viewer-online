@@ -409,6 +409,25 @@
     "editDone": "完成",
     "minScore": "最低 Health Score",
     "download": "关卡结果 (JSON)",
-    "disclaimer": "证明这些检查已在此文件上运行。并非合规认证。"
+    "disclaimer": "证明这些检查已在此文件上运行。并非合规认证。",
+    "brand": "品牌",
+    "brandOrg": "组织名称",
+    "brandLogo": "徽标",
+    "brandLogoTooBig": "请使用小于 200 KB 的 PNG、JPEG 或 WebP。",
+    "brandRemove": "移除徽标",
+    "exportHtml": "报告",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "文件",
+      "sha": "SHA-256",
+      "policy": "策略",
+      "evaluated": "评估时间",
+      "check": "检查",
+      "result": "结果",
+      "measured": "实测 / 要求",
+      "severity": "严重程度",
+      "fingerprint": "结果指纹"
+    }
   }
 }

@@ -409,6 +409,25 @@
     "editDone": "Fet",
     "minScore": "Health Score mínim",
     "download": "Resultat de la porta (JSON)",
-    "disclaimer": "Evidència que aquestes comprovacions s'han executat sobre aquest fitxer. No és una certificació de compliment."
+    "disclaimer": "Evidència que aquestes comprovacions s'han executat sobre aquest fitxer. No és una certificació de compliment.",
+    "brand": "Marca",
+    "brandOrg": "Nom de l'organització",
+    "brandLogo": "Logotip",
+    "brandLogoTooBig": "Fes servir un PNG, JPEG o WebP de menys de 200 KB.",
+    "brandRemove": "Treu el logotip",
+    "exportHtml": "Informe",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "Fitxer",
+      "sha": "SHA-256",
+      "policy": "Política",
+      "evaluated": "Avaluat",
+      "check": "Comprovació",
+      "result": "Resultat",
+      "measured": "Mesurat / exigit",
+      "severity": "Gravetat",
+      "fingerprint": "Empremta del resultat"
+    }
   }
 }

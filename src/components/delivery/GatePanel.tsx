@@ -7,7 +7,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { evaluateGate, type GateCheck, type GateOutcome, type GatePolicy, type GateResult, type GateSeverity } from '../../lib/quality-gate/gate'
-import { loadPolicy, loadWaivers, savePolicy, setWaiver } from '../../lib/quality-gate/policy-store'
+import { loadBrand, loadPolicy, loadWaivers, saveBrand, savePolicy, setWaiver } from '../../lib/quality-gate/policy-store'
+import { buildGateReportHtml, gateBcfTopics, type GateBrand, type GateReportStrings } from '../../lib/quality-gate/report'
+import { downloadBcfBlob } from '../../lib/bcf'
+import { downloadText, printHtml, stemOf } from './download'
 import type { SubmissionReport } from '../../lib/delivery/submission'
 import { getRuleLabel } from '../../types'
 
@@ -21,11 +24,16 @@ const OUTCOME_TONE: Record<GateOutcome, string> = {
 const SEVERITIES: GateSeverity[] = ['blocking', 'observation', 'review']
 const btn = 'h-7 px-2.5 rounded-md border border-[var(--border)] text-[12px] hover:bg-[var(--bg-hover)]'
 
-function download(text: string, name: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-  const a = document.createElement('a')
-  a.href = url; a.download = name; a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+const MAX_LOGO_BYTES = 200_000
+
+function readLogo(file: File): Promise<string | null> {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > MAX_LOGO_BYTES) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    const fr = new FileReader()
+    fr.onload = () => resolve(typeof fr.result === 'string' ? fr.result : null)
+    fr.onerror = () => resolve(null)
+    fr.readAsDataURL(file)
+  })
 }
 
 export default function GatePanel({ report, pkgId, lang }: { report: SubmissionReport; pkgId: string; lang: string }) {
@@ -37,6 +45,9 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
   const [editing, setEditing] = useState(false)
   const [waiving, setWaiving] = useState<string | null>(null)
   const [reason, setReason] = useState('')
+  const [brand, setBrand] = useState<GateBrand>(() => loadBrand())
+  const [branding, setBranding] = useState(false)
+  const [logoError, setLogoError] = useState(false)
 
   useEffect(() => { setPolicy(loadPolicy(pkgId, undefined, report.score?.min)) }, [pkgId, report.score?.min])
   useEffect(() => { setWaivers(loadWaivers(pkgId, report.file.sha256)) }, [pkgId, report.file.sha256])
@@ -66,6 +77,28 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
     setWaiving(null); setReason('')
   }
 
+  const reportStrings = (): GateReportStrings => ({
+    title: t('gate.heading'), outcome: result ? t(`gate.outcome.${result.outcome}`) : '',
+    file: t('gate.report.file'), sha: t('gate.report.sha'), policy: t('gate.report.policy'), evaluated: t('gate.report.evaluated'),
+    check: t('gate.report.check'), result: t('gate.report.result'), measured: t('gate.report.measured'), severity: t('gate.report.severity'),
+    fingerprint: t('gate.report.fingerprint'), disclaimer: t('gate.disclaimer'),
+    checkLabel: Object.fromEntries(policy.checks.map((c) => [c.id, label(c)])),
+    state: { pass: t('gate.state.pass'), fail: t('gate.state.fail'), waived: t('gate.state.waived'), missing: t('gate.state.missing') },
+    sev: { blocking: t('gate.sev.blocking'), observation: t('gate.sev.observation'), review: t('gate.sev.review') },
+    waived: t('gate.waivedBy', { reason: '{{reason}}', interpolation: { escapeValue: false } }),
+  })
+  const stem = stemOf(report.file.name)
+  const html = () => buildGateReportHtml(result!, reportStrings(), brand, lang)
+  const bcf = result ? gateBcfTopics(result, reportStrings()) : []
+
+  const updateBrand = (b: GateBrand) => setBrand(saveBrand(b))
+  const onLogo = async (f: File | undefined) => {
+    if (!f) return
+    const url = await readLogo(f)
+    setLogoError(!url)
+    if (url) updateBrand({ ...brand, logo: url })
+  }
+
   if (!result) return null
   return (
     <section aria-label={t('gate.heading')} className="flex flex-col gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] p-3">
@@ -75,9 +108,22 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
         <span className="text-[11.5px] text-[var(--text-faint)] tabular-nums">{t('gate.policyLine', { version: result.policy.version, fp: result.policy.fingerprint.slice(0, 8) })}</span>
         <span className="ml-auto flex gap-1.5">
           <button type="button" className={btn} onClick={() => setEditing((v) => !v)} aria-expanded={editing}>{t(editing ? 'gate.editDone' : 'gate.edit')}</button>
-          <button type="button" className={btn} onClick={() => download(JSON.stringify(result, null, 2), `${report.file.name.replace(/\.[^.]+$/, '')}.gate.json`)}>{t('gate.download')}</button>
+          <button type="button" className={btn} onClick={() => setBranding((v) => !v)} aria-expanded={branding}>{t('gate.brand')}</button>
         </span>
       </div>
+      {branding && (
+        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+          <input value={brand.org ?? ''} onChange={(e) => updateBrand({ ...brand, org: e.target.value })} placeholder={t('gate.brandOrg')} aria-label={t('gate.brandOrg')}
+            className="h-7 min-w-[14rem] rounded-md border border-[var(--border)] bg-[var(--bg)] px-2" />
+          <label className={`${btn} inline-flex items-center cursor-pointer`}>
+            {t('gate.brandLogo')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { void onLogo(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+          {brand.logo && <img src={brand.logo} alt="" className="h-7 max-w-[120px] object-contain" />}
+          {brand.logo && <button type="button" className="underline text-[var(--text-dim)]" onClick={() => updateBrand({ ...brand, logo: undefined })}>{t('gate.brandRemove')}</button>}
+          {logoError && <span role="alert" className="text-[var(--danger)]">{t('gate.brandLogoTooBig')}</span>}
+        </div>
+      )}
       {result.error && <p className="m-0 text-[12px] text-[var(--text-muted)]">{result.error}</p>}
       <ul className="m-0 p-0 list-none flex flex-col gap-1.5">
         {result.checks.map((r) => {
@@ -126,6 +172,12 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
           )
         })}
       </ul>
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" className={btn} onClick={() => downloadText(html(), `${stem}.gate-report.html`, 'text/html')}>{t('gate.exportHtml')}</button>
+        <button type="button" className={btn} onClick={() => printHtml(html())}>{t('gate.exportPdf')}</button>
+        <button type="button" className={btn} disabled={bcf.length === 0} onClick={() => downloadBcfBlob(bcf, `${stem}.gate.bcfzip`)}>{t('gate.exportBcf', { count: bcf.length })}</button>
+        <button type="button" className={btn} onClick={() => downloadText(JSON.stringify(result, null, 2), `${stem}.gate.json`, 'application/json')}>{t('gate.download')}</button>
+      </div>
       <p className="m-0 text-[11.5px] text-[var(--text-faint)]">{t('gate.disclaimer')}</p>
     </section>
   )

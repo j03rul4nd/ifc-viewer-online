@@ -45,3 +45,16 @@ describe('gate policy store', () => {
     expect(s.m.size).toBe(0)
   })
 })
+
+describe('gate brand store', () => {
+  it('keeps org and raster logo, drops unsafe logos, clears when empty', async () => {
+    const { loadBrand, saveBrand } = await import('./policy-store')
+    const s = mem()
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    expect(saveBrand({ org: ' Studio ', logo: png }, s)).toEqual({ org: 'Studio', logo: png })
+    expect(loadBrand(s)).toEqual({ org: 'Studio', logo: png })
+    expect(saveBrand({ org: 'X', logo: 'data:image/svg+xml;base64,AA==' }, s)).toEqual({ org: 'X' })
+    saveBrand({}, s)
+    expect(s.m.size).toBe(0)
+  })
+})

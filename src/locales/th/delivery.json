@@ -409,6 +409,25 @@
     "editDone": "เสร็จ",
     "minScore": "Health Score ขั้นต่ำ",
     "download": "ผลของด่าน (JSON)",
-    "disclaimer": "หลักฐานว่าการตรวจเหล่านี้ทำงานบนไฟล์นี้ ไม่ใช่การรับรองความสอดคล้อง"
+    "disclaimer": "หลักฐานว่าการตรวจเหล่านี้ทำงานบนไฟล์นี้ ไม่ใช่การรับรองความสอดคล้อง",
+    "brand": "แบรนด์",
+    "brandOrg": "ชื่อองค์กร",
+    "brandLogo": "โลโก้",
+    "brandLogoTooBig": "ใช้ไฟล์ PNG, JPEG หรือ WebP ขนาดไม่เกิน 200 KB",
+    "brandRemove": "ลบโลโก้",
+    "exportHtml": "รายงาน",
+    "exportPdf": "PDF",
+    "exportBcf": "BCF ({{count}})",
+    "report": {
+      "file": "ไฟล์",
+      "sha": "SHA-256",
+      "policy": "นโยบาย",
+      "evaluated": "เวลาประเมิน",
+      "check": "การตรวจ",
+      "result": "ผลลัพธ์",
+      "measured": "วัดได้ / ที่กำหนด",
+      "severity": "ความรุนแรง",
+      "fingerprint": "ลายนิ้วมือของผลลัพธ์"
+    }
   }
 }
