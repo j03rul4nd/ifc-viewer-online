@@ -8,6 +8,8 @@
  * (not set = every call returns { ok: false, disabled: true } silently)
  */
 
+import { getTurnstileToken } from './turnstile'
+
 export interface SubscribeResult {
   ok:       boolean
   already?: boolean    // true when email already in the list (still counts as success)
@@ -33,10 +35,13 @@ export async function subscribeEmail(
   }
 
   try {
+    const turnstileToken = await getTurnstileToken()
+    const payload: Record<string, string> = subscribePayload(email, source, locale, extra)
+    if (turnstileToken) payload.turnstileToken = turnstileToken
     const res = await fetch(endpoint, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(subscribePayload(email, source, locale, extra)),
+      body:    JSON.stringify(payload),
     })
 
     const data = await res.json() as SubscribeResult
