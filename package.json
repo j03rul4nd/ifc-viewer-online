@@ -50,6 +50,7 @@
     "bench:map": "node scripts/geo/map-bench.mjs",
     "seo:solutions": "tsx scripts/seo/generate-solution-landings.ts",
     "seo:offers": "tsx scripts/seo/generate-offer-landings.ts",
+    "seo:features": "tsx scripts/seo/generate-feature-pages.ts",
     "seo:help": "tsx scripts/seo/generate-help-pages.ts",
     "seo:integrations": "tsx scripts/seo/generate-integrations-page.ts"
   },
