@@ -15,6 +15,27 @@ import type { DiagnosisStats } from './diagnose'
 import { countEncodingIssues, isHeaderEmpty, type IfcHeader } from './ifc-header'
 
 /**
+ * Which model the per-model advice (exporter header, probable cause) is about.
+ * The model the user scoped in the panel wins; else the single model every
+ * attributed issue names (the displayed result belongs to it, whatever the
+ * scene's active model is); else the scene's active model.
+ */
+export function resolveAdviceModelId(
+  scopedModelId: string | null,
+  issues: ValidationIssue[],
+  activeModelId: string | null,
+): string | null {
+  if (scopedModelId) return scopedModelId
+  let only: string | undefined
+  for (const i of issues) {
+    if (i.modelId === undefined) continue
+    if (only === undefined) only = i.modelId
+    else if (only !== i.modelId) { only = undefined; break }
+  }
+  return only ?? activeModelId
+}
+
+/**
  * Issues that belong to `modelId`. Issues without a modelId are only kept
  * when a single model is loaded: in a federation they cannot be attributed,
  * so they are ignored rather than counted against every model.

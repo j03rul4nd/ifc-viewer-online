@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { ValidationIssue } from '../../types'
-import { diagnosisStats, issuesForModel, proxyRatioFromIssues } from './diagnosis-stats'
+import { diagnosisStats, issuesForModel, proxyRatioFromIssues, resolveAdviceModelId } from './diagnosis-stats'
 import { countEncodingIssues, isHeaderEmpty, parseIfcHeader } from './ifc-header'
 import { detectAuthoringTool } from './origin'
 
@@ -9,6 +9,25 @@ const issue = (ruleId: string, modelId?: string, message = ''): ValidationIssue 
 
 const hdr = (fileName: string, extra = '') =>
   `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\n${fileName}\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n${extra}`
+
+describe('resolveAdviceModelId (federation with an auto-loaded sample)', () => {
+  const fzk = [issue('RULE_DUPLICATE_GUID', 'fzk'), issue('RULE_DUPLICATE_GUID', 'fzk')]
+  it('prefers the scoped model over the scene active model', () => {
+    expect(resolveAdviceModelId('fzk', [], 'duplex')).toBe('fzk')
+  })
+  it('uses the single model the result belongs to when nothing is scoped', () => {
+    expect(resolveAdviceModelId(null, [...fzk, issue('X')], 'duplex')).toBe('fzk')
+  })
+  it('falls back to the active model when issues span models or are unattributed', () => {
+    expect(resolveAdviceModelId(null, [...fzk, issue('A', 'duplex')], 'duplex')).toBe('duplex')
+    expect(resolveAdviceModelId(null, [issue('A')], 'duplex')).toBe('duplex')
+  })
+  it('three duplicate GUIDs on the scoped model still qualify with 2 models loaded', () => {
+    const three = [...fzk, issue('RULE_DUPLICATE_GUID', 'fzk'), issue('RULE_EMPTY_NAME', 'duplex')]
+    const id = resolveAdviceModelId('fzk', three, 'duplex')
+    expect(issuesForModel(three, id, 2).filter((i) => i.ruleId === 'RULE_DUPLICATE_GUID')).toHaveLength(3)
+  })
+})
 
 describe('issuesForModel', () => {
   const issues = [issue('A', 'm1'), issue('B', 'm2'), issue('C')]

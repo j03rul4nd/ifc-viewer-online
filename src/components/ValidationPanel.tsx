@@ -46,10 +46,12 @@ import { runFixChecks, summarizeFixBatch } from '../lib/fix/fix-run'
 import { benchmarkCandidates, defaultBenchmarkDeps } from '../lib/benchmark-guard'
 import { modelRegistry } from '../lib/model-registry'
 import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
+import { resolveAdviceModelId } from '../lib/autofix/diagnosis-stats'
 import { DEMO_FILENAMES } from '../demo-models/models'
 import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialog'
 import BatchFixResultCard, { BatchFixBar, downloadFixedRun, fixCardView } from './fix/BatchFixResultCard'
 import FixResultSummary, { useVerifiedFix } from './fix/FixResultSummary'
+import { withoutVerifiedResolved } from '../lib/autofix/verify-loop'
 import { useEditorHistory } from '../hooks/useEditorHistory'
 import { runValidation, runValidationAll, explainQualityScore, calculateQualityScore } from '../lib/validator'
 import type { ScoreContribution } from '../lib/validator'
@@ -1830,7 +1832,14 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     setRemediationToolState(tool)
     try { localStorage.setItem('ifc.remediationTool', tool) } catch { /* storage blocked: session only */ }
   }, [])
-  const remediationModelId = useSceneStore((s) => s.activeModelId ?? s.models[0]?.id ?? null)
+  const sceneActiveModelId = useSceneStore((s) => s.activeModelId ?? s.models[0]?.id ?? null)
+  const resultForAdvice = useValidationStore((s) => s.result)
+  // Advice follows the scoped chip / the result's own model, not just the
+  // scene's active model (in a federation that can be the auto-loaded sample).
+  const remediationModelId = useMemo(
+    () => resolveAdviceModelId(modelFilter, resultForAdvice?.issues ?? [], sceneActiveModelId),
+    [modelFilter, resultForAdvice, sceneActiveModelId],
+  )
   const detectedApp = useMemo(
     () => (remediationModelId ? detectAuthoringToolFromBuffer(modelRegistry.getBuffer(remediationModelId)) : null),
     [remediationModelId],
@@ -1890,7 +1899,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
 
   // ── Data ──────────────────────────────────────────────────────────────
 
-  const rawIssues = result?.issues ?? partialIssues
+  // Issues the verified "Fix all" measured as resolved leave the list at once;
+  // the hold is tied to this result, so a re-validation shows the real list.
+  const [verifiedResolved, setVerifiedResolved] = useState<{ result: unknown; modelId: string; resolvedKeys: string[] } | null>(null)
+  const rawIssues = useMemo(() => {
+    const base = result?.issues ?? partialIssues
+    return verifiedResolved && verifiedResolved.result === result ? withoutVerifiedResolved(base, verifiedResolved) : base
+  }, [result, partialIssues, verifiedResolved])
   // A model validated without 3D (its geometry did not fit) has a result but no scene model.
   const hasModel = sceneModels.length > 0 || !!ifcBuffer || !!result
 
@@ -2067,6 +2082,12 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   const verifyFileNames = useMemo(() => Object.fromEntries(sceneModels.map((m) => [m.id, m.fileName])), [sceneModels])
   const verifiedFix = useVerifiedFix(addCommand, verifyFileNames)
   const startVerifiedFix = verifiedFix.start
+  const verifiedState = verifiedFix.state
+  useEffect(() => {
+    if (verifiedState?.status !== 'done') return
+    setVerifiedResolved({ result, modelId: verifiedState.modelId, resolvedKeys: verifiedState.result.resolved })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- bind to the result shown when the loop finished
+  }, [verifiedState])
 
   const handleAutoFix = useCallback((issue: ValidationIssue) => {
     if (isAutoFixable(issue) && issue.globalId) {
