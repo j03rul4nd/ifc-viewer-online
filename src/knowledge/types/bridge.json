@@ -1,0 +1,72 @@
+{
+ "kind": "type",
+ "id": "bridge",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "I",
+ "nameKey": "type.bridge.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_COORDINATE_OFFSET",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_MISSING_STOREY",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_SPACE_AREA_MISSING",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_MISSING_BUILDING",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "IfcBridge",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcBearing",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcAlignment",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_SPATIAL_HIERARCHY": "type.bridge.why.RULE_SPATIAL_HIERARCHY"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

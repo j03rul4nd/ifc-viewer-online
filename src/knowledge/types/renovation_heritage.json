@@ -1,0 +1,34 @@
+{
+ "kind": "type",
+ "id": "renovation_heritage",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "H",
+ "nameKey": "type.renovation_heritage.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_PROXY_OVERUSE",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "Pset_*Common.Status",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_EMPTY_PROPERTY_VALUE": "type.renovation_heritage.why.RULE_EMPTY_PROPERTY_VALUE"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

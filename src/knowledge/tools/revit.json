@@ -1,0 +1,84 @@
+{
+ "kind": "tool",
+ "id": "revit",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "appRegex": "revit|autodesk revit",
+ "nameKey": "tool.revit.name",
+ "quirks": [
+  {
+   "id": "ifc4x3-unexpected-errors",
+   "range": {},
+   "kIds": [
+    "K23",
+    "K30"
+   ],
+   "adviceKey": "tool.revit.ifc4x3-unexpected-errors",
+   "verified": true,
+   "sources": [
+    "adsk-ifc4x3-errors"
+   ]
+  },
+  {
+   "id": "exporter-addin-conflict",
+   "range": {
+    "min": 2026,
+    "max": 2026
+   },
+   "kIds": [
+    "K26"
+   ],
+   "adviceKey": "tool.revit.exporter-addin-conflict",
+   "verified": true,
+   "sources": [
+    "adsk-revit2026-export"
+   ]
+  },
+  {
+   "id": "param-mapping-ui",
+   "range": {
+    "min": 2027
+   },
+   "kIds": [
+    "K10",
+    "K12"
+   ],
+   "adviceKey": "tool.revit.param-mapping-ui",
+   "verified": true,
+   "sources": [
+    "adsk-2027-whatsnew"
+   ]
+  },
+  {
+   "id": "base-quantities-off",
+   "range": {},
+   "kIds": [
+    "K12"
+   ],
+   "adviceKey": "tool.revit.base-quantities-off",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "levels-as-storeys",
+   "range": {},
+   "kIds": [
+    "K05"
+   ],
+   "adviceKey": "tool.revit.levels-as-storeys",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "verified": true,
+ "sources": [
+  "adsk-ifc4x3-errors",
+  "adsk-revit2026-export",
+  "adsk-2027-whatsnew",
+  "practice-heuristic"
+ ]
+}

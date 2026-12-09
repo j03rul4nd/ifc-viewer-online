@@ -1,0 +1,263 @@
+{
+ "kind": "sources",
+ "id": "sources",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "sources": {
+  "iso-16739-2024": {
+   "title": "ISO 16739-1:2024 (IFC 4.3)",
+   "url": "https://www.iso.org/standard/84123.html",
+   "publisher": "ISO",
+   "date": "2024-03-01",
+   "dateKind": "published",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "ifc43-docs": {
+   "title": "IFC 4.3.2 documentation",
+   "url": "https://ifc43-docs.standards.buildingsmart.org",
+   "publisher": "buildingSMART International",
+   "date": "2024-12-04",
+   "dateKind": "published",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "bsi-validate": {
+   "title": "bSI Validation Service user guide",
+   "url": "https://buildingsmart.github.io/validate/user/index.html",
+   "publisher": "buildingSMART International",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "gherkin-rules": {
+   "title": "ifc-gherkin-rules (rule families)",
+   "url": "https://github.com/buildingSMART/ifc-gherkin-rules/tree/main/features/rules",
+   "publisher": "buildingSMART International",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "gherkin-releases": {
+   "title": "ifc-gherkin-rules releases (v1.0.6 disables TAS001, BRP001)",
+   "url": "https://github.com/buildingSMART/ifc-gherkin-rules/releases",
+   "publisher": "buildingSMART International",
+   "date": "2026-12-08",
+   "dateKind": "published",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "bsi-forum-4992": {
+   "title": "Validation service updates (v0.6.7: ALB010, PJS003)",
+   "url": "https://forums.buildingsmart.org/t/validation-service-updates/4992/12",
+   "publisher": "buildingSMART forum",
+   "date": "2024-10-01",
+   "dateKind": "published",
+   "verified": true,
+   "checkedAt": "2026-12-09",
+   "note": "v0.6.7 release month"
+  },
+  "ifc5-dev": {
+   "title": "IFC5 development repository",
+   "url": "https://github.com/buildingSMART/IFC5-development",
+   "publisher": "buildingSMART International",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "status not re-fetched"
+  },
+  "adsk-revit2026-export": {
+   "title": "Revit 2026 won't export to IFC (exporter add-in conflict)",
+   "url": "https://forums.autodesk.com/t5/revit-architecture-forum/revit-2026-won-t-export-to-ifc/td-p/13807489",
+   "publisher": "Autodesk forum",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "adsk-ifc4x3-errors": {
+   "title": "Issues exporting IFC4x3: unexpected errors",
+   "url": "https://forums.autodesk.com/t5/revit-architecture-forum/issues-exporting-ifc4x3-quot-unexpected-errors-occurred-while/m-p/13415457",
+   "publisher": "Autodesk forum",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09",
+   "note": "report verified; \"fixed in 2026\" claim not verified"
+  },
+  "adsk-2027-whatsnew": {
+   "title": "AutoCAD MEP / Revit 2027 what's new: IFC workflows, IFC Parameter Mapping",
+   "url": "https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-MEP-WhatsNew/files/GUID-27645977-610F-48A8-9647-C428C60838F9.htm",
+   "publisher": "Autodesk",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "gs-ac29-newfeatures": {
+   "title": "Archicad 29 new features (IFC 4.3)",
+   "url": "https://help.graphisoft.com/AC/29/INT/_AC29_Help/005_NewFeatures/005_NewFeatures-27.htm",
+   "publisher": "Graphisoft",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "gs-ac29-survey-point": {
+   "title": "Use of survey point in AC29 (IFC 4.3 export notes)",
+   "url": "https://community.graphisoft.com/t5/Collaboration-with-other/use-of-SURVEY-POINT-in-AC29/m-p/684215",
+   "publisher": "Graphisoft community",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "tekla-support": {
+   "title": "Tekla Structures support (IFC export)",
+   "url": "https://support.tekla.com/",
+   "publisher": "Trimble",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "domain knowledge, page not fetched"
+  },
+  "allplan-support": {
+   "title": "Allplan help (IFC)",
+   "url": "https://www.allplan.com/",
+   "publisher": "Nemetschek",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "domain knowledge, page not fetched"
+  },
+  "civil3d-help": {
+   "title": "Civil 3D IFC 4.3 export",
+   "url": "https://help.autodesk.com/view/CIV3D/2026/ENU/",
+   "publisher": "Autodesk",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "domain knowledge, page not fetched"
+  },
+  "digigo-ils-2024": {
+   "title": "BIM basis ILS 2024 infographic",
+   "url": "https://digigo.nu/wp-content/uploads/2024/09/BIM-ILS_infographicA4_2024_EN.pdf",
+   "publisher": "DigiGO",
+   "date": "2024-09-01",
+   "dateKind": "published",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "nbs-uniclass": {
+   "title": "Uniclass 2015: an update",
+   "url": "https://www.thenbs.com/knowledge/uniclass-2015-an-update",
+   "publisher": "NBS",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "uk-bim-framework": {
+   "title": "UK BIM Framework (ISO 19650 UK NA, COBie)",
+   "url": "https://www.ukbimframework.org/",
+   "publisher": "UK BIM Framework",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "not fetched; naming regex and COBie stages unverified"
+  },
+  "boe-pcm-818-2023": {
+   "title": "Orden PCM/818/2023, Plan de incorporación BIM en la contratación pública (AGE)",
+   "url": "https://www.boe.es/boe/dias/2023/07/20/pdfs/BOE-A-2023-16784.pdf",
+   "publisher": "BOE",
+   "date": "2023-07-20",
+   "dateKind": "published",
+   "verified": true,
+   "checkedAt": "2026-12-09",
+   "note": "phased calendar by contract thresholds not fetched"
+  },
+  "boe-rd-1515-2018": {
+   "title": "Real Decreto 1515/2018 (Comisión Interministerial BIM)",
+   "url": "https://www.boe.es/eli/es/rd/2018/12/28/1515",
+   "publisher": "BOE",
+   "date": "2018-12-28",
+   "dateKind": "published",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "ura-dc25-07": {
+   "title": "URA circular dc25-07 (CORENET X / IFC-SG)",
+   "url": "https://www.ura.gov.sg/Corporate/Guidelines/Circulars/dc25-07",
+   "publisher": "URA Singapore",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "ura-dc26-08": {
+   "title": "URA circular dc26-08 (CORENET X thresholds)",
+   "url": "https://www.ura.gov.sg/guidelines/circulars/dc26-08/",
+   "publisher": "URA Singapore",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "bsi-ucm-simba": {
+   "title": "Statsbygg SIMBA 2.0 use case",
+   "url": "https://ucm.buildingsmart.org/use-case-details/2553",
+   "publisher": "buildingSMART UCM",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": true,
+   "checkedAt": "2026-12-09"
+  },
+  "bim-deutschland": {
+   "title": "BIM Deutschland (Masterplan BIM)",
+   "url": "https://www.bimdeutschland.de/",
+   "publisher": "BIM Deutschland",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "not fetched"
+  },
+  "nibs-nbims": {
+   "title": "NBIMS-US (NIBS)",
+   "url": "https://www.nibs.org/nbims",
+   "publisher": "NIBS",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "existence only; v4 details not fetched"
+  },
+  "cobim-2012": {
+   "title": "COBIM 2012 common BIM requirements (FI)",
+   "url": "https://buildingsmart.fi/en/common-bim-requirements-2012/",
+   "publisher": "buildingSMART Finland",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "not fetched"
+  },
+  "practice-heuristic": {
+   "title": "Detection heuristic (T-460 §2), entity semantics per IFC 4.3 docs",
+   "url": "https://ifc43-docs.standards.buildingsmart.org",
+   "publisher": "internal research T-460",
+   "date": "2026-12-09",
+   "dateKind": "checked",
+   "verified": false,
+   "checkedAt": "2026-12-09",
+   "note": "heuristic, no normative source expected"
+  }
+ }
+}

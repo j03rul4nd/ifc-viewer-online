@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "knowledge:check": "node scripts/validate-knowledge.mjs",
     "runner:local": "node scripts/local-runner/build.mjs && node scripts/local-runner/dist/runner.mjs",
     "test:paid-local": "node scripts/local-runner/build.mjs && vitest run --no-file-parallelism src/lib/cloud/paid-local.integration.test.ts src/lib/cloud/paid-local-2.integration.test.ts src/lib/cloud/paid-local-3.integration.test.ts src/lib/cloud/paid-local-4.integration.test.ts src/lib/cloud/paid-local-5.integration.test.ts src/lib/cloud/paid-local-6.integration.test.ts src/lib/cloud/paid-local-7.integration.test.ts src/lib/cloud/paid-local-8.integration.test.ts",
     "theme:colour-baseline": "node scripts/colour-guard.mjs --write",

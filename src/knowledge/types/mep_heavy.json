@@ -1,0 +1,50 @@
+{
+ "kind": "type",
+ "id": "mep_heavy",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "M",
+ "nameKey": "type.mep_heavy.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_SPACE_AREA_MISSING",
+   "factor": 0.75,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "IfcDistributionSystem",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcDistributionPort",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Pset_*TypeCommon",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_MEP_SYSTEM_MISSING": "type.mep_heavy.why.RULE_MEP_SYSTEM_MISSING",
+  "RULE_CONNECTED_MEP": "type.mep_heavy.why.RULE_CONNECTED_MEP",
+  "RULE_ELEMENT_IN_BUILDING": "type.mep_heavy.why.RULE_ELEMENT_IN_BUILDING"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

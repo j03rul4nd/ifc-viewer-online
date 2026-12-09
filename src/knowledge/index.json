@@ -1,0 +1,216 @@
+{
+ "kind": "index",
+ "id": "index",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "packs": [
+  {
+   "kind": "type",
+   "id": "bridge",
+   "file": "types/bridge.json",
+   "appliesWhen": {
+    "projectType": "bridge"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "concrete_precast_modular",
+   "file": "types/concrete_precast_modular.json",
+   "appliesWhen": {
+    "projectType": "concrete_precast_modular"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "education",
+   "file": "types/education.json",
+   "appliesWhen": {
+    "projectType": "education"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "healthcare",
+   "file": "types/healthcare.json",
+   "appliesWhen": {
+    "projectType": "healthcare"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "industrial_plant",
+   "file": "types/industrial_plant.json",
+   "appliesWhen": {
+    "projectType": "industrial_plant"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "mep_heavy",
+   "file": "types/mep_heavy.json",
+   "appliesWhen": {
+    "projectType": "mep_heavy"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "office",
+   "file": "types/office.json",
+   "appliesWhen": {
+    "projectType": "office"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "rail",
+   "file": "types/rail.json",
+   "appliesWhen": {
+    "projectType": "rail"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "renovation_heritage",
+   "file": "types/renovation_heritage.json",
+   "appliesWhen": {
+    "projectType": "renovation_heritage"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "residential",
+   "file": "types/residential.json",
+   "appliesWhen": {
+    "projectType": "residential"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "road",
+   "file": "types/road.json",
+   "appliesWhen": {
+    "projectType": "road"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "site_landscape",
+   "file": "types/site_landscape.json",
+   "appliesWhen": {
+    "projectType": "site_landscape"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "steel_structure",
+   "file": "types/steel_structure.json",
+   "appliesWhen": {
+    "projectType": "steel_structure"
+   }
+  },
+  {
+   "kind": "type",
+   "id": "tunnel",
+   "file": "types/tunnel.json",
+   "appliesWhen": {
+    "projectType": "tunnel"
+   }
+  },
+  {
+   "kind": "national",
+   "id": "DE",
+   "file": "national/DE.json",
+   "appliesWhen": {
+    "country": "DE"
+   }
+  },
+  {
+   "kind": "national",
+   "id": "ES",
+   "file": "national/ES.json",
+   "appliesWhen": {
+    "country": "ES"
+   }
+  },
+  {
+   "kind": "national",
+   "id": "NL",
+   "file": "national/NL.json",
+   "appliesWhen": {
+    "country": "NL"
+   }
+  },
+  {
+   "kind": "national",
+   "id": "NORDIC",
+   "file": "national/NORDIC.json",
+   "appliesWhen": {
+    "country": "NORDIC"
+   }
+  },
+  {
+   "kind": "national",
+   "id": "SG",
+   "file": "national/SG.json",
+   "appliesWhen": {
+    "country": "SG"
+   }
+  },
+  {
+   "kind": "national",
+   "id": "UK",
+   "file": "national/UK.json",
+   "appliesWhen": {
+    "country": "UK"
+   }
+  },
+  {
+   "kind": "national",
+   "id": "US",
+   "file": "national/US.json",
+   "appliesWhen": {
+    "country": "US"
+   }
+  },
+  {
+   "kind": "tool",
+   "id": "allplan",
+   "file": "tools/allplan.json",
+   "appliesWhen": {
+    "tool": "allplan"
+   }
+  },
+  {
+   "kind": "tool",
+   "id": "archicad",
+   "file": "tools/archicad.json",
+   "appliesWhen": {
+    "tool": "archicad"
+   }
+  },
+  {
+   "kind": "tool",
+   "id": "civil3d",
+   "file": "tools/civil3d.json",
+   "appliesWhen": {
+    "tool": "civil3d"
+   }
+  },
+  {
+   "kind": "tool",
+   "id": "revit",
+   "file": "tools/revit.json",
+   "appliesWhen": {
+    "tool": "revit"
+   }
+  },
+  {
+   "kind": "tool",
+   "id": "tekla",
+   "file": "tools/tekla.json",
+   "appliesWhen": {
+    "tool": "tekla"
+   }
+  }
+ ]
+}

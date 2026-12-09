@@ -1,0 +1,65 @@
+{
+ "kind": "national",
+ "id": "UK",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "country": "UK",
+ "nameKey": "national.UK.name",
+ "langHints": [
+  "en"
+ ],
+ "classificationSystems": [
+  {
+   "name": "Uniclass 2015",
+   "codeRegex": "^(Co|En|SL|EF|Ss|Pr|Ac|FI|TE|PM)_\\d{2}",
+   "verified": true,
+   "sources": [
+    "nbs-uniclass"
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "id": "uniclass",
+   "adviceKey": "national.UK.uniclass",
+   "kIds": [
+    "K10",
+    "K11"
+   ],
+   "verified": true,
+   "sources": [
+    "nbs-uniclass"
+   ]
+  },
+  {
+   "id": "iso19650-naming",
+   "adviceKey": "national.UK.iso19650-naming",
+   "kIds": [
+    "K28"
+   ],
+   "verified": false,
+   "sources": [
+    "uk-bim-framework"
+   ],
+   "namingProfile": "iso-19650-uk-na"
+  },
+  {
+   "id": "cobie-handover",
+   "adviceKey": "national.UK.cobie-handover",
+   "kIds": [
+    "K17",
+    "K20"
+   ],
+   "verified": false,
+   "sources": [
+    "uk-bim-framework"
+   ]
+  }
+ ],
+ "multipliers": [],
+ "verified": true,
+ "sources": [
+  "nbs-uniclass",
+  "uk-bim-framework"
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "kind": "type",
+ "id": "steel_structure",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "S",
+ "nameKey": "type.steel_structure.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_SPACE_AREA_MISSING",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_EMPTY_STOREY",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_EMPTY_LONGNAME",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_CONNECTED_MEP",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_MEP_SYSTEM_MISSING",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "IfcProfileDef.ProfileName",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcMaterial.Name",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Qto_BeamBaseQuantities.Length",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Qto_BeamBaseQuantities.NetWeight",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcElementAssembly",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_MISSING_MATERIAL": "type.steel_structure.why.RULE_MISSING_MATERIAL",
+  "RULE_LOD_QUANTITY_MISSING": "type.steel_structure.why.RULE_LOD_QUANTITY_MISSING",
+  "RULE_PROXY_OVERUSE": "type.steel_structure.why.RULE_PROXY_OVERUSE"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

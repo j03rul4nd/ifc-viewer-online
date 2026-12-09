@@ -1,0 +1,72 @@
+{
+ "kind": "tool",
+ "id": "archicad",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "appRegex": "archicad",
+ "nameKey": "tool.archicad.name",
+ "quirks": [
+  {
+   "id": "ifc43-native",
+   "range": {
+    "min": 29
+   },
+   "kIds": [
+    "K23",
+    "K30"
+   ],
+   "adviceKey": "tool.archicad.ifc43-native",
+   "verified": true,
+   "sources": [
+    "gs-ac29-newfeatures"
+   ]
+  },
+  {
+   "id": "ac29-early-43-missing-entities",
+   "range": {
+    "min": 29,
+    "max": 29
+   },
+   "kIds": [
+    "K22"
+   ],
+   "adviceKey": "tool.archicad.ac29-early-43-missing-entities",
+   "verified": true,
+   "sources": [
+    "gs-ac29-survey-point"
+   ]
+  },
+  {
+   "id": "addon-props-fixed",
+   "range": {
+    "min": 29
+   },
+   "kIds": [
+    "K19"
+   ],
+   "adviceKey": "tool.archicad.addon-props-fixed",
+   "verified": true,
+   "sources": [
+    "gs-ac29-newfeatures"
+   ]
+  },
+  {
+   "id": "morph-proxies",
+   "range": {},
+   "kIds": [
+    "K06"
+   ],
+   "adviceKey": "tool.archicad.morph-proxies",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "verified": true,
+ "sources": [
+  "gs-ac29-newfeatures",
+  "gs-ac29-survey-point",
+  "practice-heuristic"
+ ]
+}
