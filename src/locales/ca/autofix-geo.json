@@ -46,6 +46,7 @@
   "movesWarning": "Això canvia on apareix el model en altres eines (i la seva mida si canvia la unitat). Comprova-ho al teu programari de coordinació abans de compartir-lo.",
   "report": {
     "offsetInGeometry": "Les coordenades grans són a la geometria, no a l'emplaçament. Torna a exportar des de l'eina d'autor amb un punt base a prop del model.",
+    "crsNotMetre": "Aquest sistema de coordenades és en peus. Crear aquí la conversió escriuria valors en metres sobre una malla en peus, per això no s'ofereix: fixa la georeferència a l'eina d'autor.",
     "scaledConversion": "Aquest fitxer fa servir IfcMapConversionScaled; revisa'n l'escala a l'eina d'autor.",
     "feetDetected": "Les altures de planta semblen peus. Les unitats imperials només s'informen, no es canvien.",
     "noUnitAssignment": "El fitxer no té assignació d'unitats per corregir.",

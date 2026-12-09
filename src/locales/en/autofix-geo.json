@@ -46,6 +46,7 @@
   "movesWarning": "This changes where the model appears in other tools (and its size if the unit changes). Check it in your coordination software before sharing.",
   "report": {
     "offsetInGeometry": "The large coordinates are inside the geometry, not in the site placement. Re-export from the authoring tool with a project base point near the model.",
+    "crsNotMetre": "This coordinate system is in feet. Creating the map conversion here would write metre values on a feet grid, so it is not offered: set the georeference in the authoring tool.",
     "scaledConversion": "This file uses IfcMapConversionScaled; review its scale in the authoring tool.",
     "feetDetected": "Storey heights look like feet. Imperial units are reported only, not changed.",
     "noUnitAssignment": "The file has no unit assignment to correct.",

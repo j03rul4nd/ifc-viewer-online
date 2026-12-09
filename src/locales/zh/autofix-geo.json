@@ -46,6 +46,7 @@
   "movesWarning": "这会改变模型在其他工具中出现的位置(若单位改变,尺寸也会变)。共享前请在协调软件中核对。",
   "report": {
     "offsetInGeometry": "大坐标位于几何中,而非场地定位中。请在建模工具中将项目基点设在模型附近后重新导出。",
+    "crsNotMetre": "该坐标系以英尺为单位。在此创建地图转换会把米制数值写入英尺网格,因此不提供:请在建模工具中设置地理参照。",
     "scaledConversion": "该文件使用 IfcMapConversionScaled;请在建模工具中检查其比例。",
     "feetDetected": "楼层高度看起来是英尺。英制单位只报告,不更改。",
     "noUnitAssignment": "文件中没有可修正的单位分配。",

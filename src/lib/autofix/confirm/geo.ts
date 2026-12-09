@@ -19,7 +19,7 @@ import type { GeoProbeResult } from '../../../workers/probes/geo'
 
 export type GeoFixId = 'epsgPrefix' | 'mapScale' | 'lengthUnit' | 'doubleOffset' | 'createMapConversion'
 export type GeoReportId =
-  | 'offsetInGeometry' | 'scaledConversion' | 'feetDetected' | 'noUnitAssignment' | 'needsEpsg' | 'noModelContext'
+  | 'offsetInGeometry' | 'crsNotMetre' | 'scaledConversion' | 'feetDetected' | 'noUnitAssignment' | 'needsEpsg' | 'noModelContext'
 
 export const GEO_RULE_OFFSET = 'RULE_COORDINATE_OFFSET'
 export const GEO_RULE_UNIT = 'RULE_UNIT_CONSISTENCY'
@@ -79,6 +79,29 @@ export function normalizeEpsg(raw: string | null | undefined): string | null {
   }
   return null
 }
+
+/**
+ * EPSG ranges whose axes are in feet (US survey / international): NAD83 and
+ * NAD27 State Plane feet grids and their HARN variants. Conservative: a code
+ * not listed is treated as metric (every UTM / European national grid is).
+ */
+const FEET_EPSG_RANGES: ReadonlyArray<readonly [number, number]> = [
+  [2222, 2289],   // NAD83 State Plane, ft / ftUS
+  [3417, 3438],   // NAD83(HARN) State Plane, ftUS
+  [26729, 26799], // NAD27 State Plane, ftUS
+  [32001, 32060], // NAD27 State Plane, ftUS
+]
+
+/** False when the CRS is known to be in feet (EPSG range, or a name saying so). */
+export function crsIsMetric(crsName: string | null | undefined): boolean {
+  if (crsName && /\b(ftUS|US survey foot|feet|foot)\b|\(ft\)/i.test(crsName)) return false
+  const norm = normalizeEpsg(crsName)
+  if (!norm) return true
+  const code = Number(norm.slice(5))
+  return !FEET_EPSG_RANGES.some(([a, b]) => code >= a && code <= b)
+}
+
+const clean = (v: number): number => (Math.abs(v) < 1e-9 ? 0 : Number(v.toFixed(9)))
 
 // ── Units ─────────────────────────────────────────────────────────────────────
 
@@ -178,7 +201,16 @@ export function planGeoFixes(probe: GeoProbeResult, input: GeoPlanInput = {}): G
 
   const site = probe.site
   const siteLoc = site?.location ?? null
-  const siteM = siteLoc ? siteLoc.map((v) => v * factor) as [number, number, number] : null
+  // Absolute position (PlacementRelTo chain); the diff still rewrites the local Location.
+  const siteAbs = site?.absolute ?? siteLoc
+  const siteM = siteAbs ? siteAbs.map((v) => v * factor) as [number, number, number] : null
+  /** Local Location that puts the site's absolute position at `target` (project units). */
+  const localFor = (target: readonly number[]): [number, number, number] => {
+    const d = [0, 1, 2].map((k) => target[k] - siteAbs![k])
+    const ax = site?.parentAxes
+    const dl = ax ? ax.map((a) => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]) : d
+    return [0, 1, 2].map((k) => clean(siteLoc![k] + dl[k])) as [number, number, number]
+  }
 
   if (mc) {
     const mapUnit = mc.mapUnitScale || 1
@@ -218,10 +250,16 @@ export function planGeoFixes(probe: GeoProbeResult, input: GeoPlanInput = {}): G
       const enM = [mc.eastings * mapUnit, mc.northings * mapUnit]
       const s = mc.scale && mc.scale > 0 ? mc.scale : 1
       const enLocal = [mc.eastings / s, mc.northings / s]
+      const abs = siteAbs!
       const nearM = Math.hypot(siteM[0] - enM[0], siteM[1] - enM[1]) < DOUBLE_OFFSET_TOL_M
-      const nearLocal = Math.hypot(siteLoc[0] - enLocal[0], siteLoc[1] - enLocal[1]) * factor < DOUBLE_OFFSET_TOL_M
-      if ((nearM || nearLocal) && Math.hypot(enM[0], enM[1]) > DOUBLE_OFFSET_TOL_M) {
-        const after: [number, number, number] = [0, 0, siteLoc[2]]
+      const nearLocal = Math.hypot(abs[0] - enLocal[0], abs[1] - enLocal[1]) * factor < DOUBLE_OFFSET_TOL_M
+      const xyDoubled = (nearM || nearLocal) && Math.hypot(enM[0], enM[1]) > DOUBLE_OFFSET_TOL_M
+      // Height doubled too: the site Z repeats OrthogonalHeight.
+      const h = mc.orthogonalHeight ?? 0
+      const zDoubled = Math.abs(h * mapUnit) > DOUBLE_OFFSET_TOL_M &&
+        (Math.abs(siteM[2] - h * mapUnit) < DOUBLE_OFFSET_TOL_M || Math.abs(abs[2] - h / s) * factor < DOUBLE_OFFSET_TOL_M)
+      if (xyDoubled || zDoubled) {
+        const after = localFor([xyDoubled ? 0 : abs[0], xyDoubled ? 0 : abs[1], zDoubled ? 0 : abs[2]])
         const before = originDistance(probe.sampleCentres)
         fixes.push({
           id: 'doubleOffset', ruleId: GEO_RULE_OFFSET, moves: true, paidCandidate: true,
@@ -242,9 +280,11 @@ export function planGeoFixes(probe: GeoProbeResult, input: GeoPlanInput = {}): G
     else {
       const epsg = normalizeEpsg(input.epsg)
       if (!epsg) reports.push('needsEpsg')
+      // Never write metre E/N on a feet grid (US State Plane…): report only.
+      else if (!crsIsMetric(epsg)) { reports.push('crsNotMetre'); return { fixes, reports, inferredUnit: inferred } }
       const gen = input.generateGuid
       const guids = is2x3 && gen ? { psetMap: gen(), psetCrs: gen(), rel: gen(), relCrs: gen() } : undefined
-      const after: [number, number, number] = [0, 0, 0]
+      const after = localFor([0, 0, 0])
       const before = originDistance(centres)
       fixes.push({
         id: 'createMapConversion', ruleId: GEO_RULE_OFFSET, moves: true, paidCandidate: true,

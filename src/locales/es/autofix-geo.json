@@ -46,6 +46,7 @@
   "movesWarning": "Esto cambia dónde aparece el modelo en otras herramientas (y su tamaño si cambia la unidad). Compruébalo en tu software de coordinación antes de compartirlo.",
   "report": {
     "offsetInGeometry": "Las coordenadas grandes están en la geometría, no en el emplazamiento. Vuelve a exportar desde la herramienta de autor con un punto base cerca del modelo.",
+    "crsNotMetre": "Este sistema de coordenadas está en pies. Crear aquí la conversión escribiría valores en metros sobre una malla en pies, así que no se ofrece: fija la georreferencia en la herramienta de autor.",
     "scaledConversion": "Este archivo usa IfcMapConversionScaled; revisa su escala en la herramienta de autor.",
     "feetDetected": "Las alturas de planta parecen pies. Las unidades imperiales solo se informan, no se cambian.",
     "noUnitAssignment": "El archivo no tiene asignación de unidades que corregir.",

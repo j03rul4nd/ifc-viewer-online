@@ -58,8 +58,12 @@ export interface GeoPlacementInfo {
   expressId: number
   /** IfcAxis2Placement3D of the object's IfcLocalPlacement, null when unreadable. */
   axisPlacementId: number | null
-  /** Location in project units. */
+  /** Local Location (relative to the parent placement), project units. */
   location: [number, number, number] | null
+  /** Absolute Location after the PlacementRelTo chain, project units. Equals `location` without a parent. */
+  absolute?: [number, number, number] | null
+  /** Parent placement axes (world X, Y, Z of the parent frame as columns' rows: [xAxis, yAxis, zAxis]); null = identity. */
+  parentAxes?: [[number, number, number], [number, number, number], [number, number, number]] | null
 }
 
 export interface GeoProbeResult {
@@ -196,16 +200,60 @@ function readEpsets(api: IfcAPI, modelId: number): GeoMapConversion | null {
   }
 }
 
+type V3 = [number, number, number]
+type Frame = { o: V3; x: V3; y: V3; z: V3 }
+const IDENTITY: Frame = { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }
+const norm = (v: V3): V3 => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l] }
+const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+function v3(api: IfcAPI, modelId: number, id: number | null, fallback: V3): V3 {
+  const l = line(api, modelId, id)
+  const c = l ? numArray(l['DirectionRatios'] ?? l['Coordinates']) : null
+  return c ? [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0] : fallback
+}
+
+/** Local frame of an IfcAxis2Placement3D. */
+function axisFrame(api: IfcAPI, modelId: number, axis: Line): Frame {
+  const o = v3(api, modelId, ref(axis['Location']), [0, 0, 0])
+  const z = norm(v3(api, modelId, ref(axis['Axis']), [0, 0, 1]))
+  const xr = v3(api, modelId, ref(axis['RefDirection']), [1, 0, 0])
+  const x = norm(xr.map((c, i) => c - dot(xr, z) * z[i]) as V3)
+  return { o, x, y: cross(z, x), z }
+}
+
+/** parent ∘ child. */
+function compose(p: Frame, c: Frame): Frame {
+  const dir = (v: V3): V3 => [0, 1, 2].map((k) => p.x[k] * v[0] + p.y[k] * v[1] + p.z[k] * v[2]) as V3
+  const o = dir(c.o).map((v, k) => v + p.o[k]) as V3
+  return { o, x: dir(c.x), y: dir(c.y), z: dir(c.z) }
+}
+
+/** World frame of an IfcLocalPlacement, following PlacementRelTo (cycle- and depth-guarded). */
+function worldFrame(api: IfcAPI, modelId: number, lpId: number | null, depth = 0): Frame {
+  const lp = line(api, modelId, lpId)
+  if (!lp || lp['type'] !== IFCLOCALPLACEMENT || depth > 32) return IDENTITY
+  const axis = line(api, modelId, ref(lp['RelativePlacement']))
+  const local = axis && axis['type'] === IFCAXIS2PLACEMENT3D ? axisFrame(api, modelId, axis) : IDENTITY
+  const parentId = ref(lp['PlacementRelTo'])
+  return parentId === null ? local : compose(worldFrame(api, modelId, parentId, depth + 1), local)
+}
+
 function readPlacement(api: IfcAPI, modelId: number, expressId: number): GeoPlacementInfo {
   const obj = line(api, modelId, expressId)
-  const lp = line(api, modelId, ref(obj?.['ObjectPlacement']))
+  const lpId = ref(obj?.['ObjectPlacement'])
+  const lp = line(api, modelId, lpId)
   const axisId = lp && lp['type'] === IFCLOCALPLACEMENT ? ref(lp['RelativePlacement']) : null
   const axis = line(api, modelId, axisId)
   if (!axis || axis['type'] !== IFCAXIS2PLACEMENT3D) return { expressId, axisPlacementId: null, location: null }
   const pt = line(api, modelId, ref(axis['Location']))
   const c = pt && pt['type'] === IFCCARTESIANPOINT ? numArray(pt['Coordinates']) : null
-  const location: [number, number, number] | null = c ? [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0] : null
-  return { expressId, axisPlacementId: axisId, location }
+  const location: V3 | null = c ? [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0] : null
+  const parentId = ref(lp!['PlacementRelTo'])
+  if (parentId === null) return { expressId, axisPlacementId: axisId, location, absolute: location, parentAxes: null }
+  const parent = worldFrame(api, modelId, parentId)
+  const absolute = location ? compose(parent, { ...IDENTITY, o: location }).o : null
+  return { expressId, axisPlacementId: axisId, location, absolute, parentAxes: [parent.x, parent.y, parent.z] }
 }
 
 interface Box { min: [number, number, number]; max: [number, number, number] }

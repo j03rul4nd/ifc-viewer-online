@@ -46,6 +46,7 @@
   "movesWarning": "Cela change l'endroit où le modèle apparaît dans d'autres outils (et sa taille si l'unité change). Vérifiez dans votre logiciel de coordination avant de le partager.",
   "report": {
     "offsetInGeometry": "Les grandes coordonnées sont dans la géométrie, pas dans le placement du site. Réexportez depuis l'outil auteur avec un point de base proche du modèle.",
+    "crsNotMetre": "Ce système de coordonnées est en pieds. Créer ici la conversion écrirait des valeurs en mètres sur une grille en pieds ; elle n'est donc pas proposée : définissez le géoréférencement dans l'outil auteur.",
     "scaledConversion": "Ce fichier utilise IfcMapConversionScaled ; vérifiez son échelle dans l'outil auteur.",
     "feetDetected": "Les hauteurs d'étage ressemblent à des pieds. Les unités impériales sont seulement signalées, pas modifiées.",
     "noUnitAssignment": "Le fichier n'a pas d'affectation d'unités à corriger.",

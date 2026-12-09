@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { IfcAPI } from 'web-ifc'
 import {
-  normalizeEpsg, inferLengthUnit, classifyStoreyHeight, planGeoFixes, planGeoBatches,
+  normalizeEpsg, crsIsMetric, inferLengthUnit, classifyStoreyHeight, planGeoFixes, planGeoBatches,
   GEO_CONFIRM_FIXER, type GeoFixId,
 } from './geo'
 import { probeGeo, type GeoProbeResult } from '../../../workers/probes/geo'
@@ -25,6 +25,8 @@ interface ModelOpts {
   mapConversion?: { e: number; n: number; h?: number; scale?: number | null; crs: string }
   /** Put the offset in the wall placement instead of the site. */
   offsetInGeometry?: boolean
+  /** Site placed relative to a parent placement at this point. */
+  siteParent?: [number, number, number]
 }
 
 const f = (v: number) => (Number.isInteger(v) ? `${v}.` : String(v))
@@ -45,7 +47,8 @@ function model(o: ModelOpts): string {
     '#12=IFCAXIS2PLACEMENT3D(#13,$,$);',
     '#13=IFCCARTESIANPOINT((0.,0.,0.));',
     `#30=IFCSITE('0sssssssssssssssssssss',#5,'Site',$,$,#31,$,$,.ELEMENT.,$,$,$,$,$);`,
-    '#31=IFCLOCALPLACEMENT($,#32);',
+    o.siteParent ? '#31=IFCLOCALPLACEMENT(#34,#32);' : '#31=IFCLOCALPLACEMENT($,#32);',
+    ...(o.siteParent ? ['#34=IFCLOCALPLACEMENT($,#35);', '#35=IFCAXIS2PLACEMENT3D(#36,$,$);', `#36=IFCCARTESIANPOINT((${o.siteParent.map(f).join(',')}));`] : []),
     '#32=IFCAXIS2PLACEMENT3D(#33,$,$);',
     `#33=IFCCARTESIANPOINT((${o.site.map(f).join(',')}));`,
     "#40=IFCBUILDING('0bbbbbbbbbbbbbbbbbbbbb',#5,'B',$,$,#41,$,$,.ELEMENT.,$,$,$);",
@@ -245,7 +248,7 @@ describe('probe + apply round trip', () => {
     const p = probe(model({ schema: 'IFC4', unit: null, k: 1, site: [0, 0, 0], mapConversion: { e: 450000, n: 4600000, crs: 'EPSG:25831' } }))
     expect(p.unit).toMatchObject({ unitAssignmentId: 2, unitId: 3, prefix: null, factor: 1 })
     expect(p.mapConversion).toMatchObject({ source: 'entity', crsId: 80, contextId: 11, eastings: 450000, crsName: 'EPSG:25831' })
-    expect(p.site).toEqual({ expressId: 30, axisPlacementId: 32, location: [0, 0, 0] })
+    expect(p.site).toMatchObject({ expressId: 30, axisPlacementId: 32, location: [0, 0, 0], absolute: [0, 0, 0] })
     expect(p.storeyElevations).toEqual([0, 3, 6])
     expect(p.sampleCentres).toHaveLength(1)
     const [cx, cy, cz] = p.sampleCentres[0]
@@ -323,5 +326,66 @@ describe('probe + apply round trip', () => {
   it('lean probe caps the mesh sample', () => {
     const p = probe(model({ schema: 'IFC4', unit: null, k: 1, site: [0, 0, 0] }), true)
     expect(p.sampleCentres.length).toBeLessThanOrEqual(60)
+  })
+})
+
+// ── v2: feet CRS, PlacementRelTo chain, doubled height ────────────────────────
+
+describe('feet coordinate systems', () => {
+  it.each([
+    ['EPSG:25831', true], ['2056', true], ['EPSG:27700', true],
+    ['EPSG:2263', false], ['3418', false], ['EPSG:26730', false], ['NAD83 / New York Long Island (ftUS)', false],
+  ])('crsIsMetric(%s) = %s', (crs, metric) => expect(crsIsMetric(crs)).toBe(metric))
+
+  it('huge coordinates + a feet EPSG: report only, no metre E/N written', () => {
+    const p = base({ site: { expressId: 30, axisPlacementId: 32, location: [450000, 4600000, 0] }, sampleCentres: [[450001, 4600001, 0]] })
+    expect(planGeoFixes(p, { epsg: 'EPSG:2263' })).toMatchObject({ fixes: [], reports: ['crsNotMetre'] })
+    expect(planGeoBatches(p, { fixes: ['createMapConversion'], epsg: '2263' })).toEqual([])
+  })
+})
+
+describe('site under a parent placement', () => {
+  it('probe resolves the absolute site location', () => {
+    const p = probe(model({ schema: 'IFC4', unit: null, k: 1, site: [10, 20, 0], siteParent: [450000, 4600000, 5] }))
+    expect(p.site).toMatchObject({ location: [10, 20, 0], absolute: [450010, 4600020, 5] })
+  })
+
+  it('huge offset in the parent: map conversion from the absolute position, site moved so the absolute is 0', () => {
+    const src = model({ schema: 'IFC4', unit: null, k: 1, site: [10, 20, 0], siteParent: [450000, 4600000, 0] })
+    const [fx] = planGeoFixes(probe(src), { epsg: '25831' }).fixes
+    expect(fx.diffs[0]).toMatchObject({ eastings: 450010, northings: 4600020 })
+    expect(fx.diffs[1]).toMatchObject({ type: 'SET_PLACEMENT_LOCATION', newCoords: [-450000, -4600000, 0] })
+    const after = probe(fix(src, ['createMapConversion'], '25831'))
+    expect(after.site?.absolute).toEqual([0, 0, 0])
+    expect(planGeoFixes(after).fixes).toEqual([])
+  })
+
+  it('double offset that lives in the parent placement is detected', () => {
+    const p = probe(model({ schema: 'IFC4', unit: null, k: 1, site: [0, 0, 0], siteParent: [450000, 4600000, 0], mapConversion: { e: 450000, n: 4600000, crs: 'EPSG:25831' } }))
+    const [fx] = planGeoFixes(p).fixes
+    expect(fx.id).toBe('doubleOffset')
+    expect(fx.diffs[0]).toMatchObject({ newCoords: [-450000, -4600000, 0] })
+  })
+})
+
+describe('doubled height', () => {
+  it('site Z repeating OrthogonalHeight is zeroed with the XY offset', () => {
+    const p = base({ mapConversion: mc({ orthogonalHeight: 120 }), site: { expressId: 30, axisPlacementId: 32, location: [450000, 4600000, 120] } })
+    expect(planGeoFixes(p).fixes[0].diffs[0]).toMatchObject({ newCoords: [0, 0, 0] })
+  })
+  it('only Z doubled: offered on its own, XY kept', () => {
+    const p = base({ mapConversion: mc({ orthogonalHeight: 120 }), site: { expressId: 30, axisPlacementId: 32, location: [5, 6, 120] } })
+    const [fx] = planGeoFixes(p).fixes
+    expect(fx.id).toBe('doubleOffset')
+    expect(fx.diffs[0]).toMatchObject({ newCoords: [5, 6, 0] })
+  })
+  it('Z equal to a zero OrthogonalHeight is not "doubled"', () => {
+    expect(ids(base({ mapConversion: mc({ orthogonalHeight: 0 }), site: { expressId: 30, axisPlacementId: 32, location: [5, 6, 0] } }))).toEqual([])
+  })
+  it('round trip in a real IFC4 file', () => {
+    const src = model({ schema: 'IFC4', unit: null, k: 1, site: [450000, 4600000, 120], mapConversion: { e: 450000, n: 4600000, h: 120, crs: 'EPSG:25831' } })
+    const after = probe(fix(src, ['doubleOffset']))
+    expect(after.site?.absolute).toEqual([0, 0, 0])
+    expect(planGeoFixes(after).fixes).toEqual([])
   })
 })

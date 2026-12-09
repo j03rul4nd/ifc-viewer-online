@@ -40,7 +40,7 @@ export default function GeoFixPreview(props: ConfirmPreviewProps) {
   })
 
   const moves = plan.fixes.some((f) => f.moves && chosen.has(f.id))
-  const needsEpsg = plan.fixes.some((f) => f.id === 'createMapConversion')
+  const needsEpsg = plan.fixes.some((f) => f.id === 'createMapConversion') || plan.reports.includes('crsNotMetre')
 
   return (
     <div className="flex flex-col gap-3 text-[12px] text-[var(--text)]" data-testid="geo-fix-preview">

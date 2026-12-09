@@ -46,6 +46,7 @@
   "movesWarning": "Isto muda onde o modelo aparece noutras ferramentas (e o seu tamanho se a unidade mudar). Verifique no seu software de coordenação antes de partilhar.",
   "report": {
     "offsetInGeometry": "As coordenadas grandes estão na geometria, não no posicionamento do local. Volte a exportar da ferramenta de autoria com um ponto base perto do modelo.",
+    "crsNotMetre": "Este sistema de coordenadas está em pés. Criar aqui a conversão escreveria valores em metros numa grelha em pés, por isso não é oferecida: defina a georreferência na ferramenta de autoria.",
     "scaledConversion": "Este ficheiro usa IfcMapConversionScaled; reveja a escala na ferramenta de autoria.",
     "feetDetected": "As alturas dos pisos parecem pés. As unidades imperiais são apenas reportadas, não alteradas.",
     "noUnitAssignment": "O ficheiro não tem atribuição de unidades para corrigir.",

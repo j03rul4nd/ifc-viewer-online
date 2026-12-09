@@ -46,6 +46,7 @@
   "movesWarning": "Cambia il punto in cui il modello appare in altri strumenti (e la sua dimensione se cambia l'unità). Verificalo nel software di coordinamento prima di condividerlo.",
   "report": {
     "offsetInGeometry": "Le coordinate grandi sono nella geometria, non nel posizionamento del sito. Riesporta dallo strumento di authoring con un punto base vicino al modello.",
+    "crsNotMetre": "Questo sistema di coordinate è in piedi. Creare qui la conversione scriverebbe valori in metri su una griglia in piedi, quindi non viene proposta: imposta la georeferenziazione nello strumento di authoring.",
     "scaledConversion": "Questo file usa IfcMapConversionScaled; controllane la scala nello strumento di authoring.",
     "feetDetected": "Le altezze dei piani sembrano in piedi. Le unità imperiali vengono solo segnalate, non modificate.",
     "noUnitAssignment": "Il file non ha un'assegnazione di unità da correggere.",

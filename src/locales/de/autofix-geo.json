@@ -46,6 +46,7 @@
   "movesWarning": "Dadurch ändert sich, wo das Modell in anderen Programmen erscheint (und seine Größe, wenn sich die Einheit ändert). Vor dem Teilen in der Koordinationssoftware prüfen.",
   "report": {
     "offsetInGeometry": "Die großen Koordinaten stecken in der Geometrie, nicht in der Grundstücksplatzierung. Mit einem Projektbasispunkt nahe am Modell neu exportieren.",
+    "crsNotMetre": "Dieses Koordinatensystem ist in Fuß. Eine Kartenumrechnung hier würde Meterwerte in ein Fuß-Raster schreiben, daher wird sie nicht angeboten: Georeferenz im Autorenwerkzeug setzen.",
     "scaledConversion": "Diese Datei nutzt IfcMapConversionScaled; den Maßstab im Autorenwerkzeug prüfen.",
     "feetDetected": "Die Geschosshöhen sehen nach Fuß aus. Imperiale Einheiten werden nur gemeldet, nicht geändert.",
     "noUnitAssignment": "Die Datei hat keine Einheitenzuweisung, die korrigiert werden könnte.",
