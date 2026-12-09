@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clampCap, takeDaily, mailBudgetOk, recordMail, gateWrite, killed, MAIL_DAILY_MAX, MAIL_MONTHLY_MAX, WRITE_DAILY_MAX, type CounterKV } from './spend-guard'
+import { clampCap, takeDaily, mailBudgetOk, recordMail, gateWrite, killed, MAIL_DAILY_MAX, MAIL_MONTHLY_MAX, WRITE_DAILY_MAX, isOwnOrigin, originBlocked, nextBenchWrite, BENCH_DAILY_MAX, type CounterKV } from './spend-guard'
 import { createEventBudget } from './event-budget'
 import { recordLead } from '../leads/lead-mail'
 // @ts-expect-error plain JS Worker module
@@ -80,7 +80,7 @@ describe('gateWrite', () => {
     expect(await gateWrite({ WORKER_WRITE_DAILY_CAP: '5000' }, kv, '/lead', 'POST', NOW)).toEqual({ ok: false, reason: 'busy' })
   })
   it('worker answers a friendly 503 with Retry-After when paused', async () => {
-    const res = await worker.fetch(new Request('https://w.example/subscribe', { method: 'POST', body: '{}' }), { KILL_SUBSCRIBE: 'true', LEADS: memKV() })
+    const res = await worker.fetch(new Request('https://w.example/subscribe', { method: 'POST', headers: { Origin: 'https://www.ifcvieweronline.eu' }, body: '{}' }), { KILL_SUBSCRIBE: 'true', LEADS: memKV() })
     expect(res.status).toBe(503)
     expect(res.headers.get('Retry-After')).toBe('3600')
     const body = await res.json() as { error: string; message: string }
@@ -108,5 +108,54 @@ describe('bench never takes the shared write budget', () => {
     const { gateWrite } = await import('./spend-guard')
     expect(await gateWrite({}, kv, '/bench', 'POST')).toEqual({ ok: true })
     expect([...store.keys()].some((k) => k.startsWith('spend:writes'))).toBe(false)
+  })
+})
+
+describe('abuse guard (T-442)', () => {
+  it('isOwnOrigin accepts our domain, Pages previews and localhost only', () => {
+    for (const o of ['https://www.ifcvieweronline.eu', 'https://ifcvieweronline.eu', 'https://ifc-viewer-online.pages.dev', 'https://abc.ifc-viewer-online.pages.dev', 'http://localhost:5173', 'http://127.0.0.1:8787'])
+      expect(isOwnOrigin(o)).toBe(true)
+    for (const o of [null, undefined, '', 'null', 'https://evil.com', 'https://ifcvieweronline.eu.evil.com', 'https://evil.pages.dev', 'http://www.ifcvieweronline.eu', 'https://localhost:5173'])
+      expect(isOwnOrigin(o)).toBe(false)
+  })
+  it('originBlocked only gates POSTs to the public write routes, never /unsubscribe', () => {
+    for (const p of ['/subscribe', '/bench', '/lead', '/requests', '/booking']) {
+      expect(originBlocked(p, 'POST', null)).toBe(true)
+      expect(originBlocked(p, 'POST', 'https://www.ifcvieweronline.eu')).toBe(false)
+    }
+    expect(originBlocked('/unsubscribe', 'POST', null)).toBe(false)
+    expect(originBlocked('/bench', 'GET', null)).toBe(false)
+  })
+  it('nextBenchWrite counts per UTC day and stops at the cap', () => {
+    expect(nextBenchWrite(null, NOW)).toEqual({ day: '2026-12-05', writes: 1 })
+    expect(nextBenchWrite({ day: '2026-12-05', writes: 59 }, NOW)).toEqual({ day: '2026-12-05', writes: 60 })
+    expect(nextBenchWrite({ day: '2026-12-05', writes: BENCH_DAILY_MAX }, NOW)).toBeNull()
+    expect(nextBenchWrite({ day: '2026-12-04', writes: 999 }, NOW)).toEqual({ day: '2026-12-05', writes: 1 })
+  })
+  it('worker: POST without Origin → 403 and no KV touched; honeypot → fake 200', async () => {
+    const kv = memKV()
+    let touched = 0
+    const spy = { async get(k: string) { touched++; return kv.get(k) }, async put(k: string, v: string) { touched++; return kv.put(k, v) } }
+    for (const p of ['/bench', '/subscribe', '/lead', '/requests', '/booking']) {
+      const res = await worker.fetch(new Request('https://w' + p, { method: 'POST', body: '{"score":80}' }), { LEADS: spy, BENCH: spy })
+      expect(res.status).toBe(403)
+    }
+    expect(touched).toBe(0)
+    const hp = await worker.fetch(new Request('https://w/subscribe', { method: 'POST', headers: { Origin: 'http://localhost:5173' }, body: JSON.stringify({ email: 'a@b.co', website: 'spam' }) }), { LEADS: kv })
+    expect(await hp.json()).toEqual({ ok: true })
+    expect([...kv.map.keys()].filter((k) => !k.startsWith('spend:'))).toEqual([])
+  })
+  it('worker: bench stops writing once the daily cap is in the object', async () => {
+    const kv = memKV()
+    const day = new Date().toISOString().slice(0, 10)
+    const before = JSON.stringify({ n: 1, sum: 1, sumSq: 1, hist: new Array(10).fill(0), day, writes: BENCH_DAILY_MAX })
+    kv.map.set('bench:v1:global', before)
+    const rnd = Math.random
+    Math.random = () => 0
+    try {
+      const res = await worker.fetch(new Request('https://w/bench', { method: 'POST', headers: { Origin: 'http://localhost:5173' }, body: '{"score":80}' }), { BENCH: kv })
+      expect(await res.json()).toEqual({ ok: true, stored: false })
+      expect(kv.map.get('bench:v1:global')).toBe(before)
+    } finally { Math.random = rnd }
   })
 })

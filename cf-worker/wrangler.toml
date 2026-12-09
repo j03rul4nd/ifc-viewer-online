@@ -55,6 +55,12 @@ type         = "ratelimit"
 namespace_id = "1002"
 simple       = { limit = 60, period = 60 }
 
+[[unsafe.bindings]]
+name         = "BENCH_LIMITER"
+type         = "ratelimit"
+namespace_id = "1003"
+simple       = { limit = 5, period = 60 }
+
 # ── Benchmark store (KV) ────────────────────────────────────────────────────────
 # Powers the "your 82 vs industry avg 71 (n=…)" line and the benchmark blog data.
 # Stores ONLY the aggregate of anonymous numeric scores — NO model data, NO PII,

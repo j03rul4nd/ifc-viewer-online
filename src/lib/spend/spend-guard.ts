@@ -111,3 +111,41 @@ export async function gateWrite(
 }
 
 export const TRY_LATER = 'This is busy right now. Please try again tomorrow, or write to hola@ifcvieweronline.eu.'
+
+// ── Abuse guard (T-442) ───────────────────────────────────────────────────────
+
+/** Public write routes that must carry one of our own Origins (no Origin → 403). */
+export const ORIGIN_REQUIRED_ROUTES: readonly string[] = ['/subscribe', '/bench', '/lead', '/requests', '/booking']
+
+const OWN_ORIGINS = new Set(['https://www.ifcvieweronline.eu', 'https://ifcvieweronline.eu'])
+const PAGES_ORIGIN = /^https:\/\/([a-z0-9-]+\.)?ifc-viewer-online\.pages\.dev$/
+const DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1):\d{1,5}$/
+
+/** True when the Origin header is our domain, our Pages previews or a local dev server. */
+export function isOwnOrigin(origin: string | null | undefined): boolean {
+  if (!origin) return false
+  return OWN_ORIGINS.has(origin) || PAGES_ORIGIN.test(origin) || DEV_ORIGIN.test(origin)
+}
+
+/** True when a POST to `path` must be refused because its Origin is not ours. */
+export function originBlocked(path: string, method: string, origin: string | null | undefined): boolean {
+  return method === 'POST' && ORIGIN_REQUIRED_ROUTES.includes(path) && !isOwnOrigin(origin)
+}
+
+/** Max sampled writes to the bench KV object per UTC day. */
+export const BENCH_DAILY_MAX = 60
+
+/**
+ * Daily cap carried inside the bench object itself (zero extra writes).
+ * Returns the {day, writes} to store with the next write, or null when today's cap is reached.
+ */
+export function nextBenchWrite(
+  prev: { day?: unknown; writes?: unknown } | null | undefined,
+  now = new Date(),
+  cap = BENCH_DAILY_MAX,
+): { day: string; writes: number } | null {
+  const day = utcDay(now)
+  const w = prev && prev.day === day && Number.isFinite(prev.writes) ? Math.max(0, Math.floor(prev.writes as number)) : 0
+  if (w >= cap) return null
+  return { day, writes: w + 1 }
+}
