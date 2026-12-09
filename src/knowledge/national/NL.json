@@ -1,0 +1,81 @@
+{
+ "kind": "national",
+ "id": "NL",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "country": "NL",
+ "nameKey": "national.NL.name",
+ "langHints": [
+  "nl"
+ ],
+ "classificationSystems": [
+  {
+   "name": "NL-SfB",
+   "codeRegex": "^\\d{2}\\.\\d{2}$",
+   "verified": true,
+   "sources": [
+    "digigo-ils-2024"
+   ]
+  }
+ ],
+ "hooks": [
+  {
+   "id": "ils-nlsfb",
+   "adviceKey": "national.NL.ils-nlsfb",
+   "kIds": [
+    "K10",
+    "K11"
+   ],
+   "verified": true,
+   "sources": [
+    "digigo-ils-2024"
+   ]
+  },
+  {
+   "id": "ils-storeys",
+   "adviceKey": "national.NL.ils-storeys",
+   "kIds": [
+    "K05",
+    "K04"
+   ],
+   "verified": true,
+   "sources": [
+    "digigo-ils-2024"
+   ]
+  },
+  {
+   "id": "ils-origin",
+   "adviceKey": "national.NL.ils-origin",
+   "kIds": [
+    "K01"
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "multipliers": [
+  {
+   "ruleId": "RULE_MISSING_CLASSIFICATION",
+   "factor": 1.5,
+   "verified": true,
+   "sources": [
+    "digigo-ils-2024"
+   ]
+  },
+  {
+   "ruleId": "RULE_PROXY_OVERUSE",
+   "factor": 1.25,
+   "verified": true,
+   "sources": [
+    "digigo-ils-2024"
+   ]
+  }
+ ],
+ "verified": true,
+ "sources": [
+  "digigo-ils-2024",
+  "practice-heuristic"
+ ]
+}

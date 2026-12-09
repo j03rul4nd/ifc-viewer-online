@@ -1,0 +1,40 @@
+{
+ "kind": "type",
+ "id": "healthcare",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "R",
+ "nameKey": "type.healthcare.name",
+ "multipliers": [],
+ "requiredData": [
+  {
+   "ifc": "IfcSpace.Name",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Pset_SpaceFireSafetyRequirements",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcSystem",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_MEP_SYSTEM_MISSING": "type.healthcare.why.RULE_MEP_SYSTEM_MISSING",
+  "RULE_SPACE_AREA_MISSING": "type.healthcare.why.RULE_SPACE_AREA_MISSING"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

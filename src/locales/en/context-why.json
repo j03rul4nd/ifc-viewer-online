@@ -1,0 +1,259 @@
+{
+  "type": {
+    "residential": {
+      "name": "Residential",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Dwelling areas are usually read from space quantities.",
+        "RULE_MISSING_CLASSIFICATION": "Unit and room schedules are commonly grouped by classification."
+      }
+    },
+    "office": {
+      "name": "Office",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Net and gross areas per floor are a usual office deliverable.",
+        "RULE_PROXY_OVERUSE": "Curtain walls and ceilings often export as proxies in office models."
+      }
+    },
+    "healthcare": {
+      "name": "Healthcare",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Medical gas and ventilation systems are usually checked per system.",
+        "RULE_SPACE_AREA_MISSING": "Room data sheets usually rely on space codes and areas."
+      }
+    },
+    "education": {
+      "name": "Education",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Classroom areas are commonly checked against occupancy."
+      }
+    },
+    "steel_structure": {
+      "name": "Steel structure",
+      "why": {
+        "RULE_MISSING_MATERIAL": "Steel grade drives weight and fabrication lists.",
+        "RULE_LOD_QUANTITY_MISSING": "Length and weight per profile come from base quantities.",
+        "RULE_PROXY_OVERUSE": "Proxies drop out of steel takeoff by profile."
+      }
+    },
+    "concrete_precast_modular": {
+      "name": "Precast / modular concrete",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "Reinforcement often makes precast exports very large."
+      }
+    },
+    "mep_heavy": {
+      "name": "MEP services",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Elements outside a system cannot be traced or scheduled per system.",
+        "RULE_CONNECTED_MEP": "Without port connections there is no network to trace.",
+        "RULE_ELEMENT_IN_BUILDING": "Services without a storey are hard to locate on site."
+      }
+    },
+    "road": {
+      "name": "Road",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "Road entities (alignment, courses, kerbs) exist only in IFC 4.3."
+      }
+    },
+    "rail": {
+      "name": "Rail",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "Rail entities and cant exist only in IFC 4.3."
+      }
+    },
+    "bridge": {
+      "name": "Bridge",
+      "why": {
+        "RULE_SPATIAL_HIERARCHY": "Bridges exported as buildings with storeys lose their real structure."
+      }
+    },
+    "tunnel": {
+      "name": "Tunnel",
+      "why": {
+        "RULE_PROXY_OVERUSE": "IfcTunnel is not in IFC 4.3, so tunnels often arrive as proxies."
+      }
+    },
+    "site_landscape": {
+      "name": "Site / landscape",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "Terrain and tree meshes usually dominate site file size."
+      }
+    },
+    "renovation_heritage": {
+      "name": "Renovation / heritage",
+      "why": {
+        "RULE_EMPTY_PROPERTY_VALUE": "Existing, new and demolished status must be filled to separate quantities."
+      }
+    },
+    "industrial_plant": {
+      "name": "Industrial plant",
+      "why": {
+        "RULE_PROXY_OVERUSE": "Plant equipment often exports as single proxy meshes.",
+        "RULE_MEP_SYSTEM_MISSING": "Tag numbers and systems link equipment to P&IDs."
+      }
+    }
+  },
+  "k": {
+    "K01": {
+      "title": "Model far from origin"
+    },
+    "K02": {
+      "title": "No georeferencing"
+    },
+    "K03": {
+      "title": "Elements outside the spatial structure"
+    },
+    "K04": {
+      "title": "Elements in the building, not a storey"
+    },
+    "K05": {
+      "title": "Inconsistent storey names or elevations"
+    },
+    "K06": {
+      "title": "Too many proxies"
+    },
+    "K07": {
+      "title": "Predefined type not set"
+    },
+    "K08": {
+      "title": "USERDEFINED without object type"
+    },
+    "K09": {
+      "title": "Duplicate or invalid GlobalId"
+    },
+    "K10": {
+      "title": "No classification"
+    },
+    "K11": {
+      "title": "Classification system unusual for the country"
+    },
+    "K12": {
+      "title": "Base quantities missing"
+    },
+    "K13": {
+      "title": "Steel profile missing"
+    },
+    "K14": {
+      "title": "Steel weight missing"
+    },
+    "K15": {
+      "title": "Material missing"
+    },
+    "K16": {
+      "title": "Openings not voiding or filled"
+    },
+    "K17": {
+      "title": "Spaces missing or without area"
+    },
+    "K18": {
+      "title": "IsExternal / LoadBearing not set"
+    },
+    "K19": {
+      "title": "Fire rating empty"
+    },
+    "K20": {
+      "title": "MEP element not in a system"
+    },
+    "K21": {
+      "title": "Unconnected ports"
+    },
+    "K22": {
+      "title": "Alignment without business logic"
+    },
+    "K23": {
+      "title": "Infrastructure modelled as a building"
+    },
+    "K24": {
+      "title": "Demolished elements counted"
+    },
+    "K25": {
+      "title": "Self-intersecting faces",
+      "note": "buildingSMART disabled its own checks for this in December 2026; this is our check, not a bSI requirement."
+    },
+    "K26": {
+      "title": "Exporter add-in conflict"
+    },
+    "K27": {
+      "title": "Units do not match the geometry"
+    },
+    "K28": {
+      "title": "Generic or empty names"
+    },
+    "K29": {
+      "title": "Duplicate geometry"
+    },
+    "K30": {
+      "title": "Infrastructure file not in IFC 4.3"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "Spain",
+      "plan-bim-age": "Spanish central-government tenders phase in BIM under Orden PCM/818/2023; the calendar depends on contract value."
+    },
+    "UK": {
+      "name": "United Kingdom",
+      "uniclass": "UK projects usually classify with Uniclass 2015 (tables Co, En, SL, EF, Ss, Pr…).",
+      "iso19650-naming": "Common practice: ISO 19650 UK naming for files and containers.",
+      "cobie-handover": "Common practice: COBie handover needs spaces, types and systems."
+    },
+    "NL": {
+      "name": "Netherlands",
+      "ils-nlsfb": "BIM basis ILS asks for a 4-digit NL-SfB code on every element.",
+      "ils-storeys": "BIM basis ILS: every object on the right storey; only construction levels as storeys.",
+      "ils-origin": "Common practice: keep the model near the origin, the same origin for every discipline."
+    },
+    "SG": {
+      "name": "Singapore",
+      "corenetx-30k": "CORENET X has been mandatory since 1 Oct 2025 for new projects of 30,000 m² GFA or more.",
+      "corenetx-5k": "CORENET X becomes mandatory on 1 Oct 2026 for new projects of 5,000 m² GFA or more.",
+      "corenetx-ongoing": "CORENET X applies to ongoing projects from 1 Oct 2027.",
+      "ifc-sg": "IFC-SG is required for new erections and A&A works adding 5,000 m² GFA or more."
+    },
+    "DE": {
+      "name": "Germany",
+      "bim-deutschland": "Common practice: public projects follow BIM Deutschland templates."
+    },
+    "NORDIC": {
+      "name": "Nordic countries",
+      "simba-2": "Statsbygg (Norway) checks SIMBA requirements automatically: SIMBA 1.3 on IFC2x3, SIMBA 2.0 on IFC4.",
+      "cobim": "Common practice in Finland: COBIM requirements."
+    },
+    "US": {
+      "name": "United States",
+      "nbims": "Common practice: OmniClass / UniFormat classification."
+    }
+  },
+  "tool": {
+    "revit": {
+      "name": "Revit",
+      "ifc4x3-unexpected-errors": "Revit users report \"unexpected errors\" exporting IFC 4.3; check which elements the export log lists.",
+      "exporter-addin-conflict": "Revit 2026: if export fails, disable either the built-in exporter or the IFC add-in.",
+      "param-mapping-ui": "Revit 2027 maps parameters to property sets in Export Setup; check the mapping configuration.",
+      "base-quantities-off": "Common practice: enable \"Export base quantities\".",
+      "levels-as-storeys": "Common practice: export only building storeys, not every level."
+    },
+    "archicad": {
+      "name": "Archicad",
+      "ifc43-native": "Archicad 29 reads and writes IFC 4.3 natively.",
+      "ac29-early-43-missing-entities": "Early Archicad 29 builds omitted some entities in IFC 4.3 export; update to the latest build.",
+      "addon-props-fixed": "Archicad 29.x exports add-on property values; re-export from an updated build.",
+      "morph-proxies": "Common practice: morphs and objects export as proxies unless mapped."
+    },
+    "tekla": {
+      "name": "Tekla Structures",
+      "assembly-double-count": "Common practice: check assemblies and parts are not counted twice.",
+      "tekla-psets-not-qto": "Common practice: Tekla writes Tekla Quantity instead of Qto_ sets.",
+      "bolts-no-geometry": "Common practice: bolts may export without geometry."
+    },
+    "allplan": {
+      "name": "Allplan",
+      "rebar-heavy": "Common practice: reinforcement meshes make exports heavy."
+    },
+    "civil3d": {
+      "name": "Civil 3D",
+      "large-coordinates": "Common practice: survey coordinates are baked into geometry; use a map conversion.",
+      "alignment-geometry-only": "Common practice: check the alignment carries horizontal and vertical layouts."
+    }
+  }
+}

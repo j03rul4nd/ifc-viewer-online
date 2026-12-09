@@ -1,0 +1,47 @@
+{
+ "kind": "national",
+ "id": "NORDIC",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "country": "NORDIC",
+ "nameKey": "national.NORDIC.name",
+ "langHints": [
+  "no",
+  "sv",
+  "da",
+  "fi"
+ ],
+ "classificationSystems": [],
+ "hooks": [
+  {
+   "id": "simba-2",
+   "adviceKey": "national.NORDIC.simba-2",
+   "kIds": [
+    "K07",
+    "K10"
+   ],
+   "verified": true,
+   "sources": [
+    "bsi-ucm-simba"
+   ],
+   "scope": "Statsbygg (NO): SIMBA 1.3 IFC2x3, SIMBA 2.0 IFC4, mvdXML"
+  },
+  {
+   "id": "cobim",
+   "adviceKey": "national.NORDIC.cobim",
+   "kIds": [
+    "K10"
+   ],
+   "verified": false,
+   "sources": [
+    "cobim-2012"
+   ]
+  }
+ ],
+ "multipliers": [],
+ "verified": true,
+ "sources": [
+  "bsi-ucm-simba",
+  "cobim-2012"
+ ]
+}

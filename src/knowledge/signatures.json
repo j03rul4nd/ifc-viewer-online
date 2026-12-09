@@ -1,0 +1,472 @@
+{
+ "kind": "signatures",
+ "id": "signatures",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "weights": {
+  "strong": 3,
+  "supporting": 1,
+  "negative": -3
+ },
+ "keepRatioOfMax": 0.35,
+ "classGroups": {
+  "steel": [
+   "IfcBeam",
+   "IfcColumn",
+   "IfcMember",
+   "IfcPlate",
+   "IfcMechanicalFastener",
+   "IfcElementAssembly"
+  ],
+  "mep": [
+   "IfcFlowSegment",
+   "IfcFlowFitting",
+   "IfcFlowTerminal",
+   "IfcDuctSegment",
+   "IfcDuctFitting",
+   "IfcPipeSegment",
+   "IfcPipeFitting",
+   "IfcCableCarrierSegment",
+   "IfcCableSegment",
+   "IfcAirTerminal",
+   "IfcDistributionElement",
+   "IfcFlowController",
+   "IfcValve"
+  ]
+ },
+ "types": [
+  {
+   "id": "residential",
+   "group": "R",
+   "nameKey": "type.residential.name",
+   "strong": [
+    {
+     "spaceNameRegex": "bed|bath|kitchen|living|dormitor|cocina|sal[oó]n|slaapkamer|wohn|schlaf",
+     "minShare": 0.3
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcStair"
+    },
+    {
+     "storeysBetween": [
+      1,
+      12
+     ]
+    }
+   ],
+   "negative": [
+    {
+     "alignment": true
+    },
+    {
+     "classGroupShareAbove": [
+      "mep",
+      0.4
+     ]
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "office",
+   "group": "R",
+   "nameKey": "type.office.name",
+   "strong": [
+    {
+     "spaceNameRegex": "office|meeting|open plan|oficina|kantoor|b[uü]ro",
+     "minShare": 0.2
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcCurtainWall"
+    },
+    {
+     "classPresent": "IfcCovering"
+    },
+    {
+     "storeysBetween": [
+      4,
+      40
+     ]
+    }
+   ],
+   "negative": [
+    {
+     "alignment": true
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "healthcare",
+   "group": "R",
+   "nameKey": "type.healthcare.name",
+   "strong": [
+    {
+     "spaceNameRegex": "ward|icu|theatre|operating|patient|quir[oó]fano|habitaci[oó]n|op-saal",
+     "minShare": 0.1
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcSanitaryTerminal"
+    },
+    {
+     "classPresent": "IfcZone"
+    }
+   ],
+   "negative": [
+    {
+     "alignment": true
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "education",
+   "group": "R",
+   "nameKey": "type.education.name",
+   "strong": [
+    {
+     "spaceNameRegex": "classroom|aula|\\blab\\b|gym|klaslokaal|klassenraum",
+     "minShare": 0.2
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcFurniture"
+    }
+   ],
+   "negative": [
+    {
+     "alignment": true
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "steel_structure",
+   "group": "S",
+   "nameKey": "type.steel_structure.name",
+   "strong": [
+    {
+     "classGroupShareAbove": [
+      "steel",
+      0.6
+     ]
+    },
+    {
+     "classPresent": "IfcMechanicalFastener"
+    }
+   ],
+   "supporting": [
+    {
+     "psetPresent": "Tekla Common"
+    },
+    {
+     "profileNameRegex": "^(HEA|HEB|IPE|UB|UC|W\\d+X|SHS|RHS|CHS)"
+    },
+    {
+     "materialNameRegex": "S235|S275|S355"
+    },
+    {
+     "classPresent": "IfcElementAssembly"
+    }
+   ],
+   "negative": [
+    {
+     "classCountAbove": [
+      "IfcSpace",
+      20
+     ]
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "concrete_precast_modular",
+   "group": "S",
+   "nameKey": "type.concrete_precast_modular.name",
+   "strong": [
+    {
+     "classPresent": "IfcReinforcingBar"
+    },
+    {
+     "classPresent": "IfcReinforcingMesh"
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcElementAssembly"
+    },
+    {
+     "classPresent": "IfcTendon"
+    },
+    {
+     "classPresent": "IfcDiscreteAccessory"
+    }
+   ],
+   "negative": [],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "mep_heavy",
+   "group": "M",
+   "nameKey": "type.mep_heavy.name",
+   "strong": [
+    {
+     "classGroupShareAbove": [
+      "mep",
+      0.5
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcDistributionSystem"
+    },
+    {
+     "classPresent": "IfcDistributionPort"
+    }
+   ],
+   "negative": [],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "road",
+   "group": "I",
+   "nameKey": "type.road.name",
+   "strong": [
+    {
+     "spatialRoot": "IfcRoad"
+    },
+    {
+     "classPresent": "IfcCourse"
+    },
+    {
+     "classPresent": "IfcKerb"
+    },
+    {
+     "classPresent": "IfcPavement"
+    }
+   ],
+   "supporting": [
+    {
+     "alignment": true
+    },
+    {
+     "linearPlacement": true
+    },
+    {
+     "classPresent": "IfcEarthworksFill"
+    }
+   ],
+   "negative": [],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "rail",
+   "group": "I",
+   "nameKey": "type.rail.name",
+   "strong": [
+    {
+     "spatialRoot": "IfcRailway"
+    },
+    {
+     "classPresent": "IfcRail"
+    },
+    {
+     "classPresent": "IfcTrackElement"
+    },
+    {
+     "alignmentCant": true
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcSignal"
+    },
+    {
+     "psetPresent": "Pset_RailwayCommon"
+    }
+   ],
+   "negative": [],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "bridge",
+   "group": "I",
+   "nameKey": "type.bridge.name",
+   "strong": [
+    {
+     "spatialRoot": "IfcBridge"
+    },
+    {
+     "classPresent": "IfcBearing"
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcTendon"
+    },
+    {
+     "classPresent": "IfcPile"
+    },
+    {
+     "classPresent": "IfcDeepFoundation"
+    },
+    {
+     "alignment": true
+    }
+   ],
+   "negative": [],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "tunnel",
+   "group": "I",
+   "nameKey": "type.tunnel.name",
+   "strong": [
+    {
+     "spatialRoot": "IfcFacility"
+    }
+   ],
+   "supporting": [
+    {
+     "alignment": true
+    },
+    {
+     "nameRegex": "tunnel|t[uú]nel|tunnel ring|segment"
+    }
+   ],
+   "negative": [
+    {
+     "spatialRoot": "IfcBuilding"
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "site_landscape",
+   "group": "I",
+   "nameKey": "type.site_landscape.name",
+   "strong": [
+    {
+     "classPresent": "IfcGeographicElement"
+    },
+    {
+     "classPresent": "IfcEarthworksCut"
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcCivilElement"
+    },
+    {
+     "classPresent": "IfcSurfaceFeature"
+    }
+   ],
+   "negative": [
+    {
+     "classCountAbove": [
+      "IfcWall",
+      50
+     ]
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "renovation_heritage",
+   "group": "H",
+   "nameKey": "type.renovation_heritage.name",
+   "strong": [
+    {
+     "statusMix": [
+      "EXISTING",
+      "DEMOLISH",
+      "NEW"
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "proxyShareAbove": 0.1
+    },
+    {
+     "classPresent": "IfcAnnotation"
+    }
+   ],
+   "negative": [],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "industrial_plant",
+   "group": "M",
+   "nameKey": "type.industrial_plant.name",
+   "strong": [
+    {
+     "classPresent": "IfcTank"
+    },
+    {
+     "classPresent": "IfcFlowMovingDevice"
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcPipeSegment"
+    },
+    {
+     "proxyShareAbove": 0.2
+    }
+   ],
+   "negative": [],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ]
+}

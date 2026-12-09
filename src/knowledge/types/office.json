@@ -1,0 +1,49 @@
+{
+ "kind": "type",
+ "id": "office",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "R",
+ "nameKey": "type.office.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_CONNECTED_MEP",
+   "factor": 0.75,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "Qto_SpaceBaseQuantities.NetFloorArea",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Pset_SpaceOccupancyRequirements",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcZone",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_SPACE_AREA_MISSING": "type.office.why.RULE_SPACE_AREA_MISSING",
+  "RULE_PROXY_OVERUSE": "type.office.why.RULE_PROXY_OVERUSE"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}
