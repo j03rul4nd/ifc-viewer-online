@@ -1,1 +1,55 @@
-{}
+{
+  "current": "Now: length unit {{unit}}, CRS {{crs}}.",
+  "unitMissing": "missing",
+  "none": "none",
+  "nothing": "No georeference or unit fix is needed for this model.",
+  "epsgLabel": "Coordinate system (EPSG code)",
+  "epsgOk": "Will be written as {{code}}.",
+  "epsgHint": "Type the EPSG code of the site's grid, for example 25831.",
+  "fix": {
+    "epsgPrefix": {
+      "title": "Write the EPSG code in the standard form",
+      "why": "Other tools look for \"EPSG:<code>\"; this spelling is not recognised everywhere."
+    },
+    "mapScale": {
+      "title": "Set the map Scale for millimetre/centimetre units",
+      "why": "The model is in mm or cm but the conversion to the metre grid has no Scale, so it lands 1000× (or 100×) too far away."
+    },
+    "lengthUnit": {
+      "title": "Set the length unit the model is really drawn in",
+      "why": "Storey heights show the geometry is in a different unit than the file declares."
+    },
+    "doubleOffset": {
+      "title": "Remove the offset that is applied twice",
+      "why": "The site placement repeats the map conversion Eastings/Northings, so tools that apply both put the model twice as far away."
+    },
+    "createMapConversion": {
+      "title": "Move the offset into a map conversion (LoGeoRef 50)",
+      "why": "The model sits kilometres from the origin. The offset moves to IfcMapConversion and the site goes to the origin, which keeps precision."
+    }
+  },
+  "col": {
+    "field": "Field",
+    "before": "Before",
+    "after": "After"
+  },
+  "field": {
+    "eastings": "Eastings (m)",
+    "northings": "Northings (m)",
+    "height": "Height (m)",
+    "scale": "Scale",
+    "crs": "CRS",
+    "siteLocation": "Site location",
+    "unit": "Length unit",
+    "originDistance": "Model distance from origin"
+  },
+  "movesWarning": "This changes where the model appears in other tools (and its size if the unit changes). Check it in your coordination software before sharing.",
+  "report": {
+    "offsetInGeometry": "The large coordinates are inside the geometry, not in the site placement. Re-export from the authoring tool with a project base point near the model.",
+    "scaledConversion": "This file uses IfcMapConversionScaled; review its scale in the authoring tool.",
+    "feetDetected": "Storey heights look like feet. Imperial units are reported only, not changed.",
+    "noUnitAssignment": "The file has no unit assignment to correct.",
+    "needsEpsg": "An EPSG code is needed to create the map conversion.",
+    "noModelContext": "The file has no 3D model context to attach a map conversion to."
+  }
+}

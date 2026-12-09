@@ -1,1 +1,55 @@
-{}
+{
+  "current": "Aktuell: Längeneinheit {{unit}}, KBS {{crs}}.",
+  "unitMissing": "fehlt",
+  "none": "keins",
+  "nothing": "Für dieses Modell ist keine Korrektur von Georeferenz oder Einheiten nötig.",
+  "epsgLabel": "Koordinatensystem (EPSG-Code)",
+  "epsgOk": "Wird als {{code}} geschrieben.",
+  "epsgHint": "EPSG-Code des Lagenetzes eingeben, z. B. 25831.",
+  "fix": {
+    "epsgPrefix": {
+      "title": "EPSG-Code in Standardform schreiben",
+      "why": "Andere Programme erwarten \"EPSG:<Code>\"; diese Schreibweise wird nicht überall erkannt."
+    },
+    "mapScale": {
+      "title": "Kartenmaßstab (Scale) für Millimeter/Zentimeter setzen",
+      "why": "Das Modell ist in mm oder cm, die Umrechnung ins Meter-Raster hat aber keinen Scale – es landet 1000× (oder 100×) zu weit entfernt."
+    },
+    "lengthUnit": {
+      "title": "Tatsächliche Längeneinheit des Modells setzen",
+      "why": "Die Geschosshöhen zeigen, dass die Geometrie eine andere Einheit nutzt als deklariert."
+    },
+    "doubleOffset": {
+      "title": "Doppelt angewandten Versatz entfernen",
+      "why": "Die Grundstücksplatzierung wiederholt Eastings/Northings der Kartenumrechnung; Programme, die beides anwenden, setzen das Modell doppelt so weit weg."
+    },
+    "createMapConversion": {
+      "title": "Versatz in eine Kartenumrechnung verschieben (LoGeoRef 50)",
+      "why": "Das Modell liegt Kilometer vom Ursprung entfernt. Der Versatz wandert in IfcMapConversion, das Grundstück an den Ursprung – das erhält die Genauigkeit."
+    }
+  },
+  "col": {
+    "field": "Feld",
+    "before": "Vorher",
+    "after": "Nachher"
+  },
+  "field": {
+    "eastings": "Rechtswert (m)",
+    "northings": "Hochwert (m)",
+    "height": "Höhe (m)",
+    "scale": "Scale",
+    "crs": "KBS",
+    "siteLocation": "Lage des Grundstücks",
+    "unit": "Längeneinheit",
+    "originDistance": "Abstand des Modells zum Ursprung"
+  },
+  "movesWarning": "Dadurch ändert sich, wo das Modell in anderen Programmen erscheint (und seine Größe, wenn sich die Einheit ändert). Vor dem Teilen in der Koordinationssoftware prüfen.",
+  "report": {
+    "offsetInGeometry": "Die großen Koordinaten stecken in der Geometrie, nicht in der Grundstücksplatzierung. Mit einem Projektbasispunkt nahe am Modell neu exportieren.",
+    "scaledConversion": "Diese Datei nutzt IfcMapConversionScaled; den Maßstab im Autorenwerkzeug prüfen.",
+    "feetDetected": "Die Geschosshöhen sehen nach Fuß aus. Imperiale Einheiten werden nur gemeldet, nicht geändert.",
+    "noUnitAssignment": "Die Datei hat keine Einheitenzuweisung, die korrigiert werden könnte.",
+    "needsEpsg": "Für die Kartenumrechnung wird ein EPSG-Code benötigt.",
+    "noModelContext": "Die Datei hat keinen 3D-Modellkontext für eine Kartenumrechnung."
+  }
+}

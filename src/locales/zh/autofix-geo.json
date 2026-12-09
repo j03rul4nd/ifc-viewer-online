@@ -1,1 +1,55 @@
-{}
+{
+  "current": "当前:长度单位 {{unit}},坐标系 {{crs}}。",
+  "unitMissing": "缺失",
+  "none": "无",
+  "nothing": "该模型不需要任何地理参照或单位修复。",
+  "epsgLabel": "坐标系(EPSG 代码)",
+  "epsgOk": "将写为 {{code}}。",
+  "epsgHint": "输入场地坐标网格的 EPSG 代码,例如 25831。",
+  "fix": {
+    "epsgPrefix": {
+      "title": "以标准形式写入 EPSG 代码",
+      "why": "其他工具查找 \"EPSG:<代码>\";这种写法并非处处都能识别。"
+    },
+    "mapScale": {
+      "title": "为毫米/厘米单位设置地图 Scale",
+      "why": "模型单位为 mm 或 cm,但到米制网格的转换没有 Scale,因此位置偏远 1000 倍(或 100 倍)。"
+    },
+    "lengthUnit": {
+      "title": "设置模型实际使用的长度单位",
+      "why": "楼层高度表明几何所用单位与文件声明的不同。"
+    },
+    "doubleOffset": {
+      "title": "移除重复应用的偏移",
+      "why": "场地定位重复了地图转换的 Eastings/Northings,同时应用两者的工具会把模型放到两倍远处。"
+    },
+    "createMapConversion": {
+      "title": "将偏移移入地图转换(LoGeoRef 50)",
+      "why": "模型距原点数公里。偏移移入 IfcMapConversion,场地移到原点,从而保持精度。"
+    }
+  },
+  "col": {
+    "field": "字段",
+    "before": "之前",
+    "after": "之后"
+  },
+  "field": {
+    "eastings": "东坐标 (m)",
+    "northings": "北坐标 (m)",
+    "height": "高程 (m)",
+    "scale": "Scale",
+    "crs": "坐标系",
+    "siteLocation": "场地位置",
+    "unit": "长度单位",
+    "originDistance": "模型到原点的距离"
+  },
+  "movesWarning": "这会改变模型在其他工具中出现的位置(若单位改变,尺寸也会变)。共享前请在协调软件中核对。",
+  "report": {
+    "offsetInGeometry": "大坐标位于几何中,而非场地定位中。请在建模工具中将项目基点设在模型附近后重新导出。",
+    "scaledConversion": "该文件使用 IfcMapConversionScaled;请在建模工具中检查其比例。",
+    "feetDetected": "楼层高度看起来是英尺。英制单位只报告,不更改。",
+    "noUnitAssignment": "文件中没有可修正的单位分配。",
+    "needsEpsg": "创建地图转换需要 EPSG 代码。",
+    "noModelContext": "文件中没有可关联地图转换的 3D 模型上下文。"
+  }
+}

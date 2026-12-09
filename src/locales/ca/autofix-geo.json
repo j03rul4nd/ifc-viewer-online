@@ -1,1 +1,55 @@
-{}
+{
+  "current": "Ara: unitat de longitud {{unit}}, CRS {{crs}}.",
+  "unitMissing": "absent",
+  "none": "cap",
+  "nothing": "Aquest model no necessita cap correcció de georeferència ni d'unitats.",
+  "epsgLabel": "Sistema de coordenades (codi EPSG)",
+  "epsgOk": "S'escriurà com {{code}}.",
+  "epsgHint": "Escriu el codi EPSG de la malla de l'emplaçament, per exemple 25831.",
+  "fix": {
+    "epsgPrefix": {
+      "title": "Escriure el codi EPSG en la forma estàndard",
+      "why": "Altres eines busquen \"EPSG:<codi>\"; aquesta grafia no es reconeix a tot arreu."
+    },
+    "mapScale": {
+      "title": "Fixar la Scale del mapa per a unitats en mil·límetres/centímetres",
+      "why": "El model és en mm o cm però la conversió a la malla en metres no té Scale, i apareix 1000× (o 100×) més lluny."
+    },
+    "lengthUnit": {
+      "title": "Fixar la unitat de longitud en què està dibuixat el model",
+      "why": "Les altures de planta mostren que la geometria fa servir una unitat diferent de la declarada."
+    },
+    "doubleOffset": {
+      "title": "Treure el desplaçament aplicat dues vegades",
+      "why": "L'emplaçament repeteix les Eastings/Northings de la conversió, i les eines que apliquen totes dues situen el model al doble de distància."
+    },
+    "createMapConversion": {
+      "title": "Moure el desplaçament a una conversió de mapa (LoGeoRef 50)",
+      "why": "El model és a quilòmetres de l'origen. El desplaçament passa a IfcMapConversion i l'emplaçament a l'origen, cosa que conserva la precisió."
+    }
+  },
+  "col": {
+    "field": "Camp",
+    "before": "Abans",
+    "after": "Després"
+  },
+  "field": {
+    "eastings": "Eastings (m)",
+    "northings": "Northings (m)",
+    "height": "Altura (m)",
+    "scale": "Scale",
+    "crs": "CRS",
+    "siteLocation": "Posició de l'emplaçament",
+    "unit": "Unitat de longitud",
+    "originDistance": "Distància del model a l'origen"
+  },
+  "movesWarning": "Això canvia on apareix el model en altres eines (i la seva mida si canvia la unitat). Comprova-ho al teu programari de coordinació abans de compartir-lo.",
+  "report": {
+    "offsetInGeometry": "Les coordenades grans són a la geometria, no a l'emplaçament. Torna a exportar des de l'eina d'autor amb un punt base a prop del model.",
+    "scaledConversion": "Aquest fitxer fa servir IfcMapConversionScaled; revisa'n l'escala a l'eina d'autor.",
+    "feetDetected": "Les altures de planta semblen peus. Les unitats imperials només s'informen, no es canvien.",
+    "noUnitAssignment": "El fitxer no té assignació d'unitats per corregir.",
+    "needsEpsg": "Cal un codi EPSG per crear la conversió de mapa.",
+    "noModelContext": "El fitxer no té context 3D de model on associar una conversió de mapa."
+  }
+}

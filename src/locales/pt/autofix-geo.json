@@ -1,1 +1,55 @@
-{}
+{
+  "current": "Agora: unidade de comprimento {{unit}}, CRS {{crs}}.",
+  "unitMissing": "ausente",
+  "none": "nenhum",
+  "nothing": "Este modelo não precisa de nenhuma correção de georreferência nem de unidades.",
+  "epsgLabel": "Sistema de coordenadas (código EPSG)",
+  "epsgOk": "Será escrito como {{code}}.",
+  "epsgHint": "Escreva o código EPSG da grelha do local, por exemplo 25831.",
+  "fix": {
+    "epsgPrefix": {
+      "title": "Escrever o código EPSG na forma padrão",
+      "why": "Outras ferramentas procuram \"EPSG:<código>\"; esta grafia não é reconhecida em todo o lado."
+    },
+    "mapScale": {
+      "title": "Definir a Scale do mapa para unidades em milímetros/centímetros",
+      "why": "O modelo está em mm ou cm mas a conversão para a grelha em metros não tem Scale, por isso fica 1000× (ou 100×) longe demais."
+    },
+    "lengthUnit": {
+      "title": "Definir a unidade de comprimento real do modelo",
+      "why": "As alturas dos pisos mostram que a geometria usa uma unidade diferente da declarada."
+    },
+    "doubleOffset": {
+      "title": "Remover o deslocamento aplicado duas vezes",
+      "why": "O posicionamento do local repete os Eastings/Northings da conversão; as ferramentas que aplicam ambos colocam o modelo ao dobro da distância."
+    },
+    "createMapConversion": {
+      "title": "Mover o deslocamento para uma conversão de mapa (LoGeoRef 50)",
+      "why": "O modelo está a quilómetros da origem. O deslocamento passa para IfcMapConversion e o local para a origem, o que preserva a precisão."
+    }
+  },
+  "col": {
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Depois"
+  },
+  "field": {
+    "eastings": "Eastings (m)",
+    "northings": "Northings (m)",
+    "height": "Altura (m)",
+    "scale": "Scale",
+    "crs": "CRS",
+    "siteLocation": "Posição do local",
+    "unit": "Unidade de comprimento",
+    "originDistance": "Distância do modelo à origem"
+  },
+  "movesWarning": "Isto muda onde o modelo aparece noutras ferramentas (e o seu tamanho se a unidade mudar). Verifique no seu software de coordenação antes de partilhar.",
+  "report": {
+    "offsetInGeometry": "As coordenadas grandes estão na geometria, não no posicionamento do local. Volte a exportar da ferramenta de autoria com um ponto base perto do modelo.",
+    "scaledConversion": "Este ficheiro usa IfcMapConversionScaled; reveja a escala na ferramenta de autoria.",
+    "feetDetected": "As alturas dos pisos parecem pés. As unidades imperiais são apenas reportadas, não alteradas.",
+    "noUnitAssignment": "O ficheiro não tem atribuição de unidades para corrigir.",
+    "needsEpsg": "É necessário um código EPSG para criar a conversão de mapa.",
+    "noModelContext": "O ficheiro não tem contexto 3D de modelo para associar uma conversão de mapa."
+  }
+}
