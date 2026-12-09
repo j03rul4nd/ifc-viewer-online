@@ -1,1 +1,22 @@
-{}
+{
+  "intro": "Se añadirán cantidades calculadas desde la geometría a {{count}} elementos. Los valores se escriben en las unidades del proyecto.",
+  "col": {
+    "class": "Clase",
+    "count": "Elementos",
+    "sample": "Ejemplo",
+    "volume": "Volumen (m³)",
+    "weight": "Peso (kg)"
+  },
+  "sample": "{{name}}: {{length}} m, {{volume}} m³",
+  "total": "Total",
+  "weight": "Escribir NetWeight en elementos de acero",
+  "density": "Densidad",
+  "method": "Marcadas como \"IFCVO computed from geometry\". Nunca se sobrescriben conjuntos de cantidades existentes.",
+  "existing": "Elementos que ya tienen cantidades (sin tocar): {{count}}",
+  "excluded": "Excluidos: {{count}}",
+  "reason": {
+    "unsupported-class": "clase no admitida",
+    "no-geometry": "sin geometría",
+    "open-mesh": "la malla no está cerrada"
+  }
+}

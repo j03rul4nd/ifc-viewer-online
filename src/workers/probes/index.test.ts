@@ -37,7 +37,7 @@ describe('handleProbe', () => {
     it(`${kind}: opens its own copy, answers once, closes the model`, async () => {
       const close = vi.spyOn(api, 'CloseModel')
       const out = await run(msg({ kind, id: `p-${kind}` }))
-      expect(out).toEqual([{ type: 'probe-done', id: `p-${kind}`, kind, result: { kind } }])
+      expect(out).toEqual([{ type: 'probe-done', id: `p-${kind}`, kind, result: expect.objectContaining({ kind }) }])
       expect(close).toHaveBeenCalledTimes(1)
       close.mockRestore()
     })

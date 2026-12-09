@@ -25,8 +25,8 @@ const issue = (over: Partial<ValidationIssue> = {}): ValidationIssue => ({
 } as ValidationIssue)
 
 describe('confirm fixers in the registry', () => {
-  it('stubs register nothing yet (F4a/b/c fill them in)', () => {
-    expect(CONFIRM_FIXERS).toEqual([])
+  it('stubs register nothing yet (F4a/b fill them in; F4c registers qto)', () => {
+    expect(CONFIRM_FIXERS.filter((f) => f.kind !== 'qto')).toEqual([])
     expect(hasConfirmFixer('RULE_PROXY_OVERUSE')).toBe(false)
   })
 

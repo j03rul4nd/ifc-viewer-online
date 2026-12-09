@@ -1,1 +1,22 @@
-{}
+{
+  "intro": "将为 {{count}} 个构件添加由几何计算的工程量。数值以项目单位写入。",
+  "col": {
+    "class": "类别",
+    "count": "构件",
+    "sample": "示例",
+    "volume": "体积 (m³)",
+    "weight": "重量 (kg)"
+  },
+  "sample": "{{name}}：{{length}} m，{{volume}} m³",
+  "total": "合计",
+  "weight": "为钢构件写入 NetWeight",
+  "density": "密度",
+  "method": "标记为 \"IFCVO computed from geometry\"。现有工程量集绝不会被覆盖。",
+  "existing": "已有工程量的构件（不变）：{{count}}",
+  "excluded": "已排除：{{count}}",
+  "reason": {
+    "unsupported-class": "不支持的类别",
+    "no-geometry": "无几何",
+    "open-mesh": "网格未闭合"
+  }
+}
