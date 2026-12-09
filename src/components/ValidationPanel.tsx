@@ -31,7 +31,8 @@ import { parseAppUrlParams } from '../lib/url-params'
 
 // Read once, when the page loads: later navigation (landing → viewer) may rewrite the URL.
 const URL_RULE = typeof window === 'undefined' ? undefined : parseAppUrlParams().rule
-import { buildFixGuidCommand, buildRenameCommand, pendingNamesForModel } from '../lib/diffStore'
+import { pendingNamesForModel } from '../lib/diffStore'
+import { getEditField, isAutoFixable, isNameEditable as isNameEditableRule, planBatchFixCommands, planFixCommands, selectAutoFixable } from '../lib/autofix/registry'
 import { useBatchFixStore, type FixBatch } from '../stores/batchFixStore'
 import { buildPendingIndex, type PendingIndex } from '../lib/fix/pending'
 import {
@@ -294,13 +295,7 @@ function PathBreadcrumb({ path }: { path: string[] }) {
 
 // ── Which rules allow inline name editing ─────────────────────────────────────
 
-const NAME_EDIT_RULES = new Set([
-  'RULE_EMPTY_NAME', 'RULE_EMPTY_LONGNAME', 'RULE_DUPLICATE_NAME', 'RULE_NAMING_CONVENTION',
-])
-
-function getEditField(ruleId: string): 'Name' | 'LongName' {
-  return ruleId === 'RULE_EMPTY_LONGNAME' ? 'LongName' : 'Name'
-}
+// Rule lists live in the auto-fix registry (src/lib/autofix/registry.ts).
 
 // ── Issue row ─────────────────────────────────────────────────────────────────
 
@@ -319,7 +314,7 @@ function IssueRow({
   const [editing, setEditing]     = useState(false)
   const [editValue, setEditValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const isNameEditable = NAME_EDIT_RULES.has(issue.ruleId)
+  const isNameEditable = isNameEditableRule(issue.ruleId)
 
   const startEdit = (): void => {
     setEditValue(issue.elementName === '(empty)' ? '' : issue.elementName)
@@ -2068,28 +2063,24 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   }, [setSelection, onJumpToElement])
 
   const handleAutoFix = useCallback((issue: ValidationIssue) => {
-    if ((issue.ruleId === 'RULE_DUPLICATE_GUID' || issue.ruleId === 'RULE_INVALID_GUID_FORMAT') && issue.globalId) {
+    if (isAutoFixable(issue) && issue.globalId) {
       trackGuidFixed({ guid_count: 1 })
       trackIssueFixApplied({ rule_id: issue.ruleId, fix_type: 'auto_fix' })
-      addCommand(buildFixGuidCommand(issue.expressId, issue.globalId, issue.modelId))
+      for (const cmd of planFixCommands(issue)) addCommand(cmd)
     }
   }, [addCommand])
 
   const handleBatchFix = useCallback(() => {
-    const fixable = filtered.filter(
-      (i) => i.autoFixable && (i.ruleId === 'RULE_DUPLICATE_GUID' || i.ruleId === 'RULE_INVALID_GUID_FORMAT') && i.globalId,
-    )
+    const fixable = selectAutoFixable(filtered)
     if (fixable.length === 0) return
     trackGuidFixed({ guid_count: fixable.length })
     trackIssueFixApplied({ rule_id: 'RULE_DUPLICATE_GUID', fix_type: 'batch_guid' })
-    for (const issue of fixable) {
-      addCommand(buildFixGuidCommand(issue.expressId, issue.globalId!, issue.modelId))
-    }
+    for (const cmd of planBatchFixCommands(fixable)) addCommand(cmd)
   }, [filtered, addCommand])
 
   const handleNameFix = useCallback((issue: ValidationIssue, field: 'Name' | 'LongName', newValue: string) => {
-    const oldValue = issue.elementName === '(empty)' ? '' : issue.elementName
-    addCommand(buildRenameCommand(issue.expressId, field, oldValue, newValue, issue.modelId))
+    void field // the fixer knows its field (getEditField)
+    for (const cmd of planFixCommands(issue, { newValue })) addCommand(cmd)
     trackIssueFixApplied({ rule_id: issue.ruleId, fix_type: 'name_edit' })
   }, [addCommand])
 
@@ -2531,7 +2522,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     }
   }, [openGroups.size, grouped])
 
-  const autoFixableCount = filtered.filter((i) => i.autoFixable).length
+  const autoFixableCount = selectAutoFixable(filtered).length
 
   // ── Flattened virtual list ────────────────────────────────────────────
   // Headers + visible issue rows + "show more" expanders collapse into a single

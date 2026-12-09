@@ -20,6 +20,7 @@ import type {
 } from '../../types'
 import { fixGuideUrl } from '../../lib/fix-guide-url'
 import type { ScoreContribution } from '../../lib/validator'
+import { getEditField, isNameEditable as isNameEditableRule } from '../../lib/autofix/registry'
 import { isBatchRenameRule, type BatchRenameRule } from '../../lib/fix/batch-rename'
 import type { PendingIndex } from '../../lib/fix/pending'
 import type { FixSummary } from '../../lib/fix/score-delta'
@@ -126,10 +127,7 @@ export interface ValidationMobileVM {
 
 // ── Local helpers (kept out of the desktop module to avoid an import cycle) ────
 
-const NAME_EDIT_RULES = new Set([
-  'RULE_EMPTY_NAME', 'RULE_EMPTY_LONGNAME', 'RULE_DUPLICATE_NAME', 'RULE_NAMING_CONVENTION',
-])
-const editField = (ruleId: string): 'Name' | 'LongName' => (ruleId === 'RULE_EMPTY_LONGNAME' ? 'LongName' : 'Name')
+const editField = getEditField
 
 function sevColor(sev: ValidationIssue['severity']): string {
   return sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warn)' : 'var(--info)'
@@ -655,7 +653,7 @@ function IssueCard({
   const [editing, setEditing] = useState(false)
   const [editValue, setEditValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const isNameEditable = NAME_EDIT_RULES.has(issue.ruleId)
+  const isNameEditable = isNameEditableRule(issue.ruleId)
   const ruleMeta = RULE_METADATA[issue.ruleId]
   const ruleLabel = getRuleLabel(issue.ruleId, i18n.language)
   const ruleColor = ruleMeta?.defaultSeverity === 'error' ? 'var(--danger)' : ruleMeta?.defaultSeverity === 'warning' ? 'var(--warn)' : 'var(--info)'
