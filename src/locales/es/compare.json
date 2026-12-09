@@ -188,6 +188,18 @@
         "property_changed": "{{key}}: {{before}} → {{after}}",
         "properties_changed": "{{count}} propiedades cambiadas",
         "unchanged": "Sin cambios"
+      },
+      "qty": {
+        "sheet": "Cantidades",
+        "title": "Cantidades por clase",
+        "class": "Clase",
+        "countA": "Nº A",
+        "countB": "Nº B",
+        "volA": "Volumen A (m³)",
+        "volB": "Volumen B (m³)",
+        "delta": "Δ volumen (m³)",
+        "partial": "Volumen medido en {{measured}} de {{total}} elementos",
+        "none": "Sin cambios de cantidades entre las dos versiones"
       }
     }
   },

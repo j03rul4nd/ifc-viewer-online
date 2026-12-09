@@ -5,6 +5,7 @@
 // Everything here is plain data (structured-clone / JSON safe) so a diff can be
 // computed in a worker, stored in IndexedDB and exported without conversion.
 
+import type { QuantityRow } from './quantity-deltas'
 import type { DiffOptions, ElementDiff, ModelSnapshot, SetDiff, SnapElement } from './types'
 
 export type MatchMethod = 'guid' | 'tag' | 'geometry' | 'split' | 'merge' | 'none'
@@ -57,6 +58,8 @@ export interface RevisionDiff extends Omit<SetDiff, 'elements'> {
    * Addition over spec §3.5.
    */
   noise?: number
+  /** DIFF-1: count and volume per IFC class, before/after. Optional: older stored diffs lack it. */
+  quantities?: QuantityRow[]
 }
 
 export interface RevisionOptions extends DiffOptions {

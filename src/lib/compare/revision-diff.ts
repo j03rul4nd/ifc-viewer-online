@@ -13,6 +13,7 @@
 //
 // Then: origin correction, classification by kind, deltas and a summary key.
 
+import { quantityDeltas } from './quantity-deltas'
 import type {
   ChangeCategory, DiffCounts, FieldChange, ModelSnapshot, Scalar, SnapElement,
 } from './types'
@@ -470,5 +471,6 @@ export function diffRevisions(
     ...rest,
     counts, byClass, byStorey, byCategory,
     version: 1, options: o, originShift, guidRegenerated, byKind, changes, noise,
+    quantities: quantityDeltas(base, head),
   }
 }

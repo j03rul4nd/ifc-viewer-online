@@ -186,6 +186,18 @@
         "property_changed": "{{key}}：{{before}} → {{after}}",
         "properties_changed": "{{count}} 个属性已变更",
         "unchanged": "未变更"
+      },
+      "qty": {
+        "sheet": "数量",
+        "title": "按类别统计数量",
+        "class": "类别",
+        "countA": "数量 A",
+        "countB": "数量 B",
+        "volA": "体积 A (m³)",
+        "volB": "体积 B (m³)",
+        "delta": "Δ 体积 (m³)",
+        "partial": "{{total}} 个构件中 {{measured}} 个测得体积",
+        "none": "两个版本之间数量无变化"
       }
     }
   },

@@ -97,7 +97,7 @@ Team/Project features (shared policies, approvals, storage, guests) follow as
 | 1 | QG-3 gate report (HTML/PDF) with logo + BCF of failing checks | QG-1, delivery HTML | **done** (`report.ts`, branding in `GatePanel.tsx`) |
 | 1 | QG-4 local gate history per model + "what got worse" | QG-1 | **done** (`history.ts`, history section in `GatePanel.tsx`) |
 | 1 | QG-5 clash evidence feed (open clashes after suppressions) | QG-1, clash | |
-| 1 | DIFF-1 aggregate deltas (area, volume, counts by class) in the diff report | compare, takeoff | |
+| 1 | ~~DIFF-1 aggregate deltas~~ **done**: count and volume per class (before/after/Δ) in the revision panel and the XLSX "Quantities" sheet. Area pending: the geometry fingerprint has no surface area | compare | |
 | 2 | Org/project/revision persistence, approvals, ISO 19650 states, team issues | first payment → Neon (v6) | dark, merge per pilot |
 | 2 | Shared policies ("house standard"), external review links with expiry | v6 | |
 | 3 | Tender Compliance: requirement records with source doc/page, method, owner, status, evidence; compile verifiable ones to IDS/gate checks; optional AI proposals (opt-in, never auto-approved) | QG-1, requirements link | design |

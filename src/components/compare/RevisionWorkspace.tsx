@@ -23,6 +23,8 @@ import { MobileSheet } from '../mobile/MobileSheet'
 import { recomputeDiff, useRevisionStore, type ViewMode } from './revisionStore'
 import RevisionList, { KindBadge } from './RevisionList'
 import { useRevisionText } from './useRevisionText'
+import { changedQuantities } from '../../lib/compare/quantity-deltas'
+import type { RevisionDiff } from '../../lib/compare/revision-types'
 import { useUIStore } from '../../stores/uiStore'
 import RevisionExports from './RevisionExports'
 import RevisionReportOffer from '../honey/RevisionReportOffer'
@@ -45,6 +47,50 @@ const chip = 'h-8 px-2.5 rounded-full border text-[11.5px] inline-flex items-cen
 const sel = 'h-9 sm:h-8 px-2 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] text-[12px] sm:text-[11.5px] text-[var(--text-dim)] w-full min-w-0'
 
 // ── Before / after table (M4) ────────────────────────────────────────────────
+
+function QuantityDeltas({ diff }: { diff: RevisionDiff }) {
+  const { t, className, num } = useRevisionText()
+  if (!diff.quantities) return null
+  const rows = changedQuantities(diff.quantities)
+  const measured = diff.quantities.reduce((n, r) => n + r.volumeMeasured, 0)
+  const total = diff.quantities.reduce((n, r) => n + r.volumeTotal, 0)
+  const f = (x: number): string => num(Math.round(x * 1000) / 1000, 3)
+  const sign = (x: number, s: string): string => (x > 0 ? `+${s}` : s)
+  const q = (k: string, o?: Record<string, unknown>): string => (t as unknown as (key: string, o?: Record<string, unknown>) => string)(`report.revision.qty.${k}`, o)
+  return (
+    <details className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[11.5px]" data-testid="rc-quantities">
+      <summary className="cursor-pointer text-[var(--text-dim)]">{q('title')} · {rows.length}</summary>
+      {rows.length === 0 ? <p className="m-0 mt-1 text-[var(--text-faint)]">{q('none')}</p> : (
+        <div className="overflow-x-auto mt-1">
+          <table className="w-full border-collapse tabular-nums">
+            <thead><tr className="text-left text-[10.5px] text-[var(--text-faint)]">
+              <th className="py-1 pr-3 font-medium">{q('class')}</th>
+              <th className="py-1 pr-3 font-medium text-right">{q('countA')}</th>
+              <th className="py-1 pr-3 font-medium text-right">{q('countB')}</th>
+              <th className="py-1 pr-3 font-medium text-right">{q('volA')}</th>
+              <th className="py-1 pr-3 font-medium text-right">{q('volB')}</th>
+              <th className="py-1 font-medium text-right">{q('delta')}</th>
+            </tr></thead>
+            <tbody>{rows.map((r) => {
+              const dv = r.volumeAfter - r.volumeBefore, dc = r.countAfter - r.countBefore
+              return (
+                <tr key={r.ifcClass} className="border-t border-[var(--border)]">
+                  <td className="py-1 pr-3 text-[var(--text)]">{className(r.ifcClass)}</td>
+                  <td className="py-1 pr-3 text-right text-[var(--text-faint)]">{r.countBefore}</td>
+                  <td className="py-1 pr-3 text-right text-[var(--text)]">{r.countAfter}{dc !== 0 && <span className="text-[var(--text-faint)]"> ({sign(dc, String(dc))})</span>}</td>
+                  <td className="py-1 pr-3 text-right text-[var(--text-faint)]">{f(r.volumeBefore)}</td>
+                  <td className="py-1 pr-3 text-right text-[var(--text)]">{f(r.volumeAfter)}</td>
+                  <td className="py-1 text-right text-[var(--text)]">{sign(dv, f(dv))}</td>
+                </tr>
+              )
+            })}</tbody>
+          </table>
+        </div>
+      )}
+      {measured < total && <p className="m-0 mt-1 text-[10.5px] text-[var(--text-faint)]">{q('partial', { measured, total })}</p>}
+    </details>
+  )
+}
 
 function ChangeTable({ c }: { c: RevisionChange }) {
   const { t } = useRevisionText()
@@ -502,6 +548,7 @@ export default function RevisionWorkspace({ viewerApiRef, onClose: closeNow, onB
       <TourOffer />
       <div className="text-[10.5px] text-[var(--text-faint)]" data-testid="rc-paused">{t('rc.paused')}</div>
       {diff.guidRegenerated && <div className="px-3 py-2 rounded-lg text-[11.5px] border border-[var(--warning)] text-[var(--warning)] bg-[var(--warning)]/10" data-testid="rc-guid-warning" role="alert">{t('rc.guidRegenerated')}</div>}
+      <QuantityDeltas diff={diff} />
       {diff.originShift && <div className="px-3 py-1.5 rounded-lg text-[11px] border border-[var(--border)] text-[var(--text-dim)]">{t('rc.originShift', { x: num(diff.originShift[0] * 1000), y: num(diff.originShift[1] * 1000), z: num(diff.originShift[2] * 1000) })}</div>}
     </>
   )
