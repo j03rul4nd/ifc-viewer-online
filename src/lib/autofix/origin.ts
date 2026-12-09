@@ -42,13 +42,20 @@ const PATTERNS: Pattern[] = [
   { tool: 'civil3d', re: /civil\s*3d|autocad\s+civil/i, version: /(20\d\d)/ },
   { tool: 'revit', re: /revit/i, version: /revit\s*(20\d\d)/i },
   { tool: 'tekla', re: /tekla/i, version: /tekla\s+structures\s*(?:version\s*)?(20\d\d(?:\s*sp\d+)?|\d+(?:\.\d+)*)/i },
-  { tool: 'archicad', re: /archicad/i, version: /archicad(?:[-\s]*64)?[-\s]*(\d{2}(?:\.\d+)*)/i },
+  { tool: 'archicad', re: /archicad|graphisoft/i, version: /archicad(?:[-\s]*64)?[-\s]*(\d{2}(?:\.\d+)*)/i },
   { tool: 'allplan', re: /allplan/i, version: /allplan\s*(20\d\d(?:[-.]\d+)*)/i },
   { tool: 'vectorworks', re: /vectorworks/i, version: /vectorworks\s*(20\d\d)/i },
   { tool: 'ifcopenshell', re: /ifcopenshell|blenderbim|bonsai/i, version: /(?:ifcopenshell|blenderbim|bonsai)\D*(\d+\.\d+(?:\.\d+)*)/i },
 ]
 
+const REVIT_EXPORTER_SIGNATURE = /exporter\b.*alternate ui/i
+
 const clean = (s?: string | null) => (s ?? '').trim()
+
+/** Tool whose name pattern matches `text` (shared with the legacy adapter). */
+export function matchTool(text: string | null | undefined): AuthoringTool | undefined {
+  return match(clean(text))?.tool
+}
 
 function match(text: string): Pattern | undefined {
   return text ? PATTERNS.find((p) => p.re.test(text)) : undefined
@@ -89,6 +96,13 @@ export function detectAuthoringTool(input: OriginInput): AuthoringOrigin {
   else {
     const pMeta = match(meta)
     if (pMeta) { p = pMeta; confidence = 0.4 }
+  }
+
+  // Revit's exporter leaves its own name out of FILE_NAME ("21.1.0.0 - Exporter
+  // 21.1.0.0 - Alternate UI 21.1.0.0"); that signature alone still means Revit.
+  if (!p && REVIT_EXPORTER_SIGNATURE.test(`${orig} ${pre}`)) {
+    p = PATTERNS.find((x) => x.tool === 'revit')
+    confidence = 0.6
   }
 
   if (!p) {
