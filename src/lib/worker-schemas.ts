@@ -4,6 +4,7 @@
 // src/types/index.ts — the type exports below are derived from the schemas so
 // TypeScript will catch divergence at compile time.
 
+import type { ContextSummaryV1 } from './context/types'
 import { z } from 'zod'
 import { AppError, WorkerError } from './errors'
 import { createLogger } from './logger'
@@ -94,6 +95,11 @@ const ValidationResultSchema = z.object({
     // parse of a stamped result cannot drop it.
     edits: z.number().int().nonnegative().optional(),
   }).optional(),
+  // E-CONTEXT C-1. Declared so Zod does not strip it; the shape is owned by
+  // lib/context/summary.ts (capped there), only the version is checked here.
+  contextSummary: z.custom<ContextSummaryV1>(
+    (v) => typeof v === 'object' && v !== null && (v as { v?: unknown }).v === 1,
+  ).optional(),
 })
 
 const SpatialPartSchema = z.object({

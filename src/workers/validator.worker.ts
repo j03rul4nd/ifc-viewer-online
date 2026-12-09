@@ -134,6 +134,7 @@ import { suggestStoreyForZ, type StoreyLevel } from '../lib/autofix/storey'
 import { rulePsetBooleanAsText, ruleEmptyPset } from './validator-optional-rules'
 import { handleProbe, type ProbeMessage } from './probes'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
+import { collectContextSummary } from '../lib/context/collect' // E-CONTEXT C-1
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
 // web-ifc GetLine returns objects where each attribute is an IfcValue wrapper.
@@ -3334,6 +3335,8 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       // had been seen.
       unreadableEntities,
       ...(clashCap ? { metadata: { clashCapped: clashCap } } : {}),
+      // E-CONTEXT C-1: small capped model summary, primary worker only.
+      ...(!skipTree ? { contextSummary: collectContextSummary({ api: api!, modelId, buffer, schema: fileSchema }) } : {}),
     }
 
     post({ type: 'done', id, result })

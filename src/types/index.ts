@@ -283,6 +283,8 @@ export interface ValidationResult {
   unreadableEntities?: number
   /** 0–100 quality score, calculated client-side after worker returns. Higher = fewer issues. */
   qualityScore?: number
+  /** E-CONTEXT: capped model summary (2–5 KB) for context detection. Absent on older/cached results. */
+  contextSummary?: import('../lib/context/types').ContextSummaryV1
   metadata?: {
     /** Set when clash detection was capped at CLASH_ELEMENT_LIMIT elements. */
     clashCapped?: { checkedCount: number; totalCount: number }

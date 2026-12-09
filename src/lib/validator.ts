@@ -12,6 +12,7 @@
 //   • Model-aware — all operations accept an optional modelId so results are
 //     stored under the correct model key when multiple models are loaded.
 
+import type { ContextSummaryV1 } from './context/types'
 import { match } from 'ts-pattern'
 import { useValidationStore } from '../stores/validationStore'
 import { useModelStore }      from '../stores/modelStore'
@@ -167,6 +168,8 @@ export function composeMultiModelResult(
     stats:  { total: allIssues.length, errors, warnings, info, byRule },
     durationMs,
     ...(coverage ? { metadata: { coverage } } : {}),
+    // Federation: the largest model's summary drives context detection.
+    ...pickContextSummary(ids.map((id) => perModel[id].contextSummary)),
   }
   return { ...merged, qualityScore: calculateQualityScore(merged) }
 }
@@ -655,6 +658,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     let w0Error: WorkerError | null = null
     let clashCapped: { checkedCount: number; totalCount: number } | undefined
     let unreadableTotal = 0
+    let contextSummary: ContextSummaryV1 | undefined
 
     // Per-rule coverage reported by the workers (key: ruleId). The launcher owns
     // the full attempted set (enabledRuleKeys) and gap-fills the rest as not-run.
@@ -741,6 +745,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         stats:     { total: allIssues.length, errors, warnings, info, byRule },
         durationMs,
         metadata:  { coverage, ...(clashCapped ? { clashCapped } : {}) },
+        ...(contextSummary ? { contextSummary } : {}),
       }
 
       const resultParsed = parseValidationResultMsg(mergedResult)
@@ -839,6 +844,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
           // Each worker only knows what IT could not read; the user cares about
           // the model, so the counts add.
           unreadableTotal += msg.result?.unreadableEntities ?? 0
+          contextSummary = msg.result?.contextSummary ?? contextSummary
           w0Done = true; tryFinalize()
         })
         .with({ type: 'error' }, (msg) => {
@@ -1003,4 +1009,11 @@ export async function runValidationAll(rules?: RulesConfig, force = false): Prom
   publishAggregateResult()
 
   if (firstError) throw firstError
+}
+
+/** Largest model's context summary (by element count), for federated results. */
+export function pickContextSummary(list: (ContextSummaryV1 | undefined)[]): { contextSummary?: ContextSummaryV1 } {
+  let best: ContextSummaryV1 | undefined
+  for (const s of list) if (s && (!best || s.totalElements > best.totalElements)) best = s
+  return best ? { contextSummary: best } : {}
 }

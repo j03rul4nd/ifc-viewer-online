@@ -9,6 +9,7 @@ import React, {
 import { createPortal } from 'react-dom'
 import Bimo from './mascot/Bimo'
 import ProjectMemoryBar from './ProjectMemoryBar'
+import ContextChips from './validation/ContextChips'
 import ProbableCauseCard from './fix/ProbableCauseCard'
 import { emotionForScore } from './mascot/bimo-face'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -2712,6 +2713,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             onNameFix: handleNameFix,
             onMute: handleMute,
             onAddToBcf: handleAddIssueToBcf,
+            onConfirmFix: handleConfirmFix,
             onShareReport: handleShareReport,
             onCopyForAI: handleCopyForAI,
             onCopyBadge: handleCopyBadge,
@@ -3336,6 +3338,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             {!isRunning && !isMobile && result && (
               <ProbableCauseCard modelId={remediationModelId} issues={result.issues} />
             )}
+
+            {/* E-CONTEXT: detected, editable project context */}
+            <ContextChips hidden={isRunning} />
 
             {/* Project memory: trend across runs/versions + calm sign-in offer (T-392) */}
             <ProjectMemoryBar hidden={isRunning} />
