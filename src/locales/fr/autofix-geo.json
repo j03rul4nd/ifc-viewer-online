@@ -1,1 +1,56 @@
-{}
+{
+  "current": "Actuellement : unité de longueur {{unit}}, SCR {{crs}}.",
+  "unitMissing": "absente",
+  "none": "aucun",
+  "nothing": "Ce modèle ne nécessite aucune correction de géoréférencement ni d'unités.",
+  "epsgLabel": "Système de coordonnées (code EPSG)",
+  "epsgOk": "Sera écrit {{code}}.",
+  "epsgHint": "Saisissez le code EPSG du système du site, par exemple 25831.",
+  "fix": {
+    "epsgPrefix": {
+      "title": "Écrire le code EPSG sous la forme standard",
+      "why": "Les autres outils attendent \"EPSG:<code>\" ; cette graphie n'est pas reconnue partout."
+    },
+    "mapScale": {
+      "title": "Définir la Scale de la carte pour les millimètres/centimètres",
+      "why": "Le modèle est en mm ou cm mais la conversion vers la grille en mètres n'a pas de Scale : il apparaît 1000× (ou 100×) trop loin."
+    },
+    "lengthUnit": {
+      "title": "Définir l'unité de longueur réelle du modèle",
+      "why": "Les hauteurs d'étage montrent que la géométrie utilise une autre unité que celle déclarée."
+    },
+    "doubleOffset": {
+      "title": "Supprimer le décalage appliqué deux fois",
+      "why": "Le placement du site répète les Eastings/Northings de la conversion ; les outils qui appliquent les deux placent le modèle deux fois trop loin."
+    },
+    "createMapConversion": {
+      "title": "Déplacer le décalage dans une conversion cartographique (LoGeoRef 50)",
+      "why": "Le modèle est à des kilomètres de l'origine. Le décalage passe dans IfcMapConversion et le site à l'origine, ce qui préserve la précision."
+    }
+  },
+  "col": {
+    "field": "Champ",
+    "before": "Avant",
+    "after": "Après"
+  },
+  "field": {
+    "eastings": "Est (m)",
+    "northings": "Nord (m)",
+    "height": "Altitude (m)",
+    "scale": "Scale",
+    "crs": "SCR",
+    "siteLocation": "Position du site",
+    "unit": "Unité de longueur",
+    "originDistance": "Distance du modèle à l'origine"
+  },
+  "movesWarning": "Cela change l'endroit où le modèle apparaît dans d'autres outils (et sa taille si l'unité change). Vérifiez dans votre logiciel de coordination avant de le partager.",
+  "report": {
+    "offsetInGeometry": "Les grandes coordonnées sont dans la géométrie, pas dans le placement du site. Réexportez depuis l'outil auteur avec un point de base proche du modèle.",
+    "crsNotMetre": "Ce système de coordonnées est en pieds. Créer ici la conversion écrirait des valeurs en mètres sur une grille en pieds ; elle n'est donc pas proposée : définissez le géoréférencement dans l'outil auteur.",
+    "scaledConversion": "Ce fichier utilise IfcMapConversionScaled ; vérifiez son échelle dans l'outil auteur.",
+    "feetDetected": "Les hauteurs d'étage ressemblent à des pieds. Les unités impériales sont seulement signalées, pas modifiées.",
+    "noUnitAssignment": "Le fichier n'a pas d'affectation d'unités à corriger.",
+    "needsEpsg": "Un code EPSG est nécessaire pour créer la conversion cartographique.",
+    "noModelContext": "Le fichier n'a pas de contexte 3D de modèle auquel rattacher une conversion."
+  }
+}
