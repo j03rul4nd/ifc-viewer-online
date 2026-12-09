@@ -444,7 +444,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     title: 'ISO 19650 File Naming Convention Explained (With Examples)',
     excerpt: "Seven fields and six hyphens decide whether a model can be found, sorted, checked and federated without anybody opening it. What each field means, the role codes, where status and revision belong instead — and the naming mistakes that quietly break a CDE.",
     seoTitle: 'ISO 19650 File Naming Convention Explained',
-    seoDescription: 'The ISO 19650 file naming convention field by field: project, originator, volume, level, type, role and number, with role codes, examples and common mistakes.',
+    seoDescription: 'The ISO 19650 file naming convention field by field: project, originator, volume, level, type, role and number, role codes, examples and mistakes.',
     date: '2026-10-03',
     readTimeMin: 9,
     category: 'Delivery & ISO 19650',
@@ -459,6 +459,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Every project has a folder of files called things like \"Model_final_v3_JB_NEW.ifc\". And every project eventually discovers why that is expensive: nobody can tell which discipline it belongs to, which zone or level it covers, whether it is the current version, or whether the file someone emailed yesterday is the same one in the CDE." },
       { type: 'p', text: "ISO 19650 answers this with a naming convention that turns the file name into data. Once you can read one, you can read all of them — and so can every tool on the project." },
+      { type: "p", text: ["To check names without reading them by eye, drop the model into the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, ": it tests the file name against the ISO 19650 pattern, with the project and author information, in the browser."] },
       {
         type: 'image',
         src: 'blog/images/iso-19650-file-name-anatomy.png',
@@ -709,7 +710,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     title: 'IFC 4.3 Explained: Bridges, Roads, Railways and Alignments',
     excerpt: "IFC 4.3 is the release that took IFC out of buildings. Bridges, roads, railways and ports are now first-class facilities, positioned along alignments instead of on storeys. What changed, what it means for the models you receive, and what to check when the first IFC4X3 file lands on your desk.",
     seoTitle: 'IFC 4.3 Explained: Bridges, Roads, Railways, Alignments',
-    seoDescription: 'What IFC 4.3 (ISO 16739-1:2024) adds: bridges, roads, railways and ports as facilities, alignments and linear placement, renamed entities, and what to check.',
+    seoDescription: 'What IFC 4.3 (ISO 16739-1:2024) adds: bridges, roads, railways and ports as facilities, alignments, linear placement, renamed entities and what to check.',
     date: '2026-10-03',
     readTimeMin: 9,
     category: 'Tools & comparisons',
@@ -724,6 +725,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "For most of its life, IFC was a building format. Roads, bridges and railways were modelled in other tools, exchanged in other formats, or forced into IFC as buildings with very long storeys. IFC 4.3 — published as ISO 16739-1:2024 — ends that." },
       { type: 'p', text: "If you work on infrastructure, it is the version that finally describes your projects. If you work on buildings, it still matters: it is the current version, and some names you rely on changed." },
+      { type: "p", text: ["When an IFC4X3 file lands on your desk, open it in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/" }, ": it reads IFC 4.3 in the browser, shows the facility tree and checks the model, without uploading it."] },
       {
         type: 'image',
         src: 'blog/images/ifc-4-3-facility-hierarchy.png',
@@ -890,6 +892,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Open any IFC model in any viewer and the first thing you see, before a single wall, is a tree: the project at the top, a site, a building, a list of storeys. It looks like a navigation aid. It is actually the backbone of the file, and a surprising number of problems that get blamed on viewers, exports or checkers are problems in that tree." },
       { type: 'p', text: "This guide draws the tree out, explains the two different relationships that build it, and lists the mistakes that break it — with what each one does downstream." },
+      { type: "p", text: ["To see whether the tree in your own model holds, open it in the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, ": it flags elements in no storey, missing buildings or storeys and storeys out of order, and shows each one in 3D."] },
       {
         type: 'image',
         src: 'blog/images/ifc-spatial-structure-hierarchy.png',
@@ -1011,6 +1014,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Most people only ever see an IFC file through a viewer. That is a shame, because an .ifc file is plain text, and ten minutes spent reading one explains things that otherwise stay mysterious: why GUIDs matter, why a property can be \"missing\" when you can see it, why files get so large, why one wrong setting in an export breaks everything downstream." },
       { type: 'p', text: "This guide opens the file and draws what is inside." },
+      { type: "p", text: ["To read the same things without a text editor, open the file in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/" }, ": click any element to see its class, GlobalId and property sets."] },
       {
         type: 'image',
         src: 'blog/images/ifc-step-file-anatomy.png',
@@ -2020,6 +2024,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Screenshots of a BIM model are a strange thing to put in a proposal. The whole point of the model is that it is three-dimensional and full of data, and the screenshot throws away both. An embedded viewer keeps them: the reader can orbit, section, click an element and read its properties, on any device, without installing anything." },
       { type: 'p', text: "Doing it takes one iframe. Doing it well takes knowing about four parameters and one browser security rule." },
+      { type: "p", text: ["To get the iframe without writing it by hand, the ", { text: "embed builder", href: "https://www.ifcvieweronline.eu/embed/" }, " makes the code for your model and settings."] },
 
       { type: 'h2', text: 'The minimum embed' },
       { type: 'code', lang: 'html', text: "<iframe\n  src=\"https://www.ifcvieweronline.eu/?model=https://your-host.com/model.ifc&embed=1\"\n  width=\"100%\" height=\"600\"\n  style=\"border:0;border-radius:12px;max-width:100%\"\n  loading=\"lazy\" allow=\"fullscreen\"\n  title=\"3D IFC model\">\n</iframe>" },
@@ -3365,6 +3370,7 @@ python validate_and_score.py model.ifc`,
     author: 'IFC Viewer Team',
     content: [
       { type: 'p', text: "Oversized IFC files are a daily friction: too big to email, slow to open, and prone to crashing browser viewers. The good news is that IFC files are full of redundancy, so large reductions are achievable. The catch is that some methods are lossless and safe while others throw away data the receiver needs — so the order you try them in matters." },
+      { type: "p", text: ["Before you cut anything, run the file through the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, ": it flags a file that is unusually heavy for its number of elements, and the file never leaves your computer."] },
       {
         type: 'stat-row',
         stats: [
@@ -3516,6 +3522,7 @@ with open("elements.csv", "w", newline="") as f:
     author: 'IFC Viewer Team',
     content: [
       { type: 'p', text: "Rendering IFC on the web is a solved problem — but only if you follow the pattern the libraries are built around. Developers who try the naive approach (load the .ifc, parse it, build meshes, every time) hit a wall on the first real model: the tab freezes for a minute or more while WebAssembly chews through the file. The fix isn't a faster parser; it's parsing once and never again." },
+      { type: "p", text: [{ text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/" }, " is built on web-ifc, Fragments and three.js: open a model there to see what this stack does with a real file before you write your own."] },
       { type: 'h2', text: 'The Stack' },
       {
         type: 'feature-grid',

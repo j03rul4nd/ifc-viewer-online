@@ -105,6 +105,20 @@
       }
     },
     "primaryMap": "Apri la scena di montagna",
-    "secondaryMap": "Vedi cosa fa la mappa"
+    "secondaryMap": "Vedi cosa fa la mappa",
+    "founder": {
+      "title": "Prezzo fondatore",
+      "offer": "Pro apre a gennaio 2027. Lascia la tua email e ti teniamo il −30 % per il primo anno.",
+      "placeholder": "tu@azienda.com",
+      "emailLabel": "Email",
+      "submit": "Tieni il mio prezzo",
+      "thanks": "Fatto — il tuo prezzo fondatore è riservato. Ti scriveremo quando apre Pro.",
+      "already": "Sei già in lista — il tuo prezzo fondatore è riservato.",
+      "error": "Impossibile salvare. Riprova.",
+      "disabled": "Le iscrizioni non sono aperte su questo sito al momento.",
+      "consent": "Usiamo questa email solo per avvisarti quando apre Pro. Disiscrizione con un clic.",
+      "aria": "Offerta prezzo fondatore",
+      "price": "Pro costa {{price}} al mese."
+    }
   }
 }

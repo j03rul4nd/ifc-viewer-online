@@ -1261,12 +1261,12 @@ export function trackBlogFeedback(props: { slug: string; lang: string; vote: 'ye
 }
 
 /** A topic CTA on a blog post scrolled into view, once per position per page. */
-export function trackBlogCtaViewed(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string }): void {
+export function trackBlogCtaViewed(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; cta?: 'founder' }): void {
   track('blog_cta_viewed', props)
 }
 
 /** A topic CTA clicked: `target` is 'viewer' or 'plans'. */
-export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; target: 'viewer' | 'plans' }): void {
+export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; target: 'viewer' | 'plans' | 'founder'; cta?: 'founder' }): void {
   track('blog_cta_clicked', props)
 }
 

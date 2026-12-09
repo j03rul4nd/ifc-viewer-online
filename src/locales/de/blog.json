@@ -105,6 +105,20 @@
       }
     },
     "primaryMap": "Bergszene öffnen",
-    "secondaryMap": "Was die Karte kann"
+    "secondaryMap": "Was die Karte kann",
+    "founder": {
+      "title": "Gründerpreis",
+      "offer": "Pro startet im Januar 2027. Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −30 % im ersten Jahr.",
+      "placeholder": "sie@firma.com",
+      "emailLabel": "E-Mail",
+      "submit": "Preis sichern",
+      "thanks": "Erledigt — Ihr Gründerpreis ist gesichert. Wir melden uns, wenn Pro startet.",
+      "already": "Sie stehen bereits auf der Liste — Ihr Gründerpreis ist gesichert.",
+      "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "disabled": "Anmeldungen sind auf dieser Seite derzeit nicht möglich.",
+      "consent": "Wir nutzen diese E-Mail nur, um Sie über den Start von Pro zu informieren. Abmeldung mit einem Klick.",
+      "aria": "Gründerpreis-Angebot",
+      "price": "Pro kostet {{price}} im Monat."
+    }
   }
 }
