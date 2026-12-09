@@ -71,6 +71,7 @@
       "hash": "Wird gelesen",
       "rules": "Health-Score-Regeln {{pct}} %",
       "ids": "IDS {{pct}} %",
+      "clashes": "Kollisionen {{pct}}%",
       "report": "Bericht wird erstellt"
     },
     "failedFile": "{{name}} konnte nicht gelesen werden.",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} schlägt jetzt fehl: {{from}} → {{to}}",
         "fixed": "{{label}} behoben: {{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "Maximal offene Kollisionen",
+      "toggle": "Kollisionsprüfung (prüft jede Datei beim Prüfen)",
+      "summary": "{{elements}} Elemente geprüft · {{duplicates}} Duplikate · {{hard}} Kollisionen Tragwerk × TGA",
+      "kind": {
+        "duplicate": "Duplikat",
+        "hard": "Kollision"
+      },
+      "missing": "Für diese Datei gibt es noch keine Kollisionsprüfung. Prüfung einschalten und die Datei erneut prüfen.",
+      "scope": "Prüfung innerhalb der Datei: doppelte Elemente sowie Tragwerk gegen Rohre, Kanäle und Kabel im selben Modell. Kollisionen zwischen getrennten Modellen stehen im Kollisionsbereich des Viewers."
     }
   }
 }

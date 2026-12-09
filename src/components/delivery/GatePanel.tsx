@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { evaluateGate, type GateCheck, type GateOutcome, type GatePolicy, type GateResult, type GateSeverity } from '../../lib/quality-gate/gate'
+import { loadClashEvidence, type ClashEvidence } from '../../lib/quality-gate/clash-scan'
 import { loadBrand, loadPolicy, loadWaivers, saveBrand, savePolicy, setWaiver } from '../../lib/quality-gate/policy-store'
 import { buildGateReportHtml, gateBcfTopics, type GateBrand, type GateReportStrings } from '../../lib/quality-gate/report'
 import { downloadBcfBlob } from '../../lib/bcf'
@@ -39,6 +40,13 @@ function readLogo(file: File): Promise<string | null> {
 
 const GATE_EVENT = 'ifc-gate-outcome'
 
+const clashFeed = (pkgId: string, sha: string): { open: number } | null => {
+  const e = loadClashEvidence(pkgId, sha)
+  return e ? { open: e.open } : null
+}
+
+const CLASH_CHECK: GateCheck = { id: 'clashes', kind: 'clash_max', max: 0, severity: 'observation' }
+
 /** Gate outcome for the Result column: same policy and waivers as the panel, kept in step when the panel re-evaluates. */
 export function GateBadge({ report, pkgId }: { report: SubmissionReport; pkgId: string }) {
   const { t: tt } = useTranslation('delivery' as never)
@@ -46,7 +54,7 @@ export function GateBadge({ report, pkgId }: { report: SubmissionReport; pkgId: 
   const [outcome, setOutcome] = useState<GateOutcome | null>(null)
   useEffect(() => {
     let cancelled = false
-    evaluateGate(loadPolicy(pkgId, undefined, report.score?.min), { report }, loadWaivers(pkgId, report.file.sha256))
+    evaluateGate(loadPolicy(pkgId, undefined, report.score?.min), { report, clashes: clashFeed(pkgId, report.file.sha256) }, loadWaivers(pkgId, report.file.sha256))
       .then((r) => { if (!cancelled) setOutcome(r.outcome) })
     const on = (e: Event): void => {
       const d = (e as CustomEvent<{ pkgId: string; sha256: string; outcome: GateOutcome }>).detail
@@ -72,20 +80,22 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
   const [branding, setBranding] = useState(false)
   const [logoError, setLogoError] = useState(false)
   const [history, setHistory] = useState<GateHistoryEntry[]>([])
+  const [clashEv, setClashEv] = useState<ClashEvidence | null>(() => loadClashEvidence(pkgId, report.file.sha256))
   const model = modelKey(report)
 
   useEffect(() => { setPolicy(loadPolicy(pkgId, undefined, report.score?.min)) }, [pkgId, report.score?.min])
   useEffect(() => { setWaivers(loadWaivers(pkgId, report.file.sha256)) }, [pkgId, report.file.sha256])
+  useEffect(() => { setClashEv(loadClashEvidence(pkgId, report.file.sha256)) }, [pkgId, report.file.sha256])
   useEffect(() => {
     let cancelled = false
-    evaluateGate(policy, { report }, waivers).then((r) => {
+    evaluateGate(policy, { report, clashes: clashEv ? { open: clashEv.open } : null }, waivers).then((r) => {
       if (cancelled) return
       setResult(r)
       setHistory(recordGate(pkgId, model, r))
       window.dispatchEvent(new CustomEvent(GATE_EVENT, { detail: { pkgId, sha256: report.file.sha256, outcome: r.outcome } }))
     })
     return () => { cancelled = true }
-  }, [policy, report, waivers, pkgId, model])
+  }, [policy, report, waivers, pkgId, model, clashEv])
 
   const byId = useMemo(() => new Map(policy.checks.map((c) => [c.id, c])), [policy])
 
@@ -100,6 +110,11 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
 
   const update = (id: string, patch: Partial<GateCheck>) => {
     setPolicy(savePolicy(pkgId, { ...policy, checks: policy.checks.map((c) => (c.id === id ? ({ ...c, ...patch } as GateCheck) : c)) }))
+  }
+
+  const hasClash = policy.checks.some((c) => c.kind === 'clash_max')
+  const toggleClash = () => {
+    setPolicy(savePolicy(pkgId, { ...policy, checks: hasClash ? policy.checks.filter((c) => c.kind !== 'clash_max') : [...policy.checks, CLASH_CHECK] }))
   }
 
   const saveWaiver = (checkId: string, text: string) => {
@@ -172,6 +187,11 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
                 {r.actual !== null && <span className="text-[var(--text-faint)] tabular-nums">· {r.actual}</span>}
                 {editing ? (
                   <span className="ml-auto flex items-center gap-1.5">
+                    {c.kind === 'clash_max' && (
+                      <input type="number" min={0} aria-label={t('gate.clash.max')} value={c.max}
+                        onChange={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 0) update(c.id, { max: n }) }}
+                        className="h-7 w-16 rounded-md border border-[var(--border)] bg-[var(--bg)] px-1.5 text-[12px] tabular-nums" />
+                    )}
                     {c.kind === 'min_score' && (
                       <input type="number" min={0} max={100} aria-label={t('gate.minScore')} value={c.min}
                         onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= 0 && n <= 100) update(c.id, { min: Math.round(n) }) }}
@@ -206,6 +226,33 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
           )
         })}
       </ul>
+      {editing && (
+        <label className="flex items-center gap-2 text-[12px] text-[var(--text-dim)]">
+          <input type="checkbox" checked={hasClash} onChange={toggleClash} data-testid="gate-clash-toggle" />
+          {t('gate.clash.toggle')}
+        </label>
+      )}
+      {hasClash && (
+        <div className="flex flex-col gap-1 text-[12px] text-[var(--text-dim)]" data-testid="gate-clash">
+          {clashEv ? (
+            <>
+              <p className="m-0">{t('gate.clash.summary', { elements: clashEv.elements, duplicates: clashEv.duplicates, hard: clashEv.hard })}</p>
+              {clashEv.top.length > 0 && (
+                <ul className="m-0 pl-4">
+                  {clashEv.top.map((f, i) => (
+                    <li key={i}>
+                      {t(`gate.clash.kind.${f.kind}`)}: {f.a.name || f.a.ifcClass} × {f.b.name || f.b.ifcClass}
+                      {f.kind === 'hard' && <span className="tabular-nums"> · {Math.round(f.depth * 1000)} mm</span>}
+                      {f.a.globalId && <span className="font-mono text-[var(--text-faint)]"> · {f.a.globalId}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : <p className="m-0">{t('gate.clash.missing')}</p>}
+          <p className="m-0 text-[11px] text-[var(--text-faint)]">{t('gate.clash.scope')}</p>
+        </div>
+      )}
       <div className="flex flex-col gap-1 border-t border-[var(--border)] pt-2 text-[12.5px]" data-testid="gate-history">
         <p className="m-0 font-medium">{t('gate.history.heading')}</p>
         {cmp ? (

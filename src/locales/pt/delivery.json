@@ -71,6 +71,7 @@
       "hash": "A ler",
       "rules": "Regras do Health Score {{pct}}%",
       "ids": "IDS {{pct}}%",
+      "clashes": "Conflitos {{pct}}%",
       "report": "A escrever o relatório"
     },
     "failedFile": "Não foi possível ler {{name}}.",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} agora falha: {{from}} → {{to}}",
         "fixed": "{{label}} corrigido: {{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "Máximo de conflitos abertos",
+      "toggle": "Verificação de conflitos (analisa cada ficheiro ao verificá-lo)",
+      "summary": "{{elements}} elementos analisados · {{duplicates}} duplicados · {{hard}} conflitos estrutura × instalações",
+      "kind": {
+        "duplicate": "Duplicado",
+        "hard": "Conflito"
+      },
+      "missing": "Este ficheiro ainda não tem análise de conflitos. Ative a verificação e verifique o ficheiro de novo.",
+      "scope": "Análise dentro do ficheiro: elementos duplicados, e estrutura contra tubagens, condutas e cabos modelados no mesmo ficheiro. Os conflitos entre modelos separados estão no painel de conflitos do visualizador."
     }
   }
 }

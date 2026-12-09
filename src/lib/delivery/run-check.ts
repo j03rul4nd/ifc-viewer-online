@@ -14,6 +14,8 @@ import type { RequirementsPayload } from '../requirements/requirements-link'
 import { sha256Hex } from '../certify/canonical'
 import { APP_VERSION } from '../app-version'
 import { buildSubmissionReport, type SubmissionReport } from './submission'
+import { loadPolicy } from '../quality-gate/policy-store'
+import { saveClashEvidence } from '../quality-gate/clash-scan'
 
 /** The report plus what stays in memory for BCF (element issues are never in the report). */
 export interface CheckOutput {
@@ -22,7 +24,7 @@ export interface CheckOutput {
   ids: IdsResult | null
 }
 
-export type CheckPhase = 'hash' | 'rules' | 'ids' | 'report'
+export type CheckPhase = 'hash' | 'rules' | 'ids' | 'clashes' | 'report'
 
 export interface RunCheckOptions {
   signal?: AbortSignal
@@ -79,6 +81,20 @@ export async function runSubmissionCheck(
     onPhase?.('ids', 0)
     const xml = payload.x
     ids = (await withRetry(signal, () => runIds(xml, file.bytes, { signal, onProgress: (pct) => onPhase?.('ids', pct) }))).result
+  }
+
+  // QG-5: only when the package's gate asks for it (a second WASM heap).
+  // A scan that fails leaves no evidence: the gate then says "missing", never "pass".
+  const policy = loadPolicy(pkgId)
+  if (policy.checks.some((c) => c.kind === 'clash_max')) {
+    onPhase?.('clashes', 0)
+    try {
+      const { scanClashes } = await import('../quality-gate/clash-scan-runner')
+      const evidence = await scanClashes(fileSha256, file.bytes, (pct) => onPhase?.('clashes', pct), signal)
+      saveClashEvidence(policy.id, evidence)
+    } catch (err) {
+      if (signal?.aborted) throw err
+    }
   }
 
   onPhase?.('report', 100)

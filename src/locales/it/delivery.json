@@ -71,6 +71,7 @@
       "hash": "Lettura",
       "rules": "Regole dell'Health Score {{pct}}%",
       "ids": "IDS {{pct}}%",
+      "clashes": "Interferenze {{pct}}%",
       "report": "Scrittura del report"
     },
     "failedFile": "Impossibile leggere {{name}}.",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} ora non passa: {{from}} → {{to}}",
         "fixed": "{{label}} corretto: {{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "Massimo di interferenze aperte",
+      "toggle": "Controllo interferenze (analizza ogni file al controllo)",
+      "summary": "{{elements}} elementi analizzati · {{duplicates}} duplicati · {{hard}} interferenze struttura × impianti",
+      "kind": {
+        "duplicate": "Duplicato",
+        "hard": "Interferenza"
+      },
+      "missing": "Nessuna analisi delle interferenze per questo file. Attiva il controllo e ricontrolla il file.",
+      "scope": "Analisi nel file: elementi duplicati, e struttura contro tubazioni, canali e cavi modellati nello stesso file. Le interferenze tra modelli separati sono nel pannello interferenze del visualizzatore."
     }
   }
 }

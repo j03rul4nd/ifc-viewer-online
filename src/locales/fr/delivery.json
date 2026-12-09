@@ -71,6 +71,7 @@
       "hash": "Lecture",
       "rules": "Règles du Health Score {{pct}} %",
       "ids": "IDS {{pct}} %",
+      "clashes": "Conflits {{pct}}%",
       "report": "Rédaction du rapport"
     },
     "failedFile": "Impossible de lire {{name}}.",
@@ -442,6 +443,17 @@
         "new_fail": "{{label}} échoue désormais : {{from}} → {{to}}",
         "fixed": "{{label}} corrigé : {{from}} → {{to}}"
       }
+    },
+    "clash": {
+      "max": "Conflits ouverts maximum",
+      "toggle": "Détection de conflits (analyse chaque fichier lors du contrôle)",
+      "summary": "{{elements}} éléments analysés · {{duplicates}} doublons · {{hard}} conflits structure × réseaux",
+      "kind": {
+        "duplicate": "Doublon",
+        "hard": "Conflit"
+      },
+      "missing": "Pas encore d'analyse de conflits pour ce fichier. Activez le contrôle puis contrôlez à nouveau le fichier.",
+      "scope": "Analyse dans le fichier : éléments en double, et structure contre tuyaux, gaines et câbles modélisés dans le même fichier. Les conflits entre maquettes séparées sont dans le panneau de conflits du visualiseur."
     }
   }
 }

@@ -34,4 +34,4 @@ certification of compliance**.
 
 ## Next (see PRODUCT_STRATEGY §6)
 
-QG-2, QG-3 and QG-4 done (panel, branded report, BCF, local history with regressions against the previous revision). Next: QG-5 clash feed (needs a clash run attached to the submission).
+QG-2, QG-3 and QG-4 done (panel, branded report, BCF, local history with regressions against the previous revision). QG-5 done: turning on the clash check in the policy makes each checked file get an in-file scan (duplicated elements; structure against pipes, ducts and cables in the same file), stored per policy id + file sha256. No scan means "missing", never "pass". Clashes between separate models stay in the viewer clash panel.

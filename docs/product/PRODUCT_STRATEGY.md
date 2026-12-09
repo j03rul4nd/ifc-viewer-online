@@ -96,7 +96,7 @@ Team/Project features (shared policies, approvals, storage, guests) follow as
 | 1 | QG-2 gate panel in /delivery/, policy editor, waivers, local policy store | QG-1 | **done** (`GatePanel.tsx`, `policy-store.ts`) |
 | 1 | QG-3 gate report (HTML/PDF) with logo + BCF of failing checks | QG-1, delivery HTML | **done** (`report.ts`, branding in `GatePanel.tsx`) |
 | 1 | QG-4 local gate history per model + "what got worse" | QG-1 | **done** (`history.ts`, history section in `GatePanel.tsx`) |
-| 1 | QG-5 clash evidence feed (open clashes after suppressions) | QG-1, clash | |
+| 1 | ~~QG-5 clash evidence feed~~ **done**: opt-in in-file scan in /delivery/ (duplicates + structure × services), evidence per file sha; federated coordination stays in the viewer clash panel | QG-1, clash | |
 | 1 | ~~Gate verdict in the Result column~~ **done** (badge next to Meets / Does not meet, kept in step with the panel) | delivery | |
 | 1 | ~~DIFF-1 aggregate deltas~~ **done**: count and volume per class (before/after/Δ) in the revision panel and the XLSX "Quantities" sheet. Area pending: the geometry fingerprint has no surface area | compare | |
 | 2 | Org/project/revision persistence, approvals, ISO 19650 states, team issues | first payment → Neon (v6) | dark, merge per pilot |
