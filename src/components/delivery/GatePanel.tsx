@@ -10,6 +10,7 @@ import { evaluateGate, type GateCheck, type GateOutcome, type GatePolicy, type G
 import { loadBrand, loadPolicy, loadWaivers, saveBrand, savePolicy, setWaiver } from '../../lib/quality-gate/policy-store'
 import { buildGateReportHtml, gateBcfTopics, type GateBrand, type GateReportStrings } from '../../lib/quality-gate/report'
 import { downloadBcfBlob } from '../../lib/bcf'
+import { clearHistory, compareGate, modelKey, recordGate, type GateHistoryEntry } from '../../lib/quality-gate/history'
 import { downloadText, printHtml, stemOf } from './download'
 import type { SubmissionReport } from '../../lib/delivery/submission'
 import { getRuleLabel } from '../../types'
@@ -48,14 +49,20 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
   const [brand, setBrand] = useState<GateBrand>(() => loadBrand())
   const [branding, setBranding] = useState(false)
   const [logoError, setLogoError] = useState(false)
+  const [history, setHistory] = useState<GateHistoryEntry[]>([])
+  const model = modelKey(report)
 
   useEffect(() => { setPolicy(loadPolicy(pkgId, undefined, report.score?.min)) }, [pkgId, report.score?.min])
   useEffect(() => { setWaivers(loadWaivers(pkgId, report.file.sha256)) }, [pkgId, report.file.sha256])
   useEffect(() => {
     let cancelled = false
-    evaluateGate(policy, { report }, waivers).then((r) => { if (!cancelled) setResult(r) })
+    evaluateGate(policy, { report }, waivers).then((r) => {
+      if (cancelled) return
+      setResult(r)
+      setHistory(recordGate(pkgId, model, r))
+    })
     return () => { cancelled = true }
-  }, [policy, report, waivers])
+  }, [policy, report, waivers, pkgId, model])
 
   const byId = useMemo(() => new Map(policy.checks.map((c) => [c.id, c])), [policy])
 
@@ -98,6 +105,10 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
     setLogoError(!url)
     if (url) updateBrand({ ...brand, logo: url })
   }
+
+  const current = history.find((h) => h.sha256 === report.file.sha256)
+  const cmp = current ? compareGate(current, history) : null
+  const date = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(lang) }
 
   if (!result) return null
   return (
@@ -172,6 +183,45 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
           )
         })}
       </ul>
+      <div className="flex flex-col gap-1 border-t border-[var(--border)] pt-2 text-[12.5px]" data-testid="gate-history">
+        <p className="m-0 font-medium">{t('gate.history.heading')}</p>
+        {cmp ? (
+          <>
+            <p className="m-0 text-[var(--text-muted)]">
+              {t('gate.history.since', { file: cmp.previous.file, date: date(cmp.previous.evaluatedAt) })}{' '}
+              <span className={cmp.direction < 0 ? 'text-[var(--danger)] font-medium' : cmp.direction > 0 ? 'text-[var(--ok)] font-medium' : ''}>
+                {t(`gate.outcome.${cmp.outcomeFrom}`)} → {t(`gate.outcome.${cmp.outcomeTo}`)}
+              </span>
+            </p>
+            {cmp.changes.length === 0 ? <p className="m-0 text-[var(--text-faint)]">{t('gate.history.noChange')}</p> : (
+              <ul className="m-0 pl-4">
+                {cmp.changes.map((ch) => {
+                  const c = byId.get(ch.id)
+                  const bad = ch.change === 'worse' || ch.change === 'new_fail'
+                  return (
+                    <li key={ch.id} className={bad ? 'text-[var(--danger)]' : 'text-[var(--ok)]'}>
+                      {t(`gate.history.change.${ch.change}`, { label: c ? label(c) : ch.id, from: ch.from ?? '—', to: ch.to ?? '—' })}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </>
+        ) : <p className="m-0 text-[var(--text-faint)]">{t('gate.history.first')}</p>}
+        {history.length > 1 && (
+          <details className="text-[12px] text-[var(--text-dim)]">
+            <summary className="cursor-pointer">{t('gate.history.revisions', { count: history.length })}</summary>
+            <ol className="m-0 mt-1 pl-4 flex flex-col gap-0.5">
+              {history.map((h) => (
+                <li key={h.sha256} className={h.sha256 === report.file.sha256 ? 'font-medium text-[var(--text)]' : ''}>
+                  {date(h.evaluatedAt)} · {h.file} · {t(`gate.outcome.${h.outcome}`)} · <span className="font-mono">{h.sha256.slice(0, 8)}</span>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="mt-1 underline" onClick={() => { clearHistory(pkgId, model); setHistory([]) }}>{t('gate.history.clear')}</button>
+          </details>
+        )}
+      </div>
       <div className="flex flex-wrap gap-1.5">
         <button type="button" className={btn} onClick={() => downloadText(html(), `${stem}.gate-report.html`, 'text/html')}>{t('gate.exportHtml')}</button>
         <button type="button" className={btn} onClick={() => printHtml(html())}>{t('gate.exportPdf')}</button>

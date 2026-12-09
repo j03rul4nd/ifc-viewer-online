@@ -428,6 +428,20 @@
       "measured": "測定値 / 要求値",
       "severity": "重要度",
       "fingerprint": "結果のフィンガープリント"
+    },
+    "history": {
+      "heading": "このブラウザの履歴",
+      "since": "{{file}} ({{date}}) から:",
+      "first": "このブラウザでこのモデルを初めてチェックしました。",
+      "noChange": "変化したチェックはありません。",
+      "revisions": "{{count}} 件のリビジョンをチェック済み",
+      "clear": "履歴を消去",
+      "change": {
+        "worse": "{{label}} が悪化: {{from}} → {{to}}",
+        "better": "{{label}} が改善: {{from}} → {{to}}",
+        "new_fail": "{{label}} が不適合に: {{from}} → {{to}}",
+        "fixed": "{{label}} が修正済み: {{from}} → {{to}}"
+      }
     }
   }
 }

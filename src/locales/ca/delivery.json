@@ -428,6 +428,20 @@
       "measured": "Mesurat / exigit",
       "severity": "Gravetat",
       "fingerprint": "Empremta del resultat"
+    },
+    "history": {
+      "heading": "Historial en aquest navegador",
+      "since": "Des de {{file}} ({{date}}):",
+      "first": "Primera comprovació d'aquest model en aquest navegador.",
+      "noChange": "Cap comprovació no ha canviat.",
+      "revisions": "{{count}} revisions comprovades",
+      "clear": "Esborra l'historial",
+      "change": {
+        "worse": "{{label}} ha empitjorat: {{from}} → {{to}}",
+        "better": "{{label}} ha millorat: {{from}} → {{to}}",
+        "new_fail": "{{label}} ara falla: {{from}} → {{to}}",
+        "fixed": "{{label}} corregit: {{from}} → {{to}}"
+      }
     }
   }
 }

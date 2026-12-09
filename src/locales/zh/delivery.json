@@ -428,6 +428,20 @@
       "measured": "实测 / 要求",
       "severity": "严重程度",
       "fingerprint": "结果指纹"
+    },
+    "history": {
+      "heading": "本浏览器中的历史",
+      "since": "自 {{file}}（{{date}}）以来：",
+      "first": "这是此模型在本浏览器中的首次检查。",
+      "noChange": "没有检查发生变化。",
+      "revisions": "已检查 {{count}} 个修订",
+      "clear": "清除历史",
+      "change": {
+        "worse": "{{label}} 变差：{{from}} → {{to}}",
+        "better": "{{label}} 改善：{{from}} → {{to}}",
+        "new_fail": "{{label}} 现在未通过：{{from}} → {{to}}",
+        "fixed": "{{label}} 已修复：{{from}} → {{to}}"
+      }
     }
   }
 }

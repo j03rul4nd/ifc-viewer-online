@@ -428,6 +428,20 @@
       "measured": "Medido / exigido",
       "severity": "Gravedad",
       "fingerprint": "Huella del resultado"
+    },
+    "history": {
+      "heading": "Historial en este navegador",
+      "since": "Desde {{file}} ({{date}}):",
+      "first": "Primera comprobación de este modelo en este navegador.",
+      "noChange": "Ninguna comprobación ha cambiado.",
+      "revisions": "{{count}} revisiones comprobadas",
+      "clear": "Borrar historial",
+      "change": {
+        "worse": "{{label}} ha empeorado: {{from}} → {{to}}",
+        "better": "{{label}} ha mejorado: {{from}} → {{to}}",
+        "new_fail": "{{label}} ahora falla: {{from}} → {{to}}",
+        "fixed": "{{label}} corregido: {{from}} → {{to}}"
+      }
     }
   }
 }

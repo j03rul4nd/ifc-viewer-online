@@ -95,7 +95,7 @@ Team/Project features (shared policies, approvals, storage, guests) follow as
 | 1 | QG-1 gate engine (pure) | delivery report | **done** (`src/lib/quality-gate/`) |
 | 1 | QG-2 gate panel in /delivery/, policy editor, waivers, local policy store | QG-1 | **done** (`GatePanel.tsx`, `policy-store.ts`) |
 | 1 | QG-3 gate report (HTML/PDF) with logo + BCF of failing checks | QG-1, delivery HTML | **done** (`report.ts`, branding in `GatePanel.tsx`) |
-| 1 | QG-4 local gate history per file stem + "what got worse" | QG-1, compare | |
+| 1 | QG-4 local gate history per model + "what got worse" | QG-1 | **done** (`history.ts`, history section in `GatePanel.tsx`) |
 | 1 | QG-5 clash evidence feed (open clashes after suppressions) | QG-1, clash | |
 | 1 | DIFF-1 aggregate deltas (area, volume, counts by class) in the diff report | compare, takeoff | |
 | 2 | Org/project/revision persistence, approvals, ISO 19650 states, team issues | first payment → Neon (v6) | dark, merge per pilot |

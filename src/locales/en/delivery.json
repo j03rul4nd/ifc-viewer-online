@@ -428,6 +428,20 @@
       "measured": "Measured / required",
       "severity": "Severity",
       "fingerprint": "Result fingerprint"
+    },
+    "history": {
+      "heading": "History in this browser",
+      "since": "Since {{file}} ({{date}}):",
+      "first": "First check of this model in this browser.",
+      "noChange": "No check changed.",
+      "revisions": "{{count}} revisions checked",
+      "clear": "Clear history",
+      "change": {
+        "worse": "{{label}} got worse: {{from}} → {{to}}",
+        "better": "{{label}} improved: {{from}} → {{to}}",
+        "new_fail": "{{label}} now fails: {{from}} → {{to}}",
+        "fixed": "{{label}} fixed: {{from}} → {{to}}"
+      }
     }
   }
 }
