@@ -82,6 +82,7 @@ export function linkTarget(key: string, l: Lang): string | null {
     case 'pricing': return pricingPath(l)
     case 'github': return GITHUB
     case 'fix': return `${l === 'en' ? '' : `/${l}`}/fix/`
+    case 'delivery': return '/delivery/'
     case 'blogSolibri': return `${l === 'en' ? '' : `/${l}`}/blog/solibri-alternative/`
     default: return null
   }
@@ -343,7 +344,7 @@ export function renderRaw(f: Family, l: Lang): string {
   const [heroId, secondId] = FAMILY_SHOTS[f]
   const hero = SHOTS[heroId], second = SHOTS[secondId]
   const app = appPath(l)
-  const primaryHref = f === 'onprem' ? '#pilot' : app
+  const primaryHref = f === 'onprem' ? '#pilot' : f === 'tender' ? '/delivery/' : app
   const related = FAMILIES.filter((x) => x !== f)
   const ld = {
     '@context': 'https://schema.org',
@@ -519,7 +520,8 @@ function publishShots(dir: string): number {
   let n = 0
   for (const [id, s] of Object.entries(SHOTS)) {
     const jpg = join(dir, `${s.capture}.jpg`)
-    if (!existsSync(jpg)) throw new Error(`missing capture ${jpg}`)
+    // A folder with only some captures republishes those; the rest stay as published.
+    if (!existsSync(jpg)) { if (existsSync(join(out, `${s.file}.jpg`))) continue; throw new Error(`missing capture ${jpg}`) }
     // English description in the file itself; each page gives the alt in its own language.
     const f = FAMILIES.find((x) => FAMILY_SHOTS[x].includes(id as keyof typeof SHOTS))!
     const alt = page(f, 'en').shots[FAMILY_SHOTS[f].indexOf(id as keyof typeof SHOTS)].alt

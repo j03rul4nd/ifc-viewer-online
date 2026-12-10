@@ -613,7 +613,8 @@
     "dismiss": "Schließen",
     "blockedSize": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie im Browser erneut zu prüfen.",
     "blockedDevice": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie auf diesem Gerät sicher erneut zu prüfen.",
-    "failed": "Korrekturen hinzugefügt, aber die erneute Prüfung ist fehlgeschlagen."
+    "failed": "Korrekturen hinzugefügt, aber die erneute Prüfung ist fehlgeschlagen.",
+    "failedDevice": "Korrekturen ohne erneute Prüfung hinzugefügt: Diesem Gerät fehlte der Speicher dafür. Prüfen Sie auf einem Computer erneut, um die Bewertung zu bestätigen."
   },
   "confirmFix": {
     "open": "Prüfen und korrigieren",
@@ -633,13 +634,21 @@
     "apply": "Anwenden und erneut prüfen",
     "applying": "Wird angewendet und erneut geprüft…",
     "cancel": "Abbrechen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "errors": {
+      "startup": "Der Modell-Leser ist auf diesem Gerät nicht gestartet. Versuchen Sie es gleich noch einmal.",
+      "memory": "Diesem Gerät ging beim Lesen des Modells der Speicher aus. Schließen Sie andere Tabs oder Apps und versuchen Sie es erneut.",
+      "noModel": "Das Modell ist nicht mehr geladen. Öffnen Sie es erneut und versuchen Sie es noch einmal.",
+      "generic": "Das Modell konnte für diese Korrektur nicht gelesen werden. Versuchen Sie es erneut."
+    }
   },
   "probableCause": {
     "advice": {
       "project-georef-mismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab. Exportieren Sie mit denselben gemeinsamen Koordinaten und derselben Kartenkonvertierung wie die Referenz.",
       "project-storey-offset": "Die Geschosshöhen weichen vom Referenzmodell {{reference}} ab. Richten Sie die Ebenen vor dem Export an der Referenz aus.",
-      "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz."
+      "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz.",
+      "project-discipline-misplaced": "Die Disziplin dieses Modells passt nicht zu einigen seiner Elemente ({{classes}}), z. B. Kanäle in einem Tragwerksmodell. Vermutlich wurde es mit falschem Umfang oder Filter exportiert, oder diese Elemente gehören in das Modell einer anderen Disziplin. Prüfen Sie den Exportfilter oder verschieben Sie sie in das richtige Modell."
     },
     "why": {
       "structure": {

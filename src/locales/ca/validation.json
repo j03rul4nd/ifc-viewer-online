@@ -613,7 +613,8 @@
     "dismiss": "Tanca",
     "blockedSize": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo al navegador.",
     "blockedDevice": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo amb seguretat en aquest dispositiu.",
-    "failed": "Correccions afegides, però la nova comprovació ha fallat."
+    "failed": "Correccions afegides, però la nova comprovació ha fallat.",
+    "failedDevice": "Correccions afegides sense tornar a comprovar: aquest dispositiu no tenia memòria per fer-ho. Torna a validar en un ordinador per confirmar la puntuació."
   },
   "confirmFix": {
     "open": "Revisa i corregeix",
@@ -633,13 +634,21 @@
     "apply": "Aplica i torna a comprovar",
     "applying": "Aplicant i tornant a comprovar…",
     "cancel": "Cancel·la",
-    "close": "Tanca"
+    "close": "Tanca",
+    "retry": "Torna-ho a provar",
+    "errors": {
+      "startup": "El lector del model no s'ha iniciat en aquest dispositiu. Torna-ho a provar d'aquí a un moment.",
+      "memory": "Aquest dispositiu s'ha quedat sense memòria en llegir el model. Tanca altres pestanyes o apps i torna-ho a provar.",
+      "noModel": "El model ja no està carregat. Obre'l de nou i torna-ho a provar.",
+      "generic": "No s'ha pogut llegir el model per a aquesta correcció. Torna-ho a provar."
+    }
   },
   "probableCause": {
     "advice": {
       "project-georef-mismatch": "La georeferenciació difereix del model de referència {{reference}}. Exporta amb les mateixes coordenades compartides i conversió de mapa que la referència.",
       "project-storey-offset": "Els nivells de planta difereixen del model de referència {{reference}}. Alinea els nivells amb la referència abans d'exportar.",
-      "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència."
+      "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència.",
+      "project-discipline-misplaced": "La disciplina d'aquest model no coincideix amb alguns dels seus elements ({{classes}}), p. ex. conductes en un model d'estructura. Probablement es va exportar amb un abast o filtre equivocat, o aquests elements pertanyen al model d'una altra disciplina. Revisa el filtre d'exportació o mou-los al model correcte."
     },
     "why": {
       "structure": {

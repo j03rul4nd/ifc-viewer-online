@@ -1,4 +1,5 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/th'
 
 // Thai copy for the six landing families. Same structure as copy-en.ts.
 
@@ -540,5 +541,6 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['เปิด IFC บน Mac ของคุณ', 'ในเบราว์เซอร์ ฟรี ไม่ต้องติดตั้งอะไร'],
     },
+    tender,
   },
 }

@@ -145,7 +145,7 @@ export interface ProjectAdviceInput {
   verifiedSources?: ReadonlySet<string>
 }
 
-export type ProjectCauseId = 'project-georef-mismatch' | 'project-storey-offset' | 'project-origin-shift'
+export type ProjectCauseId = 'project-georef-mismatch' | 'project-storey-offset' | 'project-origin-shift' | 'project-discipline-misplaced'
 
 export interface ProjectCause {
   id: ProjectCauseId
@@ -164,7 +164,12 @@ const CAUSE_BY_CHECK: Partial<Record<CrossFinding['id'], { id: ProjectCauseId; e
   'X-02': { id: 'project-georef-mismatch', explains: ['RULE_COORDINATE_OFFSET'] },
   'X-01': { id: 'project-storey-offset', explains: ['RULE_STOREY_ELEVATION_ORDER', 'RULE_STOREY_ELEVATION_DUPLICATE', 'RULE_STOREY_ELEVATION_MISSING', 'RULE_MISSING_STOREY'] },
   'X-03': { id: 'project-origin-shift', explains: ['RULE_COORDINATE_OFFSET', 'RULE_UNIT_CONSISTENCY'] },
+  // X-05 is about the model's own content, not a reference: no validator rule shows it, the finding is the evidence.
+  'X-05': { id: 'project-discipline-misplaced', explains: [] },
 }
+
+/** Checks whose cause stands on its own (no reference model needed). */
+const SELF_CONTAINED: ReadonlySet<CrossFinding['id']> = new Set(['X-05'])
 
 /** Severity is already capped to I without a verified source; double-check when the set is known. */
 function findingVerified(f: CrossFinding, verified?: ReadonlySet<string>): boolean {
@@ -175,19 +180,21 @@ function findingVerified(f: CrossFinding, verified?: ReadonlySet<string>): boole
 /** Cross-model causes attributed to `modelId`, strongest first. Empty for the reference model. */
 export function projectCauses(p: ProjectAdviceInput): ProjectCause[] {
   const ref = p.ctx.relations.reference
-  if (!ref || p.modelId === ref || p.ctx.models.length < 2) return []
+  if (p.ctx.models.length < 2) return []
   const own = p.ctx.models.find((m) => m.modelId === p.modelId)
   if (!own) return []
-  const refFile = p.ctx.models.find((m) => m.modelId === ref)?.fileName ?? ref
+  const hasRef = !!ref && p.modelId !== ref
+  const refFile = ref ? (p.ctx.models.find((m) => m.modelId === ref)?.fileName ?? ref) : ''
   const out: ProjectCause[] = []
   for (const f of p.findings) {
     if (f.modelId !== p.modelId) continue
     const map = CAUSE_BY_CHECK[f.id]
     if (!map) continue
+    if (!hasRef && !SELF_CONTAINED.has(f.id)) continue
     if (f.messageKey === 'x01.consistentOffset') continue // structural offset by design, not a fault
     out.push({
       id: map.id, finding: f, explains: map.explains,
-      referenceModelId: ref, referenceFileName: refFile, discipline: own.discipline,
+      referenceModelId: ref ?? '', referenceFileName: refFile, discipline: own.discipline,
       confidence: findingVerified(f, p.verifiedSources) ? (f.severity === 'E' ? 0.85 : 0.7) : 0.4,
     })
   }

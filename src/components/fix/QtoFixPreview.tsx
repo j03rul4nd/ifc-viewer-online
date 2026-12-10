@@ -35,12 +35,14 @@ export default function QtoFixPreview({ probe, onSelectionChange }: ConfirmPrevi
     <div className="flex flex-col gap-3 text-[12px] text-[var(--text)]" data-testid="qto-preview">
       <p className="text-[var(--text-dim)]">{t('intro', { count: ids.length })}</p>
       {rows.length > 0 && (
+        <div className="overflow-x-auto">
         <table className="w-full border-collapse" data-testid="qto-table">
           <thead>
             <tr className="text-left text-[11px] text-[var(--text-dim)]">
               <th className="py-1 pr-2 font-medium">{t('col.class')}</th>
               <th className="py-1 pr-2 font-medium text-right">{t('col.count')}</th>
-              <th className="py-1 pr-2 font-medium">{t('col.sample')}</th>
+              {/* Phones: the worked sample is dropped; the totals are what is applied. */}
+              <th className="py-1 pr-2 font-medium hidden sm:table-cell">{t('col.sample')}</th>
               <th className="py-1 pr-2 font-medium text-right">{t('col.volume')}</th>
               <th className="py-1 font-medium text-right">{t('col.weight')}</th>
             </tr>
@@ -50,7 +52,7 @@ export default function QtoFixPreview({ probe, onSelectionChange }: ConfirmPrevi
               <tr key={r.ifcClass} className="border-t border-[var(--border)]">
                 <td className="py-1 pr-2">{r.ifcClass}</td>
                 <td className="py-1 pr-2 text-right tabular-nums">{r.count}</td>
-                <td className="py-1 pr-2 text-[var(--text-dim)]">
+                <td className="py-1 pr-2 text-[var(--text-dim)] hidden sm:table-cell">
                   {t('sample', { name: r.sample.name, length: fmt(r.sample.length, 2), volume: fmt(r.sample.volume, 4) })}
                 </td>
                 <td className="py-1 pr-2 text-right tabular-nums">{fmt(r.totalVolume)}</td>
@@ -60,12 +62,13 @@ export default function QtoFixPreview({ probe, onSelectionChange }: ConfirmPrevi
             <tr className="border-t border-[var(--border-strong)] font-semibold">
               <td className="py-1 pr-2">{t('total')}</td>
               <td className="py-1 pr-2 text-right tabular-nums">{ids.length}</td>
-              <td />
+              <td className="hidden sm:table-cell" />
               <td className="py-1 pr-2 text-right tabular-nums">{fmt(totalVolume)}</td>
               <td className="py-1 text-right tabular-nums">{fmt(totalWeight, 0)}</td>
             </tr>
           </tbody>
         </table>
+        </div>
       )}
       {anySteel && (
         <div className="flex flex-wrap items-center gap-3">
