@@ -12,13 +12,14 @@ import type { GateCheck, GateSeverity } from '../../lib/quality-gate/gate'
 import type { NamingRule } from '../../lib/requirements/iso-naming'
 import type { RequirementsPayload } from '../../lib/requirements/requirements-link'
 import {
-  acceptRecord, buildMatrixHtml, extractClauses, parseDelimited, recordsFromClauses, recordsFromSheet, xlsxRows, buildMatrixXlsx, compileRegister, deriveStatus, recordsFromIds, type MatrixStrings, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
+  acceptRecord, buildMatrixHtml, registerBcfTopics, extractClauses, parseDelimited, recordsFromClauses, recordsFromSheet, xlsxRows, buildMatrixXlsx, compileRegister, deriveStatus, recordsFromIds, type MatrixStrings, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
   registerTotals, setOverride, signOff,
   type MethodKind, type RequirementCategory, type RequirementRecord, type RequirementRegister, type RequirementStatus,
   type VerificationMethod,
 } from '../../lib/tender'
 import { clearRegister, loadRegister, REGISTER_EVENT, saveCompiled, saveRegister } from '../../lib/tender/register-store'
 import { printHtml } from './download'
+import { downloadBcfBlob } from '../../lib/bcf'
 import { EirDatalists, RULE_TYPES, SEVERITIES, defaultsForType, inputCls, RuleFields, RuleScope } from '../eir/EirRuleFields'
 
 const CATEGORIES: RequirementCategory[] = ['model_data', 'naming', 'quality', 'coordination', 'delivery', 'document', 'other']
@@ -197,6 +198,10 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
         </label>
         <button type="button" className={btn} onClick={() => void matrixXlsx()} data-testid="tender-matrix-xlsx">{t('tender.matrix.xlsx')}</button>
         <button type="button" className={btn} onClick={() => printHtml(buildMatrixHtml(reg, strings()))}>{t('tender.matrix.print')}</button>
+        <button type="button" className={btn} data-testid="tender-bcf" disabled={!totals?.byStatus.not_met} title={t('tender.bcfHint')}
+          onClick={() => downloadBcfBlob(registerBcfTopics(reg, { author: t('tender.bcfAuthor'), clause: t('tender.f.ref'), page: t('tender.f.page'), failedOn: t('tender.bcfFailedOn') }), `${stem()}-not-met.bcfzip`)}>
+          {t('tender.bcf', { count: totals?.byStatus.not_met ?? 0 })}
+        </button>
         <label className={`${btn} inline-flex items-center cursor-pointer ${reading ? 'opacity-50 pointer-events-none' : ''}`} title={t('tender.pdfHint')}>
           {reading ? t('tender.pdfReading') : t('tender.importPdf')}
           <input type="file" accept="application/pdf,.pdf" className="sr-only" data-testid="tender-import-pdf" disabled={reading} onChange={(e) => { void importPdf(e.target.files?.[0]); e.target.value = '' }} />

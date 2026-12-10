@@ -587,6 +587,11 @@
     "sheetInvalid": "That file could not be read as Excel or CSV.",
     "sheetNoColumn": "No column headed Requirement or Description was found.",
     "sheetProposed_one": "{{count}} requirement proposed from the sheet: review and accept it.",
-    "sheetProposed_other": "{{count}} requirements proposed from the sheet: review and accept them."
+    "sheetProposed_other": "{{count}} requirements proposed from the sheet: review and accept them.",
+    "bcf_one": "BCF · {{count}} not met",
+    "bcf_other": "BCF · {{count}} not met",
+    "bcfHint": "One BCF issue per unmet requirement, with the failing elements selected, for the supplier's BIM tool.",
+    "bcfAuthor": "Delivery control",
+    "bcfFailedOn": "Failed on"
   }
 }

@@ -587,6 +587,11 @@
     "sheetInvalid": "无法将该文件作为 Excel 或 CSV 读取。",
     "sheetNoColumn": "未找到标题为“需求”或描述的列。",
     "sheetProposed_one": "已从表格提议 {{count}} 条需求：请审核并接受。",
-    "sheetProposed_other": "已从表格提议 {{count}} 条需求：请审核并接受。"
+    "sheetProposed_other": "已从表格提议 {{count}} 条需求：请审核并接受。",
+    "bcf_one": "BCF · {{count}} 条未满足",
+    "bcf_other": "BCF · {{count}} 条未满足",
+    "bcfHint": "每条未满足的需求生成一个 BCF 问题，并选中失败的构件，供供应商的 BIM 工具使用。",
+    "bcfAuthor": "交付控制",
+    "bcfFailedOn": "失败于"
   }
 }
