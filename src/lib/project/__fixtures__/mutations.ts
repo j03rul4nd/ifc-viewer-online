@@ -39,7 +39,7 @@ export function shiftOrigin(set: ProjectModelInput[]): ProjectModelInput[] {
   }))
 }
 
-/** X-04: an S column copied (same GlobalId, same placement) into the A model. */
+/** X-04: an S column copied with its GlobalId into the A model. */
 export function duplicateGuid(set: ProjectModelInput[]): ProjectModelInput[] {
   const col = byRole(set, 'S').summary.dupKeys.find((k) => k.c === 'IfcColumn')
   if (!col) throw new Error('no column key')

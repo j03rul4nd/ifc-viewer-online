@@ -2,9 +2,8 @@
 // functions over ProjectContext + the per-model summaries. This layer is optional:
 // it is NOT part of RULE_COUNT (44) and never feeds the health score.
 //
-// X-04 is the free variant only: identity-hash duplicates (same class family at the same
-// global placement, i.e. the same element exported into two models, as a GlobalId copy
-// produces). Geometric clash detection stays Pro (D-371).
+// X-04 is the free variant only: the same GlobalId (hash8) in two models, i.e. the same
+// element exported twice. Geometric clash detection stays Pro (D-371).
 
 import type { SeverityLetter } from '../../knowledge/types'
 import type { ContextSummaryV2 } from '../context/types'
@@ -64,10 +63,9 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
   const r = ctx.relations
   const ref = r.reference
 
-  // X-07 gates X-01..X-05: unrelated files would only produce noise.
+  // X-07 gates X-01..X-06: unrelated files would only produce noise.
   if (!r.sameProject.ok) {
     push({ id: 'X-07', want: 'I', modelId: '', discipline: 'coordination', messageKey: 'x07.notSameProject', params: { count: ctx.models.length }, evidence: r.sameProject.evidence, sources: ['practice-heuristic'] })
-    out.push(...missingDisciplines(ctx, opts))
     return out
   }
 
@@ -122,7 +120,7 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
     }
   }
 
-  // X-04 identity-hash duplicates across models of different disciplines
+  // X-04 same GlobalId (identity hash) across models of different disciplines
   const owner = new Map<string, { modelId: string; cls: string }>()
   const dups = new Map<string, { other: string; keys: { k: string; c: string }[] }>()
   for (const m of ctx.models) {

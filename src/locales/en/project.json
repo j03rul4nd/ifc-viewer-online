@@ -16,7 +16,7 @@
     "farApart": "This model does not overlap the reference and is far away. Check the units or the shared coordinates."
   },
   "x04": {
-    "duplicates": "{{count}} element(s) also exist in {{other}} at the same place. Load both models to list them."
+    "duplicates": "{{count}} element(s) with the same GlobalId also exist in {{other}}. Load both models to list them."
   },
   "x05": {
     "structureInArchitecture": "Structural elements ({{classes}}, {{count}}) are authored in the architecture model while a structural model exists.",

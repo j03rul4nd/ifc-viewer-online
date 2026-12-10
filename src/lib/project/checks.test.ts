@@ -10,6 +10,7 @@ import type { SignaturesPack } from '../../knowledge/types'
 import en from '../../locales/en/project.json'
 import es from '../../locales/es/project.json'
 import { collectContextSummary } from '../context/collect'
+import { dupKey } from '../context/summary'
 import type { ContextSummaryV2 } from '../context/types'
 import * as mut from './__fixtures__/mutations'
 import { buildProjectContext } from './build'
@@ -115,6 +116,21 @@ describe('each mutation of hotel-vela fires its check', () => {
     f.forEach(wellFormed)
   })
 
+  it('distinct elements of different disciplines at a storey origin → no X-04', () => {
+    const [a, s, m] = hv()
+    const origin = s.summary.storeys[0]
+    expect(origin).toBeDefined()
+    // A wall and a column with their own GlobalIds placed at the same storey origin.
+    const wall = dupKey('IfcWall', '3vB2YO$MX4xv5uCqZZG05x')
+    const col = dupKey('IfcColumn', '1hOSvn6df7F8_7GcBWlRGQ')
+    const f = run([
+      { modelId: a.modelId, summary: { ...a.summary, dupKeys: [...a.summary.dupKeys, wall] } },
+      { modelId: s.modelId, summary: { ...s.summary, dupKeys: [...s.summary.dupKeys, col] } },
+      m,
+    ])
+    expect(f.filter((x) => x.id === 'X-04')).toEqual([])
+  })
+
   it('X-05 IfcColumn in the A model → warning (info without a structural model)', () => {
     const f = run(mut.columnInArchitecture(hv()))
     expect(ids(f)).toEqual(['X-05'])
@@ -135,10 +151,11 @@ describe('each mutation of hotel-vela fires its check', () => {
     f.forEach(wellFormed)
   })
 
-  it('X-07 paired with an unrelated project → info, gates X-01..X-05', () => {
+  it('X-07 paired with an unrelated project → info only, gates X-01..X-06', () => {
     const f = run(mut.unrelatedProject(hv(), real['poblenou'][1]))
     expect(f[0]).toMatchObject({ id: 'X-07', severity: 'I', modelId: '' })
-    expect(f.some((x) => ['X-01', 'X-02', 'X-03', 'X-04', 'X-05'].includes(x.id))).toBe(false)
+    expect(ids(f)).toEqual(['X-07'])
+    expect(f).toHaveLength(1)
     f.forEach(wellFormed)
   })
 
@@ -153,6 +170,18 @@ describe('severity policy and layering', () => {
     expect(capSeverity('E', ['practice-heuristic'], verifiedSources)).toBe('I')
     expect(capSeverity('W', ['ifc43-docs'], verifiedSources)).toBe('W')
     expect(capSeverity('I', [], verifiedSources)).toBe('I')
+  })
+  it('dupKeys are GlobalId identities: unique per model, none shared on the clean samples', () => {
+    for (const [set] of SETS) {
+      const seen = new Map<string, string>()
+      for (const x of real[set]) {
+        const ks = x.summary.dupKeys.map((k) => k.k)
+        expect(new Set(ks).size).toBe(ks.length)
+        expect(ks.length).toBeGreaterThan(0)
+        for (const k of ks) { expect(seen.has(k)).toBe(false); seen.set(k, x.modelId) }
+        expect(JSON.stringify(x.summary).length).toBeLessThanOrEqual(8192)
+      }
+    }
   })
   it('single model → no findings', () => {
     expect(run([real['hotel-vela'][0]])).toEqual([])

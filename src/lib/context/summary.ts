@@ -276,11 +276,13 @@ export function classFamily(ifcClass: string): string {
   return c
 }
 
-/** Duplicate-bucket key of one element: family + global origin rounded to 0.05 m. */
-export function dupKey(ifcClass: string, originM: [number, number, number]): { k: string; c: string } {
-  const r = (x: number) => Math.round(x / 0.05)
-  const c = classFamily(ifcClass)
-  return { k: hash8(`${c}|${r(originM[0])}|${r(originM[1])}|${r(originM[2])}`), c }
+/**
+ * Identity key of one element: hash8 of its GlobalId (D-446). Equal keys in two models
+ * mean the same element was exported twice; distinct elements that merely share a
+ * placement origin (e.g. at a storey origin) never collide by construction.
+ */
+export function dupKey(ifcClass: string, globalId: string): { k: string; c: string } {
+  return { k: hash8(globalId), c: classFamily(ifcClass) }
 }
 
 const finite = (x: number | undefined): x is number => typeof x === 'number' && Number.isFinite(x)

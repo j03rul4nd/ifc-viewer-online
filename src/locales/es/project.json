@@ -16,7 +16,7 @@
     "farApart": "Este modelo no se solapa con la referencia y está muy lejos. Revisa las unidades o las coordenadas compartidas."
   },
   "x04": {
-    "duplicates": "{{count}} elemento(s) también existen en {{other}} en el mismo sitio. Carga ambos modelos para verlos."
+    "duplicates": "{{count}} elemento(s) con el mismo GlobalId también existen en {{other}}. Carga ambos modelos para verlos."
   },
   "x05": {
     "structureInArchitecture": "Hay elementos estructurales ({{classes}}, {{count}}) en el modelo de arquitectura y existe un modelo de estructura.",
