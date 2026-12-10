@@ -1907,5 +1907,9 @@
   "Your session has expired. Sign in again to see live data.": "La sessió ha caducat. Torna a iniciar la sessió per veure dades reals.",
   "Slack message": "Missatge de Slack",
   "Teams message": "Missatge de Teams",
-  "Signed JSON": "JSON signat"
+  "Signed JSON": "JSON signat",
+  "Checklists and goals": "Llistes i objectius",
+  "Files: a lightweight CDE": "Fitxers: un CDE lleuger",
+  "Search with Ctrl/Cmd+K": "Cerca amb Ctrl/Cmd+K",
+  "Team roles in plain language": "Rols de l’equip en llenguatge clar"
 }

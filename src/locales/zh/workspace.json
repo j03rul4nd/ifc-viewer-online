@@ -1907,5 +1907,9 @@
   "Your session has expired. Sign in again to see live data.": "您的会话已过期。请重新登录以查看实时数据。",
   "Slack message": "Slack 消息",
   "Teams message": "Teams 消息",
-  "Signed JSON": "签名 JSON"
+  "Signed JSON": "签名 JSON",
+  "Checklists and goals": "清单与目标",
+  "Files: a lightweight CDE": "文件：轻量 CDE",
+  "Search with Ctrl/Cmd+K": "用 Ctrl/Cmd+K 搜索",
+  "Team roles in plain language": "通俗易懂的团队角色"
 }

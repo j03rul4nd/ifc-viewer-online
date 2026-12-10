@@ -1907,5 +1907,9 @@
   "Your session has expired. Sign in again to see live data.": "セッションの有効期限が切れました。実データを見るには再度サインインしてください。",
   "Slack message": "Slack メッセージ",
   "Teams message": "Teams メッセージ",
-  "Signed JSON": "署名付き JSON"
+  "Signed JSON": "署名付き JSON",
+  "Checklists and goals": "チェックリストと目標",
+  "Files: a lightweight CDE": "ファイル：軽量 CDE",
+  "Search with Ctrl/Cmd+K": "Ctrl/Cmd+K で検索",
+  "Team roles in plain language": "わかりやすいチームの役割"
 }
