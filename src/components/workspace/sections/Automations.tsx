@@ -68,7 +68,7 @@ function runText(x: Record<string, unknown>, to?: string): string {
 const BLANK: Omit<Rule, 'id' | 'on' | 'runs'> = { name: '', trigger: 'version', cond: 'score_below', value: 80, contains: '', act: 'issue', minutes: 15 }
 
 /** The coordinator's routine, built once. Tried on real history before it runs; never publishes by itself. */
-export default function Automations({ embedded }: SectionProps & { embedded?: boolean }) {
+export default function Automations({ embedded, actions }: SectionProps & { embedded?: boolean }) {
   const tx = useTx()
   const RECIPES: Recipe[] = [
     { name: tx('Stop bad supplier models at the door'), why: tx('A failing delivery goes back with its report before anyone on your team opens it.'), for: ['contractor', 'owner'], trigger: 'delivery', cond: 'score_below', value: 80, contains: '', act: 'notify', minutes: 45 },
@@ -131,6 +131,12 @@ export default function Automations({ embedded }: SectionProps & { embedded?: bo
             <SoonBanner section="automations" source={q.source} error={q.error} />
           </>}
       {err && <p role="alert" className="mt-3 text-[12.5px] text-[var(--danger)]">{err}</p>}
+      {actions && (
+        <Panel className="mt-4 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <p className="flex-1 m-0 text-[13px] text-[var(--text-dim)]">{tx('A job that needs a person at each step? A guided workflow takes you through it and ticks the steps as they happen.')}</p>
+          <Quiet onClick={() => actions.go('workflows')}>{tx('Guided workflows')}</Quiet>
+        </Panel>
+      )}
 
       <div className="mt-6 mb-8">
         <SectionLabel>{tx('Running now')}</SectionLabel>
