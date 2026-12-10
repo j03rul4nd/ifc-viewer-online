@@ -613,7 +613,8 @@
     "dismiss": "Chiudi",
     "blockedSize": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato nel browser.",
     "blockedDevice": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato in sicurezza su questo dispositivo.",
-    "failed": "Correzioni aggiunte, ma il nuovo controllo non è riuscito."
+    "failed": "Correzioni aggiunte, ma il nuovo controllo non è riuscito.",
+    "failedDevice": "Correzioni aggiunte senza ricontrollo: questo dispositivo non aveva memoria sufficiente. Riconvalida su un computer per confermare il punteggio."
   },
   "confirmFix": {
     "open": "Rivedi e correggi",
@@ -633,7 +634,14 @@
     "apply": "Applica e ricontrolla",
     "applying": "Applicazione e ricontrollo…",
     "cancel": "Annulla",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "retry": "Riprova",
+    "errors": {
+      "startup": "Il lettore del modello non si è avviato su questo dispositivo. Riprova tra un momento.",
+      "memory": "Questo dispositivo ha esaurito la memoria leggendo il modello. Chiudi altre schede o app e riprova.",
+      "noModel": "Il modello non è più caricato. Riaprilo e riprova.",
+      "generic": "Impossibile leggere il modello per questa correzione. Riprova."
+    }
   },
   "probableCause": {
     "advice": {

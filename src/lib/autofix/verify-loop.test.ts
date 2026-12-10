@@ -184,6 +184,14 @@ describe('verifyLoopGate', () => {
     expect(verifyLoopGate(10 * MB, true)).toEqual({ mode: 'lean' })
     expect(verifyLoopGate(80 * MB, true)).toEqual({ mode: 'blocked', reason: 'device_too_large' })
   })
+  it('refuses a detached model buffer with a no-model error, before any worker', async () => {
+    const gone = new ArrayBuffer(16)
+    structuredClone(gone, { transfer: [gone] })
+    const exportSpy = vi.fn(exportFn)
+    await expect(applyAndRevalidate(gone, [], { mode: 'lean' }, { ...DEPS, exportFn: exportSpy }))
+      .rejects.toMatchObject({ name: 'FixNoModelError' })
+    expect(exportSpy).not.toHaveBeenCalled()
+  })
   it('refuses to run when blocked', async () => {
     await expect(applyAndRevalidate(BUFFER, [], { mode: 'blocked' }, DEPS)).rejects.toThrow(/too large/)
   })
