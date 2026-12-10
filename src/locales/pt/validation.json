@@ -614,5 +614,25 @@
     "blockedSize": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente no navegador.",
     "blockedDevice": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente com segurança neste dispositivo.",
     "failed": "Correções adicionadas, mas a nova verificação falhou."
+  },
+  "confirmFix": {
+    "open": "Rever e corrigir",
+    "title": {
+      "geo": "Corrigir georreferenciação e unidades",
+      "proxy": "Classificar elementos proxy",
+      "qto": "Escrever quantidades calculadas"
+    },
+    "description": "Nada é escrito até aplicar. O ficheiro corrigido é verificado novamente e qualquer correção que piore a pontuação é revertida.",
+    "loading": "A ler o modelo…",
+    "blocked": {
+      "size": "Este modelo é demasiado grande para pré-visualizar correções no navegador.",
+      "device": "Este modelo é demasiado grande para pré-visualizar correções neste dispositivo. Abra-o num computador."
+    },
+    "error": "Não foi possível ler o modelo: {{message}}",
+    "noModel": "O modelo já não está carregado.",
+    "apply": "Aplicar e verificar novamente",
+    "applying": "A aplicar e a verificar novamente…",
+    "cancel": "Cancelar",
+    "close": "Fechar"
   }
 }

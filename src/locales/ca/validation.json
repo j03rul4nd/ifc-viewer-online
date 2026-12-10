@@ -614,5 +614,25 @@
     "blockedSize": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo al navegador.",
     "blockedDevice": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo amb seguretat en aquest dispositiu.",
     "failed": "Correccions afegides, però la nova comprovació ha fallat."
+  },
+  "confirmFix": {
+    "open": "Revisa i corregeix",
+    "title": {
+      "geo": "Corregeix la georeferència i les unitats",
+      "proxy": "Classifica els elements proxy",
+      "qto": "Escriu les quantitats calculades"
+    },
+    "description": "No s'escriu res fins que no apliquis. El fitxer corregit es torna a comprovar i qualsevol correcció que empitjori la puntuació es desfà.",
+    "loading": "Llegint el model…",
+    "blocked": {
+      "size": "Aquest model és massa gran per previsualitzar correccions al navegador.",
+      "device": "Aquest model és massa gran per previsualitzar correccions en aquest dispositiu. Obre'l en un ordinador."
+    },
+    "error": "No s'ha pogut llegir el model: {{message}}",
+    "noModel": "El model ja no està carregat.",
+    "apply": "Aplica i torna a comprovar",
+    "applying": "Aplicant i tornant a comprovar…",
+    "cancel": "Cancel·la",
+    "close": "Tanca"
   }
 }
