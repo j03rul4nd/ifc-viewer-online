@@ -6,7 +6,7 @@
 
 import type { ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks } from 'lucide-react'
+import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck } from 'lucide-react'
 import type { WorkspaceData, TicketKind } from './sample-data'
 import type { CheckoutItem } from '../../lib/pricing/checkout'
 import Overview from './sections/Overview'
@@ -31,8 +31,9 @@ import Automations from './sections/team/TeamAutomations'
 import Value from './sections/Value'
 import ClientMail from './sections/mail/ClientMail'
 import Rules from './sections/rules/RulesStudio'
+import DeliveryQa from './sections/DeliveryQa'
 
-export type SectionId = 'overview' | 'projects' | 'jobs' | 'certificates' | 'team' | 'billing' | 'settings' | 'privacy' | 'support' | 'scenes' | 'data'
+export type SectionId = 'overview' | 'delivery' | 'projects' | 'jobs' | 'certificates' | 'team' | 'billing' | 'settings' | 'privacy' | 'support' | 'scenes' | 'data'
   | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules'
 
 /** Plans in rank order; a section is open to its plan and every plan above. */
@@ -53,6 +54,16 @@ export interface SectionActions {
 
 export interface SectionProps { data: WorkspaceData; actions: SectionActions }
 
+/** Sidebar headings, in order. 'home' has no heading. */
+export type AreaId = 'home' | 'quality' | 'models' | 'team' | 'connect'
+export const AREAS: Array<{ id: AreaId; label: string }> = [
+  { id: 'home', label: '' },
+  { id: 'quality', label: 'Quality & delivery' },
+  { id: 'models', label: 'Models & files' },
+  { id: 'team', label: 'Team' },
+  { id: 'connect', label: 'Connections' },
+]
+
 export interface SectionDef {
   id: SectionId
   label: string
@@ -64,6 +75,8 @@ export interface SectionDef {
   secondary?: boolean
   /** 'account' sections sit apart, at the bottom of the nav and in the account menu. */
   group?: 'work' | 'account'
+  /** Where it sits in the sidebar: work sections are listed under these headings, in AREAS order. */
+  area?: AreaId
   /** One line shown to plans that can't open it yet: what they would get. */
   pitch?: string
   /** Designed but not built: the nav marks it "Soon" and the screen says so (lib/plans/features). */
@@ -72,24 +85,25 @@ export interface SectionDef {
 }
 
 export const SECTIONS: SectionDef[] = [
-  { id: 'overview', label: 'Overview', short: 'Home', icon: LayoutGrid, requires: 'pro', Component: Overview },
-  { id: 'projects', label: 'Projects', icon: FolderKanban, requires: 'pro', Component: Projects },
-  { id: 'jobs', label: 'Cloud jobs', short: 'Jobs', icon: Cpu, requires: 'pro', Component: Jobs },
-  { id: 'certificates', label: 'Certificates', short: 'Certs', icon: BadgeCheck, requires: 'pro', secondary: true, Component: Certificates },
-  { id: 'scenes', label: 'Scenes', icon: Clapperboard, requires: 'pro', secondary: true, Component: Scenes },
-  { id: 'data', label: 'Data sources', short: 'Data', icon: Plug, requires: 'pro', secondary: true, Component: DataSources },
-  { id: 'rules', label: 'Rules', icon: ListChecks, requires: 'pro', secondary: true, soon: true, pitch: 'Write, test and govern your own rules, exported as IDS 1.0.', Component: Rules },
-  { id: 'team', label: 'Team', icon: Users, requires: 'team', secondary: true, pitch: 'Share projects, credits and certificates with your studio — one bill, a login per person.', Component: Team },
-  { id: 'issues', label: 'Issues', icon: ListTodo, requires: 'team', secondary: true, soon: true, pitch: 'BCF issues for the whole team, assigned and tracked, with reviewers and guests free.', Component: Issues },
-  { id: 'quality', label: 'Quality gate', short: 'Quality', icon: ShieldHalf, requires: 'team', secondary: true, soon: true, pitch: 'Validate every upload with your house standard and publish only what passes.', Component: Quality },
-  { id: 'reception', label: 'Reception', icon: Inbox, requires: 'team', secondary: true, soon: true, pitch: 'Receive supplier models that already meet your requirements, and see who delivers well.', Component: Reception },
-  { id: 'automations', label: 'Automations', icon: Workflow, requires: 'team', secondary: true, soon: true, pitch: 'The routine checks and chasing of a BIM coordinator, done every time, by rules you own.', Component: Automations },
-  { id: 'mail', label: 'Client updates', short: 'Updates', icon: Send, requires: 'team', secondary: true, soon: true, pitch: 'Keep clients up to date with real project data: Health Score, accepted models, closed issues and milestones.', Component: ClientMail },
-  { id: 'value', label: 'Value report', short: 'Value', icon: TrendingUp, requires: 'team', secondary: true, soon: true, pitch: 'Hours and money saved, on measured counts, ready for the board.', Component: Value },
-  { id: 'integrations', label: 'Integrations', icon: Blocks, requires: 'pro', secondary: true, soon: true, Component: Integrations },
-  { id: 'api', label: 'API', icon: Code2, requires: 'pro', secondary: true, soon: true, Component: Api },
-  { id: 'middleware', label: 'Middleware', icon: Boxes, requires: 'team', secondary: true, soon: true, pitch: 'Verified containers that feed the twin from your data. By agreement with our team.', Component: Middleware },
-  { id: 'ai', label: 'AI credits', short: 'AI', icon: Sparkles, requires: 'pro', secondary: true, soon: true, Component: Ai },
+  { id: 'overview', area: 'home', label: 'Overview', short: 'Home', icon: LayoutGrid, requires: 'pro', Component: Overview },
+  { id: 'delivery', area: 'quality', label: 'Delivery & QA', short: 'QA', icon: ClipboardCheck, requires: 'pro', Component: DeliveryQa },
+  { id: 'quality', area: 'quality', label: 'Quality gate', short: 'Quality', icon: ShieldHalf, requires: 'team', secondary: true, soon: true, pitch: 'Validate every upload with your house standard and publish only what passes.', Component: Quality },
+  { id: 'rules', area: 'quality', label: 'Rules', icon: ListChecks, requires: 'pro', secondary: true, soon: true, pitch: 'Write, test and govern your own rules, exported as IDS 1.0.', Component: Rules },
+  { id: 'issues', area: 'quality', label: 'Issues', icon: ListTodo, requires: 'team', secondary: true, soon: true, pitch: 'BCF issues for the whole team, assigned and tracked, with reviewers and guests free.', Component: Issues },
+  { id: 'reception', area: 'quality', label: 'Reception', icon: Inbox, requires: 'team', secondary: true, soon: true, pitch: 'Receive supplier models that already meet your requirements, and see who delivers well.', Component: Reception },
+  { id: 'projects', area: 'models', label: 'Projects', icon: FolderKanban, requires: 'pro', Component: Projects },
+  { id: 'jobs', area: 'models', label: 'Cloud jobs', short: 'Jobs', icon: Cpu, requires: 'pro', Component: Jobs },
+  { id: 'certificates', area: 'models', label: 'Certificates', short: 'Certs', icon: BadgeCheck, requires: 'pro', secondary: true, Component: Certificates },
+  { id: 'scenes', area: 'models', label: 'Scenes', icon: Clapperboard, requires: 'pro', secondary: true, Component: Scenes },
+  { id: 'data', area: 'models', label: 'Data sources', short: 'Data', icon: Plug, requires: 'pro', secondary: true, Component: DataSources },
+  { id: 'team', area: 'team', label: 'Team', icon: Users, requires: 'team', secondary: true, pitch: 'Share projects, credits and certificates with your studio — one bill, a login per person.', Component: Team },
+  { id: 'automations', area: 'team', label: 'Automations', icon: Workflow, requires: 'team', secondary: true, soon: true, pitch: 'The routine checks and chasing of a BIM coordinator, done every time, by rules you own.', Component: Automations },
+  { id: 'mail', area: 'team', label: 'Client updates', short: 'Updates', icon: Send, requires: 'team', secondary: true, soon: true, pitch: 'Keep clients up to date with real project data: Health Score, accepted models, closed issues and milestones.', Component: ClientMail },
+  { id: 'value', area: 'team', label: 'Value report', short: 'Value', icon: TrendingUp, requires: 'team', secondary: true, soon: true, pitch: 'Hours and money saved, on measured counts, ready for the board.', Component: Value },
+  { id: 'integrations', area: 'connect', label: 'Integrations', icon: Blocks, requires: 'pro', secondary: true, soon: true, Component: Integrations },
+  { id: 'api', area: 'connect', label: 'API', icon: Code2, requires: 'pro', secondary: true, soon: true, Component: Api },
+  { id: 'middleware', area: 'connect', label: 'Middleware', icon: Boxes, requires: 'team', secondary: true, soon: true, pitch: 'Verified containers that feed the twin from your data. By agreement with our team.', Component: Middleware },
+  { id: 'ai', area: 'connect', label: 'AI credits', short: 'AI', icon: Sparkles, requires: 'pro', secondary: true, soon: true, Component: Ai },
   { id: 'billing', label: 'Credits & billing', short: 'Billing', icon: CreditCard, requires: 'pro', group: 'account', Component: Billing },
   { id: 'settings', label: 'Settings', icon: SettingsIcon, requires: 'pro', secondary: true, group: 'account', Component: Settings },
   { id: 'privacy', label: 'Privacy & data', icon: ShieldCheck, requires: 'pro', secondary: true, group: 'account', Component: Privacy },
