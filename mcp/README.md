@@ -36,7 +36,12 @@ claude mcp add ifc-viewer -- npx -y ifc-viewer-mcp
 
 ## Security
 
-The tools only read `.ifc`, `.ifczip`, `.ifcxml`, `.ids`, `.xml`, `.dxf` and `.dwg` files, never echo file contents back, and only download public http(s) URLs. To confine local reads to some folders, set `IFC_VIEWER_MCP_ROOTS` (separated by `;` on Windows, `:` elsewhere). The server speaks stdio; do not expose it over the network without authentication.
+- Local reads: only `.ifc`, `.ifczip`, `.ifcxml` (models), `.ids`, `.xml` (IDS) and `.dxf`, `.dwg` (drawings), checked again after symlinks are resolved. No network (UNC) or device paths. File contents are never echoed in errors.
+- `IFC_VIEWER_MCP_ROOTS`: confine local reads to these folders (separated by `;` on Windows, `:` elsewhere).
+- Downloads and FIWARE brokers: public http(s) only. The host must resolve to public addresses; no redirects, 60 s timeout, body capped at 512 MB (32 MB for broker JSON).
+- `IFC_VIEWER_MCP_ALLOW_PRIVATE=1`: allow localhost and private-network URLs, e.g. a FIWARE broker on your LAN.
+- At most two validations or IDS checks run at once, to bound memory.
+- The server speaks stdio. Do not expose it over the network without authentication.
 
 ## Tools
 
