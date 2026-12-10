@@ -587,6 +587,11 @@
     "sheetInvalid": "Aquest fitxer no s'ha pogut llegir com a Excel o CSV.",
     "sheetNoColumn": "No hi ha cap columna titulada Requisit o Descripció.",
     "sheetProposed_one": "{{count}} requisit proposat des del full: revisa'l i accepta'l.",
-    "sheetProposed_other": "{{count}} requisits proposats des del full: revisa'ls i accepta'ls."
+    "sheetProposed_other": "{{count}} requisits proposats des del full: revisa'ls i accepta'ls.",
+    "bcf_one": "BCF · {{count}} no complert",
+    "bcf_other": "BCF · {{count}} no complerts",
+    "bcfHint": "Una incidència BCF per requisit no complert, amb els elements que fallen seleccionats, per a l'eina BIM del proveïdor.",
+    "bcfAuthor": "Control de lliuraments",
+    "bcfFailedOn": "Falla a"
   }
 }

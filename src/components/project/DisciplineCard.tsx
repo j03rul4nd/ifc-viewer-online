@@ -7,6 +7,7 @@ import type { CrossFinding } from '../../lib/project/checks'
 import type { ModelRole } from '../../lib/project/types'
 import { modelRegistry } from '../../lib/model-registry'
 import { queryForFinding, resolveFindingElements } from '../../lib/project/probe'
+import { evidenceText } from './evidenceText'
 import { FIXABLE_CHECKS } from '../../lib/project/fix-plan'
 
 const ProjectFixDialog = lazy(() => import('./ProjectFixDialog'))
@@ -122,7 +123,7 @@ function ModelLine({ m, t, isReference, label }: { m: ModelRole; t: ProjectT; is
       {open && (
         <ul data-testid="project-model-evidence" className="m-0 mt-0.5 pl-4 text-[10px] text-[var(--text-dim)] list-disc">
           {m.evidence.length
-            ? m.evidence.map((e, i) => <li key={i} className="break-words">{e.detail}{e.source ? ` (${e.source})` : ''}</li>)
+            ? m.evidence.map((e, i) => <li key={i} className="break-words">{evidenceText(e, t)}{e.source ? ` (${e.source})` : ''}</li>)
             : <li>{t('ui.noEvidence')}</li>}
         </ul>
       )}

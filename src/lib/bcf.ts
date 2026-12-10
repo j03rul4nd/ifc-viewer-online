@@ -209,7 +209,10 @@ function buildViewpointXml(sceneVp: BcfTopic['viewpoints'][number], vpGuid: stri
   // The app holds viewpoints in scene axes; the file is in IFC world axes.
   const vp = viewpointToBcf(sceneVp)
   const { cameraPosition: pos, cameraDirection: dir, cameraUp: up, fieldOfView: fov = 60 } = vp
-  if (!pos || !dir || !up) return ''
+  // The camera is optional in BCF: a viewpoint that only selects elements
+  // (e.g. the failing elements of a requirement) is still written.
+  const hasCamera = !!(pos && dir && up)
+  if (!hasCamera && !vp.componentGuids?.length) return ''
   // AspectRatio is required by the 3.0 PerspectiveCamera schema.
   const aspect = version === '3.0' ? `\n    <AspectRatio>${vp.aspectRatio ?? 1}</AspectRatio>` : ''
   // <Lines> comes between the camera and <ClippingPlanes> in both schemas.
@@ -236,12 +239,12 @@ ${vp.clippingPlanes.map((p) => `    <ClippingPlane>
       ${vp.componentGuids.map((g) => `<Component IfcGuid="${g}" />`).join('\n      ')}
     </Selection>
   </Components>` : ''}
-  <PerspectiveCamera>
-    <CameraViewPoint>${xyzXml(pos)}</CameraViewPoint>
-    <CameraDirection>${xyzXml(dir)}</CameraDirection>
-    <CameraUpVector>${xyzXml(up)}</CameraUpVector>
+${hasCamera ? `  <PerspectiveCamera>
+    <CameraViewPoint>${xyzXml(pos!)}</CameraViewPoint>
+    <CameraDirection>${xyzXml(dir!)}</CameraDirection>
+    <CameraUpVector>${xyzXml(up!)}</CameraUpVector>
     <FieldOfView>${fov}</FieldOfView>${aspect}
-  </PerspectiveCamera>${lines}${clipping}
+  </PerspectiveCamera>` : ''}${lines}${clipping}
 </VisualizationInfo>`
 }
 

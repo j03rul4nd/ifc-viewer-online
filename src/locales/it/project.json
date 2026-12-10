@@ -156,8 +156,58 @@
     "cancel": "Annulla",
     "close": "Chiudi",
     "done": {
-      "X-01": "Quote dei piani allineate a {{reference}}",
-      "X-02": "Georeferenziazione allineata a {{reference}}"
+      "X-01": "X-01 · Quote dei piani allineate a {{reference}}",
+      "X-02": "X-02 · Georeferenziazione allineata a {{reference}}"
+    }
+  },
+  "ev": {
+    "fileRole": "codice ruolo «{{role}}» nel nome del file",
+    "systems": "sistemi {{list}}",
+    "entityMix": "{{pct}}% degli elementi (soglia {{min}}%)",
+    "psets": "set di proprietà {{list}}",
+    "headerStructure": "strumento di authoring strutturale",
+    "headerMep": "strumento di authoring impiantistico",
+    "headerCivil": "strumento di authoring infrastrutturale",
+    "structuralSignals": "portanti {{lb}}/{{total}}, armature {{rebar}}",
+    "modelDetect": "rilevatore a livello di modello",
+    "single": "modello singolo",
+    "share": "tutti i modelli condividono {{signal}} «{{value}}»",
+    "differs": "{{signal}} diverso: {{values}}",
+    "shared": {
+      "georef": "tutti i modelli condividono la stessa conversione cartografica",
+      "storeys": "nomi e quote dei piani coincidono",
+      "bbox": "i riquadri di posizionamento si sovrappongono"
+    },
+    "signal": {
+      "projectGuid": "il GUID del progetto",
+      "isoProject": "il codice progetto ISO 19650",
+      "projectName": "il nome del progetto",
+      "epsg": "il codice EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elementi esistenti o da demolire",
+      "renovation": "fase di ristrutturazione: {{files}}",
+      "asBuilt": "as-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} spazi con nome su {{total}} corrispondono",
+      "classCount": "{{count}} × {{name}}",
+      "group": "gruppo {{name}}: {{pct}}% degli elementi",
+      "storeys": "{{count}} piani",
+      "proxies": "{{pct}}% di elementi proxy",
+      "status": "stati {{values}}",
+      "alignment": "ha un tracciato",
+      "cant": "tracciato con sopraelevazione",
+      "linear": "posizionamento lineare",
+      "user": "indicato dall'utente",
+      "class": "classe {{name}}",
+      "pset": "set di proprietà {{name}}",
+      "profile": "profilo {{name}}",
+      "material": "materiale {{name}}",
+      "name": "nome «{{name}}»",
+      "root": "radice spaziale {{name}}",
+      "raw": "{{text}}",
+      "not": "contro: {{text}}"
     }
   }
 }

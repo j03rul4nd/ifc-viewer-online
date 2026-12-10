@@ -14,7 +14,9 @@ export type ProjectDiscipline =
  * One piece of evidence. `level: 'info'` marks evidence whose knowledge source is not
  * verified: it is shown, but it can never by itself lift a confidence to `high`.
  */
-export interface Ev { signal: string; weight: number; detail: string; source?: string; level?: 'evidence' | 'info' }
+/** `code` + `params` render through the `project` i18n namespace (`ev.<code>`); `detail` is the English fallback. */
+export type EvParams = Record<string, string | number>
+export interface Ev { signal: string; weight: number; detail: string; code?: string; params?: EvParams; source?: string; level?: 'evidence' | 'info' }
 
 export type ModelRoleKind = 'authoring' | 'reference' | 'coordination' | 'survey' | 'as-built'
 

@@ -156,8 +156,58 @@
     "cancel": "Abbrechen",
     "close": "Schließen",
     "done": {
-      "X-01": "Geschosshöhen an {{reference}} angeglichen",
-      "X-02": "Georeferenz an {{reference}} angeglichen"
+      "X-01": "X-01 · Geschosshöhen an {{reference}} angeglichen",
+      "X-02": "X-02 · Georeferenz an {{reference}} angeglichen"
+    }
+  },
+  "ev": {
+    "fileRole": "Rollencode „{{role}}“ im Dateinamen",
+    "systems": "Systeme {{list}}",
+    "entityMix": "{{pct}} % der Elemente (Schwelle {{min}} %)",
+    "psets": "Eigenschaftssätze {{list}}",
+    "headerStructure": "Tragwerks-Autorenwerkzeug",
+    "headerMep": "TGA-Autorenwerkzeug",
+    "headerCivil": "Tiefbau-Autorenwerkzeug",
+    "structuralSignals": "tragend {{lb}}/{{total}}, Bewehrung {{rebar}}",
+    "modelDetect": "Erkennung auf Modellebene",
+    "single": "einzelnes Modell",
+    "share": "alle Modelle teilen {{signal}} „{{value}}“",
+    "differs": "{{signal}} abweichend: {{values}}",
+    "shared": {
+      "georef": "alle Modelle teilen dieselbe Kartenkonvertierung",
+      "storeys": "Geschossnamen und -höhen stimmen überein",
+      "bbox": "Platzierungsboxen überlappen sich"
+    },
+    "signal": {
+      "projectGuid": "die Projekt-GUID",
+      "isoProject": "den ISO-19650-Projektcode",
+      "projectName": "den Projektnamen",
+      "epsg": "den EPSG-Code"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} Elemente Bestand oder Abbruch",
+      "renovation": "Umbauphase: {{files}}",
+      "asBuilt": "As-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} von {{total}} benannten Räumen passen",
+      "classCount": "{{count}} × {{name}}",
+      "group": "Gruppe {{name}}: {{pct}} % der Elemente",
+      "storeys": "{{count}} Geschosse",
+      "proxies": "{{pct}} % Proxy-Elemente",
+      "status": "Status {{values}}",
+      "alignment": "hat eine Achse",
+      "cant": "Achse mit Überhöhung",
+      "linear": "lineare Platzierung",
+      "user": "vom Benutzer festgelegt",
+      "class": "Klasse {{name}}",
+      "pset": "Eigenschaftssatz {{name}}",
+      "profile": "Profil {{name}}",
+      "material": "Material {{name}}",
+      "name": "Name „{{name}}“",
+      "root": "räumliche Wurzel {{name}}",
+      "raw": "{{text}}",
+      "not": "dagegen: {{text}}"
     }
   }
 }

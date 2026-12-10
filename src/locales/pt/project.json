@@ -156,8 +156,58 @@
     "cancel": "Cancelar",
     "close": "Fechar",
     "done": {
-      "X-01": "Cotas dos pisos alinhadas com {{reference}}",
-      "X-02": "Georreferência alinhada com {{reference}}"
+      "X-01": "X-01 · Cotas dos pisos alinhadas com {{reference}}",
+      "X-02": "X-02 · Georreferência alinhada com {{reference}}"
+    }
+  },
+  "ev": {
+    "fileRole": "código de função «{{role}}» no nome do ficheiro",
+    "systems": "sistemas {{list}}",
+    "entityMix": "{{pct}}% dos elementos (limiar {{min}}%)",
+    "psets": "conjuntos de propriedades {{list}}",
+    "headerStructure": "ferramenta de autoria estrutural",
+    "headerMep": "ferramenta de autoria de instalações",
+    "headerCivil": "ferramenta de autoria de obra civil",
+    "structuralSignals": "portantes {{lb}}/{{total}}, armaduras {{rebar}}",
+    "modelDetect": "detetor ao nível do modelo",
+    "single": "modelo único",
+    "share": "todos os modelos partilham {{signal}} «{{value}}»",
+    "differs": "{{signal}} diferente: {{values}}",
+    "shared": {
+      "georef": "todos os modelos partilham a mesma conversão de mapa",
+      "storeys": "nomes e cotas dos pisos coincidem",
+      "bbox": "as caixas de posição sobrepõem-se"
+    },
+    "signal": {
+      "projectGuid": "o GUID do projeto",
+      "isoProject": "o código de projeto ISO 19650",
+      "projectName": "o nome do projeto",
+      "epsg": "o código EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elementos existentes ou a demolir",
+      "renovation": "fase de reabilitação: {{files}}",
+      "asBuilt": "telas finais: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} de {{total}} espaços com nome coincidem",
+      "classCount": "{{count}} × {{name}}",
+      "group": "grupo {{name}}: {{pct}}% dos elementos",
+      "storeys": "{{count}} pisos",
+      "proxies": "{{pct}}% de elementos proxy",
+      "status": "estados {{values}}",
+      "alignment": "tem alinhamento",
+      "cant": "alinhamento com sobrelevação",
+      "linear": "posicionamento linear",
+      "user": "definido pelo utilizador",
+      "class": "classe {{name}}",
+      "pset": "conjunto de propriedades {{name}}",
+      "profile": "perfil {{name}}",
+      "material": "material {{name}}",
+      "name": "nome «{{name}}»",
+      "root": "raiz espacial {{name}}",
+      "raw": "{{text}}",
+      "not": "contra: {{text}}"
     }
   }
 }

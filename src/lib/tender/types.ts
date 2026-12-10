@@ -44,6 +44,8 @@ export interface Evidence {
   passed: boolean | null
   detail?: string
   by?: string
+  /** IFC GlobalIds of the elements that failed (IDS evidence), for BCF. Capped at 500. */
+  failing?: string[]
 }
 
 /** A person's decision that overrides the evidence: only waive or not applicable, always with a reason. */

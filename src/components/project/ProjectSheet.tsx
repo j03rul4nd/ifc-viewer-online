@@ -12,6 +12,7 @@ import { MobileSheet } from '../mobile/MobileSheet'
 import { useSceneStore } from '../../stores/sceneStore'
 import { groupByDiscipline } from './ProjectOverview'
 import { FindingRow, SEVERITY_COLOR, disciplineLabel, type ProjectT } from './DisciplineCard'
+import { evidenceText } from './evidenceText'
 
 const SEV_RANK: Record<CrossFinding['severity'], number> = { E: 0, W: 1, I: 2 }
 const worstOf = (fs: CrossFinding[]) =>
@@ -121,7 +122,7 @@ function ProjectEntry({ onScopeModel }: { onScopeModel: (modelId: string) => voi
                         </div>
                         <div className="text-[11px] text-[var(--text-dim)]">{t(`ui.role.${m.role}`)} · {t('ui.confidenceLabel')}: {t(`ui.confidence.${m.confidence}`)}</div>
                         {m.evidence.length > 0 && (
-                          <div className="text-[11px] text-[var(--text-faint)] break-words">{m.evidence.map((e) => e.detail).join(' · ')}</div>
+                          <div className="text-[11px] text-[var(--text-faint)] break-words">{m.evidence.map((e) => evidenceText(e, t)).join(' · ')}</div>
                         )}
                       </li>
                     ))}

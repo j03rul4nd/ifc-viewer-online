@@ -156,8 +156,58 @@
     "cancel": "キャンセル",
     "close": "閉じる",
     "done": {
-      "X-01": "階高を {{reference}} に揃えました",
-      "X-02": "地理参照を {{reference}} に揃えました"
+      "X-01": "X-01 · 階高を {{reference}} に揃えました",
+      "X-02": "X-02 · 地理参照を {{reference}} に揃えました"
+    }
+  },
+  "ev": {
+    "fileRole": "ファイル名のロールコード「{{role}}」",
+    "systems": "システム {{list}}",
+    "entityMix": "要素の{{pct}}%(閾値 {{min}}%)",
+    "psets": "プロパティセット {{list}}",
+    "headerStructure": "構造設計ツール",
+    "headerMep": "設備設計ツール",
+    "headerCivil": "土木設計ツール",
+    "structuralSignals": "耐力 {{lb}}/{{total}}、鉄筋 {{rebar}}",
+    "modelDetect": "モデル単位の判定",
+    "single": "単一モデル",
+    "share": "全モデルが{{signal}}「{{value}}」を共有",
+    "differs": "{{signal}}が異なる: {{values}}",
+    "shared": {
+      "georef": "全モデルが同じ地図変換を共有",
+      "storeys": "階の名前と高さが一致",
+      "bbox": "配置ボックスが重なる"
+    },
+    "signal": {
+      "projectGuid": "プロジェクトGUID",
+      "isoProject": "ISO 19650 プロジェクトコード",
+      "projectName": "プロジェクト名",
+      "epsg": "EPSGコード"
+    },
+    "mission": {
+      "status": "既存・解体要素 {{existing}}/{{total}}",
+      "renovation": "改修フェーズ: {{files}}",
+      "asBuilt": "竣工: {{files}}"
+    },
+    "sig": {
+      "spaces": "名前付き空間 {{total}} 件中 {{hits}} 件が一致",
+      "classCount": "{{name}} × {{count}}",
+      "group": "{{name}} グループ: 要素の{{pct}}%",
+      "storeys": "{{count}} 階",
+      "proxies": "プロキシ要素 {{pct}}%",
+      "status": "ステータス {{values}}",
+      "alignment": "線形あり",
+      "cant": "カント付き線形",
+      "linear": "線形配置",
+      "user": "ユーザー指定",
+      "class": "クラス {{name}}",
+      "pset": "プロパティセット {{name}}",
+      "profile": "プロファイル {{name}}",
+      "material": "材料 {{name}}",
+      "name": "名前「{{name}}」",
+      "root": "空間ルート {{name}}",
+      "raw": "{{text}}",
+      "not": "反対要素: {{text}}"
     }
   }
 }
