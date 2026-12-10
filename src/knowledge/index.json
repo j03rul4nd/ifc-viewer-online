@@ -46,6 +46,14 @@
   },
   {
    "kind": "type",
+   "id": "hospitality",
+   "file": "types/hospitality.json",
+   "appliesWhen": {
+    "projectType": "hospitality"
+   }
+  },
+  {
+   "kind": "type",
    "id": "mep_heavy",
    "file": "types/mep_heavy.json",
    "appliesWhen": {
