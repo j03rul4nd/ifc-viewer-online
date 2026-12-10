@@ -1,8 +1,12 @@
 // E-CONTEXT (D-445). Contract between the validator worker (ContextSummaryV1)
 // and the main-thread detector (ModelContext). Keep both small and versioned.
 
+/**
+ * The V1 reader view. `v` admits 2 because a ContextSummaryV2 is a strict
+ * superset: everything typed as V1 (results, chips, detector) reads a V2 as is.
+ */
 export interface ContextSummaryV1 {
-  v: 1
+  v: 1 | 2
   schema: string
   header: {
     app?: string
@@ -36,6 +40,39 @@ export interface ContextSummaryV1 {
   proxyShare: number
   fileSizeMB?: number
 }
+
+/**
+ * E-PROJECT P1 (D-446). Additive to V1: every V1 field is still there with the
+ * same meaning, so V1 readers keep working. Adds a small federation fingerprint
+ * (hard-capped; the whole summary stays within SUMMARY_CAPS.maxBytesV2).
+ */
+export interface ContextSummaryV2 extends Omit<ContextSummaryV1, 'v'> {
+  v: 2
+  modelKey: {
+    fileName: string
+    iso19650?: { project?: string; originator?: string; volume?: string; level?: string; type?: string; role?: string; number?: string }
+    projectName?: string
+    projectGuid?: string
+    siteGuid?: string
+    buildingGuid?: string
+  }
+  /** IfcSystem / IfcDistributionSystem (with PredefinedType) / IfcZone names; ≤ 30 each. */
+  groups: { systemNames: string[]; zoneNames: string[]; groupCount: number }
+  /** ≤ 120, metres, sorted by elevation; count = elements directly contained. */
+  storeys: { name: string; elev: number; guid?: string; count: number }[]
+  /** ≤ 80 tags. originM = first grid's placement origin (XY, metres). */
+  grids: { axisTags: string[]; count: number; originM?: [number, number] }
+  placement: { siteOriginM?: [number, number, number]; bboxM?: [number, number, number, number, number, number]; trueNorthDeg?: number }
+  georef: {
+    epsg?: number; eastings?: number; northings?: number; orthoHeight?: number; rotationDeg?: number; scale?: number
+    level?: 'none' | 'LoGeoRef20' | 'LoGeoRef30' | 'LoGeoRef40' | 'LoGeoRef50'
+  }
+  structuralSignals: { loadBearingTrue: number; loadBearingFalse: number; analyticalModel: boolean; rebar: number; steelProfiles: number }
+  /** ≤ 400: k = 8-char hash of (class family, global placement origin rounded to 0.05 m); c = class. */
+  dupKeys: { k: string; c: string }[]
+}
+
+export const isContextSummaryV2 = (s: ContextSummaryV1 | ContextSummaryV2 | undefined | null): s is ContextSummaryV2 => s?.v === 2
 
 export type ProjectTypeId = string
 export type Confidence = 'high' | 'medium' | 'low'

@@ -98,7 +98,9 @@ const ValidationResultSchema = z.object({
   // E-CONTEXT C-1. Declared so Zod does not strip it; the shape is owned by
   // lib/context/summary.ts (capped there), only the version is checked here.
   contextSummary: z.custom<ContextSummaryV1>(
-    (v) => typeof v === 'object' && v !== null && (v as { v?: unknown }).v === 1,
+    // E-PROJECT P1 (D-446): V2 ⊇ V1; a V2 must carry its fingerprint.
+    (v) => typeof v === 'object' && v !== null && ((v as { v?: unknown }).v === 1 ||
+      ((v as { v?: unknown }).v === 2 && typeof (v as { modelKey?: unknown }).modelKey === 'object' && Array.isArray((v as { storeys?: unknown }).storeys))),
   ).optional(),
 })
 
