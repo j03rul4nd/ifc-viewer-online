@@ -619,7 +619,8 @@
       "mapconversion-scale": "The map conversion scale does not match the project length unit, so the model lands 1000 times off. Set the scale to match the unit (0.001 for millimetres).",
       "project-georef-mismatch": "Georeferencing differs from the reference model {{reference}}. Export with the same shared coordinates and map conversion as the reference.",
       "project-storey-offset": "Storey levels differ from the reference model {{reference}}. Align the levels with the reference before exporting.",
-      "project-origin-shift": "This model is placed away from the reference model {{reference}}. Check the units and use the shared origin of the reference."
+      "project-origin-shift": "This model is placed away from the reference model {{reference}}. Check the units and use the shared origin of the reference.",
+      "project-discipline-misplaced": "This model's discipline does not match some of its elements ({{classes}}), e.g. ducts in a structural model. It was likely exported with the wrong scope or filter, or those elements belong to another discipline's model. Review the export filter or move them to the right model."
     },
     "why": {
       "structure": {
@@ -653,7 +654,8 @@
     "dismiss": "Dismiss",
     "blockedSize": "Fixes added without a re-check: the file is too large to re-check in the browser.",
     "blockedDevice": "Fixes added without a re-check: the file is too large to re-check safely on this device.",
-    "failed": "Fixes added, but the re-check failed."
+    "failed": "Fixes added, but the re-check failed.",
+    "failedDevice": "Fixes added without a re-check: this device did not have the memory to run it. Re-validate on a computer to confirm the score."
   },
   "confirmFix": {
     "open": "Review and fix",
@@ -673,6 +675,13 @@
     "apply": "Apply and re-check",
     "applying": "Applying and re-checking…",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "retry": "Try again",
+    "errors": {
+      "startup": "The model reader did not start on this device. Try again in a moment.",
+      "memory": "This device ran out of memory reading the model. Close other tabs or apps and try again.",
+      "noModel": "The model is no longer loaded. Open it again and retry.",
+      "generic": "Could not read the model for this fix. Try again."
+    }
   }
 }

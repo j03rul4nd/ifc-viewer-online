@@ -1,4 +1,5 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/en'
 
 // English copy for the six landing families. Every number about our own tool is
 // checked against the code by core-landings.test.ts (rule counts) or stated in
@@ -543,5 +544,6 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['Open an IFC on your Mac', 'In the browser, free, with nothing to install.'],
     },
+    tender,
   },
 }

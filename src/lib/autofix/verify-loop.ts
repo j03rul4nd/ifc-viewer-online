@@ -34,6 +34,7 @@ import { exportAsIfcDetailed, generateIfcGuid } from '../diffStore'
 import type { AutoFixAudit } from '../../workers/export-apply'
 import { HEADER_RULES } from '../fix/score-delta'
 import { HEAVY_CONVERT_BYTES, isMemoryConstrained } from '../loading/device-profile'
+import { FixNoModelError, isUsableBuffer } from './worker-failure'
 import { getFixer, selectAutoFixable } from './registry'
 import { BROWSER_AUTOFIX_LIMIT_MB } from './run'
 import type { FixContext } from './types'
@@ -226,6 +227,8 @@ export async function applyAndRevalidate(
   options: VerifyLoopOptions = {},
   deps: VerifyLoopDeps = {},
 ): Promise<VerifyLoopResult> {
+  // A detached/released buffer would otherwise surface as a bare worker failure.
+  if (!isUsableBuffer(modelBuffer)) throw new FixNoModelError()
   const mode = options.mode ?? verifyLoopGate(modelBuffer.byteLength).mode
   if (mode === 'blocked') throw new Error('This model is too large to fix and re-check on this device.')
   const lean = mode === 'lean'

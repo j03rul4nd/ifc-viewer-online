@@ -613,7 +613,8 @@
     "dismiss": "Chiudi",
     "blockedSize": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato nel browser.",
     "blockedDevice": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato in sicurezza su questo dispositivo.",
-    "failed": "Correzioni aggiunte, ma il nuovo controllo non è riuscito."
+    "failed": "Correzioni aggiunte, ma il nuovo controllo non è riuscito.",
+    "failedDevice": "Correzioni aggiunte senza ricontrollo: questo dispositivo non aveva memoria sufficiente. Riconvalida su un computer per confermare il punteggio."
   },
   "confirmFix": {
     "open": "Rivedi e correggi",
@@ -633,13 +634,21 @@
     "apply": "Applica e ricontrolla",
     "applying": "Applicazione e ricontrollo…",
     "cancel": "Annulla",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "retry": "Riprova",
+    "errors": {
+      "startup": "Il lettore del modello non si è avviato su questo dispositivo. Riprova tra un momento.",
+      "memory": "Questo dispositivo ha esaurito la memoria leggendo il modello. Chiudi altre schede o app e riprova.",
+      "noModel": "Il modello non è più caricato. Riaprilo e riprova.",
+      "generic": "Impossibile leggere il modello per questa correzione. Riprova."
+    }
   },
   "probableCause": {
     "advice": {
       "project-georef-mismatch": "La georeferenziazione differisce dal modello di riferimento {{reference}}. Esporta con le stesse coordinate condivise e la stessa conversione cartografica del riferimento.",
       "project-storey-offset": "I livelli di piano differiscono dal modello di riferimento {{reference}}. Allinea i livelli al riferimento prima di esportare.",
-      "project-origin-shift": "Questo modello è posizionato lontano dal modello di riferimento {{reference}}. Controlla le unità e usa l'origine condivisa del riferimento."
+      "project-origin-shift": "Questo modello è posizionato lontano dal modello di riferimento {{reference}}. Controlla le unità e usa l'origine condivisa del riferimento.",
+      "project-discipline-misplaced": "La disciplina di questo modello non corrisponde ad alcuni dei suoi elementi ({{classes}}), ad es. condotte in un modello strutturale. Probabilmente è stato esportato con ambito o filtro errati, oppure quegli elementi appartengono al modello di un'altra disciplina. Controlla il filtro di esportazione o spostali nel modello corretto."
     },
     "why": {
       "structure": {

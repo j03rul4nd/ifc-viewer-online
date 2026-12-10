@@ -613,7 +613,8 @@
     "dismiss": "Fechar",
     "blockedSize": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente no navegador.",
     "blockedDevice": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente com segurança neste dispositivo.",
-    "failed": "Correções adicionadas, mas a nova verificação falhou."
+    "failed": "Correções adicionadas, mas a nova verificação falhou.",
+    "failedDevice": "Correções adicionadas sem nova verificação: este dispositivo não tinha memória para isso. Volte a validar num computador para confirmar a pontuação."
   },
   "confirmFix": {
     "open": "Rever e corrigir",
@@ -633,13 +634,21 @@
     "apply": "Aplicar e verificar novamente",
     "applying": "A aplicar e a verificar novamente…",
     "cancel": "Cancelar",
-    "close": "Fechar"
+    "close": "Fechar",
+    "retry": "Tentar novamente",
+    "errors": {
+      "startup": "O leitor do modelo não arrancou neste dispositivo. Tente novamente daqui a pouco.",
+      "memory": "Este dispositivo ficou sem memória ao ler o modelo. Feche outros separadores ou apps e tente novamente.",
+      "noModel": "O modelo já não está carregado. Abra-o de novo e tente novamente.",
+      "generic": "Não foi possível ler o modelo para esta correção. Tente novamente."
+    }
   },
   "probableCause": {
     "advice": {
       "project-georef-mismatch": "A georreferenciação difere do modelo de referência {{reference}}. Exporte com as mesmas coordenadas partilhadas e conversão de mapa que a referência.",
       "project-storey-offset": "Os níveis de piso diferem do modelo de referência {{reference}}. Alinhe os níveis com a referência antes de exportar.",
-      "project-origin-shift": "Este modelo está colocado longe do modelo de referência {{reference}}. Verifique as unidades e use a origem partilhada da referência."
+      "project-origin-shift": "Este modelo está colocado longe do modelo de referência {{reference}}. Verifique as unidades e use a origem partilhada da referência.",
+      "project-discipline-misplaced": "A disciplina deste modelo não corresponde a alguns dos seus elementos ({{classes}}), p. ex. condutas num modelo de estrutura. Provavelmente foi exportado com âmbito ou filtro errados, ou esses elementos pertencem ao modelo de outra disciplina. Reveja o filtro de exportação ou mova-os para o modelo correto."
     },
     "why": {
       "structure": {

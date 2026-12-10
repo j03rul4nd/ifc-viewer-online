@@ -85,7 +85,7 @@ export default function ProbableCauseCard({ modelId, issues }: Props) {
       </div>
       {top && (
         <p className="mt-1 leading-snug">
-          {t(`probableCause.advice.${top.id}`, { reference: top.project?.referenceFileName })}
+          {t(`probableCause.advice.${top.id}`, { ...top.project?.finding.params, reference: top.project?.referenceFileName })}
         </p>
       )}
       {top && top.evidenceRuleIds.length > 0 && (

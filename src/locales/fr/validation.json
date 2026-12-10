@@ -613,7 +613,8 @@
     "dismiss": "Fermer",
     "blockedSize": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié dans le navigateur.",
     "blockedDevice": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié en toute sécurité sur cet appareil.",
-    "failed": "Corrections ajoutées, mais la nouvelle vérification a échoué."
+    "failed": "Corrections ajoutées, mais la nouvelle vérification a échoué.",
+    "failedDevice": "Corrections ajoutées sans nouvelle vérification : cet appareil manquait de mémoire. Revalidez sur un ordinateur pour confirmer le score."
   },
   "confirmFix": {
     "open": "Vérifier et corriger",
@@ -633,13 +634,21 @@
     "apply": "Appliquer et revérifier",
     "applying": "Application et revérification…",
     "cancel": "Annuler",
-    "close": "Fermer"
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "errors": {
+      "startup": "Le lecteur du modèle n'a pas démarré sur cet appareil. Réessayez dans un instant.",
+      "memory": "Cet appareil a manqué de mémoire en lisant le modèle. Fermez d'autres onglets ou applis et réessayez.",
+      "noModel": "Le modèle n'est plus chargé. Rouvrez-le et réessayez.",
+      "generic": "Impossible de lire le modèle pour cette correction. Réessayez."
+    }
   },
   "probableCause": {
     "advice": {
       "project-georef-mismatch": "Le géoréférencement diffère du modèle de référence {{reference}}. Exportez avec les mêmes coordonnées partagées et la même conversion cartographique que la référence.",
       "project-storey-offset": "Les niveaux d'étage diffèrent du modèle de référence {{reference}}. Alignez les niveaux sur la référence avant l'export.",
-      "project-origin-shift": "Ce modèle est placé loin du modèle de référence {{reference}}. Vérifiez les unités et utilisez l'origine partagée de la référence."
+      "project-origin-shift": "Ce modèle est placé loin du modèle de référence {{reference}}. Vérifiez les unités et utilisez l'origine partagée de la référence.",
+      "project-discipline-misplaced": "La discipline de ce modèle ne correspond pas à certains de ses éléments ({{classes}}), par ex. des gaines dans un modèle de structure. Il a probablement été exporté avec une portée ou un filtre erronés, ou ces éléments appartiennent au modèle d'une autre discipline. Vérifiez le filtre d'export ou déplacez-les vers le bon modèle."
     },
     "why": {
       "structure": {

@@ -54,8 +54,9 @@ export default function ProxyFixPreview({ probe, onSelectionChange }: ConfirmPre
               <th className="p-1">{t('col.group')}</th>
               <th className="p-1 text-right">{t('col.count')}</th>
               <th className="p-1">{t('col.class')}</th>
-              <th className="p-1">{t('col.confidence')}</th>
-              <th className="p-1">{t('col.source')}</th>
+              {/* Phones: confidence and source move under the group name. */}
+              <th className="p-1 hidden sm:table-cell">{t('col.confidence')}</th>
+              <th className="p-1 hidden sm:table-cell">{t('col.source')}</th>
             </tr>
           </thead>
           <tbody>
@@ -74,6 +75,9 @@ export default function ProxyFixPreview({ probe, onSelectionChange }: ConfirmPre
                   {g.samples.length > 0 && (
                     <div className="text-[11px] text-[var(--text-dim)] break-all">{g.samples.join(' · ')}</div>
                   )}
+                  <div className="sm:hidden text-[11px] text-[var(--text-dim)]" data-testid="proxy-fix-meta">
+                    {t(`confidence.${g.confidence}`)} · {t(`source.${g.source}`)}
+                  </div>
                 </td>
                 <td className="p-1 text-right tabular-nums">{g.ids.length}</td>
                 <td className="p-1">
@@ -81,13 +85,13 @@ export default function ProxyFixPreview({ probe, onSelectionChange }: ConfirmPre
                     aria-label={t('col.class')}
                     value={targets[g.key] ?? g.target}
                     onChange={(e) => setTargets((prev) => ({ ...prev, [g.key]: e.target.value as ProxyTarget }))}
-                    className="bg-[var(--surface-2)] border border-[var(--border)] rounded-[6px] px-1 py-0.5"
+                    className="max-w-[9.5rem] sm:max-w-none bg-[var(--surface-2)] border border-[var(--border)] rounded-[6px] px-1 py-0.5"
                   >
                     {PROXY_TARGETS.map((c) => <option key={c} value={c}>{PROXY_TARGET_LABEL[c]}</option>)}
                   </select>
                 </td>
-                <td className="p-1">{t(`confidence.${g.confidence}`)}</td>
-                <td className="p-1">{t(`source.${g.source}`)}</td>
+                <td className="p-1 hidden sm:table-cell">{t(`confidence.${g.confidence}`)}</td>
+                <td className="p-1 hidden sm:table-cell">{t(`source.${g.source}`)}</td>
               </tr>
             ))}
           </tbody>
