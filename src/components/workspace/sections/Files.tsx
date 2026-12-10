@@ -1,0 +1,554 @@
+// Files: a lightweight common data environment for small studios. Drop files,
+// folders or ZIP archives (unpacked here, in the browser), keep them in
+// coloured folders, pin what matters, flag the important ones, set the
+// ISO 19650 status and hand a file to a colleague with a comment and a date.
+// The rules live in lib/workspace/cde (pure, tested); this screen only draws
+// them. In the preview everything stays on this device (localStorage +
+// IndexedDB) behind CdeStore, which the paid backend implements later.
+
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import {
+  Folder, Building2, Layers, Ruler, FileText, Sheet, Camera, Archive, Star, Wrench, Pin, Flag, Upload, FolderPlus,
+  List as ListIcon, LayoutGrid, ChevronRight, UserCheck, Trash2, Download, Box, Image, FileArchive, File as FileIcon,
+  Check, X, Pencil, FolderInput, FolderUp, type LucideIcon,
+} from 'lucide-react'
+import type { SectionProps } from '../registry'
+import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass } from '../ui'
+import { useTx, wsLocale, type Tx } from '../i18n'
+import { MEMBERS, ME, member } from './team/sample'
+import {
+  addFolder, addPaths, rename, move, remove, list, pathTo, setPinned, setImportant, setStatus, styleFolder, assign, unassign,
+  completeAssignment, folderStats, openAssignments, fmtBytes, colorVar, FOLDER_COLORS, FOLDER_ICONS, STATUSES, emptyState,
+  type CdeState, type CdeNode, type CdeFile, type CdeFolder, type CdeStatus, type FileType, type FolderColor, type FolderIcon, type SortKey,
+} from '../../../lib/workspace/cde/model'
+import { unzipEntries, isZip, zipFolderName } from '../../../lib/workspace/cde/unzip'
+import { localCdeStore, type CdeStore } from '../../../lib/workspace/cde/store'
+import { sampleCdeState } from '../../../lib/workspace/cde/sample'
+
+const ICONS: Record<FolderIcon, LucideIcon> = {
+  folder: Folder, building: Building2, layers: Layers, ruler: Ruler, 'file-text': FileText, sheet: Sheet,
+  camera: Camera, archive: Archive, star: Star, wrench: Wrench,
+}
+const TYPE_ICON: Record<FileType, LucideIcon> = { ifc: Box, sheet: Sheet, pdf: FileText, drawing: Ruler, image: Image, doc: FileText, archive: FileArchive, other: FileIcon }
+const STATUS_TONE: Record<CdeStatus, string> = { wip: 'var(--warn)', shared: 'var(--info)', published: 'var(--ok)', archived: 'var(--text-dim)' }
+const TYPES: FileType[] = ['ifc', 'sheet', 'pdf', 'drawing', 'image', 'doc', 'archive', 'other']
+
+function statusLabel(tx: Tx, s: CdeStatus) {
+  return { wip: tx('WIP'), shared: tx('Shared'), published: tx('Published'), archived: tx('Archived') }[s]
+}
+function typeLabel(tx: Tx, t: FileType) {
+  return { ifc: tx('IFC models'), sheet: tx('Spreadsheets'), pdf: tx('PDF'), drawing: tx('Drawings'), image: tx('Images'), doc: tx('Documents'), archive: tx('Archives'), other: tx('Other') }[t]
+}
+function colorLabel(tx: Tx, c: FolderColor) {
+  return { accent: tx('Brand'), info: tx('Blue'), ok: tx('Green'), warn: tx('Amber'), danger: tx('Red'), muted: tx('Grey') }[c]
+}
+
+/** A dropped item: a File with the relative path it had inside a dropped folder. */
+interface Incoming { file: File; path: string }
+
+async function readEntry(entry: FileSystemEntry, prefix: string, out: Incoming[]): Promise<void> {
+  if (entry.isFile) {
+    const file = await new Promise<File>((res, rej) => (entry as FileSystemFileEntry).file(res, rej))
+    out.push({ file, path: prefix + file.name })
+  } else if (entry.isDirectory) {
+    const reader = (entry as FileSystemDirectoryEntry).createReader()
+    // readEntries returns batches; keep reading until it returns none.
+    for (;;) {
+      const batch = await new Promise<FileSystemEntry[]>((res, rej) => reader.readEntries(res, rej))
+      if (!batch.length) break
+      for (const e of batch) await readEntry(e, `${prefix}${entry.name}/`, out)
+    }
+  }
+}
+
+async function incomingFromDrop(dt: DataTransfer): Promise<Incoming[]> {
+  const out: Incoming[] = []
+  const entries = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter((e): e is FileSystemEntry => !!e)
+  if (entries.length) { for (const e of entries) await readEntry(e, '', out); return out }
+  return [...dt.files].map((file) => ({ file, path: file.name }))
+}
+
+const INTERNAL = 'application/x-ifc-cde-ids'
+
+function StatusChip({ status }: { status: CdeStatus }) {
+  const tx = useTx()
+  return (
+    <span className="inline-flex items-center h-[20px] px-1.5 rounded-[5px] border text-[11px] font-medium whitespace-nowrap" style={{ color: STATUS_TONE[status], borderColor: 'currentColor' }}>
+      {statusLabel(tx, status)}
+    </span>
+  )
+}
+
+function NodeIcon({ node, size = 16 }: { node: CdeNode; size?: number }) {
+  if (node.kind === 'folder') {
+    const I = ICONS[node.icon ?? 'folder']
+    return <I size={size} style={{ color: colorVar(node.color ?? 'muted') }} aria-hidden />
+  }
+  const I = TYPE_ICON[node.type]
+  return <I size={size} className="text-[var(--text-dim)]" aria-hidden />
+}
+
+export default function Files(_: SectionProps) {
+  return <FilesView store={localCdeStore} />
+}
+
+type Dlg =
+  | { kind: 'folder' } | { kind: 'rename'; id: string } | { kind: 'style'; id: string }
+  | { kind: 'move'; ids: string[] } | { kind: 'assign'; ids: string[] } | { kind: 'delete'; ids: string[] }
+
+export function FilesView({ store }: { store: CdeStore }) {
+  const tx = useTx()
+  const [state, setState] = useState<CdeState | null>(null)
+  const [folder, setFolder] = useState<string | null>(null)
+  const [mine, setMine] = useState(false)
+  const [view, setView] = useState<'list' | 'grid'>('list')
+  const [sort, setSort] = useState<SortKey>('name')
+  const [desc, setDesc] = useState(false)
+  const [type, setType] = useState<FileType | 'all'>('all')
+  const [assignee, setAssignee] = useState<string>('all')
+  const [importantOnly, setImportantOnly] = useState(false)
+  const [search, setSearch] = useState('')
+  const [sel, setSel] = useState<Set<string>>(new Set())
+  const [dlg, setDlg] = useState<Dlg | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [over, setOver] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const dirInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    let live = true
+    store.load().then((s) => { if (live) setState(s ?? sampleCdeState(ME, MEMBERS.filter((m) => m.id !== ME).map((m) => m.id))) })
+    return () => { live = false }
+  }, [store])
+
+  const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
+  const s = state ?? emptyState()
+
+  // A folder that was deleted (or never existed) falls back to the root.
+  useEffect(() => { if (folder && state && !state.nodes[folder]) setFolder(null) }, [folder, state])
+
+  const rows = useMemo(() => list(s, {
+    folder, sort, desc, type, assignee, importantOnly, search,
+    assignedTo: mine ? ME : undefined,
+  }), [s, folder, sort, desc, type, assignee, importantOnly, search, mine])
+  const crumbs = pathTo(s, folder)
+  const selected = [...sel].filter((id) => s.nodes[id])
+  const selFiles = selected.filter((id) => s.nodes[id].kind === 'file')
+  const myCount = openAssignments(s, ME)
+
+  const clearSel = () => setSel(new Set())
+  const toggle = (id: string) => setSel((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const open = (n: CdeNode) => {
+    if (n.kind === 'folder') { setFolder(n.id); setMine(false); setSearch(''); clearSel() }
+    else void download(n)
+  }
+  const download = async (f: CdeFile) => {
+    const blob = await store.getBlob(f.id)
+    if (!blob) { setBusy(tx('This sample file has no contents on this device.')); return }
+    const url = URL.createObjectURL(blob), a = document.createElement('a')
+    a.href = url; a.download = f.name; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function ingest(items: Incoming[], target: string | null) {
+    if (!items.length || !state) return
+    setBusy(tx('Adding {{count}} files…', { count: items.length }))
+    let next = state, added = 0
+    try {
+      for (const it of items) {
+        if (isZip(it.file.name)) {
+          const entries = unzipEntries(new Uint8Array(await it.file.arrayBuffer()))
+          const base = it.path.slice(0, it.path.length - it.file.name.length) + zipFolderName(it.file.name)
+          let ids: string[]
+          ;[next, ids] = addPaths(next, target, entries.map((e) => ({ path: `${base}/${e.path}`, size: e.data.length })), ME)
+          await Promise.all(ids.map((id, i) => store.putBlob(id, new Blob([entries[i].data as BlobPart]))))
+          added += ids.length
+        } else {
+          let ids: string[]
+          ;[next, ids] = addPaths(next, target, [{ path: it.path, size: it.file.size }], ME)
+          if (ids[0]) await store.putBlob(ids[0], it.file)
+          added += ids.length
+        }
+      }
+      commit(next)
+      setBusy(tx('{{count}} files added.', { count: added }))
+    } catch {
+      commit(next)
+      setBusy(tx('Some files could not be read. A damaged or password-protected ZIP cannot be unpacked.'))
+    }
+  }
+
+  const onDrop = async (e: DragEvent, target: string | null) => {
+    e.preventDefault(); e.stopPropagation(); setOver(false)
+    const internal = e.dataTransfer.getData(INTERNAL)
+    if (internal) { commit(move(s, JSON.parse(internal) as string[], target)); clearSel(); return }
+    await ingest(await incomingFromDrop(e.dataTransfer), target)
+  }
+  const onPick = async (files: FileList | null) => {
+    if (!files) return
+    await ingest([...files].map((file) => ({ file, path: (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name })), mine ? null : folder)
+  }
+  const dragStart = (e: DragEvent, id: string) => {
+    const ids = sel.has(id) ? selected : [id]
+    e.dataTransfer.setData(INTERNAL, JSON.stringify(ids))
+    e.dataTransfer.effectAllowed = 'move'
+  }
+
+  const filtersOn = type !== 'all' || assignee !== 'all' || importantOnly || !!search
+  const here = mine ? tx('Assigned to me') : crumbs[crumbs.length - 1]?.name ?? tx('All files')
+
+  return (
+    <div className="space-y-4">
+      <Head
+        title={tx('Files')}
+        sub={tx('Your project files in one place: drop files, folders or ZIP archives, keep them tidy and hand them to the team. In this preview, files stay on this device.')}
+        action={
+          <div className="flex gap-2 flex-wrap">
+            <Quiet onClick={() => setDlg({ kind: 'folder' })} disabled={mine}><FolderPlus size={14} aria-hidden /> {tx('New folder')}</Quiet>
+            <Quiet onClick={() => dirInput.current?.click()} disabled={mine}><FolderUp size={14} aria-hidden /> {tx('Upload folder')}</Quiet>
+            <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary>
+          </div>
+        }
+      />
+      <input ref={fileInput} type="file" multiple hidden onChange={(e) => { void onPick(e.target.files); e.target.value = '' }} />
+      <input ref={dirInput} type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={(e) => { void onPick(e.target.files); e.target.value = '' }} />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button onClick={() => { setMine(false); clearSel() }} className={`h-[30px] px-3 rounded-[7px] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
+        <button onClick={() => { setMine(true); clearSel() }} className={`h-[30px] px-3 rounded-[7px] text-[12.5px] border inline-flex items-center gap-1.5 ${mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
+          <UserCheck size={13} aria-hidden /> {tx('Assigned to me')}
+          {myCount > 0 && <span className="tabular-nums text-[11px] px-1.5 rounded-full bg-[var(--surface-2)]">{myCount}</span>}
+        </button>
+        <span className="flex-1" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} !w-[200px]`} />
+        <select aria-label={tx('Type')} value={type} onChange={(e) => setType(e.target.value as FileType | 'all')} className={`${inputClass} !w-auto`}>
+          <option value="all">{tx('All types')}</option>
+          {TYPES.map((t) => <option key={t} value={t}>{typeLabel(tx, t)}</option>)}
+        </select>
+        <select aria-label={tx('Assignee')} value={assignee} onChange={(e) => setAssignee(e.target.value)} className={`${inputClass} !w-auto`}>
+          <option value="all">{tx('Anyone')}</option>
+          <option value="none">{tx('Not assigned')}</option>
+          {MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+        </select>
+        <label className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--text-dim)]">
+          <input type="checkbox" checked={importantOnly} onChange={(e) => setImportantOnly(e.target.checked)} /> {tx('Important')}
+        </label>
+        <select aria-label={tx('Sort by')} value={`${sort}:${desc ? 'd' : 'a'}`} onChange={(e) => { const [k, d] = e.target.value.split(':'); setSort(k as SortKey); setDesc(d === 'd') }} className={`${inputClass} !w-auto`}>
+          <option value="name:a">{tx('Name A–Z')}</option>
+          <option value="name:d">{tx('Name Z–A')}</option>
+          <option value="date:d">{tx('Newest first')}</option>
+          <option value="date:a">{tx('Oldest first')}</option>
+          <option value="size:d">{tx('Largest first')}</option>
+          <option value="type:a">{tx('Type')}</option>
+          <option value="status:a">{tx('Status')}</option>
+        </select>
+        <div className="inline-flex rounded-[7px] border border-[var(--border)] overflow-hidden" role="group" aria-label={tx('View')}>
+          <button aria-pressed={view === 'list'} aria-label={tx('List view')} onClick={() => setView('list')} className={`h-[30px] w-[32px] grid place-items-center ${view === 'list' ? 'bg-[var(--surface-2)]' : ''}`}><ListIcon size={14} aria-hidden /></button>
+          <button aria-pressed={view === 'grid'} aria-label={tx('Grid view')} onClick={() => setView('grid')} className={`h-[30px] w-[32px] grid place-items-center ${view === 'grid' ? 'bg-[var(--surface-2)]' : ''}`}><LayoutGrid size={14} aria-hidden /></button>
+        </div>
+      </div>
+
+      <nav aria-label={tx('Folder path')} className="flex items-center flex-wrap gap-1 text-[13px]">
+        <button onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, null)} onClick={() => { setFolder(null); setMine(false); clearSel() }} className="hover:underline text-[var(--text-dim)]">{tx('All files')}</button>
+        {!mine && crumbs.map((c) => (
+          <span key={c.id} className="inline-flex items-center gap-1">
+            <ChevronRight size={13} className="text-[var(--text-faint)]" aria-hidden />
+            <button onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, c.id)} onClick={() => { setFolder(c.id); clearSel() }} className={`hover:underline inline-flex items-center gap-1 ${c.id === folder ? 'font-medium text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>
+              <NodeIcon node={c} size={13} /> {c.name}
+            </button>
+          </span>
+        ))}
+        {mine && <><ChevronRight size={13} className="text-[var(--text-faint)]" aria-hidden /><span className="font-medium">{here}</span></>}
+      </nav>
+
+      {selected.length > 0 && (
+        <div role="toolbar" aria-label={tx('Selection')} className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-[10px] border border-[var(--accent)] bg-[var(--surface-2)] text-[12.5px]">
+          <span className="font-medium">{tx('{{count}} selected', { count: selected.length })}</span>
+          <Quiet onClick={() => commit(setPinned(s, selected, !selected.every((id) => s.nodes[id].pinned)))}><Pin size={13} aria-hidden /> {tx('Pin')}</Quiet>
+          {selFiles.length > 0 && <Quiet onClick={() => commit(setImportant(s, selFiles, !selFiles.every((id) => (s.nodes[id] as CdeFile).important)))}><Flag size={13} aria-hidden /> {tx('Important')}</Quiet>}
+          {selFiles.length > 0 && (
+            <select aria-label={tx('Set status')} value="" onChange={(e) => { if (e.target.value) commit(setStatus(s, selFiles, e.target.value as CdeStatus)) }} className={`${inputClass} !w-auto !h-[30px]`}>
+              <option value="">{tx('Set status…')}</option>
+              {STATUSES.map((st) => <option key={st} value={st}>{statusLabel(tx, st)}</option>)}
+            </select>
+          )}
+          {selFiles.length > 0 && <Quiet onClick={() => setDlg({ kind: 'assign', ids: selFiles })}><UserCheck size={13} aria-hidden /> {tx('Assign')}</Quiet>}
+          <Quiet onClick={() => setDlg({ kind: 'move', ids: selected })}><FolderInput size={13} aria-hidden /> {tx('Move')}</Quiet>
+          <Danger onClick={() => setDlg({ kind: 'delete', ids: selected })}><Trash2 size={13} aria-hidden /> {tx('Delete')}</Danger>
+          <span className="flex-1" />
+          <button onClick={clearSel} aria-label={tx('Clear selection')} className="text-[var(--text-dim)]"><X size={15} aria-hidden /></button>
+        </div>
+      )}
+
+      {busy && (
+        <div role="status" className="flex items-center gap-2 text-[12.5px] text-[var(--text-dim)]">
+          <span>{busy}</span><button onClick={() => setBusy(null)} aria-label={tx('Dismiss')}><X size={13} aria-hidden /></button>
+        </div>
+      )}
+
+      <Panel className={`relative transition-colors ${over ? 'outline outline-2 outline-dashed outline-[var(--accent)]' : ''}`}>
+        <div
+          onDragOver={(e) => { e.preventDefault(); if (!e.dataTransfer.types.includes(INTERNAL)) setOver(true) }}
+          onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false) }}
+          onDrop={(e) => void onDrop(e, mine ? null : folder)}
+          className="min-h-[240px]"
+          data-testid="cde-dropzone"
+        >
+          {state === null ? null : rows.length === 0 ? (
+            <Empty
+              title={mine ? tx('Nothing assigned to you') : filtersOn ? tx('No files match these filters') : tx('This folder is empty')}
+              body={mine ? tx('When someone hands you a file it shows up here, with their comment and the due date.') : tx('Drop files, folders or a ZIP here. ZIP archives are unpacked into a folder, on this device.')}
+              action={!mine && !filtersOn ? <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary> : undefined}
+            />
+          ) : view === 'list' ? (
+            <ListView rows={rows} s={s} sel={sel} toggle={toggle} setSel={setSel} open={open} onDrop={onDrop} dragStart={dragStart} mine={mine}
+              actions={{ setDlg, commit, download }} />
+          ) : (
+            <GridView rows={rows} s={s} sel={sel} toggle={toggle} open={open} onDrop={onDrop} dragStart={dragStart} />
+          )}
+          {over && <div className="absolute inset-0 grid place-items-center pointer-events-none text-[14px] font-medium text-[var(--accent)]">{tx('Drop to add to {{folder}}', { folder: here })}</div>}
+        </div>
+      </Panel>
+
+      {dlg && state && <Dialogs dlg={dlg} s={s} folder={folder} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
+    </div>
+  )
+}
+
+interface RowActions { setDlg: (d: Dlg) => void; commit: (s: CdeState) => void; download: (f: CdeFile) => void }
+
+function Assignee({ f }: { f: CdeFile }) {
+  const tx = useTx()
+  const a = f.assignment
+  if (!a) return <span className="text-[var(--text-faint)]">—</span>
+  const m = member(a.to)
+  const late = a.due && !a.done && a.due < new Date().toISOString().slice(0, 10)
+  return (
+    <span className="inline-flex items-center gap-1.5 min-w-0" title={a.comment}>
+      <span className="grid place-items-center w-[22px] h-[22px] rounded-full bg-[var(--surface-2)] text-[10px] font-semibold shrink-0">{m?.initials ?? '?'}</span>
+      <span className="truncate">
+        <span className={a.done ? 'line-through text-[var(--text-faint)]' : ''}>{m?.name ?? a.to}</span>
+        {a.due && <span className="block text-[11px]" style={late ? { color: 'var(--danger)' } : undefined}>{tx('Due {{date}}', { date: new Date(a.due).toLocaleDateString(wsLocale()) })}</span>}
+      </span>
+    </span>
+  )
+}
+
+function ListView({ rows, s, sel, toggle, setSel, open, onDrop, dragStart, mine, actions }: {
+  rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void; setSel: (s: Set<string>) => void
+  open: (n: CdeNode) => void; onDrop: (e: DragEvent, t: string | null) => void; dragStart: (e: DragEvent, id: string) => void
+  mine: boolean; actions: RowActions
+}) {
+  const tx = useTx()
+  const all = rows.length > 0 && rows.every((r) => sel.has(r.id))
+  return (
+    <table className="w-full text-[13px]">
+      <thead>
+        <tr className="text-left text-[11.5px] text-[var(--text-faint)] border-b border-[var(--border)]">
+          <th className="w-[34px] py-2 pl-3"><input type="checkbox" aria-label={tx('Select all')} checked={all} onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
+          <th className="py-2 font-medium">{tx('Name')}</th>
+          <th className="py-2 font-medium hidden md:table-cell">{tx('Status')}</th>
+          <th className="py-2 font-medium hidden md:table-cell">{tx('Assigned to')}</th>
+          <th className="py-2 font-medium hidden lg:table-cell text-right">{tx('Size')}</th>
+          <th className="py-2 pr-3 w-[120px]"><span className="sr-only">{tx('Actions')}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((n) => {
+          const stats = n.kind === 'folder' ? folderStats(s, n.id) : null
+          const where = mine && n.parent ? pathTo(s, n.parent).map((f) => f.name).join(' / ') : null
+          return (
+            <tr key={n.id} draggable onDragStart={(e) => dragStart(e, n.id)}
+              onDragOver={n.kind === 'folder' ? (e) => e.preventDefault() : undefined}
+              onDrop={n.kind === 'folder' ? (e) => void onDrop(e, n.id) : undefined}
+              className={`group border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'bg-[var(--surface-2)]' : ''}`}>
+              <td className="pl-3"><input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} /></td>
+              <td className="py-2 pr-2 min-w-0">
+                <button onDoubleClick={() => open(n)} onClick={() => (n.kind === 'folder' ? open(n) : toggle(n.id))} className="inline-flex items-center gap-2 text-left max-w-full">
+                  <NodeIcon node={n} />
+                  <span className="truncate font-medium">{n.name}</span>
+                  {n.pinned && <Pin size={12} className="text-[var(--accent)] shrink-0" aria-label={tx('Pinned')} />}
+                  {n.kind === 'file' && n.important && <Flag size={12} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={tx('Important')} />}
+                </button>
+                <span className="block text-[11.5px] text-[var(--text-faint)] pl-6">
+                  {stats ? tx('{{count}} files', { count: stats.files }) : where ?? null}
+                  {n.kind === 'file' && n.assignment?.comment && <span className="block italic truncate max-w-[420px]">“{n.assignment.comment}”</span>}
+                </span>
+              </td>
+              <td className="hidden md:table-cell">{n.kind === 'file' ? <StatusChip status={n.status} /> : null}</td>
+              <td className="hidden md:table-cell max-w-[180px]">{n.kind === 'file' ? <Assignee f={n} /> : null}</td>
+              <td className="hidden lg:table-cell text-right tabular-nums text-[var(--text-dim)]">{fmtBytes(n.kind === 'file' ? n.size : stats!.bytes, wsLocale())}</td>
+              <td className="pr-3">
+                <div className="flex justify-end gap-0.5 opacity-60 group-hover:opacity-100 focus-within:opacity-100">
+                  <IconBtn label={n.pinned ? tx('Unpin') : tx('Pin to top')} onClick={() => actions.commit(setPinned(s, [n.id], !n.pinned))} active={!!n.pinned}><Pin size={14} /></IconBtn>
+                  {n.kind === 'file' ? (
+                    <>
+                      <IconBtn label={n.important ? tx('Remove important flag') : tx('Mark as important')} onClick={() => actions.commit(setImportant(s, [n.id], !n.important))} active={!!n.important}><Flag size={14} /></IconBtn>
+                      {mine && n.assignment
+                        ? <IconBtn label={tx('Mark as done')} onClick={() => actions.commit(completeAssignment(s, n.id))}><Check size={14} /></IconBtn>
+                        : <IconBtn label={tx('Assign')} onClick={() => actions.setDlg({ kind: 'assign', ids: [n.id] })}><UserCheck size={14} /></IconBtn>}
+                      <IconBtn label={tx('Download')} onClick={() => actions.download(n)}><Download size={14} /></IconBtn>
+                    </>
+                  ) : (
+                    <IconBtn label={tx('Colour and icon')} onClick={() => actions.setDlg({ kind: 'style', id: n.id })}><Folder size={14} /></IconBtn>
+                  )}
+                  <IconBtn label={tx('Rename')} onClick={() => actions.setDlg({ kind: 'rename', id: n.id })}><Pencil size={14} /></IconBtn>
+                </div>
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+function IconBtn({ label, onClick, children, active }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active}
+      className={`w-[28px] h-[28px] grid place-items-center rounded-[6px] hover:bg-[var(--surface-2)] ${active ? 'text-[var(--accent)]' : 'text-[var(--text-dim)]'}`}>
+      {children}
+    </button>
+  )
+}
+
+function GridView({ rows, s, sel, toggle, open, onDrop, dragStart }: {
+  rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void
+  open: (n: CdeNode) => void; onDrop: (e: DragEvent, t: string | null) => void; dragStart: (e: DragEvent, id: string) => void
+}) {
+  const tx = useTx()
+  return (
+    <div className="grid gap-3 p-3 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
+      {rows.map((n) => (
+        <div key={n.id} draggable onDragStart={(e) => dragStart(e, n.id)}
+          onDragOver={n.kind === 'folder' ? (e) => e.preventDefault() : undefined}
+          onDrop={n.kind === 'folder' ? (e) => void onDrop(e, n.id) : undefined}
+          className={`relative rounded-[10px] border p-3 flex flex-col items-center gap-2 text-center hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
+          <input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} className="absolute left-2 top-2" />
+          <span className="absolute right-2 top-2 flex gap-1">
+            {n.pinned && <Pin size={12} className="text-[var(--accent)]" aria-label={tx('Pinned')} />}
+            {n.kind === 'file' && n.important && <Flag size={12} style={{ color: 'var(--danger)' }} aria-label={tx('Important')} />}
+          </span>
+          <button onClick={() => (n.kind === 'folder' ? open(n) : toggle(n.id))} onDoubleClick={() => open(n)} className="flex flex-col items-center gap-2 w-full">
+            <NodeIcon node={n} size={36} />
+            <span className="text-[12.5px] font-medium break-all line-clamp-2">{n.name}</span>
+          </button>
+          {n.kind === 'file'
+            ? <span className="flex items-center gap-1.5"><StatusChip status={n.status} />{n.assignment && <span className="text-[10px] font-semibold">{member(n.assignment.to)?.initials}</span>}</span>
+            : <span className="text-[11px] text-[var(--text-faint)]">{tx('{{count}} files', { count: folderStats(s, n.id).files })}</span>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Dialogs({ dlg, s, folder, close, commit }: { dlg: Dlg; s: CdeState; folder: string | null; close: () => void; commit: (s: CdeState, gone?: string[]) => void }) {
+  const tx = useTx()
+  const node = 'id' in dlg ? s.nodes[dlg.id] : undefined
+  const [name, setName] = useState(dlg.kind === 'rename' ? node?.name ?? '' : '')
+  const [color, setColor] = useState<FolderColor>((node as CdeFolder | undefined)?.color ?? 'muted')
+  const [icon, setIcon] = useState<FolderIcon>((node as CdeFolder | undefined)?.icon ?? 'folder')
+  const [to, setTo] = useState(MEMBERS.find((m) => m.id !== ME)?.id ?? ME)
+  const [comment, setComment] = useState('')
+  const [due, setDue] = useState('')
+  const [target, setTarget] = useState<string>('root')
+  const done = (n: CdeState, gone?: string[]) => { commit(n, gone); close() }
+
+  if (dlg.kind === 'folder' || dlg.kind === 'rename') {
+    const submit = () => { if (!name.trim()) return; done(dlg.kind === 'folder' ? addFolder(s, folder, name, { color, icon })[0] : rename(s, dlg.id, name)) }
+    return (
+      <Dialog title={dlg.kind === 'folder' ? tx('New folder') : tx('Rename')} onClose={close}
+        footer={<><Quiet onClick={close}>{tx('Cancel')}</Quiet><Primary onClick={submit} disabled={!name.trim()}>{dlg.kind === 'folder' ? tx('Create') : tx('Save')}</Primary></>}>
+        <form onSubmit={(e) => { e.preventDefault(); submit() }} className="space-y-3">
+          <Field label={tx('Name')}><input autoFocus value={name} onChange={(e) => setName(e.target.value)} className={inputClass} /></Field>
+          {dlg.kind === 'folder' && <StylePicker color={color} icon={icon} setColor={setColor} setIcon={setIcon} />}
+        </form>
+      </Dialog>
+    )
+  }
+  if (dlg.kind === 'style') {
+    return (
+      <Dialog title={tx('Colour and icon')} onClose={close}
+        footer={<><Quiet onClick={close}>{tx('Cancel')}</Quiet><Primary onClick={() => done(styleFolder(s, dlg.id, { color, icon }))}>{tx('Save')}</Primary></>}>
+        <StylePicker color={color} icon={icon} setColor={setColor} setIcon={setIcon} />
+      </Dialog>
+    )
+  }
+  if (dlg.kind === 'move') {
+    const folders = Object.values(s.nodes).filter((n): n is CdeFolder => n.kind === 'folder' && !dlg.ids.some((id) => n.id === id || pathTo(s, n.id).some((p) => p.id === id)))
+      .map((f) => ({ id: f.id, label: pathTo(s, f.id).map((p) => p.name).join(' / ') })).sort((a, b) => a.label.localeCompare(b.label))
+    return (
+      <Dialog title={tx('Move {{count}} items', { count: dlg.ids.length })} onClose={close}
+        footer={<><Quiet onClick={close}>{tx('Cancel')}</Quiet><Primary onClick={() => done(move(s, dlg.ids, target === 'root' ? null : target))}>{tx('Move')}</Primary></>}>
+        <Field label={tx('Destination folder')}>
+          <select value={target} onChange={(e) => setTarget(e.target.value)} className={inputClass}>
+            <option value="root">{tx('All files')}</option>
+            {folders.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+          </select>
+        </Field>
+        <p className="mt-2 text-[12px] text-[var(--text-faint)]">{tx('You can also drag items onto a folder or a breadcrumb.')}</p>
+      </Dialog>
+    )
+  }
+  if (dlg.kind === 'assign') {
+    const current = dlg.ids.length === 1 ? (s.nodes[dlg.ids[0]] as CdeFile).assignment : undefined
+    return (
+      <Dialog title={tx('Assign {{count}} files', { count: dlg.ids.length })} onClose={close}
+        footer={<>
+          {current && <Quiet onClick={() => done(unassign(s, dlg.ids))}>{tx('Remove assignment')}</Quiet>}
+          <Quiet onClick={close}>{tx('Cancel')}</Quiet>
+          <Primary onClick={() => done(assign(s, dlg.ids, { to, by: ME, comment, due: due || undefined }))}>{tx('Assign')}</Primary>
+        </>}>
+        <div className="space-y-3">
+          <Field label={tx('Assign to')}>
+            <select value={to} onChange={(e) => setTo(e.target.value)} className={inputClass}>
+              {MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.id === ME ? tx('{{name}} (you)', { name: m.name }) : m.name} — {m.title}</option>)}
+            </select>
+          </Field>
+          <Field label={tx('Comment')} hint={tx('What should they do with it?')}>
+            <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} className={`${inputClass} !h-auto py-2`} />
+          </Field>
+          <Field label={tx('Due date (optional)')}><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} /></Field>
+        </div>
+      </Dialog>
+    )
+  }
+  const count = dlg.ids.reduce((n, id) => n + (s.nodes[id]?.kind === 'folder' ? folderStats(s, id).files : 1), 0)
+  return (
+    <Dialog title={tx('Delete {{count}} items?', { count: dlg.ids.length })} onClose={close}
+      footer={<><Quiet onClick={close}>{tx('Cancel')}</Quiet><Danger onClick={() => { const [n, gone] = remove(s, dlg.ids); done(n, gone) }}>{tx('Delete')}</Danger></>}>
+      <p className="text-[13px]">{tx('{{count}} files will be removed from this device, including everything inside the selected folders.', { count })}</p>
+    </Dialog>
+  )
+}
+
+function StylePicker({ color, icon, setColor, setIcon }: { color: FolderColor; icon: FolderIcon; setColor: (c: FolderColor) => void; setIcon: (i: FolderIcon) => void }) {
+  const tx = useTx()
+  return (
+    <div className="space-y-3">
+      <Field label={tx('Colour')}>
+        <div className="flex gap-2" role="radiogroup" aria-label={tx('Colour')}>
+          {FOLDER_COLORS.map((c) => (
+            <button key={c} type="button" role="radio" aria-checked={c === color} aria-label={colorLabel(tx, c)} title={colorLabel(tx, c)} onClick={() => setColor(c)}
+              className={`w-[28px] h-[28px] rounded-full border-2 ${c === color ? 'border-[var(--text)]' : 'border-transparent'}`}>
+              <span className="block w-full h-full rounded-full" style={{ background: colorVar(c) }} />
+            </button>
+          ))}
+        </div>
+      </Field>
+      <Field label={tx('Icon')}>
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={tx('Icon')}>
+          {FOLDER_ICONS.map((i) => {
+            const I = ICONS[i]
+            return (
+              <button key={i} type="button" role="radio" aria-checked={i === icon} aria-label={i} onClick={() => setIcon(i)}
+                className={`w-[34px] h-[34px] grid place-items-center rounded-[7px] border ${i === icon ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
+                <I size={16} style={{ color: colorVar(color) }} aria-hidden />
+              </button>
+            )
+          })}
+        </div>
+      </Field>
+    </div>
+  )
+}

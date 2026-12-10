@@ -112,6 +112,7 @@ for (const k of [...keys]) if (k.includes('${')) keys.delete(k)
 
 // Singular forms where English needs one.
 const ONE = {
+  '{{count}} files': '{{count}} file',
   '{{count}} deliveries': '{{count}} delivery',
   '{{count}} credits': '{{count}} credit',
   '{{count}} records': '{{count}} record',
