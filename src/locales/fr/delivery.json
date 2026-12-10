@@ -581,6 +581,12 @@
     "pdfNoText": "Ce PDF n'a pas de couche texte (un scan ?), rien n'a pu être lu.",
     "pdfNone": "Aucune obligation trouvée dans ce PDF.",
     "pdfProposed_one": "{{count}} exigence proposée à partir de {{pages}} pages : vérifiez-la et acceptez-la.",
-    "pdfProposed_other": "{{count}} exigences proposées à partir de {{pages}} pages : vérifiez-les et acceptez-les."
+    "pdfProposed_other": "{{count}} exigences proposées à partir de {{pages}} pages : vérifiez-les et acceptez-les.",
+    "importSheet": "Importer Excel/CSV",
+    "sheetHint": "Une liste d'exigences du client : la colonne Exigence (ou Description) est lue, ainsi que article, page, responsable, échéance et catégorie si présents.",
+    "sheetInvalid": "Ce fichier n'a pas pu être lu comme Excel ou CSV.",
+    "sheetNoColumn": "Aucune colonne intitulée Exigence ou Description.",
+    "sheetProposed_one": "{{count}} exigence proposée depuis le tableau : vérifiez-la et acceptez-la.",
+    "sheetProposed_other": "{{count}} exigences proposées depuis le tableau : vérifiez-les et acceptez-les."
   }
 }

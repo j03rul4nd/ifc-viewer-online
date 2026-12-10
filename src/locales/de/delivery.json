@@ -581,6 +581,12 @@
     "pdfNoText": "Dieses PDF hat keine Textebene (ein Scan?), daher ließ sich nichts lesen.",
     "pdfNone": "In diesem PDF wurden keine Verpflichtungen gefunden.",
     "pdfProposed_one": "{{count}} Anforderung aus {{pages}} Seiten vorgeschlagen: prüfen und übernehmen.",
-    "pdfProposed_other": "{{count}} Anforderungen aus {{pages}} Seiten vorgeschlagen: prüfen und übernehmen."
+    "pdfProposed_other": "{{count}} Anforderungen aus {{pages}} Seiten vorgeschlagen: prüfen und übernehmen.",
+    "importSheet": "Excel/CSV importieren",
+    "sheetHint": "Eine Anforderungsliste des Auftraggebers: gelesen wird die Spalte Anforderung (oder Beschreibung), dazu Abschnitt, Seite, Verantwortlich, Fällig und Kategorie, falls vorhanden.",
+    "sheetInvalid": "Diese Datei ließ sich nicht als Excel oder CSV lesen.",
+    "sheetNoColumn": "Keine Spalte mit der Überschrift Anforderung oder Beschreibung gefunden.",
+    "sheetProposed_one": "{{count}} Anforderung aus der Tabelle vorgeschlagen: prüfen und übernehmen.",
+    "sheetProposed_other": "{{count}} Anforderungen aus der Tabelle vorgeschlagen: prüfen und übernehmen."
   }
 }

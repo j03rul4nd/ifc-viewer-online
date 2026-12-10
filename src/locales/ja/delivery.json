@@ -581,6 +581,12 @@
     "pdfNoText": "この PDF にはテキスト層がない（スキャン？）ため、読み取れませんでした。",
     "pdfNone": "この PDF に義務の記述は見つかりませんでした。",
     "pdfProposed_one": "{{pages}} ページから {{count}} 件の要求事項を提案しました。確認して承認してください。",
-    "pdfProposed_other": "{{pages}} ページから {{count}} 件の要求事項を提案しました。確認して承認してください。"
+    "pdfProposed_other": "{{pages}} ページから {{count}} 件の要求事項を提案しました。確認して承認してください。",
+    "importSheet": "Excel/CSV を読み込む",
+    "sheetHint": "発注者の要求事項リスト。「要求事項」（または説明）列を読み、条項・ページ・担当・期限・分類があればそれも読みます。",
+    "sheetInvalid": "このファイルは Excel または CSV として読み取れませんでした。",
+    "sheetNoColumn": "「要求事項」または説明の列が見つかりません。",
+    "sheetProposed_one": "シートから {{count}} 件の要求事項を提案しました。確認して承認してください。",
+    "sheetProposed_other": "シートから {{count}} 件の要求事項を提案しました。確認して承認してください。"
   }
 }
