@@ -42,11 +42,23 @@ export const PAID_FEATURE_DEFS: PaidFeatureDef[] = [
   { id: 'clash_detection', code: 'C1', family: 'quality', plan: 'pro', status: 'live', server: false,
     title: 'Clash detection', pitch: 'Hard and clearance clashes between disciplines or federated models, saved test matrices, grouping, statuses kept across versions by GlobalId and BCF export. Runs in your browser.' },
 
+  // ── Delivery & QA: live, in the browser, free (nothing runs on our servers) ──
+  { id: 'delivery_control', code: 'Q1', family: 'quality', plan: 'free', status: 'live', server: false, section: 'delivery',
+    title: 'Delivery control', pitch: 'A requirements package (IDS, minimum Health Score, ISO 19650 file name) and a check of every submission against it, in the browser.' },
+  { id: 'browser_gate', code: 'Q2', family: 'quality', plan: 'free', status: 'live', server: false, section: 'delivery',
+    title: 'Quality gate per package', pitch: 'Blocking checks, observations and waivers with clash limits, a printable gate report and BCF.' },
+  { id: 'requirement_register', code: 'Q3', family: 'quality', plan: 'free', status: 'live', server: false, section: 'delivery',
+    title: 'Tender requirement register', pitch: 'Each clause with its source, how it is verified and the evidence from checked models. Import from PDF, Excel or IDS.' },
+  { id: 'compliance_matrix', code: 'Q4', family: 'reporting', plan: 'free', status: 'live', server: false, section: 'delivery',
+    title: 'Compliance matrix and BCF for what is not met', pitch: 'Excel and printable matrix with evidence per requirement, and one BCF issue per unmet requirement with the failing elements selected.' },
+  { id: 'revision_compare', code: 'Q5', family: 'reporting', plan: 'free', status: 'live', server: false, section: 'delivery',
+    title: 'Revision compare', pitch: 'Elements, properties and quantities that changed between two revisions, with an Excel and PDF report.' },
+
   // ── Team ──
   { id: 'clash_coordination', code: 'C2', family: 'quality', plan: 'team', status: 'live', server: false,
     title: 'Clash coordination', pitch: 'Assign clashes to people with due dates and print a coordination report by test, storey and owner.' },
   { id: 'quality_gate', code: 'T1', family: 'quality', plan: 'team', status: 'soon', server: true, section: 'quality',
-    title: 'Quality gate', pitch: 'Every upload is validated with your company profile. Nothing is published below the minimum score without a reviewer\'s approval.' },
+    title: 'Quality gate on every upload', pitch: 'Every upload is validated on our servers with your company profile. Nothing is published below the minimum score without a reviewer\'s approval.' },
   { id: 'house_standard', code: 'T2', family: 'quality', plan: 'team', status: 'soon', server: true, section: 'quality',
     title: 'House standard', pitch: 'Shared EIR/IDS profiles, ISO 19650 naming and classification applied to every project.' },
   { id: 'cde_connector', code: 'T3', family: 'integrations', plan: 'team', status: 'planned', server: true, section: 'integrations',

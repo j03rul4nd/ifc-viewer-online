@@ -22,7 +22,7 @@ import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
 import DemoGuide from './demo/DemoGuide'
 import { readDemo } from './demo/flow'
-import { SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import { AREAS, SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
@@ -246,9 +246,18 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             {visible.filter((s) => !s.soon && s.group !== 'account').map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="rail" />)}
           </div>
           <div className="hidden lg:flex flex-col gap-0.5">
-            {work.filter((s) => !s.soon && canUse(plan, s)).map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={false} go={go} variant="side" />)}
-            {work.some((s) => !s.soon && !canUse(plan, s)) && <p className="mt-4 mb-1 px-2.5 text-[12px] text-[var(--text-faint)]">{tx("Project plan")}</p>}
-            {work.filter((s) => !s.soon && !canUse(plan, s)).map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked go={go} variant="side" />)}
+            {AREAS.map((area) => {
+              const items = work.filter((s) => !s.soon && (s.area ?? 'home') === area.id)
+              if (!items.length) return null
+              return (
+                <div key={area.id} className={area.label ? 'mt-4' : ''} data-testid={`ws-area-${area.id}`}>
+                  {area.label && <p className="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{tx(area.label)}</p>}
+                  <div className="flex flex-col gap-0.5">
+                    {items.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                  </div>
+                </div>
+              )
+            })}
             <details className="mt-4 group" open={soonActive || undefined}>
               <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[28px] px-2.5 text-[12px] text-[var(--text-faint)] hover:text-[var(--text)]">
                 <ChevronRight aria-hidden size={13} className="transition-transform group-open:rotate-90" />{tx("Coming soon")}
