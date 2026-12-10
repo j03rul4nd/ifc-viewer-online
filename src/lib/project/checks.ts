@@ -23,6 +23,8 @@ export interface CrossFinding {
   evidence: Ev[]
   /** Knowledge source ids (src/knowledge/sources.json). */
   sources: string[]
+  /** X-04: the other model holding the same elements (P7 isolates both copies). */
+  relatedModelId?: string
 }
 
 export interface CrossCheckOptions {
@@ -141,6 +143,7 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
       params: { count: e.keys.length, other: summaries.get(e.other)?.modelKey.fileName ?? e.other },
       evidence: e.keys.slice(0, SAMPLE).map((k) => ({ signal: 'dupKey', weight: 1, detail: `${k.c} ${k.k}`, source: 'ifc43-docs' })),
       sources: SPATIAL_SOURCES,
+      relatedModelId: e.other,
     })
   }
 

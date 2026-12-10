@@ -1767,10 +1767,12 @@ interface ValidationPanelProps {
   onJumpToElement?: (expressId: number, modelId?: string) => void
   /** Frame the camera on a set of elements of one model. */
   onFrameElements?: (ids: number[], modelId?: string) => void
+  /** E-PROJECT P7: isolate a cross-model finding's elements in 3D. */
+  onIsolateElements?: (targets: { expressId: number; modelId: string }[]) => void
   viewer?: Pick<ViewerHandle, 'setCameraViewpoint' | 'getCameraViewpoint' | 'takeSnapshot'> | null | undefined
 }
 
-export default function ValidationPanel({ onJumpToElement, onFrameElements, viewer }: ValidationPanelProps) {
+export default function ValidationPanel({ onJumpToElement, onFrameElements, onIsolateElements, viewer }: ValidationPanelProps) {
   const {
     result, partialIssues, isRunning, progress, validationStatus, validationError,
     filters, setFilters,
@@ -3342,7 +3344,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
 
             {/* E-CONTEXT: detected, editable project context */}
             {/* E-PROJECT: federated project overview (renders only with 2+ models), desktop only */}
-            {!isRunning && !isMobile && <ProjectOverview onScopeModel={setModelFilter} />}
+            {!isRunning && !isMobile && <ProjectOverview onScopeModel={setModelFilter} onIsolate={onIsolateElements} />}
 
             <ContextChips hidden={isRunning} scopedModelId={modelFilter} />
 

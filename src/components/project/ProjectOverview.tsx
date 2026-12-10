@@ -9,7 +9,7 @@ import { useProjectContextStore, useProjectContextSync } from '../../stores/proj
 import { useSceneStore } from '../../stores/sceneStore'
 import type { CrossCheckId, CrossFinding } from '../../lib/project/checks'
 import type { ProjectContext } from '../../lib/project/types'
-import DisciplineCard, { SEVERITY_COLOR, type ProjectT } from './DisciplineCard'
+import DisciplineCard, { SEVERITY_COLOR, type IsolateElements, type ProjectT } from './DisciplineCard'
 
 const SEV_RANK: Record<CrossFinding['severity'], number> = { E: 0, W: 1, I: 2 }
 const RELATIONS: { key: 'sameProject' | 'storeys' | 'georef' | 'origin'; check: CrossCheckId }[] = [
@@ -19,15 +19,15 @@ const RELATIONS: { key: 'sameProject' | 'storeys' | 'georef' | 'origin'; check: 
   { key: 'origin', check: 'X-03' },
 ]
 
-export default function ProjectOverview({ onScopeModel }: { onScopeModel: (modelId: string) => void }) {
+export default function ProjectOverview({ onScopeModel, onIsolate }: { onScopeModel: (modelId: string) => void; onIsolate?: IsolateElements }) {
   useProjectContextSync()
   const status = useProjectContextStore((s) => s.status)
   if (status === 'idle') return null
-  return <Overview onScopeModel={onScopeModel} />
+  return <Overview onScopeModel={onScopeModel} onIsolate={onIsolate} />
 }
 
 /** Inner component: the `project` namespace is requested only with 2+ models. */
-function Overview({ onScopeModel }: { onScopeModel: (modelId: string) => void }) {
+function Overview({ onScopeModel, onIsolate }: { onScopeModel: (modelId: string) => void; onIsolate?: IsolateElements }) {
   const { t: tRaw } = useTranslation('project')
   const { t: tWhyRaw } = useTranslation('context-why')
   const t: ProjectT = (k, o) => tRaw(k as never, o as never) as unknown as string
@@ -116,7 +116,7 @@ function Overview({ onScopeModel }: { onScopeModel: (modelId: string) => void })
           <div>
             {groups.map((g) => (
               <DisciplineCard key={g.discipline} discipline={g.discipline} models={g.models} findings={g.findings}
-                referenceId={ctx.relations.reference} t={t} fileNameOf={fileNameOf} onScopeModel={onScopeModel} />
+                referenceId={ctx.relations.reference} t={t} fileNameOf={fileNameOf} onScopeModel={onScopeModel} onIsolate={onIsolate} />
             ))}
           </div>
         </div>
