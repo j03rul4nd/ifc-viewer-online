@@ -1,0 +1,378 @@
+{
+ "kind": "project-expectations",
+ "id": "project-expectations",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-10",
+ "projectTypes": {
+  "healthcare": [
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep-hvac",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep-plumbing",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep-electrical",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "fire",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "education": [
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "site-landscape",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "residential": [
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "site-landscape",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "office": [
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "interior",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "mep_heavy": [
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "industrial_plant": [
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "civil-infra",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "steel_structure": [
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": true,
+    "sources": [
+     "ifc43-docs"
+    ]
+   }
+  ],
+  "concrete_precast_modular": [
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": true,
+    "sources": [
+     "ifc43-docs"
+    ]
+   },
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "bridge": [
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": true,
+    "sources": [
+     "ifc43-docs"
+    ]
+   },
+   {
+    "discipline": "civil-infra",
+    "required": true,
+    "severity": "I",
+    "verified": true,
+    "sources": [
+     "ifc43-docs"
+    ]
+   }
+  ],
+  "road": [
+   {
+    "discipline": "civil-infra",
+    "required": true,
+    "severity": "I",
+    "verified": true,
+    "sources": [
+     "ifc43-docs"
+    ]
+   },
+   {
+    "discipline": "site-landscape",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "rail": [
+   {
+    "discipline": "civil-infra",
+    "required": true,
+    "severity": "I",
+    "verified": true,
+    "sources": [
+     "ifc43-docs"
+    ]
+   },
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep-electrical",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "tunnel": [
+   {
+    "discipline": "civil-infra",
+    "required": true,
+    "severity": "I",
+    "verified": true,
+    "sources": [
+     "ifc43-docs"
+    ]
+   },
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "renovation_heritage": [
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ],
+  "site_landscape": [
+   {
+    "discipline": "site-landscape",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
+  ]
+ }
+}
