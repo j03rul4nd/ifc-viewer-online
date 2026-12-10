@@ -63,7 +63,9 @@ export function matchClause(c: SignatureClause, s: ContextSummaryV1, pack: Pick<
   }
   if (c.nameRegex) {
     const r = re(c.nameRegex)
-    const hit = r && [...s.spaceNameSamples, s.header.fileName ?? ''].find((x) => x && r.test(x))
+    // V2 summaries also carry the IfcProject name ("Hotel Vela"): explicit use evidence.
+    const projectName = (s as { modelKey?: { projectName?: string } }).modelKey?.projectName ?? ''
+    const hit = r && [...s.spaceNameSamples, s.header.fileName ?? '', projectName].find((x) => x && r.test(x))
     return hit ? `name:${hit}` : null
   }
   if (c.spatialRoot) return s.spatialRoots.some((x) => lc(x) === lc(c.spatialRoot!)) ? `root:${c.spatialRoot}` : null

@@ -373,6 +373,44 @@
      "practice-heuristic"
     ]
    }
+  ],
+  "hospitality": [
+   {
+    "discipline": "architecture",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "structure",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "mep",
+    "required": true,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   },
+   {
+    "discipline": "site-landscape",
+    "required": false,
+    "severity": "I",
+    "verified": false,
+    "sources": [
+     "practice-heuristic"
+    ]
+   }
   ]
  }
 }

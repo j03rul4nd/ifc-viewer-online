@@ -163,6 +163,13 @@ describe('edge cases', () => {
     expect(p.function).toEqual([])
   })
 
+  it('hotel-vela federation → hospitality function with its expectations', () => {
+    const p = buildProjectContext(real['hotel-vela'], packs)
+    expect(p.function[0]?.id).toBe('hospitality')
+    expect(p.function.some((f) => f.id === 'residential')).toBe(false)
+    expect(p.expected.find((e) => e.discipline === 'architecture')?.required).toBe(true)
+  })
+
   it('expected disciplines come from the expectations pack of the top function', () => {
     const p = buildProjectContext(real['hotel-vela'], packs)
     if (p.function[0]) expect(p.expected).toEqual((packs.expectations.projectTypes[p.function[0].id] ?? []).map((e) => expect.objectContaining({ discipline: e.discipline })))
