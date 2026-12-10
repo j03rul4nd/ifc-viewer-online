@@ -136,6 +136,8 @@ describe('core landings: every language of every family', () => {
         if (/^\/([a-z]{2}\/)?(blog|fix)\//.test(href)) continue
         // The language homes are written by generate-lang-shells.ts at build time.
         if (/^\/[a-z]{2}\/$/.test(href)) continue
+        // Delivery control is an app route (generate-delivery-page.ts writes its shell at build time).
+        if (href === '/delivery/') continue
         const target = /\.[a-z0-9]+$/.test(href) ? join(PUBLIC, href) : join(PUBLIC, href, 'index.html')
         expect(existsSync(target), `${f}/${l} → ${href}`).toBe(true)
       }
@@ -264,7 +266,8 @@ describe('core landings: numbers about our own validator', () => {
     })
     for (const f of FAMILIES) {
       const body = text(render(f, 'en'))
-      if (f !== 'onprem') expect(body, f).toMatch(/2 GB/)
+      // The register page is about requirements, not file size.
+      if (f !== 'onprem' && f !== 'tender') expect(body, f).toMatch(/2 GB/)
     }
   })
 })

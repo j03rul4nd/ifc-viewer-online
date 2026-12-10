@@ -94,6 +94,7 @@ BIM Coordinators, Architects, Structural Engineers, MEP Engineers — anyone who
 - Solibri alternative (EN, + 9 languages): https://www.ifcvieweronline.eu/solibri-alternative/
 - Solibri WebChecker alternative (EN, + 9 languages): https://www.ifcvieweronline.eu/solibri-webchecker-alternative/
 - IFC Viewer for Mac (EN, + 9 languages): https://www.ifcvieweronline.eu/ifc-viewer-mac/
+- Tender requirements register (EN, + 9 languages): https://www.ifcvieweronline.eu/tender-requirements-register/
 <!-- core-landings:end -->
 
 <!-- tracking-globe:start -->
