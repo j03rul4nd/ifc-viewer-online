@@ -620,6 +620,7 @@
     }
   },
   "verifiedFix": {
+    "nothingKept": "Se revirtieron todas las correcciones; el archivo no cambia. No hay nada que descargar.",
     "running": "Aplicando correcciones y revalidando el archivo corregido…",
     "score": "Puntuación {{before}} → {{after}}",
     "resolved_one": "{{count}} resuelta",

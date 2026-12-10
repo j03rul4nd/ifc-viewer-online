@@ -5,6 +5,7 @@
 // score before → after, resolved / rejected counts, and the fixed file.
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { nothingKept } from '../../lib/autofix/verify-loop'
 import { LEAN_IDLE, afterScoreDisplay, leanDownloadReducer } from '../../lib/autofix/lean-download'
 import { useTranslation } from 'react-i18next'
 import type { EditorCommand, ValidationIssue } from '../../types'
@@ -167,15 +168,18 @@ function DoneCard({ state, box, onDismiss }: {
           <span className="text-[var(--warn)]">{t('verifiedFix.review', { count: result.review.length })}</span>
         )}
       </div>
+      {nothingKept(result) && (
+        <div className="mt-1.5 text-[var(--text-dim)]" data-testid="fix-result-nothing-kept">{t('verifiedFix.nothingKept')}</div>
+      )}
       <div className="flex items-center gap-2 mt-1.5">
-        <button
+        {!nothingKept(result) && <button
           onClick={onTap}
           disabled={lean.kind === 'preparing'}
           className="px-2 h-6 rounded border font-medium"
           style={{ color: 'var(--ok)', borderColor: 'color-mix(in srgb, var(--ok) 30%, transparent)' }}
         >
           {label}
-        </button>
+        </button>}
         <button onClick={onDismiss} className="text-[var(--text-dim)] hover:underline">{t('verifiedFix.dismiss')}</button>
       </div>
     </div>

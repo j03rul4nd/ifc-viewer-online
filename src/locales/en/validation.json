@@ -620,6 +620,7 @@
     }
   },
   "verifiedFix": {
+    "nothingKept": "Every fix was rolled back, so the file is unchanged. Nothing to download.",
     "running": "Applying fixes and re-checking the fixed file…",
     "score": "Score {{before}} → {{after}}",
     "resolved_one": "{{count}} resolved",
