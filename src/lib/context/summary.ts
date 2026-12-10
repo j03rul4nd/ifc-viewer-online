@@ -2,7 +2,7 @@
 // The validator worker feeds it O(1) facts; finish() applies the hard caps so the
 // message stays within a few KB whatever the model size.
 
-import type { ContextSummaryV1 } from './types'
+import type { ContextSummaryV1, ContextSummaryV2 } from './types'
 
 export const SUMMARY_CAPS = {
   classes: 80,
@@ -16,6 +16,18 @@ export const SUMMARY_CAPS = {
   headerStr: 80,
   /** Hard byte budget for the serialised summary. */
   maxBytes: 5120,
+} as const
+
+/** E-PROJECT P1 (D-446): caps of the V2 federation fingerprint. */
+export const SUMMARY_V2_CAPS = {
+  systemNames: 30,
+  zoneNames: 30,
+  storeys: 120,
+  axisTags: 80,
+  dupKeys: 400,
+  name: 40,
+  /** Hard byte budget for the whole serialised V2 summary (V1 part ≤ maxBytes). */
+  maxBytesV2: 8192,
 } as const
 
 /** Small fixed lexicon of room-name tokens per language (lowercase, no accents needed). */
@@ -237,3 +249,141 @@ export function enforceBudget(s: ContextSummaryV1): ContextSummaryV1 {
 
 /** Byte size of a summary as sent over postMessage (JSON-equivalent). */
 export const summaryBytes = (s: ContextSummaryV1): number => new TextEncoder().encode(JSON.stringify(s)).length
+
+
+// ─── E-PROJECT P1: ContextSummaryV2 (D-446) ─────────────────────────────────
+
+export type SummaryV2Extras = Omit<ContextSummaryV2, keyof ContextSummaryV1>
+
+/** FNV-1a 32-bit → 8 hex chars. Deterministic, tiny, good enough for bucket keys. */
+export function hash8(text: string): string {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, '0')
+}
+
+/** Class family used for duplicate keys: a wall and a standard-case wall are the same thing. */
+export function classFamily(ifcClass: string): string {
+  const c = canonicalClass(ifcClass)
+  if (c === 'IfcWallStandardCase' || c === 'IfcWallElementedCase') return 'IfcWall'
+  if (c === 'IfcBeamStandardCase') return 'IfcBeam'
+  if (c === 'IfcColumnStandardCase') return 'IfcColumn'
+  if (c === 'IfcSlabStandardCase' || c === 'IfcSlabElementedCase') return 'IfcSlab'
+  if (c === 'IfcMemberStandardCase') return 'IfcMember'
+  return c
+}
+
+/** Duplicate-bucket key of one element: family + global origin rounded to 0.05 m. */
+export function dupKey(ifcClass: string, originM: [number, number, number]): { k: string; c: string } {
+  const r = (x: number) => Math.round(x / 0.05)
+  const c = classFamily(ifcClass)
+  return { k: hash8(`${c}|${r(originM[0])}|${r(originM[1])}|${r(originM[2])}`), c }
+}
+
+const finite = (x: number | undefined): x is number => typeof x === 'number' && Number.isFinite(x)
+const roundTo = (x: number, d: number) => { const f = 10 ** d; return Math.round(x * f) / f }
+
+/**
+ * V1 summary + raw V2 extras → capped ContextSummaryV2 within SUMMARY_V2_CAPS.maxBytesV2.
+ * Pure; never throws on odd input (non-finite numbers are dropped, not guessed).
+ */
+export function toSummaryV2(base: ContextSummaryV1, x: SummaryV2Extras): ContextSummaryV2 {
+  const C = SUMMARY_V2_CAPS
+  const nm = (v: string | undefined) => slice(v, C.name)
+  const uniq = (list: string[], cap: number) => {
+    const seen = new Set<string>(); const out: string[] = []
+    for (const raw of list) {
+      const v = nm(raw)
+      if (!v || seen.has(v.toLowerCase())) continue
+      seen.add(v.toLowerCase()); out.push(v)
+      if (out.length >= cap) break
+    }
+    return out
+  }
+  const iso = x.modelKey.iso19650
+    ? Object.fromEntries(Object.entries(x.modelKey.iso19650).filter(([, v]) => v).map(([k, v]) => [k, slice(v, 12)]))
+    : undefined
+  const modelKey: ContextSummaryV2['modelKey'] = {
+    fileName: slice(x.modelKey.fileName, SUMMARY_CAPS.headerStr) ?? '',
+    ...(iso && Object.keys(iso).length ? { iso19650: iso } : {}),
+    ...(nm(x.modelKey.projectName) ? { projectName: nm(x.modelKey.projectName) } : {}),
+    ...(x.modelKey.projectGuid ? { projectGuid: x.modelKey.projectGuid.slice(0, 22) } : {}),
+    ...(x.modelKey.siteGuid ? { siteGuid: x.modelKey.siteGuid.slice(0, 22) } : {}),
+    ...(x.modelKey.buildingGuid ? { buildingGuid: x.modelKey.buildingGuid.slice(0, 22) } : {}),
+  }
+  const storeys = x.storeys
+    .filter((st) => finite(st.elev))
+    .map((st) => ({ name: nm(st.name) ?? '', elev: roundTo(st.elev, 3), ...(st.guid ? { guid: st.guid.slice(0, 22) } : {}), count: Math.max(0, st.count | 0) }))
+    .sort((a, b) => a.elev - b.elev || a.name.localeCompare(b.name))
+  const pt = <T extends number[]>(p: T | undefined, d = 3): T | undefined => (p && p.every(finite) ? (p.map((v) => roundTo(v, d)) as T) : undefined)
+  const g = x.georef
+  const georef: ContextSummaryV2['georef'] = { level: g.level ?? 'none' }
+  for (const k of ['epsg', 'eastings', 'northings', 'orthoHeight', 'rotationDeg', 'scale'] as const) {
+    const v = g[k]
+    if (finite(v)) georef[k] = k === 'epsg' ? v : roundTo(v, k === 'rotationDeg' || k === 'scale' ? 6 : 3)
+  }
+  const siteOriginM = pt(x.placement.siteOriginM)
+  const bboxM = pt(x.placement.bboxM)
+  const out: ContextSummaryV2 = {
+    ...base,
+    v: 2,
+    modelKey,
+    groups: {
+      systemNames: uniq(x.groups.systemNames, C.systemNames),
+      zoneNames: uniq(x.groups.zoneNames, C.zoneNames),
+      groupCount: Math.max(0, x.groups.groupCount | 0),
+    },
+    storeys: thin(storeys, C.storeys),
+    grids: {
+      axisTags: uniq(x.grids.axisTags, C.axisTags),
+      count: Math.max(0, x.grids.count | 0),
+      ...(pt(x.grids.originM) ? { originM: pt(x.grids.originM) } : {}),
+    },
+    placement: {
+      ...(siteOriginM ? { siteOriginM } : {}),
+      ...(bboxM ? { bboxM } : {}),
+      ...(finite(x.placement.trueNorthDeg) ? { trueNorthDeg: roundTo(x.placement.trueNorthDeg, 4) } : {}),
+    },
+    georef,
+    structuralSignals: { ...x.structuralSignals },
+    dupKeys: x.dupKeys.slice(0, C.dupKeys),
+  }
+  return enforceBudgetV2(out)
+}
+
+/** Keep `cap` items spread evenly, always including the first and the last. */
+function thin<T>(list: T[], cap: number): T[] {
+  if (list.length <= cap) return list
+  if (cap <= 1) return list.slice(0, cap)
+  const out: T[] = []
+  for (let i = 0; i < cap; i++) out.push(list[Math.round((i * (list.length - 1)) / (cap - 1))])
+  return out
+}
+
+/**
+ * Trim the V2 extras (V1 part already fits SUMMARY_CAPS.maxBytes) until the
+ * whole summary fits maxBytesV2: names first, then storey GUIDs, then only as
+ * many dupKeys as needed (X-04 depends on them), then storeys themselves.
+ */
+export function enforceBudgetV2(s: ContextSummaryV2): ContextSummaryV2 {
+  const max = SUMMARY_V2_CAPS.maxBytesV2
+  let guard = 0
+  let size = summaryBytes(s)
+  for (; size > max && guard++ < 200; size = summaryBytes(s)) {
+    const names = [s.groups.zoneNames, s.groups.systemNames, s.grids.axisTags].sort((a, b) => b.length - a.length)[0]
+    if (names.length > 5) { names.length = Math.ceil(names.length * 0.75); continue }
+    if (s.storeys.some((st) => st.guid)) { s.storeys = s.storeys.map(({ guid: _g, ...st }) => st); continue }
+    if (s.dupKeys.length > 0) {
+      // Drop just enough keys from the end (the sample is interleaved across classes).
+      const per = Math.max(1, Math.round(JSON.stringify(s.dupKeys).length / s.dupKeys.length))
+      s.dupKeys.length = Math.max(0, s.dupKeys.length - Math.ceil((size - max) / per))
+      continue
+    }
+    if (s.storeys.length > 10) { s.storeys = thin(s.storeys, Math.ceil(s.storeys.length * 0.75)); continue }
+    break
+  }
+  return s
+}
