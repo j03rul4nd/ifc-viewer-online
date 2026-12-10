@@ -1566,5 +1566,13 @@
   "Tools": "Werkzeuge",
   "What changed between two revisions: elements, properties and quantities, with an Excel and PDF report.": "Was sich zwischen zwei Revisionen geändert hat: Elemente, Eigenschaften und Mengen, mit Excel- und PDF-Bericht.",
   "Models & files": "Modelle & Dateien",
-  "Quality & delivery": "Qualität & Lieferung"
+  "Quality & delivery": "Qualität & Lieferung",
+  "{{met}} of {{total}} met · {{notMet}} not met · {{open}} open": "{{met}} von {{total}} erfüllt · {{notMet}} nicht erfüllt · {{open}} offen",
+  "{{n}} overdue": "{{n}} überfällig",
+  "{{n}} proposed to review": "{{n}} Vorschläge zu prüfen",
+  "and {{n}} more": "und {{n}} weitere",
+  "Delivery status": "Lieferstatus",
+  "No requirement register in this browser yet. Bring in the tender or EIR (PDF, Excel or IDS) and every checked model fills in the evidence.": "Noch kein Anforderungsregister in diesem Browser. Laden Sie Ausschreibung oder AIA (PDF, Excel oder IDS), und jedes geprüfte Modell liefert den Nachweis.",
+  "Requirements met": "Erfüllte Anforderungen",
+  "Start a register": "Register anlegen"
 }

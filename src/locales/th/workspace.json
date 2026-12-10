@@ -1566,5 +1566,13 @@
   "Tools": "เครื่องมือ",
   "What changed between two revisions: elements, properties and quantities, with an Excel and PDF report.": "สิ่งที่เปลี่ยนระหว่างสองรีวิชัน: องค์ประกอบ คุณสมบัติ และปริมาณ พร้อมรายงาน Excel และ PDF",
   "Models & files": "โมเดลและไฟล์",
-  "Quality & delivery": "คุณภาพและการส่งมอบ"
+  "Quality & delivery": "คุณภาพและการส่งมอบ",
+  "{{met}} of {{total}} met · {{notMet}} not met · {{open}} open": "ผ่าน {{met}} จาก {{total}} · ไม่ผ่าน {{notMet}} · เปิดอยู่ {{open}}",
+  "{{n}} overdue": "เลยกำหนด {{n}}",
+  "{{n}} proposed to review": "ข้อเสนอรอตรวจ {{n}}",
+  "and {{n}} more": "และอีก {{n}} รายการ",
+  "Delivery status": "สถานะการส่งมอบ",
+  "No requirement register in this browser yet. Bring in the tender or EIR (PDF, Excel or IDS) and every checked model fills in the evidence.": "ยังไม่มีทะเบียนข้อกำหนดในเบราว์เซอร์นี้ นำเข้าเอกสารประกวดราคาหรือ EIR (PDF, Excel หรือ IDS) แล้วทุกโมเดลที่ตรวจจะเติมหลักฐานให้",
+  "Requirements met": "ข้อกำหนดที่ผ่าน",
+  "Start a register": "สร้างทะเบียน"
 }

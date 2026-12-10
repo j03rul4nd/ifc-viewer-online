@@ -1566,5 +1566,13 @@
   "Tools": "ツール",
   "What changed between two revisions: elements, properties and quantities, with an Excel and PDF report.": "2 つのリビジョン間の変更：要素・プロパティ・数量。Excel と PDF のレポート付き。",
   "Models & files": "モデルとファイル",
-  "Quality & delivery": "品質と納品"
+  "Quality & delivery": "品質と納品",
+  "{{met}} of {{total}} met · {{notMet}} not met · {{open}} open": "{{total}} 件中 {{met}} 件達成 · 未達 {{notMet}} · 未完了 {{open}}",
+  "{{n}} overdue": "期限超過 {{n}}",
+  "{{n}} proposed to review": "要確認の提案 {{n}}",
+  "and {{n}} more": "ほか {{n}} 件",
+  "Delivery status": "納品状況",
+  "No requirement register in this browser yet. Bring in the tender or EIR (PDF, Excel or IDS) and every checked model fills in the evidence.": "このブラウザにはまだ要求事項台帳がありません。入札書類や EIR（PDF・Excel・IDS）を読み込むと、確認したモデルが証拠を記入します。",
+  "Requirements met": "達成した要求事項",
+  "Start a register": "台帳を作成"
 }

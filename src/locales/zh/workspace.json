@@ -1566,5 +1566,13 @@
   "Tools": "工具",
   "What changed between two revisions: elements, properties and quantities, with an Excel and PDF report.": "两个修订版之间的变化：构件、属性和数量，附 Excel 和 PDF 报告。",
   "Models & files": "模型与文件",
-  "Quality & delivery": "质量与交付"
+  "Quality & delivery": "质量与交付",
+  "{{met}} of {{total}} met · {{notMet}} not met · {{open}} open": "{{total}} 项中已满足 {{met}} · 未满足 {{notMet}} · 未完成 {{open}}",
+  "{{n}} overdue": "逾期 {{n}}",
+  "{{n}} proposed to review": "待审核提议 {{n}}",
+  "and {{n}} more": "另有 {{n}} 项",
+  "Delivery status": "交付状态",
+  "No requirement register in this browser yet. Bring in the tender or EIR (PDF, Excel or IDS) and every checked model fills in the evidence.": "此浏览器中还没有需求登记册。导入招标文件或 EIR（PDF、Excel 或 IDS），每个检查过的模型都会填入证据。",
+  "Requirements met": "已满足的需求",
+  "Start a register": "创建登记册"
 }

@@ -1566,5 +1566,13 @@
   "Tools": "Eines",
   "What changed between two revisions: elements, properties and quantities, with an Excel and PDF report.": "Què ha canviat entre dues revisions: elements, propietats i quantitats, amb informe en Excel i PDF.",
   "Models & files": "Models i fitxers",
-  "Quality & delivery": "Qualitat i lliuraments"
+  "Quality & delivery": "Qualitat i lliuraments",
+  "{{met}} of {{total}} met · {{notMet}} not met · {{open}} open": "{{met}} de {{total}} complerts · {{notMet}} no complerts · {{open}} oberts",
+  "{{n}} overdue": "{{n}} vençuts",
+  "{{n}} proposed to review": "{{n}} proposats per revisar",
+  "and {{n}} more": "i {{n}} més",
+  "Delivery status": "Estat dels lliuraments",
+  "No requirement register in this browser yet. Bring in the tender or EIR (PDF, Excel or IDS) and every checked model fills in the evidence.": "Encara no hi ha registre de requisits en aquest navegador. Porta el plec o EIR (PDF, Excel o IDS) i cada model comprovat omple l'evidència.",
+  "Requirements met": "Requisits complerts",
+  "Start a register": "Crea un registre"
 }
