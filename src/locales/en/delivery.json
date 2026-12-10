@@ -581,6 +581,12 @@
     "pdfNoText": "This PDF has no text layer (a scan?), so nothing could be read.",
     "pdfNone": "No obligations found in this PDF.",
     "pdfProposed_one": "{{count}} requirement proposed from {{pages}} pages: review and accept it.",
-    "pdfProposed_other": "{{count}} requirements proposed from {{pages}} pages: review and accept them."
+    "pdfProposed_other": "{{count}} requirements proposed from {{pages}} pages: review and accept them.",
+    "importSheet": "Import Excel/CSV",
+    "sheetHint": "A list of requirements from the client: the column headed Requirement (or Description) is read, plus clause, page, owner, due date and category if present.",
+    "sheetInvalid": "That file could not be read as Excel or CSV.",
+    "sheetNoColumn": "No column headed Requirement or Description was found.",
+    "sheetProposed_one": "{{count}} requirement proposed from the sheet: review and accept it.",
+    "sheetProposed_other": "{{count}} requirements proposed from the sheet: review and accept them."
   }
 }

@@ -12,7 +12,7 @@ import type { GateCheck, GateSeverity } from '../../lib/quality-gate/gate'
 import type { NamingRule } from '../../lib/requirements/iso-naming'
 import type { RequirementsPayload } from '../../lib/requirements/requirements-link'
 import {
-  acceptRecord, buildMatrixHtml, extractClauses, recordsFromClauses, buildMatrixXlsx, compileRegister, deriveStatus, recordsFromIds, type MatrixStrings, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
+  acceptRecord, buildMatrixHtml, extractClauses, parseDelimited, recordsFromClauses, recordsFromSheet, xlsxRows, buildMatrixXlsx, compileRegister, deriveStatus, recordsFromIds, type MatrixStrings, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
   registerTotals, setOverride, signOff,
   type MethodKind, type RequirementCategory, type RequirementRecord, type RequirementRegister, type RequirementStatus,
   type VerificationMethod,
@@ -127,6 +127,20 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
       setNotice(t('tender.pdfProposed', { count: cands.length, pages: pages.length }))
     } catch { setError(t('tender.pdfInvalid')) } finally { setReading(false) }
   }
+  const importSheet = async (f: File | undefined) => {
+    if (!reg || !f) return
+    if (f.size > 20_000_000) { setError(t('tender.sheetInvalid')); return }
+    setError(null); setNotice(null)
+    try {
+      const rows = /\.xlsx$/i.test(f.name) ? await xlsxRows(new Uint8Array(await f.arrayBuffer())) : parseDelimited(await f.text())
+      const doc = reg.sources.find((d) => d.name === f.name) ?? { id: `doc-${reg.sources.length + 1}-${Date.now().toString(36)}`, name: f.name.slice(0, 260) }
+      const withDoc = reg.sources.some((d) => d.id === doc.id) ? reg : { ...reg, sources: [...reg.sources, doc] }
+      const out = recordsFromSheet(withDoc, rows, doc.id)
+      if (!out) { setError(t('tender.sheetNoColumn')); return }
+      commit(out.register)
+      setNotice(t('tender.sheetProposed', { count: out.added }))
+    } catch { setError(t('tender.sheetInvalid')) }
+  }
   const strings = (): MatrixStrings => ({
     sheet: t('tender.matrix.sheet'), title: t('tender.matrix.title'), generated: t('tender.matrix.generated'),
     columns: {
@@ -186,6 +200,10 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
         <label className={`${btn} inline-flex items-center cursor-pointer ${reading ? 'opacity-50 pointer-events-none' : ''}`} title={t('tender.pdfHint')}>
           {reading ? t('tender.pdfReading') : t('tender.importPdf')}
           <input type="file" accept="application/pdf,.pdf" className="sr-only" data-testid="tender-import-pdf" disabled={reading} onChange={(e) => { void importPdf(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+        <label className={`${btn} inline-flex items-center cursor-pointer`} title={t('tender.sheetHint')}>
+          {t('tender.importSheet')}
+          <input type="file" accept=".xlsx,.csv,.tsv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" data-testid="tender-import-sheet" onChange={(e) => { void importSheet(e.target.files?.[0]); e.target.value = '' }} />
         </label>
         <label className={`${btn} inline-flex items-center cursor-pointer`}>
           {t('tender.importIds')}

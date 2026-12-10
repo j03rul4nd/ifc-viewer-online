@@ -581,6 +581,12 @@
     "pdfNoText": "此 PDF 没有文本层（扫描件？），无法读取内容。",
     "pdfNone": "此 PDF 中未找到义务条款。",
     "pdfProposed_one": "已从 {{pages}} 页中提议 {{count}} 条需求：请审核并接受。",
-    "pdfProposed_other": "已从 {{pages}} 页中提议 {{count}} 条需求：请审核并接受。"
+    "pdfProposed_other": "已从 {{pages}} 页中提议 {{count}} 条需求：请审核并接受。",
+    "importSheet": "导入 Excel/CSV",
+    "sheetHint": "客户的需求清单：读取标题为“需求”（或描述）的列，以及条款、页码、负责人、截止日期和类别（如有）。",
+    "sheetInvalid": "无法将该文件作为 Excel 或 CSV 读取。",
+    "sheetNoColumn": "未找到标题为“需求”或描述的列。",
+    "sheetProposed_one": "已从表格提议 {{count}} 条需求：请审核并接受。",
+    "sheetProposed_other": "已从表格提议 {{count}} 条需求：请审核并接受。"
   }
 }

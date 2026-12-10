@@ -581,6 +581,12 @@
     "pdfNoText": "Aquest PDF no té capa de text (un escaneig?), així que no s'ha pogut llegir res.",
     "pdfNone": "No s'han trobat obligacions en aquest PDF.",
     "pdfProposed_one": "{{count}} requisit proposat a partir de {{pages}} pàgines: revisa'l i accepta'l.",
-    "pdfProposed_other": "{{count}} requisits proposats a partir de {{pages}} pàgines: revisa'ls i accepta'ls."
+    "pdfProposed_other": "{{count}} requisits proposats a partir de {{pages}} pàgines: revisa'ls i accepta'ls.",
+    "importSheet": "Importa Excel/CSV",
+    "sheetHint": "Una llista de requisits del client: es llegeix la columna titulada Requisit (o Descripció), i clàusula, pàgina, responsable, data i categoria si hi són.",
+    "sheetInvalid": "Aquest fitxer no s'ha pogut llegir com a Excel o CSV.",
+    "sheetNoColumn": "No hi ha cap columna titulada Requisit o Descripció.",
+    "sheetProposed_one": "{{count}} requisit proposat des del full: revisa'l i accepta'l.",
+    "sheetProposed_other": "{{count}} requisits proposats des del full: revisa'ls i accepta'ls."
   }
 }
