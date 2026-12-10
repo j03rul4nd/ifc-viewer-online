@@ -2956,6 +2956,13 @@ export default function App() {
   )
   const handleFocusElements      = elementFocus.focusElements
   const handleFrameElement       = elementFocus.frameElement
+  // E-PROJECT P7: a cross-model finding's elements, isolated and framed in their own model.
+  const handleIsolateFindingElements = useCallback((ids: number[], modelId: string): void => {
+    const v = viewerApiRef.current
+    if (!v) return
+    v.isolateElements(ids.map((expressId) => ({ expressId, modelId })), true)
+    v.frameElements(ids, modelId)
+  }, [])
   /**
    * Reveal, and report when it could not do exactly what was asked.
    *
@@ -6045,7 +6052,7 @@ export default function App() {
                 {!clientMode && effectiveChrome.showValidation && (
                   <>
                     <IdsPanel viewerApiRef={viewerApiRef} onOpenLoader={() => setShowIdsModal(true)} />
-                    <ValidationPanel onJumpToElement={handleJumpToElement} onFrameElements={handleFocusElements} viewer={viewerRef.current} />
+                    <ValidationPanel onJumpToElement={handleJumpToElement} onFrameElements={handleFocusElements} onIsolateElements={handleIsolateFindingElements} viewer={viewerRef.current} />
                   </>
                 )}
               </div>

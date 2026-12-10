@@ -5,6 +5,11 @@
 import { useState } from 'react'
 import type { CrossFinding } from '../../lib/project/checks'
 import type { ModelRole } from '../../lib/project/types'
+import { modelRegistry } from '../../lib/model-registry'
+import { queryForFinding, resolveFindingElements } from '../../lib/project/probe'
+
+/** Isolate (and frame) elements of one model in 3D. Wired by the host (P7). */
+export type IsolateElements = (ids: number[], modelId: string) => void
 
 export type ProjectT = (key: string, opts?: Record<string, unknown>) => string
 
@@ -13,8 +18,42 @@ const SEV_RANK: Record<CrossFinding['severity'], number> = { E: 0, W: 1, I: 2 }
 
 export const disciplineLabel = (t: ProjectT, d: string) => t(`ui.discipline.${d}`, { defaultValue: d })
 
-export function FindingRow({ f, t, fileNameOf, onScopeModel }: {
-  f: CrossFinding; t: ProjectT; fileNameOf: (id: string) => string; onScopeModel: (id: string) => void
+type IsoState = { s: 'idle' } | { s: 'busy' } | { s: 'done'; ids: number[]; total: number } | { s: 'error'; reason: string }
+
+/** E-PROJECT P7: "Isolate in 3D" — worker probe resolves the finding's elements, then the viewer isolates them. */
+export function IsolateAction({ f, t, onIsolate }: { f: CrossFinding; t: ProjectT; onIsolate: IsolateElements }) {
+  const [st, setSt] = useState<IsoState>({ s: 'idle' })
+  if (!queryForFinding(f)) return null
+  const run = () => {
+    setSt({ s: 'busy' })
+    resolveFindingElements(f, (id) => modelRegistry.getBuffer(id)).then((r) => {
+      if (!r) return setSt({ s: 'idle' })
+      if (r.ids.length) onIsolate(r.ids, f.modelId)
+      setSt({ s: 'done', ids: r.ids, total: r.total })
+    }).catch((e: unknown) => setSt({ s: 'error', reason: e instanceof Error ? e.message : String(e) }))
+  }
+  return (
+    <>
+      <button type="button" data-testid="project-finding-isolate" disabled={st.s === 'busy'} onClick={run}
+        className="text-[var(--accent)] hover:underline disabled:opacity-50">
+        {st.s === 'busy' ? t('ui.isolating', { defaultValue: 'Finding elements…' }) : t('ui.isolate', { defaultValue: 'Isolate in 3D' })}
+      </button>
+      {st.s === 'done' && (
+        <span data-testid="project-finding-elements" title={st.ids.slice(0, 50).map((i) => `#${i}`).join(' ')}>
+          {st.total ? t('ui.elementsFound', { count: st.total, shown: st.ids.length, defaultValue: 'Elements: {{count}}' }) : t('ui.noElements', { defaultValue: 'No elements found' })}
+        </span>
+      )}
+      {st.s === 'error' && (
+        <span data-testid="project-finding-isolate-error">
+          {st.reason === 'blocked' ? t('ui.isolateBlocked', { defaultValue: 'Model too large for this device' }) : t('ui.isolateError', { defaultValue: 'Could not list the elements' })}
+        </span>
+      )}
+    </>
+  )
+}
+
+export function FindingRow({ f, t, fileNameOf, onScopeModel, onIsolate }: {
+  f: CrossFinding; t: ProjectT; fileNameOf: (id: string) => string; onScopeModel: (id: string) => void; onIsolate?: IsolateElements
 }) {
   return (
     <li data-testid="project-finding" data-check={f.id} className="flex items-start gap-2 py-1">
@@ -33,6 +72,7 @@ export function FindingRow({ f, t, fileNameOf, onScopeModel }: {
               {fileNameOf(f.modelId)}
             </button>
           ) : <span>{t('ui.projectLevel')}</span>}
+          {onIsolate && f.modelId && <IsolateAction f={f} t={t} onIsolate={onIsolate} />}
         </div>
       </div>
     </li>
@@ -65,7 +105,7 @@ function ModelLine({ m, t, isReference, label }: { m: ModelRole; t: ProjectT; is
   )
 }
 
-export default function DisciplineCard({ discipline, color, models, findings, referenceId, t, fileNameOf, onScopeModel }: {
+export default function DisciplineCard({ discipline, color, models, findings, referenceId, t, fileNameOf, onScopeModel, onIsolate }: {
   discipline: string
   color?: string
   models: ModelRole[]
@@ -74,6 +114,7 @@ export default function DisciplineCard({ discipline, color, models, findings, re
   t: ProjectT
   fileNameOf: (id: string) => string
   onScopeModel: (id: string) => void
+  onIsolate?: IsolateElements
 }) {
   const [open, setOpen] = useState(false)
   const worst = findings.reduce<CrossFinding['severity'] | null>((w, f) => (!w || SEV_RANK[f.severity] < SEV_RANK[w] ? f.severity : w), null)
@@ -100,7 +141,7 @@ export default function DisciplineCard({ discipline, color, models, findings, re
           )}
           {sorted.length > 0 && (
             <ul className="m-0 p-0 list-none mt-1">
-              {sorted.map((f, i) => <FindingRow key={`${f.id}-${f.modelId}-${i}`} f={f} t={t} fileNameOf={fileNameOf} onScopeModel={onScopeModel} />)}
+              {sorted.map((f, i) => <FindingRow key={`${f.id}-${f.modelId}-${i}`} f={f} t={t} fileNameOf={fileNameOf} onScopeModel={onScopeModel} onIsolate={onIsolate} />)}
             </ul>
           )}
         </div>
