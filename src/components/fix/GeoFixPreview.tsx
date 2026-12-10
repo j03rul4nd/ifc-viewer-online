@@ -98,7 +98,7 @@ export default function GeoFixPreview(props: ConfirmPreviewProps) {
       ))}
 
       {moves && (
-        <p role="note" className="rounded-[8px] border border-[var(--warn,#b80)] p-2" data-testid="geo-fix-moves">
+        <p role="note" className="rounded-[8px] border border-[var(--warn)] p-2" data-testid="geo-fix-moves">
           {t('movesWarning')}
         </p>
       )}

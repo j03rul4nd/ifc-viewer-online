@@ -13,6 +13,8 @@
 import { VALIDATION_PROFILES } from '../../types'
 import { sanitizeNamingRule, type NamingResult, type NamingRule } from './iso-naming'
 
+import { sanitizePortableGate, type PortableGate } from '../quality-gate/portable'
+
 export const REQUIREMENTS_LINK_VERSION = 1
 
 /** Mirror of the share/tour guards — beyond this, chat apps and mail clients mangle URLs. */
@@ -46,6 +48,8 @@ export interface RequirementsPayload {
    * the opener fetches the version that is current now.
    */
   pr?: ManagedRef
+  /** Quality gate the receiver will apply (QG shared policy). Not part of the package id. */
+  g?: PortableGate
 }
 
 export interface ManagedRef {
@@ -169,6 +173,8 @@ export function sanitizeRequirements(raw: unknown): RequirementsPayload | null {
   if (naming) out.n = naming
   const ref = sanitizeManagedRef(r.pr)
   if (ref) out.pr = ref
+  const gate = sanitizePortableGate(r.g)
+  if (gate) out.g = gate
   return hasRequirement(out) ? out : null
 }
 

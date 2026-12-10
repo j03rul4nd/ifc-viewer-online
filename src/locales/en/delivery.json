@@ -454,6 +454,12 @@
       },
       "missing": "No clash scan for this file yet. Turn the check on, then check the file again.",
       "scope": "In-file scan: duplicated elements, and structure against pipes, ducts and cables modelled in the same file. Clashes between separate models are in the viewer's clash panel."
+    },
+    "policyFile": {
+      "export": "Export policy",
+      "import": "Import policy",
+      "hint": "The policy also travels inside the package link and file.",
+      "invalid": "That file is not an exported gate policy."
     }
   }
 }

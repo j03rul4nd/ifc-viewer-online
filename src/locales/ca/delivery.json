@@ -454,6 +454,12 @@
       },
       "missing": "Aquest fitxer encara no té revisió de col·lisions. Activa la comprovació i torna a comprovar el fitxer.",
       "scope": "Revisió dins del fitxer: elements duplicats, i estructura contra canonades, conductes i cables modelats al mateix fitxer. Les col·lisions entre models diferents són al tauler de col·lisions del visor."
+    },
+    "policyFile": {
+      "export": "Exporta la política",
+      "import": "Importa una política",
+      "hint": "La política també viatja dins de l'enllaç i el fitxer del paquet.",
+      "invalid": "Aquest fitxer no és una política de porta exportada."
     }
   }
 }

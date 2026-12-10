@@ -99,5 +99,8 @@ export async function packageFromHash(hash: string): Promise<RequirementsPayload
 
 /** Short stable id of a package (for report cross-checks): sha-256 prefix of its canonical JSON. */
 export async function packageId(payload: RequirementsPayload): Promise<string> {
-  return (await sha256Hex(canonicalJson(payload))).slice(0, 16)
+  // The gate travels with the package but is not part of what is delivered:
+  // receiver and supplier share one id, so they share the policy too.
+  const { g: _gate, ...rest } = payload
+  return (await sha256Hex(canonicalJson(rest))).slice(0, 16)
 }

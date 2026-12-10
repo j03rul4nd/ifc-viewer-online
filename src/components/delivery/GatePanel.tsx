@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { evaluateGate, type GateCheck, type GateOutcome, type GatePolicy, type GateResult, type GateSeverity } from '../../lib/quality-gate/gate'
 import { loadClashEvidence, type ClashEvidence } from '../../lib/quality-gate/clash-scan'
+import { parsePolicyJson, policyToJson } from '../../lib/quality-gate/portable'
 import { loadBrand, loadPolicy, loadWaivers, saveBrand, savePolicy, setWaiver } from '../../lib/quality-gate/policy-store'
 import { buildGateReportHtml, gateBcfTopics, type GateBrand, type GateReportStrings } from '../../lib/quality-gate/report'
 import { downloadBcfBlob } from '../../lib/bcf'
@@ -110,6 +111,22 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
 
   const update = (id: string, patch: Partial<GateCheck>) => {
     setPolicy(savePolicy(pkgId, { ...policy, checks: policy.checks.map((c) => (c.id === id ? ({ ...c, ...patch } as GateCheck) : c)) }))
+  }
+
+  const [importError, setImportError] = useState(false)
+  const exportPolicy = () => {
+    const blob = new Blob([policyToJson(policy)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${(policy.name || 'gate').replace(/[^\w.-]+/g, '-').toLowerCase()}.gate.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+  const importPolicy = async (f: File | undefined) => {
+    if (!f) return
+    const g = f.size < 200_000 ? parsePolicyJson(await f.text()) : null
+    setImportError(!g)
+    if (g) setPolicy(savePolicy(pkgId, { ...policy, name: g.nm ?? policy.name, checks: g.c }))
   }
 
   const hasClash = policy.checks.some((c) => c.kind === 'clash_max')
@@ -226,6 +243,17 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
           )
         })}
       </ul>
+      {editing && (
+        <div className="flex flex-wrap items-center gap-2 text-[12px]" data-testid="gate-policy-file">
+          <button type="button" className={btn} onClick={exportPolicy}>{t('gate.policyFile.export')}</button>
+          <label className={`${btn} inline-flex items-center cursor-pointer`}>
+            {t('gate.policyFile.import')}
+            <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void importPolicy(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+          <span className="text-[11px] text-[var(--text-faint)]">{t('gate.policyFile.hint')}</span>
+          {importError && <span role="alert" className="text-[var(--danger)]">{t('gate.policyFile.invalid')}</span>}
+        </div>
+      )}
       {editing && (
         <label className="flex items-center gap-2 text-[12px] text-[var(--text-dim)]">
           <input type="checkbox" checked={hasClash} onChange={toggleClash} data-testid="gate-clash-toggle" />

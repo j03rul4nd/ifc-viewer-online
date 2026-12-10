@@ -7,6 +7,7 @@
 import { defaultPolicy, validatePolicy, GATE_POLICY_KIND, type GatePolicy, type GateWaiver } from './gate'
 import { canonicalJson } from '../certify/canonical'
 import { isSafeLogo, type GateBrand } from './report'
+import { gateToPortable, policyFromPortable, type PortableGate } from './portable'
 
 export interface KvStore { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
@@ -82,4 +83,24 @@ export function saveBrand(b: GateBrand, s?: KvStore): GateBrand {
     else kv?.removeItem(BRAND_KEY)
   } catch { /* private mode or quota */ }
   return clean
+}
+
+/** Whether this package has a policy of its own (edited here or seeded from a package). */
+export function hasStoredPolicy(pkg: string, s?: KvStore): boolean {
+  try { return !!store(s)?.getItem(policyKey(pkg)) } catch { return false }
+}
+
+/** Seeds the package's policy from one that travelled with it, unless one is already kept here. */
+export function seedPolicy(pkg: string, g: PortableGate, s?: KvStore): boolean {
+  if (hasStoredPolicy(pkg, s)) return false
+  const p = policyFromPortable(pkg, g)
+  if (!p) return false
+  try { store(s)?.setItem(policyKey(pkg), JSON.stringify(p)) } catch { return false }
+  return true
+}
+
+/** The package with its gate attached, when this browser keeps a policy for it. */
+export function attachGate<T extends { g?: PortableGate }>(payload: T, pkg: string, s?: KvStore): T {
+  if (!hasStoredPolicy(pkg, s)) return payload
+  return { ...payload, g: gateToPortable(loadPolicy(pkg, s)) }
 }
