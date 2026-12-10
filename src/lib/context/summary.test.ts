@@ -123,7 +123,7 @@ describe('ContextSummaryV2 caps', () => {
       placement: { siteOriginM: [1, 2, 3], trueNorthDeg: 12.3456789 },
       georef: { epsg: 25831, eastings: 431000.123456, northings: 4582000.9, level: 'LoGeoRef50' },
       structuralSignals: { loadBearingTrue: 1, loadBearingFalse: 2, analyticalModel: false, rebar: 0, steelProfiles: 4 },
-      dupKeys: Array.from({ length: 2000 }, (_, i) => dupKey('IFCCOLUMN', [i, 0, 0])),
+      dupKeys: Array.from({ length: 2000 }, (_, i) => dupKey('IFCCOLUMN', `guid-${i}`)),
     })
     expect(s.v).toBe(2)
     expect(summaryBytes(s)).toBeLessThanOrEqual(SUMMARY_V2_CAPS.maxBytesV2)
@@ -137,10 +137,10 @@ describe('ContextSummaryV2 caps', () => {
     expect(s.modelKey.fileName.length).toBeLessThanOrEqual(SUMMARY_CAPS.headerStr)
   })
 
-  it('dupKey is deterministic, family-aware and tolerant to 0.05 m rounding', () => {
-    expect(dupKey('IFCWALLSTANDARDCASE', [1, 2, 3]).k).toBe(dupKey('IFCWALL', [1.01, 2, 3]).k)
-    expect(dupKey('IFCWALL', [1, 2, 3]).k).not.toBe(dupKey('IFCCOLUMN', [1, 2, 3]).k)
-    expect(dupKey('IFCCOLUMN', [1, 2, 3]).k).toMatch(/^[0-9a-f]{8}$/)
+  it('dupKey is the GlobalId identity, family-aware for the class', () => {
+    expect(dupKey('IFCWALLSTANDARDCASE', '2O2Fr$t4X7Zf8NOew3FLOH')).toEqual(dupKey('IFCWALL', '2O2Fr$t4X7Zf8NOew3FLOH'))
+    expect(dupKey('IFCWALL', '2O2Fr$t4X7Zf8NOew3FLOH').k).not.toBe(dupKey('IFCWALL', '2O2Fr$t4X7Zf8NOew3FLOI').k)
+    expect(dupKey('IFCCOLUMN', 'x').k).toMatch(/^[0-9a-f]{8}$/)
     expect(hash8('abc')).toBe(hash8('abc'))
   })
 

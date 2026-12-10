@@ -428,10 +428,12 @@ function collectV2Extras({ api, modelId, codes, counts, lines, unitScale, struct
     const lo = [Infinity, Infinity, Infinity]
     const hi = [-Infinity, -Infinity, -Infinity]
     for (const { id, cls } of picked) {
-      const o = originM(get(id))
-      if (!o) continue
-      for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], o[i]); hi[i] = Math.max(hi[i], o[i]) }
-      const key = dupKey(cls, o)
+      const line = get(id)
+      const o = originM(line)
+      if (o) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], o[i]); hi[i] = Math.max(hi[i], o[i]) }
+      const guid = str(line?.GlobalId)
+      if (!guid) continue
+      const key = dupKey(cls, guid)
       if (seen.has(key.k)) continue
       seen.add(key.k)
       x.dupKeys.push(key)

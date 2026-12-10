@@ -69,7 +69,7 @@ export interface ContextSummaryV2 extends Omit<ContextSummaryV1, 'v'> {
     level?: 'none' | 'LoGeoRef20' | 'LoGeoRef30' | 'LoGeoRef40' | 'LoGeoRef50'
   }
   structuralSignals: { loadBearingTrue: number; loadBearingFalse: number; analyticalModel: boolean; rebar: number; steelProfiles: number }
-  /** ≤ 400: k = 8-char hash of (class family, global placement origin rounded to 0.05 m); c = class. */
+  /** ≤ 400: k = 8-char hash of the element GlobalId (identity, not position); c = class. */
   dupKeys: { k: string; c: string }[]
 }
 

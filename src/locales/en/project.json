@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "title": "Cross-model checks",
+    "optional": "Optional project checks. They do not change the health score.",
+    "severity": { "E": "Error", "W": "Warning", "I": "Info" }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} storey(s) differ from the reference model, up to {{maxM}} m (e.g. {{storey}}).",
+    "consistentOffset": "All storeys sit {{maxM}} m from the reference. Likely a structural offset (top of slab vs finished floor)."
+  },
+  "x02": {
+    "georefMismatch": "Georeferencing differs from the reference model {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "Shared grid origin is {{deltaM}} m away from the reference.",
+    "farApart": "This model does not overlap the reference and is far away. Check the units or the shared coordinates."
+  },
+  "x04": {
+    "duplicates": "{{count}} element(s) with the same GlobalId also exist in {{other}}. Load both models to list them."
+  },
+  "x05": {
+    "structureInArchitecture": "Structural elements ({{classes}}, {{count}}) are authored in the architecture model while a structural model exists.",
+    "architectureAsStructure": "The architecture model holds structural elements ({{classes}}). It is acting as the structural reference.",
+    "flowInStructure": "Distribution elements ({{classes}}, {{count}}) are authored in the structural model."
+  },
+  "x06": {
+    "missingDiscipline": "No {{discipline}} model found. A {{projectType}} project usually has one."
+  },
+  "x07": {
+    "notSameProject": "These {{count}} models may not belong to the same project. Other cross-model checks are paused."
+  }
+}
