@@ -20,7 +20,7 @@
    ]
   },
   "B": {
-   "discipline": "architecture",
+   "discipline": "coordination",
    "verified": false,
    "sources": [
     "iso-19650-2-uk-na"
@@ -62,21 +62,21 @@
    ]
   },
   "W": {
-   "discipline": "mep",
+   "discipline": "coordination",
    "verified": false,
    "sources": [
     "iso-19650-2-uk-na"
    ]
   },
   "Y": {
-   "discipline": "mep",
+   "discipline": "coordination",
    "verified": false,
    "sources": [
     "iso-19650-2-uk-na"
    ]
   },
   "F": {
-   "discipline": "fire",
+   "discipline": "coordination",
    "verified": false,
    "sources": [
     "iso-19650-2-uk-na"
@@ -90,7 +90,7 @@
    ]
   },
   "T": {
-   "discipline": "civil-infra",
+   "discipline": "coordination",
    "verified": false,
    "sources": [
     "iso-19650-2-uk-na"
@@ -111,7 +111,7 @@
    ]
   },
   "Q": {
-   "discipline": "site-landscape",
+   "discipline": "coordination",
    "verified": false,
    "sources": [
     "iso-19650-2-uk-na"
@@ -144,14 +144,20 @@
    "sources": [
     "iso-19650-2-uk-na"
    ]
+  },
+  "D": {
+   "discipline": "civil-infra",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
   }
  },
  "disciplines": [
   {
    "id": "architecture",
    "roleCodes": [
-    "A",
-    "B"
+    "A"
    ],
    "ownedClasses": [
     "IfcSpace",
@@ -371,10 +377,7 @@
   },
   {
    "id": "mep",
-   "roleCodes": [
-    "W",
-    "Y"
-   ],
+   "roleCodes": [],
    "ownedClasses": [
     "IfcFlowSegment",
     "IfcFlowFitting",
@@ -405,9 +408,7 @@
   },
   {
    "id": "fire",
-   "roleCodes": [
-    "F"
-   ],
+   "roleCodes": [],
    "ownedClasses": [
     "IfcFireSuppressionTerminal",
     "IfcAlarm",
@@ -424,9 +425,7 @@
     "minShare": 0.3
    },
    "systemTypes": [
-    "FIREPROTECTION",
-    "SPRINKLER",
-    "FIREALARM"
+    "FIREPROTECTION"
    ],
    "psets": [
     "Pset_FireSuppressionTerminalTypeCommon"
@@ -441,8 +440,7 @@
    "id": "site-landscape",
    "roleCodes": [
     "L",
-    "G",
-    "Q"
+    "G"
    ],
    "ownedClasses": [
     "IfcGeographicElement",
@@ -472,7 +470,7 @@
    "id": "civil-infra",
    "roleCodes": [
     "C",
-    "T"
+    "D"
    ],
    "ownedClasses": [
     "IfcAlignment",
@@ -545,6 +543,12 @@
   {
    "id": "coordination",
    "roleCodes": [
+    "B",
+    "W",
+    "Y",
+    "F",
+    "T",
+    "Q",
     "Z",
     "K",
     "X"

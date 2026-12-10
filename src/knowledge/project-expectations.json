@@ -227,7 +227,7 @@
    {
     "discipline": "structure",
     "required": true,
-    "severity": "W",
+    "severity": "I",
     "verified": true,
     "sources": [
      "ifc43-docs"
@@ -238,7 +238,7 @@
    {
     "discipline": "structure",
     "required": true,
-    "severity": "W",
+    "severity": "I",
     "verified": true,
     "sources": [
      "ifc43-docs"
@@ -258,7 +258,7 @@
    {
     "discipline": "structure",
     "required": true,
-    "severity": "W",
+    "severity": "I",
     "verified": true,
     "sources": [
      "ifc43-docs"
@@ -267,7 +267,7 @@
    {
     "discipline": "civil-infra",
     "required": true,
-    "severity": "W",
+    "severity": "I",
     "verified": true,
     "sources": [
      "ifc43-docs"
@@ -278,7 +278,7 @@
    {
     "discipline": "civil-infra",
     "required": true,
-    "severity": "W",
+    "severity": "I",
     "verified": true,
     "sources": [
      "ifc43-docs"
@@ -298,7 +298,7 @@
    {
     "discipline": "civil-infra",
     "required": true,
-    "severity": "W",
+    "severity": "I",
     "verified": true,
     "sources": [
      "ifc43-docs"
@@ -327,7 +327,7 @@
    {
     "discipline": "civil-infra",
     "required": true,
-    "severity": "W",
+    "severity": "I",
     "verified": true,
     "sources": [
      "ifc43-docs"

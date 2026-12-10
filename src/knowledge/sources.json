@@ -270,10 +270,10 @@
   },
   "iso-19650-2-uk-na": {
    "title": "BS EN ISO 19650-2:2018 UK National Annex (container naming, role codes)",
-   "url": "https://www.ukbimframework.org/standards-guidance/",
+   "url": "https://ukbimframework.org/wp-content/uploads/2020/02/ISO_19650_Guidance_Part_2_Processes_for_Project_Delivery_ThirdEdition.pdf",
    "publisher": "BSI / UK BIM Framework",
    "verified": false,
-   "note": "not fetched; role code table from T-460 research",
+   "note": "URL loads; role-code table (NA.3) not read from it, codes unverified",
    "date": "2026-12-10",
    "dateKind": "checked",
    "checkedAt": "2026-12-10"
