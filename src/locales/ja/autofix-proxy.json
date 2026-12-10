@@ -19,7 +19,13 @@
     "category": "Revitカテゴリ",
     "shape": "形状"
   },
-  "typed_other": "{{count}} 件のプロキシはタイプがあるため変更しません。",
+  "skip": {
+    "type-not-proxy_other": "タイプ {{type}} のプロキシ {{count}} 件は変更しません: プロキシタイプではありません。",
+    "type-outside_other": "タイプ {{type}} のプロキシ {{count}} 件は変更しません: このタイプはここで確認していない要素も定義しています。",
+    "type-no-class_other": "タイプ {{type}} のプロキシ {{count}} 件は変更しません: このクラスにはこの IFC スキーマのタイプクラスがありません。",
+    "type-mixed_other": "タイプ {{type}} のプロキシ {{count}} 件は変更しません: 同じタイプのプロキシに異なるクラスが指定されています。",
+    "type-partial_other": "タイプ {{type}} のプロキシ {{count}} 件は変更しません: 同じタイプの他のプロキシが選択されていません。"
+  },
   "unmatched_other": "{{count}} 件のプロキシは候補がありません。",
   "truncated": "この端末ではプロキシの一部のみ読み込みました。",
   "keeps": "各要素の GlobalId、包含関係、プロパティは保持されます。",

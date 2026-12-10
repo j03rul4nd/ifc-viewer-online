@@ -97,8 +97,9 @@ export function suggestProxies(f: StepFile): ProxySuggestion[] {
     const name = proxyName(e)
     const hit = suggestTarget(name)
     if (!hit) continue
-    const key = `${hit.target}|${name}`
-    const g = groups.get(key) ?? { name, target: hit.target, label: LABEL[hit.target], ids: [], confidence: hit.confidence, keyword: hit.keyword }
+    const stem = nameStem(name)
+    const key = `${hit.target}|${stem.key}`
+    const g = groups.get(key) ?? { name: stem.label, target: hit.target, label: LABEL[hit.target], ids: [], confidence: hit.confidence, keyword: hit.keyword }
     g.ids.push(e.id)
     groups.set(key, g)
   }
@@ -143,6 +144,59 @@ export function reclassifyProxies(f: StepFile, ids: number[], target: ProxyTarge
     n++
   }
   return n
+}
+
+// ── Type objects (typed proxies) ──────────────────────────────────────────────
+// A proxy typed by an IfcBuildingElementProxyType is reclassified together with
+// its type: the type object becomes the matching *Type class so the
+// IfcRelDefinesByType link stays schema-correct (IFC4 CorrectTypeAssigned).
+// The first 9 attributes (GlobalId … ElementType) are shared by every
+// IfcElementType subtype; what follows is the PredefinedType (and, for doors
+// and windows in IFC4, Operation/PartitioningType, ParameterTakesPrecedence,
+// UserDefined…). IFC2x3 has no IfcDoorType/IfcWindowType (IfcDoorStyle is not
+// an IfcElementType), no IfcStairType and no IfcRoofType: null there.
+
+export interface TypeClassSpec {
+  /** STEP entity name of the type class, e.g. "IFCWALLTYPE". */
+  typeClass: string
+  /** Tail after the 9 shared attributes; `predefined` fills the PredefinedType slot. */
+  tail: (predefined: 'NOTDEFINED' | 'USERDEFINED') => StepValue[]
+}
+
+const TYPE_CLASS: Record<ProxyTarget, string> = {
+  IFCWALL: 'IFCWALLTYPE', IFCSLAB: 'IFCSLABTYPE', IFCBEAM: 'IFCBEAMTYPE', IFCCOLUMN: 'IFCCOLUMNTYPE',
+  IFCMEMBER: 'IFCMEMBERTYPE', IFCPLATE: 'IFCPLATETYPE', IFCCOVERING: 'IFCCOVERINGTYPE',
+  IFCRAILING: 'IFCRAILINGTYPE', IFCSTAIR: 'IFCSTAIRTYPE', IFCROOF: 'IFCROOFTYPE', IFCDOOR: 'IFCDOORTYPE',
+  IFCWINDOW: 'IFCWINDOWTYPE', IFCFURNISHINGELEMENT: 'IFCFURNISHINGELEMENTTYPE',
+}
+
+export function typeSpecFor(target: ProxyTarget, schema: StepFile['schema'] | 'UNKNOWN'): TypeClassSpec | null {
+  const ifc4 = schema === 'IFC4' || schema === 'IFC4X3'
+  if (!ifc4 && schema !== 'IFC2X3') return null
+  const typeClass = TYPE_CLASS[target]
+  const en = (v: string): StepValue => ({ k: 'enum', v })
+  switch (target) {
+    case 'IFCDOOR': case 'IFCWINDOW':
+      return ifc4 ? { typeClass, tail: (p) => [en(p), en('NOTDEFINED'), N, N] } : null
+    case 'IFCSTAIR': case 'IFCROOF':
+      return ifc4 ? { typeClass, tail: (p) => [en(p)] } : null
+    case 'IFCFURNISHINGELEMENT':
+      return { typeClass, tail: () => [] }
+    default:
+      return { typeClass, tail: (p) => [en(p)] }
+  }
+}
+
+// ── Name stems ────────────────────────────────────────────────────────────────
+// "Wall-01", "Wall 2" and "wall_3" are one group: drop a Revit ":id" suffix,
+// then one trailing run of separators + digits, then trailing separators.
+
+export function nameStem(name: string): { key: string; label: string } {
+  let label = name.trim().replace(/:\d+$/, '').trim()
+  const stripped = label.replace(/[\s_\-.#:()]*\d+$/u, '').replace(/[\s_\-.#:(]+$/u, '').trim()
+  if (stripped) label = stripped
+  const key = label.toLowerCase().normalize('NFC').replace(/[\s_\-]+/gu, ' ').trim()
+  return { key, label }
 }
 
 export { LABEL as PROXY_TARGET_LABEL }

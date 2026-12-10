@@ -19,8 +19,18 @@
     "category": "Revit category",
     "shape": "Shape"
   },
-  "typed_one": "{{count}} proxy has a type and is left as is.",
-  "typed_other": "{{count}} proxies have a type and are left as is.",
+  "skip": {
+    "type-not-proxy_one": "{{count}} proxy of type {{type}} is left as is: the type is not a proxy type.",
+    "type-not-proxy_other": "{{count}} proxies of type {{type}} are left as is: the type is not a proxy type.",
+    "type-outside_one": "{{count}} proxy of type {{type}} is left as is: the type also defines elements not checked here.",
+    "type-outside_other": "{{count}} proxies of type {{type}} are left as is: the type also defines elements not checked here.",
+    "type-no-class_one": "{{count}} proxy of type {{type}} is left as is: this class has no type class in this IFC schema.",
+    "type-no-class_other": "{{count}} proxies of type {{type}} are left as is: this class has no type class in this IFC schema.",
+    "type-mixed_one": "{{count}} proxy of type {{type}} is left as is: proxies of that type were given different classes.",
+    "type-mixed_other": "{{count}} proxies of type {{type}} are left as is: proxies of that type were given different classes.",
+    "type-partial_one": "{{count}} proxy of type {{type}} is left as is: other proxies of that type are not selected.",
+    "type-partial_other": "{{count}} proxies of type {{type}} are left as is: other proxies of that type are not selected."
+  },
   "unmatched_one": "{{count}} proxy has no suggestion.",
   "unmatched_other": "{{count}} proxies have no suggestion.",
   "truncated": "Only part of the proxies was read on this device.",

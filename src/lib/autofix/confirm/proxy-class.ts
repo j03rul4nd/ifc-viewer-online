@@ -6,7 +6,13 @@
 //  3. the shape of its bounding box → low, never preselected.
 // Proxies are grouped by (label, suggested class); the user confirms per group
 // and every confirmed proxy becomes one RECLASSIFY (same expressID, so the
-// GlobalId and every relationship survive). Typed proxies are never offered.
+// GlobalId and every relationship survive). Groups are keyed by the name stem
+// ("Wall-01", "Wall 2", "wall_3" -> "Wall").
+// Typed proxies (IfcRelDefinesByType -> IfcBuildingElementProxyType) are
+// reclassified together with their type, which becomes the matching *Type
+// class. All-or-nothing per type: if the proxies of one type are not all
+// confirmed to the same class, none of them is changed, and the preview says
+// why (ProxySkip).
 // The tail written after the 8 shared attributes comes from tailFor (proxy.ts):
 // PredefinedType NOTDEFINED where the target class has one in that schema
 // (IFC2x3 doors/windows have none; IFC2x3 walls/beams/columns neither), which
@@ -14,8 +20,8 @@
 
 import type { ConfirmFixer } from '../types'
 import type { EditDiff } from '../../../types'
-import { suggestTarget, tailFor, PROXY_TARGET_LABEL, type ProxyTarget } from '../proxy'
-import type { ProxyProbeItem, ProxyProbeResult } from '../../../workers/probes/proxy'
+import { nameStem, suggestTarget, tailFor, typeSpecFor, PROXY_TARGET_LABEL, type ProxyTarget } from '../proxy'
+import type { ProxyProbeItem, ProxyProbeResult, ProxyTypeInfo } from '../../../workers/probes/proxy'
 
 export const PROXY_RULE = 'RULE_PROXY_OVERUSE'
 
@@ -93,9 +99,28 @@ export interface ProxyGroup extends ProxyClassSuggestion {
   samples: string[]
 }
 
+/**
+ * Why a proxy is left as it is:
+ *  - type-not-proxy: its type is not an IfcBuildingElementProxyType;
+ *  - type-outside: its type also defines objects this check did not read;
+ *  - type-no-class: the chosen class has no type class in this schema (IFC2x3 doors, windows, stairs, roofs);
+ *  - type-mixed: proxies of the same type were confirmed to different classes;
+ *  - type-partial: other proxies of the same type were not confirmed.
+ */
+export type ProxySkipReason = 'type-not-proxy' | 'type-outside' | 'type-no-class' | 'type-mixed' | 'type-partial'
+
+export interface ProxySkip {
+  reason: ProxySkipReason
+  /** Type name (or #id), for the message. */
+  typeName: string
+  ids: number[]
+}
+
 export interface ProxyGrouping {
   groups: ProxyGroup[]
-  /** Proxies with a type: never reclassified. */
+  /** Typed proxies that can never be reclassified here (static reasons). */
+  skipped: ProxySkip[]
+  /** Proxies with a type (all of them, offered or not). */
   typed: number
   /** Proxies nothing explains. */
   unmatched: number
@@ -103,24 +128,46 @@ export interface ProxyGrouping {
 
 const RANK: Record<ProxyConfidence, number> = { high: 0, medium: 1, low: 2 }
 
+const typeName = (t: ProxyTypeInfo | undefined, id: number): string => t?.name || `#${id}`
+
+function addSkip(out: ProxySkip[], reason: ProxySkipReason, name: string, id: number): void {
+  const s = out.find((x) => x.reason === reason && x.typeName === name)
+  if (s) s.ids.push(id); else out.push({ reason, typeName: name, ids: [id] })
+}
+
+/** Static reason a typed proxy cannot be offered, or null when it can. */
+function staticSkip(p: ProxyProbeItem, probe: ProxyProbeResult, read: ReadonlySet<number>): ProxySkipReason | null {
+  if (!p.typed) return null
+  const t = probe.types?.find((x) => x.id === p.typeId)
+  if (!t || !t.proxyType) return 'type-not-proxy'
+  return t.related.every((id) => read.has(id)) ? null : 'type-outside'
+}
+
 export function groupProxies(probe: ProxyProbeResult): ProxyGrouping {
   const groups = new Map<string, ProxyGroup>()
+  const skipped: ProxySkip[] = []
+  const read = new Set(probe.proxies.map((x) => x.id))
   let typed = 0, unmatched = 0
   for (const p of probe.proxies) {
-    if (p.typed) { typed++; continue }
+    if (p.typed) typed++
     const s = suggestProxyClass(p)
     if (!s) { unmatched++; continue }
-    const label = groupLabel(p) || p.category || '—'
-    const key = `${label}|${s.target}`
+    const why = staticSkip(p, probe, read)
+    if (why) {
+      addSkip(skipped, why, typeName(probe.types?.find((x) => x.id === p.typeId), p.typeId ?? 0), p.id)
+      continue
+    }
+    const stem = nameStem(groupLabel(p) || p.category || '—')
+    const key = `${stem.key}|${s.target}`
     let g = groups.get(key)
-    if (!g) { g = { key, label, ids: [], samples: [], ...s }; groups.set(key, g) }
+    if (!g) { g = { key, label: stem.label, ids: [], samples: [], ...s }; groups.set(key, g) }
     // One group mixes sources only if labels collide; keep the weakest confidence.
     if (RANK[s.confidence] > RANK[g.confidence]) { g.confidence = s.confidence; g.source = s.source }
     g.ids.push(p.id)
     if (p.name && g.samples.length < 3 && !g.samples.includes(p.name)) g.samples.push(p.name)
   }
   const list = [...groups.values()].sort((a, b) => RANK[a.confidence] - RANK[b.confidence] || b.ids.length - a.ids.length)
-  return { groups: list, typed, unmatched }
+  return { groups: list, skipped, typed, unmatched }
 }
 
 export interface ProxySelection {
@@ -133,22 +180,57 @@ export function defaultProxySelection(grouping: ProxyGrouping): ProxySelection {
   return { groups: grouping.groups.filter((g) => g.confidence === 'high').map((g) => ({ key: g.key, target: g.target })) }
 }
 
-export function planProxyFixes(probe: ProxyProbeResult, selection: ProxySelection): EditDiff[] {
-  const { groups } = groupProxies(probe)
-  const byKey = new Map(groups.map((g) => [g.key, g]))
-  const diffs: EditDiff[] = []
-  const seen = new Set<number>()
+export interface ProxyPlan {
+  diffs: EditDiff[]
+  /** Static skips plus those the selection causes (mixed/partial types, no type class). */
+  skipped: ProxySkip[]
+}
+
+export function resolveProxyPlan(probe: ProxyProbeResult, selection: ProxySelection): ProxyPlan {
+  const grouping = groupProxies(probe)
+  const skipped: ProxySkip[] = grouping.skipped.map((s) => ({ ...s, ids: [...s.ids] }))
+  const byKey = new Map(grouping.groups.map((g) => [g.key, g]))
+  const byId = new Map(probe.proxies.map((p) => [p.id, p]))
+  const chosen = new Map<number, ProxyTarget>()
   for (const sel of selection.groups) {
     const g = byKey.get(sel.key)
     if (!g || !PROXY_TARGETS.includes(sel.target)) continue
     if (probe.schema === 'UNKNOWN' || !tailFor(sel.target, probe.schema)) continue
-    for (const id of g.ids) {
-      if (seen.has(id)) continue
-      seen.add(id)
-      diffs.push({ type: 'RECLASSIFY', expressId: id, fromClass: 'IFCBUILDINGELEMENTPROXY', toClass: sel.target })
-    }
+    for (const id of g.ids) if (!chosen.has(id)) chosen.set(id, sel.target)
   }
-  return diffs
+  // Typed proxies: every proxy of the type, one class, and a type class for it.
+  const blocked = new Set<number>()
+  const typeIds = new Set<number>()
+  for (const id of chosen.keys()) {
+    const t = byId.get(id)?.typeId
+    if (t !== undefined) typeIds.add(t)
+  }
+  for (const typeId of typeIds) {
+    const t = probe.types?.find((x) => x.id === typeId)
+    const members = t?.related ?? []
+    const picked = members.filter((id) => chosen.has(id))
+    const classes = new Set(picked.map((id) => chosen.get(id)!))
+    let reason: ProxySkipReason | null = null
+    if (classes.size > 1) reason = 'type-mixed'
+    else if (picked.length < members.length) reason = 'type-partial'
+    else if (!typeSpecFor([...classes][0], probe.schema)) reason = 'type-no-class'
+    if (!reason) continue
+    for (const id of picked) { blocked.add(id); addSkip(skipped, reason, typeName(t, typeId), id) }
+  }
+  const diffs: EditDiff[] = []
+  for (const [id, target] of chosen) {
+    if (blocked.has(id)) continue
+    const typeId = byId.get(id)?.typeId
+    diffs.push({
+      type: 'RECLASSIFY', expressId: id, fromClass: 'IFCBUILDINGELEMENTPROXY', toClass: target,
+      ...(typeId !== undefined ? { typeId } : {}),
+    })
+  }
+  return { diffs, skipped }
+}
+
+export function planProxyFixes(probe: ProxyProbeResult, selection: ProxySelection): EditDiff[] {
+  return resolveProxyPlan(probe, selection).diffs
 }
 
 export const proxyFixer: ConfirmFixer<ProxyProbeResult, ProxySelection> = {

@@ -1598,9 +1598,11 @@ export type EditDiff =
   /**
    * Proxy → class (F4, D-444). The raw line is rewritten in place with the same
    * expressID, so every inverse relationship (containment, openings, psets,
-   * materials) stays valid. Refused when the proxy has an IfcRelDefinesByType.
+   * materials) stays valid. A typed proxy is refused unless `typeId` names its
+   * IfcBuildingElementProxyType, which is then rewritten to the matching *Type
+   * class (the IfcRelDefinesByType link is kept).
    */
-  | { type: 'RECLASSIFY'; expressId: number; fromClass: 'IFCBUILDINGELEMENTPROXY'; toClass: ProxyTarget }
+  | { type: 'RECLASSIFY'; expressId: number; fromClass: 'IFCBUILDINGELEMENTPROXY'; toClass: ProxyTarget; typeId?: number }
   /**
    * Point an IfcAxis2Placement3D at a NEW IfcCartesianPoint (the old point may
    * be shared, so it is never mutated). Coordinates in project length units.

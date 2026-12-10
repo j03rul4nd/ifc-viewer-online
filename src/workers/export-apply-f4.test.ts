@@ -95,6 +95,48 @@ describe('RECLASSIFY', () => {
     reopen(text, (id) => expect(idsOf(id, IFCBUILDINGELEMENTPROXY)).toEqual([10]))
   })
 
+  it('with typeId: rewrites the proxy type to IfcWallType and keeps the IfcRelDefinesByType', () => {
+    const src = proxyModel('IFC4', ',.NOTDEFINED.', [
+      "#30=IFCBUILDINGELEMENTPROXYTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'T',$,$,$,$,$,$,.NOTDEFINED.);",
+      "#31=IFCRELDEFINESBYTYPE('6aaaaaaaaaaaaaaaaaaaaa',#5,$,$,(#10),#30);",
+    ])
+    const { text, skipped } = exportWith(src, [{ ...reclassify('IFCWALL'), typeId: 30 } as EditDiff])
+    expect(skipped).toBe(0)
+    expect(text).toContain("#30=IFCWALLTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'T',$,$,$,$,$,$,.NOTDEFINED.);")
+    reopen(text, (id) => {
+      expect(idsOf(id, IFCWALL)).toEqual([10])
+      expect(raw(id, 31)[4]).toEqual([{ type: 5, value: 10 }])
+      expect(raw(id, 31)[5]).toEqual({ type: 5, value: 30 })
+    })
+  })
+
+  it('with typeId: refuses a wrong typeId, and a type that also defines a non-proxy', () => {
+    const extra = [
+      "#30=IFCBUILDINGELEMENTPROXYTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'T',$,$,$,$,$,$,.NOTDEFINED.);",
+      "#31=IFCRELDEFINESBYTYPE('6aaaaaaaaaaaaaaaaaaaaa',#5,$,$,(#10),#30);",
+    ]
+    expect(exportWith(proxyModel('IFC4', ',.NOTDEFINED.', extra), [{ ...reclassify('IFCWALL'), typeId: 99 } as EditDiff]).skipped).toBe(1)
+    const shared = proxyModel('IFC4', ',.NOTDEFINED.', [extra[0], "#31=IFCRELDEFINESBYTYPE('6aaaaaaaaaaaaaaaaaaaaa',#5,$,$,(#10,#9),#30);"])
+    const r = exportWith(shared, [{ ...reclassify('IFCWALL'), typeId: 30 } as EditDiff])
+    expect(r.skipped).toBe(1)
+    expect(r.errors[0]).toMatch(/neither a proxy/)
+    reopen(r.text, (id) => expect(idsOf(id, IFCBUILDINGELEMENTPROXY)).toEqual([10]))
+  })
+
+  it('with typeId: siblings sent to different classes — the second is refused', () => {
+    const src = proxyModel('IFC4', ',.NOTDEFINED.', [
+      "#11=IFCBUILDINGELEMENTPROXY('1bbbbbbbbbbbbbbbbbbbbb',#5,'X',$,$,$,$,$,.NOTDEFINED.);",
+      "#30=IFCBUILDINGELEMENTPROXYTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'T',$,$,$,$,$,$,.NOTDEFINED.);",
+      "#31=IFCRELDEFINESBYTYPE('6aaaaaaaaaaaaaaaaaaaaa',#5,$,$,(#10,#11),#30);",
+    ])
+    const r = exportWith(src, [
+      { ...reclassify('IFCWALL'), typeId: 30 } as EditDiff,
+      { ...reclassify('IFCDOOR'), expressId: 11, typeId: 30 } as EditDiff,
+    ])
+    expect(r.skipped).toBe(1)
+    expect(r.errors[0]).toMatch(/type #30/)
+  })
+
   it('refuses a line that is not a proxy', () => {
     const src = proxyModel('IFC4', ',.NOTDEFINED.')
     expect(exportWith(src, [{ ...reclassify('IFCWALL'), expressId: 9 } as EditDiff]).skipped).toBe(1)

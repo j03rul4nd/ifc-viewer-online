@@ -33,11 +33,13 @@ import {
   IFCRELCONTAINEDINSPATIALSTRUCTURE, IFCRELDEFINESBYPROPERTIES, type IfcAPI,
   IFCWALL, IFCSLAB, IFCBEAM, IFCCOLUMN, IFCMEMBER, IFCPLATE, IFCCOVERING, IFCRAILING, IFCSTAIR,
   IFCROOF, IFCDOOR, IFCWINDOW, IFCFURNISHINGELEMENT, IFCBUILDINGELEMENTPROXY, IFCRELDEFINESBYTYPE,
+  IFCBUILDINGELEMENTPROXYTYPE, IFCWALLTYPE, IFCSLABTYPE, IFCBEAMTYPE, IFCCOLUMNTYPE, IFCMEMBERTYPE, IFCPLATETYPE,
+  IFCCOVERINGTYPE, IFCRAILINGTYPE, IFCSTAIRTYPE, IFCROOFTYPE, IFCDOORTYPE, IFCWINDOWTYPE, IFCFURNISHINGELEMENTTYPE,
   IFCAXIS2PLACEMENT3D, IFCCARTESIANPOINT, IFCMAPCONVERSION, IFCPROJECTEDCRS, IFCSITE,
   IFCGEOMETRICREPRESENTATIONCONTEXT, IFCUNITASSIGNMENT, IFCSIUNIT, IFCELEMENTQUANTITY,
   IFCQUANTITYLENGTH, IFCQUANTITYAREA, IFCQUANTITYVOLUME, IFCQUANTITYWEIGHT,
 } from 'web-ifc'
-import { tailFor, type ProxyTarget } from '../lib/autofix/proxy'
+import { tailFor, typeSpecFor, type ProxyTarget } from '../lib/autofix/proxy'
 import { degreesToCompoundAngle } from '../lib/geo/geo-math'
 import type { EditDiff } from '../types'
 
@@ -279,6 +281,13 @@ const CLASS_CODE: Record<ProxyTarget, number> = {
   IFCRAILING, IFCSTAIR, IFCROOF, IFCDOOR, IFCWINDOW, IFCFURNISHINGELEMENT,
 }
 
+const TYPE_CODE: Record<ProxyTarget, number> = {
+  IFCWALL: IFCWALLTYPE, IFCSLAB: IFCSLABTYPE, IFCBEAM: IFCBEAMTYPE, IFCCOLUMN: IFCCOLUMNTYPE,
+  IFCMEMBER: IFCMEMBERTYPE, IFCPLATE: IFCPLATETYPE, IFCCOVERING: IFCCOVERINGTYPE, IFCRAILING: IFCRAILINGTYPE,
+  IFCSTAIR: IFCSTAIRTYPE, IFCROOF: IFCROOFTYPE, IFCDOOR: IFCDOORTYPE, IFCWINDOW: IFCWINDOWTYPE,
+  IFCFURNISHINGELEMENT: IFCFURNISHINGELEMENTTYPE,
+}
+
 function schemaOf(api: IfcAPI, modelId: number): 'IFC2X3' | 'IFC4' | 'IFC4X3' | 'UNKNOWN' {
   const s = (api.GetModelSchema(modelId) ?? '').toUpperCase()
   return s.startsWith('IFC2X3') ? 'IFC2X3' : s.startsWith('IFC4X3') ? 'IFC4X3' : s.startsWith('IFC4') ? 'IFC4' : 'UNKNOWN'
@@ -330,19 +339,75 @@ function idsOfType(api: IfcAPI, modelId: number, type: number): number[] {
   return out
 }
 
+// GetRawLineData keeps returning the OLD class of a line rewritten with
+// WriteRawLineData in the same open model, so the classes this export has
+// rewritten are tracked here (per `written` store, i.e. per export).
+const rewrittenClass = new WeakMap<WrittenLines, Map<number, number>>()
+
+function classOf(api: IfcAPI, modelId: number, id: number, written?: WrittenLines): number | undefined {
+  return (written && rewrittenClass.get(written)?.get(id)) ?? api.GetRawLineData(modelId, id)?.type
+}
+
+function noteClass(written: WrittenLines | undefined, id: number, type: number): void {
+  if (!written) return
+  const m = rewrittenClass.get(written) ?? new Map<number, number>()
+  m.set(id, type)
+  rewrittenClass.set(written, m)
+}
+
 function applyReclassify(api: IfcAPI, modelId: number, diff: Diff<'RECLASSIFY'>, written?: WrittenLines): void {
   const raw = api.GetRawLineData(modelId, diff.expressId)
-  if (!raw || raw.type !== IFCBUILDINGELEMENTPROXY) throw new Error(`#${diff.expressId} is not an IfcBuildingElementProxy`)
-  const tail = tailFor(diff.toClass, schemaOf(api, modelId))
+  if (!raw || classOf(api, modelId, diff.expressId, written) !== IFCBUILDINGELEMENTPROXY) throw new Error(`#${diff.expressId} is not an IfcBuildingElementProxy`)
+  const schema = schemaOf(api, modelId)
+  const tail = tailFor(diff.toClass, schema)
   if (!tail) throw new Error(`cannot reclassify to ${diff.toClass} in this schema`)
-  // A typed proxy would contradict its IfcBuildingElementProxyType.
+  // Types of this proxy, and everything each of them defines.
+  const typesOf = new Set<number>()
+  const relatedOfType = new Map<number, number[]>()
   for (const relId of idsOfType(api, modelId, IFCRELDEFINESBYTYPE)) {
-    if (refsIn(rawArgs(api, modelId, relId)[4]).includes(diff.expressId)) {
+    const args = rawArgs(api, modelId, relId)
+    const typeId = refsIn(args[5])[0]
+    const related = refsIn(args[4])
+    if (typeId === undefined) continue
+    relatedOfType.set(typeId, [...(relatedOfType.get(typeId) ?? []), ...related])
+    if (related.includes(diff.expressId)) typesOf.add(typeId)
+  }
+  let typeWrite: { id: number; args: AnyLine[] } | null = null
+  if (typesOf.size > 0) {
+    if (diff.typeId === undefined) {
       throw new Error(`#${diff.expressId} has a type (IfcRelDefinesByType); reclassifying would contradict it`)
     }
+    if (typesOf.size > 1 || !typesOf.has(diff.typeId)) throw new Error(`#${diff.expressId} is not typed by #${diff.typeId} alone`)
+    const spec = typeSpecFor(diff.toClass, schema)
+    if (!spec) throw new Error(`no type class for ${diff.toClass} in this schema`)
+    const type = api.GetRawLineData(modelId, diff.typeId)
+    const targetCode = CLASS_CODE[diff.toClass]
+    // Every object the type defines must end up in the same class.
+    for (const id of relatedOfType.get(diff.typeId) ?? []) {
+      const t = classOf(api, modelId, id, written)
+      if (t !== IFCBUILDINGELEMENTPROXY && t !== targetCode) {
+        throw new Error(`type #${diff.typeId} also defines #${id}, which is neither a proxy nor ${diff.toClass}`)
+      }
+    }
+    const typeClass = classOf(api, modelId, diff.typeId, written)
+    if (type && typeClass === IFCBUILDINGELEMENTPROXYTYPE) {
+      const a = type.arguments as AnyLine[]
+      const elementType = a[8]?.value
+      const predefined = a[9]?.value === 'USERDEFINED' && typeof elementType === 'string' && elementType.trim() ? 'USERDEFINED' : 'NOTDEFINED'
+      const typeTail = spec.tail(predefined).map((v) => (v.k === 'enum' ? enumOf(v.v) : null))
+      typeWrite = { id: diff.typeId, args: [...encodeRawArgs(a.slice(0, 9)), ...typeTail] }
+    } else if (typeClass !== TYPE_CODE[diff.toClass]) {
+      // Not a proxy type, or already rewritten to another class by a sibling.
+      throw new Error(`type #${diff.typeId} is not an IfcBuildingElementProxyType of this class`)
+    }
+  }
+  if (typeWrite) {
+    writeRaw(api, modelId, typeWrite.id, TYPE_CODE[diff.toClass], typeWrite.args, written)
+    noteClass(written, typeWrite.id, TYPE_CODE[diff.toClass])
   }
   const tailRaw = tail.map((v) => (v.k === 'enum' ? enumOf(v.v) : null))
   writeRaw(api, modelId, diff.expressId, CLASS_CODE[diff.toClass], [...encodeRawArgs(raw.arguments.slice(0, 8)), ...tailRaw], written)
+  noteClass(written, diff.expressId, CLASS_CODE[diff.toClass])
 }
 
 function applyPlacementLocation(api: IfcAPI, modelId: number, diff: Diff<'SET_PLACEMENT_LOCATION'>, written?: WrittenLines): void {
@@ -615,6 +680,7 @@ export function lineIdsOf(diffs: readonly EditDiff[]): Set<number> {
   for (const d of diffs) {
     const id = targetLineOf(d)
     if (id !== undefined) ids.add(id)
+    if (d.type === 'RECLASSIFY' && d.typeId !== undefined) ids.add(d.typeId)
   }
   return ids
 }
@@ -753,6 +819,10 @@ export function applyDiffs(
   for (const diff of diffs) {
     try {
       const target = targetLineOf(diff)
+      const extra = diff.type === 'RECLASSIFY' ? diff.typeId : undefined
+      if (extra !== undefined && lossy?.has(extra)) {
+        throw new Error(`#${extra} holds text the IFC reader cannot read back; rewriting it would blank that text`)
+      }
       if (target !== undefined && lossy?.has(target)) {
         throw new Error(`#${target} holds text the IFC reader cannot read back; rewriting it would blank that text`)
       }
