@@ -10,6 +10,7 @@ import { IfcAPI } from 'web-ifc'
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }))
 
 import ProjectOverview from './ProjectOverview'
+import ProjectSheet from './ProjectSheet'
 import { collectContextSummary } from '../../lib/context/collect'
 import type { ContextSummaryV2 } from '../../lib/context/types'
 import { shiftStorey } from '../../lib/project/__fixtures__/mutations'
@@ -68,5 +69,29 @@ describe('ProjectOverview with a real X-01 finding', () => {
     expect(btn.textContent).toBe(`loaded-${x01!.modelId}.ifc`)
     await act(async () => { btn.click() })
     expect(onScope).toHaveBeenCalledWith(x01!.modelId)
+  }, 60_000)
+
+  it('mobile sheet: X-01 finding offers "Show this model\'s issues" and scopes the panel', async () => {
+    document.body.innerHTML = ''
+    const onScope = vi.fn()
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    await act(async () => { createRoot(host).render(<ProjectSheet onScopeModel={onScope} />) })
+    for (let i = 0; i < 100 && useProjectContextStore.getState().status !== 'ready'; i++) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    }
+    const x01 = useProjectContextStore.getState().findings.find((f) => f.id === 'X-01' && f.modelId)!
+    const q = (sel: string) => document.querySelector<HTMLElement>(sel)
+    const tick = async () => { for (let i = 0; i < 5; i++) await act(async () => { await new Promise((r) => setTimeout(r, 5)) }) }
+    await act(async () => { q('[data-testid="project-entry"]')!.click() }); await tick()
+    await act(async () => { q(`[data-testid="project-sheet-discipline-row"][data-discipline="${x01.discipline}"]`)!.click() })
+    expect(q('[data-testid="project-sheet-discipline"]')!.querySelector('[data-testid="project-model-name"]')!.textContent).toMatch(/^loaded-m-/)
+    const row = [...document.querySelectorAll<HTMLElement>('[data-testid="project-sheet-finding-row"]')].find((r) => r.dataset.check === 'X-01')!
+    await act(async () => { row.click() })
+    const show = q('[data-testid="project-sheet-show-model"]')!
+    expect(show.textContent).toBe('ui.showModel')
+    expect(q('[data-testid="project-finding-model"]')!.textContent).toBe(`loaded-${x01.modelId}.ifc`)
+    await act(async () => { show.click() })
+    expect(onScope).toHaveBeenCalledWith(x01.modelId)
   }, 60_000)
 })
