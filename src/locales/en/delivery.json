@@ -461,5 +461,94 @@
       "hint": "The policy also travels inside the package link and file.",
       "invalid": "That file is not an exported gate policy."
     }
+  },
+  "tender": {
+    "heading": "Requirement register",
+    "intro": "Write down what the tender or contract asks for, where it says so, and how it is verified. Verifiable requirements become the package below; the rest stay here with sign-offs.",
+    "defaultTitle": "Tender requirements",
+    "create": "Start a register",
+    "import": "Import register",
+    "export": "Export register",
+    "close": "Close register",
+    "closeConfirm": "Close this register? Export it first if you want to keep it.",
+    "title": "Register title",
+    "importInvalid": "That file is not a requirement register.",
+    "importDropped_one": "{{count}} requirement in the file was not valid and was left out.",
+    "importDropped_other": "{{count}} requirements in the file were not valid and were left out.",
+    "nothingToCompile": "No requirement here can be checked on a model yet: add one verified by IDS, file name or quality gate.",
+    "used_one": "{{count}} requirement is now part of the package.",
+    "used_other": "{{count}} requirements are now part of the package.",
+    "noNamingRule_one": "{{count}} file-name requirement needs a naming rule in the package.",
+    "noNamingRule_other": "{{count}} file-name requirements need a naming rule in the package.",
+    "sources": "Source documents",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "Add document",
+    "totals": "{{total}} requirements · {{met}} met · {{notMet}} not met · {{open}} open",
+    "excluded_one": "{{count}} waived or not applicable",
+    "excluded_other": "{{count}} waived or not applicable",
+    "untitled": "No text yet",
+    "add": "Add requirement",
+    "use": "Use in package",
+    "useHint": "Replaces the package's IDS, minimum score and quality gate with the register's.",
+    "namingHint": "Checked against the package's ISO 19650 naming rule.",
+    "manualHint": "Not checked on the model: a person signs it off.",
+    "by": "Your name",
+    "signMet": "Sign off as met",
+    "signNotMet": "Sign off as not met",
+    "reason": "Reason",
+    "waive": "Waive",
+    "na": "Not applicable",
+    "clearOverride": "Undo",
+    "delete": "Delete",
+    "f": {
+      "text": "Requirement",
+      "ref": "Clause",
+      "source": "Document",
+      "page": "Page",
+      "category": "Category",
+      "owner": "Owner",
+      "due": "Due",
+      "quote": "Quote from the document",
+      "method": "Verified by"
+    },
+    "method": {
+      "ids": "IDS rule",
+      "naming": "File name",
+      "gate": "Quality gate",
+      "manual": "Manual sign-off",
+      "document": "Document delivered"
+    },
+    "gate": {
+      "min_score": "Minimum Health Score",
+      "clash_max": "Maximum open clashes",
+      "rule_max": "Maximum failures of a rule"
+    },
+    "cat": {
+      "model_data": "Model data",
+      "naming": "Naming",
+      "quality": "Quality",
+      "coordination": "Coordination",
+      "delivery": "Delivery",
+      "document": "Document",
+      "other": "Other"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "met": "Met",
+      "not_met": "Not met",
+      "waived": "Waived",
+      "not_applicable": "Not applicable"
+    },
+    "ev": {
+      "pass": "passed",
+      "fail": "failed",
+      "unknown": "not measured"
+    },
+    "err": {
+      "reason_required": "Write the reason first.",
+      "by_required": "Write your name first.",
+      "not_allowed": "Not allowed for this requirement."
+    }
   }
 }

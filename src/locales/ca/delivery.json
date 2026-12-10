@@ -461,5 +461,94 @@
       "hint": "La política també viatja dins de l'enllaç i el fitxer del paquet.",
       "invalid": "Aquest fitxer no és una política de porta exportada."
     }
+  },
+  "tender": {
+    "heading": "Registre de requisits",
+    "intro": "Anota què demana el plec o el contracte, on ho diu i com es verifica. Els requisits verificables passen al paquet de sota; la resta es queden aquí amb la seva signatura.",
+    "defaultTitle": "Requisits del plec",
+    "create": "Començar un registre",
+    "import": "Importa un registre",
+    "export": "Exporta el registre",
+    "close": "Tanca el registre",
+    "closeConfirm": "Vols tancar aquest registre? Exporta'l abans si el vols conservar.",
+    "title": "Títol del registre",
+    "importInvalid": "Aquest fitxer no és un registre de requisits.",
+    "importDropped_one": "{{count}} requisit del fitxer no era vàlid i s'ha deixat fora.",
+    "importDropped_other": "{{count}} requisits del fitxer no eren vàlids i s'han deixat fora.",
+    "nothingToCompile": "Aquí encara no hi ha cap requisit que es pugui comprovar en un model: afegeix-ne un verificat per IDS, nom de fitxer o porta de qualitat.",
+    "used_one": "{{count}} requisit ja forma part del paquet.",
+    "used_other": "{{count}} requisits ja formen part del paquet.",
+    "noNamingRule_one": "{{count}} requisit de nom de fitxer necessita una regla de noms al paquet.",
+    "noNamingRule_other": "{{count}} requisits de nom de fitxer necessiten una regla de noms al paquet.",
+    "sources": "Documents d'origen",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "Afegeix un document",
+    "totals": "{{total}} requisits · {{met}} complerts · {{notMet}} no complerts · {{open}} oberts",
+    "excluded_one": "{{count}} dispensat o no aplicable",
+    "excluded_other": "{{count}} dispensats o no aplicables",
+    "untitled": "Encara sense text",
+    "add": "Afegeix un requisit",
+    "use": "Fes-lo servir al paquet",
+    "useHint": "Substitueix l’IDS, la puntuació mínima i la porta de qualitat del paquet pels del registre.",
+    "namingHint": "Es comprova amb la regla de noms ISO 19650 del paquet.",
+    "manualHint": "No es comprova al model: ho signa una persona.",
+    "by": "El teu nom",
+    "signMet": "Signa com a complert",
+    "signNotMet": "Signa com a no complert",
+    "reason": "Motiu",
+    "waive": "Dispensa",
+    "na": "No aplicable",
+    "clearOverride": "Desfés",
+    "delete": "Elimina",
+    "f": {
+      "text": "Requisit",
+      "ref": "Clàusula",
+      "source": "Document",
+      "page": "Pàgina",
+      "category": "Categoria",
+      "owner": "Responsable",
+      "due": "Data límit",
+      "quote": "Cita del document",
+      "method": "Es verifica amb"
+    },
+    "method": {
+      "ids": "Regla IDS",
+      "naming": "Nom de fitxer",
+      "gate": "Porta de qualitat",
+      "manual": "Signatura manual",
+      "document": "Document lliurat"
+    },
+    "gate": {
+      "min_score": "Health Score mínim",
+      "clash_max": "Màxim de col·lisions obertes",
+      "rule_max": "Màxim d'errors d'una regla"
+    },
+    "cat": {
+      "model_data": "Dades del model",
+      "naming": "Noms",
+      "quality": "Qualitat",
+      "coordination": "Coordinació",
+      "delivery": "Lliurament",
+      "document": "Document",
+      "other": "Altres"
+    },
+    "status": {
+      "open": "Obert",
+      "in_progress": "En curs",
+      "met": "Complert",
+      "not_met": "No complert",
+      "waived": "Dispensat",
+      "not_applicable": "No aplicable"
+    },
+    "ev": {
+      "pass": "correcte",
+      "fail": "falla",
+      "unknown": "sense mesurar"
+    },
+    "err": {
+      "reason_required": "Escriu primer el motiu.",
+      "by_required": "Escriu primer el teu nom.",
+      "not_allowed": "No es permet en aquest requisit."
+    }
   }
 }

@@ -461,5 +461,94 @@
       "hint": "A política também viaja dentro da ligação e do ficheiro do pacote.",
       "invalid": "Esse ficheiro não é uma política de controlo exportada."
     }
+  },
+  "tender": {
+    "heading": "Registo de requisitos",
+    "intro": "Anote o que o caderno de encargos ou o contrato pede, onde o diz e como se verifica. Os requisitos verificáveis passam para o pacote abaixo; os restantes ficam aqui com a respetiva validação.",
+    "defaultTitle": "Requisitos do concurso",
+    "create": "Criar um registo",
+    "import": "Importar registo",
+    "export": "Exportar registo",
+    "close": "Fechar registo",
+    "closeConfirm": "Fechar este registo? Exporte-o antes se o quiser guardar.",
+    "title": "Título do registo",
+    "importInvalid": "Esse ficheiro não é um registo de requisitos.",
+    "importDropped_one": "{{count}} requisito do ficheiro não era válido e foi deixado de fora.",
+    "importDropped_other": "{{count}} requisitos do ficheiro não eram válidos e foram deixados de fora.",
+    "nothingToCompile": "Ainda não há aqui nenhum requisito que se possa verificar num modelo: adicione um verificado por IDS, nome de ficheiro ou controlo de qualidade.",
+    "used_one": "{{count}} requisito faz agora parte do pacote.",
+    "used_other": "{{count}} requisitos fazem agora parte do pacote.",
+    "noNamingRule_one": "{{count}} requisito de nome de ficheiro precisa de uma regra de nomes no pacote.",
+    "noNamingRule_other": "{{count}} requisitos de nome de ficheiro precisam de uma regra de nomes no pacote.",
+    "sources": "Documentos de origem",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "Adicionar documento",
+    "totals": "{{total}} requisitos · {{met}} cumpridos · {{notMet}} não cumpridos · {{open}} abertos",
+    "excluded_one": "{{count}} dispensado ou não aplicável",
+    "excluded_other": "{{count}} dispensados ou não aplicáveis",
+    "untitled": "Ainda sem texto",
+    "add": "Adicionar requisito",
+    "use": "Usar no pacote",
+    "useHint": "Substitui o IDS, a pontuação mínima e o controlo de qualidade do pacote pelos do registo.",
+    "namingHint": "Verificado com a regra de nomes ISO 19650 do pacote.",
+    "manualHint": "Não é verificado no modelo: uma pessoa valida-o.",
+    "by": "O seu nome",
+    "signMet": "Validar como cumprido",
+    "signNotMet": "Validar como não cumprido",
+    "reason": "Motivo",
+    "waive": "Dispensar",
+    "na": "Não aplicável",
+    "clearOverride": "Anular",
+    "delete": "Eliminar",
+    "f": {
+      "text": "Requisito",
+      "ref": "Cláusula",
+      "source": "Documento",
+      "page": "Página",
+      "category": "Categoria",
+      "owner": "Responsável",
+      "due": "Prazo",
+      "quote": "Citação do documento",
+      "method": "Verificado por"
+    },
+    "method": {
+      "ids": "Regra IDS",
+      "naming": "Nome de ficheiro",
+      "gate": "Controlo de qualidade",
+      "manual": "Validação manual",
+      "document": "Documento entregue"
+    },
+    "gate": {
+      "min_score": "Health Score mínimo",
+      "clash_max": "Máximo de conflitos abertos",
+      "rule_max": "Máximo de falhas de uma regra"
+    },
+    "cat": {
+      "model_data": "Dados do modelo",
+      "naming": "Nomes",
+      "quality": "Qualidade",
+      "coordination": "Coordenação",
+      "delivery": "Entrega",
+      "document": "Documento",
+      "other": "Outro"
+    },
+    "status": {
+      "open": "Aberto",
+      "in_progress": "Em curso",
+      "met": "Cumprido",
+      "not_met": "Não cumprido",
+      "waived": "Dispensado",
+      "not_applicable": "Não aplicável"
+    },
+    "ev": {
+      "pass": "aprovado",
+      "fail": "falhou",
+      "unknown": "não medido"
+    },
+    "err": {
+      "reason_required": "Escreva primeiro o motivo.",
+      "by_required": "Escreva primeiro o seu nome.",
+      "not_allowed": "Não permitido neste requisito."
+    }
   }
 }

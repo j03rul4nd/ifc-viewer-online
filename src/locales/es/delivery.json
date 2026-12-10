@@ -461,5 +461,94 @@
       "hint": "La política también viaja dentro del enlace y el archivo del paquete.",
       "invalid": "Ese archivo no es una política de puerta exportada."
     }
+  },
+  "tender": {
+    "heading": "Registro de requisitos",
+    "intro": "Anota lo que pide el pliego o el contrato, dónde lo dice y cómo se verifica. Los requisitos verificables pasan al paquete de abajo; el resto se quedan aquí con su firma.",
+    "defaultTitle": "Requisitos del pliego",
+    "create": "Empezar un registro",
+    "import": "Importar registro",
+    "export": "Exportar registro",
+    "close": "Cerrar registro",
+    "closeConfirm": "¿Cerrar este registro? Expórtalo antes si quieres conservarlo.",
+    "title": "Título del registro",
+    "importInvalid": "Ese archivo no es un registro de requisitos.",
+    "importDropped_one": "{{count}} requisito del archivo no era válido y se ha dejado fuera.",
+    "importDropped_other": "{{count}} requisitos del archivo no eran válidos y se han dejado fuera.",
+    "nothingToCompile": "Aquí aún no hay ningún requisito que se pueda comprobar en un modelo: añade uno verificado por IDS, nombre de archivo o puerta de calidad.",
+    "used_one": "{{count}} requisito forma ya parte del paquete.",
+    "used_other": "{{count}} requisitos forman ya parte del paquete.",
+    "noNamingRule_one": "{{count}} requisito de nombre de archivo necesita una regla de nombres en el paquete.",
+    "noNamingRule_other": "{{count}} requisitos de nombre de archivo necesitan una regla de nombres en el paquete.",
+    "sources": "Documentos de origen",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "Añadir documento",
+    "totals": "{{total}} requisitos · {{met}} cumplidos · {{notMet}} no cumplidos · {{open}} abiertos",
+    "excluded_one": "{{count}} dispensado o no aplicable",
+    "excluded_other": "{{count}} dispensados o no aplicables",
+    "untitled": "Aún sin texto",
+    "add": "Añadir requisito",
+    "use": "Usar en el paquete",
+    "useHint": "Sustituye el IDS, la puntuación mínima y la puerta de calidad del paquete por los del registro.",
+    "namingHint": "Se comprueba con la regla de nombres ISO 19650 del paquete.",
+    "manualHint": "No se comprueba en el modelo: lo firma una persona.",
+    "by": "Tu nombre",
+    "signMet": "Firmar como cumplido",
+    "signNotMet": "Firmar como no cumplido",
+    "reason": "Motivo",
+    "waive": "Dispensar",
+    "na": "No aplicable",
+    "clearOverride": "Deshacer",
+    "delete": "Eliminar",
+    "f": {
+      "text": "Requisito",
+      "ref": "Cláusula",
+      "source": "Documento",
+      "page": "Página",
+      "category": "Categoría",
+      "owner": "Responsable",
+      "due": "Fecha límite",
+      "quote": "Cita del documento",
+      "method": "Se verifica con"
+    },
+    "method": {
+      "ids": "Regla IDS",
+      "naming": "Nombre de archivo",
+      "gate": "Puerta de calidad",
+      "manual": "Firma manual",
+      "document": "Documento entregado"
+    },
+    "gate": {
+      "min_score": "Health Score mínimo",
+      "clash_max": "Máximo de colisiones abiertas",
+      "rule_max": "Máximo de fallos de una regla"
+    },
+    "cat": {
+      "model_data": "Datos del modelo",
+      "naming": "Nombres",
+      "quality": "Calidad",
+      "coordination": "Coordinación",
+      "delivery": "Entrega",
+      "document": "Documento",
+      "other": "Otro"
+    },
+    "status": {
+      "open": "Abierto",
+      "in_progress": "En curso",
+      "met": "Cumplido",
+      "not_met": "No cumplido",
+      "waived": "Dispensado",
+      "not_applicable": "No aplicable"
+    },
+    "ev": {
+      "pass": "correcto",
+      "fail": "falla",
+      "unknown": "sin medir"
+    },
+    "err": {
+      "reason_required": "Escribe antes el motivo.",
+      "by_required": "Escribe antes tu nombre.",
+      "not_allowed": "No se permite en este requisito."
+    }
   }
 }

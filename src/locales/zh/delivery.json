@@ -461,5 +461,94 @@
       "hint": "策略也会随交付包链接和文件一起传递。",
       "invalid": "该文件不是导出的质量门策略。"
     }
+  },
+  "tender": {
+    "heading": "需求登记册",
+    "intro": "记录招标文件或合同的要求、出处以及验证方式。可验证的需求会成为下方的交付包，其余需求留在这里并由人员签认。",
+    "defaultTitle": "招标需求",
+    "create": "新建登记册",
+    "import": "导入登记册",
+    "export": "导出登记册",
+    "close": "关闭登记册",
+    "closeConfirm": "要关闭此登记册吗？如需保留，请先导出。",
+    "title": "登记册标题",
+    "importInvalid": "该文件不是需求登记册。",
+    "importDropped_one": "文件中有 {{count}} 条需求无效，已排除。",
+    "importDropped_other": "文件中有 {{count}} 条需求无效，已排除。",
+    "nothingToCompile": "这里还没有可在模型上检查的需求：请添加一条通过 IDS、文件名或质量门验证的需求。",
+    "used_one": "{{count}} 条需求已加入交付包。",
+    "used_other": "{{count}} 条需求已加入交付包。",
+    "noNamingRule_one": "{{count}} 条文件名需求需要交付包中的命名规则。",
+    "noNamingRule_other": "{{count}} 条文件名需求需要交付包中的命名规则。",
+    "sources": "来源文件",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "添加文件",
+    "totals": "需求 {{total}} 条 · 已满足 {{met}} · 未满足 {{notMet}} · 待处理 {{open}}",
+    "excluded_one": "{{count}} 条已豁免或不适用",
+    "excluded_other": "{{count}} 条已豁免或不适用",
+    "untitled": "暂无内容",
+    "add": "添加需求",
+    "use": "用于交付包",
+    "useHint": "用登记册中的 IDS、最低分数和质量门替换交付包中的设置。",
+    "namingHint": "按交付包的 ISO 19650 命名规则检查。",
+    "manualHint": "不在模型上检查：由人员签认。",
+    "by": "您的姓名",
+    "signMet": "签认为已满足",
+    "signNotMet": "签认为未满足",
+    "reason": "原因",
+    "waive": "豁免",
+    "na": "不适用",
+    "clearOverride": "撤销",
+    "delete": "删除",
+    "f": {
+      "text": "需求",
+      "ref": "条款",
+      "source": "文件",
+      "page": "页码",
+      "category": "类别",
+      "owner": "负责人",
+      "due": "截止",
+      "quote": "文件引文",
+      "method": "验证方式"
+    },
+    "method": {
+      "ids": "IDS 规则",
+      "naming": "文件名",
+      "gate": "质量门",
+      "manual": "人工签认",
+      "document": "文件已交付"
+    },
+    "gate": {
+      "min_score": "最低 Health Score",
+      "clash_max": "未解决碰撞上限",
+      "rule_max": "规则失败次数上限"
+    },
+    "cat": {
+      "model_data": "模型数据",
+      "naming": "命名",
+      "quality": "质量",
+      "coordination": "协调",
+      "delivery": "交付",
+      "document": "文件",
+      "other": "其他"
+    },
+    "status": {
+      "open": "待处理",
+      "in_progress": "进行中",
+      "met": "已满足",
+      "not_met": "未满足",
+      "waived": "已豁免",
+      "not_applicable": "不适用"
+    },
+    "ev": {
+      "pass": "通过",
+      "fail": "未通过",
+      "unknown": "未测量"
+    },
+    "err": {
+      "reason_required": "请先填写原因。",
+      "by_required": "请先填写您的姓名。",
+      "not_allowed": "此需求不允许此操作。"
+    }
   }
 }
