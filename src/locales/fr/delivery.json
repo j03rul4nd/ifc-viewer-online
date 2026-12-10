@@ -572,6 +572,15 @@
       "footer": "Preuve que les contrôles listés ont été exécutés sur les fichiers nommés, avec leur résultat. Ce n'est pas un certificat de conformité.",
       "xlsx": "Matrice (Excel)",
       "print": "Matrice (imprimer / PDF)"
-    }
+    },
+    "importPdf": "Lire le PDF du marché",
+    "pdfHint": "Lu dans ce navigateur, rien n'est envoyé. Les phrases qui obligent (doit, shall…) deviennent des exigences proposées avec page et citation.",
+    "pdfReading": "Lecture du PDF…",
+    "pdfTooBig": "Ce PDF dépasse 50 Mo.",
+    "pdfInvalid": "Ce fichier n'a pas pu être lu comme PDF.",
+    "pdfNoText": "Ce PDF n'a pas de couche texte (un scan ?), rien n'a pu être lu.",
+    "pdfNone": "Aucune obligation trouvée dans ce PDF.",
+    "pdfProposed_one": "{{count}} exigence proposée à partir de {{pages}} pages : vérifiez-la et acceptez-la.",
+    "pdfProposed_other": "{{count}} exigences proposées à partir de {{pages}} pages : vérifiez-les et acceptez-les."
   }
 }

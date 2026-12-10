@@ -572,6 +572,15 @@
       "footer": "Evidència que les comprovacions indicades s'han executat sobre els fitxers anomenats i del que han retornat. No és un certificat de compliment.",
       "xlsx": "Matriu (Excel)",
       "print": "Matriu (imprimeix / PDF)"
-    }
+    },
+    "importPdf": "Llegeix el PDF del plec",
+    "pdfHint": "Es llegeix en aquest navegador, no es puja res. Les frases que obliguen (haurà de, shall…) passen a requisits proposats amb pàgina i cita.",
+    "pdfReading": "Llegint el PDF…",
+    "pdfTooBig": "Aquest PDF supera els 50 MB.",
+    "pdfInvalid": "Aquest fitxer no s'ha pogut llegir com a PDF.",
+    "pdfNoText": "Aquest PDF no té capa de text (un escaneig?), així que no s'ha pogut llegir res.",
+    "pdfNone": "No s'han trobat obligacions en aquest PDF.",
+    "pdfProposed_one": "{{count}} requisit proposat a partir de {{pages}} pàgines: revisa'l i accepta'l.",
+    "pdfProposed_other": "{{count}} requisits proposats a partir de {{pages}} pàgines: revisa'ls i accepta'ls."
   }
 }

@@ -572,6 +572,15 @@
       "footer": "Evidence that the listed checks ran on the named files and what they returned. It is not a certificate of compliance.",
       "xlsx": "Matrix (Excel)",
       "print": "Matrix (print / PDF)"
-    }
+    },
+    "importPdf": "Read tender PDF",
+    "pdfHint": "Read in this browser, nothing is uploaded. Sentences that oblige (shall, must…) become proposed requirements with page and quote.",
+    "pdfReading": "Reading PDF…",
+    "pdfTooBig": "That PDF is over 50 MB.",
+    "pdfInvalid": "That file could not be read as a PDF.",
+    "pdfNoText": "This PDF has no text layer (a scan?), so nothing could be read.",
+    "pdfNone": "No obligations found in this PDF.",
+    "pdfProposed_one": "{{count}} requirement proposed from {{pages}} pages: review and accept it.",
+    "pdfProposed_other": "{{count}} requirements proposed from {{pages}} pages: review and accept them."
   }
 }

@@ -572,6 +572,15 @@
       "footer": "Evidência de que as verificações indicadas correram sobre os ficheiros nomeados e do que devolveram. Não é um certificado de conformidade.",
       "xlsx": "Matriz (Excel)",
       "print": "Matriz (imprimir / PDF)"
-    }
+    },
+    "importPdf": "Ler PDF do concurso",
+    "pdfHint": "Lido neste navegador, nada é enviado. As frases que obrigam (deverá, shall…) passam a requisitos propostos com página e citação.",
+    "pdfReading": "A ler o PDF…",
+    "pdfTooBig": "Esse PDF tem mais de 50 MB.",
+    "pdfInvalid": "Esse ficheiro não pôde ser lido como PDF.",
+    "pdfNoText": "Este PDF não tem camada de texto (uma digitalização?), por isso nada pôde ser lido.",
+    "pdfNone": "Não foram encontradas obrigações neste PDF.",
+    "pdfProposed_one": "{{count}} requisito proposto a partir de {{pages}} páginas: reveja-o e aceite-o.",
+    "pdfProposed_other": "{{count}} requisitos propostos a partir de {{pages}} páginas: reveja-os e aceite-os."
   }
 }

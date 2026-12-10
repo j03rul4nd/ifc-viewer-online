@@ -572,6 +572,15 @@
       "footer": "Evidenza che i controlli elencati sono stati eseguiti sui file indicati e di cosa hanno restituito. Non è un certificato di conformità.",
       "xlsx": "Matrice (Excel)",
       "print": "Matrice (stampa / PDF)"
-    }
+    },
+    "importPdf": "Leggi il PDF di gara",
+    "pdfHint": "Letto in questo browser, non viene caricato nulla. Le frasi che obbligano (deve, shall…) diventano requisiti proposti con pagina e citazione.",
+    "pdfReading": "Lettura del PDF…",
+    "pdfTooBig": "Quel PDF supera i 50 MB.",
+    "pdfInvalid": "Quel file non si è potuto leggere come PDF.",
+    "pdfNoText": "Questo PDF non ha un livello di testo (una scansione?), quindi non si è letto nulla.",
+    "pdfNone": "Nessun obbligo trovato in questo PDF.",
+    "pdfProposed_one": "{{count}} requisito proposto da {{pages}} pagine: controllalo e accettalo.",
+    "pdfProposed_other": "{{count}} requisiti proposti da {{pages}} pagine: controllali e accettali."
   }
 }

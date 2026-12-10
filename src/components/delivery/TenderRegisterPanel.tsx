@@ -12,7 +12,7 @@ import type { GateCheck, GateSeverity } from '../../lib/quality-gate/gate'
 import type { NamingRule } from '../../lib/requirements/iso-naming'
 import type { RequirementsPayload } from '../../lib/requirements/requirements-link'
 import {
-  acceptRecord, buildMatrixHtml, buildMatrixXlsx, compileRegister, deriveStatus, recordsFromIds, type MatrixStrings, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
+  acceptRecord, buildMatrixHtml, extractClauses, recordsFromClauses, buildMatrixXlsx, compileRegister, deriveStatus, recordsFromIds, type MatrixStrings, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
   registerTotals, setOverride, signOff,
   type MethodKind, type RequirementCategory, type RequirementRecord, type RequirementRegister, type RequirementStatus,
   type VerificationMethod,
@@ -111,6 +111,22 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
     setNotice(t('tender.idsProposed', { count: out.added }) + (out.warnings.length ? ` ${t('tender.idsSkipped', { count: out.warnings.length })}` : ''))
     commit(out.register)
   }
+  const [reading, setReading] = useState(false)
+  const importPdf = async (f: File | undefined) => {
+    if (!reg || !f) return
+    if (f.size > 50_000_000) { setError(t('tender.pdfTooBig')); return }
+    setReading(true); setError(null); setNotice(null)
+    try {
+      const { pdfPagesText } = await import('../../lib/tender/pdf-text')
+      const pages = await pdfPagesText(new Uint8Array(await f.arrayBuffer()))
+      const cands = extractClauses(pages)
+      if (!cands.length) { setNotice(t(pages.join('').trim() ? 'tender.pdfNone' : 'tender.pdfNoText')); return }
+      const doc = reg.sources.find((d) => d.name === f.name) ?? { id: `doc-${reg.sources.length + 1}-${Date.now().toString(36)}`, name: f.name.slice(0, 260) }
+      const withDoc = reg.sources.some((d) => d.id === doc.id) ? reg : { ...reg, sources: [...reg.sources, doc] }
+      commit(recordsFromClauses(withDoc, cands, doc.id))
+      setNotice(t('tender.pdfProposed', { count: cands.length, pages: pages.length }))
+    } catch { setError(t('tender.pdfInvalid')) } finally { setReading(false) }
+  }
   const strings = (): MatrixStrings => ({
     sheet: t('tender.matrix.sheet'), title: t('tender.matrix.title'), generated: t('tender.matrix.generated'),
     columns: {
@@ -167,6 +183,10 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
         </label>
         <button type="button" className={btn} onClick={() => void matrixXlsx()} data-testid="tender-matrix-xlsx">{t('tender.matrix.xlsx')}</button>
         <button type="button" className={btn} onClick={() => printHtml(buildMatrixHtml(reg, strings()))}>{t('tender.matrix.print')}</button>
+        <label className={`${btn} inline-flex items-center cursor-pointer ${reading ? 'opacity-50 pointer-events-none' : ''}`} title={t('tender.pdfHint')}>
+          {reading ? t('tender.pdfReading') : t('tender.importPdf')}
+          <input type="file" accept="application/pdf,.pdf" className="sr-only" data-testid="tender-import-pdf" disabled={reading} onChange={(e) => { void importPdf(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
         <label className={`${btn} inline-flex items-center cursor-pointer`}>
           {t('tender.importIds')}
           <input type="file" accept=".ids,.xml" className="sr-only" data-testid="tender-import-ids" onChange={(e) => { void importIds(e.target.files?.[0]); e.target.value = '' }} />
@@ -208,7 +228,8 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
           {proposed.map((r) => (
             <div key={r.id} className="flex items-center gap-2 text-[12.5px]">
               <span className="font-mono text-[11.5px] text-[var(--text-faint)] w-14 shrink-0">{r.id}</span>
-              <span className="flex-1 min-w-0 truncate">{r.text}</span>
+              {(r.ref || r.source?.page) && <span className="text-[11.5px] text-[var(--text-faint)] shrink-0">{[r.ref && `§${r.ref}`, r.source?.page && `p. ${r.source.page}`].filter(Boolean).join(' · ')}</span>}
+              <span className="flex-1 min-w-0 truncate" title={r.text}>{r.text}</span>
               <button type="button" className={btn} onClick={() => commit(acceptRecord(reg, r.id))}>{t('tender.accept')}</button>
               <button type="button" className={btn} onClick={() => commit({ ...reg, records: reg.records.filter((x) => x.id !== r.id) })}>{t('tender.discard')}</button>
             </div>

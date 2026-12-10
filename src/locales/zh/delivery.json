@@ -572,6 +572,15 @@
       "footer": "证明所列检查已在指定文件上运行及其结果的证据。这不是合规证书。",
       "xlsx": "矩阵 (Excel)",
       "print": "矩阵 (打印 / PDF)"
-    }
+    },
+    "importPdf": "读取招标 PDF",
+    "pdfHint": "在此浏览器中读取，不上传任何内容。表示义务的句子（必须、shall 等）会成为带页码和引文的提议需求。",
+    "pdfReading": "正在读取 PDF…",
+    "pdfTooBig": "该 PDF 超过 50 MB。",
+    "pdfInvalid": "无法将该文件作为 PDF 读取。",
+    "pdfNoText": "此 PDF 没有文本层（扫描件？），无法读取内容。",
+    "pdfNone": "此 PDF 中未找到义务条款。",
+    "pdfProposed_one": "已从 {{pages}} 页中提议 {{count}} 条需求：请审核并接受。",
+    "pdfProposed_other": "已从 {{pages}} 页中提议 {{count}} 条需求：请审核并接受。"
   }
 }
