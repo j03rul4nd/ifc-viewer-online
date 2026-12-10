@@ -1,4 +1,5 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/pt'
 
 // Portuguese (pt_PT) copy for the six landing families. Translated from
 // copy-en.ts: same structure, same figures, vendor quotes left in English.
@@ -541,5 +542,6 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['Abra um IFC no seu Mac', 'No navegador, grátis, sem nada para instalar.'],
     },
+    tender,
   },
 }

@@ -9,7 +9,7 @@ import { FAMILIES, KEPT_TITLES } from './pages'
 import type { Lang, LangCopy, Section } from './types'
 
 const lang = process.argv[2] as Lang
-const LINKS = new Set([...FAMILIES, 'viewer', 'sample', 'pricing', 'github', 'fix', 'blogSolibri'])
+const LINKS = new Set([...FAMILIES, 'viewer', 'sample', 'pricing', 'github', 'fix', 'blogSolibri', 'delivery'])
 
 function shape(v: unknown): unknown {
   if (typeof v === 'string') return ''
