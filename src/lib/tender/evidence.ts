@@ -51,6 +51,22 @@ function gateEvidence(r: RequirementRecord, gate: GateResult | null | undefined)
   return { passed, detail: `${c.outcome}${measured}`, gateFingerprint: gate.fingerprint }
 }
 
+/**
+ * The compiled records this file's check actually measured: an IDS spec with
+ * the record's id ran, the gate had the record's check, the name was checked.
+ * A file checked against some other package leaves the register untouched.
+ */
+export function measuredBy(file: CheckedFile, compiled: ReadonlyMap<string, 'ids' | 'naming' | 'gate'>): Map<string, 'ids' | 'naming' | 'gate'> {
+  const out = new Map<string, 'ids' | 'naming' | 'gate'>()
+  for (const [id, kind] of compiled) {
+    const hit = kind === 'ids' ? !!file.ids?.specs.some((s) => recordIdFromSpecName(s.name) === id)
+      : kind === 'gate' ? !!file.gate?.checks.some((c) => c.id === id)
+      : !!file.report?.naming
+    if (hit) out.set(id, kind)
+  }
+  return out
+}
+
 /** Adds the evidence of one checked file to every compiled record. Returns a new register. */
 export function applyEvidence(reg: RequirementRegister, file: CheckedFile, compiled: ReadonlyMap<string, 'ids' | 'naming' | 'gate'>): RequirementRegister {
   const records = reg.records.map((r) => {
