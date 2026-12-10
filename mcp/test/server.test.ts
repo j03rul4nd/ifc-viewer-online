@@ -185,11 +185,12 @@ describe.skipIf(!installed)('ifc-viewer-mcp', () => {
 
   it('reads FIWARE entities into flat records', async () => {
     const body = [{ id: 'urn:ngsi-ld:AirQualityObserved:1', type: 'AirQualityObserved', NO2: { type: 'Property', value: 41, unitCode: 'GQ', observedAt: '2026-11-01T10:00:00Z' }, location: { type: 'GeoProperty', value: { type: 'Point', coordinates: [2.17, 41.39] } } }]
+    process.env.IFC_VIEWER_MCP_ALLOW_PRIVATE = '1' // no DNS in tests; the guard has its own suite
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }))
     const { isError, data } = await call('read_fiware_entities', { broker: 'https://broker.example.com:1026', type: 'AirQualityObserved' })
     expect(isError).toBeFalsy()
-    expect(fetchMock.mock.calls[0][0]).toBe('https://broker.example.com:1026/ngsi-ld/v1/entities?limit=1000&type=AirQualityObserved')
+    expect(String(fetchMock.mock.calls[0][0])).toBe('https://broker.example.com:1026/ngsi-ld/v1/entities?limit=1000&type=AirQualityObserved')
     expect(data.entities[0]).toMatchObject({ id: body[0].id, NO2: 41, NO2_unit: 'GQ', lat: 41.39, lon: 2.17 })
-    fetchMock.mockRestore()
+    fetchMock.mockRestore(); delete process.env.IFC_VIEWER_MCP_ALLOW_PRIVATE
   })
 })

@@ -3,9 +3,6 @@
 // validation and IDS read the file locally, the viewer links open the free
 // browser app, and nothing is sent to a server of ours.
 
-import { readFile, realpath, stat } from 'node:fs/promises'
-import { resolve, relative, isAbsolute, extname, delimiter } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { DEFAULT_RULES, RULE_METADATA, getRuleLabel, getRuleDescription } from '../../src/types'
@@ -13,75 +10,15 @@ import type { RulesConfig } from '../../src/types'
 import { parseDxf, decodeDxf, dwgVersion } from '../../src/lib/drawing/dxf-parse'
 import { ngsiUrl, ngsiHeaders, ngsiEntities, ngsiRecord, type NgsiConfig } from '../../src/lib/twin/ngsi'
 import { validateIfc, checkIds } from './engine'
+import { readSource, fetchPublic, limiter, MAX_JSON_BYTES } from './safe-io'
+export { readSource } from './safe-io'
 import {
   SITE, viewerUrl, embedHtml, fixGuideUrl, SKETCH_URL, TWIN_SCENES, TWIN_BUILDER_URL, portSearch,
 } from './links'
 
-const MAX_BYTES = 512 * 1024 * 1024
-
-/** File types each tool may read from disk. Anything else is refused, so a
- *  caller cannot turn the tools into a reader of arbitrary local files. */
-export type SourceKind = 'ifc' | 'ids' | 'dxf'
-const EXTENSIONS: Record<SourceKind, string[]> = {
-  ifc: ['.ifc', '.ifczip', '.ifcxml'],
-  ids: ['.ids', '.xml'],
-  dxf: ['.dxf', '.dwg'],
-}
-
-/** Optional confinement: IFC_VIEWER_MCP_ROOTS lists the folders (path-delimited)
- *  local files must live under. Unset → any folder, but only the types above. */
-function allowedRoots(): string[] {
-  const raw = process.env.IFC_VIEWER_MCP_ROOTS
-  return raw ? raw.split(delimiter).filter(Boolean).map(r => resolve(r)) : []
-}
-
-const within = (file: string, root: string) => {
-  const rel = relative(root, file)
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
-}
-
-/** Loopback, private, link-local and metadata addresses are not "public URLs". */
-function isPrivateHost(host: string): boolean {
-  const h = host.replace(/^\[|\]$/g, '').toLowerCase()
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.internal') || h === '0.0.0.0') return true
-  if (/^(127|10|0)\./.test(h) || /^169\.254\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true
-  if (h === '::1' || h === '::' || /^f[cd]/.test(h) || /^fe80/.test(h) || h.startsWith('::ffff:')) return true
-  return false
-}
-
-async function readLocal(source: string, kind: SourceKind): Promise<Uint8Array> {
-  let path: string
-  try { path = /^file:/i.test(source) ? fileURLToPath(source) : source } catch { throw new Error('Invalid file URL.') }
-  const exts = EXTENSIONS[kind]
-  const okExt = (p: string) => exts.includes(extname(p).toLowerCase())
-  if (!okExt(path)) throw new Error(`Only ${exts.join(', ')} files can be read here.`)
-  let real: string
-  try { real = await realpath(resolve(path)) } catch { throw new Error('File not found or not readable.') }
-  // The resolved target must still be an allowed type (a symlink named model.ifc may point anywhere).
-  if (!okExt(real)) throw new Error(`Only ${exts.join(', ')} files can be read here.`)
-  const roots = allowedRoots()
-  if (roots.length && !roots.some(r => within(real, r))) throw new Error('This file is outside the folders the server is allowed to read (IFC_VIEWER_MCP_ROOTS).')
-  const info = await stat(real)
-  if (!info.isFile()) throw new Error('Not a regular file.')
-  if (info.size > MAX_BYTES) throw new Error('The file is larger than 512 MB.')
-  return new Uint8Array(await readFile(real))
-}
-
-/** A local path or a public http(s) URL → bytes. */
-export async function readSource(source: string, kind: SourceKind): Promise<Uint8Array> {
-  if (/^https?:\/\//i.test(source)) {
-    let url: URL
-    try { url = new URL(source) } catch { throw new Error('Invalid URL.') }
-    if (isPrivateHost(url.hostname)) throw new Error('Only public http(s) URLs can be downloaded.')
-    const res = await fetch(url, { redirect: 'error' })
-    if (!res.ok) throw new Error(`Could not download the file: HTTP ${res.status}`)
-    const buf = new Uint8Array(await res.arrayBuffer())
-    if (buf.byteLength > MAX_BYTES) throw new Error('The file is larger than 512 MB.')
-    return buf
-  }
-  if (/^[a-z][a-z0-9+.-]+:\/\//i.test(source) && !/^file:/i.test(source)) throw new Error('Only local paths and http(s) URLs are supported.')
-  return readLocal(source, kind)
-}
+// Validation and IDS hold the whole model in WASM memory: two at a time at most.
+const heavy = limiter(2)
+const MAX_IDS_TEXT = 8 * 1024 * 1024
 
 const text = (v: unknown) => ({ content: [{ type: 'text' as const, text: typeof v === 'string' ? v : JSON.stringify(v, null, 2) }] })
 const fail = (e: unknown) => ({ isError: true, content: [{ type: 'text' as const, text: e instanceof Error ? e.message : String(e) }] })
@@ -105,12 +42,11 @@ export function registerTools(server: McpServer): void {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ source: src, maxIssues, rules }) => {
     try {
-      const bytes = await readSource(src, 'ifc')
       let config: RulesConfig = DEFAULT_RULES
       if (rules?.length) {
         config = Object.fromEntries(Object.keys(DEFAULT_RULES).map((k) => [k, rules.includes(k)])) as RulesConfig
       }
-      const { healthScore, result, scoreBreakdown } = await validateIfc(bytes, config)
+      const { healthScore, result, scoreBreakdown } = await heavy(async () => validateIfc(await readSource(src, 'ifc'), config))
       return text({
         healthScore,
         verdict: healthScore >= 90 ? 'good' : healthScore >= 70 ? 'needs work' : 'poor',
@@ -144,8 +80,9 @@ export function registerTools(server: McpServer): void {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ ifc, ids, maxFailures }) => {
     try {
+      if (ids.length > MAX_IDS_TEXT) throw new Error('The IDS text is larger than 8 MB.')
       const xml = ids.trimStart().startsWith('<') ? ids : new TextDecoder().decode(await readSource(ids, 'ids'))
-      const { doc, result } = await checkIds(await readSource(ifc, 'ifc'), xml)
+      const { doc, result } = await heavy(async () => checkIds(await readSource(ifc, 'ifc'), xml))
       return text({
         title: doc.title ?? result.title,
         modelSchema: result.modelSchema,
@@ -250,9 +187,10 @@ export function registerTools(server: McpServer): void {
     try {
       const cfg = c as NgsiConfig
       const url = ngsiUrl(cfg)
-      const res = await fetch(url, { headers: { Accept: 'application/json', ...ngsiHeaders(cfg) } })
-      if (!res.ok) throw new Error(`The broker answered HTTP ${res.status} for ${url}`)
-      const entities = ngsiEntities(await res.json())
+      const body = await fetchPublic(url, { maxBytes: MAX_JSON_BYTES, timeoutMs: 30_000, headers: { Accept: 'application/json', ...ngsiHeaders(cfg) } })
+      let json: unknown
+      try { json = JSON.parse(new TextDecoder().decode(body)) } catch { throw new Error('The broker did not answer with JSON.') }
+      const entities = ngsiEntities(json)
       if (!entities) throw new Error('The answer is not a list of NGSI entities.')
       return text({ url, count: entities.length, entities: entities.slice(0, limit).map(ngsiRecord) })
     } catch (e) { return fail(e) }
