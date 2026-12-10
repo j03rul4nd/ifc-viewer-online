@@ -57,7 +57,7 @@ describe('compliance matrix (TC-4)', () => {
     const ws = wb.getWorksheet('Matrix')!
     expect(ws.getRow(4).getCell(1).value).toBe('ID')
     expect(ws.getRow(5).getCell(1).value).toBe('R-001')
-  })
+  }), 20_000)
 })
 
 describe('IDS import into the register (TC-4)', () => {

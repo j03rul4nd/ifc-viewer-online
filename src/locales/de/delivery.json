@@ -572,6 +572,15 @@
       "footer": "Nachweis, dass die aufgeführten Prüfungen auf den genannten Dateien liefen, und was sie ergaben. Kein Konformitätszertifikat.",
       "xlsx": "Matrix (Excel)",
       "print": "Matrix (Drucken / PDF)"
-    }
+    },
+    "importPdf": "Ausschreibungs-PDF lesen",
+    "pdfHint": "Wird in diesem Browser gelesen, nichts wird hochgeladen. Verpflichtende Sätze (muss, shall …) werden zu vorgeschlagenen Anforderungen mit Seite und Zitat.",
+    "pdfReading": "PDF wird gelesen …",
+    "pdfTooBig": "Dieses PDF ist größer als 50 MB.",
+    "pdfInvalid": "Diese Datei ließ sich nicht als PDF lesen.",
+    "pdfNoText": "Dieses PDF hat keine Textebene (ein Scan?), daher ließ sich nichts lesen.",
+    "pdfNone": "In diesem PDF wurden keine Verpflichtungen gefunden.",
+    "pdfProposed_one": "{{count}} Anforderung aus {{pages}} Seiten vorgeschlagen: prüfen und übernehmen.",
+    "pdfProposed_other": "{{count}} Anforderungen aus {{pages}} Seiten vorgeschlagen: prüfen und übernehmen."
   }
 }

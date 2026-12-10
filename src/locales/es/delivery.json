@@ -572,6 +572,15 @@
       "footer": "Evidencia de que las comprobaciones indicadas se ejecutaron sobre los archivos nombrados y de lo que devolvieron. No es un certificado de cumplimiento.",
       "xlsx": "Matriz (Excel)",
       "print": "Matriz (imprimir / PDF)"
-    }
+    },
+    "importPdf": "Leer PDF del pliego",
+    "pdfHint": "Se lee en este navegador, no se sube nada. Las frases que obligan (deberá, shall…) pasan a requisitos propuestos con página y cita.",
+    "pdfReading": "Leyendo PDF…",
+    "pdfTooBig": "Ese PDF supera los 50 MB.",
+    "pdfInvalid": "Ese archivo no se pudo leer como PDF.",
+    "pdfNoText": "Este PDF no tiene capa de texto (¿un escaneo?), así que no se pudo leer nada.",
+    "pdfNone": "No se han encontrado obligaciones en este PDF.",
+    "pdfProposed_one": "{{count}} requisito propuesto a partir de {{pages}} páginas: revísalo y acéptalo.",
+    "pdfProposed_other": "{{count}} requisitos propuestos a partir de {{pages}} páginas: revísalos y acéptalos."
   }
 }

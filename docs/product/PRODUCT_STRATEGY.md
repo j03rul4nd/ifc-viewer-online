@@ -101,7 +101,7 @@ Team/Project features (shared policies, approvals, storage, guests) follow as
 | 1 | ~~DIFF-1 aggregate deltas~~ **done**: count and volume per class (before/after/Δ) in the revision panel and the XLSX "Quantities" sheet. Area pending: the geometry fingerprint has no surface area | compare | |
 | 2 | Org/project/revision persistence, approvals, ISO 19650 states, team issues | first payment → Neon (v6) | dark, merge per pilot |
 | 2 | Shared policies ("house standard"): **local slice done** — export/import policy file, policy travels in the package link and JSON and seeds the receiver; org-wide storage and external review links with expiry still need v6 | v6 | |
-| 3 | Tender Compliance: requirement records with source doc/page, method, owner, status, evidence; compile verifiable ones to IDS/gate checks; optional AI proposals (opt-in, never auto-approved) | QG-1, requirements link | **designed** (`docs/product/TENDER_COMPLIANCE.md`, D-39); TC-1 core, TC-2 register panel, TC-3 evidence loop, TC-4 matrix (XLSX/print) + IDS import done; next TC-5 PDF clause extraction |
+| 3 | Tender Compliance: requirement records with source doc/page, method, owner, status, evidence; compile verifiable ones to IDS/gate checks; optional AI proposals (opt-in, never auto-approved) | QG-1, requirements link | **designed** (`docs/product/TENDER_COMPLIANCE.md`, D-39); TC-1 core, TC-2 register panel, TC-3 evidence loop, TC-4 matrix (XLSX/print) + IDS import, TC-5 local PDF clause extraction done; next TC-6 (opt-in AI proposals) |
 | 3 | Smart clash: soft clashes, ownership routing, new/resolved/persistent across versions (trend exists) | clash | |
 | 4 | openCDE Documents/BCF API, batch validation, webhooks, supplier intake (Reception) | v6 | |
 
