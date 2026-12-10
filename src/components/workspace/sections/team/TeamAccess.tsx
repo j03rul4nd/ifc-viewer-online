@@ -81,7 +81,7 @@ export default function TeamAccess({ data }: SectionProps) {
 
   const columns: Column<Person>[] = [
     { key: 'role', header: tt('Role'), cell: (p) => (
-      <select aria-label={tt('Role of {{name}}', { name: p.name })} className={`${inputClass} !h-[32px] w-auto max-w-[220px]`} value={p.roleId} onChange={(e) => changeRole([p.id], e.target.value)}>
+      <select aria-label={tt('Role of {{name}}', { name: p.name })} className={`${inputClass} sm:!h-[32px] w-auto max-w-[220px]`} value={p.roleId} onChange={(e) => changeRole([p.id], e.target.value)}>
         {roleOptions(p.roleId)}
       </select>
     ) },
@@ -115,7 +115,7 @@ export default function TeamAccess({ data }: SectionProps) {
           {picked.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2" role="region" aria-label={tt('Bulk changes')}>
               <span className="text-[12.5px] font-medium mr-1">{tt('{{n}} selected', { n: picked.length })}</span>
-              <select aria-label={tt('New role')} className={`${inputClass} !h-[32px] w-auto`} value={bulkRole} onChange={(e) => setBulkRole(e.target.value)}>
+              <select aria-label={tt('New role')} className={`${inputClass} sm:!h-[32px] w-auto`} value={bulkRole} onChange={(e) => setBulkRole(e.target.value)}>
                 <option value="">{tt('Change role to…')}</option>
                 {roleOptions()}
               </select>

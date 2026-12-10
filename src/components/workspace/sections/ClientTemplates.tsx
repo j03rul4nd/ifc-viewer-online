@@ -234,7 +234,7 @@ export default function ClientTemplates({ onStarted }: { onStarted: () => void }
                     <p className="m-0 text-[14px] font-medium [overflow-wrap:anywhere]">{t.name}</p>
                     <p className="m-0 text-[12px] text-[var(--text-faint)]">{t.client}{t.sources.length > 0 && ` · ${t.sources.map((s) => sourceLabel(s, tx)).join(', ')}`}</p>
                   </div>
-                  <button type="button" aria-label={tx('Delete template')} onClick={() => setList(list.filter((x) => x.id !== t.id))} className="shrink-0 text-[var(--text-faint)] hover:text-[var(--danger)]"><Trash2 size={14} aria-hidden /></button>
+                  <button type="button" aria-label={tx('Delete template')} onClick={() => setList(list.filter((x) => x.id !== t.id))} className="shrink-0 text-[var(--text-faint)] hover:text-[var(--danger)] grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Trash2 size={14} aria-hidden /></button>
                 </div>
                 <Counts t={t} />
                 <div className="flex flex-wrap gap-2 mt-1">

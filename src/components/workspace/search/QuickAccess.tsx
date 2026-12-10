@@ -30,7 +30,7 @@ export function StarButton({ item: target, on, toggle, className = '' }: { item:
   return (
     <button type="button" aria-pressed={on} aria-label={label} title={label}
       onClick={(e) => { e.stopPropagation(); e.preventDefault(); toggle(target) }}
-      className={`grid place-items-center rounded-[6px] hover:bg-[var(--surface-2)] ${on ? 'text-[var(--accent)]' : 'text-[var(--text-faint)] hover:text-[var(--text)]'} ${className}`}>
+      className={`grid place-items-center rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)] ${on ? 'text-[var(--accent)]' : 'text-[var(--text-faint)] hover:text-[var(--text)]'} ${className}`}>
       <Star aria-hidden size={13} fill={on ? 'currentColor' : 'none'} />
     </button>
   )
@@ -45,7 +45,7 @@ export function QuickAccessNav({ quick, runner, allowed }: { quick: QuickState; 
   const row = (e: QuickEntry) => (
     <li key={e.key} className="group flex items-center">
       <button type="button" onClick={() => runTarget(entryTarget(e), runner)}
-        className="flex-1 min-w-0 h-[28px] px-2.5 flex items-center gap-2.5 rounded-[7px] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
+        className="flex-1 min-w-0 h-[40px] sm:h-[28px] px-2.5 flex items-center gap-2.5 rounded-[7px] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
         <EntryIcon e={e} size={14} /><span className="truncate">{entryLabel(e, tx)}</span>
       </button>
     </li>
@@ -78,7 +78,7 @@ export function QuickAccessPanel({ quick, runner, allowed }: { quick: QuickState
   ]
   if (cols.every((c) => !c.items.length)) return null
   return (
-    <section aria-labelledby="ws-quick" className="mb-6" data-testid="ws-quick-panel">
+    <section aria-labelledby="ws-quick" className="mb-6" data-tour="quick-access" data-testid="ws-quick-panel">
       <h2 id="ws-quick" className="mb-2 text-[12px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{tx('Quick access')}</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         {cols.map(({ id, title, Icon, items, empty }) => (
@@ -89,12 +89,12 @@ export function QuickAccessPanel({ quick, runner, allowed }: { quick: QuickState
                 {items.map((e) => (
                   <li key={e.key} className="flex items-center gap-1 min-w-0">
                     <button type="button" onClick={() => runTarget(entryTarget(e), runner)}
-                      className="flex-1 min-w-0 h-[30px] px-1.5 flex items-center gap-2 rounded-[6px] text-[13px] text-left hover:bg-[var(--surface-2)]">
+                      className="flex-1 min-w-0 h-[40px] sm:h-[30px] px-1.5 flex items-center gap-2 rounded-[6px] text-[13px] text-left hover:bg-[var(--surface-2)]">
                       <span className="text-[var(--text-faint)]"><EntryIcon e={e} /></span>
                       <span className="truncate">{entryLabel(e, tx)}</span>
                       {id === 'most-used' && <span className="ml-auto text-[11px] tabular-nums text-[var(--text-faint)]">×{e.count}</span>}
                     </button>
-                    <StarButton item={e} on={quick.favKeys.has(e.key)} toggle={quick.toggle} className="w-7 h-7 shrink-0" />
+                    <StarButton item={e} on={quick.favKeys.has(e.key)} toggle={quick.toggle} className="w-10 h-10 sm:w-7 sm:h-7 shrink-0" />
                   </li>
                 ))}
               </ul>

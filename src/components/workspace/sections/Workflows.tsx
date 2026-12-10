@@ -128,7 +128,7 @@ function WorkflowsTab({ go }: { go: SectionProps['actions']['go'] }) {
           </div>
         </section>
       )}
-      <section aria-labelledby="wf-templates" className="mb-6">
+      <section aria-labelledby="wf-templates" className="mb-6" data-tour="workflow-templates">
         <SectionLabel id="wf-templates">{tx('Start a workflow')}</SectionLabel>
         <div className="grid gap-3 sm:grid-cols-2">
           {all.map((tpl) => {
@@ -139,7 +139,7 @@ function WorkflowsTab({ go }: { go: SectionProps['actions']['go'] }) {
                   <p className="m-0 text-[13.5px] font-medium [overflow-wrap:anywhere]">{t(tpl.title)}</p>
                   {!tpl.builtIn && (
                     <button type="button" aria-label={tx('Delete template')} title={tx('Delete template')} onClick={() => setOwn(own.filter((o) => o.id !== tpl.id))}
-                      className="shrink-0 text-[var(--text-faint)] hover:text-[var(--danger)]"><Trash2 size={14} aria-hidden /></button>
+                      className="shrink-0 text-[var(--text-faint)] hover:text-[var(--danger)] grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Trash2 size={14} aria-hidden /></button>
                   )}
                 </div>
                 <p className="m-0 text-[12.5px] text-[var(--text-dim)] flex-1">{tpl.summary ? t(tpl.summary) : tx('Your own template')} · {tx('{{n}} steps', { n: tpl.steps.length })}</p>
@@ -193,7 +193,7 @@ function ListCard({ list, onChange, onRemove, projects }: { list: Checklist; onC
               {personName(i.assignee, tx)}{i.assignee && i.due ? ' · ' : ''}
               {i.due && <span className={isOverdue(i, day) ? 'text-[var(--warn)]' : ''}>{i.due}</span>}
             </span>
-            <button type="button" aria-label={tx('Remove item')} onClick={() => onChange(removeItem(list, i.id))} className="shrink-0 text-[var(--text-faint)] hover:text-[var(--danger)]"><Trash2 size={13} aria-hidden /></button>
+            <button type="button" aria-label={tx('Remove item')} onClick={() => onChange(removeItem(list, i.id))} className="shrink-0 text-[var(--text-faint)] hover:text-[var(--danger)] grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Trash2 size={13} aria-hidden /></button>
           </li>
         ))}
       </ul>
@@ -222,7 +222,7 @@ function GoalRow({ goal, onChange, onRemove }: { goal: Goal; onChange: (g: Goal)
         <div className="flex items-center gap-2 text-[12.5px]">
           <input type="number" min={0} className={`${inputClass} !w-[84px] tabular-nums`} aria-label={tx('Current value')} value={goal.current} onChange={(e) => onChange(setGoalCurrent(goal, Number(e.target.value)))} />
           <span className="text-[var(--text-dim)] tabular-nums">/ {goal.target}{goal.unit ? ` ${goal.unit}` : ''}</span>
-          <button type="button" aria-label={tx('Delete goal')} onClick={onRemove} className="text-[var(--text-faint)] hover:text-[var(--danger)]"><Trash2 size={13} aria-hidden /></button>
+          <button type="button" aria-label={tx('Delete goal')} onClick={onRemove} className="shrink-0 text-[var(--text-faint)] hover:text-[var(--danger)] grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><Trash2 size={13} aria-hidden /></button>
         </div>
       </div>
       <Bar pct={p.pct} label={goal.title} />
@@ -242,7 +242,7 @@ function ChecklistsTab({ data }: { data: SectionProps['data'] }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <select aria-label={tx('Show')} className={`${inputClass} !w-[180px]`} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
+        <select aria-label={tx('Show')} className={`${inputClass} sm:!w-[180px]`} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
           <option value="all">{tx('All lists')}</option>
           {(['personal', 'team', 'project'] as Scope[]).map((s) => <option key={s} value={s}>{scopeLabel(s, tx)}</option>)}
         </select>
@@ -251,7 +251,7 @@ function ChecklistsTab({ data }: { data: SectionProps['data'] }) {
           <Primary onClick={() => setNewList({ title: '', scope: 'personal', project: data.projects[0]?.id ?? '' })}>{tx('New checklist')}</Primary>
         </div>
       </div>
-      <section aria-labelledby="ck-lists" className="mb-6">
+      <section aria-labelledby="ck-lists" className="mb-6" data-tour="checklists">
         <SectionLabel id="ck-lists">{tx('Checklists')}</SectionLabel>
         {shown.length === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{tx('No checklists here yet.')}</p>
           : <div className="grid gap-3 lg:grid-cols-2">
