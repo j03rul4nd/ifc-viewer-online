@@ -8,6 +8,7 @@ import { useTx, rich, type Tx } from '../i18n'
 import { useAccess, type PersonaId } from '../roles'
 import GainPanel from '../GainPanel'
 import TrustStrip from '../TrustStrip'
+import DeliveryStatus from './DeliveryStatus'
 import type { SectionId } from '../registry'
 
 /** The first thing each person came for. Sample counts, one line each, each with its way forward. */
@@ -156,6 +157,7 @@ export default function Overview({ data, actions }: SectionProps) {
       <>
         <Head title={tx("Your workspace")} sub={`${data.account.org} · ${plan}`} />
         <GainPanel plan={data.account.plan} />
+        <DeliveryStatus />
         <Panel className="p-4 sm:p-5 mb-6"><CreditBar data={data} onTopUp={actions.topUp} /></Panel>
         <SetupChecklist actions={actions} />
         <TrustStrip />
@@ -170,6 +172,8 @@ export default function Overview({ data, actions }: SectionProps) {
       <Head title={tx("Overview")} sub={`${data.account.org} · ${plan}`} action={can('version.upload') ? <Primary onClick={actions.newJob}>{tx("Run a cloud job")}</Primary> : undefined} />
 
       <GainPanel plan={data.account.plan} />
+
+      <DeliveryStatus />
 
       {data.account.plan === 'team' && <Today go={actions.go} />}
 
