@@ -121,12 +121,12 @@ export default function ProjectFixDialog({ finding, referenceId, fileNameOf, onC
         {state.s === 'blocked' && <p className="text-[var(--text-dim)]">{t(`fix.blocked.${state.reason === 'device_too_large' ? 'device' : 'size'}`)}</p>}
         {state.s === 'error' && <p className="text-[var(--danger)]">{t('fix.error', { message: state.message })}</p>}
         {state.s === 'ready' && !state.plan.ok && (
-          <p data-testid="project-fix-refused" className="text-[var(--text-dim)]">{t(`fix.refused.${state.plan.reason}`)}</p>
+          <p data-testid="project-fix-refused" className="text-[var(--text-dim)]">{t(`fix.refused.${state.plan.reason}`, { offset: state.plan.offsetM ?? 0, reference: fileNameOf(referenceId) })}</p>
         )}
         {fix && !done && (
           <section data-testid={`project-fix-${fix.id}`} className="flex flex-col gap-2">
             <p className="text-[var(--text-dim)]">
-              {fix.id === 'alignStoreys' ? t('fix.why.alignStoreys', { offset: fix.offsetM ?? 0 }) : t('fix.why.alignGeoref')}
+              {fix.id === 'alignStoreys' ? t('fix.why.alignStoreys', { count: fix.diffs.length }) : t('fix.why.alignGeoref')}
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-left tabular-nums">
@@ -153,7 +153,7 @@ export default function ProjectFixDialog({ finding, referenceId, fileNameOf, onC
             </p>
           </section>
         )}
-        {fixState && <FixResultSummary state={fixState} onDismiss={onClose} />}
+        {fixState && <FixResultSummary state={fixState} onDismiss={onClose} headline={t(`fix.done.${finding.id}`, { reference: fileNameOf(referenceId) })} />}
       </div>
     </Modal>
   )

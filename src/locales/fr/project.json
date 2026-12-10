@@ -108,7 +108,7 @@
     "open": "Vérifier et corriger",
     "hint": "Aligner ce modèle sur la référence {{reference}}",
     "title": {
-      "X-01": "Aligner les altitudes des niveaux",
+      "X-01": "Corriger les valeurs Elevation des niveaux",
       "X-02": "Copier le géoréférencement de référence"
     },
     "description": "Modifie uniquement {{model}}. Référence : {{reference}}.",
@@ -127,11 +127,13 @@
       "alreadyAligned": "Rien à changer : ce modèle correspond déjà à la référence.",
       "noStoreys": "L'un des modèles n'a pas d'altitudes de niveau.",
       "unmatchedStoreys": "Tous les niveaux n'ont pas d'homonyme dans la référence. Seul un décalage uniforme sur tous les niveaux est corrigé automatiquement.",
-      "notUniform": "Les niveaux ne sont pas tous décalés de la même valeur. Corrigez-les dans le logiciel auteur."
+      "notUniform": "Les niveaux ne sont pas tous décalés de la même valeur. Corrigez-les dans le logiciel auteur.",
+      "physicalOffset": "Ce modèle est physiquement décalé de {{offset}} m par rapport à {{reference}} : ses niveaux sont réellement à d'autres hauteurs en 3D, modifier les valeurs masquerait le problème. Réexportez-le depuis le logiciel auteur avec le même niveau de référence ou point topographique que le modèle de référence.",
+      "noPlacement": "La position des niveaux n'a pas pu être lue : impossible de distinguer un attribut erroné d'un décalage réel."
     },
     "why": {
       "alignGeoref": "La conversion cartographique et le SCR du modèle de référence sont écrits dans ce modèle.",
-      "alignStoreys": "Chaque niveau est à {{offset}} m de la référence. Chaque Elevation prend la valeur de référence."
+      "alignStoreys": "Pour {{count}} niveau(x), la valeur Elevation ne correspond pas à la position 3D du niveau, qui correspond déjà à la référence. Seules les valeurs Elevation sont corrigées."
     },
     "col": {
       "field": "Champ",
@@ -152,6 +154,10 @@
     "apply": "Appliquer à ce modèle",
     "applying": "Application et revérification…",
     "cancel": "Annuler",
-    "close": "Fermer"
+    "close": "Fermer",
+    "done": {
+      "X-01": "Altitudes des niveaux alignées sur {{reference}}",
+      "X-02": "Géoréférencement aligné sur {{reference}}"
+    }
   }
 }

@@ -108,7 +108,7 @@
     "open": "检查并修复",
     "hint": "将此模型与参考模型 {{reference}} 对齐",
     "title": {
-      "X-01": "对齐楼层标高",
+      "X-01": "修正楼层 Elevation 值",
       "X-02": "复制参考模型的地理参照"
     },
     "description": "仅修改 {{model}}。参考：{{reference}}。",
@@ -127,11 +127,13 @@
       "alreadyAligned": "无需修改：此模型已与参考一致。",
       "noStoreys": "其中一个模型没有楼层标高。",
       "unmatchedStoreys": "并非每个楼层都能在参考中找到同名楼层。只有所有楼层统一偏移时才会自动修复。",
-      "notUniform": "各楼层的偏移量不一致。请在建模软件中修正。"
+      "notUniform": "各楼层的偏移量不一致。请在建模软件中修正。",
+      "physicalOffset": "此模型相对 {{reference}} 在物理上偏移了 {{offset}} m：楼层在三维中确实位于其他高度，修改数值会掩盖问题。请在建模软件中使用与参考模型相同的基准标高或测量点重新导出。",
+      "noPlacement": "无法读取楼层位置，因此无法区分属性错误和真实偏移。"
     },
     "why": {
       "alignGeoref": "将参考模型的地图转换和坐标参照系写入此模型。",
-      "alignStoreys": "所有楼层都与参考相差 {{offset}} m。每个 Elevation 都设为参考值。"
+      "alignStoreys": "有 {{count}} 个楼层的 Elevation 值与楼层自身的三维位置不一致（三维位置已与参考一致）。只修正 Elevation 值。"
     },
     "col": {
       "field": "字段",
@@ -152,6 +154,10 @@
     "apply": "应用到此模型",
     "applying": "正在应用并重新检查…",
     "cancel": "取消",
-    "close": "关闭"
+    "close": "关闭",
+    "done": {
+      "X-01": "楼层标高已与 {{reference}} 对齐",
+      "X-02": "地理参照已与 {{reference}} 对齐"
+    }
   }
 }

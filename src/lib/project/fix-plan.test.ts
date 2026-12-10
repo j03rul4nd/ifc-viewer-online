@@ -34,6 +34,19 @@ const mutateGeoref = (t: string) => t
   .replace("IFCPROJECTEDCRS('EPSG:25831'", "IFCPROJECTEDCRS('EPSG:25830'")
   .replace(/IFCMAPCONVERSION\(#10,#63,[^)]*\)/, `IFCMAPCONVERSION(#10,#63,432294.67,4580001.72,3.1,${Math.cos(ROT * Math.PI / 180)},${Math.sin(ROT * Math.PI / 180)},1.)`)
 const shiftStoreys = (t: string, dz: number) => t.replace(/(IFCBUILDINGSTOREY\([^\n]*,)(-?[\d.E+-]+)\);/g, (_m, head: string, v: string) => `${head}${Number((Number(v) + dz).toFixed(4))});`)
+/** Move every storey for real: Elevation AND its placement point Z (storeys sit under a Z=0 building). */
+function shiftStoreys3d(t: string, dz: number): string {
+  const lines = new Map(t.split('\n').map((l) => [l.slice(0, l.indexOf('=')), l] as const))
+  let out = shiftStoreys(t, dz)
+  for (const l of t.split('\n').filter((x) => x.includes('IFCBUILDINGSTOREY('))) {
+    const lp = l.split(',')[5]
+    const axis = lines.get(lp)!.match(/\(#\d+,(#\d+)\)/)![1]
+    const pt = lines.get(axis)!.match(/\((#\d+)/)![1]
+    out = out.replace(new RegExp(`^${pt}=IFCCARTESIANPOINT\\(\\(([^,]+),([^,]+),([^)]+)\\)\\);`, 'm'),
+      (_m, x: string, y: string, z: string) => `${pt}=IFCCARTESIANPOINT((${x},${y},${Number((Number(z) + dz).toFixed(4))}));`)
+  }
+  return out
+}
 
 let api: IfcAPI
 let texts: Record<string, string>
@@ -109,7 +122,7 @@ describe('P9 X-02 align georeference (hotel-vela M)', () => {
 })
 
 describe('P9 X-01 align storeys (hotel-vela M)', () => {
-  it('uniform +0.15 m offset: Elevations reset to the reference; the reopened file matches and X-01 disappears', () => {
+  it('attribute-only +0.15 m mismatch (placement Z at the reference): Elevations reset to the reference; the reopened file matches and X-01 disappears', () => {
     const m = shiftStoreys(texts.M, 0.15)
     const before = findings({ A: texts.A, S: texts.S, M: m })
     expect(before.f.some((x) => x.id === 'X-01' && x.modelId === 'hotel-vela-M')).toBe(true)
@@ -130,10 +143,20 @@ describe('P9 X-01 align storeys (hotel-vela M)', () => {
     expect(after.f.filter((x) => x.id === 'X-01')).toEqual([])
   })
 
-  it('refuses a non-uniform offset', () => {
-    let n = 0
-    const uneven = texts.M.replace(/(IFCBUILDINGSTOREY\([^\n]*,)(-?[\d.E+-]+)\);/g, (_m, h: string, v: string) => `${h}${Number(v) + (n++ === 0 ? 0.3 : 0.15)});`)
-    expect(planStoreyAlign(probe(uneven), probe(texts.A))).toEqual({ ok: false, reason: 'notUniform' })
+  it('real 3D offset (Elevation = placement Z, both +0.15 m): no fix, explained as a physical offset', () => {
+    const m = shiftStoreys3d(texts.M, 0.15)
+    const before = findings({ A: texts.A, S: texts.S, M: m })
+    expect(before.f.some((x) => x.id === 'X-01' && x.modelId === 'hotel-vela-M')).toBe(true)
+    const p = probe(m)
+    const orig = new Map(probe(texts.M).storeys!.map((s) => [s.id, s.placementZ ?? NaN]))
+    expect(p.storeys!.every((s) => Math.abs((s.placementZ ?? NaN) - orig.get(s.id)! - 0.15) < 1e-6)).toBe(true)
+    expect(planStoreyAlign(p, probe(texts.A))).toEqual({ ok: false, reason: 'physicalOffset', offsetM: 0.15 })
+  })
+
+  it('a non-uniform 3D offset is refused without a fix', () => {
+    const p = probe(shiftStoreys3d(texts.M, 0.15))
+    p.storeys![0] = { ...p.storeys![0], elevation: p.storeys![0].elevation + 0.2, placementZ: (p.storeys![0].placementZ ?? 0) + 0.2 }
+    expect(planStoreyAlign(p, probe(texts.A))).toEqual({ ok: false, reason: 'notUniform' })
   })
 
   it('refuses when a storey has no namesake in the reference', () => {

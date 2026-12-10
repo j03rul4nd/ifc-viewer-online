@@ -108,7 +108,7 @@
     "open": "Prüfen und korrigieren",
     "hint": "Dieses Modell an der Referenz {{reference}} ausrichten",
     "title": {
-      "X-01": "Geschosshöhen angleichen",
+      "X-01": "Elevation-Werte der Geschosse korrigieren",
       "X-02": "Georeferenz der Referenz übernehmen"
     },
     "description": "Ändert nur {{model}}. Referenz: {{reference}}.",
@@ -127,11 +127,13 @@
       "alreadyAligned": "Nichts zu ändern: Dieses Modell entspricht bereits der Referenz.",
       "noStoreys": "Eines der Modelle hat keine Geschosshöhen.",
       "unmatchedStoreys": "Nicht jedes Geschoss hat ein gleichnamiges in der Referenz. Automatisch korrigiert wird nur ein einheitlicher Versatz aller Geschosse.",
-      "notUniform": "Die Geschosse sind nicht alle gleich versetzt. Korrigieren Sie sie im Autorenwerkzeug."
+      "notUniform": "Die Geschosse sind nicht alle gleich versetzt. Korrigieren Sie sie im Autorenwerkzeug.",
+      "physicalOffset": "Dieses Modell ist physisch um {{offset}} m gegenüber {{reference}} versetzt: Die Geschosse liegen in 3D tatsächlich auf anderen Höhen, Werte zu ändern würde das Problem verdecken. Exportieren Sie es im Autorenwerkzeug mit derselben Bezugsebene bzw. demselben Vermessungspunkt wie das Referenzmodell neu.",
+      "noPlacement": "Die Geschosslage konnte nicht gelesen werden, daher lässt sich ein falsches Attribut nicht von einem echten Versatz unterscheiden."
     },
     "why": {
       "alignGeoref": "Kartenkonvertierung und KBS des Referenzmodells werden in dieses Modell geschrieben.",
-      "alignStoreys": "Jedes Geschoss liegt {{offset}} m neben der Referenz. Jede Elevation erhält den Referenzwert."
+      "alignStoreys": "Bei {{count}} Geschoss(en) weicht der Elevation-Wert von der eigenen 3D-Lage ab, die bereits der Referenz entspricht. Nur die Elevation-Werte werden korrigiert."
     },
     "col": {
       "field": "Feld",
@@ -152,6 +154,10 @@
     "apply": "Auf dieses Modell anwenden",
     "applying": "Wird angewendet und geprüft…",
     "cancel": "Abbrechen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "done": {
+      "X-01": "Geschosshöhen an {{reference}} angeglichen",
+      "X-02": "Georeferenz an {{reference}} angeglichen"
+    }
   }
 }

@@ -5,9 +5,9 @@
 //  - X-02 alignGeoref  copy the reference IfcMapConversion + IfcProjectedCRS
 //                      (SET_MAP_CONVERSION, F4a). Scale is rescaled when the two
 //                      models use different length units.
-//  - X-01 alignStoreys set each storey Elevation to the reference value, only
-//                      when EVERY storey matches one in the reference and they
-//                      are all offset by the same amount.
+//  - X-01 alignStoreys correct storey Elevation attributes that disagree with
+//                      their own placement Z (placement already at the reference
+//                      level). A real 3D offset is never "fixed": explained only.
 // X-03..X-07 are report-only: no planner here on purpose.
 
 import type { EditDiff } from '../../types'
@@ -20,7 +20,7 @@ export type ProjectFixCheck = 'X-01' | 'X-02'
 
 export type ProjectFixRefusal =
   | 'noReferenceGeoref' | 'scaledConversion' | 'noModelContext' | 'noSite'
-  | 'alreadyAligned' | 'noStoreys' | 'unmatchedStoreys' | 'notUniform'
+  | 'alreadyAligned' | 'noStoreys' | 'unmatchedStoreys' | 'notUniform' | 'noPlacement' | 'physicalOffset'
 
 export interface ProjectFixChange {
   /** i18n key suffix under project:fix.field.* , or a storey name (`label`). */
@@ -41,7 +41,7 @@ export interface ProjectFixProposal {
   offsetM?: number
 }
 
-export type ProjectFixPlan = { ok: true; fix: ProjectFixProposal } | { ok: false; reason: ProjectFixRefusal }
+export type ProjectFixPlan = { ok: true; fix: ProjectFixProposal } | { ok: false; reason: ProjectFixRefusal; offsetM?: number }
 
 /** Same offset for every storey within this tolerance (metres). */
 export const UNIFORM_TOL_M = 1e-3
@@ -115,36 +115,54 @@ export function planGeorefAlign(
   return { ok: true, fix: { id: 'alignGeoref', check: 'X-02', diffs: [diff], changes, moves: true } }
 }
 
-/** X-01: set every storey Elevation to the reference one, if they share one offset. */
+/**
+ * X-01: correct storey Elevation attributes when the storey's own placement Z
+ * already matches the reference storey's placement Z: only the attribute
+ * disagrees, so rewriting it to the reference value is truthful. When the
+ * placement moved by the same amount as Elevation the model is physically offset
+ * in 3D: no fix, the user re-exports from the authoring tool ('physicalOffset').
+ */
 export function planStoreyAlign(target: GeoProbeResult, reference: GeoProbeResult): ProjectFixPlan {
   const ts = target.storeys ?? []
   const rs = reference.storeys ?? []
   if (ts.length === 0 || rs.length === 0) return { ok: false, reason: 'noStoreys' }
   const ft = target.unit.factor || 1
   const fr = reference.unit.factor || 1
-  const refByName = new Map<string, number>()
+  const refByName = new Map<string, { elevM: number; placeM: number | null }>()
   const dupNames = new Set<string>()
   for (const s of rs) {
     const k = normStoreyName(s.name)
     if (refByName.has(k)) dupNames.add(k)
-    refByName.set(k, s.elevation * fr)
+    refByName.set(k, { elevM: s.elevation * fr, placeM: s.placementZ == null ? null : s.placementZ * fr })
   }
-  const pairs: { id: number; name: string; beforeM: number; afterM: number; before: number }[] = []
+  /** dPlaceM: storey placement Z minus the reference storey's placement Z (metres). */
+  type Pair = { id: number; name: string; beforeM: number; afterM: number; before: number; dPlaceM: number | null }
+  const pairs: Pair[] = []
   for (const s of ts) {
     const k = normStoreyName(s.name)
-    const refM = dupNames.has(k) ? undefined : refByName.get(k)
-    if (refM === undefined) return { ok: false, reason: 'unmatchedStoreys' }
-    pairs.push({ id: s.id, name: s.name, beforeM: s.elevation * ft, afterM: refM, before: s.elevation })
+    const r = dupNames.has(k) ? undefined : refByName.get(k)
+    if (r === undefined) return { ok: false, reason: 'unmatchedStoreys' }
+    const dPlaceM = s.placementZ == null || r.placeM === null ? null : s.placementZ * ft - r.placeM
+    pairs.push({ id: s.id, name: s.name, beforeM: s.elevation * ft, afterM: r.elevM, before: s.elevation, dPlaceM })
   }
-  const offsets = pairs.map((p) => p.beforeM - p.afterM)
-  if (offsets.every((o) => Math.abs(o) <= UNIFORM_TOL_M)) return { ok: false, reason: 'alreadyAligned' }
-  if (pairs.length < 2 || offsets.some((o) => Math.abs(o - offsets[0]) > UNIFORM_TOL_M)) return { ok: false, reason: 'notUniform' }
-
-  const diffs: EditDiff[] = pairs.map((p) => ({
-    type: 'SET_STOREY_ELEVATION', expressId: p.id, oldValue: p.before, newValue: clean(p.afterM / ft),
-  }))
-  const changes: ProjectFixChange[] = pairs.map((p) => ({ field: 'storey', label: p.name, before: `${fmt(p.beforeM)} m`, after: `${fmt(p.afterM)} m` }))
-  return { ok: true, fix: { id: 'alignStoreys', check: 'X-01', diffs, changes, moves: false, offsetM: Number(offsets[0].toFixed(3)) } }
+  const off = pairs.filter((p) => Math.abs(p.beforeM - p.afterM) > UNIFORM_TOL_M)
+  if (off.length === 0) return { ok: false, reason: 'alreadyAligned' }
+  if (off.some((p) => p.dPlaceM === null)) return { ok: false, reason: 'noPlacement' }
+  // Attribute wrong: the placement already sits at the reference level, Elevation does not.
+  const attributeWrong = (p: Pair) => Math.abs(p.dPlaceM!) <= UNIFORM_TOL_M
+  if (off.every(attributeWrong)) {
+    const diffs: EditDiff[] = off.map((p) => ({
+      type: 'SET_STOREY_ELEVATION', expressId: p.id, oldValue: p.before, newValue: clean(p.afterM / ft),
+    }))
+    const changes: ProjectFixChange[] = off.map((p) => ({ field: 'storey', label: p.name, before: `${fmt(p.beforeM)} m`, after: `${fmt(p.afterM)} m` }))
+    return { ok: true, fix: { id: 'alignStoreys', check: 'X-01', diffs, changes, moves: false, offsetM: Number((off[0].beforeM - off[0].afterM).toFixed(3)) } }
+  }
+  // Elevation agrees with the placement: the storeys really are offset in 3D.
+  if (off.every((p) => Math.abs(p.dPlaceM! - (p.beforeM - p.afterM)) <= UNIFORM_TOL_M)) {
+    const d = off.map((p) => p.beforeM - p.afterM)
+    if (d.every((x) => Math.abs(x - d[0]) <= UNIFORM_TOL_M)) return { ok: false, reason: 'physicalOffset', offsetM: Number(d[0].toFixed(3)) }
+  }
+  return { ok: false, reason: 'notUniform' }
 }
 
 /** The planner for a cross-model finding; null for the report-only checks. */
