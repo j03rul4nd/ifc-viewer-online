@@ -5,7 +5,7 @@
 // gate); manual and document records stay here with their sign-offs.
 // Statuses come from evidence only (src/lib/tender/status.ts, D-39).
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EirRule, EirRuleType, EirSeverity } from '../../lib/eir'
 import type { GateCheck, GateSeverity } from '../../lib/quality-gate/gate'
@@ -17,7 +17,7 @@ import {
   type MethodKind, type RequirementCategory, type RequirementRecord, type RequirementRegister, type RequirementStatus,
   type VerificationMethod,
 } from '../../lib/tender'
-import { clearRegister, loadRegister, saveRegister } from '../../lib/tender/register-store'
+import { clearRegister, loadRegister, REGISTER_EVENT, saveCompiled, saveRegister } from '../../lib/tender/register-store'
 import { EirDatalists, RULE_TYPES, SEVERITIES, defaultsForType, inputCls, RuleFields, RuleScope } from '../eir/EirRuleFields'
 
 const CATEGORIES: RequirementCategory[] = ['model_data', 'naming', 'quality', 'coordination', 'delivery', 'document', 'other']
@@ -64,6 +64,11 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
+  useEffect(() => {
+    const on = () => setReg(loadRegister())
+    window.addEventListener(REGISTER_EVENT, on)
+    return () => window.removeEventListener(REGISTER_EVENT, on)
+  }, [])
   const commit = (next: RequirementRegister) => setReg(saveRegister(next))
   const patch = (id: string, fn: (r: RequirementRecord) => RequirementRecord) => {
     if (!reg) return
@@ -93,6 +98,7 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
     setError(null)
     const noRule = skipped.filter((s) => s.reason === 'no_naming_rule').length
     setNotice(t('tender.used', { count: compiled.size }) + (noRule ? ` ${t('tender.noNamingRule', { count: noRule })}` : ''))
+    saveCompiled(compiled)
     onUse(payload)
   }
 

@@ -26,3 +26,20 @@ describe('register store (TC-2)', () => {
     expect(loadRegister(kv)).toBeNull()
   })
 })
+
+import { loadCompiled, saveCompiled } from './register-store'
+import { measuredBy } from './evidence'
+
+describe('evidence loop (TC-3)', () => {
+  it('remembers what went into the package and only feeds records a check measured', () => {
+    const kv = mem()
+    saveCompiled(new Map([['R-001', 'ids'], ['R-002', 'gate'], ['R-003', 'naming']]), kv)
+    const compiled = loadCompiled(kv)
+    expect([...compiled.keys()]).toEqual(['R-001', 'R-002', 'R-003'])
+    const base = { at: '2026-12-10T00:00:00Z', fileName: 'a.ifc', fileSha256: 'x' }
+    // A file checked against another package: nothing of ours ran.
+    expect(measuredBy({ ...base, ids: { specs: [{ name: 'Doors' }] } as never, gate: { checks: [{ id: 'min-score' }] } as never }, compiled).size).toBe(0)
+    const hit = measuredBy({ ...base, ids: { specs: [{ name: '[R-001] Doors' }] } as never, gate: { checks: [{ id: 'R-002' }] } as never }, compiled)
+    expect([...hit.keys()]).toEqual(['R-001', 'R-002'])
+  })
+})
