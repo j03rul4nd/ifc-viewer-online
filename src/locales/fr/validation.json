@@ -634,5 +634,24 @@
     "applying": "Application et revérification…",
     "cancel": "Annuler",
     "close": "Fermer"
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "Le géoréférencement diffère du modèle de référence {{reference}}. Exportez avec les mêmes coordonnées partagées et la même conversion cartographique que la référence.",
+      "project-storey-offset": "Les niveaux d'étage diffèrent du modèle de référence {{reference}}. Alignez les niveaux sur la référence avant l'export.",
+      "project-origin-shift": "Ce modèle est placé loin du modèle de référence {{reference}}. Vérifiez les unités et utilisez l'origine partagée de la référence."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Pratique structure : poteaux, poutres et barres portent profil et matériau sur leur type (IfcColumnType, IfcBeamType) ; le métré acier et l'échange avec le calcul les y lisent.",
+        "RULE_MISSING_STOREY": "Les modèles structure se coordonnent étage par étage avec l'architecture ; les pièces hors étage ne peuvent pas être rattachées aux niveaux de référence."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Les modèles d'architecture produisent les nomenclatures de portes, fenêtres et murs à partir de leurs types ; les éléments sans type en sont exclus."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Pratique CVC/fluides : tronçons et terminaux sont dimensionnés et spécifiés sur leur type (ex. IfcDuctSegmentType) ; sans lui, les nomenclatures de réseaux restent vides."
+      }
+    }
   }
 }

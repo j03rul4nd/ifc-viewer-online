@@ -633,5 +633,24 @@
     "applying": "正在应用并重新检查…",
     "cancel": "取消",
     "close": "关闭"
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "地理参照与参考模型 {{reference}} 不一致。请使用与参考模型相同的共享坐标和地图转换导出。",
+      "project-storey-offset": "楼层标高与参考模型 {{reference}} 不一致。导出前请将标高与参考模型对齐。",
+      "project-origin-shift": "该模型的位置远离参考模型 {{reference}}。请检查单位并使用参考模型的共享原点。"
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "结构实践：柱、梁和杆件的截面与材料记录在其类型上（IfcColumnType、IfcBeamType）；钢材算量和结构分析交换从那里读取。",
+        "RULE_MISSING_STOREY": "结构模型与建筑模型逐层协调；不属于任何楼层的构件无法与参考标高匹配。"
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "建筑模型根据类型生成门、窗和墙明细表；没有类型的构件不会出现在其中。"
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "机电实践：管段和末端设备的尺寸与规格定义在其类型上（如 IfcDuctSegmentType）；没有类型，系统明细表将为空。"
+      }
+    }
   }
 }

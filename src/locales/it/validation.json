@@ -634,5 +634,24 @@
     "applying": "Applicazione e ricontrollo…",
     "cancel": "Annulla",
     "close": "Chiudi"
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "La georeferenziazione differisce dal modello di riferimento {{reference}}. Esporta con le stesse coordinate condivise e la stessa conversione cartografica del riferimento.",
+      "project-storey-offset": "I livelli di piano differiscono dal modello di riferimento {{reference}}. Allinea i livelli al riferimento prima di esportare.",
+      "project-origin-shift": "Questo modello è posizionato lontano dal modello di riferimento {{reference}}. Controlla le unità e usa l'origine condivisa del riferimento."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Prassi strutturale: pilastri, travi e aste portano profilo e materiale sul loro tipo (IfcColumnType, IfcBeamType); il computo dell'acciaio e lo scambio con il calcolo li leggono da lì.",
+        "RULE_MISSING_STOREY": "I modelli strutturali si coordinano piano per piano con l'architettura; gli elementi fuori da un piano non si possono associare ai livelli di riferimento."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "I modelli architettonici generano gli abachi di porte, finestre e muri dai loro tipi; gli elementi senza tipo ne restano fuori."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Prassi impiantistica: tratti e terminali sono dimensionati e specificati sul loro tipo (es. IfcDuctSegmentType); senza di esso, gli abachi degli impianti restano vuoti."
+      }
+    }
   }
 }

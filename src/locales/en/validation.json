@@ -616,7 +616,22 @@
       "tekla-no-storeys": "All parts sit in one level. Map the model to building storeys in the export settings so each part lands on its storey.",
       "script-converter": "The file seems written by a script or converter: the header is empty, OwnerHistory is missing or text encoding is broken. Fix the export script or converter settings.",
       "guid-copy-cluster": "Several elements share the same GlobalId, typical of copied elements or groups. Regenerate the duplicated IDs.",
-      "mapconversion-scale": "The map conversion scale does not match the project length unit, so the model lands 1000 times off. Set the scale to match the unit (0.001 for millimetres)."
+      "mapconversion-scale": "The map conversion scale does not match the project length unit, so the model lands 1000 times off. Set the scale to match the unit (0.001 for millimetres).",
+      "project-georef-mismatch": "Georeferencing differs from the reference model {{reference}}. Export with the same shared coordinates and map conversion as the reference.",
+      "project-storey-offset": "Storey levels differ from the reference model {{reference}}. Align the levels with the reference before exporting.",
+      "project-origin-shift": "This model is placed away from the reference model {{reference}}. Check the units and use the shared origin of the reference."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Structural practice: columns, beams and members carry profile and material on their type (IfcColumnType, IfcBeamType); steel takeoff and analysis exchange read them from there.",
+        "RULE_MISSING_STOREY": "Structural models are coordinated storey by storey with architecture; parts outside a storey cannot be matched to the reference levels."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Architecture models drive door, window and wall schedules from their types; untyped elements drop out of them."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "MEP practice: segments and terminals are sized and specified on their type (e.g. IfcDuctSegmentType); without it, system schedules stay empty."
+      }
     }
   },
   "verifiedFix": {

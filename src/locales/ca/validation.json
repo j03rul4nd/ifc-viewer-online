@@ -634,5 +634,24 @@
     "applying": "Aplicant i tornant a comprovar…",
     "cancel": "Cancel·la",
     "close": "Tanca"
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "La georeferenciació difereix del model de referència {{reference}}. Exporta amb les mateixes coordenades compartides i conversió de mapa que la referència.",
+      "project-storey-offset": "Els nivells de planta difereixen del model de referència {{reference}}. Alinea els nivells amb la referència abans d'exportar.",
+      "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Pràctica estructural: pilars, bigues i barres porten perfil i material al seu tipus (IfcColumnType, IfcBeamType); l'amidament d'acer i l'intercanvi amb càlcul els llegeixen d'allà.",
+        "RULE_MISSING_STOREY": "Els models d'estructura es coordinen planta a planta amb arquitectura; les peces fora d'una planta no es poden casar amb els nivells de referència."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Els models d'arquitectura generen les taules de portes, finestres i murs a partir dels seus tipus; els elements sense tipus en queden fora."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Pràctica MEP: trams i terminals es dimensionen i especifiquen al seu tipus (p. ex. IfcDuctSegmentType); sense ell, les taules de sistemes queden buides."
+      }
+    }
   }
 }

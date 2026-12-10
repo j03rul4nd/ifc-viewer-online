@@ -135,7 +135,13 @@ export interface ProjectAdviceInput {
   findings: CrossFinding[]
   /** Model the advice is about (resolveAdviceModelId). */
   modelId: string
-  /** Verified knowledge source ids; only these may raise confidence. */
+  /**
+   * Verified knowledge source ids; only these may raise confidence. Optional on purpose:
+   * the UI passes the store's findings, whose severity runCrossModelChecks already capped
+   * to I via capSeverity(verifiedSources) when no cited source is verified, so W/E alone
+   * proves verification and I never lifts confidence above 0.4. WHY_LINES cite only
+   * sources marked verified in sources.json (asserted in diagnose-project.test.ts).
+   */
   verifiedSources?: ReadonlySet<string>
 }
 
@@ -188,19 +194,20 @@ export function projectCauses(p: ProjectAdviceInput): ProjectCause[] {
   return out.sort((a, b) => b.confidence - a.confidence)
 }
 
-export interface DisciplineWhy { ruleId: string; discipline: string; text: string; source: string }
+/** `key` is an i18n key in the validation namespace (probableCause.why.<discipline>.<rule>). */
+export interface DisciplineWhy { ruleId: string; discipline: string; key: string; source: string }
 
 /** ≤ 1 "In this project" line per discipline × rule. Every source cited is verified in sources.json. */
-const WHY_LINES: Record<string, Record<string, { text: string; source: string }>> = {
+const WHY_LINES: Record<string, Record<string, { source: string }>> = {
   structure: {
-    RULE_MISSING_TYPE: { text: 'Structural practice: columns, beams and members carry profile and material on their type (IfcColumnType, IfcBeamType); steel takeoff and analysis exchange read them from there.', source: 'iso-16739-2024' },
-    RULE_MISSING_STOREY: { text: 'Structural models are coordinated storey by storey with architecture; parts outside a storey cannot be matched to the reference levels.', source: 'ifc43-docs' },
+    RULE_MISSING_TYPE: { source: 'iso-16739-2024' },
+    RULE_MISSING_STOREY: { source: 'ifc43-docs' },
   },
   architecture: {
-    RULE_MISSING_TYPE: { text: 'Architecture models drive door, window and wall schedules from their types; untyped elements drop out of them.', source: 'iso-16739-2024' },
+    RULE_MISSING_TYPE: { source: 'iso-16739-2024' },
   },
   mep: {
-    RULE_MISSING_TYPE: { text: 'MEP practice: segments and terminals are sized and specified on their type (e.g. IfcDuctSegmentType); without it, system schedules stay empty.', source: 'iso-16739-2024' },
+    RULE_MISSING_TYPE: { source: 'iso-16739-2024' },
   },
 }
 
@@ -209,11 +216,12 @@ export function disciplineWhy(p: ProjectAdviceInput, ruleIds: string[]): Discipl
   if (p.ctx.models.length < 2) return undefined
   const own = p.ctx.models.find((m) => m.modelId === p.modelId)
   if (!own) return undefined
-  const table = WHY_LINES[own.discipline.startsWith('mep') ? 'mep' : own.discipline]
+  const group = own.discipline.startsWith('mep') ? 'mep' : own.discipline
+  const table = WHY_LINES[group]
   if (!table) return undefined
   for (const r of ruleIds) {
     const w = table[r]
-    if (w && (!p.verifiedSources || p.verifiedSources.has(w.source))) return { ruleId: r, discipline: own.discipline, ...w }
+    if (w && (!p.verifiedSources || p.verifiedSources.has(w.source))) return { ruleId: r, discipline: own.discipline, key: `probableCause.why.${group}.${r}`, source: w.source }
   }
   return undefined
 }

@@ -8,6 +8,7 @@ import signatures from '../../knowledge/signatures.json'
 import sourcesPack from '../../knowledge/sources.json'
 import type { SignaturesPack } from '../../knowledge/types'
 import type { ValidationIssue } from '../../types'
+import enValidation from '../../locales/en/validation.json'
 import { collectContextSummary } from '../context/collect'
 import type { ContextSummaryV2 } from '../context/types'
 import * as mut from '../project/__fixtures__/mutations'
@@ -125,7 +126,8 @@ describe('diagnose with project context (E-PROJECT P8)', () => {
     const p = project(hotel, s.modelId)
     expect(p.ctx.models.find((x) => x.modelId === s.modelId)?.discipline).toBe('structure')
     const why = disciplineWhy(p, ['RULE_MISSING_TYPE'])
-    expect(why?.text).toMatch(/^Structural practice/)
+    expect(why?.key).toBe('probableCause.why.structure.RULE_MISSING_TYPE')
+    expect((enValidation as unknown as { probableCause: { why: { structure: Record<string, string> } } }).probableCause.why.structure.RULE_MISSING_TYPE).toMatch(/^Structural practice/)
     expect(verifiedSources.has(why!.source)).toBe(true)
     expect(disciplineWhy(project([s], s.modelId), ['RULE_MISSING_TYPE'])).toBeUndefined()
   })

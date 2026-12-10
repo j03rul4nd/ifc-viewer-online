@@ -16,12 +16,6 @@ export function projectAdviceFor(modelId: string | null, ctx: ProjectContext | n
   return { ctx, findings, modelId }
 }
 
-/** English fallbacks for the project causes (locales may override probableCause.advice.<id>). */
-const PROJECT_ADVICE: Record<string, string> = {
-  'project-georef-mismatch': 'Georeferencing differs from the reference model {{reference}}. Export with the same shared coordinates / map conversion as the reference.',
-  'project-storey-offset': 'Storey levels differ from the reference model {{reference}}. Align the levels with the reference before exporting.',
-  'project-origin-shift': 'This model is placed away from the reference model {{reference}}. Check units and use the shared origin of the reference.',
-}
 
 /** Parsed header of a loaded model from the first 64 KB of its retained bytes (no copy). */
 function headerForModel(modelId: string | null): { parsed: IfcHeader; text: string } | undefined {
@@ -65,6 +59,7 @@ interface Props {
 export default function ProbableCauseCard({ modelId, issues }: Props) {
   const { t } = useTranslation('validation')
   const { t: tp } = useTranslation('project')
+  const tValidation = t as unknown as (key: string, opts?: Record<string, unknown>) => string
   const tProject = tp as unknown as (key: string, opts?: Record<string, unknown>) => string
   const modelCount = modelRegistry.size()
   const ctx = useProjectContextStore((s) => s.ctx)
@@ -90,7 +85,7 @@ export default function ProbableCauseCard({ modelId, issues }: Props) {
       </div>
       {top && (
         <p className="mt-1 leading-snug">
-          {t(`probableCause.advice.${top.id}`, { defaultValue: PROJECT_ADVICE[top.id], reference: top.project?.referenceFileName })}
+          {t(`probableCause.advice.${top.id}`, { reference: top.project?.referenceFileName })}
         </p>
       )}
       {top && top.evidenceRuleIds.length > 0 && (
@@ -104,7 +99,7 @@ export default function ProbableCauseCard({ modelId, issues }: Props) {
       )}
       {why && (
         <p className="mt-1 opacity-80" data-testid="probable-cause-why">
-          {why.text} <span className="opacity-60">[{why.source}]</span>
+          {tValidation(why.key)} <span className="opacity-60">[{why.source}]</span>
         </p>
       )}
     </div>
