@@ -1,3 +1,4 @@
+import { createFindingIsolation, type FindingTarget } from './lib/project/finding-isolation'
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
@@ -1078,6 +1079,17 @@ export default function App() {
   // Single-element isolation (localId). Overrides category filters in the viewer.
   const [isolatedElement,      setIsolatedElement]      = useState<number | null>(null)
   const [isolatedElementModel, setIsolatedElementModel] = useState<string | null>(null)
+  // E-PROJECT P7: a cross-model finding's elements isolated from the Project overview.
+  const [findingIsolated, setFindingIsolated] = useState(false)
+  const findingIsolation = useMemo(() => createFindingIsolation(() => viewerApiRef.current, setFindingIsolated), [])
+  // Undo a finding isolation, then put the regular filters back on top.
+  const clearFindingIsolation = useCallback((): void => {
+    findingIsolation.clear(() => {
+      const f = filtersRef.current
+      viewerApiRef.current?.applyFilters(f.hidden, f.isolated, f.hiddenElements, f.isolatedElement, f.isolatedElementModel)
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [findingIsolation])
   const [showUpload, setShowUpload]           = useState(false)
   useEffect(() => { showUploadRef.current = showUpload }, [showUpload])
   const [showExportModal, setShowExportModal] = useState(false)
@@ -1736,8 +1748,9 @@ export default function App() {
         // H — hide selected element · Shift+H — restore full visibility
         if (key === 'h') {
           if (e.shiftKey) {
-            if (hiddenElements.size > 0 || isolatedElement != null || isolated != null) {
+            if (hiddenElements.size > 0 || isolatedElement != null || isolated != null || findingIsolation.active) {
               e.preventDefault()
+              clearFindingIsolation()
               clearHiddenElements()
               setIsolatedElement(null)
               setIsolatedElementModel(null)
@@ -1766,7 +1779,7 @@ export default function App() {
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible])
+  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible, findingIsolation, clearFindingIsolation])
 
   // Element focus/select/reveal handlers
   const elementFocus = useElementFocus(viewerApiRef, modelTreeRef)
@@ -2943,11 +2956,12 @@ export default function App() {
 
   // Restore full visibility: clear hidden elements + element/category isolation.
   const handleRestoreVisibility = useCallback((): void => {
+    clearFindingIsolation()
     clearHiddenElements()
     setIsolatedElement(null)
     setIsolatedElementModel(null)
     setIsolated(null)
-  }, [clearHiddenElements])
+  }, [clearHiddenElements, clearFindingIsolation])
 
   const handleJumpToElement      = elementFocus.jumpToElement
   const handleSelectTreeElement  = useCallback(
@@ -2957,13 +2971,10 @@ export default function App() {
   const handleFocusElements      = elementFocus.focusElements
   const handleFrameElement       = elementFocus.frameElement
   // E-PROJECT P7: a cross-model finding's elements, isolated and framed in their own model.
-  const handleIsolateFindingElements = useCallback((targets: { expressId: number; modelId: string }[]): void => {
-    const v = viewerApiRef.current
-    if (!v || !targets.length) return
-    v.isolateElements(targets, true)
-    const first = targets[0].modelId
-    v.frameElements(targets.filter((x) => x.modelId === first).map((x) => x.expressId), first)
-  }, [])
+  // Goes through the app's visibility state: Shift+H and the context menu's show-all undo it.
+  const handleIsolateFindingElements = useCallback((targets: FindingTarget[]): void => {
+    findingIsolation.isolate(targets)
+  }, [findingIsolation])
   /**
    * Reveal, and report when it could not do exactly what was asked.
    *
@@ -6164,7 +6175,7 @@ export default function App() {
         onIsolateCategory={handleIsolateCategory}
         onReveal={handleRevealInTree}
         hiddenCount={hiddenElements.size}
-        isolationActive={isolatedElement != null}
+        isolationActive={isolatedElement != null || findingIsolated}
         onShowAllHidden={handleRestoreVisibility}
       />
 
