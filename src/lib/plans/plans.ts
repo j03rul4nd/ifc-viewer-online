@@ -21,7 +21,7 @@ export const PLAN_DEFS: PlanDef[] = [
     promise: 'My file opens, my client sees it and there is a record.',
     monthlyEur: PRICES.pro.monthly, yearlyEur: PRICES.pro.yearly,
     quotas: { storageGb: 20, maxFileMb: 1024, apiCallsMonth: 500, cloudCreditsMonth: 20, aiCreditsMonth: 50 },
-    includes: ['large_files', 'cloud_projects', 'client_link', 'certificates', 'score_history', 'qualified_timestamp', 'weekly_digest', 'server_autofix', 'hosted_api', 'cloud_storage_pickers', 'email_preview', 'email_tracking', 'clash_detection'],
+    includes: ['large_files', 'cloud_projects', 'client_link', 'certificates', 'score_history', 'qualified_timestamp', 'weekly_digest', 'server_autofix', 'hosted_api', 'cloud_storage_pickers', 'email_preview', 'email_tracking', 'clash_detection', 'cde_files', 'guided_workflows', 'client_templates', 'checklists_goals', 'command_search'],
     extends: 'free', highlighted: true,
   },
   {
@@ -29,7 +29,7 @@ export const PLAN_DEFS: PlanDef[] = [
     promise: 'Nothing leaves my company wrong, and my delivery record proves it.',
     monthlyEur: 71, yearlyEur: 708, unit: 'seat', minUnits: 3,
     quotas: { storageGb: 100, maxFileMb: 3072, apiCallsMonth: 2000, cloudCreditsMonth: 100, aiCreditsMonth: 200 },
-    includes: ['quality_gate', 'house_standard', 'cde_connector', 'client_portal', 'iso_states', 'team_issues', 'roi_report', 'audit_log', 'public_record', 'notify_chat', 'white_label', 'webhooks', 'clash_coordination'],
+    includes: ['quality_gate', 'house_standard', 'cde_connector', 'client_portal', 'iso_states', 'team_issues', 'roi_report', 'audit_log', 'public_record', 'notify_chat', 'white_label', 'webhooks', 'clash_coordination', 'team_roles'],
     extends: 'pro',
   },
   {

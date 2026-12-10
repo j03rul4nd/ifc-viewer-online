@@ -1,5 +1,7 @@
 import type { LangCopy } from './types'
 import { tender } from './tender/de'
+import { cde } from './cde/de'
+import { workflows } from './workflows/de'
 
 // German copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Vendor quotes stay in English inside „…“.
@@ -543,5 +545,7 @@ export const copy: LangCopy = {
       bottom: ['Eine IFC auf Ihrem Mac öffnen', 'Im Browser, kostenlos, ohne Installation.'],
     },
     tender,
+    cde,
+    workflows,
   },
 }

@@ -6,7 +6,7 @@ import type { Family, Lang, SourceKey } from './types'
 
 export const SITE = 'https://www.ifcvieweronline.eu'
 export const LANGS: Lang[] = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
-export const FAMILIES: Family[] = ['validator', 'cloud', 'onprem', 'solibri', 'webchecker', 'mac', 'tender']
+export const FAMILIES: Family[] = ['validator', 'cloud', 'onprem', 'solibri', 'webchecker', 'mac', 'tender', 'cde', 'workflows']
 export const LASTMOD = '2026-11-10'
 
 /**
@@ -33,6 +33,8 @@ export const SLUGS: Record<Family, Record<Lang, string>> = {
   solibri: { en: 'solibri-alternative', es: 'es/alternativa-a-solibri', de: 'de/solibri-alternative', fr: 'fr/alternative-solibri', pt: 'pt/alternativa-ao-solibri', it: 'it/alternativa-a-solibri', ca: 'ca/alternativa-a-solibri', zh: 'zh/solibri-alternative', ja: 'ja/solibri-alternative', th: 'th/solibri-alternative' },
   webchecker: { en: 'solibri-webchecker-alternative', es: 'es/alternativa-a-solibri-webchecker', de: 'de/solibri-webchecker-alternative', fr: 'fr/alternative-solibri-webchecker', pt: 'pt/alternativa-ao-solibri-webchecker', it: 'it/alternativa-a-solibri-webchecker', ca: 'ca/alternativa-a-solibri-webchecker', zh: 'zh/solibri-webchecker-alternative', ja: 'ja/solibri-webchecker-alternative', th: 'th/solibri-webchecker-alternative' },
   tender: { en: 'tender-requirements-register', es: 'es/registro-requisitos-licitacion', de: 'de/anforderungsregister-ausschreibung', fr: 'fr/registre-exigences-appel-offres', pt: 'pt/registo-requisitos-concurso', it: 'it/registro-requisiti-gara', ca: 'ca/registre-requisits-licitacio', zh: 'zh/tender-requirements-register', ja: 'ja/tender-requirements-register', th: 'th/tender-requirements-register' },
+  cde: { en: 'lightweight-cde-bim-studio', es: 'es/cde-ligero-estudio-bim', de: 'de/schlanke-cde-bim-buero', fr: 'fr/cde-leger-bureau-bim', pt: 'pt/cde-leve-gabinete-bim', it: 'it/cde-leggero-studio-bim', ca: 'ca/cde-lleuger-estudi-bim', zh: 'zh/lightweight-cde-bim-studio', ja: 'ja/lightweight-cde-bim-studio', th: 'th/lightweight-cde-bim-studio' },
+  workflows: { en: 'bim-client-workflows-templates', es: 'es/flujos-plantillas-cliente-bim', de: 'de/bim-workflows-kundenvorlagen', fr: 'fr/workflows-modeles-client-bim', pt: 'pt/fluxos-modelos-cliente-bim', it: 'it/flussi-modelli-cliente-bim', ca: 'ca/fluxos-plantilles-client-bim', zh: 'zh/bim-client-workflows-templates', ja: 'ja/bim-client-workflows-templates', th: 'th/bim-client-workflows-templates' },
   mac: { en: 'ifc-viewer-mac', es: 'es/visor-ifc-mac', de: 'de/ifc-viewer-mac', fr: 'fr/visionneuse-ifc-mac', pt: 'pt/visualizador-ifc-mac', it: 'it/visualizzatore-ifc-mac', ca: 'ca/visor-ifc-mac', zh: 'zh/ifc-viewer-mac', ja: 'ja/ifc-viewer-mac', th: 'th/ifc-viewer-mac' },
 }
 
@@ -96,6 +98,8 @@ export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
     en: 'IFC Viewer for Mac — Free, No Install, Runs in Safari',
   },
   tender: {},
+  cde: {},
+  workflows: {},
 }
 
 // ── Captures ────────────────────────────────────────────────────────────────
@@ -105,7 +109,7 @@ export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
 
 export const IMAGE_DIR = 'images/landings/'
 
-export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence'
+export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence' | 'cdeFiles' | 'cdeRoles' | 'wfTemplates' | 'wfRun'
 
 export interface ShotImage {
   /** Name of the capture written by capture.cjs. */
@@ -128,6 +132,10 @@ export const SHOTS: Record<ShotId, ShotImage> = {
   macProperties: { capture: 'mac-properties', file: 'ifc-viewer-mac-1440x900-wall-properties', width: 1440, height: 900, webp: [720, 1440] },
   tenderRegister: { capture: 'tender-register', file: 'tender-requirements-register-eir-clauses-status', width: 1600, height: 1000, webp: [800, 1600] },
   tenderEvidence: { capture: 'tender-evidence', file: 'tender-requirement-ids-evidence-from-ifc-model', width: 1600, height: 1000, webp: [800, 1600] },
+  cdeFiles: { capture: 'cde-files', file: 'lightweight-cde-folders-pins-assigned-files', width: 1600, height: 1000, webp: [800, 1600] },
+  cdeRoles: { capture: 'cde-roles', file: 'bim-team-roles-plain-language-role-builder', width: 1600, height: 1000, webp: [800, 1600] },
+  wfTemplates: { capture: 'wf-templates', file: 'bim-client-template-register-gate-checklist', width: 1600, height: 1000, webp: [800, 1600] },
+  wfRun: { capture: 'wf-run', file: 'bim-guided-workflow-steps-next-action', width: 1600, height: 1000, webp: [800, 1600] },
   macSection: { capture: 'mac-section', file: 'ifc-viewer-mac-1440x900-section-cut', width: 1440, height: 900, webp: [720, 1440] },
 }
 
@@ -140,7 +148,12 @@ export const FAMILY_SHOTS: Record<Family, [ShotId, ShotId]> = {
   webchecker: ['issues', 'export'],
   mac: ['macProperties', 'macSection'],
   tender: ['tenderRegister', 'tenderEvidence'],
+  cde: ['cdeFiles', 'cdeRoles'],
+  workflows: ['wfTemplates', 'wfRun'],
 }
+
+/** Paid features in early access: the button goes to the pricing page's sign-up, and no free offer is declared. */
+export const EARLY_ACCESS: Family[] = ['cde', 'workflows']
 
 /** The public sample in every capture, and the model the page's links open. */
 export const SAMPLE_MODEL = '/Ifc2x3_Duplex_Architecture.ifc'

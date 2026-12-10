@@ -1,5 +1,7 @@
 import type { LangCopy } from './types'
 import { tender } from './tender/zh'
+import { cde } from './cde/zh'
+import { workflows } from './workflows/zh'
 
 // Simplified Chinese copy for the six landing families. Same structure as
 // copy-en.ts; see TRANSLATING.md.
@@ -543,5 +545,7 @@ export const copy: LangCopy = {
       bottom: ['在您的 Mac 上打开 IFC', '在浏览器中，免费，无需安装。'],
     },
     tender,
+    cde,
+    workflows,
   },
 }
