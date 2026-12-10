@@ -3,7 +3,9 @@
 // validation and IDS read the file locally, the viewer links open the free
 // browser app, and nothing is sent to a server of ours.
 
-import { readFile } from 'node:fs/promises'
+import { readFile, realpath, stat } from 'node:fs/promises'
+import { resolve, relative, isAbsolute, extname, delimiter } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { DEFAULT_RULES, RULE_METADATA, getRuleLabel, getRuleDescription } from '../../src/types'
@@ -17,22 +19,74 @@ import {
 
 const MAX_BYTES = 512 * 1024 * 1024
 
-/** A local path or an http(s) URL → bytes. */
-export async function readSource(source: string): Promise<Uint8Array> {
+/** File types each tool may read from disk. Anything else is refused, so a
+ *  caller cannot turn the tools into a reader of arbitrary local files. */
+export type SourceKind = 'ifc' | 'ids' | 'dxf'
+const EXTENSIONS: Record<SourceKind, string[]> = {
+  ifc: ['.ifc', '.ifczip', '.ifcxml'],
+  ids: ['.ids', '.xml'],
+  dxf: ['.dxf', '.dwg'],
+}
+
+/** Optional confinement: IFC_VIEWER_MCP_ROOTS lists the folders (path-delimited)
+ *  local files must live under. Unset → any folder, but only the types above. */
+function allowedRoots(): string[] {
+  const raw = process.env.IFC_VIEWER_MCP_ROOTS
+  return raw ? raw.split(delimiter).filter(Boolean).map(r => resolve(r)) : []
+}
+
+const within = (file: string, root: string) => {
+  const rel = relative(root, file)
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
+}
+
+/** Loopback, private, link-local and metadata addresses are not "public URLs". */
+function isPrivateHost(host: string): boolean {
+  const h = host.replace(/^\[|\]$/g, '').toLowerCase()
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.internal') || h === '0.0.0.0') return true
+  if (/^(127|10|0)\./.test(h) || /^169\.254\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true
+  if (h === '::1' || h === '::' || /^f[cd]/.test(h) || /^fe80/.test(h) || h.startsWith('::ffff:')) return true
+  return false
+}
+
+async function readLocal(source: string, kind: SourceKind): Promise<Uint8Array> {
+  let path: string
+  try { path = /^file:/i.test(source) ? fileURLToPath(source) : source } catch { throw new Error('Invalid file URL.') }
+  const exts = EXTENSIONS[kind]
+  const okExt = (p: string) => exts.includes(extname(p).toLowerCase())
+  if (!okExt(path)) throw new Error(`Only ${exts.join(', ')} files can be read here.`)
+  let real: string
+  try { real = await realpath(resolve(path)) } catch { throw new Error('File not found or not readable.') }
+  // The resolved target must still be an allowed type (a symlink named model.ifc may point anywhere).
+  if (!okExt(real)) throw new Error(`Only ${exts.join(', ')} files can be read here.`)
+  const roots = allowedRoots()
+  if (roots.length && !roots.some(r => within(real, r))) throw new Error('This file is outside the folders the server is allowed to read (IFC_VIEWER_MCP_ROOTS).')
+  const info = await stat(real)
+  if (!info.isFile()) throw new Error('Not a regular file.')
+  if (info.size > MAX_BYTES) throw new Error('The file is larger than 512 MB.')
+  return new Uint8Array(await readFile(real))
+}
+
+/** A local path or a public http(s) URL → bytes. */
+export async function readSource(source: string, kind: SourceKind): Promise<Uint8Array> {
   if (/^https?:\/\//i.test(source)) {
-    const res = await fetch(source)
-    if (!res.ok) throw new Error(`Could not download ${source}: HTTP ${res.status}`)
+    let url: URL
+    try { url = new URL(source) } catch { throw new Error('Invalid URL.') }
+    if (isPrivateHost(url.hostname)) throw new Error('Only public http(s) URLs can be downloaded.')
+    const res = await fetch(url, { redirect: 'error' })
+    if (!res.ok) throw new Error(`Could not download the file: HTTP ${res.status}`)
     const buf = new Uint8Array(await res.arrayBuffer())
     if (buf.byteLength > MAX_BYTES) throw new Error('The file is larger than 512 MB.')
     return buf
   }
-  return new Uint8Array(await readFile(source.replace(/^file:\/\//i, '')))
+  if (/^[a-z][a-z0-9+.-]+:\/\//i.test(source) && !/^file:/i.test(source)) throw new Error('Only local paths and http(s) URLs are supported.')
+  return readLocal(source, kind)
 }
 
 const text = (v: unknown) => ({ content: [{ type: 'text' as const, text: typeof v === 'string' ? v : JSON.stringify(v, null, 2) }] })
 const fail = (e: unknown) => ({ isError: true, content: [{ type: 'text' as const, text: e instanceof Error ? e.message : String(e) }] })
 
-const source = z.string().min(1).describe('Path to a local file (absolute, or relative to where the server runs) or a public http(s) URL.')
+const source = z.string().min(1).describe('Path to a local .ifc/.ids/.dxf file (absolute, or relative to where the server runs) or a public http(s) URL.')
 const models = z.array(z.string().url()).min(1).describe('Public http(s) URLs of IFC files. Several URLs load together as one federated scene. Local paths do not work here: the browser has to download the file.')
 const lang = z.string().optional().describe('Interface language: en, es, ca, fr, de, it, pt, ja, zh or th.')
 
@@ -51,7 +105,7 @@ export function registerTools(server: McpServer): void {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ source: src, maxIssues, rules }) => {
     try {
-      const bytes = await readSource(src)
+      const bytes = await readSource(src, 'ifc')
       let config: RulesConfig = DEFAULT_RULES
       if (rules?.length) {
         config = Object.fromEntries(Object.keys(DEFAULT_RULES).map((k) => [k, rules.includes(k)])) as RulesConfig
@@ -90,8 +144,8 @@ export function registerTools(server: McpServer): void {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ ifc, ids, maxFailures }) => {
     try {
-      const xml = ids.trimStart().startsWith('<') ? ids : new TextDecoder().decode(await readSource(ids))
-      const { doc, result } = await checkIds(await readSource(ifc), xml)
+      const xml = ids.trimStart().startsWith('<') ? ids : new TextDecoder().decode(await readSource(ids, 'ids'))
+      const { doc, result } = await checkIds(await readSource(ifc, 'ifc'), xml)
       return text({
         title: doc.title ?? result.title,
         modelSchema: result.modelSchema,
@@ -151,7 +205,7 @@ export function registerTools(server: McpServer): void {
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ source: src, maxTexts }) => {
     try {
-      const bytes = await readSource(src)
+      const bytes = await readSource(src, 'dxf')
       const dwg = dwgVersion(bytes)
       if (dwg) return fail(new Error(`This is a DWG file (${dwg}). Save it as DXF from the CAD program, or open it in ${SITE}/ to view it.`))
       return text(summariseDxf(decodeDxf(bytes), maxTexts))

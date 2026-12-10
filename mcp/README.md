@@ -34,6 +34,10 @@ claude mcp add ifc-viewer -- npx -y ifc-viewer-mcp
 
 **Cursor, VS Code, Windsurf, Cline and other clients** take the same `command` + `args`.
 
+## Security
+
+The tools only read `.ifc`, `.ifczip`, `.ifcxml`, `.ids`, `.xml`, `.dxf` and `.dwg` files, never echo file contents back, and only download public http(s) URLs. To confine local reads to some folders, set `IFC_VIEWER_MCP_ROOTS` (separated by `;` on Windows, `:` elsewhere). The server speaks stdio; do not expose it over the network without authentication.
+
 ## Tools
 
 | Tool | What it does | Runs |
