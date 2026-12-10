@@ -27,7 +27,10 @@ import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
 import { AccessContext, PERSONAS, SAMPLE_POLICIES, accessFor, canSee, type Action, type PersonaId } from './roles'
-import { previewProvider, type CheckoutItem, type CheckoutOutcome } from '../../lib/pricing/checkout'
+import type { CheckoutItem, CheckoutOutcome } from '../../lib/pricing/checkout'
+import { workspaceCheckoutProvider } from '../../lib/pricing/checkout-provider'
+import { createCheckout } from '../../lib/cloud/account-client'
+import { getPaidToken } from '../../lib/cloud/paid-client'
 import CloudJobDialog from './CloudJobDialog'
 import CheckoutDialog from './CheckoutDialog'
 import LockedSection from './LockedSection'
@@ -103,7 +106,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     return { ...preview, role: me.data.role, can: (a: Action) => allowed.has(a) }
   }, [persona, policies, me.source, me.data])
   const top = useRef<HTMLDivElement>(null)
-  const provider = useMemo(() => previewProvider(checkoutOutcome), [checkoutOutcome])
+  // VITE_BILLING_ENABLED off → the preview stub; on → Stripe through ifc-cloud-api (docs/GO_LIVE_CHECKLIST.md).
+  const provider = useMemo(() => workspaceCheckoutProvider(checkoutOutcome, {
+    getToken: getPaidToken, createCheckout, redirect: (url) => window.location.assign(url),
+  }), [checkoutOutcome])
 
   // The section is part of the URL so refresh, Back/Forward and links work.
   const go = useCallback((s: SectionId) => {

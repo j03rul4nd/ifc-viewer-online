@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { SectionProps } from '../registry'
 import { paidApi, type ApiVersion } from '../../../lib/cloud/paid-client'
 import { usePaidQuery } from '../../../hooks/usePaidQuery'
@@ -6,6 +6,7 @@ import { Head, SettingGroup, SettingRow, Toggle, inputClass, DataList, Primary, 
 import { SoonBanner } from '../Soon'
 import { SAMPLE_API_AUDIT, SAMPLE_STANDARD, SAMPLE_VERSIONS } from '../api-samples'
 import { useTx } from '../i18n'
+import { auditCsv } from './audit-csv'
 
 const STATES: Record<ApiVersion['state'], [string, string]> = {
   wip: ['Work in progress', 'var(--text-faint)'], shared: ['Shared', 'var(--warn)'],
@@ -29,6 +30,14 @@ export default function Quality(_: SectionProps) {
   const [std, setStd] = useState(standard.data.standard)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
   useEffect(() => setStd(standard.data.standard), [standard.data])
+  const [auditType, setAuditType] = useState('')
+  const auditTypes = useMemo(() => [...new Set(audit.data.events.map((a) => a.type))].sort(), [audit.data])
+  const auditRows = useMemo(() => auditType ? audit.data.events.filter((a) => a.type === auditType) : audit.data.events, [audit.data, auditType])
+  function exportAudit() {
+    const url = URL.createObjectURL(new Blob([auditCsv(auditRows)], { type: 'text/csv;charset=utf-8' }))
+    const a = document.createElement('a'); a.href = url; a.download = `audit-log${auditType ? `-${auditType}` : ''}.csv`; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
 
   const refresh = () => { versions.reload(); audit.reload() }
   async function saveStandard() {
@@ -77,8 +86,17 @@ export default function Quality(_: SectionProps) {
         </SettingGroup>
       </div>
 
-      <h2 className="text-[13px] font-semibold mb-2">{tx('Audit log')}</h2>
-      <DataList rows={audit.data.events} rowKey={(a) => a.at + a.type + (a.actor_id ?? '')} primaryHeader={tx('Event')}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <h2 className="text-[13px] font-semibold">{tx('Audit log')}</h2>
+        <span className="flex items-center gap-2">
+          <select value={auditType} onChange={(e) => setAuditType(e.target.value)} aria-label={tx('Filter by event')} className={`${inputClass} w-auto`}>
+            <option value="">{tx('All events')}</option>
+            {auditTypes.map((t) => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
+          </select>
+          <Quiet onClick={exportAudit}>{tx('Export CSV')}</Quiet>
+        </span>
+      </div>
+      <DataList rows={auditRows} rowKey={(a) => a.at + a.type + (a.actor_id ?? '')} primaryHeader={tx('Event')}
         primary={(a) => <p>{typeof a.details.text === 'string' ? tx(a.details.text) : `${a.type.replace(/_/g, ' ')}${a.to ? ` → ${a.to}` : ''}`}</p>}
         columns={[
           { key: 'who', header: tx('Who'), cell: (a) => <span className="text-[12.5px]">{a.actor_id ?? tx('System')}</span> },
