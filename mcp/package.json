@@ -1,6 +1,6 @@
 {
   "name": "ifc-viewer-mcp",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "mcpName": "io.github.j03rul4nd/ifc-viewer-mcp",
   "description": "MCP server for IFC/BIM: validate IFC files, check IDS, get a Health Score on your own machine, and open models, drawings, 3D sketches and digital twins in a free browser 3D viewer.",
   "keywords": [

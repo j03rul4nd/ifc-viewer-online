@@ -11,10 +11,10 @@
 //     is streamed and cut at the size limit instead of buffered whole.
 //   · Errors never echo file contents.
 
-import { open, realpath } from 'node:fs/promises'
+import { open, realpath, stat, lstat } from 'node:fs/promises'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
-import { resolve, relative, isAbsolute, extname, delimiter } from 'node:path'
+import { resolve, relative, isAbsolute, extname, delimiter, dirname, basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const MAX_BYTES = 512 * 1024 * 1024
@@ -90,6 +90,35 @@ export async function readLocal(source: string, kind: SourceKind, maxBytes = MAX
   } finally {
     await fh.close()
   }
+}
+
+export const WRITE_EXTENSIONS = ['.bcf', '.bcfzip'] as const
+
+/**
+ * Where a tool may write a file: a plain local path with an allowed extension,
+ * in an existing folder (inside IFC_VIEWER_MCP_ROOTS when set), that does not
+ * exist yet. Returns the path to open with flag 'wx' (which refuses a file that
+ * appears in between).
+ */
+export async function resolveWritePath(target: string, exts: readonly string[] = WRITE_EXTENSIONS): Promise<string> {
+  const p = target.trim()
+  if (!p || p.includes('\0')) no('Invalid path.')
+  if (/^[a-z][a-z0-9+.-]*:/i.test(p) && !/^[a-z]:[\\/]/i.test(p)) no('Give a plain local file path.')
+  if (isUncOrDevicePath(p)) no('Network and device paths are not supported; write to a local folder.')
+  if (!exts.includes(extname(p).toLowerCase())) no(`The output file must end in ${exts.join(' or ')}.`)
+  const full = resolve(p)
+  let parent: string
+  try { parent = await realpath(dirname(full)) } catch { return no('The output folder does not exist.') }
+  if (isUncOrDevicePath(parent)) no('Network and device paths are not supported; write to a local folder.')
+  if (!(await stat(parent)).isDirectory()) no('The output folder does not exist.')
+  const out = join(parent, basename(full))
+  if (await lstat(out).then(() => true, () => false)) no('A file with that name already exists; choose a new name (files are never overwritten).')
+  const roots = allowedRoots()
+  if (roots.length) {
+    const realRoots = await Promise.all(roots.map(r => realpath(r).catch(() => r)))
+    if (!realRoots.some(r => isWithin(out, r))) no('This path is outside the folders the server may use (IFC_VIEWER_MCP_ROOTS).')
+  }
+  return out
 }
 
 // ── Network ───────────────────────────────────────────────────────────────────

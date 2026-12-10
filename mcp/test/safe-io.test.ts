@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
-import { readSource, readLocal, fetchPublic, isPrivateAddress, assertPublicHost, isUncOrDevicePath, isWithin, limiter } from '../src/safe-io'
+import { readSource, readLocal, fetchPublic, isPrivateAddress, assertPublicHost, isUncOrDevicePath, isWithin, limiter, resolveWritePath } from '../src/safe-io'
 
 const dir = mkdtempSync(join(tmpdir(), 'safe-io-'))
 const secret = join(dir, 'secret.txt')
@@ -148,5 +148,46 @@ describe('limiter', () => {
     const run = limiter(1)
     await expect(run(async () => { throw new Error('x') })).rejects.toThrow('x')
     await expect(run(async () => 1)).resolves.toBe(1)
+  })
+})
+
+describe('write paths', () => {
+  const out = mkdtempSync(join(tmpdir(), 'safe-io-out-'))
+
+  it('accepts a new .bcf/.bcfzip file in an existing folder', async () => {
+    expect(await resolveWritePath(join(out, 'a.bcfzip'))).toMatch(/a\.bcfzip$/)
+    expect(await resolveWritePath(join(out, 'b.BCF'))).toMatch(/b\.BCF$/)
+  })
+
+  it('never points at an existing file', async () => {
+    const taken = join(out, 'taken.bcfzip')
+    writeFileSync(taken, 'x')
+    await expect(resolveWritePath(taken)).rejects.toThrow(/already exists/)
+  })
+
+  it.each([['txt', 'a.txt'], ['none', 'a'], ['ifc', 'a.ifc'], ['double', 'a.bcfzip.exe']])('refuses the %s extension', async (_n, name) => {
+    await expect(resolveWritePath(join(out, name))).rejects.toThrow(/must end in/)
+  })
+
+  it('refuses a missing folder', async () => {
+    await expect(resolveWritePath(join(out, 'nope', 'a.bcfzip'))).rejects.toThrow(/folder does not exist/)
+  })
+
+  it.each(['\\\\server\\share\\a.bcfzip', '//server/share/a.bcfzip', '\\\\?\\C:\\a.bcfzip', '\\\\.\\C:\\a.bcfzip'])('refuses UNC and device paths: %s', async (p) => {
+    await expect(resolveWritePath(p)).rejects.toThrow(/Network and device/)
+  })
+
+  it('refuses URLs and NUL bytes', async () => {
+    await expect(resolveWritePath('https://example.com/a.bcfzip')).rejects.toThrow()
+    await expect(resolveWritePath(join(out, 'a\0.bcfzip'))).rejects.toThrow(/Invalid/)
+  })
+
+  it('stays inside IFC_VIEWER_MCP_ROOTS when set', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'safe-io-root-'))
+    mkdirSync(join(root, 'sub'))
+    process.env.IFC_VIEWER_MCP_ROOTS = root
+    expect(await resolveWritePath(join(root, 'sub', 'a.bcfzip'))).toMatch(/a\.bcfzip$/)
+    await expect(resolveWritePath(join(out, 'a.bcfzip'))).rejects.toThrow(/outside/)
+    await expect(resolveWritePath(join(root, '..', 'escape.bcfzip'))).rejects.toThrow(/outside/)
   })
 })
