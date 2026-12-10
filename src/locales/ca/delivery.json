@@ -549,6 +549,29 @@
       "reason_required": "Escriu primer el motiu.",
       "by_required": "Escriu primer el teu nom.",
       "not_allowed": "No es permet en aquest requisit."
+    },
+    "importIds": "Importa un IDS",
+    "idsInvalid": "Aquest fitxer no és un IDS.",
+    "idsProposed_one": "{{count}} requisit de l'IDS queda proposat: accepta'l per fer-lo servir.",
+    "idsProposed_other": "{{count}} requisits de l'IDS queden proposats: accepta'ls per fer-los servir.",
+    "idsSkipped_one": "{{count}} part no s'ha pogut convertir en regla.",
+    "idsSkipped_other": "{{count}} parts no s'han pogut convertir en regles.",
+    "proposed_one": "{{count}} requisit proposat",
+    "proposed_other": "{{count}} requisits proposats",
+    "acceptAll": "Accepta'ls tots",
+    "accept": "Accepta",
+    "discard": "Descarta",
+    "matrix": {
+      "sheet": "Matriu de compliment",
+      "title": "Matriu de compliment",
+      "generated": "Generada",
+      "status": "Estat",
+      "evidence": "Evidència",
+      "date": "Data",
+      "note": "Nota",
+      "footer": "Evidència que les comprovacions indicades s'han executat sobre els fitxers anomenats i del que han retornat. No és un certificat de compliment.",
+      "xlsx": "Matriu (Excel)",
+      "print": "Matriu (imprimeix / PDF)"
     }
   }
 }

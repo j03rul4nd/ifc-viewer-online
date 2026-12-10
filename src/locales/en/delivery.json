@@ -549,6 +549,29 @@
       "reason_required": "Write the reason first.",
       "by_required": "Write your name first.",
       "not_allowed": "Not allowed for this requirement."
+    },
+    "importIds": "Import IDS",
+    "idsInvalid": "That file is not an IDS.",
+    "idsProposed_one": "{{count}} requirement from the IDS is proposed: accept it to use it.",
+    "idsProposed_other": "{{count}} requirements from the IDS are proposed: accept them to use them.",
+    "idsSkipped_one": "{{count}} part could not be turned into a rule.",
+    "idsSkipped_other": "{{count}} parts could not be turned into rules.",
+    "proposed_one": "{{count}} proposed requirement",
+    "proposed_other": "{{count}} proposed requirements",
+    "acceptAll": "Accept all",
+    "accept": "Accept",
+    "discard": "Discard",
+    "matrix": {
+      "sheet": "Compliance matrix",
+      "title": "Compliance matrix",
+      "generated": "Generated",
+      "status": "Status",
+      "evidence": "Evidence",
+      "date": "Date",
+      "note": "Note",
+      "footer": "Evidence that the listed checks ran on the named files and what they returned. It is not a certificate of compliance.",
+      "xlsx": "Matrix (Excel)",
+      "print": "Matrix (print / PDF)"
     }
   }
 }
