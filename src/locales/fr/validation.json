@@ -613,7 +613,8 @@
     "dismiss": "Fermer",
     "blockedSize": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié dans le navigateur.",
     "blockedDevice": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié en toute sécurité sur cet appareil.",
-    "failed": "Corrections ajoutées, mais la nouvelle vérification a échoué."
+    "failed": "Corrections ajoutées, mais la nouvelle vérification a échoué.",
+    "failedDevice": "Corrections ajoutées sans nouvelle vérification : cet appareil manquait de mémoire. Revalidez sur un ordinateur pour confirmer le score."
   },
   "confirmFix": {
     "open": "Vérifier et corriger",
@@ -633,7 +634,14 @@
     "apply": "Appliquer et revérifier",
     "applying": "Application et revérification…",
     "cancel": "Annuler",
-    "close": "Fermer"
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "errors": {
+      "startup": "Le lecteur du modèle n'a pas démarré sur cet appareil. Réessayez dans un instant.",
+      "memory": "Cet appareil a manqué de mémoire en lisant le modèle. Fermez d'autres onglets ou applis et réessayez.",
+      "noModel": "Le modèle n'est plus chargé. Rouvrez-le et réessayez.",
+      "generic": "Impossible de lire le modèle pour cette correction. Réessayez."
+    }
   },
   "probableCause": {
     "advice": {

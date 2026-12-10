@@ -104,7 +104,10 @@ export default function FixResultSummary({ state, onDismiss, compact = false, he
   if (state.status !== 'done') {
     const msg: string = state.status === 'blocked'
       ? t(state.message === 'device_too_large' ? 'verifiedFix.blockedDevice' : 'verifiedFix.blockedSize')
-      : t('verifiedFix.failed')
+      // 'startup' / 'memory': the check worker could not run on this device (ConfirmFixDialog).
+      : state.message === 'memory' || state.message === 'startup' ? t('verifiedFix.failedDevice')
+      // 'noModel': nothing was added — the model's bytes were gone before the fix ran.
+      : state.message === 'noModel' ? t('confirmFix.noModel') : t('verifiedFix.failed')
     return (
       <div className={box} role="status">
         <span>{msg}</span>

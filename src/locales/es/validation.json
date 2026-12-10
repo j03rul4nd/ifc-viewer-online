@@ -654,7 +654,8 @@
     "dismiss": "Descartar",
     "blockedSize": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo en el navegador.",
     "blockedDevice": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo con seguridad en este dispositivo.",
-    "failed": "Correcciones añadidas, pero la revalidación falló."
+    "failed": "Correcciones añadidas, pero la revalidación falló.",
+    "failedDevice": "Correcciones añadidas sin volver a comprobar: este dispositivo no tenía memoria para hacerlo. Vuelve a validar en un ordenador para confirmar la puntuación."
   },
   "confirmFix": {
     "open": "Revisar y arreglar",
@@ -674,6 +675,13 @@
     "apply": "Aplicar y comprobar",
     "applying": "Aplicando y comprobando…",
     "cancel": "Cancelar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "errors": {
+      "startup": "El lector del modelo no arrancó en este dispositivo. Inténtalo de nuevo en un momento.",
+      "memory": "Este dispositivo se quedó sin memoria al leer el modelo. Cierra otras pestañas o apps e inténtalo de nuevo.",
+      "noModel": "El modelo ya no está cargado. Ábrelo de nuevo y reintenta.",
+      "generic": "No se pudo leer el modelo para esta corrección. Inténtalo de nuevo."
+    }
   }
 }

@@ -654,7 +654,8 @@
     "dismiss": "Dismiss",
     "blockedSize": "Fixes added without a re-check: the file is too large to re-check in the browser.",
     "blockedDevice": "Fixes added without a re-check: the file is too large to re-check safely on this device.",
-    "failed": "Fixes added, but the re-check failed."
+    "failed": "Fixes added, but the re-check failed.",
+    "failedDevice": "Fixes added without a re-check: this device did not have the memory to run it. Re-validate on a computer to confirm the score."
   },
   "confirmFix": {
     "open": "Review and fix",
@@ -674,6 +675,13 @@
     "apply": "Apply and re-check",
     "applying": "Applying and re-checking…",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "retry": "Try again",
+    "errors": {
+      "startup": "The model reader did not start on this device. Try again in a moment.",
+      "memory": "This device ran out of memory reading the model. Close other tabs or apps and try again.",
+      "noModel": "The model is no longer loaded. Open it again and retry.",
+      "generic": "Could not read the model for this fix. Try again."
+    }
   }
 }
