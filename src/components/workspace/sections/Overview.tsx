@@ -9,6 +9,7 @@ import { useAccess, type PersonaId } from '../roles'
 import GainPanel from '../GainPanel'
 import TrustStrip from '../TrustStrip'
 import DeliveryStatus from './DeliveryStatus'
+import MyChecklist from './MyChecklist'
 import type { SectionId } from '../registry'
 
 /** The first thing each person came for. Sample counts, one line each, each with its way forward. */
@@ -174,6 +175,8 @@ export default function Overview({ data, actions }: SectionProps) {
       <GainPanel plan={data.account.plan} />
 
       <DeliveryStatus />
+
+      <MyChecklist />
 
       {data.account.plan === 'team' && <Today go={actions.go} />}
 
