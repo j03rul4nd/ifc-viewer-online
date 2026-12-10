@@ -15,7 +15,7 @@
  *   - siteOffsetMatchesMapConversion: IfcSite offset equals MapConversion E/N
  */
 import type { ValidationIssue } from '../../types'
-import type { AuthoringOrigin, AuthoringTool } from './origin'
+import { projectCauses, type AuthoringOrigin, type AuthoringTool, type ProjectAdviceInput, type ProjectCause } from './origin'
 
 export interface DiagnosisStats {
   proxyRatio?: number
@@ -36,6 +36,9 @@ export type DiagnosisId =
   | 'script-converter'
   | 'guid-copy-cluster'
   | 'mapconversion-scale'
+  | 'project-georef-mismatch'
+  | 'project-storey-offset'
+  | 'project-origin-shift'
 
 export interface Diagnosis {
   id: DiagnosisId
@@ -47,6 +50,8 @@ export interface Diagnosis {
   confidence: number
   /** i18n key: probableCause.advice.<id> */
   adviceKey: string
+  /** E-PROJECT P8: the cross-model finding that explains (or is) this cause. Only with project context. */
+  project?: ProjectCause
 }
 
 const AUTHORING_TOOLS: AuthoringTool[] = ['revit', 'tekla', 'archicad', 'allplan', 'vectorworks', 'civil3d']
@@ -62,6 +67,7 @@ export function diagnose(
   issues: ValidationIssue[],
   origin: AuthoringOrigin,
   stats: DiagnosisStats = {},
+  project?: ProjectAdviceInput,
 ): Diagnosis[] {
   const counts = new Map<string, number>()
   for (const i of issues) counts.set(i.ruleId, (counts.get(i.ruleId) ?? 0) + 1)
@@ -114,6 +120,21 @@ export function diagnose(
   if (unit !== undefined && mc !== undefined && unit > 0 && unit !== 1 && Math.abs(mc - unit) / unit > 0.01) {
     out.push(mk('mapconversion-scale', `MapConversion.Scale ${mc} does not match project unit (${unit} m)`,
       tool, present('RULE_COORDINATE_OFFSET', 'RULE_UNIT_CONSISTENCY'), 0.8))
+  }
+
+  // 7. E-PROJECT P8: federation-level causes. Without project context nothing below runs.
+  if (project) {
+    for (const c of projectCauses(project)) {
+      const cited = present(...c.explains)
+      // An existing per-model diagnosis about the same rules links to the finding (confidence unchanged).
+      const linked = out.find((d) => !d.project && d.evidenceRuleIds.some((r) => cited.includes(r)))
+      if (linked) linked.project = c
+      // A cause of its own only when the model shows the symptom or a verified source backs it.
+      if (cited.length === 0 && c.confidence <= 0.4) continue
+      const d = mk(c.id, `${c.finding.id} against reference ${c.referenceFileName}`, tool, cited, c.confidence)
+      d.project = c
+      out.push(d)
+    }
   }
 
   return out.sort((a, b) => b.confidence - a.confidence)

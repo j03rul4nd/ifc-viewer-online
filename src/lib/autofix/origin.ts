@@ -2,6 +2,8 @@
  * Authoring-tool detection from IFC header fields and OwnerHistory (T-453 F1).
  * Pure: callers pass whatever strings they have; missing fields are fine.
  */
+import type { CrossFinding } from '../project/checks'
+import type { ProjectContext, ProjectDiscipline } from '../project/types'
 
 export type AuthoringTool =
   | 'revit' | 'tekla' | 'archicad' | 'allplan' | 'vectorworks'
@@ -120,4 +122,98 @@ export function detectAuthoringTool(input: OriginInput): AuthoringOrigin {
     ...(version ? { version } : {}),
     ...(exporterVersion ? { exporterVersion } : {}),
   }
+}
+
+// ── E-PROJECT P8 (D-446): project-level causes ──────────────────────────────
+// Pure helpers that read a federated ProjectContext + cross-model findings and say
+// whether a per-model issue is better explained by the federation (the reference
+// model) than by the model alone. Type-only imports: no packs are bundled here.
+
+/** Optional project input for diagnose(); absent = single model, behaviour unchanged. */
+export interface ProjectAdviceInput {
+  ctx: ProjectContext
+  findings: CrossFinding[]
+  /** Model the advice is about (resolveAdviceModelId). */
+  modelId: string
+  /** Verified knowledge source ids; only these may raise confidence. */
+  verifiedSources?: ReadonlySet<string>
+}
+
+export type ProjectCauseId = 'project-georef-mismatch' | 'project-storey-offset' | 'project-origin-shift'
+
+export interface ProjectCause {
+  id: ProjectCauseId
+  finding: CrossFinding
+  /** Validator rules this cause can explain. */
+  explains: string[]
+  /** Reference model id and file name the model disagrees with. */
+  referenceModelId: string
+  referenceFileName: string
+  discipline: ProjectDiscipline | string
+  /** 0..1; above 0.4 only when the finding is backed by a verified source (severity W/E). */
+  confidence: number
+}
+
+const CAUSE_BY_CHECK: Partial<Record<CrossFinding['id'], { id: ProjectCauseId; explains: string[] }>> = {
+  'X-02': { id: 'project-georef-mismatch', explains: ['RULE_COORDINATE_OFFSET'] },
+  'X-01': { id: 'project-storey-offset', explains: ['RULE_STOREY_ELEVATION_ORDER', 'RULE_STOREY_ELEVATION_DUPLICATE', 'RULE_STOREY_ELEVATION_MISSING', 'RULE_MISSING_STOREY'] },
+  'X-03': { id: 'project-origin-shift', explains: ['RULE_COORDINATE_OFFSET', 'RULE_UNIT_CONSISTENCY'] },
+}
+
+/** Severity is already capped to I without a verified source; double-check when the set is known. */
+function findingVerified(f: CrossFinding, verified?: ReadonlySet<string>): boolean {
+  if (f.severity === 'I') return false
+  return verified ? f.sources.some((s) => verified.has(s)) : true
+}
+
+/** Cross-model causes attributed to `modelId`, strongest first. Empty for the reference model. */
+export function projectCauses(p: ProjectAdviceInput): ProjectCause[] {
+  const ref = p.ctx.relations.reference
+  if (!ref || p.modelId === ref || p.ctx.models.length < 2) return []
+  const own = p.ctx.models.find((m) => m.modelId === p.modelId)
+  if (!own) return []
+  const refFile = p.ctx.models.find((m) => m.modelId === ref)?.fileName ?? ref
+  const out: ProjectCause[] = []
+  for (const f of p.findings) {
+    if (f.modelId !== p.modelId) continue
+    const map = CAUSE_BY_CHECK[f.id]
+    if (!map) continue
+    if (f.messageKey === 'x01.consistentOffset') continue // structural offset by design, not a fault
+    out.push({
+      id: map.id, finding: f, explains: map.explains,
+      referenceModelId: ref, referenceFileName: refFile, discipline: own.discipline,
+      confidence: findingVerified(f, p.verifiedSources) ? (f.severity === 'E' ? 0.85 : 0.7) : 0.4,
+    })
+  }
+  return out.sort((a, b) => b.confidence - a.confidence)
+}
+
+export interface DisciplineWhy { ruleId: string; discipline: string; text: string; source: string }
+
+/** ≤ 1 "In this project" line per discipline × rule. Every source cited is verified in sources.json. */
+const WHY_LINES: Record<string, Record<string, { text: string; source: string }>> = {
+  structure: {
+    RULE_MISSING_TYPE: { text: 'Structural practice: columns, beams and members carry profile and material on their type (IfcColumnType, IfcBeamType); steel takeoff and analysis exchange read them from there.', source: 'iso-16739-2024' },
+    RULE_MISSING_STOREY: { text: 'Structural models are coordinated storey by storey with architecture; parts outside a storey cannot be matched to the reference levels.', source: 'ifc43-docs' },
+  },
+  architecture: {
+    RULE_MISSING_TYPE: { text: 'Architecture models drive door, window and wall schedules from their types; untyped elements drop out of them.', source: 'iso-16739-2024' },
+  },
+  mep: {
+    RULE_MISSING_TYPE: { text: 'MEP practice: segments and terminals are sized and specified on their type (e.g. IfcDuctSegmentType); without it, system schedules stay empty.', source: 'iso-16739-2024' },
+  },
+}
+
+/** Discipline-aware line for the first matching rule; undefined without a federation or a match. */
+export function disciplineWhy(p: ProjectAdviceInput, ruleIds: string[]): DisciplineWhy | undefined {
+  if (p.ctx.models.length < 2) return undefined
+  const own = p.ctx.models.find((m) => m.modelId === p.modelId)
+  if (!own) return undefined
+  const table = WHY_LINES[own.discipline.startsWith('mep') ? 'mep' : own.discipline]
+  if (!table) return undefined
+  for (const r of ruleIds) {
+    const w = table[r]
+    if (w && (!p.verifiedSources || p.verifiedSources.has(w.source))) return { ruleId: r, discipline: own.discipline, ...w }
+  }
+  return undefined
 }
