@@ -163,9 +163,9 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
                 <img src={big.src} alt={tx('Page {{page}} of {{pages}}', { page, pages: big.pages })} className="w-full max-h-[55dvh] object-contain bg-[var(--surface)]" />
                 {big.pages > 1 && (
                   <div className="flex items-center justify-center gap-2 py-2 text-[12px]">
-                    <button aria-label={tx('Previous page')} disabled={page <= 1} onClick={() => setPage(page - 1)} className="disabled:opacity-40"><ChevronLeft size={16} aria-hidden /></button>
+                    <button aria-label={tx('Previous page')} disabled={page <= 1} onClick={() => setPage(page - 1)} className="grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:opacity-40"><ChevronLeft size={16} aria-hidden /></button>
                     <span className="tabular-nums">{tx('Page {{page}} of {{pages}}', { page, pages: big.pages })}</span>
-                    <button aria-label={tx('Next page')} disabled={page >= big.pages} onClick={() => setPage(page + 1)} className="disabled:opacity-40"><ChevronRight size={16} aria-hidden /></button>
+                    <button aria-label={tx('Next page')} disabled={page >= big.pages} onClick={() => setPage(page + 1)} className="grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] disabled:opacity-40"><ChevronRight size={16} aria-hidden /></button>
                   </div>
                 )}
               </div>
@@ -272,7 +272,7 @@ export function FullViewer({ store, f, onClose }: { store: CdeStore; f: CdeFile;
     <div role="dialog" aria-modal="true" aria-label={f.name} className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] text-[var(--text)]" data-testid="cde-viewer">
       <div className="flex items-center gap-3 h-[48px] px-4 border-b border-[var(--border)]">
         <span className="flex-1 truncate font-medium text-[14px]">{f.name}</span>
-        <button onClick={onClose} aria-label={tx('Close')} className="w-8 h-8 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)]"><X size={16} aria-hidden /></button>
+        <button onClick={onClose} aria-label={tx('Close')} className="w-10 h-10 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)]"><X size={16} aria-hidden /></button>
       </div>
       <div className="flex-1 min-h-0 grid place-items-center">
         {error ? <span className="text-[13px] text-[var(--text-faint)]">{tx('This file could not be opened.')}</span>

@@ -122,7 +122,7 @@ export function CommandPalette({ data, visible, runner, quick, onClose }: Palett
                     <span className="truncate text-[13.5px] text-[var(--text)]">{item.label}</span>
                     {item.hint && <span className="truncate text-[12px] text-[var(--text-faint)] min-w-0 flex-1">{item.hint}</span>}
                     {!item.hint && <span className="flex-1" />}
-                    {ref && (starred || on) && <StarButton item={ref} on={starred} toggle={quick.toggle} className="w-6 h-6 shrink-0" />}
+                    {ref && (starred || on) && <StarButton item={ref} on={starred} toggle={quick.toggle} className="w-10 h-10 sm:w-6 sm:h-6 shrink-0" />}
                     {on && <CornerDownLeft aria-hidden size={13} className="shrink-0 text-[var(--text-faint)]" />}
                   </div>
                 )
@@ -154,10 +154,10 @@ export function WorkspaceSearch({ data, visible, runner, quick, current }: Omit<
   const shortcut = isMac() ? '⌘K' : 'Ctrl K'
   return (
     <>
-      <StarButton item={current} on={quick.favKeys.has(`${current.kind}:${current.id}`)} toggle={quick.toggle} className="w-8 h-8" />
+      <StarButton item={current} on={quick.favKeys.has(`${current.kind}:${current.id}`)} toggle={quick.toggle} className="w-10 h-10 sm:w-8 sm:h-8" />
       <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
         aria-label={tx('Search')} title={`${tx('Search')} (${shortcut})`} data-testid="ws-search-button"
-        className="h-8 flex items-center gap-2 rounded-[7px] sm:border sm:border-[var(--border)] px-2 sm:pl-2.5 sm:pr-1.5 text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
+        className="h-10 sm:h-8 min-w-[40px] justify-center sm:justify-start flex items-center gap-2 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] sm:border sm:border-[var(--border)] px-2 sm:pl-2.5 sm:pr-1.5 text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
         <Search aria-hidden size={15} />
         <span className="hidden md:inline text-[12.5px]">{tx('Search')}</span>
         <kbd className="hidden md:inline text-[10.5px] px-1.5 py-px rounded-[4px] bg-[var(--surface-2)] text-[var(--text-faint)]">{shortcut}</kbd>

@@ -223,13 +223,13 @@ export function FilesView({ store }: { store: CdeStore }) {
       <input ref={dirInput} type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={(e) => { void onPick(e.target.files); e.target.value = '' }} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => { setMine(false); clearSel() }} className={`h-[30px] px-3 rounded-[7px] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
-        <button onClick={() => { setMine(true); clearSel() }} className={`h-[30px] px-3 rounded-[7px] text-[12.5px] border inline-flex items-center gap-1.5 ${mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
+        <button onClick={() => { setMine(false); clearSel() }} className={`h-[40px] sm:h-[30px] px-3 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
+        <button onClick={() => { setMine(true); clearSel() }} className={`h-[40px] sm:h-[30px] px-3 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border inline-flex items-center gap-1.5 ${mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
           <UserCheck size={13} aria-hidden /> {tx('Assigned to me')}
           {myCount > 0 && <span className="tabular-nums text-[11px] px-1.5 rounded-full bg-[var(--surface-2)]">{myCount}</span>}
         </button>
         <span className="flex-1" />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} !w-[200px]`} />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} sm:!w-[200px]`} />
         <select aria-label={tx('Type')} value={type} onChange={(e) => setType(e.target.value as FileType | 'all')} className={`${inputClass} !w-auto`}>
           <option value="all">{tx('All types')}</option>
           {TYPES.map((t) => <option key={t} value={t}>{typeLabel(tx, t)}</option>)}
@@ -252,8 +252,8 @@ export function FilesView({ store }: { store: CdeStore }) {
           <option value="status:a">{tx('Status')}</option>
         </select>
         <div className="inline-flex rounded-[7px] border border-[var(--border)] overflow-hidden" role="group" aria-label={tx('View')}>
-          <button aria-pressed={view === 'list'} aria-label={tx('List view')} onClick={() => setView('list')} className={`h-[30px] w-[32px] grid place-items-center ${view === 'list' ? 'bg-[var(--surface-2)]' : ''}`}><ListIcon size={14} aria-hidden /></button>
-          <button aria-pressed={view === 'grid'} aria-label={tx('Grid view')} onClick={() => setView('grid')} className={`h-[30px] w-[32px] grid place-items-center ${view === 'grid' ? 'bg-[var(--surface-2)]' : ''}`}><LayoutGrid size={14} aria-hidden /></button>
+          <button aria-pressed={view === 'list'} aria-label={tx('List view')} onClick={() => setView('list')} className={`h-[40px] w-[40px] sm:h-[30px] sm:w-[32px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'list' ? 'bg-[var(--surface-2)]' : ''}`}><ListIcon size={14} aria-hidden /></button>
+          <button aria-pressed={view === 'grid'} aria-label={tx('Grid view')} onClick={() => setView('grid')} className={`h-[40px] w-[40px] sm:h-[30px] sm:w-[32px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'grid' ? 'bg-[var(--surface-2)]' : ''}`}><LayoutGrid size={14} aria-hidden /></button>
         </div>
       </div>
 
@@ -276,7 +276,7 @@ export function FilesView({ store }: { store: CdeStore }) {
           <Quiet onClick={() => commit(setPinned(s, selected, !selected.every((id) => s.nodes[id].pinned)))}><Pin size={13} aria-hidden /> {tx('Pin')}</Quiet>
           {selFiles.length > 0 && <Quiet onClick={() => commit(setImportant(s, selFiles, !selFiles.every((id) => (s.nodes[id] as CdeFile).important)))}><Flag size={13} aria-hidden /> {tx('Important')}</Quiet>}
           {selFiles.length > 0 && (
-            <select aria-label={tx('Set status')} value="" onChange={(e) => { if (e.target.value) commit(setStatus(s, selFiles, e.target.value as CdeStatus)) }} className={`${inputClass} !w-auto !h-[30px]`}>
+            <select aria-label={tx('Set status')} value="" onChange={(e) => { if (e.target.value) commit(setStatus(s, selFiles, e.target.value as CdeStatus)) }} className={`${inputClass} !w-auto sm:!h-[30px]`}>
               <option value="">{tx('Set status…')}</option>
               {STATUSES.map((st) => <option key={st} value={st}>{statusLabel(tx, st)}</option>)}
             </select>
@@ -285,13 +285,13 @@ export function FilesView({ store }: { store: CdeStore }) {
           <Quiet onClick={() => setDlg({ kind: 'move', ids: selected })}><FolderInput size={13} aria-hidden /> {tx('Move')}</Quiet>
           <Danger onClick={() => setDlg({ kind: 'delete', ids: selected })}><Trash2 size={13} aria-hidden /> {tx('Delete')}</Danger>
           <span className="flex-1" />
-          <button onClick={clearSel} aria-label={tx('Clear selection')} className="text-[var(--text-dim)]"><X size={15} aria-hidden /></button>
+          <button onClick={clearSel} aria-label={tx('Clear selection')} className="ml-auto text-[var(--text-dim)] grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><X size={15} aria-hidden /></button>
         </div>
       )}
 
       {busy && (
         <div role="status" className="flex items-center gap-2 text-[12.5px] text-[var(--text-dim)]">
-          <span>{busy}</span><button onClick={() => setBusy(null)} aria-label={tx('Dismiss')}><X size={13} aria-hidden /></button>
+          <span>{busy}</span><button onClick={() => setBusy(null)} aria-label={tx('Dismiss')} className="grid place-items-center w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><X size={13} aria-hidden /></button>
         </div>
       )}
 
@@ -300,7 +300,7 @@ export function FilesView({ store }: { store: CdeStore }) {
           onDragOver={(e) => { e.preventDefault(); if (!e.dataTransfer.types.includes(INTERNAL)) setOver(true) }}
           onDragLeave={(e) => { if (e.currentTarget === e.target) setOver(false) }}
           onDrop={(e) => void onDrop(e, mine ? null : folder)}
-          className="min-h-[240px]"
+          className="min-h-[240px]" data-tour="files-list"
           data-testid="cde-dropzone"
         >
           {state === null ? null : rows.length === 0 ? (
@@ -420,7 +420,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
 function IconBtn({ label, onClick, children, active }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active}
-      className={`w-[28px] h-[28px] grid place-items-center rounded-[6px] hover:bg-[var(--surface-2)] ${active ? 'text-[var(--accent)]' : 'text-[var(--text-dim)]'}`}>
+      className={`w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)] ${active ? 'text-[var(--accent)]' : 'text-[var(--text-dim)]'}`}>
       {children}
     </button>
   )
@@ -544,7 +544,7 @@ function StylePicker({ color, icon, setColor, setIcon }: { color: FolderColor; i
         <div className="flex gap-2" role="radiogroup" aria-label={tx('Colour')}>
           {FOLDER_COLORS.map((c) => (
             <button key={c} type="button" role="radio" aria-checked={c === color} aria-label={colorLabel(tx, c)} title={colorLabel(tx, c)} onClick={() => setColor(c)}
-              className={`w-[28px] h-[28px] rounded-full border-2 ${c === color ? 'border-[var(--text)]' : 'border-transparent'}`}>
+              className={`w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] rounded-full border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${c === color ? 'border-[var(--text)]' : 'border-transparent'}`}>
               <span className="block w-full h-full rounded-full" style={{ background: colorVar(c) }} />
             </button>
           ))}
@@ -556,7 +556,7 @@ function StylePicker({ color, icon, setColor, setIcon }: { color: FolderColor; i
             const I = ICONS[i]
             return (
               <button key={i} type="button" role="radio" aria-checked={i === icon} aria-label={i} onClick={() => setIcon(i)}
-                className={`w-[34px] h-[34px] grid place-items-center rounded-[7px] border ${i === icon ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
+                className={`w-[40px] h-[40px] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] border ${i === icon ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
                 <I size={16} style={{ color: colorVar(color) }} aria-hidden />
               </button>
             )

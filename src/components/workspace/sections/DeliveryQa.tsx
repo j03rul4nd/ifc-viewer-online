@@ -40,19 +40,19 @@ export default function DeliveryQa(_: SectionProps) {
       <Head title={tx('Delivery & QA')} sub={tx('The checks that run before a model reaches you. Everything here runs in your browser: models and contracts are not uploaded.')} />
 
       <SectionLabel>{tx('In this browser')}</SectionLabel>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8" data-testid="ws-delivery-stats">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8" data-tour="kpis" data-testid="ws-delivery-stats">
         <Stat label={tx('Requirements')} value={totals ? String(totals.total) : '—'} note={totals ? tx('{{met}} met · {{notMet}} not met', { met: totals.byStatus.met, notMet: totals.byStatus.not_met }) : tx('No register yet')} />
         <Stat label={tx('Proposed, to review')} value={totals ? String(totals.proposed) : '—'} note={tx('From PDF, Excel or IDS imports')} />
         <Stat label={tx('Gate policies')} value={String(policies)} note={tx('One per delivery package')} />
       </div>
 
       <SectionLabel>{tx('Tools')}</SectionLabel>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-tour="delivery-tools">
         {tools.map((t) => (
           <Panel key={t.title} className="p-4 flex flex-col gap-2">
             <div className="flex items-center gap-2 text-[14px] font-medium"><t.icon size={16} aria-hidden className="text-[var(--text-dim)]" />{t.title}</div>
             <p className="m-0 text-[13px] text-[var(--text-dim)] flex-1">{t.body}</p>
-            <a href={t.href} className="self-start text-[13px] font-medium text-[var(--accent)] hover:underline">{t.cta} →</a>
+            <a href={t.href} className="self-start inline-flex items-center min-h-[40px] sm:min-h-0 text-[13px] font-medium text-[var(--accent)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{t.cta} →</a>
           </Panel>
         ))}
       </div>
