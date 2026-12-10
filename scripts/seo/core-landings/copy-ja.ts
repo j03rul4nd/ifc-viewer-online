@@ -1,5 +1,7 @@
 import type { LangCopy } from './types'
 import { tender } from './tender/ja'
+import { cde } from './cde/ja'
+import { workflows } from './workflows/ja'
 
 // Japanese copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Figures and vendor quotes are the ones in the English source.
@@ -543,5 +545,7 @@ export const copy: LangCopy = {
       bottom: ['Mac で IFC を開く', 'ブラウザで、無料で、インストール不要。'],
     },
     tender,
+    cde,
+    workflows,
   },
 }

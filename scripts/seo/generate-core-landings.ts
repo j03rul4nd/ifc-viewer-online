@@ -31,7 +31,7 @@ import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { ruleIndex } from './generate-fix-pages'
 import { DELIVERY_DEMO } from './delivery-demo'
 import {
-  COMPARED_ON, CONTACT_EMAIL, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
+  COMPARED_ON, CONTACT_EMAIL, EARLY_ACCESS, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
   LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
 } from './core-landings/pages'
 import type { Family, FormSection, Lang, LangCopy, PageCopy, Section, SourceKey } from './core-landings/types'
@@ -344,7 +344,8 @@ export function renderRaw(f: Family, l: Lang): string {
   const [heroId, secondId] = FAMILY_SHOTS[f]
   const hero = SHOTS[heroId], second = SHOTS[secondId]
   const app = appPath(l)
-  const primaryHref = f === 'onprem' ? '#pilot' : f === 'tender' ? '/delivery/' : app
+  const early = EARLY_ACCESS.includes(f)
+  const primaryHref = f === 'onprem' ? '#pilot' : f === 'tender' ? '/delivery/' : early ? `${pricingPath(l)}#notify` : app
   const related = FAMILIES.filter((x) => x !== f)
   const ld = {
     '@context': 'https://schema.org',
@@ -353,7 +354,7 @@ export function renderRaw(f: Family, l: Lang): string {
         isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@id': `${imgUrl(hero)}#image` }, dateModified: LASTMOD },
       { '@type': 'SoftwareApplication', name: 'IFC Viewer Online', url: `${SITE}/`,
         applicationCategory: 'AEC / BIM software', operatingSystem: 'Any (web browser)',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, screenshot: [imgUrl(hero), imgUrl(second)] },
+        ...(early ? {} : { offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } }), screenshot: [imgUrl(hero), imgUrl(second)] },
       imageObject(hero, p.shots[0].alt, p.shots[0].cap, l, true),
       imageObject(second, p.shots[1].alt, p.shots[1].cap, l, false),
       { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
