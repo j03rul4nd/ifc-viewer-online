@@ -2,9 +2,10 @@ import type { HelpCopy } from './types'
 
 export const en: HelpCopy = {
   ui: {
-    hub: 'Help: receiving IFC deliveries',
-    hubIntro: 'Short guides for the paid workspace: setting up a project, getting suppliers ready, reading a verdict, connecting your tools, and how your data is kept.',
+    hub: 'Help: the paid workspace',
+    hubIntro: 'Short guides for the paid workspace: receiving deliveries, files, workflows, the team, search, your brand, delivery checks and integrations.',
     preview: 'Preview: these features are not open for sign-up yet. The guides describe how they work today.',
+    local: 'Until the paid backend is live, what you create with these tools stays in this browser: nothing is sent to our servers, and another browser or device will not see it.',
     all: 'All guides',
     home: 'IFC Viewer Online',
     pricing: 'Plans',
@@ -59,6 +60,87 @@ export const en: HelpCopy = {
         ['Roles', 'Owners and admins manage people, suppliers\' links, webhooks and project deletion. Editors review deliveries, reviewers comment and viewers read. A supplier only ever sees their own deliveries.'],
         ['Audit log', 'Inviting or revoking a supplier, decisions, client links, webhooks, automations, roles, the logo, exports and deletions each leave a line with who did it and when.'],
         ['Taking it out', 'From the project tab, export everything (deliveries with both verdicts, the register and the issues) or delete the project. Deleting needs the project name typed, removes the files too, and leaves only a line in the audit log.'],
+      ],
+    },
+    files: {
+      title: 'Files: your project files in one place',
+      desc: 'Upload files, folders and ZIP archives, keep them in folders, pin what matters and hand a file to a colleague.',
+      sections: [
+        ['Add files', 'Open Files and use Upload files, Upload folder, or drop files, folders or a ZIP onto the list. A ZIP is unpacked into a folder of the same name, on this device. A ZIP that is damaged or protected by a password cannot be unpacked; the other files are still added. A ZIP already in the list can be opened and unpacked with Unpack here.'],
+        ['Folders', 'New folder creates one where you are; the path above the list takes you back up. Drag items onto a folder or onto a part of the path to move them, or select them and use Move. Colour and icon gives a folder a colour and an icon so it is easy to spot.'],
+        ['Pins, flags and status', 'Pin to top keeps a file or folder above the rest. Mark as important flags a file, and the Important filter shows only those. Select files and use Set status to mark them WIP, Shared, Published or Archived, as in ISO 19650. Search, the type and assignee filters and Sort by help you find a file in a long list.'],
+        ['Hand a file to someone', 'Assign opens a short form: the person, a comment saying what they should do, and an optional due date. They see it under Assigned to me, with your comment, and close it with Mark as done. Select several files to assign them at once.'],
+      ],
+    },
+    workflows: {
+      title: 'Guided workflows and client templates',
+      desc: 'Typical jobs step by step, and one template per client built from their IDS, EIR PDF or Excel list.',
+      sections: [
+        ['Start a workflow', 'Open Workflows. Under Start a workflow, pick a typical job, such as receiving a subcontractor delivery or preparing a tender requirement register, and press Start. The bar shows how many steps are done, and Next opens the right tool for the next step.'],
+        ['Steps that tick themselves', 'Steps marked Ticks on its own are ticked when you do the job in the free tools in this browser, for example saving a quality gate or recording a decision. Any step can also be ticked by hand. Save as my template keeps the same steps under your own name; Stop this workflow removes it.'],
+        ['A template per client', 'In the Client templates tab, choose New client template, enter the client and a name, and add what the client gave you: an IDS, an EIR PDF, or an Excel or CSV list of requirements. You can also start from an earlier template. Propose reads the files in this browser and suggests the requirements, the quality gate checks, a checklist and the workflow steps; check them and press Save template.'],
+        ['Start a project from it', 'Start a project loads the requirements and gate checks into the register in /delivery/, starts the workflow and creates the project checklist. If a register is already in this browser it is replaced, so export it first if you need it.'],
+        ['Copy between clients', 'Duplicate for another client copies everything under a new client name. Copy puts the template on the clipboard as text; in another browser or workspace, Paste a template adds it. Compare and paste shows what is only in one template or different, and lets you add what is missing or replace whole parts.'],
+      ],
+    },
+    checklists: {
+      title: 'Checklists and goals',
+      desc: 'Lists of things to do and measurable targets, for you, the team or one project.',
+      sections: [
+        ['Create a checklist', 'Open Workflows, then the Checklists & goals tab, and choose New checklist. Give it a name and choose who it is shared with: Only me, The team, or A project. Add items with an assignee and a due date, and tick them as they are done.'],
+        ['Set a goal', 'New goal asks for a name, a target number, a unit (for example models or requirements), who it is shared with and an optional due date. Update the current value as you go; the bar shows how close you are to the target.'],
+        ['Your own list on the overview', 'My checklist on the overview gathers the open items that are yours: your personal lists, and shared items assigned to you. Overdue items come first, and you can tick them right there.'],
+        ['Filter', 'Show narrows the tab to one list, so a project list does not get lost among personal ones.'],
+      ],
+    },
+    team: {
+      title: 'Team roles and permissions',
+      desc: 'Who is in the workspace, what each role can do, and exceptions for one project.',
+      sections: [
+        ['Invite people', 'Open Team and press Invite people. Paste one or more e-mail addresses, separated by commas or new lines, and pick a role. A role takes a paid seat only if it uploads, publishes, changes the standard or manages people; reviewers, clients and subcontractors are free.'],
+        ['Roles in plain words', 'The Roles tab lists ready templates: owner, BIM manager, BIM coordinator, modeller, reviewer, client and subcontractor, each with a sentence on what it is for. Templates stay as they are; Duplicate one to change it, or Create a role and start from a template. For each area (projects, files, quality, delivery, team, billing) choose whether the role can view, edit or approve, and read the summary of what the person will and will not be able to do.'],
+        ['Exceptions for one project', 'In the People tab, the Projects column opens that person\'s projects. Give them another role in one project, or hide a project from them. Who can do what shows, for one project, the role each person has there with the exceptions applied.'],
+        ['Bulk changes', 'Select several people to change their role at once, or to remove them. The workspace always keeps at least one owner, and a change that needs more paid seats than you have is refused.'],
+      ],
+    },
+    search: {
+      title: 'Search, favourites and recents',
+      desc: 'Find any section, project, file or person with one shortcut, and keep what you use close.',
+      sections: [
+        ['Open search', 'Press `Ctrl+K` (or `Cmd+K` on a Mac) anywhere in the workspace, or use the search button in the header. Type part of a name: sections, projects, files, people, features and guided tours are searched together.'],
+        ['Use the keyboard', 'The up and down arrows move through the results, Enter opens the highlighted one, and Esc closes the box. With nothing typed, the box shows your favourites and recent pages.'],
+        ['Favourites', 'Star a section, project or file to pin it. Favourites appear in the sidebar on a computer and on the overview; the star again removes it.'],
+        ['Recents and most used', 'The pages you open are listed under Recent, and what you open most appears under Most used once you have used the workspace a while. Both are kept in this browser.'],
+      ],
+    },
+    brand: {
+      title: 'Your brand on reports',
+      desc: 'Your logo, company name, colour and footer on the reports and links you share.',
+      sections: [
+        ['Where to set it', 'Open Settings and find Your brand on viewer and report. Enter the company name, upload a logo (PNG, SVG or JPG, up to 512 KB), pick an accent colour and write a footer line, such as your address or a disclaimer. The preview beside it shows how it will look; press Save.'],
+        ['Where it appears', 'Set it once: the validation report and certificate, the quality gate report, the compliance matrix, BCF issues and shared viewer links carry it. Shared links show a "Shared by" bar with your name and colour.'],
+        ['Readable colours', 'If text on your colour would be hard to read, the screen says so; pick a darker or lighter one. No colour goes back to the default.'],
+        ['Plans', 'The brand is part of the Team plan. On other plans the reports are printed without a brand. Clear brand removes it everywhere.'],
+      ],
+    },
+    delivery: {
+      title: 'Delivery & QA and the tender requirement register',
+      desc: 'Check models before they reach you, and keep every tender requirement with its source and evidence.',
+      sections: [
+        ['The overview', 'Delivery & QA in the workspace shows, for this browser, how many requirements the register holds, how many are met and not met, how many proposed ones wait for review, and how many gate policies are saved. From there, open delivery control, the register, the quality gate demo or revision compare.'],
+        ['Start the register', 'In /delivery/, under Requirement register, choose Start a register. Add requirements by hand, or bring them in: Read tender PDF turns sentences that oblige (shall, must) into proposed requirements with page and quote; Import Excel/CSV reads the column headed Requirement or Description; Import IDS turns each specification into a requirement checked by that rule. Everything is read in this browser.'],
+        ['Review what was proposed', 'Imported requirements arrive as proposed. Accept, edit or discard each one, or press Accept all. Only accepted requirements count. Each keeps its source document, page, clause, owner, due date and how it is verified.'],
+        ['Use it and report', 'Use in package turns the checkable requirements into the package\'s IDS, minimum score and quality gate. Statuses come only from evidence: the checks that ran on the named files. Export the compliance matrix to Excel or print it to PDF, and send the supplier one BCF issue per unmet requirement. Export register saves the whole register as a file.'],
+      ],
+    },
+    integrations: {
+      title: 'Audit log and webhooks',
+      desc: 'Who did what and when, and events sent to your chat or your automations.',
+      sections: [
+        ['The audit log', 'Open Quality gate and scroll to Audit log. Each line says what happened, who did it and when. Filter by event, and use Export CSV to open it in a spreadsheet.'],
+        ['Add a webhook', 'Open Integrations and find Add a webhook. Paste a Slack or Teams incoming-webhook address to get chat messages, or any other https address (for example n8n, Zapier, Make or Power Automate) to receive signed JSON. Tick the events and press Add webhook. Only public https addresses are accepted.'],
+        ['The events', 'You can choose `delivery.received`, `delivery.accepted`, `delivery.rejected`, `validation.completed`, `score.dropped`, `issue.created`, `issue.closed`, `link.opened` and `automation.fired`. The Webhook events list says when each one is sent.'],
+        ['Check the signature', 'The signing secret is shown once, when you add the webhook: keep it with the receiver. Each request is signed with HMAC-SHA256 in the `X-Signature` header, and a failed call is retried for about two days. Remove stops a webhook at once.'],
       ],
     },
   },

@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { COPY, pages } from './generate-help-pages'
-import { HELP_LANGS, HELP_TOPICS } from '../../src/lib/help-paths'
+import { HELP_LANGS, HELP_TOPICS, LOCAL_HELP_TOPICS } from '../../src/lib/help-paths'
 
 describe('help centre (preview)', () => {
   const all = pages()
-  it('a hub and five guides in each of the ten languages', () => {
+  it('a hub and every guide in each of the ten languages', () => {
     expect(all).toHaveLength(HELP_LANGS.length * (HELP_TOPICS.length + 1))
     expect(all.map((p) => p.path.split(String.fromCharCode(92)).join('/'))).toContain('help/index.html')
     expect(all.map((p) => p.path.split(String.fromCharCode(92)).join('/'))).toContain('ja/help/verdict/index.html')
@@ -26,6 +26,17 @@ describe('help centre (preview)', () => {
       // Code samples are never translated.
       const codes = (s: string) => (s.match(/`[^`]+`/g) ?? []).sort()
       expect(codes(c.sections.map((x) => x[1]).join(' ')), `${l}/${t}`).toEqual(codes(COPY.en.topics[t].sections.map((x) => x[1]).join(' ')))
+    }
+  })
+  it('the workspace-tool guides say the data stays in this browser, and never mention AI', () => {
+    for (const l of HELP_LANGS) {
+      expect(COPY[l].ui.local.trim().length, l).toBeGreaterThan(0)
+      for (const t of LOCAL_HELP_TOPICS) {
+        const html = all.find((p) => p.path.split(String.fromCharCode(92)).join('/') === `${l === 'en' ? '' : `${l}/`}help/${t}/index.html`)!.html
+        expect(html, `${l}/${t}`).toContain(COPY[l].ui.local.replace(/&/g, '&amp;').replace(/"/g, '&quot;'))
+        const c = COPY[l].topics[t]
+        expect(JSON.stringify(c), `${l}/${t}`).not.toMatch(/\bAI\b|\bIA\b|\bKI\b|[Aa]rtificial|人工知能|人工智能|ปัญญาประดิษฐ์/)
+      }
     }
   })
   it('stays out of the sitemap and llms.txt', () => {

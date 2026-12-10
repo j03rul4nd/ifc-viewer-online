@@ -17,6 +17,8 @@ export interface HelpCopy {
     hubIntro: string
     /** The preview notice on every page. */
     preview: string
+    /** Extra notice on the workspace-tool guides: data stays in this browser for now. */
+    local: string
     all: string
     home: string
     pricing: string

@@ -119,6 +119,7 @@
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
 :root{--r-ctl:4px;--r-media:6px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
@@ -175,7 +176,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container help-body">
-        <p class="label"><a href="/th/help/">ความช่วยเหลือ: การรับการส่งงาน IFC</a></p>
+        <p class="label"><a href="/th/help/">ความช่วยเหลือ: พื้นที่ทำงานแบบชำระเงิน</a></p>
         <h1>อ่านผลการตรวจ</h1>
         <p class="help-note">พรีวิว: ฟีเจอร์เหล่านี้ยังไม่เปิดให้สมัครใช้งาน คู่มืออธิบายการทำงานในปัจจุบัน</p>
         <p class="lead">สถานะของไฟล์ ผลการตรวจอัตโนมัติ และการตรวจทานของคุณ เป็นสามสิ่งที่แตกต่างกัน</p>
@@ -192,6 +193,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/th/help/suppliers/">เตรียมผู้รับเหมาให้พร้อม</a>
           <a href="/th/help/api/">API และ webhook</a>
           <a href="/th/help/security/">ความปลอดภัยและข้อมูลของคุณ</a>
+          <a href="/th/help/files/">ไฟล์: ไฟล์โครงการทั้งหมดในที่เดียว</a>
+          <a href="/th/help/workflows/">เวิร์กโฟลว์แบบมีคำแนะนำและเทมเพลตลูกค้า</a>
+          <a href="/th/help/checklists/">เช็กลิสต์และเป้าหมาย</a>
+          <a href="/th/help/team/">บทบาทและสิทธิ์ของทีม</a>
+          <a href="/th/help/search/">การค้นหา รายการโปรด และล่าสุด</a>
+          <a href="/th/help/brand/">แบรนด์ของคุณบนรายงาน</a>
+          <a href="/th/help/delivery/">การส่งมอบและ QA กับทะเบียนข้อกำหนดการประกวดราคา</a>
+          <a href="/th/help/integrations/">บันทึกการตรวจสอบและ Webhook</a>
         </nav>
       </div>
     </section>
@@ -211,7 +220,7 @@ footer a:hover{color:var(--lc-text)!important}
     <div class="container">
       <div class="links">
         <a href="/th/">IFC Viewer Online</a>
-        <a href="/th/help/">ความช่วยเหลือ: การรับการส่งงาน IFC</a>
+        <a href="/th/help/">ความช่วยเหลือ: พื้นที่ทำงานแบบชำระเงิน</a>
         <a href="/th/pricing/">แพ็กเกจ</a>
       </div>
       <p class="copy">IFC Viewer Online © 2026 · MIT</p>
