@@ -210,3 +210,37 @@ describe('ContextSummaryV2 on real federated samples (web-ifc)', () => {
     expect(s.groups.groupCount).toBeGreaterThan(0)
   })
 })
+
+describe('project type on real samples: hospitality vs residential', () => {
+  let api: IfcAPI
+  beforeAll(async () => { api = new IfcAPI(); await api.Init() })
+  const types = (rel: string) => {
+    const bytes = readFileSync(resolve(__dirname, '../../../public', rel))
+    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
+    const modelId = api.OpenModel(new Uint8Array(buffer))
+    try {
+      const s = collectContextSummary({ api, modelId, buffer, schema: api.GetModelSchema(modelId) })
+      return detectContext(s, signatures as unknown as SignaturesPack).projectTypes
+    } finally { api.CloseModel(modelId) }
+  }
+
+  it('hotel-vela (project "Hotel Vela", guest rooms) → hospitality, not residential', () => {
+    const t = types('models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc')
+    expect(t[0]?.id).toBe('hospitality')
+    expect(t[0]?.confidence).toBe('high')
+    expect(t[0]?.evidence.some((e) => /name:Hotel Vela/.test(e))).toBe(true)
+    expect(t.some((x) => x.id === 'residential')).toBe(false)
+  })
+
+  it('FZK-Haus stays residential', () => {
+    const t = types('models/fzk-haus/AC20-FZK-Haus-vielha.ifc')
+    expect(t[0]?.id).toBe('residential')
+    expect(t.some((x) => x.id === 'hospitality')).toBe(false)
+  })
+
+  it('Duplex is not a hotel', () => {
+    const t = types('Ifc2x3_Duplex_Architecture.ifc')
+    expect(t[0]?.id).toBe('residential')
+    expect(t.some((x) => x.id === 'hospitality')).toBe(false)
+  })
+})

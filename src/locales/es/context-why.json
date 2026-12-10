@@ -91,6 +91,13 @@
         "RULE_PROXY_OVERUSE": "Los equipos de planta suelen exportarse como mallas proxy únicas.",
         "RULE_MEP_SYSTEM_MISSING": "Números de tag y sistemas enlazan los equipos con los P&ID."
       }
+    },
+    "hospitality": {
+      "name": "Hotelero",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Las superficies de habitaciones y suites se suelen leer de las cantidades de los espacios.",
+        "RULE_MISSING_CLASSIFICATION": "Los cuadros por tipo de habitación se suelen agrupar por clasificación."
+      }
     }
   },
   "k": {

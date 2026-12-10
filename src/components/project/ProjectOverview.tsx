@@ -6,6 +6,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProjectContextStore, useProjectContextSync } from '../../stores/projectContextStore'
+import { useSceneStore } from '../../stores/sceneStore'
 import type { CrossCheckId, CrossFinding } from '../../lib/project/checks'
 import type { ProjectContext } from '../../lib/project/types'
 import DisciplineCard, { SEVERITY_COLOR, type ProjectT } from './DisciplineCard'
@@ -35,10 +36,17 @@ function Overview({ onScopeModel }: { onScopeModel: (modelId: string) => void })
   const [open, setOpen] = useState(true)
   const [showWhy, setShowWhy] = useState(false)
 
+  const sceneModels = useSceneStore((s) => s.models)
+  // Labels use the loaded file name; the IFC header FILE_NAME (ModelRole.fileName) is evidence only.
   const fileNameOf = useMemo(() => {
-    const m = new Map(ctx?.models.map((x) => [x.modelId, x.fileName]) ?? [])
-    return (id: string) => m.get(id) ?? id
-  }, [ctx])
+    const loaded = new Map(sceneModels.map((m) => [m.id, m.fileName]))
+    const header = new Map(ctx?.models.map((x) => [x.modelId, x.fileName]) ?? [])
+    return (id: string) => loaded.get(id) || header.get(id) || id
+  }, [ctx, sceneModels])
+  const relabel = useMemo(() => {
+    const pairs = (ctx?.models ?? []).map((m) => [m.fileName, fileNameOf(m.modelId)] as const).filter(([h, l]) => h && h !== l)
+    return (text: string) => pairs.reduce((acc, [h, l]) => (acc.startsWith(`${h}: `) ? `${l}: ${acc.slice(h.length + 2)}` : acc), text)
+  }, [ctx, fileNameOf])
 
   const groups = useMemo(() => (ctx ? groupByDiscipline(ctx, findings) : []), [ctx, findings])
 
@@ -52,8 +60,8 @@ function Overview({ onScopeModel }: { onScopeModel: (modelId: string) => void })
   const fn = ctx.function[0]
   const worst = findings.reduce<CrossFinding['severity'] | null>((w, f) => (!w || SEV_RANK[f.severity] < SEV_RANK[w] ? f.severity : w), null)
   const why = [
-    ...ctx.function.flatMap((f) => f.evidence.map((e) => `${typeName(f.id)}: ${e.detail}`)),
-    ...(ctx.mission?.evidence.map((e) => `${t(`ui.missionId.${ctx.mission!.id}`)}: ${e.detail}`) ?? []),
+    ...ctx.function.flatMap((f) => f.evidence.map((e) => `${typeName(f.id)}: ${relabel(e.detail)}`)),
+    ...(ctx.mission?.evidence.map((e) => `${t(`ui.missionId.${ctx.mission!.id}`)}: ${relabel(e.detail)}`) ?? []),
   ]
 
   return (

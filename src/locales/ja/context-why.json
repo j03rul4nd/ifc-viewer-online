@@ -1,0 +1,49 @@
+{
+  "type": {
+    "residential": {
+      "name": "住宅"
+    },
+    "office": {
+      "name": "オフィス"
+    },
+    "healthcare": {
+      "name": "医療"
+    },
+    "education": {
+      "name": "教育"
+    },
+    "steel_structure": {
+      "name": "鉄骨構造"
+    },
+    "concrete_precast_modular": {
+      "name": "プレキャスト / モジュール"
+    },
+    "mep_heavy": {
+      "name": "設備主体"
+    },
+    "road": {
+      "name": "道路"
+    },
+    "rail": {
+      "name": "鉄道"
+    },
+    "bridge": {
+      "name": "橋梁"
+    },
+    "tunnel": {
+      "name": "トンネル"
+    },
+    "site_landscape": {
+      "name": "外構・ランドスケープ"
+    },
+    "renovation_heritage": {
+      "name": "改修・歴史的建造物"
+    },
+    "industrial_plant": {
+      "name": "産業プラント"
+    },
+    "hospitality": {
+      "name": "ホテル・宿泊"
+    }
+  }
+}

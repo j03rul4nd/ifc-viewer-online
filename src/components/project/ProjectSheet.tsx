@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useProjectContextStore, useProjectContextSync } from '../../stores/projectContextStore'
 import type { CrossFinding } from '../../lib/project/checks'
 import { MobileSheet } from '../mobile/MobileSheet'
+import { useSceneStore } from '../../stores/sceneStore'
 import { groupByDiscipline } from './ProjectOverview'
 import { FindingRow, SEVERITY_COLOR, disciplineLabel, type ProjectT } from './DisciplineCard'
 
@@ -40,10 +41,13 @@ function ProjectEntry({ onScopeModel }: { onScopeModel: (modelId: string) => voi
   const [level, setLevel] = useState<Level>({ discipline: null, finding: null })
 
   const groups = useMemo(() => (ctx ? groupByDiscipline(ctx, findings) : []), [ctx, findings])
+  // Labels use the loaded file name; the IFC header FILE_NAME stays evidence only.
+  const sceneModels = useSceneStore((s) => s.models)
   const fileNameOf = useMemo(() => {
-    const m = new Map(ctx?.models.map((x) => [x.modelId, x.fileName]) ?? [])
-    return (id: string) => m.get(id) ?? id
-  }, [ctx])
+    const loaded = new Map(sceneModels.map((m) => [m.id, m.fileName]))
+    const header = new Map(ctx?.models.map((x) => [x.modelId, x.fileName]) ?? [])
+    return (id: string) => loaded.get(id) || header.get(id) || id
+  }, [ctx, sceneModels])
 
   const worst = worstOf(findings)
   const group = level.discipline ? groups.find((g) => g.discipline === level.discipline) : undefined
@@ -112,7 +116,7 @@ function ProjectEntry({ onScopeModel }: { onScopeModel: (modelId: string) => voi
                   <ul className="m-0 p-0 list-none">
                     {group.models.map((m) => (
                       <li key={m.modelId} className="px-4 py-2 text-[12px] border-b border-[var(--border-subtle)]">
-                        <div className="text-[var(--text)] break-all">{m.fileName}
+                        <div className="text-[var(--text)] break-all" data-testid="project-model-name">{fileNameOf(m.modelId)}
                           {m.modelId === ctx.relations.reference && <span className="text-[11px] text-[var(--text-faint)]"> · {t('ui.reference')}</span>}
                         </div>
                         <div className="text-[11px] text-[var(--text-dim)]">{t(`ui.role.${m.role}`)} · {t('ui.confidenceLabel')}: {t(`ui.confidence.${m.confidence}`)}</div>
