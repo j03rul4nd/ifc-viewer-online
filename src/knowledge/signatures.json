@@ -65,6 +65,43 @@
       "mep",
       0.4
      ]
+    },
+    {
+     "nameRegex": "hotel|h[oô]tel|hostel|albergo|resort|aparthotel|parador|酒店|宾馆|ホテル|โรงแรม"
+    }
+   ],
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "hospitality",
+   "group": "R",
+   "nameKey": "type.hospitality.name",
+   "strong": [
+    {
+     "nameRegex": "hotel|h[oô]tel|hostel|albergo|resort|aparthotel|parador|酒店|宾馆|ホテル|โรงแรม"
+    },
+    {
+     "spaceNameRegex": "guest ?room|suite|lobby|recep(ci[oó]n|tion)|front desk|housekeeping|chambre d|camera d|quarto de h|客房|客室",
+     "minShare": 0.2
+    }
+   ],
+   "supporting": [
+    {
+     "classPresent": "IfcSanitaryTerminal"
+    },
+    {
+     "storeysBetween": [
+      3,
+      60
+     ]
+    }
+   ],
+   "negative": [
+    {
+     "alignment": true
     }
    ],
    "verified": false,

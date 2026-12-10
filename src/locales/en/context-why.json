@@ -91,6 +91,13 @@
         "RULE_PROXY_OVERUSE": "Plant equipment often exports as single proxy meshes.",
         "RULE_MEP_SYSTEM_MISSING": "Tag numbers and systems link equipment to P&IDs."
       }
+    },
+    "hospitality": {
+      "name": "Hotel / hospitality",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Room and suite areas are usually read from space quantities.",
+        "RULE_MISSING_CLASSIFICATION": "Room-type schedules are commonly grouped by classification."
+      }
     }
   },
   "k": {
