@@ -208,6 +208,21 @@
       "root": "空間ルート {{name}}",
       "raw": "{{text}}",
       "not": "反対要素: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "回転の差 = {{value}}°",
+      "scale": "縮尺 {{value}} ≠ {{reference}}",
+      "noGeoref": "ジオリファレンスなし（参照モデルは {{level}}）",
+      "gridOrigin": "通芯原点の差 {{deltaM}} m",
+      "farApart": "参照モデルと重ならず、大きく離れています（概略の配置ボックス）",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} には {{expected}} が必要"
     }
   }
 }

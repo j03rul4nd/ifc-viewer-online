@@ -208,6 +208,21 @@
       "root": "spatial root {{name}}",
       "raw": "{{text}}",
       "not": "against: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotation = {{value}}°",
+      "scale": "scale {{value}} ≠ {{reference}}",
+      "noGeoref": "no georeference; the reference is {{level}}",
+      "gridOrigin": "grid origin Δ {{deltaM}} m",
+      "farApart": "no overlap with the reference and far apart (approximate placement boxes)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} expects {{expected}}"
     }
   }
 }

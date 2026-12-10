@@ -87,7 +87,7 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
           id: 'X-01', want, modelId: id, discipline: d,
           messageKey: consistent ? 'x01.consistentOffset' : 'x01.storeyOffset',
           params: { count: st.offsets.length, maxM: max, storey: st.offsets[0].name },
-          evidence: st.offsets.slice(0, SAMPLE).map((o) => ({ signal: 'storey', weight: o.deltaM, detail: `${o.name}: Δ ${o.deltaM} m`, source: SPATIAL_SOURCES[0] })),
+          evidence: st.offsets.slice(0, SAMPLE).map((o) => ({ signal: 'storey', weight: o.deltaM, detail: `${o.name}: Δ ${o.deltaM} m`, code: 'check.storey', params: { name: o.name, deltaM: o.deltaM }, source: SPATIAL_SOURCES[0] })),
           sources: SPATIAL_SOURCES,
         })
       }
@@ -101,24 +101,24 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
       const ev: Ev[] = []
       let want: SeverityLetter | null = null
       const raise = (w: SeverityLetter) => { if (!want || RANK[w] > RANK[want]) want = w }
-      if (g.epsgMatch === false) { raise('E'); ev.push({ signal: 'epsg', weight: -1, detail: `EPSG ${s.georef.epsg ?? s.geo.epsg} ≠ ${rs.georef.epsg ?? rs.geo.epsg}` }) }
+      if (g.epsgMatch === false) { raise('E'); ev.push({ signal: 'epsg', weight: -1, detail: `EPSG ${s.georef.epsg ?? s.geo.epsg} ≠ ${rs.georef.epsg ?? rs.geo.epsg}`, code: 'check.epsg', params: { value: String(s.georef.epsg ?? s.geo.epsg), reference: String(rs.georef.epsg ?? rs.geo.epsg) } }) }
       for (const [k, v] of [['dE', g.dE], ['dN', g.dN], ['dH', g.dH]] as const) {
-        if (v != null && Math.abs(v) > GEOREF_TOL_M) { raise('W'); ev.push({ signal: k, weight: v, detail: `${k} = ${v} m` }) }
+        if (v != null && Math.abs(v) > GEOREF_TOL_M) { raise('W'); ev.push({ signal: k, weight: v, detail: `${k} = ${v} m`, code: `check.${k}`, params: { value: v } }) }
       }
-      if (g.dRotDeg != null && Math.abs(g.dRotDeg) > GEOREF_ROT_TOL_DEG) { raise('W'); ev.push({ signal: 'rotation', weight: g.dRotDeg, detail: `Δrot = ${g.dRotDeg}°` }) }
-      if (s.georef.scale != null && rs.georef.scale != null && Math.abs(s.georef.scale - rs.georef.scale) > 1e-9) { raise('W'); ev.push({ signal: 'scale', weight: -1, detail: `scale ${s.georef.scale} ≠ ${rs.georef.scale}` }) }
+      if (g.dRotDeg != null && Math.abs(g.dRotDeg) > GEOREF_ROT_TOL_DEG) { raise('W'); ev.push({ signal: 'rotation', weight: g.dRotDeg, detail: `Δrot = ${g.dRotDeg}°`, code: 'check.rotation', params: { value: g.dRotDeg } }) }
+      if (s.georef.scale != null && rs.georef.scale != null && Math.abs(s.georef.scale - rs.georef.scale) > 1e-9) { raise('W'); ev.push({ signal: 'scale', weight: -1, detail: `scale ${s.georef.scale} ≠ ${rs.georef.scale}`, code: 'check.scale', params: { value: s.georef.scale, reference: rs.georef.scale } }) }
       const strong = (l?: string) => l === 'LoGeoRef40' || l === 'LoGeoRef50'
-      if ((s.georef.level ?? 'none') === 'none' && strong(rs.georef.level)) { raise('W'); ev.push({ signal: 'level', weight: -1, detail: `no georeference; reference is ${rs.georef.level}` }) }
+      if ((s.georef.level ?? 'none') === 'none' && strong(rs.georef.level)) { raise('W'); ev.push({ signal: 'level', weight: -1, detail: `no georeference; reference is ${rs.georef.level}`, code: 'check.noGeoref', params: { level: String(rs.georef.level) } }) }
       if (want) push({ id: 'X-02', want, modelId: id, discipline: d, messageKey: 'x02.georefMismatch', params: { reference: rs.modelKey.fileName }, evidence: ev.map((e) => ({ ...e, source: 'ifc43-docs' })), sources: SPATIAL_SOURCES })
     }
 
     // X-03 coordinates
     const gr = r.grids.byModel[id]
     if (r.grids.sharedTags.length && gr?.originDeltaM != null && gr.originDeltaM > GRID_ORIGIN_TOL_M) {
-      push({ id: 'X-03', want: 'E', modelId: id, discipline: d, messageKey: 'x03.gridOrigin', params: { deltaM: gr.originDeltaM }, evidence: [{ signal: 'grid', weight: -gr.originDeltaM, detail: `grid origin Δ ${gr.originDeltaM} m`, source: 'ifc43-docs' }], sources: SPATIAL_SOURCES })
+      push({ id: 'X-03', want: 'E', modelId: id, discipline: d, messageKey: 'x03.gridOrigin', params: { deltaM: gr.originDeltaM }, evidence: [{ signal: 'grid', weight: -gr.originDeltaM, detail: `grid origin Δ ${gr.originDeltaM} m`, code: 'check.gridOrigin', params: { deltaM: gr.originDeltaM }, source: 'ifc43-docs' }], sources: SPATIAL_SOURCES })
     }
     if (r.placement.farApart.includes(id)) {
-      push({ id: 'X-03', want: 'E', modelId: id, discipline: d, messageKey: 'x03.farApart', params: {}, evidence: [{ signal: 'placement', weight: -1, detail: 'no overlap with the reference and far apart (approximate placement boxes)', source: 'ifc43-docs' }], sources: SPATIAL_SOURCES })
+      push({ id: 'X-03', want: 'E', modelId: id, discipline: d, messageKey: 'x03.farApart', params: {}, evidence: [{ signal: 'placement', weight: -1, detail: 'no overlap with the reference and far apart (approximate placement boxes)', code: 'check.farApart', params: {}, source: 'ifc43-docs' }], sources: SPATIAL_SOURCES })
     }
   }
 
@@ -141,7 +141,7 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
     push({
       id: 'X-04', want: 'W', modelId: id, discipline: disc.get(id) ?? 'mixed', messageKey: 'x04.duplicates',
       params: { count: e.keys.length, other: summaries.get(e.other)?.modelKey.fileName ?? e.other },
-      evidence: e.keys.slice(0, SAMPLE).map((k) => ({ signal: 'dupKey', weight: 1, detail: `${k.c} ${k.k}`, source: 'ifc43-docs' })),
+      evidence: e.keys.slice(0, SAMPLE).map((k) => ({ signal: 'dupKey', weight: 1, detail: `${k.c} ${k.k}`, code: 'check.dupKey', params: { name: k.c, key: k.k }, source: 'ifc43-docs' })),
       sources: SPATIAL_SOURCES,
       relatedModelId: e.other,
     })
@@ -159,7 +159,7 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
         id: 'X-05', want: hasStructure ? 'W' : 'I', modelId: m.modelId, discipline: m.discipline,
         messageKey: hasStructure ? 'x05.structureInArchitecture' : 'x05.architectureAsStructure',
         params: { classes: hit.join(', '), count: hit.reduce((a, c) => a + cc[c], 0) },
-        evidence: hit.map((c) => ({ signal: 'class', weight: cc[c], detail: `${c} × ${cc[c]}`, source: 'ifc43-docs' })),
+        evidence: hit.map((c) => ({ signal: 'class', weight: cc[c], detail: `${c} × ${cc[c]}`, code: 'check.class', params: { name: c, count: cc[c] }, source: 'ifc43-docs' })),
         sources: defSources('structure'),
       })
     }
@@ -168,7 +168,7 @@ export function runCrossModelChecks(ctx: ProjectContext, summaries: Map<string, 
       if (hit.length) push({
         id: 'X-05', want: 'W', modelId: m.modelId, discipline: m.discipline, messageKey: 'x05.flowInStructure',
         params: { classes: hit.join(', '), count: hit.reduce((a, c) => a + cc[c], 0) },
-        evidence: hit.map((c) => ({ signal: 'class', weight: cc[c], detail: `${c} × ${cc[c]}`, source: 'ifc43-docs' })),
+        evidence: hit.map((c) => ({ signal: 'class', weight: cc[c], detail: `${c} × ${cc[c]}`, code: 'check.class', params: { name: c, count: cc[c] }, source: 'ifc43-docs' })),
         sources: defSources('mep'),
       })
     }
@@ -190,7 +190,7 @@ function missingDisciplines(ctx: ProjectContext, opts: CrossCheckOptions): Cross
       severity: capSeverity(e.verified ? 'W' : 'I', e.verified ? sources : [], opts.verifiedSources),
       modelId: '', discipline: e.discipline, messageKey: 'x06.missingDiscipline',
       params: { discipline: e.discipline, projectType: fn },
-      evidence: [{ signal: 'expected', weight: 1, detail: `${fn} expects ${e.discipline}`, source: e.source, level: e.verified ? 'evidence' as const : 'info' as const }],
+      evidence: [{ signal: 'expected', weight: 1, detail: `${fn} expects ${e.discipline}`, code: 'check.expected', params: { projectType: fn, expected: e.discipline }, source: e.source, level: e.verified ? 'evidence' as const : 'info' as const }],
       sources,
     }
   })

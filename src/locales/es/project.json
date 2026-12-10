@@ -208,6 +208,21 @@
       "root": "raíz espacial {{name}}",
       "raw": "{{text}}",
       "not": "en contra: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotación = {{value}}°",
+      "scale": "escala {{value}} ≠ {{reference}}",
+      "noGeoref": "sin georreferencia; la referencia tiene {{level}}",
+      "gridOrigin": "origen de la rejilla Δ {{deltaM}} m",
+      "farApart": "no se solapa con la referencia y está lejos (cajas de emplazamiento aproximadas)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} requiere {{expected}}"
     }
   }
 }

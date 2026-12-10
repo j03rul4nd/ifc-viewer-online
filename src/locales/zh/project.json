@@ -208,6 +208,21 @@
       "root": "空间根 {{name}}",
       "raw": "{{text}}",
       "not": "反向:{{text}}"
+    },
+    "check": {
+      "storey": "{{name}}：Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "旋转差 = {{value}}°",
+      "scale": "比例 {{value}} ≠ {{reference}}",
+      "noGeoref": "无地理参照；参照模型为 {{level}}",
+      "gridOrigin": "轴网原点偏差 {{deltaM}} m",
+      "farApart": "与参照模型无重叠且相距很远（近似放置包围盒）",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} 需要 {{expected}}"
     }
   }
 }
