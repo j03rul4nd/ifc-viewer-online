@@ -593,5 +593,26 @@
     "errDecode": "Impossible de lire l'image.",
     "errStorage": "Impossible d'enregistrer le logo dans ce navigateur.",
     "alt": "Votre logo"
+  },
+  "verifiedFix": {
+    "nothingKept": "Toutes les corrections ont été annulées, le fichier est inchangé. Rien à télécharger.",
+    "running": "Application des corrections et nouvelle vérification du fichier corrigé…",
+    "score": "Score {{before}} → {{after}}",
+    "resolved_one": "{{count}} résolu",
+    "resolved_other": "{{count}} résolus",
+    "rejected_one": "{{count}} correction annulée",
+    "rejected_other": "{{count}} corrections annulées",
+    "review_one": "{{count}} correction à vérifier (non appliquée)",
+    "review_other": "{{count}} corrections à vérifier (non appliquées)",
+    "download": "Télécharger l'IFC corrigé",
+    "prepare": "Préparer l'IFC corrigé",
+    "preparing": "Préparation…",
+    "prepareFailed": "Préparation impossible, réessayez",
+    "scoreUpTo_one": "Score {{before}} → jusqu'à {{after}} (dont {{count}} correction à vérifier)",
+    "scoreUpTo_other": "Score {{before}} → jusqu'à {{after}} (dont {{count}} corrections à vérifier)",
+    "dismiss": "Fermer",
+    "blockedSize": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié dans le navigateur.",
+    "blockedDevice": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié en toute sécurité sur cet appareil.",
+    "failed": "Corrections ajoutées, mais la nouvelle vérification a échoué."
   }
 }

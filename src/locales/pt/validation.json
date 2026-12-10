@@ -593,5 +593,26 @@
     "errDecode": "Não foi possível ler a imagem.",
     "errStorage": "Não foi possível guardar o logótipo neste navegador.",
     "alt": "O seu logótipo"
+  },
+  "verifiedFix": {
+    "nothingKept": "Todas as correções foram revertidas, o ficheiro não foi alterado. Nada para transferir.",
+    "running": "A aplicar correções e a verificar novamente o ficheiro corrigido…",
+    "score": "Pontuação {{before}} → {{after}}",
+    "resolved_one": "{{count}} resolvido",
+    "resolved_other": "{{count}} resolvidos",
+    "rejected_one": "{{count}} correção revertida",
+    "rejected_other": "{{count}} correções revertidas",
+    "review_one": "{{count}} correção precisa de revisão (não aplicada)",
+    "review_other": "{{count}} correções precisam de revisão (não aplicadas)",
+    "download": "Transferir IFC corrigido",
+    "prepare": "Preparar IFC corrigido",
+    "preparing": "A preparar…",
+    "prepareFailed": "Não foi possível preparar, tente novamente",
+    "scoreUpTo_one": "Pontuação {{before}} → até {{after}} (incl. {{count}} correção a rever)",
+    "scoreUpTo_other": "Pontuação {{before}} → até {{after}} (incl. {{count}} correções a rever)",
+    "dismiss": "Fechar",
+    "blockedSize": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente no navegador.",
+    "blockedDevice": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente com segurança neste dispositivo.",
+    "failed": "Correções adicionadas, mas a nova verificação falhou."
   }
 }

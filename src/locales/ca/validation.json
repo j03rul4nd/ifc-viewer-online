@@ -593,5 +593,26 @@
     "errDecode": "No s'ha pogut llegir la imatge.",
     "errStorage": "No s'ha pogut desar el logo en aquest navegador.",
     "alt": "El teu logo"
+  },
+  "verifiedFix": {
+    "nothingKept": "S'han desfet totes les correccions, el fitxer no ha canviat. No hi ha res per baixar.",
+    "running": "Aplicant correccions i tornant a comprovar el fitxer corregit…",
+    "score": "Puntuació {{before}} → {{after}}",
+    "resolved_one": "{{count}} resolt",
+    "resolved_other": "{{count}} resolts",
+    "rejected_one": "{{count}} correcció desfeta",
+    "rejected_other": "{{count}} correccions desfetes",
+    "review_one": "{{count}} correcció per revisar (no aplicada)",
+    "review_other": "{{count}} correccions per revisar (no aplicades)",
+    "download": "Baixa l'IFC corregit",
+    "prepare": "Prepara l'IFC corregit",
+    "preparing": "Preparant…",
+    "prepareFailed": "No s'ha pogut preparar, torna-ho a provar",
+    "scoreUpTo_one": "Puntuació {{before}} → fins a {{after}} (incl. {{count}} correcció per revisar)",
+    "scoreUpTo_other": "Puntuació {{before}} → fins a {{after}} (incl. {{count}} correccions per revisar)",
+    "dismiss": "Tanca",
+    "blockedSize": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo al navegador.",
+    "blockedDevice": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo amb seguretat en aquest dispositiu.",
+    "failed": "Correccions afegides, però la nova comprovació ha fallat."
   }
 }

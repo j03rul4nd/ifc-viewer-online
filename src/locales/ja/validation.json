@@ -592,5 +592,26 @@
     "errDecode": "画像を読み込めませんでした。",
     "errStorage": "このブラウザーにロゴを保存できませんでした。",
     "alt": "自社ロゴ"
+  },
+  "verifiedFix": {
+    "nothingKept": "すべての修正が取り消されたため、ファイルは変更されていません。ダウンロードするものはありません。",
+    "running": "修正を適用し、修正後のファイルを再チェックしています…",
+    "score": "スコア {{before}} → {{after}}",
+    "resolved_one": "{{count}} 件解決",
+    "resolved_other": "{{count}} 件解決",
+    "rejected_one": "{{count}} 件の修正を取り消し",
+    "rejected_other": "{{count}} 件の修正を取り消し",
+    "review_one": "{{count}} 件の修正は確認が必要です（未適用）",
+    "review_other": "{{count}} 件の修正は確認が必要です（未適用）",
+    "download": "修正済み IFC をダウンロード",
+    "prepare": "修正済み IFC を準備",
+    "preparing": "準備中…",
+    "prepareFailed": "準備できませんでした。もう一度お試しください",
+    "scoreUpTo_one": "スコア {{before}} → 最大 {{after}}（確認が必要な修正 {{count}} 件を含む）",
+    "scoreUpTo_other": "スコア {{before}} → 最大 {{after}}（確認が必要な修正 {{count}} 件を含む）",
+    "dismiss": "閉じる",
+    "blockedSize": "再チェックなしで修正を追加しました：ファイルが大きすぎてブラウザで再チェックできません。",
+    "blockedDevice": "再チェックなしで修正を追加しました：ファイルが大きすぎてこの端末では安全に再チェックできません。",
+    "failed": "修正を追加しましたが、再チェックに失敗しました。"
   }
 }

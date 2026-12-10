@@ -593,5 +593,26 @@
     "errDecode": "Impossibile leggere l'immagine.",
     "errStorage": "Impossibile salvare il logo in questo browser.",
     "alt": "Il tuo logo"
+  },
+  "verifiedFix": {
+    "nothingKept": "Tutte le correzioni sono state annullate, il file è invariato. Niente da scaricare.",
+    "running": "Applicazione delle correzioni e nuovo controllo del file corretto…",
+    "score": "Punteggio {{before}} → {{after}}",
+    "resolved_one": "{{count}} risolto",
+    "resolved_other": "{{count}} risolti",
+    "rejected_one": "{{count}} correzione annullata",
+    "rejected_other": "{{count}} correzioni annullate",
+    "review_one": "{{count}} correzione da rivedere (non applicata)",
+    "review_other": "{{count}} correzioni da rivedere (non applicate)",
+    "download": "Scarica IFC corretto",
+    "prepare": "Prepara IFC corretto",
+    "preparing": "Preparazione…",
+    "prepareFailed": "Impossibile preparare, riprova",
+    "scoreUpTo_one": "Punteggio {{before}} → fino a {{after}} (incl. {{count}} correzione da rivedere)",
+    "scoreUpTo_other": "Punteggio {{before}} → fino a {{after}} (incl. {{count}} correzioni da rivedere)",
+    "dismiss": "Chiudi",
+    "blockedSize": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato nel browser.",
+    "blockedDevice": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato in sicurezza su questo dispositivo.",
+    "failed": "Correzioni aggiunte, ma il nuovo controllo non è riuscito."
   }
 }
