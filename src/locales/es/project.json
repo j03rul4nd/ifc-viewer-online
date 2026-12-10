@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "title": "Comprobaciones entre modelos",
+    "optional": "Comprobaciones opcionales del proyecto. No cambian la puntuación de salud.",
+    "severity": { "E": "Error", "W": "Aviso", "I": "Info" }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} planta(s) difieren del modelo de referencia, hasta {{maxM}} m (p. ej. {{storey}}).",
+    "consistentOffset": "Todas las plantas están a {{maxM}} m de la referencia. Probablemente un desfase estructural (cara superior de forjado frente a suelo acabado)."
+  },
+  "x02": {
+    "georefMismatch": "La georreferenciación difiere del modelo de referencia {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "El origen de la rejilla compartida está a {{deltaM}} m de la referencia.",
+    "farApart": "Este modelo no se solapa con la referencia y está muy lejos. Revisa las unidades o las coordenadas compartidas."
+  },
+  "x04": {
+    "duplicates": "{{count}} elemento(s) también existen en {{other}} en el mismo sitio. Carga ambos modelos para verlos."
+  },
+  "x05": {
+    "structureInArchitecture": "Hay elementos estructurales ({{classes}}, {{count}}) en el modelo de arquitectura y existe un modelo de estructura.",
+    "architectureAsStructure": "El modelo de arquitectura contiene elementos estructurales ({{classes}}). Hace de referencia estructural.",
+    "flowInStructure": "Hay elementos de instalaciones ({{classes}}, {{count}}) en el modelo de estructura."
+  },
+  "x06": {
+    "missingDiscipline": "No hay modelo de {{discipline}}. Un proyecto de tipo {{projectType}} suele tenerlo."
+  },
+  "x07": {
+    "notSameProject": "Puede que estos {{count}} modelos no sean del mismo proyecto. Las demás comprobaciones entre modelos quedan en pausa."
+  }
+}

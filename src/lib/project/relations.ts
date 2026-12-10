@@ -40,6 +40,18 @@ function majority(values: (string | undefined)[]): { value: string; count: numbe
 /** "Poblenou Pavilion - Structure" → "poblenou pavilion". */
 const projectNameStem = (n?: string) => n?.split(/\s+[-–—|:]\s+/)[0].trim().toLowerCase() || undefined
 
+/** ≥ 2 storeys and ≥ 80 % of the smaller list match by normalised name and elevation. */
+function storeysAgree(a: ContextSummaryV2, b: ContextSummaryV2): boolean {
+  const n = Math.min(a.storeys.length, b.storeys.length)
+  if (n < 2) return false
+  const byName = new Map(a.storeys.map((s) => [normStoreyName(s.name), s.elev]))
+  const hits = b.storeys.filter((s) => {
+    const e = byName.get(normStoreyName(s.name))
+    return e != null && Math.abs(e - s.elev) <= STOREY_ELEV_TOL_M
+  }).length
+  return hits >= 2 && hits >= 0.8 * n
+}
+
 export function sameProject(sums: ContextSummaryV2[]): { ok: boolean; evidence: Ev[] } {
   const evidence: Ev[] = []
   if (sums.length < 2) return { ok: true, evidence: [{ signal: 'single', weight: 0, detail: 'single model' }] }
@@ -56,6 +68,18 @@ export function sameProject(sums: ContextSummaryV2[]): { ok: boolean; evidence: 
   check('isoProject', 3, sums.map((s) => s.modelKey.iso19650?.project?.toUpperCase()))
   check('projectName', 2, sums.map((s) => projectNameStem(s.modelKey.projectName)))
   check('epsg', 1, sums.map((s) => (s.georef.epsg ?? s.geo.epsg)?.toString()))
+  // Shared site evidence counts in favour only (an absence or mismatch is already
+  // covered above or is the job of X-01..X-03, not a "different project" signal).
+  const favour = (signal: string, weight: number, ok: boolean, detail: string) => {
+    if (ok) { pro += weight; evidence.push({ signal, weight, detail }) }
+  }
+  const geoKey = (s: ContextSummaryV2) => (s.georef.eastings != null && s.georef.northings != null
+    ? `${Math.round(s.georef.eastings * 100)}/${Math.round(s.georef.northings * 100)}/${s.georef.rotationDeg ?? 0}` : undefined)
+  const geo = sums.map(geoKey)
+  favour('georef', 2, geo.every((g) => g && g === geo[0]), 'all models share the same map conversion')
+  favour('storeys', 2, sums.every((s) => storeysAgree(sums[0], s)), 'storey names and elevations match')
+  const boxes = sums.map((s) => s.placement.bboxM)
+  favour('bbox', 1, boxes.every((b) => b && boxes[0] && boxGap(boxes[0], b) === 0), 'placement boxes overlap')
   // Separately authored models routinely carry different project GUIDs, so a GUID
   // disagreement alone is not a mismatch when the ISO code and name stem agree.
   return { ok: pro > 0 && pro >= con, evidence }
