@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { VALIDATION_PROFILES } from '../../types'
 import { IDS_EXAMPLES } from '../../lib/ids/ids-examples'
 import { hasRequirement, REQUIREMENTS_LINK_VERSION, MAX_REQ_IDS_CHARS, type RequirementsPayload } from '../../lib/requirements/requirements-link'
-import { buildDeliveryUrl, packageFileName, packageToJson, parsePackageText } from '../../lib/delivery/package'
+import { buildDeliveryUrl, packageFileName, packageId, packageToJson, parsePackageText } from '../../lib/delivery/package'
+import { attachGate } from '../../lib/quality-gate/policy-store'
 import { trackRequirementsPackageCreated, trackSubmissionLinkCreated } from '../../lib/analytics'
 import { toast } from '../../stores/toastStore'
 import NamingRuleEditor, { useIsoPreset } from '../requirements/NamingRuleEditor'
@@ -144,9 +145,12 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
     has_score: typeof p.s === 'number', has_ids: typeof p.x === 'string', has_naming: !!p.n,
   })
 
-  const download = (): void => {
+  // The package's quality gate travels with it when one is kept here.
+  const withGate = async (p: RequirementsPayload): Promise<RequirementsPayload> => attachGate(p, await packageId(p))
+
+  const download = async (): Promise<void> => {
     if (!payload) return
-    downloadText(packageToJson(payload), packageFileName(payload.t), 'application/json')
+    downloadText(packageToJson(await withGate(payload)), packageFileName(payload.t), 'application/json')
     trackRequirementsPackageCreated({ ...flags(payload), has_profile: !!payload.p, source: importedFrom })
   }
 
@@ -154,7 +158,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
     if (!payload) return
     setBusy(true)
     try {
-      const r = await buildDeliveryUrl(window.location.origin, payload)
+      const r = await buildDeliveryUrl(window.location.origin, await withGate(payload))
       if (!r.ok) { toast(t(r.reason === 'too-long' ? 'builder.linkTooLong' : 'builder.needTitle'), 'error', { duration: 9000 }); return }
       trackSubmissionLinkCreated(flags(payload))
       await navigator.clipboard.writeText(r.url)
@@ -260,7 +264,7 @@ export default function PackageBuilder({ state, onChange, importedFrom, onImport
         <button type="button" disabled={!payload || busy} onClick={() => void copyLink()} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--text-faint)]">
           {t('builder.copyLink')}
         </button>
-        <button type="button" disabled={!payload} onClick={download} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--text-faint)]">
+        <button type="button" disabled={!payload} onClick={() => void download()} className="h-9 px-3 rounded-md border border-[var(--border-control)] text-[13px] text-[var(--text)] disabled:opacity-40 hover:border-[var(--text-faint)]">
           {t('builder.download')}
         </button>
       </div>

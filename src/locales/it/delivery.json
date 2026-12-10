@@ -454,6 +454,12 @@
       },
       "missing": "Nessuna analisi delle interferenze per questo file. Attiva il controllo e ricontrolla il file.",
       "scope": "Analisi nel file: elementi duplicati, e struttura contro tubazioni, canali e cavi modellati nello stesso file. Le interferenze tra modelli separati sono nel pannello interferenze del visualizzatore."
+    },
+    "policyFile": {
+      "export": "Esporta criterio",
+      "import": "Importa criterio",
+      "hint": "Il criterio viaggia anche nel link e nel file del pacchetto.",
+      "invalid": "Quel file non è un criterio di controllo esportato."
     }
   }
 }

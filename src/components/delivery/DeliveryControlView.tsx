@@ -25,6 +25,8 @@ import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
 import GatePanel, { GateBadge } from './GatePanel'
+import { seedPolicy } from '../../lib/quality-gate/policy-store'
+import type { PortableGate } from '../../lib/quality-gate/portable'
 import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
 import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delivery/failures'
 import { toast } from '../../stores/toastStore'
@@ -130,6 +132,8 @@ export default function DeliveryControlView() {
   const [locked, setLocked] = useState<RequirementsPayload | null>(null)
   const payload = locked ?? payloadFromState(builder)
   const [pkgId, setPkgId] = useState('')
+  /** Gate that came inside an imported package file: seeds that package's policy. */
+  const [importedGate, setImportedGate] = useState<PortableGate | null>(null)
   const [rows, setRows] = useState<Row[]>([])
   const [decisions, setDecisions] = useState<Record<string, Decision>>({})
   const [open, setOpen] = useState<string | null>(null)
@@ -173,9 +177,14 @@ export default function DeliveryControlView() {
   useEffect(() => {
     let cancelled = false
     if (!payload) { setPkgId(''); return }
-    void packageId(payload).then((id) => { if (!cancelled) setPkgId(id) })
+    void packageId(payload).then((id) => {
+      if (cancelled) return
+      const g = payload.g ?? importedGate
+      if (g) seedPolicy(id, g)
+      setPkgId(id)
+    })
     return () => { cancelled = true }
-  }, [payload ? JSON.stringify(payload) : '']) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [payload ? JSON.stringify(payload) : '', importedGate]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Queue ───────────────────────────────────────────────────────────────────
   const enqueue = useCallback(async (files: File[]): Promise<void> => {
@@ -448,7 +457,10 @@ export default function DeliveryControlView() {
             state={builder}
             onChange={setBuilder}
             importedFrom={source}
-            onImported={(p, src) => { setBuilder(stateFromPayload(p)); setSource(src) }}
+            onImported={(p, src) => {
+              setImportedGate(p.g ?? null)
+              setBuilder(stateFromPayload(p)); setSource(src)
+            }}
             onCheck={() => setTab('check')}
           />
         )}

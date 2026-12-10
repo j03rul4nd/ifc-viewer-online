@@ -454,6 +454,12 @@
       },
       "missing": "Für diese Datei gibt es noch keine Kollisionsprüfung. Prüfung einschalten und die Datei erneut prüfen.",
       "scope": "Prüfung innerhalb der Datei: doppelte Elemente sowie Tragwerk gegen Rohre, Kanäle und Kabel im selben Modell. Kollisionen zwischen getrennten Modellen stehen im Kollisionsbereich des Viewers."
+    },
+    "policyFile": {
+      "export": "Richtlinie exportieren",
+      "import": "Richtlinie importieren",
+      "hint": "Die Richtlinie reist auch im Paketlink und in der Paketdatei mit.",
+      "invalid": "Diese Datei ist keine exportierte Gate-Richtlinie."
     }
   }
 }

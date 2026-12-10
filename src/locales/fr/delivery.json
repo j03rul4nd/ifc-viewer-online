@@ -454,6 +454,12 @@
       },
       "missing": "Pas encore d'analyse de conflits pour ce fichier. Activez le contrôle puis contrôlez à nouveau le fichier.",
       "scope": "Analyse dans le fichier : éléments en double, et structure contre tuyaux, gaines et câbles modélisés dans le même fichier. Les conflits entre maquettes séparées sont dans le panneau de conflits du visualiseur."
+    },
+    "policyFile": {
+      "export": "Exporter la politique",
+      "import": "Importer une politique",
+      "hint": "La politique voyage aussi dans le lien et le fichier du lot.",
+      "invalid": "Ce fichier n'est pas une politique de contrôle exportée."
     }
   }
 }

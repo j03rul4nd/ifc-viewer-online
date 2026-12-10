@@ -454,6 +454,12 @@
       },
       "missing": "Este ficheiro ainda não tem análise de conflitos. Ative a verificação e verifique o ficheiro de novo.",
       "scope": "Análise dentro do ficheiro: elementos duplicados, e estrutura contra tubagens, condutas e cabos modelados no mesmo ficheiro. Os conflitos entre modelos separados estão no painel de conflitos do visualizador."
+    },
+    "policyFile": {
+      "export": "Exportar política",
+      "import": "Importar política",
+      "hint": "A política também viaja dentro da ligação e do ficheiro do pacote.",
+      "invalid": "Esse ficheiro não é uma política de controlo exportada."
     }
   }
 }
