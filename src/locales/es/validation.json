@@ -619,7 +619,8 @@
       "mapconversion-scale": "La escala de la conversión de mapa no coincide con la unidad de longitud del proyecto, así que el modelo queda desplazado 1000 veces. Ajusta la escala a la unidad (0,001 para milímetros).",
       "project-georef-mismatch": "La georreferenciación difiere del modelo de referencia {{reference}}. Exporta con las mismas coordenadas compartidas y conversión de mapa que la referencia.",
       "project-storey-offset": "Los niveles de planta difieren del modelo de referencia {{reference}}. Alinea los niveles con la referencia antes de exportar.",
-      "project-origin-shift": "Este modelo está situado lejos del modelo de referencia {{reference}}. Revisa las unidades y usa el origen compartido de la referencia."
+      "project-origin-shift": "Este modelo está situado lejos del modelo de referencia {{reference}}. Revisa las unidades y usa el origen compartido de la referencia.",
+      "project-discipline-misplaced": "La disciplina de este modelo no coincide con algunos de sus elementos ({{classes}}), p. ej. conductos en un modelo de estructura. Probablemente se exportó con un alcance o filtro equivocado, o esos elementos pertenecen al modelo de otra disciplina. Revisa el filtro de exportación o muévelos al modelo correcto."
     },
     "why": {
       "structure": {
