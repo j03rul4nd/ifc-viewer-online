@@ -2,12 +2,34 @@
 // expandable evidence) and the cross-model findings attributed to it. Clicking a
 // finding's model scopes the validation panel to that model.
 
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import type { CrossFinding } from '../../lib/project/checks'
 import type { ModelRole } from '../../lib/project/types'
 import { modelRegistry } from '../../lib/model-registry'
 import { queryForFinding, resolveFindingElements } from '../../lib/project/probe'
 import { evidenceText } from './evidenceText'
+import { FIXABLE_CHECKS } from '../../lib/project/fix-plan'
+
+const ProjectFixDialog = lazy(() => import('./ProjectFixDialog'))
+
+/** E-PROJECT P9: "Review and fix" on X-01 / X-02 — aligns this model to the reference. */
+export function FixAction({ f, t, referenceId, fileNameOf }: { f: CrossFinding; t: ProjectT; referenceId: string; fileNameOf: (id: string) => string }) {
+  const [open, setOpen] = useState(false)
+  if (!FIXABLE_CHECKS.includes(f.id) || !f.modelId || f.modelId === referenceId) return null
+  return (
+    <>
+      <button type="button" data-testid="project-finding-fix" onClick={() => setOpen(true)}
+        title={t('fix.hint', { reference: fileNameOf(referenceId) })} className="text-[var(--accent)] hover:underline">
+        {t('fix.open')}
+      </button>
+      {open && (
+        <Suspense fallback={null}>
+          <ProjectFixDialog finding={f} referenceId={referenceId} fileNameOf={fileNameOf} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
+    </>
+  )
+}
 
 /** Isolate (and frame) elements of one model in 3D. Wired by the host (P7). */
 export type IsolateElements = (targets: { expressId: number; modelId: string }[]) => void
@@ -53,8 +75,10 @@ export function IsolateAction({ f, t, onIsolate }: { f: CrossFinding; t: Project
   )
 }
 
-export function FindingRow({ f, t, fileNameOf, onScopeModel, onIsolate }: {
+export function FindingRow({ f, t, fileNameOf, onScopeModel, onIsolate, referenceId }: {
   f: CrossFinding; t: ProjectT; fileNameOf: (id: string) => string; onScopeModel: (id: string) => void; onIsolate?: IsolateElements
+  /** The project's reference model; enables "Review and fix" (P9). */
+  referenceId?: string
 }) {
   return (
     <li data-testid="project-finding" data-check={f.id} className="flex items-start gap-2 py-1">
@@ -74,6 +98,7 @@ export function FindingRow({ f, t, fileNameOf, onScopeModel, onIsolate }: {
             </button>
           ) : <span>{t('ui.projectLevel')}</span>}
           {onIsolate && f.modelId && <IsolateAction f={f} t={t} onIsolate={onIsolate} />}
+          {referenceId && <FixAction f={f} t={t} referenceId={referenceId} fileNameOf={fileNameOf} />}
         </div>
       </div>
     </li>
@@ -142,7 +167,7 @@ export default function DisciplineCard({ discipline, color, models, findings, re
           )}
           {sorted.length > 0 && (
             <ul className="m-0 p-0 list-none mt-1">
-              {sorted.map((f, i) => <FindingRow key={`${f.id}-${f.modelId}-${i}`} f={f} t={t} fileNameOf={fileNameOf} onScopeModel={onScopeModel} onIsolate={onIsolate} />)}
+              {sorted.map((f, i) => <FindingRow key={`${f.id}-${f.modelId}-${i}`} f={f} t={t} fileNameOf={fileNameOf} onScopeModel={onScopeModel} onIsolate={onIsolate} referenceId={referenceId} />)}
             </ul>
           )}
         </div>

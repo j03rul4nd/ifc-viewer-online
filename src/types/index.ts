@@ -1633,6 +1633,8 @@ export type EditDiff =
     }
   /** Replace (or re-prefix) the length unit in IfcUnitAssignment. prefix null = metre. */
   | { type: 'SET_LENGTH_UNIT'; unitAssignmentId: number; oldUnitId: number | null; prefix: 'MILLI' | 'CENTI' | null }
+  /** IfcBuildingStorey.Elevation (project length units). E-PROJECT P9: align a model's storeys to the reference model. */
+  | { type: 'SET_STOREY_ELEVATION'; expressId: number; oldValue: number; newValue: number }
   /**
    * Add an IfcElementQuantity to an element (values in project units).
    * Refused when the element already has a quantity set of that name: measured

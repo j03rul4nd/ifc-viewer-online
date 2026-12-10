@@ -104,6 +104,62 @@
       "error": "divergent"
     }
   },
+  "fix": {
+    "open": "Vérifier et corriger",
+    "hint": "Aligner ce modèle sur la référence {{reference}}",
+    "title": {
+      "X-01": "Corriger les valeurs Elevation des niveaux",
+      "X-02": "Copier le géoréférencement de référence"
+    },
+    "description": "Modifie uniquement {{model}}. Référence : {{reference}}.",
+    "loading": "Lecture des deux modèles…",
+    "noModel": "Le modèle ou le modèle de référence n'est plus chargé.",
+    "error": "Impossible de préparer la correction : {{message}}",
+    "blocked": {
+      "size": "Ce modèle est trop volumineux pour être corrigé dans le navigateur.",
+      "device": "Ce modèle est trop volumineux pour cet appareil. Ouvrez-le sur un ordinateur."
+    },
+    "refused": {
+      "noReferenceGeoref": "Le modèle de référence n'a pas de conversion cartographique à copier.",
+      "scaledConversion": "Une conversion cartographique mise à l'échelle (IFC4.3) est en jeu. Réexportez depuis le logiciel auteur.",
+      "noModelContext": "Ce modèle n'a pas de contexte 3D pour la conversion cartographique.",
+      "noSite": "Ce modèle n'a pas d'IfcSite pour le géoréférencement.",
+      "alreadyAligned": "Rien à changer : ce modèle correspond déjà à la référence.",
+      "noStoreys": "L'un des modèles n'a pas d'altitudes de niveau.",
+      "unmatchedStoreys": "Tous les niveaux n'ont pas d'homonyme dans la référence. Seul un décalage uniforme sur tous les niveaux est corrigé automatiquement.",
+      "notUniform": "Les niveaux ne sont pas tous décalés de la même valeur. Corrigez-les dans le logiciel auteur.",
+      "physicalOffset": "Ce modèle est physiquement décalé de {{offset}} m par rapport à {{reference}} : ses niveaux sont réellement à d'autres hauteurs en 3D, modifier les valeurs masquerait le problème. Réexportez-le depuis le logiciel auteur avec le même niveau de référence ou point topographique que le modèle de référence.",
+      "noPlacement": "La position des niveaux n'a pas pu être lue : impossible de distinguer un attribut erroné d'un décalage réel."
+    },
+    "why": {
+      "alignGeoref": "La conversion cartographique et le SCR du modèle de référence sont écrits dans ce modèle.",
+      "alignStoreys": "Pour {{count}} niveau(x), la valeur Elevation ne correspond pas à la position 3D du niveau, qui correspond déjà à la référence. Seules les valeurs Elevation sont corrigées."
+    },
+    "col": {
+      "field": "Champ",
+      "before": "Actuel ({{model}})",
+      "after": "Après ({{reference}})"
+    },
+    "field": {
+      "crs": "SCR",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Hauteur orthogonale",
+      "rotation": "Rotation",
+      "scale": "Échelle",
+      "storey": "Niveau"
+    },
+    "movesWarning": "Cela change l'emplacement du modèle dans les SIG et autres outils. Le fichier est revérifié et annulé si le score baisse.",
+    "storeyNote": "Seules les valeurs Elevation des niveaux changent ; la géométrie ne bouge pas. Le fichier est revérifié et annulé si le score baisse.",
+    "apply": "Appliquer à ce modèle",
+    "applying": "Application et revérification…",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "done": {
+      "X-01": "X-01 · Altitudes des niveaux alignées sur {{reference}}",
+      "X-02": "X-02 · Géoréférencement aligné sur {{reference}}"
+    }
+  },
   "ev": {
     "fileRole": "code de rôle « {{role}} » dans le nom du fichier",
     "systems": "systèmes {{list}}",

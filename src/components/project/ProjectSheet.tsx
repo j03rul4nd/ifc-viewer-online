@@ -95,7 +95,7 @@ function ProjectEntry({ onScopeModel }: { onScopeModel: (modelId: string) => voi
               {finding ? (
                 <div data-testid="project-sheet-finding" className="px-4 py-2 flex flex-col gap-2">
                   <ul className="m-0 p-0 list-none">
-                    <FindingRow f={finding} t={t} fileNameOf={fileNameOf} onScopeModel={scope} />
+                    <FindingRow f={finding} t={t} fileNameOf={fileNameOf} onScopeModel={scope} referenceId={ctx.relations.reference} />
                   </ul>
                   {finding.evidence.length > 0 && (
                     <div>

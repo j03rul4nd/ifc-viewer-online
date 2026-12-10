@@ -87,10 +87,12 @@ export function useVerifiedFix(addCommand: (cmd: EditorCommand) => void, fileNam
   return { state, start, dismiss }
 }
 
-export default function FixResultSummary({ state, onDismiss, compact = false }: {
+export default function FixResultSummary({ state, onDismiss, compact = false, headline }: {
   state: VerifiedFixState
   onDismiss: () => void
   compact?: boolean
+  /** Replaces the score line when the fix is not measured by validator rules (cross-model, P9). */
+  headline?: string
 }) {
   const { t } = useTranslation('validation')
   if (!state) return null
@@ -111,13 +113,14 @@ export default function FixResultSummary({ state, onDismiss, compact = false }: 
     )
   }
 
-  return <DoneCard state={state} box={box} onDismiss={onDismiss} />
+  return <DoneCard state={state} box={box} onDismiss={onDismiss} headline={headline} />
 }
 
-function DoneCard({ state, box, onDismiss }: {
+function DoneCard({ state, box, onDismiss, headline }: {
   state: Extract<VerifiedFixState, { status: 'done' }>
   box: string
   onDismiss: () => void
+  headline?: string
 }) {
   const { t } = useTranslation('validation')
   const { result, fileName } = state
@@ -154,13 +157,13 @@ function DoneCard({ state, box, onDismiss }: {
   return (
     <div className={box} role="status" data-testid="fix-result-summary">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="font-medium">{(() => {
+        {headline && !nothingKept(result) ? <span className="font-medium text-[var(--ok)]" data-testid="fix-result-headline">{headline}</span> : <><span className="font-medium">{(() => {
           const shown = afterScoreDisplay(result)
           return shown.kind === 'final'
             ? t('verifiedFix.score', { before: result.before.score, after: shown.score })
             : t('verifiedFix.scoreUpTo', { before: result.before.score, after: shown.score, count: shown.reviewCount })
         })()}</span>
-        <span className="text-[var(--ok)]">{t('verifiedFix.resolved', { count: result.resolved.length })}</span>
+        <span className="text-[var(--ok)]">{t('verifiedFix.resolved', { count: result.resolved.length })}</span></>}
         {result.rejected.length > 0 && (
           <span className="text-[var(--warn)]">{t('verifiedFix.rejected', { count: result.rejected.length })}</span>
         )}

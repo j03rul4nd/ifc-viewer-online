@@ -104,6 +104,62 @@
       "error": "não coincide"
     }
   },
+  "fix": {
+    "open": "Rever e corrigir",
+    "hint": "Alinhar este modelo com a referência {{reference}}",
+    "title": {
+      "X-01": "Corrigir os valores Elevation dos pisos",
+      "X-02": "Copiar a georreferência de referência"
+    },
+    "description": "Altera apenas {{model}}. Referência: {{reference}}.",
+    "loading": "A ler os dois modelos…",
+    "noModel": "O modelo ou o modelo de referência já não está carregado.",
+    "error": "Não foi possível preparar a correção: {{message}}",
+    "blocked": {
+      "size": "Este modelo é demasiado grande para corrigir no navegador.",
+      "device": "Este modelo é demasiado grande para este dispositivo. Abra-o num computador."
+    },
+    "refused": {
+      "noReferenceGeoref": "O modelo de referência não tem conversão de mapa para copiar.",
+      "scaledConversion": "Há uma conversão de mapa escalada (IFC4.3). Reexporte a partir da ferramenta de autoria.",
+      "noModelContext": "Este modelo não tem contexto 3D para a conversão de mapa.",
+      "noSite": "Este modelo não tem IfcSite para a georreferência.",
+      "alreadyAligned": "Nada a alterar: este modelo já coincide com a referência.",
+      "noStoreys": "Um dos modelos não tem cotas de piso.",
+      "unmatchedStoreys": "Nem todos os pisos têm homónimo na referência. Só um desvio uniforme em todos os pisos é corrigido automaticamente.",
+      "notUniform": "Os pisos não têm todos o mesmo desvio. Corrija-os na ferramenta de autoria.",
+      "physicalOffset": "Este modelo está fisicamente deslocado {{offset}} m em relação a {{reference}}: os pisos estão mesmo a outras alturas em 3D, por isso mudar valores esconderia o problema. Reexporte-o a partir da ferramenta de autoria com o mesmo nível de referência ou ponto topográfico do modelo de referência.",
+      "noPlacement": "Não foi possível ler a posição dos pisos, por isso não se distingue um atributo errado de um desvio real."
+    },
+    "why": {
+      "alignGeoref": "A conversão de mapa e o CRS do modelo de referência são escritos neste modelo.",
+      "alignStoreys": "Em {{count}} piso(s) o valor Elevation não coincide com a posição 3D do próprio piso, que já coincide com a referência. Só os valores Elevation são corrigidos."
+    },
+    "col": {
+      "field": "Campo",
+      "before": "Agora ({{model}})",
+      "after": "Depois ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Este (X)",
+      "northings": "Norte (Y)",
+      "height": "Altura ortogonal",
+      "rotation": "Rotação",
+      "scale": "Escala",
+      "storey": "Piso"
+    },
+    "movesWarning": "Isto altera onde o modelo aparece em SIG e noutras ferramentas. O ficheiro é revalidado e revertido se a pontuação piorar.",
+    "storeyNote": "Só mudam os valores Elevation dos pisos; a geometria não se move. O ficheiro é revalidado e revertido se a pontuação piorar.",
+    "apply": "Aplicar a este modelo",
+    "applying": "A aplicar e revalidar…",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "done": {
+      "X-01": "X-01 · Cotas dos pisos alinhadas com {{reference}}",
+      "X-02": "X-02 · Georreferência alinhada com {{reference}}"
+    }
+  },
   "ev": {
     "fileRole": "código de função «{{role}}» no nome do ficheiro",
     "systems": "sistemas {{list}}",

@@ -104,6 +104,62 @@
       "error": "mismatch"
     }
   },
+  "fix": {
+    "open": "Review and fix",
+    "hint": "Align this model to the reference {{reference}}",
+    "title": {
+      "X-01": "Correct storey Elevation values",
+      "X-02": "Copy the reference georeference"
+    },
+    "description": "Changes only {{model}}. Reference: {{reference}}.",
+    "loading": "Reading both models…",
+    "noModel": "The model or the reference model is no longer loaded.",
+    "error": "Could not prepare the fix: {{message}}",
+    "blocked": {
+      "size": "This model is too large to fix in the browser.",
+      "device": "This model is too large to fix on this device. Open it on a computer."
+    },
+    "refused": {
+      "noReferenceGeoref": "The reference model has no map conversion to copy.",
+      "scaledConversion": "A scaled map conversion (IFC4.3) is involved. Re-export from the authoring tool.",
+      "noModelContext": "This model has no 3D model context to hold a map conversion.",
+      "noSite": "This model has no IfcSite to hold the georeference.",
+      "alreadyAligned": "Nothing to change: this model already matches the reference.",
+      "noStoreys": "One of the models has no storey elevations.",
+      "unmatchedStoreys": "Not every storey has a namesake in the reference. Only a uniform offset on all storeys is fixed automatically.",
+      "notUniform": "The storeys are not all offset by the same amount. Fix them in the authoring tool.",
+      "physicalOffset": "This model is physically offset by {{offset}} m from {{reference}}: its storeys really sit at other heights in 3D, so editing values would hide the problem. Re-export it from the authoring tool using the same reference level or survey point as the reference model.",
+      "noPlacement": "The storey positions could not be read, so a wrong attribute cannot be told from a real offset."
+    },
+    "why": {
+      "alignGeoref": "The map conversion and CRS of the reference model are written into this model.",
+      "alignStoreys": "In {{count}} storey(s) the Elevation value disagrees with the storey's own 3D position, which already matches the reference. Only the Elevation values are corrected."
+    },
+    "col": {
+      "field": "Field",
+      "before": "Now ({{model}})",
+      "after": "After ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Eastings",
+      "northings": "Northings",
+      "height": "Orthogonal height",
+      "rotation": "Rotation",
+      "scale": "Scale",
+      "storey": "Storey"
+    },
+    "movesWarning": "This moves where the model appears in GIS and other tools. The file is re-checked and rolled back if the score gets worse.",
+    "storeyNote": "Only the storey Elevation values change; element geometry does not move. The file is re-checked and rolled back if the score gets worse.",
+    "apply": "Apply to this model",
+    "applying": "Applying and re-checking…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "done": {
+      "X-01": "X-01 · Storey elevations aligned with {{reference}}",
+      "X-02": "X-02 · Georeference aligned with {{reference}}"
+    }
+  },
   "ev": {
     "fileRole": "role code \"{{role}}\" in the file name",
     "systems": "systems {{list}}",

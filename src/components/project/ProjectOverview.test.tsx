@@ -114,6 +114,26 @@ describe('ProjectOverview (E-PROJECT P5)', () => {
     expect(onScope).toHaveBeenCalledWith('a')
   })
 
+  it('P9: "Review and fix" on X-01/X-02 only, never on the reference or report-only checks', async () => {
+    runCrossModelChecks.mockReturnValue([
+      findings[0],
+      { ...findings[0], id: 'X-04', messageKey: 'x04.duplicates', severity: 'W' },
+      { ...findings[0], id: 'X-01', messageKey: 'x01.consistentOffset', severity: 'I', modelId: 's', discipline: 'structure' },
+    ])
+    loadModels(['a', 's'])
+    await render()
+    await click(document.querySelector('[data-discipline="architecture"] button'))
+    await click(document.querySelector('[data-discipline="structure"] button'))
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-testid="project-finding"]')]
+    const withFix = rows.filter((r) => r.querySelector('[data-testid="project-finding-fix"]')).map((r) => r.dataset.check)
+    // X-02 on model a: yes. X-04: report-only. X-01 on 's' (the reference itself): no.
+    expect(withFix).toEqual(['X-02'])
+    await click(q('project-finding-fix'))
+    for (let i = 0; i < 200 && !q('project-fix-body'); i++) await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    // No buffer registered in the test: the dialog says so instead of probing.
+    expect(q('project-fix-body')!.textContent).toContain('fix.error')
+  })
+
   it('rebuilds when the per-model summaries change and resets below two models', async () => {
     loadModels(['a', 's'])
     await render()

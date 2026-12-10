@@ -104,6 +104,62 @@
       "error": "no coincideix"
     }
   },
+  "fix": {
+    "open": "Revisar i corregir",
+    "hint": "Alinear aquest model amb la referència {{reference}}",
+    "title": {
+      "X-01": "Corregir els valors Elevation de les plantes",
+      "X-02": "Copiar la georeferència de referència"
+    },
+    "description": "Només canvia {{model}}. Referència: {{reference}}.",
+    "loading": "Llegint els dos models…",
+    "noModel": "El model o el model de referència ja no està carregat.",
+    "error": "No s'ha pogut preparar la correcció: {{message}}",
+    "blocked": {
+      "size": "Aquest model és massa gran per corregir-lo al navegador.",
+      "device": "Aquest model és massa gran per a aquest dispositiu. Obre'l en un ordinador."
+    },
+    "refused": {
+      "noReferenceGeoref": "El model de referència no té conversió de mapa per copiar.",
+      "scaledConversion": "Hi ha una conversió de mapa escalada (IFC4.3). Reexporta des de l'eina d'autor.",
+      "noModelContext": "Aquest model no té context 3D per a la conversió de mapa.",
+      "noSite": "Aquest model no té IfcSite per a la georeferència.",
+      "alreadyAligned": "Res a canviar: aquest model ja coincideix amb la referència.",
+      "noStoreys": "Un dels models no té cotes de planta.",
+      "unmatchedStoreys": "No totes les plantes tenen homònima a la referència. Només es corregeix automàticament un desfasament uniforme a totes.",
+      "notUniform": "Les plantes no tenen totes el mateix desfasament. Corregeix-les a l'eina d'autor.",
+      "physicalOffset": "Aquest model està desplaçat físicament {{offset}} m respecte a {{reference}}: les plantes són de debò a altres alçades en 3D, així que canviar valors amagaria el problema. Reexporta'l des de l'eina d'autor amb el mateix nivell de referència o punt topogràfic que el model de referència.",
+      "noPlacement": "No s'ha pogut llegir la posició de les plantes, així que no es distingeix un atribut erroni d'un desfasament real."
+    },
+    "why": {
+      "alignGeoref": "S'escriuen en aquest model la conversió de mapa i el CRS del model de referència.",
+      "alignStoreys": "En {{count}} planta(es) el valor Elevation no coincideix amb la posició 3D de la mateixa planta, que ja coincideix amb la referència. Només es corregeixen els valors Elevation."
+    },
+    "col": {
+      "field": "Camp",
+      "before": "Ara ({{model}})",
+      "after": "Després ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Alçada ortogonal",
+      "rotation": "Rotació",
+      "scale": "Escala",
+      "storey": "Planta"
+    },
+    "movesWarning": "Això canvia on apareix el model en SIG i altres eines. El fitxer es revalida i es reverteix si empitjora la puntuació.",
+    "storeyNote": "Només canvien els valors Elevation de les plantes; la geometria no es mou. El fitxer es revalida i es reverteix si empitjora la puntuació.",
+    "apply": "Aplicar a aquest model",
+    "applying": "Aplicant i revalidant…",
+    "cancel": "Cancel·lar",
+    "close": "Tancar",
+    "done": {
+      "X-01": "X-01 · Cotes de plantes alineades amb {{reference}}",
+      "X-02": "X-02 · Georeferència alineada amb {{reference}}"
+    }
+  },
   "ev": {
     "fileRole": "codi de rol «{{role}}» al nom del fitxer",
     "systems": "sistemes {{list}}",

@@ -104,6 +104,62 @@
       "error": "non coincide"
     }
   },
+  "fix": {
+    "open": "Rivedi e correggi",
+    "hint": "Allinea questo modello al riferimento {{reference}}",
+    "title": {
+      "X-01": "Correggi i valori Elevation dei piani",
+      "X-02": "Copia la georeferenziazione di riferimento"
+    },
+    "description": "Modifica solo {{model}}. Riferimento: {{reference}}.",
+    "loading": "Lettura dei due modelli…",
+    "noModel": "Il modello o il modello di riferimento non è più caricato.",
+    "error": "Impossibile preparare la correzione: {{message}}",
+    "blocked": {
+      "size": "Questo modello è troppo grande per essere corretto nel browser.",
+      "device": "Questo modello è troppo grande per questo dispositivo. Aprilo su un computer."
+    },
+    "refused": {
+      "noReferenceGeoref": "Il modello di riferimento non ha una conversione cartografica da copiare.",
+      "scaledConversion": "È coinvolta una conversione cartografica scalata (IFC4.3). Riesporta dal software di authoring.",
+      "noModelContext": "Questo modello non ha un contesto 3D per la conversione cartografica.",
+      "noSite": "Questo modello non ha un IfcSite per la georeferenziazione.",
+      "alreadyAligned": "Niente da cambiare: questo modello corrisponde già al riferimento.",
+      "noStoreys": "Uno dei modelli non ha quote dei piani.",
+      "unmatchedStoreys": "Non tutti i piani hanno un omonimo nel riferimento. Si corregge automaticamente solo uno scostamento uniforme su tutti i piani.",
+      "notUniform": "I piani non sono tutti sfalsati della stessa quantità. Correggili nel software di authoring.",
+      "physicalOffset": "Questo modello è fisicamente spostato di {{offset}} m rispetto a {{reference}}: i piani sono davvero ad altre quote in 3D, quindi cambiare i valori nasconderebbe il problema. Riesportalo dal software di authoring con lo stesso livello di riferimento o punto topografico del modello di riferimento.",
+      "noPlacement": "Non è stato possibile leggere la posizione dei piani: non si distingue un attributo errato da uno spostamento reale."
+    },
+    "why": {
+      "alignGeoref": "La conversione cartografica e il CRS del modello di riferimento vengono scritti in questo modello.",
+      "alignStoreys": "In {{count}} piano/i il valore Elevation non coincide con la posizione 3D del piano stesso, che coincide già con il riferimento. Si correggono solo i valori Elevation."
+    },
+    "col": {
+      "field": "Campo",
+      "before": "Ora ({{model}})",
+      "after": "Dopo ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Quota ortogonale",
+      "rotation": "Rotazione",
+      "scale": "Scala",
+      "storey": "Piano"
+    },
+    "movesWarning": "Questo cambia dove appare il modello nei GIS e in altri strumenti. Il file viene ricontrollato e annullato se il punteggio peggiora.",
+    "storeyNote": "Cambiano solo i valori Elevation dei piani; la geometria non si sposta. Il file viene ricontrollato e annullato se il punteggio peggiora.",
+    "apply": "Applica a questo modello",
+    "applying": "Applicazione e ricontrollo…",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "done": {
+      "X-01": "X-01 · Quote dei piani allineate a {{reference}}",
+      "X-02": "X-02 · Georeferenziazione allineata a {{reference}}"
+    }
+  },
   "ev": {
     "fileRole": "codice ruolo «{{role}}» nel nome del file",
     "systems": "sistemi {{list}}",

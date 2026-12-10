@@ -77,6 +77,8 @@ export interface GeoProbeResult {
   building: GeoPlacementInfo | null
   /** Storey elevations in project units, sorted. */
   storeyElevations: number[]
+  /** Storeys with their line ids (E-PROJECT P9 storey alignment), Elevation in project units. */
+  storeys?: { id: number; name: string; elevation: number; placementZ?: number | null }[]
   /** Wall bbox heights in PROJECT units (read only with < 2 storeys). */
   wallHeights: number[]
   /** Element bbox centres, IFC axes (X east, Y north, Z up), metres. */
@@ -303,6 +305,9 @@ function sampleIds(api: IfcAPI, modelId: number, cap: number): number[] {
   return out
 }
 
+/** Storeys read for P9 alignment (placement chain walked per storey). */
+const STOREY_CAP = 200
+
 export function probeGeo(api: IfcAPI, modelId: number, opts: ProbeOptions): GeoProbeResult {
   let schema = 'IFC4'
   try { schema = api.GetModelSchema(modelId) ?? 'IFC4' } catch { /* keep IFC4 */ }
@@ -316,10 +321,15 @@ export function probeGeo(api: IfcAPI, modelId: number, opts: ProbeOptions): GeoP
   const site = siteId !== undefined ? readPlacement(api, modelId, siteId) : null
   const building = buildingId !== undefined ? readPlacement(api, modelId, buildingId) : null
 
-  const storeyElevations = idsOf(api, modelId, IFCBUILDINGSTOREY)
-    .map((id) => num(line(api, modelId, id)?.['Elevation']))
-    .filter((v): v is number => v !== null)
-    .sort((a, b) => a - b)
+  const storeys: NonNullable<GeoProbeResult['storeys']> = []
+  for (const id of idsOf(api, modelId, IFCBUILDINGSTOREY, STOREY_CAP)) {
+    const l = line(api, modelId, id)
+    const elevation = num(l?.['Elevation'])
+    // Absolute placement Z (project units): tells a wrong attribute from a real 3D offset (P9).
+    const placementZ = readPlacement(api, modelId, id).absolute?.[2] ?? null
+    if (elevation !== null) storeys.push({ id, name: str(l?.['Name']) ?? str(l?.['LongName']) ?? '', elevation, placementZ })
+  }
+  const storeyElevations = storeys.map((s) => s.elevation).sort((a, b) => a - b)
 
   const cap = opts.lean ? LEAN_SAMPLE : FULL_SAMPLE
   const ids = opts.ids && opts.ids.length > 0 ? opts.ids.slice(0, cap) : sampleIds(api, modelId, cap)
@@ -354,6 +364,6 @@ export function probeGeo(api: IfcAPI, modelId: number, opts: ProbeOptions): GeoP
   return {
     kind: 'geo', schema, unit, mapConversion,
     modelContextId: modelContext(api, modelId),
-    site, building, storeyElevations, wallHeights, sampleCentres, extraction,
+    site, building, storeyElevations, storeys, wallHeights, sampleCentres, extraction,
   }
 }

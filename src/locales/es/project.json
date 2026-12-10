@@ -104,6 +104,62 @@
       "error": "no coincide"
     }
   },
+  "fix": {
+    "open": "Revisar y corregir",
+    "hint": "Alinear este modelo con la referencia {{reference}}",
+    "title": {
+      "X-01": "Corregir los valores Elevation de las plantas",
+      "X-02": "Copiar la georreferencia de referencia"
+    },
+    "description": "Solo cambia {{model}}. Referencia: {{reference}}.",
+    "loading": "Leyendo ambos modelos…",
+    "noModel": "El modelo o el modelo de referencia ya no está cargado.",
+    "error": "No se pudo preparar la corrección: {{message}}",
+    "blocked": {
+      "size": "Este modelo es demasiado grande para corregirlo en el navegador.",
+      "device": "Este modelo es demasiado grande para este dispositivo. Ábrelo en un ordenador."
+    },
+    "refused": {
+      "noReferenceGeoref": "El modelo de referencia no tiene conversión de mapa que copiar.",
+      "scaledConversion": "Hay una conversión de mapa escalada (IFC4.3). Reexporta desde la herramienta de autor.",
+      "noModelContext": "Este modelo no tiene contexto 3D para la conversión de mapa.",
+      "noSite": "Este modelo no tiene IfcSite para la georreferencia.",
+      "alreadyAligned": "Nada que cambiar: este modelo ya coincide con la referencia.",
+      "noStoreys": "Uno de los modelos no tiene cotas de planta.",
+      "unmatchedStoreys": "No todas las plantas tienen homónima en la referencia. Solo se corrige automáticamente un desfase uniforme en todas.",
+      "notUniform": "Las plantas no tienen todas el mismo desfase. Corrígelas en la herramienta de autor.",
+      "physicalOffset": "Este modelo está desplazado físicamente {{offset}} m respecto a {{reference}}: sus plantas están de verdad a otras alturas en 3D, así que cambiar valores ocultaría el problema. Reexpórtalo desde la herramienta de autor con el mismo nivel de referencia o punto topográfico que el modelo de referencia.",
+      "noPlacement": "No se pudo leer la posición de las plantas, así que no se distingue un atributo erróneo de un desfase real."
+    },
+    "why": {
+      "alignGeoref": "Se escriben en este modelo la conversión de mapa y el CRS del modelo de referencia.",
+      "alignStoreys": "En {{count}} planta(s) el valor Elevation no coincide con la posición 3D de la propia planta, que ya coincide con la referencia. Solo se corrigen los valores Elevation."
+    },
+    "col": {
+      "field": "Campo",
+      "before": "Ahora ({{model}})",
+      "after": "Después ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Este (X)",
+      "northings": "Norte (Y)",
+      "height": "Altura ortogonal",
+      "rotation": "Rotación",
+      "scale": "Escala",
+      "storey": "Planta"
+    },
+    "movesWarning": "Esto cambia dónde aparece el modelo en SIG y otras herramientas. El archivo se revalida y se revierte si empeora la puntuación.",
+    "storeyNote": "Solo cambian los valores Elevation de las plantas; la geometría no se mueve. El archivo se revalida y se revierte si empeora la puntuación.",
+    "apply": "Aplicar a este modelo",
+    "applying": "Aplicando y revalidando…",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "done": {
+      "X-01": "X-01 · Cotas de plantas alineadas con {{reference}}",
+      "X-02": "X-02 · Georreferencia alineada con {{reference}}"
+    }
+  },
   "ev": {
     "fileRole": "código de rol «{{role}}» en el nombre del archivo",
     "systems": "sistemas {{list}}",
