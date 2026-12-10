@@ -29,7 +29,7 @@ export const levelsOf = (area: Area): Level[] => LEVELS.filter((l) => ABILITIES[
 /** Seeing the projects you are in is the floor of every role. */
 export const LOCKED: { area: Area; level: Level } = { area: 'projects', level: 'view' }
 
-const grants = (g: Partial<Record<Area, Level[]>>): Grants => normalize(Object.fromEntries(AREAS.map((a) => [a, g[a] ?? []])) as Grants)
+const grants = (g: Partial<Record<Area, Level[]>>): Grants => normalize(Object.fromEntries(AREAS.map((a) => [a, g[a] ?? []])) as unknown as Grants)
 
 /** Editing or approving also needs seeing; the locked floor is always there. */
 export function normalize(g: Grants): Grants {
@@ -59,7 +59,7 @@ export function actionsOf(g: Grants): Action[] {
 /** The workspace actions back to areas and levels (for roles the server sends). */
 export function grantsOf(actions: readonly Action[]): Grants {
   const has = new Set(actions)
-  return normalize(Object.fromEntries(AREAS.map((a) => [a, levelsOf(a).filter((l) => (ABILITIES[a][l] ?? []).every((x) => has.has(x)))])) as Grants)
+  return normalize(Object.fromEntries(AREAS.map((a) => [a, levelsOf(a).filter((l) => (ABILITIES[a][l] ?? []).every((x) => has.has(x)))])) as unknown as Grants)
 }
 
 /** Least seat role whose limits hold every ability, cheapest first. */
