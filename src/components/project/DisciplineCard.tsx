@@ -39,12 +39,12 @@ export function FindingRow({ f, t, fileNameOf, onScopeModel }: {
   )
 }
 
-function ModelLine({ m, t, isReference }: { m: ModelRole; t: ProjectT; isReference: boolean }) {
+function ModelLine({ m, t, isReference, label }: { m: ModelRole; t: ProjectT; isReference: boolean; label: string }) {
   const [open, setOpen] = useState(false)
   return (
     <li className="py-0.5">
       <div className="flex items-center gap-1.5 text-[11px]">
-        <span className="text-[var(--text)] break-all">{m.fileName}</span>
+        <span data-testid="project-model-name" className="text-[var(--text)] break-all" title={m.fileName && m.fileName !== label ? m.fileName : undefined}>{label}</span>
         {isReference && <span className="text-[10px] text-[var(--text-faint)]">· {t('ui.reference')}</span>}
         <span className="ml-auto shrink-0 text-[10px] text-[var(--text-dim)]">
           {t(`ui.role.${m.role}`)} · <span title={t('ui.confidenceLabel')}>{t(`ui.confidence.${m.confidence}`)}</span>
@@ -95,7 +95,7 @@ export default function DisciplineCard({ discipline, color, models, findings, re
         <div className="pl-4 pb-1.5">
           {models.length > 0 && (
             <ul className="m-0 p-0 list-none">
-              {models.map((m) => <ModelLine key={m.modelId} m={m} t={t} isReference={m.modelId === referenceId} />)}
+              {models.map((m) => <ModelLine key={m.modelId} m={m} t={t} isReference={m.modelId === referenceId} label={fileNameOf(m.modelId)} />)}
             </ul>
           )}
           {sorted.length > 0 && (
