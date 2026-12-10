@@ -103,5 +103,55 @@
       "warn": "revisar",
       "error": "no coincide"
     }
+  },
+  "ev": {
+    "fileRole": "código de rol «{{role}}» en el nombre del archivo",
+    "systems": "sistemas {{list}}",
+    "entityMix": "{{pct}} % de los elementos (umbral {{min}} %)",
+    "psets": "conjuntos de propiedades {{list}}",
+    "headerStructure": "herramienta de autoría estructural",
+    "headerMep": "herramienta de autoría de instalaciones",
+    "headerCivil": "herramienta de autoría de obra civil",
+    "structuralSignals": "portantes {{lb}}/{{total}}, armaduras {{rebar}}",
+    "modelDetect": "detector a nivel de modelo",
+    "single": "un solo modelo",
+    "share": "todos los modelos comparten {{signal}} «{{value}}»",
+    "differs": "{{signal}} distinto: {{values}}",
+    "shared": {
+      "georef": "todos los modelos comparten la misma conversión de mapa",
+      "storeys": "los nombres y cotas de las plantas coinciden",
+      "bbox": "las cajas de posición se solapan"
+    },
+    "signal": {
+      "projectGuid": "el GUID del proyecto",
+      "isoProject": "el código de proyecto ISO 19650",
+      "projectName": "el nombre del proyecto",
+      "epsg": "el código EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elementos existentes o a demoler",
+      "renovation": "fase de reforma: {{files}}",
+      "asBuilt": "as-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} de {{total}} espacios con nombre coinciden",
+      "classCount": "{{count}} × {{name}}",
+      "group": "grupo {{name}}: {{pct}} % de los elementos",
+      "storeys": "{{count}} plantas",
+      "proxies": "{{pct}} % de elementos proxy",
+      "status": "estados {{values}}",
+      "alignment": "tiene alineación",
+      "cant": "alineación con peralte",
+      "linear": "posicionamiento lineal",
+      "user": "indicado por el usuario",
+      "class": "clase {{name}}",
+      "pset": "conjunto de propiedades {{name}}",
+      "profile": "perfil {{name}}",
+      "material": "material {{name}}",
+      "name": "nombre «{{name}}»",
+      "root": "raíz espacial {{name}}",
+      "raw": "{{text}}",
+      "not": "en contra: {{text}}"
+    }
   }
 }

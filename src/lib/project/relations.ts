@@ -54,15 +54,15 @@ function storeysAgree(a: ContextSummaryV2, b: ContextSummaryV2): boolean {
 
 export function sameProject(sums: ContextSummaryV2[]): { ok: boolean; evidence: Ev[] } {
   const evidence: Ev[] = []
-  if (sums.length < 2) return { ok: true, evidence: [{ signal: 'single', weight: 0, detail: 'single model' }] }
+  if (sums.length < 2) return { ok: true, evidence: [{ signal: 'single', weight: 0, detail: 'single model', code: 'single' }] }
   let pro = 0
   let con = 0
   const check = (signal: string, weight: number, vals: (string | undefined)[]) => {
     const present = vals.filter(Boolean)
     if (present.length < 2) return
     const distinct = new Set(present)
-    if (distinct.size === 1 && present.length === vals.length) { pro += weight; evidence.push({ signal, weight, detail: `all models share ${signal} "${present[0]}"` }) }
-    else if (distinct.size > 1) { con += weight; evidence.push({ signal, weight: -weight, detail: `${signal} differs: ${[...distinct].slice(0, 4).join(' / ')}` }) }
+    if (distinct.size === 1 && present.length === vals.length) { pro += weight; evidence.push({ signal, weight, detail: `all models share ${signal} "${present[0]}"`, code: 'share', params: { signal, value: present[0]! } }) }
+    else if (distinct.size > 1) { con += weight; evidence.push({ signal, weight: -weight, detail: `${signal} differs: ${[...distinct].slice(0, 4).join(' / ')}`, code: 'differs', params: { signal, values: [...distinct].slice(0, 4).join(' / ') } }) }
   }
   check('projectGuid', 3, sums.map((s) => s.modelKey.projectGuid))
   check('isoProject', 3, sums.map((s) => s.modelKey.iso19650?.project?.toUpperCase()))
@@ -71,7 +71,7 @@ export function sameProject(sums: ContextSummaryV2[]): { ok: boolean; evidence: 
   // Shared site evidence counts in favour only (an absence or mismatch is already
   // covered above or is the job of X-01..X-03, not a "different project" signal).
   const favour = (signal: string, weight: number, ok: boolean, detail: string) => {
-    if (ok) { pro += weight; evidence.push({ signal, weight, detail }) }
+    if (ok) { pro += weight; evidence.push({ signal, weight, detail, code: `shared.${signal}` }) }
   }
   const geoKey = (s: ContextSummaryV2) => (s.georef.eastings != null && s.georef.northings != null
     ? `${Math.round(s.georef.eastings * 100)}/${Math.round(s.georef.northings * 100)}/${s.georef.rotationDeg ?? 0}` : undefined)

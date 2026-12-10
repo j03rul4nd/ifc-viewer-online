@@ -103,5 +103,55 @@
       "warn": "check",
       "error": "mismatch"
     }
+  },
+  "ev": {
+    "fileRole": "role code \"{{role}}\" in the file name",
+    "systems": "systems {{list}}",
+    "entityMix": "{{pct}}% of elements (threshold {{min}}%)",
+    "psets": "property sets {{list}}",
+    "headerStructure": "structural authoring tool",
+    "headerMep": "MEP authoring tool",
+    "headerCivil": "civil authoring tool",
+    "structuralSignals": "load-bearing {{lb}}/{{total}}, rebar {{rebar}}",
+    "modelDetect": "model-level detector",
+    "single": "single model",
+    "share": "all models share the {{signal}} \"{{value}}\"",
+    "differs": "{{signal}} differs: {{values}}",
+    "shared": {
+      "georef": "all models share the same map conversion",
+      "storeys": "storey names and elevations match",
+      "bbox": "placement boxes overlap"
+    },
+    "signal": {
+      "projectGuid": "project GUID",
+      "isoProject": "ISO 19650 project code",
+      "projectName": "project name",
+      "epsg": "EPSG code"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elements existing or to demolish",
+      "renovation": "renovation phase: {{files}}",
+      "asBuilt": "as-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} of {{total}} named spaces match",
+      "classCount": "{{count}} × {{name}}",
+      "group": "{{name}} group: {{pct}}% of elements",
+      "storeys": "{{count}} storeys",
+      "proxies": "{{pct}}% proxy elements",
+      "status": "statuses {{values}}",
+      "alignment": "has an alignment",
+      "cant": "alignment with cant",
+      "linear": "linear placement",
+      "user": "set by the user",
+      "class": "class {{name}}",
+      "pset": "property set {{name}}",
+      "profile": "profile {{name}}",
+      "material": "material {{name}}",
+      "name": "name \"{{name}}\"",
+      "root": "spatial root {{name}}",
+      "raw": "{{text}}",
+      "not": "against: {{text}}"
+    }
   }
 }

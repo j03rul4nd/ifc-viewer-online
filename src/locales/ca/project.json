@@ -103,5 +103,55 @@
       "warn": "revisar",
       "error": "no coincideix"
     }
+  },
+  "ev": {
+    "fileRole": "codi de rol «{{role}}» al nom del fitxer",
+    "systems": "sistemes {{list}}",
+    "entityMix": "{{pct}} % dels elements (llindar {{min}} %)",
+    "psets": "conjunts de propietats {{list}}",
+    "headerStructure": "eina d'autoria estructural",
+    "headerMep": "eina d'autoria d'instal·lacions",
+    "headerCivil": "eina d'autoria d'obra civil",
+    "structuralSignals": "portants {{lb}}/{{total}}, armadures {{rebar}}",
+    "modelDetect": "detector a nivell de model",
+    "single": "un sol model",
+    "share": "tots els models comparteixen {{signal}} «{{value}}»",
+    "differs": "{{signal}} diferent: {{values}}",
+    "shared": {
+      "georef": "tots els models comparteixen la mateixa conversió de mapa",
+      "storeys": "els noms i les cotes de les plantes coincideixen",
+      "bbox": "les caixes de posició se solapen"
+    },
+    "signal": {
+      "projectGuid": "el GUID del projecte",
+      "isoProject": "el codi de projecte ISO 19650",
+      "projectName": "el nom del projecte",
+      "epsg": "el codi EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elements existents o a enderrocar",
+      "renovation": "fase de reforma: {{files}}",
+      "asBuilt": "as-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} de {{total}} espais amb nom coincideixen",
+      "classCount": "{{count}} × {{name}}",
+      "group": "grup {{name}}: {{pct}} % dels elements",
+      "storeys": "{{count}} plantes",
+      "proxies": "{{pct}} % d'elements proxy",
+      "status": "estats {{values}}",
+      "alignment": "té alineació",
+      "cant": "alineació amb peralt",
+      "linear": "posicionament lineal",
+      "user": "indicat per l'usuari",
+      "class": "classe {{name}}",
+      "pset": "conjunt de propietats {{name}}",
+      "profile": "perfil {{name}}",
+      "material": "material {{name}}",
+      "name": "nom «{{name}}»",
+      "root": "arrel espacial {{name}}",
+      "raw": "{{text}}",
+      "not": "en contra: {{text}}"
+    }
   }
 }
