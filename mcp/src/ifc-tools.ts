@@ -127,7 +127,8 @@ export function queryElements(m: OpenModel, q: ElementQuery) {
   const storeyWant = q.storey?.toLowerCase()
   const nameWant = q.nameContains?.toLowerCase()
   const storeyName = new Map<number, string | null>()
-  const matches: number[] = []
+  let total = 0
+  const pageIds: number[] = []
   for (const id of m.elementIds()) {
     if (isClass && !isClass(m.className(id))) continue
     if (guids || nameWant) {
@@ -141,10 +142,11 @@ export function queryElements(m: OpenModel, q: ElementQuery) {
       if (!storeyName.has(s)) storeyName.set(s, str(m.record(s, 0), 'Name'))
       if ((storeyName.get(s) ?? '').toLowerCase() !== storeyWant) continue
     }
-    matches.push(id)
+    if (total >= q.offset && pageIds.length < q.limit) pageIds.push(id)
+    total++
   }
   const units = q.includeProperties ? projectUnits(m) : {}
-  const page = matches.slice(q.offset, q.offset + q.limit).map((id) => {
+  const page = pageIds.map((id) => {
     const raw = m.elementRecord(id)
     if (!raw) return { expressId: id, unreadable: true }
     const d = parseItemData(raw, units)
@@ -158,7 +160,7 @@ export function queryElements(m: OpenModel, q: ElementQuery) {
       } : {}),
     }
   })
-  return { total: matches.length, offset: q.offset, returned: page.length, nextOffset: q.offset + page.length < matches.length ? q.offset + page.length : null, elements: page }
+  return { total, offset: q.offset, returned: page.length, nextOffset: q.offset + page.length < total ? q.offset + page.length : null, elements: page }
 }
 
 function compactSets(sets: IFCItemData['effectivePropertySets']) {
@@ -167,12 +169,17 @@ function compactSets(sets: IFCItemData['effectivePropertySets']) {
 
 // ── steel_takeoff ─────────────────────────────────────────────────────────────
 
+export const GEOMETRY_TEXT_MAX = 200 * 1024 * 1024
 const STEEL = /^IFC(BEAM|COLUMN|MEMBER|PLATE|MECHANICALFASTENER)(STANDARDCASE)?$/
 
 export function steelTakeoff(m: OpenModel, bytes: Uint8Array) {
   const units = projectUnits(m)
   let geo = new Map<number, { profile: string | null; length: number | null; area: number | null }>()
-  try { geo = geometryFromStep(new TextDecoder().decode(bytes)) } catch { /* geometry fallback only */ }
+  // The geometry fallback reads the whole STEP text: skipped on very large files.
+  let geometryFallback = false
+  if (bytes.byteLength <= GEOMETRY_TEXT_MAX) {
+    try { geo = geometryFromStep(new TextDecoder().decode(bytes)); geometryFallback = true } catch { /* fallback unavailable */ }
+  }
   const parts = []
   let assemblies = 0
   for (const id of m.elementIds()) {
@@ -187,8 +194,8 @@ export function steelTakeoff(m: OpenModel, bytes: Uint8Array) {
   // Fasteners and assemblies may also be aggregated outside the spatial tree.
   const rows = groupByProfile(parts)
   const totals = rows.reduce((t, r) => ({ parts: t.parts + r.count, lengthM: t.lengthM + r.totalLength, weightKg: t.weightKg + r.totalWeight, missingWeight: t.missingWeight + r.missingWeight }), { parts: 0, lengthM: 0, weightKg: 0, missingWeight: 0 })
-  const sources: Record<string, number> = {}
-  for (const p of parts) sources[`weight:${p.weightSource}`] = (sources[`weight:${p.weightSource}`] ?? 0) + 1
+  const sources: Record<string, number | boolean> = { geometryFallback }
+  for (const p of parts) sources[`weight:${p.weightSource}`] = ((sources[`weight:${p.weightSource}`] as number | undefined) ?? 0) + 1
   return {
     rows: rows.map((r) => ({ profile: profileLabel(r.profile), ifcClass: r.ifcClass, count: r.count, totalLengthM: round(r.totalLength), totalWeightKg: round(r.totalWeight, 1), missingWeight: r.missingWeight, materials: r.materials })),
     totals: { parts: totals.parts, lengthM: round(totals.lengthM), weightKg: round(totals.weightKg, 1), tonnes: round(totals.weightKg / 1000, 3), missingWeight: totals.missingWeight, assemblies },
@@ -203,7 +210,7 @@ const profileLabel = (p: string) => (p === NO_PROFILE ? '(no profile)' : p)
 export function csvCell(v: unknown): string {
   if (v === null || v === undefined) return ''
   let s = typeof v === 'number' ? String(v) : String(v)
-  if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
+  if (typeof v !== 'number' && /^[=+\-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20]/.test(s.trimStart())) s = `'${s}`
   return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

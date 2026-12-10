@@ -112,12 +112,12 @@ export async function resolveWritePath(target: string, exts: readonly string[] =
   if (isUncOrDevicePath(parent)) no('Network and device paths are not supported; write to a local folder.')
   if (!(await stat(parent)).isDirectory()) no('The output folder does not exist.')
   const out = join(parent, basename(full))
-  if (await lstat(out).then(() => true, () => false)) no('A file with that name already exists; choose a new name (files are never overwritten).')
   const roots = allowedRoots()
   if (roots.length) {
     const realRoots = await Promise.all(roots.map(r => realpath(r).catch(() => r)))
     if (!realRoots.some(r => isWithin(out, r))) no('This path is outside the folders the server may use (IFC_VIEWER_MCP_ROOTS).')
   }
+  if (await lstat(out).then(() => true, () => false)) no('A file with that name already exists; choose a new name (files are never overwritten).')
   return out
 }
 

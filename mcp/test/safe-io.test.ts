@@ -191,3 +191,15 @@ describe('write paths', () => {
     await expect(resolveWritePath(join(root, '..', 'escape.bcfzip'))).rejects.toThrow(/outside/)
   })
 })
+
+describe('write paths outside roots', () => {
+  it('does not reveal whether a file exists outside IFC_VIEWER_MCP_ROOTS', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'safe-io-root2-'))
+    const other = mkdtempSync(join(tmpdir(), 'safe-io-other-'))
+    const taken = join(other, 'taken.bcfzip')
+    writeFileSync(taken, 'x')
+    process.env.IFC_VIEWER_MCP_ROOTS = root
+    await expect(resolveWritePath(taken)).rejects.toThrow(/outside/)
+    await expect(resolveWritePath(join(other, 'free.bcfzip'))).rejects.toThrow(/outside/)
+  })
+})

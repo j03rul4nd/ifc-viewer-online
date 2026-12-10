@@ -49,6 +49,9 @@ const REF = 5
 const SKIP = new Set(['OwnerHistory', 'ObjectPlacement', 'Representation', 'RepresentationMaps', 'Dimensions', 'ContextOfItems'])
 const SPATIAL = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|SPACE|FACILITY|FACILITYPART|BRIDGE|BRIDGEPART|ROAD|ROADPART|RAILWAY|RAILWAYPART|MARINEFACILITY|MARINEPART|EXTERNALSPATIALELEMENT|SPATIALZONE)$/
 const MAX_DEPTH = 6
+const CACHE_MAX = 50_000
+/** Records not worth keeping: placed products (one per element) and relationships. */
+const PRODUCT = /^IFC(BEAM|COLUMN|MEMBER|PLATE|WALL|SLAB|DOOR|WINDOW|ROOF|STAIR|RAILING|COVERING|FURNISHING|FLOW|DUCT|PIPE|CABLE|BUILDINGELEMENT|MECHANICALFASTENER|ELEMENTASSEMBLY|FOOTING|PILE|CURTAINWALL|OPENINGELEMENT|REL)/
 
 const isAttr = (v: unknown): v is Attr => !!v && typeof v === 'object' && !Array.isArray(v)
 
@@ -70,8 +73,15 @@ export class OpenModel {
   }
 
   /** Class name as web-ifc spells it, upper case (IFCWALL). */
+  private classByType = new Map<number, string>()
+
   className(id: number): string {
-    try { return String(this.api.GetNameFromTypeCode(this.api.GetLineType(this.modelId, id))).toUpperCase() } catch { return 'UNKNOWN' }
+    try {
+      const t = this.api.GetLineType(this.modelId, id)
+      let n = this.classByType.get(t)
+      if (n === undefined) { n = String(this.api.GetNameFromTypeCode(t)).toUpperCase(); this.classByType.set(t, n) }
+      return n
+    } catch { return 'UNKNOWN' }
   }
 
   ids(typeCode: number): number[] {
@@ -171,7 +181,11 @@ export class OpenModel {
       if (c !== undefined) out[k] = c
     }
     this.building.delete(id)
-    if (depth === MAX_DEPTH) this.cache.set(id, out)
+    // Only shared nodes (psets, types, materials, units...) are kept; products are not.
+    if (depth === MAX_DEPTH && !PRODUCT.test(String((out._category as { value: string }).value))) {
+      if (this.cache.size >= CACHE_MAX) this.cache.delete(this.cache.keys().next().value as number)
+      this.cache.set(id, out)
+    }
     return out
   }
 
