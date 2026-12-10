@@ -616,7 +616,22 @@
       "tekla-no-storeys": "Todas las piezas están en un solo nivel. Asigna el modelo a plantas en la configuración de exportación para que cada pieza quede en su planta.",
       "script-converter": "El archivo parece escrito por un script o conversor: la cabecera está vacía, falta OwnerHistory o la codificación de texto está rota. Corrige el script o la configuración del conversor.",
       "guid-copy-cluster": "Varios elementos comparten el mismo GlobalId, típico de elementos o grupos copiados. Regenera los identificadores duplicados.",
-      "mapconversion-scale": "La escala de la conversión de mapa no coincide con la unidad de longitud del proyecto, así que el modelo queda desplazado 1000 veces. Ajusta la escala a la unidad (0,001 para milímetros)."
+      "mapconversion-scale": "La escala de la conversión de mapa no coincide con la unidad de longitud del proyecto, así que el modelo queda desplazado 1000 veces. Ajusta la escala a la unidad (0,001 para milímetros).",
+      "project-georef-mismatch": "La georreferenciación difiere del modelo de referencia {{reference}}. Exporta con las mismas coordenadas compartidas y conversión de mapa que la referencia.",
+      "project-storey-offset": "Los niveles de planta difieren del modelo de referencia {{reference}}. Alinea los niveles con la referencia antes de exportar.",
+      "project-origin-shift": "Este modelo está situado lejos del modelo de referencia {{reference}}. Revisa las unidades y usa el origen compartido de la referencia."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Práctica estructural: pilares, vigas y barras llevan perfil y material en su tipo (IfcColumnType, IfcBeamType); la medición de acero y el intercambio con cálculo los leen de ahí.",
+        "RULE_MISSING_STOREY": "Los modelos de estructura se coordinan planta a planta con arquitectura; las piezas fuera de una planta no se pueden casar con los niveles de referencia."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Los modelos de arquitectura generan las tablas de puertas, ventanas y muros a partir de sus tipos; los elementos sin tipo quedan fuera."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Práctica MEP: tramos y terminales se dimensionan y especifican en su tipo (p. ej. IfcDuctSegmentType); sin él, las tablas de sistemas quedan vacías."
+      }
     }
   },
   "verifiedFix": {

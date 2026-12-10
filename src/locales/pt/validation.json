@@ -634,5 +634,24 @@
     "applying": "A aplicar e a verificar novamente…",
     "cancel": "Cancelar",
     "close": "Fechar"
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "A georreferenciação difere do modelo de referência {{reference}}. Exporte com as mesmas coordenadas partilhadas e conversão de mapa que a referência.",
+      "project-storey-offset": "Os níveis de piso diferem do modelo de referência {{reference}}. Alinhe os níveis com a referência antes de exportar.",
+      "project-origin-shift": "Este modelo está colocado longe do modelo de referência {{reference}}. Verifique as unidades e use a origem partilhada da referência."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Prática estrutural: pilares, vigas e barras levam perfil e material no seu tipo (IfcColumnType, IfcBeamType); a medição de aço e a troca com o cálculo leem-nos daí.",
+        "RULE_MISSING_STOREY": "Os modelos de estrutura coordenam-se piso a piso com a arquitetura; peças fora de um piso não podem ser associadas aos níveis de referência."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Os modelos de arquitetura geram as tabelas de portas, janelas e paredes a partir dos seus tipos; elementos sem tipo ficam de fora."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Prática MEP: troços e terminais são dimensionados e especificados no seu tipo (p. ex. IfcDuctSegmentType); sem ele, as tabelas de sistemas ficam vazias."
+      }
+    }
   }
 }

@@ -3,9 +3,19 @@ import { useTranslation } from 'react-i18next'
 import type { ValidationIssue } from '../../types'
 import { modelRegistry } from '../../lib/model-registry'
 import { headerTextFromBuffer, headerToOriginInput, parseIfcHeader, type IfcHeader } from '../../lib/autofix/ifc-header'
-import { detectAuthoringTool, type AuthoringOrigin } from '../../lib/autofix/origin'
+import { detectAuthoringTool, disciplineWhy, type AuthoringOrigin, type DisciplineWhy, type ProjectAdviceInput } from '../../lib/autofix/origin'
 import { diagnose, type Diagnosis } from '../../lib/autofix/diagnose'
 import { diagnosisStats, issuesForModel } from '../../lib/autofix/diagnosis-stats'
+import type { CrossFinding } from '../../lib/project/checks'
+import type { ProjectContext } from '../../lib/project/types'
+import { useProjectContextStore } from '../../stores/projectContextStore'
+
+/** Project input for one model, or undefined (single model / model not in the federation). */
+export function projectAdviceFor(modelId: string | null, ctx: ProjectContext | null, findings: CrossFinding[]): ProjectAdviceInput | undefined {
+  if (!modelId || !ctx || ctx.models.length < 2 || !ctx.models.some((m) => m.modelId === modelId)) return undefined
+  return { ctx, findings, modelId }
+}
+
 
 /** Parsed header of a loaded model from the first 64 KB of its retained bytes (no copy). */
 function headerForModel(modelId: string | null): { parsed: IfcHeader; text: string } | undefined {
@@ -29,11 +39,15 @@ export function topDiagnosisForModel(
   modelId: string | null,
   issues: ValidationIssue[],
   modelCount: number = modelRegistry.size(),
-): { origin: AuthoringOrigin; top: Diagnosis | undefined } {
+  project?: ProjectAdviceInput,
+): { origin: AuthoringOrigin; top: Diagnosis | undefined; why?: DisciplineWhy } {
   const header = headerForModel(modelId)
   const origin = detectAuthoringTool(header ? headerToOriginInput(header.parsed) : {})
   const own = issuesForModel(issues, modelId, modelCount)
-  return { origin, top: diagnose(own, origin, diagnosisStats(own, header))[0] }
+  const top = diagnose(own, origin, diagnosisStats(own, header), project)[0]
+  if (!project) return { origin, top }
+  const why = disciplineWhy(project, [...new Set(own.map((i) => i.ruleId))])
+  return why ? { origin, top, why } : { origin, top }
 }
 
 interface Props {
@@ -44,9 +58,15 @@ interface Props {
 /** "Probable cause" card (T-453 F1): detected tool + top root-cause diagnosis. Hidden when none. */
 export default function ProbableCauseCard({ modelId, issues }: Props) {
   const { t } = useTranslation('validation')
+  const { t: tp } = useTranslation('project')
+  const tValidation = t as unknown as (key: string, opts?: Record<string, unknown>) => string
+  const tProject = tp as unknown as (key: string, opts?: Record<string, unknown>) => string
   const modelCount = modelRegistry.size()
-  const { origin, top } = useMemo(() => topDiagnosisForModel(modelId, issues, modelCount), [modelId, issues, modelCount])
-  if (!top) return null
+  const ctx = useProjectContextStore((s) => s.ctx)
+  const findings = useProjectContextStore((s) => s.findings)
+  const project = useMemo(() => projectAdviceFor(modelId, ctx, findings), [modelId, ctx, findings])
+  const { origin, top, why } = useMemo(() => topDiagnosisForModel(modelId, issues, modelCount, project), [modelId, issues, modelCount, project])
+  if (!top && !why) return null
 
   const toolName = t(`probableCause.tools.${origin.tool}`)
   return (
@@ -63,9 +83,24 @@ export default function ProbableCauseCard({ modelId, issues }: Props) {
             : t('probableCause.tool', { tool: toolName })}
         </span>
       </div>
-      <p className="mt-1 leading-snug">{t(`probableCause.advice.${top.id}`)}</p>
-      {top.evidenceRuleIds.length > 0 && (
+      {top && (
+        <p className="mt-1 leading-snug">
+          {t(`probableCause.advice.${top.id}`, { reference: top.project?.referenceFileName })}
+        </p>
+      )}
+      {top && top.evidenceRuleIds.length > 0 && (
         <p className="mt-1 opacity-60">{t('probableCause.evidence', { rules: top.evidenceRuleIds.join(', ') })}</p>
+      )}
+      {top?.project && (
+        <p className="mt-1 opacity-80" data-testid="probable-cause-project">
+          <span className="font-medium">{tProject('ui.evidence')} ({top.project.finding.id}): </span>
+          {tProject(top.project.finding.messageKey, top.project.finding.params)}
+        </p>
+      )}
+      {why && (
+        <p className="mt-1 opacity-80" data-testid="probable-cause-why">
+          {tValidation(why.key)} <span className="opacity-60">[{why.source}]</span>
+        </p>
       )}
     </div>
   )

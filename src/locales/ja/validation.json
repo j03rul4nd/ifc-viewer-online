@@ -633,5 +633,24 @@
     "applying": "適用して再チェック中…",
     "cancel": "キャンセル",
     "close": "閉じる"
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "ジオリファレンスが参照モデル {{reference}} と異なります。参照と同じ共有座標とマップ変換でエクスポートしてください。",
+      "project-storey-offset": "階のレベルが参照モデル {{reference}} と異なります。エクスポート前にレベルを参照に合わせてください。",
+      "project-origin-shift": "このモデルは参照モデル {{reference}} から離れた位置にあります。単位を確認し、参照の共有原点を使用してください。"
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "構造の実務: 柱・梁・部材は断面と材料をタイプ (IfcColumnType, IfcBeamType) に持ちます。鉄骨数量拾いや解析連携はそこから読み取ります。",
+        "RULE_MISSING_STOREY": "構造モデルは意匠と階ごとに調整されます。階に属さない部材は参照レベルと照合できません。"
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "意匠モデルはタイプからドア・窓・壁の集計表を作成します。タイプのない要素は集計から漏れます。"
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "設備の実務: セグメントや端末はタイプ (例: IfcDuctSegmentType) でサイズと仕様が決まります。タイプがないとシステム集計表は空になります。"
+      }
+    }
   }
 }

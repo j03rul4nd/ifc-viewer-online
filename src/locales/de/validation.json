@@ -634,5 +634,24 @@
     "applying": "Wird angewendet und erneut geprüft…",
     "cancel": "Abbrechen",
     "close": "Schließen"
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab. Exportieren Sie mit denselben gemeinsamen Koordinaten und derselben Kartenkonvertierung wie die Referenz.",
+      "project-storey-offset": "Die Geschosshöhen weichen vom Referenzmodell {{reference}} ab. Richten Sie die Ebenen vor dem Export an der Referenz aus.",
+      "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Tragwerkspraxis: Stützen, Träger und Stäbe tragen Profil und Material an ihrem Typ (IfcColumnType, IfcBeamType); Stahlmengenermittlung und Statik-Austausch lesen sie dort.",
+        "RULE_MISSING_STOREY": "Tragwerksmodelle werden Geschoss für Geschoss mit der Architektur koordiniert; Bauteile außerhalb eines Geschosses lassen sich den Referenzebenen nicht zuordnen."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Architekturmodelle erzeugen Tür-, Fenster- und Wandlisten aus ihren Typen; Elemente ohne Typ fehlen darin."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "TGA-Praxis: Segmente und Endgeräte werden an ihrem Typ dimensioniert und spezifiziert (z. B. IfcDuctSegmentType); ohne ihn bleiben Anlagenlisten leer."
+      }
+    }
   }
 }
