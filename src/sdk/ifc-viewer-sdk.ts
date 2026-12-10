@@ -1477,7 +1477,7 @@ type Listener<T> = (payload: T) => void
 // of EN 14351-1 windows and external doors — and EIR rules gain `where`
 // (only elements with a property value) and `optional`. Pinned builds at
 // /sdk/<version>/.
-const SDK_VERSION = '1.20.0'
+const SDK_VERSION = '1.21.0'
 const DEFAULT_LOAD_TIMEOUT = 120_000
 const REQUEST_TIMEOUT = 30_000
 const FALLBACK_LANGUAGES = LANGUAGES.map((l) => l.code)
@@ -2989,6 +2989,10 @@ export class IfcViewer {
     url.search = ''
     url.hash = ''
     url.searchParams.set('embed', '1')
+    // Lets the viewer pin this page as its host before the first command, so
+    // replies are never broadcast to other scripts on the page.
+    const host = typeof window !== 'undefined' ? window.location?.origin : undefined
+    if (host && host !== 'null') url.searchParams.set('origin', host)
     const ui = this.opts.ui ?? 'minimal'
     if (ui !== 'minimal') url.searchParams.set('ui', ui)
     if (this.opts.validate === false) url.searchParams.set('validate', '0')
@@ -3217,11 +3221,18 @@ export class IfcViewer {
   private post(message: Record<string, unknown>, transfer: Transferable[] = []): void {
     const win = this.iframe.contentWindow
     if (!win) return
-    win.postMessage(message, this.appOrigin || '*', transfer)
+    // Never '*': a command addressed to any origin could be read by whatever
+    // document the frame has been navigated to.
+    if (!this.appOrigin) {
+      console.error('IfcViewer: cannot resolve the viewer origin from baseUrl; command not sent')
+      return
+    }
+    win.postMessage(message, this.appOrigin, transfer)
   }
 
   private readonly onMessage = (e: MessageEvent): void => {
     if (e.source !== this.iframe.contentWindow) return
+    if (!this.appOrigin || e.origin !== this.appOrigin) return
     const data = e.data as AnyEvent | null
     if (!data || data.source !== 'ifc-validator' || typeof data.type !== 'string') return
 

@@ -20,7 +20,7 @@ function spyPost(v: IfcViewer) {
 function emitFromIframe(v: IfcViewer, data: Record<string, unknown>): void {
   window.dispatchEvent(new MessageEvent('message', {
     data: { source: 'ifc-validator', ...data },
-    source: v.iframe.contentWindow as Window,
+    origin: 'https://app.test', source: v.iframe.contentWindow as Window,
   }))
 }
 
