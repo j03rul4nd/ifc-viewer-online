@@ -91,13 +91,12 @@ export function validateIfcBuffer(
 
   // 4. ISO-10303-21 / STEP signature check
   if (!hasIfcSignature(buffer)) {
-    const preview = readAsciiHeader(buffer, 40).replace(/[\r\n]/g, ' ').trim().slice(0, 40)
     const sizekb  = (buffer.byteLength / 1024).toFixed(1)
     return {
       ok: false,
       reason: (
         `"${fileName}" does not appear to be a valid IFC file. ` +
-        `Expected an ISO-10303-21 header but found: "${preview}…" ` +
+        'It does not start with an ISO-10303-21 (STEP) header ' +
         `(${sizekb} KB). Make sure you are opening an .ifc file, not a .pdf, .zip, or other format.`
       ),
     }

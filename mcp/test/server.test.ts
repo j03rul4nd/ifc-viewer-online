@@ -6,7 +6,7 @@
 import { existsSync, writeFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 
 // The workers point web-ifc at the app's served WASM; in Node the package finds its own.
@@ -93,7 +93,34 @@ describe.skipIf(!installed)('ifc-viewer-mcp', () => {
   it('reports a missing file as a tool error, not a crash', async () => {
     const { isError, data } = await call('validate_ifc', { source: here('./nope.ifc') })
     expect(isError).toBe(true)
-    expect(data).toMatch(/ENOENT|no such file/i)
+    expect(data).toMatch(/not found|ENOENT/i)
+  })
+
+  it('refuses to read files that are not models, drawings or IDS (path traversal)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mcp-trav-'))
+    const secret = join(dir, 'secret.txt')
+    writeFileSync(secret, 'root:x:0:0:root:/root:/bin/bash')
+    for (const source of [secret, pathToFileURL(secret).href, '/etc/passwd', 'file:///etc/passwd', '../../../../etc/passwd']) {
+      const { isError, data } = await call('validate_ifc', { source })
+      expect(isError).toBe(true)
+      expect(String(data)).not.toContain('root:x')
+    }
+    const ids = await call('check_ids', { ifc: here('../../public/Ifc2x3_Duplex_Architecture.ifc'), ids: secret })
+    expect(ids.isError).toBe(true)
+    const dxf = await call('read_dxf', { source: secret })
+    expect(dxf.isError).toBe(true)
+    // A file renamed to .ifc is read, but its bytes are never echoed back.
+    const fake = join(dir, 'fake.ifc')
+    writeFileSync(fake, 'root:x:0:0:root:/root:/bin/bash\n'.repeat(20))
+    const r = await call('validate_ifc', { source: fake })
+    expect(JSON.stringify(r.data)).not.toContain('root:x')
+  })
+
+  it('refuses private and loopback URLs', async () => {
+    for (const source of ['http://127.0.0.1/a.ifc', 'http://localhost:8080/a.ifc', 'http://169.254.169.254/latest/meta-data', 'http://[::1]/a.ifc', 'http://192.168.1.1/a.ifc']) {
+      const { isError } = await call('validate_ifc', { source })
+      expect(isError).toBe(true)
+    }
   })
 
   it('builds a viewer link and an embed for public models only', async () => {
