@@ -41,7 +41,7 @@
    "nameKey": "type.residential.name",
    "strong": [
     {
-     "spaceNameRegex": "bed|bath|kitchen|living|dormitor|cocina|sal[oó]n|slaapkamer|wohn|schlaf",
+     "spaceNameRegex": "bed|bath|kitchen|living|dormitor|cocina|sal[oó]n|slaapkamer|wohn|schlaf|k[uü]che|kueche|\\bbad\\b|badezimmer|\\bflur\\b|keuken|badkamer|chambre|cuisine|cucina|bagno|soggiorno|cozinha",
      "minShare": 0.3
     }
    ],

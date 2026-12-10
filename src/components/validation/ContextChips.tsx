@@ -8,6 +8,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useValidationStore } from '../../stores/validationStore'
 import { useProjectMemoryStore } from '../../stores/projectMemoryStore'
+import { useSceneStore } from '../../stores/sceneStore'
+import { resolveAdviceModelId } from '../../lib/autofix/diagnosis-stats'
 import { applyContextOverride, detectContext } from '../../lib/context/detect'
 import type { ContextOverride, ContextSummaryV1, ModelContext, Phase } from '../../lib/context/types'
 import { COUNTRY_IDS, TYPE_IDS, loadNationalPack, loadSignatures, loadToolPack, loadTypePack } from '../../knowledge/loader'
@@ -23,8 +25,21 @@ export function contextKey(projectKey: string | null, s: ContextSummaryV1 | unde
   return projectKey ?? s?.header.fileName ?? 'default'
 }
 
-export function useModelContext(): { ctx: ModelContext | null; detected: ModelContext | null; storeKey: string; override?: ContextOverride } {
-  const summary = useValidationStore((s) => s.result?.contextSummary)
+/**
+ * Summary of the model the panel is about: the scoped chip, else the only model
+ * the issues belong to, else the scene's active model. Falls back to the merged
+ * result's summary (largest model) when that model has no cached summary.
+ */
+export function useScopedSummary(scopedModelId: string | null = null): ContextSummaryV1 | undefined {
+  const result = useValidationStore((s) => s.result)
+  const cached = useValidationStore((s) => s.cachedResultsByModel)
+  const active = useSceneStore((s) => s.activeModelId ?? s.models[0]?.id ?? null)
+  const id = useMemo(() => resolveAdviceModelId(scopedModelId, result?.issues ?? [], active), [scopedModelId, result, active])
+  return (id ? cached[id]?.contextSummary : undefined) ?? result?.contextSummary
+}
+
+export function useModelContext(scopedModelId: string | null = null): { ctx: ModelContext | null; detected: ModelContext | null; storeKey: string; override?: ContextOverride } {
+  const summary = useScopedSummary(scopedModelId)
   const projectKey = useProjectMemoryStore((s) => s.projectKey)
   const overrides = useProjectMemoryStore((s) => s.contextOverrides)
   const [detected, setDetected] = useState<ModelContext | null>(null)
@@ -52,8 +67,8 @@ export function useModelContext(): { ctx: ModelContext | null; detected: ModelCo
   return { ctx, detected, storeKey, override }
 }
 
-export default function ContextChips({ hidden = false, mobile = false }: { hidden?: boolean; mobile?: boolean }) {
-  const state = useModelContext()
+export default function ContextChips({ hidden = false, mobile = false, scopedModelId = null }: { hidden?: boolean; mobile?: boolean; scopedModelId?: string | null }) {
+  const state = useModelContext(scopedModelId)
   // The context-why namespace is requested only once a context exists (inner component).
   if (hidden || !state.ctx) return null
   return <Chips ctx={state.ctx} detected={state.detected} storeKey={state.storeKey} override={state.override} mobile={mobile} />

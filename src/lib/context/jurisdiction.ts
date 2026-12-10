@@ -65,6 +65,18 @@ export function countryFromLatLon(ll?: [number, number]): string | undefined {
   return BOXES.find(([a, b, c, d]) => lat >= a && lat <= b && lon >= c && lon <= d)?.[4]
 }
 
+// Localised Archicad builds name their market in the header ("ARCHICAD-64 20.0.0 GER FULL").
+const ARCHICAD_LOCALE: Record<string, string> = {
+  GER: 'DE', NED: 'NL', NLD: 'NL', UKI: 'UK', FRA: 'FR', SPA: 'ES', ESP: 'ES', USA: 'US',
+  NOR: 'NORDIC', SWE: 'NORDIC', FIN: 'NORDIC', DEN: 'NORDIC',
+}
+
+export function countryFromToolLocale(h: ContextSummaryV1['header']): string | undefined {
+  const all = `${h.originatingSystem ?? ''} ${h.app ?? ''}`
+  const m = /archicad[^,;]*?\b(GER|NED|NLD|UKI|FRA|SPA|ESP|USA|NOR|SWE|FIN|DEN)\b/i.exec(all)
+  return m ? ARCHICAD_LOCALE[m[1].toUpperCase()] : undefined
+}
+
 export function guessJurisdiction(s: ContextSummaryV1): ModelContext['jurisdiction'] {
   const votes = new Map<string, number>()
   const evidence = new Map<string, string[]>()
@@ -87,6 +99,9 @@ export function guessJurisdiction(s: ContextSummaryV1): ModelContext['jurisdicti
 
   const langs = Object.entries(s.nameLangHints).filter(([l]) => LANG[l]).sort((a, b) => b[1] - a[1])
   if (langs[0] && langs[0][1] >= 2) vote(LANG[langs[0][0]], 0.1, `lang:${langs[0][0]}×${langs[0][1]}`)
+
+  const loc = countryFromToolLocale(s.header)
+  if (loc) vote(loc, 0.1, `tool-locale:${loc}`)
 
   const top = [...votes.entries()].sort((a, b) => b[1] - a[1])[0]
   if (!top) return { confidence: 0, evidence: [] }

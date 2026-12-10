@@ -8,6 +8,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }
 import ContextChips from './ContextChips'
 import { useValidationStore } from '../../stores/validationStore'
 import { useProjectMemoryStore } from '../../stores/projectMemoryStore'
+import { useSceneStore } from '../../stores/sceneStore'
 import type { ValidationResult } from '../../types'
 import type { ContextSummaryV1 } from '../../lib/context/types'
 
@@ -28,11 +29,11 @@ const result = (s?: ContextSummaryV1): ValidationResult => ({
   ...(s ? { contextSummary: s } : {}),
 })
 
-async function render(): Promise<void> {
+async function render(scopedModelId: string | null = null): Promise<void> {
   document.body.innerHTML = ''
   const host = document.createElement('div')
   document.body.appendChild(host)
-  await act(async () => { createRoot(host).render(<ContextChips />) })
+  await act(async () => { createRoot(host).render(<ContextChips scopedModelId={scopedModelId} />) })
   for (let i = 0; i < 20 && !document.querySelector('[data-testid="context-chips"]'); i++) {
     await act(async () => { await new Promise((r) => setTimeout(r, 10)) })
   }
@@ -44,6 +45,8 @@ describe('ContextChips (E-CONTEXT C-6)', () => {
   beforeEach(() => {
     localStorage.clear()
     useProjectMemoryStore.setState({ projectKey: null, contextOverrides: {} })
+    useValidationStore.setState({ cachedResultsByModel: {} })
+    useSceneStore.setState({ activeModelId: null })
   })
 
   it('renders nothing without a context summary', async () => {
@@ -82,5 +85,40 @@ describe('ContextChips (E-CONTEXT C-6)', () => {
     expect(document.querySelector('[data-testid="context-evidence"]')!.textContent).toContain('epsg:28992')
     await act(async () => { document.querySelector<HTMLButtonElement>('[data-testid="context-evidence"] button')!.click() })
     expect(useProjectMemoryStore.getState().contextOverrides['hall.ifc']).toBeUndefined()
+  })
+
+  describe('federation: chips follow the scoped / active model', () => {
+    const revit: ContextSummaryV1 = {
+      ...summary, schema: 'IFC2X3', header: { originatingSystem: 'Autodesk Revit 2011', fileName: 'big.ifc' },
+      classCounts: { IfcWall: 9000 }, totalElements: 9000, psetNames: {}, profileNameSamples: [], materialNameSamples: [],
+    }
+    const archicad: ContextSummaryV1 = {
+      ...summary, schema: 'IFC4', header: { originatingSystem: 'GRAPHISOFT ARCHICAD-64 20.0.0 GER FULL', fileName: 'haus.ifc' },
+      classCounts: { IfcWall: 50 }, totalElements: 50,
+    }
+    const fed = () => useValidationStore.setState({
+      result: result(revit),
+      cachedResultsByModel: { a: result(revit), b: result(archicad) },
+    })
+
+    it('shows the scoped model, not the largest/first one', async () => {
+      fed()
+      await render('b')
+      expect(document.body.textContent).toContain('IFC4')
+      expect(document.body.textContent).not.toContain('Revit')
+    })
+
+    it('falls back to the active model when nothing is scoped', async () => {
+      fed()
+      useSceneStore.setState({ activeModelId: 'b' })
+      await render(null)
+      expect(document.body.textContent).toContain('Archicad')
+    })
+
+    it('uses the merged summary when the scoped model has none', async () => {
+      useValidationStore.setState({ result: result(revit), cachedResultsByModel: { a: result() } })
+      await render('a')
+      expect(document.body.textContent).toContain('IFC2X3')
+    })
   })
 })
