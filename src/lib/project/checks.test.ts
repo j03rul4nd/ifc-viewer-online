@@ -204,3 +204,25 @@ describe('sameProject: shared site evidence counts in favour', () => {
     expect(sameProject(mut.unrelatedProject(real['hotel-vela'], real['poblenou'][1]).map((x) => x.summary)).ok).toBe(false)
   })
 })
+
+describe('evidence lines are translatable', () => {
+  const LOCALES = ['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh']
+  const locs = LOCALES.map((l) => [l, JSON.parse(readFileSync(resolve(__dirname, '../../locales', l, 'project.json'), 'utf8')) as Record<string, unknown>] as const)
+  const lookup = (o: unknown, path: string) => path.split('.').reduce<unknown>((a, k) => (a as Record<string, unknown> | undefined)?.[k], o)
+
+  it('every evidence line of every mutation has a code present in all 10 locales', () => {
+    const hv = real['hotel-vela']
+    const sets = [
+      mut.shiftStorey(hv), mut.shiftStorey(hv, 0.03), mut.changeGeoref(hv), mut.shiftOrigin(hv), mut.duplicateGuid(hv),
+      mut.columnInArchitecture(hv), mut.dropStructure(mut.columnInArchitecture(hv)), mut.dropStructure(hv),
+      mut.unrelatedProject(hv, real['poblenou'][1]),
+    ]
+    let n = 0
+    for (const set of sets) for (const f of run(set)) for (const e of f.evidence) {
+      n++
+      expect(e.code, `${f.id} ${e.detail}`).toBeTruthy()
+      for (const [l, p] of locs) expect(typeof lookup(p, `ev.${e.code}`), `${l} ev.${e.code}`).toBe('string')
+    }
+    expect(n).toBeGreaterThan(8)
+  })
+})

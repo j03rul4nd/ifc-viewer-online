@@ -152,6 +152,21 @@
       "root": "arrel espacial {{name}}",
       "raw": "{{text}}",
       "not": "en contra: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotació = {{value}}°",
+      "scale": "escala {{value}} ≠ {{reference}}",
+      "noGeoref": "sense georeferència; la referència té {{level}}",
+      "gridOrigin": "origen de la graella Δ {{deltaM}} m",
+      "farApart": "no es solapa amb la referència i és lluny (capses d'emplaçament aproximades)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} requereix {{expected}}"
     }
   }
 }

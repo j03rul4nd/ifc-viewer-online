@@ -152,6 +152,21 @@
       "root": "รากเชิงพื้นที่ {{name}}",
       "raw": "{{text}}",
       "not": "ข้อโต้แย้ง: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "ผลต่างการหมุน = {{value}}°",
+      "scale": "มาตราส่วน {{value}} ≠ {{reference}}",
+      "noGeoref": "ไม่มีการอ้างอิงพิกัด; แบบอ้างอิงเป็น {{level}}",
+      "gridOrigin": "จุดกำเนิดกริดต่างกัน {{deltaM}} m",
+      "farApart": "ไม่ซ้อนทับกับแบบอ้างอิงและอยู่ห่างกันมาก (กล่องตำแหน่งโดยประมาณ)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} ต้องมี {{expected}}"
     }
   }
 }

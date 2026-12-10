@@ -152,6 +152,21 @@
       "root": "radice spaziale {{name}}",
       "raw": "{{text}}",
       "not": "contro: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotazione = {{value}}°",
+      "scale": "scala {{value}} ≠ {{reference}}",
+      "noGeoref": "nessuna georeferenziazione; il riferimento ha {{level}}",
+      "gridOrigin": "origine della griglia Δ {{deltaM}} m",
+      "farApart": "nessuna sovrapposizione con il riferimento e molto distante (riquadri di posizionamento approssimativi)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} richiede {{expected}}"
     }
   }
 }
