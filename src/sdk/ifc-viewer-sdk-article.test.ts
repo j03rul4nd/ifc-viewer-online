@@ -36,7 +36,7 @@ function spyPost(v: IfcViewer) {
   return vi.spyOn(v.iframe.contentWindow as Window, 'postMessage').mockImplementation(() => {})
 }
 function emitFromIframe(v: IfcViewer, data: Record<string, unknown>): void {
-  window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', ...data }, source: v.iframe.contentWindow as Window }))
+  window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', ...data }, origin: 'https://app.test', source: v.iframe.contentWindow as Window }))
 }
 const types = (post: ReturnType<typeof spyPost>): unknown[] => post.mock.calls.map((c) => (c[0] as { type?: unknown }).type)
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0))

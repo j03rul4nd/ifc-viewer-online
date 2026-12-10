@@ -17,6 +17,7 @@ const blockJson = JSON.parse(readFileSync(resolve(root, 'integrations/wordpress/
 
 /** Params only the SDK sets, each with the reason the plugin leaves it out. */
 const SDK_ONLY: Record<string, string> = {
+  origin: 'the SDK passes its page origin so the viewer can pin replies early; the plugin frame relies on ancestorOrigins/referrer',
   panel: 'legacy right-panel toggle; the plugin offers the newer panels= allowlist instead',
 }
 /** Params only the plugin sets, each with the reason the SDK leaves it out. */

@@ -10,22 +10,44 @@ import type { RulesConfig } from '../../src/types'
 import { parseDxf, decodeDxf, dwgVersion } from '../../src/lib/drawing/dxf-parse'
 import { ngsiUrl, ngsiHeaders, ngsiEntities, ngsiRecord, type NgsiConfig } from '../../src/lib/twin/ngsi'
 import { validateIfc, checkIds } from './engine'
-import { readSource, fetchPublic, limiter, MAX_JSON_BYTES } from './safe-io'
+import { readSource, fetchPublic, limiter, resolveWritePath, allowedRoots, MAX_BYTES, MAX_JSON_BYTES, FETCH_TIMEOUT_MS, WRITE_EXTENSIONS } from './safe-io'
+import { withModel } from './model'
+import { ifcSummary, queryElements, steelTakeoff, steelRowsCsv, issuesCsv } from './ifc-tools'
+import { buildSnapshot } from '../../src/lib/compare/snapshot'
+import { diffSnapshotSets, churnPercent } from '../../src/lib/compare/model-diff'
+import { quantityDeltas, changedQuantities } from '../../src/lib/compare/quantity-deltas'
+import { issuesToBcfTopics, exportBcfZip } from '../../src/lib/bcf'
+import { writeFile } from 'node:fs/promises'
 export { readSource } from './safe-io'
 import {
   SITE, viewerUrl, embedHtml, fixGuideUrl, SKETCH_URL, TWIN_SCENES, TWIN_BUILDER_URL, portSearch,
 } from './links'
 
 // Validation and IDS hold the whole model in WASM memory: two at a time at most.
-const heavy = limiter(2)
+const HEAVY_JOBS = 2
+const heavy = limiter(HEAVY_JOBS)
 const MAX_IDS_TEXT = 8 * 1024 * 1024
 
-const text = (v: unknown) => ({ content: [{ type: 'text' as const, text: typeof v === 'string' ? v : JSON.stringify(v, null, 2) }] })
+/** Longest answer text; anything past it is cut with a note (an assistant's context is finite). */
+export const MAX_RESPONSE_CHARS = 1_000_000
+export function capText(t: string, max = MAX_RESPONSE_CHARS): string {
+  return t.length <= max ? t : `${t.slice(0, max)}\n\n[Truncated: the answer was ${t.length} characters, the limit is ${max}. Ask for less (a lower limit, a filter, or an offset).]`
+}
+const text = (v: unknown) => ({ content: [{ type: 'text' as const, text: capText(typeof v === 'string' ? v : JSON.stringify(v, null, 2)) }] })
+const structured = <T extends Record<string, unknown>>(v: T) => ({ ...text(v), structuredContent: v })
 const fail = (e: unknown) => ({ isError: true, content: [{ type: 'text' as const, text: e instanceof Error ? e.message : String(e) }] })
 
-const source = z.string().min(1).describe('Path to a local .ifc/.ids/.dxf file (absolute, or relative to where the server runs) or a public http(s) URL.')
-const models = z.array(z.string().url()).min(1).describe('Public http(s) URLs of IFC files. Several URLs load together as one federated scene. Local paths do not work here: the browser has to download the file.')
-const lang = z.string().optional().describe('Interface language: en, es, ca, fr, de, it, pt, ja, zh or th.')
+const MAX_STR = 4096
+const source = z.string().min(1).max(MAX_STR).describe('Path to a local .ifc/.ids/.dxf file (absolute, or relative to where the server runs) or a public http(s) URL.')
+const models = z.array(z.string().max(MAX_STR).url()).min(1).max(20).describe('Public http(s) URLs of IFC files. Several URLs load together as one federated scene. Local paths do not work here: the browser has to download the file.')
+const lang = z.string().max(8).optional().describe('Interface language: en, es, ca, fr, de, it, pt, ja, zh or th.')
+
+declare const __VERSION__: string
+
+function rulesConfig(rules?: string[]): RulesConfig {
+  if (!rules?.length) return DEFAULT_RULES
+  return Object.fromEntries(Object.keys(DEFAULT_RULES).map((k) => [k, rules.includes(k)])) as RulesConfig
+}
 
 export function registerTools(server: McpServer): void {
   // ── Validation, Health Score, IDS ───────────────────────────────────────────
@@ -37,16 +59,12 @@ export function registerTools(server: McpServer): void {
     inputSchema: {
       source,
       maxIssues: z.number().int().min(0).max(500).default(30).describe('How many issues to list (the counts always cover all of them).'),
-      rules: z.array(z.string()).optional().describe('Run only these rule ids (see list_validation_rules). Default: the viewer\'s default rules.'),
+      rules: z.array(z.string().max(80)).max(200).optional().describe('Run only these rule ids (see list_validation_rules). Default: the viewer\'s default rules.'),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ source: src, maxIssues, rules }) => {
     try {
-      let config: RulesConfig = DEFAULT_RULES
-      if (rules?.length) {
-        config = Object.fromEntries(Object.keys(DEFAULT_RULES).map((k) => [k, rules.includes(k)])) as RulesConfig
-      }
-      const { healthScore, result, scoreBreakdown } = await heavy(async () => validateIfc(await readSource(src, 'ifc'), config))
+      const { healthScore, result, scoreBreakdown } = await heavy(async () => validateIfc(await readSource(src, 'ifc'), rulesConfig(rules)))
       return text({
         healthScore,
         verdict: healthScore >= 90 ? 'good' : healthScore >= 70 ? 'needs work' : 'poor',
@@ -74,7 +92,7 @@ export function registerTools(server: McpServer): void {
       'Check an IFC model against an IDS file (buildingSMART Information Delivery Specification 1.0) and return, per specification, pass/fail, how many elements applied, passed and failed, and the first failures with the element and the reason. Runs locally; nothing is uploaded. Use it when the user has an .ids file, or exchange requirements to verify a delivery against.',
     inputSchema: {
       ifc: source.describe('The IFC model: local path or public http(s) URL.'),
-      ids: z.string().min(1).describe('The IDS: local path, public URL, or the IDS XML text itself.'),
+      ids: z.string().min(1).max(MAX_IDS_TEXT).describe('The IDS: local path, public URL, or the IDS XML text itself.'),
       maxFailures: z.number().int().min(0).max(200).default(10).describe('Failures to list per specification.'),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -107,10 +125,10 @@ export function registerTools(server: McpServer): void {
       models,
       view: z.enum(['iso', 'top', 'front', 'back', 'left', 'right', 'bottom']).optional().describe('Camera view once the models load.'),
       map: z.boolean().optional().describe('Place the models on the 3D city map at their own georeference.'),
-      isolate: z.string().optional().describe('Show only this IFC class, e.g. IfcWall, IfcDoor, IfcSpace.'),
+      isolate: z.string().max(80).optional().describe('Show only this IFC class, e.g. IfcWall, IfcDoor, IfcSpace.'),
       ui: z.enum(['full', 'minimal', 'kiosk', 'client', 'article']).optional().describe('Interface preset: full (all panels), minimal, kiosk (no chrome), client (read-only for clients), article (for embedding in pages).'),
       validate: z.boolean().optional().describe('Run validation after loading (default true).'),
-      scans: z.array(z.string().url()).optional().describe('Public point-cloud URLs (LAS/LAZ/E57/PLY…) to load with the models.'),
+      scans: z.array(z.string().max(MAX_STR).url()).max(20).optional().describe('Public point-cloud URLs (LAS/LAZ/E57/PLY…) to load with the models.'),
       lang,
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -174,12 +192,12 @@ export function registerTools(server: McpServer): void {
     description:
       'Read entities from a FIWARE context broker (Orion, Orion-LD, Scorpio, Stellio) over NGSI-LD or NGSIv2 and return them as flat records (id, type, each attribute value with its unit, lat/lon, observedAt) — the same shape the viewer\'s twin panel binds to IFC elements. The request goes from this machine straight to the broker. Use it to see what live data a broker offers before linking it to a model.',
     inputSchema: {
-      broker: z.string().url().describe('Broker root, e.g. https://orion.example.com:1026'),
+      broker: z.string().max(MAX_STR).url().describe('Broker root, e.g. https://orion.example.com:1026'),
       api: z.enum(['ld', 'v2']).default('ld').describe('ld = NGSI-LD, v2 = NGSIv2.'),
-      type: z.string().default('').describe('Entity type, e.g. AirQualityObserved, ParkingSpot. NGSI-LD needs one.'),
-      tenant: z.string().default('').describe('NGSILD-Tenant / Fiware-Service, if the broker uses one.'),
-      servicePath: z.string().default('').describe('Fiware-ServicePath (NGSIv2 only).'),
-      context: z.string().default('').describe('JSON-LD @context URL (NGSI-LD), for short attribute names.'),
+      type: z.string().max(256).default('').describe('Entity type, e.g. AirQualityObserved, ParkingSpot. NGSI-LD needs one.'),
+      tenant: z.string().max(256).default('').describe('NGSILD-Tenant / Fiware-Service, if the broker uses one.'),
+      servicePath: z.string().max(512).default('').describe('Fiware-ServicePath (NGSIv2 only).'),
+      context: z.string().max(MAX_STR).default('').describe('JSON-LD @context URL (NGSI-LD), for short attribute names.'),
       limit: z.number().int().min(1).max(1000).default(20).describe('How many entities to return.'),
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
@@ -201,12 +219,157 @@ export function registerTools(server: McpServer): void {
     description:
       'Search the Port de Barcelona BIM object library (cranes, bollards, fenders, signs, buildings… IFC, CC BY 4.0) by words and category. Each hit has its IFC download URL and a link that opens it in the 3D viewer. Use it when the user needs port or maritime infrastructure objects for a model or twin.',
     inputSchema: {
-      query: z.string().default('').describe('Words to look for in the object name, e.g. "grua", "bolardo", "crane". Empty lists everything.'),
-      category: z.string().optional().describe('Only this category (the answer lists them).'),
+      query: z.string().max(256).default('').describe('Words to look for in the object name, e.g. "grua", "bolardo", "crane". Empty lists everything.'),
+      category: z.string().max(256).optional().describe('Only this category (the answer lists them).'),
       limit: z.number().int().min(1).max(100).default(20),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ query, category, limit }) => text({ ...portSearch(query, category, limit), license: 'CC BY 4.0 — Port de Barcelona' }))
+  // ── Model data (read locally with web-ifc) ──────────────────────────────────
+
+  server.registerTool('ifc_summary', {
+    title: 'Summarise an IFC model',
+    description:
+      'Read an IFC model and summarise it: schema, header (authoring application, author, date), project, site and building names, project units, georeference (IfcMapConversion or the site latitude/longitude), storeys with elevation and element count, the most common element classes and the file size. Runs locally; nothing is uploaded. Use it first when the user asks what a model contains, or before querying elements.',
+    inputSchema: {
+      source,
+      topClasses: z.number().int().min(1).max(200).default(25).describe('How many element classes to list, most common first.'),
+    },
+    outputSchema: z.looseObject({
+      schema: z.string().nullable(), project: z.string().nullable(), elements: z.number(), fileSizeBytes: z.number(),
+      storeys: z.array(z.object({ name: z.string(), elevation: z.number().nullable(), elements: z.number() })),
+    }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async ({ source: src, topClasses }) => {
+    try {
+      return structured(await heavy(async () => { const b = await readSource(src, 'ifc'); return withModel(b, (m) => ifcSummary(m, b, topClasses)) }))
+    } catch (e) { return fail(e) }
+  })
+
+  server.registerTool('query_elements', {
+    title: 'Query elements of an IFC model',
+    description:
+      'List elements of an IFC model with their GlobalId, class, name, type, storey, materials, property sets (type values merged in, the occurrence winning) and quantities. Filter by IFC class, GlobalIds, storey name or part of the name; page through with offset (the answer gives the total and the next offset). Runs locally. Use it to answer questions about specific elements: which doors are on level 2, what fire rating a wall has, what a GUID is.',
+    inputSchema: {
+      source,
+      ifcClass: z.string().max(80).optional().describe('Only this class, e.g. IfcWall, IfcDoor, IfcBeam (its StandardCase twin is included).'),
+      guids: z.array(z.string().max(64)).max(500).optional().describe('Only these GlobalIds.'),
+      storey: z.string().max(256).optional().describe('Only elements on the storey with this exact name (case-insensitive).'),
+      nameContains: z.string().max(256).optional().describe('Only elements whose Name contains this text (case-insensitive).'),
+      offset: z.number().int().min(0).max(10_000_000).default(0),
+      limit: z.number().int().min(1).max(500).default(50),
+      includeProperties: z.boolean().default(true).describe('Include property sets, quantities and materials (false: identity only, much shorter).'),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async ({ source: src, ...q }) => {
+    try {
+      return text(await heavy(async () => withModel(await readSource(src, 'ifc'), (m) => queryElements(m, q))))
+    } catch (e) { return fail(e) }
+  })
+
+  server.registerTool('steel_takeoff', {
+    title: 'Steel takeoff from an IFC model',
+    description:
+      'Steel quantity takeoff of an IFC model: beams, columns, members, plates and fasteners grouped by profile and class, with count, total length (m) and total weight (kg), plus totals. Length and weight come from Qto base quantities, then Tekla / Revit / Advance Steel properties, then volume x 7850 kg/m3, then the extruded profile geometry; the answer says how many weights came from each source. JSON or CSV. Runs locally. Use it when the user asks how much steel a model has, for a bill of materials or a tonnage per profile.',
+    inputSchema: {
+      source,
+      format: z.enum(['json', 'csv']).default('json'),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async ({ source: src, format }) => {
+    try {
+      const r = await heavy(async () => { const b = await readSource(src, 'ifc'); return withModel(b, (m) => steelTakeoff(m, b)) })
+      if (format === 'csv') return text(steelRowsCsv(r.rawRows))
+      const { rawRows: _raw, ...out } = r
+      return text(out)
+    } catch (e) { return fail(e) }
+  })
+
+  server.registerTool('compare_ifc', {
+    title: 'Compare two versions of an IFC model',
+    description:
+      'Compare two versions of an IFC model by GlobalId: elements added, removed and changed (attributes, properties, type, storey and, with geometry on, shape and placement), counts per class, the churn percentage, and per-class quantity deltas (element count and mesh volume). Runs locally. Use it when the user wants to know what changed between two deliveries or revisions.',
+    inputSchema: {
+      base: source.describe('The earlier version: local path or public http(s) URL.'),
+      head: source.describe('The later version: local path or public http(s) URL.'),
+      limit: z.number().int().min(0).max(1000).default(100).describe('How many changed elements to list (the counts cover all).'),
+      geometry: z.boolean().default(true).describe('Also compare shapes and placement and measure volumes (slower on large models).'),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async ({ base, head, limit, geometry }) => {
+    try {
+      const snap = async (src: string, id: string) => {
+        const b = await readSource(src, 'ifc')
+        return withModel(b, (m) => buildSnapshot(m.api, m.modelId, { id, fileName: src.split(/[\\/]/).pop() || id, sourceBytes: b.byteLength, geometry }))
+      }
+      const [a, b] = await heavy(async () => [await snap(base, 'base'), await snap(head, 'head')])
+      const d = diffSnapshotSets([a], [b], { base: 'base', head: 'head' })
+      const q = quantityDeltas([a], [b])
+      return text({
+        counts: d.counts,
+        churnPercent: churnPercent(d.counts),
+        geometryCompared: d.geometryCompared,
+        byCategory: d.byCategory,
+        byClass: Object.fromEntries(Object.entries(d.byClass).filter(([, c]) => c.added + c.removed + c.modified > 0)),
+        quantityDeltas: changedQuantities(q).map((r) => ({ ...r, volumeBefore: Math.round(r.volumeBefore * 1000) / 1000, volumeAfter: Math.round(r.volumeAfter * 1000) / 1000 })),
+        duplicateGuids: d.duplicateGuids,
+        elements: d.elements.slice(0, limit).map((e) => ({
+          status: e.status, globalId: e.globalId, ifcClass: e.ifcClass, name: e.name, storey: e.storey,
+          changes: e.changes.slice(0, 20).map((c) => ({ category: c.category, key: c.key, before: c.before, after: c.after })),
+        })),
+        moreElements: Math.max(0, d.elements.length - limit),
+      })
+    } catch (e) { return fail(e) }
+  })
+
+  server.registerTool('export_issues', {
+    title: 'Export validation issues as CSV or BCF',
+    description:
+      'Validate an IFC model and export every issue: CSV (returned as text, one row per issue with rule, severity, element and GlobalId) or BCF 2.1 (a .bcfzip with one topic per issue, written to outputPath on this machine, which must end in .bcf or .bcfzip, sit in an existing folder and not exist yet). BCF opens in Revit, Navisworks, Solibri, BIMcollab and the IFC Viewer Online BCF panel. Use it when the user wants the issue list in a spreadsheet or in their coordination tool.',
+    inputSchema: {
+      source,
+      format: z.enum(['csv', 'bcf']).default('csv'),
+      outputPath: z.string().max(MAX_STR).optional().describe('BCF only: where to write the .bcfzip (new file; never overwritten).'),
+      rules: z.array(z.string().max(80)).max(200).optional().describe('Run only these rule ids (see list_validation_rules).'),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  }, async ({ source: src, format, outputPath, rules }) => {
+    try {
+      const target = format === 'bcf' && outputPath ? await resolveWritePath(outputPath) : null
+      if (format === 'bcf' && !target) {
+        return text({ written: false, message: `A BCF file is binary and is not returned in the chat. Call again with outputPath set to a new ${WRITE_EXTENSIONS.join(' or ')} file in an existing folder, or use format "csv".` })
+      }
+      const { result, healthScore } = await heavy(async () => validateIfc(await readSource(src, 'ifc'), rulesConfig(rules)))
+      if (format === 'csv') return text(issuesCsv(result.issues))
+      const zip = exportBcfZip(issuesToBcfTopics(result.issues), '2.1')
+      await writeFile(target!, zip, { flag: 'wx' })
+      return text({ written: true, path: target, topics: result.issues.length, bytes: zip.byteLength, healthScore, bcfVersion: '2.1' })
+    } catch (e) { return fail(e) }
+  })
+
+  server.registerTool('server_info', {
+    title: 'Show this server\'s version and limits',
+    description:
+      'Report this MCP server\'s version, its limits (largest file, download timeout, concurrent heavy jobs, answer size) and the settings in effect (whether reading is confined to IFC_VIEWER_MCP_ROOTS and how many folders, whether private network URLs are allowed). Use it when a tool refuses a file or URL, to explain why, or to check what the server can do.',
+    inputSchema: {},
+    outputSchema: {
+      name: z.string(), version: z.string(),
+      limits: z.object({ maxFileBytes: z.number(), maxJsonBytes: z.number(), fetchTimeoutMs: z.number(), heavyJobsAtOnce: z.number(), maxResponseChars: z.number(), maxQueryLimit: z.number() }),
+      settings: z.object({ rootsConfined: z.boolean(), rootsCount: z.number(), privateNetworkAllowed: z.boolean() }),
+      writableExtensions: z.array(z.string()),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async () => {
+    const roots = allowedRoots()
+    return structured({
+      name: 'ifc-viewer-mcp',
+      version: typeof __VERSION__ !== 'undefined' ? __VERSION__ : 'dev',
+      limits: { maxFileBytes: MAX_BYTES, maxJsonBytes: MAX_JSON_BYTES, fetchTimeoutMs: FETCH_TIMEOUT_MS, heavyJobsAtOnce: HEAVY_JOBS, maxResponseChars: MAX_RESPONSE_CHARS, maxQueryLimit: 500 },
+      settings: { rootsConfined: roots.length > 0, rootsCount: roots.length, privateNetworkAllowed: process.env.IFC_VIEWER_MCP_ALLOW_PRIVATE === '1' },
+      writableExtensions: [...WRITE_EXTENSIONS],
+    })
+  })
+
 }
 
 /** What a DXF holds, in a form an assistant can talk about. */

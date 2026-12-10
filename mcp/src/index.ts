@@ -11,7 +11,7 @@ declare const __VERSION__: string
 
 const server = new McpServer(
   { name: 'ifc-viewer-mcp', title: 'IFC Viewer Online', version: __VERSION__ },
-  { instructions: 'Tools for IFC/BIM models. validate_ifc, check_ids and read_dxf read files on this machine (local path or URL). open_in_3d_viewer, open_drawings, open_3d_sketch and list_digital_twins return links to the free browser viewer at www.ifcvieweronline.eu: give the link to the user. The viewer can only open files at a public URL.' },
+  { instructions: 'Tools for IFC/BIM models. validate_ifc, check_ids, ifc_summary, query_elements, steel_takeoff, compare_ifc, export_issues and read_dxf read files on this machine (local path or URL). open_in_3d_viewer, open_drawings, open_3d_sketch and list_digital_twins return links to the free browser viewer at www.ifcvieweronline.eu: give the link to the user. The viewer can only open files at a public URL.' },
 )
 registerTools(server)
 await server.connect(new StdioServerTransport())

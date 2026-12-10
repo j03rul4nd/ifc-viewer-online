@@ -17,7 +17,7 @@ const q = [
   { code: "zh", label: "中文" },
   { code: "ja", label: "日本語" },
   { code: "th", label: "ไทย" }
-], _ = "1.20.0", C = 12e4, S = 3e4, g = q.map((a) => a.code);
+], _ = "1.21.0", C = 12e4, S = 3e4, g = q.map((a) => a.code);
 function b(a) {
   const { source: t, type: e, requestId: r, ...s } = a;
   return s;
@@ -117,7 +117,7 @@ const f = class f {
     u(this, "listeners", /* @__PURE__ */ new Map());
     u(this, "disposed", !1);
     u(this, "onMessage", (t) => {
-      if (t.source !== this.iframe.contentWindow) return;
+      if (t.source !== this.iframe.contentWindow || !this.appOrigin || t.origin !== this.appOrigin) return;
       const e = t.data;
       if (!(!e || e.source !== "ifc-validator" || typeof e.type != "string"))
         switch (e.type) {
@@ -1223,12 +1223,14 @@ const f = class f {
   buildSrc() {
     const t = new URL(this.baseUrl, typeof window < "u" ? window.location.href : void 0);
     t.search = "", t.hash = "", t.searchParams.set("embed", "1");
-    const e = this.opts.ui ?? "minimal";
-    if (e !== "minimal" && t.searchParams.set("ui", e), this.opts.validate === !1 && t.searchParams.set("validate", "0"), this.opts.panel && t.searchParams.set("panel", "1"), this.opts.toolbar !== void 0 && t.searchParams.set("toolbar", this.opts.toolbar ? "1" : "0"), this.opts.tools && t.searchParams.set("tools", this.opts.tools.join(",")), this.opts.autoFrame === !1 && t.searchParams.set("autoframe", "0"), this.opts.panels && t.searchParams.set("panels", this.opts.panels.join(",")), this.opts.lang && t.searchParams.set("lang", this.opts.lang), this.opts.accent && t.searchParams.set("accent", this.opts.accent.replace(/^#/, "")), this.opts.background === "auto")
+    const e = typeof window < "u" ? window.location?.origin : void 0;
+    e && e !== "null" && t.searchParams.set("origin", e);
+    const r = this.opts.ui ?? "minimal";
+    if (r !== "minimal" && t.searchParams.set("ui", r), this.opts.validate === !1 && t.searchParams.set("validate", "0"), this.opts.panel && t.searchParams.set("panel", "1"), this.opts.toolbar !== void 0 && t.searchParams.set("toolbar", this.opts.toolbar ? "1" : "0"), this.opts.tools && t.searchParams.set("tools", this.opts.tools.join(",")), this.opts.autoFrame === !1 && t.searchParams.set("autoframe", "0"), this.opts.panels && t.searchParams.set("panels", this.opts.panels.join(",")), this.opts.lang && t.searchParams.set("lang", this.opts.lang), this.opts.accent && t.searchParams.set("accent", this.opts.accent.replace(/^#/, "")), this.opts.background === "auto")
       t.searchParams.set("bg", this.mountEl && m(this.mountEl) ? "paper" : "studio");
     else if (this.opts.background) {
-      const r = this.opts.background, s = typeof r == "string" ? r : "preset" in r ? r.preset : r.bottom ? `${r.top},${r.bottom}` : r.top;
-      t.searchParams.set("bg", s.replace(/#/g, ""));
+      const s = this.opts.background, i = typeof s == "string" ? s : "preset" in s ? s.preset : s.bottom ? `${s.top},${s.bottom}` : s.top;
+      t.searchParams.set("bg", i.replace(/#/g, ""));
     }
     return this.opts.map && t.searchParams.set("map", this.opts.map === !0 || this.opts.map.length === 0 ? "1" : this.opts.map.join(",")), this.opts.solar && t.searchParams.set("solar", this.opts.solar), this.opts.moon && t.searchParams.set("moon", "1"), this.opts.scans?.length && t.searchParams.set("scan", this.opts.scans.join(",")), this.opts.layers && t.searchParams.set("layers", this.opts.layers), this.opts.scene && t.searchParams.set("scene", this.opts.scene), this.opts.view && t.searchParams.set("view", this.opts.view), this.opts.fill !== void 0 && t.searchParams.set("fill", String(this.opts.fill)), this.opts.wheel && t.searchParams.set("wheel", this.opts.wheel), this.opts.turntable && t.searchParams.set("turntable", this.opts.turntable === !0 ? "1" : String(this.opts.turntable)), this.opts.grid === !1 && t.searchParams.set("grid", "0"), (this.opts.finish === "clay" || this.opts.finish === "daylight") && t.searchParams.set("finish", this.opts.finish), this.opts.rule && t.searchParams.set("rule", this.opts.rule), this.opts.flood && t.searchParams.set("flood", this.opts.flood), this.opts.analysis && t.searchParams.set("analysis", this.opts.analysis), this.opts.site && t.searchParams.set("site", `${this.opts.site.lat},${this.opts.site.lon}`), this.opts.explore !== void 0 && t.searchParams.set("explore", this.opts.explore ? "1" : "0"), this.opts.drawings && t.searchParams.set("drawings", this.opts.drawings === !0 ? "1" : this.opts.drawings), t.toString();
   }
@@ -1388,7 +1390,13 @@ const f = class f {
   }
   post(t, e = []) {
     const r = this.iframe.contentWindow;
-    r && r.postMessage(t, this.appOrigin || "*", e);
+    if (r) {
+      if (!this.appOrigin) {
+        console.error("IfcViewer: cannot resolve the viewer origin from baseUrl; command not sent");
+        return;
+      }
+      r.postMessage(t, this.appOrigin, e);
+    }
   }
   emit(t, e) {
     this.listeners.get(t)?.forEach((r) => {

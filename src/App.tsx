@@ -310,7 +310,9 @@ import {
   resolveEmbedChrome,
   emitEmbedEvent,
   isEmbedded,
-  rememberHostOrigin,
+  acceptEmbedCommand,
+  pinHostOriginEarly,
+  isLoadableUrl,
 } from './lib/url-params'
 import { fetchIfcFromUrl } from './lib/fetch-ifc-url'
 import { resolveInvite, shouldShowInviteRibbon, shouldShowInviteView, inviteFeedbackTrigger } from './lib/invite-registry'
@@ -3367,13 +3369,14 @@ export default function App() {
   // Only active when running inside an iframe. Commands use the `ifcviewer:` ns.
   useEffect(() => {
     if (!isEmbedded()) return
+    pinHostOriginEarly()
     const onMessage = (e: MessageEvent): void => {
       const data = e.data as { type?: unknown } | null
       if (!data || typeof data.type !== 'string' || !data.type.startsWith('ifcviewer:')) return
+      // Only the embedding page itself may drive the viewer, and once its
+      // origin is pinned (first command), only that origin. Replies go there.
+      if (!acceptEmbedCommand(e)) return
       const msg = data as { type: string; [k: string]: unknown }
-      // Address replies to whoever asked, rather than broadcasting them to every
-      // script on the embedding page. See emitEmbedEvent.
-      rememberHostOrigin(e.origin)
       const requestId = typeof msg.requestId === 'string' ? msg.requestId : undefined
       // Reply to a query command with a `result` envelope the SDK correlates by id.
       const respond = async (fn: () => unknown): Promise<void> => {
@@ -3394,9 +3397,11 @@ export default function App() {
             : typeof msg.url === 'string' ? [msg.url] : []
           const names = Array.isArray(msg.name) ? msg.name as string[]
             : typeof msg.name === 'string' ? [msg.name] : []
-          const valid = urls.filter((u): u is string => typeof u === 'string')
+          const strs = urls.filter((u): u is string => typeof u === 'string')
+          const valid = strs.filter(isLoadableUrl)
+          if (valid.length < strs.length) emitEmbedEvent('model-error', { message: 'Rejected URL: only http(s) or same-origin paths are loadable', requestId })
           if (valid.length) void loadModelsFromUrls(valid, names, requestId)
-          else if (requestId) emitEmbedEvent('model-error', { message: 'No valid URL provided', requestId })
+          else if (requestId && !strs.length) emitEmbedEvent('model-error', { message: 'No valid URL provided', requestId })
           break
         }
         case 'ifcviewer:load-bytes': {
@@ -3774,6 +3779,7 @@ export default function App() {
             if (msg.bytes instanceof ArrayBuffer) {
               source = { type: 'bytes', bytes: msg.bytes, fileName: name ?? 'scan.las' }
             } else if (typeof msg.url === 'string') {
+              if (!isLoadableUrl(msg.url)) throw new Error('Only http(s) or relative URLs can be loaded')
               // The URL itself is the scan's identity across sessions (saved
               // offset, proj4, node cache) — the job keeps it as its source.
               // A name carrying a query is the URL's raw last segment (older
@@ -3930,7 +3936,7 @@ export default function App() {
                 }
               }
             }
-            const urls = Array.isArray(msg.urls) ? (msg.urls as unknown[]).filter((u): u is string => typeof u === 'string') : []
+            const urls = Array.isArray(msg.urls) ? (msg.urls as unknown[]).filter((u): u is string => typeof u === 'string' && isLoadableUrl(u)) : []
             if (files.length === 0 && urls.length === 0) throw new Error('Provide files (name + bytes) or urls')
             if (!canLoadKind('mesh')) throw new Error('Mesh import is not enabled in this build')
 
@@ -4705,6 +4711,8 @@ export default function App() {
             const urls = (v: unknown): string[] => (Array.isArray(v) ? v : [v]).filter((u): u is string => typeof u === 'string' && !!u)
             const base = urls(msg.base), head = urls(msg.head)
             if (!base.length || !head.length) throw new Error('compare needs base and head URLs')
+            const bad = [...base, ...head].find((u) => !isLoadableUrl(u))
+            if (bad) throw new Error(`Rejected URL: ${bad}`)
             const [{ snapshotMany }, { diffSnapshotSets }, { useCompareStore }] = await Promise.all([
               import('./lib/compare/snapshot-runner'),
               import('./lib/compare/model-diff'),

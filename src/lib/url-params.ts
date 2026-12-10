@@ -880,54 +880,114 @@ export function isEmbedded(): boolean {
 }
 
 /**
- * The origin that last sent us a command, learned from the incoming message.
- *
- * Replies are addressed to it rather than broadcast. See emitEmbedEvent.
+ * The embedding page's origin, pinned on the first command it sends (or from
+ * the `?origin=` param the SDK adds). Once pinned it never changes: a later
+ * message from another origin cannot redirect replies to itself.
  */
 let hostOrigin: string | null = null
 
+/** Events that carry no model data and may go out before the host is known. */
+const DATA_FREE_EVENTS: ReadonlySet<string> = new Set(['ready'])
+
+/** Events held until the host origin is pinned (bounded, oldest dropped). */
+const MAX_PENDING = 50
+let pending: Array<{ type: EmbedEventType; payload?: Record<string, unknown>; transfer: Transferable[] }> = []
+
+function isPinnableOrigin(origin: string | undefined | null): origin is string {
+  if (!origin || origin === 'null') return false
+  try { return new URL(origin).origin === origin } catch { return false }
+}
+
 /**
- * Remember where commands are coming from, so answers can be addressed there.
+ * Pin the host origin. Returns true when `origin` is (now) the pinned one.
  *
- * `"null"` is what a sandboxed or file:// parent reports, and postMessage
- * rejects it as a target — those hosts keep the broadcast behaviour, because a
- * reply nobody can receive is worse than a reply more windows can see.
+ * `"null"` (sandboxed / file:// parent) cannot be a postMessage target, so it
+ * is never pinned; such hosts only ever receive data-free events.
  */
-export function rememberHostOrigin(origin: string | undefined): void {
-  if (origin && origin !== 'null') hostOrigin = origin
+export function rememberHostOrigin(origin: string | undefined): boolean {
+  if (hostOrigin) return origin === hostOrigin
+  if (!isPinnableOrigin(origin)) return false
+  hostOrigin = origin
+  flushPending()
+  return true
+}
+
+/** The pinned host origin, or null before the first accepted command. */
+export function getHostOrigin(): string | null { return hostOrigin }
+
+/**
+ * Pin the host origin before any command arrives, so lifecycle events
+ * (model-loaded, validation-completed…) reach hosts that never send one, such
+ * as the WordPress plugin. Sources, most trustworthy first:
+ *   1. location.ancestorOrigins[0] — set by the browser (Chromium, Safari)
+ *   2. a same-origin parent (blog demos) — readable directly
+ *   3. `?origin=` — passed by the SDK (its own window.location.origin)
+ *   4. document.referrer's origin — what the parent page sent on frame load
+ * Anything pinned here only decides where replies go; commands still require
+ * `event.source === window.parent` and must come from the same origin.
+ */
+export function pinHostOriginEarly(win: Window | undefined = typeof window !== 'undefined' ? window : undefined): void {
+  if (!win || hostOrigin || win.parent === win) return
+  const tries: Array<() => string | null | undefined> = [
+    () => win.location.ancestorOrigins?.[0],
+    () => win.parent.location.origin,
+    () => new URLSearchParams(win.location.search).get('origin'),
+    () => (win.document?.referrer ? new URL(win.document.referrer).origin : null),
+  ]
+  for (const t of tries) {
+    let o: string | null | undefined
+    try { o = t() } catch { o = null }
+    if (o && rememberHostOrigin(o)) return
+  }
+}
+
+/**
+ * Gate for inbound embed commands. Only the direct parent window may drive the
+ * viewer (origins cannot be allowlisted — anyone may embed), and once the host
+ * origin is pinned, only that origin.
+ */
+export function acceptEmbedCommand(e: Pick<MessageEvent, 'source' | 'origin'>): boolean {
+  if (typeof window === 'undefined' || window.parent === window) return false
+  if (e.source !== window.parent) return false
+  if (hostOrigin) return e.origin === hostOrigin
+  // Opaque parents (sandboxed/file://) may still command; replies stay data-free.
+  if (e.origin === 'null') return true
+  return rememberHostOrigin(e.origin)
 }
 
 /** Test seam. */
-export function __resetHostOrigin(): void { hostOrigin = null }
+export function __resetHostOrigin(): void { hostOrigin = null; pending = [] }
+
+function post(type: EmbedEventType, payload: Record<string, unknown> | undefined, target: string, transfer: Transferable[]): void {
+  try {
+    window.parent.postMessage({ source: 'ifc-validator', type, ...payload }, target, transfer)
+  } catch {
+    /* parent may reject the message; nothing we can do, ignore */
+  }
+}
+
+function flushPending(): void {
+  if (!hostOrigin || typeof window === 'undefined' || window.parent === window) { pending = []; return }
+  const list = pending; pending = []
+  for (const m of list) post(m.type, m.payload, hostOrigin, m.transfer)
+}
 
 /**
  * Post an event to the embedding parent window so a host (CDE, blog) can react
  * to viewer lifecycle.  No-op when not embedded.
  *
- * ── Why the target origin is not simply '*'
- * A previous version of this comment claimed payloads "never contain model
- * contents, only meta". That has not been true for a long time: `result`
- * envelopes carry whatever the SDK asked for — `getElement` returns an element's
- * attributes and property sets — and `pointcloud-picked` carries the survey
- * coordinates of a real site.
- *
- * With '*', every one of those is readable by ANY script running on the
- * embedding page, not just the host's own code. The host chose to embed the
- * viewer, so it is entitled to the data; a third-party analytics or ad script
- * sharing that page is not, and it only has to add a message listener.
- *
- * So replies go to the origin that asked. The fallback stays '*' for the case
- * where no command has arrived yet (lifecycle events fired before any host
- * interaction) or the parent has an opaque origin — there, a message nobody can
- * receive would be strictly worse.
+ * Payloads can carry model data (`result` envelopes with property sets,
+ * `pointcloud-picked` survey coordinates), so they are only ever addressed to
+ * the pinned host origin — never '*', which any script on the embedding page
+ * could read. Before the origin is pinned only data-free events (`ready`) are
+ * broadcast; everything else is queued and flushed once the host is known.
  */
 export function emitEmbedEvent(type: EmbedEventType, payload?: Record<string, unknown>, transfer: Transferable[] = []): void {
   if (typeof window === 'undefined' || window.parent === window) return
-  try {
-    window.parent.postMessage({ source: 'ifc-validator', type, ...payload }, hostOrigin ?? '*', transfer)
-  } catch {
-    /* parent may reject the message; nothing we can do, ignore */
-  }
+  if (hostOrigin) { post(type, payload, hostOrigin, transfer); return }
+  if (DATA_FREE_EVENTS.has(type)) { post(type, payload, '*', transfer); return }
+  pending.push({ type, payload, transfer })
+  if (pending.length > MAX_PENDING) pending.shift()
 }
 
 // ── Embed URL + snippet builders (used by the EmbedModal generator) ────────────

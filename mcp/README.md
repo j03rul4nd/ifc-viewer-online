@@ -37,10 +37,12 @@ claude mcp add ifc-viewer -- npx -y ifc-viewer-mcp
 ## Security
 
 - Local reads: only `.ifc`, `.ifczip`, `.ifcxml` (models), `.ids`, `.xml` (IDS) and `.dxf`, `.dwg` (drawings), checked again after symlinks are resolved. No network (UNC) or device paths. File contents are never echoed in errors.
-- `IFC_VIEWER_MCP_ROOTS`: confine local reads to these folders (separated by `;` on Windows, `:` elsewhere).
+- `IFC_VIEWER_MCP_ROOTS`: confine local reads and writes to these folders (separated by `;` on Windows, `:` elsewhere).
+- Writes: only `export_issues` writes, and only a new `.bcf`/`.bcfzip` file in an existing folder; an existing file is never overwritten.
+- Answers are capped at about 1 MB of text; longer ones are cut with a note.
 - Downloads and FIWARE brokers: public http(s) only. The host must resolve to public addresses; no redirects, 60 s timeout, body capped at 512 MB (32 MB for broker JSON).
 - `IFC_VIEWER_MCP_ALLOW_PRIVATE=1`: allow localhost and private-network URLs, e.g. a FIWARE broker on your LAN.
-- At most two validations or IDS checks run at once, to bound memory.
+- At most two heavy jobs (validation, IDS, summary, queries, takeoff, compare) run at once, to bound memory.
 - The server speaks stdio. Do not expose it over the network without authentication.
 
 ## Tools
@@ -50,6 +52,12 @@ claude mcp add ifc-viewer -- npx -y ifc-viewer-mcp
 | `validate_ifc` | Health Score (0–100), issue counts, costliest rules, issues with fix guides | Local |
 | `list_validation_rules` | Every rule with category, severity, standard | Local |
 | `check_ids` | IFC against an IDS 1.0 file: pass/fail per specification, failing elements | Local |
+| `ifc_summary` | Schema, header (application, author, date), project/site/building, units, georeference, storeys with element counts, top classes | Local |
+| `query_elements` | Elements by class, GlobalId, storey or name: GUID, type, storey, materials, property sets, quantities; paged (max 500) | Local |
+| `steel_takeoff` | Steel by profile and class: count, length (m), weight (kg) and totals; JSON or CSV | Local |
+| `compare_ifc` | Two versions by GlobalId: added/removed/changed elements, churn %, per-class quantity deltas | Local |
+| `export_issues` | Validation issues as CSV (text) or BCF 2.1 written to a new `.bcf`/`.bcfzip` file (never overwrites) | Local (writes) |
+| `server_info` | Version, limits and settings in effect (no paths or secrets) | Local |
 | `open_in_3d_viewer` | Link + `<iframe>` to view public IFC files in 3D (federated, on the map, isolated class, point clouds) | Browser |
 | `open_drawings` | Model with a floor plan cut beside it; drop DXF/PDF, calibrate, compare, export | Browser |
 | `read_dxf` | Layers, entity counts, extents, units and texts of a DXF | Local |

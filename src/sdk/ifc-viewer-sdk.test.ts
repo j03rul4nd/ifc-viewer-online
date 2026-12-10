@@ -19,7 +19,7 @@ function spyPost(v: IfcViewer) {
 function emitFromIframe(v: IfcViewer, data: Record<string, unknown>): void {
   window.dispatchEvent(new MessageEvent('message', {
     data: { source: 'ifc-validator', ...data },
-    source: v.iframe.contentWindow as Window,
+    origin: 'https://app.test', source: v.iframe.contentWindow as Window,
   }))
 }
 
@@ -86,6 +86,35 @@ describe('IfcViewer SDK', () => {
     v.fit()
     await tick()
     expect(post).toHaveBeenCalledWith(expect.objectContaining({ type: 'ifcviewer:fit' }), 'https://app.test', [])
+    v.dispose()
+  })
+
+  it('never posts to "*": with no resolvable app origin it refuses to send', async () => {
+    const v = new IfcViewer('#mount', { baseUrl: BASE })
+    const post = spyPost(v)
+    ;(v as unknown as { appOrigin: string }).appOrigin = ''
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    emitFromIframe(v, { type: 'ready' })
+    v.fit()
+    await tick()
+    expect(post.mock.calls.some((c) => (c[1] as unknown) === '*')).toBe(false)
+    expect(post).not.toHaveBeenCalled()
+    err.mockRestore()
+    v.dispose()
+  })
+
+  it('ignores events from the frame window when the origin is not the app origin', () => {
+    const v = new IfcViewer('#mount', { baseUrl: BASE })
+    window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', type: 'ready' }, origin: 'https://evil.test', source: v.iframe.contentWindow as Window }))
+    expect(v.isReady).toBe(false)
+    emitFromIframe(v, { type: 'ready' })
+    expect(v.isReady).toBe(true)
+    v.dispose()
+  })
+
+  it('tells the viewer its host origin via ?origin=', () => {
+    const v = new IfcViewer('#mount', { baseUrl: BASE })
+    expect(new URL(v.iframe.src).searchParams.get('origin')).toBe(window.location.origin)
     v.dispose()
   })
 
@@ -345,7 +374,7 @@ describe('IfcViewer SDK', () => {
     const p = IfcViewer.create('#mount', { baseUrl: BASE })
     await tick()
     const iframe = document.querySelector<HTMLIFrameElement>('#mount iframe')!
-    window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', type: 'ready' }, source: iframe.contentWindow as Window }))
+    window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', type: 'ready' }, origin: 'https://app.test', source: iframe.contentWindow as Window }))
     const v = await p
     expect(v.isReady).toBe(true)
     v.dispose()
@@ -378,7 +407,7 @@ describe('IfcViewer SDK', () => {
       const onReady = vi.fn()
       el.addEventListener('ifcviewer:ready', onReady)
       const iframe = el.querySelector('iframe') as HTMLIFrameElement
-      window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', type: 'ready', languages: ['en'] }, source: iframe.contentWindow as Window }))
+      window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', type: 'ready', languages: ['en'] }, origin: 'https://app.test', source: iframe.contentWindow as Window }))
       expect(onReady).toHaveBeenCalled()
       el.remove()
     })
