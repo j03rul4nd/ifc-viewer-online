@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import {
   Folder, Building2, Layers, Ruler, FileText, Sheet, Camera, Archive, Star, Wrench, Pin, Flag, Upload, FolderPlus,
-  List as ListIcon, LayoutGrid, ChevronRight, UserCheck, Trash2, Download, Box, Image, FileArchive, File as FileIcon,
+  List as ListIcon, LayoutGrid, ChevronRight, UserCheck, Trash2, Download,
   Check, X, Pencil, FolderInput, FolderUp, type LucideIcon,
 } from 'lucide-react'
 import type { SectionProps } from '../registry'
@@ -24,12 +24,12 @@ import {
 import { unzipEntries, isZip, zipFolderName } from '../../../lib/workspace/cde/unzip'
 import { localCdeStore, type CdeStore } from '../../../lib/workspace/cde/store'
 import { sampleCdeState } from '../../../lib/workspace/cde/sample'
+import { FileCover, QuickLook, FullViewer, TYPE_ICON } from './FilePreview'
 
 const ICONS: Record<FolderIcon, LucideIcon> = {
   folder: Folder, building: Building2, layers: Layers, ruler: Ruler, 'file-text': FileText, sheet: Sheet,
   camera: Camera, archive: Archive, star: Star, wrench: Wrench,
 }
-const TYPE_ICON: Record<FileType, LucideIcon> = { ifc: Box, sheet: Sheet, pdf: FileText, drawing: Ruler, image: Image, doc: FileText, archive: FileArchive, other: FileIcon }
 const STATUS_TONE: Record<CdeStatus, string> = { wip: 'var(--warn)', shared: 'var(--info)', published: 'var(--ok)', archived: 'var(--text-dim)' }
 const TYPES: FileType[] = ['ifc', 'sheet', 'pdf', 'drawing', 'image', 'doc', 'archive', 'other']
 
@@ -112,6 +112,8 @@ export function FilesView({ store }: { store: CdeStore }) {
   const [dlg, setDlg] = useState<Dlg | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [over, setOver] = useState(false)
+  const [look, setLook] = useState<string | null>(null)
+  const [viewing, setViewing] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const dirInput = useRef<HTMLInputElement>(null)
 
@@ -140,7 +142,7 @@ export function FilesView({ store }: { store: CdeStore }) {
   const toggle = (id: string) => setSel((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const open = (n: CdeNode) => {
     if (n.kind === 'folder') { setFolder(n.id); setMine(false); setSearch(''); clearSel() }
-    else void download(n)
+    else setLook(n.id)
   }
   const download = async (f: CdeFile) => {
     const blob = await store.getBlob(f.id)
@@ -176,6 +178,13 @@ export function FilesView({ store }: { store: CdeStore }) {
       commit(next)
       setBusy(tx('Some files could not be read. A damaged or password-protected ZIP cannot be unpacked.'))
     }
+  }
+
+  const unzipHere = async (f: CdeFile) => {
+    const blob = await store.getBlob(f.id)
+    if (!blob) return
+    setLook(null)
+    await ingest([{ file: new File([blob], f.name), path: f.name }], f.parent)
   }
 
   const onDrop = async (e: DragEvent, target: string | null) => {
@@ -301,15 +310,20 @@ export function FilesView({ store }: { store: CdeStore }) {
               action={!mine && !filtersOn ? <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary> : undefined}
             />
           ) : view === 'list' ? (
-            <ListView rows={rows} s={s} sel={sel} toggle={toggle} setSel={setSel} open={open} onDrop={onDrop} dragStart={dragStart} mine={mine}
+            <ListView store={store} rows={rows} s={s} sel={sel} toggle={toggle} setSel={setSel} open={open} onDrop={onDrop} dragStart={dragStart} mine={mine}
               actions={{ setDlg, commit, download }} />
           ) : (
-            <GridView rows={rows} s={s} sel={sel} toggle={toggle} open={open} onDrop={onDrop} dragStart={dragStart} />
+            <GridView store={store} rows={rows} s={s} sel={sel} toggle={toggle} open={open} onDrop={onDrop} dragStart={dragStart} />
           )}
           {over && <div className="absolute inset-0 grid place-items-center pointer-events-none text-[14px] font-medium text-[var(--accent)]">{tx('Drop to add to {{folder}}', { folder: here })}</div>}
         </div>
       </Panel>
 
+      {look && s.nodes[look]?.kind === 'file' && (
+        <QuickLook store={store} f={s.nodes[look] as CdeFile} onClose={() => setLook(null)}
+          onOpen={() => { setViewing(look); setLook(null) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
+      )}
+      {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} />}
       {dlg && state && <Dialogs dlg={dlg} s={s} folder={folder} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
     </div>
   )
@@ -334,8 +348,8 @@ function Assignee({ f }: { f: CdeFile }) {
   )
 }
 
-function ListView({ rows, s, sel, toggle, setSel, open, onDrop, dragStart, mine, actions }: {
-  rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void; setSel: (s: Set<string>) => void
+function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart, mine, actions }: {
+  store: CdeStore; rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void; setSel: (s: Set<string>) => void
   open: (n: CdeNode) => void; onDrop: (e: DragEvent, t: string | null) => void; dragStart: (e: DragEvent, id: string) => void
   mine: boolean; actions: RowActions
 }) {
@@ -364,13 +378,13 @@ function ListView({ rows, s, sel, toggle, setSel, open, onDrop, dragStart, mine,
               className={`group border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'bg-[var(--surface-2)]' : ''}`}>
               <td className="pl-3"><input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} /></td>
               <td className="py-2 pr-2 min-w-0">
-                <button onDoubleClick={() => open(n)} onClick={() => (n.kind === 'folder' ? open(n) : toggle(n.id))} className="inline-flex items-center gap-2 text-left max-w-full">
-                  <NodeIcon node={n} />
+                <button onClick={() => open(n)} className="inline-flex items-center gap-2 text-left max-w-full">
+                  {n.kind === 'file' ? <FileCover store={store} f={n} size="sm" /> : <NodeIcon node={n} />}
                   <span className="truncate font-medium">{n.name}</span>
                   {n.pinned && <Pin size={12} className="text-[var(--accent)] shrink-0" aria-label={tx('Pinned')} />}
                   {n.kind === 'file' && n.important && <Flag size={12} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={tx('Important')} />}
                 </button>
-                <span className="block text-[11.5px] text-[var(--text-faint)] pl-6">
+                <span className={`block text-[11.5px] text-[var(--text-faint)] ${n.kind === 'file' ? 'pl-[48px]' : 'pl-6'}`}>
                   {stats ? tx('{{count}} files', { count: stats.files }) : where ?? null}
                   {n.kind === 'file' && n.assignment?.comment && <span className="block italic truncate max-w-[420px]">“{n.assignment.comment}”</span>}
                 </span>
@@ -412,25 +426,25 @@ function IconBtn({ label, onClick, children, active }: { label: string; onClick:
   )
 }
 
-function GridView({ rows, s, sel, toggle, open, onDrop, dragStart }: {
-  rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void
+function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
+  store: CdeStore; rows: CdeNode[]; s: CdeState; sel: Set<string>; toggle: (id: string) => void
   open: (n: CdeNode) => void; onDrop: (e: DragEvent, t: string | null) => void; dragStart: (e: DragEvent, id: string) => void
 }) {
   const tx = useTx()
   return (
-    <div className="grid gap-3 p-3 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
+    <div className="grid gap-3 p-3 grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
       {rows.map((n) => (
         <div key={n.id} draggable onDragStart={(e) => dragStart(e, n.id)}
           onDragOver={n.kind === 'folder' ? (e) => e.preventDefault() : undefined}
           onDrop={n.kind === 'folder' ? (e) => void onDrop(e, n.id) : undefined}
           className={`relative rounded-[10px] border p-3 flex flex-col items-center gap-2 text-center hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
-          <input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} className="absolute left-2 top-2" />
-          <span className="absolute right-2 top-2 flex gap-1">
+          <input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} className="absolute left-2 top-2 z-[1]" />
+          <span className="absolute right-2 top-2 z-[1] flex gap-1">
             {n.pinned && <Pin size={12} className="text-[var(--accent)]" aria-label={tx('Pinned')} />}
             {n.kind === 'file' && n.important && <Flag size={12} style={{ color: 'var(--danger)' }} aria-label={tx('Important')} />}
           </span>
-          <button onClick={() => (n.kind === 'folder' ? open(n) : toggle(n.id))} onDoubleClick={() => open(n)} className="flex flex-col items-center gap-2 w-full">
-            <NodeIcon node={n} size={36} />
+          <button onClick={() => open(n)} className="flex flex-col items-center gap-2 w-full">
+            {n.kind === 'file' ? <FileCover store={store} f={n} size="lg" /> : <div className="h-[110px] grid place-items-center"><NodeIcon node={n} size={44} /></div>}
             <span className="text-[12.5px] font-medium break-all line-clamp-2">{n.name}</span>
           </button>
           {n.kind === 'file'
