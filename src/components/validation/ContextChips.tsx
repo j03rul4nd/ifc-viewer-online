@@ -20,9 +20,12 @@ const TOOL_LABEL: Record<string, string> = {
   openroads: 'OpenRoads', 'advance-steel': 'Advance Steel',
 }
 
-/** Key the override is stored under: the project key, else the file name. */
-export function contextKey(projectKey: string | null, s: ContextSummaryV1 | undefined): string {
-  return projectKey ?? s?.header.fileName ?? 'default'
+/**
+ * Key the override is stored under: the scoped model's own file name, else its
+ * model id. Never the project key: that is shared by every model of a federation.
+ */
+export function contextKey(s: ContextSummaryV1 | undefined, modelId: string | null = null): string {
+  return s?.header.fileName || (modelId ? `model:${modelId}` : 'default')
 }
 
 /**
@@ -31,15 +34,20 @@ export function contextKey(projectKey: string | null, s: ContextSummaryV1 | unde
  * result's summary (largest model) when that model has no cached summary.
  */
 export function useScopedSummary(scopedModelId: string | null = null): ContextSummaryV1 | undefined {
+  return useScopedModel(scopedModelId).summary
+}
+
+function useScopedModel(scopedModelId: string | null): { id: string | null; summary: ContextSummaryV1 | undefined } {
   const result = useValidationStore((s) => s.result)
   const cached = useValidationStore((s) => s.cachedResultsByModel)
   const active = useSceneStore((s) => s.activeModelId ?? s.models[0]?.id ?? null)
   const id = useMemo(() => resolveAdviceModelId(scopedModelId, result?.issues ?? [], active), [scopedModelId, result, active])
-  return (id ? cached[id]?.contextSummary : undefined) ?? result?.contextSummary
+  return { id, summary: (id ? cached[id]?.contextSummary : undefined) ?? result?.contextSummary }
 }
 
 export function useModelContext(scopedModelId: string | null = null): { ctx: ModelContext | null; detected: ModelContext | null; storeKey: string; override?: ContextOverride } {
-  const summary = useScopedSummary(scopedModelId)
+  const { id: modelId, summary } = useScopedModel(scopedModelId)
+  const singleModel = useSceneStore((s) => s.models.length <= 1)
   const projectKey = useProjectMemoryStore((s) => s.projectKey)
   const overrides = useProjectMemoryStore((s) => s.contextOverrides)
   const [detected, setDetected] = useState<ModelContext | null>(null)
@@ -61,8 +69,9 @@ export function useModelContext(scopedModelId: string | null = null): { ctx: Mod
     return () => { alive = false }
   }, [summary])
 
-  const storeKey = contextKey(projectKey, summary)
-  const override = overrides[storeKey]
+  const storeKey = contextKey(summary, modelId)
+  // Legacy overrides were stored under the project key; read them only with one model loaded.
+  const override = overrides[storeKey] ?? (singleModel && projectKey ? overrides[projectKey] : undefined)
   const ctx = useMemo(() => (detected ? applyContextOverride(detected, override) : null), [detected, override])
   return { ctx, detected, storeKey, override }
 }
@@ -91,7 +100,7 @@ function Chips({ ctx, detected, storeKey, override, mobile }: ReturnType<typeof 
   const h = mobile ? 'h-8 text-[12px]' : 'h-6 text-[11px]'
   const chip = (dashed: boolean, user: boolean) =>
     `${h} px-2 rounded-full border bg-[var(--surface-2)] text-[var(--text)] outline-none shrink-0 ${dashed ? 'border-dashed' : ''} ${user ? 'border-[var(--accent)]' : 'border-[var(--border)]'}`
-  const set = (patch: ContextOverride) => setOverride(storeKey, patch)
+  const set = (patch: ContextOverride) => setOverride(storeKey, { ...override, ...patch })
 
   const evidence: string[] = [
     ...(top ? [`${typeName(top.id)}: ${top.evidence.join(', ')}`] : []),
@@ -155,7 +164,11 @@ function Chips({ ctx, detected, storeKey, override, mobile }: ReturnType<typeof 
             <ul className="m-0 pl-4">{evidence.map((e) => <li key={e} className="break-words">{e}</li>)}</ul>
           ) : <div>{t('ui.none')}</div>}
           {override && detected && (
-            <button type="button" className="mt-1 text-[var(--accent)] underline" onClick={() => setOverride(storeKey, null)}>{t('ui.reset')}</button>
+            <button type="button" className="mt-1 text-[var(--accent)] underline" onClick={() => {
+              setOverride(storeKey, null)
+              const legacy = useProjectMemoryStore.getState().projectKey
+              if (legacy && legacy !== storeKey && useSceneStore.getState().models.length <= 1) setOverride(legacy, null)
+            }}>{t('ui.reset')}</button>
           )}
         </div>
       )}

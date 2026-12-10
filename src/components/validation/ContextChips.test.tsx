@@ -87,6 +87,13 @@ describe('ContextChips (E-CONTEXT C-6)', () => {
     expect(useProjectMemoryStore.getState().contextOverrides['hall.ifc']).toBeUndefined()
   })
 
+  it('still reads a legacy project-key override with one model loaded', async () => {
+    useValidationStore.setState({ result: result(summary) })
+    useProjectMemoryStore.setState({ projectKey: 'proj', contextOverrides: { proj: { country: 'UK' } } })
+    await render()
+    expect(sel('context-country').value).toBe('UK')
+  })
+
   describe('federation: chips follow the scoped / active model', () => {
     const revit: ContextSummaryV1 = {
       ...summary, schema: 'IFC2X3', header: { originatingSystem: 'Autodesk Revit 2011', fileName: 'big.ifc' },
@@ -113,6 +120,26 @@ describe('ContextChips (E-CONTEXT C-6)', () => {
       useSceneStore.setState({ activeModelId: 'b' })
       await render(null)
       expect(document.body.textContent).toContain('Archicad')
+    })
+
+    it('an override for one model does not leak into the other and persists', async () => {
+      fed()
+      useProjectMemoryStore.setState({ projectKey: 'shared-project' })
+      useSceneStore.setState({ models: [{ id: 'a' }, { id: 'b' }] as never })
+      await render('a')
+      const before = sel('context-country').value
+      await act(async () => {
+        const s = sel('context-country')
+        s.value = 'UK'
+        s.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+      expect(sel('context-country').value).toBe('UK')
+      expect(JSON.parse(localStorage.getItem('ifc-context-overrides-v1')!)).toEqual({ 'big.ifc': { country: 'UK' } })
+      await render('b')
+      expect(sel('context-country').value).toBe(before)
+      await render('a')
+      expect(sel('context-country').value).toBe('UK')
+      useSceneStore.setState({ models: [] })
     })
 
     it('uses the merged summary when the scoped model has none', async () => {
