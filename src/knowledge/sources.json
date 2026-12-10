@@ -267,6 +267,36 @@
    "dateKind": "checked",
    "verified": true,
    "checkedAt": "2026-12-09"
+  },
+  "iso-19650-2-uk-na": {
+   "title": "BS EN ISO 19650-2:2018 UK National Annex (container naming, role codes)",
+   "url": "https://www.ukbimframework.org/standards-guidance/",
+   "publisher": "BSI / UK BIM Framework",
+   "verified": false,
+   "note": "not fetched; role code table from T-460 research",
+   "date": "2026-12-10",
+   "dateKind": "checked",
+   "checkedAt": "2026-12-10"
+  },
+  "bsi-ifc4-mvd": {
+   "title": "IFC4 Reference View / Design Transfer View definitions",
+   "url": "https://technical.buildingsmart.org/standards/ifc/mvd/",
+   "publisher": "buildingSMART International",
+   "verified": false,
+   "note": "not fetched",
+   "date": "2026-12-10",
+   "dateKind": "checked",
+   "checkedAt": "2026-12-10"
+  },
+  "bsi-logeoref": {
+   "title": "User guide for georeferencing in IFC (LoGeoRef)",
+   "url": "https://www.buildingsmart.org/standards/bsi-standards/",
+   "publisher": "buildingSMART International",
+   "verified": false,
+   "note": "not fetched; Clemen & Goerne 2019 levels",
+   "date": "2026-12-10",
+   "dateKind": "checked",
+   "checkedAt": "2026-12-10"
   }
  }
 }

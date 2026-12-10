@@ -73,4 +73,33 @@ describe('knowledge packs', () => {
     })
     expect(r.errors.join('\n')).toMatch(/verified=true but no verified source/)
   })
+
+  it('ships discipline signatures for the ISO 19650 role codes and expectations per project type', () => {
+    const files = base().files
+    const dis = JSON.parse(files.find((f) => f.rel === 'disciplines.json')!.text)
+    const exp = JSON.parse(files.find((f) => f.rel === 'project-expectations.json')!.text)
+    for (const c of ['A', 'S', 'M', 'E', 'P', 'C', 'L']) expect(dis.roleCodes[c]).toBeDefined()
+    expect(dis.roleCodes.S.discipline).toBe('structure')
+    for (const t of ['healthcare', 'education', 'residential', 'bridge', 'road', 'industrial_plant']) expect(exp.projectTypes[t].length).toBeGreaterThan(0)
+  })
+
+  it('fails on unknown disciplines, unknown project types and role codes that map elsewhere', () => {
+    expect(mutate('disciplines.json', (d) => { d.roleCodes.A.discipline = 'ghost' }).errors.join('\n')).toMatch(/role code A: unknown discipline ghost/)
+    expect(mutate('disciplines.json', (d) => { d.roleCodes.A.discipline = 'structure' }).errors.join('\n')).toMatch(/architecture: role code A maps elsewhere/)
+    expect(mutate('disciplines.json', (d) => { d.disciplines[0].sources = [] }).errors.join('\n')).toMatch(/needs at least one source/)
+    expect(mutate('project-expectations.json', (d) => { d.projectTypes.castle = [] }).errors.join('\n')).toMatch(/castle: no types\/castle\.json pack/)
+    expect(mutate('project-expectations.json', (d) => { d.projectTypes.healthcare[0].discipline = 'ghost' }).errors.join('\n')).toMatch(/unknown discipline ghost/)
+  })
+
+  it('only verified sources may raise an expected discipline above info', () => {
+    const r = mutate('project-expectations.json', (d) => { d.projectTypes.healthcare[2].severity = 'W' })
+    expect(r.errors.join('\n')).toMatch(/healthcare\[2\]: unverified expectation may only be info-level/)
+    const fake = mutate('project-expectations.json', (d) => { const x = d.projectTypes.healthcare[2]; x.severity = 'W'; x.verified = true })
+    expect(fake.errors.join('\n')).toMatch(/verified=true but no verified source/)
+  })
+
+  it('applies the staleness check and size budget to the new packs', () => {
+    expect(mutate('disciplines.json', (d) => { d.reviewedAt = '2025-05-01' }).errors.join('\n')).toMatch(/disciplines\.json: reviewedAt .* older than 18 months/)
+    expect(mutate('project-expectations.json', (d) => { d.padding = 'x'.repeat(9000) }).errors.join('\n')).toMatch(/> 8 KB budget/)
+  })
 })

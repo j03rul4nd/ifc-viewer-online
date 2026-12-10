@@ -7,7 +7,8 @@
 //  - multipliers outside [0.25, 3]; factor > 1 without a verified source
 //  - unverified catalogue entries with severity above info
 //  - staleness: reviewedAt / checkedAt older than 548 days (warning after 400)
-//  - size budget: each pack ≤ 25 KB, total ≤ 200 KB, signatures ≤ 6 KB (minified)
+//  - size budget: each pack ≤ 25 KB, total ≤ 200 KB, signatures ≤ 6 KB, disciplines/expectations ≤ 8 KB (minified)
+//  - disciplines: one per role code, known disciplines; expectations: known types, info-level unless verified
 // Usage: node scripts/validate-knowledge.mjs   (exit 1 on errors)
 
 import fs from 'node:fs'
@@ -20,7 +21,7 @@ export const STALE_FAIL_DAYS = 548
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const SEVERITIES = new Set(['E', 'W', 'I'])
 const GROUPS = ['R', 'S', 'M', 'I', 'H']
-const KINDS = new Set(['index', 'signatures', 'catalogue', 'sources', 'type', 'national', 'tool'])
+const KINDS = new Set(['index', 'signatures', 'catalogue', 'sources', 'type', 'national', 'tool', 'disciplines', 'project-expectations'])
 
 export function readRuleIds(workerSource) {
   return new Set([...workerSource.matchAll(/'(RULE_[A-Z0-9_]+)'/g)].map((m) => m[1]))
@@ -62,6 +63,7 @@ export function validateKnowledge({ files, ruleIds, locales, now = new Date() })
     total += size
     if (size > 25_000) err(rel, `pack ${size} B > 25 KB budget`)
     if (rel === 'signatures.json' && size > 6_000) err(rel, `signatures ${size} B > 6 KB budget`)
+    if ((rel === 'disciplines.json' || rel === 'project-expectations.json') && size > 8_000) err(rel, `${size} B > 8 KB budget`)
     packs.set(rel, data)
   }
   if (total > 200_000) errors.push(`total ${total} B > 200 KB budget`)
@@ -199,6 +201,42 @@ export function validateKnowledge({ files, ruleIds, locales, now = new Date() })
         const { min, max } = q.range ?? {}
         if ((min !== undefined && typeof min !== 'number') || (max !== undefined && typeof max !== 'number') || (min !== undefined && max !== undefined && min > max)) err(rel, `quirk ${q.id}: bad range`)
         count(q)
+      }
+    }
+    if (p.kind === 'disciplines') {
+      const ids = new Set()
+      for (const d of p.disciplines ?? []) {
+        if (ids.has(d.id)) err(rel, `duplicate discipline ${d.id}`)
+        ids.add(d.id)
+        checkVerifiedFlag(rel, d.id, d)
+        const share = d.entityMix?.minShare
+        if (typeof share !== 'number' || share <= 0 || share > 1) err(rel, `${d.id}: entityMix.minShare must be in (0, 1]`)
+        for (const c of [...(d.ownedClasses ?? []), ...(d.entityMix?.classes ?? [])]) if (!/^Ifc[A-Z]\w+$/.test(c)) err(rel, `${d.id}: bad class ${c}`)
+        for (const ps of d.psets ?? []) if (!/^(Pset|Qto)_\w+$/.test(ps)) err(rel, `${d.id}: bad pset ${ps}`)
+        count(d)
+      }
+      for (const [code, r] of Object.entries(p.roleCodes ?? {})) {
+        if (!/^[A-Z]$/.test(code)) err(rel, `role code ${code} must be one letter`)
+        if (!ids.has(r.discipline)) err(rel, `role code ${code}: unknown discipline ${r.discipline}`)
+        checkVerifiedFlag(rel, `role code ${code}`, r)
+        count(r)
+      }
+      for (const d of p.disciplines ?? []) for (const code of d.roleCodes ?? []) if (p.roleCodes?.[code]?.discipline !== d.id) err(rel, `${d.id}: role code ${code} maps elsewhere`)
+    }
+    if (p.kind === 'project-expectations') {
+      const known = new Set((packs.get('disciplines.json')?.disciplines ?? []).map((d) => d.id))
+      if (!packs.has('disciplines.json')) err(rel, 'disciplines.json missing')
+      for (const [type, list] of Object.entries(p.projectTypes ?? {})) {
+        if (!packs.has(`types/${type}.json`)) err(rel, `${type}: no types/${type}.json pack`)
+        for (const [i, x] of (list ?? []).entries()) {
+          const w = `${type}[${i}]`
+          if (!known.has(x.discipline)) err(rel, `${w}: unknown discipline ${x.discipline}`)
+          if (typeof x.required !== 'boolean') err(rel, `${w}: required flag missing`)
+          if (!SEVERITIES.has(x.severity)) err(rel, `${w}: severity "${x.severity}"`)
+          checkVerifiedFlag(rel, w, x)
+          if (x.severity !== 'I' && !(x.verified && isVerified(x.sources))) err(rel, `${w}: unverified expectation may only be info-level`)
+          count(x)
+        }
       }
     }
     if (p.kind === 'index') {
