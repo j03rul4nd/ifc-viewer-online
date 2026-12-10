@@ -103,5 +103,55 @@
       "warn": "ตรวจสอบ",
       "error": "ไม่ตรงกัน"
     }
+  },
+  "ev": {
+    "fileRole": "รหัสบทบาท \"{{role}}\" ในชื่อไฟล์",
+    "systems": "ระบบ {{list}}",
+    "entityMix": "{{pct}}% ขององค์ประกอบ (เกณฑ์ {{min}}%)",
+    "psets": "ชุดคุณสมบัติ {{list}}",
+    "headerStructure": "เครื่องมือออกแบบโครงสร้าง",
+    "headerMep": "เครื่องมือออกแบบงานระบบ",
+    "headerCivil": "เครื่องมือออกแบบงานโยธา",
+    "structuralSignals": "รับน้ำหนัก {{lb}}/{{total}}, เหล็กเสริม {{rebar}}",
+    "modelDetect": "ตัวตรวจจับระดับโมเดล",
+    "single": "โมเดลเดียว",
+    "share": "ทุกโมเดลใช้{{signal}} \"{{value}}\" ร่วมกัน",
+    "differs": "{{signal}}ต่างกัน: {{values}}",
+    "shared": {
+      "georef": "ทุกโมเดลใช้การแปลงแผนที่เดียวกัน",
+      "storeys": "ชื่อและระดับของชั้นตรงกัน",
+      "bbox": "กล่องตำแหน่งซ้อนทับกัน"
+    },
+    "signal": {
+      "projectGuid": "GUID ของโครงการ",
+      "isoProject": "รหัสโครงการ ISO 19650",
+      "projectName": "ชื่อโครงการ",
+      "epsg": "รหัส EPSG"
+    },
+    "mission": {
+      "status": "องค์ประกอบเดิมหรือที่จะรื้อถอน {{existing}}/{{total}}",
+      "renovation": "ระยะปรับปรุง: {{files}}",
+      "asBuilt": "ตามสร้างจริง: {{files}}"
+    },
+    "sig": {
+      "spaces": "พื้นที่ที่มีชื่อ {{hits}} จาก {{total}} ตรงกัน",
+      "classCount": "{{count}} × {{name}}",
+      "group": "กลุ่ม {{name}}: {{pct}}% ขององค์ประกอบ",
+      "storeys": "{{count}} ชั้น",
+      "proxies": "องค์ประกอบพร็อกซี {{pct}}%",
+      "status": "สถานะ {{values}}",
+      "alignment": "มีแนวเส้นทาง",
+      "cant": "แนวเส้นทางที่มีการยกโค้ง",
+      "linear": "การวางตำแหน่งเชิงเส้น",
+      "user": "กำหนดโดยผู้ใช้",
+      "class": "คลาส {{name}}",
+      "pset": "ชุดคุณสมบัติ {{name}}",
+      "profile": "หน้าตัด {{name}}",
+      "material": "วัสดุ {{name}}",
+      "name": "ชื่อ \"{{name}}\"",
+      "root": "รากเชิงพื้นที่ {{name}}",
+      "raw": "{{text}}",
+      "not": "ข้อโต้แย้ง: {{text}}"
+    }
   }
 }

@@ -14,10 +14,10 @@ const NON_ELEMENT = new Set([
   'ifcdistributionsystem', 'ifcsystem', 'ifcgroup', 'ifcdistributionport', 'ifcopeningelement', '_other',
 ])
 
-const HEADER_RULES: { re: RegExp; d: ProjectDiscipline; label: string }[] = [
-  { re: /tekla|advance\s*steel|sds\/?2|robot|etabs|scia|sap2000/i, d: 'structure', label: 'structural authoring tool' },
-  { re: /magicad|dds-cad|plancal|revit\s*mep|cadmep|stabicad/i, d: 'mep', label: 'MEP authoring tool' },
-  { re: /civil\s*3d|openroads|openrail|openbridge|novapoint|istram/i, d: 'civil-infra', label: 'civil authoring tool' },
+const HEADER_RULES: { re: RegExp; d: ProjectDiscipline; label: string; code: string }[] = [
+  { re: /tekla|advance\s*steel|sds\/?2|robot|etabs|scia|sap2000/i, d: 'structure', label: 'structural authoring tool', code: 'headerStructure' },
+  { re: /magicad|dds-cad|plancal|revit\s*mep|cadmep|stabicad/i, d: 'mep', label: 'MEP authoring tool', code: 'headerMep' },
+  { re: /civil\s*3d|openroads|openrail|openbridge|novapoint|istram/i, d: 'civil-infra', label: 'civil authoring tool', code: 'headerCivil' },
 ]
 
 const FROM_MODEL_DETECT: Record<Discipline, ProjectDiscipline | null> = {
@@ -58,13 +58,13 @@ export function voteDiscipline(s: ContextSummaryV2, pack: DisciplinesPack, sig: 
   const add = (d: ProjectDiscipline, ev: Ev, verified: boolean) => {
     raw.set(d, (raw.get(d) ?? 0) + ev.weight)
     if (verified) verifiedHit.add(d)
-    evidence.push({ ...ev, level: verified ? 'evidence' : 'info', detail: `${d}: ${ev.detail}` })
+    evidence.push({ ...ev, params: { ...ev.params, discipline: d }, level: verified ? 'evidence' : 'info', detail: `${d}: ${ev.detail}` })
   }
 
   // 1. ISO 19650 role code (already parsed into modelKey by the collector).
   const role = s.modelKey.iso19650?.role?.toUpperCase()
   const rc = role ? pack.roleCodes[role] : undefined
-  if (role && rc) add(rc.discipline, { signal: 'fileRole', weight: w.fileRole, detail: `role code "${role}" in file name`, source: rc.sources[0] }, rc.verified)
+  if (role && rc) add(rc.discipline, { signal: 'fileRole', weight: w.fileRole, detail: `role code "${role}" in file name`, code: 'fileRole', params: { role }, source: rc.sources[0] }, rc.verified)
 
   const { byLower, total } = elementCounts(s)
   const systems = s.groups.systemNames.map(systemTypeOf).filter((x): x is string => !!x)
@@ -73,33 +73,33 @@ export function voteDiscipline(s: ContextSummaryV2, pack: DisciplinesPack, sig: 
   for (const def of pack.disciplines) {
     // 2. Distribution systems.
     const sys = systems.filter((t) => def.systemTypes.some((x) => systemMatches(t, x)))
-    if (sys.length) add(def.id, { signal: 'systems', weight: w.systems, detail: `systems ${[...new Set(sys)].join(', ')}`, source: def.sources[0] }, def.verified)
+    if (sys.length) add(def.id, { signal: 'systems', weight: w.systems, detail: `systems ${[...new Set(sys)].join(', ')}`, code: 'systems', params: { list: [...new Set(sys)].join(', ') }, source: def.sources[0] }, def.verified)
     // 3. Entity mix.
     if (total > 0 && def.entityMix.classes.length) {
       const n = def.entityMix.classes.reduce((a, c) => a + (byLower.get(c.toLowerCase()) ?? 0), 0)
       const share = n / total
       if (share >= def.entityMix.minShare) {
-        add(def.id, { signal: 'entityMix', weight: w.entityMix, detail: `${Math.round(share * 100)}% of elements ≥ ${Math.round(def.entityMix.minShare * 100)}%`, source: def.sources[0] }, def.verified)
+        add(def.id, { signal: 'entityMix', weight: w.entityMix, detail: `${Math.round(share * 100)}% of elements ≥ ${Math.round(def.entityMix.minShare * 100)}%`, code: 'entityMix', params: { pct: Math.round(share * 100), min: Math.round(def.entityMix.minShare * 100) }, source: def.sources[0] }, def.verified)
       }
     }
     // 5. Psets.
     const hit = def.psets.filter((p) => psets.has(p))
-    if (hit.length) add(def.id, { signal: 'psets', weight: w.psets, detail: hit.slice(0, 3).join(', '), source: def.sources[0] }, def.verified)
+    if (hit.length) add(def.id, { signal: 'psets', weight: w.psets, detail: hit.slice(0, 3).join(', '), code: 'psets', params: { list: hit.slice(0, 3).join(', ') }, source: def.sources[0] }, def.verified)
   }
 
   // 4. Header (originating application).
   const app = `${s.header.originatingSystem ?? ''} ${s.header.app ?? ''}`
-  for (const r of HEADER_RULES) if (r.re.test(app)) add(r.d, { signal: 'header', weight: HEADER_WEIGHT, detail: r.label }, true)
+  for (const r of HEADER_RULES) if (r.re.test(app)) add(r.d, { signal: 'header', weight: HEADER_WEIGHT, detail: r.label, code: r.code }, true)
 
   // 5b. Structural signals.
   const ss = s.structuralSignals
   if ((ss.loadBearingTrue > 0 && ss.loadBearingTrue > ss.loadBearingFalse) || ss.rebar > 0 || ss.analyticalModel || ss.steelProfiles > 0) {
-    add('structure', { signal: 'structuralSignals', weight: w.psets, detail: `load-bearing ${ss.loadBearingTrue}/${ss.loadBearingTrue + ss.loadBearingFalse}, rebar ${ss.rebar}` }, true)
+    add('structure', { signal: 'structuralSignals', weight: w.psets, detail: `load-bearing ${ss.loadBearingTrue}/${ss.loadBearingTrue + ss.loadBearingFalse}, rebar ${ss.rebar}`, code: 'structuralSignals', params: { lb: ss.loadBearingTrue, total: ss.loadBearingTrue + ss.loadBearingFalse, rebar: ss.rebar } }, true)
   }
 
   // 6. Model-level detect.ts, tie-breaker.
   const md = FROM_MODEL_DETECT[detectDiscipline(s, sig)]
-  if (md) add(md, { signal: 'modelDetect', weight: w.modelDetect, detail: 'model-level detector' }, true)
+  if (md) add(md, { signal: 'modelDetect', weight: w.modelDetect, detail: 'model-level detector', code: 'modelDetect' }, true)
 
   const ranked = [...raw.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   const top = ranked[0]?.[1] ?? 0

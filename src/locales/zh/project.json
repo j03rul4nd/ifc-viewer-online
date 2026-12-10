@@ -103,5 +103,55 @@
       "warn": "需检查",
       "error": "不一致"
     }
+  },
+  "ev": {
+    "fileRole": "文件名中的角色代码“{{role}}”",
+    "systems": "系统 {{list}}",
+    "entityMix": "占构件的 {{pct}}%(阈值 {{min}}%)",
+    "psets": "属性集 {{list}}",
+    "headerStructure": "结构建模工具",
+    "headerMep": "机电建模工具",
+    "headerCivil": "土木建模工具",
+    "structuralSignals": "承重 {{lb}}/{{total}},钢筋 {{rebar}}",
+    "modelDetect": "模型级检测",
+    "single": "单个模型",
+    "share": "所有模型共享{{signal}}“{{value}}”",
+    "differs": "{{signal}}不同:{{values}}",
+    "shared": {
+      "georef": "所有模型共享相同的地图转换",
+      "storeys": "楼层名称和标高一致",
+      "bbox": "放置包围盒重叠"
+    },
+    "signal": {
+      "projectGuid": "项目 GUID",
+      "isoProject": "ISO 19650 项目代码",
+      "projectName": "项目名称",
+      "epsg": "EPSG 代码"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} 个构件为既有或待拆除",
+      "renovation": "改造阶段:{{files}}",
+      "asBuilt": "竣工:{{files}}"
+    },
+    "sig": {
+      "spaces": "{{total}} 个命名空间中有 {{hits}} 个匹配",
+      "classCount": "{{name}} × {{count}}",
+      "group": "{{name}} 组:占构件的 {{pct}}%",
+      "storeys": "{{count}} 层",
+      "proxies": "代理构件 {{pct}}%",
+      "status": "状态 {{values}}",
+      "alignment": "有路线",
+      "cant": "带超高的路线",
+      "linear": "线性定位",
+      "user": "由用户指定",
+      "class": "类 {{name}}",
+      "pset": "属性集 {{name}}",
+      "profile": "截面 {{name}}",
+      "material": "材料 {{name}}",
+      "name": "名称“{{name}}”",
+      "root": "空间根 {{name}}",
+      "raw": "{{text}}",
+      "not": "反向:{{text}}"
+    }
   }
 }

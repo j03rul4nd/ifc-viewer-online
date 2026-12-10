@@ -8,7 +8,7 @@ import signatures from '../../knowledge/signatures.json'
 import type { SignaturesPack } from '../../knowledge/types'
 import { collectContextSummary } from '../context/collect'
 import type { ContextSummaryV2 } from '../context/types'
-import { buildProjectContext, loadProjectPacks } from './build'
+import { NON_USE_TYPES, buildProjectContext, loadProjectPacks, signatureEvidence } from './build'
 import { voteDiscipline } from './discipline'
 import { bboxIoU, normStoreyName, sameProject } from './relations'
 import type { DisciplinesPack, ProjectExpectationsPack, ProjectModelInput, ProjectPacks } from './types'
@@ -170,6 +170,36 @@ describe('edge cases', () => {
     expect(p.expected.find((e) => e.discipline === 'architecture')?.required).toBe(true)
   })
 
+  it('poblenou federation → a building use (never a structural system) or no evidence', () => {
+    const p = buildProjectContext(real['poblenou'], packs)
+    expect(p.function[0]?.id ?? 'none').toMatch(/^(office|none)$/)
+    for (const f of p.function) expect(NON_USE_TYPES.has(f.id)).toBe(false)
+  })
+
+  it('FZK-Haus → residential', async () => {
+    const api = new IfcAPI()
+    await api.Init()
+    const b = readFileSync(resolve(__dirname, '../../../public/models/fzk-haus/AC20-FZK-Haus-vielha.ifc'))
+    const buffer = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer
+    const id = api.OpenModel(new Uint8Array(buffer))
+    try {
+      const s = collectContextSummary({ api, modelId: id, buffer, schema: api.GetModelSchema(id) }) as ContextSummaryV2
+      expect(buildProjectContext([{ modelId: 'fzk', summary: s }], packs).function[0]?.id).toBe('residential')
+    } finally { api.CloseModel(id) }
+  }, 60_000)
+
+  it('function, discipline and relation evidence is structured (code + params)', () => {
+    const p = buildProjectContext(real['hotel-vela'], packs)
+    expect(p.function.length).toBeGreaterThan(0)
+    for (const f of p.function) for (const e of f.evidence) {
+      expect(e.code).toMatch(/^sig\./)
+      expect(e.code).not.toBe('sig.raw')
+      expect(e.params?.file).toBeTruthy()
+    }
+    for (const m of p.models) for (const e of m.evidence) expect(e.code).toBeTruthy()
+    for (const e of p.relations.sameProject.evidence) expect(e.code).toBeTruthy()
+  })
+
   it('expected disciplines come from the expectations pack of the top function', () => {
     const p = buildProjectContext(real['hotel-vela'], packs)
     if (p.function[0]) expect(p.expected).toEqual((packs.expectations.projectTypes[p.function[0].id] ?? []).map((e) => expect.objectContaining({ discipline: e.discipline })))
@@ -177,6 +207,15 @@ describe('edge cases', () => {
 })
 
 describe('helpers', () => {
+  it('parses detector evidence strings', () => {
+    expect(signatureEvidence('spaces:29/60')).toEqual({ code: 'sig.spaces', params: { hits: 29, total: 60 } })
+    expect(signatureEvidence('name:Hotel Vela')).toEqual({ code: 'sig.name', params: { name: 'Hotel Vela' } })
+    expect(signatureEvidence('class:IfcBeam×40')).toEqual({ code: 'sig.classCount', params: { name: 'IfcBeam', count: 40 } })
+    expect(signatureEvidence('group:steel=55%')).toEqual({ code: 'sig.group', params: { name: 'steel', pct: 55 } })
+    expect(signatureEvidence('not:class:IfcPile')).toEqual({ code: 'sig.class', params: { name: 'IfcPile', not: 1 } })
+    expect(signatureEvidence('alignment:cant').code).toBe('sig.cant')
+    expect(signatureEvidence('weird').code).toBe('sig.raw')
+  })
   it('normalises storey names', () => {
     expect(normStoreyName('Level 01')).toBe(normStoreyName('Planta 1'))
     expect(normStoreyName('Ground')).toBe(normStoreyName('Planta Baja'))

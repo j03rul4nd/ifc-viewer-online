@@ -10,6 +10,7 @@ import { useSceneStore } from '../../stores/sceneStore'
 import type { CrossCheckId, CrossFinding } from '../../lib/project/checks'
 import type { ProjectContext } from '../../lib/project/types'
 import DisciplineCard, { SEVERITY_COLOR, type IsolateElements, type ProjectT } from './DisciplineCard'
+import { evidenceText } from './evidenceText'
 
 const SEV_RANK: Record<CrossFinding['severity'], number> = { E: 0, W: 1, I: 2 }
 const RELATIONS: { key: 'sameProject' | 'storeys' | 'georef' | 'origin'; check: CrossCheckId }[] = [
@@ -60,8 +61,8 @@ function Overview({ onScopeModel, onIsolate }: { onScopeModel: (modelId: string)
   const fn = ctx.function[0]
   const worst = findings.reduce<CrossFinding['severity'] | null>((w, f) => (!w || SEV_RANK[f.severity] < SEV_RANK[w] ? f.severity : w), null)
   const why = [
-    ...ctx.function.flatMap((f) => f.evidence.map((e) => `${typeName(f.id)}: ${relabel(e.detail)}`)),
-    ...(ctx.mission?.evidence.map((e) => `${t(`ui.missionId.${ctx.mission!.id}`)}: ${relabel(e.detail)}`) ?? []),
+    ...ctx.function.flatMap((f) => f.evidence.map((e) => `${typeName(f.id)}: ${relabel(evidenceText(e, t))}`)),
+    ...(ctx.mission?.evidence.map((e) => `${t(`ui.missionId.${ctx.mission!.id}`)}: ${relabel(evidenceText(e, t))}`) ?? []),
   ]
 
   return (

@@ -103,5 +103,55 @@
       "warn": "à vérifier",
       "error": "divergent"
     }
+  },
+  "ev": {
+    "fileRole": "code de rôle « {{role}} » dans le nom du fichier",
+    "systems": "systèmes {{list}}",
+    "entityMix": "{{pct}} % des éléments (seuil {{min}} %)",
+    "psets": "jeux de propriétés {{list}}",
+    "headerStructure": "outil de conception structure",
+    "headerMep": "outil de conception CVC/fluides",
+    "headerCivil": "outil de conception génie civil",
+    "structuralSignals": "porteurs {{lb}}/{{total}}, armatures {{rebar}}",
+    "modelDetect": "détecteur au niveau du modèle",
+    "single": "modèle unique",
+    "share": "tous les modèles partagent {{signal}} « {{value}} »",
+    "differs": "{{signal}} différent : {{values}}",
+    "shared": {
+      "georef": "tous les modèles partagent la même conversion cartographique",
+      "storeys": "les noms et altitudes des niveaux concordent",
+      "bbox": "les boîtes de placement se chevauchent"
+    },
+    "signal": {
+      "projectGuid": "le GUID du projet",
+      "isoProject": "le code projet ISO 19650",
+      "projectName": "le nom du projet",
+      "epsg": "le code EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} éléments existants ou à démolir",
+      "renovation": "phase de rénovation : {{files}}",
+      "asBuilt": "tel que construit : {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} espaces nommés sur {{total}} correspondent",
+      "classCount": "{{count}} × {{name}}",
+      "group": "groupe {{name}} : {{pct}} % des éléments",
+      "storeys": "{{count}} niveaux",
+      "proxies": "{{pct}} % d'éléments proxy",
+      "status": "statuts {{values}}",
+      "alignment": "possède un alignement",
+      "cant": "alignement avec dévers",
+      "linear": "placement linéaire",
+      "user": "défini par l'utilisateur",
+      "class": "classe {{name}}",
+      "pset": "jeu de propriétés {{name}}",
+      "profile": "profil {{name}}",
+      "material": "matériau {{name}}",
+      "name": "nom « {{name}} »",
+      "root": "racine spatiale {{name}}",
+      "raw": "{{text}}",
+      "not": "contre : {{text}}"
+    }
   }
 }
