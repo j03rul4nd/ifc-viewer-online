@@ -119,6 +119,7 @@
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
 :root{--r-ctl:4px;--r-media:6px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
@@ -175,7 +176,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container help-body">
-        <p class="label"><a href="/ja/help/">ヘルプ：IFC 納品の受け取り</a></p>
+        <p class="label"><a href="/ja/help/">ヘルプ：有料ワークスペース</a></p>
         <h1>API と webhook</h1>
         <p class="help-note">プレビュー：これらの機能はまだ登録を受け付けていません。ガイドは現時点での動作を説明しています。</p>
         <p class="lead">お使いのツール向けの納品、判定、イベントです。</p>
@@ -192,6 +193,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/ja/help/suppliers/">協力会社の準備を整える</a>
           <a href="/ja/help/verdict/">判定を読む</a>
           <a href="/ja/help/security/">セキュリティとデータ</a>
+          <a href="/ja/help/files/">ファイル：プロジェクトのファイルを一か所に</a>
+          <a href="/ja/help/workflows/">ガイド付きワークフローとクライアントテンプレート</a>
+          <a href="/ja/help/checklists/">チェックリストと目標</a>
+          <a href="/ja/help/team/">チームのロールと権限</a>
+          <a href="/ja/help/search/">検索、お気に入り、最近</a>
+          <a href="/ja/help/brand/">レポートに自社ブランドを</a>
+          <a href="/ja/help/delivery/">納品と QA、入札の要求事項台帳</a>
+          <a href="/ja/help/integrations/">監査ログと Webhook</a>
         </nav>
       </div>
     </section>
@@ -211,7 +220,7 @@ footer a:hover{color:var(--lc-text)!important}
     <div class="container">
       <div class="links">
         <a href="/ja/">IFC Viewer Online</a>
-        <a href="/ja/help/">ヘルプ：IFC 納品の受け取り</a>
+        <a href="/ja/help/">ヘルプ：有料ワークスペース</a>
         <a href="/ja/pricing/">プラン</a>
       </div>
       <p class="copy">IFC Viewer Online © 2026 · MIT</p>

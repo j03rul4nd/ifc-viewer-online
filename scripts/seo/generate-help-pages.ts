@@ -1,5 +1,5 @@
 // ─── generate-help-pages ──────────────────────────────────────────────────────
-// The paid product's help centre: a hub and five short guides per language,
+// The paid product's help centre: a hub and short guides per language,
 // written as static pages into public/help/ (English) and public/<lang>/help/.
 // The product is a preview, so every page is `noindex, nofollow`, stays out of
 // the sitemap and llms.txt, and says it is a preview at the top. Copy lives in
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
-import { HELP_LANGS, HELP_TOPICS, helpPath, type HelpLang, type HelpTopic } from '../../src/lib/help-paths'
+import { HELP_LANGS, HELP_TOPICS, LOCAL_HELP_TOPICS, helpPath, type HelpLang, type HelpTopic } from '../../src/lib/help-paths'
 import type { HelpCopy } from './help/types'
 import { en } from './help/en'
 import { es } from './help/es'
@@ -115,7 +115,7 @@ export function renderTopic(t: HelpTopic, l: HelpLang): string {
       <div class="container help-body">
         <p class="label"><a href="${helpPath(null, l)}">${esc(c.ui.hub)}</a></p>
         <h1>${esc(p.title)}</h1>
-        <p class="help-note">${esc(c.ui.preview)}</p>
+        <p class="help-note">${esc(c.ui.preview)}${LOCAL_HELP_TOPICS.includes(t) ? ` ${esc(c.ui.local)}` : ''}</p>
         <p class="lead">${esc(p.desc)}</p>
 ${p.sections.map(([h, body]) => `        <h2>${esc(h)}</h2>\n        <p>${rich(body)}</p>`).join('\n')}
         <nav class="help-nav" aria-label="${esc(c.ui.all)}">

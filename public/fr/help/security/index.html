@@ -119,6 +119,7 @@
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
 :root{--r-ctl:4px;--r-media:6px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
@@ -175,7 +176,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container help-body">
-        <p class="label"><a href="/fr/help/">Aide : recevoir des livraisons IFC</a></p>
+        <p class="label"><a href="/fr/help/">Aide : l’espace de travail payant</a></p>
         <h1>Sécurité et vos données</h1>
         <p class="help-note">Aperçu : ces fonctions ne sont pas encore ouvertes à l’inscription. Les guides décrivent leur fonctionnement actuel.</p>
         <p class="lead">Comment les données de chaque entreprise sont cloisonnées, et comment tout récupérer.</p>
@@ -192,6 +193,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/fr/help/suppliers/">Préparer vos fournisseurs</a>
           <a href="/fr/help/verdict/">Lire un verdict</a>
           <a href="/fr/help/api/">API et webhooks</a>
+          <a href="/fr/help/files/">Fichiers : les fichiers du projet au même endroit</a>
+          <a href="/fr/help/workflows/">Parcours guidés et modèles client</a>
+          <a href="/fr/help/checklists/">Listes et objectifs</a>
+          <a href="/fr/help/team/">Rôles et droits de l’équipe</a>
+          <a href="/fr/help/search/">Recherche, favoris et récents</a>
+          <a href="/fr/help/brand/">Votre marque sur les rapports</a>
+          <a href="/fr/help/delivery/">Livrables et QA et le registre des exigences du marché</a>
+          <a href="/fr/help/integrations/">Journal d’audit et webhooks</a>
         </nav>
       </div>
     </section>
@@ -211,7 +220,7 @@ footer a:hover{color:var(--lc-text)!important}
     <div class="container">
       <div class="links">
         <a href="/fr/">IFC Viewer Online</a>
-        <a href="/fr/help/">Aide : recevoir des livraisons IFC</a>
+        <a href="/fr/help/">Aide : l’espace de travail payant</a>
         <a href="/fr/tarifs/">Offres</a>
       </div>
       <p class="copy">IFC Viewer Online © 2026 · MIT</p>

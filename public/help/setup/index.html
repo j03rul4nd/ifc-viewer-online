@@ -119,6 +119,7 @@
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
 :root{--r-ctl:4px;--r-media:6px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
@@ -175,7 +176,7 @@ footer a:hover{color:var(--lc-text)!important}
   <main>
     <section class="hero">
       <div class="container help-body">
-        <p class="label"><a href="/help/">Help: receiving IFC deliveries</a></p>
+        <p class="label"><a href="/help/">Help: the paid workspace</a></p>
         <h1>Set up a project</h1>
         <p class="help-note">Preview: these features are not open for sign-up yet. The guides describe how they work today.</p>
         <p class="lead">From an empty workspace to the first checked delivery, in five steps.</p>
@@ -194,6 +195,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/help/verdict/">Read a verdict</a>
           <a href="/help/api/">API and webhooks</a>
           <a href="/help/security/">Security and your data</a>
+          <a href="/help/files/">Files: your project files in one place</a>
+          <a href="/help/workflows/">Guided workflows and client templates</a>
+          <a href="/help/checklists/">Checklists and goals</a>
+          <a href="/help/team/">Team roles and permissions</a>
+          <a href="/help/search/">Search, favourites and recents</a>
+          <a href="/help/brand/">Your brand on reports</a>
+          <a href="/help/delivery/">Delivery &amp; QA and the tender requirement register</a>
+          <a href="/help/integrations/">Audit log and webhooks</a>
         </nav>
       </div>
     </section>
@@ -213,7 +222,7 @@ footer a:hover{color:var(--lc-text)!important}
     <div class="container">
       <div class="links">
         <a href="/">IFC Viewer Online</a>
-        <a href="/help/">Help: receiving IFC deliveries</a>
+        <a href="/help/">Help: the paid workspace</a>
         <a href="/pricing/">Plans</a>
       </div>
       <p class="copy">IFC Viewer Online © 2026 · MIT</p>

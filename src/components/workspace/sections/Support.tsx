@@ -9,6 +9,8 @@ import { Head, Panel, Primary, Quiet, Empty, DataList, Dot, Field, inputClass, S
 import { KIND_LABEL } from '../ContactDialog'
 import { TOURS } from '../../../lib/workspace-tours/tours'
 import { useTx, rich } from '../i18n'
+import { useTranslation } from 'react-i18next'
+import { helpPath } from '../../../lib/help-paths'
 
 
 const STATUS: Record<TicketStatus, [string, string]> = {
@@ -55,6 +57,7 @@ function TicketThread({ t, onBack }: { t: SampleTicket; onBack: () => void }) {
 
 export default function Support({ data, actions }: SectionProps) {
   const tx = useTx()
+  const { i18n } = useTranslation()
   const [open, setOpen] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const ticket = data.tickets.find((t) => t.id === open)
@@ -81,7 +84,10 @@ export default function Support({ data, actions }: SectionProps) {
             ))}
             {answers.length === 0 && <li className="py-3 text-[12.5px] text-[var(--text-dim)]">{rich(tx('Nothing matches. <0>Ask us</0> instead.'), [(c) => <button className="text-[var(--accent)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</li>}
           </ul>
-          <a href="/blog/" className="mt-2 inline-block text-[12.5px] text-[var(--accent)] hover:underline">{tx("All guides →")}</a>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            <a href={helpPath(null, (i18n?.language || 'en').split('-')[0])} target="_blank" rel="noopener" className="text-[12.5px] text-[var(--accent)] hover:underline">{tx('Workspace guides: files, workflows, team, search, brand →')}</a>
+            <a href="/blog/" className="text-[12.5px] text-[var(--accent)] hover:underline">{tx("All guides →")}</a>
+          </p>
         </Panel>
         <Panel tour="status" className="p-4 sm:p-5">
           <p className="text-[12px] text-[var(--text-dim)]">{tx("Service status")}</p>
