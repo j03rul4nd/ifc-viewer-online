@@ -461,5 +461,94 @@
       "hint": "ポリシーはパッケージのリンクとファイルにも含まれます。",
       "invalid": "このファイルは書き出したゲートポリシーではありません。"
     }
+  },
+  "tender": {
+    "heading": "要求事項台帳",
+    "intro": "入札書類や契約が何を求めているか、どこに書かれているか、どう確認するかを記録します。確認できる要求事項は下のパッケージになり、それ以外は承認とともにここに残ります。",
+    "defaultTitle": "入札要求事項",
+    "create": "台帳を作成",
+    "import": "台帳を読み込む",
+    "export": "台帳を書き出す",
+    "close": "台帳を閉じる",
+    "closeConfirm": "この台帳を閉じますか？残す場合は先に書き出してください。",
+    "title": "台帳の名前",
+    "importInvalid": "このファイルは要求事項台帳ではありません。",
+    "importDropped_one": "ファイル内の {{count}} 件の要求事項が無効なため除外しました。",
+    "importDropped_other": "ファイル内の {{count}} 件の要求事項が無効なため除外しました。",
+    "nothingToCompile": "モデルで確認できる要求事項がまだありません。IDS、ファイル名、品質ゲートのいずれかで確認する要求事項を追加してください。",
+    "used_one": "{{count}} 件の要求事項がパッケージに含まれました。",
+    "used_other": "{{count}} 件の要求事項がパッケージに含まれました。",
+    "noNamingRule_one": "ファイル名の要求事項 {{count}} 件には、パッケージの命名規則が必要です。",
+    "noNamingRule_other": "ファイル名の要求事項 {{count}} 件には、パッケージの命名規則が必要です。",
+    "sources": "出典文書",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "文書を追加",
+    "totals": "要求事項 {{total}} 件 · 達成 {{met}} · 未達 {{notMet}} · 未完了 {{open}}",
+    "excluded_one": "免除または対象外 {{count}} 件",
+    "excluded_other": "免除または対象外 {{count}} 件",
+    "untitled": "まだ本文がありません",
+    "add": "要求事項を追加",
+    "use": "パッケージに使用",
+    "useHint": "パッケージの IDS、最低スコア、品質ゲートを台帳のものに置き換えます。",
+    "namingHint": "パッケージの ISO 19650 命名規則で確認します。",
+    "manualHint": "モデルでは確認しません。担当者が承認します。",
+    "by": "あなたの名前",
+    "signMet": "達成として承認",
+    "signNotMet": "未達として承認",
+    "reason": "理由",
+    "waive": "免除",
+    "na": "対象外",
+    "clearOverride": "元に戻す",
+    "delete": "削除",
+    "f": {
+      "text": "要求事項",
+      "ref": "条項",
+      "source": "文書",
+      "page": "ページ",
+      "category": "分類",
+      "owner": "担当",
+      "due": "期限",
+      "quote": "文書からの引用",
+      "method": "確認方法"
+    },
+    "method": {
+      "ids": "IDS ルール",
+      "naming": "ファイル名",
+      "gate": "品質ゲート",
+      "manual": "手動承認",
+      "document": "文書の提出"
+    },
+    "gate": {
+      "min_score": "最低 Health Score",
+      "clash_max": "未解決の干渉の上限",
+      "rule_max": "ルール違反の上限"
+    },
+    "cat": {
+      "model_data": "モデルデータ",
+      "naming": "命名",
+      "quality": "品質",
+      "coordination": "調整",
+      "delivery": "納品",
+      "document": "文書",
+      "other": "その他"
+    },
+    "status": {
+      "open": "未着手",
+      "in_progress": "進行中",
+      "met": "達成",
+      "not_met": "未達",
+      "waived": "免除",
+      "not_applicable": "対象外"
+    },
+    "ev": {
+      "pass": "合格",
+      "fail": "不合格",
+      "unknown": "未計測"
+    },
+    "err": {
+      "reason_required": "先に理由を入力してください。",
+      "by_required": "先に名前を入力してください。",
+      "not_allowed": "この要求事項では使用できません。"
+    }
   }
 }

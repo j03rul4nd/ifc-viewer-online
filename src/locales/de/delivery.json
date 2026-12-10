@@ -461,5 +461,94 @@
       "hint": "Die Richtlinie reist auch im Paketlink und in der Paketdatei mit.",
       "invalid": "Diese Datei ist keine exportierte Gate-Richtlinie."
     }
+  },
+  "tender": {
+    "heading": "Anforderungsregister",
+    "intro": "Halten Sie fest, was Ausschreibung oder Vertrag verlangen, wo es steht und wie es geprüft wird. Prüfbare Anforderungen werden zum Paket unten; der Rest bleibt hier mit Freigaben.",
+    "defaultTitle": "Ausschreibungsanforderungen",
+    "create": "Register anlegen",
+    "import": "Register importieren",
+    "export": "Register exportieren",
+    "close": "Register schließen",
+    "closeConfirm": "Dieses Register schließen? Exportieren Sie es vorher, wenn Sie es behalten möchten.",
+    "title": "Titel des Registers",
+    "importInvalid": "Diese Datei ist kein Anforderungsregister.",
+    "importDropped_one": "{{count}} Anforderung in der Datei war ungültig und wurde ausgelassen.",
+    "importDropped_other": "{{count}} Anforderungen in der Datei waren ungültig und wurden ausgelassen.",
+    "nothingToCompile": "Noch keine Anforderung lässt sich am Modell prüfen: fügen Sie eine hinzu, die per IDS, Dateiname oder Quality Gate geprüft wird.",
+    "used_one": "{{count}} Anforderung ist jetzt Teil des Pakets.",
+    "used_other": "{{count}} Anforderungen sind jetzt Teil des Pakets.",
+    "noNamingRule_one": "{{count}} Dateinamen-Anforderung braucht eine Namensregel im Paket.",
+    "noNamingRule_other": "{{count}} Dateinamen-Anforderungen brauchen eine Namensregel im Paket.",
+    "sources": "Quelldokumente",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "Dokument hinzufügen",
+    "totals": "{{total}} Anforderungen · {{met}} erfüllt · {{notMet}} nicht erfüllt · {{open}} offen",
+    "excluded_one": "{{count}} erlassen oder nicht anwendbar",
+    "excluded_other": "{{count}} erlassen oder nicht anwendbar",
+    "untitled": "Noch kein Text",
+    "add": "Anforderung hinzufügen",
+    "use": "Im Paket verwenden",
+    "useHint": "Ersetzt IDS, Mindestpunktzahl und Quality Gate des Pakets durch die des Registers.",
+    "namingHint": "Wird mit der ISO-19650-Namensregel des Pakets geprüft.",
+    "manualHint": "Nicht am Modell geprüft: eine Person gibt es frei.",
+    "by": "Ihr Name",
+    "signMet": "Als erfüllt freigeben",
+    "signNotMet": "Als nicht erfüllt freigeben",
+    "reason": "Begründung",
+    "waive": "Erlassen",
+    "na": "Nicht anwendbar",
+    "clearOverride": "Rückgängig",
+    "delete": "Löschen",
+    "f": {
+      "text": "Anforderung",
+      "ref": "Abschnitt",
+      "source": "Dokument",
+      "page": "Seite",
+      "category": "Kategorie",
+      "owner": "Verantwortlich",
+      "due": "Fällig",
+      "quote": "Zitat aus dem Dokument",
+      "method": "Geprüft durch"
+    },
+    "method": {
+      "ids": "IDS-Regel",
+      "naming": "Dateiname",
+      "gate": "Quality Gate",
+      "manual": "Manuelle Freigabe",
+      "document": "Dokument geliefert"
+    },
+    "gate": {
+      "min_score": "Mindest-Health-Score",
+      "clash_max": "Maximal offene Kollisionen",
+      "rule_max": "Maximale Fehler einer Regel"
+    },
+    "cat": {
+      "model_data": "Modelldaten",
+      "naming": "Benennung",
+      "quality": "Qualität",
+      "coordination": "Koordination",
+      "delivery": "Lieferung",
+      "document": "Dokument",
+      "other": "Sonstiges"
+    },
+    "status": {
+      "open": "Offen",
+      "in_progress": "In Arbeit",
+      "met": "Erfüllt",
+      "not_met": "Nicht erfüllt",
+      "waived": "Erlassen",
+      "not_applicable": "Nicht anwendbar"
+    },
+    "ev": {
+      "pass": "bestanden",
+      "fail": "fehlgeschlagen",
+      "unknown": "nicht gemessen"
+    },
+    "err": {
+      "reason_required": "Erst die Begründung eingeben.",
+      "by_required": "Erst Ihren Namen eingeben.",
+      "not_allowed": "Für diese Anforderung nicht erlaubt."
+    }
   }
 }

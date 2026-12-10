@@ -59,11 +59,10 @@ describe('tender register (TC-1)', () => {
       { id: 'R-001', text: 'dup', method: { kind: 'manual' } },
       { id: 'bad id!', text: 'x', method: { kind: 'manual' } },
       { id: 'R-100', text: 'x', method: { kind: 'shell', cmd: 'rm' } },
-      { id: 'R-101', text: '', method: { kind: 'manual' } },
       { id: 'R-102', text: 'x', method: { kind: 'manual' }, status: 'met', override: { status: 'met', reason: 'trust me', at: T0 } },
     )
     const out = parseRegisterJson(JSON.stringify(raw))!
-    expect(out.dropped.map((d) => d.reason)).toEqual(['id', 'id', 'method', 'text'])
+    expect(out.dropped.map((d) => d.reason)).toEqual(['id', 'id', 'method'])
     // A stored "met" is never trusted: status is derived, and only waive / n.a. overrides survive.
     const r102 = out.register.records.find((r) => r.id === 'R-102')!
     expect(r102.override).toBeUndefined()

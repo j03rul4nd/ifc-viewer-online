@@ -461,5 +461,94 @@
       "hint": "La politique voyage aussi dans le lien et le fichier du lot.",
       "invalid": "Ce fichier n'est pas une politique de contrôle exportée."
     }
+  },
+  "tender": {
+    "heading": "Registre des exigences",
+    "intro": "Notez ce que demande l'appel d'offres ou le contrat, où il le dit et comment c'est vérifié. Les exigences vérifiables deviennent le lot ci-dessous ; les autres restent ici avec leur validation.",
+    "defaultTitle": "Exigences du marché",
+    "create": "Créer un registre",
+    "import": "Importer un registre",
+    "export": "Exporter le registre",
+    "close": "Fermer le registre",
+    "closeConfirm": "Fermer ce registre ? Exportez-le avant si vous voulez le garder.",
+    "title": "Titre du registre",
+    "importInvalid": "Ce fichier n'est pas un registre d'exigences.",
+    "importDropped_one": "{{count}} exigence du fichier n'était pas valide et a été écartée.",
+    "importDropped_other": "{{count}} exigences du fichier n'étaient pas valides et ont été écartées.",
+    "nothingToCompile": "Aucune exigence ici ne peut encore être contrôlée sur une maquette : ajoutez-en une vérifiée par IDS, nom de fichier ou contrôle qualité.",
+    "used_one": "{{count}} exigence fait maintenant partie du lot.",
+    "used_other": "{{count}} exigences font maintenant partie du lot.",
+    "noNamingRule_one": "{{count}} exigence de nom de fichier nécessite une règle de nommage dans le lot.",
+    "noNamingRule_other": "{{count}} exigences de nom de fichier nécessitent une règle de nommage dans le lot.",
+    "sources": "Documents sources",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "Ajouter un document",
+    "totals": "{{total}} exigences · {{met}} satisfaites · {{notMet}} non satisfaites · {{open}} ouvertes",
+    "excluded_one": "{{count}} dérogée ou sans objet",
+    "excluded_other": "{{count}} dérogées ou sans objet",
+    "untitled": "Pas encore de texte",
+    "add": "Ajouter une exigence",
+    "use": "Utiliser dans le lot",
+    "useHint": "Remplace l’IDS, le score minimum et le contrôle qualité du lot par ceux du registre.",
+    "namingHint": "Contrôlé avec la règle de nommage ISO 19650 du lot.",
+    "manualHint": "Non contrôlé sur la maquette : une personne le valide.",
+    "by": "Votre nom",
+    "signMet": "Valider comme satisfaite",
+    "signNotMet": "Valider comme non satisfaite",
+    "reason": "Motif",
+    "waive": "Déroger",
+    "na": "Sans objet",
+    "clearOverride": "Annuler",
+    "delete": "Supprimer",
+    "f": {
+      "text": "Exigence",
+      "ref": "Article",
+      "source": "Document",
+      "page": "Page",
+      "category": "Catégorie",
+      "owner": "Responsable",
+      "due": "Échéance",
+      "quote": "Citation du document",
+      "method": "Vérifiée par"
+    },
+    "method": {
+      "ids": "Règle IDS",
+      "naming": "Nom de fichier",
+      "gate": "Contrôle qualité",
+      "manual": "Validation manuelle",
+      "document": "Document livré"
+    },
+    "gate": {
+      "min_score": "Health Score minimum",
+      "clash_max": "Conflits ouverts maximum",
+      "rule_max": "Échecs maximum d'une règle"
+    },
+    "cat": {
+      "model_data": "Données de la maquette",
+      "naming": "Nommage",
+      "quality": "Qualité",
+      "coordination": "Coordination",
+      "delivery": "Livraison",
+      "document": "Document",
+      "other": "Autre"
+    },
+    "status": {
+      "open": "Ouverte",
+      "in_progress": "En cours",
+      "met": "Satisfaite",
+      "not_met": "Non satisfaite",
+      "waived": "Dérogée",
+      "not_applicable": "Sans objet"
+    },
+    "ev": {
+      "pass": "réussi",
+      "fail": "échoué",
+      "unknown": "non mesuré"
+    },
+    "err": {
+      "reason_required": "Saisissez d'abord le motif.",
+      "by_required": "Saisissez d'abord votre nom.",
+      "not_allowed": "Non autorisé pour cette exigence."
+    }
   }
 }

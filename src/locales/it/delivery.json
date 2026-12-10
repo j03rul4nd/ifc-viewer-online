@@ -461,5 +461,94 @@
       "hint": "Il criterio viaggia anche nel link e nel file del pacchetto.",
       "invalid": "Quel file non è un criterio di controllo esportato."
     }
+  },
+  "tender": {
+    "heading": "Registro dei requisiti",
+    "intro": "Annota cosa chiede il bando o il contratto, dove lo dice e come si verifica. I requisiti verificabili diventano il pacchetto qui sotto; gli altri restano qui con la loro approvazione.",
+    "defaultTitle": "Requisiti di gara",
+    "create": "Crea un registro",
+    "import": "Importa registro",
+    "export": "Esporta registro",
+    "close": "Chiudi registro",
+    "closeConfirm": "Chiudere questo registro? Esportalo prima se vuoi conservarlo.",
+    "title": "Titolo del registro",
+    "importInvalid": "Quel file non è un registro dei requisiti.",
+    "importDropped_one": "{{count}} requisito del file non era valido ed è stato escluso.",
+    "importDropped_other": "{{count}} requisiti del file non erano validi e sono stati esclusi.",
+    "nothingToCompile": "Qui non c’è ancora nessun requisito verificabile su un modello: aggiungine uno verificato da IDS, nome file o controllo qualità.",
+    "used_one": "{{count}} requisito fa ora parte del pacchetto.",
+    "used_other": "{{count}} requisiti fanno ora parte del pacchetto.",
+    "noNamingRule_one": "{{count}} requisito sul nome file richiede una regola di denominazione nel pacchetto.",
+    "noNamingRule_other": "{{count}} requisiti sul nome file richiedono una regola di denominazione nel pacchetto.",
+    "sources": "Documenti di origine",
+    "sourcePlaceholder": "EIR_revC.pdf",
+    "sourceAdd": "Aggiungi documento",
+    "totals": "{{total}} requisiti · {{met}} soddisfatti · {{notMet}} non soddisfatti · {{open}} aperti",
+    "excluded_one": "{{count}} esentato o non applicabile",
+    "excluded_other": "{{count}} esentati o non applicabili",
+    "untitled": "Ancora senza testo",
+    "add": "Aggiungi requisito",
+    "use": "Usa nel pacchetto",
+    "useHint": "Sostituisce IDS, punteggio minimo e controllo qualità del pacchetto con quelli del registro.",
+    "namingHint": "Verificato con la regola di denominazione ISO 19650 del pacchetto.",
+    "manualHint": "Non verificato sul modello: lo approva una persona.",
+    "by": "Il tuo nome",
+    "signMet": "Approva come soddisfatto",
+    "signNotMet": "Approva come non soddisfatto",
+    "reason": "Motivo",
+    "waive": "Esenta",
+    "na": "Non applicabile",
+    "clearOverride": "Annulla",
+    "delete": "Elimina",
+    "f": {
+      "text": "Requisito",
+      "ref": "Clausola",
+      "source": "Documento",
+      "page": "Pagina",
+      "category": "Categoria",
+      "owner": "Responsabile",
+      "due": "Scadenza",
+      "quote": "Citazione dal documento",
+      "method": "Verificato con"
+    },
+    "method": {
+      "ids": "Regola IDS",
+      "naming": "Nome file",
+      "gate": "Controllo qualità",
+      "manual": "Approvazione manuale",
+      "document": "Documento consegnato"
+    },
+    "gate": {
+      "min_score": "Health Score minimo",
+      "clash_max": "Massimo di interferenze aperte",
+      "rule_max": "Massimo di errori di una regola"
+    },
+    "cat": {
+      "model_data": "Dati del modello",
+      "naming": "Denominazione",
+      "quality": "Qualità",
+      "coordination": "Coordinamento",
+      "delivery": "Consegna",
+      "document": "Documento",
+      "other": "Altro"
+    },
+    "status": {
+      "open": "Aperto",
+      "in_progress": "In corso",
+      "met": "Soddisfatto",
+      "not_met": "Non soddisfatto",
+      "waived": "Esentato",
+      "not_applicable": "Non applicabile"
+    },
+    "ev": {
+      "pass": "superato",
+      "fail": "fallito",
+      "unknown": "non misurato"
+    },
+    "err": {
+      "reason_required": "Scrivi prima il motivo.",
+      "by_required": "Scrivi prima il tuo nome.",
+      "not_allowed": "Non consentito per questo requisito."
+    }
   }
 }

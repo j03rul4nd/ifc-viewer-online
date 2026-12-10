@@ -25,7 +25,9 @@ import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
 import GatePanel, { GateBadge } from './GatePanel'
-import { seedPolicy } from '../../lib/quality-gate/policy-store'
+import TenderRegisterPanel from './TenderRegisterPanel'
+import { policyFromPortable } from '../../lib/quality-gate/portable'
+import { savePolicy, seedPolicy } from '../../lib/quality-gate/policy-store'
 import type { PortableGate } from '../../lib/quality-gate/portable'
 import { trackSubmissionChecked, trackSubmissionReportDownloaded } from '../../lib/analytics'
 import { failureLines, tallyDecisions, type FailureLine } from '../../lib/delivery/failures'
@@ -450,6 +452,23 @@ export default function DeliveryControlView() {
               {t('tabs.submissionsShort')} <span className="text-[var(--text-faint)]">· {done.length}/{totalCount}</span>
             </button>
           </nav>
+        )}
+
+        {role === 'receiver' && tab === 'requirements' && (
+          <TenderRegisterPanel
+            naming={builder.naming ?? null}
+            title={builder.title}
+            issuer={builder.issuer}
+            onUse={(p) => {
+              // An explicit action: the register's gate replaces this package's policy.
+              const g = p.g
+              if (g) void packageId(p).then((id) => { const pol = policyFromPortable(id, g); if (pol) savePolicy(id, pol) })
+              // Naming rule and validation profile stay unless the register sets them.
+              const next = stateFromPayload(p)
+              setBuilder({ ...next, naming: p.n ?? builder.naming, profile: builder.profile })
+              setSource('builder'); setImportedGate(null)
+            }}
+          />
         )}
 
         {role === 'receiver' && tab === 'requirements' && (

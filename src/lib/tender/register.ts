@@ -99,8 +99,8 @@ export function sanitizeRegister(raw: unknown): SanitizeReport | null {
     const r = x as Record<string, unknown> | null
     const id = typeof r?.id === 'string' ? r.id.trim() : ''
     if (!isValidRecordId(id) || ids.has(id)) { dropped.push({ index, reason: 'id' }); return }
-    const text = str(r!.text, 2000)
-    if (!text) { dropped.push({ index, reason: 'text' }); return }
+    // A record being written may still have no text: kept, so a reload never loses it.
+    const text = str(r!.text, 2000) ?? ''
     const method = sanitizeMethod(r!.method)
     if (!method) { dropped.push({ index, reason: 'method' }); return }
     const rec: RequirementRecord = {
