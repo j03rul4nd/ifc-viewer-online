@@ -87,6 +87,13 @@ describe('element probe (P7) on mutated hotel-vela', () => {
     expect(r.total).toBeGreaterThanOrEqual(1)
     const guids = withModel(buffers[d], (id) => r.ids.map((e) => (api.GetLine(id, e) as { GlobalId: { value: string } }).GlobalId.value))
     expect(guids).toContain(S_COLUMN_GUID)
+    // The other copy: the finding names the second model and the same query finds it there.
+    const other = f!.relatedModelId!
+    expect(['m-A', 'm-S']).toContain(other)
+    expect(other).not.toBe(f!.modelId)
+    const r2 = probe(other.slice(2), f!)
+    const g2 = withModel(buffers[other.slice(2)], (id) => r2.ids.map((e) => (api.GetLine(id, e) as { GlobalId: { value: string } }).GlobalId.value))
+    expect(g2).toContain(S_COLUMN_GUID)
   })
 
   it('X-01: resolves the elements of the shifted storey, capped at 200', () => {

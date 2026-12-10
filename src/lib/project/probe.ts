@@ -69,15 +69,34 @@ export function requestElements(
   })
 }
 
-/** Resolve a finding's elements in its own model (loaded buffer). Null when nothing to look for. */
+export interface FindingElements {
+  /** Elements per model: the finding's model first, then (X-04) the other copy. */
+  targets: { expressId: number; modelId: string }[]
+  total: number
+  truncated: boolean
+}
+
+/**
+ * Resolve a finding's elements in its own model and, for X-04, in the model that holds
+ * the other copy. Models are probed one after another (one worker alive at a time).
+ * Null when the evidence names nothing.
+ */
 export async function resolveFindingElements(
   f: CrossFinding,
   getBuffer: (modelId: string) => ArrayBuffer | null | undefined,
   opts: { signal?: AbortSignal; makeWorker?: WorkerFactory } = {},
-): Promise<ElementsProbeResult | null> {
+): Promise<FindingElements | null> {
   const query = queryForFinding(f)
   if (!query) return null
-  const buffer = getBuffer(f.modelId)
-  if (!buffer) throw new Error('no-model')
-  return requestElements({ buffer, query, signal: opts.signal }, opts.makeWorker)
+  const models = [f.modelId, ...(f.relatedModelId && f.relatedModelId !== f.modelId ? [f.relatedModelId] : [])]
+  const out: FindingElements = { targets: [], total: 0, truncated: false }
+  for (const [i, modelId] of models.entries()) {
+    const buffer = getBuffer(modelId)
+    if (!buffer) { if (i === 0) throw new Error('no-model'); continue }
+    const r = await requestElements({ buffer, query, signal: opts.signal }, opts.makeWorker)
+    for (const expressId of r.ids) out.targets.push({ expressId, modelId })
+    if (i === 0) out.total = r.total
+    out.truncated ||= r.truncated
+  }
+  return out
 }

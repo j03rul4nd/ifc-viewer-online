@@ -2957,11 +2957,12 @@ export default function App() {
   const handleFocusElements      = elementFocus.focusElements
   const handleFrameElement       = elementFocus.frameElement
   // E-PROJECT P7: a cross-model finding's elements, isolated and framed in their own model.
-  const handleIsolateFindingElements = useCallback((ids: number[], modelId: string): void => {
+  const handleIsolateFindingElements = useCallback((targets: { expressId: number; modelId: string }[]): void => {
     const v = viewerApiRef.current
-    if (!v) return
-    v.isolateElements(ids.map((expressId) => ({ expressId, modelId })), true)
-    v.frameElements(ids, modelId)
+    if (!v || !targets.length) return
+    v.isolateElements(targets, true)
+    const first = targets[0].modelId
+    v.frameElements(targets.filter((x) => x.modelId === first).map((x) => x.expressId), first)
   }, [])
   /**
    * Reveal, and report when it could not do exactly what was asked.

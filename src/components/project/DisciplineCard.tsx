@@ -9,7 +9,7 @@ import { modelRegistry } from '../../lib/model-registry'
 import { queryForFinding, resolveFindingElements } from '../../lib/project/probe'
 
 /** Isolate (and frame) elements of one model in 3D. Wired by the host (P7). */
-export type IsolateElements = (ids: number[], modelId: string) => void
+export type IsolateElements = (targets: { expressId: number; modelId: string }[]) => void
 
 export type ProjectT = (key: string, opts?: Record<string, unknown>) => string
 
@@ -28,24 +28,24 @@ export function IsolateAction({ f, t, onIsolate }: { f: CrossFinding; t: Project
     setSt({ s: 'busy' })
     resolveFindingElements(f, (id) => modelRegistry.getBuffer(id)).then((r) => {
       if (!r) return setSt({ s: 'idle' })
-      if (r.ids.length) onIsolate(r.ids, f.modelId)
-      setSt({ s: 'done', ids: r.ids, total: r.total })
+      if (r.targets.length) onIsolate(r.targets)
+      setSt({ s: 'done', ids: r.targets.filter((x) => x.modelId === f.modelId).map((x) => x.expressId), total: r.total })
     }).catch((e: unknown) => setSt({ s: 'error', reason: e instanceof Error ? e.message : String(e) }))
   }
   return (
     <>
       <button type="button" data-testid="project-finding-isolate" disabled={st.s === 'busy'} onClick={run}
         className="text-[var(--accent)] hover:underline disabled:opacity-50">
-        {st.s === 'busy' ? t('ui.isolating', { defaultValue: 'Finding elements…' }) : t('ui.isolate', { defaultValue: 'Isolate in 3D' })}
+        {st.s === 'busy' ? t('ui.isolating') : t('ui.isolate')}
       </button>
       {st.s === 'done' && (
         <span data-testid="project-finding-elements" title={st.ids.slice(0, 50).map((i) => `#${i}`).join(' ')}>
-          {st.total ? t('ui.elementsFound', { count: st.total, shown: st.ids.length, defaultValue: 'Elements: {{count}}' }) : t('ui.noElements', { defaultValue: 'No elements found' })}
+          {st.total ? t('ui.elementsFound', { count: st.total }) : t('ui.noElements')}
         </span>
       )}
       {st.s === 'error' && (
         <span data-testid="project-finding-isolate-error">
-          {st.reason === 'blocked' ? t('ui.isolateBlocked', { defaultValue: 'Model too large for this device' }) : t('ui.isolateError', { defaultValue: 'Could not list the elements' })}
+          {st.reason === 'blocked' ? t('ui.isolateBlocked') : t('ui.isolateError')}
         </span>
       )}
     </>

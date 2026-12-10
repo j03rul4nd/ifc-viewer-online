@@ -1768,7 +1768,7 @@ interface ValidationPanelProps {
   /** Frame the camera on a set of elements of one model. */
   onFrameElements?: (ids: number[], modelId?: string) => void
   /** E-PROJECT P7: isolate a cross-model finding's elements in 3D. */
-  onIsolateElements?: (ids: number[], modelId: string) => void
+  onIsolateElements?: (targets: { expressId: number; modelId: string }[]) => void
   viewer?: Pick<ViewerHandle, 'setCameraViewpoint' | 'getCameraViewpoint' | 'takeSnapshot'> | null | undefined
 }
 
