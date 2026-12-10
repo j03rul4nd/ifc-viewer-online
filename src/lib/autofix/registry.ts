@@ -147,6 +147,7 @@ function describe(d: DiffCommand): string {
   if (d.type === 'SET_PLACEMENT_LOCATION') return `Move placement #${d.axisPlacementId} to (${d.newCoords.join(', ')})`
   if (d.type === 'SET_MAP_CONVERSION') return `${d.mode === 'create' ? 'Add' : 'Update'} map conversion (${d.crsName})`
   if (d.type === 'SET_LENGTH_UNIT') return `Set length unit to ${d.prefix === 'MILLI' ? 'millimetre' : d.prefix === 'CENTI' ? 'centimetre' : 'metre'}`
+  if (d.type === 'SET_STOREY_ELEVATION') return `Set elevation of storey #${d.expressId} to ${d.newValue}`
   if (d.type === 'ADD_QTO') return `Add ${d.qtoName} to #${d.expressId}`
   return `Fix #${d.expressId}`
 }

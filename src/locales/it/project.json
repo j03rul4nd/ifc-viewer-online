@@ -103,5 +103,55 @@
       "warn": "verificare",
       "error": "non coincide"
     }
+  },
+  "fix": {
+    "open": "Rivedi e correggi",
+    "hint": "Allinea questo modello al riferimento {{reference}}",
+    "title": {
+      "X-01": "Allinea le quote dei piani",
+      "X-02": "Copia la georeferenziazione di riferimento"
+    },
+    "description": "Modifica solo {{model}}. Riferimento: {{reference}}.",
+    "loading": "Lettura dei due modelli…",
+    "noModel": "Il modello o il modello di riferimento non è più caricato.",
+    "error": "Impossibile preparare la correzione: {{message}}",
+    "blocked": {
+      "size": "Questo modello è troppo grande per essere corretto nel browser.",
+      "device": "Questo modello è troppo grande per questo dispositivo. Aprilo su un computer."
+    },
+    "refused": {
+      "noReferenceGeoref": "Il modello di riferimento non ha una conversione cartografica da copiare.",
+      "scaledConversion": "È coinvolta una conversione cartografica scalata (IFC4.3). Riesporta dal software di authoring.",
+      "noModelContext": "Questo modello non ha un contesto 3D per la conversione cartografica.",
+      "noSite": "Questo modello non ha un IfcSite per la georeferenziazione.",
+      "alreadyAligned": "Niente da cambiare: questo modello corrisponde già al riferimento.",
+      "noStoreys": "Uno dei modelli non ha quote dei piani.",
+      "unmatchedStoreys": "Non tutti i piani hanno un omonimo nel riferimento. Si corregge automaticamente solo uno scostamento uniforme su tutti i piani.",
+      "notUniform": "I piani non sono tutti sfalsati della stessa quantità. Correggili nel software di authoring."
+    },
+    "why": {
+      "alignGeoref": "La conversione cartografica e il CRS del modello di riferimento vengono scritti in questo modello.",
+      "alignStoreys": "Ogni piano è a {{offset}} m dal riferimento. Ogni Elevation prende il valore di riferimento."
+    },
+    "col": {
+      "field": "Campo",
+      "before": "Ora ({{model}})",
+      "after": "Dopo ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Quota ortogonale",
+      "rotation": "Rotazione",
+      "scale": "Scala",
+      "storey": "Piano"
+    },
+    "movesWarning": "Questo cambia dove appare il modello nei GIS e in altri strumenti. Il file viene ricontrollato e annullato se il punteggio peggiora.",
+    "storeyNote": "Cambiano solo i valori Elevation dei piani; la geometria non si sposta. Il file viene ricontrollato e annullato se il punteggio peggiora.",
+    "apply": "Applica a questo modello",
+    "applying": "Applicazione e ricontrollo…",
+    "cancel": "Annulla",
+    "close": "Chiudi"
   }
 }

@@ -103,5 +103,55 @@
       "warn": "需检查",
       "error": "不一致"
     }
+  },
+  "fix": {
+    "open": "检查并修复",
+    "hint": "将此模型与参考模型 {{reference}} 对齐",
+    "title": {
+      "X-01": "对齐楼层标高",
+      "X-02": "复制参考模型的地理参照"
+    },
+    "description": "仅修改 {{model}}。参考：{{reference}}。",
+    "loading": "正在读取两个模型…",
+    "noModel": "模型或参考模型已不再加载。",
+    "error": "无法准备修复：{{message}}",
+    "blocked": {
+      "size": "此模型太大，无法在浏览器中修复。",
+      "device": "此模型对本设备而言太大。请在电脑上打开。"
+    },
+    "refused": {
+      "noReferenceGeoref": "参考模型没有可复制的地图转换。",
+      "scaledConversion": "涉及带缩放的地图转换 (IFC4.3)。请从建模软件重新导出。",
+      "noModelContext": "此模型没有可承载地图转换的三维上下文。",
+      "noSite": "此模型没有可承载地理参照的 IfcSite。",
+      "alreadyAligned": "无需修改：此模型已与参考一致。",
+      "noStoreys": "其中一个模型没有楼层标高。",
+      "unmatchedStoreys": "并非每个楼层都能在参考中找到同名楼层。只有所有楼层统一偏移时才会自动修复。",
+      "notUniform": "各楼层的偏移量不一致。请在建模软件中修正。"
+    },
+    "why": {
+      "alignGeoref": "将参考模型的地图转换和坐标参照系写入此模型。",
+      "alignStoreys": "所有楼层都与参考相差 {{offset}} m。每个 Elevation 都设为参考值。"
+    },
+    "col": {
+      "field": "字段",
+      "before": "当前 ({{model}})",
+      "after": "修改后 ({{reference}})"
+    },
+    "field": {
+      "crs": "坐标参照系",
+      "eastings": "东坐标",
+      "northings": "北坐标",
+      "height": "正高",
+      "rotation": "旋转",
+      "scale": "比例",
+      "storey": "楼层"
+    },
+    "movesWarning": "这会改变模型在 GIS 和其他工具中的位置。文件会重新检查，若评分下降则回滚。",
+    "storeyNote": "只修改楼层的 Elevation 值，构件几何不移动。文件会重新检查，若评分下降则回滚。",
+    "apply": "应用到此模型",
+    "applying": "正在应用并重新检查…",
+    "cancel": "取消",
+    "close": "关闭"
   }
 }

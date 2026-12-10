@@ -103,5 +103,55 @@
       "warn": "check",
       "error": "mismatch"
     }
+  },
+  "fix": {
+    "open": "Review and fix",
+    "hint": "Align this model to the reference {{reference}}",
+    "title": {
+      "X-01": "Align storey elevations",
+      "X-02": "Copy the reference georeference"
+    },
+    "description": "Changes only {{model}}. Reference: {{reference}}.",
+    "loading": "Reading both models…",
+    "noModel": "The model or the reference model is no longer loaded.",
+    "error": "Could not prepare the fix: {{message}}",
+    "blocked": {
+      "size": "This model is too large to fix in the browser.",
+      "device": "This model is too large to fix on this device. Open it on a computer."
+    },
+    "refused": {
+      "noReferenceGeoref": "The reference model has no map conversion to copy.",
+      "scaledConversion": "A scaled map conversion (IFC4.3) is involved. Re-export from the authoring tool.",
+      "noModelContext": "This model has no 3D model context to hold a map conversion.",
+      "noSite": "This model has no IfcSite to hold the georeference.",
+      "alreadyAligned": "Nothing to change: this model already matches the reference.",
+      "noStoreys": "One of the models has no storey elevations.",
+      "unmatchedStoreys": "Not every storey has a namesake in the reference. Only a uniform offset on all storeys is fixed automatically.",
+      "notUniform": "The storeys are not all offset by the same amount. Fix them in the authoring tool."
+    },
+    "why": {
+      "alignGeoref": "The map conversion and CRS of the reference model are written into this model.",
+      "alignStoreys": "Every storey sits {{offset}} m from the reference. Each Elevation is set to the reference value."
+    },
+    "col": {
+      "field": "Field",
+      "before": "Now ({{model}})",
+      "after": "After ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Eastings",
+      "northings": "Northings",
+      "height": "Orthogonal height",
+      "rotation": "Rotation",
+      "scale": "Scale",
+      "storey": "Storey"
+    },
+    "movesWarning": "This moves where the model appears in GIS and other tools. The file is re-checked and rolled back if the score gets worse.",
+    "storeyNote": "Only the storey Elevation values change; element geometry does not move. The file is re-checked and rolled back if the score gets worse.",
+    "apply": "Apply to this model",
+    "applying": "Applying and re-checking…",
+    "cancel": "Cancel",
+    "close": "Close"
   }
 }

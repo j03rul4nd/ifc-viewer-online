@@ -103,5 +103,55 @@
       "warn": "revisar",
       "error": "no coincideix"
     }
+  },
+  "fix": {
+    "open": "Revisar i corregir",
+    "hint": "Alinear aquest model amb la referència {{reference}}",
+    "title": {
+      "X-01": "Alinear cotes de plantes",
+      "X-02": "Copiar la georeferència de referència"
+    },
+    "description": "Només canvia {{model}}. Referència: {{reference}}.",
+    "loading": "Llegint els dos models…",
+    "noModel": "El model o el model de referència ja no està carregat.",
+    "error": "No s'ha pogut preparar la correcció: {{message}}",
+    "blocked": {
+      "size": "Aquest model és massa gran per corregir-lo al navegador.",
+      "device": "Aquest model és massa gran per a aquest dispositiu. Obre'l en un ordinador."
+    },
+    "refused": {
+      "noReferenceGeoref": "El model de referència no té conversió de mapa per copiar.",
+      "scaledConversion": "Hi ha una conversió de mapa escalada (IFC4.3). Reexporta des de l'eina d'autor.",
+      "noModelContext": "Aquest model no té context 3D per a la conversió de mapa.",
+      "noSite": "Aquest model no té IfcSite per a la georeferència.",
+      "alreadyAligned": "Res a canviar: aquest model ja coincideix amb la referència.",
+      "noStoreys": "Un dels models no té cotes de planta.",
+      "unmatchedStoreys": "No totes les plantes tenen homònima a la referència. Només es corregeix automàticament un desfasament uniforme a totes.",
+      "notUniform": "Les plantes no tenen totes el mateix desfasament. Corregeix-les a l'eina d'autor."
+    },
+    "why": {
+      "alignGeoref": "S'escriuen en aquest model la conversió de mapa i el CRS del model de referència.",
+      "alignStoreys": "Totes les plantes són a {{offset}} m de la referència. Cada Elevation passa al valor de referència."
+    },
+    "col": {
+      "field": "Camp",
+      "before": "Ara ({{model}})",
+      "after": "Després ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Alçada ortogonal",
+      "rotation": "Rotació",
+      "scale": "Escala",
+      "storey": "Planta"
+    },
+    "movesWarning": "Això canvia on apareix el model en SIG i altres eines. El fitxer es revalida i es reverteix si empitjora la puntuació.",
+    "storeyNote": "Només canvien els valors Elevation de les plantes; la geometria no es mou. El fitxer es revalida i es reverteix si empitjora la puntuació.",
+    "apply": "Aplicar a aquest model",
+    "applying": "Aplicant i revalidant…",
+    "cancel": "Cancel·lar",
+    "close": "Tancar"
   }
 }

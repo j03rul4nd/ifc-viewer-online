@@ -77,6 +77,8 @@ export interface GeoProbeResult {
   building: GeoPlacementInfo | null
   /** Storey elevations in project units, sorted. */
   storeyElevations: number[]
+  /** Storeys with their line ids (E-PROJECT P9 storey alignment), Elevation in project units. */
+  storeys?: { id: number; name: string; elevation: number }[]
   /** Wall bbox heights in PROJECT units (read only with < 2 storeys). */
   wallHeights: number[]
   /** Element bbox centres, IFC axes (X east, Y north, Z up), metres. */
@@ -316,10 +318,13 @@ export function probeGeo(api: IfcAPI, modelId: number, opts: ProbeOptions): GeoP
   const site = siteId !== undefined ? readPlacement(api, modelId, siteId) : null
   const building = buildingId !== undefined ? readPlacement(api, modelId, buildingId) : null
 
-  const storeyElevations = idsOf(api, modelId, IFCBUILDINGSTOREY)
-    .map((id) => num(line(api, modelId, id)?.['Elevation']))
-    .filter((v): v is number => v !== null)
-    .sort((a, b) => a - b)
+  const storeys: { id: number; name: string; elevation: number }[] = []
+  for (const id of idsOf(api, modelId, IFCBUILDINGSTOREY)) {
+    const l = line(api, modelId, id)
+    const elevation = num(l?.['Elevation'])
+    if (elevation !== null) storeys.push({ id, name: str(l?.['Name']) ?? str(l?.['LongName']) ?? '', elevation })
+  }
+  const storeyElevations = storeys.map((s) => s.elevation).sort((a, b) => a - b)
 
   const cap = opts.lean ? LEAN_SAMPLE : FULL_SAMPLE
   const ids = opts.ids && opts.ids.length > 0 ? opts.ids.slice(0, cap) : sampleIds(api, modelId, cap)
@@ -354,6 +359,6 @@ export function probeGeo(api: IfcAPI, modelId: number, opts: ProbeOptions): GeoP
   return {
     kind: 'geo', schema, unit, mapConversion,
     modelContextId: modelContext(api, modelId),
-    site, building, storeyElevations, wallHeights, sampleCentres, extraction,
+    site, building, storeyElevations, storeys, wallHeights, sampleCentres, extraction,
   }
 }

@@ -103,5 +103,55 @@
       "warn": "prüfen",
       "error": "abweichend"
     }
+  },
+  "fix": {
+    "open": "Prüfen und korrigieren",
+    "hint": "Dieses Modell an der Referenz {{reference}} ausrichten",
+    "title": {
+      "X-01": "Geschosshöhen angleichen",
+      "X-02": "Georeferenz der Referenz übernehmen"
+    },
+    "description": "Ändert nur {{model}}. Referenz: {{reference}}.",
+    "loading": "Beide Modelle werden gelesen…",
+    "noModel": "Das Modell oder das Referenzmodell ist nicht mehr geladen.",
+    "error": "Korrektur konnte nicht vorbereitet werden: {{message}}",
+    "blocked": {
+      "size": "Dieses Modell ist zu groß, um es im Browser zu korrigieren.",
+      "device": "Dieses Modell ist für dieses Gerät zu groß. Öffnen Sie es auf einem Computer."
+    },
+    "refused": {
+      "noReferenceGeoref": "Das Referenzmodell hat keine Kartenkonvertierung zum Übernehmen.",
+      "scaledConversion": "Eine skalierte Kartenkonvertierung (IFC4.3) ist beteiligt. Aus dem Autorenwerkzeug neu exportieren.",
+      "noModelContext": "Dieses Modell hat keinen 3D-Kontext für eine Kartenkonvertierung.",
+      "noSite": "Dieses Modell hat kein IfcSite für die Georeferenz.",
+      "alreadyAligned": "Nichts zu ändern: Dieses Modell entspricht bereits der Referenz.",
+      "noStoreys": "Eines der Modelle hat keine Geschosshöhen.",
+      "unmatchedStoreys": "Nicht jedes Geschoss hat ein gleichnamiges in der Referenz. Automatisch korrigiert wird nur ein einheitlicher Versatz aller Geschosse.",
+      "notUniform": "Die Geschosse sind nicht alle gleich versetzt. Korrigieren Sie sie im Autorenwerkzeug."
+    },
+    "why": {
+      "alignGeoref": "Kartenkonvertierung und KBS des Referenzmodells werden in dieses Modell geschrieben.",
+      "alignStoreys": "Jedes Geschoss liegt {{offset}} m neben der Referenz. Jede Elevation erhält den Referenzwert."
+    },
+    "col": {
+      "field": "Feld",
+      "before": "Jetzt ({{model}})",
+      "after": "Danach ({{reference}})"
+    },
+    "field": {
+      "crs": "KBS",
+      "eastings": "Rechtswert",
+      "northings": "Hochwert",
+      "height": "Orthogonale Höhe",
+      "rotation": "Drehung",
+      "scale": "Maßstab",
+      "storey": "Geschoss"
+    },
+    "movesWarning": "Dadurch ändert sich, wo das Modell in GIS und anderen Werkzeugen erscheint. Die Datei wird neu geprüft und zurückgesetzt, wenn sich der Score verschlechtert.",
+    "storeyNote": "Nur die Elevation-Werte der Geschosse ändern sich; die Geometrie bewegt sich nicht. Die Datei wird neu geprüft und zurückgesetzt, wenn sich der Score verschlechtert.",
+    "apply": "Auf dieses Modell anwenden",
+    "applying": "Wird angewendet und geprüft…",
+    "cancel": "Abbrechen",
+    "close": "Schließen"
   }
 }

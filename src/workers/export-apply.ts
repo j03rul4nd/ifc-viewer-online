@@ -35,7 +35,7 @@ import {
   IFCROOF, IFCDOOR, IFCWINDOW, IFCFURNISHINGELEMENT, IFCBUILDINGELEMENTPROXY, IFCRELDEFINESBYTYPE,
   IFCBUILDINGELEMENTPROXYTYPE, IFCWALLTYPE, IFCSLABTYPE, IFCBEAMTYPE, IFCCOLUMNTYPE, IFCMEMBERTYPE, IFCPLATETYPE,
   IFCCOVERINGTYPE, IFCRAILINGTYPE, IFCSTAIRTYPE, IFCROOFTYPE, IFCDOORTYPE, IFCWINDOWTYPE, IFCFURNISHINGELEMENTTYPE,
-  IFCAXIS2PLACEMENT3D, IFCCARTESIANPOINT, IFCMAPCONVERSION, IFCPROJECTEDCRS, IFCSITE,
+  IFCAXIS2PLACEMENT3D, IFCBUILDINGSTOREY, IFCCARTESIANPOINT, IFCMAPCONVERSION, IFCPROJECTEDCRS, IFCSITE,
   IFCGEOMETRICREPRESENTATIONCONTEXT, IFCUNITASSIGNMENT, IFCSIUNIT, IFCELEMENTQUANTITY,
   IFCQUANTITYLENGTH, IFCQUANTITYAREA, IFCQUANTITYVOLUME, IFCQUANTITYWEIGHT,
 } from 'web-ifc'
@@ -250,6 +250,8 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
     applyLengthUnit(api, modelId, diff, written)
   } else if (diff.type === 'ADD_QTO') {
     applyAddQto(api, modelId, diff, written)
+  } else if (diff.type === 'SET_STOREY_ELEVATION') {
+    applyStoreyElevation(api, modelId, diff, written)
   }
 }
 
@@ -419,6 +421,16 @@ function applyPlacementLocation(api: IfcAPI, modelId: number, diff: Diff<'SET_PL
   const args = [...raw.arguments]
   args[0] = ref(pointId)
   writeRaw(api, modelId, diff.axisPlacementId, IFCAXIS2PLACEMENT3D, args, written)
+}
+
+/** IfcBuildingStorey.Elevation is the 10th argument (IFC2x3, IFC4, IFC4x3). Raw rewrite keeps every other argument. */
+function applyStoreyElevation(api: IfcAPI, modelId: number, diff: Diff<'SET_STOREY_ELEVATION'>, written?: WrittenLines): void {
+  const raw = api.GetRawLineData(modelId, diff.expressId)
+  if (!raw || raw.type !== IFCBUILDINGSTOREY) throw new Error(`#${diff.expressId} is not an IfcBuildingStorey`)
+  const args = encodeRawArgs([...raw.arguments])
+  while (args.length < 10) args.push(null)
+  args[9] = real(diff.newValue)
+  writeRaw(api, modelId, diff.expressId, IFCBUILDINGSTOREY, args, written)
 }
 
 const MAP_PROPS = ['Eastings', 'Northings', 'OrthogonalHeight', 'XAxisAbscissa', 'XAxisOrdinate', 'Scale'] as const
@@ -669,6 +681,7 @@ export function targetLineOf(diff: EditDiff): number | undefined {
     case 'SET_GEOREF':    return diff.expressId
     case 'RECLASSIFY':    return diff.expressId
     case 'SET_PLACEMENT_LOCATION': return diff.axisPlacementId
+    case 'SET_STOREY_ELEVATION': return diff.expressId
     case 'SET_PROPERTY':  return diff.propExpressId
     default:              return undefined
   }
