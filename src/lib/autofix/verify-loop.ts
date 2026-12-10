@@ -61,6 +61,12 @@ export interface PerFixerOutcome {
   resolved: number
   /** New issues on elements this fixer touched (measured on the first run). */
   introduced: number
+  /**
+   * Issues that appeared on elements this fixer reclassified from a proxy,
+   * from rules that never checked proxies (missing type, material, psets...).
+   * The facts were already true; only the check is new. Not a regression.
+   */
+  exposed?: number
   /** 'review': regressed on a lean (mobile) run, kept but flagged for the user. */
   status: 'accepted' | 'rejected' | 'review'
 }
@@ -177,6 +183,20 @@ export function planFixerBatches(issues: readonly ValidationIssue[], ctx: FixCon
   return [...byRule].map(([ruleId, diffs]) => ({ ruleId, diffs }))
 }
 
+/**
+ * Rules that already evaluate IfcBuildingElementProxy (validator.worker.ts:
+ * CONTAINMENT_ELEMENT_TYPES and the GUID scan). A new issue from one of these
+ * on a reclassified element is a real regression; any other rule simply did
+ * not look at the element while it was a proxy.
+ */
+export const RULES_CHECKING_PROXIES: ReadonlySet<string> = new Set([
+  'RULE_DUPLICATE_GUID', 'RULE_INVALID_GUID_FORMAT', 'RULE_ORPHAN_ELEMENT', 'RULE_WRONG_CONTAINER', 'RULE_PROXY_OVERUSE',
+])
+
+/** Ids a batch turned from a proxy into a typed class. */
+const reclassifiedIds = (b: FixerBatch): Set<number> =>
+  new Set(b.diffs.flatMap((d) => (d.type === 'RECLASSIFY' ? [d.expressId] : [])))
+
 const nonHeader = (issues: readonly ValidationIssue[]): ValidationIssue[] => issues.filter((i) => !HEADER_RULES.has(i.ruleId))
 
 const keyed = (issues: readonly ValidationIssue[]): Map<string, ValidationIssue> =>
@@ -249,16 +269,29 @@ export async function applyAndRevalidate(
   // ── Regression guard ──
   const first = compare(nonHeader(beforeIssues), nonHeader(result.issues))
   const touchedBy = new Map(active.map((b) => [b.ruleId, new Set(b.diffs.flatMap(touchedIds))]))
+  const reclassifiedBy = new Map(active.map((b) => [b.ruleId, reclassifiedIds(b)]))
   const introducedBy = new Map<string, number>()
+  const exposedBy = new Map<string, number>()
+  const exposedKeys = new Set<string>()
   let unattributed = 0
   for (const issue of first.introduced) {
+    if (!RULES_CHECKING_PROXIES.has(issue.ruleId)) {
+      const owner = [...reclassifiedBy].find(([, ids]) => ids.has(issue.expressId))
+      if (owner) {
+        exposedBy.set(owner[0], (exposedBy.get(owner[0]) ?? 0) + 1)
+        exposedKeys.add(verifyIssueKey(issue))
+        continue
+      }
+    }
     let hit = false
     for (const [ruleId, ids] of touchedBy) {
       if (ids.has(issue.expressId)) { introducedBy.set(ruleId, (introducedBy.get(ruleId) ?? 0) + 1); hit = true }
     }
     if (!hit) unattributed++
   }
-  const scoreDropped = calculateQualityScore({ issues: nonHeader(result.issues) })
+  // Exposed issues are left out of the score comparison as well.
+  const judged = nonHeader(result.issues).filter((i) => !exposedKeys.has(verifyIssueKey(i)))
+  const scoreDropped = calculateQualityScore({ issues: judged })
     < calculateQualityScore({ issues: nonHeader(beforeIssues) })
 
   const suspects = new Set<string>(introducedBy.keys())
@@ -321,6 +354,7 @@ export async function applyAndRevalidate(
       ruleId: b.ruleId,
       resolved: rejected.has(b.ruleId) ? 0 : resolvedByRule.get(b.ruleId) ?? 0,
       introduced: introducedBy.get(b.ruleId) ?? 0,
+      ...(exposedBy.has(b.ruleId) ? { exposed: exposedBy.get(b.ruleId)! } : {}),
       status: rejected.has(b.ruleId) ? 'rejected' : review.has(b.ruleId) ? 'review' : 'accepted',
     })),
     rejected: [...rejected],
@@ -329,4 +363,9 @@ export async function applyAndRevalidate(
     skippedDiffs,
     afterResult,
   }
+}
+
+/** True when every fixer was rolled back: the "fixed" file equals the input. */
+export function nothingKept(result: Pick<VerifyLoopResult, 'perFixer'>): boolean {
+  return result.perFixer.length > 0 && result.perFixer.every((p) => p.status === 'rejected')
 }
