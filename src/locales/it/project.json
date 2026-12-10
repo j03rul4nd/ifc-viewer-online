@@ -1,0 +1,101 @@
+{
+  "checks": {
+    "title": "Controlli tra modelli",
+    "optional": "Controlli di progetto opzionali. Non cambiano il punteggio di salute.",
+    "severity": {
+      "E": "Errore",
+      "W": "Avviso",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} piano/i differiscono dal modello di riferimento, fino a {{maxM}} m (es. {{storey}}).",
+    "consistentOffset": "Tutti i piani sono a {{maxM}} m dal riferimento. Probabilmente uno sfalsamento strutturale (estradosso solaio rispetto a pavimento finito)."
+  },
+  "x02": {
+    "georefMismatch": "La georeferenziazione differisce dal modello di riferimento {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "L'origine della griglia condivisa è a {{deltaM}} m dal riferimento.",
+    "farApart": "Questo modello non si sovrappone al riferimento ed è lontano. Controlla le unità o le coordinate condivise."
+  },
+  "x04": {
+    "duplicates": "{{count}} elemento/i con lo stesso GlobalId esistono anche in {{other}}. Carica entrambi i modelli per elencarli."
+  },
+  "x05": {
+    "structureInArchitecture": "Elementi strutturali ({{classes}}, {{count}}) sono modellati nel modello architettonico mentre esiste un modello strutturale.",
+    "architectureAsStructure": "Il modello architettonico contiene elementi strutturali ({{classes}}). Funge da riferimento strutturale.",
+    "flowInStructure": "Elementi di distribuzione ({{classes}}, {{count}}) sono modellati nel modello strutturale."
+  },
+  "x06": {
+    "missingDiscipline": "Nessun modello {{discipline}} trovato. Un progetto {{projectType}} di solito ne ha uno."
+  },
+  "x07": {
+    "notSameProject": "Questi {{count}} modelli potrebbero non appartenere allo stesso progetto. Gli altri controlli tra modelli sono sospesi."
+  },
+  "ui": {
+    "title": "Progetto",
+    "noEvidence": "nessuna evidenza",
+    "function": "Funzione",
+    "mission": "Missione",
+    "why": "Perché?",
+    "evidence": "Evidenze",
+    "models": "Modelli: {{count}}",
+    "findings": "Rilievi: {{count}}",
+    "noFindings": "Nessun rilievo tra modelli.",
+    "showModel": "Mostra i problemi di questo modello",
+    "loading": "Lettura della federazione…",
+    "error": "Contesto di progetto non disponibile per questi modelli.",
+    "source": "Fonte",
+    "projectLevel": "Livello di progetto",
+    "reference": "Modello di riferimento",
+    "confidenceLabel": "Affidabilità",
+    "roleLabel": "Ruolo",
+    "relationsTitle": "Relazioni",
+    "expand": "Espandi",
+    "collapse": "Comprimi",
+    "confidence": {
+      "low": "bassa",
+      "medium": "media",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autore",
+      "reference": "riferimento",
+      "coordination": "coordinamento",
+      "survey": "rilievo",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Architettura",
+      "structure": "Strutture",
+      "mep-hvac": "HVAC",
+      "mep-plumbing": "Idraulica",
+      "mep-electrical": "Elettrico",
+      "mep": "Impianti",
+      "fire": "Antincendio",
+      "site-landscape": "Sistemazioni esterne",
+      "civil-infra": "Opere civili / infrastrutture",
+      "interior": "Interni",
+      "coordination": "Coordinamento",
+      "mixed": "Misto"
+    },
+    "missionId": {
+      "new-build": "Nuova costruzione",
+      "renovation": "Ristrutturazione",
+      "extension": "Ampliamento",
+      "infrastructure-upgrade": "Adeguamento infrastrutturale",
+      "as-built-handover": "Consegna as-built",
+      "fit-out": "Allestimento interni"
+    },
+    "relations": {
+      "sameProject": "Stesso progetto",
+      "storeys": "Piani",
+      "georef": "Georeferenziazione",
+      "origin": "Origine",
+      "ok": "allineato",
+      "warn": "verificare",
+      "error": "non coincide"
+    }
+  }
+}

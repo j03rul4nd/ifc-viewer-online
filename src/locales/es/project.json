@@ -2,7 +2,11 @@
   "checks": {
     "title": "Comprobaciones entre modelos",
     "optional": "Comprobaciones opcionales del proyecto. No cambian la puntuación de salud.",
-    "severity": { "E": "Error", "W": "Aviso", "I": "Info" }
+    "severity": {
+      "E": "Error",
+      "W": "Aviso",
+      "I": "Info"
+    }
   },
   "x01": {
     "storeyOffset": "{{count}} planta(s) difieren del modelo de referencia, hasta {{maxM}} m (p. ej. {{storey}}).",
@@ -28,5 +32,70 @@
   },
   "x07": {
     "notSameProject": "Puede que estos {{count}} modelos no sean del mismo proyecto. Las demás comprobaciones entre modelos quedan en pausa."
+  },
+  "ui": {
+    "title": "Proyecto",
+    "noEvidence": "sin evidencia",
+    "function": "Función",
+    "mission": "Misión",
+    "why": "¿Por qué?",
+    "evidence": "Evidencia",
+    "models": "Modelos: {{count}}",
+    "findings": "Hallazgos: {{count}}",
+    "noFindings": "Sin hallazgos entre modelos.",
+    "showModel": "Ver las incidencias de este modelo",
+    "loading": "Leyendo la federación…",
+    "error": "No hay contexto de proyecto para estos modelos.",
+    "source": "Fuente",
+    "projectLevel": "Nivel de proyecto",
+    "reference": "Modelo de referencia",
+    "confidenceLabel": "Confianza",
+    "roleLabel": "Rol",
+    "relationsTitle": "Relaciones",
+    "expand": "Desplegar",
+    "collapse": "Plegar",
+    "confidence": {
+      "low": "baja",
+      "medium": "media",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autor",
+      "reference": "referencia",
+      "coordination": "coordinación",
+      "survey": "levantamiento",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Arquitectura",
+      "structure": "Estructura",
+      "mep-hvac": "Climatización",
+      "mep-plumbing": "Fontanería",
+      "mep-electrical": "Electricidad",
+      "mep": "Instalaciones",
+      "fire": "Protección contra incendios",
+      "site-landscape": "Urbanización y paisaje",
+      "civil-infra": "Obra civil / infraestructura",
+      "interior": "Interiorismo",
+      "coordination": "Coordinación",
+      "mixed": "Mixto"
+    },
+    "missionId": {
+      "new-build": "Obra nueva",
+      "renovation": "Rehabilitación",
+      "extension": "Ampliación",
+      "infrastructure-upgrade": "Mejora de infraestructura",
+      "as-built-handover": "Entrega as-built",
+      "fit-out": "Adecuación interior"
+    },
+    "relations": {
+      "sameProject": "Mismo proyecto",
+      "storeys": "Plantas",
+      "georef": "Georreferenciación",
+      "origin": "Origen",
+      "ok": "alineado",
+      "warn": "revisar",
+      "error": "no coincide"
+    }
   }
 }

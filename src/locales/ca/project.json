@@ -1,0 +1,101 @@
+{
+  "checks": {
+    "title": "Comprovacions entre models",
+    "optional": "Comprovacions opcionals del projecte. No canvien la puntuació de salut.",
+    "severity": {
+      "E": "Error",
+      "W": "Avís",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} planta(es) difereixen del model de referència, fins a {{maxM}} m (p. ex. {{storey}}).",
+    "consistentOffset": "Totes les plantes estan a {{maxM}} m de la referència. Probablement un desfasament estructural (cara superior de forjat davant de paviment acabat)."
+  },
+  "x02": {
+    "georefMismatch": "La georeferenciació difereix del model de referència {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "L'origen de la quadrícula compartida és a {{deltaM}} m de la referència.",
+    "farApart": "Aquest model no se superposa amb la referència i és lluny. Comproveu les unitats o les coordenades compartides."
+  },
+  "x04": {
+    "duplicates": "{{count}} element(s) amb el mateix GlobalId també existeixen a {{other}}. Carregueu els dos models per llistar-los."
+  },
+  "x05": {
+    "structureInArchitecture": "Hi ha elements estructurals ({{classes}}, {{count}}) al model d'arquitectura mentre existeix un model estructural.",
+    "architectureAsStructure": "El model d'arquitectura conté elements estructurals ({{classes}}). Actua com a referència estructural.",
+    "flowInStructure": "Hi ha elements de distribució ({{classes}}, {{count}}) al model estructural."
+  },
+  "x06": {
+    "missingDiscipline": "No s'ha trobat cap model de {{discipline}}. Un projecte de tipus {{projectType}} sol tenir-ne un."
+  },
+  "x07": {
+    "notSameProject": "Aquests {{count}} models potser no pertanyen al mateix projecte. Les altres comprovacions entre models estan en pausa."
+  },
+  "ui": {
+    "title": "Projecte",
+    "noEvidence": "sense evidència",
+    "function": "Funció",
+    "mission": "Missió",
+    "why": "Per què?",
+    "evidence": "Evidència",
+    "models": "Models: {{count}}",
+    "findings": "Troballes: {{count}}",
+    "noFindings": "Cap troballa entre models.",
+    "showModel": "Mostra les incidències d'aquest model",
+    "loading": "Llegint la federació…",
+    "error": "No hi ha context de projecte per a aquests models.",
+    "source": "Font",
+    "projectLevel": "Nivell de projecte",
+    "reference": "Model de referència",
+    "confidenceLabel": "Confiança",
+    "roleLabel": "Rol",
+    "relationsTitle": "Relacions",
+    "expand": "Desplega",
+    "collapse": "Plega",
+    "confidence": {
+      "low": "baixa",
+      "medium": "mitjana",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autor",
+      "reference": "referència",
+      "coordination": "coordinació",
+      "survey": "aixecament",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Arquitectura",
+      "structure": "Estructura",
+      "mep-hvac": "Climatització",
+      "mep-plumbing": "Fontaneria",
+      "mep-electrical": "Electricitat",
+      "mep": "Instal·lacions",
+      "fire": "Protecció contra incendis",
+      "site-landscape": "Urbanització i paisatge",
+      "civil-infra": "Obra civil / infraestructura",
+      "interior": "Interiorisme",
+      "coordination": "Coordinació",
+      "mixed": "Mixt"
+    },
+    "missionId": {
+      "new-build": "Obra nova",
+      "renovation": "Rehabilitació",
+      "extension": "Ampliació",
+      "infrastructure-upgrade": "Millora d'infraestructura",
+      "as-built-handover": "Lliurament as-built",
+      "fit-out": "Adequació interior"
+    },
+    "relations": {
+      "sameProject": "Mateix projecte",
+      "storeys": "Plantes",
+      "georef": "Georeferenciació",
+      "origin": "Origen",
+      "ok": "alineat",
+      "warn": "revisar",
+      "error": "no coincideix"
+    }
+  }
+}
