@@ -14,6 +14,8 @@ import { measureAnnotations, measurementsFromViewpoint } from '../lib/measure/bc
 import type { MeasureItem } from '../lib/measure/measure-types'
 import i18n from '../i18n/config'
 import type { BcfTopic, BcfViewpoint, ViewerHandle } from '../types'
+import { bcfAuthorDefault } from '../lib/brand/company-brand'
+import { useCompanyBrand } from '../hooks/useCompanyBrand'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -308,7 +310,8 @@ function BcfDetailView({ topicGuid, viewer, onBack, onDeleted }: DetailProps) {
   const [localDesc,   setLocalDesc]   = useState(topic?.description ?? '')
   const [localAssign, setLocalAssign] = useState(topic?.assignedTo ?? '')
   const [newComment,  setNewComment]  = useState('')
-  const [authorName,  setAuthorName]  = useState(() => localStorage.getItem('bcf-author') ?? '')
+  const company = useCompanyBrand()
+  const [authorName,  setAuthorName]  = useState(() => bcfAuthorDefault(localStorage.getItem('bcf-author'), company, ''))
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
   useEffect(() => {
@@ -610,6 +613,7 @@ interface CreateFormProps {
 function BcfCreateForm({ viewer, onBack, onCreated }: CreateFormProps) {
   const { t } = useTranslation('validation')
   const addTopic = useBcfStore((s) => s.addTopic)
+  const company = useCompanyBrand()
 
   const [title,       setTitle]       = useState('')
   const [type,        setType]        = useState<string>('Issue')
@@ -642,7 +646,7 @@ function BcfCreateForm({ viewer, onBack, onCreated }: CreateFormProps) {
       dueDate:        due || undefined,
       assignedTo:     assigned.trim() || undefined,
       creationDate:   new Date().toISOString(),
-      creationAuthor: localStorage.getItem('bcf-author') ?? 'IFC Viewer',
+      creationAuthor: bcfAuthorDefault(localStorage.getItem('bcf-author'), company, 'IFC Viewer'),
       viewpoints,
       comments:       [],
       source:         'generated',

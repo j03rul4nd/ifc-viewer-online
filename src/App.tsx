@@ -354,6 +354,7 @@ import {
 import type { ModelTreeHandle, RevealOutcome } from './components/ModelTree'
 import { LIGHTS } from './lib/cover/lighting'
 import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
+import SharedByBar from './components/SharedByBar'
 export type { ModelTreeHandle, RevealOutcome }
 
 /**
@@ -5539,6 +5540,8 @@ export default function App() {
             />
           </React.Suspense>
             )}
+            {/* W7: "Shared by <company>" when the link carries ?by= */}
+            <SharedByBar />
             {effectiveChrome.showToolbar && (
               // Phones: the toolbar floats over the scene (capsules, see
               // Toolbar) instead of taking a 44px band; the scene gets the

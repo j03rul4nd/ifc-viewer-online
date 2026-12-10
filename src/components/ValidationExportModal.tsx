@@ -40,6 +40,8 @@ import { buildBadgeMarkdown } from '../lib/share-report'
 import { SheetGrip } from './mobile/SheetGrip'
 import BrandLogoField from './BrandLogoField'
 import { loadBrandLogo } from '../lib/brand/brand-logo'
+import { brandHtml } from '../lib/brand/company-brand'
+import { useCompanyBrand } from '../hooks/useCompanyBrand'
 import CertifiedSendOffer from './honey/CertifiedSendOffer'
 import { canShowCertifiedSend } from '../lib/honey/certified-send'
 import { versionOfferSurface } from '../lib/honey/version-match'
@@ -87,6 +89,7 @@ function buildCertificate(
   profileName: string,
   profileId: string,
   brandLogo?: string | null,
+  brandName?: string,
 ): ValidationCertificate {
   const covered   = getCoveredCategories(rules)
   const uncovered = ALL_CATEGORIES.filter((c) => !covered.includes(c))
@@ -111,6 +114,7 @@ function buildCertificate(
     appVersion:   APP_VERSION,
     durationMs:   entry.result.durationMs,
     ...(brandLogo ? { brandLogo } : {}),
+    ...(brandName ? { brandName } : {}),
   }
 }
 
@@ -181,7 +185,10 @@ export default function ValidationExportModal({
   const [format, setFormat]           = useState<ExportFormat>('json')
   // 'combined' = one file with all selected models; 'split' = one file per model in a .zip
   const [packaging, setPackaging]     = useState<'combined' | 'split'>('combined')
-  const [brandLogo, setBrandLogo]     = useState<string | null>(() => loadBrandLogo())
+  const [ownLogo, setBrandLogo]       = useState<string | null>(() => loadBrandLogo())
+  // W7: the workspace brand fills in when the plan includes it; null keeps today's output.
+  const company = useCompanyBrand()
+  const brandLogo = ownLogo ?? company?.logo ?? null
 
   // ── Verifiable certificate (F1) — only exists when a backend is configured ────
   type CertifyUiState = 'idle' | 'busy' | 'failed' | { response: CertifyResponse }
@@ -248,7 +255,7 @@ export default function ValidationExportModal({
         return { ext: 'csv', mime: 'text/csv', data: [CSV_HEADER, ...rows].join('\n') }
       }
       case 'certificate': {
-        const cert = buildCertificate(entry, rules, profileName, profileId, brandLogo)
+        const cert = buildCertificate(entry, rules, profileName, profileId, brandLogo, company?.name)
         return { ext: 'json', mime: 'application/json', data: JSON.stringify(cert, null, 2) }
       }
       case 'bcf': {
@@ -290,7 +297,7 @@ export default function ValidationExportModal({
       // Product names — identical in every locale, so not i18n keys.
       toolNames: { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla Structures', allplan: 'Allplan', civil3d: 'Civil 3D' },
     }
-    return buildDeliveryReportHtml({
+    const html = buildDeliveryReportHtml({
       fileName,
       score,
       profileName,
@@ -301,8 +308,10 @@ export default function ValidationExportModal({
       locale: i18n.language.slice(0, 2),
       strings: s,
       appLabel: `IFC Viewer Online v${APP_VERSION}`,
-      brandLogo,
+      brandLogo: ownLogo,
     })
+    // W7 company bar; its logo is left out when the report already carries one.
+    return brandHtml(html, company && ownLogo ? { ...company, logo: undefined } : company)
   }
 
   function recomputeStats(issues: ValidationIssue[]) {
@@ -344,7 +353,7 @@ export default function ValidationExportModal({
       }
       case 'certificate': {
         // A combined certificate wraps one certificate per model.
-        const certs = selectedModels.map((m) => buildCertificate(m, rules, profileName, profileId, brandLogo))
+        const certs = selectedModels.map((m) => buildCertificate(m, rules, profileName, profileId, brandLogo, company?.name))
         return { ext: 'json', mime: 'application/json', data: JSON.stringify({ certificates: certs }, null, 2) }
       }
       case 'bcf': {
@@ -585,7 +594,7 @@ export default function ValidationExportModal({
           </section>
 
           {(format === 'certificate' || format === 'delivery') && (
-            <BrandLogoField logo={brandLogo} onChange={setBrandLogo} />
+            <BrandLogoField logo={ownLogo} onChange={setBrandLogo} />
           )}
 
           {/* Verifiable certificate (F1) — only rendered with a configured backend */}

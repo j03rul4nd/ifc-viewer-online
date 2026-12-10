@@ -20,6 +20,8 @@ import {
 import { clearRegister, loadRegister, REGISTER_EVENT, saveCompiled, saveRegister } from '../../lib/tender/register-store'
 import { printHtml } from './download'
 import { downloadBcfBlob } from '../../lib/bcf'
+import { bcfAuthorDefault, brandHtml } from '../../lib/brand/company-brand'
+import { useCompanyBrand } from '../../hooks/useCompanyBrand'
 import { EirDatalists, RULE_TYPES, SEVERITIES, defaultsForType, inputCls, RuleFields, RuleScope } from '../eir/EirRuleFields'
 
 const CATEGORIES: RequirementCategory[] = ['model_data', 'naming', 'quality', 'coordination', 'delivery', 'document', 'other']
@@ -61,6 +63,7 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
 }) {
   const { t: tt } = useTranslation('delivery' as never)
   const t = tt as unknown as (k: string, o?: Record<string, unknown>) => string
+  const company = useCompanyBrand()
   const [reg, setReg] = useState<RequirementRegister | null>(() => loadRegister())
   const [open, setOpen] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -197,9 +200,9 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
           <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = '' }} />
         </label>
         <button type="button" className={btn} onClick={() => void matrixXlsx()} data-testid="tender-matrix-xlsx">{t('tender.matrix.xlsx')}</button>
-        <button type="button" className={btn} onClick={() => printHtml(buildMatrixHtml(reg, strings()))}>{t('tender.matrix.print')}</button>
+        <button type="button" className={btn} onClick={() => printHtml(brandHtml(buildMatrixHtml(reg, strings()), company))}>{t('tender.matrix.print')}</button>
         <button type="button" className={btn} data-testid="tender-bcf" disabled={!totals?.byStatus.not_met} title={t('tender.bcfHint')}
-          onClick={() => downloadBcfBlob(registerBcfTopics(reg, { author: t('tender.bcfAuthor'), clause: t('tender.f.ref'), page: t('tender.f.page'), failedOn: t('tender.bcfFailedOn') }), `${stem()}-not-met.bcfzip`)}>
+          onClick={() => downloadBcfBlob(registerBcfTopics(reg, { author: bcfAuthorDefault(null, company, t('tender.bcfAuthor')), clause: t('tender.f.ref'), page: t('tender.f.page'), failedOn: t('tender.bcfFailedOn') }), `${stem()}-not-met.bcfzip`)}>
           {t('tender.bcf', { count: totals?.byStatus.not_met ?? 0 })}
         </button>
         <label className={`${btn} inline-flex items-center cursor-pointer ${reading ? 'opacity-50 pointer-events-none' : ''}`} title={t('tender.pdfHint')}>

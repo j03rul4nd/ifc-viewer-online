@@ -410,5 +410,9 @@
   },
   "notify": {
     "consent": "Usiamo questa email solo per scriverti di questa funzione: una conferma ora, poi quando sarà pronta. Disiscriviti con un clic da qualsiasi email."
+  },
+  "sharedLink": {
+    "by": "Condiviso da {{company}}",
+    "hide": "Nascondi"
   }
 }
