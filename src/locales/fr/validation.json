@@ -614,5 +614,25 @@
     "blockedSize": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié dans le navigateur.",
     "blockedDevice": "Corrections ajoutées sans nouvelle vérification : le fichier est trop volumineux pour être revérifié en toute sécurité sur cet appareil.",
     "failed": "Corrections ajoutées, mais la nouvelle vérification a échoué."
+  },
+  "confirmFix": {
+    "open": "Vérifier et corriger",
+    "title": {
+      "geo": "Corriger le géoréférencement et les unités",
+      "proxy": "Classer les éléments proxy",
+      "qto": "Écrire les quantités calculées"
+    },
+    "description": "Rien n'est écrit tant que vous n'appliquez pas. Le fichier corrigé est revérifié et toute correction qui dégrade le score est annulée.",
+    "loading": "Lecture du modèle…",
+    "blocked": {
+      "size": "Ce modèle est trop volumineux pour prévisualiser les corrections dans le navigateur.",
+      "device": "Ce modèle est trop volumineux pour prévisualiser les corrections sur cet appareil. Ouvrez-le sur un ordinateur."
+    },
+    "error": "Impossible de lire le modèle : {{message}}",
+    "noModel": "Le modèle n'est plus chargé.",
+    "apply": "Appliquer et revérifier",
+    "applying": "Application et revérification…",
+    "cancel": "Annuler",
+    "close": "Fermer"
   }
 }

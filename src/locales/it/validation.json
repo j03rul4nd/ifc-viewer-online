@@ -614,5 +614,25 @@
     "blockedSize": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato nel browser.",
     "blockedDevice": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato in sicurezza su questo dispositivo.",
     "failed": "Correzioni aggiunte, ma il nuovo controllo non è riuscito."
+  },
+  "confirmFix": {
+    "open": "Rivedi e correggi",
+    "title": {
+      "geo": "Correggi georeferenziazione e unità",
+      "proxy": "Classifica gli elementi proxy",
+      "qto": "Scrivi le quantità calcolate"
+    },
+    "description": "Non viene scritto nulla finché non applichi. Il file corretto viene ricontrollato e ogni correzione che peggiora il punteggio viene annullata.",
+    "loading": "Lettura del modello…",
+    "blocked": {
+      "size": "Questo modello è troppo grande per l'anteprima delle correzioni nel browser.",
+      "device": "Questo modello è troppo grande per l'anteprima delle correzioni su questo dispositivo. Aprilo su un computer."
+    },
+    "error": "Impossibile leggere il modello: {{message}}",
+    "noModel": "Il modello non è più caricato.",
+    "apply": "Applica e ricontrolla",
+    "applying": "Applicazione e ricontrollo…",
+    "cancel": "Annulla",
+    "close": "Chiudi"
   }
 }

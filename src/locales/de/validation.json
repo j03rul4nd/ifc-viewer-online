@@ -614,5 +614,25 @@
     "blockedSize": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie im Browser erneut zu prüfen.",
     "blockedDevice": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie auf diesem Gerät sicher erneut zu prüfen.",
     "failed": "Korrekturen hinzugefügt, aber die erneute Prüfung ist fehlgeschlagen."
+  },
+  "confirmFix": {
+    "open": "Prüfen und korrigieren",
+    "title": {
+      "geo": "Georeferenzierung und Einheiten korrigieren",
+      "proxy": "Proxy-Elemente klassifizieren",
+      "qto": "Berechnete Mengen schreiben"
+    },
+    "description": "Nichts wird geschrieben, bevor Sie anwenden. Die korrigierte Datei wird erneut geprüft, und jede Korrektur, die die Bewertung verschlechtert, wird zurückgenommen.",
+    "loading": "Modell wird gelesen…",
+    "blocked": {
+      "size": "Dieses Modell ist zu groß für eine Vorschau der Korrekturen im Browser.",
+      "device": "Dieses Modell ist zu groß für eine Vorschau der Korrekturen auf diesem Gerät. Öffnen Sie es auf einem Computer."
+    },
+    "error": "Modell konnte nicht gelesen werden: {{message}}",
+    "noModel": "Das Modell ist nicht mehr geladen.",
+    "apply": "Anwenden und erneut prüfen",
+    "applying": "Wird angewendet und erneut geprüft…",
+    "cancel": "Abbrechen",
+    "close": "Schließen"
   }
 }

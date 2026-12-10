@@ -26,6 +26,7 @@
 // in one worker. Copy-avoidance only trims the edges; the size gate
 // (verifyLoopGate) is what protects phones.
 
+import { RULES_CHECKING_PROXIES } from '../../workers/validator-proxy-rules'
 import type { EditDiff, RulesConfig, ValidationIssue, ValidationResult } from '../../types'
 import { calculateQualityScore } from '../quality-score'
 import { APP_VERSION } from '../app-version'
@@ -184,15 +185,7 @@ export function planFixerBatches(issues: readonly ValidationIssue[], ctx: FixCon
   return [...byRule].map(([ruleId, diffs]) => ({ ruleId, diffs }))
 }
 
-/**
- * Rules that already evaluate IfcBuildingElementProxy (validator.worker.ts:
- * CONTAINMENT_ELEMENT_TYPES and the GUID scan). A new issue from one of these
- * on a reclassified element is a real regression; any other rule simply did
- * not look at the element while it was a proxy.
- */
-export const RULES_CHECKING_PROXIES: ReadonlySet<string> = new Set([
-  'RULE_DUPLICATE_GUID', 'RULE_INVALID_GUID_FORMAT', 'RULE_ORPHAN_ELEMENT', 'RULE_WRONG_CONTAINER', 'RULE_PROXY_OVERUSE',
-])
+export { RULES_CHECKING_PROXIES }
 
 /** Ids a batch turned from a proxy into a typed class. */
 const reclassifiedIds = (b: FixerBatch): Set<number> =>
