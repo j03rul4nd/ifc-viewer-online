@@ -22,6 +22,7 @@ import { fixGuideUrl } from '../../lib/fix-guide-url'
 import type { ScoreContribution } from '../../lib/validator'
 import { getConfirmFixer, getEditField, isNameEditable as isNameEditableRule } from '../../lib/autofix/registry'
 import ContextChips from '../validation/ContextChips'
+import ProjectSheet from '../project/ProjectSheet'
 import { isBatchRenameRule, type BatchRenameRule } from '../../lib/fix/batch-rename'
 import type { PendingIndex } from '../../lib/fix/pending'
 import type { FixSummary } from '../../lib/fix/score-delta'
@@ -363,6 +364,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   {runDiff.scoreDelta !== 0 ? ` · ${t('runDiff.scoreDelta', { delta: `${runDiff.scoreDelta > 0 ? '+' : ''}${runDiff.scoreDelta}` })}` : ''}
                 </Strip>
               )}
+              {!busy && <ProjectSheet onScopeModel={setModelFilter} />}
               <ContextChips hidden={busy} mobile scopedModelId={modelFilter} />
               <ProjectMemoryBar hidden={busy} />
               {mutedCount > 0 && !busy && (
