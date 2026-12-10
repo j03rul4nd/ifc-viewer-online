@@ -638,7 +638,8 @@
     "advice": {
       "project-georef-mismatch": "地理参照与参考模型 {{reference}} 不一致。请使用与参考模型相同的共享坐标和地图转换导出。",
       "project-storey-offset": "楼层标高与参考模型 {{reference}} 不一致。导出前请将标高与参考模型对齐。",
-      "project-origin-shift": "该模型的位置远离参考模型 {{reference}}。请检查单位并使用参考模型的共享原点。"
+      "project-origin-shift": "该模型的位置远离参考模型 {{reference}}。请检查单位并使用参考模型的共享原点。",
+      "project-discipline-misplaced": "该模型的专业与其部分构件（{{classes}}）不符，例如结构模型中的风管。可能是导出时范围或过滤器设置错误，或这些构件属于其他专业的模型。请检查导出过滤器，或将其移到正确的模型中。"
     },
     "why": {
       "structure": {

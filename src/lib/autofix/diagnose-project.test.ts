@@ -131,4 +131,23 @@ describe('diagnose with project context (E-PROJECT P8)', () => {
     expect(verifiedSources.has(why!.source)).toBe(true)
     expect(disciplineWhy(project([s], s.modelId), ['RULE_MISSING_TYPE'])).toBeUndefined()
   })
+  it('X-05 alone (flow classes in the structure model) produces a discipline-misplaced cause with localised advice', () => {
+    const s = hotel.find((x) => x.summary.modelKey.iso19650?.role === 'S')!
+    const p = project(hotel, s.modelId)
+    const x05 = {
+      id: 'X-05' as const, severity: 'W' as const, modelId: s.modelId, discipline: 'structure',
+      messageKey: 'x05.flowInStructure', params: { classes: 'IfcDuctSegment', count: 3 }, evidence: [], sources: [...verifiedSources].slice(0, 1),
+    }
+    for (const findings of [[x05], [{ ...x05, severity: 'I' as const }]]) {
+      const top = diagnose([], revit, {}, { ...p, findings })[0]
+      expect(top?.id).toBe('project-discipline-misplaced')
+      expect(top?.project?.finding.id).toBe('X-05')
+    }
+    // also without a reference model in the federation
+    const noRef = { ...p, ctx: { ...p.ctx, relations: { ...p.ctx.relations, reference: '' } }, findings: [x05] }
+    expect(diagnose([], revit, {}, noRef)[0]?.id).toBe('project-discipline-misplaced')
+    const advice = (enValidation as unknown as { probableCause: { advice: Record<string, string> } }).probableCause.advice['project-discipline-misplaced']
+    expect(advice).toMatch(/export filter/)
+    expect(advice).toContain('{{classes}}')
+  })
 })

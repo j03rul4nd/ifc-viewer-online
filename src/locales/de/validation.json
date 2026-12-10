@@ -639,7 +639,8 @@
     "advice": {
       "project-georef-mismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab. Exportieren Sie mit denselben gemeinsamen Koordinaten und derselben Kartenkonvertierung wie die Referenz.",
       "project-storey-offset": "Die Geschosshöhen weichen vom Referenzmodell {{reference}} ab. Richten Sie die Ebenen vor dem Export an der Referenz aus.",
-      "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz."
+      "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz.",
+      "project-discipline-misplaced": "Die Disziplin dieses Modells passt nicht zu einigen seiner Elemente ({{classes}}), z. B. Kanäle in einem Tragwerksmodell. Vermutlich wurde es mit falschem Umfang oder Filter exportiert, oder diese Elemente gehören in das Modell einer anderen Disziplin. Prüfen Sie den Exportfilter oder verschieben Sie sie in das richtige Modell."
     },
     "why": {
       "structure": {

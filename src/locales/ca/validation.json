@@ -639,7 +639,8 @@
     "advice": {
       "project-georef-mismatch": "La georeferenciació difereix del model de referència {{reference}}. Exporta amb les mateixes coordenades compartides i conversió de mapa que la referència.",
       "project-storey-offset": "Els nivells de planta difereixen del model de referència {{reference}}. Alinea els nivells amb la referència abans d'exportar.",
-      "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència."
+      "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència.",
+      "project-discipline-misplaced": "La disciplina d'aquest model no coincideix amb alguns dels seus elements ({{classes}}), p. ex. conductes en un model d'estructura. Probablement es va exportar amb un abast o filtre equivocat, o aquests elements pertanyen al model d'una altra disciplina. Revisa el filtre d'exportació o mou-los al model correcte."
     },
     "why": {
       "structure": {

@@ -39,6 +39,7 @@ export type DiagnosisId =
   | 'project-georef-mismatch'
   | 'project-storey-offset'
   | 'project-origin-shift'
+  | 'project-discipline-misplaced'
 
 export interface Diagnosis {
   id: DiagnosisId
@@ -130,8 +131,9 @@ export function diagnose(
       const linked = out.find((d) => !d.project && d.evidenceRuleIds.some((r) => cited.includes(r)))
       if (linked) linked.project = c
       // A cause of its own only when the model shows the symptom or a verified source backs it.
-      if (cited.length === 0 && c.confidence <= 0.4) continue
-      const d = mk(c.id, `${c.finding.id} against reference ${c.referenceFileName}`, tool, cited, c.confidence)
+      // A self-contained finding (X-05) has no validator symptom: the finding itself is the evidence.
+      if (cited.length === 0 && c.confidence <= 0.4 && c.explains.length > 0) continue
+      const d = mk(c.id, c.referenceFileName ? `${c.finding.id} against reference ${c.referenceFileName}` : `${c.finding.id} in this model`, tool, cited, c.confidence)
       d.project = c
       out.push(d)
     }

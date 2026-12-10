@@ -639,7 +639,8 @@
     "advice": {
       "project-georef-mismatch": "La georeferenziazione differisce dal modello di riferimento {{reference}}. Esporta con le stesse coordinate condivise e la stessa conversione cartografica del riferimento.",
       "project-storey-offset": "I livelli di piano differiscono dal modello di riferimento {{reference}}. Allinea i livelli al riferimento prima di esportare.",
-      "project-origin-shift": "Questo modello è posizionato lontano dal modello di riferimento {{reference}}. Controlla le unità e usa l'origine condivisa del riferimento."
+      "project-origin-shift": "Questo modello è posizionato lontano dal modello di riferimento {{reference}}. Controlla le unità e usa l'origine condivisa del riferimento.",
+      "project-discipline-misplaced": "La disciplina di questo modello non corrisponde ad alcuni dei suoi elementi ({{classes}}), ad es. condotte in un modello strutturale. Probabilmente è stato esportato con ambito o filtro errati, oppure quegli elementi appartengono al modello di un'altra disciplina. Controlla il filtro di esportazione o spostali nel modello corretto."
     },
     "why": {
       "structure": {

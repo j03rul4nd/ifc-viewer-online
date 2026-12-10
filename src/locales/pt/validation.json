@@ -639,7 +639,8 @@
     "advice": {
       "project-georef-mismatch": "A georreferenciação difere do modelo de referência {{reference}}. Exporte com as mesmas coordenadas partilhadas e conversão de mapa que a referência.",
       "project-storey-offset": "Os níveis de piso diferem do modelo de referência {{reference}}. Alinhe os níveis com a referência antes de exportar.",
-      "project-origin-shift": "Este modelo está colocado longe do modelo de referência {{reference}}. Verifique as unidades e use a origem partilhada da referência."
+      "project-origin-shift": "Este modelo está colocado longe do modelo de referência {{reference}}. Verifique as unidades e use a origem partilhada da referência.",
+      "project-discipline-misplaced": "A disciplina deste modelo não corresponde a alguns dos seus elementos ({{classes}}), p. ex. condutas num modelo de estrutura. Provavelmente foi exportado com âmbito ou filtro errados, ou esses elementos pertencem ao modelo de outra disciplina. Reveja o filtro de exportação ou mova-os para o modelo correto."
     },
     "why": {
       "structure": {
