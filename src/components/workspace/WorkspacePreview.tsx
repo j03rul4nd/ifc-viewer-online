@@ -35,6 +35,9 @@ import ContactDialog from './ContactDialog'
 import GuidedTour from './GuidedTour'
 import { TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
 import { useTx, rich } from './i18n'
+import { WorkspaceSearch } from './search/CommandPalette'
+import { QuickAccessNav, QuickAccessPanel } from './search/QuickAccess'
+import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
 
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace`
@@ -172,6 +175,11 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // Offered once per tour, never started on its own.
   const offerTour = pageTour && !seen.has(pageTour.id) && !tour ? pageTour : undefined
   const status = data.account.status
+  // Search and quick access (./search): recents, most used and stars, kept in this browser.
+  const quick = useQuickAccess()
+  useRecordVisits(section, path, data)
+  const runner = useMemo(() => ({ ...actions, pageTour: () => { if (pageTour) setTour(pageTour) } }), [actions, pageTour])
+  const allowed = useMemo(() => new Set<string>(visible.map((s) => s.id)), [visible])
   const light = usePrefersLight()
   return (
     <AccessContext.Provider value={access}>
@@ -212,6 +220,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             </label>
           </div>
         </details>
+        <WorkspaceSearch data={data} visible={visible} runner={runner} quick={quick} current={currentRef(section, path, data)} />
         <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>
         <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className="w-8 h-8 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"><LifeBuoy size={16} aria-hidden /></button>
         <details className="relative" data-account-menu>
@@ -258,6 +267,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
                 </div>
               )
             })}
+            <QuickAccessNav quick={quick} runner={runner} allowed={allowed} />
             <details className="mt-4 group" open={soonActive || undefined}>
               <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[28px] px-2.5 text-[12px] text-[var(--text-faint)] hover:text-[var(--text)]">
                 <ChevronRight aria-hidden size={13} className="transition-transform group-open:rotate-90" />{tx("Coming soon")}
@@ -298,6 +308,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               </div>
             </div>
           )}
+          {section === 'overview' && scenario !== 'loading' && scenario !== 'error' && <QuickAccessPanel quick={quick} runner={runner} allowed={allowed} />}
           {body}
         </main>
       </div>
