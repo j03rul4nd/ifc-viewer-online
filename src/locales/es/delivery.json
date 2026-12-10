@@ -549,6 +549,29 @@
       "reason_required": "Escribe antes el motivo.",
       "by_required": "Escribe antes tu nombre.",
       "not_allowed": "No se permite en este requisito."
+    },
+    "importIds": "Importar IDS",
+    "idsInvalid": "Ese archivo no es un IDS.",
+    "idsProposed_one": "{{count}} requisito del IDS queda propuesto: acéptalo para usarlo.",
+    "idsProposed_other": "{{count}} requisitos del IDS quedan propuestos: acéptalos para usarlos.",
+    "idsSkipped_one": "{{count}} parte no se pudo convertir en regla.",
+    "idsSkipped_other": "{{count}} partes no se pudieron convertir en reglas.",
+    "proposed_one": "{{count}} requisito propuesto",
+    "proposed_other": "{{count}} requisitos propuestos",
+    "acceptAll": "Aceptar todos",
+    "accept": "Aceptar",
+    "discard": "Descartar",
+    "matrix": {
+      "sheet": "Matriz de cumplimiento",
+      "title": "Matriz de cumplimiento",
+      "generated": "Generada",
+      "status": "Estado",
+      "evidence": "Evidencia",
+      "date": "Fecha",
+      "note": "Nota",
+      "footer": "Evidencia de que las comprobaciones indicadas se ejecutaron sobre los archivos nombrados y de lo que devolvieron. No es un certificado de cumplimiento.",
+      "xlsx": "Matriz (Excel)",
+      "print": "Matriz (imprimir / PDF)"
     }
   }
 }

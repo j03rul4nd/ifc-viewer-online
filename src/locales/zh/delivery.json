@@ -549,6 +549,29 @@
       "reason_required": "请先填写原因。",
       "by_required": "请先填写您的姓名。",
       "not_allowed": "此需求不允许此操作。"
+    },
+    "importIds": "导入 IDS",
+    "idsInvalid": "该文件不是 IDS。",
+    "idsProposed_one": "已从 IDS 提议 {{count}} 条需求：接受后才能使用。",
+    "idsProposed_other": "已从 IDS 提议 {{count}} 条需求：接受后才能使用。",
+    "idsSkipped_one": "{{count}} 个部分无法转换为规则。",
+    "idsSkipped_other": "{{count}} 个部分无法转换为规则。",
+    "proposed_one": "{{count}} 条提议的需求",
+    "proposed_other": "{{count}} 条提议的需求",
+    "acceptAll": "全部接受",
+    "accept": "接受",
+    "discard": "舍弃",
+    "matrix": {
+      "sheet": "合规矩阵",
+      "title": "合规矩阵",
+      "generated": "生成于",
+      "status": "状态",
+      "evidence": "证据",
+      "date": "日期",
+      "note": "备注",
+      "footer": "证明所列检查已在指定文件上运行及其结果的证据。这不是合规证书。",
+      "xlsx": "矩阵 (Excel)",
+      "print": "矩阵 (打印 / PDF)"
     }
   }
 }

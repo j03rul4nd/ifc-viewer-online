@@ -549,6 +549,29 @@
       "reason_required": "Erst die Begründung eingeben.",
       "by_required": "Erst Ihren Namen eingeben.",
       "not_allowed": "Für diese Anforderung nicht erlaubt."
+    },
+    "importIds": "IDS importieren",
+    "idsInvalid": "Diese Datei ist keine IDS.",
+    "idsProposed_one": "{{count}} Anforderung aus der IDS ist vorgeschlagen: übernehmen Sie sie, um sie zu nutzen.",
+    "idsProposed_other": "{{count}} Anforderungen aus der IDS sind vorgeschlagen: übernehmen Sie sie, um sie zu nutzen.",
+    "idsSkipped_one": "{{count}} Teil ließ sich nicht in eine Regel umwandeln.",
+    "idsSkipped_other": "{{count}} Teile ließen sich nicht in Regeln umwandeln.",
+    "proposed_one": "{{count}} vorgeschlagene Anforderung",
+    "proposed_other": "{{count}} vorgeschlagene Anforderungen",
+    "acceptAll": "Alle übernehmen",
+    "accept": "Übernehmen",
+    "discard": "Verwerfen",
+    "matrix": {
+      "sheet": "Compliance-Matrix",
+      "title": "Compliance-Matrix",
+      "generated": "Erstellt",
+      "status": "Status",
+      "evidence": "Nachweis",
+      "date": "Datum",
+      "note": "Hinweis",
+      "footer": "Nachweis, dass die aufgeführten Prüfungen auf den genannten Dateien liefen, und was sie ergaben. Kein Konformitätszertifikat.",
+      "xlsx": "Matrix (Excel)",
+      "print": "Matrix (Drucken / PDF)"
     }
   }
 }

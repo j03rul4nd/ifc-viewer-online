@@ -12,12 +12,13 @@ import type { GateCheck, GateSeverity } from '../../lib/quality-gate/gate'
 import type { NamingRule } from '../../lib/requirements/iso-naming'
 import type { RequirementsPayload } from '../../lib/requirements/requirements-link'
 import {
-  compileRegister, deriveStatus, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
+  acceptRecord, buildMatrixHtml, buildMatrixXlsx, compileRegister, deriveStatus, recordsFromIds, type MatrixStrings, isMachineVerified, newRegister, nextRecordId, parseRegisterJson, registerToJson,
   registerTotals, setOverride, signOff,
   type MethodKind, type RequirementCategory, type RequirementRecord, type RequirementRegister, type RequirementStatus,
   type VerificationMethod,
 } from '../../lib/tender'
 import { clearRegister, loadRegister, REGISTER_EVENT, saveCompiled, saveRegister } from '../../lib/tender/register-store'
+import { printHtml } from './download'
 import { EirDatalists, RULE_TYPES, SEVERITIES, defaultsForType, inputCls, RuleFields, RuleScope } from '../eir/EirRuleFields'
 
 const CATEGORIES: RequirementCategory[] = ['model_data', 'naming', 'quality', 'coordination', 'delivery', 'document', 'other']
@@ -102,6 +103,38 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
     onUse(payload)
   }
 
+  const importIds = async (f: File | undefined) => {
+    if (!reg || !f) return
+    const out = f.size < 5_000_000 ? recordsFromIds(reg, await f.text()) : null
+    if (!out) { setError(t('tender.idsInvalid')); return }
+    setError(null)
+    setNotice(t('tender.idsProposed', { count: out.added }) + (out.warnings.length ? ` ${t('tender.idsSkipped', { count: out.warnings.length })}` : ''))
+    commit(out.register)
+  }
+  const strings = (): MatrixStrings => ({
+    sheet: t('tender.matrix.sheet'), title: t('tender.matrix.title'), generated: t('tender.matrix.generated'),
+    columns: {
+      id: 'ID', ref: t('tender.f.ref'), text: t('tender.f.text'), source: t('tender.f.source'), category: t('tender.f.category'), method: t('tender.f.method'),
+      owner: t('tender.f.owner'), due: t('tender.f.due'), status: t('tender.matrix.status'), evidence: t('tender.matrix.evidence'), sha: 'SHA-256',
+      date: t('tender.matrix.date'), note: t('tender.matrix.note'),
+    },
+    status: Object.fromEntries((['open', 'in_progress', 'met', 'not_met', 'waived', 'not_applicable'] as const).map((k) => [k, t(`tender.status.${k}`)])) as MatrixStrings['status'],
+    method: Object.fromEntries(METHODS.map((k) => [k, t(`tender.method.${k}`)])) as MatrixStrings['method'],
+    category: Object.fromEntries(CATEGORIES.map((k) => [k, t(`tender.cat.${k}`)])) as MatrixStrings['category'],
+    totals: t('tender.totals', { total: '{{total}}', met: '{{met}}', notMet: '{{notMet}}', open: '{{open}}' }),
+    footer: t('tender.matrix.footer'),
+  })
+  const stem = () => reg?.title.replace(/[^\w.-]+/g, '-').toLowerCase() || 'register'
+  const matrixXlsx = async () => {
+    if (!reg) return
+    const bytes = await buildMatrixXlsx(reg, strings())
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
+    a.download = `${stem()}-compliance-matrix.xlsx`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
+  }
+
   if (!reg) {
     return (
       <section className="flex flex-col gap-2 rounded-lg border border-[var(--border)] p-3" data-testid="tender-register">
@@ -120,6 +153,7 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
   }
 
   const accepted = reg.records.filter((r) => r.origin !== 'proposed')
+  const proposed = reg.records.filter((r) => r.origin === 'proposed')
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-[var(--border)] p-3" data-testid="tender-register">
       <EirDatalists />
@@ -130,6 +164,12 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
         <label className={`${btn} inline-flex items-center cursor-pointer`}>
           {t('tender.import')}
           <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = '' }} />
+        </label>
+        <button type="button" className={btn} onClick={() => void matrixXlsx()} data-testid="tender-matrix-xlsx">{t('tender.matrix.xlsx')}</button>
+        <button type="button" className={btn} onClick={() => printHtml(buildMatrixHtml(reg, strings()))}>{t('tender.matrix.print')}</button>
+        <label className={`${btn} inline-flex items-center cursor-pointer`}>
+          {t('tender.importIds')}
+          <input type="file" accept=".ids,.xml" className="sr-only" data-testid="tender-import-ids" onChange={(e) => { void importIds(e.target.files?.[0]); e.target.value = '' }} />
         </label>
         <button type="button" className={btn} onClick={() => { if (window.confirm(t('tender.closeConfirm'))) { clearRegister(); setReg(null) } }}>{t('tender.close')}</button>
       </div>
@@ -158,6 +198,23 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
           </li>
         ))}
       </ul>
+
+      {proposed.length > 0 && (
+        <div className="flex flex-col gap-1 rounded-md border border-dashed border-[var(--border)] p-2" data-testid="tender-proposed">
+          <div className="flex items-center gap-2 text-[12px] text-[var(--text-dim)]">
+            <span className="flex-1">{t('tender.proposed', { count: proposed.length })}</span>
+            <button type="button" className={btn} onClick={() => commit(proposed.reduce((g, r) => acceptRecord(g, r.id), reg))}>{t('tender.acceptAll')}</button>
+          </div>
+          {proposed.map((r) => (
+            <div key={r.id} className="flex items-center gap-2 text-[12.5px]">
+              <span className="font-mono text-[11.5px] text-[var(--text-faint)] w-14 shrink-0">{r.id}</span>
+              <span className="flex-1 min-w-0 truncate">{r.text}</span>
+              <button type="button" className={btn} onClick={() => commit(acceptRecord(reg, r.id))}>{t('tender.accept')}</button>
+              <button type="button" className={btn} onClick={() => commit({ ...reg, records: reg.records.filter((x) => x.id !== r.id) })}>{t('tender.discard')}</button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={btn} onClick={add}>{t('tender.add')}</button>

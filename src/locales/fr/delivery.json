@@ -549,6 +549,29 @@
       "reason_required": "Saisissez d'abord le motif.",
       "by_required": "Saisissez d'abord votre nom.",
       "not_allowed": "Non autorisé pour cette exigence."
+    },
+    "importIds": "Importer un IDS",
+    "idsInvalid": "Ce fichier n'est pas un IDS.",
+    "idsProposed_one": "{{count}} exigence de l'IDS est proposée : acceptez-la pour l'utiliser.",
+    "idsProposed_other": "{{count}} exigences de l'IDS sont proposées : acceptez-les pour les utiliser.",
+    "idsSkipped_one": "{{count}} partie n'a pas pu devenir une règle.",
+    "idsSkipped_other": "{{count}} parties n'ont pas pu devenir des règles.",
+    "proposed_one": "{{count}} exigence proposée",
+    "proposed_other": "{{count}} exigences proposées",
+    "acceptAll": "Tout accepter",
+    "accept": "Accepter",
+    "discard": "Écarter",
+    "matrix": {
+      "sheet": "Matrice de conformité",
+      "title": "Matrice de conformité",
+      "generated": "Générée le",
+      "status": "Statut",
+      "evidence": "Preuve",
+      "date": "Date",
+      "note": "Note",
+      "footer": "Preuve que les contrôles listés ont été exécutés sur les fichiers nommés, avec leur résultat. Ce n'est pas un certificat de conformité.",
+      "xlsx": "Matrice (Excel)",
+      "print": "Matrice (imprimer / PDF)"
     }
   }
 }

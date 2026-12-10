@@ -549,6 +549,29 @@
       "reason_required": "先に理由を入力してください。",
       "by_required": "先に名前を入力してください。",
       "not_allowed": "この要求事項では使用できません。"
+    },
+    "importIds": "IDS を読み込む",
+    "idsInvalid": "このファイルは IDS ではありません。",
+    "idsProposed_one": "IDS から {{count}} 件の要求事項を提案しました。使うには承認してください。",
+    "idsProposed_other": "IDS から {{count}} 件の要求事項を提案しました。使うには承認してください。",
+    "idsSkipped_one": "{{count}} 件はルールに変換できませんでした。",
+    "idsSkipped_other": "{{count}} 件はルールに変換できませんでした。",
+    "proposed_one": "提案中の要求事項 {{count}} 件",
+    "proposed_other": "提案中の要求事項 {{count}} 件",
+    "acceptAll": "すべて承認",
+    "accept": "承認",
+    "discard": "破棄",
+    "matrix": {
+      "sheet": "適合マトリクス",
+      "title": "適合マトリクス",
+      "generated": "作成日",
+      "status": "状態",
+      "evidence": "証拠",
+      "date": "日付",
+      "note": "備考",
+      "footer": "記載のチェックが指定のファイルで実行されたことと、その結果を示す証拠です。適合証明書ではありません。",
+      "xlsx": "マトリクス (Excel)",
+      "print": "マトリクス (印刷 / PDF)"
     }
   }
 }
