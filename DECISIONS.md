@@ -1021,3 +1021,15 @@ MISSING_TYPE and PROXY_OVERUSE.
 **Rejected.** A second validation pipeline for the gate (duplicates `delivery/run-check`). Putting the gate itself behind the team plan and the server (T1 in `features.ts`): the judgment costs nothing to run; history and sharing are what need a server. Changing public prices to 29/79/199 now: only the team tier differs and it is untested (strategy §7).
 
 **Consequences.** Missing evidence yields `pending_review`, never approval. Waivers need a reason and can expire. Results are evidence that a check ran, never a compliance certificate. Server-side gate history, approvals and states remain in `ifc-cloud-api` (dark) until the first payment.
+
+## D-39 · Tender Compliance is a register of records that compiles into the existing package; status comes from evidence
+
+**Date:** 2026-12-10 · **Status:** accepted (design), not built
+
+**Context.** Phase 3 of `docs/product/PRODUCT_STRATEGY.md` asks for requirement records with source, method, owner, status and evidence. The repo already has an EIR → IDS compiler with Excel round-trip, the ISO naming rule, the Quality Gate and a package link that carries IDS, naming, score and gate to the supplier.
+
+**Decision.** A `RequirementRegister` (plain JSON, in the browser) holds records that point back to their source (doc, page, clause, quote) and forward to evidence. Verifiable records compile into the existing package (IDS specs, naming rule, gate checks) with the record id as the spec/check id, so results map back without guessing. Machine-verifiable records change to met / not met only from evidence; a person can only waive or mark not applicable, with a reason. Evidence is bound to a file sha and resets on a new revision. PDF clause extraction is local and rule-based; AI proposals are opt-in and always need a person to accept them. Design and slices TC-1…TC-6 in `docs/product/TENDER_COMPLIANCE.md`.
+
+**Rejected.** A separate requirements engine or a new supplier-facing format (duplicates EIR/IDS and the package). Letting a person mark a verifiable record "met" by hand (breaks the evidence chain). AI extraction on by default or auto-accepted (privacy, false claims).
+
+**Consequences.** No compliance certificate wording anywhere. Free: register and compile; Pro: matrix report and PDF extraction; Team (server, dark): register per organisation with versions.
