@@ -35,6 +35,7 @@ const CATALOGUES = {
   'src/components/workspace/connections-sample.ts': ['label', 'detail', 'note', 'message'],
   'src/components/workspace/plan-sample-data.ts': ['when', 'what'],
   'src/lib/plans/features.ts': ['does'],
+  'src/lib/workspace-workflows/templates.ts': ['title', 'summary', 'body', 'label'],
   'src/lib/plans/ai-credits.ts': ['label'],
 }
 

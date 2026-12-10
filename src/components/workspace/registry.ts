@@ -6,7 +6,7 @@
 
 import type { ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck } from 'lucide-react'
+import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route } from 'lucide-react'
 import type { WorkspaceData, TicketKind } from './sample-data'
 import type { CheckoutItem } from '../../lib/pricing/checkout'
 import Overview from './sections/Overview'
@@ -32,9 +32,10 @@ import Value from './sections/Value'
 import ClientMail from './sections/mail/ClientMail'
 import Rules from './sections/rules/RulesStudio'
 import DeliveryQa from './sections/DeliveryQa'
+import Workflows from './sections/Workflows'
 
 export type SectionId = 'overview' | 'delivery' | 'projects' | 'jobs' | 'certificates' | 'team' | 'billing' | 'settings' | 'privacy' | 'support' | 'scenes' | 'data'
-  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules'
+  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows'
 
 /** Plans in rank order; a section is open to its plan and every plan above. */
 export const PLAN_RANK = { pro: 1, team: 2 } as const
@@ -86,6 +87,7 @@ export interface SectionDef {
 
 export const SECTIONS: SectionDef[] = [
   { id: 'overview', area: 'home', label: 'Overview', short: 'Home', icon: LayoutGrid, requires: 'pro', Component: Overview },
+  { id: 'workflows', area: 'home', label: 'Workflows', short: 'Flows', icon: Route, requires: 'pro', secondary: true, Component: Workflows },
   { id: 'delivery', area: 'quality', label: 'Delivery & QA', short: 'QA', icon: ClipboardCheck, requires: 'pro', Component: DeliveryQa },
   { id: 'quality', area: 'quality', label: 'Quality gate', short: 'Quality', icon: ShieldHalf, requires: 'team', secondary: true, soon: true, pitch: 'Validate every upload with your house standard and publish only what passes.', Component: Quality },
   { id: 'rules', area: 'quality', label: 'Rules', icon: ListChecks, requires: 'pro', secondary: true, soon: true, pitch: 'Write, test and govern your own rules, exported as IDS 1.0.', Component: Rules },
