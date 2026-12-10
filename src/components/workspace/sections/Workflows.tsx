@@ -17,12 +17,13 @@ import { readSignals } from '../../../lib/workspace-workflows/signals'
 import { addItem, goalProgress, isOverdue, listProgress, newId, removeItem, setGoalCurrent, toggleItem, type Checklist, type Goal, type Scope } from '../../../lib/workspace-workflows/checklists'
 import { loadOwnTemplates, loadRuns, saveOwnTemplates, saveRuns, STORE_EVENT } from '../../../lib/workspace-workflows/store'
 import { REGISTER_EVENT } from '../../../lib/tender/register-store'
+import ClientTemplates from './ClientTemplates'
 
-const TABS = [{ id: 'runs', label: 'Workflows' }, { id: 'checklists', label: 'Checklists & goals' }] as const
+const TABS = [{ id: 'runs', label: 'Workflows' }, { id: 'clients', label: 'Client templates' }, { id: 'checklists', label: 'Checklists & goals' }] as const
 type TabId = typeof TABS[number]['id']
 
-/** Built-in text is translated; the user's own is shown as typed. */
-const txIf = (tx: Tx, builtIn: boolean) => (s: string) => (builtIn ? tx(s) : s)
+/** Catalogue text is translated; the user's own has no key and comes back as typed. */
+const txIf = (tx: Tx, _builtIn: boolean) => (s: string) => tx(s)
 
 function follow(step: WorkflowStep) {
   if (step.target.kind === 'section') openWorkspace(step.target.section)
@@ -314,7 +315,7 @@ export default function Workflows({ data, actions }: SectionProps) {
     <>
       <Head title={tx('Workflows')} sub={tx('Typical jobs step by step, with the next action one click away. Checklists and goals for you and the team. Kept in this browser.')} />
       <Tabs tabs={TABS} value={tab} onChange={setTab} label={tx('Workflows')} />
-      {tab === 'runs' ? <WorkflowsTab go={actions.go} /> : <ChecklistsTab data={data} />}
+      {tab === 'runs' ? <WorkflowsTab go={actions.go} /> : tab === 'clients' ? <ClientTemplates onStarted={() => setTab('runs')} /> : <ChecklistsTab data={data} />}
     </>
   )
 }

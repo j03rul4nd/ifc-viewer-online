@@ -36,6 +36,7 @@ const CATALOGUES = {
   'src/components/workspace/plan-sample-data.ts': ['when', 'what'],
   'src/lib/plans/features.ts': ['does'],
   'src/lib/workspace-workflows/templates.ts': ['title', 'summary', 'body', 'label'],
+  'src/lib/workspace-workflows/client-templates.ts': ['title', 'body', 'label', 'text'],
   'src/lib/plans/ai-credits.ts': ['label'],
 }
 

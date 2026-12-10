@@ -6,8 +6,9 @@ import type { KvStore } from '../quality-gate/policy-store'
 import type { Checklist, Goal } from './checklists'
 import type { WorkflowRun } from './runner'
 import type { WorkflowTemplate } from './templates'
+import { sanitizeTemplate, type ClientTemplate } from './client-templates'
 
-export const KEYS = { runs: 'ifc-ws-workflow-runs', templates: 'ifc-ws-workflow-templates', lists: 'ifc-ws-checklists', goals: 'ifc-ws-goals' } as const
+export const KEYS = { runs: 'ifc-ws-workflow-runs', templates: 'ifc-ws-workflow-templates', lists: 'ifc-ws-checklists', goals: 'ifc-ws-goals', clients: 'ifc-ws-client-templates' } as const
 export const STORE_EVENT = 'ifc-ws-workflows'
 
 function kv(s?: KvStore): KvStore | null {
@@ -48,3 +49,12 @@ export const loadLists = (s?: KvStore) => read(KEYS.lists, isList, s)
 export const saveLists = (v: Checklist[], s?: KvStore) => write(KEYS.lists, v, s)
 export const loadGoals = (s?: KvStore) => read(KEYS.goals, isGoal, s)
 export const saveGoals = (v: Goal[], s?: KvStore) => write(KEYS.goals, v, s)
+
+export function loadClientTemplates(s?: KvStore): ClientTemplate[] {
+  try {
+    const raw = kv(s)?.getItem(KEYS.clients)
+    const v: unknown = raw ? JSON.parse(raw) : []
+    return Array.isArray(v) ? v.map((t) => sanitizeTemplate(t)).filter((t): t is ClientTemplate => !!t) : []
+  } catch { return [] }
+}
+export const saveClientTemplates = (v: ClientTemplate[], s?: KvStore) => write(KEYS.clients, v, s)
