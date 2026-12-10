@@ -107,7 +107,7 @@
     "ts-pattern": "^5.9.0",
     "tz-lookup": "^6.1.25",
     "web-ifc": "^0.0.77",
-    "zod": "^4.4.3",
+    "zod": "^4.6.6",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
