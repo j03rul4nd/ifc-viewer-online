@@ -183,6 +183,8 @@ describe('ContextSummaryV2 on real federated samples (web-ifc)', () => {
         expect(size).toBeLessThanOrEqual(SUMMARY_V2_CAPS.maxBytesV2)
         expect(s.storeys.length).toBe(storeys)
         expect(s.storeys.every((x, i, arr) => i === 0 || arr[i - 1].elev <= x.elev)).toBe(true)
+        expect(s.placement.bboxM).toHaveLength(6)
+        expect(s.placement.bboxM![3]).toBeGreaterThanOrEqual(s.placement.bboxM![0])
         expect(s.georef.level).toBe('LoGeoRef50')
         expect(s.georef.eastings).toBeGreaterThan(1000)
         expect(s.modelKey.projectGuid).toMatch(/^[0-9A-Za-z_$]{22}$/)

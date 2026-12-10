@@ -62,6 +62,7 @@ export interface ContextSummaryV2 extends Omit<ContextSummaryV1, 'v'> {
   storeys: { name: string; elev: number; guid?: string; count: number }[]
   /** ≤ 80 tags. originM = first grid's placement origin (XY, metres). */
   grids: { axisTags: string[]; count: number; originM?: [number, number] }
+  /** bboxM = [minX,minY,minZ,maxX,maxY,maxZ] of sampled primary-element placement origins (approximate, not mesh extents). */
   placement: { siteOriginM?: [number, number, number]; bboxM?: [number, number, number, number, number, number]; trueNorthDeg?: number }
   georef: {
     epsg?: number; eastings?: number; northings?: number; orthoHeight?: number; rotationDeg?: number; scale?: number

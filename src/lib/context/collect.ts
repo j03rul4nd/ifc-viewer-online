@@ -422,14 +422,21 @@ function collectV2Extras({ api, modelId, codes, counts, lines, unitScale, struct
       for (const l of perClass) if (i < l.length && picked.length < DUP_SAMPLE) picked.push(l[i])
     }
     const seen = new Set<string>()
+    // bboxM: extent of the sampled primary elements' placement origins (metres).
+    // Approximate by design (origins, not mesh extents; ≤ DUP_SAMPLE elements),
+    // but free: the placements are read for the keys anyway.
+    const lo = [Infinity, Infinity, Infinity]
+    const hi = [-Infinity, -Infinity, -Infinity]
     for (const { id, cls } of picked) {
       const o = originM(get(id))
       if (!o) continue
+      for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], o[i]); hi[i] = Math.max(hi[i], o[i]) }
       const key = dupKey(cls, o)
       if (seen.has(key.k)) continue
       seen.add(key.k)
       x.dupKeys.push(key)
     }
+    if (Number.isFinite(lo[0])) x.placement.bboxM = [lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]]
   })
   return x
 }

@@ -365,17 +365,23 @@ function thin<T>(list: T[], cap: number): T[] {
 
 /**
  * Trim the V2 extras (V1 part already fits SUMMARY_CAPS.maxBytes) until the
- * whole summary fits maxBytesV2: dupKeys first, then names, then storey GUIDs,
- * then storeys themselves.
+ * whole summary fits maxBytesV2: names first, then storey GUIDs, then only as
+ * many dupKeys as needed (X-04 depends on them), then storeys themselves.
  */
 export function enforceBudgetV2(s: ContextSummaryV2): ContextSummaryV2 {
   const max = SUMMARY_V2_CAPS.maxBytesV2
   let guard = 0
-  while (summaryBytes(s) > max && guard++ < 200) {
-    if (s.dupKeys.length > 0) { s.dupKeys.length = Math.floor(s.dupKeys.length * 0.75); continue }
+  let size = summaryBytes(s)
+  for (; size > max && guard++ < 200; size = summaryBytes(s)) {
     const names = [s.groups.zoneNames, s.groups.systemNames, s.grids.axisTags].sort((a, b) => b.length - a.length)[0]
     if (names.length > 5) { names.length = Math.ceil(names.length * 0.75); continue }
     if (s.storeys.some((st) => st.guid)) { s.storeys = s.storeys.map(({ guid: _g, ...st }) => st); continue }
+    if (s.dupKeys.length > 0) {
+      // Drop just enough keys from the end (the sample is interleaved across classes).
+      const per = Math.max(1, Math.round(JSON.stringify(s.dupKeys).length / s.dupKeys.length))
+      s.dupKeys.length = Math.max(0, s.dupKeys.length - Math.ceil((size - max) / per))
+      continue
+    }
     if (s.storeys.length > 10) { s.storeys = thin(s.storeys, Math.ceil(s.storeys.length * 0.75)); continue }
     break
   }
