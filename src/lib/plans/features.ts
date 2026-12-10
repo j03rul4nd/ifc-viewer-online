@@ -92,7 +92,7 @@ export const PAID_FEATURE_DEFS: PaidFeatureDef[] = [
     title: 'Public delivery record', pitch: 'A verifiable page with your certified deliveries and first-time acceptance rate. Wins tenders.' },
   { id: 'notify_chat', code: 'W4', family: 'integrations', plan: 'team', status: 'preview', server: true, section: 'integrations',
     title: 'Alerts in Teams, Slack and Google Chat', pitch: 'New issue, rejected delivery or a score drop, with a link to the exact view.' },
-  { id: 'white_label', code: 'W7', family: 'sharing', plan: 'team', status: 'planned', server: false,
+  { id: 'white_label', code: 'W7', family: 'sharing', plan: 'team', status: 'live', server: false,
     title: 'Your brand on viewer and report', pitch: 'Your logo on Project; your own domain on Enterprise.' },
   { id: 'webhooks', code: 'I4', family: 'integrations', plan: 'team', status: 'live', server: true, section: 'integrations',
     title: 'Webhooks for n8n, Zapier, Make and Power Automate', pitch: 'Signed events when a delivery arrives, a validation ends, an issue opens or a score drops.' },

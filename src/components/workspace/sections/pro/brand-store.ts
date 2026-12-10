@@ -4,8 +4,11 @@
 import { useSyncExternalStore } from 'react'
 import { SAMPLE_BRAND } from './pro-sample'
 import type { Brand } from './pro-reports'
+import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
 
-let brand: Brand = { studio: SAMPLE_BRAND.studio, logo: null }
+// Starts from the company brand set in Settings → Brand (W7), when there is one.
+const company = loadCompanyBrand()
+let brand: Brand = { studio: company?.name || SAMPLE_BRAND.studio, logo: company?.logo ?? null }
 const subs = new Set<() => void>()
 
 export function setBrand(patch: Partial<Brand>) {

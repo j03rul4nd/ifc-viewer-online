@@ -8,6 +8,7 @@ import { NOTIFICATION_OPTIONS, SAMPLE_NOTIFICATIONS, type NotificationKey } from
 import type { SectionProps } from '../registry'
 import { Head, Tabs, useSubTab, SettingGroup, SettingRow, Field, Toggle, Primary, Quiet, Danger, inputClass, Dialog } from '../ui'
 import { useTx, rich } from '../i18n'
+import BrandSettings from './BrandSettings'
 
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'security', label: 'Sign-in & security' },
   { id: 'notifications', label: 'Notifications' },
   { id: 'preferences', label: 'Preferences' },
+  { id: 'brand', label: 'Brand' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
@@ -157,6 +159,7 @@ export default function Settings(props: SectionProps) {
       {tab === 'security' && <Security {...props} />}
       {tab === 'notifications' && <Notifications />}
       {tab === 'preferences' && <Preferences />}
+      {tab === 'brand' && <BrandSettings go={(s) => props.actions.go(s as never)} />}
       {tab === 'profile' && (
         <SettingGroup title={tx("Leaving")} tone="danger" tour="leaving">
           <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>

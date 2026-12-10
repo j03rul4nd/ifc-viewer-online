@@ -1003,6 +1003,8 @@ export interface ValidationCertificate {
   durationMs: number
   /** Client logo (PNG/JPEG data URL) when the user set one. */
   brandLogo?: string
+  /** Company name (W7 "Your brand on viewer and report") when the plan includes it. */
+  brandName?: string
 }
 
 // ── Rule i18n ─────────────────────────────────────────────────────────────────

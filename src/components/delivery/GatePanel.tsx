@@ -12,6 +12,8 @@ import { parsePolicyJson, policyToJson } from '../../lib/quality-gate/portable'
 import { loadBrand, loadPolicy, loadWaivers, saveBrand, savePolicy, setWaiver } from '../../lib/quality-gate/policy-store'
 import { buildGateReportHtml, gateBcfTopics, type GateBrand, type GateReportStrings } from '../../lib/quality-gate/report'
 import { downloadBcfBlob } from '../../lib/bcf'
+import { brandHtml } from '../../lib/brand/company-brand'
+import { useCompanyBrand } from '../../hooks/useCompanyBrand'
 import { clearHistory, compareGate, modelKey, recordGate, type GateHistoryEntry } from '../../lib/quality-gate/history'
 import { downloadText, printHtml, stemOf } from './download'
 import type { SubmissionReport } from '../../lib/delivery/submission'
@@ -79,6 +81,8 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
   const [reason, setReason] = useState('')
   const [brand, setBrand] = useState<GateBrand>(() => loadBrand())
   const [branding, setBranding] = useState(false)
+  // W7: the workspace brand replaces this panel's own name/logo when the plan includes it.
+  const company = useCompanyBrand()
   const [logoError, setLogoError] = useState(false)
   const [history, setHistory] = useState<GateHistoryEntry[]>([])
   const [clashEv, setClashEv] = useState<ClashEvidence | null>(() => loadClashEvidence(pkgId, report.file.sha256))
@@ -150,7 +154,7 @@ export default function GatePanel({ report, pkgId, lang }: { report: SubmissionR
     waived: t('gate.waivedBy', { reason: '{{reason}}', interpolation: { escapeValue: false } }),
   })
   const stem = stemOf(report.file.name)
-  const html = () => buildGateReportHtml(result!, reportStrings(), brand, lang)
+  const html = () => brandHtml(buildGateReportHtml(result!, reportStrings(), company ? {} : brand, lang), company)
   const bcf = result ? gateBcfTopics(result, reportStrings()) : []
 
   const updateBrand = (b: GateBrand) => setBrand(saveBrand(b))

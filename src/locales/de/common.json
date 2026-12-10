@@ -410,5 +410,9 @@
   },
   "notify": {
     "consent": "Wir nutzen diese E-Mail nur, um über diese Funktion zu schreiben: eine Bestätigung jetzt, dann wenn sie fertig ist. Abmelden mit einem Klick aus jeder E-Mail."
+  },
+  "sharedLink": {
+    "by": "Geteilt von {{company}}",
+    "hide": "Ausblenden"
   }
 }
