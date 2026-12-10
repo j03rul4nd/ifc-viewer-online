@@ -19,8 +19,18 @@
     "category": "Catégorie Revit",
     "shape": "Forme"
   },
-  "typed_one": "{{count}} proxy a un type et reste tel quel.",
-  "typed_other": "{{count}} proxies ont un type et restent tels quels.",
+  "skip": {
+    "type-not-proxy_one": "{{count}} proxy du type {{type}} reste tel quel : le type n'est pas un type proxy.",
+    "type-not-proxy_other": "{{count}} proxies du type {{type}} restent tels quels : le type n'est pas un type proxy.",
+    "type-outside_one": "{{count}} proxy du type {{type}} reste tel quel : le type définit aussi des éléments non vérifiés ici.",
+    "type-outside_other": "{{count}} proxies du type {{type}} restent tels quels : le type définit aussi des éléments non vérifiés ici.",
+    "type-no-class_one": "{{count}} proxy du type {{type}} reste tel quel : cette classe n'a pas de classe de type dans ce schéma IFC.",
+    "type-no-class_other": "{{count}} proxies du type {{type}} restent tels quels : cette classe n'a pas de classe de type dans ce schéma IFC.",
+    "type-mixed_one": "{{count}} proxy du type {{type}} reste tel quel : les proxies de ce type ont reçu des classes différentes.",
+    "type-mixed_other": "{{count}} proxies du type {{type}} restent tels quels : les proxies de ce type ont reçu des classes différentes.",
+    "type-partial_one": "{{count}} proxy du type {{type}} reste tel quel : d'autres proxies de ce type ne sont pas cochés.",
+    "type-partial_other": "{{count}} proxies du type {{type}} restent tels quels : d'autres proxies de ce type ne sont pas cochés."
+  },
   "unmatched_one": "{{count}} proxy sans suggestion.",
   "unmatched_other": "{{count}} proxies sans suggestion.",
   "truncated": "Sur cet appareil, seule une partie des proxies a été lue.",

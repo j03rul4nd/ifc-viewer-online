@@ -9,7 +9,7 @@
 // geometry is freed straight away. Lean runs (phones) read at most
 // PROBE_LEAN_LIMIT proxies and never compute a bbox.
 
-import { IfcAPI, IFCBUILDINGELEMENTPROXY, IFCRELDEFINESBYTYPE, IFCRELDEFINESBYPROPERTIES, IFCPROPERTYSET } from 'web-ifc'
+import { IfcAPI, IFCBUILDINGELEMENTPROXY, IFCBUILDINGELEMENTPROXYTYPE, IFCRELDEFINESBYTYPE, IFCRELDEFINESBYPROPERTIES, IFCPROPERTYSET } from 'web-ifc'
 import { suggestTarget } from '../../lib/autofix/proxy'
 import { categoryTarget } from '../../lib/autofix/confirm/proxy-class'
 import { PROBE_LEAN_LIMIT, type ProbeOptions } from './options'
@@ -24,8 +24,10 @@ export interface ProxyProbeItem {
   category?: string
   /** Revit family / "Family and Type" / Pset_*Common Reference. */
   family?: string
-  /** Has an IfcRelDefinesByType: cannot be reclassified. */
+  /** Has an IfcRelDefinesByType. Reclassified only together with its type (see `types`). */
   typed: boolean
+  /** The type object's expressID, when typed. */
+  typeId?: number
   /** Extents [x, y (up), z] in model units; only for proxies nothing else explains. */
   bbox?: [number, number, number]
 }
@@ -34,8 +36,19 @@ export interface ProxyProbeResult {
   kind: 'proxy'
   schema: ProxySchema
   proxies: ProxyProbeItem[]
+  /** The type objects of the typed proxies. */
+  types?: ProxyTypeInfo[]
   /** More proxies exist than were read (lean cap). */
   truncated: boolean
+}
+
+export interface ProxyTypeInfo {
+  id: number
+  name: string
+  /** It is an IfcBuildingElementProxyType (the only kind we reclassify). */
+  proxyType: boolean
+  /** Every object this type defines, across all its IfcRelDefinesByType. */
+  related: number[]
 }
 
 /** Most bounding boxes computed in one probe (desktop only). */
@@ -151,24 +164,43 @@ export function probeProxy(api: IfcAPI, modelId: number, opts: ProbeOptions): Pr
   }
   const wanted = new Set(proxies.map((p) => p.id))
 
-  const typed = new Set<number>()
+  const typeOf = new Map<number, number>()
+  const relatedOf = new Map<number, Set<number>>()
   for (const relId of vecIds(api.GetLineIDsWithType(modelId, IFCRELDEFINESBYTYPE))) {
     const rel = raw(api, modelId, relId)
-    if (rel) for (const id of refs(rel.arguments[4])) if (wanted.has(id)) typed.add(id)
+    if (!rel) continue
+    const typeId = refs(rel.arguments[5])[0]
+    const related = refs(rel.arguments[4])
+    if (typeId === undefined) continue
+    const set = relatedOf.get(typeId) ?? new Set<number>()
+    for (const id of related) set.add(id)
+    relatedOf.set(typeId, set)
+    for (const id of related) if (wanted.has(id) && !typeOf.has(id)) typeOf.set(id, typeId)
+  }
+  const types: ProxyTypeInfo[] = []
+  for (const typeId of new Set(typeOf.values())) {
+    const t = raw(api, modelId, typeId)
+    types.push({
+      id: typeId,
+      name: t ? text(t.arguments[2]) : '',
+      proxyType: t?.type === IFCBUILDINGELEMENTPROXYTYPE,
+      related: [...(relatedOf.get(typeId) ?? [])],
+    })
   }
   const props = revitProps(api, modelId, wanted)
 
   let boxes = 0
   for (const p of proxies) {
-    p.typed = typed.has(p.id)
+    p.typed = typeOf.has(p.id)
+    if (p.typed) p.typeId = typeOf.get(p.id)
     const pr = props.get(p.id)
     if (pr?.category) p.category = pr.category
     if (pr?.family) p.family = pr.family
-    if (opts.lean || p.typed || boxes >= PROXY_BBOX_LIMIT) continue
+    if (opts.lean || boxes >= PROXY_BBOX_LIMIT) continue
     if (suggestTarget(p.objectType || p.name) || (p.family && suggestTarget(p.family)) || categoryTarget(p.category)) continue
     const box = bboxOf(api, modelId, p.id)
     boxes++
     if (box) p.bbox = box
   }
-  return { kind: 'proxy', schema, proxies, truncated }
+  return { kind: 'proxy', schema, proxies, ...(types.length ? { types } : {}), truncated }
 }

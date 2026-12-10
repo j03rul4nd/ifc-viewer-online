@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConfirmPreviewProps } from '../../lib/autofix/types'
 import {
-  defaultProxySelection, groupProxies, PROXY_TARGETS, PROXY_TARGET_LABEL,
+  defaultProxySelection, groupProxies, resolveProxyPlan, PROXY_TARGETS, PROXY_TARGET_LABEL,
   type ProxySelection,
 } from '../../lib/autofix/confirm/proxy-class'
 import type { ProxyTarget } from '../../lib/autofix/proxy'
@@ -23,12 +23,15 @@ export default function ProxyFixPreview({ probe, onSelectionChange }: ConfirmPre
   const [targets, setTargets] = useState<Record<string, ProxyTarget>>(() =>
     Object.fromEntries(grouping.groups.map((g) => [g.key, g.target])))
 
+  const selected: ProxySelection['groups'] = useMemo(() => grouping.groups
+    .filter((g) => checked.has(g.key))
+    .map((g) => ({ key: g.key, target: targets[g.key] ?? g.target })), [checked, targets, grouping])
+  // Why each left-out proxy is left out (typed proxies are all-or-nothing per type).
+  const plan = useMemo(() => resolveProxyPlan(data, { groups: selected }), [data, selected])
+
   useEffect(() => {
-    const groups: ProxySelection['groups'] = grouping.groups
-      .filter((g) => checked.has(g.key))
-      .map((g) => ({ key: g.key, target: targets[g.key] ?? g.target }))
-    onSelectionChange(groups.length ? { groups } : null)
-  }, [checked, targets, grouping, onSelectionChange])
+    onSelectionChange(selected.length && plan.diffs.length ? { groups: selected } : null)
+  }, [selected, plan, onSelectionChange])
 
   const toggle = (key: string) => setChecked((prev) => {
     const next = new Set(prev)
@@ -90,9 +93,11 @@ export default function ProxyFixPreview({ probe, onSelectionChange }: ConfirmPre
           </tbody>
         </table>
       </div>
-      {(grouping.typed > 0 || grouping.unmatched > 0 || data.truncated) && (
-        <ul className="text-[11px] text-[var(--text-dim)] list-disc pl-4">
-          {grouping.typed > 0 && <li>{t('typed', { count: grouping.typed })}</li>}
+      {(plan.skipped.length > 0 || grouping.unmatched > 0 || data.truncated) && (
+        <ul className="text-[11px] text-[var(--text-dim)] list-disc pl-4" data-testid="proxy-fix-skipped">
+          {plan.skipped.map((s) => (
+            <li key={`${s.reason}|${s.typeName}`}>{t(`skip.${s.reason}`, { count: s.ids.length, type: s.typeName })}</li>
+          ))}
           {grouping.unmatched > 0 && <li>{t('unmatched', { count: grouping.unmatched })}</li>}
           {data.truncated && <li>{t('truncated')}</li>}
         </ul>

@@ -165,6 +165,7 @@ export function touchedIds(d: EditDiff): number[] {
     case 'DELETE':                 return [d.expressId, ...d.relIds]
     case 'SET_PLACEMENT_LOCATION': return [d.axisPlacementId]
     case 'SET_MAP_CONVERSION':     return [d.contextId, d.siteId]
+    case 'RECLASSIFY':             return d.typeId === undefined ? [d.expressId] : [d.expressId, d.typeId]
     case 'SET_LENGTH_UNIT':        return d.oldUnitId === null ? [d.unitAssignmentId] : [d.unitAssignmentId, d.oldUnitId]
     default:                       return [d.expressId]
   }

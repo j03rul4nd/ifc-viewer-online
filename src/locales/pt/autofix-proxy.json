@@ -19,8 +19,18 @@
     "category": "Categoria Revit",
     "shape": "Forma"
   },
-  "typed_one": "{{count}} proxy tem tipo e fica igual.",
-  "typed_other": "{{count}} proxies têm tipo e ficam iguais.",
+  "skip": {
+    "type-not-proxy_one": "{{count}} proxy do tipo {{type}} fica igual: o tipo não é um tipo proxy.",
+    "type-not-proxy_other": "{{count}} proxies do tipo {{type}} ficam iguais: o tipo não é um tipo proxy.",
+    "type-outside_one": "{{count}} proxy do tipo {{type}} fica igual: o tipo também define elementos não verificados aqui.",
+    "type-outside_other": "{{count}} proxies do tipo {{type}} ficam iguais: o tipo também define elementos não verificados aqui.",
+    "type-no-class_one": "{{count}} proxy do tipo {{type}} fica igual: esta classe não tem classe de tipo neste esquema IFC.",
+    "type-no-class_other": "{{count}} proxies do tipo {{type}} ficam iguais: esta classe não tem classe de tipo neste esquema IFC.",
+    "type-mixed_one": "{{count}} proxy do tipo {{type}} fica igual: os proxies desse tipo receberam classes diferentes.",
+    "type-mixed_other": "{{count}} proxies do tipo {{type}} ficam iguais: os proxies desse tipo receberam classes diferentes.",
+    "type-partial_one": "{{count}} proxy do tipo {{type}} fica igual: há outros proxies desse tipo não selecionados.",
+    "type-partial_other": "{{count}} proxies do tipo {{type}} ficam iguais: há outros proxies desse tipo não selecionados."
+  },
   "unmatched_one": "{{count}} proxy sem sugestão.",
   "unmatched_other": "{{count}} proxies sem sugestão.",
   "truncated": "Neste dispositivo só foi lida uma parte dos proxies.",

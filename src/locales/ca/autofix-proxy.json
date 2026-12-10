@@ -19,8 +19,18 @@
     "category": "Categoria Revit",
     "shape": "Forma"
   },
-  "typed_one": "{{count}} proxy té tipus i es deixa igual.",
-  "typed_other": "{{count}} proxies tenen tipus i es deixen igual.",
+  "skip": {
+    "type-not-proxy_one": "{{count}} proxy del tipus {{type}} es deixa igual: el tipus no és un tipus proxy.",
+    "type-not-proxy_other": "{{count}} proxies del tipus {{type}} es deixen igual: el tipus no és un tipus proxy.",
+    "type-outside_one": "{{count}} proxy del tipus {{type}} es deixa igual: el tipus també defineix elements no revisats aquí.",
+    "type-outside_other": "{{count}} proxies del tipus {{type}} es deixen igual: el tipus també defineix elements no revisats aquí.",
+    "type-no-class_one": "{{count}} proxy del tipus {{type}} es deixa igual: aquesta classe no té classe de tipus en aquest esquema IFC.",
+    "type-no-class_other": "{{count}} proxies del tipus {{type}} es deixen igual: aquesta classe no té classe de tipus en aquest esquema IFC.",
+    "type-mixed_one": "{{count}} proxy del tipus {{type}} es deixa igual: els proxies d'aquest tipus tenen classes diferents.",
+    "type-mixed_other": "{{count}} proxies del tipus {{type}} es deixen igual: els proxies d'aquest tipus tenen classes diferents.",
+    "type-partial_one": "{{count}} proxy del tipus {{type}} es deixa igual: hi ha altres proxies d'aquest tipus sense marcar.",
+    "type-partial_other": "{{count}} proxies del tipus {{type}} es deixen igual: hi ha altres proxies d'aquest tipus sense marcar."
+  },
   "unmatched_one": "{{count}} proxy sense suggeriment.",
   "unmatched_other": "{{count}} proxies sense suggeriment.",
   "truncated": "En aquest dispositiu només s'ha llegit una part dels proxies.",

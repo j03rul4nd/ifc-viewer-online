@@ -19,8 +19,18 @@
     "category": "Revit-Kategorie",
     "shape": "Form"
   },
-  "typed_one": "{{count}} Proxy hat einen Typ und bleibt unverändert.",
-  "typed_other": "{{count}} Proxies haben einen Typ und bleiben unverändert.",
+  "skip": {
+    "type-not-proxy_one": "{{count}} Proxy vom Typ {{type}} bleibt unverändert: der Typ ist kein Proxy-Typ.",
+    "type-not-proxy_other": "{{count}} Proxys vom Typ {{type}} bleiben unverändert: der Typ ist kein Proxy-Typ.",
+    "type-outside_one": "{{count}} Proxy vom Typ {{type}} bleibt unverändert: der Typ definiert auch hier nicht geprüfte Elemente.",
+    "type-outside_other": "{{count}} Proxys vom Typ {{type}} bleiben unverändert: der Typ definiert auch hier nicht geprüfte Elemente.",
+    "type-no-class_one": "{{count}} Proxy vom Typ {{type}} bleibt unverändert: diese Klasse hat in diesem IFC-Schema keine Typklasse.",
+    "type-no-class_other": "{{count}} Proxys vom Typ {{type}} bleiben unverändert: diese Klasse hat in diesem IFC-Schema keine Typklasse.",
+    "type-mixed_one": "{{count}} Proxy vom Typ {{type}} bleibt unverändert: Proxys dieses Typs haben verschiedene Klassen erhalten.",
+    "type-mixed_other": "{{count}} Proxys vom Typ {{type}} bleiben unverändert: Proxys dieses Typs haben verschiedene Klassen erhalten.",
+    "type-partial_one": "{{count}} Proxy vom Typ {{type}} bleibt unverändert: andere Proxys dieses Typs sind nicht ausgewählt.",
+    "type-partial_other": "{{count}} Proxys vom Typ {{type}} bleiben unverändert: andere Proxys dieses Typs sind nicht ausgewählt."
+  },
   "unmatched_one": "{{count}} Proxy ohne Vorschlag.",
   "unmatched_other": "{{count}} Proxies ohne Vorschlag.",
   "truncated": "Auf diesem Gerät wurde nur ein Teil der Proxies gelesen.",

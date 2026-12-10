@@ -19,8 +19,18 @@
     "category": "Categoria Revit",
     "shape": "Forma"
   },
-  "typed_one": "{{count}} proxy ha un tipo e resta invariato.",
-  "typed_other": "{{count}} proxy hanno un tipo e restano invariati.",
+  "skip": {
+    "type-not-proxy_one": "{{count}} proxy del tipo {{type}} resta invariato: il tipo non è un tipo proxy.",
+    "type-not-proxy_other": "{{count}} proxy del tipo {{type}} restano invariati: il tipo non è un tipo proxy.",
+    "type-outside_one": "{{count}} proxy del tipo {{type}} resta invariato: il tipo definisce anche elementi non controllati qui.",
+    "type-outside_other": "{{count}} proxy del tipo {{type}} restano invariati: il tipo definisce anche elementi non controllati qui.",
+    "type-no-class_one": "{{count}} proxy del tipo {{type}} resta invariato: questa classe non ha una classe di tipo in questo schema IFC.",
+    "type-no-class_other": "{{count}} proxy del tipo {{type}} restano invariati: questa classe non ha una classe di tipo in questo schema IFC.",
+    "type-mixed_one": "{{count}} proxy del tipo {{type}} resta invariato: ai proxy di quel tipo sono state date classi diverse.",
+    "type-mixed_other": "{{count}} proxy del tipo {{type}} restano invariati: ai proxy di quel tipo sono state date classi diverse.",
+    "type-partial_one": "{{count}} proxy del tipo {{type}} resta invariato: altri proxy di quel tipo non sono selezionati.",
+    "type-partial_other": "{{count}} proxy del tipo {{type}} restano invariati: altri proxy di quel tipo non sono selezionati."
+  },
   "unmatched_one": "{{count}} proxy senza suggerimento.",
   "unmatched_other": "{{count}} proxy senza suggerimento.",
   "truncated": "Su questo dispositivo è stata letta solo una parte dei proxy.",

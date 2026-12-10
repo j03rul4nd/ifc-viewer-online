@@ -2,10 +2,13 @@
 // F4b: proxy -> class suggestions (name, Revit category, shape), grouping,
 // default selection, and the whole path probe -> plan -> export on real web-ifc.
 import { describe, it, expect, beforeAll } from 'vitest'
-import { IfcAPI, IFCWALL, IFCDOOR, IFCBUILDINGELEMENTPROXY } from 'web-ifc'
 import {
-  categoryTarget, defaultProxySelection, groupProxies, planProxyFixes, proxyFixer, shapeTarget, suggestProxyClass,
+  IfcAPI, IFCWALL, IFCDOOR, IFCBUILDINGELEMENTPROXY, IFCDOORTYPE, IFCWALLTYPE, IFCBUILDINGELEMENTPROXYTYPE, IFCRELDEFINESBYTYPE,
+} from 'web-ifc'
+import {
+  categoryTarget, defaultProxySelection, groupProxies, planProxyFixes, proxyFixer, resolveProxyPlan, shapeTarget, suggestProxyClass,
 } from './proxy-class'
+import { nameStem } from '../proxy'
 import { probeProxy, type ProxyProbeItem, type ProxyProbeResult } from '../../../workers/probes/proxy'
 import { applyDiffs } from '../../../workers/export-apply'
 import { getConfirmFixer } from '../registry'
@@ -74,12 +77,14 @@ describe('groupProxies / planProxyFixes', () => {
     ],
   }
 
-  it('groups by label and class, counts typed/unmatched, high first', () => {
+  it('groups by name stem and class, counts typed/unmatched, high first', () => {
     const g = groupProxies(probe)
     expect(g.typed).toBe(1)
     expect(g.unmatched).toBe(1)
+    // The typed proxy has no proxy type in the probe: left out, with a reason.
+    expect(g.skipped).toEqual([{ reason: 'type-not-proxy', typeName: '#0', ids: [4] }])
     expect(g.groups.map((x) => [x.label, x.target, x.confidence, x.ids])).toEqual([
-      ['Door: 900', 'IFCDOOR', 'high', [1, 2]],
+      ['Door', 'IFCDOOR', 'high', [1, 2]],
       ['Generic: beam piece', 'IFCBEAM', 'medium', [6]],
       ['Box', 'IFCCOLUMN', 'low', [3]],
     ])
@@ -87,17 +92,90 @@ describe('groupProxies / planProxyFixes', () => {
   })
 
   it('only high groups are preselected', () => {
-    expect(defaultProxySelection(groupProxies(probe)).groups).toEqual([{ key: 'Door: 900|IFCDOOR', target: 'IFCDOOR' }])
+    expect(defaultProxySelection(groupProxies(probe)).groups).toEqual([{ key: 'door|IFCDOOR', target: 'IFCDOOR' }])
   })
 
   it('plans one RECLASSIFY per proxy of the confirmed groups, honouring an edited class', () => {
-    const diffs = planProxyFixes(probe, { groups: [{ key: 'Door: 900|IFCDOOR', target: 'IFCDOOR' }, { key: 'Box|IFCCOLUMN', target: 'IFCMEMBER' }] })
+    const diffs = planProxyFixes(probe, { groups: [{ key: 'door|IFCDOOR', target: 'IFCDOOR' }, { key: 'box|IFCCOLUMN', target: 'IFCMEMBER' }] })
     expect(diffs).toEqual([
       { type: 'RECLASSIFY', expressId: 1, fromClass: 'IFCBUILDINGELEMENTPROXY', toClass: 'IFCDOOR' },
       { type: 'RECLASSIFY', expressId: 2, fromClass: 'IFCBUILDINGELEMENTPROXY', toClass: 'IFCDOOR' },
       { type: 'RECLASSIFY', expressId: 3, fromClass: 'IFCBUILDINGELEMENTPROXY', toClass: 'IFCMEMBER' },
     ])
-    expect(planProxyFixes({ ...probe, schema: 'UNKNOWN' }, { groups: [{ key: 'Door: 900|IFCDOOR', target: 'IFCDOOR' }] })).toEqual([])
+    expect(planProxyFixes({ ...probe, schema: 'UNKNOWN' }, { groups: [{ key: 'door|IFCDOOR', target: 'IFCDOOR' }] })).toEqual([])
+  })
+
+  it('name stems: "Wall-01", "Wall 2", "wall_3" and "Wall:123" are one group', () => {
+    const g = groupProxies({
+      kind: 'proxy', schema: 'IFC4', truncated: false, proxies: [
+        item({ id: 1, name: 'Wall-01' }), item({ id: 2, name: 'Wall 2' }),
+        item({ id: 3, name: 'wall_3' }), item({ id: 4, name: 'Wall:123' }), item({ id: 5, name: 'Curtain wall 1' }),
+      ],
+    })
+    expect(g.groups.map((x) => [x.key, x.ids])).toEqual([['wall|IFCWALL', [1, 2, 3, 4]], ['curtain wall|IFCWALL', [5]]])
+    expect(nameStem('Door: 900')).toEqual({ key: 'door', label: 'Door' })
+    expect(nameStem('42')).toEqual({ key: '42', label: '42' })
+  })
+})
+
+describe('typed proxies (IfcBuildingElementProxyType)', () => {
+  const typedProbe = (schema: ProxyProbeResult['schema'] = 'IFC4', related = [1, 2]): ProxyProbeResult => ({
+    kind: 'proxy', schema, truncated: false,
+    proxies: [
+      item({ id: 1, name: 'Wall-01', typed: true, typeId: 50 }),
+      item({ id: 2, name: 'Wall-02', typed: true, typeId: 50 }),
+      item({ id: 3, name: 'Door-1', typed: true, typeId: 51 }),
+      item({ id: 4, name: 'Column 1', typed: true, typeId: 52 }),
+    ],
+    types: [
+      { id: 50, name: 'WT', proxyType: true, related },
+      { id: 51, name: 'DT', proxyType: true, related: [3, 99] },
+      { id: 52, name: 'CT', proxyType: false, related: [4] },
+    ],
+  })
+
+  it('offers proxies whose type covers only read proxies; says why the others are skipped', () => {
+    const g = groupProxies(typedProbe())
+    expect(g.groups.map((x) => x.key)).toEqual(['wall|IFCWALL'])
+    expect(g.skipped).toEqual([
+      { reason: 'type-outside', typeName: 'DT', ids: [3] },
+      { reason: 'type-not-proxy', typeName: 'CT', ids: [4] },
+    ])
+  })
+
+  it('plans RECLASSIFY with the typeId when every proxy of the type goes to one class', () => {
+    const plan = resolveProxyPlan(typedProbe(), { groups: [{ key: 'wall|IFCWALL', target: 'IFCWALL' }] })
+    expect(plan.diffs).toEqual([
+      { type: 'RECLASSIFY', expressId: 1, fromClass: 'IFCBUILDINGELEMENTPROXY', toClass: 'IFCWALL', typeId: 50 },
+      { type: 'RECLASSIFY', expressId: 2, fromClass: 'IFCBUILDINGELEMENTPROXY', toClass: 'IFCWALL', typeId: 50 },
+    ])
+  })
+
+  it('a type shared by proxies sent to different classes is skipped with type-mixed', () => {
+    const probe: ProxyProbeResult = {
+      ...typedProbe(), proxies: [
+        item({ id: 1, name: 'Wall-01', typed: true, typeId: 50 }),
+        item({ id: 2, name: 'Door 7', typed: true, typeId: 50 }),
+      ], types: [{ id: 50, name: 'WT', proxyType: true, related: [1, 2] }],
+    }
+    const plan = resolveProxyPlan(probe, { groups: [{ key: 'wall|IFCWALL', target: 'IFCWALL' }, { key: 'door|IFCDOOR', target: 'IFCDOOR' }] })
+    expect(plan.diffs).toEqual([])
+    expect(plan.skipped).toEqual([{ reason: 'type-mixed', typeName: 'WT', ids: [1, 2] }])
+    // Only one of the two confirmed: the other stays a proxy, so neither changes.
+    const partial = resolveProxyPlan(probe, { groups: [{ key: 'wall|IFCWALL', target: 'IFCWALL' }] })
+    expect(partial.diffs).toEqual([])
+    expect(partial.skipped).toEqual([{ reason: 'type-partial', typeName: 'WT', ids: [1] }])
+  })
+
+  it('IFC2x3 has no IfcDoorType: a typed door proxy is skipped with type-no-class, a typed wall is not', () => {
+    const probe: ProxyProbeResult = {
+      kind: 'proxy', schema: 'IFC2X3', truncated: false,
+      proxies: [item({ id: 1, name: 'Door 1', typed: true, typeId: 50 }), item({ id: 2, name: 'Wall 1', typed: true, typeId: 51 })],
+      types: [{ id: 50, name: 'DT', proxyType: true, related: [1] }, { id: 51, name: 'WT', proxyType: true, related: [2] }],
+    }
+    const plan = resolveProxyPlan(probe, { groups: [{ key: 'door|IFCDOOR', target: 'IFCDOOR' }, { key: 'wall|IFCWALL', target: 'IFCWALL' }] })
+    expect(plan.diffs.map((d) => d.type === 'RECLASSIFY' && [d.expressId, d.typeId])).toEqual([[2, 51]])
+    expect(plan.skipped).toEqual([{ reason: 'type-no-class', typeName: 'DT', ids: [1] }])
   })
 
   it('is registered for RULE_PROXY_OVERUSE as a paid candidate, probing the issue ids', () => {
@@ -160,16 +238,22 @@ function ids(text: string, type: number): number[] {
 }
 
 describe('probe → RECLASSIFY on real files', () => {
-  it('IFC4: Spanish door name and Revit "Walls" category; typed proxy left alone', () => {
+  it('IFC4: Spanish door name and Revit "Walls" category; typed proxy goes with its type', () => {
     const { probe, text } = roundTrip(model('IFC4', ',.USERDEFINED.'))
     expect(probe.schema).toBe('IFC4')
     expect(probe.proxies.find((p) => p.id === 11)?.category).toBe('Walls')
-    expect(probe.proxies.find((p) => p.id === 12)?.typed).toBe(true)
+    expect(probe.proxies.find((p) => p.id === 12)).toMatchObject({ typed: true, typeId: 30 })
+    expect(probe.types).toEqual([{ id: 30, name: 'T', proxyType: true, related: [12] }])
+    expect(text).toContain("#12=IFCDOOR('1ccccccccccccccccccccc',#5,'Door typed',$,'Door',$,$,$,$,$,.NOTDEFINED.,.NOTDEFINED.,$);")
+    expect(text).toContain("#30=IFCDOORTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'T',$,$,$,$,$,$,.NOTDEFINED.,.NOTDEFINED.,$,$);")
+    expect(ids(text, IFCDOORTYPE)).toEqual([30])
+    expect(ids(text, IFCBUILDINGELEMENTPROXYTYPE)).toEqual([])
+    expect(text).toContain('(#12),#30);')
     expect(text).toContain("#10=IFCDOOR('1aaaaaaaaaaaaaaaaaaaaa',#5,'Puerta:1',$,'Puerta simple',$,$,$,$,$,.NOTDEFINED.,.NOTDEFINED.,$);")
     expect(text).toContain("#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',#5,'Element 7',$,$,$,$,$,.NOTDEFINED.);")
     expect(ids(text, IFCWALL)).toEqual([11])
-    expect(ids(text, IFCDOOR)).toEqual([10])
-    expect(ids(text, IFCBUILDINGELEMENTPROXY).sort()).toEqual([12, 13])
+    expect(ids(text, IFCDOOR).sort()).toEqual([10, 12])
+    expect(ids(text, IFCBUILDINGELEMENTPROXY)).toEqual([13])
     expect(text).toContain('(#10,#11,#12,#13),#9);')
     expect(text).toContain('(#11),#22);')
   })
@@ -178,6 +262,44 @@ describe('probe → RECLASSIFY on real files', () => {
     const { text } = roundTrip(model('IFC2X3', ''))
     expect(text).toContain("#10=IFCDOOR('1aaaaaaaaaaaaaaaaaaaaa',#5,'Puerta:1',$,'Puerta simple',$,$,$,$,$);")
     expect(text).toContain("#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',#5,'Element 7',$,$,$,$,$);")
+  })
+
+  it('IFC4: two typed wall proxies sharing a USERDEFINED type → IfcWall + IfcWallType, link kept, re-parsed', () => {
+    const src = file('IFC4', [
+      '#5=IFCOWNERHISTORY($,$,$,$,$,$,$,0);',
+      "#10=IFCBUILDINGELEMENTPROXY('1aaaaaaaaaaaaaaaaaaaaa',#5,'Wall-01',$,$,$,$,$,.NOTDEFINED.);",
+      "#11=IFCBUILDINGELEMENTPROXY('1bbbbbbbbbbbbbbbbbbbbb',#5,'wall_2',$,$,$,$,$,.NOTDEFINED.);",
+      "#30=IFCBUILDINGELEMENTPROXYTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'WT',$,$,$,$,$,'Party wall',.USERDEFINED.);",
+      "#31=IFCRELDEFINESBYTYPE('6aaaaaaaaaaaaaaaaaaaaa',#5,$,$,(#10,#11),#30);",
+    ])
+    const { text } = roundTrip(src)
+    expect(text).toContain("#30=IFCWALLTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'WT',$,$,$,$,$,'Party wall',.USERDEFINED.);")
+    expect(ids(text, IFCWALL).sort()).toEqual([10, 11])
+    expect(ids(text, IFCWALLTYPE)).toEqual([30])
+    const id = api.OpenModel(new TextEncoder().encode(text))
+    try {
+      const rel = api.GetLine(id, ids(text, IFCRELDEFINESBYTYPE)[0])
+      expect(rel.RelatingType.value).toBe(30)
+      expect(rel.RelatedObjects.map((r: { value: number }) => r.value)).toEqual([10, 11])
+      expect(api.GetLine(id, 30).PredefinedType.value).toBe('USERDEFINED')
+    } finally { api.CloseModel(id) }
+  })
+
+  it('IFC2x3: typed door proxy stays (no IfcDoorType in IFC2x3), typed wall becomes IfcWallType', () => {
+    const src = file('IFC2X3', [
+      '#5=IFCOWNERHISTORY($,$,$,$,$,$,$,0);',
+      "#10=IFCBUILDINGELEMENTPROXY('1aaaaaaaaaaaaaaaaaaaaa',#5,'Door 1',$,$,$,$,$,$);",
+      "#11=IFCBUILDINGELEMENTPROXY('1bbbbbbbbbbbbbbbbbbbbb',#5,'Wall 1',$,$,$,$,$,$);",
+      "#30=IFCBUILDINGELEMENTPROXYTYPE('5aaaaaaaaaaaaaaaaaaaaa',#5,'DT',$,$,$,$,$,$,.NOTDEFINED.);",
+      "#31=IFCRELDEFINESBYTYPE('6aaaaaaaaaaaaaaaaaaaaa',#5,$,$,(#10),#30);",
+      "#32=IFCBUILDINGELEMENTPROXYTYPE('5bbbbbbbbbbbbbbbbbbbbb',#5,'WT',$,$,$,$,$,$,.NOTDEFINED.);",
+      "#33=IFCRELDEFINESBYTYPE('6bbbbbbbbbbbbbbbbbbbbb',#5,$,$,(#11),#32);",
+    ])
+    const { text } = roundTrip(src)
+    expect(text).toContain("#32=IFCWALLTYPE('5bbbbbbbbbbbbbbbbbbbbb',#5,'WT',$,$,$,$,$,$,.NOTDEFINED.);")
+    expect(text).toContain("#11=IFCWALL('1bbbbbbbbbbbbbbbbbbbbb',#5,'Wall 1',$,$,$,$,$);")
+    expect(ids(text, IFCBUILDINGELEMENTPROXY)).toEqual([10])
+    expect(ids(text, IFCBUILDINGELEMENTPROXYTYPE)).toEqual([30])
   })
 
   it('lean caps the probe at 200 proxies and computes no bbox', () => {
