@@ -8,7 +8,7 @@
 // (SOURCES in pages.ts, read on COMPARED_ON) and the section that says it must
 // name its sources: core-landings.test.ts fails the build otherwise.
 
-export type Family = 'validator' | 'cloud' | 'onprem' | 'solibri' | 'webchecker' | 'mac' | 'tender'
+export type Family = 'validator' | 'cloud' | 'onprem' | 'solibri' | 'webchecker' | 'mac' | 'tender' | 'cde' | 'workflows'
 export type Lang = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
 export type SourceKey =
   | 'solibriPricing' | 'solibriLegacy' | 'solibriStarter' | 'solibriEssential' | 'solibriAdvanced' | 'solibriWebchecker'

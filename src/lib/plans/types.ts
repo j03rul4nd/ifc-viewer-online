@@ -32,6 +32,7 @@ export type FeatureFamily =
   | 'reporting'    // P5, P7, T7, T8
   | 'api'          // P9, W6, Developer
   | 'ai'           // optional AI helpers (doc 18 §0)
+  | 'workspace'    // W-CDE, W-WF, W-CT, W-ROLES, W-SEARCH: files, workflows, roles, search
 
 export interface PlanQuotas {
   /** Cloud storage, GB (per seat when `perSeat`). */

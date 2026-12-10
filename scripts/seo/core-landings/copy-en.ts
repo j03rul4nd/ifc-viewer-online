@@ -1,5 +1,7 @@
 import type { LangCopy } from './types'
 import { tender } from './tender/en'
+import { cde } from './cde/en'
+import { workflows } from './workflows/en'
 
 // English copy for the six landing families. Every number about our own tool is
 // checked against the code by core-landings.test.ts (rule counts) or stated in
@@ -545,5 +547,7 @@ export const copy: LangCopy = {
       bottom: ['Open an IFC on your Mac', 'In the browser, free, with nothing to install.'],
     },
     tender,
+    cde,
+    workflows,
   },
 }

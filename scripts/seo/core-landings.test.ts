@@ -266,8 +266,8 @@ describe('core landings: numbers about our own validator', () => {
     })
     for (const f of FAMILIES) {
       const body = text(render(f, 'en'))
-      // The register page is about requirements, not file size.
-      if (f !== 'onprem' && f !== 'tender') expect(body, f).toMatch(/2 GB/)
+      // The register and workspace pages are about requirements and files, not file size.
+      if (!['onprem', 'tender', 'cde', 'workflows'].includes(f)) expect(body, f).toMatch(/2 GB/)
     }
   })
 })

@@ -1,5 +1,7 @@
 import type { LangCopy } from './types'
 import { tender } from './tender/th'
+import { cde } from './cde/th'
+import { workflows } from './workflows/th'
 
 // Thai copy for the six landing families. Same structure as copy-en.ts.
 
@@ -542,5 +544,7 @@ export const copy: LangCopy = {
       bottom: ['เปิด IFC บน Mac ของคุณ', 'ในเบราว์เซอร์ ฟรี ไม่ต้องติดตั้งอะไร'],
     },
     tender,
+    cde,
+    workflows,
   },
 }

@@ -54,6 +54,21 @@ export const PAID_FEATURE_DEFS: PaidFeatureDef[] = [
   { id: 'revision_compare', code: 'Q5', family: 'reporting', plan: 'free', status: 'live', server: false, section: 'delivery',
     title: 'Revision compare', pitch: 'Elements, properties and quantities that changed between two revisions, with an Excel and PDF report.' },
 
+  // ── Workspace: in preview, on this device's storage until the paid server is live.
+  // Files and roles need the server to be shared with a team (server: true). ──
+  { id: 'cde_files', code: 'WS1', family: 'workspace', plan: 'pro', status: 'preview', server: true, section: 'files',
+    title: 'Files: a lightweight CDE', pitch: 'Drop files, folders or ZIP archives. Coloured folders, pins, important flags, ISO 19650 status, assignments with a comment and due date, covers and quick look.' },
+  { id: 'guided_workflows', code: 'WS2', family: 'workspace', plan: 'pro', status: 'preview', server: false, section: 'workflows',
+    title: 'Guided workflows', pitch: 'Typical jobs step by step, with the next action one button away and steps that tick themselves from the delivery tools.' },
+  { id: 'client_templates', code: 'WS3', family: 'workspace', plan: 'pro', status: 'preview', server: false, section: 'workflows',
+    title: 'Client templates', pitch: 'Requirements, quality gate, checklist and workflow per client, proposed from their IDS, EIR PDF or Excel list. Duplicate, copy and paste, compare.' },
+  { id: 'checklists_goals', code: 'WS4', family: 'workspace', plan: 'pro', status: 'preview', server: false, section: 'workflows',
+    title: 'Checklists and goals', pitch: 'Personal, team and project checklists with assignee and due date, and goals with a target and progress.' },
+  { id: 'team_roles', code: 'WS5', family: 'workspace', plan: 'team', status: 'preview', server: true, section: 'team',
+    title: 'Team roles in plain language', pitch: 'Role templates or your own from view, edit and approve switches, exceptions per project and changes in bulk. Reviewers, clients and subcontractors are free seats.' },
+  { id: 'command_search', code: 'WS6', family: 'workspace', plan: 'pro', status: 'preview', server: false,
+    title: 'Search with Ctrl/Cmd+K', pitch: 'Find files, projects, people, screens and help from the keyboard, with favourites and recent items.' },
+
   // ── Team ──
   { id: 'clash_coordination', code: 'C2', family: 'quality', plan: 'team', status: 'live', server: false,
     title: 'Clash coordination', pitch: 'Assign clashes to people with due dates and print a coordination report by test, storey and owner.' },

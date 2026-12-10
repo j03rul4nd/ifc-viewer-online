@@ -46,6 +46,28 @@ const TENDER_SEED = (() => {
 })()
 const seedRegister = (ctx) => ctx.addInitScript((reg) => { try { localStorage.setItem('ifc-tender-register', JSON.stringify(reg)) } catch {} }, TENDER_SEED)
 
+
+// The paid workspace (/workspace/…) only shows with the pricing preview on.
+const previewOn = (ctx) => ctx.addInitScript(() => { try { sessionStorage.setItem('ifc:preview-pricing', '1') } catch {} })
+const wsReady = (p, re) => p.waitForFunction((src) => new RegExp(src).test(document.body.innerText), re.source, { timeout: 90000 }).then(() => p.waitForTimeout(2500))
+
+// A client template as a studio would keep it after a first project with that
+// client: the register from the EIR (above), gate checks, checklist, workflow.
+const STEP = (id, title, body, label, href) => ({ id, title, body, label, target: { kind: 'url', href } })
+const CLIENT_SEED = {
+  format: 'ifc-client-template', id: 'ct-hn', name: 'Hospitals: EIR rev C', client: 'Servicio de Salud — Hospital Norte',
+  records: TENDER_SEED.records.map((r) => ({ ...r, source: r.source ? { ...r.source, doc: 'EIR_Hospital_Norte_revC.pdf' } : r.source })),
+  gate: [{ id: 'g1', kind: 'min_score', min: 80, severity: 'blocking' }, { id: 'g2', kind: 'ids_pass', severity: 'blocking' }, { id: 'g3', kind: 'naming', severity: 'observation' }],
+  checklist: [{ text: 'Kick-off: confirm the EIR revision with the client' }, { text: 'Share the BEP template with every discipline' }, { text: 'Agree the delivery dates per stage' }, { text: 'Send the requirement register to subcontractors' }],
+  steps: [STEP('import', 'Bring in the tender documents', 'PDF, Excel or IDS.', 'Import the documents', '/delivery/'), STEP('gate', 'Use the register in the quality gate', 'The checkable requirements become the rules of the package.', 'Open the quality gate', '/delivery/'), STEP('check', 'Check the delivered models', 'Nothing is uploaded.', 'Check the models', '/delivery/'), STEP('decide', 'Accept or reject the delivery', 'Record the decision.', 'Record the decision', '/delivery/')],
+  sources: ['pdf', 'ids'], updatedAt: '2026-12-09T10:00:00.000Z',
+}
+const seedWorkflows = async (ctx) => {
+  await previewOn(ctx)
+  await seedRegister(ctx)
+  await ctx.addInitScript((ct) => { try { localStorage.setItem('ifc-ws-client-templates', JSON.stringify([ct, { ...ct, id: 'ct-sc', name: 'Schools: BIM requirements 2026', client: 'Consorci d’Educació', records: ct.records.slice(0, 5), sources: ['sheet'] }])) } catch {} }, CLIENT_SEED)
+}
+
 const SHOTS = {
   // Health Score, what to fix first, and the elements failing the first rule picked out in 3D.
   'score-3d': { q: '&validate=1&panel=1&view=iso&fill=0.9', run: async (p) => {
@@ -110,6 +132,31 @@ const SHOTS = {
   'tender-evidence': { url: '/delivery/?lang=en', seed: seedRegister, run: async (p) => {
     await p.waitForFunction(() => /R-008/.test(document.body.innerText), null, { timeout: 90000 })
     await click(p, p.getByText('Walls carry a fire rating'), 1500)
+  } },
+  // Files: the lightweight CDE with coloured folders, pins, flags and an assignment.
+  'cde-files': { url: '/workspace/files?lang=en', seed: previewOn, run: async (p) => {
+    await wsReady(p, /Hospital Comarcal/)
+    await click(p, p.getByText('Hospital Comarcal — Ampliación').first(), 1200)
+    await click(p, p.getByText('02 Shared').first(), 2500)
+  } },
+  // Team: the role builder, areas by view / edit / approve and the seat it takes.
+  'cde-roles': { url: '/workspace/team?lang=en', seed: previewOn, run: async (p) => {
+    await p.waitForTimeout(4000)
+    await click(p, p.locator('summary', { hasText: 'Preview' }), 600)
+    await p.locator('select').filter({ has: p.locator('option[value="team"]') }).first().selectOption('team')
+    await p.keyboard.press('Escape'); await click(p, p.locator('summary', { hasText: 'Preview' }), 600)
+    await click(p, p.getByRole('tab', { name: /^Roles/ }).or(p.getByRole('button', { name: /^Roles/ })), 1200)
+    await click(p, p.getByRole('button', { name: 'Create a role' }), 1500)
+  } },
+  // Workflows: a client template opened, with its register, gate, checklist and steps.
+  'wf-templates': { url: '/workspace/workflows/clients?lang=en', seed: seedWorkflows, run: async (p) => {
+    await wsReady(p, /Hospitals: EIR rev C/)
+    await click(p, p.getByRole('button', { name: 'Compare and paste' }), 1800)
+  } },
+  // Workflows: a run started from a template, with the next action as one button.
+  'wf-run': { url: '/workspace/workflows?lang=en', seed: seedWorkflows, run: async (p) => {
+    await wsReady(p, /Receive a subcontractor delivery/)
+    await click(p, p.getByRole('button', { name: 'Start' }).nth(1), 2500)
   } },
 }
 
