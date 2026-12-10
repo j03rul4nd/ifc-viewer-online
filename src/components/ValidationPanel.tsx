@@ -3340,7 +3340,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             )}
 
             {/* E-CONTEXT: detected, editable project context */}
-            <ContextChips hidden={isRunning} />
+            <ContextChips hidden={isRunning} scopedModelId={modelFilter} />
 
             {/* Project memory: trend across runs/versions + calm sign-in offer (T-392) */}
             <ProjectMemoryBar hidden={isRunning} />

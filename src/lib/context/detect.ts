@@ -28,9 +28,11 @@ const re = (src: string) => { try { return new RegExp(src, 'i') } catch { return
 export function matchClause(c: SignatureClause, s: ContextSummaryV1, pack: Pick<SignaturesPack, 'classGroups'>): string | null {
   if (c.spaceNameRegex) {
     const r = re(c.spaceNameRegex)
-    const n = s.spaceNameSamples.length
+    // Pure codes ("1", "0.12", "A-03") carry no meaning; share is over named spaces only.
+    const named = s.spaceNameSamples.filter((x) => /\p{L}{2,}/u.test(x))
+    const n = named.length
     if (!r || n === 0) return null
-    const hits = s.spaceNameSamples.filter((x) => r.test(x)).length
+    const hits = named.filter((x) => r.test(x)).length
     const share = hits / n
     return hits > 0 && share >= (c.minShare ?? 0) ? `spaces:${hits}/${n}` : null
   }

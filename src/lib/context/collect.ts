@@ -187,7 +187,9 @@ function collectSpaces(acc: SummaryAccumulator, rows: { line: Record<string, unk
 }
 
 /** IfcCompoundPlaneAngleMeasure [deg, min, sec, millionths] → decimal degrees. */
-function dms(v: unknown): number | undefined {
+export function dms(raw: unknown): number | undefined {
+  // web-ifc wraps the list as IfcCompoundPlaneAngleMeasure { type, value: number[] }.
+  const v = Array.isArray(raw) ? raw : (raw as Wrapped)?.value
   if (!Array.isArray(v) || v.length < 3) return undefined
   const p = v.map((x) => num(x) ?? 0)
   const sign = p.some((x) => x < 0) ? -1 : 1
