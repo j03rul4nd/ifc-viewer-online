@@ -587,6 +587,11 @@
     "sheetInvalid": "Ese archivo no se pudo leer como Excel o CSV.",
     "sheetNoColumn": "No hay ninguna columna titulada Requisito o Descripción.",
     "sheetProposed_one": "{{count}} requisito propuesto desde la hoja: revísalo y acéptalo.",
-    "sheetProposed_other": "{{count}} requisitos propuestos desde la hoja: revísalos y acéptalos."
+    "sheetProposed_other": "{{count}} requisitos propuestos desde la hoja: revísalos y acéptalos.",
+    "bcf_one": "BCF · {{count}} no cumplido",
+    "bcf_other": "BCF · {{count}} no cumplidos",
+    "bcfHint": "Una incidencia BCF por requisito no cumplido, con los elementos que fallan seleccionados, para la herramienta BIM del proveedor.",
+    "bcfAuthor": "Control de entregas",
+    "bcfFailedOn": "Falla en"
   }
 }

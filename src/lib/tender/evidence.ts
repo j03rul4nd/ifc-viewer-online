@@ -25,7 +25,7 @@ export interface CheckedFile {
   gate?: GateResult | null
 }
 
-function idsEvidence(r: RequirementRecord, ids: IdsResult | null | undefined): Pick<Evidence, 'passed' | 'detail'> {
+function idsEvidence(r: RequirementRecord, ids: IdsResult | null | undefined): Pick<Evidence, 'passed' | 'detail' | 'failing'> {
   if (!ids) return { passed: null, detail: 'IDS not run' }
   const spec = ids.specs.find((s) => recordIdFromSpecName(s.name) === r.id)
   if (!spec) return { passed: null, detail: 'Not in the IDS that ran' }
@@ -33,7 +33,8 @@ function idsEvidence(r: RequirementRecord, ids: IdsResult | null | undefined): P
     // Nothing of this kind in the file: an optional rule has nothing to check here.
     return spec.skippedReason ? { passed: null, detail: `Skipped (${spec.skippedReason})` } : { passed: true, detail: 'Nothing to check in this file' }
   }
-  return { passed: spec.status === 'pass', detail: `${spec.passedCount}/${spec.applicableCount}` }
+  const failing = [...new Set(spec.failures.map((f) => f.globalId).filter((g): g is string => !!g && /^[0-9A-Za-z_$]{22}$/.test(g)))].slice(0, 500)
+  return { passed: spec.status === 'pass', detail: `${spec.passedCount}/${spec.applicableCount}`, ...(failing.length ? { failing } : {}) }
 }
 
 function namingEvidence(report: SubmissionReport | null | undefined): Pick<Evidence, 'passed' | 'detail'> {

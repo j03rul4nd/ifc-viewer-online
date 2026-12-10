@@ -587,6 +587,11 @@
     "sheetInvalid": "Ce fichier n'a pas pu être lu comme Excel ou CSV.",
     "sheetNoColumn": "Aucune colonne intitulée Exigence ou Description.",
     "sheetProposed_one": "{{count}} exigence proposée depuis le tableau : vérifiez-la et acceptez-la.",
-    "sheetProposed_other": "{{count}} exigences proposées depuis le tableau : vérifiez-les et acceptez-les."
+    "sheetProposed_other": "{{count}} exigences proposées depuis le tableau : vérifiez-les et acceptez-les.",
+    "bcf_one": "BCF · {{count}} non satisfaite",
+    "bcf_other": "BCF · {{count}} non satisfaites",
+    "bcfHint": "Un sujet BCF par exigence non satisfaite, avec les éléments en échec sélectionnés, pour l'outil BIM du fournisseur.",
+    "bcfAuthor": "Contrôle des livrables",
+    "bcfFailedOn": "Échec sur"
   }
 }

@@ -61,6 +61,10 @@ function sanitizeEvidence(raw: unknown): Evidence | null {
   if (typeof o.fileSha256 === 'string' && /^[0-9a-f]{64}$/.test(o.fileSha256)) e.fileSha256 = o.fileSha256
   const modelKey = str(o.modelKey, 260); if (modelKey) e.modelKey = modelKey
   if (typeof o.gateFingerprint === 'string' && /^[0-9a-f]{64}$/.test(o.gateFingerprint)) e.gateFingerprint = o.gateFingerprint
+  if (Array.isArray(o.failing)) {
+    const ids = o.failing.filter((g): g is string => typeof g === 'string' && /^[0-9A-Za-z_$]{22}$/.test(g)).slice(0, 500)
+    if (ids.length) e.failing = ids
+  }
   const detail = str(o.detail, 500); if (detail) e.detail = detail
   const by = str(o.by, 80); if (by) e.by = by
   return e

@@ -587,6 +587,11 @@
     "sheetInvalid": "Diese Datei ließ sich nicht als Excel oder CSV lesen.",
     "sheetNoColumn": "Keine Spalte mit der Überschrift Anforderung oder Beschreibung gefunden.",
     "sheetProposed_one": "{{count}} Anforderung aus der Tabelle vorgeschlagen: prüfen und übernehmen.",
-    "sheetProposed_other": "{{count}} Anforderungen aus der Tabelle vorgeschlagen: prüfen und übernehmen."
+    "sheetProposed_other": "{{count}} Anforderungen aus der Tabelle vorgeschlagen: prüfen und übernehmen.",
+    "bcf_one": "BCF · {{count}} nicht erfüllt",
+    "bcf_other": "BCF · {{count}} nicht erfüllt",
+    "bcfHint": "Ein BCF-Issue pro nicht erfüllter Anforderung, mit den fehlerhaften Elementen ausgewählt, für das BIM-Werkzeug des Lieferanten.",
+    "bcfAuthor": "Lieferkontrolle",
+    "bcfFailedOn": "Fehlgeschlagen bei"
   }
 }

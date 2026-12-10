@@ -587,6 +587,11 @@
     "sheetInvalid": "このファイルは Excel または CSV として読み取れませんでした。",
     "sheetNoColumn": "「要求事項」または説明の列が見つかりません。",
     "sheetProposed_one": "シートから {{count}} 件の要求事項を提案しました。確認して承認してください。",
-    "sheetProposed_other": "シートから {{count}} 件の要求事項を提案しました。確認して承認してください。"
+    "sheetProposed_other": "シートから {{count}} 件の要求事項を提案しました。確認して承認してください。",
+    "bcf_one": "BCF · 未達 {{count}} 件",
+    "bcf_other": "BCF · 未達 {{count}} 件",
+    "bcfHint": "未達の要求事項ごとに BCF 課題を 1 件作成し、不合格の要素を選択した状態で協力会社の BIM ツールに渡せます。",
+    "bcfAuthor": "納品管理",
+    "bcfFailedOn": "不合格"
   }
 }
