@@ -593,5 +593,26 @@
     "errDecode": "Das Bild konnte nicht gelesen werden.",
     "errStorage": "Das Logo konnte in diesem Browser nicht gespeichert werden.",
     "alt": "Ihr Logo"
+  },
+  "verifiedFix": {
+    "nothingKept": "Alle Korrekturen wurden zurückgenommen, die Datei ist unverändert. Nichts zum Herunterladen.",
+    "running": "Korrekturen werden angewendet und die korrigierte Datei erneut geprüft…",
+    "score": "Bewertung {{before}} → {{after}}",
+    "resolved_one": "{{count}} behoben",
+    "resolved_other": "{{count}} behoben",
+    "rejected_one": "{{count}} Korrektur zurückgenommen",
+    "rejected_other": "{{count}} Korrekturen zurückgenommen",
+    "review_one": "{{count}} Korrektur muss geprüft werden (nicht angewendet)",
+    "review_other": "{{count}} Korrekturen müssen geprüft werden (nicht angewendet)",
+    "download": "Korrigierte IFC herunterladen",
+    "prepare": "Korrigierte IFC vorbereiten",
+    "preparing": "Wird vorbereitet…",
+    "prepareFailed": "Vorbereitung fehlgeschlagen, bitte erneut versuchen",
+    "scoreUpTo_one": "Bewertung {{before}} → bis zu {{after}} (inkl. {{count}} zu prüfender Korrektur)",
+    "scoreUpTo_other": "Bewertung {{before}} → bis zu {{after}} (inkl. {{count}} zu prüfender Korrekturen)",
+    "dismiss": "Schließen",
+    "blockedSize": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie im Browser erneut zu prüfen.",
+    "blockedDevice": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie auf diesem Gerät sicher erneut zu prüfen.",
+    "failed": "Korrekturen hinzugefügt, aber die erneute Prüfung ist fehlgeschlagen."
   }
 }

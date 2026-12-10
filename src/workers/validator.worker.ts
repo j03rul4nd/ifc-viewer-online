@@ -135,6 +135,8 @@ import { rulePsetBooleanAsText, ruleEmptyPset } from './validator-optional-rules
 import { handleProbe, type ProbeMessage } from './probes'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
 import { collectContextSummary } from '../lib/context/collect' // E-CONTEXT C-1
+import { planOffsetFromMeshCentre, formatOffsetKm } from './coordinate-offset'
+import { uniqueIdsAcrossTypes } from './unique-ids'
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
 // web-ifc GetLine returns objects where each attribute is an IfcValue wrapper.
@@ -831,10 +833,14 @@ async function ruleMissingType(
     } catch { skipCorrupt() /* corrupt relation — skip */ }
   }
 
-  for (const typeId of ELEMENT_TYPES) {
-    const ids = api.GetLineIDsWithType(modelId, typeId)
-    for (let i = 0; i < ids.size(); i++) {
-      const id = ids.get(i)
+  const vecIds = (typeId: number): number[] => {
+    const v = api.GetLineIDsWithType(modelId, typeId)
+    const a: number[] = []
+    for (let i = 0; i < v.size(); i++) a.push(v.get(i))
+    return a
+  }
+  for (const { typeId, id } of uniqueIdsAcrossTypes(ELEMENT_TYPES, vecIds)) {
+    {
       if (!hasType.has(id)) {
         try {
           const ent = getLine<IfcBaseEntity>(api, modelId, id)
@@ -2499,11 +2505,11 @@ async function ruleCoordinateOffset(
       const box = computeAABB(api, modelId, id)
       if (!box) continue
       sampled++
-      const cx = (box.minX + box.maxX) / 2
-      const cy = (box.minY + box.maxY) / 2
-      if (Math.abs(cx) > thresholdM || Math.abs(cy) > thresholdM) {
-        offsetX = cx
-        offsetY = cy
+      const plan = planOffsetFromMeshCentre(
+        (box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2, (box.minZ + box.maxZ) / 2)
+      if (Math.abs(plan.east) > thresholdM || Math.abs(plan.north) > thresholdM) {
+        offsetX = plan.east
+        offsetY = plan.north
         found = true
         break outer
       }
@@ -2511,7 +2517,7 @@ async function ruleCoordinateOffset(
   }
 
   if (!found) return []
-  const fmt = (v: number): string => `${(v / 1000).toFixed(1)} km`
+  const fmt = formatOffsetKm
   // Georeferenced (IFC4+ IfcMapConversion, IFC2x3 ePset_MapConversion): large
   // coordinates are real map coordinates — a viewer-precision note, not a defect.
   if (hasGeoreference(api, modelId)) {

@@ -592,5 +592,26 @@
     "errDecode": "无法读取该图片。",
     "errStorage": "无法在此浏览器中保存标志。",
     "alt": "您的标志"
+  },
+  "verifiedFix": {
+    "nothingKept": "所有修复均已回滚，文件未更改。没有可下载的内容。",
+    "running": "正在应用修复并重新检查修复后的文件…",
+    "score": "评分 {{before}} → {{after}}",
+    "resolved_one": "已解决 {{count}} 项",
+    "resolved_other": "已解决 {{count}} 项",
+    "rejected_one": "已回滚 {{count}} 项修复",
+    "rejected_other": "已回滚 {{count}} 项修复",
+    "review_one": "{{count}} 项修复需要审核（未应用）",
+    "review_other": "{{count}} 项修复需要审核（未应用）",
+    "download": "下载修复后的 IFC",
+    "prepare": "准备修复后的 IFC",
+    "preparing": "正在准备…",
+    "prepareFailed": "准备失败，请重试",
+    "scoreUpTo_one": "评分 {{before}} → 最高 {{after}}（含 {{count}} 项待审核修复）",
+    "scoreUpTo_other": "评分 {{before}} → 最高 {{after}}（含 {{count}} 项待审核修复）",
+    "dismiss": "关闭",
+    "blockedSize": "已添加修复但未重新检查：文件过大，无法在浏览器中重新检查。",
+    "blockedDevice": "已添加修复但未重新检查：文件过大，无法在此设备上安全地重新检查。",
+    "failed": "已添加修复，但重新检查失败。"
   }
 }
