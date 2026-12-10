@@ -1,0 +1,101 @@
+{
+  "checks": {
+    "title": "Verificações entre modelos",
+    "optional": "Verificações de projeto opcionais. Não alteram a pontuação de saúde.",
+    "severity": {
+      "E": "Erro",
+      "W": "Aviso",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} piso(s) diferem do modelo de referência, até {{maxM}} m (p. ex. {{storey}}).",
+    "consistentOffset": "Todos os pisos estão a {{maxM}} m da referência. Provavelmente um desfasamento estrutural (face superior da laje vs. pavimento acabado)."
+  },
+  "x02": {
+    "georefMismatch": "A georreferenciação difere do modelo de referência {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "A origem da grelha partilhada está a {{deltaM}} m da referência.",
+    "farApart": "Este modelo não se sobrepõe à referência e está longe. Verifique as unidades ou as coordenadas partilhadas."
+  },
+  "x04": {
+    "duplicates": "{{count}} elemento(s) com o mesmo GlobalId também existem em {{other}}. Carregue os dois modelos para os listar."
+  },
+  "x05": {
+    "structureInArchitecture": "Elementos estruturais ({{classes}}, {{count}}) estão no modelo de arquitetura embora exista um modelo estrutural.",
+    "architectureAsStructure": "O modelo de arquitetura contém elementos estruturais ({{classes}}). Está a servir de referência estrutural.",
+    "flowInStructure": "Elementos de distribuição ({{classes}}, {{count}}) estão no modelo estrutural."
+  },
+  "x06": {
+    "missingDiscipline": "Nenhum modelo de {{discipline}} encontrado. Um projeto {{projectType}} costuma ter um."
+  },
+  "x07": {
+    "notSameProject": "Estes {{count}} modelos podem não pertencer ao mesmo projeto. As outras verificações entre modelos estão em pausa."
+  },
+  "ui": {
+    "title": "Projeto",
+    "noEvidence": "sem evidência",
+    "function": "Função",
+    "mission": "Missão",
+    "why": "Porquê?",
+    "evidence": "Evidência",
+    "models": "Modelos: {{count}}",
+    "findings": "Constatações: {{count}}",
+    "noFindings": "Sem constatações entre modelos.",
+    "showModel": "Ver os problemas deste modelo",
+    "loading": "A ler a federação…",
+    "error": "Contexto de projeto indisponível para estes modelos.",
+    "source": "Fonte",
+    "projectLevel": "Nível de projeto",
+    "reference": "Modelo de referência",
+    "confidenceLabel": "Confiança",
+    "roleLabel": "Função do modelo",
+    "relationsTitle": "Relações",
+    "expand": "Expandir",
+    "collapse": "Recolher",
+    "confidence": {
+      "low": "baixa",
+      "medium": "média",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autor",
+      "reference": "referência",
+      "coordination": "coordenação",
+      "survey": "levantamento",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Arquitetura",
+      "structure": "Estrutura",
+      "mep-hvac": "AVAC",
+      "mep-plumbing": "Hidráulica",
+      "mep-electrical": "Eletricidade",
+      "mep": "Instalações",
+      "fire": "Proteção contra incêndio",
+      "site-landscape": "Arranjos exteriores",
+      "civil-infra": "Obra civil / infraestrutura",
+      "interior": "Interiores",
+      "coordination": "Coordenação",
+      "mixed": "Misto"
+    },
+    "missionId": {
+      "new-build": "Construção nova",
+      "renovation": "Reabilitação",
+      "extension": "Ampliação",
+      "infrastructure-upgrade": "Requalificação de infraestrutura",
+      "as-built-handover": "Entrega as-built",
+      "fit-out": "Adaptação interior"
+    },
+    "relations": {
+      "sameProject": "Mesmo projeto",
+      "storeys": "Pisos",
+      "georef": "Georreferenciação",
+      "origin": "Origem",
+      "ok": "alinhado",
+      "warn": "verificar",
+      "error": "não coincide"
+    }
+  }
+}

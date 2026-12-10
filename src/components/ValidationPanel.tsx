@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import Bimo from './mascot/Bimo'
 import ProjectMemoryBar from './ProjectMemoryBar'
 import ContextChips from './validation/ContextChips'
+import ProjectOverview from './project/ProjectOverview'
 import ProbableCauseCard from './fix/ProbableCauseCard'
 import { emotionForScore } from './mascot/bimo-face'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -3340,6 +3341,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             )}
 
             {/* E-CONTEXT: detected, editable project context */}
+            {/* E-PROJECT: federated project overview (renders only with 2+ models), desktop only */}
+            {!isRunning && !isMobile && <ProjectOverview onScopeModel={setModelFilter} />}
+
             <ContextChips hidden={isRunning} scopedModelId={modelFilter} />
 
             {/* Project memory: trend across runs/versions + calm sign-in offer (T-392) */}

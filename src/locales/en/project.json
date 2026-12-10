@@ -2,7 +2,11 @@
   "checks": {
     "title": "Cross-model checks",
     "optional": "Optional project checks. They do not change the health score.",
-    "severity": { "E": "Error", "W": "Warning", "I": "Info" }
+    "severity": {
+      "E": "Error",
+      "W": "Warning",
+      "I": "Info"
+    }
   },
   "x01": {
     "storeyOffset": "{{count}} storey(s) differ from the reference model, up to {{maxM}} m (e.g. {{storey}}).",
@@ -28,5 +32,70 @@
   },
   "x07": {
     "notSameProject": "These {{count}} models may not belong to the same project. Other cross-model checks are paused."
+  },
+  "ui": {
+    "title": "Project",
+    "noEvidence": "no evidence",
+    "function": "Function",
+    "mission": "Mission",
+    "why": "Why?",
+    "evidence": "Evidence",
+    "models": "Models: {{count}}",
+    "findings": "Findings: {{count}}",
+    "noFindings": "No cross-model findings.",
+    "showModel": "Show this model's issues",
+    "loading": "Reading the federation…",
+    "error": "Project context is unavailable for these models.",
+    "source": "Source",
+    "projectLevel": "Project level",
+    "reference": "Reference model",
+    "confidenceLabel": "Confidence",
+    "roleLabel": "Role",
+    "relationsTitle": "Relations",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "confidence": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high"
+    },
+    "role": {
+      "authoring": "authoring",
+      "reference": "reference",
+      "coordination": "coordination",
+      "survey": "survey",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Architecture",
+      "structure": "Structure",
+      "mep-hvac": "HVAC",
+      "mep-plumbing": "Plumbing",
+      "mep-electrical": "Electrical",
+      "mep": "MEP",
+      "fire": "Fire protection",
+      "site-landscape": "Site and landscape",
+      "civil-infra": "Civil / infrastructure",
+      "interior": "Interiors",
+      "coordination": "Coordination",
+      "mixed": "Mixed"
+    },
+    "missionId": {
+      "new-build": "New build",
+      "renovation": "Renovation",
+      "extension": "Extension",
+      "infrastructure-upgrade": "Infrastructure upgrade",
+      "as-built-handover": "As-built handover",
+      "fit-out": "Fit-out"
+    },
+    "relations": {
+      "sameProject": "Same project",
+      "storeys": "Storeys",
+      "georef": "Georeferencing",
+      "origin": "Origin",
+      "ok": "aligned",
+      "warn": "check",
+      "error": "mismatch"
+    }
   }
 }

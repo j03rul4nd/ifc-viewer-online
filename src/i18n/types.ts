@@ -35,6 +35,7 @@ import type enAutofixGeo from '../locales/en/autofix-geo.json';
 import type enAutofixProxy from '../locales/en/autofix-proxy.json';
 import type enAutofixQto from '../locales/en/autofix-qto.json';
 import type enContextWhy from '../locales/en/context-why.json';
+import type enProject from '../locales/en/project.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -78,6 +79,8 @@ declare module 'i18next' {
       'autofix-qto': typeof enAutofixQto;
       // Lazy (E-CONTEXT): never bundled, loaded after context detection.
       'context-why': typeof enContextWhy;
+      // Lazy (E-PROJECT): loaded only with 2+ models.
+      project: typeof enProject;
     };
   }
 }

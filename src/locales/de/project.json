@@ -1,0 +1,101 @@
+{
+  "checks": {
+    "title": "Modellübergreifende Prüfungen",
+    "optional": "Optionale Projektprüfungen. Sie ändern den Health Score nicht.",
+    "severity": {
+      "E": "Fehler",
+      "W": "Warnung",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} Geschoss(e) weichen vom Referenzmodell ab, bis zu {{maxM}} m (z. B. {{storey}}).",
+    "consistentOffset": "Alle Geschosse liegen {{maxM}} m von der Referenz entfernt. Wahrscheinlich ein Tragwerksversatz (Rohdecke gegenüber Fertigfußboden)."
+  },
+  "x02": {
+    "georefMismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab."
+  },
+  "x03": {
+    "gridOrigin": "Der Ursprung des gemeinsamen Rasters liegt {{deltaM}} m von der Referenz entfernt.",
+    "farApart": "Dieses Modell überlappt die Referenz nicht und liegt weit entfernt. Prüfen Sie die Einheiten oder die gemeinsamen Koordinaten."
+  },
+  "x04": {
+    "duplicates": "{{count}} Element(e) mit derselben GlobalId gibt es auch in {{other}}. Laden Sie beide Modelle, um sie aufzulisten."
+  },
+  "x05": {
+    "structureInArchitecture": "Tragende Elemente ({{classes}}, {{count}}) sind im Architekturmodell modelliert, obwohl ein Tragwerksmodell existiert.",
+    "architectureAsStructure": "Das Architekturmodell enthält tragende Elemente ({{classes}}). Es dient als Tragwerksreferenz.",
+    "flowInStructure": "Verteilungselemente ({{classes}}, {{count}}) sind im Tragwerksmodell modelliert."
+  },
+  "x06": {
+    "missingDiscipline": "Kein {{discipline}}-Modell gefunden. Ein Projekt vom Typ {{projectType}} hat normalerweise eines."
+  },
+  "x07": {
+    "notSameProject": "Diese {{count}} Modelle gehören möglicherweise nicht zum selben Projekt. Die übrigen modellübergreifenden Prüfungen pausieren."
+  },
+  "ui": {
+    "title": "Projekt",
+    "noEvidence": "keine Belege",
+    "function": "Funktion",
+    "mission": "Vorhaben",
+    "why": "Warum?",
+    "evidence": "Belege",
+    "models": "Modelle: {{count}}",
+    "findings": "Befunde: {{count}}",
+    "noFindings": "Keine modellübergreifenden Befunde.",
+    "showModel": "Probleme dieses Modells anzeigen",
+    "loading": "Föderation wird gelesen…",
+    "error": "Für diese Modelle ist kein Projektkontext verfügbar.",
+    "source": "Quelle",
+    "projectLevel": "Projektebene",
+    "reference": "Referenzmodell",
+    "confidenceLabel": "Sicherheit",
+    "roleLabel": "Rolle",
+    "relationsTitle": "Beziehungen",
+    "expand": "Aufklappen",
+    "collapse": "Zuklappen",
+    "confidence": {
+      "low": "niedrig",
+      "medium": "mittel",
+      "high": "hoch"
+    },
+    "role": {
+      "authoring": "Autor",
+      "reference": "Referenz",
+      "coordination": "Koordination",
+      "survey": "Bestandsaufnahme",
+      "as-built": "As-built"
+    },
+    "discipline": {
+      "architecture": "Architektur",
+      "structure": "Tragwerk",
+      "mep-hvac": "HLK",
+      "mep-plumbing": "Sanitär",
+      "mep-electrical": "Elektro",
+      "mep": "TGA",
+      "fire": "Brandschutz",
+      "site-landscape": "Außenanlagen",
+      "civil-infra": "Tiefbau / Infrastruktur",
+      "interior": "Innenausbau",
+      "coordination": "Koordination",
+      "mixed": "Gemischt"
+    },
+    "missionId": {
+      "new-build": "Neubau",
+      "renovation": "Sanierung",
+      "extension": "Erweiterung",
+      "infrastructure-upgrade": "Infrastrukturertüchtigung",
+      "as-built-handover": "As-built-Übergabe",
+      "fit-out": "Mieterausbau"
+    },
+    "relations": {
+      "sameProject": "Gleiches Projekt",
+      "storeys": "Geschosse",
+      "georef": "Georeferenzierung",
+      "origin": "Ursprung",
+      "ok": "stimmt",
+      "warn": "prüfen",
+      "error": "abweichend"
+    }
+  }
+}

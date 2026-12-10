@@ -1,0 +1,101 @@
+{
+  "checks": {
+    "title": "跨模型检查",
+    "optional": "可选的项目检查,不影响健康分数。",
+    "severity": {
+      "E": "错误",
+      "W": "警告",
+      "I": "信息"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} 个楼层与参考模型不同,最多相差 {{maxM}} m(例如 {{storey}})。",
+    "consistentOffset": "所有楼层都与参考相差 {{maxM}} m。可能是结构偏移(结构板顶与完成面)。"
+  },
+  "x02": {
+    "georefMismatch": "地理参照与参考模型 {{reference}} 不同。"
+  },
+  "x03": {
+    "gridOrigin": "共享轴网原点距参考 {{deltaM}} m。",
+    "farApart": "此模型与参考不重叠且相距很远。请检查单位或共享坐标。"
+  },
+  "x04": {
+    "duplicates": "{{count}} 个具有相同 GlobalId 的构件也存在于 {{other}} 中。加载两个模型即可列出。"
+  },
+  "x05": {
+    "structureInArchitecture": "存在结构模型时,结构构件({{classes}},{{count}})却建在建筑模型中。",
+    "architectureAsStructure": "建筑模型包含结构构件({{classes}}),正在充当结构参考。",
+    "flowInStructure": "分配构件({{classes}},{{count}})建在结构模型中。"
+  },
+  "x06": {
+    "missingDiscipline": "未找到 {{discipline}} 模型。{{projectType}} 项目通常会有。"
+  },
+  "x07": {
+    "notSameProject": "这 {{count}} 个模型可能不属于同一项目。其他跨模型检查已暂停。"
+  },
+  "ui": {
+    "title": "项目",
+    "noEvidence": "无依据",
+    "function": "功能",
+    "mission": "任务",
+    "why": "为什么?",
+    "evidence": "依据",
+    "models": "模型:{{count}}",
+    "findings": "发现:{{count}}",
+    "noFindings": "没有跨模型发现。",
+    "showModel": "查看此模型的问题",
+    "loading": "正在读取联合模型…",
+    "error": "这些模型没有可用的项目上下文。",
+    "source": "来源",
+    "projectLevel": "项目级",
+    "reference": "参考模型",
+    "confidenceLabel": "置信度",
+    "roleLabel": "角色",
+    "relationsTitle": "关系",
+    "expand": "展开",
+    "collapse": "收起",
+    "confidence": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "role": {
+      "authoring": "创作",
+      "reference": "参考",
+      "coordination": "协调",
+      "survey": "测量",
+      "as-built": "竣工"
+    },
+    "discipline": {
+      "architecture": "建筑",
+      "structure": "结构",
+      "mep-hvac": "暖通",
+      "mep-plumbing": "给排水",
+      "mep-electrical": "电气",
+      "mep": "机电",
+      "fire": "消防",
+      "site-landscape": "场地与景观",
+      "civil-infra": "市政 / 基础设施",
+      "interior": "室内",
+      "coordination": "协调",
+      "mixed": "混合"
+    },
+    "missionId": {
+      "new-build": "新建",
+      "renovation": "改造",
+      "extension": "扩建",
+      "infrastructure-upgrade": "基础设施升级",
+      "as-built-handover": "竣工移交",
+      "fit-out": "室内装修"
+    },
+    "relations": {
+      "sameProject": "同一项目",
+      "storeys": "楼层",
+      "georef": "地理参照",
+      "origin": "原点",
+      "ok": "一致",
+      "warn": "需检查",
+      "error": "不一致"
+    }
+  }
+}

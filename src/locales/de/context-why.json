@@ -1,0 +1,49 @@
+{
+  "type": {
+    "residential": {
+      "name": "Wohnbau"
+    },
+    "office": {
+      "name": "Büro"
+    },
+    "healthcare": {
+      "name": "Gesundheitswesen"
+    },
+    "education": {
+      "name": "Bildung"
+    },
+    "steel_structure": {
+      "name": "Stahlbau"
+    },
+    "concrete_precast_modular": {
+      "name": "Betonfertigteile / modular"
+    },
+    "mep_heavy": {
+      "name": "TGA"
+    },
+    "road": {
+      "name": "Straße"
+    },
+    "rail": {
+      "name": "Bahn"
+    },
+    "bridge": {
+      "name": "Brücke"
+    },
+    "tunnel": {
+      "name": "Tunnel"
+    },
+    "site_landscape": {
+      "name": "Außenanlagen"
+    },
+    "renovation_heritage": {
+      "name": "Sanierung / Denkmal"
+    },
+    "industrial_plant": {
+      "name": "Industrieanlage"
+    },
+    "hospitality": {
+      "name": "Hotel / Gastgewerbe"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "checks": {
+    "title": "Contrôles entre maquettes",
+    "optional": "Contrôles de projet optionnels. Ils ne modifient pas le score de santé.",
+    "severity": {
+      "E": "Erreur",
+      "W": "Avertissement",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} niveau(x) diffèrent de la maquette de référence, jusqu'à {{maxM}} m (p. ex. {{storey}}).",
+    "consistentOffset": "Tous les niveaux sont à {{maxM}} m de la référence. Probablement un décalage structurel (dessus de dalle contre sol fini)."
+  },
+  "x02": {
+    "georefMismatch": "Le géoréférencement diffère de la maquette de référence {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "L'origine de la grille partagée est à {{deltaM}} m de la référence.",
+    "farApart": "Cette maquette ne recouvre pas la référence et en est éloignée. Vérifiez les unités ou les coordonnées partagées."
+  },
+  "x04": {
+    "duplicates": "{{count}} élément(s) avec le même GlobalId existent aussi dans {{other}}. Chargez les deux maquettes pour les lister."
+  },
+  "x05": {
+    "structureInArchitecture": "Des éléments structurels ({{classes}}, {{count}}) sont modélisés dans la maquette d'architecture alors qu'une maquette structure existe.",
+    "architectureAsStructure": "La maquette d'architecture contient des éléments structurels ({{classes}}). Elle sert de référence structurelle.",
+    "flowInStructure": "Des éléments de distribution ({{classes}}, {{count}}) sont modélisés dans la maquette structure."
+  },
+  "x06": {
+    "missingDiscipline": "Aucune maquette {{discipline}} trouvée. Un projet {{projectType}} en a généralement une."
+  },
+  "x07": {
+    "notSameProject": "Ces {{count}} maquettes n'appartiennent peut-être pas au même projet. Les autres contrôles entre maquettes sont suspendus."
+  },
+  "ui": {
+    "title": "Projet",
+    "noEvidence": "aucune preuve",
+    "function": "Fonction",
+    "mission": "Mission",
+    "why": "Pourquoi ?",
+    "evidence": "Éléments",
+    "models": "Maquettes : {{count}}",
+    "findings": "Constats : {{count}}",
+    "noFindings": "Aucun constat entre maquettes.",
+    "showModel": "Afficher les anomalies de cette maquette",
+    "loading": "Lecture de la fédération…",
+    "error": "Contexte de projet indisponible pour ces maquettes.",
+    "source": "Source",
+    "projectLevel": "Niveau projet",
+    "reference": "Maquette de référence",
+    "confidenceLabel": "Confiance",
+    "roleLabel": "Rôle",
+    "relationsTitle": "Relations",
+    "expand": "Déplier",
+    "collapse": "Replier",
+    "confidence": {
+      "low": "faible",
+      "medium": "moyenne",
+      "high": "élevée"
+    },
+    "role": {
+      "authoring": "auteur",
+      "reference": "référence",
+      "coordination": "coordination",
+      "survey": "relevé",
+      "as-built": "DOE / as-built"
+    },
+    "discipline": {
+      "architecture": "Architecture",
+      "structure": "Structure",
+      "mep-hvac": "CVC",
+      "mep-plumbing": "Plomberie",
+      "mep-electrical": "Électricité",
+      "mep": "Fluides",
+      "fire": "Sécurité incendie",
+      "site-landscape": "VRD et paysage",
+      "civil-infra": "Génie civil / infrastructure",
+      "interior": "Aménagement intérieur",
+      "coordination": "Coordination",
+      "mixed": "Mixte"
+    },
+    "missionId": {
+      "new-build": "Construction neuve",
+      "renovation": "Réhabilitation",
+      "extension": "Extension",
+      "infrastructure-upgrade": "Modernisation d'infrastructure",
+      "as-built-handover": "Remise DOE / as-built",
+      "fit-out": "Aménagement intérieur"
+    },
+    "relations": {
+      "sameProject": "Même projet",
+      "storeys": "Niveaux",
+      "georef": "Géoréférencement",
+      "origin": "Origine",
+      "ok": "aligné",
+      "warn": "à vérifier",
+      "error": "divergent"
+    }
+  }
+}
