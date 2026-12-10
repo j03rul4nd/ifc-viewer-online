@@ -581,6 +581,12 @@
     "pdfNoText": "Questo PDF non ha un livello di testo (una scansione?), quindi non si è letto nulla.",
     "pdfNone": "Nessun obbligo trovato in questo PDF.",
     "pdfProposed_one": "{{count}} requisito proposto da {{pages}} pagine: controllalo e accettalo.",
-    "pdfProposed_other": "{{count}} requisiti proposti da {{pages}} pagine: controllali e accettali."
+    "pdfProposed_other": "{{count}} requisiti proposti da {{pages}} pagine: controllali e accettali.",
+    "importSheet": "Importa Excel/CSV",
+    "sheetHint": "Un elenco di requisiti del committente: si legge la colonna Requisito (o Descrizione), più clausola, pagina, responsabile, scadenza e categoria se presenti.",
+    "sheetInvalid": "Quel file non si è potuto leggere come Excel o CSV.",
+    "sheetNoColumn": "Nessuna colonna intitolata Requisito o Descrizione.",
+    "sheetProposed_one": "{{count}} requisito proposto dal foglio: controllalo e accettalo.",
+    "sheetProposed_other": "{{count}} requisiti proposti dal foglio: controllali e accettali."
   }
 }

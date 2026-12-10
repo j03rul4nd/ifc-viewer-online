@@ -581,6 +581,12 @@
     "pdfNoText": "Este PDF não tem camada de texto (uma digitalização?), por isso nada pôde ser lido.",
     "pdfNone": "Não foram encontradas obrigações neste PDF.",
     "pdfProposed_one": "{{count}} requisito proposto a partir de {{pages}} páginas: reveja-o e aceite-o.",
-    "pdfProposed_other": "{{count}} requisitos propostos a partir de {{pages}} páginas: reveja-os e aceite-os."
+    "pdfProposed_other": "{{count}} requisitos propostos a partir de {{pages}} páginas: reveja-os e aceite-os.",
+    "importSheet": "Importar Excel/CSV",
+    "sheetHint": "Uma lista de requisitos do cliente: lê-se a coluna Requisito (ou Descrição), e cláusula, página, responsável, prazo e categoria se existirem.",
+    "sheetInvalid": "Esse ficheiro não pôde ser lido como Excel ou CSV.",
+    "sheetNoColumn": "Não há nenhuma coluna intitulada Requisito ou Descrição.",
+    "sheetProposed_one": "{{count}} requisito proposto a partir da folha: reveja-o e aceite-o.",
+    "sheetProposed_other": "{{count}} requisitos propostos a partir da folha: reveja-os e aceite-os."
   }
 }

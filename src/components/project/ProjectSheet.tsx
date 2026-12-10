@@ -106,7 +106,7 @@ function ProjectEntry({ onScopeModel }: { onScopeModel: (modelId: string) => voi
                   )}
                   {finding.modelId && (
                     <button type="button" data-testid="project-sheet-show-model" onClick={() => scope(finding.modelId)}
-                      className="min-h-[44px] rounded-lg bg-[var(--accent)] text-white text-[13px] font-medium px-4">
+                      className="min-h-[44px] rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-[13px] font-medium px-4">
                       {t('ui.showModel')}
                     </button>
                   )}
