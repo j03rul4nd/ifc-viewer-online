@@ -76,8 +76,8 @@ export function sanitizeManagedRef(raw: unknown): ManagedRef | null {
 const BUILTIN_PROFILE_IDS = new Set(VALIDATION_PROFILES.map((p) => p.id))
 
 /** At least one requirement; title always present. */
-export function hasRequirement(p: Pick<RequirementsPayload, 's' | 'x' | 'n'>): boolean {
-  return typeof p.s === 'number' || typeof p.x === 'string' || !!p.n
+export function hasRequirement(p: Pick<RequirementsPayload, 's' | 'x' | 'n'> & Pick<Partial<RequirementsPayload>, 'g'>): boolean {
+  return typeof p.s === 'number' || typeof p.x === 'string' || !!p.n || !!p.g
 }
 
 // ── base64url ─────────────────────────────────────────────────────────────────
