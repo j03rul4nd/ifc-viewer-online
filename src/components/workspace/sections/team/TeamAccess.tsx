@@ -87,7 +87,7 @@ export default function TeamAccess({ data }: SectionProps) {
     ) },
     { key: 'projects', header: tt('Projects'), cell: (p) => {
       const n = Object.keys(p.overrides).length
-      return <button className="text-[12.5px] text-[var(--accent)] hover:underline text-left" onClick={() => setScoping(p)}>{n ? tt('{{n}} exceptions', { n }) : tt('All, same role')}</button>
+      return <button className="min-h-[40px] sm:min-h-0 text-[12.5px] text-[var(--accent)] hover:underline text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[4px]" onClick={() => setScoping(p)}>{n ? tt('{{n}} exceptions', { n }) : tt('All, same role')}</button>
     } },
     { key: 'seat', header: tt('Seat'), hideOnPhone: true, cell: (p) => <span className={`text-[12.5px] ${paidSeat(p, roles) ? '' : 'text-[var(--text-dim)]'}`}>{paidSeat(p, roles) ? tt('Paid') : tt('Free')}</span> },
     { key: 'active', header: tt('Last active'), desktopOnly: true, cell: (p) => p.lastActive ?? <span className="text-[var(--text-faint)]">{tt('Invite sent')}</span>, className: 'tabular-nums' },

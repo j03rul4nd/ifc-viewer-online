@@ -229,7 +229,7 @@ export function FilesView({ store }: { store: CdeStore }) {
           {myCount > 0 && <span className="tabular-nums text-[11px] px-1.5 rounded-full bg-[var(--surface-2)]">{myCount}</span>}
         </button>
         <span className="flex-1" />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} sm:!w-[200px]`} />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} sm:!w-[200px]`} data-tour="files-search" />
         <select aria-label={tx('Type')} value={type} onChange={(e) => setType(e.target.value as FileType | 'all')} className={`${inputClass} !w-auto`}>
           <option value="all">{tx('All types')}</option>
           {TYPES.map((t) => <option key={t} value={t}>{typeLabel(tx, t)}</option>)}

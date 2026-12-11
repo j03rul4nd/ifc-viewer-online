@@ -57,6 +57,35 @@ export const TOURS: Tour[] = [
     ],
   },
   {
+    id: 'delivery', section: 'delivery', title: 'Delivery & QA', summary: 'Requirements, checks and what is still missing.',
+    steps: [
+      { target: 'kpis', title: 'Where the delivery stands', body: 'How many requirements your register holds, how many are met, and how many gate policies you set. Counted, never estimated.' },
+      { target: 'delivery-tools', title: 'The tools behind it', body: 'The requirement register, the quality gate and the revision compare, each one click away.' },
+    ],
+  },
+  {
+    id: 'workflows', section: 'workflows', title: 'Workflows', summary: 'Typical jobs step by step, checklists and goals.',
+    steps: [
+      { target: 'workflow-templates', title: 'Start from a typical job', body: 'Pick a workflow and the next action is always one click away. Templates built from a client IDS, EIR or Excel list show up here too.' },
+      { target: 'checklists', title: 'Checklists and goals', body: 'Personal or for the team. Your own open items also show on the overview.' },
+    ],
+  },
+  {
+    id: 'files', section: 'files', title: 'Files', summary: 'Project files, folders and who has what.',
+    steps: [
+      { target: 'page-action', title: 'Upload anything', body: 'Models, drawings, Excel lists and ZIPs. A ZIP is unpacked into its own folder.' },
+      { target: 'files-search', title: 'Find a file', body: 'Search across every folder, or switch to “Assigned to me” for the files someone handed you.' },
+      { target: 'files-list', title: 'Open, pin, assign', body: 'Click a file for a quick look. Pin what you use every day, mark what matters and assign a file with a comment.' },
+    ],
+  },
+  {
+    id: 'team', section: 'team', title: 'Team', summary: 'People, roles and what each can do.',
+    steps: [
+      { target: 'page-action', title: 'Invite people', body: 'Invite by email and choose a role for each person.' },
+      { target: 'tabs', title: 'People and roles', body: 'Roles say in plain words what someone can see and change. Start from a template or build your own, with exceptions for a single project.' },
+    ],
+  },
+  {
     id: 'jobs', section: 'jobs', title: 'Cloud jobs', summary: 'What runs on our servers and what it cost.',
     steps: [
       { target: 'page-action', title: 'Start a job', body: 'For what a browser can’t do: a clean IFC back, files over 200 MB, clashes, deep geometry. The cost is shown before it runs.' },

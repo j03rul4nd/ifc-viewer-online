@@ -6,7 +6,8 @@
 // through aria-activedescendant.
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Search, CornerDownLeft, Zap, LifeBuoy, User, Sparkles } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { Search, CornerDownLeft, Zap, LifeBuoy, User, Sparkles, X } from 'lucide-react'
 import { useTx } from '../i18n'
 import type { SectionId } from '../registry'
 import type { WorkspaceData } from '../sample-data'
@@ -33,7 +34,7 @@ interface PaletteProps {
   onClose: () => void
 }
 
-export function CommandPalette({ data, visible, runner, quick, onClose }: PaletteProps) {
+export function CommandPalette({ data, visible, runner, quick, onClose, inline = false }: PaletteProps & { /** Render in place (server render in tests); the app portals it to <body> so the phone nav can't cover it. */ inline?: boolean }) {
   const tx = useTx()
   const uid = useId()
   const [query, setQuery] = useState('')
@@ -87,11 +88,11 @@ export function CommandPalette({ data, visible, runner, quick, onClose }: Palett
 
   const listId = `${uid}-list`
   let n = -1
-  return (
-    <div className="fixed inset-0 z-40 bg-[var(--overlay)] flex items-start justify-center px-3 pt-[12vh]" onMouseDown={onClose}>
+  const node = (
+    <div className="fixed inset-0 z-[55] bg-[var(--overlay)] flex items-start justify-center sm:px-3 sm:pt-[12vh]" onMouseDown={onClose}>
       <div role="dialog" aria-modal="true" aria-label={tx('Search the workspace')} onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-[600px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] shadow-xl overflow-hidden" data-testid="ws-palette">
-        <div className="flex items-center gap-2.5 px-4 h-[50px] border-b border-[var(--border)]">
+        className="w-full h-[100dvh] sm:h-auto max-w-[600px] sm:rounded-[12px] sm:border border-[var(--border)] bg-[var(--surface)] shadow-xl overflow-hidden flex flex-col" data-testid="ws-palette">
+        <div className="flex items-center gap-2.5 px-4 h-[56px] sm:h-[50px] shrink-0 border-b border-[var(--border)]">
           <Search aria-hidden size={16} className="text-[var(--text-faint)] shrink-0" />
           <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey}
             role="combobox" aria-expanded="true" aria-controls={listId} aria-autocomplete="list"
@@ -99,8 +100,9 @@ export function CommandPalette({ data, visible, runner, quick, onClose }: Palett
             aria-label={tx('Search the workspace')} placeholder={tx('Search sections, projects, files, people, help…')}
             className="flex-1 min-w-0 bg-transparent outline-none text-[14.5px] text-[var(--text)] placeholder:text-[var(--text-faint)]" />
           <kbd className="hidden sm:inline text-[11px] px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] text-[var(--text-faint)]">Esc</kbd>
+          <button type="button" onClick={onClose} aria-label={tx('Close')} className="sm:hidden -mr-2 grid place-items-center w-[40px] h-[40px] rounded-[8px] text-[var(--text-dim)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><X size={18} aria-hidden /></button>
         </div>
-        <div ref={list} id={listId} role="listbox" aria-label={tx('Results')} className="max-h-[min(60vh,440px)] overflow-y-auto py-1.5">
+        <div ref={list} id={listId} role="listbox" aria-label={tx('Results')} className="flex-1 sm:flex-none sm:max-h-[min(60vh,440px)] overflow-y-auto py-1.5">
           {flat.length === 0 && <p className="px-4 py-6 text-center text-[13px] text-[var(--text-dim)]" role="status">{tx('Nothing matches “{{q}}”.', { q: query.trim() })}</p>}
           {groups.map((g) => (
             <div key={g.title} role="group" aria-labelledby={`${uid}-g-${g.title}`}>
@@ -117,7 +119,7 @@ export function CommandPalette({ data, visible, runner, quick, onClose }: Palett
                 return (
                   <div key={item.key} id={optId(i)} role="option" aria-selected={on}
                     onMouseMove={() => { if (!on) setActive(i) }} onClick={() => choose(item)}
-                    className={`mx-1.5 px-2.5 h-[38px] flex items-center gap-2.5 rounded-[7px] cursor-pointer ${on ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>
+                    className={`mx-1.5 px-2.5 h-[44px] sm:h-[38px] flex items-center gap-2.5 rounded-[7px] cursor-pointer ${on ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>
                     <span className="text-[var(--text-faint)] shrink-0"><ItemIcon item={item} /></span>
                     <span className="truncate text-[13.5px] text-[var(--text)]">{item.label}</span>
                     {item.hint && <span className="truncate text-[12px] text-[var(--text-faint)] min-w-0 flex-1">{item.hint}</span>}
@@ -136,6 +138,7 @@ export function CommandPalette({ data, visible, runner, quick, onClose }: Palett
       </div>
     </div>
   )
+  return inline ? node : createPortal(node, document.body)
 }
 
 /** Header search button + Ctrl/Cmd+K, and the star for the page being shown. */
