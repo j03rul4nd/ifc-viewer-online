@@ -63,7 +63,7 @@ describe('palette search', () => {
   it('renders an accessible combobox with a grouped listbox', () => {
     const quick = { recents: [], mostUsed: [], favourites: [], favKeys: new Set<string>(), toggle: () => {} }
     const runner = { go() {}, newJob() {}, topUp() {}, buy() {}, contact() {}, openProject() {}, tour() {}, pageTour() {} }
-    const html = renderToStaticMarkup(createElement(CommandPalette, { data, visible: all, runner, quick, onClose: () => {} }))
+    const html = renderToStaticMarkup(createElement(CommandPalette, { data, visible: all, runner, quick, onClose: () => {}, inline: true }))
     expect(html).toContain('role="combobox"')
     expect(html).toContain('role="listbox"')
     expect(html).toContain('role="option"')
