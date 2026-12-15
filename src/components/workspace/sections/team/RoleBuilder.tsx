@@ -108,20 +108,20 @@ export function RiskNotes({ list, text }: { list: Risk[]; text: AccessText }) {
 export function Matrix({ grants, onChange, text }: { grants: Grants; onChange: (g: Grants) => void; text: AccessText }) {
   return (
     <div className="overflow-x-auto rounded-[10px] border border-[var(--border)]">
-      <table className="w-full min-w-[440px] text-[12.5px]">
+      <table className="w-full sm:min-w-[440px] text-[12.5px]">
         <thead><tr className="border-b border-[var(--border)] text-left text-[var(--text-dim)]">
           <th scope="col" className="px-3 py-2 font-medium" />
-          {LEVELS.map((l) => <th key={l} scope="col" className="px-2 py-2 font-medium text-center">{text.level[l]}</th>)}
+          {LEVELS.map((l) => <th key={l} scope="col" className="px-1 sm:px-2 py-2 font-medium text-center leading-tight">{text.level[l]}</th>)}
         </tr></thead>
         <tbody>
           {AREAS.map((a) => (
             <tr key={a} className="border-b last:border-b-0 border-[var(--border)]">
-              <th scope="row" className="px-3 py-2 font-normal text-left">
+              <th scope="row" className="pl-3 pr-1 sm:px-3 py-2 font-normal text-left">
                 <span className="block font-medium">{text.area[a]}</span>
                 <span className="block text-[11.5px] text-[var(--text-dim)]">{text.areaHint[a]}</span>
               </th>
               {LEVELS.map((l) => (
-                <td key={l} className="px-2 py-2 text-center">
+                <td key={l} className="px-1 sm:px-2 py-2.5 text-center">
                   {ABILITIES[a][l]
                     ? <span className="inline-flex" title={text.says(a, l)}><Toggle checked={grants[a].includes(l)} disabled={a === LOCKED.area && l === LOCKED.level} label={`${text.area[a]}: ${text.level[l]}`} onChange={(on) => onChange(setLevel(grants, a, l, on))} /></span>
                     : <span className="text-[var(--text-faint)]" aria-hidden>—</span>}
