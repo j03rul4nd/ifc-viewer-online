@@ -32,6 +32,7 @@ export const workflows: PageCopy = {
           "Assinala passos sozinho a partir do que as ferramentas de entrega gratuitas registam neste navegador, como um registo guardado ou uma entrega decidida.",
           "Guarda qualquer fluxo que tenha executado como modelo seu.",
           "Mantém checklists para si, para a equipa ou para um projeto, com responsável e data-limite, e objetivos com meta e progresso.",
+          "Permite que um revisor veja e aprove sem editar, com uma função descrita em palavras simples, e Ctrl+K leva a qualquer seção, projeto ou arquivo.",
         ] },
         { h: "Não faz", items: [
           "Ler os documentos do cliente com IA. As propostas vêm de regras sobre as frases e do próprio IDS, e uma pessoa revê-as.",

@@ -29,6 +29,15 @@ export const cde: PageCopy = {
       ],
     },
     {
+      kind: 'text', label: "Included", h2: "What comes with the workspace",
+      ps: [
+        "Files: ZIP archives unpacked in the browser, folders with a colour and an icon, pins, an important flag, a file assigned with a comment and a due date, and a quick look that also works on a phone. See the [files guide](helpFiles).",
+        "Team: roles in plain words, a role builder with view, edit and approve switches by area, and a different role for one person on one project. See the [team guide](helpTeam).",
+        "Search and brand: Ctrl+K (Cmd+K on a Mac) finds files, projects, people, screens and guides, with favourites and recent items. On the Team plan your logo, name and colour go on reports, the certificate, the gate report, the compliance matrix, BCF issues and shared viewer links. See the [search guide](helpSearch) and the [brand guide](helpBrand).",
+        "Every section has a short guided tour, and the help centre has guides for [workflows](helpWorkflows), [checklists](helpChecklists), [delivery](helpDelivery) and [integrations](helpIntegrations), with the audit log, its CSV export and webhooks signed with HMAC-SHA256. In the early access all of it stays in this browser.",
+      ],
+    },
+    {
       kind: 'cols', label: 'What it does', h2: 'What it does, and what it does not',
       cols: [
         { h: 'It does', items: [
