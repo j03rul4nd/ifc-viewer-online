@@ -73,9 +73,10 @@ purchase" when it differs from `ifcvo.version`), `ifcvo-view=<id>` (a saved view
 view, else the block's starting view; Starter; see `listing/recipes/review-request-flow.md`),
 and the "Share this view" parts `ifcvo-cam`, `ifcvo-sel`, `ifcvo-lvl`.
 
-All URLs must start with `https://`. Files on your own server need
-`Access-Control-Allow-Origin` (`*` or the shop's domain); files uploaded to
-**Content → Files** already work. The setup check tests both.
+Upload IFC and the other files to **Content → Files** and paste that URL. Shopify only
+lets the storefront code reach the servers the app declares (`[network_access]` in
+`shopify.app.toml`), so files on your own server or another cloud do not load in the
+viewer. The setup check shows which files are reachable.
 
 ## After the sale: Thank you, Order status and "My models & files"
 
