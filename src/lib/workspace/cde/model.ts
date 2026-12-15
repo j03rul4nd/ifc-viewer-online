@@ -26,13 +26,20 @@ export interface CdeFile {
   id: string; kind: 'file'; name: string; parent: string | null
   size: number; type: FileType; status: CdeStatus; pinned?: boolean; important?: boolean
   assignment?: Assignment; added: string; addedBy: string
+  /** A web service kept as a file-like entry (type 'service'): a service is a URL, not bytes. */
+  service?: ServiceLink
 }
+
+/** What kind of web map service a link points at; see geo-files.ts `detectService`. */
+export type ServiceKind = 'wfs' | 'wms' | 'wmts' | 'xyz' | 'tiles3d' | 'geojson'
+export interface ServiceLink { kind: ServiceKind; url: string; /** WFS feature type / WMS layer picked, when known. */ layer?: string }
 export type CdeNode = CdeFolder | CdeFile
 
 export interface CdeState { nodes: Record<string, CdeNode> }
 export const emptyState = (): CdeState => ({ nodes: {} })
 
-export type FileType = 'ifc' | 'sheet' | 'pdf' | 'drawing' | 'image' | 'doc' | 'archive' | 'other'
+export type FileType = 'ifc' | 'sheet' | 'pdf' | 'drawing' | 'image' | 'doc' | 'archive'
+  | 'pointcloud' | 'vector' | 'raster' | 'tiles' | 'service' | 'other'
 const EXT: Record<string, FileType> = {
   ifc: 'ifc', ifczip: 'ifc', ifcxml: 'ifc', frag: 'ifc',
   xlsx: 'sheet', xls: 'sheet', csv: 'sheet', ods: 'sheet',
@@ -40,8 +47,24 @@ const EXT: Record<string, FileType> = {
   png: 'image', jpg: 'image', jpeg: 'image', webp: 'image', gif: 'image', svg: 'image',
   doc: 'doc', docx: 'doc', txt: 'doc', md: 'doc', odt: 'doc', bcf: 'doc', bcfzip: 'doc', ids: 'doc', xml: 'doc',
   zip: 'archive', rar: 'archive', '7z': 'archive',
+  las: 'pointcloud', laz: 'pointcloud', e57: 'pointcloud', ply: 'pointcloud', xyz: 'pointcloud', pts: 'pointcloud', pcd: 'pointcloud',
+  geojson: 'vector', kml: 'vector', gpx: 'vector',
+  tif: 'raster', tiff: 'raster', dem: 'raster', hgt: 'raster',
+  '3tz': 'tiles',
 }
-export const fileType = (name: string): FileType => EXT[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'other'
+export const fileType = (name: string): FileType => {
+  const lower = name.toLowerCase()
+  if (lower.endsWith('.geo.json')) return 'vector'
+  if (lower === 'tileset.json' || lower.endsWith('.tileset.json')) return 'tiles'
+  return EXT[lower.split('.').pop() ?? ''] ?? 'other'
+}
+
+/** Adds a web service as a file-like entry. Its "size" is 0: nothing is stored but the link. */
+export function addService(s: CdeState, parent: string | null, f: { name: string; service: ServiceLink; by: string; id?: string; now?: string }): [CdeState, string] {
+  const id = f.id ?? newId('f')
+  const n: CdeFile = { id, kind: 'file', name: uniqueName(s, parent, cleanName(f.name) || 'Service'), parent, size: 0, type: 'service', status: 'wip', added: f.now ?? new Date().toISOString(), addedBy: f.by, service: f.service }
+  return [put(s, n), id]
+}
 
 let seq = 0
 export const newId = (p: string) => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -116,7 +139,7 @@ export const rename = (s: CdeState, id: string, name: string): CdeState => {
   const n = s.nodes[id], clean = cleanName(name)
   if (!n || !clean) return s
   const next = uniqueName(s, n.parent, clean, id)
-  return n.kind === 'file' ? patch<CdeFile>(s, id, { name: next, type: fileType(next) }) : patch(s, id, { name: next })
+  return n.kind === 'file' ? patch<CdeFile>(s, id, { name: next, type: n.service ? 'service' : fileType(next) }) : patch(s, id, { name: next })
 }
 
 export const isInside = (s: CdeState, id: string, ancestor: string): boolean => {

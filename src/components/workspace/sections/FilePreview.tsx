@@ -5,15 +5,39 @@
 // uploaded), the browser's PDF reader, an image viewer or a sheet table.
 
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
+import { Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, ScanLine, MapPin, Mountain, Boxes, Globe, type LucideIcon } from 'lucide-react'
 import { Dialog, Primary, Quiet } from '../ui'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { member } from './team/sample'
 import { fmtBytes, type CdeFile, type FileType } from '../../../lib/workspace/cde/model'
 import type { CdeStore } from '../../../lib/workspace/cde/store'
-import { COVER_VERSION, makeCover, openWith, pdfPage, sheetRows, zipList, ifcFacts, type Cover } from '../../../lib/workspace/cde/preview'
+import { COVER_VERSION, makeCover, openWith, pdfPage, sheetRows, zipList, ifcFacts, geoCover, serviceCover, type Cover } from '../../../lib/workspace/cde/preview'
+import type { GeoFacts } from '../../../lib/workspace/cde/geo-files'
 
-export const TYPE_ICON: Record<FileType, LucideIcon> = { ifc: Box, sheet: Sheet, pdf: FileText, drawing: Ruler, image: Image, doc: FileText, archive: FileArchive, other: FileIcon }
+export const TYPE_ICON: Record<FileType, LucideIcon> = {
+  ifc: Box, sheet: Sheet, pdf: FileText, drawing: Ruler, image: Image, doc: FileText, archive: FileArchive,
+  pointcloud: ScanLine, vector: MapPin, raster: Mountain, tiles: Boxes, service: Globe, other: FileIcon,
+}
+
+const nf = (n: number, digits = 0) => new Intl.NumberFormat(wsLocale(), { maximumFractionDigits: digits }).format(n)
+/** "12.3 M" style for big point counts. */
+const compact = (n: number) => new Intl.NumberFormat(wsLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+/** Extent in the file's units: degrees keep 5 decimals, metres 1. */
+function extentText(e: NonNullable<GeoFacts['extent']>): string {
+  const deg = Math.abs(e[0]) <= 180 && Math.abs(e[3]) <= 180 && Math.abs(e[1]) <= 90 && Math.abs(e[4]) <= 90
+  const d = deg ? 5 : 1
+  return `${nf(e[0], d)}, ${nf(e[1], d)} → ${nf(e[3], d)}, ${nf(e[4], d)}`
+}
+
+/** One-line summary of geo facts (cover and picker). */
+export function geoSummary(tx: Tx, g: GeoFacts): string {
+  const parts = [g.format]
+  if (g.points != null) parts.push(tx('{{count}} points', { count: compact(g.points) }) + (g.estimate ? ' ≈' : ''))
+  if (g.features != null) parts.push(tx('{{count}} features', { count: nf(g.features) }) + (g.estimate ? ' ≈' : ''))
+  if (g.pixels) parts.push(`${nf(g.pixels[0])} × ${nf(g.pixels[1])} px`)
+  if (g.layers?.length) parts.push(tx('{{count}} layers', { count: g.layers.length }))
+  return parts.join(' · ')
+}
 
 /** Element names counted in an IFC cover (keys from lib/workspace/cde/preview). */
 function factLabel(tx: Tx, k: string): string {
@@ -42,6 +66,12 @@ export function useCover(store: CdeStore, f: CdeFile): Cover | null {
     void (async () => {
       const hit = await store.getCover(f.id)
       if (hit && hit.v === COVER_VERSION) { if (live) setCover(hit.cover); return }
+      if (f.service) {
+        const c = await slot(() => serviceCover(f))
+        await store.putCover(f.id, COVER_VERSION, c)
+        if (live) setCover(c)
+        return
+      }
       const blob = await store.getBlob(f.id)
       if (!blob) { if (live) setCover({ kind: 'none' }); return }
       const c = await slot(() => makeCover(f, blob))
@@ -83,6 +113,21 @@ export function CoverView({ cover, f, size }: { cover: Cover | null; f: CdeFile;
       </div>
     )
   }
+  if (cover.kind === 'geo') {
+    return (
+      <div className={`${frame} !place-items-stretch text-left p-1.5 text-[9.5px] leading-[1.4]`}>
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="inline-flex items-center gap-1 font-semibold"><I size={11} className="text-[var(--accent)]" aria-hidden />{cover.format}</span>
+          {cover.title && <span className="truncate text-[var(--text-dim)]">{cover.title}</span>}
+          {cover.points != null && <span className="text-[var(--text-faint)] tabular-nums">{tx('{{count}} points', { count: compact(cover.points) })}{cover.estimate ? ' ≈' : ''}</span>}
+          {cover.features != null && <span className="text-[var(--text-faint)] tabular-nums">{tx('{{count}} features', { count: nf(cover.features) })}{cover.estimate ? ' ≈' : ''}</span>}
+          {cover.pixels && <span className="text-[var(--text-faint)] tabular-nums">{nf(cover.pixels[0])} × {nf(cover.pixels[1])} px</span>}
+          {cover.layers?.slice(0, 2).map((l) => <span key={l} className="truncate text-[var(--text-faint)]">{l}</span>)}
+          {cover.crs && <span className="text-[var(--text-faint)]">{cover.crs}</span>}
+        </div>
+      </div>
+    )
+  }
   if (cover.kind === 'facts') {
     return (
       <div className={`${frame} !place-items-stretch text-left p-1.5 text-[9.5px] leading-[1.4]`}>
@@ -106,7 +151,7 @@ export function FileCover({ store, f, size }: { store: CdeStore; f: CdeFile; siz
 type Big =
   | { kind: 'image'; src: string } | { kind: 'pdf'; src: string; pages: number }
   | { kind: 'rows'; rows: string[][]; sheet?: string } | { kind: 'list'; items: Array<{ path: string; size: number }>; total: number }
-  | { kind: 'facts'; facts: ReturnType<typeof ifcFacts> } | { kind: 'none' } | { kind: 'empty' }
+  | { kind: 'facts'; facts: ReturnType<typeof ifcFacts> } | { kind: 'geo'; facts: GeoFacts } | { kind: 'none' } | { kind: 'empty' }
 
 function useBig(store: CdeStore, f: CdeFile, page: number): Big | null {
   const [big, setBig] = useState<Big | null>(null)
@@ -114,8 +159,18 @@ function useBig(store: CdeStore, f: CdeFile, page: number): Big | null {
     let live = true, url: string | null = null
     setBig(null)
     void (async () => {
+      if (f.service) {
+        const c = await serviceCover(f)
+        if (live) setBig(c.kind === 'geo' ? { kind: 'geo', facts: c } : { kind: 'none' })
+        return
+      }
       const blob = await store.getBlob(f.id)
       if (!blob) { if (live) setBig({ kind: 'empty' }); return }
+      if (['pointcloud', 'vector', 'raster', 'tiles'].includes(f.type)) {
+        const c = await geoCover(f, blob)
+        if (live) setBig(c.kind === 'geo' ? { kind: 'geo', facts: c } : { kind: 'none' })
+        return
+      }
       try {
         let out: Big
         switch (openWith(f)) {
@@ -145,13 +200,14 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
   return (
     <Dialog title={f.name} onClose={onClose} size="lg"
       footer={<>
-        <Quiet onClick={onDownload}><Download size={14} aria-hidden /> {tx('Download')}</Quiet>
+        {f.service ? <a href={f.service.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--accent)] hover:underline"><ExternalLink size={14} aria-hidden /> {tx('Open the link')}</a>
+          : <Quiet onClick={onDownload}><Download size={14} aria-hidden /> {tx('Download')}</Quiet>}
         {big?.kind !== 'empty' && how === 'zip' && <Primary onClick={onUnzip}><FileArchive size={14} aria-hidden /> {tx('Unpack here')}</Primary>}
         {big?.kind !== 'empty' && how !== 'zip' && how !== 'download' && <Primary onClick={onOpen}><ExternalLink size={14} aria-hidden /> {tx('Open')}</Primary>}
       </>}>
       <div className="space-y-3" data-testid="cde-quicklook">
-        <p className="text-[12px] text-[var(--text-faint)]">
-          {fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: member(f.addedBy)?.name ?? f.addedBy, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
+        <p className="text-[12px] text-[var(--text-faint)] break-all">
+          {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: member(f.addedBy)?.name ?? f.addedBy, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
         </p>
         {a && <p className="text-[12.5px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2">{tx('Assigned to {{name}}', { name: member(a.to)?.name ?? a.to })}{a.comment && <span className="block italic text-[var(--text-dim)]">“{a.comment}”</span>}</p>}
         <div className="min-h-[200px] grid place-items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] overflow-hidden">
@@ -178,6 +234,7 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
               </ul>
             )
             : big.kind === 'facts' ? <IfcFacts facts={big.facts} />
+            : big.kind === 'geo' ? <GeoFactsList facts={big.facts} />
             : <span className="text-[12.5px] text-[var(--text-faint)] p-6 text-center">{tx('No preview for this type. Download it to open it in its own app.')}</span>}
         </div>
       </div>
@@ -194,6 +251,23 @@ function IfcFacts({ facts }: { facts: ReturnType<typeof ifcFacts> }) {
       {facts.app && <><dt className="text-[var(--text-faint)]">{tx('Authoring app')}</dt><dd className="truncate">{facts.app}</dd></>}
       <dt className="text-[var(--text-faint)]">{tx('Entities')}</dt><dd className="tabular-nums">{new Intl.NumberFormat(wsLocale()).format(facts.entities)}</dd>
       {facts.counts.map(([k, n]) => <Fragment key={k}><dt className="text-[var(--text-faint)]">{factLabel(tx, k)}</dt><dd className="tabular-nums">{n}</dd></Fragment>)}
+    </dl>
+  )
+}
+
+function GeoFactsList({ facts }: { facts: GeoFacts }) {
+  const tx = useTx()
+  return (
+    <dl className="w-full grid grid-cols-2 gap-x-4 gap-y-1.5 p-4 text-[12.5px]" data-testid="cde-geo-facts">
+      <dt className="text-[var(--text-faint)]">{tx('Format')}</dt><dd className="font-medium">{facts.format}</dd>
+      {facts.title && <><dt className="text-[var(--text-faint)]">{tx('Title')}</dt><dd className="truncate">{facts.title}</dd></>}
+      {facts.points != null && <><dt className="text-[var(--text-faint)]">{tx('Points')}</dt><dd className="tabular-nums">{nf(facts.points)}{facts.estimate ? ` (${tx('estimated')})` : ''}</dd></>}
+      {facts.features != null && <><dt className="text-[var(--text-faint)]">{tx('Features')}</dt><dd className="tabular-nums">{nf(facts.features)}{facts.estimate ? ` (${tx('estimated')})` : ''}</dd></>}
+      {facts.pixels && <><dt className="text-[var(--text-faint)]">{tx('Pixels')}</dt><dd className="tabular-nums">{nf(facts.pixels[0])} × {nf(facts.pixels[1])}</dd></>}
+      {facts.crs && <><dt className="text-[var(--text-faint)]">{tx('Coordinate system')}</dt><dd>{facts.crs}</dd></>}
+      {facts.extent && <><dt className="text-[var(--text-faint)]">{tx('Extent')}</dt><dd className="tabular-nums text-[11.5px]">{extentText(facts.extent)}</dd></>}
+      {facts.extent && (facts.extent[2] || facts.extent[5]) ? <><dt className="text-[var(--text-faint)]">{tx('Height range')}</dt><dd className="tabular-nums">{nf(facts.extent[2], 1)} → {nf(facts.extent[5], 1)}</dd></> : null}
+      {facts.layers?.length ? <><dt className="text-[var(--text-faint)]">{tx('Layers')}</dt><dd className="text-[11.5px]">{facts.layers.join(', ')}</dd></> : null}
     </dl>
   )
 }
