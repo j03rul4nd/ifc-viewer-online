@@ -49,6 +49,9 @@ const CSS = `${CORE_CSS}
     .help-nav { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
 `
 
+/** The product name after the title, only when the whole still fits in the ~60 characters a result shows. */
+const withBrand = (t: string): string => (`${t} · IFC Viewer Online`.length <= 60 ? `${t} · IFC Viewer Online` : t)
+
 function head(l: HelpLang, title: string, desc: string, topic: HelpTopic | null): string {
   const path = helpPath(topic, l)
   return `<!doctype html>
@@ -56,7 +59,7 @@ function head(l: HelpLang, title: string, desc: string, topic: HelpTopic | null)
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${esc(title)} · IFC Viewer Online</title>
+  <title>${esc(withBrand(title))}</title>
   <meta name="description" content="${esc(clip(desc))}" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu${path}" />
