@@ -279,13 +279,22 @@ export async function adminPage(request, env) {
 <meta name="shopify-api-key" content="${esc(c.apiKey)}">
 <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
 <title>IFC Viewer Online</title>
-<style>body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:24px;color:#303030;background:#f1f1f1}main{max-width:640px;background:#fff;border-radius:12px;padding:20px 24px}h1{font-size:18px;margin:0 0 12px}p{margin:8px 0}a.b,button{display:inline-block;margin:8px 8px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #8a8a8a;background:#fff;color:#303030;text-decoration:none;cursor:pointer;font:inherit}button.p{background:#303030;color:#fff;border-color:#303030}</style>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:24px;color:#303030;background:#f1f1f1}main{max-width:640px;background:#fff;border-radius:12px;padding:20px 24px}h1{font-size:18px;margin:0 0 12px}h2{font-size:15px;margin:20px 0 4px}ol{padding-left:20px}li{margin:10px 0}code{background:#f1f1f1;padding:1px 4px;border-radius:4px}p{margin:8px 0}a.b,button{display:inline-block;margin:8px 8px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #8a8a8a;background:#fff;color:#303030;text-decoration:none;cursor:pointer;font:inherit}button.p{background:#303030;color:#fff;border-color:#303030}</style>
 </head><body><main>
 <h1>IFC Viewer Online</h1>
 <p>Current plan: <strong id="plan">checking…</strong></p>
 <p>Features follow your plan automatically in the theme blocks. Free keeps the 3D viewer, IFC download, specs and rooms.</p>
 <button class="p" id="change" type="button">Change plan</button>
-<a class="b" href="${esc(c.helpUrl)}" target="_blank" rel="noopener">Setup guide</a>
+<h2>Set up in 3 steps</h2>
+<ol>
+<li><strong>Upload your IFC file.</strong> Content → Files → Upload, then copy the file URL.
+<br><a class="b" href="https://${esc(shop)}/admin/content/files" target="_top">Open Files</a></li>
+<li><strong>Attach it to a product.</strong> Add a product metafield <code>custom.ifc_model</code> (type URL or File), then paste the URL on the product.
+<br><a class="b" href="https://${esc(shop)}/admin/settings/custom_data/product/metafields" target="_top">Open metafield definitions</a></li>
+<li><strong>Add the viewer to your product page.</strong> The theme editor opens with the "Product IFC model" block ready to add. Click Save.
+<br><a class="b" href="https://${esc(shop)}/admin/themes/current/editor?template=product&amp;addAppBlockId=${esc(c.apiKey)}/product-ifc-viewer&amp;target=mainSection" target="_top">Add block to product page</a></li>
+</ol>
+<p>Open the product in your store: a poster appears and the 3D model loads on click. More blocks (specs, downloads, explorer) are under Apps in the theme editor.</p>
 </main><script>
 const names=${JSON.stringify(names)};let plans=${JSON.stringify(plansUrl(shop, c.appHandle))};
 document.getElementById('change').onclick=()=>open(plans,'_top');

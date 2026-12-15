@@ -187,6 +187,10 @@ describe('cron and admin page', () => {
     expect(html).toContain(`<meta name="shopify-api-key" content="${API_KEY}">`)
     expect(html).toContain('https://cdn.shopify.com/shopifycloud/app-bridge.js')
     expect(html).toContain('/charges/ifc-viewer-online/pricing_plans')
+    // App Store review 2.1.1 (2026-12-03): the setup guide lives in the app, not on an external site.
+    expect(html).not.toContain('ifcvieweronline.eu/help')
+    expect(html).toContain(`https://${SHOP}/admin/themes/current/editor?template=product&amp;addAppBlockId=${API_KEY}/product-ifc-viewer&amp;target=mainSection`)
+    expect(html).toContain(`https://${SHOP}/admin/content/files`)
   })
 })
 
