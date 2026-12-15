@@ -25,6 +25,15 @@ export const cde: PageCopy = {
       ],
     },
     {
+      kind: 'text', label: "Incluso", h2: "Cosa comprende lo spazio di lavoro",
+      ps: [
+        "File: archivi ZIP decompressi nel browser, cartelle con colore e icona, file fissati, contrassegno di importante, un file assegnato con commento e scadenza, e un’anteprima rapida che funziona anche sul telefono. Vedi la [guida ai file](helpFiles).",
+        "Team: ruoli in parole semplici, un editor dei ruoli con interruttori vedere, modificare e approvare per area, e un ruolo diverso per una persona su un singolo progetto. Vedi la [guida al team](helpTeam).",
+        "Ricerca e marchio: Ctrl+K (Cmd+K su Mac) trova file, progetti, persone, schermate e guide, con preferiti e recenti. Con il piano Team, logo, nome e colore del tuo studio compaiono su report, certificato, report del gate, matrice di conformità, issue BCF e link condivisi del visualizzatore. Vedi la [guida alla ricerca](helpSearch) e la [guida al marchio](helpBrand).",
+        "Ogni sezione ha un breve tour guidato, e il centro assistenza ha guide su [workflow](helpWorkflows), [checklist](helpChecklists), [consegne](helpDelivery) e [integrazioni](helpIntegrations), con il registro di audit, l’esportazione CSV e webhook firmati con HMAC-SHA256. Nell’accesso anticipato tutto resta in questo browser.",
+      ],
+    },
+    {
       kind: 'cols', label: "Cosa fa", h2: "Cosa fa, e cosa non fa",
       cols: [
         { h: "Fa", items: [

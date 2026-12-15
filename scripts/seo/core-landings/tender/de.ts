@@ -32,6 +32,7 @@ export const tender: PageCopy = {
           "Leitet den Status aus dem Nachweis ab: erfüllt, nicht erfüllt, offen. Eine Person kann eine Anforderung erlassen oder als nicht anwendbar markieren, immer mit Grund und Namen.",
           "Bevorzugt neuere Revisionen desselben Modells gegenüber älteren, damit ein alter Fehler keine Korrektur verdeckt.",
           "Exportiert das Register als Datei zum Teilen, Importieren und Ablegen beim Projekt.",
+          "Setzt im Team-Plan Ihr Logo, Ihren Namen und Ihre Farbe auf die Compliance-Matrix.",
         ] },
         { h: "Es tut nicht", items: [
           "Die Ausschreibung mit KI lesen. Vorschläge entstehen aus Satzregeln, und jeder wartet auf die Annahme durch eine Person.",

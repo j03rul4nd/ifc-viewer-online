@@ -25,6 +25,15 @@ export const cde: PageCopy = {
       ],
     },
     {
+      kind: 'text', label: "Incluido", h2: "Qué trae el espacio de trabajo",
+      ps: [
+        "Archivos: ZIP descomprimidos en el navegador, carpetas con color e icono, fijados, marca de importante, un archivo asignado con un comentario y una fecha límite, y una vista rápida que también funciona en el móvil. Consulta la [guía de archivos](helpFiles).",
+        "Equipo: roles con palabras claras, un creador de roles con interruptores de ver, editar y aprobar por área, y un rol distinto para una persona en un proyecto concreto. Consulta la [guía de equipo](helpTeam).",
+        "Búsqueda y marca: Ctrl+K (Cmd+K en Mac) encuentra archivos, proyectos, personas, pantallas y guías, con favoritos y recientes. En el plan Team, tu logo, nombre y color aparecen en los informes, el certificado, el informe de la puerta de calidad, la matriz de cumplimiento, las incidencias BCF y los enlaces compartidos del visor. Consulta la [guía de búsqueda](helpSearch) y la [guía de marca](helpBrand).",
+        "Cada sección tiene un recorrido guiado corto, y el centro de ayuda tiene guías de [flujos de trabajo](helpWorkflows), [listas de control](helpChecklists), [entregas](helpDelivery) e [integraciones](helpIntegrations), con el registro de auditoría, su exportación a CSV y webhooks firmados con HMAC-SHA256. En el acceso anticipado todo se queda en este navegador.",
+      ],
+    },
+    {
       kind: 'cols', label: "Qué hace", h2: "Qué hace, y qué no",
       cols: [
         { h: "Hace", items: [

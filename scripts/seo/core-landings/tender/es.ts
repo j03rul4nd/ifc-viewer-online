@@ -32,6 +32,7 @@ export const tender: PageCopy = {
           "Deduce el estado de la evidencia: cumplido, no cumplido, abierto. Una persona puede dispensar un requisito o marcarlo como no aplicable, siempre con motivo y nombre.",
           "Da prioridad a las revisiones nuevas del mismo modelo sobre las antiguas, para que un fallo viejo no oculte una corrección.",
           "Exporta el registro como archivo para compartirlo, importarlo y guardarlo con el proyecto.",
+          "Pone tu logo, nombre y color en la matriz de cumplimiento, en el plan Team.",
         ] },
         { h: "No hace", items: [
           "Leer el pliego con IA. Las propuestas salen de reglas sobre las frases y cada una espera a que una persona la acepte.",
