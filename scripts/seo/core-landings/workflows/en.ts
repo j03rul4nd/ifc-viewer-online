@@ -36,6 +36,7 @@ export const workflows: PageCopy = {
           'Ticks steps on its own from what the free delivery tools record in this browser, such as a register saved or a delivery decided.',
           'Saves any workflow you ran as your own template.',
           'Keeps checklists for you, the team or one project, with assignee and due date, and goals with a target and progress.',
+          "Lets a reviewer see and approve without editing, through a role in plain words, and Ctrl+K jumps to any section, project or file.",
         ] },
         { h: 'It does not', items: [
           'Read the client\'s documents with AI. Proposals come from sentence rules and the IDS itself, and a person reviews them.',

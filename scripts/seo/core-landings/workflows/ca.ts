@@ -32,6 +32,7 @@ export const workflows: PageCopy = {
           "Marca passos sol a partir del que les eines de lliurament gratuïtes registren en aquest navegador, com un registre desat o un lliurament decidit.",
           "Desa qualsevol flux que hagis executat com a plantilla pròpia.",
           "Porta checklists per a tu, l'equip o un projecte, amb responsable i data límit, i objectius amb meta i progrés.",
+          "Permet que un revisor vegi i aprovi sense editar, amb un rol explicat amb paraules clares, i Ctrl+K salta a qualsevol secció, projecte o fitxer.",
         ] },
         { h: "No fa", items: [
           "Llegir els documents del client amb IA. Les propostes surten de regles sobre les frases i del mateix IDS, i una persona les revisa.",

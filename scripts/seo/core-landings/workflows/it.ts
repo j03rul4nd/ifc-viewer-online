@@ -32,6 +32,7 @@ export const workflows: PageCopy = {
           "Spunta i passi da solo in base a ciò che gli strumenti di consegna gratuiti registrano in questo browser, come un registro salvato o una consegna decisa.",
           "Salva qualsiasi workflow eseguito come tuo modello.",
           "Tiene checklist per te, il team o un progetto, con assegnatario e scadenza, e obiettivi con traguardo e avanzamento.",
+          "Permette a un revisore di vedere e approvare senza modificare, con un ruolo descritto in parole semplici, e Ctrl+K porta a qualsiasi sezione, progetto o file.",
         ] },
         { h: "Non fa", items: [
           "Leggere i documenti del cliente con l’IA. Le proposte nascono da regole sulle frasi e dall’IDS stesso, e una persona le rivede.",

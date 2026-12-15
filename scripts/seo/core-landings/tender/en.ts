@@ -34,6 +34,7 @@ export const tender: PageCopy = {
           'Derives the status from the evidence: met, not met, open. A person can waive a requirement or mark it not applicable, always with a reason and a name.',
           'Takes newer revisions of the same model over older ones, so an old failure does not hide a fix.',
           'Exports the register as a file you can share, import and keep with the project.',
+          "Puts your logo, name and colour on the compliance matrix, on the Team plan.",
         ] },
         { h: 'It does not', items: [
           'Read the tender with AI. Proposals come from sentence rules, and each one waits for a person to accept it.',

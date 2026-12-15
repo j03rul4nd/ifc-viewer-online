@@ -30,6 +30,7 @@ import { withRights } from './image-metadata'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { ruleIndex } from './generate-fix-pages'
 import { DELIVERY_DEMO } from './delivery-demo'
+import { helpPath, type HelpTopic } from '../../src/lib/help-paths'
 import {
   COMPARED_ON, CONTACT_EMAIL, EARLY_ACCESS, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
   LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
@@ -83,6 +84,8 @@ export function linkTarget(key: string, l: Lang): string | null {
     case 'github': return GITHUB
     case 'fix': return `${l === 'en' ? '' : `/${l}`}/fix/`
     case 'delivery': return '/delivery/'
+    case 'helpFiles': case 'helpWorkflows': case 'helpChecklists': case 'helpTeam': case 'helpSearch': case 'helpBrand': case 'helpDelivery': case 'helpIntegrations':
+      return helpPath(key.slice(4).toLowerCase() as HelpTopic, l)
     case 'blogSolibri': return `${l === 'en' ? '' : `/${l}`}/blog/solibri-alternative/`
     default: return null
   }
