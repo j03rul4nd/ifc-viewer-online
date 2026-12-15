@@ -124,7 +124,7 @@ export const de: HelpCopy = {
       ],
     },
     delivery: {
-      title: 'Lieferung & QA und das Anforderungsregister der Ausschreibung',
+      title: 'Lieferung & QA und das Anforderungsregister',
       desc: 'Modelle prüfen, bevor sie bei Ihnen ankommen, und jede Anforderung der Ausschreibung mit Quelle und Nachweis festhalten.',
       sections: [
         ['Die Übersicht', 'Lieferung & QA im Arbeitsbereich zeigt für diesen Browser, wie viele Anforderungen das Register enthält, wie viele erfüllt und nicht erfüllt sind, wie viele vorgeschlagene auf Prüfung warten und wie viele Schranken-Richtlinien gespeichert sind. Von dort öffnen Sie die Lieferkontrolle, das Register, die Demo der Qualitätsschranke oder den Revisionsvergleich.'],

@@ -32,6 +32,7 @@ export const workflows: PageCopy = {
           "Hakt Schritte selbst ab anhand dessen, was die kostenlosen Liefer-Werkzeuge in diesem Browser festhalten, etwa ein gespeichertes Register oder eine entschiedene Lieferung.",
           "Speichert jeden durchlaufenen Workflow als eigene Vorlage.",
           "Führt Checklisten für Sie, das Team oder ein Projekt, mit Verantwortlichem und Termin, und Ziele mit Zielwert und Fortschritt.",
+          "Lässt einen Prüfer über eine klar beschriebene Rolle ansehen und freigeben, ohne zu bearbeiten, und Strg+K springt zu jedem Bereich, Projekt oder jeder Datei.",
         ] },
         { h: "Es tut nicht", items: [
           "Die Unterlagen des Auftraggebers mit KI lesen. Vorschläge entstehen aus Satzregeln und der IDS selbst, und eine Person prüft sie.",

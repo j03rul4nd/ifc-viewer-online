@@ -25,6 +25,15 @@ export const cde: PageCopy = {
       ],
     },
     {
+      kind: 'text', label: "Inclòs", h2: "Què porta l’espai de treball",
+      ps: [
+        "Fitxers: ZIP descomprimits al navegador, carpetes amb color i icona, fixats, marca d’important, un fitxer assignat amb un comentari i una data límit, i una vista ràpida que també funciona al mòbil. Consulta la [guia de fitxers](helpFiles).",
+        "Equip: rols amb paraules clares, un creador de rols amb interruptors de veure, editar i aprovar per àrea, i un rol diferent per a una persona en un sol projecte. Consulta la [guia d’equip](helpTeam).",
+        "Cerca i marca: Ctrl+K (Cmd+K al Mac) troba fitxers, projectes, persones, pantalles i guies, amb preferits i recents. Al pla Team, el teu logo, nom i color surten als informes, al certificat, a l’informe de la porta de qualitat, a la matriu de compliment, a les incidències BCF i als enllaços compartits del visor. Consulta la [guia de cerca](helpSearch) i la [guia de marca](helpBrand).",
+        "Cada secció té un recorregut guiat curt, i el centre d’ajuda té guies de [fluxos de treball](helpWorkflows), [llistes de control](helpChecklists), [lliuraments](helpDelivery) i [integracions](helpIntegrations), amb el registre d’auditoria, la seva exportació a CSV i webhooks signats amb HMAC-SHA256. A l’accés anticipat tot es queda en aquest navegador.",
+      ],
+    },
+    {
       kind: 'cols', label: "Què fa", h2: "Què fa, i què no",
       cols: [
         { h: "Fa", items: [

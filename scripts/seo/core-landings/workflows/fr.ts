@@ -32,6 +32,7 @@ export const workflows: PageCopy = {
           "Coche les étapes tout seul d’après ce que les outils de livraison gratuits enregistrent dans ce navigateur, comme un registre enregistré ou une livraison tranchée.",
           "Enregistre tout workflow que vous avez suivi comme votre propre modèle.",
           "Tient des checklists pour vous, l’équipe ou un projet, avec responsable et échéance, et des objectifs avec cible et progression.",
+          "Permet à un réviseur de voir et d’approuver sans modifier, grâce à un rôle décrit en mots simples, et Ctrl+K mène à n’importe quelle section, projet ou fichier.",
         ] },
         { h: "Il ne fait pas", items: [
           "Lire les documents du client avec de l’IA. Les propositions viennent de règles sur les phrases et de l’IDS lui-même, et une personne les relit.",
