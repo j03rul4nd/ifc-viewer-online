@@ -145,7 +145,7 @@ export function SceneViewer({ store, state, scene, onClose }: { store: CdeStore;
             case 'wfs': r = await send({ type: 'ifcviewer:add-layer', layer: { wfs: st.url, name: st.name, ...(st.typeName ? { typeName: st.typeName } : {}) } }); break
             case 'geojson-url': r = await send({ type: 'ifcviewer:add-layer', layer: { url: st.url, name: st.name } }); break
           }
-          set(i, r.ok ? { s: 'ok' } : { s: 'fail', error: r.error })
+          set(i, r.ok ? { s: 'ok' } : { s: 'fail', error: r.error === 'map-consent-declined' ? tx('Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.') : r.error })
         } catch (err) { set(i, { s: 'fail', error: err instanceof Error ? err.message : String(err) }) }
       }
       // Frame everything once it is in.

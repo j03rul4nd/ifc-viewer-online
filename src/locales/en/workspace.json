@@ -940,6 +940,7 @@
   "Map layer from a link": "Map layer from a link",
   "Map layer from a WFS service": "Map layer from a WFS service",
   "Map layers": "Map layers",
+  "Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.": "Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.",
   "Mark as done": "Mark as done",
   "Mark as important": "Mark as important",
   "Mark as solved": "Mark as solved",

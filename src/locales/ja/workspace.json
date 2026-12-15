@@ -2010,5 +2010,6 @@
   "The map is placed from a georeferenced IFC model. Add one to get the map and relief; clouds and layers still open on their own.": "地図はジオリファレンスされた IFC モデルを基に配置されます。地図と地形を使うにはモデルを追加してください。点群とレイヤーはそのまま開けます。",
   "The service did not answer this browser. You can still keep the link; it may need CORS on the server.": "サービスがこのブラウザに応答しませんでした。リンクは保存できます。サーバー側で CORS が必要かもしれません。",
   "This file has no contents on this device.": "このファイルはこの端末に内容がありません。",
-  "Title": "タイトル"
+  "Title": "タイトル",
+  "Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.": "地図タイルが拒否されたため、地図はありません。地図レイヤーは地図の周囲に配置されます。ビューアーの「地図」ボタンで有効にしてください。"
 }

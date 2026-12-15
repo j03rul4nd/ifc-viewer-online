@@ -2010,5 +2010,6 @@
   "The map is placed from a georeferenced IFC model. Add one to get the map and relief; clouds and layers still open on their own.": "El mapa se coloca a partir de un modelo IFC georreferenciado. Añade uno para tener mapa y relieve; las nubes y las capas se abren igualmente.",
   "The service did not answer this browser. You can still keep the link; it may need CORS on the server.": "El servicio no respondió a este navegador. Puedes guardar el enlace igualmente; quizá necesite CORS en el servidor.",
   "This file has no contents on this device.": "Este archivo no tiene contenido en este dispositivo.",
-  "Title": "Título"
+  "Title": "Título",
+  "Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.": "Se rechazaron las teselas del mapa, así que no hay mapa. Las capas de mapa se colocan alrededor del mapa: actívalo con el botón Mapa del visor."
 }

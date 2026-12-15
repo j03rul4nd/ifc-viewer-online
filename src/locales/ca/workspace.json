@@ -2010,5 +2010,6 @@
   "The map is placed from a georeferenced IFC model. Add one to get the map and relief; clouds and layers still open on their own.": "El mapa es col·loca a partir d’un model IFC georeferenciat. Afegeix-ne un per tenir mapa i relleu; els núvols i les capes s’obren igualment.",
   "The service did not answer this browser. You can still keep the link; it may need CORS on the server.": "El servei no ha respost a aquest navegador. Pots desar l’enllaç igualment; potser necessita CORS al servidor.",
   "This file has no contents on this device.": "Aquest fitxer no té contingut en aquest dispositiu.",
-  "Title": "Títol"
+  "Title": "Títol",
+  "Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.": "S’han rebutjat les tessel·les del mapa, així que no hi ha mapa. Les capes de mapa es col·loquen al voltant del mapa: activa’l amb el botó Mapa del visor."
 }

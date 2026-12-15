@@ -2010,5 +2010,6 @@
   "The map is placed from a georeferenced IFC model. Add one to get the map and relief; clouds and layers still open on their own.": "แผนที่จะวางตามโมเดล IFC ที่มีการอ้างอิงพิกัด เพิ่มโมเดลเพื่อให้มีแผนที่และภูมิประเทศ พอยต์คลาวด์และเลเยอร์ยังเปิดได้ตามปกติ",
   "The service did not answer this browser. You can still keep the link; it may need CORS on the server.": "บริการไม่ตอบสนองเบราว์เซอร์นี้ คุณยังเก็บลิงก์ไว้ได้ เซิร์ฟเวอร์อาจต้องเปิด CORS",
   "This file has no contents on this device.": "ไฟล์นี้ไม่มีเนื้อหาบนอุปกรณ์นี้",
-  "Title": "ชื่อเรื่อง"
+  "Title": "ชื่อเรื่อง",
+  "Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.": "ไทล์แผนที่ถูกปฏิเสธ จึงไม่มีแผนที่ เลเยอร์แผนที่จะวางรอบแผนที่ เปิดได้ด้วยปุ่มแผนที่ของตัวแสดงผล"
 }

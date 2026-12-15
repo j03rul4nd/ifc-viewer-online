@@ -2010,5 +2010,6 @@
   "The map is placed from a georeferenced IFC model. Add one to get the map and relief; clouds and layers still open on their own.": "地图依据带地理参考的 IFC 模型放置。添加一个模型即可获得地图和地形；点云和图层仍可单独打开。",
   "The service did not answer this browser. You can still keep the link; it may need CORS on the server.": "该服务未响应此浏览器。你仍可保存链接；服务器可能需要开启 CORS。",
   "This file has no contents on this device.": "此文件在本设备上没有内容。",
-  "Title": "标题"
+  "Title": "标题",
+  "Map tiles were declined, so there is no map. Map layers are placed around the map: turn it on with the viewer’s Map button.": "已拒绝加载地图瓦片，因此没有地图。地图图层围绕地图放置：请用查看器的“地图”按钮开启地图。"
 }

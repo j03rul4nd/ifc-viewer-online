@@ -37,6 +37,9 @@ const TYPES: FileType[] = ['ifc', 'pointcloud', 'vector', 'raster', 'tiles', 'se
 function statusLabel(tx: Tx, s: CdeStatus) {
   return { wip: tx('WIP'), shared: tx('Shared'), published: tx('Published'), archived: tx('Archived') }[s]
 }
+/** A service link has no bytes: its "download" opens the link. */
+const open_ = (url: string) => { window.open(url, '_blank', 'noopener,noreferrer') }
+
 function typeLabel(tx: Tx, t: FileType) {
   return { ifc: tx('IFC models'), sheet: tx('Spreadsheets'), pdf: tx('PDF'), drawing: tx('Drawings'), image: tx('Images'), doc: tx('Documents'), archive: tx('Archives'),
     pointcloud: tx('Point clouds'), vector: tx('Map layers'), raster: tx('Rasters and elevation'), tiles: tx('3D Tiles'), service: tx('Service links'), other: tx('Other') }[t]
@@ -147,6 +150,7 @@ export function FilesView({ store }: { store: CdeStore }) {
     else setLook(n.id)
   }
   const download = async (f: CdeFile) => {
+    if (f.service) { open_(f.service.url); return }
     const blob = await store.getBlob(f.id)
     if (!blob) { setBusy(tx('This sample file has no contents on this device.')); return }
     const url = URL.createObjectURL(blob), a = document.createElement('a')

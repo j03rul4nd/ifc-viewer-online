@@ -126,6 +126,11 @@ describe('vector files', () => {
     expect(g.features[1]).toMatchObject({ geometry: { type: 'LineString', coordinates: [[2, 41, 10], [2.1, 41.1, 12]] } })
     expect(JSON.parse(vectorToGeoJsonText('walk.gpx', gpx)!).features).toHaveLength(2)
   })
+  it('does not call a complete UTF-8 file an estimate', () => {
+    const bytes = new TextEncoder().encode(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Pic d’Envalira' }, geometry: { type: 'Point', coordinates: [1.7, 42.5] } }] }))
+    expect(geoFacts('peaks.geojson', bytes.buffer, bytes.byteLength)).toMatchObject({ features: 1 })
+    expect(geoFacts('peaks.geojson', bytes.buffer, bytes.byteLength)?.estimate).toBeUndefined()
+  })
   it('refuses non-GeoJSON text', () => { expect(vectorToGeoJsonText('x.geojson', '<html>')).toBeNull() })
 })
 

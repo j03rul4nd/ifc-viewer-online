@@ -18,7 +18,7 @@ export type Cover =
   | { kind: 'none' }
 
 /** Bump when a renderer changes, so old cached covers are redrawn. */
-export const COVER_VERSION = 2
+export const COVER_VERSION = 3
 
 // ── Pure parsers ─────────────────────────────────────────────────────────────
 

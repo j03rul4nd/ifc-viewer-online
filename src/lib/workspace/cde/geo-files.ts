@@ -343,12 +343,16 @@ export function geoReadLength(name: string, size: number): number {
 export function geoFacts(name: string, head: ArrayBuffer, size: number): GeoFacts | null {
   const lower = name.toLowerCase()
   const text = () => new TextDecoder().decode(head)
+  // Text parsers compare characters with the size; UTF-8 makes a whole file
+  // fewer characters than bytes, so a complete read reports its own length.
+  const complete = head.byteLength >= size
+  const sized = (t: string) => (complete ? t.length : size)
   if (/\.(las|laz)$/.test(lower)) return lasHeader(head)
   if (lower.endsWith('.e57')) return e57Header(head)
   if (lower.endsWith('.ply')) return plyHeader(new TextDecoder('latin1').decode(head.slice(0, 4096)))
-  if (/\.(xyz|pts|pcd)$/.test(lower)) return lower.endsWith('.pcd') ? { kind: 'geo', format: 'PCD', points: Number(text().match(/^POINTS\s+(\d+)/m)?.[1]) || undefined } : xyzSample(text(), size)
+  if (/\.(xyz|pts|pcd)$/.test(lower)) return lower.endsWith('.pcd') ? { kind: 'geo', format: 'PCD', points: Number(text().match(/^POINTS\s+(\d+)/m)?.[1]) || undefined } : (() => { const t = text(); return xyzSample(t, sized(t)) })()
   if (/\.(tif|tiff)$/.test(lower)) return tiffHeader(head)
   if (lower.endsWith('tileset.json')) return tilesetFacts(text())
-  if (/\.(geojson|kml|gpx)$/.test(lower) || lower.endsWith('.geo.json')) return vectorFacts(name, text(), size)
+  if (/\.(geojson|kml|gpx)$/.test(lower) || lower.endsWith('.geo.json')) { const t = text(); return vectorFacts(name, t, sized(t)) }
   return null
 }
