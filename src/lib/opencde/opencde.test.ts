@@ -204,3 +204,13 @@ describe('guided workflow signals', () => {
     expect(s.has('opencde-documents')).toBe(false)
   })
 })
+
+
+describe('callback path', () => {
+  it('matches the page with and without .html, since Cloudflare drops the extension', async () => {
+    const { isCallbackPath } = await import('./status')
+    expect(isCallbackPath('/opencde-callback.html')).toBe(true)
+    expect(isCallbackPath('/opencde-callback')).toBe(true)
+    expect(isCallbackPath('/opencde')).toBe(false)
+  })
+})

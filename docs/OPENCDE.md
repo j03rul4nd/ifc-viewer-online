@@ -39,7 +39,7 @@ Specs used (read 2026-12-15):
 **Auth.** `authorization_code_grant` (RFC 6749 §4.1) in a popup, with PKCE
 (S256) added — servers that ignore PKCE still work. If the server only lists
 `implicit_grant`, we use `response_type=token`. The redirect URI is
-`{origin}/opencde-callback.html`, a static page the opener reads and closes.
+`{origin}/opencde-callback.html` (served at `/opencde-callback` in production; the query is kept), a static page the opener reads and closes.
 Token request: `POST oauth2_token_url`, form-encoded `grant_type`, `code`,
 `redirect_uri`, `client_id`, `code_verifier`; when the user gives a client
 secret it goes as HTTP Basic, as in `OAuth2Examples.md`. A user can also paste

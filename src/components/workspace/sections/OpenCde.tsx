@@ -10,7 +10,7 @@ import { createOpenCdeClient, normaliseServer, OpenCdeError, type Endpoints } fr
 import { authorizeUrl, chooseGrant, exchangeCode, parseCallback, pkceChallenge, randomString, type CallbackResult } from '../../../lib/opencde/oauth'
 import { downloadDocuments, pullBcf, pushBcf, uploadFile } from '../../../lib/opencde/sync'
 import { buildDocumentsManifest, folderFiles } from '../../../lib/opencde/manifest'
-import { CALLBACK_PATH, CONNECTION_KEY, LAST_SYNC_KEY, TOKEN_KEY, VERIFIED } from '../../../lib/opencde/status'
+import { CALLBACK_PATH, isCallbackPath, CONNECTION_KEY, LAST_SYNC_KEY, TOKEN_KEY, VERIFIED } from '../../../lib/opencde/status'
 import type { AuthGet, BcfProjectGet, DocumentVersion, UserGet } from '../../../lib/opencde/types'
 import { localCdeStore } from '../../../lib/workspace/cde/store'
 import { addFile, ensurePath, type CdeFolder, type CdeState } from '../../../lib/workspace/cde/model'
@@ -39,7 +39,7 @@ function popup(): { go(url: string): void; wait(): Promise<CallbackResult>; clos
         if (w.closed) { clearInterval(t); reject(new Error('closed')); return }
         try {
           // Cross-origin while the user is on the server: reading throws until it comes back to us.
-          if (w.location.origin === location.origin && w.location.pathname === CALLBACK_PATH) {
+          if (w.location.origin === location.origin && isCallbackPath(w.location.pathname)) {
             const href = w.location.href
             clearInterval(t); w.close(); resolve(parseCallback(href))
           }
