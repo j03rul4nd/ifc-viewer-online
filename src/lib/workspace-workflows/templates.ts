@@ -4,7 +4,7 @@
 // trace in this browser, which signal ticks it on its own (see signals.ts).
 // Visible text is English and translated where it is shown (workspace i18n).
 
-export type SignalId = 'register-saved' | 'register-reviewed' | 'gate-policy-saved' | 'delivery-decided'
+export type SignalId = 'register-saved' | 'register-reviewed' | 'gate-policy-saved' | 'delivery-decided' | 'opencde-connected' | 'opencde-bcf-synced' | 'opencde-documents'
 
 export type StepTarget =
   | { kind: 'section'; section: string }
@@ -73,6 +73,18 @@ export const TEMPLATES: WorkflowTemplate[] = [
       { id: 'issues', title: 'Go through the open issues', body: 'Close what is fixed and chase what is late.', label: 'Open issues', target: { kind: 'section', section: 'issues' } },
       { id: 'checklist', title: 'Update the team checklist', body: 'Owners and dates for next week.', label: 'Open checklists', target: { kind: 'section', section: 'workflows/checklists' } },
       { id: 'notes', title: 'Send the minutes to the team', body: 'Decisions and actions, with their owners.', label: 'Write the update', target: { kind: 'section', section: 'mail' } },
+    ],
+  },
+  {
+    id: 'opencde-exchange', builtIn: true,
+    title: 'Exchange issues and documents with another CDE',
+    summary: 'Connect an OpenCDE server, sync BCF issues both ways and move documents into Files and back.',
+    steps: [
+      { id: 'connect', title: 'Connect the OpenCDE server', body: 'Its address and your sign-in. If the server blocks this website, use the files below instead.', label: 'Open Integrations', target: { kind: 'section', section: 'integrations' }, signal: 'opencde-connected' },
+      { id: 'issues', title: 'Pull and push the BCF issues', body: 'Topics and comments by GUID. Nothing on the server is overwritten.', label: 'Sync issues', target: { kind: 'section', section: 'integrations' }, signal: 'opencde-bcf-synced' },
+      { id: 'documents', title: 'Bring the documents into Files', body: 'Pick them on the other CDE; they land in a folder named after it.', label: 'Pick documents', target: { kind: 'section', section: 'integrations' }, signal: 'opencde-documents' },
+      { id: 'check', title: 'Check the models that came in', body: 'Run them through the quality gate before you answer.', label: 'Check the models', target: { kind: 'url', href: '/delivery/' } },
+      { id: 'back', title: 'Send the model or report back', body: 'Upload it to the other CDE, or export BCF 3.0 and a Files manifest.', label: 'Open Integrations', target: { kind: 'section', section: 'integrations' } },
     ],
   },
 ]

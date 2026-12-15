@@ -19,8 +19,8 @@ function mem(init: Record<string, string> = {}): KeyedStore {
 const tender = TEMPLATES.find((t) => t.id === 'tender-register')!
 
 describe('templates', () => {
-  it('ships the four typical jobs with unique step ids', () => {
-    expect(TEMPLATES.map((t) => t.id)).toEqual(['receive-delivery', 'tender-register', 'issue-to-client', 'weekly-coordination'])
+  it('ships the typical jobs with unique step ids', () => {
+    expect(TEMPLATES.map((t) => t.id)).toEqual(['receive-delivery', 'tender-register', 'issue-to-client', 'weekly-coordination', 'opencde-exchange'])
     for (const t of TEMPLATES) expect(new Set(t.steps.map((s) => s.id)).size).toBe(t.steps.length)
   })
 })

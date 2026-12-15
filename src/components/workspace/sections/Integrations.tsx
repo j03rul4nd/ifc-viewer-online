@@ -12,6 +12,7 @@ import { SAMPLE_ENDPOINTS } from '../api-samples'
 import { WEBHOOK_EVENTS } from '../plan-sample-data'
 import { useTx } from '../i18n'
 import IntegrationFlows from './IntegrationFlows'
+import OpenCde from './OpenCde'
 
 const channelLabel = (c: ReturnType<typeof webhookChannel>, tx: (k: string) => string) =>
   c === 'slack' ? tx('Slack message') : c === 'teams' ? tx('Teams message') : tx('Signed JSON')
@@ -68,6 +69,7 @@ export default function Integrations(_: SectionProps) {
           </Panel>
         ))}
       </div>
+      <OpenCde />
       <IntegrationFlows />
       <div className="h-8" />
       <SectionLabel>{tx('Your webhooks')}</SectionLabel>
