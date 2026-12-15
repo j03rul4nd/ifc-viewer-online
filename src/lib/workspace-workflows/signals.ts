@@ -32,5 +32,12 @@ export function readSignals(s?: KeyedStore | null): Set<SignalId> {
     if (ks.some((k) => k.startsWith('ifc-gate-policy:'))) out.add('gate-policy-saved')
     if (ks.some((k) => k.startsWith('ifc-delivery-decision:'))) out.add('delivery-decided')
   } catch { /* ignore */ }
+  try {
+    // Written by the OpenCDE panel (lib/opencde/status.ts keys).
+    if (st.getItem('ifc-opencde-connection')) out.add('opencde-connected')
+    const sync = JSON.parse(st.getItem('ifc-opencde-last-sync') ?? 'null') as { bcf?: string; documents?: string } | null
+    if (sync?.bcf) out.add('opencde-bcf-synced')
+    if (sync?.documents) out.add('opencde-documents')
+  } catch { /* ignore */ }
   return out
 }
