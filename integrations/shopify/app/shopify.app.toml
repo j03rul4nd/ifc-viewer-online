@@ -33,5 +33,12 @@ api_version = "2027-01"
   compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
   uri = "https://ifcvo-billing.joelbenitezdonari.workers.dev/webhooks"
 
+[network_access]
+# Required since 2026-12-08 for apps with a theme app extension. Storefront code loads
+# the viewer SDK (and its iframe) from www.ifcvieweronline.eu and the product's IFC file.
+# Shopify domains (cdn.shopify.com, Shopify Files) need no entry, so merchants host
+# their IFC in Shopify Files (METAFIELDS.md); IFC on other servers is not reachable.
+allowed_sources = [ "https://www.ifcvieweronline.eu", "https://ifcvieweronline.eu" ]
+
 [build]
 automatically_update_urls_on_dev = true
