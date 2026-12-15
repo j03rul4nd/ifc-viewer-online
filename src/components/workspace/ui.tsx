@@ -237,7 +237,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
         <div className="flex items-center gap-3 px-5 sm:px-6 pt-4 sm:pt-5">
           <h2 id={titleId} className="flex-1 text-[17px] font-semibold">{title}</h2>
           {dismissable && (
-            <button data-close onClick={onClose} aria-label={tx("Close")} className="w-8 h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)]">✕</button>
+            <button data-close onClick={onClose} aria-label={tx("Close")} className="w-10 h-10 sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">✕</button>
           )}
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4">{children}</div>
@@ -268,7 +268,7 @@ export function Field({ label, hint, children, className = '' }: { label: string
 export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--border)]'}`}>
+      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 before:absolute before:content-[''] before:-inset-x-[6px] before:-inset-y-[9px] sm:before:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--border)]'}`}>
       <span aria-hidden className={`absolute top-[3px] w-4 h-4 rounded-full bg-white transition-[left] ${checked ? 'left-[19px]' : 'left-[3px]'}`} />
     </button>
   )

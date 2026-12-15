@@ -6,6 +6,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePlan } from '../../../hooks/usePlan'
+import type { PlanKey } from '../../../lib/plans/types'
 import { usePaidDataSource } from '../../../hooks/usePaidQuery'
 import { useStoredCompanyBrand } from '../../../hooks/useCompanyBrand'
 import { paidApi } from '../../../lib/cloud/paid-client'
@@ -17,9 +18,14 @@ import { useTx } from '../i18n'
 
 const DEFAULT_ACCENT = '#1f4e79' // theme-allow-color: starting value of a user colour
 
-export default function BrandSettings({ go }: { go: (section: string) => void }) {
+export default function BrandSettings({ go, plan }: {
+  go: (section: string) => void
+  /** The workspace's plan (the preview's chosen plan); falls back to the signed-in one. */
+  plan?: PlanKey
+}) {
   const tx = useTx()
-  const allowed = brandAllowed(usePlan())
+  const signedIn = usePlan()
+  const allowed = brandAllowed(plan ?? signedIn)
   const live = usePaidDataSource() !== 'sample'
   const stored = useStoredCompanyBrand()
   const [form, setForm] = useState<CompanyBrand>(() => stored ?? { name: '' })
@@ -63,7 +69,7 @@ export default function BrandSettings({ go }: { go: (section: string) => void })
           {!allowed && (
             <p role="note" className="text-[12.5px] rounded-[6px] border border-[var(--border)] p-2.5">
               {tx('Your plan prints the tools without a brand. The Team plan adds yours.')}{' '}
-              <button type="button" className="text-[var(--accent)] hover:underline" onClick={() => go('billing')}>{tx('See plans')}</button>
+              <button type="button" className="inline-flex items-center min-h-[40px] sm:min-h-0 text-[var(--accent)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]" onClick={() => go('billing')}>{tx('See plans')}</button>
             </p>
           )}
           <Field label={tx('Company name')}>
