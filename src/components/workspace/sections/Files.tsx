@@ -10,18 +10,19 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } fro
 import {
   Folder, Building2, Layers, Ruler, FileText, Sheet, Camera, Archive, Star, Wrench, Pin, Flag, Upload, FolderPlus,
   List as ListIcon, LayoutGrid, ChevronRight, UserCheck, Trash2, Download,
-  Check, X, Pencil, FolderInput, FolderUp, type LucideIcon,
+  Check, X, Pencil, FolderInput, FolderUp, Link2, type LucideIcon,
 } from 'lucide-react'
 import type { SectionProps } from '../registry'
 import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass } from '../ui'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { MEMBERS, ME, member } from './team/sample'
 import {
-  addFolder, addPaths, rename, move, remove, list, pathTo, setPinned, setImportant, setStatus, styleFolder, assign, unassign,
+  addFolder, addPaths, addService, rename, move, remove, list, pathTo, setPinned, setImportant, setStatus, styleFolder, assign, unassign,
   completeAssignment, folderStats, openAssignments, fmtBytes, colorVar, FOLDER_COLORS, FOLDER_ICONS, STATUSES, emptyState,
   type CdeState, type CdeNode, type CdeFile, type CdeFolder, type CdeStatus, type FileType, type FolderColor, type FolderIcon, type SortKey,
 } from '../../../lib/workspace/cde/model'
 import { unzipEntries, isZip, zipFolderName } from '../../../lib/workspace/cde/unzip'
+import { detectService, serviceName } from '../../../lib/workspace/cde/geo-files'
 import { localCdeStore, type CdeStore } from '../../../lib/workspace/cde/store'
 import { sampleCdeState } from '../../../lib/workspace/cde/sample'
 import { FileCover, QuickLook, FullViewer, TYPE_ICON } from './FilePreview'
@@ -31,13 +32,14 @@ const ICONS: Record<FolderIcon, LucideIcon> = {
   camera: Camera, archive: Archive, star: Star, wrench: Wrench,
 }
 const STATUS_TONE: Record<CdeStatus, string> = { wip: 'var(--warn)', shared: 'var(--info)', published: 'var(--ok)', archived: 'var(--text-dim)' }
-const TYPES: FileType[] = ['ifc', 'sheet', 'pdf', 'drawing', 'image', 'doc', 'archive', 'other']
+const TYPES: FileType[] = ['ifc', 'pointcloud', 'vector', 'raster', 'tiles', 'service', 'sheet', 'pdf', 'drawing', 'image', 'doc', 'archive', 'other']
 
 function statusLabel(tx: Tx, s: CdeStatus) {
   return { wip: tx('WIP'), shared: tx('Shared'), published: tx('Published'), archived: tx('Archived') }[s]
 }
 function typeLabel(tx: Tx, t: FileType) {
-  return { ifc: tx('IFC models'), sheet: tx('Spreadsheets'), pdf: tx('PDF'), drawing: tx('Drawings'), image: tx('Images'), doc: tx('Documents'), archive: tx('Archives'), other: tx('Other') }[t]
+  return { ifc: tx('IFC models'), sheet: tx('Spreadsheets'), pdf: tx('PDF'), drawing: tx('Drawings'), image: tx('Images'), doc: tx('Documents'), archive: tx('Archives'),
+    pointcloud: tx('Point clouds'), vector: tx('Map layers'), raster: tx('Rasters and elevation'), tiles: tx('3D Tiles'), service: tx('Service links'), other: tx('Other') }[t]
 }
 function colorLabel(tx: Tx, c: FolderColor) {
   return { accent: tx('Brand'), info: tx('Blue'), ok: tx('Green'), warn: tx('Amber'), danger: tx('Red'), muted: tx('Grey') }[c]
@@ -93,7 +95,7 @@ export default function Files(_: SectionProps) {
 }
 
 type Dlg =
-  | { kind: 'folder' } | { kind: 'rename'; id: string } | { kind: 'style'; id: string }
+  | { kind: 'folder' } | { kind: 'link' } | { kind: 'rename'; id: string } | { kind: 'style'; id: string }
   | { kind: 'move'; ids: string[] } | { kind: 'assign'; ids: string[] } | { kind: 'delete'; ids: string[] }
 
 export function FilesView({ store }: { store: CdeStore }) {
@@ -214,6 +216,7 @@ export function FilesView({ store }: { store: CdeStore }) {
         action={
           <div className="flex gap-2 flex-wrap">
             <Quiet onClick={() => setDlg({ kind: 'folder' })} disabled={mine}><FolderPlus size={14} aria-hidden /> {tx('New folder')}</Quiet>
+            <Quiet onClick={() => setDlg({ kind: 'link' })} disabled={mine}><Link2 size={14} aria-hidden /> {tx('Add service link')}</Quiet>
             <Quiet onClick={() => dirInput.current?.click()} disabled={mine}><FolderUp size={14} aria-hidden /> {tx('Upload folder')}</Quiet>
             <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary>
           </div>
@@ -324,7 +327,8 @@ export function FilesView({ store }: { store: CdeStore }) {
           onOpen={() => { setViewing(look); setLook(null) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
       )}
       {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} />}
-      {dlg && state && <Dialogs dlg={dlg} s={s} folder={folder} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
+      {dlg?.kind === 'link' && state && <ServiceLinkDialog close={() => setDlg(null)} add={(name, service) => { commit(addService(s, folder, { name, service, by: ME })[0]); setDlg(null) }} />}
+      {dlg && dlg.kind !== 'link' && state && <Dialogs dlg={dlg} s={s} folder={folder} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
     </div>
   )
 }
@@ -391,7 +395,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
               </td>
               <td className="hidden md:table-cell">{n.kind === 'file' ? <StatusChip status={n.status} /> : null}</td>
               <td className="hidden md:table-cell max-w-[180px]">{n.kind === 'file' ? <Assignee f={n} /> : null}</td>
-              <td className="hidden lg:table-cell text-right tabular-nums text-[var(--text-dim)]">{fmtBytes(n.kind === 'file' ? n.size : stats!.bytes, wsLocale())}</td>
+              <td className="hidden lg:table-cell text-right tabular-nums text-[var(--text-dim)]">{n.kind === 'file' && n.service ? '—' : fmtBytes(n.kind === 'file' ? n.size : stats!.bytes, wsLocale())}</td>
               <td className="pr-3">
                 <div className="flex justify-end gap-0.5 opacity-60 group-hover:opacity-100 focus-within:opacity-100">
                   <IconBtn label={n.pinned ? tx('Unpin') : tx('Pin to top')} onClick={() => actions.commit(setPinned(s, [n.id], !n.pinned))} active={!!n.pinned}><Pin size={14} /></IconBtn>
@@ -456,7 +460,63 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
   )
 }
 
-function Dialogs({ dlg, s, folder, close, commit }: { dlg: Dlg; s: CdeState; folder: string | null; close: () => void; commit: (s: CdeState, gone?: string[]) => void }) {
+const SERVICE_LABEL: Record<string, string> = { wfs: 'WFS', wms: 'WMS', wmts: 'WMTS', xyz: 'XYZ', tiles3d: '3D Tiles', geojson: 'GeoJSON' }
+
+/** A web map service kept next to the files: WFS, WMS, WMTS, an XYZ template, a 3D Tiles tileset or a GeoJSON URL. */
+function ServiceLinkDialog({ close, add }: { close: () => void; add: (name: string, service: NonNullable<CdeFile['service']>) => void }) {
+  const tx = useTx()
+  const [url, setUrl] = useState('')
+  const [name, setName] = useState('')
+  const [layers, setLayers] = useState<Array<{ name: string; title: string }> | null>(null)
+  const [layer, setLayer] = useState('')
+  const [checking, setChecking] = useState(false)
+  const found = detectService(url)
+  useEffect(() => {
+    setLayers(null); setLayer('')
+    if (found?.kind !== 'wfs') return
+    const ctl = new AbortController()
+    const t = setTimeout(() => {
+      setChecking(true)
+      void import('../../../lib/layers/vector-runner').then(({ loadWfsCapabilities }) => loadWfsCapabilities(found.url, ctl.signal)).then((r) => {
+        if (ctl.signal.aborted) return
+        setChecking(false)
+        if (r.ok) { setLayers(r.caps.featureTypes.map((f) => ({ name: f.name, title: f.title || f.name }))); setLayer(r.caps.featureTypes[0]?.name ?? '') }
+        else setLayers([])
+      })
+    }, 500)
+    return () => { clearTimeout(t); ctl.abort() }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [found?.kind, found?.url])
+  const submit = () => { if (found) add(name.trim() || serviceName(found.kind, found.url), { ...found, ...(layer ? { layer } : {}) }) }
+  return (
+    <Dialog title={tx('Add service link')} onClose={close}
+      footer={<><Quiet onClick={close}>{tx('Cancel')}</Quiet><Primary onClick={submit} disabled={!found}>{tx('Add')}</Primary></>}>
+      <div className="space-y-3">
+        <Field label={tx('Service address')}>
+          <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} className={`${inputClass} font-mono text-[12px]`} placeholder="https://…/wfs" data-testid="cde-service-url" />
+        </Field>
+        <p className="text-[12px] text-[var(--text-dim)]" aria-live="polite">
+          {!url.trim() ? tx('Paste the address of a WFS, WMS or WMTS service, a tile template with {z}/{x}/{y}, a tileset.json or a GeoJSON file.')
+            : found ? tx('Recognised as {{kind}}.', { kind: SERVICE_LABEL[found.kind] })
+            : tx('Not recognised. Check that the address starts with https:// and names the service.')}
+        </p>
+        {found?.kind === 'wfs' && (checking ? <p className="text-[12px] text-[var(--text-faint)] animate-pulse">{tx('Reading the layers it offers…')}</p>
+          : layers && (layers.length ? (
+            <Field label={tx('Layer')}>
+              <select value={layer} onChange={(e) => setLayer(e.target.value)} className={inputClass}>
+                {layers.map((l) => <option key={l.name} value={l.name}>{l.title}</option>)}
+              </select>
+            </Field>
+          ) : <p className="text-[12px] text-[var(--warn)]">{tx('The service did not answer this browser. You can still keep the link; it may need CORS on the server.')}</p>))}
+        <Field label={tx('Name')}>
+          <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder={found ? serviceName(found.kind, found.url) : ''} />
+        </Field>
+      </div>
+    </Dialog>
+  )
+}
+
+function Dialogs({ dlg, s, folder, close, commit }: { dlg: Exclude<Dlg, { kind: 'link' }>; s: CdeState; folder: string | null; close: () => void; commit: (s: CdeState, gone?: string[]) => void }) {
   const tx = useTx()
   const node = 'id' in dlg ? s.nodes[dlg.id] : undefined
   const [name, setName] = useState(dlg.kind === 'rename' ? node?.name ?? '' : '')

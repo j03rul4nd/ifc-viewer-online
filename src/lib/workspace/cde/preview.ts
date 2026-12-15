@@ -7,16 +7,18 @@
 // The parsers at the top are pure (tested); the renderers below need a DOM.
 
 import type { CdeFile } from './model'
+import { capabilitiesUrl, geoFacts, geoReadLength, mapCapabilities, tilesetFacts, type GeoFacts } from './geo-files'
 
 export type Cover =
   | { kind: 'image'; src: string; w: number; h: number }
   | { kind: 'rows'; rows: string[][]; sheet?: string }
   | { kind: 'list'; items: Array<{ path: string; size: number }>; total: number }
   | { kind: 'facts'; schema?: string; project?: string; app?: string; counts: Array<[string, number]>; entities: number }
+  | GeoFacts
   | { kind: 'none' }
 
 /** Bump when a renderer changes, so old cached covers are redrawn. */
-export const COVER_VERSION = 1
+export const COVER_VERSION = 2
 
 // ── Pure parsers ─────────────────────────────────────────────────────────────
 
@@ -156,8 +158,40 @@ export async function zipList(blob: Blob, max = 12): Promise<Extract<Cover, { ki
 /** At most this much of an IFC is read for its facts; the header and most entities fit. */
 const IFC_SCAN = 24 * 1024 * 1024
 
+/** Geospatial files: facts read from the first bytes only (a scan's header, never the scan). */
+export async function geoCover(f: Pick<CdeFile, 'name' | 'size'>, blob: Blob): Promise<Cover> {
+  const head = await blob.slice(0, geoReadLength(f.name, blob.size)).arrayBuffer()
+  return geoFacts(f.name, head, blob.size) ?? { kind: 'none' }
+}
+
+/** A service link's cover: its capabilities (title, layers), fetched by this browser. */
+export async function serviceCover(f: CdeFile, signal?: AbortSignal): Promise<Cover> {
+  const svc = f.service
+  if (!svc) return { kind: 'none' }
+  try {
+    if (svc.kind === 'wfs') {
+      const { loadWfsCapabilities } = await import('../../layers/vector-runner')
+      const r = await loadWfsCapabilities(svc.url, signal)
+      if (!r.ok) return { kind: 'none' }
+      return { kind: 'geo', format: `WFS ${r.caps.version}`, title: r.caps.title || undefined, layers: r.caps.featureTypes.slice(0, 12).map((t) => t.title || t.name) }
+    }
+    if (svc.kind === 'wms' || svc.kind === 'wmts') {
+      const res = await fetch(capabilitiesUrl(svc.kind, svc.url), { signal })
+      return (res.ok && mapCapabilities(await res.text())) || { kind: 'none' }
+    }
+    if (svc.kind === 'tiles3d') {
+      const res = await fetch(svc.url, { signal })
+      return (res.ok && tilesetFacts(await res.text())) || { kind: 'none' }
+    }
+    return { kind: 'geo', format: svc.kind === 'xyz' ? 'XYZ tiles' : 'GeoJSON' }
+  } catch { return { kind: 'none' } }
+}
+
+const GEO_TYPES = new Set(['pointcloud', 'vector', 'raster', 'tiles'])
+
 export async function makeCover(f: CdeFile, blob: Blob): Promise<Cover> {
   try {
+    if (GEO_TYPES.has(f.type)) return await geoCover(f, blob)
     switch (openWith(f)) {
       case 'image': return await imageCover(blob, f.name)
       case 'pdf': { const { canvas } = await pdfPage(blob, 1, THUMB); return { kind: 'image', src: canvasToSrc(canvas), w: canvas.width, h: canvas.height } }

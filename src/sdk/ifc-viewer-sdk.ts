@@ -1282,6 +1282,8 @@ export type AddLayerSpec =
   | { url: string; name?: string; live?: boolean | number }
   /** A FeatureCollection, as an object or text. WGS84, or a declared CRS the viewer knows. */
   | { geojson: string | Record<string, unknown>; name?: string }
+  /** A WFS endpoint with CORS and one feature type (default: the first offered), fetched within `radiusM` (default 1000) of the scene. */
+  | { wfs: string; typeName?: string; name?: string; radiusM?: number }
 
 /** A data layer in the scene. */
 export interface DataLayerInfo {

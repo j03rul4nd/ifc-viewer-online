@@ -2,7 +2,7 @@
 // scenes" and may change them locally. The table makes that inheritance
 // visible — "Default" vs "Changed here" — and Reset puts a source back.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { resolveSceneSources, setOverride, type SceneOverride } from '../../../lib/connections/scenes'
 import { describeSchedule, INTERVAL_PRESETS } from '../../../lib/connections/schedule'
 import { SAMPLE_CONNECTIONS, SAMPLE_SCENES, type SampleScene } from '../connections-sample'
@@ -10,6 +10,10 @@ import type { SectionProps } from '../registry'
 import { Head, Primary, Quiet, Empty, DataList, Toggle, Dialog, Field, Hint, inputClass, Panel } from '../ui'
 import { HEALTH } from './DataSources'
 import { useTx, wsLocale, rich } from '../i18n'
+import { localCdeStore } from '../../../lib/workspace/cde/store'
+import type { CdeState } from '../../../lib/workspace/cde/model'
+import { loadFileScenes, newFileScene, saveFileScenes, sceneRole, type FileScene } from '../../../lib/workspace/cde/file-scenes'
+import { AddFromFiles, SceneDefaults, SceneViewer } from './FileScenes'
 
 
 const saved = SAMPLE_CONNECTIONS.map((c) => ({ id: c.id, name: c.name, defaultInNewScenes: c.defaultInNewScenes, schedule: c.schedule }))
@@ -62,12 +66,45 @@ export default function Scenes({ actions }: SectionProps) {
   const tx = useTx()
   const [open, setOpen] = useState<string | null>(null)
   const [newOpen, setNewOpen] = useState(false)
+  const [cde, setCde] = useState<CdeState | null>(null)
+  const [fileScenes, setFileScenes] = useState<FileScene[]>(() => loadFileScenes())
+  const [viewing, setViewing] = useState<FileScene | null>(null)
+  const [name, setName] = useState('')
+  const [picked, setPicked] = useState<string[]>([])
+  const [map, setMap] = useState(true)
+  const [terrain, setTerrain] = useState(true)
+  useEffect(() => { let live = true; void localCdeStore.load().then((s) => { if (live) setCde(s) }); return () => { live = false } }, [newOpen])
   const scene = SAMPLE_SCENES.find((s) => s.id === open)
   if (scene) return <SceneSources scene={scene} onBack={() => setOpen(null)} onData={() => actions.go('data')} onTour={() => actions.tour('scene')} />
   const defaults = SAMPLE_CONNECTIONS.filter((c) => c.defaultInNewScenes)
+  const hasModel = !!cde && picked.some((id) => { const n = cde.nodes[id]; return n?.kind === 'file' && sceneRole(n)?.role === 'model' })
+  const closeNew = () => { setNewOpen(false); setName(''); setPicked([]); setMap(true); setTerrain(true) }
+  const create = () => {
+    if (!picked.length || !cde) { closeNew(); return }
+    const sc = { ...newFileScene(name, picked, cde), map: map && hasModel, terrain: terrain && map && hasModel }
+    const next = [sc, ...fileScenes]
+    setFileScenes(next); saveFileScenes(next); closeNew(); setViewing(sc)
+  }
+  const removeScene = (id: string) => { const next = fileScenes.filter((x) => x.id !== id); setFileScenes(next); saveFileScenes(next) }
   return (
     <>
       <Head title={tx("Scenes")} sub={tx("Saved views of your models and data, to present, share or embed.")} action={<Primary onClick={() => setNewOpen(true)}>{tx("New scene")}</Primary>} />
+      {fileScenes.length > 0 && (
+        <div className="mb-6" data-testid="file-scene-list">
+          <h2 className="text-[12px] uppercase tracking-[0.08em] text-[var(--text-faint)] mb-2">{tx("From your files")}</h2>
+          <DataList
+            rows={fileScenes}
+            rowKey={(s) => s.id}
+            primaryHeader={tx("Scene")}
+            primary={(s) => <><button onClick={() => cde && setViewing(s)} className="font-medium text-left hover:underline">{s.name}</button><p className="text-[11.5px] text-[var(--text-faint)]">{new Date(s.created).toLocaleDateString(wsLocale())}</p></>}
+            columns={[
+              { key: 'files', header: tx("Files"), wide: true, cell: (s) => <span className="text-[var(--text-dim)]">{s.fileIds.map((id) => cde?.nodes[id]?.name).filter(Boolean).join(', ') || '—'}</span> },
+              { key: 'map', header: tx("Map"), hideOnPhone: true, cell: (s) => <span className="text-[var(--text-dim)]">{s.map ? (s.terrain ? tx("Map and relief") : tx("Map")) : '—'}</span> },
+            ]}
+            actions={(s) => <><Quiet onClick={() => removeScene(s.id)}>{tx("Remove")}</Quiet><Primary onClick={() => cde && setViewing(s)} disabled={!cde}>{tx("Open scene")}</Primary></>}
+          />
+        </div>
+      )}
       {SAMPLE_SCENES.length === 0 ? <Empty title={tx("No scenes yet")} body={tx("A scene keeps the camera, the models, the map and the live data together, ready to open or embed.")} /> : (
         <DataList tour="scene-list"
           rows={SAMPLE_SCENES}
@@ -82,13 +119,17 @@ export default function Scenes({ actions }: SectionProps) {
         />
       )}
       {newOpen && (
-        <Dialog title={tx("New scene")} onClose={() => setNewOpen(false)} footer={<><Quiet onClick={() => setNewOpen(false)}>{tx("Cancel")}</Quiet><Primary onClick={() => setNewOpen(false)}>{tx("Create and open")}</Primary></>}>
-          <Field label={tx("Name")}><input className={inputClass} placeholder={tx("HQ — operations dashboard")} /></Field>
+        <Dialog title={tx("New scene")} size="lg" onClose={closeNew} footer={<><Quiet onClick={closeNew}>{tx("Cancel")}</Quiet><Primary onClick={create}>{tx("Create and open")}</Primary></>}>
+          <Field label={tx("Name")}><input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={tx("HQ — operations dashboard")} /></Field>
+          <p className="mt-4 text-[12.5px] font-medium">{tx("Add from your files")} <Hint>{tx("Models, point clouds, map layers and service links you keep in Files. Each one joins with sensible defaults: its own georeference, relief from public elevation data and a map.")}</Hint></p>
+          <div className="mt-1.5"><AddFromFiles store={localCdeStore} state={cde} picked={picked} setPicked={setPicked} /></div>
+          {picked.length > 0 && <SceneDefaults map={map} terrain={terrain} setMap={setMap} setTerrain={setTerrain} hasModel={hasModel} />}
           <p className="mt-4 text-[12.5px] font-medium">{tx('Starts with {{count}} saved sources:', { count: defaults.length })}</p>
           <ul className="mt-1 text-[12.5px] text-[var(--text-dim)] space-y-0.5">{defaults.map((c) => <li key={c.id}>· {c.name}</li>)}</ul>
           <p className="mt-2 text-[11.5px] text-[var(--text-faint)]">{tx("Change them in the scene afterwards — this doesn't alter the saved connections.")}</p>
         </Dialog>
       )}
+      {viewing && cde && <SceneViewer store={localCdeStore} state={cde} scene={viewing} onClose={() => setViewing(null)} />}
     </>
   )
 }
