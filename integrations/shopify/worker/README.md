@@ -46,7 +46,7 @@ infrastructure spend before revenue, and nothing that bills on overage.
 3. **Worker (Cloudflare Workers Free, `workers.dev` only):**
    - `GET /app`: embedded page, served only for a launch whose query HMAC verifies;
      CSP `frame-ancestors` limited to the shop and admin.shopify.com. Shows the current
-     plan, a **Change plan** button (Shopify's plan page) and the setup guide link.
+     plan, a **Change plan** button (Shopify's plan page) and a 3-step setup guide with deep links (Files, metafield definitions, theme editor with the Product IFC model block).
    - `POST /api/plan`: verifies the ID token (HS256 with the app secret, `aud`, `exp`,
      `nbf`, `iss` = `dest`). First open: token exchange for an **expiring offline token**
      and store its refresh token. Later opens: an **online** token (does not retire the
