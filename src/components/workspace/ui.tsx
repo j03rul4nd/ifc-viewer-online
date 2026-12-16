@@ -208,10 +208,12 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
   const ref = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  // Who opened the dialog, read while rendering: an `autoFocus` field inside
+  // moves focus before any effect runs, and focus must go back to the opener.
+  const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null))
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
     const first = ref.current?.querySelector<HTMLElement>('input, select, button:not([data-close]), [href]')
-    first?.focus()
+    if (!ref.current?.contains(document.activeElement)) first?.focus()
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
@@ -224,8 +226,8 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
       }
     }
     addEventListener('keydown', onKey)
-    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; opener?.focus?.() }
-  }, [dismissable])
+    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; if (opener?.isConnected) opener.focus() }
+  }, [dismissable, opener])
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId}
