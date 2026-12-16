@@ -9,16 +9,21 @@
 import type { CdeFile } from './model'
 import { capabilitiesUrl, geoFacts, geoReadLength, mapCapabilities, tilesetFacts, type GeoFacts } from './geo-files'
 
+export type IfcFactsCover = { kind: 'facts'; schema?: string; project?: string; app?: string; counts: Array<[string, number]>; entities: number; renderFailed?: boolean }
+
 export type Cover =
   | { kind: 'image'; src: string; w: number; h: number }
   | { kind: 'rows'; rows: string[][]; sheet?: string }
   | { kind: 'list'; items: Array<{ path: string; size: number }>; total: number }
-  | { kind: 'facts'; schema?: string; project?: string; app?: string; counts: Array<[string, number]>; entities: number }
+  | IfcFactsCover
+  // A model rendered by the hidden viewer (render-queue/render-frame): a still,
+  // maybe a short orbit clip, and the facts it was drawn over.
+  | { kind: 'render'; image: Blob; clip?: Blob; facts: IfcFactsCover }
   | GeoFacts
   | { kind: 'none' }
 
 /** Bump when a renderer changes, so old cached covers are redrawn. */
-export const COVER_VERSION = 3
+export const COVER_VERSION = 4
 
 // ── Pure parsers ─────────────────────────────────────────────────────────────
 
@@ -203,4 +208,11 @@ export async function makeCover(f: CdeFile, blob: Blob): Promise<Cover> {
   } catch {
     return { kind: 'none' }
   }
+}
+
+/** The render cover for a model, keeping its facts (they are shown next to the clip). */
+export function renderCover(facts: IfcFactsCover, image: Blob, clip?: Blob): Extract<Cover, { kind: 'render' }> {
+  const { renderFailed: _drop, ...rest } = facts
+  void _drop
+  return clip ? { kind: 'render', image, clip, facts: rest } : { kind: 'render', image, facts: rest }
 }

@@ -2176,5 +2176,7 @@
   "Your container": "你的容器",
   "Files that sort themselves into folders": "文件自动归入文件夹",
   "3D scenes, workflows and a tender register": "3D 场景、工作流和招标登记",
-  "Quality gate, roles and branded client pages": "质量关卡、角色和带品牌的客户页面"
+  "Quality gate, roles and branded client pages": "质量关卡、角色和带品牌的客户页面",
+  "Generating preview…": "正在生成预览…",
+  "Regenerate preview": "重新生成预览"
 }
