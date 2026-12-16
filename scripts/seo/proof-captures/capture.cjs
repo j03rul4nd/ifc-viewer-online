@@ -22,6 +22,7 @@
 
 const fs = require('fs')
 const path = require('path')
+const { execFileSync } = require('child_process')
 const { chromium } = require('playwright-core')
 
 const ROOT = path.resolve(__dirname, '../../..')
@@ -56,13 +57,14 @@ const text = (page) => page.evaluate(() => document.body.innerText)
 const waitText = (page, re, timeout = 180000) => page.waitForFunction((s) => new RegExp(s).test(document.body?.innerText ?? ''), re.source, { timeout, polling: 500 })
 
 /** Open a route with a clean profile: no remembered panels, no analytics. */
-async function open(page, url, { theme } = {}) {
+async function open(page, url, { theme, plan } = {}) {
   await page.goto(`${BASE}/favicon.svg`, { waitUntil: 'commit' })
-  await page.evaluate((theme) => {
+  await page.evaluate(({ theme, plan }) => {
     localStorage.clear(); sessionStorage.clear()
     localStorage.setItem('ifc.analytics.optout', '1')
-    if (theme) localStorage.setItem('lp-theme', theme)
-  }, theme)
+    if (theme) { localStorage.setItem('lp-theme', theme); localStorage.setItem('ifc-theme', theme) }
+    if (plan) { sessionStorage.setItem('ifc:preview-pricing', '1'); sessionStorage.setItem('ifc:preview-plan', plan) }
+  }, { theme, plan })
   await page.goto(BASE + url, { waitUntil: 'load', timeout: 180000 })
 }
 
@@ -152,6 +154,9 @@ async function fromTitle(doc, width, height) {
   return { x: Math.max(0, r.x - 20), y: Math.max(0, r.y - 20), width, height }
 }
 
+/** The size and place of the solution pages' pictures, seen with the Project plan. */
+const SOLUTION = { width: 1280, height: 786, plan: 'reception', out: 'public/images/solutions', webp: [800, 1600] }
+
 const JOBS = {
   // 1. Delivery control: the demo decided — one accepted, three rejected with the reason.
   'delivery-result-light': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'light', run: deliveryMarked, clip: deliveryClip },
@@ -193,6 +198,30 @@ const JOBS = {
     await page.getByText('C-4C4B37', { exact: false }).first().click(); await sleep(page, 1200)
     await page.getByText('Raking Sail Edge Frame - Level 05', { exact: false }).first().click(); await sleep(page, 1500)
     await page.getByRole('button', { name: 'Show', exact: true }).last().click(); await sleep(page, 4000)
+  } },
+  // Solution pages (public/images/solutions): the clash panel with the Project plan, sorted by
+  // cost with its trend between runs, and the ignore rules on the 90 MB tower.
+  'clash-trend-estimated-cost': { ...SOLUTION, url: `/?lang=en&validate=0&preview=pricing&model=${HOTEL}`, theme: 'dark', run: async (page) => {
+    await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+    await openClash(page)
+    // Three runs with a stricter rule each time: the trend is what the panel computed.
+    for (const rule of ['Overlaps under 20 mm', 'Finishes against slabs (up to 50 mm)']) {
+      await page.getByRole('button', { name: /^Ignore rules/ }).first().click(); await sleep(page, 500)
+      await page.getByText(rule, { exact: true }).first().click(); await sleep(page, 300)
+      await page.getByRole('button', { name: /^Ignore rules/ }).first().click(); await sleep(page, 300)
+      await page.getByRole('button', { name: 'Run tests' }).first().click(); await sleep(page, 1500)
+      await waitText(page, /issues from \d+ clashes/); await sleep(page, 1200)
+    }
+    await page.locator('select').filter({ hasText: 'Estimated cost' }).first().selectOption('cost').catch(() => {})
+    await sleep(page, 1500)
+  } },
+  'clash-ignore-rules-tower': { ...SOLUTION, url: `/?lang=en&validate=0&preview=pricing&model=${TOWER}`, theme: 'light', run: async (page) => {
+    await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+    await openClash(page)
+    await sleep(page, 2500)
+    const shown = () => page.getByText('Same class within one model', { exact: true }).isVisible().catch(() => false)
+    for (let i = 0; i < 3 && !(await shown()); i++) { await page.getByRole('button', { name: /^Ignore rules/ }).first().click(); await sleep(page, 1200) }
+    if (!(await shown())) throw new Error('the ignore rules never opened')
   } },
   // 4. A heavy model on a device without a GPU: the notice with the FPS the viewer measured.
   'heavy-model-notice': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${TOWER}`, noGpu: true, run: async (page) => {
@@ -289,6 +318,16 @@ async function main() {
         const png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 }, captureBeyondViewport: true })).data, 'base64')
         const name = lang === 'en' ? id : `${id}-${lang}`
         if (RAW) fs.writeFileSync(path.join(RAW, `${name}.png`), png)
+        if (j.webp) {
+          // One .jpg and a .webp per width, as the solution pages link them.
+          const dir = arg('out', '') ? OUT : path.join(ROOT, j.out), src = path.join(tmp, 'shot.png')
+          fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(src, png)
+          const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, ...a])
+          ff('-vf', 'scale=1600:-2:flags=lanczos', '-q:v', '3', path.join(dir, `${name}.jpg`))
+          for (const w of j.webp) ff('-vf', `scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', path.join(dir, `${name}-${w}.webp`))
+          console.log('ok  ', name, lang === 'en' ? ((await text(page)).match(/[^\n]*clashes in[^\n]*|Estimated rework[^\n]*|\d+ resolved since[^\n]*/g) ?? []).join(' · ') : '')
+          continue
+        }
         const { jpg, webp, k, w, h } = await encode(enc, png, 2)
         fs.writeFileSync(path.join(OUT, `${name}.jpg`), jpg)
         fs.writeFileSync(path.join(OUT, `${name}.webp`), webp)

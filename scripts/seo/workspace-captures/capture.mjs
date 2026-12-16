@@ -72,7 +72,7 @@ function write(png, dir, name) {
 }
 
 let failed = 0
-const browser = await chromium.launch({ executablePath: CHROME, headless: true })
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: [process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] })
 for (const [id, j] of Object.entries(JOBS)) {
   if (ONLY.length && !ONLY.includes(id)) continue
   const ctx = await browser.newContext({ viewport: { width: 1440, height: j.h }, deviceScaleFactor: 2, colorScheme: 'dark', locale: 'en-GB' })

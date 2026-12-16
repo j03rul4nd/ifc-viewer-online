@@ -645,7 +645,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_DUPLICATE_NAME: {
     id: 'RULE_DUPLICATE_NAME', label: 'Nombre duplicado',
     description: 'Dos o más elementos hermanos comparten el mismo nombre',
-    category: 'quality', standard: 'BEP interno', defaultSeverity: 'warning', autoFixable: false,
+    category: 'quality', standard: 'BEP', defaultSeverity: 'warning', autoFixable: false,
   },
   RULE_NAMING_CONVENTION: {
     id: 'RULE_NAMING_CONVENTION', label: 'Convención de nombres',
@@ -744,7 +744,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_EMPTY_STOREY: {
     id: 'RULE_EMPTY_STOREY', label: 'Planta vacía',
     description: 'IfcBuildingStorey sin elementos ni espacios contenidos',
-    category: 'spatial', standard: 'BEP interno', defaultSeverity: 'info', autoFixable: false,
+    category: 'spatial', standard: 'BEP', defaultSeverity: 'info', autoFixable: false,
   },
   RULE_FILE_DESCRIPTION_MISSING: {
     id: 'RULE_FILE_DESCRIPTION_MISSING', label: 'Sin descripción de archivo',
