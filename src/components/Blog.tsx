@@ -863,7 +863,7 @@ function FeaturedCard({ post, onClick, theme = 'dark', featuredLabel = 'FEATURED
 function EbookBanner() {
   return (
     <div className="mt-4 sm:mt-5 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-1">
-      {EBOOKS.map((book) => (
+      {EBOOKS.filter((book) => !book.paid).map((book) => (
         <a
           key={book.id}
           href={`/ebook/${book.route ? `${book.route}/` : ''}`}

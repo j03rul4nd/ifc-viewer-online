@@ -54,6 +54,8 @@ skills-lock.json
 
 # Ebook build intermediates (the shipped PDF in public/ebook/ IS committed)
 scripts/ebook/.out/
+# Paid ebook PDFs (D-400): never committed, never under public/
+/private/
 
 # Blender's bytecode cache for the Bonsai build scripts (the .ifc files they
 # write into public/ ARE committed)
