@@ -415,8 +415,6 @@ ${alternates}
 
   <main>
 ${hero(lang)}
-${scenes(lang)}
-${workspace(lang)}
 <div data-block="plans">
 ${plans(lang)}
 ${ladder(lang)}
@@ -425,6 +423,8 @@ ${more(lang)}
 ${split(lang)}
 ${notify(lang)}
 </div>
+${scenes(lang)}
+${workspace(lang)}
 ${compare(lang)}
 ${faq(lang)}
 ${close(lang)}
