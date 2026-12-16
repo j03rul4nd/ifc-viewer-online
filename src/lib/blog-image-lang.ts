@@ -19,3 +19,13 @@ export function localizedSrc(src: string, localized: boolean | readonly string[]
   if (Array.isArray(localized) && !localized.includes(lang)) return src
   return src.replace(/(-800)?(\.[a-z0-9]+)$/i, `-${lang}$1$2`)
 }
+
+/**
+ * Launch clips recorded once per language: media/launch/en/files.mp4 becomes
+ * media/launch/es/files.mp4 (and its poster) when `localized` lists the
+ * language. Every pack keeps the English path.
+ */
+export function localizedMediaSrc(src: string, localized: readonly string[] | undefined, lang: string): string {
+  if (!localized || lang === 'en' || !localized.includes(lang)) return src
+  return src.replace(/(^|\/)media\/launch\/en\//, `$1media/launch/${lang}/`)
+}

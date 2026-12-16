@@ -13,6 +13,7 @@ import { LEAD_POSTS_ZH } from './leads-zh'
 import { MCP_TOOLS_POSTS_ZH } from './mcp-tools-zh'
 import { FALSE_POSITIVES_POSTS_ZH } from './validation-false-positives-zh'
 import { DELIVERY_CONTROL_POSTS_ZH } from './delivery-control-zh'
+import { WORKSPACE_POSTS_ZH } from './workspace-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
   {
@@ -21360,4 +21361,5 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...MCP_TOOLS_POSTS_ZH,
   ...FALSE_POSITIVES_POSTS_ZH,
   ...DELIVERY_CONTROL_POSTS_ZH,
+  ...WORKSPACE_POSTS_ZH,
 ]

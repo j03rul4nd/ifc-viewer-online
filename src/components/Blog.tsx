@@ -27,7 +27,7 @@ import SmartTable from './blog/SmartTable'
 import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
 import { HERO_SIZES, heroSources } from '../lib/blog-hero'
-import { localizedSrc } from '../lib/blog-image-lang'
+import { localizedMediaSrc, localizedSrc } from '../lib/blog-image-lang'
 import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
 import { QuoteShare, SectionLink, SelectionShare } from './blog/ShareKit'
@@ -438,15 +438,15 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
               />
             ) : (
             <video
-              src={asset(block.src)}
-              poster={asset(block.poster)}
+              src={asset(localizedMediaSrc(block.src, block.localized, lang))}
+              poster={asset(localizedMediaSrc(block.poster, block.localized, lang))}
               width={block.width ?? 960}
               height={block.height ?? 540}
               controls
               muted
               loop
               playsInline
-              preload="metadata"
+              preload={block.preload ?? 'metadata'}
               aria-label={`${block.title}. ${block.description}`}
               className="block aspect-video w-full bg-black"
             >
