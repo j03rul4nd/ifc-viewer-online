@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { X, Check, AlertTriangle, Loader2 } from 'lucide-react'
-import { useTx, type Tx } from '../i18n'
+import { useTx, wsLocale, type Tx } from '../i18n'
 import { Toggle } from '../ui'
 import type { CdeFile, CdeState } from '../../../lib/workspace/cde/model'
 import type { CdeStore } from '../../../lib/workspace/cde/store'
@@ -166,7 +166,7 @@ export function SceneViewer({ store, state, scene, onClose }: { store: CdeStore;
         <button onClick={onClose} aria-label={tx('Close')} className="w-10 h-10 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)]"><X size={16} aria-hidden /></button>
       </div>
       <div className="flex-1 min-h-0 relative">
-        <iframe ref={frame} title={scene.name} src={`${base}?embed=1`} className="w-full h-full border-0" />
+        <iframe ref={frame} title={scene.name} src={`${base}?embed=1&lang=${encodeURIComponent(wsLocale().split('-')[0])}`} className="w-full h-full border-0" />
         {panel && (
           <div className="absolute top-3 left-3 w-[min(320px,calc(100%-24px))] max-h-[calc(100%-24px)] overflow-auto rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 text-[12.5px] shadow-lg" data-testid="file-scene-steps">
             <ul className="space-y-1.5">
