@@ -182,7 +182,7 @@
      wait, and only where the browser can do it: elsewhere the content is simply there. */
   @supports (animation-timeline: view()) {
     @keyframes m-arrive { from { opacity: .25; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
-    :root :is(main > section:not(.hero, :first-of-type) h2, .lc-next h2, .plans > *, .cards > *, .cards-2 > *, .cards-3 > *, figure.shot, .m-arrive) { animation: m-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    :root :is(main > section:not(.hero, :first-of-type) h2, .lc-next h2, .plans > *, .cards > *, .cards-2 > *, .cards-3 > *, section:not(.hero) figure.shot, .m-arrive) { animation: m-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
   }
 
   /* From page to page: the header stays, the content changes. */
