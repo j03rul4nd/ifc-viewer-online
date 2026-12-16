@@ -156,6 +156,14 @@ export function supplierUploadUrl(origin: string, token: string, projectSlug: st
   return `${origin}/deliver#t=${encodeURIComponent(token)}&p=${encodeURIComponent(projectSlug)}`
 }
 
+/** The link in a client e-mail: no account, the token is the key. */
+export async function unsubscribeByLink(token: string): Promise<{ ok: boolean }> {
+  const base = paidApiBase()
+  if (!base) return { ok: false }
+  const r = await fetch(`${base}/mail/unsubscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) }).catch(() => null)
+  return { ok: !!r?.ok }
+}
+
 /** Reads retry once on a network failure (a dropped keep-alive socket, a blip); writes never retry blindly. */
 const get = async <T>(path: string): Promise<PaidResult<T>> => {
   const r = await request<T>(path)
@@ -179,7 +187,7 @@ export interface ApiSupplier { id: string; created_at?: string; revoked_at?: str
 export interface ApiCredits { plan: string; balances: { cloud: number; ai: number; api: number }; monthly: { cloud: number; ai: number; api: number } }
 export interface ApiRequirementVersion { version: number; note: string; created_by: string; created_at: string }
 export interface ApiRequirementSet { id: string; name: string; slug: string; min_score: number; content?: string }
-export interface ApiMail { id: string; to: string; subject: string; kind: string; ref_type: string | null; ref_id: string | null; status: 'queued' | 'cancelled' | 'sent'; created_by: string; created_at: string; cancelled_at: string | null }
+export interface ApiMail { id: string; to: string; subject: string; kind: string; ref_type: string | null; ref_id: string | null; status: 'awaiting' | 'queued' | 'sent' | 'delivered' | 'bounced' | 'complained' | 'failed' | 'cancelled'; approved_by?: string | null; sent_at?: string | null; error?: string | null; created_by: string; created_at: string; cancelled_at: string | null }
 export type ApiMailKind = 'delivery_rejected' | 'delivery_accepted' | 'issue_digest' | 'clash_report' | 'other'
 export interface ApiContact { id: string; email: string; name: string | null; lang: string; consent_at: string | null; consent_source: string | null; unsubscribed_at: string | null; created_at: string }
 export interface ApiRuleset { id: string; name: string; kind: string; content: string; created_at: string; updated_at: string }
@@ -277,8 +285,11 @@ export const paidApi = {
   /** `confirm` must be the project's name, typed by the person. */
   deleteProject: (id: string, confirm: string) => send<{ project: string; deliveries: number; issues: number; files_deleted: number; files_left: number }>('DELETE', `/reception/requirements/${id}`, { confirm }),
   outbox: () => get<{ messages: ApiMail[] }>('/mail/outbox'),
-  /** Queues a message (never sent from here). Same key → same row. */
-  queueMail: (m: { to: string; subject: string; body: string; kind?: ApiMailKind; ref_type?: 'delivery' | 'issue' | 'clash' | 'version'; ref_id?: string }, idempotencyKey: string) =>
+  /** This month's client e-mails, the plan's limit, and whether the server really sends. */
+  mailUsage: () => get<{ used: number; limit: number; sending: boolean } | null>('/mail/usage'),
+  approveMail: (id: string) => send<{ message: ApiMail }>('POST', `/mail/outbox/${id}/approve`),
+  /** Queues a message; the server sends it. Same key → same row. */
+  queueMail: (m: { to: string; subject: string; body: string; html?: string; sender_name?: string; reply_to?: string; kind?: ApiMailKind; ref_type?: 'delivery' | 'issue' | 'clash' | 'version'; ref_id?: string }, idempotencyKey: string) =>
     request<{ message: ApiMail; replayed: boolean }>('/mail/outbox', { method: 'POST', body: JSON.stringify(m), headers: { 'Idempotency-Key': idempotencyKey } }),
   cancelMail: (id: string) => send<{ message: ApiMail }>('POST', `/mail/outbox/${id}/cancel`),
 

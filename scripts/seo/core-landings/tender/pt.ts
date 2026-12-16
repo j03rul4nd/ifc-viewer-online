@@ -32,7 +32,7 @@ export const tender: PageCopy = {
           "Deduz o estado da evidência: cumprido, não cumprido, aberto. Uma pessoa pode dispensar um requisito ou marcá-lo como não aplicável, sempre com motivo e nome.",
           "Dá prioridade às revisões novas do mesmo modelo, para que uma falha antiga não esconda uma correção.",
           "Exporta o registo como ficheiro para partilhar, importar e guardar com o projeto.",
-          "Coloca seu logo, nome e cor na matriz de conformidade, no plano Team.",
+          "Coloca seu logo, nome e cor na matriz de conformidade, no plano Projeto.",
         ] },
         { h: "Não faz", items: [
           "Ler o concurso com IA. As propostas saem de regras sobre as frases e cada uma espera que uma pessoa a aceite.",

@@ -34,7 +34,7 @@ describe('account-client', () => {
       await listApiKeys('tok'),
       await createApiKey('tok'),
       await revokeApiKey('tok', 'id'),
-      await createCheckout('tok'),
+      await createCheckout('tok', { plan: 'pro', interval: 'month' }),
     ]) {
       expect(r.ok).toBe(false)
       if (!r.ok) expect(r.error.code).toBe('cloud_disabled')
@@ -63,7 +63,7 @@ describe('account-client', () => {
 
   it('never throws on network failure', async () => {
     fetchSpy.mockRejectedValue(new TypeError('down'))
-    const r = await createCheckout('tok', 'year')
+    const r = await createCheckout('tok', { plan: 'pro', interval: 'year' })
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.error.code).toBe('network')
   })

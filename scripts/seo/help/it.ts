@@ -120,7 +120,7 @@ export const it: HelpCopy = {
         ['Dove si imposta', 'Aprite Impostazioni e cercate Il tuo marchio su visualizzatore e report. Inserite il nome dell’azienda, caricate un logo (PNG, SVG o JPG, fino a 512 KB), scegliete un colore d’accento e scrivete una riga di piè di pagina, come l’indirizzo o un’avvertenza. L’anteprima accanto mostra il risultato; premete Salva.'],
         ['Dove compare', 'Si imposta una volta: il report di validazione e il certificato, il report del controllo qualità, la matrice di conformità, le segnalazioni BCF e i link condivisi del visualizzatore lo riportano. I link condivisi mostrano una barra "Condiviso da" con il vostro nome e colore.'],
         ['Colori leggibili', 'Se il testo sul vostro colore fosse difficile da leggere, la schermata lo segnala; sceglietene uno più scuro o più chiaro. Nessun colore torna a quello predefinito.'],
-        ['Piani', 'Il marchio fa parte del piano Team. Negli altri piani i report vengono stampati senza marchio. Rimuovi il marchio lo toglie ovunque.'],
+        ['Piani', 'Il marchio fa parte del piano Progetto. Negli altri piani i report vengono stampati senza marchio. Rimuovi il marchio lo toglie ovunque.'],
       ],
     },
     delivery: {

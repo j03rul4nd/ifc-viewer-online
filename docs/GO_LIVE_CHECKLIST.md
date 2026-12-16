@@ -1,5 +1,7 @@
 # Go-live checklist — starting to charge
 
+> The backend steps now live next to the code: `docs/GO_LIVE.md` in `ifc-cloud-api`, with `npm run go-live` to list what is missing. Where the two differ, follow that one.
+
 What to do, in order, to turn the paid side on. Every step is based on code that exists today: the SPA (this repo), the backend `C:/repo/ifc-cloud-api` (private) and `docs-planning/`. Nothing here has been done yet. Billing opens in **January 2027**.
 
 > **One SPA switch:** `VITE_BILLING_ENABLED=true` (plus `VITE_API_URL` and the Clerk key, which production already has). With the flag unset, nothing changes for anyone: the account modal and dashboard keep the email capture (PR #686/#687), and the workspace checkout keeps the design-preview stub. Tests: `src/lib/cloud/pro-reserve.test.ts`, `src/lib/pricing/checkout-provider.test.ts`.
@@ -12,8 +14,8 @@ Read these first. Each one blocks or limits what you can sell.
 
 | Gap | Where | Effect |
 |---|---|---|
-| **Only Pro can be bought online.** `POST /billing/checkout` takes `interval` and always uses `STRIPE_PRICE_ID_PRO` / `_PRO_YEAR`. The Stripe webhook only writes `plan: 'pro'`. | `ifc-cloud-api` `src/routes/billing.ts`, `src/webhooks/stripe.ts` | Project/Team, Reception and credit packs are **not** sold online. The SPA says so honestly (“This plan is not sold online yet. Contact us…”) instead of faking a payment. To sell Team: add its Price ids, map price → `PlanType` on the **organization** row with `seats` (PAID_BACKEND.md step 1). |
-| **The paid branch conflicts with backend `main`.** `feat/real-data-local` vs `origin/main`: conflicts in `prisma/schema.prisma` and `src/index.ts` (checked 2026-12-10 with `git merge-tree`). | `ifc-cloud-api` | Someone has to resolve these by hand before step 1. `main` since gained the Neon move (`chore/neon`) and `feat/project-history`. |
+| **The backend is in three stacked PRs**, not in `main`: `ifc-cloud-api` #10 (paid backend, flags off), #11 (sell Project, to a company), #12 (client mail, go-live check). | `ifc-cloud-api` | Merge them in that order. **Run the migrations first**: Cloudflare deploys `main` on each merge, without migrations. |
+| **Pro and Project are two subscriptions.** Someone on Pro who buys Project pays both until they cancel Pro. | `ifc-cloud-api` `src/routes/billing.ts` | Tell them, or cancel Pro by hand. |
 | **Founder discount (−30 %, first year only)** is not in the checkout code. | Stripe | Use a Stripe coupon / promotion code limited to 12 months. Checkout Sessions are created with `allow_promotion_codes: true`, so a code works without code changes. |
 | **Slack/Teams (W4)** go through webhooks; Google Chat gets plain signed JSON, not a formatted card. | `lib/webhook-format.ts` | W4 is marked *preview* in `features.ts`. |
 | **Workspace visibility** is a separate decision: `VITE_FEATURE_PRICING`. | `src/lib/pricing/pricing-preview.ts` | Turning it on also shows the design-preview controls (persona, plan, checkout-outcome pickers) in the workspace. Hide those before making the workspace public. |
@@ -30,7 +32,7 @@ Read these first. Each one blocks or limits what you can sell.
    - accounts: `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET` (svix);
    - storage + runner (only if you sell Reception / quality gate / cloud jobs): `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `RUNNER_TOKEN` (≥ 32 chars).
 4. **Vars** (`wrangler.toml [vars]` or the dashboard):
-   - `STRIPE_PRICE_ID_PRO`, `STRIPE_PRICE_ID_PRO_YEAR` (Price ids are not secrets);
+   - `STRIPE_PRICE_ID_PRO`, `STRIPE_PRICE_ID_PRO_YEAR`, `STRIPE_PRICE_ID_PROJECT`, `STRIPE_PRICE_ID_PROJECT_YEAR` (Price ids are not secrets);
    - `R2_ENDPOINT`, `R2_BUCKET`;
    - `ALLOWED_ORIGINS` must include `https://www.ifcvieweronline.eu`;
    - `SUPER_ADMIN_USER_IDS`: the toml has the **dev-instance** user id — replace it with your production Clerk user id.
@@ -58,7 +60,7 @@ Read these first. Each one blocks or limits what you can sell.
 
 The code is written for **Stripe** (Checkout Session, Customer Portal, webhook). `docs-planning/08` weighs a merchant of record (Lemon Squeezy / Paddle) to avoid handling EU VAT OSS yourself; switching means a new `CheckoutProvider` in `src/lib/pricing/` and a new backend route + webhook — not done. Decide before January.
 
-1. Stripe dashboard → Products: **Pro** monthly and yearly, prices from `src/lib/pricing/catalog.ts` (VAT-inclusive for consumers, docs-planning/09 §2). Copy the two Price ids into step 1.4.
+1. Stripe dashboard → Products: **Pro** and **Project** (per unit: one unit is one active project), monthly and yearly, prices from `src/lib/pricing/catalog.ts` (VAT-inclusive for consumers, docs-planning/09 §2). Copy the two Price ids into step 1.4.
 2. Coupon for the founder offer: −30 %, duration *repeating, 12 months*; a promotion code for it.
 3. Tax: turn on Stripe Tax (or register for OSS) — the SPA shows VAT by country and the B2B reverse charge (`src/lib/pricing/checkout.ts`), Stripe must charge the same.
 4. Customer Portal: enable it (cancel, change card, invoices).
@@ -70,7 +72,7 @@ The code is written for **Stripe** (Checkout Session, Customer Portal, webhook).
 From PAID_BACKEND.md step 1b:
 
 1. Enable **Organizations**.
-2. Create roles `org:owner`, `org:admin`, `org:editor`, `org:reviewer`, `org:viewer`, `org:guest`.
+2. Create roles `org:owner`, `org:admin`, `org:editor`, `org:reviewer`, `org:viewer`, `org:guest`. The role given to whoever creates a company must be `org:owner`.
 3. Webhook `https://<api>/webhooks/clerk` subscribed to `user.created`, `user.deleted`, `organization.*`, `organizationMembership.*`; secret into `CLERK_WEBHOOK_SECRET`.
 4. Add `https://<api>` to the allowed origins if Clerk asks for it.
 
@@ -83,6 +85,7 @@ In `C:/repo/ifc-cf-pages/.env.production.local` (see docs-planning/31 for the bu
 | `VITE_API_URL` | the API URL | already used by certificates; needed by every paid call |
 | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_…` | already there |
 | **`VITE_BILLING_ENABLED`** | `true` | **the switch.** Account modal + dashboard: “Go Pro” opens Stripe Checkout instead of the email capture. Workspace checkout: real Stripe redirect instead of the preview stub. |
+| `VITE_FEATURE_CLIENT_MAIL` | `true` | takes "Soon" off Client updates. Set it after `FEATURE_MAIL_SEND` is on in the API and `/unsubscribe/` is deployed |
 | `VITE_FEATURE_PRICING` | `true` | only when you want plans and the workspace public (see gap table) |
 
 Paid workspace screens read the API only with a signed-in session and `VITE_API_URL`; otherwise they show sample data. If the server answers a flag is off they say “This feature is switched off on the server for now” instead of an error.

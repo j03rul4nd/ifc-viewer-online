@@ -8,10 +8,10 @@ import { fmtEur } from '../../lib/pricing/checkout'
 import { Panel } from './ui'
 import { useTx } from './i18n'
 
-type Key = 'free' | 'pro' | 'team' | 'reception' | 'enterprise'
+type Key = 'free' | 'pro' | 'reception' | 'enterprise'
 const def = (k: Key) => PLAN_DEFS.find((p) => p.key === k)!
 
-export default function PlanComparison({ current, onPick, onContact }: { current?: Key; onPick?: (k: 'pro' | 'team') => void; onContact?: () => void }) {
+export default function PlanComparison({ current, onPick, onContact }: { current?: Key; /** 'team' is the workspace's internal id for Project. */ onPick?: (k: 'pro' | 'team') => void; onContact?: () => void }) {
   const tx = useTx()
   const yearlyMonth = (k: Key) => Math.round((def(k).yearlyEur ?? 0) / 12)
   const cols: { key: Key; name: string; price: string; note: string; gain: string; items: string[] }[] = [
@@ -52,8 +52,8 @@ export default function PlanComparison({ current, onPick, onContact }: { current
                   </ul>
                   <div className="mt-auto pt-4">
                     {here || c.key === 'free' ? null
-                      : (c.key === 'pro' || c.key === 'team') && onPick
-                        ? <button onClick={() => onPick(c.key as 'pro' | 'team')} className="w-full h-[36px] sm:h-[32px] rounded-[8px] border border-[var(--border)] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">{tx('Choose {{plan}}', { plan: c.name })}</button>
+                      : (c.key === 'pro' || c.key === 'reception') && onPick
+                        ? <button onClick={() => onPick(c.key === 'pro' ? 'pro' : 'team')} className="w-full h-[36px] sm:h-[32px] rounded-[8px] border border-[var(--border)] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">{tx('Choose {{plan}}', { plan: c.name })}</button>
                         : onContact && <button onClick={onContact} className="w-full h-[36px] sm:h-[32px] rounded-[8px] border border-[var(--border)] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">{tx('Talk to us')}</button>}
                   </div>
                 </Panel>

@@ -161,7 +161,9 @@ describe.skipIf(!ON)('simulated pilot (local backend)', { timeout: 900_000 }, ()
         const i = await timed(`Crear issue para ${d.file_name}`, () => paidApi.createIssue({ title: `Entrega rechazada: ${d.file_name}`, description: reason, priority: 'high', assignee_id: 'user_pilotcoord' }))
         as('coord')
         if (i.ok) issues.push(i.value.issue.number)
-        const m = await timed(`Correo al proveedor (${d.supplier})`, () => paidApi.queueMail({ to: `${(SUPPLIERS.find((s) => d.supplier.startsWith(s.name))?.disc ?? 'xx').toLowerCase()}-${run.toLowerCase()}@example.com`, subject: `Entrega rechazada: ${d.file_name}`, body: reason, kind: 'delivery_rejected', ref_type: 'delivery', ref_id: d.id }, `pilot-${d.id}`))
+        const supplierMail = `${(SUPPLIERS.find((s) => d.supplier.startsWith(s.name))?.disc ?? 'xx').toLowerCase()}-${run.toLowerCase()}@example.com`
+        await paidApi.saveContact({ email: supplierMail, consent_source: 'Contrato de obra' })
+        const m = await timed(`Correo al proveedor (${d.supplier})`, () => paidApi.queueMail({ to: supplierMail, subject: `Entrega rechazada: ${d.file_name}`, body: reason, kind: 'delivery_rejected', ref_type: 'delivery', ref_id: d.id }, `pilot-${d.id}`))
         if (!m.ok) frictions.push(`Correo para ${d.file_name} rechazado: ${m.error.code}`)
       }
     }

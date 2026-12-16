@@ -28,13 +28,13 @@ export const GAIN_ASSUMPTIONS = {
 
 export const GAIN_DEFAULTS: GainInput = { deliveriesPerMonth: 12, reviewHours: 2.5, hourlyEur: 45 }
 
-export type GainPlan = 'pro' | 'team' | 'reception'
+/** Workspace plan ids: 'team' is the internal id of Project (registry.ts). */
+export type GainPlan = 'pro' | 'team'
 
-/** Our monthly list price on yearly billing, at the plan's minimum (Team: 3 editors). */
+/** Our monthly list price on yearly billing; Project for one active project. */
 export function planMonthlyEur(plan: GainPlan): number {
-  const p = PLAN_DEFS.find((d) => d.key === plan)!
+  const p = PLAN_DEFS.find((d) => d.key === (plan === 'team' ? 'reception' : plan))!
   const units = p.minUnits ?? 1
-  if (plan === 'reception') return (p.fromEur ?? 0) * units
   return Math.round(((p.yearlyEur ?? 0) / 12) * units)
 }
 

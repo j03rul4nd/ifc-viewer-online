@@ -47,7 +47,7 @@ export default function SavedRulesetPicker({ kind, serializeCurrent, onLoad }: S
   const [list, setList] = useState<ListState>({ phase: 'idle' })
   const [busy, setBusy] = useState<string | null>(null)
 
-  const canWrite = (entitlement.plan === 'pro' || entitlement.plan === 'org') &&
+  const canWrite = entitlement.plan !== 'free' &&
     (entitlement.status === 'active' || entitlement.status === 'past_due')
 
   const refresh = useCallback(async () => {
