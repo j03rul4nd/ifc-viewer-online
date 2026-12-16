@@ -41,7 +41,7 @@ import { featureDemoCopy, featureDemoLinks } from '../../src/lib/blog-feature-de
 import { bimoCopy } from '../../src/components/mascot/bimo-copy'
 import { serpWidth } from '../../src/lib/serp-width'
 import { HERO_SIZES, heroSources } from '../../src/lib/blog-hero'
-import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { localizedMediaSrc, localizedSrc } from '../../src/lib/blog-image-lang'
 import { withRights, type DigitalSourceType, type ImageRights } from './image-metadata'
 import { explainerCss, explainerFigure } from '../iso/figure'
 import { standaloneTokens } from '../iso/palette'
@@ -415,7 +415,7 @@ function postImages(post: BlogPost): SearchImage[] {
       // only capture of the full scene is one of these.
       add({ url: mediaUrl(block.poster), caption: block.posterAlt, credit: OWN_CREDIT })
     } else if (block.type === 'video') {
-      add({ url: mediaUrl(block.poster), caption: block.caption ?? block.title, credit: OWN_CREDIT })
+      add({ url: mediaUrl(localizedMediaSrc(block.poster, block.localized, post.lang ?? 'en')), caption: block.caption ?? block.title, credit: OWN_CREDIT })
     }
   }
   return images
@@ -576,9 +576,10 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'video': {
       const width = block.width ?? 1280
       const height = block.height ?? 720
-      const img = `<img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.title)}" width="${width}" height="${height}" loading="lazy" decoding="async" />`
+      const vlang = langOf(prefix)
+      const img = `<img src="${esc(mediaUrl(localizedMediaSrc(block.poster, block.localized, vlang)))}" alt="${esc(block.title)}" width="${width}" height="${height}" loading="lazy" decoding="async" />`
       // No src yet: the video is still being recorded, so the poster links nowhere.
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure>${block.src ? `<a href="${esc(mediaUrl(block.src))}">${img}</a>` : img}${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure></section>`
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure>${block.src ? `<a href="${esc(mediaUrl(localizedMediaSrc(block.src, block.localized, vlang)))}">${img}</a>` : img}${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure></section>`
     }
     case 'ifc-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><p>${esc(block.schema)} · ${esc(block.size)}</p><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
