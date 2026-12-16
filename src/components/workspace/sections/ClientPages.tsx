@@ -1,25 +1,32 @@
 // ─── Client pages: the builder ────────────────────────────────────────────────
 // Branded pages a studio's clients land on (features P3 client link / T4
 // client portal): several pages, each with a logo, brand colours checked for
-// contrast, a background pattern, a welcome text, the blocks to show and a
-// slug. Stored in this browser only (lib/client-pages/config) until the paid
+// contrast, a layout made for a moment of the job, text written on the page
+// itself, the blocks to show and a slug. Stored in this browser only (lib/client-pages/config) until the paid
 // backend is live; nothing is uploaded. /workspace/pages/view/<slug> renders a
 // saved page on its own, full screen, as the client would see it.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ExternalLink, Monitor, Plus, Smartphone, Trash2, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Monitor, Plus, Smartphone, Trash2, Upload, X } from 'lucide-react'
 import type { SectionProps } from '../registry'
-import { Banner, Danger, Empty, Field, Head, Panel, Primary, Quiet, SectionLabel, Toggle, inputClass } from '../ui'
+import { Banner, Danger, Empty, Field, Head, Primary, Quiet, Toggle, inputClass, notifyNav } from '../ui'
 import { useTx, type Tx } from '../i18n'
 import ClientPageView from './ClientPageView'
+import { useScenes } from '../studio/useScenes'
+import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
+import { loadCompanyBrand } from '../../../lib/brand/company-brand'
+import { localDay } from '../../../lib/workspace/work/model'
 import {
-  BLOCK_IDS, MAX_PAGES, MAX_WELCOME, PAGES_EVENT, PATTERN_IDS, checkContrast, findBySlug, loadPages, logoProblem, moveBlock,
-  newPage, normalizeHex, patternUrl, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
-  type BlockId, type ClientPage, type ContrastCheck, type PatternId,
+  BLOCK_IDS, MAX_PAGES, PAGES_EVENT, PATTERN_IDS, TEMPLATE_BLOCKS, TEMPLATE_IDS, checkContrast, findBySlug, isLogoDataUrl, loadPages, logoProblem, moveBlock,
+  newPage, normalizeHex, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
+  type BlockId, type ClientPage, type ContrastCheck, type PatternId, type TemplateId,
 } from '../../../lib/client-pages/config'
 
+/** A preview is a picture of a page: its links and buttons are out of reach, for the keyboard too. */
+const STILL = { inert: '', 'aria-hidden': true } as Record<string, unknown>
+
 const blockLabel = (tx: Tx, b: BlockId) => ({
-  models: tx('Models'), certificates: tx('Certificates'), delivery: tx('Delivery status'), documents: tx('Documents'), contact: tx('Contact'),
+  scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Contact'),
 })[b]
 
 const patternLabel = (tx: Tx, p: PatternId) => ({
@@ -41,7 +48,7 @@ function usePages() {
 }
 
 /** The saved page on its own, full screen, as the client lands on it. */
-function PublicPreview({ slug, data }: { slug: string; data: SectionProps['data'] }) {
+function PublicPreview({ slug, data, scenes, onOpenScene }: { slug: string; data: SectionProps['data']; scenes: FileScene[]; onOpenScene: (id: string) => void }) {
   const tx = useTx()
   const pages = usePages()
   const page = findBySlug(pages, slug)
@@ -58,7 +65,7 @@ function PublicPreview({ slug, data }: { slug: string; data: SectionProps['data'
         <span className="flex-1 truncate">{tx('Preview of {{path}} — kept in this browser until client pages go live', { path: previewPath(slug) })}</span>
         <button type="button" onClick={back} className="text-[var(--accent)] hover:underline">{tx('Back to the builder')}</button>
       </div>
-      {page ? <ClientPageView page={page} data={data} narrow={narrow} />
+      {page ? <div className="min-h-[calc(100dvh-36px)] grid"><ClientPageView page={page} data={data} scenes={scenes} owner={data.account.org} narrow={narrow} onOpenScene={onOpenScene} /></div>
         : <div className="p-8 max-w-[560px] mx-auto"><Empty title={tx('No page at this address')} body={tx('Check the slug, or create the page in the builder first.')} action={<Primary onClick={back}>{tx('Back to the builder')}</Primary>} /></div>}
     </div>
   )
@@ -79,7 +86,89 @@ function ColourField({ label, value, onChange }: { label: string; value: string;
   )
 }
 
-function Editor({ page, pages, data, onChange, onDelete }: { page: ClientPage; pages: ClientPage[]; data: SectionProps['data']; onChange: (p: ClientPage) => void; onDelete: () => void }) {
+/** A page drawn at its real width and scaled to the room there is, so nothing is cut off. */
+function Fitted({ width, height, children, testId, label }: { width: number; height?: number; children: React.ReactNode; testId?: string; label?: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(0.3)
+  useEffect(() => {
+    const el = box.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [width])
+  return (
+    <div ref={box} className={`relative w-full ${height ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden h-full'}`} style={height ? { height: height * scale } : undefined} data-testid={testId} aria-label={label}>
+      <div style={{ width, zoom: scale, minHeight: height ?? `${100 / scale}%` }} className="grid">{children}</div>
+    </div>
+  )
+}
+
+/** The page a template starts as, with this company's brand and its real projects. */
+function fromTemplate(tx: Tx, t: TemplateId, pages: ClientPage[], projectId: string, projectName: string | undefined): ClientPage {
+  const brand = loadCompanyBrand()
+  const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return localDay(d) }
+  return {
+    ...newPage(projectName ?? templateText(tx, t).name, pages), template: t, projectId, blocks: [...TEMPLATE_BLOCKS[t]], pattern: t === 'dossier' ? 'grid' : 'none',
+    ...(brand?.accent ? { primary: brand.accent } : {}), ...(brand?.logo && isLogoDataUrl(brand.logo) ? { logo: brand.logo } : {}),
+    ...(t === 'progress' ? {
+      milestones: [{ name: tx('Design agreed'), date: day(-40), done: true }, { name: tx('Models coordinated'), date: day(-12), done: true }, { name: tx('Client review'), date: day(5), done: false }, { name: tx('Final delivery'), date: day(30), done: false }],
+      asks: [{ text: tx('Approve the plans of the ground floor'), due: day(5) }],
+    } : {}),
+  }
+}
+
+const templateText = (tx: Tx, t: TemplateId): { name: string; when: string } => ({
+  handover: { name: tx('Delivery'), when: tx('When a version is ready and they have to receive it.') },
+  progress: { name: tx('Progress'), when: tx('During the job: dates, and what you need from them.') },
+  presentation: { name: tx('Presentation'), when: tx('To show a design. The model comes first.') },
+  dossier: { name: tx('Technical record'), when: tx('For technical clients: a sheet with its title block.') },
+  simple: { name: tx('Just the links'), when: tx('Small jobs, and clients who open it on site.') },
+})[t]
+
+function Gallery({ pages, data, scenes, onPick, onClose }: { pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onPick: (p: ClientPage) => void; onClose?: () => void }) {
+  const tx = useTx()
+  const [projectId, setProjectId] = useState(data.projects[0]?.id ?? '')
+  const drafts = useMemo(() => TEMPLATE_IDS.map((t) => fromTemplate(tx, t, pages, projectId, data.projects.find((p) => p.id === projectId)?.name)), [tx, pages, projectId, data.projects])
+  return (
+    <div data-testid="cp-gallery">
+      <div className="mb-5 flex flex-wrap items-end gap-3">
+        <Field label={tx('Project shown')} className="w-full sm:w-[280px]">
+          <select className={inputClass} value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+            {data.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            <option value="">{tx('All projects')}</option>
+          </select>
+        </Field>
+        <p className="flex-1 min-w-[220px] pb-1.5 text-[13px] text-[var(--text-dim)]">{tx('These are your own data and your brand. Pick one; everything can be changed afterwards.')}</p>
+        {onClose && <Quiet onClick={onClose}>{tx('Cancel')}</Quiet>}
+      </div>
+      <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-6">
+        {drafts.map((p, i) => (
+          <li key={p.template} className={`group relative min-w-0 ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
+            <div {...STILL} className="overflow-hidden rounded-[8px] ring-1 ring-[var(--border)] group-hover:ring-2 group-hover:ring-[var(--accent)] pointer-events-none"><Fitted width={1200} height={i < 2 ? 760 : 900}><ClientPageView page={p} data={data} scenes={scenes} owner={data.account.org} /></Fitted></div>
+            <button type="button" onClick={() => onPick(p)} className="block w-full text-left after:absolute after:inset-0 after:rounded-[10px] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-[var(--accent)]">
+              <span className="mt-2.5 block text-[14.5px] font-medium">{templateText(tx, p.template).name}</span>
+              <span className="block text-[13px] text-[var(--text-dim)]">{templateText(tx, p.template).when}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Group({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details open={open} className="group border-b border-[var(--border)]">
+      <summary className="list-none cursor-pointer flex items-center h-[46px] text-[14px] font-medium rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><span className="flex-1">{title}</span><ChevronDown aria-hidden size={16} className="text-[var(--text-dim)] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" /></summary>
+      <div className="pb-5 space-y-3">{children}</div>
+    </details>
+  )
+}
+
+const iconBtn = 'shrink-0 w-[38px] h-[38px] sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
+
+function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: { page: ClientPage; pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onChange: (p: ClientPage) => void; onDelete: () => void; onOpenScene: (id: string) => void }) {
   const tx = useTx()
   const [logoError, setLogoError] = useState('')
   const [slugDraft, setSlugDraft] = useState(page.slug)
@@ -105,184 +194,159 @@ function Editor({ page, pages, data, onChange, onDelete }: { page: ClientPage; p
     r.onload = () => { if (typeof r.result === 'string') set('logo', r.result) }
     r.readAsDataURL(f)
   }
+  /** Changing the layout keeps the words and brings the blocks that layout is made for. */
+  const setTemplate = (t: TemplateId) => {
+    const fresh = fromTemplate(tx, t, pages, page.projectId, undefined)
+    onChange({ ...page, template: t, blocks: [...TEMPLATE_BLOCKS[t]], milestones: page.milestones.length ? page.milestones : fresh.milestones, asks: page.asks.length ? page.asks : fresh.asks })
+  }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-      <div className="space-y-6 min-w-0">
-        <section>
-          <SectionLabel>{tx('Page')}</SectionLabel>
-          <Panel className="p-4 space-y-3">
-            <Field label={tx('Name (only you see it)')}><input className={inputClass} value={page.name} maxLength={80} onChange={(e) => set('name', e.target.value)} /></Field>
-            <Field label={tx('Address')} hint={slugText ? <span className="text-[var(--danger)]">{slugText}</span> : previewPath(page.slug)}>
-              <input className={`${inputClass} font-mono`} value={slugDraft} maxLength={48} spellCheck={false} aria-invalid={!!slugIssue}
-                onChange={(e) => { const v = e.target.value.toLowerCase(); setSlugDraft(v); if (!slugProblem(v, pages, page.id)) set('slug', v) }}
-                onBlur={() => { const v = slugify(slugDraft); if (!slugProblem(v, pages, page.id)) { setSlugDraft(v); set('slug', v) } else setSlugDraft(page.slug) }} />
-            </Field>
-            <Field label={tx('Project shown')}>
-              <select className={inputClass} value={page.projectId} onChange={(e) => set('projectId', e.target.value)}>
-                <option value="">{tx('All projects')}</option>
-                {data.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-            </Field>
-          </Panel>
-        </section>
-
-        <section>
-          <SectionLabel>{tx('Brand')}</SectionLabel>
-          <Panel className="p-4 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-28 grid place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] overflow-hidden">
-                {page.logo ? <img src={page.logo} alt="" className="max-h-10 max-w-[104px] object-contain" /> : <span className="text-[11px] text-[var(--text-faint)]">{tx('No logo')}</span>}
-              </div>
-              <input ref={file} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" className="hidden" onChange={(e) => { onLogo(e.target.files?.[0]); e.target.value = '' }} data-testid="cp-logo-input" />
-              <Quiet onClick={() => file.current?.click()}><Upload size={14} className="mr-1.5" aria-hidden />{tx('Upload logo')}</Quiet>
-              {page.logo && <Quiet onClick={() => set('logo', '')}>{tx('Remove')}</Quiet>}
-            </div>
-            {logoError && <p className="text-[12px] text-[var(--danger)]" role="alert">{logoError}</p>}
-            <div className="grid grid-cols-2 gap-3">
-              <ColourField label={tx('Primary colour')} value={page.primary} onChange={(v) => set('primary', v)} />
-              <ColourField label={tx('Accent colour')} value={page.accent} onChange={(v) => set('accent', v)} />
-            </div>
-            <div className="flex items-center justify-between gap-3 text-[13px]">
-              <span>{tx('Dark page')}</span>
-              <Toggle checked={page.surface === 'dark'} onChange={(v) => set('surface', v ? 'dark' : 'light')} label={tx('Dark page')} />
-            </div>
-            {failing.length > 0 ? (
-              <Banner tone={failing.some((c) => c.level === 'fail') ? 'warn' : 'info'} title={failing.some((c) => c.level === 'fail') ? tx('Some text would be hard to read') : tx('Readable only at large sizes')}>
-                <ul className="mt-1 space-y-0.5" data-testid="cp-contrast">
-                  {failing.map((c) => <li key={c.pair}>{tx('{{pair}}: contrast {{ratio}}:1 (needs 4.5:1)', { pair: pairLabel(tx, c), ratio: c.ratio })}</li>)}
-                </ul>
-                <p className="mt-1">{tx('Links and headings fall back to the page text colour where the brand colour is not readable.')}</p>
-              </Banner>
-            ) : <p className="text-[12px] text-[var(--text-dim)]" data-testid="cp-contrast-ok">{tx('All brand colours are readable on this page.')}</p>}
-          </Panel>
-        </section>
-
-        <section>
-          <SectionLabel>{tx('Background pattern')}</SectionLabel>
-          <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={tx('Background pattern')}>
-            {PATTERN_IDS.map((p) => (
-              <button key={p} type="button" role="radio" aria-checked={page.pattern === p} onClick={() => set('pattern', p)}
-                className={`rounded-[8px] border p-1 text-[11px] text-[var(--text-dim)] ${page.pattern === p ? 'border-[var(--accent)] outline outline-1 outline-[var(--accent)]' : 'border-[var(--border)] hover:border-[var(--border-control)]'}`}>
-                <span className="block h-10 rounded-[6px] border border-[var(--border)]" style={{ backgroundColor: 'var(--surface-2)', backgroundImage: patternUrl(p, page.primary) }} />
-                <span className="block mt-1 truncate">{patternLabel(tx, p)}</span>
+    <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="min-w-0 max-lg:order-2 border-t border-[var(--border)]">
+        <Group title={tx('Layout')} open>
+          <div role="radiogroup" aria-label={tx('Layout')} className="grid grid-cols-2 gap-2">
+            {TEMPLATE_IDS.map((t) => (
+              <div key={t} className="relative min-w-0">
+                <div {...STILL} className={`overflow-hidden rounded-[6px] pointer-events-none ring-1 ${page.template === t ? '!ring-2 ring-[var(--accent)]' : 'ring-[var(--border)]'}`}><Fitted width={1200} height={760}><ClientPageView page={{ ...page, template: t, blocks: TEMPLATE_BLOCKS[t] }} data={data} scenes={scenes} owner={data.account.org} /></Fitted></div>
+                <button type="button" role="radio" aria-checked={page.template === t} onClick={() => setTemplate(t)} className="block w-full text-left after:absolute after:inset-0 after:rounded-[7px] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-[var(--accent)]">
+                <span className={`block mt-1 text-[12.5px] ${page.template === t ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{templateText(tx, t).name}</span>
               </button>
+              </div>
             ))}
           </div>
-        </section>
-
-        <section>
-          <SectionLabel>{tx('Welcome')}</SectionLabel>
-          <Panel className="p-4 space-y-3">
-            <Field label={tx('Heading')}><input className={inputClass} value={page.welcomeTitle} maxLength={120} placeholder={tx('Welcome to your project')} onChange={(e) => set('welcomeTitle', e.target.value)} /></Field>
-            <Field label={tx('Welcome text')} hint={`${page.welcome.length}/${MAX_WELCOME}`}>
-              <textarea className={`${inputClass} h-auto min-h-[88px] py-2`} value={page.welcome} maxLength={MAX_WELCOME} onChange={(e) => set('welcome', e.target.value)} />
-            </Field>
-          </Panel>
-        </section>
-
-        <section>
-          <SectionLabel>{tx('Blocks')}</SectionLabel>
-          <Panel className="divide-y divide-[var(--border)]">
+        </Group>
+        <Group title={tx('What it shows')} open>
+          <ul className="-my-1">
             {[...page.blocks, ...BLOCK_IDS.filter((b) => !page.blocks.includes(b))].map((b) => {
               const on = page.blocks.includes(b), i = page.blocks.indexOf(b)
               return (
-                <div key={b} className="flex items-center gap-2 px-4 py-2.5 text-[13px]">
-                  <Toggle checked={on} onChange={() => set('blocks', toggleBlock(page.blocks, b))} label={blockLabel(tx, b)} />
-                  <span className={`flex-1 ${on ? '' : 'text-[var(--text-faint)]'}`}>{blockLabel(tx, b)}</span>
-                  {on && <>
-                    <button type="button" aria-label={tx('Move up')} disabled={i === 0} onClick={() => set('blocks', moveBlock(page.blocks, b, -1))} className="p-1 rounded text-[var(--text-dim)] hover:text-[var(--text)] disabled:opacity-30"><ArrowUp size={14} /></button>
-                    <button type="button" aria-label={tx('Move down')} disabled={i === page.blocks.length - 1} onClick={() => set('blocks', moveBlock(page.blocks, b, 1))} className="p-1 rounded text-[var(--text-dim)] hover:text-[var(--text)] disabled:opacity-30"><ArrowDown size={14} /></button>
-                  </>}
-                </div>
+                <li key={b} className="py-1 text-[13.5px]">
+                  <div className="flex items-center gap-2 min-h-[32px]">
+                    <Toggle checked={on} onChange={() => set('blocks', toggleBlock(page.blocks, b))} label={blockLabel(tx, b)} />
+                    <span className={`flex-1 min-w-0 pl-1 ${on ? '' : 'text-[var(--text-dim)]'}`}>{blockLabel(tx, b)}</span>
+                    {on && <><button type="button" aria-label={tx('Move up')} disabled={i === 0} onClick={() => set('blocks', moveBlock(page.blocks, b, -1))} className={iconBtn}><ArrowUp size={14} aria-hidden /></button>
+                      <button type="button" aria-label={tx('Move down')} disabled={i === page.blocks.length - 1} onClick={() => set('blocks', moveBlock(page.blocks, b, 1))} className={iconBtn}><ArrowDown size={14} aria-hidden /></button></>}
+                  </div>
+                  {on && b === 'scene' && <select aria-label={tx('Scene shown')} className={`${inputClass} mt-1 mb-2`} value={page.sceneId} onChange={(e) => set('sceneId', e.target.value)}><option value="">{tx('Latest of the project')}</option>{scenes.filter((s) => s.views?.length).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}
+                  {on && b === 'milestones' && (
+                    <div className="mt-1 mb-2 space-y-1.5">
+                      {page.milestones.map((m, k) => { const put = (p: Partial<typeof m>) => set('milestones', page.milestones.map((x, j) => (j === k ? { ...x, ...p } : x))); return (
+                        <div key={k} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
+                          <input type="checkbox" checked={m.done} onChange={(e) => put({ done: e.target.checked })} aria-label={tx('{{name}} is done', { name: m.name })} className="w-4 h-4 accent-[var(--accent)]" />
+                          <input defaultValue={m.name} onBlur={(e) => { if (e.target.value.trim()) put({ name: e.target.value.trim() }) }} aria-label={tx('Name')} maxLength={80} className={inputClass} />
+                          <button type="button" aria-label={tx('Remove')} onClick={() => set('milestones', page.milestones.filter((_, j) => j !== k))} className={iconBtn}><X size={14} aria-hidden /></button>
+                          <input type="date" value={m.date} onChange={(e) => put({ date: e.target.value })} aria-label={tx('Date')} className={`${inputClass} col-start-2`} />
+                        </div>) })}
+                      <Quiet disabled={page.milestones.length >= 8} onClick={() => set('milestones', [...page.milestones, { name: tx('New date'), date: '', done: false }])}>{tx('Add a date')}</Quiet>
+                    </div>
+                  )}
+                  {on && b === 'asks' && (
+                    <div className="mt-1 mb-2 space-y-1.5">
+                      {page.asks.map((a, k) => { const put = (p: Partial<typeof a>) => set('asks', page.asks.map((x, j) => (j === k ? { ...x, ...p } : x))); return (
+                        <div key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
+                          <input defaultValue={a.text} onBlur={(e) => { if (e.target.value.trim()) put({ text: e.target.value.trim() }) }} aria-label={tx('What we need from you')} maxLength={160} className={inputClass} />
+                          <button type="button" aria-label={tx('Remove')} onClick={() => set('asks', page.asks.filter((_, j) => j !== k))} className={iconBtn}><X size={14} aria-hidden /></button>
+                          <input type="date" value={a.due} onChange={(e) => put({ due: e.target.value })} aria-label={tx('Due date')} className={inputClass} />
+                        </div>) })}
+                      <Quiet disabled={page.asks.length >= 8} onClick={() => set('asks', [...page.asks, { text: tx('Something to decide'), due: '' }])}>{tx('Add a request')}</Quiet>
+                    </div>
+                  )}
+                  {on && b === 'contact' && <div className="mt-1 mb-2 space-y-1.5"><input className={inputClass} value={page.contactName} maxLength={80} aria-label={tx('Contact name')} placeholder={tx('Contact name')} onChange={(e) => set('contactName', e.target.value)} /><EmailField value={page.contactEmail} onChange={(v) => set('contactEmail', v)} /></div>}
+                </li>
               )
             })}
-          </Panel>
-          {page.blocks.includes('contact') && (
-            <Panel className="p-4 mt-3 grid sm:grid-cols-2 gap-3">
-              <Field label={tx('Contact name')}><input className={inputClass} value={page.contactName} maxLength={80} onChange={(e) => set('contactName', e.target.value)} /></Field>
-              <Field label={tx('Contact email')}><input type="email" className={inputClass} value={page.contactEmail} maxLength={120} onChange={(e) => set('contactEmail', e.target.value.trim())} /></Field>
-            </Panel>
-          )}
-        </section>
-
-        <Danger onClick={onDelete}><Trash2 size={14} className="mr-1.5" aria-hidden />{tx('Delete page')}</Danger>
+          </ul>
+        </Group>
+        <Group title={tx('Brand')}>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0 h-12 px-2 grid place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]">{page.logo ? <img src={page.logo} alt="" className="max-h-9 max-w-full object-contain" /> : <span className="max-w-full truncate text-[12.5px] text-[var(--text-dim)]">{data.account.org}</span>}</div>
+            <input ref={file} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" className="hidden" onChange={(e) => { onLogo(e.target.files?.[0]); e.target.value = '' }} data-testid="cp-logo-input" />
+            {page.logo ? <Quiet onClick={() => set('logo', '')}>{tx('Remove')}</Quiet> : <Quiet onClick={() => file.current?.click()}><Upload size={14} aria-hidden />{tx('Logo')}</Quiet>}
+          </div>
+          {logoError && <p className="text-[12px] text-[var(--danger)]" role="alert">{logoError}</p>}
+          <ColourField label={tx('Colour of buttons and links')} value={page.primary} onChange={(v) => set('primary', v)} />
+          <ColourField label={tx('Colour that marks the important')} value={page.accent} onChange={(v) => set('accent', v)} />
+          <div className="flex items-center justify-between gap-3 text-[13.5px]"><span>{tx('Dark page')}</span><Toggle checked={page.surface === 'dark'} onChange={(v) => set('surface', v ? 'dark' : 'light')} label={tx('Dark page')} /></div>
+          <Field label={tx('Background pattern')}><select className={inputClass} value={page.pattern} onChange={(e) => set('pattern', e.target.value as PatternId)}>{PATTERN_IDS.map((p) => <option key={p} value={p}>{patternLabel(tx, p)}</option>)}</select></Field>
+          {failing.length > 0 && <div className="text-[12.5px] text-[var(--text-dim)]" role="status"><p className="font-medium text-[var(--text)]">{failing.some((c) => c.level === 'fail') ? tx('Some text would be hard to read') : tx('Readable only at large sizes')}</p><ul data-testid="cp-contrast">{failing.map((c) => <li key={c.pair}>{tx('{{pair}}: contrast {{ratio}}:1 (needs 4.5:1)', { pair: pairLabel(tx, c), ratio: c.ratio })}</li>)}</ul><p>{tx('Links and headings fall back to the page text colour where the brand colour is not readable.')}</p></div>}
+        </Group>
+        <Group title={tx('Name and address')}>
+          <Field label={tx('Name (only you see it)')}><input className={inputClass} value={page.name} maxLength={80} onChange={(e) => set('name', e.target.value)} /></Field>
+          <Field label={tx('Address')} hint={slugText ? <span className="text-[var(--danger)]">{slugText}</span> : <span className="[overflow-wrap:anywhere]">{previewPath(page.slug)}</span>}>
+            <input className={`${inputClass} font-mono`} value={slugDraft} maxLength={48} spellCheck={false} aria-invalid={!!slugIssue}
+              onChange={(e) => { const v = e.target.value.toLowerCase(); setSlugDraft(v); if (!slugProblem(v, pages, page.id)) set('slug', v) }}
+              onBlur={() => { const v = slugify(slugDraft); if (!slugProblem(v, pages, page.id)) { setSlugDraft(v); set('slug', v) } else setSlugDraft(page.slug) }} />
+          </Field>
+          <Field label={tx('Project shown')}><select className={inputClass} value={page.projectId} onChange={(e) => set('projectId', e.target.value)}><option value="">{tx('All projects')}</option>{data.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+          <Danger onClick={onDelete}><Trash2 size={14} className="mr-1.5" aria-hidden />{tx('Delete page')}</Danger>
+        </Group>
       </div>
 
-      <section className="min-w-0">
-        <div className="flex items-center gap-2 mb-2.5">
-          <h2 className="flex-1 text-[13px] font-medium text-[var(--text-dim)]">{tx('Live preview')}</h2>
-          <div role="radiogroup" aria-label={tx('Preview width')} className="inline-flex rounded-[8px] border border-[var(--border)] p-0.5">
+      <section className="min-w-0 max-lg:order-1 lg:sticky lg:top-[60px] lg:self-start" aria-label={tx('Live preview')}>
+        <div className="flex items-center gap-2 mb-2">
+          <p className="flex-1 min-w-0 text-[13px] text-[var(--text-dim)]">{tx('Click the heading or the text to write on the page.')}</p>
+          <div role="radiogroup" aria-label={tx('Preview width')} className="inline-flex shrink-0 rounded-[8px] border border-[var(--border)] overflow-hidden">
             {(['desktop', 'phone'] as const).map((w) => (
-              <button key={w} type="button" role="radio" aria-checked={width === w} onClick={() => setWidth(w)}
-                className={`inline-flex items-center gap-1.5 h-[28px] px-2.5 rounded-[6px] text-[12px] ${width === w ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>
-                {w === 'desktop' ? <Monitor size={13} aria-hidden /> : <Smartphone size={13} aria-hidden />}{w === 'desktop' ? tx('Desktop') : tx('Phone')}
-              </button>
+              <button key={w} type="button" role="radio" aria-checked={width === w} onClick={() => setWidth(w)} aria-label={w === 'desktop' ? tx('Desktop') : tx('Phone')} title={w === 'desktop' ? tx('Desktop') : tx('Phone')}
+                className={`w-[40px] h-[38px] sm:w-[34px] sm:h-[30px] grid place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${width === w ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>{w === 'desktop' ? <Monitor size={15} aria-hidden /> : <Smartphone size={15} aria-hidden />}</button>
             ))}
           </div>
-          <a href={previewPath(page.slug)} onClick={(e) => { e.preventDefault(); history.pushState(null, '', previewPath(page.slug)); dispatchEvent(new PopStateEvent('popstate')) }}
-            className="inline-flex items-center gap-1 text-[12px] text-[var(--accent)] hover:underline"><ExternalLink size={13} aria-hidden />{tx('Open page')}</a>
+          <Quiet onClick={() => { history.pushState(null, '', previewPath(page.slug)); dispatchEvent(new PopStateEvent('popstate')) }}><ExternalLink size={14} aria-hidden />{tx('Open page')}</Quiet>
         </div>
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-2)] p-3 overflow-auto">
-          <div className={`mx-auto overflow-hidden border border-[var(--border)] ${width === 'phone' ? 'w-[375px] max-w-full h-[720px] overflow-y-auto rounded-[24px]' : 'w-full min-w-[640px] max-h-[760px] overflow-y-auto rounded-[8px]'}`} data-testid={`cp-preview-${width}`}>
-            <ClientPageView page={page} data={data} narrow={width === 'phone'} />
-          </div>
+        <div className={`mx-auto overflow-hidden border border-[var(--border)] h-[70dvh] lg:h-[calc(100dvh-200px)] min-h-[420px] ${width === 'phone' ? 'max-w-[375px] rounded-[22px]' : 'rounded-[8px]'}`}>
+          <Fitted width={width === 'phone' ? 375 : 1200} testId={`cp-preview-${width}`}>
+            <ClientPageView page={page} data={data} scenes={scenes} owner={data.account.org} narrow={width === 'phone'} onEdit={(f, v) => set(f, v)} onOpenScene={onOpenScene} />
+          </Fitted>
         </div>
       </section>
     </div>
   )
 }
 
-export default function ClientPages({ data }: SectionProps) {
+/** Keeps what is being typed; only a whole address reaches the page. */
+function EmailField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const tx = useTx()
+  const [draft, setDraft] = useState(value)
+  const ok = !draft || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft)
+  return <input type="email" className={inputClass} value={draft} maxLength={120} aria-label={tx('Contact email')} placeholder={tx('Contact email')} aria-invalid={!ok} onChange={(e) => { const v = e.target.value.trim(); setDraft(v); if (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) onChange(v) }} />
+}
+
+export default function ClientPages({ data, actions }: SectionProps) {
   const tx = useTx()
   const [path, setPath] = useState(() => (typeof location !== 'undefined' ? location.pathname : ''))
   useEffect(() => { const on = () => setPath(location.pathname); addEventListener('popstate', on); return () => removeEventListener('popstate', on) }, [])
   const viewSlug = slugFromPreviewPath(path)
+  const { scenes } = useScenes(data.projects.length > 0)
 
   const pages = usePages()
   const [selected, setSelected] = useState<string>(() => pages[0]?.id ?? '')
+  const [picking, setPicking] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
+  const [gone, setGone] = useState<ClientPage | null>(null)
   const page = pages.find((p) => p.id === selected) ?? pages[0]
 
   const commit = useCallback((next: ClientPage[]) => setSaveFailed(!savePages(next)), [])
   const update = (p: ClientPage) => commit(pages.map((o) => (o.id === p.id ? { ...p, updatedAt: new Date().toISOString() } : o)))
-  const create = () => {
-    const p = newPage(tx('Client page {{n}}', { n: pages.length + 1 }), pages)
-    commit([...pages, p]); setSelected(p.id)
-  }
-  const remove = (id: string) => {
-    if (typeof confirm === 'function' && !confirm(tx('Delete this page? Its link stops working.'))) return
-    const next = pages.filter((p) => p.id !== id)
-    commit(next); setSelected(next[0]?.id ?? '')
-  }
+  const create = (p: ClientPage) => { commit([...pages, p]); setSelected(p.id); setPicking(false) }
+  const remove = (p: ClientPage) => { const next = pages.filter((x) => x.id !== p.id); commit(next); setSelected(next[0]?.id ?? ''); setGone(p) }
+  const openScene = (id: string) => { actions.go('scenes'); history.replaceState(null, '', `/workspace/scenes/${id}${location.search}`); notifyNav() }
 
-  if (viewSlug) return <PublicPreview slug={viewSlug} data={data} />
-
+  if (viewSlug) return <PublicPreview slug={viewSlug} data={data} scenes={scenes} onOpenScene={openScene} />
+  const gallery = picking || pages.length === 0 || !page
   return (
     <div data-testid="ws-client-pages">
-      <Head title={tx('Client pages')} sub={tx('Branded pages where your clients land: your logo and colours, the models, certificates and delivery status you choose to share.')}
-        action={<Primary onClick={create} disabled={pages.length >= MAX_PAGES}><Plus size={15} className="mr-1.5" aria-hidden />{tx('New page')}</Primary>} />
-      <Banner tone="info" title={tx('Kept in this browser')}>{tx('Pages are saved on this device only and nothing is uploaded. Sharing them with clients opens with the paid plans.')}</Banner>
-      {saveFailed && <div className="mt-3"><Banner tone="danger" title={tx('Could not save')}>{tx('This browser refused to store the page. A smaller logo usually helps.')}</Banner></div>}
-      <div className="mt-6">
-        {pages.length === 0 || !page ? (
-          <Empty title={tx('No client pages yet')} body={tx('Create a page for each client or project: they open one link and see where their delivery stands.')} action={<Primary onClick={create}>{tx('New page')}</Primary>} />
-        ) : (
-          <>
-            {pages.length > 1 && (
-              <div className="flex flex-wrap gap-2 mb-5" role="tablist" aria-label={tx('Client pages')}>
-                {pages.map((p) => (
-                  <button key={p.id} type="button" role="tab" aria-selected={p.id === page.id} onClick={() => setSelected(p.id)}
-                    className={`h-[32px] px-3 rounded-[8px] border text-[13px] ${p.id === page.id ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}>
-                    {p.name}
-                  </button>
-                ))}
-              </div>
-            )}
-            <Editor key={page.id} page={page} pages={pages} data={data} onChange={update} onDelete={() => remove(page.id)} />
-          </>
+      <Head title={tx('Client pages')} sub={gallery ? tx('One link where your client finds everything. Choose by what you need to tell them.') : tx('Saved on this device as you edit. Sharing the link opens with the paid plans.')}
+        action={gallery ? undefined : <Primary onClick={() => setPicking(true)} disabled={pages.length >= MAX_PAGES}><Plus size={15} aria-hidden />{tx('New page')}</Primary>} />
+      {saveFailed && <Banner tone="danger" title={tx('Could not save')}>{tx('This browser refused to store the page. A smaller logo usually helps.')}</Banner>}
+      {gone && <div role="status" className="mb-4 flex items-center gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"><span className="flex-1 min-w-0">{tx('“{{name}}” deleted.', { name: gone.name })}</span><Quiet onClick={() => { create(gone); setGone(null) }}>{tx('Undo')}</Quiet></div>}
+      {gallery ? <Gallery pages={pages} data={data} scenes={scenes} onPick={create} onClose={pages.length ? () => setPicking(false) : undefined} /> : <>
+        {pages.length > 1 && (
+          <div className="flex flex-wrap gap-1 mb-4" role="tablist" aria-label={tx('Client pages')}>
+            {pages.map((p) => <button key={p.id} type="button" role="tab" aria-selected={p.id === page.id} onClick={() => setSelected(p.id)} className={`max-w-[240px] truncate h-[38px] sm:h-[32px] px-3 rounded-[8px] text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${p.id === page.id ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.name}</button>)}
+          </div>
         )}
-      </div>
+        <Editor key={page.id} page={page} pages={pages} data={data} scenes={scenes} onChange={update} onDelete={() => remove(page)} onOpenScene={openScene} />
+      </>}
     </div>
   )
 }

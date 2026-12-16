@@ -13,6 +13,8 @@
 // Pure: the plan is data; the screen sends it.
 
 import type { CdeFile, CdeState } from './model'
+import type { SceneOverride } from '../../connections/scenes'
+import { cleanViews, type SceneView } from '../scenes/views'
 
 /** How one file joins a scene. */
 export type SceneRole =
@@ -61,12 +63,27 @@ export interface FileScene {
   /** Relief from the viewer's elevation providers. */
   terrain: boolean
   created: string
+  updated?: string
+  /** Workspace project it belongs to. */
+  projectId?: string
+  /** Models and scans read from an address instead of Files (the sample scenes). */
+  links?: SceneAddress[]
+  /** Saved views, in presentation order. */
+  views?: SceneView[]
+  /** Live data sources changed for this scene only. */
+  overrides?: SceneOverride[]
+  /** Part of the sample studio: shown until removed, never counted as the user's own. */
+  sample?: boolean
+  /** A sample scene the user removed: kept as a mark so it does not come back. */
+  removed?: boolean
 }
+
+export interface SceneAddress { id: string; kind: 'model' | 'cloud'; name: string; url: string }
 
 /** One message to the embedded viewer, in order. */
 export type SceneStep =
-  | { op: 'model'; fileId: string; name: string }
-  | { op: 'cloud'; fileId: string; name: string }
+  | { op: 'model'; fileId: string; name: string; url?: string }
+  | { op: 'cloud'; fileId: string; name: string; url?: string }
   | { op: 'site'; terrain: boolean }
   | { op: 'vector'; fileId: string; name: string }
   | { op: 'wfs'; fileId: string; name: string; url: string; typeName?: string }
@@ -86,7 +103,7 @@ export interface ScenePlan {
  * the georeference the map and layers anchor to), then scans, then the map
  * with terrain, then the layers, which are fetched around that anchor.
  */
-export function planScene(scene: Pick<FileScene, 'fileIds' | 'map' | 'terrain'>, s: CdeState): ScenePlan {
+export function planScene(scene: Pick<FileScene, 'fileIds' | 'map' | 'terrain' | 'links'>, s: CdeState): ScenePlan {
   const files: CdeFile[] = []
   const missing: string[] = []
   for (const id of scene.fileIds) {
@@ -95,11 +112,14 @@ export function planScene(scene: Pick<FileScene, 'fileIds' | 'map' | 'terrain'>,
   }
   const by = (role: SceneRole) => files.filter((f) => sceneRole(f)?.role === role)
   const steps: SceneStep[] = []
-  const models = by('model')
-  for (const f of models) steps.push({ op: 'model', fileId: f.id, name: f.name })
+  const at = (kind: SceneAddress['kind']) => (scene.links ?? []).filter((l) => l.kind === kind).map((l) => ({ fileId: l.id, name: l.name, url: l.url }))
+  for (const f of by('model')) steps.push({ op: 'model', fileId: f.id, name: f.name })
+  for (const l of at('model')) steps.push({ op: 'model', ...l })
+  const hasModel = steps.length > 0
   for (const f of by('cloud')) steps.push({ op: 'cloud', fileId: f.id, name: f.name })
-  const mapNeedsModel = scene.map && !models.length
-  if (scene.map && models.length) steps.push({ op: 'site', terrain: scene.terrain })
+  for (const l of at('cloud')) steps.push({ op: 'cloud', ...l })
+  const mapNeedsModel = scene.map && !hasModel
+  if (scene.map && hasModel) steps.push({ op: 'site', terrain: scene.terrain })
   for (const f of by('vector')) steps.push({ op: 'vector', fileId: f.id, name: f.name.replace(/\.(geo\.json|geojson|json|kml|gpx)$/i, '') })
   for (const f of by('wfs')) steps.push({ op: 'wfs', fileId: f.id, name: f.name, url: f.service!.url, ...(f.service!.layer ? { typeName: f.service!.layer } : {}) })
   for (const f of by('geojson-url')) steps.push({ op: 'geojson-url', fileId: f.id, name: f.name, url: f.service!.url })
@@ -116,15 +136,16 @@ export function newFileScene(name: string, fileIds: string[], s: CdeState, now =
 // ── Storage: this browser only, like Files in the preview ────────────────────
 
 const KEY = 'ifc:workspace-file-scenes:v1'
+export const SCENES_EVENT = 'ifc:workspace-scenes'
 
 export function loadFileScenes(): FileScene[] {
   try {
     const raw = localStorage.getItem(KEY)
     const v = raw ? JSON.parse(raw) : []
-    return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && Array.isArray(x.fileIds)) : []
+    return Array.isArray(v) ? v.filter((x) => x && typeof x.id === 'string' && Array.isArray(x.fileIds)).map((x) => ({ ...x, views: cleanViews(x.views) })) : []
   } catch { return [] }
 }
 
 export function saveFileScenes(scenes: FileScene[]): void {
-  try { localStorage.setItem(KEY, JSON.stringify(scenes)) } catch { /* quota: kept in memory */ }
+  try { localStorage.setItem(KEY, JSON.stringify(scenes)); dispatchEvent(new Event(SCENES_EVENT)) } catch { /* quota: kept in memory */ }
 }

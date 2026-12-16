@@ -13,9 +13,16 @@ import {
   Check, X, Pencil, FolderInput, FolderUp, Link2, type LucideIcon,
 } from 'lucide-react'
 import type { SectionProps } from '../registry'
-import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass } from '../ui'
+import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass, notifyNav } from '../ui'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { MEMBERS, ME, member } from './team/sample'
+import Studio from '../studio/Studio'
+import { useScenes } from '../studio/useScenes'
+import { newFileScene, sceneRole, type FileScene } from '../../../lib/workspace/cde/file-scenes'
+import { createWork } from '../../../lib/workspace/work/model'
+import { pullFromFiles } from '../../../lib/workspace/work/store'
+import { PeopleList } from '../work/People'
+import { FILES_EVENT, useWork, type Work } from '../work/useWork'
 import {
   addFolder, addPaths, addService, rename, move, remove, list, pathTo, setPinned, setImportant, setStatus, styleFolder, assign, unassign,
   completeAssignment, folderStats, openAssignments, fmtBytes, colorVar, FOLDER_COLORS, FOLDER_ICONS, STATUSES, emptyState,
@@ -93,16 +100,16 @@ function NodeIcon({ node, size = 16 }: { node: CdeNode; size?: number }) {
   return <I size={size} className="text-[var(--text-dim)]" aria-hidden />
 }
 
-export default function Files({ data }: SectionProps) {
+export default function Files({ data, actions }: SectionProps) {
   // A new account starts with empty Files, not the sample studio's folders.
-  return <FilesView store={localCdeStore} empty={data.projects.length === 0} />
+  return <FilesView store={localCdeStore} empty={data.projects.length === 0} go={actions.go} />
 }
 
 type Dlg =
   | { kind: 'folder' } | { kind: 'link' } | { kind: 'rename'; id: string } | { kind: 'style'; id: string }
   | { kind: 'move'; ids: string[] } | { kind: 'assign'; ids: string[] } | { kind: 'delete'; ids: string[] }
 
-export function FilesView({ store, empty = false }: { store: CdeStore; empty?: boolean }) {
+export function FilesView({ store, empty = false, go }: { store: CdeStore; empty?: boolean; go?: SectionProps['actions']['go'] }) {
   const tx = useTx()
   const [state, setState] = useState<CdeState | null>(null)
   const [folder, setFolder] = useState<string | null>(null)
@@ -129,7 +136,20 @@ export function FilesView({ store, empty = false }: { store: CdeStore; empty?: b
     return () => { live = false }
   }, [store, empty])
 
+  // A review approved elsewhere changes a file's status: show it without a reload.
+  useEffect(() => {
+    const on = () => { void store.load().then((s) => { if (s) setState(s) }) }
+    addEventListener(FILES_EVENT, on)
+    return () => removeEventListener(FILES_EVENT, on)
+  }, [store])
+
   const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
+  const work = useWork({ sample: !empty })
+  const { scenes, save: saveScene } = useScenes(!empty)
+  const [draft, setDraft] = useState<FileScene | null>(null)
+  /** Models and scans open in the studio: the scene they are already in, or a new one kept only if it is worth it. */
+  const inStudio = (f: CdeFile) => ['model', 'cloud'].includes(sceneRole(f)?.role ?? '')
+  const studio = draft ?? undefined
   const s = state ?? emptyState()
 
   // A folder that was deleted (or never existed) falls back to the root.
@@ -329,12 +349,57 @@ export function FilesView({ store, empty = false }: { store: CdeStore; empty?: b
 
       {look && s.nodes[look]?.kind === 'file' && (
         <QuickLook store={store} f={s.nodes[look] as CdeFile} onClose={() => setLook(null)}
-          onOpen={() => { setViewing(look); setLook(null) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
+          onOpen={() => { const f = s.nodes[look] as CdeFile; setLook(null); if (inStudio(f)) setDraft({ ...newFileScene(f.name, [f.id], s), map: false, terrain: false }); else setViewing(f.id) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
       )}
       {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} />}
+      {studio && (
+        <Studio key={studio.id} scene={scenes.find((x) => x.id === studio.id) ?? studio} draft={!scenes.some((x) => x.id === studio.id)} cde={s} store={store} work={work} onChange={saveScene} onClose={() => setDraft(null)}
+          onOpenWork={(n) => { setDraft(null); go?.('work'); history.replaceState(null, '', `/workspace/work/${n}${location.search}`); notifyNav() }} onData={() => { setDraft(null); go?.('data') }} />
+      )}
       {dlg?.kind === 'link' && state && <ServiceLinkDialog close={() => setDlg(null)} add={(name, service) => { commit(addService(s, folder, { name, service, by: ME })[0]); setDlg(null) }} />}
-      {dlg && dlg.kind !== 'link' && state && <Dialogs dlg={dlg} s={s} folder={folder} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
+      {dlg && dlg.kind !== 'link' && state && <Dialogs dlg={dlg} s={s} folder={folder} work={work} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
     </div>
+  )
+}
+
+/** Hand files to someone, or ask someone to approve them. Both land in Tasks. */
+function AssignDialog({ ids, s, work, close, save }: { ids: string[]; s: CdeState; work: Work; close: () => void; save: (n: CdeState) => void }) {
+  const tx = useTx()
+  const files = ids.map((id) => s.nodes[id]).filter((n): n is CdeFile => n?.kind === 'file')
+  const current = files.length === 1 ? files[0].assignment : undefined
+  const [mode, setMode] = useState<'task' | 'review'>('task')
+  const [who, setWho] = useState<string[]>(current && !current.done ? [current.to] : [])
+  const [comment, setComment] = useState(current && !current.done ? current.comment : '')
+  const [due, setDue] = useState(current && !current.done ? current.due ?? '' : '')
+  const about = { text: `${files.map((f) => f.name).join(' ')} ${comment}`, fileIds: ids }
+  const send = () => {
+    if (mode === 'task') {
+      const next = assign(s, ids, { to: who[0], by: ME, comment, due: due || undefined })
+      save(next)
+      work.commit((items) => pullFromFiles(items, next))
+    } else {
+      save(setStatus(s, ids, 'shared'))
+      const name = files.length === 1 ? files[0].name : tx('{{count}} files', { count: files.length })
+      work.commit((items) => createWork(items, { kind: 'review', title: name, body: comment, author: ME, reviewers: who.map((w) => ({ who: w, state: 'pending' as const })), due: due || undefined, links: files.map((f) => ({ type: 'file' as const, id: f.id, label: f.name })) })[0])
+    }
+  }
+  return (
+    <Dialog title={files.length === 1 ? files[0].name : tx('Assign {{count}} files', { count: files.length })} onClose={close}
+      footer={<>{current && mode === 'task' && <Quiet onClick={() => save(unassign(s, ids))}>{tx('Remove assignment')}</Quiet>}<Quiet onClick={close}>{tx('Cancel')}</Quiet>
+        <Primary disabled={!who.length} onClick={send}>{mode === 'task' ? tx('Assign') : tx('Ask for review')}</Primary></>}>
+      <div role="radiogroup" aria-label={tx('What you need')} className="grid grid-cols-2 gap-2 mb-4">
+        {([['task', tx('Someone to work on it'), tx('They get it as a task.')], ['review', tx('Someone to approve it'), tx('It is published when they all approve.')]] as const).map(([m, t, d]) => (
+          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => { setMode(m); setWho((w) => (m === 'task' ? w.slice(0, 1) : w.filter((x) => x !== ME))) }}
+            className={`min-w-0 rounded-[9px] border px-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${mode === m ? 'border-[var(--accent)]' : 'border-[var(--border)] hover:bg-[var(--surface-2)]'}`}><span className="block text-[13.5px] font-medium">{t}</span><span className="block text-[12px] text-[var(--text-dim)]">{d}</span></button>))}
+      </div>
+      <div className="max-h-[260px] overflow-y-auto rounded-[9px] border border-[var(--border)]">
+        <PeopleList value={who} onChange={(v) => setWho(mode === 'task' ? v.slice(-1) : v)} items={work.items} people={work.people} me={work.me} about={about} exclude={mode === 'review' ? [ME] : []} />
+      </div>
+      <div className="mt-4 grid sm:grid-cols-[minmax(0,1fr)_150px] gap-3">
+        <Field label={mode === 'task' ? tx('What should they do with it?') : tx('What to look at (optional)')}><input value={comment} onChange={(e) => setComment(e.target.value)} className={inputClass} /></Field>
+        <Field label={tx('Due date (optional)')}><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} /></Field>
+      </div>
+    </Dialog>
   )
 }
 
@@ -521,15 +586,12 @@ function ServiceLinkDialog({ close, add }: { close: () => void; add: (name: stri
   )
 }
 
-function Dialogs({ dlg, s, folder, close, commit }: { dlg: Exclude<Dlg, { kind: 'link' }>; s: CdeState; folder: string | null; close: () => void; commit: (s: CdeState, gone?: string[]) => void }) {
+function Dialogs({ dlg, s, folder, work, close, commit }: { work: Work; dlg: Exclude<Dlg, { kind: 'link' }>; s: CdeState; folder: string | null; close: () => void; commit: (s: CdeState, gone?: string[]) => void }) {
   const tx = useTx()
   const node = 'id' in dlg ? s.nodes[dlg.id] : undefined
   const [name, setName] = useState(dlg.kind === 'rename' ? node?.name ?? '' : '')
   const [color, setColor] = useState<FolderColor>((node as CdeFolder | undefined)?.color ?? 'muted')
   const [icon, setIcon] = useState<FolderIcon>((node as CdeFolder | undefined)?.icon ?? 'folder')
-  const [to, setTo] = useState(MEMBERS.find((m) => m.id !== ME)?.id ?? ME)
-  const [comment, setComment] = useState('')
-  const [due, setDue] = useState('')
   const [target, setTarget] = useState<string>('root')
   const done = (n: CdeState, gone?: string[]) => { commit(n, gone); close() }
 
@@ -569,29 +631,7 @@ function Dialogs({ dlg, s, folder, close, commit }: { dlg: Exclude<Dlg, { kind: 
       </Dialog>
     )
   }
-  if (dlg.kind === 'assign') {
-    const current = dlg.ids.length === 1 ? (s.nodes[dlg.ids[0]] as CdeFile).assignment : undefined
-    return (
-      <Dialog title={tx('Assign {{count}} files', { count: dlg.ids.length })} onClose={close}
-        footer={<>
-          {current && <Quiet onClick={() => done(unassign(s, dlg.ids))}>{tx('Remove assignment')}</Quiet>}
-          <Quiet onClick={close}>{tx('Cancel')}</Quiet>
-          <Primary onClick={() => done(assign(s, dlg.ids, { to, by: ME, comment, due: due || undefined }))}>{tx('Assign')}</Primary>
-        </>}>
-        <div className="space-y-3">
-          <Field label={tx('Assign to')}>
-            <select value={to} onChange={(e) => setTo(e.target.value)} className={inputClass}>
-              {MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.id === ME ? tx('{{name}} (you)', { name: m.name }) : m.name} — {m.title}</option>)}
-            </select>
-          </Field>
-          <Field label={tx('Comment')} hint={tx('What should they do with it?')}>
-            <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} className={`${inputClass} !h-auto py-2`} />
-          </Field>
-          <Field label={tx('Due date (optional)')}><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} /></Field>
-        </div>
-      </Dialog>
-    )
-  }
+  if (dlg.kind === 'assign') return <AssignDialog ids={dlg.ids} s={s} work={work} close={close} save={done} />
   const count = dlg.ids.reduce((n, id) => n + (s.nodes[id]?.kind === 'folder' ? folderStats(s, id).files : 1), 0)
   return (
     <Dialog title={tx('Delete {{count}} items?', { count: dlg.ids.length })} onClose={close}

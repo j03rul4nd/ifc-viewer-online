@@ -191,11 +191,11 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     <AccessContext.Provider value={access}>
     <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${light ? 'lp-light' : ''}`}>
       <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
-        <button onClick={onNavigateHome} className="text-[13.5px] font-semibold truncate">{tx("IFC Viewer Online")}</button>
+        <button onClick={onNavigateHome} className="text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
         <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>
         <span className="flex-1" />
-        <details className="relative">
-          <summary className="list-none cursor-pointer text-[11.5px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
+        <details className="relative shrink-0">
+          <summary className="list-none cursor-pointer whitespace-nowrap text-[11.5px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
             <label className="block text-[11.5px] text-[var(--text-faint)]">
               {tx("Plan")}
@@ -254,8 +254,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         </details>
       </header>
 
-      <div className="flex max-w-[1240px] mx-auto">
-        <nav aria-label={tx("Workspace")} className="hidden md:flex md:flex-col md:shrink-0 md:sticky md:top-[48px] md:self-start md:h-[calc(100dvh-48px)] md:py-5 md:px-2 lg:px-3 md:gap-0.5 md:items-center lg:items-stretch lg:w-[200px]">
+      <div className="flex max-w-[1280px] mx-auto">
+        <nav aria-label={tx("Workspace")} className="hidden md:flex md:flex-col md:shrink-0 md:sticky md:top-[48px] md:self-start md:h-[calc(100dvh-48px)] md:py-5 md:px-2 lg:px-3 md:gap-0.5 md:items-center lg:items-stretch lg:w-[228px]">
           {/* Rail (tablet): icons only. Sidebar (desktop): grouped, unbuilt screens folded away. */}
           <div className="flex flex-col gap-0.5 items-center lg:hidden">
             {visible.filter((s) => !s.soon && s.group !== 'account').map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="rail" />)}

@@ -3,6 +3,7 @@ import { readFileSync } from 'fs'
 import path from 'path'
 import { HOME_COPY, HOME_LANGS } from './home-copy'
 import { STORY, STORY_ORDER } from './home-story'
+import { FILM_COPY } from './home-film'
 import { storyFinalHtml, storyHeroHtml, storySectionsHtml } from '../../../scripts/seo/home-story-html'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
@@ -44,7 +45,7 @@ describe('home story copy', () => {
     for (const l of HOME_LANGS) {
       const html = storyHeroHtml(l) + storySectionsHtml(l) + storyFinalHtml(l)
       const c = STORY[l]
-      const at = [c.proof.title, c.how.title, c.jobs.title, c.trust.title, c.paid.title, c.final.title]
+      const at = [c.proof.title, FILM_COPY[l].title, c.how.title, c.jobs.title, c.trust.title, c.paid.title, c.final.title]
         .map((t) => html.indexOf(t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')))
       expect(at.every((n) => n >= 0), l).toBe(true)
       expect([...at].sort((a, b) => a - b), l).toEqual(at)
@@ -52,7 +53,7 @@ describe('home story copy', () => {
   })
 
   it('every story section reports when it is seen', () => {
-    const src = read('src/components/Landing.tsx') + read('src/components/landing/HomeStory.tsx')
+    const src = read('src/components/Landing.tsx') + read('src/components/landing/HomeStory.tsx') + read('src/components/landing/HomeFilm.tsx')
     for (const id of STORY_ORDER) expect(src, id).toContain(`[SECTION_ATTR]: '${id}'`)
     expect(read('src/components/Landing.tsx')).toContain('observeSections(')
   })

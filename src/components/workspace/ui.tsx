@@ -42,7 +42,7 @@ type BtnProps = { children: React.ReactNode; onClick?: () => void; disabled?: bo
 export function Primary({ children, onClick, disabled, type = 'button', className = '', ...rest }: BtnProps) {
   return (
     <button type={type} onClick={onClick} disabled={disabled} aria-label={rest['aria-label']}
-      className={`inline-flex items-center justify-center h-[38px] sm:h-[34px] px-3.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap bg-[var(--accent)] text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${className}`}>
+      className={`inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[34px] px-3.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap bg-[var(--accent)] text-white hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${className}`}>
       {children}
     </button>
   )
@@ -51,7 +51,7 @@ export function Primary({ children, onClick, disabled, type = 'button', classNam
 export function Quiet({ children, onClick, disabled, type = 'button', className = '', ...rest }: BtnProps) {
   return (
     <button type={type} onClick={onClick} disabled={disabled} aria-label={rest['aria-label']}
-      className={`inline-flex items-center justify-center h-[38px] sm:h-[32px] px-3 rounded-[8px] text-[13px] whitespace-nowrap text-[var(--text-dim)] border border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${className}`}>
+      className={`inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[32px] px-3 rounded-[8px] text-[13px] whitespace-nowrap text-[var(--text-dim)] border border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${className}`}>
       {children}
     </button>
   )

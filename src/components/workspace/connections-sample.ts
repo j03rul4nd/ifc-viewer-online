@@ -5,7 +5,6 @@
 import type { CredentialKind, ProtocolId, IngestMode } from '../../lib/connections/protocols'
 import type { Schedule } from '../../lib/connections/schedule'
 import type { FieldMapping } from '../../lib/connections/mapping'
-import type { SceneOverride } from '../../lib/connections/scenes'
 
 export interface SampleCredential {
   id: string
@@ -58,14 +57,6 @@ export const API_SCOPES: { id: ApiScope; label: string; detail: string }[] = [
   { id: 'scenes:read', label: 'Read scenes', detail: 'Embed private scenes in your own app.' },
 ]
 
-export interface SampleScene {
-  id: string
-  name: string
-  project?: string
-  updatedAt: string
-  overrides: SceneOverride[]
-}
-
 export interface IngestEvent {
   at: string
   connectionId: string
@@ -105,12 +96,6 @@ export const SAMPLE_CONNECTIONS: SampleConnection[] = [
 export const SAMPLE_API_KEYS: SampleApiKey[] = [
   { id: 'k1', name: 'GitHub Actions — validate on push', prefix: 'ivo_live_3fA9', scopes: ['validate', 'projects:write'], createdAt: '2026-09-10', lastUsed: '2026-10-25 18:02' },
   { id: 'k2', name: 'Node-RED gateway', prefix: 'ivo_live_c71D', scopes: ['ingest'], createdAt: '2026-10-01', lastUsed: '2026-10-26 10:40', expiresAt: '2027-10-01' },
-]
-
-export const SAMPLE_SCENES: SampleScene[] = [
-  { id: 'sc1', name: 'HQ — operations dashboard', project: 'Hospital Comarcal — Ampliación', updatedAt: '2026-10-25', overrides: [{ connectionId: 'cn4', enabled: true, filter: 'days_to_service < 30' }] },
-  { id: 'sc2', name: 'Client presentation — level 3', project: 'Hospital Comarcal — Ampliación', updatedAt: '2026-10-20', overrides: [{ connectionId: 'cn2', enabled: false }, { connectionId: 'cn1', filter: 'floor = 3' }] },
-  { id: 'sc3', name: 'Barcelona mobility', updatedAt: '2026-10-11', overrides: [{ connectionId: 'cn3', enabled: true }, { connectionId: 'cn1', enabled: false }, { connectionId: 'cn2', enabled: false }] },
 ]
 
 export const SAMPLE_INGEST_LOG: IngestEvent[] = [

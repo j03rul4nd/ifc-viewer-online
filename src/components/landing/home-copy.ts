@@ -163,3 +163,10 @@ export function pathHref(id: PathId, lang: string): string | null {
   if (id === 'receive') return `${pricingPath(lang)}#plan-project`
   return '/sdk/'
 }
+
+/** Button under the first questions. `{n}` = how many more there are. */
+export const MORE_FAQ: Record<HomeLang, string> = {
+  en: 'Show {n} more questions', es: 'Ver {n} preguntas más', ca: 'Veure {n} preguntes més', de: '{n} weitere Fragen anzeigen',
+  fr: 'Afficher {n} autres questions', it: 'Mostra altre {n} domande', pt: 'Ver mais {n} perguntas',
+  zh: '显示其余 {n} 个问题', ja: '残り {n} 件の質問を表示', th: 'ดูอีก {n} คำถาม',
+}
