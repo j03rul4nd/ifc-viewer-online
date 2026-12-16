@@ -243,6 +243,22 @@
     .offer-box { margin-top: 20px; font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
     .offer-box a { color: var(--lc-text); }
     .preview-note { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-panel); padding: 14px 18px; color: var(--lc-text-2); }
+    /* Japanese breaks between phrases, not inside a word. */
+    h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+    .hero .btn { padding-block: 12px; text-wrap: balance; }
+    /* First screen: the claim on the left, the product on the right at a size that can be read,
+       running off the edge of the window. The whole picture is one click away. */
+    @media (min-width: 1000px) {
+      section.hero { overflow: clip; }
+      .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+      .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+      .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+      .split .lead { font-size: 18px; }
+      .split .shot { margin: 0; width: calc(50vw + 24px); }
+      .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: -6px 0; border-radius: 10px 0 0 10px; border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+      .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+      .preview-note { margin-top: 32px; }
+    }
     @media (max-width: 860px) { .flow li { grid-template-columns: 1fr; } }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -307,7 +323,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">エンジニアリング会社・設計事務所向け · Project プラン · プレビュー</p>
         <h1>発注者が一度で受け入れるモデルを納品する <span>複数の分野を調整するエンジニアリング会社・設計事務所のために</span></h1>
         <p class="lead">社内で統一したルール、ブラウザでの干渉チェック、視点と修正案付きの課題、そして最低スコアを下回るモデルの公開を止めるゲート。発注者は、貴社が書かなくても進捗を確認できます。</p>
@@ -316,7 +332,7 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/ja/blog/ifc-clash-detection-browser/" class="alt">ブラウザでの干渉チェックについて読む</a>
         </div>
         <p class="offer-box"><a href="/ja/ifc-compliance-report/" data-cta="solution_engineering_offer"><strong>IFC適合報告書</strong></a> · 1モデル分の共有可能な報告書。サブスクリプション不要。</p>
-        <p class="note preview-note">プレビュー：Project プランは設計済みで、ここではサンプルデータで表示しています。まだ販売しておらず、何も保存されません。貴社の IDS でのモデルチェックは無料で、今すぐ使えます。</p>
+        </div>
         <figure class="shot">
           <a href="/images/solutions/team-dashboard-project-health.jpg"><picture>
             <source type="image/webp" srcset="/images/solutions/team-dashboard-project-health-800.webp 800w, /images/solutions/team-dashboard-project-health-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
@@ -324,6 +340,8 @@ footer a:hover{color:var(--lc-text)!important}
           </picture></a>
           <figcaption>サンプルデータによるチームダッシュボード：各プロジェクトの健全性、担当者ごとの負荷、遅延リスクのある期限。画面はスペイン語です。</figcaption>
         </figure>
+        </div>
+        <p class="note preview-note">プレビュー：Project プランは設計済みで、ここではサンプルデータで表示しています。まだ販売しておらず、何も保存されません。貴社の IDS でのモデルチェックは無料で、今すぐ使えます。</p>
         <figure class="shot clip" data-clip="persona-mep-engineer">
           <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/persona-mep-engineer.jpg" aria-label="For MEP engineers" style="display:block;width:100%;height:auto">
             <source src="/media/launch/en/persona-mep-engineer.mp4" type="video/mp4" />
