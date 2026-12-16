@@ -1,0 +1,177 @@
+// The user's own projects: the list, and one project with its deliveries and
+// settings. Everything here is saved on this device (lib/workspace/projects).
+
+import { useMemo, useState } from 'react'
+import {
+  Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, SettingGroup, SettingRow, Banner,
+  scoreColor, fmtInt, inputClass,
+} from '../../ui'
+import { useTx, wsLocale } from '../../i18n'
+import type { CdeFile } from '../../../../lib/workspace/cde/model'
+import { localCdeStore } from '../../../../lib/workspace/cde/store'
+import { createProject, latest, previous, removeProject, scoreDrop, setArchived, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
+import { csvCell } from '../../../../lib/meeting/minutes'
+import { FullViewer } from '../FilePreview'
+import AddDelivery from './AddDelivery'
+import Comparison, { signed } from './Comparison'
+import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
+import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
+import { useJ } from './strings'
+
+const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
+
+export function NewProject({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+  const tx = useTx(), j = useJ()
+  const [f, setF] = useState<FormState>(blankForm)
+  const [failed, setFailed] = useState(false)
+  const create = (): void => {
+    let id = ''
+    const ok = changeProjects((l) => { const [next, p] = createProject(l, { ...f, minScore: minOf(f.min) }); id = p?.id ?? ''; return next })
+    if (ok && id) onCreated(id); else setFailed(true)
+  }
+  return (
+    <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{tx('Create project')}</Primary></>}>
+      {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
+      <ProjectForm value={f} onChange={setF} />
+    </Dialog>
+  )
+}
+
+type Sort = 'recent' | 'score_asc' | 'name'
+
+export function RealList({ projects, onOpen, onNew }: { projects: Project[]; onOpen: (id: string) => void; onNew: () => void }) {
+  const tx = useTx(), j = useJ()
+  const [q, setQ] = useState('')
+  const [sort, setSort] = useState<Sort>('recent')
+  const [old, setOld] = useState(false)
+  const archived = projects.filter((p) => p.archived).length
+  const showOld = old && archived > 0
+  const rows = useMemo(() => {
+    const words = q.toLowerCase().trim()
+    return projects.filter((p) => !!p.archived === showOld && (!words || `${p.name} ${p.client} ${p.discipline}`.toLowerCase().includes(words)))
+      .sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'score_asc' ? (latest(a)?.score ?? 101) - (latest(b)?.score ?? 101) : b.updated.localeCompare(a.updated))
+  }, [projects, q, sort, showOld])
+  return (
+    <>
+      <Head title={tx('Projects')} sub={tx('Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.')} action={<Primary onClick={onNew}>{tx('New project')}</Primary>} />
+      <div className="flex flex-col sm:flex-row gap-2 mb-3">
+        <input data-tour="project-search" type="search" aria-label={tx('Search projects')} placeholder={tx('Search by project or client')} className={`${inputClass} sm:max-w-[320px]`} value={q} onChange={(e) => setQ(e.target.value)} />
+        <select aria-label={tx('Sort projects')} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="recent">{tx('Latest delivery first')}</option><option value="score_asc">{tx('Lowest score first')}</option><option value="name">{tx('Name')}</option>
+        </select>
+        {archived > 0 && <button className="sm:ml-auto min-h-[32px] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)]" onClick={() => setOld(!showOld)}>{showOld ? j('Show active') : j('Show archived ({{n}})', { n: archived })}</button>}
+      </div>
+      {rows.length === 0 ? <Empty title={tx('No project matches')} body={tx('Nothing called “{{q}}”. Check the spelling or search by client.', { q })} /> : (
+        <div data-tour="project-list" data-testid="real-projects">
+          <DataList rows={rows} rowKey={(p) => p.id} primaryHeader={tx('Project')}
+            primary={(p) => <><button onClick={() => onOpen(p.id)} className="font-medium text-left hover:underline [overflow-wrap:anywhere]">{p.name}</button>
+              <span className="block text-[12px] text-[var(--text-faint)]">{[p.discipline, tx('{{count}} deliveries', { count: p.deliveries.length })].filter(Boolean).join(' · ')}</span></>}
+            columns={[
+              { key: 'client', header: tx('Client'), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client || '—'}</span> },
+              { key: 'latest', header: tx('Latest'), cell: (p) => { const l = latest(p); return l ? <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{l.label}</span>{verdict(p, l) === 'below' && <span className="block text-[12px] text-[var(--danger)]">{j('Does not meet the requirements')}</span>}</> : <span className="text-[var(--text-faint)]">—</span> } },
+              { key: 'change', header: j('Difference'), cell: (p) => { const l = latest(p), b = l && previous(p, l.id); const n = l && b ? l.score - b.score : null; return <span className="tabular-nums" style={{ color: n !== null && n < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{n === null ? '—' : signed(n)}</span> } },
+              { key: 'history', header: tx('History'), hideOnPhone: true, cell: (p) => (p.deliveries.length > 1 ? <Sparkline values={p.deliveries.map((d) => d.score)} /> : null) },
+            ]} />
+        </div>
+      )}
+    </>
+  )
+}
+
+export function historyCsv(p: Project, head: string[]): string {
+  const rows = [head, ...p.deliveries.map((d) => [d.label, d.at, d.fileName, String(d.score), String(d.errors), String(d.warnings), String(d.newIssues), String(d.fixedIssues), d.sha256, d.note ?? ''])]
+  return `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
+}
+
+export function RealDetail({ project, onBack }: { project: Project; onBack: () => void }) {
+  const tx = useTx(), j = useJ()
+  const [tab, setTab] = useState<'deliveries' | 'settings'>('deliveries')
+  const [look, setLook] = useState<string | null>(null)
+  const [compare, setCompare] = useState<{ from: string; to: string } | null>(null)
+  const [viewing, setViewing] = useState<CdeFile | null>(null)
+  const [gone, setGone] = useState(false)
+  const last = latest(project), prev = last && previous(project, last.id), drop = scoreDrop(project)
+  const rows = [...project.deliveries].reverse()
+  const shown = project.deliveries.find((d) => d.id === look)
+
+  const exportCsv = (): void => {
+    const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), tx('New'), tx('Fixed'), 'SHA-256', j('Note')]
+    const url = URL.createObjectURL(new Blob([historyCsv(project, head)], { type: 'text/csv' })), a = document.createElement('a')
+    a.href = url; a.download = `${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  const remove = (): void => {
+    const ids = project.deliveries.map((d) => d.id)
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); onBack() }
+  }
+
+  return (
+    <div data-testid="real-project">
+      <button onClick={onBack} className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx('← Projects')}</button>
+      <Head title={project.name} sub={[project.client, project.discipline, `${tx('Checked against')}: ${checkName(project.check, j)}`].filter(Boolean).join(' · ')}
+        action={project.deliveries.length > 0 ? <Quiet onClick={exportCsv}>{j('Export history (CSV)')}</Quiet> : undefined} />
+      {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
+      {last && (
+        <>
+          <div className="grid gap-3 grid-cols-3 mb-3" data-tour="kpis">
+            {([[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [tx('Open issues'), fmtInt(last.total)], [tx('Deliveries'), project.deliveries.length]] as const).map(([k, v]) => (
+              <Panel key={k} className="p-3 sm:p-4"><p className="text-[12px] text-[var(--text-dim)]">{k}</p><p className="mt-1 text-[20px] sm:text-[24px] font-semibold tabular-nums">{v}</p></Panel>
+            ))}
+          </div>
+          <div className="mb-5"><VerdictLine project={project} d={last} /></div>
+          {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
+        </>
+      )}
+      <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={setTab} />
+
+      {tab === 'deliveries' && (
+        <>
+          {!project.archived && <AddDelivery project={project} onAdded={() => undefined} />}
+          {project.deliveries.length > 2 && (
+            <Panel tour="score-history" className="p-4 sm:p-5 mb-4"><p className="text-[12px] text-[var(--text-dim)] mb-2">{tx('Health Score per delivery')}</p>
+              <Sparkline values={project.deliveries.map((d) => d.score)} width={560} height={90} className="w-full h-[90px]" /></Panel>
+          )}
+          {rows.length > 0 && <DataList rows={rows} rowKey={(d) => d.id} primaryHeader={tx('Delivery')}
+            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button><span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
+            columns={[
+              { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
+              { key: 'open', header: tx('Open issues'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
+              { key: 'new', header: tx('New'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `+${fmtInt(d.newIssues)}` : '—'}</span> },
+              { key: 'fixed', header: tx('Fixed'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `−${fmtInt(d.fixedIssues)}` : '—'}</span> },
+            ]}
+            actions={(d) => { const b = previous(project, d.id); return <><Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>{b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>}</> }} />}
+        </>
+      )}
+      {tab === 'settings' && <Settings project={project} onDelete={() => setGone(true)} />}
+
+      {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} />}
+      {compare && <Comparison project={project} {...compare} onClose={() => setCompare(null)} />}
+      {viewing && <FullViewer store={localCdeStore} f={viewing} onClose={() => setViewing(null)} />}
+      {gone && (
+        <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
+          <p className="text-[13px]">{j('Deliveries deleted with their history: {{count}}. This cannot be undone. The IFC files stay in Files.', { count: project.deliveries.length })}</p>
+        </Dialog>
+      )}
+    </div>
+  )
+}
+
+function Settings({ project, onDelete }: { project: Project; onDelete: () => void }) {
+  const tx = useTx(), j = useJ()
+  const [f, setF] = useState<FormState>({ name: project.name, client: project.client, discipline: project.discipline, check: project.check, min: project.minScore === null ? '' : String(project.minScore) })
+  const [msg, setMsg] = useState<string | null>(null)
+  const save = (): void => setMsg(changeProjects((l) => updateProject(l, project.id, { ...f, minScore: minOf(f.min) })) ? j('Saved.') : j('Not saved: this browser has no storage left. Delete an old project or free some space.'))
+  return (
+    <>
+      <SettingGroup title={tx('Project')}>
+        <div className="p-4 sm:p-5"><ProjectForm value={f} onChange={(x) => { setF(x); setMsg(null) }} hint={j('Deliveries from now on use this. Earlier ones keep the score they had.')} /></div>
+        <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3"><span role="status" className="text-[12.5px] text-[var(--text-dim)]">{msg}</span><Primary disabled={f.name.trim().length < 2} onClick={save}>{tx('Save')}</Primary></div>
+      </SettingGroup>
+      <SettingGroup title={tx('Archive or delete')} tone="danger">
+        {!project.archived && <SettingRow title={tx('Archive')} detail={tx('Hidden from lists and alerts; nothing is deleted. Unarchive any time.')}><Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, true))}>{tx('Archive project')}</Quiet></SettingRow>}
+        <SettingRow title={tx('Delete project')}><Danger onClick={onDelete}>{tx('Delete…')}</Danger></SettingRow>
+      </SettingGroup>
+    </>
+  )
+}
