@@ -23,7 +23,7 @@ One motion language for the app and every static page. The tokens and shared rul
 5. Pop-ups grow from their trigger, from .97, never from 0. Dialogs grow from their centre.
 6. Hover movement only with a real pointer (`hover: hover`).
 7. Cards lift only when they are links. Movement says "this can be pressed".
-8. Scroll reveals follow the scroll position, so nobody waits; without browser support the content is simply there. Never on the first screen.
+8. Scroll reveals follow the scroll position, so nobody waits; without browser support the content is simply there. They move and never fade: a half-faded price looks broken. Never on the first screen.
 9. Reduced motion keeps colour changes and drops movement.
 10. Buttons go darker on hover. Brightening the accent takes white text to 3.84:1, under the 4.5:1 minimum.
 
