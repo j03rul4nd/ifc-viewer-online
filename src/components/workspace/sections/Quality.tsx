@@ -7,6 +7,8 @@ import { SoonBanner } from '../Soon'
 import { SAMPLE_API_AUDIT, SAMPLE_STANDARD, SAMPLE_VERSIONS } from '../api-samples'
 import { useTx } from '../i18n'
 import { auditCsv } from './audit-csv'
+import RealGate from './quality/RealGate'
+import { useProjects } from '../../../lib/workspace/projects/store'
 
 const STATES: Record<ApiVersion['state'], [string, string]> = {
   wip: ['Work in progress', 'var(--text-faint)'], shared: ['Shared', 'var(--warn)'],
@@ -27,6 +29,7 @@ export default function Quality(_: SectionProps) {
   const standard = usePaidQuery(() => paidApi.standard(), SAMPLE_STANDARD)
   const audit = usePaidQuery(() => paidApi.audit(), SAMPLE_API_AUDIT)
   const live = versions.source === 'live'
+  const own = useProjects()
   const [std, setStd] = useState(standard.data.standard)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
   useEffect(() => setStd(standard.data.standard), [standard.data])
@@ -52,6 +55,9 @@ export default function Quality(_: SectionProps) {
     else setMsg({ tone: 'danger', text: r.error.message ?? r.error.code })
     refresh()
   }
+
+  // Not connected, but with deliveries of their own: judge those, never the sample.
+  if (!live && versions.source !== 'loading' && own.some((p) => !p.archived && p.deliveries.length > 0)) return <RealGate projects={own} />
 
   return (
     <>
