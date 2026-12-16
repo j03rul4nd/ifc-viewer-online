@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from 'fs'
 import path from 'path'
 import { HOME_LANGS } from './home-copy'
 import { STORY } from './home-story'
-import { AREA_CLIP, AREA_LANDING, WORKSPACE_AREAS, WORKSPACE_COPY, areaHref, clipFor } from './home-workspace'
-import { SLUGS } from '../../../scripts/seo/core-landings/pages'
+import { WORKSPACE_COPY, clipFor, seeAll } from './home-workspace'
+import { videosPath } from '../../lib/videos/videos-page'
 import { storySectionsHtml, workspaceHtml } from '../../../scripts/seo/home-story-html'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
@@ -25,24 +25,27 @@ describe('home workspace section', () => {
       }
       expect(c.film, l).toContain('{s}')
       expect(c.body, l).toContain('2027')
-      for (const a of WORKSPACE_AREAS) expect(c.items[a].title, `${l} ${a}`).toBeTruthy()
     }
   })
 
-  it('links to the generated landings that exist', () => {
-    for (const [fam, paths] of Object.entries(AREA_LANDING)) {
-      for (const l of HOME_LANGS) {
-        expect(paths![l], `${fam} ${l}`).toBe(SLUGS[fam as 'cde' | 'workflows' | 'tender'][l])
-      }
+  it('shows one film and a button to the videos page that is generated', () => {
+    for (const l of HOME_LANGS) {
+      const all = seeAll(l)
+      expect(all.href, l).toBe(videosPath(l))
+      expect(existsSync(path.join(ROOT, 'public', all.href, 'index.html')), all.href).toBe(true)
+      const html = workspaceHtml(l)
+      expect(html, l).toContain(`${all.href}"`)
+      expect(html.match(/<img /g)?.length, l).toBe(1)
     }
-    for (const l of HOME_LANGS) for (const a of WORKSPACE_AREAS) {
-      expect(areaHref(a, l)).toMatch(/^\/[a-z0-9/-]+\/$/)
-    }
+    const src = readFileSync(path.join(ROOT, 'src/components/landing/HomeStory.tsx'), 'utf8')
+    const ws = src.slice(src.indexOf('export function WorkspaceSection'), src.indexOf('// ── 6.'))
+    expect(ws.match(/<ClipPlayer /g)?.length).toBe(1)
+    expect(ws).toContain('seeAll(l)')
   })
 
   it('plays the page language when recorded, else English, and every file exists', () => {
     for (const l of HOME_LANGS) {
-      for (const id of ['launch', ...WORKSPACE_AREAS.map((a) => AREA_CLIP[a]).filter(Boolean) as string[]]) {
+      for (const id of ['launch']) {
         const v = clipFor(id, l)
         expect(v, `${id} ${l}`).not.toBeNull()
         const recorded = existsSync(path.join(ROOT, 'public/media/launch', l, `${id}.mp4`))
@@ -51,7 +54,7 @@ describe('home workspace section', () => {
         expect(existsSync(path.join(ROOT, 'public', v!.poster)), v!.poster).toBe(true)
       }
     }
-    expect(clipFor('files', 'es')!.lang).toBe('es')
+    expect(clipFor('launch', 'es')!.lang).toBe('es')
   })
 
   it('loads nothing up front: lazy posters, video only after a click with preload none', () => {

@@ -73,6 +73,10 @@ BIM Coordinators, Architects, Structural Engineers, MEP Engineers — anyone who
 
 ## Related pages
 
+<!-- videos-page:start -->
+- Workspace videos (EN, + 9 languages): https://www.ifcvieweronline.eu/videos/
+<!-- videos-page:end -->
+
 <!-- terrain-landing:start -->
 - IFC on 3D terrain (EN, + 9 languages): https://www.ifcvieweronline.eu/ifc-on-3d-terrain/
 <!-- terrain-landing:end -->
