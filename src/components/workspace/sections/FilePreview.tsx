@@ -4,14 +4,15 @@
 // the IFC viewer (embedded, the bytes handed over by postMessage — nothing is
 // uploaded), the browser's PDF reader, an image viewer or a sheet table.
 
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, ScanLine, MapPin, Mountain, Boxes, Globe, type LucideIcon } from 'lucide-react'
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { RefreshCw, Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, ScanLine, MapPin, Mountain, Boxes, Globe, type LucideIcon } from 'lucide-react'
 import { Dialog, Primary, Quiet } from '../ui'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { member } from './team/sample'
 import { fmtBytes, type CdeFile, type FileType } from '../../../lib/workspace/cde/model'
 import type { CdeStore } from '../../../lib/workspace/cde/store'
-import { COVER_VERSION, makeCover, openWith, pdfPage, sheetRows, zipList, ifcFacts, geoCover, serviceCover, type Cover } from '../../../lib/workspace/cde/preview'
+import { COVER_VERSION, makeCover, openWith, pdfPage, sheetRows, zipList, ifcFacts, geoCover, serviceCover, renderCover, type Cover, type IfcFactsCover } from '../../../lib/workspace/cde/preview'
+import { createRenderQueue, renderPlan, type RenderQueue } from '../../../lib/workspace/cde/render-queue'
 import type { GeoFacts } from '../../../lib/workspace/cde/geo-files'
 
 export const TYPE_ICON: Record<FileType, LucideIcon> = {
@@ -59,39 +60,117 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
   try { return await fn() } finally { running--; waiting.shift()?.() }
 }
 
+// ── 3D render covers (D-930) ─────────────────────────────────────────────────
+// A model's facts cover shows at once; a render of the model (and a short orbit
+// clip) replaces it once the hidden viewer has drawn it, one file at a time.
+
+const jobs = new Map<string, { store: CdeStore; f: CdeFile }>()
+let queue: RenderQueue | null = null
+function renderQueue(): RenderQueue {
+  queue ??= createRenderQueue(async (id, plan) => {
+    const job = jobs.get(id)
+    const blob = job && await job.store.getBlob(id)
+    if (!job || !blob) return null
+    const { renderInFrame } = await import('../../../lib/workspace/cde/render-frame')
+    return renderInFrame(blob, job.f.name, plan)
+  })
+  return queue
+}
+const coverListeners = new Map<string, Set<(c: Cover) => void>>()
+function publishCover(id: string, c: Cover) { coverListeners.get(id)?.forEach((fn) => fn(c)) }
+
+const idle = (fn: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 500))
+
+/** Queues a render of a model's cover (skipped for big files); the result is cached and published. */
+export function requestRender(store: CdeStore, f: CdeFile, facts: IfcFactsCover, force = false): void {
+  if (!force && facts.renderFailed) return
+  const plan = renderPlan(f, (navigator as Navigator & { deviceMemory?: number }).deviceMemory)
+  if (plan === 'none' || jobs.has(f.id)) return
+  jobs.set(f.id, { store, f })
+  idle(() => {
+    void renderQueue().enqueue(f.id, plan).then(async (r) => {
+      jobs.delete(f.id)
+      const c: Cover = r ? renderCover(facts, r.image, r.clip) : { ...facts, renderFailed: true }
+      await store.putCover(f.id, COVER_VERSION, c)
+      publishCover(f.id, c)
+    })
+  })
+}
+
+/** True while a file's render is queued or running. */
+export function useRendering(id: string): boolean {
+  return useSyncExternalStore((cb) => renderQueue().subscribe(cb), () => renderQueue().pending(id) || jobs.has(id), () => false)
+}
+
+const factsOf = (c: Cover | null): IfcFactsCover | null => (c?.kind === 'facts' ? c : c?.kind === 'render' ? c.facts : null)
+
 export function useCover(store: CdeStore, f: CdeFile): Cover | null {
   const [cover, setCover] = useState<Cover | null>(null)
   useEffect(() => {
     let live = true
+    const set = (c: Cover) => { if (live) setCover(c) }
+    let subs = coverListeners.get(f.id)
+    if (!subs) coverListeners.set(f.id, subs = new Set())
+    subs.add(set)
+    const done = (c: Cover) => { set(c); if (c.kind === 'facts') requestRender(store, f, c) }
     void (async () => {
       const hit = await store.getCover(f.id)
-      if (hit && hit.v === COVER_VERSION) { if (live) setCover(hit.cover); return }
+      if (hit && hit.v === COVER_VERSION) { done(hit.cover); return }
       if (f.service) {
         const c = await slot(() => serviceCover(f))
         await store.putCover(f.id, COVER_VERSION, c)
-        if (live) setCover(c)
+        set(c)
         return
       }
       const blob = await store.getBlob(f.id)
-      if (!blob) { if (live) setCover({ kind: 'none' }); return }
+      if (!blob) { set({ kind: 'none' }); return }
       const c = await slot(() => makeCover(f, blob))
       await store.putCover(f.id, COVER_VERSION, c)
-      if (live) setCover(c)
+      done(c)
     })()
-    return () => { live = false }
+    return () => { live = false; subs.delete(set) }
   // A rename that changes the type redraws it; anything else keeps the cover.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, f.id, f.type])
   return cover
 }
 
+/** An object URL for a blob, revoked when it changes or the component goes. */
+function useBlobUrl(b: Blob | undefined): string | undefined {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    if (!b) { setUrl(undefined); return }
+    const u = URL.createObjectURL(b)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [b])
+  return url
+}
+
+const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }
+
+/** A render cover: the still, and on hover (desktop, motion allowed) the orbit clip. */
+function RenderTile({ cover, className, autoPlay }: { cover: Extract<Cover, { kind: 'render' }>; className: string; autoPlay?: boolean }) {
+  const img = useBlobUrl(cover.image)
+  const [hover, setHover] = useState(false)
+  const play = !!cover.clip && !reducedMotion() && (autoPlay || hover)
+  const clip = useBlobUrl(play ? cover.clip : undefined)
+  return (
+    <div className={className} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} data-testid="cde-render-cover">
+      {clip ? <video src={clip} poster={img} autoPlay muted loop playsInline className="w-full h-full object-cover" data-testid="cde-render-clip" />
+        : img ? <img src={img} alt="" className="w-full h-full object-cover" /> : null}
+    </div>
+  )
+}
+
 /** The cover inside a fixed box: grid cards (`lg`) and list rows (`sm`). */
-export function CoverView({ cover, f, size }: { cover: Cover | null; f: CdeFile; size: 'sm' | 'lg' }) {
+export function CoverView({ cover, f, size, rendering }: { cover: Cover | null; f: CdeFile; size: 'sm' | 'lg'; rendering?: boolean }) {
   const tx = useTx()
   const I = TYPE_ICON[f.type]
   const box = size === 'lg' ? 'w-full h-[110px]' : 'w-[40px] h-[30px]'
   const frame = `${box} rounded-[6px] overflow-hidden bg-[var(--surface-2)] border border-[var(--border-subtle)] shrink-0 grid place-items-center`
   if (!cover) return <div className={`${frame} animate-pulse`} aria-hidden />
+  if (cover.kind === 'render') return <RenderTile cover={cover} className={frame} />
   if (cover.kind === 'image') return <div className={frame}><img src={cover.src} alt="" className="w-full h-full object-cover object-top" /></div>
   if (size === 'sm') return <div className={frame}><I size={15} className="text-[var(--text-dim)]" aria-hidden /></div>
   if (cover.kind === 'rows') {
@@ -135,6 +214,7 @@ export function CoverView({ cover, f, size }: { cover: Cover | null; f: CdeFile;
           <span className="inline-flex items-center gap-1 font-semibold"><Box size={11} className="text-[var(--accent)]" aria-hidden />{cover.schema ?? 'IFC'}</span>
           {cover.project && <span className="truncate text-[var(--text-dim)]">{cover.project}</span>}
           {cover.counts.slice(0, 3).map(([k, n]) => <span key={k} className="text-[var(--text-faint)] tabular-nums">{factLabel(tx, k)} · {n}</span>)}
+          {rendering && <span className="text-[var(--text-faint)] animate-pulse" data-testid="cde-rendering">{tx('Generating preview…')}</span>}
         </div>
       </div>
     )
@@ -143,7 +223,7 @@ export function CoverView({ cover, f, size }: { cover: Cover | null; f: CdeFile;
 }
 
 export function FileCover({ store, f, size }: { store: CdeStore; f: CdeFile; size: 'sm' | 'lg' }) {
-  return <CoverView cover={useCover(store, f)} f={f} size={size} />
+  return <CoverView cover={useCover(store, f)} f={f} size={size} rendering={useRendering(f.id)} />
 }
 
 // ── Quick look ───────────────────────────────────────────────────────────────
@@ -196,6 +276,9 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
   const [page, setPage] = useState(1)
   const big = useBig(store, f, page)
   const how = openWith(f)
+  const cover = useCover(store, f)
+  const rendering = useRendering(f.id)
+  const facts = factsOf(cover)
   const a = f.assignment
   return (
     <Dialog title={f.name} onClose={onClose} size="lg"
@@ -203,7 +286,8 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
         {f.service ? <a href={f.service.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--accent)] hover:underline"><ExternalLink size={14} aria-hidden /> {tx('Open the link')}</a>
           : <Quiet onClick={onDownload}><Download size={14} aria-hidden /> {tx('Download')}</Quiet>}
         {big?.kind !== 'empty' && how === 'zip' && <Primary onClick={onUnzip}><FileArchive size={14} aria-hidden /> {tx('Unpack here')}</Primary>}
-        {big?.kind !== 'empty' && how !== 'zip' && how !== 'download' && <Primary onClick={onOpen}><ExternalLink size={14} aria-hidden /> {tx('Open')}</Primary>}
+        {how === 'ifc' && facts && big?.kind !== 'empty' && <Quiet onClick={() => requestRender(store, f, facts, true)} disabled={rendering}><RefreshCw size={14} aria-hidden /> {rendering ? tx('Generating preview…') : tx('Regenerate preview')}</Quiet>}
+        {big?.kind !== 'empty' && how !== 'zip' && how !== 'download' && <Primary onClick={onOpen}><ExternalLink size={14} aria-hidden /> {how === 'ifc' ? tx('Open in 3D') : tx('Open')}</Primary>}
       </>}>
       <div className="space-y-3" data-testid="cde-quicklook">
         <p className="text-[12px] text-[var(--text-faint)] break-all">
@@ -233,7 +317,13 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
                 {big.total > big.items.length && <li className="px-3 py-1.5 text-[var(--text-faint)]">{tx('+{{count}} more', { count: big.total - big.items.length })}</li>}
               </ul>
             )
-            : big.kind === 'facts' ? <IfcFacts facts={big.facts} />
+            : big.kind === 'facts' && cover?.kind === 'render' ? (
+              <div className="w-full">
+                <RenderTile cover={cover} autoPlay className="w-full aspect-[16/10] bg-[var(--surface)]" />
+                <IfcFacts facts={big.facts} />
+              </div>
+            )
+            : big.kind === 'facts' ? <div className="w-full">{rendering && <p className="px-4 pt-3 text-[12px] text-[var(--text-faint)] animate-pulse" data-testid="cde-rendering">{tx('Generating preview…')}</p>}<IfcFacts facts={big.facts} /></div>
             : big.kind === 'geo' ? <GeoFactsList facts={big.facts} />
             : <span className="text-[12.5px] text-[var(--text-faint)] p-6 text-center">{tx('No preview for this type. Download it to open it in its own app.')}</span>}
         </div>
