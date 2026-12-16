@@ -8,6 +8,7 @@
 // admin — treat that code as "denied", not as a missing resource, when it
 // comes from the gate probe (GET /admin/overview).
 
+import type { StoredPlan } from '../plans/entitlements'
 import type { Result } from '../result'
 import { isCloudEnabled, type ApiError } from './api-client'
 
@@ -53,7 +54,7 @@ const jsonInit = (method: string, body: unknown): RequestInit => ({
 
 // ── Types (snake_case: the Worker's wire format) ──────────────────────────────
 
-export type PlanId = 'free' | 'pro' | 'org'
+export type PlanId = StoredPlan
 export type OrgRole = 'owner' | 'admin' | 'manager' | 'member' | 'viewer'
 
 export interface AdminOverview {

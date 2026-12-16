@@ -1974,7 +1974,7 @@
   "Use a PNG, SVG or JPG.": "Usa PNG, SVG o JPG.",
   "Your logo": "Tu logotipo",
   "Your logo here": "Tu logotipo aquí",
-  "Your plan prints the tools without a brand. The Team plan adds yours.": "Tu plan imprime las herramientas sin marca. El plan Team añade la tuya.",
+  "Your plan prints the tools without a brand. The Project plan adds yours.": "Tu plan imprime las herramientas sin marca. El plan Proyecto añade la tuya.",
   "Add a webhook": "Añadir un webhook",
   "Add webhook": "Añadir webhook",
   "All events": "Todos los eventos",
@@ -2176,5 +2176,10 @@
   "Your container": "Tu contenedor",
   "Files that sort themselves into folders": "Archivos que se ordenan solos en carpetas",
   "3D scenes, workflows and a tender register": "Escenas 3D, flujos de trabajo y registro de licitación",
-  "Quality gate, roles and branded client pages": "Control de calidad, roles y páginas de cliente con tu marca"
+  "Quality gate, roles and branded client pages": "Control de calidad, roles y páginas de cliente con tu marca",
+  "{{seats}} seats included. Suppliers and guests are free.": "{{seats}} puestos incluidos. Los proveedores y los invitados son gratis.",
+  "Active projects": "Proyectos activos",
+  "Only the owner of the company can buy a plan.": "Solo el propietario de la empresa puede comprar un plan.",
+  "Project belongs to a company. Write its name and try again.": "El plan Proyecto es de una empresa. Escribe su nombre y vuelve a intentarlo.",
+  "Your company already has a plan. Change it in Credits & billing.": "Tu empresa ya tiene un plan. Cámbialo en Créditos y facturación."
 }

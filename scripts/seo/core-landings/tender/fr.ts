@@ -32,7 +32,7 @@ export const tender: PageCopy = {
           "Déduit l’état de la preuve : satisfaite, non satisfaite, ouverte. Une personne peut accorder une dérogation ou déclarer une exigence sans objet, toujours avec un motif et un nom.",
           "Privilégie les révisions récentes d’une même maquette, pour qu’un ancien échec ne masque pas une correction.",
           "Exporte le registre en fichier à partager, importer et conserver avec le projet.",
-          "Met votre logo, votre nom et votre couleur sur la matrice de conformité, avec le plan Team.",
+          "Met votre logo, votre nom et votre couleur sur la matrice de conformité, avec le plan Projet.",
         ] },
         { h: "Il ne fait pas", items: [
           "Lire le DCE avec de l’IA. Les propositions viennent de règles sur les phrases et chacune attend qu’une personne l’accepte.",

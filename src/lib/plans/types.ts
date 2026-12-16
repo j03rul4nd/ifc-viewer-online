@@ -5,7 +5,7 @@
 // Source of truth for prices and contents: docs-planning/12, 16, 17, 19, 20.
 
 /** Every plan, in the order the pricing page shows them. */
-export type PlanKey = 'free' | 'pro' | 'team' | 'reception' | 'developer' | 'enterprise'
+export type PlanKey = 'free' | 'pro' | 'reception' | 'developer' | 'enterprise'
 
 /** Plans that can be bought online (Enterprise is a sales call). */
 export type SellablePlanKey = Exclude<PlanKey, 'free' | 'enterprise'>

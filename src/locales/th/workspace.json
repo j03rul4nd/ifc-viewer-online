@@ -1974,7 +1974,7 @@
   "Use a PNG, SVG or JPG.": "ใช้ PNG, SVG หรือ JPG",
   "Your logo": "โลโก้ของคุณ",
   "Your logo here": "โลโก้ของคุณที่นี่",
-  "Your plan prints the tools without a brand. The Team plan adds yours.": "แพ็กเกจของคุณพิมพ์เครื่องมือโดยไม่มีแบรนด์ แพ็กเกจ Team เพิ่มแบรนด์ของคุณ",
+  "Your plan prints the tools without a brand. The Project plan adds yours.": "แพ็กเกจของคุณพิมพ์เครื่องมือโดยไม่มีแบรนด์ แพ็กเกจ Project เพิ่มแบรนด์ของคุณ",
   "Add a webhook": "เพิ่ม Webhook",
   "Add webhook": "เพิ่ม Webhook",
   "All events": "ทุกเหตุการณ์",
@@ -2176,5 +2176,10 @@
   "Your container": "คอนเทนเนอร์ของคุณ",
   "Files that sort themselves into folders": "ไฟล์จัดเข้าโฟลเดอร์ให้เอง",
   "3D scenes, workflows and a tender register": "ฉาก 3D เวิร์กโฟลว์ และทะเบียนประกวดราคา",
-  "Quality gate, roles and branded client pages": "ด่านคุณภาพ บทบาท และหน้าลูกค้าที่มีแบรนด์ของคุณ"
+  "Quality gate, roles and branded client pages": "ด่านคุณภาพ บทบาท และหน้าลูกค้าที่มีแบรนด์ของคุณ",
+  "{{seats}} seats included. Suppliers and guests are free.": "รวม {{seats}} ที่นั่ง ซัพพลายเออร์และผู้เยี่ยมชมใช้ฟรี",
+  "Active projects": "โครงการที่ใช้งานอยู่",
+  "Only the owner of the company can buy a plan.": "เฉพาะเจ้าของบริษัทเท่านั้นที่ซื้อแพ็กเกจได้",
+  "Project belongs to a company. Write its name and try again.": "แพ็กเกจ Project เป็นของบริษัท กรอกชื่อบริษัทแล้วลองอีกครั้ง",
+  "Your company already has a plan. Change it in Credits & billing.": "บริษัทของคุณมีแพ็กเกจอยู่แล้ว เปลี่ยนได้ที่เครดิตและการเรียกเก็บเงิน"
 }

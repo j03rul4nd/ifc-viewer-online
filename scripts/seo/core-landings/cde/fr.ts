@@ -29,7 +29,7 @@ export const cde: PageCopy = {
       ps: [
         "Fichiers : archives ZIP décompressées dans le navigateur, dossiers avec une couleur et une icône, épingles, marque « important », fichier attribué avec un commentaire et une échéance, et un aperçu rapide qui marche aussi sur téléphone. Voir le [guide des fichiers](helpFiles).",
         "Équipe : des rôles en mots simples, un éditeur de rôles avec des interrupteurs voir, modifier et approuver par domaine, et un rôle différent pour une personne sur un seul projet. Voir le [guide de l’équipe](helpTeam).",
-        "Recherche et marque : Ctrl+K (Cmd+K sur Mac) trouve fichiers, projets, personnes, écrans et guides, avec favoris et éléments récents. Avec le plan Team, votre logo, votre nom et votre couleur figurent sur les rapports, le certificat, le rapport de jalon, la matrice de conformité, les tickets BCF et les liens partagés du visualiseur. Voir le [guide de la recherche](helpSearch) et le [guide de la marque](helpBrand).",
+        "Recherche et marque : Ctrl+K (Cmd+K sur Mac) trouve fichiers, projets, personnes, écrans et guides, avec favoris et éléments récents. Avec le plan Projet, votre logo, votre nom et votre couleur figurent sur les rapports, le certificat, le rapport de jalon, la matrice de conformité, les tickets BCF et les liens partagés du visualiseur. Voir le [guide de la recherche](helpSearch) et le [guide de la marque](helpBrand).",
         "Chaque section a une courte visite guidée, et le centre d’aide propose des guides sur les [workflows](helpWorkflows), les [checklists](helpChecklists), les [livraisons](helpDelivery) et les [intégrations](helpIntegrations), avec le journal d’audit, son export CSV et des webhooks signés en HMAC-SHA256. En accès anticipé, tout reste dans ce navigateur.",
       ],
     },
@@ -53,7 +53,7 @@ export const cde: PageCopy = {
     {
       kind: 'text', label: "Prix", h2: "Ce que ça coûte",
       ps: [
-        "Fichiers et recherche font partie des offres payantes ; les rôles d’équipe font partie de l’offre Team. La facturation ouvre en janvier 2027 et les prix sont sur la [page des tarifs](pricing). Rejoignez-y l’accès anticipé et nous vous écrirons à l’ouverture.",
+        "Fichiers et recherche font partie des offres payantes ; les rôles d’équipe font partie de l’offre Projet. La facturation ouvre en janvier 2027 et les prix sont sur la [page des tarifs](pricing). Rejoignez-y l’accès anticipé et nous vous écrirons à l’ouverture.",
         "La visionneuse, le validateur et le [contrôle des livraisons](delivery) restent gratuits et tournent toujours dans votre navigateur.",
       ],
     },

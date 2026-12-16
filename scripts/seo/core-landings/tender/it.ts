@@ -32,7 +32,7 @@ export const tender: PageCopy = {
           "Ricava lo stato dall’evidenza: soddisfatto, non soddisfatto, aperto. Una persona può esentare un requisito o segnarlo come non applicabile, sempre con motivo e nome.",
           "Dà precedenza alle revisioni nuove dello stesso modello, così un vecchio errore non nasconde una correzione.",
           "Esporta il registro come file da condividere, importare e conservare con il progetto.",
-          "Mette logo, nome e colore del tuo studio sulla matrice di conformità, con il piano Team.",
+          "Mette logo, nome e colore del tuo studio sulla matrice di conformità, con il piano Progetto.",
         ] },
         { h: "Non fa", items: [
           "Leggere il bando con l’IA. Le proposte nascono da regole sulle frasi e ognuna attende che una persona la accetti.",

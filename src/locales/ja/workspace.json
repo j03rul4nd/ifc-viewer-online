@@ -1974,7 +1974,7 @@
   "Use a PNG, SVG or JPG.": "PNG・SVG・JPG を使ってください。",
   "Your logo": "あなたのロゴ",
   "Your logo here": "ここにロゴ",
-  "Your plan prints the tools without a brand. The Team plan adds yours.": "現在のプランではブランドなしで出力されます。Team プランで自社ブランドを追加できます。",
+  "Your plan prints the tools without a brand. The Project plan adds yours.": "現在のプランではブランドなしで出力されます。Project プランで自社ブランドを追加できます。",
   "Add a webhook": "Webhook を追加",
   "Add webhook": "Webhook を追加",
   "All events": "すべてのイベント",
@@ -2176,5 +2176,10 @@
   "Your container": "あなたのコンテナ",
   "Files that sort themselves into folders": "ファイルが自動でフォルダに整理",
   "3D scenes, workflows and a tender register": "3D シーン、ワークフロー、入札レジスター",
-  "Quality gate, roles and branded client pages": "品質ゲート、ロール、自社ブランドの顧客ページ"
+  "Quality gate, roles and branded client pages": "品質ゲート、ロール、自社ブランドの顧客ページ",
+  "{{seats}} seats included. Suppliers and guests are free.": "{{seats}} 席が含まれます。サプライヤーとゲストは無料です。",
+  "Active projects": "進行中のプロジェクト",
+  "Only the owner of the company can buy a plan.": "プランを購入できるのは会社のオーナーだけです。",
+  "Project belongs to a company. Write its name and try again.": "Project プランは会社単位です。会社名を入力してもう一度お試しください。",
+  "Your company already has a plan. Change it in Credits & billing.": "会社にはすでにプランがあります。「クレジットと請求」で変更してください。"
 }

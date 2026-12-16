@@ -39,7 +39,7 @@ import ClientPages from './sections/ClientPages'
 export type SectionId = 'overview' | 'delivery' | 'projects' | 'jobs' | 'certificates' | 'team' | 'billing' | 'settings' | 'privacy' | 'support' | 'scenes' | 'data'
   | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows' | 'files' | 'pages'
 
-/** Plans in rank order; a section is open to its plan and every plan above. */
+/** Plans in rank order; 'team' is the internal id of the plan sold as Project (lib/pricing/catalog.ts). a section is open to its plan and every plan above. */
 export const PLAN_RANK = { pro: 1, team: 2 } as const
 export type PaidPlan = keyof typeof PLAN_RANK
 

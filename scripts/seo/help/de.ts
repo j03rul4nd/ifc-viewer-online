@@ -120,7 +120,7 @@ export const de: HelpCopy = {
         ['Wo Sie sie einstellen', 'Öffnen Sie Einstellungen und suchen Sie Deine Marke in Viewer und Bericht. Geben Sie den Firmennamen ein, laden Sie ein Logo hoch (PNG, SVG oder JPG, bis 512 KB), wählen Sie eine Akzentfarbe und schreiben Sie eine Fußzeile, etwa Ihre Adresse oder einen Hinweis. Die Vorschau daneben zeigt das Ergebnis; klicken Sie Speichern.'],
         ['Wo sie erscheint', 'Einmal einstellen: Prüfbericht und Zertifikat, der Bericht der Qualitätsschranke, die Erfüllungsmatrix, BCF-Themen und geteilte Viewer-Links tragen sie. Geteilte Links zeigen eine Leiste "Geteilt von" mit Ihrem Namen und Ihrer Farbe.'],
         ['Lesbare Farben', 'Wäre Text auf Ihrer Farbe schwer lesbar, weist die Seite darauf hin; wählen Sie eine dunklere oder hellere. Keine Farbe kehrt zur Standardfarbe zurück.'],
-        ['Tarife', 'Die Marke gehört zum Team-Tarif. In anderen Tarifen werden Berichte ohne Marke gedruckt. Marke entfernen entfernt sie überall.'],
+        ['Tarife', 'Die Marke gehört zum Projekt-Tarif. In anderen Tarifen werden Berichte ohne Marke gedruckt. Marke entfernen entfernt sie überall.'],
       ],
     },
     delivery: {

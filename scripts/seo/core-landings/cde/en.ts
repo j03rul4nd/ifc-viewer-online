@@ -33,7 +33,7 @@ export const cde: PageCopy = {
       ps: [
         "Files: ZIP archives unpacked in the browser, folders with a colour and an icon, pins, an important flag, a file assigned with a comment and a due date, and a quick look that also works on a phone. See the [files guide](helpFiles).",
         "Team: roles in plain words, a role builder with view, edit and approve switches by area, and a different role for one person on one project. See the [team guide](helpTeam).",
-        "Search and brand: Ctrl+K (Cmd+K on a Mac) finds files, projects, people, screens and guides, with favourites and recent items. On the Team plan your logo, name and colour go on reports, the certificate, the gate report, the compliance matrix, BCF issues and shared viewer links. See the [search guide](helpSearch) and the [brand guide](helpBrand).",
+        "Search and brand: Ctrl+K (Cmd+K on a Mac) finds files, projects, people, screens and guides, with favourites and recent items. On the Project plan your logo, name and colour go on reports, the certificate, the gate report, the compliance matrix, BCF issues and shared viewer links. See the [search guide](helpSearch) and the [brand guide](helpBrand).",
         "Every section has a short guided tour, and the help centre has guides for [workflows](helpWorkflows), [checklists](helpChecklists), [delivery](helpDelivery) and [integrations](helpIntegrations), with the audit log, its CSV export and webhooks signed with HMAC-SHA256. In the early access all of it stays in this browser.",
       ],
     },
@@ -57,7 +57,7 @@ export const cde: PageCopy = {
     {
       kind: 'text', label: 'Price', h2: 'What it costs',
       ps: [
-        'Files and search are part of the paid plans; roles for a team are part of the Team plan. Billing opens in January 2027, and prices are on the [pricing page](pricing). Join the early access there and we will write when it opens.',
+        'Files and search are part of the paid plans; roles for a team are part of the Project plan. Billing opens in January 2027, and prices are on the [pricing page](pricing). Join the early access there and we will write when it opens.',
         'The viewer, the validator and [delivery control](delivery) stay free and keep running in your browser.',
       ],
     },
