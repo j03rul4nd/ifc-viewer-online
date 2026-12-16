@@ -27,7 +27,7 @@ import { COPY } from './pricing/pricing-i18n'
 import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
-import { isoCss, isoFigure } from './pricing/iso-explainers'
+import { FUNNEL_COPY } from './pricing/funnel-copy'
 import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
@@ -153,6 +153,7 @@ function plans(lang: PricingLang): string {
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
       <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(FOUNDER_COPY[lang].more)}</a></p>
+      <p class="soft-ask">${esc(FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
 
@@ -198,9 +199,9 @@ function more(lang: PricingLang): string {
         </article>`
   return `
     <section class="sec wrap" id="more" aria-labelledby="more-h">
-      <h2 id="more-h">${esc(c.reception.h2)}</h2>
+      <details class="fold"><summary><span class="fold-h" id="more-h">${esc(c.reception.h2)}</span><span class="fold-sub">${esc(FUNNEL_COPY[lang].teamsMore)}</span></summary>
       <div class="minis">${item('organization', fill(c.reception.org, { p: eur(lang, PRICES.organization.fromMonthly) }), esc(c.reception.orgBody), c.cta.talk)}${item('api', fill(m.apiPrice, { p: eur(lang, PRICES.api.monthly), n: new Intl.NumberFormat(lang).format(PRICES.api.includedChecks), c: eurCents(lang, PRICES.api.perCheck) }), esc(m.api), c.cta.talk)}${item('enterprise', fill(m.entPrice, { p: eur(lang, PRICES.enterprise.fromYearly) }), `${esc(m.ent)} <a href="/on-premise-ifc-validator/">${esc(m.onPrem)}</a>`, c.cta.talk)}
-      </div>
+      </div></details>
     </section>`
 }
 
@@ -225,7 +226,8 @@ function notify(lang: PricingLang): string {
     <section class="sec wrap" id="notify" aria-labelledby="notify-h">
       <form class="wl notify" novalidate>
         <h2 id="notify-h">${esc(p.notifyH2)}</h2>
-        <p class="sub">${esc(c.dialog.desc)}</p>
+        <p class="sub">${esc(FUNNEL_COPY[lang].closeAsk)}</p>
+        <p class="sub small">${esc(c.dialog.desc)}</p>
         <fieldset class="chips"><legend>${esc(p.planLegend)}</legend>${chips}</fieldset>
         <label for="wl-email">${esc(c.dialog.email)}</label>
         <span class="wl-row"><input id="wl-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
@@ -269,7 +271,7 @@ function scenes(lang: PricingLang): string {
     return `<li><p class="scene-n">${esc(sc.name)}</p><h3>${esc(sc.title)}</h3><p>${esc(sc.body)}</p>${fig}</li>`
   }).join('')
   return `
-    <section class="sec wrap" id="story" data-block="scenes" aria-labelledby="story-h">
+    <section class="sec wrap" id="story" aria-labelledby="story-h">
       <h2 id="story-h">${esc(s.scenesH2)}</h2>
       <ol class="scenes">${li}</ol>
     </section>`
@@ -292,11 +294,12 @@ function workspace(lang: PricingLang): string {
           <source src="/media/launch/${dir}/files.mp4" type="video/mp4" />
         </video>
       </figure>
-      <ul class="ws-feats">${li}</ul>
+      <details class="fold"><summary><span class="fold-h">${esc(fill(FUNNEL_COPY[lang].wsMore, { n: FEATURE_ORDER.length }))}</span></summary>
+      <ul class="ws-feats">${li}</ul></details>
     </section>`
 }
 
-const WS_CSS = '#workspace .clip{margin:20px 0}#workspace video{width:100%;height:auto;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.25))}.ws-feats{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.ws-feats li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;padding:14px 16px}.ws-feats h3{margin:6px 0 4px;font-size:15px}.ws-feats p{margin:0;font-size:14px;opacity:.85}.ws-plan{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}'
+const WS_CSS = '#workspace .clip{margin:24px 0 0}#workspace video{width:100%;height:auto;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.25))}.ws-feats{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}.ws-feats li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;padding:14px 16px}.ws-feats h3{margin:6px 0 4px;font-size:15px}.ws-feats p{margin:0;font-size:14px;opacity:.85}.ws-plan{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}'
 
 function compare(lang: PricingLang): string {
   const s = STORY[lang], v = storyVars(lang)
@@ -305,7 +308,7 @@ function compare(lang: PricingLang): string {
     return `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) => `<td${i === 2 ? ' class="us"' : ''}>${esc(fill(c, v))}</td>`).join('')}</tr>`
   }).join('')
   return `
-    <section class="sec wrap" id="compare" data-block="compare" aria-labelledby="compare-h">
+    <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">${esc(s.cmpH2)}</h2>
       <div class="cmp3"><table><thead><tr><td></td>${s.cmpCols.map((c, i) => `<th scope="col"${i === 2 ? ' class="us"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       <p class="anchor">${esc(s.cmpNote)}</p>
@@ -320,7 +323,7 @@ export function faqItems(lang: PricingLang): { q: string; a: string }[] {
 
 function faq(lang: PricingLang): string {
   return `
-    <section class="sec wrap" id="faq" data-block="faq" aria-labelledby="faq-h">
+    <section class="sec wrap" id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">${esc(STORY[lang].faqH2)}</h2>
       <div class="faq">${faqItems(lang).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
     </section>`
@@ -329,7 +332,7 @@ function faq(lang: PricingLang): string {
 function close(lang: PricingLang): string {
   const s = STORY[lang], home = lang === 'en' ? '/' : `/${lang}/`
   return `
-    <section class="sec wrap close" id="close" data-block="close" aria-labelledby="close-h">
+    <section class="sec wrap close" id="close" aria-labelledby="close-h">
       <h2 id="close-h">${esc(s.closeH2)}</h2>
       <p><a class="btn btn-main" href="${home}" data-cta="close_check" hreflang="${lang}">${esc(s.cta)}</a></p>
       <p class="small">${esc(fill(s.closeNote, storyVars(lang)))}</p>
@@ -396,7 +399,7 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${WS_CSS}${isoCss()}</style>
+  <style>${PAGE_CSS}${WS_CSS}</style>
 </head>
 <body>
   <a class="skip" href="#plans">${esc(c.plans.h2)}</a>
@@ -418,17 +421,28 @@ ${hero(lang)}
 <div data-block="plans">
 ${plans(lang)}
 ${ladder(lang)}
-    <section class="wrap isx-strip">${isoFigure('flow', lang)}</section>
-${more(lang)}
-${split(lang)}
-${notify(lang)}
 </div>
+<div data-block="scenes">
 ${scenes(lang)}
 ${workspace(lang)}
+</div>
+<div data-block="compare">
 ${compare(lang)}
+${split(lang)}
+${more(lang)}
+</div>
+<div data-block="faq">
 ${faq(lang)}
+</div>
+<div data-block="close" class="finale">
 ${close(lang)}
+${notify(lang)}
+</div>
   </main>
+  <nav class="sticky-cta" id="sticky-cta" aria-label="${esc(c.plans.h2)}">
+    <a class="btn btn-main" href="${home}" data-cta="sticky_free" hreflang="${lang}">${esc(c.cta.free)}</a>
+    <a class="btn btn-quiet" href="#notify" data-cta="sticky_notify">${esc(FUNNEL_COPY[lang].sticky)}</a>
+  </nav>
 
   <footer class="wrap foot">
     <nav aria-label="${esc(LANG_NAME[lang])}" class="langs">${PRICING_LANGS.map((l) => l === lang
@@ -780,6 +794,55 @@ h3{font-size:var(--t-l)}
 
 .foot{margin-top:88px;padding-top:24px;padding-bottom:40px;border-top:1px solid var(--line);font-size:var(--t-s);color:var(--text-3)}
 .foot a{color:var(--text-2);text-decoration:none;margin-right:16px;display:inline-block;line-height:2}
+/* T-950 funnel layout: one spacing scale (8/16/24/48/72), text that wraps inside its box, folds instead of walls. */
+h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
+:lang(ja) *,:lang(zh) *,:lang(th) *{word-break:normal;line-break:strict;overflow-wrap:anywhere}
+.sec{padding-top:72px}
+.plans{padding-top:40px}
+@media (max-width:719px){.sec{padding-top:48px}.plans{padding-top:24px}}
+.sec > h2{max-width:28ch}
+.sec > .sub,.lead,.faq p,.anchor,.founder,.soft-ask{max-width:68ch}
+.step-price,.mini-price,.glance strong,.cmp3 td{font-variant-numeric:tabular-nums}
+.card .btn{margin-top:4px}
+.card .shot{margin-top:auto}
+@media (max-width:679px){.card .shot{display:none}.card{gap:10px;padding:20px 18px}.amt{font-size:38px}}
+.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
+.fold{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.fold > summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 44px 16px 20px;cursor:pointer;list-style:none;position:relative;font-weight:600}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary::after{content:'';position:absolute;right:20px;top:22px;width:8px;height:8px;border-right:1.5px solid var(--text-2);border-bottom:1.5px solid var(--text-2);transform:rotate(45deg);transition:transform .15s}
+.fold[open] > summary::after{transform:rotate(-135deg);top:26px}
+.fold > summary:hover .fold-h{color:var(--accent-text)}
+.fold-h{font-size:var(--t-l);font-weight:650;letter-spacing:-.01em}
+.fold-sub{font-size:var(--t-s);color:var(--text-2);font-weight:400}
+.fold > .minis,.fold > .ws-feats{margin:0;padding:0 20px 20px}
+#more .fold{margin-top:0}
+#workspace .clip{margin:24px 0 0}
+.ws-feats{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.split .col{padding:22px}
+.cmp3{border:1px solid var(--line);border-radius:14px}
+.cmp3 table{min-width:520px}
+.cmp3 tbody th{min-width:6.5em;overflow-wrap:normal}
+.cmp3 tr:last-child th,.cmp3 tr:last-child td{border-bottom:0}
+.faq{margin-top:24px}
+.finale{margin:88px auto 0;max-width:1160px;padding:0 16px}
+@media (min-width:720px){.finale{padding:0 28px}}
+.finale > section{max-width:none;padding-left:0;padding-right:0}
+.finale .close{padding:48px 24px 8px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--panel)}
+.finale .close h2{max-width:24ch;margin:0 auto}
+.finale #notify{padding:8px 24px 40px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--panel)}
+.finale .notify{margin:0 auto;border:0;padding:24px 0 0;background:none;border-top:1px solid var(--line);border-radius:0;max-width:560px}
+.notify .small{font-size:var(--t-s)}
+.finale .notify{text-align:center;justify-items:center}.finale .notify .sub{margin-left:auto;margin-right:auto}.finale .chips{justify-content:center}.finale .notify .wl-row{width:100%}.finale .notify > label{justify-self:start}
+.finale + .foot,.foot{margin-top:72px}
+.sticky-cta{display:none}
+@media (max-width:719px){
+  .sticky-cta{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--canvas);border-top:1px solid var(--line);transition:transform .2s}
+  .sticky-cta .btn{flex:1 1 0;min-width:0;min-height:44px;padding:8px 10px;font-size:13px;white-space:normal;line-height:1.2}
+  .sticky-cta.off{transform:translateY(110%)}
+  body{padding-bottom:72px}
+}
+
 .foot a:hover{color:var(--text)}
 .langs{display:flex;flex-wrap:wrap;gap:4px 0;margin-bottom:14px}
 .langs span{margin-right:16px;color:var(--text)}
@@ -843,6 +906,12 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
      track('email_captured',{source:source,surface:'pricing',plan:p,already_subscribed:!!res.d.already});
      track('lead_submitted',{surface:'pricing',source:source,plan:p})}else{throw new Error()}})
    .catch(function(){msg.className='msg';msg.textContent=T.err;submit.disabled=false;track('pricing_email_error',{plan:p})})});
+
+// Phones: the sticky bar steps aside while the hero, the plans' own buttons or the final form are on screen.
+var bar=document.getElementById('sticky-cta');
+if(bar&&'IntersectionObserver' in window){var seen={};var io=new IntersectionObserver(function(es){es.forEach(function(x){seen[x.target.id]=x.isIntersecting});
+  bar.classList.toggle('off',!!(seen['story-hero']||seen.close||seen.notify))},{threshold:0});
+ ['story-hero','close','notify'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)})}
 
 // The €19 certified pack (T-435): billing opens in January 2027, so the button
 // reserves it on the same email list. Only a saved answer is shown as reserved.
