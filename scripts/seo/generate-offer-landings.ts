@@ -19,6 +19,8 @@
 // Usage:
 //   npx tsx scripts/seo/generate-offer-landings.ts
 
+import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { jpgSize } from './jpg-size'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,7 +37,7 @@ import { CALLOUTS, HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SAMPLE_
 import { DETAILS } from './offer-landings/details'
 import type { Lang, Offer, OfferCopy } from './offer-landings/types'
 import { COPY } from './offer-landings/copy'
-import { DELIVERY_LINK_LABEL } from './delivery-demo'
+import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 
 export { COPY }
 
@@ -53,11 +55,16 @@ export const pagePath = (o: Offer, l: Lang): string => `/${SLUGS[o][l]}/`
 export const pageUrl = (o: Offer, l: Lang): string => `${SITE}${pagePath(o, l)}`
 export const validatorPath = (l: Lang): string => (l === 'en' ? '/ifc-validator/' : `/${l}/${VALIDATOR_SLUG[l as keyof typeof VALIDATOR_SLUG]}/`)
 /** Where "try it" goes: the hosted delivery demo once it exists, else the free validator. */
-export const demoHref = (o: Offer, l: Lang): string => (o === 'delivery' && LIVE_DEMO ? LIVE_DEMO : validatorPath(l))
+export const demoHref = (o: Offer, l: Lang): string => (o === 'delivery' && LIVE_DEMO ? deliveryDemo(l) : validatorPath(l))
 export const ctaPricing = (o: Offer, l: Lang): string => `${pricingPath(l)}?role=${ROLE[o]}`
-export const videoSrc = (o: Offer, ext: 'webm' | 'mp4') => `${VIDEO_DIR}${VIDEO[o].id}-demo.${ext}`
-export const posterSrc = (o: Offer) => `${VIDEO_DIR}${VIDEO[o].id}-poster.jpg`
-export const stepSrc = (o: Offer, i: number, light = false) => `${VIDEO_DIR}${VIDEO[o].id}-step-${i + 1}${light ? '-light' : ''}.jpg`
+// Captures and recordings of the app are made once per language (English has no suffix).
+export const videoSrc = (o: Offer, ext: 'webm' | 'mp4', l: Lang) => localizedSrc(`${VIDEO_DIR}${VIDEO[o].id}-demo.${ext}`, true, l)
+export const posterSrc = (o: Offer, l: Lang) => localizedSrc(`${VIDEO_DIR}${VIDEO[o].id}-poster.jpg`, true, l)
+export const stepSrc = (o: Offer, i: number, l: Lang, light = false) => localizedSrc(`${VIDEO_DIR}${VIDEO[o].id}-step-${i + 1}${light ? '-light' : ''}.jpg`, true, l)
+export function heroShot(o: Offer, l: Lang): Shot {
+  const path = localizedSrc(HERO[o].path, true, l), { w, h } = jpgSize(path)
+  return { path, width: w, height: h, webp: [[w, path.replace(/\.jpg$/, '.webp')]] }
+}
 export const captionsSrc = (o: Offer, l: Lang) => `${VIDEO_DIR}captions/${VIDEO[o].id}.${l}.vtt`
 
 /** Where a [text](key) link goes, in the page's language. */
@@ -111,11 +118,11 @@ export function vtt(o: Offer, l: Lang): string {
 // ── Sections ─────────────────────────────────────────────────────────────────
 function videoSection(o: Offer, l: Lang): string {
   const p = page(o, l), ui = COPY[l].ui
-  const mp4 = existsSync(join(PUBLIC, videoSrc(o, 'mp4'))) ? `\n            <source src="${videoSrc(o, 'mp4')}" type="video/mp4" />` : ''
+  const mp4 = existsSync(join(PUBLIC, videoSrc(o, 'mp4', l))) ? `\n            <source src="${videoSrc(o, 'mp4', l)}" type="video/mp4" />` : ''
   return sec(p.video.label, p.video.h2, `<p class="sub">${esc(p.video.sub)}</p>
         <figure class="video">
-          <video controls playsinline preload="none" muted poster="${posterSrc(o)}" width="1280" height="720" data-video="${VIDEO[o].id}" aria-label="${esc(p.video.title)}">
-            <source src="${videoSrc(o, 'webm')}" type="video/webm" />${mp4}
+          <video controls playsinline preload="none" muted poster="${posterSrc(o, l)}" width="1280" height="720" data-video="${VIDEO[o].id}" aria-label="${esc(p.video.title)}">
+            <source src="${videoSrc(o, 'webm', l)}" type="video/webm" />${mp4}
             <track kind="captions" src="${captionsSrc(o, l)}" srclang="${l}" label="${LANG_NAME[l]}" default />
           </video>
         </figure>
@@ -137,7 +144,7 @@ function stepsSection(o: Offer, l: Lang): string {
     const marks = pts.map(([x, y], j) => `<span class="co" style="left:${x}%;top:${y}%" aria-hidden="true">${j + 1}</span>`).join('')
     return `<div role="tabpanel" id="sp-${i}" aria-labelledby="st-${i}"${i === 0 ? '' : ' hidden'}>
             <p>${esc(s.p)}</p>
-            <div class="cap">${img(stepSrc(o, i), s.alt, '')}${existsSync(join(PUBLIC, stepSrc(o, i, true))) ? img(stepSrc(o, i, true), s.alt, ' class="lt"') : ''}${marks}</div>
+            <div class="cap">${img(stepSrc(o, i, l), s.alt, '')}${existsSync(join(PUBLIC, stepSrc(o, i, l, true))) ? img(stepSrc(o, i, l, true), s.alt, ' class="lt"') : ''}${marks}</div>
             <ol class="co-list">${labels.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
           </div>`
   }).join('\n          ')
@@ -256,7 +263,7 @@ function captureSection(o: Offer, l: Lang): string {
           <p class="msg" role="status"></p>
           <p class="form-note">${rich(ui.privacy, l, o)}</p>
         </form>
-        <p class="free"><a href="${demoHref(o, l)}" data-cta="${o}_bottom">${esc(demoLabel(o, l))} →</a></p>
+        <p class="free"><a href="${esc(demoHref(o, l))}" data-cta="${o}_bottom">${esc(demoLabel(o, l))} →</a></p>
       </div>
     </section>`
 }
@@ -438,7 +445,7 @@ export const ROI_SAVED_SHARE = 0.75
 export function renderRaw(o: Offer, l: Lang): string {
   const p = page(o, l), ui = COPY[l].ui
   const canonical = pageUrl(o, l)
-  const hero = HERO[o]
+  const hero = heroShot(o, l)
   const app = appPath(l)
   const other = OFFERS.find((x) => x !== o)!
   const icp = o === 'delivery' ? 'contractor' : 'engineering'
@@ -446,7 +453,7 @@ export function renderRaw(o: Offer, l: Lang): string {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: p.title, description: p.desc, inLanguage: l, isPartOf: { '@id': `${SITE}/` }, dateModified: LASTMOD },
-      { '@type': 'VideoObject', name: p.video.title, description: plain(p.video.cues.join(' ')), thumbnailUrl: `${SITE}${posterSrc(o)}`, contentUrl: `${SITE}${videoSrc(o, 'webm')}`,
+      { '@type': 'VideoObject', name: p.video.title, description: plain(p.video.cues.join(' ')), thumbnailUrl: `${SITE}${posterSrc(o, l)}`, contentUrl: `${SITE}${videoSrc(o, 'webm', l)}`,
         uploadDate: LASTMOD, duration: `PT${VIDEO[o].duration}S`, inLanguage: l },
       { '@type': 'FAQPage', mainEntity: faqItems(o, l).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
@@ -502,7 +509,7 @@ ${json(ld)}
         <p class="lead">${rich(p.lead, l, o)}</p>
         <div class="go">
           <a href="#early-access" class="btn" data-cta="${o}_hero">${esc(p.cta)}</a>
-          <a href="${demoHref(o, l)}" class="alt" data-cta="${o}_demo">${esc(demoLabel(o, l))}</a>
+          <a href="${esc(demoHref(o, l))}" class="alt" data-cta="${o}_demo">${esc(demoLabel(o, l))}</a>
         </div>
         <p class="note">${esc(p.note)}</p>
         ${o === 'report' ? `<div class="proof">
@@ -588,7 +595,7 @@ export function sitemapBlock(): string {
     <priority>${l === 'en' ? '0.9' : '0.8'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(o, x)}" />`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(o, 'en')}" />
-    <image:image><image:loc>${SITE}${HERO[o].path}</image:loc></image:image>
+    <image:image><image:loc>${SITE}${heroShot(o, l).path}</image:loc></image:image>
   </url>`)).join('\n')
 }
 

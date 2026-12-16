@@ -27,7 +27,7 @@ export const ROLE: Record<Offer, string> = { delivery: 'receive', report: 'solo'
 /** Pricing (docs/business-growth/SPINE.md, D-370). Euros, VAT excluded. */
 export const PRICE = { project: 149, projectAnnual: 119, report: 19, pack5: 69, pro: 29 } as const
 
-/** The live demo of delivery control (T-372, English only). */
+/** The live demo of delivery control (T-372). */
 export const LIVE_DEMO: string | null = DELIVERY_DEMO
 
 // ── Captures ────────────────────────────────────────────────────────────────

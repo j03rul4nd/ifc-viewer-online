@@ -37,9 +37,9 @@ export const SLUGS: Record<Solution, Record<Lang, string>> = {
 export const ROLE: Record<Solution, 'receive' | 'team'> = { contractors: 'receive', engineering: 'team' }
 
 // ── Captures ────────────────────────────────────────────────────────────────
-// Real captures of the paid workspace, built dark on sample data, from
-// docs-planning/capturas/ (Spanish interface, left menu cropped), encoded with
-// PIL to .jpg (indexed, IPTC rights) + .webp renditions.
+// Real captures of the paid workspace, dark, on sample data, from
+// scripts/seo/workspace-captures/capture.mjs (left menu cropped), one per
+// language: .jpg (indexed, IPTC rights) + .webp renditions.
 
 export const IMAGE_DIR = 'images/solutions/'
 

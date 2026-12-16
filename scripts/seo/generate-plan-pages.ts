@@ -10,6 +10,8 @@
 // (scripts/seo/proof-captures/capture.cjs). Billing is off: the call to action
 // is the pricing page's one email form, with the plan preselected.
 
+import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { jpgSize } from './jpg-size'
 import path from 'path'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -30,18 +32,6 @@ const LANG_NAME: Record<PricingLang, string> = {
 export const planPath = (lang: PricingLang, plan: DetailPlan): string => `${pricingPath(lang)}${plan}/`
 
 const jsonEsc = (s: string): string => s.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
-
-/** Width and height of a JPEG in public/, read from its SOF marker. */
-export function jpgSize(src: string): { w: number; h: number } {
-  const b = readFileSync(path.join(ROOT, 'public', src))
-  let i = 2
-  while (i < b.length) {
-    const m = b[i + 1], len = b.readUInt16BE(i + 2)
-    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }
-    i += 2 + len
-  }
-  throw new Error(`no size in ${src}`)
-}
 
 /** A still (jpg + webp) or a clip (webm + poster). */
 export type Media = { still: string } | { clip: string }
@@ -86,13 +76,13 @@ function launchClips(lang: PricingLang, plan: DetailPlan): string {
 `
 }
 
-function media(m: Media, alt: string, note: string, eager = false): string {
+function media(m: Media, lang: PricingLang, alt: string, note: string, eager = false): string {
   if ('still' in m) {
-    const { w, h } = jpgSize(m.still)
-    return `<picture><source srcset="${m.still.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${m.still}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
+    const src = localizedSrc(m.still, true, lang), { w, h } = jpgSize(src)
+    return `<picture><source srcset="${src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${src}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
   }
-  const poster = `${m.clip}-poster.jpg`, { w, h } = jpgSize(poster)
-  return `<video class="clip" muted loop playsinline preload="none" width="${w}" height="${h}" poster="${poster}" aria-label="${esc(alt)}" title="${esc(note)}"><source src="${m.clip}.webm" type="video/webm" /></video>`
+  const poster = localizedSrc(`${m.clip}-poster.jpg`, true, lang), { w, h } = jpgSize(poster)
+  return `<video class="clip" muted loop playsinline preload="none" width="${w}" height="${h}" poster="${poster}" aria-label="${esc(alt)}" title="${esc(note)}"><source src="${localizedSrc(`${m.clip}.webm`, true, lang)}" type="video/webm" /></video>`
 }
 
 function vars(lang: PricingLang, plan: DetailPlan): Record<string, string | number> {
@@ -157,7 +147,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
             <div class="gain"><dt>${esc(d.savedLabel)}</dt><dd>${f(x.saved)}</dd></div>
           </dl>
         </div>
-        <figure class="frame">${media(FEATURE_MEDIA[plan][i], fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
+        <figure class="frame">${media(FEATURE_MEDIA[plan][i], lang, fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
       </section>${PLAN_EXPLAINERS[plan][i] ? `
       ${isoFigure(PLAN_EXPLAINERS[plan][i]!, lang)}` : ''}`).join('')
   const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
@@ -209,7 +199,7 @@ ${alternates}
       <p class="lead">${f(t.lead)}</p>
       <p class="d-price">${f(t.priceLine)}</p>
       <div class="d-ctas"><a class="btn btn-main" href="${notify}" hreflang="${lang}">${f(d.ctaBtn)}</a><a class="btn btn-quiet" href="${home}" hreflang="${lang}">${esc(d.ctaFree)}</a></div>
-      <figure class="frame hero-frame">${media(hero, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
+      <figure class="frame hero-frame">${media(hero, lang, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
     </section>
 
     <section class="wrap proof" aria-labelledby="proof-h">

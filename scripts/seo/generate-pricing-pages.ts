@@ -18,6 +18,8 @@
 // - Light and dark from docs/COLOR_SYSTEM.md tokens; follows the system, and
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
+import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { jpgSize } from './jpg-size'
 import path from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -69,11 +71,17 @@ export const NOTIFY_PLANS = ['report', 'pro', 'project', 'organization', 'api', 
 type NotifyPlan = (typeof NOTIFY_PLANS)[number]
 
 /** One real product capture per plan (public/screens/proof/, made by scripts/seo/proof-captures/capture.cjs). */
-export const CAPTURES: Record<CardPlan, { src: string; w: number; h: number }> = {
-  free: { src: '/screens/plans/wukang-3d-light.jpg', w: 2160, h: 1350 },
-  report: { src: '/screens/plans/wukang-health.jpg', w: 2160, h: 1350 },
-  pro: { src: '/screens/plans/wukang-clash.jpg', w: 1728, h: 1080 },
-  project: { src: '/screens/proof/delivery-result-light.jpg', w: 2080, h: 961 },
+export const CAPTURES: Record<CardPlan, { src: string }> = {
+  free: { src: '/screens/plans/wukang-3d-light.jpg' },
+  report: { src: '/screens/plans/wukang-health.jpg' },
+  pro: { src: '/screens/plans/wukang-clash.jpg' },
+  project: { src: '/screens/proof/delivery-result-light.jpg' },
+}
+
+/** The same capture with the app in the page's language (English keeps the plain name). */
+export function inLang(img: { src: string }, lang: PricingLang): { src: string; w: number; h: number } {
+  const src = localizedSrc(img.src, true, lang)
+  return { src, ...jpgSize(src) }
 }
 
 /** Alt text of a card's capture: the Wukang shots share the detail pages' wording. */
@@ -120,7 +128,7 @@ function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'b
 }
 
 function card(lang: PricingLang, plan: CardPlan): string {
-  const c = COPY[lang], p = PAGE_COPY[lang], img = CAPTURES[plan], free = plan === 'free'
+  const c = COPY[lang], p = PAGE_COPY[lang], img = inLang(CAPTURES[plan], lang), free = plan === 'free'
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
@@ -247,10 +255,10 @@ function storyVars(lang: PricingLang): Record<string, string> {
 }
 
 /** Real captures for the 3 scenes (public/screens/proof/, scripts/seo/proof-captures/capture.cjs). */
-export const SCENE_SHOTS: (null | { src: string; w: number; h: number })[] = [
-  { src: '/screens/proof/validation-crop.jpg', w: 1120, h: 700 },
-  { src: '/screens/proof/auto-fix.jpg', w: 1120, h: 700 },
-  { src: '/screens/proof/certificate-crop.jpg', w: 1120, h: 700 },
+export const SCENE_SHOTS: (null | { src: string })[] = [
+  { src: '/screens/proof/validation-crop.jpg' },
+  { src: '/screens/proof/auto-fix.jpg' },
+  { src: '/screens/proof/certificate-crop.jpg' },
 ]
 
 function hero(lang: PricingLang): string {
@@ -290,7 +298,7 @@ function storyClip(lang: PricingLang): string {
 function scenes(lang: PricingLang): string {
   const s = STORY[lang]
   const li = s.scenes.map((sc, i) => {
-    const img = SCENE_SHOTS[i]
+    const shot = SCENE_SHOTS[i], img = shot && inLang(shot, lang)
     const fig = img && sc.alt ? `<figure class="shot scene-shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(sc.alt)}" loading="lazy" decoding="async" /></picture></figure>` : ''
     return `<li><p class="scene-n">${esc(sc.name)}</p><h3>${esc(sc.title)}</h3><p>${esc(sc.body)}</p>${fig}</li>`
   }).join('')

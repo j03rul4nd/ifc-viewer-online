@@ -30,7 +30,7 @@ import { applyChrome } from './landing-chrome'
 import { withRights } from './image-metadata'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { ruleIndex } from './generate-fix-pages'
-import { DELIVERY_DEMO } from './delivery-demo'
+import { deliveryDemo } from './delivery-demo'
 import { helpPath, type HelpTopic } from '../../src/lib/help-paths'
 import {
   COMPARED_ON, CONTACT_EMAIL, EARLY_ACCESS, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
@@ -235,7 +235,7 @@ ${g.rules.map((r) => `            <li><a href="${r.path}">${esc(r.label)}</a></l
 export const DELIVERY_FAMILIES: Family[] = ['validator', 'cloud', 'webchecker']
 function deliveryNote(f: Family, l: Lang): string {
   if (!DELIVERY_FAMILIES.includes(f)) return ''
-  const html = esc(COPY[l].ui.deliveryNote).replace('&lt;a&gt;', `<a href="${DELIVERY_DEMO}">`).replace('&lt;/a&gt;', '</a>')
+  const html = esc(COPY[l].ui.deliveryNote).replace('&lt;a&gt;', `<a href="${esc(deliveryDemo(l))}">`).replace('&lt;/a&gt;', '</a>')
   return `    <section class="section" id="delivery">
       <div class="container"><p class="lead">${html}</p></div>
     </section>`

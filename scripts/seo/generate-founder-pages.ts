@@ -7,6 +7,7 @@
 //
 // Usage: npx tsx scripts/seo/generate-founder-pages.ts
 
+import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -113,7 +114,7 @@ export function renderRaw(l: FounderLang): string {
   const desc = fillFounder(p.desc, l)
   const canonical = pageUrl(l)
   const app = appPath(l)
-  const img = `${SITE}${SHOT.jpg}`
+  const img = `${SITE}${localizedSrc(SHOT.jpg, true, l)}`
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -194,8 +195,8 @@ ${plan(p.project)}
         <ul class="offer">${p.offer.map((x) => `<li>${f(x)}</li>`).join('')}</ul>
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="${SHOT.webp}" />
-            <img src="${SHOT.jpg}" alt="${esc(p.imgAlt)}" width="${SHOT.width}" height="${SHOT.height}" loading="lazy" decoding="async" />
+            <source type="image/webp" srcset="${localizedSrc(SHOT.webp, true, l)}" />
+            <img src="${localizedSrc(SHOT.jpg, true, l)}" alt="${esc(p.imgAlt)}" width="${SHOT.width}" height="${SHOT.height}" loading="lazy" decoding="async" />
           </picture>
           <figcaption>${esc(p.imgCap)}</figcaption>
         </figure>

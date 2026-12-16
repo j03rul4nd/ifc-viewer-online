@@ -65,9 +65,9 @@ describe('offer landings: pages on disk', () => {
     })
   })
   it('the video, poster and step pictures exist, and the video never autoplays', () => {
-    for (const o of OFFERS) {
-      for (const f of [videoSrc(o, 'webm'), posterSrc(o), ...[0, 1, 2, 3].map((i) => stepSrc(o, i))]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
-    }
+    each((o, l) => {
+      for (const f of [videoSrc(o, 'webm', l), posterSrc(o, l), ...[0, 1, 2, 3].flatMap((i) => [stepSrc(o, i, l), stepSrc(o, i, l, true)])]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
+    })
     each((o, l) => {
       const html = readFileSync(file(o, l), 'utf8')
       expect(html).toMatch(/<video controls playsinline preload="none"/)

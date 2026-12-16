@@ -30,7 +30,7 @@ export const copy: LangCopy = {
       note: 'Prévia: o plano Reception está projetado e é mostrado aqui com dados de exemplo. Ainda não está à venda e nada é salvo. Verificar um modelo é gratuito e funciona hoje.',
       hero: {
         alt: 'Resumo do Reception de um projeto residencial com dados de exemplo: ações de hoje, horas e euros economizados estimados e fornecedores por marco',
-        cap: 'A obra em um relance, com dados de exemplo: o que revisar hoje, a economia estimada com as suas premissas e cada fornecedor por marco. Interface em espanhol.',
+        cap: 'A obra em um relance, com dados de exemplo: o que revisar hoje, a economia estimada com as suas premissas e cada fornecedor por marco.',
       },
       sections: [
         {
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Como funciona', h2: 'Dos seus requisitos ao relatório para o cliente',
-          sub: 'Todas as capturas abaixo mostram o design do Reception com dados de exemplo (projeto «Mirador del Turia», dez fornecedores). A interface está em espanhol.',
+          sub: 'Todas as capturas abaixo mostram o design do Reception com dados de exemplo (projeto «Mirador del Turia», dez fornecedores).',
           steps: [
             { h: 'Publique os seus requisitos como link', p: 'Regras, IDS e pontuação mínima por status ISO 19650. Os subempreiteiros recebem a versão aprovada; um link antigo continua funcionando.', alt: 'Biblioteca de regras com uma mudança de versão, o seu efeito no mesmo modelo e um botão para criar o link para os subempreiteiros', cap: 'O que muda entre versões de regras e o link que vai para os subempreiteiros.' },
             { h: 'Os subempreiteiros verificam grátis antes de enviar', p: 'Sem conta. Eles veem a pontuação, o que falha, os elementos envolvidos e o [guia de correção](fix) de cada regra, então a maioria dos erros é corrigida antes de chegar até você.', alt: 'Página de fornecedor sem conta com uma pontuação de 84, um nome de arquivo errado e a lista do que corrigir', cap: 'A página que um subempreiteiro vê: o que passa, o que falha e como renomear o arquivo.' },
@@ -115,7 +115,7 @@ export const copy: LangCopy = {
       note: 'Prévia: o plano Project está projetado e é mostrado aqui com dados de exemplo. Ainda não está à venda e nada é salvo. Verificar um modelo com o seu IDS é gratuito e funciona hoje.',
       hero: {
         alt: 'Painel do Project com dados de exemplo: Health Score por projeto e a sua tendência, ocorrências abertas por pessoa e prazos em risco',
-        cap: 'O painel da equipe, com dados de exemplo: saúde de cada projeto, carga por pessoa e prazos em risco. Interface em espanhol.',
+        cap: 'O painel da equipe, com dados de exemplo: saúde de cada projeto, carga por pessoa e prazos em risco.',
       },
       sections: [
         {
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Como funciona', h2: 'Das regras do escritório a um modelo publicado',
-          sub: 'Todas as capturas abaixo mostram o design do Project com dados de exemplo. A interface está em espanhol.',
+          sub: 'Todas as capturas abaixo mostram o design do Project com dados de exemplo.',
           steps: [
             { h: 'Escreva as regras uma vez, como frases', p: 'Classe, condição, requisito e gravidade, incluindo geometria (espaço livre na frente das portas, pé-direito livre) e relações (porta em uma parede). Cada regra é IDS 1.0.', alt: 'Editor de regras com regras de geometria e de relação, resultados no modelo de exemplo e uma ocorrência criada com a sua correção', cap: 'Regras de geometria e de relação verificadas em um modelo de exemplo.' },
             { h: 'Gerencie-as como escritório', p: 'Uma biblioteca compartilhada com versões, autor, revisão e aprovação (o autor não aprova a própria regra), comentários e exportação para IDS.', alt: 'Biblioteca de regras do escritório com uma versão em revisão, as alterações da v2 para a v3 e comentários', cap: 'Um conjunto de regras em revisão: o que mudou, quem aprova e o histórico.' },
