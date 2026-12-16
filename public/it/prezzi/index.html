@@ -190,6 +190,10 @@ h3{font-size:var(--t-l)}
 .tripwire > label,.tripwire .note{font-size:var(--t-s);color:var(--text-2)}
 .tripwire.done .wl-row,.tripwire.done .note{display:none}
 .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.story-clip{margin:20px 0 0}
+.story-clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--canvas);border-radius:14px;border:1px solid var(--line)}
+.story-clip figcaption{margin-top:8px;font-size:var(--t-s);color:var(--text-2)}
+@media (max-width:600px){.story-clip video{aspect-ratio:9/16;max-height:78vh;width:auto;max-width:100%;margin:0 auto}}
 .scenes{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
@@ -382,6 +386,10 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 
     <section class="sec wrap" id="story" aria-labelledby="story-h">
       <h2 id="story-h">Da un modello respinto a una consegna certificata</h2>
+      <figure class="shot story-clip">
+        <video muted loop playsinline preload="none" width="1280" height="720" poster="/media/pricing/pricing-story.jpg" data-clip data-wide="/media/pricing/pricing-story.mp4" data-tall="/media/pricing/pricing-story-vertical.mp4" data-tall-poster="/media/pricing/pricing-story-vertical.jpg" aria-label="Renderizzato da Hotel Vela, un modello di esempio che puoi aprire nel visualizzatore: i problemi appaiono in rosso, diventano verdi quando sono corretti e il modello viene consegnato pulito."></video>
+        <figcaption>Renderizzato da Hotel Vela, un modello di esempio che puoi aprire nel visualizzatore: i problemi appaiono in rosso, diventano verdi quando sono corretti e il modello viene consegnato pulito.</figcaption>
+      </figure>
       <ol class="scenes"><li><p class="scene-n">1 · Verificare</p><h3>Cosa te lo farebbe rimandare</h3><p>Apri l’IFC e vedi l’Health Score e i problemi che farebbero respingere il modello, in parole semplici.</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/validation-crop.webp" type="image/webp" /><img src="/screens/proof/validation-crop.jpg" width="1120" height="700" alt="Cattura reale: Health Score e problemi di validazione di un modello IFC nel visualizzatore" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · Correggere</p><h3>Correggili tutti in una volta</h3><p>Correggi uno per uno gratis nel browser, o tutti in una volta con il pacchetto certificato.</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/auto-fix.webp" type="image/webp" /><img src="/screens/proof/auto-fix.jpg" width="1120" height="700" alt="Cattura reale: pannello di validazione di un modello IFC con errori, l’offerta di correggere tutto con certificato e l’elenco dei problemi" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">3 · Inviare certificato</p><h3>IFC corretto + report con il tuo logo + link verificabile</h3><p>Consegna il file corretto con un report che il cliente può verificare da un link.</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/certificate-crop.webp" type="image/webp" /><img src="/screens/proof/certificate-crop.jpg" width="1120" height="700" alt="Cattura reale: verdetto del report di consegna «Meets the delivery requirements» con i primi controlli superati" loading="lazy" decoding="async" /></picture></figure></li></ol>
     </section>
 
@@ -484,6 +492,14 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
   <script>(function(){
 var LANG='it';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
+// Story clip: 9:16 cut on phones, plays only while on screen; poster only when
+// the visitor prefers reduced motion or the browser lacks IntersectionObserver.
+(function(){var v=document.querySelector('video[data-clip]');if(!v)return;
+  var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+  var src=v.getAttribute(tall?'data-tall':'data-wide');
+  new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
 // and PostHog's session id, a UUIDv7 so the events group into one session.

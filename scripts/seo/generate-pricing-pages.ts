@@ -263,6 +263,29 @@ function hero(lang: PricingLang): string {
     </section>`
 }
 
+/**
+ * Text-free story clip rendered in Blender from the Hotel Vela sample model
+ * (scripts/blender/render-pricing-vsl.py). Captions stay in the HTML so they
+ * localise. No autoplay attribute: the page script plays it when it scrolls into
+ * view, picks the 9:16 cut on narrow screens and leaves the poster alone when the
+ * visitor prefers reduced motion.
+ */
+export const STORY_CLIP = {
+  wide: { mp4: '/media/pricing/pricing-story.mp4', poster: '/media/pricing/pricing-story.jpg', w: 1280, h: 720 },
+  tall: { mp4: '/media/pricing/pricing-story-vertical.mp4', poster: '/media/pricing/pricing-story-vertical.jpg', w: 720, h: 1280 },
+}
+
+function storyClip(lang: PricingLang): string {
+  const { wide, tall } = STORY_CLIP
+  if (!existsSync(path.join(process.cwd(), 'public', wide.mp4))) return ''
+  const cap = esc(FUNNEL_COPY[lang].clip)
+  return `
+      <figure class="shot story-clip">
+        <video muted loop playsinline preload="none" width="${wide.w}" height="${wide.h}" poster="${wide.poster}" data-clip data-wide="${wide.mp4}" data-tall="${tall.mp4}" data-tall-poster="${tall.poster}" aria-label="${cap}"></video>
+        <figcaption>${cap}</figcaption>
+      </figure>`
+}
+
 function scenes(lang: PricingLang): string {
   const s = STORY[lang]
   const li = s.scenes.map((sc, i) => {
@@ -272,7 +295,7 @@ function scenes(lang: PricingLang): string {
   }).join('')
   return `
     <section class="sec wrap" id="story" aria-labelledby="story-h">
-      <h2 id="story-h">${esc(s.scenesH2)}</h2>
+      <h2 id="story-h">${esc(s.scenesH2)}</h2>${storyClip(lang)}
       <ol class="scenes">${li}</ol>
     </section>`
 }
@@ -765,6 +788,10 @@ h3{font-size:var(--t-l)}
 .tripwire > label,.tripwire .note{font-size:var(--t-s);color:var(--text-2)}
 .tripwire.done .wl-row,.tripwire.done .note{display:none}
 .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.story-clip{margin:20px 0 0}
+.story-clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--canvas);border-radius:14px;border:1px solid var(--line)}
+.story-clip figcaption{margin-top:8px;font-size:var(--t-s);color:var(--text-2)}
+@media (max-width:600px){.story-clip video{aspect-ratio:9/16;max-height:78vh;width:auto;max-width:100%;margin:0 auto}}
 .scenes{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
@@ -858,6 +885,14 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 const SCRIPT = `(function(){
 var LANG='__LANG__';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
+// Story clip: 9:16 cut on phones, plays only while on screen; poster only when
+// the visitor prefers reduced motion or the browser lacks IntersectionObserver.
+(function(){var v=document.querySelector('video[data-clip]');if(!v)return;
+  var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+  var src=v.getAttribute(tall?'data-tall':'data-wide');
+  new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
 // and PostHog's session id, a UUIDv7 so the events group into one session.
