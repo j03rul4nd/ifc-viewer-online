@@ -2171,5 +2171,7 @@
   "Owner": "所有者",
   "Reviewer": "审阅者",
   "Subcontractor": "分包商",
-  "{{count}} features_one": "{{count}} 个要素"
+  "{{count}} features_one": "{{count}} 个要素",
+  "Failed · credits returned": "失败 · 已退还额度",
+  "Your container": "你的容器"
 }

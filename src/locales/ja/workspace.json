@@ -2171,5 +2171,7 @@
   "Owner": "オーナー",
   "Reviewer": "レビュー担当者",
   "Subcontractor": "協力会社",
-  "{{count}} features_one": "{{count}} 件の地物"
+  "{{count}} features_one": "{{count}} 件の地物",
+  "Failed · credits returned": "失敗 · クレジット返却済み",
+  "Your container": "あなたのコンテナ"
 }

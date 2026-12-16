@@ -2171,5 +2171,7 @@
   "Owner": "Propietari",
   "Reviewer": "Revisor",
   "Subcontractor": "Subcontractista",
-  "{{count}} features_one": "{{count}} entitat"
+  "{{count}} features_one": "{{count}} entitat",
+  "Failed · credits returned": "Fallit · crèdits retornats",
+  "Your container": "El teu contenidor"
 }

@@ -2171,5 +2171,7 @@
   "Owner": "Inhaber",
   "Reviewer": "Prüfer",
   "Subcontractor": "Nachunternehmer",
-  "{{count}} features_one": "{{count}} Objekt"
+  "{{count}} features_one": "{{count}} Objekt",
+  "Failed · credits returned": "Fehlgeschlagen · Credits erstattet",
+  "Your container": "Dein Container"
 }
