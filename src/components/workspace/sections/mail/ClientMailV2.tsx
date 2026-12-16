@@ -6,11 +6,11 @@
 import { useState } from 'react'
 import { Check, Lock, X } from 'lucide-react'
 import { Banner, CopyField, Field, Panel, Primary, Quiet, SectionLabel, Sparkline, inputClass, scoreColor } from '../../ui'
-import { QUOTA, OVERAGE_PER_1000_EUR, canReceive, clientSummary, projectTimeline, quotaUse, clashWeek, type Contact, type MailPlan, type Mx, type Outgoing, type ProjectSnapshot, type Reply, type Template } from './model'
+import { QUOTA, canReceive, clientSummary, projectTimeline, quotaUse, clashWeek, type Contact, type MailPlan, type Mx, type Outgoing, type ProjectSnapshot, type Reply, type Template } from './model'
 import { CAPS, PHASE_TEMPLATES, abWinner, checkDns, dnsRecords, isDomain, phaseTemplate, planFor, segmentMembers, threadOf, variantOf, type PhaseTemplate, type Segment, type ThreadPost } from './v2'
 import { AB_RESULT, ANSWERS, SEGMENTS } from './sample'
 
-export const PLAN_LABELS: Record<MailPlan, string> = { pro: 'Pro', team: 'Project', reception: 'Reception', enterprise: 'Enterprise' }
+export const PLAN_LABELS: Record<MailPlan, string> = { pro: 'Pro', reception: 'Project', enterprise: 'Enterprise' }
 export const PHASE_LABELS: Record<PhaseTemplate, string> = { kickoff: 'Project start', delivery: 'Delivery accepted', milestone: 'Milestone reached', closeout: 'Handover' }
 export const HINT_LABELS = { missing: 'Not found yet', 'merge-spf': 'Add the include to your existing SPF record; do not create a second one', 'two-spf': 'Two SPF records: merge them into one', wrong: 'Points somewhere else' } as const
 export const GATE_TEXTS = { automations: 'Automations send by event and on a schedule.', segments: 'Segments send to a group of clients at once.', abTest: 'A/B subjects compare two subjects by clicks.', ownDomain: 'Your own sender domain.' } as const
@@ -37,8 +37,8 @@ export function PlanBar({ mx, plan, setPlan, sent }: { mx: Mx; plan: MailPlan; s
           </div>
         </div>
       </div>
-      {q.level === 'warn' && <p className="mt-2 text-[12px] text-[var(--warn)]">{mx('{{n}} sends left this month. After that each 1,000 costs {{eur}} €; nothing stops.', { n: q.left, eur: OVERAGE_PER_1000_EUR })}</p>}
-      {q.level === 'over' && <p className="mt-2 text-[12px] text-[var(--danger)]">{mx('{{n}} sends over the plan: {{eur}} € extra on the next invoice.', { n: q.extra, eur: q.overageEur })}</p>}
+      {q.level === 'warn' && <p className="mt-2 text-[12px] text-[var(--warn)]">{mx('{{n}} sends left this month.', { n: q.left })}</p>}
+      {q.level === 'over' && <p className="mt-2 text-[12px] text-[var(--danger)]">{mx('Your plan has no e-mails left this month.')}</p>}
     </Panel>
   )
 }

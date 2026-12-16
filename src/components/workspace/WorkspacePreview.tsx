@@ -76,7 +76,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const tx = useTx()
   const [section, setSection] = useState<SectionId>(() => (typeof location !== 'undefined' ? sectionFromPath(location.pathname) : 'overview'))
   const [scenario, setScenario] = useState<Scenario>('active')
-  // The sales demo walks Team and Reception screens, so it opens on Team.
+  // The sales demo walks the Project screens, so it opens on Project.
   const [previewPlan, setPreviewPlan] = useState<PaidPlan>(() => (typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null ? 'team' : 'pro'))
   const [persona, setPersona] = useState<PersonaId>('owner')
   const [policies, setPolicies] = useState(SAMPLE_POLICIES)
@@ -201,7 +201,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               {tx("Plan")}
               <select value={previewPlan} onChange={(e) => setPreviewPlan(e.target.value as PaidPlan)} className="mt-1 w-full h-[32px] bg-[var(--surface-2)] border border-[var(--border)] rounded-[6px] px-1.5 text-[12.5px] text-[var(--text)]">
                 <option value="pro">{tx("Pro")}</option>
-                <option value="team">{tx("Team")}</option>
+                <option value="team">{tx("Project")}</option>
               </select>
             </label>
             <label className="block text-[11.5px] text-[var(--text-faint)]">
@@ -235,7 +235,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             <div className="px-4 py-2 border-b border-[var(--border)] mb-1">
               <p className="text-[13px] font-medium truncate" title={data.account.name}>{data.account.name}</p>
               <p className="text-[11.5px] text-[var(--text-faint)] truncate" title={data.account.email}>{data.account.email}</p>
-              <p className="mt-1 text-[11.5px] text-[var(--text-dim)]">{data.account.plan === 'team' ? tx("Team") : tx("Pro")} · {tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</p>
+              <p className="mt-1 text-[11.5px] text-[var(--text-dim)]">{data.account.plan === 'team' ? tx("Project") : tx("Pro")} · {tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</p>
             </div>
             {[...account.filter((s) => s.id !== 'billing'), ...visible.filter((s) => s.id === 'billing')].map((s) => (
               <button key={s.id} onClick={(e) => { (e.currentTarget.closest('details') as HTMLDetailsElement).open = false; go(s.id) }}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { paidApi, type ApiAutomation, type ApiAutomationRun, type ApiBacktest } from '../../../lib/cloud/paid-client'
 import { usePaidQuery } from '../../../hooks/usePaidQuery'
 import type { SectionProps } from '../registry'
-import { DataList, Dialog, Field, Head, Panel, Primary, Quiet, SectionLabel, Tabs, Toggle, fmtInt, inputClass } from '../ui'
+import { Danger, DataList, Dialog, Field, Head, Panel, Primary, Quiet, SectionLabel, Tabs, Toggle, fmtInt, inputClass } from '../ui'
 import { SoonBanner } from '../Soon'
 import { useTx, wsT } from '../i18n'
 
@@ -43,6 +43,17 @@ const API_COND: Record<Cond, (v: number) => Record<string, unknown>> = {
   score_below: (v) => ({ score_below: v }), score_drop: (v) => ({ score_drop_at_least: v }), clean: (v) => ({ score_at_least: v, no_failed_specs: true }), overdue_days: (v) => ({ days_overdue_at_least: v }),
 }
 const conditionsOf = (r: Pick<Rule, 'cond' | 'value' | 'contains'>) => ({ ...API_COND[r.cond](r.value), ...(r.contains.trim() ? { name_contains: r.contains.trim() } : {}) })
+/**
+ * The action to save. Editing keeps what this form does not show (an assignee, a
+ * title written through the API) as long as the kind of action is the same.
+ */
+export function actionToSave(r: Pick<Rule, 'act' | 'name' | 'to'>, mailSubject: string, before?: Record<string, unknown>): Record<string, unknown> {
+  const next = actionOf(r, mailSubject)
+  if (!before || before.type !== next.type) return next
+  return { ...next, ...before, ...(r.act === 'mail' ? { to: next.to } : {}), ...(r.act === 'notify' ? { message: next.message } : {}) }
+}
+/** Rules with several actions come from the API; this form would drop all but the first. */
+export const editable = (a: ApiAutomation | undefined) => a?.actions.length === 1
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const actionOf = (r: Pick<Rule, 'act' | 'name' | 'to'>, mailSubject = ''): Record<string, unknown> => (
   r.act === 'mail' ? { type: 'queue_mail', to: (r.to ?? '').trim(), subject: mailSubject, body: mailSubject }
@@ -89,6 +100,9 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
     { id: 'r2', name: tx('Stop bad supplier models at the door'), trigger: 'delivery', cond: 'score_below', value: 80, contains: '', act: 'notify', minutes: 45, on: true, runs: 9 },
   ])
   const [draft, setDraft] = useState<Omit<Rule, 'id' | 'on' | 'runs'> | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [going, setGoing] = useState<Rule | null>(null)
+  const close = () => { setDraft(null); setEditing(null) }
   const minutes = rules.reduce((a, r) => a + r.runs * r.minutes, 0)
   const set = <K extends keyof Rule>(k: K, v: Rule[K]) => setDraft((d) => (d ? { ...d, [k]: v } : d))
   const setTrigger = (t: Trigger) => setDraft((d) => (d ? { ...d, trigger: t, cond: CONDS_FOR[t][0], act: ACTS_FOR[t][0] } : d))
@@ -115,11 +129,21 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
   }
   const create = async (d: NonNullable<typeof draft>) => {
     if (live) {
-      const r = await paidApi.createAutomation({ name: d.name.trim(), enabled: true, trigger: API_TRIGGER[d.trigger], conditions: conditionsOf(d), actions: [actionOf(d, tx('{{name}}: delivery {{file}} validated, score {{score}}', { name: d.name.trim(), file: '{{name}}', score: '{{score}}' }))], minutes_saved: d.minutes })
+      const before = q.data.automations.find((a) => a.id === editing)
+      const rule = { name: d.name.trim(), enabled: before?.enabled ?? true, trigger: API_TRIGGER[d.trigger], conditions: conditionsOf(d), actions: [actionToSave(d, tx('{{name}}: delivery {{file}} validated, score {{score}}', { name: d.name.trim(), file: '{{name}}', score: '{{score}}' }), before?.actions[0])], minutes_saved: d.minutes }
+      const r = before ? await paidApi.updateAutomation(before.id, rule) : await paidApi.createAutomation(rule)
       if (!r.ok) { setErr(r.error.message ?? r.error.code); return }
       q.reload()
-    } else setRules((all) => [...all, { ...d, id: `r${Date.now().toString(36)}`, on: true, runs: 0 }])
-    setErr(null); setDraft(null)
+    } else if (editing) setRules((all) => all.map((x) => (x.id === editing ? { ...x, ...d } : x)))
+    else setRules((all) => [...all, { ...d, id: `r${Date.now().toString(36)}`, on: true, runs: 0 }])
+    setErr(null); close()
+  }
+  const remove = async (r: Rule) => {
+    setGoing(null)
+    if (!live) { setRules((all) => all.filter((x) => x.id !== r.id)); return }
+    const x = await paidApi.deleteAutomation(r.id)
+    setErr(x.ok ? null : x.error.message ?? x.error.code)
+    q.reload()
   }
 
   return (
@@ -147,7 +171,13 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
             { key: 'runs', header: tx('In 30 days'), cell: (r) => <span className="text-[12.5px] tabular-nums">{fmtInt(r.runs)}</span> },
             { key: 'each', header: tx('Saves each time'), hideOnPhone: true, cell: (r) => <span className="text-[12.5px] tabular-nums whitespace-nowrap">{r.minutes} min</span> },
           ]}
-          actions={(r) => <Toggle checked={r.on} label={r.name} onChange={(on) => toggle(r, on)} />} />
+          actions={(r) => (
+            <span className="inline-flex items-center gap-2">
+              {(!live || editable(q.data.automations.find((a) => a.id === r.id))) && <Quiet aria-label={`${tx('Edit')}: ${r.name}`} onClick={() => { setErr(null); setEditing(r.id); setDraft({ name: r.name, trigger: r.trigger, cond: r.cond, value: r.value, contains: r.contains, act: r.act, minutes: r.minutes, to: r.to }) }}>{tx('Edit')}</Quiet>}
+              <Quiet aria-label={`${tx('Delete')}: ${r.name}`} onClick={() => setGoing(r)}>{tx('Delete')}</Quiet>
+              <Toggle checked={r.on} label={r.name} onChange={(on) => toggle(r, on)} />
+            </span>
+          )} />
       </div>
 
       {live && runs.length > 0 && (
@@ -177,9 +207,15 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
         ))}
       </div>
 
+      {going && (
+        <Dialog title={tx('Delete "{{name}}"?', { name: going.name })} onClose={() => setGoing(null)}
+          footer={<><Quiet onClick={() => setGoing(null)}>{tx('Cancel')}</Quiet><Danger onClick={() => void remove(going)}>{tx('Delete')}</Danger></>}>
+          <p className="text-[13px] text-[var(--text-dim)]">{tx('It stops running. What it already did stays. To stop it for a while, switch it off instead.')}</p>
+        </Dialog>
+      )}
       {draft && (
-        <Dialog title={draft.name || tx('New automation')} size="lg" onClose={() => setDraft(null)}
-          footer={<><Quiet onClick={() => setDraft(null)}>{tx('Cancel')}</Quiet><Primary disabled={draft.name.trim().length < 3 || (draft.act === 'mail' && !EMAIL.test((draft.to ?? '').trim()))} onClick={() => void create(draft)}>{tx('Turn on')}</Primary></>}>
+        <Dialog title={draft.name || tx('New automation')} size="lg" onClose={close}
+          footer={<><Quiet onClick={close}>{tx('Cancel')}</Quiet><Primary disabled={draft.name.trim().length < 3 || (draft.act === 'mail' && !EMAIL.test((draft.to ?? '').trim()))} onClick={() => void create(draft)}>{editing ? tx('Save') : tx('Turn on')}</Primary></>}>
           <div className="flex flex-col gap-4">
             <Field label={tx('Name')}><input className={inputClass} value={draft.name} onChange={(e) => set('name', e.target.value)} /></Field>
             <Field label={tx('When')}>
@@ -196,7 +232,7 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
               <select className={inputClass} value={draft.act} onChange={(e) => set('act', e.target.value as Act)}>{ACTS_FOR[draft.trigger].map((a) => <option key={a} value={a}>{ACT[a]}</option>)}</select>
             </Field>
             {draft.act === 'mail' && (
-              <Field label={tx('Send to')} hint={tx('The e-mail waits in the mail queue. Nothing is sent until a sender is switched on.')}>
+              <Field label={tx('Send to')} hint={tx('It must be a client who agreed to receive updates. The e-mail waits for approval in Client updates.')}>
                 <input className={inputClass} type="email" autoComplete="off" value={draft.to ?? ''} onChange={(e) => set('to', e.target.value)} />
               </Field>
             )}

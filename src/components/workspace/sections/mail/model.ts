@@ -232,18 +232,15 @@ export async function sendMessage(m: Outgoing, contacts: Contact[], build: (c: C
 
 /** Sends per month by plan. Proposed, pending Joel (doc 28). */
 /** Sends per month by plan — decided 2026-11-12 (doc 28). Enterprise: by contract. */
-export const QUOTA = { pro: 200, team: 1000, reception: 3000, enterprise: 10000 } as const
+/** E-mails a month; the API enforces the same numbers (ifc-cloud-api src/lib/plans.ts mailMonth). 'reception' is sold as Project. */
+export const QUOTA = { pro: 200, reception: 3000, enterprise: 10000 } as const
 export type MailPlan = keyof typeof QUOTA
-/** Price of sends over the quota, and our cost (Resend Pro ~20 $ / 50,000, seen 2026-11-11). */
-export const OVERAGE_PER_1000_EUR = 1
-export const COST_PER_1000_EUR = 0.4
 export const WARN_AT = 0.8
 
 export function quotaUse(sent: number, plan: MailPlan) {
   const limit = QUOTA[plan]
-  const extra = Math.max(0, sent - limit)
-  const level: 'ok' | 'warn' | 'over' = sent > limit ? 'over' : sent >= limit * WARN_AT ? 'warn' : 'ok'
-  return { limit, left: Math.max(0, limit - sent), over: sent > limit, level, extra, overageEur: Math.ceil(extra / 1000) * OVERAGE_PER_1000_EUR, cost: (sent / 1000) * COST_PER_1000_EUR }
+  const level: 'ok' | 'warn' | 'over' = sent >= limit ? 'over' : sent >= limit * WARN_AT ? 'warn' : 'ok'
+  return { limit, left: Math.max(0, limit - sent), level }
 }
 
 // ── Links, clicks, replies ────────────────────────────────────────────────────

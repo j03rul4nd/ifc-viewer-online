@@ -19,6 +19,8 @@ import {
   Toggle, Hint, inputClass, fmtInt,
 } from '../ui'
 import ConnectionWizard from '../ConnectionWizard'
+import { usePaidLive } from '../../../hooks/usePaidQuery'
+import ApiKeys from './ApiKeys'
 import { useTx, rich, wsLocale } from '../i18n'
 
 
@@ -142,6 +144,7 @@ function NewApiKeyDialog({ onClose }: { onClose: () => void }) {
 }
 
 export default function DataSources({ actions }: SectionProps) {
+  const live = usePaidLive()
   const tx = useTx()
   const [tab, setTab] = useSubTab<Tab>('data', TABS)
   const [wizard, setWizard] = useState(false)
@@ -153,9 +156,9 @@ export default function DataSources({ actions }: SectionProps) {
   return (
     <>
       <Head title={tx("Data sources")} sub={tx("Sensors, APIs, databases and files your scenes read — set up once, reused everywhere.")}
-        action={tab === 'api-keys' ? <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : <Primary onClick={() => setWizard(true)}>{tx("New connection")}</Primary>} />
+        action={tab === 'api-keys' ? !live && <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : <Primary onClick={() => setWizard(true)}>{tx("New connection")}</Primary>} />
       <Tabs label={tx("Data sources")} value={tab} onChange={setTab}
-        tabs={TABS.map((t) => ({ ...t, count: t.id === 'connections' ? SAMPLE_CONNECTIONS.length : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' ? SAMPLE_API_KEYS.length : undefined }))} />
+        tabs={TABS.map((t) => ({ ...t, count: t.id === 'connections' ? SAMPLE_CONNECTIONS.length : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' && !live ? SAMPLE_API_KEYS.length : undefined }))} />
 
       {tab === 'connections' && (
         <>
@@ -201,7 +204,8 @@ export default function DataSources({ actions }: SectionProps) {
         </>
       )}
 
-      {tab === 'api-keys' && (
+      {tab === 'api-keys' && live && <ApiKeys />}
+      {tab === 'api-keys' && !live && (
         <>
           <Panel className="p-4 mb-4 text-[12.5px] text-[var(--text-dim)]">
             {tx("Keys for your own systems to call us: validate models from CI, send readings from Node-RED, embed private scenes. Each key does only what you tick.")} <a className="text-[var(--accent)] hover:underline" href="/sdk/">{tx("API reference →")}</a>

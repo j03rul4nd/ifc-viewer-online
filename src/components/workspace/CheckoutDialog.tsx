@@ -9,19 +9,23 @@
 
 import { useMemo, useState } from 'react'
 import {
-  quote, fmtEur, looksLikeVatId, CHECKOUT_COUNTRIES, EU_VAT_RATES, previewProvider,
+  quote, fmtEur, looksLikeVatId, projectsOf, CHECKOUT_COUNTRIES, EU_VAT_RATES, MAX_PROJECTS_ONLINE, previewProvider,
   type Buyer, type CheckoutItem, type CheckoutOutcome, type CheckoutProvider,
 } from '../../lib/pricing/checkout'
 import { Dialog, Primary, Quiet, inputClass } from './ui'
 import { useTx, wsLocale, type Tx } from './i18n'
 import { PLANS, CREDIT_PACKS } from '../../lib/pricing/catalog'
-import { BILLING_OFF, NOT_SOLD_ONLINE, SIGN_IN_REQUIRED } from '../../lib/pricing/checkout-provider'
+import { PRICES } from '../../lib/pricing/plans'
+import { ALREADY_ON_PLAN, BILLING_OFF, COMPANY_REQUIRED, NOT_SOLD_ONLINE, OWNER_ONLY, SIGN_IN_REQUIRED } from '../../lib/pricing/checkout-provider'
 
 /** Known failure codes from the live provider, in the page language; anything else is the provider's own text. */
 function failureText(reason: string, tx: Tx): string {
   if (reason === NOT_SOLD_ONLINE) return tx('This plan is not sold online yet. Contact us and we will set it up for you.')
   if (reason === BILLING_OFF) return tx('Payments are not open yet. Nothing was charged.')
   if (reason === SIGN_IN_REQUIRED) return tx('Sign in to pay for a plan.')
+  if (reason === COMPANY_REQUIRED) return tx('Project belongs to a company. Write its name and try again.')
+  if (reason === ALREADY_ON_PLAN) return tx('Your company already has a plan. Change it in Credits & billing.')
+  if (reason === OWNER_ONLY) return tx('Only the owner of the company can buy a plan.')
   return reason
 }
 
@@ -51,7 +55,9 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
 }) {
   const tx = useTx()
   const [item, setItem] = useState(initial)
-  const [buyer, setBuyer] = useState<Buyer>({ country: defaultCountry, business: false })
+  // Project is a company's plan: its seats live in the company, so the name is needed.
+  const forCompany = item.kind === 'plan' && item.plan === 'team'
+  const [buyer, setBuyer] = useState<Buyer>({ country: defaultCountry, business: forCompany })
   const [startNow, setStartNow] = useState(false)
   const [terms, setTerms] = useState(false)
   const [step, setStep] = useState<Step>({ at: 'review' })
@@ -142,6 +148,14 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
         </div>
       )}
 
+      {item.kind === 'plan' && forCompany && (
+        <label className="block mb-5 text-[12px] text-[var(--text-dim)]">
+          {tx('Active projects')}
+          <input type="number" min={1} max={MAX_PROJECTS_ONLINE} className={`${field} mt-1`} value={projectsOf(item)} onChange={(e) => setItem({ ...item, projects: Number(e.target.value) || 1 })} />
+          <span className="block mt-1 text-[11.5px] text-[var(--text-faint)]">{tx('{{seats}} seats included. Suppliers and guests are free.', { seats: projectsOf(item) * PRICES.project.seats })}</span>
+        </label>
+      )}
+
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="sr-only">{tx("Billing details")}</legend>
         <label className="text-[12px] text-[var(--text-dim)] sm:col-span-1">
@@ -151,7 +165,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
           </select>
         </label>
         <label className="flex items-center gap-2 text-[12.5px] sm:self-end sm:h-[34px]">
-          <input type="checkbox" checked={buyer.business} onChange={(e) => setBuyer({ ...buyer, business: e.target.checked })} className="accent-[var(--accent)]" />
+          <input type="checkbox" checked={buyer.business} disabled={forCompany} onChange={(e) => setBuyer({ ...buyer, business: e.target.checked })} className="accent-[var(--accent)]" />
           {tx("Buying for a company")}
         </label>
         {buyer.business && (

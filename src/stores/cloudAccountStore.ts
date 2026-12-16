@@ -7,6 +7,7 @@
 // Components never import @clerk/* — they read this store (or the
 // useEntitlement() hook built on it) and call the injected callbacks.
 
+import type { StoredPlan } from '../lib/plans/entitlements'
 import { create } from 'zustand'
 
 export type CloudAccountStatus =
@@ -16,7 +17,7 @@ export type CloudAccountStatus =
   | 'signed-in'
 
 export interface PlanCache {
-  plan: 'free' | 'pro' | 'org'
+  plan: StoredPlan
   planStatus: 'active' | 'past_due' | 'canceled'
 }
 

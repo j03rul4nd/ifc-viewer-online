@@ -11,6 +11,7 @@ import { AUTOMATIONS, BRAND, CONTACTS, DEPARTMENTS, OUTGOING, PROJECTS, REPLIES,
 import { MX_LOCALES, mxFor } from './strings'
 import ClientMail, { BLOCK_LABELS, CONSENT_LABELS, KIND_LABELS, SAMPLE_KEYS, SOURCE_LABELS, STATUS_LABELS, TAB_LABELS, TRIGGER_LABELS, WEEKDAYS } from './ClientMail'
 import type { SectionProps } from '../../registry'
+import { LIVE_TAB_LABELS, MAIL_STATE_LABELS } from './ClientMailLive'
 import { GATE_TEXTS, HINT_LABELS, PHASE_LABELS, PHASE_STATE_LABELS, PLAN_LABELS } from './ClientMailV2'
 
 const DIR = __dirname
@@ -23,7 +24,8 @@ function englishKeys(): string[] {
   }
   for (const k of [...TAB_LABELS, ...Object.values(BLOCK_LABELS), ...Object.values(CONSENT_LABELS), ...Object.values(SOURCE_LABELS), ...Object.values(STATUS_LABELS),
     ...WEEKDAYS, ...Object.values(TRIGGER_LABELS), ...Object.values(KIND_LABELS), ...SAMPLE_KEYS,
-    ...Object.values(GATE_TEXTS), ...Object.values(HINT_LABELS), ...Object.values(PHASE_LABELS), ...Object.values(PHASE_STATE_LABELS), ...Object.values(PLAN_LABELS)]) keys.add(k)
+    ...Object.values(GATE_TEXTS), ...Object.values(HINT_LABELS), ...Object.values(PHASE_LABELS), ...Object.values(PHASE_STATE_LABELS), ...Object.values(PLAN_LABELS),
+    ...LIVE_TAB_LABELS, ...Object.values(MAIL_STATE_LABELS)]) keys.add(k)
   return [...keys].sort()
 }
 
@@ -138,11 +140,10 @@ describe('metrics, replies, history', () => {
   it('history per client, newest first', () => {
     expect(historyOf(CONTACTS[0], OUTGOING, REPLIES, (m) => m.id).map((x) => x.kind)).toEqual(['reply', 'sent', 'sent', 'consent'])
   })
-  it('quota by plan, warning at 80 %, overage per started 1,000', () => {
+  it('quota by plan, warning at 80 %, and it stops at the limit like the API', () => {
     expect(quotaUse(186, 'pro')).toMatchObject({ limit: 200, level: 'warn', left: 14 })
-    expect(quotaUse(500, 'team').level).toBe('ok')
-    expect(quotaUse(1200, 'team')).toMatchObject({ left: 0, over: true, level: 'over', extra: 200, overageEur: 1 })
-    expect(quotaUse(4500, 'reception').overageEur).toBe(2)
+    expect(quotaUse(500, 'reception').level).toBe('ok')
+    expect(quotaUse(200, 'pro')).toEqual({ limit: 200, left: 0, level: 'over' })
   })
 })
 

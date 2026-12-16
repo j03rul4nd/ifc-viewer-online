@@ -119,6 +119,8 @@ const LazyWorkspacePreview = React.lazy(() =>
 // The supplier's upload page (/deliver#t=…): dark until the paid backend is live.
 const LazySupplierUploadPage = React.lazy(() =>
   Promise.all([import('./components/workspace/sections/reception/SupplierUploadPage'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
+// Where the unsubscribe link of every client e-mail leads. Always reachable.
+const LazyUnsubscribePage = React.lazy(() => import('./components/workspace/sections/mail/UnsubscribePage'))
 const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
@@ -815,6 +817,7 @@ export default function App() {
       if (rel === '/twin-builder' || rel === '/twin-builder/') return 'twin'
       if (rel === '/sketch' || rel === '/sketch/') return 'sketch'
       if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) return 'workspace'
+      if (rel === '/unsubscribe' || rel === '/unsubscribe/') return 'unsubscribe'
       if ((rel === '/deliver' || rel === '/deliver/') && import.meta.env.VITE_FEATURE_SUPPLIER_UPLOAD === 'true') return 'deliver'
       if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) return 'plans'
       // Dedicated auth pages (F2) — only exist when accounts are enabled.
@@ -5298,6 +5301,11 @@ export default function App() {
           </motion.div>
         )}
 
+        {route === 'unsubscribe' && (
+          <motion.div key="unsubscribe" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} data-route-scroller className="absolute inset-0 overflow-y-auto">
+            <React.Suspense fallback={null}><LazyUnsubscribePage /></React.Suspense>
+          </motion.div>
+        )}
         {route === 'deliver' && (
           <motion.div key="deliver" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} data-route-scroller className="absolute inset-0 overflow-y-auto">
             <React.Suspense fallback={null}><LazySupplierUploadPage /></React.Suspense>

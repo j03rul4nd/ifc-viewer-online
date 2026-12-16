@@ -16,6 +16,7 @@
 // in Clerk); rows are keyed by Clerk user id. The identity button is the one
 // deliberate, audited exception.
 
+import { STORED_PLANS } from '../../lib/plans/entitlements'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -233,9 +234,8 @@ function SectionCard({ card, title, children }: { card: React.CSSProperties; tit
 function PlanSelect({ value, onChange, disabled, ghost }: { value: PlanId; onChange: (p: PlanId) => void; disabled?: boolean; ghost: React.CSSProperties }) {
   return (
     <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as PlanId)} className={selectCls} style={ghost}>
-      <option value="free">free</option>
-      <option value="pro">pro</option>
-      <option value="org">org</option>
+      {/* What the API stores. Project is 'reception'; 'org' and 'team' are its old names, shown only where still stored. */}
+      {STORED_PLANS.filter((p) => (p !== 'org' && p !== 'team') || p === value).map((p) => <option key={p} value={p}>{p === 'reception' ? 'project' : p}</option>)}
     </select>
   )
 }

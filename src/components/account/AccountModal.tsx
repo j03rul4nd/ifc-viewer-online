@@ -207,7 +207,7 @@ export default function AccountModal({ onClose }: AccountModalProps) {
     if (!token) return
     setBusy('checkout')
     trackCheckoutStarted({ interval: 'month' })
-    const r = await createCheckout(token, 'month')
+    const r = await createCheckout(token, { plan: 'pro', interval: 'month' })
     setBusy(null)
     if (r.ok) {
       window.location.href = r.value.url // full-page redirect to Stripe — never embedded

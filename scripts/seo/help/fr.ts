@@ -120,7 +120,7 @@ export const fr: HelpCopy = {
         ['Où la régler', 'Ouvrez Paramètres et trouvez Votre marque sur le visualiseur et le rapport. Saisissez le nom de l’entreprise, importez un logo (PNG, SVG ou JPG, jusqu’à 512 Ko), choisissez une couleur d’accent et écrivez une ligne de pied de page, comme votre adresse ou une mention. L’aperçu à côté montre le résultat ; cliquez sur Enregistrer.'],
         ['Où elle apparaît', 'Réglée une fois : le rapport de validation et le certificat, le rapport du contrôle qualité, la matrice de conformité, les sujets BCF et les liens de visualisation partagés la portent. Les liens partagés affichent une barre "Partagé par" avec votre nom et votre couleur.'],
         ['Couleurs lisibles', 'Si un texte sur votre couleur serait difficile à lire, l’écran le signale ; choisissez-en une plus foncée ou plus claire. Sans couleur revient à la valeur par défaut.'],
-        ['Offres', 'La marque fait partie de l’offre Team. Avec les autres offres, les rapports sont imprimés sans marque. Retirer la marque l’enlève partout.'],
+        ['Offres', 'La marque fait partie de l’offre Projet. Avec les autres offres, les rapports sont imprimés sans marque. Retirer la marque l’enlève partout.'],
       ],
     },
     delivery: {
