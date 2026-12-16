@@ -4544,11 +4544,21 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       for (const [id, m] of modelObjects) if (id !== modelId && m.object.visible) { m.object.visible = false; others.push(m.object) }
       const restoreHandles = sectionSystem.hideForCapture()
       try {
-        const c = box.getCenter(new THREE.Vector3())
-        const r = Math.max(1e-3, box.getSize(new THREE.Vector3()).length() / 2)
+        // A square tile: frame the whole model only when it is roughly cube-shaped.
+        // Tall, slender models (towers) would shrink to a sliver, so frame their
+        // crown instead — the part people recognise. Very flat ones get a higher view.
+        const size = box.getSize(new THREE.Vector3())
+        const foot = Math.max(size.x, size.z, 1e-3)
+        const sub = box.clone()
+        const tall = size.y > foot * 1.6
+        if (tall) sub.min.y = Math.max(box.min.y, box.max.y - foot * 1.6)
+        const c = sub.getCenter(new THREE.Vector3())
+        // Tighter than the bounding sphere (which leaves the tile mostly empty).
+        const r = Math.max(1e-3, sub.getSize(new THREE.Vector3()).length() / 2) * 0.82
         const cam = world.camera.three as THREE.PerspectiveCamera
         const fov = ((cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.fov : 45) * Math.PI / 180
-        const eye = new THREE.Vector3(1, 0.8, 1).normalize().multiplyScalar((r / Math.sin(fov / 2)) * 1.05).add(c)
+        const elev = tall ? 0.35 : size.y < foot * 0.25 ? 1.1 : 0.7
+        const eye = new THREE.Vector3(1, elev, 1).normalize().multiplyScalar(r / Math.sin(fov / 2)).add(c)
         void controls.setLookAt(eye.x, eye.y, eye.z, c.x, c.y, c.z, false)
         controls.update(0)
         wr.render(world.scene.three, world.camera.three)
