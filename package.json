@@ -44,6 +44,7 @@
     "metro-drassanes": "blender --background --python scripts/blender/build-metro-drassanes.py -- public/models/metro-drassanes",
     "site-scan": "node scripts/pointcloud/build-site-scan.mjs",
     "realtime-lidar": "node --experimental-strip-types --import ./scripts/ebook/ts-hook.mjs scripts/pointcloud/build-realtime-snapshots.ts",
+    "pricing:vsl": "blender --background --python scripts/blender/render-pricing-vsl.py -- --out public/media/pricing",
     "video-demo": "blender --background --python scripts/blender/build-video-demo.py -- public/models/video-demo",
     "indexnow": "node scripts/seo/indexnow.mjs",
     "video": "node --experimental-strip-types --no-warnings scripts/video/run.ts",

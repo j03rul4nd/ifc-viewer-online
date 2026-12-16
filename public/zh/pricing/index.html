@@ -190,6 +190,10 @@ h3{font-size:var(--t-l)}
 .tripwire > label,.tripwire .note{font-size:var(--t-s);color:var(--text-2)}
 .tripwire.done .wl-row,.tripwire.done .note{display:none}
 .hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.story-clip{margin:20px 0 0}
+.story-clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--canvas);border-radius:14px;border:1px solid var(--line)}
+.story-clip figcaption{margin-top:8px;font-size:var(--t-s);color:var(--text-2)}
+@media (max-width:600px){.story-clip video{aspect-ratio:9/16;max-height:78vh;width:auto;max-width:100%;margin:0 auto}}
 .scenes{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
@@ -382,6 +386,10 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 
     <section class="sec wrap" id="story" aria-labelledby="story-h">
       <h2 id="story-h">从被退回的模型到经认证的交付</h2>
+      <figure class="shot story-clip">
+        <video muted loop playsinline preload="none" width="1280" height="720" poster="/media/pricing/pricing-story.jpg" data-clip data-wide="/media/pricing/pricing-story.mp4" data-tall="/media/pricing/pricing-story-vertical.mp4" data-tall-poster="/media/pricing/pricing-story-vertical.jpg" aria-label="基于可在查看器中打开的示例模型 Hotel Vela 渲染：问题显示为红色，修复后变为绿色，最后模型干净交付。"></video>
+        <figcaption>基于可在查看器中打开的示例模型 Hotel Vela 渲染：问题显示为红色，修复后变为绿色，最后模型干净交付。</figcaption>
+      </figure>
       <ol class="scenes"><li><p class="scene-n">1 · 检查</p><h3>会导致模型被退回的问题</h3><p>打开 IFC，即可看到健康评分以及会导致模型被拒收的问题，用通俗的语言说明。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/validation-crop.webp" type="image/webp" /><img src="/screens/proof/validation-crop.jpg" width="1120" height="700" alt="真实截图：查看器中 IFC 模型的健康评分和校验问题" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · 修复</p><h3>一次性全部修复</h3><p>在浏览器中免费逐个修复，或使用认证包一次性全部修复。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/auto-fix.webp" type="image/webp" /><img src="/screens/proof/auto-fix.jpg" width="1120" height="700" alt="真实截图：含错误的 IFC 模型的校验面板，带证书一次性全部修复的选项以及问题列表" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">3 · 认证后发送</p><h3>修正后的 IFC + 带您标志的报告 + 可验证链接</h3><p>交付修正后的文件和一份客户可通过链接核验的报告。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/certificate-crop.webp" type="image/webp" /><img src="/screens/proof/certificate-crop.jpg" width="1120" height="700" alt="真实截图：交付报告结论“Meets the delivery requirements”及前几项已通过的检查" loading="lazy" decoding="async" /></picture></figure></li></ol>
     </section>
 
@@ -484,6 +492,14 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
   <script>(function(){
 var LANG='zh';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
+// Story clip: 9:16 cut on phones, plays only while on screen; poster only when
+// the visitor prefers reduced motion or the browser lacks IntersectionObserver.
+(function(){var v=document.querySelector('video[data-clip]');if(!v)return;
+  var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+  var src=v.getAttribute(tall?'data-tall':'data-wide');
+  new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
 // and PostHog's session id, a UUIDv7 so the events group into one session.
