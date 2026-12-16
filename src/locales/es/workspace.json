@@ -2181,5 +2181,7 @@
   "Active projects": "Proyectos activos",
   "Only the owner of the company can buy a plan.": "Solo el propietario de la empresa puede comprar un plan.",
   "Project belongs to a company. Write its name and try again.": "El plan Proyecto es de una empresa. Escribe su nombre y vuelve a intentarlo.",
-  "Your company already has a plan. Change it in Credits & billing.": "Tu empresa ya tiene un plan. Cámbialo en Créditos y facturación."
+  "Your company already has a plan. Change it in Credits & billing.": "Tu empresa ya tiene un plan. Cámbialo en Créditos y facturación.",
+  "Generating preview…": "Generando vista previa…",
+  "Regenerate preview": "Regenerar vista previa"
 }

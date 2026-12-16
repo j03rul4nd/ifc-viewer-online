@@ -2181,5 +2181,7 @@
   "Active projects": "進行中のプロジェクト",
   "Only the owner of the company can buy a plan.": "プランを購入できるのは会社のオーナーだけです。",
   "Project belongs to a company. Write its name and try again.": "Project プランは会社単位です。会社名を入力してもう一度お試しください。",
-  "Your company already has a plan. Change it in Credits & billing.": "会社にはすでにプランがあります。「クレジットと請求」で変更してください。"
+  "Your company already has a plan. Change it in Credits & billing.": "会社にはすでにプランがあります。「クレジットと請求」で変更してください。",
+  "Generating preview…": "プレビューを生成中…",
+  "Regenerate preview": "プレビューを再生成"
 }

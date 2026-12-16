@@ -2181,5 +2181,7 @@
   "Active projects": "Projectes actius",
   "Only the owner of the company can buy a plan.": "Només el propietari de l'empresa pot comprar un pla.",
   "Project belongs to a company. Write its name and try again.": "El pla Projecte és d'una empresa. Escriu-ne el nom i torna-ho a provar.",
-  "Your company already has a plan. Change it in Credits & billing.": "La teva empresa ja té un pla. Canvia-ho a Crèdits i facturació."
+  "Your company already has a plan. Change it in Credits & billing.": "La teva empresa ja té un pla. Canvia-ho a Crèdits i facturació.",
+  "Generating preview…": "Generant la vista prèvia…",
+  "Regenerate preview": "Regenera la vista prèvia"
 }

@@ -2181,5 +2181,7 @@
   "Active projects": "โครงการที่ใช้งานอยู่",
   "Only the owner of the company can buy a plan.": "เฉพาะเจ้าของบริษัทเท่านั้นที่ซื้อแพ็กเกจได้",
   "Project belongs to a company. Write its name and try again.": "แพ็กเกจ Project เป็นของบริษัท กรอกชื่อบริษัทแล้วลองอีกครั้ง",
-  "Your company already has a plan. Change it in Credits & billing.": "บริษัทของคุณมีแพ็กเกจอยู่แล้ว เปลี่ยนได้ที่เครดิตและการเรียกเก็บเงิน"
+  "Your company already has a plan. Change it in Credits & billing.": "บริษัทของคุณมีแพ็กเกจอยู่แล้ว เปลี่ยนได้ที่เครดิตและการเรียกเก็บเงิน",
+  "Generating preview…": "กำลังสร้างตัวอย่าง…",
+  "Regenerate preview": "สร้างตัวอย่างใหม่"
 }
