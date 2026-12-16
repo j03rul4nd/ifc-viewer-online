@@ -1492,3 +1492,14 @@ export function trackSectionViewed(section: string, props?: Record<string, unkno
   _sectionsSeen.add(key)
   track('section_viewed', { section, ...props })
 }
+
+// ─── Paid ebook (T-403, D-400) ───────────────────────────────────────────────
+/** Buy button on a paid ebook landing. `billing` says which path it took. */
+export function trackEbookBuyClicked(props: { book: string; billing: 'on' | 'off' }): void {
+  track('ebook_buy_clicked', props)
+}
+
+/** A code was redeemed. Never sends the code itself. */
+export function trackEbookCodeRedeemed(props: { book: string; result: 'ok' | 'malformed' | 'invalid' | 'expired' | 'rate_limited' | 'unavailable' | 'network' }): void {
+  track('ebook_code_redeemed', props)
+}

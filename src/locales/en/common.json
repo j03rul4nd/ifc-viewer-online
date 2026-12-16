@@ -335,6 +335,30 @@
       "consentBefore": "No account, no card. One email, unsubscribe any time. See the ",
       "privacyLink": "privacy policy",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "Have a code?",
+      "codeHelp": "Bought the book, or received a code by email? Enter it here and the PDF downloads straight away.",
+      "codePlaceholder": "IFCX-XXXX-XXXX-XXXX-XXXX",
+      "redeem": "Download with my code",
+      "redeeming": "Checking…",
+      "errEmpty": "Enter the code from your email first.",
+      "errMalformed": "That does not look like one of our codes. Check for a missing group or a typo.",
+      "errInvalid": "We do not recognise that code. Copy it again from the email, dashes included.",
+      "errExpired": "That code has expired (codes are valid for 90 days). Reply to the email it came in and we will sort it out.",
+      "errRateLimited": "Too many attempts from this connection. Wait a few minutes and try again.",
+      "errUnavailable": "Downloads are not available right now. Try again later, or reply to your code email.",
+      "errNetwork": "We could not reach the server. Check your connection and try again.",
+      "thanksTitle": "Thank you, enjoy the book",
+      "thanksBody": "Your download has started. Keep the code: it works again from any device for as long as it is valid.",
+      "downloadAgain": "Download the PDF again",
+      "buy": "Buy the PDF · {{price}} €",
+      "buying": "Opening checkout…",
+      "buyError": "Checkout could not open. Try again in a moment.",
+      "notifyLabel": "Sales open soon. Leave your email and we will send you one message when you can buy it.",
+      "notifySubmit": "Tell me when it is on sale",
+      "notifyThanks": "Thanks, we will email you once, when it is on sale.",
+      "notifyError": "Could not save it. Try again."
     }
   },
   "externalData": {

@@ -120,6 +120,19 @@ function renderBlock(b, ctx) {
     case 'rules-reference':return renderRuleReference(ctx.rules)
     case 'pagebreak':      return '<div class="pagebreak"></div>'
 
+    // A screenshot or image. `src` is relative to scripts/ebook/ (the HTML is
+    // written to scripts/ebook/.out/, hence the ../).
+    case 'figure':
+      return `<figure class="fig${b.wide ? ' fig--wide' : ''}"><img src="../${esc(b.src)}" alt="${esc(b.alt ?? '')}">${
+        b.caption ? `<figcaption>${inline(b.caption)}</figcaption>` : ''
+      }</figure>`
+
+    // An inline SVG diagram, authored in the content module. Trusted markup.
+    case 'svg':
+      return `<figure class="fig fig--svg">${b.svg}${
+        b.caption ? `<figcaption>${inline(b.caption)}</figcaption>` : ''
+      }</figure>`
+
     default:
       throw new Error(`[ebook] unknown block type: ${b.t}`)
   }
@@ -216,10 +229,12 @@ function renderCover(book) {
   const marks = (book.marks ?? []).map(m =>
     `<div><p class="cover__k">${esc(m.k)}</p><p class="cover__l">${m.l.map(esc).join('<br>')}</p></div>`,
   ).join('')
-  // Two cover themes so the handbooks are told apart at thumbnail size, where
-  // the title is unreadable and only the colour registers. 'dark' is the
-  // indigo house style; 'paper' is warm off-white with a teal accent.
-  const theme = book.coverTheme === 'paper' ? ' cover--paper' : ''
+  // Cover themes so the handbooks are told apart at thumbnail size, where the
+  // title is unreadable and only the colour registers. 'dark' is the indigo
+  // house style; 'paper' is warm off-white with a teal accent; 'ember' is a
+  // deep oxblood with an amber accent.
+  const theme = book.coverTheme === 'paper' ? ' cover--paper'
+    : book.coverTheme === 'ember' ? ' cover--ember' : ''
   return `<section class="cover${theme}">
     <div class="cover__top">
       <p class="cover__brand">${esc(book.publisher)}</p>
@@ -247,12 +262,16 @@ function renderColophon(book, generatedOn) {
       <dt>Author</dt><dd>${esc(book.author)}</dd>
       <dt>Published by</dt><dd>${esc(book.publisher)} — ${esc(book.siteUrl)}</dd>
       <dt>Compiled</dt><dd>${esc(generatedOn)}</dd>
-      <dt>Retail value</dt><dd>${esc(book.retail)} — ${esc(book.isbnNote)}</dd>
+      ${book.paid
+        ? `<dt>Price</dt><dd>${esc(book.retail)} — ${esc(book.isbnNote)}</dd>`
+        : `<dt>Retail value</dt><dd>${esc(book.retail)} — ${esc(book.isbnNote)}</dd>`}
     </dl>
     <p class="colophon__note">${esc(book.colophonNote)}</p>
     <p class="colophon__note">Clauses, checklists and email templates in this handbook may be copied and adapted freely
       for use on your own projects. They are drafting aids, not legal advice.</p>
-    <p class="colophon__share">Share it rather than forward it: <strong>${esc(book.siteUrl.replace(/^https?:\/\//, ''))}/ebook/</strong></p>
+    ${book.paid
+      ? `<p class="colophon__share">Licensed to the purchaser for use within their own organisation. Colleagues can get their own copy at <strong>${esc(book.siteUrl.replace(/^https?:\/\//, ''))}/ebook/${esc(book.route ?? '')}</strong></p>`
+      : `<p class="colophon__share">Share it rather than forward it: <strong>${esc(book.siteUrl.replace(/^https?:\/\//, ''))}/ebook/</strong></p>`}
   </section>`
 }
 
@@ -308,6 +327,7 @@ ${body}
 export function renderOgCard({ book, pages, coverHref, fontsHref }) {
   // Same two themes as the cover, so the card and the book it advertises match.
   const paper = book.coverTheme === 'paper'
+  const ember = book.coverTheme === 'ember'
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face { font-family:'Geist'; font-weight:400; src:url('${fontsHref}/geist-400.woff2') format('woff2'); }
 @font-face { font-family:'Geist'; font-weight:600; src:url('${fontsHref}/geist-600.woff2') format('woff2'); }
@@ -315,7 +335,10 @@ export function renderOgCard({ book, pages, coverHref, fontsHref }) {
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;display:flex;align-items:center;gap:64px;padding:64px 72px;
   font-family:'Geist',sans-serif;color:${paper ? '#3A4A46' : '#EDEFF5'};
-  background:${paper
+  background:${ember
+    ? `radial-gradient(110% 80% at 88% 6%, rgba(245,158,11,.30) 0%, rgba(245,158,11,0) 55%),
+       radial-gradient(80% 60% at 4% 98%, rgba(190,60,40,.34) 0%, rgba(190,60,40,0) 60%), #1A0B0A`
+    : paper
     ? `radial-gradient(110% 80% at 88% 6%, rgba(13,148,136,.20) 0%, rgba(13,148,136,0) 58%),
        radial-gradient(80% 60% at 4% 98%, rgba(15,118,110,.16) 0%, rgba(15,118,110,0) 62%), #F4F2EC`
     : `radial-gradient(110% 80% at 88% 6%, rgba(94,106,232,.42) 0%, rgba(94,106,232,0) 55%),
@@ -324,7 +347,7 @@ body{width:1200px;height:630px;display:flex;align-items:center;gap:64px;padding:
 .badge{display:inline-block;padding:7px 14px;border-radius:999px;
   border:1px solid ${paper ? 'rgba(15,118,110,.35)' : 'rgba(255,255,255,.18)'};
   font-size:16px;letter-spacing:.12em;text-transform:uppercase;
-  color:${paper ? '#0F766E' : '#A9B1F2'};margin-bottom:26px}
+  color:${paper ? '#0F766E' : ember ? '#FBBF5C' : '#A9B1F2'};margin-bottom:26px}
 h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:74px;line-height:.98;
   letter-spacing:-.015em;color:${paper ? '#0E2B27' : '#fff'}}
 p.sub{margin-top:20px;font-size:23px;line-height:1.42;color:${paper ? '#4A5D58' : '#B9C0D4'};max-width:560px}
@@ -336,13 +359,13 @@ img{height:502px;border-radius:8px;box-shadow:0 30px 60px -18px rgba(0,0,0,${pap
   0 0 0 1px ${paper ? 'rgba(14,43,39,.22)' : 'rgba(255,255,255,.08)'}}
 </style></head><body>
 <div class="txt">
-  <span class="badge">Free PDF · ${esc(book.publisher)}</span>
+  <span class="badge">${book.paid ? 'PDF handbook' : 'Free PDF'} · ${esc(book.publisher)}</span>
   <h1>${esc(book.title)}</h1>
   <p class="sub">${esc(book.subtitle)}</p>
   <ul>
     <li><b>${pages}</b>pages</li>
     ${(book.ogMarks ?? []).map(m => `<li><b>${esc(m.k)}</b>${esc(m.l)}</li>`).join('')}
-    <li><b>${esc(book.retail)}</b>value, free</li>
+    ${book.paid ? '' : `<li><b>${esc(book.retail)}</b>value, free</li>`}
   </ul>
 </div>
 <img src="${coverHref}" alt="">
@@ -426,6 +449,23 @@ code{font-family:'Geist Mono',monospace; font-size:.88em; color:var(--ink);
 .cover--paper .cover__k{color:#0E2B27}
 .cover--paper .cover__l{color:#6B7C77}
 .cover--paper .cover__foot{color:#7A8A85}
+
+/* Ember cover — the third title. Deep oxblood + amber: warm and dark, so it
+   reads apart from both the indigo and the paper teal at thumbnail size. */
+.cover--ember{
+  color:#F3E6DF;
+  background:
+    radial-gradient(120% 80% at 82% 8%, rgba(245,158,11,.30) 0%, rgba(245,158,11,0) 55%),
+    radial-gradient(90% 60% at 8% 96%, rgba(190,60,40,.36) 0%, rgba(190,60,40,0) 60%),
+    #1A0B0A;
+}
+.cover--ember .cover__top{color:#C4A89C}
+.cover--ember .cover__brand{color:#F3E6DF}
+.cover--ember .cover__eyebrow{color:#FBBF5C}
+.cover--ember .cover__sub{color:#D9C3B8}
+.cover--ember .cover__marks{border-top-color:rgba(251,191,92,.22)}
+.cover--ember .cover__l{color:#C4A89C}
+.cover--ember .cover__foot{color:#C4A89C}
 
 /* ── Colophon + contents ───────────────────────────────────────────────── */
 .colophon,.toc{padding:0 var(--pad); break-after:page}
@@ -559,5 +599,9 @@ figcaption{font-size:8.4pt; color:var(--dim); margin-top:2.5mm; line-height:1.45
 .tool__h{font-weight:600; color:var(--ink); font-size:8.2pt; letter-spacing:.04em; margin-bottom:.6mm !important}
 
 .pagebreak{break-after:page}
+.fig{margin:6mm 0; break-inside:avoid}
+.fig img{display:block; width:100%; border:.5pt solid var(--line); border-radius:3pt}
+.fig svg{display:block; width:100%; height:auto}
+.fig figcaption{margin-top:2.2mm; font-size:8.2pt; line-height:1.45; color:var(--dim)}
 `
 }

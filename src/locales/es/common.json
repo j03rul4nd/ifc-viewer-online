@@ -335,6 +335,30 @@
       "consentBefore": "Sin cuenta ni tarjeta. Un email, date de baja cuando quieras. Consulta la ",
       "privacyLink": "política de privacidad",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "¿Tienes un código?",
+      "codeHelp": "¿Compraste el libro o recibiste un código por correo? Introdúcelo aquí y el PDF se descarga al momento.",
+      "codePlaceholder": "IFCX-XXXX-XXXX-XXXX-XXXX",
+      "redeem": "Descargar con mi código",
+      "redeeming": "Comprobando…",
+      "errEmpty": "Primero introduce el código de tu correo.",
+      "errMalformed": "Eso no parece uno de nuestros códigos. Revisa si falta un grupo o hay una errata.",
+      "errInvalid": "No reconocemos ese código. Cópialo de nuevo del correo, con los guiones.",
+      "errExpired": "Ese código ha caducado (son válidos 90 días). Responde al correo en el que llegó y lo resolvemos.",
+      "errRateLimited": "Demasiados intentos desde esta conexión. Espera unos minutos y vuelve a probar.",
+      "errUnavailable": "Las descargas no están disponibles ahora mismo. Prueba más tarde o responde al correo del código.",
+      "errNetwork": "No hemos podido contactar con el servidor. Revisa tu conexión y vuelve a probar.",
+      "thanksTitle": "Gracias, que disfrutes el libro",
+      "thanksBody": "La descarga ha empezado. Guarda el código: vuelve a funcionar desde cualquier dispositivo mientras sea válido.",
+      "downloadAgain": "Descargar el PDF de nuevo",
+      "buy": "Comprar el PDF · {{price}} €",
+      "buying": "Abriendo el pago…",
+      "buyError": "No se pudo abrir el pago. Inténtalo de nuevo en un momento.",
+      "notifyLabel": "La venta abre pronto. Déjanos tu correo y te enviaremos un único mensaje cuando puedas comprarlo.",
+      "notifySubmit": "Avísame cuando esté a la venta",
+      "notifyThanks": "Gracias, te escribiremos una vez, cuando esté a la venta.",
+      "notifyError": "No se pudo guardar. Inténtalo de nuevo."
     }
   },
   "externalData": {

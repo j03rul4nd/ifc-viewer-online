@@ -1,6 +1,6 @@
 // ─── Book registry for the ebook build ────────────────────────────────────────
 //
-// One entry per free handbook. `content` is the prose module; `needsRules` says
+// One entry per handbook (free or paid). `content` is the prose module; `needsRules` says
 // whether the book uses the generated blocks that read the shipping validator
 // (the 44-check reference, the score weights, the check index).
 //
@@ -24,5 +24,16 @@ export const BOOKS = [
     pdf:        'bim-information-handbook.pdf',
     cover:      'bim-handbook-cover.png',
     og:         'og-bim-handbook.png',
+  },
+  {
+    // Paid (D-400): the PDF is written to private/ebook/ (gitignored, never
+    // deployed); cover + OG card still go to public/ebook/.
+    id:         'ifc-export-fixes',
+    content:    './content-fixes.mjs',
+    needsRules: false,
+    pdf:        'ifc-export-fixes-handbook.pdf',
+    pdfDir:     'private/ebook',
+    cover:      'fixes-handbook-cover.png',
+    og:         'og-fixes-handbook.png',
   },
 ]
