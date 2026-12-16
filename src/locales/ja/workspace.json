@@ -2164,5 +2164,11 @@
   "Your project team": "プロジェクトチーム",
   "Average quality": "平均品質",
   "Updated {{date}}": "{{date}} 更新",
-  "Quality checks by IFC Viewer Online": "品質チェック：IFC Viewer Online"
+  "Quality checks by IFC Viewer Online": "品質チェック：IFC Viewer Online",
+  "Design preview · sample data": "デザインプレビュー・サンプルデータ",
+  "Management": "経営層",
+  "Modeller": "モデラー",
+  "Owner": "オーナー",
+  "Reviewer": "レビュー担当者",
+  "Subcontractor": "協力会社"
 }

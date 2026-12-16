@@ -2164,5 +2164,11 @@
   "Your project team": "您的项目团队",
   "Average quality": "平均质量",
   "Updated {{date}}": "更新于 {{date}}",
-  "Quality checks by IFC Viewer Online": "质量检查由 IFC Viewer Online 提供"
+  "Quality checks by IFC Viewer Online": "质量检查由 IFC Viewer Online 提供",
+  "Design preview · sample data": "设计预览 · 示例数据",
+  "Management": "管理层",
+  "Modeller": "建模师",
+  "Owner": "所有者",
+  "Reviewer": "审阅者",
+  "Subcontractor": "分包商"
 }
