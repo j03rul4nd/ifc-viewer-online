@@ -211,6 +211,14 @@ export interface ApiAutomationRun { id: string; automation_id: string; subject: 
 export interface ApiAutomation { id: string; name: string; enabled: boolean; trigger: 'version.validated' | 'delivery.validated' | 'issue.overdue'; conditions: Record<string, unknown>; actions: Record<string, unknown>[]; minutes_saved: number; runs_30d?: number }
 export interface ApiBacktest { events: number; would_fire: number; minutes: number; examples: { name: string; score: number }[] }
 export interface ApiValue { months: number; assumptions: { hourly_eur: number; monthly_cost_eur: number; rejected_minutes: number }; hours_saved: number; value_eur: number; cost_eur: number; net_eur: number; multiple: number | null; measured: { automation_runs: number; deliveries_stopped: number; publishes_blocked: number }; deliveries: number; issues_closed: number; median_days_to_close: number | null }
+export interface ApiKeyRow { id: string; prefix: string; created_at: string; last_used_at: string | null }
+/** One file checked on the server (GET /v1/validations, ifc-cloud-api docs/API.md). */
+export interface ApiValidation {
+  id: string; name: string; revision: number; file_name: string; size_bytes: number
+  status: 'waiting_for_file' | 'queued' | 'running' | 'done' | 'invalid_file' | 'failed'
+  score: number | null; min_score: number; failed_specs: number | null; passed: boolean | null
+  failed_rules: { rule_id: string; count: number; severity: string }[]; reason: string | null; created_at: string; finished_at: string | null
+}
 export interface ApiMwService { id: string; slug: string; name: string; kind: 'api' | 'cron' | 'etl'; status: string; schedule: string | null; review_status: string; declared_hosts: string[]; template_id: string | null; gateway_url: string | null }
 export interface ApiMwOverview { tier: string | null; suspended: boolean; cap_gb_hours: number | null; quota: { gbHours: number } | null; usage: { gb_hours: number; by_service: { service_id: string; gb_hours: number }[] }; services: ApiMwService[] }
 export interface ApiMwAccount { paid_until: string | null; expired: boolean; support: { included_minutes: number; used_minutes: number; left_minutes: number; hour_cents: number }; pack: { gb_hours: number; cents: number }; charges: { id: string; kind: string; description: string; amount_cents: number; status: 'pending' | 'invoiced' | 'paid' }[] }
@@ -246,6 +254,12 @@ export const paidApi = {
   automations: () => get<{ automations: ApiAutomation[] }>('/automations'),
   automationRuns: () => get<{ runs: ApiAutomationRun[] }>('/automations/runs'),
   createAutomation: (a: Omit<ApiAutomation, 'id' | 'runs_30d'>) => send<{ automation: ApiAutomation }>('POST', '/automations', a),
+  updateAutomation: (id: string, a: Omit<ApiAutomation, 'id' | 'runs_30d'>) => send<unknown>('PUT', `/automations/${id}`, a),
+  deleteAutomation: (id: string) => send<unknown>('DELETE', `/automations/${id}`),
+  keys: () => get<{ keys: ApiKeyRow[] }>('/keys'),
+  createKey: () => send<{ id: string; key: string; prefix: string; created_at: string }>('POST', '/keys'),
+  revokeKey: (id: string) => send<unknown>('DELETE', `/keys/${id}`),
+  validations: (limit = 50) => get<{ validations: ApiValidation[] }>(`/v1/validations?limit=${limit}`),
   patchAutomation: (id: string, patch: { enabled?: boolean }) => send<unknown>('PATCH', `/automations/${id}`, patch),
   backtest: (trigger: 'version.validated' | 'delivery.validated', conditions: Record<string, unknown>, minutes_saved: number) => send<ApiBacktest>('POST', '/automations/backtest', { trigger, conditions, minutes_saved }),
   value: (months: number) => get<ApiValue>(`/value?months=${months}`),

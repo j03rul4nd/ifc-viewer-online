@@ -89,6 +89,8 @@ export interface SectionDef {
 
 /** Set when FEATURE_MAIL_SEND is on in the API (docs/GO_LIVE_CHECKLIST.md): takes "Soon" off. */
 const CLIENT_MAIL_OPEN = import.meta.env.VITE_FEATURE_CLIENT_MAIL === 'true'
+const AUTOMATIONS_OPEN = import.meta.env.VITE_FEATURE_AUTOMATIONS === 'true'
+const API_OPEN = import.meta.env.VITE_FEATURE_API === 'true'
 
 export const SECTIONS: SectionDef[] = [
   { id: 'overview', area: 'home', label: 'Overview', short: 'Home', icon: LayoutGrid, requires: 'pro', Component: Overview },
@@ -105,12 +107,12 @@ export const SECTIONS: SectionDef[] = [
   { id: 'scenes', area: 'models', label: 'Scenes', icon: Clapperboard, requires: 'pro', secondary: true, Component: Scenes },
   { id: 'data', area: 'models', label: 'Data sources', short: 'Data', icon: Plug, requires: 'pro', secondary: true, Component: DataSources },
   { id: 'team', area: 'team', label: 'Team', icon: Users, requires: 'team', secondary: true, pitch: 'Share projects, credits and certificates with your studio — one bill, a login per person.', Component: Team },
-  { id: 'automations', area: 'team', label: 'Automations', icon: Workflow, requires: 'team', secondary: true, soon: true, pitch: 'The routine checks and chasing of a BIM coordinator, done every time, by rules you own.', Component: Automations },
+  { id: 'automations', area: 'team', label: 'Automations', icon: Workflow, requires: 'team', secondary: true, soon: !AUTOMATIONS_OPEN, pitch: 'The routine checks and chasing of a BIM coordinator, done every time, by rules you own.', Component: Automations },
   { id: 'mail', area: 'team', label: 'Client updates', short: 'Updates', icon: Send, requires: 'pro', secondary: true, soon: !CLIENT_MAIL_OPEN, pitch: 'Keep clients up to date with real project data: Health Score, accepted models, closed issues and milestones.', Component: ClientMail },
   { id: 'pages', area: 'team', label: 'Client pages', short: 'Pages', icon: Globe, requires: 'team', secondary: true, pitch: 'Branded pages for your clients: your logo and colours, the models, certificates and delivery status you choose.', Component: ClientPages },
   { id: 'value', area: 'team', label: 'Value report', short: 'Value', icon: TrendingUp, requires: 'team', secondary: true, soon: true, pitch: 'Hours and money saved, on measured counts, ready for the board.', Component: Value },
   { id: 'integrations', area: 'connect', label: 'Integrations', icon: Blocks, requires: 'pro', secondary: true, Component: Integrations },
-  { id: 'api', area: 'connect', label: 'API', icon: Code2, requires: 'pro', secondary: true, soon: true, Component: Api },
+  { id: 'api', area: 'connect', label: 'API', icon: Code2, requires: 'pro', secondary: true, soon: !API_OPEN, Component: Api },
   { id: 'middleware', area: 'connect', label: 'Middleware', icon: Boxes, requires: 'team', secondary: true, soon: true, pitch: 'Verified containers that feed the twin from your data. By agreement with our team.', Component: Middleware },
   { id: 'ai', area: 'connect', label: 'AI credits', short: 'AI', icon: Sparkles, requires: 'pro', secondary: true, soon: true, Component: Ai },
   { id: 'billing', label: 'Credits & billing', short: 'Billing', icon: CreditCard, requires: 'pro', group: 'account', Component: Billing },
