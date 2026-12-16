@@ -47,6 +47,8 @@ export function withSourceCredits(
   return out
 }
 
+const AGENCIES = /Geobasis NRW|GeoBasis-DE|basemap\.(?:de|at)|swisstopo|Kartverket|PDOK|Kadaster|ICGC|Institut Cartogràfic|USGS|国土地理院|地理院タイル|Geospatial Information Authority|\bIGN\b|Instituto Geográfico Nacional|Stadt Aachen/i
+
 /**
  * Collapsed chip text. CC BY sources drawn over the map (ESA WorldCover land
  * cover, EOX Sentinel-2 imagery) must stay credited while collapsed, so their
@@ -56,6 +58,11 @@ export function collapsedCredit(attributions: readonly string[]): string {
   const parts = ['© OSM']
   if (attributions.some((a) => /WorldCover/i.test(a))) parts.push('ESA')
   if (attributions.some((a) => /\bEOX\b/.test(a))) parts.push('EOX')
+  // An official map (national-providers.ts) is what fills the screen: its agency is named too.
+  for (const a of attributions) {
+    const name = a.match(AGENCIES)?.[0]
+    if (name && !parts.includes(name)) parts.push(name)
+  }
   return parts.length > 1 ? parts.join(' · ') : '© OpenStreetMap'
 }
 
@@ -82,7 +89,7 @@ export function MapAttribution({ attributions }: { attributions: readonly string
       data-testid="geo-attribution"
     >
       {open ? (
-        <div className="px-2 py-1 rounded-[6px] text-[9.5px] leading-tight text-[var(--text-dim)] bg-[rgba(10,10,14,0.72)] border border-[var(--border)]">
+        <div className="px-2 py-1 rounded-[6px] text-[9.5px] leading-tight text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--surface)_85%,transparent)] border border-[var(--border)]">
           <a href={OSM_COPYRIGHT} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
             {t('attribution.licence')}
           </a>
@@ -99,7 +106,7 @@ export function MapAttribution({ attributions }: { attributions: readonly string
       ) : (
         <button
           type="button"
-          className="px-1.5 py-0.5 rounded-full text-[9.5px] leading-tight text-[var(--text-dim)] bg-[rgba(10,10,14,0.6)] border border-[var(--border)] hover:text-[var(--text)]"
+          className="px-1.5 py-0.5 rounded-full text-[9.5px] leading-tight text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--surface)_80%,transparent)] border border-[var(--border)] hover:text-[var(--text)]"
           aria-label={t('attribution.show')}
           title={t('attribution.show')}
           onClick={() => setOpen(true)}

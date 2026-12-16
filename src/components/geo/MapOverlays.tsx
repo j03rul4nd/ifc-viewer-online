@@ -26,7 +26,7 @@ export function MapOverlays() {
       {/* What am I looking at? Follows the pointer, says only what OSM knows. */}
       {hover && (
         <div
-          className="absolute z-30 pointer-events-none px-2 py-1.5 rounded-[7px] max-w-[220px] bg-[rgba(10,10,14,0.88)] border border-[var(--border-strong)] shadow-lg"
+          className="absolute z-30 pointer-events-none px-2 py-1.5 rounded-[7px] max-w-[220px] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] border border-[var(--border-strong)] shadow-lg"
           style={{ left: hover.x + 14, top: hover.y + 14 }}
         >
           {hover.name && (
@@ -138,7 +138,7 @@ function MapStatusBar() {
   return (
     <div
       ref={anchor}
-      className="absolute bottom-2 left-2 z-20 flex items-center gap-2 px-2 py-1 rounded-[6px] text-[10px] leading-none tabular-nums text-[var(--text-dim)] bg-[rgba(10,10,14,0.72)] border border-[var(--border)]"
+      className="absolute bottom-2 left-2 z-20 flex items-center gap-2 px-2 py-1 rounded-[6px] text-[10px] leading-none tabular-nums text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--surface)_85%,transparent)] border border-[var(--border)]"
       data-testid="geo-status-bar"
     >
       {bar && (

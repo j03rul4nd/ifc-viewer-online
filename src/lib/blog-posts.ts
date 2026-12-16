@@ -26,6 +26,7 @@ import { MCP_TOOLS_POSTS_EN } from './blog-mcp-tools-en.ts'
 import { FALSE_POSITIVES_POSTS_EN } from './blog-validation-false-positives-en.ts'
 import { DELIVERY_CONTROL_POSTS_EN } from './blog-delivery-control-en.ts'
 import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
+import { GIS_SEARCH_POSTS_EN } from './blog-gis-search-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
 // Content data — no JSX, no static imports (the translated packs at the
@@ -419,6 +420,7 @@ export interface BlogPost {
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
 const EN_POSTS_SOURCE: BlogPost[] = [
+  ...GIS_SEARCH_POSTS_EN,
   ...SKI_TWIN_POSTS_EN,
   ...DELIVERY_CONTROL_POSTS_EN,
   ...WORKSPACE_POSTS_EN,

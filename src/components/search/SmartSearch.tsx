@@ -76,6 +76,7 @@ function ValueForm({ kind, selected, onBack, onRun }: { kind: FormKind; selected
 
 export default function SmartSearch({ selected, run }: SmartSearchProps) {
   const { t, i18n, ready } = useTranslation('search')
+  const { t: tGeo } = useTranslation('geo')
   const uid = useId()
   const close = (): void => useSearchStore.getState().setOpen(false)
   const [query, setQuery] = useState(() => useSearchStore.getState().initial)
@@ -98,9 +99,9 @@ export default function SmartSearch({ selected, run }: SmartSearchProps) {
     return [
       ...NATIONAL_PROVIDERS.map((p) => ({ id: p.id, name: p.name, words: `${names.map((n) => n.of(p.country.slice(0, 2)) ?? '').join(' ')} ${p.kind === 'satellite' ? 'orthophoto aerial satellite ortofoto luftbild' : 'topographic topo'}` })),
       // Sources with terms to accept are chosen in the panel, where the terms are.
-      ...BUILTIN_PROVIDERS.filter((p) => !p.requiresTermsNotice && !p.vector).map((p) => ({ id: p.id, name: p.attribution.replace(/<[^>]+>|©|\(.*?\)/g, '').trim(), words: p.id })),
+      ...BUILTIN_PROVIDERS.filter((p) => !p.requiresTermsNotice && !p.vector).map((p) => ({ id: p.id, name: ({ osm: `OpenStreetMap · ${tGeo('layers.streets')}`, opentopomap: `OpenTopoMap · ${tGeo('layers.topo')}`, gibs: 'NASA GIBS' } as Record<string, string>)[p.id] ?? p.id, words: p.id })),
     ]
-  }, [i18n.language])
+  }, [i18n.language, tGeo])
 
   const { rows, more } = useMemo(() => buildRows(asked, {
     t, lang: i18n.language, trees, activeModelId, selected, canUndo, recent, basemaps,

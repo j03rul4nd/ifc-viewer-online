@@ -26,6 +26,13 @@ describe('finding a tool in plain words', () => {
     ['es', 'quiero medir una distancia', 'measure'],
     ['es', 'arreglar los guid repetidos', 'fixSafe'],
     ['es', 'el modelo sale en el mar, coordenadas mal', 'fixGeoref'],
+    ['en', 'the model is in the sea', 'fixGeoref'],
+    ['es', 'el modelo sale en el mar', 'fixGeoref'],
+    ['fr', 'la maquette est dans la mer', 'fixGeoref'],
+    ['de', 'das Modell liegt im Meer', 'fixGeoref'],
+    ['it', 'il modello è in mare', 'fixGeoref'],
+    ['ja', 'モデルが海の中にある', 'fixGeoref'],
+    ['zh', '模型在海里', 'fixGeoref'],
     ['es', 'comparar versiones', 'compare'],
     ['es', 'haecr un corte', 'section'],
     ['es', 'subir un geojson con poligonos', 'gisLayers'],
@@ -142,4 +149,9 @@ describe('the loaded models', () => {
     expect(storeyIn(digits, 'muros de la planta 1')).toBe('01')
   })
   it('is built once per set of trees', () => { expect(modelIndex(trees)).toBe(m) })
+})
+
+it('reads a Thai date written with the month name', () => {
+  const sun = readIntents('แดด 18:00 วันที่ 21 มิถุนายน').find((i) => i.type === 'sun')
+  expect(sun).toMatchObject({ date: expect.stringContaining('06-21') })
 })

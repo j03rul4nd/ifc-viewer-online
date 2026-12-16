@@ -61,6 +61,14 @@ function readDate(q: string): string | null {
   if (iso) return iso[0]
   const cjk = /(\d{1,2})月(\d{1,2})[日号]/.exec(q)
   if (cjk) return monthDay(+cjk[1], +cjk[2])
+  // Thai writes no spaces and is split into pairs by tokens(): read it whole.
+  const thai = /(\d{1,2})\s*([\u0e00-\u0e7f.]+)/.exec(q.replace(/วันที่/g, ''))
+  if (thai) {
+    for (let m = 0; m < 12; m++) {
+      const name = new Intl.DateTimeFormat('th', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, m, 15))
+      if (fold(thai[2]).startsWith(fold(name))) return monthDay(m + 1, +thai[1])
+    }
+  }
   // Day first, as in nine of the ten languages.
   const slash = /\b(\d{1,2})\/(\d{1,2})\b/.exec(q)
   if (slash) return monthDay(+slash[2], +slash[1]) ?? monthDay(+slash[1], +slash[2])

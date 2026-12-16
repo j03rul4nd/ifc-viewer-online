@@ -14,7 +14,7 @@ Sources and licences
              Aachen, doi:10.5281/zenodo.21820756, CC BY 4.0. All three are
              published at the SAME point; 1970 and 1998 are moved to the meadow
              next to it (IfcMapConversion eastings/northings) and get their own
-             IfcProject GlobalId, nothing else.
+             GlobalIds and project name, nothing else.
   Buildings, land use   Geobasis NRW, Datenlizenz Deutschland - Zero - 2.0
   Trees, districts      Stadt Aachen, Datenlizenz Deutschland - Namensnennung - 2.0
 """
@@ -30,6 +30,7 @@ LOD2 = 'https://www.opengeodata.nrw.de/produkte/geobasis/3dg/lod2_gml/lod2_gml/L
 USE = ('https://www.wfs.nrw.de/geobasis/wfs_nw_alkis_vereinfacht?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Nutzung'
        '&BBOX=291600,5630100,292700,5631100,urn:ogc:def:crs:EPSG::25832')
 CITY = 'https://geoserver.aachen.de/opendata/%s/wfs?service=WFS&version=2.0.0&request=GetFeature&typenames=%s&outputformat=application/json%s'
+B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'
 PLOTS = {'2026': None, '1998': (292227.0, 5630603.0), '1970': (292250.5, 5630633.5)}
 
 
@@ -52,11 +53,16 @@ def offices():
         if plot:
             text, n = re.subn(r'(IFCMAPCONVERSION\(#\d+,#\d+,)[\d.]+,[\d.]+,', r'\g<1>%r,%r,' % plot, text)
             assert n == 2
-            # The three share one IfcProject GlobalId, so the viewer offers to
-            # compare them as versions of one building. They are three buildings.
-            text = re.sub(r"(=IFCPROJECT\('.{21}).'", r"\g<1>%s'" % {'1998': '1', '1970': '2'}[year], text, count=1)
+            # The three files share their GlobalIds and project name, so the viewer
+            # offers to compare them as versions of one building. They are three:
+            # every GlobalId moves along the alphabet by one character, the same
+            # shift for the whole file, which keeps them unique.
+            shift = {'1998': 1, '1970': 2}[year]
+            text = re.sub(r"(=\s*IFC\w+\('[0-3])([0-9A-Za-z_$])([0-9A-Za-z_$]{20}')",
+                          lambda m: m[1] + B64[(B64.index(m[2]) + shift) % 64] + m[3], text)
+            text = text.replace("'RWTH Aachen University - Klassiqua Project',", "'Klassiqua Office Archetype %s'," % year, 1)
             text = text.replace("FILE_DESCRIPTION(('ViewDefinition[ReferenceView]')",
-                                "FILE_DESCRIPTION(('ViewDefinition[ReferenceView]','Moved to a neighbouring plot for ifcvieweronline.eu; own IfcProject GlobalId')", 1)
+                                "FILE_DESCRIPTION(('ViewDefinition[ReferenceView]','Moved to a neighbouring plot for ifcvieweronline.eu; own GlobalIds and project name')", 1)
         open(os.path.join(ROOT, 'public/models/aachen/office-%s.ifc' % year), 'w', encoding='utf8', newline='').write(text)
 
 
