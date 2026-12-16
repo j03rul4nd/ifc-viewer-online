@@ -16,6 +16,7 @@ import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { withRights } from './image-metadata'
+import { PERSONA_CLIP, launchClipFigure } from './launch-clip'
 import { LANG_PACKS, type LangPack } from './demo-landings-i18n'
 import { SHARED, filesOf, imageObject, jpgUrl, pictureHtml, preloadHtml, rightsOf, sitemapImage } from './landing-pictures.mjs'
 
@@ -416,7 +417,7 @@ ${STYLE}
       </div>
     </section>
     <section class="container shots" aria-label="${esc(u.screenshots)}">
-        ${p.images.map((s, i) => figure(L, s, i)).join('\n        ')}
+        ${base === 'digital-twin-examples' ? launchClipFigure(PERSONA_CLIP.twin, L.lang).trim() + '\n        ' : ''}${p.images.map((s, i) => figure(L, s, i)).join('\n        ')}
     </section>
     <section class="section">
       <div class="container">

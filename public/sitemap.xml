@@ -1517,7 +1517,7 @@
   <!-- demo-landings:start (scripts/seo/build-demo-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/agv-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -1536,7 +1536,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/china-import-tracker/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -1557,7 +1557,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/office-it-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -1576,7 +1576,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-viewer-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -1599,7 +1599,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/digital-twin-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -1623,7 +1623,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/gemelo-digital-agv/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -1642,7 +1642,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/seguimiento-importaciones-china/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -1663,7 +1663,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/gemelo-digital-it-oficina/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -1682,7 +1682,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/ejemplos-visor-ifc/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -1705,7 +1705,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/ejemplos-gemelo-digital/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -1729,7 +1729,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/agv-digitaler-zwilling/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -1748,7 +1748,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/china-import-tracking/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -1769,7 +1769,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/it-digitaler-zwilling-buero/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -1788,7 +1788,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-viewer-beispiele/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -1811,7 +1811,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/digitaler-zwilling-beispiele/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -1835,7 +1835,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/jumeau-numerique-agv/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -1854,7 +1854,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/suivi-importations-chine/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -1875,7 +1875,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/jumeau-numerique-it-bureau/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -1894,7 +1894,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/exemples-visionneuse-ifc/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -1917,7 +1917,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/exemples-jumeau-numerique/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -1941,7 +1941,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/gemeo-digital-agv/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -1960,7 +1960,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/rastreio-importacoes-china/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -1981,7 +1981,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/gemeo-digital-ti-escritorio/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -2000,7 +2000,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/exemplos-visualizador-ifc/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2023,7 +2023,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/exemplos-gemeo-digital/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -2047,7 +2047,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/gemello-digitale-agv/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -2066,7 +2066,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/tracciamento-importazioni-cina/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -2087,7 +2087,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/gemello-digitale-it-ufficio/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -2106,7 +2106,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/esempi-visualizzatore-ifc/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2129,7 +2129,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/esempi-gemello-digitale/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -2153,7 +2153,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/besso-digital-agv/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -2172,7 +2172,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/seguiment-importacions-xina/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -2193,7 +2193,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/besso-digital-it-oficina/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -2212,7 +2212,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/exemples-visor-ifc/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2235,7 +2235,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/exemples-besso-digital/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -2259,7 +2259,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/agv-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -2278,7 +2278,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/china-import-tracker/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -2299,7 +2299,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/office-it-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -2318,7 +2318,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/ifc-viewer-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2341,7 +2341,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/digital-twin-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -2365,7 +2365,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/agv-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -2384,7 +2384,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/china-import-tracker/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -2405,7 +2405,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/office-it-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -2424,7 +2424,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/ifc-viewer-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2447,7 +2447,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/digital-twin-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -2471,7 +2471,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/agv-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/agv-digital-twin/" />
@@ -2490,7 +2490,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/china-import-tracker/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/china-import-tracker/" />
@@ -2511,7 +2511,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/office-it-digital-twin/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/office-it-digital-twin/" />
@@ -2530,7 +2530,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/ifc-viewer-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-viewer-examples/" />
@@ -2553,7 +2553,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/digital-twin-examples/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/digital-twin-examples/" />
@@ -4210,6 +4210,410 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report.jpg</image:loc></image:image>
   </url>
   <!-- offer-landings:end -->
+  <!-- terrain-landing:start (scripts/seo/generate-terrain-landing.ts) -->
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
+  </url>
+  <!-- terrain-landing:end -->
+  <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
+  <url>
+    <loc>https://www.ifcvieweronline.eu/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/video/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <!-- videos-page:end -->
   <!-- solution-landings:start (scripts/seo/generate-solution-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/for-contractors/</loc>
@@ -4702,410 +5106,6 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/client-updates-send-by-phase.jpg</image:loc></image:image>
   </url>
   <!-- solution-landings:end -->
-  <!-- terrain-landing:start (scripts/seo/generate-terrain-landing.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/</loc>
-    <lastmod>2026-12-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-auf-3d-gelaende/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/ifc-sur-terrain-3d/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/ifc-sobre-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/ifc-su-terreno-3d/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/ifc-sobre-terreny-3d/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-on-3d-terrain/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-on-3d-terrain/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-simple-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-vielha-3d-terrain-presentation-look.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/pyrenees-ridges-rock-faces-aerial-haze-3d-terrain-vielha.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-flowering-meadow-trees-3d-terrain.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
-  </url>
-  <!-- terrain-landing:end -->
-  <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/video/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <!-- videos-page:end -->
   <!-- core-landings:start (scripts/seo/generate-core-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-validator/</loc>

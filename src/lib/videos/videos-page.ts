@@ -8,6 +8,7 @@
 // (scripts/seo/generate-videos-page.ts).
 
 import manifest from '../../../public/media/launch/manifest.json'
+import { VALIDATOR_SLUG } from '../localized-landings'
 
 export const VIDEO_LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'] as const
 export type VideoLang = (typeof VIDEO_LANGS)[number]
@@ -23,7 +24,9 @@ export function videosPath(lang: string): string {
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED = 'launch'
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search']
+export const ORDER = ['launch', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+  'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
+  'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
 interface Entry { id: string; title: string; lang: string; orientation: string; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
 const M = manifest as { generated: string; videos: Entry[] }
@@ -60,11 +63,25 @@ const LANDING: Record<string, Record<VideoLang, string>> = {
 }
 export const LANDING_PATHS = LANDING
 
+const L10N = (en: string, o: Partial<Record<VideoLang, string>>): Record<VideoLang, string> =>
+  Object.fromEntries(VIDEO_LANGS.map((l) => [l, o[l] ?? en])) as Record<VideoLang, string>
+/** Pages the persona stories live on (manifest `page`), per language. */
+const PERSONA_PAGE: Record<string, Record<VideoLang, string>> = {
+  'persona-bim-coordinator': L10N('/ifc-validator/', Object.fromEntries(Object.entries(VALIDATOR_SLUG).map(([l, s]) => [l, `/${l}/${s}/`]))),
+  'persona-contractor': L10N('/for-contractors/', { es: '/es/para-constructoras/', de: '/de/fuer-bauunternehmen/', fr: '/fr/pour-entreprises-generales/', pt: '/pt/para-construtoras/', it: '/it/per-imprese-di-costruzione/', ca: '/ca/per-a-constructores/', zh: '/zh/for-contractors/', ja: '/ja/for-contractors/', th: '/th/for-contractors/' }),
+  'persona-mep-engineer': L10N('/for-engineering/', { es: '/es/para-ingenierias/', de: '/de/fuer-ingenieurbueros/', fr: '/fr/pour-bureaux-etudes/', pt: '/pt/para-engenharias/', it: '/it/per-studi-di-ingegneria/', ca: '/ca/per-a-enginyeries/', zh: '/zh/for-engineering/', ja: '/ja/for-engineering/', th: '/th/for-engineering/' }),
+  'persona-studio-owner': LANDING.cde,
+  'persona-asset-owner': L10N('/digital-twin-examples/', { es: '/es/ejemplos-gemelo-digital/', de: '/de/digitaler-zwilling-beispiele/', fr: '/fr/exemples-jumeau-numerique/', pt: '/pt/exemplos-gemeo-digital/', it: '/it/esempi-gemello-digitale/', ca: '/ca/exemples-besso-digital/', zh: '/zh/digital-twin-examples/', ja: '/ja/digital-twin-examples/', th: '/th/digital-twin-examples/' }),
+}
+
 const help = (topic: string, l: VideoLang) => `${l === 'en' ? '' : `/${l}`}/help/${topic}/`
 
 export function clipHref(id: string, lang: string): string {
   const l = asVideoLang(lang)
-  switch (id) {
+  if (PERSONA_PAGE[id]) return PERSONA_PAGE[id][l]
+  const base = id.startsWith('ad-') ? id.slice(3) : id
+  switch (base) {
+    case 'health': case 'clash': case 'bcf': case 'ids': case 'mep': case 'bridge': return PERSONA_PAGE['persona-bim-coordinator'][l]
     case 'files': return LANDING.cde[l]
     case 'workflow': return LANDING.workflows[l]
     case 'tender': return LANDING.tender[l]
@@ -129,6 +146,22 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       brand: 'Your logo and colour on reports, the compliance matrix, BCF files and the client page.',
       roles: 'Start a role from a template and read what each person can and cannot do.',
       search: 'Ctrl+K from any screen finds files, people, sections and tools.',
+      'persona-bim-coordinator': 'A BIM coordinator checks every delivery against the client’s rules before it reaches the client.',
+      'persona-contractor': 'A contractor tracks what each trade has delivered and what still blocks the next stage.',
+      'persona-mep-engineer': 'An MEP engineer finds clashes and missing data in the services model before handing it over.',
+      'persona-studio-owner': 'A small BIM studio runs files, reviews and client sign-off from one workspace.',
+      'persona-asset-owner': 'An asset owner keeps the as-built model and its data together for operation.',
+      'ad-health': 'One score for the model’s health, and the rules behind it.',
+      'ad-clash': 'Clashes between disciplines, grouped and ready to assign.',
+      'ad-bcf': 'Issues out as BCF, with the view that shows each one.',
+      'ad-ids': 'Check the model against the client’s IDS in the browser.',
+      'ad-mep': 'Services models checked for missing systems and types.',
+      'ad-bridge': 'Infrastructure models in IFC 4.3, checked like buildings.',
+      'ad-files': 'Drop a ZIP and get folders, previews and assignments.',
+      'ad-search': 'Ctrl+K finds files, people and tools from any page.',
+      'ad-roles': 'Roles from templates, in plain words.',
+      'ad-tender': 'Every tender requirement with its source and evidence.',
+      'ad-brand': 'Your logo and colours on every report.',
     },
     fallback: 'A short clip of the workspace on sample data.',
   },
@@ -158,6 +191,22 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       brand: 'Tu logo y tu color en los informes, la matriz, los BCF y la página del cliente.',
       roles: 'Crea un rol desde una plantilla y lee qué puede y qué no puede hacer cada persona.',
       search: 'Ctrl+K desde cualquier pantalla encuentra archivos, personas, secciones y herramientas.',
+      'persona-bim-coordinator': 'Una coordinadora BIM revisa cada entrega con las reglas del cliente antes de que le llegue.',
+      'persona-contractor': 'Una constructora sigue lo que ha entregado cada gremio y lo que aún frena la siguiente fase.',
+      'persona-mep-engineer': 'Un ingeniero MEP encuentra conflictos y datos que faltan en el modelo de instalaciones antes de entregarlo.',
+      'persona-studio-owner': 'Un estudio BIM pequeño lleva archivos, revisiones y aprobación del cliente en un solo espacio.',
+      'persona-asset-owner': 'Una propiedad mantiene juntos el modelo as-built y sus datos para la explotación.',
+      'ad-health': 'Una nota para la salud del modelo y las reglas que hay detrás.',
+      'ad-clash': 'Conflictos entre disciplinas, agrupados y listos para asignar.',
+      'ad-bcf': 'Incidencias en BCF, cada una con la vista que la muestra.',
+      'ad-ids': 'Comprueba el modelo con el IDS del cliente en el navegador.',
+      'ad-mep': 'Modelos de instalaciones revisados: sistemas y tipos que faltan.',
+      'ad-bridge': 'Modelos de infraestructura en IFC 4.3, revisados como los de edificación.',
+      'ad-files': 'Suelta un ZIP y obtén carpetas, vistas previas y asignaciones.',
+      'ad-search': 'Ctrl+K encuentra archivos, personas y herramientas desde cualquier página.',
+      'ad-roles': 'Roles a partir de plantillas, explicados en palabras claras.',
+      'ad-tender': 'Cada requisito de la licitación con su origen y su evidencia.',
+      'ad-brand': 'Tu logo y tus colores en cada informe.',
     },
     fallback: 'Un vídeo corto del espacio de trabajo con datos de ejemplo.',
   },
