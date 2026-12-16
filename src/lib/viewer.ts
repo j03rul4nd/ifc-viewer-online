@@ -14,6 +14,8 @@ import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { createFrameCoalescer } from './frame-coalescer'
 import { createScenePicker } from './measure/picker'
+import { haptic } from './haptics'
+import { createTouchGesture } from './measure/touch-gesture'
 import { createMeasureSystem, type MeasureSystem } from './measure/measure-system'
 import { createSectionSystem, type SectionSystem } from './measure/section-system'
 import { toIfcAxes } from './measure/measure-math'
@@ -2598,6 +2600,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   const onPointerMove = async (e: PointerEvent): Promise<void> => {
     aimAt(e)
+    if (e.pointerType === 'touch') touchGesture.move(e)
     if (geoPointerSuppressed || floodPointerSuppressed) return // the map placement editor / the flood probe owns the pointer
 
     // Section handles first (they only answer while the section panel is
@@ -2651,8 +2654,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let pdX    = 0
   let pdY    = 0
 
+  // Fingers (measure/touch-gesture): taps with a finger's tolerance, and while
+  // a measuring tool is armed, hold to aim. The camera stands down for the aim
+  // and gets back whatever it had (walking keeps the controls off).
+  let controlsBeforeAim: boolean | null = null
+  const touchGesture = createTouchGesture({
+    canHold: () => measureSystem.isActive() && !pressOnGizmo && !geoPointerSuppressed && !floodPointerSuppressed,
+    onAimStart: (p) => {
+      const controls = world.camera.controls
+      controlsBeforeAim = controls.enabled
+      controls.enabled = false
+      controls.stop() // the damping of the last orbit must not slide the model under the finger
+      haptic('tick')
+      measureSystem.aimTouch(p)
+    },
+    onAimMove: (p) => { measureSystem.aimTouch(p) },
+    onAimEnd: () => {
+      if (controlsBeforeAim !== null) world.camera.controls.enabled = controlsBeforeAim
+      controlsBeforeAim = null
+      measureSystem.aimTouch(null)
+    },
+  })
+  const onPointerCancel = (e: PointerEvent): void => { touchGesture.cancel(e) }
+
   const onPointerDown = (e: PointerEvent): void => {
     pressOnGizmo = sceneGizmo?.isHot() ?? false
+    if (e.pointerType === 'touch') touchGesture.down(e)
     pdTime = Date.now()
     pdX    = e.clientX
     pdY    = e.clientY
@@ -2663,13 +2690,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   const onPointerUp = (e: PointerEvent): void => {
+    // Always told, so a finger is never left "down" by one of the returns below.
+    const touched = e.pointerType === 'touch' ? touchGesture.up(e) : null
     if (geoPointerSuppressed || floodPointerSuppressed) return   // the map placement editor / the flood probe owns the pointer
     // A short click on a gizmo axis would otherwise select the element behind
     // it — and swap the active model out from under the handle being used.
     if (pressOnGizmo) { pressOnGizmo = false; return }
     const dt   = Date.now() - pdTime
     const dist = Math.hypot(e.clientX - pdX, e.clientY - pdY)
-    if (dt > 300 || dist > 5) return   // ignore drags / long-press
+    if (e.pointerType === 'touch') {
+      // Past 500 ms with no tool armed it was the long-press menu (camera-nav).
+      if (!touched || (touched === 'tap' && !measureSystem.isActive() && dt > 500)) return
+    } else if (dt > 300 || dist > 5) return   // ignore drags / long-press
 
     // ── Measurement tools / face section placement ────────────────────────────
     if (measureSystem.isActive()) {
@@ -2726,6 +2758,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const onContextMenu = (e: MouseEvent): void => {
     if (measureSystem.isActive()) {
       e.preventDefault()
+      // A finger held down is aiming. The long press also raises this event,
+      // and it used to throw away the first point of the measurement.
+      if (touchGesture.isDown()) return
       if (measureSystem.getSnapshot().canFinish) measureSystem.finishDraft()
       else measureSystem.cancelDraft()
       return
@@ -2810,6 +2845,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
     },
     aim: aimClient,
+    onFrame: (listener) => {
+      const renderer = world.renderer
+      if (!renderer) return () => undefined
+      renderer.onAfterUpdate.add(listener)
+      renderer.needsUpdate = true
+      return () => { try { renderer.onAfterUpdate.remove(listener) } catch { /* disposed */ } }
+    },
     // Grips are caught on the container in the capture phase, before the camera.
     container,
     setControlsEnabled: (enabled) => { world.camera.controls.enabled = enabled },
@@ -3095,6 +3137,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   canvas.addEventListener('pointermove',  onPointerMove)
   canvas.addEventListener('pointerdown',  onPointerDown)
   canvas.addEventListener('pointerup',    onPointerUp)
+  canvas.addEventListener('pointercancel', onPointerCancel)
   canvas.addEventListener('pointerleave', onPointerLeave)
   canvas.addEventListener('dblclick',     onDoubleClick)
   canvas.addEventListener('contextmenu',  onContextMenu)
@@ -5735,6 +5778,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       canvas.removeEventListener('pointermove',  onPointerMove)
       canvas.removeEventListener('pointerdown',  onPointerDown)
       canvas.removeEventListener('pointerup',    onPointerUp)
+      canvas.removeEventListener('pointercancel', onPointerCancel)
+      touchGesture.dispose()
       canvas.removeEventListener('pointerleave', onPointerLeave)
       canvas.removeEventListener('dblclick',     onDoubleClick)
       canvas.removeEventListener('contextmenu',  onContextMenu)
