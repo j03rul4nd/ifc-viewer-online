@@ -1,5 +1,5 @@
 // ─── Entitlements: what the current plan can use ──────────────────────────────
-// Maps the account's plan (as the API stores it today: free | pro | org) onto
+// Maps the account's plan (as the API stores it) onto
 // the plan catalogue, and answers "can this plan use feature X, and is X built".
 // Pure, so the hooks, the workspace and the landings share one answer.
 
@@ -8,13 +8,13 @@ import { planIncludes } from './plans'
 import type { FeatureStatus, PlanKey } from './types'
 
 /** Plan names stored by the API today (ifc-cloud-api PlanType). */
-export type StoredPlan = 'free' | 'pro' | 'org'
+export const STORED_PLANS = ['free', 'pro', 'org', 'team', 'reception', 'developer', 'enterprise'] as const
+export type StoredPlan = (typeof STORED_PLANS)[number]
 
-/** The API's 'org' becomes Team; Reception and Developer need new PlanType values first. */
+/** Project is stored as 'reception'; 'org' and 'team' are its older names. */
 export function planFromStored(stored: StoredPlan | null | undefined): PlanKey {
-  if (stored === 'pro') return 'pro'
-  if (stored === 'org') return 'team'
-  return 'free'
+  if (stored === 'org' || stored === 'team') return 'reception'
+  return stored && STORED_PLANS.includes(stored) ? stored : 'free'
 }
 
 export type FeatureAccess =

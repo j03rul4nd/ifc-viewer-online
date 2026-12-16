@@ -29,7 +29,7 @@ export const cde: PageCopy = {
       ps: [
         "File: archivi ZIP decompressi nel browser, cartelle con colore e icona, file fissati, contrassegno di importante, un file assegnato con commento e scadenza, e un’anteprima rapida che funziona anche sul telefono. Vedi la [guida ai file](helpFiles).",
         "Team: ruoli in parole semplici, un editor dei ruoli con interruttori vedere, modificare e approvare per area, e un ruolo diverso per una persona su un singolo progetto. Vedi la [guida al team](helpTeam).",
-        "Ricerca e marchio: Ctrl+K (Cmd+K su Mac) trova file, progetti, persone, schermate e guide, con preferiti e recenti. Con il piano Team, logo, nome e colore del tuo studio compaiono su report, certificato, report del gate, matrice di conformità, issue BCF e link condivisi del visualizzatore. Vedi la [guida alla ricerca](helpSearch) e la [guida al marchio](helpBrand).",
+        "Ricerca e marchio: Ctrl+K (Cmd+K su Mac) trova file, progetti, persone, schermate e guide, con preferiti e recenti. Con il piano Progetto, logo, nome e colore del tuo studio compaiono su report, certificato, report del gate, matrice di conformità, issue BCF e link condivisi del visualizzatore. Vedi la [guida alla ricerca](helpSearch) e la [guida al marchio](helpBrand).",
         "Ogni sezione ha un breve tour guidato, e il centro assistenza ha guide su [workflow](helpWorkflows), [checklist](helpChecklists), [consegne](helpDelivery) e [integrazioni](helpIntegrations), con il registro di audit, l’esportazione CSV e webhook firmati con HMAC-SHA256. Nell’accesso anticipato tutto resta in questo browser.",
       ],
     },
@@ -53,7 +53,7 @@ export const cde: PageCopy = {
     {
       kind: 'text', label: "Prezzo", h2: "Quanto costa",
       ps: [
-        "File e ricerca fanno parte dei piani a pagamento; i ruoli per un team fanno parte del piano Team. La fatturazione apre a gennaio 2027 e i prezzi sono nella [pagina dei prezzi](pricing). Iscriviti lì all’accesso anticipato e ti scriveremo all’apertura.",
+        "File e ricerca fanno parte dei piani a pagamento; i ruoli per un team fanno parte del piano Progetto. La fatturazione apre a gennaio 2027 e i prezzi sono nella [pagina dei prezzi](pricing). Iscriviti lì all’accesso anticipato e ti scriveremo all’apertura.",
         "Il visualizzatore, il validatore e il [controllo consegne](delivery) restano gratuiti e continuano a funzionare nel tuo browser.",
       ],
     },

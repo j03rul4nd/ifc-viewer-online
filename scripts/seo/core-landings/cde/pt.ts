@@ -29,7 +29,7 @@ export const cde: PageCopy = {
       ps: [
         "Arquivos: ZIP descompactados no navegador, pastas com cor e ícone, fixados, marca de importante, um arquivo atribuído com comentário e prazo, e uma visualização rápida que também funciona no celular. Veja o [guia de arquivos](helpFiles).",
         "Equipe: funções em palavras simples, um criador de funções com chaves de ver, editar e aprovar por área, e uma função diferente para uma pessoa em um único projeto. Veja o [guia da equipe](helpTeam).",
-        "Busca e marca: Ctrl+K (Cmd+K no Mac) encontra arquivos, projetos, pessoas, telas e guias, com favoritos e recentes. No plano Team, seu logo, nome e cor aparecem nos relatórios, no certificado, no relatório de etapa, na matriz de conformidade, nas issues BCF e nos links compartilhados do visualizador. Veja o [guia de busca](helpSearch) e o [guia de marca](helpBrand).",
+        "Busca e marca: Ctrl+K (Cmd+K no Mac) encontra arquivos, projetos, pessoas, telas e guias, com favoritos e recentes. No plano Projeto, seu logo, nome e cor aparecem nos relatórios, no certificado, no relatório de etapa, na matriz de conformidade, nas issues BCF e nos links compartilhados do visualizador. Veja o [guia de busca](helpSearch) e o [guia de marca](helpBrand).",
         "Cada seção tem um tour guiado curto, e a central de ajuda tem guias de [fluxos de trabalho](helpWorkflows), [checklists](helpChecklists), [entregas](helpDelivery) e [integrações](helpIntegrations), com o registro de auditoria, a exportação em CSV e webhooks assinados com HMAC-SHA256. No acesso antecipado, tudo fica neste navegador.",
       ],
     },
@@ -53,7 +53,7 @@ export const cde: PageCopy = {
     {
       kind: 'text', label: "Preço", h2: "Quanto custa",
       ps: [
-        "Ficheiros e pesquisa fazem parte dos planos pagos; as funções para uma equipa fazem parte do plano Team. A faturação começa em janeiro de 2027 e os preços estão na [página de preços](pricing). Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.",
+        "Ficheiros e pesquisa fazem parte dos planos pagos; as funções para uma equipa fazem parte do plano Projeto. A faturação começa em janeiro de 2027 e os preços estão na [página de preços](pricing). Adira lá ao acesso antecipado e escrevemos-lhe quando abrir.",
         "O visualizador, o validador e o [controlo de entregas](delivery) continuam gratuitos e a funcionar no seu navegador.",
       ],
     },

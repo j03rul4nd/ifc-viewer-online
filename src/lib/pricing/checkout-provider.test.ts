@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { BILLING_OFF, NOT_SOLD_ONLINE, SIGN_IN_REQUIRED, liveCheckoutProvider, workspaceCheckoutProvider, type LiveCheckoutDeps } from './checkout-provider'
+import { BILLING_OFF, COMPANY_REQUIRED, NOT_SOLD_ONLINE, SIGN_IN_REQUIRED, liveCheckoutProvider, workspaceCheckoutProvider, type LiveCheckoutDeps } from './checkout-provider'
 import { quote, type CheckoutItem } from './checkout'
 
 const buyer = { country: 'ES', business: false }
 const pro: CheckoutItem = { kind: 'plan', plan: 'pro', period: 'yearly' }
-const team: CheckoutItem = { kind: 'plan', plan: 'team', period: 'monthly' }
+const team: CheckoutItem = { kind: 'plan', plan: 'team', period: 'monthly', projects: 2 }
+const firm = { country: 'ES', business: true, companyName: ' Estudio Norte ' }
+const pack: CheckoutItem = { kind: 'pack', pack: 'pack_5' }
 
 function deps(over: Partial<LiveCheckoutDeps> = {}): LiveCheckoutDeps & { redirect: ReturnType<typeof vi.fn>; createCheckout: ReturnType<typeof vi.fn> } {
   return {
@@ -32,14 +34,25 @@ describe('workspaceCheckoutProvider — billing switch', () => {
     const p = workspaceCheckoutProvider('paid', d, { VITE_BILLING_ENABLED: 'true' })
     void p.start(pro, buyer, quote(pro, buyer))
     await vi.waitFor(() => expect(d.redirect).toHaveBeenCalledWith('https://checkout.stripe.com/x'))
-    expect(d.createCheckout).toHaveBeenCalledWith('tok', 'year')
+    expect(d.createCheckout).toHaveBeenCalledWith('tok', { plan: 'pro', interval: 'year' })
   })
 })
 
 describe('liveCheckoutProvider', () => {
-  it('only Pro is sold online', async () => {
+  it('Project goes out with its projects and the company', async () => {
     const d = deps()
-    expect(await liveCheckoutProvider(d).start(team, buyer, quote(team, buyer))).toEqual({ status: 'failed', reason: NOT_SOLD_ONLINE })
+    void liveCheckoutProvider(d).start(team, firm, quote(team, firm))
+    await vi.waitFor(() => expect(d.redirect).toHaveBeenCalled())
+    expect(d.createCheckout).toHaveBeenCalledWith('tok', { plan: 'project', interval: 'month', projects: 2, company: 'Estudio Norte' })
+    expect(quote(team, firm).totalEur).toBe(298)
+  })
+  it('an answer the buyer can act on keeps its code', async () => {
+    const d = deps({ createCheckout: vi.fn(async () => ({ ok: false as const, error: { code: 'company_required', message: 'a company name is needed' } })) })
+    expect(await liveCheckoutProvider(d).start(team, buyer, quote(team, buyer))).toEqual({ status: 'failed', reason: COMPANY_REQUIRED })
+  })
+  it('credit packs are not sold online', async () => {
+    const d = deps()
+    expect(await liveCheckoutProvider(d).start(pack, buyer, quote(pack, buyer))).toEqual({ status: 'failed', reason: NOT_SOLD_ONLINE })
     expect(d.createCheckout).not.toHaveBeenCalled()
   })
   it('needs a session', async () => {

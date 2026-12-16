@@ -68,7 +68,7 @@ export default function BrandSettings({ go, plan }: {
           <p className="text-[12.5px] text-[var(--text-dim)]">{tx('Set it once: reports, the certificate, the gate report, the compliance matrix, BCF issues and shared viewer links carry it.')}</p>
           {!allowed && (
             <p role="note" className="text-[12.5px] rounded-[6px] border border-[var(--border)] p-2.5">
-              {tx('Your plan prints the tools without a brand. The Team plan adds yours.')}{' '}
+              {tx('Your plan prints the tools without a brand. The Project plan adds yours.')}{' '}
               <button type="button" className="inline-flex items-center min-h-[40px] sm:min-h-0 text-[var(--accent)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]" onClick={() => go('billing')}>{tx('See plans')}</button>
             </p>
           )}

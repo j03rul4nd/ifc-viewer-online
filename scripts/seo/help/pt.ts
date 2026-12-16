@@ -120,7 +120,7 @@ export const pt: HelpCopy = {
         ['Onde se configura', 'Abra Configurações e procure A sua marca no visualizador e no relatório. Escreva o nome da empresa, envie um logótipo (PNG, SVG ou JPG, até 512 KB), escolha uma cor de destaque e escreva uma linha de rodapé, como a morada ou um aviso. A pré-visualização ao lado mostra o resultado; carregue em Salvar.'],
         ['Onde aparece', 'Configura-se uma vez: o relatório de validação e o certificado, o relatório do controle de qualidade, a matriz de conformidade, os tópicos BCF e as ligações partilhadas do visualizador levam-na. As ligações partilhadas mostram uma barra "Partilhado por" com o seu nome e cor.'],
         ['Cores legíveis', 'Se o texto sobre a sua cor ficar difícil de ler, o ecrã avisa; escolha uma mais escura ou mais clara. Sem cor volta à predefinida.'],
-        ['Planos', 'A marca faz parte do plano Team. Nos outros planos os relatórios são impressos sem marca. Remover marca retira-a de todo o lado.'],
+        ['Planos', 'A marca faz parte do plano Projeto. Nos outros planos os relatórios são impressos sem marca. Remover marca retira-a de todo o lado.'],
       ],
     },
     delivery: {

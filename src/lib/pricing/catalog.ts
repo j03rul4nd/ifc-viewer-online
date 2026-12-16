@@ -97,8 +97,8 @@ export const ONE_OFF_REPORT = { priceEur: PRICES.report.single, pack5Eur: PRICES
 export const ORGANIZATION_FROM_EUR = PRICES.organization.fromMonthly
 export const ENTERPRISE_FROM_EUR_YEAR = PRICES.enterprise.fromYearly
 
-/** Founder offer (D-370): −30 % for 12 months, Project and Organization only, first 10 customers. */
-export const FOUNDER_OFFER = { discountPct: PRICES.founder.discountPct, months: PRICES.founder.months, customers: PRICES.founder.customers, plans: ['team', 'business'] as PlanId[] } as const
+/** Founder offer (D-437): 30% off the first year, yearly billing only, on Pro and Project. */
+export const FOUNDER_OFFER = { discountPct: PRICES.founder.discountPct, months: PRICES.founder.months, customers: PRICES.founder.customers, plans: ['pro', 'team'] as PlanId[] } as const
 
 /**
  * Rules the validation panel fixes free, in the browser (GUID regeneration and

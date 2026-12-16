@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next'
 import { useClerk, useSession, useUser } from '@clerk/react'
 import { useCloudAccountStore, type PlanCache } from '../../stores/cloudAccountStore'
 import { getEntitlement } from '../../lib/cloud/account-client'
+import { STORED_PLANS } from '../../lib/plans/entitlements'
+import { companyToOpen } from '../../lib/cloud/active-company'
 import { toast } from '../../stores/toastStore'
 import { trackCheckoutCompleted } from '../../lib/analytics'
 import LegacyAccountNotice from './LegacyAccountNotice'
@@ -20,7 +22,7 @@ import LegacyAccountNotice from './LegacyAccountNotice'
 function planFromMetadata(meta: unknown): PlanCache | null {
   const m = meta as { plan?: string; planStatus?: string } | null
   if (!m || typeof m.plan !== 'string') return null
-  const plan = (['free', 'pro', 'org'] as const).find((p) => p === m.plan) ?? 'free'
+  const plan = STORED_PLANS.find((p) => p === m.plan) ?? 'free'
   const planStatus = (['active', 'past_due', 'canceled'] as const).find((s) => s === m.planStatus) ?? 'active'
   return { plan, planStatus }
 }
@@ -32,6 +34,8 @@ export default function ClerkSessionBridge() {
   const setSession = useCloudAccountStore((s) => s.setSession)
   const setPlanCache = useCloudAccountStore((s) => s.setPlanCache)
   const { t } = useTranslation('pro')
+  // Read once, before the billing effect strips it from the URL.
+  const boughtFor = useRef(window.location.search)
 
   // ── Sync Clerk state → store ────────────────────────────────────────────
   useEffect(() => {
@@ -51,6 +55,33 @@ export default function ClerkSessionBridge() {
     })
   }, [isLoaded, user, session, clerk, setSession])
 
+  // ── Which company is open ───────────────────────────────────────────────
+  // A company's plan only counts while that company is the active one in the
+  // session. Coming back from paying for Project it is the one just bought;
+  // otherwise, someone with no plan of their own opens their company.
+  const orgId = session?.lastActiveOrganizationId ?? null
+  const chosen = useRef(false)
+  useEffect(() => {
+    if (!isLoaded || !user || !session || chosen.current) return
+    chosen.current = true
+    const next = companyToOpen({
+      search: boughtFor.current, active: orgId,
+      personalPlan: planFromMetadata(user.publicMetadata)?.plan ?? 'free',
+      companies: user.organizationMemberships.map((m) => m.organization.id),
+    })
+    if (next) void clerk.setActive({ organization: next }).catch(() => { /* stays on the personal account */ })
+  }, [isLoaded, user, session, orgId, clerk])
+
+  // Clerk's metadata only knows the personal plan; a company's comes from the API.
+  useEffect(() => {
+    if (!session || !orgId) return
+    let cancelled = false
+    void session.getToken().then((token) => (token ? getEntitlement(token) : null)).then((r) => {
+      if (!cancelled && r?.ok) setPlanCache({ plan: r.value.plan, planStatus: r.value.planStatus })
+    })
+    return () => { cancelled = true }
+  }, [session, orgId, setPlanCache])
+
   // ── ?billing=success → poll the truth until the webhook lands ───────────
   const polled = useRef(false)
   useEffect(() => {
@@ -62,6 +93,8 @@ export default function ClerkSessionBridge() {
 
     // Strip the param either way so reloads don't re-trigger.
     params.delete('billing')
+    const boughtCompany = params.get('org')
+    params.delete('org')
     const query = params.toString()
     history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash)
 
@@ -73,7 +106,8 @@ export default function ClerkSessionBridge() {
         const token = await session.getToken()
         if (!token) break
         const r = await getEntitlement(token)
-        if (r.ok && r.value.plan !== 'free') {
+        // Someone already on Pro who buys Project waits for the company's plan, not theirs.
+        if (r.ok && r.value.plan !== 'free' && (!boughtCompany || r.value.orgId === boughtCompany)) {
           setPlanCache({ plan: r.value.plan, planStatus: r.value.planStatus })
           trackCheckoutCompleted({ plan: r.value.plan })
           toast(t('checkoutWelcome'), 'success', { duration: 8000 })

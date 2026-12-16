@@ -162,7 +162,8 @@ def animate(objects, lo, hi):
     # 1) Assembly: structure leads, architecture follows; storeys bottom-up.
     for obj in objects:
         rel = (obj.location.z - lo.z) / height
-        start = 6 + rel * 84 + (0 if obj["discipline"] == "S" else 18)
+        # Pre-roll: the podium and lower storeys are already built at frame 1.
+        start = -40 + rel * 110 + (0 if obj["discipline"] == "S" else 14)
         end = start + 16
         final = obj.location.copy()
         obj.scale = (0.001, 0.001, 0.001)
@@ -259,7 +260,8 @@ def camera_rig(lo, hi, tall):
     bpy.context.scene.camera = cam
 
     dist = height * (2.7 if tall else 2.25)
-    key(pivot, "rotation_euler", 1, math.radians(-62), index=2)
+    # Keyed before frame 1 so the camera is already moving on the first frame.
+    key(pivot, "rotation_euler", -90, math.radians(-80), index=2)
     key(pivot, "rotation_euler", FRAMES, math.radians(38), index=2)
     key(cam, "location", 1, Vector((0, -dist * 1.12, height * 0.30)))
     key(cam, "location", 200, Vector((0, -dist, height * 0.22)))
@@ -303,6 +305,27 @@ def stage(lo, hi):
     gb = gm.node_tree.nodes["Principled BSDF"]
     gb.inputs["Base Color"].default_value = (*srgb("#0a0908"), 1)
     gb.inputs["Roughness"].default_value = 0.85
+    # Radial falloff to transparent: the camera then sees the canvas-coloured
+    # world past the edge, so the disc never reads as a horizon line.
+    nt = gm.node_tree
+    coords = nt.nodes.new("ShaderNodeTexCoord")
+    dist = nt.nodes.new("ShaderNodeVectorMath")
+    dist.operation = "DISTANCE"
+    dist.inputs[1].default_value = (0.5, 0.5, 0.5)
+    nt.links.new(coords.outputs["Generated"], dist.inputs[0])
+    fade = nt.nodes.new("ShaderNodeMapRange")
+    fade.interpolation_type = "SMOOTHSTEP"
+    fade.inputs["From Min"].default_value = 0.08
+    fade.inputs["From Max"].default_value = 0.34
+    nt.links.new(dist.outputs["Value"], fade.inputs["Value"])
+    clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(fade.outputs["Result"], mix.inputs[0])
+    nt.links.new(gb.outputs[0], mix.inputs[1])
+    nt.links.new(clear.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    if hasattr(gm, "surface_render_method"):
+        gm.surface_render_method = "BLENDED"
     ground.data.materials.append(gm)
 
     bpy.ops.object.light_add(type="SUN", location=(0, 0, 200))

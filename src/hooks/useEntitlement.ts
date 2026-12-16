@@ -13,8 +13,9 @@
 import { useCallback } from 'react'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
 import { getEntitlement } from '../lib/cloud/account-client'
+import type { StoredPlan } from '../lib/plans/entitlements'
 
-export type EntitlementPlan = 'free' | 'pro' | 'org'
+export type EntitlementPlan = StoredPlan
 export type EntitlementStatus =
   | 'anonymous'
   | 'checking' // Clerk chunk still loading — never blocks the viewer

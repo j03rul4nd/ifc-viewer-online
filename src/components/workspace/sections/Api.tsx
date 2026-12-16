@@ -2,39 +2,59 @@ import { useState } from 'react'
 import type { SectionProps } from '../registry'
 import { quoteApi } from '../../../lib/plans/api-cost'
 import { fmtEur } from '../../../lib/pricing/checkout'
-import { Head, Panel, Field, inputClass, CopyField, fmtInt, SectionLabel } from '../ui'
+import { Banner, Head, Panel, Field, inputClass, CopyField, fmtInt, SectionLabel } from '../ui'
 import { SoonBanner } from '../Soon'
 import { paidApi } from '../../../lib/cloud/paid-client'
-import { usePaidQuery } from '../../../hooks/usePaidQuery'
+import { usePaidLive, usePaidQuery } from '../../../hooks/usePaidQuery'
 import { SAMPLE_CREDITS } from '../api-samples'
 import { useTx } from '../i18n'
+import ApiChecks from './ApiChecks'
+import ApiConnect from './ApiConnect'
+import ApiKeys from './ApiKeys'
 
-/** P9 / Developer: hosted API usage, keys and a cost estimate. */
+/** Pro and up: the customer's own systems validate files on our servers. */
 export default function Api(_: SectionProps) {
+  const tx = useTx()
+  const credits = usePaidQuery(() => paidApi.credits(), SAMPLE_CREDITS)
+  const live = usePaidLive()
+  const { monthly, balances, plan } = credits.data
+  const included = monthly.api || 5000
+  // Returned credits can leave more than the month's: the bar never goes below zero.
+  const used = Math.max(0, included - balances.api)
+  return (
+    <>
+      <Head title={tx('API')} sub={tx('The client SDK is free and has no limits. Hosted calls — validating on our servers, storing, comparing — use credits.')} />
+      {!live && <SoonBanner section="api" />}
+      {credits.error && <Banner tone="warn" title={tx('Not connected')}>{credits.error.code === 'plan_required' ? tx('Your workspace plan does not include this yet.') : credits.error.message ?? credits.error.code}</Banner>}
+      {(!live || credits.source === 'live') && (
+        <Panel className="p-5 mb-8">
+          <p className="text-[12px] text-[var(--text-faint)]">{tx('This month')}</p>
+          <p className="text-[22px] font-semibold tabular-nums mt-1">{fmtInt(used)} <span className="text-[13px] font-normal text-[var(--text-dim)]">/ {fmtInt(included)} {tx('credits')}</span></p>
+          <div className="h-1.5 rounded-full bg-[var(--surface-2)] mt-3 overflow-hidden"><div className="h-full bg-[var(--accent)]" style={{ width: `${Math.min(100, (used / included) * 100)}%` }} /></div>
+          <p className="text-[12px] text-[var(--text-dim)] mt-3">{tx('One credit for every 50 MB of a file. At zero, files wait until next month: there are no extra charges.')}</p>
+        </Panel>
+      )}
+      {live
+        ? <><ApiKeys /><ApiConnect first="api" /><ApiChecks /></>
+        : (
+          <Panel className="p-5 space-y-3 mb-8">
+            <CopyField label={tx('Live key')} value="ifck_3f9a…c21e" secret />
+            <p className="text-[12px] text-[var(--text-dim)]">POST /v1/validations · GET /v1/validations/:id</p>
+          </Panel>
+        )}
+      {(!live || plan === 'developer') && <CostEstimate />}
+    </>
+  )
+}
+
+function CostEstimate() {
   const tx = useTx()
   const [files, setFiles] = useState(1200)
   const [avgMb, setAvgMb] = useState(60)
   const [storedGb, setStoredGb] = useState(20)
   const q = quoteApi({ files, avgMb, storedGb })
-  const credits = usePaidQuery(() => paidApi.credits(), SAMPLE_CREDITS)
-  const included = credits.data.monthly.api || 5000
-  const used = Math.max(0, included - credits.data.balances.api)
   return (
     <>
-      <Head title={tx('API')} sub={tx('The client SDK is free and has no limits. Hosted calls — validating on our servers, storing, comparing — use credits.')} />
-      <SoonBanner section="api" source={credits.source} error={credits.error} />
-      <div className="grid gap-4 lg:grid-cols-2 mb-6">
-        <Panel className="p-5">
-          <p className="text-[12px] text-[var(--text-faint)]">{tx('This month')}</p>
-          <p className="text-[22px] font-semibold tabular-nums mt-1">{fmtInt(used)} <span className="text-[13px] font-normal text-[var(--text-dim)]">/ {fmtInt(included)} {tx('credits')}</span></p>
-          <div className="h-1.5 rounded-full bg-[var(--surface-2)] mt-3 overflow-hidden"><div className="h-full bg-[var(--accent)]" style={{ width: `${Math.min(100, (used / included) * 100)}%` }} /></div>
-          <p className="text-[12px] text-[var(--text-dim)] mt-3">{tx('Over the included credits, each one costs €0.01. Set a monthly cap so it never surprises you.')}</p>
-        </Panel>
-        <Panel className="p-5 space-y-3">
-          <CopyField label={tx('Live key')} value="ifcv_live_3f9a…c21e" secret />
-          <p className="text-[12px] text-[var(--text-dim)]">POST /v1/validate · GET /v1/runs/:id · POST /v1/compare</p>
-        </Panel>
-      </div>
       <SectionLabel>{tx('Estimate your cost')}</SectionLabel>
       <Panel className="p-5">
         <div className="grid gap-4 sm:grid-cols-3">

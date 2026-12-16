@@ -47,7 +47,7 @@ export default function Billing({ data, actions }: SectionProps) {
       </div>
 
       <div className="mt-8">
-        <PlanComparison current={a.plan} onPick={(p) => actions.buy({ kind: 'plan', plan: p, period: a.billing })} onContact={() => actions.contact('question')} />
+        <PlanComparison current={a.plan === 'team' ? 'reception' : 'pro'} onPick={(p) => actions.buy({ kind: 'plan', plan: p, period: a.billing })} onContact={() => actions.contact('question')} />
       </div>
 
       <div className="mt-8"><SectionLabel id="topup">{tx("Top up")}</SectionLabel></div>
