@@ -6,7 +6,7 @@
 
 import type { ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen } from 'lucide-react'
+import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, Globe } from 'lucide-react'
 import type { WorkspaceData, TicketKind } from './sample-data'
 import type { CheckoutItem } from '../../lib/pricing/checkout'
 import Overview from './sections/Overview'
@@ -34,9 +34,10 @@ import Rules from './sections/rules/RulesStudio'
 import DeliveryQa from './sections/DeliveryQa'
 import Workflows from './sections/Workflows'
 import Files from './sections/Files'
+import ClientPages from './sections/ClientPages'
 
 export type SectionId = 'overview' | 'delivery' | 'projects' | 'jobs' | 'certificates' | 'team' | 'billing' | 'settings' | 'privacy' | 'support' | 'scenes' | 'data'
-  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows' | 'files'
+  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows' | 'files' | 'pages'
 
 /** Plans in rank order; a section is open to its plan and every plan above. */
 export const PLAN_RANK = { pro: 1, team: 2 } as const
@@ -103,6 +104,7 @@ export const SECTIONS: SectionDef[] = [
   { id: 'team', area: 'team', label: 'Team', icon: Users, requires: 'team', secondary: true, pitch: 'Share projects, credits and certificates with your studio — one bill, a login per person.', Component: Team },
   { id: 'automations', area: 'team', label: 'Automations', icon: Workflow, requires: 'team', secondary: true, soon: true, pitch: 'The routine checks and chasing of a BIM coordinator, done every time, by rules you own.', Component: Automations },
   { id: 'mail', area: 'team', label: 'Client updates', short: 'Updates', icon: Send, requires: 'team', secondary: true, soon: true, pitch: 'Keep clients up to date with real project data: Health Score, accepted models, closed issues and milestones.', Component: ClientMail },
+  { id: 'pages', area: 'team', label: 'Client pages', short: 'Pages', icon: Globe, requires: 'team', secondary: true, pitch: 'Branded pages for your clients: your logo and colours, the models, certificates and delivery status you choose.', Component: ClientPages },
   { id: 'value', area: 'team', label: 'Value report', short: 'Value', icon: TrendingUp, requires: 'team', secondary: true, soon: true, pitch: 'Hours and money saved, on measured counts, ready for the board.', Component: Value },
   { id: 'integrations', area: 'connect', label: 'Integrations', icon: Blocks, requires: 'pro', secondary: true, Component: Integrations },
   { id: 'api', area: 'connect', label: 'API', icon: Code2, requires: 'pro', secondary: true, soon: true, Component: Api },
