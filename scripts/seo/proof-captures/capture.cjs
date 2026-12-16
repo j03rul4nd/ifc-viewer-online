@@ -35,6 +35,9 @@ const OUT = path.resolve(arg('out', path.join(ROOT, 'public/screens/proof')))
 const MAX_BYTES = 200 * 1024
 const CHROME = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome')
 const GPU = [process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist']
+/** The cut-off founder offer, out of the picture. */
+const noOffer = (page) => page.addStyleTag({ content: '[data-testid="founder-card"]{display:none!important}' })
+
 async function setLang(page, lang) {
   await page.evaluate(async (l) => { await (await import('/src/i18n/config.ts')).default.changeLanguage(l) }, lang)
   await page.waitForTimeout(1800)
@@ -95,6 +98,17 @@ async function openClash(page) {
   await page.getByRole('button', { name: 'Run tests' }).first().click()
   await waitText(page, /issues from \d+ clashes/)
   await sleep(page, 1500)
+}
+
+/** Open or close the ignore rules; a language switch closes them. */
+async function toggleRules(page, open) {
+  const shown = async () => (await page.locator('input[type=checkbox]:visible').count()) > 4
+  await sleep(page, 2500) // the switch reloads the panel: wait until it settles
+  for (let i = 0; i < 4 && (await shown()) !== open; i++) {
+    const name = await page.evaluate(async () => (await import('/src/lib/clash/i18n.ts')).clashText((await import('/src/i18n/config.ts')).default.resolvedLanguage, 'rules'))
+    await page.locator('button').filter({ hasText: name }).first().click(); await sleep(page, 1200)
+  }
+  if ((await shown()) !== open) throw new Error('the ignore rules did not ' + (open ? 'open' : 'close'))
 }
 
 /** Delivery demo: all four checked, decided as the checks say. */
@@ -203,14 +217,19 @@ const JOBS = {
   // cost with its trend between runs, and the ignore rules on the 90 MB tower.
   'clash-trend-estimated-cost': { ...SOLUTION, url: `/?lang=en&validate=0&preview=pricing&model=${HOTEL}`, theme: 'dark', run: async (page) => {
     await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+    await sleep(page, 6000)
     await openClash(page)
-    // Three runs with a stricter rule each time: the trend is what the panel computed.
-    for (const rule of ['Overlaps under 20 mm', 'Finishes against slabs (up to 50 mm)']) {
-      await page.getByRole('button', { name: /^Ignore rules/ }).first().click(); await sleep(page, 500)
-      await page.getByText(rule, { exact: true }).first().click(); await sleep(page, 300)
-      await page.getByRole('button', { name: /^Ignore rules/ }).first().click(); await sleep(page, 300)
-      await page.getByRole('button', { name: 'Run tests' }).first().click(); await sleep(page, 1500)
-      await waitText(page, /issues from \d+ clashes/); await sleep(page, 1200)
+    // Three runs at different tolerances: the trend is what the panel computed.
+    const matrix = page.getByRole('button', { name: /^Test matrix/ }).first()
+    for (const mm of [150, 400]) {
+      await matrix.click(); await sleep(page, 900)
+      const fields = page.locator('[data-testid="clash-matrix"] input[type=number]')
+      if (await fields.count() < 4) throw new Error('the matrix started before the three disciplines were loaded')
+      for (let k = 0; k < await fields.count(); k++) await fields.nth(k).fill(String(mm))
+      await sleep(page, 400)
+      await matrix.click(); await sleep(page, 600)
+      await page.locator('[data-testid="clash-run"]').click(); await sleep(page, 2500)
+      await waitText(page, /issues from \d+ clashes/); await sleep(page, 1500)
     }
     await page.locator('select').filter({ hasText: 'Estimated cost' }).first().selectOption('cost').catch(() => {})
     await sleep(page, 1500)
@@ -219,10 +238,7 @@ const JOBS = {
     await viewerReady(page); await collapseDrawer(page); await hideTree(page)
     await openClash(page)
     await sleep(page, 2500)
-    const shown = () => page.getByText('Same class within one model', { exact: true }).isVisible().catch(() => false)
-    for (let i = 0; i < 3 && !(await shown()); i++) { await page.getByRole('button', { name: /^Ignore rules/ }).first().click(); await sleep(page, 1200) }
-    if (!(await shown())) throw new Error('the ignore rules never opened')
-  } },
+  }, each: async (page) => { await toggleRules(page, true); return page } },
   // 4. A heavy model on a device without a GPU: the notice with the FPS the viewer measured.
   'heavy-model-notice': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${TOWER}`, noGpu: true, run: async (page) => {
     await viewerReady(page)
@@ -238,7 +254,7 @@ const JOBS = {
     await sleep(page, 1500)
   } },
   // 5a. Validation drawer on the federation.
-  'viewer-validation': { width: 1440, height: 900, url: `/?lang=en&model=${HOTEL}`, run: async (page) => {
+  'viewer-validation': { width: 1440, height: 900, theme: 'dark', url: `/?lang=en&model=${HOTEL}`, run: async (page) => {
     await viewerReady(page)
     await page.locator(DRAWER).waitFor()
     await waitText(page, /FIX FIRST|Fix first/i, 120000).catch(() => {})
@@ -306,6 +322,7 @@ async function main() {
       const ctx = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: 1, acceptDownloads: true })
       const page = await ctx.newPage()
       await open(page, j.url, j)
+      await noOffer(page)
       await j.run(page, { tmp })
       const enc = await ctx.newPage()
       for (const lang of LANGS) {

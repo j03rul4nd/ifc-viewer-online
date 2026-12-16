@@ -42,6 +42,19 @@ async function openReview(p) {
   if (!/MDT-INS-ZZ-02/.test(await d.innerText())) throw new Error('the review never reached MDT-INS-ZZ-02')
 }
 
+/** Scroll past the page head to the template studio. */
+const studioTop = (p) => p.getByRole('tablist').first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 64))
+/** On a phone the tabs are a select. */
+const phoneTab = async (p, id) => { const s = p.locator('select').filter({ has: p.locator(`option[value="${id}"]`) }).first(); await s.selectOption(id) }
+/** The folder check with its example folder, until the last file has a result. */
+async function batch(p) {
+  const t = p.getByRole('tab', { name: /^Folder/ })
+  if (await t.count()) await t.first().click()
+  else { const s = p.locator('select').filter({ has: p.locator('option', { hasText: /^Folder/ }) }).first(); await s.selectOption({ index: 1 }) }
+  await button(p, /^Try the example folder$/)
+  await p.getByText(/^12 of 12/).first().waitFor({ timeout: 60000 })
+}
+
 const JOBS = {
   'reception-site-overview-estimated-savings': { section: 'reception', h: 1000 },
   'reception-requirements-link-for-subcontractors': { section: 'rules', h: 1000, run: (p) => tab(p, /^Library/), top: 'share' },
@@ -60,10 +73,49 @@ const JOBS = {
   'team-publish-gate-history': { section: 'automations', h: 900, run: (p) => tab(p, /^Publication gate/) },
   'rules-geometry-relations-issue': { section: 'rules', h: 1000, perLang: true, run: async (p) => { await p.getByRole('tab').nth(1).click(); await p.waitForTimeout(800); await p.locator('div:has(> span:text-is("PTA-01")) button, li:has(:text-is("PTA-01")) button, div:has(> :text-is("PTA-01")) button').first().click() } },
   'rules-company-library-approval': { section: 'rules', h: 1000, run: (p) => tab(p, /^Library/) },
+
+  // ── Figures of the blog (public/blog/images): <id>.jpg, <id>.webp and <id>-800.webp ──
+  'rule-editor-live-preview': { blog: 1, section: 'rules', h: 1000, run: async (p) => { const b = p.getByRole('button', { name: /^Show$/ }); if (await b.count()) await b.first().click() } },
+  'rule-geometry-relations-stage-s2': { blog: 1, section: 'rules', h: 1000, light: true, run: async (p) => { await tab(p, /^Geometry and relations/); await p.getByRole('radio', { name: 'S2', exact: true }).first().click() } },
+  'rule-tests-pass-fail': { blog: 1, section: 'rules', h: 800, run: async (p) => { await tab(p, /^Tests/); await button(p, /^Run/) } },
+  'rule-coverage-matrix': { blog: 1, section: 'rules', h: 760, light: true, run: (p) => tab(p, /^Coverage/) },
+  'rule-library-version-review': { blog: 1, section: 'rules', h: 1000, run: async (p) => { await tab(p, /^Library/); await p.waitForTimeout(500); await p.getByText(/^What changed from/).first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110)) } },
+  'rule-library-author-cannot-approve': { blog: 1, section: 'rules', h: 1000, perLang: true, run: async (p) => {
+    await p.getByRole('tab').last().click(); await p.waitForTimeout(600)
+    const who = p.locator('select').filter({ has: p.locator('option', { hasText: 'Jordi Puig' }) }).first()
+    await who.selectOption({ label: 'Jordi Puig' }); await p.waitForTimeout(300)
+    await who.locator('xpath=following::button[1]').click()
+  } },
+  'team-issues-list': { blog: 1, section: 'issues', h: 900, run: (p) => tab(p, /^All issues/) },
+  'team-issue-saved-camera': { blog: 1, section: 'issues', h: 900, run: async (p) => { await button(p, /#212/); await p.getByRole('dialog').waitFor() } },
+  'team-invite-client-free': { blog: 1, section: 'issues', h: 900, light: true, run: async (p) => { await button(p, /^Guests$/); await p.getByRole('dialog').waitFor() } },
+  'automation-runs-results': { blog: 1, section: 'automations', h: 900, light: true },
+  'automation-preview-last-week': { blog: 1, section: 'automations', h: 900, light: true, run: async (p) => { await button(p, /^Connect a source$/); await button(p, /^Continue$/); await p.getByRole('dialog').getByRole('radio').nth(2).click() } },
+  'automation-connect-watched-folder': { blog: 1, section: 'automations', h: 900, light: true, run: async (p) => { await button(p, /^Connect a source$/); for (let i = 0; i < 3; i++) { await button(p, /^Continue$/); await p.waitForTimeout(400) } } },
+  'automation-webhooks-phone': { blog: 1, section: 'automations', phone: true, h: 844, run: (p) => phoneTab(p, 'webhooks') },
+  'client-update-clash-summary-template': { blog: 1, section: 'mail', h: 900, perLang: true, run: async (p) => { await p.getByRole('tab').nth(3).click(); await p.waitForTimeout(1200); await p.locator('[role=group] button[aria-pressed=false]').first().click(); await p.waitForTimeout(1200); await studioTop(p) } },
+  'client-update-reply-thread': { blog: 1, section: 'mail', h: 900, run: (p) => tab(p, /^History/) },
+  'client-update-own-domain': { blog: 1, section: 'mail', h: 900, run: async (p) => { await tab(p, /^Departments/); await p.waitForTimeout(600); await button(p, /^Check DNS$/); await p.getByText('DMARC', { exact: false }).last().evaluate((e) => e.scrollIntoView({ block: 'center' })) } },
+  // The gallery and its editor write the e-mail in the language of the screen when they open.
+  'mail-studio-gallery': { blog: 1, section: 'mail', h: 1000, light: true, perLang: true, run: async (p) => { await p.getByRole('tab').nth(3).click(); await p.waitForTimeout(2500); await studioTop(p) } },
+  'mail-studio-editor': { blog: 1, section: 'mail', h: 1000, light: true, perLang: true, run: async (p) => { await p.getByRole('tab').nth(3).click(); await p.waitForTimeout(2500); await p.locator('button:has(iframe), li button:has(p.uppercase), button:has(p.uppercase)').first().click(); await p.waitForTimeout(1500); await studioTop(p) } },
+  'client-project-page-phone': { blog: 1, section: 'mail', phone: true, light: true, h: 844, run: (p) => phoneTab(p, 'portal') },
+  'batch-ifc-check-folder-results': { blog: 1, section: 'jobs', h: 900, run: (p) => batch(p) },
+  'batch-ifc-check-start-with-these-3': { blog: 1, section: 'jobs', h: 900, run: async (p) => { await batch(p); const c = p.getByRole('checkbox').first(); if (await c.count()) await c.click() } },
+  'batch-ifc-check-phone': { blog: 1, section: 'jobs', phone: true, light: true, h: 844, run: async (p) => { await batch(p); await p.evaluate(() => window.scrollBy(0, 380)) } },
+  'reception-delivery-log-sha256-csv': { blog: 1, section: 'reception', h: 900, run: async (p) => { await tab(p, /^Register/); await p.waitForTimeout(600); await button(p, /^Check the chain$/) } },
 }
 
 const tmp = mkdtempSync(join(tmpdir(), 'ws-'))
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a])
+function writeBlog(png, name, phone) {
+  const dir = OUT || 'public/blog/images'
+  mkdirSync(dir, { recursive: true })
+  const src = join(tmp, 'shot.png'); writeFileSync(src, png)
+  const w = phone ? 780 : 1600
+  ff('-i', src, '-vf', `scale=${w}:-2:flags=lanczos`, '-q:v', '3', join(dir, `${name}.jpg`))
+  for (const [k, s] of phone ? [[w, '']] : [[w, ''], [800, '-800']]) ff('-i', src, '-vf', `scale=${k}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', join(dir, `${name}${s}.webp`))
+}
 function write(png, dir, name) {
   mkdirSync(dir, { recursive: true })
   const src = join(tmp, 'shot.png'); writeFileSync(src, png)
@@ -75,7 +127,8 @@ let failed = 0
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: [process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] })
 for (const [id, j] of Object.entries(JOBS)) {
   if (ONLY.length && !ONLY.includes(id)) continue
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: j.h }, deviceScaleFactor: 2, colorScheme: 'dark', locale: 'en-GB' })
+  const ctx = await browser.newContext({ viewport: { width: j.phone ? 390 : 1440, height: j.h }, deviceScaleFactor: 2, colorScheme: j.light ? 'light' : 'dark', locale: 'en-GB' })
+  await ctx.addInitScript((t) => { try { localStorage.setItem('ifc-theme', t); localStorage.setItem('lp-theme', t) } catch { /* private mode */ } }, j.light ? 'light' : 'dark')
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('ifc-locale')) localStorage.setItem('ifc-locale', 'en'); localStorage.setItem('ifc.analytics.optout', '1'); sessionStorage.setItem('ifc:preview-pricing', '1') } catch { /* private mode */ } })
   const p = await ctx.newPage()
   const set = (l) => p.evaluate(async (l) => { await (await import('/src/i18n/config.ts')).default.changeLanguage(l) }, l)
@@ -92,6 +145,8 @@ for (const [id, j] of Object.entries(JOBS)) {
     await p.evaluate(() => { document.querySelector('header details').open = false })
     const later = p.getByRole('button', { name: /^Not now$/ }); if (await later.count()) await later.first().click()
     await p.waitForTimeout(800)
+    // Client updates have a plan of their own in the preview: the one that opens every tab.
+    if (j.section === 'mail') { await p.locator('main select, body select').filter({ has: p.locator('option[value="enterprise"]') }).last().selectOption('reception'); await p.waitForTimeout(400) }
     if (j.run) { await j.run(p); await p.waitForTimeout(700) }
     if (j.top === 'share') await p.evaluate(() => { const h = [...document.querySelectorAll('h2,h3,h4,p')].find((e) => /subcontractors/i.test(e.textContent) && e.textContent.length < 60); h?.scrollIntoView({ block: 'center' }) })
     // The end of the "sample data" pill would stick out of the cropped menu.
@@ -101,9 +156,10 @@ for (const [id, j] of Object.entries(JOBS)) {
     if (!j.perLang) await setup('en')
     for (const lang of LANGS) {
       if (j.perLang) await setup(lang); else { await set(lang); await p.waitForTimeout(1300) }
-      await p.mouse.move(1435, 60)
-      const png = await p.screenshot({ clip: { x: MENU, y: 0, width: 1440 - MENU, height: j.h } })
+      await p.mouse.move(j.phone ? 5 : 1435, 60)
+      const png = await p.screenshot(j.phone ? {} : { clip: { x: MENU, y: 0, width: 1440 - MENU, height: j.h } })
       const sfx = lang === 'en' ? '' : `-${lang}`
+      if (j.blog) { writeBlog(png, id + sfx, j.phone); continue }
       write(png, OUT || SOL, id + sfx)
       if (j.also) write(png, OUT || j.also[0], j.also[1] + sfx)
     }

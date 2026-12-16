@@ -29,7 +29,8 @@ const BASE = arg('base', 'http://localhost:3377').replace(/\/$/, '')
 const ONLY = arg('only', '').split(',').filter(Boolean)
 const LANGS = arg('lang', 'en,es,de,fr,pt,it,ca,zh,ja,th').split(',')
 const OUT = path.resolve(arg('out', path.join(ROOT, 'public/screens/plans')))
-const MAX_BYTES = 220 * 1024
+// The light 3D view with its grid needs more than the old 220 KB to stay sharp at 2×.
+const MAX_BYTES = 420 * 1024
 const CHROME = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome')
 const GPU = process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist']
 const suffix = (lang) => (lang === 'en' ? '' : `-${lang}`)
@@ -44,7 +45,10 @@ const waitText = (page, re, timeout = 240000) => page.waitForFunction((s) => new
 
 async function open(page, url) {
   await page.goto(`${BASE}/favicon.svg`, { waitUntil: 'commit' })
-  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('ifc.analytics.optout', '1') })
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('ifc.analytics.optout', '1')
+    // Light theme whatever the machine prefers, and the app as a Pro customer sees it: no upsell over the results.
+    localStorage.setItem('ifc-theme', 'light'); localStorage.setItem('lp-theme', 'light')
+    sessionStorage.setItem('ifc:preview-pricing', '1'); sessionStorage.setItem('ifc:preview-plan', 'pro') })
   await page.goto(BASE + url, { waitUntil: 'load', timeout: 180000 })
   await waitText(page, /All models loaded/).catch(() => {})
   await page.waitForSelector('canvas')
@@ -92,13 +96,13 @@ async function tidy(page) {
     for (const e of document.querySelectorAll('*')) {
       if (e.children.length < 8 && /^Fix these issues automatically/.test(e.textContent?.trim() ?? '')) { const x = [...(e.parentElement?.querySelectorAll('button') ?? [])].find((b) => /^[×✕x]$/.test(b.textContent.trim()) || /close|dismiss/i.test(b.getAttribute('aria-label') ?? '')); if (x) { x.click(); break } }
     }
+    // The founder offer shows cut off under the drawer: the page around the picture already says it.
+    for (const e of document.querySelectorAll('[data-testid="founder-card"]')) e.style.display = 'none'
     for (const t of document.querySelectorAll('[role="status"],[data-sonner-toast],[class*="toast"]')) t.style.visibility = 'hidden'
   })
   await page.mouse.move(960, 26)
   await sleep(page, 400)
 }
-
-async function light(page) { const t = page.getByRole('button', { name: /^Theme:/ }); await t.first().click(); await sleep(page, 1200) }
 
 async function runClash(page) {
   await click(page, 'Tools')
@@ -115,34 +119,34 @@ async function runClash(page) {
  */
 async function clashInContext(page, group = 2) {
   await page.getByText(/^C-[0-9A-F]{6}/).nth(group).click(); await sleep(page, 1200)
-  await page.getByText(/\d+ (mm|มม\.?|毫米)/).first().click(); await sleep(page, 2500)
-  await page.keyboard.press('Digit5'); await sleep(page, 2200)
+  await page.getByText(/\d+ (mm|มม\.?|毫米)/).first().click(); await sleep(page, 5000)
+  await page.keyboard.press('Digit5'); await sleep(page, 4500)
   await page.mouse.move(740, 470)
   for (let i = 0; i < 2; i++) { await page.mouse.wheel(0, -60); await sleep(page, 900) }
   await sleep(page, 800)
 }
 
-const CLASH_URL = `/?lang=en&validate=0&model=${MODEL}`
-const HEALTH_URL = `/?lang=en&model=${MODEL}`
+const CLASH_URL = `/?lang=en&validate=0&preview=pricing&model=${MODEL}`
+const HEALTH_URL = `/?lang=en&preview=pricing&model=${MODEL}`
 const healthReady = (p) => waitText(p, /FIX FIRST|Fix first/i, 120000).catch(() => {})
 
 // Every shot is light theme and the same corner camera (v2).
 const JOBS = {
   // Pro hero: the building and the clash summary beside it.
-  'wukang-hero': { url: CLASH_URL, run: async (p) => { await light(p); await clean(p); await runClash(p); await corner(p, 1) } },
+  'wukang-hero': { url: CLASH_URL, run: async (p) => { await clean(p); await runClash(p); await corner(p, 1) } },
   // The model alone (free card, Pro cloud section).
-  'wukang-3d-light': { url: CLASH_URL, run: async (p) => { await light(p); await clean(p); await corner(p) } },
+  'wukang-3d-light': { url: CLASH_URL, run: async (p) => { await clean(p); await corner(p) } },
   // Health Score with the "fix first" list (report hero and sections).
-  'wukang-health': { url: HEALTH_URL, run: async (p) => { await light(p); await healthReady(p); await clean(p, { drawer: true }); await corner(p) } },
+  'wukang-health': { url: HEALTH_URL, run: async (p) => { await healthReady(p); await clean(p, { drawer: true }); await corner(p) } },
   // Clash detection: one clash highlighted on the ghosted building.
   'wukang-clash': { url: CLASH_URL, run: async (p) => {
-    await light(p); await clean(p); await corner(p); await runClash(p)
+    await clean(p); await corner(p); await runClash(p)
     await click(p, 'See-through'); await clashInContext(p, 2)
   } },
   // Clips.
-  'clip-clash': { url: CLASH_URL, clip: true, width: 1280, height: 800, run: async (p) => { await light(p); await clean(p); await corner(p); await runClash(p); await click(p, 'See-through'); await tidy(p) },
+  'clip-clash': { url: CLASH_URL, clip: true, width: 1280, height: 800, run: async (p) => { await clean(p); await corner(p); await runClash(p); await click(p, 'See-through'); await tidy(p) },
     act: async (p) => { for (const g of [0, 4]) { await clashInContext(p, g); await tidy(p); await sleep(p, 1000) } } },
-  'clip-health': { url: HEALTH_URL, clip: true, width: 1280, height: 800, run: async (p) => { await light(p); await healthReady(p); await clean(p, { drawer: true }); await corner(p); await tidy(p) },
+  'clip-health': { url: HEALTH_URL, clip: true, width: 1280, height: 800, run: async (p) => { await healthReady(p); await clean(p, { drawer: true }); await corner(p); await tidy(p) },
     act: async (p) => {
       const show = p.getByRole('button', { name: await p.evaluate(async () => (await import('/src/i18n/config.ts')).default.t('validation:summary.show3d')) })
       for (const n of [0, 1]) { if (await show.nth(n).count()) { await show.nth(n).click(); await sleep(p, 3200) } }
@@ -204,7 +208,7 @@ async function main() {
     const width = j.width ?? 1440, height = j.height ?? 900
     const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: GPU })
     try {
-      const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, acceptDownloads: true })
+      const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: j.clip ? 1 : 2, acceptDownloads: true })
       const enc = await ctx.newPage()
       let page, cdp
       const start = async () => {

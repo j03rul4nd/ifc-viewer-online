@@ -106,8 +106,8 @@ function cue(step) { cueEnd(); cueStart(step) }
 const callouts = []
 /** Centre of an element as [x %, y %] of the frame; `side` moves the mark next to it. */
 async function at(loc, side = 'right') {
-  const b = await loc.first().boundingBox({ timeout: 4000 }).catch(() => null)
-  if (!b) throw new Error('callout element not on screen')
+  const b = await loc.filter({ visible: true }).first().boundingBox({ timeout: 15000 }).catch(() => null)
+  if (!b) throw new Error(`callout element not on screen: ${loc}`)
   const x = side === 'right' ? Math.min(b.x + b.width + 12, W - 14) : side === 'left' ? Math.max(b.x - 12, 14) : b.x + b.width / 2
   return [+(x / W * 100).toFixed(1), +((b.y + b.height / 2) / H * 100).toFixed(1)]
 }
@@ -222,12 +222,12 @@ try {
     await waitFor(() => /health score/i.test(document.body.innerText) || document.querySelector('[title*="Health Score"]'), 60000)
     await wait(2500)
     const size = page.getByText(/^2[.,]3\s*(MB|Mo)$/).first()
-    const pill0 = page.locator('button, [role=button]').filter({ hasText: /^\s*79\s*168\s*$/ }).first()
+    const pill0 = page.locator('[title^="Health Score:"]').filter({ visible: true }).first()
     await mark([btn(new RegExp(`^\\s*${X('toolbar.validate').source}`, 'i')), 'centre'], [size, 'centre'])
     callouts.at(-1)[0][1] = +(callouts.at(-1)[0][1] + 4.4).toFixed(1); callouts.at(-1)[1][1] = +(callouts.at(-1)[1][1] - 4.4).toFixed(1)
     await shot('step-1')
     cue('score')
-    const pill = page.locator('button, [role=button]').filter({ hasText: /^\s*79\s*168\s*$/ }).first()
+    const pill = page.locator('[title^="Health Score:"]').filter({ visible: true }).first()
     if (await pill.isVisible().catch(() => false)) await moveTo(...(await (async () => { const b = await pill.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2] })()), 1000)
     await wait(3500)
     await mark([pill0, 'centre'], [page.getByText('119', { exact: true })])
