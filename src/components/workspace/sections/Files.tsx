@@ -372,7 +372,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
           <th className="py-2 font-medium hidden md:table-cell w-[120px]">{tx('Status')}</th>
           <th className="py-2 font-medium hidden md:table-cell w-[160px]">{tx('Assigned to')}</th>
           <th className="py-2 font-medium hidden lg:table-cell text-right w-[80px]">{tx('Size')}</th>
-          <th className="py-2 pr-3 w-[76px] sm:w-[150px]"><span className="sr-only">{tx('Actions')}</span></th>
+          <th className="py-2 pr-3 w-[136px] sm:w-[150px]"><span className="sr-only">{tx('Actions')}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -414,7 +414,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
                   ) : (
                     <IconBtn label={tx('Colour and icon')} onClick={() => actions.setDlg({ kind: 'style', id: n.id })}><Folder size={14} /></IconBtn>
                   )}
-                  <span className="hidden sm:contents"><IconBtn label={tx('Rename')} onClick={() => actions.setDlg({ kind: 'rename', id: n.id })}><Pencil size={14} /></IconBtn></span>
+                  <IconBtn label={tx('Rename')} onClick={() => actions.setDlg({ kind: 'rename', id: n.id })}><Pencil size={14} /></IconBtn>
                 </div>
               </td>
             </tr>
