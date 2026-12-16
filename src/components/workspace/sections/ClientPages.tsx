@@ -53,7 +53,7 @@ function PublicPreview({ slug, data }: { slug: string; data: SectionProps['data'
   }, [])
   const back = () => { history.pushState(null, '', '/workspace/pages'); dispatchEvent(new PopStateEvent('popstate')) }
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto bg-[var(--bg)]" data-testid="client-page-public">
+    <div className="fixed inset-0 z-[70] overflow-y-auto bg-[var(--bg)] [[data-locked-preview]_&]:static [[data-locked-preview]_&]:z-auto" data-testid="client-page-public">
       <div className="sticky top-0 z-10 flex items-center gap-3 px-3 h-9 text-[12px] bg-[var(--surface)] border-b border-[var(--border)] text-[var(--text-dim)]">
         <span className="flex-1 truncate">{tx('Preview of {{path}} — kept in this browser until client pages go live', { path: previewPath(slug) })}</span>
         <button type="button" onClick={back} className="text-[var(--accent)] hover:underline">{tx('Back to the builder')}</button>

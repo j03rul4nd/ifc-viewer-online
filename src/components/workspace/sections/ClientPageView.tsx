@@ -30,6 +30,8 @@ export default function ClientPageView({ page, data, narrow = false }: { page: C
     colorScheme: page.surface,
   } as CSSProperties
 
+  const scored = projects.map((p) => p.versions[p.versions.length - 1]?.score).filter((n): n is number => typeof n === 'number')
+  const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null
   const card = 'rounded-[12px] border border-[var(--cp-border)] bg-[var(--cp-card)]'
   const title = (icon: React.ReactNode, text: string) => (
     <h2 className="flex items-center gap-2 text-[15px] font-semibold mb-3" style={{ color: 'var(--cp-link)' }}>{icon}{text}</h2>
@@ -138,10 +140,31 @@ export default function ClientPageView({ page, data, narrow = false }: { page: C
       <main className={`mx-auto max-w-[960px] ${narrow ? 'px-4 py-6' : 'px-8 py-10'}`}>
         <h1 className={`${narrow ? 'text-[22px]' : 'text-[30px]'} font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]`}>{page.welcomeTitle || tx('Welcome to your project')}</h1>
         {page.welcome && <p className="mt-3 max-w-[640px] text-[14.5px] leading-relaxed whitespace-pre-line" style={{ color: 'var(--cp-dim)' }}>{page.welcome}</p>}
+        {projects.length > 0 && (
+          <dl className={`mt-6 grid gap-3 ${narrow ? 'grid-cols-3' : 'grid-cols-3 max-w-[560px]'}`} data-testid="cp-stats">
+            {[
+              [tx('Models'), String(projects.length)],
+              [tx('Average quality'), avg === null ? '—' : `${avg}/100`],
+              [tx('Certificates'), String(certificates.length)],
+            ].map(([k, v]) => (
+              <div key={k} className={`${card} px-3 py-2.5 min-w-0`}>
+                <dt className="text-[11.5px] truncate" style={{ color: 'var(--cp-dim)' }}>{k}</dt>
+                <dd className="mt-0.5 text-[18px] font-semibold tabular-nums" style={{ color: 'var(--cp-link)' }}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <div className={`mt-8 grid gap-4 ${narrow ? 'grid-cols-1' : 'grid-cols-1'}`}>
           {page.blocks.length === 0 ? <p className="text-[13px]" style={{ color: 'var(--cp-dim)' }}>{tx('Nothing to show yet.')}</p> : page.blocks.map(block)}
         </div>
       </main>
+      <footer className="border-t border-[var(--cp-border)]">
+        <div className={`mx-auto max-w-[960px] flex ${narrow ? 'flex-col gap-1 px-4 py-4' : 'items-center gap-3 px-8 py-5'} text-[12px]`} style={{ color: 'var(--cp-dim)' }}>
+          <span className="flex-1">{tx('Updated {{date}}', { date: fmtDate(page.updatedAt) })}</span>
+          {page.contactEmail && <a href={`mailto:${page.contactEmail}`} className="underline" style={{ color: 'var(--cp-link)' }}>{page.contactName || page.contactEmail}</a>}
+          <span>{tx('Quality checks by IFC Viewer Online')}</span>
+        </div>
+      </footer>
     </div>
   )
 }

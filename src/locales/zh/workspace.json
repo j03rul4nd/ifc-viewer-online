@@ -2161,5 +2161,8 @@
   "Welcome": "欢迎",
   "Welcome text": "欢迎文字",
   "Welcome to your project": "欢迎来到您的项目",
-  "Your project team": "您的项目团队"
+  "Your project team": "您的项目团队",
+  "Average quality": "平均质量",
+  "Updated {{date}}": "更新于 {{date}}",
+  "Quality checks by IFC Viewer Online": "质量检查由 IFC Viewer Online 提供"
 }
