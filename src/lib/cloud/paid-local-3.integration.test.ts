@@ -74,6 +74,11 @@ describe.skipIf(!API)('paid workspace on the local backend (part 3: robustness)'
     const i = await paidApi.createIssue({ title: `Robust ${run}` })
     if (!i.ok) throw new Error('issue failed')
     issueNumber = i.value.issue.number
+    // Mail is only queued for people on record as agreeing.
+    for (const who of [...ROLES.map((r) => `sweep-${r}`), 'crash']) {
+      const c = await paidApi.saveContact({ email: `${who}-${run}@example.com`, consent_source: 'test' })
+      if (!c.ok) throw new Error('contact failed')
+    }
   })
   afterAll(() => { proxy.server.close() })
   afterEach(() => { as('owner'); vi.stubEnv('VITE_API_URL', API) })
