@@ -33,6 +33,8 @@ export interface TouchGesture {
   /** What the finger that just lifted did. 'aim' = place where it was aiming. */
   up(e: TouchPoint): 'tap' | 'aim' | null
   cancel(e: TouchPoint): void
+  /** Something else took this touch (a grip): it places nothing more until every finger is up. */
+  spend(): void
   /** A finger is on the canvas. */
   isDown(): boolean
   dispose(): void
@@ -93,6 +95,7 @@ export function createTouchGesture(deps: TouchGestureDeps): TouchGesture {
       spend()
       lift(e.pointerId)
     },
+    spend,
     isDown: () => fingers.size > 0,
     dispose() { clearTimer(); fingers.clear(); state = 'idle'; start = last = null },
   }

@@ -163,7 +163,10 @@
     "showAll": "Mostrar todas",
     "clearAll": "Borrar todo",
     "confirmClear": "¿Borrar {{count}}?",
-    "confirmClear_other": "¿Borrar {{count}}?"
+    "confirmClear_other": "¿Borrar {{count}}?",
+    "deleted_one": "{{count}} medición eliminada",
+    "deleted_other": "{{count}} mediciones eliminadas",
+    "undoChange": "Deshacer"
   },
   "export": {
     "name": "Nombre",
@@ -177,7 +180,19 @@
     "check": "Comprobación",
     "note": "Nota",
     "on": "Sobre",
-    "elevation": "Cota (m s. n. m.)"
+    "elevation": "Cota (m s. n. m.)",
+    "report": "Informe PDF",
+    "reportHint": "Un PDF con la vista, los totales, la tabla y un plano por planta con las mediciones",
+    "reportReady": "Informe listo",
+    "more": "Otros formatos",
+    "working": "Preparando…",
+    "failed": "No se ha podido crear el archivo. Vuelve a intentarlo.",
+    "xlsx": "Excel",
+    "dxf": "Plano DXF",
+    "dxfHint": "Los planos de planta con las mediciones en su propia capa, para CAD",
+    "drawing": "Abrir como plano",
+    "drawingHint": "Abre los planos de planta con las mediciones al lado del modelo",
+    "detail": "Detalle"
   },
   "section": {
     "title": "Sección",
@@ -253,7 +268,8 @@
     "options": "Opciones",
     "latest": "Última",
     "levels": "Plantas",
-    "position": "Posición del corte"
+    "position": "Posición del corte",
+    "adjust": "Arrastra un punto para ajustarlo"
   },
   "rules": {
     "extrusion": "Altura → volumen",
@@ -366,7 +382,9 @@
       "not-json": "El archivo no es un JSON válido.",
       "not-measurements": "El archivo no es un archivo de mediciones.",
       "newer-version": "El archivo se guardó con una versión más nueva: recarga la página y vuelve a intentarlo."
-    }
+    },
+    "unsaved": "Este navegador no nos deja guardar. Descarga un archivo para no perder las mediciones.",
+    "openFile": "Abrir un archivo guardado"
   },
   "anchor": {
     "terrain": "Terreno",
@@ -398,5 +416,14 @@
       "car": "En coche a la velocidad máxima de cada calle, respetando sentidos; sin tráfico, semáforos ni aparcar."
     },
     "guessed": "{{m}} por donde el modelo no tiene suelo o puerta"
+  },
+  "report": {
+    "title": "Informe de mediciones",
+    "count": "Mediciones",
+    "page": "Página {{n}} de {{total}}",
+    "scale": "Escala",
+    "detailView": "zona medida",
+    "noPlan": "Aquí no se ha podido cortar la planta: solo se muestran las mediciones.",
+    "planAt": "Planta a {{height}}"
   }
 }

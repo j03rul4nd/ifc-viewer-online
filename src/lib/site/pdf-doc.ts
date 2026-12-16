@@ -44,6 +44,20 @@ export function wrapText(text: string, size: number, width: number): string[] {
   return out
 }
 
+/** Width of a line of Helvetica, near enough to align numbers and box labels. */
+export function textWidth(s: string, size: number, bold = false): number {
+  let w = 0
+  for (const ch of s) {
+    const c = ch.codePointAt(0)!
+    w += c > 0x2e80 ? 1
+      : c >= 48 && c <= 57 ? 0.556
+      : ' .,:;·\'|il()[]!/'.includes(ch) ? 0.29
+      : 'mwMW%'.includes(ch) ? 0.87
+      : c >= 65 && c <= 90 ? 0.69 : 0.53
+  }
+  return w * size * (bold ? 1.05 : 1)
+}
+
 interface Page { ops: string[]; imgs: { name: string; img: PdfImage }[] }
 
 export class PdfDoc {
@@ -55,6 +69,13 @@ export class PdfDoc {
   constructor(private readonly rasterize?: TextRasterizer) { this.newPage() }
 
   newPage(): void { this.page = { ops: [], imgs: [] }; this.pages.push(this.page); this.y = PAGE_H - MARGIN }
+
+  /** Go back over every page once the last one exists (page numbers). */
+  eachPage(draw: (n: number, total: number) => void): void {
+    const last = this.page
+    this.pages.forEach((p, i) => { this.page = p; draw(i + 1, this.pages.length) })
+    this.page = last
+  }
 
   /** Starts a new page if `h` points don't fit above the bottom margin. */
   ensure(h: number): void { if (this.y - h < MARGIN) this.newPage() }
@@ -80,6 +101,25 @@ export class PdfDoc {
   strokeRect(x: number, y: number, w: number, h: number, rgb = '0.6 0.6 0.6'): void {
     this.page.ops.push(`${rgb} RG 0.5 w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`)
   }
+
+  /** Vector line work (plans): `points` in page points. */
+  polyline(points: readonly { x: number; y: number }[], rgb: string, width = 0.5, o: { closed?: boolean; dash?: string } = {}): void {
+    if (points.length < 2) return
+    const path = points.map((p, i) => `${p.x.toFixed(2)} ${p.y.toFixed(2)} ${i ? 'l' : 'm'}`).join(' ')
+    this.page.ops.push(`${rgb} RG ${width} w [${o.dash ?? ''}] 0 d ${path}${o.closed ? ' h' : ''} S [] 0 d`)
+  }
+
+  polygon(points: readonly { x: number; y: number }[], rgb: string): void {
+    if (points.length < 3) return
+    this.page.ops.push(`${rgb} rg ${points.map((p, i) => `${p.x.toFixed(2)} ${p.y.toFixed(2)} ${i ? 'l' : 'm'}`).join(' ')} h f`)
+  }
+
+  /** Draw inside a rectangle only, until `unclip`. */
+  clip(x: number, y: number, w: number, h: number): void {
+    this.page.ops.push(`q ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re W n`)
+  }
+
+  unclip(): void { this.page.ops.push('Q') }
 
   hline(y: number, x0 = MARGIN, x1 = PAGE_W - MARGIN, rgb = '0.8 0.8 0.8'): void {
     this.page.ops.push(`${rgb} RG 0.5 w ${x0.toFixed(2)} ${y.toFixed(2)} m ${x1.toFixed(2)} ${y.toFixed(2)} l S`)

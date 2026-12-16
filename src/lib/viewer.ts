@@ -1010,6 +1010,12 @@ export interface ViewerAPI {
   collectDrawingSoups(skip: RegExp): Promise<Map<string, Float32Array[]>>
   /** The scene's box in scene space, or null with nothing loaded. */
   drawingSceneBounds(): THREE.Box3 | null
+  /**
+   * Cut the visible models with horizontal planes at these scene heights, as they
+   * are read: memory holds one batch, never the model. Per height, the cut
+   * segments (x1,y1,x2,y2 in plan metres) of each IFC class. Rejects on abort.
+   */
+  cutFloorPlans(heights: number[], o: { skip?: RegExp; signal?: AbortSignal; onProgress?(fraction: number): void }): Promise<[string, Float32Array][][]>
   /** Centres of elements by GlobalId in model XY (x, −z), across all models. */
   drawingElementCenters(guids: string[]): Promise<Map<string, { x: number; y: number }>>
   /** The 3D camera in model XY, for the marker on the sheet. */
@@ -2659,7 +2665,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // and gets back whatever it had (walking keeps the controls off).
   let controlsBeforeAim: boolean | null = null
   const touchGesture = createTouchGesture({
-    canHold: () => measureSystem.isActive() && !pressOnGizmo && !geoPointerSuppressed && !floodPointerSuppressed,
+    canHold: () => measureSystem.isActive() && !measureSystem.isDraggingGrip() && !pressOnGizmo && !geoPointerSuppressed && !floodPointerSuppressed,
     onAimStart: (p) => {
       const controls = world.camera.controls
       controlsBeforeAim = controls.enabled
@@ -2823,6 +2829,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     mapGroundAt: (x, y) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHitAt(x, y) : null),
   })
 
+  let controlsBeforeGrip: boolean | null = null
   const measureSystem: MeasureSystem = createMeasureSystem({
     scene: world.scene.three,
     canvas,
@@ -2854,7 +2861,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
     // Grips are caught on the container in the capture phase, before the camera.
     container,
-    setControlsEnabled: (enabled) => { world.camera.controls.enabled = enabled },
+    setControlsEnabled: (enabled) => {
+      const controls = world.camera.controls
+      if (enabled) {
+        if (controlsBeforeGrip !== null) controls.enabled = controlsBeforeGrip
+        controlsBeforeGrip = null
+        return
+      }
+      if (controlsBeforeGrip === null) controlsBeforeGrip = controls.enabled
+      controls.enabled = false
+      controls.stop()
+    },
+    onGripStart: () => { touchGesture.spend(); haptic('tick') },
     modelName: (modelId) => fileNameOfModelId(modelId),
     planRoute: async (req) => {
       const svc = await routeService()
@@ -5214,6 +5232,45 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         }
       }
       return out
+    },
+
+    async cutFloorPlans(heights, o) {
+      const { collectItemTriangles } = await import('./scene/item-triangles')
+      const { sliceTriangles } = await import('./drawing/plan-cut')
+      const cuts = heights.map(() => new Map<string, number[]>())
+      const v = new THREE.Vector3()
+      const models = [...modelObjects].filter(([id]) => !modelHidden.has(id))
+      let breath = performance.now()
+      for (let mi = 0; mi < models.length; mi++) {
+        const model = models[mi][1]
+        model.object.updateWorldMatrix(true, false)
+        const m = model.object.matrixWorld
+        await collectItemTriangles(model as unknown as import('./scene/item-triangles').ItemGeometrySource, {
+          skip: o.skip, bucket: (category) => category, batch: 200, signal: o.signal,
+          onWarn: (msg, e) => console.debug('[Viewer] floor plans:', msg, e),
+          onPart: (category, tri) => {
+            let lo = Infinity, hi = -Infinity
+            for (let i = 0; i < tri.length; i += 3) {
+              v.set(tri[i], tri[i + 1], tri[i + 2]).applyMatrix4(m)
+              tri[i] = v.x; tri[i + 1] = v.y; tri[i + 2] = v.z
+              if (v.y < lo) lo = v.y
+              if (v.y > hi) hi = v.y
+            }
+            heights.forEach((y, k) => {
+              if (y < lo || y > hi) return
+              let seg = cuts[k].get(category)
+              if (!seg) { seg = []; cuts[k].set(category, seg) }
+              sliceTriangles(tri, { kind: 'plan', y }, seg)
+            })
+          },
+          onBatch: async (done, total) => {
+            o.onProgress?.((mi + done / Math.max(1, total)) / models.length)
+            // The page keeps orbiting while the model is read.
+            if (performance.now() - breath > 24) { await new Promise((r) => setTimeout(r, 0)); breath = performance.now() }
+          },
+        })
+      }
+      return cuts.map((c) => [...c].map(([category, seg]): [string, Float32Array] => [category, Float32Array.from(seg)]))
     },
 
     drawingSceneBounds() {

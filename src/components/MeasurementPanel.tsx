@@ -16,7 +16,11 @@
 //              pass/fail in the row, on the 3D label and in the export; a
 //              height that turns an area into a volume; a note.
 //   TAKEOFF    Qto quantities of the selection, grouped by class/type/storey.
-//   EXPORT     The whole list to the clipboard as a table, or to CSV.
+//   TOTALS     Lengths, areas, volumes and requirements, added up as you go.
+//   FILES      One button makes the report (PDF: view, totals, table, a floor
+//              plan per storey with the measurements on it); Excel, CSV, DXF and
+//              the .json that reopens tomorrow are one tap behind it.
+//   UNDO       Every change to the list can be taken back, deleting included.
 //
 // Keyboard (while open, not typing): 1–5 tools, Shift axis lock, Enter finish,
 // Backspace / Ctrl+Z undo, Esc cancel → stop, Delete removes the selection.
@@ -27,7 +31,6 @@ import { useTranslation } from 'react-i18next'
 import { ViewportPanel } from './ViewportPanel'
 import { MobileSheet } from './mobile/MobileSheet'
 import { haptic } from '../lib/haptics'
-import { shareOrDownload } from '../lib/share-file'
 import { useUIStore } from '../stores/uiStore'
 import { useEditorStore } from '../stores/editorStore'
 import type { ViewerAPI } from '../lib/viewer'
@@ -39,20 +42,23 @@ import type {
   DimensionMode,
 } from '../lib/measure/measure-types'
 import {
-  angleAt, areaInUnits, decimalSeparator, exportNumber, formatAngle, formatArea,
-  formatCoordinate, formatItemValue, formatLength, formatVolume, pathProfile, lengthInUnits, slopePercent, toDelimited, volumeInUnits,
+  angleAt, formatAngle, formatCoordinate, formatItemValue, formatLength, pathProfile, slopePercent, toDelimited,
 } from '../lib/measure/measure-math'
-import { checkItem, volumeOf } from '../lib/measure/checks'
+import { checkItem } from '../lib/measure/checks'
 import { CheckBadge, MeasureRules, formatRequirement } from './measure/MeasureRules'
 import { TakeoffSection } from './measure/TakeoffSection'
 import { anchorsLine, crossKind, formatLatLon } from './measure/anchors'
 import { RouteDetails, RouteModeChips } from './measure/RouteDetails'
-import { MeasureSession, useLoadedModelNames, useMeasureAutosave } from './measure/MeasureSession'
+import { SessionNotices, SessionOffer, useLoadedModelNames, useMeasureFiles, useMeasureSession } from './measure/MeasureSession'
+import { ExportBar, useMeasureExport } from './measure/ExportBar'
+import { NoteField } from './measure/NoteField'
+import { Totals } from './measure/Totals'
+import { textTable } from './measure/measure-table'
 import { defaultPrecisionFor, loadMeasureSettings, saveMeasureSettings } from '../lib/measure/measure-settings'
 import { isTypingTarget, useMeasureHover, useMeasureSnapshot } from './measure/useMeasureStores'
 import { MeasureHud, TOOL_ICON } from './measure/MeasureHud'
 import {
-  CheckIcon, CloseIcon, CopyIcon, DownloadIcon, EyeIcon, FaceIcon, GapIcon, GearIcon, HeadroomIcon, PerpendicularIcon, RouteIcon,
+  CheckIcon, CloseIcon, CopyIcon, EyeIcon, NoteIcon, FaceIcon, GapIcon, GearIcon, HeadroomIcon, PerpendicularIcon, RouteIcon,
   PointsIcon, TargetIcon, TrashIcon, UndoIcon,
   DimensionIcon, ChainIcon, BaselineIcon, LevelIcon, RadiusIcon, LinearIcon, LeaderIcon, AngularIcon, OrdinateIcon,
 } from './measure/icons'
@@ -116,7 +122,7 @@ function ModeRow<T extends string>({ value, options, onChange, label }: {
         <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => { haptic('tick'); onChange(o.value) }}
           className={[
             'shrink-0 h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap border',
-            o.value === value ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-transparent' : 'text-[var(--text-dim)] border-[var(--border)]',
+            o.value === value ? 'bg-[color-mix(in_srgb,var(--accent)_13%,transparent)] text-[var(--text)] border-[color-mix(in_srgb,var(--accent)_55%,transparent)]' : 'text-[var(--text-dim)] border-transparent bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
           ].join(' ')}>
           {o.label}
         </button>
@@ -147,7 +153,7 @@ function Segmented<T extends string | number>({ value, options, onChange, label 
             onClick={() => onChange(o.value)}
             className={[
               'flex-1 min-w-0 flex items-center justify-center gap-1 px-1.5 py-1 rounded-[6px] text-[11px] font-medium transition-colors',
-              active ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
+              active ? 'bg-[var(--bg-surface)] text-[var(--text)] font-semibold shadow-sm ring-1 ring-[color-mix(in_srgb,var(--accent)_55%,transparent)]' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
             ].join(' ')}
           >
             {o.label}
@@ -209,7 +215,7 @@ function DetailRow({ label, value, color }: { label: string; value: string; colo
         {color && <span className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />}
         {label}
       </span>
-      <span className="text-[11px] font-mono tabular-nums text-[var(--text)]">{value}</span>
+      <span className="text-[11px] tabular-nums text-[var(--text)]">{value}</span>
     </div>
   )
 }
@@ -228,8 +234,8 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
   const system = viewerApiRef.current?.getMeasure() ?? null
   const snapshot = useMeasureSnapshot(system)
   const modelNames = useLoadedModelNames()
-  // The last session of these models, kept in this browser (MeasureSession offers it back).
-  useMeasureAutosave(snapshot?.items, modelNames)
+  // The last session of these models, kept in this browser and offered back.
+  const session = useMeasureSession(system, snapshot?.items, modelNames)
   const hover = useMeasureHover(system)
 
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -354,61 +360,41 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
 
   useEffect(() => {
     if (!flash) return
-    const id = setTimeout(() => setFlash(null), 1600)
+    const id = setTimeout(() => setFlash(null), 2200)
     return () => clearTimeout(id)
   }, [flash])
+
+  // Something left the list (the bin, the × on the 3D label, Delete, clear all):
+  // say so and offer it back, instead of asking before every deletion.
+  const [removed, setRemoved] = useState(0)
+  const before = useRef<readonly MeasureItem[]>([])
+  const undoing = useRef(false)
+  useEffect(() => {
+    const now = snapshot?.items ?? []
+    const ids = new Set(now.map((i) => i.id))
+    const gone = undoing.current ? 0 : before.current.filter((i) => !ids.has(i.id)).length
+    undoing.current = false
+    const grew = now.length > before.current.length
+    before.current = now
+    if (gone > 0) setRemoved(gone)
+    else if (grew) setRemoved(0)
+  }, [snapshot?.items])
+  useEffect(() => {
+    if (!removed) return
+    const id = setTimeout(() => setRemoved(0), 7000)
+    return () => clearTimeout(id)
+  }, [removed])
+  const undoRemoval = useCallback(() => {
+    haptic('select')
+    undoing.current = true
+    system?.undo()
+    setRemoved(0)
+  }, [system])
 
   const settings = snapshot?.settings
   const nameOf = useCallback((item: MeasureItem) => item.name ?? t(`item.${item.kind}`, { n: item.seq }), [t])
 
-  // ── Export ────────────────────────────────────────────────────────────────
-  const buildRows = useCallback((): string[][] => {
-    if (!snapshot) return []
-    const s = snapshot.settings
-    const lu = s.units === 'ft' ? 'ft' : s.units
-    const au = s.units === 'ft' ? 'ft²' : 'm²'
-    const d = s.units === 'ft' ? 3 : s.precision
-    const n = (v: number) => exportNumber(v, d, s.locale)
-    const header = [t('export.name'), t('export.type'), t('export.value'), t('export.unit'), 'X / ΔX', 'Y / ΔY', 'Z / ΔZ', t('export.perimeter'),
-      t('export.volume'), t('export.requirement'), t('export.check'), t('export.note'), t('export.on'), 'Lat', 'Lon', t('export.elevation')]
-    const rows: string[][] = [header]
-    // The compliance columns, appended to whatever the kind wrote.
-    const extra = (it: MeasureItem): string[] => {
-      const ext = it.kind === 'area' ? it.extrusion ?? null : null
-      const vol = ext !== null && it.kind === 'area' ? exportNumber(volumeInUnits(volumeOf(it.value, ext), s.units), 3, s.locale) : ''
-      const req = it.requirement ?? null
-      const res = req ? checkItem(it, req, ext) : null
-      const geo = it.kind === 'point' ? it.geo ?? null : null
-      return [vol, req ? formatRequirement(req, it, s) : '', res && res.status !== 'na' ? t(`rules.status.${res.status}`) : '', it.note ?? '',
-        anchorsLine(it, t, s) ?? '',
-        geo ? geo.lat.toFixed(7) : '', geo ? geo.lon.toFixed(7) : '',
-        geo && geo.elevationM !== null ? exportNumber(geo.elevationM, 2, s.locale) : '']
-    }
-    for (const it of snapshot.items) {
-      const type = t(`tools.${it.kind}`)
-      switch (it.kind) {
-        case 'distance':
-          rows.push([nameOf(it), type, n(lengthInUnits(it.value, s.units)), lu,
-            n(lengthInUnits(it.components.dx, s.units)), n(lengthInUnits(it.components.dy, s.units)), n(lengthInUnits(it.components.dz, s.units)), ''])
-          break
-        case 'path':
-          rows.push([nameOf(it), type, n(lengthInUnits(it.value, s.units)), lu, '', '', '', ''])
-          break
-        case 'area':
-          rows.push([nameOf(it), type, exportNumber(areaInUnits(it.value, s.units), Math.max(2, s.precision), s.locale), au, '', '', '', n(lengthInUnits(it.perimeter, s.units))])
-          break
-        case 'angle':
-          rows.push([nameOf(it), type, exportNumber(it.value, 1, s.locale), '°', '', '', '', ''])
-          break
-        case 'point':
-          rows.push([nameOf(it), type, '', lu, n(lengthInUnits(it.coords.x, s.units)), n(lengthInUnits(it.coords.y, s.units)), n(lengthInUnits(it.coords.z, s.units)), ''])
-          break
-      }
-    }
-    for (let i = 1; i < rows.length; i++) rows[i].push(...extra(snapshot.items[i - 1]))
-    return rows
-  }, [snapshot, t, nameOf])
-
+  // ── Files ─────────────────────────────────────────────────────────────────
   const copyText = useCallback(async (text: string, message: string) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -419,22 +405,14 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
   }, [t])
 
   const handleCopyAll = useCallback(() => {
-    const rows = buildRows()
-    if (rows.length < 2) return
-    void copyText(toDelimited(rows, '\t'), t('actions.copiedAll', { count: rows.length - 1 }))
-  }, [buildRows, copyText, t])
-
-  const handleExportCsv = useCallback(() => {
-    const rows = buildRows()
-    if (rows.length < 2 || !snapshot) return
-    // Where the decimal is a comma, so is not the column separator — Excel's
-    // own convention, which makes the file open as numbers there.
-    const sep = decimalSeparator(snapshot.settings.locale) === ',' ? ';' : ','
-    const blob = new Blob(['﻿' + toDelimited(rows, sep)], { type: 'text/csv;charset=utf-8' })
-    const stamp = new Date().toISOString().slice(0, 16).replace(/\D/g, '')
-    // Phones: the share sheet (Mail, Files, WhatsApp); desktop: a download.
-    void shareOrDownload(blob, `${t('export.filename')}-${stamp}.csv`)
-  }, [buildRows, snapshot, t])
+    if (!snapshot?.items.length) return
+    void copyText(toDelimited(textTable(snapshot.items, nameOf, snapshot.settings, t), '\t'), t('actions.copiedAll', { count: snapshot.items.length }))
+  }, [snapshot, nameOf, copyText, t])
+  const files = useMeasureFiles(system, snapshot?.items ?? [], modelNames, setFlash)
+  const job = useMeasureExport({ viewerApiRef, items: snapshot?.items ?? [], settings, models: modelNames, nameOf, onFlash: setFlash })
+  const clientMode = useUIStore((s) => s.clientMode)
+  const hasDrawings = !isMobile && !clientMode && !new URLSearchParams(window.location.search).has('embed')
+  const [noteOpen, setNoteOpen] = useState(false)
 
   if (!snapshot || !settings) {
     return (
@@ -450,6 +428,19 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
     ? [{ value: 0 as const, label: '1"' }, { value: 1 as const, label: '¼"' }, { value: 2 as const, label: '⅛"' }, { value: 3 as const, label: '1/16"' }]
     : ([0, 1, 2, 3] as const).map((p) => ({ value: p, label: p === 0 ? '0' : `0.${'0'.repeat(p)}` }))
 
+  const toast = (flash || removed > 0) && (
+    <div className={['shrink-0 border-t border-[var(--border)] flex items-center gap-1.5', isMobile ? 'pl-4 pr-2 min-h-[44px] text-[12.5px]' : 'pl-3 pr-1.5 min-h-[32px] text-[11px]'].join(' ')} role="status">
+      {removed > 0 ? (
+        <>
+          <span className="flex-1 text-[var(--text-dim)]">{t('actions.deleted', { count: removed })}</span>
+          <button type="button" onClick={undoRemoval} className={['rounded-[8px] font-semibold text-[var(--accent-2)] hover:bg-[var(--surface-2)] flex items-center gap-1', isMobile ? 'h-9 px-3' : 'h-6 px-2'].join(' ')}>
+            <UndoIcon size={12} />{t('actions.undoChange')}
+          </button>
+        </>
+      ) : <span className="flex-1 text-[var(--ok)] flex items-center gap-1.5"><CheckIcon size={12} />{flash}</span>}
+    </div>
+  )
+
   // ── Phone ──────────────────────────────────────────────────────────────────
   // Measuring on a phone is tapping the model, so the model must stay in view.
   // The dock carries only what the gesture needs: the latest result, one row of
@@ -459,7 +450,8 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
   // breakdown, rename, copy, CSV, units and snapping) is a resizable sheet one
   // tap away, whose half detent still leaves the model visible above it.
   if (isMobile) {
-    const latest = snapshot.items[snapshot.items.length - 1] ?? null
+    // The one being worked on: picked in the list or on the model, or the last one made.
+    const latest = snapshot.items.find((i) => i.id === selectedId) ?? snapshot.items[snapshot.items.length - 1] ?? null
     const drafting = snapshot.draftPoints > 0
     const LatestIcon = latest ? TOOL_ICON[latest.kind] : null
     const openList = (focusId?: string) => {
@@ -477,8 +469,8 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
               <button type="button" onClick={() => openList(latest.id)} className="flex-1 min-w-0 h-10 flex items-center gap-2 text-left">
                 <span style={{ color: KIND_COLOR[latest.kind] }}><LatestIcon size={17} /></span>
                 <span className="min-w-0">
-                  <span className="block text-[16px] font-semibold font-mono tabular-nums text-[var(--text)] leading-tight truncate">{formatItemValue(latest, settings)}</span>
-                  <span className="block text-[11px] text-[var(--text-faint)] truncate">{nameOf(latest)}</span>
+                  <span className="block text-[17px] font-semibold tabular-nums text-[var(--text)] leading-tight truncate">{formatItemValue(latest, settings)}</span>
+                  <span className="block text-[11px] text-[var(--text-faint)] truncate">{latest.note || (latest.id === selectedId ? t('mobile.adjust') : nameOf(latest))}</span>
                 </span>
               </button>
             ) : (
@@ -487,18 +479,28 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                 <div className="text-[11px] text-[var(--text-faint)] leading-tight">{t('mobile.hint')}</div>
               </div>
             )}
-            <button type="button" onClick={() => openList()}
+            {latest && !drafting && (
+              <IconButton touch title={t('rules.note')} active={noteOpen || !!latest.note} onClick={() => { haptic('tick'); setNoteOpen((v) => !v) }}><NoteIcon size={17} /></IconButton>
+            )}
+            <button type="button" onClick={() => openList()} aria-label={t('mobile.list')}
               className="h-10 px-3 rounded-[11px] bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] text-[12.5px] font-medium text-[var(--text)] flex items-center gap-1.5 active:scale-[0.95] transition-transform">
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
                 <path d="M5 4h9M5 8h9M5 12h9" /><circle cx="2" cy="4" r=".6" fill="currentColor" /><circle cx="2" cy="8" r=".6" fill="currentColor" /><circle cx="2" cy="12" r=".6" fill="currentColor" />
               </svg>
-              {t('mobile.list')}
+              {count === 0 && t('mobile.list')}
               {count > 0 && <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] text-[10.5px] font-semibold flex items-center justify-center">{count}</span>}
             </button>
             <IconButton touch title={t('panel.close')} onClick={() => setMeasurementPanelOpen(false)}>
               <CloseIcon size={15} />
             </IconButton>
           </div>
+
+          {noteOpen && latest && !drafting && (
+            <div className="shrink-0 px-3 pb-2">
+              <NoteField key={latest.id} touch autoFocus value={latest.note ?? null} onSave={(note) => system?.annotate(latest.id, { note })} onDone={() => setNoteOpen(false)} />
+            </div>
+          )}
+          {!drafting && <SessionOffer session={session} onFlash={setFlash} touch />}
 
           {/* Tools. Tapping the armed one keeps it armed: the panel opens with
               Distance on, and "tap Distance to start" used to switch it off. */}
@@ -511,11 +513,11 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                   <button key={id} type="button" aria-pressed={active} aria-label={t(`tools.${id}Hint`)}
                     onClick={() => { haptic('tick'); chooseTool(id) }}
                     className={[
-                      'flex flex-col items-center justify-center gap-1 h-[50px] rounded-[12px] active:scale-[0.95] transition-transform min-w-0 overflow-hidden',
+                      'flex flex-col items-center justify-center gap-0.5 h-[52px] rounded-[12px] active:scale-[0.95] transition-transform min-w-0 overflow-hidden',
                       active ? 'bg-[var(--accent)] text-[var(--accent-contrast)]' : 'text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
                     ].join(' ')}>
                     <Icon size={19} />
-                    <span className="text-[10px] font-medium leading-none truncate max-w-full px-0.5">{t(`tools.${id}`)}</span>
+                    <span className="text-[10.5px] font-medium leading-[1.35] truncate max-w-full px-0.5">{t(`tools.${id}`)}</span>
                   </button>
                 )
               })}
@@ -570,11 +572,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
             </div>
           )}
 
-          {flash && (
-            <div className="shrink-0 px-3.5 py-2 border-t border-[var(--border)] text-[12px] text-[var(--ok)] flex items-center gap-1.5" role="status">
-              <CheckIcon size={12} />{flash}
-            </div>
-          )}
+          {!listOpen && toast}
         </ViewportPanel>
 
         {/* The list, the breakdown and the settings */}
@@ -628,9 +626,14 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                 </label>
               </div>
             )}
-            <MeasureSession system={system} items={snapshot.items} modelNames={modelNames} onFlash={setFlash} touch />
+            <SessionNotices session={session} files={files} count={count} onFlash={setFlash} touch />
+            <Totals items={snapshot.items} settings={settings} touch />
+            <TakeoffSection selection={selection} viewerApiRef={viewerApiRef} settings={settings} onFlash={setFlash} touch />
             {snapshot.items.length === 0 ? (
-              <p className="px-5 py-6 text-center text-[12.5px] text-[var(--text-faint)] leading-relaxed">{t('panel.empty')}</p>
+              <div className="px-5 py-6 text-center">
+                <p className="text-[12.5px] text-[var(--text-faint)] leading-relaxed">{t('panel.empty')}</p>
+                <button type="button" onClick={files.pick} title={t('session.openHint')} className="mt-3 h-10 px-4 rounded-[11px] text-[12.5px] font-medium text-[var(--text)] bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)]">{t('session.openFile')}</button>
+              </div>
             ) : (
               <ul className="py-1.5">
                 {[...snapshot.items].reverse().map((item) => (
@@ -661,15 +664,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
           </div>
 
           {snapshot.items.length > 0 && (
-            <div className="shrink-0 border-t border-[var(--border)] px-3 pt-2 flex items-center gap-1.5">
-              <button type="button" onClick={handleCopyAll}
-                className="flex-1 h-11 rounded-[12px] bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] text-[12.5px] text-[var(--text)] flex items-center justify-center gap-1.5">
-                <CopyIcon size={14} />{t('actions.copyAll')}
-              </button>
-              <button type="button" onClick={handleExportCsv}
-                className="flex-1 h-11 rounded-[12px] bg-[color-mix(in_srgb,var(--text-primary)_6%,transparent)] text-[12.5px] text-[var(--text)] flex items-center justify-center gap-1.5">
-                <DownloadIcon size={14} />{t('actions.export')}
-              </button>
+            <ExportBar job={job} touch onCopy={handleCopyAll} onSave={files.save} onOpen={files.pick} drawings={false}>
               <IconButton touch title={allHidden ? t('actions.showAll') : t('actions.hideAll')} onClick={() => system?.setAllVisible(allHidden)}>
                 <EyeIcon size={16} off={allHidden} />
               </IconButton>
@@ -683,13 +678,9 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                   <TrashIcon size={16} />
                 </IconButton>
               )}
-            </div>
+            </ExportBar>
           )}
-          {flash && (
-            <div className="shrink-0 px-4 pt-2 text-[12px] text-[var(--ok)] flex items-center gap-1.5" role="status">
-              <CheckIcon size={12} />{flash}
-            </div>
-          )}
+          {toast}
         </MobileSheet>
 
         {measurementPanelOpen && (
@@ -713,8 +704,8 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
         {/* Header */}
         <div className="shrink-0 flex items-center gap-2 px-3 pt-2.5 pb-2 border-b border-[var(--border)]">
           <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-mono text-[var(--text-faint)] tracking-[0.1em] uppercase">{t('panel.title')}</div>
-            <div className="text-[11px] text-[var(--text-dim)] truncate">
+            <div className="text-[13px] font-semibold leading-tight text-[var(--text)]">{t('panel.title')}</div>
+            <div className="text-[11px] text-[var(--text-faint)] truncate">
               {count > 0 ? t('panel.measurements', { count }) : t('panel.emptyShort')}
             </div>
           </div>
@@ -739,9 +730,9 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                 title={`${t(`tools.${id}Hint`)} (${i + 1})`}
                 onClick={() => chooseTool(active ? 'none' : id)}
                 className={[
-                  'relative flex flex-col items-center justify-center gap-1 h-[46px] px-1.5 rounded-[9px] transition-all min-w-0 overflow-hidden',
+                  'relative flex flex-col items-center justify-center gap-0.5 h-[42px] px-1.5 rounded-[9px] transition-colors min-w-0 overflow-hidden',
                   active
-                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-[0_4px_14px_color-mix(in_srgb,var(--accent)_35%,transparent)]'
+                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
                     : 'text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
                 ].join(' ')}
               >
@@ -872,12 +863,12 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
           )}
           {selSize && (
             <div className="border-b border-[var(--border)] px-3 py-2">
-              <div className="text-[9.5px] font-mono uppercase tracking-[0.1em] text-[var(--text-faint)] mb-1">{t('selection.title', { count: selection.length })}</div>
+              <div className="text-[11px] font-semibold text-[var(--text)] mb-1">{t('selection.title', { count: selection.length })}</div>
               <div className="grid grid-cols-3 gap-1 text-center">
                 {([['w', t('selection.width')], ['d', t('selection.depth')], ['h', t('selection.height')]] as const).map(([k, label]) => (
                   <div key={k} className="rounded-md bg-[var(--surface-2)] px-1 py-1">
                     <div className="text-[9.5px] text-[var(--text-faint)]">{label}</div>
-                    <div className="text-[11px] font-mono tabular-nums text-[var(--text)]">{formatLength(selSize[k], settings)}</div>
+                    <div className="text-[11px] tabular-nums text-[var(--text)]">{formatLength(selSize[k], settings)}</div>
                   </div>
                 ))}
               </div>
@@ -885,11 +876,12 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
             </div>
           )}
           <TakeoffSection selection={selection} viewerApiRef={viewerApiRef} settings={settings} onFlash={setFlash} />
-          <MeasureSession system={system} items={snapshot.items} modelNames={modelNames} onFlash={setFlash} />
+          <SessionNotices session={session} files={files} count={count} onFlash={setFlash} />
           {snapshot.items.length === 0 ? (
             <div className="px-3 py-4 text-center">
               <p className="text-[11px] text-[var(--text-faint)] leading-relaxed">{t('panel.empty')}</p>
-              {!isMobile && <p className="mt-1.5 text-[10px] text-[var(--text-faint)] opacity-80">{t('panel.shortcutHint')}</p>}
+              <p className="mt-1.5 text-[10px] text-[var(--text-faint)] opacity-80">{t('panel.shortcutHint')}</p>
+              <button type="button" onClick={files.pick} title={t('session.openHint')} className="mt-2 px-2.5 py-1.5 rounded-[7px] text-[11px] text-[var(--text-dim)] border border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">{t('session.openFile')}</button>
             </div>
           ) : (
             <ul className="py-1">
@@ -919,73 +911,25 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
           )}
         </div>
 
-        {/* Totals, when there is more than one of a kind to add up */}
-        {(() => {
-          const lengths = snapshot.items.filter((i) => i.kind === 'distance' || i.kind === 'path')
-          const areas = snapshot.items.filter((i) => i.kind === 'area')
-          const checked = snapshot.items.map((i) => (i.requirement ? checkItem(i, i.requirement, i.kind === 'area' ? i.extrusion ?? null : null) : null))
-            .filter((r) => r && r.status !== 'na')
-          const failed = checked.filter((r) => r!.status === 'fail').length
-          const volumes = snapshot.items.filter((i) => i.kind === 'area' && i.extrusion)
-          if (lengths.length < 2 && areas.length < 2 && checked.length === 0 && volumes.length < 2) return null
-          const sum = (xs: typeof snapshot.items) => xs.reduce((acc, i) => acc + (i.kind === 'point' ? 0 : i.value), 0)
-          return (
-            <div className="shrink-0 border-t border-[var(--border)] px-3 py-1.5 flex flex-col gap-0.5 text-[11px]">
-              {lengths.length > 1 && (
-                <div className="flex justify-between text-[var(--text-dim)]"><span>{t('totals.length')}</span><span className="font-mono tabular-nums text-[var(--text)]">{formatLength(sum(lengths), settings)}</span></div>
-              )}
-              {volumes.length > 1 && (
-                <div className="flex justify-between text-[var(--text-dim)]"><span>{t('totals.volume')}</span><span className="font-mono tabular-nums text-[var(--text)]">{formatVolume(volumes.reduce((a, i) => a + (i.kind === 'area' && i.extrusion ? volumeOf(i.value, i.extrusion) : 0), 0), settings)}</span></div>
-              )}
-              {checked.length > 0 && (
-                <div className={['flex justify-between', failed ? 'text-[#FF5A5A]' : 'text-[#3DD68C]'].join(' ')}>
-                  <span>{t('totals.checks')}</span>
-                  <span className="font-mono tabular-nums">{t('totals.checksValue', { pass: checked.length - failed, count: checked.length })}</span>
-                </div>
-              )}
-              {areas.length > 1 && (
-                <div className="flex justify-between text-[var(--text-dim)]"><span>{t('totals.area')}</span><span className="font-mono tabular-nums text-[var(--text)]">{formatArea(sum(areas), settings)}</span></div>
-              )}
-            </div>
-          )
-        })()}
+        <Totals items={snapshot.items} settings={settings} />
 
         {/* Footer */}
         {snapshot.items.length > 0 && (
-          <div className="shrink-0 border-t border-[var(--border)] p-1.5 flex items-center gap-1">
-            <button type="button" onClick={handleCopyAll} title={t('actions.copyAllHint')}
-              className="flex items-center gap-1.5 px-2 py-1.5 rounded-[7px] text-[11px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors">
-              <CopyIcon size={12} />{t('actions.copyAll')}
-            </button>
-            <button type="button" onClick={handleExportCsv} title={t('actions.exportHint')}
-              className="flex items-center gap-1.5 px-2 py-1.5 rounded-[7px] text-[11px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors">
-              <DownloadIcon size={12} />{t('actions.export')}
-            </button>
+          <ExportBar job={job} onCopy={handleCopyAll} onSave={files.save} onOpen={files.pick} drawings={hasDrawings}>
             <IconButton title={allHidden ? t('actions.showAll') : t('actions.hideAll')} onClick={() => system?.setAllVisible(allHidden)}>
               <EyeIcon size={13} off={allHidden} />
             </IconButton>
-            <div className="flex-1" />
             {confirmClear ? (
-              <span className="flex items-center gap-1">
-                <button type="button" onClick={() => { system?.clear(); setConfirmClear(false) }}
-                  className="px-2 py-1.5 rounded-[7px] text-[11px] font-semibold text-[var(--accent-contrast)] bg-[var(--danger)] hover:brightness-110">
-                  {t('actions.confirmClear', { count })}
-                </button>
-                <IconButton title={t('actions.cancel')} onClick={() => setConfirmClear(false)}><CloseIcon size={12} /></IconButton>
-              </span>
-            ) : (
-              <button type="button" onClick={() => setConfirmClear(true)} title={t('actions.clearAll')}
-                className="flex items-center gap-1.5 px-2 py-1.5 rounded-[7px] text-[11px] text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] transition-colors">
-                <TrashIcon size={12} />{t('actions.clearAll')}
+              <button type="button" onClick={() => { system?.clear(); setConfirmClear(false) }} onBlur={() => setConfirmClear(false)} autoFocus
+                className="h-8 px-2 rounded-[8px] text-[11px] font-semibold text-[var(--accent-contrast)] bg-[var(--danger)] hover:brightness-110">
+                {t('actions.confirmClear', { count })}
               </button>
+            ) : (
+              <IconButton danger title={t('actions.clearAll')} onClick={() => setConfirmClear(true)}><TrashIcon size={13} /></IconButton>
             )}
-          </div>
+          </ExportBar>
         )}
-        {flash && (
-          <div className="shrink-0 px-3 py-1.5 border-t border-[var(--border)] text-[10.5px] text-[var(--ok)] flex items-center gap-1.5" role="status">
-            <CheckIcon size={11} />{flash}
-          </div>
-        )}
+        {toast}
       </ViewportPanel>
 
       {measurementPanelOpen && (
@@ -1096,7 +1040,7 @@ function MeasureRow(p: RowProps) {
       onMouseEnter={() => p.onHover(true)}
       onMouseLeave={() => p.onHover(false)}
       className={[
-        'group mx-1 rounded-[8px] transition-colors',
+        'group mx-1 rounded-[8px] transition-colors [content-visibility:auto] [contain-intrinsic-size:auto_32px]',
         p.selected ? 'bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--accent)_45%,transparent)]' : 'hover:bg-[var(--surface-2)]',
       ].join(' ')}
     >
@@ -1120,15 +1064,12 @@ function MeasureRow(p: RowProps) {
             className="flex-1 min-w-0 bg-[var(--surface)] border border-[var(--accent)] rounded-[5px] px-1.5 py-0.5 text-[11.5px] text-[var(--text)] outline-none"
           />
         ) : (
-          <span
-            className={['flex-1 min-w-0 truncate text-[11.5px]', item.visible ? 'text-[var(--text-dim)]' : 'text-[var(--text-faint)] line-through'].join(' ')}
-            title={t('item.rename')}
-            onDoubleClick={(e) => { e.stopPropagation(); p.onStartRename() }}
-          >
-            {p.name}
+          <span className="flex-1 min-w-0" title={t('item.rename')} onDoubleClick={(e) => { e.stopPropagation(); p.onStartRename() }}>
+            <span className={['block truncate', p.touch ? 'text-[13px]' : 'text-[11.5px]', item.visible ? 'text-[var(--text-dim)]' : 'text-[var(--text-faint)] line-through'].join(' ')}>{p.name}</span>
+            {item.note && !p.selected && <span className={['block truncate text-[var(--text-faint)]', p.touch ? 'text-[11.5px]' : 'text-[10px]'].join(' ')}>{item.note}</span>}
           </span>
         )}
-        <span className={['flex-none text-[12px] font-semibold font-mono tabular-nums', item.visible ? 'text-[var(--text)]' : 'text-[var(--text-faint)]'].join(' ')}>
+        <span className={['flex-none font-semibold', p.touch ? 'text-[14px]' : 'text-[12px]', 'tabular-nums', item.visible ? 'text-[var(--text)]' : 'text-[var(--text-faint)]'].join(' ')}>
           {formatItemValue(item, s)}
         </span>
         {check && <CheckBadge status={check} title={`${t(`rules.status.${check}`)} · ${formatRequirement(item.requirement!, item, s)}`} />}

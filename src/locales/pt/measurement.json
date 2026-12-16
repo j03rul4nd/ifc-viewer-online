@@ -163,7 +163,10 @@
     "showAll": "Mostrar todas",
     "clearAll": "Limpar tudo",
     "confirmClear": "Eliminar {{count}}?",
-    "confirmClear_other": "Eliminar {{count}}?"
+    "confirmClear_other": "Eliminar {{count}}?",
+    "deleted_one": "{{count}} medição eliminada",
+    "deleted_other": "{{count}} medições eliminadas",
+    "undoChange": "Anular"
   },
   "export": {
     "name": "Nome",
@@ -177,7 +180,19 @@
     "check": "Verificação",
     "note": "Nota",
     "on": "Sobre",
-    "elevation": "Cota (m)"
+    "elevation": "Cota (m)",
+    "report": "Relatório PDF",
+    "reportHint": "Um PDF com a vista, os totais, a tabela e uma planta por piso com as medições",
+    "reportReady": "Relatório pronto",
+    "more": "Outros formatos",
+    "working": "A preparar…",
+    "failed": "Não foi possível criar o ficheiro. Tente novamente.",
+    "xlsx": "Excel",
+    "dxf": "Planta DXF",
+    "dxfHint": "As plantas com as medições numa camada própria, para CAD",
+    "drawing": "Abrir como desenho",
+    "drawingHint": "Abre as plantas com as medições ao lado do modelo",
+    "detail": "Detalhe"
   },
   "section": {
     "title": "Corte",
@@ -253,7 +268,8 @@
     "options": "Opções",
     "latest": "Última",
     "levels": "Pisos",
-    "position": "Posição do corte"
+    "position": "Posição do corte",
+    "adjust": "Arraste um ponto para o ajustar"
   },
   "rules": {
     "extrusion": "Altura → volume",
@@ -366,7 +382,9 @@
       "not-json": "O arquivo não é um JSON válido.",
       "not-measurements": "O arquivo não é um arquivo de medições.",
       "newer-version": "O arquivo foi salvo por uma versão mais nova: recarregue a página e tente de novo."
-    }
+    },
+    "unsaved": "Este navegador não nos deixa guardar. Transfira um ficheiro para não perder as medições.",
+    "openFile": "Abrir um ficheiro guardado"
   },
   "anchor": {
     "terrain": "Terreno",
@@ -398,5 +416,14 @@
       "car": "De carro no limite de velocidade, respeitando mão única; sem trânsito, semáforos nem estacionamento."
     },
     "guessed": "{{m}} sem piso ou porta modelados"
+  },
+  "report": {
+    "title": "Relatório de medições",
+    "count": "Medições",
+    "page": "Página {{n}} de {{total}}",
+    "scale": "Escala",
+    "detailView": "zona medida",
+    "noPlan": "Não foi possível cortar a planta aqui: só se mostram as medições.",
+    "planAt": "Planta a {{height}}"
   }
 }
