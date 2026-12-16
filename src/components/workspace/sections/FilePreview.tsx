@@ -73,8 +73,17 @@ function renderQueue(): RenderQueue {
     if (!job || !blob) return null
     const { renderInFrame } = await import('../../../lib/workspace/cde/render-frame')
     return renderInFrame(blob, job.f.name, plan)
-  })
+  }, undefined, whenVisible)
   return queue
+}
+
+/** Resolves once the tab is visible: a background tab renders black frames, so jobs wait. */
+function whenVisible(): Promise<void> {
+  if (typeof document === 'undefined' || document.visibilityState === 'visible') return Promise.resolve()
+  return new Promise((res) => {
+    const on = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', on); res() } }
+    document.addEventListener('visibilitychange', on)
+  })
 }
 const coverListeners = new Map<string, Set<(c: Cover) => void>>()
 function publishCover(id: string, c: Cover) { coverListeners.get(id)?.forEach((fn) => fn(c)) }
@@ -82,7 +91,7 @@ function publishCover(id: string, c: Cover) { coverListeners.get(id)?.forEach((f
 const idle = (fn: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 500))
 
 /** Queues a render of a model's cover (skipped for big files); the result is cached and published. */
-export function requestRender(store: CdeStore, f: CdeFile, facts: IfcFactsCover, force = false): void {
+export function requestRender(store: CdeStore, f: CdeFile, facts: IfcFactsCover, force = false, retried = false): void {
   if (!force && facts.renderFailed) return
   const plan = renderPlan(f, (navigator as Navigator & { deviceMemory?: number }).deviceMemory)
   if (plan === 'none' || jobs.has(f.id)) return
@@ -90,6 +99,8 @@ export function requestRender(store: CdeStore, f: CdeFile, facts: IfcFactsCover,
   idle(() => {
     void renderQueue().enqueue(f.id, plan).then(async (r) => {
       jobs.delete(f.id)
+      // One more try (after the tab is visible again) before giving up.
+      if (!r && !retried) { requestRender(store, f, facts, true, true); return }
       const c: Cover = r ? renderCover(facts, r.image, r.clip) : { ...facts, renderFailed: true }
       await store.putCover(f.id, COVER_VERSION, c)
       publishCover(f.id, c)

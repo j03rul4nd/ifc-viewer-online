@@ -46,8 +46,32 @@ export interface RenderQueue {
   subscribe(fn: (id: string) => void): () => void
 }
 
-/** A serial queue: one job at a time, a failure or timeout resolves null and the next one starts. */
-export function createRenderQueue(run: RenderRunner, timeoutMs = RENDER_TIMEOUT_MS): RenderQueue {
+/**
+ * True when an RGBA frame is blank (one flat colour, e.g. the black frame a
+ * background tab renders): too few distinct colours or almost no luminance
+ * variance across the sampled pixels.
+ */
+export function isBlankPixels(rgba: ArrayLike<number>, step = 4): boolean {
+  const n = Math.floor(rgba.length / 4)
+  if (n === 0) return true
+  const colours = new Set<number>()
+  let sum = 0, sum2 = 0, k = 0
+  for (let i = 0; i < n; i += step) {
+    const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2]
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    sum += y; sum2 += y * y; k++
+    colours.add(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3))
+  }
+  const mean = sum / k, variance = sum2 / k - mean * mean
+  return colours.size < 8 || variance < 4
+}
+
+/**
+ * A serial queue: one job at a time, a failure or timeout resolves null and the
+ * next one starts. `gate` is awaited before each job starts (the browser queue
+ * waits for a visible tab: a hidden one renders black frames).
+ */
+export function createRenderQueue(run: RenderRunner, timeoutMs = RENDER_TIMEOUT_MS, gate: () => Promise<void> = () => Promise.resolve()): RenderQueue {
   const jobs = new Map<string, Promise<RenderResult | null>>()
   const subs = new Set<(id: string) => void>()
   let tail: Promise<unknown> = Promise.resolve()
@@ -57,6 +81,7 @@ export function createRenderQueue(run: RenderRunner, timeoutMs = RENDER_TIMEOUT_
       const known = jobs.get(id)
       if (known) return known
       const job = tail.then(async () => {
+        await gate()
         let timer: ReturnType<typeof setTimeout> | undefined
         try {
           return await Promise.race([

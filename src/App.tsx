@@ -3467,7 +3467,8 @@ export default function App() {
         case 'ifcviewer:capture': {
           // Workspace covers (D-930): a still and an orbit clip, camera restored.
           const api = viewerApiRef.current
-          if (!api) { emitEmbedEvent('capture-result', { requestId }); break }
+          // No model loaded: fail rather than snapshot an empty scene.
+          if (!api || modelRegistry.size() === 0) { emitEmbedEvent('capture-result', { requestId }); break }
           void import('./lib/embed-capture').then(({ captureModel, parseCaptureRequest }) => captureModel(api, parseCaptureRequest(msg)))
             .then((r) => emitEmbedEvent('capture-result', { requestId, cover: r.cover, clip: r.clip }))
             .catch(() => emitEmbedEvent('capture-result', { requestId }))

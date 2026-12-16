@@ -3,7 +3,40 @@
 // orbit clip, and removes the frame (and with it the WASM memory) afterwards.
 // Nothing leaves the browser.
 
-import { CLIP, RENDER_TIMEOUT_MS, keepClip, type RenderPlan, type RenderResult } from './render-queue'
+import { CLIP, RENDER_TIMEOUT_MS, isBlankPixels, keepClip, type RenderPlan, type RenderResult } from './render-queue'
+
+/** Samples a drawable at 64 px and says whether it is blank. */
+function blankDrawable(src: CanvasImageSource, w: number, h: number): boolean {
+  const c = document.createElement('canvas')
+  c.width = 64; c.height = Math.max(1, Math.round(64 * h / Math.max(1, w)))
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return true
+  ctx.drawImage(src, 0, 0, c.width, c.height)
+  return isBlankPixels(ctx.getImageData(0, 0, c.width, c.height).data, 1)
+}
+
+/** True when a still (image blob) is a blank frame. */
+export async function isBlankImage(b: Blob): Promise<boolean> {
+  try {
+    const bmp = await createImageBitmap(b)
+    try { return blankDrawable(bmp, bmp.width, bmp.height) } finally { bmp.close() }
+  } catch { return true }
+}
+
+/** True when the first frame of a clip is blank (or the clip cannot be decoded). */
+export async function isBlankClip(b: Blob): Promise<boolean> {
+  const url = URL.createObjectURL(b)
+  const v = document.createElement('video')
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url
+  try {
+    await new Promise<void>((res, rej) => {
+      const t = setTimeout(() => rej(new Error('timeout')), 5000)
+      v.onloadeddata = () => { clearTimeout(t); res() }
+      v.onerror = () => { clearTimeout(t); rej(new Error('decode')) }
+    })
+    return blankDrawable(v, v.videoWidth, v.videoHeight)
+  } catch { return true } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url) }
+}
 
 export async function renderInFrame(blob: Blob, name: string, plan: Exclude<RenderPlan, 'none'>, timeoutMs = RENDER_TIMEOUT_MS): Promise<RenderResult | null> {
   if (typeof document === 'undefined') return null
@@ -31,7 +64,11 @@ export async function renderInFrame(blob: Blob, name: string, plan: Exclude<Rend
     } else if (d.type === 'model-loaded' && d.requestId === requestId) {
       frame.contentWindow?.postMessage({ type: 'ifcviewer:capture', requestId, cover: true, clip: plan === 'clip' ? CLIP : false }, location.origin)
     } else if (d.type === 'capture-result' && d.requestId === requestId) {
-      done(d.cover instanceof Blob ? { image: d.cover, clip: keepClip(d.clip instanceof Blob ? d.clip : undefined) } : null)
+      // A hidden tab renders black: a blank still is a failure, a blank clip is dropped.
+      if (!(d.cover instanceof Blob) || await isBlankImage(d.cover)) { done(null); return }
+      let clip = keepClip(d.clip instanceof Blob ? d.clip : undefined)
+      if (clip && await isBlankClip(clip)) clip = undefined
+      done({ image: d.cover, clip })
     }
   }
   addEventListener('message', onMsg)

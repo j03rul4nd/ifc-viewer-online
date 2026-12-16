@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { CLIP_MAX_BYTES, RENDER_MAX_BYTES, createRenderQueue, keepClip, renderPlan, type RenderResult } from './render-queue'
+import { CLIP_MAX_BYTES, RENDER_MAX_BYTES, createRenderQueue, isBlankPixels, keepClip, renderPlan, type RenderResult } from './render-queue'
 import { COVER_VERSION, renderCover, ifcFacts } from './preview'
 import { memoryCdeStore } from './store'
 
@@ -77,6 +77,40 @@ describe('createRenderQueue', () => {
     off()
     await q.enqueue('b', 'cover')
     expect(seen).toEqual(['a', 'a'])
+  })
+})
+
+describe('isBlankPixels', () => {
+  const frame = (fn: (i: number) => [number, number, number]) => {
+    const a = new Uint8ClampedArray(64 * 40 * 4)
+    for (let i = 0; i < 64 * 40; i++) { const [r, g, b] = fn(i); a.set([r, g, b, 255], i * 4) }
+    return a
+  }
+  it('flags all-black and flat frames', () => {
+    expect(isBlankPixels(frame(() => [0, 0, 0]))).toBe(true)
+    expect(isBlankPixels(frame(() => [240, 240, 240]))).toBe(true)
+    expect(isBlankPixels(frame((i) => (i % 2 ? [0, 0, 0] : [1, 1, 1])))).toBe(true)
+    expect(isBlankPixels(new Uint8ClampedArray(0))).toBe(true)
+  })
+  it('passes a frame with a model in it', () => {
+    expect(isBlankPixels(frame((i) => { const x = i % 64, y = Math.floor(i / 64); return x > 20 && x < 44 && y > 10 && y < 30 ? [90 + x, 95, 130 + y] : [235, 236, 238] }))).toBe(false)
+  })
+})
+
+describe('visibility gate', () => {
+  it('holds jobs until the gate opens, then runs them', async () => {
+    let open!: () => void
+    let gated = true
+    const gate = () => (gated ? new Promise<void>((r) => { open = () => { gated = false; r() } }) : Promise.resolve())
+    const run = vi.fn(async (): Promise<RenderResult> => ({ image: new Blob(['x']) }))
+    const q = createRenderQueue(run, 1000, gate)
+    const p = q.enqueue('a', 'clip')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(run).not.toHaveBeenCalled()
+    expect(q.pending('a')).toBe(true)
+    open()
+    expect(await p).not.toBeNull()
+    expect(run).toHaveBeenCalledTimes(1)
   })
 })
 
