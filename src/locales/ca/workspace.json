@@ -2173,5 +2173,8 @@
   "Subcontractor": "Subcontractista",
   "{{count}} features_one": "{{count}} entitat",
   "Failed · credits returned": "Fallit · crèdits retornats",
-  "Your container": "El teu contenidor"
+  "Your container": "El teu contenidor",
+  "Files that sort themselves into folders": "Fitxers que s’ordenen sols en carpetes",
+  "3D scenes, workflows and a tender register": "Escenes 3D, fluxos de treball i registre de licitació",
+  "Quality gate, roles and branded client pages": "Control de qualitat, rols i pàgines de client amb la teva marca"
 }
