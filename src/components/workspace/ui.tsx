@@ -7,7 +7,7 @@
 //   desktop ≥ 1024 → wider grids
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { wsLocale, wsT, useTx } from './i18n'
+import { wsLocale, wsT, useTx, useTxMaybe } from './i18n'
 
 
 export function scoreColor(score: number): string {
@@ -341,7 +341,7 @@ export function useSubTab<T extends string>(section: string, tabs: readonly { id
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: readonly { id: T; label: string; count?: number }[]; value: T; onChange: (t: T) => void; label: string }) {
-  const tx = useTx()
+  const tx = useTxMaybe()
   return (
     <>
     {/* Phone: a select, so no tab hides past the edge of a sideways-scrolling strip. */}

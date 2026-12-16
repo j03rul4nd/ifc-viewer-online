@@ -16,7 +16,7 @@ function Status({ status, refunded }: { status: JobStatus; refunded?: boolean })
   }
   const [label, color] = map[status]
   // The dot carries the state; the words only take colour when something went wrong.
-  return <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap" style={{ color: status === 'failed' ? color : 'var(--text)' }}><Dot color={color} />{tx(label)}</span>
+  return <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap" style={{ color: status === 'failed' ? color : 'var(--text)' }}><Dot color={color} />{status === 'failed' && refunded ? label : tx(label)}</span>
 }
 
 export default function Jobs({ data, actions }: SectionProps) {
