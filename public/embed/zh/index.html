@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="index,follow" />
+  <title>在网站中嵌入 IFC 查看器：免费 iframe 生成器</title>
+  <meta name="description" content="粘贴 IFC 文件链接，即可获得嵌入代码，在 WordPress、SharePoint、Power BI、Notion 或任何网页中展示可交互的 3D 模型。免费，无需上传。" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/embed/zh/" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/embed/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/embed/es/" />
@@ -16,214 +18,307 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/embed/ja/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/embed/th/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/embed/" />
-  <title>嵌入生成器 — 在任何地方展示 IFC 模型</title>
-  <meta name="description" content="生成可直接复制的 iframe，将交互式 IFC 查看器嵌入博客、CDE 面板、Power BI 报表或仪表盘。无需代码，无需上传。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IFC Viewer Online" />
+  <meta property="og:url" content="https://www.ifcvieweronline.eu/embed/zh/" />
+  <meta property="og:title" content="在网站中嵌入 IFC 查看器：免费 iframe 生成器" />
+  <meta property="og:description" content="粘贴 IFC 文件链接，即可获得嵌入代码，在 WordPress、SharePoint、Power BI、Notion 或任何网页中展示可交互的 3D 模型。免费，无需上传。" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="900" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="modulepreload" href="../embed-core.js" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.ifcvieweronline.eu/embed/zh/#app","name":"在任何网页中嵌入 IFC 模型","url":"https://www.ifcvieweronline.eu/embed/zh/","description":"粘贴 IFC 文件链接，即可获得嵌入代码，在 WordPress、SharePoint、Power BI、Notion 或任何网页中展示可交互的 3D 模型。免费，无需上传。","image":"https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg","inLanguage":"zh","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"IFC Viewer Online","url":"https://www.ifcvieweronline.eu/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IFC Viewer Online","item":"https://www.ifcvieweronline.eu/zh/"},{"@type":"ListItem","position":2,"name":"在任何网页中嵌入 IFC 模型","item":"https://www.ifcvieweronline.eu/embed/zh/"}]}]}</script>
   <style>
-    :root { --accent:#0A8481; --accent2:#55cac3; --bg:#100f0c; --surface:#15151b; --surface2:#1c1c24; --border:#26262f; --text:#e8e8ec; --dim:#a0a0ad; --faint:#6b6b78; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    a { color:var(--accent2); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
-    .nav { display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;margin-bottom:22px;align-items:center }
-    .nav b { color:var(--faint);font-weight:600;margin-right:4px }
-    h1 { font-size: 30px; letter-spacing:-0.02em; margin:0 0 8px; }
-    .lede { color:var(--dim); font-size:15px; max-width:680px; }
-    .badge { display:inline-block; font:600 11px/1 ui-monospace,monospace; color:var(--accent2); background:rgba(10,132,129,0.12); border:1px solid rgba(10,132,129,0.3); padding:5px 9px; border-radius:999px; margin-bottom:14px; }
-    .grid { display:grid; grid-template-columns: 340px 1fr; gap:20px; margin-top:22px; align-items:start; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; }
-    label.f { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--faint); margin:14px 0 6px; }
-    label.f:first-child { margin-top:0; }
-    input[type=url], input[type=number], select { width:100%; height:36px; padding:0 10px; border-radius:9px; background:var(--bg); border:1px solid var(--border); color:var(--text); font:13px ui-monospace,monospace; outline:none; }
-    input:focus, select:focus { border-color:var(--accent); }
-    .help { font-size:10.5px; color:var(--faint); margin-top:5px; }
-    .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-    .seg button { padding:8px 4px; border-radius:9px; border:1px solid var(--border); background:transparent; color:var(--dim); font:600 12px inherit; cursor:pointer; }
-    .seg button.on { border-color:var(--accent); background:rgba(10,132,129,0.12); color:var(--text); }
-    .togs { display:flex; flex-direction:column; gap:8px; }
-    .tog { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); cursor:pointer; }
-    .inline { display:flex; gap:10px; align-items:center; }
-    .inline > * { flex:1; }
-    .preview-shell { height:480px; border-radius:14px; overflow:hidden; border:1px solid rgba(10,132,129,0.35); background:#0d0d10; }
-    .tabs { display:flex; gap:6px; margin:14px 0 6px; align-items:center; }
-    .tab { padding:5px 10px; border-radius:8px; font:12px inherit; background:transparent; border:0; color:var(--faint); cursor:pointer; }
-    .tab.on { background:var(--surface2); color:var(--text); }
-    pre { margin:0; background:#08080b; border:1px solid var(--border); border-radius:10px; padding:12px; overflow:auto; font:12px/1.5 ui-monospace,monospace; color:#cdd0e0; white-space:pre-wrap; word-break:break-all; max-height:160px; }
-    button.copy { margin-left:auto; padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--dim); font:12px inherit; cursor:pointer; }
-    button.update { width:100%; margin-top:14px; height:38px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px inherit; cursor:pointer; }
-    .note { display:flex; gap:10px; margin-top:16px; padding:12px; border-radius:12px; background:rgba(10,132,129,0.08); border:1px solid rgba(10,132,129,0.2); font-size:12.5px; color:var(--dim); }
-    .note b { color:var(--text); }
-  </style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:36px 16px 64px}
+a{color:var(--lc-accent-text)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.25;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 4px}
+.lede{color:var(--lc-text-2);max-width:680px;margin:0 0 28px}
+.sec{margin-top:64px}
+.sec>p{color:var(--lc-text-2);max-width:680px;margin:0 0 20px}
+:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+[hidden]{display:none!important}
+.b{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;align-items:start}
+.b>*{min-width:0}
+.out{position:sticky;top:76px}
+fieldset{border:0;margin:24px 0 0;padding:0;min-width:0}
+legend,.lab{display:block;font-size:14px;font-weight:600;padding:0;margin:0 0 6px}
+input[type=text],input[type=number],select{width:100%;height:44px;padding:0 12px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:var(--lc-panel);color:var(--lc-text);font:inherit;font-size:15px}
+.small{font-size:13px;color:var(--lc-text-3);margin:6px 0 0}
+#status{font-size:14px;margin:8px 0 0;min-height:22px;color:var(--lc-text-2)}
+#status[data-kind=ok]{color:var(--lc-ok)}
+#status[data-kind=bad]{color:var(--lc-warn)}
+.samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.samples button{display:block;align-self:start;padding:0;border:0;background:none;color:var(--lc-text-2);font:inherit;font-size:13px;line-height:1.3;text-align:left;cursor:pointer}
+.samples img{display:block;width:100%;height:auto;border-radius:var(--r-media);margin-bottom:4px;outline:2px solid transparent;outline-offset:1px}
+.samples [aria-pressed=true]{color:var(--lc-text)}
+.samples [aria-pressed=true] img{outline-color:var(--lc-accent-text)}
+.lay{display:block;position:relative;padding:9px 12px 9px 38px;border:1px solid var(--lc-line);margin-top:-1px;cursor:pointer;font-size:15px;line-height:1.35}
+.lay:first-of-type{border-radius:var(--r-media) var(--r-media) 0 0}
+.lay:last-of-type{border-radius:0 0 var(--r-media) var(--r-media)}
+.lay input{position:absolute;left:12px;top:12px;margin:0;width:16px;height:16px;accent-color:var(--lc-accent)}
+.lay span{display:block;font-size:13px;color:var(--lc-text-3)}
+.lay:has(:checked){background:var(--lc-panel);border-color:var(--lc-accent-text);z-index:1}
+details{margin-top:24px;border-top:1px solid var(--lc-line);border-bottom:1px solid var(--lc-line)}
+summary{padding:12px 0;font-size:15px;font-weight:600;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--lc-accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:10px 0 18px}
+.two .wide{grid-column:1/-1}
+input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:var(--lc-panel)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:8px}
+.bar button,.bar a{min-height:36px;padding:0 10px;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);font:inherit;font-size:14px;cursor:pointer}
+.bar a{margin-left:auto;display:inline-flex;align-items:center}
+.bar [aria-pressed=true]{background:var(--lc-panel);color:var(--lc-text)}
+#stage{position:relative;height:min(520px,70vh);margin:0 auto;border-radius:var(--r-media);overflow:hidden;background:var(--lc-panel);transition:max-width .25s}
+#stage iframe,#poster,#poster img{position:absolute;inset:0;width:100%;height:100%;border:0}
+#poster img{object-fit:cover}
+#play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;padding:0 22px;border:0;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font:inherit;font-weight:600;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:6px 0 10px}
+.tabs button{flex:none;min-height:40px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--lc-text-2);font:inherit;font-size:14px;cursor:pointer}
+.tabs [aria-selected=true]{color:var(--lc-text);border-color:var(--lc-accent-text);font-weight:600}
+.codehead{margin:24px 0 0}
+pre{margin:0;padding:14px;border:1px solid var(--lc-line);border-radius:var(--r-media);background:var(--lc-panel);color:var(--lc-text);font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+#code{max-height:230px}
+.act{display:flex;gap:14px;align-items:flex-start;margin-top:12px}
+.act p{margin:0;font-size:14px;color:var(--lc-text-2)}
+#copy{flex:none;min-width:104px;min-height:44px;padding:0 18px;border:0;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font:inherit;font-weight:600;cursor:pointer}
+#copy:disabled{opacity:.5;cursor:default}
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;margin:0}
+.where>div{padding:16px 0;border-top:1px solid var(--lc-line)}
+.where p{margin:0 0 4px;font-size:15px;color:var(--lc-text-2)}
+.where a{font-size:14px}
+.sec ul{margin:0 0 16px;padding-left:20px}
+.snip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.faq h3{margin-top:20px}
+.faq p{margin:0;max-width:680px;color:var(--lc-text-2)}
+.rel{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0;padding:0!important;list-style:none}
+.rel a{display:inline-flex;min-height:40px;align-items:center}
+footer{border-top:1px solid var(--lc-line);padding:24px 16px 40px;font-size:14px}
+footer nav{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px}
+footer a{display:inline-flex;min-height:32px;align-items:center}
+@media (max-width:900px){.b{grid-template-columns:minmax(0,1fr)}.out{position:static}.snip,.where{grid-template-columns:minmax(0,1fr)}#stage{height:380px}}
+@media (max-width:640px){.bar [data-width]{display:none}}
+@media (max-width:420px){.samples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#stage{transition:none}}
+</style>
+  <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <style data-landing-chrome>
+:root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
+:root{--r-ctl:4px;--r-media:6px}
+.lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
+.lc-theme:hover{color:var(--lc-text)}
+.lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
+.lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
+.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-nav{display:flex;gap:18px;flex-wrap:wrap}
+.lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
+.lc-nav a:hover{color:var(--lc-text)}
+.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lc-btn:hover{filter:brightness(1.1)}
+.lc-top a:focus-visible,.lc-next a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:var(--r-ctl)}
+@media (max-width:820px){.lc-nav{display:none}.lc-top .lc-in{gap:12px}}
+.lc-next{border-top:1px solid var(--lc-line);background:var(--lc-canvas);padding:56px 16px}
+.lc-next .lc-in{max-width:1120px;margin:0 auto}
+.lc-next h2{color:var(--lc-text);font-size:24px;line-height:1.25;margin:0 0 6px}
+.lc-next .lc-lead{color:var(--lc-text-2);font-size:15px;line-height:1.5;margin:0 0 20px;max-width:640px}
+.lc-next .lc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.lc-next .lc-acts .lc-btn{min-height:44px}
+.lc-next .lc-link{color:var(--lc-text);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--lc-line);min-height:44px;display:inline-flex;align-items:center}
+.lc-next .lc-link:hover{text-decoration-color:currentColor}
+@media (max-width:560px){.lc-next .lc-acts{flex-direction:column;align-items:flex-start;gap:4px}}
+/* First screen: a page, not a template. Left-aligned like /pricing/, no glow or dot field,
+   and the pill above the h1 becomes a plain line of facts. */
+section.hero{text-align:left!important;background:none!important}
+section.hero::before,section.hero .hero-bg{display:none!important}
+section.hero .container>*{margin-left:0!important;margin-right:auto!important}
+section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
+section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
+section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
+section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
+footer a:hover{color:var(--lc-text)!important}
+
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <nav class="nav"><b>语言:</b><a href="../" hreflang="en" style="color:var(--faint);text-decoration:none">English</a><span style="color:var(--border)"> · </span><a href="../es/" hreflang="es" style="color:var(--faint);text-decoration:none">Español</a><span style="color:var(--border)"> · </span><a href="../de/" hreflang="de" style="color:var(--faint);text-decoration:none">Deutsch</a><span style="color:var(--border)"> · </span><a href="../fr/" hreflang="fr" style="color:var(--faint);text-decoration:none">Français</a><span style="color:var(--border)"> · </span><a href="../pt/" hreflang="pt" style="color:var(--faint);text-decoration:none">Português</a><span style="color:var(--border)"> · </span><a href="../it/" hreflang="it" style="color:var(--faint);text-decoration:none">Italiano</a><span style="color:var(--border)"> · </span><a href="../ca/" hreflang="ca" style="color:var(--faint);text-decoration:none">Català</a><span style="color:var(--border)"> · </span><a href="./" hreflang="zh" style="color:var(--text);font-weight:600;text-decoration:none">中文</a><span style="color:var(--border)"> · </span><a href="../ja/" hreflang="ja" style="color:var(--faint);text-decoration:none">日本語</a><span style="color:var(--border)"> · </span><a href="../th/" hreflang="th" style="color:var(--faint);text-decoration:none">ไทย</a></nav>
-    <span class="badge">IFC EMBED</span>
-    <h1>在任何地方嵌入 IFC 模型</h1>
-    <p class="lede">粘贴一个公开的 IFC URL，调整外观，复制 iframe（或链接）。可用于博客、CDE 面板、Notion、Power BI 和仪表盘——模型在访问者的浏览器中解析，不会上传任何内容。</p>
+  <header class="lc-top" data-landing-chrome>
+    <div class="lc-in">
+      <a href="/zh/" class="lc-logo">IFC Viewer Online</a>
+      <nav class="lc-nav" aria-label="主菜单">
+        <a href="/zh/">查看器</a>
+        <a href="/zh/for-contractors/">解决方案</a>
+        <a href="/zh/ifc-viewer-examples/">示例</a>
+        <a href="/zh/fix/">修复指南</a>
+        <a href="/zh/blog/">博客</a>
+        <a href="/zh/pricing/">价格</a>
+      </nav>
+      <button type="button" class="lc-theme" data-lc-theme aria-label="切换浅色或深色" title="切换浅色或深色"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+      <a href="/zh/" class="lc-btn">打开查看器</a>
+    </div>
+  </header>
+  <main>
+    <h1>在任何网页中嵌入 IFC 模型</h1>
+    <p class="lede">粘贴模型链接，按访问者的视角预览，然后复制代码。文件仍在原处：每位访问者的浏览器直接从那里打开。</p>
 
-    <div class="grid">
-      <div class="card">
-        <label class="f" style="margin-top:0">嵌入内容</label>
-        <div class="seg" id="source">
-          <button data-v="model" class="on">IFC 模型</button>
-          <button data-v="scene">数字孪生场景</button>
-        </div>
+    <div class="b" id="builder" data-app="../../">
+      <div id="options">
+        <label class="lab" for="source">模型链接</label>
+        <input type="text" inputmode="url" id="source" value="https://www.ifcvieweronline.eu/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc" spellcheck="false" autocomplete="off" aria-describedby="status source-hint" />
+        <p id="status" role="status"></p>
+        <p class="small" id="source-hint">.ifc 文件、.scene.json，或查看器“分享”菜单中的任何链接：导览、地图视图、数字孪生。</p>
 
-        <label class="f" id="modelLabel">公开 IFC URL</label>
-        <input type="url" id="model" value="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" spellcheck="false" />
-        <div class="help" id="modelHelp">必须可通过 HTTPS 访问并启用 CORS。</div>
-
-        <label class="f">布局</label>
-        <div class="seg" id="preset">
-          <button data-v="minimal" class="on">精简</button>
-          <button data-v="full">完整</button>
-          <button data-v="kiosk">展台</button>
-          <button data-v="client">客户</button>
-        </div>
-
-        <label class="f">选项</label>
-        <div class="togs">
-          <label class="tog"><input type="checkbox" id="validate" checked /> 运行校验</label>
-          <label class="tog"><input type="checkbox" id="panel" /> 打开校验面板</label>
-        </div>
-
-        <div class="inline" style="margin-top:14px">
-          <div>
-            <label class="f" style="margin-top:0">强调色</label>
-            <input type="color" id="accent" value="#0A8481" style="height:36px;padding:2px;width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px" />
+        <fieldset>
+          <legend>或试试这些</legend>
+          <div class="samples">
+            <button type="button" data-sample="models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc" aria-pressed="false"><img src="/demo-thumbs/hotel-vela.jpg" width="640" height="400" alt="" loading="lazy" />酒店，弧形塔楼</button>
+            <button type="button" data-sample="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" aria-pressed="false"><img src="/demo-thumbs/sample-house.jpg" width="640" height="400" alt="" loading="lazy" />小住宅</button>
+            <button type="button" data-sample="models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" aria-pressed="false"><img src="/demo-thumbs/torre-poblenou.jpg" width="640" height="400" alt="" loading="lazy" />办公塔楼</button>
+            <button type="button" data-sample="scenes/barcelona-placa-catalunya.scene.json" data-ui="client" aria-pressed="false"><img src="/demo-thumbs/scene-barcelona-placa-catalunya.jpg" width="640" height="400" alt="" loading="lazy" />城市场景</button>
           </div>
-          <div>
-            <label class="f" style="margin-top:0">高度（px）</label>
-            <input type="number" id="height" value="520" min="240" max="2000" step="20" />
+        </fieldset>
+
+        <fieldset>
+          <legend>布局</legend>
+          <label class="lay"><input type="radio" name="ui" value="article" checked />文章<span>适合滚动页面的简洁插图</span></label>
+          <label class="lay"><input type="radio" name="ui" value="minimal" />精简<span>模型和基本工具</span></label>
+          <label class="lay"><input type="radio" name="ui" value="client" />客户<span>演示用，不含技术工具</span></label>
+          <label class="lay"><input type="radio" name="ui" value="kiosk" />展台<span>只显示模型，适合大屏或展会</span></label>
+          <label class="lay"><input type="radio" name="ui" value="full" />完整<span>查看器的全部工具</span></label>
+        </fieldset>
+
+        <details>
+          <summary>更多选项</summary>
+          <label class="chk"><input type="checkbox" id="click" /> 访问者点击后才加载</label>
+          <label class="chk"><input type="checkbox" id="validate" checked /> 打开时检查模型</label>
+          <label class="chk"><input type="checkbox" id="panel" /> 打开时显示结果面板</label>
+          <label class="chk"><input type="checkbox" id="turntable" /> 缓慢旋转，直到有人触碰</label>
+          <label class="chk"><input type="checkbox" id="wheel" /> 滚轮滚动页面，按 Ctrl 缩放</label>
+          <div class="two">
+            <div><label class="lab" for="accent">强调色</label><input type="color" id="accent" value="#0a8481" /></div>
+            <div><label class="lab" for="bg">背景</label><select id="bg"><option value="">默认（深色）</option><option value="white">白色</option><option value="paper">纸张</option><option value="blueprint">蓝图</option><option value="sky">天空</option></select></div>
+            <div><label class="lab" for="view">初始视图</label><select id="view"><option value="">自动</option><option value="iso">角度</option><option value="top">顶部</option><option value="front">正面</option><option value="back">背面</option><option value="left">左侧</option><option value="right">右侧</option></select></div>
+            <div><label class="lab" for="lang">查看器语言</label><select id="lang"><option value="">自动</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ca">Català</option><option value="zh">中文</option><option value="ja">日本語</option><option value="th">ไทย</option></select></div>
+            <div class="wide"><label class="lab" for="start">打开时</label><select id="start"><option value="">无附加</option><option value="drawings=plan">模型旁的平面图</option><option value="map=1">在地图上</option><option value="map=xray">地下视图（透视）</option><option value="analysis=year:passive">日照分析（全年）</option><option value="flood=storm">降雨内涝（暴雨）</option></select></div>
+            <div><label class="lab" for="height">高度（px）</label><input type="number" id="height" value="520" min="240" max="2000" step="20" /></div>
+            <div class="wide"><label class="lab" for="title">供屏幕阅读器使用的说明</label><input type="text" id="title" maxlength="120" placeholder="IFC model viewer" /></div>
           </div>
-        </div>
-
-        <label class="f">背景</label>
-        <select id="bg">
-          <option value="">默认（深色）</option><option value="white">白色</option><option value="paper">纸张</option><option value="blueprint">蓝图</option><option value="sky">天空</option>
-        </select>
-
-        <label class="f">打开时</label>
-        <select id="start">
-          <option value="">无附加</option><option value="drawings=plan">模型旁的平面图</option><option value="map=1">在地图上</option><option value="map=xray">地下视图（透视）</option><option value="analysis=year:passive">日照分析（全年）</option><option value="flood=storm">降雨内涝（暴雨）</option>
-        </select>
-
-        <label class="f">查看器语言</label>
-        <select id="lang">
-          <option value="">自动</option>
-          <option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ca">Català</option><option value="zh">中文</option><option value="ja">日本語</option><option value="th">ไทย</option>
-        </select>
-
-        <button class="update" id="update">更新预览</button>
+        </details>
       </div>
 
-      <div>
-        <div class="preview-shell"><iframe id="preview" title="IFC preview" style="width:100%;height:100%;border:0" allow="fullscreen"></iframe></div>
-
-        <div class="tabs">
-          <button class="tab on" data-tab="iframe">iframe</button>
-          <button class="tab" data-tab="link">链接</button>
-          <button class="copy" id="copy">复制</button>
+      <div class="out">
+        <div class="bar">
+          <button type="button" data-width="none" aria-pressed="true">桌面</button>
+          <button type="button" data-width="600px" aria-pressed="false">平板</button>
+          <button type="button" data-width="375px" aria-pressed="false">手机</button>
+          <a id="open" href="/" target="_blank" rel="noopener" hidden>在新标签页打开</a>
         </div>
-        <pre id="out"></pre>
+        <div id="stage">
+          <div id="poster"><img src="/images/landings/ifc-viewer-hotel-model-800.webp" srcset="/images/landings/ifc-viewer-hotel-model-800.webp 800w, /images/landings/ifc-viewer-hotel-model-1600.webp 1600w" sizes="(max-width:900px) 100vw, 700px" width="1600" height="900" alt="" fetchpriority="high" /><button type="button" id="play">加载预览</button></div>
+          <iframe id="preview" title="打开 3D 模型" allow="fullscreen" hidden></iframe>
+        </div>
 
-        <div class="note"><span>💡</span><span><b>可以粘贴到哪里？</b> 任何支持 iframe 或网页 URL 的地方：博客/CMS 嵌入、CDE 文档面板、Notion、Confluence、Power BI 的“Web 内容”视觉对象、SharePoint 或任意仪表盘。</span></div>
+        <p class="lab codehead" id="codefor">复制代码，用于</p>
+        <div class="tabs" role="tablist" aria-labelledby="codefor">
+          <button type="button" role="tab" id="tab-html" data-platform="html" aria-controls="codepanel" aria-selected="true" tabindex="0">HTML</button>
+          <button type="button" role="tab" id="tab-wordpress" data-platform="wordpress" aria-controls="codepanel" aria-selected="false" tabindex="-1">WordPress</button>
+          <button type="button" role="tab" id="tab-react" data-platform="react" aria-controls="codepanel" aria-selected="false" tabindex="-1">React</button>
+          <button type="button" role="tab" id="tab-component" data-platform="component" aria-controls="codepanel" aria-selected="false" tabindex="-1">Web component</button>
+          <button type="button" role="tab" id="tab-notion" data-platform="notion" aria-controls="codepanel" aria-selected="false" tabindex="-1">Notion</button>
+          <button type="button" role="tab" id="tab-sharepoint" data-platform="sharepoint" aria-controls="codepanel" aria-selected="false" tabindex="-1">SharePoint</button>
+          <button type="button" role="tab" id="tab-powerbi" data-platform="powerbi" aria-controls="codepanel" aria-selected="false" tabindex="-1">Power BI</button>
+          <button type="button" role="tab" id="tab-link" data-platform="link" aria-controls="codepanel" aria-selected="false" tabindex="-1">仅链接</button>
+        </div>
+        <div id="codepanel" role="tabpanel" aria-labelledby="tab-html">
+          <pre id="code" tabindex="0"></pre>
+          <div class="act">
+            <button type="button" id="copy">复制</button>
+            <div><p data-steps="html">将代码粘贴到网页 HTML 中要显示模型的位置。</p><p data-steps="wordpress" hidden>安装免费插件 Bimo IFC Viewer 后粘贴此短代码。没有插件时，添加“自定义 HTML”区块并使用 HTML 代码。</p><p data-steps="react" hidden>保存为组件，放到需要的地方。在 Next.js 中同样适用。</p><p data-steps="component" hidden>一个标签，还能提供模型的事件和数据。请看 SDK 文档。</p><p data-steps="notion" hidden>输入 /embed，选择 Embed，然后粘贴此链接。</p><p data-steps="sharepoint" hidden>编辑页面，添加“嵌入”Web 部件并粘贴代码。如果被阻止，请网站集管理员在“网站设置 → HTML 字段安全性”中添加 www.ifcvieweronline.eu。</p><p data-steps="powerbi" hidden>在 Power BI 服务的仪表板中：编辑 → 添加磁贴 → Web 内容，然后粘贴代码。管理员可能已停用此磁贴。</p><p data-steps="link" hidden>通过邮件或聊天发送，或放在按钮后面。</p></div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <script>
-    const APP = new URL("../../", location.href).href.replace(/\/$/, '') + '/';
-    const I18N = {"copy":"复制","copied":"已复制！","noUrl":"请输入有效的公开 IFC URL 以生成嵌入代码。","noScene":"请输入场景 URL 或 #scene= 链接以生成嵌入代码。","model":"公开 IFC URL","modelHelp":"必须可通过 HTTPS 访问并启用 CORS。","scene":"场景 URL 或 #scene= 链接","sceneHelp":"场景文档：模型、实时数据图层、设备、地图和相机。将 .scene.json 托管在支持 CORS 的地方，或粘贴“分享 → 数字孪生场景”生成的链接。"};
-    const SAMPLES = { model: "https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc", scene: APP + "scenes/barcelona-placa-catalunya.scene.json" };
-    const $ = (id) => document.getElementById(id);
-    let preset = 'minimal', tab = 'iframe', source = 'model';
-    // What the user typed for each kind, so switching back and forth keeps it.
-    const typed = { model: SAMPLES.model, scene: SAMPLES.scene };
+    <section class="sec">
+      <h2>可以嵌入到哪里</h2>
+      <p>同一个模型适用于以下所有平台。选择一个，生成器会给出对应的代码。</p>
+      <div class="where">
+        <div><h3>HTML</h3><p>将代码粘贴到网页 HTML 中要显示模型的位置。</p><a href="#builder" data-use="html" aria-label="使用此代码: HTML">使用此代码</a></div>
+        <div><h3>WordPress</h3><p>安装免费插件 Bimo IFC Viewer 后粘贴此短代码。没有插件时，添加“自定义 HTML”区块并使用 HTML 代码。</p><a href="#builder" data-use="wordpress" aria-label="使用此代码: WordPress">使用此代码</a></div>
+        <div><h3>React</h3><p>保存为组件，放到需要的地方。在 Next.js 中同样适用。</p><a href="#builder" data-use="react" aria-label="使用此代码: React">使用此代码</a></div>
+        <div><h3>Web component</h3><p>一个标签，还能提供模型的事件和数据。请看 SDK 文档。</p><a href="#builder" data-use="component" aria-label="使用此代码: Web component">使用此代码</a></div>
+        <div><h3>Notion</h3><p>输入 /embed，选择 Embed，然后粘贴此链接。</p><a href="#builder" data-use="notion" aria-label="使用此代码: Notion">使用此代码</a></div>
+        <div><h3>SharePoint</h3><p>编辑页面，添加“嵌入”Web 部件并粘贴代码。如果被阻止，请网站集管理员在“网站设置 → HTML 字段安全性”中添加 www.ifcvieweronline.eu。</p><a href="#builder" data-use="sharepoint" aria-label="使用此代码: SharePoint">使用此代码</a></div>
+        <div><h3>Power BI</h3><p>在 Power BI 服务的仪表板中：编辑 → 添加磁贴 → Web 内容，然后粘贴代码。管理员可能已停用此磁贴。</p><a href="#builder" data-use="powerbi" aria-label="使用此代码: Power BI">使用此代码</a></div>
+        <div><h3>仅链接</h3><p>通过邮件或聊天发送，或放在按钮后面。</p><a href="#builder" data-use="link" aria-label="使用此代码: 仅链接">使用此代码</a></div>
+      </div>
+    </section>
 
-    function isValid(u) { try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:'; } catch { return false; } }
+    <section class="sec" id="hosting">
+      <h2>文件放在哪里</h2>
+      <p>访问者的浏览器直接从文件地址下载模型，因此服务器必须允许。粘贴链接时生成器会自动检查。</p>
+      <h3>以下可用</h3>
+      <ul><li>自己的网站，并设置下方的响应头</li><li>公开的 GitHub 仓库（我们会把页面链接转换为文件链接）</li><li>Dropbox 公开链接</li><li>Amazon S3、Cloudflare R2 或 Azure Blob，并配置 CORS 规则</li></ul>
+      <p>以下不可用：Google Drive、OneDrive、SharePoint 和 WeTransfer 不允许其他网站读取其文件。</p>
+      <h3>允许其他网站读取你的模型</h3>
+      <p>将以下内容添加到服务器。之后任何网站都能读取这些文件，因此只用于你愿意公开的模型。</p>
+      <div class="snip">
+        <div><h3>nginx</h3><pre>location ~* \.(ifc|ifczip|json)$ {
+  add_header Access-Control-Allow-Origin &quot;*&quot;;
+}</pre></div>
+        <div><h3>Apache</h3><pre>&lt;FilesMatch &quot;\.(ifc|ifczip|json)$&quot;&gt;
+  Header set Access-Control-Allow-Origin &quot;*&quot;
+&lt;/FilesMatch&gt;</pre></div>
+        <div><h3>S3, R2</h3><pre>[{ &quot;AllowedOrigins&quot;: [&quot;*&quot;], &quot;AllowedMethods&quot;: [&quot;GET&quot;, &quot;HEAD&quot;], &quot;AllowedHeaders&quot;: [&quot;*&quot;] }]</pre></div>
+      </div>
+    </section>
 
-    function buildUrl() {
-      const value = $('model').value.trim();
-      // A link from Share → Digital-twin scene carries the scene in its fragment.
-      const packed = source === 'scene' ? (/[#&]scene=([A-Za-z0-9_-]+)/.exec(value) || [])[1] : null;
-      if (!packed && !isValid(value)) return null;
-      const u = new URL(APP);
-      if (packed) u.hash = 'scene=' + packed;
-      else u.searchParams.set(source === 'scene' ? 'scene' : 'model', value);
-      u.searchParams.set('embed', '1');
-      if (preset !== 'minimal') u.searchParams.set('ui', preset);
-      if (!$('validate').checked) u.searchParams.set('validate', '0');
-      if ($('panel').checked) u.searchParams.set('panel', '1');
-      const accent = $('accent').value.replace(/^#/, '');
-      if (accent && accent.toLowerCase() !== '0a8481') u.searchParams.set('accent', accent);
-      if ($('bg').value) u.searchParams.set('bg', $('bg').value);
-      if ($('lang').value) u.searchParams.set('lang', $('lang').value);
-      const start = $('start').value.split('=');
-      if (start[0]) u.searchParams.set(start[0], start[1]);
-      return u.toString();
-    }
+    <section class="sec faq">
+      <h2>常见问题</h2>
+      <h3>免费吗？</h3><p>是的。生成器和嵌入的查看器都免费，无需账号。</p>
+      <h3>我的模型会上传到你们的服务器吗？</h3><p>不会。访问者的浏览器从你的地址下载并在本地打开。我们不会收到文件。</p>
+      <h3>可以同时嵌入多个模型吗？</h3><p>可以。用逗号分隔多个链接：建筑、结构和机电会在同一场景中打开。</p>
+      <h3>如何更新模型？</h3><p>在同一地址替换文件即可。页面上的代码不变。</p>
+      <h3>可以嵌入导览吗？</h3><p>可以。在查看器中录制导览，复制分享链接并粘贴到这里。</p>
+    </section>
 
-    function snippet(url) {
-      const h = Math.max(240, Math.min(2000, parseInt($('height').value, 10) || 520));
-      return '<iframe\n  src="' + url + '"\n  width="100%"\n  height="' + h + '"\n  style="border:0;border-radius:12px;max-width:100%"\n  loading="lazy"\n  allow="fullscreen"\n  title="IFC model viewer">\n</iframe>';
-    }
-
-    function render() {
-      const url = buildUrl();
-      const out = $('out');
-      if (!url) { out.textContent = source === 'scene' ? I18N.noScene : I18N.noUrl; return; }
-      out.textContent = tab === 'iframe' ? snippet(url) : url;
-    }
-
-    function reloadPreview() {
-      const url = buildUrl();
-      if (url) $('preview').src = url;
-    }
-
-    // wiring
-    function setPreset(v) {
-      preset = v;
-      [...$('preset').children].forEach((c) => c.classList.toggle('on', c.dataset.v === v));
-    }
-    $('source').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b || b.dataset.v === source) return;
-      typed[source] = $('model').value;
-      source = b.dataset.v;
-      [...$('source').children].forEach((c) => c.classList.toggle('on', c === b));
-      $('model').value = typed[source];
-      $('model').type = source === 'scene' ? 'text' : 'url';
-      $('modelLabel').textContent = source === 'scene' ? I18N.scene : I18N.model;
-      $('modelHelp').textContent = source === 'scene' ? I18N.sceneHelp : I18N.modelHelp;
-      // A twin is shown to clients; a model to whoever checks it.
-      setPreset(source === 'scene' ? 'client' : 'minimal');
-      render();
-      reloadPreview();
-    });
-    $('preset').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      preset = b.dataset.v;
-      [...$('preset').children].forEach((c) => c.classList.toggle('on', c === b));
-      render();
-    });
-    document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
-      tab = b.dataset.tab;
-      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
-      render();
-    }));
-    ['model', 'validate', 'panel', 'accent', 'bg', 'start', 'lang', 'height'].forEach((id) => {
-      $(id).addEventListener('input', render);
-      $(id).addEventListener('change', render);
-    });
-    $('update').addEventListener('click', reloadPreview);
-    $('copy').addEventListener('click', async () => {
-      const url = buildUrl(); if (!url) return;
-      try { await navigator.clipboard.writeText(tab === 'iframe' ? snippet(url) : url); const c = $('copy'); c.textContent = I18N.copied; setTimeout(() => { c.textContent = I18N.copy; }, 1500); } catch {}
-    });
-
-    render();
-    reloadPreview();
-  </script>
+    <section class="sec">
+      <h2>延伸阅读</h2>
+      <ul class="rel">
+        <li><a href="/zh/blog/embed-ifc-viewer-website/">指南：一步步嵌入 IFC 查看器</a></li>
+        <li><a href="/sdk/zh/">JavaScript SDK</a></li>
+        <li><a href="/zh/integrations/">全部集成</a></li>
+        <li><a href="https://wordpress.org/plugins/bimo-ifc-viewer/" rel="noopener">WordPress 插件</a></li>
+        <li><a href="/zh/ifc-viewer-examples/">示例模型</a></li>
+      </ul>
+    </section>
+  </main>
+  <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
+    <div class="lc-in">
+      <h2 id="lc-next-h">下一步</h2>
+      <p class="lc-lead">一分钟内在真实 IFC 上查看健康评分和未通过的规则。 免费，在浏览器中运行，不上传任何文件。</p>
+      <div class="lc-acts">
+        <a class="lc-btn" href="/zh/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">打开示例模型</a>
+        <a class="lc-link" href="/sign-up/" title="保存检查结果，并与团队或业主共享报告。">创建免费账户 →</a>
+        <a class="lc-link" href="/zh/pricing/" title="Pro、Team，以及面向接收交付方的模型验收。">比较方案 →</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <nav><a href="/embed/" hreflang="en" lang="en">English</a> <a href="/embed/es/" hreflang="es" lang="es">Español</a> <a href="/embed/de/" hreflang="de" lang="de">Deutsch</a> <a href="/embed/fr/" hreflang="fr" lang="fr">Français</a> <a href="/embed/pt/" hreflang="pt" lang="pt">Português</a> <a href="/embed/it/" hreflang="it" lang="it">Italiano</a> <a href="/embed/ca/" hreflang="ca" lang="ca">Català</a> <a href="/embed/zh/" hreflang="zh" lang="zh" aria-current="page">中文</a> <a href="/embed/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/embed/th/" hreflang="th" lang="th">ไทย</a></nav>
+  </footer>
+  <script type="application/json" id="builder-strings">{"hint":"文件需要一个公开的 https 链接，并允许其他网站读取。","checking":"正在检查链接…","ok":"访问者可以打开此文件","okScene":"场景可以嵌入了","okTour":"导览可以嵌入了","fixed":"已将 {host} 页面链接转换为文件直链，访问者可以打开","invalid":"无法识别此链接，应以 https:// 开头","blocked":"{host} 不允许其他网站读取其文件。请将模型放在自己的网站、GitHub 或存储桶中。","cors":"无法读取此文件。可能是链接有误，也可能是服务器不允许其他网站读取（CORS）。请看下方“文件放在哪里”。","http":"服务器返回错误 {status}。请确认链接是公开的。","page":"此链接打开的是网页，不是文件本身。请查找直接下载链接。","mixed":"链接以 http:// 开头，会被安全页面拦截。请使用 https://","needUrl":"粘贴模型链接即可获得代码。","openModel":"打开 3D 模型","copy":"复制","copied":"已复制"}</script>
+  <script type="module" src="../builder.js"></script>
+<script data-landing-chrome>document.querySelectorAll('[data-lc-theme]').forEach(function(b){b.addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})})</script>
 </body>
 </html>

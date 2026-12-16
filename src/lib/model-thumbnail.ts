@@ -29,7 +29,7 @@ export function scheduleModelThumbnail(api: Pick<ViewerAPI, 'captureModelThumbna
   if (!shouldThumbnail(bytes, (navigator as Navigator & { deviceMemory?: number }).deviceMemory)) return
   const run = () => {
     if (!modelRegistry.get(modelId)) return
-    const url = api.captureModelThumbnail?.(modelId, 96)
+    const url = api.captureModelThumbnail?.(modelId, 160)
     const blob = url ? dataUrlToBlob(url) : null
     if (blob && blob.size > 0) modelRegistry.setThumbnail(modelId, URL.createObjectURL(blob))
   }

@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="index,follow" />
+  <title>Incrustar un visor IFC al teu web: generador d’iframe gratis</title>
+  <meta name="description" content="Enganxa l’enllaç del teu fitxer IFC i obtén el codi per incrustar un model 3D interactiu a WordPress, SharePoint, Power BI, Notion o qualsevol web. Gratis." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/embed/ca/" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/embed/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/embed/es/" />
@@ -16,214 +18,307 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/embed/ja/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/embed/th/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/embed/" />
-  <title>Generador d’embed — presenta models IFC a qualsevol lloc</title>
-  <meta name="description" content="Crea un iframe a punt per copiar i incrustar un visor IFC interactiu en un blog, panell de CDE, informe de Power BI o dashboard. Sense codi, sense pujades." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="IFC Viewer Online" />
+  <meta property="og:url" content="https://www.ifcvieweronline.eu/embed/ca/" />
+  <meta property="og:title" content="Incrustar un visor IFC al teu web: generador d’iframe gratis" />
+  <meta property="og:description" content="Enganxa l’enllaç del teu fitxer IFC i obtén el codi per incrustar un model 3D interactiu a WordPress, SharePoint, Power BI, Notion o qualsevol web. Gratis." />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="900" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="modulepreload" href="../embed-core.js" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.ifcvieweronline.eu/embed/ca/#app","name":"Incrusta un model IFC a qualsevol web","url":"https://www.ifcvieweronline.eu/embed/ca/","description":"Enganxa l’enllaç del teu fitxer IFC i obtén el codi per incrustar un model 3D interactiu a WordPress, SharePoint, Power BI, Notion o qualsevol web. Gratis.","image":"https://www.ifcvieweronline.eu/images/landings/ifc-viewer-hotel-model.jpg","inLanguage":"ca","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"IFC Viewer Online","url":"https://www.ifcvieweronline.eu/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IFC Viewer Online","item":"https://www.ifcvieweronline.eu/ca/"},{"@type":"ListItem","position":2,"name":"Incrusta un model IFC a qualsevol web","item":"https://www.ifcvieweronline.eu/embed/ca/"}]}]}</script>
   <style>
-    :root { --accent:#0A8481; --accent2:#55cac3; --bg:#100f0c; --surface:#15151b; --surface2:#1c1c24; --border:#26262f; --text:#e8e8ec; --dim:#a0a0ad; --faint:#6b6b78; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    a { color:var(--accent2); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
-    .nav { display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;margin-bottom:22px;align-items:center }
-    .nav b { color:var(--faint);font-weight:600;margin-right:4px }
-    h1 { font-size: 30px; letter-spacing:-0.02em; margin:0 0 8px; }
-    .lede { color:var(--dim); font-size:15px; max-width:680px; }
-    .badge { display:inline-block; font:600 11px/1 ui-monospace,monospace; color:var(--accent2); background:rgba(10,132,129,0.12); border:1px solid rgba(10,132,129,0.3); padding:5px 9px; border-radius:999px; margin-bottom:14px; }
-    .grid { display:grid; grid-template-columns: 340px 1fr; gap:20px; margin-top:22px; align-items:start; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; }
-    label.f { display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--faint); margin:14px 0 6px; }
-    label.f:first-child { margin-top:0; }
-    input[type=url], input[type=number], select { width:100%; height:36px; padding:0 10px; border-radius:9px; background:var(--bg); border:1px solid var(--border); color:var(--text); font:13px ui-monospace,monospace; outline:none; }
-    input:focus, select:focus { border-color:var(--accent); }
-    .help { font-size:10.5px; color:var(--faint); margin-top:5px; }
-    .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-    .seg button { padding:8px 4px; border-radius:9px; border:1px solid var(--border); background:transparent; color:var(--dim); font:600 12px inherit; cursor:pointer; }
-    .seg button.on { border-color:var(--accent); background:rgba(10,132,129,0.12); color:var(--text); }
-    .togs { display:flex; flex-direction:column; gap:8px; }
-    .tog { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); cursor:pointer; }
-    .inline { display:flex; gap:10px; align-items:center; }
-    .inline > * { flex:1; }
-    .preview-shell { height:480px; border-radius:14px; overflow:hidden; border:1px solid rgba(10,132,129,0.35); background:#0d0d10; }
-    .tabs { display:flex; gap:6px; margin:14px 0 6px; align-items:center; }
-    .tab { padding:5px 10px; border-radius:8px; font:12px inherit; background:transparent; border:0; color:var(--faint); cursor:pointer; }
-    .tab.on { background:var(--surface2); color:var(--text); }
-    pre { margin:0; background:#08080b; border:1px solid var(--border); border-radius:10px; padding:12px; overflow:auto; font:12px/1.5 ui-monospace,monospace; color:#cdd0e0; white-space:pre-wrap; word-break:break-all; max-height:160px; }
-    button.copy { margin-left:auto; padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--dim); font:12px inherit; cursor:pointer; }
-    button.update { width:100%; margin-top:14px; height:38px; border-radius:9px; border:0; background:var(--accent); color:#fff; font:600 13px inherit; cursor:pointer; }
-    .note { display:flex; gap:10px; margin-top:16px; padding:12px; border-radius:12px; background:rgba(10,132,129,0.08); border:1px solid rgba(10,132,129,0.2); font-size:12.5px; color:var(--dim); }
-    .note b { color:var(--text); }
-  </style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:36px 16px 64px}
+a{color:var(--lc-accent-text)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.25;margin:0 0 8px}
+h3{font-size:16px;margin:0 0 4px}
+.lede{color:var(--lc-text-2);max-width:680px;margin:0 0 28px}
+.sec{margin-top:64px}
+.sec>p{color:var(--lc-text-2);max-width:680px;margin:0 0 20px}
+:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+[hidden]{display:none!important}
+.b{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;align-items:start}
+.b>*{min-width:0}
+.out{position:sticky;top:76px}
+fieldset{border:0;margin:24px 0 0;padding:0;min-width:0}
+legend,.lab{display:block;font-size:14px;font-weight:600;padding:0;margin:0 0 6px}
+input[type=text],input[type=number],select{width:100%;height:44px;padding:0 12px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:var(--lc-panel);color:var(--lc-text);font:inherit;font-size:15px}
+.small{font-size:13px;color:var(--lc-text-3);margin:6px 0 0}
+#status{font-size:14px;margin:8px 0 0;min-height:22px;color:var(--lc-text-2)}
+#status[data-kind=ok]{color:var(--lc-ok)}
+#status[data-kind=bad]{color:var(--lc-warn)}
+.samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.samples button{display:block;align-self:start;padding:0;border:0;background:none;color:var(--lc-text-2);font:inherit;font-size:13px;line-height:1.3;text-align:left;cursor:pointer}
+.samples img{display:block;width:100%;height:auto;border-radius:var(--r-media);margin-bottom:4px;outline:2px solid transparent;outline-offset:1px}
+.samples [aria-pressed=true]{color:var(--lc-text)}
+.samples [aria-pressed=true] img{outline-color:var(--lc-accent-text)}
+.lay{display:block;position:relative;padding:9px 12px 9px 38px;border:1px solid var(--lc-line);margin-top:-1px;cursor:pointer;font-size:15px;line-height:1.35}
+.lay:first-of-type{border-radius:var(--r-media) var(--r-media) 0 0}
+.lay:last-of-type{border-radius:0 0 var(--r-media) var(--r-media)}
+.lay input{position:absolute;left:12px;top:12px;margin:0;width:16px;height:16px;accent-color:var(--lc-accent)}
+.lay span{display:block;font-size:13px;color:var(--lc-text-3)}
+.lay:has(:checked){background:var(--lc-panel);border-color:var(--lc-accent-text);z-index:1}
+details{margin-top:24px;border-top:1px solid var(--lc-line);border-bottom:1px solid var(--lc-line)}
+summary{padding:12px 0;font-size:15px;font-weight:600;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--lc-accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:10px 0 18px}
+.two .wide{grid-column:1/-1}
+input[type=color]{width:100%;height:44px;padding:4px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:var(--lc-panel)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:8px}
+.bar button,.bar a{min-height:36px;padding:0 10px;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);font:inherit;font-size:14px;cursor:pointer}
+.bar a{margin-left:auto;display:inline-flex;align-items:center}
+.bar [aria-pressed=true]{background:var(--lc-panel);color:var(--lc-text)}
+#stage{position:relative;height:min(520px,70vh);margin:0 auto;border-radius:var(--r-media);overflow:hidden;background:var(--lc-panel);transition:max-width .25s}
+#stage iframe,#poster,#poster img{position:absolute;inset:0;width:100%;height:100%;border:0}
+#poster img{object-fit:cover}
+#play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;padding:0 22px;border:0;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font:inherit;font-weight:600;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:6px 0 10px}
+.tabs button{flex:none;min-height:40px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--lc-text-2);font:inherit;font-size:14px;cursor:pointer}
+.tabs [aria-selected=true]{color:var(--lc-text);border-color:var(--lc-accent-text);font-weight:600}
+.codehead{margin:24px 0 0}
+pre{margin:0;padding:14px;border:1px solid var(--lc-line);border-radius:var(--r-media);background:var(--lc-panel);color:var(--lc-text);font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+#code{max-height:230px}
+.act{display:flex;gap:14px;align-items:flex-start;margin-top:12px}
+.act p{margin:0;font-size:14px;color:var(--lc-text-2)}
+#copy{flex:none;min-width:104px;min-height:44px;padding:0 18px;border:0;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font:inherit;font-weight:600;cursor:pointer}
+#copy:disabled{opacity:.5;cursor:default}
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;margin:0}
+.where>div{padding:16px 0;border-top:1px solid var(--lc-line)}
+.where p{margin:0 0 4px;font-size:15px;color:var(--lc-text-2)}
+.where a{font-size:14px}
+.sec ul{margin:0 0 16px;padding-left:20px}
+.snip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.faq h3{margin-top:20px}
+.faq p{margin:0;max-width:680px;color:var(--lc-text-2)}
+.rel{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0;padding:0!important;list-style:none}
+.rel a{display:inline-flex;min-height:40px;align-items:center}
+footer{border-top:1px solid var(--lc-line);padding:24px 16px 40px;font-size:14px}
+footer nav{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px}
+footer a{display:inline-flex;min-height:32px;align-items:center}
+@media (max-width:900px){.b{grid-template-columns:minmax(0,1fr)}.out{position:static}.snip,.where{grid-template-columns:minmax(0,1fr)}#stage{height:380px}}
+@media (max-width:640px){.bar [data-width]{display:none}}
+@media (max-width:420px){.samples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#stage{transition:none}}
+</style>
+  <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <style data-landing-chrome>
+:root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
+:root{--r-ctl:4px;--r-media:6px}
+.lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
+.lc-theme:hover{color:var(--lc-text)}
+.lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
+.lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
+.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-nav{display:flex;gap:18px;flex-wrap:wrap}
+.lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
+.lc-nav a:hover{color:var(--lc-text)}
+.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lc-btn:hover{filter:brightness(1.1)}
+.lc-top a:focus-visible,.lc-next a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:var(--r-ctl)}
+@media (max-width:820px){.lc-nav{display:none}.lc-top .lc-in{gap:12px}}
+.lc-next{border-top:1px solid var(--lc-line);background:var(--lc-canvas);padding:56px 16px}
+.lc-next .lc-in{max-width:1120px;margin:0 auto}
+.lc-next h2{color:var(--lc-text);font-size:24px;line-height:1.25;margin:0 0 6px}
+.lc-next .lc-lead{color:var(--lc-text-2);font-size:15px;line-height:1.5;margin:0 0 20px;max-width:640px}
+.lc-next .lc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.lc-next .lc-acts .lc-btn{min-height:44px}
+.lc-next .lc-link{color:var(--lc-text);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--lc-line);min-height:44px;display:inline-flex;align-items:center}
+.lc-next .lc-link:hover{text-decoration-color:currentColor}
+@media (max-width:560px){.lc-next .lc-acts{flex-direction:column;align-items:flex-start;gap:4px}}
+/* First screen: a page, not a template. Left-aligned like /pricing/, no glow or dot field,
+   and the pill above the h1 becomes a plain line of facts. */
+section.hero{text-align:left!important;background:none!important}
+section.hero::before,section.hero .hero-bg{display:none!important}
+section.hero .container>*{margin-left:0!important;margin-right:auto!important}
+section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
+section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
+section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
+section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
+footer a:hover{color:var(--lc-text)!important}
+
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <nav class="nav"><b>Idioma:</b><a href="../" hreflang="en" style="color:var(--faint);text-decoration:none">English</a><span style="color:var(--border)"> · </span><a href="../es/" hreflang="es" style="color:var(--faint);text-decoration:none">Español</a><span style="color:var(--border)"> · </span><a href="../de/" hreflang="de" style="color:var(--faint);text-decoration:none">Deutsch</a><span style="color:var(--border)"> · </span><a href="../fr/" hreflang="fr" style="color:var(--faint);text-decoration:none">Français</a><span style="color:var(--border)"> · </span><a href="../pt/" hreflang="pt" style="color:var(--faint);text-decoration:none">Português</a><span style="color:var(--border)"> · </span><a href="../it/" hreflang="it" style="color:var(--faint);text-decoration:none">Italiano</a><span style="color:var(--border)"> · </span><a href="./" hreflang="ca" style="color:var(--text);font-weight:600;text-decoration:none">Català</a><span style="color:var(--border)"> · </span><a href="../zh/" hreflang="zh" style="color:var(--faint);text-decoration:none">中文</a><span style="color:var(--border)"> · </span><a href="../ja/" hreflang="ja" style="color:var(--faint);text-decoration:none">日本語</a><span style="color:var(--border)"> · </span><a href="../th/" hreflang="th" style="color:var(--faint);text-decoration:none">ไทย</a></nav>
-    <span class="badge">IFC EMBED</span>
-    <h1>Incrusta un model IFC a qualsevol lloc</h1>
-    <p class="lede">Enganxa un URL públic d’IFC, ajusta l’aspecte i copia l’iframe (o l’enllaç). Funciona en blogs, panells de CDE, Notion, Power BI i dashboards — el model es processa al navegador del visitant, no es puja res.</p>
+  <header class="lc-top" data-landing-chrome>
+    <div class="lc-in">
+      <a href="/ca/" class="lc-logo">IFC Viewer Online</a>
+      <nav class="lc-nav" aria-label="Menú principal">
+        <a href="/ca/">Visor</a>
+        <a href="/ca/per-a-constructores/">Solucions</a>
+        <a href="/ca/exemples-visor-ifc/">Exemples</a>
+        <a href="/ca/fix/">Guies de correcció</a>
+        <a href="/ca/blog/">Blog</a>
+        <a href="/ca/preus/">Preus</a>
+      </nav>
+      <button type="button" class="lc-theme" data-lc-theme aria-label="Canviar a clar o fosc" title="Canviar a clar o fosc"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+      <a href="/ca/" class="lc-btn">Obrir el visor</a>
+    </div>
+  </header>
+  <main>
+    <h1>Incrusta un model IFC a qualsevol web</h1>
+    <p class="lede">Enganxa l’enllaç del model, mira’l com el veuran les teves visites i copia el codi. El fitxer es queda on és: el navegador de cada visita l’obre des d’allà.</p>
 
-    <div class="grid">
-      <div class="card">
-        <label class="f" style="margin-top:0">Què vols incrustar</label>
-        <div class="seg" id="source">
-          <button data-v="model" class="on">Model IFC</button>
-          <button data-v="scene">Escena de bessó digital</button>
-        </div>
+    <div class="b" id="builder" data-app="../../">
+      <div id="options">
+        <label class="lab" for="source">Enllaç al teu model</label>
+        <input type="text" inputmode="url" id="source" value="https://www.ifcvieweronline.eu/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc" spellcheck="false" autocomplete="off" aria-describedby="status source-hint" />
+        <p id="status" role="status"></p>
+        <p class="small" id="source-hint">Un fitxer .ifc, un .scene.json o qualsevol enllaç del menú Comparteix del visor: un tour, una vista al mapa, un bessó digital.</p>
 
-        <label class="f" id="modelLabel">URL públic d’IFC</label>
-        <input type="url" id="model" value="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" spellcheck="false" />
-        <div class="help" id="modelHelp">Ha de ser accessible per HTTPS amb CORS activat.</div>
-
-        <label class="f">Disseny</label>
-        <div class="seg" id="preset">
-          <button data-v="minimal" class="on">Mínim</button>
-          <button data-v="full">Complet</button>
-          <button data-v="kiosk">Quiosc</button>
-          <button data-v="client">Client</button>
-        </div>
-
-        <label class="f">Opcions</label>
-        <div class="togs">
-          <label class="tog"><input type="checkbox" id="validate" checked /> Executa la validació</label>
-          <label class="tog"><input type="checkbox" id="panel" /> Obre el panell de validació</label>
-        </div>
-
-        <div class="inline" style="margin-top:14px">
-          <div>
-            <label class="f" style="margin-top:0">Color d’accent</label>
-            <input type="color" id="accent" value="#0A8481" style="height:36px;padding:2px;width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px" />
+        <fieldset>
+          <legend>O prova’n un d’aquests</legend>
+          <div class="samples">
+            <button type="button" data-sample="models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc" aria-pressed="false"><img src="/demo-thumbs/hotel-vela.jpg" width="640" height="400" alt="" loading="lazy" />Hotel, torre corba</button>
+            <button type="button" data-sample="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" aria-pressed="false"><img src="/demo-thumbs/sample-house.jpg" width="640" height="400" alt="" loading="lazy" />Casa petita</button>
+            <button type="button" data-sample="models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" aria-pressed="false"><img src="/demo-thumbs/torre-poblenou.jpg" width="640" height="400" alt="" loading="lazy" />Torre d’oficines</button>
+            <button type="button" data-sample="scenes/barcelona-placa-catalunya.scene.json" data-ui="client" aria-pressed="false"><img src="/demo-thumbs/scene-barcelona-placa-catalunya.jpg" width="640" height="400" alt="" loading="lazy" />Escena urbana</button>
           </div>
-          <div>
-            <label class="f" style="margin-top:0">Alçada (px)</label>
-            <input type="number" id="height" value="520" min="240" max="2000" step="20" />
+        </fieldset>
+
+        <fieldset>
+          <legend>Disseny</legend>
+          <label class="lay"><input type="radio" name="ui" value="article" checked />Article<span>Una figura neta per a una pàgina amb scroll</span></label>
+          <label class="lay"><input type="radio" name="ui" value="minimal" />Mínim<span>El model i les eines bàsiques</span></label>
+          <label class="lay"><input type="radio" name="ui" value="client" />Client<span>Una presentació, sense eines tècniques</span></label>
+          <label class="lay"><input type="radio" name="ui" value="kiosk" />Quiosc<span>Només el model, per a una pantalla o una fira</span></label>
+          <label class="lay"><input type="radio" name="ui" value="full" />Complet<span>Totes les eines del visor</span></label>
+        </fieldset>
+
+        <details>
+          <summary>Més opcions</summary>
+          <label class="chk"><input type="checkbox" id="click" /> Carregar només quan la visita hi faci clic</label>
+          <label class="chk"><input type="checkbox" id="validate" checked /> Revisar el model en obrir-lo</label>
+          <label class="chk"><input type="checkbox" id="panel" /> Obrir amb el tauler de resultats</label>
+          <label class="chk"><input type="checkbox" id="turntable" /> Girar a poc a poc fins que el toquin</label>
+          <label class="chk"><input type="checkbox" id="wheel" /> La roda mou la pàgina; zoom amb Ctrl</label>
+          <div class="two">
+            <div><label class="lab" for="accent">Color d’accent</label><input type="color" id="accent" value="#0a8481" /></div>
+            <div><label class="lab" for="bg">Fons</label><select id="bg"><option value="">Per defecte (fosc)</option><option value="white">Blanc</option><option value="paper">Paper</option><option value="blueprint">Plànol</option><option value="sky">Cel</option></select></div>
+            <div><label class="lab" for="view">Primera vista</label><select id="view"><option value="">Automàtica</option><option value="iso">Cantonada</option><option value="top">Planta</option><option value="front">Davant</option><option value="back">Darrere</option><option value="left">Esquerra</option><option value="right">Dreta</option></select></div>
+            <div><label class="lab" for="lang">Idioma del visor</label><select id="lang"><option value="">Automàtic</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ca">Català</option><option value="zh">中文</option><option value="ja">日本語</option><option value="th">ไทย</option></select></div>
+            <div class="wide"><label class="lab" for="start">Obre amb</label><select id="start"><option value="">Res més</option><option value="drawings=plan">Planta al costat del model</option><option value="map=1">Al mapa</option><option value="map=xray">Vista subterrània (raigs X)</option><option value="analysis=year:passive">Anàlisi solar (any)</option><option value="flood=storm">Inundació per pluja (tempesta)</option></select></div>
+            <div><label class="lab" for="height">Alçada (px)</label><input type="number" id="height" value="520" min="240" max="2000" step="20" /></div>
+            <div class="wide"><label class="lab" for="title">Descripció per a lectors de pantalla</label><input type="text" id="title" maxlength="120" placeholder="IFC model viewer" /></div>
           </div>
-        </div>
-
-        <label class="f">Fons</label>
-        <select id="bg">
-          <option value="">Per defecte (fosc)</option><option value="white">Blanc</option><option value="paper">Paper</option><option value="blueprint">Plànol</option><option value="sky">Cel</option>
-        </select>
-
-        <label class="f">Obre amb</label>
-        <select id="start">
-          <option value="">Res més</option><option value="drawings=plan">Planta al costat del model</option><option value="map=1">Al mapa</option><option value="map=xray">Vista subterrània (raigs X)</option><option value="analysis=year:passive">Anàlisi solar (any)</option><option value="flood=storm">Inundació per pluja (tempesta)</option>
-        </select>
-
-        <label class="f">Idioma del visor</label>
-        <select id="lang">
-          <option value="">Automàtic</option>
-          <option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="ca">Català</option><option value="zh">中文</option><option value="ja">日本語</option><option value="th">ไทย</option>
-        </select>
-
-        <button class="update" id="update">Actualitza la vista prèvia</button>
+        </details>
       </div>
 
-      <div>
-        <div class="preview-shell"><iframe id="preview" title="IFC preview" style="width:100%;height:100%;border:0" allow="fullscreen"></iframe></div>
-
-        <div class="tabs">
-          <button class="tab on" data-tab="iframe">iframe</button>
-          <button class="tab" data-tab="link">Enllaç</button>
-          <button class="copy" id="copy">Copia</button>
+      <div class="out">
+        <div class="bar">
+          <button type="button" data-width="none" aria-pressed="true">Escriptori</button>
+          <button type="button" data-width="600px" aria-pressed="false">Tauleta</button>
+          <button type="button" data-width="375px" aria-pressed="false">Mòbil</button>
+          <a id="open" href="/" target="_blank" rel="noopener" hidden>Obrir en una altra pestanya</a>
         </div>
-        <pre id="out"></pre>
+        <div id="stage">
+          <div id="poster"><img src="/images/landings/ifc-viewer-hotel-model-800.webp" srcset="/images/landings/ifc-viewer-hotel-model-800.webp 800w, /images/landings/ifc-viewer-hotel-model-1600.webp 1600w" sizes="(max-width:900px) 100vw, 700px" width="1600" height="900" alt="" fetchpriority="high" /><button type="button" id="play">Carregar la vista prèvia</button></div>
+          <iframe id="preview" title="Obrir el model 3D" allow="fullscreen" hidden></iframe>
+        </div>
 
-        <div class="note"><span>💡</span><span><b>On puc enganxar-ho?</b> A qualsevol lloc que accepti un iframe o un URL web: embeds de blog/CMS, un panell de document de CDE, Notion, Confluence, un objecte visual “Web content” de Power BI, SharePoint o qualsevol dashboard.</span></div>
+        <p class="lab codehead" id="codefor">Copiar el codi per a</p>
+        <div class="tabs" role="tablist" aria-labelledby="codefor">
+          <button type="button" role="tab" id="tab-html" data-platform="html" aria-controls="codepanel" aria-selected="true" tabindex="0">HTML</button>
+          <button type="button" role="tab" id="tab-wordpress" data-platform="wordpress" aria-controls="codepanel" aria-selected="false" tabindex="-1">WordPress</button>
+          <button type="button" role="tab" id="tab-react" data-platform="react" aria-controls="codepanel" aria-selected="false" tabindex="-1">React</button>
+          <button type="button" role="tab" id="tab-component" data-platform="component" aria-controls="codepanel" aria-selected="false" tabindex="-1">Web component</button>
+          <button type="button" role="tab" id="tab-notion" data-platform="notion" aria-controls="codepanel" aria-selected="false" tabindex="-1">Notion</button>
+          <button type="button" role="tab" id="tab-sharepoint" data-platform="sharepoint" aria-controls="codepanel" aria-selected="false" tabindex="-1">SharePoint</button>
+          <button type="button" role="tab" id="tab-powerbi" data-platform="powerbi" aria-controls="codepanel" aria-selected="false" tabindex="-1">Power BI</button>
+          <button type="button" role="tab" id="tab-link" data-platform="link" aria-controls="codepanel" aria-selected="false" tabindex="-1">Només l’enllaç</button>
+        </div>
+        <div id="codepanel" role="tabpanel" aria-labelledby="tab-html">
+          <pre id="code" tabindex="0"></pre>
+          <div class="act">
+            <button type="button" id="copy">Copiar</button>
+            <div><p data-steps="html">Enganxa el codi a l’HTML de la teva pàgina, on vulguis que aparegui el model.</p><p data-steps="wordpress" hidden>Amb el plugin gratuït Bimo IFC Viewer, enganxa aquest shortcode. Sense el plugin, afegeix un bloc HTML personalitzat i fes servir el codi HTML.</p><p data-steps="react" hidden>Desa’l com a component i col·loca’l on el necessitis. A Next.js funciona igual.</p><p data-steps="component" hidden>Una etiqueta que a més et dona esdeveniments i dades del model. Mira la documentació de l’SDK.</p><p data-steps="notion" hidden>Escriu /embed, tria Embed i enganxa aquest enllaç.</p><p data-steps="sharepoint" hidden>Edita la pàgina, afegeix l’element web Insereix i enganxa el codi. Si surt bloquejat, un administrador de la col·lecció de llocs afegeix www.ifcvieweronline.eu a Configuració del lloc → Seguretat de camps HTML.</p><p data-steps="powerbi" hidden>En un tauler del servei Power BI: Edita → Afegeix una icona → Contingut web, i enganxa el codi. Pot ser que l’administrador hagi desactivat aquesta icona.</p><p data-steps="link" hidden>Envia’l per correu o xat, o posa’l darrere d’un botó.</p></div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <script>
-    const APP = new URL("../../", location.href).href.replace(/\/$/, '') + '/';
-    const I18N = {"copy":"Copia","copied":"Copiat!","noUrl":"Introdueix un URL públic d’IFC vàlid per generar l’embed.","noScene":"Introdueix l’URL d’una escena o un enllaç #scene= per generar l’embed.","model":"URL públic d’IFC","modelHelp":"Ha de ser accessible per HTTPS amb CORS activat.","scene":"URL de l’escena o enllaç #scene=","sceneHelp":"Un document d’escena: models, capes de dades en directe, dispositius, mapa i càmera. Allotja el .scene.json amb CORS o enganxa l’enllaç de Comparteix → Escena de bessó digital."};
-    const SAMPLES = { model: "https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc", scene: APP + "scenes/barcelona-placa-catalunya.scene.json" };
-    const $ = (id) => document.getElementById(id);
-    let preset = 'minimal', tab = 'iframe', source = 'model';
-    // What the user typed for each kind, so switching back and forth keeps it.
-    const typed = { model: SAMPLES.model, scene: SAMPLES.scene };
+    <section class="sec">
+      <h2>On el pots incrustar</h2>
+      <p>El mateix model funciona a tots aquests llocs. Tria’n un i el generador et dona el seu codi.</p>
+      <div class="where">
+        <div><h3>HTML</h3><p>Enganxa el codi a l’HTML de la teva pàgina, on vulguis que aparegui el model.</p><a href="#builder" data-use="html" aria-label="Fer servir aquest codi: HTML">Fer servir aquest codi</a></div>
+        <div><h3>WordPress</h3><p>Amb el plugin gratuït Bimo IFC Viewer, enganxa aquest shortcode. Sense el plugin, afegeix un bloc HTML personalitzat i fes servir el codi HTML.</p><a href="#builder" data-use="wordpress" aria-label="Fer servir aquest codi: WordPress">Fer servir aquest codi</a></div>
+        <div><h3>React</h3><p>Desa’l com a component i col·loca’l on el necessitis. A Next.js funciona igual.</p><a href="#builder" data-use="react" aria-label="Fer servir aquest codi: React">Fer servir aquest codi</a></div>
+        <div><h3>Web component</h3><p>Una etiqueta que a més et dona esdeveniments i dades del model. Mira la documentació de l’SDK.</p><a href="#builder" data-use="component" aria-label="Fer servir aquest codi: Web component">Fer servir aquest codi</a></div>
+        <div><h3>Notion</h3><p>Escriu /embed, tria Embed i enganxa aquest enllaç.</p><a href="#builder" data-use="notion" aria-label="Fer servir aquest codi: Notion">Fer servir aquest codi</a></div>
+        <div><h3>SharePoint</h3><p>Edita la pàgina, afegeix l’element web Insereix i enganxa el codi. Si surt bloquejat, un administrador de la col·lecció de llocs afegeix www.ifcvieweronline.eu a Configuració del lloc → Seguretat de camps HTML.</p><a href="#builder" data-use="sharepoint" aria-label="Fer servir aquest codi: SharePoint">Fer servir aquest codi</a></div>
+        <div><h3>Power BI</h3><p>En un tauler del servei Power BI: Edita → Afegeix una icona → Contingut web, i enganxa el codi. Pot ser que l’administrador hagi desactivat aquesta icona.</p><a href="#builder" data-use="powerbi" aria-label="Fer servir aquest codi: Power BI">Fer servir aquest codi</a></div>
+        <div><h3>Només l’enllaç</h3><p>Envia’l per correu o xat, o posa’l darrere d’un botó.</p><a href="#builder" data-use="link" aria-label="Fer servir aquest codi: Només l’enllaç">Fer servir aquest codi</a></div>
+      </div>
+    </section>
 
-    function isValid(u) { try { const x = new URL(u); return x.protocol === 'http:' || x.protocol === 'https:'; } catch { return false; } }
+    <section class="sec" id="hosting">
+      <h2>On allotjar el fitxer</h2>
+      <p>El navegador de la visita baixa el model directament de la seva adreça, així que el servidor ho ha de permetre. El generador ho comprova així que enganxes l’enllaç.</p>
+      <h3>Aquests funcionen</h3>
+      <ul><li>El teu propi web, amb la capçalera de sota</li><li>Un repositori públic de GitHub (convertim l’enllaç de la pàgina en el del fitxer)</li><li>Dropbox, amb un enllaç públic</li><li>Amazon S3, Cloudflare R2 o Azure Blob, amb una regla CORS</li></ul>
+      <p>Aquests no: Google Drive, OneDrive, SharePoint i WeTransfer impedeixen que altres webs llegeixin els seus fitxers.</p>
+      <h3>Permet que altres webs llegeixin els teus models</h3>
+      <p>Afegeix això al teu servidor. Qualsevol web podrà llegir els fitxers, així que fes-ho només amb models que vulguis fer públics.</p>
+      <div class="snip">
+        <div><h3>nginx</h3><pre>location ~* \.(ifc|ifczip|json)$ {
+  add_header Access-Control-Allow-Origin &quot;*&quot;;
+}</pre></div>
+        <div><h3>Apache</h3><pre>&lt;FilesMatch &quot;\.(ifc|ifczip|json)$&quot;&gt;
+  Header set Access-Control-Allow-Origin &quot;*&quot;
+&lt;/FilesMatch&gt;</pre></div>
+        <div><h3>S3, R2</h3><pre>[{ &quot;AllowedOrigins&quot;: [&quot;*&quot;], &quot;AllowedMethods&quot;: [&quot;GET&quot;, &quot;HEAD&quot;], &quot;AllowedHeaders&quot;: [&quot;*&quot;] }]</pre></div>
+      </div>
+    </section>
 
-    function buildUrl() {
-      const value = $('model').value.trim();
-      // A link from Share → Digital-twin scene carries the scene in its fragment.
-      const packed = source === 'scene' ? (/[#&]scene=([A-Za-z0-9_-]+)/.exec(value) || [])[1] : null;
-      if (!packed && !isValid(value)) return null;
-      const u = new URL(APP);
-      if (packed) u.hash = 'scene=' + packed;
-      else u.searchParams.set(source === 'scene' ? 'scene' : 'model', value);
-      u.searchParams.set('embed', '1');
-      if (preset !== 'minimal') u.searchParams.set('ui', preset);
-      if (!$('validate').checked) u.searchParams.set('validate', '0');
-      if ($('panel').checked) u.searchParams.set('panel', '1');
-      const accent = $('accent').value.replace(/^#/, '');
-      if (accent && accent.toLowerCase() !== '0a8481') u.searchParams.set('accent', accent);
-      if ($('bg').value) u.searchParams.set('bg', $('bg').value);
-      if ($('lang').value) u.searchParams.set('lang', $('lang').value);
-      const start = $('start').value.split('=');
-      if (start[0]) u.searchParams.set(start[0], start[1]);
-      return u.toString();
-    }
+    <section class="sec faq">
+      <h2>Preguntes</h2>
+      <h3>És gratis?</h3><p>Sí. El generador i el visor incrustat són gratis i no demanen compte.</p>
+      <h3>Es puja el meu model als vostres servidors?</h3><p>No. El navegador de la visita el baixa de la teva adreça i l’obre allà mateix. Nosaltres no rebem el fitxer.</p>
+      <h3>Puc incrustar diversos models junts?</h3><p>Sí. Enganxa els enllaços separats per comes: arquitectura, estructura i instal·lacions s’obren en una sola escena.</p>
+      <h3>Com actualitzo el model?</h3><p>Substitueix el fitxer a la mateixa adreça. El codi de la teva pàgina no canvia.</p>
+      <h3>Puc incrustar un tour guiat?</h3><p>Sí. Grava el tour al visor, copia l’enllaç per compartir i enganxa’l aquí.</p>
+    </section>
 
-    function snippet(url) {
-      const h = Math.max(240, Math.min(2000, parseInt($('height').value, 10) || 520));
-      return '<iframe\n  src="' + url + '"\n  width="100%"\n  height="' + h + '"\n  style="border:0;border-radius:12px;max-width:100%"\n  loading="lazy"\n  allow="fullscreen"\n  title="IFC model viewer">\n</iframe>';
-    }
-
-    function render() {
-      const url = buildUrl();
-      const out = $('out');
-      if (!url) { out.textContent = source === 'scene' ? I18N.noScene : I18N.noUrl; return; }
-      out.textContent = tab === 'iframe' ? snippet(url) : url;
-    }
-
-    function reloadPreview() {
-      const url = buildUrl();
-      if (url) $('preview').src = url;
-    }
-
-    // wiring
-    function setPreset(v) {
-      preset = v;
-      [...$('preset').children].forEach((c) => c.classList.toggle('on', c.dataset.v === v));
-    }
-    $('source').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b || b.dataset.v === source) return;
-      typed[source] = $('model').value;
-      source = b.dataset.v;
-      [...$('source').children].forEach((c) => c.classList.toggle('on', c === b));
-      $('model').value = typed[source];
-      $('model').type = source === 'scene' ? 'text' : 'url';
-      $('modelLabel').textContent = source === 'scene' ? I18N.scene : I18N.model;
-      $('modelHelp').textContent = source === 'scene' ? I18N.sceneHelp : I18N.modelHelp;
-      // A twin is shown to clients; a model to whoever checks it.
-      setPreset(source === 'scene' ? 'client' : 'minimal');
-      render();
-      reloadPreview();
-    });
-    $('preset').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      preset = b.dataset.v;
-      [...$('preset').children].forEach((c) => c.classList.toggle('on', c === b));
-      render();
-    });
-    document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
-      tab = b.dataset.tab;
-      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
-      render();
-    }));
-    ['model', 'validate', 'panel', 'accent', 'bg', 'start', 'lang', 'height'].forEach((id) => {
-      $(id).addEventListener('input', render);
-      $(id).addEventListener('change', render);
-    });
-    $('update').addEventListener('click', reloadPreview);
-    $('copy').addEventListener('click', async () => {
-      const url = buildUrl(); if (!url) return;
-      try { await navigator.clipboard.writeText(tab === 'iframe' ? snippet(url) : url); const c = $('copy'); c.textContent = I18N.copied; setTimeout(() => { c.textContent = I18N.copy; }, 1500); } catch {}
-    });
-
-    render();
-    reloadPreview();
-  </script>
+    <section class="sec">
+      <h2>Continua llegint</h2>
+      <ul class="rel">
+        <li><a href="/ca/blog/embed-ifc-viewer-website/">Guia: incrustar un visor IFC pas a pas</a></li>
+        <li><a href="/sdk/ca/">SDK de JavaScript</a></li>
+        <li><a href="/ca/integracions/">Totes les integracions</a></li>
+        <li><a href="https://wordpress.org/plugins/bimo-ifc-viewer/" rel="noopener">Plugin de WordPress</a></li>
+        <li><a href="/ca/exemples-visor-ifc/">Models d’exemple</a></li>
+      </ul>
+    </section>
+  </main>
+  <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
+    <div class="lc-in">
+      <h2 id="lc-next-h">Següent pas</h2>
+      <p class="lc-lead">Mira el Health Score i les regles que fallen en un IFC real en menys d’un minut. Gratuït, al navegador. No es puja res.</p>
+      <div class="lc-acts">
+        <a class="lc-btn" href="/ca/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Obre un model d’exemple</a>
+        <a class="lc-link" href="/sign-up/" title="Desa les comprovacions i comparteix l’informe amb l’equip o el client.">Crea un compte gratuït →</a>
+        <a class="lc-link" href="/ca/preus/" title="Pro, Team i recepció de models per a qui rep els lliuraments.">Compara els plans →</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <nav><a href="/embed/" hreflang="en" lang="en">English</a> <a href="/embed/es/" hreflang="es" lang="es">Español</a> <a href="/embed/de/" hreflang="de" lang="de">Deutsch</a> <a href="/embed/fr/" hreflang="fr" lang="fr">Français</a> <a href="/embed/pt/" hreflang="pt" lang="pt">Português</a> <a href="/embed/it/" hreflang="it" lang="it">Italiano</a> <a href="/embed/ca/" hreflang="ca" lang="ca" aria-current="page">Català</a> <a href="/embed/zh/" hreflang="zh" lang="zh">中文</a> <a href="/embed/ja/" hreflang="ja" lang="ja">日本語</a> <a href="/embed/th/" hreflang="th" lang="th">ไทย</a></nav>
+  </footer>
+  <script type="application/json" id="builder-strings">{"hint":"El fitxer necessita un enllaç https públic que altres webs puguin llegir.","checking":"Comprovant l’enllaç…","ok":"Les teves visites poden obrir aquest fitxer","okScene":"L’escena és a punt per incrustar","okTour":"El tour és a punt per incrustar","fixed":"Enllaç de {host} convertit en enllaç directe al fitxer. Les teves visites el poden obrir","invalid":"No podem llegir aquest enllaç. Ha de començar per https://","blocked":"{host} no deixa que altres webs llegeixin els seus fitxers. Posa el model al teu web, a GitHub o en un bucket.","cors":"No hem pogut llegir aquest fitxer. O l’enllaç està malament, o el seu servidor no deixa que altres webs el llegeixin (CORS). Mira «On allotjar el fitxer» més avall.","http":"El servidor ha respost amb l’error {status}. Comprova que l’enllaç sigui públic.","page":"Aquest enllaç obre una pàgina web, no el fitxer. Busca l’enllaç de baixada directa.","mixed":"L’enllaç comença per http:// i els navegadors el bloquegen dins d’una pàgina segura. Fes servir https://","needUrl":"Enganxa l’enllaç del teu model per obtenir el codi.","openModel":"Obrir el model 3D","copy":"Copiar","copied":"Copiat"}</script>
+  <script type="module" src="../builder.js"></script>
+<script data-landing-chrome>document.querySelectorAll('[data-lc-theme]').forEach(function(b){b.addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})})</script>
 </body>
 </html>

@@ -330,15 +330,25 @@ the loaded model and camera persist.
 
 The embed is just a URL or an `<iframe>`, so it drops into most tools:
 
-- **Power BI** — add a *Web content* visual (or the *HTML Content* / *HTML Viewer*
-  visual) and paste the `<iframe>` snippet. Use `accent` to match your report theme.
-- **Notion / Confluence / SharePoint** — paste the URL as an embed block.
+- **Power BI** — in a *dashboard* of the service: *Edit → Add a tile → Web content*,
+  and paste the `<iframe>` snippet (https only; an administrator can turn this tile off).
+- **SharePoint** — the *Embed* web part. A site collection administrator may have to
+  allow the domain in *Site settings → HTML Field Security*.
+- **Notion / Confluence** — paste the URL as an embed block.
 - **Dashboards / internal apps** — an `<iframe>`, or the [SDK](./IFC_VIEWER_SDK.md) /
   `<ifc-viewer>` web component for two-way control and data (`getStats`, `getIssues`).
 - **Slides / presentations** — many tools accept a web embed; otherwise link the URL.
 
-The fastest way to produce the snippet is the no-code builder at **`/<base>/embed/`**
-(live preview, copy button, 10 languages) or the in-app **Embed** button.
+The fastest way to produce the snippet is the builder at **`/<base>/embed/`**. It takes
+a file link, several, a scene, or any link from the viewer's *Share* menu (tours
+included), checks that a visitor's browser can open the file, turns GitHub and Dropbox
+page links into file links, and gives the code for HTML, WordPress, React, the web
+component, Notion, SharePoint and Power BI. It reads its own settings from its address
+(`/embed/?model=…&ui=client`), which is how the in-app **Embed** dialog hands over.
+
+Source: `scripts/embed/` (`copy.mjs` words, `client/embed-core.js` logic,
+`client/builder.js` page). The header and footer come from the processed examples
+landing. After changing any of them, or the landing chrome: `npm run build:embed`.
 
 ## CDE / host integration (postMessage)
 

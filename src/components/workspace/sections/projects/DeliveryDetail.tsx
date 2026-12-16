@@ -1,0 +1,90 @@
+// One delivery: does it meet what the project asks, what failed and where,
+// and the file itself (kept in Files) to open in 3D or download.
+
+import { useEffect, useState } from 'react'
+import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
+import { useTx, wsLocale } from '../../i18n'
+import { getRuleLabel } from '../../../../types'
+import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
+import { localCdeStore } from '../../../../lib/workspace/cde/store'
+import { removeDelivery, setDeliveryNote, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { changeProjects, dropIssues, getIssues, keptFile } from '../../../../lib/workspace/projects/store'
+import { IssueRows } from './Comparison'
+import { useJ } from './strings'
+
+export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
+  const j = useJ()
+  const v = verdict(project, d)
+  if (v === 'unset') return null
+  if (v === 'meets') return <p className="text-[13px] text-[var(--ok)]">{j('Meets the requirements')}</p>
+  const why = [
+    project.minScore !== null && d.score < project.minScore && j('Score below {{min}}', { min: project.minScore }),
+    d.ids && d.ids.failed > 0 && j('IDS specifications not met: {{count}}', { count: d.ids.failed }),
+  ].filter(Boolean).join(' · ')
+  return <p className="text-[13px]"><span className="font-medium text-[var(--danger)]">{j('Does not meet the requirements')}</span><span className="text-[var(--text-dim)]"> · {why}</span></p>
+}
+
+export default function DeliveryDetail({ project, d, onClose, onView }: { project: Project; d: Delivery; onClose: () => void; onView: (f: CdeFile) => void }) {
+  const tx = useTx(), j = useJ()
+  const [issues, setIssues] = useState<StoredIssue[] | null>(null)
+  const [file, setFile] = useState<CdeFile | null | 'loading'>('loading')
+  const [note, setNote] = useState(d.note ?? '')
+  const [sure, setSure] = useState(false)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let live = true
+    void getIssues(d.id).then((x) => { if (live) setIssues(x) })
+    void keptFile(d.fileId).then((x) => { if (live) setFile(x) })
+    return () => { live = false }
+  }, [d.id, d.fileId])
+
+  const download = async (f: CdeFile): Promise<void> => {
+    const blob = await localCdeStore.getBlob(f.id)
+    if (!blob) { setFile(null); return }
+    const url = URL.createObjectURL(blob), a = document.createElement('a')
+    a.href = url; a.download = f.name; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  const saveNote = (): void => { if (note.trim() !== (d.note ?? '')) setFailed(!changeProjects((l) => setDeliveryNote(l, project.id, d.id, note))) }
+  const remove = (): void => {
+    if (!sure) { setSure(true); return }
+    if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
+    void dropIssues([d.id]); onClose()
+  }
+  const rules = Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+
+  return (
+    <Dialog size="lg" title={`${d.label} · ${d.fileName}`} onClose={() => { saveNote(); onClose() }}
+      footer={<>
+        <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
+        {file && file !== 'loading' && <><Quiet onClick={() => void download(file)}>{tx('Download')}</Quiet><Primary onClick={() => onView(file)}>{j('Open in 3D')}</Primary></>}
+      </>}>
+      {sure && <p className="mb-3 text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}
+      {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
+      <div className="flex items-baseline gap-3 flex-wrap">
+        <span className="text-[30px] leading-none font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span>
+        <span className="text-[13px] text-[var(--text-dim)] tabular-nums">{j('Errors')} {fmtInt(d.errors)} · {j('Warnings')} {fmtInt(d.warnings)}</span>
+      </div>
+      <div className="mt-2"><VerdictLine project={project} d={d} /></div>
+      <p className="mt-1 text-[12px] text-[var(--text-dim)]">{j('Checked on {{date}}', { date: new Date(d.at).toLocaleString(wsLocale(), { dateStyle: 'medium', timeStyle: 'short' }) })} · {fmtBytes(d.size, wsLocale())}</p>
+      {file === null && <p className="mt-1 text-[12px] text-[var(--text-dim)]">{j('The file is no longer in Files. The record of the check stays.')}</p>}
+
+      {d.ids && d.ids.failing.length > 0 && (
+        <ul className="mt-4 mb-0 pl-0 list-none text-[13px]">
+          {d.ids.failing.map((s) => <li key={s.name} className="flex justify-between gap-4 py-1.5 border-b border-[var(--border)]"><span className="min-w-0 [overflow-wrap:anywhere]">{s.name}</span><span className="tabular-nums text-[var(--danger)]">{fmtInt(s.failed)}</span></li>)}
+        </ul>
+      )}
+
+      <h3 className="mt-5 mb-1 text-[13px] font-medium">{j('Issues by rule')}</h3>
+      {rules.length === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{j('No issues found.')}</p> : rules.map(([rule, n]) => (
+        <details key={rule} className="border-b border-[var(--border)]">
+          <summary className="cursor-pointer py-2 text-[13px]"><span className="inline-flex w-[calc(100%-20px)] justify-between gap-4 align-top"><span>{getRuleLabel(rule, wsLocale())}</span><span className="tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span></span></summary>
+          {issues && <div className="pb-2 pl-4"><IssueRows rows={issues.filter((i) => i.r === rule)} max={50} /></div>}
+        </details>
+      ))}
+
+      <Field label={j('Note')} className="mt-5"><textarea className={`${inputClass} !h-auto py-2`} rows={2} maxLength={500} value={note} placeholder={j('What changed in this version, who sent it…')} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} /></Field>
+      <p className="mt-4 text-[12px] text-[var(--text-dim)]">{j('File fingerprint (SHA-256)')}<span className="block font-mono text-[11.5px] text-[var(--text-faint)] break-all select-all">{d.sha256}</span></p>
+    </Dialog>
+  )
+}
