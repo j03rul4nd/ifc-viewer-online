@@ -270,6 +270,7 @@ h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
    running off the edge of the window. The whole picture is one click away. */
 @media (min-width: 1000px) {
   section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
   .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
   section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
   section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
