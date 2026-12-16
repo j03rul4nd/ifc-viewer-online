@@ -44,6 +44,7 @@ import enBlog        from '../locales/en/blog.json'
 import enGeo         from '../locales/en/geo.json'
 import enSolar       from '../locales/en/solar.json'
 import enTour        from '../locales/en/tour.json'
+import enMeeting     from '../locales/en/meeting.json'
 import enClient      from '../locales/en/client.json'
 import enIds         from '../locales/en/ids.json'
 import enEir         from '../locales/en/eir.json'
@@ -88,6 +89,7 @@ const EN_RESOURCES = {
   pro:         enPro,
   solar:       enSolar,
   tour:        enTour,
+  meeting:     enMeeting,
   client:      enClient,
   pointcloud:  enPointCloud,
   mesh:        enMesh,

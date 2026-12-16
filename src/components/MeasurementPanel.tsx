@@ -97,6 +97,34 @@ function DimensionModes({ value, onChange, size }: { value: DimensionMode; onCha
   )
 }
 
+/** The dimension modes in order, for the phone's single row. */
+const DIMENSION_MODES = [
+  ['aligned', DimensionIcon], ['linear', LinearIcon], ['chain', ChainIcon], ['baseline', BaselineIcon], ['level', LevelIcon],
+  ['radius', RadiusIcon], ['angular', AngularIcon], ['ordinate', OrdinateIcon], ['leader', LeaderIcon],
+] as const
+
+/** Phone: every mode of a tool in one row that scrolls sideways. */
+function ModeRow<T extends string>({ value, options, onChange, label }: {
+  value: T
+  options: ReadonlyArray<{ value: T; label: React.ReactNode }>
+  onChange: (v: T) => void
+  label: string
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="shrink-0 flex gap-1.5 px-2 pb-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => { haptic('tick'); onChange(o.value) }}
+          className={[
+            'shrink-0 h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap border',
+            o.value === value ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-transparent' : 'text-[var(--text-dim)] border-[var(--border)]',
+          ].join(' ')}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 // ── Small pieces ──────────────────────────────────────────────────────────────
 
 function Segmented<T extends string | number>({ value, options, onChange, label }: {
@@ -424,9 +452,10 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
 
   // ── Phone ──────────────────────────────────────────────────────────────────
   // Measuring on a phone is tapping the model, so the model must stay in view.
-  // The dock carries only what the gesture needs: the five tools, the mode,
-  // finish / undo / cancel at thumb size while a measurement is half drawn, and
-  // the latest result. Everything you do AFTER measuring (the list, the
+  // The dock carries only what the gesture needs: the latest result, one row of
+  // tools and one of modes, or, while a measurement is half drawn, just finish /
+  // undo / cancel at thumb size. It used to stack up to six rows and covered
+  // the half of the screen the model was in. Everything you do AFTER measuring (the list, the
   // breakdown, rename, copy, CSV, units and snapping) is a resizable sheet one
   // tap away, whose half detent still leaves the model visible above it.
   if (isMobile) {
@@ -444,12 +473,20 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
           label={t('panel.title')} mobile="dock" widthPx={288} anchor="top">
           {/* Header */}
           <div className="shrink-0 flex items-center gap-1.5 pl-3.5 pr-1.5 pt-1.5 pb-1">
-            <div className="flex-1 min-w-0">
-              <div className="text-[13px] font-semibold text-[var(--text)] leading-tight">{t('panel.title')}</div>
-              <div className="text-[11px] text-[var(--text-faint)] truncate">
-                {count > 0 ? t('panel.measurements', { count }) : t('panel.emptyShort')}
+            {latest && LatestIcon && !drafting ? (
+              <button type="button" onClick={() => openList(latest.id)} className="flex-1 min-w-0 h-10 flex items-center gap-2 text-left">
+                <span style={{ color: KIND_COLOR[latest.kind] }}><LatestIcon size={17} /></span>
+                <span className="min-w-0">
+                  <span className="block text-[16px] font-semibold font-mono tabular-nums text-[var(--text)] leading-tight truncate">{formatItemValue(latest, settings)}</span>
+                  <span className="block text-[11px] text-[var(--text-faint)] truncate">{nameOf(latest)}</span>
+                </span>
+              </button>
+            ) : (
+              <div className="flex-1 min-w-0">
+                <div className="text-[13px] font-semibold text-[var(--text)] leading-tight">{t('panel.title')}</div>
+                <div className="text-[11px] text-[var(--text-faint)] leading-tight">{t('mobile.hint')}</div>
               </div>
-            </div>
+            )}
             <button type="button" onClick={() => openList()}
               className="h-10 px-3 rounded-[11px] bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)] text-[12.5px] font-medium text-[var(--text)] flex items-center gap-1.5 active:scale-[0.95] transition-transform">
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -463,58 +500,54 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
             </IconButton>
           </div>
 
-          {/* Tools */}
-          <div className="shrink-0 grid grid-cols-3 gap-1.5 px-2 pb-2">
-            {TOOLS.map((id) => {
-              const Icon = TOOL_ICON[id]
-              const active = tool === id
-              return (
-                <button key={id} type="button" aria-pressed={active} aria-label={t(`tools.${id}Hint`)}
-                  onClick={() => { haptic('tick'); chooseTool(active ? 'none' : id) }}
-                  className={[
-                    'flex flex-col items-center justify-center gap-1 h-[52px] rounded-[12px] active:scale-[0.95] transition-transform min-w-0 overflow-hidden',
-                    active ? 'bg-[var(--accent)] text-[var(--accent-contrast)]' : 'text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
-                  ].join(' ')}>
-                  <Icon size={19} />
-                  <span className="text-[10.5px] font-medium leading-none truncate max-w-full px-0.5">{t(`tools.${id}`)}</span>
-                </button>
-              )
-            })}
-          </div>
+          {/* Tools. Tapping the armed one keeps it armed: the panel opens with
+              Distance on, and "tap Distance to start" used to switch it off. */}
+          {!drafting && (
+            <div className="shrink-0 grid grid-cols-6 gap-1 px-2 pb-2">
+              {TOOLS.map((id) => {
+                const Icon = TOOL_ICON[id]
+                const active = tool === id
+                return (
+                  <button key={id} type="button" aria-pressed={active} aria-label={t(`tools.${id}Hint`)}
+                    onClick={() => { haptic('tick'); chooseTool(id) }}
+                    className={[
+                      'flex flex-col items-center justify-center gap-1 h-[50px] rounded-[12px] active:scale-[0.95] transition-transform min-w-0 overflow-hidden',
+                      active ? 'bg-[var(--accent)] text-[var(--accent-contrast)]' : 'text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
+                    ].join(' ')}>
+                    <Icon size={19} />
+                    <span className="text-[10px] font-medium leading-none truncate max-w-full px-0.5">{t(`tools.${id}`)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
-          {/* Mode */}
+          {/* Mode: one row that scrolls sideways */}
           {tool === 'distance' && !drafting && (
-            <div className="shrink-0 px-2 pb-2 [&_button]:min-h-[36px] [&_button]:text-[12px]">
-              <Segmented label={t('tools.distance')} value={snapshot.distanceMode} onChange={(m) => system?.setDistanceMode(m)}
+            <>
+              <ModeRow label={t('tools.distance')} value={snapshot.distanceMode} onChange={(m) => system?.setDistanceMode(m)}
                 options={[
                   { value: 'point', label: <><PointsIcon size={13} />{t('modes.point')}</> },
                   { value: 'perpendicular', label: <><PerpendicularIcon size={13} />{t('modes.perpendicular')}</> },
-                ]} />
-              <div className="mt-1" />
-              <Segmented label={t('tools.distance')} value={snapshot.distanceMode} onChange={(m) => system?.setDistanceMode(m)}
-                options={[
                   { value: 'elements', label: <><GapIcon size={13} />{t('modes.elements')}</> },
                   { value: 'headroom', label: <><HeadroomIcon size={13} />{t('modes.headroom')}</> },
                   { value: 'route', label: <><RouteIcon size={13} />{t('modes.route')}</> },
                 ]} />
               {snapshot.distanceMode === 'route' && (
-                <div className="mt-1.5"><RouteModeChips touch value={snapshot.routeMode} onChange={(m) => system?.setRouteMode(m)} disabled={snapshot.busy} /></div>
+                <div className="shrink-0 px-2 pb-2"><RouteModeChips touch value={snapshot.routeMode} onChange={(m) => system?.setRouteMode(m)} disabled={snapshot.busy} /></div>
               )}
-            </div>
+            </>
           )}
           {tool === 'dimension' && !drafting && (
-            <div className="shrink-0 px-2 pb-2 flex flex-col gap-1 [&_button]:min-h-[36px] [&_button]:text-[12px]">
-              <DimensionModes value={snapshot.dimensionMode} onChange={(m) => system?.setDimensionMode(m)} size={13} />
-            </div>
+            <ModeRow label={t('tools.dimension')} value={snapshot.dimensionMode} onChange={(m) => system?.setDimensionMode(m)}
+              options={DIMENSION_MODES.map(([value, Icon]) => ({ value, label: <><Icon size={13} />{t(`modes.${value}`)}</> }))} />
           )}
           {tool === 'area' && !drafting && (
-            <div className="shrink-0 px-2 pb-2 [&_button]:min-h-[36px] [&_button]:text-[12px]">
-              <Segmented label={t('tools.area')} value={snapshot.areaMode} onChange={(m) => system?.setAreaMode(m)}
-                options={[
-                  { value: 'polygon', label: <><PointsIcon size={13} />{t('modes.polygon')}</> },
-                  { value: 'face', label: <><FaceIcon size={13} />{t('modes.face')}</> },
-                ]} />
-            </div>
+            <ModeRow label={t('tools.area')} value={snapshot.areaMode} onChange={(m) => system?.setAreaMode(m)}
+              options={[
+                { value: 'polygon', label: <><PointsIcon size={13} />{t('modes.polygon')}</> },
+                { value: 'face', label: <><FaceIcon size={13} />{t('modes.face')}</> },
+              ]} />
           )}
 
           {/* Half drawn: the three answers, at thumb size */}
@@ -535,19 +568,6 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                 <CloseIcon size={15} />
               </button>
             </div>
-          )}
-
-          {/* The latest result, big — tap for its breakdown */}
-          {!drafting && latest && LatestIcon && (
-            <button type="button" onClick={() => openList(latest.id)}
-              className="shrink-0 mx-2 mb-2 rounded-[12px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--text-primary)_2%,transparent)] px-3 py-2 flex items-center gap-2.5 text-left active:bg-[color-mix(in_srgb,var(--text-primary)_5%,transparent)]">
-              <span style={{ color: KIND_COLOR[latest.kind] }}><LatestIcon size={17} /></span>
-              <span className="flex-1 min-w-0">
-                <span className="block text-[10.5px] uppercase tracking-wider text-[var(--text-faint)]">{t('mobile.latest')}</span>
-                <span className="block text-[12px] text-[var(--text-dim)] truncate">{nameOf(latest)}</span>
-              </span>
-              <span className="text-[17px] font-semibold font-mono tabular-nums text-[var(--text)]">{formatItemValue(latest, settings)}</span>
-            </button>
           )}
 
           {flash && (
@@ -673,7 +693,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
         </MobileSheet>
 
         {measurementPanelOpen && (
-          <MeasureHud snapshot={snapshot} hover={hover} canvas={viewerApiRef.current?.getCanvas() ?? null} showMarker={false} />
+          <MeasureHud system={system} snapshot={snapshot} hover={hover} canvas={viewerApiRef.current?.getCanvas() ?? null} showMarker={false} />
         )}
       </>
     )
@@ -969,7 +989,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
       </ViewportPanel>
 
       {measurementPanelOpen && (
-        <MeasureHud snapshot={snapshot} hover={hover} canvas={viewerApiRef.current?.getCanvas() ?? null} showMarker={!isMobile} />
+        <MeasureHud system={system} snapshot={snapshot} hover={hover} canvas={viewerApiRef.current?.getCanvas() ?? null} showMarker={!isMobile} />
       )}
     </>
   )

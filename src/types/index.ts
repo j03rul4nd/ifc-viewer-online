@@ -174,6 +174,18 @@ export interface TourStep {
    * the player recolours the heatmap, no recompute. Ignored when nothing ran.
    */
   analysisMetric?: string
+  /**
+   * What the presenter wants to remember here. PRIVATE: shown in the presenter
+   * window and the editor only; the share link never carries it.
+   */
+  notes?: string
+  /**
+   * Section planes in force when the stop was taken. Absent = not recorded:
+   * playing it leaves the cuts as they are. Empty = recorded as "no cuts".
+   */
+  clippingPlanes?: BcfClippingPlane[]
+  /** BCF topic this stop was built from: its decisions go back to that topic. */
+  topicGuid?: string
 }
 
 export interface Tour {
