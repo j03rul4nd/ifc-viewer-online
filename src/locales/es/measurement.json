@@ -269,7 +269,7 @@
     "latest": "Última",
     "levels": "Plantas",
     "position": "Posición del corte",
-    "adjust": "Arrastra un punto para ajustarlo"
+    "adjust": "Arrastra un punto"
   },
   "rules": {
     "extrusion": "Altura → volumen",
@@ -363,9 +363,9 @@
     "route-unavailable": "Las rutas no están disponibles aquí"
   },
   "session": {
-    "open": "Abrir",
+    "open": "Abrir archivo",
     "openHint": "Abre un archivo de mediciones (.json) y lo añade a la lista",
-    "save": "Guardar",
+    "save": "Guardar archivo",
     "saveHint": "Guarda todas las mediciones —con requisitos, alturas y notas— en un .json para reabrirlas o compartirlas",
     "offer_one": "{{count}} medición de tu última sesión con estos modelos",
     "offer_other": "{{count}} mediciones de tu última sesión con estos modelos",

@@ -269,7 +269,7 @@
     "latest": "Darrera",
     "levels": "Plantes",
     "position": "Posició del tall",
-    "adjust": "Arrossega un punt per ajustar-lo"
+    "adjust": "Arrossega un punt"
   },
   "rules": {
     "extrusion": "Alçada → volum",
@@ -363,9 +363,9 @@
     "route-unavailable": "Les rutes no estan disponibles aquí"
   },
   "session": {
-    "open": "Obre",
+    "open": "Obre un fitxer",
     "openHint": "Obre un fitxer de mesures (.json) i l’afegeix a la llista",
-    "save": "Desa",
+    "save": "Desa en un fitxer",
     "saveHint": "Desa totes les mesures —amb requisits, alçades i notes— en un .json per reobrir-les o compartir-les",
     "offer_one": "{{count}} mesura de la teva darrera sessió amb aquests models",
     "offer_other": "{{count}} mesures de la teva darrera sessió amb aquests models",

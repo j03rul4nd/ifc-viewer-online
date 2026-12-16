@@ -269,7 +269,7 @@
     "latest": "最新",
     "levels": "楼层",
     "position": "剖切位置",
-    "adjust": "拖动点即可调整"
+    "adjust": "拖动点可调整"
   },
   "rules": {
     "extrusion": "高度 → 体积",
@@ -363,9 +363,9 @@
     "route-unavailable": "此处无法使用路线"
   },
   "session": {
-    "open": "打开",
+    "open": "打开文件",
     "openHint": "打开测量文件（.json）并添加到列表",
-    "save": "保存",
+    "save": "保存为文件",
     "saveHint": "将所有测量（含要求、高度和备注）保存为 .json，便于再次打开或分享",
     "offer_one": "这些模型上次会话中的 {{count}} 个测量",
     "offer_other": "这些模型上次会话中的 {{count}} 个测量",

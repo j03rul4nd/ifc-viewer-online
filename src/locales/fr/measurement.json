@@ -269,7 +269,7 @@
     "latest": "Dernière",
     "levels": "Niveaux",
     "position": "Position de la coupe",
-    "adjust": "Faites glisser un point pour l'ajuster"
+    "adjust": "Glissez un point"
   },
   "rules": {
     "extrusion": "Hauteur → volume",
@@ -363,9 +363,9 @@
     "route-unavailable": "Les itinéraires ne sont pas disponibles ici"
   },
   "session": {
-    "open": "Ouvrir",
+    "open": "Ouvrir un fichier",
     "openHint": "Ouvrir un fichier de mesures (.json) et l’ajouter à la liste",
-    "save": "Enregistrer",
+    "save": "Enregistrer un fichier",
     "saveHint": "Enregistrer toutes les mesures — avec exigences, hauteurs et notes — en .json pour les rouvrir ou les partager",
     "offer_one": "{{count}} mesure de votre dernière session sur ces maquettes",
     "offer_other": "{{count}} mesures de votre dernière session sur ces maquettes",

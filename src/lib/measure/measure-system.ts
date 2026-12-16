@@ -849,6 +849,7 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
       labels.push(v.label); ranks.push(rank)
       for (const l of v.tags) { labels.push(l); ranks.push(rank - 0.5) }
     }
+    if (selectedId) asideTags(entries.get(selectedId))
     if (labels.length <= CROWD) { for (const l of labels) l.setCrowded(false); return }
     const camera = deps.getCamera()
     camera.updateMatrixWorld()
@@ -860,6 +861,30 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     }))
     labels.forEach((l, i) => l.setCrowded(!keep[i]))
   }
+  /** The tags of the selected one (X, Y, Z, perimeter) keep clear of its headline and of each other. */
+  const ASIDE: readonly (readonly [number, number])[] = [[0.5, 0.5], [0.5, -0.4], [0.5, 1.4], [1.15, 0.5], [-0.15, 0.5], [0.5, -1.5], [0.5, 2.5]]
+  function asideTags(entry: Entry | undefined): void {
+    const tags = entry?.visuals.extras?.labels
+    if (!entry || !tags?.length) return
+    const boxOf = (l: Label, cx: number, cy: number, size: { w: number; h: number }) => {
+      const p = deps.picker.project(l.object.position)
+      return p && { x0: p.x - size.w * cx, x1: p.x + size.w * (1 - cx), y0: p.y - size.h * cy, y1: p.y + size.h * (1 - cy) }
+    }
+    const head = entry.visuals.label
+    // The selected tag also carries its × button.
+    const size = tagSize(head.text)
+    const taken = [boxOf(head, head.object.center.x, head.object.center.y, { w: size.w + 24, h: size.h + 4 })]
+    for (const l of tags) {
+      const own = tagSize(l.text), sub = { w: own.w - 14, h: own.h - 3 }
+      const fits = ASIDE.find(([cx, cy]) => {
+        const b = boxOf(l, cx, cy, sub)
+        return !b || !taken.some((o) => o && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)
+      }) ?? ASIDE[1]
+      l.object.center.set(fits[0], fits[1])
+      taken.push(boxOf(l, fits[0], fits[1], sub))
+    }
+  }
+
   /** While the view moves: now and then, and once more when it has stopped. */
   function roomSoon(): void {
     if (entries.size === 0 || roomTimer) return

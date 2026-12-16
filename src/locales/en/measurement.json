@@ -269,7 +269,7 @@
     "latest": "Latest",
     "levels": "Levels",
     "position": "Cut position",
-    "adjust": "Drag a point to adjust it"
+    "adjust": "Drag a point"
   },
   "rules": {
     "extrusion": "Height → volume",
@@ -363,9 +363,9 @@
     "route-unavailable": "Routes are not available here"
   },
   "session": {
-    "open": "Open",
+    "open": "Open a file",
     "openHint": "Open a measurements file (.json) and add it to the list",
-    "save": "Save",
+    "save": "Save to file",
     "saveHint": "Save every measurement — with requirements, heights and notes — as a .json file to reopen or share",
     "offer_one": "{{count}} measurement from your last session on these models",
     "offer_other": "{{count}} measurements from your last session on these models",

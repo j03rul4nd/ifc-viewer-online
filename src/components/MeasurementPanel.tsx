@@ -73,55 +73,31 @@ const KIND_COLOR: Record<MeasureKind, string> = {
   distance: '#E9A23B', path: '#E9A23B', area: '#3DD68C', angle: '#F76B8A', point: '#c8a97e', dimension: '#5EEAD4',
 }
 
-/** The dimension modes, two rows: linear, then level and radius. */
-function DimensionModes({ value, onChange, size }: { value: DimensionMode; onChange: (m: DimensionMode) => void; size: number }) {
-  const { t } = useTranslation('measurement')
-  return (
-    <>
-      <Segmented label={t('tools.dimension')} value={value} onChange={onChange}
-        options={[
-          { value: 'aligned', label: <><DimensionIcon size={size} />{t('modes.aligned')}</>, title: t('modes.alignedHint') },
-          { value: 'linear', label: <><LinearIcon size={size} />{t('modes.linear')}</>, title: t('modes.linearHint') },
-          { value: 'chain', label: <><ChainIcon size={size} />{t('modes.chain')}</>, title: t('modes.chainHint') },
-        ]} />
-      <Segmented label={t('tools.dimension')} value={value} onChange={onChange}
-        options={[
-          { value: 'baseline', label: <><BaselineIcon size={size} />{t('modes.baseline')}</>, title: t('modes.baselineHint') },
-          { value: 'level', label: <><LevelIcon size={size} />{t('modes.level')}</>, title: t('modes.levelHint') },
-        ]} />
-      <Segmented label={t('tools.dimension')} value={value} onChange={onChange}
-        options={[
-          { value: 'radius', label: <><RadiusIcon size={size} />{t('modes.radius')}</>, title: t('modes.radiusHint') },
-          { value: 'angular', label: <><AngularIcon size={size} />{t('modes.angular')}</>, title: t('modes.angularHint') },
-        ]} />
-      <Segmented label={t('tools.dimension')} value={value} onChange={onChange}
-        options={[
-          { value: 'ordinate', label: <><OrdinateIcon size={size} />{t('modes.ordinate')}</>, title: t('modes.ordinateHint') },
-          { value: 'leader', label: <><LeaderIcon size={size} />{t('modes.leader')}</>, title: t('modes.leaderHint') },
-        ]} />
-    </>
-  )
-}
-
-/** The dimension modes in order, for the phone's single row. */
+/** The modes of each tool, in order. */
+const DISTANCE_MODES = [
+  ['point', PointsIcon], ['perpendicular', PerpendicularIcon], ['elements', GapIcon], ['headroom', HeadroomIcon], ['route', RouteIcon],
+] as const
+const AREA_MODES = [['polygon', PointsIcon], ['face', FaceIcon]] as const
 const DIMENSION_MODES = [
   ['aligned', DimensionIcon], ['linear', LinearIcon], ['chain', ChainIcon], ['baseline', BaselineIcon], ['level', LevelIcon],
   ['radius', RadiusIcon], ['angular', AngularIcon], ['ordinate', OrdinateIcon], ['leader', LeaderIcon],
 ] as const
 
-/** Phone: every mode of a tool in one row that scrolls sideways. */
-function ModeRow<T extends string>({ value, options, onChange, label }: {
+/** Every mode of a tool: one row that scrolls sideways on a phone, pills that wrap on a desktop. */
+function ModeRow<T extends string>({ value, options, onChange, label, wrap }: {
   value: T
-  options: ReadonlyArray<{ value: T; label: React.ReactNode }>
+  options: ReadonlyArray<{ value: T; label: React.ReactNode; title?: string }>
+  wrap?: boolean
   onChange: (v: T) => void
   label: string
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="shrink-0 flex gap-1.5 px-2 pb-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div role="radiogroup" aria-label={label} className={wrap ? 'flex flex-wrap gap-1' : 'shrink-0 flex gap-1.5 px-2 pb-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} onClick={() => { haptic('tick'); onChange(o.value) }}
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} title={o.title} onClick={() => { haptic('tick'); onChange(o.value) }}
           className={[
-            'shrink-0 h-9 px-3 rounded-[10px] flex items-center gap-1.5 text-[12px] font-medium whitespace-nowrap border',
+            'shrink-0 flex items-center font-medium whitespace-nowrap border transition-colors',
+            wrap ? 'h-7 px-2 gap-1 rounded-[8px] text-[11px] hover:text-[var(--text)]' : 'h-9 px-3 gap-1.5 rounded-[10px] text-[12px]',
             o.value === value ? 'bg-[color-mix(in_srgb,var(--accent)_13%,transparent)] text-[var(--text)] border-[color-mix(in_srgb,var(--accent)_55%,transparent)]' : 'text-[var(--text-dim)] border-transparent bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]',
           ].join(' ')}>
           {o.label}
@@ -528,13 +504,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
           {tool === 'distance' && !drafting && (
             <>
               <ModeRow label={t('tools.distance')} value={snapshot.distanceMode} onChange={(m) => system?.setDistanceMode(m)}
-                options={[
-                  { value: 'point', label: <><PointsIcon size={13} />{t('modes.point')}</> },
-                  { value: 'perpendicular', label: <><PerpendicularIcon size={13} />{t('modes.perpendicular')}</> },
-                  { value: 'elements', label: <><GapIcon size={13} />{t('modes.elements')}</> },
-                  { value: 'headroom', label: <><HeadroomIcon size={13} />{t('modes.headroom')}</> },
-                  { value: 'route', label: <><RouteIcon size={13} />{t('modes.route')}</> },
-                ]} />
+                options={DISTANCE_MODES.map(([value, Icon]) => ({ value, label: <><Icon size={13} />{t(`modes.${value}`)}</> }))} />
               {snapshot.distanceMode === 'route' && (
                 <div className="shrink-0 px-2 pb-2"><RouteModeChips touch value={snapshot.routeMode} onChange={(m) => system?.setRouteMode(m)} disabled={snapshot.busy} /></div>
               )}
@@ -546,10 +516,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
           )}
           {tool === 'area' && !drafting && (
             <ModeRow label={t('tools.area')} value={snapshot.areaMode} onChange={(m) => system?.setAreaMode(m)}
-              options={[
-                { value: 'polygon', label: <><PointsIcon size={13} />{t('modes.polygon')}</> },
-                { value: 'face', label: <><FaceIcon size={13} />{t('modes.face')}</> },
-              ]} />
+              options={AREA_MODES.map(([value, Icon]) => ({ value, label: <><Icon size={13} />{t(`modes.${value}`)}</> }))} />
           )}
 
           {/* Half drawn: the three answers, at thumb size */}
@@ -739,7 +706,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                 <Icon size={15} className="shrink-0" />
                 <span className="max-w-full truncate text-[11px] font-medium leading-tight">{t(`tools.${id}`)}</span>
                 {!isMobile && (
-                  <span className={['absolute top-1 right-1.5 text-[8.5px] font-mono leading-none', active ? 'text-[color-mix(in_srgb,var(--text-primary)_70%,transparent)]' : 'text-[var(--text-faint)]'].join(' ')}>
+                  <span className={['absolute top-1 right-1.5 text-[8.5px] font-mono leading-none', active ? 'text-[var(--accent-contrast)]' : 'text-[var(--text-faint)]'].join(' ')}>
                     {i + 1}
                   </span>
                 )}
@@ -754,44 +721,19 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
         {tool !== 'none' && (tool === 'distance' || tool === 'area' || tool === 'dimension' || snapshot.draftPoints > 0) && (
           <div className="shrink-0 px-2 pb-2 flex flex-col gap-1.5">
             {tool === 'distance' && (
-              <Segmented
-                label={t('tools.distance')}
-                value={snapshot.distanceMode}
-                onChange={(m) => system?.setDistanceMode(m)}
-                options={[
-                  { value: 'point', label: <><PointsIcon size={12} />{t('modes.point')}</> },
-                  { value: 'perpendicular', label: <><PerpendicularIcon size={12} />{t('modes.perpendicular')}</>, title: t('modes.perpendicularHint') },
-                ]}
-              />
-            )}
-            {tool === 'distance' && (
-              <Segmented
-                label={t('tools.distance')}
-                value={snapshot.distanceMode}
-                onChange={(m) => system?.setDistanceMode(m)}
-                options={[
-                  { value: 'elements', label: <><GapIcon size={12} />{t('modes.elements')}</>, title: t('modes.elementsHint') },
-                  { value: 'headroom', label: <><HeadroomIcon size={12} />{t('modes.headroom')}</>, title: t('modes.headroomHint') },
-                  { value: 'route', label: <><RouteIcon size={12} />{t('modes.route')}</>, title: t('modes.routeHint') },
-                ]}
-              />
+              <ModeRow wrap label={t('tools.distance')} value={snapshot.distanceMode} onChange={(m) => system?.setDistanceMode(m)}
+                options={DISTANCE_MODES.map(([value, Icon]) => ({ value, title: value === 'point' ? undefined : t(`modes.${value}Hint`), label: <><Icon size={12} />{t(`modes.${value}`)}</> }))} />
             )}
             {tool === 'distance' && snapshot.distanceMode === 'route' && (
               <RouteModeChips value={snapshot.routeMode} onChange={(m) => system?.setRouteMode(m)} disabled={snapshot.busy} />
             )}
             {tool === 'dimension' && (
-              <DimensionModes value={snapshot.dimensionMode} onChange={(m) => system?.setDimensionMode(m)} size={12} />
+              <ModeRow wrap label={t('tools.dimension')} value={snapshot.dimensionMode} onChange={(m) => system?.setDimensionMode(m)}
+                options={DIMENSION_MODES.map(([value, Icon]) => ({ value, title: t(`modes.${value}Hint`), label: <><Icon size={12} />{t(`modes.${value}`)}</> }))} />
             )}
             {tool === 'area' && (
-              <Segmented
-                label={t('tools.area')}
-                value={snapshot.areaMode}
-                onChange={(m) => system?.setAreaMode(m)}
-                options={[
-                  { value: 'polygon', label: <><PointsIcon size={12} />{t('modes.polygon')}</> },
-                  { value: 'face', label: <><FaceIcon size={12} />{t('modes.face')}</>, title: t('modes.faceHint') },
-                ]}
-              />
+              <ModeRow wrap label={t('tools.area')} value={snapshot.areaMode} onChange={(m) => system?.setAreaMode(m)}
+                options={AREA_MODES.map(([value, Icon]) => ({ value, title: value === 'face' ? t('modes.faceHint') : undefined, label: <><Icon size={12} />{t(`modes.${value}`)}</> }))} />
             )}
             {snapshot.draftPoints > 0 && (
               <div className="flex flex-col gap-1">

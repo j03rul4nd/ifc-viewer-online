@@ -269,7 +269,7 @@
     "latest": "Ultima",
     "levels": "Piani",
     "position": "Posizione del taglio",
-    "adjust": "Trascina un punto per regolarlo"
+    "adjust": "Trascina un punto"
   },
   "rules": {
     "extrusion": "Altezza → volume",
@@ -363,9 +363,9 @@
     "route-unavailable": "I percorsi non sono disponibili qui"
   },
   "session": {
-    "open": "Apri",
+    "open": "Apri un file",
     "openHint": "Apri un file di misure (.json) e aggiungilo all’elenco",
-    "save": "Salva",
+    "save": "Salva su file",
     "saveHint": "Salva tutte le misure — con requisiti, altezze e note — in un .json da riaprire o condividere",
     "offer_one": "{{count}} misura dalla tua ultima sessione su questi modelli",
     "offer_other": "{{count}} misure dalla tua ultima sessione su questi modelli",

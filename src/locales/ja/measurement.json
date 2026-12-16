@@ -269,7 +269,7 @@
     "latest": "最新",
     "levels": "階",
     "position": "断面位置",
-    "adjust": "点をドラッグして調整"
+    "adjust": "点をドラッグ"
   },
   "rules": {
     "extrusion": "高さ → 体積",
@@ -363,9 +363,9 @@
     "route-unavailable": "ここでは経路を利用できません"
   },
   "session": {
-    "open": "開く",
+    "open": "ファイルを開く",
     "openHint": "計測ファイル（.json）を開いてリストに追加",
-    "save": "保存",
+    "save": "ファイルに保存",
     "saveHint": "すべての計測を要件・高さ・メモごと .json に保存し、再度開いたり共有したりできます",
     "offer_one": "これらのモデルでの前回のセッションの計測 {{count}} 件",
     "offer_other": "これらのモデルでの前回のセッションの計測 {{count}} 件",

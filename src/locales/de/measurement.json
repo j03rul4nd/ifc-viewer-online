@@ -269,7 +269,7 @@
     "latest": "Zuletzt",
     "levels": "Geschosse",
     "position": "Schnittposition",
-    "adjust": "Punkt ziehen, um ihn anzupassen"
+    "adjust": "Punkt ziehen"
   },
   "rules": {
     "extrusion": "Höhe → Volumen",
@@ -363,9 +363,9 @@
     "route-unavailable": "Routen sind hier nicht verfügbar"
   },
   "session": {
-    "open": "Öffnen",
+    "open": "Datei öffnen",
     "openHint": "Messungsdatei (.json) öffnen und zur Liste hinzufügen",
-    "save": "Speichern",
+    "save": "Als Datei speichern",
     "saveHint": "Alle Messungen – mit Anforderungen, Höhen und Notizen – als .json speichern, um sie wieder zu öffnen oder zu teilen",
     "offer_one": "{{count}} Messung aus Ihrer letzten Sitzung mit diesen Modellen",
     "offer_other": "{{count}} Messungen aus Ihrer letzten Sitzung mit diesen Modellen",
