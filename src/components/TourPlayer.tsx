@@ -10,7 +10,7 @@
 // mobile bottom nav yields while a tour is playing (gated in App.tsx).
 // Lazy-loaded; works in normal mode and embed kiosk alike.
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
 import * as Icons from './Icons'
@@ -38,6 +38,16 @@ import { SOLAR_METRICS, type SolarMetric } from '../lib/solar-analysis/results'
 import { fitStopToScreen } from '../lib/tour/fit-stop'
 import { getRuleRemediation, AUTHORING_TOOLS, type AuthoringTool } from '../i18n/rule-remediation'
 import type { ViewerAPI } from '../lib/viewer'
+import { useMeetingStore, startAutosave } from '../stores/meetingStore'
+import { planesForStop } from '../lib/meeting/meeting'
+import { commandFor } from '../lib/meeting/keys'
+import { clippingPlanesFromCuts, cutsFromClippingPlanes } from '../lib/bcf-viewpoint'
+import { trackFeatureUsed } from '../lib/analytics'
+import MeetingItemForm, { type ItemDraft } from './meeting/MeetingItemForm'
+import { BlankScreen, PointerDot } from './meeting/StageOverlays'
+
+const PresenterWindow = React.lazy(() => import('./meeting/PresenterWindow'))
+const MinutesModal = React.lazy(() => import('./meeting/MinutesModal'))
 
 const log = createLogger('TourPlayer')
 
@@ -106,10 +116,16 @@ interface TourPlayerProps {
    * loaded from disk — the share link is then honestly unavailable (D-26).
    */
   shareModelUrls?: string[]
+  /**
+   * The person playing this is presenting it: notes, presenter window, pointer
+   * and minutes. Off in embeds and shared links, where the player is the audience.
+   */
+  presenting?: boolean
 }
 
-export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, shareModelUrls = [] }: TourPlayerProps) {
+export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, shareModelUrls = [], presenting = false }: TourPlayerProps) {
   const { t, i18n } = useTranslation('tour')
+  const { t: tm } = useTranslation('meeting')
 
   const tour = usePresentationStore((s) => s.tour)
   const stepIndex = usePresentationStore((s) => s.stepIndex)
@@ -261,10 +277,81 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
     }
   }, [viewerApiRef])
 
+  // ── Section cuts: a stop shows the cut it was recorded with ───────────────
+  const entryCuts = useRef<ReturnType<ReturnType<ViewerAPI['getSections']>['getActivePlanes']> | null>(null)
+  useEffect(() => {
+    const viewer = viewerApiRef.current
+    const planes = tour && step ? planesForStop(tour, step) : undefined
+    if (!viewer || !planes) return
+    const sections = viewer.getSections()
+    // What the user had on screen comes back when the presentation ends.
+    entryCuts.current ??= sections.getActivePlanes()
+    sections.applyPlanes(cutsFromClippingPlanes(planes))
+  // Per stop: editing notes or captions must not touch the cuts.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewerApiRef, step?.id])
+  useEffect(() => {
+    const viewer = viewerApiRef.current
+    return () => { if (viewer && entryCuts.current) viewer.getSections().applyPlanes(entryCuts.current) }
+  }, [viewerApiRef])
+
+  // ── Meeting: what the room decides, and the presenter's tools ─────────────
+  const items = useMeetingStore((s) => s.items)
+  const pointer = useMeetingStore((s) => s.pointer)
+  const blank = useMeetingStore((s) => s.blank)
+  const presenterOpen = useMeetingStore((s) => s.presenterOpen)
+  const minutesOpen = useMeetingStore((s) => s.minutesOpen)
+  const { start, addItem, setPointer, setBlank, setPresenterOpen, setMinutesOpen } = useMeetingStore.getState()
+  const [noteOpen, setNoteOpen] = useState(false)
+  const owners = useMemo(() => [...new Set(items.map((i) => i.owner).filter((o): o is string => !!o))], [items])
+
+  useEffect(() => {
+    if (!presenting) return
+    start()
+    const stop = startAutosave()
+    return () => { stop(); setPointer(false); setBlank(false); setPresenterOpen(false); setMinutesOpen(false) }
+  }, [presenting, start, setPointer, setBlank, setPresenterOpen, setMinutesOpen])
+
+  const titleOf = useCallback((s: TourStep, i: number): string => s.caption
+    || (s.issueRuleId ? getRuleLabel(s.issueRuleId, i18n.language) : t('recorder.stop', { n: i + 1 })), [i18n.language, t])
+
+  const saveItem = useCallback((draft: ItemDraft) => {
+    const viewer = viewerApiRef.current
+    const cam = viewer?.getCameraViewpoint()
+    addItem({
+      ...draft,
+      stepId: step?.id,
+      stepTitle: step ? titleOf(step, stepIndex) : undefined,
+      topicGuid: step?.topicGuid,
+      ...(viewer && cam ? {
+        viewpoint: {
+          guid: crypto.randomUUID(), snapshotBase64: viewer.takeSnapshot() || undefined,
+          cameraPosition: cam.position, cameraDirection: cam.direction, ...(cam.up ? { cameraUp: cam.up } : {}),
+          fieldOfView: cam.fovDeg, aspectRatio: cam.aspect,
+          clippingPlanes: clippingPlanesFromCuts(viewer.getSections().getActivePlanes()),
+        },
+      } : {}),
+    })
+    trackFeatureUsed({ feature: 'meeting_item' })
+    toast(tm('item.saved'), 'success', { duration: 1500 })
+  }, [viewerApiRef, addItem, step, stepIndex, titleOf, tm])
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen()
+    else void document.documentElement.requestFullscreen?.().catch((e: unknown) => log.warn('fullscreen refused:', e))
+  }, [])
+
+  const closePresenter = useCallback((blocked: boolean) => {
+    setPresenterOpen(false)
+    if (blocked) toast(tm('presenter.blocked'), 'warning', { duration: 6000 })
+  }, [setPresenterOpen, tm])
+
   const finish = useCallback(() => {
     if (tour) appBus.emit('tour:completed', { tourId: tour.id })
+    // The meeting wrote something down: show it before leaving.
+    if (presenting && useMeetingStore.getState().items.length > 0) { setMinutesOpen(true); return }
     exitPlayback()
-  }, [tour, exitPlayback])
+  }, [tour, exitPlayback, presenting, setMinutesOpen])
 
   const next = useCallback(() => {
     if (stepIndex >= total - 1) finish()
@@ -360,18 +447,38 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
     return () => window.clearTimeout(id)
   }, [autoplay, stepIndex, total, setStepIndex])
 
-  // ── Keyboard: ← → navigate, Esc exits ─────────────────────────────────────
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      const el = e.target as HTMLElement | null
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
-      if (e.key === 'ArrowRight') { e.preventDefault(); next() }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); prev() }
-      else if (e.key === 'Escape') { e.preventDefault(); if (videoMenu) setVideoMenu(false); else exitPlayback() }
+  // ── Keyboard and wireless presenters (lib/meeting/keys) ───────────────────
+  const onKey = useCallback((e: KeyboardEvent): void => {
+    const command = commandFor(e, presenting)
+    // An open dialog (the minutes) owns the keyboard.
+    if (!command || e.defaultPrevented || minutesOpen) return
+    e.preventDefault()
+    // Any key brings the picture back, as in slides; it does nothing else.
+    if (blank) { setBlank(false); return }
+    switch (command) {
+      case 'next': next(); break
+      case 'advance': if (stepIndex < total - 1) setStepIndex(stepIndex + 1); break
+      case 'prev': prev(); break
+      case 'first': setStepIndex(0); break
+      case 'last': setStepIndex(total - 1); break
+      case 'recenter': flyToStop.current(); break
+      case 'blank': setBlank(true); break
+      case 'pointer': setPointer(!pointer); break
+      case 'fullscreen': toggleFullscreen(); break
+      case 'note': setNoteOpen((v) => !v); break
+      case 'presenter': setPresenterOpen(!presenterOpen); break
+      case 'escape':
+        if (videoMenu) setVideoMenu(false)
+        else if (noteOpen) setNoteOpen(false)
+        else if (pointer) setPointer(false)
+        else exitPlayback()
+        break
     }
+  }, [presenting, minutesOpen, blank, next, prev, stepIndex, total, setStepIndex, pointer, presenterOpen, noteOpen, videoMenu, exitPlayback, toggleFullscreen, setBlank, setPointer, setPresenterOpen])
+  useEffect(() => {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [next, prev, exitPlayback, videoMenu])
+  }, [onKey])
 
   if (!tour || !step) return null
 
@@ -393,7 +500,7 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
       className="absolute bottom-2 md:bottom-3 left-1/2 z-[30] w-[calc(100%-12px)] md:w-[calc(100%-32px)] max-w-[720px] pointer-events-none"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div ref={barRef} className="pointer-events-auto bg-[rgba(12,12,16,0.92)] backdrop-blur-[18px] border border-[var(--border-strong)] rounded-2xl shadow-[0_12px_48px_rgba(0,0,0,0.55)] overflow-hidden">
+      <div ref={barRef} className="pointer-events-auto bg-[color-mix(in_srgb,var(--bg-surface)_94%,transparent)] backdrop-blur-[18px] border border-[var(--border-strong)] rounded-2xl shadow-[var(--shadow)] overflow-hidden">
 
         {/* ── Step content — crossfades between steps ── */}
         <AnimatePresence mode="wait" initial={false}>
@@ -515,6 +622,30 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
           )}
         </div>
 
+        {/* ── Meeting row: only for whoever presents ── */}
+        {presenting && (
+          <div className="px-3 py-1.5 border-t border-[var(--border)]">
+            {noteOpen ? (
+              <div className="flex items-start gap-1">
+                <div className="flex-1 min-w-0"><MeetingItemForm owners={owners} onSave={saveItem} onClose={() => setNoteOpen(false)} /></div>
+                <button onClick={() => setNoteOpen(false)} title={tm('item.close')} aria-label={tm('item.close')} className={navBtn}><Icons.X size={13} /></button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 overflow-x-auto md:flex-wrap md:overflow-visible" role="toolbar" aria-label={tm('tools.label')}>
+                <MeetingTool icon={<Icons.Plus size={13} />} label={tm('tools.note')} hint="N" onClick={() => setNoteOpen(true)} />
+                {items.length > 0 && (
+                  <MeetingTool icon={<Icons.Sheet size={13} />} label={tm('tools.minutes', { count: items.length })} onClick={() => setMinutesOpen(true)} />
+                )}
+                <MeetingTool icon={<Icons.Devices size={13} />} label={tm('tools.presenter')} hint="P" active={presenterOpen} desktop
+                  onClick={() => { if (!presenterOpen) trackFeatureUsed({ feature: 'meeting_presenter' }); setPresenterOpen(!presenterOpen) }} />
+                <MeetingTool icon={<span className="w-2.5 h-2.5 rounded-full bg-[var(--danger)]" />} label={tm('tools.pointer')} hint="L" active={pointer} desktop onClick={() => setPointer(!pointer)} />
+                <MeetingTool icon={<span className="w-3 h-2.5 rounded-[2px] bg-current" />} label={tm('tools.blank')} hint="B" onClick={() => setBlank(true)} />
+                <MeetingTool icon={<Icons.Reset size={13} />} label={tm('tools.recenter')} hint="R" onClick={() => flyToStop.current()} />
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ── Controls row ── */}
         <div className="flex items-center gap-0.5 px-2 py-1.5 border-t border-[var(--border)]">
           <button onClick={exitPlayback} title={`${t('player.exit')} (Esc)`} className={navBtn}>
@@ -584,7 +715,7 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
               <Icons.Film size={14} />
             </button>
             {videoMenu && (
-              <div role="menu" aria-label={t('player.video')} className="absolute bottom-full right-0 mb-2 w-44 rounded-xl border border-[var(--border-strong)] bg-[rgba(12,12,16,0.96)] p-1 shadow-[0_12px_32px_rgba(0,0,0,0.5)]">
+              <div role="menu" aria-label={t('player.video')} className="absolute bottom-full right-0 mb-2 w-44 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1 shadow-[var(--shadow)]">
                 <p className="px-2 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-faint)]">{t('player.video')}</p>
                 {VIDEO_FORMATS.map((f) => (
                   <button key={f.id} role="menuitem" onClick={() => handleVideo(f.id)}
@@ -612,6 +743,37 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
           <CaptureToolbar viewerApiRef={viewerApiRef} replay={ownsCaptureReplay} />
         </div>
       </div>
+
+      {presenting && pointer && <PointerDot />}
+      {presenting && blank && <BlankScreen onClose={() => setBlank(false)} />}
+      <React.Suspense fallback={null}>
+        {presenting && presenterOpen && (
+          <PresenterWindow
+            steps={tour.steps} stepIndex={stepIndex} titleOf={titleOf} items={items} owners={owners} blank={blank}
+            onGo={setStepIndex} onBlank={() => setBlank(!blank)} onSaveItem={saveItem} onKey={onKey} onClose={closePresenter}
+          />
+        )}
+        {presenting && minutesOpen && <MinutesModal onFinish={() => { setMinutesOpen(false); exitPlayback() }} />}
+      </React.Suspense>
     </motion.div>
+  )
+}
+
+function MeetingTool({ icon, label, hint, active = false, desktop = false, onClick }: {
+  icon: React.ReactNode; label: string; hint?: string; active?: boolean
+  /** Needs a mouse or a second screen: not offered on a phone. */
+  desktop?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      // Off the focus order of Space: the next press must advance, not repeat this.
+      onClick={(e) => { e.currentTarget.blur(); onClick() }}
+      aria-pressed={active} title={hint ? `${label} (${hint})` : label}
+      className={`${desktop ? 'hidden md:flex' : 'flex'} items-center gap-1.5 h-9 md:h-8 px-2.5 shrink-0 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors ${
+        active ? 'bg-[var(--surface-2)] text-[var(--accent-2)]' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'}`}
+    >
+      {icon}{label}
+    </button>
   )
 }

@@ -6020,6 +6020,7 @@ export default function App() {
                         viewerApiRef={viewerApiRef}
                         ownsCaptureReplay={!toolbarIsFull}
                         shareModelUrls={urlParams.modelUrls}
+                        presenting={!embedChrome.embed}
                       />
                     </React.Suspense>
                   )}

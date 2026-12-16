@@ -36,6 +36,9 @@ interface PresentationStore {
   /** Move a step to a new index (drag-to-reorder / arrow buttons). */
   moveStep: (stepId: string, toIndex: number) => void
   updateCaption: (stepId: string, caption: string) => void
+  /** Edit what a stop says: its narration (shown) or its notes (presenter only). */
+  updateStepText: (stepId: string, patch: { body?: string; notes?: string }) => void
+  setTitle: (title: string) => void
   /** Enter playback at a given step. */
   play: (startAt?: number) => void
   setStepIndex: (index: number) => void
@@ -124,6 +127,20 @@ export const usePresentationStore = create<PresentationStore>()(
           false,
           'updateCaption',
         ),
+
+      updateStepText: (stepId, patch) =>
+        set(
+          (s) => {
+            if (!s.tour) return s
+            const clean = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v || undefined]))
+            return { ...s, tour: { ...s.tour, steps: s.tour.steps.map((st) => st.id === stepId ? { ...st, ...clean } : st) } }
+          },
+          false,
+          'updateStepText',
+        ),
+
+      setTitle: (title) =>
+        set((s) => ({ ...s, tour: { ...(s.tour ?? emptyManualTour()), title } }), false, 'setTitle'),
 
       play: (startAt = 0) =>
         set(
