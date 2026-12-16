@@ -11,6 +11,7 @@ import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { createProject, latest, previous, removeProject, scoreDrop, setArchived, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
+import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { FullViewer } from '../FilePreview'
 import { makeBackup, restoreBackup } from '../../../../lib/workspace/projects/backup'
@@ -123,6 +124,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   const [gone, setGone] = useState(false)
   const last = latest(project), prev = last && previous(project, last.id), drop = scoreDrop(project)
   const rows = [...project.deliveries].reverse()
+  const pub = publishedIn(useGateLog(), project)
   const shown = project.deliveries.find((d) => d.id === look)
 
   const exportCsv = (): void => {
@@ -147,7 +149,10 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
               <Panel key={k} className="p-3 sm:p-4"><p className="text-[12px] text-[var(--text-dim)]">{k}</p><p className="mt-1 text-[20px] sm:text-[24px] font-semibold tabular-nums">{v}</p></Panel>
             ))}
           </div>
-          <div className="mb-5"><VerdictLine project={project} d={last} /></div>
+          <div className="mb-5">
+            <VerdictLine project={project} d={last} />
+            {pub && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{pub.d.label} · {j('Published by {{who}} on {{date}}.', { who: pub.e.by, date: day(pub.e.at) })}{pub.d.id !== last.id && ` ${j('The latest delivery, {{label}}, is not published.', { label: last.label })}`}</p>}
+          </div>
           {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
         </>
       )}
@@ -161,7 +166,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
               <Sparkline values={project.deliveries.map((d) => d.score)} width={560} height={90} className="w-full h-[90px]" /></Panel>
           )}
           {rows.length > 0 && <DataList rows={rows} rowKey={(d) => d.id} primaryHeader={tx('Delivery')}
-            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button><span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
+            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[11.5px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
               { key: 'open', header: tx('Open issues'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },

@@ -126,6 +126,9 @@ describe('delivery report', () => {
     expect(html).not.toMatch(/<script>|<img src=x|<b>W/)
     expect(html).toContain('Does not meet the requirements')
     expect(html).toContain('<html lang="en">')
+    expect(html).not.toContain('Published by')
+    const out = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], issues: null, brand: { studio: '' }, j, lang: 'en', published: { at: '2026-12-17T00:00:00Z', type: 'published', by: '<i>Ana</i>' } })
+    expect(out).toContain('Published by &lt;i&gt;Ana')
   })
   it('does not name requirements the delivery was not checked with', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ checkKey: 'ids:1:a' }), null)
