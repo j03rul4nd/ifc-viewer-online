@@ -120,7 +120,7 @@ export const en: HelpCopy = {
         ['Where to set it', 'Open Settings and find Your brand on viewer and report. Enter the company name, upload a logo (PNG, SVG or JPG, up to 512 KB), pick an accent colour and write a footer line, such as your address or a disclaimer. The preview beside it shows how it will look; press Save.'],
         ['Where it appears', 'Set it once: the validation report and certificate, the quality gate report, the compliance matrix, BCF issues and shared viewer links carry it. Shared links show a "Shared by" bar with your name and colour.'],
         ['Readable colours', 'If text on your colour would be hard to read, the screen says so; pick a darker or lighter one. No colour goes back to the default.'],
-        ['Plans', 'The brand is part of the Team plan. On other plans the reports are printed without a brand. Clear brand removes it everywhere.'],
+        ['Plans', 'The brand is part of the Project plan. On other plans the reports are printed without a brand. Clear brand removes it everywhere.'],
       ],
     },
     delivery: {

@@ -31,6 +31,7 @@ import {
   type ApiKeySummary, type CreatedApiKey, type HistoryCertificate,
 } from '../../lib/cloud/account-client'
 import { planDef } from '../../lib/plans/plans'
+import { planFromStored } from '../../lib/plans/entitlements'
 import { fmtEur } from '../../lib/pricing/checkout'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import { trackCheckoutStarted, trackDashboardCta } from '../../lib/analytics'
@@ -183,7 +184,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
     const token = await getToken?.()
     if (!token || !cloud) { toWaitlist(); return }
     setBusy('checkout'); trackCheckoutStarted({ interval: 'year' })
-    const r = await createCheckout(token, 'year'); setBusy(null)
+    const r = await createCheckout(token, { plan: 'pro', interval: 'year' }); setBusy(null)
     if (r.ok) window.location.href = r.value.url
     else if (isBillingOffCode(r.error.code)) {
       toWaitlist()
@@ -235,7 +236,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   const goPlan = () => { cta('locked_feature'); setTab('overview'); requestAnimationFrame(() => document.getElementById('dash-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }
   const scoreColor = (n: number) => (n >= SCORE_OK ? 'var(--ok)' : 'var(--warn)')
 
-  const planLabel = { free: 'Free', pro: 'Pro', org: 'Organization' }[entitlement.plan]
+  const planLabel = planDef(planFromStored(entitlement.plan)).name
 
   // ── Overview blocks ─────────────────────────────────────────────────────────
   const continueBlock = certs.length > 0 && (

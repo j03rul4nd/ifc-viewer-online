@@ -29,7 +29,7 @@ export const cde: PageCopy = {
       ps: [
         "Dateien: ZIP-Archive, die im Browser entpackt werden, Ordner mit Farbe und Symbol, Anheften, eine Markierung als wichtig, Zuweisen einer Datei mit Kommentar und Fälligkeitsdatum und eine Schnellansicht, die auch auf dem Handy funktioniert. Siehe die [Anleitung zu Dateien](helpFiles).",
         "Team: Rollen in klaren Worten, ein Rollen-Editor mit Schaltern für Ansehen, Bearbeiten und Freigeben je Bereich und eine andere Rolle für eine Person in einem einzelnen Projekt. Siehe die [Anleitung zum Team](helpTeam).",
-        "Suche und Marke: Strg+K (Cmd+K auf dem Mac) findet Dateien, Projekte, Personen, Ansichten und Anleitungen, mit Favoriten und zuletzt Verwendetem. Im Team-Plan stehen Ihr Logo, Name und Ihre Farbe auf Berichten, dem Zertifikat, dem Gate-Bericht, der Compliance-Matrix, BCF-Issues und geteilten Viewer-Links. Siehe die [Anleitung zur Suche](helpSearch) und die [Anleitung zur Marke](helpBrand).",
+        "Suche und Marke: Strg+K (Cmd+K auf dem Mac) findet Dateien, Projekte, Personen, Ansichten und Anleitungen, mit Favoriten und zuletzt Verwendetem. Im Projekt-Plan stehen Ihr Logo, Name und Ihre Farbe auf Berichten, dem Zertifikat, dem Gate-Bericht, der Compliance-Matrix, BCF-Issues und geteilten Viewer-Links. Siehe die [Anleitung zur Suche](helpSearch) und die [Anleitung zur Marke](helpBrand).",
         "Jeder Bereich hat eine kurze geführte Tour, und die Hilfe hat Anleitungen zu [Workflows](helpWorkflows), [Checklisten](helpChecklists), [Lieferungen](helpDelivery) und [Integrationen](helpIntegrations), mit Audit-Log, CSV-Export und mit HMAC-SHA256 signierten Webhooks. Im Early Access bleibt all das in diesem Browser.",
       ],
     },
@@ -53,7 +53,7 @@ export const cde: PageCopy = {
     {
       kind: 'text', label: "Preis", h2: "Was es kostet",
       ps: [
-        "Dateien und Suche sind Teil der Bezahlpläne; Rollen für ein Team gehören zum Team-Plan. Die Abrechnung startet im Januar 2027, die Preise stehen auf der [Preisseite](pricing). Melden Sie sich dort für den Early Access an, und wir schreiben Ihnen, sobald es losgeht.",
+        "Dateien und Suche sind Teil der Bezahlpläne; Rollen für ein Team gehören zum Projekt-Plan. Die Abrechnung startet im Januar 2027, die Preise stehen auf der [Preisseite](pricing). Melden Sie sich dort für den Early Access an, und wir schreiben Ihnen, sobald es losgeht.",
         "Viewer, Validator und [Lieferkontrolle](delivery) bleiben kostenlos und laufen weiter in Ihrem Browser.",
       ],
     },

@@ -120,7 +120,7 @@ export const ca: HelpCopy = {
         ['On es configura', 'Obriu Ajustos i cerqueu La teva marca al visor i a l’informe. Escriviu el nom de l’empresa, pugeu un logotip (PNG, SVG o JPG, fins a 512 KB), trieu un color d’accent i escriviu una línia de peu, com l’adreça o un avís. La vista prèvia del costat mostra com quedarà; premeu Desa.'],
         ['On apareix', 'Es configura una vegada: l’informe de validació i el certificat, l’informe del control de qualitat, la matriu de compliment, les incidències BCF i els enllaços compartits del visor la porten. Els enllaços compartits mostren una barra "Compartit per" amb el vostre nom i color.'],
         ['Colors llegibles', 'Si el text sobre el vostre color fos difícil de llegir, la pantalla ho avisa; trieu-ne un de més fosc o més clar. Sense color torna al predeterminat.'],
-        ['Plans', 'La marca forma part del pla Team. En altres plans els informes s’imprimeixen sense marca. Treu la marca l’elimina de tot arreu.'],
+        ['Plans', 'La marca forma part del pla Projecte. En altres plans els informes s’imprimeixen sense marca. Treu la marca l’elimina de tot arreu.'],
       ],
     },
     delivery: {

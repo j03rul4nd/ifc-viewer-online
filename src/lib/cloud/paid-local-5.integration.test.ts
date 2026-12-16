@@ -105,8 +105,9 @@ describe.skipIf(!API)('paid workspace on the local backend (part 5)', () => {
     }
   })
 
-  it('automations: an e-mail action queues in /mail/outbox after a real delivery is validated — never sent', async () => {
+  it('automations: an e-mail action queues in /mail/outbox after a real delivery is validated — and waits for a person', async () => {
     const to = `coord-${run}@example.com`
+    expect((await paidApi.saveContact({ email: to, consent_source: 'test' })).ok).toBe(true)
     const subj = 'Delivery {{name}} scored {{score}}'
     // Editors and viewers cannot create automations; owners can.
     as('viewer')
@@ -125,7 +126,7 @@ describe.skipIf(!API)('paid workspace on the local backend (part 5)', () => {
     if (!box.ok) throw new Error(box.error.code)
     const mail = box.value.messages.filter((m) => m.ref_id === d.value.deliveryId)
     expect(mail).toHaveLength(1)
-    expect(mail[0]).toMatchObject({ to, status: 'queued', ref_type: 'delivery', created_by: 'automation' })
+    expect(mail[0]).toMatchObject({ to, status: 'awaiting', ref_type: 'delivery', created_by: 'automation' })
     expect(mail[0].subject).toContain(`mail-${run}.ifc`)
     const runs = await paidApi.automationRuns()
     const mineRun = runs.ok ? runs.value.runs.find((r) => r.subject === `delivery:${d.value.deliveryId}`) : undefined

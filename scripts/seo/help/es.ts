@@ -120,7 +120,7 @@ export const es: HelpCopy = {
         ['Dónde se configura', 'Abra Ajustes y busque Tu marca en el visor y el informe. Escriba el nombre de la empresa, suba un logotipo (PNG, SVG o JPG, hasta 512 KB), elija un color de acento y escriba una línea de pie, como su dirección o un aviso. La vista previa de al lado muestra cómo quedará; pulse Guardar.'],
         ['Dónde aparece', 'Se configura una vez: el informe de validación y el certificado, el informe del control de calidad, la matriz de cumplimiento, las incidencias BCF y los enlaces compartidos del visor la llevan. Los enlaces compartidos muestran una barra "Compartido por" con su nombre y su color.'],
         ['Colores legibles', 'Si el texto sobre su color sería difícil de leer, la pantalla lo avisa; elija uno más oscuro o más claro. Sin color vuelve al predeterminado.'],
-        ['Planes', 'La marca forma parte del plan Team. En otros planes los informes se imprimen sin marca. Quitar marca la elimina de todas partes.'],
+        ['Planes', 'La marca forma parte del plan Proyecto. En otros planes los informes se imprimen sin marca. Quitar marca la elimina de todas partes.'],
       ],
     },
     delivery: {

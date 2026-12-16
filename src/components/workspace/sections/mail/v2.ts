@@ -22,14 +22,13 @@ export interface MailCaps {
 
 export const CAPS: Record<MailPlan, MailCaps> = {
   pro: { automations: false, segments: false, abTest: false, ownDomain: false, departments: 1 },
-  team: { automations: true, segments: true, abTest: true, ownDomain: false, departments: 5 },
   reception: { automations: true, segments: true, abTest: true, ownDomain: true, departments: 20 },
   enterprise: { automations: true, segments: true, abTest: true, ownDomain: true, departments: Infinity },
 }
 
 /** The cheapest plan that opens a capability, for the "available in" note. */
 export function planFor(cap: keyof Omit<MailCaps, 'departments'>): MailPlan {
-  return (['pro', 'team', 'reception', 'enterprise'] as MailPlan[]).find((p) => CAPS[p][cap])!
+  return (['pro', 'reception', 'enterprise'] as MailPlan[]).find((p) => CAPS[p][cap])!
 }
 
 /** Without its own domain, mail leaves from ours with the department's name and the company's reply-to. */

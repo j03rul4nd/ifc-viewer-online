@@ -31,10 +31,10 @@ describe('company brand: storage and cleaning', () => {
   it('applies only on a plan that includes W7', () => {
     expect(brandAllowed('free')).toBe(false)
     expect(brandAllowed('pro')).toBe(false)
-    expect(brandAllowed('team')).toBe(true)
+    expect(brandAllowed('reception')).toBe(true)
     expect(effectiveBrand('free', BRAND)).toBeNull()
-    expect(effectiveBrand('team', BRAND)).toEqual(BRAND)
-    expect(effectiveBrand('team', null)).toBeNull()
+    expect(effectiveBrand('reception', BRAND)).toEqual(BRAND)
+    expect(effectiveBrand('reception', null)).toBeNull()
   })
 })
 
@@ -80,7 +80,7 @@ describe('free tool output stays unbranded exactly as today', () => {
   })
 
   it('a team plan prints logo, name, accent with readable text and footer', () => {
-    const out = brandHtml(matrix, effectiveBrand('team', BRAND))
+    const out = brandHtml(matrix, effectiveBrand('reception', BRAND))
     expect(out).toContain('Estudio Norte')
     expect(out).toContain(LOGO)
     expect(out).toContain('background:#1f4e79;color:#ffffff')

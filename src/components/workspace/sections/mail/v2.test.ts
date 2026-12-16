@@ -10,15 +10,15 @@ const mx = mxFor('en')
 const mdt = PROJECTS[0]
 
 describe('plans', () => {
-  it('Pro sends by hand; Team adds automations; own domain only Reception and Enterprise', () => {
+  it('Pro sends by hand; Project adds automations and its own domain', () => {
     expect(CAPS.pro).toMatchObject({ automations: false, segments: false, abTest: false, ownDomain: false })
-    expect(CAPS.team).toMatchObject({ automations: true, ownDomain: false })
-    expect(planFor('automations')).toBe('team')
+    expect(CAPS.reception).toMatchObject({ automations: true, ownDomain: true })
+    expect(planFor('automations')).toBe('reception')
     expect(planFor('ownDomain')).toBe('reception')
   })
   it('without own domain mail leaves from ours, with the department name and the company reply-to', () => {
     const d = DEPARTMENTS[0]
-    expect(senderFor('team', d, true)).toEqual({ from: `${d.senderName} <updates@ifcvieweronline.eu>`, replyTo: d.replyTo, own: false })
+    expect(senderFor('pro', d, true)).toEqual({ from: `${d.senderName} <updates@ifcvieweronline.eu>`, replyTo: d.replyTo, own: false })
     expect(senderFor('reception', d, false).own).toBe(false)
     expect(senderFor('reception', d, true).from).toContain(d.from)
   })

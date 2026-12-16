@@ -9,7 +9,7 @@ import { quoteApi, validationCredits } from './api-cost'
 describe('plan catalogue', () => {
   it('matches the prices decided in D-370', () => {
     expect(planDef('pro')).toMatchObject({ monthlyEur: 29, yearlyEur: 288 })
-    expect(planDef('team')).toMatchObject({ monthlyEur: 71, yearlyEur: 708, unit: 'seat', minUnits: 3 })
+    expect(PLAN_DEFS.some((p) => p.unit === 'seat')).toBe(false) // the per-editor Team plan is gone
     expect(planDef('reception')).toMatchObject({ name: 'Project', monthlyEur: 149, yearlyEur: 1428, fromEur: 149, unit: 'project' })
     expect(planDef('developer')).toMatchObject({ name: 'API', monthlyEur: 99 })
     expect(planDef('enterprise').fromEur).toBe(12000)
@@ -30,17 +30,17 @@ describe('plan catalogue', () => {
     for (const f of PAID_FEATURE_DEFS.filter((x) => x.ai)) expect(f.plan).not.toBe('free')
   })
 
-  it('applies the Team seat minimum and spreads yearly prices', () => {
-    expect(planMonthlyCost('team', 1)).toBe(213)
-    expect(planMonthlyCost('team', 5)).toBe(355)
+  it('prices Project per active project and spreads yearly prices', () => {
+    expect(planMonthlyCost('reception', 1)).toBe(149)
+    expect(planMonthlyCost('reception', 3)).toBe(447)
     expect(planMonthlyCost('pro', 1, 'yearly')).toBeCloseTo(24, 2)
     expect(planMonthlyCost('enterprise')).toBeNull()
   })
 
   it('ranks plans, with Developer beside the ladder', () => {
-    expect(planIncludes('team', 'pro')).toBe(true)
-    expect(planIncludes('pro', 'team')).toBe(false)
-    expect(planIncludes('reception', 'team')).toBe(true)
+    expect(planIncludes('reception', 'pro')).toBe(true)
+    expect(planIncludes('pro', 'reception')).toBe(false)
+    expect(planIncludes('enterprise', 'reception')).toBe(true)
     expect(planIncludes('developer', 'pro')).toBe(false)
     expect(planIncludes('pro', 'developer')).toBe(false)
     expect(planIncludes('enterprise', 'developer')).toBe(true)
@@ -49,13 +49,16 @@ describe('plan catalogue', () => {
 
 describe('entitlements', () => {
   it('maps the stored plan names', () => {
-    expect(planFromStored('org')).toBe('team')
+    for (const p of ['org', 'team', 'reception'] as const) expect(planFromStored(p)).toBe('reception')
+    expect(planFromStored('pro')).toBe('pro')
+    expect(planFromStored('enterprise')).toBe('enterprise')
+    expect(planFromStored('gold' as never)).toBe('free')
     expect(planFromStored(null)).toBe('free')
   })
   it('separates "upgrade" from "coming soon"', () => {
     expect(featureAccess('free', 'certificates')).toMatchObject({ state: 'upgrade', required: 'pro' })
     expect(featureAccess('pro', 'certificates').state).toBe('available')
-    expect(featureAccess('team', 'team_issues').state).toBe('coming_soon')
+    expect(featureAccess('reception', 'team_issues').state).toBe('coming_soon')
     expect(featureById('team_issues')?.status).not.toBe('live')
     expect(featureAccess('pro', 'nope').state).toBe('unknown')
   })
