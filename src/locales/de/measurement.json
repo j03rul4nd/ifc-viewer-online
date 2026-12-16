@@ -248,6 +248,7 @@
     "note": "Hüllquader entlang der Modellachsen."
   },
   "mobile": {
+    "hint": "Punkt antippen. Halten zum genauen Zielen.",
     "list": "Liste",
     "options": "Optionen",
     "latest": "Zuletzt",

@@ -248,6 +248,7 @@
     "note": "Caja envolvente según los ejes del modelo."
   },
   "mobile": {
+    "hint": "Toca un punto. Mantén pulsado para afinar.",
     "list": "Lista",
     "options": "Opciones",
     "latest": "Última",

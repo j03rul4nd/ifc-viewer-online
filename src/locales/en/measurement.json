@@ -248,6 +248,7 @@
     "note": "Bounding box along the model axes."
   },
   "mobile": {
+    "hint": "Tap a point. Hold to aim precisely.",
     "list": "List",
     "options": "Options",
     "latest": "Latest",

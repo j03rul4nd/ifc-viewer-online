@@ -248,6 +248,7 @@
     "note": "Caixa envolupant segons els eixos del model."
   },
   "mobile": {
+    "hint": "Toca un punt. Mantén premut per afinar.",
     "list": "Llista",
     "options": "Opcions",
     "latest": "Darrera",

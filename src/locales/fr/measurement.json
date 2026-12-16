@@ -248,6 +248,7 @@
     "note": "Boîte englobante selon les axes de la maquette."
   },
   "mobile": {
+    "hint": "Touchez un point. Maintenez pour viser.",
     "list": "Liste",
     "options": "Options",
     "latest": "Dernière",

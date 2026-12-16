@@ -22,6 +22,13 @@ export function useMeasureHover(system: MeasureSystem | null): MeasureHover | nu
   return useSyncExternalStore(subscribe, get, get)
 }
 
+/** Where a held finger is aiming, or null. Same channel as the hover. */
+export function useTouchAim(system: MeasureSystem | null): { x: number; y: number } | null {
+  const subscribe = useCallback((cb: () => void) => (system ? system.subscribeHover(cb) : noop), [system])
+  const get = useCallback(() => (system ? system.getTouchAim() : null), [system])
+  return useSyncExternalStore(subscribe, get, get)
+}
+
 export function useSectionSnapshot(system: SectionSystem | null): SectionSnapshot | null {
   const subscribe = useCallback((cb: () => void) => (system ? system.subscribe(cb) : noop), [system])
   const get = useCallback(() => (system ? system.getSnapshot() : null), [system])

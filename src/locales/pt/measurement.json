@@ -248,6 +248,7 @@
     "note": "Caixa envolvente segundo os eixos do modelo."
   },
   "mobile": {
+    "hint": "Toque num ponto. Mantenha para ajustar.",
     "list": "Lista",
     "options": "Opções",
     "latest": "Última",

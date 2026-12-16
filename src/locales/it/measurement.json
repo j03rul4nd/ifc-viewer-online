@@ -248,6 +248,7 @@
     "note": "Box di ingombro secondo gli assi del modello."
   },
   "mobile": {
+    "hint": "Tocca un punto. Tieni premuto per mirare.",
     "list": "Elenco",
     "options": "Opzioni",
     "latest": "Ultima",
