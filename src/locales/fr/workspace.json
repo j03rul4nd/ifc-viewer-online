@@ -2164,5 +2164,11 @@
   "Your project team": "Votre équipe projet",
   "Average quality": "Qualité moyenne",
   "Updated {{date}}": "Mis à jour le {{date}}",
-  "Quality checks by IFC Viewer Online": "Contrôles qualité avec IFC Viewer Online"
+  "Quality checks by IFC Viewer Online": "Contrôles qualité avec IFC Viewer Online",
+  "Design preview · sample data": "Aperçu de conception · données d'exemple",
+  "Management": "Direction",
+  "Modeller": "Modeleur",
+  "Owner": "Propriétaire",
+  "Reviewer": "Relecteur",
+  "Subcontractor": "Sous-traitant"
 }

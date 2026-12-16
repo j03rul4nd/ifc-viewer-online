@@ -2164,5 +2164,11 @@
   "Your project team": "El teu equip de projecte",
   "Average quality": "Qualitat mitjana",
   "Updated {{date}}": "Actualitzat el {{date}}",
-  "Quality checks by IFC Viewer Online": "Comprovacions de qualitat amb IFC Viewer Online"
+  "Quality checks by IFC Viewer Online": "Comprovacions de qualitat amb IFC Viewer Online",
+  "Design preview · sample data": "Previsualització de disseny · dades d'exemple",
+  "Management": "Direcció",
+  "Modeller": "Modelador",
+  "Owner": "Propietari",
+  "Reviewer": "Revisor",
+  "Subcontractor": "Subcontractista"
 }
