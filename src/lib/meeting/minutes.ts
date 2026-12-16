@@ -67,7 +67,7 @@ export function minutesHtml({ title, date, models, items, startedAt, strings: s 
 }
 
 /** Excel runs a cell that starts with one of these as a formula. */
-const csvCell = (v: string): string => {
+export const csvCell = (v: string): string => {
   const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v
   return /[";,\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
