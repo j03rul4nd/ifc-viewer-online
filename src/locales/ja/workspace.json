@@ -2176,5 +2176,7 @@
   "Your container": "あなたのコンテナ",
   "Files that sort themselves into folders": "ファイルが自動でフォルダに整理",
   "3D scenes, workflows and a tender register": "3D シーン、ワークフロー、入札レジスター",
-  "Quality gate, roles and branded client pages": "品質ゲート、ロール、自社ブランドの顧客ページ"
+  "Quality gate, roles and branded client pages": "品質ゲート、ロール、自社ブランドの顧客ページ",
+  "Generating preview…": "プレビューを生成中…",
+  "Regenerate preview": "プレビューを再生成"
 }
