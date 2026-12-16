@@ -243,6 +243,9 @@ h3{font-size:var(--t-l)}
 .proof span{font-size:14px;color:var(--text-2)}
 .proof-note{margin-top:10px;font-size:var(--t-s);color:var(--text-3)}
 .feats{display:grid;gap:72px;padding-top:80px}
+.lclip-grid{display:grid;gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.lclip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lclip video{aspect-ratio:16/9;object-fit:contain}
 .feat{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feat.flip .feat-text{order:2}}
 .num{font-size:var(--t-s);font-weight:600;color:var(--accent-text);font-variant-numeric:tabular-nums}
@@ -363,6 +366,11 @@ h3{font-size:var(--t-l)}
         <figure class="frame"><picture><source srcset="/screens/plans/wukang-3d-light.webp" type="image/webp" /><img src="/screens/plans/wukang-3d-light.jpg" width="2160" height="1350" alt="Real capture: the Wukang Mansion IFC in the viewer, light theme, 3/4 view" loading="lazy" decoding="async" /></picture><figcaption>Real capture: the Wukang Mansion IFC in the viewer, light theme, 3/4 view</figcaption></figure>
       </section>
     </div>
+
+    <section class="sec wrap lclips" id="clips" aria-labelledby="clips-h">
+      <h2 id="clips-h">See it in the app</h2>
+      <div class="lclip-grid"><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/files.jpg" aria-label="A little CDE"><source src="/media/launch/en/files.mp4" type="video/mp4" /></video><figcaption>A little CDE</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/workflow.jpg" aria-label="Client workflow from their IDS or Excel"><source src="/media/launch/en/workflow.mp4" type="video/mp4" /></video><figcaption>Client workflow from their IDS or Excel</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/tender.jpg" aria-label="Tender requirement register"><source src="/media/launch/en/tender.mp4" type="video/mp4" /></video><figcaption>Tender requirement register</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/brand.jpg" aria-label="Your brand on every report"><source src="/media/launch/en/brand.mp4" type="video/mp4" /></video><figcaption>Your brand on every report</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/search.jpg" aria-label="Ctrl+K finds anything"><source src="/media/launch/en/search.mp4" type="video/mp4" /></video><figcaption>Ctrl+K finds anything</figcaption></figure></div>
+    </section>
 
     <section class="sec wrap" aria-labelledby="cmp-h">
       <h2 id="cmp-h">Compared with the usual way</h2>

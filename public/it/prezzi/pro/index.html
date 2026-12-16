@@ -243,6 +243,9 @@ h3{font-size:var(--t-l)}
 .proof span{font-size:14px;color:var(--text-2)}
 .proof-note{margin-top:10px;font-size:var(--t-s);color:var(--text-3)}
 .feats{display:grid;gap:72px;padding-top:80px}
+.lclip-grid{display:grid;gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.lclip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lclip video{aspect-ratio:16/9;object-fit:contain}
 .feat{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feat.flip .feat-text{order:2}}
 .num{font-size:var(--t-s);font-weight:600;color:var(--accent-text);font-variant-numeric:tabular-nums}
@@ -363,6 +366,11 @@ h3{font-size:var(--t-l)}
         <figure class="frame"><picture><source srcset="/screens/plans/wukang-3d-light.webp" type="image/webp" /><img src="/screens/plans/wukang-3d-light.jpg" width="2160" height="1350" alt="Cattura reale: l’IFC Wukang Mansion nel visualizzatore, tema chiaro, vista 3/4" loading="lazy" decoding="async" /></picture><figcaption>Cattura reale: l’IFC Wukang Mansion nel visualizzatore, tema chiaro, vista 3/4</figcaption></figure>
       </section>
     </div>
+
+    <section class="sec wrap lclips" id="clips" aria-labelledby="clips-h">
+      <h2 id="clips-h">Guardalo nell’app</h2>
+      <div class="lclip-grid"><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/it/files.jpg" aria-label="Un piccolo CDE"><source src="/media/launch/it/files.mp4" type="video/mp4" /></video><figcaption>Un piccolo CDE</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/it/workflow.jpg" aria-label="Workflow cliente dal suo IDS o Excel"><source src="/media/launch/it/workflow.mp4" type="video/mp4" /></video><figcaption>Workflow cliente dal suo IDS o Excel</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/it/tender.jpg" aria-label="Registro dei requisiti di gara"><source src="/media/launch/it/tender.mp4" type="video/mp4" /></video><figcaption>Registro dei requisiti di gara</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/it/brand.jpg" aria-label="Il tuo marchio in ogni report"><source src="/media/launch/it/brand.mp4" type="video/mp4" /></video><figcaption>Il tuo marchio in ogni report</figcaption></figure><figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/it/search.jpg" aria-label="Ctrl+K trova tutto"><source src="/media/launch/it/search.mp4" type="video/mp4" /></video><figcaption>Ctrl+K trova tutto</figcaption></figure></div>
+    </section>
 
     <section class="sec wrap" aria-labelledby="cmp-h">
       <h2 id="cmp-h">Rispetto al metodo abituale</h2>

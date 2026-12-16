@@ -57,6 +57,34 @@ export const FEATURE_MEDIA: Record<DetailPlan, Media[]> = {
   project: [{ still: `${R}delivery-result-light.jpg` }, { still: `${R}ids-editor.jpg` }, { still: `${R}delivery-result-dark.jpg` }, { still: `${P}wukang-health.jpg` }],
 }
 
+/** Launch clips (public/media/launch, ×10 languages) matched to each plan's features. Played only on request. */
+export const PLAN_CLIPS: Record<DetailPlan, string[]> = {
+  report: [],
+  pro: ['files', 'workflow', 'tender', 'brand', 'search'],
+  project: ['gate', 'roles', 'workflow', 'tender'],
+}
+const CLIPS_H: Record<PricingLang, string> = {
+  en: 'See it in the app', es: 'Míralo en la aplicación', de: 'So sieht es in der App aus', fr: 'Voir dans l’application', pt: 'Veja na aplicação',
+  it: 'Guardalo nell’app', ca: 'Mira-ho a l’aplicació', zh: '在应用中查看', ja: 'アプリで見る', th: 'ดูในแอป',
+}
+type LaunchVideo = { id: string; lang: string; orientation: string; title: string; src: string; poster: string }
+const LAUNCH: LaunchVideo[] = JSON.parse(readFileSync(path.join(ROOT, 'public', 'media', 'launch', 'manifest.json'), 'utf8')).videos
+function launchClips(lang: PricingLang, plan: DetailPlan): string {
+  const items = PLAN_CLIPS[plan].map((id) => {
+    const pick = (l: string) => LAUNCH.find((v) => v.id === id && v.lang === l && v.orientation === 'horizontal')
+    const v = pick(lang) ?? pick('en')
+    if (!v) return ''
+    return `<figure class="frame lclip"><video controls muted playsinline preload="none" width="1920" height="1080" poster="${v.poster}" aria-label="${esc(v.title)}"><source src="${v.src}" type="video/mp4" /></video><figcaption>${esc(v.title)}</figcaption></figure>`
+  }).join('')
+  if (!items) return ''
+  return `
+    <section class="sec wrap lclips" id="clips" aria-labelledby="clips-h">
+      <h2 id="clips-h">${esc(CLIPS_H[lang])}</h2>
+      <div class="lclip-grid">${items}</div>
+    </section>
+`
+}
+
 function media(m: Media, alt: string, note: string, eager = false): string {
   if ('still' in m) {
     const { w, h } = jpgSize(m.still)
@@ -191,7 +219,7 @@ ${alternates}
 
     <div class="wrap feats">${features}
     </div>
-
+${launchClips(lang, plan)}
     <section class="sec wrap" aria-labelledby="cmp-h">
       <h2 id="cmp-h">${esc(d.compareH)}</h2>
       <div class="tbl"><table class="d-cmp">
@@ -251,7 +279,7 @@ export const DETAIL_CSS = `
 .proof strong{font-size:32px;font-weight:650;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
 .proof span{font-size:14px;color:var(--text-2)}
 .proof-note{margin-top:10px;font-size:var(--t-s);color:var(--text-3)}
-.feats{display:grid;gap:72px;padding-top:80px}
+.feats{display:grid;gap:72px;padding-top:80px}\n.lclip-grid{display:grid;gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr)}\n@media (min-width:760px){.lclip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n.lclip video{aspect-ratio:16/9;object-fit:contain}
 .feat{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}.feat.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feat.flip .feat-text{order:2}}
 .num{font-size:var(--t-s);font-weight:600;color:var(--accent-text);font-variant-numeric:tabular-nums}

@@ -300,7 +300,7 @@ describe('certified-pack tripwire and Solibri anchor (T-435)', () => {
 })
 
 describe('pricing page as a story (T-436)', () => {
-  const BLOCKS = ['hero', 'scenes', 'plans', 'compare', 'faq', 'close']
+  const BLOCKS = ['hero', 'plans', 'scenes', 'compare', 'faq', 'close']
 
   it.each(PRICING_LANGS)('%s: the 6 blocks in order', (lang) => {
     const doc = new JSDOM(renderPricingPage(lang)).window.document
