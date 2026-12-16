@@ -5,7 +5,7 @@
 // injectLandingContent() in vite.config.ts (English).
 
 import { STORY } from '../../src/components/landing/home-story'
-import { WORKSPACE_AREAS, WORKSPACE_COPY, AREA_CLIP, areaHref, clipFor, filmLabel } from '../../src/components/landing/home-workspace'
+import { WORKSPACE_COPY, clipFor, filmLabel, seeAll } from '../../src/components/landing/home-workspace'
 import { homeLang } from '../../src/components/landing/home-copy'
 import { DELIVERY_SLUG } from '../../src/components/landing/home-showcase'
 import { validatorPath } from '../../src/lib/localized-landings'
@@ -52,22 +52,16 @@ export function storySectionsHtml(lang: string): string {
 }
 
 /**
- * The workspace: text, a link to each landing, and each clip as a link around
- * its lazy poster (no <video> in the first paint, so no poster fetch up front).
+ * The workspace: text, the film as a link around its lazy poster (no <video> in
+ * the first paint, so no poster fetch up front) and the link to every clip.
  */
 export function workspaceHtml(lang: string): string {
   const l = homeLang(lang)
   const w = WORKSPACE_COPY[l]
-  const poster = (id: string, label: string) => {
-    const v = clipFor(id, l)
-    return v ? `<p><a href="${SITE}${v.src}"><img src="${v.poster}" alt="${esc(label)}" width="${v.width}" height="${v.height}" loading="lazy" decoding="async" style="width:100%;height:auto"></a></p>` : ''
-  }
-  const items = WORKSPACE_AREAS.map((a) => {
-    const id = AREA_CLIP[a]
-    const it = w.items[a]
-    return `<article><h3>${esc(it.title)}</h3>${id ? poster(id, it.title) : ''}<p>${esc(it.body)}</p><p><a href="${SITE}${areaHref(a, l)}">${esc(w.more)}</a></p></article>`
-  }).join('')
-  return `<section id="workspace"><h2>${esc(w.title)}</h2><p>${esc(w.body)}</p>${poster('launch', filmLabel(l))}${items}</section>`
+  const v = clipFor('launch', l)
+  const all = seeAll(l)
+  const film = v ? `<p><a href="${SITE}${v.src}"><img src="${v.poster}" alt="${esc(filmLabel(l))}" width="${v.width}" height="${v.height}" loading="lazy" decoding="async" style="width:100%;height:auto"></a></p>` : ''
+  return `<section id="workspace"><h2>${esc(w.title)}</h2><p>${esc(w.body)}</p>${film}<p><a href="${SITE}${all.href}">${esc(all.label)}</a></p></section>`
 }
 
 /** The founder list after the proof: the offer and a link to the page with the form. */

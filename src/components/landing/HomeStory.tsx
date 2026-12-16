@@ -8,7 +8,7 @@ import { STORY } from './home-story'
 import { SHOWCASE_COPY } from './home-showcase'
 import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
-import { WORKSPACE_AREAS, WORKSPACE_COPY, AREA_CLIP, areaHref, clipFor, filmLabel, type Clip } from './home-workspace'
+import { WORKSPACE_COPY, clipFor, filmLabel, seeAll, type Clip } from './home-workspace'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 import { useState, type FormEvent } from 'react'
 import { FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from '../../lib/founder/founder-list'
@@ -222,8 +222,8 @@ export function TrustSection({ lang, githubUrl, onNavigateToPrivacy }: { lang: s
   )
 }
 
-// ── 5b. The workspace: launch film + one card per area, clips on demand ──────
-// A card shows a lazy poster; the <video preload="none"> exists only after a
+// ── 5b. The workspace: the launch film on demand + a button to /videos/ ──────
+// The film shows a lazy poster; the <video preload="none"> exists only after a
 // click, so nothing here competes with the hero image for LCP.
 function ClipPlayer({ clip, label, short, big }: { clip: Clip; label: string; short?: string; big?: boolean }) {
   const [on, setOn] = useState(false)
@@ -250,35 +250,21 @@ export function WorkspaceSection({ lang }: { lang: string }) {
   const l = homeLang(lang)
   const c = WORKSPACE_COPY[l]
   const film = clipFor('launch', l)
+  const all = seeAll(l)
   return (
     <section id="workspace" {...{ [SECTION_ATTR]: 'workspace' }} className={SECTION} aria-labelledby="workspace-heading" data-testid="home-workspace">
-      <div className="max-w-[1200px] mx-auto">
-        <div className="grid gap-6 lg:gap-12 lg:grid-cols-12 items-center mb-10 sm:mb-14">
-          <div className="lg:col-span-5">
-            <div className={LABEL}>{c.label}</div>
-            <h2 id="workspace-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
-            <p className="text-[15px] sm:text-[16px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-0">{c.body}</p>
-          </div>
-          <div className="lg:col-span-7">
-            {film && <ClipPlayer clip={film} label={filmLabel(l)} short={c.play} big />}
-            {film && film.lang !== l && <p className="text-[13px] text-[var(--text-dim)] mt-2 mb-0">{c.inEnglish}</p>}
-          </div>
+      <div className="max-w-[1200px] mx-auto grid gap-8 lg:gap-12 lg:grid-cols-12 items-center">
+        <div className="lg:col-span-5">
+          <div className={LABEL}>{c.label}</div>
+          <h2 id="workspace-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
+          <p className="text-[15px] sm:text-[16px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-6">{c.body}</p>
+          <a href={`${import.meta.env.BASE_URL}${all.href.slice(1)}`} data-cta="home_videos" className="inline-flex items-center gap-2 h-11 px-5 rounded-lg border border-[var(--border-strong)] text-[var(--text)] text-[15px] font-medium no-underline hover:border-[var(--accent)]">
+            {all.label}<Icons.ArrowRight size={15} />
+          </a>
         </div>
-        <div className="grid gap-10 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {WORKSPACE_AREAS.map((area) => {
-            const id = AREA_CLIP[area]
-            const clip = id ? clipFor(id, l) : null
-            const item = c.items[area]
-            return (
-              <article key={area} data-area={area} className="flex flex-col">
-                {clip && <ClipPlayer clip={clip} label={c.play} />}
-                <h3 className={`text-[16px] font-semibold tracking-tight m-0 mb-1.5 ${clip ? 'mt-4' : ''}`}>{item.title}</h3>
-                <p className="text-[14px] text-[var(--text-dim)] leading-[1.55] m-0 mb-3">{item.body}</p>
-                {clip && clip.lang !== l && <p className="text-[13px] text-[var(--text-dim)] m-0 mb-2">{c.inEnglish}</p>}
-                <a href={`${import.meta.env.BASE_URL}${areaHref(area, l).slice(1)}`} className={LINK}>{c.more}<Icons.ArrowRight size={14} /></a>
-              </article>
-            )
-          })}
+        <div className="lg:col-span-7">
+          {film && <ClipPlayer clip={film} label={filmLabel(l)} short={c.play} big />}
+          {film && film.lang !== l && <p className="text-[13px] text-[var(--text-dim)] mt-2 mb-0">{c.inEnglish}</p>}
         </div>
       </div>
     </section>
