@@ -12,6 +12,7 @@ import {
   disableAnalytics, initAnalytics,
   trackBatchFolderInterest, trackRequirementsLinkCreated, trackRequirementsLinkOpened, trackRequirementsVerdict,
   trackServerProcessingInterest, trackServerProcessingOffered,
+  trackRequirementsPackageCreated, trackSubmissionLinkCreated, trackSubmissionChecked, trackSubmissionReportDownloaded,
 } from './analytics'
 
 function fireAll(): void {
@@ -20,6 +21,10 @@ function fireAll(): void {
   trackRequirementsVerdict({ pass: true, score_bucket: '80' })
   trackServerProcessingOffered({ file_size_mb: 250 })
   trackServerProcessingInterest({ file_size_mb: 250 })
+  trackRequirementsPackageCreated({ has_score: true, has_ids: true, has_naming: false, has_profile: true, source: 'builder' })
+  trackSubmissionLinkCreated({ has_score: true, has_ids: true, has_naming: false })
+  trackSubmissionChecked({ pass: false, role: 'receiver', batch_size: 3, score_bucket: '60', ids_pass: true, demo: false })
+  trackSubmissionReportDownloaded({ format: 'csv', scope: 'summary' })
   trackBatchFolderInterest({ file_count: 4, step: 'clicked' })
 }
 
@@ -36,7 +41,9 @@ describe('measurement events', () => {
     fireAll()
     expect(vi.mocked(posthog.capture).mock.calls.map((c) => c[0])).toEqual([
       'requirements_link_created', 'requirements_link_opened', 'requirements_verdict',
-      'server_processing_offered', 'server_processing_interest', 'batch_folder_interest',
+      'server_processing_offered', 'server_processing_interest',
+      'requirements_package_created', 'submission_link_created', 'submission_checked', 'submission_report_downloaded',
+      'batch_folder_interest',
     ])
     expect(posthog.capture).toHaveBeenLastCalledWith('batch_folder_interest', { file_count: 4, step: 'clicked' })
   })

@@ -4,6 +4,7 @@
 // the viewport and the main thread is idle, or on click with lazy="click".
 // The engine is injected as a classic script, so it needs no CORS on any host.
 import { decodeConfig, type TrackerConfig } from './config'
+import { cssColor, cssNumber } from './css-safe'
 
 const SRC = (document.currentScript as HTMLScriptElement | null)?.src ?? ''
 const ENGINE = SRC.replace(/[^/]*$/, 'engine.js')
@@ -34,10 +35,11 @@ class TrackingGlobe extends HTMLElement {
     const cfg = this.cfg = this.readConfig()
     const root = this.attachShadow({ mode: 'open' })
     const dark = cfg.theme.preset !== 'light'
-    const bg = cfg.theme.background ?? (dark ? '#100f0c' : '#f4f3f0')
-    const ball = cfg.theme.ocean ?? (dark ? '#131b1b' : '#d6e1e0')
-    const style = this.getAttribute('height') === 'fill' ? 'height:100%' : `height:${cfg.height}px;max-height:100dvh`
-    root.innerHTML = `<style>:host{display:block;contain:content;${style};border-radius:${cfg.theme.radius}px;overflow:hidden;background:${bg}}.ph{position:absolute;inset:0;display:grid;place-items:center}.b{width:min(62%,62cqh,420px);aspect-ratio:1;border-radius:50%;background:${ball}}button{all:unset;cursor:pointer;position:absolute;padding:10px 18px;border-radius:999px;background:#fff;color:#111;font:500 14px system-ui,sans-serif}</style><div class="ph" part="placeholder"><div class="b"></div></div>`
+    const bg = cssColor(cfg.theme.background) ?? (dark ? '#100f0c' : '#f4f3f0')
+    const ball = cssColor(cfg.theme.ocean) ?? (dark ? '#131b1b' : '#d6e1e0')
+    const radius = cssNumber(cfg.theme.radius) ?? 0
+    const style = this.getAttribute('height') === 'fill' ? 'height:100%' : `height:${cssNumber(cfg.height) ?? 0}px;max-height:100dvh`
+    root.innerHTML = `<style>:host{display:block;contain:content;${style};border-radius:${radius}px;overflow:hidden;background:${bg}}.ph{position:absolute;inset:0;display:grid;place-items:center}.b{width:min(62%,62cqh,420px);aspect-ratio:1;border-radius:50%;background:${ball}}button{all:unset;cursor:pointer;position:absolute;padding:10px 18px;border-radius:999px;background:#fff;color:#111;font:500 14px system-ui,sans-serif}</style><div class="ph" part="placeholder"><div class="b"></div></div>`
     this.style.position = this.style.position || 'relative'
     if (cfg.lazy === 'click') {
       const b = document.createElement('button'); b.textContent = this.getAttribute('load-label') ?? '▶'

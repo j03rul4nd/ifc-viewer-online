@@ -12,6 +12,7 @@
 //   • Model-aware — all operations accept an optional modelId so results are
 //     stored under the correct model key when multiple models are loaded.
 
+import type { ContextSummaryV1 } from './context/types'
 import { match } from 'ts-pattern'
 import { useValidationStore } from '../stores/validationStore'
 import { useModelStore }      from '../stores/modelStore'
@@ -167,6 +168,8 @@ export function composeMultiModelResult(
     stats:  { total: allIssues.length, errors, warnings, info, byRule },
     durationMs,
     ...(coverage ? { metadata: { coverage } } : {}),
+    // Federation: the largest model's summary drives context detection.
+    ...pickContextSummary(ids.map((id) => perModel[id].contextSummary)),
   }
   return { ...merged, qualityScore: calculateQualityScore(merged) }
 }
@@ -546,7 +549,7 @@ export async function buildSpatialTree(modelId?: string): Promise<void> {
  *                  worker. Pass true when the user explicitly triggers a re-run
  *                  so that changed profiles / rules always take effect.
  */
-export async function runValidation(modelId?: string, rules?: RulesConfig, force = false): Promise<void> {
+export async function runValidation(modelId?: string, rules?: RulesConfig, force = false, _retried = false): Promise<void> {
   // Resolve the target model — explicit arg wins; otherwise use the active scene model
   const resolvedId  = modelId ?? useSceneStore.getState().activeModelId ?? null
   const ifcBuffer   = resolveBuffer(resolvedId ?? undefined)
@@ -655,6 +658,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     let w0Error: WorkerError | null = null
     let clashCapped: { checkedCount: number; totalCount: number } | undefined
     let unreadableTotal = 0
+    let contextSummary: ContextSummaryV1 | undefined
 
     // Per-rule coverage reported by the workers (key: ruleId). The launcher owns
     // the full attempted set (enabledRuleKeys) and gap-fills the rest as not-run.
@@ -666,6 +670,10 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     // declare the run hung. `settled` guarantees the first terminal event wins, so
     // a `done` arriving 1 ms after the watchdog can't flip error → complete.
     let settled = false
+    // True once worker 0 has answered this run. An error before that, with no
+    // message, is a failed script/WASM load, not a rule crash: retry once on a
+    // fresh worker instead of surfacing "crashed: undefined" to the user.
+    let w0Alive = false
     let lastRuleId: string | null = null
     let watchdogTimer: ReturnType<typeof setTimeout> | null = null
     const clearWatchdog = (): void => {
@@ -737,6 +745,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         stats:     { total: allIssues.length, errors, warnings, info, byRule },
         durationMs,
         metadata:  { coverage, ...(clashCapped ? { clashCapped } : {}) },
+        ...(contextSummary ? { contextSummary } : {}),
       }
 
       const resultParsed = parseValidationResultMsg(mergedResult)
@@ -800,6 +809,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     const handler0 = (e: MessageEvent<ValidatorOutMessage>): void => {
       const raw = e.data
       if (!raw || raw.id !== id) return
+      w0Alive = true
       resetWatchdog()
 
       const parsed = parseValidatorMsg(raw)
@@ -834,6 +844,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
           // Each worker only knows what IT could not read; the user cares about
           // the model, so the counts add.
           unreadableTotal += msg.result?.unreadableEntities ?? 0
+          contextSummary = msg.result?.contextSummary ?? contextSummary
           w0Done = true; tryFinalize()
         })
         .with({ type: 'error' }, (msg) => {
@@ -897,9 +908,17 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
       if (settled) return
       settled = true
       _pool[0] = null
+      if (!w0Alive && !e.message && !_retried) {
+        log.warn('Worker 0 failed to start — retrying once on a fresh worker')
+        cleanup()
+        worker0.terminate()
+        if (worker1) { worker1.terminate(); _pool[1] = null }
+        runValidation(modelId, rules, force, true).then(resolve, reject)
+        return
+      }
       const workerErr = new WorkerError(
         'WORKER_CRASHED',
-        `Validator worker crashed: ${e.message}. Validation is temporarily unavailable.`,
+        `Validator worker crashed: ${e.message || 'the worker failed to start'}. Validation is temporarily unavailable.`,
         { filename: e.filename, lineno: e.lineno, colno: e.colno },
       )
       log.error('Worker 0 script error — disposing instance:', formatDevError(workerErr))
@@ -990,4 +1009,11 @@ export async function runValidationAll(rules?: RulesConfig, force = false): Prom
   publishAggregateResult()
 
   if (firstError) throw firstError
+}
+
+/** Largest model's context summary (by element count), for federated results. */
+export function pickContextSummary(list: (ContextSummaryV1 | undefined)[]): { contextSummary?: ContextSummaryV1 } {
+  let best: ContextSummaryV1 | undefined
+  for (const s of list) if (s && (!best || s.totalElements > best.totalElements)) best = s
+  return best ? { contextSummary: best } : {}
 }

@@ -1,0 +1,164 @@
+{
+  "title": "滑雪",
+  "close": "关闭",
+  "waitingMap": "正在等待地图和地形…",
+  "building": "正在将雪道和缆车贴合到地形上…",
+  "fly": {
+    "title": "沿雪道或缆车飞行",
+    "search": "搜索雪道和缆车",
+    "stop": "停止",
+    "none": "没有该名称的雪道或缆车。"
+  },
+  "peaks": {
+    "open": "识别照片中的山峰",
+    "heic": "暂不支持 HEIC 照片。请将照片导出为 JPEG（共享 → 存储为 JPEG，或 相机 → 格式 → 兼容性最佳）后重试。",
+    "noGps": "这张照片没有 GPS 位置。请开启定位并以 JPEG 格式拍摄。",
+    "noSky": "这张照片中未找到清晰的天际线。",
+    "pick": "选择一张山景照片（带 GPS 的 JPEG）",
+    "working": "正在读取地平线…",
+    "labels": "山峰标注",
+    "fit": "匹配度",
+    "lowFit": "匹配度低：调整方向，直到标注落在山峰上。",
+    "source": "地形：由 DEM 计算的地平线；山峰：OpenStreetMap 贡献者。"
+  },
+  "photo360": {
+    "add": "添加 360 照片",
+    "toggle": "进入 / 退出 360 照片",
+    "failed": "无法放置 360 照片：{{message}}"
+  },
+  "splat": {
+    "hint": "有雪道的高斯泼溅文件（.spz、.ply）吗？将它与 georef.json 一起拖入查看器即可放置在这里。",
+    "tooManySplats": "未打开“{{file}}”：它有 {{count}} 个泼溅点，此设备上限为 {{max}}。",
+    "georef": "未打开“{{file}}”：其 georef.json 无效（{{detail}}）。",
+    "noViewer": "未打开“{{file}}”：3D 视图尚未就绪，请稍后重试。",
+    "failed": "无法将“{{file}}”作为高斯泼溅打开：{{detail}}"
+  },
+  "status": {
+    "title": "缆车和雪道状态",
+    "show": "按状态为缆车和雪道着色",
+    "snapshot": "{{date}} 快照 — 非实时",
+    "note": "为本演示从雪场公开状态页面保存一次。未匹配的缆车和雪道保持原有颜色。",
+    "state": {
+      "open": "开放",
+      "closed": "关闭",
+      "hold": "暂停",
+      "scheduled": "计划中"
+    },
+    "connect": "实时状态来自您雪场自己的数据源。请联系我们进行接入。",
+    "paid": "来自您雪场数据源的缆车和雪道实时状态属于 Pro 功能。"
+  },
+  "weather": {
+    "title": "分区天气",
+    "load": "显示各分区天气",
+    "loading": "正在加载预报…",
+    "retry": "预报不可用。重试",
+    "snow": "积雪（山顶）",
+    "temp": "气温 山顶 / 山脚",
+    "wind": "风速",
+    "freezing": "零度线高度",
+    "source": "预报：{{source}}。仅限演示。",
+    "paid": "分区天气需要付费套餐中的天气数据提供方。"
+  },
+  "ndsi": {
+    "show": "Sentinel-2 积雪覆盖（{{date}}）"
+  },
+  "upsell": {
+    "email": "可用时通过邮件通知我",
+    "submit": "通知我",
+    "thanks": "谢谢，我们会给您写信。",
+    "error": "无法保存邮箱，请重试。"
+  },
+  "legend": {
+    "title": "图例",
+    "green": "绿道（初级）",
+    "blue": "蓝道（简单）",
+    "red": "红道（中级）",
+    "black": "黑道（高级）",
+    "freeride": "自由滑（路线）",
+    "skitour": "登山滑雪",
+    "nordic": "越野滑雪",
+    "sled": "雪橇",
+    "snow_park": "单板公园",
+    "restaurant": "山地餐厅",
+    "cafe": "咖啡馆 / 酒吧",
+    "parking": "停车场",
+    "lake": "湖泊"
+  },
+  "wind": {
+    "title": "风",
+    "show": "显示三维风场",
+    "loading": "正在加载风数据…",
+    "error": "风数据不可用。取消勾选后重试。",
+    "paid": "动态风场和各缆车的风暴露评估属于付费滑雪方案。",
+    "legend": "风速 (km/h)",
+    "scale": {
+      "calm": "静风",
+      "light": "微风",
+      "moderate": "中等",
+      "strong": "强风",
+      "gusty": "阵风"
+    },
+    "exposure": "按风暴露给缆车和雪道着色",
+    "rating": {
+      "good": "良好",
+      "moderate": "一般",
+      "poor": "较差"
+    },
+    "chip": "风暴露：{{rating}}（阵风 {{gust}} km/h）",
+    "note": "风暴露按顶站和沿线的阵风近似阈值估算，并非雪场的运营决定。"
+  },
+  "timeline": {
+    "label": "时间",
+    "play": "播放",
+    "pause": "暂停",
+    "live": "实时",
+    "now": "现在",
+    "ahead": "{{h}} 小时后",
+    "ago": "{{h}} 小时前"
+  },
+  "conditions": {
+    "title": "实时状况",
+    "paid": "雪场缆车状态、积雪和雷达的实时数据属于 Pro 功能。",
+    "loading": "正在加载状况…",
+    "counters": "雪道 {{runs}}/{{runsTotal}}，缆车 {{lifts}}/{{liftsTotal}} 开放",
+    "updated": "更新于 {{time}} · {{source}}",
+    "snapshot": "快照，非实时",
+    "snowLayer": "地形上的积雪",
+    "mode": {
+      "off": "关闭",
+      "depth": "积雪深度",
+      "avalanche": "雪崩危险"
+    },
+    "fresh": "新雪（24 小时）",
+    "noBpa": "目前没有雪崩公告。",
+    "approx": "近似值：将少量报告值和模型值按海拔和坡向分布。",
+    "radar": "降水雷达（最近 2 小时）",
+    "play": "播放",
+    "pause": "暂停",
+    "radarFrames": "{{count}} 帧",
+    "rose": "按坡向的雪崩危险",
+    "bpa": "雪崩危险：{{level}}/5（欧洲等级）",
+    "error": "部分实时数据无法加载。",
+    "card": {
+      "open": "缆车 {{lifts}}/{{liftsTotal}} · 雪道 {{runs}}/{{runsTotal}}",
+      "snow": "积雪 山脚–山顶",
+      "quality": "雪质",
+      "temp": "气温 山顶 / 山脚",
+      "wind": "风",
+      "fresh": "新雪 24h",
+      "bpa": "雪崩",
+      "updated": "更新于 {{time}}"
+    },
+    "quality": {
+      "powder": "粉雪",
+      "spring": "春雪",
+      "hard": "硬雪",
+      "wet": "湿雪"
+    },
+    "forecastNote": "预报时段：缆车状态为最新报告；雪和风为预报。",
+    "modelEstimate": "模型估算",
+    "radarForecast": "雷达只显示观测数据，因此预报时段不显示。",
+    "radarNearest": "该时刻没有雷达图像；显示最接近的一帧（{{time}}）。",
+    "sectors": "区域"
+  }
+}

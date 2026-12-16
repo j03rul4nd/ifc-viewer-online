@@ -10,7 +10,7 @@ Some older notes are written in Spanish.
 
 | Doc | Kind | What it covers |
 |---|---|---|
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Reference | Vercel deploy, build flags, headers, self-hosting |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Reference | Cloudflare Pages deploy (`npm run build && npm run deploy:pages`), demo models, build flags, headers, self-hosting |
 | [REFERENCE_IFC.md](REFERENCE_IFC.md) | Reference | The reference IFC models used for demos and tests |
 | [DEMOS.md](DEMOS.md) | Reference | Demo scenes catalogue: what each shows, how to reproduce and embed it |
 

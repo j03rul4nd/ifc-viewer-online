@@ -5,7 +5,7 @@
 # the queue is empty). Memory: ~4x the largest file (web-ifc holds the model).
 FROM node:22-slim
 WORKDIR /app
-RUN npm init -y >/dev/null && npm install --omit=dev jsdom@29.0.2 >/dev/null
+RUN npm init -y >/dev/null && npm install --omit=dev jsdom@29.1.1 >/dev/null
 COPY dist-runner/ ./
 USER node
 CMD ["node", "runner.mjs"]

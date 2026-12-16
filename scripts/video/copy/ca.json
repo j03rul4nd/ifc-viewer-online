@@ -1,0 +1,125 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "L’espai de treball per a estudis BIM petits",
+    "url": "ifcvieweronline.eu",
+    "cta": "Obre la vista prèvia"
+  },
+  "film": {
+    "title": "Espai de treball d’IFC Viewer Online: pel·lícula de llançament",
+    "hook": "El teu estudi BIM,\nen un sol espai endreçat",
+    "cta": "Obre la vista prèvia"
+  },
+  "inputs": {
+    "assignNote": "Revisa el foc abans de divendres",
+    "client": "Hospital Nord",
+    "searchPerson": "marta",
+    "searchFeature": "control de qualitat",
+    "roleName": "Cap d’obra"
+  },
+  "ui": {
+    "8 requirements": "8 requisits",
+    "Walls carry a fire rating": "Els murs tenen resistència al foc",
+    "9 of 57 walls fail": "9 de 57 murs fallen",
+    "Save": "Desa"
+  },
+  "tender": {
+    "Hospital Norte: EIR rev C": "Hospital Nord: EIR rev. C",
+    "All walls shall carry a fire rating in Pset_WallCommon.": "Tots els murs indicaran la resistència al foc a Pset_WallCommon.",
+    "Walls carry a fire rating (Pset_WallCommon.FireRating)": "Els murs tenen resistència al foc (Pset_WallCommon.FireRating)",
+    "Architecture": "Arquitectura",
+    "9 of 57 walls fail": "9 de 57 murs fallen",
+    "Doors carry a fire rating": "Les portes tenen resistència al foc",
+    "14 of 14 doors pass": "14 de 14 portes compleixen",
+    "Every space has a name and a number": "Cada espai té nom i número",
+    "21 of 21 spaces pass": "21 de 21 espais compleixen",
+    "File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)": "Els noms de fitxer segueixen la ISO 19650-2 (projecte-autor-volum-nivell-tipus-rol-número)",
+    "All disciplines": "Totes les disciplines",
+    "Models are delivered in IFC 4 Reference View": "Els models s’entreguen en IFC 4 Reference View",
+    "No duplicate GlobalIds in any model": "Cap model té GlobalId duplicats",
+    "A BIM execution plan is submitted within 30 days of award": "El pla d’execució BIM s’entrega en 30 dies des de l’adjudicació",
+    "Contractor": "Constructora",
+    "COBie handover for maintainable assets": "Entrega COBie dels actius mantenibles",
+    "Stage 3 delivery: COBie is due at handover": "Entrega de fase 3: el COBie s’entrega al final"
+  },
+  "clips": {
+    "files": {
+      "title": "Un petit CDE",
+      "hook": "Un petit CDE\nper al teu estudi",
+      "beats": {
+        "open": "Cada projecte, al seu lloc",
+        "drop": "Deixa anar el ZIP.\n*Es descomprimeix sol*.",
+        "colour": "Acoloreix les carpetes que més uses",
+        "unpacked": "Carpetes tal com han arribat",
+        "pin": "Fixa a dalt el que importa",
+        "assign": "Assigna-ho, *amb una nota*",
+        "preview": "Vista ràpida,\nsense descarregar res"
+      }
+    },
+    "workflow": {
+      "title": "Flux de client des del seu IDS o Excel",
+      "hook": "El seu IDS o Excel\nes torna el teu flux",
+      "beats": {
+        "bring": "Client nou? Crea una plantilla",
+        "files": "Afegeix el seu IDS i el seu Excel",
+        "propose": "Un clic: *Proposar*",
+        "proposed": "Requisits, control, checklist i passos",
+        "saved": "Desada per al proper projecte",
+        "start": "Comença projectes des d’aquí"
+      }
+    },
+    "tender": {
+      "title": "Registre de requisits del plec",
+      "hook": "Cada clàusula del plec,\n*lligada al model*",
+      "beats": {
+        "register": "Cada clàusula, la seva font i estat",
+        "evidence": "Evidències del model comprovat",
+        "matrix": "Exporta la *matriu de compliment*",
+        "bcf": "El que no compleix, a BCF"
+      }
+    },
+    "gate": {
+      "title": "Control de qualitat a cada pujada",
+      "hook": "Control de qualitat\na *cada pujada*",
+      "beats": {
+        "every": "Cada versió, comprovada i puntuada",
+        "minimum": "Per sota del mínim? Espera.",
+        "reviewer": "Un revisor aprova abans de publicar",
+        "audit": "Cada decisió, al registre"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K ho troba tot",
+      "hook": "*Ctrl+K*\nho troba tot",
+      "beats": {
+        "open": "Una drecera, des de qualsevol pantalla",
+        "files": "Fitxers, per qualsevol part del nom",
+        "people": "Persones del teu equip",
+        "features": "Seccions i eines",
+        "jump": "Intro, i ja hi ets"
+      }
+    },
+    "brand": {
+      "title": "La teva marca a cada informe",
+      "hook": "La teva marca\na *cada informe*",
+      "beats": {
+        "once": "Configura la marca un cop",
+        "logo": "El teu logo",
+        "colour": "El teu color",
+        "preview": "Mira la capçalera en directe",
+        "everywhere": "Informes, matriu, BCF i enllaços"
+      }
+    },
+    "roles": {
+      "title": "Rols d’equip en paraules clares",
+      "hook": "Rols d’equip\nen *paraules clares*",
+      "beats": {
+        "roles": "Rols per a estudi, clients i subcontractes",
+        "create": "Crea el teu propi rol",
+        "free": "Un revisor? *Plaça gratuïta*.",
+        "plain": "Què pot fer i què no, clar",
+        "toggle": "Si puja fitxers,\nocupa plaça de pagament"
+      }
+    }
+  }
+}

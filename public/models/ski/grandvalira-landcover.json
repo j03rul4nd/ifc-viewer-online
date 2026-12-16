@@ -1,0 +1,21 @@
+{
+ "bounds": [
+  1.55,
+  42.48,
+  1.8,
+  42.6
+ ],
+ "crs": "EPSG:4326",
+ "width": 1025,
+ "height": 668,
+ "cellM": 20,
+ "image": "grandvalira-landcover.png",
+ "channels": {
+  "r": "ESA WorldCover 2021 v200 class",
+  "g": "OSM cover (1 wood, 2 scrub, 3 heath, 4 grassland, 5 bare_rock, 6 scree)",
+  "b": "tree fraction x255"
+ },
+ "attribution": "© ESA WorldCover project 2021 (CC BY 4.0)",
+ "ground": "grandvalira-ground-winter.jpg",
+ "groundAttribution": "Sentinel-2 cloudless 2016 by EOX (CC BY 4.0), contains modified Copernicus Sentinel data"
+}

@@ -68,6 +68,10 @@
     "fixable": "Correção automática",
     "jumpToElement": "Ir para o elemento em 3D",
     "applyFix": "Aplicar correção",
+    "createIssue": "Criar ocorrência",
+    "issueCreated": "Ocorrência #{{n}} criada para a equipa",
+    "issueExists": "Já aberta como ocorrência #{{n}}",
+    "issueFailed": "Não foi possível criar a ocorrência ({{error}})",
     "fixApplied": "Correção aplicada",
     "pendingFix": "Correção pendente",
     "ruleId": "Regra",
@@ -322,7 +326,8 @@
       "revit": "Revit",
       "archicad": "ArchiCAD",
       "tekla": "Tekla",
-      "allplan": "Allplan"
+      "allplan": "Allplan",
+      "civil3d": "Civil 3D"
     },
     "detected": "Exportado a partir de {{app}}"
   },
@@ -520,5 +525,142 @@
   "runDiff": {
     "summary": "Desde a última execução: {{resolved}} resolvidos · {{added}} novos",
     "scoreDelta": "{{delta}} pts"
+  },
+  "painCard": {
+    "aria": "Oferta de controlo de entregas",
+    "idsFailed_one": "{{count}} de {{total}} requisito IDS falhou neste modelo",
+    "idsFailed_other": "{{count}} de {{total}} requisitos IDS falharam neste modelo",
+    "scoreLow": "Health Score {{score}}: abaixo dos {{min}} que aceitaria",
+    "offer": "Verifique cada entrega dos subempreiteiros com estes requisitos antes de a aceitar.",
+    "product": "Controlo de entregas IFC (acesso antecipado)",
+    "cta": "Configurar controlo de entregas",
+    "emailLabel": "Ou deixe o seu email para o acesso antecipado:",
+    "submit": "Pedir acesso",
+    "thanks": "Obrigado, vamos escrever-lhe sobre o acesso antecipado.",
+    "error": "Não foi possível guardar. Tente novamente.",
+    "dismiss": "Fechar"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} desde a última verificação",
+    "versus": "{{cur}} vs {{prev}}: {{fixed}} corrigidos, {{added}} novos",
+    "changes": "{{fixed}} corrigidos, {{added}} novos",
+    "firstRun": "Verificação guardada para {{project}}. Verifique a próxima versão para ver a evolução.",
+    "deviceOnly": "Apenas este dispositivo",
+    "deviceOnlyTitle": "Guardado neste navegador. Nada é enviado.",
+    "synced": "Sincronizado",
+    "offer": "Mantenha este histórico em todos os seus dispositivos. Grátis.",
+    "offerCta": "Iniciar sessão",
+    "offerDismiss": "Agora não"
+  },
+  "autoFix": {
+    "headline_one": "Este modelo tem {{count}} problema pelo qual o podem devolver",
+    "headline_other": "Este modelo tem {{count}} problemas pelos quais o podem devolver",
+    "headlineCalm_one": "Bom modelo, mas {{count}} erro ainda pode fazer com que o devolvam",
+    "headlineCalm_other": "Bom modelo, mas {{count}} erros ainda podem fazer com que o devolvam",
+    "fixHere": "Corrija-os aqui grátis, um a um",
+    "fixAll": "Corrigir tudo + certificado pronto a enviar",
+    "packTitle": "O pack «corrigir tudo»",
+    "packBody": "Um IFC corrigido, um certificado PDF com o seu logótipo e um link verificável que o seu cliente pode abrir. Abre em janeiro de 2027.",
+    "anchor": "O mesmo no Solibri: desde 1.428 €/ano",
+    "reserve": "Avise-me / reservar o meu pack",
+    "emailPlaceholder": "voce@empresa.com",
+    "consent": "Aceito receber um email quando o pack abrir. Posso cancelar a qualquer momento.",
+    "done": "Feito. Escreveremos quando abrir.",
+    "error": "Não foi possível guardar. Tente novamente.",
+    "dismiss": "Ocultar"
+  },
+  "founder": {
+    "title": "Preço de fundador",
+    "offer": "O Pro abre em janeiro de 2027. Deixe o seu email e guardamos −30 % no primeiro ano.",
+    "placeholder": "voce@empresa.com",
+    "emailLabel": "Email",
+    "submit": "Guardar o meu preço",
+    "thanks": "Feito — o seu preço de fundador está guardado. Escreveremos quando o Pro abrir.",
+    "already": "Já está na lista — o seu preço de fundador está guardado.",
+    "error": "Não foi possível guardar. Tente novamente.",
+    "disabled": "As inscrições não estão abertas neste site de momento.",
+    "consent": "Usamos este email apenas para avisar quando o Pro abrir. Cancele com um clique.",
+    "aria": "Oferta de preço de fundador"
+  },
+  "brandLogo": {
+    "title": "O seu logótipo nos relatórios",
+    "hint": "Aparece no relatório de entrega e fica guardado no certificado. PNG, JPG ou SVG, até 500 KB. Guardado apenas neste navegador.",
+    "upload": "Carregar logótipo",
+    "replace": "Substituir",
+    "remove": "Remover",
+    "errType": "Use um ficheiro PNG, JPG ou SVG.",
+    "errSize": "O ficheiro tem mais de 500 KB.",
+    "errDecode": "Não foi possível ler a imagem.",
+    "errStorage": "Não foi possível guardar o logótipo neste navegador.",
+    "alt": "O seu logótipo"
+  },
+  "verifiedFix": {
+    "nothingKept": "Todas as correções foram revertidas, o ficheiro não foi alterado. Nada para transferir.",
+    "running": "A aplicar correções e a verificar novamente o ficheiro corrigido…",
+    "score": "Pontuação {{before}} → {{after}}",
+    "resolved_one": "{{count}} resolvido",
+    "resolved_other": "{{count}} resolvidos",
+    "rejected_one": "{{count}} correção revertida",
+    "rejected_other": "{{count}} correções revertidas",
+    "review_one": "{{count}} correção precisa de revisão (não aplicada)",
+    "review_other": "{{count}} correções precisam de revisão (não aplicadas)",
+    "download": "Transferir IFC corrigido",
+    "prepare": "Preparar IFC corrigido",
+    "preparing": "A preparar…",
+    "prepareFailed": "Não foi possível preparar, tente novamente",
+    "scoreUpTo_one": "Pontuação {{before}} → até {{after}} (incl. {{count}} correção a rever)",
+    "scoreUpTo_other": "Pontuação {{before}} → até {{after}} (incl. {{count}} correções a rever)",
+    "dismiss": "Fechar",
+    "blockedSize": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente no navegador.",
+    "blockedDevice": "Correções adicionadas sem nova verificação: o ficheiro é demasiado grande para verificar novamente com segurança neste dispositivo.",
+    "failed": "Correções adicionadas, mas a nova verificação falhou.",
+    "failedDevice": "Correções adicionadas sem nova verificação: este dispositivo não tinha memória para isso. Volte a validar num computador para confirmar a pontuação."
+  },
+  "confirmFix": {
+    "open": "Rever e corrigir",
+    "title": {
+      "geo": "Corrigir georreferenciação e unidades",
+      "proxy": "Classificar elementos proxy",
+      "qto": "Escrever quantidades calculadas"
+    },
+    "description": "Nada é escrito até aplicar. O ficheiro corrigido é verificado novamente e qualquer correção que piore a pontuação é revertida.",
+    "loading": "A ler o modelo…",
+    "blocked": {
+      "size": "Este modelo é demasiado grande para pré-visualizar correções no navegador.",
+      "device": "Este modelo é demasiado grande para pré-visualizar correções neste dispositivo. Abra-o num computador."
+    },
+    "error": "Não foi possível ler o modelo: {{message}}",
+    "noModel": "O modelo já não está carregado.",
+    "apply": "Aplicar e verificar novamente",
+    "applying": "A aplicar e a verificar novamente…",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "retry": "Tentar novamente",
+    "errors": {
+      "startup": "O leitor do modelo não arrancou neste dispositivo. Tente novamente daqui a pouco.",
+      "memory": "Este dispositivo ficou sem memória ao ler o modelo. Feche outros separadores ou apps e tente novamente.",
+      "noModel": "O modelo já não está carregado. Abra-o de novo e tente novamente.",
+      "generic": "Não foi possível ler o modelo para esta correção. Tente novamente."
+    }
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "A georreferenciação difere do modelo de referência {{reference}}. Exporte com as mesmas coordenadas partilhadas e conversão de mapa que a referência.",
+      "project-storey-offset": "Os níveis de piso diferem do modelo de referência {{reference}}. Alinhe os níveis com a referência antes de exportar.",
+      "project-origin-shift": "Este modelo está colocado longe do modelo de referência {{reference}}. Verifique as unidades e use a origem partilhada da referência.",
+      "project-discipline-misplaced": "A disciplina deste modelo não corresponde a alguns dos seus elementos ({{classes}}), p. ex. condutas num modelo de estrutura. Provavelmente foi exportado com âmbito ou filtro errados, ou esses elementos pertencem ao modelo de outra disciplina. Reveja o filtro de exportação ou mova-os para o modelo correto."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Prática estrutural: pilares, vigas e barras levam perfil e material no seu tipo (IfcColumnType, IfcBeamType); a medição de aço e a troca com o cálculo leem-nos daí.",
+        "RULE_MISSING_STOREY": "Os modelos de estrutura coordenam-se piso a piso com a arquitetura; peças fora de um piso não podem ser associadas aos níveis de referência."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Os modelos de arquitetura geram as tabelas de portas, janelas e paredes a partir dos seus tipos; elementos sem tipo ficam de fora."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Prática MEP: troços e terminais são dimensionados e especificados no seu tipo (p. ex. IfcDuctSegmentType); sem ele, as tabelas de sistemas ficam vazias."
+      }
+    }
   }
 }

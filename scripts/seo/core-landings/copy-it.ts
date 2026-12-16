@@ -1,4 +1,7 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/it'
+import { cde } from './cde/it'
+import { workflows } from './workflows/it'
 
 // Italian copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Vendor quotes stay in English inside “…”.
@@ -16,6 +19,10 @@ export const copy: LangCopy = {
     pricing: 'Prezzi',
     embedCta: 'Esegui la validazione su un IFC di esempio',
     embedSub: 'Carica il validatore in questa pagina. Nessun file viene inviato.',
+    rulesLabel: 'Le regole',
+    rulesTitle: 'Tutte le regole controllate dal validatore IFC',
+    rulesSub: '{n} regole, raggruppate come nel validatore. Ognuna rimanda a cosa significa e a come correggerla in Revit, Archicad, Tekla, Allplan o Civil 3D.',
+    deliveryNote: 'Controlli i modelli dei subappaltatori? Fissa i requisiti una volta e invia loro un link: <a>prova la demo del controllo consegne</a> (in inglese).',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -91,7 +98,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prezzo', h2: 'Quanto costa',
           ps: [
             'Niente. Il visualizzatore, le 44 regole, l’IDS, le correzioni e tutte le esportazioni di questa pagina sono gratuiti, senza account, anche per lavori commerciali. Il codice sorgente è pubblico con licenza MIT su [GitHub](github).',
-            'I piani a pagamento (Pro a 19 € al mese, Team a 35 € per editor al mese) riguardano ciò che richiede un server, come l’archiviazione dei modelli e i set di regole salvati. Non sono ancora in vendita; la [pagina dei prezzi](pricing) dice che cosa includerà ciascuno.',
+            'I piani a pagamento riguardano ciò che richiede un server, come l’archiviazione dei modelli e i set di regole salvati. Non sono ancora in vendita; la [pagina dei prezzi](pricing) dice che cosa includerà ciascuno.',
           ],
         },
       ],
@@ -353,7 +360,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Prezzo', h2: 'Quanto costa',
           ps: [
             'Il visualizzatore, le regole, l’IDS, le correzioni e le esportazioni sono gratuiti, senza account, anche per progetti commerciali. Il codice sorgente è pubblico con licenza MIT su [GitHub](github).',
-            'I piani a pagamento (Pro a 19 € al mese, Team a 35 € per editor al mese) aggiungeranno ciò che richiede un server; non sono ancora in vendita. Vedi la [pagina dei prezzi](pricing).',
+            'I piani a pagamento aggiungeranno ciò che richiede un server; non sono ancora in vendita. Vedi la [pagina dei prezzi](pricing).',
           ],
         },
       ],
@@ -537,5 +544,8 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['Apri un IFC sul tuo Mac', 'Nel browser, gratis, senza nulla da installare.'],
     },
+    tender,
+    cde,
+    workflows,
   },
 }

@@ -29,6 +29,7 @@ import { trackEmailCaptured, trackFeatureUsed } from '../lib/analytics'
 import BimoMascot from './mascot/BimoMascot'
 import { RULE_COUNT } from '../types'
 import { EBOOKS, PRIMARY_EBOOK, type EbookMeta } from '../lib/ebook'
+import EbookPaidView from './EbookPaidView'
 
 const BASE = (import.meta.env.BASE_URL ?? '/') as string
 const url = (file: string): string => `${BASE}${file}`.replace('//', '/')
@@ -320,9 +321,16 @@ interface EbookViewProps {
 }
 
 export default function EbookView({ onNavigateToLanding, book = PRIMARY_EBOOK }: EbookViewProps) {
+  // Paid books (D-400) get their own sales page; the free landings stay as they are.
+  if (book.paid) return <EbookPaidView onNavigateToLanding={onNavigateToLanding} book={book} />
+  return <FreeEbookView onNavigateToLanding={onNavigateToLanding} book={book} />
+}
+
+function FreeEbookView({ onNavigateToLanding, book }: { onNavigateToLanding: () => void; book: EbookMeta }) {
   const reduced = useReducedMotion()
   const copy    = COPY[book.id] ?? COPY[PRIMARY_EBOOK.id]
-  const others  = EBOOKS.filter(b => b.id !== book.id)
+  const others  = EBOOKS.filter(b => b.id !== book.id && !b.paid)
+  const paidBooks = EBOOKS.filter(b => b.paid)
 
   // `i18n.language` is in the deps on purpose: App's useSeo rewrites
   // document.title whenever the detected locale settles, which can land after
@@ -459,6 +467,13 @@ export default function EbookView({ onNavigateToLanding, book = PRIMARY_EBOOK }:
               <div className="mt-8 space-y-4">
                 {others.map(b => <CompanionCard key={b.id} book={b} />)}
               </div>
+              {paidBooks.map(b => (
+                <p key={b.id} className="mt-6 text-[13px] text-[var(--text-dim)]">
+                  Fixing exports rather than checking them?{' '}
+                  <a href={ebookHref(b)} className="font-medium text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-2 hover:decoration-[var(--accent)]">{b.title}</a>
+                  {' '}— {b.pages} pages, {b.priceEur} €.
+                </p>
+              ))}
             </div>
           </section>
         )}

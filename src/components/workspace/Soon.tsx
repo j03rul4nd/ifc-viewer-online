@@ -30,6 +30,8 @@ export function SoonBanner({ section, source = 'sample', error }: { section: str
     const msg = error.code === 'plan_required' ? tx('Your workspace plan does not include this yet.')
       : error.code === 'forbidden' ? tx('Your role cannot open this. Ask an admin.')
       : error.code === 'not_a_member' ? tx('You are not a member of this organization.')
+      : error.code === 'service_disabled' ? tx('This feature is switched off on the server for now. Showing sample data.')
+      : error.code === 'unauthorized' ? tx('Your session has expired. Sign in again to see live data.')
       : tx('Could not reach the API ({{code}}). Showing sample data.', { code: error.code })
     return <Banner tone="warn" title={tx('Not connected')}>{msg}</Banner>
   }

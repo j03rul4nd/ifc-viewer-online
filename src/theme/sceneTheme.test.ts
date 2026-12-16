@@ -16,9 +16,10 @@ describe('sceneTheme', () => {
     expect(d.directionalIntensity).toBe(1.1)
   })
 
-  it('light grid uses the dark ink the light backdrops need', () => {
+  it('light grid is a warm mid-grey ink, darker than the warm light backdrop', () => {
     const l = SCENE_THEMES.light
-    expect(l.grid).toBe(gridColorFor({ mode: 'gradient', top: l.backgroundTop, bottom: l.backgroundBottom }))
+    expect(l.grid).toBe('#a8a69f')
+    expect(gridColorFor({ mode: 'gradient', top: l.backgroundTop, bottom: l.backgroundBottom })).not.toBe('#2a2d36')
   })
 
   it('both themes define the same keys with hex colours', () => {
@@ -28,6 +29,18 @@ describe('sceneTheme', () => {
         expect(t[k]).toMatch(/^#[0-9a-f]{6}$/)
       }
     }
+  })
+
+  it('highlight palette: both themes tint in brand teal and stays hex', () => {
+    expect(SCENE_THEMES.dark.highlight).toEqual({ hover: '#3cc4bf', select: '#14a39f', selectOpacity: 0.88, tint: true, selectBox: '#3cc4bf', error: '#e5484d', warn: '#f5a623', info: '#5e9ed6', ghost: '#9aa0ae' })
+    const l = SCENE_THEMES.light.highlight
+    expect(l.hover).toBe('#0a8481')
+    expect(l.select).toBe('#0a8481')
+    expect(l.selectOpacity).toBeGreaterThan(SCENE_THEMES.dark.highlight.selectOpacity)
+    expect(Object.keys(l).sort()).toEqual(Object.keys(SCENE_THEMES.dark.highlight).sort())
+    for (const [k, v] of Object.entries(l)) if (typeof v === 'string') expect(v).toMatch(/^#[0-9a-f]{6}$/)
+    expect(SCENE_THEMES.light.ambientIntensity).toBeGreaterThan(SCENE_THEMES.dark.ambientIntensity)
+    expect(SCENE_THEMES.light.directionalIntensity).toBeGreaterThanOrEqual(SCENE_THEMES.dark.directionalIntensity)
   })
 
   it('notifies subscribers on change only, and unsubscribes', () => {

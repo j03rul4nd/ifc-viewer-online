@@ -14,7 +14,7 @@ WASM weight is loaded by the iframe, not your bundle.
   `public/sdk/<version>/ifc-viewer.es.js`, and `public/sdk/versions.json` (also runs as part of `npm run build`)
 - Live demo + web docs: `/<base>/sdk/` (served from `public/sdk/index.html`)
 
-> **Pin a version in production:** `https://www.ifcvieweronline.eu/sdk/1.18.0/ifc-viewer.es.js`.
+> **Pin a version in production:** `https://www.ifcvieweronline.eu/sdk/1.20.0/ifc-viewer.es.js`.
 > See [Versions, caching and compatibility](#versions-caching-and-compatibility).
 
 ## Quick start
@@ -49,7 +49,8 @@ Zero JavaScript — drop a tag into any page or dashboard:
 ```
 
 Attributes: `model`, `ui`, `lang`, `accent`, `validate`, `panel`, `base-url`, and since
-v1.18 `toolbar`, `tools`, `auto-frame`. Events are
+v1.18 `toolbar`, `tools`, `auto-frame`, and since v1.19 `rule`, `flood`,
+`analysis`, `site` (`"lat,lon"`), `explore`, `drawings`. Events are
 re-dispatched as DOM `CustomEvent`s named `ifcviewer:<type>` (`detail` = payload), and
 the underlying `IfcViewer` is on the element's `.viewer`:
 
@@ -84,11 +85,19 @@ const viewer = await IfcViewer.create("#viewer", { model: url })
 | `height` / `width` | number \| string              | `'100%'`    | iframe size (number → px). |
 | `model`    | string                                | —           | Auto-load this public IFC URL once ready. |
 | `background` | preset \| `#rrggbb` \| `#top,#bottom` \| `{ top, bottom? }` | — | Scene background from the first frame (v1.11). Not saved as the visitor's preference. |
-| `map`      | `true` \| `('terrain'\|'buildings'\|'showcase')[]` | — | Put the model on the map once it loads (v1.11). Your page declares tile consent — see [Presentation](#presentation-look-sun-map-v111). |
+| `map`      | `true` \| `('terrain'\|'buildings'\|'showcase'\|'xray'\|'cut')[]` | — | Put the model on the map once it loads (v1.11). `'xray'` / `'cut'` open the underground view (v1.19). Your page declares tile consent — see [Presentation](#presentation-look-sun-map-v111). |
 | `solar` / `moon` | `'MM-DDTHH:MM'` / boolean         | —           | Open the sun study at this site-local time once loaded (v1.11). |
 | `scans`    | string[]                              | —           | Point cloud URLs to load alongside the model (v1.11). |
 | `layers`   | string                                | —           | Data-layer setup to open: URL of a JSON exported from the Data layers panel — live sources, styles, groups, alerts; never keys. Mirrors `?layers=` (v1.16). Also `<ifc-viewer layers="…">`. |
 | `scene`    | string                                | —           | Scene document to open: URL of a `.scene.json` — models, data layers, live device bindings, map, background, camera ([`SCENE_FORMAT.md`](./SCENE_FORMAT.md)). Mirrors `?scene=` (v1.17). Also `<ifc-viewer scene="…">`. |
+| `rule`     | string                                | —           | Once validated, open this rule's group and show its elements in 3D — `'RULE_MISSING_TYPE'`. Mirrors `?rule=` (v1.19). |
+| `flood`    | string                                | —           | Run a rain-flood once the models are in — `'extreme'`, `'storm,1m,closed,loam'`. Mirrors `?flood=` (v1.19). |
+| `analysis` | string                                | —           | Run the solar analysis once the models are in — `'year:passive'`, `'hot:base21'`. Mirrors `?analysis=` (v1.19). |
+| `site`     | `{ lat, lon }`                        | the model's | Study sun and climate at this place. Mirrors `?site=` (v1.19). |
+| `explore`  | boolean                               | preset      | Show or hide the scene explorer over the canvas. Mirrors `?explore=` (v1.19). |
+| `drawings` | `true` \| `'plan'`                    | —           | Open the technical-drawings pane beside the model; `'plan'` also cuts the first floor plan. Mirrors `?drawings=` (v1.19). |
+| `grid`     | boolean                               | `true`      | `false` hides the ground grid under the model. Mirrors `?grid=0` (v1.20). |
+| `finish`   | `'daylight'` \| `'clay'`               | —           | Bright daylight or neutral clay instead of the model's colours. Mirrors `?finish=` (v1.20). |
 | `loadTimeout` | number                             | `120000`    | Reject `add()`/`addFromUrl()` after N ms (`0` disables). A backstop: the viewer now answers every load it accepts with `model-loaded` or `model-error`, including parse failures and cancellations. |
 | `onReady` / `onModelLoaded` / `onModelError` / `onProgress` | function | — | Convenience callbacks (same as `.on(...)`). |
 
@@ -115,7 +124,7 @@ const viewer = await IfcViewer.create("#viewer", { model: url })
 | `getStats()` | `Promise<StatsResult>` — per-category element counts per model (for charts). |
 | `getIssues(opts?)` | `Promise<IssuesResult>` — validation issues for a table (`{ severity?, limit?, modelId? }`). |
 | `checkIds(idsXml)` | `Promise<IdsResult>` — check the model against a buildingSMART **IDS** (`.ids` XML). |
-| `checkEir(profile)` | `Promise<IdsResult>` — check the model against an **EIR** profile: an object, its JSON, or a built-in id such as `'builtin-en14351-1'` (v1.18; see [Declared performance](#declared-performance-en-14351-1-v118)). Same result shape as `checkIds`. |
+| `checkEir(profile)` | `Promise<IdsResult>` — check the model against an **EIR** profile: an object, its JSON, or a built-in id such as `'builtin-en14351-1'` (v1.18; see [Declared performance](#declared-performance-en-14351-1-v118)), or `'builtin-nbs-bos'` for the NBS BIM Object Standard (v1.19). Same result shape as `checkIds`. |
 | `screenshot()` | `Promise<string>` — the current 3D view as a PNG data URL. |
 | `removeModel(modelId)` | Unload a specific model (see `getModels()`). |
 | `hideElements(ids, modelId?)` / `showElements(ids, modelId?)` | Hide / show a set of elements by expressID (defaults to the active model). |
@@ -558,6 +567,13 @@ viewer.on("element-selected", (e) => {
 
 ### Changelog
 
+- **1.20.0** — `grid: false` hides the ground grid; `finish: 'daylight' | 'clay'` changes the look. Same names as URL
+  parameters and `<ifc-viewer>` attributes.
+
+- **1.19.0** — deep links as options: `rule`, `flood`, `analysis`, `site`,
+  `explore`, `drawings`, and `map: ['xray' | 'cut']` for the underground view,
+  each also an `<ifc-viewer>` attribute. No new commands or events: the
+  viewer already answered these as URL parameters.
 - **1.18.0** — catalogue objects in a host app. `getElement()` returns the
   `globalId` (it was always null) and the type's data (`typeName`,
   `typeProperties` with units, `effectivePropertySets`; IFC4 types and IFC2x3

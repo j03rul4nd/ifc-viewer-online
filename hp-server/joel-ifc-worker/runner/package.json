@@ -1,0 +1,16 @@
+{
+  "name": "joel-ifc-worker-runner",
+  "private": true,
+  "type": "module",
+  "description": "Pull runner for cf-jobs large_frag jobs (IFC to .frag) on the shared hp-server.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@thatopen/fragments": "3.4.5",
+    "three": "0.184.0",
+    "web-ifc": "0.0.77"
+  }
+}

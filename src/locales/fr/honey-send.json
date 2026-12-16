@@ -1,0 +1,12 @@
+{
+  "title": "Vous allez l'envoyer ?",
+  "body": "Envoyez-le certifié : IFC corrigé + rapport à votre logo + lien vérifiable.",
+  "reserve": "Prévenez-moi / réserver",
+  "dismiss": "Pas maintenant",
+  "emailPlaceholder": "Votre e-mail",
+  "consent": "J'accepte de recevoir un e-mail sur l'envoi certifié. Je peux me désinscrire à tout moment.",
+  "submit": "Réserver",
+  "sending": "Envoi…",
+  "done": "Réservé. Nous vous écrirons quand ce sera prêt. Votre export ou lien reste inchangé.",
+  "error": "Envoi impossible. Vérifiez l'e-mail et réessayez."
+}

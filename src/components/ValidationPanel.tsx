@@ -8,9 +8,15 @@ import React, {
 } from 'react'
 import { createPortal } from 'react-dom'
 import Bimo from './mascot/Bimo'
+import ProjectMemoryBar from './ProjectMemoryBar'
+import ContextChips from './validation/ContextChips'
+import ProjectOverview from './project/ProjectOverview'
+import ProbableCauseCard from './fix/ProbableCauseCard'
 import { emotionForScore } from './mascot/bimo-face'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
+import { paidApi } from '../lib/cloud/paid-client'
+import { usePaidDataSource } from '../hooks/usePaidQuery'
 import type { TFunction } from 'i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useValidationStore } from '../stores/validationStore'
@@ -28,7 +34,8 @@ import { parseAppUrlParams } from '../lib/url-params'
 
 // Read once, when the page loads: later navigation (landing → viewer) may rewrite the URL.
 const URL_RULE = typeof window === 'undefined' ? undefined : parseAppUrlParams().rule
-import { buildFixGuidCommand, buildRenameCommand, pendingNamesForModel } from '../lib/diffStore'
+import { pendingNamesForModel } from '../lib/diffStore'
+import { getConfirmFixer, getEditField, isAutoFixable, isNameEditable as isNameEditableRule, planFixCommands, selectAutoFixable } from '../lib/autofix/registry'
 import { useBatchFixStore, type FixBatch } from '../stores/batchFixStore'
 import { buildPendingIndex, type PendingIndex } from '../lib/fix/pending'
 import {
@@ -39,12 +46,16 @@ import type { ParsedPattern } from '../lib/fix/name-pattern'
 import { predictScoreAfter } from '../lib/fix/score-delta'
 import { runFixChecks, summarizeFixBatch } from '../lib/fix/fix-run'
 import { benchmarkCandidates, defaultBenchmarkDeps } from '../lib/benchmark-guard'
-import { pickUpsellRule } from '../lib/pricing/catalog'
 import { modelRegistry } from '../lib/model-registry'
 import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
+import { resolveAdviceModelId } from '../lib/autofix/diagnosis-stats'
 import { DEMO_FILENAMES } from '../demo-models/models'
 import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialog'
+// F4 confirm fixes: own chunk, loaded when a "Review and fix" is opened.
+const ConfirmFixDialog = React.lazy(() => import('./fix/ConfirmFixDialog'))
 import BatchFixResultCard, { BatchFixBar, downloadFixedRun, fixCardView } from './fix/BatchFixResultCard'
+import FixResultSummary, { useVerifiedFix } from './fix/FixResultSummary'
+import { statsForShownIssues, withoutVerifiedResolved } from '../lib/autofix/verify-loop'
 import { useEditorHistory } from '../hooks/useEditorHistory'
 import { runValidation, runValidationAll, explainQualityScore, calculateQualityScore } from '../lib/validator'
 import type { ScoreContribution } from '../lib/validator'
@@ -72,11 +83,17 @@ import { buildShareUrl, buildBadgeMarkdown, validationResultToSharePayload } fro
 import { postBenchmark, fetchBenchmark, benchmarkReady, type BenchStats } from '../lib/benchmark'
 import { useIsMobile } from '../hooks/useIsMobile'
 import ValidationPanelMobile from './mobile/ValidationPanelMobile'
-import ScoreUpsell from './pricing/ScoreUpsell'
+import FounderEmailCard from './pricing/FounderEmailCard'
+import PainUpgradeCard from './pro/PainUpgradeCard'
+import { scoreFails } from '../lib/pain/pain-card'
+import { writeIds } from '../lib/ids/ids-writer'
 import { FloodValidationSlot } from '../features/flood/ui/FloodValidationSlot'
 import { DRAWER_DEFAULT_RATIO, DRAWER_MIN_PX, DRAWER_RATIO_MAX, drawerHeightCss } from '../lib/ui/lane'
 import { useLaneStore, selectDrawerReservePx } from '../stores/laneStore'
 import { DrawerResizeGrip } from './DrawerResizeGrip'
+import { AutoFixOffer } from './honey/AutoFixOffer'
+import CertifiedSendOffer from './honey/CertifiedSendOffer'
+import type { SendSurface } from '../lib/honey/events'
 
 // ── Profile i18n ────────────────────────────────────────────────────────────
 // Built-in profiles (basic/quality/coordination/iso19650/lod300) resolve their
@@ -229,8 +246,8 @@ function buildCopyForAIText(result: ValidationResult, fileName: string): string 
 
 function severityBorderColor(sev: ValidationIssue['severity']): string {
   if (sev === 'error')   return 'var(--danger)'
-  if (sev === 'warning') return '#E9A23B'
-  return '#5E9ED6'
+  if (sev === 'warning') return 'var(--warning)'
+  return 'var(--info)'
 }
 
 function SeverityDot({ severity }: { severity: ValidationIssue['severity'] }) {
@@ -249,14 +266,14 @@ function RuleBadge({ ruleId }: { ruleId: string }) {
   const meta   = RULE_METADATA[ruleId]
   const label  = getRuleLabel(ruleId, i18n.language)
   const sev    = meta?.defaultSeverity ?? 'info'
-  const color  = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? '#E9A23B' : '#5E9ED6'
+  const color  = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warning)' : 'var(--info)'
   const std    = meta?.standard
 
   return (
     <span className="inline-flex items-center gap-1">
       <span
         className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold leading-none shrink-0"
-        style={{ background: `${color}18`, color, border: `1px solid ${color}30` }}
+        style={{ background: `color-mix(in srgb, ${color} 9%, transparent)`, color, border: `1px solid color-mix(in srgb, ${color} 19%, transparent)` }}
         title={std ? `${label} · ${std}` : label}
       >
         {label}
@@ -286,21 +303,17 @@ function PathBreadcrumb({ path }: { path: string[] }) {
 
 // ── Which rules allow inline name editing ─────────────────────────────────────
 
-const NAME_EDIT_RULES = new Set([
-  'RULE_EMPTY_NAME', 'RULE_EMPTY_LONGNAME', 'RULE_DUPLICATE_NAME', 'RULE_NAMING_CONVENTION',
-])
-
-function getEditField(ruleId: string): 'Name' | 'LongName' {
-  return ruleId === 'RULE_EMPTY_LONGNAME' ? 'LongName' : 'Name'
-}
+// Rule lists live in the auto-fix registry (src/lib/autofix/registry.ts).
 
 // ── Issue row ─────────────────────────────────────────────────────────────────
 
 function IssueRow({
-  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onAddToBcf, onMute,
+  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onAddToBcf, onMute, onConfirmFix,
 }: {
   issue: ValidationIssue
   hasPendingFix: boolean
+  /** "Review and fix" for rules with a confirm fixer (F4). */
+  onConfirmFix?: (issue: ValidationIssue) => void
   onJumpTo: (issue: ValidationIssue) => void
   onAutoFix: (issue: ValidationIssue) => void
   onNameFix: (issue: ValidationIssue, field: 'Name' | 'LongName', newValue: string) => void
@@ -311,7 +324,7 @@ function IssueRow({
   const [editing, setEditing]     = useState(false)
   const [editValue, setEditValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const isNameEditable = NAME_EDIT_RULES.has(issue.ruleId)
+  const isNameEditable = isNameEditableRule(issue.ruleId)
 
   const startEdit = (): void => {
     setEditValue(issue.elementName === '(empty)' ? '' : issue.elementName)
@@ -378,6 +391,16 @@ function IssueRow({
               {editing ? t('issue.cancel') : hasPendingFix ? t('issue.reEdit') : t('issue.rename')}
             </button>
           )}
+          {onConfirmFix && getConfirmFixer(issue.ruleId) && (
+            <button
+              data-testid="issue-confirm-fix"
+              onClick={() => onConfirmFix(issue)}
+              className="px-2 h-6 rounded text-[10px] font-medium border transition-colors"
+              style={{ background: 'var(--accent)18', color: 'var(--accent)', borderColor: 'var(--accent)33' }}
+            >
+              {t('confirmFix.open')}
+            </button>
+          )}
           {issue.autoFixable && !isNameEditable && (
             <button
               onClick={() => onAutoFix(issue)}
@@ -404,6 +427,7 @@ function IssueRow({
               </svg>
             </button>
           )}
+          <IssueToTeam issue={issue} />
           {onMute && (
             <button
               onClick={() => onMute(issue)}
@@ -438,7 +462,7 @@ function IssueRow({
           <button
             onClick={commitEdit}
             disabled={!editValue.trim()}
-            className="px-2.5 h-7 rounded text-[11px] bg-[var(--accent)] text-white font-medium hover:brightness-110 disabled:opacity-40"
+            className="px-2.5 h-7 rounded text-[11px] bg-[var(--accent)] text-[var(--accent-contrast)] font-medium hover:brightness-110 disabled:opacity-40"
           >
             {t('issue.apply')}
           </button>
@@ -456,12 +480,45 @@ function IssueRow({
   )
 }
 
+/**
+ * Raise a validation result as a Team issue (rule + element GlobalId) when the
+ * workspace is on server data. Nothing in the public preview: there it is null.
+ * The server answers with the open issue already raised for the same rule and
+ * element instead of a duplicate.
+ */
+function IssueToTeam({ issue }: { issue: ValidationIssue }) {
+  const { t } = useTranslation('validation')
+  const live = usePaidDataSource() !== 'sample'
+  const [state, setState] = useState<{ busy: boolean; msg: string | null }>({ busy: false, msg: null })
+  if (!live) return null
+  const create = async (): Promise<void> => {
+    setState({ busy: true, msg: null })
+    const title = `${issue.ruleId}: ${issue.elementName || issue.ifcClass} — ${issue.message}`.slice(0, 200)
+    const res = await paidApi.createIssue({
+      title, rule_id: issue.ruleId, element_guids: issue.globalId ? [issue.globalId] : undefined,
+      priority: issue.severity === 'error' ? 'high' : 'normal',
+    })
+    setState({ busy: false, msg: res.ok
+      ? t(res.value.replayed ? 'issue.issueExists' : 'issue.issueCreated', { n: res.value.issue.number })
+      : t('issue.issueFailed', { error: res.error.code }) })
+  }
+  return (
+    <>
+      {state.msg && <span role="status" className="text-[10px] text-[var(--text-dim)] max-w-[140px] truncate" title={state.msg}>{state.msg}</span>}
+      <button type="button" disabled={state.busy} onClick={() => void create()} title={t('issue.createIssue')}
+        className="px-2 h-6 rounded text-[10px] font-medium border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-dim)] hover:text-[var(--text)] disabled:opacity-50">
+        {t('issue.createIssue')}
+      </button>
+    </>
+  )
+}
+
 // ── Group header ──────────────────────────────────────────────────────────────
 
 function GroupHeader({ label, count, ruleId }: { label: string; count: number; ruleId?: string }) {
   const meta  = ruleId ? RULE_METADATA[ruleId] : undefined
   const sev   = meta?.defaultSeverity
-  const color = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? '#E9A23B' : undefined
+  const color = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warning)' : undefined
   const std   = meta?.standard
 
   return (
@@ -514,7 +571,7 @@ function GroupHeaderRow({
   const label  = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
   const meta   = groupBy === 'rule' ? RULE_METADATA[groupKey] : undefined
   const sev    = meta?.defaultSeverity
-  const color  = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? '#E9A23B' : undefined
+  const color  = sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warning)' : undefined
   const std    = meta?.standard
 
   // Severity distribution within this group
@@ -555,8 +612,8 @@ function GroupHeaderRow({
       {/* Per-severity counts inside the group */}
       <div className="flex items-center gap-1 shrink-0">
         {eCount > 0 && <span className="text-[9px] font-mono text-[var(--danger)]">{eCount}E</span>}
-        {wCount > 0 && <span className="text-[9px] font-mono" style={{ color: '#E9A23B' }}>{wCount}W</span>}
-        {iCount > 0 && <span className="text-[9px] font-mono" style={{ color: '#5E9ED6' }}>{iCount}I</span>}
+        {wCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--warning)' }}>{wCount}W</span>}
+        {iCount > 0 && <span className="text-[9px] font-mono" style={{ color: 'var(--info)' }}>{iCount}I</span>}
       </div>
 
       {/* Total count */}
@@ -758,8 +815,8 @@ function MiniBarChart({
   return (
     <div className="flex h-2 w-14 rounded overflow-hidden gap-px shrink-0" style={{ background: 'var(--border)' }}>
       {errors > 0   && <div style={{ width: `${pE * 100}%`, background: 'var(--danger)', transition: 'width 300ms' }} />}
-      {warnings > 0 && <div style={{ width: `${pW * 100}%`, background: '#E9A23B', transition: 'width 300ms' }} />}
-      {info > 0     && <div style={{ width: `${pI * 100}%`, background: '#5E9ED6', transition: 'width 300ms' }} />}
+      {warnings > 0 && <div style={{ width: `${pW * 100}%`, background: 'var(--warning)', transition: 'width 300ms' }} />}
+      {info > 0     && <div style={{ width: `${pI * 100}%`, background: 'var(--info)', transition: 'width 300ms' }} />}
     </div>
   )
 }
@@ -811,8 +868,7 @@ function RunButton({
       <button
         onClick={onClick}
         disabled={disabled}
-        className="flex items-center gap-1.5 px-3 h-8 rounded-lg text-[11px] font-medium border transition-all disabled:opacity-40 shrink-0"
-        style={{ color: 'var(--ok)', borderColor: 'var(--ok)33', background: 'var(--ok)12' }}
+        className="flex items-center gap-1.5 px-3 h-8 rounded-lg text-[11px] font-medium border border-[var(--border-subtle)] text-[var(--text-dim)] bg-transparent hover:text-[var(--text)] hover:bg-[var(--bg-surface-raised)] transition-all disabled:opacity-40 shrink-0"
         title={note}
       >
         <svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="shrink-0">
@@ -946,9 +1002,9 @@ function ProfileDropdown({
         <div
           key={profile.id}
           className="flex flex-col justify-center gap-2 p-2.5 rounded-lg"
-          style={{ background: 'rgba(224,82,63,0.08)', border: '1px solid rgba(224,82,63,0.3)' }}
+          style={{ background: 'color-mix(in srgb, var(--danger) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)' }}
         >
-          <p className="text-[10px] font-medium" style={{ color: '#e0523f' }}>
+          <p className="text-[10px] font-medium" style={{ color: 'var(--danger)' }}>
             {t('customProfile.deleteConfirm', { defaultValue: 'Delete this profile?' })}
           </p>
           <div className="flex gap-1.5">
@@ -966,7 +1022,7 @@ function ProfileDropdown({
                 if (activeProfileId === customProfile.id) onSelect(null)
               }}
               className="flex-1 h-6 rounded text-[10px] font-semibold transition-colors"
-              style={{ background: 'rgba(224,82,63,0.15)', color: '#e0523f', border: '1px solid rgba(224,82,63,0.3)' }}
+              style={{ background: 'color-mix(in srgb, var(--danger) 15%, transparent)', color: 'var(--danger)', border: '1px solid color-mix(in srgb, var(--danger) 30%, transparent)' }}
             >
               {t('customProfile.deleteYes', { defaultValue: 'Delete' })}
             </button>
@@ -1020,7 +1076,7 @@ function ProfileDropdown({
               onClick={(e) => { e.stopPropagation(); setDeletingId(customProfile.id) }}
               className="w-5 h-5 flex items-center justify-center rounded transition-colors"
               style={{ color: 'var(--text-faint)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(224,82,63,0.12)'; (e.currentTarget as HTMLButtonElement).style.color = '#e0523f' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'color-mix(in srgb, var(--danger) 12%, transparent)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--danger)' }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-faint)' }}
               title={t('profile.deleteCustom')}
             >
@@ -1078,9 +1134,9 @@ function ProfileDropdown({
         left:      dropRect.left,
         width:     dropRect.width,
         maxHeight: 'min(64dvh, 520px)',
-        background: 'rgba(16,16,22,0.98)',
+        background: 'color-mix(in srgb, var(--bg-surface) 98%, transparent)',
         border: '1px solid var(--border)',
-        boxShadow: '0 -8px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.03)',
+        boxShadow: '0 -8px 40px color-mix(in srgb, var(--bg-app) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--text-primary) 3%, transparent)',
         backdropFilter: 'blur(16px)',
       }}
     >
@@ -1205,12 +1261,12 @@ function ProfileDropdown({
 // quality score + category chips (covered = colored, uncovered = muted).
 
 const CAT_COLOR: Record<string, string> = {
-  schema:         '#5E9ED6',
+  schema:         'var(--info)',
   spatial:        'var(--accent)',
   quality:        'var(--ok)',
-  lod:            '#E9A23B',
+  lod:            'var(--warning)',
   iso19650:       'var(--accent)',
-  classification: '#E9A23B',
+  classification: 'var(--warning)',
   mep:            'var(--accent)',
   clash:          'var(--danger)',
 }
@@ -1234,16 +1290,16 @@ function CoverageStrip({ rules, qualityScore, onDismiss }: CoverageStripProps) {
   const score      = Number.isFinite(qualityScore) ? Math.max(0, Math.min(100, Math.round(qualityScore))) : 0
   const scoreColor =
     score >= 80 ? 'var(--ok)' :
-    score >= 50 ? '#E9A23B'   : 'var(--danger)'
+    score >= 50 ? 'var(--warning)'   : 'var(--danger)'
 
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border)] bg-[var(--surface-2)] shrink-0">
-      {/* Score pill */}
+    <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--border-subtle)] shrink-0">
+      {/* Score */}
       <span
-        className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 leading-none"
-        style={{ color: scoreColor, borderColor: `${scoreColor}44`, background: `${scoreColor}14` }}
+        className="inline-flex items-center gap-1.5 text-[12px] font-semibold tabular-nums text-[var(--text)] shrink-0 leading-none"
         title={t('coverage.qualityTitle')}
       >
+        <span className="w-1.5 h-1.5 rounded-full" style={{ background: scoreColor }} aria-hidden />
         {score}
       </span>
 
@@ -1260,11 +1316,11 @@ function CoverageStrip({ rules, qualityScore, onDismiss }: CoverageStripProps) {
           return (
             <span
               key={cat}
-              className="shrink-0 text-[9px] px-1.5 py-0.5 rounded border leading-none font-mono whitespace-nowrap"
+              className="shrink-0 text-[11px] px-2 py-0.5 rounded-full leading-tight whitespace-nowrap"
               style={
                 isActive
-                  ? { background: `${color}14`, color, borderColor: `${color}33` }
-                  : { background: 'transparent', color: 'var(--text-faint)', borderColor: 'var(--border)' }
+                  ? { background: `color-mix(in srgb, ${color} 12%, var(--bg-surface))`, color }
+                  : { background: 'transparent', color: 'var(--text-faint)', boxShadow: 'inset 0 0 0 1px var(--border-subtle)' }
               }
               title={full}
             >
@@ -1335,8 +1391,8 @@ function CoverageIntegrityStrip({ coverage, language }: { coverage: ValidationCo
             <span
               key={e.ruleId}
               title={e.error ?? (e.status === 'failed' ? t('coverage.statusFailed') : t('coverage.statusNotRun'))}
-              className="text-[9px] font-mono px-1.5 py-0.5 rounded border whitespace-nowrap"
-              style={{ color: 'var(--danger)', borderColor: 'color-mix(in srgb, var(--danger) 33%, transparent)', background: 'color-mix(in srgb, var(--danger) 10%, transparent)' }}
+              className="text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap"
+              style={{ color: 'var(--danger)', background: 'color-mix(in srgb, var(--danger) 12%, var(--bg-surface))' }}
             >
               {e.status === 'failed' ? '✕' : '○'} {getRuleLabel(e.ruleId, language)}
             </span>
@@ -1407,10 +1463,10 @@ function ExecutiveSummary({
 
   const grade =
     score >= 85 ? 'excellent' : score >= 70 ? 'good' : score >= 50 ? 'fair' : score >= 30 ? 'poor' : 'critical'
-  const gradeColor = score >= 70 ? 'var(--ok)' : score >= 50 ? '#E9A23B' : 'var(--danger)'
+  const gradeColor = score >= 70 ? 'var(--ok)' : score >= 50 ? 'var(--warning)' : 'var(--danger)'
 
   return (
-    <div className="px-3 py-2.5 border-b border-[var(--border)] bg-[var(--surface-2)] shrink-0">
+    <div className="px-3 py-3 border-b border-[var(--border-subtle)] shrink-0">
       <div className="flex items-center gap-1.5 mb-2">
         {/* Bimo reads the score so the grade lands emotionally, not just as a colour. */}
         <Bimo emotion={emotionForScore(score)} size={26} className="-my-1 -ml-0.5" />
@@ -1502,7 +1558,7 @@ function ScoreSparkline({ runs }: { runs: ValidationRunRecord[] }) {
     return `${x.toFixed(1)},${y.toFixed(1)}`
   }).join(' ')
   const lastScore = scores[scores.length - 1]
-  const lineColor = lastScore >= 80 ? 'var(--ok)' : lastScore >= 50 ? '#E9A23B' : 'var(--danger)'
+  const lineColor = lastScore >= 80 ? 'var(--ok)' : lastScore >= 50 ? 'var(--warning)' : 'var(--danger)'
   return (
     <svg width={W} height={H} className="shrink-0">
       <polyline
@@ -1525,7 +1581,7 @@ function ScoreSparkline({ runs }: { runs: ValidationRunRecord[] }) {
 }
 
 function scoreColor(s: number): string {
-  return s >= 80 ? 'var(--ok)' : s >= 50 ? '#E9A23B' : 'var(--danger)'
+  return s >= 80 ? 'var(--ok)' : s >= 50 ? 'var(--warning)' : 'var(--danger)'
 }
 
 function ValidationHistoryPanel({ onClose }: { onClose: () => void }) {
@@ -1578,7 +1634,7 @@ function ValidationHistoryPanel({ onClose }: { onClose: () => void }) {
             {avgScore != null && (
               <span
                 className="px-1.5 py-0.5 rounded-full font-mono font-bold text-[10px] border leading-none"
-                style={{ color: scoreColor(avgScore), borderColor: `${scoreColor(avgScore)}44`, background: `${scoreColor(avgScore)}14` }}
+                style={{ color: scoreColor(avgScore), borderColor: `color-mix(in srgb, ${scoreColor(avgScore)} 27%, transparent)`, background: `color-mix(in srgb, ${scoreColor(avgScore)} 8%, transparent)` }}
               >
                 {avgScore}
               </span>
@@ -1628,7 +1684,7 @@ function ValidationHistoryPanel({ onClose }: { onClose: () => void }) {
               {/* Score pill */}
               <span
                 className="w-9 text-center px-1.5 py-0.5 rounded-full font-mono font-bold text-[11px] border leading-none shrink-0"
-                style={{ color: c, borderColor: `${c}44`, background: `${c}14` }}
+                style={{ color: c, borderColor: `color-mix(in srgb, ${c} 27%, transparent)`, background: `color-mix(in srgb, ${c} 8%, transparent)` }}
               >
                 {sc}
               </span>
@@ -1688,7 +1744,7 @@ function SearchInput({ value, onChange }: { value: string; onChange: (v: string)
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t('filters.search')}
-        className="h-6 pl-6 pr-6 text-[11px] bg-[var(--surface-2)] border border-[var(--border)] rounded text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none focus:border-[var(--accent)] w-28 transition-colors"
+        className="h-6 pl-6 pr-6 text-[11px] bg-[var(--surface-2)] border border-[var(--border-control)] rounded text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none focus:border-[var(--accent)] w-28 transition-colors"
       />
       {value && (
         <button
@@ -1711,10 +1767,12 @@ interface ValidationPanelProps {
   onJumpToElement?: (expressId: number, modelId?: string) => void
   /** Frame the camera on a set of elements of one model. */
   onFrameElements?: (ids: number[], modelId?: string) => void
+  /** E-PROJECT P7: isolate a cross-model finding's elements in 3D. */
+  onIsolateElements?: (targets: { expressId: number; modelId: string }[]) => void
   viewer?: Pick<ViewerHandle, 'setCameraViewpoint' | 'getCameraViewpoint' | 'takeSnapshot'> | null | undefined
 }
 
-export default function ValidationPanel({ onJumpToElement, onFrameElements, viewer }: ValidationPanelProps) {
+export default function ValidationPanel({ onJumpToElement, onFrameElements, onIsolateElements, viewer }: ValidationPanelProps) {
   const {
     result, partialIssues, isRunning, progress, validationStatus, validationError,
     filters, setFilters,
@@ -1739,6 +1797,12 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
       removeCustomProfile:    s.removeCustomProfile,
     })),
   )
+  // Pain card at a low score: replaces the lighter ScoreUpsell while shown.
+  const [painShown, setPainShown] = useState(false)
+  const painIds = useCallback((): { xml: string; name: string } | null => {
+    const s = useIdsStore.getState()
+    return s.doc ? { xml: writeIds(s.doc), name: s.fileName ?? 'requirements.ids' } : null
+  }, [])
   const { validationPanelOpen, toggleValidationPanel } = useUIStore(
     useShallow((s) => ({ validationPanelOpen: s.validationPanelOpen, toggleValidationPanel: s.toggleValidationPanel })),
   )
@@ -1763,6 +1827,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   const [profileModalOpen, setProfileModalOpen] = useState(false)
   const [editingProfile, setEditingProfile]     = useState<ValidationProfile | undefined>(undefined)
   const [exportModalOpen, setExportModalOpen]   = useState(false)
+  const [sendOffer, setSendOffer]               = useState<SendSurface | null>(null)
   const [copying,         setCopying]           = useState(false)
   const [activePanel, setActivePanel]   = useState<'issues' | 'bcf' | 'history'>('issues')
 
@@ -1785,7 +1850,14 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     setRemediationToolState(tool)
     try { localStorage.setItem('ifc.remediationTool', tool) } catch { /* storage blocked: session only */ }
   }, [])
-  const remediationModelId = useSceneStore((s) => s.activeModelId ?? s.models[0]?.id ?? null)
+  const sceneActiveModelId = useSceneStore((s) => s.activeModelId ?? s.models[0]?.id ?? null)
+  const resultForAdvice = useValidationStore((s) => s.result)
+  // Advice follows the scoped chip / the result's own model, not just the
+  // scene's active model (in a federation that can be the auto-loaded sample).
+  const remediationModelId = useMemo(
+    () => resolveAdviceModelId(modelFilter, resultForAdvice?.issues ?? [], sceneActiveModelId),
+    [modelFilter, resultForAdvice, sceneActiveModelId],
+  )
   const detectedApp = useMemo(
     () => (remediationModelId ? detectAuthoringToolFromBuffer(modelRegistry.getBuffer(remediationModelId)) : null),
     [remediationModelId],
@@ -1845,7 +1917,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
 
   // ── Data ──────────────────────────────────────────────────────────────
 
-  const rawIssues = result?.issues ?? partialIssues
+  // Issues the verified "Fix all" measured as resolved leave the list at once;
+  // the hold is tied to this result, so a re-validation shows the real list.
+  const [verifiedResolved, setVerifiedResolved] = useState<{ result: unknown; modelId: string; resolvedKeys: string[] } | null>(null)
+  const rawIssues = useMemo(() => {
+    const base = result?.issues ?? partialIssues
+    return verifiedResolved && verifiedResolved.result === result ? withoutVerifiedResolved(base, verifiedResolved) : base
+  }, [result, partialIssues, verifiedResolved])
   // A model validated without 3D (its geometry did not fit) has a result but no scene model.
   const hasModel = sceneModels.length > 0 || !!ifcBuffer || !!result
 
@@ -1865,15 +1943,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   // is muted, else recompute over the visible issues so the headline matches the list.
   const stats = useMemo(() => {
     if (!result) return undefined
-    if (mutedCount === 0) return result.stats
-    let errors = 0, warnings = 0, info = 0
-    for (const i of issues) {
-      if (i.severity === 'error') errors++
-      else if (i.severity === 'warning') warnings++
-      else info++
-    }
-    return { ...result.stats, total: issues.length, errors, warnings, info }
-  }, [result, issues, mutedCount])
+    // Muted or verified-fixed issues leave the list: count what is shown.
+    return statsForShownIssues(result.stats, result.issues.length, issues)
+  }, [result, issues])
 
   const displayScore = useMemo(() => {
     if (!result) return null
@@ -2019,29 +2091,36 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     onJumpToElement?.(expressId, modelId)
   }, [setSelection, onJumpToElement])
 
+  const verifyFileNames = useMemo(() => Object.fromEntries(sceneModels.map((m) => [m.id, m.fileName])), [sceneModels])
+  const verifiedFix = useVerifiedFix(addCommand, verifyFileNames)
+  const startVerifiedFix = verifiedFix.start
+  const verifiedState = verifiedFix.state
+  useEffect(() => {
+    if (verifiedState?.status !== 'done') return
+    setVerifiedResolved({ result, modelId: verifiedState.modelId, resolvedKeys: verifiedState.result.resolved })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- bind to the result shown when the loop finished
+  }, [verifiedState])
+
   const handleAutoFix = useCallback((issue: ValidationIssue) => {
-    if ((issue.ruleId === 'RULE_DUPLICATE_GUID' || issue.ruleId === 'RULE_INVALID_GUID_FORMAT') && issue.globalId) {
+    if (isAutoFixable(issue) && issue.globalId) {
       trackGuidFixed({ guid_count: 1 })
       trackIssueFixApplied({ rule_id: issue.ruleId, fix_type: 'auto_fix' })
-      addCommand(buildFixGuidCommand(issue.expressId, issue.globalId, issue.modelId))
+      for (const cmd of planFixCommands(issue)) addCommand(cmd)
     }
   }, [addCommand])
 
   const handleBatchFix = useCallback(() => {
-    const fixable = filtered.filter(
-      (i) => i.autoFixable && (i.ruleId === 'RULE_DUPLICATE_GUID' || i.ruleId === 'RULE_INVALID_GUID_FORMAT') && i.globalId,
-    )
+    const fixable = selectAutoFixable(filtered)
     if (fixable.length === 0) return
     trackGuidFixed({ guid_count: fixable.length })
     trackIssueFixApplied({ rule_id: 'RULE_DUPLICATE_GUID', fix_type: 'batch_guid' })
-    for (const issue of fixable) {
-      addCommand(buildFixGuidCommand(issue.expressId, issue.globalId!, issue.modelId))
-    }
-  }, [filtered, addCommand])
+    // Written, re-validated and guarded before the kept fixes reach the editor.
+    startVerifiedFix(fixable)
+  }, [filtered, startVerifiedFix])
 
   const handleNameFix = useCallback((issue: ValidationIssue, field: 'Name' | 'LongName', newValue: string) => {
-    const oldValue = issue.elementName === '(empty)' ? '' : issue.elementName
-    addCommand(buildRenameCommand(issue.expressId, field, oldValue, newValue, issue.modelId))
+    void field // the fixer knows its field (getEditField)
+    for (const cmd of planFixCommands(issue, { newValue })) addCommand(cmd)
     trackIssueFixApplied({ rule_id: issue.ruleId, fix_type: 'name_edit' })
   }, [addCommand])
 
@@ -2109,6 +2188,11 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   }, [batchIssues, pendingIndex, modelFilter, activeValidationModelId, isRunning, result, fixChecking, spatialTrees, sceneModels, t])
 
   const [batchDialog, setBatchDialog] = useState<{ ruleId: BatchRenameRule; beforeScore: number } | null>(null)
+  // F4 confirm fix ("Review and fix"): which rule's fixer, on which model.
+  const [confirmFix, setConfirmFix] = useState<{ ruleId: string; modelId: string } | null>(null)
+  const handleConfirmFix = useCallback((issue: ValidationIssue) => {
+    if (issue.modelId && getConfirmFixer(issue.ruleId)) setConfirmFix({ ruleId: issue.ruleId, modelId: issue.modelId })
+  }, [])
 
   const planBatch = useCallback((ruleId: BatchRenameRule, pattern: ParsedPattern, keepFirst: boolean): BatchRenamePlan => {
     const fallback = activeValidationModelId ?? undefined
@@ -2342,6 +2426,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
   // Anyone with the link sees the report without uploading anything.
   const handleShareReport = useCallback(async () => {
     if (!result) return
+    setSendOffer('share')
 
     const payload = validationResultToSharePayload(result, sceneModels[0]?.fileName ?? 'model.ifc')
 
@@ -2482,7 +2567,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     }
   }, [openGroups.size, grouped])
 
-  const autoFixableCount = filtered.filter((i) => i.autoFixable).length
+  const autoFixableCount = selectAutoFixable(filtered).length
 
   // ── Flattened virtual list ────────────────────────────────────────────
   // Headers + visible issue rows + "show more" expanders collapse into a single
@@ -2589,6 +2674,21 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
     />
   )
 
+  const confirmFixer = confirmFix ? getConfirmFixer(confirmFix.ruleId) : undefined
+  const confirmFixDialog = confirmFix && confirmFixer && (
+    <React.Suspense fallback={null}>
+      <ConfirmFixDialog
+        key={`${confirmFix.modelId}:${confirmFixer.kind}`}
+        fixer={confirmFixer}
+        modelId={confirmFix.modelId}
+        issues={(result?.issues ?? []).filter((i) => i.modelId === confirmFix.modelId && confirmFixer.ruleIds.includes(i.ruleId))}
+        fileName={verifyFileNames[confirmFix.modelId] ?? 'model.ifc'}
+        addCommand={addCommand}
+        onClose={() => setConfirmFix(null)}
+      />
+    </React.Suspense>
+  )
+
   // Empty names still to fill, offered on the card after a duplicate-name batch.
   const alsoFixEmptyCount = batchState.reasons.RULE_EMPTY_NAME ? 0 : (batchState.counts.RULE_EMPTY_NAME ?? 0)
 
@@ -2616,6 +2716,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             onNameFix: handleNameFix,
             onMute: handleMute,
             onAddToBcf: handleAddIssueToBcf,
+            onConfirmFix: handleConfirmFix,
             onShareReport: handleShareReport,
             onCopyForAI: handleCopyForAI,
             onCopyBadge: handleCopyBadge,
@@ -2626,6 +2727,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
             batchDisabledReason: batchState.reasons,
             onOpenBatchRename: handleOpenBatchRename,
             fixBatch: showFixCard ? fixBatch : null,
+            verifiedFixSummary: <FixResultSummary compact state={verifiedFix.state} onDismiss={verifiedFix.dismiss} />,
             fixModelIds,
             fixRuns,
             fixSummary,
@@ -2638,6 +2740,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           }}
         />
         {batchRenameDialog}
+        {confirmFixDialog}
       </>
     )
   }
@@ -2669,10 +2772,10 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
               <span className="text-[11px] text-[var(--danger)] font-mono">{stats.errors}E</span>
             )}
             {stats.warnings > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: '#E9A23B' }}>{stats.warnings}W</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--warning)' }}>{stats.warnings}W</span>
             )}
             {stats.info > 0 && (
-              <span className="text-[11px] font-mono" style={{ color: '#5E9ED6' }}>{stats.info}I</span>
+              <span className="text-[11px] font-mono" style={{ color: 'var(--info)' }}>{stats.info}I</span>
             )}
             {stats.errors === 0 && stats.warnings === 0 && stats.info === 0 && (
               <span className="text-[11px] text-[var(--ok)] font-mono">✓ {t('results.noIssues')}</span>
@@ -2681,8 +2784,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
               <span
                 className="px-1.5 py-0.5 rounded-full font-mono font-bold text-[10px] border leading-none"
                 style={(() => {
-                  const c = displayScore >= 80 ? 'var(--ok)' : displayScore >= 50 ? '#E9A23B' : 'var(--danger)'
-                  return { color: c, borderColor: `${c}44`, background: `${c}14` }
+                  const c = displayScore >= 80 ? 'var(--ok)' : displayScore >= 50 ? 'var(--warning)' : 'var(--danger)'
+                  return { color: c, borderColor: `color-mix(in srgb, ${c} 27%, transparent)`, background: `color-mix(in srgb, ${c} 8%, transparent)` }
                 })()}
               >
                 {displayScore}
@@ -2729,21 +2832,17 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
               <span className="text-[var(--danger)] shrink-0">{stats.errors}E</span>
             )}
             {stats.warnings > 0 && (
-              <span style={{ color: '#E9A23B' }} className="shrink-0">{stats.warnings}W</span>
+              <span style={{ color: 'var(--warning)' }} className="shrink-0">{stats.warnings}W</span>
             )}
             {stats.info > 0 && (
-              <span style={{ color: '#5E9ED6' }} className="shrink-0">{stats.info}I</span>
+              <span style={{ color: 'var(--info)' }} className="shrink-0">{stats.info}I</span>
             )}
             {stats.total === 0 && (
               <span className="text-[var(--ok)] shrink-0">✓</span>
             )}
             {displayScore != null && (
               <span
-                className="ml-0.5 px-1.5 py-0.5 rounded-full font-bold text-[9px] border leading-none shrink-0"
-                style={(() => {
-                  const c = displayScore >= 80 ? 'var(--ok)' : displayScore >= 50 ? '#E9A23B' : 'var(--danger)'
-                  return { color: c, borderColor: `${c}44`, background: `${c}14` }
-                })()}
+                className="ml-0.5 inline-flex items-center gap-1 font-sans font-semibold text-[12px] tabular-nums text-[var(--text)] leading-none shrink-0"
                 title={[
                   t('coverage.qualityTitle'),
                   coverageIncomplete
@@ -2755,6 +2854,11 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
                     : null,
                 ].filter(Boolean).join(' · ')}
               >
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  aria-hidden
+                  style={{ background: displayScore >= 80 ? 'var(--ok)' : displayScore >= 50 ? 'var(--warning)' : 'var(--danger)' }}
+                />
                 {displayScore}
                 {coverageIncomplete && (
                   <span className="ml-0.5" style={{ color: 'var(--danger)' }}>⚠</span>
@@ -2802,8 +2906,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           <button
             onClick={handleShareReport}
             title={t('actions.shareReportTitle')}
-            className="flex items-center gap-1 px-2 h-6 rounded text-[10px] font-medium border transition-colors shrink-0"
-            style={{ background: 'var(--accent)14', color: 'var(--accent)', borderColor: 'var(--accent)33' }}
+            className="flex items-center gap-1 px-2 h-6 rounded text-[11px] font-medium border border-[var(--border-subtle)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--bg-surface-raised)] transition-colors shrink-0"
           >
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <circle cx="7.5" cy="2" r="1.5" />
@@ -2928,6 +3031,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
           below the profile row, coverage strip and banners: on a laptop it was
           off-screen and 2.4% of validated sessions clicked it. It stays FIRST in
           the scroll, so it is still the first thing seen when the panel opens. */}
+      {/* Momento 3: "sending it on?" — appears after Share / Export was clicked, never before. */}
+      {sendOffer && result && (
+        <CertifiedSendOffer key={sendOffer} surface={sendOffer} className="mx-3 mt-2" />
+      )}
+      {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
+        <AutoFixOffer issues={issues} contributions={contributions} language={i18n.language} onJumpToRule={handleJumpToRule} score={displayScore} />
+      )}
       {!isRunning && result && result.stats.total > 0 && activePanel === 'issues' && (
         <ExecutiveSummary
           score={result.qualityScore ?? 0}
@@ -3007,32 +3117,23 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
         />
       )}
 
-      {/* ── Next step after the score: price-free interest capture, shown to everyone ── */}
-      {/* The rule it names skips what this panel already fixes free (GUIDs, names). */}
-      {result && (
-        <ScoreUpsell
-          score={result.qualityScore ?? 0}
-          modelId={result.issues.find((i) => i.modelId)?.modelId}
-          topRule={pickUpsellRule(result.stats?.byRule ?? {})}
-        />
-      )}
 
       {/* ── Phantom rules notice (Bug 2 fix) ── */}
       {/* Shows when configurable rules are active but won't produce issues with current (empty) config. */}
       {/* Prevents false confidence: user sees "Naming Convention: 0 issues" and thinks model is fine. */}
       {result && showPhantomNotice && unconfiguredRules.length > 0 && (
-        <div className="flex items-center gap-2 px-3 py-1 border-b border-[var(--border)] bg-[var(--surface-2)] shrink-0">
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#E9A23B" strokeWidth="1.3" strokeLinecap="round" className="shrink-0">
+        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border-subtle)] shrink-0">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--warning)" strokeWidth="1.3" strokeLinecap="round" className="shrink-0">
             <circle cx="5" cy="5" r="4.5" />
             <path d="M5 3v2.5M5 7h.01" />
           </svg>
-          <span className="text-[9px] text-[var(--text-faint)] shrink-0">{t('phantom.notice')}:</span>
+          <span className="text-[11px] text-[var(--text-faint)] shrink-0">{t('phantom.notice')}:</span>
           <div className="flex items-center gap-1 flex-1 min-w-0 overflow-x-auto scrollbar-none">
             {unconfiguredRules.map((ruleId) => (
               <span
                 key={ruleId}
-                className="shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded border whitespace-nowrap"
-                style={{ color: '#E9A23B', borderColor: '#E9A23B33', background: '#E9A23B14' }}
+                className="shrink-0 text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap"
+                style={{ color: 'var(--warning)', background: 'color-mix(in srgb, var(--warning) 12%, var(--bg-surface))' }}
                 title={t('phantom.ruleTooltip')}
               >
                 ⚙ {getRuleLabel(ruleId, i18n.language)}
@@ -3053,8 +3154,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
 
       {/* ── Clash cap notice (Bug 1 fix) ── */}
       {result?.metadata?.clashCapped && (
-        <div className="flex items-center gap-2 px-3 py-1 border-b border-[var(--border)] bg-[var(--surface-2)] shrink-0">
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#E9A23B" strokeWidth="1.3" strokeLinecap="round" className="shrink-0">
+        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border-subtle)] shrink-0">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="var(--warning)" strokeWidth="1.3" strokeLinecap="round" className="shrink-0">
             <circle cx="5" cy="5" r="4.5" />
             <path d="M5 3v2.5M5 7h.01" />
           </svg>
@@ -3071,6 +3172,21 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
       {coverageIncomplete && coverage && (
         <CoverageIntegrityStrip coverage={coverage} language={i18n.language} />
       )}
+
+      {/* ── Next step after the score: price-free interest capture, shown to everyone ── */}
+      {/* The rule it names skips what this panel already fixes free (GUIDs, names). */}
+      {result && scoreFails(result.qualityScore) && (
+        <PainUpgradeCard
+          kind="score_low"
+          panel="validation"
+          score={result.qualityScore ?? 0}
+          failed={result.stats?.errors ?? 0}
+          getIds={painIds}
+          onShown={() => setPainShown(true)}
+        />
+      )}
+      {/* Founder price (D-441): the one email capture here unless the pain card already holds it. */}
+      {result && !painShown && <FounderEmailCard score={result.qualityScore} surface="desktop" />}
       </div>
 
       {/* Pinned while the list scrolls under it. */}
@@ -3113,8 +3229,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
 
                 const tabColor =
                   tab === 'errors'   ? 'var(--danger)' :
-                  tab === 'warnings' ? '#E9A23B' :
-                  tab === 'info'     ? '#5E9ED6' : undefined
+                  tab === 'warnings' ? 'var(--warning)' :
+                  tab === 'info'     ? 'var(--info)' : undefined
 
                 return (
                   <button
@@ -3221,9 +3337,23 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
               <RunDiffBar diff={runDiff} onDismiss={() => setShowRunDiff(false)} />
             )}
 
+            {/* Probable root cause from issue co-occurrence + exporter (T-453 F1), desktop only */}
+            {!isRunning && !isMobile && result && (
+              <ProbableCauseCard modelId={remediationModelId} issues={result.issues} />
+            )}
+
+            {/* E-CONTEXT: detected, editable project context */}
+            {/* E-PROJECT: federated project overview (renders only with 2+ models), desktop only */}
+            {!isRunning && !isMobile && <ProjectOverview onScopeModel={setModelFilter} onIsolate={onIsolateElements} />}
+
+            <ContextChips hidden={isRunning} scopedModelId={modelFilter} />
+
+            {/* Project memory: trend across runs/versions + calm sign-in offer (T-392) */}
+            <ProjectMemoryBar hidden={isRunning} />
+
             {/* Waiver bar — muted issues are excluded from the score/counts above */}
             {!isRunning && mutedCount > 0 && (
-              <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border)] bg-[var(--surface-2)] shrink-0">
+              <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--border-subtle)] shrink-0">
                 <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="var(--text-faint)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                   <path d="M2 4.5h2L6.5 2.5v7L4 7.5H2z" />
                   <path d="M8 4.5l2.5 3M10.5 4.5l-2.5 3" />
@@ -3233,6 +3363,11 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
                   {t('waivers.restoreAll')}
                 </button>
               </div>
+            )}
+
+            {/* Verified "Fix all": before -> after on the fixed bytes */}
+            {verifiedFix.state && (
+              <div className="px-3 pt-2"><FixResultSummary state={verifiedFix.state} onDismiss={verifiedFix.dismiss} /></div>
             )}
 
             {/* The fixed file from a batch rename: its own score, never the headline's */}
@@ -3332,6 +3467,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
                           onNameFix={handleNameFix}
                           onAddToBcf={handleAddIssueToBcf}
                           onMute={handleMute}
+                          onConfirmFix={handleConfirmFix}
                         />
                       )}
                     </div>
@@ -3362,6 +3498,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, view
       )}
 
       {batchRenameDialog}
+      {confirmFixDialog}
     </div>
   )
 }

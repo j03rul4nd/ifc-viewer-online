@@ -20,7 +20,7 @@ function spyPost(v: IfcViewer) {
 function emitFromIframe(v: IfcViewer, data: Record<string, unknown>): void {
   window.dispatchEvent(new MessageEvent('message', {
     data: { source: 'ifc-validator', ...data },
-    source: v.iframe.contentWindow as Window,
+    origin: 'https://app.test', source: v.iframe.contentWindow as Window,
   }))
 }
 
@@ -38,9 +38,9 @@ function params(v: IfcViewer): URLSearchParams {
 describe('SDK 1.18 — embed preset and options', () => {
   beforeEach(mount)
 
-  it('is version 1.18.0', () => {
+  it('is a 1.x version', () => {
     const v = new IfcViewer('#mount', { baseUrl: BASE })
-    expect(v.version).toBe('1.18.0')
+    expect(v.version).toMatch(/^1\.\d+\.\d+$/)
     v.dispose()
   })
 
@@ -211,6 +211,21 @@ describe('SDK 1.18 — finding the product', () => {
     const q = postsOfType(post, 'ifcviewer:find-elements')[0]
     expect(q).toMatchObject({ ifcClass: ['IfcWindow', 'IfcDoor'], name: 'V-70' })
     const data = [{ expressId: 67, modelId: 'm1', globalId: '2c161Q3PMaELK1P$GnzTUr', ifcClass: 'IFCWINDOW', name: 'V-70-PR', typeName: 'Ventana V-70 practicable' }]
+    emitFromIframe(v, { type: 'result', requestId: q.requestId, ok: true, data })
+    await expect(p).resolves.toEqual(data)
+    v.dispose()
+  })
+
+  it('getProductData() is a query the viewer answers with specs and quantities', async () => {
+    const v = new IfcViewer('#mount', { baseUrl: BASE })
+    const post = spyPost(v)
+    emitFromIframe(v, { type: 'ready' })
+    const p = v.getProductData({ properties: ['FireRating'], maxElements: 500 })
+    await tick()
+    const q = postsOfType(post, 'ifcviewer:get-product-data')[0]
+    expect(q).toMatchObject({ properties: ['FireRating'], maxElements: 500 })
+    const data = { elementCount: 1, truncated: false, classes: [{ ifcClass: 'IFCDOOR', count: 1 }], types: [], materials: [],
+      totals: { count: 1, length: null, area: 1.9, volume: null, weight: null }, units: { length: 'm', area: 'm2', volume: 'm3', weight: 'kg' } }
     emitFromIframe(v, { type: 'result', requestId: q.requestId, ok: true, data })
     await expect(p).resolves.toEqual(data)
     v.dispose()

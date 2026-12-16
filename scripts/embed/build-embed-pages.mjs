@@ -21,7 +21,7 @@ const T = {
   en: { title: 'Embed builder — present IFC models anywhere', desc: 'Build a copy-ready iframe to embed an interactive IFC viewer in a blog, CDE panel, Power BI report or dashboard. No code, no upload.', h1: 'Embed an IFC model anywhere', lede: 'Paste a public IFC URL, tune the look, and copy the iframe (or link). Works in blogs, CDE panels, Notion, Power BI and dashboards — the model is parsed in the visitor’s browser, nothing is uploaded.', model: 'Public IFC URL', modelHelp: 'Must be reachable over HTTPS with CORS enabled.', layout: 'Layout', accent: 'Accent colour', height: 'Height (px)', options: 'Options', optValidate: 'Run validation', optPanel: 'Open validation panel', language: 'Viewer language', auto: 'Auto', preview: 'Live preview', update: 'Update preview', linkTab: 'Link', iframeTab: 'iframe', copy: 'Copy', copied: 'Copied!', biTitle: 'Where can I paste this?', biHint: 'Anywhere that accepts an iframe or a web URL: blog/CMS embeds, a CDE document panel, Notion, Confluence, a Power BI “Web content” visual, SharePoint, or any dashboard.', langLabel: 'Language', presetMinimal: 'Minimal', presetFull: 'Full', presetKiosk: 'Kiosk', noUrl: 'Enter a valid public IFC URL to generate the embed.' },
   es: { title: 'Generador de embed — presenta modelos IFC en cualquier sitio', desc: 'Crea un iframe listo para copiar y embeber un visor IFC interactivo en un blog, panel de CDE, informe de Power BI o dashboard. Sin código, sin subidas.', h1: 'Embebe un modelo IFC en cualquier sitio', lede: 'Pega una URL pública de IFC, ajusta el aspecto y copia el iframe (o el enlace). Funciona en blogs, paneles de CDE, Notion, Power BI y dashboards — el modelo se procesa en el navegador del visitante, no se sube nada.', model: 'URL pública de IFC', modelHelp: 'Debe ser accesible por HTTPS y con CORS habilitado.', layout: 'Diseño', accent: 'Color de acento', height: 'Altura (px)', options: 'Opciones', optValidate: 'Ejecutar validación', optPanel: 'Abrir panel de validación', language: 'Idioma del visor', auto: 'Auto', preview: 'Vista previa', update: 'Actualizar vista previa', linkTab: 'Enlace', iframeTab: 'iframe', copy: 'Copiar', copied: '¡Copiado!', biTitle: '¿Dónde puedo pegar esto?', biHint: 'En cualquier sitio que acepte un iframe o una URL web: embeds de blog/CMS, un panel de documento de CDE, Notion, Confluence, un objeto visual “Contenido web” de Power BI, SharePoint o cualquier dashboard.', langLabel: 'Idioma', presetMinimal: 'Minimal', presetFull: 'Completo', presetKiosk: 'Kiosco', noUrl: 'Introduce una URL pública de IFC válida para generar el embed.' },
   de: { title: 'Embed-Generator — IFC-Modelle überall präsentieren', desc: 'Erstelle ein kopierfertiges iframe, um einen interaktiven IFC-Viewer in Blog, CDE-Panel, Power-BI-Bericht oder Dashboard einzubetten. Ohne Code, ohne Upload.', h1: 'Ein IFC-Modell überall einbetten', lede: 'Füge eine öffentliche IFC-URL ein, passe das Aussehen an und kopiere das iframe (oder den Link). Funktioniert in Blogs, CDE-Panels, Notion, Power BI und Dashboards — das Modell wird im Browser des Besuchers verarbeitet, nichts wird hochgeladen.', model: 'Öffentliche IFC-URL', modelHelp: 'Muss über HTTPS mit aktiviertem CORS erreichbar sein.', layout: 'Layout', accent: 'Akzentfarbe', height: 'Höhe (px)', options: 'Optionen', optValidate: 'Validierung ausführen', optPanel: 'Validierungspanel öffnen', language: 'Viewer-Sprache', auto: 'Auto', preview: 'Live-Vorschau', update: 'Vorschau aktualisieren', linkTab: 'Link', iframeTab: 'iframe', copy: 'Kopieren', copied: 'Kopiert!', biTitle: 'Wo kann ich das einfügen?', biHint: 'Überall, wo ein iframe oder eine Web-URL möglich ist: Blog/CMS-Embeds, ein CDE-Dokumentpanel, Notion, Confluence, ein Power-BI-„Web content“-Visual, SharePoint oder jedes Dashboard.', langLabel: 'Sprache', presetMinimal: 'Minimal', presetFull: 'Voll', presetKiosk: 'Kiosk', noUrl: 'Gib eine gültige öffentliche IFC-URL ein, um das Embed zu erzeugen.' },
-  fr: { title: 'Générateur d’embed — présentez des modèles IFC partout', desc: 'Créez un iframe prêt à copier pour intégrer un visualiseur IFC interactif dans un blog, un panneau CDE, un rapport Power BI ou un tableau de bord. Sans code, sans téléversement.', h1: 'Intégrez un modèle IFC partout', lede: 'Collez une URL IFC publique, ajustez l’apparence et copiez l’iframe (ou le lien). Fonctionne dans les blogs, panneaux CDE, Notion, Power BI et tableaux de bord — le modèle est analysé dans le navigateur du visiteur, rien n’est téléversé.', model: 'URL IFC publique', modelHelp: 'Doit être accessible en HTTPS avec CORS activé.', layout: 'Disposition', accent: 'Couleur d’accent', height: 'Hauteur (px)', options: 'Options', optValidate: 'Lancer la validation', optPanel: 'Ouvrir le panneau de validation', language: 'Langue du visualiseur', auto: 'Auto', preview: 'Aperçu en direct', update: 'Mettre à jour l’aperçu', linkTab: 'Lien', iframeTab: 'iframe', copy: 'Copier', copied: 'Copié !', biTitle: 'Où puis-je le coller ?', biHint: 'Partout où un iframe ou une URL web est accepté : embeds de blog/CMS, un panneau de document CDE, Notion, Confluence, un visuel « Web content » Power BI, SharePoint ou tout tableau de bord.', langLabel: 'Langue', presetMinimal: 'Minimal', presetFull: 'Complet', presetKiosk: 'Kiosque', noUrl: 'Saisissez une URL IFC publique valide pour générer l’embed.' },
+  fr: { title: 'Générateur d’embed — présentez des modèles IFC partout', desc: 'Créez un iframe prêt à copier pour intégrer un visualiseur IFC interactif dans un blog, un CDE, un rapport Power BI ou un tableau de bord. Sans code.', h1: 'Intégrez un modèle IFC partout', lede: 'Collez une URL IFC publique, ajustez l’apparence et copiez l’iframe (ou le lien). Fonctionne dans les blogs, panneaux CDE, Notion, Power BI et tableaux de bord — le modèle est analysé dans le navigateur du visiteur, rien n’est téléversé.', model: 'URL IFC publique', modelHelp: 'Doit être accessible en HTTPS avec CORS activé.', layout: 'Disposition', accent: 'Couleur d’accent', height: 'Hauteur (px)', options: 'Options', optValidate: 'Lancer la validation', optPanel: 'Ouvrir le panneau de validation', language: 'Langue du visualiseur', auto: 'Auto', preview: 'Aperçu en direct', update: 'Mettre à jour l’aperçu', linkTab: 'Lien', iframeTab: 'iframe', copy: 'Copier', copied: 'Copié !', biTitle: 'Où puis-je le coller ?', biHint: 'Partout où un iframe ou une URL web est accepté : embeds de blog/CMS, un panneau de document CDE, Notion, Confluence, un visuel « Web content » Power BI, SharePoint ou tout tableau de bord.', langLabel: 'Langue', presetMinimal: 'Minimal', presetFull: 'Complet', presetKiosk: 'Kiosque', noUrl: 'Saisissez une URL IFC publique valide pour générer l’embed.' },
   pt: { title: 'Gerador de embed — apresente modelos IFC em qualquer lugar', desc: 'Crie um iframe pronto a copiar para incorporar um visualizador IFC interativo num blog, painel de CDE, relatório Power BI ou dashboard. Sem código, sem upload.', h1: 'Incorpore um modelo IFC em qualquer lugar', lede: 'Cole um URL público de IFC, ajuste o aspeto e copie o iframe (ou o link). Funciona em blogs, painéis de CDE, Notion, Power BI e dashboards — o modelo é processado no navegador do visitante, nada é enviado.', model: 'URL público de IFC', modelHelp: 'Tem de estar acessível por HTTPS com CORS ativado.', layout: 'Esquema', accent: 'Cor de destaque', height: 'Altura (px)', options: 'Opções', optValidate: 'Executar validação', optPanel: 'Abrir painel de validação', language: 'Idioma do visualizador', auto: 'Auto', preview: 'Pré-visualização', update: 'Atualizar pré-visualização', linkTab: 'Link', iframeTab: 'iframe', copy: 'Copiar', copied: 'Copiado!', biTitle: 'Onde posso colar isto?', biHint: 'Em qualquer lugar que aceite um iframe ou um URL web: embeds de blog/CMS, um painel de documento de CDE, Notion, Confluence, um visual “Web content” do Power BI, SharePoint ou qualquer dashboard.', langLabel: 'Idioma', presetMinimal: 'Mínimo', presetFull: 'Completo', presetKiosk: 'Quiosque', noUrl: 'Introduza um URL público de IFC válido para gerar o embed.' },
   it: { title: 'Generatore di embed — presenta modelli IFC ovunque', desc: 'Crea un iframe pronto da copiare per incorporare un viewer IFC interattivo in un blog, pannello CDE, report Power BI o dashboard. Senza codice, senza upload.', h1: 'Incorpora un modello IFC ovunque', lede: 'Incolla un URL IFC pubblico, regola l’aspetto e copia l’iframe (o il link). Funziona in blog, pannelli CDE, Notion, Power BI e dashboard — il modello viene elaborato nel browser del visitatore, non si carica nulla.', model: 'URL IFC pubblico', modelHelp: 'Deve essere raggiungibile via HTTPS con CORS abilitato.', layout: 'Layout', accent: 'Colore d’accento', height: 'Altezza (px)', options: 'Opzioni', optValidate: 'Esegui validazione', optPanel: 'Apri pannello di validazione', language: 'Lingua del viewer', auto: 'Auto', preview: 'Anteprima live', update: 'Aggiorna anteprima', linkTab: 'Link', iframeTab: 'iframe', copy: 'Copia', copied: 'Copiato!', biTitle: 'Dove posso incollarlo?', biHint: 'Ovunque accetti un iframe o un URL web: embed di blog/CMS, un pannello documento CDE, Notion, Confluence, un oggetto visivo “Web content” di Power BI, SharePoint o qualsiasi dashboard.', langLabel: 'Lingua', presetMinimal: 'Minimal', presetFull: 'Completo', presetKiosk: 'Chiosco', noUrl: 'Inserisci un URL IFC pubblico valido per generare l’embed.' },
   ca: { title: 'Generador d’embed — presenta models IFC a qualsevol lloc', desc: 'Crea un iframe a punt per copiar i incrustar un visor IFC interactiu en un blog, panell de CDE, informe de Power BI o dashboard. Sense codi, sense pujades.', h1: 'Incrusta un model IFC a qualsevol lloc', lede: 'Enganxa un URL públic d’IFC, ajusta l’aspecte i copia l’iframe (o l’enllaç). Funciona en blogs, panells de CDE, Notion, Power BI i dashboards — el model es processa al navegador del visitant, no es puja res.', model: 'URL públic d’IFC', modelHelp: 'Ha de ser accessible per HTTPS amb CORS activat.', layout: 'Disseny', accent: 'Color d’accent', height: 'Alçada (px)', options: 'Opcions', optValidate: 'Executa la validació', optPanel: 'Obre el panell de validació', language: 'Idioma del visor', auto: 'Automàtic', preview: 'Vista prèvia', update: 'Actualitza la vista prèvia', linkTab: 'Enllaç', iframeTab: 'iframe', copy: 'Copia', copied: 'Copiat!', biTitle: 'On puc enganxar-ho?', biHint: 'A qualsevol lloc que accepti un iframe o un URL web: embeds de blog/CMS, un panell de document de CDE, Notion, Confluence, un objecte visual “Web content” de Power BI, SharePoint o qualsevol dashboard.', langLabel: 'Idioma', presetMinimal: 'Mínim', presetFull: 'Complet', presetKiosk: 'Quiosc', noUrl: 'Introdueix un URL públic d’IFC vàlid per generar l’embed.' },
@@ -125,6 +125,22 @@ const T_SCENE = {
 }
 for (const l of Object.keys(T_SCENE)) Object.assign(T[l], T_SCENE[l])
 
+// What the embed opens with (one deep link, see docs/EMBED_URL_PARAMS.md).
+// Label + option names per language; START_VALUES are the query it adds.
+const START_VALUES = ['', 'drawings=plan', 'map=1', 'map=xray', 'analysis=year:passive', 'flood=storm']
+const START = {
+  en: ['Open with', 'Nothing extra', 'Floor-plan drawing beside the model', 'On the map', 'Underground view (x-ray)', 'Solar analysis (year)', 'Rain-flood (storm)'],
+  es: ['Abrir con', 'Nada más', 'Plano de planta junto al modelo', 'En el mapa', 'Vista subterránea (rayos X)', 'Análisis solar (año)', 'Inundación por lluvia (tormenta)'],
+  de: ['Öffnen mit', 'Nichts weiter', 'Grundriss neben dem Modell', 'Auf der Karte', 'Untergrundansicht (Röntgen)', 'Solaranalyse (Jahr)', 'Starkregenflut (Gewitter)'],
+  fr: ['Ouvrir avec', 'Rien de plus', 'Plan d’étage à côté du modèle', 'Sur la carte', 'Vue souterraine (rayons X)', 'Analyse solaire (année)', 'Inondation pluviale (orage)'],
+  pt: ['Abrir com', 'Nada mais', 'Planta ao lado do modelo', 'No mapa', 'Vista subterrânea (raio X)', 'Análise solar (ano)', 'Inundação por chuva (tempestade)'],
+  it: ['Apri con', 'Nient’altro', 'Pianta accanto al modello', 'Sulla mappa', 'Vista sotterranea (raggi X)', 'Analisi solare (anno)', 'Allagamento da pioggia (temporale)'],
+  ca: ['Obre amb', 'Res més', 'Planta al costat del model', 'Al mapa', 'Vista subterrània (raigs X)', 'Anàlisi solar (any)', 'Inundació per pluja (tempesta)'],
+  zh: ['打开时', '无附加', '模型旁的平面图', '在地图上', '地下视图（透视）', '日照分析（全年）', '降雨内涝（暴雨）'],
+  ja: ['開くときに', '追加なし', 'モデル横に平面図', '地図上に', '地下ビュー（透視）', '日射解析（年間）', '豪雨浸水（嵐）'],
+  th: ['เปิดพร้อม', 'ไม่มีเพิ่มเติม', 'แปลนพื้นข้างโมเดล', 'บนแผนที่', 'มุมมองใต้ดิน (เอ็กซ์เรย์)', 'วิเคราะห์แสงอาทิตย์ (ทั้งปี)', 'น้ำท่วมจากฝน (พายุ)'],
+}
+
 // Scene background (`?bg=`, see docs/EMBED_URL_PARAMS.md). Label + preset
 // names per language; the value is the same preset id the app parses.
 const BG = {
@@ -152,6 +168,16 @@ function langSwitcher(current) {
   }).join('<span style="color:var(--border)"> · </span>')
 }
 
+// Canonical + reciprocal hreflang: every localized /embed/ page names itself and
+// all its siblings, with English as x-default.
+const SITE_URL = 'https://www.ifcvieweronline.eu'
+const pageUrl = (l) => `${SITE_URL}/embed/${l === 'en' ? '' : l + '/'}`
+function headLinks(lang) {
+  return [`<link rel="canonical" href="${pageUrl(lang)}" />`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />`].join('\n  ')
+}
+
 function page(lang) {
   const t = T[lang]
   // app base relative to this page: en at /embed/, lang at /embed/<lang>/
@@ -162,6 +188,7 @@ function page(lang) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
+  ${headLinks(lang)}
   <title>${esc(t.title)}</title>
   <meta name="description" content="${escAttr(t.desc)}" />
   <style>
@@ -250,6 +277,11 @@ function page(lang) {
           ${BG_VALUES.map((v, i) => `<option value="${v}">${esc(BG[lang][i + 1])}</option>`).join('')}
         </select>
 
+        <label class="f">${esc(START[lang][0])}</label>
+        <select id="start">
+          ${START_VALUES.map((v, i) => `<option value="${v}">${esc(START[lang][i + 1])}</option>`).join('')}
+        </select>
+
         <label class="f">${esc(t.language)}</label>
         <select id="lang">
           <option value="">${esc(t.auto)}</option>
@@ -298,9 +330,11 @@ function page(lang) {
       if (!$('validate').checked) u.searchParams.set('validate', '0');
       if ($('panel').checked) u.searchParams.set('panel', '1');
       const accent = $('accent').value.replace(/^#/, '');
-      if (accent && accent.toLowerCase() !== '5e6ad2') u.searchParams.set('accent', accent);
+      if (accent && accent.toLowerCase() !== '0a8481') u.searchParams.set('accent', accent);
       if ($('bg').value) u.searchParams.set('bg', $('bg').value);
       if ($('lang').value) u.searchParams.set('lang', $('lang').value);
+      const start = $('start').value.split('=');
+      if (start[0]) u.searchParams.set(start[0], start[1]);
       return u.toString();
     }
 
@@ -351,7 +385,7 @@ function page(lang) {
       document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
       render();
     }));
-    ['model', 'validate', 'panel', 'accent', 'bg', 'lang', 'height'].forEach((id) => {
+    ['model', 'validate', 'panel', 'accent', 'bg', 'start', 'lang', 'height'].forEach((id) => {
       $(id).addEventListener('input', render);
       $(id).addEventListener('change', render);
     });

@@ -27,7 +27,23 @@
     "redirecting": "A redirecionar…"
   },
   "billing": {
-    "notYet": "Os pagamentos ainda não estão ativados — o Pro chega em breve."
+    "notYet": "Os pagamentos ainda não estão ativados — o Pro chega em breve.",
+    "waitlistJoined": "Está na lista do Pro, avisaremos no lançamento.",
+    "waitlistFailed": "Não foi possível adicioná-lo à lista do Pro. Tente mais tarde."
+  },
+  "reserve": {
+    "title": "Reserve o Pro ao preço de lançamento",
+    "body": "O Pro custa {{price}} por mês. Os pagamentos ainda não estão abertos: reserve agora e escrevemos-lhe quando abrir. Sem cartão, sem compromisso.",
+    "cta": "Reservar Pro",
+    "sending": "A guardar…",
+    "done": "Está na lista — escrevo-lhe quando o Pro abrir.",
+    "failed": "Não foi possível guardar agora. Tente novamente daqui a pouco."
+  },
+  "welcomeNew": {
+    "title": "Bem-vindo — a sua conta está pronta",
+    "freeTitle": "O que a sua conta gratuita lhe dá hoje:",
+    "call": "Marcar uma chamada de 15 minutos",
+    "dismiss": "Fechar"
   },
   "keys": {
     "title": "Chaves de API",
@@ -95,18 +111,37 @@
   },
   "welcome": "Bem-vindo! Sessão iniciada — os seus certificados e perfis agora sincronizam com a sua conta.",
   "welcomePage": {
-    "title": "A sua conta está pronta",
+    "title": "A tua conta está pronta — eis o que desbloqueia",
     "titleAnonymous": "Bem-vindo ao IFC Viewer Online",
     "signedInAs": "Sessão iniciada como {{email}}",
-    "subtitle": "O validador gratuito continua gratuito — a sua conta acrescenta a camada que persiste entre sessões e dispositivos.",
-    "historyTitle": "Histórico de certificados",
-    "historyBody": "Cada certificado emitido com sessão iniciada fica guardado com o seu link de verificação.",
-    "syncTitle": "Perfis sincronizados",
-    "syncBody": "Perfis de regras, specs IDS e perfis EIR seguem-no para qualquer dispositivo.",
-    "brandTitle": "A sua marca",
-    "brandBody": "O seu logótipo no certificado imprimível que os seus clientes veem.",
-    "cta": "Abra um modelo e comece a validar",
-    "hint": "A sua conta vive atrás do botão Conta na barra do visualizador."
+    "subtitle": "Ver e validar continuam gratuitos. A tua conta guarda certificados, perfis de regras e marca entre sessões e dispositivos.",
+    "question": "O que queres fazer primeiro?",
+    "intent": {
+      "validate": {
+        "title": "Validar um modelo",
+        "body": "Abre um IFC e obtém o Health Score, problemas e correções.",
+        "cta": "Abrir um modelo"
+      },
+      "compare": {
+        "title": "Comparar duas revisões",
+        "body": "Vê o que foi adicionado, removido ou alterado entre duas versões.",
+        "cta": "Comparar revisões"
+      },
+      "send": {
+        "title": "Enviar um modelo corrigido à equipa",
+        "body": "Corrige nomes e dados no navegador e exporta o IFC e o relatório.",
+        "cta": "Abrir o modelo a corrigir"
+      }
+    },
+    "proofLabel": "Com que podes contar",
+    "proofSchemas": "IFC2x3, IFC4 e IFC4.3",
+    "proofBrowser": "Funciona no teu navegador",
+    "proofLocal": "Os ficheiros ficam no teu dispositivo, a menos que os envies",
+    "proofIds": "Verificações IDS 1.0",
+    "founder": "Preço de fundador a partir de janeiro de 2027: {{pct}} % de desconto no primeiro ano nos planos anuais.",
+    "founderLink": "Ver planos e preços",
+    "hint": "A tua conta está no botão Conta da barra do visualizador.",
+    "dashboardLink": "Abrir o painel"
   },
   "manageProfile": "Gerir perfil",
   "backHome": "Voltar ao IFC Viewer Online",
@@ -130,8 +165,8 @@
     "intro": "Escolha o que mais o atrasa hoje. Leio cada resposta eu mesmo e respondo aqui.",
     "feature": {
       "big_files": {
-        "title": "Abrir ficheiros muito grandes",
-        "hint": "Modelos com mais de 400 MB que hoje não cabem no navegador"
+        "title": "Carregamento por streaming para modelos pesados",
+        "hint": "Envia o modelo para os nossos servidores e ele carrega por partes, adaptado ao seu dispositivo (acesso antecipado)"
       },
       "versions": {
         "title": "Projetos na nuvem com versões",
@@ -336,5 +371,108 @@
     "cancel": "Cancelar a chamada",
     "footer": "Prefere escrever-me?",
     "eventTitle": "Chamada com o Joel (IFC Viewer Online)"
+  },
+  "dash": {
+    "title": "Sua conta",
+    "signedInAs": "Conectado como {{email}}",
+    "openViewer": "Abrir o visualizador",
+    "admin": "Console de administração",
+    "navAria": "Conta",
+    "tabsAria": "Seções da conta",
+    "loading": "Carregando sua conta…",
+    "pastDueCta": "Atualizar o pagamento",
+    "tabs": {
+      "overview": "Visão geral",
+      "settings": "Configurações"
+    },
+    "anon": {
+      "title": "Sua conta do IFC Viewer Online",
+      "body": "Entre para guardar seus certificados verificáveis, ter seus perfis de regras em todos os dispositivos e receber resposta ao que você pedir.",
+      "cta": "Entrar",
+      "continue": "Continuar sem conta",
+      "p1": "Histórico de certificados para compartilhar com seu cliente",
+      "p2": "Perfis de regras em todos os seus dispositivos",
+      "p3": "Pedidos com resposta de quem desenvolve a ferramenta",
+      "free": "O visualizador e o validador continuam gratuitos e sem conta."
+    },
+    "start": {
+      "title": "Primeiros passos",
+      "sub": "Três passos até seu primeiro certificado verificável.",
+      "s1t": "Abra um IFC ou carregue o modelo de demonstração",
+      "s1d": "Funciona no navegador: o arquivo nunca sai do seu computador.",
+      "s2t": "Valide e veja o Health Score",
+      "s2d": "44 regras e IDS, com um guia para corrigir cada erro.",
+      "s3t": "Emita um certificado verificável",
+      "s3d": "Pela janela de exportação, conectado. Ele aparecerá aqui.",
+      "cta": "Abrir o visualizador",
+      "private": "Grátis, sem upload, sem cartão."
+    },
+    "cont": {
+      "title": "Continuar",
+      "last": "Último certificado",
+      "issued": "Emitido em {{date}}",
+      "view": "Ver certificado",
+      "validate": "Validar outro modelo",
+      "recent": "Certificados anteriores",
+      "viewAria": "Ver o certificado com nota {{score}} de {{date}}"
+    },
+    "plan": {
+      "title": "Planos",
+      "sub": "O que você mantém de graça e o que Pro e Project acrescentam.",
+      "current": "Seu plano",
+      "soon": "Em breve",
+      "freeNote": "Para sempre, nada é retirado",
+      "free1": "Visualizador, medição, corte e vários modelos",
+      "free2": "Health Score, verificação de regras e IDS",
+      "free3": "Relatório de entrega e BCF",
+      "free4": "Os arquivos não saem do seu navegador",
+      "perMonth": "{{amount}} / mês",
+      "proNote": "Pagamento anual · {{amount}} mês a mês",
+      "pro1": "Certificados verificáveis com seu logo",
+      "pro2": "Histórico de certificados na sua conta",
+      "pro3": "Projetos com cada versão e sua nota",
+      "pro4": "Link para o cliente com senha e validade",
+      "pro5": "Arquivos de até 1 GB processados em servidores na UE",
+      "perEditor": "{{amount}} / projeto / mês",
+      "teamNote": "Pagamento anual · {{amount}} mês a mês · {{min}} lugares incluídos · subempreiteiros entregam grátis",
+      "team1": "Tudo do Pro para a equipa do projeto",
+      "team2": "Ocorrências BCF compartilhadas com responsável e prazo",
+      "team3": "Verificação automática a cada envio com as regras da sua empresa",
+      "team4": "Padrão da empresa compartilhado entre projetos",
+      "cta": "Mudar para Pro",
+      "compare": "Comparar todos os planos",
+      "forTeams": "Planos para equipes",
+      "call": "Conversar 15 minutos",
+      "waitlist": "O pagamento abre em breve. Vou levar você à lista de espera, sem compromisso."
+    },
+    "fb": {
+      "title": "O que mais ajudaria você?",
+      "body": "Com um toque você me diz o que construir depois. Leio e respondo cada resposta.",
+      "cta": "Contar"
+    },
+    "team": {
+      "title": "Sua equipe",
+      "body": "Adicione ou remova editores e baixe faturas no portal de cobrança. Revisores e convidados são grátis.",
+      "cta": "Gerenciar assentos",
+      "upsell": "Vocês são {{min}} pessoas ou mais? O Project adiciona ocorrências BCF compartilhadas e uma verificação a cada envio.",
+      "upsellCta": "Ver Project"
+    },
+    "billing": {
+      "title": "Cobrança",
+      "body": "Cartão, faturas e mudanças de plano, no portal de pagamento seguro.",
+      "cta": "Gerenciar cobrança"
+    },
+    "locked": {
+      "logoTitle": "Seu logo em cada certificado",
+      "logoBody": "Seu cliente verifica um certificado com o logo do seu escritório no cabeçalho, na tela e impresso. Incluído no Pro.",
+      "apiTitle": "API de validação hospedada",
+      "apiBody": "Valide a partir dos seus scripts ou CI com chaves de API: 500 verificações por mês no Pro, em breve.",
+      "cta": "Ver Pro"
+    },
+    "settings": {
+      "later": "Disponível assim que o armazenamento em nuvem do seu plano abrir.",
+      "logoAlt": "Seu logo atual",
+      "profileTitle": "Perfil e login"
+    }
   }
 }

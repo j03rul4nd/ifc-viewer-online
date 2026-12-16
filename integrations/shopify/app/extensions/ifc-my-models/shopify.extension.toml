@@ -1,0 +1,19 @@
+# Customer account: "My models & files" full page, plus an Order status block that
+# links to it. Shopify-hosted, no app server (Customer Account API + Storefront query).
+api_version = "2026-10"
+
+[[extensions]]
+name = "t:name"
+description = "t:description"
+handle = "ifc-my-models"
+uid = "e4d82d30-3d97-4430-dc4f-72fb8fda1dbf198f4aa7"
+type = "ui_extension"
+
+[[extensions.targeting]]
+module = "./src/MyModels.jsx"
+target = "customer-account.page.render"
+
+[extensions.capabilities]
+api_access = true
+network_access = false
+

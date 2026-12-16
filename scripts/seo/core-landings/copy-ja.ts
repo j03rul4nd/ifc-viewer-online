@@ -1,4 +1,7 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/ja'
+import { cde } from './cde/ja'
+import { workflows } from './workflows/ja'
 
 // Japanese copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Figures and vendor quotes are the ones in the English source.
@@ -16,6 +19,10 @@ export const copy: LangCopy = {
     pricing: '料金',
     embedCta: 'サンプル IFC で検証を実行',
     embedSub: 'このページにバリデーターを読み込みます。何もアップロードされません。',
+    rulesLabel: 'ルール',
+    rulesTitle: 'IFC バリデーターがチェックするすべてのルール',
+    rulesSub: '{n} 件のルールを、バリデーターと同じグループで並べています。各ルールから、その意味と Revit・Archicad・Tekla・Allplan・Civil 3D での修正方法へ進めます。',
+    deliveryNote: '協力会社からのモデルを確認していますか？要件を一度設定してリンクを送るだけ：<a>納品チェックのデモを試す</a>（英語）。',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -91,7 +98,7 @@ export const copy: LangCopy = {
           kind: 'text', label: '価格', h2: '費用',
           ps: [
             'かかりません。このページにあるビューア、44 のルール、IDS、修正、すべてのエクスポートは無料で、アカウントも不要、商用の業務にも使えます。ソースコードは MIT ライセンスで [GitHub](github) に公開されています。',
-            '有料プラン（Pro は月額 19 ユーロ、Team は編集者あたり月額 35 ユーロ）は、モデルの保存や保存済みのルールセットなど、サーバーが必要な機能のためのものです。まだ販売していません。それぞれに何が含まれる予定かは[料金ページ](pricing)に記載しています。',
+            '有料プランは、モデルの保存や保存済みのルールセットなど、サーバーが必要な機能のためのものです。まだ販売していません。それぞれに何が含まれる予定かは[料金ページ](pricing)に記載しています。',
           ],
         },
       ],
@@ -353,7 +360,7 @@ export const copy: LangCopy = {
           kind: 'text', label: '価格', h2: '費用',
           ps: [
             'ビューア、ルール、IDS、修正、エクスポートは無料で、アカウントも不要、商用プロジェクトにも使えます。ソースは MIT ライセンスで [GitHub](github) に公開されています。',
-            '有料プラン（Pro は月額 19 ユーロ、Team は編集者あたり月額 35 ユーロ）では、サーバーが必要な機能が加わる予定です。まだ販売していません。[料金ページ](pricing)をご覧ください。',
+            '有料プランでは、サーバーが必要な機能が加わる予定です。まだ販売していません。[料金ページ](pricing)をご覧ください。',
           ],
         },
       ],
@@ -537,5 +544,8 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['Mac で IFC を開く', 'ブラウザで、無料で、インストール不要。'],
     },
+    tender,
+    cde,
+    workflows,
   },
 }

@@ -1,0 +1,49 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { COPY, liveHref, render, sitemapBlock, SITEMAP_START } from './generate-terrain-landing'
+import { COMPARE, GALLERY, HERO, IMAGE_DIR, LANGS, OG, SLUGS } from './terrain-landing/pages'
+
+const PUBLIC = join(__dirname, '../../public')
+
+describe('terrain landing', () => {
+  it('files on disk are what the generator writes', () => {
+    for (const l of LANGS) {
+      const disk = readFileSync(join(PUBLIC, SLUGS[l], 'index.html'), 'utf8').replace(/\r\n/g, '\n')
+      expect(disk, l).toBe(render(l).replace(/\r\n/g, '\n'))
+    }
+  }, 60_000)
+
+  it('titles, descriptions and the gallery fit', () => {
+    for (const l of LANGS) {
+      const c = COPY[l]
+      expect(c.title.length, l).toBeLessThanOrEqual(60)
+      expect(c.desc.length, l).toBeLessThanOrEqual(160)
+      expect(c.gallery.shots.length, l).toBe(GALLERY.length)
+      expect(c.features.items.length, l).toBe(COPY.en.features.items.length)
+      expect(c.faq.length, l).toBe(COPY.en.faq.length)
+    }
+  })
+
+  it('every picture exists with its webp renditions', () => {
+    for (const s of [HERO, ...COMPARE, ...GALLERY, OG]) {
+      expect(existsSync(join(PUBLIC, IMAGE_DIR, `${s.file}.jpg`)), s.file).toBe(true)
+      for (const w of s.webp) expect(existsSync(join(PUBLIC, IMAGE_DIR, `${s.file}-${w}.webp`)), `${s.file}-${w}`).toBe(true)
+    }
+  })
+
+  it('the live scene opens a model that ships with the site', () => {
+    const model = /model=([^&]+)/.exec(liveHref('en'))![1]
+    expect(existsSync(join(PUBLIC, model))).toBe(true)
+  })
+
+  it('the sitemap carries every language', () => {
+    const xml = readFileSync(join(PUBLIC, 'sitemap.xml'), 'utf8').replace(/\r\n/g, '\n')
+    expect(xml).toContain(SITEMAP_START)
+    expect(xml).toContain(sitemapBlock())
+  })
+
+  it('names no assistant or model vendor', () => {
+    for (const l of LANGS) expect(render(l)).not.toMatch(/\b(AI|IA|Claude|Anthropic|ChatGPT|GPT)\b/)
+  })
+})

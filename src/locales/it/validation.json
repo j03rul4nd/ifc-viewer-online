@@ -68,6 +68,10 @@
     "fixable": "Correzione automatica",
     "jumpToElement": "Vai all'elemento in 3D",
     "applyFix": "Applica correzione",
+    "createIssue": "Crea issue",
+    "issueCreated": "Issue #{{n}} creata per il team",
+    "issueExists": "Già aperta come issue #{{n}}",
+    "issueFailed": "Impossibile creare l'issue ({{error}})",
     "fixApplied": "Correzione applicata",
     "pendingFix": "Correzione in sospeso",
     "ruleId": "Regola",
@@ -322,7 +326,8 @@
       "revit": "Revit",
       "archicad": "ArchiCAD",
       "tekla": "Tekla",
-      "allplan": "Allplan"
+      "allplan": "Allplan",
+      "civil3d": "Civil 3D"
     },
     "detected": "Esportato da {{app}}"
   },
@@ -520,5 +525,142 @@
   "runDiff": {
     "summary": "Dall’ultima esecuzione: {{resolved}} risolti · {{added}} nuovi",
     "scoreDelta": "{{delta}} pt"
+  },
+  "painCard": {
+    "aria": "Offerta di controllo consegne",
+    "idsFailed_one": "{{count}} requisito IDS su {{total}} non rispettato in questo modello",
+    "idsFailed_other": "{{count}} requisiti IDS su {{total}} non rispettati in questo modello",
+    "scoreLow": "Health Score {{score}}: sotto il {{min}} che accetteresti",
+    "offer": "Verifica ogni consegna dei subappaltatori con questi requisiti prima di accettarla.",
+    "product": "Controllo consegne IFC (accesso anticipato)",
+    "cta": "Configura il controllo consegne",
+    "emailLabel": "Oppure lascia la tua email per l'accesso anticipato:",
+    "submit": "Richiedi accesso",
+    "thanks": "Grazie, ti scriveremo per l'accesso anticipato.",
+    "error": "Impossibile salvare. Riprova.",
+    "dismiss": "Chiudi"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} dall'ultima verifica",
+    "versus": "{{cur}} vs {{prev}}: {{fixed}} risolti, {{added}} nuovi",
+    "changes": "{{fixed}} risolti, {{added}} nuovi",
+    "firstRun": "Verifica salvata per {{project}}. Controlla la prossima versione per vedere l'andamento.",
+    "deviceOnly": "Solo questo dispositivo",
+    "deviceOnlyTitle": "Salvato in questo browser. Non viene caricato nulla.",
+    "synced": "Sincronizzato",
+    "offer": "Conserva questa cronologia su tutti i tuoi dispositivi. Gratis.",
+    "offerCta": "Accedi",
+    "offerDismiss": "Non ora"
+  },
+  "autoFix": {
+    "headline_one": "Questo modello ha {{count}} problema per cui potrebbero restituirtelo",
+    "headline_other": "Questo modello ha {{count}} problemi per cui potrebbero restituirtelo",
+    "headlineCalm_one": "Buon modello, ma {{count}} errore potrebbe ancora fartelo restituire",
+    "headlineCalm_other": "Buon modello, ma {{count}} errori potrebbero ancora fartelo restituire",
+    "fixHere": "Correggili qui gratis, uno alla volta",
+    "fixAll": "Correggi tutto + certificato pronto da inviare",
+    "packTitle": "Il pack «correggi tutto»",
+    "packBody": "Un IFC corretto, un certificato PDF con il tuo logo e un link verificabile che il tuo cliente può aprire. Apre a gennaio 2027.",
+    "anchor": "Lo stesso in Solibri: da 1.428 €/anno",
+    "reserve": "Avvisami / prenota il mio pack",
+    "emailPlaceholder": "tu@azienda.it",
+    "consent": "Accetto di ricevere un'email quando il pack apre. Posso annullare l'iscrizione in qualsiasi momento.",
+    "done": "Fatto. Ti scriveremo all'apertura.",
+    "error": "Impossibile salvare. Riprova.",
+    "dismiss": "Nascondi"
+  },
+  "founder": {
+    "title": "Prezzo fondatore",
+    "offer": "Pro apre a gennaio 2027. Lascia la tua email e ti teniamo il −30 % per il primo anno.",
+    "placeholder": "tu@azienda.com",
+    "emailLabel": "Email",
+    "submit": "Tieni il mio prezzo",
+    "thanks": "Fatto — il tuo prezzo fondatore è riservato. Ti scriveremo quando apre Pro.",
+    "already": "Sei già in lista — il tuo prezzo fondatore è riservato.",
+    "error": "Impossibile salvare. Riprova.",
+    "disabled": "Le iscrizioni non sono aperte su questo sito al momento.",
+    "consent": "Usiamo questa email solo per avvisarti quando apre Pro. Disiscrizione con un clic.",
+    "aria": "Offerta prezzo fondatore"
+  },
+  "brandLogo": {
+    "title": "Il tuo logo nei report",
+    "hint": "Compare nel report di consegna e viene salvato nel certificato. PNG, JPG o SVG, fino a 500 KB. Salvato solo in questo browser.",
+    "upload": "Carica logo",
+    "replace": "Sostituisci",
+    "remove": "Rimuovi",
+    "errType": "Usa un file PNG, JPG o SVG.",
+    "errSize": "Il file supera 500 KB.",
+    "errDecode": "Impossibile leggere l'immagine.",
+    "errStorage": "Impossibile salvare il logo in questo browser.",
+    "alt": "Il tuo logo"
+  },
+  "verifiedFix": {
+    "nothingKept": "Tutte le correzioni sono state annullate, il file è invariato. Niente da scaricare.",
+    "running": "Applicazione delle correzioni e nuovo controllo del file corretto…",
+    "score": "Punteggio {{before}} → {{after}}",
+    "resolved_one": "{{count}} risolto",
+    "resolved_other": "{{count}} risolti",
+    "rejected_one": "{{count}} correzione annullata",
+    "rejected_other": "{{count}} correzioni annullate",
+    "review_one": "{{count}} correzione da rivedere (non applicata)",
+    "review_other": "{{count}} correzioni da rivedere (non applicate)",
+    "download": "Scarica IFC corretto",
+    "prepare": "Prepara IFC corretto",
+    "preparing": "Preparazione…",
+    "prepareFailed": "Impossibile preparare, riprova",
+    "scoreUpTo_one": "Punteggio {{before}} → fino a {{after}} (incl. {{count}} correzione da rivedere)",
+    "scoreUpTo_other": "Punteggio {{before}} → fino a {{after}} (incl. {{count}} correzioni da rivedere)",
+    "dismiss": "Chiudi",
+    "blockedSize": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato nel browser.",
+    "blockedDevice": "Correzioni aggiunte senza nuovo controllo: il file è troppo grande per essere ricontrollato in sicurezza su questo dispositivo.",
+    "failed": "Correzioni aggiunte, ma il nuovo controllo non è riuscito.",
+    "failedDevice": "Correzioni aggiunte senza ricontrollo: questo dispositivo non aveva memoria sufficiente. Riconvalida su un computer per confermare il punteggio."
+  },
+  "confirmFix": {
+    "open": "Rivedi e correggi",
+    "title": {
+      "geo": "Correggi georeferenziazione e unità",
+      "proxy": "Classifica gli elementi proxy",
+      "qto": "Scrivi le quantità calcolate"
+    },
+    "description": "Non viene scritto nulla finché non applichi. Il file corretto viene ricontrollato e ogni correzione che peggiora il punteggio viene annullata.",
+    "loading": "Lettura del modello…",
+    "blocked": {
+      "size": "Questo modello è troppo grande per l'anteprima delle correzioni nel browser.",
+      "device": "Questo modello è troppo grande per l'anteprima delle correzioni su questo dispositivo. Aprilo su un computer."
+    },
+    "error": "Impossibile leggere il modello: {{message}}",
+    "noModel": "Il modello non è più caricato.",
+    "apply": "Applica e ricontrolla",
+    "applying": "Applicazione e ricontrollo…",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "retry": "Riprova",
+    "errors": {
+      "startup": "Il lettore del modello non si è avviato su questo dispositivo. Riprova tra un momento.",
+      "memory": "Questo dispositivo ha esaurito la memoria leggendo il modello. Chiudi altre schede o app e riprova.",
+      "noModel": "Il modello non è più caricato. Riaprilo e riprova.",
+      "generic": "Impossibile leggere il modello per questa correzione. Riprova."
+    }
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "La georeferenziazione differisce dal modello di riferimento {{reference}}. Esporta con le stesse coordinate condivise e la stessa conversione cartografica del riferimento.",
+      "project-storey-offset": "I livelli di piano differiscono dal modello di riferimento {{reference}}. Allinea i livelli al riferimento prima di esportare.",
+      "project-origin-shift": "Questo modello è posizionato lontano dal modello di riferimento {{reference}}. Controlla le unità e usa l'origine condivisa del riferimento.",
+      "project-discipline-misplaced": "La disciplina di questo modello non corrisponde ad alcuni dei suoi elementi ({{classes}}), ad es. condotte in un modello strutturale. Probabilmente è stato esportato con ambito o filtro errati, oppure quegli elementi appartengono al modello di un'altra disciplina. Controlla il filtro di esportazione o spostali nel modello corretto."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Prassi strutturale: pilastri, travi e aste portano profilo e materiale sul loro tipo (IfcColumnType, IfcBeamType); il computo dell'acciaio e lo scambio con il calcolo li leggono da lì.",
+        "RULE_MISSING_STOREY": "I modelli strutturali si coordinano piano per piano con l'architettura; gli elementi fuori da un piano non si possono associare ai livelli di riferimento."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "I modelli architettonici generano gli abachi di porte, finestre e muri dai loro tipi; gli elementi senza tipo ne restano fuori."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Prassi impiantistica: tratti e terminali sono dimensionati e specificati sul loro tipo (es. IfcDuctSegmentType); senza di esso, gli abachi degli impianti restano vuoti."
+      }
+    }
   }
 }

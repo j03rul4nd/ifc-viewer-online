@@ -126,7 +126,7 @@
       "closeAriaLabel": "Cerrar",
       "trust1": "WebAssembly — ejecutado en el navegador",
       "trust2": "Sin registro requerido",
-      "trust3": "Hasta 2 GB",
+      "trust3": "Hasta 1,5 GB",
       "dropHintMulti": "Suelta aquí uno o varios archivos .ifc",
       "or": "o",
       "privacy": "Privacidad"
@@ -196,13 +196,13 @@
     "large": {
       "rowNote": "Grande — puede tardar varios minutos",
       "banner": "IFC grande detectado. Este modelo puede tardar varios minutos en procesarse. El visor seguirá siendo utilizable mientras se carga.",
-      "memoryWarning": "Los IFC muy grandes pueden superar el límite de memoria de WebAssembly del navegador (en la práctica, unos 2,5 GB de IFC). Si una carga falla, dividir el modelo por disciplina o por planta suele ayudar."
+      "memoryWarning": "Puedes abrirlo gratis igualmente, pero que funcione depende de la memoria y la gráfica de este dispositivo: la mayoría de cargas fallidas son archivos de más de 300 MB. Si va lento, oculta categorías, divide el modelo por disciplina o planta, o valídalo sin 3D. La carga por streaming para modelos pesados está en camino (acceso anticipado)."
     },
     "errors": {
       "titleMany": "Ninguno de estos archivos se puede cargar",
       "INVALID_EXTENSION": "No es un archivo IFC (se esperaba .ifc).",
       "INVALID_MIME": "El tipo de archivo no se reconoce como IFC.",
-      "FILE_TOO_LARGE": "Supera el límite de 2 GB.",
+      "FILE_TOO_LARGE": "Supera el límite de 1,5 GB.",
       "FILE_EMPTY": "El archivo está vacío.",
       "UNSUPPORTED_IFC_VERSION": "Esquema IFC no compatible. Se aceptan: IFC2x3, IFC4, IFC4x3.",
       "CORRUPTED_FILE": "La cabecera IFC no es válida — puede que el archivo esté dañado.",
@@ -335,6 +335,30 @@
       "consentBefore": "Sin cuenta ni tarjeta. Un email, date de baja cuando quieras. Consulta la ",
       "privacyLink": "política de privacidad",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "¿Tienes un código?",
+      "codeHelp": "¿Compraste el libro o recibiste un código por correo? Introdúcelo aquí y el PDF se descarga al momento.",
+      "codePlaceholder": "IFCX-XXXX-XXXX-XXXX-XXXX",
+      "redeem": "Descargar con mi código",
+      "redeeming": "Comprobando…",
+      "errEmpty": "Primero introduce el código de tu correo.",
+      "errMalformed": "Eso no parece uno de nuestros códigos. Revisa si falta un grupo o hay una errata.",
+      "errInvalid": "No reconocemos ese código. Cópialo de nuevo del correo, con los guiones.",
+      "errExpired": "Ese código ha caducado (son válidos 90 días). Responde al correo en el que llegó y lo resolvemos.",
+      "errRateLimited": "Demasiados intentos desde esta conexión. Espera unos minutos y vuelve a probar.",
+      "errUnavailable": "Las descargas no están disponibles ahora mismo. Prueba más tarde o responde al correo del código.",
+      "errNetwork": "No hemos podido contactar con el servidor. Revisa tu conexión y vuelve a probar.",
+      "thanksTitle": "Gracias, que disfrutes el libro",
+      "thanksBody": "La descarga ha empezado. Guarda el código: vuelve a funcionar desde cualquier dispositivo mientras sea válido.",
+      "downloadAgain": "Descargar el PDF de nuevo",
+      "buy": "Comprar el PDF · {{price}} €",
+      "buying": "Abriendo el pago…",
+      "buyError": "No se pudo abrir el pago. Inténtalo de nuevo en un momento.",
+      "notifyLabel": "La venta abre pronto. Déjanos tu correo y te enviaremos un único mensaje cuando puedas comprarlo.",
+      "notifySubmit": "Avísame cuando esté a la venta",
+      "notifyThanks": "Gracias, te escribiremos una vez, cuando esté a la venta.",
+      "notifyError": "No se pudo guardar. Inténtalo de nuevo."
     }
   },
   "externalData": {
@@ -359,5 +383,60 @@
     "resizePanelHint": "Arrastra o usa las teclas de flecha para cambiar el tamaño. Doble clic para alternar el tamaño.",
     "maximizePanel": "Maximizar panel",
     "restorePanel": "Restaurar tamaño del panel"
+  },
+  "federationFile": {
+    "save": "Guardar federación",
+    "saveHint": "Descarga este conjunto como .ifcfed.json: posición, visibilidad, opacidad y ficheros aparcados. No incluye datos de los modelos.",
+    "open": "Abrir federación",
+    "openHint": "Abre un .ifcfed.json y luego elige sus ficheros IFC",
+    "namePrompt": "Nombre de esta federación",
+    "defaultName": "Mi federación",
+    "saved": "Federación guardada en tus descargas",
+    "invalid": "Ese fichero no es una federación válida",
+    "pickFiles": "«{{name}}» incluye {{count}} ficheros. Elígelos ahora; los que coincidan se cargan tal como se guardaron.",
+    "chooseFiles": "Elegir ficheros IFC",
+    "missing_one": "Falta {{count}} fichero; el resto se ha cargado",
+    "missing_other": "Faltan {{count}} ficheros; el resto se ha cargado",
+    "viewsSkipped_one": "{{count}} vista del archivo no cabe en tus vistas guardadas",
+    "viewsSkipped_other": "{{count}} vistas del archivo no caben en tus vistas guardadas",
+    "dismiss": "Cerrar",
+    "openSaved": "Abrir una federación guardada (.ifcfed.json)",
+    "download": "Descargar",
+    "library": {
+      "title": "Guardadas en este navegador",
+      "hint": "Solo manifiestos, en este dispositivo. Abrir te pide los IFC.",
+      "open": "Abrir",
+      "delete": "Borrar",
+      "confirmDelete": "¿Borrar «{{name}}» de este navegador?",
+      "models_one": "{{count}} modelo",
+      "models_other": "{{count}} modelos"
+    },
+    "compare": {
+      "open": "Comparar…",
+      "short": "Comparar",
+      "openHint": "Elige un .ifcfed.json guardado como base y compara con él los modelos cargados ahora. Nada sale de este dispositivo.",
+      "title": "Comparado con «{{name}}»",
+      "summary": "{{unchanged}} sin cambios · {{changed}} cambiados · {{added}} añadidos · {{removed}} quitados",
+      "flags": "colocación distinta: {{placement}} · visibilidad distinta: {{visibility}}",
+      "status": {
+        "unchanged": "Sin cambios",
+        "changed": "Cambiado",
+        "added": "Añadido",
+        "removed": "Quitado"
+      },
+      "placement": "colocación distinta",
+      "visibility": "visibilidad distinta",
+      "elements": "Comparar elementos…",
+      "elementsHint": "Elige los IFC antiguos de esta federación para abrirlos en la comparación de revisiones como versión antigua; luego suelta los actuales como la nueva.",
+      "noOldMatch": "Ninguno de los archivos elegidos pertenece a esta federación.",
+      "sizeUnknown": "tamaño desconocido"
+    }
+  },
+  "notify": {
+    "consent": "Usamos este email solo para escribirte sobre esta función: una confirmación ahora y otra cuando esté lista. Date de baja con un clic desde cualquier email."
+  },
+  "sharedLink": {
+    "by": "Compartido por {{company}}",
+    "hide": "Ocultar"
   }
 }

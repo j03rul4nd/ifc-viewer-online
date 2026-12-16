@@ -1,12 +1,37 @@
 /* IFC Viewer Online theme blocks. They inherit the theme's font and text
    colour; the accent and corner radius come from each block's settings and
-   default to the theme's own button colour where the theme defines one. */
-.ifcvo-panel {
+   default to the theme's own button colour where the theme defines one.
+   Custom properties a theme's custom CSS can set on any block:
+   --ifcvo-accent, --ifcvo-radius, --ifcvo-bg-1, --ifcvo-bg-2, --ifcvo-font, --ifcvo-gap.
+   Every selector here starts with .ifcvo, so nothing leaks into the theme. */
+.ifcvo-panel, .ifcvo-product {
   --ifcvo-accent: rgb(var(--color-button, 10 132 129));
   --ifcvo-radius: 12px;
+  --ifcvo-bg-1: transparent;
+  --ifcvo-bg-2: color-mix(in srgb, currentColor 6%, transparent);
+  --ifcvo-font: inherit;
+  --ifcvo-gap: 8px;
   --ifcvo-line: color-mix(in srgb, currentColor 14%, transparent);
-  --ifcvo-soft: color-mix(in srgb, currentColor 6%, transparent);
+  --ifcvo-soft: var(--ifcvo-bg-2);
   font: inherit;
+  font-family: var(--ifcvo-font);
+}
+.ifcvo-upsell {
+  font: inherit; font-size: .9em; margin: 0 0 var(--ifcvo-gap, 8px); padding: 8px 12px;
+  border: 1px dashed currentColor; border-radius: 8px; opacity: .8;
+}
+/* Plan set & license */
+.ifcvo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ifcvo-planset-list { list-style: none; padding: 0; margin: .5em 0; }
+.ifcvo-planset-item { display: flex; align-items: center; gap: .4em; padding: .2em 0; flex-wrap: wrap; }
+.ifcvo-planset-icon { flex: none; }
+.ifcvo-planset-matrix-wrap { overflow-x: auto; margin-top: 1em; }
+.ifcvo-planset-matrix-wrap:focus-visible { outline: 2px solid var(--ifcvo-accent, currentColor); }
+.ifcvo-planset-matrix [aria-current="true"], .ifcvo-planset-matrix td.ifcvo-current { background: color-mix(in srgb, var(--ifcvo-accent, currentColor) 10%, transparent); }
+.ifcvo-panel {
+  background: var(--ifcvo-bg-1);
+  font: inherit;
+  font-family: var(--ifcvo-font);
   color: inherit;
   border: 1px solid var(--ifcvo-line);
   border-radius: var(--ifcvo-radius);
@@ -65,3 +90,95 @@
 .ifcvo-good { color: var(--ifcvo-accent); }
 .ifcvo-fair { color: #b7791f; }
 .ifcvo-poor { color: #c0392b; }
+.ifcvo-compat-list { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 8px; }
+.ifcvo-compat-list dt { font-weight: 600; }
+.ifcvo-compat-list dd { margin: 0; }
+.ifcvo-compat-row { display: contents; }
+.ifcvo-compat-apps { margin: 0 0 4px; padding-left: 1.2em; }
+.ifcvo-compat-weight meter { width: 6em; vertical-align: middle; }
+/* Rooms & key specs (ifc-rooms block) */
+.ifcvo-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; }
+.ifcvo-chips .ifcvo-chip { cursor: default; }
+.ifcvo-rooms .ifcvo-row { padding: 2px 4px; }
+.ifcvo-rooms-total { margin: 6px 0; }
+/* Takeoff / BOQ (ifc-takeoff block) */
+.ifcvo-takeoff .ifcvo-sort { all: unset; cursor: pointer; font-weight: inherit; }
+.ifcvo-takeoff .ifcvo-sort:focus-visible { outline: 2px solid var(--ifcvo-accent); }
+.ifcvo-takeoff-tools, .ifcvo-takeoff-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+
+.ifcvo-planview-body { position: relative; }
+.ifcvo-planview-block [role="tab"][aria-selected="true"] { border-color: var(--ifcvo-accent); background: var(--ifcvo-soft); }
+.ifcvo-watermark {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; user-select: none;
+  display: flex; flex-wrap: wrap; align-content: space-around; justify-content: space-around; gap: 48px 64px;
+  transform: rotate(-24deg) scale(1.4); font-weight: 700; font-size: 1.1em; color: #000; mix-blend-mode: multiply;
+}
+.ifcvo-noselect { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ifcvo-protected .ifcvo-downloads, .ifcvo-protected .ifcvo-full, .ifcvo-protected .ifcvo-make, .ifcvo-protected [data-ifcvo-downloads-block] { display: none !important; }
+.ifcvo-ar-qr { margin: 0; display: grid; gap: 8px; justify-items: start; }
+.ifcvo-ar-qr svg { width: 148px; height: 148px; }
+/* Classification (ifc-classification block) */
+.ifcvo-cls code { font-size: .92em; white-space: nowrap; }
+/* EPD and product passport (ifc-dpp block) */
+.ifcvo-dpp-list { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.ifcvo-dpp-list [data-state="ready"] > [aria-hidden] { color: var(--ifcvo-accent, currentColor); }
+
+/* Sun & lot fit (ifc-sun-lot block) */
+.ifcvo-sunlot-block fieldset { border: 1px solid currentColor; border-radius: var(--ifcvo-radius); margin: 8px 0; padding: 8px 12px; }
+.ifcvo-sunlot-field, .ifcvo-sunlot-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.ifcvo-sunlot-field input[type="number"] { width: 7em; }
+.ifcvo-sunlot-svg { display: block; width: 100%; max-width: 420px; height: auto; margin-top: 8px; }
+.ifcvo-sunlot-verdict[data-fits="false"] { color: #c0392b; }
+/* Compliance (ifc-compliance block) */
+.ifcvo-badges { list-style: none; margin: 0 0 .6em; padding: 0; display: flex; flex-wrap: wrap; gap: .4em; }
+.ifcvo-badge { padding: .3em .7em; border-radius: 999px; border: 1px solid currentColor; font-size: .9em; }
+.ifcvo-badge-pass { color: #1a7f37; } .ifcvo-badge-fail { color: #b42318; } .ifcvo-badge-warn { color: #9a6700; } .ifcvo-badge-error, .ifcvo-badge-na { opacity: .75; }
+.ifcvo-compliance-details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+/* Setup check (theme editor only) */
+.ifcvo-diag { position: fixed; right: 12px; bottom: 12px; z-index: 2147483000; max-width: min(420px, calc(100vw - 24px)); max-height: 70vh; overflow: auto;
+  font: 13px/1.4 system-ui, sans-serif; color: #111; background: #fff; border: 1px solid rgba(0,0,0,.2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.ifcvo-diag[data-collapsed] { max-width: max-content; padding-top: 6px; padding-bottom: 6px; }
+.ifcvo-diag-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ifcvo-diag h4 { margin: 10px 0 4px; font-size: 13px; }
+.ifcvo-diag-lines { list-style: none; margin: 0; padding: 0; }
+.ifcvo-diag-lines li { margin: 2px 0; overflow-wrap: anywhere; }
+.ifcvo-diag-lines li[data-kind="warn"] { color: #8a3b00; }
+.ifcvo-diag-lines li[data-kind="hint"] { color: #444; padding-left: 1em; }
+/* Product block facade and spec table (moved out of the Liquid to save bytes). */
+.ifcvo-stage { position: relative; width: 100%; overflow: hidden; }
+.ifcvo-facade { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.ifcvo-facade > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; opacity: .55; }
+.ifcvo-facade > svg { position: absolute; inset: 15%; width: 70%; height: 70%; opacity: .35; color: #8a949c; }
+.ifcvo-actions { position: relative; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; max-width: 90%; }
+.ifcvo-open, .ifcvo-retry { min-height: 44px; padding: 12px 20px; border: 0; border-radius: 999px; background: #fff; color: #11161a; font: inherit; font-weight: 600; cursor: pointer; }
+.ifcvo-full { min-height: 44px; line-height: 44px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.9); color: #11161a; font: inherit; font-weight: 600; text-decoration: none; }
+.ifcvo-facade[hidden], .ifcvo-open[hidden], .ifcvo-retry[hidden], .ifcvo-full[hidden] { display: none; }
+.ifcvo-status { margin: 6px 0 0; min-height: 1.4em; font: inherit; font-size: .9em; }
+.ifcvo-product > .ifcvo-specs { margin: 12px 0 0; border-collapse: collapse; width: 100%; }
+.ifcvo-product > .ifcvo-specs caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+.ifcvo-product > .ifcvo-specs th { text-align: left; font-weight: 400; padding: 4px 8px 4px 0; border-top: 1px solid rgba(0,0,0,.1); }
+.ifcvo-product > .ifcvo-specs td { padding: 4px 0; border-top: 1px solid rgba(0,0,0,.1); }
+/* Quote request form (blocks/ifc-quote.liquid). */
+.ifcvo-lead form label { display: block; margin: 8px 0 0; }
+.ifcvo-lead form input:not([type="hidden"]), .ifcvo-lead form select, .ifcvo-lead form textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; font: inherit; border: 1px solid rgba(0,0,0,.2); border-radius: calc(var(--ifcvo-radius, 12px) / 2); }
+.ifcvo-lead form button[type="submit"] { margin-top: 12px; }
+.ifcvo-lead-ok { font-weight: 600; }
+.ifcvo-lead-ask { margin: 8px 0 0; }
+
+/* Compare variants (ifcvo-compare.js) */
+.ifcvo-compare-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.ifcvo-compare-pick { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; }
+.ifcvo-compare-pick select, .ifcvo-compare-controls .ifcvo-btn, .ifcvo-compare-tab { min-height: 44px; font: inherit; }
+.ifcvo-compare-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+.ifcvo-compare-pane h4 { margin: 0 0 6px; font-size: 1em; }
+.ifcvo-compare-stage { position: relative; height: 360px; border-radius: var(--ifcvo-radius, 12px); overflow: hidden; background: #f4f4f4; }
+.ifcvo-compare-note:empty, .ifcvo-compare-status:empty { display: none; }
+.ifcvo-compare-tabs { display: flex; gap: 6px; margin-top: 12px; }
+.ifcvo-compare-split[hidden], .ifcvo-compare-tabs[hidden], .ifcvo-compare-pane[hidden] { display: none; }
+/* The comparison is two stages plus the spec table: never clip it to the 420 px panel body (the table sat below the fold, inside a scroll box). */
+.ifcvo-compare .ifcvo-body { max-height: none; overflow: visible; }
+.ifcvo-compare-tab { flex: 1; border: 1px solid currentColor; background: none; border-radius: 6px; opacity: .7; }
+.ifcvo-compare-tab[aria-selected="true"] { opacity: 1; font-weight: 600; }
+.ifcvo-compare-table table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.ifcvo-compare-table th, .ifcvo-compare-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(127,127,127,.25); }
+.ifcvo-compare-table tr.is-same td { opacity: .65; }

@@ -1,0 +1,452 @@
+// ─── /videos/ ×10: every launch clip on one page ─────────────────────────────
+// The home shows one film and a button to this page; the page shows every clip
+// in public/media/launch/manifest.json (written by scripts/video). It is driven
+// by the manifest: a clip id added there shows up here after
+// `npm run seo:videos`, with the manifest's title and, until a line is written
+// for it in LINES below, the default line and a link to the workspace page.
+// Shared by the home (src/components/landing) and the generator
+// (scripts/seo/generate-videos-page.ts).
+
+import manifest from '../../../public/media/launch/manifest.json'
+import { VALIDATOR_SLUG } from '../localized-landings'
+
+export const VIDEO_LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'] as const
+export type VideoLang = (typeof VIDEO_LANGS)[number]
+export const asVideoLang = (l: string): VideoLang => ((VIDEO_LANGS as readonly string[]).includes(l) ? (l as VideoLang) : 'en')
+
+/** Same slug in every language except Italian, where "video" is both singular and plural. */
+export function videosPath(lang: string): string {
+  const l = asVideoLang(lang)
+  if (l === 'en') return '/videos/'
+  return `/${l}/${l === 'it' ? 'video' : 'videos'}/`
+}
+
+/** The clip shown big: on the home and at the top of the page. */
+export const FEATURED = 'launch'
+/** Known clips first, in this order; any other manifest id follows in manifest order. */
+export const ORDER = ['launch', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+  'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
+  'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
+
+interface Entry { id: string; title: string; lang: string; orientation: string; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
+const M = manifest as { generated: string; videos: Entry[] }
+export const MANIFEST_DATE = M.generated
+
+export interface Cut { src: string; poster: string; width: number; height: number; duration: number; bytes: number; lang: string }
+export interface VideoClip { id: string; title: string; landscape: Cut; vertical: Cut | null }
+
+const cut = (v: Entry): Cut => ({ src: v.src, poster: v.poster, width: v.width, height: v.height, duration: v.duration, bytes: v.bytes, lang: v.lang })
+
+/** One clip in the page's language when recorded, else English; null when it has no landscape cut. */
+export function videoClip(id: string, lang: string): VideoClip | null {
+  const l = asVideoLang(lang)
+  const pick = (o: string, x: string) => M.videos.find((v) => v.id === id && v.lang === x && v.orientation === o)
+  const h = pick('horizontal', l) ?? pick('horizontal', 'en')
+  if (!h) return null
+  const v = pick('vertical', h.lang) ?? pick('vertical', 'en')
+  return { id, title: h.title, landscape: cut(h), vertical: v ? cut(v) : null }
+}
+
+/** Every clip id in page order. */
+export function clipIds(): string[] {
+  const seen = [...new Set(M.videos.map((v) => v.id))]
+  return [...ORDER.filter((id) => seen.includes(id)), ...seen.filter((id) => !ORDER.includes(id))]
+}
+
+export const allClips = (lang: string): VideoClip[] => clipIds().map((id) => videoClip(id, lang)).filter((c): c is VideoClip => c !== null)
+
+/** Where each clip's "read more" goes, by language. Unknown ids go to the workspace page. */
+const LANDING: Record<string, Record<VideoLang, string>> = {
+  cde: { en: '/lightweight-cde-bim-studio/', es: '/es/cde-ligero-estudio-bim/', de: '/de/schlanke-cde-bim-buero/', fr: '/fr/cde-leger-bureau-bim/', pt: '/pt/cde-leve-gabinete-bim/', it: '/it/cde-leggero-studio-bim/', ca: '/ca/cde-lleuger-estudi-bim/', zh: '/zh/lightweight-cde-bim-studio/', ja: '/ja/lightweight-cde-bim-studio/', th: '/th/lightweight-cde-bim-studio/' },
+  workflows: { en: '/bim-client-workflows-templates/', es: '/es/flujos-plantillas-cliente-bim/', de: '/de/bim-workflows-kundenvorlagen/', fr: '/fr/workflows-modeles-client-bim/', pt: '/pt/fluxos-modelos-cliente-bim/', it: '/it/flussi-modelli-cliente-bim/', ca: '/ca/fluxos-plantilles-client-bim/', zh: '/zh/bim-client-workflows-templates/', ja: '/ja/bim-client-workflows-templates/', th: '/th/bim-client-workflows-templates/' },
+  tender: { en: '/tender-requirements-register/', es: '/es/registro-requisitos-licitacion/', de: '/de/anforderungsregister-ausschreibung/', fr: '/fr/registre-exigences-appel-offres/', pt: '/pt/registo-requisitos-concurso/', it: '/it/registro-requisiti-gara/', ca: '/ca/registre-requisits-licitacio/', zh: '/zh/tender-requirements-register/', ja: '/ja/tender-requirements-register/', th: '/th/tender-requirements-register/' },
+}
+export const LANDING_PATHS = LANDING
+
+const L10N = (en: string, o: Partial<Record<VideoLang, string>>): Record<VideoLang, string> =>
+  Object.fromEntries(VIDEO_LANGS.map((l) => [l, o[l] ?? en])) as Record<VideoLang, string>
+/** Pages the persona stories live on (manifest `page`), per language. */
+const PERSONA_PAGE: Record<string, Record<VideoLang, string>> = {
+  'persona-bim-coordinator': L10N('/ifc-validator/', Object.fromEntries(Object.entries(VALIDATOR_SLUG).map(([l, s]) => [l, `/${l}/${s}/`]))),
+  'persona-contractor': L10N('/for-contractors/', { es: '/es/para-constructoras/', de: '/de/fuer-bauunternehmen/', fr: '/fr/pour-entreprises-generales/', pt: '/pt/para-construtoras/', it: '/it/per-imprese-di-costruzione/', ca: '/ca/per-a-constructores/', zh: '/zh/for-contractors/', ja: '/ja/for-contractors/', th: '/th/for-contractors/' }),
+  'persona-mep-engineer': L10N('/for-engineering/', { es: '/es/para-ingenierias/', de: '/de/fuer-ingenieurbueros/', fr: '/fr/pour-bureaux-etudes/', pt: '/pt/para-engenharias/', it: '/it/per-studi-di-ingegneria/', ca: '/ca/per-a-enginyeries/', zh: '/zh/for-engineering/', ja: '/ja/for-engineering/', th: '/th/for-engineering/' }),
+  'persona-studio-owner': LANDING.cde,
+  'persona-asset-owner': L10N('/digital-twin-examples/', { es: '/es/ejemplos-gemelo-digital/', de: '/de/digitaler-zwilling-beispiele/', fr: '/fr/exemples-jumeau-numerique/', pt: '/pt/exemplos-gemeo-digital/', it: '/it/esempi-gemello-digitale/', ca: '/ca/exemples-besso-digital/', zh: '/zh/digital-twin-examples/', ja: '/ja/digital-twin-examples/', th: '/th/digital-twin-examples/' }),
+}
+
+const help = (topic: string, l: VideoLang) => `${l === 'en' ? '' : `/${l}`}/help/${topic}/`
+
+export function clipHref(id: string, lang: string): string {
+  const l = asVideoLang(lang)
+  if (PERSONA_PAGE[id]) return PERSONA_PAGE[id][l]
+  const base = id.startsWith('ad-') ? id.slice(3) : id
+  switch (base) {
+    case 'health': case 'clash': case 'bcf': case 'ids': case 'mep': case 'bridge': return PERSONA_PAGE['persona-bim-coordinator'][l]
+    case 'files': return LANDING.cde[l]
+    case 'workflow': return LANDING.workflows[l]
+    case 'tender': return LANDING.tender[l]
+    case 'gate': return help('delivery', l)
+    case 'brand': return help('brand', l)
+    case 'roles': return help('team', l)
+    case 'search': return help('search', l)
+    default: return LANDING.cde[l]
+  }
+}
+
+export interface VideosCopy {
+  title: string
+  desc: string
+  nav: string
+  kicker: string
+  h1: string
+  lead: string
+  allH: string
+  allSub: string
+  /** Link under each clip to its landing or guide. */
+  more: string
+  /** Link to the 9:16 file. `{mb}` = size in MB. */
+  vertical: string
+  /** Length after each title. `{s}` = seconds. */
+  secs: string
+  bottomH: string
+  bottomP: string
+  cta: string
+  home: string
+  /** Button under the film on the home. */
+  seeAll: string
+  /** One line per clip id. A clip without one gets `fallback`. */
+  lines: Record<string, string>
+  fallback: string
+}
+
+export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
+  en: {
+    title: 'Workspace videos: CDE, quality gate, tender register',
+    desc: 'Short clips of the IFC Viewer Online workspace: files, the quality gate, client workflows, the tender register, your brand, team roles and search.',
+    nav: 'Workspace videos',
+    kicker: 'Videos',
+    h1: 'The workspace, clip by clip',
+    lead: 'Each clip shows one part of the workspace on sample data, in under half a minute. The film strings them together.',
+    allH: 'Every clip',
+    allSub: 'Each one has a vertical cut for social media.',
+    more: 'Read more',
+    vertical: 'Vertical cut, 9:16 ({mb} MB)',
+    secs: '{s} s',
+    bottomH: 'The viewer stays free',
+    bottomP: 'Open an IFC file in the browser, with no account. The workspace is in early access, and billing opens in January 2027.',
+    cta: 'Open the viewer',
+    home: 'Home',
+    seeAll: 'See all the videos',
+    lines: {
+      launch: 'The whole workspace in about eighty seconds: files, the gate, client workflows, the tender register, search, brand and roles.',
+      gate: 'Each new version is checked and scored, and below your minimum it waits for a reviewer.',
+      files: 'Drop a ZIP and it unpacks into folders; pin, assign with a note and preview without downloading.',
+      workflow: 'The client’s IDS or Excel list becomes requirements, a gate and a checklist you reuse.',
+      tender: 'Each tender clause with its source and status, the evidence from the model and a compliance matrix.',
+      brand: 'Your logo and colour on reports, the compliance matrix, BCF files and the client page.',
+      roles: 'Start a role from a template and read what each person can and cannot do.',
+      search: 'Ctrl+K from any screen finds files, people, sections and tools.',
+      'persona-bim-coordinator': 'A BIM coordinator checks every delivery against the client’s rules before it reaches the client.',
+      'persona-contractor': 'A contractor tracks what each trade has delivered and what still blocks the next stage.',
+      'persona-mep-engineer': 'An MEP engineer finds clashes and missing data in the services model before handing it over.',
+      'persona-studio-owner': 'A small BIM studio runs files, reviews and client sign-off from one workspace.',
+      'persona-asset-owner': 'An asset owner keeps the as-built model and its data together for operation.',
+      'ad-health': 'One score for the model’s health, and the rules behind it.',
+      'ad-clash': 'Clashes between disciplines, grouped and ready to assign.',
+      'ad-bcf': 'Issues out as BCF, with the view that shows each one.',
+      'ad-ids': 'Check the model against the client’s IDS in the browser.',
+      'ad-mep': 'Services models checked for missing systems and types.',
+      'ad-bridge': 'Infrastructure models in IFC 4.3, checked like buildings.',
+      'ad-files': 'Drop a ZIP and get folders, previews and assignments.',
+      'ad-search': 'Ctrl+K finds files, people and tools from any page.',
+      'ad-roles': 'Roles from templates, in plain words.',
+      'ad-tender': 'Every tender requirement with its source and evidence.',
+      'ad-brand': 'Your logo and colours on every report.',
+    },
+    fallback: 'A short clip of the workspace on sample data.',
+  },
+  es: {
+    title: 'Vídeos del espacio de trabajo: CDE, control y licitación',
+    desc: 'Vídeos cortos del espacio de trabajo de IFC Viewer Online: archivos, control de calidad, flujos por cliente, registro de licitación, tu marca, roles y búsqueda.',
+    nav: 'Vídeos del espacio de trabajo',
+    kicker: 'Vídeos',
+    h1: 'El espacio de trabajo, vídeo a vídeo',
+    lead: 'Cada vídeo enseña una parte del espacio de trabajo con datos de ejemplo, en menos de medio minuto. La película los junta todos.',
+    allH: 'Todos los vídeos',
+    allSub: 'Cada uno tiene una versión vertical para redes sociales.',
+    more: 'Más información',
+    vertical: 'Versión vertical, 9:16 ({mb} MB)',
+    secs: '{s} s',
+    bottomH: 'El visor sigue gratis',
+    bottomP: 'Abre un IFC en el navegador, sin cuenta. El espacio de trabajo está en acceso anticipado y el cobro empieza en enero de 2027.',
+    cta: 'Abrir el visor',
+    home: 'Inicio',
+    seeAll: 'Ver todos los vídeos',
+    lines: {
+      launch: 'Todo el espacio de trabajo en unos ochenta segundos: archivos, control, flujos por cliente, licitación, búsqueda, marca y roles.',
+      gate: 'Cada versión nueva se comprueba y puntúa, y si no llega a tu mínimo espera a un revisor.',
+      files: 'Suelta un ZIP y se descomprime en carpetas; fija, asigna con una nota y previsualiza sin descargar.',
+      workflow: 'El IDS o el Excel del cliente se convierte en requisitos, un control y una lista que reutilizas.',
+      tender: 'Cada cláusula del pliego con su origen y estado, la evidencia del modelo y una matriz de cumplimiento.',
+      brand: 'Tu logo y tu color en los informes, la matriz, los BCF y la página del cliente.',
+      roles: 'Crea un rol desde una plantilla y lee qué puede y qué no puede hacer cada persona.',
+      search: 'Ctrl+K desde cualquier pantalla encuentra archivos, personas, secciones y herramientas.',
+      'persona-bim-coordinator': 'Una coordinadora BIM revisa cada entrega con las reglas del cliente antes de que le llegue.',
+      'persona-contractor': 'Una constructora sigue lo que ha entregado cada gremio y lo que aún frena la siguiente fase.',
+      'persona-mep-engineer': 'Un ingeniero MEP encuentra conflictos y datos que faltan en el modelo de instalaciones antes de entregarlo.',
+      'persona-studio-owner': 'Un estudio BIM pequeño lleva archivos, revisiones y aprobación del cliente en un solo espacio.',
+      'persona-asset-owner': 'Una propiedad mantiene juntos el modelo as-built y sus datos para la explotación.',
+      'ad-health': 'Una nota para la salud del modelo y las reglas que hay detrás.',
+      'ad-clash': 'Conflictos entre disciplinas, agrupados y listos para asignar.',
+      'ad-bcf': 'Incidencias en BCF, cada una con la vista que la muestra.',
+      'ad-ids': 'Comprueba el modelo con el IDS del cliente en el navegador.',
+      'ad-mep': 'Modelos de instalaciones revisados: sistemas y tipos que faltan.',
+      'ad-bridge': 'Modelos de infraestructura en IFC 4.3, revisados como los de edificación.',
+      'ad-files': 'Suelta un ZIP y obtén carpetas, vistas previas y asignaciones.',
+      'ad-search': 'Ctrl+K encuentra archivos, personas y herramientas desde cualquier página.',
+      'ad-roles': 'Roles a partir de plantillas, explicados en palabras claras.',
+      'ad-tender': 'Cada requisito de la licitación con su origen y su evidencia.',
+      'ad-brand': 'Tu logo y tus colores en cada informe.',
+    },
+    fallback: 'Un vídeo corto del espacio de trabajo con datos de ejemplo.',
+  },
+  de: {
+    title: 'Videos zum Arbeitsbereich: CDE, Quality Gate, Ausschreibung',
+    desc: 'Kurze Clips aus dem Arbeitsbereich von IFC Viewer Online: Dateien, Quality Gate, Kunden-Workflows, Ausschreibungsregister, Ihre Marke, Rollen und Suche.',
+    nav: 'Videos zum Arbeitsbereich',
+    kicker: 'Videos',
+    h1: 'Der Arbeitsbereich, Clip für Clip',
+    lead: 'Jeder Clip zeigt einen Teil des Arbeitsbereichs mit Beispieldaten, in weniger als einer halben Minute. Der Film fügt sie zusammen.',
+    allH: 'Alle Clips',
+    allSub: 'Jeder hat eine Hochformat-Fassung für soziale Medien.',
+    more: 'Mehr dazu',
+    vertical: 'Hochformat, 9:16 ({mb} MB)',
+    secs: '{s} s',
+    bottomH: 'Der Viewer bleibt kostenlos',
+    bottomP: 'IFC-Dateien im Browser öffnen, ohne Konto. Der Arbeitsbereich ist im Early Access, abgerechnet wird ab Januar 2027.',
+    cta: 'Viewer öffnen',
+    home: 'Start',
+    seeAll: 'Alle Videos ansehen',
+    lines: {
+      launch: 'Der ganze Arbeitsbereich in rund achtzig Sekunden: Dateien, Gate, Kunden-Workflows, Ausschreibung, Suche, Marke und Rollen.',
+      gate: 'Jede neue Version wird geprüft und bewertet und wartet unter Ihrem Minimum auf eine Freigabe.',
+      files: 'ZIP ablegen, es entpackt sich in Ordner; anheften, mit Notiz zuweisen und ohne Download ansehen.',
+      workflow: 'Die IDS oder Excel-Liste des Kunden wird zu Anforderungen, Gate und Checkliste zum Wiederverwenden.',
+      tender: 'Jede Klausel mit Quelle und Status, der Nachweis aus dem Modell und eine Compliance-Matrix.',
+      brand: 'Ihr Logo und Ihre Farbe auf Berichten, Matrix, BCF-Dateien und der Kundenseite.',
+      roles: 'Eine Rolle aus einer Vorlage anlegen und lesen, was jede Person darf und was nicht.',
+      search: 'Strg+K findet auf jedem Bildschirm Dateien, Personen, Bereiche und Werkzeuge.',
+    },
+    fallback: 'Ein kurzer Clip aus dem Arbeitsbereich mit Beispieldaten.',
+  },
+  fr: {
+    title: 'Vidéos de l’espace de travail : CDE, contrôle et offres',
+    desc: 'Courtes vidéos de l’espace de travail IFC Viewer Online : fichiers, contrôle qualité, workflows client, appels d’offres, marque, rôles et recherche.',
+    nav: 'Vidéos de l’espace de travail',
+    kicker: 'Vidéos',
+    h1: 'L’espace de travail, vidéo par vidéo',
+    lead: 'Chaque vidéo montre une partie de l’espace de travail sur des données d’exemple, en moins d’une demi-minute. Le film les réunit.',
+    allH: 'Toutes les vidéos',
+    allSub: 'Chacune a une version verticale pour les réseaux sociaux.',
+    more: 'En savoir plus',
+    vertical: 'Version verticale, 9:16 ({mb} Mo)',
+    secs: '{s} s',
+    bottomH: 'La visionneuse reste gratuite',
+    bottomP: 'Ouvrez un IFC dans le navigateur, sans compte. L’espace de travail est en accès anticipé, la facturation ouvre en janvier 2027.',
+    cta: 'Ouvrir la visionneuse',
+    home: 'Accueil',
+    seeAll: 'Voir toutes les vidéos',
+    lines: {
+      launch: 'Tout l’espace de travail en quatre-vingts secondes environ : fichiers, contrôle, workflows client, appel d’offres, recherche, marque et rôles.',
+      gate: 'Chaque nouvelle version est vérifiée et notée, et sous votre minimum elle attend un valideur.',
+      files: 'Déposez un ZIP, il se décompresse en dossiers ; épinglez, assignez avec une note et prévisualisez sans télécharger.',
+      workflow: 'L’IDS ou la liste Excel du client devient exigences, contrôle et liste de vérification réutilisables.',
+      tender: 'Chaque clause avec sa source et son statut, la preuve issue du modèle et une matrice de conformité.',
+      brand: 'Votre logo et votre couleur sur les rapports, la matrice, les fichiers BCF et la page client.',
+      roles: 'Créez un rôle depuis un modèle et lisez ce que chaque personne peut faire ou non.',
+      search: 'Ctrl+K depuis n’importe quel écran trouve fichiers, personnes, sections et outils.',
+    },
+    fallback: 'Une courte vidéo de l’espace de travail sur des données d’exemple.',
+  },
+  pt: {
+    title: 'Vídeos do espaço de trabalho: CDE, controlo e concursos',
+    desc: 'Vídeos curtos do espaço de trabalho do IFC Viewer Online: ficheiros, controlo de qualidade, fluxos por cliente, concursos, a sua marca, funções e pesquisa.',
+    nav: 'Vídeos do espaço de trabalho',
+    kicker: 'Vídeos',
+    h1: 'O espaço de trabalho, vídeo a vídeo',
+    lead: 'Cada vídeo mostra uma parte do espaço de trabalho com dados de exemplo, em menos de meio minuto. O filme junta-os todos.',
+    allH: 'Todos os vídeos',
+    allSub: 'Cada um tem uma versão vertical para redes sociais.',
+    more: 'Saber mais',
+    vertical: 'Versão vertical, 9:16 ({mb} MB)',
+    secs: '{s} s',
+    bottomH: 'O visualizador continua grátis',
+    bottomP: 'Abra um IFC no navegador, sem conta. O espaço de trabalho está em acesso antecipado e a faturação abre em janeiro de 2027.',
+    cta: 'Abrir o visualizador',
+    home: 'Início',
+    seeAll: 'Ver todos os vídeos',
+    lines: {
+      launch: 'Todo o espaço de trabalho em cerca de oitenta segundos: ficheiros, controlo, fluxos por cliente, concurso, pesquisa, marca e funções.',
+      gate: 'Cada nova versão é verificada e pontuada e, abaixo do seu mínimo, espera por um revisor.',
+      files: 'Largue um ZIP e ele descompacta-se em pastas; fixe, atribua com uma nota e pré-visualize sem descarregar.',
+      workflow: 'O IDS ou o Excel do cliente torna-se requisitos, um controlo e uma checklist que reutiliza.',
+      tender: 'Cada cláusula com origem e estado, a evidência do modelo e uma matriz de conformidade.',
+      brand: 'O seu logótipo e a sua cor nos relatórios, na matriz, nos ficheiros BCF e na página do cliente.',
+      roles: 'Crie uma função a partir de um modelo e leia o que cada pessoa pode e não pode fazer.',
+      search: 'Ctrl+K em qualquer ecrã encontra ficheiros, pessoas, secções e ferramentas.',
+    },
+    fallback: 'Um vídeo curto do espaço de trabalho com dados de exemplo.',
+  },
+  it: {
+    title: 'Video dello spazio di lavoro: CDE, controllo qualità, gare',
+    desc: 'Brevi video dello spazio di lavoro di IFC Viewer Online: file, controllo qualità, flussi per cliente, registro di gara, il tuo marchio, ruoli e ricerca.',
+    nav: 'Video dello spazio di lavoro',
+    kicker: 'Video',
+    h1: 'Lo spazio di lavoro, video per video',
+    lead: 'Ogni video mostra una parte dello spazio di lavoro su dati di esempio, in meno di mezzo minuto. Il film li mette insieme.',
+    allH: 'Tutti i video',
+    allSub: 'Ognuno ha una versione verticale per i social.',
+    more: 'Scopri di più',
+    vertical: 'Versione verticale, 9:16 ({mb} MB)',
+    secs: '{s} s',
+    bottomH: 'Il visualizzatore resta gratuito',
+    bottomP: 'Apri un IFC nel browser, senza account. Lo spazio di lavoro è in accesso anticipato e la fatturazione parte a gennaio 2027.',
+    cta: 'Apri il visualizzatore',
+    home: 'Home',
+    seeAll: 'Guarda tutti i video',
+    lines: {
+      launch: 'Tutto lo spazio di lavoro in circa ottanta secondi: file, controllo, flussi per cliente, gara, ricerca, marchio e ruoli.',
+      gate: 'Ogni nuova versione viene controllata e valutata e, sotto il tuo minimo, aspetta un revisore.',
+      files: 'Trascina uno ZIP e si estrae in cartelle; fissa, assegna con una nota e visualizza senza scaricare.',
+      workflow: 'L’IDS o l’Excel del cliente diventa requisiti, un controllo e una checklist da riusare.',
+      tender: 'Ogni clausola con fonte e stato, l’evidenza dal modello e una matrice di conformità.',
+      brand: 'Il tuo logo e il tuo colore su report, matrice, file BCF e pagina del cliente.',
+      roles: 'Crea un ruolo da un modello e leggi cosa può e non può fare ogni persona.',
+      search: 'Ctrl+K da qualsiasi schermata trova file, persone, sezioni e strumenti.',
+    },
+    fallback: 'Un breve video dello spazio di lavoro su dati di esempio.',
+  },
+  ca: {
+    title: 'Vídeos de l’espai de treball: CDE, control i licitació',
+    desc: 'Vídeos curts de l’espai de treball d’IFC Viewer Online: fitxers, control de qualitat, fluxos per client, registre de licitació, la teva marca, rols i cerca.',
+    nav: 'Vídeos de l’espai de treball',
+    kicker: 'Vídeos',
+    h1: 'L’espai de treball, vídeo a vídeo',
+    lead: 'Cada vídeo ensenya una part de l’espai de treball amb dades d’exemple, en menys de mig minut. La pel·lícula els ajunta tots.',
+    allH: 'Tots els vídeos',
+    allSub: 'Cadascun té una versió vertical per a xarxes socials.',
+    more: 'Més informació',
+    vertical: 'Versió vertical, 9:16 ({mb} MB)',
+    secs: '{s} s',
+    bottomH: 'El visor continua gratuït',
+    bottomP: 'Obre un IFC al navegador, sense compte. L’espai de treball és en accés anticipat i el cobrament comença el gener del 2027.',
+    cta: 'Obrir el visor',
+    home: 'Inici',
+    seeAll: 'Veure tots els vídeos',
+    lines: {
+      launch: 'Tot l’espai de treball en uns vuitanta segons: fitxers, control, fluxos per client, licitació, cerca, marca i rols.',
+      gate: 'Cada versió nova es comprova i puntua, i si no arriba al teu mínim espera un revisor.',
+      files: 'Deixa anar un ZIP i es descomprimeix en carpetes; fixa, assigna amb una nota i previsualitza sense baixar.',
+      workflow: 'L’IDS o l’Excel del client es converteix en requisits, un control i una llista que reutilitzes.',
+      tender: 'Cada clàusula del plec amb origen i estat, l’evidència del model i una matriu de compliment.',
+      brand: 'El teu logo i el teu color als informes, la matriu, els BCF i la pàgina del client.',
+      roles: 'Crea un rol des d’una plantilla i llegeix què pot i què no pot fer cada persona.',
+      search: 'Ctrl+K des de qualsevol pantalla troba fitxers, persones, seccions i eines.',
+    },
+    fallback: 'Un vídeo curt de l’espai de treball amb dades d’exemple.',
+  },
+  zh: {
+    title: 'IFC Viewer Online 工作区视频:CDE、质量关与招标登记',
+    desc: 'IFC Viewer Online 工作区短视频:文件、质量关、按客户的工作流、招标登记表、你的品牌、团队角色和搜索。',
+    nav: '工作区视频',
+    kicker: '视频',
+    h1: '逐段看工作区',
+    lead: '每段视频用示例数据展示工作区的一部分,不到半分钟。影片把它们串在一起。',
+    allH: '全部视频',
+    allSub: '每段都有用于社交媒体的竖版。',
+    more: '了解更多',
+    vertical: '竖版 9:16({mb} MB)',
+    secs: '{s} 秒',
+    bottomH: '查看器依旧免费',
+    bottomP: '在浏览器中打开 IFC 文件,无需账户。工作区处于抢先体验阶段,2027 年 1 月开始收费。',
+    cta: '打开查看器',
+    home: '首页',
+    seeAll: '查看全部视频',
+    lines: {
+      launch: '约八十秒看完整个工作区:文件、质量关、客户工作流、招标登记、搜索、品牌和角色。',
+      gate: '每个新版本都会被检查并打分,低于你的最低分时等待审核人。',
+      files: '拖入 ZIP 即解压为文件夹;可置顶、附备注分配,并在不下载的情况下预览。',
+      workflow: '客户的 IDS 或 Excel 清单变成可复用的要求、质量关和检查清单。',
+      tender: '每条招标条款附来源和状态、模型中的证据以及符合性矩阵。',
+      brand: '你的标志和颜色出现在报告、矩阵、BCF 文件和客户页面上。',
+      roles: '从模板创建角色,清楚看到每个人能做什么、不能做什么。',
+      search: '在任何界面按 Ctrl+K 即可找到文件、成员、版块和工具。',
+    },
+    fallback: '用示例数据展示工作区的短视频。',
+  },
+  ja: {
+    title: 'ワークスペースの動画:CDE、品質ゲート、入札要件',
+    desc: 'IFC Viewer Online ワークスペースの短い動画:ファイル、品質ゲート、顧客ごとのワークフロー、入札要件の登録簿、自社ブランド、権限、検索。',
+    nav: 'ワークスペースの動画',
+    kicker: '動画',
+    h1: 'ワークスペースを1本ずつ',
+    lead: '各動画はサンプルデータでワークスペースの一部を30秒以内で紹介します。紹介動画はそれらをまとめたものです。',
+    allH: 'すべての動画',
+    allSub: 'どの動画にも SNS 用の縦型版があります。',
+    more: '詳しく見る',
+    vertical: '縦型 9:16({mb} MB)',
+    secs: '{s} 秒',
+    bottomH: 'ビューアーは無料のまま',
+    bottomP: 'アカウントなしでブラウザーで IFC を開けます。ワークスペースはアーリーアクセス中で、課金は2027年1月に始まります。',
+    cta: 'ビューアーを開く',
+    home: 'ホーム',
+    seeAll: 'すべての動画を見る',
+    lines: {
+      launch: '約80秒でワークスペース全体を紹介:ファイル、ゲート、顧客ワークフロー、入札、検索、ブランド、権限。',
+      gate: '新しい版はすべてチェックされスコアが付き、基準を下回るとレビュー待ちになります。',
+      files: 'ZIP をドロップするとフォルダーに展開。ピン留め、メモ付きの割り当て、ダウンロードなしのプレビュー。',
+      workflow: '顧客の IDS や Excel が、再利用できる要件、ゲート、チェックリストになります。',
+      tender: '入札の各条項を出典と状態つきで管理し、モデルの根拠と適合マトリクスを示します。',
+      brand: 'ロゴと色がレポート、マトリクス、BCF、顧客ページに反映されます。',
+      roles: 'テンプレートから権限を作り、各メンバーができること・できないことを確認できます。',
+      search: 'どの画面でも Ctrl+K でファイル、メンバー、セクション、ツールを検索できます。',
+    },
+    fallback: 'サンプルデータで見るワークスペースの短い動画です。',
+  },
+  th: {
+    title: 'วิดีโอพื้นที่ทำงาน: CDE ด่านคุณภาพ และงานประมูล',
+    desc: 'วิดีโอสั้นของพื้นที่ทำงาน IFC Viewer Online: ไฟล์ ด่านคุณภาพ เวิร์กโฟลว์ตามลูกค้า ทะเบียนงานประมูล แบรนด์ของคุณ บทบาททีม และการค้นหา',
+    nav: 'วิดีโอพื้นที่ทำงาน',
+    kicker: 'วิดีโอ',
+    h1: 'พื้นที่ทำงาน ทีละคลิป',
+    lead: 'แต่ละคลิปแสดงส่วนหนึ่งของพื้นที่ทำงานด้วยข้อมูลตัวอย่าง ไม่ถึงครึ่งนาที วิดีโอหลักรวมทุกส่วนไว้ด้วยกัน',
+    allH: 'ทุกคลิป',
+    allSub: 'ทุกคลิปมีเวอร์ชันแนวตั้งสำหรับโซเชียลมีเดีย',
+    more: 'อ่านเพิ่มเติม',
+    vertical: 'แนวตั้ง 9:16 ({mb} MB)',
+    secs: '{s} วินาที',
+    bottomH: 'ตัวดูยังฟรี',
+    bottomP: 'เปิดไฟล์ IFC ในเบราว์เซอร์ ไม่ต้องมีบัญชี พื้นที่ทำงานอยู่ในช่วงทดลองใช้ก่อน และจะเริ่มเรียกเก็บเงินในเดือนมกราคม 2027',
+    cta: 'เปิดตัวดู',
+    home: 'หน้าแรก',
+    seeAll: 'ดูวิดีโอทั้งหมด',
+    lines: {
+      launch: 'ทั้งพื้นที่ทำงานในราวแปดสิบวินาที: ไฟล์ ด่านคุณภาพ เวิร์กโฟลว์ลูกค้า งานประมูล การค้นหา แบรนด์ และบทบาท',
+      gate: 'ทุกเวอร์ชันใหม่ถูกตรวจและให้คะแนน ถ้าต่ำกว่าเกณฑ์จะรอผู้ตรวจอนุมัติ',
+      files: 'วาง ZIP แล้วแตกเป็นโฟลเดอร์ ปักหมุด มอบหมายพร้อมโน้ต และดูตัวอย่างโดยไม่ต้องดาวน์โหลด',
+      workflow: 'IDS หรือ Excel ของลูกค้ากลายเป็นข้อกำหนด ด่านคุณภาพ และเช็กลิสต์ที่ใช้ซ้ำได้',
+      tender: 'ทุกข้อของเอกสารประมูลพร้อมที่มาและสถานะ หลักฐานจากโมเดล และเมทริกซ์ความสอดคล้อง',
+      brand: 'โลโก้และสีของคุณบนรายงาน เมทริกซ์ ไฟล์ BCF และหน้าสำหรับลูกค้า',
+      roles: 'สร้างบทบาทจากเทมเพลต แล้วอ่านว่าแต่ละคนทำอะไรได้และไม่ได้',
+      search: 'กด Ctrl+K จากหน้าใดก็ได้เพื่อค้นหาไฟล์ คน ส่วนต่าง ๆ และเครื่องมือ',
+    },
+    fallback: 'คลิปสั้นของพื้นที่ทำงานด้วยข้อมูลตัวอย่าง',
+  },
+}
+
+export const clipLine = (id: string, lang: string): string => {
+  const c = VIDEOS_COPY[asVideoLang(lang)]
+  return c.lines[id] ?? c.fallback
+}
+export const secsLabel = (s: number, lang: string): string => VIDEOS_COPY[asVideoLang(lang)].secs.replace('{s}', String(Math.round(s)))
+export const mbLabel = (bytes: number): string => (bytes / 1e6).toFixed(1)

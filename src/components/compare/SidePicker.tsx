@@ -42,7 +42,7 @@ export default function SidePicker({ side, state, baselines, busy, onLoad }: Pro
         <span className="text-[10.5px] text-[var(--text-faint)]">{t(`side.${side}Hint`)}</span>
       </div>
 
-      <div role="tablist" className="grid grid-cols-3 gap-0.5 p-0.5 rounded-lg bg-black/30 border border-[var(--border)]">
+      <div role="tablist" className="grid grid-cols-3 gap-0.5 p-0.5 rounded-lg bg-[color-mix(in_srgb,var(--scrim)_30%,transparent)] border border-[var(--border)]">
         {tabs.map((k) => (
           <button
             key={k} role="tab" aria-selected={kind === k} title={t(`source.${k}`)} type="button" onClick={() => setKind(k)}
@@ -82,7 +82,7 @@ export default function SidePicker({ side, state, baselines, busy, onLoad }: Pro
         baselines.length === 0 ? <Hint>{t('source.baselineEmpty')}</Hint> : (
           <select
             value={baselineId} onChange={(e) => setBaselineId(e.target.value)}
-            className="h-10 sm:h-8 px-2 rounded-lg border border-[var(--border)] bg-[rgba(14,14,18,0.98)] text-[12px] text-[var(--text)] w-full min-w-0"
+            className="h-10 sm:h-8 px-2 rounded-lg border border-[var(--border)] bg-[rgba(14,14,18,0.98)] [[data-theme=light]_&]:bg-[var(--bg-surface)] text-[12px] text-[var(--text)] w-full min-w-0"
           >
             {baselines.map((b) => (
               <option key={b.id} value={b.id}>

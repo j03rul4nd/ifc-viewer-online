@@ -33,6 +33,8 @@ import { COVER_SPACING_M, COVER_TREE_SIZE, type GreenCover } from './osm-feature
 import type { TreeShape } from './feature-variation'
 import type { Vec2 } from './surface-tessellation'
 import { runToEnd, type Steps } from './steps'
+import { createProvenanceTable, viewerSource, type ProvenanceSource } from './provenance'
+import type { OsmFeature } from './osm-features'
 
 /** One greenery polygon offered up for planting, in planar metres. */
 export interface SeedRegion {
@@ -243,6 +245,45 @@ export function* keepOutSteps(
   }
 }
 
+/**
+ * Radius around a REAL tree (OSM `natural=tree`, Barcelona inventory) where
+ * the seeder plants nothing: about one street-tree crown. A grown tree inside
+ * a surveyed one's crown is a second tree invented on top of a real one.
+ */
+export const REAL_TREE_CLEARANCE_M = 4
+
+/** "Is a real tree within `radiusM`?" — grid-hashed points, metres in. Pure. */
+export function buildPointKeepOut(
+  points: ReadonlyArray<Vec2>,
+  radiusM = REAL_TREE_CLEARANCE_M,
+): (x: number, y: number) => boolean {
+  if (points.length === 0 || radiusM <= 0) return () => false
+  const cell = radiusM
+  const grid = new Map<number, Map<number, Vec2[]>>()
+  for (const p of points) {
+    const cx = Math.floor(p.x / cell), cy = Math.floor(p.y / cell)
+    let col = grid.get(cx)
+    if (!col) { col = new Map(); grid.set(cx, col) }
+    const b = col.get(cy)
+    if (b) b.push(p); else col.set(cy, [p])
+  }
+  const r2 = radiusM * radiusM
+  return (x: number, y: number): boolean => {
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell)
+    for (let dx = -1; dx <= 1; dx++) {
+      const col = grid.get(cx + dx)
+      if (!col) continue
+      for (let dy = -1; dy <= 1; dy++) {
+        for (const p of col.get(cy + dy) ?? []) {
+          const ex = p.x - x, ey = p.y - y
+          if (ex * ex + ey * ey <= r2) return true
+        }
+      }
+    }
+    return false
+  }
+}
+
 // ── Budget ─────────────────────────────────────────────────────────────────────
 
 /**
@@ -358,6 +399,19 @@ export interface SeedOptions {
  * The orchard case does the opposite on purpose: a small jitter, on a grid
  * rotated into the plot's own axis, so the rows survive.
  */
+/** Smooth 0-1 field on metres (~35 m stands, ~12 m wobble) for clustering. */
+export function clusterField(x: number, y: number): number {
+  const n = (sx: number, sy: number): number => {
+    const ix = Math.floor(sx), iy = Math.floor(sy)
+    const fx = sx - ix, fy = sy - iy
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy)
+    const h = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
+    const a = h(ix, iy), b = h(ix + 1, iy), c = h(ix, iy + 1), d = h(ix + 1, iy + 1)
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy
+  }
+  return n(x / 35, y / 35) * 0.7 + n(x / 12 + 17, y / 12 + 9) * 0.3
+}
+
 export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTree[] {
   const ring = region.ringM
   if (ring.length < 3) return []
@@ -387,11 +441,17 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
   }
 
   const rows = region.cover === 'orchard'
-  const axis = rows ? principalAxis(ring) : { cos: 1, sin: 0 }
+  // Woods (T-365): the lattice is turned by a per-region angle, so its residual
+  // order never lines up with the contour lines a hillside is viewed along.
+  const turn = variate(region.id, 31) * Math.PI
+  const axis = rows ? principalAxis(ring) : { cos: Math.cos(turn), sin: Math.sin(turn) }
   // Rows: 8 % of the spacing is enough to stop the trees looking stamped, and
   // little enough that the lines still read from the air. Scatter: 42 % is as
   // far as a point can move inside its own cell without crossing into the next.
-  const wobble = rows ? 0.08 : 0.42
+  // T-364: the 0.42 scatter still read as a planted grid on a hillside, and
+  // 8 % made the orchards ruler-straight. A full-cell jitter is close to a
+  // Poisson field; orchards keep their rows but wander a little.
+  const wobble = rows ? 0.3 : 0.5
   const cap = opts.maxTrees ?? Number.POSITIVE_INFINITY
 
   // A rotated grid has to cover the bounding box's own diagonal, since the cells
@@ -417,12 +477,36 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
       // into world metres — so rows follow the field rather than the compass.
       const lx = ix * spacing + jx
       const ly = iy * spacing + jy
-      const x = cx + lx * axis.cos - ly * axis.sin
-      const y = cy + lx * axis.sin + ly * axis.cos
+      let x = cx + lx * axis.cos - ly * axis.sin
+      let y = cy + lx * axis.sin + ly * axis.cos
+      // Clumps (T-365): pull each tree two-fifths of the way towards the heart of
+      // its stand. Even a full-cell jitter leaves trees evenly spaced, and evenly
+      // spaced crowns on a slope seen edge-on line up into rows; clumped ones
+      // read as copses. Each stand is also one age cohort (`cohort`, below).
+      let cohort = 1
+      if (!rows) {
+        const c = spacing * 3.2
+        const kx = Math.floor(x / c), ky = Math.floor(y / c)
+        const key = `${kx},${ky}`
+        const hx = (kx + 0.2 + variate(key, 33) * 0.6) * c
+        const hy = (ky + 0.2 + variate(key, 34) * 0.6) * c
+        x += (hx - x) * 0.42
+        y += (hy - y) * 0.42
+        cohort = 0.78 + variate(key, 35) * 0.44
+      }
 
       if (x < minX || x > maxX || y < minY || y > maxY) continue
       if (!inside(x, y, ring)) continue
       if (opts.blocked?.(x, y)) continue
+      // Clusters and clearings (T-364): a broad noise field thins the canopy
+      // into stands with glades between them instead of an even carpet. Rows
+      // only lose the odd tree - a gap in an orchard, not a meadow in it.
+      const glade = clusterField(x, y)
+      // A wood already thinned for the budget keeps every tree it has left.
+      if (density > 0.5 && (rows ? variate(id, 15) < 0.15 : glade < 0.3 || variate(id, 15) > 0.6 + glade)) continue
+      // A thinned wood still gets small clearings, so its far slopes break up
+      // into stands instead of reading as contour rows.
+      if (density <= 0.5 && !rows && glade < 0.14) continue
 
       const d = distanceToEdge(x, y, ring)
       const edge = edgeBand > 0 ? Math.max(0, Math.min(1, 1 - d / edgeBand)) : 0
@@ -436,7 +520,7 @@ export function seedRegion(region: SeedRegion, opts: SeedOptions = {}): SeededTr
         id,
         x,
         y,
-        heightM: size.heightM * shrink * (0.72 + variate(id, 13) * 0.56),
+        heightM: size.heightM * shrink * cohort * (0.72 + variate(id, 13) * 0.56) * (0.86 + 0.28 * glade),
         radiusM: size.radiusM * shrink * (0.78 + variate(id, 14) * 0.44),
         shape: region.shape,
         edge,
@@ -520,4 +604,41 @@ export function seedFringe(region: SeedRegion, opts: SeedOptions = {}): SeededTr
   }
 
   return out
+}
+
+// ── Provenance of the seeded canopy (T-359, D-353) ───────────────────────────
+// A grown tree is never data: it is the viewer filling a mapped green area with
+// a rule. So every one is `procedural` and indexes the viewer's own source
+// ('seeded'), which is what lets the provenance map and the census count them
+// apart from the mapped `natural=tree` nodes (those stay `observed`).
+
+/** A seeded tree as placed on the map, in WGS84. */
+export interface SeededTreePoint { id: string; lat: number; lon: number; shape?: TreeShape }
+
+/** The id prefix seeded trees carry as features, so they never collide with OSM ids. */
+export const SEEDED_TREE_PREFIX = 'seeded/'
+
+/**
+ * Seeded trees as point features carrying `prov = { s: <seeded>, cls: 'procedural' }`.
+ * `sources` is the reply's table; the returned table is a copy with the
+ * viewer's source appended once (or reused). Pure.
+ */
+export function seededTreeFeatures(
+  trees: ReadonlyArray<SeededTreePoint>,
+  sources: readonly ProvenanceSource[],
+  retrievedAt: string = new Date().toISOString(),
+): { features: OsmFeature[]; sources: ProvenanceSource[] } {
+  if (trees.length === 0) return { features: [], sources: [...sources] }
+  const table = createProvenanceTable(sources)
+  const found = table.sources.findIndex((s) => s.id === 'seeded')
+  const s = found >= 0 ? found : table.indexOf(viewerSource(retrievedAt))
+  const features: OsmFeature[] = trees.map((t) => ({
+    id: `${SEEDED_TREE_PREFIX}${t.id}`,
+    kind: 'tree',
+    point: { lat: t.lat, lon: t.lon },
+    height: { heightM: 0, minHeightM: 0, estimated: true, basis: 'guess', source: 'default' },
+    style: { roofShape: 'flat', roofHeightM: 0, treeShape: t.shape },
+    prov: { s, cls: 'procedural' },
+  }))
+  return { features, sources: table.sources }
 }

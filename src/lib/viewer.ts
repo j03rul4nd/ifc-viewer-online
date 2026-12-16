@@ -9,7 +9,7 @@ import { createSceneGizmo, type SceneGizmo, type GizmoOptions } from './scene-gi
 import { safeVoid } from './errors'
 import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
-import { bindNavigation } from './camera-nav'
+import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { createFrameCoalescer } from './frame-coalescer'
@@ -22,11 +22,12 @@ import { createOverlayController, type SeverityFilter, type OverlayMaterials } f
 import { ownerModelId } from './element-owner'
 import { pivotForYaw } from './geo/multi-placement'
 import { resolveThemedBackground, followsTheme, DEFAULT_BACKGROUND, type BackgroundSettings } from './scene/background'
-import { getSceneTheme, subscribeSceneTheme } from '../theme/sceneTheme'
+import { getSceneTheme, subscribeSceneTheme, type SceneTheme } from '../theme/sceneTheme'
 import { clearInspectorTarget } from './inspector'
 import { resolveFraming, presetPose, fitPose, viewFromDirection, PRESET_VIEW, type FitView, type FramingItem, type FramingResult, type FramingScope } from './camera-framing'
 import type { Category, ModelInfo, SelectedInfo, ViewerStyle, ValidationIssue, CameraPreset, ModelTransform, CameraViewpoint, Vec3Like } from '../types'
 import { createLogger } from './logger'
+import { tagSetupError, type SetupStep } from './loading/setup-step'
 import {
   ITEM_DATA_CONFIG, PROJECT_UNITS_CONFIG, ELEMENT_SUMMARY_CONFIG, parseItemData, parseProjectUnits, summarizeItem,
   type IFCItemData, type IFCElementSummary, type ProjectUnits,
@@ -40,6 +41,7 @@ import {
   pollModelIdle, stageFraction, throwIfLoadAborted, type ModelIdleResult,
 } from './loading/viewer-abort'
 import type { RenderStats } from './loading/controller'
+import { ifcClassNameFromUpper } from './ifc-type-names'
 
 const log = createLogger('Viewer')
 
@@ -189,6 +191,28 @@ export const IFC_DISPLAY_NAMES: Record<string, string> = {
   IFCMEMBER:             'Members',
   IFCPLATE:              'Plates',
   IFCCOVERING:           'Coverings',
+  IFCPIPEFITTING:        'Pipe fittings',
+  IFCDUCTFITTING:        'Duct fittings',
+  IFCFLOWFITTING:        'Fittings',
+  IFCFLOWTERMINAL:       'Terminals',
+  IFCDISTRIBUTIONCHAMBERELEMENT: 'Chambers',
+  IFCCABLESEGMENT:       'Cables',
+  IFCCABLECARRIERSEGMENT: 'Cable trays',
+  IFCFOOTING:            'Footings',
+  IFCPILE:               'Piles',
+  IFCBUILDINGELEMENTPROXY: 'Proxies',
+  IFCCOURSE:             'Courses',
+  IFCPAVEMENT:           'Pavements',
+  IFCKERB:               'Kerbs',
+  IFCEARTHWORKSFILL:     'Earthworks fill',
+  IFCEARTHWORKSCUT:      'Earthworks cut',
+  IFCRAIL:               'Rails',
+  IFCTRACKELEMENT:       'Track elements',
+  IFCSIGN:               'Signs',
+  IFCSIGNAL:             'Signals',
+  IFCBEARING:            'Bearings',
+  IFCGEOGRAPHICELEMENT:  'Geographic elements',
+  IFCCIVILELEMENT:       'Civil elements',
 }
 
 // ─── Tipos IFC contenedores espaciales — se omiten en el raycast ─────────────
@@ -198,6 +222,9 @@ const SPATIAL_CONTAINER_TYPES = new Set([
   'IFCBUILDINGSTOREY',
   'IFCSITE',
   'IFCZONE',
+  // IFC 4.3 facility parts may carry a bounding volume; a click must reach the
+  // element inside, not the road part around it.
+  'IFCFACILITY', 'IFCFACILITYPART', 'IFCROAD', 'IFCROADPART', 'IFCBRIDGE', 'IFCBRIDGEPART', 'IFCRAILWAY', 'IFCRAILWAYPART', 'IFCMARINEFACILITY', 'IFCMARINEPART',
 ])
 
 function canonicalType(raw: string): string {
@@ -215,6 +242,14 @@ function paletteBucket(cls: string): 'structure' | 'envelope' | 'glazing' | 'mep
 }
 
 function prettyType(raw: string): string {
+  // Word breaks come from the schema's own PascalCase name, so
+  // IFCDISTRIBUTIONCHAMBERELEMENT reads "Distribution chamber element",
+  // not "Distributionchamberelement".
+  const pascal = ifcClassNameFromUpper(raw)
+  if (pascal) {
+    const words = pascal.replace(/^Ifc/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    return words.charAt(0) + words.slice(1).toLowerCase()
+  }
   const noPrefix = raw.startsWith('IFC') ? raw.slice(3) : raw
   return noPrefix.charAt(0) + noPrefix.slice(1).toLowerCase()
 }
@@ -250,7 +285,7 @@ export type CapturePainter = (ctx: CanvasRenderingContext2D, width: number, heig
 /** A node of Fragments' spatial structure. */
 interface SpatialItem { category: string | null; localId: number | null; children?: SpatialItem[] }
 
-const SPATIAL_CONTAINERS = new Set(['IFCPROJECT', 'IFCSITE', 'IFCBUILDING', 'IFCBUILDINGSTOREY', 'IFCSPACE', 'IFCZONE', 'IFCFACILITY', 'IFCFACILITYPART'])
+const SPATIAL_CONTAINERS = new Set(['IFCPROJECT', 'IFCSITE', 'IFCBUILDING', 'IFCBUILDINGSTOREY', 'IFCSPACE', 'IFCZONE', 'IFCFACILITY', 'IFCFACILITYPART', 'IFCROAD', 'IFCROADPART', 'IFCBRIDGE', 'IFCBRIDGEPART', 'IFCRAILWAY', 'IFCRAILWAYPART', 'IFCMARINEFACILITY', 'IFCMARINEPART'])
 
 /**
  * Visit every item in a spatial structure with its IFC class. Fragments
@@ -651,6 +686,15 @@ export interface ViewerAPI {
    */
   setModelVisible(modelId: string, visible: boolean): void
   /**
+   * Side-by-side view of two sets of models (revision compare A | B) with ONE
+   * camera and ONE WebGL context: each frame is drawn twice with scissor and
+   * viewport, the left half with only `left` visible, the right half with only
+   * `right`. Orbit, pan, zoom and framing act on the shared camera, so both
+   * halves stay in sync by construction and no geometry is duplicated. Picking
+   * still uses the whole canvas. null restores the normal single view.
+   */
+  setSplitView(split: { left: string[]; right: string[]; /** CSS px covered by UI on the left; the halves share the rest. */ insetLeft?: number } | null): void
+  /**
    * Set a uniform presentation opacity on one model or every loaded model.
    * Values are clamped to 0.02–1. Used by scan/BIM comparison modes; geometry
    * and model placements are not changed. Passing 1 restores source opacity.
@@ -669,6 +713,13 @@ export interface ViewerAPI {
    */
   frameActiveModel(): void
   /**
+   * A small square still of ONE model framed alone (the model list's
+   * thumbnail). Other models are hidden, the camera moved, the frame read and
+   * everything put back in the same task, so nothing shows on screen.
+   * Returns a WebP data URL, or null when the model is not loaded.
+   */
+  captureModelThumbnail?(modelId: string, px?: number): string | null
+  /**
    * Frame one element so it fills `fill` of the frame (default 0.75), seen
    * from `view` (default: the current viewing angle). Resolves false when the
    * element is not in that model or has no geometry.
@@ -680,8 +731,9 @@ export interface ViewerAPI {
    * not a move of the camera, so orbiting still turns about the model — and
    * framing fits the uncovered width. When the visitor has not moved the
    * camera since the last framing, that framing is redone for the new space.
+   * A side left out keeps its last value; `bottom` is a phone's bottom sheet.
    */
-  setViewportInsets(insets: { left?: number; right?: number }, opts?: { animate?: boolean }): void
+  setViewportInsets(insets: { left?: number; right?: number; bottom?: number }, opts?: { animate?: boolean }): void
   /** Elements matching a class, GlobalId and/or name, across the loaded models (or one). */
   findElements(query: ElementQuery): Promise<IFCElementSummary[]>
   /** GlobalIds of elements, in order (null where unknown). */
@@ -762,6 +814,11 @@ export interface ViewerAPI {
    * translucent). Null puts the models' own materials back.
    */
   applyModelPalette(palette: Record<'structure' | 'envelope' | 'glazing' | 'mep' | 'interiors' | 'other', string> | null, glazingOpacity?: number): Promise<void>
+  /**
+   * Undo a per-element setColor: resetColor drops the category palette too,
+   * so the palette colour of those ids is painted back.
+   */
+  restoreDefaultColors(modelId: string, ids: number[]): Promise<void>
   /**
    * Art direction: the scene's light — sky/ground ambient, a key "sun" (colour,
    * strength, azimuth and elevation in degrees) and a fill from the opposite
@@ -943,6 +1000,10 @@ export interface ViewerAPI {
   // ─── Technical drawings (see docs/DRAWINGS.md) ───────────────────────────────
   /** What drawings need of the scene: where to lay a sheet in 3D and how to redraw. */
   drawingHost(): { scene: THREE.Scene; requestRender(): void }
+  /** What the Gaussian-splat and 360-photo layers need: scene, WebGL renderer, live camera, canvas. */
+  splatHost(): { scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera(): THREE.Camera; canvas: HTMLCanvasElement; requestRender(): void; getView(): { position: THREE.Vector3; target: THREE.Vector3 }; setView(position: THREE.Vector3, target: THREE.Vector3): void } | null
+  /** The shared scene picker (measure/section snapping); used by the As-Built point-pair tool. */
+  getScenePicker(): import('./measure/picker').ScenePicker
   /** Every visible model's triangles in scene space, per IFC class; the source of plans and sections. */
   collectDrawingSoups(skip: RegExp): Promise<Map<string, Float32Array[]>>
   /** The scene's box in scene space, or null with nothing loaded. */
@@ -978,7 +1039,7 @@ export interface ViewerAPI {
 // ─── Highlight material presets ──────────────────────────────────────────────
 
 const HOVER_MAT: FRAGS.MaterialDefinition = {
-  color: new THREE.Color(0x0a8481),
+  color: new THREE.Color(getSceneTheme().highlight.hover),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity: 0.45,
   transparent: true,
@@ -986,7 +1047,7 @@ const HOVER_MAT: FRAGS.MaterialDefinition = {
 }
 
 const SELECT_MAT: FRAGS.MaterialDefinition = {
-  color: new THREE.Color(0x6C7CEC),
+  color: new THREE.Color(getSceneTheme().highlight.select),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity: 0.75,
   transparent: true,
@@ -994,7 +1055,7 @@ const SELECT_MAT: FRAGS.MaterialDefinition = {
 }
 
 const VALIDATION_ERROR_MAT: FRAGS.MaterialDefinition = {
-  color: new THREE.Color(0xE5484D),
+  color: new THREE.Color(getSceneTheme().highlight.error),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity: 0.85,
   transparent: true,
@@ -1002,7 +1063,7 @@ const VALIDATION_ERROR_MAT: FRAGS.MaterialDefinition = {
 }
 
 const VALIDATION_WARN_MAT: FRAGS.MaterialDefinition = {
-  color: new THREE.Color(0xF5A623),
+  color: new THREE.Color(getSceneTheme().highlight.warn),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity: 0.85,
   transparent: true,
@@ -1010,7 +1071,7 @@ const VALIDATION_WARN_MAT: FRAGS.MaterialDefinition = {
 }
 
 const VALIDATION_INFO_MAT: FRAGS.MaterialDefinition = {
-  color: new THREE.Color(0x5E9ED6),
+  color: new THREE.Color(getSceneTheme().highlight.info),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity: 0.7,
   transparent: true,
@@ -1021,7 +1082,7 @@ const VALIDATION_INFO_MAT: FRAGS.MaterialDefinition = {
 // IDS and validation highlights are mutually exclusive (shared overlay channel),
 // so the two never appear together.
 const IDS_FAIL_MAT: FRAGS.MaterialDefinition = {
-  color: new THREE.Color(0xE5484D),
+  color: new THREE.Color(getSceneTheme().highlight.error),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity: 0.9,
   transparent: true,
@@ -1034,11 +1095,31 @@ const IDS_FAIL_MAT: FRAGS.MaterialDefinition = {
 // writes no depth). Flat (preserveOriginalMaterial:false) so the model reads as a
 // uniform ghost; resetHighlight() reverts cleanly to the per-category palette.
 const OVERLAY_GHOST_MAT: FRAGS.MaterialDefinition = {
-  color: new THREE.Color(0x9AA0AE),
+  color: new THREE.Color(getSceneTheme().highlight.ghost),
   renderedFaces: FRAGS.RenderedFaces.TWO,
   opacity: 0.1,
   transparent: true,
   preserveOriginalMaterial: false,
+}
+
+/**
+ * Repaint the shared highlight colours for a theme. The Color objects are
+ * mutated in place, so every definition spread from these presets follows.
+ */
+function applyHighlightTheme(t: SceneTheme): void {
+  const h = t.highlight
+  HOVER_MAT.color.set(h.hover)
+  SELECT_MAT.color.set(h.select)
+  SELECT_MAT.opacity = h.selectOpacity
+  for (const m of [HOVER_MAT, SELECT_MAT] as Array<FRAGS.MaterialDefinition & { _explicitProps?: string[] }>) {
+    if (h.tint) m._explicitProps = ['color', 'opacity', 'transparent']
+    else delete m._explicitProps
+  }
+  VALIDATION_ERROR_MAT.color.set(h.error)
+  VALIDATION_WARN_MAT.color.set(h.warn)
+  VALIDATION_INFO_MAT.color.set(h.info)
+  IDS_FAIL_MAT.color.set(h.error)
+  OVERLAY_GHOST_MAT.color.set(h.ghost)
 }
 
 /**
@@ -1161,6 +1242,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   container.addEventListener('pointerleave', () => { wheelEngaged = false }, { passive: true })
   container.addEventListener('wheel', (e) => {
     if (wheelMode !== 'ctrl' || wheelEngaged || e.ctrlKey || e.metaKey) return
+    // A pinch re-raised as a plain wheel by camera-nav: the original passed.
+    if ((e as unknown as Record<string, unknown>)[PINCH_DOLLY_MARK]) return
     e.stopPropagation()
     showWheelHint()
   }, { capture: true, passive: true })
@@ -1176,6 +1259,61 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   world.camera   = new OBC.OrthoPerspectiveCamera(components)
 
   const wr = world.renderer.three
+  // ── Split view (setSplitView) ──
+  // The renderer's own render() is wrapped once; with no split active it is a
+  // straight call. Kept here because fragments buffers live in THIS context
+  // only (a second renderer cannot draw them).
+  let splitView: { left: string[]; right: string[]; insetLeft: number } | null = null
+  const splitCam = new THREE.PerspectiveCamera()
+  const splitOrtho = new THREE.OrthographicCamera()
+  {
+    const baseRender = wr.render.bind(wr)
+    const half = (cam: THREE.Camera, aspect: number): THREE.Camera => {
+      if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera) {
+        splitCam.copy(cam as THREE.PerspectiveCamera)
+        splitCam.aspect = aspect
+        splitCam.updateProjectionMatrix()
+        return splitCam
+      }
+      const o = cam as THREE.OrthographicCamera
+      splitOrtho.copy(o)
+      const h = (o.top - o.bottom) / 2, cx = (o.left + o.right) / 2
+      splitOrtho.left = cx - h * aspect; splitOrtho.right = cx + h * aspect
+      splitOrtho.updateProjectionMatrix()
+      return splitOrtho
+    }
+    wr.render = (scene: THREE.Object3D, camera: THREE.Camera): void => {
+      const sv = splitView
+      if (!sv || camera !== world.camera.three || wr.getRenderTarget() !== null) { baseRender(scene, camera); return }
+      const size = wr.getSize(new THREE.Vector2())
+      const x0 = Math.min(Math.max(0, Math.round(sv.insetLeft)), Math.floor(size.x / 2))
+      const w = Math.floor((size.x - x0) / 2), h = size.y
+      const objs = (ids: string[]) => ids.map((id) => modelObjects.get(id)?.object).filter((o): o is THREE.Object3D => !!o)
+      const left = objs(sv.left), right = objs(sv.right)
+      const was = new Map<THREE.Object3D, boolean>([...left, ...right].map((o) => [o, o.visible]))
+      const cam = half(camera, w / Math.max(1, h))
+      const autoClear = wr.autoClear
+      try {
+        wr.setScissorTest(true)
+        // Clear the strip under the UI too, so no stale single-view frame shows there.
+        wr.setViewport(0, 0, size.x, size.y); wr.setScissor(0, 0, size.x, size.y); wr.clear()
+        for (const [x, show, hide] of [[x0, left, right], [x0 + w, right, left]] as const) {
+          for (const o of show) o.visible = was.get(o) ?? true
+          for (const o of hide) o.visible = false
+          wr.setViewport(x, 0, w, h)
+          wr.setScissor(x, 0, w, h)
+          wr.autoClear = true
+          baseRender(scene, cam)
+        }
+      } finally {
+        for (const [o, v] of was) o.visible = v
+        wr.setScissorTest(false)
+        wr.setViewport(0, 0, size.x, size.y)
+        wr.setScissor(0, 0, size.x, size.y)
+        wr.autoClear = autoClear
+      }
+    }
+  }
   // ── Render density on touch devices ──
   // ThatOpen renders at min(devicePixelRatio, 2). On a phone that is 2x: four
   // times the pixels of 1x, on the weakest GPU the app runs on, for detail a
@@ -1259,9 +1397,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   world.scene.three.background = new THREE.Color(0x0A0A0C)
   world.scene.three.fog        = new THREE.Fog(0x0A0A0C, 80, 200)
 
-  const hemi = new THREE.HemisphereLight(0xB8C4E0, 0x1A1A22, 0.6)
+  const hemi = new THREE.HemisphereLight(0xB8C4E0, 0x1A1A22, getSceneTheme().ambientIntensity)
   world.scene.three.add(hemi)
-  const dir = new THREE.DirectionalLight(0xFFF5E8, 1.1)
+  const dir = new THREE.DirectionalLight(0xFFF5E8, getSceneTheme().directionalIntensity)
   dir.position.set(40, 60, 30)
   dir.castShadow = true
   dir.shadow.mapSize.set(2048, 2048)
@@ -1342,8 +1480,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   applyBackground(DEFAULT_BACKGROUND)
 
   // UI theme switch: only the default backdrop follows it, updated in place.
-  const unsubscribeSceneTheme = subscribeSceneTheme(() => {
+  applyHighlightTheme(getSceneTheme())
+  const unsubscribeSceneTheme = subscribeSceneTheme((t) => {
     if (followsTheme(currentBackground)) applyBackground(currentBackground)
+    applyHighlightTheme(t)
+    // Default light levels follow the theme; a custom setLighting() keeps its own.
+    const wasDefault = hemi.intensity === defaultLighting.ambient && dir.intensity === defaultLighting.keyIntensity
+    defaultLighting.ambient = t.ambientIntensity
+    defaultLighting.keyIntensity = t.directionalIntensity
+    if (wasDefault) { hemi.intensity = t.ambientIntensity; dir.intensity = t.directionalIntensity }
+    if (selectionBox) (selectionBox.material as THREE.LineBasicMaterial).color.set(t.highlight.selectBox)
+    // Live highlights hold a copy of the old colour: repaint the selection.
+    reassertSelection()
   })
 
   // GIS map mode (lazy chunk) — set by getGeo(); guards below stay inert otherwise.
@@ -1405,8 +1553,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // moves into the uncovered part, the camera and its orbit target do not —
   // so picking, snapping and projected labels, which all go through the
   // projection matrix, stay exact.
-  let viewInsets = { left: 0, right: 0 }
+  let viewInsets = { left: 0, right: 0, bottom: 0 }
   let appliedShift = 0
+  // Vertical part of the shift (a bottom sheet on a phone): applied as is, no animation.
+  let viewShiftY = 0
   let insetRaf = 0
   // The last programmatic framing, and whether the visitor has moved the
   // camera since: if not, a change of free space redoes it.
@@ -1422,9 +1572,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // fragments engine is up, or after a dispose: neither is an error.
     let cams: Array<THREE.PerspectiveCamera | THREE.OrthographicCamera>
     try { cams = [world.camera.threePersp, world.camera.threeOrtho] } catch { return }
+    const none = Math.abs(shift) < 0.5 && Math.abs(viewShiftY) < 0.5
     for (const cam of cams) {
-      if (!w || !h || Math.abs(shift) < 0.5) cam.clearViewOffset()
-      else cam.setViewOffset(w, h, shift, 0, w, h)
+      if (!w || !h || none) cam.clearViewOffset()
+      else cam.setViewOffset(w, h, shift, viewShiftY, w, h)
     }
     appliedShift = Math.abs(shift) < 0.5 ? 0 : shift
     if (world.renderer) world.renderer.needsUpdate = true
@@ -1434,14 +1585,27 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   function framingAspect(base: number): number {
     const { w } = canvasCss()
     const free = w - viewInsets.left - viewInsets.right
-    return w > 0 && free >= w * 0.25 ? base * (free / w) : base
+    const wide = w > 0 && free >= w * 0.25 ? base * (free / w) : base
+    const k = freeHeightRatio()
+    return k < 1 ? wide / k : wide
+  }
+  /** Uncovered height over the canvas height (1 without a bottom inset). */
+  function freeHeightRatio(): number {
+    const { h } = canvasCss()
+    const free = h - viewInsets.bottom
+    return h > 0 && viewInsets.bottom > 0 && free >= h * 0.25 ? free / h : 1
+  }
+  /** The vertical field of view a framing should fit: the uncovered height's. */
+  function framingFov(fov: number): number {
+    const k = freeHeightRatio()
+    return k < 1 ? (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * k) * 180) / Math.PI : fov
   }
   // 'control', not 'controlstart': a click that picks an element starts a
   // control without moving anything, and it is exactly the click that opens
   // the panel this redo is for.
   world.camera.controls.addEventListener('control', () => { movedSinceFrame = true })
   // A resize re-sets the projection; the shift is in pixels of the old size.
-  world.camera.onAspectUpdated.add(() => { if (appliedShift) applyLensShift(appliedShift) })
+  world.camera.onAspectUpdated.add(() => { if (appliedShift || viewShiftY) applyLensShift(appliedShift) })
 
   function currentView(): FitView {
     const pos = new THREE.Vector3()
@@ -1455,7 +1619,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const scene = combinedModelsBox()
     tuneSceneToBounds(scene.isEmpty() ? box : scene.clone().union(box))
     const cam = world.camera.three
-    const fov = cam instanceof THREE.PerspectiveCamera ? cam.fov : 45
+    const fov = framingFov(cam instanceof THREE.PerspectiveCamera ? cam.fov : 45)
     const el = world.renderer?.three.domElement
     const aspect = framingAspect(cam instanceof THREE.PerspectiveCamera ? cam.aspect : (el?.clientWidth || 16) / (el?.clientHeight || 9))
     // The view is decided once: a redo after the free space changed keeps it.
@@ -1529,6 +1693,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   /** The lens shift a capture session took off, to put back after it. */
   let shotLensShift = 0
+  let shotShiftY = 0
   /** Everything beginShotRender changed, so endShotRender can put it back. */
   let shotSession: {
     width: number
@@ -1695,6 +1860,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   // ─── Postproduction — start disabled; enable on demand ───────────────────────
   let postproductionReady = false
+  let splitPpWas = false
   try {
     const pp = world.renderer.postproduction
     pp.enabled = false
@@ -2257,7 +2423,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         removeSelectionBox()
         if (box.isEmpty()) return
         box.expandByScalar(0.05)
-        const helper = new THREE.Box3Helper(box, new THREE.Color(0x6C7CEC))
+        const helper = new THREE.Box3Helper(box, new THREE.Color(getSceneTheme().highlight.selectBox))
         const mat = helper.material as THREE.LineBasicMaterial
         mat.depthTest    = false
         mat.transparent  = true
@@ -3014,96 +3180,113 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     opts.onStage?.('setup', null)
 
-    const categoryNames = await model.getCategories()
-    checkpoint()
-    const regexes    = categoryNames.map((c) => new RegExp(`^${c}$`, 'i'))
-    const byCategory = await model.getItemsOfCategories(regexes)
-    checkpoint()
+    // Which step a setup failure happened in travels with the error as a
+    // `[setup:<step>]` tag (an allowlisted token for analytics, never data):
+    // `scene@setup` alone hid 20 production failures of 300+ MB models. The
+    // first call (categories) also absorbs the fragments worker finishing the
+    // model — 7 s of a 383 MB model's 7.6 s setup — so its time is logged.
+    const setupStart = performance.now()
+    let setupStep: SetupStep = 'categories'
+    try {
+      const categoryNames = await model.getCategories()
+      checkpoint()
+      log.info(`setup: categories ready after ${Math.round(performance.now() - setupStart)} ms`)
+      setupStep = 'items'
+      const regexes    = categoryNames.map((c) => new RegExp(`^${c}$`, 'i'))
+      const byCategory = await model.getItemsOfCategories(regexes)
+      checkpoint()
+      setupStep = 'types'
 
-    // Build a fresh per-model type map (never mutates a map from another model)
-    const modelTypeMap = new Map<number, string>()
+      // Build a fresh per-model type map (never mutates a map from another model)
+      const modelTypeMap = new Map<number, string>()
 
-    const categoryAccum    = new Map<string, number>()
-    const categoryElements = new Map<string, number[]>()
+      const categoryAccum    = new Map<string, number>()
+      const categoryElements = new Map<string, number[]>()
 
-    for (const [rawKey, ids] of Object.entries(byCategory)) {
-      const upperType = rawKey.replace(/[\^$]/g, '').toUpperCase()
-      const canon     = canonicalType(upperType)
-      categoryAccum.set(canon, (categoryAccum.get(canon) ?? 0) + ids.length)
-      const arr = categoryElements.get(canon) ?? []
-      for (const id of ids) {
-        modelTypeMap.set(id, upperType)
-        arr.push(id)
+      for (const [rawKey, ids] of Object.entries(byCategory)) {
+        const upperType = rawKey.replace(/[\^$]/g, '').toUpperCase()
+        const canon     = canonicalType(upperType)
+        categoryAccum.set(canon, (categoryAccum.get(canon) ?? 0) + ids.length)
+        const arr = categoryElements.get(canon) ?? []
+        for (const id of ids) {
+          modelTypeMap.set(id, upperType)
+          arr.push(id)
+        }
+        categoryElements.set(canon, arr)
       }
-      categoryElements.set(canon, arr)
-    }
 
-    // Register per-model map and update the current alias — but only while this
-    // model is still the active one. The alias must describe `currentModel`:
-    // if another load or setActiveModel took the focus during the awaits above,
-    // pointing the alias here would pair that model with this one's types.
-    typeMapByModel.set(modelId, modelTypeMap)
-    if (currentModelId === modelId) expressIDToType = modelTypeMap
+      // Register per-model map and update the current alias — but only while this
+      // model is still the active one. The alias must describe `currentModel`:
+      // if another load or setActiveModel took the focus during the awaits above,
+      // pointing the alias here would pair that model with this one's types.
+      typeMapByModel.set(modelId, modelTypeMap)
+      if (currentModelId === modelId) expressIDToType = modelTypeMap
 
-    onProgress?.(80)
+      onProgress?.(80)
 
-    // From here on read the LOCAL map, never the alias: every await lets a
-    // concurrent load reassign `expressIDToType`, and this model would then be
-    // painted, counted and labelled with another model's types.
-    // Batched by palette entry (≤25 calls instead of one per element); shared
-    // with setPresentationLook(null), which has to put exactly this back.
-    await paintPalette(model, modelTypeMap)
-    checkpoint()
+      // From here on read the LOCAL map, never the alias: every await lets a
+      // concurrent load reassign `expressIDToType`, and this model would then be
+      // painted, counted and labelled with another model's types.
+      // Batched by palette entry (≤25 calls instead of one per element); shared
+      // with setPresentationLook(null), which has to put exactly this back.
+      setupStep = 'paint'
+      await paintPalette(model, modelTypeMap)
+      checkpoint()
+      setupStep = 'frame'
 
-    onProgress?.(90)
+      onProgress?.(90)
 
-    if (opts.frame !== false) {
-      const box = model.box
-      if (!box.isEmpty()) {
-        tuneSceneToBounds(box)
-        void world.camera.controls.fitToBox(box, true)
+      if (opts.frame !== false) {
+        const box = model.box
+        if (!box.isEmpty()) {
+          tuneSceneToBounds(box)
+          void world.camera.controls.fitToBox(box, true)
+        }
+      } else {
+        // Unframed (a federated member landing behind the one being looked at):
+        // leave the camera where the user put it, but size near/far/fog to the
+        // whole scene — tuned to the previous models alone, a model that lands
+        // beyond them would be clipped by `far` or buried in fog.
+        const all = combinedModelsBox()
+        if (!all.isEmpty()) tuneSceneToBounds(all)
       }
-    } else {
-      // Unframed (a federated member landing behind the one being looked at):
-      // leave the camera where the user put it, but size near/far/fog to the
-      // whole scene — tuned to the previous models alone, a model that lands
-      // beyond them would be clipped by `far` or buried in fog.
-      const all = combinedModelsBox()
-      if (!all.isEmpty()) tuneSceneToBounds(all)
+
+      void fragmentsManager.core.update()
+
+      onProgress?.(100)
+
+      const categories: Category[] = Array.from(categoryAccum.entries())
+        .map(([id, count]) => ({
+          id,
+          label:      IFC_DISPLAY_NAMES[id] ?? prettyType(id),
+          count,
+          color:      IFC_PALETTE[id]?.color ?? 0x888888,
+          elementIds: categoryElements.get(id) ?? [],
+        }))
+        .sort((a, b) => b.count - a.count)
+
+      const modelInfo: ModelInfo = {
+        fileName,
+        fileSize,
+        elementCount: modelTypeMap.size,
+        categories,
+      }
+
+      // Closes over THIS model's map: the alias would answer for whichever model
+      // is active when a caller asks, which is not necessarily this one.
+      const getElementInfo = (id: string): SelectedInfo | null => {
+        const localId = parseInt(id, 10)
+        const rawType = modelTypeMap.get(localId) ?? 'IFCELEMENT'
+        const canon   = canonicalType(rawType)
+        const name    = `${IFC_DISPLAY_NAMES[canon] ?? prettyType(canon)} #${localId}`
+        return { id, name, type: rawType, storey: '', modelId }
+      }
+
+      log.info(`setup: done in ${Math.round(performance.now() - setupStart)} ms`)
+      return { modelInfo, modelObject: model, getElementInfo }
+    } catch (err) {
+      throw tagSetupError(err, setupStep)
     }
-
-    void fragmentsManager.core.update()
-
-    onProgress?.(100)
-
-    const categories: Category[] = Array.from(categoryAccum.entries())
-      .map(([id, count]) => ({
-        id,
-        label:      IFC_DISPLAY_NAMES[id] ?? prettyType(id),
-        count,
-        color:      IFC_PALETTE[id]?.color ?? 0x888888,
-        elementIds: categoryElements.get(id) ?? [],
-      }))
-      .sort((a, b) => b.count - a.count)
-
-    const modelInfo: ModelInfo = {
-      fileName,
-      fileSize,
-      elementCount: modelTypeMap.size,
-      categories,
-    }
-
-    // Closes over THIS model's map: the alias would answer for whichever model
-    // is active when a caller asks, which is not necessarily this one.
-    const getElementInfo = (id: string): SelectedInfo | null => {
-      const localId = parseInt(id, 10)
-      const rawType = modelTypeMap.get(localId) ?? 'IFCELEMENT'
-      const canon   = canonicalType(rawType)
-      const name    = `${IFC_DISPLAY_NAMES[canon] ?? prettyType(canon)} #${localId}`
-      return { id, name, type: rawType, storey: '', modelId }
-    }
-
-    return { modelInfo, modelObject: model, getElementInfo }
   }
 
   /**
@@ -3527,8 +3710,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     setViewportInsets(next, opts) {
       const prev = viewInsets
-      viewInsets = { left: Math.max(0, next.left ?? 0), right: Math.max(0, next.right ?? 0) }
-      if (prev.left === viewInsets.left && prev.right === viewInsets.right) return
+      viewInsets = { left: Math.max(0, next.left ?? prev.left), right: Math.max(0, next.right ?? prev.right), bottom: Math.max(0, next.bottom ?? prev.bottom) }
+      if (prev.left === viewInsets.left && prev.right === viewInsets.right && prev.bottom === viewInsets.bottom) return
+      viewShiftY = viewInsets.bottom / 2
       const to = (viewInsets.right - viewInsets.left) / 2
       const from = appliedShift
       if (insetRaf) cancelAnimationFrame(insetRaf)
@@ -3992,7 +4176,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!framing) return null
 
       const cam = world.camera.three
-      const fov = cam instanceof THREE.PerspectiveCamera ? cam.fov : 45
+      const fov = framingFov(cam instanceof THREE.PerspectiveCamera ? cam.fov : 45)
       const aspect = framingAspect(cam instanceof THREE.PerspectiveCamera
         ? cam.aspect
         : (world.renderer?.three.domElement.clientWidth || 16) / (world.renderer?.three.domElement.clientHeight || 9))
@@ -4244,6 +4428,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       return [...modelObjects.keys()]
     },
 
+    setSplitView(split) {
+      splitView = split && (split.left.length || split.right.length) ? { left: [...split.left], right: [...split.right], insetLeft: split.insetLeft ?? 0 } : null
+      // Postproduction renders through its own targets; the split draws straight to the canvas.
+      if (postproductionReady) {
+        const pp = world.renderer!.postproduction
+        if (splitView) { splitPpWas = pp.enabled; if (pp.enabled) pp.enabled = false }
+        else if (splitPpWas) { pp.enabled = true; splitPpWas = false }
+      }
+      if (world.renderer) world.renderer.needsUpdate = true
+      try { void fragmentsManager.core.update(true) } catch { /* not ready */ }
+    },
+
     setModelVisible(modelId: string, visible: boolean) {
       const model = modelObjects.get(modelId)
       if (!model) {
@@ -4334,6 +4530,42 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
       overlay.forget(modelId)
       void fragmentsManager.core.update()
+    },
+
+    captureModelThumbnail(modelId: string, px = 96): string | null {
+      const model = modelObjects.get(modelId)
+      if (!model || modelHidden.has(modelId)) return null
+      const box = new THREE.Box3().setFromObject(model.object)
+      if (box.isEmpty()) return null
+      const controls = world.camera.controls
+      const pos = controls.getPosition(new THREE.Vector3())
+      const tgt = controls.getTarget(new THREE.Vector3())
+      const others: THREE.Object3D[] = []
+      for (const [id, m] of modelObjects) if (id !== modelId && m.object.visible) { m.object.visible = false; others.push(m.object) }
+      const restoreHandles = sectionSystem.hideForCapture()
+      try {
+        const c = box.getCenter(new THREE.Vector3())
+        const r = Math.max(1e-3, box.getSize(new THREE.Vector3()).length() / 2)
+        const cam = world.camera.three as THREE.PerspectiveCamera
+        const fov = ((cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.fov : 45) * Math.PI / 180
+        const eye = new THREE.Vector3(1, 0.8, 1).normalize().multiplyScalar((r / Math.sin(fov / 2)) * 1.05).add(c)
+        void controls.setLookAt(eye.x, eye.y, eye.z, c.x, c.y, c.z, false)
+        controls.update(0)
+        wr.render(world.scene.three, world.camera.three)
+        const frame = wr.domElement
+        const out = document.createElement('canvas')
+        out.width = px; out.height = px
+        const side = Math.min(frame.width, frame.height)
+        out.getContext('2d')?.drawImage(frame, (frame.width - side) / 2, (frame.height - side) / 2, side, side, 0, 0, px, px)
+        return out.toDataURL('image/webp', 0.8)
+      } catch {
+        return null
+      } finally {
+        others.forEach((o) => { o.visible = true })
+        restoreHandles()
+        void controls.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, false)
+        try { controls.update(0); wr.render(world.scene.three, world.camera.three) } catch { /* next frame */ }
+      }
     },
 
     frameActiveModel() {
@@ -4462,6 +4694,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       } catch {
         return null
       }
+    },
+
+    async restoreDefaultColors(modelId, ids) {
+      const model = modelObjects.get(modelId)
+      if (!model || ids.length === 0) return
+      await model.resetColor(ids)
+      const typeMap = typeMapByModel.get(modelId)
+      if (!typeMap) return
+      const sub = new Map<number, string>()
+      for (const id of ids) { const t = typeMap.get(id); if (t !== undefined) sub.set(id, t) }
+      await paintPalette(model, sub)
     },
 
     async applyModelPalette(palette, glazingOpacity = 0.5) {
@@ -4700,7 +4943,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     async beginShotRender(width: number, height: number): Promise<void> {
       // A capture is the whole frame: no panel covers it, so no lens shift.
       shotLensShift = appliedShift
-      if (shotLensShift) applyLensShift(0)
+      shotShiftY = viewShiftY
+      viewShiftY = 0
+      if (shotLensShift || shotShiftY) applyLensShift(0)
       if (shotSession) return
       const controls = world.camera.controls
       const pos = new THREE.Vector3()
@@ -4770,7 +5015,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     setShotExplode(explode) { shotExplode = explode },
 
     async endShotRender(): Promise<void> {
-      if (shotLensShift) { const shift = shotLensShift; shotLensShift = 0; setTimeout(() => applyLensShift(shift), 0) }
+      if (shotLensShift || shotShiftY) {
+        const shift = shotLensShift; shotLensShift = 0
+        viewShiftY = shotShiftY; shotShiftY = 0
+        setTimeout(() => applyLensShift(shift), 0)
+      }
       const s = shotSession
       if (!s) return
       shotExplode = null
@@ -4881,6 +5130,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const levels = mergeLevels(all)
       storeyLevelsCache = { key, levels }
       return levels
+    },
+
+    getScenePicker() { return picker },
+
+    splatHost() {
+      if (!world.renderer) return null
+      const r = world.renderer
+      return { scene: world.scene.three, renderer: r.three, camera: () => world.camera.three, canvas: r.three.domElement, requestRender: () => { r.needsUpdate = true },
+        getView: () => ({ position: world.camera.controls.getPosition(new THREE.Vector3()), target: world.camera.controls.getTarget(new THREE.Vector3()) }),
+        setView: (p, t) => { void world.camera.controls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false); r.needsUpdate = true },
+      }
     },
 
     drawingHost() {
@@ -5056,6 +5316,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           getActiveModelId: () => currentModelId ?? null,
           getActiveModelBounds: () => self.getModelBounds(),
           getActiveModelFootprint: () => self.getModelFootprint(),
+          // Real plan footprints are projected from these (footprint/scene-adapter).
+          getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
+          getModelFragments: () => [...modelObjects.values()].map((m) => ({ model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
           // EVERY model, not just the active one. A federated delivery is one
           // building in three files, and the active one is whichever finished
           // loading last — routinely the MEP set, whose plan is a plant room.

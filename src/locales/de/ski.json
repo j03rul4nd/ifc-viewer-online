@@ -1,0 +1,164 @@
+{
+  "title": "Ski",
+  "close": "Schließen",
+  "waitingMap": "Warte auf Karte und Gelände…",
+  "building": "Pisten und Lifte werden auf das Gelände gelegt…",
+  "fly": {
+    "title": "Entlang einer Piste oder eines Lifts fliegen",
+    "search": "Pisten und Lifte suchen",
+    "stop": "Stopp",
+    "none": "Keine Piste und kein Lift mit diesem Namen."
+  },
+  "peaks": {
+    "open": "Gipfel in einem Foto erkennen",
+    "heic": "HEIC-Fotos werden noch nicht unterstützt. Exportiere das Foto als JPEG (Teilen → Als JPEG sichern, oder Kamera → Formate → Maximale Kompatibilität) und versuche es erneut.",
+    "noGps": "Dieses Foto hat keine GPS-Position. Nimm es mit aktivierter Ortung als JPEG auf.",
+    "noSky": "Keine klare Horizontlinie in diesem Foto gefunden.",
+    "pick": "Bergfoto wählen (JPEG mit GPS)",
+    "working": "Horizont wird gelesen…",
+    "labels": "Gipfelbeschriftungen",
+    "fit": "Übereinstimmung",
+    "lowFit": "Geringe Übereinstimmung: Richtung anpassen, bis die Beschriftungen auf den Gipfeln sitzen.",
+    "source": "Gelände: Horizont aus dem DGM; Gipfel: OpenStreetMap-Mitwirkende."
+  },
+  "photo360": {
+    "add": "360°-Foto hinzufügen",
+    "toggle": "360°-Foto betreten / verlassen",
+    "failed": "360°-Foto konnte nicht platziert werden: {{message}}"
+  },
+  "splat": {
+    "hint": "Du hast einen Gaussian Splat (.spz, .ply) einer Piste? Zieh ihn mit seiner georef.json in den Viewer, um ihn hier zu platzieren.",
+    "tooManySplats": "\"{{file}}\" wurde nicht geöffnet: Er hat {{count}} Splats, dieses Gerät ist auf {{max}} begrenzt.",
+    "georef": "\"{{file}}\" wurde nicht geöffnet: Seine georef.json ist ungültig ({{detail}}).",
+    "noViewer": "\"{{file}}\" wurde nicht geöffnet: Die 3D-Ansicht ist noch nicht bereit. Versuche es gleich noch einmal.",
+    "failed": "\"{{file}}\" konnte nicht als Gaussian Splat geöffnet werden: {{detail}}"
+  },
+  "status": {
+    "title": "Lift- und Pistenstatus",
+    "show": "Lifte und Pisten nach Status einfärben",
+    "snapshot": "Momentaufnahme {{date}} — nicht live",
+    "note": "Für diese Demo einmal von der öffentlichen Statusseite des Skigebiets gespeichert. Nicht zugeordnete Lifte und Pisten behalten ihre übliche Farbe.",
+    "state": {
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "hold": "Angehalten",
+      "scheduled": "Geplant"
+    },
+    "connect": "Der Live-Status kommt aus dem eigenen Feed deines Skigebiets. Kontaktiere uns, um ihn anzubinden.",
+    "paid": "Live-Status von Liften und Pisten aus dem Feed deines Skigebiets ist Teil von Pro."
+  },
+  "weather": {
+    "title": "Wetter je Sektor",
+    "load": "Wetter je Sektor anzeigen",
+    "loading": "Prognose wird geladen…",
+    "retry": "Prognose nicht verfügbar. Erneut versuchen",
+    "snow": "Schnee (Berg)",
+    "temp": "Temp. Berg / Tal",
+    "wind": "Wind",
+    "freezing": "Nullgradgrenze",
+    "source": "Prognose: {{source}}. Nur Demo.",
+    "paid": "Wetter je Sektor braucht einen Wetteranbieter in einem bezahlten Plan."
+  },
+  "ndsi": {
+    "show": "Schneebedeckung aus Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Per E-Mail benachrichtigen, sobald verfügbar",
+    "submit": "Benachrichtigen",
+    "thanks": "Danke — wir melden uns.",
+    "error": "E-Mail konnte nicht gespeichert werden. Bitte erneut versuchen."
+  },
+  "legend": {
+    "title": "Legende",
+    "green": "Grün (Anfänger)",
+    "blue": "Blau (leicht)",
+    "red": "Rot (mittel)",
+    "black": "Schwarz (schwer)",
+    "freeride": "Freeride (Skiroute)",
+    "skitour": "Skitour",
+    "nordic": "Langlauf",
+    "sled": "Rodeln",
+    "snow_park": "Snowpark",
+    "restaurant": "Berghütte / Restaurant",
+    "cafe": "Café / Bar",
+    "parking": "Parkplatz",
+    "lake": "See"
+  },
+  "wind": {
+    "title": "Wind",
+    "show": "3D-Windfeld anzeigen",
+    "loading": "Wind wird geladen…",
+    "error": "Winddaten nicht verfügbar. Abwählen und erneut versuchen.",
+    "paid": "Das animierte Windfeld und die Windexposition pro Lift sind Teil des kostenpflichtigen Ski-Plans.",
+    "legend": "Windgeschwindigkeit (km/h)",
+    "scale": {
+      "calm": "Still",
+      "light": "Schwach",
+      "moderate": "Mäßig",
+      "strong": "Stark",
+      "gusty": "Böig"
+    },
+    "exposure": "Lifte und Pisten nach Windexposition einfärben",
+    "rating": {
+      "good": "Gut",
+      "moderate": "Mäßig",
+      "poor": "Schlecht"
+    },
+    "chip": "Windexposition: {{rating}} (Böen {{gust}} km/h)",
+    "note": "Die Exposition nutzt ungefähre Böen-Schwellen an der Bergstation und entlang der Linie. Eine Schätzung, nicht die Betriebsentscheidung des Skigebiets."
+  },
+  "timeline": {
+    "label": "Zeit",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "live": "Live",
+    "now": "Jetzt",
+    "ahead": "in {{h}} h",
+    "ago": "vor {{h}} h"
+  },
+  "conditions": {
+    "title": "Live-Bedingungen",
+    "paid": "Live-Liftstatus, Schnee und Radar für Ihr Skigebiet sind Teil von Pro.",
+    "loading": "Bedingungen werden geladen…",
+    "counters": "{{runs}}/{{runsTotal}} Pisten, {{lifts}}/{{liftsTotal}} Lifte offen",
+    "updated": "Aktualisiert {{time}} · {{source}}",
+    "snapshot": "Momentaufnahme, nicht live",
+    "snowLayer": "Schnee im Gelände",
+    "mode": {
+      "off": "Aus",
+      "depth": "Schneehöhe",
+      "avalanche": "Lawinengefahr"
+    },
+    "fresh": "Neuschnee (24 h)",
+    "noBpa": "Derzeit ist kein Lawinenlagebericht verfügbar.",
+    "approx": "Näherung: wenige gemeldete und modellierte Werte, nach Höhe und Exposition verteilt.",
+    "radar": "Niederschlagsradar (letzte 2 h)",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "radarFrames": "{{count}} Bilder",
+    "rose": "Lawinengefahr nach Exposition",
+    "bpa": "Lawinengefahr: {{level}}/5 (europäische Skala)",
+    "error": "Einige Live-Daten konnten nicht geladen werden.",
+    "card": {
+      "open": "Lifte {{lifts}}/{{liftsTotal}} · Pisten {{runs}}/{{runsTotal}}",
+      "snow": "Schnee Tal–Berg",
+      "quality": "Qualität",
+      "temp": "Temp. Berg / Tal",
+      "wind": "Wind",
+      "fresh": "Neu 24 h",
+      "bpa": "Lawinen",
+      "updated": "Aktualisiert {{time}}"
+    },
+    "quality": {
+      "powder": "Pulver",
+      "spring": "Firn",
+      "hard": "Hart",
+      "wet": "Nass"
+    },
+    "forecastNote": "Prognosestunde: der Liftstatus ist der letzte Bericht; Schnee und Wind sind Prognosen.",
+    "modelEstimate": "Modellschätzung",
+    "radarForecast": "Das Radar zeigt nur Beobachtungen und ist in Prognosestunden ausgeblendet.",
+    "radarNearest": "Kein Radarbild für diese Stunde; das nächstgelegene wird gezeigt ({{time}}).",
+    "sectors": "Sektoren"
+  }
+}

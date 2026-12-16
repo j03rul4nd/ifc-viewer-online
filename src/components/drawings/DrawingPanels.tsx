@@ -15,6 +15,7 @@ import { buildCut, SKIP_CATEGORIES, type BuildCutOptions, type CutPlane } from '
 import { runDrawingJob } from '../../lib/drawing/run-job'
 import { diffSheets } from '../../lib/drawing/diff'
 import type { ScanSlice } from '../../lib/drawing/scan-slice'
+import { RevisionComparePdf } from './RevisionComparePdf'
 import { PAPER, type PaperSize } from '../../lib/drawing/export'
 import { IDENTITY, LAYER_PALETTE, type Drawing, type NewEntity, type Pt } from '../../lib/drawing/types'
 
@@ -22,7 +23,7 @@ export type InspectorTab = 'scene' | 'create' | 'layers' | 'sheet' | 'output'
 export const INSPECTOR_TABS: InspectorTab[] = ['scene', 'create', 'layers', 'sheet', 'output']
 
 export const btn = 'h-7 px-2 rounded-md text-[11px] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-dim)] hover:text-[var(--text)] disabled:opacity-40 whitespace-nowrap'
-export const field = 'h-7 px-1.5 rounded-md text-[11px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] min-w-0'
+export const field = 'h-7 px-1.5 rounded-md text-[11px] border border-[var(--border-control)] bg-[var(--surface)] text-[var(--text)] min-w-0'
 const stop = (e: React.KeyboardEvent) => e.stopPropagation()
 
 export function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
@@ -360,6 +361,7 @@ export function CreatePanel({ viewerApiRef, busy, run, fail, say }: PanelShared)
             </Row>
           ))}
           <button type="button" className={`${btn} w-full mt-1.5`} disabled={!before || !after || before === after || busy} onClick={() => void doCompare()}>{t('create.compare.run')}</button>
+          <RevisionComparePdf busy={busy} run={run} fail={fail} say={say} />
         </>}
       </div>
     </>

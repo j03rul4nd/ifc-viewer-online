@@ -1,0 +1,228 @@
+{
+  "checks": {
+    "title": "Modellübergreifende Prüfungen",
+    "optional": "Optionale Projektprüfungen. Sie ändern den Health Score nicht.",
+    "severity": {
+      "E": "Fehler",
+      "W": "Warnung",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} Geschoss(e) weichen vom Referenzmodell ab, bis zu {{maxM}} m (z. B. {{storey}}).",
+    "consistentOffset": "Alle Geschosse liegen {{maxM}} m von der Referenz entfernt. Wahrscheinlich ein Tragwerksversatz (Rohdecke gegenüber Fertigfußboden)."
+  },
+  "x02": {
+    "georefMismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab."
+  },
+  "x03": {
+    "gridOrigin": "Der Ursprung des gemeinsamen Rasters liegt {{deltaM}} m von der Referenz entfernt.",
+    "farApart": "Dieses Modell überlappt die Referenz nicht und liegt weit entfernt. Prüfen Sie die Einheiten oder die gemeinsamen Koordinaten."
+  },
+  "x04": {
+    "duplicates": "{{count}} Element(e) mit derselben GlobalId gibt es auch in {{other}}. Laden Sie beide Modelle, um sie aufzulisten."
+  },
+  "x05": {
+    "structureInArchitecture": "Tragende Elemente ({{classes}}, {{count}}) sind im Architekturmodell modelliert, obwohl ein Tragwerksmodell existiert.",
+    "architectureAsStructure": "Das Architekturmodell enthält tragende Elemente ({{classes}}). Es dient als Tragwerksreferenz.",
+    "flowInStructure": "Verteilungselemente ({{classes}}, {{count}}) sind im Tragwerksmodell modelliert."
+  },
+  "x06": {
+    "missingDiscipline": "Kein {{discipline}}-Modell gefunden. Ein Projekt vom Typ {{projectType}} hat normalerweise eines."
+  },
+  "x07": {
+    "notSameProject": "Diese {{count}} Modelle gehören möglicherweise nicht zum selben Projekt. Die übrigen modellübergreifenden Prüfungen pausieren."
+  },
+  "ui": {
+    "title": "Projekt",
+    "noEvidence": "keine Belege",
+    "function": "Funktion",
+    "mission": "Vorhaben",
+    "why": "Warum?",
+    "evidence": "Belege",
+    "models": "Modelle: {{count}}",
+    "findings": "Befunde: {{count}}",
+    "noFindings": "Keine modellübergreifenden Befunde.",
+    "showModel": "Probleme dieses Modells anzeigen",
+    "isolate": "In 3D isolieren",
+    "isolating": "Elemente werden gesucht…",
+    "elementsFound": "Elemente: {{count}}",
+    "noElements": "Keine Elemente gefunden",
+    "isolateBlocked": "Modell zu groß für dieses Gerät",
+    "isolateError": "Elemente konnten nicht aufgelistet werden",
+    "loading": "Föderation wird gelesen…",
+    "error": "Für diese Modelle ist kein Projektkontext verfügbar.",
+    "source": "Quelle",
+    "projectLevel": "Projektebene",
+    "reference": "Referenzmodell",
+    "confidenceLabel": "Sicherheit",
+    "roleLabel": "Rolle",
+    "relationsTitle": "Beziehungen",
+    "expand": "Aufklappen",
+    "collapse": "Zuklappen",
+    "confidence": {
+      "low": "niedrig",
+      "medium": "mittel",
+      "high": "hoch"
+    },
+    "role": {
+      "authoring": "Autor",
+      "reference": "Referenz",
+      "coordination": "Koordination",
+      "survey": "Bestandsaufnahme",
+      "as-built": "As-built"
+    },
+    "discipline": {
+      "architecture": "Architektur",
+      "structure": "Tragwerk",
+      "mep-hvac": "HLK",
+      "mep-plumbing": "Sanitär",
+      "mep-electrical": "Elektro",
+      "mep": "TGA",
+      "fire": "Brandschutz",
+      "site-landscape": "Außenanlagen",
+      "civil-infra": "Tiefbau / Infrastruktur",
+      "interior": "Innenausbau",
+      "coordination": "Koordination",
+      "mixed": "Gemischt"
+    },
+    "missionId": {
+      "new-build": "Neubau",
+      "renovation": "Sanierung",
+      "extension": "Erweiterung",
+      "infrastructure-upgrade": "Infrastrukturertüchtigung",
+      "as-built-handover": "As-built-Übergabe",
+      "fit-out": "Mieterausbau"
+    },
+    "relations": {
+      "sameProject": "Gleiches Projekt",
+      "storeys": "Geschosse",
+      "georef": "Georeferenzierung",
+      "origin": "Ursprung",
+      "ok": "stimmt",
+      "warn": "prüfen",
+      "error": "abweichend"
+    }
+  },
+  "fix": {
+    "open": "Prüfen und korrigieren",
+    "hint": "Dieses Modell an der Referenz {{reference}} ausrichten",
+    "title": {
+      "X-01": "Elevation-Werte der Geschosse korrigieren",
+      "X-02": "Georeferenz der Referenz übernehmen"
+    },
+    "description": "Ändert nur {{model}}. Referenz: {{reference}}.",
+    "loading": "Beide Modelle werden gelesen…",
+    "noModel": "Das Modell oder das Referenzmodell ist nicht mehr geladen.",
+    "error": "Korrektur konnte nicht vorbereitet werden: {{message}}",
+    "blocked": {
+      "size": "Dieses Modell ist zu groß, um es im Browser zu korrigieren.",
+      "device": "Dieses Modell ist für dieses Gerät zu groß. Öffnen Sie es auf einem Computer."
+    },
+    "refused": {
+      "noReferenceGeoref": "Das Referenzmodell hat keine Kartenkonvertierung zum Übernehmen.",
+      "scaledConversion": "Eine skalierte Kartenkonvertierung (IFC4.3) ist beteiligt. Aus dem Autorenwerkzeug neu exportieren.",
+      "noModelContext": "Dieses Modell hat keinen 3D-Kontext für eine Kartenkonvertierung.",
+      "noSite": "Dieses Modell hat kein IfcSite für die Georeferenz.",
+      "alreadyAligned": "Nichts zu ändern: Dieses Modell entspricht bereits der Referenz.",
+      "noStoreys": "Eines der Modelle hat keine Geschosshöhen.",
+      "unmatchedStoreys": "Nicht jedes Geschoss hat ein gleichnamiges in der Referenz. Automatisch korrigiert wird nur ein einheitlicher Versatz aller Geschosse.",
+      "notUniform": "Die Geschosse sind nicht alle gleich versetzt. Korrigieren Sie sie im Autorenwerkzeug.",
+      "physicalOffset": "Dieses Modell ist physisch um {{offset}} m gegenüber {{reference}} versetzt: Die Geschosse liegen in 3D tatsächlich auf anderen Höhen, Werte zu ändern würde das Problem verdecken. Exportieren Sie es im Autorenwerkzeug mit derselben Bezugsebene bzw. demselben Vermessungspunkt wie das Referenzmodell neu.",
+      "noPlacement": "Die Geschosslage konnte nicht gelesen werden, daher lässt sich ein falsches Attribut nicht von einem echten Versatz unterscheiden."
+    },
+    "why": {
+      "alignGeoref": "Kartenkonvertierung und KBS des Referenzmodells werden in dieses Modell geschrieben.",
+      "alignStoreys": "Bei {{count}} Geschoss(en) weicht der Elevation-Wert von der eigenen 3D-Lage ab, die bereits der Referenz entspricht. Nur die Elevation-Werte werden korrigiert."
+    },
+    "col": {
+      "field": "Feld",
+      "before": "Jetzt ({{model}})",
+      "after": "Danach ({{reference}})"
+    },
+    "field": {
+      "crs": "KBS",
+      "eastings": "Rechtswert",
+      "northings": "Hochwert",
+      "height": "Orthogonale Höhe",
+      "rotation": "Drehung",
+      "scale": "Maßstab",
+      "storey": "Geschoss"
+    },
+    "movesWarning": "Dadurch ändert sich, wo das Modell in GIS und anderen Werkzeugen erscheint. Die Datei wird neu geprüft und zurückgesetzt, wenn sich der Score verschlechtert.",
+    "storeyNote": "Nur die Elevation-Werte der Geschosse ändern sich; die Geometrie bewegt sich nicht. Die Datei wird neu geprüft und zurückgesetzt, wenn sich der Score verschlechtert.",
+    "apply": "Auf dieses Modell anwenden",
+    "applying": "Wird angewendet und geprüft…",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "done": {
+      "X-01": "X-01 · Geschosshöhen an {{reference}} angeglichen",
+      "X-02": "X-02 · Georeferenz an {{reference}} angeglichen"
+    }
+  },
+  "ev": {
+    "fileRole": "Rollencode „{{role}}“ im Dateinamen",
+    "systems": "Systeme {{list}}",
+    "entityMix": "{{pct}} % der Elemente (Schwelle {{min}} %)",
+    "psets": "Eigenschaftssätze {{list}}",
+    "headerStructure": "Tragwerks-Autorenwerkzeug",
+    "headerMep": "TGA-Autorenwerkzeug",
+    "headerCivil": "Tiefbau-Autorenwerkzeug",
+    "structuralSignals": "tragend {{lb}}/{{total}}, Bewehrung {{rebar}}",
+    "modelDetect": "Erkennung auf Modellebene",
+    "single": "einzelnes Modell",
+    "share": "alle Modelle teilen {{signal}} „{{value}}“",
+    "differs": "{{signal}} abweichend: {{values}}",
+    "shared": {
+      "georef": "alle Modelle teilen dieselbe Kartenkonvertierung",
+      "storeys": "Geschossnamen und -höhen stimmen überein",
+      "bbox": "Platzierungsboxen überlappen sich"
+    },
+    "signal": {
+      "projectGuid": "die Projekt-GUID",
+      "isoProject": "den ISO-19650-Projektcode",
+      "projectName": "den Projektnamen",
+      "epsg": "den EPSG-Code"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} Elemente Bestand oder Abbruch",
+      "renovation": "Umbauphase: {{files}}",
+      "asBuilt": "As-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} von {{total}} benannten Räumen passen",
+      "classCount": "{{count}} × {{name}}",
+      "group": "Gruppe {{name}}: {{pct}} % der Elemente",
+      "storeys": "{{count}} Geschosse",
+      "proxies": "{{pct}} % Proxy-Elemente",
+      "status": "Status {{values}}",
+      "alignment": "hat eine Achse",
+      "cant": "Achse mit Überhöhung",
+      "linear": "lineare Platzierung",
+      "user": "vom Benutzer festgelegt",
+      "class": "Klasse {{name}}",
+      "pset": "Eigenschaftssatz {{name}}",
+      "profile": "Profil {{name}}",
+      "material": "Material {{name}}",
+      "name": "Name „{{name}}“",
+      "root": "räumliche Wurzel {{name}}",
+      "raw": "{{text}}",
+      "not": "dagegen: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ Drehung = {{value}}°",
+      "scale": "Maßstab {{value}} ≠ {{reference}}",
+      "noGeoref": "keine Georeferenzierung; die Referenz hat {{level}}",
+      "gridOrigin": "Rasterursprung Δ {{deltaM}} m",
+      "farApart": "keine Überlappung mit der Referenz und weit entfernt (ungefähre Platzierungsboxen)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} erfordert {{expected}}"
+    }
+  }
+}

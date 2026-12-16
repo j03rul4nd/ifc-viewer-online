@@ -193,6 +193,21 @@ describe('clearsModelPlan — the model is the subject, not the context', () => 
     const far = [{ x: 970, y: -30 }, { x: 1030, y: -30 }, { x: 1030, y: 30 }, { x: 970, y: 30 }]
     expect(clearsModelPlan(square('inside', 20), [far, plan[0]], project)).toBe(false)
   })
+
+  it('refuses a footprint that SWALLOWS the plan (Catastro port shed, 2204301DF3820C)', () => {
+    // Not one of its vertices falls inside the model; the model is inside it.
+    expect(clearsModelPlan(square('shed', 400), plan, project)).toBe(false)
+  })
+
+  it('refuses a cross-shaped overlap with no vertex inside either', () => {
+    const lat = (m: number) => LAT + m / 111_132
+    const lon = (m: number) => LON + m / (111_320 * Math.cos((LAT * Math.PI) / 180))
+    const bar: OvertureFootprint = { id: 'bar', ring: [
+      { lat: lat(-10), lon: lon(-100) }, { lat: lat(-10), lon: lon(100) },
+      { lat: lat(10), lon: lon(100) }, { lat: lat(10), lon: lon(-100) },
+    ] }
+    expect(clearsModelPlan(bar, plan, project)).toBe(false)
+  })
 })
 
 describe('the districts a site reaches — the Bund seen from Lujiazui', () => {

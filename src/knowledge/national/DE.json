@@ -1,0 +1,30 @@
+{
+ "kind": "national",
+ "id": "DE",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "country": "DE",
+ "nameKey": "national.DE.name",
+ "langHints": [
+  "de"
+ ],
+ "classificationSystems": [],
+ "hooks": [
+  {
+   "id": "bim-deutschland",
+   "adviceKey": "national.DE.bim-deutschland",
+   "kIds": [
+    "K10"
+   ],
+   "verified": false,
+   "sources": [
+    "bim-deutschland"
+   ]
+  }
+ ],
+ "multipliers": [],
+ "verified": false,
+ "sources": [
+  "bim-deutschland"
+ ]
+}

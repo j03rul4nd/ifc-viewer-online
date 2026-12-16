@@ -81,6 +81,19 @@ const CLASS_ABBR: Record<string, string> = {
   IfcCovering:       'CV',
   IfcFooting:        'FT',
   IfcPile:           'PI',
+  IfcFacility:       'FAC',
+  IfcFacilityPart:   'FCP',
+  IfcRoad:           'RD',
+  IfcRoadPart:       'RDP',
+  IfcBridge:         'BRG',
+  IfcBridgePart:     'BRP',
+  IfcRailway:        'RLY',
+  IfcRailwayPart:    'RYP',
+  IfcMarineFacility: 'MAR',
+  IfcMarinePart:     'MRP',
+  IfcDistributionChamberElement: 'CHM',
+  IfcPipeFitting:    'PF',
+  IfcAlignment:      'ALN',
 }
 
 const CLASS_COLOR: Record<string, string> = {
@@ -90,6 +103,16 @@ const CLASS_COLOR: Record<string, string> = {
   IfcBuildingStorey: '#E9A23B',
   IfcSpace:          '#6FB8D9',
   IfcZone:           '#D4A373',
+  IfcFacility:       '#55CAC3',
+  IfcRoad:           '#55CAC3',
+  IfcBridge:         '#55CAC3',
+  IfcRailway:        '#55CAC3',
+  IfcMarineFacility: '#55CAC3',
+  IfcFacilityPart:   '#E9A23B',
+  IfcRoadPart:       '#E9A23B',
+  IfcBridgePart:     '#E9A23B',
+  IfcRailwayPart:    '#E9A23B',
+  IfcMarinePart:     '#E9A23B',
 }
 
 // ── Tree node context menu ────────────────────────────────────────────────────
@@ -225,18 +248,13 @@ function IssueBadge({
   return (
     <button
       onClick={onClick}
-      className="inline-flex items-center gap-0.5 px-1 rounded text-[10px] font-mono font-semibold leading-none shrink-0 hover:brightness-125 transition-all"
-      style={{
-        background: errors > 0 ? '#E0523F22' : '#E9A23B22',
-        color:      errors > 0 ? '#E0523F'   : '#E9A23B',
-        border: `1px solid ${errors > 0 ? '#E0523F44' : '#E9A23B44'}`,
-        height: 16,
-      }}
+      className="inline-flex items-center gap-0.5 px-1.5 rounded text-[11px] font-normal tabular-nums leading-none shrink-0 text-[var(--text-secondary)] bg-[var(--bg-surface-raised)] hover:text-[var(--text-primary)] transition-colors"
+      style={{ height: 16 }}
       title={t('issueBadge', { errors, warnings })}
     >
       {errors > 0 && <span className="text-[var(--danger)]">{errors}</span>}
       {errors > 0 && warnings > 0 && <span className="opacity-40">·</span>}
-      {warnings > 0 && <span style={{ color: '#E9A23B' }}>{warnings}</span>}
+      {warnings > 0 && <span>{warnings}</span>}
     </button>
   )
 }
@@ -284,7 +302,7 @@ function GuidEditWarning({
   const { t } = useTranslation(['tree', 'common'])
   return (
     <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/60"
+      className="absolute inset-0 z-50 flex items-center justify-center bg-[var(--overlay)]"
       onClick={onCancel}
     >
       <div
@@ -307,7 +325,7 @@ function GuidEditWarning({
           </button>
           <button
             onClick={() => onGenerate(generateIfcGuid())}
-            className="px-3 h-8 rounded-lg text-[12px] bg-[var(--accent)] text-white hover:brightness-110"
+            className="px-3 h-8 rounded-lg text-[12px] bg-[var(--accent)] text-[var(--accent-contrast)] hover:brightness-110"
           >
             {t('context.generateNew')}
           </button>
@@ -718,7 +736,7 @@ const ModelTree = forwardRef<ModelTreeHandle, ModelTreeProps>(
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setQuery('') } }}
               placeholder={t('search')}
-              className="w-full h-7 pl-7 pr-7 bg-[var(--surface-2)] border border-[var(--border)] rounded-md text-[12px] text-[var(--text)] outline-none focus:border-[var(--accent)] placeholder:text-[var(--text-faint)]"
+              className="w-full h-7 pl-7 pr-7 bg-[var(--surface-2)] border border-[var(--border-control)] rounded-md text-[12px] text-[var(--text)] outline-none focus:border-[var(--accent)] placeholder:text-[var(--text-faint)]"
             />
             {query && (
               <button
@@ -854,6 +872,9 @@ export default ModelTree
 // IfcSpace IS renderable (semi-transparent room volume) so it is NOT in this set.
 const GEOMETRY_FREE_SPATIAL = new Set([
   'IFCPROJECT', 'IFCSITE', 'IFCBUILDING', 'IFCBUILDINGSTOREY', 'IFCZONE',
+  // IFC 4.3 facilities and their parts are containers too: counting them as
+  // geometry kept the eye button from ever reading "all hidden" on a road.
+  'IFCFACILITY', 'IFCFACILITYPART', 'IFCROAD', 'IFCROADPART', 'IFCBRIDGE', 'IFCBRIDGEPART', 'IFCRAILWAY', 'IFCRAILWAYPART', 'IFCMARINEFACILITY', 'IFCMARINEPART',
 ])
 
 function collectElementIds(node: SpatialNode, decompMap?: Map<number, number[]>): number[] {
@@ -930,6 +951,19 @@ function GroupHeaderRowView({ flat, onToggle, onFrame }: { flat: GroupHeaderRow;
   )
 }
 
+/** A model's thumbnail (registry), 26 px to fit the 30 px virtualised row; hovering shows it larger. Nothing until it exists. */
+function ModelThumb({ modelId }: { modelId: string }) {
+  React.useSyncExternalStore(modelRegistry.subscribe, modelRegistry.version, modelRegistry.version)
+  const url = modelRegistry.get(modelId)?.thumbnailUrl
+  if (!url) return null
+  return (
+    <span className="relative group/thumb shrink-0" data-testid="model-thumb">
+      <img src={url} alt="" className="w-[26px] h-[26px] rounded-[4px] object-cover border border-[var(--border)] bg-[var(--surface-2)]" />
+      <img src={url} alt="" aria-hidden className="pointer-events-none hidden [@media(hover:hover)]:group-hover/thumb:block absolute left-0 top-[28px] z-50 w-[160px] h-[160px] rounded-[6px] object-cover border border-[var(--border)] bg-[var(--surface)] shadow-lg" />
+    </span>
+  )
+}
+
 function ModelHeaderRow({
   flat, onToggleCollapse, onOpenScene, onRemove,
 }: {
@@ -957,6 +991,7 @@ function ModelHeaderRow({
       >
         <path d="M0 2.5L4 6.5L8 2.5L7 1.5L4 4.5L1 1.5Z" />
       </svg>
+      <ModelThumb modelId={flat.modelId} />
       <span
         className="flex-1 min-w-0 truncate text-[11px] font-semibold text-[var(--text-dim)]"
         title={flat.fileName}
@@ -1094,7 +1129,7 @@ function SpatialRow({
       style={{
         paddingLeft: 8 + depth * 16,
         opacity: allHidden ? 0.45 : 1,
-        backgroundColor: isSelected ? 'rgba(10,132,129,0.12)' : undefined,
+        backgroundColor: isSelected ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : undefined,
       }}
       onClick={() => onSelect(node.expressId, modelId)}
       onDoubleClick={(e) => {
@@ -1276,7 +1311,7 @@ function ElementRow({
       style={{
         paddingLeft: 8 + depth * 16,
         opacity: isHidden ? 0.4 : 1,
-        backgroundColor: isSelected ? 'rgba(10,132,129,0.12)' : undefined,
+        backgroundColor: isSelected ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : undefined,
       }}
       onClick={() => !editing && onSelect(element.expressId, modelId)}
       onDoubleClick={(e) => { e.stopPropagation(); if (!editing) onFocusElements?.([element.expressId], modelId) }}

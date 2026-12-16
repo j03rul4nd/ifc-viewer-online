@@ -1,0 +1,164 @@
+{
+  "title": "Sci",
+  "close": "Chiudi",
+  "waitingMap": "In attesa della mappa e del terreno…",
+  "building": "Posa di piste e impianti sul terreno…",
+  "fly": {
+    "title": "Sorvola una pista o un impianto",
+    "search": "Cerca piste e impianti",
+    "stop": "Ferma",
+    "none": "Nessuna pista o impianto con questo nome."
+  },
+  "peaks": {
+    "open": "Riconosci le cime in una foto",
+    "heic": "Le foto HEIC non sono ancora supportate. Esporta la foto in JPEG (Condividi → Salva come JPEG, oppure Fotocamera → Formati → Più compatibile) e riprova.",
+    "noGps": "Questa foto non ha una posizione GPS. Scattala con la localizzazione attiva, in JPEG.",
+    "noSky": "Nessuna linea del cielo chiara in questa foto.",
+    "pick": "Scegli una foto di montagna (JPEG con GPS)",
+    "working": "Lettura dell'orizzonte…",
+    "labels": "Nomi delle cime",
+    "fit": "Corrispondenza",
+    "lowFit": "Corrispondenza bassa: ruota la direzione finché i nomi non stanno sulle cime.",
+    "source": "Terreno: orizzonte calcolato dal DEM; cime: contributori di OpenStreetMap."
+  },
+  "photo360": {
+    "add": "Aggiungi foto 360",
+    "toggle": "Entra / esci dalla foto 360",
+    "failed": "Impossibile posizionare la foto 360: {{message}}"
+  },
+  "splat": {
+    "hint": "Hai uno splat gaussiano (.spz, .ply) di una pista? Trascinalo nel visualizzatore con il suo georef.json per posizionarlo qui.",
+    "tooManySplats": "\"{{file}}\" non è stato aperto: ha {{count}} splat e questo dispositivo è limitato a {{max}}.",
+    "georef": "\"{{file}}\" non è stato aperto: il suo georef.json non è valido ({{detail}}).",
+    "noViewer": "\"{{file}}\" non è stato aperto: la vista 3D non è ancora pronta. Riprova tra poco.",
+    "failed": "\"{{file}}\" non può essere aperto come splat gaussiano: {{detail}}"
+  },
+  "status": {
+    "title": "Stato di impianti e piste",
+    "show": "Colora impianti e piste in base allo stato",
+    "snapshot": "Istantanea del {{date}} — non in diretta",
+    "note": "Salvata una volta dalla pagina pubblica di stato del comprensorio per questa demo. Impianti e piste non abbinati mantengono il loro colore abituale.",
+    "state": {
+      "open": "Aperto",
+      "closed": "Chiuso",
+      "hold": "In attesa",
+      "scheduled": "Programmato"
+    },
+    "connect": "Lo stato in diretta arriva dal feed del tuo comprensorio. Contattaci per collegarlo.",
+    "paid": "Lo stato in diretta di impianti e piste dal feed del tuo comprensorio fa parte di Pro."
+  },
+  "weather": {
+    "title": "Meteo per settore",
+    "load": "Mostra il meteo per settore",
+    "loading": "Caricamento previsioni…",
+    "retry": "Previsioni non disponibili. Riprova",
+    "snow": "Neve (in quota)",
+    "temp": "Temp. quota / base",
+    "wind": "Vento",
+    "freezing": "Zero termico",
+    "source": "Previsioni: {{source}}. Solo demo.",
+    "paid": "Il meteo per settore richiede un fornitore meteo in un piano a pagamento."
+  },
+  "ndsi": {
+    "show": "Copertura nevosa da Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Ricevi un'email quando sarà disponibile",
+    "submit": "Avvisami",
+    "thanks": "Grazie, ti scriveremo.",
+    "error": "Impossibile salvare l'email. Riprova."
+  },
+  "legend": {
+    "title": "Legenda",
+    "green": "Verde (principiante)",
+    "blue": "Blu (facile)",
+    "red": "Rossa (intermedia)",
+    "black": "Nera (difficile)",
+    "freeride": "Freeride (itinerario)",
+    "skitour": "Scialpinismo",
+    "nordic": "Sci di fondo",
+    "sled": "Slittino",
+    "snow_park": "Snowpark",
+    "restaurant": "Ristorante in quota",
+    "cafe": "Caffè / bar",
+    "parking": "Parcheggio",
+    "lake": "Lago"
+  },
+  "wind": {
+    "title": "Vento",
+    "show": "Mostra il campo di vento 3D",
+    "loading": "Caricamento del vento…",
+    "error": "Dati del vento non disponibili. Deseleziona e riprova.",
+    "paid": "Il campo di vento animato e l'esposizione al vento per impianto fanno parte del piano sci a pagamento.",
+    "legend": "Velocità del vento (km/h)",
+    "scale": {
+      "calm": "Calma",
+      "light": "Debole",
+      "moderate": "Moderato",
+      "strong": "Forte",
+      "gusty": "Raffiche"
+    },
+    "exposure": "Colora impianti e piste per esposizione al vento",
+    "rating": {
+      "good": "Buona",
+      "moderate": "Moderata",
+      "poor": "Scarsa"
+    },
+    "chip": "Esposizione al vento: {{rating}} (raffiche {{gust}} km/h)",
+    "note": "L'esposizione usa soglie di raffica approssimative alla stazione a monte e lungo la linea. È una stima, non la decisione operativa della stazione."
+  },
+  "timeline": {
+    "label": "Ora",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "live": "Live",
+    "now": "Adesso",
+    "ahead": "tra {{h}} h",
+    "ago": "{{h}} h fa"
+  },
+  "conditions": {
+    "title": "Condizioni in diretta",
+    "paid": "Lo stato degli impianti, la neve e il radar della tua stazione in diretta fanno parte di Pro.",
+    "loading": "Caricamento condizioni…",
+    "counters": "{{runs}}/{{runsTotal}} piste e {{lifts}}/{{liftsTotal}} impianti aperti",
+    "updated": "Aggiornato {{time}} · {{source}}",
+    "snapshot": "istantanea, non in diretta",
+    "snowLayer": "Neve sul terreno",
+    "mode": {
+      "off": "Spento",
+      "depth": "Altezza neve",
+      "avalanche": "Pericolo valanghe"
+    },
+    "fresh": "Neve fresca (24 h)",
+    "noBpa": "Al momento non è disponibile alcun bollettino valanghe.",
+    "approx": "Approssimazione: pochi valori rilevati e modellati distribuiti per quota ed esposizione.",
+    "radar": "Radar precipitazioni (ultime 2 h)",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "radarFrames": "{{count}} immagini",
+    "rose": "Pericolo valanghe per esposizione",
+    "bpa": "Pericolo valanghe: {{level}}/5 (scala europea)",
+    "error": "Alcuni dati in diretta non sono stati caricati.",
+    "card": {
+      "open": "Impianti {{lifts}}/{{liftsTotal}} · Piste {{runs}}/{{runsTotal}}",
+      "snow": "Neve valle–vetta",
+      "quality": "Qualità",
+      "temp": "Temp. vetta / valle",
+      "wind": "Vento",
+      "fresh": "Fresca 24 h",
+      "bpa": "Valanghe",
+      "updated": "Aggiornato {{time}}"
+    },
+    "quality": {
+      "powder": "Polvere",
+      "spring": "Primaverile",
+      "hard": "Dura",
+      "wet": "Bagnata"
+    },
+    "forecastNote": "Ora di previsione: lo stato degli impianti è l'ultimo bollettino; neve e vento sono previsioni.",
+    "modelEstimate": "Stima del modello",
+    "radarForecast": "Il radar mostra solo osservazioni, quindi è nascosto nelle ore di previsione.",
+    "radarNearest": "Nessuna immagine radar per quell'ora; si mostra la più vicina ({{time}}).",
+    "sectors": "Settori"
+  }
+}

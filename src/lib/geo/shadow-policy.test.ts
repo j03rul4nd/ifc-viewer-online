@@ -41,13 +41,16 @@ describe('SHADOW_ROLES', () => {
     expect(SHADOW_ROLES.water).toEqual({ cast: false, receive: false })
   })
 
-  it('gives every kind that casts the ability to receive', () => {
+  it('gives every kind that casts the ability to receive, except trees', () => {
     // A caster that does not receive is lit inconsistently against its own
     // neighbours: a building shadowed by nothing, standing beside one it
-    // shadows itself.
+    // shadows itself. Trees are the deliberate exception (T-364): a
+    // district-sized shadow map lands on a crown as hard blocky patches.
     for (const kind of FEATURE_KINDS) {
+      if (kind === 'tree') continue
       if (SHADOW_ROLES[kind].cast) expect(SHADOW_ROLES[kind].receive).toBe(true)
     }
+    expect(SHADOW_ROLES.tree).toEqual({ cast: true, receive: false })
   })
 })
 

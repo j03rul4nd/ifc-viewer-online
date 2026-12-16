@@ -68,6 +68,10 @@
     "fixable": "自動修正可能",
     "jumpToElement": "3D で要素に移動",
     "applyFix": "修正を適用",
+    "createIssue": "課題を作成",
+    "issueCreated": "チーム向けに課題 #{{n}} を作成しました",
+    "issueExists": "課題 #{{n}} として既に開いています",
+    "issueFailed": "課題を作成できませんでした（{{error}}）",
     "fixApplied": "修正適用済み",
     "pendingFix": "修正保留中",
     "ruleId": "ルール",
@@ -322,7 +326,8 @@
       "revit": "Revit",
       "archicad": "ArchiCAD",
       "tekla": "Tekla",
-      "allplan": "Allplan"
+      "allplan": "Allplan",
+      "civil3d": "Civil 3D"
     },
     "detected": "{{app}} から書き出し"
   },
@@ -520,5 +525,141 @@
   "runDiff": {
     "summary": "前回の実行から：解決 {{resolved}} · 新規 {{added}}",
     "scoreDelta": "{{delta}} 点"
+  },
+  "painCard": {
+    "aria": "納品チェックのご案内",
+    "idsFailed_other": "このモデルは IDS 要件 {{total}} 件中 {{count}} 件を満たしていません",
+    "scoreLow": "Health Score {{score}}：受け入れ基準 {{min}} を下回っています",
+    "offer": "協力会社からの納品を、受け入れる前にこの要件で毎回チェックできます。",
+    "product": "IFC 納品チェック（早期アクセス）",
+    "cta": "納品チェックを設定",
+    "emailLabel": "早期アクセスのご案内をメールで受け取る：",
+    "submit": "アクセスを申請",
+    "thanks": "ありがとうございます。早期アクセスについてご連絡します。",
+    "error": "保存できませんでした。もう一度お試しください。",
+    "dismiss": "閉じる"
+  },
+  "memory": {
+    "sinceLast": "前回から {{from}} → {{to}}",
+    "versus": "{{cur}} 対 {{prev}}：{{fixed}} 件解決、{{added}} 件新規",
+    "changes": "{{fixed}} 件解決、{{added}} 件新規",
+    "firstRun": "{{project}} の結果を保存しました。次のバージョンを検証すると推移が見られます。",
+    "deviceOnly": "このデバイスのみ",
+    "deviceOnlyTitle": "このブラウザに保存。アップロードはされません。",
+    "synced": "同期済み",
+    "offer": "この履歴をすべてのデバイスで保持できます。無料。",
+    "offerCta": "サインイン",
+    "offerDismiss": "後で"
+  },
+  "autoFix": {
+    "headline_one": "このモデルには差し戻しの原因になりうる問題が {{count}} 件あります",
+    "headline_other": "このモデルには差し戻しの原因になりうる問題が {{count}} 件あります",
+    "headlineCalm_one": "良いモデルですが、{{count}} 件のエラーで差し戻される可能性があります",
+    "headlineCalm_other": "良いモデルですが、{{count}} 件のエラーで差し戻される可能性があります",
+    "fixHere": "ここで無料で1つずつ修正",
+    "fixAll": "すべて修正 + 送付できる証明書",
+    "packTitle": "「すべて修正」パック",
+    "packBody": "修正済みの IFC、ロゴ入りの PDF 証明書、クライアントが開ける検証可能なリンク。2027年1月に開始します。",
+    "anchor": "Solibri で同じことをすると：年額 1,428 € から",
+    "reserve": "通知を受け取る / パックを予約",
+    "emailPlaceholder": "you@company.com",
+    "consent": "パック開始時にメールを受け取ることに同意します。いつでも配信停止できます。",
+    "done": "完了しました。開始時にメールでお知らせします。",
+    "error": "保存できませんでした。もう一度お試しください。",
+    "dismiss": "非表示"
+  },
+  "founder": {
+    "title": "創設者価格",
+    "offer": "Pro は 2027 年 1 月に開始します。メールアドレスを残すと、初年度 −30 % を確保します。",
+    "placeholder": "you@company.com",
+    "emailLabel": "メール",
+    "submit": "価格を確保",
+    "thanks": "完了 — 創設者価格を確保しました。Pro 開始時にお知らせします。",
+    "already": "すでにリストに登録済みです — 創設者価格は確保されています。",
+    "error": "保存できませんでした。もう一度お試しください。",
+    "disabled": "このサイトでは現在登録を受け付けていません。",
+    "consent": "このメールは Pro 開始のお知らせにのみ使用します。ワンクリックで解除できます。",
+    "aria": "創設者価格のご案内"
+  },
+  "brandLogo": {
+    "title": "レポートに自社ロゴを表示",
+    "hint": "納品レポートに表示され、証明書に保存されます。PNG・JPG・SVG、最大 500 KB。このブラウザーにのみ保存されます。",
+    "upload": "ロゴをアップロード",
+    "replace": "差し替え",
+    "remove": "削除",
+    "errType": "PNG、JPG、SVG ファイルを使用してください。",
+    "errSize": "ファイルが 500 KB を超えています。",
+    "errDecode": "画像を読み込めませんでした。",
+    "errStorage": "このブラウザーにロゴを保存できませんでした。",
+    "alt": "自社ロゴ"
+  },
+  "verifiedFix": {
+    "nothingKept": "すべての修正が取り消されたため、ファイルは変更されていません。ダウンロードするものはありません。",
+    "running": "修正を適用し、修正後のファイルを再チェックしています…",
+    "score": "スコア {{before}} → {{after}}",
+    "resolved_one": "{{count}} 件解決",
+    "resolved_other": "{{count}} 件解決",
+    "rejected_one": "{{count}} 件の修正を取り消し",
+    "rejected_other": "{{count}} 件の修正を取り消し",
+    "review_one": "{{count}} 件の修正は確認が必要です（未適用）",
+    "review_other": "{{count}} 件の修正は確認が必要です（未適用）",
+    "download": "修正済み IFC をダウンロード",
+    "prepare": "修正済み IFC を準備",
+    "preparing": "準備中…",
+    "prepareFailed": "準備できませんでした。もう一度お試しください",
+    "scoreUpTo_one": "スコア {{before}} → 最大 {{after}}（確認が必要な修正 {{count}} 件を含む）",
+    "scoreUpTo_other": "スコア {{before}} → 最大 {{after}}（確認が必要な修正 {{count}} 件を含む）",
+    "dismiss": "閉じる",
+    "blockedSize": "再チェックなしで修正を追加しました：ファイルが大きすぎてブラウザで再チェックできません。",
+    "blockedDevice": "再チェックなしで修正を追加しました：ファイルが大きすぎてこの端末では安全に再チェックできません。",
+    "failed": "修正を追加しましたが、再チェックに失敗しました。",
+    "failedDevice": "再チェックなしで修正を追加しました：この端末には実行するためのメモリが不足していました。スコアを確認するにはパソコンで再検証してください。"
+  },
+  "confirmFix": {
+    "open": "確認して修正",
+    "title": {
+      "geo": "ジオリファレンスと単位を修正",
+      "proxy": "プロキシ要素を分類",
+      "qto": "計算した数量を書き込む"
+    },
+    "description": "適用するまで何も書き込まれません。修正後のファイルは再チェックされ、スコアを下げる修正は元に戻されます。",
+    "loading": "モデルを読み込み中…",
+    "blocked": {
+      "size": "このモデルは大きすぎるため、ブラウザーで修正をプレビューできません。",
+      "device": "このモデルは大きすぎるため、このデバイスで修正をプレビューできません。パソコンで開いてください。"
+    },
+    "error": "モデルを読み込めませんでした: {{message}}",
+    "noModel": "モデルはもう読み込まれていません。",
+    "apply": "適用して再チェック",
+    "applying": "適用して再チェック中…",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "retry": "再試行",
+    "errors": {
+      "startup": "この端末でモデル読み込み処理を開始できませんでした。少し待ってから再試行してください。",
+      "memory": "モデルの読み込み中にこの端末のメモリが不足しました。他のタブやアプリを閉じて再試行してください。",
+      "noModel": "モデルが読み込まれていません。もう一度開いてから再試行してください。",
+      "generic": "この修正のためにモデルを読み込めませんでした。再試行してください。"
+    }
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "ジオリファレンスが参照モデル {{reference}} と異なります。参照と同じ共有座標とマップ変換でエクスポートしてください。",
+      "project-storey-offset": "階のレベルが参照モデル {{reference}} と異なります。エクスポート前にレベルを参照に合わせてください。",
+      "project-origin-shift": "このモデルは参照モデル {{reference}} から離れた位置にあります。単位を確認し、参照の共有原点を使用してください。",
+      "project-discipline-misplaced": "このモデルの分野が一部の要素（{{classes}}）と一致しません（例：構造モデル内のダクト）。誤った範囲やフィルターでエクスポートされたか、それらの要素が別分野のモデルに属している可能性があります。エクスポートフィルターを見直すか、正しいモデルに移動してください。"
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "構造の実務: 柱・梁・部材は断面と材料をタイプ (IfcColumnType, IfcBeamType) に持ちます。鉄骨数量拾いや解析連携はそこから読み取ります。",
+        "RULE_MISSING_STOREY": "構造モデルは意匠と階ごとに調整されます。階に属さない部材は参照レベルと照合できません。"
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "意匠モデルはタイプからドア・窓・壁の集計表を作成します。タイプのない要素は集計から漏れます。"
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "設備の実務: セグメントや端末はタイプ (例: IfcDuctSegmentType) でサイズと仕様が決まります。タイプがないとシステム集計表は空になります。"
+      }
+    }
   }
 }

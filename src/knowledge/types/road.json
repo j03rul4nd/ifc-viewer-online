@@ -1,0 +1,87 @@
+{
+ "kind": "type",
+ "id": "road",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "I",
+ "nameKey": "type.road.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_COORDINATE_OFFSET",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_MISSING_STOREY",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_EMPTY_STOREY",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_SPACE_AREA_MISSING",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_MISSING_BUILDING",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "IfcAlignment",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcMapConversion",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcProjectedCRS",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcReferent",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_INVALID_IFC_VERSION": "type.road.why.RULE_INVALID_IFC_VERSION"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

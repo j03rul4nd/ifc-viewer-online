@@ -1,0 +1,57 @@
+{
+  "sendReport": "Envoyer le rapport à mon équipe",
+  "sendFix": "Envoyer l'IFC corrigé à mon équipe",
+  "sending": "Envoi…",
+  "result": {
+    "sent": "Envoyé. Votre équipe reçoit un lien par e-mail.",
+    "signIn": "Connectez-vous pour l'envoyer à votre équipe.",
+    "paused": "L'envoi est en pause. Inscrivez-vous sur la liste d'attente et nous vous écrirons.",
+    "capacity": "Nous sommes à pleine capacité. Inscrivez-vous sur la liste d'attente.",
+    "upgrade": "Votre envoi gratuit est utilisé. Inscrivez-vous sur la liste d'attente pour en avoir plus.",
+    "rate": "Trop d'envois d'affilée. Réessayez dans une minute.",
+    "upload": "Le téléversement a échoué. Réessayez.",
+    "network": "Impossible de joindre le serveur. Réessayez.",
+    "failed": "Impossible d'envoyer ce fichier."
+  },
+  "panel": {
+    "copy": "Copier le lien",
+    "copied": "Copié",
+    "open": "Ouvrir",
+    "mine": "Mes livrables",
+    "signIn": "Se connecter",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "expires": "Lien valable jusqu'au {{date}}"
+  },
+  "quota": {
+    "left": "{{left}} envois restants sur {{limit}}",
+    "none": "Plus aucun envoi",
+    "paused": "L'envoi est en pause"
+  },
+  "list": {
+    "title": "Mes livrables",
+    "body": "Rapports et fichiers corrigés envoyés à votre équipe. Les liens expirent d'eux-mêmes.",
+    "empty": "Rien d'envoyé pour l'instant. Envoyez un rapport de révision ou un IFC corrigé depuis la visionneuse.",
+    "loading": "Chargement…",
+    "error": "Impossible de charger vos livrables.",
+    "signIn": "Connectez-vous pour voir ce que vous avez envoyé.",
+    "sent": "Envoyé le {{date}}",
+    "expires": "Expire le {{date}}",
+    "opens": "Ouvert {{count}} fois",
+    "revoke": "Révoquer",
+    "revokeConfirm": "Révoquer ce lien ? Personne ne pourra plus l'ouvrir.",
+    "revoked": "Lien révoqué"
+  },
+  "kind": {
+    "compare": "Rapport de révision",
+    "fix": "IFC corrigé",
+    "frag": "Grand modèle",
+    "other": "Livrable"
+  },
+  "status": {
+    "revoked": "Révoqué",
+    "failed": "Échec",
+    "pending": "En cours",
+    "expired": "Expiré"
+  }
+}

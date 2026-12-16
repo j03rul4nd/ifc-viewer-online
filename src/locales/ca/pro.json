@@ -27,7 +27,23 @@
     "redirecting": "Redirigint…"
   },
   "billing": {
-    "notYet": "Els pagaments encara no estan activats — Pro arribarà molt aviat."
+    "notYet": "Els pagaments encara no estan activats — Pro arribarà molt aviat.",
+    "waitlistJoined": "Ets a la llista de Pro, t’avisarem al llançament.",
+    "waitlistFailed": "No t’hem pogut apuntar a la llista de Pro. Torna-ho a provar més tard."
+  },
+  "reserve": {
+    "title": "Reserva Pro a preu de llançament",
+    "body": "Pro costa {{price}} al mes. Els pagaments encara no estan oberts: reserva'l ara i t'escriurem quan obri. Sense targeta ni compromís.",
+    "cta": "Reservar Pro",
+    "sending": "Desant…",
+    "done": "Ets a la llista: t'escriuré quan obri Pro.",
+    "failed": "No s'ha pogut desar ara. Torna-ho a provar d'aquí a un moment."
+  },
+  "welcomeNew": {
+    "title": "Benvingut: el teu compte està a punt",
+    "freeTitle": "El que et dona avui el teu compte gratuït:",
+    "call": "Reservar una trucada de 15 minuts",
+    "dismiss": "Tancar"
   },
   "keys": {
     "title": "Claus d'API",
@@ -95,18 +111,37 @@
   },
   "welcome": "Benvingut! Sessió iniciada — els teus certificats i perfils ja se sincronitzen amb el teu compte.",
   "welcomePage": {
-    "title": "El teu compte està a punt",
+    "title": "El teu compte és a punt: això és el que desbloqueja",
     "titleAnonymous": "Benvingut a IFC Viewer Online",
     "signedInAs": "Sessió iniciada com a {{email}}",
-    "subtitle": "El validador gratuït continua sent gratuït — el teu compte hi afegeix la capa que persisteix entre sessions i dispositius.",
-    "historyTitle": "Històric de certificats",
-    "historyBody": "Cada certificat que emetis amb sessió iniciada es guarda amb el seu enllaç de verificació.",
-    "syncTitle": "Perfils sincronitzats",
-    "syncBody": "Perfils de regles, specs IDS i perfils EIR et segueixen a qualsevol dispositiu.",
-    "brandTitle": "La teva marca",
-    "brandBody": "Posa el teu logo al certificat imprimible que veuen els teus clients.",
-    "cta": "Obre un model i comença a validar",
-    "hint": "El teu compte viu darrere del botó Compte a la barra del visor."
+    "subtitle": "Veure i validar continuen sent gratuïts. El teu compte guarda els certificats, perfils de regles i marca entre sessions i dispositius.",
+    "question": "Què vols fer primer?",
+    "intent": {
+      "validate": {
+        "title": "Validar un model",
+        "body": "Obre un IFC i obtén el seu Health Score, incidències i correccions.",
+        "cta": "Obrir un model"
+      },
+      "compare": {
+        "title": "Comparar dues revisions",
+        "body": "Mira què s'ha afegit, eliminat o canviat entre dues versions.",
+        "cta": "Comparar revisions"
+      },
+      "send": {
+        "title": "Enviar un model corregit al teu equip",
+        "body": "Corregeix noms i dades al navegador i exporta l'IFC i l'informe.",
+        "cta": "Obrir el model a corregir"
+      }
+    },
+    "proofLabel": "En què pots confiar",
+    "proofSchemas": "IFC2x3, IFC4 i IFC4.3",
+    "proofBrowser": "Funciona al teu navegador",
+    "proofLocal": "Els fitxers es queden al teu equip si no els envies",
+    "proofIds": "Comprovacions IDS 1.0",
+    "founder": "Preu de fundador des de gener de 2027: {{pct}} % de descompte el primer any en plans anuals.",
+    "founderLink": "Veure plans i preus",
+    "hint": "El teu compte és darrere el botó Compte de la barra del visor.",
+    "dashboardLink": "Obrir el teu tauler"
   },
   "manageProfile": "Gestiona el perfil",
   "backHome": "Torna a IFC Viewer Online",
@@ -130,8 +165,8 @@
     "intro": "Tria el que més et frena avui. Llegeixo cada resposta jo mateix i et contesto aquí.",
     "feature": {
       "big_files": {
-        "title": "Obrir fitxers molt grans",
-        "hint": "Models de més de 400 MB que avui no caben al navegador"
+        "title": "Càrrega per streaming per a models pesats",
+        "hint": "Puges el model als nostres servidors i es carrega per parts, adaptat al teu dispositiu (accés anticipat)"
       },
       "versions": {
         "title": "Projectes al núvol amb versions",
@@ -336,5 +371,108 @@
     "cancel": "Anul·lar la trucada",
     "footer": "Prefereixes escriure’m?",
     "eventTitle": "Trucada amb en Joel (IFC Viewer Online)"
+  },
+  "dash": {
+    "title": "El teu compte",
+    "signedInAs": "Sessió iniciada com a {{email}}",
+    "openViewer": "Obrir el visor",
+    "admin": "Consola d'administració",
+    "navAria": "Compte",
+    "tabsAria": "Seccions del compte",
+    "loading": "Carregant el teu compte…",
+    "pastDueCta": "Actualitzar el pagament",
+    "tabs": {
+      "overview": "Resum",
+      "settings": "Configuració"
+    },
+    "anon": {
+      "title": "El teu compte d'IFC Viewer Online",
+      "body": "Inicia la sessió per guardar els teus certificats verificables, tenir els perfils de regles a tots els dispositius i rebre resposta al que demanis.",
+      "cta": "Iniciar la sessió",
+      "continue": "Continuar sense compte",
+      "p1": "Historial de certificats per compartir amb el client",
+      "p2": "Perfils de regles a tots els teus dispositius",
+      "p3": "Peticions amb resposta de qui construeix l'eina",
+      "free": "El visor i el validador continuen gratuïts i sense compte."
+    },
+    "start": {
+      "title": "Primers passos",
+      "sub": "Tres passos fins al teu primer certificat verificable.",
+      "s1t": "Obre un IFC o carrega el model de demo",
+      "s1d": "Funciona al navegador: el fitxer no surt mai del teu ordinador.",
+      "s2t": "Valida'l i mira'n el Health Score",
+      "s2d": "44 regles i IDS, amb una guia per arreglar cada error.",
+      "s3t": "Emet un certificat verificable",
+      "s3d": "Des del diàleg d'exportar, amb la sessió iniciada. Apareixerà aquí.",
+      "cta": "Obrir el visor",
+      "private": "Gratuït, sense pujar res, sense targeta."
+    },
+    "cont": {
+      "title": "Continuar",
+      "last": "Últim certificat",
+      "issued": "Emès el {{date}}",
+      "view": "Veure el certificat",
+      "validate": "Validar un altre model",
+      "recent": "Certificats anteriors",
+      "viewAria": "Veure el certificat amb nota {{score}} del {{date}}"
+    },
+    "plan": {
+      "title": "Plans",
+      "sub": "El que tens gratis i el que afegeixen Pro i Project.",
+      "current": "El teu pla",
+      "soon": "Aviat",
+      "freeNote": "Per sempre, no es treu res",
+      "free1": "Visor, mesura, secció i diversos models",
+      "free2": "Health Score, comprovació de regles i IDS",
+      "free3": "Informe de lliurament i BCF",
+      "free4": "Els fitxers no surten del navegador",
+      "perMonth": "{{amount}} / mes",
+      "proNote": "Pagament anual · {{amount}} mes a mes",
+      "pro1": "Certificats verificables amb el teu logo",
+      "pro2": "Historial de certificats al teu compte",
+      "pro3": "Projectes amb cada versió i la seva nota",
+      "pro4": "Enllaç per al client amb contrasenya i caducitat",
+      "pro5": "Fitxers de fins a 1 GB processats en servidors de la UE",
+      "perEditor": "{{amount}} / projecte / mes",
+      "teamNote": "Pagament anual · {{amount}} mes a mes · {{min}} places incloses · les subcontractes lliuren gratis",
+      "team1": "Tot el de Pro per a l'equip del projecte",
+      "team2": "Incidències BCF compartides amb responsable i termini",
+      "team3": "Comprovació automàtica a cada pujada amb les regles de l'empresa",
+      "team4": "Estàndard de la casa compartit entre projectes",
+      "cta": "Passar a Pro",
+      "compare": "Comparar tots els plans",
+      "forTeams": "Plans per a equips",
+      "call": "Parlar 15 minuts",
+      "waitlist": "El pagament obre aviat. Et porto a la llista d'espera, sense compromís."
+    },
+    "fb": {
+      "title": "Què t'ajudaria més?",
+      "body": "Amb un toc em dius què construir després. Llegeixo i responc cada resposta.",
+      "cta": "Explicar-m'ho"
+    },
+    "team": {
+      "title": "El teu equip",
+      "body": "Afegeix o treu editors i descarrega factures al portal de facturació. Revisors i convidats són gratuïts.",
+      "cta": "Gestionar llocs",
+      "upsell": "Treballeu {{min}} persones o més? Project afegeix incidències BCF compartides i una comprovació a cada pujada.",
+      "upsellCta": "Veure Project"
+    },
+    "billing": {
+      "title": "Facturació",
+      "body": "Targeta, factures i canvis de pla, al portal de pagament segur.",
+      "cta": "Gestionar la facturació"
+    },
+    "locked": {
+      "logoTitle": "El teu logo a cada certificat",
+      "logoBody": "El client verifica un certificat amb el logo del teu estudi a la capçalera, en pantalla i en paper. Inclòs a Pro.",
+      "apiTitle": "API de validació allotjada",
+      "apiBody": "Valida des dels teus scripts o CI amb claus d'API: 500 comprovacions al mes a Pro, aviat.",
+      "cta": "Veure Pro"
+    },
+    "settings": {
+      "later": "Disponible quan s'obri l'emmagatzematge al núvol del teu pla.",
+      "logoAlt": "El teu logo actual",
+      "profileTitle": "Perfil i inici de sessió"
+    }
   }
 }

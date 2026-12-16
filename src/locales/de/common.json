@@ -126,7 +126,7 @@
       "closeAriaLabel": "Schließen",
       "trust1": "WebAssembly — läuft im Browser",
       "trust2": "Keine Anmeldung erforderlich",
-      "trust3": "Bis zu 2 GB",
+      "trust3": "Bis zu 1,5 GB",
       "dropHintMulti": "Legen Sie hier eine oder mehrere .ifc-Dateien ab",
       "or": "oder",
       "privacy": "Datenschutz"
@@ -196,13 +196,13 @@
     "large": {
       "rowNote": "Groß — kann einige Minuten dauern",
       "banner": "Große IFC-Datei erkannt. Die Verarbeitung dieses Modells kann einige Minuten dauern. Der Viewer bleibt währenddessen nutzbar.",
-      "memoryWarning": "Sehr große IFC-Dateien können das WebAssembly-Speicherlimit des Browsers überschreiten (in der Praxis rund 2,5 GB IFC). Wenn ein Ladevorgang fehlschlägt, hilft es meist, das Modell nach Gewerk oder Geschoss aufzuteilen."
+      "memoryWarning": "Sie können sie trotzdem kostenlos öffnen, aber ob es klappt, hängt von Speicher und Grafik dieses Geräts ab: die meisten fehlgeschlagenen Ladevorgänge sind Dateien über 300 MB. Wenn es hakt, blenden Sie Kategorien aus, teilen Sie das Modell nach Gewerk oder Geschoss oder prüfen Sie es ohne 3D. Streaming-Laden für schwere Modelle ist unterwegs (Early Access)."
     },
     "errors": {
       "titleMany": "Keine dieser Dateien kann geladen werden",
       "INVALID_EXTENSION": "Keine IFC-Datei (.ifc erwartet).",
       "INVALID_MIME": "Der Dateityp wird nicht als IFC erkannt.",
-      "FILE_TOO_LARGE": "Überschreitet das Limit von 2 GB.",
+      "FILE_TOO_LARGE": "Überschreitet das Limit von 1,5 GB.",
       "FILE_EMPTY": "Die Datei ist leer.",
       "UNSUPPORTED_IFC_VERSION": "IFC-Schema nicht unterstützt. Akzeptiert: IFC2x3, IFC4, IFC4x3.",
       "CORRUPTED_FILE": "Kein gültiger IFC-Header — die Datei ist möglicherweise beschädigt.",
@@ -359,5 +359,60 @@
     "resizePanelHint": "Ziehen oder Pfeiltasten verwenden, um die Größe zu ändern. Doppelklick wechselt die Größe.",
     "maximizePanel": "Bereich maximieren",
     "restorePanel": "Bereichsgröße wiederherstellen"
+  },
+  "federationFile": {
+    "save": "Föderation speichern",
+    "saveHint": "Diesen Satz als .ifcfed.json herunterladen: Platzierung, Sichtbarkeit, Deckkraft und geparkte Dateien. Keine Modelldaten enthalten.",
+    "open": "Föderation öffnen",
+    "openHint": "Eine .ifcfed.json öffnen und danach die zugehörigen IFC-Dateien wählen",
+    "namePrompt": "Name dieser Föderation",
+    "defaultName": "Meine Föderation",
+    "saved": "Föderation in deinen Downloads gespeichert",
+    "invalid": "Diese Datei ist keine gültige Föderation",
+    "pickFiles": "„{{name}}“ umfasst {{count}} Dateien. Wähle sie jetzt; passende Dateien werden wie gespeichert geladen.",
+    "chooseFiles": "IFC-Dateien wählen",
+    "missing_one": "{{count}} Datei fehlt – der Rest wurde geladen",
+    "missing_other": "{{count}} Dateien fehlen – der Rest wurde geladen",
+    "viewsSkipped_one": "{{count}} Ansicht aus der Datei passt nicht mehr in deine gespeicherten Ansichten",
+    "viewsSkipped_other": "{{count}} Ansichten aus der Datei passen nicht mehr in deine gespeicherten Ansichten",
+    "dismiss": "Schließen",
+    "openSaved": "Gespeicherte Föderation öffnen (.ifcfed.json)",
+    "download": "Herunterladen",
+    "library": {
+      "title": "In diesem Browser gespeichert",
+      "hint": "Nur Manifeste, auf diesem Gerät. Öffnen fragt nach den IFC-Dateien.",
+      "open": "Öffnen",
+      "delete": "Löschen",
+      "confirmDelete": "„{{name}}“ aus diesem Browser löschen?",
+      "models_one": "{{count}} Modell",
+      "models_other": "{{count}} Modelle"
+    },
+    "compare": {
+      "open": "Vergleichen…",
+      "short": "Vergleichen",
+      "openHint": "Wählen Sie eine gespeicherte .ifcfed.json als Basis und vergleichen Sie die geladenen Modelle damit. Nichts verlässt dieses Gerät.",
+      "title": "Verglichen mit „{{name}}“",
+      "summary": "{{unchanged}} unverändert · {{changed}} geändert · {{added}} hinzugefügt · {{removed}} entfernt",
+      "flags": "Platzierung abweichend: {{placement}} · Sichtbarkeit abweichend: {{visibility}}",
+      "status": {
+        "unchanged": "Unverändert",
+        "changed": "Geändert",
+        "added": "Hinzugefügt",
+        "removed": "Entfernt"
+      },
+      "placement": "Platzierung abweichend",
+      "visibility": "Sichtbarkeit abweichend",
+      "elements": "Elemente vergleichen…",
+      "elementsHint": "Wählen Sie die alten IFC-Dateien dieser Föderation, um sie im Revisionsvergleich als alte Version zu öffnen; legen Sie dann die aktuellen als neue ab.",
+      "noOldMatch": "Keine der gewählten Dateien gehört zu dieser Föderation.",
+      "sizeUnknown": "Größe unbekannt"
+    }
+  },
+  "notify": {
+    "consent": "Wir nutzen diese E-Mail nur, um über diese Funktion zu schreiben: eine Bestätigung jetzt, dann wenn sie fertig ist. Abmelden mit einem Klick aus jeder E-Mail."
+  },
+  "sharedLink": {
+    "by": "Geteilt von {{company}}",
+    "hide": "Ausblenden"
   }
 }

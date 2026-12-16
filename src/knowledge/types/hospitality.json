@@ -1,0 +1,64 @@
+{
+ "kind": "type",
+ "id": "hospitality",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "R",
+ "nameKey": "type.hospitality.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_MEP_SYSTEM_MISSING",
+   "factor": 0.75,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_CONNECTED_MEP",
+   "factor": 0.75,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "Qto_SpaceBaseQuantities.NetFloorArea",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Pset_SpaceCommon",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Pset_WallCommon.IsExternal",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "Pset_WallCommon.FireRating",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_SPACE_AREA_MISSING": "type.hospitality.why.RULE_SPACE_AREA_MISSING",
+  "RULE_MISSING_CLASSIFICATION": "type.hospitality.why.RULE_MISSING_CLASSIFICATION"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

@@ -1,6 +1,42 @@
 {
-  "latest": "1.18.0",
+  "latest": "1.21.0",
   "versions": {
+    "1.21.0": {
+      "ifc-viewer.es.js": {
+        "path": "1.21.0/ifc-viewer.es.js",
+        "integrity": "sha384-qJIHq4uBDDDVGu6/cGyvumq45291j3+AaumeNk0Ro0XAkjnwakQ55/sX/va6ickw",
+        "bytes": 70818
+      },
+      "ifc-viewer.es.d.ts": {
+        "path": "1.21.0/ifc-viewer.es.d.ts",
+        "integrity": "sha384-rmU8pe0tNNJdvAmCYLr9VX09N8KQy4cda6Iua6m0Ehe5GSpJngQRTlA6TsiJUYs2",
+        "bytes": 96746
+      }
+    },
+    "1.20.0": {
+      "ifc-viewer.es.js": {
+        "path": "1.20.0/ifc-viewer.es.js",
+        "integrity": "sha384-1UjoCR9F0cewK5cgtGsJDByQAdhn+7mBDe6bpeUIQrjT5eCFydmXTlcF6ycLH+VS",
+        "bytes": 70477
+      },
+      "ifc-viewer.es.d.ts": {
+        "path": "1.20.0/ifc-viewer.es.d.ts",
+        "integrity": "sha384-BcB2fiV8Yd6jd7ZTJAMqOjJXIU+T501rSg7eqTojBHZyF/zz9tcZdeYOdR/9FXsv",
+        "bytes": 96746
+      }
+    },
+    "1.19.0": {
+      "ifc-viewer.es.js": {
+        "path": "1.19.0/ifc-viewer.es.js",
+        "integrity": "sha384-8N8G2i539JqZpjux7PeVgV6skj04je2CRXZwV+35n55sAknXuWuQjKdFDy5qSADv",
+        "bytes": 69023
+      },
+      "ifc-viewer.es.d.ts": {
+        "path": "1.19.0/ifc-viewer.es.d.ts",
+        "integrity": "sha384-KpLuZVZCxqZTn5FXs7CLBK16qo1wKA8tRbltmaVBNC8kXqEw7i7AI39rik63fzjA",
+        "bytes": 86281
+      }
+    },
     "1.18.0": {
       "ifc-viewer.es.js": {
         "path": "1.18.0/ifc-viewer.es.js",

@@ -1,0 +1,164 @@
+{
+  "title": "Ski",
+  "close": "Close",
+  "waitingMap": "Waiting for the map and terrain…",
+  "building": "Draping pistes and lifts on the terrain…",
+  "fly": {
+    "title": "Fly along a run or lift",
+    "search": "Search runs and lifts",
+    "stop": "Stop",
+    "none": "No run or lift with that name."
+  },
+  "peaks": {
+    "open": "Identify peaks in a photo",
+    "heic": "HEIC photos are not supported yet. Export the photo as JPEG (Share → Save as JPEG, or set Camera → Formats → Most Compatible) and try again.",
+    "noGps": "This photo has no GPS position. Take it with location enabled, as a JPEG.",
+    "noSky": "No clear sky line found in this photo.",
+    "pick": "Choose a mountain photo (JPEG with GPS)",
+    "working": "Reading the horizon…",
+    "labels": "Peak labels",
+    "fit": "Match",
+    "lowFit": "Low match: nudge the direction until the labels sit on the peaks.",
+    "source": "Terrain: DEM-derived horizon; peaks: OpenStreetMap contributors."
+  },
+  "photo360": {
+    "add": "Add 360 photo",
+    "toggle": "Enter / leave the 360 photo",
+    "failed": "Could not place the 360 photo: {{message}}"
+  },
+  "splat": {
+    "hint": "Have a Gaussian splat (.spz, .ply) of a slope? Drop it on the viewer with its georef.json to place it here.",
+    "tooManySplats": "\"{{file}}\" was not opened: it has {{count}} splats and this device is limited to {{max}}.",
+    "georef": "\"{{file}}\" was not opened: its georef.json is not valid ({{detail}}).",
+    "noViewer": "\"{{file}}\" was not opened: the 3D view is not ready yet. Try again in a moment.",
+    "failed": "\"{{file}}\" could not be opened as a Gaussian splat: {{detail}}"
+  },
+  "status": {
+    "title": "Lift and run status",
+    "show": "Colour lifts and runs by status",
+    "snapshot": "Snapshot {{date}} — not live",
+    "note": "Saved once from the resort's public status page for this demo. Unmatched lifts and runs keep their usual colour.",
+    "state": {
+      "open": "Open",
+      "closed": "Closed",
+      "hold": "On hold",
+      "scheduled": "Scheduled"
+    },
+    "connect": "Live status comes from your resort's own feed. Contact us to connect it.",
+    "paid": "Live lift and run status from your resort's feed is part of Pro."
+  },
+  "weather": {
+    "title": "Sector weather",
+    "load": "Show weather per sector",
+    "loading": "Loading forecast…",
+    "retry": "Forecast unavailable. Try again",
+    "snow": "Snow (top)",
+    "temp": "Temp top / base",
+    "wind": "Wind",
+    "freezing": "Freezing level",
+    "source": "Forecast: {{source}}. Demo only.",
+    "paid": "Weather per sector needs a weather provider on a paid plan."
+  },
+  "ndsi": {
+    "show": "Snow cover from Sentinel-2 ({{date}})"
+  },
+  "upsell": {
+    "email": "Get an email when it is available",
+    "submit": "Notify me",
+    "thanks": "Thanks — we will write to you.",
+    "error": "Could not save the email. Try again."
+  },
+  "legend": {
+    "title": "Legend",
+    "green": "Green (beginner)",
+    "blue": "Blue (easy)",
+    "red": "Red (intermediate)",
+    "black": "Black (advanced)",
+    "freeride": "Freeride (itinerary)",
+    "skitour": "Ski touring",
+    "nordic": "Cross-country",
+    "sled": "Sledging",
+    "snow_park": "Snowpark",
+    "restaurant": "Mountain restaurant",
+    "cafe": "Café / bar",
+    "parking": "Car park",
+    "lake": "Lake"
+  },
+  "wind": {
+    "title": "Wind",
+    "show": "Show the 3D wind field",
+    "loading": "Loading wind…",
+    "error": "Wind data unavailable. Untick and try again.",
+    "paid": "The animated wind field and wind exposure per lift are part of the paid ski plan.",
+    "legend": "Wind speed (km/h)",
+    "scale": {
+      "calm": "Calm",
+      "light": "Light",
+      "moderate": "Moderate",
+      "strong": "Strong",
+      "gusty": "Gusty"
+    },
+    "exposure": "Colour lifts and runs by wind exposure",
+    "rating": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "poor": "Poor"
+    },
+    "chip": "Wind exposure: {{rating}} (gusts {{gust}} km/h)",
+    "note": "Exposure uses approximate gust thresholds at the top station and along the line. It is an estimate, not the resort's operating decision."
+  },
+  "timeline": {
+    "label": "Time",
+    "play": "Play",
+    "pause": "Pause",
+    "live": "Live",
+    "now": "Now",
+    "ahead": "in {{h}} h",
+    "ago": "{{h}} h ago"
+  },
+  "conditions": {
+    "title": "Live conditions",
+    "paid": "Live lift status, snow and radar for your resort are part of Pro.",
+    "loading": "Loading conditions…",
+    "counters": "{{runs}}/{{runsTotal}} runs, {{lifts}}/{{liftsTotal}} lifts open",
+    "updated": "Updated {{time}} · {{source}}",
+    "snapshot": "snapshot, not live",
+    "snowLayer": "Snow on the terrain",
+    "mode": {
+      "off": "Off",
+      "depth": "Snow depth",
+      "avalanche": "Avalanche danger"
+    },
+    "fresh": "Fresh snow (24 h)",
+    "noBpa": "No avalanche bulletin available right now.",
+    "approx": "Approximation: a few reported and modelled values spread by elevation and slope aspect.",
+    "radar": "Precipitation radar (last 2 h)",
+    "play": "Play",
+    "pause": "Pause",
+    "radarFrames": "{{count}} frames",
+    "rose": "Avalanche danger by aspect",
+    "bpa": "Avalanche danger: {{level}}/5 (European scale)",
+    "error": "Some live data could not be loaded.",
+    "card": {
+      "open": "Lifts {{lifts}}/{{liftsTotal}} · Runs {{runs}}/{{runsTotal}}",
+      "snow": "Snow base–top",
+      "quality": "Quality",
+      "temp": "Temp top / base",
+      "wind": "Wind",
+      "fresh": "Fresh 24 h",
+      "bpa": "Avalanche",
+      "updated": "Updated {{time}}"
+    },
+    "quality": {
+      "powder": "Powder",
+      "spring": "Spring",
+      "hard": "Hard",
+      "wet": "Wet"
+    },
+    "forecastNote": "Forecast hour: lift status shows the latest report; snow and wind are forecasts.",
+    "modelEstimate": "Model estimate",
+    "radarForecast": "Radar shows observations only, so it is hidden on forecast hours.",
+    "radarNearest": "No radar frame for that hour; showing the nearest one ({{time}}).",
+    "sectors": "Sectors"
+  }
+}

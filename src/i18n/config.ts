@@ -5,6 +5,11 @@ import resourcesToBackend from 'i18next-resources-to-backend'
 
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './registry'
 import { loadLocaleNamespace } from './lazyLoader'
+import { isPinnedDefaultPath } from './pinnedDefault'
+
+// '/' and '/delivery/' are served in English; they ignore stored and browser
+// languages (see pinnedDefault.ts) and do not overwrite the stored choice.
+const PINNED_DEFAULT = typeof window !== 'undefined' && isPinnedDefaultPath(window.location.pathname)
 
 // ── Re-export everything callers need (single import surface) ─────────────────
 export { SUPPORTED_LOCALES, DEFAULT_LOCALE, LOCALE_REGISTRY } from './registry'
@@ -53,6 +58,13 @@ import enVideo       from '../locales/en/video.json'
 import enDrawings    from '../locales/en/drawings.json'
 import enLoading     from '../locales/en/loading.json'
 import enCompare     from '../locales/en/compare.json'
+import enHoneyCompare from '../locales/en/honey-compare.json'
+import enHoneySend from '../locales/en/honey-send.json'
+import enHoneyJobs from '../locales/en/honey-jobs.json'
+import enSite        from '../locales/en/site.json'
+import enAutofixGeo   from '../locales/en/autofix-geo.json'
+import enAutofixProxy from '../locales/en/autofix-proxy.json'
+import enAutofixQto   from '../locales/en/autofix-qto.json'
 
 const EN_RESOURCES = {
   common:      enCommon,
@@ -84,6 +96,13 @@ const EN_RESOURCES = {
   drawings:    enDrawings,
   loading:     enLoading,
   compare:     enCompare,
+  'honey-compare': enHoneyCompare,
+  'honey-send': enHoneySend,
+  'honey-jobs': enHoneyJobs,
+  site:        enSite,
+  'autofix-geo':   enAutofixGeo,
+  'autofix-proxy': enAutofixProxy,
+  'autofix-qto':   enAutofixQto,
 } as const
 
 // ── Init ──────────────────────────────────────────────────────────────────────
@@ -101,7 +120,7 @@ void i18n
     resourcesToBackend(
       (language: string, namespace: string) => {
         // The paid workspace namespace is never bundled, not even in EN: it loads with its route.
-        if (language === DEFAULT_LOCALE && namespace !== 'workspace' && namespace !== 'sketch') return Promise.resolve({}) // already bundled; guard for Rollup
+        if (language === DEFAULT_LOCALE && namespace !== 'workspace' && namespace !== 'sketch' && namespace !== 'delivery' && namespace !== 'ski' && namespace !== 'context-why' && namespace !== 'project') return Promise.resolve({}) // already bundled; guard for Rollup
         return loadLocaleNamespace(language, namespace)
       },
     ),
@@ -134,11 +153,11 @@ void i18n
       // embed, a blog demo, the SDK). Applied only later, from App, it raced the
       // namespaces the detected language had already started loading, and an
       // `?lang=en` iframe in a Spanish browser could stay Spanish.
-      order:              ['querystring', 'path', 'localStorage', 'navigator'],
+      order:              PINNED_DEFAULT ? ['querystring', 'path'] : ['querystring', 'path', 'localStorage', 'navigator'],
       lookupQuerystring:  'lang',
       lookupFromPathIndex: 0,
       lookupLocalStorage: 'ifc-locale',
-      caches:             ['localStorage'],
+      caches:             PINNED_DEFAULT ? [] : ['localStorage'],
     },
     fallbackLng:   DEFAULT_LOCALE,
     supportedLngs: SUPPORTED_LOCALES,

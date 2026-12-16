@@ -97,7 +97,31 @@ export const SEO: Record<string, (b: EbookMeta) => BookSeo> = {
       },
     ],
   }),
+  // Paid book (D-400): never "free", never a bonus. Offer carries the price.
+  'ifc-export-fixes': (b) => ({
+    title: `IFC Export Problems, Solved — ${b.pages}-Page PDF Handbook`,
+    description:
+      `${b.pages}-page handbook: ten recurring IFC export problems, how to confirm each in the file and the fix in Revit, Archicad, Tekla Structures and Civil 3D.`,
+    keywords:
+      'IFC export problems, IFC export settings Revit, Archicad IFC translator, Tekla IFC export, Civil 3D IFC 4.3, IfcBuildingElementProxy fix, IFC georeferencing, IFC property sets missing, IFC troubleshooting handbook',
+    about: ['Industry Foundation Classes', 'Building Information Modelling', 'IFC export', 'Revit', 'Archicad', 'Tekla Structures', 'Civil 3D'],
+    faq: [
+      {
+        q: `What is inside ${b.title}?`,
+        a: `Ten problem chapters across ${b.pages} pages, each with the symptom, how to confirm it in the IFC file, the root cause, the fix in Revit, Archicad, Tekla Structures and Civil 3D, and a prevention checklist. Plus seven export myths, a pre-delivery checklist and a bibliography.`,
+      },
+      {
+        q: 'How much does it cost and how is it delivered?',
+        a: `${b.priceEur ?? 19} € for the PDF, in English, without DRM. After purchase you receive an email with a personal code; entering it on the book page downloads the PDF. The code works for 90 days.`,
+      },
+      {
+        q: 'Is it tied to IFC Viewer Online?',
+        a: 'No. Every confirmation step can be done in any IFC viewer and every fix is made in the authoring tool.',
+      },
+    ],
+  }),
 }
+
 
 function esc(s: string): string {
   return s
@@ -120,7 +144,7 @@ export interface EbookPageResult {
 function renderShell(template: string, book: EbookMeta, seo: BookSeo): string {
   const canonical = `${SITE}/ebook/${book.route ? `${book.route}/` : ''}`
   const ogImage   = `${SITE}/${book.ogFile}`
-  const ogAlt     = `${book.title} — free ${book.pages}-page PDF`
+  const ogAlt     = book.paid ? `${book.title} — ${book.pages}-page PDF` : `${book.title} — free ${book.pages}-page PDF`
 
   let html = template
 
@@ -142,6 +166,20 @@ function renderShell(template: string, book: EbookMeta, seo: BookSeo): string {
   // The handbooks are English-only — drop the root hreflang set, self-reference.
   html = html.replace(/<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/>\s*/g, '')
 
+  // Paid book (D-400): the root shell carries the viewer's own JSON-LD
+  // (SoftwareApplication, price 0) and a prerendered home whose FAQ says
+  // "completely free". Neither may describe a 19 € product, so drop both and
+  // leave only this book's structured data and a minimal static body.
+  if (book.paid) {
+    html = html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, '')
+    // The home's static content sits in <noscript> blocks (and, in some
+    // builds, inside #root): replace it with this book's own summary.
+    html = html.replace(/<noscript>[\s\S]*?<\/noscript>\s*/g, '')
+    html = html.replace(/<div id="root">[\s\S]*<\/div>(\s*<\/body>)/, '<div id="root"></div>$1')
+    html = html.replace('</body>',
+      `<noscript><main><h1>${esc(book.title)}</h1><p>${esc(seo.description)}</p></main></noscript>\n</body>`)
+  }
+
   const bookLd = {
     '@context': 'https://schema.org',
     '@type': 'Book',
@@ -158,7 +196,7 @@ function renderShell(template: string, book: EbookMeta, seo: BookSeo): string {
     about: seo.about,
     offers: {
       '@type': 'Offer',
-      price: '0',
+      price: book.paid ? String(book.priceEur ?? 0) : '0',
       priceCurrency: 'EUR',
       availability: 'https://schema.org/InStock',
       url: canonical,
@@ -199,8 +237,10 @@ export function generateEbookPage(distDir: string): EbookPageResult {
 
   for (const book of EBOOKS) {
     // A landing is only worth shipping if its download exists.
-    if (!existsSync(path.join(distDir, ...book.pdfFile.split('/')))) {
-      console.warn(`[ebook-page] dist/${book.pdfFile} missing — run \`npm run ebook\`. "${book.id}" skipped.`)
+    // Paid books never ship their PDF (D-400): their landing needs the cover instead.
+    const required = book.paid ? book.coverFile : book.pdfFile
+    if (!existsSync(path.join(distDir, ...required.split('/')))) {
+      console.warn(`[ebook-page] dist/${required} missing — run \`npm run ebook\`. "${book.id}" skipped.`)
       continue
     }
 

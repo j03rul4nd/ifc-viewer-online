@@ -1,0 +1,12 @@
+{
+  "title": "L'enviaràs?",
+  "body": "Envia'l certificat: IFC corregit + informe amb el teu logo + enllaç verificable.",
+  "reserve": "Avisa'm / reservar",
+  "dismiss": "Ara no",
+  "emailPlaceholder": "El teu email",
+  "consent": "Accepto rebre un email sobre l'enviament certificat. Puc donar-me de baixa quan vulgui.",
+  "submit": "Reservar",
+  "sending": "Enviant…",
+  "done": "Reservat. T'escriurem quan estigui llest. La teva exportació o enllaç no canvia.",
+  "error": "No s'ha pogut enviar. Revisa l'email i torna-ho a provar."
+}

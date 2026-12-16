@@ -39,7 +39,10 @@
     "faq": "よくある質問",
     "github": "GitHub",
     "sdk": "SDK",
-    "pricing": "料金"
+    "pricing": "料金",
+    "menu": "メニュー",
+    "lightMode": "ライトモード",
+    "darkMode": "ダークモード"
   },
   "compatible": {
     "label": "主要な BIM 作成ツールすべてに対応"
@@ -378,9 +381,6 @@
     "builtWith": "@thatopen/components · three.js · web-ifc で構築"
   },
   "sdk": {
-    "label": "SDK · 連携",
-    "title": "ビューアを CDE や社内ツールに組み込む",
-    "body": "同じブラウザビューアを CDE、デジタルツイン、社内のプロジェクトツールに組み込みます。モデル処理はクライアント側のまま、自社アプリから IFC データを直接読み込みます。",
     "b1": "アップロード用バックエンド不要",
     "b2": "ブラウザ上で直接動作",
     "b3": "IFC・BCF・IDS に対応",

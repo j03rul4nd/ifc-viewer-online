@@ -1,4 +1,7 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/en'
+import { cde } from './cde/en'
+import { workflows } from './workflows/en'
 
 // English copy for the six landing families. Every number about our own tool is
 // checked against the code by core-landings.test.ts (rule counts) or stated in
@@ -18,6 +21,10 @@ export const copy: LangCopy = {
     pricing: 'Pricing',
     embedCta: 'Run the validation on a sample IFC',
     embedSub: 'Loads the validator in this page. Nothing is uploaded.',
+    rulesLabel: 'The rules',
+    rulesTitle: 'Every rule the IFC validator checks',
+    rulesSub: '{n} rules, grouped as the validator groups them. Each one links to what it means and how to fix it in Revit, Archicad, Tekla, Allplan or Civil 3D.',
+    deliveryNote: 'Checking models from subcontractors? Set the requirements once and send them a link: <a>try the delivery control demo</a>.',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -93,7 +100,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'Nothing. The viewer, the 44 rules, IDS, the fixes and every export on this page are free, without an account, also for commercial work. The source code is public under the MIT licence on [GitHub](github).',
-            'Paid plans (Pro at €19 a month, Team at €35 per editor a month) are for things that need a server, such as storing models and saved rule sets. They are not on sale yet; the [pricing page](pricing) says what each one will include.',
+            'Paid plans are for things that need a server, such as storing models and saved rule sets. They are not on sale yet; the [pricing page](pricing) says what each one will include.',
           ],
         },
       ],
@@ -355,7 +362,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
             'The viewer, the rules, IDS, the fixes and the exports are free, without an account, also for commercial projects. The source is public under the MIT licence on [GitHub](github).',
-            'Paid plans (Pro at €19 a month, Team at €35 per editor a month) will add things that need a server; they are not on sale yet. See the [pricing page](pricing).',
+            'Paid plans will add things that need a server; they are not on sale yet. See the [pricing page](pricing).',
           ],
         },
       ],
@@ -539,5 +546,8 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['Open an IFC on your Mac', 'In the browser, free, with nothing to install.'],
     },
+    tender,
+    cde,
+    workflows,
   },
 }

@@ -18,6 +18,11 @@
 // (ping-pong): blending into float32 needs EXT_float_blend, which is not
 // everywhere, and half floats lose the hours of a year.
 //
+// FAR HORIZON. The 3D terrain ends a few hundred metres out; the mountains
+// beyond it come from a DEM horizon mask (horizon.ts). A sun instant below the
+// mask at its azimuth counts as shaded for every sensor — it is skipped, so it
+// adds neither hours nor beam and costs no shadow render.
+//
 // Cost: one shadow render per instant. A day at 15 min is ~50; a year sampled
 // every 14 days is ~650. The main pass is aimed at nothing so only the shadow
 // pass draws the scene.
@@ -26,6 +31,8 @@ import * as THREE from 'three'
 import type { SensorSet } from './sensors'
 import type { SunSample } from './sun-paths'
 import type { ExposureResult } from './results'
+import { belowHorizon, type HorizonMask } from './horizon'
+import type { Provenance } from '../geo/elevation/types'
 
 export interface ExposureContext {
   renderer: THREE.WebGLRenderer
@@ -53,6 +60,8 @@ export interface ExposureOptions {
   mapSize?: number
   /** How far towards the sun occluders are looked for, metres. Default 600. */
   reachM?: number
+  /** Far horizon from a DEM: sun instants below it are shaded (no extra pass). */
+  horizon?: HorizonMask | null
   onProgress?: (fraction: number) => void
   signal?: AbortSignal
 }
@@ -118,6 +127,20 @@ export interface SunPassResult extends ExposureResult {
    * had `passive` weights and no sky weight shared the channel.
    */
   signedBeamWh?: Float32Array
+  /** Set when a horizon mask was applied: how many instants it hid, and where it came from. */
+  horizon?: { hiddenInstants: number; hiddenHours: number; provenance: Provenance }
+}
+
+/** The instants a far horizon leaves in sight, and what it hid. */
+export function splitByHorizon(samples: SunSample[], horizon: HorizonMask | null | undefined): { visible: SunSample[]; hiddenInstants: number; hiddenHours: number } {
+  if (!horizon) return { visible: samples, hiddenInstants: 0, hiddenHours: 0 }
+  const visible: SunSample[] = []
+  let hiddenInstants = 0, hiddenHours = 0
+  for (const s of samples) {
+    if (belowHorizon(horizon, s.azimuthDeg, s.altitudeDeg)) { hiddenInstants++; hiddenHours += s.hours }
+    else visible.push(s)
+  }
+  return { visible, hiddenInstants, hiddenHours }
 }
 
 /** Hand the browser a turn without rAF (it freezes in a hidden tab). */
@@ -131,6 +154,8 @@ export async function runExposure(
   o: ExposureOptions = {},
 ): Promise<SunPassResult> {
   const { renderer, scene } = ctx
+  const cut = splitByHorizon(samples, o.horizon)
+  samples = cut.visible
   const gl = renderer.getContext()
   if (!renderer.capabilities.isWebGL2 && !(gl as WebGL2RenderingContext).texStorage2D) {
     throw new Error('The solar analysis needs WebGL 2')
@@ -316,6 +341,7 @@ export async function runExposure(
       result.probableSunHours[i] = out[i * 4 + 3]
     }
     if (signedBeamWh) result.signedBeamWh = signedBeamWh
+    if (o.horizon) result.horizon = { hiddenInstants: cut.hiddenInstants, hiddenHours: cut.hiddenHours, provenance: o.horizon.provenance }
     return result
   } finally {
     ctx.pauseViewer?.(false)

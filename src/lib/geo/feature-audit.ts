@@ -18,6 +18,10 @@
 // PURE: elements and features in, numbers out. No scene, no three.js, no fetch.
 
 import type { FeatureKind, FeatureLoss, OsmFeature } from './osm-features'
+import { PROVENANCE_CLASSES, type ProvenanceClass, type ProvenanceSource } from './provenance'
+
+/** Key for features that carry no `prov` at all — should be zero (D-353). */
+export const NO_PROVENANCE = '(none)'
 
 /** The minimum an element needs for this module to count it. */
 export interface AuditElement {
@@ -107,6 +111,16 @@ export interface FeatureCensus {
   byStructure: Record<string, number>
   byFunctional: Record<string, number>
   lossByReason: Record<string, number>
+  /**
+   * Features per source id (`prov.s` resolved through the source table).
+   * Without a table the key is `#<index>`; an index the table lacks is
+   * `#<index>?`; a feature with no `prov` lands in `NO_PROVENANCE`.
+   */
+  bySource: Record<string, number>
+  /** Features per provenance class; every class present, zero when absent. */
+  byClass: Record<ProvenanceClass, number>
+  /** Features with no `prov` (not counted in `byClass`). */
+  withoutProvenance: number
   probes: ProbeResult[]
 }
 
@@ -133,6 +147,7 @@ export function censusFeatures(
   features: ReadonlyArray<OsmFeature>,
   losses: ReadonlyArray<FeatureLoss> = [],
   probes: readonly SceneProbe[] = SCENE_PROBES,
+  sources?: readonly ProvenanceSource[],
 ): FeatureCensus {
   const produced = new Set(features.map((f) => sourceIdOf(f.id)))
   const lossById = new Map<string, FeatureLoss>()
@@ -147,6 +162,21 @@ export function censusFeatures(
     byStructure[s] = (byStructure[s] ?? 0) + 1
     const fn = f.functional ?? '(none)'
     byFunctional[fn] = (byFunctional[fn] ?? 0) + 1
+  }
+
+  const bySource: Record<string, number> = {}
+  const byClass = Object.fromEntries(PROVENANCE_CLASSES.map((c) => [c, 0])) as Record<ProvenanceClass, number>
+  let withoutProvenance = 0
+  for (const f of features) {
+    const p = f.prov
+    if (!p) {
+      withoutProvenance++
+      bySource[NO_PROVENANCE] = (bySource[NO_PROVENANCE] ?? 0) + 1
+      continue
+    }
+    const key = sources ? (sources[p.s]?.id ?? `#${p.s}?`) : `#${p.s}`
+    bySource[key] = (bySource[key] ?? 0) + 1
+    byClass[p.cls] = (byClass[p.cls] ?? 0) + 1
   }
 
   const lossByReason: Record<string, number> = {}
@@ -174,6 +204,7 @@ export function censusFeatures(
     inputElements: elements.length,
     parsedFeatures: features.length,
     byKind, byStructure, byFunctional, lossByReason,
+    bySource, byClass, withoutProvenance,
     probes: results,
   }
 }

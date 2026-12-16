@@ -1,0 +1,57 @@
+{
+  "sendReport": "Send report to my team",
+  "sendFix": "Send fixed IFC to my team",
+  "sending": "Sending…",
+  "result": {
+    "sent": "Sent. Your team gets a link by email.",
+    "signIn": "Sign in to send it to your team.",
+    "paused": "Sending is paused for now. Join the waitlist and we will email you.",
+    "capacity": "We are at capacity right now. Join the waitlist.",
+    "upgrade": "Your free send is used. Join the waitlist for more.",
+    "rate": "Too many sends in a row. Try again in a minute.",
+    "upload": "Upload failed. Try again.",
+    "network": "Could not reach the server. Try again.",
+    "failed": "Could not send this file."
+  },
+  "panel": {
+    "copy": "Copy link",
+    "copied": "Copied",
+    "open": "Open",
+    "mine": "My deliverables",
+    "signIn": "Sign in",
+    "retry": "Try again",
+    "close": "Close",
+    "expires": "Link valid until {{date}}"
+  },
+  "quota": {
+    "left": "{{left}} of {{limit}} sends left",
+    "none": "No sends left",
+    "paused": "Sending is paused"
+  },
+  "list": {
+    "title": "My deliverables",
+    "body": "Reports and fixed files you sent to your team. Links expire on their own.",
+    "empty": "Nothing sent yet. Send a revision report or a fixed IFC from the viewer.",
+    "loading": "Loading…",
+    "error": "Could not load your deliverables.",
+    "signIn": "Sign in to see what you sent.",
+    "sent": "Sent {{date}}",
+    "expires": "Expires {{date}}",
+    "opens": "Opened {{count}} times",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke this link? Nobody will be able to open it again.",
+    "revoked": "Link revoked"
+  },
+  "kind": {
+    "compare": "Revision report",
+    "fix": "Fixed IFC",
+    "frag": "Large model",
+    "other": "Deliverable"
+  },
+  "status": {
+    "revoked": "Revoked",
+    "failed": "Failed",
+    "pending": "Processing",
+    "expired": "Expired"
+  }
+}

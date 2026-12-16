@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next'
 import { useValidationStore } from '../stores/validationStore'
 import {
   RULE_METADATA,
+  OPTIONAL_RULE_METADATA,
+  getRuleMetadata,
   DEFAULT_RULES,
   getRuleLabel,
   getRuleDescription,
@@ -33,8 +35,8 @@ interface SyncedValidatorProfile {
 
 function severityColor(sev: 'error' | 'warning' | 'info'): string {
   if (sev === 'error')   return 'var(--danger)'
-  if (sev === 'warning') return '#E9A23B'
-  return '#5E9ED6'
+  if (sev === 'warning') return 'var(--warning)'
+  return 'var(--info)'
 }
 
 const ICON_OPTIONS = ['⚙️', '🏗️', '🏢', '📐', '🔧', '🔍', '📋', '✅', '🌍', '🏛️']
@@ -66,7 +68,7 @@ function SeverityPicker({ value, defaultSeverity, onChange }: {
             title={s === defaultSeverity ? `${s} (default)` : s}
             className="w-5 h-5 rounded text-[9px] font-mono font-bold leading-none transition-colors border"
             style={active
-              ? { color: c, borderColor: `${c}66`, background: `${c}1a` }
+              ? { color: c, borderColor: `color-mix(in srgb, ${c} 40%, transparent)`, background: `color-mix(in srgb, ${c} 10%, transparent)` }
               : { color: 'var(--text-faint)', borderColor: 'transparent', background: 'transparent' }}
           >
             {s[0].toUpperCase()}
@@ -94,7 +96,7 @@ function RuleRow({
 }) {
   const { i18n } = useTranslation()
   const locale = i18n.language?.split('-')[0] ?? 'en'
-  const meta = RULE_METADATA[ruleId]
+  const meta = getRuleMetadata(ruleId)
   if (!meta) return null
 
   return (
@@ -107,7 +109,7 @@ function RuleRow({
         style={{ background: checked ? 'var(--accent)' : 'var(--border)' }}
       >
         <Switch.Thumb
-          className="block w-3 h-3 bg-white rounded-full shadow-sm"
+          className="block w-3 h-3 bg-[var(--accent-contrast)] rounded-full shadow-sm"
           style={{
             transform: checked ? 'translateX(17px)' : 'translateX(2px)',
             transition: 'transform 150ms ease',
@@ -208,7 +210,7 @@ function CategorySection({
 
       <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
         {ruleIds.map((ruleId) => {
-          const meta = RULE_METADATA[ruleId]
+          const meta = getRuleMetadata(ruleId)
           const sev = (localRules.severityOverrides?.[ruleId] ?? meta?.defaultSeverity ?? 'warning') as 'error' | 'warning' | 'info'
           return (
             <RuleRow
@@ -278,7 +280,7 @@ export default function CustomProfileModal({ open, onClose, editProfile }: Custo
 
   const setSeverity = (ruleId: string, sev: 'error' | 'warning' | 'info'): void => {
     setLocalRules((prev) => {
-      const meta = RULE_METADATA[ruleId]
+      const meta = getRuleMetadata(ruleId)
       const next = { ...(prev.severityOverrides ?? {}) }
       // Storing the rule's own default is a no-op → drop it to keep profiles clean.
       if (meta && sev === meta.defaultSeverity) delete next[ruleId]
@@ -325,7 +327,7 @@ export default function CustomProfileModal({ open, onClose, editProfile }: Custo
 
   const grouped = useMemo(() => {
     const map = new Map<ValidationCategoryType, string[]>()
-    for (const [ruleId, meta] of Object.entries(RULE_METADATA)) {
+    for (const [ruleId, meta] of Object.entries({ ...RULE_METADATA, ...OPTIONAL_RULE_METADATA })) {
       const cat = meta.category
       const arr = map.get(cat) ?? []
       arr.push(ruleId)
@@ -373,15 +375,14 @@ export default function CustomProfileModal({ open, onClose, editProfile }: Custo
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay
-          className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] bg-[var(--overlay)] [[data-theme=dark]_&]:backdrop-blur-sm"
           style={{ animation: 'fadeIn 150ms ease' }}
         />
         <Dialog.Content
-          className="m-sheet fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[101] w-[540px] max-w-[calc(100vw-1.5rem)] max-h-[90dvh] flex flex-col rounded-2xl outline-none"
+          className="m-sheet fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[101] w-[540px] max-w-[calc(100vw-1.5rem)] max-h-[90dvh] flex flex-col rounded-2xl outline-none [[data-theme=dark]_&]:shadow-[var(--shadow)]"
           style={{
             background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            boxShadow: '0 24px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04)',
+            border: '1px solid var(--border)',
           }}
         >
           <SheetGrip onClose={() => handleOpenChange(false)} />
@@ -607,7 +608,7 @@ export default function CustomProfileModal({ open, onClose, editProfile }: Custo
               <button
                 onClick={handleSave}
                 disabled={!name.trim() || atLimit}
-                className="px-5 h-8 rounded-lg text-[11px] font-semibold text-white transition-all disabled:opacity-40"
+                className="px-5 h-8 rounded-lg text-[11px] font-semibold text-[var(--accent-contrast)] transition-all disabled:opacity-40"
                 style={{ background: 'var(--accent)' }}
                 onMouseEnter={(e) => { if (!e.currentTarget.disabled) (e.currentTarget as HTMLButtonElement).style.filter = 'brightness(1.12)' }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.filter = 'none' }}

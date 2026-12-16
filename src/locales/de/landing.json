@@ -39,7 +39,10 @@
     "faq": "FAQ",
     "github": "GitHub",
     "sdk": "SDK",
-    "pricing": "Preise"
+    "pricing": "Preise",
+    "menu": "Menü",
+    "lightMode": "Heller Modus",
+    "darkMode": "Dunkler Modus"
   },
   "compatible": {
     "label": "Kompatibel mit allen gängigen BIM-Autorenwerkzeugen"
@@ -386,9 +389,6 @@
     "solibri": "Solibri-Alternative"
   },
   "sdk": {
-    "label": "SDK · INTEGRATIONEN",
-    "title": "Binde den Viewer in dein CDE oder interne Tools ein",
-    "body": "Füge denselben Browser-Viewer in dein CDE, deinen digitalen Zwilling oder interne Projekt-Tools ein. Lade IFC-Daten direkt aus deiner eigenen Anwendung, während die Modellverarbeitung im Client bleibt.",
     "b1": "Kein Upload-Backend nötig",
     "b2": "Läuft direkt im Browser",
     "b3": "Bereit für IFC, BCF & IDS",

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Mountain ridge outline: video in production">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1420"/>
+      <stop offset="1" stop-color="#1b2636"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <path d="M0 520 L140 430 L230 470 L360 330 L450 400 L560 270 L660 360 L760 300 L880 410 L990 340 L1110 430 L1280 380 L1280 720 L0 720 Z" fill="#253347"/>
+  <path d="M0 600 L180 520 L320 570 L470 480 L620 560 L780 500 L940 580 L1100 520 L1280 570 L1280 720 L0 720 Z" fill="#2f4058"/>
+  <path d="M520 300 L560 270 L600 300 M720 330 L760 300 L800 325" fill="none" stroke="#e8eef6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  <circle cx="640" cy="360" r="62" fill="none" stroke="#e8eef6" stroke-width="4" opacity="0.55"/>
+  <path d="M622 330 L668 360 L622 390 Z" fill="none" stroke="#e8eef6" stroke-width="4" stroke-linejoin="round" opacity="0.55"/>
+</svg>

@@ -1,0 +1,9 @@
+{
+  "launch": "2027-01-01",
+  "items": [
+    { "id": "founders", "label": "Founder offer (-30 % first year only) defined", "done": false },
+    { "id": "emails", "label": "Launch emails written for waitlist", "done": false },
+    { "id": "clerk_prod", "label": "Clerk in production", "done": true },
+    { "id": "paid_account_flow", "label": "Paid account flow tested end to end", "done": false }
+  ]
+}

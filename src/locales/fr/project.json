@@ -1,0 +1,228 @@
+{
+  "checks": {
+    "title": "Contrôles entre maquettes",
+    "optional": "Contrôles de projet optionnels. Ils ne modifient pas le score de santé.",
+    "severity": {
+      "E": "Erreur",
+      "W": "Avertissement",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} niveau(x) diffèrent de la maquette de référence, jusqu'à {{maxM}} m (p. ex. {{storey}}).",
+    "consistentOffset": "Tous les niveaux sont à {{maxM}} m de la référence. Probablement un décalage structurel (dessus de dalle contre sol fini)."
+  },
+  "x02": {
+    "georefMismatch": "Le géoréférencement diffère de la maquette de référence {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "L'origine de la grille partagée est à {{deltaM}} m de la référence.",
+    "farApart": "Cette maquette ne recouvre pas la référence et en est éloignée. Vérifiez les unités ou les coordonnées partagées."
+  },
+  "x04": {
+    "duplicates": "{{count}} élément(s) avec le même GlobalId existent aussi dans {{other}}. Chargez les deux maquettes pour les lister."
+  },
+  "x05": {
+    "structureInArchitecture": "Des éléments structurels ({{classes}}, {{count}}) sont modélisés dans la maquette d'architecture alors qu'une maquette structure existe.",
+    "architectureAsStructure": "La maquette d'architecture contient des éléments structurels ({{classes}}). Elle sert de référence structurelle.",
+    "flowInStructure": "Des éléments de distribution ({{classes}}, {{count}}) sont modélisés dans la maquette structure."
+  },
+  "x06": {
+    "missingDiscipline": "Aucune maquette {{discipline}} trouvée. Un projet {{projectType}} en a généralement une."
+  },
+  "x07": {
+    "notSameProject": "Ces {{count}} maquettes n'appartiennent peut-être pas au même projet. Les autres contrôles entre maquettes sont suspendus."
+  },
+  "ui": {
+    "title": "Projet",
+    "noEvidence": "aucune preuve",
+    "function": "Fonction",
+    "mission": "Mission",
+    "why": "Pourquoi ?",
+    "evidence": "Éléments",
+    "models": "Maquettes : {{count}}",
+    "findings": "Constats : {{count}}",
+    "noFindings": "Aucun constat entre maquettes.",
+    "showModel": "Afficher les anomalies de cette maquette",
+    "isolate": "Isoler en 3D",
+    "isolating": "Recherche des éléments…",
+    "elementsFound": "Éléments : {{count}}",
+    "noElements": "Aucun élément trouvé",
+    "isolateBlocked": "Maquette trop volumineuse pour cet appareil",
+    "isolateError": "Impossible de lister les éléments",
+    "loading": "Lecture de la fédération…",
+    "error": "Contexte de projet indisponible pour ces maquettes.",
+    "source": "Source",
+    "projectLevel": "Niveau projet",
+    "reference": "Maquette de référence",
+    "confidenceLabel": "Confiance",
+    "roleLabel": "Rôle",
+    "relationsTitle": "Relations",
+    "expand": "Déplier",
+    "collapse": "Replier",
+    "confidence": {
+      "low": "faible",
+      "medium": "moyenne",
+      "high": "élevée"
+    },
+    "role": {
+      "authoring": "auteur",
+      "reference": "référence",
+      "coordination": "coordination",
+      "survey": "relevé",
+      "as-built": "DOE / as-built"
+    },
+    "discipline": {
+      "architecture": "Architecture",
+      "structure": "Structure",
+      "mep-hvac": "CVC",
+      "mep-plumbing": "Plomberie",
+      "mep-electrical": "Électricité",
+      "mep": "Fluides",
+      "fire": "Sécurité incendie",
+      "site-landscape": "VRD et paysage",
+      "civil-infra": "Génie civil / infrastructure",
+      "interior": "Aménagement intérieur",
+      "coordination": "Coordination",
+      "mixed": "Mixte"
+    },
+    "missionId": {
+      "new-build": "Construction neuve",
+      "renovation": "Réhabilitation",
+      "extension": "Extension",
+      "infrastructure-upgrade": "Modernisation d'infrastructure",
+      "as-built-handover": "Remise DOE / as-built",
+      "fit-out": "Aménagement intérieur"
+    },
+    "relations": {
+      "sameProject": "Même projet",
+      "storeys": "Niveaux",
+      "georef": "Géoréférencement",
+      "origin": "Origine",
+      "ok": "aligné",
+      "warn": "à vérifier",
+      "error": "divergent"
+    }
+  },
+  "fix": {
+    "open": "Vérifier et corriger",
+    "hint": "Aligner ce modèle sur la référence {{reference}}",
+    "title": {
+      "X-01": "Corriger les valeurs Elevation des niveaux",
+      "X-02": "Copier le géoréférencement de référence"
+    },
+    "description": "Modifie uniquement {{model}}. Référence : {{reference}}.",
+    "loading": "Lecture des deux modèles…",
+    "noModel": "Le modèle ou le modèle de référence n'est plus chargé.",
+    "error": "Impossible de préparer la correction : {{message}}",
+    "blocked": {
+      "size": "Ce modèle est trop volumineux pour être corrigé dans le navigateur.",
+      "device": "Ce modèle est trop volumineux pour cet appareil. Ouvrez-le sur un ordinateur."
+    },
+    "refused": {
+      "noReferenceGeoref": "Le modèle de référence n'a pas de conversion cartographique à copier.",
+      "scaledConversion": "Une conversion cartographique mise à l'échelle (IFC4.3) est en jeu. Réexportez depuis le logiciel auteur.",
+      "noModelContext": "Ce modèle n'a pas de contexte 3D pour la conversion cartographique.",
+      "noSite": "Ce modèle n'a pas d'IfcSite pour le géoréférencement.",
+      "alreadyAligned": "Rien à changer : ce modèle correspond déjà à la référence.",
+      "noStoreys": "L'un des modèles n'a pas d'altitudes de niveau.",
+      "unmatchedStoreys": "Tous les niveaux n'ont pas d'homonyme dans la référence. Seul un décalage uniforme sur tous les niveaux est corrigé automatiquement.",
+      "notUniform": "Les niveaux ne sont pas tous décalés de la même valeur. Corrigez-les dans le logiciel auteur.",
+      "physicalOffset": "Ce modèle est physiquement décalé de {{offset}} m par rapport à {{reference}} : ses niveaux sont réellement à d'autres hauteurs en 3D, modifier les valeurs masquerait le problème. Réexportez-le depuis le logiciel auteur avec le même niveau de référence ou point topographique que le modèle de référence.",
+      "noPlacement": "La position des niveaux n'a pas pu être lue : impossible de distinguer un attribut erroné d'un décalage réel."
+    },
+    "why": {
+      "alignGeoref": "La conversion cartographique et le SCR du modèle de référence sont écrits dans ce modèle.",
+      "alignStoreys": "Pour {{count}} niveau(x), la valeur Elevation ne correspond pas à la position 3D du niveau, qui correspond déjà à la référence. Seules les valeurs Elevation sont corrigées."
+    },
+    "col": {
+      "field": "Champ",
+      "before": "Actuel ({{model}})",
+      "after": "Après ({{reference}})"
+    },
+    "field": {
+      "crs": "SCR",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Hauteur orthogonale",
+      "rotation": "Rotation",
+      "scale": "Échelle",
+      "storey": "Niveau"
+    },
+    "movesWarning": "Cela change l'emplacement du modèle dans les SIG et autres outils. Le fichier est revérifié et annulé si le score baisse.",
+    "storeyNote": "Seules les valeurs Elevation des niveaux changent ; la géométrie ne bouge pas. Le fichier est revérifié et annulé si le score baisse.",
+    "apply": "Appliquer à ce modèle",
+    "applying": "Application et revérification…",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "done": {
+      "X-01": "X-01 · Altitudes des niveaux alignées sur {{reference}}",
+      "X-02": "X-02 · Géoréférencement aligné sur {{reference}}"
+    }
+  },
+  "ev": {
+    "fileRole": "code de rôle « {{role}} » dans le nom du fichier",
+    "systems": "systèmes {{list}}",
+    "entityMix": "{{pct}} % des éléments (seuil {{min}} %)",
+    "psets": "jeux de propriétés {{list}}",
+    "headerStructure": "outil de conception structure",
+    "headerMep": "outil de conception CVC/fluides",
+    "headerCivil": "outil de conception génie civil",
+    "structuralSignals": "porteurs {{lb}}/{{total}}, armatures {{rebar}}",
+    "modelDetect": "détecteur au niveau du modèle",
+    "single": "modèle unique",
+    "share": "tous les modèles partagent {{signal}} « {{value}} »",
+    "differs": "{{signal}} différent : {{values}}",
+    "shared": {
+      "georef": "tous les modèles partagent la même conversion cartographique",
+      "storeys": "les noms et altitudes des niveaux concordent",
+      "bbox": "les boîtes de placement se chevauchent"
+    },
+    "signal": {
+      "projectGuid": "le GUID du projet",
+      "isoProject": "le code projet ISO 19650",
+      "projectName": "le nom du projet",
+      "epsg": "le code EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} éléments existants ou à démolir",
+      "renovation": "phase de rénovation : {{files}}",
+      "asBuilt": "tel que construit : {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} espaces nommés sur {{total}} correspondent",
+      "classCount": "{{count}} × {{name}}",
+      "group": "groupe {{name}} : {{pct}} % des éléments",
+      "storeys": "{{count}} niveaux",
+      "proxies": "{{pct}} % d'éléments proxy",
+      "status": "statuts {{values}}",
+      "alignment": "possède un alignement",
+      "cant": "alignement avec dévers",
+      "linear": "placement linéaire",
+      "user": "défini par l'utilisateur",
+      "class": "classe {{name}}",
+      "pset": "jeu de propriétés {{name}}",
+      "profile": "profil {{name}}",
+      "material": "matériau {{name}}",
+      "name": "nom « {{name}} »",
+      "root": "racine spatiale {{name}}",
+      "raw": "{{text}}",
+      "not": "contre : {{text}}"
+    },
+    "check": {
+      "storey": "{{name}} : Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotation = {{value}}°",
+      "scale": "échelle {{value}} ≠ {{reference}}",
+      "noGeoref": "aucun géoréférencement ; la référence est en {{level}}",
+      "gridOrigin": "origine de la grille Δ {{deltaM}} m",
+      "farApart": "aucun chevauchement avec la référence et très éloigné (boîtes d'implantation approximatives)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} attend {{expected}}"
+    }
+  }
+}

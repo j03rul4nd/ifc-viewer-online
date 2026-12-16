@@ -16,6 +16,7 @@
 // a few kilometres off a harbour. The distance is kept and shown: a value for
 // the open water off the coast, not for the inside of a dock. Inland (a river,
 // a lake) there is no answer and the feed says so.
+import { gatedFetch } from './net-gate'
 
 export interface MarineNow {
   /** Where the model's value is from, and how far that is from the site, km. */
@@ -134,7 +135,7 @@ export async function fetchMarine(lat: number, lon: number, o: { signal?: AbortS
   const now = o.now ?? Date.now()
   const hit = cached(lat, lon, now)
   if (hit) return hit
-  const res = await fetch(marineUrl(lat, lon), { signal: o.signal })
+  const res = await gatedFetch(marineUrl(lat, lon), { signal: o.signal })
   if (!res.ok) throw new Error(`marine feed: HTTP ${res.status}`)
   const m = parseMarine(await res.json(), lat, lon, now)
   if (m) {

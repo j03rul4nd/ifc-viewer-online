@@ -68,6 +68,10 @@
     "fixable": "可自动修复",
     "jumpToElement": "跳转到 3D 构件",
     "applyFix": "应用修复",
+    "createIssue": "创建问题",
+    "issueCreated": "已为团队创建问题 #{{n}}",
+    "issueExists": "已作为问题 #{{n}} 打开",
+    "issueFailed": "无法创建问题（{{error}}）",
     "fixApplied": "修复已应用",
     "pendingFix": "修复待处理",
     "ruleId": "规则",
@@ -322,7 +326,8 @@
       "revit": "Revit",
       "archicad": "ArchiCAD",
       "tekla": "Tekla",
-      "allplan": "Allplan"
+      "allplan": "Allplan",
+      "civil3d": "Civil 3D"
     },
     "detected": "导出自 {{app}}"
   },
@@ -520,5 +525,141 @@
   "runDiff": {
     "summary": "自上次运行：已解决 {{resolved}} · 新增 {{added}}",
     "scoreDelta": "{{delta}} 分"
+  },
+  "painCard": {
+    "aria": "交付检查推荐",
+    "idsFailed_other": "此模型有 {{count}} / {{total}} 项 IDS 要求未通过",
+    "scoreLow": "Health Score {{score}}：低于你可接受的 {{min}}",
+    "offer": "在接收之前，用这些要求检查每一份分包商交付。",
+    "product": "IFC 交付检查（抢先体验）",
+    "cta": "设置交付检查",
+    "emailLabel": "或留下邮箱获取抢先体验：",
+    "submit": "申请体验",
+    "thanks": "谢谢，我们会就抢先体验联系你。",
+    "error": "无法保存，请重试。",
+    "dismiss": "关闭"
+  },
+  "memory": {
+    "sinceLast": "自上次检查 {{from}} → {{to}}",
+    "versus": "{{cur}} 对比 {{prev}}：已修复 {{fixed}}，新增 {{added}}",
+    "changes": "已修复 {{fixed}}，新增 {{added}}",
+    "firstRun": "已保存 {{project}} 的结果。检查下一个版本即可查看趋势。",
+    "deviceOnly": "仅此设备",
+    "deviceOnlyTitle": "保存在此浏览器中，不会上传任何内容。",
+    "synced": "已同步",
+    "offer": "在所有设备上保留此历史记录。免费。",
+    "offerCta": "登录",
+    "offerDismiss": "以后再说"
+  },
+  "autoFix": {
+    "headline_one": "此模型有 {{count}} 个可能导致被退回的问题",
+    "headline_other": "此模型有 {{count}} 个可能导致被退回的问题",
+    "headlineCalm_one": "模型不错，但仍有 {{count}} 个错误可能导致被退回",
+    "headlineCalm_other": "模型不错，但仍有 {{count}} 个错误可能导致被退回",
+    "fixHere": "在此免费逐个修复",
+    "fixAll": "全部修复 + 可直接发送的证书",
+    "packTitle": "“全部修复”套餐",
+    "packBody": "修正后的 IFC、带有您徽标的 PDF 证书，以及客户可打开的可验证链接。2027 年 1 月开放。",
+    "anchor": "Solibri 中同等功能：每年 1,428 € 起",
+    "reserve": "通知我 / 预订我的套餐",
+    "emailPlaceholder": "you@company.com",
+    "consent": "我同意在套餐开放时接收一封邮件。可随时退订。",
+    "done": "已完成。开放时我们会发邮件给您。",
+    "error": "无法保存，请重试。",
+    "dismiss": "隐藏"
+  },
+  "founder": {
+    "title": "创始价",
+    "offer": "Pro 将于 2027 年 1 月推出。留下邮箱，我们为您保留首年 −30 % 的优惠。",
+    "placeholder": "you@company.com",
+    "emailLabel": "邮箱",
+    "submit": "保留我的价格",
+    "thanks": "完成——您的创始价已保留。Pro 推出时我们会通知您。",
+    "already": "您已在名单中——您的创始价已保留。",
+    "error": "保存失败，请重试。",
+    "disabled": "本站目前未开放注册。",
+    "consent": "此邮箱仅用于在 Pro 推出时通知您。一键退订。",
+    "aria": "创始价优惠"
+  },
+  "brandLogo": {
+    "title": "在报告中使用您的标志",
+    "hint": "显示在交付报告中，并保存在证书里。PNG、JPG 或 SVG，最大 500 KB。仅保存在此浏览器中。",
+    "upload": "上传标志",
+    "replace": "更换",
+    "remove": "移除",
+    "errType": "请使用 PNG、JPG 或 SVG 文件。",
+    "errSize": "文件超过 500 KB。",
+    "errDecode": "无法读取该图片。",
+    "errStorage": "无法在此浏览器中保存标志。",
+    "alt": "您的标志"
+  },
+  "verifiedFix": {
+    "nothingKept": "所有修复均已回滚，文件未更改。没有可下载的内容。",
+    "running": "正在应用修复并重新检查修复后的文件…",
+    "score": "评分 {{before}} → {{after}}",
+    "resolved_one": "已解决 {{count}} 项",
+    "resolved_other": "已解决 {{count}} 项",
+    "rejected_one": "已回滚 {{count}} 项修复",
+    "rejected_other": "已回滚 {{count}} 项修复",
+    "review_one": "{{count}} 项修复需要审核（未应用）",
+    "review_other": "{{count}} 项修复需要审核（未应用）",
+    "download": "下载修复后的 IFC",
+    "prepare": "准备修复后的 IFC",
+    "preparing": "正在准备…",
+    "prepareFailed": "准备失败，请重试",
+    "scoreUpTo_one": "评分 {{before}} → 最高 {{after}}（含 {{count}} 项待审核修复）",
+    "scoreUpTo_other": "评分 {{before}} → 最高 {{after}}（含 {{count}} 项待审核修复）",
+    "dismiss": "关闭",
+    "blockedSize": "已添加修复但未重新检查：文件过大，无法在浏览器中重新检查。",
+    "blockedDevice": "已添加修复但未重新检查：文件过大，无法在此设备上安全地重新检查。",
+    "failed": "已添加修复，但重新检查失败。",
+    "failedDevice": "已添加修复但未重新检查：此设备内存不足，无法运行检查。请在电脑上重新验证以确认分数。"
+  },
+  "confirmFix": {
+    "open": "检查并修复",
+    "title": {
+      "geo": "修复地理参照和单位",
+      "proxy": "为代理构件分类",
+      "qto": "写入计算出的工程量"
+    },
+    "description": "在你应用之前不会写入任何内容。修复后的文件会重新检查，任何使评分变差的修复都会被回滚。",
+    "loading": "正在读取模型…",
+    "blocked": {
+      "size": "此模型过大，无法在浏览器中预览修复。",
+      "device": "此模型过大，无法在此设备上预览修复。请在电脑上打开。"
+    },
+    "error": "无法读取模型：{{message}}",
+    "noModel": "模型已不再加载。",
+    "apply": "应用并重新检查",
+    "applying": "正在应用并重新检查…",
+    "cancel": "取消",
+    "close": "关闭",
+    "retry": "重试",
+    "errors": {
+      "startup": "模型读取程序未能在此设备上启动。请稍后重试。",
+      "memory": "此设备读取模型时内存不足。请关闭其他标签页或应用后重试。",
+      "noModel": "模型已不再加载。请重新打开后重试。",
+      "generic": "无法为此修复读取模型。请重试。"
+    }
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "地理参照与参考模型 {{reference}} 不一致。请使用与参考模型相同的共享坐标和地图转换导出。",
+      "project-storey-offset": "楼层标高与参考模型 {{reference}} 不一致。导出前请将标高与参考模型对齐。",
+      "project-origin-shift": "该模型的位置远离参考模型 {{reference}}。请检查单位并使用参考模型的共享原点。",
+      "project-discipline-misplaced": "该模型的专业与其部分构件（{{classes}}）不符，例如结构模型中的风管。可能是导出时范围或过滤器设置错误，或这些构件属于其他专业的模型。请检查导出过滤器，或将其移到正确的模型中。"
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "结构实践：柱、梁和杆件的截面与材料记录在其类型上（IfcColumnType、IfcBeamType）；钢材算量和结构分析交换从那里读取。",
+        "RULE_MISSING_STOREY": "结构模型与建筑模型逐层协调；不属于任何楼层的构件无法与参考标高匹配。"
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "建筑模型根据类型生成门、窗和墙明细表；没有类型的构件不会出现在其中。"
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "机电实践：管段和末端设备的尺寸与规格定义在其类型上（如 IfcDuctSegmentType）；没有类型，系统明细表将为空。"
+      }
+    }
   }
 }

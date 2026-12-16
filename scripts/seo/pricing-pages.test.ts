@@ -4,29 +4,41 @@ import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CSS, eur, renderPricingPage } from './generate-pricing-pages'
+import { CAPTURES, CSS, captureAlt, NOTIFY_PLANS, PAGE_CSS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { PAGE_COPY } from './pricing/pricing-page-copy'
+import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
+import { chromeLinks } from './landing-chrome'
+import { JSDOM } from 'jsdom'
+import { ENTERPRISE_FROM_EUR_YEAR, ONE_OFF_REPORT, ORGANIZATION_FROM_EUR, PLANS } from '../../src/lib/pricing/catalog'
 
 const ROOT = path.resolve(__dirname, '..', '..')
 
 describe('pricing data', () => {
-  it('keeps the prices of docs-planning/12 (B2B ladder, 2026-11-11)', () => {
-    expect(PRICES.pro).toEqual({ perMonthYearly: 39, yearly: 468, monthly: 47 })
-    expect(PRICES.team).toEqual({ perEditorMonthYearly: 59, yearlyPerEditor: 708, monthlyPerEditor: 71, minEditors: 3 })
-    expect(PRICES.reception).toEqual({ fromPerProject: 290, suppliersPerProject: 15, fromPortfolio: 790 })
-    expect(PRICES.developer).toEqual({ perMonthYearly: 149, yearly: 1788, monthly: 179 })
-    expect(PRICES.enterprise.fromYearly).toBe(15000)
-    expect(PRICES.founder).toEqual({ discountPct: 30, customers: 10, months: 12 })
+  it('keeps the prices of D-370 (docs/business-growth/06 §3)', () => {
+    expect(PRICES.report).toEqual({ single: 19, pack5: 69, keptMonths: 12 })
+    expect(PRICES.pro).toEqual({ monthly: 29, perMonthYearly: 24, yearly: 288 })
+    expect(PRICES.project).toEqual({ monthly: 149, perMonthYearly: 119, yearly: 1428, seats: 5 })
+    expect(PRICES.organization.fromMonthly).toBe(490)
+    expect(PRICES.api).toEqual({ monthly: 99, includedChecks: 1000, perCheck: 0.05 })
+    expect(PRICES.enterprise.fromYearly).toBe(12000)
+    expect(PRICES.founder).toEqual({ discountPct: 30, customers: 50, months: 12, yearlyOnly: true, closesOn: '2027-01-31' })
   })
 
-  it('yearly is twelve times the headline, and month to month is about 20 % more', () => {
-    for (const [head, year, month] of [
-      [PRICES.pro.perMonthYearly, PRICES.pro.yearly, PRICES.pro.monthly],
-      [PRICES.team.perEditorMonthYearly, PRICES.team.yearlyPerEditor, PRICES.team.monthlyPerEditor],
-      [PRICES.developer.perMonthYearly, PRICES.developer.yearly, PRICES.developer.monthly],
-    ]) {
-      expect(year).toBe(head * 12)
-      expect(Math.abs(month / head - 1.2)).toBeLessThan(0.02)
+  it('yearly is twelve times the yearly headline, and month to month costs more', () => {
+    for (const p of [PRICES.pro, PRICES.project]) {
+      expect(p.yearly).toBe(p.perMonthYearly * 12)
+      expect(p.monthly).toBeGreaterThan(p.perMonthYearly)
     }
+  })
+
+  it('matches the app catalogue (one price list)', () => {
+    const pro = PLANS.find((p) => p.id === 'pro')!
+    const project = PLANS.find((p) => p.id === 'team')!
+    expect([pro.monthlyEur, pro.yearlyEur]).toEqual([PRICES.pro.monthly, PRICES.pro.yearly])
+    expect([project.name, project.monthlyEur, project.yearlyEur]).toEqual(['Project', PRICES.project.monthly, PRICES.project.yearly])
+    expect(ONE_OFF_REPORT).toMatchObject({ priceEur: PRICES.report.single, pack5Eur: PRICES.report.pack5 })
+    expect(ORGANIZATION_FROM_EUR).toBe(PRICES.organization.fromMonthly)
+    expect(ENTERPRISE_FROM_EUR_YEAR).toBe(PRICES.enterprise.fromYearly)
   })
 
   it('the free plan gets nothing that needs a server', () => {
@@ -36,11 +48,12 @@ describe('pricing data', () => {
   })
 
   it('every role leads to a plan, and the waitlist role follows the plan', () => {
-    expect(PLAN_FOR_ROLE).toEqual({ open: 'free', solo: 'pro', team: 'team', receive: 'reception', build: 'developer' })
-    expect(waitlistRoleFor('reception')).toBe('receive')
+    expect(PLAN_FOR_ROLE).toEqual({ open: 'free', once: 'report', solo: 'pro', receive: 'project', build: 'api' })
+    expect(waitlistRoleFor('project')).toBe('receive')
+    expect(waitlistRoleFor('organization')).toBe('receive')
     expect(waitlistRoleFor('enterprise')).toBe('receive')
-    expect(waitlistRoleFor('developer')).toBe('build')
-    expect(waitlistRoleFor('team')).toBe('deliver')
+    expect(waitlistRoleFor('api')).toBe('build')
+    expect(waitlistRoleFor('report')).toBe('deliver')
   })
 })
 
@@ -89,31 +102,126 @@ describe('pricing page HTML', () => {
 
   it.each(PRICING_LANGS)('%s: prices on the page are the data, formatted for the language', (lang) => {
     const html = renderPricingPage(lang)
-    for (const n of [39, 468, 47, 59, 708, 71, 290, 790, 149, 15000]) expect(html, `${lang} ${n}`).toContain(eur(lang, n).replace(/&/g, '&amp;'))
+    for (const n of [19, 69, 29, 24, 288, 149, 119, 1428, 490, 99, 12000]) expect(html, `${lang} ${n}`).toContain(eur(lang, n).replace(/&/g, '&amp;'))
+    expect(html).toContain(eurCents(lang, 0.05))
   })
 
-  it('works without JavaScript: every plan and every row is in the HTML', () => {
-    const html = renderPricingPage('en')
-    for (const p of ['free', 'pro', 'team']) expect(html).toContain(`id="h-${p}"`)
-    for (const g of GROUPS) for (const r of g.rows) expect(html).toContain(COPY.en.rows[r.id].label)
-    expect(html).toContain('id="reception"')
-    expect(html).toContain('data-plan="developer"')
+  it.each(PRICING_LANGS)('%s: no retired plan or price is left (D-370)', (lang) => {
+    const html = renderPricingPage(lang)
+    for (const n of [39, 47, 59, 71, 290, 790, 179, 15000]) expect(html, `${lang} ${n}`).not.toContain(eur(lang, n).replace(/&/g, '&amp;'))
+    for (const p of ['team', 'reception', 'developer']) expect(html).not.toContain(`data-plan="${p}"`)
   })
 
-  it('plan cells say included / not included to screen readers, not only with a symbol', () => {
-    const html = renderPricingPage('en')
-    expect(html).toContain('<span class="sr">Included</span>')
-    expect(html).toContain('<span class="sr">Not included</span>')
+  it.each(PRICING_LANGS)('%s: every paid plan says early access, never that it can be bought', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const soonText = COPY[lang].price.soon
+    // Report, Pro, Project cards + Organization, API, Enterprise.
+    expect(doc.querySelectorAll('.badge.early')).toHaveLength(6)
+    for (const b of doc.querySelectorAll('.badge.early')) expect(b.textContent).toBe(soonText)
+    expect(doc.querySelector('#plan-free .badge.now')?.textContent).toBe(PAGE_COPY[lang].now)
+    const text = doc.body.textContent!.toLowerCase()
+    for (const bad of ['buy now', 'checkout', 'subscribe now', 'add to cart', 'comprar ahora', 'jetzt kaufen']) expect(text).not.toContain(bad)
+    // The "now" column only lists what runs in the browser; the roadmap column holds the server features.
+    const next = doc.querySelector('#now-next .next')!.textContent!
+    for (const r of ['storage', 'checks', 'link', 'ids', 'history'] as const) expect(next).toContain(stripComing(COPY[lang].rows[r].label))
+    expect(doc.querySelector('#now-next .now')!.textContent).toContain(COPY[lang].rows.browser.note!)
   })
 
-  it('choices are real radio buttons (keyboard and screen readers for free)', () => {
+  it.each(PRICING_LANGS)('%s: one large price per card, 3–5 inclusions, one real capture', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    expect(doc.querySelectorAll('article.card')).toHaveLength(4)
+    for (const plan of ['free', 'report', 'pro', 'project'] as const) {
+      const card = doc.getElementById(`plan-${plan}`)!
+      const amts = [...card.querySelectorAll('.amt')].map((e) => e.textContent)
+      const want = plan === 'free' ? [eur(lang, 0)] : plan === 'report' ? [eur(lang, 19)]
+        : plan === 'pro' ? [eur(lang, 29), eur(lang, 24)] : [eur(lang, 149), eur(lang, 119)]
+      expect(amts, plan).toEqual(want)
+      const n = card.querySelectorAll('.inc li').length
+      expect(n, plan).toBeGreaterThanOrEqual(3)
+      expect(n, plan).toBeLessThanOrEqual(5)
+      expect(inclusions(lang, plan).every((s) => !/[(（]/.test(s)), plan).toBe(true)
+      const img = card.querySelectorAll('figure.shot img')
+      expect(img, plan).toHaveLength(1)
+      expect(img[0].getAttribute('src')).toBe(CAPTURES[plan].src)
+      expect(card.querySelector('figcaption')!.textContent).toBe(captureAlt(lang, plan))
+    }
+  })
+
+  it('every capture is a real file in public/', () => {
+    for (const c of Object.values(CAPTURES)) expect(existsSync(path.join(ROOT, 'public', c.src)), c.src).toBe(true)
+  })
+
+  it.each(PRICING_LANGS)('%s: monthly/yearly switch is two radios, monthly by default', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const r = doc.querySelectorAll<HTMLInputElement>('input[name="bill"]')
+    expect([...r].map((i) => i.value)).toEqual(['monthly', 'yearly'])
+    expect(r[0].checked).toBe(true)
+    expect(CSS + PAGE_CSS).toContain('.plans:has(#bill-y:checked) .pm{display:none}')
+  })
+
+  it.each(PRICING_LANGS)('%s: SEO — title and description length, JSON-LD offers follow D-370', (lang) => {
+    const c = COPY[lang]
+    expect(c.meta.title.length, 'title').toBeLessThanOrEqual(65)
+    expect(c.meta.description.length, 'description').toBeLessThanOrEqual(160)
+    const html = renderPricingPage(lang)
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])
+    const product = ld['@graph'].find((g: { '@type': string }) => g['@type'] === 'Product')
+    const byName = Object.fromEntries(product.offers.map((o: { name: string; price: string; availability: string }) => [o.name, o]))
+    expect(byName[c.names.free]).toMatchObject({ price: '0', priceCurrency: 'EUR', availability: 'https://schema.org/InStock' })
+    const paid: [string, number][] = [[c.names.report, 19], [c.names.pro, 29], [c.names.project, 149], [c.names.organization, 490], [c.names.api, 99], [c.names.enterprise, 12000]]
+    for (const [name, price] of paid) expect(byName[name], name).toMatchObject({ price: String(price), priceCurrency: 'EUR', availability: 'https://schema.org/PreOrder' })
+    expect(product.offers).toHaveLength(7)
+  })
+
+  it.each(PRICING_LANGS)('%s: the home header (logo, landing nav, current page marked)', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const header = doc.querySelector('header.site')!
+    expect(header.querySelector('.brand svg')).not.toBeNull()
+    expect(header.querySelector('.brand')!.textContent).toBe('IFC Viewer')
+    expect([...header.querySelectorAll('.links a')].map((a) => a.getAttribute('href'))).toEqual(chromeLinks(lang).nav.map((n) => n.href))
+    expect(header.querySelector('[aria-current="page"]')!.getAttribute('href')).toBe(pricingPath(lang))
+    expect(header.querySelector('.ic-sun')).not.toBeNull()
+    expect(header.querySelector('.ic-moon')).not.toBeNull()
+  })
+
+  it('works without JavaScript: every plan and the one email form are in the HTML', () => {
     const html = renderPricingPage('en')
-    expect(html.match(/type="radio" name="role"/g)).toHaveLength(ROLES.length)
-    expect(html.match(/type="radio" name="show"/g)).toHaveLength(3)
+    for (const p of ['free', 'report', 'pro', 'project', 'organization', 'api', 'enterprise']) expect(html).toContain(`id="plan-${p}"`)
+    expect(html.match(/<form/g)).toHaveLength(2) // plan form + certified-pack reserve (T-435)
+    for (const p of NOTIFY_PLANS) expect(html).toContain(`href="?plan=${p}#notify"`)
+  })
+
+  it('the FAQ is styled (no default triangle)', () => {
+    expect(PAGE_CSS).toContain('.faq summary::-webkit-details-marker{display:none}')
+    expect(PAGE_CSS).toContain('list-style:none')
+  })
+})
+
+describe('pricing page copy (cards) ×10', () => {
+  const paths = (o: unknown, pre = ''): string[] =>
+    typeof o === 'string' ? [pre] : Array.isArray(o) ? o.flatMap((v, i) => paths(v, `${pre}[${i}]`))
+      : Object.entries(o as object).flatMap(([k, v]) => paths(v, pre ? `${pre}.${k}` : k))
+  const get = (o: unknown, p: string): unknown => p.split(/\.|\[|\]/).filter(Boolean).reduce<unknown>((a, k) => (a as Record<string, unknown>)?.[k], o)
+  const enPaths = paths(PAGE_COPY.en)
+  it.each(PRICING_LANGS)('%s has every string with the same placeholders', (lang) => {
+    expect(paths(PAGE_COPY[lang])).toEqual(enPaths)
+    const ph = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join()
+    for (const p of enPaths) {
+      const v = get(PAGE_COPY[lang], p) as string
+      expect(v.trim().length, `${lang}: ${p}`).toBeGreaterThan(0)
+      expect(ph(v), `${lang}: ${p}`).toBe(ph(get(PAGE_COPY.en, p) as string))
+    }
   })
 })
 
 describe('pricing styles', () => {
+  it('page sheet: colours only in the token blocks, nothing under 13 px', () => {
+    const outside = PAGE_CSS.replace(/:root\{[^}]*\}/, '').replace(/@media \(prefers-color-scheme: light\)\{:root:not\(\[data-theme="dark"\]\)\{[^}]*\}\}/, '').replace(/:root\[data-theme="light"\]\{[^}]*\}/, '')
+    expect(outside.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi) ?? []).toEqual([])
+    const sizes = [...PAGE_CSS.matchAll(/font-size:(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]))
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13)
+  })
+
   it('colours live only in the theme token blocks', () => {
     const outside = CSS.replace(/:root\{[^}]*\}/, '').replace(/@media \(prefers-color-scheme: light\)\{:root:not\(\[data-theme="dark"\]\)\{[^}]*\}\}/, '').replace(/:root\[data-theme="light"\]\{[^}]*\}/, '')
     expect(outside.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi) ?? []).toEqual([])
@@ -149,5 +257,121 @@ describe('generated files', () => {
     const file = path.join(ROOT, 'public', pricingPath(lang), 'index.html')
     expect(existsSync(file), 'run: npx tsx scripts/seo/generate-pricing-pages.ts').toBe(true)
     expect(readFileSync(file, 'utf-8').replace(/\r\n/g, '\n')).toBe(renderPricingPage(lang))
+  })
+})
+
+describe('certified-pack tripwire and Solibri anchor (T-435)', () => {
+  it.each(PRICING_LANGS)('%s: ladder free → €19 once → Pro, the anchor and the reserve form', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const l = PAGE_COPY[lang].ladder
+    const sec = doc.querySelector('#cert-pack')!
+    expect(sec.querySelectorAll('.ladder > li')).toHaveLength(3)
+    expect(sec.querySelector('.pack .step-price')?.textContent).toContain(eur(lang, 19))
+    expect(sec.querySelector('.pack')?.textContent).toContain(l.packBody)
+    expect(sec.querySelector('.anchor')?.textContent).toBe(l.anchor.replace('{s}', eur(lang, SOLIBRI_FROM_YEARLY)))
+    const form = sec.querySelector('form.tripwire') as HTMLFormElement
+    expect(form.dataset.source).toBe('tripwire_cert_pack')
+    expect(form.querySelector('input[type="email"]')).not.toBeNull()
+  })
+
+  it('says pay once, no subscription, on sale January 2027, reservable until then', () => {
+    const l = PAGE_COPY.en.ladder
+    expect(l.packBody).toMatch(/Pay once/)
+    expect(l.packBody).toMatch(/no subscription/)
+    expect(l.packBody).toMatch(/January 2027/)
+    expect(l.packBody).toMatch(/reserve/)
+    for (const lang of PRICING_LANGS) expect(PAGE_COPY[lang].ladder.packBody, lang).toMatch(/2027/)
+  })
+
+  it('never mentions AI and never promises a lifetime discount', () => {
+    for (const lang of PRICING_LANGS) {
+      const s = JSON.stringify(PAGE_COPY[lang].ladder)
+      expect(s, lang).not.toMatch(/\bAI\b|\bIA\b|\bKI\b|artificial|lifetime|de por vida|人工智能/)
+    }
+  })
+
+  it('the script reserves on the list with the tripwire source and tracks it, failing honestly', () => {
+    const html = renderPricingPage('en')
+    expect(TRIPWIRE_SOURCE).toBe('tripwire_cert_pack')
+    expect(html).toContain("track('tripwire_reserved'")
+    expect(html).toContain("track('email_captured',{source:twSrc")
+    expect(html).toContain('twMsg.textContent=T.err')
+  })
+})
+
+describe('pricing page as a story (T-436)', () => {
+  const BLOCKS = ['hero', 'plans', 'scenes', 'compare', 'faq', 'close']
+
+  it.each(PRICING_LANGS)('%s: the 6 blocks in order', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const order = [...doc.querySelectorAll('main > [data-block]')].map((e) => (e as HTMLElement).dataset.block)
+    expect(order).toEqual(BLOCKS)
+    expect(doc.querySelector('[data-block="plans"] form.tripwire')).not.toBeNull()
+    expect(doc.querySelector('[data-block="plans"] #plans')).not.toBeNull()
+  })
+
+  it.each(PRICING_LANGS)('%s: hero outcome, real 40% figure, CTA to the viewer and to #plans', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const s = STORY[lang]
+    const hero = doc.querySelector('[data-block="hero"]')!
+    expect(hero.querySelector('h1')!.textContent).toBe(s.h1)
+    const lead = hero.querySelector('.lead')!.textContent!
+    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(2759))
+    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(6985))
+    expect(lead).toMatch(/4|四/)
+    expect(MODELS_WITH_ERRORS / MODELS_CHECKED).toBeCloseTo(0.4, 1)
+    const ctas = [...hero.querySelectorAll('a')].map((a) => a.getAttribute('href'))
+    expect(ctas).toEqual([lang === 'en' ? '/' : `/${lang}/`, '#plans'])
+    expect(doc.querySelector('[data-block="close"] a')!.textContent).toBe(s.cta)
+    expect(doc.querySelector('[data-block="close"]')!.textContent).toContain('2027')
+  })
+
+  it.each(PRICING_LANGS)('%s: 3 scenes, 3x3 comparison with Solibri price, ≥5 objections in <details>', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    expect(doc.querySelectorAll('[data-block="scenes"] .scenes > li')).toHaveLength(3)
+    for (const img of doc.querySelectorAll('[data-block="scenes"] img')) expect(existsSync(path.join(ROOT, 'public', img.getAttribute('src')!))).toBe(true)
+    const cmp = doc.querySelector('[data-block="compare"]')!
+    expect(cmp.querySelectorAll('tbody tr')).toHaveLength(3)
+    expect(cmp.querySelectorAll('thead th')).toHaveLength(3)
+    expect(cmp.textContent).toContain(eur(lang, SOLIBRI_FROM_YEARLY))
+    expect(cmp.textContent).not.toMatch(/\{\w+\}/)
+    const det = doc.querySelectorAll('[data-block="faq"] details')
+    expect(det.length).toBeGreaterThanOrEqual(5)
+    expect(STORY[lang].faq).toHaveLength(5)
+    expect(det[4].textContent).toContain(eur(lang, 19))
+  })
+
+  it.each(PRICING_LANGS)('%s: each of the 3 scenes shows a real capture with width, height and alt', (lang) => {
+    const doc = new JSDOM(renderPricingPage(lang)).window.document
+    const imgs = [...doc.querySelectorAll('[data-block="scenes"] .scenes > li img')]
+    expect(imgs).toHaveLength(3)
+    for (const img of imgs) {
+      expect(Number(img.getAttribute('width'))).toBeGreaterThan(0)
+      expect(Number(img.getAttribute('height'))).toBeGreaterThan(0)
+      expect(img.getAttribute('alt')!.length).toBeGreaterThan(10)
+    }
+    expect(new Set(imgs.map((i) => i.getAttribute('alt'))).size).toBe(3)
+  })
+
+  it('every language has every story string, with the English placeholders', () => {
+    const flat = (o: unknown, pre = ''): [string, string][] => typeof o === 'string' ? [[pre, o]]
+      : Object.entries(o as object).flatMap(([k, v]) => flat(v, `${pre}.${k}`))
+    const en = new Map(flat(STORY.en))
+    for (const lang of PRICING_LANGS) {
+      const m = flat(STORY[lang])
+      expect(m.map(([k]) => k), lang).toEqual([...en.keys()])
+      for (const [k, v] of m) {
+        expect(v.trim().length, `${lang}${k}`).toBeGreaterThan(0)
+        const ph = (x: string) => (x.match(/\{\w+\}/g) ?? []).sort().join()
+        expect(ph(v), `${lang}${k}`).toBe(ph(en.get(k)!))
+      }
+    }
+  })
+
+  it.each(PRICING_LANGS)('%s: no lifetime, no AI, no countdown, no scarcity', (lang) => {
+    const s = JSON.stringify(STORY[lang])
+    expect(s).not.toMatch(/\bAI\b|\bIA\b|\bKI\b|人工智能/)
+    expect(s).not.toMatch(/artificial|lifetime|de por vida|countdown|limited time|últimas plazas/i)
+    expect(renderPricingPage(lang)).not.toMatch(/countdown/i)
   })
 })

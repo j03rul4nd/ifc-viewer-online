@@ -1,0 +1,57 @@
+{
+ "kind": "type",
+ "id": "tunnel",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "group": "I",
+ "nameKey": "type.tunnel.name",
+ "multipliers": [
+  {
+   "ruleId": "RULE_COORDINATE_OFFSET",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_MISSING_STOREY",
+   "factor": 0.5,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ruleId": "RULE_MISSING_BUILDING",
+   "factor": 0.25,
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "requiredData": [
+  {
+   "ifc": "IfcAlignment",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "ifc": "IfcFacility",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ],
+ "whyLines": {
+  "RULE_PROXY_OVERUSE": "type.tunnel.why.RULE_PROXY_OVERUSE"
+ },
+ "verified": false,
+ "sources": [
+  "practice-heuristic"
+ ]
+}

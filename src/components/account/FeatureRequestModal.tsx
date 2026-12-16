@@ -21,7 +21,7 @@ import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { Modal } from '../Modal'
 import { openAccountModal, useCloudAccountStore } from '../../stores/cloudAccountStore'
 import {
-  trackFeatureRequestChosen, trackFeatureRequestOpened, trackFeatureRequestStep, trackFeatureRequestSubmitted,
+  trackFeatureRequestChosen, trackFeatureRequestOpened, trackFeatureRequestStep, trackFeatureRequestSubmitted, trackLeadSubmitted, trackRcFeedbackSent,
 } from '../../lib/analytics'
 import { markSeen, noteAnswered, readSignals, savePendingDraft, suggestedFeatures } from '../../lib/feedback-gate'
 import {
@@ -107,7 +107,7 @@ function Check({ checked, onChange, children }: { checked: boolean; onChange: (v
 }
 
 const inputCls =
-  'w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-[13px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]'
+  'w-full rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-3 py-2 text-[13px] leading-relaxed text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)]'
 
 const STATUS_TONE: Record<string, string> = {
   new: 'var(--text-faint)', reviewing: 'var(--text-dim)', planned: 'var(--accent-2)',
@@ -298,11 +298,13 @@ export default function FeatureRequestModal() {
     setBusy(false)
     if (!res.ok) { setError(res.error); return }
     setSentId(res.id)
+    if (source === 'revision-compare') trackRcFeedbackSent()
     saveRequestProfile(role, team)
     noteAnswered()
     trackFeatureRequestSubmitted({
       feature: feature as string, source, detailed: more, frequency, today, payer, beta, call, has_case: need.trim().length >= 20,
     })
+    trackLeadSubmitted({ surface: 'feature_request', source, feature: feature as string })
     setView('sent')
     void loadMine(false)
   }
@@ -525,7 +527,8 @@ export default function FeatureRequestModal() {
                 label={(v) => t(`requests.team.${v}`)} onChange={setTeam} />
               <div className="flex flex-col gap-1.5 pt-1">
                 <Check checked={beta} onChange={setBeta}>{t('requests.beta')}</Check>
-                <Check checked={call} onChange={setCall}>{BOOKING_URL ? t('requests.callBook') : t('requests.call')}</Check>
+                {/* Revision compare offers feedback only, never a call (decision 2026-11-13). */}
+                {source !== 'revision-compare' && <Check checked={call} onChange={setCall}>{BOOKING_URL ? t('requests.callBook') : t('requests.call')}</Check>}
               </div>
             </div>
           )}

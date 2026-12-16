@@ -74,7 +74,7 @@ describe('home page pictures: every language', () => {
   for (const l of HOME_LANGS) {
     it(`${l}: alt text, captions and the comparison are written`, () => {
       const c = SHOWCASE_COPY[l]
-      for (const s of [c.heroAlt, c.heroCaption, c.heroCaptionPanel, c.heroOpen, c.label, c.title, c.sub, c.illustration]) expect(s.trim()).not.toBe('')
+      for (const s of [c.heroAlt, c.heroCaption, c.heroOpen, c.label, c.title, c.sub, c.illustration]) expect(s.trim()).not.toBe('')
       expect(c.heroAlt).toMatch(/IFC/)
       for (const id of SHOT_ORDER) {
         const s = c.shots[id]
@@ -84,9 +84,9 @@ describe('home page pictures: every language', () => {
         expect(s.alt, id).not.toBe(s.title)
       }
       // The numbers the validation capture shows are the numbers the text quotes.
-      expect(c.shots.validation.body).toMatch(/77/)
-      expect(c.shots.validation.body).toMatch(/610/)
-      expect(c.shots.validation.body).toMatch(/423/)
+      expect(c.shots.validation.body).toMatch(/88/)
+      expect(c.shots.validation.body).toMatch(/158/)
+      expect(c.shots.validation.alt).toMatch(/316/)
       for (const r of COMPARE_ROWS) for (const k of ['label', 'us', 'solibri', 'flinker'] as const) expect(c.compare.rows[r][k].trim(), `${r}.${k}`).not.toBe('')
       // Competitors' prices as they publish them, and the day they were read.
       expect(c.compare.rows.price.solibri.replace(/[\s.,]/g, '')).toMatch(/99.*2772/)
@@ -120,15 +120,13 @@ describe('home page: where the pictures sit', () => {
     expect(header).not.toContain('<HeroPreview')
   })
 
-  it('keeps the generated picture, lower down and labelled as an illustration', () => {
-    const at = src.lastIndexOf('<HeroPreview')
-    expect(at).toBeGreaterThan(src.indexOf('id="features"'))
-    expect(src.slice(at, at + 600)).toContain('.illustration}')
-    expect(src).toMatch(/alt="Illustration:/)
+  it('drops the generated picture: every image on the page is a capture', () => {
+    expect(src).not.toContain('<HeroPreview')
+    expect(src).not.toMatch(/alt="Illustration:/)
   })
 
-  it('shows the captures and the comparison before the three paths', () => {
-    const order = ['<ShowcaseSection', '<CompareSection', '<ProfilePaths'].map((t) => src.indexOf(t))
+  it('tells the story in order: proof, steps, jobs, trust, comparison, paid step, the rest', () => {
+    const order = ['<ProofSection', '<HowSection', '<JobsSection', '<TrustSection', '<CompareSection', '<PaidSection', '<MoreSection'].map((t) => src.indexOf(t))
     expect(order.every((n) => n > 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
@@ -137,6 +135,11 @@ describe('home page: where the pictures sit', () => {
     const comp = read('src/components/landing/HomeShowcase.tsx')
     expect(comp.match(/fetchpriority: 'high'/g)).toHaveLength(1)
     expect(comp.match(/loading="lazy"/g)).toHaveLength(1)
+  })
+
+  it('shows every capture once, each next to the words about it', () => {
+    const story = read('src/components/landing/HomeStory.tsx')
+    for (const id of SHOT_ORDER) expect(story, id).toMatch(new RegExp(`'${id}'|"${id}"`))
   })
 })
 
@@ -166,7 +169,7 @@ describe('home page pictures: what a crawler is told', () => {
     const xml = read('public/sitemap.xml')
     const out = addHomeImagesToSitemap(xml, ['en', 'es'])
     expect(addHomeImagesToSitemap(out, ['en', 'es'])).toBe(out)
-    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(8)
+    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(12)
     const en = out.slice(out.indexOf('<loc>https://www.ifcvieweronline.eu/</loc>'))
     expect(en.slice(0, en.indexOf('</url>'))).toContain(`${HERO_IMAGE.file}.jpg`)
   })
@@ -181,7 +184,7 @@ describe('home page pictures: what a crawler is told', () => {
       expect(html, l).toContain(`alt="${esc(SHOWCASE_COPY[l].heroAlt)}"`)
       expect(html, l).toContain('"primaryImageOfPage"')
       expect(html.match(/rel="preload" as="image"/g), l).toHaveLength(2)
-      expect(html, l).toContain(`property="og:image:alt" content="${esc(SHOWCASE_COPY[l].shots.skyline.alt)}"`)
+      expect(html, l).toContain(`property="og:image:alt" content="${esc(SHOWCASE_COPY[l].heroAlt)}"`)
       expect(html, l).toContain(HOME_COPY[l].kicker)
     }
   })

@@ -1,0 +1,32 @@
+[
+  {
+    "start": 0,
+    "end": 20.01,
+    "step": "open"
+  },
+  {
+    "start": 20.01,
+    "end": 25.91,
+    "step": "validate"
+  },
+  {
+    "start": 25.91,
+    "end": 31.85,
+    "step": "score"
+  },
+  {
+    "start": 31.85,
+    "end": 43.39,
+    "step": "issues"
+  },
+  {
+    "start": 43.39,
+    "end": 48.7,
+    "step": "export"
+  },
+  {
+    "start": 48.7,
+    "end": 62.52,
+    "step": "certificate"
+  }
+]

@@ -1,0 +1,228 @@
+{
+  "checks": {
+    "title": "Comprobaciones entre modelos",
+    "optional": "Comprobaciones opcionales del proyecto. No cambian la puntuación de salud.",
+    "severity": {
+      "E": "Error",
+      "W": "Aviso",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} planta(s) difieren del modelo de referencia, hasta {{maxM}} m (p. ej. {{storey}}).",
+    "consistentOffset": "Todas las plantas están a {{maxM}} m de la referencia. Probablemente un desfase estructural (cara superior de forjado frente a suelo acabado)."
+  },
+  "x02": {
+    "georefMismatch": "La georreferenciación difiere del modelo de referencia {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "El origen de la rejilla compartida está a {{deltaM}} m de la referencia.",
+    "farApart": "Este modelo no se solapa con la referencia y está muy lejos. Revisa las unidades o las coordenadas compartidas."
+  },
+  "x04": {
+    "duplicates": "{{count}} elemento(s) con el mismo GlobalId también existen en {{other}}. Carga ambos modelos para verlos."
+  },
+  "x05": {
+    "structureInArchitecture": "Hay elementos estructurales ({{classes}}, {{count}}) en el modelo de arquitectura y existe un modelo de estructura.",
+    "architectureAsStructure": "El modelo de arquitectura contiene elementos estructurales ({{classes}}). Hace de referencia estructural.",
+    "flowInStructure": "Hay elementos de instalaciones ({{classes}}, {{count}}) en el modelo de estructura."
+  },
+  "x06": {
+    "missingDiscipline": "No hay modelo de {{discipline}}. Un proyecto de tipo {{projectType}} suele tenerlo."
+  },
+  "x07": {
+    "notSameProject": "Puede que estos {{count}} modelos no sean del mismo proyecto. Las demás comprobaciones entre modelos quedan en pausa."
+  },
+  "ui": {
+    "title": "Proyecto",
+    "noEvidence": "sin evidencia",
+    "function": "Función",
+    "mission": "Misión",
+    "why": "¿Por qué?",
+    "evidence": "Evidencia",
+    "models": "Modelos: {{count}}",
+    "findings": "Hallazgos: {{count}}",
+    "noFindings": "Sin hallazgos entre modelos.",
+    "showModel": "Ver las incidencias de este modelo",
+    "isolate": "Aislar en 3D",
+    "isolating": "Buscando elementos…",
+    "elementsFound": "Elementos: {{count}}",
+    "noElements": "No se han encontrado elementos",
+    "isolateBlocked": "Modelo demasiado grande para este dispositivo",
+    "isolateError": "No se han podido listar los elementos",
+    "loading": "Leyendo la federación…",
+    "error": "No hay contexto de proyecto para estos modelos.",
+    "source": "Fuente",
+    "projectLevel": "Nivel de proyecto",
+    "reference": "Modelo de referencia",
+    "confidenceLabel": "Confianza",
+    "roleLabel": "Rol",
+    "relationsTitle": "Relaciones",
+    "expand": "Desplegar",
+    "collapse": "Plegar",
+    "confidence": {
+      "low": "baja",
+      "medium": "media",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autor",
+      "reference": "referencia",
+      "coordination": "coordinación",
+      "survey": "levantamiento",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Arquitectura",
+      "structure": "Estructura",
+      "mep-hvac": "Climatización",
+      "mep-plumbing": "Fontanería",
+      "mep-electrical": "Electricidad",
+      "mep": "Instalaciones",
+      "fire": "Protección contra incendios",
+      "site-landscape": "Urbanización y paisaje",
+      "civil-infra": "Obra civil / infraestructura",
+      "interior": "Interiorismo",
+      "coordination": "Coordinación",
+      "mixed": "Mixto"
+    },
+    "missionId": {
+      "new-build": "Obra nueva",
+      "renovation": "Rehabilitación",
+      "extension": "Ampliación",
+      "infrastructure-upgrade": "Mejora de infraestructura",
+      "as-built-handover": "Entrega as-built",
+      "fit-out": "Adecuación interior"
+    },
+    "relations": {
+      "sameProject": "Mismo proyecto",
+      "storeys": "Plantas",
+      "georef": "Georreferenciación",
+      "origin": "Origen",
+      "ok": "alineado",
+      "warn": "revisar",
+      "error": "no coincide"
+    }
+  },
+  "fix": {
+    "open": "Revisar y corregir",
+    "hint": "Alinear este modelo con la referencia {{reference}}",
+    "title": {
+      "X-01": "Corregir los valores Elevation de las plantas",
+      "X-02": "Copiar la georreferencia de referencia"
+    },
+    "description": "Solo cambia {{model}}. Referencia: {{reference}}.",
+    "loading": "Leyendo ambos modelos…",
+    "noModel": "El modelo o el modelo de referencia ya no está cargado.",
+    "error": "No se pudo preparar la corrección: {{message}}",
+    "blocked": {
+      "size": "Este modelo es demasiado grande para corregirlo en el navegador.",
+      "device": "Este modelo es demasiado grande para este dispositivo. Ábrelo en un ordenador."
+    },
+    "refused": {
+      "noReferenceGeoref": "El modelo de referencia no tiene conversión de mapa que copiar.",
+      "scaledConversion": "Hay una conversión de mapa escalada (IFC4.3). Reexporta desde la herramienta de autor.",
+      "noModelContext": "Este modelo no tiene contexto 3D para la conversión de mapa.",
+      "noSite": "Este modelo no tiene IfcSite para la georreferencia.",
+      "alreadyAligned": "Nada que cambiar: este modelo ya coincide con la referencia.",
+      "noStoreys": "Uno de los modelos no tiene cotas de planta.",
+      "unmatchedStoreys": "No todas las plantas tienen homónima en la referencia. Solo se corrige automáticamente un desfase uniforme en todas.",
+      "notUniform": "Las plantas no tienen todas el mismo desfase. Corrígelas en la herramienta de autor.",
+      "physicalOffset": "Este modelo está desplazado físicamente {{offset}} m respecto a {{reference}}: sus plantas están de verdad a otras alturas en 3D, así que cambiar valores ocultaría el problema. Reexpórtalo desde la herramienta de autor con el mismo nivel de referencia o punto topográfico que el modelo de referencia.",
+      "noPlacement": "No se pudo leer la posición de las plantas, así que no se distingue un atributo erróneo de un desfase real."
+    },
+    "why": {
+      "alignGeoref": "Se escriben en este modelo la conversión de mapa y el CRS del modelo de referencia.",
+      "alignStoreys": "En {{count}} planta(s) el valor Elevation no coincide con la posición 3D de la propia planta, que ya coincide con la referencia. Solo se corrigen los valores Elevation."
+    },
+    "col": {
+      "field": "Campo",
+      "before": "Ahora ({{model}})",
+      "after": "Después ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Este (X)",
+      "northings": "Norte (Y)",
+      "height": "Altura ortogonal",
+      "rotation": "Rotación",
+      "scale": "Escala",
+      "storey": "Planta"
+    },
+    "movesWarning": "Esto cambia dónde aparece el modelo en SIG y otras herramientas. El archivo se revalida y se revierte si empeora la puntuación.",
+    "storeyNote": "Solo cambian los valores Elevation de las plantas; la geometría no se mueve. El archivo se revalida y se revierte si empeora la puntuación.",
+    "apply": "Aplicar a este modelo",
+    "applying": "Aplicando y revalidando…",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "done": {
+      "X-01": "X-01 · Cotas de plantas alineadas con {{reference}}",
+      "X-02": "X-02 · Georreferencia alineada con {{reference}}"
+    }
+  },
+  "ev": {
+    "fileRole": "código de rol «{{role}}» en el nombre del archivo",
+    "systems": "sistemas {{list}}",
+    "entityMix": "{{pct}} % de los elementos (umbral {{min}} %)",
+    "psets": "conjuntos de propiedades {{list}}",
+    "headerStructure": "herramienta de autoría estructural",
+    "headerMep": "herramienta de autoría de instalaciones",
+    "headerCivil": "herramienta de autoría de obra civil",
+    "structuralSignals": "portantes {{lb}}/{{total}}, armaduras {{rebar}}",
+    "modelDetect": "detector a nivel de modelo",
+    "single": "un solo modelo",
+    "share": "todos los modelos comparten {{signal}} «{{value}}»",
+    "differs": "{{signal}} distinto: {{values}}",
+    "shared": {
+      "georef": "todos los modelos comparten la misma conversión de mapa",
+      "storeys": "los nombres y cotas de las plantas coinciden",
+      "bbox": "las cajas de posición se solapan"
+    },
+    "signal": {
+      "projectGuid": "el GUID del proyecto",
+      "isoProject": "el código de proyecto ISO 19650",
+      "projectName": "el nombre del proyecto",
+      "epsg": "el código EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elementos existentes o a demoler",
+      "renovation": "fase de reforma: {{files}}",
+      "asBuilt": "as-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} de {{total}} espacios con nombre coinciden",
+      "classCount": "{{count}} × {{name}}",
+      "group": "grupo {{name}}: {{pct}} % de los elementos",
+      "storeys": "{{count}} plantas",
+      "proxies": "{{pct}} % de elementos proxy",
+      "status": "estados {{values}}",
+      "alignment": "tiene alineación",
+      "cant": "alineación con peralte",
+      "linear": "posicionamiento lineal",
+      "user": "indicado por el usuario",
+      "class": "clase {{name}}",
+      "pset": "conjunto de propiedades {{name}}",
+      "profile": "perfil {{name}}",
+      "material": "material {{name}}",
+      "name": "nombre «{{name}}»",
+      "root": "raíz espacial {{name}}",
+      "raw": "{{text}}",
+      "not": "en contra: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotación = {{value}}°",
+      "scale": "escala {{value}} ≠ {{reference}}",
+      "noGeoref": "sin georreferencia; la referencia tiene {{level}}",
+      "gridOrigin": "origen de la rejilla Δ {{deltaM}} m",
+      "farApart": "no se solapa con la referencia y está lejos (cajas de emplazamiento aproximadas)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} requiere {{expected}}"
+    }
+  }
+}

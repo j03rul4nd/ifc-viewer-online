@@ -68,6 +68,10 @@
     "fixable": "Automatisch behebbar",
     "jumpToElement": "Element in 3D anzeigen",
     "applyFix": "Korrektur anwenden",
+    "createIssue": "Issue erstellen",
+    "issueCreated": "Issue #{{n}} für das Team erstellt",
+    "issueExists": "Bereits offen als Issue #{{n}}",
+    "issueFailed": "Issue konnte nicht erstellt werden ({{error}})",
     "fixApplied": "Korrektur angewendet",
     "pendingFix": "Korrektur ausstehend",
     "ruleId": "Regel",
@@ -322,7 +326,8 @@
       "revit": "Revit",
       "archicad": "ArchiCAD",
       "tekla": "Tekla",
-      "allplan": "Allplan"
+      "allplan": "Allplan",
+      "civil3d": "Civil 3D"
     },
     "detected": "Exportiert aus {{app}}"
   },
@@ -520,5 +525,142 @@
   "runDiff": {
     "summary": "Seit dem letzten Lauf: {{resolved}} behoben · {{added}} neu",
     "scoreDelta": "{{delta}} Pkt."
+  },
+  "painCard": {
+    "aria": "Angebot Lieferkontrolle",
+    "idsFailed_one": "{{count}} von {{total}} IDS-Anforderung in diesem Modell nicht erfüllt",
+    "idsFailed_other": "{{count}} von {{total}} IDS-Anforderungen in diesem Modell nicht erfüllt",
+    "scoreLow": "Health Score {{score}}: unter den {{min}}, die Sie akzeptieren würden",
+    "offer": "Prüfen Sie jede Lieferung Ihrer Nachunternehmer gegen diese Anforderungen, bevor Sie sie annehmen.",
+    "product": "IFC-Lieferkontrolle (Early Access)",
+    "cta": "Lieferkontrolle einrichten",
+    "emailLabel": "Oder E-Mail für den Early Access hinterlassen:",
+    "submit": "Zugang anfragen",
+    "thanks": "Danke, wir melden uns zum Early Access.",
+    "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "dismiss": "Schließen"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} seit der letzten Prüfung",
+    "versus": "{{cur}} vs. {{prev}}: {{fixed}} behoben, {{added}} neu",
+    "changes": "{{fixed}} behoben, {{added}} neu",
+    "firstRun": "Prüfung für {{project}} gespeichert. Prüfen Sie die nächste Version, um den Verlauf zu sehen.",
+    "deviceOnly": "Nur dieses Gerät",
+    "deviceOnlyTitle": "In diesem Browser gespeichert. Nichts wird hochgeladen.",
+    "synced": "Synchronisiert",
+    "offer": "Diesen Verlauf auf allen Geräten behalten. Kostenlos.",
+    "offerCta": "Anmelden",
+    "offerDismiss": "Nicht jetzt"
+  },
+  "autoFix": {
+    "headline_one": "Dieses Modell hat {{count}} Problem, wegen dem es zurückgeschickt werden könnte",
+    "headline_other": "Dieses Modell hat {{count}} Probleme, wegen denen es zurückgeschickt werden könnte",
+    "headlineCalm_one": "Gutes Modell – aber {{count}} Fehler könnte es noch zurückschicken lassen",
+    "headlineCalm_other": "Gutes Modell – aber {{count}} Fehler könnten es noch zurückschicken lassen",
+    "fixHere": "Hier kostenlos beheben, eins nach dem anderen",
+    "fixAll": "Alles beheben + versandfertiges Zertifikat",
+    "packTitle": "Das Alles-beheben-Paket",
+    "packBody": "Ein korrigiertes IFC, ein PDF-Zertifikat mit Ihrem Logo und ein überprüfbarer Link für Ihren Auftraggeber. Startet im Januar 2027.",
+    "anchor": "Dasselbe in Solibri: ab 1.428 €/Jahr",
+    "reserve": "Benachrichtigen / mein Paket reservieren",
+    "emailPlaceholder": "sie@firma.de",
+    "consent": "Ich möchte eine E-Mail erhalten, wenn das Paket startet. Abmeldung jederzeit möglich.",
+    "done": "Erledigt. Wir schreiben Ihnen zum Start.",
+    "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "dismiss": "Ausblenden"
+  },
+  "founder": {
+    "title": "Gründerpreis",
+    "offer": "Pro startet im Januar 2027. Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −30 % im ersten Jahr.",
+    "placeholder": "sie@firma.com",
+    "emailLabel": "E-Mail",
+    "submit": "Preis sichern",
+    "thanks": "Erledigt — Ihr Gründerpreis ist gesichert. Wir melden uns, wenn Pro startet.",
+    "already": "Sie stehen bereits auf der Liste — Ihr Gründerpreis ist gesichert.",
+    "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "disabled": "Anmeldungen sind auf dieser Seite derzeit nicht möglich.",
+    "consent": "Wir nutzen diese E-Mail nur, um Sie über den Start von Pro zu informieren. Abmeldung mit einem Klick.",
+    "aria": "Gründerpreis-Angebot"
+  },
+  "brandLogo": {
+    "title": "Ihr Logo in Berichten",
+    "hint": "Erscheint im Lieferbericht und wird im Zertifikat gespeichert. PNG, JPG oder SVG, bis 500 KB. Nur in diesem Browser gespeichert.",
+    "upload": "Logo hochladen",
+    "replace": "Ersetzen",
+    "remove": "Entfernen",
+    "errType": "Verwenden Sie eine PNG-, JPG- oder SVG-Datei.",
+    "errSize": "Die Datei ist größer als 500 KB.",
+    "errDecode": "Das Bild konnte nicht gelesen werden.",
+    "errStorage": "Das Logo konnte in diesem Browser nicht gespeichert werden.",
+    "alt": "Ihr Logo"
+  },
+  "verifiedFix": {
+    "nothingKept": "Alle Korrekturen wurden zurückgenommen, die Datei ist unverändert. Nichts zum Herunterladen.",
+    "running": "Korrekturen werden angewendet und die korrigierte Datei erneut geprüft…",
+    "score": "Bewertung {{before}} → {{after}}",
+    "resolved_one": "{{count}} behoben",
+    "resolved_other": "{{count}} behoben",
+    "rejected_one": "{{count}} Korrektur zurückgenommen",
+    "rejected_other": "{{count}} Korrekturen zurückgenommen",
+    "review_one": "{{count}} Korrektur muss geprüft werden (nicht angewendet)",
+    "review_other": "{{count}} Korrekturen müssen geprüft werden (nicht angewendet)",
+    "download": "Korrigierte IFC herunterladen",
+    "prepare": "Korrigierte IFC vorbereiten",
+    "preparing": "Wird vorbereitet…",
+    "prepareFailed": "Vorbereitung fehlgeschlagen, bitte erneut versuchen",
+    "scoreUpTo_one": "Bewertung {{before}} → bis zu {{after}} (inkl. {{count}} zu prüfender Korrektur)",
+    "scoreUpTo_other": "Bewertung {{before}} → bis zu {{after}} (inkl. {{count}} zu prüfender Korrekturen)",
+    "dismiss": "Schließen",
+    "blockedSize": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie im Browser erneut zu prüfen.",
+    "blockedDevice": "Korrekturen ohne erneute Prüfung hinzugefügt: Die Datei ist zu groß, um sie auf diesem Gerät sicher erneut zu prüfen.",
+    "failed": "Korrekturen hinzugefügt, aber die erneute Prüfung ist fehlgeschlagen.",
+    "failedDevice": "Korrekturen ohne erneute Prüfung hinzugefügt: Diesem Gerät fehlte der Speicher dafür. Prüfen Sie auf einem Computer erneut, um die Bewertung zu bestätigen."
+  },
+  "confirmFix": {
+    "open": "Prüfen und korrigieren",
+    "title": {
+      "geo": "Georeferenzierung und Einheiten korrigieren",
+      "proxy": "Proxy-Elemente klassifizieren",
+      "qto": "Berechnete Mengen schreiben"
+    },
+    "description": "Nichts wird geschrieben, bevor Sie anwenden. Die korrigierte Datei wird erneut geprüft, und jede Korrektur, die die Bewertung verschlechtert, wird zurückgenommen.",
+    "loading": "Modell wird gelesen…",
+    "blocked": {
+      "size": "Dieses Modell ist zu groß für eine Vorschau der Korrekturen im Browser.",
+      "device": "Dieses Modell ist zu groß für eine Vorschau der Korrekturen auf diesem Gerät. Öffnen Sie es auf einem Computer."
+    },
+    "error": "Modell konnte nicht gelesen werden: {{message}}",
+    "noModel": "Das Modell ist nicht mehr geladen.",
+    "apply": "Anwenden und erneut prüfen",
+    "applying": "Wird angewendet und erneut geprüft…",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "errors": {
+      "startup": "Der Modell-Leser ist auf diesem Gerät nicht gestartet. Versuchen Sie es gleich noch einmal.",
+      "memory": "Diesem Gerät ging beim Lesen des Modells der Speicher aus. Schließen Sie andere Tabs oder Apps und versuchen Sie es erneut.",
+      "noModel": "Das Modell ist nicht mehr geladen. Öffnen Sie es erneut und versuchen Sie es noch einmal.",
+      "generic": "Das Modell konnte für diese Korrektur nicht gelesen werden. Versuchen Sie es erneut."
+    }
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab. Exportieren Sie mit denselben gemeinsamen Koordinaten und derselben Kartenkonvertierung wie die Referenz.",
+      "project-storey-offset": "Die Geschosshöhen weichen vom Referenzmodell {{reference}} ab. Richten Sie die Ebenen vor dem Export an der Referenz aus.",
+      "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz.",
+      "project-discipline-misplaced": "Die Disziplin dieses Modells passt nicht zu einigen seiner Elemente ({{classes}}), z. B. Kanäle in einem Tragwerksmodell. Vermutlich wurde es mit falschem Umfang oder Filter exportiert, oder diese Elemente gehören in das Modell einer anderen Disziplin. Prüfen Sie den Exportfilter oder verschieben Sie sie in das richtige Modell."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Tragwerkspraxis: Stützen, Träger und Stäbe tragen Profil und Material an ihrem Typ (IfcColumnType, IfcBeamType); Stahlmengenermittlung und Statik-Austausch lesen sie dort.",
+        "RULE_MISSING_STOREY": "Tragwerksmodelle werden Geschoss für Geschoss mit der Architektur koordiniert; Bauteile außerhalb eines Geschosses lassen sich den Referenzebenen nicht zuordnen."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Architekturmodelle erzeugen Tür-, Fenster- und Wandlisten aus ihren Typen; Elemente ohne Typ fehlen darin."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "TGA-Praxis: Segmente und Endgeräte werden an ihrem Typ dimensioniert und spezifiziert (z. B. IfcDuctSegmentType); ohne ihn bleiben Anlagenlisten leer."
+      }
+    }
   }
 }

@@ -5,9 +5,9 @@
 // builder the district uses at Simple — so a cell looks like the district, not
 // like a second product.
 //
-// IN  { type:'build-cell', id, template, x, y, lod, anchorLat, anchorLon,
+// IN  { type:'build-cell', id, template, x, y, tile, lod, anchorLat, anchorLon,
 //       contextTone, exclude }
-// OUT { type:'cell', id, attributes, index, origin, ranges, triangles, buildings }
+// OUT { type:'cell', id, attributes, index, origin, ranges, triangles, buildings, quarters }
 //     | { type:'error', id, message }
 
 import * as THREE from 'three'
@@ -17,28 +17,37 @@ import {
   CELL_Z, CELL_DATA_Z, cellDataTile, groupRings, simplifyRing, ringArea2,
   FAR_TOLERANCE_M, FAR_MIN_AREA_M2, type CellLod, type Pt,
 } from '../lib/geo/city-cells'
+import {
+  cellLook, tileHeightPrior, seedTrees, LANDMARK_HEIGHT_M, LANDMARK_FULL_RING_M,
+} from '../lib/geo/city-cells-look'
+import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 export interface CellRequest {
   type: 'build-cell'
   id: number
   /** OpenMapTiles URL template (from the TileJSON). */
   template: string
-  /** Cell address at CELL_Z. */
+  /** Address at CELL_Z — or, with `tile`, of the whole z14 data tile. */
   x: number
   y: number
+  /** One mesh for all four cells of the data tile (far level only). */
+  tile?: boolean
   lod: CellLod
   /** The scene's anchor: sets the metres → scene scale, as for the district. */
   anchorLat: number
   anchorLon: number
   contextTone: ContextTone
   /**
-   * The full-detail district's box, centred-normalized mercator. A building
-   * whose outline touches it is the district's to draw, never the cell's.
+   * The full-detail district's boxes (the anchor's, plus the blocks that
+   * follow the camera), centred-normalized mercator. A building whose outline
+   * touches one is the district's to draw, never the cell's.
    */
-  exclude: { minNx: number; maxNx: number; minNy: number; maxNy: number } | null
+  exclude: ExcludeBox | ExcludeBox[] | null
 }
 
-export interface CellAttribute { name: string; array: Float32Array | Uint8Array | Int8Array; itemSize: number; normalized: boolean }
+export interface ExcludeBox { minNx: number; maxNx: number; minNy: number; maxNy: number }
+
+export interface CellAttribute { name: string; array: Float32Array | Uint8Array | Int8Array | Uint16Array; itemSize: number; normalized: boolean }
 
 export type CellResponse =
   | {
@@ -51,6 +60,8 @@ export type CellResponse =
     ranges: Uint32Array
     triangles: number
     buildings: number
+    /** With `tile`: triangles of each of its four cells, in tileCells order. */
+    quarters: number[] | null
   }
   | { type: 'error'; id: number; message: string }
 
@@ -63,7 +74,24 @@ interface TileBuilding {
   x0: number; y0: number; x1: number; y1: number
 }
 
-interface DecodedTile { extent: number; buildings: TileBuilding[] }
+interface GreenPoly { outer: Pt[]; holes: Pt[][] }
+
+interface DecodedTile {
+  extent: number
+  buildings: TileBuilding[]
+  /** Parks and woods of the same tile: where the mid level seeds canopies. */
+  green: GreenPoly[]
+  /** Median measured height of the tile, for its unmeasured buildings. */
+  prior: number | null
+}
+
+/** `landcover` classes that read as trees from above. */
+const TREE_COVER = new Set(['wood', 'forest', 'park', 'grass', 'scrub'])
+/** Canopies per mid cell, at most: ~25 mid cells keep the city under 8 000. */
+export const TREES_PER_CELL = 300
+/** Canopy grid spacing, m. */
+const TREE_SPACING_M = 14
+const TREE_GREENS = ['#4f6b3a', '#5a7440', '#45603a', '#62783f']
 
 /** Decoded data tiles: four cells share one, and neighbours are asked for next. */
 const TILE_CACHE = 6
@@ -74,15 +102,27 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
   const hit = tiles.get(key)
   if (hit) { tiles.delete(key); tiles.set(key, hit); return hit }
   const p = (async (): Promise<DecodedTile | null> => {
-    const res = await fetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
+    const res = await gatedFetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
     // No tile is not an error: the sea has none.
-    if (res.status === 204 || res.status === 404) return { extent: 4096, buildings: [] }
+    if (res.status === 204 || res.status === 404) return { extent: 4096, buildings: [], green: [], prior: null }
     if (!res.ok) throw new Error(`data tile HTTP ${res.status}`)
     const buf = await res.arrayBuffer()
-    if (buf.byteLength === 0) return { extent: 4096, buildings: [] }
+    if (buf.byteLength === 0) return { extent: 4096, buildings: [], green: [], prior: null }
     const [{ VectorTile }, { default: Pbf }] = await Promise.all([import('@mapbox/vector-tile'), import('pbf')])
-    const layer = new VectorTile(new Pbf(buf)).layers.building
-    if (!layer) return { extent: 4096, buildings: [] }
+    const vt = new VectorTile(new Pbf(buf))
+    const layer = vt.layers.building
+    const green: GreenPoly[] = []
+    for (const name of ['park', 'landcover'] as const) {
+      const gl = vt.layers[name]
+      if (!gl) continue
+      for (let i = 0; i < gl.length; i++) {
+        const f = gl.feature(i)
+        if (f.type !== 3) continue
+        if (name === 'landcover' && !TREE_COVER.has(String(f.properties.class))) continue
+        for (const poly of groupRings(f.loadGeometry() as unknown as Pt[][])) green.push(poly)
+      }
+    }
+    if (!layer) return { extent: 4096, buildings: [], green, prior: null }
     const extent = layer.extent
     const buildings: TileBuilding[] = []
     for (let i = 0; i < layer.length; i++) {
@@ -111,7 +151,7 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
         })
       }
     }
-    return { extent, buildings }
+    return { extent, buildings, green, prior: tileHeightPrior(buildings.map((b) => b.heightM)) }
   })()
   p.catch(() => { tiles.delete(key) })
   tiles.set(key, p)
@@ -120,55 +160,95 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
 }
 
 self.onmessage = (e: MessageEvent<CellRequest>): void => {
+  setNetOffline((e.data as { offline?: boolean } | undefined)?.offline === true)
   if (e.data?.type === 'build-cell') void build(e.data)
 }
 
 async function build(req: CellRequest): Promise<void> {
   try {
-    const t = cellDataTile(req)
+    const t = req.tile ? { z: CELL_DATA_Z, x: req.x, y: req.y } : cellDataTile(req)
     const tile = await dataTile(req.template, t.z, t.x, t.y)
     if (!tile) throw new Error('no data tile')
     const k = 2 ** (CELL_Z - CELL_DATA_Z)
     const E = tile.extent
-    // The cell's quarter of the tile, tile units.
-    const qx0 = ((req.x % k) * E) / k, qx1 = qx0 + E / k
-    const qy0 = ((req.y % k) * E) / k, qy1 = qy0 + E / k
+    // The cell's quarter of the tile (or the whole tile), tile units.
+    const qx0 = req.tile ? 0 : ((req.x % k) * E) / k, qx1 = req.tile ? E : qx0 + E / k
+    const qy0 = req.tile ? 0 : ((req.y % k) * E) / k, qy1 = req.tile ? E : qy0 + E / k
+    const quarterOf = (cx: number, cy: number): number =>
+      Math.min(k - 1, Math.floor((cy / E) * k)) * k + Math.min(k - 1, Math.floor((cx / E) * k))
     const n = 2 ** CELL_DATA_Z
-    // The district's box in THIS tile's units (y down).
-    const ex = req.exclude && {
-      x0: ((req.exclude.minNx + 0.5) * n - t.x) * E, x1: ((req.exclude.maxNx + 0.5) * n - t.x) * E,
-      y0: ((0.5 - req.exclude.maxNy) * n - t.y) * E, y1: ((0.5 - req.exclude.minNy) * n - t.y) * E,
-    }
+    // The district's boxes in THIS tile's units (y down).
+    const exs = (req.exclude ? (Array.isArray(req.exclude) ? req.exclude : [req.exclude]) : []).map((x) => ({
+      x0: ((x.minNx + 0.5) * n - t.x) * E, x1: ((x.maxNx + 0.5) * n - t.x) * E,
+      y0: ((0.5 - x.maxNy) * n - t.y) * E, y1: ((0.5 - x.minNy) * n - t.y) * E,
+    }))
     const metresPerUnit = (40_075_016.686 * Math.cos((req.anchorLat * Math.PI) / 180)) / n / E
     const toLatLon = (p: Pt): { lat: number; lon: number } => tilePointToLatLon(p.x, p.y, E, t.z, t.x, t.y)
 
+    const neutral = req.contextTone === 'neutral'
     const footprints: BuildingLike[] = []
+    /** Footprint id → the quarter of the tile it is centred in. */
+    const quarterById = new Map<string, number>()
     let i = 0
     for (const b of tile.buildings) {
       i++
       const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2
       // A building belongs to the cell its box is centred in — exactly one.
       if (cx < qx0 || cx >= qx1 || cy < qy0 || cy >= qy1) continue
-      if (ex && b.x0 < ex.x1 && b.x1 > ex.x0 && b.y0 < ex.y1 && b.y1 > ex.y0) continue
+      if (exs.some((ex) => b.x0 < ex.x1 && b.x1 > ex.x0 && b.y0 < ex.y1 && b.y1 > ex.y0)) continue
       let outer = b.outer
       let holes = b.holes
-      if (req.lod === 'far') {
-        if ((Math.abs(ringArea2(outer)) / 2) * metresPerUnit * metresPerUnit < FAR_MIN_AREA_M2) continue
+      // A landmark is what the far city is recognised by: never dropped for
+      // its area, and a tower keeps its whole outline (city-cells-look).
+      if (req.lod === 'far' && b.heightM < LANDMARK_FULL_RING_M) {
+        if (b.heightM < LANDMARK_HEIGHT_M
+          && (Math.abs(ringArea2(outer)) / 2) * metresPerUnit * metresPerUnit < FAR_MIN_AREA_M2) continue
         const simple = simplifyRing(outer, FAR_TOLERANCE_M / metresPerUnit)
         if (!simple) continue
         outer = simple
         holes = []
       }
+      const id = `omt/${t.x}/${t.y}/${i}`
+      if (req.tile) quarterById.set(id, quarterOf(cx, cy))
+      const ring = outer.map(toLatLon)
+      const c = toLatLon({ x: cx, y: cy })
+      const look = cellLook(id, c.lat, c.lon, b.heightM, tile.prior)
       footprints.push({
-        id: `omt/${t.x}/${t.y}/${i}`,
-        ring: outer.map(toLatLon),
+        id,
+        ring,
         holes: holes.length > 0 ? holes.map((h) => h.map(toLatLon)) : undefined,
         height: {
-          heightM: Math.max(3, b.heightM), minHeightM: b.minHeightM,
+          heightM: Math.max(3, look.heightM), minHeightM: b.minHeightM,
           // At or below 5 m OpenMapTiles is giving its own default, not data.
           estimated: b.heightM <= 5, basis: b.heightM <= 5 ? 'guess' : 'height',
         },
+        // A discreet context keeps the masses and drops the colour.
+        style: neutral ? undefined : { roofShape: 'flat', roofHeightM: 0, wallColor: look.wallColor, roofColor: look.roofColor },
       })
+    }
+    // Mid level: canopies in the tile's parks and woods, merged into the same
+    // mesh (no draw call of their own). A small raised crown with a pyramid top.
+    let trees = 0
+    if (req.lod === 'mid' && !neutral && tile.green.length > 0) {
+      const seeds = seedTrees(tile.green, TREE_SPACING_M / metresPerUnit, { x0: qx0, y0: qy0, x1: qx1, y1: qy1 }, TREES_PER_CELL)
+      const r = 3 / metresPerUnit
+      for (const [j, p] of seeds.entries()) {
+        if (exs.some((box) => p.x > box.x0 - r && p.x < box.x1 + r && p.y > box.y0 - r && p.y < box.y1 + r)) continue
+        const ring = Array.from({ length: 6 }, (_, k) => toLatLon({
+          x: p.x + r * Math.cos((k * Math.PI) / 3), y: p.y - r * Math.sin((k * Math.PI) / 3),
+        }))
+        const colour = TREE_GREENS[j % TREE_GREENS.length]
+        footprints.push({
+          id: `tree/${t.x}/${t.y}/${req.x}/${req.y}/${j}`,
+          ring,
+          height: { heightM: 10, minHeightM: 3, estimated: true, basis: 'guess' },
+          style: {
+            roofShape: 'pyramidal', roofHeightM: 4, roofTagged: true, roofHeightTagged: true,
+            wallColor: colour, roofColor: colour,
+          },
+        })
+        trees++
+      }
     }
 
     const built = footprints.length > 0
@@ -178,10 +258,22 @@ async function build(req: CellRequest): Promise<void> {
       })
       : null
     if (!built) {
-      post({ type: 'cell', id: req.id, attributes: [], index: null, origin: { x: 0, y: 0 }, ranges: new Uint32Array(0), triangles: 0, buildings: 0 }, [])
+      post({
+        type: 'cell', id: req.id, attributes: [], index: null, origin: { x: 0, y: 0 },
+        ranges: new Uint32Array(0), triangles: 0, buildings: 0, quarters: req.tile ? new Array<number>(k * k).fill(0) : null,
+      }, [])
       return
     }
     const g = built.geometry
+    // A canopy is not a wall: point its normals up, so the night pass never
+    // lays lit windows on a tree.
+    if (trees > 0) {
+      const n = g.attributes.normal.array as Float32Array
+      for (const r of built.ranges) {
+        if (!r.id.startsWith('tree/')) continue
+        for (let v = r.start; v < r.end; v++) { n[v * 3] = 0; n[v * 3 + 1] = 0; n[v * 3 + 2] = 1 }
+      }
+    }
     const attributes: CellAttribute[] = []
     const transfer: Transferable[] = []
     for (const [name, attr] of Object.entries(g.attributes)) {
@@ -196,10 +288,17 @@ async function build(req: CellRequest): Promise<void> {
     built.ranges.forEach((r, j) => { ranges[j * 2] = r.start; ranges[j * 2 + 1] = r.end })
     transfer.push(ranges.buffer)
     const vertices = g.attributes.position.count
+    const triangles = Math.round((index ? index.length : vertices) / 3)
+    let quarters: number[] | null = null
+    if (req.tile) {
+      quarters = new Array<number>(k * k).fill(0)
+      if (index) quarters.fill(Math.round(triangles / (k * k)))
+      else for (const r of built.ranges) quarters[quarterById.get(r.id) ?? 0] += (r.end - r.start) / 3
+    }
     post({
       type: 'cell', id: req.id, attributes, index,
       origin: { x: built.origin?.x ?? 0, y: built.origin?.y ?? 0 },
-      ranges, triangles: Math.round((index ? index.length : vertices) / 3), buildings: built.count,
+      ranges, triangles, buildings: built.count - trees, quarters,
     }, transfer)
   } catch (err) {
     post({ type: 'error', id: req.id, message: err instanceof Error ? err.message : String(err) }, [])
@@ -210,7 +309,10 @@ async function build(req: CellRequest): Promise<void> {
  * A whole city of cells is held at once, so every byte per vertex counts —
  * measured: 277 cells were 266 MB as the builder emits them (40 bytes a
  * vertex). Colours and normals do not need 32-bit floats: a byte each is more
- * than a facade seen from a kilometre can show. 22 bytes a vertex.
+ * than a facade seen from a kilometre can show, and a building's top height
+ * in whole metres is all the night wash reads. Positions stay floats here: the
+ * main thread seats each building on the ground and then packs them to 16
+ * bits (city-cells quantizePositions). 14 bytes a vertex on the GPU.
  */
 function pack(name: string, src: Float32Array): { array: CellAttribute['array']; normalized: boolean } {
   if (name === 'color') {
@@ -222,6 +324,11 @@ function pack(name: string, src: Float32Array): { array: CellAttribute['array'];
     const out = new Int8Array(src.length)
     for (let i = 0; i < src.length; i++) out[i] = Math.round(Math.min(1, Math.max(-1, src[i])) * 127)
     return { array: out, normalized: true }
+  }
+  if (name === 'aTopH') {
+    const out = new Uint16Array(src.length)
+    for (let i = 0; i < src.length; i++) out[i] = Math.round(Math.min(65_535, Math.max(0, src[i])))
+    return { array: out, normalized: false }
   }
   return { array: src, normalized: false }
 }

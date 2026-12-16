@@ -26,6 +26,7 @@
 //   CHROME_EXE  path to chrome.exe (default: standard Windows install)
 
 import { chromium } from 'playwright-core'
+import { execFileSync } from 'child_process'
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -173,10 +174,21 @@ for (const spec of selected) {
   }
 
   const pdf    = await print(renderBook({ ...context, pageNumbers }))
-  const pdfOut = path.join(PDF_DIR, spec.pdf)
+  // Paid books keep their PDF out of public/ (it must never be deployed as a
+  // static file); spec.pdfDir is repo-relative. Cover + OG stay in public/.
+  const pdfDir = spec.pdfDir ? path.join(ROOT, spec.pdfDir) : PDF_DIR
+  mkdirSync(pdfDir, { recursive: true })
+  const pdfOut = path.join(pdfDir, spec.pdf)
   writeFileSync(pdfOut, pdf)
   const pages = pageCount(pdf)
   console.log(`[ebook] wrote ${path.relative(ROOT, pdfOut)} — ${pages} pages, ${Math.round(pdf.length / 1024)} KB`)
+
+  // Paid books: sample-page PNGs for the sales page (never the PDF itself).
+  if (spec.pdfDir) {
+    execFileSync(process.execPath, [
+      path.join(ROOT, 'scripts/ebook/render-previews.mjs'), pdfOut, path.join(PDF_DIR, spec.id),
+    ], { stdio: 'inherit' })
+  }
 
   // Cover image for the landing — the real cover, not a mock-up.
   const coverOut = path.join(PDF_DIR, spec.cover)

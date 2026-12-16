@@ -24,6 +24,10 @@
  * Free tier limits (2026): CF Workers 100,000 req/day · Resend 3,000 emails/month.
  */
 
+import { BENCH_SAMPLE, gateWrite, nextBenchWrite, originBlocked, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
+import { TURNSTILE_ROUTES, verifyTurnstile, tokenFromRequest } from '../src/lib/spend/turnstile.ts'
+import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash, sendPreviewMail } from '../src/lib/leads/lead-mail.ts'
+
 const ALLOWED_ORIGINS = [
   'https://www.ifcvieweronline.eu',
   'https://ifcvieweronline.eu',
@@ -175,16 +179,33 @@ async function handleSubscribe(request, env, cors) {
     return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, cors ?? {})
   }
 
-  const { email, source = 'landing', locale = 'en' } = body
+  // Honeypot: a hidden `website` field real users never fill. Pretend success, write nothing.
+  if (typeof body.website === 'string' && body.website.trim()) {
+    return jsonResponse({ ok: true }, 200, cors ?? {})
+  }
+
+  const lead = normalizeSubscribe(body)
+  const { email, source, locale } = lead
 
   if (!isValidEmail(email)) {
     return jsonResponse({ ok: false, error: 'Invalid email address' }, 422, cors ?? {})
+  }
+
+  // Our own copy first (one record per email per interest, KV): the lead is
+  // kept even if Resend is down, and this is what /subscribers lists. Sends
+  // the single confirmation only when LEAD_MAIL_LIVE=true (default off).
+  let outcome = { stored: false, duplicate: false, mailed: false }
+  try {
+    outcome = await recordLead(env, lead)
+  } catch (err) {
+    console.error('[worker] lead store failed:', err instanceof Error ? err.message : 'unknown')
   }
 
   const audienceId = env.RESEND_AUDIENCE_ID
   const apiKey     = env.RESEND_API_KEY
 
   if (!apiKey || !audienceId) {
+    if (outcome.stored) return jsonResponse({ ok: true, already: outcome.duplicate }, 200, cors ?? {})
     console.error('[worker] Missing RESEND_API_KEY or RESEND_AUDIENCE_ID secret')
     return jsonResponse({ ok: false, error: 'Service not configured' }, 503, cors ?? {})
   }
@@ -204,7 +225,7 @@ async function handleSubscribe(request, env, cors) {
           unsubscribed: false,
           first_name: '',
           last_name:  '',
-          data: { source, locale, signed_up_at: new Date().toISOString() },
+          data: { source, locale, surface: lead.surface, interest: lead.interest, plan: lead.plan, signed_up_at: new Date().toISOString() },
         }),
       },
     )
@@ -220,10 +241,88 @@ async function handleSubscribe(request, env, cors) {
     // Log the status only — the Resend error body can echo the submitted email
     // address, and personal data must not leak into logs (GDPR data minimisation).
     console.error('[worker] Resend error status:', resendRes.status)
+    if (outcome.stored) return jsonResponse({ ok: true, already: outcome.duplicate }, 200, cors ?? {})
     return jsonResponse({ ok: false, error: 'Subscription failed' }, 500, cors ?? {})
   }
 
   return jsonResponse({ ok: true }, 200, cors ?? {})
+}
+
+async function handleUnsubscribe(url, env) {
+  const email = String(url.searchParams.get('e') ?? '').trim().toLowerCase()
+  const token = String(url.searchParams.get('t') ?? '')
+  const appUrl = env.APP_URL || DEFAULT_APP_URL
+  const page = (title, desc, status) => new Response(renderMessageHtml(appUrl, title, desc), {
+    status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+  })
+  if (!(await verifyUnsubscribe(env.LEAD_UNSUB_SECRET, email, token))) {
+    return page('Link not valid', 'This unsubscribe link is not valid. Reply to any of our emails and we will remove you by hand.', 400)
+  }
+  if (env.LEADS) await env.LEADS.put(`unsub:${await emailHash(email)}`, new Date().toISOString())
+  if (env.RESEND_API_KEY && env.RESEND_AUDIENCE_ID) {
+    try {
+      await fetch(`https://api.resend.com/audiences/${env.RESEND_AUDIENCE_ID}/contacts/${encodeURIComponent(email)}`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ unsubscribed: true }),
+      })
+    } catch { /* KV flag above already stops our mail */ }
+  }
+  return page('Unsubscribed', 'Done. You will not get more emails from IFC Viewer Online.', 200)
+}
+
+const SUBSCRIBER_FIELDS = ['created_at', 'last_at', 'count', 'interest', 'source', 'surface', 'plan', 'locale', 'email', 'mailed_at', 'consent']
+
+/**
+ * POST /mail-preview {to, kind, locale} — Bearer LEADS_ADMIN_TOKEN.
+ * Sends one rendered lifecycle/lead mail to a test inbox with "[TEST] " in the
+ * subject. Inside the shared mail budget and KILL_MAIL; never stores a lead.
+ */
+async function handleMailPreview(request, env) {
+  const auth = request.headers.get('Authorization') ?? ''
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
+  if (!env.LEADS_ADMIN_TOKEN || !safeEqual(token, env.LEADS_ADMIN_TOKEN)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
+  }
+  let body
+  try { body = await request.json() } catch { return jsonResponse({ ok: false, error: 'Bad JSON' }, 400) }
+  if (!body || typeof body !== 'object') return jsonResponse({ ok: false, error: 'Bad JSON' }, 400)
+  const r = await sendPreviewMail(env, body)
+  return r.ok ? jsonResponse({ ok: true }) : jsonResponse({ ok: false, error: r.error }, r.status)
+}
+
+/** GET /subscribers[?interest=clash][&source=pain:][&format=json] — Bearer LEADS_ADMIN_TOKEN. */
+async function handleSubscribersExport(request, url, env) {
+  const auth = request.headers.get('Authorization') ?? ''
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
+  if (!env.LEADS_ADMIN_TOKEN || !safeEqual(token, env.LEADS_ADMIN_TOKEN)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized' }, 401)
+  }
+  if (!env.LEADS) return jsonResponse({ ok: false, error: 'LEADS not bound' }, 503)
+  const interest = (url.searchParams.get('interest') ?? '').replace(/[^a-z0-9_]/g, '')
+  const sourcePrefix = url.searchParams.get('source') ?? ''
+  const rows = []
+  let cursor
+  do {
+    const pageRes = await env.LEADS.list({ prefix: interest ? `sub:${interest}:` : 'sub:', cursor })
+    for (const k of pageRes.keys) {
+      const raw = await env.LEADS.get(k.name)
+      if (!raw) continue
+      try {
+        const r = JSON.parse(raw)
+        if (!sourcePrefix || String(r.source ?? '').startsWith(sourcePrefix)) rows.push(r)
+      } catch { /* skip */ }
+    }
+    cursor = pageRes.list_complete ? undefined : pageRes.cursor
+  } while (cursor)
+  rows.sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+  const noStore = { 'Cache-Control': 'no-store' }
+  if (url.searchParams.get('format') === 'json') return jsonResponse({ ok: true, subscribers: rows }, 200, noStore)
+  const csv = [SUBSCRIBER_FIELDS.join(','), ...rows.map((r) => SUBSCRIBER_FIELDS.map((f) => csvCell(r[f])).join(','))].join('\r\n')
+  return new Response('﻿' + csv + '\r\n', {
+    status: 200,
+    headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="subscribers.csv"', ...noStore },
+  })
 }
 
 // ── Report rendering ──────────────────────────────────────────────────────────
@@ -783,6 +882,8 @@ async function readBench(env) {
       sum:   Number.isFinite(o.sum) ? o.sum : 0,
       sumSq: Number.isFinite(o.sumSq) ? o.sumSq : 0,
       hist,
+      day:    typeof o.day === 'string' ? o.day : undefined,
+      writes: toCount(o.writes),
     }
   } catch {
     return emptyBench()
@@ -812,8 +913,10 @@ function benchStats(b) {
 }
 
 async function handleBenchPost(request, env, cors) {
-  // Light per-IP guard (fail-open) so a script can't trivially skew the average.
-  if (!(await underLimit(env.REPORT_LIMITER, clientIp(request)))) {
+  // Per-IP guard (fail-open) so a script can't trivially skew the average:
+  // its own tight limiter (5/min), then the shared report one.
+  if (!(await underLimit(env.BENCH_LIMITER, clientIp(request))) ||
+      !(await underLimit(env.REPORT_LIMITER, clientIp(request)))) {
     return jsonResponse({ ok: false, error: 'Too many requests' }, 429, {
       ...(cors ?? {}), 'Retry-After': '60',
     })
@@ -835,12 +938,20 @@ async function handleBenchPost(request, env, cors) {
     return jsonResponse({ ok: false, error: 'Invalid score' }, 422, cors ?? {})
   }
 
+  // Sampled: KV free tier allows 1,000 writes/day for the whole account.
+  if (Math.random() >= 1 / BENCH_SAMPLE) return jsonResponse({ ok: true, stored: false }, 200, cors ?? {})
+  const w = BENCH_SAMPLE
   const s = Math.round(score)
   const cur = (await readBench(env)) ?? emptyBench()
-  cur.n     += 1
-  cur.sum   += s
-  cur.sumSq += s * s
-  cur.hist[Math.min(9, Math.floor(s / 10))] += 1
+  // Daily cap lives inside the same object → no extra KV write.
+  const stamp = nextBenchWrite(cur)
+  if (!stamp) return jsonResponse({ ok: true, stored: false }, 200, cors ?? {})
+  cur.day    = stamp.day
+  cur.writes = stamp.writes
+  cur.n     += w
+  cur.sum   += s * w
+  cur.sumSq += s * s * w
+  cur.hist[Math.min(9, Math.floor(s / 10))] += w
 
   try {
     await env.BENCH.put(BENCH_KEY, JSON.stringify(cur))
@@ -1334,6 +1445,9 @@ const b64utf8 = (s) => {
 /** Best effort: a failed mail never fails the booking. */
 async function sendBookingMail(env, b, cancel) {
   if (!env.RESEND_API_KEY || !env.BOOKING_FROM) return false
+  // Shared Resend budget (daily <=50, monthly <=2,500); over it the booking still stands.
+  const mailCount = env.BOOKING_NOTIFY ? 2 : 1
+  if (!(await mailBudgetOk(env.LEADS, env, new Date(), mailCount))) return false
   const L = BOOKING_MAIL[b.lang] ?? BOOKING_MAIL.en
   let when
   try {
@@ -1364,7 +1478,7 @@ async function sendBookingMail(env, b, cancel) {
         headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: env.BOOKING_FROM, reply_to: env.BOOKING_REPLY_TO || 'hola@ifcvieweronline.eu', ...m, attachments: [{ filename: 'call.ics', content: ics }] }),
       })
-      if (!res.ok) { ok = false; console.error('[worker] booking mail', res.status) }
+      if (!res.ok) { ok = false; console.error('[worker] booking mail', res.status) } else await recordMail(env.LEADS, 1)
     } catch { ok = false }
   }
   return ok
@@ -1479,6 +1593,24 @@ export default {
         return new Response(null, { status: 204, headers: c })
       }
 
+      // ── Abuse guard: public write routes need one of our own Origins (no KV touched).
+      // /unsubscribe is deliberately not listed — opting out must always work.
+      if (originBlocked(url.pathname, request.method, request.headers.get('Origin'))) {
+        return jsonResponse({ ok: false, error: 'Forbidden origin' }, 403)
+      }
+
+      // ── Bot check (Turnstile) on email/lead forms, before any KV or mail ────
+      if (request.method === 'POST' && TURNSTILE_ROUTES.includes(url.pathname)) {
+        const human = await verifyTurnstile(env.TURNSTILE_SECRET, await tokenFromRequest(request), request.headers.get('CF-Connecting-IP'))
+        if (!human) return jsonResponse({ ok: false, error: 'bot_check' }, 403, cors)
+      }
+
+      // ── Spend guard: kill switch + global daily write cap (fails closed) ────
+      const gate = await gateWrite(env, env.LEADS ?? env.BENCH, url.pathname, request.method)
+      if (!gate.ok) {
+        return jsonResponse({ ok: false, error: gate.reason, message: TRY_LATER }, 503, { ...cors, 'Retry-After': '3600' })
+      }
+
       // ── Internal paths, reached only through the Vercel proxy ───────────────
       // These do the actual work. They are NOT the public URLs: keeping them
       // distinct is what stops Vercel→Worker→Vercel from looping, since the
@@ -1546,6 +1678,19 @@ export default {
       // Email capture
       if (url.pathname === '/subscribe' && request.method === 'POST') {
         return await handleSubscribe(request, env, corsHeaders(origin))
+      }
+      // Unsubscribe link in the confirmation mail (GET opens a page, POST is
+      // the one-click List-Unsubscribe-Post from mail clients).
+      if (url.pathname === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) {
+        return await handleUnsubscribe(url, env)
+      }
+      // Leads by interest/source for 1:1 follow-up (LEADS_ADMIN_TOKEN).
+      if (url.pathname === '/subscribers' && request.method === 'GET') {
+        return await handleSubscribersExport(request, url, env)
+      }
+      // Test sends of the mails to an inbox (LEADS_ADMIN_TOKEN, mail budget).
+      if (url.pathname === '/mail-preview' && request.method === 'POST') {
+        return await handleMailPreview(request, env)
       }
 
       return jsonResponse({ ok: false, error: 'Not found' }, 404, cors)

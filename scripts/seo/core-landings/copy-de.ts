@@ -1,4 +1,7 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/de'
+import { cde } from './cde/de'
+import { workflows } from './workflows/de'
 
 // German copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Vendor quotes stay in English inside „…“.
@@ -16,6 +19,10 @@ export const copy: LangCopy = {
     pricing: 'Preise',
     embedCta: 'Validierung an einer Beispiel-IFC ausführen',
     embedSub: 'Lädt den Validator in diese Seite. Es wird nichts hochgeladen.',
+    rulesLabel: 'Die Regeln',
+    rulesTitle: 'Alle Regeln, die der IFC-Validator prüft',
+    rulesSub: '{n} Regeln, gruppiert wie im Validator. Jede verweist darauf, was sie bedeutet und wie man den Fehler in Revit, Archicad, Tekla, Allplan oder Civil 3D behebt.',
+    deliveryNote: 'Modelle von Nachunternehmern prüfen? Anforderungen einmal festlegen und einen Link schicken: <a>Demo der Lieferkontrolle ausprobieren</a> (auf Englisch).',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -91,7 +98,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Nichts. Der Viewer, die 44 Regeln, IDS, die Korrekturen und jeder Export auf dieser Seite sind kostenlos, ohne Konto, auch für kommerzielle Arbeit. Der Quellcode ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne (Pro für 19 € im Monat, Team für 35 € pro Bearbeiter im Monat) sind für Dinge gedacht, die einen Server brauchen, etwa das Speichern von Modellen und gespeicherte Regelsätze. Sie sind noch nicht im Verkauf; auf der [Preisseite](pricing) steht, was jeder Plan enthalten wird.',
+            'Bezahlte Pläne sind für Dinge gedacht, die einen Server brauchen, etwa das Speichern von Modellen und gespeicherte Regelsätze. Sie sind noch nicht im Verkauf; auf der [Preisseite](pricing) steht, was jeder Plan enthalten wird.',
           ],
         },
       ],
@@ -353,7 +360,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preis', h2: 'Was es kostet',
           ps: [
             'Der Viewer, die Regeln, IDS, die Korrekturen und die Exporte sind kostenlos, ohne Konto, auch für kommerzielle Projekte. Der Quellcode ist unter der MIT-Lizenz auf [GitHub](github) öffentlich.',
-            'Bezahlte Pläne (Pro für 19 € im Monat, Team für 35 € pro Bearbeiter im Monat) werden Dinge ergänzen, die einen Server brauchen; sie sind noch nicht im Verkauf. Siehe die [Preisseite](pricing).',
+            'Bezahlte Pläne werden Dinge ergänzen, die einen Server brauchen; sie sind noch nicht im Verkauf. Siehe die [Preisseite](pricing).',
           ],
         },
       ],
@@ -537,5 +544,8 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['Eine IFC auf Ihrem Mac öffnen', 'Im Browser, kostenlos, ohne Installation.'],
     },
+    tender,
+    cde,
+    workflows,
   },
 }

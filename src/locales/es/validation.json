@@ -68,6 +68,10 @@
     "fixable": "Corregible automáticamente",
     "jumpToElement": "Ir al elemento en 3D",
     "applyFix": "Aplicar corrección",
+    "createIssue": "Crear incidencia",
+    "issueCreated": "Incidencia #{{n}} creada para el equipo",
+    "issueExists": "Ya está abierta como incidencia #{{n}}",
+    "issueFailed": "No se pudo crear la incidencia ({{error}})",
     "fixApplied": "Corrección aplicada",
     "pendingFix": "Corrección pendiente",
     "ruleId": "Regla",
@@ -322,7 +326,8 @@
       "revit": "Revit",
       "archicad": "ArchiCAD",
       "tekla": "Tekla",
-      "allplan": "Allplan"
+      "allplan": "Allplan",
+      "civil3d": "Civil 3D"
     },
     "detected": "Exportado desde {{app}}"
   },
@@ -520,5 +525,163 @@
   "runDiff": {
     "summary": "Desde la última ejecución: {{resolved}} resueltos · {{added}} nuevos",
     "scoreDelta": "{{delta}} pts"
+  },
+  "painCard": {
+    "aria": "Oferta de control de entregas",
+    "idsFailed_one": "{{count}} de {{total}} requisito IDS no se cumple en este modelo",
+    "idsFailed_other": "{{count}} de {{total}} requisitos IDS no se cumplen en este modelo",
+    "scoreLow": "Health Score {{score}}: por debajo del {{min}} que aceptarías",
+    "offer": "Comprueba cada entrega de los subcontratistas con estos requisitos antes de aceptarla.",
+    "product": "Control de entregas IFC (acceso anticipado)",
+    "cta": "Configurar control de entregas",
+    "emailLabel": "O deja tu email para el acceso anticipado:",
+    "submit": "Pedir acceso",
+    "thanks": "Gracias, te escribiremos sobre el acceso anticipado.",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "dismiss": "Descartar"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} desde la última revisión",
+    "versus": "{{cur}} frente a {{prev}}: {{fixed}} corregidas, {{added}} nuevas",
+    "changes": "{{fixed}} corregidas, {{added}} nuevas",
+    "firstRun": "Revisión guardada para {{project}}. Comprueba la próxima versión para ver la evolución.",
+    "deviceOnly": "Solo este dispositivo",
+    "deviceOnlyTitle": "Guardado en este navegador. No se sube nada.",
+    "synced": "Sincronizado",
+    "offer": "Conserva este historial en todos tus dispositivos. Gratis.",
+    "offerCta": "Iniciar sesión",
+    "offerDismiss": "Ahora no"
+  },
+  "autoFix": {
+    "headline_one": "Este modelo tiene {{count}} problema por el que te lo podrían devolver",
+    "headline_other": "Este modelo tiene {{count}} problemas por los que te lo podrían devolver",
+    "headlineCalm_one": "Buen modelo, pero {{count}} error aún podría hacer que te lo devuelvan",
+    "headlineCalm_other": "Buen modelo, pero {{count}} errores aún podrían hacer que te lo devuelvan",
+    "fixHere": "Arréglalos aquí gratis, uno a uno",
+    "fixAll": "Arreglar todo + certificado listo para enviar",
+    "packTitle": "El pack «arreglar todo»",
+    "packBody": "Un IFC corregido, un certificado PDF con tu logo y un enlace verificable que tu cliente puede abrir. Abre en enero de 2027.",
+    "anchor": "Lo mismo en Solibri: desde 1.428 €/año",
+    "reserve": "Avísame / reservar mi pack",
+    "emailPlaceholder": "tu@empresa.com",
+    "consent": "Acepto recibir un correo cuando abra el pack. Puedo darme de baja cuando quiera.",
+    "done": "Hecho. Te escribiremos cuando abra.",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "dismiss": "Ocultar"
+  },
+  "founder": {
+    "title": "Precio de fundador",
+    "offer": "Pro abre en enero de 2027. Deja tu email y te guardamos −30 % el primer año.",
+    "placeholder": "tu@empresa.com",
+    "emailLabel": "Email",
+    "submit": "Guardar mi precio",
+    "thanks": "Hecho: tu precio de fundador queda guardado. Te escribiremos cuando abra Pro.",
+    "already": "Ya estás en la lista: tu precio de fundador está guardado.",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "disabled": "Las altas no están abiertas en este sitio ahora mismo.",
+    "consent": "Solo usamos este email para avisarte cuando abra Pro. Baja en un clic.",
+    "aria": "Oferta de precio de fundador"
+  },
+  "brandLogo": {
+    "title": "Tu logo en los informes",
+    "hint": "Aparece en el informe de entrega y se guarda en el certificado. PNG, JPG o SVG, hasta 500 KB. Solo se guarda en este navegador.",
+    "upload": "Subir logo",
+    "replace": "Cambiar",
+    "remove": "Quitar",
+    "errType": "Usa un archivo PNG, JPG o SVG.",
+    "errSize": "El archivo pesa más de 500 KB.",
+    "errDecode": "No se ha podido leer la imagen.",
+    "errStorage": "No se ha podido guardar el logo en este navegador.",
+    "alt": "Tu logo"
+  },
+  "probableCause": {
+    "title": "Causa probable",
+    "tool": "Exportado desde {{tool}}",
+    "toolVersion": "Exportado desde {{tool}} {{version}}",
+    "evidence": "Basado en: {{rules}}",
+    "tools": {
+      "revit": "Revit",
+      "tekla": "Tekla Structures",
+      "archicad": "Archicad",
+      "allplan": "Allplan",
+      "vectorworks": "Vectorworks",
+      "civil3d": "Civil 3D",
+      "ifcopenshell": "IfcOpenShell / Bonsai",
+      "other": "otra herramienta",
+      "unknown": "una herramienta desconocida"
+    },
+    "advice": {
+      "revit-export-defaults": "El archivo parece exportado con la configuración por defecto: los elementos sin mapeo de clase IFC quedaron como proxies y las cantidades base estaban desactivadas. Configura el mapeo de clases IFC, activa \"Exportar cantidades base\" y vuelve a exportar.",
+      "revit-shared-coordinates": "El desplazamiento topográfico parece aplicado dos veces (en la ubicación del emplazamiento y en la conversión de mapa). Exporta con una sola base de coordenadas, por ejemplo \"Coordenadas compartidas\" con un exportador reciente.",
+      "tekla-no-storeys": "Todas las piezas están en un solo nivel. Asigna el modelo a plantas en la configuración de exportación para que cada pieza quede en su planta.",
+      "script-converter": "El archivo parece escrito por un script o conversor: la cabecera está vacía, falta OwnerHistory o la codificación de texto está rota. Corrige el script o la configuración del conversor.",
+      "guid-copy-cluster": "Varios elementos comparten el mismo GlobalId, típico de elementos o grupos copiados. Regenera los identificadores duplicados.",
+      "mapconversion-scale": "La escala de la conversión de mapa no coincide con la unidad de longitud del proyecto, así que el modelo queda desplazado 1000 veces. Ajusta la escala a la unidad (0,001 para milímetros).",
+      "project-georef-mismatch": "La georreferenciación difiere del modelo de referencia {{reference}}. Exporta con las mismas coordenadas compartidas y conversión de mapa que la referencia.",
+      "project-storey-offset": "Los niveles de planta difieren del modelo de referencia {{reference}}. Alinea los niveles con la referencia antes de exportar.",
+      "project-origin-shift": "Este modelo está situado lejos del modelo de referencia {{reference}}. Revisa las unidades y usa el origen compartido de la referencia.",
+      "project-discipline-misplaced": "La disciplina de este modelo no coincide con algunos de sus elementos ({{classes}}), p. ej. conductos en un modelo de estructura. Probablemente se exportó con un alcance o filtro equivocado, o esos elementos pertenecen al modelo de otra disciplina. Revisa el filtro de exportación o muévelos al modelo correcto."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Práctica estructural: pilares, vigas y barras llevan perfil y material en su tipo (IfcColumnType, IfcBeamType); la medición de acero y el intercambio con cálculo los leen de ahí.",
+        "RULE_MISSING_STOREY": "Los modelos de estructura se coordinan planta a planta con arquitectura; las piezas fuera de una planta no se pueden casar con los niveles de referencia."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Los modelos de arquitectura generan las tablas de puertas, ventanas y muros a partir de sus tipos; los elementos sin tipo quedan fuera."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Práctica MEP: tramos y terminales se dimensionan y especifican en su tipo (p. ej. IfcDuctSegmentType); sin él, las tablas de sistemas quedan vacías."
+      }
+    }
+  },
+  "verifiedFix": {
+    "nothingKept": "Se revirtieron todas las correcciones; el archivo no cambia. No hay nada que descargar.",
+    "running": "Aplicando correcciones y revalidando el archivo corregido…",
+    "score": "Puntuación {{before}} → {{after}}",
+    "resolved_one": "{{count}} resuelta",
+    "resolved_other": "{{count}} resueltas",
+    "rejected_one": "{{count}} corrección revertida",
+    "rejected_other": "{{count}} correcciones revertidas",
+    "review_one": "{{count}} corrección necesita revisión (no aplicada)",
+    "review_other": "{{count}} correcciones necesitan revisión (no aplicadas)",
+    "download": "Descargar IFC corregido",
+    "prepare": "Preparar IFC corregido",
+    "preparing": "Preparando…",
+    "prepareFailed": "No se pudo preparar; inténtalo de nuevo",
+    "scoreUpTo_one": "Puntuación {{before}} → hasta {{after}} (incl. {{count}} corrección por revisar)",
+    "scoreUpTo_other": "Puntuación {{before}} → hasta {{after}} (incl. {{count}} correcciones por revisar)",
+    "dismiss": "Descartar",
+    "blockedSize": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo en el navegador.",
+    "blockedDevice": "Correcciones añadidas sin revalidar: el archivo es demasiado grande para revalidarlo con seguridad en este dispositivo.",
+    "failed": "Correcciones añadidas, pero la revalidación falló.",
+    "failedDevice": "Correcciones añadidas sin volver a comprobar: este dispositivo no tenía memoria para hacerlo. Vuelve a validar en un ordenador para confirmar la puntuación."
+  },
+  "confirmFix": {
+    "open": "Revisar y arreglar",
+    "title": {
+      "geo": "Arreglar georreferencia y unidades",
+      "proxy": "Clasificar elementos proxy",
+      "qto": "Escribir cantidades calculadas"
+    },
+    "description": "No se escribe nada hasta que lo apliques. El archivo arreglado se vuelve a comprobar y cualquier arreglo que empeore la puntuación se deshace.",
+    "loading": "Leyendo el modelo…",
+    "blocked": {
+      "size": "Este modelo es demasiado grande para previsualizar arreglos en el navegador.",
+      "device": "Este modelo es demasiado grande para previsualizar arreglos en este dispositivo. Ábrelo en un ordenador."
+    },
+    "error": "No se pudo leer el modelo: {{message}}",
+    "noModel": "El modelo ya no está cargado.",
+    "apply": "Aplicar y comprobar",
+    "applying": "Aplicando y comprobando…",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "errors": {
+      "startup": "El lector del modelo no arrancó en este dispositivo. Inténtalo de nuevo en un momento.",
+      "memory": "Este dispositivo se quedó sin memoria al leer el modelo. Cierra otras pestañas o apps e inténtalo de nuevo.",
+      "noModel": "El modelo ya no está cargado. Ábrelo de nuevo y reintenta.",
+      "generic": "No se pudo leer el modelo para esta corrección. Inténtalo de nuevo."
+    }
   }
 }

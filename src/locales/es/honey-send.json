@@ -1,0 +1,12 @@
+{
+  "title": "¿Lo vas a enviar?",
+  "body": "Mándalo certificado: IFC corregido + informe con tu logo + enlace verificable.",
+  "reserve": "Avísame / reservar",
+  "dismiss": "Ahora no",
+  "emailPlaceholder": "Tu email",
+  "consent": "Acepto recibir un email sobre el envío certificado. Puedo darme de baja cuando quiera.",
+  "submit": "Reservar",
+  "sending": "Enviando…",
+  "done": "Reservado. Te escribiremos cuando esté listo. Tu exportación o enlace no cambia.",
+  "error": "No se pudo enviar. Revisa el email e inténtalo de nuevo."
+}

@@ -1,4 +1,6 @@
-export type Route = 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans'
+import type { ProxyTarget } from '../lib/autofix/proxy'
+
+export type Route = 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'delivery'
 export type ViewerStyle = 'shaded' | 'blueprint' | 'xray'
 export type LoadPhase = 'reading' | 'parsing' | 'uploading' | 'done'
 
@@ -246,6 +248,21 @@ export interface ValidationIssue {
    * and on results produced before the field existed.
    */
   scopeId?: number
+  /**
+   * RULE_ORPHAN_ELEMENT only: expressId of the storey the element most likely
+   * belongs to (its placement hangs off that storey, or its height falls in the
+   * storey's elevation range). Absent when no storey could be told apart.
+   */
+  suggestedContainerId?: number
+  /** RULE_PSET_BOOLEAN_AS_TEXT: the IfcPropertySingleValue line, its pset/property names, raw text and parsed boolean. */
+  propertyId?: number
+  psetName?: string
+  propName?: string
+  rawValue?: string
+  parsedBoolean?: boolean
+  /** RULE_EMPTY_PSET: the empty IfcPropertySet and the IfcRelDefinesByProperties lines that reference it. */
+  psetId?: number
+  relIds?: number[]
 }
 
 export interface ValidationResult {
@@ -266,6 +283,8 @@ export interface ValidationResult {
   unreadableEntities?: number
   /** 0–100 quality score, calculated client-side after worker returns. Higher = fewer issues. */
   qualityScore?: number
+  /** E-CONTEXT: capped model summary (2–5 KB) for context detection. Absent on older/cached results. */
+  contextSummary?: import('../lib/context/types').ContextSummaryV1
   metadata?: {
     /** Set when clash detection was capped at CLASH_ELEMENT_LIMIT elements. */
     clashCapped?: { checkedCount: number; totalCount: number }
@@ -432,6 +451,12 @@ export interface RulesConfig {
   RULE_COORDINATE_OFFSET?: boolean
   /** File size per physical element exceeds 500 KB — typically over-detailed geometry or embedded textures */
   RULE_FILE_SIZE_ANOMALY?: boolean
+
+  // ── Optional rules (OFF by default, NOT in DEFAULT_RULES — see OPTIONAL_RULE_METADATA)
+  /** Pset_*Common boolean property stored as text ("yes", "true", "1"…) */
+  RULE_PSET_BOOLEAN_AS_TEXT?: boolean
+  /** IfcPropertySet with no properties */
+  RULE_EMPTY_PSET?: boolean
 
   // ── Pro controls (Phase 3) ───────────────────────────────────────────────────
   /** Per-rule severity override, e.g. { RULE_MISSING_MATERIAL: 'error' }. Applied
@@ -610,7 +635,7 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
   RULE_EMPTY_NAME: {
     id: 'RULE_EMPTY_NAME', label: 'Nombre vacío',
     description: 'El elemento no tiene nombre asignado',
-    category: 'quality', standard: 'IFC schema', defaultSeverity: 'error', autoFixable: false,
+    category: 'quality', standard: 'IFC schema', defaultSeverity: 'warning', autoFixable: false,
   },
   RULE_EMPTY_LONGNAME: {
     id: 'RULE_EMPTY_LONGNAME', label: 'LongName vacío',
@@ -976,6 +1001,10 @@ export interface ValidationCertificate {
   generatedBy: string
   appVersion: string
   durationMs: number
+  /** Client logo (PNG/JPEG data URL) when the user set one. */
+  brandLogo?: string
+  /** Company name (W7 "Your brand on viewer and report") when the plan includes it. */
+  brandName?: string
 }
 
 // ── Rule i18n ─────────────────────────────────────────────────────────────────
@@ -1446,6 +1475,42 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
   },
 }
 
+// ── Optional rules ────────────────────────────────────────────────────────────
+// Off by default and deliberately kept OUT of DEFAULT_RULES and RULE_METADATA:
+// RULE_COUNT (and the signed `+rN` certificate version) count only the core
+// rules. Enable them per profile (custom profile editor) or via RulesConfig.
+
+export const OPTIONAL_RULE_METADATA: Record<string, RuleMetadata> = {
+  RULE_PSET_BOOLEAN_AS_TEXT: {
+    id: 'RULE_PSET_BOOLEAN_AS_TEXT', label: 'Boolean stored as text',
+    description: 'A Pset_*Common yes/no property holds text ("yes", "true", "1") instead of IfcBoolean',
+    category: 'quality', standard: 'IFC schema (Pset)', defaultSeverity: 'info', autoFixable: true,
+  },
+  RULE_EMPTY_PSET: {
+    id: 'RULE_EMPTY_PSET', label: 'Empty property set',
+    description: 'IfcPropertySet with no properties',
+    category: 'quality', standard: 'IFC schema', defaultSeverity: 'info', autoFixable: true,
+  },
+}
+
+export const OPTIONAL_RULE_IDS = Object.keys(OPTIONAL_RULE_METADATA)
+
+const OPTIONAL_RULE_TRANSLATIONS: Record<string, Record<string, { label: string; description: string }>> = {
+  en: {
+    RULE_PSET_BOOLEAN_AS_TEXT: { label: 'Boolean stored as text', description: 'A Pset_*Common yes/no property holds text ("yes", "true", "1") instead of IfcBoolean' },
+    RULE_EMPTY_PSET:           { label: 'Empty property set',     description: 'IfcPropertySet with no properties' },
+  },
+  es: {
+    RULE_PSET_BOOLEAN_AS_TEXT: { label: 'Booleano guardado como texto', description: 'Una propiedad sí/no de un Pset_*Common guarda texto ("yes", "true", "1") en vez de IfcBoolean' },
+    RULE_EMPTY_PSET:           { label: 'Property set vacío',           description: 'IfcPropertySet sin ninguna propiedad' },
+  },
+}
+
+/** Metadata for a core or optional rule. */
+export function getRuleMetadata(ruleId: string): RuleMetadata | undefined {
+  return RULE_METADATA[ruleId] ?? OPTIONAL_RULE_METADATA[ruleId]
+}
+
 /**
  * Returns the translated label for a rule ID.
  * Falls back to EN label, then RULE_METADATA base label, then the raw ruleId.
@@ -1455,6 +1520,8 @@ export function getRuleLabel(ruleId: string, locale = 'en'): string {
   return (
     RULE_TRANSLATIONS[lang]?.[ruleId]?.label ??
     RULE_TRANSLATIONS['en']?.[ruleId]?.label ??
+    OPTIONAL_RULE_TRANSLATIONS[lang]?.[ruleId]?.label ??
+    OPTIONAL_RULE_TRANSLATIONS['en']?.[ruleId]?.label ??
     RULE_METADATA[ruleId]?.label ??
     ruleId
   )
@@ -1469,6 +1536,8 @@ export function getRuleDescription(ruleId: string, locale = 'en'): string {
   return (
     RULE_TRANSLATIONS[lang]?.[ruleId]?.description ??
     RULE_TRANSLATIONS['en']?.[ruleId]?.description ??
+    OPTIONAL_RULE_TRANSLATIONS[lang]?.[ruleId]?.description ??
+    OPTIONAL_RULE_TRANSLATIONS['en']?.[ruleId]?.description ??
     RULE_METADATA[ruleId]?.description ??
     ruleId
   )
@@ -1488,9 +1557,22 @@ export type { AuthoringTool, RuleRemediation } from '../i18n/rule-remediation'
 export type EditDiff =
   | { type: 'RENAME';       expressId: number; field: 'Name' | 'LongName' | 'Description'; oldValue: string; newValue: string }
   | { type: 'FIX_GUID';     expressId: number; oldGuid: string; newGuid: string }
-  | { type: 'REPARENT';     expressId: number; oldParentExpressId: number; newParentExpressId: number }
+  /**
+   * Move an element. `relation: 'contain'` skips aggregation and writes spatial
+   * containment only; when the new parent has no IfcRelContainedInSpatialStructure
+   * yet, one is created with `newRelGuid` (orphan fix — oldParentExpressId is 0).
+   */
+  | { type: 'REPARENT';     expressId: number; oldParentExpressId: number; newParentExpressId: number; relation?: 'contain'; newRelGuid?: string }
   /** Edit an IfcPropertySingleValue inside a Pset. propExpressId is the express ID of the property line itself. */
-  | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string }
+  | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string
+      /** How NominalValue is written. Absent = text (as before); 'IfcBoolean' takes newValue 'true'/'false'. */
+      valueType?: 'IfcBoolean' }
+  /**
+   * Delete an (empty) IfcPropertySet `expressId`. Each IfcRelDefinesByProperties
+   * in `relIds` that defines only this pset is deleted too; one that also
+   * defines other psets (IFC4 set) just drops it from its definitions.
+   */
+  | { type: 'DELETE'; expressId: number; relIds: number[] }
   /**
    * Write georeferencing into `IfcSite` (RefLatitude / RefLongitude /
    * RefElevation), so a placement chosen in the app travels with the exported
@@ -1514,6 +1596,60 @@ export type EditDiff =
       oldLat: number | null
       oldLon: number | null
       oldElevationM: number | null
+    }
+  /**
+   * Proxy → class (F4, D-444). The raw line is rewritten in place with the same
+   * expressID, so every inverse relationship (containment, openings, psets,
+   * materials) stays valid. A typed proxy is refused unless `typeId` names its
+   * IfcBuildingElementProxyType, which is then rewritten to the matching *Type
+   * class (the IfcRelDefinesByType link is kept).
+   */
+  | { type: 'RECLASSIFY'; expressId: number; fromClass: 'IFCBUILDINGELEMENTPROXY'; toClass: ProxyTarget; typeId?: number }
+  /**
+   * Point an IfcAxis2Placement3D at a NEW IfcCartesianPoint (the old point may
+   * be shared, so it is never mutated). Coordinates in project length units.
+   */
+  | { type: 'SET_PLACEMENT_LOCATION'; axisPlacementId: number; oldCoords: [number, number, number]; newCoords: [number, number, number] }
+  /**
+   * LoGeoRef 50. IFC4/4x3: create or update IfcMapConversion + IfcProjectedCRS
+   * on the Model context `contextId`. IFC2x3: ePset_MapConversion +
+   * ePset_ProjectedCRS on the IfcSite `siteId` (needs `guids`).
+   * `scale: null` writes no Scale. `old` is for undo (null = there was none).
+   */
+  | {
+      type: 'SET_MAP_CONVERSION'
+      contextId: number
+      siteId: number
+      mode: 'create' | 'update'
+      eastings: number
+      northings: number
+      orthogonalHeight: number
+      xAxisAbscissa: number | null
+      xAxisOrdinate: number | null
+      scale: number | null
+      /** e.g. "EPSG:25831" */
+      crsName: string
+      old: { eastings: number; northings: number; orthogonalHeight: number; scale: number | null; crsName: string } | null
+      /** IFC2x3 only: GlobalIds for the two ePsets and their IfcRelDefinesByProperties (one each: IFC2x3 relates a single pset). */
+      guids?: { psetMap: string; psetCrs: string; rel: string; relCrs: string }
+    }
+  /** Replace (or re-prefix) the length unit in IfcUnitAssignment. prefix null = metre. */
+  | { type: 'SET_LENGTH_UNIT'; unitAssignmentId: number; oldUnitId: number | null; prefix: 'MILLI' | 'CENTI' | null }
+  /** IfcBuildingStorey.Elevation (project length units). E-PROJECT P9: align a model's storeys to the reference model. */
+  | { type: 'SET_STOREY_ELEVATION'; expressId: number; oldValue: number; newValue: number }
+  /**
+   * Add an IfcElementQuantity to an element (values in project units).
+   * Refused when the element already has a quantity set of that name: measured
+   * data is never overwritten.
+   */
+  | {
+      type: 'ADD_QTO'
+      expressId: number
+      qtoName: string
+      method: string
+      quantities: { name: string; kind: 'length' | 'area' | 'volume' | 'weight'; value: number }[]
+      qtoGuid: string
+      relGuid: string
     }
 
 export interface EditorCommand {

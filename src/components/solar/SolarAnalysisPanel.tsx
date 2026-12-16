@@ -17,6 +17,8 @@ import { useTranslation } from 'react-i18next'
 import { ViewportPanel } from '../ViewportPanel'
 import { ErrorBoundary } from '../ErrorBoundary'
 import { useSolarStore } from '../../stores/solarStore'
+import { computeHorizonInWorker } from '../../lib/solar-analysis/horizon-client'
+import type { HorizonMask } from '../../lib/solar-analysis/horizon'
 import { useSceneStore } from '../../stores/sceneStore'
 import {
   useSolarAnalysisStore, type PeriodChoice, type SkyModel, type Precision, type ClimateSource, type SolarAnalysisState,
@@ -186,6 +188,18 @@ function weatherKind(w: RunWeather | null): 'era5_hourly' | 'era5_typical' | 'ep
   if (!w) return 'clear'
   if (w.sky !== 'measured') return w.sky
   return w.source?.kind === 'epw' ? 'epw' : w.hourly ? 'era5_hourly' : 'era5_typical'
+}
+
+/** DEM horizon per site (worker; ~1.4 KB kept). null when it cannot be had: the run goes on without it. */
+const horizonCache = new Map<string, Promise<HorizonMask | null>>()
+function demHorizonFor(lat: number, lon: number, signal?: AbortSignal): Promise<HorizonMask | null> {
+  const k = `${lat.toFixed(4)},${lon.toFixed(4)}`
+  let p = horizonCache.get(k)
+  if (!p) {
+    p = computeHorizonInWorker({ lat, lon }, signal).catch(() => { horizonCache.delete(k); return null })
+    horizonCache.set(k, p)
+  }
+  return p
 }
 
 const CLIMATE_KEY = (lat: number, lon: number) => `ifc.climate.v1.${lat.toFixed(2)},${lon.toFixed(2)}`
@@ -537,8 +551,11 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
     // The weather and the path are read at the same moment, so what the run
     // says it used is what it used.
     const weather = weatherNow()
+    // Far terrain (DEM horizon, F5): sun instants behind the hills count as shaded.
+    const loc = useSolarStore.getState().location
+    const horizon = loc ? await demHorizonFor(loc.lat, loc.lon, ctrl.signal) : null
     const r = await sa.run(sensors, period, pathFor(period, minAltitudeDeg), {
-      onProgress: (f) => s.setRun({ progress: f }), signal: ctrl.signal, albedo: useSolarAnalysisStore.getState().albedo,
+      onProgress: (f) => s.setRun({ progress: f }), signal: ctrl.signal, albedo: useSolarAnalysisStore.getState().albedo, horizon,
     })
     runWeather.set(r, weather)
     return r

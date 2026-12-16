@@ -25,6 +25,7 @@
 import { BLOG_TOOLS, toolById, toolCopy, toolHref } from '../../src/lib/blog-tools'
 import { foundationalPosts, lastTouched, topicsFor, type Topic } from '../../src/lib/blog-topics'
 import { slugify as slugifyHeading } from '../../src/lib/blog-related'
+import { validatorLabel, validatorPath } from '../../src/lib/localized-landings'
 import path    from 'path'
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
 import {
@@ -36,11 +37,15 @@ import {
 import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
 import { filterBlogPosts, getBlogHubCopy, sortBlogPosts } from '../../src/lib/blog-hub'
 import { editorialCopy } from '../../src/lib/blog-editorial-copy'
+import { featureDemoCopy, featureDemoLinks } from '../../src/lib/blog-feature-demo-copy'
 import { bimoCopy } from '../../src/components/mascot/bimo-copy'
 import { serpWidth } from '../../src/lib/serp-width'
 import { HERO_SIZES, heroSources } from '../../src/lib/blog-hero'
-import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { localizedMediaSrc, localizedSrc } from '../../src/lib/blog-image-lang'
 import { withRights, type DigitalSourceType, type ImageRights } from './image-metadata'
+import { explainerCss, explainerFigure } from '../iso/figure'
+import { standaloneTokens } from '../iso/palette'
+import type { SceneId } from '../iso/scenes'
 
 const SITE = (process.env.VITE_SITE_URL || 'https://www.ifcvieweronline.eu').replace(/\/$/, '')
 const OG_IMAGE = `${SITE}/og-image.png`
@@ -145,8 +150,17 @@ export const LANG_CONFIG: Record<string, {
  * the same rule `getBlogPostsByLang` applies at runtime, so the static shells
  * and the SPA can never disagree about which URL a post lives at.
  */
-export function postsFor(lang: string): BlogPost[] {
+export function allPostsFor(lang: string): BlogPost[] {
   return EVERY_BLOG_POST.filter(p => (p.lang ?? 'en') === lang)
+}
+
+/**
+ * The posts of a language that are listed: blog index, topic hubs, sitemap,
+ * llms.txt. Unlisted posts (`unlisted: true`) still get their own page — with
+ * noindex — but appear in none of these.
+ */
+export function postsFor(lang: string): BlogPost[] {
+  return allPostsFor(lang).filter(p => !p.unlisted)
 }
 
 /** The language a URL prefix belongs to ('' → en, 'ja/' → ja). */
@@ -193,6 +207,8 @@ interface PageMeta {
   bodyFallback?: string
   publishedTime?: string
   modifiedTime?: string
+  /** Keep the page out of search results (unlisted posts). */
+  noindex?: boolean
 }
 
 /**
@@ -207,7 +223,7 @@ function tweakHtml(template: string, meta: PageMeta): string {
 
   html = html.replace(
     /(<meta\s+name="robots"\s+content=")[^"]*(")/,
-    '$1index, follow, max-image-preview:large, max-snippet:-1$2',
+    meta.noindex ? '$1noindex, follow$2' : '$1index, follow, max-image-preview:large, max-snippet:-1$2',
   )
 
   // 1. <title>
@@ -399,7 +415,7 @@ function postImages(post: BlogPost): SearchImage[] {
       // only capture of the full scene is one of these.
       add({ url: mediaUrl(block.poster), caption: block.posterAlt, credit: OWN_CREDIT })
     } else if (block.type === 'video') {
-      add({ url: mediaUrl(block.poster), caption: block.caption ?? block.title, credit: OWN_CREDIT })
+      add({ url: mediaUrl(localizedMediaSrc(block.poster, block.localized, post.lang ?? 'en')), caption: block.caption ?? block.title, credit: OWN_CREDIT })
     }
   }
   return images
@@ -545,12 +561,25 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
     case 'sketch-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="500" loading="lazy" decoding="async" /></figure><p><a href="/sketch/">${esc(block.labels.open)}</a></p></section>`
+    case 'explainer':
+      // The same figure the app fetches, inline: drawing, title and notes in the page's language.
+      return `<style>${standaloneTokens()}${explainerCss()}</style>${explainerFigure(block.scene as SceneId, langOf(prefix))}`
+    case 'feature-demo': {
+      // No iframe for a crawler: what the demo shows, the sample-data note and the ladder.
+      const lang = langOf(prefix)
+      const c = featureDemoCopy(lang)
+      const l = featureDemoLinks({ ...block, lang })
+      return `<section><h3>${esc(c.steps[block.step])}</h3><p>${esc(c.body)} ${esc(c.sample)}</p><ol><li><a href="${esc(l.free)}">${esc(c.ladder.free)}</a></li><li><a href="${esc(l.demoStart)}">${esc(c.ladder.demo)}</a></li><li><a href="${esc(l.waitlist)}">${esc(c.ladder.waitlist)}</a> · <a href="${esc(l.talk)}">${esc(c.ladder.talk)}</a></li></ol></section>`
+    }
     case 'tool-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /></figure><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
     case 'video': {
       const width = block.width ?? 1280
       const height = block.height ?? 720
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><a href="${esc(mediaUrl(block.src))}"><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.title)}" width="${width}" height="${height}" loading="lazy" decoding="async" /></a>${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure></section>`
+      const vlang = langOf(prefix)
+      const img = `<img src="${esc(mediaUrl(localizedMediaSrc(block.poster, block.localized, vlang)))}" alt="${esc(block.title)}" width="${width}" height="${height}" loading="lazy" decoding="async" />`
+      // No src yet: the video is still being recorded, so the poster links nowhere.
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure>${block.src ? `<a href="${esc(mediaUrl(localizedMediaSrc(block.src, block.localized, vlang)))}">${img}</a>` : img}${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure></section>`
     }
     case 'ifc-demo':
       return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><p>${esc(block.schema)} · ${esc(block.size)}</p><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
@@ -589,6 +618,7 @@ function postBodyFallback(post: BlogPost, prefix: string, primaryImage: SearchIm
           </header>
           ${post.content.map((block) => renderFallbackBlock(block, prefix)).join('\n          ')}
           ${post.references?.length ? `<section><h2>${esc(ui.references)}</h2><ol>${post.references.map((r) => `<li id="ref-${esc(r.id)}">${r.url ? `<a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>` : r.to ? `<a href="/${prefix}blog/${encodeURIComponent(r.to)}/">${esc(r.title)}</a>` : esc(r.title)}${r.source ? ` — ${esc(r.source)}` : ''}${r.note ? `. ${esc(r.note)}` : ''}</li>`).join('')}</ol></section>` : ''}
+          ${post.categorySlug === 'validation' ? `<p><a href="${SITE}/${validatorPath(post.lang ?? 'en')}">${esc(validatorLabel(post.lang ?? 'en'))}</a></p>` : ''}
           <p><a href="${articleUrl}">${esc(post.title)}</a></p>
         </article>
       </main>
@@ -908,8 +938,8 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
       result.errors++
     }
 
-    // Per-post pages
-    for (const post of posts) {
+    // Per-post pages — unlisted ones too, marked noindex.
+    for (const post of allPostsFor(lang)) {
       try {
         const canonical = `${SITE}/${cfg.prefix}blog/${post.slug}/`
         const images = postImages(post)
@@ -935,6 +965,7 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
             imageSrcSet: heroSrcSet(post, distDir),
             preloadImage: Boolean(post.heroImage),
             ogType: 'article',
+            noindex: post.unlisted,
             bodyFallback: postBodyFallback(post, cfg.prefix, primaryImage),
             publishedTime: isoDateTime(post.date),
             modifiedTime: isoDateTime(post.dateModified ?? post.date),
@@ -998,7 +1029,8 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
               description: video.description,
               thumbnailUrl: mediaUrl(video.thumbnailUrl),
               contentUrl: mediaUrl(video.contentUrl),
-              uploadDate: video.uploadDate,
+              // Google wants a full ISO 8601 datetime with a timezone.
+              uploadDate: /T/.test(video.uploadDate) ? video.uploadDate : `${video.uploadDate}T00:00:00+00:00`,
               duration: video.duration,
               embedUrl: canonical,
             }

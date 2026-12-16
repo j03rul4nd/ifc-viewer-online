@@ -1,0 +1,569 @@
+{
+ "kind": "disciplines",
+ "id": "disciplines",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-10",
+ "mixedMargin": 0.15,
+ "weights": {
+  "fileRole": 4,
+  "systems": 3,
+  "entityMix": 2,
+  "psets": 1,
+  "modelDetect": 1
+ },
+ "roleCodes": {
+  "A": {
+   "discipline": "architecture",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "B": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "S": {
+   "discipline": "structure",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "M": {
+   "discipline": "mep-hvac",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "H": {
+   "discipline": "mep-hvac",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "P": {
+   "discipline": "mep-plumbing",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "E": {
+   "discipline": "mep-electrical",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "W": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "Y": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "F": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "C": {
+   "discipline": "civil-infra",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "T": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "L": {
+   "discipline": "site-landscape",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "G": {
+   "discipline": "site-landscape",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "Q": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "I": {
+   "discipline": "interior",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "Z": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "K": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "X": {
+   "discipline": "coordination",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  },
+  "D": {
+   "discipline": "civil-infra",
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  }
+ },
+ "disciplines": [
+  {
+   "id": "architecture",
+   "roleCodes": [
+    "A"
+   ],
+   "ownedClasses": [
+    "IfcSpace",
+    "IfcDoor",
+    "IfcWindow",
+    "IfcCovering",
+    "IfcCurtainWall",
+    "IfcStair",
+    "IfcRailing",
+    "IfcFurniture"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcSpace",
+     "IfcDoor",
+     "IfcWindow",
+     "IfcCovering",
+     "IfcWall",
+     "IfcWallStandardCase",
+     "IfcCurtainWall",
+     "IfcStair",
+     "IfcRailing"
+    ],
+    "minShare": 0.35
+   },
+   "systemTypes": [],
+   "psets": [
+    "Pset_SpaceCommon",
+    "Pset_DoorCommon",
+    "Pset_WindowCommon",
+    "Pset_CoveringCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "structure",
+   "roleCodes": [
+    "S"
+   ],
+   "ownedClasses": [
+    "IfcColumn",
+    "IfcBeam",
+    "IfcFooting",
+    "IfcPile",
+    "IfcReinforcingBar",
+    "IfcReinforcingMesh",
+    "IfcTendon",
+    "IfcMechanicalFastener",
+    "IfcPlate",
+    "IfcMember"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcColumn",
+     "IfcBeam",
+     "IfcFooting",
+     "IfcPile",
+     "IfcReinforcingBar",
+     "IfcReinforcingMesh",
+     "IfcMember",
+     "IfcPlate",
+     "IfcSlab"
+    ],
+    "minShare": 0.5
+   },
+   "systemTypes": [],
+   "psets": [
+    "Pset_ColumnCommon",
+    "Pset_BeamCommon",
+    "Pset_FootingCommon",
+    "Pset_ReinforcingBarCommon",
+    "Pset_ConcreteElementGeneral"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "mep-hvac",
+   "roleCodes": [
+    "M",
+    "H"
+   ],
+   "ownedClasses": [
+    "IfcDuctSegment",
+    "IfcDuctFitting",
+    "IfcAirTerminal",
+    "IfcFan",
+    "IfcChiller",
+    "IfcBoiler",
+    "IfcUnitaryEquipment",
+    "IfcDamper"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcDuctSegment",
+     "IfcDuctFitting",
+     "IfcAirTerminal",
+     "IfcFan",
+     "IfcDamper",
+     "IfcFlowSegment",
+     "IfcFlowFitting"
+    ],
+    "minShare": 0.4
+   },
+   "systemTypes": [
+    "VENTILATION",
+    "AIRCONDITIONING",
+    "HEATING",
+    "CHILLEDWATER",
+    "EXHAUST"
+   ],
+   "psets": [
+    "Pset_DuctSegmentTypeCommon",
+    "Pset_AirTerminalTypeCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "mep-plumbing",
+   "roleCodes": [
+    "P"
+   ],
+   "ownedClasses": [
+    "IfcPipeSegment",
+    "IfcPipeFitting",
+    "IfcSanitaryTerminal",
+    "IfcValve",
+    "IfcPump",
+    "IfcTank",
+    "IfcWasteTerminal"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcPipeSegment",
+     "IfcPipeFitting",
+     "IfcSanitaryTerminal",
+     "IfcValve",
+     "IfcPump",
+     "IfcFlowSegment",
+     "IfcFlowFitting"
+    ],
+    "minShare": 0.4
+   },
+   "systemTypes": [
+    "DOMESTICCOLDWATER",
+    "DOMESTICHOTWATER",
+    "DRAINAGE",
+    "SEWAGE",
+    "RAINWATER",
+    "WATERSUPPLY"
+   ],
+   "psets": [
+    "Pset_PipeSegmentTypeCommon",
+    "Pset_SanitaryTerminalTypeCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "mep-electrical",
+   "roleCodes": [
+    "E"
+   ],
+   "ownedClasses": [
+    "IfcCableSegment",
+    "IfcCableCarrierSegment",
+    "IfcCableCarrierFitting",
+    "IfcLightFixture",
+    "IfcElectricDistributionBoard",
+    "IfcOutlet",
+    "IfcSwitchingDevice",
+    "IfcProtectiveDevice"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcCableSegment",
+     "IfcCableCarrierSegment",
+     "IfcCableCarrierFitting",
+     "IfcLightFixture",
+     "IfcOutlet",
+     "IfcSwitchingDevice",
+     "IfcElectricDistributionBoard"
+    ],
+    "minShare": 0.4
+   },
+   "systemTypes": [
+    "ELECTRICAL",
+    "LIGHTING",
+    "POWERGENERATION",
+    "COMMUNICATION",
+    "DATA",
+    "SECURITY"
+   ],
+   "psets": [
+    "Pset_LightFixtureTypeCommon",
+    "Pset_CableSegmentTypeCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "mep",
+   "roleCodes": [],
+   "ownedClasses": [
+    "IfcFlowSegment",
+    "IfcFlowFitting",
+    "IfcFlowTerminal",
+    "IfcFlowController",
+    "IfcDistributionElement"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcFlowSegment",
+     "IfcFlowFitting",
+     "IfcFlowTerminal",
+     "IfcFlowController",
+     "IfcDistributionElement",
+     "IfcDistributionPort"
+    ],
+    "minShare": 0.4
+   },
+   "systemTypes": [],
+   "psets": [
+    "Pset_DistributionSystemCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "fire",
+   "roleCodes": [],
+   "ownedClasses": [
+    "IfcFireSuppressionTerminal",
+    "IfcAlarm",
+    "IfcSensor"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcFireSuppressionTerminal",
+     "IfcAlarm",
+     "IfcSensor",
+     "IfcPipeSegment",
+     "IfcPipeFitting"
+    ],
+    "minShare": 0.3
+   },
+   "systemTypes": [
+    "FIREPROTECTION"
+   ],
+   "psets": [
+    "Pset_FireSuppressionTerminalTypeCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "site-landscape",
+   "roleCodes": [
+    "L",
+    "G"
+   ],
+   "ownedClasses": [
+    "IfcGeographicElement",
+    "IfcSite"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcGeographicElement",
+     "IfcSite",
+     "IfcCivilElement",
+     "IfcEarthworksFill",
+     "IfcEarthworksCut"
+    ],
+    "minShare": 0.3
+   },
+   "systemTypes": [],
+   "psets": [
+    "Pset_SiteCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "civil-infra",
+   "roleCodes": [
+    "C",
+    "D"
+   ],
+   "ownedClasses": [
+    "IfcAlignment",
+    "IfcCourse",
+    "IfcPavement",
+    "IfcKerb",
+    "IfcEarthworksFill",
+    "IfcEarthworksCut",
+    "IfcBearing",
+    "IfcRail",
+    "IfcTrackElement"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcAlignment",
+     "IfcCourse",
+     "IfcPavement",
+     "IfcKerb",
+     "IfcEarthworksFill",
+     "IfcEarthworksCut",
+     "IfcBearing",
+     "IfcRail",
+     "IfcTrackElement",
+     "IfcCivilElement"
+    ],
+    "minShare": 0.3
+   },
+   "systemTypes": [],
+   "psets": [
+    "Pset_PavementCommon",
+    "Pset_KerbCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "interior",
+   "roleCodes": [
+    "I"
+   ],
+   "ownedClasses": [
+    "IfcFurniture",
+    "IfcFurnishingElement",
+    "IfcCovering",
+    "IfcSystemFurnitureElement"
+   ],
+   "entityMix": {
+    "classes": [
+     "IfcFurniture",
+     "IfcFurnishingElement",
+     "IfcCovering",
+     "IfcSystemFurnitureElement"
+    ],
+    "minShare": 0.4
+   },
+   "systemTypes": [],
+   "psets": [
+    "Pset_FurnitureTypeCommon",
+    "Pset_CoveringCommon"
+   ],
+   "verified": true,
+   "sources": [
+    "ifc43-docs",
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "coordination",
+   "roleCodes": [
+    "B",
+    "W",
+    "Y",
+    "F",
+    "T",
+    "Q",
+    "Z",
+    "K",
+    "X"
+   ],
+   "ownedClasses": [],
+   "entityMix": {
+    "classes": [],
+    "minShare": 1
+   },
+   "systemTypes": [],
+   "psets": [],
+   "verified": false,
+   "sources": [
+    "iso-19650-2-uk-na"
+   ]
+  }
+ ]
+}

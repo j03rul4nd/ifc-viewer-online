@@ -1,0 +1,730 @@
+{
+ "kind": "catalogue",
+ "id": "catalogue",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "entries": [
+  {
+   "id": "K01",
+   "titleKey": "k.K01.title",
+   "ruleIds": [
+    "RULE_COORDINATE_OFFSET"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": "W",
+    "M": "W",
+    "I": "E",
+    "H": "W"
+   },
+   "fixerKind": "report",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K02",
+   "titleKey": "k.K02.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "W",
+    "I": "E",
+    "H": "W"
+   },
+   "fixerKind": "semi",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K03",
+   "titleKey": "k.K03.title",
+   "ruleIds": [
+    "RULE_ORPHAN_ELEMENT"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "E",
+    "S": "E",
+    "M": "E",
+    "I": "W",
+    "H": "E"
+   },
+   "fixerKind": "auto",
+   "verified": true,
+   "sources": [
+    "gherkin-rules"
+   ]
+  },
+  {
+   "id": "K04",
+   "titleKey": "k.K04.title",
+   "ruleIds": [
+    "RULE_ELEMENT_IN_BUILDING"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": null,
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": "W",
+    "M": "W",
+    "I": null,
+    "H": "W"
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K05",
+   "titleKey": "k.K05.title",
+   "ruleIds": [
+    "RULE_STOREY_ELEVATION_ORDER",
+    "RULE_STOREY_ELEVATION_DUPLICATE"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "W",
+    "S": "I",
+    "M": "W",
+    "I": null,
+    "H": "W"
+   },
+   "fixerKind": "auto",
+   "verified": true,
+   "sources": [
+    "digigo-ils-2024"
+   ]
+  },
+  {
+   "id": "K06",
+   "titleKey": "k.K06.title",
+   "ruleIds": [
+    "RULE_PROXY_OVERUSE"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": "E",
+    "M": "W",
+    "I": "W",
+    "H": "I"
+   },
+   "fixerKind": "semi",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K07",
+   "titleKey": "k.K07.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "I",
+    "S": "W",
+    "M": "W",
+    "I": "W",
+    "H": "I"
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K08",
+   "titleKey": "k.K08.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "E",
+    "S": "E",
+    "M": "E",
+    "I": "E",
+    "H": "E"
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K09",
+   "titleKey": "k.K09.title",
+   "ruleIds": [
+    "RULE_DUPLICATE_GUID",
+    "RULE_INVALID_GUID_FORMAT"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "E",
+    "S": "E",
+    "M": "E",
+    "I": "E",
+    "H": "E"
+   },
+   "fixerKind": "auto",
+   "verified": true,
+   "sources": [
+    "bsi-forum-4992"
+   ]
+  },
+  {
+   "id": "K10",
+   "titleKey": "k.K10.title",
+   "ruleIds": [
+    "RULE_MISSING_CLASSIFICATION"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "W",
+    "S": "W",
+    "M": "W",
+    "I": "W",
+    "H": "I"
+   },
+   "verified": true,
+   "sources": [
+    "gherkin-rules",
+    "digigo-ils-2024"
+   ]
+  },
+  {
+   "id": "K11",
+   "titleKey": "k.K11.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": null,
+    "M": "I",
+    "I": "I",
+    "H": null
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": null,
+    "M": "W",
+    "I": "W",
+    "H": null
+   },
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K12",
+   "titleKey": "k.K12.title",
+   "ruleIds": [
+    "RULE_LOD_QUANTITY_MISSING"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": "E",
+    "M": "W",
+    "I": "W",
+    "H": "I"
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K13",
+   "titleKey": "k.K13.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": null,
+    "S": "I",
+    "M": null,
+    "I": "I",
+    "H": null
+   },
+   "candidateSeverityByGroup": {
+    "R": null,
+    "S": "E",
+    "M": null,
+    "I": "W",
+    "H": null
+   },
+   "fixerKind": "semi",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K14",
+   "titleKey": "k.K14.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": null,
+    "S": "I",
+    "M": null,
+    "I": null,
+    "H": null
+   },
+   "candidateSeverityByGroup": {
+    "R": null,
+    "S": "W",
+    "M": null,
+    "I": null,
+    "H": null
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K15",
+   "titleKey": "k.K15.title",
+   "ruleIds": [
+    "RULE_MISSING_MATERIAL",
+    "RULE_LOD_MATERIAL_LAYER_MISSING"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "W",
+    "S": "E",
+    "M": "I",
+    "I": "W",
+    "H": "W"
+   },
+   "fixerKind": "auto",
+   "verified": true,
+   "sources": [
+    "gherkin-rules"
+   ]
+  },
+  {
+   "id": "K16",
+   "titleKey": "k.K16.title",
+   "ruleIds": [
+    "RULE_OPENING_WITHOUT_HOST"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": null,
+    "M": "I",
+    "I": null,
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": null,
+    "M": "I",
+    "I": null,
+    "H": "W"
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K17",
+   "titleKey": "k.K17.title",
+   "ruleIds": [
+    "RULE_SPACE_AREA_MISSING"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": null,
+    "M": "I",
+    "I": null,
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "E",
+    "S": null,
+    "M": "W",
+    "I": null,
+    "H": "W"
+   },
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K18",
+   "titleKey": "k.K18.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": null,
+    "M": null,
+    "I": null,
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": null,
+    "M": null,
+    "I": null,
+    "H": "W"
+   },
+   "fixerKind": "semi",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K19",
+   "titleKey": "k.K19.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": null,
+    "M": "I",
+    "I": null,
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": null,
+    "M": "W",
+    "I": null,
+    "H": "W"
+   },
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K20",
+   "titleKey": "k.K20.title",
+   "ruleIds": [
+    "RULE_MEP_SYSTEM_MISSING"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": null,
+    "S": null,
+    "M": "I",
+    "I": null,
+    "H": null
+   },
+   "candidateSeverityByGroup": {
+    "R": null,
+    "S": null,
+    "M": "E",
+    "I": null,
+    "H": null
+   },
+   "fixerKind": "semi",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K21",
+   "titleKey": "k.K21.title",
+   "ruleIds": [
+    "RULE_CONNECTED_MEP"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": null,
+    "S": null,
+    "M": "I",
+    "I": null,
+    "H": null
+   },
+   "candidateSeverityByGroup": {
+    "R": null,
+    "S": null,
+    "M": "W",
+    "I": null,
+    "H": null
+   },
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K22",
+   "titleKey": "k.K22.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": null,
+    "S": null,
+    "M": null,
+    "I": "E",
+    "H": null
+   },
+   "verified": true,
+   "sources": [
+    "bsi-forum-4992",
+    "gherkin-rules"
+   ]
+  },
+  {
+   "id": "K23",
+   "titleKey": "k.K23.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": null,
+    "S": null,
+    "M": null,
+    "I": "I",
+    "H": null
+   },
+   "candidateSeverityByGroup": {
+    "R": null,
+    "S": null,
+    "M": null,
+    "I": "W",
+    "H": null
+   },
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K24",
+   "titleKey": "k.K24.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": null,
+    "S": null,
+    "M": null,
+    "I": null,
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": null,
+    "S": null,
+    "M": null,
+    "I": null,
+    "H": "E"
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K25",
+   "titleKey": "k.K25.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "W",
+    "S": "W",
+    "M": "W",
+    "I": "W",
+    "H": "W"
+   },
+   "fixerKind": "semi",
+   "verified": true,
+   "sources": [
+    "gherkin-releases"
+   ],
+   "noteKey": "k.K25.note"
+  },
+  {
+   "id": "K26",
+   "titleKey": "k.K26.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "verified": true,
+   "sources": [
+    "adsk-revit2026-export"
+   ]
+  },
+  {
+   "id": "K27",
+   "titleKey": "k.K27.title",
+   "ruleIds": [
+    "RULE_UNIT_CONSISTENCY"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "E",
+    "S": "E",
+    "M": "E",
+    "I": "E",
+    "H": "E"
+   },
+   "fixerKind": "semi",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K28",
+   "titleKey": "k.K28.title",
+   "ruleIds": [
+    "RULE_EMPTY_NAME",
+    "RULE_NAMING_CONVENTION"
+   ],
+   "advisory": false,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": "W",
+    "M": "W",
+    "I": "I",
+    "H": "I"
+   },
+   "fixerKind": "auto",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K29",
+   "titleKey": "k.K29.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": "I",
+    "S": "I",
+    "M": "I",
+    "I": "I",
+    "H": "I"
+   },
+   "candidateSeverityByGroup": {
+    "R": "W",
+    "S": "E",
+    "M": "W",
+    "I": "W",
+    "H": "W"
+   },
+   "fixerKind": "confirm",
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  },
+  {
+   "id": "K30",
+   "titleKey": "k.K30.title",
+   "ruleIds": [],
+   "advisory": true,
+   "severityByGroup": {
+    "R": null,
+    "S": null,
+    "M": null,
+    "I": "I",
+    "H": null
+   },
+   "candidateSeverityByGroup": {
+    "R": null,
+    "S": null,
+    "M": null,
+    "I": "W",
+    "H": null
+   },
+   "verified": false,
+   "sources": [
+    "practice-heuristic"
+   ]
+  }
+ ]
+}

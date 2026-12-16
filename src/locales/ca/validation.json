@@ -68,6 +68,10 @@
     "fixable": "Correcció automàtica",
     "jumpToElement": "Ves a l'element en 3D",
     "applyFix": "Aplica la correcció",
+    "createIssue": "Crear incidència",
+    "issueCreated": "Incidència #{{n}} creada per a l'equip",
+    "issueExists": "Ja està oberta com a incidència #{{n}}",
+    "issueFailed": "No s'ha pogut crear la incidència ({{error}})",
     "fixApplied": "Correcció aplicada",
     "pendingFix": "Correcció pendent",
     "ruleId": "Regla",
@@ -322,7 +326,8 @@
       "revit": "Revit",
       "archicad": "ArchiCAD",
       "tekla": "Tekla",
-      "allplan": "Allplan"
+      "allplan": "Allplan",
+      "civil3d": "Civil 3D"
     },
     "detected": "Exportat des de {{app}}"
   },
@@ -520,5 +525,142 @@
   "runDiff": {
     "summary": "Des de l’última execució: {{resolved}} resolts · {{added}} nous",
     "scoreDelta": "{{delta}} pts"
+  },
+  "painCard": {
+    "aria": "Oferta de control d'entregues",
+    "idsFailed_one": "{{count}} de {{total}} requisit IDS no es compleix en aquest model",
+    "idsFailed_other": "{{count}} de {{total}} requisits IDS no es compleixen en aquest model",
+    "scoreLow": "Health Score {{score}}: per sota del {{min}} que acceptaries",
+    "offer": "Comprova cada entrega dels subcontractistes amb aquests requisits abans d'acceptar-la.",
+    "product": "Control d'entregues IFC (accés anticipat)",
+    "cta": "Configura el control d'entregues",
+    "emailLabel": "O deixa el teu correu per a l'accés anticipat:",
+    "submit": "Demana accés",
+    "thanks": "Gràcies, t'escriurem sobre l'accés anticipat.",
+    "error": "No s'ha pogut desar. Torna-ho a provar.",
+    "dismiss": "Descarta"
+  },
+  "memory": {
+    "sinceLast": "{{from}} → {{to}} des de l'última revisió",
+    "versus": "{{cur}} davant {{prev}}: {{fixed}} corregides, {{added}} noves",
+    "changes": "{{fixed}} corregides, {{added}} noves",
+    "firstRun": "Revisió desada per a {{project}}. Comprova la propera versió per veure l'evolució.",
+    "deviceOnly": "Només aquest dispositiu",
+    "deviceOnlyTitle": "Desat en aquest navegador. No es puja res.",
+    "synced": "Sincronitzat",
+    "offer": "Conserva aquest historial a tots els teus dispositius. Gratis.",
+    "offerCta": "Inicia sessió",
+    "offerDismiss": "Ara no"
+  },
+  "autoFix": {
+    "headline_one": "Aquest model té {{count}} problema pel qual te'l podrien retornar",
+    "headline_other": "Aquest model té {{count}} problemes pels quals te'l podrien retornar",
+    "headlineCalm_one": "Bon model, però {{count}} error encara podria fer que te’l retornin",
+    "headlineCalm_other": "Bon model, però {{count}} errors encara podrien fer que te’l retornin",
+    "fixHere": "Arregla'ls aquí gratis, un a un",
+    "fixAll": "Arreglar-ho tot + certificat a punt per enviar",
+    "packTitle": "El pack «arreglar-ho tot»",
+    "packBody": "Un IFC corregit, un certificat PDF amb el teu logo i un enllaç verificable que el teu client pot obrir. Obre el gener de 2027.",
+    "anchor": "El mateix a Solibri: des de 1.428 €/any",
+    "reserve": "Avisa'm / reservar el meu pack",
+    "emailPlaceholder": "tu@empresa.com",
+    "consent": "Accepto rebre un correu quan obri el pack. Em puc donar de baixa quan vulgui.",
+    "done": "Fet. T'escriurem quan obri.",
+    "error": "No s'ha pogut desar. Torna-ho a provar.",
+    "dismiss": "Amagar"
+  },
+  "founder": {
+    "title": "Preu de fundador",
+    "offer": "Pro obre el gener de 2027. Deixa el teu correu i et guardem −30 % el primer any.",
+    "placeholder": "tu@empresa.com",
+    "emailLabel": "Correu",
+    "submit": "Guardar el meu preu",
+    "thanks": "Fet: el teu preu de fundador queda guardat. T'escriurem quan obri Pro.",
+    "already": "Ja ets a la llista: el teu preu de fundador està guardat.",
+    "error": "No s'ha pogut guardar. Torna-ho a provar.",
+    "disabled": "Les altes no estan obertes en aquest lloc ara mateix.",
+    "consent": "Només fem servir aquest correu per avisar-te quan obri Pro. Baixa amb un clic.",
+    "aria": "Oferta de preu de fundador"
+  },
+  "brandLogo": {
+    "title": "El teu logo als informes",
+    "hint": "Apareix a l'informe de lliurament i es desa al certificat. PNG, JPG o SVG, fins a 500 KB. Només es desa en aquest navegador.",
+    "upload": "Puja el logo",
+    "replace": "Canvia",
+    "remove": "Treu",
+    "errType": "Fes servir un fitxer PNG, JPG o SVG.",
+    "errSize": "El fitxer pesa més de 500 KB.",
+    "errDecode": "No s'ha pogut llegir la imatge.",
+    "errStorage": "No s'ha pogut desar el logo en aquest navegador.",
+    "alt": "El teu logo"
+  },
+  "verifiedFix": {
+    "nothingKept": "S'han desfet totes les correccions, el fitxer no ha canviat. No hi ha res per baixar.",
+    "running": "Aplicant correccions i tornant a comprovar el fitxer corregit…",
+    "score": "Puntuació {{before}} → {{after}}",
+    "resolved_one": "{{count}} resolt",
+    "resolved_other": "{{count}} resolts",
+    "rejected_one": "{{count}} correcció desfeta",
+    "rejected_other": "{{count}} correccions desfetes",
+    "review_one": "{{count}} correcció per revisar (no aplicada)",
+    "review_other": "{{count}} correccions per revisar (no aplicades)",
+    "download": "Baixa l'IFC corregit",
+    "prepare": "Prepara l'IFC corregit",
+    "preparing": "Preparant…",
+    "prepareFailed": "No s'ha pogut preparar, torna-ho a provar",
+    "scoreUpTo_one": "Puntuació {{before}} → fins a {{after}} (incl. {{count}} correcció per revisar)",
+    "scoreUpTo_other": "Puntuació {{before}} → fins a {{after}} (incl. {{count}} correccions per revisar)",
+    "dismiss": "Tanca",
+    "blockedSize": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo al navegador.",
+    "blockedDevice": "Correccions afegides sense tornar a comprovar: el fitxer és massa gran per comprovar-lo amb seguretat en aquest dispositiu.",
+    "failed": "Correccions afegides, però la nova comprovació ha fallat.",
+    "failedDevice": "Correccions afegides sense tornar a comprovar: aquest dispositiu no tenia memòria per fer-ho. Torna a validar en un ordinador per confirmar la puntuació."
+  },
+  "confirmFix": {
+    "open": "Revisa i corregeix",
+    "title": {
+      "geo": "Corregeix la georeferència i les unitats",
+      "proxy": "Classifica els elements proxy",
+      "qto": "Escriu les quantitats calculades"
+    },
+    "description": "No s'escriu res fins que no apliquis. El fitxer corregit es torna a comprovar i qualsevol correcció que empitjori la puntuació es desfà.",
+    "loading": "Llegint el model…",
+    "blocked": {
+      "size": "Aquest model és massa gran per previsualitzar correccions al navegador.",
+      "device": "Aquest model és massa gran per previsualitzar correccions en aquest dispositiu. Obre'l en un ordinador."
+    },
+    "error": "No s'ha pogut llegir el model: {{message}}",
+    "noModel": "El model ja no està carregat.",
+    "apply": "Aplica i torna a comprovar",
+    "applying": "Aplicant i tornant a comprovar…",
+    "cancel": "Cancel·la",
+    "close": "Tanca",
+    "retry": "Torna-ho a provar",
+    "errors": {
+      "startup": "El lector del model no s'ha iniciat en aquest dispositiu. Torna-ho a provar d'aquí a un moment.",
+      "memory": "Aquest dispositiu s'ha quedat sense memòria en llegir el model. Tanca altres pestanyes o apps i torna-ho a provar.",
+      "noModel": "El model ja no està carregat. Obre'l de nou i torna-ho a provar.",
+      "generic": "No s'ha pogut llegir el model per a aquesta correcció. Torna-ho a provar."
+    }
+  },
+  "probableCause": {
+    "advice": {
+      "project-georef-mismatch": "La georeferenciació difereix del model de referència {{reference}}. Exporta amb les mateixes coordenades compartides i conversió de mapa que la referència.",
+      "project-storey-offset": "Els nivells de planta difereixen del model de referència {{reference}}. Alinea els nivells amb la referència abans d'exportar.",
+      "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència.",
+      "project-discipline-misplaced": "La disciplina d'aquest model no coincideix amb alguns dels seus elements ({{classes}}), p. ex. conductes en un model d'estructura. Probablement es va exportar amb un abast o filtre equivocat, o aquests elements pertanyen al model d'una altra disciplina. Revisa el filtre d'exportació o mou-los al model correcte."
+    },
+    "why": {
+      "structure": {
+        "RULE_MISSING_TYPE": "Pràctica estructural: pilars, bigues i barres porten perfil i material al seu tipus (IfcColumnType, IfcBeamType); l'amidament d'acer i l'intercanvi amb càlcul els llegeixen d'allà.",
+        "RULE_MISSING_STOREY": "Els models d'estructura es coordinen planta a planta amb arquitectura; les peces fora d'una planta no es poden casar amb els nivells de referència."
+      },
+      "architecture": {
+        "RULE_MISSING_TYPE": "Els models d'arquitectura generen les taules de portes, finestres i murs a partir dels seus tipus; els elements sense tipus en queden fora."
+      },
+      "mep": {
+        "RULE_MISSING_TYPE": "Pràctica MEP: trams i terminals es dimensionen i especifiquen al seu tipus (p. ex. IfcDuctSegmentType); sense ell, les taules de sistemes queden buides."
+      }
+    }
   }
 }

@@ -21,6 +21,7 @@
 import { IfcAPI } from 'web-ifc'
 import { checkSpec, summarizeResults } from '../lib/ids/ids-engine'
 import { gatherIdsElements } from '../lib/ids/ids-gather'
+import { profileModel } from '../lib/ids/ids-author'
 import type { IdsErrorCode, IdsPhase, IdsSpecResult } from '../lib/ids/ids-types'
 import { parseIdsInMsg, type IdsCheckMsg, type IdsOutMsg } from '../lib/worker-schemas'
 
@@ -115,6 +116,15 @@ async function runCheck(msg: IdsCheckMsg): Promise<void> {
     })
     progress('check', 75)
 
+    // Learn-from-model: aggregate here and reply with the small per-class
+    // summary only — the gathered elements never cross to the main thread.
+    if (msg.options?.profile) {
+      const profile = profileModel(elements)
+      elements.length = 0
+      post({ type: 'result', id, result: { ...summarizeResults(doc.title, [], modelSchema), unreadableEntities: unreadable }, profile: profile as unknown as Record<string, unknown> })
+      return
+    }
+
     // Check phase: per-spec, yielding on a time budget so cancel stays responsive
     // even with many specs (one pathological spec is covered by the runner's
     // 2 s hard-terminate).
@@ -132,7 +142,7 @@ async function runCheck(msg: IdsCheckMsg): Promise<void> {
     }
 
     const result = summarizeResults(doc.title, specs, modelSchema)
-    post({ type: 'result', id, result: { ...result, unreadableEntities: unreadable } })
+    post({ type: 'result', id, result: { ...result, unreadableEntities: unreadable }, ...(msg.options?.returnElements ? { elements: elements as unknown as Record<string, unknown>[] } : {}) })
   } catch (err) {
     if (err instanceof CancelledError) {
       post({ type: 'error', id, code: 'cancelled', message: 'Check cancelled' })

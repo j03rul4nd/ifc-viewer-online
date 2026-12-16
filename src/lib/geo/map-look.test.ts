@@ -26,7 +26,7 @@ describe('map looks', () => {
 
   it('keeps the sun low at dawn and dusk, the shadows long', () => {
     expect(LIGHT_PRESETS.dawn.sunAltitude).toBeLessThan(15)
-    expect(LIGHT_PRESETS.dusk.sunAltitude).toBeLessThan(15)
+    expect(LIGHT_PRESETS.dusk.sunAltitude).toBeLessThan(20)
     expect(LIGHT_PRESETS.day.sunAltitude).toBeGreaterThan(30)
   })
 

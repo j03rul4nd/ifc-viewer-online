@@ -54,6 +54,8 @@ skills-lock.json
 
 # Ebook build intermediates (the shipped PDF in public/ebook/ IS committed)
 scripts/ebook/.out/
+# Paid ebook PDFs (D-400): never committed, never under public/
+/private/
 
 # Blender's bytecode cache for the Bonsai build scripts (the .ifc files they
 # write into public/ ARE committed)
@@ -86,3 +88,13 @@ dist-runner/
 
 # DeltaDTM tile cache of scripts/bake-shanghai-ground.mjs
 .tmp-terrain/
+
+# Shopify licence signing key (T-325): never commit
+integrations/shopify/license/private/
+
+# Residential sample IFCs (CC BY 4.0, see fixtures/residential/SOURCES.md) — download locally, not committed
+fixtures/residential/*.ifc
+scripts/ski/.cache/
+
+# Wukang Mansion IFC for scripts/seo/plan-captures (15 MB, kept out of git)
+public/models/wukang/

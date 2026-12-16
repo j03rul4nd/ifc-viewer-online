@@ -1,0 +1,124 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "พื้นที่ทำงานสำหรับสตูดิโอ BIM ขนาดเล็ก",
+    "url": "ifcvieweronline.eu",
+    "cta": "เปิดดูตัวอย่าง"
+  },
+  "film": {
+    "title": "พื้นที่ทำงาน IFC Viewer Online: วิดีโอเปิดตัว",
+    "hook": "สตูดิโอ BIM ของคุณ\nรวมไว้ในที่เดียว",
+    "cta": "เปิดดูตัวอย่าง"
+  },
+  "inputs": {
+    "assignNote": "ตรวจระบบกันไฟก่อนวันศุกร์",
+    "client": "โรงพยาบาลเหนือ",
+    "searchPerson": "marta",
+    "searchFeature": "ด่านคุณภาพ",
+    "roleName": "ผู้ควบคุมงาน"
+  },
+  "ui": {
+    "8 requirements": "ข้อกำหนด 8",
+    "Walls carry a fire rating": "ผนังมีอัตราทนไฟ",
+    "9 of 57 walls fail": "ผนัง 9 จาก 57 ชิ้นไม่ผ่าน"
+  },
+  "tender": {
+    "Hospital Norte: EIR rev C": "โรงพยาบาลเหนือ: EIR ฉบับ C",
+    "All walls shall carry a fire rating in Pset_WallCommon.": "ผนังทุกชิ้นต้องระบุอัตราทนไฟใน Pset_WallCommon",
+    "Walls carry a fire rating (Pset_WallCommon.FireRating)": "ผนังมีอัตราทนไฟ (Pset_WallCommon.FireRating)",
+    "Architecture": "สถาปัตยกรรม",
+    "9 of 57 walls fail": "ผนัง 9 จาก 57 ชิ้นไม่ผ่าน",
+    "Doors carry a fire rating": "ประตูมีอัตราทนไฟ",
+    "14 of 14 doors pass": "ประตูผ่านครบ 14 จาก 14",
+    "Every space has a name and a number": "ทุกห้องมีชื่อและหมายเลข",
+    "21 of 21 spaces pass": "ห้องผ่านครบ 21 จาก 21",
+    "File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)": "ชื่อไฟล์ตาม ISO 19650-2 (โครงการ-ผู้จัดทำ-โซน-ชั้น-ประเภท-บทบาท-หมายเลข)",
+    "All disciplines": "ทุกสาขา",
+    "Models are delivered in IFC 4 Reference View": "ส่งโมเดลเป็น IFC 4 Reference View",
+    "No duplicate GlobalIds in any model": "ไม่มี GlobalId ซ้ำในโมเดลใด",
+    "A BIM execution plan is submitted within 30 days of award": "ส่งแผน BIM ภายใน 30 วันหลังได้งาน",
+    "Contractor": "ผู้รับเหมา",
+    "COBie handover for maintainable assets": "ส่งมอบ COBie ของทรัพย์สินที่ต้องบำรุงรักษา",
+    "Stage 3 delivery: COBie is due at handover": "ส่งมอบระยะ 3: COBie ส่งตอนส่งมอบงาน"
+  },
+  "clips": {
+    "files": {
+      "title": "CDE ขนาดเล็ก",
+      "hook": "CDE ขนาดเล็ก\nสำหรับสตูดิโอของคุณ",
+      "beats": {
+        "open": "ทุกโครงการอยู่เป็นที่เป็นทาง",
+        "drop": "วางไฟล์ ZIP\n*แตกไฟล์ให้เอง*",
+        "colour": "ใส่สีโฟลเดอร์ที่ใช้บ่อย",
+        "unpacked": "โฟลเดอร์ตามที่ได้รับมา",
+        "pin": "ปักหมุดสิ่งสำคัญไว้บนสุด",
+        "assign": "มอบหมายงาน *พร้อมโน้ต*",
+        "preview": "ดูตัวอย่างได้ทันที\nไม่ต้องดาวน์โหลด"
+      }
+    },
+    "workflow": {
+      "title": "เวิร์กโฟลว์ลูกค้าจาก IDS หรือ Excel",
+      "hook": "IDS หรือ Excel ของลูกค้า\nกลายเป็นเวิร์กโฟลว์ของคุณ",
+      "beats": {
+        "bring": "ลูกค้าใหม่? สร้างเทมเพลต",
+        "files": "เพิ่ม IDS และ Excel ของลูกค้า",
+        "propose": "คลิกเดียว: *เสนอ*",
+        "proposed": "ข้อกำหนด การตรวจ เช็กลิสต์ ขั้นตอน",
+        "saved": "บันทึกไว้ใช้โครงการหน้า",
+        "start": "เริ่มโครงการจากเทมเพลตนี้"
+      }
+    },
+    "tender": {
+      "title": "ทะเบียนข้อกำหนดงานประมูล",
+      "hook": "ทุกข้อในเอกสารประมูล\n*ผูกกับโมเดล*",
+      "beats": {
+        "register": "ทุกข้อ พร้อมที่มาและสถานะ",
+        "evidence": "หลักฐานจากโมเดลที่ตรวจแล้ว",
+        "matrix": "ส่งออก*ตารางการปฏิบัติตาม*",
+        "bcf": "ข้อที่ไม่ผ่าน ส่งเป็น BCF"
+      }
+    },
+    "gate": {
+      "title": "ตรวจคุณภาพทุกครั้งที่อัปโหลด",
+      "hook": "ตรวจคุณภาพ\n*ทุกครั้งที่อัปโหลด*",
+      "beats": {
+        "every": "ทุกเวอร์ชันถูกตรวจและให้คะแนน",
+        "minimum": "ต่ำกว่าเกณฑ์? รอก่อน",
+        "reviewer": "ผู้ตรวจอนุมัติก่อนเผยแพร่",
+        "audit": "ทุกการตัดสินใจถูกบันทึก"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K หาได้ทุกอย่าง",
+      "hook": "*Ctrl+K*\nหาได้ทุกอย่าง",
+      "beats": {
+        "open": "คีย์ลัดเดียว จากทุกหน้าจอ",
+        "files": "หาไฟล์จากส่วนใดของชื่อก็ได้",
+        "people": "คนในทีมของคุณ",
+        "features": "หน้าและเครื่องมือ",
+        "jump": "กด Enter แล้วไปถึงเลย"
+      }
+    },
+    "brand": {
+      "title": "แบรนด์ของคุณในทุกรายงาน",
+      "hook": "แบรนด์ของคุณ\nใน*ทุกรายงาน*",
+      "beats": {
+        "once": "ตั้งค่าแบรนด์ครั้งเดียว",
+        "logo": "โลโก้ของคุณ",
+        "colour": "สีของคุณ",
+        "preview": "ดูหัวรายงานแบบสด",
+        "everywhere": "รายงาน ตาราง BCF และลิงก์"
+      }
+    },
+    "roles": {
+      "title": "บทบาททีมในภาษาที่เข้าใจง่าย",
+      "hook": "บทบาททีม\nใน*ภาษาที่เข้าใจง่าย*",
+      "beats": {
+        "roles": "บทบาทสำหรับสตูดิโอ ลูกค้า ผู้รับเหมาช่วง",
+        "create": "สร้างบทบาทของคุณเอง",
+        "free": "ผู้ตรวจ? *ที่นั่งฟรี*",
+        "plain": "ทำอะไรได้ บอกชัดเจน",
+        "toggle": "ถ้าอัปโหลดไฟล์\nจะเป็นที่นั่งแบบชำระเงิน"
+      }
+    }
+  }
+}

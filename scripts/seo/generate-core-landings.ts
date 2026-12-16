@@ -22,17 +22,22 @@
 // .jpg files get their IPTC rights metadata. Without it the committed images
 // are kept.
 
+import { PERSONA_CLIP, launchClipFigure } from './launch-clip'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
 import { withRights } from './image-metadata'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
+import { ruleIndex } from './generate-fix-pages'
+import { DELIVERY_DEMO } from './delivery-demo'
+import { helpPath, type HelpTopic } from '../../src/lib/help-paths'
 import {
-  COMPARED_ON, CONTACT_EMAIL, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
+  COMPARED_ON, CONTACT_EMAIL, EARLY_ACCESS, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
   LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
 } from './core-landings/pages'
 import type { Family, FormSection, Lang, LangCopy, PageCopy, Section, SourceKey } from './core-landings/types'
+import { resolvePriceTokensDeep } from '../../src/lib/pricing/plans'
 import { copy as en } from './core-landings/copy-en'
 import { copy as es } from './core-landings/copy-es'
 import { copy as de } from './core-landings/copy-de'
@@ -43,8 +48,16 @@ import { copy as ca } from './core-landings/copy-ca'
 import { copy as zh } from './core-landings/copy-zh'
 import { copy as ja } from './core-landings/copy-ja'
 import { copy as th } from './core-landings/copy-th'
+import { explainerCss, explainerFigure } from '../iso/figure'
 
-export const COPY: Record<Lang, LangCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }
+/** Isometric explainers (scripts/iso). */
+const explainers = (f: Family, l: Lang): string =>
+  f === 'validator' ? `<section class="isx-sec"><div class="wrap">${explainerFigure('ids', l)}${explainerFigure('clash-layers', l)}</div></section>` : ''
+
+// Prices are written as {{price.…}} placeholders and filled from src/lib/pricing/plans.ts.
+export const COPY: Record<Lang, LangCopy> = Object.fromEntries(
+  Object.entries({ en, es, de, fr, pt, it, ca, zh, ja, th }).map(([l, c]) => [l, resolvePriceTokensDeep(c, l)]),
+) as Record<Lang, LangCopy>
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PUBLIC = join(ROOT, 'public')
@@ -71,6 +84,9 @@ export function linkTarget(key: string, l: Lang): string | null {
     case 'pricing': return pricingPath(l)
     case 'github': return GITHUB
     case 'fix': return `${l === 'en' ? '' : `/${l}`}/fix/`
+    case 'delivery': return '/delivery/'
+    case 'helpFiles': case 'helpWorkflows': case 'helpChecklists': case 'helpTeam': case 'helpSearch': case 'helpBrand': case 'helpDelivery': case 'helpIntegrations':
+      return helpPath(key.slice(4).toLowerCase() as HelpTopic, l)
     case 'blogSolibri': return `${l === 'en' ? '' : `/${l}`}/blog/solibri-alternative/`
     default: return null
   }
@@ -103,6 +119,22 @@ function picture(s: ShotImage, alt: string, cap: string, hero: boolean): string 
             <img src="${imgPath(s)}" width="${s.width}" height="${s.height}" alt="${esc(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
           </picture></a>
           <figcaption>${esc(cap)}</figcaption>
+        </figure>`
+}
+
+// Launch clips recorded by scripts/video (public/media/launch). Each page plays
+// the clip in its own language when it has been recorded, else the English one.
+const ROOT_PUBLIC_LAUNCH = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/media/launch')
+const LAUNCH_CLIPS: Partial<Record<Family, string>> = { cde: 'files', workflows: 'workflow', tender: 'tender' }
+
+export function clipFigure(f: Family, l: Lang, label: string): string {
+  const id = LAUNCH_CLIPS[f]
+  if (!id) return ''
+  const dir = existsSync(join(ROOT_PUBLIC_LAUNCH, l, `${id}.mp4`)) ? l : 'en'
+  return `\n        <figure class="shot clip">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/${id}.jpg" aria-label="${esc(label)}">
+            <source src="/media/launch/${dir}/${id}.mp4" type="video/mp4" />
+          </video>
         </figure>`
 }
 
@@ -178,6 +210,37 @@ ${s.steps.map(([h, b]) => `          <li><h3>${esc(h)}</h3><p>${rich(b, l)}</p><
     </section>`
 }
 
+/**
+ * The validator page states every rule it checks, by category, each linked to
+ * its fix guide in the page's language: what the page that owns "IFC validator"
+ * should say as text, and the link from the pillar down to the /fix/ pages.
+ */
+function rulesSection(l: Lang): string {
+  const ui = COPY[l].ui
+  const groups = ruleIndex(l, join(ROOT, 'src', 'locales'))
+  const n = groups.reduce((a, g) => a + g.rules.length, 0)
+  return `    <section class="section" id="rules">
+      <div class="container">
+        ${head(ui.rulesLabel, ui.rulesTitle, ui.rulesSub.replace('{n}', String(n)), l)}
+        <div class="cols rules">
+${groups.map((g) => `          <div class="col"><h3>${esc(g.label)}</h3><ul>
+${g.rules.map((r) => `            <li><a href="${r.path}">${esc(r.label)}</a></li>`).join('\n')}
+          </ul></div>`).join('\n')}
+        </div>
+      </div>
+    </section>`
+}
+
+/** Pillars where checking supplier models is the job: they point at the delivery control demo. */
+export const DELIVERY_FAMILIES: Family[] = ['validator', 'cloud', 'webchecker']
+function deliveryNote(f: Family, l: Lang): string {
+  if (!DELIVERY_FAMILIES.includes(f)) return ''
+  const html = esc(COPY[l].ui.deliveryNote).replace('&lt;a&gt;', `<a href="${DELIVERY_DEMO}">`).replace('&lt;/a&gt;', '</a>')
+  return `    <section class="section" id="delivery">
+      <div class="container"><p class="lead">${html}</p></div>
+    </section>`
+}
+
 function hreflang(f: Family): string {
   return [...LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${pageUrl(f, l)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${pageUrl(f, 'en')}" />`].join('\n')
@@ -194,7 +257,7 @@ export function imageObject(s: ShotImage, alt: string, cap: string, l: Lang, pri
   }
 }
 
-const CSS = `
+export const CSS = `
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { background: var(--lc-canvas); color: var(--lc-text); font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Noto Sans', sans-serif; line-height: 1.55; }
     a { color: inherit; }
@@ -206,13 +269,14 @@ const CSS = `
     h1 span { display: block; color: var(--lc-text-2); font-weight: 600; font-size: 0.62em; line-height: 1.25; letter-spacing: -0.015em; margin-top: 10px; }
     .lead { font-size: 18px; line-height: 1.6; color: var(--lc-text-2); max-width: 640px; margin-bottom: 28px; }
     .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: var(--r-ctl); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
     .btn:hover { filter: brightness(1.1); }
     main a.btn { color: var(--lc-on-accent); }
     .alt { font-size: 15px; }
     .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
     .shot { margin: 40px 0 0; }
-    .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
     .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
     .hero + .section { margin-top: 40px; }
@@ -221,12 +285,12 @@ const CSS = `
     .sub { font-size: 16px; color: var(--lc-text-2); margin-bottom: 28px; max-width: 720px; }
     h2 + .cols, h2 + .table-wrap, h2 + .prose, h2 + .steps, h2 + .shot, h2 + .form, h2 + .faq { margin-top: 28px; }
     .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 10px; padding: 22px 24px; }
+    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); padding: 22px 24px; }
     .col h3 { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
     .col ul { list-style: none; display: grid; gap: 10px; }
     .col li { font-size: 15px; color: var(--lc-text-2); padding-left: 16px; position: relative; }
     .col li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lc-text-3); }
-    .table-wrap { border: 1px solid var(--lc-line); border-radius: 10px; overflow: hidden; background: var(--lc-panel); }
+    .table-wrap { border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; background: var(--lc-panel); }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
     thead th { text-align: left; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lc-text-3); padding: 12px 18px; border-bottom: 1px solid var(--lc-line); }
     tbody th { text-align: left; font-weight: 600; color: var(--lc-text); padding: 14px 18px; vertical-align: top; width: 18%; min-width: 150px; }
@@ -243,7 +307,7 @@ const CSS = `
     .steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--lc-accent-text); }
     .steps h3 { font-size: 16px; font-weight: 650; margin: 4px 0 6px; }
     .steps p { font-size: 15px; color: var(--lc-text-2); }
-    .faq { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-panel); }
+    .faq { border: 1px solid var(--lc-line); border-radius: var(--r-media); background: var(--lc-panel); }
     .faq div { padding: 20px 24px; }
     .faq div + div { border-top: 1px solid var(--lc-line); }
     .faq h3 { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
@@ -251,7 +315,7 @@ const CSS = `
     .form { display: grid; gap: 16px; max-width: 720px; }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
     .form label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
-    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: 8px; padding: 10px 12px; min-height: 44px; width: 100%; }
+    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-ctl); padding: 10px 12px; min-height: 44px; width: 100%; }
     .form .btn { justify-self: start; }
     .form-note { font-size: 14px; color: var(--lc-text-3); }
     .related { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; font-size: 15px; }
@@ -261,7 +325,7 @@ const CSS = `
     .links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 10px; }
     .links a { font-size: 14px; text-decoration: none; }
     .copy { font-size: 13px; }
-    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: 4px; }
+    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: var(--r-ctl); }
     @media (max-width: 700px) {
       .container { padding: 0 16px; }
       .hero { padding-top: 36px; }
@@ -301,7 +365,8 @@ export function renderRaw(f: Family, l: Lang): string {
   const [heroId, secondId] = FAMILY_SHOTS[f]
   const hero = SHOTS[heroId], second = SHOTS[secondId]
   const app = appPath(l)
-  const primaryHref = f === 'onprem' ? '#pilot' : app
+  const early = EARLY_ACCESS.includes(f)
+  const primaryHref = f === 'onprem' ? '#pilot' : f === 'tender' ? '/delivery/' : early ? `${pricingPath(l)}#notify` : app
   const related = FAMILIES.filter((x) => x !== f)
   const ld = {
     '@context': 'https://schema.org',
@@ -310,7 +375,7 @@ export function renderRaw(f: Family, l: Lang): string {
         isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@id': `${imgUrl(hero)}#image` }, dateModified: LASTMOD },
       { '@type': 'SoftwareApplication', name: 'IFC Viewer Online', url: `${SITE}/`,
         applicationCategory: 'AEC / BIM software', operatingSystem: 'Any (web browser)',
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, screenshot: [imgUrl(hero), imgUrl(second)] },
+        ...(early ? {} : { offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } }), screenshot: [imgUrl(hero), imgUrl(second)] },
       imageObject(hero, p.shots[0].alt, p.shots[0].cap, l, true),
       imageObject(second, p.shots[1].alt, p.shots[1].cap, l, false),
       { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) },
@@ -326,7 +391,7 @@ export function renderRaw(f: Family, l: Lang): string {
     const html = section(s, f, l)
     if (hasShot || i !== 1) return html
     return html.replace(/\n      <\/div>\n    <\/section>$/, `\n        ${picture(second, p.shots[1].alt, p.shots[1].cap, false)}\n      </div>\n    </section>`)
-  }).join('\n\n')
+  }).map((html, i) => (i === 0 ? [html, f === 'validator' ? rulesSection(l) : '', deliveryNote(f, l)].filter(Boolean).join('\n\n') : i === 1 && explainers(f, l) ? `${html}\n\n${explainers(f, l)}` : html)).join('\n\n')
   const heroSet = hero.webp.map((w) => `/${IMAGE_DIR}${hero.file}-${w}.webp ${w}w`).join(', ')
 
   return `<!doctype html>
@@ -361,7 +426,7 @@ ${hreflang(f)}
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}  </style>
+  <style>${CSS}${explainers(f, l) ? explainerCss() : ''}  </style>
 </head>
 <body>
   <header>
@@ -377,7 +442,7 @@ ${json(ld)}
           <a href="${primaryHref}" class="btn">${esc(p.cta)}</a>${p.cta2 ? `\n          <a href="${linkTarget('sample', l)}" class="alt">${esc(p.cta2)}</a>` : ''}
         </div>
         <p class="note">${esc(p.note)}</p>${sourceNote(p.heroSources, l)}
-        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}
+        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}${f === 'validator' || f === 'cde' ? launchClipFigure(PERSONA_CLIP[f], l) : ''}
       </div>
     </section>
 
@@ -477,7 +542,8 @@ function publishShots(dir: string): number {
   let n = 0
   for (const [id, s] of Object.entries(SHOTS)) {
     const jpg = join(dir, `${s.capture}.jpg`)
-    if (!existsSync(jpg)) throw new Error(`missing capture ${jpg}`)
+    // A folder with only some captures republishes those; the rest stay as published.
+    if (!existsSync(jpg)) { if (existsSync(join(out, `${s.file}.jpg`))) continue; throw new Error(`missing capture ${jpg}`) }
     // English description in the file itself; each page gives the alt in its own language.
     const f = FAMILIES.find((x) => FAMILY_SHOTS[x].includes(id as keyof typeof SHOTS))!
     const alt = page(f, 'en').shots[FAMILY_SHOTS[f].indexOf(id as keyof typeof SHOTS)].alt

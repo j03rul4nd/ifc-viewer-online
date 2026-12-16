@@ -27,7 +27,23 @@
     "redirecting": "Weiterleitung…"
   },
   "billing": {
-    "notYet": "Zahlungen sind noch nicht aktiviert — Pro kommt bald."
+    "notYet": "Zahlungen sind noch nicht aktiviert — Pro kommt bald.",
+    "waitlistJoined": "Du stehst auf der Pro-Liste – wir melden uns zum Start.",
+    "waitlistFailed": "Wir konnten dich nicht auf die Pro-Liste setzen. Bitte versuche es später erneut."
+  },
+  "reserve": {
+    "title": "Pro zum Einführungspreis reservieren",
+    "body": "Pro kostet {{price}} im Monat. Zahlungen sind noch nicht geöffnet — reservieren Sie jetzt, wir schreiben Ihnen zum Start. Keine Karte, keine Verpflichtung.",
+    "cta": "Pro reservieren",
+    "sending": "Wird gespeichert…",
+    "done": "Sie stehen auf der Liste — ich schreibe Ihnen, sobald Pro startet.",
+    "failed": "Gerade konnte nichts gespeichert werden. Bitte gleich noch einmal versuchen."
+  },
+  "welcomeNew": {
+    "title": "Willkommen — Ihr Konto ist bereit",
+    "freeTitle": "Was Ihr kostenloses Konto Ihnen heute bietet:",
+    "call": "15-Minuten-Gespräch buchen",
+    "dismiss": "Schließen"
   },
   "keys": {
     "title": "API-Schlüssel",
@@ -95,18 +111,37 @@
   },
   "welcome": "Willkommen! Sie sind angemeldet — Ihre Zertifikate und Profile werden jetzt mit Ihrem Konto synchronisiert.",
   "welcomePage": {
-    "title": "Ihr Konto ist bereit",
+    "title": "Dein Konto ist bereit – das schaltet es frei",
     "titleAnonymous": "Willkommen bei IFC Viewer Online",
     "signedInAs": "Angemeldet als {{email}}",
-    "subtitle": "Der kostenlose Validator bleibt kostenlos — Ihr Konto ergänzt die Ebene, die Sitzungen und Geräte überdauert.",
-    "historyTitle": "Zertifikatshistorie",
-    "historyBody": "Jedes angemeldete ausgestellte Zertifikat wird mit seinem Verifizierungslink gespeichert.",
-    "syncTitle": "Profile synchron",
-    "syncBody": "Regelprofile, IDS-Spezifikationen und EIR-Profile folgen Ihnen auf jedes Gerät.",
-    "brandTitle": "Ihre Marke",
-    "brandBody": "Ihr Logo auf dem druckbaren Zertifikat, das Ihre Kunden sehen.",
-    "cta": "Modell öffnen und mit der Validierung beginnen",
-    "hint": "Ihr Konto finden Sie hinter dem Konto-Button in der Viewer-Leiste."
+    "subtitle": "Anzeigen und Prüfen bleiben kostenlos. Dein Konto speichert Zertifikate, Regelprofile und Branding über Sitzungen und Geräte hinweg.",
+    "question": "Womit möchtest du anfangen?",
+    "intent": {
+      "validate": {
+        "title": "Modell prüfen",
+        "body": "Öffne eine IFC und erhalte Health Score, Probleme und Korrekturen.",
+        "cta": "Modell öffnen"
+      },
+      "compare": {
+        "title": "Zwei Revisionen vergleichen",
+        "body": "Sieh, was zwischen zwei Versionen hinzugefügt, entfernt oder geändert wurde.",
+        "cta": "Revisionen vergleichen"
+      },
+      "send": {
+        "title": "Korrigiertes Modell ans Team senden",
+        "body": "Korrigiere Namen und Daten im Browser und exportiere IFC und Bericht.",
+        "cta": "Zu korrigierendes Modell öffnen"
+      }
+    },
+    "proofLabel": "Worauf du dich verlassen kannst",
+    "proofSchemas": "IFC2x3, IFC4 und IFC4.3",
+    "proofBrowser": "Läuft in deinem Browser",
+    "proofLocal": "Dateien bleiben auf deinem Gerät, solange du sie nicht sendest",
+    "proofIds": "IDS-1.0-Prüfungen",
+    "founder": "Gründerpreis ab Januar 2027: {{pct}} % Rabatt im ersten Jahr bei Jahresplänen.",
+    "founderLink": "Pläne und Preise ansehen",
+    "hint": "Dein Konto findest du über die Schaltfläche Konto in der Viewer-Leiste.",
+    "dashboardLink": "Dashboard öffnen"
   },
   "manageProfile": "Profil verwalten",
   "backHome": "Zurück zu IFC Viewer Online",
@@ -130,8 +165,8 @@
     "intro": "Wähle, was dich heute am meisten bremst. Ich lese jede Antwort selbst und antworte dir hier.",
     "feature": {
       "big_files": {
-        "title": "Sehr große Dateien öffnen",
-        "hint": "Modelle über 400 MB, die heute nicht in den Browser passen"
+        "title": "Streaming-Laden für schwere Modelle",
+        "hint": "Auf unsere Server hochladen, und das Modell wird schrittweise geladen, angepasst an Ihr Gerät (Early Access)"
       },
       "versions": {
         "title": "Cloud-Projekte mit Versionen",
@@ -336,5 +371,108 @@
     "cancel": "Gespräch absagen",
     "footer": "Lieber schreiben?",
     "eventTitle": "Gespräch mit Joel (IFC Viewer Online)"
+  },
+  "dash": {
+    "title": "Ihr Konto",
+    "signedInAs": "Angemeldet als {{email}}",
+    "openViewer": "Viewer öffnen",
+    "admin": "Admin-Konsole",
+    "navAria": "Konto",
+    "tabsAria": "Kontobereiche",
+    "loading": "Konto wird geladen…",
+    "pastDueCta": "Zahlung aktualisieren",
+    "tabs": {
+      "overview": "Übersicht",
+      "settings": "Einstellungen"
+    },
+    "anon": {
+      "title": "Ihr IFC-Viewer-Online-Konto",
+      "body": "Melden Sie sich an, um Ihre prüfbaren Zertifikate zu speichern, Ihre Regelprofile auf allen Geräten zu nutzen und Antworten auf Ihre Anfragen zu erhalten.",
+      "cta": "Anmelden",
+      "continue": "Ohne Konto fortfahren",
+      "p1": "Zertifikatsverlauf, den Sie mit Ihrem Kunden teilen können",
+      "p2": "Regelprofile auf jedem Gerät",
+      "p3": "Anfragen mit Antwort direkt vom Entwickler des Tools",
+      "free": "Viewer und Validator bleiben kostenlos und ohne Konto nutzbar."
+    },
+    "start": {
+      "title": "Erste Schritte",
+      "sub": "Drei Schritte bis zu Ihrem ersten prüfbaren Zertifikat.",
+      "s1t": "IFC öffnen oder Demomodell laden",
+      "s1d": "Läuft im Browser: Die Datei verlässt Ihren Rechner nie.",
+      "s2t": "Validieren und den Health Score lesen",
+      "s2d": "44 Regeln und IDS, mit einer Anleitung für jeden Fehler.",
+      "s3t": "Prüfbares Zertifikat ausstellen",
+      "s3d": "Über den Exportdialog, angemeldet. Es erscheint dann hier.",
+      "cta": "Viewer öffnen",
+      "private": "Kostenlos, kein Upload, keine Karte."
+    },
+    "cont": {
+      "title": "Weitermachen",
+      "last": "Letztes Zertifikat",
+      "issued": "Ausgestellt am {{date}}",
+      "view": "Zertifikat ansehen",
+      "validate": "Weiteres Modell validieren",
+      "recent": "Frühere Zertifikate",
+      "viewAria": "Zertifikat mit Wert {{score}} vom {{date}} ansehen"
+    },
+    "plan": {
+      "title": "Pläne",
+      "sub": "Was Sie kostenlos behalten und was Pro und Project hinzufügen.",
+      "current": "Ihr Plan",
+      "soon": "Bald",
+      "freeNote": "Dauerhaft, nichts wird weggenommen",
+      "free1": "Viewer, Messen, Schnitt und mehrere Modelle",
+      "free2": "Health Score, Regelprüfung und IDS",
+      "free3": "Übergabebericht und BCF",
+      "free4": "Dateien verlassen Ihren Browser nicht",
+      "perMonth": "{{amount}} / Monat",
+      "proNote": "Jährliche Zahlung · {{amount}} bei monatlicher Zahlung",
+      "pro1": "Prüfbare Zertifikate mit Ihrem Logo",
+      "pro2": "Zertifikatsverlauf in Ihrem Konto",
+      "pro3": "Projekte mit jeder Version und ihrem Wert",
+      "pro4": "Kundenlink mit Passwort und Ablaufdatum",
+      "pro5": "Dateien bis 1 GB, verarbeitet auf EU-Servern",
+      "perEditor": "{{amount}} / Projekt / Monat",
+      "teamNote": "Jährliche Zahlung · {{amount}} bei monatlicher Zahlung · {{min}} Plätze inklusive · Nachunternehmer liefern kostenlos",
+      "team1": "Alles aus Pro für das ganze Projektteam",
+      "team2": "Gemeinsame BCF-Issues mit Zuständigen und Fristen",
+      "team3": "Automatische Prüfung bei jedem Upload mit den Regeln Ihres Unternehmens",
+      "team4": "Hausstandard für alle Projekte",
+      "cta": "Auf Pro wechseln",
+      "compare": "Alle Pläne vergleichen",
+      "forTeams": "Pläne für Teams",
+      "call": "15 Minuten sprechen",
+      "waitlist": "Die Zahlung öffnet bald. Sie gelangen zur Warteliste, unverbindlich."
+    },
+    "fb": {
+      "title": "Was würde Ihnen am meisten helfen?",
+      "body": "Mit einem Klick sagen Sie mir, was ich als Nächstes baue. Ich lese und beantworte jede Antwort.",
+      "cta": "Mitteilen"
+    },
+    "team": {
+      "title": "Ihr Team",
+      "body": "Editoren hinzufügen oder entfernen und Rechnungen im Abrechnungsportal herunterladen. Prüfer und Gäste sind kostenlos.",
+      "cta": "Plätze verwalten",
+      "upsell": "Arbeiten Sie zu {{min}} oder mehr? Project bietet gemeinsame BCF-Issues und eine Prüfung bei jedem Upload.",
+      "upsellCta": "Project ansehen"
+    },
+    "billing": {
+      "title": "Abrechnung",
+      "body": "Karte, Rechnungen und Planwechsel im sicheren Abrechnungsportal.",
+      "cta": "Abrechnung verwalten"
+    },
+    "locked": {
+      "logoTitle": "Ihr Logo auf jedem Zertifikat",
+      "logoBody": "Ihr Kunde prüft ein Zertifikat mit dem Logo Ihres Büros in der Kopfzeile, am Bildschirm und gedruckt. In Pro enthalten.",
+      "apiTitle": "Gehostete Validierungs-API",
+      "apiBody": "Validieren Sie aus Ihren Skripten oder Ihrer CI mit API-Schlüsseln: 500 Prüfungen pro Monat in Pro, bald verfügbar.",
+      "cta": "Pro ansehen"
+    },
+    "settings": {
+      "later": "Verfügbar, sobald der Cloud-Speicher Ihres Plans freigeschaltet ist.",
+      "logoAlt": "Ihr aktuelles Logo",
+      "profileTitle": "Profil und Anmeldung"
+    }
   }
 }

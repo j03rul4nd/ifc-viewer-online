@@ -8,13 +8,17 @@
     "dev": "vite",
     "deploy:models": "node cf-models/deploy.mjs",
     "deploy:pages": "node cf-pages/prepare.mjs && cd cf-pages && npx --yes wrangler@4 pages deploy ../dist --project-name ifc-viewer-online --branch main",
-    "build": "npm run build:sdk && npm run build:embed && npm run build:track && tsc -b && node --max-old-space-size=6144 node_modules/vite/bin/vite.js build",
+    "build": "npm run build:sdk && npm run build:embed && npm run build:track && node --max-old-space-size=8192 node_modules/typescript/bin/tsc -b && node --max-old-space-size=6144 node_modules/vite/bin/vite.js build",
     "build:sdk": "vite build --config vite.config.sdk.ts && tsc -p tsconfig.sdk.json && node scripts/sdk/finalize-types.mjs && node scripts/sdk/version-sdk.mjs && node scripts/sdk/build-sdk-docs.mjs",
     "build:embed": "node scripts/embed/build-embed-pages.mjs",
     "build:track": "node scripts/track/build-track-pages.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "knowledge:check": "node scripts/validate-knowledge.mjs",
+    "runner:local": "node scripts/local-runner/build.mjs && node scripts/local-runner/dist/runner.mjs",
+    "test:paid-local": "node scripts/local-runner/build.mjs && vitest run --no-file-parallelism src/lib/cloud/paid-local.integration.test.ts src/lib/cloud/paid-local-2.integration.test.ts src/lib/cloud/paid-local-3.integration.test.ts src/lib/cloud/paid-local-4.integration.test.ts src/lib/cloud/paid-local-5.integration.test.ts src/lib/cloud/paid-local-6.integration.test.ts src/lib/cloud/paid-local-7.integration.test.ts src/lib/cloud/paid-local-8.integration.test.ts",
+    "theme:colour-baseline": "node scripts/colour-guard.mjs --write",
     "test:flood-gpu": "node scripts/flood/gpu-suite.mjs",
     "ebook": "node --experimental-strip-types --import ./scripts/ebook/ts-hook.mjs scripts/ebook/build-ebook.mjs",
     "og": "node scripts/og/build-og.mjs",
@@ -41,10 +45,19 @@
     "metro-drassanes": "blender --background --python scripts/blender/build-metro-drassanes.py -- public/models/metro-drassanes",
     "site-scan": "node scripts/pointcloud/build-site-scan.mjs",
     "realtime-lidar": "node --experimental-strip-types --import ./scripts/ebook/ts-hook.mjs scripts/pointcloud/build-realtime-snapshots.ts",
+    "pricing:vsl": "blender --background --python scripts/blender/render-pricing-vsl.py -- --out public/media/pricing",
     "video-demo": "blender --background --python scripts/blender/build-video-demo.py -- public/models/video-demo",
     "indexnow": "node scripts/seo/indexnow.mjs",
+    "video": "node --experimental-strip-types --no-warnings scripts/video/run.ts",
     "seo:chrome": "tsx scripts/seo/landing-chrome.ts",
-    "seo:core": "tsx scripts/seo/generate-core-landings.ts"
+    "seo:core": "tsx scripts/seo/generate-core-landings.ts",
+    "bench:map": "node scripts/geo/map-bench.mjs",
+    "seo:solutions": "tsx scripts/seo/generate-solution-landings.ts",
+    "seo:offers": "tsx scripts/seo/generate-offer-landings.ts",
+    "seo:founder": "tsx scripts/seo/generate-founder-pages.ts",
+    "seo:videos": "tsx scripts/seo/generate-videos-page.ts",
+    "seo:help": "tsx scripts/seo/generate-help-pages.ts",
+    "seo:integrations": "tsx scripts/seo/generate-integrations-page.ts"
   },
   "dependencies": {
     "@clerk/react": "^6.12.2",
@@ -58,6 +71,7 @@
     "@radix-ui/react-switch": "^1.1.2",
     "@radix-ui/react-tabs": "^1.1.2",
     "@radix-ui/react-tooltip": "^1.1.6",
+    "@sparkjsdev/spark": "2.4.0",
     "@tanstack/react-virtual": "^3.13.24",
     "@thatopen/components": "^3.4.6",
     "@thatopen/components-front": "^3.4.3",
@@ -74,7 +88,7 @@
     "framer-motion": "^11.15.0",
     "gifenc": "^1.0.3",
     "gsap": "^3.12.5",
-    "i18next": "^26.2.0",
+    "i18next": "^26.7.2",
     "i18next-browser-languagedetector": "^8.2.1",
     "i18next-resources-to-backend": "^1.2.1",
     "laz-perf": "^0.0.7",
@@ -97,7 +111,7 @@
     "ts-pattern": "^5.9.0",
     "tz-lookup": "^6.1.25",
     "web-ifc": "^0.0.77",
-    "zod": "^4.4.3",
+    "zod": "^4.6.7",
     "zustand": "^5.0.12"
   },
   "devDependencies": {
@@ -110,6 +124,7 @@
     "@webgpu/types": "^0.1.61",
     "autoprefixer": "^10.4.20",
     "esbuild": "^0.25.12",
+    "ffmpeg-static": "^5.3.0",
     "jsdom": "^29.0.2",
     "playwright-core": "^1.47.2",
     "pngjs": "^7.0.0",
@@ -119,5 +134,12 @@
     "vite": "^6.0.5",
     "vitest": "^4.1.4"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "csstype": "3.2.3",
+    "fast-xml-parser": "^5.12.1",
+    "uuid": "^11.1.1",
+    "glob": "^14.0.9"
+  }
 }

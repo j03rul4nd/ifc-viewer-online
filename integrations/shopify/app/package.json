@@ -1,12 +1,16 @@
 {
   "name": "ifc-viewer-online-shopify",
   "private": true,
+  "workspaces": [
+    "extensions/ifc-order-files",
+    "extensions/ifc-my-models"
+  ],
   "scripts": {
     "build:blocks": "node ../build-extension.mjs",
     "config:link": "shopify app config link",
     "dev": "npm run build:blocks && shopify app dev",
     "deploy": "npm run build:blocks && shopify app deploy",
-    "check": "npm run build:blocks && shopify theme check --path extensions/ifc-viewer"
+    "check": "npm run build:blocks && shopify theme check --path extensions/ifc-viewer && shopify theme check --path extensions/ifc-data && shopify theme check --path extensions/ifc-plans"
   },
   "devDependencies": {
     "@shopify/cli": "^5.0.0"

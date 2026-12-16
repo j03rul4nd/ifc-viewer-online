@@ -141,7 +141,7 @@ ${snip('emailHtml', c, c.oHtml)}
 <h2>${esc(c.sWhy)}</h2><div class="why">${c.why.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div>
 <h2>${esc(c.sFaq)}</h2>${[...c.faq, ...c.emailFaq].map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <p style="margin-top:24px"><a href="${blog}">${esc(c.article)}</a> · <a href="https://github.com/j03rul4nd/ifc-viewer-online/blob/main/docs/TRACKING_GLOBE.md">${esc(c.guide)}</a></p>
-</main><footer>IFC Viewer Online · <a href="${l === 'en' ? '' : `/${l}`}/privacy">Privacy</a></footer>
+</main><footer>IFC Viewer Online · <a href="/privacy/">Privacy</a></footer>
 <script src="/track/v1/tracker.js"></script><script src="/track/v1/configurator.js"></script>
 </body></html>
 `.replace(/\$\{p\}/g, p)

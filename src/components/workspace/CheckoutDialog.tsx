@@ -15,6 +15,15 @@ import {
 import { Dialog, Primary, Quiet, inputClass } from './ui'
 import { useTx, wsLocale, type Tx } from './i18n'
 import { PLANS, CREDIT_PACKS } from '../../lib/pricing/catalog'
+import { BILLING_OFF, NOT_SOLD_ONLINE, SIGN_IN_REQUIRED } from '../../lib/pricing/checkout-provider'
+
+/** Known failure codes from the live provider, in the page language; anything else is the provider's own text. */
+function failureText(reason: string, tx: Tx): string {
+  if (reason === NOT_SOLD_ONLINE) return tx('This plan is not sold online yet. Contact us and we will set it up for you.')
+  if (reason === BILLING_OFF) return tx('Payments are not open yet. Nothing was charged.')
+  if (reason === SIGN_IN_REQUIRED) return tx('Sign in to pay for a plan.')
+  return reason
+}
 
 /** What is being bought, in the page language. */
 function itemText(item: CheckoutItem, tx: Tx): { label: string; detail: string } {
@@ -98,7 +107,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
     return (
       <Dialog title={o.status === 'canceled' ? tx("Payment not completed") : tx("Payment failed")} onClose={onClose}
         footer={<><Quiet onClick={onClose}>{tx("Close")}</Quiet><Primary onClick={() => setStep({ at: 'review' })}>{tx("Try again")}</Primary></>}>
-        <p className="text-[13.5px]">{o.status === 'canceled' ? tx("You left the payment page before paying. Nothing was charged.") : o.reason}</p>
+        <p className="text-[13.5px]">{o.status === 'canceled' ? tx("You left the payment page before paying. Nothing was charged.") : failureText(o.reason, tx)}</p>
         <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">
           {o.status === 'failed' ? tx("Nothing was charged. Try another card, or ask your bank to allow the payment.") : tx("Your account is unchanged.")} {tx("The free tools keep working meanwhile.")}
         </p>

@@ -1,0 +1,54 @@
+// ─── compare/quantity-deltas.ts ───────────────────────────────────────────────
+// DIFF-1: aggregate quantities per IFC class across two revisions — element
+// count and mesh volume (m³), before / after / delta. Pure, from the snapshots.
+// Area is not here: the geometry fingerprint has no surface area, and a box
+// footprint would overstate it. Volume is summed only where it was measured;
+// `volumeMeasured` says how many elements carried one, so a partial sum is visible.
+
+import type { ModelSnapshot } from './types'
+
+export interface QuantityRow {
+  ifcClass: string
+  countBefore: number
+  countAfter: number
+  volumeBefore: number
+  volumeAfter: number
+  /** Elements (both sides) whose volume was measured / all elements of the class. */
+  volumeMeasured: number
+  volumeTotal: number
+}
+
+const SKIP = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|SPACE|FACILITY|FACILITYPART|BRIDGE|ROAD|RAILWAY|MARINEFACILITY|OPENINGELEMENT|ANNOTATION|GRID)$/
+
+export function quantityDeltas(base: readonly ModelSnapshot[], head: readonly ModelSnapshot[]): QuantityRow[] {
+  const rows = new Map<string, QuantityRow>()
+  const add = (snaps: readonly ModelSnapshot[], after: boolean): void => {
+    for (const s of snaps) {
+      for (const el of s.elements) {
+        const cls = el.ifcClass.toUpperCase()
+        if (SKIP.test(cls)) continue
+        const r = rows.get(cls) ?? { ifcClass: el.ifcClass, countBefore: 0, countAfter: 0, volumeBefore: 0, volumeAfter: 0, volumeMeasured: 0, volumeTotal: 0 }
+        rows.set(cls, r)
+        r.volumeTotal++
+        const v = el.geo?.v
+        const ok = typeof v === 'number' && Number.isFinite(v) && v > 0
+        if (ok) r.volumeMeasured++
+        if (after) { r.countAfter++; if (ok) r.volumeAfter += v! }
+        else { r.countBefore++; if (ok) r.volumeBefore += v! }
+      }
+    }
+  }
+  add(base, false)
+  add(head, true)
+  const round = (x: number): number => Math.round(x * 1000) / 1000
+  return [...rows.values()]
+    .map((r) => ({ ...r, volumeBefore: round(r.volumeBefore), volumeAfter: round(r.volumeAfter) }))
+    .sort((a, b) => Math.abs(b.volumeAfter - b.volumeBefore) - Math.abs(a.volumeAfter - a.volumeBefore)
+      || Math.abs(b.countAfter - b.countBefore) - Math.abs(a.countAfter - a.countBefore)
+      || a.ifcClass.localeCompare(b.ifcClass))
+}
+
+/** Rows where something changed (count or volume). */
+export function changedQuantities(rows: readonly QuantityRow[]): QuantityRow[] {
+  return rows.filter((r) => r.countBefore !== r.countAfter || Math.abs(r.volumeAfter - r.volumeBefore) >= 0.001)
+}

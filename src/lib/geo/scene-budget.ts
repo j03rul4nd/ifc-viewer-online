@@ -32,6 +32,39 @@ import type { BuildingDetail } from './building-mesh'
 import type { DeviceTier } from './render-scheduler'
 
 export type { DeviceTier }
+import { isMemoryConstrained } from '../loading/device-profile'
+import { probeEnvironment } from '../loading/resource-policy'
+
+/**
+ * A phone or tablet whose tab iOS/Android kill on memory (silent reload, no
+ * JS error). Mobile AND memory-constrained — the same devices render-scheduler
+ * puts on the 'low' tier — so desktops, even weak ones, are never caught here.
+ */
+export function isLowMemoryDevice(
+  hints: { mobile: boolean; constrained: boolean } = { mobile: probeEnvironment().mobile, constrained: isMemoryConstrained() },
+): boolean {
+  return hints.mobile && hints.constrained
+}
+
+/**
+ * Devices the fidelity profile is forced to Fast on (T-359a): any detected
+ * mobile (UA / iPadOS touch / coarse pointer + small screen) or low memory.
+ */
+export function forcesFastFidelity(
+  hints: { mobile: boolean; constrained: boolean } = { mobile: probeEnvironment().mobile, constrained: isMemoryConstrained() },
+): boolean {
+  return hints.mobile || isLowMemoryDevice(hints)
+}
+
+/** Tile LRU ceiling: 80 on low-memory mobile, 300 elsewhere (desktop unchanged). */
+export function tileLruMax(lowMemory: boolean = isLowMemoryDevice()): number {
+  return lowMemory ? 80 : 300
+}
+
+/** Multiplier for scatter caps (props, boats): ×0.25 on low-memory mobile. */
+export function propCapScale(lowMemory: boolean = isLowMemoryDevice()): number {
+  return lowMemory ? 0.25 : 1
+}
 
 /** A buildable slice of the scene: an OSM layer, or the invented scenery. */
 export type LayerKey = FeatureKind | 'scenery'
@@ -228,6 +261,17 @@ export interface SceneReport {
   contextLosses: number
   skipped: LayerKey[]
   failed: LayerKey[]
+  /**
+   * A district block that follows the camera could not be fetched (OpenStreetMap
+   * busy): that zone stays at the city cells' level for a minute.
+   */
+  districtBusy?: boolean
+  /**
+   * How the Catastro source ended for this scene (T-361): `ok`, `pending`, or
+   * the reason it is missing (`timeout`, `error`, `empty`, `no-cache`). Absent
+   * when the plan did not ask for it.
+   */
+  catastro?: import('./catastro-source').CatastroStatus
 }
 
 /** Count of triangles, readable at panel scale: 845, 12.4 k, 1.2 M. */

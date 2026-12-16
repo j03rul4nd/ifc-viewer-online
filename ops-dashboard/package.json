@@ -1,0 +1,11 @@
+{
+  "name": "joel-ops-dashboard",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "node --no-warnings src/server.js",
+    "start": "node --no-warnings src/server.js",
+    "test": "node --no-warnings --test test/lib.test.js"
+  }
+}

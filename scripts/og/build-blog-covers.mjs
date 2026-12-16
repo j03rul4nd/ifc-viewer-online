@@ -89,6 +89,86 @@ const ALL_POSTS = ALL_BLOG_POSTS.map((post) => ({
 // These backgrounds are captures produced by the real repository pipeline,
 // never generated images. The LiDAR capture is explicitly a simulated replay.
 const REAL_CAPTURE_BY_KEY = {
+  'ifc-viewer-wordpress-plugin': {
+    source: 'public/blog/images/wordpress-ifc-block-editor-model-panel.jpg',
+    badge: { en: 'WORDPRESS PLUGIN · FREE', es: 'PLUGIN DE WORDPRESS · GRATIS' },
+    shortTitle: 'IFC ON WORDPRESS',
+  },
+  'bim-models-on-wordpress-website': {
+    source: 'public/blog/images/wordpress-ifc-federated-models-map.jpg',
+    badge: { en: 'WORDPRESS PLUGIN · ON THE MAP', es: 'PLUGIN DE WORDPRESS · EN EL MAPA' },
+    shortTitle: 'BIM ON YOUR WEBSITE',
+  },
+  'ifc-shopify-product-viewer': {
+    source: 'integrations/shopify/listing/screenshot-1-product-page.png',
+    badge: { en: 'SHOPIFY · IN APP STORE REVIEW', es: 'SHOPIFY · EN REVISIÓN' },
+    shortTitle: 'IFC ON SHOPIFY',
+  },
+  'wordpress-bim-viewer-plugins-compared': {
+    source: 'public/blog/images/wordpress-ifc-article-embed.jpg',
+    badge: { en: 'WORDPRESS · 4 OPTIONS COMPARED', es: 'WORDPRESS · 4 OPCIONES' },
+    shortTitle: 'BIM ON WORDPRESS',
+  },
+  'ifc-vs-glb-product-pages': {
+    source: 'integrations/shopify/listing/screenshot-2-inspect.png',
+    badge: { en: 'IFC PROPERTIES · REAL VIEWER', es: 'PROPIEDADES IFC · VISOR REAL' },
+    shortTitle: 'IFC VS GLB',
+  },
+  'validate-ifc-locally-no-upload': {
+    source: 'public/blog/images/ifc-model-checker-health-score-issue-in-3d.jpg',
+    badge: { en: 'LOCAL · NOTHING UPLOADED', es: 'EN LOCAL · SIN SUBIR NADA' },
+    shortTitle: 'VALIDATE IFC LOCALLY',
+  },
+  'ifc-delivery-control-walkthrough': {
+    source: 'public/blog/images/delivery-control-receiver-summary.jpg',
+    badge: { en: 'FREE · IN THE BROWSER', es: 'GRATIS · EN EL NAVEGADOR' },
+    shortTitle: 'IFC DELIVERY CONTROL',
+  },
+  'ids-template-for-subcontractors': {
+    source: 'public/blog/images/delivery-control-ids-sample-results.jpg',
+    badge: { en: 'SAMPLE IDS · DOWNLOAD', es: 'IDS DE EJEMPLO · DESCARGA' },
+    shortTitle: 'IDS FOR SUBCONTRACTORS',
+  },
+  'ifc-handover-acceptance-iso-19650': {
+    source: 'public/blog/images/delivery-control-requirements-package.jpg',
+    badge: { en: 'ISO 19650 · RECEIVER', es: 'ISO 19650 · QUIEN RECIBE' },
+    shortTitle: 'IFC HANDOVER ACCEPTANCE',
+  },
+  'verifiable-ifc-quality-report': {
+    source: 'public/blog/images/delivery-control-report-html.jpg',
+    badge: { en: 'SHA-256 · VERIFIABLE', es: 'SHA-256 · VERIFICABLE' },
+    shortTitle: 'VERIFIABLE IFC REPORT',
+  },
+  'ifc-4-3-validation-false-positives': {
+    source: 'public/blog/images/ifc-validation-errors-list-fix-guide.jpg',
+    badge: { en: 'IFC 4.3 · INFRASTRUCTURE', es: 'IFC 4.3 · INFRAESTRUCTURA' },
+    shortTitle: 'IFC 4.3 FALSE POSITIVES',
+  },
+  'ids-check-local-workflow': {
+    source: 'public/blog/images/ifc-ids-check-walls-fire-rating-result.jpg',
+    badge: { en: 'IDS · EVERY DELIVERY', es: 'IDS · CADA ENTREGA' },
+    shortTitle: 'IDS ON EVERY DELIVERY',
+  },
+  'ifc-mcp-tools-reference': {
+    source: 'public/blog/images/ifc-mcp-server-drawings-floor-plan.jpg',
+    badge: { en: 'REFERENCE · 10 TOOLS', es: 'REFERENCIA · 10 HERRAMIENTAS' },
+    shortTitle: 'IFC-VIEWER-MCP TOOLS',
+  },
+  'bim-objects-manufacturer-website': {
+    source: 'integrations/shopify/listing/screenshot-5-variants.png',
+    badge: { en: 'MANUFACTURERS · YOUR OWN SITE', es: 'FABRICANTES · TU PROPIA WEB' },
+    shortTitle: 'BIM OBJECTS, YOUR SITE',
+  },
+  'share-ifc-model-with-client': {
+    source: 'public/blog/images/client-project-page.jpg',
+    badge: { en: 'FREE · NO BIM SOFTWARE', es: 'GRATIS · SIN SOFTWARE BIM' },
+    shortTitle: 'SHARE IFC WITH A CLIENT',
+  },
+  'ifc-viewer-sdk-embed-tutorial': {
+    source: 'integrations/shopify/listing/screenshot-2-inspect.png',
+    badge: { en: 'SDK 1.20 · TUTORIAL', es: 'SDK 1.20 · TUTORIAL' },
+    shortTitle: 'IFC VIEWER SDK',
+  },
   'ifc-point-cloud-scan-to-bim': {
     source: 'public/blog/images/scan-to-bim-ifc-point-cloud-alignment.jpg',
     publicCopy: 'cras-ifc-tls-point-cloud-real-alignment.jpg',

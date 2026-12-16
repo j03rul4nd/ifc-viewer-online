@@ -1,0 +1,33 @@
+{
+  "intro": "按最可能的类别对代理构件分组。勾选要重新分类的组；类别可修改。",
+  "empty": "没有代理构件能从名称、Revit 类别或形状判断出明确的类别。",
+  "col": {
+    "group": "分组",
+    "count": "数量",
+    "class": "类别",
+    "confidence": "置信度",
+    "source": "依据"
+  },
+  "select": "重新分类 {{name}}",
+  "confidence": {
+    "high": "高",
+    "medium": "中",
+    "low": "低"
+  },
+  "source": {
+    "name": "名称",
+    "category": "Revit 类别",
+    "shape": "形状"
+  },
+  "skip": {
+    "type-not-proxy_other": "类型 {{type}} 的 {{count}} 个代理保持不变：该类型不是代理类型。",
+    "type-outside_other": "类型 {{type}} 的 {{count}} 个代理保持不变：该类型还定义了此处未检查的元素。",
+    "type-no-class_other": "类型 {{type}} 的 {{count}} 个代理保持不变：此类在该 IFC 架构中没有对应的类型类。",
+    "type-mixed_other": "类型 {{type}} 的 {{count}} 个代理保持不变：同一类型的代理被指定了不同的类。",
+    "type-partial_other": "类型 {{type}} 的 {{count}} 个代理保持不变：同一类型的其他代理未被选中。"
+  },
+  "unmatched_other": "{{count}} 个代理构件没有建议。",
+  "truncated": "此设备上只读取了部分代理构件。",
+  "keeps": "每个构件保留其 GlobalId、空间包含关系和属性。",
+  "warning": "新类别可能触发新的检查（例如缺少类型）。如果得分变差，更改将被撤销。"
+}

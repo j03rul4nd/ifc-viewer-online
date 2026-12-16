@@ -7,8 +7,10 @@ export type ThemeMode = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
 
 export const THEME_STORAGE_KEY = 'ifc-theme'
-/** Default 'dark': existing users see no change until they opt in. */
-export const DEFAULT_MODE: ThemeMode = 'dark'
+/** The landing/static pages' key. Kept in step so the whole site shares one theme. */
+export const SITE_THEME_KEY = 'lp-theme'
+/** Default 'system', the same default the landing and static pages use. */
+export const DEFAULT_MODE: ThemeMode = 'system'
 
 export function isThemeMode(v: unknown): v is ThemeMode {
   return v === 'light' || v === 'dark' || v === 'system'
@@ -26,6 +28,10 @@ export function urlThemeOverride(search: string = typeof location !== 'undefined
 
 export function readStoredMode(): ThemeMode {
   try {
+    // An explicit light/dark picked on the landing or a static page wins:
+    // it is the choice the user last saw, and the static pages only write it.
+    const site = localStorage.getItem(SITE_THEME_KEY)
+    if (site === 'light' || site === 'dark') return site
     const v = localStorage.getItem(THEME_STORAGE_KEY)
     return isThemeMode(v) ? v : DEFAULT_MODE
   } catch {
@@ -34,7 +40,11 @@ export function readStoredMode(): ThemeMode {
 }
 
 export function writeStoredMode(mode: ThemeMode): void {
-  try { localStorage.setItem(THEME_STORAGE_KEY, mode) } catch { /* storage blocked */ }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode)
+    if (mode === 'system') localStorage.removeItem(SITE_THEME_KEY)
+    else localStorage.setItem(SITE_THEME_KEY, mode)
+  } catch { /* storage blocked */ }
 }
 
 export function systemPrefersLight(): boolean {

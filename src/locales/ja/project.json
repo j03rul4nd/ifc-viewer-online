@@ -1,0 +1,228 @@
+{
+  "checks": {
+    "title": "モデル間チェック",
+    "optional": "任意のプロジェクトチェックです。ヘルススコアは変わりません。",
+    "severity": {
+      "E": "エラー",
+      "W": "警告",
+      "I": "情報"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} 個の階が基準モデルと最大 {{maxM}} m 異なります(例: {{storey}})。",
+    "consistentOffset": "すべての階が基準から {{maxM}} m ずれています。構造的なオフセット(スラブ天端と仕上げ床)の可能性があります。"
+  },
+  "x02": {
+    "georefMismatch": "ジオリファレンスが基準モデル {{reference}} と異なります。"
+  },
+  "x03": {
+    "gridOrigin": "共有通り芯の原点が基準から {{deltaM}} m 離れています。",
+    "farApart": "このモデルは基準と重ならず、遠く離れています。単位または共有座標を確認してください。"
+  },
+  "x04": {
+    "duplicates": "同じ GlobalId を持つ要素 {{count}} 個が {{other}} にも存在します。一覧表示するには両方のモデルを読み込んでください。"
+  },
+  "x05": {
+    "structureInArchitecture": "構造モデルがあるのに、構造要素({{classes}}、{{count}})が意匠モデルで作成されています。",
+    "architectureAsStructure": "意匠モデルに構造要素({{classes}})が含まれています。構造の基準として機能しています。",
+    "flowInStructure": "搬送系要素({{classes}}、{{count}})が構造モデルで作成されています。"
+  },
+  "x06": {
+    "missingDiscipline": "{{discipline}} のモデルが見つかりません。{{projectType}} のプロジェクトには通常あります。"
+  },
+  "x07": {
+    "notSameProject": "これら {{count}} 個のモデルは同一プロジェクトではない可能性があります。他のモデル間チェックは一時停止中です。"
+  },
+  "ui": {
+    "title": "プロジェクト",
+    "noEvidence": "根拠なし",
+    "function": "用途",
+    "mission": "業務区分",
+    "why": "根拠を表示",
+    "evidence": "根拠",
+    "models": "モデル: {{count}}",
+    "findings": "指摘: {{count}}",
+    "noFindings": "モデル間の指摘はありません。",
+    "showModel": "このモデルの問題を表示",
+    "isolate": "3Dで分離表示",
+    "isolating": "要素を検索中…",
+    "elementsFound": "要素: {{count}}",
+    "noElements": "要素が見つかりません",
+    "isolateBlocked": "このデバイスではモデルが大きすぎます",
+    "isolateError": "要素を一覧表示できませんでした",
+    "loading": "フェデレーションを読み込み中…",
+    "error": "これらのモデルのプロジェクト情報はありません。",
+    "source": "出典",
+    "projectLevel": "プロジェクト全体",
+    "reference": "基準モデル",
+    "confidenceLabel": "確度",
+    "roleLabel": "役割",
+    "relationsTitle": "関係",
+    "expand": "展開",
+    "collapse": "折りたたむ",
+    "confidence": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "role": {
+      "authoring": "作成",
+      "reference": "参照",
+      "coordination": "調整",
+      "survey": "測量",
+      "as-built": "竣工"
+    },
+    "discipline": {
+      "architecture": "意匠",
+      "structure": "構造",
+      "mep-hvac": "空調",
+      "mep-plumbing": "給排水",
+      "mep-electrical": "電気",
+      "mep": "設備",
+      "fire": "防火",
+      "site-landscape": "外構・ランドスケープ",
+      "civil-infra": "土木・インフラ",
+      "interior": "内装",
+      "coordination": "調整",
+      "mixed": "混在"
+    },
+    "missionId": {
+      "new-build": "新築",
+      "renovation": "改修",
+      "extension": "増築",
+      "infrastructure-upgrade": "インフラ更新",
+      "as-built-handover": "竣工引き渡し",
+      "fit-out": "内装工事"
+    },
+    "relations": {
+      "sameProject": "同一プロジェクト",
+      "storeys": "階",
+      "georef": "ジオリファレンス",
+      "origin": "原点",
+      "ok": "一致",
+      "warn": "要確認",
+      "error": "不一致"
+    }
+  },
+  "fix": {
+    "open": "確認して修正",
+    "hint": "このモデルを基準 {{reference}} に合わせる",
+    "title": {
+      "X-01": "階の Elevation 値を修正",
+      "X-02": "基準の地理参照をコピー"
+    },
+    "description": "{{model}} のみを変更します。基準: {{reference}}。",
+    "loading": "両方のモデルを読み込み中…",
+    "noModel": "モデルまたは基準モデルが読み込まれていません。",
+    "error": "修正を準備できませんでした: {{message}}",
+    "blocked": {
+      "size": "このモデルはブラウザで修正するには大きすぎます。",
+      "device": "このモデルはこの端末には大きすぎます。パソコンで開いてください。"
+    },
+    "refused": {
+      "noReferenceGeoref": "基準モデルにコピーできるマップ変換がありません。",
+      "scaledConversion": "スケール付きマップ変換 (IFC4.3) が含まれています。オーサリングツールから再出力してください。",
+      "noModelContext": "このモデルにはマップ変換を保持する3Dコンテキストがありません。",
+      "noSite": "このモデルには地理参照を保持する IfcSite がありません。",
+      "alreadyAligned": "変更不要です。このモデルはすでに基準と一致しています。",
+      "noStoreys": "いずれかのモデルに階の高さがありません。",
+      "unmatchedStoreys": "すべての階に基準内の同名の階があるわけではありません。自動修正は全階一律のずれのみです。",
+      "notUniform": "階のずれが一律ではありません。オーサリングツールで修正してください。",
+      "physicalOffset": "このモデルは {{reference}} に対して物理的に {{offset}} m ずれています。階は3Dで実際に別の高さにあるため、値を変えると問題が隠れます。基準モデルと同じ基準レベルまたは測量点を使ってオーサリングツールから再出力してください。",
+      "noPlacement": "階の位置を読み取れなかったため、属性の誤りと実際のずれを区別できません。"
+    },
+    "why": {
+      "alignGeoref": "基準モデルのマップ変換と CRS をこのモデルに書き込みます。",
+      "alignStoreys": "{{count}} 階で Elevation 値が階自身の3D位置と一致していません（3D位置はすでに基準と一致）。Elevation 値のみを修正します。"
+    },
+    "col": {
+      "field": "項目",
+      "before": "現在 ({{model}})",
+      "after": "変更後 ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "東距",
+      "northings": "北距",
+      "height": "正規高",
+      "rotation": "回転",
+      "scale": "縮尺",
+      "storey": "階"
+    },
+    "movesWarning": "GIS や他のツールでのモデルの表示位置が変わります。ファイルは再検証され、スコアが下がれば元に戻します。",
+    "storeyNote": "変わるのは階の Elevation 値のみで、形状は動きません。ファイルは再検証され、スコアが下がれば元に戻します。",
+    "apply": "このモデルに適用",
+    "applying": "適用して再検証中…",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "done": {
+      "X-01": "X-01 · 階高を {{reference}} に揃えました",
+      "X-02": "X-02 · 地理参照を {{reference}} に揃えました"
+    }
+  },
+  "ev": {
+    "fileRole": "ファイル名のロールコード「{{role}}」",
+    "systems": "システム {{list}}",
+    "entityMix": "要素の{{pct}}%(閾値 {{min}}%)",
+    "psets": "プロパティセット {{list}}",
+    "headerStructure": "構造設計ツール",
+    "headerMep": "設備設計ツール",
+    "headerCivil": "土木設計ツール",
+    "structuralSignals": "耐力 {{lb}}/{{total}}、鉄筋 {{rebar}}",
+    "modelDetect": "モデル単位の判定",
+    "single": "単一モデル",
+    "share": "全モデルが{{signal}}「{{value}}」を共有",
+    "differs": "{{signal}}が異なる: {{values}}",
+    "shared": {
+      "georef": "全モデルが同じ地図変換を共有",
+      "storeys": "階の名前と高さが一致",
+      "bbox": "配置ボックスが重なる"
+    },
+    "signal": {
+      "projectGuid": "プロジェクトGUID",
+      "isoProject": "ISO 19650 プロジェクトコード",
+      "projectName": "プロジェクト名",
+      "epsg": "EPSGコード"
+    },
+    "mission": {
+      "status": "既存・解体要素 {{existing}}/{{total}}",
+      "renovation": "改修フェーズ: {{files}}",
+      "asBuilt": "竣工: {{files}}"
+    },
+    "sig": {
+      "spaces": "名前付き空間 {{total}} 件中 {{hits}} 件が一致",
+      "classCount": "{{name}} × {{count}}",
+      "group": "{{name}} グループ: 要素の{{pct}}%",
+      "storeys": "{{count}} 階",
+      "proxies": "プロキシ要素 {{pct}}%",
+      "status": "ステータス {{values}}",
+      "alignment": "線形あり",
+      "cant": "カント付き線形",
+      "linear": "線形配置",
+      "user": "ユーザー指定",
+      "class": "クラス {{name}}",
+      "pset": "プロパティセット {{name}}",
+      "profile": "プロファイル {{name}}",
+      "material": "材料 {{name}}",
+      "name": "名前「{{name}}」",
+      "root": "空間ルート {{name}}",
+      "raw": "{{text}}",
+      "not": "反対要素: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "回転の差 = {{value}}°",
+      "scale": "縮尺 {{value}} ≠ {{reference}}",
+      "noGeoref": "ジオリファレンスなし（参照モデルは {{level}}）",
+      "gridOrigin": "通芯原点の差 {{deltaM}} m",
+      "farApart": "参照モデルと重ならず、大きく離れています（概略の配置ボックス）",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} には {{expected}} が必要"
+    }
+  }
+}

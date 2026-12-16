@@ -5,6 +5,7 @@
 
 import type { EditDiff, EditorCommand } from '../types'
 import { APP_VERSION } from './app-version'
+import type { AutoFixAudit } from '../workers/export-apply'
 import type { IFCItemData } from './viewer'
 import type { SelectedInfo } from '../types'
 import { useEditorStore } from '../stores/editorStore'
@@ -90,12 +91,28 @@ export function buildSetPropertyCommand(
   oldValue: string,
   newValue: string,
   modelId?: string,
+  valueType?: 'IfcBoolean',
 ): EditorCommand {
   return {
     id:          crypto.randomUUID(),
     timestamp:   Date.now(),
     description: `Set property "${propName}" in "${psetName}" on #${expressId}: "${oldValue}" → "${newValue}"`,
-    diffs:       [{ type: 'SET_PROPERTY', expressId, psetName, propName, propExpressId, oldValue, newValue }],
+    diffs:       [{ type: 'SET_PROPERTY', expressId, psetName, propName, propExpressId, oldValue, newValue, ...(valueType ? { valueType } : {}) }],
+    modelId,
+  }
+}
+
+/** Delete an empty IfcPropertySet (and the rels that only define it). */
+export function buildDeletePsetCommand(
+  psetId: number,
+  relIds: number[],
+  modelId?: string,
+): EditorCommand {
+  return {
+    id:          crypto.randomUUID(),
+    timestamp:   Date.now(),
+    description: `Delete empty property set #${psetId}`,
+    diffs:       [{ type: 'DELETE', expressId: psetId, relIds: [...relIds] }],
     modelId,
   }
 }
@@ -171,6 +188,8 @@ export interface IfcExportOptions {
   organization?: string[]
   /** FILE_NAME authorization, for deliverables that require one. */
   authorization?: string
+  /** Record the applied fixes in an IFCVO_AutoFix pset on the IfcProject. */
+  audit?: AutoFixAudit
 }
 
 export interface IfcExportResult {
@@ -251,7 +270,7 @@ export async function exportAsIfcDetailed(
     }
 
     worker.postMessage(
-      { type: 'export', id, buffer: bufferCopy, diffs, wasmBase, stamp },
+      { type: 'export', id, buffer: bufferCopy, diffs, wasmBase, stamp, audit: options.audit ?? null },
       [bufferCopy],
     )
   })

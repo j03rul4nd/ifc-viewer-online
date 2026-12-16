@@ -336,7 +336,7 @@ manager, `city-cells.worker.ts` builder).
   22 bytes a vertex instead of 40.
 - **No building twice.** A cell leaves out every building whose box touches
   the district's box, once a district is loaded for the current anchor.
-- **Ground.** Each building is seated on the ground under its own centre, read
+- **Ground.** Each building is seated on the ground under its footprint (see WP4 below), read
   from the same ground frame as everything else: on the relief inside the
   3×3 patch, on the flat map's level outside it (the rim already eases one
   into the other). The relief itself is unchanged, so hills outside the patch
@@ -356,6 +356,52 @@ so moving the district means moving the relief with it — a change to the
 vertical frame, not to this layer. Cells are not pick targets, pop in without
 a fade, and the CPU copy of each cell's buffers is kept (re-seating needs the
 positions).
+
+#### How the cells look (WP4, 2026-11)
+
+Rules in `city-cells-look.ts` (pure, tested), applied by the cells worker and
+the cell manager on top of the same `buildBuildingsGeometry`:
+
+- **Tones.** In Barcelona each building takes a facade and a roof tone from its
+  barri's typology (`barcelona-barris` palettes: terrat, teula àrab, cement,
+  white membrane, dark slate…), ±6 % brightness by id. Elsewhere a roof palette
+  of five tones per region; walls keep `facadeColor`. `neutral` context keeps
+  the old monochrome masses. Before this the whole far city was one terracotta.
+- **Heights.** `render_height` ≤ 5 m is OpenMapTiles' default, not data: in
+  Barcelona it becomes the barri's storeys (`fabricHeightM`), elsewhere the
+  tile's median measured height ± one storey; never above 35 m
+  (`MAX_ASSUMED_HEIGHT_M`).
+- **Landmarks.** At `far`, a building of 30 m or more skips the 80 m² filter,
+  and one of 45 m or more also skips the 3 m simplification: Torre Glòries
+  keeps its round outline at 4 km. Not from 30 m: OpenMapTiles groups the
+  Eixample's blocks at about 30 m, and keeping those whole cost +45 % vertices
+  at `far` (8 481 polygons in six tiles around Catalunya; 263 from 45 m).
+  Hand-modelled landmarks are still drawn by the district only.
+- **Slopes.** Each building samples the ground at up to 12 base vertices; the
+  body stands on the highest sample and the skirt goes down to the lowest (or
+  the builder's 6 m, whichever is lower). Nothing floats, nothing is buried at
+  the sampled points (unit test: 300 random slopes within 1 m). The district
+  keeps its own rule (lowest ground + sized skirt in `building-mesh`).
+- **Greenery.** Mid cells seed small canopies (hexagonal crown 3–10 m, pyramid
+  top, four greens) on a 14 m jittered grid inside the same tile's `park` and
+  `landcover` (wood, forest, park, grass, scrub) polygons — no new request, at
+  most 300 per cell, merged into the cell mesh (no draw call of its own).
+  Their normals point up, so the night pass lays no windows on them.
+- **Level changes.** A cell is no longer unloaded while a cell it draws is
+  still in the plan and nothing else draws it: the old level stays until the
+  new one arrives (`retireUnder`), so a mid↔far switch leaves no hole.
+- **Night.** Cells use `createUnlitFacadeMaterial`, the district's Simple
+  material: same window grid and street wash in `night` and `golden`.
+
+Measured (bench, views amplia and baja, median of 3 runs a side, main 96bff2e8
+against this branch, interleaved, desktop): city buffers 87 / 89 MB at
+Catalunya / El Carmel amplia (main 91 / 88), 67 / 77 MB at baja (main 63 / 72);
+draw calls with cells 186 / 185 against 148 / 142 off (main 190 / 189). Pan FPS
+with cells: Catalunya amplia 23.0 (main 22.5), baja 7.1 (7.4); El Carmel the
+branch measured faster, but so did the cells-off runs, whose code is the same:
+the machine was busier during main's first run. Torre Glòries shows as the tall dark tower at the
+centre of a 4 km view (an extruded outline, not its dome). Not measured in the scene: the 300 seats on the El
+Carmel slope (unit-tested on 300 synthetic slopes) and the night look.
 
 ### OSM as data: the vector basemap (default for new users)
 
@@ -673,6 +719,81 @@ view takes ~30 s — that is the harness, not the product (measured: 3 rAF in
 `tile.openstreetmap.org` (still comparable to Leaflet at DPR 1). It is another
 reason the vector basemap is the default.
 
+## Map bench (2026-11, `npm run bench:map`)
+
+`scripts/geo/map-bench.mjs` measures the 3D map in a headed Chrome (1600×900, DPR 1).
+A hidden pane or a headless page throttles `requestAnimationFrame`, so no FPS from them is real.
+The script also calls `page.bringToFront()`; without it the page ran at 1 frame/s.
+
+What it does:
+- Starts this worktree's dev server on :3341, or uses `--url`.
+- Opens `fonts-bessones.ifc` with `map=terrain,buildings` and clicks "Enable map".
+- Waits for `buildingsStatus` and `terrainStatus` to be `ready`.
+- For El Carmel, calls the dev handle `__geoRelocate(lat, lon)`. It goes through the placement editor's path (draft, then confirm) and rebuilds the OSM district.
+- Holds the flat map in `balanced` with `__basemapQuality.hold`.
+- Measures four fixed views (`amplia`, `baja`, `cerca` 50 m at 45°, `calle` 25 m at 45°), with `autoDetail` on and off.
+
+What it records:
+- Mean, median and p5 FPS over 5 s at rest (reported only: vsync caps it).
+- One uncounted warm-up pan, then three pans of 8 s at 120 m/s going back and forth over ±120 m around the view's pose. The judged number is the median of the three mean FPS. The ground is already loaded, so this times drawing, not downloading.
+- Time until the cells loaded match the cells wanted.
+- Triangles and draw calls, JS heap, and cell bytes.
+- Device px per texel, for both the relief and the flat map.
+- Requests per host.
+
+The JSON goes to `docs-planning/mapa-osm/bench/`. The script refuses a tree with uncommitted tracked changes, so the commit in the file name is what was measured (`--dirty` overrides). `--compare a.json b.json` checks two runs pair by pair: within 10 %, or within 3 fps when the pair's mean is under 30 fps.
+
+Repeatability, measured 2026-11-12 on three runs of one commit: on an idle machine 14 of 16 pan pairs pass. The two that fail are Catalunya with `autoDetail` off, `amplia` (48.4 / 50.4 / 60.2 fps) and `baja` (8.2 / 11.0 / 14.8). The three pans inside one run agree; the spread is between runs, so compare those two views across at least three runs. Under load (tsc or vitest just finished) only 10 of 16 pass: run the bench on an idle machine.
+
+Traps:
+- FPS is capped by vsync at 60. Median FPS snaps to 60 or 30, so compare **mean** FPS.
+- `--disable-gpu-vsync` does nothing on Chrome 157 / D3D11.
+- Views that sit at the cap cannot show an improvement at rest. The pan is where the differences show.
+- The flat map's px/texel uses the deepest visible tile against the target distance. It is a low bound.
+
+Repeatability, back-and-forth pan (`main` ecfc81cd + bench, commit c08db705, two consecutive runs): **16 of 16 pairs pass**. The worst pair is Catalunya cerca with cells on, 1.9 / 2.2 fps (within 3 fps). The worst relative pair is Catalunya baja with cells on, 9.7 %.
+
+| Site, view | pan fps, auto on (A / B) | pan fps, auto off (A / B) |
+|---|---|---|
+| Catalunya amplia | 40.6 / 40.4 | 60.2 / 60.2 |
+| Catalunya baja | 15.9 / 17.5 | 20.3 / 21.7 |
+| Catalunya cerca | 1.9 / 2.2 | 2.2 / 2.1 |
+| Catalunya calle | 1.9 / 1.9 | 1.9 / 1.9 |
+| El Carmel amplia | 55.9 / 54.5 | 60.2 / 60.2 |
+| El Carmel baja | 51.2 / 51.8 | 51.9 / 49.7 |
+| El Carmel cerca | 2.6 / 2.7 | 2.5 / 2.5 |
+| El Carmel calle | 2.3 / 2.4 | 2.5 / 2.5 |
+
+Close-up pans (50 m and 25 m) stay at 2–3 fps even over loaded ground, with the cells on or off. The cost is drawing near the ground, not downloads.
+
+Superseded: a one-way pan of 3 × 8 s (commit 88072ec3, two consecutive runs): 11 of 16 pairs pass.
+- Catalunya passes 6/8. Failures: baja with cells on (6.9 / 3.1 fps) and amplia with cells off (52 / 59 fps, 11.5 %).
+- El Carmel passes 5/8. Failures: amplia with cells on (43 / 51 fps), baja on (30 / 37), baja off (31 / 39), each 17–23 %.
+- Close-up pans now run at 1–2 fps, against 4–6 fps with the 3 s pan: 8 s at 120 m/s covers 960 m of ground that is not loaded yet. Those pairs pass only on the 3 fps absolute rule.
+- Rest FPS varied as much as 60 → 47 between runs. Machine noise is real.
+
+Earlier baseline (3 s pan): `main` 2d13e2b8, AMD Radeon integrated GPU, two consecutive runs. Mean FPS agreed within 10 % in 45 of 48 pairs; the worst pair differed by 11 %.
+
+| Site, view | auto | rest fps | pan fps | M tris | cells ready |
+|---|---|---|---|---|---|
+| Catalunya amplia | on / off | 43 / 60 | 36 / 59 | 3.45 / 1.77 | 31 s |
+| Catalunya baja | on / off | 54–60 / 60 | 19 / 24 | 2.58 / 1.77 | 2.7 s |
+| Catalunya cerca | on / off | 60 / 60 | 6 / 6 | 1.97 / 1.77 | 3 s |
+| Catalunya calle | on / off | 60 / 60 | 4.3 / 4.4 | 1.98 / 1.78 | 3 s |
+| El Carmel amplia | on / off | 57 / 60 | 46 / 52 | 2.79 / 1.91 | 30 s |
+| El Carmel baja | on / off | 60 / 60 | 43–49 / 49 | 2.12 / 1.90 | 2.7 s |
+| El Carmel cerca | on / off | 60 / 60 | 6 / 6 | 2.02 / 1.91 | 2.7 s |
+| El Carmel calle | on / off | 60 / 60 | 5 / 5 | 2.01 / 1.90 | 3 s |
+
+Other numbers:
+- City cells, Catalunya amplia: 278 cells, 2.25 M triangles, 142 MB. El Carmel amplia: 136 MB.
+- Heap is 375–535 MB.
+- Flat map in `balanced`, px/texel at amplia / baja / cerca / calle:
+  - Catalunya: 0.4 / 0.09 / 0.44 / 0.87.
+  - El Carmel: 0.4 / 0.17 / 1.75 / 3.49.
+- Relief, px/texel: 0.87 up close, 0.35–0.69 at baja.
+- Panning close to the ground (50 m and 25 m) runs at 4–6 fps, with or without the cells. That is the main cost the next packages should look at.
+
 ## Maintainer notes
 
 - `3d-tiles-renderer` is pinned at 0.4.28 semantics: `GeneratedSurfacePlugin`
@@ -761,6 +882,21 @@ reason the vector basemap is the default.
 - **trees** — two InstancedMeshes (trunk + canopy): 1486 trees cost 2 draw
   calls. Low-poly on purpose; at map scale a tree is a silhouette.
 
+**Which pass a ground layer is drawn in (2026-11).** The relief's material is
+`transparent` (its rim fades), so three.js draws it after every opaque mesh.
+Ground layers write no depth and rely on `renderOrder` (relief 1, greenery 2,
+water 3, roads 4); that only works if they are in the same, transparent, pass.
+The flat-map (`simple`, i.e. the City view) carriageway was opaque, so the
+relief painted over all of it: about 450 k triangles at Plaça de Catalunya built
+every time and never seen, roads read as the basemap's pale lines. It is now
+`transparent: true` with opacity 1 (still opaque on screen). A test pins it.
+Any new ground layer without depth writes must be transparent too.
+
+**Bridge decks on the flat map** (`osm-bridges`, simple path) are unlit, so
+their faces carry a baked shade (`DECK_FACE_SHADE`: top 1.12, edges 0.62,
+soffit 0.45 of the bridge grey). Before, top, edge and soffit were one flat
+grey and a deck read as a dark decal on the map.
+
 ### The ground the map corrects, the rim, and the air (2026-11)
 
 Four things changed together, because each one alone leaves a visible fault.
@@ -816,6 +952,63 @@ Two things to know before touching any of it:
 Not verified: the looks other than Daylight were checked only for the sky and
 haze colours meeting, not re-tuned by eye under the corrected environment; and
 nothing here has been looked at on a phone.
+
+### The flat map on the city's relief (WP2, 2026-11)
+
+`coarse-dem.ts`, `basemap/tile-displace.ts`, `geo-terrain.ts` (rim),
+`geo-system.applyMapLevel`.
+
+- **What changed.** With terrain on, the worker also fetches a coarse DEM of the
+  whole city (z12 global mosaic, ≈38 m). Every flat-map tile is swapped on load
+  for a grid whose vertices sit on the DEM's sample-corner lattice
+  (`tileGridSegments`: one segment per DEM sample, 8 at z17 to 32 at z15;
+  z14 and coarser, only drawn far from the camera, get 8 segments off the
+  lattice) and are lifted to that DEM, on the CPU, once per tile load. Outside the 3×3 patch, Montjuïc and Collserola now stand up:
+  ground at (41.3636, 2.1586) reads 120.5 m against 120.8 m in the DEM (main:
+  32.6 m, the patch's rim level, flat).
+- **Cost, and what it took to keep it at main's.** The first version cost
+  10–90 % of the pan frame rate (El Carmel low view 49 → 5 fps). Three causes,
+  each measured: (1) every tile box was given the WHOLE city's relief
+  (±500 m), so a low camera stood inside every nearby box at distance ≈ 0 and
+  the renderer refined to z21 all round it; boxes now hold only the relief
+  under their own tile (`reliefRangeM`, a min/max grid of 8×8 DEM samples).
+  (2) z13 tiles at 129² vertices were ≈1 M extra triangles on the wide view;
+  z14 and coarser tiles now have 8 (z14 at 64 segments still cost ≈4 fps on the wide view with the city cells). (3) With honest boxes the tiles on a
+  hill near a low camera are genuinely closer, and refining them one level
+  deeper still cost ≈15 fps at El Carmel with the same triangles and draw
+  calls, even with the tiles hidden. So the level of detail is measured from
+  the plane the flat map used to stand on (`lodDatumM` = the rim datum,
+  `adjustViewError`, wrapped around the renderer's `calculateTileViewError`),
+  while culling keeps the relief box. A hillside close to a low camera is
+  therefore as sharp as the flat map was there on main, not sharper.
+  Pan fps, main → WP2 (median of 3 interleaved runs, cells on): Catalunya
+  wide 41.2 → 37.3, low 13.2 → 11.6; El Carmel wide 55.6 → 51.5, low
+  47.3 → 50.0; close and street views unchanged (≈2 fps both).
+- **The rim meets the tiles.** Because every tile z15–z17 has its vertices on
+  the same lattice, they all draw one surface, `latticeSurfaceN` (coarse-dem:
+  the DEM at lattice nodes, linear over each cell's two triangles, split as
+  three's PlaneGeometry splits them). The patch's edge eases onto THAT surface
+  at each vertex, so both meshes share their values on the hole's line, and
+  dips only `RIM_DIP_COARSE_M` = 0.3 m under the tiles (4 m without the coarse
+  DEM). Measured on the hole's line, 200 points, against the worst tile z15–z17
+  (`tileSurfaceN`, the exact surface the tile draws), global DEM: median / p95
+  0.09 / 0.09 m at Pl. Catalunya, Hotel Vela and El Carmel (max 0.10 m) — the
+  dip itself on that line (a z14 or coarser tile would be 1–1.5 m off, median;
+  those are only drawn kilometres away). Before the lattice (≈40 m grids of 4–32 segments,
+  rim on the bilinear DEM) it was 0.53 / 2.3 m at Catalunya and 0.80 m median
+  at El Carmel: two grids interpolating the same DEM differently.
+- **The patch stays on the global DEM.** Fixing the ICGC URL would have moved
+  the fine patch of Catalonia to ICGC: anchor 20.75 m instead of 28.62 m and the
+  ground under a model 0.40 m off main. Rule for the switch: ICGC for the patch
+  only with a step under 0.5 m AND the model within 1 cm of main. It failed the
+  second, so the URL fix is not in this change and ICGC stays as it is on main.
+- **Unchanged against main** (same Overpass answer): the ground under the
+  model (Catalunya +0.078 m, Vela −2.523 m, El Carmel −21.226 m) and the 64×64
+  grid of the graded streets (#501) over the measured box, identical to the
+  millimetre. Two runs of main alone can differ (up to 2.7 m in a few cells of
+  El Carmel) when Overpass returns a different street set; compare like runs.
+- **Measure it:** `node scripts/geo/relief-measure.mjs --url <dev server> --site
+  catalunya|vela|carmel --out x.json [--dem terrarium]`.
 
 ### How high a georeferenced IFC stands (2026-10)
 
@@ -947,8 +1140,26 @@ display; a tile proxy would be a second undocumented dependency that can change
 terms or vanish, for data available at the source. That choice only stays
 acceptable if the query pattern stays small and interactive:
 
-- ONE query per user toggle. Never per tile, never on camera movement.
-- bbox no wider than the terrain patch (±700 m), 6000-element cap, timeouts on
+- ONE query per user toggle for the model's own district. Never per tile, never
+  per frame.
+- **The district follows the camera, under a fixed budget** (`district-blocks.ts`,
+  2026-11 WP3). The map is cut into blocks of 3×3 z16 tiles (≈1.37 km in
+  Barcelona). One more block is asked for only when ALL hold: the view focus has
+  stayed still (within 15 m) for ≥ 1.5 s, the camera is ≤ 600 m from it, and no
+  live box covers it. At most one request in flight, ≥ 10 s between two, 60 s of
+  silence after an error, a 429 or a tiles fallback (the zone stays at the city
+  cells' level, with a quiet note in the panel). Each block's answer is cached in
+  IndexedDB, so going back asks nothing. Up to 2 extra blocks live besides the
+  anchor's (least recently looked at dropped first); "Detail by distance" off =
+  only the anchor's. The blocks' features are merged with the anchor's (a feature
+  is the anchor's if its centre is in the anchor box, else the block's its centre
+  is in; never the same id twice) and the scene is rebuilt with the one cascade,
+  so layers, detail level, look and suppression apply to all. The city cells leave
+  out every live box. Ways from extra blocks are not clipped to the fine patch:
+  they stand on the city relief (WP2). The model's height does not depend on them.
+  Dev handle: `__geoSystem.getDistrictStats()`; check script
+  `scripts/geo/district-follow-check.mjs`.
+- bbox no wider than the terrain patch (±700 m) per query, 6000-element cap, timeouts on
   both the server (`[timeout:25]`) and the client.
 - ONE query covers every layer. Results are cached per site, so toggling a
   layer — or terrain — re-extrudes locally instead of re-querying.
@@ -1136,3 +1347,33 @@ needs that building hidden by hand.
   Report what was found; never let the UI imply absence of data means absence
   of the thing. Roof shapes are the clearest case — in Paris only 20 of 1254
   buildings tag `roof:shape` at all.
+
+### Sharp relief with raster providers (WP6, 2026-11)
+
+**Hybrid (PNOA under the vectors).** The relief's sharp squares (`terrain-detail-layer.ts`) used to be painted vectors-only, so in Hybrid the photo stayed at the big texture's 0.9 m per texel under sharp streets. Each square is now composed with the style's WMTS imagery at its own sharpness: `squareRasterPlan` (`basemap/raster-sources.ts`) picks the WMTS level that matches the square (style zoom z = WMTS level z + 1), capped at **level 19** and at **81 tiles per square** (25 on constrained devices). Over the cap it takes one level coarser. PNOA-MA is a 25 cm photo, and level 19 is 0.22 m per pixel here. Level 20 is the same photo resampled by IGN, so it would cost 4× the tiles for no new detail. Tiles are kept as blobs in an LRU of 256 (≈ 8 MB), so panning back over ground fetches nothing again. Only sources with a WMTS pyramid are mixed in. Catastro (WMS) and the computed hillshade (stops at z15) are left out, which means no new requests to Catastro.
+
+**OSM raster (`tile.openstreetmap.org`) and other XYZ raster providers.** No sharp squares, and **zero new requests**. The tile usage policy of the OSM volunteer servers asks apps not to bulk-fetch, so the relief keeps its single texture there. Measured: 0 squares painted, 0 imagery fetches. Relief px/texel stays 3.5 / 7 / 14 at 200 / 100 / 50 m.
+
+Measured with `npm run bench:map -- --site catalunya --views m200,m100,cerca --quick` at commit 5a56dc81. The new flags are `--provider vt-hybrid|osm` and `--quality economy`, and the new views are `m200` and `m100` (45°). These are device px per texel at the camera target.
+
+| | 200 m | 100 m | 50 m |
+|---|---|---|---|
+| Hybrid relief square | 0.87 (z18) | 0.87 (z19) | 0.87 (z20) |
+| Hybrid imagery in it (PNOA level 19) | 0.87 | 1.75 | 3.49 |
+| OSM raster relief (no squares) | 3.49 | 6.98 | 13.97 |
+| Flat map, vector, `balanced` | 0.44 | 0.44 | 0.44 |
+| Flat map, vector, `economy` | 0.87 | 0.87 | 0.87 |
+
+Beyond 200 m the photo, not the texture, limits Hybrid: at 50 m one 25 cm PNOA pixel covers 3.5 device px. Hybrid made 128–208 imagery requests per session, all to www.ign.es and cached after the first visit. The flat map's own PNOA tiles add ~1 450 more requests, which happened before this change too.
+
+The flat map in `balanced` averages 0.44 px/texel, below the 1.5 threshold, so there is no case for lowering the vector error target. The bench's flat-map figure uses the deepest visible tile, so it is a low bound. FPS from these runs is not valid: three packages benched at the same time. The px/texel and per-host request figures do not depend on load.
+
+## Names, second pass (WP5)
+
+`basemap/screen-labels.ts`, `terrain-detail.ts`. Checked with `node scripts/geo/labels-check.mjs` (headed Chrome 1600×900, bench scene, Catalunya + El Carmel; results in `docs-planning/mapa-osm/bench/*-labels.json`).
+
+- **Horizon.** A name further from the eye than `HORIZON_FACTOR` (3) × the eye–focus distance is not placed (focus = where the view's centre ray meets the map, ray at least 3° below the horizontal). Measured at Catalunya with no limit the far names were Vic 61 km, Igualada 51 km, Terrassa 24 km (view `baja`). Farthest name kept per factor, `baja`: 6 → 4.0 km, 4 and 3 → 2.7 km, 2 → 1.6 km (drops Gràcia and Sagrada Família). 3 chosen: same names as 4 in `baja`, district names to 5.2 km in `amplia`.
+- **Model gap.** The keep-out is the convex hull of the model box's 8 projected corners, not its rectangle (`screenHullOf`, `boxHitsHull`). 40 random views (20 per site, 80–1 480 m, 15–75° pitch): 0 names overlapping the outline, checked by an independent point-in-polygon test.
+- **Hysteresis.** Names placed the frame before rank `KEEP_BONUS` (120) higher. 10 stops per site, names in the first still frame vs 1 s later: with hysteresis no name was removed in any of the 20 stops; without it, 3 removals at Catalunya stop 4. The share changed is still above 20 % in 2/10 Catalunya stops (12→19, 14→19): those are names ADDED as tiles finish loading after the stop, not swaps. El Carmel: 0 % in all stops.
+- **Street names on the ground.** The innermost detail square is painted without street names when the ground at the focus is seen at under 20° (`MIN_STREET_NAME_ANGLE_RAD`; the angle comes from `geo-system.ts` `updateViewDetail`). Quads per street (upright textured names) were NOT built: close to the ground the bench measures 2–3 fps panning and the cost is drawing (WP0), and a quad per street name adds a draw call and a texture each; the angle rule removes the unreadable case at no cost.
+- Not fixed: El Carmel `calle` (25 m on the hillside) still shows 8 names, because `STREET_LEVEL_M` is measured from the flat map plane, not from the ground.

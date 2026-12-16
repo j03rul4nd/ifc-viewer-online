@@ -1,0 +1,4 @@
+# Raw captures and probes stay local; only the cue timings are useful.
+*
+!.gitignore
+!*-cues.json

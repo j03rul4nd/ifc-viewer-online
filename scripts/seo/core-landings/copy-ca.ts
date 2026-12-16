@@ -1,4 +1,7 @@
 import type { LangCopy } from './types'
+import { tender } from './tender/ca'
+import { cde } from './cde/ca'
+import { workflows } from './workflows/ca'
 
 // Catalan copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Vendor quotes stay in English inside «…».
@@ -16,6 +19,10 @@ export const copy: LangCopy = {
     pricing: 'Preus',
     embedCta: 'Executa la validació en un IFC d’exemple',
     embedSub: 'Carrega el validador en aquesta pàgina. No es puja res.',
+    rulesLabel: 'Les regles',
+    rulesTitle: 'Totes les regles que comprova el validador IFC',
+    rulesSub: '{n} regles, agrupades com les agrupa el validador. Cada una enllaça a què vol dir i com corregir-la a Revit, Archicad, Tekla, Allplan o Civil 3D.',
+    deliveryNote: 'Revises models de subcontractistes? Fixa els requisits una vegada i envia’ls un enllaç: <a>prova la demo de control de lliuraments</a> (en anglès).',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -91,7 +98,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
             'Res. El visor, les 44 regles, l’IDS, les correccions i totes les exportacions d’aquesta pàgina són gratuïts, sense compte, també per a feina comercial. El codi font és públic sota llicència MIT a [GitHub](github).',
-            'Els plans de pagament (Pro a 19 € al mes, Team a 35 € per editor al mes) són per a coses que necessiten un servidor, com ara emmagatzemar models i desar conjunts de regles. Encara no estan a la venda; la [pàgina de preus](pricing) diu què inclourà cadascun.',
+            'Els plans de pagament són per a coses que necessiten un servidor, com ara emmagatzemar models i desar conjunts de regles. Encara no estan a la venda; la [pàgina de preus](pricing) diu què inclourà cadascun.',
           ],
         },
       ],
@@ -353,7 +360,7 @@ export const copy: LangCopy = {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
             'El visor, les regles, l’IDS, les correccions i les exportacions són gratuïts, sense compte, també per a projectes comercials. El codi font és públic sota llicència MIT a [GitHub](github).',
-            'Els plans de pagament (Pro a 19 € al mes, Team a 35 € per editor al mes) hi afegiran coses que necessiten un servidor; encara no estan a la venda. Mira la [pàgina de preus](pricing).',
+            'Els plans de pagament hi afegiran coses que necessiten un servidor; encara no estan a la venda. Mira la [pàgina de preus](pricing).',
           ],
         },
       ],
@@ -537,5 +544,8 @@ export const copy: LangCopy = {
       faqSources: ['flinkerViewer'],
       bottom: ['Obre un IFC al teu Mac', 'Al navegador, gratis, sense instal·lar res.'],
     },
+    tender,
+    cde,
+    workflows,
   },
 }

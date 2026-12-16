@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..')
 const PUBLIC = path.join(ROOT, 'public')
 
 // Routes produced at build time (dist only) or by the React app, so they are not in public/.
-const GENERATED = [/^\/([a-z]{2}\/)?fix\/$/, /^\/([a-z]{2}\/)?blog\/$/, /^\/sign-up$/, /^\/([a-z]{2}\/)?(\?.*)?$/]
+const GENERATED = [/^\/([a-z]{2}\/)?fix\/$/, /^\/([a-z]{2}\/)?blog\/$/, /^\/sign-up\/$/, /^\/([a-z]{2}\/)?(\?.*)?$/]
 
 function linkExists(href: string): boolean {
   if (GENERATED.some((r) => r.test(href))) return true
@@ -101,6 +101,8 @@ describe('landing chrome', () => {
       expect(head, f).toContain("localStorage.getItem('lp-theme')")
       expect(head, f).toContain('prefers-color-scheme: light')
       expect(head, f).toContain(':root[data-theme="light"]')
+      // native <select> popups: options take the theme's panel/text, not the UA dark default
+      expect(head, f).toContain('select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}')
       expect(html.match(/data-lc-theme aria/g)?.length, f).toBe(1)
     }
   })
@@ -135,6 +137,20 @@ describe('landing chrome', () => {
   })
 
   it('no broken encoding left in any landing', () => {
-    for (const f of landingFiles()) expect(readFileSync(f, 'utf8'), f).not.toMatch(/â€|â†|Â·/)
+    for (const f of landingFiles()) expect(readFileSync(f, 'utf8'), f).not.toMatch(/â€|â†|Â·|Ã[-¿]/)
+  })
+
+  it('next step: one primary action and two text links, not numbered cards', () => {
+    for (const l of LANGS) {
+      const html = renderNextStep(l)
+      expect(html.match(/class="lc-btn"/g)?.length, l).toBe(1)
+      expect(html.match(/class="lc-link"/g)?.length, l).toBe(2)
+      expect(html, l).not.toMatch(/<ol>|class="lc-n"/)
+    }
+  })
+
+  it('chrome CSS uses the radius tokens, not literal 8px/10px', () => {
+    expect(CHROME_CSS).not.toMatch(/border-radius:\s*(8|10)px/)
+    expect(CHROME_CSS).toMatch(/--r-ctl:4px/)
   })
 })

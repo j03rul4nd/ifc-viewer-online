@@ -15,7 +15,7 @@ import { useGeoStore } from '../stores/geoStore'
 import { FEED_PRESETS, presetsForSite, type FeedPreset } from './layers/feed-presets'
 import {
   addFeedLayer, addGeoJsonText, addGeoJsonUrl, addPreset, displayData, frameVectorLayer,
-  removeVectorLayer, scrubUrl, sessionOnlyLayers,
+  removeVectorLayer, scrubUrl, sessionOnlyLayers, loadWfsCapabilities, addWfsLayer,
 } from './layers/vector-runner'
 import type { VectorGeometry } from './layers/geojson'
 import type { AlertLogEntry } from './layers/alert-log'
@@ -126,11 +126,13 @@ export type AddLayerSpec =
   | { preset: string; name?: string }
   | { url: string; name?: string; live?: boolean | number }
   | { geojson: string | Record<string, unknown>; name?: string }
+  /** A WFS endpoint and one feature type (default: the first offered), fetched around the scene. */
+  | { wfs: string; typeName?: string; name?: string; radiusM?: number }
 
 export async function addLayer(raw: unknown): Promise<DataLayerInfo> {
   const spec = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  const given = ['preset', 'url', 'geojson'].filter((k) => spec[k] !== undefined)
-  if (given.length !== 1) throw new Error('addLayer needs exactly one of { preset }, { url } or { geojson }')
+  const given = ['preset', 'url', 'geojson', 'wfs'].filter((k) => spec[k] !== undefined)
+  if (given.length !== 1) throw new Error('addLayer needs exactly one of { preset }, { url }, { geojson } or { wfs }')
   const name = typeof spec.name === 'string' && spec.name.trim() ? spec.name.trim() : undefined
   // A host's layers are its page view's, never the visitor's saved ones.
   sessionOnlyLayers()
@@ -145,6 +147,13 @@ export async function addLayer(raw: unknown): Promise<DataLayerInfo> {
     r = live === true || (typeof live === 'number' && live > 0)
       ? await addFeedLayer(spec.url, { ...(name ? { name } : {}), ...(typeof live === 'number' ? { intervalS: Math.max(5, live) } : {}) })
       : await addGeoJsonUrl(spec.url)
+    if (r.ok && name) useVectorLayerStore.getState().update(r.id, { name })
+  } else if (typeof spec.wfs === 'string') {
+    const caps = await loadWfsCapabilities(spec.wfs)
+    if (!caps.ok) throw new Error(englishError(caps.errorKey))
+    const type = typeof spec.typeName === 'string' && caps.caps.featureTypes.some((f) => f.name === spec.typeName) ? spec.typeName : caps.caps.featureTypes[0].name
+    const radius = typeof spec.radiusM === 'number' && spec.radiusM > 0 ? Math.min(20_000, spec.radiusM) : 1000
+    r = await addWfsLayer(spec.wfs, caps.caps, type, radius, 5000)
     if (r.ok && name) useVectorLayerStore.getState().update(r.id, { name })
   } else {
     const g = spec.geojson

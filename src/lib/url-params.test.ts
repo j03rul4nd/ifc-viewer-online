@@ -10,6 +10,8 @@ import {
   emitEmbedEvent,
   rememberHostOrigin,
   __resetHostOrigin,
+  acceptEmbedCommand,
+  pinHostOriginEarly,
   analysisParam,
   siteParam,
 } from './url-params'
@@ -440,11 +442,51 @@ describe('emitEmbedEvent target origin', () => {
     expect(posted[0].target).toBe('*')
   })
 
-  it('follows the most recent host, so a re-embed is not answered to the old one', () => {
-    rememberHostOrigin('https://first.example')
-    rememberHostOrigin('https://second.example')
+  it('pins the first host and ignores a later origin (no reply hijack)', () => {
+    expect(rememberHostOrigin('https://first.example')).toBe(true)
+    expect(rememberHostOrigin('https://evil.example')).toBe(false)
+    emitEmbedEvent('result', { requestId: 'r', ok: true })
+    expect(posted[0].target).toBe('https://first.example')
+  })
+
+  it('never sends data-carrying events to * before the host is pinned; flushes them once pinned', () => {
+    emitEmbedEvent('model-loaded', { modelId: 'm1' })
+    emitEmbedEvent('result', { requestId: 'r', ok: true, data: { secret: 1 } })
+    expect(posted).toHaveLength(0)
+    rememberHostOrigin('https://cde.example.com')
+    expect(posted.map((p) => p.target)).toEqual(['https://cde.example.com', 'https://cde.example.com'])
+    expect(posted.every((p) => p.target !== '*')).toBe(true)
+  })
+
+  it('accepts commands only from the parent window, and only from the pinned origin', () => {
+    const parent = window.parent
+    expect(acceptEmbedCommand({ source: window, origin: 'https://cde.example.com' })).toBe(false)
+    expect(acceptEmbedCommand({ source: null, origin: 'https://cde.example.com' })).toBe(false)
+    expect(acceptEmbedCommand({ source: parent, origin: 'https://cde.example.com' })).toBe(true)
+    expect(acceptEmbedCommand({ source: parent, origin: 'https://other.example' })).toBe(false)
+    expect(acceptEmbedCommand({ source: parent, origin: 'https://cde.example.com' })).toBe(true)
+  })
+
+  it('pins early from ?origin= when nothing better is available', () => {
+    const fake = { parent: {}, location: { search: '?embed=1&origin=https%3A%2F%2Fhost.example' }, document: { referrer: '' } } as unknown as Window
+    pinHostOriginEarly(fake)
+    emitEmbedEvent('model-loaded', { modelId: 'm' })
+    expect(posted[0].target).toBe('https://host.example')
+  })
+
+  it('prefers ancestorOrigins over ?origin= and ignores junk', () => {
+    const fake = {
+      parent: { get location(): never { throw new Error('cross-origin') } },
+      location: { ancestorOrigins: ['https://real.example'], search: '?origin=https%3A%2F%2Fspoof.example' },
+      document: { referrer: '' },
+    } as unknown as Window
+    pinHostOriginEarly(fake)
     emitEmbedEvent('ready')
-    expect(posted[0].target).toBe('https://second.example')
+    expect(posted[0].target).toBe('https://real.example')
+    __resetHostOrigin()
+    pinHostOriginEarly({ parent: {}, location: { search: '?origin=javascript:alert(1)' }, document: { referrer: '' } } as unknown as Window)
+    emitEmbedEvent('ready')
+    expect(posted[1].target).toBe('*')
   })
 
   it('never throws when the parent rejects the message', () => {
@@ -454,6 +496,16 @@ describe('emitEmbedEvent target origin', () => {
       value: { postMessage: () => { throw new Error('refused') } },
     })
     expect(() => emitEmbedEvent('ready')).not.toThrow()
+  })
+})
+
+describe('isLoadableUrl gate for ifcviewer:load / compare', () => {
+  it('accepts http(s) and same-origin paths, rejects other schemes', () => {
+    expect(isLoadableUrl('https://x.example/a.ifc')).toBe(true)
+    expect(isLoadableUrl('/models/a.ifc')).toBe(true)
+    for (const bad of ['javascript:alert(1)', 'data:text/plain,x', 'file:///etc/passwd', 'blob:https://x/1', '', 'ftp://x/a.ifc']) {
+      expect(isLoadableUrl(bad)).toBe(false)
+    }
   })
 })
 
@@ -550,6 +602,17 @@ describe('article presentation (v1.14)', () => {
   it('rail and stats override the preset', () => {
     const c = resolveEmbedChrome(parseAppUrlParams('?ui=article&rail=1&stats=1'))
     expect(c).toMatchObject({ showRail: true, showModelInfo: true })
+  })
+})
+
+describe('grid and finish (v1.20)', () => {
+  it('reads grid=0 and finish=clay, ignores anything else', () => {
+    expect(parseAppUrlParams('?embed=1&grid=0').grid).toBe(false)
+    expect(parseAppUrlParams('?embed=1&grid=1').grid).toBe(true)
+    expect(parseAppUrlParams('?embed=1').grid).toBeUndefined()
+    expect(parseAppUrlParams('?embed=1&finish=clay').finish).toBe('clay')
+    expect(parseAppUrlParams('?embed=1&finish=Daylight').finish).toBe('daylight')
+    expect(parseAppUrlParams('?embed=1&finish=neon').finish).toBeUndefined()
   })
 })
 

@@ -32,10 +32,19 @@ import { createTerrainMaterial } from './surface-shaders'
 import type { SurfaceQuality } from './osm-scene'
 import { createLogger } from '../logger'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook } from './geo-types'
+import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
+import { naturalGroundColor, natureLines } from './natural-ground'
+import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
+import { isMontane } from './feature-variation'
+
+/** Multiplier for a city drape in Presentation: light warm stone, not snow. */
+const PAVEMENT_TINT = 0xb9b2a6
 import { isMemoryConstrained } from '../loading/device-profile'
 import { loadTileJson } from './basemap/tilejson'
+import type { Provenance, ProviderRef } from './elevation/types'
+import { isNetOffline } from './net-gate'
 
 const log = createLogger('GeoTerrain')
 
@@ -78,8 +87,27 @@ const RIM_START = 0.42
 const RIM_CONTACT = TERRAIN_EDGE_FADE * 1.1
 /** How far under the flat tiles the outermost vertices sit, metres. */
 const RIM_DIP_M = 4
+/**
+ * The same dip when the flat map stands on the coarse relief (WP2). There the
+ * rim and the tiles follow one surface, so the dip only has to hide the two
+ * grids' interpolation, not tens of metres of relief; at 4 m it would itself
+ * be the visible step at the hole (≈1.2 m on the hole's line). Measured on
+ * Plaça de Catalunya, 200 points of the hole's line against the worst tile
+ * z13–z17 (scripts/geo/relief-measure.mjs, global DEM): 4 m → median
+ * 1.34 m; 0.3 m → median 0.53 m. With the rim on the tiles' own lattice
+ * surface (latticeSurfaceN) the step is the dip alone: 0.09 m at all three
+ * sites, p95 0.09 m.
+ */
+export const RIM_DIP_COARSE_M = 0.3
 /** Fraction of the contact band over which that dip is reached. */
 const RIM_DIP_RAMP = 0.3
+/**
+ * How far under the flat tiles the patch sits at edge fraction `t` (0 at the
+ * patch edge), metres. Exported so the seam can be measured on the CPU.
+ */
+export function rimDipM(t: number, dipM = RIM_DIP_M): number {
+  return t < RIM_CONTACT ? dipM * Math.min(1, (RIM_CONTACT - t) / (RIM_CONTACT * RIM_DIP_RAMP)) : 0
+}
 /** The easing always has at least this much run, metres, however tight the patch. */
 const RIM_MIN_EASE_M = 150
 /** Half-side of the square around the anchor whose relief is never eased, metres. */
@@ -100,9 +128,27 @@ export interface TerrainBuildOptions {
    * on. The relief inside it is left exactly as measured (see the rim).
    */
   keepHalfM?: number
+  /**
+   * An elevation provider (lib/geo/elevation) for the heights. Absent = the
+   * site's RGB tile source, exactly as before.
+   */
+  elevation?: ProviderRef | null
+  /**
+   * Highest ortho WMTS level the close-up squares may ask for (fidelity
+   * profile, T-359a); 0 = no imagery requests. Absent = the device default.
+   */
+  orthoLevelCap?: number
+}
+
+/** Provenance of the last patch built from a named provider (null = the default path). */
+let lastProvenance: Provenance | null = null
+export function getLastTerrainProvenance(): Provenance | null {
+  return lastProvenance
 }
 
 export interface TerrainPatch {
+  /** Where the heights came from, when the patch was built from a named provider. */
+  provenance?: Provenance | null
   group: THREE.Group
   /** Terrain elevation at the anchor (metres) — for the height-offset UI. */
   anchorElevation: number
@@ -141,6 +187,12 @@ export interface TerrainPatch {
    */
   setLook(look: TerrainLook): void
   /**
+   * Presentation only (T-364): tint the near-white basemap drape of a city to
+   * a warm paving tone, so pavements and plazas do not read as snow. Montane
+   * sites keep their natural-ground palette.
+   */
+  setPavement(on: boolean): void
+  /**
    * Correct the measured ground where the map KNOWS better than the DEM — the
    * sand of a beach lies below its promenade wall, a step a grid of a few
    * metres smears into a ramp (beach-carve). `fn` gets each vertex's
@@ -162,6 +214,12 @@ export interface TerrainPatch {
    * while the patch is up (see RIM_START).
    */
   rimDatumM: number
+  /**
+   * The whole city's relief, coarse (coarse-dem, WP2), or null when it could
+   * not be fetched. When present the rim eases onto IT, point by point, instead
+   * of onto `rimDatumM`, and `sampleGroundM` answers from it beyond the patch.
+   */
+  coarse: CoarseDem | null
   /** Distance between neighbouring vertices of the patch mesh, metres. */
   spacingM: number
   /**
@@ -258,14 +316,18 @@ async function buildTerrainPatchFrom(
     imageryTemplate: provider?.urlTemplate ?? null,
     imageryZoom,
     vector,
+    ...(opts.elevation ? { provider: opts.elevation } : {}),
   }, BUILD_TIMEOUT_MS)
   if (result.type !== 'done') throw new Error('unexpected terrain worker reply')
 
-  return assemblePatch(
+  lastProvenance = result.provenance ?? null
+  const patch = assemblePatch(
     result, placement.lat, Math.min(MAX_ANISOTROPY, opts.maxAnisotropy ?? 1),
     latLonToNormalized(placement.lat, placement.lon), opts.keepHalfM ?? DEFAULT_KEEP_HALF_M,
-    vector,
+    vector, opts.orthoLevelCap,
   )
+  patch.provenance = lastProvenance
+  return patch
 }
 
 /** Steepness ramp needs a fixed reference; 45° reads as "cliff" on any site. */
@@ -280,8 +342,10 @@ function assemblePatch(
   anchorN: { nx: number; ny: number } | null = null,
   keepHalfM: number = DEFAULT_KEEP_HALF_M,
   vector: VectorDrape | null = null,
+  orthoLevelCap?: number,
 ): TerrainPatch {
   const { zoom, grid, centerTx, centerTy, anchorElevation, heights, normals, detail, sky } = data
+  const coarse = data.coarse ?? null
   const verts = grid + 1
   const metresToNormalized = 1 / (WEB_MERCATOR_WORLD_M * cosLatScale(anchorLat))
   const spacingM = vertexSpacingM(anchorLat, zoom, grid)
@@ -319,9 +383,24 @@ function assemblePatch(
     baseTexelN: () => baseTexelN,
     anisotropy,
     constrained: isMemoryConstrained(),
+    orthoLevelCap,
   })
   detailLayer.attach(material)
   detailLayer.setSource(vector)
+  // Open ground the map left empty, drawn as meadow/turf/rock/snow by altitude
+  // and slope instead of the near-white that reads as snow (natural-ground.ts).
+  const natureUniforms = createNatureUniforms(1 / metresToNormalized)
+  // The drape mixes a hillshade raster into the style's paint, so empty land
+  // is the background colour times a shade: match it loosely (see the shader).
+  natureUniforms.uNatureLoose.value = 0.02
+  setNatureStyle(natureUniforms, vector?.styleId)
+  setNatureMontane(natureUniforms, isMontane(anchorLat, anchorElevation))
+  attachNature(material, natureUniforms, natureOffset(centre.nx, centre.ny))
+  const natureLinesHere = natureLines(anchorLat)
+  const natureColors = new Float32Array(pos.count * 3)
+  const natureAttr = new THREE.BufferAttribute(natureColors, 3)
+  geometry.setAttribute('aNature', natureAttr)
+  const natureTone = new THREE.Color()
   /**
    * Built on first use: allocating its attribute costs ~2.4 MB on a 385² patch,
    * which is not worth paying for every user who never turns detail up.
@@ -359,6 +438,7 @@ function assemblePatch(
   let bitmap: ImageBitmap | null = null
   let style: TerrainStyle = 'imagery'
   let quality: SurfaceQuality = 'simple'
+  let pavement = false
   let exaggeration = 1
   let look: TerrainLook = { ...DEFAULT_TERRAIN_LOOK }
   let groundOverride: ((nx: number, ny: number, measuredM: number) => number) | null = null
@@ -401,9 +481,7 @@ function assemblePatch(
         : outside <= 0 ? 1
         : Math.min(1, toContact / Math.min(toContact + outside, bandM))
       rimKeep[idx] = k * k * (3 - 2 * k)
-      rimDipN[idx] = t < RIM_CONTACT
-        ? RIM_DIP_M * Math.min(1, (RIM_CONTACT - t) / (RIM_CONTACT * RIM_DIP_RAMP)) * metresToNormalized
-        : 0
+      rimDipN[idx] = rimDipM(t, coarse ? RIM_DIP_COARSE_M : RIM_DIP_M) * metresToNormalized
       // The datum is read off the band the easing ends in: the ground that is
       // actually about to meet the map.
       if (t <= RIM_CONTACT * 2 && (i + j) % 3 === 0) rimSamples.push(heights[idx])
@@ -411,6 +489,18 @@ function assemblePatch(
   }
   rimSamples.sort((a, b) => a - b)
   const rimDatumM = rimSamples.length > 0 ? rimSamples[rimSamples.length >> 1] : anchorElevation
+  /**
+   * What the rim eases ONTO, per vertex: the city's coarse relief at that
+   * point when there is one, read as the tiles draw it (latticeSurfaceN, WP2 —
+   * the flat map is displaced by that same surface, so the two meet), else the single level of the edge.
+   */
+  const rimTarget = new Float32Array(verts * verts).fill(rimDatumM)
+  if (coarse) {
+    const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
+    for (let idx = 0; idx < verts * verts; idx++) {
+      rimTarget[idx] = latticeSurfaceN(coarse, x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
+    }
+  }
 
   /**
    * Re-displace the mesh from measured heights + the synthetic detail blend,
@@ -430,7 +520,8 @@ function assemblePatch(
         : measured
       // The rim eases onto the flat map's level — see RIM_START.
       const keep = rimKeep[idx]
-      const h = keep >= 1 ? corrected : rimDatumM + (corrected - rimDatumM) * keep
+      const target = rimTarget[idx]
+      const h = keep >= 1 ? corrected : target + (corrected - target) * keep
       effective[idx] = h
       if (h < minH) minH = h
       if (h > maxH) maxH = h
@@ -452,6 +543,16 @@ function assemblePatch(
       nrm.setXYZ(idx, effectiveNormals[o], effectiveNormals[o + 1], effectiveNormals[o + 2])
     }
     nrm.needsUpdate = true
+    for (let idx = 0; idx < verts * verts; idx++) {
+      const nz = effectiveNormals[idx * 3 + 2]
+      const slopeDeg = (Math.acos(Math.min(1, Math.max(0, nz))) * 180) / Math.PI
+      const c = naturalGroundColor(effective[idx], slopeDeg, natureLinesHere)
+      natureTone.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace)
+      natureColors[idx * 3] = natureTone.r
+      natureColors[idx * 3 + 1] = natureTone.g
+      natureColors[idx * 3 + 2] = natureTone.b
+    }
+    natureAttr.needsUpdate = true
     geometry.computeBoundingSphere()
   }
 
@@ -596,7 +697,7 @@ function assemblePatch(
     mesh.material = material
     if (style === 'imagery' && texture) {
       material.map = texture
-      material.color.set(0xffffff)
+      material.color.set(pavement && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff)
     } else {
       material.map = null
       material.color.set(
@@ -660,6 +761,11 @@ function assemblePatch(
   recolor()
   log.debug(`patch: z${zoom}, ${verts}×${verts} verts, anchor elev ${anchorElevation.toFixed(1)} m`)
 
+  function insidePatch(nx: number, ny: number): boolean {
+    const h = patchSize / 2
+    return Math.abs(nx - centre.nx) <= h && Math.abs(ny - centre.ny) <= h
+  }
+
   /** Bilinear read of a per-vertex field at a normalized position (edge-clamped). */
   function sampleField(at: (idx: number) => number, nx: number, ny: number): number {
     // Normalized position → fractional vertex index. The patch spans
@@ -684,6 +790,7 @@ function assemblePatch(
     group,
     anchorElevation,
     rimDatumM,
+    coarse,
     spacingM,
     measuredBox: {
       minNx: centre.nx + keepX0 * metresToNormalized,
@@ -698,6 +805,8 @@ function assemblePatch(
     sampleGroundM(nx, ny) {
       // Sample the EFFECTIVE surface (measured + any synthetic blend) so a
       // building sits on the ground the user is actually looking at.
+      // Beyond the patch, the city's coarse relief (WP2); without it the edge clamps.
+      if (coarse && !insidePatch(nx, ny)) return latticeSurfaceN(coarse, nx, ny)
       return sampleField((idx) => effective[idx], nx, ny)
     },
 
@@ -726,6 +835,7 @@ function assemblePatch(
       applyDrape(result.imagery)
       // The squares are the old map until this moment; from here, the new one.
       detailLayer.setSource(nextVector)
+      setNatureStyle(natureUniforms, nextVector?.styleId)
       log.debug(`redraped with "${provider?.id ?? 'none'}"`)
     },
 
@@ -734,6 +844,12 @@ function assemblePatch(
       style = next
       applyVisuals()
       recolor()
+    },
+
+    setPavement(on) {
+      if (disposed || pavement === on) return
+      pavement = on
+      applyVisuals()
     },
 
     setQuality(next) {
@@ -827,6 +943,6 @@ function runTerrainWorker(message: TerrainWorkerIn, timeoutMs: number): Promise<
     }
     worker.onerror = (e): void => done(() => reject(new Error(e.message || 'terrain worker error')))
 
-    worker.postMessage(message)
+    worker.postMessage({ ...message, offline: isNetOffline() })
   })
 }

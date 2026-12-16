@@ -1,0 +1,305 @@
+// ─── Natural ground: the terrain drape's shader half ──────────────────────────
+//
+// See natural-ground.ts for the why. This file only rewires the drape material:
+// a per-vertex `aNature` colour (altitude/slope belt, baked on the CPU) replaces
+// the drape's EMPTY-LAND colour, and deepens its pale wood/grass tints, with two
+// octaves of value noise in metres so open ground is never one flat tone.
+//
+// Composes with terrain-detail-layer: it wraps whatever onBeforeCompile is
+// already there instead of replacing it.
+
+import * as THREE from 'three'
+import type { MapStyleId } from './basemap/map-styles'
+import { getMapStyle } from './basemap/map-styles'
+
+/** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
+const NATURAL_STYLES: ReadonlySet<MapStyleId> = new Set(['standard', 'light'])
+
+export function natureEnabledFor(styleId: MapStyleId | null | undefined): boolean {
+  return !!styleId && NATURAL_STYLES.has(styleId)
+}
+
+export interface NatureUniforms {
+  uNatureOn: { value: number }
+  uNatureBg: { value: THREE.Color }
+  uNatureWood: { value: THREE.Color }
+  uNatureGrass: { value: THREE.Color }
+  uNaturePark: { value: THREE.Color }
+  uNatureMetres: { value: number }
+  /**
+   * > 0 = also take any pale, near-neutral colour as empty land, up to this
+   * chroma (sRGB, 0-1). The flat tiles mix a
+   * hillshade raster into their paint, so their empty land is the background
+   * colour times a shade, and an exact match misses most of it.
+   */
+  uNatureLoose: { value: number }
+}
+
+export function createNatureUniforms(metresPerUnit: number): NatureUniforms {
+  return {
+    uNatureOn: { value: 0 },
+    uNatureBg: { value: new THREE.Color() },
+    uNatureWood: { value: new THREE.Color() },
+    uNatureGrass: { value: new THREE.Color() },
+    uNaturePark: { value: new THREE.Color() },
+    uNatureMetres: { value: metresPerUnit },
+    uNatureLoose: { value: 0 },
+  }
+}
+
+/**
+ * The effect is on only when BOTH hold: the style draws empty land as unknown
+ * ground, and the site is in the mountains. In a city, unmapped land is mostly
+ * paved, and turning it to meadow would be a lie about Shanghai or Barcelona.
+ */
+const gates = new WeakMap<NatureUniforms, { style: boolean; montane: boolean }>()
+function gate(u: NatureUniforms): { style: boolean; montane: boolean } {
+  let g = gates.get(u)
+  if (!g) { g = { style: false, montane: false }; gates.set(u, g) }
+  return g
+}
+
+export function setNatureMontane(u: NatureUniforms, montane: boolean): void {
+  const g = gate(u)
+  g.montane = montane
+  u.uNatureOn.value = g.style && g.montane ? 1 : 0
+}
+
+/** Point the uniforms at a style's palette, or switch the effect off. */
+export function setNatureStyle(u: NatureUniforms, styleId: MapStyleId | null | undefined): void {
+  const g = gate(u)
+  g.style = natureEnabledFor(styleId)
+  u.uNatureOn.value = g.style && g.montane ? 1 : 0
+  if (!g.style) return
+  const pal = getMapStyle(styleId!).palette
+  // THREE.Color.set takes sRGB hex and stores linear — the space the drape
+  // texture is sampled in.
+  u.uNatureBg.value.set(pal.background)
+  u.uNatureWood.value.set(pal.wood)
+  u.uNatureGrass.value.set(pal.grass)
+  u.uNaturePark.value.set(pal.park)
+}
+
+/**
+ * Where the noise is anchored, in normalized units, for a mesh at `nx, ny`:
+ * its offset from a coarse 1/256 grid. Done on the CPU in doubles because a
+ * normalized coordinate is ~0.5 and float32 has about 2 m of precision there —
+ * the fine mottle would turn to blocks. Seams fall every ~150 km.
+ */
+export function natureOffset(nx: number, ny: number): THREE.Vector2 {
+  return new THREE.Vector2(nx - Math.floor(nx * 256) / 256, ny - Math.floor(ny * 256) / 256)
+}
+
+/**
+ * One light for every natural-ground material (T-364). The painted ground is
+ * unlit (MeshBasic over a drape), which made the slopes a flat, plasticky green.
+ * This adds a soft, wrapped key light from the look's own sun with a warm/cool
+ * split: lit faces take the key colour, faces turned away the sky's cool fill.
+ * `uNatureLit` stays 0 until geo-system aims it, so nothing changes elsewhere.
+ */
+export const NATURE_LIGHT = {
+  uNatureLit: { value: 0 },
+  uNatureSun: { value: new THREE.Vector3(0, 1, 0) },
+  uNatureKey: { value: new THREE.Color(1, 1, 1) },
+  uNatureCool: { value: new THREE.Color(1, 1, 1) },
+}
+
+/** Aim the ground light: world direction TO the sun, key and fill colours (sRGB hex). */
+export function setNatureLight(dir: THREE.Vector3 | null, key?: string, cool?: string): void {
+  if (!dir) { NATURE_LIGHT.uNatureLit.value = 0; return }
+  NATURE_LIGHT.uNatureLit.value = 1
+  NATURE_LIGHT.uNatureSun.value.copy(dir).normalize()
+  if (key) NATURE_LIGHT.uNatureKey.value.set(key)
+  if (cool) NATURE_LIGHT.uNatureCool.value.set(cool)
+}
+
+/** Already wired: a material is never wrapped twice. */
+const ATTACHED = Symbol('nature')
+
+export function attachNature(
+  material: THREE.MeshBasicMaterial, u: NatureUniforms, offset = new THREE.Vector2(),
+): void {
+  const tagged = material as THREE.MeshBasicMaterial & { [ATTACHED]?: { value: THREE.Vector2 } }
+  if (tagged[ATTACHED]) { tagged[ATTACHED].value.copy(offset); return }
+  const uOffset = { value: offset.clone() }
+  tagged[ATTACHED] = uOffset
+  const prev = material.onBeforeCompile
+  const prevKey = material.customProgramCacheKey()
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer)
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, { uNatureOffset: uOffset })
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute vec3 aNature;
+varying vec3 vNature;
+varying vec2 vNatureM;
+varying vec3 vNatW;
+uniform float uNatureMetres;
+uniform vec2 uNatureOffset;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vNature = aNature;
+vNatureM = ( position.xy + uNatureOffset ) * uNatureMetres;`)
+      .replace('#include <project_vertex>', `vNatW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+#include <project_vertex>`)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vNature;
+varying vec2 vNatureM;
+varying vec3 vNatW;
+uniform float uNatureLit;
+uniform vec3 uNatureSun;
+uniform vec3 uNatureKey;
+uniform vec3 uNatureCool;
+uniform float uNatureOn;
+uniform vec3 uNatureBg;
+uniform vec3 uNatureWood;
+uniform vec3 uNatureGrass;
+uniform vec3 uNaturePark;
+uniform float uNatureLoose;
+float natHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float natNoise( vec2 p ) {
+	vec2 i = floor( p ), f = fract( p );
+	f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( natHash( i ), natHash( i + vec2( 1, 0 ) ), f.x ),
+	            mix( natHash( i + vec2( 0, 1 ) ), natHash( i + vec2( 1, 1 ) ), f.x ), f.y );
+}
+float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( lo, hi, distance( a, b ) ); }`)
+      .replace('#include <color_fragment>', `#ifdef USE_MAP
+if ( uNatureOn > 0.5 ) {
+	vec3 s = sampledDiffuseColor.rgb;
+	// Broad drifts (~60 m: drainage, grazing) and fine mottle (~9 m).
+	float broad = natNoise( vNatureM / 60.0 ) * 0.65 + natNoise( vNatureM / 23.0 ) * 0.35;
+	float fine = natNoise( vNatureM / 9.0 );
+	vec3 base = vNature;
+	// Drier, yellower drifts; lusher, deeper hollows. Saturation, not just value.
+	base *= mix( vec3( 0.86, 0.91, 0.92 ), vec3( 1.10, 1.07, 0.90 ), broad );
+	// A slower swell (~250 m): sunlit dry slopes against lusher, cooler swales,
+	// so an open hillside reads as painted rather than flat-filled (T-364).
+	float swell = natNoise( vNatureM / 250.0 + 3.7 );
+	base *= mix( vec3( 0.88, 0.95, 0.90 ), vec3( 1.08, 1.04, 0.86 ), swell );
+	base *= 0.95 + 0.08 * fine;
+	// Empty land is either painted in the background colour (the terrain
+	// drape) or left transparent for the underlay to show (the flat tiles).
+	float isBg = max( natNear( s, uNatureBg, 0.012, 0.035 ), 1.0 - sampledDiffuseColor.a );
+	if ( uNatureLoose > 0.0 ) {
+		vec3 g = sqrt( max( s, vec3( 0.0 ) ) ); // ~sRGB, where the palette was chosen
+		float chroma = max( g.r, max( g.g, g.b ) ) - min( g.r, min( g.g, g.b ) );
+		float lum = dot( g, vec3( 0.2126, 0.7152, 0.0722 ) );
+		float neutral = 1.0 - smoothstep( uNatureLoose, uNatureLoose * 1.3, chroma );
+		// On the patch pure white is a road and is kept. The far tiles' roads
+		// are a pixel wide, while their sunlit empty slopes reach white.
+		float hi = uNatureLoose > 0.05 ? 2.0 : 0.985;
+		float pale = smoothstep( 0.55, 0.65, lum ) * ( 1.0 - smoothstep( hi, hi + 0.013, lum ) );
+		isBg = max( isBg, neutral * pale );
+	}
+	float isWood = natNear( s, uNatureWood, 0.02, 0.06 );
+	float isGrass = max( natNear( s, uNatureGrass, 0.02, 0.06 ), natNear( s, uNaturePark, 0.02, 0.06 ) );
+	// A wood without its trees drawn yet is a deep, cool understorey.
+	// Gentle shifts, not cut-outs (T-364): the landcover polygons are drawn
+	// with hard edges, so a strong contrast between them reads as pasted-on
+	// patches. A wood's floor is a deeper, cooler note of the same ground.
+	// Meadow patches (T-366): ~35 m blotches of lusher blue-green and sun-dried
+	// gold over the open ground, so a meadow is painted, not one flat green.
+	float patchN = natNoise( vNatureM / 35.0 + 11.3 );
+	base *= mix( vec3( 0.90, 1.02, 0.94 ), vec3( 1.09, 1.03, 0.84 ), smoothstep( 0.3, 0.75, patchN ) );
+	// Wildflower drifts: soft ~18 m sweeps tinted white, buttercup or violet,
+	// visible from afar as colour, close up resolved into specks below.
+	float drift = smoothstep( 0.62, 0.86, natNoise( vNatureM / 18.0 + 5.1 ) );
+	float dpick = natNoise( vNatureM / 90.0 + 2.2 );
+	vec3 dtint = dpick < 0.4 ? vec3( 1.08, 1.08, 1.02 ) : dpick < 0.7 ? vec3( 1.14, 1.08, 0.78 ) : vec3( 1.03, 0.95, 1.10 );
+	vec3 open0 = base * mix( vec3( 1.0 ), dtint, drift * 0.8 );
+	// Forest floor fades into the meadow (T-366): a mottled, lighter understorey
+	// so the hard edge of the landcover polygon dissolves into brush and shade.
+	float floorN = natNoise( vNatureM / 6.0 + 1.7 );
+	vec3 wood = base * mix( vec3( 0.83, 0.90, 0.84 ), vec3( 0.96, 0.99, 0.94 ), floorN );
+	vec3 grass = open0 * vec3( 0.99, 1.02, 0.97 );
+	vec3 c = diffuseColor.rgb;
+	c = mix( c, open0, isBg );
+	c = mix( c, wood, isWood );
+	c = mix( c, grass, isGrass );
+	{
+		// Wildflower specks and grass tufts on open ground, only where a pixel
+		// is finer than ~0.4 m (close views): further out they would shimmer.
+		float mpp = length( fwidth( vNatureM ) );
+		float near = 1.0 - smoothstep( 0.12, 0.4, mpp );
+		if ( near > 0.0 ) {
+			float open = max( isBg, isGrass ) * ( 1.0 - isWood );
+			vec2 cell = floor( vNatureM / 0.7 );
+			float h = natHash( cell );
+			float meadow = smoothstep( 0.45, 0.75, natNoise( vNatureM / 14.0 ) );
+			vec2 fc = fract( vNatureM / 0.7 ) - 0.5;
+			float dotm = 1.0 - smoothstep( 0.12, 0.22, length( fc ) );
+			float flower = step( 0.9 - 0.14 * drift, h ) * max( meadow, drift ) * dotm;
+			float pick = natHash( cell + 17.0 );
+			vec3 bloom = pick < 0.45 ? vec3( 0.95, 0.93, 0.82 ) : pick < 0.75 ? vec3( 0.98, 0.80, 0.25 ) : vec3( 0.62, 0.50, 0.85 );
+			// Tufts: darker, cooler strokes in a finer grid.
+			float tuft = smoothstep( 0.55, 0.9, natNoise( vNatureM * vec2( 3.1, 0.9 ) ) ) * 0.12;
+			c *= 1.0 - tuft * open * near;
+			// Undergrowth: a scrubby, darker mottle along the wood's margin, so
+			// the canopy stands in brush rather than on a mown lawn.
+			float margin = isWood * ( 1.0 - isWood ) * 4.0 + isWood * 0.35;
+			float scrub = smoothstep( 0.45, 0.8, natNoise( vNatureM / 1.6 ) ) * margin;
+			c = mix( c, c * vec3( 0.62, 0.72, 0.55 ), clamp( scrub, 0.0, 1.0 ) * near * 0.8 );
+			c = mix( c, bloom, flower * open * near );
+		}
+	}
+	if ( uNatureLoose > 0.05 ) {
+		// Far tiles: their tracks and paths are pure white hairlines that net
+		// the whole mountainside. Paint them as worn earth instead.
+		vec3 gw = sqrt( max( s, vec3( 0.0 ) ) );
+		float lw = dot( gw, vec3( 0.2126, 0.7152, 0.0722 ) );
+		float cw = max( gw.r, max( gw.g, gw.b ) ) - min( gw.r, min( gw.g, gw.b ) );
+		float trail = smoothstep( 0.86, 0.95, lw ) * ( 1.0 - smoothstep( 0.05, 0.1, cw ) ) * ( 1.0 - isBg );
+		c = mix( c, base * vec3( 1.18, 1.08, 0.86 ), trail * 0.8 );
+	}
+	if ( uNatureLit > 0.5 ) {
+		// Wrapped (half-Lambert) key from the look's sun, toon-soft: the slope
+		// facing the light warms and lifts, the far side cools into the sky's
+		// fill. Never black, never a hard terminator.
+		vec3 nn = normalize( cross( dFdx( vNatW ), dFdy( vNatW ) ) );
+		if ( nn.y < 0.0 ) nn = -nn;
+		float wrap = clamp( dot( nn, uNatureSun ) * 0.55 + 0.45, 0.0, 1.0 );
+		vec3 tone = mix( mix( vec3( 1.0 ), uNatureCool, 0.3 ), mix( vec3( 1.0 ), uNatureKey, 0.5 ), smoothstep( 0.2, 0.8, wrap ) );
+		c *= tone * mix( 0.80, 1.10, wrap );
+		// Painted mountains (T-368): steep faces read as rock, not stretched
+		// grass. Warm stone with soft horizontal strata, cooler where shaded;
+		// a scree skirt blends in from ~35 degrees, bare rock past ~50.
+		// Only high ground: lower down the steep faces are graded track cuts and
+		// would band the meadow with grey strips (T-369).
+		float steep = smoothstep( 0.78, 0.6, nn.y ) * 0.85 * smoothstep( 600.0, 1000.0, vNatW.y );
+		if ( steep > 0.0 ) {
+			float strata = natNoise( vec2( vNatW.y / 3.5, natNoise( vNatureM / 40.0 ) * 3.0 ) );
+			float grain = natNoise( vNatureM / 4.0 + 7.7 );
+			vec3 rock = mix( vec3( 0.50, 0.46, 0.40 ), vec3( 0.72, 0.67, 0.58 ), strata * 0.7 + grain * 0.3 );
+			rock *= mix( uNatureCool * 0.78, uNatureKey * 1.12, smoothstep( 0.15, 0.85, wrap ) );
+			// Grass keeps clinging to ledges: patchy, not a hard cut.
+			float ledge = smoothstep( 0.55, 0.8, natNoise( vNatureM / 12.0 + 3.3 ) ) * ( 1.0 - steep );
+			c = mix( c, rock, steep * ( 1.0 - ledge ) * ( 1.0 - 0.6 * isWood ) );
+		}
+		// Aerial perspective: far ridges recede into a blue, lighter, less
+		// saturated haze, so the valley stacks in layers of depth.
+		float dist = distance( vNatW, cameraPosition );
+		float air = ( 1.0 - exp( -max( dist - 350.0, 0.0 ) / 4200.0 ) ) * 0.6;
+		float gl = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+		c = mix( c, mix( vec3( gl ), c, 0.4 ), air );
+		c = mix( c, vec3( 0.24, 0.36, 0.62 ), air * 0.8 );
+	}
+	diffuseColor.rgb = c;
+	diffuseColor.a = max( diffuseColor.a, isBg );
+}
+#endif
+#include <color_fragment>`)
+  }
+  material.customProgramCacheKey = () => `${prevKey}+nature`
+  material.needsUpdate = true
+}
+
+/**
+ * The flat map's own copy, for the far hills the coarse relief lifts the
+ * basemap tiles onto (tile-displace). One set for every tile; the engine
+ * points it at the current style and geo-system switches it on for montane
+ * sites only.
+ */
+export const TILE_NATURE: NatureUniforms = createNatureUniforms(1)
+// Far tiles also fade their landcover in at low zoom, a pale grey-green.
+TILE_NATURE.uNatureLoose.value = 0.12

@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","id":"","geometry":null,"properties":{"GRAY_INDEX":0.6150000095367432}}],"totalFeatures":"unknown","numberReturned":1,"timeStamp":"2026-11-26T23:34:15.280Z","crs":null}

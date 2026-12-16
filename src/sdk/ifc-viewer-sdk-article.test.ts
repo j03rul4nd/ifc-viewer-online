@@ -36,7 +36,7 @@ function spyPost(v: IfcViewer) {
   return vi.spyOn(v.iframe.contentWindow as Window, 'postMessage').mockImplementation(() => {})
 }
 function emitFromIframe(v: IfcViewer, data: Record<string, unknown>): void {
-  window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', ...data }, source: v.iframe.contentWindow as Window }))
+  window.dispatchEvent(new MessageEvent('message', { data: { source: 'ifc-validator', ...data }, origin: 'https://app.test', source: v.iframe.contentWindow as Window }))
 }
 const types = (post: ReturnType<typeof spyPost>): unknown[] => post.mock.calls.map((c) => (c[0] as { type?: unknown }).type)
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0))
@@ -143,6 +143,19 @@ describe('IfcViewer article kit', () => {
     expect(q.get('view')).toBe('top')
     expect(q.get('fill')).toBe('0.7')
     v.dispose()
+  })
+
+  it('grid: false and finish: clay go on the URL; defaults add nothing', () => {
+    const v = new IfcViewer('#mount', { baseUrl: BASE, grid: false, finish: 'clay' })
+    const q = new URL(v.iframe.src).searchParams
+    expect(q.get('grid')).toBe('0')
+    expect(q.get('finish')).toBe('clay')
+    v.dispose()
+    const d = new IfcViewer('#mount', { baseUrl: BASE, grid: true, finish: 'original' })
+    const dq = new URL(d.iframe.src).searchParams
+    expect(dq.has('grid')).toBe(false)
+    expect(dq.has('finish')).toBe(false)
+    d.dispose()
   })
 
   it('fullscreenButton draws an expand button in the corner', () => {

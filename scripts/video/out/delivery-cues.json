@@ -1,0 +1,32 @@
+[
+  {
+    "start": 0,
+    "end": 23.61,
+    "step": "open"
+  },
+  {
+    "start": 23.61,
+    "end": 36.63,
+    "step": "requirements"
+  },
+  {
+    "start": 36.63,
+    "end": 49.08,
+    "step": "run"
+  },
+  {
+    "start": 49.08,
+    "end": 59.46,
+    "step": "failures"
+  },
+  {
+    "start": 59.46,
+    "end": 71.18,
+    "step": "element"
+  },
+  {
+    "start": 71.18,
+    "end": 83.91,
+    "step": "export"
+  }
+]

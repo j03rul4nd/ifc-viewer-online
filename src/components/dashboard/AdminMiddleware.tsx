@@ -17,7 +17,7 @@ const STATUS: Record<string, string> = { new: 'Nueva', pilot: 'Piloto', won: 'Ga
 const CHARGE: Record<string, string> = { pending: 'Por facturar', invoiced: 'Facturado', paid: 'Pagado', void: 'Anulado' }
 const LOST: [string, string][] = [['price', 'Precio'], ['etl_only', 'Solo quería un ETL'], ['no_twin', 'Sin gemelo'], ['timing', 'No es el momento'], ['competitor', 'Otro proveedor'], ['other', 'Otro']]
 
-const input = 'h-8 w-full rounded-lg border px-2 text-[12px] bg-transparent'
+const input = 'h-8 w-full rounded-lg border border-[var(--border-control)] px-2 text-[12px] bg-transparent'
 const button = 'h-8 px-3 rounded-lg border text-[12px] disabled:opacity-50'
 const border = { borderColor: 'var(--border)' }
 const muted = { color: 'var(--text-muted)' }
@@ -305,7 +305,7 @@ function Margins({ data, hourCost, setHourCost, act, busy }: { data: AdminMwData
         <Table empty="Sin clientes." head={['Empresa', 'Plan', 'Pagado hasta', 'Cobrado', 'Infra.', 'Horas', 'Regaladas', 'Margen']} rows={customers.map((c) => [
           <span key="w" title={c.workspace_id}>{short(c.workspace_id)}</span>, c.tier, day(c.paid_until), `${Math.round(c.revenue_eur)} €`, `${Math.round(c.infra_eur)} €`,
           (c.minutes / 60).toFixed(1), c.absorbed_minutes ? <strong key="g">{(c.absorbed_minutes / 60).toFixed(1)}</strong> : '0',
-          <span key="m" style={{ fontWeight: c.below_floor ? 600 : 400, color: c.below_floor ? 'var(--danger, #e5484d)' : undefined }}>{pct(c.margin)}</span>,
+          <span key="m" style={{ fontWeight: c.below_floor ? 600 : 400, color: c.below_floor ? 'var(--danger)' : undefined }}>{pct(c.margin)}</span>,
         ])} />
       </Section>
       <Section title="Apuntar horas sin petición" hint="Reuniones de venta, alta o revisión.">

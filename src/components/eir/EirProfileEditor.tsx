@@ -4,7 +4,7 @@
 // on the EXISTING IDS engine — "Use & run" feeds the docked IdsPanel, which owns
 // results rendering, 3D highlight (red/amber/green) and JSON/CSV/HTML/BCF export.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -28,61 +28,10 @@ import SavedRulesetPicker from '../pro/SavedRulesetPicker'
 
 interface Props { onClose: () => void }
 
-const RULE_TYPES: EirRuleType[] = [
-  'entityExists', 'requiredProperty', 'requiredPropertySet', 'propertyNotEmpty',
-  'propertyEquals', 'numeric', 'allowedValues', 'regex', 'classification',
-]
-
-const SEVERITIES: EirSeverity[] = ['error', 'warning', 'info', 'ignored']
-const SEV_COLOR: Record<EirSeverity, string> = {
-  error: 'var(--danger)', warning: '#E9A23B', info: 'var(--accent)', ignored: 'var(--text-faint)',
-}
-const OPERATORS: NumericOperator[] = ['>', '>=', '<', '<=', '=']
-
-// Static authoring vocabulary for autocomplete (common IFC classes / standard
-// psets / frequent properties). A starting point — users can type anything.
-const ENTITY_SUGGESTIONS = [
-  'IfcWall', 'IfcSlab', 'IfcColumn', 'IfcBeam', 'IfcDoor', 'IfcWindow', 'IfcRoof',
-  'IfcStair', 'IfcRailing', 'IfcCovering', 'IfcCurtainWall', 'IfcSpace', 'IfcZone',
-  'IfcBuildingStorey', 'IfcBuilding', 'IfcSite', 'IfcFurniture', 'IfcSanitaryTerminal',
-  'IfcPipeSegment', 'IfcDuctSegment', 'IfcFlowTerminal', 'IfcBuildingElementProxy',
-]
-const PSET_SUGGESTIONS = [
-  'Pset_WallCommon', 'Pset_SlabCommon', 'Pset_ColumnCommon', 'Pset_BeamCommon',
-  'Pset_DoorCommon', 'Pset_WindowCommon', 'Pset_RoofCommon', 'Pset_CoveringCommon',
-  'Pset_SpaceCommon', 'Pset_ZoneCommon', 'Pset_BuildingCommon', 'Pset_BuildingStoreyCommon',
-  'Pset_ManufacturerTypeInformation', 'Pset_ManufacturerOccurrence', 'Pset_Warranty',
-]
-const PROP_SUGGESTIONS = [
-  'FireRating', 'LoadBearing', 'IsExternal', 'ThermalTransmittance', 'AcousticRating',
-  'Combustible', 'Reference', 'Status', 'Manufacturer', 'ModelLabel', 'SerialNumber',
-  'InstallationDate', 'WarrantyStartDate', 'NetFloorArea', 'GrossFloorArea',
-]
-
-let _idSeq = 0
-const newRuleId = (): string =>
-  (typeof crypto !== 'undefined' && 'randomUUID' in crypto) ? `rule-${crypto.randomUUID()}` : `rule-${Date.now()}-${_idSeq++}`
-
-/** Defaults when a rule's type changes, preserving the shared base fields. */
-function defaultsForType(type: EirRuleType, base: Pick<EirRule, 'id' | 'entity' | 'severity' | 'message' | 'predefinedType' | 'where' | 'optional'>): EirRule {
-  const b = {
-    id: base.id, entity: base.entity, severity: base.severity, message: base.message, predefinedType: base.predefinedType,
-    where: base.where, optional: base.optional,
-  }
-  switch (type) {
-    case 'entityExists':        return { ...b, type }
-    case 'requiredProperty':    return { ...b, type, property: '' }
-    case 'requiredPropertySet': return { ...b, type, pset: '' }
-    case 'propertyNotEmpty':    return { ...b, type, property: '' }
-    case 'propertyEquals':      return { ...b, type, property: '', value: '' }
-    case 'numeric':             return { ...b, type, property: '', operator: '>', value: 0 }
-    case 'allowedValues':       return { ...b, type, property: '', values: [] }
-    case 'regex':               return { ...b, type, property: '', pattern: '' }
-    case 'classification':      return { ...b, type }
-  }
-}
-
-const inputCls = 'h-7 px-2 rounded-md bg-[var(--surface-2)] border border-[var(--border)] text-[11px] text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none focus:border-[var(--accent)]'
+import {
+  RULE_TYPES, SEVERITIES, SEV_COLOR, ENTITY_SUGGESTIONS, PSET_SUGGESTIONS, PROP_SUGGESTIONS, newRuleId, defaultsForType, inputCls,
+  RuleFields, RuleScope,
+} from './EirRuleFields'
 
 export default function EirProfileEditor({ onClose }: Props) {
   const { t } = useTranslation('eir')
@@ -261,12 +210,12 @@ export default function EirProfileEditor({ onClose }: Props) {
       <div className="m-sheet-host fixed inset-0 z-[72] flex items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose}
+          className="absolute inset-0 bg-[var(--overlay)]" onClick={onClose}
         />
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: -8 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, y: -8 }}
           transition={{ duration: 0.18 }}
-          className="m-sheet m-sheet-full relative z-[73] w-[840px] max-w-[calc(100vw-2rem)] rounded-2xl bg-[rgba(12,12,16,0.97)] backdrop-blur-[20px] border border-[var(--border-strong)] shadow-[0_24px_64px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col"
+          className="m-sheet m-sheet-full relative z-[73] w-[840px] max-w-[calc(100vw-2rem)] rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-strong)] shadow-[var(--shadow)] overflow-hidden flex flex-col"
           style={{ maxHeight: 'calc(100dvh - 4rem)' }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -338,7 +287,7 @@ export default function EirProfileEditor({ onClose }: Props) {
                     <Icons.Shield size={26} className="text-[var(--accent)]/70" />
                     <p className="text-[13px] font-semibold text-[var(--text)] m-0">{t('empty.title')}</p>
                     <p className="text-[11.5px] text-[var(--text-faint)] leading-relaxed m-0">{t('empty.body')}</p>
-                    <button onClick={newProfile} className="mt-1 h-8 px-3 rounded-md bg-[var(--accent)] text-white text-[11.5px] font-medium hover:brightness-110">+ {t('empty.cta')}</button>
+                    <button onClick={newProfile} className="mt-1 h-8 px-3 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[11.5px] font-medium hover:brightness-110">+ {t('empty.cta')}</button>
                   </div>
                 </div>
               ) : (
@@ -387,7 +336,7 @@ export default function EirProfileEditor({ onClose }: Props) {
                   {/* Footer actions */}
                   <div className="p-3 border-t border-[var(--border)] flex items-center gap-2">
                     <span className="text-[10.5px] text-[var(--text-faint)]">{t('footer', { rules: ruleCount, active: compiledCount })}</span>
-                    {!hasBuffer && <span className="text-[10px] text-[#E9A23B] flex items-center gap-1">⚠ {t('noModelHint')}</span>}
+                    {!hasBuffer && <span className="text-[10px] text-[var(--warn)] flex items-center gap-1">⚠ {t('noModelHint')}</span>}
                     <div className="ml-auto flex items-center gap-1.5">
                       <button onClick={duplicate} title={t('actions.duplicate')} className="w-8 h-8 grid place-items-center rounded-md border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]"><Icons.Copy size={13} /></button>
                       <button onClick={onExport} title={t('actions.export')} className="w-8 h-8 grid place-items-center rounded-md border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]"><Icons.Download size={13} /></button>
@@ -396,7 +345,7 @@ export default function EirProfileEditor({ onClose }: Props) {
                         <button onClick={() => void onDelete()} title={t('actions.delete')} className="w-8 h-8 grid place-items-center rounded-md border border-[var(--border)] text-[var(--danger)] hover:brightness-125"><Icons.X size={13} /></button>
                       )}
                       <button onClick={() => void onSave()} className="h-8 px-3 rounded-md bg-[var(--surface-2)] border border-[var(--border)] text-[11.5px] text-[var(--text)] hover:brightness-110 flex items-center gap-1.5"><Icons.Check size={13} /> {t('actions.save')}</button>
-                      <button onClick={() => void useAndRun()} disabled={!hasBuffer} title={hasBuffer ? '' : t('toasts.loadModelFirst')} className="h-8 px-3 rounded-md bg-[var(--accent)] text-white text-[11.5px] font-medium disabled:opacity-40 hover:brightness-110">{t('actions.useAndRun')}</button>
+                      <button onClick={() => void useAndRun()} disabled={!hasBuffer} title={hasBuffer ? '' : t('toasts.loadModelFirst')} className="h-8 px-3 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[11.5px] font-medium disabled:opacity-40 hover:brightness-110">{t('actions.useAndRun')}</button>
                     </div>
                   </div>
                 </>
@@ -432,9 +381,9 @@ function RuleCard({ rule, classCounts, lint, onChange, onType, onDelete }: RuleC
     : rule.predefinedType || rule.where?.property ? t('applies.upper', { count: applies })
     : applies > 0 ? t('applies.match', { count: applies })
     : t('applies.none')
-  const appliesColor = applies && applies > 0 ? 'var(--text-faint)' : '#E9A23B'
+  const appliesColor = applies && applies > 0 ? 'var(--text-faint)' : 'var(--warn)'
   return (
-    <div className={`rounded-lg border bg-[var(--surface)] p-2 flex flex-col gap-1.5 ${lint?.length ? 'border-[#E9A23B]/50' : 'border-[var(--border)]'}`}>
+    <div className={`rounded-lg border bg-[var(--surface)] p-2 flex flex-col gap-1.5 ${lint?.length ? 'border-[color-mix(in_srgb,var(--warn)_50%,transparent)]' : 'border-[var(--border)]'}`}>
       <div className="flex items-center gap-1.5 flex-wrap">
         <select value={rule.type} onChange={(e) => onType(rule.id, e.target.value as EirRuleType)} className={`${inputCls} w-[150px]`}>
           {RULE_TYPES.map((rt) => <option key={rt} value={rt}>{t(`ruleTypes.${rt}`)}</option>)}
@@ -458,7 +407,7 @@ function RuleCard({ rule, classCounts, lint, onChange, onType, onDelete }: RuleC
       {lint?.length ? (
         <div className="flex flex-col gap-0.5 pt-0.5">
           {lint.map((c) => (
-            <span key={c} className="text-[10px] leading-snug" style={{ color: '#E9A23B' }}>⚠ {t(`lint.${c}`)}</span>
+            <span key={c} className="text-[10px] leading-snug" style={{ color: 'var(--warn)' }}>⚠ {t(`lint.${c}`)}</span>
           ))}
         </div>
       ) : null}
@@ -466,110 +415,3 @@ function RuleCard({ rule, classCounts, lint, onChange, onType, onDelete }: RuleC
   )
 }
 
-function RuleFields({ rule, set }: { rule: EirRule; set: (patch: Partial<EirRule>) => void }) {
-  const { t } = useTranslation('eir')
-  // Narrow per-type. Each branch reads only fields valid for that type.
-  switch (rule.type) {
-    case 'entityExists':
-      return <Row><Field label={t('fields.predefinedType')} value={rule.predefinedType ?? ''} onChange={(v) => set({ predefinedType: v || undefined })} placeholder="(optional)" /></Row>
-    case 'requiredProperty':
-    case 'propertyNotEmpty':
-      return <Row><PsetField rule={rule} set={set} /><Field label={t('fields.property')} list="eir-props" value={rule.property} onChange={(v) => set({ property: v })} placeholder="FireRating" /></Row>
-    case 'requiredPropertySet':
-      return <Row><Field label={t('fields.propertySet')} list="eir-psets" value={rule.pset} onChange={(v) => set({ pset: v })} placeholder="Pset_WallCommon" /></Row>
-    case 'propertyEquals':
-      return <Row><PsetField rule={rule} set={set} /><Field label={t('fields.property')} list="eir-props" value={rule.property} onChange={(v) => set({ property: v })} placeholder="Status" /><Field label={t('fields.equals')} value={rule.value} onChange={(v) => set({ value: v })} placeholder="New" /></Row>
-    case 'numeric':
-      return (
-        <Row>
-          <PsetField rule={rule} set={set} />
-          <Field label={t('fields.property')} list="eir-props" value={rule.property} onChange={(v) => set({ property: v })} placeholder="Area" />
-          <label className="flex flex-col gap-0.5">
-            <span className="text-[9.5px] text-[var(--text-faint)] uppercase tracking-wide">{t('fields.op')}</span>
-            <select value={rule.operator} onChange={(e) => set({ operator: e.target.value as NumericOperator })} className={`${inputCls} w-[60px]`}>
-              {OPERATORS.map((o) => <option key={o} value={o}>{o}</option>)}
-            </select>
-          </label>
-          <label className="flex flex-col gap-0.5">
-            <span className="text-[9.5px] text-[var(--text-faint)] uppercase tracking-wide">{t('fields.value')}</span>
-            <input type="number" value={rule.value} onChange={(e) => set({ value: Number(e.target.value) })} className={`${inputCls} w-[90px]`} />
-          </label>
-        </Row>
-      )
-    case 'allowedValues':
-      return <Row><PsetField rule={rule} set={set} /><Field label={t('fields.property')} list="eir-props" value={rule.property} onChange={(v) => set({ property: v })} placeholder="FireRating" /><Field label={t('fields.allowed')} wide value={rule.values.join(', ')} onChange={(v) => set({ values: v.split(',').map((s) => s.trim()).filter(Boolean) })} placeholder="EI30, EI60, EI90" /></Row>
-    case 'regex':
-      return (
-        <Row>
-          <label className="flex flex-col gap-0.5">
-            <span className="text-[9.5px] text-[var(--text-faint)] uppercase tracking-wide">{t('fields.target')}</span>
-            <select value={rule.target ?? 'property'} onChange={(e) => set({ target: e.target.value as 'property' | 'attribute' })} className={`${inputCls} w-[90px]`}>
-              <option value="property">property</option>
-              <option value="attribute">attribute</option>
-            </select>
-          </label>
-          {(rule.target ?? 'property') === 'property' && <PsetField rule={rule} set={set} />}
-          <Field label={(rule.target ?? 'property') === 'attribute' ? t('fields.attribute') : t('fields.property')} list="eir-props" value={rule.property} onChange={(v) => set({ property: v })} placeholder="Reference" />
-          <Field label={t('fields.pattern')} wide value={rule.pattern} onChange={(v) => set({ pattern: v })} placeholder="^[A-Z]{2}-[0-9]+$" />
-        </Row>
-      )
-    case 'classification':
-      return <Row><Field label={t('fields.system')} value={rule.system ?? ''} onChange={(v) => set({ system: v || undefined })} placeholder="Uniclass (optional)" /><Field label={t('fields.classValue')} value={rule.value ?? ''} onChange={(v) => set({ value: v || undefined })} placeholder="(optional)" /></Row>
-  }
-}
-
-/**
- * Which elements the rule checks beyond its entity: an optional property
- * condition ("only when Pset_WindowCommon.IsExternal = true") and whether a
- * model without any of them fails (IDS cardinality required vs optional).
- */
-function RuleScope({ rule, set }: { rule: EirRule; set: (patch: Partial<EirRule>) => void }) {
-  const { t } = useTranslation('eir')
-  const w = rule.where
-  return (
-    <div className="flex items-end gap-1.5 flex-wrap">
-      {w ? (
-        <>
-          <span className="h-7 flex items-center text-[10.5px] text-[var(--text-faint)]" title={t('where.hint')}>{t('where.label')}</span>
-          <Field label={t('fields.propertySet')} list="eir-psets" value={w.pset ?? ''} onChange={(v) => set({ where: { ...w, pset: v || undefined } })} placeholder="(any)" />
-          <Field label={t('fields.property')} list="eir-props" value={w.property} onChange={(v) => set({ where: { ...w, property: v } })} placeholder="IsExternal" />
-          <Field label={t('fields.equals')} narrow value={w.value} onChange={(v) => set({ where: { ...w, value: v } })} placeholder="true" />
-          <button
-            onClick={() => set({ where: undefined })}
-            title={t('where.remove')}
-            aria-label={t('where.remove')}
-            className="w-7 h-7 grid place-items-center rounded-md text-[var(--text-faint)] hover:text-[var(--danger)]"
-          ><Icons.X size={12} /></button>
-        </>
-      ) : (
-        <button
-          onClick={() => set({ where: { property: '', value: '' } })}
-          title={t('where.hint')}
-          className="h-6 px-1.5 rounded-md text-[10.5px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"
-        >+ {t('where.add')}</button>
-      )}
-      {rule.type !== 'entityExists' && (
-        <label className="ml-auto h-6 flex items-center gap-1 text-[10.5px] text-[var(--text-faint)] cursor-pointer select-none" title={t('optional.hint')}>
-          <input type="checkbox" checked={!!rule.optional} onChange={(e) => set({ optional: e.target.checked || undefined })} className="accent-[var(--accent)]" />
-          {t('optional.label')}
-        </label>
-      )}
-    </div>
-  )
-}
-
-const Row = ({ children }: { children: ReactNode }) => <div className="flex items-end gap-1.5 flex-wrap">{children}</div>
-
-function PsetField({ rule, set }: { rule: { pset?: string }; set: (patch: Partial<EirRule>) => void }) {
-  const { t } = useTranslation('eir')
-  return <Field label={t('fields.propertySet')} list="eir-psets" value={rule.pset ?? ''} onChange={(v) => set({ pset: v || undefined } as Partial<EirRule>)} placeholder="(any)" />
-}
-
-function Field({ label, value, onChange, placeholder, wide, narrow, list }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; wide?: boolean; narrow?: boolean; list?: string }) {
-  return (
-    <label className="flex flex-col gap-0.5">
-      <span className="text-[9.5px] text-[var(--text-faint)] uppercase tracking-wide">{label}</span>
-      <input value={value} list={list} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`${inputCls} ${wide ? 'w-[220px]' : narrow ? 'w-[80px]' : 'w-[130px]'}`} />
-    </label>
-  )
-}

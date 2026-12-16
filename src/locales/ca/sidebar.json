@@ -143,11 +143,21 @@
     },
     "map": {
       "unnamed": "Edifici sense nom",
+      "tree": "Arbre",
+      "treeProcedural": "Arbre (procedural)",
       "height": "Alçada",
       "estimated": "estimada",
       "storeys": "Plantes",
       "osmId": "ID OSM",
-      "contextNote": "Entorn d’OpenStreetMap: context, no forma part del teu model. Res d’això es valida ni s’exporta."
+      "contextNote": "Entorn d’OpenStreetMap: context, no forma part del teu model. Res d’això es valida ni s’exporta.",
+      "overtureId": "ID Overture",
+      "contextNoteOverture": "Entorn d’Overture Maps: context, no forma part del teu model. Res d’això es valida ni s’exporta.",
+      "catastroId": "Ref. Cadastre",
+      "contextNoteCatastro": "Entorn del Cadastre: context, no forma part del teu model. Res d’això es valida ni s’exporta.",
+      "bcnId": "Ref. Ajuntament",
+      "contextNoteBcn": "Entorn de l’inventari d’arbrat de l’Ajuntament de Barcelona: context, no forma part del teu model. Res d’això es valida ni s’exporta.",
+      "seededId": "ID",
+      "contextNoteSeeded": "Generat pel visor per completar l’escena: no són dades ni formen part del teu model. Res d’això es valida ni s’exporta."
     }
   }
 }

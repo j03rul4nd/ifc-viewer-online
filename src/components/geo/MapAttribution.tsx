@@ -16,6 +16,49 @@ export const ATTRIBUTION_OPEN_MS = 5000
 
 const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright'
 
+/** The bits of a credit line ("© A, © B" or "A · B"), normalised for comparison. */
+const creditParts = (line: string): string[] =>
+  line.split(/\s*(?:·|,|;)\s*/).map((p) => p.replace(/\(.*?\)/g, '').trim().toLowerCase()).filter(Boolean)
+
+/**
+ * The credits, plus one per provenance source actually present in the scene
+ * (T-359, D-353): no dataset is drawn without its credit. A source whose
+ * credit is already in the list (every part of it named somewhere) adds
+ * nothing, and the viewer's own source (empty attribution) never appears. Pure.
+ */
+export function withSourceCredits(
+  list: readonly string[],
+  sources: ReadonlyArray<{ attribution: string }>,
+): string[] {
+  // The base list itself can name a dataset twice (the basemap's own credit
+  // and the buildings' one, T-354h c1): a line every part of which is already
+  // credited adds nothing, wherever it comes from.
+  const out: string[] = []
+  const add = (line: string): void => {
+    const credit = line.trim()
+    if (!credit) return
+    const have = out.join(' · ').replace(/\(.*?\)/g, '').toLowerCase()
+    const parts = creditParts(credit)
+    if (parts.length > 0 && parts.every((p) => have.includes(p))) return
+    out.push(credit)
+  }
+  for (const line of list) add(line)
+  for (const src of sources) add(src.attribution)
+  return out
+}
+
+/**
+ * Collapsed chip text. CC BY sources drawn over the map (ESA WorldCover land
+ * cover, EOX Sentinel-2 imagery) must stay credited while collapsed, so their
+ * short names join OpenStreetMap's; the chip expands to the full lines.
+ */
+export function collapsedCredit(attributions: readonly string[]): string {
+  const parts = ['© OSM']
+  if (attributions.some((a) => /WorldCover/i.test(a))) parts.push('ESA')
+  if (attributions.some((a) => /\bEOX\b/.test(a))) parts.push('EOX')
+  return parts.length > 1 ? parts.join(' · ') : '© OpenStreetMap'
+}
+
 export function MapAttribution({ attributions }: { attributions: readonly string[] }) {
   const { t } = useTranslation('geo')
   const [open, setOpen] = useState(true)
@@ -61,7 +104,7 @@ export function MapAttribution({ attributions }: { attributions: readonly string
           title={t('attribution.show')}
           onClick={() => setOpen(true)}
         >
-          ⓘ © OpenStreetMap
+          ⓘ {collapsedCredit(attributions)}
         </button>
       )}
     </div>

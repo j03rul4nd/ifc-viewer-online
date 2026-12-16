@@ -19,6 +19,7 @@
 //
 // See docs/EMBED_URL_PARAMS.md for the full reference.
 
+import { STEEL_DEMO_FILE, STEEL_DEMO_URL } from './steel/demo'
 import { parsePanelAllowlist, type PanelId } from './ui/panel-rail'
 import { parseBackgroundSpec, type BackgroundSettings } from './scene/background'
 import { MAP_LOOKS } from './geo/map-look'
@@ -194,6 +195,17 @@ export interface AppUrlParams {
    */
   turntable?: number
   /**
+   * `?grid=0` — no ground grid under the model (product pages, catalogue shots).
+   * Undefined = the viewer's default (grid on).
+   */
+  grid?: boolean
+  /**
+   * `?finish=daylight` — the IFC colours under soft daylight (the default studio
+   * light bounces navy off the ground, which turns walls blue on a light page);
+   * `?finish=clay` — one sober matte tone, same light. Default: as authored, studio light.
+   */
+  finish?: 'clay' | 'daylight'
+  /**
    * `?camera=px,py,pz,tx,ty,tz` — open on this exact camera (scene metres, Y
    * up: eye then orbit target), once the models are in. Wins over `view`.
    */
@@ -301,6 +313,11 @@ export interface EmbedChrome {
 const TRUTHY = new Set(['1', 'true', 'yes', 'on', ''])
 const FALSY  = new Set(['0', 'false', 'no', 'off'])
 
+function parseFinish(v: string | null): 'clay' | 'daylight' | undefined {
+  const f = (v ?? '').trim().toLowerCase()
+  return f === 'clay' || f === 'daylight' ? f : undefined
+}
+
 function parseBool(v: string | null): boolean | undefined {
   if (v == null) return undefined
   const s = v.trim().toLowerCase()
@@ -348,6 +365,18 @@ export function parseInvitePath(pathname?: string): string | undefined {
  * every one we write ourselves, is root-relative — and it makes the tail of a
  * rejected URL stay rejected.
  */
+/**
+ * Scenes shipped with the site, opened by a short name: `?scene=grandvalira`
+ * reads `/scenes/grandvalira.scene.json`. Anything else is taken as a URL.
+ */
+export const NAMED_SCENES: readonly string[] = ['grandvalira']
+
+/** A `?scene=` value to the address to fetch (a named scene → its bundled file). */
+export function resolveSceneParam(v: string | null | undefined): string {
+  const raw = (v ?? '').trim()
+  return NAMED_SCENES.includes(raw.toLowerCase()) ? `/scenes/${raw.toLowerCase()}.scene.json` : raw
+}
+
 export function isLoadableUrl(u: string): boolean {
   const raw = u?.trim()
   if (!raw) return false
@@ -402,6 +431,9 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
   const rawModels = splitList([...p.getAll('model'), ...p.getAll('src'), ...p.getAll('url')])
   const modelUrls = rawModels.filter(isLoadableUrl)
   const fileNames = splitList([...p.getAll('name'), ...p.getAll('file')])
+  // `?steel=demo`: the guided steel takeoff demo loads its static hall like any
+  // deep-linked model, and only that one (lib/steel/demo).
+  if (p.get('steel') === 'demo') { modelUrls.splice(0, modelUrls.length, STEEL_DEMO_URL); fileNames.splice(0, fileNames.length, STEEL_DEMO_FILE) }
 
   const uiParam = (p.get('ui') ?? '').trim().toLowerCase()
   const preset: EmbedUiPreset = (PRESETS as readonly string[]).includes(uiParam)
@@ -451,9 +483,11 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     wheel: parseWheel(p.get('wheel')) ?? (preset === 'article' && embed ? 'ctrl' : undefined),
     explore: parseBool(p.get('explore')),
     turntable: parseTurntable(p.get('turntable')),
+    grid: parseBool(p.get('grid')),
+    finish: parseFinish(p.get('finish')),
     camera: parseCamera(p.get('camera')),
     hideFeatures: (p.get('hide') ?? '').split(',').map((x) => x.trim()).filter((x) => /^[nwr]\d{1,15}$/.test(x)).slice(0, 200),
-    sceneUrl: [p.get('scene') ?? ''].map((u) => u.trim()).find(isLoadableUrl),
+    sceneUrl: [resolveSceneParam(p.get('scene'))].find(isLoadableUrl),
     overrides: {
       toolbar:        parseBool(p.get('toolbar')),
       tree:           parseBool(p.get('tree')),
@@ -798,6 +832,8 @@ export type EmbedEventType =
   // A layer or twin rule started or stopped alerting (SDK 1.17).
   | 'alert'
   | 'result'
+  // Reply to ifcviewer:capture (workspace covers): a still and an orbit clip.
+  | 'capture-result'
 
 /**
  * True when ANOTHER website frames the app — the case where that website, not
@@ -846,54 +882,114 @@ export function isEmbedded(): boolean {
 }
 
 /**
- * The origin that last sent us a command, learned from the incoming message.
- *
- * Replies are addressed to it rather than broadcast. See emitEmbedEvent.
+ * The embedding page's origin, pinned on the first command it sends (or from
+ * the `?origin=` param the SDK adds). Once pinned it never changes: a later
+ * message from another origin cannot redirect replies to itself.
  */
 let hostOrigin: string | null = null
 
+/** Events that carry no model data and may go out before the host is known. */
+const DATA_FREE_EVENTS: ReadonlySet<string> = new Set(['ready'])
+
+/** Events held until the host origin is pinned (bounded, oldest dropped). */
+const MAX_PENDING = 50
+let pending: Array<{ type: EmbedEventType; payload?: Record<string, unknown>; transfer: Transferable[] }> = []
+
+function isPinnableOrigin(origin: string | undefined | null): origin is string {
+  if (!origin || origin === 'null') return false
+  try { return new URL(origin).origin === origin } catch { return false }
+}
+
 /**
- * Remember where commands are coming from, so answers can be addressed there.
+ * Pin the host origin. Returns true when `origin` is (now) the pinned one.
  *
- * `"null"` is what a sandboxed or file:// parent reports, and postMessage
- * rejects it as a target — those hosts keep the broadcast behaviour, because a
- * reply nobody can receive is worse than a reply more windows can see.
+ * `"null"` (sandboxed / file:// parent) cannot be a postMessage target, so it
+ * is never pinned; such hosts only ever receive data-free events.
  */
-export function rememberHostOrigin(origin: string | undefined): void {
-  if (origin && origin !== 'null') hostOrigin = origin
+export function rememberHostOrigin(origin: string | undefined): boolean {
+  if (hostOrigin) return origin === hostOrigin
+  if (!isPinnableOrigin(origin)) return false
+  hostOrigin = origin
+  flushPending()
+  return true
+}
+
+/** The pinned host origin, or null before the first accepted command. */
+export function getHostOrigin(): string | null { return hostOrigin }
+
+/**
+ * Pin the host origin before any command arrives, so lifecycle events
+ * (model-loaded, validation-completed…) reach hosts that never send one, such
+ * as the WordPress plugin. Sources, most trustworthy first:
+ *   1. location.ancestorOrigins[0] — set by the browser (Chromium, Safari)
+ *   2. a same-origin parent (blog demos) — readable directly
+ *   3. `?origin=` — passed by the SDK (its own window.location.origin)
+ *   4. document.referrer's origin — what the parent page sent on frame load
+ * Anything pinned here only decides where replies go; commands still require
+ * `event.source === window.parent` and must come from the same origin.
+ */
+export function pinHostOriginEarly(win: Window | undefined = typeof window !== 'undefined' ? window : undefined): void {
+  if (!win || hostOrigin || win.parent === win) return
+  const tries: Array<() => string | null | undefined> = [
+    () => win.location.ancestorOrigins?.[0],
+    () => win.parent.location.origin,
+    () => new URLSearchParams(win.location.search).get('origin'),
+    () => (win.document?.referrer ? new URL(win.document.referrer).origin : null),
+  ]
+  for (const t of tries) {
+    let o: string | null | undefined
+    try { o = t() } catch { o = null }
+    if (o && rememberHostOrigin(o)) return
+  }
+}
+
+/**
+ * Gate for inbound embed commands. Only the direct parent window may drive the
+ * viewer (origins cannot be allowlisted — anyone may embed), and once the host
+ * origin is pinned, only that origin.
+ */
+export function acceptEmbedCommand(e: Pick<MessageEvent, 'source' | 'origin'>): boolean {
+  if (typeof window === 'undefined' || window.parent === window) return false
+  if (e.source !== window.parent) return false
+  if (hostOrigin) return e.origin === hostOrigin
+  // Opaque parents (sandboxed/file://) may still command; replies stay data-free.
+  if (e.origin === 'null') return true
+  return rememberHostOrigin(e.origin)
 }
 
 /** Test seam. */
-export function __resetHostOrigin(): void { hostOrigin = null }
+export function __resetHostOrigin(): void { hostOrigin = null; pending = [] }
+
+function post(type: EmbedEventType, payload: Record<string, unknown> | undefined, target: string, transfer: Transferable[]): void {
+  try {
+    window.parent.postMessage({ source: 'ifc-validator', type, ...payload }, target, transfer)
+  } catch {
+    /* parent may reject the message; nothing we can do, ignore */
+  }
+}
+
+function flushPending(): void {
+  if (!hostOrigin || typeof window === 'undefined' || window.parent === window) { pending = []; return }
+  const list = pending; pending = []
+  for (const m of list) post(m.type, m.payload, hostOrigin, m.transfer)
+}
 
 /**
  * Post an event to the embedding parent window so a host (CDE, blog) can react
  * to viewer lifecycle.  No-op when not embedded.
  *
- * ── Why the target origin is not simply '*'
- * A previous version of this comment claimed payloads "never contain model
- * contents, only meta". That has not been true for a long time: `result`
- * envelopes carry whatever the SDK asked for — `getElement` returns an element's
- * attributes and property sets — and `pointcloud-picked` carries the survey
- * coordinates of a real site.
- *
- * With '*', every one of those is readable by ANY script running on the
- * embedding page, not just the host's own code. The host chose to embed the
- * viewer, so it is entitled to the data; a third-party analytics or ad script
- * sharing that page is not, and it only has to add a message listener.
- *
- * So replies go to the origin that asked. The fallback stays '*' for the case
- * where no command has arrived yet (lifecycle events fired before any host
- * interaction) or the parent has an opaque origin — there, a message nobody can
- * receive would be strictly worse.
+ * Payloads can carry model data (`result` envelopes with property sets,
+ * `pointcloud-picked` survey coordinates), so they are only ever addressed to
+ * the pinned host origin — never '*', which any script on the embedding page
+ * could read. Before the origin is pinned only data-free events (`ready`) are
+ * broadcast; everything else is queued and flushed once the host is known.
  */
 export function emitEmbedEvent(type: EmbedEventType, payload?: Record<string, unknown>, transfer: Transferable[] = []): void {
   if (typeof window === 'undefined' || window.parent === window) return
-  try {
-    window.parent.postMessage({ source: 'ifc-validator', type, ...payload }, hostOrigin ?? '*', transfer)
-  } catch {
-    /* parent may reject the message; nothing we can do, ignore */
-  }
+  if (hostOrigin) { post(type, payload, hostOrigin, transfer); return }
+  if (DATA_FREE_EVENTS.has(type)) { post(type, payload, '*', transfer); return }
+  pending.push({ type, payload, transfer })
+  if (pending.length > MAX_PENDING) pending.shift()
 }
 
 // ── Embed URL + snippet builders (used by the EmbedModal generator) ────────────
@@ -917,7 +1013,19 @@ export interface EmbedUrlOptions {
    * empty array has to be serialised rather than skipped as falsy.
    */
   panels?: PanelId[]
+  /** One deep link the embed opens with (see EMBED_START_LINKS). */
+  start?: EmbedStart
 }
+
+/** What an embed can open with, and the query each one adds. */
+export const EMBED_START_LINKS = {
+  drawings: ['drawings', 'plan'],
+  map: ['map', '1'],
+  underground: ['map', 'xray'],
+  solar: ['analysis', 'year:passive'],
+  flood: ['flood', 'storm'],
+} as const satisfies Record<string, readonly [string, string]>
+export type EmbedStart = keyof typeof EMBED_START_LINKS
 
 /** Serialize options into a shareable app URL with embed params. */
 export function buildEmbedUrl(o: EmbedUrlOptions): string {
@@ -935,6 +1043,7 @@ export function buildEmbedUrl(o: EmbedUrlOptions): string {
   if (o.lang) u.searchParams.set('lang', o.lang)
   if (o.accent) u.searchParams.set('accent', o.accent.replace(/^#/, ''))
   if (o.panels) u.searchParams.set('panels', o.panels.join(','))
+  if (o.start) { const [k, v] = EMBED_START_LINKS[o.start]; u.searchParams.set(k, v) }
   return u.toString()
 }
 

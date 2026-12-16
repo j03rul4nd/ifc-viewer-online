@@ -33,21 +33,26 @@ import {
   parseTurnLanes, turnsForOffset, turnArrowQuads, TURN_ANGLES,
   ARROW_SPACING_M, ARROW_LENGTH_M, ARROW_WIDTH_M, ARROW_STEM_M,
 } from './lane-markings'
-import { latLonToNormalized, metresToNormalized } from './geo-math'
+import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
-  jitter, foliageColor, variate, buildingRegion, coverSpeciesMix, speciesFor,
+  jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
   broadleafVariant,
-  type TreeShape, type BuildingRegion, type BroadleafVariant,
+  type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
 import { canopyGeometry, trunkGeometry, TREE_PROPORTIONS } from './tree-geometry'
+import {
+  groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
+} from './natural-ground'
 import { plantingClearanceSteps } from './planting-clearance'
+import { leafAtlas, leafCardGeometry, createLeafCardMaterial, contactShadowGeometry, contactShadowMaterial, type CardSpecies } from './leaf-cards'
+import { seedUndergrowth, type UndergrowthPlant } from './undergrowth'
 import { isShanghai } from './shanghai-region'
 import { roofPropAnchors } from './roof-props'
 import type { RoofProp, RoofPropBuilding, RoofPropKind } from './roof-props'
 import {
   seedRegion, seedFringe, allocateDensity, naturalTotalFor, ringArea, ringPerimeter,
-  buildKeepOut,
-  type SeedRegion, type SeededTree,
+  buildKeepOut, buildPointKeepOut, SEEDED_TREE_PREFIX,
+  type SeedRegion, type SeededTree, type SeededTreePoint,
 } from './tree-seeding'
 import {
   subdivideMesh, distanceToRing, longestEdge, groundCuts, type Vec2, type Face,
@@ -63,7 +68,8 @@ import {
   type SolvedProfile, type VerticalWay, type ProfileSampler,
 } from './vertical-network'
 import { createGroundResolver } from './terrain-truth'
-import { roadNetworkSteps, type NetworkWay } from './road-network'
+import { roadNetworkSteps, type NetworkWay, type RoadRibbon, type RoadJunctionSurface } from './road-network'
+import { buildFootprintIndex, clearJunction, clearRibbon } from './road-clearance'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import {
@@ -76,6 +82,7 @@ import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPo
 import { placePiers, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, type GroundFrame } from './ground-frame'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
+import { levelAlongFn } from './level-along'
 import {
   ROAD_CLASS_ROUGHNESS, ROAD_CLASS_KERB_M, COVER_SPACING_M, SURFACE_ROUGHNESS,
   type OsmFeature, type LatLonPoint, type RoadClass, type GreenCover,
@@ -132,6 +139,8 @@ export interface LayerMeshOptions {
    * time rather than emptying the canopy.
    */
   assets?: Map<string, THREE.BufferGeometry> | null
+  /** The model's own plan (+ a metre or two): where nothing at all may grow. */
+  footprintAt?: ((nx: number, ny: number) => boolean) | null
   /**
    * Ground the model already occupies, in normalized coordinates. Only the
    * seeded canopy consults it: a mapped tree inside the model is dropped by
@@ -153,6 +162,13 @@ export interface LayerMeshOptions {
    * it.
    */
   focusN?: { nx: number; ny: number } | null
+  /**
+   * Plan outlines of the loaded models, normalized. The road builder keeps
+   * carriageways out of them as it does out of OSM buildings (road-clearance):
+   * the model's own OSM footprint has been suppressed, so without this the
+   * asphalt would run straight under it.
+   */
+  solidFootprints?: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>> | null
 }
 
 /** Fallback light, matching DEFAULT_TERRAIN_LOOK — NW at 45°, cartographic. */
@@ -336,9 +352,34 @@ function surfaceLayerSteps(
   layer: SurfaceLayerKind,
   opts: LayerMeshOptions,
 ): Steps<LayerMesh<THREE.Mesh> | null> {
-  return opts.quality === 'detailed'
+  // On a mountain site the mapped greens are painted in the natural-ground
+  // palette (T-363) - the simple builder's job. The detailed one draws them in
+  // the textured, lit grass material, a dark teal that clashed with the
+  // painted relief around it: hard-edged pale patches wherever the two met
+  // (T-364). Greens only; roads, water and sand keep their detailed surfaces.
+  const montaneGreen = layer === 'green' && groundFrameFor(opts).hasTerrain
+    && isMontane(opts.anchorLat, opts.anchorElevationM)
+  return opts.quality === 'detailed' && !montaneGreen
     ? buildDetailedSurface(features, layer, opts)
     : buildSimpleSurface(features, layer, opts)
+}
+
+const montaneTone = new THREE.Color()
+
+/** Linear RGB for a mapped green polygon's vertex on a montane site. */
+function montaneGreenAt(
+  frame: GroundFrame, nx: number, ny: number, cover: GreenCover, lines: NatureLines,
+): [number, number, number] {
+  const d = 6 * frame.mToN // metres either side for the slope
+  const h = frame.groundM(nx, ny)
+  const gx = (frame.groundM(nx + d, ny) - frame.groundM(nx - d, ny)) / 12
+  const gy = (frame.groundM(nx, ny + d) - frame.groundM(nx, ny - d)) / 12
+  const slopeDeg = (Math.atan(Math.hypot(gx, gy)) * 180) / Math.PI
+  const xM = nx / frame.mToN, yM = ny / frame.mToN
+  const noise = groundNoise(xM % 100000, yM % 100000, 45) * 0.7 + groundNoise(xM % 100000, yM % 100000, 11) * 0.3
+  const c = mappedGreenColor(naturalGroundColor(h, slopeDeg, lines), cover, softShade(gx, gy), noise)
+  montaneTone.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace)
+  return [montaneTone.r, montaneTone.g, montaneTone.b]
 }
 
 function* buildSimpleSurface(
@@ -349,6 +390,8 @@ function* buildSimpleSurface(
   const frame = groundFrameFor(opts)
   const mToN = frame.mToN
   const lift = LIFT_M[layer]
+  const montane = frame.hasTerrain && isMontane(opts.anchorLat, opts.anchorElevationM)
+  const natureLinesHere = montane ? natureLines(opts.anchorLat) : null
 
   // Typed, growing sinks — see growable-array. Plain arrays here were most of
   // the greenery layer's cost on a district, and all of it garbage collection.
@@ -385,20 +428,36 @@ function* buildSimpleSurface(
     // lawn, shingle is not dune sand, and OSM already tells us. Painting them
     // all one colour per layer throws that away.
     const tone = layer === 'water' ? null : (f.style.tone ?? FALLBACK_TONE[layer])
+    // On a mountain site a mapped meadow or wood takes the open-ground colour
+    // of where it lies, shifted by what it is, shaded and mottled (T-363).
+    const montaneCover = montane && layer === 'green' ? (f.style.cover ?? 'bare') : null
+    // T-364: on a mountain the painted relief already carries meadows and
+    // pasture (natural-ground). Drawing them again as polygons only adds a
+    // flat sheet with a hard edge that dips in and out of the coarse DEM - the
+    // lime patches and dark shards. Woods keep their floor, lifted clear.
+    if (montaneCover && montaneCover !== 'forest') continue
     // The shore of a beach: how far each vertex is from the sea, in metres.
     const shoreOf = layer === 'sand' ? seaDistanceFor(features, frame) : null
 
     // A triangle spanning a whole park is a flat lid over the hill under it, so
     // on real terrain each face is split until its edges are shorter than the
     // DEM can resolve. On the flat map this is a no-op and costs nothing.
+    // A river or a reservoir is one feature of thousands of faces, each split
+    // many times over the relief: a pause point every few faces keeps it from
+    // being one long task (T-361b). Only WHEN changes, not what.
+    let sinceYield = 0
     for (const [a, b, c] of faces) {
+      if (++sinceYield >= SURFACE_FACES_PER_STEP) { sinceYield = 0; yield }
       for (const tri of subdivideOnGround([vertices[a], vertices[b], vertices[c]], frame)) {
         for (const p of tri) {
           const z = layer === 'water'
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
-            : frame.groundZ(p.x, p.y) + lift * mToN
+            : frame.groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN
           positions.push(p.x, p.y, z)
-          if (tone && shoreOf) {
+          if (montaneCover) {
+            const c = montaneGreenAt(frame, p.x, p.y, montaneCover, natureLinesHere!)
+            colors.push(c[0], c[1], c[2])
+          } else if (tone && shoreOf) {
             const t = shoreTone(tone, shoreOf(p.x, p.y), p.x / mToN, p.y / mToN)
             colors.push(t[0], t[1], t[2])
           } else if (tone) colors.push(tone[0], tone[1], tone[2])
@@ -537,7 +596,7 @@ export function waterSurfacesFor(
   for (const prof of profiles.values()) {
     const line = prof.line.map(toN)
     prof.line.forEach((p, i) => keep(nodeKey(p), prof.levelsM[i]))
-    map.set(prof.lineId, (nx, ny) => levelAlong(line, prof.levelsM, nx, ny))
+    map.set(prof.lineId, levelAlongFn(line, prof.levelsM))
   }
   for (const f of features) {
     if (!f.waterJoin) continue
@@ -545,23 +604,6 @@ export function waterSurfacesFor(
     if (lv !== undefined) map.set(f.id, () => lv)
   }
   return map
-}
-
-/** Level from the nearest point on a centreline given in normalized units. */
-function levelAlong(
-  line: ReadonlyArray<{ nx: number; ny: number }>, levels: ReadonlyArray<number>, x: number, y: number,
-): number {
-  let best = Infinity
-  let lv = levels[0]
-  for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1], b = line[i]
-    const dx = b.nx - a.nx, dy = b.ny - a.ny
-    const len2 = dx * dx + dy * dy
-    const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - a.nx) * dx + (y - a.ny) * dy) / len2)) : 0
-    const d = (a.nx + t * dx - x) ** 2 + (a.ny + t * dy - y) ** 2
-    if (d < best) { best = d; lv = levels[i - 1] + t * (levels[i] - levels[i - 1]) }
-  }
-  return lv
 }
 
 /**
@@ -1020,6 +1062,13 @@ export function bufferCentreline(
 const DECK_THICKNESS_M = 1.2
 
 /**
+ * Baked shade per deck face, against BRIDGE_COLOR. Top a touch lighter (it
+ * catches the sky), edges at the kerb-face shade the carriageway already uses,
+ * soffit darkest (it is in its own shadow).
+ */
+export const DECK_FACE_SHADE = { top: 1.12, side: 0.62, soffit: 0.45 } as const
+
+/**
  * Clearance for a bridge OUTLINE that carries nothing we solved.
  *
  * The last resort, and deliberately a constant. It used to be `height` when the
@@ -1113,6 +1162,9 @@ export function buildBridgeLayer(
   const mToN = frame.mToN
 
   const positions: number[] = []
+  /** One shade per vertex, see DECK_FACE_SHADE. */
+  const shades: number[] = []
+  const shade = (k: number, verts: number): void => { for (let i = 0; i < verts; i++) shades.push(k) }
   let count = 0
 
   const pushDeck = (poly: THREE.Vector2[], topZ: number, bottomZ: number, holes: THREE.Vector2[][] = []): void => {
@@ -1123,6 +1175,7 @@ export function buildBridgeLayer(
     if (!faces) return
     for (const [a, b, c] of faces) {
       for (const idx of [a, b, c]) positions.push(ring[idx].x, ring[idx].y, topZ)
+      shade(DECK_FACE_SHADE.top, 3)
     }
     // Soffit. `triangulate` leaves the ring CCW, so the top faces +z and the
     // same winding reversed faces −z. Without it the simple path — whose
@@ -1131,6 +1184,7 @@ export function buildBridgeLayer(
     // that makes a bridge read as a bridge.
     for (const [a, b, c] of faces) {
       for (const idx of [c, b, a]) positions.push(ring[idx].x, ring[idx].y, bottomZ)
+      shade(DECK_FACE_SHADE.soffit, 3)
     }
     // Sides, so the deck has visible thickness rather than being a decal.
     for (const edge of [poly, ...holes]) {
@@ -1139,6 +1193,7 @@ export function buildBridgeLayer(
         const p1 = edge[(i + 1) % edge.length]
         positions.push(p0.x, p0.y, bottomZ, p1.x, p1.y, bottomZ, p1.x, p1.y, topZ)
         positions.push(p0.x, p0.y, bottomZ, p1.x, p1.y, topZ, p0.x, p0.y, topZ)
+        shade(DECK_FACE_SHADE.side, 6)
       }
     }
   }
@@ -1204,11 +1259,18 @@ export function buildBridgeLayer(
   // view. It survived because the simple path uses a flat-coloured
   // MeshBasicMaterial that never needed the attribute, so nothing looked wrong
   // until the deck moved to PBR.
+  //
+  // Shaded per face (top / side / soffit). The simple path is UNLIT, and a deck
+  // whose top, edges and underside are one flat grey reads as a dark decal on
+  // the map — its 1.2 m of thickness, the one thing that says "this is above
+  // the street", was invisible. The detailed path is lit; the shade there only
+  // deepens the edge a little, which is what an overhang does anyway.
   const colors = new Float32Array(positions.length)
-  for (let i = 0; i < colors.length; i += 3) {
-    colors[i] = BRIDGE_COLOR.r
-    colors[i + 1] = BRIDGE_COLOR.g
-    colors[i + 2] = BRIDGE_COLOR.b
+  for (let i = 0, v = 0; i < colors.length; i += 3, v++) {
+    const k = shades[v] ?? 1
+    colors[i] = BRIDGE_COLOR.r * k
+    colors[i + 1] = BRIDGE_COLOR.g * k
+    colors[i + 2] = BRIDGE_COLOR.b * k
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geometry.computeVertexNormals()
@@ -1226,7 +1288,7 @@ export function buildBridgeLayer(
     return { object: deck, count }
   }
 
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: BRIDGE_COLOR }))
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true }))
   mesh.name = 'osm-bridges'
   mesh.renderOrder = 4
   return { object: mesh, count }
@@ -1739,6 +1801,36 @@ function* linearLayerSteps(
    * one assignment move a whole class of geometry without touching any of them.
    */
   let lift = baseLift
+
+  /**
+   * Buildings a carriageway must not enter: OSM footprints standing on the
+   * ground (an open canopy or a part lifted over the street does not count)
+   * plus the loaded models' plans. Built lazily, once per layer.
+   */
+  let footprintIndex: ReturnType<typeof buildFootprintIndex> | null = null
+  const clearanceOpts = { margin: 0.5 * mToN, minHalf: 1.5 * mToN, step: 1.5 * mToN }
+  const clearNetwork = <N extends { ribbons: RoadRibbon[]; junctions: RoadJunctionSurface[] }>(net: N): N => {
+    if (!footprintIndex) {
+      const rings: Array<ReadonlyArray<{ x: number; y: number }>> = []
+      for (const f of features) {
+        if (f.kind !== 'building' || !f.ring || f.style.openCanopy) continue
+        if ((f.height.minHeightM ?? 0) > 2) continue
+        rings.push(projectRing(f.ring))
+      }
+      for (const r of opts.solidFootprints ?? []) rings.push(r)
+      footprintIndex = buildFootprintIndex(rings, 50 * mToN)
+    }
+    if (footprintIndex.size === 0) return net
+    const idx = footprintIndex
+    const ribbons = net.ribbons.map((r) => {
+      const structure = opts.vertical?.get(r.sourceId)?.structure ?? 'ground'
+      return structure === 'ground' ? clearRibbon(r, idx, clearanceOpts) : r
+    })
+    const onGround = (id: string) => (opts.vertical?.get(id)?.structure ?? 'ground') === 'ground'
+    const junctions = net.junctions.map((j) =>
+      j.sourceIds.every(onGround) ? clearJunction(j, idx, clearanceOpts.margin) : j)
+    return { ...net, ribbons, junctions }
+  }
 
   // Typed, growing sinks — see growable-array for the 1.5 s this saves.
   const positions = new GrowableArray('f64')
@@ -2521,7 +2613,9 @@ function* linearLayerSteps(
     // nothing at equal depth, and equal depth is exactly what two overlapping
     // networks produce.
     lift = baseLift + CLASS_LIFT_M[cls] * mToN
-    const network = yield* roadNetworkSteps(classWays, { mToN })
+    const rawNetwork = yield* roadNetworkSteps(classWays, { mToN })
+    // Surveyed footprints beat guessed road widths: see road-clearance.
+    const network = kind === 'road' ? clearNetwork(rawNetwork) : rawNetwork
     // Class-wide fallback, still used by the paths that do not go through the
     // road network (rail alignments, area ways). Ribbons override it per way.
     const drop = ROAD_CLASS_KERB_M[cls] * mToN
@@ -2944,6 +3038,15 @@ function* linearLayerSteps(
     // basemap and with each other — a few centimetres cannot survive a depth
     // buffer at city scale, so the stack is ordered by renderOrder instead.
     depthWrite: false,
+    // In the TRANSPARENT pass although fully opaque (opacity stays 1). The
+    // relief's material is transparent (its rim fades), so three.js draws it
+    // after every opaque mesh — and a carriageway that writes no depth, drawn
+    // in the opaque pass, was simply painted over by the relief: the whole
+    // simple-path road layer (≈ 450 k triangles at Plaça de Catalunya) was
+    // built every time and never seen. In the transparent pass the order is
+    // renderOrder again: relief 1, greenery 2, water 3, roads 4. The detailed
+    // path's createSurfaceMaterial has always been transparent for this reason.
+    transparent: true,
     side: THREE.DoubleSide,
   })))
   surface.name = `osm-${kind}`
@@ -2959,7 +3062,9 @@ function* linearLayerSteps(
 }
 
 /** Triangles per step when the linear layer's normals are computed. */
-const NORMAL_TRIANGLES_PER_STEP = 1 << 16
+const NORMAL_TRIANGLES_PER_STEP = 1 << 14
+/** Source faces of one surface feature between pause points (each may split many times). */
+const SURFACE_FACES_PER_STEP = 64
 
 /**
  * `geometry.computeVertexNormals()`, a run of triangles per step.
@@ -3445,7 +3550,7 @@ function* seededTrees(
   features: ReadonlyArray<OsmFeature>,
   mToN: number,
   excludeAt: ((nx: number, ny: number) => boolean) | null | undefined,
-  regionName: BuildingRegion,
+  regionName: VegetationRegion,
 ): Steps<PlacedTree[]> {
   const green = features.filter(
     (f) => f.kind === 'green' && f.ring && f.ring.length >= 3
@@ -3467,7 +3572,13 @@ function* seededTrees(
 
   // Procedural trunks must respect paths, paved squares and rail corridors.
   // Surveyed tree points are handled separately and remain authoritative.
-  const blocked = yield* plantingClearanceSteps(features, toMetres)
+  const clearance = yield* plantingClearanceSteps(features, toMetres)
+  // Nothing is grown on top of a real tree (OSM or the Barcelona inventory):
+  // the seeder only fills the gaps between surveyed ones (F5).
+  const realTrees = buildPointKeepOut(features
+    .filter((f) => f.kind === 'tree' && f.point && !f.id.startsWith(SEEDED_TREE_PREFIX))
+    .map((f) => toMetres(f.point!)))
+  const blocked = (x: number, y: number): boolean => clearance(x, y) || realTrees(x, y)
 
   /**
    * What each polygon grows, kept beside the seed regions rather than inside
@@ -3577,6 +3688,11 @@ const AUTHORED_TREE: Partial<Record<TreeShape, string>> = {
   palm: 'tree-palm',
 }
 
+/** Authored assets that Presentation redraws as leaf cards (T-367). */
+const LEAF_CARD_SPECIES: Record<string, CardSpecies | undefined> = {
+  'tree-broadleaf': 'broadleaf', 'tree-blossom': 'broadleaf', 'tree-olive': 'broadleaf', 'tree-conifer': 'conifer',
+}
+
 /** Authored asset per broadleaf variant — see `broadleafVariant`. */
 const AUTHORED_BROADLEAF: Record<BroadleafVariant, string> = {
   plain: 'tree-broadleaf',
@@ -3615,7 +3731,45 @@ function unitTree(source: THREE.BufferGeometry): THREE.BufferGeometry | null {
     leaf[i] = g > c.getX(i) && g > c.getZ(i) * 0.9 ? 1 : 0
   }
   geo.setAttribute('aLeaf', new THREE.BufferAttribute(leaf, 1))
+  softenCrownNormals(geo, leaf)
   return geo
+}
+
+/**
+ * Stylized crown shading (T-364): bend the leaves' normals toward the normal
+ * of the ellipsoid the crown fills, so the canopy is lit as one soft, rounded
+ * mass instead of a cluster of hard facets. Bark keeps its own normals. Done
+ * once on the CPU per species: no shader cost, and the cheap path (unlit)
+ * ignores normals anyway.
+ */
+export function softenCrownNormals(geo: THREE.BufferGeometry, leaf: ArrayLike<number>, amount = 0.8): void {
+  const p = geo.getAttribute('position')
+  if (!p) return
+  // Authored crowns may ship without normals (the shader then derives flat
+  // facets per pixel): give them geometric ones first, then soften those.
+  if (!geo.getAttribute('normal')) geo.computeVertexNormals()
+  const n = geo.getAttribute('normal')
+  const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity)
+  const v = new THREE.Vector3()
+  let any = false
+  for (let i = 0; i < p.count; i++) {
+    if (!leaf[i]) continue
+    v.set(p.getX(i), p.getY(i), p.getZ(i)); lo.min(v); hi.max(v); any = true
+  }
+  if (!any) return
+  const c = lo.clone().add(hi).multiplyScalar(0.5)
+  const h = hi.clone().sub(lo).multiplyScalar(0.5).max(new THREE.Vector3(1e-6, 1e-6, 1e-6))
+  const r = new THREE.Vector3()
+  const out = new Float32Array(n.count * 3)
+  for (let i = 0; i < n.count; i++) {
+    v.set(n.getX(i), n.getY(i), n.getZ(i))
+    if (leaf[i]) {
+      r.set(p.getX(i), p.getY(i), p.getZ(i)).sub(c).divide(h).divide(h).normalize()
+      v.lerp(r, amount).normalize()
+    }
+    out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(out, 3))
 }
 
 /**
@@ -3628,29 +3782,57 @@ function createAuthoredTreeMaterial(): THREE.MeshStandardMaterial {
   })
   mat.name = 'authored-tree'
   mat.customProgramCacheKey = () => 'authored-tree'
+  // Wind sway on the map clock (setSurfaceTime finds `uniforms` + `animated`).
+  const uniforms = { uTime: { value: 0 } }
+  mat.userData.uniforms = uniforms
+  mat.userData.animated = true
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = uniforms.uTime
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', /* glsl */ `
         #include <common>
         attribute float aLeaf;
         attribute vec3 aTint;
+        uniform float uTime;
         varying float vLeafness;
         varying vec3 vLeafTint;
+        varying float vUp;
       `)
       .replace('#include <begin_vertex>', /* glsl */ `
         #include <begin_vertex>
         vLeafness = aLeaf;
         vLeafTint = aTint;
+        vUp = position.z;
+        #ifdef USE_INSTANCING
+          // A breeze: the crown sways more toward the top, each tree on its
+          // own phase so a wood ripples rather than marching in step.
+          vec2 seat = instanceMatrix[3].xy * 4.0e5;
+          float ph = (fract(seat.x) + fract(seat.y * 1.31)) * 6.2832;
+          float hh = clamp(position.z, 0.0, 1.0);
+          float gust = sin(uTime * 1.2 + ph) * 0.6 + sin(uTime * 2.7 + ph * 1.7) * 0.25;
+          transformed.xy += vec2(0.8, 0.45) * gust * 0.04 * hh * hh * (0.35 + 0.65 * aLeaf);
+        #endif
       `)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', /* glsl */ `
         #include <common>
         varying float vLeafness;
         varying vec3 vLeafTint;
+        varying float vUp;
       `)
       .replace('#include <color_fragment>', /* glsl */ `
         #include <color_fragment>
         diffuseColor.rgb = mix(diffuseColor.rgb, vLeafTint, vLeafness * 0.9);
+        // Painterly grade: sunlit tops warm toward yellow-green, the skirt
+        // cools toward teal - colour turns with the form, not only value.
+        vec3 grade = mix(vec3(0.80, 0.93, 1.02), vec3(1.10, 1.05, 0.78), smoothstep(0.3, 1.0, vUp));
+        diffuseColor.rgb *= mix(vec3(1.0), grade, vLeafness);
+      `)
+      .replace('#include <emissivemap_fragment>', /* glsl */ `
+        #include <emissivemap_fragment>
+        // Soft rim against the sky.
+        float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.92, 0.7) * rim * 0.5 * vLeafness;
       `)
   }
   return mat
@@ -3738,10 +3920,15 @@ const ROOF_PROP_ASSET: Record<RoofPropKind, string> = {
   stairbox: 'roof-stairbox',
 }
 
+/** The canopy, plus where its SEEDED trees stand (procedural, T-359). */
+export interface TreeLayerMesh extends LayerMesh<THREE.Group> {
+  seeded: SeededTreePoint[]
+}
+
 export function buildTreeLayer(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
-): LayerMesh<THREE.Group> | null {
+): TreeLayerMesh | null {
   return runToEnd(treeLayerSteps(features, opts))
 }
 
@@ -3754,14 +3941,14 @@ export function buildTreeLayerSliced(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
   slice: SliceOptions = {},
-): Promise<LayerMesh<THREE.Group> | null | undefined> {
+): Promise<TreeLayerMesh | null | undefined> {
   return runSliced(treeLayerSteps(features, opts), slice)
 }
 
 function* treeLayerSteps(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
-): Steps<LayerMesh<THREE.Group> | null> {
+): Steps<TreeLayerMesh | null> {
   const frame = groundFrameFor(opts)
   const mToN = frame.mToN
 
@@ -3789,9 +3976,9 @@ function* treeLayerSteps(
   // Untagged woods are given the species their part of the world grows. Without
   // a longitude there is no region to ask, so the guess falls back to the
   // broadleaf-dominant default rather than inventing a location.
-  const regionName = opts.anchorLon === undefined
+  const regionName: VegetationRegion = opts.anchorLon === undefined
     ? 'generic'
-    : buildingRegion(opts.anchorLat, opts.anchorLon)
+    : vegetationRegion(opts.anchorLat, opts.anchorLon, opts.anchorElevationM)
   const parkKeepOut = isShanghai(opts.anchorLat, opts.anchorLon) ? buildKeepOut(features.flatMap(f => {
     if (!f.ring) return []
     if (f.kind === 'green' && f.style.cover === 'bare') return [f.ring.map(p => {
@@ -3803,7 +3990,25 @@ function* treeLayerSteps(
   })) : null
   const excludePlanting = (x:number,y:number) => !!opts.excludeAt?.(x,y) || !!parkKeepOut?.(x/mToN,y/mToN)
   yield
-  const trees = [...mapped, ...yield* seededTrees(features, mToN, excludePlanting, regionName)]
+  const grown = yield* seededTrees(features, mToN, excludePlanting, regionName)
+  // Presentation, mountain sites (T-366): species by altitude and aspect, so
+  // conifer bands climb the slopes and the shaded side, broadleaf the valley.
+  const showcaseLook = opts.quality === 'detailed' && !!opts.assets && frame.hasTerrain
+    && isMontane(opts.anchorLat, opts.anchorElevationM)
+  const focusN = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
+  if (showcaseLook) {
+    const z0 = frame.groundZ(focusN.nx, focusN.ny)
+    const d = 8 * mToN
+    for (const t of grown) {
+      const relief = (frame.groundZ(t.nx, t.ny) - z0) / mToN
+      // Map +y is north: ground rising to the south faces north.
+      const slopeNS = (frame.groundZ(t.nx, t.ny - d) - frame.groundZ(t.nx, t.ny + d)) / (2 * d)
+      t.shape = altitudeShape(t.id, t.shape, relief, Math.max(-1, Math.min(1, slopeNS * 3)))
+    }
+  }
+  const toneAt = (nx: number, ny: number): [number, number, number] =>
+    showcaseLook ? clumpTone((nx - focusN.nx) / mToN, (ny - focusN.ny) / mToN) : [1, 1, 1]
+  const trees = [...mapped, ...grown]
   if (trees.length === 0) return null
   const focus = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
   // Spend the regional mesh budget near the model; distant trees retain their
@@ -3902,6 +4107,8 @@ function* treeLayerSteps(
     return [...groups]
   }
 
+  const lean = new THREE.Quaternion()
+  const leanAxis = new THREE.Vector3()
   for (const [shape, subset] of bySpecies) {
     yield
     // Showcase: one authored mesh IS the whole tree — trunk, limbs and crown in
@@ -3916,7 +4123,22 @@ function* treeLayerSteps(
     if (groups.length > 0) {
       for (const g of groups) {
         const unit = g.unit!
-        const mesh = new THREE.InstancedMesh(unit, createAuthoredTreeMaterial(), g.list.length)
+        // Presentation (T-367): broadleaf and conifer crowns become leaf
+        // cards — alpha-tested foliage lit as a volume — instead of the
+        // smooth authored blobs. Regional assets (Shanghai, palms, poplars)
+        // keep their authored meshes.
+        const cardSpecies = LEAF_CARD_SPECIES[g.name]
+        const cards = !!cardSpecies && leafAtlas() !== null
+        const mesh = cards
+          ? new THREE.InstancedMesh(leafCardGeometry(cardSpecies!), createLeafCardMaterial({ sun, mToN }), g.list.length)
+          : new THREE.InstancedMesh(unit, createAuthoredTreeMaterial(), g.list.length)
+        const meshGeo = mesh.geometry
+        if (cards) {
+          // Shadows cut by the leaf alpha, not by each card's square.
+          mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
+            depthPacking: THREE.RGBADepthPacking, map: leafAtlas(), alphaTest: 0.42, side: THREE.DoubleSide,
+          })
+        }
         // Named by SPECIES, not by asset file: 'tree-broadleaf' is the plain
         // broadleaf, and a layer name that leaked the filename would change the
         // name of a mesh nothing else about it changed.
@@ -3929,16 +4151,43 @@ function* treeLayerSteps(
           // trunk meets the ground without the crown/trunk split the procedural
           // canopies need.
           pos.set(t.nx, t.ny, t.baseZ)
-          scale.set(t.radiusM * mToN, t.radiusM * mToN, t.totalM * mToN)
+          // Break the stamped look (T-364): each crown a little wider one way
+          // than the other, squatter or lankier, and leaning a few degrees.
+          // Presentation widens the spread (T-366): squat bushy crowns beside
+          // tall narrow ones, not one lollipop stamped across a hillside.
+          const spread = showcaseLook ? 0.6 : 0.36
+          const sx = 1 - spread / 2 + variate(placed.id, 21) * spread, sy = 1 - spread / 2 + variate(placed.id, 22) * spread
+          const tall = showcaseLook ? 0.76 + variate(placed.id, 23) * 0.5 : 0.88 + variate(placed.id, 23) * 0.24
+          scale.set(t.radiusM * mToN * sx, t.radiusM * mToN * sy, t.totalM * mToN * tall)
+          lean.setFromAxisAngle(leanAxis.set(Math.cos(variate(placed.id, 24) * 6.283), Math.sin(variate(placed.id, 24) * 6.283), 0), (variate(placed.id, 25) - 0.5) * 0.12)
+          quat.premultiply(lean)
           mesh.setMatrixAt(i, m.compose(pos, quat, scale))
-          const [r, gr, b] = foliageColor(placed.id, shape)
+          const [r0, g0, b0] = foliageColor(placed.id, shape, regionName)
+          const k = toneAt(placed.nx, placed.ny)
+          const base: [number, number, number] = [Math.min(1, r0 * k[0]), Math.min(1, g0 * k[1]), Math.min(1, b0 * k[2])]
+          const [r, gr, b] = showcaseLook ? lushAccent(placed.id, shape, base) : base
           tint[i * 3] = r
           tint[i * 3 + 1] = gr
           tint[i * 3 + 2] = b
         })
         mesh.instanceMatrix.needsUpdate = true
-        unit.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3))
+        meshGeo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3))
         group.add(mesh)
+        if (cards) {
+          // Soft contact shadow under every card tree: one transparent draw.
+          const disc = new THREE.InstancedMesh(contactShadowGeometry(), contactShadowMaterial(), g.list.length)
+          disc.name = `${mesh.name}-contact`
+          disc.renderOrder = 3
+          disc.userData.noShadow = true
+          g.list.forEach((placed, i) => {
+            const t = measure(placed)
+            pos.set(t.nx, t.ny, t.baseZ + 0.05 * mToN)
+            const rr = t.radiusM * 0.9 * mToN
+            disc.setMatrixAt(i, m.compose(pos, quat.identity(), scale.set(rr, rr, 1)))
+          })
+          disc.instanceMatrix.needsUpdate = true
+          group.add(disc)
+        }
       }
       continue
     }
@@ -3971,7 +4220,8 @@ function* treeLayerSteps(
       pos.set(t.nx, t.ny, t.baseZ + (t.trunkM - dropM) * mToN)
       scale.set(t.radiusM * mToN, t.radiusM * mToN, (canopyM + dropM) * mToN)
       canopy.setMatrixAt(i, m.compose(pos, quat, scale))
-      canopy.setColorAt(i, color.setRGB(...foliageColor(placed.id, t.shape)))
+      const fc = foliageColor(placed.id, t.shape, regionName), k = toneAt(placed.nx, placed.ny)
+      canopy.setColorAt(i, color.setRGB(fc[0] * k[0], fc[1] * k[1], fc[2] * k[2]))
 
       const trunkR = Math.max(0.12, t.radiusM * t.p.trunkRadius) * mToN
       pos.set(t.nx, t.ny, t.baseZ)
@@ -3985,9 +4235,129 @@ function* treeLayerSteps(
     group.add(trunks, canopy)
   }
 
-  return { object: group, count: trees.length }
+  // Presentation only (T-365): shrubs at the feet of the trees and grass clumps
+  // across the open ground near the model. Two more draws, bounded instances.
+  if (detailed && opts.assets && frame.hasTerrain) {
+    const under = yield* undergrowthMeshes(features, trees, opts, frame, focus, sun)
+    if (under) group.add(...under)
+  }
+
+  // Where the grown trees stand, for the provenance map and the census: they
+  // are procedural and must be counted as such (T-359, D-353).
+  const seeded = grown.map((t) => { const ll = normalizedToLatLon(t.nx, t.ny); return { id: t.id, lat: ll.lat, lon: ll.lon, shape: t.shape } })
+  return { object: group, count: trees.length, seeded }
 }
 
+
+/** Unit shrub: a squashed low-poly blob resting on z=0, one unit across. */
+function shrubGeometry(): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(0.5, 0)
+  g.translate(0, 0, 0.32)
+  return g
+}
+
+/** Unit grass clump: nine tapered blades fanning from a common foot, one unit tall. */
+function grassClumpGeometry(): THREE.BufferGeometry {
+  const pos: number[] = []
+  const nrm: number[] = []
+  const BLADES = 9
+  for (let i = 0; i < BLADES; i++) {
+    const a = (i / BLADES) * Math.PI * 2 + (i % 2) * 0.35
+    const c = Math.cos(a), sn = Math.sin(a)
+    // Feet spread over the clump, tips leaning out: a tussock, not a star.
+    const fx = c * 0.12, fy = sn * 0.12
+    const w = 0.13
+    const lean = 0.22 + (i % 3) * 0.09
+    const h = 1 - (i % 3) * 0.2
+    pos.push(fx - sn * w, fy + c * w, 0, fx + sn * w, fy - c * w, 0, c * lean, sn * lean, h)
+    // Up-facing normals: grass lit like the ground it grows from, no dark backs.
+    for (let k = 0; k < 3; k++) nrm.push(c * 0.3, sn * 0.3, 0.95)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3))
+  return g
+}
+
+function* undergrowthMeshes(
+  features: ReadonlyArray<OsmFeature>,
+  trees: ReadonlyArray<PlacedTree>,
+  opts: LayerMeshOptions,
+  frame: ReturnType<typeof groundFrameFor>,
+  focus: { nx: number; ny: number },
+  sun: NonNullable<LayerMeshOptions['sun']>,
+): Steps<THREE.InstancedMesh[] | null> {
+  const mToN = frame.mToN
+  const toMetres = (pt: LatLonPoint) => {
+    const { nx, ny } = latLonToNormalized(pt.lat, pt.lon)
+    return { x: (nx - focus.nx) / mToN, y: (ny - focus.ny) / mToN }
+  }
+  const clearance = yield* plantingClearanceSteps(features, toMetres)
+  const blocked = (x: number, y: number) =>
+    clearance(x, y) || !!opts.excludeAt?.(focus.nx + x * mToN, focus.ny + y * mToN)
+  // Grass is a lawn, not a tree: it grows right up to the house (T-367).
+  const grassBlocked = (x: number, y: number) =>
+    clearance(x, y) || !!(opts.footprintAt ?? opts.excludeAt)?.(focus.nx + x * mToN, focus.ny + y * mToN)
+  const greens = features
+    .filter((f) => f.kind === 'green' && f.ring && f.ring.length >= 3 && f.style.cover && f.style.cover !== 'bare')
+    .map((f) => f.ring!.map(toMetres))
+  yield
+  const { shrubs, grass } = seedUndergrowth({
+    trees: trees.map((t) => ({ id: t.id, x: (t.nx - focus.nx) / mToN, y: (t.ny - focus.ny) / mToN, radiusM: t.radiusM })),
+    greens,
+    openGround: isMontane(opts.anchorLat, opts.anchorElevationM),
+    blocked,
+    grassBlocked,
+  })
+  if (shrubs.length + grass.length === 0) return null
+  const m = new THREE.Matrix4()
+  const pos = new THREE.Vector3()
+  const scale = new THREE.Vector3()
+  const quat = new THREE.Quaternion()
+  const zAxis = new THREE.Vector3(0, 0, 1)
+  const color = new THREE.Color()
+  const out: THREE.InstancedMesh[] = []
+  const build = (
+    list: UndergrowthPlant[], geometry: THREE.BufferGeometry, name: string,
+    tone: (id: string) => [number, number, number],
+  ) => {
+    if (list.length === 0) return
+    const material = createFoliageMaterial({ sun, clump: name === 'osm-shrubs' ? 1 : 0.6 })
+    if (name !== 'osm-shrubs') material.side = THREE.DoubleSide
+    const mesh = new THREE.InstancedMesh(geometry, material, list.length)
+    mesh.name = name
+    list.forEach((p, i) => {
+      const nx = focus.nx + p.x * mToN, ny = focus.ny + p.y * mToN
+      quat.setFromAxisAngle(zAxis, variate(p.id, 57) * Math.PI * 2)
+      // Sunk a little, so no clump floats over a downhill side.
+      pos.set(nx, ny, frame.groundZ(nx, ny) - 0.08 * mToN)
+      scale.set(p.radiusM * 2 * mToN, p.radiusM * 2 * mToN * (0.8 + variate(p.id, 58) * 0.4), p.heightM * mToN)
+      mesh.setMatrixAt(i, m.compose(pos, quat, scale))
+      mesh.setColorAt(i, color.setRGB(...tone(p.id)))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    out.push(mesh)
+  }
+  // Painted palette: deep bush greens with the odd olive and autumn-warm one;
+  // grass a sunlit yellow-green so the clumps catch the golden light.
+  build(shrubs, shrubGeometry(), 'osm-shrubs', (id) => {
+    const v = variate(id, 59)
+    // Flowering scrub (T-367): broom yellow, heather pink, white rose among
+    // the greens, so the margins of the wood read as alive, not as filler.
+    return v < 0.07 ? [0.85, 0.70, 0.12] : v < 0.13 ? [0.72, 0.36, 0.56] : v < 0.17 ? [0.85, 0.85, 0.78]
+      : v < 0.3 ? [0.30, 0.44, 0.12] : [0.14 + v * 0.06, 0.34 + v * 0.1, 0.10]
+  })
+  build(grass, grassClumpGeometry(), 'osm-grass-clumps', (id) => {
+    const v = variate(id, 66)
+    // Ground-matched greens with the odd dry stem: the sward should read as
+    // the meadow standing up, not as yellow confetti on it.
+    // Wildflower tufts among the grass: buttercup, daisy, poppy, cornflower.
+    return v < 0.05 ? [0.95, 0.78, 0.10] : v < 0.08 ? [0.95, 0.95, 0.88] : v < 0.1 ? [0.85, 0.20, 0.12]
+      : v < 0.12 ? [0.35, 0.45, 0.90] : v < 0.17 ? [0.52, 0.50, 0.24] : [0.24 + v * 0.1, 0.44 + v * 0.1, 0.12]
+  })
+  return out
+}
 
 /** Dispose a layer's GPU resources, whatever shape it took. */
 export function disposeLayer(object: THREE.Object3D): void {

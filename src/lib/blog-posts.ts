@@ -1,4 +1,5 @@
 import { SHANGHAI_POSTS_ES } from './blog-shanghai-es.ts'
+import { resolvePriceTokensDeep } from './pricing/plans.ts'
 import { SHANGHAI_POSTS_EN } from './blog-shanghai-en.ts'
 import { TWIN_POSTS_EN } from './blog-twins-en.ts'
 import { TWIN_CLUSTER_POSTS_EN } from './blog-twin-cluster-en.ts'
@@ -12,6 +13,19 @@ import { SKETCH_POSTS_EN } from './blog-sketch-en.ts'
 import { DRAWINGS_POSTS_EN } from './blog-drawings-en.ts'
 import { MCP_POSTS_EN } from './blog-mcp-en.ts'
 import { COMPARISON_POSTS_EN } from './blog-comparisons-en.ts'
+import { PREVIEW_FEATURE_POSTS_EN } from './blog-preview-features-en.ts'
+import { PREVIEW_FEATURE_POSTS2_EN } from './blog-preview-features2-en.ts'
+import { PREVIEW_FEATURE_POSTS3_EN } from './blog-preview-features3-en.ts'
+import { PREVIEW_FEATURE_POSTS4_EN } from './blog-preview-features4-en.ts'
+import { SKI_TWIN_POSTS_EN } from './blog-ski-twin-en.ts'
+import { ASBUILT_POSTS_EN } from './blog-asbuilt-en.ts'
+import { WORDPRESS_POSTS_EN } from './blog-wordpress-en.ts'
+import { INTEGRATION_POSTS_EN } from './blog-integrations-en.ts'
+import { LEAD_POSTS_EN } from './blog-leads-en.ts'
+import { MCP_TOOLS_POSTS_EN } from './blog-mcp-tools-en.ts'
+import { FALSE_POSITIVES_POSTS_EN } from './blog-validation-false-positives-en.ts'
+import { DELIVERY_CONTROL_POSTS_EN } from './blog-delivery-control-en.ts'
+import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
 // Content data — no JSX, no static imports (the translated packs at the
@@ -230,13 +244,20 @@ export type ContentBlock =
     }
   | {
       type: 'video'
+      /** Empty while the video is still being recorded: the poster is shown alone. */
       src: string
+      /** Id of the shot in a video manifest (blog-ski-video-shots.ts), for media still to record. */
+      shotId?: string
       poster: string
       title: string
       description: string
       caption?: string
       width?: number
       height?: number
+      /** Languages with their own cut under media/launch/<lang>/ (the src names the English one). */
+      localized?: readonly string[]
+      /** 'none' for clips below the fold: nothing is fetched until the reader presses play. */
+      preload?: 'none' | 'metadata'
     }
   | {
       type: 'ifc-demo'
@@ -263,6 +284,24 @@ export type ContentBlock =
       defaultFileName?: string
       defaultHeight?: number
     }
+  /**
+   * The guided paid-workspace demo inside a preview post (FeatureDemo.tsx),
+   * opened at `step`, with the free → demo → waitlist/talk ladder. Its labels
+   * live in blog-feature-demo-copy.ts (×10), so the block has no text.
+   */
+  | {
+      type: 'feature-demo'
+      step: 'drop' | 'naming' | 'rules' | 'clashes' | 'issues' | 'resolve' | 'mail' | 'value'
+      free: 'validator' | 'viewer'
+      role: 'solo' | 'team' | 'receive' | 'build'
+      talk: 'contractors' | 'engineering'
+    }
+  /**
+   * Isometric explainer drawing (scripts/iso): the figure, its title and notes
+   * come pre-rendered per language from public/images/explainers/fig/, so the
+   * translation packs only repeat the scene id.
+   */
+  | { type: 'explainer'; scene: string }
   | { type: 'stat-row'; stats: Array<{ value: number; suffix?: string; prefix?: string; label: string }> }
   | { type: 'feature-grid'; items: Array<{ icon: string; title: string; body: string }> }
   | { type: 'comparison'; left: { label: string; color: string; items: string[] }; right: { label: string; color: string; items: string[] } }
@@ -314,6 +353,12 @@ export interface BlogPost {
   categorySlug: string
   author: string
   featured?: boolean
+  /**
+   * Published at its URL but kept out of every list: noindex, not in the blog
+   * index, topic hubs, recommendations, the sitemap or llms.txt. For posts
+   * waiting on media (the ski-twin posts wait for their videos).
+   */
+  unlisted?: boolean
   heroImage?: string
   heroAlt?: string
   /** Attribution used for the primary article image in structured data. */
@@ -374,6 +419,19 @@ export interface BlogPost {
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
 const EN_POSTS_SOURCE: BlogPost[] = [
+  ...SKI_TWIN_POSTS_EN,
+  ...DELIVERY_CONTROL_POSTS_EN,
+  ...WORKSPACE_POSTS_EN,
+  ...FALSE_POSITIVES_POSTS_EN,
+  ...MCP_TOOLS_POSTS_EN,
+  ...LEAD_POSTS_EN,
+  ...INTEGRATION_POSTS_EN,
+  ...WORDPRESS_POSTS_EN,
+  ...ASBUILT_POSTS_EN,
+  ...PREVIEW_FEATURE_POSTS4_EN,
+  ...PREVIEW_FEATURE_POSTS_EN,
+  ...PREVIEW_FEATURE_POSTS3_EN,
+  ...PREVIEW_FEATURE_POSTS2_EN,
   ...COMPARISON_POSTS_EN,
   ...MCP_POSTS_EN,
   ...TWIN_CLUSTER2_POSTS_EN,
@@ -392,7 +450,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     title: 'ISO 19650 File Naming Convention Explained (With Examples)',
     excerpt: "Seven fields and six hyphens decide whether a model can be found, sorted, checked and federated without anybody opening it. What each field means, the role codes, where status and revision belong instead — and the naming mistakes that quietly break a CDE.",
     seoTitle: 'ISO 19650 File Naming Convention Explained',
-    seoDescription: 'The ISO 19650 file naming convention field by field: project, originator, volume, level, type, role and number, with role codes, examples and common mistakes.',
+    seoDescription: 'The ISO 19650 file naming convention field by field: project, originator, volume, level, type, role and number, role codes, examples and mistakes.',
     date: '2026-10-03',
     readTimeMin: 9,
     category: 'Delivery & ISO 19650',
@@ -407,6 +465,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Every project has a folder of files called things like \"Model_final_v3_JB_NEW.ifc\". And every project eventually discovers why that is expensive: nobody can tell which discipline it belongs to, which zone or level it covers, whether it is the current version, or whether the file someone emailed yesterday is the same one in the CDE." },
       { type: 'p', text: "ISO 19650 answers this with a naming convention that turns the file name into data. Once you can read one, you can read all of them — and so can every tool on the project." },
+      { type: "p", text: ["To check names without reading them by eye, drop the model into the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, ": it tests the file name against the ISO 19650 pattern, with the project and author information, in the browser."] },
       {
         type: 'image',
         src: 'blog/images/iso-19650-file-name-anatomy.png',
@@ -657,7 +716,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     title: 'IFC 4.3 Explained: Bridges, Roads, Railways and Alignments',
     excerpt: "IFC 4.3 is the release that took IFC out of buildings. Bridges, roads, railways and ports are now first-class facilities, positioned along alignments instead of on storeys. What changed, what it means for the models you receive, and what to check when the first IFC4X3 file lands on your desk.",
     seoTitle: 'IFC 4.3 Explained: Bridges, Roads, Railways, Alignments',
-    seoDescription: 'What IFC 4.3 (ISO 16739-1:2024) adds: bridges, roads, railways and ports as facilities, alignments and linear placement, renamed entities, and what to check.',
+    seoDescription: 'What IFC 4.3 (ISO 16739-1:2024) adds: bridges, roads, railways and ports as facilities, alignments, linear placement, renamed entities and what to check.',
     date: '2026-10-03',
     readTimeMin: 9,
     category: 'Tools & comparisons',
@@ -672,6 +731,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "For most of its life, IFC was a building format. Roads, bridges and railways were modelled in other tools, exchanged in other formats, or forced into IFC as buildings with very long storeys. IFC 4.3 — published as ISO 16739-1:2024 — ends that." },
       { type: 'p', text: "If you work on infrastructure, it is the version that finally describes your projects. If you work on buildings, it still matters: it is the current version, and some names you rely on changed." },
+      { type: "p", text: ["When an IFC4X3 file lands on your desk, open it in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/" }, ": it reads IFC 4.3 in the browser, shows the facility tree and checks the model, without uploading it."] },
       {
         type: 'image',
         src: 'blog/images/ifc-4-3-facility-hierarchy.png',
@@ -838,6 +898,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Open any IFC model in any viewer and the first thing you see, before a single wall, is a tree: the project at the top, a site, a building, a list of storeys. It looks like a navigation aid. It is actually the backbone of the file, and a surprising number of problems that get blamed on viewers, exports or checkers are problems in that tree." },
       { type: 'p', text: "This guide draws the tree out, explains the two different relationships that build it, and lists the mistakes that break it — with what each one does downstream." },
+      { type: "p", text: ["To see whether the tree in your own model holds, open it in the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, ": it flags elements in no storey, missing buildings or storeys and storeys out of order, and shows each one in 3D."] },
       {
         type: 'image',
         src: 'blog/images/ifc-spatial-structure-hierarchy.png',
@@ -959,6 +1020,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Most people only ever see an IFC file through a viewer. That is a shame, because an .ifc file is plain text, and ten minutes spent reading one explains things that otherwise stay mysterious: why GUIDs matter, why a property can be \"missing\" when you can see it, why files get so large, why one wrong setting in an export breaks everything downstream." },
       { type: 'p', text: "This guide opens the file and draws what is inside." },
+      { type: "p", text: ["To read the same things without a text editor, open the file in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/" }, ": click any element to see its class, GlobalId and property sets."] },
       {
         type: 'image',
         src: 'blog/images/ifc-step-file-anatomy.png',
@@ -1576,6 +1638,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'code', lang: 'xml', text: "<specification name=\"Doors carry a fire rating\" ifcVersion=\"IFC4\">\n  <applicability minOccurs=\"1\">\n    <entity><name><simpleValue>IFCDOOR</simpleValue></name></entity>\n  </applicability>\n  <requirements>\n    <property dataType=\"IFCLABEL\">\n      <propertySet><simpleValue>Pset_DoorCommon</simpleValue></propertySet>\n      <baseName><simpleValue>FireRating</simpleValue></baseName>\n    </property>\n  </requirements>\n</specification>" },
       { type: 'p', text: "Read it aloud and it is exactly the EIR sentence: every IfcDoor must have a FireRating in Pset_DoorCommon, stored as a label. The minOccurs=\"1\" on the applicability adds a second, easily-missed claim — the model must contain at least one door. Without it, a model with no doors at all passes, which is rarely what anybody meant." },
 
+      { type: 'explainer', scene: 'ids-sieve' },
       { type: 'h2', text: 'The six facets, and what each one really tests' },
       {
         type: 'table',
@@ -1646,6 +1709,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         type: 'p',
         text: ['That is not a weakness; it is scope. Use IDS for information requirements, a model checker for structure and geometry, and keep the two reports side by side in the delivery. The broader workflow is in ', { text: 'how to validate an IFC file', to: 'how-to-validate-ifc-file' }, '.'],
       },
+      { type: 'related', to: 'write-test-custom-bim-rules' },
     ],
   },
 
@@ -1777,6 +1841,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "A BCF file is a zip. Inside it, one folder per topic, each holding a markup.bcf (the topic, its comments and its viewpoint list), one or more .bcfv viewpoint files (camera, selection, visibility, clipping planes) and optional PNG snapshots. Everything is plain XML. You can unzip one and read it, and when a tool misbehaves, you should." },
       { type: 'code', lang: 'text', text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …" },
 
+      { type: 'explainer', scene: 'bcf-viewpoints' },
       { type: 'h2', text: '2.1 versus 3.0: the differences that break imports' },
       {
         type: "image",
@@ -1854,6 +1919,8 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         type: 'p',
         text: ['Where BCF fits in the full delivery package — next to the validation report and the transmittal — is covered in ', { text: 'what to hand over with an IFC model', to: 'ifc-model-handover-documentation' }, '. Raising topics automatically from a revision comparison is in ', { text: 'how to compare two IFC versions', to: 'compare-ifc-versions-what-changed' }, '.'],
       },
+      { type: 'related', to: 'ifc-clash-detection-browser' },
+      { type: 'related', to: 'shared-bcf-issues-small-teams' },
     ],
   },
 
@@ -1963,6 +2030,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     content: [
       { type: 'p', text: "Screenshots of a BIM model are a strange thing to put in a proposal. The whole point of the model is that it is three-dimensional and full of data, and the screenshot throws away both. An embedded viewer keeps them: the reader can orbit, section, click an element and read its properties, on any device, without installing anything." },
       { type: 'p', text: "Doing it takes one iframe. Doing it well takes knowing about four parameters and one browser security rule." },
+      { type: "p", text: ["To get the iframe without writing it by hand, the ", { text: "embed builder", href: "https://www.ifcvieweronline.eu/embed/" }, " makes the code for your model and settings."] },
 
       { type: 'h2', text: 'The minimum embed' },
       { type: 'code', lang: 'html', text: "<iframe\n  src=\"https://www.ifcvieweronline.eu/?model=https://your-host.com/model.ifc&embed=1\"\n  width=\"100%\" height=\"600\"\n  style=\"border:0;border-radius:12px;max-width:100%\"\n  loading=\"lazy\" allow=\"fullscreen\"\n  title=\"3D IFC model\">\n</iframe>" },
@@ -2358,6 +2426,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "A GlobalId is the permanent identity of an IFC element — it survives model merges, version updates, and software migrations. When two elements share the same GUID, every tool that relies on stable references (BCF workflows, Revit link tracking, CDE versioning) breaks silently." },
       { type: 'callout', variant: 'tip', text: "In Revit: File → Export → IFC → Modify Setup → Advanced → set \"Export IFC GUIDs\" to \"Keep Existing\". This preserves stable GlobalIds rather than regenerating them on every export." },
       { type: 'related', to: 'duplicate-guids-ifc', section: 'How to Fix Duplicate GUIDs', why: 'The full fix for the most common error, per authoring tool.' },
+      { type: 'explainer', scene: 'ids-heatmap' },
       { type: 'h2', text: '2. Orphan Elements' },
       { type: 'p', text: "An orphan is a physical element with no spatial container in the IFC hierarchy — it exists in the file but doesn't appear in Project → Site → Building → Storey. Most viewers skip orphans entirely. The cause is usually elements placed on a level without being associated with a floor plan, or linked-file elements that lost their host storey on export." },
       { type: 'h2', text: '3. Wrong Container' },
@@ -2551,6 +2620,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         body: 'The BIM Information Handbook covers what this checklist sits inside: how a common data environment actually works, the OIR → AIR → EIR → BEP requirement chain, level of information need instead of LOD numbers, delivery planning and handover. 48 pages, free.',
       },
       { type: 'tool', id: 'handbook' },
+      { type: 'related', to: 'review-subcontractor-ifc-models' },
     ],
   },
 
@@ -2963,6 +3033,7 @@ python validate_and_score.py model.ifc`,
       { type: 'callout', variant: 'tip', text: "If a model still struggles, trim it before loading: export per discipline rather than one monolithic file, drop detail you don't need for the task at hand, and prefer IFC4 — its tessellated geometry is typically far smaller than the equivalent IFC2x3 B-rep notation. See 'IFC2x3 vs IFC4' in this blog." },
       { type: 'p', text: "The takeaway: you don't need a 64 GB workstation or a paid platform to inspect a 1 GB model. You need a pipeline that parses once, caches the result, and only draws what you're looking at — and you can get that in a browser tab." },
       { type: 'tool', id: 'viewer' },
+      { type: 'related', to: 'ifc-clash-detection-browser' },
     ],
   },
 
@@ -3305,6 +3376,7 @@ python validate_and_score.py model.ifc`,
     author: 'IFC Viewer Team',
     content: [
       { type: 'p', text: "Oversized IFC files are a daily friction: too big to email, slow to open, and prone to crashing browser viewers. The good news is that IFC files are full of redundancy, so large reductions are achievable. The catch is that some methods are lossless and safe while others throw away data the receiver needs — so the order you try them in matters." },
+      { type: "p", text: ["Before you cut anything, run the file through the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, ": it flags a file that is unusually heavy for its number of elements, and the file never leaves your computer."] },
       {
         type: 'stat-row',
         stats: [
@@ -3456,6 +3528,7 @@ with open("elements.csv", "w", newline="") as f:
     author: 'IFC Viewer Team',
     content: [
       { type: 'p', text: "Rendering IFC on the web is a solved problem — but only if you follow the pattern the libraries are built around. Developers who try the naive approach (load the .ifc, parse it, build meshes, every time) hit a wall on the first real model: the tab freezes for a minute or more while WebAssembly chews through the file. The fix isn't a faster parser; it's parsing once and never again." },
+      { type: "p", text: [{ text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/" }, " is built on web-ifc, Fragments and three.js: open a model there to see what this stack does with a real file before you write your own."] },
       { type: 'h2', text: 'The Stack' },
       {
         type: 'feature-grid',
@@ -3913,6 +3986,8 @@ fragments.load(cached);            // fast`,
         text: ['To see what those requirements look like in practice before you commit to them, run the checks on a model you have already delivered — the ', { text: 'pre-delivery model check workflow', to: 'how-to-check-ifc-model-before-delivery' }, ' takes about a minute per file, and the result will tell you whether 80 is a generous threshold on your project or an ambitious one.'],
       },
       { type: 'callout', variant: 'tip', text: "Run your last three delivered models through the checks before you set the number. A threshold that your own team cannot currently meet is a clause that will be waived on the first delivery, and a clause waived once is a clause gone." },
+      { type: 'related', to: 'review-subcontractor-ifc-models' },
+      { type: 'related', to: 'bim-rule-library-versions-approval' },
     ],
   },
 
@@ -4021,6 +4096,7 @@ fragments.load(cached);            // fast`,
         type: 'p',
         text: ['Those waivers belong in the transmittal, alongside the report and everything else that travels with the container — see ', { text: 'what to hand over with an IFC model', to: 'ifc-model-handover-documentation' }, '.'],
       },
+      { type: 'related', to: 'review-subcontractor-ifc-models' },
     ],
   },
 
@@ -4110,6 +4186,7 @@ fragments.load(cached);            // fast`,
         text: ['The criteria the receiver applies to all of this are covered in ', { text: 'IFC acceptance criteria', to: 'ifc-acceptance-criteria' }, ', and the clauses that make them binding in ', { text: 'BEP clauses that actually prevent bad IFC deliveries', to: 'bim-execution-plan-ifc-quality-clauses' }, '. For the ISO 19650 framing around all three, see the ', { text: 'ISO 19650 IFC delivery checklist', to: 'iso19650-ifc-checklist' }, '.'],
       },
       { type: 'tool', id: 'handbook' },
+      { type: 'related', to: 'weekly-bim-client-update' },
     ],
   },
 
@@ -5758,6 +5835,7 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
           ".",
         ],
       },
+      { type: 'related', to: 'batch-validate-ifc-files' },
     ],
   },
 
@@ -6033,7 +6111,7 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
       {
         type: 'callout',
         variant: 'info',
-        text: "Browser local processing (WebAssembly, modern workstation, first parse): 50 MB ~5–10 s · 250 MB ~20–40 s · 1 GB ~90–180 s · 2 GB ~3–6 min. OPFS repeat load (no re-parsing): ~2–5 seconds at any file size.",
+        text: "Browser local processing (WebAssembly, modern workstation, first parse): 50 MB ~5–10 s · 250 MB ~20–40 s · 1 GB ~90–180 s. OPFS repeat load (no re-parsing): ~2–5 seconds at any file size.",
       },
       {
         type: 'p',
@@ -6070,7 +6148,7 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
           ['Org-wide reporting',    '⚠️ Not aggregated',               '✅ Dashboard across projects'],
           ['Security (data)',       '✅ No transit / server risk',      '⚠️ Transit + server exposure'],
           ['Security (breach)',     '✅ No server to compromise',       '⚠️ Depends on cloud provider'],
-          ['Very large files >2 GB','⚠️ Limited by device RAM',        '✅ Server has more RAM'],
+          ['Very large files >1.5 GB','⚠️ Limited by device RAM',        '✅ Server has more RAM'],
           ['Cost',                  '✅ Free to low-cost',              '⚠️ Per-use or subscription'],
           ['Infrastructure burden', '✅ Zero — runs in browser',        '✅ Managed by provider'],
           ['Setup complexity',      '✅ Open URL, drag file',           '⚠️ Account / API key required'],
@@ -6300,6 +6378,8 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
         type: 'p',
         text: ["To understand what the 44 quality rules actually check — and how they relate to schema validation and IDS — see ", { text: 'the complete IFC model checker guide', to: 'ifc-model-checker-guide' }, ". For the Health Score that summarises quality as a single number, see ", { text: 'the IFC Health Score guide', to: 'ifc-health-score-guide' }, ". If you need to fix property values or GUIDs on a received IFC file without uploading it anywhere, the ", { text: 'free online IFC editor', to: 'ifc-editor-online' }, " applies the same browser-first architecture to non-destructive property editing."],
       },
+      { type: 'related', to: 'batch-validate-ifc-files' },
+      { type: 'related', to: 'automatic-ifc-validation-ci-webhooks' },
     ],
   },
 
@@ -6395,7 +6475,7 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
           ['Property editing', "Not stated on solibri.com", '✅ Non-destructive: Psets, GUIDs, names, full undo'],
           ['BCF support', "✅ BCF issue management and CDE integrations, from Essential", "✅ Reads and writes BCF 2.1 and 3.0 files — no BCF server, no issue inbox"],
           ['Health Score', "Not stated on solibri.com", '✅ 0–100 severity-weighted logarithmic score'],
-          ['Large models', "Not stated for the desktop plans; WebChecker accepts up to 5 GB per IFC file", "⚠️ 2 GB limit per file; in practice, the memory of the device"],
+          ['Large models', "Not stated for the desktop plans; WebChecker accepts up to 5 GB per IFC file", "⚠️ 1.5 GB limit per file; in practice, the memory of the device"],
           ['Multi-model', "✅ IFC and native Revit federation, with clash detection, from Essential", '✅ Federation and side-by-side comparison'],
           ['IFC export', "Not stated on solibri.com", '✅ Export corrected IFC with all applied edits'],
           ['GLB export', "Not stated on solibri.com", '✅ Export to GLB for web and visualisation workflows'],
@@ -6668,7 +6748,7 @@ Project acceptance or rejection`,
             'No BCF inbox — exports BCF but does not manage an incoming issue lifecycle',
             'No COBie checking or FM property completeness validation',
             'No geometric clash detection between federated model disciplines',
-            "2 GB limit per file, and in practice the memory of the device",
+            "1.5 GB limit per file, and in practice the memory of the device",
             'No enterprise governance layer — no centralised rule deployment across an organisation',
             "No offline mode: the page has to load from the internet each time",
           ],
@@ -7119,6 +7199,7 @@ Project acceptance or rejection`,
         type: 'p',
         text: 'The workflow described here takes less than five minutes for a typical model and produces a checking report that serves as a conformance record. It can be run by individual BIM authors before every CDE upload, and by BIM coordinators as a gate check on incoming models.',
       },
+      { type: 'explainer', scene: 'flow-versions' },
       { type: 'h2', text: 'The Four-Step Checking Workflow' },
       {
         type: 'code',
@@ -7318,6 +7399,7 @@ Archive report → Upload to CDE`,
         headline: 'The full pre-delivery routine, in one PDF',
         body: 'Every check with the fix in Revit, ArchiCAD, Tekla and Allplan, the Health Score formula in full, the seven-step delivery workflow and a pre-delivery checklist you can print. 64 pages, free.',
       },
+      { type: 'related', to: 'batch-validate-ifc-files' },
     ],
   },
 
@@ -9419,7 +9501,7 @@ function relinkRetired(value: unknown): unknown {
 export function withoutRetired(posts: BlogPost[]): BlogPost[] {
   return posts
     .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS))
-    .map((p) => relinkRetired(p) as BlogPost)
+    .map((p) => resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en'))
 }
 
 /** English library as published (retired posts removed). */
@@ -9489,11 +9571,16 @@ export function getBlogPostsByLang(lang: string): BlogPost[] {
   return pack ? [...written, ...pack] : written
 }
 
+/** The posts that appear in lists (blog index, hubs, recommendations, sitemap). */
+export function listedPosts(posts: BlogPost[]): BlogPost[] {
+  return posts.filter((p) => !p.unlisted)
+}
+
 export function getBlogPost(slug: string, lang = 'en'): BlogPost | undefined {
   return getBlogPostsByLang(lang).find(p => p.slug === slug)
 }
 
 export function getFeaturedPost(lang = 'en'): BlogPost {
-  const posts = getBlogPostsByLang(lang)
+  const posts = listedPosts(getBlogPostsByLang(lang))
   return posts.find(p => p.featured) ?? posts[0] ?? BLOG_POSTS[0]
 }

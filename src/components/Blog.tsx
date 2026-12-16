@@ -1,6 +1,7 @@
+import { scrollPageTop } from '../lib/nav/scrollOnNavigate'
 import React from 'react'
 import { motion } from 'framer-motion'
-import { getBlogPost, getBlogPostsByLang, getFeaturedPost, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
+import { getBlogPost, getBlogPostsByLang, getFeaturedPost, listedPosts, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
 import * as Icons from './Icons'
 import { EBOOKS, PRIMARY_EBOOK, ebookById } from '../lib/ebook'
 import SpotlightCard  from './reactbits/SpotlightCard'
@@ -18,13 +19,16 @@ import EmbedViewer from './blog/EmbedViewer'
 import EmbedConfigurator from './blog/EmbedConfigurator'
 import SpatialMediaDemo from './blog/SpatialMediaDemo'
 import ToolDemo from './blog/ToolDemo'
+import FeatureDemo from './blog/FeatureDemo'
 import FloodHazard from './blog/FloodHazard'
 import FoldableCheck from './blog/FoldableCheck'
 import SketchDemoBlock from './blog/SketchDemoBlock'
 import SmartTable from './blog/SmartTable'
+import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
 import { HERO_SIZES, heroSources } from '../lib/blog-hero'
-import { localizedSrc } from '../lib/blog-image-lang'
+import { localizedMediaSrc, localizedSrc } from '../lib/blog-image-lang'
+import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
 import { QuoteShare, SectionLink, SelectionShare } from './blog/ShareKit'
 import { StatRow } from './blog/EditorialBlocks'
@@ -36,6 +40,7 @@ import { foundationalPosts, freshness, inboundLinks, lastTouched, topicsFor, wha
 import { BLOG_TOOLS, toolCopy, toolHref, type BlogTool } from '../lib/blog-tools'
 import { trackBlogFeedback, trackBlogPostOpened, trackBlogSearch, trackBlogToolClicked, trackBlogTopicOpened, type BlogSurface } from '../lib/analytics'
 import './blog/editorial.css'
+import { Explainer } from './blog/Explainer'
 import { Bars, Callout, Decision, Steps, Takeaways, Term } from './blog/EditorialBlocks'
 import { BimoChecklist, BimoFeedback, BimoQuiz, BimoTip } from './mascot/BimoBlocks'
 import Bimo from './mascot/Bimo'
@@ -359,6 +364,12 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
     case 'bars':
       return <Bars title={block.title} unit={block.unit} max={block.max} caption={block.caption} items={block.items} lang={lang} />
 
+    case 'explainer':
+      return <Explainer scene={block.scene} lang={lang} />
+
+    case 'feature-demo':
+      return <FeatureDemo step={block.step} free={block.free} role={block.role} talk={block.talk} lang={lang} />
+
     case 'sketch-demo':
       return <SketchDemoBlock {...block} lang={lang} />
 
@@ -414,21 +425,34 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       return (
         <figure className="my-9">
           <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-black">
+            {!block.src ? (
+              // Still being recorded: the poster alone, never an empty player.
+              <img
+                src={asset(block.poster)}
+                alt={`${block.title}. ${block.description}`}
+                width={block.width ?? 960}
+                height={block.height ?? 540}
+                loading="lazy"
+                decoding="async"
+                className="block aspect-video w-full bg-black object-cover"
+              />
+            ) : (
             <video
-              src={asset(block.src)}
-              poster={asset(block.poster)}
+              src={asset(localizedMediaSrc(block.src, block.localized, lang))}
+              poster={asset(localizedMediaSrc(block.poster, block.localized, lang))}
               width={block.width ?? 960}
               height={block.height ?? 540}
               controls
               muted
               loop
               playsInline
-              preload="metadata"
+              preload={block.preload ?? 'metadata'}
               aria-label={`${block.title}. ${block.description}`}
               className="block aspect-video w-full bg-black"
             >
               <a href={asset(block.src)}>Download {block.title}</a>
             </video>
+            )}
           </div>
           <figcaption className="mt-2.5 text-center text-[12px] text-[var(--text-faint)]">
             {block.caption ?? block.description}
@@ -839,7 +863,7 @@ function FeaturedCard({ post, onClick, theme = 'dark', featuredLabel = 'FEATURED
 function EbookBanner() {
   return (
     <div className="mt-4 sm:mt-5 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-1">
-      {EBOOKS.map((book) => (
+      {EBOOKS.filter((book) => !book.paid).map((book) => (
         <a
           key={book.id}
           href={`/ebook/${book.route ? `${book.route}/` : ''}`}
@@ -1208,7 +1232,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   landingTheme: 'dark' | 'light'
   onToggleLandingTheme: () => void
 }) {
-  const posts    = React.useMemo(() => getBlogPostsByLang(lang), [lang])
+  const posts    = React.useMemo(() => listedPosts(getBlogPostsByLang(lang)), [lang])
   const featured = React.useMemo(() => getFeaturedPost(lang), [lang])
   const copy     = React.useMemo(() => getBlogHubCopy(lang), [lang])
   const chrome   = editorialCopy(lang).post
@@ -1240,7 +1264,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     setQuery('')
     setCategory('all')
     if (slug) trackBlogTopicOpened({ topic: slug, from, lang })
-    window.scrollTo(0, 0)
+    scrollPageTop()
   }, [lang])
 
   const categories = React.useMemo(() => {
@@ -1930,7 +1954,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
 }) {
   const bodyRef = React.useRef<HTMLDivElement>(null)
   const postTopic = React.useMemo(
-    () => topicsFor(getBlogPostsByLang(post.lang ?? 'en'), post.lang ?? 'en').find((t) => t.slug === post.categorySlug),
+    () => topicsFor(listedPosts(getBlogPostsByLang(post.lang ?? 'en')), post.lang ?? 'en').find((t) => t.slug === post.categorySlug),
     [post.lang, post.categorySlug],
   )
   const recsNav = React.useMemo<RecsNav>(() => ({
@@ -1962,7 +1986,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
   React.useLayoutEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1))
     if (id.startsWith(':~:')) return // text fragment: the browser scrolls to it
-    if (!id || id.includes('=')) { window.scrollTo(0, 0); return }
+    if (!id || id.includes('=')) { scrollPageTop(); return }
     let tries = 0
     let timer = 0
     const aim = () => {
@@ -1986,6 +2010,10 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
   }, [post.slug])
   const headings = extractHeadings(post.content)
   const chrome = editorialCopy(post.lang ?? 'en').post
+  // Topic CTAs: after the first block, around the middle, and at the end.
+  const ctaInterest = useBlogInterest(post, (slug) => getBlogPost(slug, post.lang ?? 'en'))
+  const ctaProps = { interest: ctaInterest, slug: post.slug, category: post.categorySlug, lang: post.lang ?? 'en' }
+  const midCtaIndex = post.content.length >= 6 ? Math.floor(post.content.length / 2) : -1
 
   // Update document title + OG/Twitter meta while viewing a specific post.
   React.useEffect(() => {
@@ -2183,14 +2211,28 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
             <ReferencesProvider value={refsCtx}>
             <div ref={bodyRef}>
               {post.content.map((block, i) => (
-                <RenderBlock
-                  key={i}
-                  block={block}
-                  lang={post.lang ?? 'en'}
-                  onNavigateToPost={onNavigateToPost}
-                  onNavigateToLanding={onNavigateToLanding}
-                />
+                <React.Fragment key={i}>
+                  <RenderBlock
+                    block={block}
+                    lang={post.lang ?? 'en'}
+                    onNavigateToPost={onNavigateToPost}
+                    onNavigateToLanding={onNavigateToLanding}
+                  />
+                  {i === 0 && <BlogCta position="top" {...ctaProps} />}
+                  {i === midCtaIndex && <BlogCta position="mid" {...ctaProps} />}
+                </React.Fragment>
               ))}
+              <BlogCta position="end" {...ctaProps} />
+              {post.categorySlug === 'validation' && (
+                // Validation posts link the landing that owns "IFC validator",
+                // with that query as the anchor, so the posts support it
+                // instead of competing with it.
+                <p className="mt-6 text-[14px]">
+                  <a href={`/${validatorPath(post.lang ?? 'en')}`} className={INLINE_LINK_CLASS} data-cta="blog_validator_landing">
+                    {validatorLabel(post.lang ?? 'en')} →
+                  </a>
+                </p>
+              )}
             </div>
 
             <ReferenceList />

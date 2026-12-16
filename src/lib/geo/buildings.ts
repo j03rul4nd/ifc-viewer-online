@@ -64,6 +64,7 @@ export interface BuildingHeight {
 export type HeightSource =
   | 'osm'           // tagged in OpenStreetMap
   | 'overture'      // the Overture Maps footprint feed
+  | 'catastro'      // Spanish Catastro floors above ground × 3 m (attribute-derived)
   | 'openmaptiles'  // the vector-tile fallback's render height
   | 'fabric'        // a regional typology rule (Barcelona's barris)
   | 'rule'          // a placement rule (a kiosk on a square, a park pavilion)
@@ -79,7 +80,7 @@ export const DATA_SOURCE_TAG = '_src'
 /** The feed a tag set came from, `osm` unless a converter said otherwise. */
 export function dataSourceOf(t: Record<string, string>): HeightSource {
   const s = t[DATA_SOURCE_TAG]
-  return s === 'overture' || s === 'openmaptiles' ? s : 'osm'
+  return s === 'overture' || s === 'openmaptiles' || s === 'catastro' ? s : 'osm'
 }
 
 /**
@@ -125,9 +126,21 @@ export function resolveBuildingHeight(
   const minExplicit = parseLengthM(t['min_height']) ?? parseLengthM(t['building:min_height']) ?? 0
   // A height fused in from another feed says so on its own tag; see
   // overture-footprints `fuseOvertureAttributes`.
-  const source: HeightSource = t['_src:height'] === 'overture' ? 'overture' : dataSourceOf(t)
+  const fused = t['_src:height']
+  const source: HeightSource = fused === 'overture' || fused === 'catastro' ? fused : dataSourceOf(t)
 
   if (explicit !== null && explicit > 0) {
+    // A Catastro height is its floor count × 3 m (catastro-fusion.ts): a
+    // counted number, not a surveyed one, and it says so.
+    if (source === 'catastro') {
+      return {
+        heightM: Math.min(explicit, MAX_BUILDING_HEIGHT_M),
+        minHeightM: Math.max(0, Math.min(minExplicit, explicit - 0.5)),
+        estimated: true,
+        basis: 'levels',
+        source,
+      }
+    }
     return {
       heightM: Math.min(explicit, MAX_BUILDING_HEIGHT_M),
       minHeightM: Math.max(0, Math.min(minExplicit, explicit - 0.5)),

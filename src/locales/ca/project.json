@@ -1,0 +1,228 @@
+{
+  "checks": {
+    "title": "Comprovacions entre models",
+    "optional": "Comprovacions opcionals del projecte. No canvien la puntuació de salut.",
+    "severity": {
+      "E": "Error",
+      "W": "Avís",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} planta(es) difereixen del model de referència, fins a {{maxM}} m (p. ex. {{storey}}).",
+    "consistentOffset": "Totes les plantes estan a {{maxM}} m de la referència. Probablement un desfasament estructural (cara superior de forjat davant de paviment acabat)."
+  },
+  "x02": {
+    "georefMismatch": "La georeferenciació difereix del model de referència {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "L'origen de la quadrícula compartida és a {{deltaM}} m de la referència.",
+    "farApart": "Aquest model no se superposa amb la referència i és lluny. Comproveu les unitats o les coordenades compartides."
+  },
+  "x04": {
+    "duplicates": "{{count}} element(s) amb el mateix GlobalId també existeixen a {{other}}. Carregueu els dos models per llistar-los."
+  },
+  "x05": {
+    "structureInArchitecture": "Hi ha elements estructurals ({{classes}}, {{count}}) al model d'arquitectura mentre existeix un model estructural.",
+    "architectureAsStructure": "El model d'arquitectura conté elements estructurals ({{classes}}). Actua com a referència estructural.",
+    "flowInStructure": "Hi ha elements de distribució ({{classes}}, {{count}}) al model estructural."
+  },
+  "x06": {
+    "missingDiscipline": "No s'ha trobat cap model de {{discipline}}. Un projecte de tipus {{projectType}} sol tenir-ne un."
+  },
+  "x07": {
+    "notSameProject": "Aquests {{count}} models potser no pertanyen al mateix projecte. Les altres comprovacions entre models estan en pausa."
+  },
+  "ui": {
+    "title": "Projecte",
+    "noEvidence": "sense evidència",
+    "function": "Funció",
+    "mission": "Missió",
+    "why": "Per què?",
+    "evidence": "Evidència",
+    "models": "Models: {{count}}",
+    "findings": "Troballes: {{count}}",
+    "noFindings": "Cap troballa entre models.",
+    "showModel": "Mostra les incidències d'aquest model",
+    "isolate": "Aïlla en 3D",
+    "isolating": "Cercant elements…",
+    "elementsFound": "Elements: {{count}}",
+    "noElements": "No s'han trobat elements",
+    "isolateBlocked": "Model massa gran per a aquest dispositiu",
+    "isolateError": "No s'han pogut llistar els elements",
+    "loading": "Llegint la federació…",
+    "error": "No hi ha context de projecte per a aquests models.",
+    "source": "Font",
+    "projectLevel": "Nivell de projecte",
+    "reference": "Model de referència",
+    "confidenceLabel": "Confiança",
+    "roleLabel": "Rol",
+    "relationsTitle": "Relacions",
+    "expand": "Desplega",
+    "collapse": "Plega",
+    "confidence": {
+      "low": "baixa",
+      "medium": "mitjana",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autor",
+      "reference": "referència",
+      "coordination": "coordinació",
+      "survey": "aixecament",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Arquitectura",
+      "structure": "Estructura",
+      "mep-hvac": "Climatització",
+      "mep-plumbing": "Fontaneria",
+      "mep-electrical": "Electricitat",
+      "mep": "Instal·lacions",
+      "fire": "Protecció contra incendis",
+      "site-landscape": "Urbanització i paisatge",
+      "civil-infra": "Obra civil / infraestructura",
+      "interior": "Interiorisme",
+      "coordination": "Coordinació",
+      "mixed": "Mixt"
+    },
+    "missionId": {
+      "new-build": "Obra nova",
+      "renovation": "Rehabilitació",
+      "extension": "Ampliació",
+      "infrastructure-upgrade": "Millora d'infraestructura",
+      "as-built-handover": "Lliurament as-built",
+      "fit-out": "Adequació interior"
+    },
+    "relations": {
+      "sameProject": "Mateix projecte",
+      "storeys": "Plantes",
+      "georef": "Georeferenciació",
+      "origin": "Origen",
+      "ok": "alineat",
+      "warn": "revisar",
+      "error": "no coincideix"
+    }
+  },
+  "fix": {
+    "open": "Revisar i corregir",
+    "hint": "Alinear aquest model amb la referència {{reference}}",
+    "title": {
+      "X-01": "Corregir els valors Elevation de les plantes",
+      "X-02": "Copiar la georeferència de referència"
+    },
+    "description": "Només canvia {{model}}. Referència: {{reference}}.",
+    "loading": "Llegint els dos models…",
+    "noModel": "El model o el model de referència ja no està carregat.",
+    "error": "No s'ha pogut preparar la correcció: {{message}}",
+    "blocked": {
+      "size": "Aquest model és massa gran per corregir-lo al navegador.",
+      "device": "Aquest model és massa gran per a aquest dispositiu. Obre'l en un ordinador."
+    },
+    "refused": {
+      "noReferenceGeoref": "El model de referència no té conversió de mapa per copiar.",
+      "scaledConversion": "Hi ha una conversió de mapa escalada (IFC4.3). Reexporta des de l'eina d'autor.",
+      "noModelContext": "Aquest model no té context 3D per a la conversió de mapa.",
+      "noSite": "Aquest model no té IfcSite per a la georeferència.",
+      "alreadyAligned": "Res a canviar: aquest model ja coincideix amb la referència.",
+      "noStoreys": "Un dels models no té cotes de planta.",
+      "unmatchedStoreys": "No totes les plantes tenen homònima a la referència. Només es corregeix automàticament un desfasament uniforme a totes.",
+      "notUniform": "Les plantes no tenen totes el mateix desfasament. Corregeix-les a l'eina d'autor.",
+      "physicalOffset": "Aquest model està desplaçat físicament {{offset}} m respecte a {{reference}}: les plantes són de debò a altres alçades en 3D, així que canviar valors amagaria el problema. Reexporta'l des de l'eina d'autor amb el mateix nivell de referència o punt topogràfic que el model de referència.",
+      "noPlacement": "No s'ha pogut llegir la posició de les plantes, així que no es distingeix un atribut erroni d'un desfasament real."
+    },
+    "why": {
+      "alignGeoref": "S'escriuen en aquest model la conversió de mapa i el CRS del model de referència.",
+      "alignStoreys": "En {{count}} planta(es) el valor Elevation no coincideix amb la posició 3D de la mateixa planta, que ja coincideix amb la referència. Només es corregeixen els valors Elevation."
+    },
+    "col": {
+      "field": "Camp",
+      "before": "Ara ({{model}})",
+      "after": "Després ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Alçada ortogonal",
+      "rotation": "Rotació",
+      "scale": "Escala",
+      "storey": "Planta"
+    },
+    "movesWarning": "Això canvia on apareix el model en SIG i altres eines. El fitxer es revalida i es reverteix si empitjora la puntuació.",
+    "storeyNote": "Només canvien els valors Elevation de les plantes; la geometria no es mou. El fitxer es revalida i es reverteix si empitjora la puntuació.",
+    "apply": "Aplicar a aquest model",
+    "applying": "Aplicant i revalidant…",
+    "cancel": "Cancel·lar",
+    "close": "Tancar",
+    "done": {
+      "X-01": "X-01 · Cotes de plantes alineades amb {{reference}}",
+      "X-02": "X-02 · Georeferència alineada amb {{reference}}"
+    }
+  },
+  "ev": {
+    "fileRole": "codi de rol «{{role}}» al nom del fitxer",
+    "systems": "sistemes {{list}}",
+    "entityMix": "{{pct}} % dels elements (llindar {{min}} %)",
+    "psets": "conjunts de propietats {{list}}",
+    "headerStructure": "eina d'autoria estructural",
+    "headerMep": "eina d'autoria d'instal·lacions",
+    "headerCivil": "eina d'autoria d'obra civil",
+    "structuralSignals": "portants {{lb}}/{{total}}, armadures {{rebar}}",
+    "modelDetect": "detector a nivell de model",
+    "single": "un sol model",
+    "share": "tots els models comparteixen {{signal}} «{{value}}»",
+    "differs": "{{signal}} diferent: {{values}}",
+    "shared": {
+      "georef": "tots els models comparteixen la mateixa conversió de mapa",
+      "storeys": "els noms i les cotes de les plantes coincideixen",
+      "bbox": "les caixes de posició se solapen"
+    },
+    "signal": {
+      "projectGuid": "el GUID del projecte",
+      "isoProject": "el codi de projecte ISO 19650",
+      "projectName": "el nom del projecte",
+      "epsg": "el codi EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elements existents o a enderrocar",
+      "renovation": "fase de reforma: {{files}}",
+      "asBuilt": "as-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} de {{total}} espais amb nom coincideixen",
+      "classCount": "{{count}} × {{name}}",
+      "group": "grup {{name}}: {{pct}} % dels elements",
+      "storeys": "{{count}} plantes",
+      "proxies": "{{pct}} % d'elements proxy",
+      "status": "estats {{values}}",
+      "alignment": "té alineació",
+      "cant": "alineació amb peralt",
+      "linear": "posicionament lineal",
+      "user": "indicat per l'usuari",
+      "class": "classe {{name}}",
+      "pset": "conjunt de propietats {{name}}",
+      "profile": "perfil {{name}}",
+      "material": "material {{name}}",
+      "name": "nom «{{name}}»",
+      "root": "arrel espacial {{name}}",
+      "raw": "{{text}}",
+      "not": "en contra: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotació = {{value}}°",
+      "scale": "escala {{value}} ≠ {{reference}}",
+      "noGeoref": "sense georeferència; la referència té {{level}}",
+      "gridOrigin": "origen de la graella Δ {{deltaM}} m",
+      "farApart": "no es solapa amb la referència i és lluny (capses d'emplaçament aproximades)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} requereix {{expected}}"
+    }
+  }
+}

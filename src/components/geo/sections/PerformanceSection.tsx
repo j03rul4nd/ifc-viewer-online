@@ -15,6 +15,7 @@ import { formatTriangles } from '../../../lib/geo/scene-budget'
 import { useGeoCtl } from '../useGeoController'
 import { layerLabel } from '../labels'
 import { IconRefresh } from '../icons'
+import { FidelityProfileControl } from './FidelityProfileControl'
 import { Button, Caption, Group, Hint, Notice, ProgressBar, StatRow, SwitchRow } from '../ui'
 
 /** How often the GPU tile estimate is re-read while this tab is open. */
@@ -49,6 +50,7 @@ export function PerformanceSection() {
 
   return (
     <Group>
+      <FidelityProfileControl />
       <div className="flex flex-col gap-1">
         <StatRow
           label={t('perf.fps')}

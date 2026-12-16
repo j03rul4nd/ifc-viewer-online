@@ -13,6 +13,8 @@
 import { VALIDATION_PROFILES } from '../../types'
 import { sanitizeNamingRule, type NamingResult, type NamingRule } from './iso-naming'
 
+import { sanitizePortableGate, type PortableGate } from '../quality-gate/portable'
+
 export const REQUIREMENTS_LINK_VERSION = 1
 
 /** Mirror of the share/tour guards — beyond this, chat apps and mail clients mangle URLs. */
@@ -46,6 +48,8 @@ export interface RequirementsPayload {
    * the opener fetches the version that is current now.
    */
   pr?: ManagedRef
+  /** Quality gate the receiver will apply (QG shared policy). Not part of the package id. */
+  g?: PortableGate
 }
 
 export interface ManagedRef {
@@ -72,8 +76,8 @@ export function sanitizeManagedRef(raw: unknown): ManagedRef | null {
 const BUILTIN_PROFILE_IDS = new Set(VALIDATION_PROFILES.map((p) => p.id))
 
 /** At least one requirement; title always present. */
-export function hasRequirement(p: Pick<RequirementsPayload, 's' | 'x' | 'n'>): boolean {
-  return typeof p.s === 'number' || typeof p.x === 'string' || !!p.n
+export function hasRequirement(p: Pick<RequirementsPayload, 's' | 'x' | 'n'> & Pick<Partial<RequirementsPayload>, 'g'>): boolean {
+  return typeof p.s === 'number' || typeof p.x === 'string' || !!p.n || !!p.g
 }
 
 // ── base64url ─────────────────────────────────────────────────────────────────
@@ -169,6 +173,8 @@ export function sanitizeRequirements(raw: unknown): RequirementsPayload | null {
   if (naming) out.n = naming
   const ref = sanitizeManagedRef(r.pr)
   if (ref) out.pr = ref
+  const gate = sanitizePortableGate(r.g)
+  if (gate) out.g = gate
   return hasRequirement(out) ? out : null
 }
 

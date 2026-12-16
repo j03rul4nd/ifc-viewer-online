@@ -25,6 +25,11 @@ export interface ValidateBytesOptions {
   /** 0–99 while rules run; 100 once the result is built. */
   onProgress?: (pct: number) => void
   signal?: AbortSignal
+  /**
+   * Hand `bytes` to the worker instead of copying them (they are detached
+   * afterwards). For memory-constrained devices that cannot afford the copy.
+   */
+  transfer?: boolean
   /** Injected in tests. */
   createWorker?: () => Worker
 }
@@ -168,7 +173,8 @@ export function validateBytes(bytes: Uint8Array, opts: ValidateBytesOptions): Pr
     signal?.addEventListener('abort', onAbort)
 
     // Always a copy: the caller keeps `bytes` (they are what gets downloaded).
-    const buffer = bytes.slice().buffer as ArrayBuffer
+    const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+    const buffer = (opts.transfer && whole ? bytes.buffer : bytes.slice().buffer) as ArrayBuffer
     resetWatchdog()
     worker.postMessage({ type: 'validate', id, buffer, rules, skipTree: true }, [buffer])
   })

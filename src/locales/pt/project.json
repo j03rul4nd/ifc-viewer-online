@@ -1,0 +1,228 @@
+{
+  "checks": {
+    "title": "Verificações entre modelos",
+    "optional": "Verificações de projeto opcionais. Não alteram a pontuação de saúde.",
+    "severity": {
+      "E": "Erro",
+      "W": "Aviso",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} piso(s) diferem do modelo de referência, até {{maxM}} m (p. ex. {{storey}}).",
+    "consistentOffset": "Todos os pisos estão a {{maxM}} m da referência. Provavelmente um desfasamento estrutural (face superior da laje vs. pavimento acabado)."
+  },
+  "x02": {
+    "georefMismatch": "A georreferenciação difere do modelo de referência {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "A origem da grelha partilhada está a {{deltaM}} m da referência.",
+    "farApart": "Este modelo não se sobrepõe à referência e está longe. Verifique as unidades ou as coordenadas partilhadas."
+  },
+  "x04": {
+    "duplicates": "{{count}} elemento(s) com o mesmo GlobalId também existem em {{other}}. Carregue os dois modelos para os listar."
+  },
+  "x05": {
+    "structureInArchitecture": "Elementos estruturais ({{classes}}, {{count}}) estão no modelo de arquitetura embora exista um modelo estrutural.",
+    "architectureAsStructure": "O modelo de arquitetura contém elementos estruturais ({{classes}}). Está a servir de referência estrutural.",
+    "flowInStructure": "Elementos de distribuição ({{classes}}, {{count}}) estão no modelo estrutural."
+  },
+  "x06": {
+    "missingDiscipline": "Nenhum modelo de {{discipline}} encontrado. Um projeto {{projectType}} costuma ter um."
+  },
+  "x07": {
+    "notSameProject": "Estes {{count}} modelos podem não pertencer ao mesmo projeto. As outras verificações entre modelos estão em pausa."
+  },
+  "ui": {
+    "title": "Projeto",
+    "noEvidence": "sem evidência",
+    "function": "Função",
+    "mission": "Missão",
+    "why": "Porquê?",
+    "evidence": "Evidência",
+    "models": "Modelos: {{count}}",
+    "findings": "Constatações: {{count}}",
+    "noFindings": "Sem constatações entre modelos.",
+    "showModel": "Ver os problemas deste modelo",
+    "isolate": "Isolar em 3D",
+    "isolating": "A procurar elementos…",
+    "elementsFound": "Elementos: {{count}}",
+    "noElements": "Nenhum elemento encontrado",
+    "isolateBlocked": "Modelo demasiado grande para este dispositivo",
+    "isolateError": "Não foi possível listar os elementos",
+    "loading": "A ler a federação…",
+    "error": "Contexto de projeto indisponível para estes modelos.",
+    "source": "Fonte",
+    "projectLevel": "Nível de projeto",
+    "reference": "Modelo de referência",
+    "confidenceLabel": "Confiança",
+    "roleLabel": "Função do modelo",
+    "relationsTitle": "Relações",
+    "expand": "Expandir",
+    "collapse": "Recolher",
+    "confidence": {
+      "low": "baixa",
+      "medium": "média",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autor",
+      "reference": "referência",
+      "coordination": "coordenação",
+      "survey": "levantamento",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Arquitetura",
+      "structure": "Estrutura",
+      "mep-hvac": "AVAC",
+      "mep-plumbing": "Hidráulica",
+      "mep-electrical": "Eletricidade",
+      "mep": "Instalações",
+      "fire": "Proteção contra incêndio",
+      "site-landscape": "Arranjos exteriores",
+      "civil-infra": "Obra civil / infraestrutura",
+      "interior": "Interiores",
+      "coordination": "Coordenação",
+      "mixed": "Misto"
+    },
+    "missionId": {
+      "new-build": "Construção nova",
+      "renovation": "Reabilitação",
+      "extension": "Ampliação",
+      "infrastructure-upgrade": "Requalificação de infraestrutura",
+      "as-built-handover": "Entrega as-built",
+      "fit-out": "Adaptação interior"
+    },
+    "relations": {
+      "sameProject": "Mesmo projeto",
+      "storeys": "Pisos",
+      "georef": "Georreferenciação",
+      "origin": "Origem",
+      "ok": "alinhado",
+      "warn": "verificar",
+      "error": "não coincide"
+    }
+  },
+  "fix": {
+    "open": "Rever e corrigir",
+    "hint": "Alinhar este modelo com a referência {{reference}}",
+    "title": {
+      "X-01": "Corrigir os valores Elevation dos pisos",
+      "X-02": "Copiar a georreferência de referência"
+    },
+    "description": "Altera apenas {{model}}. Referência: {{reference}}.",
+    "loading": "A ler os dois modelos…",
+    "noModel": "O modelo ou o modelo de referência já não está carregado.",
+    "error": "Não foi possível preparar a correção: {{message}}",
+    "blocked": {
+      "size": "Este modelo é demasiado grande para corrigir no navegador.",
+      "device": "Este modelo é demasiado grande para este dispositivo. Abra-o num computador."
+    },
+    "refused": {
+      "noReferenceGeoref": "O modelo de referência não tem conversão de mapa para copiar.",
+      "scaledConversion": "Há uma conversão de mapa escalada (IFC4.3). Reexporte a partir da ferramenta de autoria.",
+      "noModelContext": "Este modelo não tem contexto 3D para a conversão de mapa.",
+      "noSite": "Este modelo não tem IfcSite para a georreferência.",
+      "alreadyAligned": "Nada a alterar: este modelo já coincide com a referência.",
+      "noStoreys": "Um dos modelos não tem cotas de piso.",
+      "unmatchedStoreys": "Nem todos os pisos têm homónimo na referência. Só um desvio uniforme em todos os pisos é corrigido automaticamente.",
+      "notUniform": "Os pisos não têm todos o mesmo desvio. Corrija-os na ferramenta de autoria.",
+      "physicalOffset": "Este modelo está fisicamente deslocado {{offset}} m em relação a {{reference}}: os pisos estão mesmo a outras alturas em 3D, por isso mudar valores esconderia o problema. Reexporte-o a partir da ferramenta de autoria com o mesmo nível de referência ou ponto topográfico do modelo de referência.",
+      "noPlacement": "Não foi possível ler a posição dos pisos, por isso não se distingue um atributo errado de um desvio real."
+    },
+    "why": {
+      "alignGeoref": "A conversão de mapa e o CRS do modelo de referência são escritos neste modelo.",
+      "alignStoreys": "Em {{count}} piso(s) o valor Elevation não coincide com a posição 3D do próprio piso, que já coincide com a referência. Só os valores Elevation são corrigidos."
+    },
+    "col": {
+      "field": "Campo",
+      "before": "Agora ({{model}})",
+      "after": "Depois ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Este (X)",
+      "northings": "Norte (Y)",
+      "height": "Altura ortogonal",
+      "rotation": "Rotação",
+      "scale": "Escala",
+      "storey": "Piso"
+    },
+    "movesWarning": "Isto altera onde o modelo aparece em SIG e noutras ferramentas. O ficheiro é revalidado e revertido se a pontuação piorar.",
+    "storeyNote": "Só mudam os valores Elevation dos pisos; a geometria não se move. O ficheiro é revalidado e revertido se a pontuação piorar.",
+    "apply": "Aplicar a este modelo",
+    "applying": "A aplicar e revalidar…",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "done": {
+      "X-01": "X-01 · Cotas dos pisos alinhadas com {{reference}}",
+      "X-02": "X-02 · Georreferência alinhada com {{reference}}"
+    }
+  },
+  "ev": {
+    "fileRole": "código de função «{{role}}» no nome do ficheiro",
+    "systems": "sistemas {{list}}",
+    "entityMix": "{{pct}}% dos elementos (limiar {{min}}%)",
+    "psets": "conjuntos de propriedades {{list}}",
+    "headerStructure": "ferramenta de autoria estrutural",
+    "headerMep": "ferramenta de autoria de instalações",
+    "headerCivil": "ferramenta de autoria de obra civil",
+    "structuralSignals": "portantes {{lb}}/{{total}}, armaduras {{rebar}}",
+    "modelDetect": "detetor ao nível do modelo",
+    "single": "modelo único",
+    "share": "todos os modelos partilham {{signal}} «{{value}}»",
+    "differs": "{{signal}} diferente: {{values}}",
+    "shared": {
+      "georef": "todos os modelos partilham a mesma conversão de mapa",
+      "storeys": "nomes e cotas dos pisos coincidem",
+      "bbox": "as caixas de posição sobrepõem-se"
+    },
+    "signal": {
+      "projectGuid": "o GUID do projeto",
+      "isoProject": "o código de projeto ISO 19650",
+      "projectName": "o nome do projeto",
+      "epsg": "o código EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elementos existentes ou a demolir",
+      "renovation": "fase de reabilitação: {{files}}",
+      "asBuilt": "telas finais: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} de {{total}} espaços com nome coincidem",
+      "classCount": "{{count}} × {{name}}",
+      "group": "grupo {{name}}: {{pct}}% dos elementos",
+      "storeys": "{{count}} pisos",
+      "proxies": "{{pct}}% de elementos proxy",
+      "status": "estados {{values}}",
+      "alignment": "tem alinhamento",
+      "cant": "alinhamento com sobrelevação",
+      "linear": "posicionamento linear",
+      "user": "definido pelo utilizador",
+      "class": "classe {{name}}",
+      "pset": "conjunto de propriedades {{name}}",
+      "profile": "perfil {{name}}",
+      "material": "material {{name}}",
+      "name": "nome «{{name}}»",
+      "root": "raiz espacial {{name}}",
+      "raw": "{{text}}",
+      "not": "contra: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotação = {{value}}°",
+      "scale": "escala {{value}} ≠ {{reference}}",
+      "noGeoref": "sem georreferenciação; a referência tem {{level}}",
+      "gridOrigin": "origem da grelha Δ {{deltaM}} m",
+      "farApart": "sem sobreposição com a referência e muito afastado (caixas de implantação aproximadas)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} requer {{expected}}"
+    }
+  }
+}

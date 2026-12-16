@@ -1,0 +1,49 @@
+{
+  "type": {
+    "residential": {
+      "name": "Residencial"
+    },
+    "office": {
+      "name": "Oficines"
+    },
+    "healthcare": {
+      "name": "Sanitari"
+    },
+    "education": {
+      "name": "Educatiu"
+    },
+    "steel_structure": {
+      "name": "Estructura d'acer"
+    },
+    "concrete_precast_modular": {
+      "name": "Formigó prefabricat / modular"
+    },
+    "mep_heavy": {
+      "name": "Instal·lacions"
+    },
+    "road": {
+      "name": "Carretera"
+    },
+    "rail": {
+      "name": "Ferrocarril"
+    },
+    "bridge": {
+      "name": "Pont"
+    },
+    "tunnel": {
+      "name": "Túnel"
+    },
+    "site_landscape": {
+      "name": "Urbanització / paisatge"
+    },
+    "renovation_heritage": {
+      "name": "Rehabilitació / patrimoni"
+    },
+    "industrial_plant": {
+      "name": "Planta industrial"
+    },
+    "hospitality": {
+      "name": "Hotel / hostaleria"
+    }
+  }
+}

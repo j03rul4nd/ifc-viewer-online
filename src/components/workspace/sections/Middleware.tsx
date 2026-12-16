@@ -138,7 +138,7 @@ export default function Middleware({ actions }: SectionProps) {
       <SectionLabel>{tx('Services')}</SectionLabel>
       <div className="mb-8">
         <DataList rows={services} rowKey={(s) => s.id} primaryHeader={tx('Service')}
-          primary={(s) => <><p className="font-medium [overflow-wrap:anywhere]">{s.name}</p><p className="text-[11.5px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{tx(s.source)}</p></>}
+          primary={(s) => <><p className="font-medium [overflow-wrap:anywhere]">{s.name}</p><p className="text-[11.5px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{s.source === 'Your container' ? tx('Your container') : s.source}</p></>}
           columns={[
             { key: 'status', header: tx('Status'), cell: (s) => <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={COLOR[s.status]} />{STATUS[s.status]}</span> },
             { key: 'when', header: tx('Schedule'), hideOnPhone: true, cell: (s) => <span className="font-mono text-[12px] text-[var(--text-dim)]">{s.schedule || '—'}</span> },

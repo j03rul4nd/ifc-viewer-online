@@ -3,10 +3,10 @@
 // sees, real validation and IDS on files from the repo, and the links it builds.
 // Skipped when mcp/ has not had its own `npm install`.
 
-import { existsSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { existsSync, writeFileSync, mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 
 // The workers point web-ifc at the app's served WASM; in Node the package finds its own.
@@ -51,13 +51,14 @@ describe.skipIf(!installed)('ifc-viewer-mcp', () => {
   it('lists every tool with a description an assistant can act on', async () => {
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual([
-      'check_ids', 'list_digital_twins', 'list_validation_rules', 'open_3d_sketch', 'open_drawings',
-      'open_in_3d_viewer', 'read_dxf', 'read_fiware_entities', 'search_port_library', 'validate_ifc',
+      'check_ids', 'compare_ifc', 'export_issues', 'ifc_summary', 'list_digital_twins', 'list_validation_rules', 'open_3d_sketch', 'open_drawings',
+      'open_in_3d_viewer', 'query_elements', 'read_dxf', 'read_fiware_entities', 'search_port_library', 'server_info', 'steel_takeoff', 'validate_ifc',
     ])
     for (const t of tools) {
       expect(t.description!.length, t.name).toBeGreaterThan(120)
       expect(t.description, t.name).toMatch(/Use it /)
-      expect(t.annotations?.readOnlyHint, t.name).toBe(true)
+      // export_issues writes a new .bcfzip (never overwriting): the only tool that is not read-only.
+      expect(t.annotations?.readOnlyHint, t.name).toBe(t.name !== 'export_issues')
     }
   })
 
@@ -93,7 +94,34 @@ describe.skipIf(!installed)('ifc-viewer-mcp', () => {
   it('reports a missing file as a tool error, not a crash', async () => {
     const { isError, data } = await call('validate_ifc', { source: here('./nope.ifc') })
     expect(isError).toBe(true)
-    expect(data).toMatch(/ENOENT|no such file/i)
+    expect(data).toMatch(/not found|ENOENT/i)
+  })
+
+  it('refuses to read files that are not models, drawings or IDS (path traversal)', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mcp-trav-'))
+    const secret = join(dir, 'secret.txt')
+    writeFileSync(secret, 'root:x:0:0:root:/root:/bin/bash')
+    for (const source of [secret, pathToFileURL(secret).href, '/etc/passwd', 'file:///etc/passwd', '../../../../etc/passwd']) {
+      const { isError, data } = await call('validate_ifc', { source })
+      expect(isError).toBe(true)
+      expect(String(data)).not.toContain('root:x')
+    }
+    const ids = await call('check_ids', { ifc: here('../../public/Ifc2x3_Duplex_Architecture.ifc'), ids: secret })
+    expect(ids.isError).toBe(true)
+    const dxf = await call('read_dxf', { source: secret })
+    expect(dxf.isError).toBe(true)
+    // A file renamed to .ifc is read, but its bytes are never echoed back.
+    const fake = join(dir, 'fake.ifc')
+    writeFileSync(fake, 'root:x:0:0:root:/root:/bin/bash\n'.repeat(20))
+    const r = await call('validate_ifc', { source: fake })
+    expect(JSON.stringify(r.data)).not.toContain('root:x')
+  })
+
+  it('refuses private and loopback URLs', async () => {
+    for (const source of ['http://127.0.0.1/a.ifc', 'http://localhost:8080/a.ifc', 'http://169.254.169.254/latest/meta-data', 'http://[::1]/a.ifc', 'http://192.168.1.1/a.ifc']) {
+      const { isError } = await call('validate_ifc', { source })
+      expect(isError).toBe(true)
+    }
   })
 
   it('builds a viewer link and an embed for public models only', async () => {
@@ -156,13 +184,134 @@ describe.skipIf(!installed)('ifc-viewer-mcp', () => {
     expect(data.license).toMatch(/CC BY 4\.0/)
   })
 
+  const DUPLEX = here('../../public/Ifc2x3_Duplex_Architecture.ifc')
+  const STEEL = here('../../public/models/steel-demo/steel-hall.ifc')
+  const REV_A = here('../../public/models/revision-demo/a/BCN-IVO-ZZ-XX-M3-M-0001.ifc')
+  const REV_B = here('../../public/models/revision-demo/b/BCN-IVO-ZZ-XX-M3-M-0001.ifc')
+
+  it('summarises an IFC model', async () => {
+    const r = await client.callTool({ name: 'ifc_summary', arguments: { source: DUPLEX, topClasses: 5 } }) as { isError?: boolean; structuredContent?: Record<string, unknown>; content: Array<{ text: string }> }
+    expect(r.isError).toBeFalsy()
+    const data = JSON.parse(r.content[0].text)
+    expect(data.schema).toBe('IFC2X3')
+    expect(data.header.application).toBeTruthy()
+    expect(data.project).toBeTruthy()
+    expect(data.buildings.length).toBeGreaterThan(0)
+    expect(data.units.LENGTHUNIT).toMatch(/m/)
+    expect(data.storeys.length).toBeGreaterThan(1)
+    expect(data.storeys.reduce((n: number, s: { elements: number }) => n + s.elements, 0)).toBeGreaterThan(0)
+    expect(data.topClasses).toHaveLength(5)
+    expect(data.topClasses[0].count).toBeGreaterThanOrEqual(data.topClasses[4].count)
+    expect(data.fileSizeBytes).toBe(readFileSync(DUPLEX).byteLength)
+    expect(r.structuredContent?.schema).toBe('IFC2X3')
+  }, 60_000)
+
+  it('queries elements with properties, filters and paging', async () => {
+    const all = await call('query_elements', { source: DUPLEX, ifcClass: 'IfcDoor', limit: 2 })
+    expect(all.isError).toBeFalsy()
+    expect(all.data.total).toBeGreaterThan(2)
+    expect(all.data.elements).toHaveLength(2)
+    expect(all.data.nextOffset).toBe(2)
+    const door = all.data.elements[0]
+    expect(door.ifcClass).toBe('IFCDOOR')
+    expect(door.globalId).toMatch(/^[0-9A-Za-z_$]{22}$/)
+    expect(door.storey).toBeTruthy()
+    expect(Object.keys(door.propertySets).length).toBeGreaterThan(0)
+    // By GUID, without properties.
+    const one = await call('query_elements', { source: DUPLEX, guids: [door.globalId], includeProperties: false })
+    expect(one.data.total).toBe(1)
+    expect(one.data.elements[0].propertySets).toBeUndefined()
+    // By storey: every hit is on it.
+    const onStorey = await call('query_elements', { source: DUPLEX, storey: door.storey, includeProperties: false, limit: 500 })
+    expect(onStorey.data.total).toBeGreaterThan(0)
+    expect(onStorey.data.elements.every((e: { storey: string }) => e.storey === door.storey)).toBe(true)
+    const page2 = await call('query_elements', { source: DUPLEX, ifcClass: 'IfcDoor', limit: 2, offset: 2, includeProperties: false })
+    expect(page2.data.elements[0].globalId).not.toBe(door.globalId)
+    const tooMany = await call('query_elements', { source: DUPLEX, limit: 501 })
+    expect(tooMany.isError).toBe(true)
+  }, 60_000)
+
+  it('takes off steel by profile, as JSON and CSV', async () => {
+    const { isError, data } = await call('steel_takeoff', { source: STEEL })
+    expect(isError).toBeFalsy()
+    const hea = data.rows.find((r: { profile: string }) => r.profile === 'HEA300')
+    expect(hea).toBeTruthy()
+    expect(hea.count).toBeGreaterThan(0)
+    expect(hea.totalLengthM).toBeGreaterThan(0)
+    expect(data.totals.parts).toBe(data.rows.reduce((n: number, r: { count: number }) => n + r.count, 0))
+    expect(data.totals.weightKg).toBeGreaterThan(0)
+    const csv = await call('steel_takeoff', { source: STEEL, format: 'csv' })
+    expect(String(csv.data).split('\r\n')[0]).toBe('Profile,Class,Count,Length_m,Weight_kg,Material,MissingWeight')
+    expect(String(csv.data)).toContain('HEA300,')
+  }, 60_000)
+
+  it('compares a model with itself (no changes) and with its next revision', async () => {
+    const same = await call('compare_ifc', { base: REV_A, head: REV_A })
+    expect(same.isError).toBeFalsy()
+    expect(same.data.counts).toMatchObject({ added: 0, removed: 0, modified: 0 })
+    expect(same.data.counts.unchanged).toBeGreaterThan(0)
+    expect(same.data.churnPercent).toBe(0)
+    expect(same.data.elements).toHaveLength(0)
+    const diff = await call('compare_ifc', { base: REV_A, head: REV_B, limit: 5 })
+    expect(diff.isError).toBeFalsy()
+    const c = diff.data.counts
+    expect(c.added + c.removed + c.modified).toBeGreaterThan(0)
+    expect(diff.data.churnPercent).toBeGreaterThan(0)
+    expect(diff.data.elements.length).toBeLessThanOrEqual(5)
+    expect(diff.data.elements[0]).toHaveProperty('globalId')
+    const other = await call('compare_ifc', { base: REV_A, head: DUPLEX, geometry: false, limit: 0 })
+    expect(other.data.counts.added).toBeGreaterThan(0)
+    expect(other.data.counts.removed).toBeGreaterThan(0)
+    expect(other.data.quantityDeltas.length).toBeGreaterThan(0)
+  }, 120_000)
+
+  it('exports issues as CSV and as a BCF file that is never overwritten', async () => {
+    const csv = await call('export_issues', { source: DUPLEX, format: 'csv' })
+    expect(csv.isError).toBeFalsy()
+    const lines = String(csv.data).trim().split('\r\n')
+    expect(lines[0]).toMatch(/^RuleId,Severity,IfcClass,ExpressId,GlobalId/)
+    expect(lines.length).toBeGreaterThan(1)
+    const noPath = await call('export_issues', { source: DUPLEX, format: 'bcf' })
+    expect(noPath.data.written).toBe(false)
+    expect(noPath.data.message).toMatch(/outputPath/)
+    const out = join(mkdtempSync(join(tmpdir(), 'bcf-')), 'issues.bcfzip')
+    const bcf = await call('export_issues', { source: DUPLEX, format: 'bcf', outputPath: out })
+    expect(bcf.isError).toBeFalsy()
+    expect(bcf.data.written).toBe(true)
+    expect(bcf.data.topics).toBe(lines.length - 1)
+    const zip = readFileSync(out)
+    expect(zip.subarray(0, 2).toString()).toBe('PK')
+    const again = await call('export_issues', { source: DUPLEX, format: 'bcf', outputPath: out })
+    expect(again.isError).toBe(true)
+    expect(again.data).toMatch(/already exists/)
+    expect(readFileSync(out).equals(zip)).toBe(true)
+    const badExt = await call('export_issues', { source: DUPLEX, format: 'bcf', outputPath: out.replace(/\.bcfzip$/, '.txt') })
+    expect(badExt.isError).toBe(true)
+  }, 120_000)
+
+  it('reports its version, limits and settings without echoing env values', async () => {
+    process.env.IFC_VIEWER_MCP_ROOTS = tmpdir()
+    const r = await client.callTool({ name: 'server_info', arguments: {} }) as { structuredContent: Record<string, any>; content: Array<{ text: string }> }
+    delete process.env.IFC_VIEWER_MCP_ROOTS
+    expect(r.structuredContent.version).toBeTruthy()
+    expect(r.structuredContent.limits.maxQueryLimit).toBe(500)
+    expect(r.structuredContent.settings).toEqual({ rootsConfined: true, rootsCount: 1, privateNetworkAllowed: false })
+    expect(r.content[0].text).not.toContain(tmpdir())
+  })
+
+  it('caps over-long string inputs', async () => {
+    const { isError } = await call('ifc_summary', { source: 'a'.repeat(5000) + '.ifc' })
+    expect(isError).toBe(true)
+  })
+
   it('reads FIWARE entities into flat records', async () => {
     const body = [{ id: 'urn:ngsi-ld:AirQualityObserved:1', type: 'AirQualityObserved', NO2: { type: 'Property', value: 41, unitCode: 'GQ', observedAt: '2026-11-01T10:00:00Z' }, location: { type: 'GeoProperty', value: { type: 'Point', coordinates: [2.17, 41.39] } } }]
+    process.env.IFC_VIEWER_MCP_ALLOW_PRIVATE = '1' // no DNS in tests; the guard has its own suite
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }))
     const { isError, data } = await call('read_fiware_entities', { broker: 'https://broker.example.com:1026', type: 'AirQualityObserved' })
     expect(isError).toBeFalsy()
-    expect(fetchMock.mock.calls[0][0]).toBe('https://broker.example.com:1026/ngsi-ld/v1/entities?limit=1000&type=AirQualityObserved')
+    expect(String(fetchMock.mock.calls[0][0])).toBe('https://broker.example.com:1026/ngsi-ld/v1/entities?limit=1000&type=AirQualityObserved')
     expect(data.entities[0]).toMatchObject({ id: body[0].id, NO2: 41, NO2_unit: 'GQ', lat: 41.39, lon: 2.17 })
-    fetchMock.mockRestore()
+    fetchMock.mockRestore(); delete process.env.IFC_VIEWER_MCP_ALLOW_PRIVATE
   })
 })

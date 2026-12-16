@@ -20,12 +20,17 @@ import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
 import { SCENARIOS, scenarioData, type Scenario, type TicketKind } from './sample-data'
 import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
-import { SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import DemoGuide from './demo/DemoGuide'
+import { readDemo } from './demo/flow'
+import { AREAS, SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
 import { AccessContext, PERSONAS, SAMPLE_POLICIES, accessFor, canSee, type Action, type PersonaId } from './roles'
-import { previewProvider, type CheckoutItem, type CheckoutOutcome } from '../../lib/pricing/checkout'
+import type { CheckoutItem, CheckoutOutcome } from '../../lib/pricing/checkout'
+import { workspaceCheckoutProvider } from '../../lib/pricing/checkout-provider'
+import { createCheckout } from '../../lib/cloud/account-client'
+import { getPaidToken } from '../../lib/cloud/paid-client'
 import CloudJobDialog from './CloudJobDialog'
 import CheckoutDialog from './CheckoutDialog'
 import LockedSection from './LockedSection'
@@ -33,6 +38,9 @@ import ContactDialog from './ContactDialog'
 import GuidedTour from './GuidedTour'
 import { TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
 import { useTx, rich } from './i18n'
+import { WorkspaceSearch } from './search/CommandPalette'
+import { QuickAccessNav, QuickAccessPanel } from './search/QuickAccess'
+import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
 
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace`
@@ -68,7 +76,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const tx = useTx()
   const [section, setSection] = useState<SectionId>(() => (typeof location !== 'undefined' ? sectionFromPath(location.pathname) : 'overview'))
   const [scenario, setScenario] = useState<Scenario>('active')
-  const [previewPlan, setPreviewPlan] = useState<PaidPlan>('pro')
+  // The sales demo walks Team and Reception screens, so it opens on Team.
+  const [previewPlan, setPreviewPlan] = useState<PaidPlan>(() => (typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null ? 'team' : 'pro'))
   const [persona, setPersona] = useState<PersonaId>('owner')
   const [policies, setPolicies] = useState(SAMPLE_POLICIES)
   const [checkoutOutcome, setCheckoutOutcome] = useState<CheckoutOutcome['status']>('paid')
@@ -97,7 +106,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     return { ...preview, role: me.data.role, can: (a: Action) => allowed.has(a) }
   }, [persona, policies, me.source, me.data])
   const top = useRef<HTMLDivElement>(null)
-  const provider = useMemo(() => previewProvider(checkoutOutcome), [checkoutOutcome])
+  // VITE_BILLING_ENABLED off → the preview stub; on → Stripe through ifc-cloud-api (docs/GO_LIVE_CHECKLIST.md).
+  const provider = useMemo(() => workspaceCheckoutProvider(checkoutOutcome, {
+    getToken: getPaidToken, createCheckout, redirect: (url) => window.location.assign(url),
+  }), [checkoutOutcome])
 
   // The section is part of the URL so refresh, Back/Forward and links work.
   const go = useCallback((s: SectionId) => {
@@ -139,7 +151,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const live = usePaidLive()
   const plan = live ? 'team' : data.account.plan
   const current = SECTIONS.find((s) => s.id === section)!
-  const visible = SECTIONS.filter((s) => canSee(s.id, access.can))
+  // The guided demo is also embedded in blog posts, which never talk about AI:
+  // the optional AI-credits section stays out of its navigation.
+  const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
+  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai'))
   const tabs = visible.filter((s) => !s.secondary)
   const more = visible.filter((s) => s.secondary)
   const work = visible.filter((s) => s.group !== 'account')
@@ -156,7 +171,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     </Banner>
   )
   else if (!canSee(section, access.can)) body = <Banner tone="info" title={tx('Your role does not include this')} action={<Quiet onClick={() => go('overview')}>{tx('Go to overview')}</Quiet>}>{tx('Ask an admin of your company if you need it: they decide what each role can do.')}</Banner>
-  else if (!canUse(plan, current)) body = <LockedSection section={current} current={plan} period={data.account.billing} onUpgrade={setCheckout} />
+  else if (!canUse(plan, current)) body = <LockedSection section={current} current={plan} period={data.account.billing} onUpgrade={setCheckout}
+    preview={<current.Component key={section} data={{ ...data, account: { ...data.account, plan: current.requires } }} actions={actions} />} />
   else body = <current.Component key={section} data={data} actions={actions} />
 
   const sub = path.split('/workspace/')[1]?.split('/')[1]
@@ -165,12 +181,18 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // Offered once per tour, never started on its own.
   const offerTour = pageTour && !seen.has(pageTour.id) && !tour ? pageTour : undefined
   const status = data.account.status
+  // Search and quick access (./search): recents, most used and stars, kept in this browser.
+  const quick = useQuickAccess()
+  useRecordVisits(section, path, data)
+  const runner = useMemo(() => ({ ...actions, pageTour: () => { if (pageTour) setTour(pageTour) } }), [actions, pageTour])
+  const allowed = useMemo(() => new Set<string>(visible.map((s) => s.id)), [visible])
+  const light = usePrefersLight()
   return (
     <AccessContext.Provider value={access}>
-    <div ref={top} className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)]">
+    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${light ? 'lp-light' : ''}`}>
       <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
         <button onClick={onNavigateHome} className="text-[13.5px] font-semibold truncate">{tx("IFC Viewer Online")}</button>
-        <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{tx(live ? "Preview" : "Design preview · sample data")}</span>
+        <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>
         <span className="flex-1" />
         <details className="relative">
           <summary className="list-none cursor-pointer text-[11.5px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
@@ -204,6 +226,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             </label>
           </div>
         </details>
+        <WorkspaceSearch data={data} visible={visible} runner={runner} quick={quick} current={currentRef(section, path, data)} />
         <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>
         <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className="w-8 h-8 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"><LifeBuoy size={16} aria-hidden /></button>
         <details className="relative" data-account-menu>
@@ -238,9 +261,19 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             {visible.filter((s) => !s.soon && s.group !== 'account').map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="rail" />)}
           </div>
           <div className="hidden lg:flex flex-col gap-0.5">
-            {work.filter((s) => !s.soon && canUse(plan, s)).map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={false} go={go} variant="side" />)}
-            {work.some((s) => !s.soon && !canUse(plan, s)) && <p className="mt-4 mb-1 px-2.5 text-[12px] text-[var(--text-faint)]">{tx("Team plan")}</p>}
-            {work.filter((s) => !s.soon && !canUse(plan, s)).map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked go={go} variant="side" />)}
+            {AREAS.map((area) => {
+              const items = work.filter((s) => !s.soon && (s.area ?? 'home') === area.id)
+              if (!items.length) return null
+              return (
+                <div key={area.id} className={area.label ? 'mt-4' : ''} data-testid={`ws-area-${area.id}`}>
+                  {area.label && <p className="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{tx(area.label)}</p>}
+                  <div className="flex flex-col gap-0.5">
+                    {items.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                  </div>
+                </div>
+              )
+            })}
+            <QuickAccessNav quick={quick} runner={runner} allowed={allowed} />
             <details className="mt-4 group" open={soonActive || undefined}>
               <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[28px] px-2.5 text-[12px] text-[var(--text-faint)] hover:text-[var(--text)]">
                 <ChevronRight aria-hidden size={13} className="transition-transform group-open:rotate-90" />{tx("Coming soon")}
@@ -281,6 +314,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               </div>
             </div>
           )}
+          {section === 'overview' && scenario !== 'loading' && scenario !== 'error' && <QuickAccessPanel quick={quick} runner={runner} allowed={allowed} />}
           {body}
         </main>
       </div>
@@ -296,7 +330,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         </div>
       </nav>
       {moreOpen && (
-        <div className="md:hidden fixed inset-0 z-10 bg-black/40" onClick={() => setMoreOpen(false)}>
+        <div className="md:hidden fixed inset-0 z-10 bg-[var(--overlay)]" onClick={() => setMoreOpen(false)}>
           <div role="menu" onClick={(e) => e.stopPropagation()}
             className="absolute inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] rounded-t-[14px] border-t border-[var(--border)] bg-[var(--surface)] py-2">
             {more.map((s, i) => (
@@ -312,10 +346,24 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
       )}
 
       {jobOpen && <CloudJobDialog balance={data.account.credits.balance} onClose={() => setJobOpen(false)} onTopUp={() => { setJobOpen(false); setCheckout(TOP_UP) }} />}
+      <DemoGuide />
       {tour && <GuidedTour key={tour.id} title={tour.title} steps={tour.steps} onClose={() => { markSeen(tour.id); setSeen(seenTours()); setTour(null) }} />}
       {contact && <ContactDialog kind={contact.kind} refId={contact.ref} section={section} onClose={() => setContact(null)} />}
       {checkout && <CheckoutDialog item={checkout} provider={provider} onClose={() => setCheckout(null)} />}
     </div>
     </AccessContext.Provider>
   )
+}
+
+/** The workspace follows the system theme, using the landing's light tokens. */
+function usePrefersLight(): boolean {
+  const [light, setLight] = useState(() => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches)
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return
+    const q = matchMedia('(prefers-color-scheme: light)')
+    const on = (e: MediaQueryListEvent) => setLight(e.matches)
+    q.addEventListener('change', on)
+    return () => q.removeEventListener('change', on)
+  }, [])
+  return light
 }

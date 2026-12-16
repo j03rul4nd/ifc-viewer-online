@@ -1,0 +1,20 @@
+services:
+  joel-ops-dashboard:
+    container_name: joel-ops-dashboard
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "--no-warnings", "src/server.js"]
+    volumes:
+      - ./:/app
+      - /proc/meminfo:/host/meminfo:ro
+    environment:
+      - MEMINFO_PATH=/host/meminfo
+      - HOST=0.0.0.0
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:3201:3201"
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped

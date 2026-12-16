@@ -1,0 +1,123 @@
+{
+ "_note": "T-361: OSM API map.json reply over Vielha, riverbank relation with member ways 103/104 outside the box (synthetic, shaped like the real reply)",
+ "elements": [
+  {
+   "type": "node",
+   "id": 1,
+   "lat": 42.695,
+   "lon": 0.79
+  },
+  {
+   "type": "node",
+   "id": 2,
+   "lat": 42.7,
+   "lon": 0.7905
+  },
+  {
+   "type": "node",
+   "id": 3,
+   "lat": 42.705,
+   "lon": 0.7908
+  },
+  {
+   "type": "node",
+   "id": 4,
+   "lat": 42.71,
+   "lon": 0.791
+  },
+  {
+   "type": "node",
+   "id": 5,
+   "lat": 42.695,
+   "lon": 0.7915
+  },
+  {
+   "type": "node",
+   "id": 6,
+   "lat": 42.702,
+   "lon": 0.792
+  },
+  {
+   "type": "node",
+   "id": 7,
+   "lat": 42.702,
+   "lon": 0.7925
+  },
+  {
+   "type": "node",
+   "id": 8,
+   "lat": 42.7025,
+   "lon": 0.7925
+  },
+  {
+   "type": "node",
+   "id": 9,
+   "lat": 42.7025,
+   "lon": 0.792
+  },
+  {
+   "type": "way",
+   "id": 101,
+   "nodes": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "type": "way",
+   "id": 102,
+   "nodes": [
+    1,
+    5
+   ]
+  },
+  {
+   "type": "way",
+   "id": 201,
+   "tags": {
+    "building": "yes"
+   },
+   "nodes": [
+    6,
+    7,
+    8,
+    9,
+    6
+   ]
+  },
+  {
+   "type": "relation",
+   "id": 9001,
+   "tags": {
+    "type": "multipolygon",
+    "natural": "water",
+    "water": "river",
+    "name": "Garona"
+   },
+   "members": [
+    {
+     "type": "way",
+     "ref": 101,
+     "role": "outer"
+    },
+    {
+     "type": "way",
+     "ref": 102,
+     "role": "outer"
+    },
+    {
+     "type": "way",
+     "ref": 103,
+     "role": "outer"
+    },
+    {
+     "type": "way",
+     "ref": 104,
+     "role": "outer"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+  "sendReport": "Enviar relatório à minha equipa",
+  "sendFix": "Enviar IFC corrigido à minha equipa",
+  "sending": "A enviar…",
+  "result": {
+    "sent": "Enviado. A sua equipa recebe um link por email.",
+    "signIn": "Inicie sessão para o enviar à sua equipa.",
+    "paused": "O envio está em pausa. Junte-se à lista de espera e escrevemos-lhe.",
+    "capacity": "Estamos no limite da capacidade. Junte-se à lista de espera.",
+    "upgrade": "Já usou o seu envio gratuito. Junte-se à lista de espera para mais.",
+    "rate": "Demasiados envios seguidos. Tente daqui a um minuto.",
+    "upload": "O carregamento falhou. Tente de novo.",
+    "network": "Não foi possível contactar o servidor. Tente de novo.",
+    "failed": "Não foi possível enviar este ficheiro."
+  },
+  "panel": {
+    "copy": "Copiar link",
+    "copied": "Copiado",
+    "open": "Abrir",
+    "mine": "As minhas entregas",
+    "signIn": "Iniciar sessão",
+    "retry": "Tentar de novo",
+    "close": "Fechar",
+    "expires": "Link válido até {{date}}"
+  },
+  "quota": {
+    "left": "Restam {{left}} de {{limit}} envios",
+    "none": "Sem envios restantes",
+    "paused": "O envio está em pausa"
+  },
+  "list": {
+    "title": "As minhas entregas",
+    "body": "Relatórios e ficheiros corrigidos enviados à sua equipa. Os links expiram sozinhos.",
+    "empty": "Ainda não enviou nada. Envie um relatório de revisão ou um IFC corrigido a partir do visualizador.",
+    "loading": "A carregar…",
+    "error": "Não foi possível carregar as suas entregas.",
+    "signIn": "Inicie sessão para ver o que enviou.",
+    "sent": "Enviado a {{date}}",
+    "expires": "Expira a {{date}}",
+    "opens": "Aberto {{count}} vezes",
+    "revoke": "Revogar",
+    "revokeConfirm": "Revogar este link? Ninguém o poderá voltar a abrir.",
+    "revoked": "Link revogado"
+  },
+  "kind": {
+    "compare": "Relatório de revisão",
+    "fix": "IFC corrigido",
+    "frag": "Modelo grande",
+    "other": "Entrega"
+  },
+  "status": {
+    "revoked": "Revogado",
+    "failed": "Falhou",
+    "pending": "A processar",
+    "expired": "Expirado"
+  }
+}

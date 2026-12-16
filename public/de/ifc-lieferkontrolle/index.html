@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IFC-Lieferkontrolle: nur konforme Modelle annehmen</title>
+  <meta name="description" content="Veröffentlichen Sie Ihre IDS-Anforderungen als Link. Nachunternehmer prüfen ihr IFC vor dem Versand; Sie erhalten einen Bericht. Weniger Runden." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+  <meta property="og:title" content="IFC-Lieferkontrolle: nur konforme Modelle annehmen" />
+  <meta property="og:description" content="Veröffentlichen Sie Ihre IDS-Anforderungen als Link. Nachunternehmer prüfen ihr IFC vor dem Versand; Sie erhalten einen Bericht. Weniger Runden." />
+  <meta property="og:site_name" content="IFC Viewer Online" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta property="og:image:alt" content="Ergebnis der Lieferkontrolle: 1 von 4 Lieferungen angenommen, drei abgelehnt, jeweils mit der fehlgeschlagenen Prüfung und der Korrektur" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="IFC-Lieferkontrolle: nur konforme Modelle annehmen" />
+  <meta name="twitter:description" content="Veröffentlichen Sie Ihre IDS-Anforderungen als Link. Nachunternehmer prüfen ihr IFC vor dem Versand; Sie erhalten einen Bericht. Weniger Runden." />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+  <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
+  <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
+  <link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
+  <link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
+  <link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
+  <link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
+  <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
+  <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
+  <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/fonts.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/",
+      "url": "https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/",
+      "name": "IFC-Lieferkontrolle: nur konforme Modelle annehmen",
+      "description": "Veröffentlichen Sie Ihre IDS-Anforderungen als Link. Nachunternehmer prüfen ihr IFC vor dem Versand; Sie erhalten einen Bericht. Weniger Runden.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@id": "https://www.ifcvieweronline.eu/"
+      },
+      "dateModified": "2026-12-04"
+    },
+    {
+      "@type": "VideoObject",
+      "name": "Demo der IFC-Lieferkontrolle",
+      "description": "Jede Woche erhalten Sie IFC-Modelle von Nachunternehmern, und jede Woche schicken Sie die Hälfte zurück. Legen Sie einmal fest, was Sie fordern: Klassifikation, Namen und Merkmale je Gewerk, als IDS. Teilen Sie es als Link. Der Nachunternehmer prüft vor dem Versand, kostenlos und ohne Upload. Sie erhalten nur, was besteht, mit Bericht. Fehlerhafte Elemente werden im Modell gezeigt. Alles bleibt in der Projekthistorie: wer was wann mit welchem Ergebnis geliefert hat. 149 € pro Monat und Projekt. Fragen Sie nach einem der fünf Pilotplätze.",
+      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster.jpg",
+      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo.webm",
+      "uploadDate": "2026-12-04",
+      "duration": "PT84S",
+      "inLanguage": "de"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Wir haben schon ein Desktop-Prüfwerkzeug.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Behalten Sie es für die Koordination. Hier verlagert sich die erste Prüfung zum Lieferanten, bevor das Modell bei Ihnen ankommt, und der Lieferant braucht keine Lizenz."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Unsere Nachunternehmer nutzen kein weiteres Werkzeug.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Es gibt nichts zu installieren und kein Konto anzulegen: Sie öffnen einen Link und ziehen ihre Datei in den Browser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wir haben keine IDS-Datei.",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Starten Sie mit einer Vorlage je Gewerk und passen Sie sie im Pilot gemeinsam mit uns an."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wohin gehen unsere Modelle?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die Prüfung läuft im Browser des Lieferanten; das Modell wird dafür nicht hochgeladen. Gespeichert werden nur das Ergebnis und der Liefernachweis, in der EU."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Ist die Lieferkontrolle heute verfügbar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Die Prüfung selbst ja: Laden Sie ein IFC und eine IDS-Datei in den kostenlosen Validator. Projektlink, Historie und geteilte Berichte sind im Early Access mit fünf Pilotprojekten."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Können wir es an unserem eigenen Projekt testen?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja, das ist der Pilot: ein Projekt, zwei Plätze und 50 Prüfungen für 14 Tage, ohne Karte."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "IFC Viewer Online",
+          "item": "https://www.ifcvieweronline.eu/de/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "IFC-Lieferkontrolle",
+          "item": "https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--lc-canvas); color: var(--lc-text); font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Noto Sans', sans-serif; line-height: 1.55; }
+    a { color: inherit; }
+    main a { color: var(--lc-accent-text); text-underline-offset: 3px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 56px 0 24px; }
+    .badge { font-size: 14px; color: var(--lc-text-2); margin-bottom: 18px; }
+    h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 20px; max-width: 18ch; }
+    h1 span { display: block; color: var(--lc-text-2); font-weight: 600; font-size: 0.62em; line-height: 1.25; letter-spacing: -0.015em; margin-top: 10px; }
+    .lead { font-size: 18px; line-height: 1.6; color: var(--lc-text-2); max-width: 640px; margin-bottom: 28px; }
+    .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: var(--r-ctl); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { filter: brightness(1.1); }
+    main a.btn { color: var(--lc-on-accent); }
+    .alt { font-size: 15px; }
+    .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
+    .shot { margin: 40px 0 0; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
+    .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
+    .hero + .section { margin-top: 40px; }
+    .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--lc-accent-text); text-transform: uppercase; margin-bottom: 10px; }
+    h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; max-width: 26ch; }
+    .sub { font-size: 16px; color: var(--lc-text-2); margin-bottom: 28px; max-width: 720px; }
+    h2 + .cols, h2 + .table-wrap, h2 + .prose, h2 + .steps, h2 + .shot, h2 + .form, h2 + .faq { margin-top: 28px; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); padding: 22px 24px; }
+    .col h3 { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
+    .col ul { list-style: none; display: grid; gap: 10px; }
+    .col li { font-size: 15px; color: var(--lc-text-2); padding-left: 16px; position: relative; }
+    .col li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lc-text-3); }
+    .table-wrap { border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; background: var(--lc-panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    thead th { text-align: left; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lc-text-3); padding: 12px 18px; border-bottom: 1px solid var(--lc-line); }
+    tbody th { text-align: left; font-weight: 600; color: var(--lc-text); padding: 14px 18px; vertical-align: top; width: 18%; min-width: 150px; }
+    td { padding: 14px 18px; vertical-align: top; color: var(--lc-text-2); }
+    tbody tr + tr th, tbody tr + tr td { border-top: 1px solid var(--lc-line); }
+    table.cmp td:last-child { color: var(--lc-text); }
+    .after, .prose { font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
+    .after { margin-top: 18px; }
+    .prose + .prose { margin-top: 14px; }
+    .src { font-size: 13px; color: var(--lc-text-3); margin-top: 18px; max-width: 720px; }
+    main .src a { color: var(--lc-text-2); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .steps li { counter-increment: step; border-top: 2px solid var(--lc-line); padding-top: 14px; }
+    .steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--lc-accent-text); }
+    .steps h3 { font-size: 16px; font-weight: 650; margin: 4px 0 6px; }
+    .steps p { font-size: 15px; color: var(--lc-text-2); }
+    .faq { border: 1px solid var(--lc-line); border-radius: var(--r-media); background: var(--lc-panel); }
+    .faq div { padding: 20px 24px; }
+    .faq div + div { border-top: 1px solid var(--lc-line); }
+    .faq h3 { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
+    .faq p { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .form { display: grid; gap: 16px; max-width: 720px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .form label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
+    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-ctl); padding: 10px 12px; min-height: 44px; width: 100%; }
+    .form .btn { justify-self: start; }
+    .form-note { font-size: 14px; color: var(--lc-text-3); }
+    .related { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; font-size: 15px; }
+    .bottom { padding: 56px 0 64px; border-top: 1px solid var(--lc-line); }
+    .bottom p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 24px; }
+    footer { border-top: 1px solid var(--lc-line); padding: 24px 0; }
+    .links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 10px; }
+    .links a { font-size: 14px; text-decoration: none; }
+    .copy { font-size: 13px; }
+    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: var(--r-ctl); }
+    @media (max-width: 700px) {
+      .container { padding: 0 16px; }
+      .hero { padding-top: 36px; }
+      .section { padding: 44px 0; }
+      table.cmp thead { display: none; }
+      table.cmp tr, table.cmp th, table.cmp td { display: block; width: auto; }
+      table.cmp tbody th { padding-bottom: 4px; }
+      table.cmp td { padding-top: 4px; padding-bottom: 10px; }
+      table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
+      table.facts tbody th { width: 34%; min-width: 0; }
+      table.facts thead { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
+
+    :root { --hair: 1px solid var(--lc-line); }
+    .num { font-variant-numeric: tabular-nums; }
+    .eyebrow { font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: 0.04em; color: var(--lc-text-3); margin-bottom: 14px; }
+    .btn, .ghost, .form input, .roi input, .st-tabs button, main a:focus-visible, .btn:focus-visible { border-radius: var(--r-ctl); }
+    .shot img, .stepper img, .video video { border-radius: var(--r-media); }
+    .table-wrap { border: 0; border-top: var(--hair); border-bottom: var(--hair); border-radius: 0; background: transparent; }
+    table.facts tbody th, table.facts td { padding-left: 0; }
+    table.facts td strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .proof .shot { margin-top: 40px; }
+    .price-line { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; padding-top: 12px; border-top: var(--hair); }
+    .price-line div { display: flex; gap: 10px; align-items: baseline; }
+    .price-line dt { font-size: 14px; color: var(--lc-text-3); }
+    .price-line dd { font-size: 17px; font-weight: 650; color: var(--lc-text); }
+    .figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: var(--hair); border-bottom: var(--hair); }
+    .figs div { padding: 16px 16px 18px 0; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; }
+    .figs div + div { padding-left: 16px; border-left: var(--hair); }
+    .figs dt { font-size: 14px; color: var(--lc-text-2); line-height: 1.35; }
+    .figs dd { font-size: 26px; font-weight: 650; letter-spacing: -0.01em; color: var(--lc-text); }
+    .figs .res dd { color: var(--lc-accent-text); }
+    .claims { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .claims div { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; gap: 24px; padding: 16px 0; border-bottom: var(--hair); align-items: baseline; }
+    .claims dt { font-size: 15px; color: var(--lc-text-2); }
+    .claims dt strong { color: var(--lc-text); font-weight: 650; }
+    .claims dd { font-size: 22px; font-weight: 650; text-align: right; color: var(--lc-text); }
+    .video { margin: 0; }
+    .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: var(--hair); background: var(--lc-panel); }
+    .transcript { margin-top: 14px; font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .transcript summary { cursor: pointer; color: var(--lc-text); }
+    .transcript ol { margin: 10px 0 0 20px; display: grid; gap: 6px; }
+    .sample { font-size: 14px; color: var(--lc-text-3); margin: -16px 0 20px; }
+    .sample code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--lc-text-2); }
+    .st-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; border-bottom: var(--hair); }
+    .st-tabs button { font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--lc-text-2); background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 12px 10px 0; margin-bottom: -1px; cursor: pointer; min-height: 44px; }
+    .st-tabs button span { display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); font-variant-numeric: tabular-nums; }
+    .st-tabs button[aria-selected="true"] { color: var(--lc-text); border-bottom-color: var(--lc-accent-text); }
+    .stepper [role="tabpanel"] p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 12px; max-width: 720px; }
+    .cap { position: relative; }
+    .cap img.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap:has(img.lt) img:not(.lt) { display: none; } :root:not([data-theme="dark"]) .cap img.lt { display: block; } }
+    :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
+    .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
+    .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
+    .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
+    .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
+    .st-nav { display: flex; gap: 10px; margin-top: 16px; }
+    .ghost { font: inherit; font-size: 15px; color: var(--lc-text); background: transparent; border: var(--hair); padding: 0 16px; min-height: 44px; cursor: pointer; }
+    .sheet { max-width: 900px; border-top: var(--hair); border-bottom: var(--hair); }
+    .sheet th, .sheet td { padding: 10px 12px 10px 0; vertical-align: middle; border-top: var(--hair); }
+    .sheet tbody:first-child tr:first-child th, .sheet tbody:first-child tr:first-child td { border-top: 0; }
+    .sheet th { font-weight: 500; color: var(--lc-text-2); width: auto; min-width: 0; }
+    .sheet td.num { width: 10rem; text-align: right; color: var(--lc-text); font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; white-space: nowrap; }
+    .sheet td.why { width: 32%; font-size: 13px; color: var(--lc-text-3); padding-left: 16px; }
+    .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 1px solid var(--lc-text-3); }
+    .sheet .total th { color: var(--lc-text); font-weight: 650; }
+    .sheet .total td.num { font-weight: 700; color: var(--lc-accent-text); }
+    .roi input { font: inherit; font-family: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; color: var(--lc-text); background: var(--lc-canvas); border: var(--hair); padding: 8px 10px; min-height: 40px; width: 100%; max-width: 8rem; }
+    .assume { margin: 18px 0 0 18px; display: grid; gap: 6px; }
+    .qa { margin-top: 28px; border-top: var(--hair); max-width: 860px; }
+    .qa div { padding: 16px 0; border-bottom: var(--hair); }
+    .qa dt { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
+    .qa dd { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .spec { max-width: 860px; margin-top: 20px; border-top: var(--hair); border-bottom: var(--hair); }
+    .spec th { width: 11rem; min-width: 0; padding-left: 0; font-weight: 500; color: var(--lc-text-3); }
+    .spec td { padding-left: 0; }
+    .capture .sub { margin-bottom: 20px; }
+    .free { margin-top: 28px; font-size: 15px; }
+    .msg { font-size: 15px; min-height: 1.4em; color: var(--lc-text-2); }
+    .msg.ok { color: var(--lc-accent-text); }
+    .lead.done .form-row, .lead.done .btn { display: none; }
+    .ghost:focus-visible, .st-tabs button:focus-visible, .roi input:focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; }
+    @media (max-width: 860px) {
+      .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figs div, .figs div + div { padding: 14px 12px 14px 0; border-left: 0; border-top: var(--hair); }
+      .figs div:nth-child(-n+2) { border-top: 0; }
+      .figs .res { grid-column: 1 / -1; }
+    }
+    @media (max-width: 700px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs dd { font-size: 22px; } }
+    @media (max-width: 560px) {
+      .sheet, .sheet tbody, .sheet tr { display: block; }
+      .sheet tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: var(--hair); align-items: center; }
+      .sheet tbody:first-child tr:first-child { border-top: 0; }
+      .sheet .out tr:first-child { border-top: 1px solid var(--lc-text-3); }
+      .sheet th, .sheet td, .sheet .out tr:first-child th, .sheet .out tr:first-child td { border-top: 0; padding: 0; width: auto; }
+      .sheet td.why { grid-column: 1 / -1; padding: 0; }
+      .sheet td.why:empty { display: none; }
+      .co { min-width: 18px; height: 18px; font-size: 13px; }
+      .claims div { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+      .claims dd { font-size: 18px; }
+      .spec th { width: 7.5rem; }
+    }
+    @media (max-width: 480px) {
+      table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
+      table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
+      table.facts tbody th { padding-bottom: 2px; }
+      table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
+      table.facts tbody tr { padding: 8px 0; }
+      table.facts tbody tr + tr { border-top: 1px solid var(--lc-line); }
+      .spec, .spec tbody, .spec tr, .spec th, .spec td { display: block; width: auto; }
+      .spec th { padding: 10px 0 2px; }
+      .spec td { padding: 0 0 10px; border-top: 0; }
+      .spec tr + tr th { border-top: var(--hair); }
+    }
+.isx .c0{fill:color-mix(in srgb,var(--x-n) 42%,var(--lc-canvas))}.isx .c1{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 42%,var(--lc-canvas)) 80%,var(--lc-shadow))}.isx .c2{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 42%,var(--lc-canvas)) 62%,var(--lc-shadow))}.isx .w0{fill:var(--x-n)}.isx .w1{fill:color-mix(in srgb,var(--x-n) 80%,var(--lc-shadow))}.isx .w2{fill:color-mix(in srgb,var(--x-n) 62%,var(--lc-shadow))}.isx .s0{fill:color-mix(in srgb,var(--x-n) 76%,var(--lc-canvas))}.isx .s1{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 76%,var(--lc-canvas)) 80%,var(--lc-shadow))}.isx .s2{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 76%,var(--lc-canvas)) 62%,var(--lc-shadow))}.isx .b0{fill:color-mix(in srgb,var(--x-n) 74%,var(--lc-warn))}.isx .b1{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 74%,var(--lc-warn)) 80%,var(--lc-shadow))}.isx .b2{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 74%,var(--lc-warn)) 62%,var(--lc-shadow))}.isx .d0{fill:color-mix(in srgb,var(--lc-accent-text) 78%,var(--x-n))}.isx .d1{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-accent-text) 78%,var(--x-n)) 80%,var(--lc-shadow))}.isx .d2{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-accent-text) 78%,var(--x-n)) 62%,var(--lc-shadow))}.isx .p0{fill:color-mix(in srgb,var(--lc-accent-text) 40%,var(--x-n))}.isx .p1{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-accent-text) 40%,var(--x-n)) 80%,var(--lc-shadow))}.isx .p2{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-accent-text) 40%,var(--x-n)) 62%,var(--lc-shadow))}.isx .g0{fill:color-mix(in srgb,var(--x-n) 72%,var(--lc-accent-text))}.isx .g1{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 72%,var(--lc-accent-text)) 80%,var(--lc-shadow))}.isx .g2{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 72%,var(--lc-accent-text)) 62%,var(--lc-shadow))}.isx .o0{fill:color-mix(in srgb,var(--x-n) 58%,var(--lc-warn))}.isx .o1{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 58%,var(--lc-warn)) 80%,var(--lc-shadow))}.isx .o2{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 58%,var(--lc-warn)) 62%,var(--lc-shadow))}.isx .f0{fill:color-mix(in srgb,var(--x-n) 78%,var(--lc-text-3))}.isx .f1{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 78%,var(--lc-text-3)) 80%,var(--lc-shadow))}.isx .f2{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 78%,var(--lc-text-3)) 62%,var(--lc-shadow))}.isx .P0{fill:color-mix(in srgb,var(--lc-ok) 82%,var(--x-n))}.isx .P1{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-ok) 82%,var(--x-n)) 80%,var(--lc-shadow))}.isx .P2{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-ok) 82%,var(--x-n)) 62%,var(--lc-shadow))}.isx .F0{fill:color-mix(in srgb,var(--lc-danger) 84%,var(--x-n))}.isx .F1{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-danger) 84%,var(--x-n)) 80%,var(--lc-shadow))}.isx .F2{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-danger) 84%,var(--x-n)) 62%,var(--lc-shadow))}.isx .U0{fill:color-mix(in srgb,var(--x-n) 62%,var(--lc-text-3))}.isx .U1{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 62%,var(--lc-text-3)) 80%,var(--lc-shadow))}.isx .U2{fill:color-mix(in srgb,color-mix(in srgb,var(--x-n) 62%,var(--lc-text-3)) 62%,var(--lc-shadow))}.isx .M0{fill:color-mix(in srgb,var(--lc-warn) 80%,var(--x-n))}.isx .M1{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-warn) 80%,var(--x-n)) 80%,var(--lc-shadow))}.isx .M2{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-warn) 80%,var(--x-n)) 62%,var(--lc-shadow))}.isx .T0{fill:color-mix(in srgb,var(--lc-danger) 45%,var(--x-n))}.isx .T1{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-danger) 45%,var(--x-n)) 80%,var(--lc-shadow))}.isx .T2{fill:color-mix(in srgb,color-mix(in srgb,var(--lc-danger) 45%,var(--x-n)) 62%,var(--lc-shadow))}.isx .k{fill:color-mix(in srgb,var(--lc-text-2) 62%,var(--lc-canvas))}.isx .fc path{stroke:var(--lc-shadow)}.isx{--x-n:color-mix(in srgb,var(--lc-text) 86%,var(--lc-canvas));--x-ok:var(--lc-ok);--x-danger:var(--lc-danger);--x-warn:var(--lc-warn);--x-accent:var(--lc-accent-text);--x-text:var(--lc-text);--x-text2:var(--lc-text-2);--x-line:var(--lc-line);--x-panel:var(--lc-panel);--x-canvas:var(--lc-canvas);--x-shadow:var(--lc-shadow);--x-white:var(--lc-on-accent)}@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .isx{--x-n:color-mix(in srgb,var(--lc-panel) 92%,var(--lc-line))}}:root[data-theme="light"] .isx{--x-n:color-mix(in srgb,var(--lc-panel) 92%,var(--lc-line))}.isx .fc path{stroke-width:.7;stroke-opacity:.42;stroke-linejoin:round;vector-effect:non-scaling-stroke}.isx .sh{fill:var(--x-shadow);stroke:none!important}.isx .gh path{fill:var(--x-canvas);fill-opacity:.55;stroke:var(--x-text2)!important;stroke-opacity:.8!important;stroke-dasharray:5 4}.isx .ld{fill:none;stroke:var(--x-text2);stroke-width:1.2;vector-effect:non-scaling-stroke}.isx .pin .dot{fill:var(--x-text)}.isx .pin .bub{fill:var(--x-panel);stroke:var(--x-text2);stroke-width:1.5}.isx .pin text{fill:var(--x-text);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}.isx .pin text.sm{font-size: 13px;letter-spacing:.04em}.isx .pin.accent .bub{stroke:var(--x-accent)}.isx .pin.danger .bub{stroke:var(--x-danger)}.isx .pin.ok .bub{stroke:var(--x-ok)}.isx .pin.danger .dot{fill:var(--x-danger)}.isx .pin.accent .dot{fill:var(--x-accent)}.isx .pin.ok .dot{fill:var(--x-ok)}.isx .clh{fill:var(--x-canvas);fill-opacity:.85}.isx .clb{fill:var(--x-danger)}.isx .clc{fill:var(--x-white);fill-opacity:.55}.isx .zbg{fill:var(--x-canvas)}.isx .zr{fill:none;stroke:var(--x-text2);stroke-width:1.5}.isx .zr0{fill:none;stroke:var(--x-text2);stroke-width:1;stroke-dasharray:3 3}.isx .dim path{fill:none;stroke:var(--x-text);stroke-width:1.3}.isx .dim .ext{stroke:var(--x-text2);stroke-width:1;stroke-dasharray:2 2}.isx .dim text{fill:var(--x-text);paint-order:stroke;stroke:var(--x-canvas);stroke-width:4px;stroke-linejoin:round;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:start}.isx .zcap{fill:var(--x-text2);font:13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}.isx .tag rect{fill:var(--x-danger)}.isx .tag text{fill:var(--x-canvas);font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}.isx .frf{fill:var(--x-accent);fill-opacity:.12}.isx .frw{fill:none;stroke:var(--x-accent);stroke-width:1.5}.isx .frl{stroke:var(--x-accent);stroke-width:1.2;stroke-dasharray:4 3}.isx .cam rect,.isx .cam path{fill:var(--x-accent)}.isx .cam .lens{fill:var(--x-canvas)}.isx .tbg{fill:var(--x-canvas)}.isx .tol path{fill-opacity:.32;stroke-dasharray:3 3}.isx .tolh{fill:none;stroke:var(--x-danger);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}.isx .vl{fill:none;stroke:var(--x-danger);stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}.isx .ring{fill:var(--x-canvas);stroke:var(--x-danger);stroke-width:2}.isx .arw{fill:none;stroke:var(--x-text2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.isx .arw.ok{stroke:var(--x-ok)}.isx .arw.danger{stroke:var(--x-danger)}.isx .arw.accent{stroke:var(--x-accent)}.isx .win{fill:var(--x-panel);stroke:var(--x-line);stroke-width:1.5}.isx .wbar{fill:var(--x-line)}.isx .wdot{fill:var(--x-text2);opacity:.5}.isx .chip rect{fill:var(--x-panel);stroke:var(--x-text2);stroke-width:1.2}.isx .chip text{fill:var(--x-text);font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle}.isx .chip.ok rect{stroke:var(--x-ok)}.isx .chip.danger rect{stroke:var(--x-danger)}.isx .chip.accent rect{stroke:var(--x-accent)}.isx .chip.warn rect{stroke:var(--x-warn)}.isx .chk{fill:var(--x-ok)}.isx .chk path{fill:none;stroke:var(--x-canvas);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.isx text.st{fill:var(--x-text);font:600 15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}.isx text.sb{fill:var(--x-text2);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}.isx text.sk{fill:var(--x-accent);font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase}.isx-fig{margin:28px 0;padding:0;border:1px solid var(--lc-line);border-radius:12px;background:var(--lc-panel);overflow:hidden;color:var(--lc-text);text-align:left}.isx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px)}.isx-stage{padding:12px;background:var(--lc-canvas);display:flex;align-items:center}.isx-svg{display:block;width:100%;height:auto}.isx-side{padding:20px 20px 18px;border-left:1px solid var(--lc-line);display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.5}.isx-k{margin:0;font-size: 13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lc-accent-text)}.isx-t{margin:2px 0 0;font-size:17px;line-height:1.3;font-weight:600;color:var(--lc-text)}.isx-d{margin:0;color:var(--lc-text-2)}.isx-notes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}.isx-notes li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;color:var(--lc-text-2)}.isx-n{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--lc-text-3);display:inline-flex;align-items:center;justify-content:center;font-size: 13px;font-weight:600;color:var(--lc-text)}.isx-n.danger{border-color:var(--lc-danger)}.isx-n.ok{border-color:var(--lc-ok)}.isx-n.accent{border-color:var(--lc-accent-text)}.isx-n.blank{border-style:dashed}.isx-legend{margin:0;padding:12px 0 0;border-top:1px solid var(--lc-line);list-style:none;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--lc-text-2)}.isx-legend li{display:flex;align-items:center;gap:7px}.isx-legend b{color:var(--lc-text);font-weight:600}.isx-cube{width:16px;height:16px;flex:none}.isx-card{border:1px solid var(--lc-line);border-radius:8px;padding:12px 14px;background:var(--lc-canvas);display:flex;flex-direction:column;gap:4px}.isx-card .isx-ct{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline;font-weight:600;color:var(--lc-text)}.isx-card code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lc-text-2)}.isx-st{flex:none;font-size: 13px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor}.isx-st.danger{color:var(--lc-danger)}.isx-st.ok{color:var(--lc-ok)}.isx-thumb{display:block;width:100%;height:auto;border-radius:5px;margin-top:6px;border:1px solid var(--lc-line)}.isx-flow{list-style:none;margin:0;padding:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;counter-reset:isx}.isx-flow li{position:relative;display:flex;flex-direction:column;gap:6px;counter-increment:isx}.isx-flow li+li::before{content:"";position:absolute;left:-17px;top:62px;width:10px;height:10px;border-top:2px solid var(--lc-text-3);border-right:2px solid var(--lc-text-3);transform:rotate(45deg)}.isx-flow .isx-mini{background:var(--lc-canvas);border-radius:8px;padding:6px}.isx-flow h4{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--lc-text)}.isx-flow h4::before{content:counter(isx) ". ";color:var(--lc-accent-text)}.isx-flow p{margin:0;font-size:13.5px;line-height:1.5;color:var(--lc-text-2)}.isx-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--lc-line)}.isx-bar i{display:block}.isx-flowhead{padding:18px 20px 0}.isx-flow2{grid-template-columns:repeat(2,minmax(0,1fr))}.isx-flowfoot{padding:0 20px 16px}.isx-flowfoot .isx-legend{border-top:0;padding-top:0}@media (max-width:520px){.isx-flow.isx-flow4{grid-template-columns:1fr 1fr;gap:14px 10px}.isx-flow4 h4{font-size:13.5px}.isx-flow4 p{font-size: 13px}}.isx-chk{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--lc-text-2)}.isx-fig{container-type:inline-size}@container (max-width:900px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}}@media (max-width:860px){.isx-grid{grid-template-columns:1fr}.isx-side{border-left:0;border-top:1px solid var(--lc-line)}.isx-flow,.isx-flow2{grid-template-columns:1fr 1fr}.isx-flow li+li::before{display:none}}@media (max-width:520px){.isx-flow,.isx-flow2{grid-template-columns:1fr;gap:18px}.isx-stage{padding:6px}.isx-side{padding:16px}}.isx-fig{position:relative}.isx-ctl{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:1}.isx-ctl button{width:30px;height:30px;border-radius:50%;border:1px solid var(--lc-line);background:var(--lc-panel);color:var(--lc-text);font:600 13px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}.isx-ctl button:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}.isx-ctl [aria-pressed="true"] .ip,.isx-ctl [aria-pressed="false"] .ir{display:none}@media (prefers-reduced-motion:reduce){.isx-ctl{display:none}}.isx .r-ghost>*{opacity:0}.isx .r-fl{fill:none;stroke:var(--x-danger);stroke-width:2}.isx .r-snap{fill:var(--x-accent);fill-opacity:.14;stroke:var(--x-accent);stroke-width:2}.isx-notes li,.isx-flow li,.isx-card code{position:relative;isolation:isolate}.isx-notes li::after,.isx-flow li::after,.isx-card code::after{content:"";position:absolute;inset:-4px -8px;border-radius:8px;background:var(--lc-accent);opacity:0;z-index:-1;pointer-events:none}.isx-flow li::after{inset:-6px}.isx-bar i{transform-origin:left}.isx-legend b{font-variant-numeric:tabular-nums}.isx .pin,.isx .chip,.isx .chk,.isx .cl,.isx .marks,.isx .fr,.isx .zoom,.isx .dim,.isx .cam,.isx .r-fl{transform-box:fill-box;transform-origin:center}@property --isx-n{syntax:"<integer>";inherits:false;initial-value:0}.isx-paused,.isx-paused *,.isx-paused *::after{animation-play-state:paused!important}@keyframes isx-in{from{opacity:0}}@keyframes isx-rise{from{opacity:0;translate:0 14px}}@keyframes isx-pop{from{opacity:0;scale:.6}}@keyframes isx-note{from{opacity:.3}}@keyframes isx-side{from{opacity:0;translate:24px 0}}@keyframes isx-lit{0%,100%{opacity:0}25%,70%{opacity:.13}}@keyframes isx-pulse{0%,100%{opacity:1}35%{opacity:.3}}@keyframes isx-slide{from{translate:var(--dx,0) var(--dy,0);opacity:var(--o0,0)}}@keyframes isx-sep{from{translate:0 var(--y)}}@keyframes isx-draw{from{stroke-dasharray:400;stroke-dashoffset:400}to{stroke-dasharray:400;stroke-dashoffset:0}}@keyframes isx-grow{from{scale:0 1}}@keyframes isx-feed{0%{opacity:1;translate:0 0}45%{opacity:0;translate:var(--dx) var(--dy)}46%{opacity:0;translate:0 0}100%{opacity:1;translate:0 0}}@keyframes isx-ring{0%{opacity:.9;scale:.5}100%{opacity:0;scale:2.6}}@keyframes isx-flick{0%,100%{opacity:0}25%,70%{opacity:1}}@keyframes isx-gone{from{opacity:1}to{opacity:0;scale:.6}}  </style>
+  <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <style data-landing-chrome>
+:root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
+:root{--r-ctl:4px;--r-media:6px}
+.lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
+.lc-theme:hover{color:var(--lc-text)}
+.lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
+.lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
+.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-nav{display:flex;gap:18px;flex-wrap:wrap}
+.lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
+.lc-nav a:hover{color:var(--lc-text)}
+.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lc-btn:hover{filter:brightness(1.1)}
+.lc-top a:focus-visible,.lc-next a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:var(--r-ctl)}
+@media (max-width:820px){.lc-nav{display:none}.lc-top .lc-in{gap:12px}}
+.lc-next{border-top:1px solid var(--lc-line);background:var(--lc-canvas);padding:56px 16px}
+.lc-next .lc-in{max-width:1120px;margin:0 auto}
+.lc-next h2{color:var(--lc-text);font-size:24px;line-height:1.25;margin:0 0 6px}
+.lc-next .lc-lead{color:var(--lc-text-2);font-size:15px;line-height:1.5;margin:0 0 20px;max-width:640px}
+.lc-next .lc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.lc-next .lc-acts .lc-btn{min-height:44px}
+.lc-next .lc-link{color:var(--lc-text);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--lc-line);min-height:44px;display:inline-flex;align-items:center}
+.lc-next .lc-link:hover{text-decoration-color:currentColor}
+@media (max-width:560px){.lc-next .lc-acts{flex-direction:column;align-items:flex-start;gap:4px}}
+/* First screen: a page, not a template. Left-aligned like /pricing/, no glow or dot field,
+   and the pill above the h1 becomes a plain line of facts. */
+section.hero{text-align:left!important;background:none!important}
+section.hero::before,section.hero .hero-bg{display:none!important}
+section.hero .container>*{margin-left:0!important;margin-right:auto!important}
+section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
+section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
+section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
+section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
+footer a:hover{color:var(--lc-text)!important}
+
+</style>
+</head>
+<body>
+  <header class="lc-top" data-landing-chrome>
+    <div class="lc-in">
+      <a href="/de/" class="lc-logo">IFC Viewer Online</a>
+      <nav class="lc-nav" aria-label="Hauptmenü">
+        <a href="/de/">Viewer</a>
+        <a href="/de/fuer-bauunternehmen/">Lösungen</a>
+        <a href="/de/ifc-viewer-beispiele/">Beispiele</a>
+        <a href="/de/fix/">Fehler-Anleitungen</a>
+        <a href="/de/blog/">Blog</a>
+        <a href="/de/preise/">Preise</a>
+      </nav>
+      <button type="button" class="lc-theme" data-lc-theme aria-label="Hell oder dunkel" title="Hell oder dunkel"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
+      <a href="/de/" class="lc-btn">Viewer öffnen</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Für Bauunternehmen und BIM-Manager, die IFC-Modelle erhalten</p>
+        <h1>Nehmen Sie keine IFC-Modelle mehr an, die Ihre Anforderungen verfehlen. <span>Lieferanten prüfen vor dem Versand. Sie erhalten einen Bericht, keine Überraschung.</span></h1>
+        <p class="lead">Veröffentlichen Sie die Projektanforderungen einmal als Link. Jeder Nachunternehmer prüft sein Modell im Browser dagegen, kostenlos und ohne Upload. Sie erhalten das Ergebnis mit jeder Lieferung und eine Historie, die Sie im Streitfall vorlegen können.</p>
+        <div class="go">
+          <a href="#early-access" class="btn" data-cta="delivery_hero">Early Access anfragen (5 Pilotplätze)</a>
+          <a href="/delivery/?demo=1" class="alt" data-cta="delivery_demo">Demo der IFC-Lieferkontrolle (auf Englisch)</a>
+        </div>
+        <p class="note">Die Prüfung eines Modells gegen IDS-Anforderungen im Browser funktioniert heute schon, kostenlos. Projektlink, Lieferhistorie und geteilte Berichte sind im Early Access: Wir öffnen fünf Pilotprojekte.</p>
+        <figure class="shot">
+          <picture>
+            <source type="image/webp" srcset="/screens/proof/delivery-result-light.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/screens/proof/delivery-result-light.jpg" width="2080" height="961" alt="Ergebnis der Lieferkontrolle: 1 von 4 Lieferungen angenommen, drei abgelehnt, jeweils mit der fehlgeschlagenen Prüfung und der Korrektur" fetchpriority="high" />
+          </picture>
+          <figcaption>Die Beispiel-Lieferungen, geprüft gegen eine IDS, einen Mindest-Health-Score und den Dateinamen nach ISO 19650.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Was sich ändert</p>
+        <h2>Weniger Prüfung, weniger Runden, ein belastbarer Nachweis</h2>
+        <dl class="figs">
+          <div><dt>Erhaltene IFC-Modelle pro Monat</dt><dd class="num">20</dd></div>
+          <div><dt>Stunden für die manuelle Prüfung eines Modells</dt><dd class="num">1,5 h</dd></div>
+          <div><dt>Anteil, der zur Nachbesserung zurückgeht (%)</dt><dd class="num">40 %</dd></div>
+          <div><dt>Anteil der eingesparten Prüfzeit</dt><dd class="num">75 %</dd></div>
+          <div class="res"><dt>Prüfstunden, die Sie monatlich zurückgewinnen könnten</dt><dd class="num">32 h</dd></div>
+        </dl>
+        <p class="src">Die Standardwerte (20 Modelle, 1,5 h, 40 %, 45 €/h) sind ein Beispiel, kein Kundendurchschnitt. Nur eine Schätzung. Rechnen Sie mit Ihren eigenen Zahlen und fragen Sie nach dem Pilot, um es an einem echten Projekt zu messen.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Die Kosten des Nichtstuns</p>
+        <h2>Jedes nicht konforme Modell kostet Sie doppelt</h2>
+        <p class="prose">Jemand in Ihrem Team öffnet es, stellt fest, dass Klassifikationen, Namen oder Property Sets fehlen, dokumentiert das und schickt es zurück. Dann kommt die korrigierte Fassung und dieselbe Prüfung beginnt von vorn.</p>
+        <p class="prose">Währenddessen wartet die Koordination, Mengen werden aus Modellen ermittelt, die noch nicht fertig sind, und niemand kann sicher sagen, welche Version angenommen wurde. Genau daraus entstehen Nacharbeit und Nachträge.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Demo, 75 Sekunden</p>
+        <h2>An einem echten Modell sehen</h2>
+        <p class="sub">Bildschirmaufnahme des Produkts mit einem Beispielmodell. Ohne Ton; Untertitel in Ihrer Sprache.</p>
+        <figure class="video">
+          <video controls playsinline preload="none" muted poster="/videos/offer/delivery-poster.jpg" width="1280" height="720" data-video="delivery" aria-label="Demo der IFC-Lieferkontrolle">
+            <source src="/videos/offer/delivery-demo.webm" type="video/webm" />
+            <track kind="captions" src="/videos/offer/captions/delivery.de.vtt" srclang="de" label="Deutsch" default />
+          </video>
+        </figure>
+        <details class="transcript">
+          <summary>Was das Video zeigt</summary>
+          <ol>
+            <li>Jede Woche erhalten Sie IFC-Modelle von Nachunternehmern, und jede Woche schicken Sie die Hälfte zurück.</li>
+            <li>Legen Sie einmal fest, was Sie fordern: Klassifikation, Namen und Merkmale je Gewerk, als IDS.</li>
+            <li>Teilen Sie es als Link. Der Nachunternehmer prüft vor dem Versand, kostenlos und ohne Upload.</li>
+            <li>Sie erhalten nur, was besteht, mit Bericht. Fehlerhafte Elemente werden im Modell gezeigt.</li>
+            <li>Alles bleibt in der Projekthistorie: wer was wann mit welchem Ergebnis geliefert hat.</li>
+            <li>149 € pro Monat und Projekt. Fragen Sie nach einem der fünf Pilotplätze.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Ablauf testen</p>
+        <h2>Vier Schritte von den Anforderungen zur angenommenen Lieferung</h2>
+        <p class="sub">Klicken Sie sich durch die Schritte. Jedes Bild ist eine echte Aufnahme des Produkts.</p>
+        <p class="sample">Beispielmodell: <code>Ifc2x3_Duplex_Architecture.ifc</code> <span class="num">· 2.3 MB · IFC2X3</span></p>
+        <figure class="isx-fig isx-fig-flow-gate isx-s-flow-gate" data-isx><style>@media (prefers-reduced-motion:no-preference){.isx-on.isx-s-flow-gate .fc{animation:isx-in 0.9s cubic-bezier(.2,.7,.2,1) 0s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(1){animation:isx-note 0.5s ease-out 0.4s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(1)::after{animation:isx-lit 1.8s ease-out 0.4s both}.isx-on.isx-s-flow-gate .pin.n1{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 0.4s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(2){animation:isx-note 0.5s ease-out 1.8s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(2)::after{animation:isx-lit 1.8s ease-out 1.8s both}.isx-on.isx-s-flow-gate .pin.n2{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 1.8s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(3){animation:isx-note 0.5s ease-out 3.4s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(3)::after{animation:isx-lit 1.8s ease-out 3.4s both}.isx-on.isx-s-flow-gate .pin.n3{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 3.4s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(4){animation:isx-note 0.5s ease-out 4.8s both}.isx-on.isx-s-flow-gate .isx-notes li:nth-child(4)::after{animation:isx-lit 1.8s ease-out 4.8s both}.isx-on.isx-s-flow-gate .pin.n4{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 4.8s both}.isx-on.isx-s-flow-gate .r-f{animation:isx-pulse 1.1s cubic-bezier(.2,.7,.2,1) 1s both}.isx-on.isx-s-flow-gate .marks .arw:nth-child(1){animation:isx-in 0.5s cubic-bezier(.2,.7,.2,1) 1.8s both}.isx-on.isx-s-flow-gate .r-bar{animation:isx-pulse 1.1s cubic-bezier(.2,.7,.2,1) 2.2s both}.isx-on.isx-s-flow-gate .r-pole{animation:isx-slide 1.1s cubic-bezier(.2,.7,.2,1) 3.4s both;--dy:46px}.isx-on.isx-s-flow-gate .marks .chk{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 4.2s both}.isx-on.isx-s-flow-gate .marks .arw:nth-child(2){animation:isx-in 0.5s cubic-bezier(.2,.7,.2,1) 4.5s both}.isx-on.isx-s-flow-gate .r-c{animation:isx-rise 0.9s cubic-bezier(.2,.7,.2,1) 4.8s both}.isx-on.isx-s-flow-gate .isx-card{animation:isx-side 0.7s cubic-bezier(.2,.7,.2,1) 6s both}.isx-on.isx-s-flow-gate .isx-legend{animation:isx-note 0.6s ease-out 6s both}}</style><div class="isx-ctl"><button type="button" data-isx-act="toggle" aria-pressed="false" aria-label="Pause" data-pause="Pause" data-play="Abspielen"><span class="ip" aria-hidden="true">❚❚</span><span class="ir" aria-hidden="true">▶</span></button><button type="button" data-isx-act="replay" aria-label="Wiederholen"><span aria-hidden="true">↻</span></button></div><div class="isx-grid"><div class="isx-stage"><svg class="isx-svg" viewBox="-27.3 -127.5 599.5 301.8" role="img" aria-labelledby="isx-flow-gate-de-t isx-flow-gate-de-d"><title id="isx-flow-gate-de-t">Ein Prüftor zwischen Auftragnehmer und Bauherr</title><desc id="isx-flow-gate-de-d">Der Bauherr legt die Messlatte fest; der Auftragnehmer prüft das Modell vor dem Versand dagegen. Das Tor öffnet sich nur bei grünem Modell, so erhält der Bauherr nie eine Lieferung, von der man schon weiß, dass sie durchfällt.</desc><defs><filter id="isx-fg-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs><g class="isx"><g class="fc"><path class="c0" d="M228.4 -66.9L367.5 98.7L531.9 59.9L392.8 -105.7Z"/><path class="c1" d="M228.4 -64.3L367.5 101.2L367.5 98.7L228.4 -66.9Z"/><path class="c0" d="M3.6 -13.8L142.7 151.7L296.2 115.5L157.1 -50.1Z"/><path class="c1" d="M3.6 -11.3L142.7 154.3L142.7 151.7L3.6 -13.8Z"/><path class="c1" d="M367.5 101.2L531.9 62.4L531.9 59.9L367.5 98.7Z"/><path class="c1" d="M142.7 154.3L296.2 118.1L296.2 115.5L142.7 151.7Z"/><path class="f1" d="M188.2 -49.6L190.9 -46.4L190.9 -89.7L188.2 -92.9Z"/><path class="f1" d="M190.9 -46.4L196.9 -47.8L196.9 -91.1L190.9 -89.7Z"/><path class="f0" d="M188.2 -92.9L190.9 -89.7L196.9 -91.1L194.2 -94.3Z"/><path class="F1 r-f" d="M122.1 -22.2L141.8 -26.8L141.8 -36L122.1 -31.3Z"/><path class="F0 r-f" d="M44.8 -13.1L122.1 -31.3L141.8 -36L140 -38.1L43 -15.3Z"/><path class="F1 r-f" d="M44.8 -3.9L122.1 -22.2L122.1 -31.3L44.8 -13.1Z"/><path class="F1 r-f" d="M114.1 -20.2L127.8 -3.7L127.8 -12.8L114.1 -29.4Z"/><path class="F0 r-f" d="M129.5 -13.2L115.6 -29.8L114.1 -29.4L127.8 -12.8Z"/><path class="P1" d="M156.7 -8.7L157 -8.8L157 -17.9L156.7 -17.9Z"/><path class="P1" d="M149.7 -7L156.7 -8.7L156.7 -17.9L149.7 -16.2Z"/><path class="F1 r-bar" d="M191.7 -72.4L249.1 -4.2L249.1 -9.8L191.7 -78Z"/><path class="F0 r-bar" d="M191.7 -78L249.1 -9.8L252.9 -10.7L195.6 -78.9Z"/><path class="P0" d="M149.7 -16.2L156.7 -17.9L157 -17.9L156.4 -18.6L156.1 -18.6L131.2 -12.7L131.7 -12Z"/><path class="F1 r-f" d="M43 -6.1L44.8 -3.9L44.8 -13.1L43 -15.3Z"/><path class="P1" d="M131.7 -2.8L149.7 -7L149.7 -16.2L131.7 -12Z"/><path class="P1" d="M82.5 -12.7L96.2 3.8L96.2 -5.4L82.5 -21.9Z"/><path class="F1 r-f" d="M127.8 -3.7L129.5 -4L129.5 -13.2L127.8 -12.8Z"/><path class="P1" d="M131.2 -3.6L131.7 -2.8L131.7 -12L131.2 -12.7Z"/><path class="P0" d="M97.8 -5.8L84 -22.3L82.5 -21.9L96.2 -5.4Z"/><path class="P1" d="M126.9 -3.3L128.5 -1.4L128.5 -10.5L126.9 -12.5Z"/><path class="P1" d="M128.5 -1.4L132.2 -2.2L132.2 -11.4L128.5 -10.5Z"/><path class="P0" d="M132.2 -11.4L130.6 -13.3L126.9 -12.5L128.5 -10.5Z"/><path class="P1" d="M102.6 4L127.9 -2L127.9 -11.1L102.6 -5.2Z"/><path class="P1" d="M150 -7.1L163.9 9.6L163.9 0.5L150 -16.2Z"/><path class="P0" d="M165.3 0.2L151.3 -16.6L150 -16.2L163.9 0.5Z"/><path class="P1" d="M49.5 -5L63.3 11.5L63.3 2.3L49.5 -14.1Z"/><path class="P1" d="M96.2 3.8L97.8 3.4L97.8 -5.8L96.2 -5.4Z"/><path class="P0" d="M102.6 -5.2L127.9 -11.1L127.3 -11.8L102.1 -5.9L99.5 -5.3L100.1 -4.6Z"/><path class="P1 r-c" d="M415.2 6.1L434.9 1.5L434.9 -7.7L415.2 -3Z"/><path class="P1" d="M99.5 3.9L100.1 4.6L100.1 -4.6L99.5 -5.3Z"/><path class="P1" d="M100.1 4.6L102.6 4L102.6 -5.2L100.1 -4.6Z"/><path class="P1" d="M140.5 6.5L157.8 2.4L157.8 -6.7L140.5 -2.6Z"/><path class="P0" d="M64.9 2L51.1 -14.5L49.5 -14.1L63.3 2.3Z"/><path class="P1" d="M95.3 4.1L96.9 6L96.9 -3.1L95.3 -5.1Z"/><path class="P1" d="M96.9 6L100.6 5.2L100.6 -3.9L96.9 -3.1Z"/><path class="P0" d="M157.8 -6.7L157.4 -7.3L140 -3.2L140.5 -2.6Z"/><path class="F1 r-f" d="M131.7 -2L145.1 14.1L145.1 4.9L131.7 -11.2Z"/><path class="P1" d="M140 6L140.5 6.5L140.5 -2.6L140 -3.2Z"/><path class="P0" d="M100.6 -3.9L99 -5.9L95.3 -5.1L96.9 -3.1Z"/><path class="F0 r-f" d="M146.4 4.6L133 -11.5L131.7 -11.2L145.1 4.9Z"/><path class="P1" d="M69.7 11.7L96.3 5.4L96.3 -3.7L69.7 2.5Z"/><path class="P1" d="M118.1 11.8L139 6.9L139 -2.3L118.1 2.6Z"/><path class="P1" d="M163.9 9.6L165.3 9.3L165.3 0.2L163.9 0.5Z"/><path class="s0" d="M91.3 50.9L188.3 28L141.9 -27.3L44.8 -4.4Z"/><path class="P0" d="M139 -2.3L138.5 -2.9L117.6 2.1L118.1 2.6Z"/><path class="P1" d="M108.7 2.6L122.7 19.3L122.7 10.1L108.7 -6.6Z"/><path class="P0" d="M69.7 2.5L96.3 -3.7L95.7 -4.4L69.1 1.8L66.5 2.4L67.2 3.1Z"/><path class="P1" d="M63.3 11.5L64.9 11.1L64.9 2L63.3 2.3Z"/><path class="P1" d="M117.6 11.2L118.1 11.8L118.1 2.6L117.6 2.1Z"/><path class="P1" d="M66.5 11.6L67.2 12.3L67.2 3.1L66.5 2.4Z"/><path class="P1" d="M67.2 12.3L69.7 11.7L69.7 2.5L67.2 3.1Z"/><path class="P0 r-c" d="M337.9 15.2L415.2 -3L434.9 -7.7L433.1 -9.8L336 13Z"/><path class="P0" d="M124 9.8L110 -6.9L108.7 -6.6L122.7 10.1Z"/><path class="P1" d="M62.2 11.8L63.9 13.8L63.9 4.6L62.2 2.7Z"/><path class="P1" d="M63.9 13.8L67.6 12.9L67.6 3.8L63.9 4.6Z"/><path class="F1 r-f" d="M59.9 14L63.4 13.2L63.4 4L59.9 4.8Z"/><path class="F1 r-f" d="M59.3 13.3L59.9 14L59.9 4.8L59.3 4.1Z"/><path class="P1" d="M98.5 5.8L111.9 21.9L111.9 12.7L98.5 -3.4Z"/><path class="F1 r-f" d="M145.1 14.1L146.4 13.7L146.4 4.6L145.1 4.9Z"/><path class="P0" d="M67.6 3.8L66 1.8L62.2 2.7L63.9 4.6Z"/><path class="F0 r-f" d="M59.9 4.8L63.4 4L62.8 3.3L59.3 4.1Z"/><path class="P1 r-c" d="M337.9 24.4L415.2 6.1L415.2 -3L337.9 15.2Z"/><path class="P0" d="M113.2 12.3L99.8 -3.7L98.5 -3.4L111.9 12.7Z"/><path class="P1 r-c" d="M407.1 8.1L420.9 24.6L420.9 15.5L407.1 -1.1Z"/><path class="P1" d="M86.5 19.2L105.8 14.6L105.8 5.5L86.5 10Z"/><path class="P0 r-c" d="M422.6 15.1L408.7 -1.4L407.1 -1.1L420.9 15.5Z"/><path class="F1 r-f" d="M77 10L91 26.7L91 17.6L77 0.8Z"/><path class="P0" d="M105.8 5.5L105.3 4.9L85.9 9.5L86.5 10Z"/><path class="P1" d="M85.9 18.6L86.5 19.2L86.5 10L85.9 9.5Z"/><path class="P1" d="M122.7 19.3L124 19L124 9.8L122.7 10.1Z"/><path class="P1 r-c" d="M449.8 19.6L450.1 19.5L450.1 10.4L449.8 10.4Z"/><path class="F0 r-f" d="M92.3 17.2L78.4 0.5L77 0.8L91 17.6Z"/><path class="P1 r-c" d="M442.7 21.3L449.8 19.6L449.8 10.4L442.7 12.1Z"/><path class="P1" d="M75.3 32.3L172.4 9.6L172.4 0.4L75.3 23.2Z"/><path class="P1" d="M174.1 20.2L175.4 21.8L175.4 12.6L174.1 11.1Z"/><path class="P1" d="M66.2 13.4L79.6 29.4L79.6 20.3L66.2 4.2Z"/><path class="P1" d="M175.4 21.8L178.2 21.1L178.2 11.9L175.4 12.6Z"/><path class="P1" d="M111.9 21.9L113.2 21.5L113.2 12.3L111.9 12.7Z"/><path class="s1" d="M44.8 -2.4L91.3 53L91.3 50.9L44.8 -4.4Z"/><path class="P0" d="M75.3 23.2L172.4 0.4L171.1 -1.1L74 21.6Z"/><path class="P0" d="M178.2 11.9L177 10.4L174.1 11.1L175.4 12.6Z"/><path class="P0 r-c" d="M442.7 12.1L449.8 10.4L450.1 10.4L449.5 9.7L449.1 9.7L424.2 15.6L424.8 16.3Z"/><path class="P0" d="M81 19.9L67.6 3.9L66.2 4.2L79.6 20.3Z"/><path class="P1 r-c" d="M336 22.2L337.9 24.4L337.9 15.2L336 13Z"/><path class="P1 r-c" d="M424.8 25.5L442.7 21.3L442.7 12.1L424.8 16.3Z"/><path class="P1 r-c" d="M375.5 15.6L389.2 32.1L389.2 22.9L375.5 6.4Z"/><path class="P1 r-c" d="M420.9 24.6L422.6 24.3L422.6 15.1L420.9 15.5Z"/><path class="P1 r-c" d="M424.2 24.7L424.8 25.5L424.8 16.3L424.2 15.6Z"/><path class="P0 r-c" d="M390.9 22.6L377.1 6L375.5 6.4L389.2 22.9Z"/><path class="P1 r-c" d="M420 25L421.6 27L421.6 17.8L420 15.9Z"/><path class="f1" d="M248 21.5L250.7 24.7L250.7 -18.5L248 -21.7Z"/><path class="P1 r-c" d="M421.6 27L425.3 26.1L425.3 16.9L421.6 17.8Z"/><path class="F1 r-bar" d="M249.1 -4.2L252.9 -5.1L252.9 -10.7L249.1 -9.8Z"/><path class="F1 r-f" d="M91 26.7L92.3 26.4L92.3 17.2L91 17.6Z"/><path class="f1" d="M250.7 24.7L256.7 23.3L256.7 -19.9L250.7 -18.5Z"/><path class="P0 r-c" d="M425.3 16.9L423.7 15L420 15.9L421.6 17.8Z"/><path class="P1" d="M135.2 27.5L136.5 29L136.5 19.8L135.2 18.3Z"/><path class="P1" d="M136.5 29L139.4 28.3L139.4 19.2L136.5 19.8Z"/><path class="P1" d="M79.6 29.4L81 29.1L81 19.9L79.6 20.3Z"/><path class="P1 r-c" d="M395.7 32.3L421 26.3L421 17.2L395.7 23.1Z"/><path class="P1 r-c" d="M443.1 21.2L457 38L457 28.8L443.1 12.1Z"/><path class="P0" d="M139.4 19.2L138.1 17.6L135.2 18.3L136.5 19.8Z"/><path class="P0 r-c" d="M458.4 28.5L444.4 11.7L443.1 12.1L457 28.8Z"/><path class="P1" d="M74 30.8L75.3 32.3L75.3 23.2L74 21.6Z"/><path class="P1 r-c" d="M342.6 23.3L356.3 39.8L356.3 30.6L342.6 14.2Z"/><path class="P1 r-c" d="M389.2 32.1L390.9 31.7L390.9 22.6L389.2 22.9Z"/><path class="P0 r-c" d="M395.7 23.1L421 17.2L420.4 16.5L395.2 22.4L392.6 23L393.2 23.7Z"/><path class="P1 r-c" d="M392.6 32.2L393.2 32.9L393.2 23.7L392.6 23Z"/><path class="P1 r-c" d="M393.2 32.9L395.7 32.3L395.7 23.1L393.2 23.7Z"/><path class="P1 r-c" d="M433.6 34.9L450.9 30.7L450.9 21.6L433.6 25.7Z"/><path class="P0 r-c" d="M358 30.3L344.1 13.8L342.6 14.2L356.3 30.6Z"/><path class="P1 r-c" d="M388.3 32.4L389.9 34.4L389.9 25.2L388.3 23.3Z"/><path class="P1 r-c" d="M389.9 34.4L393.7 33.5L393.7 24.4L389.9 25.2Z"/><path class="f0" d="M248 -21.7L250.7 -18.5L256.7 -19.9L254 -23.1Z"/><path class="P0 r-c" d="M450.9 21.6L450.4 21.1L433.1 25.1L433.6 25.7Z"/><path class="P1 r-c" d="M424.8 26.3L438.2 42.4L438.2 33.2L424.8 17.1Z"/><path class="P1 r-c" d="M433.1 34.3L433.6 34.9L433.6 25.7L433.1 25.1Z"/><path class="P0 r-c" d="M393.7 24.4L392.1 22.4L388.3 23.3L389.9 25.2Z"/><path class="P0 r-c" d="M439.5 32.9L426.1 16.8L424.8 17.1L438.2 33.2Z"/><path class="P1" d="M99.1 35.9L100.4 37.5L100.4 28.3L99.1 26.7Z"/><path class="P1 r-c" d="M362.8 40L389.4 33.7L389.4 24.6L362.8 30.8Z"/><path class="P1" d="M100.4 37.5L103.3 36.8L103.3 27.6L100.4 28.3Z"/><path class="P1 r-c" d="M411.2 40.1L432.1 35.2L432.1 26L411.2 30.9Z"/><path class="P1 r-c" d="M457 38L458.4 37.6L458.4 28.5L457 28.8Z"/><path class="f1" d="M257.7 33.2L260.4 36.4L260.4 -6.9L257.7 -10.1Z"/><path class="s1" d="M91.3 53L188.3 30.1L188.3 28L91.3 50.9Z"/><path class="P0" d="M103.3 27.6L102 26.1L99.1 26.7L100.4 28.3Z"/><path class="f1" d="M260.4 36.4L266.4 34.9L266.4 -8.3L260.4 -6.9Z"/><path class="s0 r-c" d="M384.4 79.2L481.4 56.3L434.9 1L337.9 23.9Z"/><path class="P0 r-c" d="M432.1 26L431.6 25.4L410.6 30.4L411.2 30.9Z"/><path class="P1 r-c" d="M401.7 30.9L415.7 47.6L415.7 38.4L401.7 21.7Z"/><path class="P0 r-c" d="M362.8 30.8L389.4 24.6L388.8 23.9L362.2 30.1L359.6 30.7L360.3 31.4Z"/><path class="P1 r-c" d="M356.3 39.8L358 39.4L358 30.3L356.3 30.6Z"/><path class="P1 r-c" d="M410.6 39.5L411.2 40.1L411.2 30.9L410.6 30.4Z"/><path class="P1 r-c" d="M359.6 39.9L360.3 40.6L360.3 31.4L359.6 30.7Z"/><path class="P1 r-c" d="M360.3 40.6L362.8 40L362.8 30.8L360.3 31.4Z"/><path class="P0 r-c" d="M417 38.1L403.1 21.4L401.7 21.7L415.7 38.4Z"/><path class="P1 r-c" d="M355.3 40.1L357 42.1L357 33L355.3 31Z"/><path class="P1 r-c" d="M357 42.1L360.7 41.2L360.7 32.1L357 33Z"/><path class="P1 r-c" d="M352.9 42.3L356.4 41.5L356.4 32.3L352.9 33.1Z"/><path class="P1 r-c" d="M352.3 41.6L352.9 42.3L352.9 33.1L352.3 32.4Z"/><path class="P1 r-c" d="M391.6 34.1L405 50.2L405 41L391.6 24.9Z"/><path class="P1 r-c" d="M438.2 42.4L439.5 42L439.5 32.9L438.2 33.2Z"/><path class="P0 r-c" d="M360.7 32.1L359.1 30.1L355.3 31L357 33Z"/><path class="P0 r-c" d="M352.9 33.1L356.4 32.3L355.9 31.6L352.3 32.4Z"/><path class="P0 r-c" d="M406.3 40.6L392.9 24.6L391.6 24.9L405 41Z"/><path class="P1 r-c" d="M379.5 47.5L398.9 43L398.9 33.8L379.5 38.3Z"/><path class="f0" d="M257.7 -10.1L260.4 -6.9L266.4 -8.3L263.8 -11.5Z"/><path class="P1 r-c" d="M370.1 38.3L384.1 55L384.1 45.9L370.1 29.1Z"/><path class="P0 r-c" d="M398.9 33.8L398.3 33.2L379 37.8L379.5 38.3Z"/><path class="P1 r-c" d="M379 46.9L379.5 47.5L379.5 38.3L379 37.8Z"/><path class="P1 r-c" d="M415.7 47.6L417 47.3L417 38.1L415.7 38.4Z"/><path class="P0 r-c" d="M385.4 45.5L371.5 28.8L370.1 29.1L384.1 45.9Z"/><path class="P1 r-c" d="M368.3 60.6L465.5 37.9L465.5 28.7L368.3 51.5Z"/><path class="P1 r-c" d="M467.1 48.5L468.5 50.1L468.5 40.9L467.1 39.4Z"/><path class="P1 r-c" d="M359.3 41.7L372.6 57.7L372.6 48.6L359.3 32.5Z"/><path class="P1 r-c" d="M468.5 50.1L471.3 49.4L471.3 40.2L468.5 40.9Z"/><path class="P1 r-c" d="M405 50.2L406.3 49.8L406.3 40.6L405 41Z"/><path class="s1 r-c" d="M337.9 25.9L384.4 81.3L384.4 79.2L337.9 23.9Z"/><path class="P0 r-c" d="M368.3 51.5L465.5 28.7L464.2 27.2L367 49.9Z"/><path class="P0 r-c" d="M471.3 40.2L470.1 38.7L467.1 39.4L468.5 40.9Z"/><path class="P0 r-c" d="M374 48.2L360.6 32.2L359.3 32.5L372.6 48.6Z"/><path class="P1 r-c" d="M384.1 55L385.4 54.7L385.4 45.5L384.1 45.9Z"/><path class="P1 r-c" d="M428.3 55.8L429.5 57.3L429.5 48.1L428.3 46.6Z"/><path class="P1 r-c" d="M429.5 57.3L432.4 56.6L432.4 47.5L429.5 48.1Z"/><path class="P1 r-c" d="M372.6 57.7L374 57.4L374 48.2L372.6 48.6Z"/><path class="P0 r-c" d="M432.4 47.5L431.2 45.9L428.3 46.6L429.5 48.1Z"/><path class="P1 r-c" d="M367 59.1L368.3 60.6L368.3 51.5L367 49.9Z"/><path class="P1 r-pole" d="M260.1 8.9L261.8 10.9L261.8 -101L260.1 -103Z"/><path class="P1 r-pole" d="M261.8 10.9L265.6 10L265.6 -101.9L261.8 -101Z"/><path class="P1 r-c" d="M392.2 64.2L393.5 65.8L393.5 56.6L392.2 55.1Z"/><path class="P1 r-c" d="M393.5 65.8L396.3 65.1L396.3 55.9L393.5 56.6Z"/><path class="s1 r-c" d="M384.4 81.3L481.4 58.4L481.4 56.3L384.4 79.2Z"/><path class="P0 r-c" d="M396.3 55.9L395.1 54.4L392.2 55.1L393.5 56.6Z"/><path class="P0 r-pole" d="M260.1 -103L261.8 -101L265.6 -101.9L263.9 -103.9Z"/><path class="f1" d="M317.5 104.3L320.2 107.5L320.2 64.3L317.5 61.1Z"/><path class="f1" d="M320.2 107.5L326.2 106.1L326.2 62.8L320.2 64.3Z"/><path class="f0" d="M317.5 61.1L320.2 64.3L326.2 62.8L323.6 59.7Z"/></g><g class="marks"><path class="arw danger" d="M189.8 -14.9L214.4 -20.7M205.8 -23.1L214.4 -20.7L207.7 -14.7"/><path class="arw ok" d="M240.1 72.4L349.8 46.5M341.1 44.1L349.8 46.5L343.1 52.5"/><g class="chk"><circle cx="296.6" cy="-84.4" r="10"/><path d="M292.1 -84.4l3.2 3.4l6 -6.8"/></g></g><g class="pin muted n1"><path class="ld" d="M52.7 25L22.7 65"/><circle class="dot" cx="52.7" cy="25" r="3.5"/><circle class="bub" cx="22.7" cy="65" r="15"/><text x="22.7" y="70.5">1</text></g><g class="pin danger n2"><path class="ld" d="M222.7 -43.5L202.7 -87.5"/><circle class="dot" cx="222.7" cy="-43.5" r="3.5"/><circle class="bub" cx="202.7" cy="-87.5" r="15"/><text x="202.7" y="-82">2</text></g><g class="pin ok n3"><path class="ld" d="M262.6 -102.4L296.6 -122.4"/><circle class="dot" cx="262.6" cy="-102.4" r="3.5"/><circle class="bub" cx="296.6" cy="-122.4" r="15"/><text x="296.6" y="-116.9">3</text></g><g class="pin ok n4"><path class="ld" d="M492.3 20.5L522.3 56.5"/><circle class="dot" cx="492.3" cy="20.5" r="3.5"/><circle class="bub" cx="522.3" cy="56.5" r="15"/><text x="522.3" y="62">4</text></g></g></svg></div><div class="isx-side"><div><p class="isx-k">Lieferung · Abnahmetor</p><p class="isx-t">Ein Prüftor zwischen Auftragnehmer und Bauherr</p></div><ol class="isx-notes"><li><span class="isx-n muted">1</span><span>Seite des Auftragnehmers: das Modell wird vor dem Versand geprüft.</span></li><li><span class="isx-n danger">2</span><span>Tor geschlossen: 5 Elemente erfüllen noch nicht. Die Lieferung wartet.</span></li><li><span class="isx-n ok">3</span><span>Tor offen: alle Regeln erfüllt.</span></li><li><span class="isx-n ok">4</span><span>Seite des Bauherrn: die Lieferung kommt bereits geprüft an.</span></li></ol><ul class="isx-legend"><li><svg class="isx-cube" viewBox="0 0 16 16" aria-hidden="true"><g class="isx"><path class="P0" d="M8 1.5 14.5 5 8 8.5 1.5 5z"/><path class="P1" d="M1.5 5 8 8.5V15L1.5 11.5z"/><path class="P2" d="M14.5 5 8 8.5V15l6.5-3.5z"/></g></svg>Bestanden</li><li><svg class="isx-cube" viewBox="0 0 16 16" aria-hidden="true"><g class="isx"><path class="F0" d="M8 1.5 14.5 5 8 8.5 1.5 5z"/><path class="F1" d="M1.5 5 8 8.5V15L1.5 11.5z"/><path class="F2" d="M14.5 5 8 8.5V15l6.5-3.5z"/></g></svg>Nicht bestanden</li></ul></div></div></figure><script>(function(){if(window.__isx)return;window.__isx=1;function bind(){document.querySelectorAll('.isx-fig[data-isx]:not([data-isx-bound])').forEach(function(fig){fig.setAttribute('data-isx-bound','');var up=false,t=fig.querySelector('[data-isx-act=toggle]'),r=fig.querySelector('[data-isx-act=replay]');function sp(p){fig.classList.toggle('isx-paused',p);if(t){t.setAttribute('aria-pressed',String(p));t.setAttribute('aria-label',(p?t.dataset.play:t.dataset.pause)||'')}}function st(){fig.classList.remove('isx-on');void fig.offsetWidth;fig.classList.add('isx-on')}t&&t.addEventListener('click',function(){up=!fig.classList.contains('isx-paused');sp(up)});r&&r.addEventListener('click',function(){up=false;sp(false);st()});if(!('IntersectionObserver' in window)){st();return}new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!fig.classList.contains('isx-on'))st();if(!up)sp(false)}else if(fig.classList.contains('isx-on'))sp(true)})},{threshold:.35}).observe(fig)})}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',bind):bind()})()</script><figure class="isx-fig isx-fig-bcf-roundtrip isx-s-bcf-roundtrip" data-isx><style>@media (prefers-reduced-motion:no-preference){.isx-on.isx-s-bcf-roundtrip .fc{animation:isx-in 0.9s cubic-bezier(.2,.7,.2,1) 0s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(1){animation:isx-note 0.5s ease-out 0.5s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(1)::after{animation:isx-lit 1.8s ease-out 0.5s both}.isx-on.isx-s-bcf-roundtrip .pin.n1{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 0.5s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(2){animation:isx-note 0.5s ease-out 1.5s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(2)::after{animation:isx-lit 1.8s ease-out 1.5s both}.isx-on.isx-s-bcf-roundtrip .pin.n2{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 1.5s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(3){animation:isx-note 0.5s ease-out 3.1s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(3)::after{animation:isx-lit 1.8s ease-out 3.1s both}.isx-on.isx-s-bcf-roundtrip .pin.n3{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 3.1s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(4){animation:isx-note 0.5s ease-out 4.4s both}.isx-on.isx-s-bcf-roundtrip .isx-notes li:nth-child(4)::after{animation:isx-lit 1.8s ease-out 4.4s both}.isx-on.isx-s-bcf-roundtrip .pin.n4{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 4.4s both}.isx-on.isx-s-bcf-roundtrip .fr{animation:isx-in 0.7s cubic-bezier(.2,.7,.2,1) 0.6s both}.isx-on.isx-s-bcf-roundtrip .arw.accent{animation:isx-in 0.5s cubic-bezier(.2,.7,.2,1) 1.3s both}.isx-on.isx-s-bcf-roundtrip .r-go{animation:isx-rt-go 1.6s cubic-bezier(.2,.7,.2,1) 1.5s both}.isx-on.isx-s-bcf-roundtrip .chip.accent{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 2.4s both}.isx-on.isx-s-bcf-roundtrip .r-b{animation:isx-in 0.7s cubic-bezier(.2,.7,.2,1) 2.9s both}.isx-on.isx-s-bcf-roundtrip .arw.ok{animation:isx-in 0.5s cubic-bezier(.2,.7,.2,1) 4.2s both}.isx-on.isx-s-bcf-roundtrip .r-back{animation:isx-rt-back 1.6s cubic-bezier(.2,.7,.2,1) 4.4s both}.isx-on.isx-s-bcf-roundtrip .chk{animation:isx-pop 0.5s cubic-bezier(.2,.7,.2,1) 5.3s both}.isx-on.isx-s-bcf-roundtrip .isx-card{animation:isx-side 0.7s cubic-bezier(.2,.7,.2,1) 6.2s both}.isx-on.isx-s-bcf-roundtrip .isx-legend{animation:isx-note 0.6s ease-out 6.2s both}}@keyframes isx-rt-go{0%{translate:-265px 0;opacity:0}12%,88%{opacity:1}100%{translate:265px 0;opacity:0}}@keyframes isx-rt-back{0%{translate:265px 0;opacity:0}12%,88%{opacity:1}100%{translate:-265px 0;opacity:0}}</style><div class="isx-ctl"><button type="button" data-isx-act="toggle" aria-pressed="false" aria-label="Pause" data-pause="Pause" data-play="Abspielen"><span class="ip" aria-hidden="true">❚❚</span><span class="ir" aria-hidden="true">▶</span></button><button type="button" data-isx-act="replay" aria-label="Wiederholen"><span aria-hidden="true">↻</span></button></div><div class="isx-grid"><div class="isx-stage"><svg class="isx-svg" viewBox="-14 -14 938 350" role="img" aria-labelledby="isx-bcf-roundtrip-de-t isx-bcf-roundtrip-de-d"><title id="isx-bcf-roundtrip-de-t">Ein Issue, zwei Teams, zwei Programme</title><desc id="isx-bcf-roundtrip-de-d">Der Koordinator erstellt das Issue in einem Programm; der TGA-Planer öffnet es in einem anderen, mit derselben Kamera und denselben ausgewählten Elementen. Die Antwort nimmt denselben Weg zurück.</desc><defs><filter id="isx-rt-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs><g class="isx"><rect class="win" x="0" y="0" width="380" height="280" rx="10"/><path class="wbar" d="M10 0h360a10 10 0 0 1 10 10v18h-380v-18a10 10 0 0 1 10-10z"/><circle class="wdot" cx="18" cy="14" r="4"/><circle class="wdot" cx="32" cy="14" r="4"/><circle class="wdot" cx="46" cy="14" r="4"/><g transform="translate(185.3 -3.4)"><g class="fc"><path class="w2" d="M-23.3 139.3L15 116.4L15 86.3L-23.3 109.1Z"/><path class="w0" d="M-24.6 108.5L-23.3 109.1L15 86.3L13.8 85.7Z"/><path class="w1" d="M-24.6 138.6L-23.3 139.3L-23.3 109.1L-24.6 108.5Z"/><path class="w1" d="M-28.7 141L30.4 170.5L30.4 140.3L-28.7 110.9Z"/><path class="w2" d="M47.7 170.5L82.1 150L82.1 119.8L47.7 140.3Z"/><path class="w0" d="M-28.7 110.9L30.4 140.3L34.3 138.1L-24.8 108.6Z"/><path class="w0" d="M77.9 117.7L43.6 138.2L47.7 140.3L82.1 119.8Z"/><path class="w2" d="M30.4 170.5L34.3 168.2L34.3 138.1L30.4 140.3Z"/><path class="w1" d="M43.6 168.4L47.7 170.5L47.7 140.3L43.6 138.2Z"/><path class="w2" d="M78.8 189.9L116.8 167.2L116.8 137.1L78.8 159.8Z"/><path class="w1" d="M42.7 176.5L51 180.7L51 150.6L42.7 146.3Z"/><path class="s0" d="M-124.7 198.1L7.8 264.2L146.3 182L13.8 115.8Z"/><path class="w0" d="M112.5 135L74.3 157.7L78.8 159.8L116.8 137.1Z"/><path class="o1" d="M51.5 180.2L74 191.7L74 161.5L51.5 150.1Z"/><path class="w1" d="M74.3 187.8L78.8 189.9L78.8 159.8L74.3 157.7Z"/><path class="b2" d="M39.2 178.7L50.1 172L50.1 73.4L39.2 80.1Z"/><path class="b1" d="M27.3 172.7L39.2 178.7L39.2 80.1L27.3 74.1Z"/><path class="o2" d="M74 191.7L74.5 191.2L74.5 161.1L74 161.5Z"/><path class="o0" d="M51.8 149.9L51.5 150.1L74 161.5L74.5 161.1Z"/><path class="w0" d="M46.6 144.1L42.7 146.3L51 150.6L104.1 176.9L108 174.6L54.8 148.1Z"/><path class="w1" d="M51 180.7L104.1 207L104.1 176.9L51 150.6Z"/><path class="w2" d="M-56.5 232L35.2 177.1L35.2 147L-56.5 201.8Z"/><path class="k" d="M104.1 207L108 204.7L108 174.6L104.1 176.9Z"/><path class="b0" d="M38 67.6L27.3 74.1L39.2 80.1L50.1 73.4Z"/><path class="w0" d="M29.8 144.4L-61.6 199.2L-56.5 201.8L35.2 147Z"/><path class="k" d="M7.8 270.3L146.3 188L146.3 182L7.8 264.2Z"/><path class="s1" d="M-124.7 204.2L7.8 270.3L7.8 264.2L-124.7 198.1Z"/><path class="d0 r-duct" d="M-78 71.5L70.4 145.6L87.4 135.5L-61 61.4Z"/><path class="d1 r-duct" d="M-78 83.6L70.4 157.6L70.4 145.6L-78 71.5Z"/><path class="w1" d="M-61.6 229.4L-56.5 232L-56.5 201.8L-61.6 199.2Z"/><path class="F2 r-hit" d="M-55.6 147.5L36.4 92.4L36.4 78.8L-55.6 133.9Z"/><path class="k" d="M-136.8 205.3L-4.3 271.4L-4.3 241.3L-136.8 175.2Z"/><path class="F0 r-hit" d="M29.6 75.4L-62.5 130.3L-55.6 133.9L36.4 78.8Z"/><path class="w0" d="M-4.3 241.3L7.6 234.2L-124.9 168.1L-136.8 175.2Z"/><path class="d2 r-duct" d="M70.4 157.6L87.4 147.5L87.4 135.5L70.4 145.6Z"/><path class="F1 r-hit" d="M-62.5 143.9L-55.6 147.5L-55.6 133.9L-62.5 130.3Z"/><path class="k" d="M-4.3 271.4L7.6 264.3L7.6 234.2L-4.3 241.3Z"/></g><g class="fr f"><path class="frf" d="M25.6 91.4L-17.4 93L-18 111.7L25.1 110.1Z"/><path class="frl" d="M-3.5 15L25.6 91.4"/><path class="frl" d="M-3.5 15L-17.4 93"/><path class="frl" d="M-3.5 15L-18 111.7"/><path class="frl" d="M-3.5 15L25.1 110.1"/><path class="frw" d="M25.6 91.4L-17.4 93L-18 111.7L25.1 110.1Z"/><g class="cam" transform="translate(-3.5 15)"><rect x="-13" y="-9" width="22" height="18" rx="3"/><path d="M9 -5L17 -9V9L9 5Z"/><circle cx="-2" cy="0" r="4.5" class="lens"/></g></g><g class="cl"><circle cx="3.8" cy="101.5" r="9" class="clh"/><circle cx="3.8" cy="101.5" r="6" class="clb"/><circle cx="1.9" cy="99.6" r="2.3" class="clc"/></g></g><g class="r-b"><rect class="win" x="530" y="0" width="380" height="280" rx="10"/><path class="wbar" d="M540 0h360a10 10 0 0 1 10 10v18h-380v-18a10 10 0 0 1 10-10z"/><circle class="wdot" cx="548" cy="14" r="4"/><circle class="wdot" cx="562" cy="14" r="4"/><circle class="wdot" cx="576" cy="14" r="4"/><g transform="translate(154.2 385.6)"><g class="fc"><path class="w1" d="M491.5 -234.5L540.7 -220L540.7 -251.4L491.5 -265.9Z"/><path class="w0" d="M491.5 -265.9L540.7 -251.4L543.5 -254L494.5 -268.4Z"/><path class="w2" d="M532.7 -207.2L569.2 -238.4L569.2 -269.8L532.7 -238.5Z"/><path class="w2" d="M540.7 -220L543.5 -222.7L543.5 -254L540.7 -251.4Z"/><path class="o2" d="M531.7 -207.3L547.7 -220.6L547.7 -252L531.7 -238.7Z"/><path class="w0" d="M521.8 -235.1L526.7 -233.6L532.7 -238.5L569.2 -269.8L564.2 -271.3L527.5 -240Z"/><path class="o0" d="M531.3 -238.8L531.7 -238.7L547.7 -252L546.7 -252.2Z"/><path class="w1" d="M467.5 -214.1L511.9 -201.1L511.9 -232.5L467.5 -245.5Z"/><path class="o1" d="M531.3 -207.4L531.7 -207.3L531.7 -238.7L531.3 -238.8Z"/><path class="w2" d="M526.7 -202.3L532.7 -207.2L532.7 -238.5L526.7 -233.6Z"/><path class="w0" d="M467.5 -245.5L511.9 -232.5L514.8 -235L470.5 -248Z"/><path class="w1" d="M521.8 -203.8L526.7 -202.3L526.7 -233.6L521.8 -235.1Z"/><path class="w2" d="M511.9 -201.1L514.8 -203.6L514.8 -235L511.9 -232.5Z"/><path class="s0" d="M601.1 -123.9L693 -202L515 -254.4L423 -176.3Z"/><path class="b2" d="M523.1 -193.9L531.5 -200.9L531.5 -303.6L523.1 -296.5Z"/><path class="b1" d="M509.2 -198L523.1 -193.9L523.1 -296.5L509.2 -300.6Z"/><path class="w1" d="M526 -195.5L644.4 -161L644.4 -192.4L526 -226.9Z"/><path class="w2" d="M477.6 -160.3L518.5 -195.1L518.5 -226.4L477.6 -191.6Z"/><path class="w0" d="M526 -226.9L644.4 -192.4L648.1 -195.4L529.5 -230.1Z"/><path class="w0" d="M477.6 -191.6L518.5 -226.4L513.6 -227.9L472.6 -193.1Z"/><path class="b0" d="M509.2 -300.6L523.1 -296.5L531.5 -303.6L517.1 -307.7Z"/><path class="s2" d="M601.1 -117.6L693 -195.7L693 -202L601.1 -123.9Z"/><path class="k" d="M423 -176.3L472.4 -161.8L472.4 -193.2L423 -207.7Z"/><path class="w0" d="M472.4 -193.2L473.2 -194L423.8 -208.4L423 -207.7Z"/><path class="w2" d="M644.4 -161L648.1 -164L648.1 -195.4L644.4 -192.4Z"/><path class="w2" d="M472.4 -161.8L473.2 -162.6L473.2 -194L472.4 -193.2Z"/><path class="k" d="M472.6 -161.7L477.6 -160.3L477.6 -191.6L472.6 -193.1Z"/><path class="d0 r-duct" d="M525.2 -233.7L628.2 -321.2L606.3 -327.6L503.3 -240.2Z"/><path class="d2 r-duct" d="M525.2 -221.2L628.2 -308.6L628.2 -321.2L525.2 -233.7Z"/><path class="k" d="M616.6 -119.3L708.5 -197.4L708.5 -228.7L616.6 -150.7Z"/><path class="k" d="M423 -170L601.1 -117.6L601.1 -123.9L423 -176.3Z"/><path class="w0" d="M708.5 -228.7L693.2 -233.3L601.3 -155.2L616.6 -150.7Z"/><path class="F1 r-hit" d="M525 -283.8L643.7 -249L643.7 -263.1L525 -297.9Z"/><path class="F0 r-hit" d="M525 -297.9L643.7 -263.1L648.8 -267.2L529.7 -302Z"/><path class="F2 r-hit" d="M643.7 -249L648.8 -253.1L648.8 -267.2L643.7 -263.1Z"/><path class="k" d="M601.3 -123.8L616.6 -119.3L616.6 -150.7L601.3 -155.2Z"/><path class="d1 r-duct" d="M503.3 -227.6L525.2 -221.2L525.2 -233.7L503.3 -240.2Z"/></g><g class="cl"><circle cx="565.1" cy="-281.7" r="9" class="clh"/><circle cx="565.1" cy="-281.7" r="6" class="clb"/><circle cx="563.2" cy="-283.6" r="2.3" class="clc"/></g></g></g><path class="arw accent" d="M394 92L516 92M508.1 87.7L516 92L508.1 96.3"/><g class="chip accent"><rect x="427" y="80" width="56" height="24" rx="12"/><text x="455" y="96.5">.bcf</text></g><path class="arw ok" d="M516 196L394 196M401.9 200.3L394 196L401.9 191.7"/><g class="chk"><circle cx="455" cy="196" r="12"/><path d="M449.6 196l3.8 4.1l7.2 -8.2"/></g><g class="r-ghost"><g class="r-go"><g class="chip accent"><rect x="427" y="80" width="56" height="24" rx="12"/><text x="455" y="96.5">.bcf</text></g></g><g class="r-back"><g class="chk"><circle cx="455" cy="196" r="12"/><path d="M449.6 196l3.8 4.1l7.2 -8.2"/></g></g></g><g class="pin accent n1"><path class="ld" d="M60 274L40 314"/><circle class="dot" cx="60" cy="274" r="3.5"/><circle class="bub" cx="40" cy="314" r="15"/><text x="40" y="319.5">1</text></g><g class="pin accent n2"><path class="ld" d="M455 78L455 50"/><circle class="dot" cx="455" cy="78" r="3.5"/><circle class="bub" cx="455" cy="50" r="15"/><text x="455" y="55.5">2</text></g><g class="pin accent n3"><path class="ld" d="M850 274L870 314"/><circle class="dot" cx="850" cy="274" r="3.5"/><circle class="bub" cx="870" cy="314" r="15"/><text x="870" y="319.5">3</text></g><g class="pin ok n4"><path class="ld" d="M455 210L455 240"/><circle class="dot" cx="455" cy="210" r="3.5"/><circle class="bub" cx="455" cy="240" r="15"/><text x="455" y="245.5">4</text></g></g></svg></div><div class="isx-side"><div><p class="isx-k">BCF · Hin und zurück</p><p class="isx-t">Ein Issue, zwei Teams, zwei Programme</p></div><ol class="isx-notes"><li><span class="isx-n accent">1</span><span>Koordinator: das Issue wird mit Kamera und kollidierenden Elementen erstellt.</span></li><li><span class="isx-n accent">2</span><span>Die BCF-Datei enthält Kamera, Element-GUIDs, Snapshot und Kommentare.</span></li><li><span class="isx-n accent">3</span><span>TGA-Planer: ein anderes Programm öffnet dieselbe Ansicht.</span></li><li><span class="isx-n ok">4</span><span>Die Antwort (behoben, mit Kommentar) geht zurück an den Koordinator.</span></li></ol><ul class="isx-legend"><li><svg class="isx-cube" viewBox="0 0 16 16" aria-hidden="true"><g class="isx"><path class="F0" d="M8 1.5 14.5 5 8 8.5 1.5 5z"/><path class="F1" d="M1.5 5 8 8.5V15L1.5 11.5z"/><path class="F2" d="M14.5 5 8 8.5V15l6.5-3.5z"/></g></svg>Kollision</li><li><svg class="isx-cube" viewBox="0 0 16 16" aria-hidden="true"><g class="isx"><path class="d0" d="M8 1.5 14.5 5 8 8.5 1.5 5z"/><path class="d1" d="M1.5 5 8 8.5V15L1.5 11.5z"/><path class="d2" d="M14.5 5 8 8.5V15l6.5-3.5z"/></g></svg>Lüftungskanäle</li><li><svg class="isx-cube" viewBox="0 0 16 16" aria-hidden="true"><g class="isx"><path class="b0" d="M8 1.5 14.5 5 8 8.5 1.5 5z"/><path class="b1" d="M1.5 5 8 8.5V15L1.5 11.5z"/><path class="b2" d="M14.5 5 8 8.5V15l6.5-3.5z"/></g></svg>Tragwerk</li></ul></div></div></figure><script>(function(){if(window.__isx)return;window.__isx=1;function bind(){document.querySelectorAll('.isx-fig[data-isx]:not([data-isx-bound])').forEach(function(fig){fig.setAttribute('data-isx-bound','');var up=false,t=fig.querySelector('[data-isx-act=toggle]'),r=fig.querySelector('[data-isx-act=replay]');function sp(p){fig.classList.toggle('isx-paused',p);if(t){t.setAttribute('aria-pressed',String(p));t.setAttribute('aria-label',(p?t.dataset.play:t.dataset.pause)||'')}}function st(){fig.classList.remove('isx-on');void fig.offsetWidth;fig.classList.add('isx-on')}t&&t.addEventListener('click',function(){up=!fig.classList.contains('isx-paused');sp(up)});r&&r.addEventListener('click',function(){up=false;sp(false);st()});if(!('IntersectionObserver' in window)){st();return}new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!fig.classList.contains('isx-on'))st();if(!up)sp(false)}else if(fig.classList.contains('isx-on'))sp(true)})},{threshold:.35}).observe(fig)})}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',bind):bind()})()</script><div class="stepper" data-steps="4">
+          <div role="tablist" class="st-tabs">
+            <button type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true" tabindex="0"><span>Schritt 1</span>Anforderungen laden</button>
+            <button type="button" role="tab" id="st-1" aria-controls="sp-1" aria-selected="false" tabindex="-1"><span>Schritt 2</span>Der Lieferant prüft</button>
+            <button type="button" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1"><span>Schritt 3</span>Fehler finden</button>
+            <button type="button" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1"><span>Schritt 4</span>Bericht erhalten</button>
+          </div>
+          <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
+            <p>Ihre IDS-Datei oder eine Vorlage je Gewerk wird zu den Projektregeln.</p>
+            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="Modell und IDS-Anforderungen im Viewer geladen" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light.jpg" width="1280" height="720" alt="Modell und IDS-Anforderungen im Viewer geladen" loading="lazy" decoding="async" /><span class="co" style="left:36.6%;top:44.6%" aria-hidden="true">1</span><span class="co" style="left:53.8%;top:44.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>IDS-Datei geladen</li><li>5 Anforderungen (Specs)</li></ol>
+          </div>
+          <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
+            <p>Der Nachunternehmer öffnet den Link und sieht vor dem Versand, welche Anforderungen fehlschlagen.</p>
+            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="IDS-Prüfergebnis mit nicht erfüllten Anforderungen" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light.jpg" width="1280" height="720" alt="IDS-Prüfergebnis mit nicht erfüllten Anforderungen" loading="lazy" decoding="async" /><span class="co" style="left:32.3%;top:60.4%" aria-hidden="true">1</span><span class="co" style="left:44%;top:60.4%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>Score 65 / 100</li><li>1 Anforderung nicht erfüllt</li></ol>
+          </div>
+          <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
+            <p>Jede nicht erfüllte Anforderung zeigt auf die Elemente in 3D und das fehlende Merkmal.</p>
+            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="Fehlerhafte Elemente im 3D-Modell hervorgehoben" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light.jpg" width="1280" height="720" alt="Fehlerhafte Elemente im 3D-Modell hervorgehoben" loading="lazy" decoding="async" /><span class="co" style="left:24%;top:76.8%" aria-hidden="true">1</span><span class="co" style="left:44%;top:81.2%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>Fehlende Regel: 0 von 57 Wänden</li><li>Element, GUID und fehlendes Pset_WallCommon.FireRating</li></ol>
+          </div>
+          <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
+            <p>Die Lieferung kommt mit ihrem Ergebnis, bereit zum Annehmen, Zurückschicken oder Weiterleiten als BCF.</p>
+            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="Exportdialog mit Bericht- und BCF-Optionen" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light.jpg" width="1280" height="720" alt="Exportdialog mit Bericht- und BCF-Optionen" loading="lazy" decoding="async" /><span class="co" style="left:81.3%;top:75.5%" aria-hidden="true">1</span><span class="co" style="left:80.5%;top:79.6%" aria-hidden="true">2</span></div>
+            <ol class="co-list"><li>HTML-Bericht</li><li>BCF für BIMcollab / Solibri</li></ol>
+          </div>
+          <div class="st-nav"><button type="button" class="ghost" data-step="-1">Zurück</button><button type="button" class="ghost" data-step="1">Weiter</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Ihre Zahlen</p>
+        <h2>Was die manuelle Prüfung Sie heute kostet</h2>
+        <p class="sub">Passen Sie die Werte an Ihre Projekte an. Das Ergebnis ist eine Schätzung mit Ihren Daten, kein Versprechen.</p>
+        <form class="roi" id="roi" data-plan="149" onsubmit="return false">
+          <table class="sheet">
+            <tbody>
+            <tr><th scope="row"><label for="roi-models">Erhaltene IFC-Modelle pro Monat</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-models" value="20" min="0" max="2000" step="1" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row"><label for="roi-hours">Stunden für die manuelle Prüfung eines Modells</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-hours" value="1.5" min="0" max="40" step="0.25" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row"><label for="roi-returned">Anteil, der zur Nachbesserung zurückgeht (%)</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-returned" value="40" min="0" max="100" step="5" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row"><label for="roi-rate">Kosten einer Stunde (€)</label></th><td class="num"><input type="number" inputmode="decimal" id="roi-rate" value="45" min="0" max="500" step="1" /></td><td class="why">Beispiel</td></tr>
+            <tr><th scope="row">Anteil der eingesparten Prüfzeit</th><td class="num">75 %</td><td class="why">unsere Annahme</td></tr>
+            </tbody>
+            <tbody class="out" aria-live="polite">
+            <tr><th scope="row">Prüfstunden, die Sie monatlich zurückgewinnen könnten</th><td class="num" id="roi-h">–</td><td class="why"></td></tr>
+            <tr><th scope="row">Was diese Stunden kosten</th><td class="num" id="roi-m">–</td><td class="why"></td></tr>
+            <tr><th scope="row">Projekt-Tarif</th><td class="num">−149 €</td><td class="why">Project-Plan: 149 € pro Monat und aktivem Projekt.</td></tr>
+            <tr class="total"><th scope="row">Nach Abzug des Project-Plans</th><td class="num" id="roi-n">–</td><td class="why"></td></tr>
+            </tbody>
+          </table>
+        </form>
+        <ol class="src assume" aria-label="Annahmen hinter der Schätzung">
+          <li>Jedes zurückgeschickte Modell wird erneut vollständig geprüft, eine Runde kostet also so viel wie die erste Prüfung.</li>
+          <li>Wenn Lieferanten vor dem Versand gegen Ihre Anforderungen prüfen, entfallen etwa 75 % Ihrer Prüfzeit; Bericht und Modell sehen Sie weiterhin durch. Dieser Anteil ist unsere Annahme, kein Messergebnis.</li>
+          <li>Die Standardwerte (20 Modelle, 1,5 h, 40 %, 45 €/h) sind ein Beispiel, kein Kundendurchschnitt.</li>
+        </ol>
+        <p class="src">Nur eine Schätzung. Rechnen Sie mit Ihren eigenen Zahlen und fragen Sie nach dem Pilot, um es an einem echten Projekt zu messen.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Preis</p>
+        <h2>Ein Preis pro aktivem Projekt</h2>
+        <div class="table-wrap"><table class="facts">
+          <tbody>
+            <tr><th scope="row">Project</th><td><strong>149 € / Monat (119 € bei jährlicher Abrechnung)</strong></td><td>5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), 150 Prüfungen im Monat, Projekthistorie und geteilte Berichte</td></tr>
+            <tr><th scope="row">Gründerangebot</th><td><strong>−30 % für 12 Monate</strong></td><td>Für die ersten 10 Projekte, gegen eine veröffentlichte Fallstudie und ein 30-minütiges Interview nach drei Monaten</td></tr>
+            <tr><th scope="row">Lieferanten</th><td><strong>0 €</strong></td><td>Sie prüfen im Browser ohne Konto. Genau darum geht es.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="after">Heute wird nichts berechnet: Der Early Access ist während der Pilotphase kostenlos. Preise zzgl. MwSt. Alle Pläne unter <a href="/de/preise/?role=receive">Preise</a>.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">FAQ</p>
+        <h2>Was Käufer fragen</h2>
+        <dl class="qa">
+          <div><dt>Wir haben schon ein Desktop-Prüfwerkzeug.</dt><dd>Behalten Sie es für die Koordination. Hier verlagert sich die erste Prüfung zum Lieferanten, bevor das Modell bei Ihnen ankommt, und der Lieferant braucht keine Lizenz.</dd></div>
+          <div><dt>Unsere Nachunternehmer nutzen kein weiteres Werkzeug.</dt><dd>Es gibt nichts zu installieren und kein Konto anzulegen: Sie öffnen einen Link und ziehen ihre Datei in den Browser.</dd></div>
+          <div><dt>Wir haben keine IDS-Datei.</dt><dd>Starten Sie mit einer Vorlage je Gewerk und passen Sie sie im Pilot gemeinsam mit uns an.</dd></div>
+          <div><dt>Wohin gehen unsere Modelle?</dt><dd>Die Prüfung läuft im Browser des Lieferanten; das Modell wird dafür nicht hochgeladen. Gespeichert werden nur das Ergebnis und der Liefernachweis, in der EU.</dd></div>
+          <div><dt>Ist die Lieferkontrolle heute verfügbar?</dt><dd>Die Prüfung selbst ja: Laden Sie ein IFC und eine IDS-Datei in den <a href="/de/ifc-validator-online/">kostenlosen Validator</a>. Projektlink, Historie und geteilte Berichte sind im Early Access mit fünf Pilotprojekten.</dd></div>
+          <div><dt>Können wir es an unserem eigenen Projekt testen?</dt><dd>Ja, das ist der Pilot: ein Projekt, zwei Plätze und 50 Prüfungen für 14 Tage, ohne Karte.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Vertrauen und Datenschutz</h2>
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Verarbeitung</th><td>Prüfungen laufen lokal im Browser: Die IFC-Datei wird dafür nicht hochgeladen.</td></tr>
+            <tr><th scope="row">Hosting</th><td>Hosting in der EU und DSGVO-konforme Analyse ohne Cookies.</td></tr>
+            <tr><th scope="row">Vertrag</th><td>Auftragsverarbeitungsvertrag für Pilotprojekte auf Anfrage.</td></tr>
+            <tr><th scope="row">Konto</th><td>Keine Karte für den Pilot; Sie können jederzeit aussteigen und Ihre Historie 30 Tage behalten.</td></tr>
+            <tr><th scope="row">Standards</th><td>IDS 1.0 und BCF, offene Standards von buildingSMART, also kein Lock-in.</td></tr>
+            <tr><th scope="row">Lizenz</th><td>MIT · <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">github.com/j03rul4nd/ifc-viewer-online</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section capture" id="early-access">
+      <div class="container">
+        <p class="label">Early Access</p>
+        <h2>Pilotplatz anfragen</h2>
+        <p class="sub">Hinterlassen Sie Ihre geschäftliche E-Mail. Wir antworten persönlich mit dem nächsten freien Termin und dem, was wir von Ihnen brauchen (eine IDS-Datei oder eine Anforderungsliste).</p>
+        <form class="form lead" data-offer="delivery" novalidate>
+          <div class="form-row">
+            <label>Geschäftliche E-Mail<input type="email" name="email" required autocomplete="email" placeholder="sie@firma.de" /></label>
+            <label>Unternehmen (optional)<input type="text" name="company" autocomplete="organization" /></label>
+          </div>
+          <button type="submit" class="btn" data-cta="delivery_form">Early Access anfragen</button>
+          <p class="msg" role="status"></p>
+          <p class="form-note">Wir nutzen Ihre E-Mail nur für die Antwort hierauf. Kein Newsletter, außer Sie wünschen ihn. <a href="/privacy/">Datenschutz</a>.</p>
+        </form>
+        <p class="free"><a href="/delivery/?demo=1" data-cta="delivery_bottom">Demo der IFC-Lieferkontrolle (auf Englisch) →</a></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Verwandte Seiten</p>
+        <ul class="related">
+          <li><a href="/de/ifc-pruefbericht/">IFC-Konformitätsbericht</a></li>
+          <li><a href="/de/fuer-bauunternehmen/">Seite für Bauunternehmen</a></li>
+          <li><a href="/de/fuer-ingenieurbueros/">engineering</a></li>
+          <li><a href="/de/ifc-validator-online/">Kostenlosen Validator</a></li>
+          <li><a href="/de/preise/?role=receive" data-cta="delivery_pricing">Preise</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
+    <div class="lc-in">
+      <h2 id="lc-next-h">Nächster Schritt</h2>
+      <p class="lc-lead">Health Score und fehlgeschlagene Regeln an einem echten IFC – in unter einer Minute. Kostenlos, im Browser. Es wird nichts hochgeladen.</p>
+      <div class="lc-acts">
+        <a class="lc-btn" href="/de/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Beispielmodell öffnen</a>
+        <a class="lc-link" href="/sign-up/" title="Prüfungen speichern und den Bericht mit Team oder Auftraggeber teilen.">Kostenloses Konto anlegen →</a>
+        <a class="lc-link" href="/de/preise/" title="Pro, Team und Modellannahme für alle, die Lieferungen prüfen.">Pläne vergleichen →</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="container">
+      <div class="links">
+        <a href="/de/">IFC Viewer Online</a>
+        <a href="/de/ifc-lieferkontrolle/">IFC-Lieferkontrolle</a>
+        <a href="/de/ifc-pruefbericht/">IFC-Konformitätsbericht</a>
+        <a href="/de/preise/">Preise</a>
+      </div>
+      <p class="copy">IFC Viewer Online © 2026 · MIT</p>
+    </div>
+  </footer>
+  <script type="application/json" id="offer-data">{
+  "page": "delivery",
+  "icp": "contractor",
+  "lang": "de",
+  "saved": 0.75,
+  "t": {
+    "ok": "Danke. Wir melden uns persönlich, in der Regel innerhalb von zwei Werktagen.",
+    "err": "Das hat nicht funktioniert. Prüfen Sie die Adresse und versuchen Sie es erneut.",
+    "saving": "Wird gespeichert…"
+  }
+}</script>
+  <script>(function(){
+var D=JSON.parse(document.getElementById('offer-data').textContent);
+var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+function uuid7(){var h=Date.now().toString(16);while(h.length<12)h='0'+h;var r='';for(var i=0;i<20;i++)r+=Math.floor(Math.random()*16).toString(16);
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-7'+r.slice(0,3)+'-'+'89ab'[Math.floor(Math.random()*4)]+r.slice(3,6)+'-'+r.slice(6,18)}
+var visit=uuid7();
+var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i;
+function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+  if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+var sent=window.__offerEvents=[];
+function track(n,p){var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'offer_page',page:D.page,icp:D.icp,lang:D.lang};
+  for(var k in p||{})q[k]=p[k];sent.push({event:n,properties:q});if(optedOut()||local())return;
+  try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+track('$pageview');track('landing_viewed',{});
+
+document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta_clicked',{cta:a.dataset.cta})})});
+
+// Demo video: play once per page view, then 25/50/90 % marks.
+document.querySelectorAll('video[data-video]').forEach(function(v){var id=v.dataset.video,played=false,marks={};
+  v.addEventListener('play',function(){if(played)return;played=true;track('demo_video_played',{video_id:id})});
+  v.addEventListener('timeupdate',function(){if(!v.duration)return;var p=v.currentTime/v.duration*100;[25,50,90].forEach(function(m){if(p>=m&&!marks[m]){marks[m]=1;track('demo_video_progress',{video_id:id,pct:m})}})})});
+
+// Step demo: tabs with arrow keys, previous / next.
+document.querySelectorAll('.stepper').forEach(function(s){var tabs=[].slice.call(s.querySelectorAll('[role=tab]')),cur=0;
+  function go(i,user){i=(i+tabs.length)%tabs.length;tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});cur=i;if(user)track('interactive_demo_step',{step:i+1})}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){go(i,true)});t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1),true);tabs[cur].focus()}})});
+  s.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){go(cur+Number(b.dataset.step),true)})})});
+
+// ROI: hours = models × hours × (1 + returned) × share saved; money = hours × rate.
+var roi=document.getElementById('roi');
+if(roi){var nf=new Intl.NumberFormat(D.lang,{maximumFractionDigits:0}),cf=new Intl.NumberFormat(D.lang,{style:'currency',currency:'EUR',maximumFractionDigits:0});
+  var plan=Number(roi.dataset.plan),last='',timer=0;
+  function val(id){var x=parseFloat(document.getElementById('roi-'+id).value);return isFinite(x)&&x>0?x:0}
+  function bucket(x,b){for(var i=0;i<b.length;i++)if(x<=b[i])return'<='+b[i];return'>'+b[b.length-1]}
+  function calc(user){var m=val('models'),h=val('hours'),r=Math.min(val('returned'),100)/100,c=val('rate');
+    var hours=m*h*(1+r)*D.saved,money=hours*c;
+    document.getElementById('roi-h').textContent=nf.format(hours)+' h';
+    document.getElementById('roi-m').textContent=cf.format(money);
+    document.getElementById('roi-n').textContent=cf.format(money-plan);
+    if(!user)return;var key=[m,h,r,c].join('|');if(key===last)return;clearTimeout(timer);
+    timer=setTimeout(function(){last=key;track('roi_calculated',{models_bucket:bucket(m,[5,10,20,50,100]),hours_bucket:bucket(h,[0.5,1,2,4]),rate_bucket:bucket(c,[30,45,60,90]),returned_pct:Math.round(r*100),hours_saved:Math.round(hours),net_eur:Math.round(money-plan)})},800)}
+  roi.querySelectorAll('input').forEach(function(i){i.addEventListener('input',function(){calc(true)})});calc(false)}
+
+// Early access: the email Worker the app's forms use.
+var ENDPOINT='https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev/subscribe';
+document.querySelectorAll('form.lead').forEach(function(form){
+  var input=form.querySelector('input[type=email]'),co=form.querySelector('input[name=company]'),submit=form.querySelector('button'),msg=form.querySelector('.msg'),focused=false;
+  input.addEventListener('focus',function(){if(focused)return;focused=true;track('lead_form_focus',{})});
+  form.addEventListener('submit',function(e){e.preventDefault();var email=input.value.trim();
+    if(!email||(input.checkValidity&&!input.checkValidity())){msg.className='msg';msg.textContent=D.t.err;input.focus();return}
+    var source='offer:'+D.page+':early_access';
+    submit.disabled=true;msg.className='msg';msg.textContent=D.t.saving;
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,source:source,locale:D.lang,company:co&&co.value.trim()||undefined})})
+     .then(function(r){return r.json().then(function(d){return{ok:r.ok||d.ok,d:d}})})
+     .then(function(res){if(res.ok||res.d.already){form.classList.add('done');msg.className='msg ok';msg.textContent=D.t.ok;
+       track('email_captured',{source:source,already_subscribed:!!res.d.already});track('lead_submitted',{source:source,has_company:!!(co&&co.value.trim())})}else{throw new Error()}})
+     .catch(function(){msg.className='msg';msg.textContent=D.t.err;submit.disabled=false;track('lead_form_error',{})})})});
+})();</script>
+<script data-landing-chrome>document.querySelectorAll('[data-lc-theme]').forEach(function(b){b.addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})})</script>
+</body>
+</html>

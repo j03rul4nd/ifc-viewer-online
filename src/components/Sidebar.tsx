@@ -7,7 +7,9 @@ import * as Icons from './Icons'
 import { useValidationStore } from '../stores/validationStore'
 import { useUIStore } from '../stores/uiStore'
 
-type SidebarTab = 'props' | 'cats' | 'qty'
+type SidebarTab = 'props' | 'cats' | 'qty' | 'site'
+// Site (snags / units / progress): its own chunk, loaded when the tab opens.
+const SiteHub = React.lazy(() => import('./site/SiteHub'))
 import { makeHiddenKey, expandWithDecomp } from '../lib/visibility'
 import { buildNameIndex, elementName, type NameIndex } from '../lib/spatial-tree'
 import { useEditorHistory } from '../hooks/useEditorHistory'
@@ -18,10 +20,12 @@ import {
   useInspectorStore, clearInspectorTarget, LAS_CLASSES,
   type PointTarget, type MapFeatureTarget,
 } from '../lib/inspector'
+import { countsAsObserved, type ProvenanceClass, type ResolvedProvenance } from '../lib/geo/provenance'
 import { computeTakeoff } from '../lib/takeoff'
 import { buildRenameCommand, buildSetPropertyCommand, exportElementToJson, exportElementToCsv, downloadBlob } from '../lib/diffStore'
 import type { Category, SceneModel, SelectedInfo, SpatialNode, SpatialElement, ValidationIssue, TakeoffGroup, EditDiff } from '../types'
 import { IFC_DISPLAY_NAMES, IFC_PALETTE } from '../lib/viewer'
+import { SitePsetOverlay } from './geo/SitePsetOverlay'
 import type { IFCItemData, IFCPropertySet, IFCQuantitySet, ViewerAPI } from '../lib/viewer'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -230,9 +234,9 @@ function ReadOnlyField({ label, value, mono = false, copyable = false }: {
 function IssuePill({ issue }: { issue: ValidationIssue }) {
   const [open, setOpen] = useState(false)
   const colors = {
-    error:   { bg: 'color-mix(in srgb, var(--danger) 9%, transparent)', border: 'color-mix(in srgb, var(--danger) 27%, transparent)', text: 'var(--danger)', dot: 'var(--danger)' },
-    warning: { bg: 'color-mix(in srgb, var(--warning) 9%, transparent)', border: 'color-mix(in srgb, var(--warning) 27%, transparent)', text: 'var(--warning)', dot: 'var(--warning)' },
-    info:    { bg: '#5E9ED618', border: '#5E9ED644', text: '#5E9ED6', dot: '#5E9ED6' },
+    error:   { bg: 'color-mix(in srgb, var(--danger) 12%, var(--bg-surface))', border: 'color-mix(in srgb, var(--danger) 27%, transparent)', text: 'var(--danger)', dot: 'var(--danger)' },
+    warning: { bg: 'color-mix(in srgb, var(--warning) 12%, var(--bg-surface))', border: 'color-mix(in srgb, var(--warning) 27%, transparent)', text: 'var(--warning)', dot: 'var(--warning)' },
+    info:    { bg: 'color-mix(in srgb, var(--info) 9%, transparent)', border: 'color-mix(in srgb, var(--info) 27%, transparent)', text: 'var(--info)', dot: 'var(--info)' },
   }[issue.severity]
 
   return (
@@ -663,14 +667,95 @@ function PointBody({ target, onClear }: { target: PointTarget; onClear: () => vo
   )
 }
 
-function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; onClear: () => void }) {
+// Observed and reconstructed read as data; everything else is dashed and
+// faint so a procedural tree or a legibility stroke can never pass for a
+// survey (D-343: those classes never borrow the observed style).
+function provenanceBadgeClass(cls: ProvenanceClass): string {
+  return countsAsObserved(cls)
+    ? 'border-[var(--border)] text-[var(--text-dim)] border-solid'
+    : 'border-[var(--border)] text-[var(--text-faint)] border-dashed italic'
+}
+
+function MapFeatureSource({ provenance: p }: { provenance: ResolvedProvenance }) {
   const { t } = useTranslation('sidebar')
   return (
+    <div className="pt-2" data-testid="map-feature-source">
+      <div className="flex items-center gap-2 px-4 pb-1">
+        <span className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">
+          {t('inspector.map.source.title')}
+        </span>
+        <span
+          data-testid="provenance-class"
+          data-class={p.cls}
+          className={`px-1.5 py-px rounded border text-[10px] ${provenanceBadgeClass(p.cls)}`}
+        >
+          {t(`inspector.map.source.class.${p.cls}`)}
+        </span>
+      </div>
+      <InspectorRow
+        label={t('inspector.map.source.dataset')}
+        value={p.sourceDate && !p.label.includes(p.sourceDate) ? `${p.label} ${p.sourceDate}` : p.label}
+      />
+      <InspectorRow
+        label={t('inspector.map.source.date')}
+        value={p.sourceDate ?? t('inspector.map.source.retrieved', { date: p.retrievedAt.slice(0, 10) })}
+      />
+      {p.resolutionM !== undefined && (
+        <InspectorRow label={t('inspector.map.source.resolution')} value={`${p.resolutionM} m`} />
+      )}
+      {p.method && <InspectorRow label={t('inspector.map.source.method')} value={p.method} />}
+      {p.heightClass && (
+        <InspectorRow
+          label={t('inspector.map.source.heightClass')}
+          value={t(`inspector.map.source.class.${p.heightClass}`)}
+        />
+      )}
+      {p.attrs.map((a) => (
+        <InspectorRow
+          key={a.attr}
+          label={t(`inspector.map.source.attr.${a.attr}`)}
+          value={a.label}
+        />
+      ))}
+      {p.transforms.length > 0 && (
+        <InspectorRow
+          label={t('inspector.map.source.transforms')}
+          value={p.transforms.map((x) => t(`inspector.map.source.xf.${x}`)).join(', ')}
+        />
+      )}
+      <InspectorRow label={t('inspector.map.source.licence')} value={p.licence} />
+    </div>
+  )
+}
+
+/** Which dataset's wording the id row and footer use (OSM unless the feature says otherwise). */
+export function mapFeatureOrigin(target: Pick<MapFeatureTarget, 'provenance'>): 'osm' | 'overture' | 'catastro' | 'bcn' | 'seeded' {
+  const id = target.provenance?.sourceId
+  return id === 'overture' ? 'overture' : id === 'catastro' ? 'catastro' : id === 'bcn-arbrat' ? 'bcn' : id === 'seeded' ? 'seeded' : 'osm'
+}
+
+/** Header of a map feature: its name, else what it is; a tree says "tree", never "unnamed building". */
+export function mapFeatureTitle(
+  target: Pick<MapFeatureTarget, 'name' | 'label' | 'featureKind' | 'provenance'>,
+): { text?: string; key?: 'inspector.map.tree' | 'inspector.map.treeProcedural' | 'inspector.map.unnamed' } {
+  if (target.featureKind === 'tree') {
+    if (mapFeatureOrigin(target) === 'seeded') return { key: 'inspector.map.treeProcedural' }
+    const text = target.name ?? target.label
+    return text ? { text } : { key: 'inspector.map.tree' }
+  }
+  const text = target.name ?? target.label
+  return text ? { text } : { key: 'inspector.map.unnamed' }
+}
+
+export function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; onClear: () => void }) {
+  const { t } = useTranslation('sidebar')
+  const origin = mapFeatureOrigin(target)
+  return (
     <InspectorShell
-      source="OpenStreetMap"
+      source={target.provenance?.label ?? 'OpenStreetMap'}
       badge={target.featureKind}
       // Most OSM buildings carry no name at all. Saying so beats inventing one.
-      title={target.name ?? target.label ?? t('inspector.map.unnamed')}
+      title={(() => { const h = mapFeatureTitle(target); return h.text ?? t(h.key!) })()}
       subtitle={target.name && target.label ? target.label : undefined}
       onClear={onClear}
     >
@@ -693,10 +778,14 @@ function MapFeatureBody({ target, onClear }: { target: MapFeatureTarget; onClear
         {target.storeys !== undefined && (
           <InspectorRow label={t('inspector.map.storeys')} value={String(target.storeys)} />
         )}
-        <InspectorRow label={t('inspector.map.osmId')} value={target.id} />
+        <InspectorRow
+          label={t(origin === 'overture' ? 'inspector.map.overtureId' : origin === 'catastro' ? 'inspector.map.catastroId' : origin === 'bcn' ? 'inspector.map.bcnId' : origin === 'seeded' ? 'inspector.map.seededId' : 'inspector.map.osmId')}
+          value={target.id}
+        />
       </div>
+      {target.provenance && <MapFeatureSource provenance={target.provenance} />}
       <p className="px-4 pt-3 text-[10.5px] text-[var(--text-faint)] leading-relaxed">
-        {t('inspector.map.contextNote')}
+        {t(origin === 'overture' ? 'inspector.map.contextNoteOverture' : origin === 'catastro' ? 'inspector.map.contextNoteCatastro' : origin === 'bcn' ? 'inspector.map.contextNoteBcn' : origin === 'seeded' ? 'inspector.map.contextNoteSeeded' : 'inspector.map.contextNote')}
       </p>
     </InspectorShell>
   )
@@ -972,12 +1061,12 @@ function PropertiesPanel({
             </span>
           )}
           {errorCount > 0 && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--danger)_13%,transparent)] text-[var(--danger)] border border-[color-mix(in_srgb,var(--danger)_27%,transparent)] font-medium leading-none">
+            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--danger)_12%,var(--bg-surface))] text-[var(--danger)] font-normal leading-none">
               {errorCount} err
             </span>
           )}
           {warningCount > 0 && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--warning)_13%,transparent)] text-[var(--warning)] border border-[color-mix(in_srgb,var(--warning)_27%,transparent)] font-medium leading-none">
+            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--warning)_12%,var(--bg-surface))] text-[var(--warning)] font-normal leading-none">
               {warningCount} warn
             </span>
           )}
@@ -1408,6 +1497,9 @@ function PropertiesPanel({
           </AnimatePresence>
         </div>
       )}
+
+      {/* ── Site report overlay (viewer only, never written to the file) ── */}
+      {ifcData?.globalId && <SitePsetOverlay guid={ifcData.globalId} />}
 
       {/* ── Quantities ── */}
       {qsets.length > 0 && (
@@ -2170,7 +2262,10 @@ export default function Sidebar({
   }, [pendingTab, clearPendingTab])
 
   // Switch to Properties when a new element is selected
-  useEffect(() => { if (selected) setTab('props') }, [selected]) // eslint-disable-line react-hooks/exhaustive-deps
+  // — except on the site tab, where picking an element is how a snag or a
+  // progress status gets attached to it.
+  useEffect(() => { if (selected) setTab((cur) => (cur === 'site' ? cur : 'props')) }, [selected]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { t: tSite } = useTranslation('site')
 
   // Issue counts per IFC type — aggregate across ALL validated models.
   // Subscribed at the Sidebar level (stable parent) to avoid StrictMode+Zustand loops in CategoryPanel.
@@ -2277,7 +2372,7 @@ export default function Sidebar({
 
       {/* Tabs */}
       <div className="flex items-center p-1.5 gap-0.5 border-b border-[var(--border)] shrink-0">
-        {([['props', t('tabs.properties')], ['cats', t('tabs.categories')], ['qty', t('tabs.takeoff')]] as const).map(([id, label]) => (
+        {([['props', t('tabs.properties')], ['cats', t('tabs.categories')], ['qty', t('tabs.takeoff')], ...(sceneModels.length > 0 ? [['site', tSite('hubTab')] as const] : [])] as const).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
@@ -2337,6 +2432,13 @@ export default function Sidebar({
           {tab === 'qty' && (
             <motion.div key="qty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <TakeoffPanel />
+            </motion.div>
+          )}
+          {tab === 'site' && viewerApiRef && (
+            <motion.div key="site" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <React.Suspense fallback={null}>
+                <SiteHub viewerApiRef={viewerApiRef} selected={selected} />
+              </React.Suspense>
             </motion.div>
           )}
         </AnimatePresence>

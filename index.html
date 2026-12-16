@@ -15,15 +15,19 @@
     <meta name="keywords" content="IFC viewer online, BIM viewer browser, open IFC file online, free IFC viewer, IFC validator, IFC editor, web-ifc, three.js IFC, IFC2x3, IFC4, IFC4x3, BIM coordination, BuildingSMART, multi-model IFC, IFC quality check, GUID fix, IFC export, GLB export, quantity takeoff, spatial hierarchy, no upload IFC viewer, offline BIM viewer, WebAssembly IFC" />
     <meta name="author" content="Joel Benitez" />
     <meta name="robots" content="index, follow" />
+    <meta name="msvalidate.01" content="28703E14279EDFF9A8680E82F2E86DFA" />
     <link rel="canonical" href="https://www.ifcvieweronline.eu/" />
     <script>
-      // Theme before first paint (mirrors src/theme/themeCore.ts). Default dark.
+      // Theme before first paint (mirrors src/theme/themeCore.ts): one site
+      // theme. lp-theme (landing/static pages) wins, then ifc-theme, then system.
       (function () {
         var t = 'dark'
         try {
+          var l = localStorage.getItem('lp-theme')
           var m = localStorage.getItem('ifc-theme')
-          if (m === 'light' || m === 'dark') t = m
-          else if (m === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+          if (l === 'light' || l === 'dark') m = l
+          if (m !== 'light' && m !== 'dark') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+          t = m
         } catch (e) {}
         try {
           var q = new URLSearchParams(location.search).get('theme')
@@ -39,7 +43,7 @@
       // noindex and lose the home canonical. Keep in sync with App.tsx routes.
       (function () {
         var p = location.pathname
-        var known = /^\/(?:index\.html)?$|^\/(?:(?:es|de|fr|pt|it|ca|zh|ja|th)\/)?blog(?:\/|$)|^\/(?:privacy|terms|verify|welcome|ebook|msp-global|twin-builder|sketch|sign-in|sign-up|account|dashboard|admin)(?:\/|$)|^\/(?:i|invite)\/[A-Za-z0-9_-]{1,64}\/?$/
+        var known = /^\/(?:(?:es|de|fr|pt|it|ca|zh|ja|th)\/?)?(?:index\.html)?$|^\/(?:(?:es|de|fr|pt|it|ca|zh|ja|th)\/)?blog(?:\/|$)|^\/(?:privacy|terms|verify|welcome|ebook|msp-global|twin-builder|sketch|delivery|sign-in|sign-up|account|dashboard|admin)(?:\/|$)|^\/(?:i|invite)\/[A-Za-z0-9_-]{1,64}\/?$/
         if (known.test(p)) return
         document.querySelector('meta[name="robots"]').setAttribute('content', 'noindex, follow')
         var c = document.querySelector('link[rel="canonical"]')
@@ -307,12 +311,13 @@
   <body>
     <noscript>
       <div style="padding:2rem;font-family:sans-serif;max-width:800px;margin:2rem auto;line-height:1.6">
-        <h1>Free IFC Viewer Online — Open, View &amp; Check IFC Files in Your Browser</h1>
-        <p>Free online IFC viewer, validator and non-destructive editor. Open any IFC file directly in your browser — no login, no upload, no plugin required.</p>
-        <p>Get an IFC Health Score 0–100 in under 30 seconds. Includes 44 validation rules, GUID auto-fix, IFC + GLB export, and quantity takeoff. All processing runs in WebAssembly — your files never leave your machine.</p>
+        <h1>Free IFC viewer online: Find what is wrong with an IFC model before anyone else does</h1>
+        <p>Drop in a model and get a Health Score from 0 to 100 within seconds. Each problem is listed and shown in 3D. The file stays on your computer, and you need no account.</p>
+        <p>Free. Nothing uploaded. IFC2x3, IFC4 and IFC4.3. 44 checks, GUID repair, IDS checks, and export to IFC, BCF and PDF.</p>
         <p><strong>JavaScript is required to run IFC Viewer Online.</strong> Please enable JavaScript in your browser to continue.</p>
         <ul>
           <li><a href="https://www.ifcvieweronline.eu/ifc-validator/">IFC Validator</a></li>
+          <li><a href="https://www.ifcvieweronline.eu/delivery/?demo=1">IFC delivery control demo</a></li>
           <li><a href="https://www.ifcvieweronline.eu/blog/">BIM &amp; IFC Blog</a></li>
           <li><a href="https://www.ifcvieweronline.eu/solibri-alternative/">Solibri Alternative</a></li>
           <li><a href="https://www.ifcvieweronline.eu/ifc-viewer-examples/">IFC Viewer Examples</a></li>

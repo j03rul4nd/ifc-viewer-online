@@ -15,7 +15,10 @@ import type { Family, Lang, PageCopy, Section } from './core-landings/types'
 import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
 import { DEFAULT_RULES, RULE_COUNT } from '../../src/types'
-import { SOLIBRI_SLUG, VALIDATOR_SLUG } from '../../src/lib/localized-landings'
+import { SOLIBRI_SLUG, VALIDATOR_SLUG, validatorLabel } from '../../src/lib/localized-landings'
+import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
+import { DELIVERY_FAMILIES } from './generate-core-landings'
+import { LEGAL_PAGES } from './generate-legal-pages'
 
 const PUBLIC = resolve(__dirname, '../../public')
 const lf = (s: string) => s.replace(/\r\n/g, '\n')
@@ -66,6 +69,26 @@ describe('core landings: pages on disk', () => {
     }
     expect(new Set(FAMILIES.flatMap((f) => LANGS.map((l) => SLUGS[f][l]))).size).toBe(FAMILIES.length * LANGS.length)
   })
+  it('give links to the validator its own short name', () => {
+    for (const l of LANGS) expect(validatorLabel(l), l).toBe(page('validator', l).nav)
+  })
+  it('list every rule on the validator page, each linked to its fix guide', () => {
+    for (const l of LANGS) {
+      const html = readFileSync(join(PUBLIC, SLUGS.validator[l], 'index.html'), 'utf-8')
+      const section = html.split('id="rules"')[1]?.split('</section>')[0] ?? ''
+      const links = [...section.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1])
+      expect(links.length, l).toBe(RULE_COUNT)
+      expect(section, l).toMatch(new RegExp(`[>\\s]${RULE_COUNT}\\s`))
+      for (const href of links) expect(href.startsWith(l === 'en' ? '/fix/' : `/${l}/fix/`) || href.startsWith('/tools/'), href).toBe(true)
+    }
+  })
+  it('link the delivery control demo from the validator-side pillars only', () => {
+    each((f, l) => {
+      const html = readFileSync(join(PUBLIC, SLUGS[f][l], 'index.html'), 'utf-8')
+      const n = html.split(`href="${DELIVERY_DEMO}"`).length - 1
+      expect(n, `${f} ${l}`).toBe(DELIVERY_FAMILIES.includes(f) ? 1 : 0)
+    })
+  })
   it('keep the titles that were already in the index', () => {
     each((f, l) => { if (KEPT_TITLES[f][l]) expect(pageTitle(f, l)).toBe(KEPT_TITLES[f][l]) })
   })
@@ -113,6 +136,8 @@ describe('core landings: every language of every family', () => {
         if (/^\/([a-z]{2}\/)?(blog|fix)\//.test(href)) continue
         // The language homes are written by generate-lang-shells.ts at build time.
         if (/^\/[a-z]{2}\/$/.test(href)) continue
+        // Delivery control is an app route (generate-delivery-page.ts writes its shell at build time).
+        if (href === '/delivery/') continue
         const target = /\.[a-z0-9]+$/.test(href) ? join(PUBLIC, href) : join(PUBLIC, href, 'index.html')
         expect(existsSync(target), `${f}/${l} → ${href}`).toBe(true)
       }
@@ -241,7 +266,8 @@ describe('core landings: numbers about our own validator', () => {
     })
     for (const f of FAMILIES) {
       const body = text(render(f, 'en'))
-      if (f !== 'onprem') expect(body, f).toMatch(/2 GB/)
+      // The register and workspace pages are about requirements and files, not file size.
+      if (!['onprem', 'tender', 'cde', 'workflows'].includes(f)) expect(body, f).toMatch(/2 GB/)
     }
   })
 })
@@ -250,5 +276,27 @@ describe('core landings: paths', () => {
   it('pagePath is the slug between slashes', () => {
     expect(pagePath('mac', 'es')).toBe('/es/visor-ifc-mac/')
     expect(pagePath('validator', 'en')).toBe('/ifc-validator/')
+  })
+})
+
+describe('site-wide SEO consistency', () => {
+  const SITE = 'https://www.ifcvieweronline.eu'
+  it('embed builder and SDK docs name their canonical and every language sibling', () => {
+    for (const base of ['embed', 'sdk']) for (const l of LANGS) {
+      const url = `${SITE}/${base}/${l === 'en' ? '' : l + '/'}`
+      const html = readFileSync(join(PUBLIC, base, l === 'en' ? '' : l, 'index.html'), 'utf-8')
+      expect(html, url).toContain(`<link rel="canonical" href="${url}" />`)
+      for (const o of LANGS) expect(html, `${url} → ${o}`).toContain(`hreflang="${o}" href="${SITE}/${base}/${o === 'en' ? '' : o + '/'}"`)
+      expect(html, url).toContain(`hreflang="x-default" href="${SITE}/${base}/"`)
+    }
+  })
+  it('legal pages use the trailing-slash URL Cloudflare serves, in canonical, sitemap and links', () => {
+    for (const p of LEGAL_PAGES) expect(p.canonical).toMatch(/\/(privacy|terms)\/$/)
+    const sitemap = readFileSync(join(PUBLIC, 'sitemap.xml'), 'utf-8')
+    expect(sitemap).not.toMatch(/\/(privacy|terms)<\/loc>/)
+    for (const f of landingFiles()) expect(readFileSync(f, 'utf-8'), f).not.toMatch(/href="(https:\/\/www\.ifcvieweronline\.eu)?(\/[a-z]{2})?\/(privacy|terms)"/)
+  })
+  it('the delivery demo label exists in every language', () => {
+    for (const l of LANGS) expect(DELIVERY_LINK_LABEL[l], l).toBeTruthy()
   })
 })

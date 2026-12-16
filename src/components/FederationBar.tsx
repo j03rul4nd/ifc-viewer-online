@@ -19,6 +19,12 @@ import {
   facetBuckets, usefulFacets, supersededIds, readSchema, parseContainerName,
   type FacetKind, type FacetInput,
 } from '../lib/federation-index'
+import FederationFileControls from './FederationFileControls'
+import type { ViewerAPI } from '../lib/viewer'
+import { useFedCheckT } from '../lib/federation-check-i18n'
+
+const FederationCheck = React.lazy(() => import('./FederationCheck'))
+import { captureViewLook, applyFederationView } from '../lib/federation-restore'
 
 interface FederationBarProps {
   models: SceneModel[]
@@ -32,6 +38,8 @@ interface FederationBarProps {
   onPark: (ids: string[]) => void
   /** Load parked models back. */
   onUnpark: (parkedIds: string[]) => void
+  /** Enables the coordination check (alignment + summary). */
+  viewerApiRef?: React.MutableRefObject<ViewerAPI | null>
 }
 
 const fmtMB = (b: number): string => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : `${Math.max(0.1, b / 1024 ** 2).toFixed(1)} MB`)
@@ -49,8 +57,10 @@ const chip = 'h-[24px] max-md:h-9 px-2 rounded-[6px] border text-[10.5px] max-md
 const chipOff = 'text-[var(--text-dim)] border-[var(--border)] hover:text-[var(--text)] hover:border-[var(--border-strong)]'
 const chipOn = 'bg-[var(--surface-2)] text-[var(--text)] border-[var(--border-strong)]'
 
-export default function FederationBar({ models, query, onQuery, layersOpen, onLayersOpen, onSetVisible, onPark, onUnpark }: FederationBarProps) {
+export default function FederationBar({ models, query, onQuery, layersOpen, onLayersOpen, onSetVisible, onPark, onUnpark, viewerApiRef }: FederationBarProps) {
   const { t } = useTranslation('viewer')
+  const { t: tc } = useFedCheckT()
+  const [checkOpen, setCheckOpen] = useState(false)
   const disciplineById = useFederationStore((s) => s.disciplineById)
   const opacityById = useFederationStore((s) => s.opacityById)
   const colorOn = useFederationStore((s) => s.colorByDiscipline)
@@ -116,7 +126,7 @@ export default function FederationBar({ models, query, onQuery, layersOpen, onLa
 
   const onSave = () => {
     const name = viewName.trim() || t('scene.federation.viewDefault', { n: views.length + 1 })
-    saveView(captureView(name, models, opacityById, colorOn))
+    saveView(captureView(name, models, opacityById, colorOn, Date.now(), captureViewLook()))
     setViewName('')
     toast(t('scene.federation.viewSaved', { name }), 'success')
   }
@@ -127,6 +137,8 @@ export default function FederationBar({ models, query, onQuery, layersOpen, onLa
     apply(r.visible)
     for (const [mid, o] of Object.entries(r.opacity)) setOpacity(mid, clampOpacity(o))
     setColorOn(view.colorByDiscipline)
+    // Camera and cuts (views saved before they were kept have neither).
+    if (view.camera || view.sections) applyFederationView(view)
     if (r.matched < Object.keys(view.visible).length) {
       toast(t('scene.federation.viewPartial', { matched: r.matched, total: Object.keys(view.visible).length }), 'info')
     }
@@ -256,7 +268,20 @@ export default function FederationBar({ models, query, onQuery, layersOpen, onLa
         <button className={`${chip} ${viewsOpen ? chipOn : chipOff}`} aria-expanded={viewsOpen} onClick={() => setViewsOpen((v) => !v)}>
           {t('scene.federation.views')}{views.length ? ` · ${views.length}` : ''}
         </button>
+        {viewerApiRef && (
+          <button className={`${chip} ${checkOpen ? chipOn : chipOff}`} aria-expanded={checkOpen} onClick={() => setCheckOpen((v) => !v)} data-testid="federation-check-toggle">
+            {tc('title')}
+          </button>
+        )}
       </div>
+
+      {viewerApiRef && checkOpen && (
+        <React.Suspense fallback={null}>
+          <FederationCheck models={models} viewerApiRef={viewerApiRef} chipClass={`${chip} ${chipOff}`} />
+        </React.Suspense>
+      )}
+
+      <FederationFileControls variant="bar" models={models} chipClass={`${chip} ${chipOff}`} />
 
       {viewsOpen && (
         <div className="rounded-md border border-[var(--border)] p-1.5 space-y-1">

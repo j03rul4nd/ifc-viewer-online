@@ -20,6 +20,9 @@ import type {
 } from '../../types'
 import { fixGuideUrl } from '../../lib/fix-guide-url'
 import type { ScoreContribution } from '../../lib/validator'
+import { getConfirmFixer, getEditField, isNameEditable as isNameEditableRule } from '../../lib/autofix/registry'
+import ContextChips from '../validation/ContextChips'
+import ProjectSheet from '../project/ProjectSheet'
 import { isBatchRenameRule, type BatchRenameRule } from '../../lib/fix/batch-rename'
 import type { PendingIndex } from '../../lib/fix/pending'
 import type { FixSummary } from '../../lib/fix/score-delta'
@@ -34,6 +37,8 @@ import * as Icons from '../Icons'
 import { MobileSheet } from './MobileSheet'
 import { FloodValidationSlot } from '../../features/flood/ui/FloodValidationSlot'
 import { MobileActionSheet, type SheetAction } from './MobileActionSheet'
+import FounderEmailCard from '../pricing/FounderEmailCard'
+import ProjectMemoryBar from '../ProjectMemoryBar'
 import {
   SheetHeaderBar, ScoreHero, StatPill, PrimaryCTA, Chip, Segmented, Strip,
   MobileSearch, MobileEmpty,
@@ -47,6 +52,8 @@ type GroupBy = 'rule' | 'storey' | 'class'
 
 export interface ValidationMobileVM {
   language: string
+  /** Verified "Fix all" outcome (FixResultSummary, compact); null when idle. */
+  verifiedFixSummary?: React.ReactNode
   result: ValidationResult | null
   stats?: { total: number; errors: number; warnings: number; info: number }
   displayScore: number | null
@@ -91,6 +98,8 @@ export interface ValidationMobileVM {
   onNameFix: (i: ValidationIssue, field: 'Name' | 'LongName', v: string) => void
   onMute: (i: ValidationIssue) => void
   onAddToBcf: (i: ValidationIssue) => void
+  /** F4 "Review and fix" (confirm dialog); absent ⇒ no button. */
+  onConfirmFix?: (i: ValidationIssue) => void
   onShareReport: () => void
   onCopyForAI: () => void
   onCopyBadge: () => void
@@ -124,13 +133,10 @@ export interface ValidationMobileVM {
 
 // ── Local helpers (kept out of the desktop module to avoid an import cycle) ────
 
-const NAME_EDIT_RULES = new Set([
-  'RULE_EMPTY_NAME', 'RULE_EMPTY_LONGNAME', 'RULE_DUPLICATE_NAME', 'RULE_NAMING_CONVENTION',
-])
-const editField = (ruleId: string): 'Name' | 'LongName' => (ruleId === 'RULE_EMPTY_LONGNAME' ? 'LongName' : 'Name')
+const editField = getEditField
 
 function sevColor(sev: ValidationIssue['severity']): string {
-  return sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warn)' : '#5E9ED6'
+  return sev === 'error' ? 'var(--danger)' : sev === 'warning' ? 'var(--warn)' : 'var(--info)'
 }
 function scoreColor(s: number): string {
   return s >= 70 ? 'var(--ok)' : s >= 50 ? 'var(--warn)' : 'var(--danger)'
@@ -150,7 +156,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
     hasModel, autoFixableCount, pendingFixIds, mutedCount, unmuteAll, runDiff,
     activePanel, setActivePanel, bcfTopicCount, viewer, activeProfileId, customProfiles, setActiveProfile,
     exportModels, rules, resolveProfileName,
-    onRun, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf,
+    onRun, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
     onShareReport, onCopyForAI, onCopyBadge, onBatchFix, onClose, onFloodJump,
     batchCounts, batchDisabledReason, onOpenBatchRename,
     fixBatch, fixModelIds, fixRuns, fixSummary, alsoFixEmptyCount,
@@ -301,7 +307,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                     <>
                       {stats.errors > 0 && <StatPill value={stats.errors} label="E" color="var(--danger)" />}
                       {stats.warnings > 0 && <StatPill value={stats.warnings} label="W" color="var(--warn)" />}
-                      {stats.info > 0 && <StatPill value={stats.info} label="I" color="#5E9ED6" />}
+                      {stats.info > 0 && <StatPill value={stats.info} label="I" color="var(--info)" />}
                       {stats.total === 0 && <StatPill value={'✓'} label={t('results.noIssues')} color="var(--ok)" />}
                     </>
                   )
@@ -312,6 +318,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                 {!hasModel ? t('empty.noModelDesc') : t('empty.modelReadyDesc')}
               </div>
             )}
+            {result && !busy && <FounderEmailCard score={result.qualityScore} surface="mobile" />}
 
             {/* Run + profile */}
             <div className="px-4 pt-1 pb-3 flex flex-col gap-2.5">
@@ -357,6 +364,9 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   {runDiff.scoreDelta !== 0 ? ` · ${t('runDiff.scoreDelta', { delta: `${runDiff.scoreDelta > 0 ? '+' : ''}${runDiff.scoreDelta}` })}` : ''}
                 </Strip>
               )}
+              {!busy && <ProjectSheet onScopeModel={setModelFilter} />}
+              <ContextChips hidden={busy} mobile scopedModelId={modelFilter} />
+              <ProjectMemoryBar hidden={busy} />
               {mutedCount > 0 && !busy && (
                 <Strip tone="info" action={{ label: t('waivers.restoreAll'), onClick: unmuteAll }}>
                   {t('waivers.mutedCount', { count: mutedCount })}
@@ -423,6 +433,8 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
               </div>
             )}
 
+            {vm.verifiedFixSummary && <div className="px-4 pt-3">{vm.verifiedFixSummary}</div>}
+
             {/* The fixed file from a batch rename: its own score, never the hero's */}
             {fixBatch && fixSummary && fixModelIds.length > 0 && (
               <div className="px-4 pt-3">
@@ -450,7 +462,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   <Chip active={filters.activeTab === 'all'} onClick={() => setFilters({ activeTab: 'all' })}>{t('filters.all')} {stats ? stats.total : ''}</Chip>
                   {(stats?.errors ?? 0) > 0 && <Chip active={filters.activeTab === 'errors'} color="var(--danger)" onClick={() => setFilters({ activeTab: filters.activeTab === 'errors' ? 'all' : 'errors' })}>{stats!.errors}E</Chip>}
                   {(stats?.warnings ?? 0) > 0 && <Chip active={filters.activeTab === 'warnings'} color="var(--warn)" onClick={() => setFilters({ activeTab: filters.activeTab === 'warnings' ? 'all' : 'warnings' })}>{stats!.warnings}W</Chip>}
-                  {(stats?.info ?? 0) > 0 && <Chip active={filters.activeTab === 'info'} color="#5E9ED6" onClick={() => setFilters({ activeTab: filters.activeTab === 'info' ? 'all' : 'info' })}>{stats!.info}I</Chip>}
+                  {(stats?.info ?? 0) > 0 && <Chip active={filters.activeTab === 'info'} color="var(--info)" onClick={() => setFilters({ activeTab: filters.activeTab === 'info' ? 'all' : 'info' })}>{stats!.info}I</Chip>}
                   <span className="w-px h-5 bg-[var(--border)] shrink-0 mx-0.5" />
                   {(['rule', 'storey', 'class'] as GroupBy[]).map((g) => (
                     <Chip key={g} active={filters.groupBy === g} onClick={() => setFilters({ groupBy: g })}>{t(`filters.${g}`)}</Chip>
@@ -519,6 +531,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                         onNameFix={onNameFix}
                         onMute={onMute}
                         onAddToBcf={onAddToBcf}
+                        onConfirmFix={onConfirmFix}
                       />
                     )
                   })
@@ -551,7 +564,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
 
 function IssueGroup({
   groupKey, groupIssues, groupBy, language, open, showAll, onToggle, onShowAll,
-  remediationTool, onSelectTool, batchFix, pendingFixIds, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf,
+  remediationTool, onSelectTool, batchFix, pendingFixIds, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
 }: {
   groupKey: string
   groupIssues: ValidationIssue[]
@@ -571,6 +584,7 @@ function IssueGroup({
   onNameFix: (i: ValidationIssue, field: 'Name' | 'LongName', v: string) => void
   onMute: (i: ValidationIssue) => void
   onAddToBcf: (i: ValidationIssue) => void
+  onConfirmFix?: (i: ValidationIssue) => void
 }) {
   const { t } = useTranslation('validation')
   const label = groupBy === 'rule' ? getRuleLabel(groupKey, language) : groupKey
@@ -586,13 +600,13 @@ function IssueGroup({
 
   return (
     <div className="rounded-2xl overflow-hidden" style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
-      <button onClick={onToggle} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left active:bg-[rgba(255,255,255,0.03)]" style={TAP}>
+      <button onClick={onToggle} className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left active:bg-[var(--bg-hover)]" style={TAP}>
         <Icons.Chevron size={13} className={`text-[var(--text-faint)] shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
         <span className="text-[12px] font-semibold uppercase tracking-wider truncate flex-1 min-w-0" style={{ color: headColor }}>{label}</span>
         <span className="flex items-center gap-1.5 shrink-0 font-mono text-[10px]">
           {e > 0 && <span style={{ color: 'var(--danger)' }}>{e}E</span>}
           {w > 0 && <span style={{ color: 'var(--warn)' }}>{w}W</span>}
-          {inf > 0 && <span style={{ color: '#5E9ED6' }}>{inf}I</span>}
+          {inf > 0 && <span style={{ color: 'var(--info)' }}>{inf}I</span>}
         </span>
         <span className="w-6 text-right text-[11px] font-mono text-[var(--text-faint)] shrink-0">{groupIssues.length}</span>
       </button>
@@ -621,6 +635,7 @@ function IssueGroup({
               onNameFix={onNameFix}
               onMute={onMute}
               onAddToBcf={onAddToBcf}
+              onConfirmFix={onConfirmFix}
             />
           ))}
           {hidden > 0 && (
@@ -637,7 +652,7 @@ function IssueGroup({
 // ── Issue card ────────────────────────────────────────────────────────────────
 
 function IssueCard({
-  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf,
+  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
 }: {
   issue: ValidationIssue
   hasPendingFix: boolean
@@ -646,15 +661,16 @@ function IssueCard({
   onNameFix: (i: ValidationIssue, field: 'Name' | 'LongName', v: string) => void
   onMute: (i: ValidationIssue) => void
   onAddToBcf: (i: ValidationIssue) => void
+  onConfirmFix?: (i: ValidationIssue) => void
 }) {
   const { t, i18n } = useTranslation('validation')
   const [editing, setEditing] = useState(false)
   const [editValue, setEditValue] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const isNameEditable = NAME_EDIT_RULES.has(issue.ruleId)
+  const isNameEditable = isNameEditableRule(issue.ruleId)
   const ruleMeta = RULE_METADATA[issue.ruleId]
   const ruleLabel = getRuleLabel(issue.ruleId, i18n.language)
-  const ruleColor = ruleMeta?.defaultSeverity === 'error' ? 'var(--danger)' : ruleMeta?.defaultSeverity === 'warning' ? 'var(--warn)' : '#5E9ED6'
+  const ruleColor = ruleMeta?.defaultSeverity === 'error' ? 'var(--danger)' : ruleMeta?.defaultSeverity === 'warning' ? 'var(--warn)' : 'var(--info)'
 
   useLayoutEffect(() => { if (editing) inputRef.current?.focus() }, [editing])
 
@@ -669,7 +685,7 @@ function IssueCard({
     <div className="rounded-xl overflow-hidden" style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderLeft: `3px solid ${hasPendingFix ? 'var(--ok)' : sevColor(issue.severity)}` }}>
       <div className="px-3 py-2.5 flex flex-col gap-1.5">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold leading-none" style={{ background: `${ruleColor}18`, color: ruleColor, border: `1px solid ${ruleColor}30` }}>{ruleLabel}</span>
+          <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold leading-none" style={{ background: `color-mix(in srgb, ${ruleColor} 9%, transparent)`, color: ruleColor, border: `1px solid color-mix(in srgb, ${ruleColor} 19%, transparent)` }}>{ruleLabel}</span>
           {hasPendingFix && <span className="text-[9px] font-mono text-[var(--ok)] border border-[var(--ok)] border-opacity-30 px-1 rounded leading-none">{t('issue.edited')}</span>}
           <span className="text-[10px] text-[var(--text-faint)] font-mono ml-auto shrink-0">{issue.ifcClass}</span>
         </div>
@@ -690,13 +706,13 @@ function IssueCard({
               className="flex-1 h-10 px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--accent)] text-[13px] text-[var(--text)] outline-none"
               style={TAP}
             />
-            <button onClick={commit} className="h-10 px-3.5 rounded-lg text-[12.5px] font-semibold text-white" style={{ background: 'var(--accent)', ...TAP }}>{t('issue.apply')}</button>
+            <button onClick={commit} className="h-10 px-3.5 rounded-lg text-[12.5px] font-semibold text-[var(--accent-contrast)]" style={{ background: 'var(--accent)', ...TAP }}>{t('issue.apply')}</button>
           </div>
         )}
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 mt-1.5">
-          <button onClick={() => onJumpTo(issue)} className="h-9 px-3.5 rounded-lg text-[12px] font-semibold text-white flex items-center gap-1.5 active:scale-[0.97] transition-transform" style={{ background: 'var(--accent)', ...TAP }}>
+          <button onClick={() => onJumpTo(issue)} className="h-9 px-3.5 rounded-lg text-[12px] font-semibold text-[var(--accent-contrast)] flex items-center gap-1.5 active:scale-[0.97] transition-transform" style={{ background: 'var(--accent)', ...TAP }}>
             <EyeIcon />{t('issue.view')}
           </button>
           {isNameEditable ? (
@@ -708,6 +724,11 @@ function IssueCard({
               {t('issue.applyFix')}
             </button>
           ) : null}
+          {onConfirmFix && getConfirmFixer(issue.ruleId) && (
+            <button data-testid="issue-confirm-fix" onClick={() => onConfirmFix(issue)} className="h-9 px-3 rounded-lg text-[12px] font-medium active:scale-[0.97] transition-transform" style={{ background: 'var(--accent)14', color: 'var(--accent-2)', border: '1px solid var(--accent)33', ...TAP }}>
+              {t('confirmFix.open')}
+            </button>
+          )}
           <div className="flex-1" />
           <button onClick={() => onAddToBcf(issue)} aria-label={t('issue.addToBcf')} className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--text-faint)] active:scale-90 transition-transform" style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', ...TAP }}>
             <svg width="13" height="13" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M5 1v8M1 5h8" /></svg>

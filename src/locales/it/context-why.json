@@ -1,0 +1,49 @@
+{
+  "type": {
+    "residential": {
+      "name": "Residenziale"
+    },
+    "office": {
+      "name": "Uffici"
+    },
+    "healthcare": {
+      "name": "Sanitario"
+    },
+    "education": {
+      "name": "Istruzione"
+    },
+    "steel_structure": {
+      "name": "Struttura in acciaio"
+    },
+    "concrete_precast_modular": {
+      "name": "Calcestruzzo prefabbricato / modulare"
+    },
+    "mep_heavy": {
+      "name": "Impianti"
+    },
+    "road": {
+      "name": "Strada"
+    },
+    "rail": {
+      "name": "Ferrovia"
+    },
+    "bridge": {
+      "name": "Ponte"
+    },
+    "tunnel": {
+      "name": "Galleria"
+    },
+    "site_landscape": {
+      "name": "Sistemazioni esterne"
+    },
+    "renovation_heritage": {
+      "name": "Ristrutturazione / patrimonio"
+    },
+    "industrial_plant": {
+      "name": "Impianto industriale"
+    },
+    "hospitality": {
+      "name": "Hotel / ospitalità"
+    }
+  }
+}

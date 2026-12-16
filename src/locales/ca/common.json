@@ -126,7 +126,7 @@
       "closeAriaLabel": "Tanca",
       "trust1": "WebAssembly — s'executa al navegador",
       "trust2": "Sense inici de sessió",
-      "trust3": "Fins a 2 GB",
+      "trust3": "Fins a 1,5 GB",
       "dropHintMulti": "Deixa anar aquí un o més fitxers .ifc",
       "or": "o",
       "privacy": "Privadesa"
@@ -196,13 +196,13 @@
     "large": {
       "rowNote": "Gran — pot trigar uns quants minuts",
       "banner": "S'ha detectat un IFC gran. Aquest model pot trigar uns quants minuts a processar-se. El visualitzador continuarà sent utilitzable mentre es carrega.",
-      "memoryWarning": "Els IFC molt grans poden superar el límit de memòria de WebAssembly del navegador (a la pràctica, uns 2,5 GB d'IFC). Si una càrrega falla, dividir el model per disciplina o per planta sol ajudar."
+      "memoryWarning": "Pots obrir-lo gratis igualment, però que funcioni depèn de la memòria i la gràfica d'aquest dispositiu: la majoria de càrregues fallides són fitxers de més de 300 MB. Si va lent, amaga categories, divideix el model per disciplina o planta, o valida'l sense 3D. La càrrega per streaming per a models pesats és en camí (accés anticipat)."
     },
     "errors": {
       "titleMany": "Cap d'aquests fitxers no es pot carregar",
       "INVALID_EXTENSION": "No és un fitxer IFC (s'esperava .ifc).",
       "INVALID_MIME": "El tipus de fitxer no es reconeix com a IFC.",
-      "FILE_TOO_LARGE": "Supera el límit de 2 GB.",
+      "FILE_TOO_LARGE": "Supera el límit de 1,5 GB.",
       "FILE_EMPTY": "El fitxer és buit.",
       "UNSUPPORTED_IFC_VERSION": "Esquema IFC no compatible. S'accepten: IFC2x3, IFC4, IFC4x3.",
       "CORRUPTED_FILE": "La capçalera IFC no és vàlida — potser el fitxer està malmès.",
@@ -359,5 +359,60 @@
     "resizePanelHint": "Arrossega o fes servir les tecles de fletxa per redimensionar. Fes doble clic per canviar la mida.",
     "maximizePanel": "Maximitzar el panell",
     "restorePanel": "Restaurar la mida del panell"
+  },
+  "federationFile": {
+    "save": "Desa la federació",
+    "saveHint": "Descarrega aquest conjunt com a .ifcfed.json: posició, visibilitat, opacitat i fitxers aparcats. No inclou dades dels models.",
+    "open": "Obre una federació",
+    "openHint": "Obre un .ifcfed.json i després tria'n els fitxers IFC",
+    "namePrompt": "Nom d'aquesta federació",
+    "defaultName": "La meva federació",
+    "saved": "Federació desada a les baixades",
+    "invalid": "Aquest fitxer no és una federació vàlida",
+    "pickFiles": "«{{name}}» inclou {{count}} fitxers. Tria'ls ara; els que coincideixin es carreguen tal com es van desar.",
+    "chooseFiles": "Tria fitxers IFC",
+    "missing_one": "Falta {{count}} fitxer; la resta s'ha carregat",
+    "missing_other": "Falten {{count}} fitxers; la resta s'ha carregat",
+    "viewsSkipped_one": "{{count}} vista del fitxer no hi cap a les teves vistes desades",
+    "viewsSkipped_other": "{{count}} vistes del fitxer no hi caben a les teves vistes desades",
+    "dismiss": "Tanca",
+    "openSaved": "Obre una federació desada (.ifcfed.json)",
+    "download": "Descarrega",
+    "library": {
+      "title": "Desades en aquest navegador",
+      "hint": "Només manifests, en aquest dispositiu. Obrir et demana els IFC.",
+      "open": "Obrir",
+      "delete": "Esborrar",
+      "confirmDelete": "Vols esborrar «{{name}}» d'aquest navegador?",
+      "models_one": "{{count}} model",
+      "models_other": "{{count}} models"
+    },
+    "compare": {
+      "open": "Comparar…",
+      "short": "Comparar",
+      "openHint": "Tria un .ifcfed.json desat com a base i compara-hi els models carregats ara. Res no surt d'aquest dispositiu.",
+      "title": "Comparat amb «{{name}}»",
+      "summary": "{{unchanged}} sense canvis · {{changed}} canviats · {{added}} afegits · {{removed}} trets",
+      "flags": "col·locació diferent: {{placement}} · visibilitat diferent: {{visibility}}",
+      "status": {
+        "unchanged": "Sense canvis",
+        "changed": "Canviat",
+        "added": "Afegit",
+        "removed": "Tret"
+      },
+      "placement": "col·locació diferent",
+      "visibility": "visibilitat diferent",
+      "elements": "Comparar elements…",
+      "elementsHint": "Tria els IFC antics d'aquesta federació per obrir-los a la comparació de revisions com a versió antiga; després deixa-hi els actuals com a nova.",
+      "noOldMatch": "Cap dels fitxers triats no pertany a aquesta federació.",
+      "sizeUnknown": "mida desconeguda"
+    }
+  },
+  "notify": {
+    "consent": "Fem servir aquest email només per escriure’t sobre aquesta funció: una confirmació ara i una altra quan estigui llesta. Dona’t de baixa amb un clic des de qualsevol email."
+  },
+  "sharedLink": {
+    "by": "Compartit per {{company}}",
+    "hide": "Amaga"
   }
 }

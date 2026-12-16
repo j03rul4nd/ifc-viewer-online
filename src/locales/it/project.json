@@ -1,0 +1,228 @@
+{
+  "checks": {
+    "title": "Controlli tra modelli",
+    "optional": "Controlli di progetto opzionali. Non cambiano il punteggio di salute.",
+    "severity": {
+      "E": "Errore",
+      "W": "Avviso",
+      "I": "Info"
+    }
+  },
+  "x01": {
+    "storeyOffset": "{{count}} piano/i differiscono dal modello di riferimento, fino a {{maxM}} m (es. {{storey}}).",
+    "consistentOffset": "Tutti i piani sono a {{maxM}} m dal riferimento. Probabilmente uno sfalsamento strutturale (estradosso solaio rispetto a pavimento finito)."
+  },
+  "x02": {
+    "georefMismatch": "La georeferenziazione differisce dal modello di riferimento {{reference}}."
+  },
+  "x03": {
+    "gridOrigin": "L'origine della griglia condivisa è a {{deltaM}} m dal riferimento.",
+    "farApart": "Questo modello non si sovrappone al riferimento ed è lontano. Controlla le unità o le coordinate condivise."
+  },
+  "x04": {
+    "duplicates": "{{count}} elemento/i con lo stesso GlobalId esistono anche in {{other}}. Carica entrambi i modelli per elencarli."
+  },
+  "x05": {
+    "structureInArchitecture": "Elementi strutturali ({{classes}}, {{count}}) sono modellati nel modello architettonico mentre esiste un modello strutturale.",
+    "architectureAsStructure": "Il modello architettonico contiene elementi strutturali ({{classes}}). Funge da riferimento strutturale.",
+    "flowInStructure": "Elementi di distribuzione ({{classes}}, {{count}}) sono modellati nel modello strutturale."
+  },
+  "x06": {
+    "missingDiscipline": "Nessun modello {{discipline}} trovato. Un progetto {{projectType}} di solito ne ha uno."
+  },
+  "x07": {
+    "notSameProject": "Questi {{count}} modelli potrebbero non appartenere allo stesso progetto. Gli altri controlli tra modelli sono sospesi."
+  },
+  "ui": {
+    "title": "Progetto",
+    "noEvidence": "nessuna evidenza",
+    "function": "Funzione",
+    "mission": "Missione",
+    "why": "Perché?",
+    "evidence": "Evidenze",
+    "models": "Modelli: {{count}}",
+    "findings": "Rilievi: {{count}}",
+    "noFindings": "Nessun rilievo tra modelli.",
+    "showModel": "Mostra i problemi di questo modello",
+    "isolate": "Isola in 3D",
+    "isolating": "Ricerca degli elementi…",
+    "elementsFound": "Elementi: {{count}}",
+    "noElements": "Nessun elemento trovato",
+    "isolateBlocked": "Modello troppo grande per questo dispositivo",
+    "isolateError": "Impossibile elencare gli elementi",
+    "loading": "Lettura della federazione…",
+    "error": "Contesto di progetto non disponibile per questi modelli.",
+    "source": "Fonte",
+    "projectLevel": "Livello di progetto",
+    "reference": "Modello di riferimento",
+    "confidenceLabel": "Affidabilità",
+    "roleLabel": "Ruolo",
+    "relationsTitle": "Relazioni",
+    "expand": "Espandi",
+    "collapse": "Comprimi",
+    "confidence": {
+      "low": "bassa",
+      "medium": "media",
+      "high": "alta"
+    },
+    "role": {
+      "authoring": "autore",
+      "reference": "riferimento",
+      "coordination": "coordinamento",
+      "survey": "rilievo",
+      "as-built": "as-built"
+    },
+    "discipline": {
+      "architecture": "Architettura",
+      "structure": "Strutture",
+      "mep-hvac": "HVAC",
+      "mep-plumbing": "Idraulica",
+      "mep-electrical": "Elettrico",
+      "mep": "Impianti",
+      "fire": "Antincendio",
+      "site-landscape": "Sistemazioni esterne",
+      "civil-infra": "Opere civili / infrastrutture",
+      "interior": "Interni",
+      "coordination": "Coordinamento",
+      "mixed": "Misto"
+    },
+    "missionId": {
+      "new-build": "Nuova costruzione",
+      "renovation": "Ristrutturazione",
+      "extension": "Ampliamento",
+      "infrastructure-upgrade": "Adeguamento infrastrutturale",
+      "as-built-handover": "Consegna as-built",
+      "fit-out": "Allestimento interni"
+    },
+    "relations": {
+      "sameProject": "Stesso progetto",
+      "storeys": "Piani",
+      "georef": "Georeferenziazione",
+      "origin": "Origine",
+      "ok": "allineato",
+      "warn": "verificare",
+      "error": "non coincide"
+    }
+  },
+  "fix": {
+    "open": "Rivedi e correggi",
+    "hint": "Allinea questo modello al riferimento {{reference}}",
+    "title": {
+      "X-01": "Correggi i valori Elevation dei piani",
+      "X-02": "Copia la georeferenziazione di riferimento"
+    },
+    "description": "Modifica solo {{model}}. Riferimento: {{reference}}.",
+    "loading": "Lettura dei due modelli…",
+    "noModel": "Il modello o il modello di riferimento non è più caricato.",
+    "error": "Impossibile preparare la correzione: {{message}}",
+    "blocked": {
+      "size": "Questo modello è troppo grande per essere corretto nel browser.",
+      "device": "Questo modello è troppo grande per questo dispositivo. Aprilo su un computer."
+    },
+    "refused": {
+      "noReferenceGeoref": "Il modello di riferimento non ha una conversione cartografica da copiare.",
+      "scaledConversion": "È coinvolta una conversione cartografica scalata (IFC4.3). Riesporta dal software di authoring.",
+      "noModelContext": "Questo modello non ha un contesto 3D per la conversione cartografica.",
+      "noSite": "Questo modello non ha un IfcSite per la georeferenziazione.",
+      "alreadyAligned": "Niente da cambiare: questo modello corrisponde già al riferimento.",
+      "noStoreys": "Uno dei modelli non ha quote dei piani.",
+      "unmatchedStoreys": "Non tutti i piani hanno un omonimo nel riferimento. Si corregge automaticamente solo uno scostamento uniforme su tutti i piani.",
+      "notUniform": "I piani non sono tutti sfalsati della stessa quantità. Correggili nel software di authoring.",
+      "physicalOffset": "Questo modello è fisicamente spostato di {{offset}} m rispetto a {{reference}}: i piani sono davvero ad altre quote in 3D, quindi cambiare i valori nasconderebbe il problema. Riesportalo dal software di authoring con lo stesso livello di riferimento o punto topografico del modello di riferimento.",
+      "noPlacement": "Non è stato possibile leggere la posizione dei piani: non si distingue un attributo errato da uno spostamento reale."
+    },
+    "why": {
+      "alignGeoref": "La conversione cartografica e il CRS del modello di riferimento vengono scritti in questo modello.",
+      "alignStoreys": "In {{count}} piano/i il valore Elevation non coincide con la posizione 3D del piano stesso, che coincide già con il riferimento. Si correggono solo i valori Elevation."
+    },
+    "col": {
+      "field": "Campo",
+      "before": "Ora ({{model}})",
+      "after": "Dopo ({{reference}})"
+    },
+    "field": {
+      "crs": "CRS",
+      "eastings": "Est (X)",
+      "northings": "Nord (Y)",
+      "height": "Quota ortogonale",
+      "rotation": "Rotazione",
+      "scale": "Scala",
+      "storey": "Piano"
+    },
+    "movesWarning": "Questo cambia dove appare il modello nei GIS e in altri strumenti. Il file viene ricontrollato e annullato se il punteggio peggiora.",
+    "storeyNote": "Cambiano solo i valori Elevation dei piani; la geometria non si sposta. Il file viene ricontrollato e annullato se il punteggio peggiora.",
+    "apply": "Applica a questo modello",
+    "applying": "Applicazione e ricontrollo…",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "done": {
+      "X-01": "X-01 · Quote dei piani allineate a {{reference}}",
+      "X-02": "X-02 · Georeferenziazione allineata a {{reference}}"
+    }
+  },
+  "ev": {
+    "fileRole": "codice ruolo «{{role}}» nel nome del file",
+    "systems": "sistemi {{list}}",
+    "entityMix": "{{pct}}% degli elementi (soglia {{min}}%)",
+    "psets": "set di proprietà {{list}}",
+    "headerStructure": "strumento di authoring strutturale",
+    "headerMep": "strumento di authoring impiantistico",
+    "headerCivil": "strumento di authoring infrastrutturale",
+    "structuralSignals": "portanti {{lb}}/{{total}}, armature {{rebar}}",
+    "modelDetect": "rilevatore a livello di modello",
+    "single": "modello singolo",
+    "share": "tutti i modelli condividono {{signal}} «{{value}}»",
+    "differs": "{{signal}} diverso: {{values}}",
+    "shared": {
+      "georef": "tutti i modelli condividono la stessa conversione cartografica",
+      "storeys": "nomi e quote dei piani coincidono",
+      "bbox": "i riquadri di posizionamento si sovrappongono"
+    },
+    "signal": {
+      "projectGuid": "il GUID del progetto",
+      "isoProject": "il codice progetto ISO 19650",
+      "projectName": "il nome del progetto",
+      "epsg": "il codice EPSG"
+    },
+    "mission": {
+      "status": "{{existing}}/{{total}} elementi esistenti o da demolire",
+      "renovation": "fase di ristrutturazione: {{files}}",
+      "asBuilt": "as-built: {{files}}"
+    },
+    "sig": {
+      "spaces": "{{hits}} spazi con nome su {{total}} corrispondono",
+      "classCount": "{{count}} × {{name}}",
+      "group": "gruppo {{name}}: {{pct}}% degli elementi",
+      "storeys": "{{count}} piani",
+      "proxies": "{{pct}}% di elementi proxy",
+      "status": "stati {{values}}",
+      "alignment": "ha un tracciato",
+      "cant": "tracciato con sopraelevazione",
+      "linear": "posizionamento lineare",
+      "user": "indicato dall'utente",
+      "class": "classe {{name}}",
+      "pset": "set di proprietà {{name}}",
+      "profile": "profilo {{name}}",
+      "material": "materiale {{name}}",
+      "name": "nome «{{name}}»",
+      "root": "radice spaziale {{name}}",
+      "raw": "{{text}}",
+      "not": "contro: {{text}}"
+    },
+    "check": {
+      "storey": "{{name}}: Δ {{deltaM}} m",
+      "epsg": "EPSG {{value}} ≠ {{reference}}",
+      "dE": "ΔE = {{value}} m",
+      "dN": "ΔN = {{value}} m",
+      "dH": "ΔH = {{value}} m",
+      "rotation": "Δ rotazione = {{value}}°",
+      "scale": "scala {{value}} ≠ {{reference}}",
+      "noGeoref": "nessuna georeferenziazione; il riferimento ha {{level}}",
+      "gridOrigin": "origine della griglia Δ {{deltaM}} m",
+      "farApart": "nessuna sovrapposizione con il riferimento e molto distante (riquadri di posizionamento approssimativi)",
+      "dupKey": "{{name}} {{key}}",
+      "class": "{{name}} × {{count}}",
+      "expected": "{{projectType}} richiede {{expected}}"
+    }
+  }
+}

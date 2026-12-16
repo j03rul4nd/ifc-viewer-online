@@ -1,0 +1,247 @@
+{% comment %}
+  Specs & quantities: a table read from the IFC model in the visitor's
+  browser (classes, types, key properties, length / area / volume / weight,
+  materials), with a CSV download. The product's metafields in the chosen
+  namespace (default `bim`) are rendered here as plain HTML first, so the
+  specs are in the page for crawlers and for visitors without JavaScript, and
+  their values override what the model says.
+  Reads the model of the first "Product IFC model" block on the page.
+{% endcomment %}
+{%- liquid
+  assign s = block.settings
+  assign specs_ns = s.specs_ns | strip | default: 'bim'
+  # Ticked columns and groups, in this order, as 'a,b,' (setting ids col_<x> and group_<x>).
+  assign columns = ''
+  assign list = 'class,type,count,dimensions,length,area,volume,weight,materials,properties' | split: ','
+  for c in list
+    assign k = 'col_' | append: c
+    if s[k]
+      assign columns = columns | append: c | append: ','
+    endif
+  endfor
+  assign groups = ''
+  assign list = 'dimensions,types,classes,materials,totals' | split: ','
+  for c in list
+    assign k = 'group_' | append: c
+    if s[k]
+      assign groups = groups | append: c | append: ','
+    endif
+  endfor
+-%}
+<div
+  class="ifcvo-panel ifcvo-specs-block{% unless s.frame %} ifcvo-flat{% endunless %}"
+  data-ifcvo-specs
+  data-ifcvo-tier="specs"
+  data-columns="{{ columns | escape }}"
+  data-groups="{{ groups | escape }}"
+  data-units="{{ s.units | escape }}"
+  data-properties="{{ s.properties | escape }}"
+  data-labels-override="{{ s.labels | escape }}"
+  data-csv="{{ s.csv }}"
+  data-file="{{ product.handle | escape }}-specs.csv"
+  style="{%- if s.accent != blank -%}--ifcvo-accent:{{ s.accent }};{%- endif -%}--ifcvo-radius:{{ s.radius }}px;"
+  {{ block.shopify_attributes }}
+>
+  {%- if s.title != blank -%}<h3>{{ s.title | escape }}</h3>{%- endif -%}
+  <div class="ifcvo-specs-static" data-ifcvo-static>
+    {%- if product.metafields[specs_ns] != blank -%}
+      <table class="ifcvo-specs">
+        <caption>{{ product.title | escape }}</caption>
+        <tbody>
+          {%- for pair in product.metafields[specs_ns] -%}
+            <tr data-key="{{ pair[0] | escape }}"><th scope="row">{{ pair[0] | replace: '_', ' ' | capitalize | escape }}</th><td>{{ pair[1].value | escape }}</td></tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    {%- elsif request.design_mode -%}
+      <p class="ifcvo-muted">{{ 'ifcvo.editor.specs' | t: ns: specs_ns }}</p>
+    {%- endif -%}
+  </div>
+  <div class="ifcvo-body ifcvo-specs-live" data-ifcvo-live aria-live="polite">
+  </div>
+</div>
+{%- render 'ifcvo-runtime', js: 'ifcvo-specs.js' -%}
+
+{%- render 'ifcvo-diag', feature: 'specs', block: 'ifc-specs', ns: specs_ns, keys: '' -%}
+
+{% schema %}
+{
+  "stylesheet": "ifcvo.css",
+  "name": "t:blocks.specs.name",
+  "target": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:settings.heading",
+      "default": "Specifications"
+    },
+    {
+      "type": "text",
+      "id": "specs_ns",
+      "label": "t:settings.metafield_namespace",
+      "default": "bim",
+      "info": "t:settings.product_metafields_in_this_namespace_are"
+    },
+    {
+      "type": "select",
+      "id": "units",
+      "label": "t:settings.units",
+      "default": "metric",
+      "options": [
+        {
+          "value": "metric",
+          "label": "t:settings.metric"
+        },
+        {
+          "value": "imperial",
+          "label": "t:settings.imperial"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:settings.tables"
+    },
+    {
+      "type": "checkbox",
+      "id": "group_dimensions",
+      "label": "t:settings.outer_dimensions",
+      "default": true,
+      "info": "t:settings.metafield_dimensions_e_g_1200_x_600_x_21"
+    },
+    {
+      "type": "checkbox",
+      "id": "group_types",
+      "label": "t:settings.per_type",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "group_classes",
+      "label": "t:settings.per_ifc_class",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "group_materials",
+      "label": "t:settings.materials",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "group_totals",
+      "label": "t:settings.totals",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:settings.columns"
+    },
+    {
+      "type": "checkbox",
+      "id": "col_class",
+      "label": "t:settings.ifc_class",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "col_type",
+      "label": "t:settings.type",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "col_count",
+      "label": "t:settings.count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "col_dimensions",
+      "label": "t:settings.dimensions_per_type",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "col_length",
+      "label": "t:settings.length",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "col_area",
+      "label": "t:settings.area",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "col_volume",
+      "label": "t:settings.volume",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "col_weight",
+      "label": "t:settings.weight",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "col_materials",
+      "label": "t:settings.materials",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "col_properties",
+      "label": "t:settings.key_properties",
+      "default": false
+    },
+    {
+      "type": "textarea",
+      "id": "properties",
+      "label": "t:settings.properties_to_show",
+      "info": "t:settings.one_per_line_e_g_firerating_or_pset_door"
+    },
+    {
+      "type": "textarea",
+      "id": "labels",
+      "label": "t:settings.labels",
+      "info": "t:settings.key_value_per_line_class_type_count_leng"
+    },
+    {
+      "type": "checkbox",
+      "id": "csv",
+      "label": "t:settings.csv_download",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:settings.brand"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "t:settings.accent_colour",
+      "info": "t:settings.empty_uses_the_theme_s_button_colour"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "t:settings.corner_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "checkbox",
+      "id": "frame",
+      "label": "t:settings.show_a_frame_around_the_block",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

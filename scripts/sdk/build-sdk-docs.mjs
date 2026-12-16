@@ -20,6 +20,8 @@ import { SDK_DOCS_V114 } from './sdk-docs-v114.mjs'
 import { SDK_DOCS_V115 } from './sdk-docs-v115.mjs'
 import { SDK_DOCS_V117 } from './sdk-docs-v117.mjs'
 import { SDK_DOCS_V118 } from './sdk-docs-v118.mjs'
+import { SDK_DOCS_V119 } from './sdk-docs-v119.mjs'
+import { SDK_DOCS_V120 } from './sdk-docs-v120.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = resolve(ROOT, 'public/sdk')
@@ -89,7 +91,7 @@ const T = {
   },
   es: {
     title: 'IFC Viewer SDK — integra el visor en tu CDE o app',
-    desc: 'Integra el visor IFC en tu CDE, gemelo digital o herramientas internas. Carga bytes IFC desde tu propia app — el parseo ocurre en el navegador. Sin backend de subida.',
+    desc: 'Integra el visor IFC en tu CDE, gemelo digital o herramientas internas. Carga IFC desde tu app; el parseo ocurre en el navegador. Sin subidas.',
     h1: 'Integra el visor IFC en tu propio producto',
     lede: 'Inserta el mismo visor del navegador en tu CDE, gemelo digital o herramientas internas de proyecto. Carga datos IFC desde tu app mientras cada modelo se parsea en el cliente.',
     b1: 'Sin backend de subida', b2: 'Se ejecuta directamente en el navegador', b3: 'Preparado para IFC, BCF e IDS',
@@ -126,7 +128,7 @@ const T = {
   },
   de: {
     title: 'IFC Viewer SDK — den Viewer in dein CDE oder deine App einbetten',
-    desc: 'Binde den IFC-Viewer in dein CDE, deinen digitalen Zwilling oder interne Tools ein. Lade IFC-Bytes aus deiner App — das Parsen bleibt im Browser. Kein Upload-Backend.',
+    desc: 'Binde den IFC-Viewer in dein CDE, deinen digitalen Zwilling oder interne Tools ein. IFC aus deiner App laden, Parsen im Browser. Kein Upload.',
     h1: 'Binde den IFC-Viewer in dein eigenes Produkt ein',
     lede: 'Füge denselben Browser-Viewer in dein CDE, deinen digitalen Zwilling oder interne Projekt-Tools ein. Lade IFC-Daten direkt aus deiner App, während jedes Modell im Client geparst wird.',
     b1: 'Kein Upload-Backend nötig', b2: 'Läuft direkt im Browser', b3: 'Bereit für IFC, BCF & IDS',
@@ -163,7 +165,7 @@ const T = {
   },
   fr: {
     title: 'IFC Viewer SDK — intégrez le visualiseur dans votre CDE ou app',
-    desc: "Intégrez le visualiseur IFC dans votre CDE, jumeau numérique ou outils internes. Chargez des octets IFC depuis votre app — l'analyse reste dans le navigateur. Aucun backend de téléversement.",
+    desc: "Intégrez le visualiseur IFC dans votre CDE, jumeau numérique ou outils internes. Chargez l’IFC depuis votre app, analysé dans le navigateur. Sans envoi.",
     h1: 'Intégrez le visualiseur IFC dans votre propre produit',
     lede: 'Insérez le même visualiseur navigateur dans votre CDE, jumeau numérique ou outils internes de projet. Chargez des données IFC depuis votre app, chaque modèle étant analysé côté client.',
     b1: 'Aucun backend de téléversement requis', b2: "S'exécute directement dans le navigateur", b3: 'Prêt pour IFC, BCF et IDS',
@@ -200,7 +202,7 @@ const T = {
   },
   pt: {
     title: 'IFC Viewer SDK — incorpore o visualizador no seu CDE ou app',
-    desc: 'Incorpore o visualizador IFC no seu CDE, gémeo digital ou ferramentas internas. Carregue bytes IFC da sua app — a análise fica no navegador. Sem backend de upload.',
+    desc: 'Incorpore o visualizador IFC no seu CDE, gémeo digital ou ferramentas internas. Carregue IFC da sua app; a análise fica no navegador. Sem upload.',
     h1: 'Incorpore o visualizador IFC no seu próprio produto',
     lede: 'Insira o mesmo visualizador do navegador no seu CDE, gémeo digital ou ferramentas internas de projeto. Carregue dados IFC da sua app enquanto cada modelo é analisado no cliente.',
     b1: 'Sem backend de upload', b2: 'Executa diretamente no navegador', b3: 'Preparado para IFC, BCF e IDS',
@@ -274,7 +276,7 @@ const T = {
   },
   ca: {
     title: 'IFC Viewer SDK — integra el visor al teu CDE o app',
-    desc: "Integra el visor IFC al teu CDE, bessó digital o eines internes. Carrega bytes IFC des de la teva app — l'anàlisi es manté al navegador. Sense backend de pujada.",
+    desc: "Integra el visor IFC al teu CDE, bessó digital o eines internes. Carrega l’IFC des de la teva app; l’anàlisi es fa al navegador. Sense pujades.",
     h1: 'Integra el visor IFC al teu propi producte',
     lede: "Insereix el mateix visor del navegador al teu CDE, bessó digital o eines internes de projecte. Carrega dades IFC des de la teva app mentre cada model s'analitza al client.",
     b1: 'Sense backend de pujada', b2: "S'executa directament al navegador", b3: 'Preparat per a IFC, BCF i IDS',
@@ -551,6 +553,8 @@ for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V114[l])
 for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V115[l])
 for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V117[l])
 for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V118[l])
+for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V119[l])
+for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V120[l])
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -796,13 +800,21 @@ const OPTIONS = [
   ['accent', '#rrggbb', 'brand', 'optAccent'],
   ['model', 'string', '—', 'optModel'],
   ['background', 'BackgroundSpec', '—', 'optBackground'],
-  ['map', "boolean | ('terrain' | 'buildings' | 'showcase')[]", '—', 'optMap'],
+  ['map', "boolean | ('terrain' | 'buildings' | 'showcase' | 'xray' | 'cut')[]", '—', 'optMap'],
   ['solar · moon', "'MM-DDTHH:MM' · boolean", '—', 'optSolar'],
   ['scans', 'string[]', '—', 'optScans'],
   ['layers', 'string', '—', 'optLayers'],
   ['scene', 'string', '—', 'optScene'],
   ['view · fill', "CameraView · number", '—', 'optView'],
   ['wheel', "'always' | 'ctrl'", "'always'", 'optWheel'],
+  ['rule', 'string', '—', 'optRule'],
+  ['flood', 'string', '—', 'optFlood'],
+  ['analysis', 'string', '—', 'optAnalysis'],
+  ['site', '{ lat, lon }', '—', 'optSite'],
+  ['explore', 'boolean', 'preset', 'optExplore'],
+  ['drawings', "boolean | 'plan'", 'false', 'optDrawings'],
+  ['grid', 'boolean', 'true', 'optGrid'],
+  ['finish', "'daylight' | 'clay'", '—', 'optFinish'],
   ['lazy', "boolean | 'visible'", 'false', 'optLazy'],
   ['poster · posterTitle · posterText · launchLabel', 'string', '—', 'optPoster'],
   ['aspectRatio', "string ('16/10')", '—', 'optAspect'],
@@ -1131,6 +1143,16 @@ function diagram(tr) {
 }
 
 // ── render ────────────────────────────────────────────────────────────────────
+// Canonical + reciprocal hreflang: every localized /sdk/ page names itself and
+// all its siblings, with English as x-default.
+const SITE_URL = 'https://www.ifcvieweronline.eu'
+const pageUrl = (l) => `${SITE_URL}/sdk/${l === 'en' ? '' : l + '/'}`
+function headLinks(lang) {
+  return [`<link rel="canonical" href="${pageUrl(lang)}" />`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />`].join('\n  ')
+}
+
 function page(lang) {
   const t = T[lang]
   const tr = (k) => (t[k] != null ? t[k] : (T.en[k] != null ? T.en[k] : ''))
@@ -1320,6 +1342,8 @@ function page(lang) {
     callout(tr('verCompatT'), tr('verCompatB')) +
     (sriSnippet ? '<p class="card-t">' + esc(tr('verSriT')) + '</p><p class="muted">' + esc(tr('verSriB')) + '</p>' + code(sriSnippet, 'html', 'HTML') : '') +
     '<h3 id="changelog">' + esc(tr('chgTitle')) + '</h3>' +
+    '<p>' + esc(tr('chg120')) + '</p>' +
+    '<p>' + esc(tr('chg119')) + '</p>' +
     '<p>' + esc(tr('chg118') + ' ' + tr('chgEn14351')) + '</p>' +
     '</section>'
 
@@ -1358,6 +1382,7 @@ function page(lang) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
+  ${headLinks(lang)}
   <meta name="color-scheme" content="dark light" />
   <title>${esc(t.title)}</title>
   <meta name="description" content="${esc(t.desc)}" />

@@ -6,7 +6,13 @@ import CreditBar from '../CreditBar'
 import { ProjectList } from './Projects'
 import { useTx, rich, type Tx } from '../i18n'
 import { useAccess, type PersonaId } from '../roles'
+import GainPanel from '../GainPanel'
+import TrustStrip from '../TrustStrip'
+import DeliveryStatus from './DeliveryStatus'
+import MyChecklist from './MyChecklist'
 import type { SectionId } from '../registry'
+import { useEffect, useState } from 'react'
+import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
 
 /** The first thing each person came for. Sample counts, one line each, each with its way forward. */
 function Today({ go }: { go: (s: SectionId) => void }) {
@@ -65,16 +71,36 @@ export function attentionItems(data: WorkspaceData, actions: SectionProps['actio
 }
 
 /** First-run steps, in the order that gets a new subscriber to their first proof of value. */
-function SetupChecklist({ actions }: Pick<SectionProps, 'actions'>) {
+/** Open a sub-page of a section (Settings → Brand) the way the tours do. */
+function openSub(path: string): void {
+  history.pushState(null, '', path)
+  dispatchEvent(new PopStateEvent('popstate'))
+}
+
+function useSetupProgress(): SetupProgress {
+  const [p, setP] = useState(() => setupProgress())
+  useEffect(() => {
+    const on = () => setP(setupProgress())
+    SETUP_EVENTS.forEach((e) => window.addEventListener(e, on))
+    return () => SETUP_EVENTS.forEach((e) => window.removeEventListener(e, on))
+  }, [])
+  return p
+}
+
+function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { plan: WorkspaceData['account']['plan'] }) {
   const tx = useTx()
+  const p = useSetupProgress()
   const steps: { title: string; body: string; done: boolean; action: string; run: () => void }[] = [
     { title: tx("Your plan is active"), body: tx("200 credits are in your balance."), done: true, action: '', run: () => {} },
+    { title: tx("Bring your project files"), body: tx("Drop models, drawings, Excel lists or a whole ZIP. Folders, pins and assignments come with it."), done: p.files, action: tx("Open Files"), run: () => actions.go('files') },
+    { title: tx("Start a client workflow"), body: tx("From a typical job, or from your client’s IDS, EIR or Excel list. The next step is always one click away."), done: p.workflow, action: tx("Open workflows"), run: () => actions.go('workflows') },
+    { title: tx("Load the tender requirements"), body: tx("Import the clauses from PDF, Excel or IDS and see what is met, what is not and what is overdue."), done: p.register, action: tx("Open the register"), run: () => { window.location.href = '/delivery/' } },
     { title: tx("Create your first project"), body: tx("One project per model you deliver. Every version you add is compared with the last."), done: false, action: tx("Create project"), run: () => actions.go('projects') },
-    { title: tx("Pick the requirements you are checked against"), body: tx("Health Score only, an IDS, or your client’s EIR. You can change it per project."), done: false, action: tx("Open settings"), run: () => actions.go('settings') },
     { title: tx("Run your first cloud job"), body: tx("Auto-fix gives you a clean IFC back; the cost is shown before it runs."), done: false, action: tx("Run a job"), run: actions.newJob },
-    { title: tx("Issue a certificate for a client"), body: tx("One link they can check without an account."), done: false, action: tx("See how"), run: () => actions.go('certificates') },
+    ...(plan === 'team' ? [{ title: tx("Put your brand on reports"), body: tx("Logo, colour and footer on reports, certificates and shared viewer links."), done: p.brand, action: tx("Set your brand"), run: () => openSub('/workspace/settings/brand') }] : []),
   ]
   const done = steps.filter((x) => x.done).length
+  const firstOpen = steps.findIndex((x) => !x.done)
   return (
     <section aria-labelledby="setup" data-tour="setup">
       <div className="flex items-baseline justify-between mb-2">
@@ -89,7 +115,7 @@ function SetupChecklist({ actions }: Pick<SectionProps, 'actions'>) {
               <p className={`text-[13.5px] font-medium ${st.done ? 'text-[var(--text-dim)] line-through' : ''}`}>{st.title}</p>
               <p className="text-[12px] text-[var(--text-dim)]">{st.body}</p>
             </div>
-            {!st.done && (i === done ? <Primary onClick={st.run} className="shrink-0">{st.action}</Primary> : <Quiet onClick={st.run} className="shrink-0 hidden sm:inline-flex">{st.action}</Quiet>)}
+            {!st.done && (i === firstOpen ? <Primary onClick={st.run} className="shrink-0">{st.action}</Primary> : <Quiet onClick={st.run} className="shrink-0 hidden sm:inline-flex">{st.action}</Quiet>)}
           </li>
         ))}
       </ol>
@@ -148,13 +174,16 @@ function RecentActivity({ data }: { data: WorkspaceData }) {
 export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
   const { can } = useAccess()
-  const plan = data.account.plan === 'team' ? 'Team' : 'Pro'
+  const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
         <Head title={tx("Your workspace")} sub={`${data.account.org} · ${plan}`} />
+        <GainPanel plan={data.account.plan} />
+        <DeliveryStatus />
         <Panel className="p-4 sm:p-5 mb-6"><CreditBar data={data} onTopUp={actions.topUp} /></Panel>
-        <SetupChecklist actions={actions} />
+        <SetupChecklist actions={actions} plan={data.account.plan} />
+        <TrustStrip />
       </>
     )
   }
@@ -164,6 +193,12 @@ export default function Overview({ data, actions }: SectionProps) {
   return (
     <>
       <Head title={tx("Overview")} sub={`${data.account.org} · ${plan}`} action={can('version.upload') ? <Primary onClick={actions.newJob}>{tx("Run a cloud job")}</Primary> : undefined} />
+
+      <GainPanel plan={data.account.plan} />
+
+      <DeliveryStatus />
+
+      <MyChecklist />
 
       {data.account.plan === 'team' && <Today go={actions.go} />}
 
@@ -220,6 +255,7 @@ export default function Overview({ data, actions }: SectionProps) {
         </div>
       </div>
       <RecentActivity data={data} />
+      <TrustStrip />
     </>
   )
 }

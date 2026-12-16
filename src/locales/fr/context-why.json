@@ -1,0 +1,49 @@
+{
+  "type": {
+    "residential": {
+      "name": "Résidentiel"
+    },
+    "office": {
+      "name": "Bureaux"
+    },
+    "healthcare": {
+      "name": "Santé"
+    },
+    "education": {
+      "name": "Enseignement"
+    },
+    "steel_structure": {
+      "name": "Charpente métallique"
+    },
+    "concrete_precast_modular": {
+      "name": "Béton préfabriqué / modulaire"
+    },
+    "mep_heavy": {
+      "name": "Fluides / CVC"
+    },
+    "road": {
+      "name": "Route"
+    },
+    "rail": {
+      "name": "Ferroviaire"
+    },
+    "bridge": {
+      "name": "Pont"
+    },
+    "tunnel": {
+      "name": "Tunnel"
+    },
+    "site_landscape": {
+      "name": "VRD / paysage"
+    },
+    "renovation_heritage": {
+      "name": "Réhabilitation / patrimoine"
+    },
+    "industrial_plant": {
+      "name": "Site industriel"
+    },
+    "hospitality": {
+      "name": "Hôtellerie"
+    }
+  }
+}

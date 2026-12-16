@@ -1,0 +1,49 @@
+{
+  "type": {
+    "residential": {
+      "name": "住宅"
+    },
+    "office": {
+      "name": "办公"
+    },
+    "healthcare": {
+      "name": "医疗"
+    },
+    "education": {
+      "name": "教育"
+    },
+    "steel_structure": {
+      "name": "钢结构"
+    },
+    "concrete_precast_modular": {
+      "name": "预制 / 模块化混凝土"
+    },
+    "mep_heavy": {
+      "name": "机电为主"
+    },
+    "road": {
+      "name": "道路"
+    },
+    "rail": {
+      "name": "铁路"
+    },
+    "bridge": {
+      "name": "桥梁"
+    },
+    "tunnel": {
+      "name": "隧道"
+    },
+    "site_landscape": {
+      "name": "场地 / 景观"
+    },
+    "renovation_heritage": {
+      "name": "改造 / 文物建筑"
+    },
+    "industrial_plant": {
+      "name": "工业厂房"
+    },
+    "hospitality": {
+      "name": "酒店"
+    }
+  }
+}

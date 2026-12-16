@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://standards.buildingsmart.org/IDS http://standards.buildingsmart.org/IDS/1.0/ids.xsd">
+  <info>
+    <title>Subcontractor delivery baseline</title>
+    <copyright>IFC Viewer Online, free to reuse and adapt</copyright>
+    <version>1.0</version>
+    <description>A short set of requirements every authoring tool can export: named elements, wall and slab common properties, materials on walls and named spaces. Adapt the classes and properties to your project before sending it.</description>
+    <date>2026-12-04</date>
+    <purpose>Delivery acceptance of subcontractor IFC models</purpose>
+  </info>
+  <specifications>
+    <specification name="Building elements have a name" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Walls, slabs, columns, beams, doors and windows carry a Name, so issues can point at them.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity>
+          <name>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="IFCWALL"/>
+              <xs:enumeration value="IFCSLAB"/>
+              <xs:enumeration value="IFCCOLUMN"/>
+              <xs:enumeration value="IFCBEAM"/>
+              <xs:enumeration value="IFCDOOR"/>
+              <xs:enumeration value="IFCWINDOW"/>
+            </xs:restriction>
+          </name>
+        </entity>
+      </applicability>
+      <requirements>
+        <attribute cardinality="required"><name><simpleValue>Name</simpleValue></name></attribute>
+      </requirements>
+    </specification>
+    <specification name="Walls state whether they are external and load-bearing" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Pset_WallCommon.IsExternal and Pset_WallCommon.LoadBearing, as true or false.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCWALL</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <property dataType="IFCBOOLEAN" cardinality="required">
+          <propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet>
+          <baseName><simpleValue>IsExternal</simpleValue></baseName>
+        </property>
+        <property dataType="IFCBOOLEAN" cardinality="required">
+          <propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet>
+          <baseName><simpleValue>LoadBearing</simpleValue></baseName>
+        </property>
+      </requirements>
+    </specification>
+    <specification name="Walls have a material" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Any material assignment: a single material, layers or a constituent set.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCWALL</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <material cardinality="required"/>
+      </requirements>
+    </specification>
+    <specification name="Slabs state whether they are load-bearing" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="Pset_SlabCommon.LoadBearing, as true or false.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCSLAB</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <property dataType="IFCBOOLEAN" cardinality="required">
+          <propertySet><simpleValue>Pset_SlabCommon</simpleValue></propertySet>
+          <baseName><simpleValue>LoadBearing</simpleValue></baseName>
+        </property>
+      </requirements>
+    </specification>
+    <specification name="Spaces have a long name" ifcVersion="IFC2X3 IFC4 IFC4X3_ADD2" description="The room name people use (Office 2.14), in LongName; Name keeps the room number.">
+      <applicability minOccurs="0" maxOccurs="unbounded">
+        <entity><name><simpleValue>IFCSPACE</simpleValue></name></entity>
+      </applicability>
+      <requirements>
+        <attribute cardinality="required"><name><simpleValue>LongName</simpleValue></name></attribute>
+      </requirements>
+    </specification>
+  </specifications>
+</ids>

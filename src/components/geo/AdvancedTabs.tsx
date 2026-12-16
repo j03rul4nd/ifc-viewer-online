@@ -10,6 +10,8 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useGeoStore } from '../../stores/geoStore'
 import { FEATURE_KINDS } from '../../lib/geo/osm-features'
+import { isLowMemoryDevice } from '../../lib/geo/scene-budget'
+import { useGeoCtl } from './useGeoController'
 import { IconBuildings, IconGauge, IconMap, IconPin, IconTerrain } from './icons'
 import { SECTION_X, SectionBoundary } from './ui'
 import { BasemapSection } from './sections/BasemapSection'
@@ -43,9 +45,14 @@ export function AdvancedTabs({ tab, onTab, scroll = true }: {
     buildingsStatus: st.buildingsStatus,
     featureLayers: st.featureLayers,
     slow: st.perf?.slow ?? false,
+    provenanceOverlay: st.provenanceOverlay,
+    provenanceLegend: st.provenanceLegend,
     troubled: (st.sceneReport?.failed.length ?? 0) > 0
       || (!st.budgetLifted && (st.sceneReport?.skipped.length ?? 0) > 0),
   })))
+  const ctl = useGeoCtl()
+  // D-354: no provenance map on the low-memory phone profile.
+  const provenanceAvailable = !isLowMemoryDevice() && s.buildingsEnabled && s.buildingsStatus === 'ready'
   const visibleLayerCount = FEATURE_KINDS.filter((k) => s.featureLayers[k]).length
 
   const tabs: TabSpec[] = [
@@ -135,6 +142,29 @@ export function AdvancedTabs({ tab, onTab, scroll = true }: {
           {tab === 'base' && <BasemapSection />}
           {tab === 'terrain' && <TerrainSection />}
           {tab === 'context' && <ContextSection />}
+          {tab === 'context' && provenanceAvailable && (
+            <div className={`${SECTION_X} py-2 border-t border-[var(--border)]`} data-testid="geo-provenance-overlay">
+              <label className="flex items-center gap-2 text-[11px] text-[var(--text-dim)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={s.provenanceOverlay}
+                  onChange={(e) => ctl.setProvenanceOverlay(e.target.checked)}
+                />
+                {t('panel.provenance.toggle', { defaultValue: 'Data provenance map' })}
+              </label>
+              {s.provenanceOverlay && s.provenanceLegend && (
+                <ul className="mt-1.5 grid gap-0.5 text-[10px] text-[var(--text-faint)]">
+                  {s.provenanceLegend.map((e) => (
+                    <li key={e.cls} className="flex items-center gap-1.5" title={e.sources.join(', ')}>
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: `#${e.color.toString(16).padStart(6, '0')}` }} />
+                      <span className="flex-1 truncate">{t(`panel.provenance.cls.${e.cls}`, { defaultValue: e.cls })}</span>
+                      <span className="font-mono tabular-nums">{e.count}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           {tab === 'place' && <PlacementSection />}
           {tab === 'perf' && <PerformanceSection />}
         </SectionBoundary>

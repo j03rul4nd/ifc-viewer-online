@@ -1,0 +1,57 @@
+{
+  "sendReport": "将报告发送给我的团队",
+  "sendFix": "将修复后的 IFC 发送给我的团队",
+  "sending": "发送中…",
+  "result": {
+    "sent": "已发送。你的团队会通过邮件收到链接。",
+    "signIn": "登录后即可发送给你的团队。",
+    "paused": "发送功能暂时暂停。加入候补名单，我们会邮件通知你。",
+    "capacity": "当前容量已满。请加入候补名单。",
+    "upgrade": "你的免费发送次数已用完。加入候补名单以获取更多。",
+    "rate": "连续发送过多。请一分钟后再试。",
+    "upload": "上传失败。请重试。",
+    "network": "无法连接服务器。请重试。",
+    "failed": "无法发送此文件。"
+  },
+  "panel": {
+    "copy": "复制链接",
+    "copied": "已复制",
+    "open": "打开",
+    "mine": "我的交付物",
+    "signIn": "登录",
+    "retry": "重试",
+    "close": "关闭",
+    "expires": "链接有效期至 {{date}}"
+  },
+  "quota": {
+    "left": "剩余 {{left}} / {{limit}} 次发送",
+    "none": "没有剩余发送次数",
+    "paused": "发送已暂停"
+  },
+  "list": {
+    "title": "我的交付物",
+    "body": "你发送给团队的报告和修复文件。链接会自动过期。",
+    "empty": "还没有发送任何内容。可在查看器中发送修订报告或修复后的 IFC。",
+    "loading": "加载中…",
+    "error": "无法加载你的交付物。",
+    "signIn": "登录后查看你发送的内容。",
+    "sent": "发送于 {{date}}",
+    "expires": "{{date}} 过期",
+    "opens": "已打开 {{count}} 次",
+    "revoke": "撤销",
+    "revokeConfirm": "撤销此链接？之后任何人都无法打开。",
+    "revoked": "链接已撤销"
+  },
+  "kind": {
+    "compare": "修订报告",
+    "fix": "修复后的 IFC",
+    "frag": "大型模型",
+    "other": "交付物"
+  },
+  "status": {
+    "revoked": "已撤销",
+    "failed": "失败",
+    "pending": "处理中",
+    "expired": "已过期"
+  }
+}

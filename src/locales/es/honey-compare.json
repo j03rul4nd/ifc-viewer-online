@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "text": "Es otra versión de «{{project}}». ¿Te marcamos lo que ha cambiado?",
+    "accept": "Ver cambios",
+    "dismiss": "Descartar"
+  },
+  "offer": {
+    "title": "Informe de cambios para enviar a obra (PDF + BCF)",
+    "body": "Lo preparamos a partir de esta comparación y te lo enviamos por email, listo para reenviar. Los botones PDF y BCF de arriba siguen siendo gratis.",
+    "reserve": "Avísame / reservar",
+    "dismiss": "Ahora no",
+    "emailPlaceholder": "Tu email",
+    "consent": "Acepto recibir un email sobre el informe de cambios. Puedo darme de baja cuando quiera.",
+    "submit": "Reservar",
+    "sending": "Enviando…",
+    "done": "Reservado. Te escribiremos cuando esté listo.",
+    "error": "No se pudo enviar. Revisa el email e inténtalo de nuevo."
+  }
+}

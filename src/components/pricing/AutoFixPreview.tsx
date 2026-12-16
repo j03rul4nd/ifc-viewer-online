@@ -10,6 +10,10 @@ import { runAutoFix, type AutoFixResult } from '../../lib/autofix/run'
 import type { ProxySuggestion, ProxyTarget } from '../../lib/autofix/proxy'
 import { compareRuns, type FixComparison } from '../../lib/autofix/compare'
 import { runStandaloneValidation } from '../../lib/certify/deep-verify'
+import { useTranslation } from 'react-i18next'
+import { jobsEnabled, sendJob, type JobResult } from '../../lib/honey/jobs-client'
+import { JobResultPanel, SendQuota } from '../honey/JobResultPanel'
+import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
 type Compare = { status: 'running' } | { status: 'done'; c: FixComparison } | { status: 'failed' }
 type State = { phase: 'idle' } | { phase: 'running' } | { phase: 'done'; result: AutoFixResult; ms: number; compare: Compare } | { phase: 'error'; message: string }
@@ -54,6 +58,25 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
   function download(result: AutoFixResult) {
     const stem = (entry?.fileName ?? 'model.ifc').replace(/\.ifc$/i, '')
     void downloadBlob(new Blob([result.bytes.buffer as ArrayBuffer], { type: 'application/x-step' }), `${stem}-fixed.ifc`)
+  }
+
+  const { t: tj } = useTranslation('honey-jobs')
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState<JobResult | null>(null)
+  const [quotaKey, setQuotaKey] = useState(0)
+  async function send(result: AutoFixResult, compare: Compare) {
+    if (sending) return
+    setSending(true); setSent(null)
+    const stem = (entry?.fileName ?? 'model.ifc').replace(/\.ifc$/i, '')
+    const report = { report: result.report, comparison: compare.status === 'done' ? compare.c : null }
+    const r = await sendJob('honey_fix_report', [
+      { role: 'ifc', name: `${stem}-fixed.ifc`, type: 'application/x-step', data: new Blob([result.bytes.buffer as ArrayBuffer], { type: 'application/x-step' }) },
+      { role: 'report_json', name: `${stem}-fix-report.json`, type: 'application/json', data: new Blob([JSON.stringify(report)], { type: 'application/json' }) },
+    ], {
+      locale: typeof navigator !== 'undefined' ? navigator.language : undefined,
+      summary: { changes: result.report.changes.length, ...(compare.status === 'done' ? { issues: compare.c.issuesAfter } : {}) },
+    }, { getToken: useCloudAccountStore.getState().getToken, deliverable: 'fixed_model_pack' })
+    setSending(false); setSent(r); setQuotaKey((k) => k + 1)
   }
 
   if (state.phase === 'idle') {
@@ -105,7 +128,7 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
   return (
     <div className="mt-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[11px]" role="status">
       <p className="font-medium text-[var(--text)]">
-        {nothing ? 'Nothing to fix for these rules.' : `${report.missingType.elementsLinked} elements typed · ${report.duplicateName.renamed} names made unique`}
+        {nothing ? 'Nothing to fix for these rules.' : `${report.missingType.elementsLinked} elements typed · ${report.duplicateName.renamed} names made unique · ${(report.containment?.contained ?? 0) + (report.containment?.moved ?? 0)} elements placed`}
         <span className="text-[var(--text-faint)] font-normal"> · {report.schema} · {state.ms} ms</span>
       </p>
       {!nothing && state.compare.status === 'running' && <p className="mt-1.5 text-[var(--text-dim)]">Re-checking the fixed file…</p>}
@@ -139,6 +162,17 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
         <button onClick={() => download(state.result)} className="mt-2 h-[26px] px-2.5 text-[11px] font-medium rounded-[6px] bg-[var(--accent)] text-white hover:brightness-110">
           Download fixed IFC
         </button>
+      )}
+      {!nothing && jobsEnabled() && (
+        <>
+          <button onClick={() => void send(state.result, state.compare)} disabled={sending} className="mt-2 ml-1.5 h-[26px] px-2.5 text-[11px] font-medium rounded-[6px] border border-[var(--accent)] text-[var(--accent)] disabled:opacity-50">
+            {sending ? tj('sending') : tj('sendFix')}
+          </button>
+          <span className="ml-1.5"><SendQuota kind="honey_fix_report" refreshKey={quotaKey} /></span>
+        </>
+      )}
+      {sent && state.phase === 'done' && (
+        <JobResultPanel result={sent} kind="honey_fix_report" onRetry={() => void send(state.result, state.compare)} onClose={() => setSent(null)} />
       )}
       {proxyPanel}
       <p className="mt-1.5 text-[var(--text-faint)]">Scores use the default rule profile on both files. Your original file is unchanged.</p>

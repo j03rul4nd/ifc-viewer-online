@@ -158,7 +158,8 @@ export function buildSkyTexture(opts: SkyOptions): THREE.DataTexture {
  *
  * The caller owns the result and must dispose it. PMREM generation is the
  * expensive part (a few ms), which is why the sky is rebuilt only when the sun
- * actually moves rather than every frame.
+ * actually moves rather than every frame. The generator itself is kept, one
+ * per renderer, until `releaseSkyShaders`.
  *
  * Returns null when the renderer cannot prefilter — a stubbed renderer under
  * test, or a context that has been lost. Ambient light is an ENHANCEMENT, and
@@ -168,19 +169,209 @@ export function buildSkyEnvironment(
   renderer: THREE.WebGLRenderer, opts: SkyOptions,
 ): THREE.Texture | null {
   const equirect = buildSkyTexture(opts)
-  let pmrem: THREE.PMREMGenerator | null = null
   try {
-    pmrem = new THREE.PMREMGenerator(renderer)
-    const target = pmrem.fromEquirectangular(equirect)
+    const target = stateFor(renderer).pmrem.fromEquirectangular(equirect)
     return target.texture
   } catch (e) {
     log.warn('sky environment unavailable; falling back to direct lights only', e)
+    // A generator that failed half-way is not worth keeping.
+    releaseSkyShaders(renderer)
     return null
   } finally {
-    // Both the source and the generator are scaffolding — only the cube
-    // target's texture outlives this call, and leaking either would cost real
-    // GPU memory every time the user nudges the sun.
+    // The source is scaffolding: only the cube target's texture outlives this
+    // call. The generator is kept (see "Shader warm-up" below).
     equirect.dispose()
-    pmrem?.dispose()
   }
+}
+
+// ── Shader warm-up ────────────────────────────────────────────────────────────
+//
+// The first sky of a session used to cost most of a second of frozen page on
+// the frame the map opened. Not the maths: the SHADERS. Two sets of programs
+// were compiled and linked synchronously inside that one task, and again on
+// every rebuild:
+//
+//   • the PMREM prefilter. A fresh PMREMGenerator per call, disposed after, so
+//     its programs were deleted and relinked every time the sky was rebuilt;
+//   • three's equirect→cube conversion of the sky dome (`scene.background`).
+//     three builds and disposes that material per texture, so the program was
+//     deleted and relinked for every new dome.
+//
+// Now one generator lives per renderer, and both sets are compiled ahead of
+// time through `compileAsync` (KHR_parallel_shader_compile: the driver links
+// off the main thread). A keeper material holds the conversion program alive,
+// so three finds it in its program cache instead of relinking. The pixels do
+// not change: the same shaders run on the same inputs.
+//
+// Where the extension is missing (some iPhone Safari builds) `compileAsync`
+// still resolves, after a short timer; the link wait then lands on first use,
+// as it always did. The warm-up never rejects and never waits beyond its
+// timeout.
+
+/**
+ * three r184 `WebGLCubeRenderTarget.fromEquirectangularTexture`, verbatim. The
+ * program cache is keyed by source, so a copy that drifts from three's only
+ * costs a useless program, never a different picture.
+ */
+const CUBE_FROM_EQUIRECT_VERTEX = /* glsl */`
+
+				varying vec3 vWorldDirection;
+
+				vec3 transformDirection( in vec3 dir, in mat4 matrix ) {
+
+					return normalize( ( matrix * vec4( dir, 0.0 ) ).xyz );
+
+				}
+
+				void main() {
+
+					vWorldDirection = transformDirection( position, modelMatrix );
+
+					#include <begin_vertex>
+					#include <project_vertex>
+
+				}
+			`
+const CUBE_FROM_EQUIRECT_FRAGMENT = /* glsl */`
+
+				uniform sampler2D tEquirect;
+
+				varying vec3 vWorldDirection;
+
+				#include <common>
+
+				void main() {
+
+					vec3 direction = normalize( vWorldDirection );
+
+					vec2 sampleUV = equirectUv( direction );
+
+					gl_FragColor = texture2D( tEquirect, sampleUV );
+
+				}
+			`
+
+interface SkyShaders {
+  pmrem: THREE.PMREMGenerator
+  /** Materials whose programs must stay alive between rebuilds. */
+  keepers: THREE.Material[]
+  warm: Promise<void> | null
+  ready: boolean
+}
+
+/** PMREMGenerator internals reached into here. Each one is checked first. */
+interface PmremInternals {
+  _setSize?: (cubeSize: number) => void
+  _allocateTargets?: () => THREE.WebGLRenderTarget
+  _compileMaterial?: (m: THREE.Material) => void
+  _pingPongRenderTarget?: THREE.WebGLRenderTarget | null
+  _ggxMaterial?: THREE.Material | null
+  _equirectMaterial?: THREE.Material | null
+}
+
+const shaders = new WeakMap<THREE.WebGLRenderer, SkyShaders>()
+
+/**
+ * The renderer's one PMREMGenerator (three's own advice: a generator reuses its
+ * programs and scratch target across calls).
+ */
+function stateFor(renderer: THREE.WebGLRenderer): SkyShaders {
+  let s = shaders.get(renderer)
+  if (!s) {
+    s = { pmrem: new THREE.PMREMGenerator(renderer), keepers: [], warm: null, ready: false }
+    shaders.set(renderer, s)
+  }
+  return s
+}
+
+function canWarm(renderer: THREE.WebGLRenderer | null | undefined): renderer is THREE.WebGLRenderer {
+  return typeof (renderer as { compileAsync?: unknown } | null | undefined)?.compileAsync === 'function'
+}
+
+/**
+ * True when a sky can be built without compiling on the spot: the warm-up has
+ * finished (or timed out), or this renderer cannot warm up at all (a stub under
+ * test), in which case waiting would gain nothing.
+ */
+export function isSkyWarm(renderer: THREE.WebGLRenderer | null | undefined): boolean {
+  if (!canWarm(renderer)) return true
+  return shaders.get(renderer)?.ready === true
+}
+
+/**
+ * Compile the sky's shaders before the first sky. Idempotent per renderer;
+ * never rejects; resolves after at most about `timeoutMs`.
+ */
+export function warmSkyShaders(renderer: THREE.WebGLRenderer, timeoutMs = 1500): Promise<void> {
+  if (!canWarm(renderer)) return Promise.resolve()
+  const s = stateFor(renderer)
+  if (s.warm) return s.warm
+  s.warm = (async () => {
+    try {
+      const meshes = collectSkyMaterials(s).map((m) => new THREE.Mesh(new THREE.BufferGeometry(), m))
+      const scene = new THREE.Scene()
+      for (const m of meshes) scene.add(m)
+      // Program keys depend on the bound target (output colour space, tone
+      // mapping): compile the way the sky's own passes draw, into a target.
+      const target = (s.pmrem as unknown as PmremInternals)._pingPongRenderTarget ?? null
+      const previous = renderer.getRenderTarget()
+      let pending: Promise<unknown>
+      try {
+        renderer.setRenderTarget(target)
+        pending = renderer.compileAsync(scene, new THREE.OrthographicCamera())
+      } finally {
+        renderer.setRenderTarget(previous)
+      }
+      await Promise.race([pending, new Promise((r) => setTimeout(r, timeoutMs))])
+      for (const m of meshes) m.geometry.dispose()
+    } catch (e) {
+      // The first sky compiles on the spot instead, as it always did.
+      log.warn('sky shader warm-up skipped', e)
+    } finally {
+      s.ready = true
+    }
+  })()
+  return s.warm
+}
+
+/** Build (without compiling) every material the sky will draw with. */
+function collectSkyMaterials(s: SkyShaders): THREE.Material[] {
+  const out: THREE.Material[] = []
+  const p = s.pmrem as unknown as PmremInternals
+  if (typeof p._setSize === 'function' && typeof p._allocateTargets === 'function'
+      && typeof p._compileMaterial === 'function') {
+    // The size `fromEquirectangular` picks for this sky (width / 4), so the GGX
+    // material's defines — and with them its program — match.
+    p._setSize(WIDTH / 4)
+    p._allocateTargets().dispose()
+    // `compileEquirectangularShader` builds the material AND compiles it on the
+    // spot; keep the first half and leave the second to compileAsync.
+    const compileMaterial = p._compileMaterial
+    p._compileMaterial = () => {}
+    try { s.pmrem.compileEquirectangularShader() } finally { p._compileMaterial = compileMaterial }
+    if (p._equirectMaterial) out.push(p._equirectMaterial)
+    if (p._ggxMaterial) out.push(p._ggxMaterial)
+  }
+  if (s.keepers.length === 0) {
+    s.keepers.push(new THREE.ShaderMaterial({
+      name: 'CubemapFromEquirect',
+      uniforms: { tEquirect: { value: null } },
+      vertexShader: CUBE_FROM_EQUIRECT_VERTEX,
+      fragmentShader: CUBE_FROM_EQUIRECT_FRAGMENT,
+      side: THREE.BackSide,
+      blending: THREE.NoBlending,
+    }))
+  }
+  out.push(...s.keepers)
+  return out
+}
+
+/** Free the generator and the kept programs. The next sky warms up again. */
+export function releaseSkyShaders(renderer: THREE.WebGLRenderer | null | undefined): void {
+  if (!renderer) return
+  const s = shaders.get(renderer)
+  if (!s) return
+  shaders.delete(renderer)
+  try { s.pmrem.dispose() } catch { /* the context is already gone */ }
+  for (const m of s.keepers) m.dispose()
 }

@@ -54,7 +54,10 @@ import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { HOME_COPY } from '../../src/components/landing/home-copy'
 import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref } from '../../src/components/landing/home-guide'
 import { COMPARE_ROWS, SHOWCASE_COPY, examplesPath } from '../../src/components/landing/home-showcase'
+import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
+import { moveNoscriptToRoot } from './static-home'
 import { heroPreloads, homePictures, imageObjects, noscriptFigures } from './home-images'
+import { storyFinalHtml, storyHeroHtml, storySectionsHtml } from './home-story-html'
 
 const SITE = (process.env.VITE_SITE_URL || 'https://www.ifcvieweronline.eu').replace(/\/$/, '')
 
@@ -164,8 +167,8 @@ function tweakHead(template: string, meta: ShellMeta, jsonLd: Record<string, unk
   // og:locale is EN in the template; point it at this shell's language.
   html = html.replace(/(<meta\s+property="og:locale"\s+content=")[^"]*(")/, `$1${OG_LOCALE[meta.lang]}$2`)
 
-  // The share image is the skyline capture; say what it shows in this language.
-  const shareAlt = esc(homePictures(meta.lang)[2].alt).replace(/"/g, '&quot;')
+  // The share image is cropped from the hero capture; the hero's alt says what it shows in this language.
+  const shareAlt = esc(homePictures(meta.lang)[0].alt).replace(/"/g, '&quot;')
   html = html.replace(/(<meta\s+property="og:image:alt"\s+content=")[^"]*(")/, `$1${shareAlt}$2`)
   html = html.replace(/(<meta\s+name="twitter:image:alt"\s+content=")[^"]*(")/, `$1${shareAlt}$2`)
 
@@ -232,7 +235,8 @@ function landingLinks(lang: Lang, t: LandingLocale): string[] {
   return [
     `<li><a href="${SITE}/${lang}/fix/">${esc(t.fixGuides?.title ?? 'Fix IFC validation errors')}</a></li>`,
     `<li><a href="${SITE}/${validatorPath(lang)}">${esc(shots.validation.cta)}</a></li>`,
-    `<li><a href="${SITE}/${examplesPath(lang)}">${esc(shots.skyline.cta)}</a></li>`,
+    `<li><a href="${SITE}${DELIVERY_DEMO}">${esc(DELIVERY_LINK_LABEL[lang])}</a></li>`,
+    `<li><a href="${SITE}/${examplesPath(lang)}">${esc(shots.properties.cta)}</a></li>`,
     ...toolLandings(lang).map((l) => `<li><a href="${SITE}/${l.path}">${esc(l.label)}</a></li>`),
     `<li><a href="${SITE}${pricingPath(lang)}">${esc(t.nav?.pricing ?? 'Pricing')}</a></li>`,
     `<li><a href="${SITE}/${lang}/blog/">Blog</a></li>`,
@@ -256,13 +260,16 @@ function noscriptBlock(lang: Lang, t: LandingLocale): string {
     '<noscript>',
     // Same h1 as the rendered page (home-copy.ts): search term, then the result.
     `<h1>${esc(HOME_COPY[lang].kicker)}: ${esc(HOME_COPY[lang].h1)}</h1>`,
-    `<p>${esc(t.hero.subtitleFull)}</p>`,
+    // Same story, same order as the page (home-story.ts).
+    storyHeroHtml(lang),
     // The page's pictures, with alt text in this language (home-images.ts).
     noscriptFigures(lang),
-    guideBlock(lang),
+    storySectionsHtml(lang),
     compareBlock(lang),
     `<section><h2>${esc(t.featuresSection.title)}</h2><p>${esc(t.featuresSection.subtitle)}</p>${features}</section>`,
+    guideBlock(lang),
     `<section><h2>${esc(t.faqSection.title)}</h2>${faq}</section>`,
+    storyFinalHtml(lang),
     `<ul>${links.join('')}</ul>`,
     `<ul>${languageLinks()}</ul>`,
     '</noscript>',
@@ -377,6 +384,8 @@ export function generateLangShells(distDir: string): LangShellsResult {
 
       let html = tweakHead(template, { lang, title, description, canonical }, jsonLdFor(lang, t, canonical))
       html = html.replace('</body>', `${noscriptBlock(lang, t)}\n</body>`)
+      // The text as visible HTML in #root, not only <noscript> (static-home.ts).
+      html = moveNoscriptToRoot(html)
 
       const outDir = path.join(distDir, lang)
       mkdirSync(outDir, { recursive: true })

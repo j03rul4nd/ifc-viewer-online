@@ -1,0 +1,12 @@
+{
+  "title": "Sending it on?",
+  "body": "Send it certified: corrected IFC + report with your logo + a verifiable link.",
+  "reserve": "Notify me / reserve",
+  "dismiss": "Not now",
+  "emailPlaceholder": "Your email",
+  "consent": "I agree to receive an email about certified sending. I can unsubscribe at any time.",
+  "submit": "Reserve",
+  "sending": "Sending…",
+  "done": "Reserved. We'll write when it's ready. Your export or link is unaffected.",
+  "error": "Couldn't send. Check the email and try again."
+}

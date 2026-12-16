@@ -13,7 +13,8 @@
 // both. Sections read the store and call these actions — nothing else.
 
 import type { SubsurfaceMode } from '../../lib/geo/subsurface'
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { orthoOffsetPx } from '../../lib/geo/ortho-metadata'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { useGeoStore } from '../../stores/geoStore'
@@ -34,18 +35,21 @@ import {
 import { TERRARIUM_ATTRIBUTION } from '../../lib/geo/elevation'
 import { demSourceFor } from '../../lib/geo/dem-sources'
 import { inShanghaiGround, SHANGHAI_GROUND_ATTRIBUTION } from '../../lib/geo/shanghai-ground'
+import { getExtraAttributions, onExtraAttributions } from '../../lib/geo/extra-attributions'
 import { BUILDINGS_ATTRIBUTION, OVERTURE_ATTRIBUTION } from '../../lib/geo/buildings'
 import { lowerDetail } from '../../lib/geo/scene-budget'
-import { presetById, type ScenePresetId } from '../../lib/geo/scene-presets'
+import { withSourceCredits } from './MapAttribution'
+import { presetById, type FidelityProfileId, type ScenePresetId } from '../../lib/geo/scene-presets'
 import type { FeatureKind } from '../../lib/geo/osm-features'
 import type { BuildingDetail, ContextTone } from '../../lib/geo/building-mesh'
 import { LIGHT_PRESETS, resolveLook } from '../../lib/geo/map-look'
 import { siteSunFor } from '../../lib/geo/site-sun'
 import {
-  trackMapModeEnabled, trackMapModeDisabled, trackMapLayerChanged,
+  trackMapModeEnabled, trackMapModeDisabled, trackMapLayerChanged, trackMapDetailChanged,
   trackMapPlacementSaved, trackMapTerrainToggled, trackMapGeorefExtracted, trackMapError,
 } from '../../lib/analytics'
 import type { ViewerAPI } from '../../lib/viewer'
+import { armForMapEnable, disarmMapCrashGuard } from '../../lib/geo/map-crash-guard'
 import type { GeoSystemAPI } from '../../lib/geo/geo-system'
 import type { GeoPlacement, GeorefExtraction, MapProvider, TerrainStyle, TerrainLook } from '../../lib/geo/geo-types'
 
@@ -110,6 +114,8 @@ export interface GeoController {
   toggleBuildings: (enabled: boolean) => Promise<void>
   setFeatureLayer: (kind: FeatureKind, visible: boolean) => void
   setFeatureLayers: (kinds: ReadonlyArray<FeatureKind>, visible: boolean) => void
+  /** Provenance map on/off (T-358); the legend lands in the store. */
+  setProvenanceOverlay: (on: boolean) => void
   setContextDetail: (level: BuildingDetail, opts?: { auto?: boolean }) => void
   setContextTone: (tone: ContextTone) => void
   /** One click art direction: sun, light colours, building finish, basemap. */
@@ -120,6 +126,12 @@ export interface GeoController {
   setSuppressContext: (enabled: boolean) => void
   setVehicles: (enabled: boolean) => void
   applyPreset: (id: ScenePresetId) => void
+  /**
+   * Fidelity profile (T-359a): persisted, pushed into the scene, and the
+   * surroundings / relief re-fetched under it - progressively, the cheap
+   * layers first, never a page reload.
+   */
+  setFidelityProfile: (id: FidelityProfileId) => void
 
   // Scene health
   rebuildScene: () => void
@@ -169,14 +181,27 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   }, [getGeo])
 
   // ── Attributions (provider + terrain + OSM) ──────────────────────────────────
+  const orthoRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (orthoRetryTimer.current) clearTimeout(orthoRetryTimer.current) }, [])
   const refreshAttributions = useCallback(async (): Promise<void> => {
     const geo = await getGeo()
     if (!geo) return
+    // Style or terrain may have changed what the profile can admit here.
+    useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
     const s = useGeoStore.getState()
+    // The ortho draping the relief, with its flight date and resolution (T-357).
+    // Asked first: getAttributions() then carries its fresh credit itself.
+    const ortho = await geo.getOrthoProvenance().catch(() => null)
     const list = [...geo.getAttributions()]
     // The elevation source in use: the regional one where it covers the site.
     if (s.terrainEnabled && s.terrainStatus === 'ready') {
-      list.push(s.placement ? demSourceFor(s.placement.lat, s.placement.lon).attribution : TERRARIUM_ATTRIBUTION)
+      // A mosaic patch (T-356) credits every source that contributed cells.
+      const mosaic = geo.getTerrainProvenance?.()?.mosaic
+      if (mosaic?.length) {
+        for (const m of mosaic) if (m.attribution && !list.includes(m.attribution)) list.push(m.attribution)
+      } else {
+        list.push(s.placement ? demSourceFor(s.placement.lat, s.placement.lon).attribution : TERRARIUM_ATTRIBUTION)
+      }
       // Shanghai's ground level is DeltaDTM's (CC BY): credited where it is used.
       if (s.placement && inShanghaiGround(s.placement.lat, s.placement.lon)) list.push(SHANGHAI_GROUND_ATTRIBUTION)
     }
@@ -191,8 +216,27 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       // The city came from the basemap's vector tiles (Overpass was down).
       if (s.buildingsFallback) list.push('OpenFreeMap © OpenMapTiles')
     }
-    s.setAttributions(list)
+    // Layers drawn outside the geo system (ski land cover / winter imagery).
+    for (const c of getExtraAttributions()) if (!list.includes(c)) list.push(c)
+    // Then every dataset the scene's features actually came from (provenance).
+    const sources = s.buildingsEnabled && s.buildingsStatus === 'ready' ? [...geo.getProvenanceSources()] : []
+    if (ortho?.attribution && !list.includes(ortho.attribution)) sources.push(ortho)
+    s.setAttributions(withSourceCredits(list, sources))
+    // No flight date yet (service blocked or down): ask again after the
+    // backoff ortho-metadata keeps (max 2 retries), not for the whole session.
+    if (ortho && !ortho.sourceDate) {
+      const wait = geo.getOrthoRetryMs?.()
+      if (wait != null && !orthoRetryTimer.current) {
+        orthoRetryTimer.current = setTimeout(() => {
+          orthoRetryTimer.current = null
+          void refreshAttributionsRef.current?.()
+        }, wait + 50)
+      }
+    }
   }, [getGeo])
+  const refreshAttributionsRef = useRef(refreshAttributions)
+  refreshAttributionsRef.current = refreshAttributions
+  useEffect(() => onExtraAttributions(() => { void refreshAttributionsRef.current?.() }), [])
 
   // ── Terrain ──────────────────────────────────────────────────────────────────
   const applyTerrain = useCallback(async (enabled: boolean): Promise<void> => {
@@ -207,7 +251,10 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setTerrainStyle(s.terrainStyle)
       geo.setTerrainExaggeration(s.terrainExaggeration)
       geo.setTerrainLook(s.terrainLook)
+      geo.setFidelityProfile(useGeoStore.getState().fidelityProfile)
+      useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
       await geo.setTerrain(enabled)
+      useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
       useGeoStore.getState().setTerrainStatus(epoch, enabled ? 'ready' : 'idle')
       void refreshAttributions()
       // The relief moves the ground under the model: measure the burial against it.
@@ -305,6 +352,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setVehicles(prefs.vehicles)
       geo.setFeatureLayers(prefs.featureLayers)
       geo.setBudgetOverride(prefs.budgetLifted)
+      geo.setFidelityProfile(prefs.fidelityProfile)
+      useGeoStore.getState().setFidelityPlan(geo.getFidelityPlan())
       // Tell the scene WHAT the model is before the first build, so the OSM
       // context yields correctly on the first frame rather than flickering the
       // mapped building on and off again. Read the active model from the store,
@@ -356,9 +405,20 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     withGeo((geo) => geo.setFeatureLayers(layers))
   }, [withGeo])
 
+  const setProvenanceOverlay = useCallback((on: boolean): void => {
+    useGeoStore.getState().setProvenanceOverlay(on, null)
+    withGeo((geo) => {
+      const legend = geo.setProvenanceOverlay(on)
+      if (useGeoStore.getState().provenanceOverlay === on) useGeoStore.getState().setProvenanceOverlay(on, legend)
+    })
+  }, [withGeo])
+
   /** Facade detail — re-extrudes from the cached features, never refetches. */
   const setContextDetail = useCallback((level: BuildingDetail, opts?: { auto?: boolean }): void => {
     const s = useGeoStore.getState()
+    if (s.contextDetail !== level) {
+      trackMapDetailChanged({ level, auto: !!opts?.auto, from_link: new URLSearchParams(location.search).has('map') })
+    }
     s.setContextDetail(level, !opts?.auto)
     // A level chosen by hand supersedes an automatic step-down: the notice
     // offering the old level back would now be offering something else.
@@ -462,21 +522,27 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       })
       geo.setSubsurfaceMarkers(useGeoStore.getState().subsurfaceMarkers)
       geo.setUndergroundCallback((c) => useGeoStore.getState().setUndergroundCounts(c))
+      // Crash-loop guard: if iOS kills the page under this, the reload starts
+      // in safe map mode instead of restoring the same heavy layers.
+      const guard = armForMapEnable()
       await geo.enable(placement, provider)
       const s = useGeoStore.getState()
-      if (epoch !== s.epoch) { geo.disable(); return } // cancelled mid-flight
+      if (epoch !== s.epoch) { disarmMapCrashGuard(); geo.disable(); return } // cancelled mid-flight
       s.setPlacement(placement)
       s.confirmEnabled(epoch)
       enabledAtRef.current = Date.now()
       s.setBurial(geo.assessSubsurface())
       trackMapModeEnabled({ georef_status: g?.status ?? 'none', source: placement.source })
       void refreshAttributions()
-      // Re-apply the persisted toggles. Both survive in the store, so without
+      // Re-apply the persisted toggles. Both survive a reload, so without
       // this the switches come back on over an empty scene and the only way to
       // get the context back is to switch off and on again.
       if (useGeoStore.getState().terrainEnabled) void applyTerrain(true)
       if (useGeoStore.getState().buildingsEnabled) void toggleBuildings(true)
+      else geo.releaseSceneHold()
+      guard.markStable()
     } catch {
+      disarmMapCrashGuard()
       useGeoStore.getState().fail(epoch, 'errors.enableFailed')
       trackMapError({ stage: 'enable' })
     }
@@ -762,14 +828,71 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     toast(t('placement.saveToIfcDone'), 'success')
   }, [t])
 
+  // DEV bench handle (scripts/geo/map-bench.mjs): move the model to another
+  // site by the same path as the manual placement editor (draft + confirm),
+  // then rebuild the OSM district around the new anchor — confirming alone
+  // re-seats the relief but keeps the old district.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const g = globalThis as Record<string, unknown>
+    g.__geoStore = useGeoStore
+    // QA (T-357): the ortho ↔ footprint offset on two same-size grids — a
+    // Sobel of the ortho square and the painted footprints (see ortho-metadata).
+    g.__orthoOffsetPx = orthoOffsetPx
+    g.__geoRelocate = async (lat: number, lon: number): Promise<void> => {
+      const p = useGeoStore.getState().placement
+      if (!p) throw new Error('no placement')
+      useGeoStore.getState().beginEditing(p)
+      useGeoStore.getState().updateDraft({ lat, lon })
+      try {
+        await finishEditPlacement(true)
+      } catch (err) {
+        if (useGeoStore.getState().editing) useGeoStore.getState().cancelEditing()
+        throw err
+      }
+      if (useGeoStore.getState().buildingsEnabled) {
+        await toggleBuildings(false)
+        await toggleBuildings(true)
+      }
+    }
+    return () => { delete g.__geoRelocate; delete g.__geoStore }
+  }, [finishEditPlacement, toggleBuildings])
+
+  const setFidelityProfile = useCallback((id: FidelityProfileId): void => {
+    const st = useGeoStore.getState()
+    if (st.fidelityProfile === id) return
+    st.setFidelityProfile(id)
+    if (st.mapMode !== 'on') return
+    withGeo(async (geo) => {
+      const before = geo.getFidelityPlan()
+      geo.setFidelityProfile(id)
+      const plan = geo.getFidelityPlan()
+      useGeoStore.getState().setFidelityPlan(plan)
+      if (!plan.layers.some((l) => l.id === 'provenance' && l.on) && useGeoStore.getState().provenanceOverlay) {
+        useGeoStore.getState().setProvenanceOverlay(false, null)
+      }
+      // Same effective profile (e.g. High forced to Fast on a phone): nothing to redo.
+      if (before.profile === plan.profile) return
+      const now = useGeoStore.getState()
+      if (now.terrainEnabled) {
+        await geo.setTerrain(false)
+        void applyTerrain(true)
+      }
+      if (now.buildingsEnabled) {
+        await geo.setBuildings(false)
+        void toggleBuildings(true)
+      }
+    })
+  }, [withGeo, applyTerrain, toggleBuildings])
+
   return useMemo<GeoController>(() => ({
     getGeo, withGeo, flow, setFlow,
     showOnMap, enableWithPlacement, acceptConsent, declineConsent, revokeConsent, disable, applyCrs, applyManual,
     selectBasemap, acceptTerms, saveCustomSource, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
-    setSuppressContext, setVehicles, applyPreset,
-    rebuildScene, setBudgetLifted, lowerQuality, restoreQuality,
+    setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
+    rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,
   }), [
@@ -778,8 +901,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     selectBasemap, acceptTerms, saveCustomSource, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
-    setSuppressContext, setVehicles, applyPreset,
-    rebuildScene, setBudgetLifted, lowerQuality, restoreQuality,
+    setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
+    rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,
   ])

@@ -8,7 +8,7 @@
 // (SOURCES in pages.ts, read on COMPARED_ON) and the section that says it must
 // name its sources: core-landings.test.ts fails the build otherwise.
 
-export type Family = 'validator' | 'cloud' | 'onprem' | 'solibri' | 'webchecker' | 'mac'
+export type Family = 'validator' | 'cloud' | 'onprem' | 'solibri' | 'webchecker' | 'mac' | 'tender' | 'cde' | 'workflows'
 export type Lang = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
 export type SourceKey =
   | 'solibriPricing' | 'solibriLegacy' | 'solibriStarter' | 'solibriEssential' | 'solibriAdvanced' | 'solibriWebchecker'
@@ -74,6 +74,13 @@ export interface UiCopy {
   pricing: string
   embedCta: string
   embedSub: string
+  /** The validator page's list of every rule, each linked to its fix guide. */
+  rulesLabel: string
+  rulesTitle: string
+  /** `{n}` is replaced with the number of rules listed. */
+  rulesSub: string
+  /** One line on the validator-side pillars pointing at the delivery control demo; `<a>…</a>` marks the link text. */
+  deliveryNote: string
 }
 
 export interface LangCopy { ui: UiCopy; pages: Record<Family, PageCopy> }

@@ -102,8 +102,21 @@ const FOLIAGE_BASE: Record<TreeShape, [number, number, number]> = {
  * species, age and light; a single flat green across a whole park is the
  * giveaway. Variation is kept modest so it reads as foliage, not confetti.
  */
-export function foliageColor(id: string, shape: TreeShape): [number, number, number] {
-  const base = FOLIAGE_BASE[shape]
+/**
+ * Mountain foliage: deeper and warmer than the city defaults. A fir wood under
+ * a bright alpine sky drawn in the street-tree mint reads as pastel cut-outs
+ * against the meadows (T-363); fir is near-black green, beech a warm mid-green.
+ */
+const MONTANE_FOLIAGE: Partial<Record<TreeShape, [number, number, number]>> = {
+  broadleaf: [0.21, 0.34, 0.12],
+  needleleaf: [0.09, 0.19, 0.10],
+  columnar: [0.13, 0.24, 0.11],
+}
+
+export function foliageColor(
+  id: string, shape: TreeShape, region?: VegetationRegion,
+): [number, number, number] {
+  const base = (region === 'montane' ? MONTANE_FOLIAGE[shape] : undefined) ?? FOLIAGE_BASE[shape]
   // One brightness channel plus a small independent hue drift toward yellow or
   // blue — the two directions real foliage actually varies in.
   const brightness = 0.82 + variate(id, 1) * 0.36
@@ -165,6 +178,41 @@ export function buildingRegion(lat: number, lon: number): BuildingRegion {
 // ── Which species grows where ──────────────────────────────────────────────────
 
 /**
+ * The region a site's VEGETATION belongs to. Same as its building region,
+ * except that a site high in the mountains is `montane` whatever box it falls
+ * in: Vielha sits inside the Mediterranean box, and its woods were being drawn
+ * as olive, blossom and cypress on a Pyrenean slope (T-363). Altitude decides
+ * what grows long before longitude does.
+ */
+export type VegetationRegion = BuildingRegion | 'montane'
+
+/**
+ * Montane from this share of the latitude's treeline up: ~750 m in the
+ * Pyrenees, ~600 m in the Alps, sea level well inside the Arctic. Below it the
+ * regional mix stands.
+ */
+export const MONTANE_TREELINE_SHARE = 0.3
+
+/** Treeline in metres for a latitude (same curve as terrain-sampling). */
+function treelineAt(latDeg: number): number {
+  const c = Math.cos((Math.min(89, Math.abs(latDeg)) * Math.PI) / 180)
+  return 4000 * Math.pow(Math.max(0, c), 1.5)
+}
+
+/** True for a site high enough that mountain vegetation applies. */
+export function isMontane(lat: number, elevationM: number | undefined): boolean {
+  if (elevationM === undefined || !Number.isFinite(elevationM)) return false
+  return elevationM >= treelineAt(lat) * MONTANE_TREELINE_SHARE
+}
+
+export function vegetationRegion(
+  lat: number, lon: number, elevationM?: number,
+): VegetationRegion {
+  const base = buildingRegion(lat, lon)
+  return isMontane(lat, elevationM) ? 'montane' : base
+}
+
+/**
  * The species mix a cover class grows in a region, as weights that need not sum
  * to anything in particular.
  *
@@ -212,6 +260,10 @@ const SPECIES_MIX: Record<string, ReadonlyArray<readonly [TreeShape, number]>> =
   // park or a promenade is somewhere a person CHOSE what to put there, and
   // ornamental palm and cypress are two of the commonest choices in that band.
   // So both appear here and neither appears in `:forest`.
+  // Mountain woods are conifer-led (fir, pine, spruce) with beech and birch
+  // through them; a mountain village plants lime, ash and the odd spruce.
+  'montane:forest': [['needleleaf', 0.72], ['broadleaf', 0.28]],
+  'montane:park': [['broadleaf', 0.7], ['needleleaf', 0.3]],
   'mediterranean:park': [
     ['broadleaf', 0.6], ['columnar', 0.18], ['palm', 0.12], ['needleleaf', 0.1],
   ],
@@ -229,7 +281,7 @@ const DEFAULT_MIX: ReadonlyArray<readonly [TreeShape, number]> =
 const SHRUB_MIX: ReadonlyArray<readonly [TreeShape, number]> = [['broadleaf', 1]]
 
 export function coverSpeciesMix(
-  cover: GreenCover, region: BuildingRegion,
+  cover: GreenCover, region: VegetationRegion,
 ): ReadonlyArray<readonly [TreeShape, number]> {
   if (cover === 'shrub') return SHRUB_MIX
   // An orchard is one crop per field by definition — mixing it would undo the
@@ -244,7 +296,7 @@ export function coverSpeciesMix(
  * the same rule the rest of this module follows.
  */
 export function speciesFor(
-  id: string, cover: GreenCover, region: BuildingRegion,
+  id: string, cover: GreenCover, region: VegetationRegion,
 ): TreeShape {
   const mix = coverSpeciesMix(cover, region)
   if (mix.length === 1) return mix[0][0]
@@ -274,7 +326,7 @@ export function speciesFor(
  */
 export type BroadleafVariant = 'plain' | 'blossom' | 'olive'
 
-const BROADLEAF_MIX: Record<BuildingRegion, ReadonlyArray<readonly [BroadleafVariant, number]>> = {
+const BROADLEAF_MIX: Record<VegetationRegion, ReadonlyArray<readonly [BroadleafVariant, number]>> = {
   // Cherry and plum are planted in quantity, and they are what the place looks
   // like for the weeks anybody photographs it.
   'east-asia': [['plain', 0.55], ['blossom', 0.45]],
@@ -285,13 +337,15 @@ const BROADLEAF_MIX: Record<BuildingRegion, ReadonlyArray<readonly [BroadleafVar
   'northern-europe': [['plain', 0.9], ['blossom', 0.1]],
   'north-america': [['plain', 0.85], ['blossom', 0.15]],
   generic: [['plain', 0.85], ['blossom', 0.1], ['olive', 0.05]],
+  // No olive survives a Pyrenean winter, and blossom is a garden's, not a wood's.
+  montane: [['plain', 1]],
 }
 
 /**
  * Pick one broadleaf's variant, deterministically per tree id — same contract
  * as `speciesFor`, so a street keeps its trees between reloads.
  */
-export function broadleafVariant(id: string, region: BuildingRegion): BroadleafVariant {
+export function broadleafVariant(id: string, region: VegetationRegion): BroadleafVariant {
   const mix = BROADLEAF_MIX[region] ?? BROADLEAF_MIX.generic
   const total = mix.reduce((sum, [, w]) => sum + w, 0)
   let roll = variate(id, 41) * total
@@ -627,4 +681,48 @@ export function materialTone(material: string | undefined): [number, number, num
   // Multi-valued tags are real (`glass;metal`); the first is the dominant one.
   const first = material.split(';')[0].trim().toLowerCase()
   return MATERIAL_TONES[first] ?? null
+}
+
+/**
+ * Mountain woods by altitude and aspect (T-366): conifers take over upslope and
+ * on shaded north-facing ground, broadleaf keeps the warm valley floor. Only
+ * swaps between the two round/spire silhouettes; palms and columnar trees are
+ * a planted choice and stay. `reliefM` is height above the model's ground,
+ * `northness` -1 (faces south) … 1 (faces north). Deterministic per id.
+ */
+export function altitudeShape(id: string, shape: TreeShape, reliefM: number, northness: number): TreeShape {
+  if (shape !== 'broadleaf' && shape !== 'needleleaf') return shape
+  const p = Math.max(0.08, Math.min(0.95, 0.3 + reliefM / 260 + northness * 0.22))
+  return variate(id, 71) < p ? 'needleleaf' : 'broadleaf'
+}
+
+/**
+ * One tone per stand (T-366): a ~40 m patch of wood shares a brightness and a
+ * warm/cool lean, so the canopy reads as painted clumps rather than every
+ * crown drawing its own colour from one bag. Multipliers around 1.
+ */
+export function clumpTone(xM: number, yM: number): [number, number, number] {
+  const key = `${Math.floor(xM / 40)},${Math.floor(yM / 40)}`
+  const v = 0.86 + variate(key, 72) * 0.26
+  const warm = (variate(key, 73) - 0.5) * 0.16
+  return [v * (1 + warm), v, v * (1 - warm * 1.4)]
+}
+
+/**
+ * Biodiversity you can see (T-367): a living hillside is not one green. Most
+ * trees swing between yellow-green and blue-green; a few broadleaves turn gold
+ * or rust, a few flower white or pink. Returns the tint to use, given the
+ * species tint already computed. Deterministic per id; conifers only swing.
+ */
+export function lushAccent(id: string, shape: TreeShape, tint: [number, number, number]): [number, number, number] {
+  const swing = variate(id, 74) - 0.5
+  let [r, g, b] = [tint[0] * (1 + swing * 0.5), tint[1] * (1 + Math.abs(swing) * 0.15), tint[2] * (1 - swing * 0.7)]
+  if (shape === 'broadleaf') {
+    const roll = variate(id, 75)
+    if (roll < 0.035) [r, g, b] = [0.62, 0.46, 0.12]        // gold
+    else if (roll < 0.055) [r, g, b] = [0.58, 0.26, 0.12]   // rust
+    else if (roll < 0.075) [r, g, b] = [0.80, 0.62, 0.66]   // pink bloom
+    else if (roll < 0.09) [r, g, b] = [0.78, 0.80, 0.72]    // white bloom
+  }
+  return [Math.min(1, r), Math.min(1, g), Math.min(1, b)]
 }

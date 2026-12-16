@@ -43,7 +43,7 @@ export default function Api(_: SectionProps) {
           <Field label={tx('Stored (GB)')}><input type="number" min={0} value={storedGb} onChange={(e) => setStoredGb(Number(e.target.value))} className={inputClass} /></Field>
         </div>
         <p className="mt-4 text-[13.5px]" aria-live="polite">
-          {tx('{{credits}} credits → {{total}} a month on Developer ({{perFile}} per file).', { credits: fmtInt(q.credits), total: fmtEur(q.totalEur), perFile: fmtEur(q.perFileEur) })}
+          {tx('{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).', { credits: fmtInt(q.credits), total: fmtEur(q.totalEur), perFile: fmtEur(q.perFileEur) })}
         </p>
       </Panel>
     </>

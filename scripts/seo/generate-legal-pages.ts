@@ -144,7 +144,7 @@ export const LEGAL_PAGES: PageMeta[] = [
       'IFC Viewer Online Privacy Policy. Model files are processed entirely in your browser — zero uploads, zero tracking cookies, GDPR-compliant analytics.',
     keywords:
       'IFC viewer privacy policy, BIM tool GDPR compliance, IFC file security, online IFC viewer NDA safe, BIM data privacy, IFC viewer no upload, GDPR BIM tool, IFC viewer data handling',
-    canonical: `${SITE}/privacy`,
+    canonical: `${SITE}/privacy/`,
     ogImageAlt:
       'IFC Viewer Online Privacy Policy — browser-native IFC processing, zero uploads, GDPR compliant',
     jsonLd: {
@@ -153,7 +153,7 @@ export const LEGAL_PAGES: PageMeta[] = [
       name: 'IFC Viewer Online Privacy Policy — Frequently Asked Questions',
       description:
         'Privacy and data security FAQ for IFC Viewer Online — answering the questions IT departments and procurement teams ask before approving a BIM tool.',
-      url: `${SITE}/privacy`,
+      url: `${SITE}/privacy/`,
       publisher: { '@type': 'Organization', name: 'IFC Viewer Online', url: SITE },
       mainEntity: PRIVACY_FAQ.map(({ q, a }) => ({
         '@type': 'Question',
@@ -169,7 +169,7 @@ export const LEGAL_PAGES: PageMeta[] = [
       'Terms of Use for IFC Viewer Online. Free, browser-native IFC viewer and validator — files never leave your device. Results are informational only.',
     keywords:
       'IFC viewer terms of use, BIM tool terms of service, online IFC viewer legal, free IFC viewer terms, IFC validator disclaimer',
-    canonical: `${SITE}/terms`,
+    canonical: `${SITE}/terms/`,
     ogImageAlt:
       'IFC Viewer Online Terms of Use — free browser-based IFC viewer and validator',
     jsonLd: {
@@ -178,14 +178,14 @@ export const LEGAL_PAGES: PageMeta[] = [
       name: 'Terms of Use — IFC Viewer Online',
       description:
         'Terms of Use for IFC Viewer Online — a free, browser-native IFC viewer and validator. Files never leave the user\'s device. Validation results are informational only.',
-      url: `${SITE}/terms`,
+      url: `${SITE}/terms/`,
       inLanguage: 'en',
       publisher: { '@type': 'Organization', name: 'IFC Viewer Online', url: SITE },
       breadcrumb: {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'IFC Viewer Online', item: SITE },
-          { '@type': 'ListItem', position: 2, name: 'Terms of Use', item: `${SITE}/terms` },
+          { '@type': 'ListItem', position: 2, name: 'Terms of Use', item: `${SITE}/terms/` },
         ],
       },
     },

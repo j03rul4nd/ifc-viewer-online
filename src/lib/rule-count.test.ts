@@ -34,7 +34,8 @@ const TOTAL_CLAIM_MIN = 26
 // The window between the number and the keyword is capped at 15 non-digit,
 // same-line chars so unrelated numbers earlier in a sentence don't bind.
 const NUMBER_BEFORE_WORD =
-  /(?<![\d.,])(\d{2,3})(?=[^\d\n]{0,15}(?:rules\b|reglas\b|règles\b|Regeln\b|regole\b|regras\b|regles\b|规则|条|ルール|กฎ))/giu
+  // A percentage is never a count: "30% 折扣，条件…" (条 inside 条件) is not "30 rules".
+  /(?<![\d.,])(\d{2,3})(?!\s*[%％])(?=[^\d\n]{0,15}(?:rules\b|reglas\b|règles\b|Regeln\b|regole\b|regras\b|regles\b|规则|条|ルール|กฎ))/giu
 // Hyphenated compounds: "44-rule IFC validator" / "44-rule validation".
 const HYPHEN_COMPOUND = /(?<![\d.,])(\d{2,3})-(?:rule|regla|règle|Regel|regola|regra)\b/giu
 // Thai writes the counter before the number: "กฎ 44 ข้อ".
@@ -65,8 +66,10 @@ const SCORE_RANGE_BEFORE = /\b0\s*(?:[–\-~〜]|to|a|bis|à|ถึง)\s*$/iu
 // "Score 77 und die drei Regeln", "note de 77, et les trois règles", "Advanced
 // (2 109 €) ajoute les règles": the number ends one thing and the rule word
 // starts another. A count is written "44 rules" or "44 quality rules", with no
-// punctuation or conjunction in between.
-const SEPARATED_FROM_WORD = /^\d{2,3}[^\d\n]{0,15}?(?:[,;:()]|\s(?:and|und|et|e|ed|y|i)\s)/iu
+// punctuation or conjunction in between. A closing tag ("168 个问题</li><li>首要
+// 规则") also separates them: the number and the rule word sit in different elements.
+// So does a full stop and a space ("未チェック: 38. ルールは…": 38 elements, then a new sentence).
+const SEPARATED_FROM_WORD = /^\d{2,3}[^\d\n]{0,15}?(?:[,;:()]|\.\s|<\/|\s(?:and|und|et|e|ed|y|i)\s)/iu
 
 // Every content surface that quotes the rule count, loaded raw at test time
 // (same import.meta.glob idiom as ids-testcases.test.ts — no node builtins,

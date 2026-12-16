@@ -11,6 +11,11 @@ export interface TourStep {
   target?: string
   title: string
   body: string
+  /**
+   * The step asks for a click on its target: the click goes through to it
+   * (the rest of the page stays shielded) and doing it moves to the next step.
+   */
+  interactive?: boolean
 }
 
 export interface Tour {
@@ -25,15 +30,13 @@ export interface Tour {
 
 export const TOURS: Tour[] = [
   {
-    id: 'overview', section: 'overview', title: 'Your workspace', summary: 'Where to look first each morning.',
+    id: 'overview', section: 'overview', title: 'Your workspace', summary: 'What you get back, and where to look first.',
     steps: [
-      { target: 'setup', title: 'Start here', body: 'Five steps take a new account to its first certificate. The highlighted one is next; the rest can wait.' },
-      { target: 'attention', title: 'Needs your attention', body: 'Only what changed for the worse: a delivery that scored lower, a job that failed, credits running out. Empty means nothing to do.' },
-      { target: 'credits', title: 'Credits', body: 'Plan credits renew monthly and are spent first; pack credits last 12 months. Cloud jobs show their cost before they run.' },
-      { target: 'running', title: 'Running jobs', body: 'Real progress of cloud jobs, step by step. You can close the tab: results wait for you in Cloud jobs.' },
-      { target: 'projects', title: 'Projects at a glance', body: 'Latest Health Score per project and how it moved since the previous delivery. A drop shows in red.' },
-      { target: 'usage', title: 'Where the credits went', body: 'This period, by tool. Refunds for jobs that failed on our side are already deducted.' },
-      { target: 'page-action', title: 'Run a cloud job', body: 'Auto-fix, large-file validation, clash detection… pick one, see the cost, confirm.' },
+      { target: 'gain', title: 'What you get back', body: 'Hours and euros a month, estimated from your own figures. The assumptions are written under it, not hidden.' },
+      { target: 'roi', title: 'Put in your numbers', body: 'How many models you check a month and how long each takes by hand. We never ask what you would pay.' },
+      { target: 'attention', title: 'Only what got worse', body: 'A delivery that scored lower, a job that failed, credits running out. Empty means nothing to do today.' },
+      { target: 'projects', title: 'Every delivery on record', body: 'Latest Health Score per project and how it moved since the last delivery: the record you show a client.' },
+      { target: 'trust', title: 'Why you can trust it', body: 'Data in the EU, certificates anyone can verify with one link, and an open-source engine reading your files.' },
     ],
   },
   {
@@ -51,6 +54,35 @@ export const TOURS: Tour[] = [
       { target: 'score-history', title: 'Score per delivery', body: 'Each point is one version. The table below says what was new and what was fixed each time.' },
       { target: 'tabs', title: 'Everything about this model', body: 'Deliveries, the cloud jobs run on it, certificates issued and its settings, including which requirements it is checked against.' },
       { target: 'page-action', title: 'Add the next delivery', body: 'Upload the new version; it is compared with the previous one automatically.' },
+    ],
+  },
+  {
+    id: 'delivery', section: 'delivery', title: 'Delivery & QA', summary: 'Requirements, checks and what is still missing.',
+    steps: [
+      { target: 'kpis', title: 'Where the delivery stands', body: 'How many requirements your register holds, how many are met, and how many gate policies you set. Counted, never estimated.' },
+      { target: 'delivery-tools', title: 'The tools behind it', body: 'The requirement register, the quality gate and the revision compare, each one click away.' },
+    ],
+  },
+  {
+    id: 'workflows', section: 'workflows', title: 'Workflows', summary: 'Typical jobs step by step, checklists and goals.',
+    steps: [
+      { target: 'workflow-templates', title: 'Start from a typical job', body: 'Pick a workflow and the next action is always one click away. Templates built from a client IDS, EIR or Excel list show up here too.' },
+      { target: 'checklists', title: 'Checklists and goals', body: 'Personal or for the team. Your own open items also show on the overview.' },
+    ],
+  },
+  {
+    id: 'files', section: 'files', title: 'Files', summary: 'Project files, folders and who has what.',
+    steps: [
+      { target: 'page-action', title: 'Upload anything', body: 'Models, drawings, Excel lists and ZIPs. A ZIP is unpacked into its own folder.' },
+      { target: 'files-search', title: 'Find a file', body: 'Search across every folder, or switch to “Assigned to me” for the files someone handed you.' },
+      { target: 'files-list', title: 'Open, pin, assign', body: 'Click a file for a quick look. Pin what you use every day, mark what matters and assign a file with a comment.' },
+    ],
+  },
+  {
+    id: 'team', section: 'team', title: 'Team', summary: 'People, roles and what each can do.',
+    steps: [
+      { target: 'page-action', title: 'Invite people', body: 'Invite by email and choose a role for each person.' },
+      { target: 'tabs', title: 'People and roles', body: 'Roles say in plain words what someone can see and change. Start from a template or build your own, with exceptions for a single project.' },
     ],
   },
   {

@@ -9,6 +9,7 @@
  *
  * Acquisition
  *   landing_cta_clicked    → user clicked a CTA on the landing page
+ *   landing_integration_click → a click in the home integrations section (which one, what it did)
  *   email_captured         → user subscribed via the landing page email form
  *   invite_link_opened     → app opened from a personalized ?ref=/?invite= link
  *   invite_feedback_prompted  → post-aha Mom-Test nudge shown to an invited visitor
@@ -82,6 +83,42 @@ let _initialized = false
 // is the fast in-module gate the hot `track()` path checks.
 let _optedOut = false
 
+/** Headless browsers, crawlers and audit tools. Plain Linux desktop Chrome is not matched. */
+const BOT_UA_RE = /headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i
+
+/** Automation or a crawler: never initialise the SDK for these. */
+import { createEventBudget, HIGH_VOLUME_SAMPLE } from './spend/event-budget'
+
+export function isBotTraffic(
+  ua: string | null | undefined = typeof navigator !== 'undefined' ? navigator.userAgent : '',
+  webdriver: boolean = typeof navigator !== 'undefined' && navigator.webdriver === true,
+): boolean {
+  if (webdriver) return true
+  if (!ua) return true
+  return BOT_UA_RE.test(ua)
+}
+
+/** Only the production host reports (no *.pages.dev previews, no translate proxies, no mirrors). */
+const PRODUCTION_HOSTS = new Set(['www.ifcvieweronline.eu', 'ifcvieweronline.eu'])
+export function isProductionHost(hostname: string = typeof location !== 'undefined' ? location.hostname : ''): boolean {
+  return PRODUCTION_HOSTS.has(hostname.toLowerCase())
+}
+
+const INTERNAL_FLAG_KEY = 'ifc_internal'
+/** `?internal=1` marks this browser as ours (`?internal=0` clears it); every event then carries is_internal. */
+export function readInternalFlag(
+  search: string = typeof location !== 'undefined' ? location.search : '',
+): boolean {
+  try {
+    const q = new URLSearchParams(search).get('internal')
+    if (q === '1') localStorage.setItem(INTERNAL_FLAG_KEY, '1')
+    else if (q === '0') localStorage.removeItem(INTERNAL_FLAG_KEY)
+    return localStorage.getItem(INTERNAL_FLAG_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i
 
 /**
@@ -106,7 +143,10 @@ export function initAnalytics(): void {
   const key  = import.meta.env.VITE_POSTHOG_KEY  as string | undefined
   const host = import.meta.env.VITE_POSTHOG_HOST as string | undefined
 
+  // Kill switch: VITE_ANALYTICS_OFF=true ships a build that sends nothing.
+  if (import.meta.env.VITE_ANALYTICS_OFF === 'true') return
   if (!key || _initialized || _optedOut || isLocalTraffic()) return
+  if (isBotTraffic() || !isProductionHost()) return
 
   posthog.init(key, {
     api_host:        host ?? 'https://eu.i.posthog.com',
@@ -133,13 +173,26 @@ export function initAnalytics(): void {
     },
   })
 
+  if (readInternalFlag()) {
+    try { posthog.register({ is_internal: true }) } catch { /* SDK not ready */ }
+  }
   _initialized = true
 }
 
 // ── Internal ──────────────────────────────────────────────────────────────────
 
+const _eventBudget = createEventBudget({ perEvent: 20, total: 200, sample: HIGH_VOLUME_SAMPLE })
+
 function track(event: string, properties?: Record<string, unknown>): void {
+  // Dev-only page mock for e2e scripts: `window.__phMock = []` collects what
+  // would be sent (local traffic never initialises PostHog).
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    const sink = (window as unknown as { __phMock?: unknown[] }).__phMock
+    if (Array.isArray(sink)) sink.push([event, properties ?? {}])
+  }
   if (!_initialized || _optedOut) return
+  // Spend guard: per-session caps + sampling keep us far below the free quota.
+  if (!_eventBudget.allow(event)) return
   posthog.capture(event, properties)
 }
 
@@ -209,8 +262,47 @@ export function trackEmailCaptured(props: {
   source:              string
   already_subscribed:  boolean
   locale:              string
-}): void {
+}, lead?: LeadProps): void {
   track('email_captured', props)
+  // Every email form is a lead: one funnel event across all surfaces. A form
+  // with its own surface (delivery control) sends that one instead, never both.
+  track('lead_submitted', lead ? { source: props.source, ...lead } : { surface: 'email_capture', source: props.source })
+}
+
+/** What an email form adds to its single `lead_submitted`. */
+export type LeadProps =
+  | { surface: 'delivery_control' | 'delivery_demo'; topic?: string; category?: string; role?: string }
+  | {
+      /** The struggle notice: a heavy model this device could not handle well. */
+      surface: 'perf_struggle'
+      trigger: string; fps: number | null; load_s: number | null; size_mb: number | null; device_memory: number | null
+    }
+  | {
+      /** The pain card after a failing check (Health Score or IDS). */
+      surface: 'pain_validation'
+      kind: 'ids_fail' | 'score_low'; score: number
+    }
+  | {
+      /** The founder-price card under the Health Score (D-441). */
+      surface: 'validation_founder'
+      band: 'good' | 'fair' | 'poor'; score: number
+    }
+  | {
+      /** The founder-list block on the home page (January 2027 waitlist). */
+      surface: 'home_founder'
+    }
+
+/** Founder-price email card under the Health Score was on screen (once per session). */
+export function trackFounderCardShown(props: { band: 'good' | 'fair' | 'poor'; score: number; surface: 'desktop' | 'mobile' }): void {
+  track('founder_card_shown', props)
+}
+
+/** Pain card after a failing check: shown / opened delivery control / dismissed. */
+export function trackPainCard(
+  action: 'shown' | 'clicked' | 'dismissed',
+  props: { kind: 'ids_fail' | 'score_low'; panel: 'validation' | 'ids'; score: number; failed: number },
+): void {
+  track(`pain_card_${action}`, props)
 }
 
 /**
@@ -310,7 +402,7 @@ export function trackInviteFeedbackDismissed(props: {
  */
 export function trackRouteChanged(props: {
   to:   'viewer' | 'report'
-  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans'
+  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'delivery'
 }): void {
   track('route_changed', props)
 }
@@ -360,6 +452,40 @@ export function trackValidationCompleted(props: {
 }): void {
   noteFeedbackSignal('validated')
   track('validation_completed', props)
+}
+
+// ── Project memory (T-392) ────────────────────────────────────────────────────
+// Numbers only: never file names, project names or rule details.
+
+export function trackSnapshotSaved(props: { n_in_project: number; store: 'local' | 'account' }): void {
+  track('history_snapshot_saved', props)
+}
+
+export function trackTrendShown(props: { delta: number; new_version: boolean; runs: number }): void {
+  track('history_compare_shown', props)
+}
+
+export function trackSigninOfferShown(props: { surface: 'validation_panel' }): void {
+  track('signin_offer_shown', props)
+}
+
+export function trackSigninOfferClicked(props: { surface: 'validation_panel'; action: 'sign_in' | 'dismiss' }): void {
+  track('signin_offer_clicked', props)
+}
+
+// Honey funnel (T-403): typed helpers live in `src/lib/honey/events.ts`; this
+// bridge keeps them behind the same opt-out, bot filter and spend guard.
+export function trackHoneyEvent(event: string, properties?: Record<string, unknown>): void {
+  track(event, properties)
+}
+
+/** /welcome (T-440): the first thing a new account chose to do. */
+export function trackWelcomeIntent(props: { intent: 'validate' | 'compare' | 'send'; signed_in: boolean }): void {
+  track('welcome_intent_selected', props)
+}
+
+export function trackReturnSession(props: { days_since_last: number }): void {
+  track('return_session', props)
 }
 
 /**
@@ -550,6 +676,9 @@ export function trackExportClicked(props: {
  *   blog_topic_opened      → a topic hub page opened
  *   blog_search            → a search settled (debounced) with its result count
  *   blog_tool_clicked      → a tool CTA clicked from the blog
+ *   blog_cta_viewed        → a topic CTA on a post scrolled into view (topic, position)
+ *   blog_cta_clicked       → a topic CTA clicked (target: viewer | plans)
+ *   lead_submitted         → a blog lead form accepted (topic, role; never PII)
  *   foldable_report        → "did the split work?" answered in the foldable article
  *   dual_screen_active     → a split in use, once per page load
  */
@@ -580,10 +709,51 @@ export function trackFeatureUsed(props: {
     | 'drawing_sheet_set'
     | 'drawing_scan_slice'
     | 'drawing_compare'
+    | 'federation_save'
+    | 'federation_open'
+    | 'federation_compare'
+  /** Bucketed model count only — never names, hashes or sizes. */
+  models?: '2' | '3-5' | '6-10' | '11+'
+  /** federation_open only: which door opened it. */
+  source?: 'file' | 'drop' | 'library'
+  /** federation_compare only: bucketed counts per status — never names. */
+  changed?: '0' | '1' | '2-5' | '6+'
+  added?: '0' | '1' | '2-5' | '6+'
+  removed?: '0' | '1' | '2-5' | '6+'
 }): void {
   const signal = FEATURE_SIGNAL[props.feature]
   if (signal) noteFeedbackSignal(signal)
   track('feature_used', props)
+}
+
+// ── Federation coordination check + clash ───────────────────────────────────
+// Counts only — never file names, coordinates or element ids.
+
+export function trackFederationAlignmentChecked(props: { models: number; issues: number }): void {
+  track('federation_alignment_checked', { models: props.models, issues: props.issues })
+}
+
+export function trackClashRun(props: { pairs: number; elements: number; clashes: number; ms: number }): void {
+  track('clash_run', { pairs: props.pairs, elements: props.elements, clashes: props.clashes, ms: Math.round(props.ms) })
+}
+
+export type ClashGateSurface = 'panel_list' | 'panel_export' | 'federation_summary'
+
+/** A free run of clash detection: the counts are real, the list is a preview. */
+export function trackClashPreviewRun(props: { surface: 'panel' | 'federation_summary'; issues: number; clashes: number; ms: number }): void {
+  track('clash_preview_run', { surface: props.surface, issues: props.issues, clashes: props.clashes, ms: Math.round(props.ms) })
+}
+
+export function trackClashGateShown(props: { surface: ClashGateSurface; hidden: number }): void {
+  track('clash_gate_shown', { surface: props.surface, hidden: props.hidden })
+}
+
+export function trackClashLead(props: { surface: ClashGateSurface }): void {
+  track('clash_lead', { surface: props.surface })
+}
+
+export function trackClashExported(props: { format: 'bcf' | 'bcf3' | 'csv' | 'report' }): void {
+  track('clash_exported', { format: props.format })
 }
 
 // ── Data integration ─────────────────────────────────────────────────────────
@@ -627,6 +797,23 @@ export function trackMapModeEnabled(props: {
 }): void {
   noteFeedbackSignal('map')
   track('map_mode_enabled', props)
+}
+
+/**
+ * The map panel was opened, and from where: the top-level toolbar button or
+ * the Tools menu. Measures whether the map is found at all.
+ */
+export function trackMapPanelOpened(props: { via: 'toolbar' | 'tools_menu' }): void {
+  track('map_panel_opened', props)
+}
+
+/**
+ * The look of the map's context changed (Simple / Detailed / Presentation).
+ * `auto` = stepped down by the frame-time guard, not chosen by the user.
+ * `from_link` = the visit arrived with a `?map=` deep link.
+ */
+export function trackMapDetailChanged(props: { level: 'simple' | 'detailed' | 'showcase'; auto: boolean; from_link: boolean }): void {
+  track('map_detail_changed', props)
 }
 
 /** Map mode disabled (duration in whole seconds). */
@@ -760,6 +947,28 @@ export function trackSolarWeatherFileLoaded(props: { format: 'epw' | 'zip'; far_
 
 // ── Virality ──────────────────────────────────────────────────────────────────
 
+// Raw load messages may embed the file name, so analytics only ever get one of
+// these fixed tokens (or 'other'). They tell apart what code@phase cannot:
+// a main-thread allocation failure, a WASM trap, a lost GPU, a JS bug.
+const ERROR_KIND_TOKENS: ReadonlyArray<[RegExp, string]> = [
+  [/out of memory|allocation failed|Cannot enlarge memory|Aborted\(OOM\)/i, 'oom'],
+  [/Invalid (typed )?array length/i, 'array-length'],
+  [/memory access out of bounds/i, 'oob'],
+  [/unreachable/i, 'wasm-unreachable'],
+  [/Aborted\(/i, 'wasm-abort'],
+  [/context lost|CONTEXT_LOST/i, 'gpu-lost'],
+  [/Maximum call stack/i, 'stack-overflow'],
+  [/RangeError/, 'range-error'],
+  [/TypeError/, 'type-error'],
+  [/RuntimeError/, 'runtime-error'],
+]
+
+/** Sanitised failure class of a raw load message (safe to send to analytics). */
+export function errorKindOf(message: string): string {
+  for (const [re, kind] of ERROR_KIND_TOKENS) if (re.test(message)) return kind
+  return 'other'
+}
+
 /**
  * IFC file failed to load (parser error, unsupported schema, OOM, etc.).
  * Without this you are blind to your real parse failure rate.
@@ -772,6 +981,10 @@ export function trackSolarWeatherFileLoaded(props: { format: 'epw' | 'zip'; far_
 export function trackFileOpenFailed(props: {
   error_msg:     string
   file_size_mb?: number
+  /** Allowlisted failure token from errorKindOf — never the raw message. */
+  error_kind?:   string
+  /** Scene-setup step that failed (setupStepOf), when the failure was in setup. */
+  setup_step?:   string
 }): void {
   track('file_open_failed', props)
 }
@@ -855,6 +1068,28 @@ export function trackProUpsellShown(props: {
   track('pro_upsell_shown', props)
 }
 
+/** A call to action on /dashboard. `state` is the page variant the user saw
+ *  (anonymous, free_empty, free_active, pro, team, past_due); no personal data. */
+export function trackDashboardCta(props: {
+  cta: 'sign_in' | 'open_viewer' | 'checkout' | 'compare_plans' | 'call' | 'feature_request' | 'billing_portal' | 'team_upsell' | 'locked_feature' | 'view_certificate'
+  state: 'anonymous' | 'free_empty' | 'free_active' | 'pro' | 'team' | 'past_due'
+}): void {
+  if (props.cta === 'checkout' || props.cta === 'locked_feature' || props.cta === 'team_upsell') lastProSource = 'dashboard'
+  track('dashboard_cta_clicked', props)
+}
+
+/** Where a signed-in user tapped "Reserve Pro" while billing is off. No email, no ids (INV-5). */
+export type ProReserveSurface = 'account' | 'dashboard' | 'welcome' | 'honey'
+
+export function trackProReserveClicked(props: { surface: ProReserveSurface }): void {
+  track('pro_reserve_clicked', props)
+}
+
+/** A signed-in user hit Pro checkout while billing is off and joined the Pro waitlist. */
+export function trackWaitlistJoined(props: { source: 'pro_checkout' }): void {
+  track('waitlist_joined', props)
+}
+
 export function trackCheckoutStarted(props: { interval: 'month' | 'year' }): void {
   track('checkout_started', { ...props, source: lastProSource ?? 'unknown' })
 }
@@ -863,13 +1098,40 @@ export function trackCheckoutStarted(props: { interval: 'month' | 'year' }): voi
  * Fake door: a large file failed in the browser and the user asked for server
  * processing, which does not exist yet. Size only — never the file name.
  */
-export function trackServerProcessingInterest(props: { file_size_mb: number }): void {
+export type ServerProcessingSource = 'failure' | 'precheck'
+
+export function trackServerProcessingInterest(props: { file_size_mb: number; source?: ServerProcessingSource; step?: 'email_left' }): void {
   noteFeedbackSignal('large_file')
   track('server_processing_interest', props)
 }
 
+/**
+ * The performance monitor saw this device struggle with a model (low FPS,
+ * slow load, heap near its limit, GPU context lost, memory failure). Numbers
+ * only — never the file name. Fired once per trigger kind per session; it is
+ * the demand signal for streamed loading, shown or not.
+ */
+export type PerfStruggleProps = {
+  trigger: string
+  fps: number | null; load_s: number | null; size_mb: number | null; heap_pct: number | null
+  device_memory: number | null; cores: number | null; is_mobile: boolean
+}
+
+export function trackPerfStruggleDetected(props: PerfStruggleProps): void {
+  noteFeedbackSignal('large_file')
+  track('perf_struggle_detected', props)
+}
+
+/** The struggle notice was shown / dismissed / its early-access CTA used. */
+export function trackPerfNotice(
+  step: 'shown' | 'dismissed' | 'cta_clicked',
+  props: { trigger: string; dont_show_again?: boolean; action?: 'email_focus' | 'email_left' | 'hide_categories' | 'section_box' },
+): void {
+  track(`perf_notice_${step}`, props)
+}
+
 /** The server-processing door was shown (exposure; no file name). */
-export function trackServerProcessingOffered(props: { file_size_mb: number }): void {
+export function trackServerProcessingOffered(props: { file_size_mb: number; source?: ServerProcessingSource }): void {
   track('server_processing_offered', props)
 }
 
@@ -1002,6 +1264,28 @@ export function trackBlogFeedback(props: { slug: string; lang: string; vote: 'ye
   track('blog_feedback', props)
 }
 
+/** A topic CTA on a blog post scrolled into view, once per position per page. */
+export function trackBlogCtaViewed(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; cta?: 'founder' }): void {
+  track('blog_cta_viewed', props)
+}
+
+/** A topic CTA clicked: `target` is 'viewer' or 'plans'. */
+export function trackBlogCtaClicked(props: { topic: string; position: 'top' | 'mid' | 'end'; category: string; target: 'viewer' | 'plans' | 'founder'; cta?: 'founder' }): void {
+  track('blog_cta_clicked', props)
+}
+
+/**
+ * A lead form accepted by the server (only after a successful response).
+ * `surface` is the form family, `source` its placement. No name, no email.
+ */
+export function trackLeadSubmitted(props: {
+  surface: 'blog' | 'msp_global' | 'feature_request' | 'email_capture' | 'delivery_control' | 'delivery_demo' | 'pain_validation' | 'perf_struggle' | 'pricing'
+  source: string
+  topic?: string; category?: string; role?: string; feature?: string
+}): void {
+  track('lead_submitted', props)
+}
+
 export function trackBlogToolClicked(props: { tool: string; from: BlogSurface | 'article'; lang: string }): void {
   track('blog_tool_clicked', props)
 }
@@ -1053,6 +1337,44 @@ export function trackRequirementsLinkCreated(props: { has_score: boolean; has_id
 }
 
 /** A supplier opened a requirements link. */
+// ── Delivery control (/delivery/) ─────────────────────────────────────────────
+// Counts and booleans only: never file names, titles, issuers or IDS content.
+
+/** A requirements package was exported as a file. */
+export function trackRequirementsPackageCreated(props: { has_score: boolean; has_ids: boolean; has_naming: boolean; has_profile: boolean; source: 'builder' | 'imported_ids' | 'imported_package' }): void {
+  track('requirements_package_created', props)
+}
+
+/** A submission link (/delivery/#r=…) was copied. */
+export function trackSubmissionLinkCreated(props: { has_score: boolean; has_ids: boolean; has_naming: boolean }): void {
+  track('submission_link_created', props)
+}
+
+/** One IFC file finished its check against a package. */
+export function trackSubmissionChecked(props: { pass: boolean; role: 'supplier' | 'receiver'; batch_size: number; score_bucket: string | null; ids_pass?: boolean; naming_pass?: boolean; demo: boolean }): void {
+  track('submission_checked', props)
+}
+
+/** A submission report or the receiver's summary left the browser as a file. */
+export function trackSubmissionReportDownloaded(props: { format: 'html' | 'json' | 'csv' | 'pdf' | 'bcf'; scope: 'single' | 'summary'; pass?: boolean }): void {
+  track('submission_report_downloaded', props)
+}
+
+/** IDS editor: a specification was added (blank, from the model, or from a template). */
+export function trackIdsAuthoredSpec(props: { source: 'blank' | 'model' | 'template' | 'imported'; facet_count: number; spec_count: number }): void {
+  track('ids_authored_spec', props)
+}
+
+/** IDS editor: the draft left the editor (.ids download or into the delivery package). */
+export function trackIdsExported(props: { target: 'file' | 'package'; spec_count: number; facet_count: number }): void {
+  track('ids_exported', props)
+}
+
+/** IDS editor: a starter template was applied. */
+export function trackIdsTemplateUsed(props: { template: string }): void {
+  track('ids_template_used', props)
+}
+
 export function trackRequirementsLinkOpened(props: { has_score: boolean; has_ids: boolean; valid: boolean }): void {
   track('requirements_link_opened', props)
 }
@@ -1060,4 +1382,124 @@ export function trackRequirementsLinkOpened(props: { has_score: boolean; has_ids
 /** The model got its verdict against a requirements link. */
 export function trackRequirementsVerdict(props: { pass: boolean; score_bucket: string | null; naming_pass?: boolean; managed_version?: number; version_moved?: boolean }): void {
   track('requirements_verdict', props)
+}
+
+/**
+ * A click in the home page's integrations section: which integration and what
+ * the click did (open its docs/guide, ask to be notified, copy or switch the
+ * code example). No URL, no text.
+ */
+export function trackLandingIntegrationClick(props: {
+  integration: string
+  action: 'open' | 'notify' | 'tab' | 'cta'
+}): void {
+  track('landing_integration_click', props)
+}
+
+// ── Revision compare (rc_*) ───────────────────────────────────────────────────
+// Funnel of the guided demo link (/?compare=demo&tour=revision&ref=<code>) and
+// of real use. Counts, buckets and enums only: never a file name, a GlobalId
+// or an element name. `ref` is the opaque invite tag (already stripped from
+// the URL and registered by attribution.ts).
+
+export type RcSource = 'demo' | 'own' | 'link'
+
+/** 0 · 1-10 · 11-50 · 51-200 · 201-1000 · 1001-10000 · 10000+ */
+export function countBucket(n: number): string {
+  if (n <= 0) return '0'
+  if (n <= 10) return '1-10'
+  if (n <= 50) return '11-50'
+  if (n <= 200) return '51-200'
+  if (n <= 1000) return '201-1000'
+  if (n <= 10000) return '1001-10000'
+  return '10000+'
+}
+
+/** <0.5s · 0.5-2s · 2-10s · 10-60s · 60s+ */
+export function msBucket(ms: number): string {
+  if (ms < 500) return '<0.5s'
+  if (ms < 2000) return '0.5-2s'
+  if (ms < 10000) return '2-10s'
+  if (ms < 60000) return '10-60s'
+  return '60s+'
+}
+
+/** The revision comparator was opened. */
+export function trackRcOpened(props: { source: RcSource; ref?: string }): void {
+  track('rc_opened', props.ref ? props : { source: props.source })
+}
+
+/** A diff finished: sizes as buckets, which change kinds appeared (sorted, comma-joined). */
+export function trackRcDiffCompleted(props: {
+  elements: number; changes: number; kinds: string[]; guid_regenerated: boolean; ms: number
+}): void {
+  track('rc_diff_completed', {
+    elements_bucket: countBucket(props.elements),
+    changes_bucket: countBucket(props.changes),
+    kinds: [...new Set(props.kinds)].sort().join(','),
+    guid_regenerated: props.guid_regenerated,
+    ms_bucket: msBucket(props.ms),
+  })
+}
+
+export function trackRcTourStarted(): void { track('rc_tour_started') }
+/** `step`: the step id (fixed catalogue), never content. */
+export function trackRcTourStep(props: { step: string }): void { track('rc_tour_step', props) }
+export function trackRcTourCompleted(): void { track('rc_tour_completed') }
+export function trackRcTourDismissed(props: { step: string }): void { track('rc_tour_dismissed', props) }
+export function trackRcChangeReviewed(props: { state: 'pending' | 'reviewed' | 'affects_site' }): void { track('rc_change_reviewed', props) }
+export function trackRcExport(props: { format: 'pdf' | 'xlsx' | 'bcf' }): void { track('rc_export', props) }
+export function trackRcHelpClicked(props: { option: 'feedback' | 'tour' }): void { track('rc_help_clicked', props) }
+export function trackRcFeedbackSent(): void { track('rc_feedback_sent') }
+export function trackRcOwnFilesDropped(props: { after_demo: boolean }): void { track('rc_own_files_dropped', props) }
+
+/**
+ * Feature flag `revision-compare`. Only an explicit `false` from PostHog hides
+ * the new comparator's general entry; no PostHog (blocked, opted out, local,
+ * flag missing or not loaded yet) means on. The direct link ignores it.
+ */
+export function isRevisionCompareEnabled(): boolean {
+  if (!_initialized || _optedOut) return true
+  try {
+    return posthog.isFeatureEnabled?.('revision-compare') !== false
+  } catch {
+    return true
+  }
+}
+
+/** Calls back when PostHog's flags arrive (never if PostHog does not run). Returns an unsubscribe. */
+export function onRevisionCompareFlag(cb: (enabled: boolean) => void): () => void {
+  if (!_initialized || _optedOut || typeof posthog.onFeatureFlags !== 'function') return () => {}
+  try {
+    const off = posthog.onFeatureFlags(() => cb(isRevisionCompareEnabled()))
+    return typeof off === 'function' ? off : () => {}
+  } catch {
+    return () => {}
+  }
+}
+
+// ── Section views (home story) ──────────────────────────────────────────────
+const _sectionsSeen = new Set<string>()
+
+/**
+ * A landing section scrolled into view. Once per section per page view (keyed
+ * by path), and through the same per-session budget as every other event.
+ */
+export function trackSectionViewed(section: string, props?: Record<string, unknown>): void {
+  const path = typeof location !== 'undefined' ? location.pathname : ''
+  const key = `${path}#${section}`
+  if (_sectionsSeen.has(key)) return
+  _sectionsSeen.add(key)
+  track('section_viewed', { section, ...props })
+}
+
+// ─── Paid ebook (T-403, D-400) ───────────────────────────────────────────────
+/** Buy button on a paid ebook landing. `billing` says which path it took. */
+export function trackEbookBuyClicked(props: { book: string; billing: 'on' | 'off' }): void {
+  track('ebook_buy_clicked', props)
+}
+
+/** A code was redeemed. Never sends the code itself. */
+export function trackEbookCodeRedeemed(props: { book: string; result: 'ok' | 'malformed' | 'invalid' | 'expired' | 'rate_limited' | 'unavailable' | 'network' }): void {
+  track('ebook_code_redeemed', props)
 }

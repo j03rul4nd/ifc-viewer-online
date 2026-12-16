@@ -1,0 +1,49 @@
+{
+  "type": {
+    "residential": {
+      "name": "ที่อยู่อาศัย"
+    },
+    "office": {
+      "name": "สำนักงาน"
+    },
+    "healthcare": {
+      "name": "สถานพยาบาล"
+    },
+    "education": {
+      "name": "การศึกษา"
+    },
+    "steel_structure": {
+      "name": "โครงสร้างเหล็ก"
+    },
+    "concrete_precast_modular": {
+      "name": "คอนกรีตสำเร็จรูป / โมดูลาร์"
+    },
+    "mep_heavy": {
+      "name": "งานระบบเป็นหลัก"
+    },
+    "road": {
+      "name": "ถนน"
+    },
+    "rail": {
+      "name": "ระบบราง"
+    },
+    "bridge": {
+      "name": "สะพาน"
+    },
+    "tunnel": {
+      "name": "อุโมงค์"
+    },
+    "site_landscape": {
+      "name": "ภูมิทัศน์ / พื้นที่โดยรอบ"
+    },
+    "renovation_heritage": {
+      "name": "ปรับปรุง / อาคารอนุรักษ์"
+    },
+    "industrial_plant": {
+      "name": "โรงงานอุตสาหกรรม"
+    },
+    "hospitality": {
+      "name": "โรงแรม / ที่พัก"
+    }
+  }
+}

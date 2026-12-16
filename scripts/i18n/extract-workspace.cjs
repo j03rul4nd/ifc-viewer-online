@@ -22,6 +22,7 @@ const OUT = rel('src/locales/en/workspace.json')
 const componentFiles = [
   ...fs.readdirSync(rel('src/components/workspace')).filter((f) => f.endsWith('.tsx')).map((f) => `src/components/workspace/${f}`),
   ...fs.readdirSync(rel('src/components/workspace/sections')).filter((f) => f.endsWith('.tsx')).map((f) => `src/components/workspace/sections/${f}`),
+  ...fs.readdirSync(rel('src/components/workspace/search')).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f)).map((f) => `src/components/workspace/search/${f}`),
 ].filter((f) => !f.endsWith('.test.tsx'))
 
 /** Catalogue files → property names whose string values are shown to the user. */
@@ -31,10 +32,13 @@ const CATALOGUES = {
   'src/lib/connections/schedule.ts': ['label'],
   'src/lib/pricing/catalog.ts': ['title', 'description', 'name', 'audience', 'features'],
   'src/components/workspace/registry.ts': ['label', 'short', 'pitch'],
-  'src/components/workspace/sample-data.ts': ['label', 'detail', 'what', 'where', 'kept', 'description'],
+  'src/components/workspace/roles.ts': ['label'],
+  'src/components/workspace/sample-data.ts': ['label', 'detail', 'what', 'where', 'kept', 'description', 'result'],
   'src/components/workspace/connections-sample.ts': ['label', 'detail', 'note', 'message'],
-  'src/components/workspace/plan-sample-data.ts': ['when'],
-  'src/lib/plans/features.ts': ['does'],
+  'src/components/workspace/plan-sample-data.ts': ['when', 'what'],
+  'src/lib/plans/features.ts': ['does', 'title'],
+  'src/lib/workspace-workflows/templates.ts': ['title', 'summary', 'body', 'label'],
+  'src/lib/workspace-workflows/client-templates.ts': ['title', 'body', 'label', 'text'],
   'src/lib/plans/ai-credits.ts': ['label'],
 }
 
@@ -112,6 +116,8 @@ for (const k of [...keys]) if (k.includes('${')) keys.delete(k)
 
 // Singular forms where English needs one.
 const ONE = {
+  '{{count}} files': '{{count}} file',
+  '{{count}} features': '{{count}} feature',
   '{{count}} deliveries': '{{count}} delivery',
   '{{count}} credits': '{{count}} credit',
   '{{count}} records': '{{count}} record',

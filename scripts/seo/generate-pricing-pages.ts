@@ -4,23 +4,35 @@
 //
 // Writes public/pricing/index.html and public/<lang>/<slug>/index.html (slugs in
 // src/lib/pricing/pricing-paths.ts) and the pages' block in public/sitemap.xml.
-// Plain HTML and one small script: the page must read, compare and join a
-// waitlist with JavaScript off, and stay a few kilobytes.
+// Plain HTML and one small script: the page reads, compares and keeps an email
+// with JavaScript off, and stays a few kilobytes.
 //
-// What it does for the reader:
-// - "What do you do with IFC files?" picks a plan, highlights it and keeps the
-//   answer in the URL (?role=…) so a shared link opens on the same plan.
-// - Desktop: one comparison table grouped by topic, header pinned while you
-//   scroll, the chosen column marked. Phones: the same table shows one plan at
-//   a time, switched with real radio buttons, instead of scrolling sideways.
+// What it does for the reader (T-387):
+// - The home's header (logo, landing nav, sun/moon switch, "open the viewer").
+// - One card per plan (Free, one-off report, Pro, Project): one large price, a
+//   monthly/yearly switch (pure CSS), one outcome line, 3–5 inclusions and one
+//   real product capture. Phones get a price strip first.
+// - "Available now (free)" is kept apart from "early access / roadmap": every
+//   paid plan says it is not on sale yet (billing is off, D-370).
+// - ONE email form for every paid plan; a card's link only preselects the plan.
 // - Light and dark from docs/COLOR_SYSTEM.md tokens; follows the system, and
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
 import path from 'path'
-import { mkdirSync, readFileSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
-import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, TABLE_PLANS, type Cell, type Plan, type TablePlan } from './pricing/pricing-data'
-import { COPY, type PricingCopy } from './pricing/pricing-i18n'
+import { PRICES } from './pricing/pricing-data'
+import { FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
+import { COPY } from './pricing/pricing-i18n'
+import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
+import { DETAIL_COPY } from './pricing/plan-detail-copy'
+import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
+import { FUNNEL_COPY } from './pricing/funnel-copy'
+import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
+import { COPY as CHROME, chromeLinks } from './landing-chrome'
+import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
+import { COPY as SOLUTION_COPY } from './solution-landings/copy'
+import { replaceSitemapBlock } from './sitemap-block'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -41,141 +53,333 @@ const fill = (s: string, v: Record<string, string | number>): string => s.replac
 
 /** Euros formatted the way the language writes them ("€19", "19 €", "19 €"). */
 export function eur(lang: PricingLang, n: number): string {
-  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n).replace(/\u00a0/g, '\u202f')
+  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' } as Intl.NumberFormatOptions).format(n).replace(/\u00a0/g, '\u202f')
 }
 
 // ── Pieces ────────────────────────────────────────────────────────────────────
 
-function priceHead(lang: PricingLang, c: PricingCopy, plan: TablePlan): string {
-  if (plan === 'free') return `<p class="price"><strong>${esc(fill(c.price.free, { p: eur(lang, 0) }))}</strong></p>`
-  if (plan === 'pro') {
-    return `<p class="price"><strong>${esc(fill(c.price.month, { p: eur(lang, PRICES.pro.perMonthYearly) }))}</strong></p>`
-      + `<p class="meta">${esc(fill(c.price.yearly, { y: eur(lang, PRICES.pro.yearly), m: eur(lang, PRICES.pro.monthly) }))}</p>`
-  }
-  return `<p class="price"><strong>${esc(fill(c.price.editorMonth, { p: eur(lang, PRICES.team.perEditorMonthYearly) }))}</strong></p>`
-    + `<p class="meta">${esc(fill(c.price.yearly, { y: eur(lang, PRICES.team.yearlyPerEditor), m: eur(lang, PRICES.team.monthlyPerEditor) }))}</p>`
-    + `<p class="meta">${esc(fill(c.price.minEditors, { n: PRICES.team.minEditors }))}</p>`
+/** Euros with cents, for per-check prices ("€0.05"). */
+export function eurCents(lang: PricingLang, n: number): string {
+  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n).replace(/ /g, ' ')
 }
 
-function ctaFor(c: PricingCopy, plan: Plan, lang: PricingLang): string {
-  if (plan === 'free') return `<a class="btn btn-quiet" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="table_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
-  const label = plan === 'enterprise' || plan === 'reception' ? c.cta.talk : c.cta.waitlist
-  return `<button type="button" class="btn btn-main" data-plan="${plan}">${esc(label)}</button>`
+const CARD_PLANS: readonly CardPlan[] = ['free', 'report', 'pro', 'project']
+/** Plans the one email form can be about (everything that is not free). */
+export const NOTIFY_PLANS = ['report', 'pro', 'project', 'organization', 'api', 'enterprise'] as const
+type NotifyPlan = (typeof NOTIFY_PLANS)[number]
+
+/** One real product capture per plan (public/screens/proof/, made by scripts/seo/proof-captures/capture.cjs). */
+export const CAPTURES: Record<CardPlan, { src: string; w: number; h: number }> = {
+  free: { src: '/screens/plans/wukang-3d-light.jpg', w: 2160, h: 1350 },
+  report: { src: '/screens/plans/wukang-health.jpg', w: 2160, h: 1350 },
+  pro: { src: '/screens/plans/wukang-clash.jpg', w: 1728, h: 1080 },
+  project: { src: '/screens/proof/delivery-result-light.jpg', w: 2080, h: 961 },
 }
 
-function cell(c: PricingCopy, rowId: keyof PricingCopy['rows'], v: Cell): string {
-  if (v === true) return `<span class="yes" aria-hidden="true">✓</span><span class="sr">${esc(c.included)}</span>`
-  if (v === false) return `<span class="no" aria-hidden="true">—</span><span class="sr">${esc(c.notIncluded)}</span>`
-  return esc(c.rows[rowId][v] ?? '')
+/** Alt text of a card's capture: the Wukang shots share the detail pages' wording. */
+export function captureAlt(lang: PricingLang, plan: CardPlan): string {
+  const d = DETAIL_COPY[lang]
+  if (plan === 'free') return d.realCapture
+  if (plan === 'report' || plan === 'pro') return d.plans[plan].features[0].alt
+  return PAGE_COPY[lang].alt.project
 }
 
-function table(lang: PricingLang, c: PricingCopy): string {
-  const head = TABLE_PLANS.map((p) => `
-          <th scope="col" class="c-${p}" id="h-${p}">
-            <span class="pick-tag">${esc(c.plans.recommended)}</span>
-            <span class="plan-name">${esc(c.names[p])}</span>
-            ${priceHead(lang, c, p)}
-            <p class="meta who">${esc(c.who[p])}</p>
-            ${ctaFor(c, p, lang)}
-          </th>`).join('')
-  const bodies = GROUPS.map((g) => `
-        <tbody class="grp" id="g-${g.id}">
-          <tr class="grp-h"><th colspan="4" scope="colgroup"><button type="button" aria-expanded="true" aria-controls="g-${g.id}">${esc(c.groups[g.id])}</button></th></tr>
-          ${g.rows.map((r) => `<tr>
-            <th scope="row">${esc(c.rows[r.id].label)}${c.rows[r.id].note ? `<span class="note">${esc(c.rows[r.id].note!)}</span>` : ''}</th>
-            ${TABLE_PLANS.map((p) => `<td class="c-${p}">${cell(c, r.id, r.cells[p])}</td>`).join('')}
-          </tr>`).join('\n          ')}
-        </tbody>`).join('')
-  const switcher = TABLE_PLANS.map((p) => `<label><input type="radio" name="show" value="${p}"${p === 'pro' ? ' checked' : ''} /><span>${esc(c.names[p])}</span></label>`).join('')
+/** A row label without its trailing "(coming)": the card already says early access. */
+export const stripComing = (s: string): string => s.replace(/\s*[(（][^()（）]*[)）]\s*$/, '')
+
+/** The 3–5 concrete things each plan card lists. */
+export function inclusions(lang: PricingLang, plan: CardPlan): string[] {
+  const c = COPY[lang], p = PAGE_COPY[lang], r = c.rows
+  const withValue = (id: 'storage' | 'checks' | 'guests', v: 'pro' | 'project') => `${stripComing(r[id].label)}: ${r[id][v]}`
+  if (plan === 'free') return p.freeInc
+  if (plan === 'report') return p.reportInc.map((s) => fill(s, { n: PRICES.report.keptMonths }))
+  if (plan === 'pro') return [p.proClash, r.link.pro!, withValue('storage', 'pro'), withValue('checks', 'pro')]
+  return [r.link.project!, stripComing(r.ids.label), withValue('guests', 'project'), fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
+}
+
+export const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+export const CLOCK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+export const LOGO = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg>'
+export const SUN = '<svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+export const MOON = '<svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+
+/** Big number + unit line; Pro and Project carry both billing periods, CSS shows one. */
+function price(lang: PricingLang, plan: CardPlan): string {
+  const p = PAGE_COPY[lang]
+  const big = (n: number, cls = '') => `<strong class="amt${cls}">${esc(eur(lang, n))}</strong>`
+  if (plan === 'free') return `<p class="price">${big(0)}<span class="unit">${esc(p.forever)}</span></p>`
+  if (plan === 'report') return `<p class="price">${big(PRICES.report.single)}<span class="unit">${esc(fill(p.perModel, { q: eur(lang, PRICES.report.pack5) }))}</span></p>`
+  const d = plan === 'pro' ? PRICES.pro : PRICES.project
+  const unit = plan === 'pro' ? p.perMonth : p.perProject
+  return `<p class="price">${big(d.monthly, ' pm')}${big(d.perMonthYearly, ' py')}<span class="unit">${esc(unit)}</span></p>`
+    + `<p class="bill-note"><span class="pm">${esc(p.billedMonthly)}</span><span class="py">${esc(fill(p.billedYearly, { t: eur(lang, d.yearly) }))}</span></p>`
+}
+
+function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'btn btn-main'): string {
+  return `<a class="${cls}" href="?plan=${plan}#notify" data-notify="${plan}" hreflang="${lang}">${esc(label)}</a>`
+}
+
+function card(lang: PricingLang, plan: CardPlan): string {
+  const c = COPY[lang], p = PAGE_COPY[lang], img = CAPTURES[plan], free = plan === 'free'
+  const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
+  const cta = free
+    ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
+    : notifyLink(lang, plan, plan === 'project' ? c.cta.talk : p.notifyCta, 'btn btn-quiet')
   return `
-      <fieldset class="show" aria-controls="cmp"><legend>${esc(c.plans.show)}</legend>${switcher}</fieldset>
-      <table class="cmp" id="cmp" data-show="pro">
-        <colgroup><col class="c-label" />${TABLE_PLANS.map((p) => `<col class="c-${p}" />`).join('')}</colgroup>
-        <thead><tr><td class="corner"></td>${head}
-        </tr></thead>${bodies}
-      </table>
-      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))}</p>`
+        <article class="card c-${plan}" id="plan-${plan}" aria-labelledby="n-${plan}">
+          ${badge}
+          <h3 id="n-${plan}">${esc(c.names[plan])}</h3>
+          ${price(lang, plan)}
+          <p class="outcome">${esc(p.outcome[plan])}</p>
+          <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
+          ${cta}
+          ${free ? '' : `<a class="more-link" href="${pricingPath(lang)}${plan}/" hreflang="${lang}">${esc(DETAIL_COPY[lang].seeAll.replace('{name}', c.names[plan]))} →</a>`}
+          <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(captureAlt(lang, plan))}" loading="lazy" decoding="async" /></picture><figcaption>${esc(captureAlt(lang, plan))}</figcaption></figure>
+        </article>`
 }
 
-function picker(c: PricingCopy): string {
-  const opts = ROLES.map((r) => `<label><input type="radio" name="role" value="${r}" data-plan-for="${PLAN_FOR_ROLE[r]}" /><span>${esc(c.pick.roles[r])}</span></label>`).join('')
-  const answers = ROLES.map((r) => {
-    const plan = PLAN_FOR_ROLE[r]
-    const target = (TABLE_PLANS as readonly string[]).includes(plan) ? '#plans' : plan === 'reception' ? '#reception' : '#more'
-    return `<p class="answer" data-role="${r}" hidden><span>${esc(c.pick.why[plan])}</span> <a href="${target}">${esc(c.pick.see)} ↓</a></p>`
-  }).join('')
+function plans(lang: PricingLang): string {
+  const c = COPY[lang], p = PAGE_COPY[lang]
+  const glance = CARD_PLANS.map((pl) => `<a href="#plan-${pl}"><span>${esc(c.names[pl])}</span><strong>${esc(eur(lang, pl === 'free' ? 0 : pl === 'report' ? PRICES.report.single : PRICES[pl].monthly))}</strong></a>`).join('')
   return `
-    <section class="pick wrap" aria-labelledby="pick-l">
-      <fieldset><legend id="pick-l">${esc(c.pick.legend)}</legend><div class="opts">${opts}</div></fieldset>
-      <div class="answers" aria-live="polite">${answers}</div>
-    </section>`
-}
-
-function reception(lang: PricingLang, c: PricingCopy): string {
-  const r = c.reception
-  return `
-    <section class="sec wrap" id="reception" aria-labelledby="reception-h">
-      <h2 id="reception-h">${esc(r.h2)}</h2>
-      <p class="sub">${esc(r.sub)}</p>
-      <div class="recv">
-        <div>
-          <span class="pick-tag">${esc(c.plans.recommended)}</span>
-          <h3>${esc(c.names.reception)}</h3>
-          <p class="price"><strong>${esc(fill(r.perProject, { p: eur(lang, PRICES.reception.fromPerProject), n: PRICES.reception.suppliersPerProject }))}</strong></p>
-          <p class="meta">${esc(fill(r.unlimited, { p: eur(lang, PRICES.reception.fromPortfolio) }))}</p>
-          <p class="body">${esc(r.body)}</p>
-          ${ctaFor(c, 'reception', lang)}
-        </div>
-        <ol>${r.steps.map((s) => `<li><strong>${esc(s.b)}</strong> ${esc(s.t)}</li>`).join('')}</ol>
+    <section class="sec plans wrap" id="plans" aria-labelledby="plans-h">
+      <nav class="glance" aria-label="${esc(c.plans.h2)}">${glance}</nav>
+      <div class="plans-head">
+        <h2 id="plans-h">${esc(c.plans.h2)}</h2>
+        <fieldset class="bill"><legend>${esc(p.billing)}</legend>
+          <label><input type="radio" name="bill" value="monthly" id="bill-m" checked /><span>${esc(p.monthly)}</span></label>
+          <label><input type="radio" name="bill" value="yearly" id="bill-y" /><span>${esc(p.yearly)}</span></label>
+        </fieldset>
       </div>
+      <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
+      </div>
+      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(FOUNDER_COPY[lang].more)}</a></p>
+      <p class="soft-ask">${esc(FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
 
-function more(lang: PricingLang, c: PricingCopy): string {
-  const m = c.more
+/** Solibri Office, the price anchor (docs-planning/50-honey-funnel.md §15): from €1,428 a year. */
+export const SOLIBRI_FROM_YEARLY = 1428
+/** Email-list source of the €19 certified-pack reservation (T-435); billing opens 2027-01. */
+export const TRIPWIRE_SOURCE = 'tripwire_cert_pack'
+
+/** Commitment ladder: free sample → certified pack, paid once → Pro; plus the Solibri anchor and a reserve form. */
+function ladder(lang: PricingLang): string {
+  const c = COPY[lang], l = PAGE_COPY[lang].ladder
+  const home = lang === 'en' ? '/' : `/${lang}/`
+  return `
+    <section class="sec wrap" id="cert-pack" aria-labelledby="ladder-h">
+      <h2 id="ladder-h">${esc(l.h2)}</h2>
+      <ol class="ladder">
+        <li><h3>${esc(l.freeName)}</h3><p class="step-price">${esc(eur(lang, 0))}</p><p>${esc(l.freeBody)}</p>
+          <a class="link" href="${home}" data-cta="ladder_free" hreflang="${lang}">${esc(c.cta.free)}</a></li>
+        <li class="pack"><h3>${esc(l.packName)}</h3><p class="step-price">${esc(eur(lang, PRICES.report.single))} <span class="unit">${esc(l.once)}</span></p><p>${esc(l.packBody)}</p>
+          <form class="wl tripwire" novalidate data-source="${TRIPWIRE_SOURCE}">
+            <label for="tw-email">${esc(c.dialog.email)}</label>
+            <span class="wl-row"><input id="tw-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
+            <button type="submit" class="btn btn-main">${esc(l.reserveCta)}</button></span>
+            <span class="note">${esc(l.noCharge)}</span>
+            <span class="msg" role="status"></span>
+          </form></li>
+        <li><h3>${esc(l.proName)}</h3><p class="step-price">${esc(eur(lang, PRICES.pro.monthly))} <span class="unit">${esc(l.perMonth)}</span></p><p>${esc(l.proBody)}</p>
+          ${notifyLink(lang, 'pro', PAGE_COPY[lang].notifyCta, 'link')}</li>
+      </ol>
+      <p class="anchor">${esc(fill(l.anchor, { s: eur(lang, SOLIBRI_FROM_YEARLY) }))}</p>
+    </section>`
+}
+
+function more(lang: PricingLang): string {
+  const c = COPY[lang], m = c.more, p = PAGE_COPY[lang]
+  const item = (plan: 'organization' | 'api' | 'enterprise', priceText: string, body: string, cta: string) => `
+        <article class="mini" id="plan-${plan}">
+          <p class="badge early">${CLOCK}${esc(c.price.soon)}</p>
+          <h3>${esc(c.names[plan])}</h3>
+          <p class="mini-price">${esc(priceText)}</p>
+          <p class="body">${body}</p>
+          ${notifyLink(lang, plan, cta, 'link')}
+        </article>`
   return `
     <section class="sec wrap" id="more" aria-labelledby="more-h">
-      <h2 id="more-h">${esc(m.h2)}</h2>
-      <dl class="rows">
-        <div class="row" id="row-developer"><dt><span class="pick-tag">${esc(c.plans.recommended)}</span>${esc(c.names.developer)}<span class="meta">${esc(fill(m.devPrice, { p: eur(lang, PRICES.developer.perMonthYearly) }))}</span></dt>
-          <dd><p>${esc(m.dev)}</p>${ctaFor(c, 'developer', lang)}</dd></div>
-        <div class="row" id="row-enterprise"><dt>${esc(c.names.enterprise)}<span class="meta">${esc(fill(m.entPrice, { p: eur(lang, PRICES.enterprise.fromYearly) }))}</span></dt>
-          <dd><p>${esc(m.ent)} <a href="/on-premise-ifc-validator/">${esc(m.onPrem)}</a></p>${ctaFor(c, 'enterprise', lang)}</dd></div>
-      </dl>
+      <details class="fold"><summary><span class="fold-h" id="more-h">${esc(c.reception.h2)}</span><span class="fold-sub">${esc(FUNNEL_COPY[lang].teamsMore)}</span></summary>
+      <div class="minis">${item('organization', fill(c.reception.org, { p: eur(lang, PRICES.organization.fromMonthly) }), esc(c.reception.orgBody), c.cta.talk)}${item('api', fill(m.apiPrice, { p: eur(lang, PRICES.api.monthly), n: new Intl.NumberFormat(lang).format(PRICES.api.includedChecks), c: eurCents(lang, PRICES.api.perCheck) }), esc(m.api), c.cta.talk)}${item('enterprise', fill(m.entPrice, { p: eur(lang, PRICES.enterprise.fromYearly) }), `${esc(m.ent)} <a href="/on-premise-ifc-validator/">${esc(m.onPrem)}</a>`, c.cta.talk)}
+      </div></details>
     </section>`
 }
 
-function faq(c: PricingCopy): string {
+function split(lang: PricingLang): string {
+  const c = COPY[lang], p = PAGE_COPY[lang], r = c.rows
+  const later = [r.link.label, r.ids.label, r.history.label, r.storage.label, r.checks.label].map(stripComing)
   return `
-    <section class="sec wrap" aria-labelledby="faq-h">
-      <h2 id="faq-h">${esc(c.faq.h2)}</h2>
-      <div class="faq">${c.faq.items.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
-    </section>`
-}
-
-function dialog(c: PricingCopy): string {
-  const d = c.dialog
-  return `
-  <dialog id="waitlist" aria-labelledby="wl-title">
-    <form id="wl-form" method="dialog">
-      <h3 id="wl-title">${esc(fill(d.title, { plan: '' }))}</h3>
-      <p class="meta">${esc(d.desc)}</p>
-      <label for="wl-email">${esc(d.email)}</label>
-      <input id="wl-email" name="email" type="email" required autocomplete="email" placeholder="${esc(d.emailPh)}" />
-      <label for="wl-role">${esc(d.role)}</label>
-      <select id="wl-role" name="role">
-        <option value="deliver">${esc(d.roles.deliver)}</option>
-        <option value="receive">${esc(d.roles.receive)}</option>
-        <option value="build">${esc(d.roles.build)}</option>
-        <option value="other">${esc(d.roles.other)}</option>
-      </select>
-      <p class="msg" id="wl-msg" role="status"></p>
-      <div class="actions">
-        <button type="button" class="btn btn-quiet" id="wl-cancel">${esc(d.close)}</button>
-        <button type="submit" class="btn btn-main" id="wl-submit">${esc(d.join)}</button>
+    <section class="sec wrap" id="now-next" aria-labelledby="split-h">
+      <h2 id="split-h">${esc(p.splitH2)}</h2>
+      <div class="split">
+        <div class="col now"><h3>${CHECK}${esc(p.nowH)}</h3><p>${esc(r.browser.note!)}</p>
+          <a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="split_free" hreflang="${lang}">${esc(c.cta.free)}</a></div>
+        <div class="col next"><h3>${CLOCK}${esc(p.nextH)}</h3><ul>${later.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="status">${esc(c.status)}</p></div>
       </div>
-    </form>
-  </dialog>`
+    </section>`
+}
+
+function notify(lang: PricingLang): string {
+  const c = COPY[lang], p = PAGE_COPY[lang]
+  const chips = NOTIFY_PLANS.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === 'pro' ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
+  return `
+    <section class="sec wrap" id="notify" aria-labelledby="notify-h">
+      <form class="wl notify" novalidate>
+        <h2 id="notify-h">${esc(p.notifyH2)}</h2>
+        <p class="sub">${esc(FUNNEL_COPY[lang].closeAsk)}</p>
+        <p class="sub small">${esc(c.dialog.desc)}</p>
+        <fieldset class="chips"><legend>${esc(p.planLegend)}</legend>${chips}</fieldset>
+        <label for="wl-email">${esc(c.dialog.email)}</label>
+        <span class="wl-row"><input id="wl-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
+        <button type="submit" class="btn btn-main">${esc(c.dialog.join)}</button></span>
+        <span class="msg" role="status"></span>
+      </form>
+    </section>`
+}
+
+// ── Story blocks (T-436) ─────────────────────────────────────────────────────
+
+/** Numbers every story string may use, formatted for the language. */
+function storyVars(lang: PricingLang): Record<string, string> {
+  const n = new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions)
+  return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers) }
+}
+
+/** Real captures for the 3 scenes (public/screens/proof/, scripts/seo/proof-captures/capture.cjs). */
+export const SCENE_SHOTS: (null | { src: string; w: number; h: number })[] = [
+  { src: '/screens/proof/validation-crop.jpg', w: 1120, h: 700 },
+  { src: '/screens/proof/auto-fix.jpg', w: 1120, h: 700 },
+  { src: '/screens/proof/certificate-crop.jpg', w: 1120, h: 700 },
+]
+
+function hero(lang: PricingLang): string {
+  const s = STORY[lang], home = lang === 'en' ? '/' : `/${lang}/`
+  return `
+    <section class="hero wrap" id="story-hero" data-block="hero">
+      <h1>${esc(s.h1)}</h1>
+      <p class="lead">${esc(fill(s.lead, storyVars(lang)))}</p>
+      <p class="hero-acts"><a class="btn btn-main" href="${home}" data-cta="hero_check" hreflang="${lang}">${esc(s.cta)}</a>
+        <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">${esc(s.toPlans)}</a></p>
+    </section>`
+}
+
+/**
+ * Text-free story clip rendered in Blender from the Hotel Vela sample model
+ * (scripts/blender/render-pricing-vsl.py). Captions stay in the HTML so they
+ * localise. No autoplay attribute: the page script plays it when it scrolls into
+ * view, picks the 9:16 cut on narrow screens and leaves the poster alone when the
+ * visitor prefers reduced motion.
+ */
+export const STORY_CLIP = {
+  wide: { mp4: '/media/pricing/pricing-story.mp4', poster: '/media/pricing/pricing-story.jpg', w: 1280, h: 720 },
+  tall: { mp4: '/media/pricing/pricing-story-vertical.mp4', poster: '/media/pricing/pricing-story-vertical.jpg', w: 720, h: 1280 },
+}
+
+function storyClip(lang: PricingLang): string {
+  const { wide, tall } = STORY_CLIP
+  if (!existsSync(path.join(process.cwd(), 'public', wide.mp4))) return ''
+  const cap = esc(FUNNEL_COPY[lang].clip)
+  return `
+      <figure class="shot story-clip">
+        <video muted loop playsinline preload="none" width="${wide.w}" height="${wide.h}" poster="${wide.poster}" data-clip data-wide="${wide.mp4}" data-tall="${tall.mp4}" data-tall-poster="${tall.poster}" aria-label="${cap}"></video>
+        <figcaption>${cap}</figcaption>
+      </figure>`
+}
+
+function scenes(lang: PricingLang): string {
+  const s = STORY[lang]
+  const li = s.scenes.map((sc, i) => {
+    const img = SCENE_SHOTS[i]
+    const fig = img && sc.alt ? `<figure class="shot scene-shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(sc.alt)}" loading="lazy" decoding="async" /></picture></figure>` : ''
+    return `<li><p class="scene-n">${esc(sc.name)}</p><h3>${esc(sc.title)}</h3><p>${esc(sc.body)}</p>${fig}</li>`
+  }).join('')
+  return `
+    <section class="sec wrap" id="story" aria-labelledby="story-h">
+      <h2 id="story-h">${esc(s.scenesH2)}</h2>${storyClip(lang)}
+      <ol class="scenes">${li}</ol>
+    </section>`
+}
+
+/** What the paid workspace does today, each feature tagged with the plan that opens it. */
+function workspace(lang: PricingLang): string {
+  const w = WORKSPACE_COPY[lang], c = COPY[lang]
+  const dir = existsSync(path.join(process.cwd(), 'public', 'media', 'launch', lang, 'files.mp4')) ? lang : 'en'
+  const li = FEATURE_ORDER.map((id) => {
+    const [t, b] = w.items[id]
+    return `<li><span class="ws-plan">${esc(c.names[FEATURE_PLAN[id]])}</span><h3>${esc(t)}</h3><p>${esc(b)}</p></li>`
+  }).join('')
+  return `
+    <section class="sec wrap" id="workspace" aria-labelledby="ws-h">
+      <h2 id="ws-h">${esc(w.h2)}</h2>
+      <p class="sub">${esc(w.sub)}</p>
+      <figure class="shot clip">
+        <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/files.jpg" aria-label="${esc(w.clip)}">
+          <source src="/media/launch/${dir}/files.mp4" type="video/mp4" />
+        </video>
+      </figure>
+      <details class="fold"><summary><span class="fold-h">${esc(fill(FUNNEL_COPY[lang].wsMore, { n: FEATURE_ORDER.length }))}</span></summary>
+      <ul class="ws-feats">${li}</ul></details>
+    </section>`
+}
+
+const WS_CSS = '#workspace .clip{margin:24px 0 0}#workspace video{width:100%;height:auto;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.25))}.ws-feats{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}.ws-feats li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;padding:14px 16px}.ws-feats h3{margin:6px 0 4px;font-size:15px}.ws-feats p{margin:0;font-size:14px;opacity:.85}.ws-plan{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}'
+
+function compare(lang: PricingLang): string {
+  const s = STORY[lang], v = storyVars(lang)
+  const rows = (['time', 'price', 'privacy'] as const).map((k) => {
+    const r = s.cmpRows[k]
+    return `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) => `<td${i === 2 ? ' class="us"' : ''}>${esc(fill(c, v))}</td>`).join('')}</tr>`
+  }).join('')
+  return `
+    <section class="sec wrap" id="compare" aria-labelledby="compare-h">
+      <h2 id="compare-h">${esc(s.cmpH2)}</h2>
+      <div class="cmp3"><table><thead><tr><td></td>${s.cmpCols.map((c, i) => `<th scope="col"${i === 2 ? ' class="us"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="anchor">${esc(s.cmpNote)}</p>
+    </section>`
+}
+
+/** Objections first (T-436), then the plan questions that were already there. */
+export function faqItems(lang: PricingLang): { q: string; a: string }[] {
+  const v = storyVars(lang)
+  return [...STORY[lang].faq.map(({ q, a }) => ({ q, a: fill(a, v) })), ...COPY[lang].faq.items]
+}
+
+function faq(lang: PricingLang): string {
+  return `
+    <section class="sec wrap" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">${esc(STORY[lang].faqH2)}</h2>
+      <div class="faq">${faqItems(lang).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+    </section>`
+}
+
+function close(lang: PricingLang): string {
+  const s = STORY[lang], home = lang === 'en' ? '/' : `/${lang}/`
+  return `
+    <section class="sec wrap close" id="close" aria-labelledby="close-h">
+      <h2 id="close-h">${esc(s.closeH2)}</h2>
+      <p><a class="btn btn-main" href="${home}" data-cta="close_check" hreflang="${lang}">${esc(s.cta)}</a></p>
+      <p class="small">${esc(fill(s.closeNote, storyVars(lang)))}</p>
+    </section>`
+}
+
+/** schema.org offers, the D-370 numbers; paid ones are pre-order (not on sale). */
+export function offers(lang: PricingLang): Record<string, unknown>[] {
+  const c = COPY[lang]
+  const PRE = 'https://schema.org/PreOrder'
+  const o = (name: string, price: number, availability: string, unit?: string) => ({
+    '@type': 'Offer', name, price: String(price), priceCurrency: 'EUR', availability,
+    ...(unit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'EUR', unitText: unit } } : {}),
+  })
+  return [
+    o(c.names.free, 0, 'https://schema.org/InStock'),
+    o(c.names.report, PRICES.report.single, PRE),
+    o(c.names.pro, PRICES.pro.monthly, PRE, 'MONTH'),
+    o(c.names.project, PRICES.project.monthly, PRE, 'MONTH'),
+    o(c.names.organization, PRICES.organization.fromMonthly, PRE, 'MONTH'),
+    o(c.names.api, PRICES.api.monthly, PRE, 'MONTH'),
+    o(c.names.enterprise, PRICES.enterprise.fromYearly, PRE, 'YEAR'),
+  ]
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -189,17 +393,14 @@ export function renderPricingPage(lang: PricingLang): string {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description: c.meta.description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
-      { '@type': 'FAQPage', mainEntity: c.faq.items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'Product', name: 'IFC Viewer Online', url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
+      { '@type': 'FAQPage', mainEntity: faqItems(lang).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   }
   // Strings the script needs, already in this language.
-  const i18n = {
-    names: c.names, title: c.dialog.title, titleTalk: c.dialog.titleTalk,
-    saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err,
-  }
-  const blog = lang === 'en' ? '/blog/' : `/${lang}/blog/`
-  // The home in the reader's language (the viewer opens from it).
+  const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: PAGE_COPY[lang].ladder.reserved }
   const home = lang === 'en' ? '/' : `/${lang}/`
+  const links = chromeLinks(lang)
   return `<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
@@ -222,45 +423,56 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${CSS}</style>
+  <style>${PAGE_CSS}${WS_CSS}</style>
 </head>
 <body>
   <a class="skip" href="#plans">${esc(c.plans.h2)}</a>
-  <header class="top">
+  <header class="site">
     <div class="wrap bar">
-      <a href="${home}" class="logo">IFC Viewer Online</a>
-      <nav aria-label="Main">
-        <a href="${VALIDATOR[lang]}" class="hide-s">${esc(c.nav.validator)}</a>
-        <a href="/sdk/" class="hide-s">${esc(c.nav.sdk)}</a>
-        <a href="${blog}" class="hide-s">${esc(c.nav.blog)}</a>
-        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
-        <a href="${home}" class="btn btn-quiet" data-cta="header_open">${esc(c.nav.open)}</a>
+      <a href="${home}" class="brand" hreflang="${lang}">${LOGO}<span>IFC Viewer</span></a>
+      <nav class="links" aria-label="${esc(CHROME[lang].menu)}">
+        ${links.nav.map((n) => n.href === pricingPath(lang) ? `<a href="${n.href}" aria-current="page">${esc(n.label)}</a>` : `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
       </nav>
+      <div class="acts">
+        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}">${SUN}${MOON}</button>
+        <a href="${home}" class="btn btn-main btn-s" data-cta="header_open" hreflang="${lang}">${esc(c.nav.open)}</a>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="hero wrap">
-      <h1>${esc(c.h1)}</h1>
-      <p class="lead">${esc(c.lead)}</p>
-      <p class="status"><span class="dot" aria-hidden="true"></span>${esc(c.status)}</p>
-    </section>
-${picker(c)}
-    <section class="sec wrap" id="plans" aria-labelledby="plans-h">
-      <h2 id="plans-h">${esc(c.plans.h2)}</h2>
-      <p class="sub">${esc(c.plans.sub)}</p>${table(lang, c)}
-    </section>
-${reception(lang, c)}
-${more(lang, c)}
-${faq(c)}
+${hero(lang)}
+<div data-block="plans">
+${plans(lang)}
+${ladder(lang)}
+</div>
+<div data-block="scenes">
+${scenes(lang)}
+${workspace(lang)}
+</div>
+<div data-block="compare">
+${compare(lang)}
+${split(lang)}
+${more(lang)}
+</div>
+<div data-block="faq">
+${faq(lang)}
+</div>
+<div data-block="close" class="finale">
+${close(lang)}
+${notify(lang)}
+</div>
   </main>
-${dialog(c)}
+  <nav class="sticky-cta" id="sticky-cta" aria-label="${esc(c.plans.h2)}">
+    <a class="btn btn-main" href="${home}" data-cta="sticky_free" hreflang="${lang}">${esc(c.cta.free)}</a>
+    <a class="btn btn-quiet" href="#notify" data-cta="sticky_notify">${esc(FUNNEL_COPY[lang].sticky)}</a>
+  </nav>
 
   <footer class="wrap foot">
-    <nav aria-label="${esc(c.plans.show)}" class="langs">${PRICING_LANGS.map((l) => l === lang
+    <nav aria-label="${esc(LANG_NAME[lang])}" class="langs">${PRICING_LANGS.map((l) => l === lang
       ? `<span aria-current="page">${LANG_NAME[l]}</span>`
       : `<a href="${pricingPath(l)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
-    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/sdk/">SDK</a><a href="/privacy">${esc(c.footer.privacy)}</a><a href="/terms">${esc(c.footer.terms)}</a></p>
+    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/${SOLUTION_SLUGS.contractors[lang]}/">${esc(SOLUTION_COPY[lang].pages.contractors.nav)}</a><a href="/${SOLUTION_SLUGS.engineering[lang]}/">${esc(SOLUTION_COPY[lang].pages.engineering.nav)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
@@ -269,6 +481,7 @@ ${dialog(c)}
 </html>
 `
 }
+
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 // Colour values live only in the two token blocks (docs/COLOR_SYSTEM.md); the
@@ -364,9 +577,9 @@ h3{font-size:var(--t-l)}
 .grp-h button::before{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
 .grp-h button[aria-expanded="false"]::before{transform:rotate(-45deg)}
 .pick-tag{display:none;font-size:var(--t-s);font-weight:600;color:var(--accent-text);margin-bottom:4px}
-.cmp[data-pick="free"] .c-free,.cmp[data-pick="pro"] .c-pro,.cmp[data-pick="team"] .c-team{background:var(--pick)}
-.cmp[data-pick="free"] thead .c-free,.cmp[data-pick="pro"] thead .c-pro,.cmp[data-pick="team"] thead .c-team{box-shadow:inset 0 3px 0 var(--accent-text);background:linear-gradient(var(--pick),var(--pick)),var(--canvas)}
-.cmp[data-pick="free"] thead .c-free .pick-tag,.cmp[data-pick="pro"] thead .c-pro .pick-tag,.cmp[data-pick="team"] thead .c-team .pick-tag{display:block}
+.cmp[data-pick="free"] .c-free,.cmp[data-pick="pro"] .c-pro,.cmp[data-pick="project"] .c-project{background:var(--pick)}
+.cmp[data-pick="free"] thead .c-free,.cmp[data-pick="pro"] thead .c-pro,.cmp[data-pick="project"] thead .c-project{box-shadow:inset 0 3px 0 var(--accent-text);background:linear-gradient(var(--pick),var(--pick)),var(--canvas)}
+.cmp[data-pick="free"] thead .c-free .pick-tag,.cmp[data-pick="pro"] thead .c-pro .pick-tag,.cmp[data-pick="project"] thead .c-project .pick-tag{display:block}
 .founder{margin-top:14px;font-size:var(--t-s);color:var(--text-2)}
 .show{display:none;border:0}
 @media (max-width:719px){
@@ -381,9 +594,9 @@ h3{font-size:var(--t-l)}
   .cmp thead,.cmp thead tr,.cmp thead th{display:block;width:100%}
   .cmp thead th,.cmp thead td{position:static;padding:16px 10px 18px}
   .cmp thead .corner{display:none}
-  .cmp[data-show="free"] .c-pro,.cmp[data-show="free"] .c-team,
-  .cmp[data-show="pro"] .c-free,.cmp[data-show="pro"] .c-team,
-  .cmp[data-show="team"] .c-free,.cmp[data-show="team"] .c-pro{display:none}
+  .cmp[data-show="free"] .c-pro,.cmp[data-show="free"] .c-project,
+  .cmp[data-show="pro"] .c-free,.cmp[data-show="pro"] .c-project,
+  .cmp[data-show="project"] .c-free,.cmp[data-show="project"] .c-pro{display:none}
   .grp-h th{padding-top:22px!important}
   .cmp tbody th,.cmp td{padding:12px 10px}
   .note{display:none}
@@ -396,7 +609,7 @@ h3{font-size:var(--t-l)}
 .recv ol{padding-left:20px;display:grid;gap:10px;color:var(--text-2)}
 .recv ol strong{color:var(--text);font-weight:600}
 #reception.picked .recv{border-color:var(--accent-text);box-shadow:inset 0 3px 0 var(--accent-text)}
-#reception.picked .pick-tag,#row-developer.picked .pick-tag{display:block}
+#reception.picked .pick-tag,#more .row.picked .pick-tag{display:block}
 
 .rows{margin-top:20px;border-top:1px solid var(--line)}
 .row{display:grid;gap:8px 28px;padding:20px 0;border-bottom:1px solid var(--line)}
@@ -411,14 +624,16 @@ h3{font-size:var(--t-l)}
 .faq summary{cursor:pointer;padding:16px 0;font-weight:600;list-style-position:outside;margin-left:18px}
 .faq p{color:var(--text-2);padding:0 0 18px 18px;max-width:68ch}
 
-dialog{margin:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:24px;width:min(440px,calc(100% - 32px))}
-dialog::backdrop{background:var(--scrim)}
-dialog h3{margin-bottom:6px}
-dialog label{display:block;font-size:var(--t-s);color:var(--text-2);margin:14px 0 6px}
-dialog input,dialog select{width:100%;min-height:44px;font:inherit;color:var(--text);background:var(--canvas);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
-.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
-.msg{font-size:var(--t-s);margin-top:12px;min-height:1.4em}
+.wl{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-width:420px}
+.wl label{font-size:var(--t-s);color:var(--text-2)}
+.wl-row{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.wl input{flex:1 1 160px;min-width:0;min-height:40px;font:inherit;font-size:var(--t-b);color:var(--text);background:var(--canvas);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.wl input:hover{border-color:var(--text-3)}
+.wl .btn{flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;text-align:center}
+.cmp .wl .btn{flex-basis:100%}
+.msg{font-size:var(--t-s);min-height:1.4em;color:var(--text-2)}
 .msg.ok{color:var(--accent-text)}
+.wl.done .wl-row{display:none}
 
 .foot{margin-top:88px;padding-top:24px;padding-bottom:40px;border-top:1px solid var(--line);font-size:var(--t-s);color:var(--text-3)}
 .foot a{color:var(--text-2);text-decoration:none;margin-right:16px}
@@ -428,16 +643,257 @@ dialog input,dialog select{width:100%;min-height:44px;font:inherit;color:var(--t
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `
 
+
+// The pricing page's own sheet: the same colour tokens as CSS above (one source,
+// sliced off its head), then roles only. CSS itself stays as it was because the
+// integrations page (generate-integrations-page.ts) still builds on it.
+const TOKEN_CSS = CSS.slice(0, CSS.indexOf('*,*::before'))
+
+export const PAGE_CSS = `${TOKEN_CSS}*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--canvas);color:var(--text);font:400 var(--t-b)/1.55 'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--canvas);min-height:100vh;overflow-x:hidden}
+a{color:var(--accent-text)}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;z-index:9;background:var(--panel);padding:8px 12px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+@media (min-width:720px){.wrap{padding:0 28px}}
+h1,h2,h3{font-weight:650;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,44px);max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:var(--t-l)}
+.sub{color:var(--text-2);max-width:62ch;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:9px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;text-align:center}
+.btn-main{background:var(--accent);color:var(--on-accent)}
+.btn-main:hover{filter:brightness(1.08)}
+.btn-quiet{background:none;color:var(--text);border-color:var(--line)}
+.btn-quiet:hover{border-color:var(--accent-text);color:var(--accent-text)}
+.btn-s{min-height:36px;padding:6px 14px;font-size:13px;white-space:nowrap}
+
+.site{position:sticky;top:0;z-index:5;background:var(--canvas);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font-weight:600;font-size:15px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:20px;margin-left:auto;font-size:var(--t-s)}
+.links a{color:var(--text-2);text-decoration:none;white-space:nowrap}
+.links a:hover,.links a[aria-current="page"]{color:var(--text)}
+.links a[aria-current="page"]{font-weight:600}
+.acts{display:flex;align-items:center;gap:10px}
+.theme{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text-2);cursor:pointer}
+.theme:hover{color:var(--text)}
+.ic-moon{display:none}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .ic-sun{display:none}:root:not([data-theme="dark"]) .ic-moon{display:block}}
+:root[data-theme="light"] .ic-sun{display:none}:root[data-theme="light"] .ic-moon{display:block}
+@media (max-width:899px){.links{display:none}.acts{margin-left:auto}}
+
+.hero{padding-top:48px}
+.lead{color:var(--text-2);max-width:64ch;margin-top:14px}
+@media (max-width:719px){.hero{padding-top:28px}.lead{font-size:15px;margin-top:10px}}
+
+.sec{padding-top:64px}
+.plans{padding-top:36px}
+.glance{display:none}
+@media (max-width:719px){
+  .plans{padding-top:20px}
+  .glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:24px}
+  .glance a{display:flex;flex-direction:column;gap:2px;padding:10px 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-decoration:none;min-width:0}
+  .glance span{font-size:var(--t-s);color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .glance strong{font-size:var(--t-l);color:var(--text);font-weight:650;white-space:nowrap}
+}
+.plans-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.bill{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.bill legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bill label,.chips label{position:relative}
+.bill input,.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.bill span{display:block;padding:7px 16px;border-radius:7px;font-size:var(--t-s);font-weight:600;color:var(--text-2)}
+.bill input:checked+span{background:var(--raised);color:var(--text)}
+.bill input:focus-visible+span,.chips input:focus-visible+span{outline:2px solid var(--accent-text);outline-offset:2px}
+.py{display:none}
+.plans:has(#bill-y:checked) .pm{display:none}
+.plans:has(#bill-y:checked) .py{display:inline}
+.amt.py{display:none}
+.plans:has(#bill-y:checked) .amt.pm{display:none}
+.plans:has(#bill-y:checked) .amt.py{display:block}
+
+.cards{display:grid;gap:16px;margin-top:24px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:680px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{display:flex;flex-direction:column;gap:12px;padding:22px 20px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+.card.c-project{border-color:var(--accent-text)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);font-weight:600;color:var(--text-2)}
+.badge.now{color:var(--accent-text)}
+.badge.early svg{color:var(--warn)}
+.card h3{font-size:var(--t-l)}
+.price{display:flex;flex-direction:column;gap:2px}
+.amt{display:block;font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+.unit,.bill-note{font-size:var(--t-s);color:var(--text-2)}
+.bill-note{margin-top:-6px}
+.outcome{font-weight:500;color:var(--text)}
+.inc{list-style:none;display:grid;align-content:start;gap:8px;font-size:14px;color:var(--text);flex:1}
+.inc li{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start}
+.inc svg{margin-top:3px;color:var(--accent-text)}
+.inc.later li{color:var(--text-2)}
+.inc.later svg{color:var(--warn)}
+.card .btn{width:100%}
+.more-link{font-size:14px;font-weight:600;text-decoration:none;text-align:center}
+.more-link:hover{text-decoration:underline}
+.shot{margin-top:6px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--canvas)}
+.shot img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.shot figcaption{padding:8px 10px;font-size:var(--t-s);color:var(--text-2);border-top:1px solid var(--line)}
+.founder{margin-top:16px;font-size:var(--t-s);color:var(--text-2);max-width:80ch}
+
+.minis{display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mini{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.mini-price{font-weight:650;font-size:var(--t-l);color:var(--text)}
+.mini .body{color:var(--text-2);font-size:14px;flex:1}
+.mini .link{font-weight:600;font-size:14px;text-decoration:none}
+.mini .link::after{content:' →'}
+.mini .link:hover{text-decoration:underline}
+
+.split{display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:820px){.split{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col{display:flex;flex-direction:column;gap:14px;align-items:flex-start;padding:24px;border-radius:14px;border:1px solid var(--line)}
+.col h3{display:flex;align-items:center;gap:8px}
+.col.now{background:var(--panel);box-shadow:inset 0 3px 0 var(--accent-text)}
+.col.now h3 svg{color:var(--accent-text)}
+.col.next{border-style:dashed}
+.col.next h3 svg{color:var(--warn)}
+.col p,.col li{color:var(--text-2)}
+.col ul{padding-left:18px;display:grid;gap:6px}
+.col .status{font-size:var(--t-s)}
+
+.notify{display:grid;gap:10px;max-width:640px;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+@media (max-width:719px){.notify{padding:20px}}
+.chips{border:0;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chips legend{font-size:var(--t-s);color:var(--text-2);margin-bottom:8px}
+.chips span{display:block;padding:7px 14px;border:1px solid var(--line);border-radius:999px;font-size:var(--t-s);color:var(--text-2);background:var(--canvas)}
+.chips input:hover+span{border-color:var(--text-3);color:var(--text)}
+.chips input:checked+span{border-color:var(--accent-text);color:var(--text);box-shadow:inset 0 0 0 1px var(--accent-text)}
+.notify > label{font-size:var(--t-s);color:var(--text-2)}
+.wl-row{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.wl-row input{flex:1 1 220px;min-width:0;min-height:44px;font:inherit;font-size:var(--t-b);color:var(--text);background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.wl-row input:hover{border-color:var(--text-3)}
+.wl-row .btn{flex:0 0 auto}
+@media (max-width:479px){.wl-row .btn{flex:1 1 100%}}
+.msg{font-size:var(--t-s);min-height:1.4em;color:var(--text-2)}
+.msg.ok{color:var(--accent-text)}
+.notify.done .wl-row,.notify.done .chips{display:none}
+.ladder{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.ladder{grid-template-columns:1fr 1.4fr 1fr}}
+.ladder li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.ladder li.pack{background:var(--panel)}
+.ladder p{color:var(--text-2);font-size:var(--t-s)}
+.ladder .step-price{font-weight:650;font-size:var(--t-l);color:var(--text)}
+.ladder .step-price .unit{font-weight:400;font-size:var(--t-s);color:var(--text-2)}
+.tripwire{display:grid;gap:6px;margin-top:4px}
+.tripwire > label,.tripwire .note{font-size:var(--t-s);color:var(--text-2)}
+.tripwire.done .wl-row,.tripwire.done .note{display:none}
+.hero-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.story-clip{margin:20px 0 0}
+.story-clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--canvas);border-radius:14px;border:1px solid var(--line)}
+.story-clip figcaption{margin-top:8px;font-size:var(--t-s);color:var(--text-2)}
+@media (max-width:600px){.story-clip video{aspect-ratio:9/16;max-height:78vh;width:auto;max-width:100%;margin:0 auto}}
+.scenes{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.scenes p{color:var(--text-2);font-size:var(--t-s)}
+.scenes .scene-n{color:var(--accent-text);font-weight:600}
+.scenes li>p:last-of-type{margin-bottom:8px}
+.scenes .scene-shot{margin-top:auto}
+.scenes .scene-shot img{display:block;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.cmp3{margin-top:20px;overflow-x:auto}
+.cmp3 table{width:100%;border-collapse:collapse;min-width:560px}
+.cmp3 th,.cmp3 td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:var(--t-s)}
+.cmp3 td{color:var(--text-2)}
+.cmp3 .us{background:var(--panel);color:var(--text)}
+.close{text-align:center}
+.close p{margin-top:16px}
+.close .small{color:var(--text-2);font-size:var(--t-s)}
+.anchor{margin-top:14px;font-size:var(--t-s);color:var(--text-2)}
+
+.faq{margin-top:20px;max-width:820px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;padding:18px 0;font-weight:600;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'';flex:none;width:8px;height:8px;border-right:1.5px solid var(--text-2);border-bottom:1.5px solid var(--text-2);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+.faq details[open] summary::after{transform:rotate(-135deg) translateY(-3px)}
+.faq summary:hover{color:var(--accent-text)}
+.faq p{color:var(--text-2);padding:0 0 20px;max-width:68ch}
+
+.foot{margin-top:88px;padding-top:24px;padding-bottom:40px;border-top:1px solid var(--line);font-size:var(--t-s);color:var(--text-3)}
+.foot a{color:var(--text-2);text-decoration:none;margin-right:16px;display:inline-block;line-height:2}
+/* T-950 funnel layout: one spacing scale (8/16/24/48/72), text that wraps inside its box, folds instead of walls. */
+h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
+:lang(ja) *,:lang(zh) *,:lang(th) *{word-break:normal;line-break:strict;overflow-wrap:anywhere}
+.sec{padding-top:72px}
+.plans{padding-top:40px}
+@media (max-width:719px){.sec{padding-top:48px}.plans{padding-top:24px}}
+.sec > h2{max-width:28ch}
+.sec > .sub,.lead,.faq p,.anchor,.founder,.soft-ask{max-width:68ch}
+.step-price,.mini-price,.glance strong,.cmp3 td{font-variant-numeric:tabular-nums}
+.card .btn{margin-top:4px}
+.card .shot{margin-top:auto}
+@media (max-width:679px){.card .shot{display:none}.card{gap:10px;padding:20px 18px}.amt{font-size:38px}}
+.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
+.fold{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.fold > summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 44px 16px 20px;cursor:pointer;list-style:none;position:relative;font-weight:600}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary::after{content:'';position:absolute;right:20px;top:22px;width:8px;height:8px;border-right:1.5px solid var(--text-2);border-bottom:1.5px solid var(--text-2);transform:rotate(45deg);transition:transform .15s}
+.fold[open] > summary::after{transform:rotate(-135deg);top:26px}
+.fold > summary:hover .fold-h{color:var(--accent-text)}
+.fold-h{font-size:var(--t-l);font-weight:650;letter-spacing:-.01em}
+.fold-sub{font-size:var(--t-s);color:var(--text-2);font-weight:400}
+.fold > .minis,.fold > .ws-feats{margin:0;padding:0 20px 20px}
+#more .fold{margin-top:0}
+#workspace .clip{margin:24px 0 0}
+.ws-feats{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.split .col{padding:22px}
+.cmp3{border:1px solid var(--line);border-radius:14px}
+.cmp3 table{min-width:520px}
+.cmp3 tbody th{min-width:6.5em;overflow-wrap:normal}
+.cmp3 tr:last-child th,.cmp3 tr:last-child td{border-bottom:0}
+.faq{margin-top:24px}
+.finale{margin:88px auto 0;max-width:1160px;padding:0 16px}
+@media (min-width:720px){.finale{padding:0 28px}}
+.finale > section{max-width:none;padding-left:0;padding-right:0}
+.finale .close{padding:48px 24px 8px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;background:var(--panel)}
+.finale .close h2{max-width:24ch;margin:0 auto}
+.finale #notify{padding:8px 24px 40px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--panel)}
+.finale .notify{margin:0 auto;border:0;padding:24px 0 0;background:none;border-top:1px solid var(--line);border-radius:0;max-width:560px}
+.notify .small{font-size:var(--t-s)}
+.finale .notify{text-align:center;justify-items:center}.finale .notify .sub{margin-left:auto;margin-right:auto}.finale .chips{justify-content:center}.finale .notify .wl-row{width:100%}.finale .notify > label{justify-self:start}
+.finale + .foot,.foot{margin-top:72px}
+.sticky-cta{display:none}
+@media (max-width:719px){
+  .sticky-cta{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--canvas);border-top:1px solid var(--line);transition:transform .2s}
+  .sticky-cta .btn{flex:1 1 0;min-width:0;min-height:44px;padding:8px 10px;font-size:13px;white-space:normal;line-height:1.2}
+  .sticky-cta.off{transform:translateY(110%)}
+  body{padding-bottom:72px}
+}
+
+.foot a:hover{color:var(--text)}
+.langs{display:flex;flex-wrap:wrap;gap:4px 0;margin-bottom:14px}
+.langs span{margin-right:16px;color:var(--text)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+`
+
 // ── Script ────────────────────────────────────────────────────────────────────
-// Role picker + URL, phone plan switcher, group folding, theme switch, waitlist.
-// Funnel events go to PostHog EU the way the app sends them: no cookies, no
-// storage, a random id per page view, skipped on opt-out, GPC, DNT or localhost.
+// Billing toggle analytics, theme switch, the one email form (plan picked from a
+// card's link or ?plan=). Funnel events go to PostHog EU the way the app sends
+// them: no cookies, no storage, a random id per page view, skipped on opt-out,
+// GPC, DNT or localhost.
 
 const SCRIPT = `(function(){
 var LANG='__LANG__';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
-var TABLE={free:1,pro:1,team:1};
-var cmp=document.getElementById('cmp');
+// Story clip: 9:16 cut on phones, plays only while on screen; poster only when
+// the visitor prefers reduced motion or the browser lacks IntersectionObserver.
+(function(){var v=document.querySelector('video[data-clip]');if(!v)return;
+  var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+  var src=v.getAttribute(tall?'data-tall':'data-wide');
+  new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
 // One id per page view, in memory only (no cookie, no storage): the distinct id
 // and PostHog's session id, a UUIDv7 so the events group into one session.
@@ -451,29 +907,10 @@ function local(){if(LOCAL.test(location.hostname))return true;try{return!!docume
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
 function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
-track('$pageview');track('pricing_viewed',{role:new URLSearchParams(location.search).get('role')||null});
+var params=new URLSearchParams(location.search);
+track('$pageview');track('pricing_viewed',{role:params.get('role')||null});
 
-// Phone: one plan at a time.
-function show(plan){cmp.dataset.show=plan;var r=document.querySelector('.show input[value="'+plan+'"]');if(r)r.checked=true}
-document.querySelectorAll('.show input').forEach(function(i){i.addEventListener('change',function(){show(i.value)})});
-
-// "What do you do with IFC files?"
-function pick(role,fromUser){
-  var input=document.querySelector('.pick input[value="'+role+'"]');if(!input)return;input.checked=true;
-  var plan=input.dataset.planFor;
-  document.querySelectorAll('.answer').forEach(function(a){a.hidden=a.dataset.role!==role});
-  if(TABLE[plan]){cmp.dataset.pick=plan;show(plan)}else{delete cmp.dataset.pick}
-  document.getElementById('reception').classList.toggle('picked',plan==='reception');
-  document.getElementById('row-developer').classList.toggle('picked',plan==='developer');
-  if(fromUser){var u=new URL(location.href);u.searchParams.set('role',role);history.replaceState(null,'',u);track('pricing_role_picked',{role:role,plan:plan})}
-}
-document.querySelectorAll('.pick input').forEach(function(i){i.addEventListener('change',function(){pick(i.value,true)})});
-var start=new URLSearchParams(location.search).get('role');if(start)pick(start,false);
-
-// Fold a group of rows.
-document.querySelectorAll('.grp-h button').forEach(function(b){b.addEventListener('click',function(){
-  var open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));
-  var rows=b.closest('tbody').querySelectorAll('tr:not(.grp-h)');rows.forEach(function(r){r.hidden=!open})})});
+document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',function(){track('pricing_billing_toggled',{billing:i.value})})});
 
 // Light or dark; remembered with the landing's own key.
 document.getElementById('theme').addEventListener('click',function(){
@@ -482,25 +919,52 @@ document.getElementById('theme').addEventListener('click',function(){
 
 document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:a.dataset.cta})})});
 
-// Waitlist: the email Worker the app's forms use, tagged by plan and role.
+// The one email form. A card's "tell me" link only picks the plan and scrolls.
+var form=document.querySelector('form.notify'),input=form.querySelector('input[type="email"]'),submit=form.querySelector('button'),msg=form.querySelector('.msg'),focused=false;
+function plan(){var r=form.querySelector('input[name="plan"]:checked');return r?r.value:'pro'}
+function choose(p){var r=form.querySelector('input[name="plan"][value="'+p+'"]');if(r){r.checked=true;return true}return false}
+if(params.get('plan'))choose(params.get('plan'));
+document.querySelectorAll('[data-notify]').forEach(function(a){a.addEventListener('click',function(e){
+  var p=a.dataset.notify;if(!choose(p))return;e.preventDefault();track('pricing_cta_clicked',{cta:'notify_'+p,plan:p});
+  var u=new URL(location.href);u.searchParams.set('plan',p);u.hash='notify';history.replaceState(null,'',u);
+  document.getElementById('notify').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  try{input.focus({preventScroll:true})}catch(x){}})});
+input.addEventListener('focus',function(){if(focused)return;focused=true;var p=plan();
+  track('pricing_email_focus',{plan:p});track('pricing_intent',{kind:'plan',item:p,surface:'pricing_page'})});
 var ENDPOINT='https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev/subscribe';
-var dlg=document.getElementById('waitlist'),form=document.getElementById('wl-form'),msg=document.getElementById('wl-msg'),
-    submit=document.getElementById('wl-submit'),roleSel=document.getElementById('wl-role'),plan=null;
-document.querySelectorAll('[data-plan]').forEach(function(b){b.addEventListener('click',function(){
-  plan=b.dataset.plan;
-  document.getElementById('wl-title').textContent=((plan==='enterprise'||plan==='reception')?T.titleTalk:T.title).replace('{plan}',T.names[plan]);
-  roleSel.value=plan==='reception'||plan==='enterprise'?'receive':plan==='developer'?'build':'deliver';
-  msg.textContent='';msg.className='msg';submit.disabled=false;
-  track('pricing_intent',{kind:'plan',item:plan,surface:'pricing_page'});
-  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');document.getElementById('wl-email').focus()})});
-document.getElementById('wl-cancel').addEventListener('click',function(){dlg.close?dlg.close():dlg.removeAttribute('open')});
-form.addEventListener('submit',function(e){e.preventDefault();var email=document.getElementById('wl-email').value.trim();if(!email)return;
+form.addEventListener('submit',function(e){e.preventDefault();var email=input.value.trim(),p=plan();
+  if(!email||(input.checkValidity&&!input.checkValidity())){msg.className='msg';msg.textContent=T.err;input.focus();return}
+  var source='pricing:'+p;
   submit.disabled=true;msg.className='msg';msg.textContent=T.saving;
-  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,source:'pricing:'+plan+':'+roleSel.value,locale:LANG})})
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,source:source,locale:LANG})})
    .then(function(r){return r.json().then(function(d){return{ok:r.ok||d.ok,d:d}})})
-   .then(function(res){if(res.ok||res.d.already){msg.className='msg ok';msg.textContent=T.ok;track('email_captured',{source:'pricing:'+plan,already_subscribed:!!res.d.already})}else{throw new Error()}})
-   .catch(function(){msg.className='msg';msg.textContent=T.err;submit.disabled=false})});
+   .then(function(res){if(res.ok||res.d.already){form.classList.add('done');msg.className='msg ok';msg.textContent=T.ok;
+     track('email_captured',{source:source,surface:'pricing',plan:p,already_subscribed:!!res.d.already});
+     track('lead_submitted',{surface:'pricing',source:source,plan:p})}else{throw new Error()}})
+   .catch(function(){msg.className='msg';msg.textContent=T.err;submit.disabled=false;track('pricing_email_error',{plan:p})})});
+
+// Phones: the sticky bar steps aside while the hero, the plans' own buttons or the final form are on screen.
+var bar=document.getElementById('sticky-cta');
+if(bar&&'IntersectionObserver' in window){var seen={};var io=new IntersectionObserver(function(es){es.forEach(function(x){seen[x.target.id]=x.isIntersecting});
+  bar.classList.toggle('off',!!(seen['story-hero']||seen.close||seen.notify))},{threshold:0});
+ ['story-hero','close','notify'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)})}
+
+// The €19 certified pack (T-435): billing opens in January 2027, so the button
+// reserves it on the same email list. Only a saved answer is shown as reserved.
+var tw=document.querySelector('form.tripwire');
+if(tw){var twIn=tw.querySelector('input[type="email"]'),twBtn=tw.querySelector('button'),twMsg=tw.querySelector('.msg'),twSrc=tw.dataset.source;
+ tw.addEventListener('submit',function(e){e.preventDefault();var email=twIn.value.trim();
+  track('tripwire_reserve_clicked',{source:twSrc});
+  if(!email||(twIn.checkValidity&&!twIn.checkValidity())){twMsg.className='msg';twMsg.textContent=T.err;twIn.focus();return}
+  twBtn.disabled=true;twMsg.className='msg';twMsg.textContent=T.saving;
+  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,source:twSrc,locale:LANG})})
+   .then(function(r){return r.json().then(function(d){return{ok:r.ok||d.ok,d:d}})})
+   .then(function(res){if(res.ok||res.d.already){tw.classList.add('done');twMsg.className='msg ok';twMsg.textContent=T.twOk;
+     track('email_captured',{source:twSrc,surface:'pricing',plan:'cert_pack',already_subscribed:!!res.d.already});
+     track('tripwire_reserved',{source:twSrc,already_subscribed:!!res.d.already})}else{throw new Error()}})
+   .catch(function(){twMsg.className='msg';twMsg.textContent=T.err;twBtn.disabled=false;track('pricing_email_error',{plan:'cert_pack'})})})}
 })();`
+
 
 // ── Write ─────────────────────────────────────────────────────────────────────
 
@@ -526,11 +990,7 @@ function main(): void {
   const sm = path.join(ROOT, 'public/sitemap.xml')
   let xml = readFileSync(sm, 'utf-8')
   const block = `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- pricing:end -->\n`
-  const re = /  <!-- pricing:start[\s\S]*?<!-- pricing:end -->\n/
-  const old = /  <!-- Pricing \(EN, static\) -->\r?\n  <url>\r?\n    <loc>[^<]*\/pricing\/<\/loc>[\s\S]*?<\/url>\r?\n/
-  if (re.test(xml)) xml = xml.replace(re, block)
-  else if (old.test(xml)) xml = xml.replace(old, block)
-  else xml = xml.replace('</urlset>', `${block}</urlset>`)
+  xml = replaceSitemapBlock(xml, 'pricing', block)
   writeFileSync(sm, xml)
   console.log(`pricing: ${PRICING_LANGS.length} pages written`)
 }

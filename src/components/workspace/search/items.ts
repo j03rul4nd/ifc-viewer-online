@@ -1,0 +1,142 @@
+// ─── What the workspace palette can find ──────────────────────────────────────
+// One flat list built from what the workspace already knows: sections
+// (registry), paid features, projects, files, people, help (tours) and
+// actions. Labels are translated here, so matching runs on what the user reads.
+
+import { SECTIONS, type SectionId } from '../registry'
+import { PAID_FEATURE_DEFS } from '../../../lib/plans/features'
+import { TOURS } from '../../../lib/workspace-tours/tours'
+import type { WorkspaceData } from '../sample-data'
+import type { Tx } from '../i18n'
+import { bestScore } from './fuzzy'
+
+export type SearchKind = 'action' | 'section' | 'project' | 'file' | 'person' | 'feature' | 'help'
+
+/** What choosing a result does; run by the palette with the workspace actions. */
+export type SearchTarget =
+  | { type: 'section'; id: SectionId }
+  | { type: 'project'; id: string }
+  | { type: 'file'; project: string | null }
+  | { type: 'tour'; id: string }
+  | { type: 'action'; id: ActionId }
+
+export type ActionId = 'newJob' | 'topUp' | 'delivery' | 'contact' | 'tour' | 'invite'
+
+export interface SearchItem {
+  /** Same key scheme as quick access (`section:jobs`, `project:hospital`), so stars line up. */
+  key: string
+  kind: SearchKind
+  label: string
+  hint?: string
+  keywords?: string[]
+  target: SearchTarget
+  /** Sections, projects and files can be starred. */
+  starrable?: boolean
+}
+
+/** Group order in the result list. */
+export const KIND_ORDER: SearchKind[] = ['action', 'section', 'project', 'file', 'person', 'feature', 'help']
+
+export function kindLabel(kind: SearchKind, tx: Tx): string {
+  switch (kind) {
+    case 'action': return tx('Actions')
+    case 'section': return tx('Sections')
+    case 'project': return tx('Projects')
+    case 'file': return tx('Files')
+    case 'person': return tx('People')
+    case 'feature': return tx('Features')
+    case 'help': return tx('Help')
+  }
+}
+
+export interface BuildOptions {
+  /** Sections this person may open (role filter); others are left out. */
+  visible: ReadonlyArray<{ id: SectionId }>
+}
+
+export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
+  const open = new Set(opts.visible.map((s) => s.id))
+  const items: SearchItem[] = []
+  const can = (id: SectionId) => open.has(id)
+
+  // Actions: the verbs people come to the palette for.
+  const actions: Array<{ id: ActionId; label: string; hint: string; keywords: string[]; needs?: SectionId }> = [
+    { id: 'delivery', label: tx('Open delivery control'), hint: tx('Delivery & QA'), keywords: [tx('Check a submission'), 'QA', 'IDS'], needs: 'delivery' },
+    { id: 'newJob', label: tx('Run a cloud job'), hint: tx('Cloud jobs'), keywords: [tx('Validate a large file'), tx('Auto-fix')], needs: 'jobs' },
+    { id: 'topUp', label: tx('Buy credits'), hint: tx('Credits & billing'), keywords: [tx('Top up')], needs: 'billing' },
+    { id: 'invite', label: tx('Invite someone'), hint: tx('Team'), keywords: [tx('Add a person')], needs: 'team' },
+    { id: 'tour', label: tx('Tour this page'), hint: tx('Help'), keywords: [tx('Guided tour')] },
+    { id: 'contact', label: tx('Report a problem'), hint: tx('Help & support'), keywords: [tx('Contact support'), tx('Bug')] },
+  ]
+  for (const a of actions) {
+    if (a.needs && !can(a.needs)) continue
+    items.push({ key: `action:${a.id}`, kind: 'action', label: a.label, hint: a.hint, keywords: a.keywords, target: { type: 'action', id: a.id } })
+  }
+
+  for (const s of SECTIONS) {
+    if (!can(s.id)) continue
+    items.push({
+      key: `section:${s.id}`, kind: 'section', label: tx(s.label), hint: s.soon ? tx('Coming soon') : undefined,
+      keywords: [s.label, ...(s.short ? [tx(s.short)] : []), ...(s.pitch ? [tx(s.pitch)] : [])],
+      target: { type: 'section', id: s.id }, starrable: true,
+    })
+  }
+
+  const projectName = new Map<string, string>()
+  for (const p of data.projects) {
+    projectName.set(p.id, p.name)
+    projectName.set(p.name, p.name)
+    items.push({ key: `project:${p.id}`, kind: 'project', label: p.name, hint: p.client, keywords: [p.client, p.discipline], target: { type: 'project', id: p.id }, starrable: true })
+  }
+
+  // Files appear in jobs and certificates; one entry per file name.
+  const files = new Map<string, string | null>()
+  for (const j of data.jobs) for (const f of j.file.split(' + ')) if (!files.has(f)) files.set(f, j.project)
+  for (const c of data.certificates) if (!files.has(c.file)) files.set(c.file, data.projects.find((p) => p.name === c.project)?.id ?? null)
+  for (const [f, project] of files) {
+    items.push({ key: `file:${f}`, kind: 'file', label: f, hint: project ? projectName.get(project) : undefined, target: { type: 'file', project }, starrable: true })
+  }
+
+  if (can('team')) {
+    const people = new Map<string, string>()
+    people.set(data.account.name, data.account.email)
+    for (const a of data.activity) if (a.who !== 'You' && !people.has(a.who)) people.set(a.who, '')
+    for (const [name, email] of people) {
+      items.push({ key: `person:${name}`, kind: 'person', label: name, hint: email || undefined, keywords: email ? [email] : [], target: { type: 'section', id: 'team' } })
+    }
+  }
+
+  for (const f of PAID_FEATURE_DEFS) {
+    const section = f.section as SectionId | undefined
+    if (!section || !can(section)) continue
+    items.push({ key: `feature:${f.id}`, kind: 'feature', label: tx(f.title), hint: tx(SECTIONS.find((s) => s.id === section)!.label), keywords: [f.title, f.code], target: { type: 'section', id: section } })
+  }
+
+  for (const t of TOURS) {
+    const section = t.section.split('/')[0] as SectionId
+    if (!can(section)) continue
+    items.push({ key: `help:${t.id}`, kind: 'help', label: tx(t.title), hint: tx(t.summary), keywords: [t.title], target: { type: 'tour', id: t.id } })
+  }
+  return items
+}
+
+export interface ResultGroup { kind: SearchKind; items: SearchItem[] }
+
+/** Matches, best first inside each kind; kinds in KIND_ORDER; at most `perKind` each. */
+export function searchItems(items: SearchItem[], query: string, perKind = 6): ResultGroup[] {
+  const scored = items
+    .map((item) => ({ item, score: bestScore(query, item.label, [...(item.keywords ?? []), ...(item.hint ? [item.hint] : [])]) }))
+    .filter((x): x is { item: SearchItem; score: number } => x.score !== null)
+  const groups: ResultGroup[] = []
+  for (const kind of KIND_ORDER) {
+    const inKind = scored.filter((x) => x.item.kind === kind).sort((a, b) => b.score - a.score).slice(0, perKind).map((x) => x.item)
+    if (inKind.length) groups.push({ kind, items: inKind })
+  }
+  // The kind holding the single best match goes first, so Enter takes it.
+  if (query.trim() && groups.length > 1) {
+    let bestKind: SearchKind | null = null, best = -Infinity
+    for (const x of scored) if (x.score > best) { best = x.score; bestKind = x.item.kind }
+    groups.sort((a, b) => (a.kind === bestKind ? -1 : b.kind === bestKind ? 1 : 0))
+  }
+  return groups
+}

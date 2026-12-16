@@ -4,6 +4,7 @@
 // src/types/index.ts — the type exports below are derived from the schemas so
 // TypeScript will catch divergence at compile time.
 
+import type { ContextSummaryV1 } from './context/types'
 import { z } from 'zod'
 import { AppError, WorkerError } from './errors'
 import { createLogger } from './logger'
@@ -94,6 +95,13 @@ const ValidationResultSchema = z.object({
     // parse of a stamped result cannot drop it.
     edits: z.number().int().nonnegative().optional(),
   }).optional(),
+  // E-CONTEXT C-1. Declared so Zod does not strip it; the shape is owned by
+  // lib/context/summary.ts (capped there), only the version is checked here.
+  contextSummary: z.custom<ContextSummaryV1>(
+    // E-PROJECT P1 (D-446): V2 ⊇ V1; a V2 must carry its fingerprint.
+    (v) => typeof v === 'object' && v !== null && ((v as { v?: unknown }).v === 1 ||
+      ((v as { v?: unknown }).v === 2 && typeof (v as { modelKey?: unknown }).modelKey === 'object' && Array.isArray((v as { storeys?: unknown }).storeys))),
+  ).optional(),
 })
 
 const SpatialPartSchema = z.object({
@@ -431,7 +439,9 @@ export const IdsCheckMsgSchema = z.object({
   id:      z.string(),
   buffer:  z.instanceof(ArrayBuffer),
   doc:     IdsDocumentSchema,
-  options: z.object({ modelSchemaHint: z.string().optional() }).optional(),
+  /** returnElements: also send back the gathered elements (the rules studio tests rules on them). */
+  /** profile: skip the checks and send back only a per-class ModelProfile (the IDS editor's "learn from model"). */
+  options: z.object({ modelSchemaHint: z.string().optional(), returnElements: z.boolean().optional(), profile: z.boolean().optional() }).optional(),
 })
 
 export const IdsCancelMsgSchema = z.object({
@@ -453,6 +463,10 @@ export const IdsResultMsgSchema = z.object({
   type:   z.literal('result'),
   id:     z.string(),
   result: IdsResultSchema,
+  /** Only when the check asked for them (options.returnElements). Shape: IdsElement. */
+  elements: z.array(z.record(z.string(), z.unknown())).optional(),
+  /** Only when the check asked for it (options.profile). Shape: ModelProfile (ids-author). */
+  profile: z.record(z.string(), z.unknown()).optional(),
 })
 
 export const IdsErrorMsgSchema = z.object({

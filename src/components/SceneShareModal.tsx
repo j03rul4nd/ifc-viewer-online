@@ -26,6 +26,8 @@ import { sceneLink, snapshotScene } from '../lib/scene-doc/scene-snapshot'
 import { navigateToScene, sceneUrlFromText } from '../lib/scene-doc/open-scene-file'
 import { buildIframeSnippet } from '../lib/url-params'
 import { toast } from '../stores/toastStore'
+import { withSharedBy } from '../lib/brand/company-brand'
+import { useCompanyBrand } from '../hooks/useCompanyBrand'
 
 type EmbedUi = 'full' | 'client' | 'kiosk'
 
@@ -34,7 +36,7 @@ interface Props {
   onClose: () => void
 }
 
-const field = 'w-full px-3 h-9 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12px] text-[var(--text)] outline-none focus:border-[var(--accent)] transition-colors'
+const field = 'w-full px-3 h-9 rounded-lg bg-[var(--surface-2)] border border-[var(--border-control)] text-[12px] text-[var(--text)] outline-none focus:border-[var(--accent)] transition-colors'
 const label = 'text-[11px] font-semibold text-[var(--text-dim)] uppercase tracking-wider'
 const btn = 'flex items-center justify-center gap-1.5 px-3 h-9 rounded-lg border border-[var(--border)] text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)] hover:bg-[var(--surface-2)] transition-colors disabled:opacity-40'
 
@@ -51,7 +53,10 @@ export default function SceneShareModal({ viewerApiRef, onClose }: Props) {
   const [ui, setUi] = useState<EmbedUi>('client')
   const [doc, setDoc] = useState<SceneDoc | null>(null)
   const [stats, setStats] = useState<{ local: number; secrets: number } | null>(null)
-  const [link, setLink] = useState<string | null | undefined>(undefined)
+  const [rawLink, setLink] = useState<string | null | undefined>(undefined)
+  // W7: a "Shared by <company>" bar for whoever opens the link (plan permitting).
+  const company = useCompanyBrand()
+  const link = rawLink ? withSharedBy(rawLink, company) : rawLink
   const [copied, setCopied] = useState<'link' | 'iframe' | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -76,7 +81,7 @@ export default function SceneShareModal({ viewerApiRef, onClose }: Props) {
   }, [title, description, withCamera, models.length, layerCount, bindingCount, mapMode])
 
   const sources = useMemo(() => (doc ? sceneSources(doc) : []), [doc])
-  const embedLink = link ? link.replace('#scene=', `?ui=${ui}#scene=`) : null
+  const embedLink = link ? link.replace('#scene=', `${link.split('#')[0].includes('?') ? '&' : '?'}ui=${ui}#scene=`) : null
   const snippet = embedLink ? buildIframeSnippet(embedLink, { height: 600 }) : ''
   const empty = !!doc && doc.models.length === 0 && doc.layers.length === 0
 

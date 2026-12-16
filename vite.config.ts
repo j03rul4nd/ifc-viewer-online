@@ -9,8 +9,12 @@ import { generateEbookPage } from './scripts/seo/generate-ebook-page'
 import { generateMspPage } from './scripts/seo/generate-msp-page'
 import { generateTwinBuilderPage } from './scripts/seo/generate-twin-builder-page'
 import { generateSketchPage } from './scripts/seo/generate-sketch-page'
+import { generateDeliveryPage } from './scripts/seo/generate-delivery-page'
+import { generateSignupPage } from './scripts/seo/generate-signup-page'
+import { moveNoscriptToRoot } from './scripts/seo/static-home'
 import { generateLangShells } from './scripts/seo/generate-lang-shells'
 import { addHomeImagesToSitemap, injectHomeImages } from './scripts/seo/home-images'
+import { storyFinalHtml, storySectionsHtml } from './scripts/seo/home-story-html'
 
 // ── Static landing content injection ─────────────────────────────────────────
 // Reads src/locales/en/landing.json after the build and injects the FAQ and
@@ -47,10 +51,6 @@ function injectLandingContent(): import('vite').Plugin {
         `<article><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></article>`
       ).join('\n')
 
-      const stepsHtml = t.steps.map(s =>
-        `<section><h3>${esc(s.n)}. ${esc(s.title)}</h3><p>${esc(s.body)}</p></section>`
-      ).join('\n')
-
       const faqHtml = t.faq.map(item =>
         `<div><h3>${esc(item.q)}</h3><p>${esc(item.a)}</p></div>`
       ).join('\n')
@@ -59,11 +59,11 @@ function injectLandingContent(): import('vite').Plugin {
         '<noscript>',
         // index.html's own <noscript> already carries the page <h1>; a second
         // one here gave the home two competing headings.
-        `<h2>${esc(t.hero.h1)} ${esc(t.hero.h1Accent)}</h2>`,
-        `<p>${esc(t.hero.subtitleFull)}</p>`,
+        // The same story, in the same order, as the page (home-story.ts).
+        storySectionsHtml('en'),
         `<section><h2>${esc(t.featuresSection.title)}</h2><p>${esc(t.featuresSection.subtitle)}</p>${featuresHtml}</section>`,
-        `<section><h2>${esc(t.howItWorksSection.title)}</h2>${stepsHtml}</section>`,
         `<section><h2>${esc(t.faqSection.title)}</h2>${faqHtml}</section>`,
+        storyFinalHtml('en'),
         '</noscript>',
       ].join('\n')
 
@@ -167,6 +167,8 @@ function generateMspPageShell(): import('vite').Plugin {
       if (!existsSync(distDir)) return
       const r = generateMspPage(distDir)
       generateSketchPage(distDir)
+      generateDeliveryPage(distDir)
+      generateSignupPage(distDir)
       const tb = generateTwinBuilderPage(distDir)
       r.pages += tb.pages; r.errors += tb.errors
       // eslint-disable-next-line no-console
@@ -217,7 +219,8 @@ function injectHomePictures(): import('vite').Plugin {
     closeBundle() {
       const distIndex = path.resolve(__dirname, 'dist', 'index.html')
       if (existsSync(distIndex)) {
-        writeFileSync(distIndex, injectHomeImages(readFileSync(distIndex, 'utf-8'), process.env.BASE_PATH || '/'))
+        // Then the home's text becomes the visible first paint inside #root (static-home.ts).
+        writeFileSync(distIndex, moveNoscriptToRoot(injectHomeImages(readFileSync(distIndex, 'utf-8'), process.env.BASE_PATH || '/')))
       }
       const sitemap = path.resolve(__dirname, 'dist', 'sitemap.xml')
       if (existsSync(sitemap)) {
@@ -238,7 +241,10 @@ function copyWebIfcWasm() {
       mkdirSync(dst, { recursive: true })
       for (const file of wasmFiles) {
         const srcPath = path.join(src, file)
-        if (existsSync(srcPath)) copyFileSync(srcPath, path.join(dst, file))
+        // Never ship without it: a missing or mismatched web-ifc.wasm breaks
+        // every IFC load and validation ("Import #0 \"a\": module is not an object").
+        if (!existsSync(srcPath)) throw new Error(`copy-web-ifc-wasm: ${srcPath} missing — run npm ci`)
+        copyFileSync(srcPath, path.join(dst, file))
       }
     },
   }
@@ -384,6 +390,12 @@ export default defineConfig({
     reportCompressedSize: false,
     rollupOptions: {
       maxParallelFileOps: 4,
+      // Second HTML entry: the client-only Shopify bulk import builder
+      // (/shopify/bulk/). It lives outside public/ so Vite bundles its TS.
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        shopifyBulk: path.resolve(__dirname, 'shopify/bulk/index.html'),
+      },
       onwarn(warning, defaultHandler) {
         // The EN locale files are intentionally both statically imported
         // (bundled eagerly so first render has translations) AND referenced
@@ -432,6 +444,9 @@ export default defineConfig({
           // main bundle". src/lib/cobie/xlsx.ts imports it dynamically, so
           // returning undefined lets Rollup co-locate it with that importer.
           if (id.includes('/exceljs/')) return
+          // Spark (Gaussian splats, ~3 MB) is imported only by
+          // src/lib/splat/splat-layer.ts when a splat is opened: own lazy chunk.
+          if (id.includes('@sparkjsdev/')) return 'vendor-spark'
           // three.js — large 3D engine, changes infrequently
           if (id.includes('/three/')) return 'vendor-three'
           // IFC engine — @thatopen/* + web-ifc JS side
@@ -447,6 +462,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'mcp/test/**/*.test.ts', 'server/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts', 'mcp/test/**/*.test.ts', 'server/**/*.test.ts'],
   },
 })

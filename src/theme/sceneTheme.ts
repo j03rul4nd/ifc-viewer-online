@@ -2,7 +2,6 @@
  * Colours and light levels for the Three.js scene, per UI theme. Dark is the
  * current look (src/lib/viewer.ts, src/lib/scene/background.ts). Consumers
  * subscribe and update materials/colours in place; never rebuild the scene.
- * Not wired into the viewer yet (docs/theme-migration.md, phase 3).
  */
 import type { ResolvedTheme } from './themeCore'
 
@@ -26,6 +25,28 @@ export interface SceneTheme {
   ambientIntensity: number
   directional: string
   directionalIntensity: number
+  /** Element overlay colours in the 3D viewer (src/lib/viewer.ts), updated in place. */
+  highlight: HighlightPalette
+}
+
+export interface HighlightPalette {
+  hover: string
+  select: string
+  /** Opacity of the selection tint over the element. */
+  selectOpacity: number
+  /**
+   * Paint hover/selection colour over the element. Fragments ignores the colour of a
+   * preserveOriginalMaterial highlight unless it is listed as explicit; both themes
+   * list it so the brand teal reads on grey walls and on the dark scene.
+   */
+  tint: boolean
+  /** Selection bounding box. */
+  selectBox: string
+  error: string
+  warn: string
+  info: string
+  /** Faint neutral for unflagged elements while issues are isolated. */
+  ghost: string
 }
 
 export const SCENE_THEMES: Readonly<Record<ResolvedTheme, SceneTheme>> = {
@@ -47,25 +68,29 @@ export const SCENE_THEMES: Readonly<Record<ResolvedTheme, SceneTheme>> = {
     ambientIntensity: 0.6,
     directional: '#fff5e8',
     directionalIntensity: 1.1,
+    // Dark keeps the viewer's historic colours exactly (selection is still the old indigo).
+    highlight: { hover: '#3cc4bf', select: '#14a39f', selectOpacity: 0.88, tint: true, selectBox: '#3cc4bf', error: '#e5484d', warn: '#f5a623', info: '#5e9ed6', ghost: '#9aa0ae' },
   },
   light: {
-    backgroundTop: '#ffffff',
-    backgroundBottom: '#e9ebef',
-    fog: '#eef0f3',
-    grid: '#9aa3b2',
+    backgroundTop: '#faf9f7',
+    backgroundBottom: '#ecebe7',
+    fog: '#efeeea',
+    grid: '#a8a69f',
     axes: { x: '#c0392b', y: '#1f7a3f', z: '#2d5fb8' },
     selection: '#00696a',
-    hover: '#0088aa',
+    hover: '#0a8481',
     outline: '#00696a',
     edges: '#3a3933',
     gizmo: '#1c1b16',
     measurePreview: '#1c1b16',
-    measureHighlight: '#0077a8',
+    measureHighlight: '#00696a',
     hemiSky: '#dfe6f2',
     hemiGround: '#8a8984',
-    ambientIntensity: 0.8,
+    ambientIntensity: 1.15,
     directional: '#fffaf2',
-    directionalIntensity: 1.0,
+    directionalIntensity: 1.2,
+    // Same hues, darker so they hold contrast on the warm-grey backdrop.
+    highlight: { hover: '#0a8481', select: '#0a8481', selectOpacity: 0.92, tint: true, selectBox: '#00504f', error: '#c62f35', warn: '#c77a0a', info: '#2f6fb0', ghost: '#5e5d57' },
   },
 }
 

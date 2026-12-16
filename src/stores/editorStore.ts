@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { appBus }   from '../lib/event-bus'
 import type { EditDiff, EditorCommand } from '../types'
+import { diffTargetId } from '../lib/edit-diff'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -162,7 +163,7 @@ export const useEditorStore = create<EditorStore>()(
           let applied = 0
           s.history.forEach((cmd, i) => {
             const touches = !(modelId && cmd.modelId && cmd.modelId !== modelId)
-            const diffs = touches ? cmd.diffs.filter((d) => d.expressId !== expressId) : cmd.diffs
+            const diffs = touches ? cmd.diffs.filter((d) => diffTargetId(d) !== expressId) : cmd.diffs
             if (diffs.length === 0) return
             kept.push(diffs.length === cmd.diffs.length ? cmd : { ...cmd, diffs })
             if (i <= s.historyIndex) applied++

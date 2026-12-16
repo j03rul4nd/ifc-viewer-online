@@ -5,11 +5,11 @@
 // a title or description too long for the search listing, an unknown link key,
 // vendor figures that changed, or text left in English.
 import { copy as en } from './copy-en'
-import { FAMILIES, KEPT_TITLES } from './pages'
+import { FAMILIES, KEPT_TITLES, LINK_KEYS } from './pages'
 import type { Lang, LangCopy, Section } from './types'
 
 const lang = process.argv[2] as Lang
-const LINKS = new Set([...FAMILIES, 'viewer', 'sample', 'pricing', 'github', 'fix', 'blogSolibri'])
+const LINKS = new Set<string>([...FAMILIES, ...LINK_KEYS])
 
 function shape(v: unknown): unknown {
   if (typeof v === 'string') return ''

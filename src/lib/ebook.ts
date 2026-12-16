@@ -31,6 +31,14 @@ export interface EbookMeta {
   filename: string
   /** `source` sent to the subscribe worker, so leads are attributable per book. */
   subscribeSource: string
+  /**
+   * Paid book (D-400). Its PDF is NOT a static file: `pdfFile` is repo-relative
+   * under private/ (gitignored) and is served only through the redeem/checkout
+   * flow, never as a link on a landing.
+   */
+  paid?: boolean
+  /** List price in euros for paid books. */
+  priceEur?: number
 }
 
 export const EBOOKS: EbookMeta[] = [
@@ -40,7 +48,7 @@ export const EBOOKS: EbookMeta[] = [
     title:    'The IFC Delivery Handbook',
     subtitle: 'How to check, prove and hand over IFC models that get accepted the first time',
     blurb:    'The file-level book: every validation check with the fix in four authoring tools, the Health Score formula in full, and the clauses that make quality contractual.',
-    pages:    64,
+    pages:    66,
     retail:   '€19.99',
     pdfFile:   'ebook/ifc-delivery-handbook.pdf',
     coverFile: 'ebook/handbook-cover.png',
@@ -61,6 +69,22 @@ export const EBOOKS: EbookMeta[] = [
     ogFile:    'ebook/og-bim-handbook.png',
     filename:  'the-bim-information-handbook.pdf',
     subscribeSource: 'ebook_bim_landing',
+  },
+  {
+    id:       'ifc-export-fixes',
+    route:    'ifc-export-fixes',
+    title:    'IFC Export Problems, Solved',
+    subtitle: 'Step-by-step fixes for the ten IFC export problems that keep coming back, in Revit, Archicad, Tekla Structures and Civil 3D',
+    blurb:    'The troubleshooting book: for each recurring export problem, how to confirm it in the file, why it happens, the fix per authoring tool and a checklist to stop it coming back.',
+    pages:    49,
+    retail:   '€19',
+    pdfFile:   'private/ebook/ifc-export-fixes-handbook.pdf',
+    coverFile: 'ebook/fixes-handbook-cover.png',
+    ogFile:    'ebook/og-fixes-handbook.png',
+    filename:  'ifc-export-problems-solved.pdf',
+    subscribeSource: 'ebook_fixes_landing',
+    paid:     true,
+    priceEur: 19,
   },
 ]
 

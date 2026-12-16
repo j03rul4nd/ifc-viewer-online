@@ -51,7 +51,11 @@ export const SHADOW_ROLES: Record<FeatureKind, ShadowRole> = {
   // Standing volumes. The whole point: without these the context has no
   // contact with the ground it stands on.
   building: STANDING,
-  tree: STANDING,
+  // Trees cast but do not receive (T-364): a district-sized shadow map lands
+  // on a crown as hard, blocky patches - the faceted look of a 2000s game. A
+  // crown shaded by its own soft normals, rim and warm/cool grade reads as
+  // painted foliage; its shadow on the ground still anchors it.
+  tree: { cast: true, receive: false },
   signal: STANDING,
   // Benches, lamps, fences: small, but standing — a fence with no shadow is a
   // line painted on the lawn.

@@ -997,3 +997,39 @@ back (an unescaped backslash) is never rewritten: its edit is skipped and
 counted, since rewriting it would blank that text. Phase B: `{type}` and `{longname}` tokens, opening the
 fixed file as the current version, certifying the fixed bytes, and fixes for
 MISSING_TYPE and PROXY_OVERUSE.
+
+## D-37 · Federations persist as a versioned byte-free manifest; local save/compare free, cloud/link paid
+
+**Date:** 2026-11-18 · **Status:** accepted (manifest), proposed (UI and cloud)
+
+**Context.** Multi-model is the most used feature (698 `multi_model` events vs 245 for measurement, Nov 2026), but a federation is lost when the tab closes. Rules: what is free in the browser stays free; anything that costs server is paid and is built dark until there is revenue.
+
+**Decision.** One `FederationManifestV1` JSON (`src/lib/federation-manifest.ts`): models referenced by sha256/basename/size/stackKey, transforms, visibility, parked state, zones, views and camera — never IFC bytes or paths. Reopening reconciles dropped files (`src/lib/federation-reconcile.ts`): sha256 > name+size > normalised name > stackKey (a different revision = `revision`). Free: `.ifcfed.json` file, local library in IndexedDB, reconcile on reopen, in-browser version compare. Pro: cloud save, sync, read-only link with hosted IFC, server history. Team: shared editing and automatic compare to BCF. Analytics: enums and buckets only. Prices unchanged.
+
+**Rejected.** Reusing the twin scene document as the container (mixes domains, keyed by file name); keying by file name only; putting local save behind a paywall.
+
+**Consequences.** Someone who receives a local manifest needs the IFC files. The old `ifc-federation-views-v1` views need a one-time migration (next PR).
+
+## D-38 · Direction: BIM quality assurance & delivery platform; the Quality Gate is a pure, versioned policy over existing evidence
+
+**Date:** 2026-12-09 · **Status:** accepted (direction, gate engine), proposed (team-tier price)
+
+**Context.** The founder restated the direction as a BIM QA & delivery platform (quality gate, lightweight CDE, clash, diff, tender compliance, BCF, reports, openCDE). An audit against the code found most modules already live or built dark (`docs/product/PRODUCT_STRATEGY.md` §3). The delivery check only gave pass/fail; there was no notion of blocking vs. non-blocking checks, waivers, human review or a versioned policy.
+
+**Decision.** `docs/product/PRODUCT_STRATEGY.md` becomes the source of truth for direction; it refines, not replaces, the 2026-07 conformance-CDE plan (D-27/D-28 stay). The Quality Gate is a pure function in `src/lib/quality-gate/` that judges the existing `SubmissionReport` (+ clash counts) against a versioned policy and returns one of five outcomes, bound to file sha256, policy fingerprint and time. The first paid slice is the single-user gate in the browser (Pro), no server.
+
+**Rejected.** A second validation pipeline for the gate (duplicates `delivery/run-check`). Putting the gate itself behind the team plan and the server (T1 in `features.ts`): the judgment costs nothing to run; history and sharing are what need a server. Changing public prices to 29/79/199 now: only the team tier differs and it is untested (strategy §7).
+
+**Consequences.** Missing evidence yields `pending_review`, never approval. Waivers need a reason and can expire. Results are evidence that a check ran, never a compliance certificate. Server-side gate history, approvals and states remain in `ifc-cloud-api` (dark) until the first payment.
+
+## D-39 · Tender Compliance is a register of records that compiles into the existing package; status comes from evidence
+
+**Date:** 2026-12-10 · **Status:** accepted (design), not built
+
+**Context.** Phase 3 of `docs/product/PRODUCT_STRATEGY.md` asks for requirement records with source, method, owner, status and evidence. The repo already has an EIR → IDS compiler with Excel round-trip, the ISO naming rule, the Quality Gate and a package link that carries IDS, naming, score and gate to the supplier.
+
+**Decision.** A `RequirementRegister` (plain JSON, in the browser) holds records that point back to their source (doc, page, clause, quote) and forward to evidence. Verifiable records compile into the existing package (IDS specs, naming rule, gate checks) with the record id as the spec/check id, so results map back without guessing. Machine-verifiable records change to met / not met only from evidence; a person can only waive or mark not applicable, with a reason. Evidence is bound to a file sha and resets on a new revision. PDF clause extraction is local and rule-based; AI proposals are opt-in and always need a person to accept them. Design and slices TC-1…TC-6 in `docs/product/TENDER_COMPLIANCE.md`.
+
+**Rejected.** A separate requirements engine or a new supplier-facing format (duplicates EIR/IDS and the package). Letting a person mark a verifiable record "met" by hand (breaks the evidence chain). AI extraction on by default or auto-accepted (privacy, false claims).
+
+**Consequences.** No compliance certificate wording anywhere. Free: register and compile; Pro: matrix report and PDF extraction; Team (server, dark): register per organisation with versions.

@@ -1,0 +1,26 @@
+{
+ "kind": "tool",
+ "id": "allplan",
+ "packVersion": "2026.12.0",
+ "reviewedAt": "2026-12-09",
+ "appRegex": "allplan",
+ "nameKey": "tool.allplan.name",
+ "quirks": [
+  {
+   "id": "rebar-heavy",
+   "range": {},
+   "kIds": [
+    "K29"
+   ],
+   "adviceKey": "tool.allplan.rebar-heavy",
+   "verified": false,
+   "sources": [
+    "allplan-support"
+   ]
+  }
+ ],
+ "verified": false,
+ "sources": [
+  "allplan-support"
+ ]
+}

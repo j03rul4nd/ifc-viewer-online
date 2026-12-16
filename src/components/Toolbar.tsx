@@ -6,6 +6,10 @@ import { CaptureToolbar } from './CaptureToolbar'
 import { useEditorStore } from '../stores/editorStore'
 import { useValidationStore } from '../stores/validationStore'
 import { useDrawingStore } from '../stores/drawingStore'
+import { useClashStore } from '../stores/clashStore'
+import { useSteelStore } from '../stores/steelStore'
+import { steelText } from '../lib/steel/i18n'
+import { clashText } from '../lib/clash/i18n'
 import { useUIStore } from '../stores/uiStore'
 import { haptic } from '../lib/haptics'
 import { useSceneStore } from '../stores/sceneStore'
@@ -29,7 +33,7 @@ import { modelRegistry } from '../lib/model-registry'
 import { useCloudAccountStore, isAccountEnabled, openFeatureRequest } from '../stores/cloudAccountStore'
 import { MessageSquarePlus, Moon, Sun, Monitor } from 'lucide-react'
 import { useTheme } from '../theme'
-import { trackProEntryClick, trackExportClicked } from '../lib/analytics'
+import { trackProEntryClick, trackExportClicked, trackMapPanelOpened } from '../lib/analytics'
 import { useSceneContent } from '../hooks/useSceneContent'
 
 // Account surface (F2) — lazy so @clerk/* stays out of the eager bundle (I-1).
@@ -250,7 +254,7 @@ export default function Toolbar({
   viewerApiRef, onReset, onIsolate, onUpload, onOpenDemoGallery, onOpenAddData, onOpenSceneFile, onOpenExportModal, onOpenEmbed, onOpenScene, onOpenIds, onOpenCompare, onOpenHelp,
   variant = 'full', tools = ['validate', 'measure'],
 }: ToolbarProps) {
-  const { t } = useTranslation('toolbar')
+  const { t, i18n } = useTranslation('toolbar')
   const { t: tCommon } = useTranslation('common')
   const { t: tTour } = useTranslation('tour')
   const { t: tLayers } = useTranslation('layers')
@@ -286,6 +290,8 @@ export default function Toolbar({
   const qualityScore = result?.qualityScore ?? null
 
   const drawingsOpen = useDrawingStore((s) => s.panelOpen)
+  const clashOpen = useClashStore((s) => s.open)
+  const steelOpen = useSteelStore((s) => s.open)
   const setDrawingsOpen = useDrawingStore((s) => s.setPanelOpen)
   const {
     treeVisible, setTreeVisible, openSidebarLegend, scenePanelOpen, toggleScenePanel,
@@ -308,8 +314,9 @@ export default function Toolbar({
   const mapModeOn     = useGeoStore((s) => s.mapMode === 'on')
   const tourMode         = usePresentationStore((s) => s.mode)
   const setTourRecording = usePresentationStore((s) => s.setRecording)
-  const toggleGeoPanel = (): void => {
+  const toggleGeoPanel = (via: 'toolbar' | 'tools_menu' = 'tools_menu'): void => {
     const s = useGeoStore.getState()
+    if (!s.panelOpen) trackMapPanelOpened({ via })
     s.setPanelOpen(!s.panelOpen)
   }
   const solarPanelOpen = useSolarStore((s) => s.panelOpen)
@@ -539,11 +546,10 @@ export default function Toolbar({
   // Issue count chip (reused in two places)
   const IssueChip = hasIssues && !isRunning ? (
     <span
-      className="px-1.5 py-0.5 text-[9px] font-mono rounded leading-none tabular-nums shrink-0"
+      className="px-1.5 py-0.5 text-[11px] font-normal rounded leading-none tabular-nums shrink-0"
       style={{
-        background: errorCount > 0 ? 'color-mix(in srgb, var(--danger) 13%, transparent)' : 'color-mix(in srgb, var(--warning) 13%, transparent)',
-        color:      errorCount > 0 ? 'var(--danger)'   : 'var(--warning)',
-        border:     `1px solid ${errorCount > 0 ? 'color-mix(in srgb, var(--danger) 20%, transparent)' : 'color-mix(in srgb, var(--warning) 20%, transparent)'}`,
+        background: `color-mix(in srgb, ${errorCount > 0 ? 'var(--danger)' : 'var(--warning)'} 12%, var(--bg-surface))`,
+        color:      errorCount > 0 ? 'var(--danger)' : 'var(--warning)',
       }}
     >
       {errorCount > 0 ? `${errorCount}E` : issueCount}
@@ -572,10 +578,8 @@ export default function Toolbar({
       </Btn>
       {qualityScore !== null && !isRunning && (
         <div className="flex items-center gap-1.5 pl-2 pr-2" title={`Health Score: ${qualityScore}/100`}>
-          <span
-            className="text-[13px] font-bold font-mono tabular-nums leading-none"
-            style={{ color: scoreColor(qualityScore) }}
-          >
+          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(qualityScore) }} />
+          <span className="text-[13px] font-semibold tabular-nums leading-none text-[var(--text-primary)]">
             {qualityScore}
           </span>
           {IssueChip}
@@ -851,6 +855,10 @@ export default function Toolbar({
             onClick={() => { togglePlansPanel(); setOpenMenu(null) }} />
           <MenuItem icon={PlansSVG} label={t('drawings')} active={drawingsOpen}
             onClick={() => { setDrawingsOpen(!drawingsOpen); setOpenMenu(null) }} />
+          <MenuItem icon={SectionSVG} label={steelText(i18n.language, 'title')} active={steelOpen} disabled={content.models === 0}
+            onClick={() => { useSteelStore.getState().setOpen(!steelOpen); setOpenMenu(null) }} />
+          <MenuItem icon={SectionSVG} label={clashText(i18n.language, 'title')} active={clashOpen} disabled={content.models === 0}
+            badge="Pro" onClick={() => { useClashStore.getState().setOpen(!clashOpen); setOpenMenu(null) }} />
           {(isGisEnabled() || isSolarEnabled() || isFloodEnabled()) && (
             <>
               <MenuDivider />
@@ -874,6 +882,25 @@ export default function Toolbar({
           )}
         </ToolMenu>
       </div>
+      {/* Map — its own button once a model is open, so the 3D site (terrain,
+          OpenStreetMap city, Presentation look) is found without the Tools
+          menu. Desktop only; phones keep it in Tools. */}
+      {isGisEnabled() && content.models > 0 && (
+        <div className={`${compact ? 'tb-icons ' : ''}hidden md:flex items-center shrink-0 ml-1`}>
+          <button
+            type="button"
+            data-testid="toolbar-map"
+            onClick={() => { toggleGeoPanel('toolbar'); setOpenMenu(null) }}
+            title={t('map')}
+            aria-label={t('map')}
+            aria-pressed={geoPanelOpen || mapModeOn}
+            className={`inline-flex items-center justify-center gap-1.5 h-[28px] min-w-[28px] px-1.5 xl:px-2.5 rounded-[5px] text-[12px] font-medium whitespace-nowrap border transition-colors duration-100 ${geoPanelOpen || mapModeOn ? 'bg-[var(--surface-3,var(--surface-2))] text-[var(--text)] border-[var(--accent)]' : 'bg-transparent text-[var(--text-dim)] border-transparent hover:bg-[var(--surface-2)] hover:text-[var(--text)]'}`}
+          >
+            {MapSVG}
+            <span className="hidden xl:inline">{t('map')}</span>
+          </button>
+        </div>
+      )}
       {/* Screenshot, replay, studios and background — one menu on desktop,
           plain buttons on phones. Owns the replay buffer and the capture /
           studio modals, so it stays mounted at every width. */}
@@ -1012,7 +1039,7 @@ export default function Toolbar({
         onClick={() => { haptic('tick'); toggleScenePanel() }}
         aria-label={t('mobileBar.openScene')}
         aria-expanded={scenePanelOpen}
-        className="md:hidden order-first pointer-events-auto mobile-pill-glass flex items-center gap-2.5 h-12 pl-1.5 pr-3 rounded-full min-w-0 max-w-[calc(100%-164px)] active:scale-[0.98] transition-transform"
+        className="md:hidden order-first pointer-events-auto mobile-pill-glass !shadow-none flex items-center gap-2.5 h-12 pl-1.5 pr-3 rounded-full min-w-0 max-w-[calc(100%-164px)] active:scale-[0.98] transition-transform"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         <span className="relative w-9 h-9 rounded-full flex items-center justify-center bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] shrink-0">
@@ -1048,7 +1075,7 @@ export default function Toolbar({
           data-testid="mobile-add-data"
           onClick={() => { haptic('tick'); onOpenAddData('mobile') }}
           aria-label={t('menu.addData')}
-          className="md:hidden order-first shrink-0 pointer-events-auto mobile-pill-glass w-11 h-11 rounded-full inline-flex items-center justify-center text-[var(--text)] active:scale-[0.95] transition-transform"
+          className="md:hidden order-first shrink-0 pointer-events-auto mobile-pill-glass !shadow-none w-11 h-11 rounded-full inline-flex items-center justify-center text-[var(--text)] active:scale-[0.95] transition-transform"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
           <Icons.Plus size={20} strokeWidth={2} />
@@ -1061,9 +1088,10 @@ export default function Toolbar({
           type="button"
           onClick={() => { haptic('tick'); useUIStore.getState().setValidationPanelOpen(true) }}
           aria-label={t('mobileBar.score', { score: qualityScore })}
-          className="md:hidden pointer-events-auto mobile-pill-glass h-10 min-w-10 px-3 inline-flex items-center justify-center rounded-full text-[14px] font-bold font-mono tabular-nums active:scale-[0.95] transition-transform"
-          style={{ color: scoreColor(qualityScore), WebkitTapHighlightColor: 'transparent' }}
+          className="md:hidden pointer-events-auto mobile-pill-glass !shadow-none h-10 min-w-10 px-3 inline-flex items-center justify-center rounded-full gap-1.5 text-[14px] font-semibold tabular-nums text-[var(--text-primary)] active:scale-[0.95] transition-transform"
+          style={{ WebkitTapHighlightColor: 'transparent' }}
         >
+          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(qualityScore) }} />
           {qualityScore}
         </button>
       )}

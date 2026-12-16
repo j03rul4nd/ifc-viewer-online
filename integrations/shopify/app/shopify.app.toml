@@ -2,19 +2,43 @@
 
 client_id = "26585d50b4fa74c8e9d5c80614822560"
 name = "IFC Viewer Online"
-application_url = "https://www.ifcvieweronline.eu/"
-embedded = false
+# Billing Worker (D-327, integrations/shopify/worker): embedded admin page with the
+# current plan and a link to Shopify's hosted plan page. Deploy the Worker BEFORE
+# `shopify app deploy` (worker/DEPLOY.md), or the app home and webhooks fail.
+application_url = "https://ifcvo-billing.joelbenitezdonari.workers.dev/app"
+embedded = true
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = ""
+# customer_read_orders: "My models & files" lists the signed-in buyer's orders
+# (Customer Account API, from the extension). unauthenticated_read_product_listings:
+# the UI extensions read product / variant metafields through the Storefront API.
+# Billing needs no extra scope: currentAppInstallation and app-owned metafields are
+# always available to the app itself.
+scopes = "customer_read_orders,unauthenticated_read_product_listings"
 
 [auth]
-redirect_urls = [ "https://www.ifcvieweronline.eu/" ]
+redirect_urls = [ "https://ifcvo-billing.joelbenitezdonari.workers.dev/app" ]
 
 [webhooks]
 api_version = "2027-01"
 
+  [[webhooks.subscriptions]]
+  # Only app/uninstalled: Shopify App Pricing stopped sending app_subscriptions/update on
+  # 2026-04-28 (shopify.dev managed-pricing); the hourly cron catches cancels and freezes.
+  topics = [ "app/uninstalled" ]
+  uri = "https://ifcvo-billing.joelbenitezdonari.workers.dev/webhooks"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = [ "customers/data_request", "customers/redact", "shop/redact" ]
+  uri = "https://ifcvo-billing.joelbenitezdonari.workers.dev/webhooks"
+
+[network_access]
+# Required since 2026-12-08 for apps with a theme app extension. Storefront code loads
+# the viewer SDK (and its iframe) from www.ifcvieweronline.eu and the product's IFC file.
+# Shopify domains (cdn.shopify.com, Shopify Files) need no entry, so merchants host
+# their IFC in Shopify Files (METAFIELDS.md); IFC on other servers is not reachable.
+allowed_sources = [ "https://www.ifcvieweronline.eu", "https://ifcvieweronline.eu" ]
+
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true

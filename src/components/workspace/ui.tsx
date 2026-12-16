@@ -7,7 +7,7 @@
 //   desktop ≥ 1024 → wider grids
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { wsLocale, wsT, useTx } from './i18n'
+import { wsLocale, wsT, useTx, useTxMaybe } from './i18n'
 
 
 export function scoreColor(score: number): string {
@@ -208,10 +208,12 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
   const ref = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  // Who opened the dialog, read while rendering: an `autoFocus` field inside
+  // moves focus before any effect runs, and focus must go back to the opener.
+  const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null))
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null
     const first = ref.current?.querySelector<HTMLElement>('input, select, button:not([data-close]), [href]')
-    first?.focus()
+    if (!ref.current?.contains(document.activeElement)) first?.focus()
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
@@ -224,12 +226,12 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
       }
     }
     addEventListener('keydown', onKey)
-    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; opener?.focus?.() }
-  }, [dismissable])
+    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; if (opener?.isConnected) opener.focus() }
+  }, [dismissable, opener])
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--overlay)] sm:p-4"
       onClick={dismissable ? onClose : undefined}>
       <div ref={ref} onClick={(e) => e.stopPropagation()}
         className={`w-full ${size === 'lg' ? 'sm:max-w-[640px]' : 'sm:max-w-[500px]'} max-h-[92dvh] flex flex-col rounded-t-[16px] sm:rounded-[14px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl`}>
@@ -237,7 +239,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
         <div className="flex items-center gap-3 px-5 sm:px-6 pt-4 sm:pt-5">
           <h2 id={titleId} className="flex-1 text-[17px] font-semibold">{title}</h2>
           {dismissable && (
-            <button data-close onClick={onClose} aria-label={tx("Close")} className="w-8 h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)]">✕</button>
+            <button data-close onClick={onClose} aria-label={tx("Close")} className="w-10 h-10 sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">✕</button>
           )}
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4">{children}</div>
@@ -253,7 +255,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
 
 // ── Forms and settings ────────────────────────────────────────────────────────
 
-export const inputClass = 'w-full h-[38px] sm:h-[34px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 text-[13px] text-[var(--text)] focus:outline focus:outline-2 focus:outline-[var(--accent)]'
+export const inputClass = 'w-full h-[38px] sm:h-[34px] rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-2.5 text-[13px] text-[var(--text)] focus:outline focus:outline-2 focus:outline-[var(--accent)]'
 
 export function Field({ label, hint, children, className = '' }: { label: string; hint?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -268,7 +270,7 @@ export function Field({ label, hint, children, className = '' }: { label: string
 export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--border)]'}`}>
+      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 before:absolute before:content-[''] before:-inset-x-[6px] before:-inset-y-[9px] sm:before:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--border)]'}`}>
       <span aria-hidden className={`absolute top-[3px] w-4 h-4 rounded-full bg-white transition-[left] ${checked ? 'left-[19px]' : 'left-[3px]'}`} />
     </button>
   )
@@ -339,7 +341,7 @@ export function useSubTab<T extends string>(section: string, tabs: readonly { id
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: readonly { id: T; label: string; count?: number }[]; value: T; onChange: (t: T) => void; label: string }) {
-  const tx = useTx()
+  const tx = useTxMaybe()
   return (
     <>
     {/* Phone: a select, so no tab hides past the edge of a sideways-scrolling strip. */}

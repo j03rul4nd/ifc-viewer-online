@@ -714,12 +714,32 @@ export function createFoliageMaterial(opts: FoliageOptions): THREE.MeshStandardM
   })
   material.name = 'surface-foliage'
   material.customProgramCacheKey = () => `foliage-${clump.toFixed(2)}`
+  // Wind sway rides the map's clock (setSurfaceTime): `uniforms` + `animated`
+  // are what the RAF looks for. Bark (low clump) stays still.
+  const uniforms = makeUniforms(1)
+  material.userData.uniforms = uniforms
+  material.userData.animated = clump >= 0.5
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uClump = { value: clump }
+    shader.uniforms.uTime = uniforms.uTime
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;')
+      .replace('#include <common>', `#include <common>
+        varying vec3 vObj;
+        uniform float uTime;
+        uniform float uClump;`)
+      .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
+        vObj = position;
+        #ifdef USE_INSTANCING
+          // Painted-world breeze: the crown leans and breathes, more at the top,
+          // each tree on its own phase (from where it stands) so a wood ripples
+          // instead of marching in step. Object units = crown widths.
+          vec2 seat = instanceMatrix[3].xy * 4.0e5;
+          float ph = (fract(seat.x) + fract(seat.y * 1.31)) * 6.2832;
+          float h = clamp(position.z, 0.0, 1.2);
+          float gust = sin(uTime * 1.3 + ph) * 0.6 + sin(uTime * 2.9 + ph * 1.7) * 0.25;
+          transformed.xy += vec2(0.8, 0.45) * gust * 0.045 * h * h * step(0.5, uClump);
+        #endif`)
 
     shader.fragmentShader = replaceChunk(
       shader.fragmentShader.replace('#include <common>', /* glsl */ `
@@ -730,16 +750,26 @@ export function createFoliageMaterial(opts: FoliageOptions): THREE.MeshStandardM
       `),
       'map_fragment', /* glsl */ `
         // The canopy geometry is a unit blob, so these frequencies are in
-        // "crown widths" rather than metres.
-        float masses = fbm(vObj.xy * 6.0 + vObj.z * 3.1, 3);
-        float leaves = vnoise(vObj.xy * 26.0 + vObj.z * 11.0);
-        float shade = 0.74 + 0.46 * masses;
-        shade *= 0.93 + 0.14 * leaves;
-        // Undersides of a crown are darker; tops catch the sky.
-        shade *= 0.86 + 0.24 * clamp(vObj.z * 0.5 + 0.5, 0.0, 1.0);
-        diffuseColor.rgb *= mix(1.0, shade, uClump);
+        // "crown widths" rather than metres. Soft, painterly masses: few
+        // octaves, wide contrast, no speckle.
+        float masses = fbm(vObj.xy * 4.0 + vObj.z * 2.3, 2);
+        float shade = 0.82 + 0.34 * masses;
+        float up = clamp(vObj.z, 0.0, 1.0);
+        // Sunlit tops warm toward yellow-green, the skirt cools toward teal:
+        // the colour, not only the value, turns with the form.
+        vec3 warm = vec3(1.10, 1.06, 0.78);
+        vec3 cool = vec3(0.78, 0.92, 1.02);
+        vec3 grade = mix(cool, warm, smoothstep(0.15, 0.95, up));
+        diffuseColor.rgb *= mix(vec3(1.0), grade * shade, uClump);
       `,
     )
+    // Soft rim: the crown's edge glows against the sky, the cue that turns a
+    // green blob into a backlit tree.
+    shader.fragmentShader = replaceChunk(shader.fragmentShader, 'emissivemap_fragment', /* glsl */ `
+      #include <emissivemap_fragment>
+      float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
+      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.92, 0.7) * rim * 0.55 * uClump;
+    `)
   }
 
   return material

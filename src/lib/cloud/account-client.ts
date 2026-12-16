@@ -162,3 +162,62 @@ export const putBranding = (token: string, logo: string) =>
 
 export const deleteBranding = (token: string) =>
   request<{ ok: boolean }>(token, '/account/branding', { method: 'DELETE' })
+
+// ── Project health history (T-392a, D-372) ────────────────────────────────────
+// Free for any signed-in account. The Worker accepts ONLY these fields (any
+// extra key → invalid_payload 400) and caps: 4 KB/snapshot (413), 50 per
+// project (oldest evicted), 20 projects (quota_exceeded 429), 60 writes/hour
+// (rate_limited 429). Never put IFC content here.
+
+/** projectKey: /^[A-Za-z0-9_$.:-]{1,128}$/ (e.g. the IfcProject GlobalId). */
+export interface HealthSnapshotInput {
+  projectKey: string
+  /** ≤ 120 chars. */
+  projectName?: string
+  /** Hex, 8–128 chars. */
+  modelHash?: string
+  /** /^IFC[0-9A-Z_]{1,16}$/ e.g. 'IFC2X3', 'IFC4', 'IFC4X3'. */
+  schema: string
+  /** 0–100. */
+  score: number
+  counts: { error: number; warning: number; info: number }
+  /** ≤ 20 entries; ruleId /^[A-Za-z0-9_.:-]{1,64}$/. */
+  topRules: { ruleId: string; count: number }[]
+  /** ISO 8601 with offset (client time of the run). */
+  ts: string
+}
+
+export interface HealthSnapshot extends HealthSnapshotInput {
+  id: string
+  created_at: string
+}
+
+export interface HistoryProjectSummary {
+  projectKey: string
+  projectName: string | null
+  snapshots: number
+  last: { score: number; ts: string; created_at: string }
+}
+
+export const HISTORY_LIMITS = {
+  maxBytes: 4096, perProject: 50, projects: 20, writesPerHour: 60, topRules: 20,
+} as const
+
+export const listHistoryProjects = (token: string) =>
+  request<{ projects: HistoryProjectSummary[] }>(token, '/account/history')
+
+export const getProjectHistory = (token: string, projectKey: string) =>
+  request<{ projectKey: string; snapshots: HealthSnapshot[] }>(token, `/account/history/${encodeURIComponent(projectKey)}`)
+
+export const saveHealthSnapshot = (token: string, snapshot: HealthSnapshotInput) =>
+  request<{ id: string; created_at: string; snapshots_in_project: number }>(token, '/account/history', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(snapshot),
+  })
+
+export const deleteProjectHistory = (token: string, projectKey: string) =>
+  request<{ deleted: number }>(token, `/account/history/${encodeURIComponent(projectKey)}`, { method: 'DELETE' })
+
+export const deleteAllHistory = (token: string) =>
+  request<{ deleted: number }>(token, '/account/history', { method: 'DELETE' })

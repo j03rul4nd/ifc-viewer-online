@@ -8,12 +8,13 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Clock, ArrowRight } from 'lucide-react'
-import { PLAN_DEFS, ADDONS, FOUNDER_OFFER, RECEPTION_UNLIMITED_EUR, planDef, planMonthlyCost } from '../../lib/plans/plans'
+import { PLAN_DEFS, ADDONS, FOUNDER_OFFER, RECEPTION_UNLIMITED_EUR, planDef } from '../../lib/plans/plans'
 import { PAID_FEATURE_DEFS, INTEGRATIONS, featuresForPlan } from '../../lib/plans/features'
 import { quoteApi, validationCredits, API_CREDIT_EUR, MB_PER_CREDIT, CREDITS_PER_GB_MONTH } from '../../lib/plans/api-cost'
 import { AI_ACTIONS, AI_CREDIT_EUR, AI_DISCLAIMER, MIN_AI_MARGIN, estimateAi } from '../../lib/plans/ai-credits'
 import type { FeatureStatus, PaidFeatureDef, PlanDef, PlanKey } from '../../lib/plans/types'
 import { trackPricingIntent } from '../../lib/analytics'
+import { PRICES } from '../../lib/pricing/plans'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 
 export type PlansPage = 'overview' | 'pro' | 'team' | 'reception' | 'api' | 'ai-credits'
@@ -41,7 +42,7 @@ function StatusTag({ status }: { status: FeatureStatus }) {
 function priceLine(p: PlanDef, period: 'monthly' | 'yearly'): string {
   if (p.monthlyEur === null) return p.fromEur ? `from ${EUR(p.fromEur)} / year` : 'Contact us'
   if (p.monthlyEur === 0) return '€0, forever'
-  const unit = p.unit === 'seat' ? ' per editor' : p.unit === 'project' ? ' per project' : ''
+  const unit = p.unit === 'project' ? ' per project' : ''
   const v = period === 'yearly' ? (p.yearlyEur ?? 0) / 12 : p.monthlyEur
   return `${EUR(Math.round(v * 100) / 100)}${unit} / month${period === 'yearly' ? ', billed yearly' : ''}`
 }
@@ -88,7 +89,7 @@ function Hero({ kicker, title, body, children }: { kicker: string; title: string
 
 function Overview() {
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('yearly')
-  const shown = PLAN_DEFS.filter((p) => p.key !== 'developer')
+  const shown = PLAN_DEFS.filter((p) => p.key !== 'developer' && p.key !== 'team')
   return (
     <>
       <Hero kicker="Plans" title="Everything in your browser stays free. You pay when our servers work for you."
@@ -131,8 +132,15 @@ function Overview() {
         })}
       </div>
       <p className="text-[12.5px] text-[var(--text-dim)] mt-5">
-        Founder offer: {Math.round(FOUNDER_OFFER.discount * 100)}% off Team and Reception for {FOUNDER_OFFER.months} months, for the first {FOUNDER_OFFER.seats} customers who share a case study. Building on top of us? <a href={hrefOf('api')} className="underline">Developer API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
+        Founding customers: {Math.round(FOUNDER_OFFER.discount * 100)}% off the first year on yearly Pro or Project, for the first {FOUNDER_OFFER.seats} customers, until 31 January 2027. Building on top of us? <a href={hrefOf('api')} className="underline">API from {EUR(planDef('developer').monthlyEur ?? 0)} a month</a>.
       </p>
+
+      <h2 className="text-[18px] font-semibold mt-14 mb-3">The workspace, in early access</h2>
+      <p className="text-[13px] text-[var(--text-dim)] mb-4">
+        Files, workflows, client templates, team roles and search. Try them in the preview today; they keep everything on this device until the paid server opens with billing in January 2027.
+        {' '}<a href={`${BASE}lightweight-cde-bim-studio/`} className="underline">Lightweight CDE</a> · <a href={`${BASE}bim-client-workflows-templates/`} className="underline">Client workflows and templates</a>
+      </p>
+      <FeatureList features={PAID_FEATURE_DEFS.filter((f) => f.family === 'workspace')} />
 
       <h2 className="text-[18px] font-semibold mt-14 mb-3">Add-ons</h2>
       <div className="grid gap-3 md:grid-cols-2">
@@ -178,7 +186,7 @@ function PlanPage({ plan, kicker, title, body, proof }: { plan: PlanKey; kicker:
 function Quotas({ plan }: { plan: PlanDef }) {
   const q = plan.quotas
   const rows: [string, string | null][] = [
-    ['Cloud storage', q.storageGb ? `${q.storageGb} GB${plan.unit === 'seat' ? ' per editor, shared' : ''}` : null],
+    ['Cloud storage', q.storageGb ? `${q.storageGb} GB` : null],
     ['Largest file on our servers', q.maxFileMb ? `${q.maxFileMb >= 1024 ? `${q.maxFileMb / 1024} GB` : `${q.maxFileMb} MB`}` : null],
     ['Hosted API calls a month', q.apiCallsMonth ? q.apiCallsMonth.toLocaleString('en') : null],
     ['Server credits a month', q.cloudCreditsMonth ? q.cloudCreditsMonth.toLocaleString('en') : null],
@@ -193,28 +201,6 @@ function Quotas({ plan }: { plan: PlanDef }) {
           {rows.filter(([, v]) => v).map(([k, v]) => <tr key={k}><td className="px-4 py-2.5 text-[var(--text-dim)]">{k}</td><td className="px-4 py-2.5 text-right tabular-nums">{v}</td></tr>)}
         </tbody>
       </table>
-    </>
-  )
-}
-
-function TeamPage() {
-  const [editors, setEditors] = useState(4)
-  const ours = (planMonthlyCost('team', editors, 'yearly') ?? 0) * 12
-  // doc 19 §3: BIMcollab Premium for 10 users (≥ €1,548/yr, issues only) + one Solibri Advanced (€2,109/yr).
-  const theirs = 1548 + 2109
-  return (
-    <>
-      <PlanPage plan="team" kicker="Team · for studios that deliver" title="Nothing leaves your company wrong — and your record proves it."
-        body="BCF issues and Solibri-style autorun in one web tool, from 3 editors. Reviewers and clients join free, so the people who check your work never need a licence."
-        proof={[{ label: 'per editor a month, billed yearly', value: EUR(29) }, { label: 'reviewers and guests', value: 'Free' }, { label: 'to publish below your minimum score', value: 'Blocked' }]} />
-      <h2 className="text-[18px] font-semibold mt-12 mb-3">What it replaces</h2>
-      <div className="rounded-[12px] border border-[var(--border)] p-5">
-        <label className="block text-[13.5px] font-medium">Editors <span className="tabular-nums">{editors}</span>
-          <input type="range" min={3} max={20} value={editors} onChange={(e) => setEditors(Number(e.target.value))} className="w-full mt-2 accent-[var(--accent)]" />
-        </label>
-        <p className="text-[14px] mt-3 tabular-nums">Team: <strong>{EUR(Math.round(ours))}</strong> a year · BIMcollab Premium (10 users) + Solibri Advanced: about <strong>{EUR(theirs)}</strong> a year.</p>
-        <p className="text-[12px] text-[var(--text-faint)] mt-1">Competitor prices from their public pages, October 2026.</p>
-      </div>
     </>
   )
 }
@@ -248,7 +234,7 @@ function ApiPage() {
   const [avgMb, setAvgMb] = useState(60)
   const [storedGb, setStoredGb] = useState(50)
   const q = quoteApi({ files, avgMb, storedGb })
-  const field = 'w-full h-[36px] rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] px-2.5 text-[13px]'
+  const field = 'w-full h-[36px] rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-2.5 text-[13px]'
   return (
     <>
       <Hero kicker="Developer API" title="Validate IFC from your platform. Pay only for what runs on our servers."
@@ -295,7 +281,7 @@ function AiCreditsPage() {
       <div className="grid gap-3 md:grid-cols-3 mb-12">
         {[
           ['Our own unit', 'An AI credit is not a provider token. If AI prices change, we revise the rate with 30 days\' notice — never silently.'],
-          ['Hard monthly cap', 'Pro includes 50 a month, Team and Reception 200. When they run out, AI stops until next month or until you add a pack.'],
+          ['Hard monthly cap', 'Pro includes 50 a month, Project 200. When they run out, AI stops until next month or until you add a pack.'],
           ['Always disclosed', `Every result says: “${AI_DISCLAIMER}” and stays a draft until someone reviews it.`],
         ].map(([t, b]) => <div key={t} className="rounded-[12px] border border-[var(--border)] p-4"><p className="text-[14px] font-medium">{t}</p><p className="text-[13px] text-[var(--text-dim)] mt-1">{b}</p></div>)}
       </div>
@@ -310,7 +296,7 @@ function AiCreditsPage() {
         <label className="block text-[13.5px] font-medium">Pages in the client's PDF <span className="tabular-nums">{pages}</span>
           <input type="range" min={1} max={200} value={pages} onChange={(e) => setPages(Number(e.target.value))} className="w-full mt-2 accent-[var(--accent)]" />
         </label>
-        <p className="text-[14px] mt-3 tabular-nums">An EIR draft uses about <strong>{cost}</strong> credits — {cost <= 200 ? 'within' : 'over'} a Team month.</p>
+        <p className="text-[14px] mt-3 tabular-nums">An EIR draft uses about <strong>{cost}</strong> credits — {cost <= 200 ? 'within' : 'over'} a Project month.</p>
       </div>
       <p className="text-[12px] text-[var(--text-faint)] mt-4">Every helper is priced at least {MIN_AI_MARGIN}× over what it costs us, measured, so a provider price rise never turns into a loss or a surprise bill.</p>
     </>
@@ -320,8 +306,8 @@ function AiCreditsPage() {
 // ── Shell ────────────────────────────────────────────────────────────────────
 
 const NAV: { id: PlansPage; label: string }[] = [
-  { id: 'overview', label: 'All plans' }, { id: 'pro', label: 'Pro' }, { id: 'team', label: 'Team' },
-  { id: 'reception', label: 'Reception' }, { id: 'api', label: 'API' }, { id: 'ai-credits', label: 'AI credits' },
+  { id: 'overview', label: 'All plans' }, { id: 'pro', label: 'Pro' },
+  { id: 'reception', label: 'Project' }, { id: 'api', label: 'API' }, { id: 'ai-credits', label: 'AI credits' },
 ]
 
 export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => void }) {
@@ -347,8 +333,7 @@ export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => vo
     switch (page) {
       case 'pro': return <PlanPage plan="pro" kicker="Pro · for one person" title="Your file opens, your client sees it, and there's a record."
         body="Large files on EU servers, projects with versions, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
-        proof={[{ label: 'a month, or €190 a year', value: EUR(19) }, { label: 'largest file on our servers', value: '1 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
-      case 'team': return <TeamPage />
+        proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'largest file on our servers', value: '1 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
       case 'reception': return <ReceptionPage />
       case 'api': return <ApiPage />
       case 'ai-credits': return <AiCreditsPage />

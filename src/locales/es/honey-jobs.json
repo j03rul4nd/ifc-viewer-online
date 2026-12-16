@@ -1,0 +1,57 @@
+{
+  "sendReport": "Enviar informe a mi equipo",
+  "sendFix": "Enviar IFC corregido a mi equipo",
+  "sending": "Enviando…",
+  "result": {
+    "sent": "Enviado. Tu equipo recibe un enlace por correo.",
+    "signIn": "Inicia sesión para enviarlo a tu equipo.",
+    "paused": "El envío está en pausa. Apúntate a la lista de espera y te escribiremos.",
+    "capacity": "Ahora mismo estamos al límite de capacidad. Apúntate a la lista de espera.",
+    "upgrade": "Ya usaste tu envío gratis. Apúntate a la lista de espera para más.",
+    "rate": "Demasiados envíos seguidos. Inténtalo en un minuto.",
+    "upload": "La subida falló. Inténtalo de nuevo.",
+    "network": "No se pudo conectar con el servidor. Inténtalo de nuevo.",
+    "failed": "No se pudo enviar este archivo."
+  },
+  "panel": {
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
+    "open": "Abrir",
+    "mine": "Mis entregables",
+    "signIn": "Iniciar sesión",
+    "retry": "Reintentar",
+    "close": "Cerrar",
+    "expires": "Enlace válido hasta {{date}}"
+  },
+  "quota": {
+    "left": "Te quedan {{left}} de {{limit}} envíos",
+    "none": "No te quedan envíos",
+    "paused": "El envío está en pausa"
+  },
+  "list": {
+    "title": "Mis entregables",
+    "body": "Informes y archivos corregidos que enviaste a tu equipo. Los enlaces caducan solos.",
+    "empty": "Aún no has enviado nada. Envía un informe de revisión o un IFC corregido desde el visor.",
+    "loading": "Cargando…",
+    "error": "No se pudieron cargar tus entregables.",
+    "signIn": "Inicia sesión para ver lo que enviaste.",
+    "sent": "Enviado {{date}}",
+    "expires": "Caduca {{date}}",
+    "opens": "Abierto {{count}} veces",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar este enlace? Nadie podrá volver a abrirlo.",
+    "revoked": "Enlace revocado"
+  },
+  "kind": {
+    "compare": "Informe de revisión",
+    "fix": "IFC corregido",
+    "frag": "Modelo grande",
+    "other": "Entregable"
+  },
+  "status": {
+    "revoked": "Revocado",
+    "failed": "Falló",
+    "pending": "Procesando",
+    "expired": "Caducado"
+  }
+}

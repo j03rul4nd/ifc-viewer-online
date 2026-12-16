@@ -1,5 +1,12 @@
+import { createFindingIsolation, type FindingTarget } from './lib/project/finding-isolation'
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
+import { useTheme } from './theme'
+import { setPainCardSurface } from './lib/pain/pain-card'
+import { setVersionOfferSurface } from './lib/honey/version-match'
+import type { OfferSurface } from './lib/honey/offer-gate'
+import VersionBanner from './components/honey/VersionBanner'
 import { useTranslation } from 'react-i18next'
+import { useFederationOpenStore } from './stores/federationOpenStore'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels'
 import Viewer from './components/Viewer'
@@ -19,6 +26,7 @@ import { useSceneContent } from './hooks/useSceneContent'
 import { isHostPanel, type RailId } from './lib/ui/panel-rail'
 import { expandArchives, isArchiveName, captureDropEntries, filesFromEntries, UNSUPPORTED_ARCHIVE_EXT } from './lib/loading/expand-drop'
 import { fileExtensionOf as extOfFile } from './lib/loading/drop-routing'
+import { setupStepOf } from './lib/loading/setup-step'
 import { planDrop, followUp, holdsForReview, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
 import type { AddDataKind } from './lib/loading/add-data-catalogue'
 import { openDataPanel, openDataSamples } from './lib/ui/data-panels'
@@ -84,13 +92,20 @@ const LazyAuthPage = React.lazy(() => import('./components/account/AuthPage'))
 const LazyFeatureRequestModal = React.lazy(() => import('./components/account/FeatureRequestModal'))
 const LazyFeedbackAdminView = React.lazy(() => import('./components/dashboard/FeedbackAdminView'))
 const LazyCallBookingView = React.lazy(() => import('./components/account/CallBookingView'))
-const LazyRequestNudge = React.lazy(() => import('./components/account/RequestNudge'))
 const LazyRequestUpdates = React.lazy(() => import('./components/account/RequestUpdates'))
 // /ebook — the lead-magnet landing. Lazy so the handbook page (and its cover
 // image markup) never costs the landing or the viewer a byte.
 const LazyEbookView = React.lazy(() => import('./components/EbookView'))
 // /msp-global — event page behind the MSP GLOBAL 2026 QR.
 const LazyMspGlobalView = React.lazy(() => import('./components/MspGlobalView'))
+const LazyDeliveryControlView = React.lazy(() => import('./components/delivery/DeliveryControlView'))
+const LazySkiPanel = React.lazy(() => import('./components/ski/SkiPanel'))
+
+/** `?scene=grandvalira`: our own ski-area twin showcase (DARK, see docs-planning/40). */
+function isSkiDemoScene(): boolean {
+  if (typeof window === 'undefined') return false
+  return (new URLSearchParams(window.location.search).get('scene') ?? '').trim().toLowerCase() === 'grandvalira' && !!bootedScene()
+}
 // /twin-builder — build your own AGV or import twin, all in the browser.
 const LazyTwinBuilderView = React.lazy(() => import('./components/twin-builder/TwinBuilderView'))
 // /sketch — draw in 3D with a pen, references beside the drawing.
@@ -100,6 +115,9 @@ const LazyWorkspacePreview = React.lazy(() =>
   // Its translations travel with the route: start both downloads together.
   Promise.all([import('./components/workspace/WorkspacePreview'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 // Hidden plan landings (/plans/*) — same pricing-preview gate as the workspace.
+// The supplier's upload page (/deliver#t=…): dark until the paid backend is live.
+const LazySupplierUploadPage = React.lazy(() =>
+  Promise.all([import('./components/workspace/sections/reception/SupplierUploadPage'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
@@ -116,9 +134,15 @@ import TermsOfUse from './components/legal/TermsOfUse'
 import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
+import LargeFileDoor from './components/pricing/LargeFileDoor'
+import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
+import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
+import { noticeAllowed, readNoticeOptOut, PERF_NOTICE_GRACE_MS } from './lib/perf/perf-thresholds'
 import { batchCountBucket, shouldOfferBatchFolder } from './lib/batch-folder-door'
 import { useCompareStore } from './stores/compareStore'
 import { planCompareOverlay } from './lib/compare/overlay'
+import { useRevisionStore } from './components/compare/revisionStore'
+import { isRevisionCompareEnabled, onRevisionCompareFlag } from './lib/analytics'
 import IdsPanel from './components/IdsPanel'
 import EirProfileEditor from './components/eir/EirProfileEditor'
 import { useEirStore } from './stores/eirStore'
@@ -162,6 +186,11 @@ import { isMeshEnabled } from './lib/mesh/mesh-flag'
 import { isVideoEnabled } from './lib/video/video-flag'
 import { useMeshStore } from './stores/meshStore'
 import { useVectorLayerStore, hasPersistedVectorLayers } from './stores/vectorLayerStore'
+import { useClashStore } from './stores/clashStore'
+import { useSteelStore } from './stores/steelStore'
+import { bootSteelDemo } from './lib/steel/demo'
+import { collectProductData } from './lib/product-data/collect'
+import type { SteelCollectModel } from './lib/steel/collect'
 import { useDrawingStore } from './stores/drawingStore'
 import { useVideoStore } from './stores/videoStore'
 import { usePointCloudStore } from './stores/pointCloudStore'
@@ -199,6 +228,10 @@ const TimeBar = React.lazy(() => import('./components/TimeBar'))
 const VideoPanel = React.lazy(() => import('./components/VideoPanel'))
 // Drawings pane: pdf.js and the 2D canvas load only when it first opens.
 const DrawingDock = React.lazy(() => import('./components/drawings/DrawingDock'))
+// Clash detection (Pro/Team): engine, worker and texts load on first open.
+const ClashPanel = React.lazy(() => import('./components/clash/ClashPanel'))
+const SteelTakeoffPanel = React.lazy(() => import('./components/steel/SteelTakeoffPanel'))
+const SnagPins = React.lazy(() => import('./components/site/SnagPins'))
 import { DEFAULT_DEMO_MODEL, DEMO_FILENAMES, DEMO_MODELS, type DemoModel, type DemoSet } from './demo-models/models'
 import { lighten } from './lib/utils'
 import { modelRegistry } from './lib/model-registry'
@@ -232,10 +265,18 @@ import { canonicalIfcType } from './lib/url-params'
 import { useModelStore } from './stores/modelStore'
 import { useEditorStore } from './stores/editorStore'
 import { useSceneStore } from './stores/sceneStore'
+import { recordValidationRun, useProjectMemoryStore } from './stores/projectMemoryStore'
+import { schemaFromHeader } from './lib/history/snapshot'
+import { takeReturnSession } from './lib/history/signin-offer'
 import { useTakeoffStore } from './stores/takeoffStore'
 import { useFederationStore } from './stores/federationStore'
+import { setRestoreApplier, openFederationFile, setViewHooks } from './lib/federation-restore'
+import { splitFederationDrop, openDroppedFederation } from './lib/federation-drop'
+import { resolveView, clampOpacity, type ViewLook } from './lib/federation'
 import { useFederationLook } from './hooks/useFederationLook'
 import { useGeoStore } from './stores/geoStore'
+import { useSceneAnchorStore } from './stores/sceneAnchorStore'
+import { anchorToPlacement } from './lib/geo/scene-anchor'
 import { parseBackgroundSpec } from './lib/scene/background'
 import { planCutY } from './lib/cover/cuts'
 import { applyTemplate, PRESENTATION_TEMPLATES, type PresentationTemplateId } from './lib/templates/presentationTemplates'
@@ -251,6 +292,7 @@ import { useCaptureStore } from './stores/captureStore'
 import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
+import { splitSplatDrop, dropMayHoldSplats, openSplatDrop } from './lib/splat/splat-drop'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -269,7 +311,9 @@ import {
   resolveEmbedChrome,
   emitEmbedEvent,
   isEmbedded,
-  rememberHostOrigin,
+  acceptEmbedCommand,
+  pinHostOriginEarly,
+  isLoadableUrl,
 } from './lib/url-params'
 import { fetchIfcFromUrl } from './lib/fetch-ifc-url'
 import { resolveInvite, shouldShowInviteRibbon, shouldShowInviteView, inviteFeedbackTrigger } from './lib/invite-registry'
@@ -288,15 +332,18 @@ import {
   trackFileOpened,
   trackDualScreenActive,
   trackValidationCompleted,
+  trackReturnSession,
   trackLandingCtaClicked,
   trackValidationPanelOpened,
   trackRouteChanged,
   trackViewerFirstInteraction,
   trackFeatureUsed,
   trackFileOpenFailed,
+  errorKindOf,
   trackRequirementsLinkOpened,
-  trackServerProcessingInterest,
   trackServerProcessingOffered,
+  trackPerfStruggleDetected,
+  trackPerfNotice,
   trackBatchFolderInterest,
   trackIdsFileLoaded,
 } from './lib/analytics'
@@ -305,6 +352,9 @@ import {
 // Re-exported from the component so the ref type has one definition; see
 // ModelTree.tsx for what the outcome means and why there is one.
 import type { ModelTreeHandle, RevealOutcome } from './components/ModelTree'
+import { LIGHTS } from './lib/cover/lighting'
+import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
+import SharedByBar from './components/SharedByBar'
 export type { ModelTreeHandle, RevealOutcome }
 
 /**
@@ -575,6 +625,9 @@ function blogUrlBase(lang: string): string {
   return base.endsWith('/') ? `${base}${prefix}blog/` : `${base}/${prefix}blog/`
 }
 
+/** The `?finish=clay` base: white, as in the cover 'clay' look; the scene lighting greys it. */
+const CLAY_FINISH = '#FFFFFF'
+
 export default function App() {
   const { t: tToasts } = useTranslation('toasts')
   const { t: tCommon } = useTranslation('common')
@@ -596,6 +649,7 @@ export default function App() {
   // Parsed once at mount; drives auto-loading remote models and the chrome a
   // host iframe (blog, CDE panel, third-party screen) should show.
   const urlParams   = useMemo(() => parseAppUrlParams(), [])
+  const skiScene    = useMemo(() => isSkiDemoScene(), [])
   const embedChrome = useMemo(() => resolveEmbedChrome(urlParams), [urlParams])
 
   // ── Client presentation skin (D-25) ───────────────────────────────────────
@@ -649,6 +703,8 @@ export default function App() {
     const apply = (): void => {
       const hash = window.location.hash
       if (!hash.startsWith('#r=')) return
+      // /delivery/ checks its own files against the link; the viewer stays out of it.
+      if (/\/delivery\/?$/.test(window.location.pathname)) return
       void (async () => {
         const { decodeRequirements, requirementsFromHash } = await import('./lib/requirements/requirements-link')
         const linked = await decodeRequirements(requirementsFromHash(hash) ?? '')
@@ -738,10 +794,14 @@ export default function App() {
       if (decodeReportHash(window.location.hash)) return 'report'
       // A deep-linked model (or explicit embed) opens straight into the viewer.
       if (urlParams.modelUrls.length > 0 || urlParams.embed) return 'viewer'
-      // A requirements link opens on the viewer, ready for the supplier's file.
-      if (window.location.hash.startsWith('#r=')) return 'viewer'
+      // A place scene (`?scene=grandvalira`) is map + terrain + data, no model.
+      if (isSkiDemoScene()) return 'viewer'
       const base = import.meta.env.BASE_URL ?? '/'
       const rel = window.location.pathname.replace(base.replace(/\/$/, ''), '') || '/'
+      // Delivery control (/delivery/) reads its own `#r=` requirements.
+      if (rel === '/delivery' || rel === '/delivery/') return 'delivery'
+      // A requirements link opens on the viewer, ready for the supplier's file.
+      if (window.location.hash.startsWith('#r=')) return 'viewer'
       if (BLOG_LANG_RE.test(rel) || rel.startsWith('/blog')) return 'blog'
       if (rel === '/privacy' || rel.startsWith('/privacy/')) return 'privacy'
       if (rel === '/terms'   || rel.startsWith('/terms/'))   return 'terms'
@@ -752,6 +812,7 @@ export default function App() {
       if (rel === '/twin-builder' || rel === '/twin-builder/') return 'twin'
       if (rel === '/sketch' || rel === '/sketch/') return 'sketch'
       if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) return 'workspace'
+      if ((rel === '/deliver' || rel === '/deliver/') && import.meta.env.VITE_FEATURE_SUPPLIER_UPLOAD === 'true') return 'deliver'
       if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) return 'plans'
       // Dedicated auth pages (F2) — only exist when accounts are enabled.
       if (isAccountEnabled()) {
@@ -770,7 +831,7 @@ export default function App() {
   // Locale-driven document meta. Disabled on routes that own their own title
   // and share metadata. This hook lives in the parent, so it would otherwise
   // overwrite blog/article meta after the child effect has set it.
-  useSeo({ enabled: route !== 'ebook' && route !== 'blog' && route !== 'msp' && route !== 'twin' && route !== 'sketch' })
+  useSeo({ enabled: route !== 'ebook' && route !== 'blog' && route !== 'msp' && route !== 'delivery' && route !== 'twin' && route !== 'sketch' })
 
   // /verify/<cert_hash> — public certificate verification (F1). NOT in the
   // sitemap (the space of hashes is unbounded).
@@ -809,21 +870,12 @@ export default function App() {
   })
   const [accent, setAccent] = useState(() => urlParams.accent ?? '#0A8481')
 
-  const [landingTheme, setLandingTheme] = useState<'dark' | 'light'>(() => {
-    // A saved choice wins; otherwise follow the system (light for most office desktops).
-    try {
-      const saved = localStorage.getItem('lp-theme')
-      if (saved === 'dark' || saved === 'light') return saved
-    } catch { /* ignore */ }
-    try { return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark' } catch { return 'dark' }
-  })
+  // One site theme: the landing, the editor and the static pages share it
+  // (ThemeProvider stores it under both 'ifc-theme' and 'lp-theme').
+  const { resolvedTheme: landingTheme, setMode: setThemeMode } = useTheme()
   const handleToggleLandingTheme = useCallback((): void => {
-    setLandingTheme((cur) => {
-      const next = cur === 'dark' ? 'light' : 'dark'
-      try { localStorage.setItem('lp-theme', next) } catch { /* ignore */ }
-      return next
-    })
-  }, [])
+    setThemeMode(landingTheme === 'dark' ? 'light' : 'dark')
+  }, [landingTheme, setThemeMode])
 
   // ── URL helpers for legal pages ──────────────────────────────────────────
   const legalUrl = (page: 'privacy' | 'terms'): string => {
@@ -888,6 +940,8 @@ export default function App() {
         setRoute('plans')
       } else if (rel === '/msp-global' || rel === '/msp-global/') {
         setRoute('msp')
+      } else if (rel === '/delivery' || rel === '/delivery/') {
+        setRoute('delivery')
       } else if (rel === '/twin-builder' || rel === '/twin-builder/') {
         setRoute('twin')
       } else if (rel === '/sketch' || rel === '/sketch/') {
@@ -921,6 +975,9 @@ export default function App() {
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
+
+  // New pages start at the top; Back/Forward restore the saved offset.
+  useEffect(() => installScrollOnNavigate(), [])
 
   // ── First-session welcome (F2) ─────────────────────────────────────────────
   // The FIRST time this browser sees the user signed in, route them to
@@ -1023,6 +1080,17 @@ export default function App() {
   // Single-element isolation (localId). Overrides category filters in the viewer.
   const [isolatedElement,      setIsolatedElement]      = useState<number | null>(null)
   const [isolatedElementModel, setIsolatedElementModel] = useState<string | null>(null)
+  // E-PROJECT P7: a cross-model finding's elements isolated from the Project overview.
+  const [findingIsolated, setFindingIsolated] = useState(false)
+  const findingIsolation = useMemo(() => createFindingIsolation(() => viewerApiRef.current, setFindingIsolated), [])
+  // Undo a finding isolation, then put the regular filters back on top.
+  const clearFindingIsolation = useCallback((): void => {
+    findingIsolation.clear(() => {
+      const f = filtersRef.current
+      viewerApiRef.current?.applyFilters(f.hidden, f.isolated, f.hiddenElements, f.isolatedElement, f.isolatedElementModel)
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [findingIsolation])
   const [showUpload, setShowUpload]           = useState(false)
   useEffect(() => { showUploadRef.current = showUpload }, [showUpload])
   const [showExportModal, setShowExportModal] = useState(false)
@@ -1033,7 +1101,19 @@ export default function App() {
   const [showIdsModal, setShowIdsModal]       = useState(false)
   /** Fake door: files in the multi-IFC drop whose "Validate folder (Pro)" was clicked. */
   const [batchDoorCount, setBatchDoorCount]   = useState<number | null>(null)
-  const [showCompareModal, setShowCompareModal] = useState(false)
+  // `?compare` opens revision compare straight away (deep link, 05-ux §10.2).
+  const [showCompareModal, setShowCompareModal] = useState(() => new URLSearchParams(window.location.search).has('compare'))
+  // The first opening by link reads `?compare=demo&tour=revision`; later ones are the app's own button.
+  // Opened from the version banner on the user's own loaded models: never offer to unload them on close.
+  const [compareFromBanner, setCompareFromBanner] = useState(false)
+  const [compareEntry, setCompareEntry] = useState<'ui' | 'link'>(() => (new URLSearchParams(window.location.search).has('compare') ? 'link' : 'ui'))
+  // "Compare against a saved federation" → element level: old files are already side A.
+  useEffect(() => useFederationOpenStore.subscribe((s, prev) => {
+    if (s.revisionRequest !== prev.revisionRequest) { setCompareEntry('ui'); setShowCompareModal(true) }
+  }), [])
+  // PostHog flag `revision-compare` (false → the general entry opens the classic tools; links unaffected).
+  const [rcFlag, setRcFlag] = useState(isRevisionCompareEnabled)
+  useEffect(() => onRevisionCompareFlag(setRcFlag), [])
   const eirEditorOpen = useEirStore((s) => s.editorOpen)
   const [showHelp,   setShowHelp]             = useState(false)
   const [ctxMenu,    setCtxMenu]              = useState<SceneContextMenuPayload | null>(null)
@@ -1077,6 +1157,44 @@ export default function App() {
     studioOpen: clipStudioOpen || coverStudioOpen,
     quiet: Boolean(effectiveChrome.quiet),
   })
+
+  // The large-file door follows the same surface rules but does not need
+  // accounts (email capture only). Read from the load callbacks via a ref.
+  const largeFileDoorOkRef = useRef(false)
+  largeFileDoorOkRef.current = feedbackAllowed({
+    route,
+    embedded: isEmbedded(),
+    embedParam: embedChrome.embed,
+    clientMode,
+    tourPlaying: tourMode === 'playing',
+    studioOpen: clipStudioOpen || coverStudioOpen,
+    quiet: Boolean(effectiveChrome.quiet),
+  })
+  // The pain card after a failing check follows the same surface rules.
+  setPainCardSurface(largeFileDoorOkRef.current)
+  // Momento 2 (honey funnel): "another version?" banner + revision report offer.
+  const versionOfferSurface: OfferSurface = {
+    route,
+    embedded: isEmbedded(),
+    embedParam: embedChrome.embed,
+    clientMode,
+    tourPlaying: tourMode === 'playing',
+    studioOpen: clipStudioOpen || coverStudioOpen,
+    quiet: Boolean(effectiveChrome.quiet),
+  }
+  setVersionOfferSurface(versionOfferSurface)
+  const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
+  const largeFileDoorShownRef = useRef(false)
+
+  // Performance struggle notice: the monitor reports a device that cannot keep
+  // up with a heavy model (always measured, for demand); the small card shows at
+  // most once per session, never in the first 10 s, never in embeds/client
+  // mode/tours/studios, never over another prompt — the large-file door counts
+  // as this session's prompt.
+  const perfMonitorRef = useRef<PerfMonitor | null>(null)
+  const [perfPending, setPerfPending] = useState<StruggleReport | null>(null)
+  const [perfNotice, setPerfNotice] = useState<StruggleReport | null>(null)
+  const perfNoticeShownRef = useRef(false)
 
   // An answer chosen before signing in comes back after it, ready to send.
   // OAuth sign-in reloads the page (often onto the landing), so this listens
@@ -1356,6 +1474,70 @@ export default function App() {
     clearScene,
   } = useSceneStore()
 
+  // A model reopened from a saved federation (.ifcfed.json) gets its saved
+  // state back. Registered here, not in a panel, so it works from an empty
+  // scene. Not an undo step: it is the starting state, not an edit.
+  useEffect(() => setRestoreApplier((id, a) => {
+    const scene = useSceneStore.getState()
+    if (!scene.models.some((m) => m.id === id)) return
+    if (a.transform) {
+      scene.setModelTransform(id, a.transform)
+      viewerApiRef.current?.setModelTransform(a.transform, id)
+    }
+    if (a.placedByHand) scene.setPlacedByHand(id, true)
+    useFederationStore.getState().setOpacity(id, a.opacity)
+    if (!a.visible) {
+      scene.setModelVisible(id, false)
+      viewerApiRef.current?.setModelVisible(id, false)
+    }
+  }), [])
+
+  // Saved views keep the camera and cuts too; this is how they read and put
+  // them back (federation bar and .ifcfed.json open share it).
+  useEffect(() => setViewHooks({
+    capture: () => {
+      const api = viewerApiRef.current
+      if (!api) return {}
+      const look: ViewLook = {}
+      const cam = api.getCameraViewpoint()
+      if (cam) {
+        look.camera = {
+          position: [cam.position.x, cam.position.y, cam.position.z],
+          target: [cam.target.x, cam.target.y, cam.target.z],
+          projection: cam.orthoWorldHeight !== undefined ? 'orthographic' : 'perspective',
+        }
+      }
+      const cuts = api.getSections().getActivePlanes()
+      look.sections = cuts.map((c) => ({ point: [c.point.x, c.point.y, c.point.z], normal: [c.normal.x, c.normal.y, c.normal.z] }))
+      return look
+    },
+    apply: (view) => {
+      const scene = useSceneStore.getState()
+      const fed = useFederationStore.getState()
+      const r = resolveView(view, scene.models)
+      for (const m of scene.models) {
+        if (!(m.id in r.visible) || r.visible[m.id] === m.visible) continue
+        scene.setModelVisible(m.id, r.visible[m.id])
+        viewerApiRef.current?.setModelVisible(m.id, r.visible[m.id])
+      }
+      for (const [mid, o] of Object.entries(r.opacity)) fed.setOpacity(mid, clampOpacity(o))
+      fed.setColorByDiscipline(view.colorByDiscipline)
+      const api = viewerApiRef.current
+      if (!api) return
+      if (view.camera) {
+        const [px, py, pz] = view.camera.position
+        const [tx, ty, tz] = view.camera.target
+        api.setCameraLookAt({ x: px, y: py, z: pz }, { x: tx, y: ty, z: tz }, true)
+      }
+      if (view.sections) {
+        api.getSections().applyPlanes(view.sections.map((c) => ({
+          point: { x: c.point[0], y: c.point[1], z: c.point[2] },
+          normal: { x: c.normal[0], y: c.normal[1], z: c.normal[2] },
+        })))
+      }
+    },
+  }), [])
+
   // What used to be one flag is now a reading of the queue. 'loading' means
   // something is still loading — models already in the scene stay fully usable
   // meanwhile (the toolbar is told 'loaded' as soon as one model is in; the
@@ -1414,6 +1596,22 @@ export default function App() {
     }, 400)
     return () => window.clearTimeout(timer)
   }, [loadsActive, urlParams])
+  // `?grid=0` / `?finish=clay` (product pages): applied each time the loads
+  // settle, so models added later by the SDK get the same treatment.
+  useEffect(() => {
+    if (loadsActive) return
+    if (urlParams.grid !== false && !urlParams.finish) return
+    if (useSceneStore.getState().models.length === 0) return
+    const api = viewerApiRef.current
+    if (!api) return
+    if (urlParams.finish === 'clay') {
+      void api.setPresentationLook({ base: 'clay', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
+    } else if (urlParams.grid === false) {
+      api.setGridVisible(false)
+    }
+    // Soft daylight: the default studio light's navy ground bounce turns every wall blue on a light page.
+    if (urlParams.finish) api.setLighting(LIGHTS.morning.light)
+  }, [loadsActive, urlParams])
   // Auto-frame (every embed, SDK 1.18): each time the loads settle with a
   // different set of models, frame them all from iso with a margin. The
   // loader's own fit puts the box edge to edge, head-on — a catalogue window
@@ -1464,6 +1662,29 @@ export default function App() {
     if (notes.length > 0) toast(`${doc.meta.title} — ${notes.join(' ')}`, 'info', { duration: 16000 })
     if (warnings.length > 0) console.warn('[scene] parts skipped:', warnings)
   }, [loadingState])
+  // `?scene=grandvalira` has no model: the place anchors the map, which comes
+  // up with its terrain (the ski layer drapes on it, SkiPanel). A model loaded
+  // later keeps its own georeference; this only runs on an empty scene.
+  const skiMapRequestedRef = useRef(false)
+  useEffect(() => {
+    if (!skiScene || skiMapRequestedRef.current || !isGisEnabled()) return
+    if (loadsActive || sceneModels.length > 0) return
+    skiMapRequestedRef.current = true
+    void import('./lib/ski/ski-twin').then(({ grandvaliraAnchor }) => {
+      const anchors = useSceneAnchorStore.getState()
+      const geo = useGeoStore.getState()
+      if (!anchors.anchor && !geo.placement) geo.setPlacement(anchorToPlacement(anchors.claim(grandvaliraAnchor())))
+      return dispatchPanelCommand('sdk:site', { enabled: true, terrain: true }, {
+        unavailable: 'Map mode did not come up in time', timeoutMs: 120_000, subscriberTimeoutMs: 60_000,
+      })
+    }).catch((err: unknown) => {
+      const message = err instanceof Error ? err.message : String(err)
+      if (message === MAP_CONSENT_DECLINED) { toast(tToasts('model.mapDeclined'), 'info'); return }
+      console.error('[App] ski scene map failed:', message)
+      toast(tToasts('model.mapFailed', { message }), 'error')
+    })
+  }, [skiScene, loadsActive, sceneModels.length, tToasts])
+
   // Keep a phone's screen on while something runs on its own: a big model
   // streaming in, or a tour playing. See useWakeLock.
   useWakeLock(loadsActive || tourMode === 'playing')
@@ -1528,8 +1749,9 @@ export default function App() {
         // H — hide selected element · Shift+H — restore full visibility
         if (key === 'h') {
           if (e.shiftKey) {
-            if (hiddenElements.size > 0 || isolatedElement != null || isolated != null) {
+            if (hiddenElements.size > 0 || isolatedElement != null || isolated != null || findingIsolation.active) {
               e.preventDefault()
+              clearFindingIsolation()
               clearHiddenElements()
               setIsolatedElement(null)
               setIsolatedElementModel(null)
@@ -1558,7 +1780,7 @@ export default function App() {
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible])
+  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible, findingIsolation, clearFindingIsolation])
 
   // Element focus/select/reveal handlers
   const elementFocus = useElementFocus(viewerApiRef, modelTreeRef)
@@ -1574,6 +1796,7 @@ export default function App() {
   const loadHooks: LoadingHooks = {
     beforeSubmit: ({ sceneEmpty }) => {
       setRoute('viewer')
+      perfMonitorRef.current?.noteLoadStart()
       setLoadError(null)
       // D-19: only the first model of an empty scene resets interaction state.
       // Loading more models must not disturb selection/visibility.
@@ -1609,7 +1832,10 @@ export default function App() {
       // not reopened by later loads (the strip still shows the score and
       // counts). A panel that reappears on its own reads as a bug.
       const isPhone = window.matchMedia('(max-width: 767px)').matches
-      if (embedChrome.openPanel && !isPhone && firstInScene) {
+      // Revision compare loads A and B into the scene: no panel, no validation run.
+      const rc = useRevisionStore.getState()
+      const comparing = rc.active || rc.phase === 'reading'
+      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing) {
         useIdsStore.getState().setPanelOpen(false) // bottom slot is exclusive with the IDS panel
         setValidationPanelOpen(true)
         trackValidationPanelOpened({ trigger: 'auto' })
@@ -1620,6 +1846,9 @@ export default function App() {
       // UTM, docs/FAR_COORDINATES.md), in IFC axes, so a host can translate
       // between what it sees and the file's real coordinates.
       const shift = viewerApiRef.current?.getModelCoordination(modelId) ?? null
+      // Model list tile: a small still of this model alone (skipped for big ones).
+      void import('./lib/model-thumbnail').then(({ scheduleModelThumbnail }) =>
+        scheduleModelThumbnail(viewerApiRef.current, modelId, modelRegistry.get(modelId)?.ifcBuffer.byteLength ?? 0))
       emitEmbedEvent('model-loaded', {
         modelId,
         fileName: info.fileName,
@@ -1644,6 +1873,7 @@ export default function App() {
       })
 
       const isDemo = ctx.origin === 'demo' || ctx.origin === 'companion' || DEMO_FILENAMES.has(info.fileName)
+      if (!fromCache) perfMonitorRef.current?.noteLoadDone(info.fileSize / 1_048_576)
       trackFileOpened({
         file_size_mb:  Math.round((info.fileSize / 1_048_576) * 10) / 10,
         element_count: info.elementCount,
@@ -1671,7 +1901,7 @@ export default function App() {
       // the first model and every member of a URL list or demo set. Now every
       // model is validated, once the queue is idle: validation parses the IFC
       // again in WASM, and doing that while other models convert slows both.
-      if (urlParams.autoValidate) pendingAutoValidateRef.current.add(modelId)
+      if (urlParams.autoValidate && !comparing) pendingAutoValidateRef.current.add(modelId)
     },
 
     onLoadFailed: (job, error) => {
@@ -1682,6 +1912,8 @@ export default function App() {
       // file name, which must not leave the browser.
       trackFileOpenFailed({
         error_msg: `${error.code}@${error.phase ?? 'unknown'}`,
+        error_kind: errorKindOf(error.message),
+        ...(setupStepOf(error.message) ? { setup_step: setupStepOf(error.message) } : {}),
         ...(job.sizeBytes > 0 ? { file_size_mb: Math.round((job.sizeBytes / 1_048_576) * 10) / 10 } : {}),
       })
       // Every failed load inside an iframe reaches the host, SDK-initiated or
@@ -1696,25 +1928,18 @@ export default function App() {
       const reason = error.code === 'http'
         ? i18n.t('loading:error.http', { status: error.httpStatus ?? '?' })
         : i18n.t(`loading:error.${error.code}`)
-      // Fake door (docs-planning/12 §7): a large file the browser could not
-      // take is the strongest intent to pay we measure. Server processing does
-      // not exist yet; the click only counts demand.
+      // A large file the browser could not take is the strongest intent to pay
+      // we measure. No server processing exists: an inline door (LargeFileDoor)
+      // asks for an email instead — once per session, full viewer only.
       const sizeMb = Math.round(job.sizeBytes / 1_048_576)
-      const serverProcessingDoor = sizeMb >= LARGE_FILE_FAKE_DOOR_MB && !isEmbedded()
-        ? {
-            label: tToasts('model.serverProcessingAction'),
-            run: () => {
-              trackServerProcessingInterest({ file_size_mb: sizeMb })
-              // Ask the one who just hit the wall what they need it for: the
-              // form starts on "large files" and records the size as context.
-              toast(tToasts('model.serverProcessingNoted'), 'info', isAccountEnabled()
-                ? { duration: 12000, action: { label: i18n.t('pro:requests.tellUs'), run: () => openFeatureRequest(`large_file:${sizeMb}`) } }
-                : { duration: 10000 })
-            },
-          }
-        : undefined
-      // Exposure, so zero clicks can be told apart from zero chances to click.
-      if (serverProcessingDoor) trackServerProcessingOffered({ file_size_mb: sizeMb })
+      perfMonitorRef.current?.noteLoadFailed(job.sizeBytes / 1_048_576, errorKindOf(error.message))
+      if (sizeMb >= LARGE_FILE_FAKE_DOOR_MB && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
+        largeFileDoorShownRef.current = true
+        perfNoticeShownRef.current = true
+        setLargeFileDoorMb(sizeMb)
+        // Exposure, so zero emails can be told apart from zero chances.
+        trackServerProcessingOffered({ file_size_mb: sizeMb, source: 'failure' })
+      }
       // The geometry did not fit (a 300–400 MB model, typically) but the file is
       // readable IFC: offer the Health Score without the 3D instead of a dead end.
       const source = getLoadManager().failedSource(job.id)
@@ -1729,8 +1954,7 @@ export default function App() {
               toast(i18n.t('loading:validationOnly.running', { fileName: job.displayName }), 'info')
               validateWithout3d(source!, job.fileName).then(
                 // Validated, but still no 3D: the moment server processing would help.
-                () => toast(i18n.t('loading:validationOnly.done', { fileName: job.displayName }), 'success',
-                  serverProcessingDoor ? { duration: 0, action: serverProcessingDoor } : undefined),
+                () => toast(i18n.t('loading:validationOnly.done', { fileName: job.displayName }), 'success'),
                 (err: unknown) => toast(i18n.t('loading:validationOnly.failed', {
                   fileName: job.displayName, reason: err instanceof Error ? err.message : String(err),
                 }), 'error'),
@@ -1738,13 +1962,9 @@ export default function App() {
             },
           },
         })
-        // The failure toast holds one action (validation only): the door gets
-        // its own, or nobody who skips validation-only ever sees it.
-        if (serverProcessingDoor) toast(tToasts('model.serverProcessingOffer'), 'info', { duration: 0, action: serverProcessingDoor })
         return
       }
-      toast(tToasts('model.loadFailedNamed', { fileName: job.displayName, reason }), 'error',
-        serverProcessingDoor ? { duration: 0, action: serverProcessingDoor } : undefined)
+      toast(tToasts('model.loadFailedNamed', { fileName: job.displayName, reason }), 'error')
     },
 
     onLoadCancelled: (job) => {
@@ -1793,7 +2013,8 @@ export default function App() {
       if (counts.loaded + counts.failed === 0) return
       if (counts.failed > 0) {
         toast(tToasts('model.batchPartial', { name: batch.name, loaded: counts.loaded, failed: counts.failed }), 'warning')
-      } else {
+      } else if (!useRevisionStore.getState().active && useRevisionStore.getState().phase !== 'reading') {
+        // Revision compare shows its own progress; this toast covered its header on a phone.
         toast(tToasts('model.batchLoaded', { name: batch.name, count: counts.loaded }), 'success')
       }
     },
@@ -1852,10 +2073,15 @@ export default function App() {
   const compareDiff      = useCompareStore((s) => s.diff)
   const compareHead      = useCompareStore((s) => s.head.modelIds)
   const compareBase      = useCompareStore((s) => s.base.modelIds)
+  // Revision compare paints the overlay channel itself (five colours, old
+  // revision ghosted); validation and IDS colours wait until it closes.
+  const revisionActive   = useRevisionStore((s) => s.active)
+  const revisionBusy     = useRevisionStore((s) => s.active || s.phase === 'reading')
 
   useEffect(() => {
     const viewer = viewerApiRef.current
     if (!viewer) return
+    if (revisionActive) return
     const opts = { severities: ovSeverities, ghostOpacity: ovGhostOpacity, xray: ovXray }
     if (compareHighlight && compareDiff) {
       // Version diff on the shared overlay channel: removed=error, modified=warning, added=info.
@@ -1880,7 +2106,7 @@ export default function App() {
     } else {
       viewer.setValidationHighlights([], false) // clears the shared overlay channel
     }
-  }, [validationMode, result, idsHighlightMode, idsResultsByModel, ovSeverities, ovGhostOpacity, ovXray, ovRuleFocus, compareHighlight, compareDiff, compareHead, compareBase])
+  }, [validationMode, result, idsHighlightMode, idsResultsByModel, ovSeverities, ovGhostOpacity, ovXray, ovRuleFocus, compareHighlight, compareDiff, compareHead, compareBase, revisionActive])
 
   // ── Validation for hosts: the queue, and what it tells them ───────────────
   // Auto-validation after a load and the SDK's validate() both go through
@@ -1933,6 +2159,30 @@ export default function App() {
       duration_ms:   result.durationMs,
       top_rule:      topRule,
     })
+    // Project memory (T-392): a numbers-only snapshot of this run, kept on
+    // this device. Never inside someone else's page.
+    if (!isEmbedded() && !embedChrome.embed) {
+      const sceneModels = useSceneStore.getState().models
+      const targetId = sceneModels.length === 1
+        ? sceneModels[0].id
+        : useValidationStore.getState().activeValidationModelId
+      const target = sceneModels.find((m) => m.id === targetId)
+      if (target) {
+        let schema: string | null = null
+        try {
+          const buf = useModelStore.getState().getBuffer(target.id)
+          if (buf) schema = schemaFromHeader(new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(2048, buf.byteLength))))
+        } catch { /* schema is optional */ }
+        void recordValidationRun(result, {
+          fileName: target.fileName,
+          elementCount: target.elementCount,
+          schema,
+          surfaceOk: largeFileDoorOkRef.current,
+          accountEnabled: isAccountEnabled(),
+          signedIn: useCloudAccountStore.getState().status === 'signed-in',
+        })
+      }
+    }
     // Surface the Health Score + counts to an embedding host (CDE dashboard,
     // SDK) — for runs the visitor started; queued runs announce themselves.
     if (result === announcedResultRef.current || queuedRunRef.current > 0) return
@@ -2092,6 +2342,12 @@ export default function App() {
   // viewer's box shrinks, the renderer resizes, no model reloads.
   const drawingsLink = useMemo(() => new URLSearchParams(window.location.search).has('drawings'), [])
   useEffect(() => { if (drawingsLink) useDrawingStore.getState().setPanelOpen(true) }, [drawingsLink])
+  const clashPanelOpen = useClashStore((s) => s.open)
+  // `?steel=demo` (lib/steel/demo): the hall loads as a deep-linked model
+  // (url-params); here the panel opens, calculates and, with `tour=steel`,
+  // starts the tour once. The tour param is dropped so a reload does not replay it.
+  useEffect(() => { bootSteelDemo((tour) => useSteelStore.getState().startDemo(tour)) }, [])
+  const steelPanelOpen = useSteelStore((s) => s.open)
   const drawingsOpen = useDrawingStore((s) => s.panelOpen) && !clientMode && (!embedChrome.embed || drawingsLink)
   const [drawingsWidth, setDrawingsWidth] = useState(() => Math.round((typeof window === 'undefined' ? 1200 : window.innerWidth) * 0.5))
   const drawingsStacked = !isDesktop
@@ -2131,6 +2387,49 @@ export default function App() {
       setMobileSidebarOpen(true)
     }
   }, [setPendingSidebarTab, setMobileSidebarOpen, setDualView])
+
+  // The monitor runs only in the full viewer; it samples frames only while the
+  // user drags/zooms the canvas, so an idle viewer costs nothing.
+  const perfMonitorOn = route === 'viewer' && largeFileDoorOkRef.current
+  useEffect(() => {
+    if (!perfMonitorOn) return
+    const m = new PerfMonitor({
+      hasModel: () => useSceneStore.getState().models.length > 0,
+      onStruggle: (r) => {
+        trackPerfStruggleDetected(r)
+        setPerfPending((cur) => cur ?? r)
+      },
+    })
+    m.start()
+    perfMonitorRef.current = m
+    if (import.meta.env.DEV) (window as unknown as { __ifcPerf?: PerfMonitor }).__ifcPerf = m
+    return () => { m.stop(); if (perfMonitorRef.current === m) perfMonitorRef.current = null }
+  }, [perfMonitorOn])
+
+  const perfOtherPrompt = largeFileDoorMb !== null || batchDoorCount !== null || showIdsModal
+  useEffect(() => {
+    if (!perfPending || perfNotice) return
+    const since = perfMonitorRef.current?.sinceFirstInteraction() ?? null
+    const gate = {
+      surfaceOk: largeFileDoorOkRef.current,
+      otherPromptOpen: perfOtherPrompt,
+      shownThisSession: perfNoticeShownRef.current,
+      optedOut: readNoticeOptOut(),
+      sinceFirstInteractionMs: since,
+    }
+    if (noticeAllowed(gate)) {
+      perfNoticeShownRef.current = true
+      setPerfNotice(perfPending)
+      setPerfPending(null)
+      trackPerfNotice('shown', { trigger: perfPending.trigger })
+      return
+    }
+    if (gate.shownThisSession || gate.optedOut || !gate.surfaceOk) { setPerfPending(null); return }
+    // Still inside the grace period (or behind another prompt): look again.
+    const wait = since == null ? 2_000 : Math.max(500, PERF_NOTICE_GRACE_MS - since)
+    const id = window.setTimeout(() => setPerfPending((cur) => (cur ? { ...cur } : cur)), wait)
+    return () => window.clearTimeout(id)
+  }, [perfPending, perfNotice, perfOtherPrompt])
 
   // The tree follows a selection made in the 3D view while both are on
   // screen — the point of having them side by side. `follow` opens and
@@ -2237,9 +2536,42 @@ export default function App() {
     })
   }, [openSceneFromFile, tToolbar])
 
-  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia } = {}): void => {
+  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // Gaussian splats (.spz, or a .ply with 3DGS properties) open on their own;
+    // a .ply header must be read first, so the rest of the drop waits for it.
+    if (!opts.splatChecked && !clientMode) {
+      const sd = splitSplatDrop(files)
+      if (dropMayHoldSplats(sd)) {
+        void openSplatDrop(sd, () => viewerApiRef.current?.splatHost() ?? null, (f) => {
+          void i18n.loadNamespaces('ski').then(() => {
+            const vars = { file: f.file, ...('count' in f ? { count: f.count, max: f.max } : {}), ...('detail' in f ? { detail: f.detail } : {}) }
+            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), 'error', { duration: 12000 })
+          })
+        }).then((back) => {
+          const rest = [...sd.rest, ...back]
+          if (rest.length > 0) routeDroppedFiles(rest, { ...opts, splatChecked: true })
+        })
+        return
+      }
+    }
     setShowAddData(false)
+    // A saved federation opens as one (never as an IFC). IFCs dropped with it
+    // satisfy the restore; without them the upload dialog asks for the files.
+    const fedDrop = splitFederationDrop(files)
+    if (fedDrop.manifest) {
+      // An unreadable manifest (error toast shown) still lets its IFCs load
+      // the way a plain IFC drop does: through the upload dialog.
+      void openDroppedFederation(
+        fedDrop,
+        (m, ifcs) => openFederationFile(m, ifcs, via === 'drop' ? 'drop' : 'file'),
+        (ifcs) => { setUploadInitial(ifcs); setShowUpload(true) },
+      ).then((r) => {
+        if (r === 'pending' && !showUploadRef.current) { setUploadInitial(null); setShowUpload(true) }
+      })
+      if (fedDrop.rest.length === 0) return
+      files = fedDrop.rest
+    }
     // Computed here, not read from toolbarIsFull (declared further down).
     const interactive = effectiveChrome.showToolbar && effectiveChrome.toolbarVariant === 'full'
       && !clientMode && !effectiveChrome.quiet
@@ -2628,11 +2960,12 @@ export default function App() {
 
   // Restore full visibility: clear hidden elements + element/category isolation.
   const handleRestoreVisibility = useCallback((): void => {
+    clearFindingIsolation()
     clearHiddenElements()
     setIsolatedElement(null)
     setIsolatedElementModel(null)
     setIsolated(null)
-  }, [clearHiddenElements])
+  }, [clearHiddenElements, clearFindingIsolation])
 
   const handleJumpToElement      = elementFocus.jumpToElement
   const handleSelectTreeElement  = useCallback(
@@ -2641,6 +2974,11 @@ export default function App() {
   )
   const handleFocusElements      = elementFocus.focusElements
   const handleFrameElement       = elementFocus.frameElement
+  // E-PROJECT P7: a cross-model finding's elements, isolated and framed in their own model.
+  // Goes through the app's visibility state: Shift+H and the context menu's show-all undo it.
+  const handleIsolateFindingElements = useCallback((targets: FindingTarget[]): void => {
+    findingIsolation.isolate(targets)
+  }, [findingIsolation])
   /**
    * Reveal, and report when it could not do exactly what was asked.
    *
@@ -2761,6 +3099,7 @@ export default function App() {
     modelRegistry.clear()
     clearScene()
     useFederationStore.getState().reset()
+    useProjectMemoryStore.getState().reset()
     appBus.emit('model:cleared', undefined)
     // Clean up Sprint 7+8 panel state and viewer tools
     setMeasurementPanelOpen(false)
@@ -2772,6 +3111,14 @@ export default function App() {
     try { viewerApiRef.current?.clearMeasurements() } catch { }
     try { viewerApiRef.current?.cleanupSectionAndPlans() } catch { }
   }, [clearScene, setMeasurementPanelOpen, setActiveMeasurementTool, setClipPanelOpen, setClipPlaneCount, setPlansPanelOpen, setActivePlanViewId])
+
+  // /welcome intent (T-440): leave the welcome page, then open the tool asked for.
+  // Compare opens revision compare; validate and send both start by opening a model.
+  const handleWelcomeIntent = useCallback((intent: 'validate' | 'compare' | 'send'): void => {
+    handleNavigateToLanding()
+    if (intent === 'compare') { setCompareEntry('ui'); setShowCompareModal(true) }
+    else setShowUpload(true)
+  }, [handleNavigateToLanding])
 
   // Lightweight SPA navigation for the account surfaces (dashboard/admin/auth).
   // Mirrors handleNavigateToPrivacy's pushState+setRoute pattern.
@@ -2785,6 +3132,20 @@ export default function App() {
     else if (path.startsWith('/sign-up')) setRoute('signup')
     else if (path.startsWith('/account')) setRoute('account')
     else setRoute('landing')
+  }, [])
+
+  // Project memory (T-392): the offer opens sign-in in a new tab so the
+  // loaded model stays put; the Clerk session reaches this tab on its own.
+  // `return_session` counts days since the previous visit (local only).
+  useEffect(() => {
+    if (isEmbedded() || embedChrome.embed) return
+    if (isAccountEnabled()) {
+      useProjectMemoryStore.getState().setSignInHandler(() => { window.open('/sign-in', '_blank', 'noopener') })
+    }
+    const days = takeReturnSession()
+    if (days !== null && days >= 1) trackReturnSession({ days_since_last: days })
+    return () => useProjectMemoryStore.getState().setSignInHandler(null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // ── Load model(s) from remote URLs (shared by ?model= and postMessage) ────
@@ -3031,13 +3392,14 @@ export default function App() {
   // Only active when running inside an iframe. Commands use the `ifcviewer:` ns.
   useEffect(() => {
     if (!isEmbedded()) return
+    pinHostOriginEarly()
     const onMessage = (e: MessageEvent): void => {
       const data = e.data as { type?: unknown } | null
       if (!data || typeof data.type !== 'string' || !data.type.startsWith('ifcviewer:')) return
+      // Only the embedding page itself may drive the viewer, and once its
+      // origin is pinned (first command), only that origin. Replies go there.
+      if (!acceptEmbedCommand(e)) return
       const msg = data as { type: string; [k: string]: unknown }
-      // Address replies to whoever asked, rather than broadcasting them to every
-      // script on the embedding page. See emitEmbedEvent.
-      rememberHostOrigin(e.origin)
       const requestId = typeof msg.requestId === 'string' ? msg.requestId : undefined
       // Reply to a query command with a `result` envelope the SDK correlates by id.
       const respond = async (fn: () => unknown): Promise<void> => {
@@ -3058,9 +3420,11 @@ export default function App() {
             : typeof msg.url === 'string' ? [msg.url] : []
           const names = Array.isArray(msg.name) ? msg.name as string[]
             : typeof msg.name === 'string' ? [msg.name] : []
-          const valid = urls.filter((u): u is string => typeof u === 'string')
+          const strs = urls.filter((u): u is string => typeof u === 'string')
+          const valid = strs.filter(isLoadableUrl)
+          if (valid.length < strs.length) emitEmbedEvent('model-error', { message: 'Rejected URL: only http(s) or same-origin paths are loadable', requestId })
           if (valid.length) void loadModelsFromUrls(valid, names, requestId)
-          else if (requestId) emitEmbedEvent('model-error', { message: 'No valid URL provided', requestId })
+          else if (requestId && !strs.length) emitEmbedEvent('model-error', { message: 'No valid URL provided', requestId })
           break
         }
         case 'ifcviewer:load-bytes': {
@@ -3100,6 +3464,16 @@ export default function App() {
         case 'ifcviewer:fit':
           viewerApiRef.current?.frameActiveModel()
           break
+        case 'ifcviewer:capture': {
+          // Workspace covers (D-930): a still and an orbit clip, camera restored.
+          const api = viewerApiRef.current
+          // No model loaded: fail rather than snapshot an empty scene.
+          if (!api || modelRegistry.size() === 0) { emitEmbedEvent('capture-result', { requestId }); break }
+          void import('./lib/embed-capture').then(({ captureModel, parseCaptureRequest }) => captureModel(api, parseCaptureRequest(msg)))
+            .then((r) => emitEmbedEvent('capture-result', { requestId, cover: r.cover, clip: r.clip }))
+            .catch(() => emitEmbedEvent('capture-result', { requestId }))
+          break
+        }
         case 'ifcviewer:reset':
           viewerRef.current?.resetCamera()
           break
@@ -3248,6 +3622,24 @@ export default function App() {
               modelId: typeof msg.modelId === 'string' ? msg.modelId : undefined,
               limit: Number.isFinite(limit) && limit > 0 ? limit : undefined,
             })
+          })
+          break
+        }
+        case 'ifcviewer:get-product-data': {
+          // Specs and quantities for a product page (Shopify ifc-specs block).
+          // Batched read with a yield between batches: big models stay responsive.
+          const names = Array.isArray(msg.properties) ? msg.properties.filter((x): x is string => typeof x === 'string') : undefined
+          const max = Number(msg.maxElements)
+          void respond(async () => {
+            const api = viewerApiRef.current
+            if (!api) throw new Error('Viewer not ready')
+            const wanted = typeof msg.modelId === 'string' ? msg.modelId : null
+            const list = useSceneStore.getState().models.flatMap((m) => {
+              if (wanted && m.id !== wanted) return []
+              const fragments = api.getFragmentsModel(m.id) as SteelCollectModel['fragments'] | null
+              return fragments ? [{ id: m.id, fragments }] : []
+            })
+            return collectProductData(list, { properties: names, maxElements: Number.isFinite(max) && max > 0 ? max : undefined })
           })
           break
         }
@@ -3420,6 +3812,7 @@ export default function App() {
             if (msg.bytes instanceof ArrayBuffer) {
               source = { type: 'bytes', bytes: msg.bytes, fileName: name ?? 'scan.las' }
             } else if (typeof msg.url === 'string') {
+              if (!isLoadableUrl(msg.url)) throw new Error('Only http(s) or relative URLs can be loaded')
               // The URL itself is the scan's identity across sessions (saved
               // offset, proj4, node cache) — the job keeps it as its source.
               // A name carrying a query is the URL's raw last segment (older
@@ -3576,7 +3969,7 @@ export default function App() {
                 }
               }
             }
-            const urls = Array.isArray(msg.urls) ? (msg.urls as unknown[]).filter((u): u is string => typeof u === 'string') : []
+            const urls = Array.isArray(msg.urls) ? (msg.urls as unknown[]).filter((u): u is string => typeof u === 'string' && isLoadableUrl(u)) : []
             if (files.length === 0 && urls.length === 0) throw new Error('Provide files (name + bytes) or urls')
             if (!canLoadKind('mesh')) throw new Error('Mesh import is not enabled in this build')
 
@@ -4242,6 +4635,43 @@ export default function App() {
           })
           break
         }
+        case 'ifcviewer:export-model': {
+          // GLB of a loaded model, built in the visitor's browser (shop downloads).
+          const reqId = requestId
+          void (async () => {
+            try {
+              const format = msg.format === undefined ? 'glb' : msg.format
+              if (format !== 'glb' && format !== 'usdz') throw new Error(`Unsupported format: ${String(msg.format)}`)
+              // USDZ only exists as the AR model (iOS Quick Look); GLB is AR-optimised on request.
+              const ar = format === 'usdz' || msg.ar === true
+              const models = useSceneStore.getState().models
+              const model = (typeof msg.modelId === 'string' && models.find((m) => m.id === msg.modelId)) || models[0]
+              if (!model) throw new Error('No model is loaded')
+              const api = viewerApiRef.current
+              const obj = api?.getModelObject(model.id)
+              if (!api || !obj) throw new Error('Model object not found in the 3D scene')
+              let blob: Blob
+              let stats: unknown
+              if (ar) {
+                const { exportForAr } = await import('./lib/arExport')
+                const maxTriangles = typeof msg.maxTriangles === 'number' && msg.maxTriangles > 0 ? msg.maxTriangles : undefined
+                const out = await exportForAr(obj, api.getFragmentsModel(model.id), format, { maxTriangles, includeSite: msg.includeSite === true })
+                blob = out.blob
+                stats = out.stats
+              } else {
+                const { exportAsGlb } = await import('./lib/diffStore')
+                blob = await exportAsGlb(obj, api.getFragmentsModel(model.id))
+              }
+              const bytes = await blob.arrayBuffer()
+              const fileName = model.fileName.replace(/\.[^.]+$/, '') + '.' + format
+              const mimeType = format === 'usdz' ? 'model/vnd.usdz+zip' : 'model/gltf-binary'
+              if (reqId) emitEmbedEvent('result', { requestId: reqId, ok: true, data: { bytes, mimeType, sizeBytes: bytes.byteLength, fileName, ...(stats ? { stats } : {}) } }, [bytes])
+            } catch (err) {
+              if (reqId) emitEmbedEvent('result', { requestId: reqId, ok: false, error: err instanceof Error ? err.message : String(err) })
+            }
+          })()
+          break
+        }
         case 'ifcviewer:export-presentation': {
           const reqId = requestId
           void (async () => {
@@ -4314,6 +4744,8 @@ export default function App() {
             const urls = (v: unknown): string[] => (Array.isArray(v) ? v : [v]).filter((u): u is string => typeof u === 'string' && !!u)
             const base = urls(msg.base), head = urls(msg.head)
             if (!base.length || !head.length) throw new Error('compare needs base and head URLs')
+            const bad = [...base, ...head].find((u) => !isLoadableUrl(u))
+            if (bad) throw new Error(`Rejected URL: ${bad}`)
             const [{ snapshotMany }, { diffSnapshotSets }, { useCompareStore }] = await Promise.all([
               import('./lib/compare/snapshot-runner'),
               import('./lib/compare/model-diff'),
@@ -4804,7 +5236,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <SharedReportView
               payload={sharedReport}
@@ -4818,13 +5250,18 @@ export default function App() {
           </motion.div>
         )}
 
+        {route === 'deliver' && (
+          <motion.div key="deliver" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} data-route-scroller className="absolute inset-0 overflow-y-auto">
+            <React.Suspense fallback={null}><LazySupplierUploadPage /></React.Suspense>
+          </motion.div>
+        )}
         {route === 'verify' && (
           <motion.div
             key="verify"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <VerifyCertificateView hash={verifyHash} onNavigateToLanding={handleNavigateToLanding} />
           </motion.div>
@@ -4836,9 +5273,9 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
-            <WelcomeView onStart={handleNavigateToLanding} theme={landingTheme} />
+            <WelcomeView onIntent={handleWelcomeIntent} onOpenDashboard={isAccountEnabled() ? () => handleSpaNavigate('/dashboard') : undefined} theme={landingTheme} />
           </motion.div>
         )}
 
@@ -4848,7 +5285,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyEbookView onNavigateToLanding={handleNavigateToLanding} book={ebookByRoute(ebookRoute)} />
@@ -4878,13 +5315,27 @@ export default function App() {
           </div>
         )}
 
+        {route === 'delivery' && (
+          <motion.div
+            key="delivery"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
+          >
+            <React.Suspense fallback={null}>
+              <LazyDeliveryControlView />
+            </React.Suspense>
+          </motion.div>
+        )}
+
         {route === 'msp' && (
           <motion.div
             key="msp"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyMspGlobalView />
@@ -4898,7 +5349,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyAuthPage
@@ -4920,7 +5371,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <DashboardView
               onNavigateHome={handleNavigateToLanding}
@@ -4938,7 +5389,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <AdminView
               onBack={() => handleSpaNavigate('/dashboard')}
@@ -4954,7 +5405,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyCallBookingView
@@ -4972,7 +5423,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyFeedbackAdminView onBack={() => handleSpaNavigate('/dashboard')} onSignIn={() => handleSpaNavigate('/sign-in')} theme={landingTheme} />
@@ -5007,7 +5458,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <Blog
               slug={blogSlug}
@@ -5027,7 +5478,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyWorkspacePreview onNavigateHome={handleNavigateToLanding} />
@@ -5041,7 +5492,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <React.Suspense fallback={null}>
               <LazyPlansSite onNavigateHome={handleNavigateToLanding} />
@@ -5055,7 +5506,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <PrivacyPolicy onNavigateToLanding={handleNavigateToLanding} />
           </motion.div>
@@ -5067,7 +5518,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="absolute inset-0 overflow-y-auto"
+            data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
             <TermsOfUse onNavigateToLanding={handleNavigateToLanding} />
           </motion.div>
@@ -5102,6 +5553,8 @@ export default function App() {
             />
           </React.Suspense>
             )}
+            {/* W7: "Shared by <company>" when the link carries ?by= */}
+            <SharedByBar />
             {effectiveChrome.showToolbar && (
               // Phones: the toolbar floats over the scene (capsules, see
               // Toolbar) instead of taking a 44px band; the scene gets the
@@ -5198,7 +5651,7 @@ export default function App() {
                   </Panel>
                   <PanelResizeHandle
                     id="tree-resize"
-                    className="w-[3px] bg-[var(--border)] hover:bg-[var(--accent)] active:bg-[var(--accent)] transition-colors duration-100 cursor-col-resize flex-none"
+                    className="relative w-px bg-[var(--border-subtle)] hover:bg-[var(--accent)] active:bg-[var(--accent)] data-[resize-handle-state=drag]:bg-[var(--accent)] transition-colors duration-100 cursor-col-resize flex-none after:content-[''] after:absolute after:inset-y-0 after:-left-[3px] after:-right-[2px]"
                   />
                 </>
               )}
@@ -5231,7 +5684,7 @@ export default function App() {
 
                   {/* First load into an empty scene: the multiphase progress
                       card, centred and non-modal (renders nothing otherwise). */}
-                  {!clientMode && <FirstLoadCard />}
+                  {!clientMode && !revisionBusy && <FirstLoadCard />}
 
                   {mobileSidebarOpen && (
                     <div
@@ -5253,6 +5706,9 @@ export default function App() {
                   {/* Data legend — a chip in the corner while data layers are
                       visible; the legend itself only when the viewer opens it. */}
                   {twinInUse && <TwinLabels viewerApiRef={viewerApiRef} />}
+                  {sceneModels.length > 0 && !clientMode && (
+                    <React.Suspense fallback={null}><SnagPins viewerApiRef={viewerApiRef} /></React.Suspense>
+                  )}
                   {/* Scene explorer (canvas presets with a scene, or ?explore=1): the data of
                       what a click picked, an Explore list of the twin, and buttons to move. */}
                   {exploreOn && sceneModels.length > 0 && tourMode !== 'playing' && (
@@ -5337,6 +5793,18 @@ export default function App() {
                     <SectionPanel viewerApiRef={viewerApiRef} />
                   )}
 
+                  {clashPanelOpen && sceneModels.length > 0 && !clientMode && (
+                    <React.Suspense fallback={null}>
+                      <ClashPanel viewerApiRef={viewerApiRef} />
+                    </React.Suspense>
+                  )}
+
+                  {steelPanelOpen && sceneModels.length > 0 && !clientMode && (
+                    <React.Suspense fallback={null}>
+                      <SteelTakeoffPanel viewerApiRef={viewerApiRef} />
+                    </React.Suspense>
+                  )}
+
                   {/* Floor plan panel (hidden in the client skin) */}
                   {sceneModels.length > 0 && !clientMode && (
                     <FloorPlanPanel viewerApiRef={viewerApiRef} />
@@ -5347,9 +5815,16 @@ export default function App() {
                       a scene or the SDK asks for is answered by this controller
                       (sdk:site) — without it `?map=…&ui=client` never came up. */}
                   {/* A slope-hazard study needs no model: a KMZ anchors the map (hazard/anchor.ts). */}
-                  {isGisEnabled() && (sceneModels.length > 0 || isHazardEnabled()) && (
+                  {isGisEnabled() && (sceneModels.length > 0 || isHazardEnabled() || skiScene) && (
                     <React.Suspense fallback={null}>
                       <GeoPanel viewerApiRef={viewerApiRef} panel={!clientMode} />
+                    </React.Suspense>
+                  )}
+
+                  {/* Grandvalira ski twin (`?scene=grandvalira`): 3D pistes/lifts, fly-throughs, status, weather */}
+                  {skiScene && isGisEnabled() && !clientMode && (
+                    <React.Suspense fallback={null}>
+                      <LazySkiPanel viewerApiRef={viewerApiRef} demo />
                     </React.Suspense>
                   )}
 
@@ -5605,7 +6080,7 @@ export default function App() {
                 {!clientMode && effectiveChrome.showValidation && (
                   <>
                     <IdsPanel viewerApiRef={viewerApiRef} onOpenLoader={() => setShowIdsModal(true)} />
-                    <ValidationPanel onJumpToElement={handleJumpToElement} onFrameElements={handleFocusElements} viewer={viewerRef.current} />
+                    <ValidationPanel onJumpToElement={handleJumpToElement} onFrameElements={handleFocusElements} onIsolateElements={handleIsolateFindingElements} viewer={viewerRef.current} />
                   </>
                 )}
               </div>
@@ -5663,11 +6138,28 @@ export default function App() {
       {batchDoorCount !== null && (
         <BatchFolderDoor fileCount={batchDoorCount} onClose={() => setBatchDoorCount(null)} />
       )}
+      {largeFileDoorMb !== null && batchDoorCount === null && !showIdsModal && (
+        <LargeFileDoor sizeMb={largeFileDoorMb} onClose={() => setLargeFileDoorMb(null)} />
+      )}
+      {perfNotice && (
+        <PerfStruggleNotice
+          report={perfNotice}
+          onClose={() => setPerfNotice(null)}
+          onHideCategories={() => openSidebarTab('cats')}
+          onSectionBox={() => { void viewerApiRef.current?.getSections().enableBox('model') }}
+        />
+      )}
+
+      <VersionBanner
+        surface={{ ...versionOfferSurface, modalOpen: showCompareModal }}
+        enabled={rcFlag}
+        onOpenCompare={() => { setCompareEntry('ui'); setCompareFromBanner(true); setShowCompareModal(true) }}
+      />
 
       {/* ── Version comparison (sets of IFCs, IDS across versions, BCF sync) ── */}
       {showCompareModal && (
         <React.Suspense fallback={null}>
-          <CompareModal onClose={() => setShowCompareModal(false)} viewerApiRef={viewerApiRef} />
+          <CompareModal onClose={() => { setShowCompareModal(false); setCompareEntry('ui'); setCompareFromBanner(false) }} viewerApiRef={viewerApiRef} entry={compareEntry} revisionEnabled={rcFlag} onRemoveModels={compareFromBanner ? undefined : async (ids) => { for (const id of ids) await handleRemoveModel(id) }} />
         </React.Suspense>
       )}
 
@@ -5699,7 +6191,7 @@ export default function App() {
         onIsolateCategory={handleIsolateCategory}
         onReveal={handleRevealInTree}
         hiddenCount={hiddenElements.size}
-        isolationActive={isolatedElement != null}
+        isolationActive={isolatedElement != null || findingIsolated}
         onShowAllHidden={handleRestoreVisibility}
       />
 
@@ -5782,14 +6274,6 @@ export default function App() {
         <InviteFeedbackNudge context={invite} onDismiss={dismissFeedbackNudge} />
       )}
 
-      {/* "What would help you most?" — anyone (signed in or not) in the
-          full viewer, after real use of a validated model; the card paces
-          itself (lib/feedback-gate). Never next to the invite's own nudge. */}
-      {feedbackSurfaceOk && result && !feedbackNudgeOpen && (
-        <React.Suspense fallback={null}>
-          <LazyRequestNudge />
-        </React.Suspense>
-      )}
 
       {/* "One of your requests moved" — signed-in users who have asked before. */}
       {accountStatus === 'signed-in' && feedbackSurfaceOk && (

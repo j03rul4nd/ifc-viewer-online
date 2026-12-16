@@ -12,23 +12,28 @@
 // This module is loaded via dynamic import (separate chunk) — never import it
 // statically from entry-path code.
 
+import { variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
 import { createCityLod, type CityLod, type CityLodStats } from './city-lod'
-import { cityTriangleBudget } from './city-cells'
+import { cityTriangleBudget, cityByteBudget, cityAdmitTriangles } from './city-cells'
 import { loadTileJson } from './basemap/tilejson'
 import { OPENFREEMAP_TILEJSON } from './providers'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { buildTerrainPatch, tileNormalizedCenter, TERRAIN_EDGE_FADE, type TerrainPatch } from './geo-terrain'
+import { footprintToMap } from './footprint/to-map'
+import { footprintFromFragments, footprintFromObjects, withOrigin, type FragmentsGeometrySource, type SceneFootprint } from './footprint/scene-adapter'
+import type { Provenance, ProviderRef } from './elevation/types'
+import { MOSAIC_REF_ID } from './elevation/mosaic'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
 import {
   buildBuildingsGeometrySliced,
   type BuildingDetail, type BuildingRange, type ContextTone,
 } from './building-mesh'
 import {
-  createSuppressor, footprintFromBounds, DEFAULT_MARGIN_M,
-  expandPolygon, pointInPolygon,
+  createSuppressor, DEFAULT_MARGIN_M,
+  expandPolygon, pointInPolygon, withAttachedPartsRemoved,
   type FacilityKind, type SuppressionPolicy,
 } from './context-suppression'
 import { createModelStaging, type ModelStaging } from './model-staging'
@@ -76,18 +81,38 @@ import { SHADOW_ROLES, shadowCameraPlan } from './shadow-policy'
 import { depthRangeFor, depthRangeChanged, type DepthRange } from './depth-range'
 import { auditVertical, describeAudit } from './vertical-audit'
 import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } from './vertical-overlay'
+import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
+import type { ProvenanceSource } from './provenance'
+import { getMapStyle } from './basemap/map-styles'
+import {
+  fidelityAllows, fidelityOrthoCap, fidelityProfileById, fidelitySourceFields, planFidelity,
+  type FidelityPlan, type FidelityProfileId,
+} from './scene-presets'
+import { bcnCovers } from './bcn-trees'
+import { setNetOffline } from './net-gate'
+import { createSceneHold } from './scene-hold'
+import { catastroCovers } from './catastro-buildings'
+import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
+import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
+import { setNatureLight } from './natural-ground-shader'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
-  budgetGate, createFrameWatch, TRIANGLE_BUDGET,
+  budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
   type BudgetGate, type DeviceTier, type FrameVerdict, type LayerKey, type SceneLayerStat, type SceneReport,
 } from './scene-budget'
-import { buildSkyEnvironment } from './sky-environment'
+import { buildSkyEnvironment, isSkyWarm, releaseSkyShaders, warmSkyShaders } from './sky-environment'
 import { buildSkyDomePixels, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
 import { createStreetGrading } from './terrain-grading'
 import { clipLineToBox } from './way-clip'
+import {
+  ERROR_BACKOFF_MS, blockBounds, blockKey, blockRequest, blockToFetch, boxAround, createFollowState,
+  doubledBuildings, inBox, mergeDistrict, touchLru, type BlockId,
+} from './district-blocks'
 import { FEATURE_KINDS, type OsmFeature, type FeatureKind } from './osm-features'
-import type { BuildingsRequest, BuildingsResponse } from '../../workers/geo-buildings.worker'
+import type { BuildingsRequest, BuildingsResponse, BuildingsWorkerMessage } from '../../workers/geo-buildings.worker'
+import { applyBuildingPatch, lateUpdateApplies, type CatastroUpdate } from './catastro-late'
+import type { CatastroStatus } from './catastro-source'
 import {
   composeGeoRootTransform, groundAnchorY, mapYawRad, normalizedToLatLon, northDirection, latLonToTile,
   latLonToNormalized, metresToNormalized, type LatLon,
@@ -107,6 +132,7 @@ import {
   applyMode as applySubsurfaceMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor,
   buildSurfaceOutline, pitMaterial, restoreMaterial, saveMaterial, type BurialAssessment, type MaterialState, type SubsurfaceMode,
 } from './subsurface'
+import { nearestScreenPoint } from './point-pick'
 import { buildUndergroundLayer, buildUndergroundTraces, type UndergroundSystem } from './underground-layer'
 
 const log = createLogger('GeoSystem')
@@ -121,6 +147,14 @@ const MAP_MAX_POLAR_RAD = maxPolarFor('surface')
 const SUBSURFACE_SWEEP_FRAMES = 10
 /** Client-side ceiling on a building query, longer than the worker's own. */
 const BUILDINGS_TIMEOUT_MS = 120_000
+/** How long a worker is kept for its late Catastro pass (its own budget is 20 s). */
+const LATE_CATASTRO_WAIT_MS = 25_000
+/** The BCN inventory's download budget is 60 s in the worker: wait a little longer (T-359c). */
+const LATE_TREES_WAIT_MS = 65_000
+/** Longest settled() waits for late passes before answering anyway. */
+const SETTLED_LATE_CAP_MS = 70_000
+/** Longest settled() waits for a scene that is owed but not yet requested. */
+const SCENE_HOLD_CAP_MS = 30_000
 
 /**
  * Cache key for one Overpass query. Four decimals is ~11 m — far finer than the
@@ -365,6 +399,14 @@ export interface GeoSystemContext {
     /** The model's current pivot yaw (radians, about +Y). */
     yawRad?: number
   }> | null
+  /**
+   * The root object of every loaded model (one per model), for the projected
+   * plan footprint (footprint/scene-adapter). Optional: without it the
+   * oriented outlines and then the bounds are used, as before.
+   */
+  getModelObjects?(): THREE.Object3D[] | null
+  /** Per model, its fragments geometry API + root object (GPU meshes drop their vertices). */
+  getModelFragments?(): Array<{ model: FragmentsGeometrySource; object: THREE.Object3D }> | null
   /** Translate one model by a scene-space delta. */
   setModelOffset?(modelId: string, offset: { x: number; y: number; z: number }): void
   /** Turn one model to an absolute pivot yaw about a world point, which stays put. */
@@ -446,6 +488,24 @@ export interface GeoSystemAPI {
    */
   setFeatureLayers(visible: FeatureLayerVisibility): void
   /**
+   * Show or hide the provenance map (T-358): every feature outlined in the
+   * colour of its provenance class. Returns the legend, or null when off,
+   * nothing to draw, or the device is on the low-memory profile (D-354).
+   */
+  setProvenanceOverlay(on: boolean): LegendEntry[] | null
+  /** The provenance source table of the last buildings reply; empty when none. */
+  getProvenanceSources(): readonly ProvenanceSource[]
+  /** The legend of the provenance map as last drawn; null when off (T-359). */
+  getProvenanceLegend(): LegendEntry[] | null
+  /**
+   * The orthophoto draping the relief near the model (T-357): PNOA / ICGC with
+   * its flight date and resolution, asked once per site. Null when the style
+   * has no ortho or the site is outside Spain.
+   */
+  getOrthoProvenance(): Promise<ProvenanceSource | null>
+  /** ms until a dateless ortho answer will be asked again (backoff, max 2), or null. */
+  getOrthoRetryMs(): number | null
+  /**
    * Whether the OSM context yields where the model stands, what the model IS,
    * and any per-layer override of the defaults.
    *
@@ -471,6 +531,14 @@ export interface GeoSystemAPI {
    * placement is invented, and the UI has to be able to say so separately.
    */
   setVehicles(enabled: boolean): void
+  /**
+   * Fidelity profile (T-359a): which optional sources the scene may pull and
+   * with what budget. null = the device default. Takes effect on the next
+   * fetch; the caller rebuilds the surroundings to apply it now.
+   */
+  setFidelityProfile(id: FidelityProfileId | null): void
+  /** The admitted / omitted optional layers at this site, with the budget. */
+  getFidelityPlan(): FidelityPlan
   /** Raycast the map ground plane at client pixel coords → WGS84. */
   pickGround(clientX: number, clientY: number): LatLon | null
   /**
@@ -570,6 +638,11 @@ export interface GeoSystemAPI {
    * see the result (a test, an SDK `done`) is never left waiting on a timer.
    */
   settled(): Promise<void>
+  /**
+   * The host will not build surroundings now (switch off at start-up): drop
+   * the hold enable() set, so settled() does not wait for a scene never asked.
+   */
+  releaseSceneHold(): void
   /** Rebuild the surroundings from memory — the retry after a failed layer. */
   rebuildScene(): Promise<void>
   /**
@@ -585,6 +658,8 @@ export interface GeoSystemAPI {
    * full detail, as before.
    */
   setAutoDetail(on: boolean): void
+  /** The district blocks that follow the camera (dev handle, bench). */
+  getDistrictStats(): { blocks: string[]; fetches: number; inFlight: boolean; busy: boolean; features: number; doubled: number }
   /** What the far city is holding right now; null when it is off. */
   getCityStats(): CityLodStats | null
   /** Scene build progress and results, for the panel. Null to clear. */
@@ -612,6 +687,21 @@ export interface GeoSystemAPI {
   sceneYOfElevation(elevationM: number): number | null
   /** The ground under the map: relief on or off, its exaggeration and the DEM it came from. Null when off. */
   getTerrainInfo(): { relief: boolean; exaggeration: number; source: DemSourceId | null } | null
+  /**
+   * Elevation provider for the relief (lib/geo/elevation). null = the site's
+   * default RGB tiles. Rebuilds the patch only when the choice changed.
+   */
+  setElevationSource?(ref: ProviderRef | null): Promise<void>
+  /** Provenance of the current relief when built from a named provider, else null. */
+  getTerrainProvenance?(): Provenance | null
+  /** Recompute the models' projected plan footprints (after loads/moves). */
+  refreshModelFootprints?(): Promise<void>
+  /** The models' plan as [lon, lat] rings (projected plan when computed, else the box). Empty when off. */
+  getModelFootprint4326?(): Array<Array<[number, number]>>
+  /** How getModelFootprint4326 was obtained (site report). */
+  getModelFootprintMethod?(): 'aabb' | 'projected-hull' | 'projected-outline'
+  /** Why the method is 'aabb' (null when projected or unknown). */
+  getModelFootprintReason?(): string | null
   /** The map's root object (terrain, buildings, trees…): occluders for the solar analysis. Null when off. */
   getContextRoot(): THREE.Object3D | null
   /**
@@ -688,6 +778,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let lastLayerOpts: LayerMeshOptions | null = null
   let verticalOverlay: VerticalOverlay | null = null
   let verticalOverlayOpts: { includeConfident?: boolean } | null = null
+  let provenanceOverlay: ProvenanceOverlay | null = null
+  /** The request survives rebuilds, like verticalOverlayOpts. */
+  let provenanceOverlayOn = false
+  /** Last ortho credit getOrthoProvenance() resolved, for getAttributions(). */
+  let orthoCredit: { lat: number; lon: number; text: string } | null = null
+  /** `sources` of the last buildings reply (T-358); emptied by disable(). */
+  let provenanceSources: readonly ProvenanceSource[] = []
+  /** How Catastro ended for the standing scene (T-361); null = not asked. */
+  let catastroStatus: CatastroStatus | null = null
+  /** Where the canopy's SEEDED trees stand (procedural); from the last tree build. */
+  let seededTreePoints: SeededTreePoint[] = []
+  /** Legend of the provenance map as last drawn, so a rebuild can refresh the store. */
+  let provenanceLegendNow: LegendEntry[] | null = null
   let depthRange: DepthRange | null = null
   /** Reused per frame: the depth re-tune runs in the RAF and must not allocate. */
   const scratchCam = new THREE.Vector3()
@@ -818,12 +921,45 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * against a smaller budget rather than walking straight back into it.
    */
   let budgetScale = 1
+  /**
+   * A scene that is owed but not yet requested (start-up, profile switch):
+   * set SYNCHRONOUSLY so a settled() called in the gap before the rebuild is
+   * registered still waits for it. Released when the surroundings build
+   * lands, or after SCENE_HOLD_CAP_MS (T-359d).
+   */
+  const sceneHold = createSceneHold(SCENE_HOLD_CAP_MS)
+  const holdScene = (): void => sceneHold.hold()
+  const releaseScene = (): void => sceneHold.release()
+  /** The chosen fidelity profile (T-359a); null = device default. */
+  let fidelity: FidelityProfileId | null = null
+
+  function fidelityPlan(opts: { terrainOn?: boolean } = {}): FidelityPlan {
+    const box = placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
+    return planFidelity(fidelity, {
+      lowMemory: forcesFastFidelity(),
+      inCatastro: !!box && catastroCovers([box.west, box.south, box.east, box.north]),
+      inBcn: !!box && bcnCovers(box),
+      orthoStyle: !!provider?.vector && getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa'),
+      terrainOn: opts.terrainOn ?? terrain !== null,
+    })
+  }
+
+  /**
+   * The cached neighbourhood's key: the site AND the sources the profile
+   * admitted, so switching profile refetches (from the caches first).
+   */
+  function siteKey(lat: number, lon: number): string {
+    const f = fidelitySourceFields(fidelityPlan())
+    return `${osmCacheKey(lat, lon)}|${f.offline ? 'off' : 'net'}:${f.catastroHalfM}:${f.bcnTrees ? (f.allowBcnDownload ? 'dl' : 'c') : '-'}`
+  }
   let contextLosses = 0
   let sceneReportCb: ((report: SceneReport) => void) | null = null
   let perfCb: ((verdict: FrameVerdict) => void) | null = null
   const frameWatch = createFrameWatch()
   /** Lowers the basemap's sharpness in a slow view and gives it back after. */
   const basemapQuality = createQualityGovernor()
+  /** DEV only: the bench holds one quality mode to measure it. */
+  let basemapQualityHeld = false
   let contextListeners: { lost: (e: Event) => void; restored: () => void } | null = null
   /** Authored props, once fetched. Null until showcase mode asks for them. */
   let propAssets: Map<string, THREE.BufferGeometry> | null = null
@@ -859,9 +995,27 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     truncated: boolean
     overture: number
     fallback: boolean
+    /** The reply's provenance source table (provenance.ts). */
+    sources: ProvenanceSource[]
   } | null = null
   /** When getOsmContext may ask Overpass again over a cached tiles fallback (ms epoch). */
   let osmRetryAt = 0
+  /**
+   * THE DISTRICT FOLLOWS THE CAMERA (district-blocks): extra full-detail blocks
+   * fetched where the camera rests, most recently looked-at last. They belong
+   * to one anchor (`extraAnchorKey`); a new anchor drops them.
+   */
+  const extraBlocks = new Map<string, { id: BlockId; features: OsmFeature[] }>()
+  let extraAnchorKey: string | null = null
+  /** Feature ids that came from extra blocks: their ways are not clipped to the fine patch. */
+  let extraIds = new Set<string>()
+  let followState = createFollowState()
+  /** A block fetch failed: the zone stays at the cells' level for a while (panel notice). */
+  let districtBusy = false
+  /** Worker requests made for extra blocks (dev handle, bench). */
+  let blockFetches = 0
+  /** Extra blocks whose rebuild has landed: only these are left out of the city cells. */
+  let drawnBlocks = new Set<string>()
   /** Crossings derived from the cached features, recomputed when they change. */
   let crossingsCache: { features: unknown; list: WaterCrossing[] } | null = null
   /** The current specks, and the live sea that drives them (marine-feed). */
@@ -956,9 +1110,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * enumerate them; the axis-aligned bounds are the last resort, coarse for a
    * rotated model but never absent.
    */
-  function modelPlanPolygons(): THREE.Vector2[][] {
+  function modelPlanPolygons(projectedOnly = false): THREE.Vector2[][] {
     if (!geoRoot || !placement) return []
     const scratch = new THREE.Vector3()
+    const mToNEarly = metresToNormalized(placement.lat)
     // geoRoot carries placement, yaw and scale, so its inverse is exactly the
     // world -> normalized-planar conversion every layer is drawn in. Deriving it
     // here rather than recomposing the transform by hand is what keeps this
@@ -972,6 +1127,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const n = toNormalized(c.x, c.z)
         return new THREE.Vector2(n.x, n.y)
       })
+
+    // The REAL plan, projected from each model's own geometry (T-344b), when
+    // it has been computed: an L-shaped or courtyard block is not its box.
+    const boundsEarly = ctx.getActiveModelBounds()
+    if (projectedFootprints && projectedFootprints.length > 0 && boundsEarly) {
+      const polys = projectedFootprints.flatMap((pf) => footprintToMap(
+        pf.footprint, boundsEarly, withOrigin(toNormalized, pf.originX, pf.originZ),
+        facilityKind, DEFAULT_MARGIN_M * mToNEarly,
+      ).footprints.map((f) => f.polygon)).filter((poly) => poly.length >= 3)
+      if (polys.length > 0) return polys
+    }
+    // A box is fine for deleting the OSM block under a model, but far too
+    // coarse to trim streets against: a wedge's box covers the road beside it.
+    if (projectedOnly) return []
 
     // Prefer the ORIENTED outlines. A building at an angle to the world axes —
     // which, on the Cerda grid, is every building — has an axis-aligned box
@@ -988,9 +1157,70 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const bounds = ctx.getActiveModelBounds()
     if (!bounds) return []
     const mToN = metresToNormalized(placement.lat)
-    return [footprintFromBounds(
-      bounds, toNormalized, facilityKind, DEFAULT_MARGIN_M * mToN,
-    ).polygon]
+    return footprintToMap(null, bounds, toNormalized, facilityKind, DEFAULT_MARGIN_M * mToN)
+      .footprints.map((f) => f.polygon)
+  }
+
+  /** The models' plan in EPSG:4326 for site queries (official flood, reports). */
+  function modelPlanRings4326(): Array<Array<[number, number]>> {
+    if (!geoRoot || !placement) return []
+    const bounds = ctx.getActiveModelBounds()
+    if (!bounds) return []
+    const scratch = new THREE.Vector3()
+    const toNormalized = (wx: number, wz: number): { x: number; y: number } => {
+      const local = geoRoot!.worldToLocal(scratch.set(wx, 0, wz))
+      return { x: local.x, y: local.y }
+    }
+    const marginN = DEFAULT_MARGIN_M * metresToNormalized(placement.lat)
+    if (projectedFootprints && projectedFootprints.length > 0) {
+      const rings = projectedFootprints.flatMap((pf) => footprintToMap(
+        pf.footprint, bounds, withOrigin(toNormalized, pf.originX, pf.originZ), facilityKind, marginN,
+      ).rings4326).filter((r) => r.length >= 3)
+      if (rings.length > 0) return rings
+    }
+    return footprintToMap(null, bounds, toNormalized, facilityKind, marginN).rings4326
+  }
+
+  /** Per model, its projected plan (re-centred frame + origin), once computed. */
+  let projectedFootprints: SceneFootprint[] | null = null
+  let footprintRun = 0
+  /** Why the projected footprint is missing (AABB fallback), for the report. */
+  let footprintReason: string | null = null
+  async function computeModelFootprints(): Promise<void> {
+    const frags = ctx.getModelFragments?.() ?? null
+    const roots = ctx.getModelObjects?.()
+    if ((!frags || frags.length === 0) && (!roots || roots.length === 0)) { projectedFootprints = null; return }
+    const run = ++footprintRun
+    const t0 = performance.now()
+    const out: SceneFootprint[] = []
+    footprintReason = null
+    if (frags && frags.length) {
+      for (const f of frags) {
+        f.object.updateMatrixWorld(true)
+        const fp = await footprintFromFragments(f.model, f.object.matrixWorld)
+        if (run !== footprintRun) return
+        if (fp.footprint) { out.push(fp); if (fp.reason) footprintReason = fp.reason }
+        else footprintReason = fp.reason ?? 'no footprint'
+      }
+    } else {
+      for (const root of roots ?? []) {
+        let fp: SceneFootprint
+        try { fp = await footprintFromObjects([root]) } catch (e) { footprintReason = e instanceof Error ? e.message : String(e); continue }
+        if (run !== footprintRun) return
+        if (fp.footprint) out.push(fp)
+      }
+    }
+    projectedFootprints = out.length > 0 ? out : null
+    log.info(`projected footprints: ${out.length}/${(frags?.length || roots?.length) ?? 0} models (${frags?.length ? "fragments" : "meshes"}), ${(performance.now() - t0).toFixed(0)} ms`)
+    if (osmFeatures && footprintKey() !== builtFootprintKey) void requestRebuild()
+  }
+
+  /** Chosen elevation provider; null = default tiles. */
+  let elevationRef: ProviderRef | null = null
+  const elevationKey = (r: ProviderRef | null): string => {
+    if (!r) return ''
+    const f = r.params?.file as { name?: string; size?: number; lastModified?: number } | undefined
+    return `${r.id}|${f ? `${f.name}:${f.size}:${f.lastModified}` : ''}|${r.params?.paidEnabled === true}`
   }
 
   /**
@@ -1001,15 +1231,45 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * polygon would come up straight through the model, which is the very artefact
    * suppression exists to prevent, arriving by a new route.
    */
-  function modelExclusion(): ((nx: number, ny: number) => boolean) | null {
-    if (!suppressContext) return null
+  /** Garden rings around the model, innermost first: [metres, share of trees kept]. */
+  const TREE_GARDEN_RINGS_M: ReadonlyArray<readonly [number, number]> = [[22, 0], [34, 0.3], [46, 0.55], [58, 0.8]]
+  /** The model's plan plus 1.5 m: ground nothing may grow on (T-367). */
+  function modelFootprint(): ((nx: number, ny: number) => boolean) | null {
+    if (!placement) return null
+    const polys = modelPlanPolygons()
+    if (polys.length === 0) return null
+    const grown = polys.map((poly) => expandPolygon(poly, 1.5 * metresToNormalized(placement!.lat)))
+    return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+  }
+  function modelExclusion(forTrees = false): ((nx: number, ny: number) => boolean) | null {
+    // Trees never grow through the model, whether or not the context around
+    // it is suppressed (T-364): a wood planted across the house is always wrong.
+    if (!suppressContext && !forTrees) return null
+    if (!placement) return null
     const polys = modelPlanPolygons()
     if (polys.length === 0) return null
     // A tree is a point with a crown; a couple of metres of clearance keeps
-    // branches out of the facades rather than merely out of the plan.
-    const clearance = DEFAULT_MARGIN_M * metresToNormalized(placement!.lat) * 2
-    const grown = polys.map((poly) => expandPolygon(poly, clearance))
-    return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+    // branches out of the facades rather than merely out of the plan. Trees
+    // get a garden around the house: 15 m.
+    const mToN = metresToNormalized(placement.lat)
+    if (!forTrees) {
+      const grown = polys.map((poly) => expandPolygon(poly, DEFAULT_MARGIN_M * 2 * mToN))
+      return (nx, ny) => grown.some((g) => pointInPolygon({ x: nx, y: ny }, g))
+    }
+    // T-365: a hard 15 m ring still left the house sunk in a wood. Trees now
+    // keep 22 m clear and then thin out gradually to 58 m, so the house stands
+    // in an open garden that blends into the wood instead of a cut-out hole.
+    const rings = TREE_GARDEN_RINGS_M.map(([m, keep]) => ({ keep, polys: polys.map((poly) => expandPolygon(poly, m * mToN)) }))
+    return (nx, ny) => {
+      const p = { x: nx, y: ny }
+      for (const r of rings) {
+        if (!r.polys.some((g) => pointInPolygon(p, g))) continue
+        if (r.keep <= 0) return true
+        // Stable per position: a tree that survives keeps surviving.
+        return variate(`${Math.round(nx / mToN)},${Math.round(ny / mToN)}`, 41) > r.keep
+      }
+      return false
+    }
   }
 
   /**
@@ -1113,6 +1373,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let correctedPatch: TerrainPatch | null = null
   /** Rebuilding costs a PMREM pass, so a slider drag must not do it per frame. */
   let skyTimer: ReturnType<typeof setTimeout> | null = null
+  /** A sky is waiting for its shaders (`skyShadersReady`). */
+  let skyWarmPending = false
 
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
@@ -1204,8 +1466,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     async enable(p, prov) {
       if (disposed || engine) return
+      // The initial scene is owed from now: settled() waits for it (T-359d).
+      holdScene()
       placement = p
       provider = prov
+      // Off the critical path: time-sliced, re-filters the scene when ready.
+      void computeModelFootprints().catch((err: unknown) => log.warn('projected footprint failed:', err instanceof Error ? err.message : err))
 
       // 1 — snapshot everything we are about to touch (INV-3)
       snapshot = takeSnapshot()
@@ -1287,7 +1553,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           if (verdict) {
             // Basemap sharpness goes first — cheapest thing on screen to lose —
             // and comes back once the view is fast again (tile-quality).
-            const q = basemapQuality.step(engine.getQuality(), verdict)
+            // DEV bench (`__basemapQuality.hold`) pins the mode to measure it.
+            const q = basemapQualityHeld ? null : basemapQuality.step(engine.getQuality(), verdict)
             if (q) engine.setQuality(q)
             perfCb?.(verdict)
           }
@@ -1335,6 +1602,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       buildingsMesh = null
       osmFeatures = null
       buildingsEnabled = false
+      extraBlocks.clear()
+      extraAnchorKey = null
+      drawnBlocks = new Set()
+      followState = createFollowState()
+      districtBusy = false
       stopLookAnim()
       staging?.dispose()
       staging = null
@@ -1351,6 +1623,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       provider = null
       lastLayerOpts = null
       verticalOverlayOpts = null
+      provenanceOverlayOn = false
+      provenanceSources = []
+      dropLateCatastro()
+      seededTreePoints = []
+      provenanceLegendNow = null
+      clearProvenanceOverlay()
       depthRange = null
 
       restoreSnapshot()
@@ -1399,6 +1677,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
         keepHalfM: BUILDINGS_HALF_SIZE_M + 50,
+        // The worker merges a partial DEM with Terrarium, but only if it
+        // covers the model itself: tell it how big the model is.
+        elevation: elevationRef ? {
+          ...elevationRef,
+          params: { ...elevationRef.params, footprintRadiusM: bounds ? Math.hypot(bounds.size.x, bounds.size.z) / 2 : 50 },
+        } : {
+          // Automatic: the ranked multi-source mosaic (T-356, elevation/mosaic).
+          id: MOSAIC_REF_ID,
+          params: { footprintRadiusM: bounds ? Math.hypot(bounds.size.x, bounds.size.z) / 2 : 50 },
+        },
+        orthoLevelCap: fidelityOrthoCap(fidelityPlan({ terrainOn: true })),
       })
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch
@@ -1406,6 +1695,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return
       }
       terrain = patch
+      patch.setPavement(contextDetail === 'showcase')
       geoRoot.add(patch.group)
       applyMapLevel()
       // The ground under the anchor is now measured: stand the model on it.
@@ -1546,6 +1836,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         : Promise.resolve()).then(() => applyBuildings(enabled))
       const run = { enabled, promise }
       buildingsRun = run
+      if (enabled) {
+        holdScene()
+        void promise.catch(() => undefined).then(() => { if (buildingsRun === run || buildingsRun === null) releaseScene() })
+      }
       void promise.catch(() => undefined).then(() => { if (buildingsRun === run) buildingsRun = null })
       return promise
     },
@@ -1558,6 +1852,30 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (osmFeatures) void requestRebuild()
     },
 
+    getProvenanceSources() {
+      // The viewer's own source joins the table only while it has trees on the map.
+      return seededTreePoints.length > 0 ? sceneProvenance().sources : provenanceSources
+    },
+    async getOrthoProvenance() {
+      if (!placement || !provider?.vector) { orthoCredit = null; return null }
+      if (!getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa')) { orthoCredit = null; return null }
+      const { lat, lon } = placement
+      const info = await orthoInfoForSite(lat, lon)
+      const src = info ? orthoProvenanceSource(info, new Date().toISOString()) : null
+      // Kept for the synchronous getAttributions(), keyed to the site it answers.
+      orthoCredit = src?.attribution ? { lat, lon, text: src.attribution } : null
+      return src
+    },
+    getOrthoRetryMs() {
+      return placement ? orthoRetryInMs(placement.lat, placement.lon) : null
+    },
+    getProvenanceLegend() {
+      return provenanceOverlayOn ? provenanceLegendNow : null
+    },
+    setProvenanceOverlay(on) {
+      provenanceOverlayOn = on && fidelityAllows(fidelityPlan(), 'provenance')
+      return applyProvenanceOverlay()
+    },
     setFeatureLayers(visible) {
       const before = wantedLayers()
       layerVisibility = { ...visible }
@@ -1565,6 +1883,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // rebuilt: switching off removes that layer's objects, switching on
       // builds that layer alone against the prelude already solved.
       void updateLayerSet(before, wantedLayers())
+    },
+
+    setFidelityProfile(id) {
+      const before = fidelityPlan().profile
+      fidelity = id
+      // The host rebuilds the surroundings under the new profile: owed now.
+      if (buildingsEnabled && fidelityPlan().profile !== before) holdScene()
+      // Offline: no map tile (basemap, DEM, ortho) leaves the page either.
+      setNetOffline(fidelityPlan().profile === 'offline')
+      if (!fidelityAllows(fidelityPlan(), 'provenance') && provenanceOverlayOn) {
+        provenanceOverlayOn = false
+        applyProvenanceOverlay()
+      }
+    },
+
+    getFidelityPlan() {
+      return fidelityPlan()
     },
 
     setVehicles(enabled) {
@@ -1597,10 +1932,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // first; the relief changes over when they are ready.
       if (surfaceQuality() === 'detailed') {
         void prebakeSurfaceTextures().then(() => {
-          if (contextDetail === level) terrain?.setQuality(surfaceQuality())
+          if (contextDetail === level) { terrain?.setQuality(surfaceQuality()); terrain?.setPavement(level === 'showcase') }
         })
       } else {
         terrain?.setQuality(surfaceQuality())
+        terrain?.setPavement(contextDetail === 'showcase')
       }
       if (osmFeatures) void requestRebuild()
     },
@@ -1639,7 +1975,22 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     getAttributions() {
-      const list = engine?.getAttributions() ?? []
+      const list = [...(engine?.getAttributions() ?? [])]
+      // The ortho draping the relief (ICGC / PNOA with flight date), as the
+      // on-screen credits list it. Last answer of getOrthoProvenance(), only
+      // while the style still drapes an ortho and the site has not moved.
+      if (orthoCredit && placement && provider?.vector
+        && orthoCredit.lat === placement.lat && orthoCredit.lon === placement.lon
+        && getMapStyle(provider.vector.styleId).rasters.some((r) => r.source === 'pnoa')
+        && !list.some((l) => l.includes(orthoCredit!.text))) list.push(orthoCredit.text)
+      // Every dataset the drawn buildings came from (Catastro, Overture…), as
+      // the on-screen credits list them (useGeoController → withSourceCredits).
+      if (buildingsEnabled && osmFeatures) {
+        for (const src of api.getProvenanceSources()) {
+          const credit = src.attribution?.trim()
+          if (credit && !list.some((l) => l.includes(credit))) list.push(credit)
+        }
+      }
       // Copernicus asks to be credited wherever its data is shown; Open-Meteo is CC BY 4.0.
       return marine ? [...list, 'Ocean currents: E.U. Copernicus Marine Service Information · Open-Meteo (CC BY 4.0)'] : list
     },
@@ -1655,6 +2006,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // from it. Idempotent — the same placement resolves to the same transform.
       if (!geoRoot || !placement) return
       applyPlacement(placement)
+      void computeModelFootprints().catch(() => undefined)
       // A model arriving, leaving or moving changes WHICH mapped context it
       // replaces. The scene was filtered against the models present when it
       // was built: open the Oriental Pearl after the Shanghai Tower and the
@@ -1672,7 +2024,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     pickContextFeature(clientX, clientY) {
-      return pickFeatureAt(clientX, clientY)
+      return pickFeatureAt(clientX, clientY, true)
     },
 
     setHiddenFeatures(ids) {
@@ -1686,7 +2038,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (osmFeatures) void requestRebuild()
     },
 
+    releaseSceneHold() {
+      releaseScene()
+    },
+
     async settled() {
+      await sceneHold.wait()
       if (buildDebounce !== null) {
         clearTimeout(buildDebounce)
         buildDebounce = null
@@ -1697,6 +2054,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       while (buildWaiters.length > 0) {
         await new Promise<void>((resolve) => { buildWaiters.push(() => resolve()) })
       }
+      // The final scene includes the late passes (Catastro, BCN trees): wait
+      // for one still pending, capped, then for the partial build it causes.
+      if (lateCatastro) {
+        await new Promise<void>((resolve) => {
+          const t = setTimeout(resolve, SETTLED_LATE_CAP_MS)
+          lateWaiters.push(() => { clearTimeout(t); resolve() })
+        })
+        while (buildWaiters.length > 0) {
+          await new Promise<void>((resolve) => { buildWaiters.push(() => resolve()) })
+        }
+      }
     },
 
     async rebuildScene() {
@@ -1704,7 +2072,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       await requestRebuild()
     },
 
-    setAutoDetail(on) { autoDetail = on },
+    setAutoDetail(on) {
+      if (on === autoDetail) return
+      autoDetail = on
+      // "Detail by distance" off = only the anchor's district.
+      if (extraBlocks.size > 0) refreshDistrict()
+    },
+
+    getDistrictStats() {
+      return {
+        blocks: [...extraBlocks.keys()],
+        fetches: blockFetches,
+        inFlight: followState.inFlight,
+        busy: districtBusy,
+        features: osmFeatures?.length ?? 0,
+        doubled: osmFeatures ? doubledBuildings(osmFeatures) : 0,
+      }
+    },
 
     getCityStats() { return cityLod && autoDetail ? cityLod.stats() : null },
 
@@ -1795,9 +2179,40 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
     },
 
+    async setElevationSource(ref) {
+      if (elevationKey(ref) === elevationKey(elevationRef)) return
+      elevationRef = ref
+      if (terrain && engine) {
+        teardownTerrain()
+        // Awaited, so the caller learns when the relief is back, or why not.
+        await api.setTerrain(true)
+      }
+    },
+
+    getTerrainProvenance() {
+      return terrain?.provenance ?? null
+    },
+
+    refreshModelFootprints() {
+      return computeModelFootprints()
+    },
+
+    getModelFootprint4326() {
+      return modelPlanRings4326()
+    },
+
+    getModelFootprintReason() {
+      return footprintReason
+    },
+
+    getModelFootprintMethod() {
+      if (!projectedFootprints?.length) return 'aabb' as const
+      return projectedFootprints.every((pf) => pf.footprint?.method === 'hull') ? 'projected-hull' as const : 'projected-outline' as const
+    },
+
     async getOsmContext() {
       if (!geoRoot || !placement) return null
-      const key = osmCacheKey(placement.lat, placement.lon)
+      const key = siteKey(placement.lat, placement.lon)
       // A neighbourhood from the vector tiles (Overpass was busy) has no
       // watercourses or walls: ask Overpass again — at most once a minute,
       // keeping the tiles' version if it is still busy.
@@ -1811,7 +2226,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           halfSizeM: BUILDINGS_HALF_SIZE_M,
           forceFallback: devForceFallback(),
           modelPlan: modelPlanPolygons().map((poly) => poly.map((p) => ({ x: p.x, y: p.y }))),
-        })
+          // F5/F6: Catastro, BCN trees and offline mode as the fidelity profile admits.
+          ...fidelitySourceFields(fidelityPlan()),
+        }, key)
         if (!geoRoot || !placement) return null
         if (reply.type === 'error') {
           if (!retry) throw new Error(reply.message)
@@ -1819,7 +2236,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           osmCache = {
             key, features: reply.features, counts: reply.counts, hydro: reply.hydro,
             truncated: reply.truncated, overture: reply.overture, fallback: reply.fallback === true,
+            sources: reply.sources ?? [],
           }
+          provenanceSources = osmCache.sources
         }
         if (osmCache?.fallback) osmRetryAt = Date.now() + 60_000
       }
@@ -1890,6 +2309,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     dispose() {
+      setNetOffline(false)
       api.disable()
       disposed = true
     },
@@ -2012,7 +2432,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** The triangle budget in force right now. */
   function currentBudget(): number {
-    return budgetLifted ? Number.POSITIVE_INFINITY : TRIANGLE_BUDGET[deviceTier()] * budgetScale
+    return budgetLifted ? Number.POSITIVE_INFINITY : TRIANGLE_BUDGET[deviceTier()] * budgetScale * fidelityProfileById(fidelityPlan().profile).triangleScale
   }
 
   function deviceTier(): DeviceTier {
@@ -2184,6 +2604,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!geoRoot || !placement || !osmFeatures) {
       clearScene()
       lastPrelude = null
+      seededTreePoints = []
       layerStats = new Map()
       emitReport()
       return 0
@@ -2296,6 +2717,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // Stats for kinds this build did not own (switched off) are gone with
       // their objects; keep the rest in cascade order for the panel.
       for (const key of [...layerStats.keys()]) if (!wanted.has(key)) layerStats.delete(key)
+      if (!wanted.has('tree')) seededTreePoints = []
     }
     layerStats = new Map(
       BUILD_PHASES.flat().filter((k) => layerStats.has(k)).map((k) => [k, layerStats.get(k)!]),
@@ -2306,6 +2728,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // layer would be a rude way to answer a question about data we hold.
     lastLayerOpts = prelude.opts
     if (verticalOverlayOpts) applyVerticalOverlay()
+    if (provenanceOverlayOn) applyProvenanceOverlay()
     fitShadowCamera()
     // A different scene deserves a fresh verdict: the old one described the
     // geometry just replaced. Resetting is also what lets adaptive quality take
@@ -2366,7 +2789,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const kept = hiddenFeatureIds.size > 0
       ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id))
       : osmFeatures!
-    const suppressed = suppressContext ? kept.filter(modelSuppressor()) : kept
+    const suppressed = suppressContext
+      ? withAttachedPartsRemoved(kept, kept.filter(modelSuppressor()), { lat: 1 / 111_320, lon: 1 / (111_320 * Math.cos((p.lat * Math.PI) / 180)) })
+      : kept
     // LANDMARKS: in Showcase, a loaded hand-built model replaces the mapped
     // feature it stands for (the building, or the sculpture node). One that no
     // mapped feature stands for is found by the loaded box instead.
@@ -2639,7 +3064,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // task: a district's road network is over a million vertices, and the
       // builder hands the thread back between features, ribbons and junctions.
       case 'road': case 'rail': {
-        const built = await buildLinearLayerSliced(features, key, opts, { alive })
+        // Roads keep clear of the loaded models as of OSM buildings; the
+        // model's own OSM outline was suppressed, so its plan stands in.
+        const linearOpts = key === 'road' && suppressContext
+          ? { ...opts, solidFootprints: modelPlanPolygons(true) }
+          : opts
+        const built = await buildLinearLayerSliced(features, key, linearOpts, { alive })
         if (built === undefined) return undefined
         reportSurfaceLoss(key, features, built)
         return { objects: built ? [built.object] : [] }
@@ -2702,8 +3132,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
 
       case 'tree': {
-        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
+        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: modelExclusion(true) ?? s.exclusion, footprintAt: modelFootprint() }, { alive })
         if (built === undefined) return undefined
+        seededTreePoints = built?.seeded ?? []
         return { objects: built ? [built.object] : [] }
       }
     }
@@ -2771,6 +3202,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       contextLosses,
       skipped: layers.filter((l) => l.status === 'skipped').map((l) => l.key),
       failed: layers.filter((l) => l.status === 'failed').map((l) => l.key),
+      districtBusy,
+      catastro: catastroStatus ?? undefined,
     })
   }
 
@@ -2792,6 +3225,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     const restored = (): void => {
       frameWatch.pause(performance.now() + REBUILD_GRACE_MS)
+      // The city's meshes keep no CPU copy for three to re-upload: rebuild them.
+      cityLod?.contextRestored()
       if (osmFeatures && geoRoot) void requestRebuild()
     }
     canvas.addEventListener('webglcontextlost', lost)
@@ -2815,6 +3250,47 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * heights are guesses, but WHERE they are — which is what tells you a
    * district's guesses are all one unmapped interchange rather than scattered.
    */
+  function clearProvenanceOverlay(): void {
+    if (!provenanceOverlay) return
+    provenanceOverlay.object.removeFromParent()
+    disposeProvenanceOverlay(provenanceOverlay)
+    provenanceOverlay = null
+  }
+
+  /** Rebuild the provenance map from the features held; off frees its GPU memory. */
+  /** Features + sources of the scene, the seeded canopy included as `procedural`. */
+  function sceneProvenance(): { features: OsmFeature[]; sources: readonly ProvenanceSource[] } {
+    const base = lastPrelude?.features ?? osmCache?.features ?? []
+    if (seededTreePoints.length === 0) return { features: [...base], sources: provenanceSources }
+    const seeded = seededTreeFeatures(seededTreePoints, provenanceSources)
+    return { features: [...base, ...seeded.features], sources: seeded.sources }
+  }
+
+  function applyProvenanceOverlay(): LegendEntry[] | null {
+    provenanceLegendNow = drawProvenanceOverlay()
+    return provenanceLegendNow
+  }
+
+  function drawProvenanceOverlay(): LegendEntry[] | null {
+    clearProvenanceOverlay()
+    if (!provenanceOverlayOn) return null
+    // D-354: off on the low-memory phone profile — a second copy of every
+    // outline is exactly what that budget cannot afford.
+    if (isLowMemoryDevice()) return null
+    const { features, sources } = sceneProvenance()
+    if (!geoRoot || !osmCache || features.length === 0) return null
+    const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
+    if (!frame) return null
+    const built = buildProvenanceOverlay(features, sources, {
+      groundZ: (nx, ny) => frame.groundZ(nx, ny),
+      liftZ: frame.mToN * 0.5,
+    })
+    if (!built) return null
+    provenanceOverlay = built
+    geoRoot.add(built.object)
+    return built.legend
+  }
+
   function setVerticalOverlay(opts: { includeConfident?: boolean } | null): string {
     verticalOverlayOpts = opts
     return applyVerticalOverlay()
@@ -2947,8 +3423,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const role = SHADOW_ROLES[kind]
     object.traverse((o) => {
       if (!(o as THREE.Mesh).isMesh) return
-      o.castShadow = role.cast
-      o.receiveShadow = role.receive
+      // Decals (contact shadows) neither cast nor take the sun's shadow.
+      const decal = !!o.userData.noShadow
+      o.castShadow = role.cast && !decal
+      o.receiveShadow = role.receive && !decal
     })
     geoRoot!.add(object)
     const list = layerObjects.get(kind)
@@ -2962,6 +3440,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applySky(): void {
     if (!engine) return
     aimKeyLight()
+    if (!skyShadersReady()) return
     // The sun moved, and it is painted on the dome as well as in the light.
     applyBackdrop()
     const next = buildSkyEnvironment(ctx.renderer, {
@@ -3001,6 +3480,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       Math.sin(alt),
       -Math.cos(alt) * Math.cos(az),
     ).multiplyScalar(distance)
+    aimNatureLight()
+  }
+
+  /** The painted mountain ground follows the same sun, in the look's colours (T-364). */
+  function aimNatureLight(): void {
+    const light = mapLook ? currentLight() : null
+    if (!light) { setNatureLight(null); return }
+    const az = (sunNow().az * Math.PI) / 180
+    const alt = (sunNow().alt * Math.PI) / 180
+    setNatureLight(new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az)),
+      light.keyColor, light.sky.zenith)
   }
 
   /**
@@ -3011,6 +3501,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyLook(): void {
     if (!mapLook || !engine) return
     const light = currentLight()!
+    aimNatureLight()
     setFacadeLook(BUILDING_FINISHES[mapLook.finish], light)
     engine.setTint(light.mapTint)
     ctx.renderer.toneMappingExposure = light.exposure
@@ -3048,6 +3539,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyBackdrop(): void {
     const light = currentLight()
     if (!light || !engine) return
+    if (!skyShadersReady()) return
     const sun = sunNow()
     const px = buildSkyDomePixels({
       zenith: light.sky.zenith, horizon: light.sky.horizon, haze: light.fog,
@@ -3112,6 +3604,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // geoRoot's scale is metres per normalized unit at this latitude.
       texelN: pixelM / geoRoot.scale.x,
       dpr: Math.min(2, Math.max(1, Math.round(lod.effectiveDpr * 4) / 4)),
+      // How steeply the ground is seen: street names painted on it are left
+      // out below 20° (terrain-detail, streetNamesReadable).
+      // The camera's own pitch, not the (capped) focus point: on a slope
+      // the capped point would read steeper than the view really is.
+      viewAngleRad: Math.asin(Math.max(0, Math.min(1, -detailDir.y))),
     })
     updateCity(local.x, local.y, distance)
   }
@@ -3126,22 +3623,126 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const on = autoDetail && buildingsEnabled && layerVisibility.building
     cityLod.group.visible = on
     cityLod.setTone(contextTone)
-    cityLod.setBudget(cityTriangleBudget(deviceTier(), isMemoryConstrained()) * (budgetLifted ? 3 : 1))
+    const lift = budgetLifted ? 3 : 1
+    cityLod.setBudget(cityAdmitTriangles(
+      cityTriangleBudget(deviceTier(), isMemoryConstrained()) * lift,
+      cityByteBudget(deviceTier(), isMemoryConstrained()) * lift,
+    ))
     // The district's box, once it has buildings of its own to show there.
     const anchorN = latLonToNormalized(placement.lat, placement.lon)
     const halfN = BUILDINGS_HALF_SIZE_M / geoRoot.scale.x
     // (Features kept from another anchor do not count: nothing is drawn here.)
     const districtHere = !!osmFeatures && osmFeatures.length > 0
-      && osmCache?.key === osmCacheKey(placement.lat, placement.lon)
-    cityLod.setExclude(districtHere
-      ? { minNx: anchorN.nx - halfN, maxNx: anchorN.nx + halfN, minNy: anchorN.ny - halfN, maxNy: anchorN.ny + halfN }
-      : null)
+      && osmCache?.key === siteKey(placement.lat, placement.lon)
+    if (districtHere && on) followDistrict(focusNx, focusNy, distanceM)
+    const boxes = districtHere
+      ? [{ minNx: anchorN.nx - halfN, maxNx: anchorN.nx + halfN, minNy: anchorN.ny - halfN, maxNy: anchorN.ny + halfN }]
+      : []
+    if (districtHere && autoDetail) {
+      // Only blocks already drawn (no hole while their rebuild runs), in a
+      // stable order (setExclude compares by value and resets on change).
+      for (const k of [...drawnBlocks].sort()) {
+        const b = extraBlocks.get(k)
+        if (!b) continue
+        const box = blockBounds(b.id)
+        const sw = latLonToNormalized(box.south, box.west)
+        const ne = latLonToNormalized(box.north, box.east)
+        boxes.push({
+          minNx: Math.min(sw.nx, ne.nx), maxNx: Math.max(sw.nx, ne.nx),
+          minNy: Math.min(sw.ny, ne.ny), maxNy: Math.max(sw.ny, ne.ny),
+        })
+      }
+    }
+    cityLod.setExclude(boxes.length > 0 ? boxes : null)
     const frame = bareGroundFrame()
     cityLod.update(
       on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
       frame ? { key: frame, z: (nx, ny) => frame.groundZ(nx, ny) } : null,
       { lat: placement.lat, lon: placement.lon },
     )
+  }
+
+  /** The anchor's district box (the ±700 m of before), lat/lon. */
+  function anchorDistrictBox(): ReturnType<typeof boxAround> | null {
+    return placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
+  }
+
+  /**
+   * What the build draws: the anchor's features plus, with "Detail by
+   * distance" on, the extra blocks' — each building once (district-blocks).
+   */
+  function districtFeatures(): OsmFeature[] {
+    const anchor = osmCache?.features ?? []
+    const key = placement ? siteKey(placement.lat, placement.lon) : null
+    if (extraAnchorKey !== key) { extraBlocks.clear(); extraAnchorKey = key }
+    const box = anchorDistrictBox()
+    if (!autoDetail || extraBlocks.size === 0 || !box) { extraIds = new Set(); return anchor }
+    const merged = mergeDistrict(anchor, box, [...extraBlocks.values()])
+    extraIds = new Set(merged.slice(anchor.length).map((f) => f.id))
+    return merged
+  }
+
+  /** Re-merge and rebuild after a block came or went. */
+  function refreshDistrict(): void {
+    if (!buildingsEnabled || !geoRoot || !osmCache || osmCache.features.length === 0) return
+    osmFeatures = districtFeatures()
+    const keys = autoDetail ? [...extraBlocks.keys()] : []
+    void requestRebuild().then(() => { drawnBlocks = new Set(keys) }, () => {})
+  }
+
+  /**
+   * Per frame, from updateCity: when the camera has rested near the ground
+   * over a place no live block covers, fetch that block (one at a time, ≥ 10 s
+   * apart, cached per block — district-blocks).
+   */
+  function followDistrict(focusNx: number, focusNy: number, distanceM: number): void {
+    if (!placement) return
+    // The minute of quiet is over: the note goes, the next rest may retry.
+    if (districtBusy && performance.now() >= followState.quietUntil) { districtBusy = false; emitReport() }
+    const focus = normalizedToLatLon(focusNx, focusNy)
+    const anchorBox = anchorDistrictBox()
+    const id = blockToFetch(followState, { focus, distanceM, now: performance.now() }, (p) => {
+      if (anchorBox && inBox(p, anchorBox)) return true
+      for (const b of extraBlocks.values()) if (inBox(p, blockBounds(b.id))) return true
+      return false
+    })
+    if (id) { void fetchBlock(id); return }
+    // Looking at a live block keeps it the most recent (no rebuild: same set).
+    const last = [...extraBlocks.keys()].pop()
+    for (const [k, b] of extraBlocks) {
+      if (k !== last && inBox(focus, blockBounds(b.id))) { touchLru(extraBlocks, k, b); break }
+    }
+  }
+
+  async function fetchBlock(id: BlockId): Promise<void> {
+    const state = followState
+    const anchorKey = extraAnchorKey
+    state.inFlight = true
+    state.lastRequestAt = performance.now()
+    blockFetches++
+    const req = blockRequest(id)
+    let reply: BuildingsResponse | null = null
+    try {
+      reply = await runBuildingsWorker({
+        type: 'fetch-buildings', id: crypto.randomUUID(),
+        lat: req.lat, lon: req.lon, halfSizeM: req.halfSizeM,
+        forceFallback: devForceFallback(),
+      })
+    } catch { reply = null }
+    state.inFlight = false
+    state.lastRequestAt = performance.now()
+    // Another anchor, or the map went away, while it ran: drop it.
+    if (state !== followState || anchorKey !== extraAnchorKey || !geoRoot) return
+    // Overpass busy or failing (the worker's tiles fallback counts too: it has
+    // no streets or props to add): wait a minute, the cells stay there.
+    if (!reply || reply.type === 'error' || reply.fallback) {
+      state.quietUntil = performance.now() + ERROR_BACKOFF_MS
+      if (!districtBusy) { districtBusy = true; emitReport() }
+      return
+    }
+    if (districtBusy) { districtBusy = false; emitReport() }
+    touchLru(extraBlocks, blockKey(id), { id, features: reply.features })
+    refreshDistrict()
   }
 
   let modelBoxCache: { at: number; boxes: THREE.Box3[] } | null = null
@@ -3206,8 +3807,28 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     skyTimer = setTimeout(() => { skyTimer = null; applySky() }, 160)
   }
 
+  /**
+   * Whether the sky can be drawn without compiling its shaders on the spot
+   * (sky-environment.ts, "Shader warm-up"). The first time, it cannot: the
+   * warm-up starts, the sky waits for it — a few frames, while the tiles are
+   * still arriving — and one `applySky` then paints the dome and the light
+   * together. That compile used to be most of the long task when the map opened.
+   */
+  function skyShadersReady(): boolean {
+    if (isSkyWarm(ctx.renderer)) return true
+    if (!skyWarmPending) {
+      skyWarmPending = true
+      void warmSkyShaders(ctx.renderer).then(() => {
+        skyWarmPending = false
+        if (engine) applySky()
+      })
+    }
+    return false
+  }
+
   function teardownSky(): void {
     if (skyTimer !== null) { clearTimeout(skyTimer); skyTimer = null }
+    releaseSkyShaders(ctx.renderer)
     skyEnvironment?.dispose()
     skyEnvironment = null
   }
@@ -3231,6 +3852,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       disposeVerticalOverlay(verticalOverlay)
       verticalOverlay = null
     }
+    clearProvenanceOverlay()
   }
 
   /** Re-extrude the cached features against the current ground. */
@@ -3259,9 +3881,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // shared public service: re-asking it for bytes we are still holding is
     // both slow and rude, and it is the difference between a toggle that
     // responds in a frame and one that spins for several seconds (or fails).
-    const key = osmCacheKey(placement.lat, placement.lon)
+    const key = siteKey(placement.lat, placement.lon)
     if (osmCache?.key === key) {
-      osmFeatures = osmCache.features
+      osmFeatures = districtFeatures()
       if (osmFeatures.length === 0) return { status: 'empty' }
       const estimatedCount = await requestRebuild()
       if (token !== buildingsToken || !geoRoot || !buildingsEnabled) return { status: 'off' }
@@ -3290,7 +3912,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         modelPlan: modelPlanPolygons().map(
           (poly) => poly.map((p) => ({ x: p.x, y: p.y })),
         ),
-      })
+        ...fidelitySourceFields(fidelityPlan()),
+      }, key)
     } catch (e) {
       return { status: 'error', message: e instanceof Error ? e.message : String(e) }
     }
@@ -3308,10 +3931,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       truncated: reply.truncated,
       overture: reply.overture,
       fallback: reply.fallback === true,
+      sources: reply.sources ?? [],
     }
+    provenanceSources = osmCache.sources
+    setCatastroStatus(reply.catastroStatus ?? null)
     if (reply.features.length === 0) return { status: 'empty' }
 
-    osmFeatures = reply.features
+    osmFeatures = districtFeatures()
     const estimatedCount = await requestRebuild()
     if (token !== buildingsToken || !geoRoot || !buildingsEnabled) return { status: 'off' }
     return {
@@ -3329,22 +3955,134 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     emitReport()
   }
 
-  function runBuildingsWorker(message: BuildingsRequest): Promise<BuildingsResponse> {
+  // ── Late Catastro pass (T-355c) ─────────────────────────────────────────────
+  // The worker sends the scene without Catastro when it misses the grace
+  // window, then a `catastro-update` with only the buildings it changed. The
+  // worker stays alive for that one message; anything that changes the area or
+  // unmounts the map drops it (and terminates the worker).
+
+  /** The worker still owed a late Catastro pass, and what it was asked for. */
+  let lateCatastro: { worker: Worker; id: string; key: string; timer: ReturnType<typeof setTimeout> } | null = null
+  /** settled() callers waiting for the late pass to land or be dropped. */
+  const lateWaiters: Array<() => void> = []
+
+  function setCatastroStatus(next: CatastroStatus | null | undefined): void {
+    if (next === undefined || next === catastroStatus) return
+    catastroStatus = next
+    emitReport()
+  }
+
+  /** The host gave up on the late pass: a Catastro still pending is a timeout, said so. */
+  function lateCatastroExpired(): void {
+    if (catastroStatus === 'pending') setCatastroStatus('timeout')
+    dropLateCatastro()
+  }
+
+  function dropLateCatastro(): void {
+    if (!lateCatastro) return
+    clearTimeout(lateCatastro.timer)
+    lateCatastro.worker.terminate()
+    lateCatastro = null
+    const wake = lateWaiters.splice(0)
+    for (const w of wake) w()
+  }
+
+  function onLateCatastro(update: CatastroUpdate): void {
+    const late = lateCatastro
+    const current = placement ? siteKey(placement.lat, placement.lon) : null
+    const ok = !!late && lateUpdateApplies(update, {
+      requestId: late.id, requestKey: late.key, currentKey: current, mounted: geoRoot !== null,
+    }) && osmCache?.key === late.key
+    dropLateCatastro()
+    if (!ok || !osmCache) return
+    setCatastroStatus(update.catastroStatus)
+    const changed = update.upsert.length > 0 || update.removed.length > 0
+    osmCache = {
+      ...osmCache,
+      features: changed ? applyBuildingPatch(osmCache.features, update) : osmCache.features,
+      counts: update.counts,
+      overture: update.overture,
+      sources: update.sources,
+    }
+    provenanceSources = osmCache.sources
+    if (!changed || !buildingsEnabled || !osmFeatures || !geoRoot) return
+    osmFeatures = districtFeatures()
+    patchBuildingsLayer(update)
+  }
+
+  /**
+   * Swap the changed buildings into the standing scene: only the building
+   * layer is rebuilt (sliced, under the device budget, the old mesh disposed
+   * by commitPhase), against the prelude already solved. A prelude that
+   * cannot be patched (none yet, Shanghai park detail, a full build already
+   * owed) falls back to the normal full rebuild.
+   */
+  function patchBuildingsLayer(update: CatastroUpdate): void {
+    const prelude = lastPrelude
+    if (!prelude || prelude.parkDetails || fullBuildPending || buildDebounce !== null) {
+      void requestRebuild()
+      return
+    }
+    const present = new Set(prelude.features.map((f) => f.id))
+    const suppress = suppressContext ? modelSuppressor() : null
+    // The suppressor answers "draw this?": a late Catastro building over the
+    // model's plan must stay out exactly like one from the first pass, and one
+    // already standing that the update now places over the plan comes out.
+    const admitted: typeof update.upsert = []
+    const removed = [...update.removed]
+    for (const f of update.upsert) {
+      const drawn = !suppress || suppress(f)
+      if (drawn && (present.has(f.id) || !hiddenFeatureIds.has(f.id))) admitted.push(f)
+      else if (!drawn && present.has(f.id)) removed.push(f.id)
+    }
+    prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed })
+    // The tree layer is rebuilt too, which re-runs the seeding against the new
+    // footprints and any late inventory trees (planting clearance) and disposes
+    // the old meshes. Without it a late Catastro house stands inside the wood
+    // that was planted before it arrived (T-364).
+    void requestPartial(update.bcnTrees || admitted.length > 0 ? ['building', 'tree'] : ['building'])
+  }
+
+  function runBuildingsWorker(message: BuildingsRequest, lateKey?: string): Promise<BuildingsResponse> {
     return new Promise<BuildingsResponse>((resolve, reject) => {
       const worker = new Worker(
         new URL('../../workers/geo-buildings.worker.ts', import.meta.url),
         { type: 'module' },
       )
+      let answered = false
       const finish = (fn: () => void): void => { clearTimeout(timer); fn(); worker.terminate() }
       const timer = setTimeout(
         () => finish(() => reject(new Error('buildings request timed out'))),
         BUILDINGS_TIMEOUT_MS,
       )
-      worker.onmessage = (e: MessageEvent<BuildingsResponse>): void => {
-        if (!e.data || e.data.id !== message.id) return
+      worker.onmessage = (ev: MessageEvent<BuildingsWorkerMessage>): void => {
+        const data = ev.data
+        if (!data || data.id !== message.id) return
+        if (data.type === 'catastro-update') {
+          if (answered) onLateCatastro(data)
+          return
+        }
+        const e = { data }
+        if (answered) return
+        answered = true
+        if (e.data.type === 'done' && e.data.catastroPending && lateKey !== undefined && geoRoot) {
+          // Keep this worker for the late pass; a newer one supersedes it.
+          clearTimeout(timer)
+          dropLateCatastro()
+          lateCatastro = {
+            worker, id: message.id, key: lateKey,
+            timer: setTimeout(lateCatastroExpired, e.data.treesPending ? LATE_TREES_WAIT_MS : LATE_CATASTRO_WAIT_MS),
+          }
+          resolve(e.data)
+          return
+        }
         finish(() => resolve(e.data))
       }
-      worker.onerror = (e): void => finish(() => reject(new Error(e.message || 'buildings worker error')))
+      worker.onerror = (e): void => {
+        // After the reply only the late pass can fail: the scene stands without it.
+        if (answered) { if (lateCatastro?.worker === worker) dropLateCatastro(); return }
+        finish(() => reject(new Error(e.message || 'buildings worker error')))
+      }
       worker.postMessage(message)
     })
   }
@@ -3553,6 +4291,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyMapLevel(): void {
     if (!engine) return
     const t = terrain
+    // WP2: with the city's coarse relief the tiles are lifted point by point
+    // (tile-displace) around the anchor plane, and only scaled like the relief.
+    if (t?.coarse && placement) {
+      engine.group.position.z = 0
+      engine.group.scale.z = terrainExaggeration
+      engine.setRelief({
+        dem: t.coarse, anchorM: t.anchorElevation, metresToN: metresToNormalized(placement.lat),
+        lodDatumM: Number.isFinite(t.rimDatumM) ? t.rimDatumM : t.anchorElevation,
+      })
+      return
+    }
+    engine.setRelief(null)
+    engine.group.scale.z = 1
     engine.group.position.z = t && placement && Number.isFinite(t.rimDatumM)
       ? (t.rimDatumM - t.anchorElevation) * metresToNormalized(placement.lat) * terrainExaggeration
       : 0
@@ -3600,31 +4351,67 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     return null
   }
 
-  function pickFeatureAt(clientX: number, clientY: number): OsmFeature | null {
-    if (!buildingsMesh || buildingRanges.length === 0 || !osmFeatures) return null
-
+  function pickFeatureAt(clientX: number, clientY: number, withTrees = false): OsmFeature | null {
+    if (!osmFeatures) return null
     const rect = ctx.renderer.domElement.getBoundingClientRect()
     if (rect.width === 0 || rect.height === 0) return null
     const ndc = new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     )
-    raycaster.setFromCamera(ndc, ctx.getActiveCamera() as THREE.PerspectiveCamera)
-    const hits = raycaster.intersectObject(buildingsMesh, false)
-    const face = hits[0]?.faceIndex
-    if (face === undefined || face === null) return null
+    const camera = ctx.getActiveCamera() as THREE.PerspectiveCamera
+    raycaster.setFromCamera(ndc, camera)
 
-    const vertex = face * 3
-    let lo = 0
-    let hi = buildingRanges.length - 1
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1
-      const r = buildingRanges[mid]
-      if (vertex < r.start) hi = mid - 1
-      else if (vertex >= r.end) lo = mid + 1
-      else return osmFeatures.find((x) => x.id === r.id) ?? null
+    let building: OsmFeature | null = null
+    let buildingDepth = Infinity
+    if (buildingsMesh && buildingRanges.length > 0) {
+      const hit = raycaster.intersectObject(buildingsMesh, false)[0]
+      const face = hit?.faceIndex
+      if (hit && face !== undefined && face !== null) {
+        const vertex = face * 3
+        let lo = 0
+        let hi = buildingRanges.length - 1
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1
+          const r = buildingRanges[mid]
+          if (vertex < r.start) hi = mid - 1
+          else if (vertex >= r.end) lo = mid + 1
+          else { building = osmFeatures.find((x) => x.id === r.id) ?? null; break }
+        }
+        if (building) buildingDepth = hit.distance
+      }
     }
-    return null
+    // Trees only on a click: hover runs per pointermove and stays a raycast.
+    if (!withTrees) return building
+    return pickTreeAt(clientX - rect.left, clientY - rect.top, rect, camera, buildingDepth) ?? building
+  }
+
+  /**
+   * Trees (OSM and seeded) in screen space — see point-pick.ts. Only when the
+   * tree layer is drawn, and only trees nearer than the building under the
+   * cursor, so a crown in front of a facade wins and one behind it does not.
+   */
+  function pickTreeAt(
+    x: number, y: number, rect: DOMRect, camera: THREE.Camera, maxDepth: number,
+  ): OsmFeature | null {
+    if (!geoRoot || !layerStats.has('tree')) return null
+    const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
+    if (!frame) return null
+    const trees = sceneProvenance().features.filter((f) => f.kind === 'tree' && f.point)
+    if (trees.length === 0) return null
+    const crownZ = frame.mToN * 3
+    const v = new THREE.Vector3()
+    const camPos = camera.getWorldPosition(new THREE.Vector3())
+    const i = nearestScreenPoint(trees, (f) => {
+      const n = latLonToNormalized(f.point!.lat, f.point!.lon)
+      v.set(n.nx, n.ny, frame.groundZ(n.nx, n.ny) + crownZ)
+      geoRoot!.localToWorld(v)
+      const depth = v.distanceTo(camPos)
+      v.project(camera)
+      if (v.z < -1 || v.z > 1) return null
+      return { x: (v.x + 1) / 2 * rect.width, y: (1 - v.y) / 2 * rect.height, depth }
+    }, x, y, 12, maxDepth)
+    return i >= 0 ? trees[i] : null
   }
 
   function pickBuilding(clientX: number, clientY: number): ContextHover | null {
@@ -4031,7 +4818,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const box = { south: sw.lat, north: ne.lat, west: sw.lon, east: ne.lon }
     const out: OsmFeature[] = []
     for (const f of features) {
-      if ((f.kind !== 'road' && f.kind !== 'rail') || !f.ring || f.widthM === undefined) {
+      // A way from a block that follows the camera lies off the fine patch by
+      // design: it stands on the city relief (WP2), not on measured ground.
+      if ((f.kind !== 'road' && f.kind !== 'rail') || !f.ring || f.widthM === undefined || extraIds.has(f.id)) {
         out.push(f)
         continue
       }
@@ -4144,6 +4933,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // The patch itself: `__geoTerrain().sampleMeasuredM(nx, ny)` against
     // `.sampleGroundM(nx, ny)` is what a ground correction did at a point.
     ;(globalThis as Record<string, unknown>).__geoTerrain = () => terrain
+    // Bench handle (scripts/geo/map-bench.mjs): read, force and hold the
+    // flat map's quality mode — the governor would otherwise move it.
+    ;(globalThis as Record<string, unknown>).__basemapQuality = {
+      get: () => engine?.getQuality() ?? null,
+      hold: (q: 'high' | 'balanced' | 'economy' | null) => {
+        basemapQualityHeld = q !== null
+        if (q) engine?.setQuality(q)
+      },
+    }
   }
   return api
 }

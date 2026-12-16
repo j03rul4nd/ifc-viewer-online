@@ -1,0 +1,464 @@
+{
+  "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+  "format": "ifc-viewer-scene",
+  "v": 1,
+  "meta": {
+    "title": "Grandvalira — ski area digital twin",
+    "description": "Pistes coloured by difficulty, lifts and peaks of Grandvalira (Andorra) on real terrain, from a static OpenStreetMap snapshot. Runs in the browser.",
+    "license": "CC BY 4.0 (this scene document). Ski data: © OpenStreetMap contributors (ODbL 1.0), via OpenSkiMap / OpenSkiData.",
+    "tags": [
+      "ski",
+      "andorra",
+      "grandvalira",
+      "digital twin",
+      "open data"
+    ],
+    "place": {
+      "name": "Grandvalira (Andorra)",
+      "lat": 42.553,
+      "lon": 1.69
+    },
+    "notes": [
+      "Piste data is a static snapshot: openings, grooming and snow conditions are not live."
+    ]
+  },
+  "models": [],
+  "layers": [
+    {
+      "name": "Pistes (Grandvalira)",
+      "source": {
+        "type": "url",
+        "url": "/models/ski/grandvalira-runs.geojson",
+        "format": "geojson"
+      },
+      "fetchUrl": "/models/ski/grandvalira-runs.geojson",
+      "style": {
+        "color": "#8a8f98",
+        "opacity": 1,
+        "widthM": 18,
+        "fill": false,
+        "extrudeM": 0,
+        "pointRadiusM": 12
+      },
+      "heightMode": "ignore",
+      "layerStyle": {
+        "groups": [
+          {
+            "id": "ski-green",
+            "name": "Green (beginner)",
+            "match": "any",
+            "visible": true,
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "icon",
+                  "icon": "pin"
+                },
+                "color": "#2e9b43",
+                "size": 4,
+                "labelField": null
+              },
+              "line": {
+                "color": "#2e9b43",
+                "widthM": 18,
+                "opacity": 1
+              },
+              "area": {
+                "color": "#2e9b43",
+                "fillOpacity": 0.35,
+                "outline": true,
+                "extrudeM": 0,
+                "heightField": null
+              }
+            },
+            "filters": [
+              {
+                "field": "difficulty",
+                "op": "in",
+                "value": [
+                  "novice"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ski-blue",
+            "name": "Blue (easy)",
+            "match": "any",
+            "visible": true,
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "icon",
+                  "icon": "pin"
+                },
+                "color": "#1f6fd1",
+                "size": 4,
+                "labelField": null
+              },
+              "line": {
+                "color": "#1f6fd1",
+                "widthM": 18,
+                "opacity": 1
+              },
+              "area": {
+                "color": "#1f6fd1",
+                "fillOpacity": 0.35,
+                "outline": true,
+                "extrudeM": 0,
+                "heightField": null
+              }
+            },
+            "filters": [
+              {
+                "field": "difficulty",
+                "op": "in",
+                "value": [
+                  "easy"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ski-red",
+            "name": "Red (intermediate)",
+            "match": "any",
+            "visible": true,
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "icon",
+                  "icon": "pin"
+                },
+                "color": "#d7263d",
+                "size": 4,
+                "labelField": null
+              },
+              "line": {
+                "color": "#d7263d",
+                "widthM": 18,
+                "opacity": 1
+              },
+              "area": {
+                "color": "#d7263d",
+                "fillOpacity": 0.35,
+                "outline": true,
+                "extrudeM": 0,
+                "heightField": null
+              }
+            },
+            "filters": [
+              {
+                "field": "difficulty",
+                "op": "in",
+                "value": [
+                  "intermediate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ski-black",
+            "name": "Black (advanced)",
+            "match": "any",
+            "visible": true,
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "icon",
+                  "icon": "pin"
+                },
+                "color": "#111111",
+                "size": 4,
+                "labelField": null
+              },
+              "line": {
+                "color": "#111111",
+                "widthM": 18,
+                "opacity": 1
+              },
+              "area": {
+                "color": "#111111",
+                "fillOpacity": 0.35,
+                "outline": true,
+                "extrudeM": 0,
+                "heightField": null
+              }
+            },
+            "filters": [
+              {
+                "field": "difficulty",
+                "op": "in",
+                "value": [
+                  "advanced",
+                  "expert"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ski-freeride",
+            "name": "Freeride (itinerary)",
+            "match": "any",
+            "visible": true,
+            "style": {
+              "point": {
+                "symbol": {
+                  "kind": "icon",
+                  "icon": "pin"
+                },
+                "color": "#f28c18",
+                "size": 4,
+                "labelField": null
+              },
+              "line": {
+                "color": "#f28c18",
+                "widthM": 18,
+                "opacity": 0.75
+              },
+              "area": {
+                "color": "#f28c18",
+                "fillOpacity": 0.35,
+                "outline": true,
+                "extrudeM": 0,
+                "heightField": null
+              }
+            },
+            "filters": [
+              {
+                "field": "difficulty",
+                "op": "in",
+                "value": [
+                  "freeride",
+                  "extreme"
+                ]
+              }
+            ]
+          }
+        ],
+        "fallback": {
+          "point": {
+            "symbol": {
+              "kind": "icon",
+              "icon": "pin"
+            },
+            "color": "#8a8f98",
+            "size": 4,
+            "labelField": null
+          },
+          "line": {
+            "color": "#8a8f98",
+            "widthM": 10.799999999999999,
+            "opacity": 0.8
+          },
+          "area": {
+            "color": "#8a8f98",
+            "fillOpacity": 0.35,
+            "outline": true,
+            "extrudeM": 0,
+            "heightField": null
+          },
+          "visible": true
+        },
+        "zoom": {
+          "detailM": 250,
+          "iconM": 2500,
+          "dotM": 40000
+        },
+        "aggregate": {
+          "kind": "none",
+          "field": null,
+          "fn": "count",
+          "cellM": 250,
+          "ramp": [
+            {
+              "at": 0,
+              "color": "#1b1f3b"
+            },
+            {
+              "at": 0.35,
+              "color": "#7b2cbf"
+            },
+            {
+              "at": 0.7,
+              "color": "#ff7a1a"
+            },
+            {
+              "at": 1,
+              "color": "#fff1a8"
+            }
+          ],
+          "absolute": false,
+          "fromM": 4000,
+          "extrudeM": 0,
+          "opacity": 0.75
+        }
+      },
+      "visible": true,
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0), via OpenSkiMap / OpenSkiData"
+    },
+    {
+      "name": "Lifts (Grandvalira)",
+      "source": {
+        "type": "url",
+        "url": "/models/ski/grandvalira-lifts.geojson",
+        "format": "geojson"
+      },
+      "fetchUrl": "/models/ski/grandvalira-lifts.geojson",
+      "style": {
+        "color": "#3b3b3b",
+        "opacity": 1,
+        "widthM": 18,
+        "fill": false,
+        "extrudeM": 0,
+        "pointRadiusM": 12
+      },
+      "heightMode": "ignore",
+      "layerStyle": {
+        "groups": [],
+        "fallback": {
+          "point": {
+            "symbol": {
+              "kind": "icon",
+              "icon": "pin"
+            },
+            "color": "#3b3b3b",
+            "size": 4,
+            "labelField": null
+          },
+          "line": {
+            "color": "#3b3b3b",
+            "widthM": 3,
+            "opacity": 1
+          },
+          "area": {
+            "color": "#3b3b3b",
+            "fillOpacity": 0.35,
+            "outline": true,
+            "extrudeM": 0,
+            "heightField": null
+          },
+          "visible": true
+        },
+        "zoom": {
+          "detailM": 250,
+          "iconM": 2500,
+          "dotM": 40000
+        },
+        "aggregate": {
+          "kind": "none",
+          "field": null,
+          "fn": "count",
+          "cellM": 250,
+          "ramp": [
+            {
+              "at": 0,
+              "color": "#1b1f3b"
+            },
+            {
+              "at": 0.35,
+              "color": "#7b2cbf"
+            },
+            {
+              "at": 0.7,
+              "color": "#ff7a1a"
+            },
+            {
+              "at": 1,
+              "color": "#fff1a8"
+            }
+          ],
+          "absolute": false,
+          "fromM": 4000,
+          "extrudeM": 0,
+          "opacity": 0.75
+        }
+      },
+      "visible": true,
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0), via OpenSkiMap / OpenSkiData"
+    },
+    {
+      "name": "Peaks (Grandvalira)",
+      "source": {
+        "type": "url",
+        "url": "/models/ski/grandvalira-peaks.geojson",
+        "format": "geojson"
+      },
+      "fetchUrl": "/models/ski/grandvalira-peaks.geojson",
+      "style": {
+        "color": "#5a4632",
+        "opacity": 1,
+        "widthM": 18,
+        "fill": false,
+        "extrudeM": 0,
+        "pointRadiusM": 12
+      },
+      "heightMode": "ignore",
+      "layerStyle": {
+        "groups": [],
+        "fallback": {
+          "point": {
+            "symbol": {
+              "kind": "primitive",
+              "shape": "cone"
+            },
+            "color": "#5a4632",
+            "size": 30,
+            "labelField": "name"
+          },
+          "line": {
+            "color": "#5a4632",
+            "widthM": 3,
+            "opacity": 1
+          },
+          "area": {
+            "color": "#5a4632",
+            "fillOpacity": 0.35,
+            "outline": true,
+            "extrudeM": 0,
+            "heightField": null
+          },
+          "visible": true
+        },
+        "zoom": {
+          "detailM": 250,
+          "iconM": 2500,
+          "dotM": 40000
+        },
+        "aggregate": {
+          "kind": "none",
+          "field": null,
+          "fn": "count",
+          "cellM": 250,
+          "ramp": [
+            {
+              "at": 0,
+              "color": "#1b1f3b"
+            },
+            {
+              "at": 0.35,
+              "color": "#7b2cbf"
+            },
+            {
+              "at": 0.7,
+              "color": "#ff7a1a"
+            },
+            {
+              "at": 1,
+              "color": "#fff1a8"
+            }
+          ],
+          "absolute": false,
+          "fromM": 4000,
+          "extrudeM": 0,
+          "opacity": 0.75
+        }
+      },
+      "visible": true,
+      "attribution": "© OpenStreetMap contributors (ODbL 1.0), via OpenSkiMap / OpenSkiData"
+    }
+  ],
+  "view": {
+    "map": "terrain"
+  }
+}

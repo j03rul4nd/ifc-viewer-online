@@ -30,6 +30,7 @@ import {
 import { ScanList } from './pointcloud/ScanList'
 import { TopicBar } from './pointcloud/TopicBar'
 import { ScopeBar } from './pointcloud/ScopeBar'
+import AsBuiltSection from './asbuilt/AsBuiltSection'
 import {
   SectionTitle, Group, Hint, Note, Badge, DemoChip, Chip, Field, Stat, IconButton, PrimaryButton,
   SmallButton, Switch, Segmented, Disclosure, Slider, PlacementField, ScopeTag, formatCount, formatUnit,
@@ -129,13 +130,13 @@ const QUALITY_LEVELS = [
 ] as const
 /** Samples shown before "show all" — the featured ones first. */
 const SAMPLES_COLLAPSED = 4
-const SEVERITY_TINT: Record<Issue['severity'], string> = { error: '#E0523F', warn: '#E9A23B', info: '#5E9ED6' }
+const SEVERITY_TINT: Record<Issue['severity'], string> = { error: '#E0523F', warn: '#E9A23B', info: 'var(--info)' }
 type DemoViewMode = 'point-cloud' | 'ifc' | 'overlay' | 'xray' | 'scan-vs-bim' | 'comparison'
 
 /** Confidence → badge colour. A guess must never look like a measurement. */
 const CONFIDENCE_TINT: Record<string, string> = {
   exact: '#3FA866',
-  high: '#5E9ED6',
+  high: 'var(--info)',
   approximate: '#E9A23B',
   manual: '#E0523F',
 }
@@ -1416,7 +1417,7 @@ export default function PointCloudPanel({
                         aria-pressed={transportMode === mode}
                         className={`rounded-[8px] px-2 py-1.5 text-[11.5px] transition-colors ${
                           transportMode === mode
-                            ? 'bg-[var(--accent)] text-white'
+                            ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
                             : 'border border-[var(--border-strong)] text-[var(--text-dim)] hover:bg-[var(--surface-2)]'
                         }`}
                       >
@@ -1487,7 +1488,7 @@ export default function PointCloudPanel({
             >
               <div className="flex items-center gap-2">
                 <span className="text-[13px] font-medium text-[var(--text)] truncate flex-1">{demo.name}</span>
-                {demo.featured && <Badge tint="#5E9ED6">{t('ui.featured')}</Badge>}
+                {demo.featured && <Badge tint="var(--info)">{t('ui.featured')}</Badge>}
                 <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0">
                   {formatDemoSize(demo.sizeBytes)}
                 </span>
@@ -1859,7 +1860,7 @@ export default function PointCloudPanel({
                             className={[
                               'px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors',
                               !modeMix.mixed && modeMix.value === mode
-                                ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
+                                ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'
                                 : 'border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]',
                               available ? '' : 'opacity-35 cursor-not-allowed',
                             ].join(' ')}
@@ -2205,8 +2206,8 @@ export default function PointCloudPanel({
                 <>
                   {isMulti && <Hint>{t('scope.analyzeCaption')}</Hint>}
                   {filtersActive && (
-                    <div className="flex items-center gap-2 rounded-[10px] border border-[#E9A23B55] bg-[#E9A23B14] px-3 py-2">
-                      <span className="w-2 h-2 rounded-full bg-[#E9A23B] shrink-0" />
+                    <div className="flex items-center gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--warning)_33%,transparent)] bg-[color-mix(in_srgb,var(--warning)_8%,transparent)] px-3 py-2">
+                      <span className="w-2 h-2 rounded-full bg-[var(--warning)] shrink-0" />
                       <span className="flex-1 text-[12px] text-[var(--text-dim)]">{t('analyze.activeBanner')}</span>
                       <button type="button" onClick={clearAnalysis}
                         className="text-[12px] font-medium text-[var(--accent)] hover:underline underline-offset-2 whitespace-nowrap">
@@ -2235,7 +2236,7 @@ export default function PointCloudPanel({
                             aria-pressed={demoViewMode === mode}
                             className={`px-2 py-2 rounded-[9px] text-[11.5px] font-medium border transition-colors ${
                               demoViewMode === mode
-                                ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
+                                ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'
                                 : 'border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'
                             }`}
                           >
@@ -2419,6 +2420,14 @@ export default function PointCloudPanel({
                     </div>
                     <Hint>{t('analyze.measure.hint')}</Hint>
                   </Group>
+
+                  {/* ── As-Built Preview (?asbuilt=1); the panel itself is lazy ── */}
+                  <AsBuiltSection
+                    viewerApiRef={viewerApiRef}
+                    modelIds={sceneModels.map((m) => m.id)}
+                    activeModelId={activeModelId}
+                    clouds={clouds.map((c) => ({ id: c.id, name: c.fileName, status: c.status }))}
+                  />
                 </>
               )}
 
@@ -2510,13 +2519,13 @@ function CheckUp({ issues, onFix, t, describeError, cloud, title, children }: {
   const worst = issues[0]?.severity ?? 'info'
   const tint = issues.length === 0 ? '#3FA866' : SEVERITY_TINT[worst]
   return (
-    <div className="rounded-[12px] border overflow-hidden" style={{ borderColor: `${tint}55` }} data-testid="pc-checkup">
+    <div className="rounded-[12px] border overflow-hidden" style={{ borderColor: `color-mix(in srgb, ${tint} 33%, transparent)` }} data-testid="pc-checkup">
       <button
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((v) => !v)}
         className="w-full flex items-center gap-2 px-3 py-2 max-md:py-3 text-left"
-        style={{ background: `${tint}14` }}
+        style={{ background: `color-mix(in srgb, ${tint} 8%, transparent)` }}
       >
         <span className="w-2 h-2 rounded-full shrink-0" style={{ background: tint }} />
         <span className="flex-1 min-w-0 truncate text-[12.5px] font-semibold text-[var(--text)]">{title}</span>
@@ -2562,7 +2571,7 @@ function CheckUp({ issues, onFix, t, describeError, cloud, title, children }: {
                       className={[
                         'px-2.5 py-1 rounded-[8px] text-[11.5px] font-medium transition-colors',
                         i === 0
-                          ? 'bg-[var(--accent)] text-white hover:brightness-110'
+                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] hover:brightness-110'
                           : 'border border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]',
                       ].join(' ')}
                     >

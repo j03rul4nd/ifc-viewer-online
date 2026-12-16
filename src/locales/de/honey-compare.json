@@ -1,0 +1,19 @@
+{
+  "banner": {
+    "text": "Das ist eine weitere Version von „{{project}}“. Sollen wir markieren, was sich geändert hat?",
+    "accept": "Änderungen zeigen",
+    "dismiss": "Schließen"
+  },
+  "offer": {
+    "title": "Änderungsbericht für die Baustelle (PDF + BCF)",
+    "body": "Wir erstellen ihn aus diesem Vergleich und schicken ihn per E-Mail, fertig zum Weiterleiten. Die PDF- und BCF-Schaltflächen oben bleiben kostenlos.",
+    "reserve": "Benachrichtigen / reservieren",
+    "dismiss": "Nicht jetzt",
+    "emailPlaceholder": "Deine E-Mail",
+    "consent": "Ich bin einverstanden, eine E-Mail zum Änderungsbericht zu erhalten. Abmeldung jederzeit möglich.",
+    "submit": "Reservieren",
+    "sending": "Wird gesendet…",
+    "done": "Reserviert. Wir melden uns, sobald er fertig ist.",
+    "error": "Senden fehlgeschlagen. Prüfe die E-Mail und versuche es erneut."
+  }
+}
