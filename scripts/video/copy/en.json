@@ -1,0 +1,100 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "The workspace for small BIM studios",
+    "url": "ifcvieweronline.eu",
+    "cta": "Open the workspace preview"
+  },
+  "film": {
+    "title": "IFC Viewer Online workspace: launch film",
+    "hook": "Your BIM studio,\nin one tidy workspace",
+    "cta": "Open the workspace preview"
+  },
+  "inputs": {
+    "assignNote": "Check fire ratings by Friday",
+    "client": "Hospital Norte",
+    "searchPerson": "marta",
+    "searchFeature": "quality gate",
+    "roleName": "Site lead"
+  },
+  "clips": {
+    "files": {
+      "title": "A little CDE",
+      "hook": "A little CDE\nfor your studio",
+      "beats": {
+        "open": "Every project, one tidy place",
+        "drop": "Drop the ZIP.\nIt *unpacks itself*.",
+        "colour": "Colour the folders you use most",
+        "unpacked": "Folders as the sender made them",
+        "pin": "Pin what matters to the top",
+        "assign": "Assign it, *with a note*",
+        "preview": "Quick look,\nno download needed"
+      }
+    },
+    "workflow": {
+      "title": "Client workflow from their IDS or Excel",
+      "hook": "Their IDS or Excel\nbecomes your workflow",
+      "beats": {
+        "bring": "New client? Start a template",
+        "files": "Add their IDS and Excel list",
+        "propose": "One click: *Propose*",
+        "proposed": "Requirements, gate, checklist, steps",
+        "saved": "Saved for the next project",
+        "start": "Start projects from it"
+      }
+    },
+    "tender": {
+      "title": "Tender requirement register",
+      "hook": "Every tender clause,\n*tracked to the model*",
+      "beats": {
+        "register": "Each clause, its source, its status",
+        "evidence": "Evidence from the checked model",
+        "matrix": "Export the *compliance matrix*",
+        "bcf": "What is not met goes to BCF"
+      }
+    },
+    "gate": {
+      "title": "Quality gate on every upload",
+      "hook": "A quality gate\non *every upload*",
+      "beats": {
+        "every": "Each version checked and scored",
+        "minimum": "Below your minimum? It waits.",
+        "reviewer": "A reviewer approves before publishing",
+        "audit": "Every decision in the audit log"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K finds anything",
+      "hook": "*Ctrl+K*\nfinds anything",
+      "beats": {
+        "open": "One shortcut, from any screen",
+        "files": "Files, by any part of the name",
+        "people": "People on your team",
+        "features": "Sections and tools",
+        "jump": "Enter, and you are there"
+      }
+    },
+    "brand": {
+      "title": "Your brand on every report",
+      "hook": "Your brand\non *every report*",
+      "beats": {
+        "once": "Set your brand once",
+        "logo": "Your logo",
+        "colour": "Your colour",
+        "preview": "See the report header live",
+        "everywhere": "Reports, matrix, BCF and shared links"
+      }
+    },
+    "roles": {
+      "title": "Team roles in plain words",
+      "hook": "Team roles\nin *plain words*",
+      "beats": {
+        "roles": "Roles for studio, clients and subs",
+        "create": "Make your own role",
+        "free": "A reviewer? *Free seat*.",
+        "plain": "Can and cannot, in plain words",
+        "toggle": "Upload rights make it\na paid seat"
+      }
+    }
+  }
+}

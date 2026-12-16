@@ -1,0 +1,105 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "El espacio de trabajo para estudios BIM pequeños",
+    "url": "ifcvieweronline.eu",
+    "cta": "Abre la vista previa"
+  },
+  "film": {
+    "title": "Espacio de trabajo de IFC Viewer Online: película de lanzamiento",
+    "hook": "Tu estudio BIM,\nen un solo espacio ordenado",
+    "cta": "Abre la vista previa"
+  },
+  "inputs": {
+    "assignNote": "Revisa el fuego antes del viernes",
+    "client": "Hospital Norte",
+    "searchPerson": "marta",
+    "searchFeature": "control de calidad",
+    "roleName": "Jefe de obra"
+  },
+  "ui": {
+    "8 requirements": "8 requisitos",
+    "Walls carry a fire rating": "Los muros tienen resistencia al fuego",
+    "9 of 57 walls fail": "9 de 57 muros fallan"
+  },
+  "clips": {
+    "files": {
+      "title": "Un pequeño CDE",
+      "hook": "Un pequeño CDE\npara tu estudio",
+      "beats": {
+        "open": "Cada proyecto, en su sitio",
+        "drop": "Suelta el ZIP.\n*Se descomprime solo*.",
+        "colour": "Colorea las carpetas que más usas",
+        "unpacked": "Carpetas tal como llegaron",
+        "pin": "Fija arriba lo importante",
+        "assign": "Asígnalo, *con una nota*",
+        "preview": "Vista rápida,\nsin descargar nada"
+      }
+    },
+    "workflow": {
+      "title": "Flujo de cliente desde su IDS o Excel",
+      "hook": "Su IDS o Excel\nse convierte en tu flujo",
+      "beats": {
+        "bring": "¿Cliente nuevo? Crea una plantilla",
+        "files": "Añade su IDS y su Excel",
+        "propose": "Un clic: *Proponer*",
+        "proposed": "Requisitos, control, checklist y pasos",
+        "saved": "Guardada para el próximo proyecto",
+        "start": "Empieza proyectos desde ella"
+      }
+    },
+    "tender": {
+      "title": "Registro de requisitos del pliego",
+      "hook": "Cada cláusula del pliego,\n*ligada al modelo*",
+      "beats": {
+        "register": "Cada cláusula, su fuente y estado",
+        "evidence": "Evidencias del modelo comprobado",
+        "matrix": "Exporta la *matriz de cumplimiento*",
+        "bcf": "Lo que no se cumple, a BCF"
+      }
+    },
+    "gate": {
+      "title": "Control de calidad en cada subida",
+      "hook": "Control de calidad\nen *cada subida*",
+      "beats": {
+        "every": "Cada versión, comprobada y puntuada",
+        "minimum": "¿Por debajo del mínimo? Espera.",
+        "reviewer": "Un revisor aprueba antes de publicar",
+        "audit": "Cada decisión, en el registro"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K lo encuentra todo",
+      "hook": "*Ctrl+K*\nlo encuentra todo",
+      "beats": {
+        "open": "Un atajo, desde cualquier pantalla",
+        "files": "Archivos, por cualquier parte del nombre",
+        "people": "Personas de tu equipo",
+        "features": "Secciones y herramientas",
+        "jump": "Intro, y ya estás allí"
+      }
+    },
+    "brand": {
+      "title": "Tu marca en cada informe",
+      "hook": "Tu marca\nen *cada informe*",
+      "beats": {
+        "once": "Configura tu marca una vez",
+        "logo": "Tu logo",
+        "colour": "Tu color",
+        "preview": "Mira la cabecera en directo",
+        "everywhere": "Informes, matriz, BCF y enlaces"
+      }
+    },
+    "roles": {
+      "title": "Roles de equipo en palabras claras",
+      "hook": "Roles de equipo\nen *palabras claras*",
+      "beats": {
+        "roles": "Roles para estudio, clientes y subcontratas",
+        "create": "Crea tu propio rol",
+        "free": "¿Un revisor? *Plaza gratis*.",
+        "plain": "Qué puede y qué no, claro",
+        "toggle": "Si sube archivos,\nocupa plaza de pago"
+      }
+    }
+  }
+}
