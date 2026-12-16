@@ -2212,5 +2212,7 @@
   "Why": "原因",
   "Your own code": "您自己的代码",
   "Your plan has no more keys. Revoke one you no longer use.": "您的套餐无法再添加密钥。请吊销不再使用的密钥。",
-  "Refresh the list": "刷新列表"
+  "Refresh the list": "刷新列表",
+  "Generating preview…": "正在生成预览…",
+  "Regenerate preview": "重新生成预览"
 }

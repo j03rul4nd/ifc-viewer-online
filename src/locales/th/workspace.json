@@ -2212,5 +2212,7 @@
   "Why": "เหตุผล",
   "Your own code": "โค้ดของคุณเอง",
   "Your plan has no more keys. Revoke one you no longer use.": "แพ็กเกจของคุณเพิ่มคีย์ไม่ได้แล้ว เพิกถอนคีย์ที่ไม่ใช้",
-  "Refresh the list": "รีเฟรชรายการ"
+  "Refresh the list": "รีเฟรชรายการ",
+  "Generating preview…": "กำลังสร้างตัวอย่าง…",
+  "Regenerate preview": "สร้างตัวอย่างใหม่"
 }

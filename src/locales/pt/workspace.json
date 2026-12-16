@@ -2212,5 +2212,7 @@
   "Why": "Motivo",
   "Your own code": "O seu próprio código",
   "Your plan has no more keys. Revoke one you no longer use.": "O seu plano não permite mais chaves. Revogue uma que já não use.",
-  "Refresh the list": "Atualizar a lista"
+  "Refresh the list": "Atualizar a lista",
+  "Generating preview…": "Gerando a prévia…",
+  "Regenerate preview": "Gerar a prévia novamente"
 }

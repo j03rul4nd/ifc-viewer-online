@@ -2212,5 +2212,7 @@
   "Why": "Motiu",
   "Your own code": "El teu propi codi",
   "Your plan has no more keys. Revoke one you no longer use.": "El teu pla no admet més claus. Revoca'n una que ja no facis servir.",
-  "Refresh the list": "Actualitza la llista"
+  "Refresh the list": "Actualitza la llista",
+  "Generating preview…": "Generant la vista prèvia…",
+  "Regenerate preview": "Regenera la vista prèvia"
 }

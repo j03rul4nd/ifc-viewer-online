@@ -2212,5 +2212,7 @@
   "Why": "Grund",
   "Your own code": "Ihr eigener Code",
   "Your plan has no more keys. Revoke one you no longer use.": "Ihr Tarif erlaubt keine weiteren Schlüssel. Widerrufen Sie einen, den Sie nicht mehr brauchen.",
-  "Refresh the list": "Liste aktualisieren"
+  "Refresh the list": "Liste aktualisieren",
+  "Generating preview…": "Vorschau wird erstellt…",
+  "Regenerate preview": "Vorschau neu erstellen"
 }
