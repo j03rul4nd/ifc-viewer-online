@@ -662,11 +662,13 @@ export default function Toolbar({
           so an iPad in portrait or a half-width window never overflows.    */}
 
       {/* ── Identity + model context ───────────────────────────────────────── */}
-      <div className="flex items-center gap-2 min-w-0 shrink max-md:hidden">
+      <div className="flex items-center gap-2 min-w-0 shrink overflow-hidden max-md:hidden">
         <Icons.Logo size={18} className="shrink-0" />
         {/* Name on phones without a model and on wide screens; with a model the
-            phone shows the file name instead (status lives in the dot). */}
-        <span className={`text-[12px] font-semibold tracking-tight text-[var(--text)] whitespace-nowrap hidden xs:inline md:hidden xl:inline ${fileName ? 'max-md:!hidden' : ''}`}>
+            phone shows the file name instead (status lives in the dot). Below
+            2xl the open file wins over our own name: both do not fit, and they
+            used to run under the Open button. */}
+        <span className={`text-[12px] font-semibold tracking-tight text-[var(--text)] whitespace-nowrap hidden xs:inline md:hidden ${fileName ? 'max-md:!hidden 2xl:inline' : 'xl:inline'}`}>
           IFC Validator
         </span>
         {fileName && (
@@ -680,7 +682,7 @@ export default function Toolbar({
             {fileName ?? tCommon('file.noFileLoaded')}
           </span>
           {loadingState === 'loaded' && elementCount > 0 && (
-            <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0 hidden xl:inline">
+            <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0 hidden 2xl:inline">
               · {elementCount.toLocaleString()}
             </span>
           )}

@@ -58,7 +58,7 @@ describe('projects', () => {
     let [l, id] = make(75)
     ;[l] = addDelivery(l, id, file(), null, '2026-10-01T00:00:00Z')
     ;[l] = addDelivery(l, id, file({ score: 50 }), { added: [], fixed: [issue()] }, '2026-12-01T00:00:00Z')
-    expect(activity(l, '2026-11-01')).toEqual({ checked: 1, stopped: 1, firstTime: 0, fixed: 1, projects: 1 })
+    expect(activity(l, '2026-11-01')).toEqual({ checked: 1, stopped: 1, met: 0, fixed: 1, projects: 1 })
   })
   it('leaves out what it cannot read and keeps the rest', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
@@ -146,7 +146,7 @@ describe('words', () => {
   it('every text the screens ask for is there', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const dir = 'src/components/workspace/sections/projects'
-    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx']) {
+    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx']) {
       for (const m of readFileSync(f, 'utf8').matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
     }
   })
