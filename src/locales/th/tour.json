@@ -1,5 +1,6 @@
 {
   "entry": "ทัวร์",
+  "entryFull": "ทัวร์และการประชุม",
   "autoTitle": "ทัวร์การตรวจสอบ",
   "player": {
     "stepOf": "ขั้นตอนที่ {{current}} จาก {{total}}",
