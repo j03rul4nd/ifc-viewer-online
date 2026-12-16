@@ -1,0 +1,124 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "小規模 BIM 事務所のためのワークスペース",
+    "url": "ifcvieweronline.eu",
+    "cta": "プレビューを開く"
+  },
+  "film": {
+    "title": "IFC Viewer Online ワークスペース：ローンチ動画",
+    "hook": "BIM 事務所の仕事を、\nひとつの場所に",
+    "cta": "プレビューを開く"
+  },
+  "inputs": {
+    "assignNote": "金曜までに防火を確認",
+    "client": "北病院",
+    "searchPerson": "marta",
+    "searchFeature": "品質ゲート",
+    "roleName": "現場所長"
+  },
+  "ui": {
+    "8 requirements": "要求事項 8 件",
+    "Walls carry a fire rating": "壁に耐火等級がある",
+    "9 of 57 walls fail": "57 枚中 9 枚の壁が不合格"
+  },
+  "tender": {
+    "Hospital Norte: EIR rev C": "北病院：EIR 改訂 C",
+    "All walls shall carry a fire rating in Pset_WallCommon.": "すべての壁は Pset_WallCommon に耐火等級を記載すること。",
+    "Walls carry a fire rating (Pset_WallCommon.FireRating)": "壁に耐火等級がある (Pset_WallCommon.FireRating)",
+    "Architecture": "意匠",
+    "9 of 57 walls fail": "57 枚中 9 枚の壁が不合格",
+    "Doors carry a fire rating": "扉に耐火等級がある",
+    "14 of 14 doors pass": "14 枚中 14 枚の扉が合格",
+    "Every space has a name and a number": "すべての室に名前と番号がある",
+    "21 of 21 spaces pass": "21 室中 21 室が合格",
+    "File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)": "ファイル名は ISO 19650-2 に従う (プロジェクト-作成者-ゾーン-階-種別-役割-番号)",
+    "All disciplines": "全分野",
+    "Models are delivered in IFC 4 Reference View": "モデルは IFC 4 Reference View で納品",
+    "No duplicate GlobalIds in any model": "どのモデルにも重複 GlobalId がない",
+    "A BIM execution plan is submitted within 30 days of award": "BIM 実行計画は落札後 30 日以内に提出",
+    "Contractor": "施工者",
+    "COBie handover for maintainable assets": "維持管理対象の COBie 引き渡し",
+    "Stage 3 delivery: COBie is due at handover": "フェーズ 3：COBie は引き渡し時に提出"
+  },
+  "clips": {
+    "files": {
+      "title": "小さな CDE",
+      "hook": "事務所のための\n小さな CDE",
+      "beats": {
+        "open": "プロジェクトごとに整理",
+        "drop": "ZIP をドロップ。\n*自動で展開*。",
+        "colour": "よく使うフォルダに色を",
+        "unpacked": "届いたままのフォルダ構成",
+        "pin": "大事なものは上に固定",
+        "assign": "*メモ付き*で担当を割り当て",
+        "preview": "ダウンロードせずに\nすぐプレビュー"
+      }
+    },
+    "workflow": {
+      "title": "クライアントの IDS や Excel からワークフロー",
+      "hook": "クライアントの IDS や Excel が\nそのままワークフローに",
+      "beats": {
+        "bring": "新しいクライアント？テンプレートを作成",
+        "files": "IDS と Excel を追加",
+        "propose": "ワンクリックで*提案*",
+        "proposed": "要求事項・チェック・リスト・手順",
+        "saved": "次のプロジェクト用に保存",
+        "start": "ここからプロジェクトを開始"
+      }
+    },
+    "tender": {
+      "title": "入札要求事項の台帳",
+      "hook": "入札の各条項を\n*モデルと紐づけ*",
+      "beats": {
+        "register": "条項ごとに出典と状況",
+        "evidence": "チェック済みモデルからの根拠",
+        "matrix": "*適合マトリクス*を書き出し",
+        "bcf": "未達の項目は BCF へ"
+      }
+    },
+    "gate": {
+      "title": "アップロードごとの品質チェック",
+      "hook": "*アップロードごとに*\n品質チェック",
+      "beats": {
+        "every": "各バージョンをチェックして採点",
+        "minimum": "基準未満？公開を保留。",
+        "reviewer": "公開前にレビュー担当が承認",
+        "audit": "判断はすべて記録に残る"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K で何でも検索",
+      "hook": "*Ctrl+K* で\n何でも見つかる",
+      "beats": {
+        "open": "どの画面からでもショートカット一つ",
+        "files": "名前の一部でファイルを検索",
+        "people": "チームのメンバー",
+        "features": "セクションとツール",
+        "jump": "Enter ですぐ移動"
+      }
+    },
+    "brand": {
+      "title": "すべてのレポートに自社ブランド",
+      "hook": "*すべてのレポート*に\n自社ブランドを",
+      "beats": {
+        "once": "ブランドは一度設定するだけ",
+        "logo": "ロゴ",
+        "colour": "ブランドカラー",
+        "preview": "ヘッダーをその場で確認",
+        "everywhere": "レポート、マトリクス、BCF、リンク"
+      }
+    },
+    "roles": {
+      "title": "わかりやすい言葉のチーム権限",
+      "hook": "チームの権限を\n*わかりやすい言葉*で",
+      "beats": {
+        "roles": "事務所・クライアント・協力会社の役割",
+        "create": "独自の役割を作成",
+        "free": "レビュー担当は*無料の席*。",
+        "plain": "できることが一目でわかる",
+        "toggle": "ファイルをアップロードするなら\n有料の席"
+      }
+    }
+  }
+}

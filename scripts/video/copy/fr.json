@@ -1,0 +1,124 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "L’espace de travail des petits bureaux BIM",
+    "url": "ifcvieweronline.eu",
+    "cta": "Ouvrir l’aperçu"
+  },
+  "film": {
+    "title": "Espace de travail IFC Viewer Online : film de lancement",
+    "hook": "Votre bureau BIM,\nau même endroit, bien rangé",
+    "cta": "Ouvrir l’aperçu"
+  },
+  "inputs": {
+    "assignNote": "Vérifier le feu avant vendredi",
+    "client": "Hôpital Nord",
+    "searchPerson": "marta",
+    "searchFeature": "contrôle qualité",
+    "roleName": "Conducteur de travaux"
+  },
+  "ui": {
+    "8 requirements": "8 exigences",
+    "Walls carry a fire rating": "Les murs ont un degré coupe-feu",
+    "9 of 57 walls fail": "9 murs sur 57 échouent"
+  },
+  "tender": {
+    "Hospital Norte: EIR rev C": "Hôpital Nord : cahier des charges BIM rév. C",
+    "All walls shall carry a fire rating in Pset_WallCommon.": "Tous les murs indiquent leur degré coupe-feu dans Pset_WallCommon.",
+    "Walls carry a fire rating (Pset_WallCommon.FireRating)": "Les murs ont un degré coupe-feu (Pset_WallCommon.FireRating)",
+    "Architecture": "Architecture",
+    "9 of 57 walls fail": "9 murs sur 57 échouent",
+    "Doors carry a fire rating": "Les portes ont un degré coupe-feu",
+    "14 of 14 doors pass": "14 portes sur 14 conformes",
+    "Every space has a name and a number": "Chaque espace a un nom et un numéro",
+    "21 of 21 spaces pass": "21 espaces sur 21 conformes",
+    "File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)": "Les noms de fichiers suivent l’ISO 19650-2 (projet-auteur-volume-niveau-type-rôle-numéro)",
+    "All disciplines": "Tous les lots",
+    "Models are delivered in IFC 4 Reference View": "Les maquettes sont livrées en IFC 4 Reference View",
+    "No duplicate GlobalIds in any model": "Aucun GlobalId en double dans les maquettes",
+    "A BIM execution plan is submitted within 30 days of award": "La convention BIM est remise sous 30 jours après attribution",
+    "Contractor": "Entreprise",
+    "COBie handover for maintainable assets": "Livraison COBie des équipements à maintenir",
+    "Stage 3 delivery: COBie is due at handover": "Phase 3 : COBie est remis à la réception"
+  },
+  "clips": {
+    "files": {
+      "title": "Un petit CDE",
+      "hook": "Un petit CDE\npour votre bureau",
+      "beats": {
+        "open": "Chaque projet à sa place",
+        "drop": "Déposez le ZIP.\n*Il se décompresse seul*.",
+        "colour": "Colorez vos dossiers clés",
+        "unpacked": "Les dossiers tels que reçus",
+        "pin": "Épinglez l’essentiel en haut",
+        "assign": "Assignez-le, *avec une note*",
+        "preview": "Aperçu rapide,\nsans rien télécharger"
+      }
+    },
+    "workflow": {
+      "title": "Un workflow client depuis son IDS ou Excel",
+      "hook": "Son IDS ou son Excel\ndevient votre workflow",
+      "beats": {
+        "bring": "Nouveau client ? Créez un modèle",
+        "files": "Ajoutez son IDS et son Excel",
+        "propose": "Un clic : *Proposer*",
+        "proposed": "Exigences, contrôle, checklist et étapes",
+        "saved": "Gardé pour le prochain projet",
+        "start": "Lancez vos projets depuis lui"
+      }
+    },
+    "tender": {
+      "title": "Registre des exigences de l’appel d’offres",
+      "hook": "Chaque clause de l’appel d’offres,\n*liée à la maquette*",
+      "beats": {
+        "register": "Chaque clause, sa source, son statut",
+        "evidence": "Preuves issues de la maquette vérifiée",
+        "matrix": "Exportez la *matrice de conformité*",
+        "bcf": "Les écarts partent en BCF"
+      }
+    },
+    "gate": {
+      "title": "Contrôle qualité à chaque dépôt",
+      "hook": "Contrôle qualité\nà *chaque dépôt*",
+      "beats": {
+        "every": "Chaque version vérifiée et notée",
+        "minimum": "Sous le minimum ? Elle attend.",
+        "reviewer": "Un relecteur valide avant publication",
+        "audit": "Chaque décision au journal"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K trouve tout",
+      "hook": "*Ctrl+K*\ntrouve tout",
+      "beats": {
+        "open": "Un raccourci, depuis n’importe où",
+        "files": "Les fichiers, par un bout de nom",
+        "people": "Les membres de votre équipe",
+        "features": "Sections et outils",
+        "jump": "Entrée, et vous y êtes"
+      }
+    },
+    "brand": {
+      "title": "Votre marque sur chaque rapport",
+      "hook": "Votre marque\nsur *chaque rapport*",
+      "beats": {
+        "once": "Réglez votre marque une fois",
+        "logo": "Votre logo",
+        "colour": "Votre couleur",
+        "preview": "L’en-tête en direct",
+        "everywhere": "Rapports, matrice, BCF et liens"
+      }
+    },
+    "roles": {
+      "title": "Des rôles d’équipe en mots simples",
+      "hook": "Des rôles d’équipe\nen *mots simples*",
+      "beats": {
+        "roles": "Rôles pour bureau, clients, sous-traitants",
+        "create": "Créez votre propre rôle",
+        "free": "Un relecteur ? *Siège gratuit*.",
+        "plain": "Ce qu’il peut faire, clairement",
+        "toggle": "S’il dépose des fichiers,\nc’est un siège payant"
+      }
+    }
+  }
+}

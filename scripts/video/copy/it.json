@@ -1,0 +1,124 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "Lo spazio di lavoro per piccoli studi BIM",
+    "url": "ifcvieweronline.eu",
+    "cta": "Apri l’anteprima"
+  },
+  "film": {
+    "title": "Spazio di lavoro IFC Viewer Online: film di lancio",
+    "hook": "Il tuo studio BIM,\nin un unico posto ordinato",
+    "cta": "Apri l’anteprima"
+  },
+  "inputs": {
+    "assignNote": "Controlla l’antincendio entro venerdì",
+    "client": "Ospedale Nord",
+    "searchPerson": "marta",
+    "searchFeature": "controllo qualità",
+    "roleName": "Direttore di cantiere"
+  },
+  "ui": {
+    "8 requirements": "8 requisiti",
+    "Walls carry a fire rating": "I muri hanno la resistenza al fuoco",
+    "9 of 57 walls fail": "9 muri su 57 non passano"
+  },
+  "tender": {
+    "Hospital Norte: EIR rev C": "Ospedale Nord: capitolato informativo rev. C",
+    "All walls shall carry a fire rating in Pset_WallCommon.": "Tutti i muri riportano la resistenza al fuoco in Pset_WallCommon.",
+    "Walls carry a fire rating (Pset_WallCommon.FireRating)": "I muri hanno la resistenza al fuoco (Pset_WallCommon.FireRating)",
+    "Architecture": "Architettura",
+    "9 of 57 walls fail": "9 muri su 57 non passano",
+    "Doors carry a fire rating": "Le porte hanno la resistenza al fuoco",
+    "14 of 14 doors pass": "14 porte su 14 passano",
+    "Every space has a name and a number": "Ogni spazio ha nome e numero",
+    "21 of 21 spaces pass": "21 spazi su 21 passano",
+    "File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)": "I nomi dei file seguono la ISO 19650-2 (progetto-autore-volume-livello-tipo-ruolo-numero)",
+    "All disciplines": "Tutte le discipline",
+    "Models are delivered in IFC 4 Reference View": "I modelli si consegnano in IFC 4 Reference View",
+    "No duplicate GlobalIds in any model": "Nessun GlobalId duplicato nei modelli",
+    "A BIM execution plan is submitted within 30 days of award": "Il piano di gestione informativa entro 30 giorni dall’aggiudicazione",
+    "Contractor": "Impresa",
+    "COBie handover for maintainable assets": "Consegna COBie dei beni da manutenere",
+    "Stage 3 delivery: COBie is due at handover": "Fase 3: COBie si consegna a fine lavori"
+  },
+  "clips": {
+    "files": {
+      "title": "Un piccolo CDE",
+      "hook": "Un piccolo CDE\nper il tuo studio",
+      "beats": {
+        "open": "Ogni progetto al suo posto",
+        "drop": "Trascina lo ZIP.\n*Si estrae da solo*.",
+        "colour": "Colora le cartelle che usi di più",
+        "unpacked": "Le cartelle come sono arrivate",
+        "pin": "Fissa in alto ciò che conta",
+        "assign": "Assegnalo, *con una nota*",
+        "preview": "Anteprima veloce,\nsenza scaricare nulla"
+      }
+    },
+    "workflow": {
+      "title": "Workflow cliente dal suo IDS o Excel",
+      "hook": "Il suo IDS o Excel\ndiventa il tuo workflow",
+      "beats": {
+        "bring": "Nuovo cliente? Crea un modello",
+        "files": "Aggiungi il suo IDS e il suo Excel",
+        "propose": "Un clic: *Proponi*",
+        "proposed": "Requisiti, controllo, checklist e passaggi",
+        "saved": "Salvato per il prossimo progetto",
+        "start": "Avvia progetti da lì"
+      }
+    },
+    "tender": {
+      "title": "Registro dei requisiti di gara",
+      "hook": "Ogni clausola di gara,\n*legata al modello*",
+      "beats": {
+        "register": "Ogni clausola, fonte e stato",
+        "evidence": "Evidenze dal modello verificato",
+        "matrix": "Esporta la *matrice di conformità*",
+        "bcf": "Ciò che manca, in BCF"
+      }
+    },
+    "gate": {
+      "title": "Controllo qualità a ogni caricamento",
+      "hook": "Controllo qualità\na *ogni caricamento*",
+      "beats": {
+        "every": "Ogni versione verificata e valutata",
+        "minimum": "Sotto il minimo? Aspetta.",
+        "reviewer": "Un revisore approva prima di pubblicare",
+        "audit": "Ogni decisione nel registro"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K trova tutto",
+      "hook": "*Ctrl+K*\ntrova tutto",
+      "beats": {
+        "open": "Una scorciatoia, da ogni schermata",
+        "files": "File, da qualsiasi parte del nome",
+        "people": "Le persone del tuo team",
+        "features": "Sezioni e strumenti",
+        "jump": "Invio, e sei lì"
+      }
+    },
+    "brand": {
+      "title": "Il tuo marchio in ogni report",
+      "hook": "Il tuo marchio\nin *ogni report*",
+      "beats": {
+        "once": "Imposta il marchio una volta",
+        "logo": "Il tuo logo",
+        "colour": "Il tuo colore",
+        "preview": "Guarda l’intestazione dal vivo",
+        "everywhere": "Report, matrice, BCF e link"
+      }
+    },
+    "roles": {
+      "title": "Ruoli del team in parole chiare",
+      "hook": "Ruoli del team\nin *parole chiare*",
+      "beats": {
+        "roles": "Ruoli per studio, clienti e subappalti",
+        "create": "Crea il tuo ruolo",
+        "free": "Un revisore? *Posto gratuito*.",
+        "plain": "Cosa può fare, detto chiaro",
+        "toggle": "Se carica file,\nè un posto a pagamento"
+      }
+    }
+  }
+}

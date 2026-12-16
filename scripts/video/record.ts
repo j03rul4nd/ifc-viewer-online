@@ -73,7 +73,7 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   const local: Record<string, unknown> = {
     i18nextLng: copy.lang, 'ifc.analytics.optout': '1',
     'ws-tours-seen': ['api-keys', 'billing', 'certificates', 'credentials', 'data', 'delivery', 'files', 'jobs', 'overview', 'privacy', 'project', 'projects', 'scene', 'scenes', 'settings', 'support', 'team', 'workflows'],
-    ...(typeof clip.local === 'function' ? clip.local(copy.lang) : clip.local),
+    ...(typeof clip.local === 'function' ? clip.local(copy) : clip.local),
   }
   await ctx.addInitScript((seed) => {
     try {
@@ -279,7 +279,7 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
 
 /** Switch the preview's plan (the "Preview" menu in the header). */
 async function setPlan(page: Page, plan: 'pro' | 'team') {
-  const summary = page.locator('summary').filter({ hasText: /Preview|Vista previa|Previsualización/ }).first()
+  const summary = page.locator('details').filter({ has: page.locator('option[value="team"]') }).locator('summary').first()
   if (!(await summary.isVisible().catch(() => false))) return
   await summary.click(); await sleep(400)
   await page.locator('select').filter({ has: page.locator('option[value="team"]') }).first().selectOption(plan)

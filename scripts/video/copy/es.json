@@ -22,6 +22,25 @@
     "Walls carry a fire rating": "Los muros tienen resistencia al fuego",
     "9 of 57 walls fail": "9 de 57 muros fallan"
   },
+  "tender": {
+    "Hospital Norte: EIR rev C": "Hospital Norte: EIR rev. C",
+    "All walls shall carry a fire rating in Pset_WallCommon.": "Todos los muros indicarán su resistencia al fuego en Pset_WallCommon.",
+    "Walls carry a fire rating (Pset_WallCommon.FireRating)": "Los muros tienen resistencia al fuego (Pset_WallCommon.FireRating)",
+    "Architecture": "Arquitectura",
+    "9 of 57 walls fail": "9 de 57 muros fallan",
+    "Doors carry a fire rating": "Las puertas tienen resistencia al fuego",
+    "14 of 14 doors pass": "14 de 14 puertas cumplen",
+    "Every space has a name and a number": "Cada espacio tiene nombre y número",
+    "21 of 21 spaces pass": "21 de 21 espacios cumplen",
+    "File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)": "Los nombres de archivo siguen ISO 19650-2 (proyecto-autor-volumen-nivel-tipo-rol-número)",
+    "All disciplines": "Todas las disciplinas",
+    "Models are delivered in IFC 4 Reference View": "Los modelos se entregan en IFC 4 Reference View",
+    "No duplicate GlobalIds in any model": "Ningún modelo tiene GlobalId duplicados",
+    "A BIM execution plan is submitted within 30 days of award": "El plan de ejecución BIM se entrega en 30 días desde la adjudicación",
+    "Contractor": "Constructora",
+    "COBie handover for maintainable assets": "Entrega COBie de los activos mantenibles",
+    "Stage 3 delivery: COBie is due at handover": "Entrega de fase 3: COBie se entrega al final"
+  },
   "clips": {
     "files": {
       "title": "Un pequeño CDE",
