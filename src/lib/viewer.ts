@@ -715,6 +715,13 @@ export interface ViewerAPI {
    */
   frameActiveModel(): void
   /**
+   * A small square still of ONE model framed alone (the model list's
+   * thumbnail). Other models are hidden, the camera moved, the frame read and
+   * everything put back in the same task, so nothing shows on screen.
+   * Returns a WebP data URL, or null when the model is not loaded.
+   */
+  captureModelThumbnail?(modelId: string, px?: number): string | null
+  /**
    * Frame one element so it fills `fill` of the frame (default 0.75), seen
    * from `view` (default: the current viewing angle). Resolves false when the
    * element is not in that model or has no geometry.
@@ -4566,6 +4573,42 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
       overlay.forget(modelId)
       void fragmentsManager.core.update()
+    },
+
+    captureModelThumbnail(modelId: string, px = 96): string | null {
+      const model = modelObjects.get(modelId)
+      if (!model || modelHidden.has(modelId)) return null
+      const box = new THREE.Box3().setFromObject(model.object)
+      if (box.isEmpty()) return null
+      const controls = world.camera.controls
+      const pos = controls.getPosition(new THREE.Vector3())
+      const tgt = controls.getTarget(new THREE.Vector3())
+      const others: THREE.Object3D[] = []
+      for (const [id, m] of modelObjects) if (id !== modelId && m.object.visible) { m.object.visible = false; others.push(m.object) }
+      const restoreHandles = sectionSystem.hideForCapture()
+      try {
+        const c = box.getCenter(new THREE.Vector3())
+        const r = Math.max(1e-3, box.getSize(new THREE.Vector3()).length() / 2)
+        const cam = world.camera.three as THREE.PerspectiveCamera
+        const fov = ((cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.fov : 45) * Math.PI / 180
+        const eye = new THREE.Vector3(1, 0.8, 1).normalize().multiplyScalar((r / Math.sin(fov / 2)) * 1.05).add(c)
+        void controls.setLookAt(eye.x, eye.y, eye.z, c.x, c.y, c.z, false)
+        controls.update(0)
+        wr.render(world.scene.three, world.camera.three)
+        const frame = wr.domElement
+        const out = document.createElement('canvas')
+        out.width = px; out.height = px
+        const side = Math.min(frame.width, frame.height)
+        out.getContext('2d')?.drawImage(frame, (frame.width - side) / 2, (frame.height - side) / 2, side, side, 0, 0, px, px)
+        return out.toDataURL('image/webp', 0.8)
+      } catch {
+        return null
+      } finally {
+        others.forEach((o) => { o.visible = true })
+        restoreHandles()
+        void controls.setLookAt(pos.x, pos.y, pos.z, tgt.x, tgt.y, tgt.z, false)
+        try { controls.update(0); wr.render(world.scene.three, world.camera.three) } catch { /* next frame */ }
+      }
     },
 
     frameActiveModel() {

@@ -2176,5 +2176,7 @@
   "Your container": "Dein Container",
   "Files that sort themselves into folders": "Dateien, die sich selbst in Ordner sortieren",
   "3D scenes, workflows and a tender register": "3D-Szenen, Workflows und ein Ausschreibungsregister",
-  "Quality gate, roles and branded client pages": "Quality Gate, Rollen und Kundenseiten mit Ihrer Marke"
+  "Quality gate, roles and branded client pages": "Quality Gate, Rollen und Kundenseiten mit Ihrer Marke",
+  "Generating preview…": "Vorschau wird erstellt…",
+  "Regenerate preview": "Vorschau neu erstellen"
 }

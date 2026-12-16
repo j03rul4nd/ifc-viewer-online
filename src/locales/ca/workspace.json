@@ -2176,5 +2176,7 @@
   "Your container": "El teu contenidor",
   "Files that sort themselves into folders": "Fitxers que s’ordenen sols en carpetes",
   "3D scenes, workflows and a tender register": "Escenes 3D, fluxos de treball i registre de licitació",
-  "Quality gate, roles and branded client pages": "Control de qualitat, rols i pàgines de client amb la teva marca"
+  "Quality gate, roles and branded client pages": "Control de qualitat, rols i pàgines de client amb la teva marca",
+  "Generating preview…": "Generant la vista prèvia…",
+  "Regenerate preview": "Regenera la vista prèvia"
 }

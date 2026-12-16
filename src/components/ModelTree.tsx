@@ -951,6 +951,19 @@ function GroupHeaderRowView({ flat, onToggle, onFrame }: { flat: GroupHeaderRow;
   )
 }
 
+/** A model's thumbnail (registry), 26 px to fit the 30 px virtualised row; hovering shows it larger. Nothing until it exists. */
+function ModelThumb({ modelId }: { modelId: string }) {
+  React.useSyncExternalStore(modelRegistry.subscribe, modelRegistry.version, modelRegistry.version)
+  const url = modelRegistry.get(modelId)?.thumbnailUrl
+  if (!url) return null
+  return (
+    <span className="relative group/thumb shrink-0" data-testid="model-thumb">
+      <img src={url} alt="" className="w-[26px] h-[26px] rounded-[4px] object-cover border border-[var(--border)] bg-[var(--surface-2)]" />
+      <img src={url} alt="" aria-hidden className="pointer-events-none hidden [@media(hover:hover)]:group-hover/thumb:block absolute left-0 top-[28px] z-50 w-[160px] h-[160px] rounded-[6px] object-cover border border-[var(--border)] bg-[var(--surface)] shadow-lg" />
+    </span>
+  )
+}
+
 function ModelHeaderRow({
   flat, onToggleCollapse, onOpenScene, onRemove,
 }: {
@@ -978,6 +991,7 @@ function ModelHeaderRow({
       >
         <path d="M0 2.5L4 6.5L8 2.5L7 1.5L4 4.5L1 1.5Z" />
       </svg>
+      <ModelThumb modelId={flat.modelId} />
       <span
         className="flex-1 min-w-0 truncate text-[11px] font-semibold text-[var(--text-dim)]"
         title={flat.fileName}
