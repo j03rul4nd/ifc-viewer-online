@@ -21,7 +21,7 @@ export type Intent =
 const set = (s: string): ReadonlySet<string> => new Set(s.split(/\s+/).filter(Boolean))
 
 const OPS: ReadonlyArray<{ op: ElementOp; words: ReadonlySet<string>; cjk: RegExp }> = [
-  { op: 'hide', words: set('hide ocultar oculta ocultame esconder esconde quitar quita amagar amaga treure ausblenden verstecken verstecke masquer masque cacher cache nascondere nascondi remove'), cjk: /非表示|隠|隐藏|ซ่อน/ },
+  { op: 'hide', words: set('hide ocultar oculta ocultame oculte esconda esconder esconde quitar quita amagar amaga treure ausblenden verstecken verstecke masquer masque cacher cache nascondere nascondi remove'), cjk: /非表示|隠|隐藏|ซ่อน/ },
   { op: 'count', words: set('many count cuantos cuantas cuanto contar quants quantes viele anzahl zahlen combien compter quanti quante contare quantos quantas'), cjk: /いくつ|何個|数え|多少|几个|กี่|จำนวน/ },
   { op: 'isolate', words: set('isolate only just aislar aisla aislame solo solamente aillar nomes isolieren isoliere nur isoler isole seulement uniquement isolare isola soltanto isolar isole apenas somente'), cjk: /だけ|のみ|隔离|只|เฉพาะ/ },
   { op: 'show', words: set('show display see mostrar muestra muestrame ensenar ensena ver mostra mostrar zeigen zeige anzeigen einblenden montrer montre afficher affiche mostrare mostre exibir'), cjk: /表示|見せ|显示|แสดง/ },

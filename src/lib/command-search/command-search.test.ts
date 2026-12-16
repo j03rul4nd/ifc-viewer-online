@@ -88,6 +88,17 @@ describe('questions that carry their data', () => {
     ['隐藏 墙', ['hide', 'walls']],
     ['壁だけ', ['isolate', 'walls']],
     ['IfcBeam', [null, 'beams']],
+    // The same order in each of the ten languages: it is what the search clip types.
+    ['hide the windows', ['hide', 'windows']],
+    ['oculta las ventanas', ['hide', 'windows']],
+    ['amaga les finestres', ['hide', 'windows']],
+    ['Fenster ausblenden', ['hide', 'windows']],
+    ['masque les fenêtres', ['hide', 'windows']],
+    ['nascondi le finestre', ['hide', 'windows']],
+    ['oculte as janelas', ['hide', 'windows']],
+    ['窓を非表示', ['hide', 'windows']],
+    ['隐藏窗户', ['hide', 'windows']],
+    ['ซ่อนหน้าต่าง', ['hide', 'windows']],
   ] as const)('%s', (q, want) => { expect(ids(q)).toEqual(want) })
 
   it.each([
