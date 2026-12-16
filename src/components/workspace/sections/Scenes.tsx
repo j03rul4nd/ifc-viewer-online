@@ -62,8 +62,10 @@ function SceneSources({ scene, onBack, onData, onTour }: { scene: SampleScene; o
   )
 }
 
-export default function Scenes({ actions }: SectionProps) {
+export default function Scenes({ actions, data }: SectionProps) {
   const tx = useTx()
+  // Sample scenes belong to the sample projects; a new account has none.
+  const sampleScenes = data.projects.length === 0 ? [] : SAMPLE_SCENES
   const [open, setOpen] = useState<string | null>(null)
   const [newOpen, setNewOpen] = useState(false)
   const [cde, setCde] = useState<CdeState | null>(null)
@@ -74,7 +76,7 @@ export default function Scenes({ actions }: SectionProps) {
   const [map, setMap] = useState(true)
   const [terrain, setTerrain] = useState(true)
   useEffect(() => { let live = true; void localCdeStore.load().then((s) => { if (live) setCde(s) }); return () => { live = false } }, [newOpen])
-  const scene = SAMPLE_SCENES.find((s) => s.id === open)
+  const scene = sampleScenes.find((s) => s.id === open)
   if (scene) return <SceneSources scene={scene} onBack={() => setOpen(null)} onData={() => actions.go('data')} onTour={() => actions.tour('scene')} />
   const defaults = SAMPLE_CONNECTIONS.filter((c) => c.defaultInNewScenes)
   const hasModel = !!cde && picked.some((id) => { const n = cde.nodes[id]; return n?.kind === 'file' && sceneRole(n)?.role === 'model' })
@@ -105,9 +107,9 @@ export default function Scenes({ actions }: SectionProps) {
           />
         </div>
       )}
-      {SAMPLE_SCENES.length === 0 ? <Empty title={tx("No scenes yet")} body={tx("A scene keeps the camera, the models, the map and the live data together, ready to open or embed.")} /> : (
+      {sampleScenes.length === 0 ? <Empty title={tx("No scenes yet")} body={tx("A scene keeps the camera, the models, the map and the live data together, ready to open or embed.")} /> : (
         <DataList tour="scene-list"
-          rows={SAMPLE_SCENES}
+          rows={sampleScenes}
           rowKey={(s) => s.id}
           primaryHeader={tx("Scene")}
           primary={(s) => <><button onClick={() => setOpen(s.id)} className="font-medium text-left hover:underline">{s.name}</button><p className="text-[11.5px] text-[var(--text-faint)]">{s.project ?? tx("No project")} · {s.updatedAt}</p></>}

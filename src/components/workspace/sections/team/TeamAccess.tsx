@@ -31,7 +31,8 @@ type Tab = 'people' | 'roles' | 'matrix'
 export default function TeamAccess({ data }: SectionProps) {
   const tt = useTeamTx()
   const text = useMemo(() => accessText(tt), [tt])
-  const [people, setPeople] = useState<Person[]>(SAMPLE)
+  // A new account has only its owner until someone is invited.
+  const [people, setPeople] = useState<Person[]>(() => (data.projects.length === 0 ? SAMPLE.slice(0, 1) : SAMPLE))
   const [custom, setCustom] = useState<TeamRole[]>([])
   const roles = useMemo(() => [OWNER_ROLE, ...TEMPLATES, ...custom], [custom])
   const [tab, setTab] = useState<Tab>('people')

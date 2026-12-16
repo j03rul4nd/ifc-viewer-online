@@ -93,15 +93,16 @@ function NodeIcon({ node, size = 16 }: { node: CdeNode; size?: number }) {
   return <I size={size} className="text-[var(--text-dim)]" aria-hidden />
 }
 
-export default function Files(_: SectionProps) {
-  return <FilesView store={localCdeStore} />
+export default function Files({ data }: SectionProps) {
+  // A new account starts with empty Files, not the sample studio's folders.
+  return <FilesView store={localCdeStore} empty={data.projects.length === 0} />
 }
 
 type Dlg =
   | { kind: 'folder' } | { kind: 'link' } | { kind: 'rename'; id: string } | { kind: 'style'; id: string }
   | { kind: 'move'; ids: string[] } | { kind: 'assign'; ids: string[] } | { kind: 'delete'; ids: string[] }
 
-export function FilesView({ store }: { store: CdeStore }) {
+export function FilesView({ store, empty = false }: { store: CdeStore; empty?: boolean }) {
   const tx = useTx()
   const [state, setState] = useState<CdeState | null>(null)
   const [folder, setFolder] = useState<string | null>(null)
@@ -124,9 +125,9 @@ export function FilesView({ store }: { store: CdeStore }) {
 
   useEffect(() => {
     let live = true
-    store.load().then((s) => { if (live) setState(s ?? sampleCdeState(ME, MEMBERS.filter((m) => m.id !== ME).map((m) => m.id))) })
+    store.load().then((s) => { if (live) setState(s ?? (empty ? emptyState() : sampleCdeState(ME, MEMBERS.filter((m) => m.id !== ME).map((m) => m.id)))) })
     return () => { live = false }
-  }, [store])
+  }, [store, empty])
 
   const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
   const s = state ?? emptyState()
