@@ -5,25 +5,25 @@ import type { Clip } from './types.ts'
 
 // A tender requirement register as a BIM manager keeps it: clauses from an
 // EIR, how each is verified, evidence from checked models. Same data as the
-// landing captures (scripts/seo/core-landings/capture.cjs), in Spanish for es.
-const tender = (es: boolean) => {
-  const T = (en: string, sp: string) => (es ? sp : en)
+// landing captures (scripts/seo/core-landings/capture.cjs), translated by copy/<lang>.json under tender.
+const tender = (tr: Record<string, string> = {}) => {
+  const T = (en: string) => tr[en] ?? en
   const at = '2026-12-09T10:00:00.000Z'
   const gid = (i: number) => ('2O2Fr$t4X7Zf8NOew3FL' + 'ABCDEFGHIJ'[i] + 'k').slice(0, 22)
   const ids = (id: string, entity: string, property: string, pset?: string) => ({ kind: 'ids', rule: { id, type: 'requiredProperty', entity, property, ...(pset ? { pset } : {}), severity: 'error' } })
   const ev = (passed: boolean, detail: string, extra = {}) => [{ at, kind: 'ids', fileName: 'HN-ARC-ZZ-XX-M3-A-0001.ifc', passed, detail, ...extra }]
   return {
-    format: 'ifc-requirement-register', version: 1, id: 'hn-eir', title: T('Hospital Norte: EIR rev C', 'Hospital Norte: EIR rev. C'),
+    format: 'ifc-requirement-register', version: 1, id: 'hn-eir', title: T('Hospital Norte: EIR rev C'),
     sources: [{ id: 'eir', name: 'EIR_Hospital_Norte_revC.pdf' }], updatedAt: at,
     records: [
-      { id: 'R-001', ref: '4.2.1', source: { doc: 'eir', page: 12, quote: T('All walls shall carry a fire rating in Pset_WallCommon.', 'Todos los muros indicarán su resistencia al fuego en Pset_WallCommon.') }, text: T('Walls carry a fire rating (Pset_WallCommon.FireRating)', 'Los muros tienen resistencia al fuego (Pset_WallCommon.FireRating)'), category: 'model_data', method: ids('w', 'IfcWall', 'FireRating', 'Pset_WallCommon'), owner: T('Architecture', 'Arquitectura'), due: '2026-12-20', status: 'not_met', evidence: ev(false, T('9 of 57 walls fail', '9 de 57 muros fallan'), { failing: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(gid) }) },
-      { id: 'R-002', ref: '4.2.3', source: { doc: 'eir', page: 12 }, text: T('Doors carry a fire rating', 'Las puertas tienen resistencia al fuego'), category: 'model_data', method: ids('d', 'IfcDoor', 'FireRating', 'Pset_DoorCommon'), owner: T('Architecture', 'Arquitectura'), status: 'met', evidence: ev(true, T('14 of 14 doors pass', '14 de 14 puertas cumplen')) },
-      { id: 'R-003', ref: '4.3.2', source: { doc: 'eir', page: 13 }, text: T('Every space has a name and a number', 'Cada espacio tiene nombre y número'), category: 'model_data', method: ids('s', 'IfcSpace', 'Name'), owner: T('Architecture', 'Arquitectura'), status: 'met', evidence: ev(true, T('21 of 21 spaces pass', '21 de 21 espacios cumplen')) },
-      { id: 'R-004', ref: '5.1', source: { doc: 'eir', page: 15 }, text: T('File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)', 'Los nombres de archivo siguen ISO 19650-2 (proyecto-autor-volumen-nivel-tipo-rol-número)'), category: 'naming', method: { kind: 'naming' }, owner: T('All disciplines', 'Todas las disciplinas'), status: 'met', evidence: [{ at, kind: 'naming', fileName: 'HN-ARC-ZZ-XX-M3-A-0001.ifc', passed: true }] },
-      { id: 'R-005', ref: '6.2', source: { doc: 'eir', page: 18 }, text: T('Models are delivered in IFC 4 Reference View', 'Los modelos se entregan en IFC 4 Reference View'), category: 'delivery', method: { kind: 'manual' }, owner: 'BIM manager', status: 'met', evidence: [{ at, kind: 'signoff', passed: true, by: 'L. Méndez' }] },
-      { id: 'R-006', ref: '6.4', source: { doc: 'eir', page: 19 }, text: T('No duplicate GlobalIds in any model', 'Ningún modelo tiene GlobalId duplicados'), category: 'quality', method: { kind: 'manual' }, owner: T('All disciplines', 'Todas las disciplinas'), due: '2026-12-15', status: 'open', evidence: [] },
-      { id: 'R-007', ref: '7.1', source: { doc: 'eir', page: 22 }, text: T('A BIM execution plan is submitted within 30 days of award', 'El plan de ejecución BIM se entrega en 30 días desde la adjudicación'), category: 'document', method: { kind: 'document' }, owner: T('Contractor', 'Constructora'), due: '2027-01-15', status: 'open', evidence: [] },
-      { id: 'R-008', ref: '7.3', source: { doc: 'eir', page: 23 }, text: T('COBie handover for maintainable assets', 'Entrega COBie de los activos mantenibles'), category: 'delivery', method: { kind: 'manual' }, owner: T('Contractor', 'Constructora'), status: 'not_applicable', override: { status: 'not_applicable', reason: T('Stage 3 delivery: COBie is due at handover', 'Entrega de fase 3: COBie se entrega al final'), by: 'L. Méndez', at }, evidence: [] },
+      { id: 'R-001', ref: '4.2.1', source: { doc: 'eir', page: 12, quote: T('All walls shall carry a fire rating in Pset_WallCommon.') }, text: T('Walls carry a fire rating (Pset_WallCommon.FireRating)'), category: 'model_data', method: ids('w', 'IfcWall', 'FireRating', 'Pset_WallCommon'), owner: T('Architecture'), due: '2026-12-20', status: 'not_met', evidence: ev(false, T('9 of 57 walls fail'), { failing: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(gid) }) },
+      { id: 'R-002', ref: '4.2.3', source: { doc: 'eir', page: 12 }, text: T('Doors carry a fire rating'), category: 'model_data', method: ids('d', 'IfcDoor', 'FireRating', 'Pset_DoorCommon'), owner: T('Architecture'), status: 'met', evidence: ev(true, T('14 of 14 doors pass')) },
+      { id: 'R-003', ref: '4.3.2', source: { doc: 'eir', page: 13 }, text: T('Every space has a name and a number'), category: 'model_data', method: ids('s', 'IfcSpace', 'Name'), owner: T('Architecture'), status: 'met', evidence: ev(true, T('21 of 21 spaces pass')) },
+      { id: 'R-004', ref: '5.1', source: { doc: 'eir', page: 15 }, text: T('File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)'), category: 'naming', method: { kind: 'naming' }, owner: T('All disciplines'), status: 'met', evidence: [{ at, kind: 'naming', fileName: 'HN-ARC-ZZ-XX-M3-A-0001.ifc', passed: true }] },
+      { id: 'R-005', ref: '6.2', source: { doc: 'eir', page: 18 }, text: T('Models are delivered in IFC 4 Reference View'), category: 'delivery', method: { kind: 'manual' }, owner: 'BIM manager', status: 'met', evidence: [{ at, kind: 'signoff', passed: true, by: 'L. Méndez' }] },
+      { id: 'R-006', ref: '6.4', source: { doc: 'eir', page: 19 }, text: T('No duplicate GlobalIds in any model'), category: 'quality', method: { kind: 'manual' }, owner: T('All disciplines'), due: '2026-12-15', status: 'open', evidence: [] },
+      { id: 'R-007', ref: '7.1', source: { doc: 'eir', page: 22 }, text: T('A BIM execution plan is submitted within 30 days of award'), category: 'document', method: { kind: 'document' }, owner: T('Contractor'), due: '2027-01-15', status: 'open', evidence: [] },
+      { id: 'R-008', ref: '7.3', source: { doc: 'eir', page: 23 }, text: T('COBie handover for maintainable assets'), category: 'delivery', method: { kind: 'manual' }, owner: T('Contractor'), status: 'not_applicable', override: { status: 'not_applicable', reason: T('Stage 3 delivery: COBie is due at handover'), by: 'L. Méndez', at }, evidence: [] },
     ],
   }
 }
@@ -78,7 +78,7 @@ export const CLIPS: Clip[] = [
     url: '/delivery/',
     ready: 'R-008',
     density: 2.2,
-    local: (lang) => ({ 'ifc-tender-register': tender(lang === 'es') }),
+    local: (copy) => ({ 'ifc-tender-register': tender(copy.tender) }),
     steps: [
       { do: 'spot', target: { text: '8 requirements' }, say: 'register', ms: 2200 },
       { do: 'click', target: { text: 'Walls carry a fire rating' }, say: 'evidence', hold: 600 },
@@ -129,7 +129,7 @@ export const CLIPS: Clip[] = [
     film: ['logo', 'colour', 'preview'],
     url: '/workspace/settings',
     plan: 'team',
-    ready: 'Profile',
+    ready: 'Helps us order the tools you see first.',
     steps: [
       { do: 'click', target: { role: ['tab', 'Brand'] }, say: 'once', hold: 900, only: 'h' },
       { do: 'select', target: { css: 'select[data-tour="tabs"]' }, value: 'brand', say: 'once', hold: 900, only: 'v' },

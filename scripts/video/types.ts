@@ -58,7 +58,7 @@ export interface Clip {
   /** Workspace plan to switch the preview to before recording. */
   plan?: 'pro' | 'team'
   /** localStorage seed, applied before any page script. */
-  local?: Record<string, unknown> | ((lang: string) => Record<string, unknown>)
+  local?: Record<string, unknown> | ((copy: Copy) => Record<string, unknown>)
   /** Text that must be on screen before recording starts. */
   ready: string
   /** Steps run before recording (setup the viewer does not see). */
@@ -75,5 +75,7 @@ export interface Copy {
   inputs: Record<string, string>
   /** UI strings the app's catalogues do not have, English text → this language. */
   ui?: Record<string, string>
+  /** Seed data (tender register) English text → this language. */
+  tender?: Record<string, string>
   clips: Record<string, { title: string; hook: string; cta?: string; beats: Record<string, string> }>
 }

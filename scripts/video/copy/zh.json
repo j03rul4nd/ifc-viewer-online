@@ -1,0 +1,124 @@
+{
+  "endcard": {
+    "product": "IFC Viewer Online",
+    "tagline": "为小型 BIM 工作室打造的工作空间",
+    "url": "ifcvieweronline.eu",
+    "cta": "打开预览"
+  },
+  "film": {
+    "title": "IFC Viewer Online 工作空间：发布影片",
+    "hook": "你的 BIM 工作室，\n集中在一个整洁的空间",
+    "cta": "打开预览"
+  },
+  "inputs": {
+    "assignNote": "周五前检查防火",
+    "client": "北区医院",
+    "searchPerson": "marta",
+    "searchFeature": "质量关卡",
+    "roleName": "项目经理"
+  },
+  "ui": {
+    "8 requirements": "需求 8 条",
+    "Walls carry a fire rating": "墙体有耐火等级",
+    "9 of 57 walls fail": "57 面墙中 9 面不合格"
+  },
+  "tender": {
+    "Hospital Norte: EIR rev C": "北区医院：EIR 修订版 C",
+    "All walls shall carry a fire rating in Pset_WallCommon.": "所有墙体须在 Pset_WallCommon 中注明耐火等级。",
+    "Walls carry a fire rating (Pset_WallCommon.FireRating)": "墙体有耐火等级 (Pset_WallCommon.FireRating)",
+    "Architecture": "建筑",
+    "9 of 57 walls fail": "57 面墙中 9 面不合格",
+    "Doors carry a fire rating": "门有耐火等级",
+    "14 of 14 doors pass": "14 扇门全部通过",
+    "Every space has a name and a number": "每个空间都有名称和编号",
+    "21 of 21 spaces pass": "21 个空间全部通过",
+    "File names follow ISO 19650-2 (project-originator-volume-level-type-role-number)": "文件名遵循 ISO 19650-2 (项目-作者-区域-楼层-类型-角色-编号)",
+    "All disciplines": "所有专业",
+    "Models are delivered in IFC 4 Reference View": "模型以 IFC 4 Reference View 交付",
+    "No duplicate GlobalIds in any model": "任何模型都没有重复 GlobalId",
+    "A BIM execution plan is submitted within 30 days of award": "中标后 30 天内提交 BIM 执行计划",
+    "Contractor": "施工单位",
+    "COBie handover for maintainable assets": "可维护资产的 COBie 移交",
+    "Stage 3 delivery: COBie is due at handover": "第 3 阶段交付：COBie 在竣工移交时提交"
+  },
+  "clips": {
+    "files": {
+      "title": "小型 CDE",
+      "hook": "为你的工作室\n打造的小型 CDE",
+      "beats": {
+        "open": "每个项目，各归其位",
+        "drop": "拖入 ZIP，\n*自动解压*。",
+        "colour": "给常用文件夹标上颜色",
+        "unpacked": "文件夹保持原样",
+        "pin": "重要的置顶",
+        "assign": "分配任务，*附上备注*",
+        "preview": "快速预览，\n无需下载"
+      }
+    },
+    "workflow": {
+      "title": "用客户的 IDS 或 Excel 生成流程",
+      "hook": "客户的 IDS 或 Excel\n直接变成你的流程",
+      "beats": {
+        "bring": "新客户？先建模板",
+        "files": "加入客户的 IDS 和 Excel",
+        "propose": "一键*生成建议*",
+        "proposed": "需求、检查、清单和步骤",
+        "saved": "保存好，下个项目直接用",
+        "start": "从模板开始新项目"
+      }
+    },
+    "tender": {
+      "title": "招标需求台账",
+      "hook": "每条招标条款，\n*都与模型关联*",
+      "beats": {
+        "register": "每条条款的来源与状态",
+        "evidence": "来自已检查模型的证据",
+        "matrix": "导出*合规矩阵*",
+        "bcf": "未满足的转成 BCF"
+      }
+    },
+    "gate": {
+      "title": "每次上传都做质量检查",
+      "hook": "*每次上传*\n都做质量检查",
+      "beats": {
+        "every": "每个版本都检查并评分",
+        "minimum": "低于最低分？先等等。",
+        "reviewer": "发布前由审核人批准",
+        "audit": "每个决定都有记录"
+      }
+    },
+    "search": {
+      "title": "Ctrl+K 找到一切",
+      "hook": "*Ctrl+K*\n找到一切",
+      "beats": {
+        "open": "任何页面，一个快捷键",
+        "files": "按名称任意部分找文件",
+        "people": "团队成员",
+        "features": "页面与工具",
+        "jump": "回车，直接跳转"
+      }
+    },
+    "brand": {
+      "title": "每份报告都带你的品牌",
+      "hook": "*每份报告*\n都带你的品牌",
+      "beats": {
+        "once": "品牌只需设置一次",
+        "logo": "你的标志",
+        "colour": "你的品牌色",
+        "preview": "实时查看页眉",
+        "everywhere": "报告、矩阵、BCF 和链接"
+      }
+    },
+    "roles": {
+      "title": "用清楚的话说明团队角色",
+      "hook": "团队角色，\n*说得清清楚楚*",
+      "beats": {
+        "roles": "工作室、客户和分包的角色",
+        "create": "创建你自己的角色",
+        "free": "审核人？*免费席位*。",
+        "plain": "能做什么，一目了然",
+        "toggle": "如果要上传文件，\n就是付费席位"
+      }
+    }
+  }
+}
