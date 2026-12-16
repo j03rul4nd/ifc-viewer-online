@@ -179,10 +179,11 @@
   }
 
   /* Sections settle as they arrive. Tied to the scroll position, so it never makes anyone
-     wait. Nothing fades: text and prices are at full strength from the first pixel. */
+     wait. A section moves as one piece, so
+     a heading never slides over its own text. Nothing fades: text and prices are at full strength from the first pixel. */
   @supports (animation-timeline: view()) {
     @keyframes m-arrive { from { translate: 0 22px; } to { translate: 0 0; } }
-    :root :is(main > section:not(.hero, :first-of-type) h2, .lc-next h2, .cards > *, .cards-2 > *, .cards-3 > *, section:not(.hero) figure.shot, .m-arrive) { animation: m-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    :root :is(main > section:not(.hero, :first-of-type) > .container, .lc-next > .lc-in, .m-arrive) { animation: m-arrive linear both; animation-timeline: view(); animation-range: entry 0px entry 240px; }
   }
 
   /* From page to page: the header stays, the content changes. */
