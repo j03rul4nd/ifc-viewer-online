@@ -58,7 +58,7 @@ export function textWidth(s: string, size: number, bold = false): number {
   return w * size * (bold ? 1.05 : 1)
 }
 
-interface Page { ops: string[]; imgs: { name: string; img: PdfImage }[] }
+interface Page { ops: string[]; imgs: { name: string; img: PdfImage }[]; links: { rect: [number, number, number, number]; url: string }[] }
 
 export class PdfDoc {
   readonly pages: Page[] = []
@@ -68,7 +68,7 @@ export class PdfDoc {
 
   constructor(private readonly rasterize?: TextRasterizer) { this.newPage() }
 
-  newPage(): void { this.page = { ops: [], imgs: [] }; this.pages.push(this.page); this.y = PAGE_H - MARGIN }
+  newPage(): void { this.page = { ops: [], imgs: [], links: [] }; this.pages.push(this.page); this.y = PAGE_H - MARGIN }
 
   /** Go back over every page once the last one exists (page numbers). */
   eachPage(draw: (n: number, total: number) => void): void {
@@ -132,6 +132,11 @@ export class PdfDoc {
     this.page.ops.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /${name} Do Q`)
   }
 
+  /** A clickable area that opens a web address. */
+  link(url: string, x: number, y: number, w: number, h: number): void {
+    this.page.links.push({ rect: [x, y, x + w, y + h], url: encodeURI(url).replace(/[()\\]/g, (c) => `%${c.charCodeAt(0).toString(16)}`) })
+  }
+
   toBytes(): Uint8Array {
     const enc = new TextEncoder()
     const chunks: Uint8Array[] = []
@@ -148,7 +153,8 @@ export class PdfDoc {
     obj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')
     for (const { p, page: pn, content, imgs } of plan) {
       const xo = imgs.length ? ` /XObject << ${imgs.map((i) => `/${i.name} ${i.num} 0 R`).join(' ')} >>` : ''
-      obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${content} 0 R >>`)
+      const annots = p.links.length ? ` /Annots [${p.links.map((l) => `<< /Type /Annot /Subtype /Link /Rect [${l.rect.map((n) => n.toFixed(2)).join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${l.url}) >> >>`).join(' ')}]` : ''
+      obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${content} 0 R${annots} >>`)
       const body = enc.encode(p.ops.join('\n'))
       obj(content, () => { put(`<< /Length ${body.length} >>\nstream\n`); put(body); put('\nendstream') })
       for (const im of imgs) {

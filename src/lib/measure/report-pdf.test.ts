@@ -61,4 +61,17 @@ describe('buildMeasureReport', () => {
     const bad = latin(buildMeasureReport(input([row(item)], { plans: [{ title: 'PB', items: [item], entities: null }] })))
     expect(bad).toContain('sin plano')
   })
+  it('links back from the standard report, and prints only the company on a branded one', () => {
+    const rows = [row(dist('a', p(0, 0, 0), p(1, 0, 0)))]
+    const madeWith = { text: 'Hecho con X', url: 'https://example.com/?a=1' }
+    const free = latin(buildMeasureReport(input(rows, { madeWith })))
+    expect(free).toContain('Hecho con X')
+    expect(free).toContain('/URI (https://example.com/?a=1)')
+    const own = latin(buildMeasureReport(input(rows, { madeWith, brand: { name: 'Estudio Norte', accent: '#ff0000', footer: 'C/ Mayor 1' } })))
+    expect(own).toContain('Estudio Norte')
+    expect(own).toContain('C/ Mayor 1')
+    expect(own).toContain('1.000 0.000 0.000 rg')
+    expect(own).not.toContain('Hecho con X')
+    expect(own).not.toContain('/URI')
+  })
 })

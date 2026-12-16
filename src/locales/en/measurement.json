@@ -424,6 +424,12 @@
     "scale": "Scale",
     "detailView": "measured area",
     "noPlan": "The floor plan could not be cut here: only the measurements are shown.",
-    "planAt": "Plan at {{height}}"
+    "planAt": "Plan at {{height}}",
+    "madeWith": "Made with IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Send the next one with your company logo.",
+    "cta": "See Project",
+    "dismiss": "Dismiss"
   }
 }

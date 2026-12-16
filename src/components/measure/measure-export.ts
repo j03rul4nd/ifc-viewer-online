@@ -11,6 +11,7 @@ import { withTimeout } from '../../lib/measure/async'
 import { summarize } from '../../lib/measure/summary'
 import { formatArea, formatItemValue, formatLength, formatVolume } from '../../lib/measure/measure-math'
 import { CUT_HEIGHT, groupByStorey, measureEntities, type PlanGroup } from '../../lib/measure/plan-sheet'
+import type { CompanyBrand } from '../../lib/brand/company-brand'
 import { anchorsLine } from './anchors'
 import { formatRequirement } from './MeasureRules'
 import { detailLine, statusOf, tableHeader, tableRow, textTable, toCsv } from './measure-table'
@@ -26,6 +27,8 @@ export interface ExportContext {
   t: TFunction<'measurement'>
   signal: AbortSignal
   onProgress(fraction: number): void
+  /** Already checked against the plan: null prints the standard report. */
+  brand?: CompanyBrand | null
 }
 
 interface CutGroup extends PlanGroup { cut: { layers: Layer[]; entities: NewEntity[] } | null }
@@ -79,6 +82,7 @@ async function report(c: ExportContext): Promise<Blob> {
     import('../../lib/measure/report-pdf'), import('../../lib/site/pdf-text-raster'),
   ])
   const view = png ? await pngDataUrlToJpeg(png).catch(() => null) : null
+  const logo = c.brand?.logo ? await pngDataUrlToJpeg(c.brand.logo).catch(() => null) : null
   const groups = await cutStoreys(c, items)
   const sum = summarize(items)
   const checked = sum.checks.pass + sum.checks.fail
@@ -105,6 +109,8 @@ async function report(c: ExportContext): Promise<Blob> {
     view,
     plans: groups.map((g) => ({ title: planTitle(g, c), items: g.items, entities: g.cut?.entities ?? null })),
     rasterize: canvasTextRasterizer(),
+    brand: c.brand ? { name: c.brand.name, logo, accent: c.brand.accent, footer: c.brand.footer } : null,
+    madeWith: { text: t('report.madeWith'), url: 'https://www.ifcvieweronline.eu/?utm_source=measure_report&utm_medium=pdf' },
   })
   c.onProgress(1)
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })

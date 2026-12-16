@@ -51,6 +51,10 @@ export interface ReportInput {
   view?: PdfImage | null
   plans: readonly ReportPlan[]
   rasterize?: TextRasterizer
+  /** The company's own report (paid plan): its logo, name, colour and footer. */
+  brand?: { name: string; logo?: PdfImage | null; accent?: string; footer?: string } | null
+  /** Who made the file, at the foot of every page. Left out of a branded report. */
+  madeWith?: { text: string; url: string }
 }
 
 const INK = '0.09 0.11 0.13'
@@ -64,6 +68,9 @@ const KIND_INK: Record<MeasureKind, string> = {
   distance: '0.72 0.38 0.02', path: '0.72 0.38 0.02', area: '0.05 0.5 0.28', angle: '0.78 0.16 0.36', point: '0.48 0.34 0.12', dimension: '0.03 0.45 0.45',
 }
 const SCALES = [10, 20, 25, 50, 75, 100, 125, 200, 250, 500, 1000, 1250, 2000, 2500, 5000, 10000]
+/** `#rrggbb` as PDF colour numbers; null for anything else. */
+const hexRgb = (hex?: string): string | null =>
+  hex && /^#[0-9a-f]{6}$/i.test(hex) ? [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ') : null
 /** Points per metre at 1:1. */
 const PT_PER_M = (1000 * 72) / 25.4
 
@@ -75,17 +82,29 @@ const fit = (s: string, size: number, width: number, bold = false): string => {
 }
 
 export function buildMeasureReport(input: ReportInput): Uint8Array {
-  const { labels: L } = input
+  const { labels: L, brand } = input
+  const accent = hexRgb(brand?.accent) ?? ACCENT
   const doc = new PdfDoc(input.rasterize)
   const W = PAGE_W - 2 * M
   const right = (s: string, x: number, size: number, bold = false, rgb = INK): void => doc.text(s, x - textWidth(s, size, bold), size, bold, rgb)
 
   // ── Heading ────────────────────────────────────────────────────────────────
-  doc.fillRect(M, doc.y - 2, 28, 3, ACCENT)
+  if (brand?.logo && brand.logo.width > 0 && brand.logo.height > 0) {
+    // Top right, beside the title: the place a letterhead keeps its logo.
+    const k = Math.min(130 / brand.logo.width, 34 / brand.logo.height)
+    const w = brand.logo.width * k
+    doc.image(brand.logo, PAGE_W - M - w, doc.y - 24, w, brand.logo.height * k)
+  } else if (brand?.name) {
+    doc.y -= 8
+    right(fit(brand.name, 11, W * 0.45, true), PAGE_W - M, 11, true)
+    doc.y += 8
+  }
+  doc.fillRect(M, doc.y - 2, 28, 3, accent)
   doc.y -= 26
-  doc.text(L.title, M, 20, true, INK)
+  doc.text(fit(L.title, 20, W - (brand ? 150 : 0), true), M, 20, true, INK)
+  if (brand) doc.y -= 15
   right(input.date, PAGE_W - M, 9, false, DIM)
-  doc.y -= 15
+  if (!brand) doc.y -= 15
   const models = input.models.length > 4 ? [...input.models.slice(0, 4), `+${input.models.length - 4}`] : input.models
   for (const line of wrapText(models.join(' · '), 9, W).slice(0, 3)) { doc.text(line, M, 9, false, DIM); doc.y -= 12 }
   doc.y -= 6
@@ -155,20 +174,23 @@ export function buildMeasureReport(input: ReportInput): Uint8Array {
   // ── Plans ──────────────────────────────────────────────────────────────────
   const numberOf = new Map(input.rows.map((r, i) => [r.item.id, i + 1]))
   const rowOf = new Map(input.rows.map((r) => [r.item.id, r]))
-  for (const plan of input.plans) drawPlan(doc, plan, L, W, numberOf, rowOf)
+  for (const plan of input.plans) drawPlan(doc, plan, L, W, numberOf, rowOf, accent)
 
   // ── Page numbers, now that there is a total ────────────────────────────────
   doc.eachPage((n, total) => {
     doc.y = 22
-    doc.text(L.title, M, 7.5, false, DIM)
+    const foot = brand ? [brand.name, brand.footer].filter(Boolean).join(' · ') : input.madeWith?.text
+    const left = fit(foot || L.title, 7.5, W * 0.78)
+    doc.text(left, M, 7.5, false, DIM)
+    if (!brand && input.madeWith) doc.link(input.madeWith.url, M, 18, textWidth(left, 7.5), 12)
     right(L.page(n, total), PAGE_W - M, 7.5, false, DIM)
   })
   return doc.toBytes()
 }
 
-function drawPlan(doc: PdfDoc, plan: ReportPlan, L: ReportLabels, W: number, numberOf: Map<string, number>, rowOf: Map<string, ReportRow>): void {
+function drawPlan(doc: PdfDoc, plan: ReportPlan, L: ReportLabels, W: number, numberOf: Map<string, number>, rowOf: Map<string, ReportRow>, accent: string): void {
   doc.newPage()
-  doc.fillRect(M, doc.y - 2, 28, 3, ACCENT)
+  doc.fillRect(M, doc.y - 2, 28, 3, accent)
   doc.y -= 22
   doc.text(fit(plan.title, 15, W * 0.7, true), M, 15, true, INK)
   const titleY = doc.y

@@ -424,6 +424,12 @@
     "scale": "Maßstab",
     "detailView": "gemessener Bereich",
     "noPlan": "Der Grundriss konnte hier nicht geschnitten werden: Nur die Messungen sind zu sehen.",
-    "planAt": "Grundriss auf {{height}}"
+    "planAt": "Grundriss auf {{height}}",
+    "madeWith": "Erstellt mit IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Den nächsten mit Ihrem Firmenlogo versenden.",
+    "cta": "Project ansehen",
+    "dismiss": "Schließen"
   }
 }

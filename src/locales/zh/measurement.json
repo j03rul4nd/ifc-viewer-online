@@ -424,6 +424,12 @@
     "scale": "比例",
     "detailView": "测量区域",
     "noPlan": "此处无法剖切平面图，仅显示测量结果。",
-    "planAt": "{{height}} 处平面"
+    "planAt": "{{height}} 处平面",
+    "madeWith": "由 IFC Viewer Online 制作 · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "下一份报告可以带上贵公司的标志。",
+    "cta": "查看 Project",
+    "dismiss": "关闭"
   }
 }

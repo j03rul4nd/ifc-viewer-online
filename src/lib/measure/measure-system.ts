@@ -25,7 +25,8 @@
 import * as THREE from 'three'
 import './measure.css'
 import type { ScenePicker, PickResult, PickOptions } from './picker'
-import { Stroke, Segments, Dots, Fill, Label, OVERLAY_COLORS, paintLabel } from './overlay'
+import { Stroke, Segments, Dots, Fill, Label, RestBatch, OVERLAY_COLORS, paintLabel } from './overlay'
+import { declutter, tagSize } from './declutter'
 import { autoFinishes, layoutDimension, minPoints, type DimensionLayout, type DimensionTag } from './dimension-math'
 import { checkItem, volumeOf } from './checks'
 import { minDistance } from './clearance-math'
@@ -806,7 +807,77 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     v.extras = null
   }
 
+  // ── At rest ──
+  // Everything but the selected and the hovered one is drawn in one go, and tags
+  // that would lie on top of each other step aside. Both wait for the end of the
+  // current change, so a list of a thousand is worked out once, not a thousand times.
+  const rest = new RestBatch()
+  root.add(rest.object)
+  let restQueued = false
+  let disposed = false
+  function queueRest(): void {
+    if (restQueued) return
+    restQueued = true
+    queueMicrotask(() => {
+      restQueued = false
+      if (disposed) return
+      rest.begin()
+      for (const { item, visuals: v } of entries.values()) {
+        const own = item.id === selectedId || item.id === highlightedId || item.id === grip?.id
+        for (const o of [...v.strokes, v.dots, ...(v.segs ? [v.segs] : [])]) {
+          if (!own && item.visible) o.addTo(rest)
+          o.setResting(!own)
+        }
+      }
+      rest.end()
+      makeRoom()
+    })
+  }
+
+  /** Up to this many tags nobody loses one: you can still tell whose is whose. */
+  const CROWD = 3
+  let roomAt = 0
+  let roomTimer: ReturnType<typeof setTimeout> | null = null
+  const ndc = new THREE.Vector3()
+  function makeRoom(): void {
+    roomAt = performance.now()
+    const labels: Label[] = []
+    const ranks: number[] = []
+    for (const { item, visuals: v } of entries.values()) {
+      if (!item.visible) continue
+      const rank = item.id === selectedId ? 4 : item.id === highlightedId ? 3 : checkStatus(item) === 'fail' ? 2 : 1
+      labels.push(v.label); ranks.push(rank)
+      for (const l of v.tags) { labels.push(l); ranks.push(rank - 0.5) }
+    }
+    if (labels.length <= CROWD) { for (const l of labels) l.setCrowded(false); return }
+    const camera = deps.getCamera()
+    camera.updateMatrixWorld()
+    const w = deps.canvas.clientWidth || 1280, h = deps.canvas.clientHeight || 800
+    const keep = declutter(labels.map((l, i) => {
+      ndc.copy(l.object.position).project(camera)
+      const on = Number.isFinite(ndc.x) && Math.abs(ndc.z) <= 1 && Math.abs(ndc.x) < 1.1 && Math.abs(ndc.y) < 1.1
+      return { at: on ? { x: ((ndc.x + 1) / 2) * w, y: ((1 - ndc.y) / 2) * h } : null, ...tagSize(l.text), rank: ranks[i], shown: !l.isCrowded }
+    }))
+    labels.forEach((l, i) => l.setCrowded(!keep[i]))
+  }
+  /** While the view moves: now and then, and once more when it has stopped. */
+  function roomSoon(): void {
+    if (entries.size === 0 || roomTimer) return
+    roomTimer = setTimeout(() => { roomTimer = null; if (!disposed) makeRoom() }, Math.max(0, 140 - (performance.now() - roomAt)))
+  }
+
+  // Asked of every drawn frame, not of the mouse: a fit, a tour or a saved view moves the camera too.
+  const seen = new THREE.Matrix4()
+  const offFrame = deps.onFrame?.(() => {
+    if (entries.size === 0) return
+    const m = deps.getCamera().matrixWorld
+    if (m.equals(seen)) return
+    seen.copy(m)
+    roomSoon()
+  })
+
   function refreshVisual(entry: Entry): void {
+    queueRest()
     const { item, visuals } = entry
     const selected = item.id === selectedId
     const highlighted = item.id === highlightedId
@@ -1418,6 +1489,7 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     if (!entry) return
     disposeVisuals(entry.visuals)
     entries.delete(id)
+    queueRest()
     if (selectedId === id) selectedId = null
     if (highlightedId === id) highlightedId = null
   }
@@ -1435,6 +1507,7 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     const wanted = new Set(items.map((i) => i.id))
     for (const id of keep.keys()) if (!wanted.has(id)) dropEntry(id)
     entries.clear()
+    queueRest()
     for (const item of items) {
       const old = keep.get(item.id)
       if (!old) { entries.set(item.id, { item, visuals: buildVisuals(item) }); continue }
@@ -1746,10 +1819,14 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
       return () => { root.visible = was }
     },
     dispose() {
+      disposed = true
+      if (roomTimer) clearTimeout(roomTimer)
+      offFrame?.()
       endGrip(true)
       deps.container?.removeEventListener('pointerdown', onGripDown, true)
       clear()
       for (const o of [draftStroke, rubber, draftDots, draftFill, draftArc, edgeHighlight, faceFill, faceOutline, planeFill, planeOutline, draftDims]) o.dispose()
+      rest.dispose()
       root.removeFromParent()
       listeners.clear()
       hoverListeners.clear()

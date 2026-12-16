@@ -424,6 +424,12 @@
     "scale": "Échelle",
     "detailView": "zone mesurée",
     "noPlan": "Le plan n'a pas pu être coupé ici : seules les mesures sont affichées.",
-    "planAt": "Plan à {{height}}"
+    "planAt": "Plan à {{height}}",
+    "madeWith": "Réalisé avec IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Envoyez le prochain avec le logo de votre entreprise.",
+    "cta": "Voir Project",
+    "dismiss": "Fermer"
   }
 }

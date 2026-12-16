@@ -424,6 +424,12 @@
     "scale": "Escala",
     "detailView": "zona medida",
     "noPlan": "Não foi possível cortar a planta aqui: só se mostram as medições.",
-    "planAt": "Planta a {{height}}"
+    "planAt": "Planta a {{height}}",
+    "madeWith": "Feito com IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Envie o próximo com o logótipo da sua empresa.",
+    "cta": "Ver Project",
+    "dismiss": "Fechar"
   }
 }

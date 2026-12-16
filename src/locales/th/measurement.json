@@ -424,6 +424,12 @@
     "scale": "มาตราส่วน",
     "detailView": "บริเวณที่วัด",
     "noPlan": "ตัดผังพื้นตรงนี้ไม่ได้ จึงแสดงเฉพาะการวัด",
-    "planAt": "ผังที่ระดับ {{height}}"
+    "planAt": "ผังที่ระดับ {{height}}",
+    "madeWith": "สร้างด้วย IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "ส่งฉบับถัดไปพร้อมโลโก้บริษัทของคุณ",
+    "cta": "ดู Project",
+    "dismiss": "ปิด"
   }
 }

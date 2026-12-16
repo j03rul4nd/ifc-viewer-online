@@ -12,12 +12,16 @@ import { shareOrDownload } from '../../lib/share-file'
 import { haptic } from '../../lib/haptics'
 import { trackFeatureUsed } from '../../lib/analytics'
 import type { ExportKind } from './measure-export'
+import { useCompanyBrand } from '../../hooks/useCompanyBrand'
+import { ReportOffer, useReportOffer } from './ReportOffer'
 import { ChevronIcon, DownloadIcon } from './icons'
 
 export interface ExportJob {
   running: { kind: ExportKind; fraction: number } | null
   start(kind: ExportKind): void
   stop(): void
+  /** A report was just made: the one moment to mention the branded one. */
+  offer: { open: boolean; close(): void }
 }
 
 export function useMeasureExport(o: {
@@ -32,11 +36,13 @@ export function useMeasureExport(o: {
   const [running, setRunning] = useState<ExportJob['running']>(null)
   const ctl = useRef<AbortController | null>(null)
   useEffect(() => () => ctl.current?.abort(), [])
-  const last = useRef(o)
-  last.current = o
+  const brand = useCompanyBrand()
+  const offer = useReportOffer()
+  const last = useRef({ ...o, brand, offer })
+  last.current = { ...o, brand, offer }
 
   const start = useCallback((kind: ExportKind) => {
-    const { viewerApiRef, items, settings, models, nameOf, onFlash } = last.current
+    const { viewerApiRef, items, settings, models, nameOf, onFlash, brand, offer } = last.current
     const api = viewerApiRef.current
     if (!api || !settings || !items.length || ctl.current) return
     const c = new AbortController()
@@ -46,12 +52,15 @@ export function useMeasureExport(o: {
       try {
         const { runExport } = await import('./measure-export')
         const files = await runExport(kind, {
-          api, items, settings, models, nameOf, t, signal: c.signal,
+          api, items, settings, models, nameOf, t, signal: c.signal, brand,
           onProgress: (fraction) => { if (!c.signal.aborted) setRunning({ kind, fraction }) },
         })
         if (c.signal.aborted) return
         for (const f of files) await shareOrDownload(f.blob, f.name)
-        if (kind === 'report') { onFlash(t('export.reportReady')); trackFeatureUsed({ feature: 'measure_report' }) }
+        if (kind === 'report') {
+          trackFeatureUsed({ feature: 'measure_report' })
+          if (!offer.show()) onFlash(t('export.reportReady'))
+        }
       } catch (err) {
         if (c.signal.aborted) return
         console.error('[measure] export failed:', err)
@@ -62,7 +71,7 @@ export function useMeasureExport(o: {
       }
     })()
   }, [t])
-  return { running, start, stop: useCallback(() => ctl.current?.abort(), []) }
+  return { running, start, stop: useCallback(() => ctl.current?.abort(), []), offer }
 }
 
 export function ExportBar({ job, onCopy, onSave, onOpen, drawings, touch, children }: {
@@ -92,6 +101,7 @@ export function ExportBar({ job, onCopy, onSave, onOpen, drawings, touch, childr
   ]
   return (
     <div className={['relative shrink-0 border-t border-[var(--border)]', touch ? 'px-3 pt-2' : 'p-1.5'].join(' ')}>
+      {job.offer.open && !r && !more && <ReportOffer onClose={job.offer.close} touch={touch} />}
       {more && !r && (
         <div className={['grid grid-cols-2 gap-1', touch ? 'pb-2'
           // Over the list: a short window has no room to push it up.

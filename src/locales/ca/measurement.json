@@ -424,6 +424,12 @@
     "scale": "Escala",
     "detailView": "zona mesurada",
     "noPlan": "Aquí no s'ha pogut tallar la planta: només es mostren les mesures.",
-    "planAt": "Planta a {{height}}"
+    "planAt": "Planta a {{height}}",
+    "madeWith": "Fet amb IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Envia el pròxim amb el logo de la teva empresa.",
+    "cta": "Veure Project",
+    "dismiss": "Tancar"
   }
 }

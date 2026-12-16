@@ -424,6 +424,12 @@
     "scale": "縮尺",
     "detailView": "計測範囲",
     "noPlan": "ここでは平面図を作成できませんでした。計測のみを表示しています。",
-    "planAt": "高さ {{height}} の平面図"
+    "planAt": "高さ {{height}} の平面図",
+    "madeWith": "IFC Viewer Onlineで作成 · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "次のレポートは自社のロゴ入りで送れます。",
+    "cta": "Projectを見る",
+    "dismiss": "閉じる"
   }
 }
