@@ -35,6 +35,7 @@ import { isCloudEnabled, certify, type ApiError, type CertifyResponse } from '..
 import { useCloudAccountStore, isAccountEnabled, openAccountModal } from '../stores/cloudAccountStore'
 import { buildCertifyPayload } from '../lib/certify/build-payload'
 import { sha256Hex } from '../lib/certify/canonical'
+import { recordIssued } from '../lib/certify/issued'
 import { modelRegistry } from '../lib/model-registry'
 import { buildBadgeMarkdown } from '../lib/share-report'
 import { SheetGrip } from './mobile/SheetGrip'
@@ -478,6 +479,8 @@ export default function ValidationExportModal({
     const res = await issueVerifiableCertificate(selectedModels[0], rules, activeProfileId, { token })
     setCertifyState(res.ok ? { response: res.response } : 'failed')
     if (res.ok) {
+      // Listed in the workspace's Certificates, so the link is not lost on closing.
+      recordIssued(res.response, selectedModels[0].fileName)
       // Coarse category only — never the profile id/name (INV-5).
       const profileKind = activeProfileId && VALIDATION_PROFILES.some((p) => p.id === activeProfileId)
         ? 'default' as const
