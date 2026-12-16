@@ -58,22 +58,22 @@
   },
   "steps": {
     "idle": "Elige una herramienta",
-    "first-point": "Haz clic en el primer punto",
-    "second-point": "Haz clic en el segundo punto",
-    "next-point": "Haz clic en el siguiente punto",
-    "pick-face": "Haz clic en una cara para medir su área",
-    "angle-first": "Haz clic en un punto del primer lado",
-    "angle-vertex": "Haz clic en el vértice del ángulo",
-    "angle-end": "Haz clic en un punto del segundo lado",
-    "pick-plane-face": "Haz clic en la cara desde la que medir",
-    "perpendicular-target": "Haz clic en el punto hasta el que medir",
-    "point": "Haz clic en un punto para ver sus coordenadas",
-    "element-a": "Haz clic en el primer elemento",
-    "element-b": "Haz clic en el segundo elemento",
-    "headroom-point": "Haz clic en un suelo (o un techo) para medir la altura libre",
+    "first-point": "Elige el primer punto",
+    "second-point": "Elige el segundo punto",
+    "next-point": "Elige el siguiente punto",
+    "pick-face": "Elige una cara para medir su área",
+    "angle-first": "Elige un punto del primer lado",
+    "angle-vertex": "Elige el vértice del ángulo",
+    "angle-end": "Elige un punto del segundo lado",
+    "pick-plane-face": "Elige la cara desde la que medir",
+    "perpendicular-target": "Elige el punto hasta el que medir",
+    "point": "Elige un punto para ver sus coordenadas",
+    "element-a": "Elige el primer elemento",
+    "element-b": "Elige el segundo elemento",
+    "headroom-point": "Elige un suelo (o un techo) para medir la altura libre",
     "computing": "Midiendo…",
-    "route-start": "Haz clic donde empieza la ruta",
-    "route-end": "Haz clic donde termina"
+    "route-start": "Elige dónde empieza la ruta",
+    "route-end": "Elige dónde termina"
   },
   "keys": {
     "axisLock": "bloquear eje",
@@ -163,7 +163,10 @@
     "showAll": "Mostrar todas",
     "clearAll": "Borrar todo",
     "confirmClear": "¿Borrar {{count}}?",
-    "confirmClear_other": "¿Borrar {{count}}?"
+    "confirmClear_other": "¿Borrar {{count}}?",
+    "deleted_one": "{{count}} medición eliminada",
+    "deleted_other": "{{count}} mediciones eliminadas",
+    "undoChange": "Deshacer"
   },
   "export": {
     "name": "Nombre",
@@ -177,7 +180,19 @@
     "check": "Comprobación",
     "note": "Nota",
     "on": "Sobre",
-    "elevation": "Cota (m s. n. m.)"
+    "elevation": "Cota (m s. n. m.)",
+    "report": "Informe PDF",
+    "reportHint": "Un PDF con la vista, los totales, la tabla y un plano por planta con las mediciones",
+    "reportReady": "Informe listo",
+    "more": "Otros formatos",
+    "working": "Preparando…",
+    "failed": "No se ha podido crear el archivo. Vuelve a intentarlo.",
+    "xlsx": "Excel",
+    "dxf": "Plano DXF",
+    "dxfHint": "Los planos de planta con las mediciones en su propia capa, para CAD",
+    "drawing": "Abrir como plano",
+    "drawingHint": "Abre los planos de planta con las mediciones al lado del modelo",
+    "detail": "Detalle"
   },
   "section": {
     "title": "Sección",
@@ -248,11 +263,13 @@
     "note": "Caja envolvente según los ejes del modelo."
   },
   "mobile": {
+    "hint": "Toca un punto. Mantén pulsado para afinar.",
     "list": "Lista",
     "options": "Opciones",
     "latest": "Última",
     "levels": "Plantas",
-    "position": "Posición del corte"
+    "position": "Posición del corte",
+    "adjust": "Arrastra un punto"
   },
   "rules": {
     "extrusion": "Altura → volumen",
@@ -335,8 +352,8 @@
   },
   "notice": {
     "no-surface": "No hay nada encima ni debajo de este punto",
-    "no-element": "Haz clic sobre un elemento del modelo",
-    "same-element": "Es el mismo elemento: haz clic en otro",
+    "no-element": "Elige un elemento del modelo",
+    "same-element": "Es el mismo elemento: elige otro",
     "no-geometry": "Este elemento no tiene geometría que medir",
     "route-no-map": "Las rutas por la calle necesitan el mapa activado",
     "route-no-network": "No se pudieron leer las calles (¿OpenStreetMap ocupado?): vuelve a intentarlo",
@@ -346,9 +363,9 @@
     "route-unavailable": "Las rutas no están disponibles aquí"
   },
   "session": {
-    "open": "Abrir",
+    "open": "Abrir archivo",
     "openHint": "Abre un archivo de mediciones (.json) y lo añade a la lista",
-    "save": "Guardar",
+    "save": "Guardar archivo",
     "saveHint": "Guarda todas las mediciones —con requisitos, alturas y notas— en un .json para reabrirlas o compartirlas",
     "offer_one": "{{count}} medición de tu última sesión con estos modelos",
     "offer_other": "{{count}} mediciones de tu última sesión con estos modelos",
@@ -365,7 +382,9 @@
       "not-json": "El archivo no es un JSON válido.",
       "not-measurements": "El archivo no es un archivo de mediciones.",
       "newer-version": "El archivo se guardó con una versión más nueva: recarga la página y vuelve a intentarlo."
-    }
+    },
+    "unsaved": "Este navegador no nos deja guardar. Descarga un archivo para no perder las mediciones.",
+    "openFile": "Abrir un archivo guardado"
   },
   "anchor": {
     "terrain": "Terreno",
@@ -397,5 +416,20 @@
       "car": "En coche a la velocidad máxima de cada calle, respetando sentidos; sin tráfico, semáforos ni aparcar."
     },
     "guessed": "{{m}} por donde el modelo no tiene suelo o puerta"
+  },
+  "report": {
+    "title": "Informe de mediciones",
+    "count": "Mediciones",
+    "page": "Página {{n}} de {{total}}",
+    "scale": "Escala",
+    "detailView": "zona medida",
+    "noPlan": "Aquí no se ha podido cortar la planta: solo se muestran las mediciones.",
+    "planAt": "Planta a {{height}}",
+    "madeWith": "Hecho con IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Envía el próximo con el logo de tu empresa.",
+    "cta": "Ver Project",
+    "dismiss": "Cerrar"
   }
 }

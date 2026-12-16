@@ -58,22 +58,22 @@
   },
   "steps": {
     "idle": "Tria una eina",
-    "first-point": "Clica el primer punt",
-    "second-point": "Clica el segon punt",
-    "next-point": "Clica el punt següent",
-    "pick-face": "Clica una cara per mesurar-ne l'àrea",
-    "angle-first": "Clica un punt del primer costat",
-    "angle-vertex": "Clica el vèrtex de l'angle",
-    "angle-end": "Clica un punt del segon costat",
-    "pick-plane-face": "Clica la cara des de la qual vols mesurar",
-    "perpendicular-target": "Clica el punt fins al qual vols mesurar",
-    "point": "Clica un punt per veure'n les coordenades",
-    "element-a": "Fes clic al primer element",
-    "element-b": "Fes clic al segon element",
-    "headroom-point": "Fes clic en un terra (o un sostre) per mesurar l’alçada lliure",
+    "first-point": "Tria el primer punt",
+    "second-point": "Tria el segon punt",
+    "next-point": "Tria el punt següent",
+    "pick-face": "Tria una cara per mesurar-ne l'àrea",
+    "angle-first": "Tria un punt del primer costat",
+    "angle-vertex": "Tria el vèrtex de l'angle",
+    "angle-end": "Tria un punt del segon costat",
+    "pick-plane-face": "Tria la cara des de la qual vols mesurar",
+    "perpendicular-target": "Tria el punt fins al qual vols mesurar",
+    "point": "Tria un punt per veure'n les coordenades",
+    "element-a": "Tria el primer element",
+    "element-b": "Tria el segon element",
+    "headroom-point": "Tria un terra (o un sostre) per mesurar l’alçada lliure",
     "computing": "Mesurant…",
-    "route-start": "Fes clic on comença la ruta",
-    "route-end": "Fes clic on acaba"
+    "route-start": "Tria on comença la ruta",
+    "route-end": "Tria on acaba"
   },
   "keys": {
     "axisLock": "bloqueja l'eix",
@@ -163,7 +163,10 @@
     "showAll": "Mostra-les totes",
     "clearAll": "Esborra-ho tot",
     "confirmClear": "Esborrar {{count}}?",
-    "confirmClear_other": "Esborrar {{count}}?"
+    "confirmClear_other": "Esborrar {{count}}?",
+    "deleted_one": "{{count}} mesura eliminada",
+    "deleted_other": "{{count}} mesures eliminades",
+    "undoChange": "Desfés"
   },
   "export": {
     "name": "Nom",
@@ -177,7 +180,19 @@
     "check": "Comprovació",
     "note": "Nota",
     "on": "Sobre",
-    "elevation": "Cota (m s. n. m.)"
+    "elevation": "Cota (m s. n. m.)",
+    "report": "Informe PDF",
+    "reportHint": "Un PDF amb la vista, els totals, la taula i un plànol per planta amb les mesures",
+    "reportReady": "Informe a punt",
+    "more": "Altres formats",
+    "working": "Preparant…",
+    "failed": "No s'ha pogut crear el fitxer. Torna-ho a provar.",
+    "xlsx": "Excel",
+    "dxf": "Plànol DXF",
+    "dxfHint": "Els plànols de planta amb les mesures en una capa pròpia, per a CAD",
+    "drawing": "Obre com a plànol",
+    "drawingHint": "Obre els plànols de planta amb les mesures al costat del model",
+    "detail": "Detall"
   },
   "section": {
     "title": "Secció",
@@ -248,11 +263,13 @@
     "note": "Caixa envolupant segons els eixos del model."
   },
   "mobile": {
+    "hint": "Toca un punt. Mantén premut per afinar.",
     "list": "Llista",
     "options": "Opcions",
     "latest": "Darrera",
     "levels": "Plantes",
-    "position": "Posició del tall"
+    "position": "Posició del tall",
+    "adjust": "Arrossega un punt"
   },
   "rules": {
     "extrusion": "Alçada → volum",
@@ -335,8 +352,8 @@
   },
   "notice": {
     "no-surface": "No hi ha res damunt ni sota d’aquest punt",
-    "no-element": "Fes clic sobre un element del model",
-    "same-element": "És el mateix element: fes clic en un altre",
+    "no-element": "Tria un element del model",
+    "same-element": "És el mateix element: tria’n un altre",
     "no-geometry": "Aquest element no té geometria per mesurar",
     "route-no-map": "Les rutes pel carrer necessiten el mapa activat",
     "route-no-network": "No s’han pogut llegir els carrers (OpenStreetMap ocupat?): torna-ho a provar",
@@ -346,9 +363,9 @@
     "route-unavailable": "Les rutes no estan disponibles aquí"
   },
   "session": {
-    "open": "Obre",
+    "open": "Obre un fitxer",
     "openHint": "Obre un fitxer de mesures (.json) i l’afegeix a la llista",
-    "save": "Desa",
+    "save": "Desa en un fitxer",
     "saveHint": "Desa totes les mesures —amb requisits, alçades i notes— en un .json per reobrir-les o compartir-les",
     "offer_one": "{{count}} mesura de la teva darrera sessió amb aquests models",
     "offer_other": "{{count}} mesures de la teva darrera sessió amb aquests models",
@@ -365,7 +382,9 @@
       "not-json": "El fitxer no és un JSON vàlid.",
       "not-measurements": "El fitxer no és un fitxer de mesures.",
       "newer-version": "El fitxer es va desar amb una versió més nova: recarrega la pàgina i torna-ho a provar."
-    }
+    },
+    "unsaved": "Aquest navegador no ens deixa desar. Baixa un fitxer per no perdre les mesures.",
+    "openFile": "Obre un fitxer desat"
   },
   "anchor": {
     "terrain": "Terreny",
@@ -397,5 +416,20 @@
       "car": "En cotxe a la velocitat màxima de cada carrer, respectant sentits; sense trànsit, semàfors ni aparcar."
     },
     "guessed": "{{m}} per on el model no té terra o porta"
+  },
+  "report": {
+    "title": "Informe de mesures",
+    "count": "Mesures",
+    "page": "Pàgina {{n}} de {{total}}",
+    "scale": "Escala",
+    "detailView": "zona mesurada",
+    "noPlan": "Aquí no s'ha pogut tallar la planta: només es mostren les mesures.",
+    "planAt": "Planta a {{height}}",
+    "madeWith": "Fet amb IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Envia el pròxim amb el logo de la teva empresa.",
+    "cta": "Veure Project",
+    "dismiss": "Tancar"
   }
 }

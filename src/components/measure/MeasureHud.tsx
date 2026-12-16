@@ -13,9 +13,11 @@
 // Rendered into <body> with fixed positioning: the engine reports client
 // pixels, and the panel it belongs to is inside a transformed, animated card.
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import type { MeasureSystem } from '../../lib/measure/measure-system'
+import { useTouchAim } from './useMeasureStores'
 import type { MeasureHover, MeasureSnapshot, SnapKind } from '../../lib/measure/measure-types'
 import { formatAngle, formatArea, formatLength } from '../../lib/measure/measure-math'
 import { AngleIcon, AreaIcon, DimensionIcon, DistanceIcon, PathIcon, PointIcon } from './icons'
@@ -90,17 +92,80 @@ function useCanvasRect(canvas: HTMLCanvasElement | null): DOMRect | null {
   return rect
 }
 
+// ── The loupe ─────────────────────────────────────────────────────────────────
+// A finger covers exactly the corner it is aiming at. While it is held, the
+// model under it shows magnified ABOVE it, with the snap marker on the point
+// that lifting will place. Near the top edge it moves to the side instead.
+const LOUPE_PX = 124
+const LOUPE_ZOOM = 2.2
+const LOUPE_GAP = 46
+
+function TouchLoupe({ system, canvas, aim, hover, color, snapLabel, liveText }: {
+  system: MeasureSystem
+  canvas: HTMLCanvasElement
+  aim: { x: number; y: number }
+  hover: MeasureHover | null
+  color: string
+  snapLabel: string | null
+  liveText: string | null
+}) {
+  const view = useRef<HTMLCanvasElement>(null)
+  const at = useRef(aim)
+  at.current = aim
+  // Copied from the frame just rendered: the WebGL buffer is empty at any other time.
+  useEffect(() => system.onFrame(() => {
+    const out = view.current
+    const ctx = out?.getContext('2d')
+    const r = canvas.getBoundingClientRect()
+    if (!out || !ctx || r.width === 0) return
+    const k = canvas.width / r.width
+    const side = (LOUPE_PX / LOUPE_ZOOM) * k
+    ctx.clearRect(0, 0, out.width, out.height)
+    try {
+      ctx.drawImage(canvas, (at.current.x - r.left) * k - side / 2, (at.current.y - r.top) * k - side / 2, side, side, 0, 0, out.width, out.height)
+    } catch { /* context lost: the marker still shows */ }
+  }), [system, canvas])
+
+  const half = LOUPE_PX / 2
+  const above = aim.y - LOUPE_GAP - LOUPE_PX > 30
+  const cx = above
+    ? Math.min(Math.max(aim.x, half + 8), window.innerWidth - half - 8)
+    : aim.x > window.innerWidth / 2 ? aim.x - LOUPE_GAP - half : aim.x + LOUPE_GAP + half
+  const cy = above ? aim.y - LOUPE_GAP - half : Math.max(aim.y, half + 34)
+  const inside = hover && Math.hypot(hover.clientX - aim.x, hover.clientY - aim.y) * LOUPE_ZOOM < half
+  return (
+    <div data-testid="measure-loupe" className="fixed z-[60] pointer-events-none select-none" style={{ left: cx - half, top: cy - half, width: LOUPE_PX, height: LOUPE_PX }} aria-hidden="true">
+      <div className="absolute inset-0 rounded-full overflow-hidden border-2 border-[var(--bg-surface)] bg-[var(--bg-surface)] shadow-[0_8px_28px_rgba(0,0,0,0.5)]">
+        <canvas ref={view} width={LOUPE_PX * 2} height={LOUPE_PX * 2} className="w-full h-full block" />
+      </div>
+      <div className="absolute -translate-x-1/2 -translate-y-1/2" style={inside
+        ? { left: half + (hover.clientX - aim.x) * LOUPE_ZOOM, top: half + (hover.clientY - aim.y) * LOUPE_ZOOM }
+        : { left: half, top: half, opacity: 0.5 }}>
+        <SnapGlyph kind={hover?.kind ?? 'surface'} color={color} closing={hover?.closing ?? false} />
+      </div>
+      {(liveText || snapLabel) && (
+        <div className="absolute left-1/2 -translate-x-1/2 -top-[26px] flex items-center gap-1.5 px-2 py-[2px] rounded-[6px] whitespace-nowrap bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_15%,transparent)]">
+          {liveText && <span className="text-[13px] font-semibold tabular-nums text-[var(--text-primary)]">{liveText}</span>}
+          {snapLabel && <span className="text-[10.5px] font-semibold text-[var(--text-dim)]">{snapLabel}</span>}
+        </div>
+      )}
+    </div>
+  )
+}
+
 interface MeasureHudProps {
+  system: MeasureSystem | null
   snapshot: MeasureSnapshot
   hover: MeasureHover | null
   canvas: HTMLCanvasElement | null
-  /** On touch there is no cursor to follow: the bar is all the guidance. */
+  /** On a phone there is no cursor to follow: the loupe takes over while a finger aims. */
   showMarker?: boolean
 }
 
-export function MeasureHud({ snapshot, hover, canvas, showMarker = true }: MeasureHudProps) {
+export function MeasureHud({ system, snapshot, hover, canvas, showMarker = true }: MeasureHudProps) {
   const { t } = useTranslation('measurement')
   const rect = useCanvasRect(canvas)
+  const aim = useTouchAim(system)
   if (snapshot.tool === 'none' || typeof document === 'undefined') return null
 
   const tool = snapshot.tool
@@ -122,7 +187,8 @@ export function MeasureHud({ snapshot, hover, canvas, showMarker = true }: Measu
   const bar = rect && (
     <div
       className="fixed z-[35] pointer-events-none select-none"
-      style={{ top: rect.top + 12, left: rect.left + rect.width / 2, transform: 'translateX(-50%)', maxWidth: Math.max(240, rect.width - 24) }}
+      // Below the floating capsules on phones; --mobile-top-ui is 0 elsewhere.
+      style={{ top: `calc(var(--mobile-top-ui, 0px) + ${rect.top + 12}px)`, left: rect.left + rect.width / 2, transform: 'translateX(-50%)', maxWidth: Math.max(240, rect.width - 24) }}
       role="status"
       aria-live="polite"
     >
@@ -132,7 +198,7 @@ export function MeasureHud({ snapshot, hover, canvas, showMarker = true }: Measu
           {t(`tools.${tool}`)}
         </span>
         <span className="w-px h-3.5 bg-[color-mix(in_srgb,var(--text-primary)_15%,transparent)]" />
-        <span className={['text-[11.5px] whitespace-nowrap truncate', snapshot.notice ? 'text-[#E9A23B]' : 'text-[color-mix(in_srgb,var(--text-primary)_90%,transparent)]'].join(' ')}>
+        <span className={['text-[11.5px] whitespace-nowrap truncate', snapshot.notice ? 'text-[var(--warn)]' : 'text-[color-mix(in_srgb,var(--text-primary)_90%,transparent)]'].join(' ')}>
           {snapshot.busy ? t('steps.computing') : snapshot.notice ? t(`notice.${snapshot.notice}`) : t(`steps.${step}`)}
         </span>
         <span className="hidden sm:flex items-center gap-2 text-[10.5px] text-[color-mix(in_srgb,var(--text-primary)_55%,transparent)] whitespace-nowrap">
@@ -145,12 +211,13 @@ export function MeasureHud({ snapshot, hover, canvas, showMarker = true }: Measu
     </div>
   )
 
-  const marker = showMarker && hover && (
+  const marker = showMarker && !aim && hover && (
     <div className="fixed z-[35] pointer-events-none select-none" style={{ left: hover.clientX, top: hover.clientY }}>
       <div className="absolute -translate-x-1/2 -translate-y-1/2"><SnapGlyph kind={hover.kind} color={color} closing={hover.closing} /></div>
-      <div className="absolute left-[16px] top-[10px] max-md:top-[calc(var(--mobile-top-ui)+4px)] flex flex-col items-start gap-1">
+      <div className="absolute left-[16px] top-[10px] flex flex-col items-start gap-1">
         {snapLabel && (
-          <span className="px-1.5 py-[1px] rounded-[5px] text-[10px] font-semibold whitespace-nowrap bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)]" style={{ color }}>
+          <span className="px-1.5 py-[1px] rounded-[5px] text-[10px] font-semibold whitespace-nowrap flex items-center gap-1 text-[var(--text-primary)] bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_12%,transparent)]">
+            <span className="w-1.5 h-1.5 rounded-full border border-[color-mix(in_srgb,var(--text-primary)_35%,transparent)]" style={{ background: color }} />
             {snapLabel}
           </span>
         )}
@@ -163,5 +230,8 @@ export function MeasureHud({ snapshot, hover, canvas, showMarker = true }: Measu
     </div>
   )
 
-  return createPortal(<>{bar}{marker}</>, document.body)
+  return createPortal(<>
+    {bar}{marker}
+    {aim && system && canvas && <TouchLoupe system={system} canvas={canvas} aim={aim} hover={hover} color={color} snapLabel={snapLabel} liveText={liveText} />}
+  </>, document.body)
 }

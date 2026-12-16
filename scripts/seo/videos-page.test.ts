@@ -47,9 +47,9 @@ describe('videos page', () => {
       expect(clips.length, l).toBe(ids.length)
       for (const c of clips) {
         expect(html, `${l} ${c.id}`).toContain(`data-clip="${c.id}"`)
-        expect(c.vertical, `${l} ${c.id}`).not.toBeNull()
-        for (const f of [c.landscape.src, c.landscape.poster, c.vertical!.src]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
-        expect(html).toContain(`href="${c.vertical!.src}" download`)
+        // Some ads are landscape only (the phone layout has no clash tool): no 9:16 link then.
+        for (const f of [c.landscape.src, c.landscape.poster, ...(c.vertical ? [c.vertical.src] : [])]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
+        if (c.vertical) expect(html).toContain(`href="${c.vertical.src}" download`)
         expect(html).toContain(`href="${clipHref(c.id, l)}"`)
         expect(html).toContain(`"@id": "https://www.ifcvieweronline.eu${videosPath(l)}#${c.id}"`)
       }

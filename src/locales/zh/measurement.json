@@ -58,22 +58,22 @@
   },
   "steps": {
     "idle": "选择工具",
-    "first-point": "点击第一个点",
-    "second-point": "点击第二个点",
-    "next-point": "点击下一个点",
-    "pick-face": "点击一个面以测量其面积",
-    "angle-first": "点击第一条边上的点",
-    "angle-vertex": "点击角的顶点",
-    "angle-end": "点击第二条边上的点",
-    "pick-plane-face": "点击作为测量起点的面",
-    "perpendicular-target": "点击要测量到的点",
-    "point": "点击一个点以读取其坐标",
-    "element-a": "点击第一个构件",
-    "element-b": "点击第二个构件",
-    "headroom-point": "点击楼面（或顶棚）测量净高",
+    "first-point": "选取第一个点",
+    "second-point": "选取第二个点",
+    "next-point": "选取下一个点",
+    "pick-face": "选取一个面以测量其面积",
+    "angle-first": "选取第一条边上的点",
+    "angle-vertex": "选取角的顶点",
+    "angle-end": "选取第二条边上的点",
+    "pick-plane-face": "选取作为测量起点的面",
+    "perpendicular-target": "选取要测量到的点",
+    "point": "选取一个点以读取其坐标",
+    "element-a": "选取第一个构件",
+    "element-b": "选取第二个构件",
+    "headroom-point": "选取楼面（或顶棚）测量净高",
     "computing": "正在测量…",
-    "route-start": "点击路线起点",
-    "route-end": "点击终点"
+    "route-start": "选取路线起点",
+    "route-end": "选取终点"
   },
   "keys": {
     "axisLock": "锁定轴",
@@ -163,7 +163,10 @@
     "showAll": "全部显示",
     "clearAll": "全部清除",
     "confirmClear": "删除 {{count}} 条？",
-    "confirmClear_other": "删除 {{count}} 条？"
+    "confirmClear_other": "删除 {{count}} 条？",
+    "deleted_one": "已删除 {{count}} 项测量",
+    "deleted_other": "已删除 {{count}} 项测量",
+    "undoChange": "撤销"
   },
   "export": {
     "name": "名称",
@@ -177,7 +180,19 @@
     "check": "检查",
     "note": "备注",
     "on": "位于",
-    "elevation": "高程 (m)"
+    "elevation": "高程 (m)",
+    "report": "PDF 报告",
+    "reportHint": "包含视图、合计、表格以及每层带测量标注平面图的 PDF",
+    "reportReady": "报告已生成",
+    "more": "其他格式",
+    "working": "正在准备…",
+    "failed": "无法生成文件，请重试。",
+    "xlsx": "Excel",
+    "dxf": "DXF 平面图",
+    "dxfHint": "平面图，测量位于单独图层，可用于 CAD",
+    "drawing": "作为图纸打开",
+    "drawingHint": "在模型旁打开带测量标注的平面图",
+    "detail": "明细"
   },
   "section": {
     "title": "剖切",
@@ -248,11 +263,13 @@
     "note": "沿模型坐标轴的包围盒。"
   },
   "mobile": {
+    "hint": "轻点选点，长按可精确瞄准。",
     "list": "列表",
     "options": "选项",
     "latest": "最新",
     "levels": "楼层",
-    "position": "剖切位置"
+    "position": "剖切位置",
+    "adjust": "拖动点可调整"
   },
   "rules": {
     "extrusion": "高度 → 体积",
@@ -335,8 +352,8 @@
   },
   "notice": {
     "no-surface": "此点上方和下方都没有表面",
-    "no-element": "请点击模型中的构件",
-    "same-element": "这是同一个构件，请点击另一个",
+    "no-element": "请选取模型中的构件",
+    "same-element": "这是同一个构件，请选取另一个",
     "no-geometry": "此构件没有可测量的几何",
     "route-no-map": "室外路线需要打开地图",
     "route-no-network": "无法读取街道（OpenStreetMap 繁忙？），请重试",
@@ -346,9 +363,9 @@
     "route-unavailable": "此处无法使用路线"
   },
   "session": {
-    "open": "打开",
+    "open": "打开文件",
     "openHint": "打开测量文件（.json）并添加到列表",
-    "save": "保存",
+    "save": "保存为文件",
     "saveHint": "将所有测量（含要求、高度和备注）保存为 .json，便于再次打开或分享",
     "offer_one": "这些模型上次会话中的 {{count}} 个测量",
     "offer_other": "这些模型上次会话中的 {{count}} 个测量",
@@ -365,7 +382,9 @@
       "not-json": "该文件不是有效的 JSON。",
       "not-measurements": "该文件不是测量文件。",
       "newer-version": "该文件由更新的版本保存：请刷新页面后重试。"
-    }
+    },
+    "unsaved": "此浏览器不允许保存。请下载文件，以免丢失测量结果。",
+    "openFile": "打开已保存的文件"
   },
   "anchor": {
     "terrain": "地形",
@@ -397,5 +416,20 @@
       "car": "驾车按各道路限速，遵守单行线；不含拥堵、红绿灯和停车。"
     },
     "guessed": "{{m}} 经过模型中没有楼板或门的位置"
+  },
+  "report": {
+    "title": "测量报告",
+    "count": "测量",
+    "page": "第 {{n}} 页，共 {{total}} 页",
+    "scale": "比例",
+    "detailView": "测量区域",
+    "noPlan": "此处无法剖切平面图，仅显示测量结果。",
+    "planAt": "{{height}} 处平面",
+    "madeWith": "由 IFC Viewer Online 制作 · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "下一份报告可以带上贵公司的标志。",
+    "cta": "查看 Project",
+    "dismiss": "关闭"
   }
 }
