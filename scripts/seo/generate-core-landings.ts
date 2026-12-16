@@ -121,14 +121,15 @@ function picture(s: ShotImage, alt: string, cap: string, hero: boolean): string 
         </figure>`
 }
 
-// Launch clips recorded by scripts/video (public/media/launch). Spanish pages
-// get the Spanish cut; every other language gets the English one.
+// Launch clips recorded by scripts/video (public/media/launch). Each page plays
+// the clip in its own language when it has been recorded, else the English one.
+const ROOT_PUBLIC_LAUNCH = resolve(dirname(fileURLToPath(import.meta.url)), '../../public/media/launch')
 const LAUNCH_CLIPS: Partial<Record<Family, string>> = { cde: 'files', workflows: 'workflow', tender: 'tender' }
 
 export function clipFigure(f: Family, l: Lang, label: string): string {
   const id = LAUNCH_CLIPS[f]
   if (!id) return ''
-  const dir = l === 'es' ? 'es' : 'en'
+  const dir = existsSync(join(ROOT_PUBLIC_LAUNCH, l, `${id}.mp4`)) ? l : 'en'
   return `\n        <figure class="shot clip">
           <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/${id}.jpg" aria-label="${esc(label)}">
             <source src="/media/launch/${dir}/${id}.mp4" type="video/mp4" />
