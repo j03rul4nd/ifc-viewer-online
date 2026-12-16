@@ -2170,5 +2170,6 @@
   "Modeller": "Modellatore",
   "Owner": "Proprietario",
   "Reviewer": "Revisore",
-  "Subcontractor": "Subappaltatore"
+  "Subcontractor": "Subappaltatore",
+  "{{count}} features_one": "{{count}} elemento"
 }

@@ -35,6 +35,7 @@
   "{{count}} deliveries and their history are deleted now. This can't be undone — archive it instead if you may need it again._one": "{{count}} delivery and its history are deleted now. This can't be undone — archive it instead if you may need it again.",
   "{{count}} documents added to Files.": "{{count}} documents added to Files.",
   "{{count}} features": "{{count}} features",
+  "{{count}} features_one": "{{count}} feature",
   "{{count}} files": "{{count}} files",
   "{{count}} files_one": "{{count}} file",
   "{{count}} files added.": "{{count}} files added.",
