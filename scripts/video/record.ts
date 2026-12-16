@@ -37,6 +37,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 // The app's own translations, keyed by the English text: the workspace
 // catalogue, the Team screens' catalogue, then any override in the copy file.
 const { TEAM_LOCALES } = await import('../../src/components/workspace/sections/team/locales.ts') as { TEAM_LOCALES: Record<string, Record<string, string>> }
+const { CLASH_TEXTS } = await import('../../src/lib/clash/i18n.ts') as { CLASH_TEXTS: Record<string, Record<string, unknown>> }
 function uiDict(copy: Copy): Record<string, string> {
   if (copy.lang === 'en') return copy.ui ?? {}
   const out: Record<string, string> = {}
@@ -47,7 +48,10 @@ function uiDict(copy: Copy): Record<string, string> {
     return acc
   }
   const dir = (l: string) => join(ROOT, 'src/locales', l)
-  for (const file of readdirSync(dir('en')).filter((f) => f.endsWith('.json'))) {
+  // The viewer's own menus win when two catalogues share an English word ("Check").
+  const first = ['toolbar.json', 'validation.json', 'ids.json']
+  const files = readdirSync(dir('en')).filter((f) => f.endsWith('.json'))
+  for (const file of [...first.filter((f) => files.includes(f)), ...files.filter((f) => !first.includes(f))]) {
     try {
       const en = flat(JSON.parse(readFileSync(join(dir('en'), file), 'utf8')))
       const xx = flat(JSON.parse(readFileSync(join(dir(copy.lang), file), 'utf8')))
@@ -56,7 +60,14 @@ function uiDict(copy: Copy): Record<string, string> {
   }
   let ws: Record<string, string> = {}
   try { ws = JSON.parse(readFileSync(join(dir(copy.lang), 'workspace.json'), 'utf8')) } catch { /* no catalogue yet */ }
-  return { ...out, ...ws, ...TEAM_LOCALES[copy.lang], ...copy.ui }
+  // Clash tool texts live next to the feature, not in src/locales.
+  const clash: Record<string, string> = {}
+  const cx = CLASH_TEXTS[copy.lang] ?? {}
+  for (const [k, v] of Object.entries(CLASH_TEXTS.en)) if (typeof v === 'string' && typeof cx[k] === 'string') clash[v] = cx[k] as string
+  // "clashes in": the words between the count and the groups in the summary line.
+  const mid = (x: unknown) => typeof x === 'string' ? x.match(/\{\{n\}\}(.*?)\{\{groups\}\}/)?.[1].trim() : undefined
+  const m = mid(cx.summary); if (m) clash['clashes in'] = m
+  return { ...out, ...ws, ...TEAM_LOCALES[copy.lang], ...clash, ...copy.ui }
 }
 
 export async function record(browser: Browser, base: string, clip: Clip, copy: Copy, orient: Orientation, outDir: string): Promise<Take> {
@@ -88,8 +99,8 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   await ctx.addInitScript(OVERLAY)
   const page = await ctx.newPage()
   const sep = clip.url.includes('?') ? '&' : '?'
-  await page.goto(`${base}${clip.url}${sep}lang=${copy.lang}`, { waitUntil: 'domcontentloaded', timeout: 240000 })
-  await page.waitForFunction((t) => document.body.innerText.includes(t), L(clip.ready), { timeout: 120000 })
+  await page.goto(`${base}${clip.url.replaceAll('{models}', process.env.VIDEO_MODELS ?? 'http://localhost:5222')}${sep}lang=${copy.lang}`, { waitUntil: 'domcontentloaded', timeout: 240000 })
+  await page.waitForFunction((t) => document.body.innerText.toLowerCase().includes(t.toLowerCase()), L(clip.ready), { timeout: 120000 })
   await sleep(1500)
 
   const loc = (t: Target): Locator => {
@@ -116,7 +127,7 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   }
   const centre = async (t: Target) => {
     const l = loc(t)
-    await l.waitFor({ state: 'visible', timeout: 30000 })
+    await l.waitFor({ state: 'visible', timeout: 30000 }).catch((e) => { throw new Error(`Not visible: ${JSON.stringify(t)} → ${L(t.text ?? t.role?.[1] ?? t.label ?? t.css ?? '')}: ${String(e).split('\n')[0]}`) })
     let b = await l.boundingBox()
     // Scroll only if it is off screen or under the caption band, never sideways.
     const band = f.css[1] * (orient === 'v' ? 0.7 : 0.8)
@@ -136,8 +147,12 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   }
   const beats: Take['beats'] = []
   let recording = false
+  // A cut drops the frames of a dull wait (a check running) and closes the gap,
+  // so every later timestamp moves back by the time cut.
+  let shift = 0, cutting = false
+  const clock = () => Date.now() / 1000 - shift
   async function runStep(s: Step) {
-    if (s.say && recording && !beats.some((b) => b.key === s.say)) beats.push({ key: s.say, t: Date.now() / 1000 })
+    if (s.say && recording && !beats.some((b) => b.key === s.say)) beats.push({ key: s.say, t: clock() })
     if (s.say) await lv('caption', say(s.say))
     switch (s.do) {
       case 'click': case 'hover': {
@@ -202,7 +217,13 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
         await page.locator(s.css).first().setInputFiles(files)
         break
       }
-      case 'waitText': await page.waitForFunction((t) => document.body.innerText.includes(t), L(s.text), { timeout: s.timeout ?? 30000 }); break
+      case 'waitText': {
+        const c0 = Date.now(); if (s.cut && recording) cutting = true
+        try { await page.waitForFunction((t) => document.body.innerText.toLowerCase().includes(t.toLowerCase()), L(s.text), { timeout: s.timeout ?? 30000 }) } finally {
+          if (cutting) { await sleep(250); shift += Math.max(0, (Date.now() - c0) / 1000 - 0.35); cutting = false }
+        }
+        break
+      }
       case 'wait': await sleep(s.ms); break
       case 'scroll': {
         if (s.target) { const l = loc(s.target); await l.evaluate((e) => e.scrollIntoView({ behavior: 'smooth', block: 'center' })) }
@@ -230,6 +251,19 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
         break
       }
       case 'caption': if (s.off) await lv('caption', ''); break
+      case 'wheel': {
+        await glide(f.css[0] * s.at[0], f.css[1] * s.at[1])
+        for (let i = 0; i < (s.n ?? 6); i++) { await page.mouse.wheel(0, s.dy); await sleep(90) }
+        break
+      }
+      case 'drag': {
+        await glide(f.css[0] * s.from[0], f.css[1] * s.from[1])
+        await page.mouse.down({ button: s.button ?? 'left' })
+        const [x0, y0, x1, y1] = [mx, my, f.css[0] * s.to[0], f.css[1] * s.to[1]], ms = s.ms ?? 1600, t0 = Date.now()
+        for (;;) { const k = Math.min(1, (Date.now() - t0) / ms); const e = ease(k); await page.mouse.move(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e); if (k >= 1) break; await sleep(16) }
+        await page.mouse.up({ button: s.button ?? 'left' }); mx = x1; my = y1
+        break
+      }
     }
     await sleep(s.hold ?? 750)
   }
@@ -237,6 +271,7 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   for (const s of (clip.before ?? []).filter((s) => !s.only || s.only === orient)) await run(s)
   if (clip.plan) await setPlan(page, clip.plan)
   await lv('caption', ''); await lv('cursor', true)
+  if (clip.credit) await lv('credit', clip.credit)
   await sleep(600)
 
   // Recording starts here: everything above was setup.
@@ -245,15 +280,17 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   const frames: Take['frames'] = []
   let seq = 0
   cdp.on('Page.screencastFrame', (e: { data: string; sessionId: number; metadata: { timestamp?: number } }) => {
-    const file = join(outDir, `f${String(seq++).padStart(5, '0')}.jpg`)
-    writeFileSync(file, Buffer.from(e.data, 'base64'))
-    frames.push({ file, t: e.metadata.timestamp ?? Date.now() / 1000 })
+    if (!cutting) {
+      const file = join(outDir, `f${String(seq++).padStart(5, '0')}.jpg`)
+      writeFileSync(file, Buffer.from(e.data, 'base64'))
+      frames.push({ file, t: (e.metadata.timestamp ?? Date.now() / 1000) - shift })
+    }
     void cdp.send('Page.screencastFrameAck', { sessionId: e.sessionId }).catch(() => {})
   })
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: f.px[0], maxHeight: f.px[1], everyNthFrame: 1 })
   // Nudge a repaint so the first frame exists at once.
   await page.mouse.move(mx + 1, my); await sleep(120)
-  const now = () => Date.now() / 1000
+  const now = clock
   const marks = { start: now(), endcard: 0, end: 0 }
   const c = copy.clips[clip.id]
   await lv('caption', c.hook, 'hook')

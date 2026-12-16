@@ -5,6 +5,7 @@
 //   npm run video -- files,search --lang es --orient v
 //   npm run video -- film               only re-stitch the film from segments already recorded
 //   npm run video -- --base http://localhost:5221   use a dev server that is already running
+//   npm run video -- --set ads          the 15 s ads and the persona stories (see ads.ts), en and es
 //
 // Without --base it starts Vite on port 5221 and stops it at the end.
 // Output: public/media/launch/<lang>/<clip>[-vertical].{mp4,jpg} + manifest.json.
@@ -17,7 +18,9 @@ import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import type { Browser } from 'playwright-core'
 import type { Copy, Orientation } from './types.ts'
-import { CLIPS, FILM } from './clips.ts'
+import { CLIPS as LAUNCH_CLIPS, FILM } from './clips.ts'
+import { ADS, PERSONAS } from './ads.ts'
+import { ensureModels, serveModels } from './models.ts'
 import { FRAME, frameFor, record, recordCard } from './record.ts'
 import { bytes, concat, duration, poster, segment } from './encode.ts'
 
@@ -30,8 +33,12 @@ const BUDGET = 4 * 1024 * 1024, FILM_BUDGET = 20 * 1024 * 1024
 
 const argv = process.argv.slice(2)
 const opt = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined }
+const SET = opt('set') ?? 'launch'
+const CLIPS = SET === 'ads' ? ADS : LAUNCH_CLIPS
+// The films of this set: the launch film, or one story per persona.
+const FILMS = SET === 'ads' ? PERSONAS.map((p) => ({ id: `persona-${p.id}`, persona: p.id, page: p.page, clips: p.clips })) : [{ id: 'film', persona: undefined, page: undefined, clips: FILM }]
 const positional = argv.filter((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--'))
-const langs = (opt('lang') ?? readdirSync(join(import.meta.dirname, 'copy')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).join(',')).split(',')
+const langs = (opt('lang') ?? (SET === 'ads' ? 'en,es' : null) ?? readdirSync(join(import.meta.dirname, 'copy')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).join(',')).split(',')
 const orients = (opt('orient') ?? 'h,v').split(',') as Orientation[]
 const wanted = positional.length ? positional.join(',').split(',') : [...CLIPS.map((c) => c.id), 'film']
 const onlyFilm = wanted.length === 1 && wanted[0] === 'film'
@@ -50,16 +57,16 @@ async function server(): Promise<{ base: string; proc?: ChildProcess }> {
   return { base, proc }
 }
 
-interface Entry { id: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
+interface Entry { id: string; kind?: 'ad' | 'persona'; persona?: string; page?: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
 
-function publish(entries: Entry[], src: string, id: string, title: string, lang: string, o: Orientation, budget: number, posterAt: number) {
+function publish(entries: Entry[], src: string, id: string, title: string, lang: string, o: Orientation, budget: number, posterAt: number, extra: Partial<Entry> = {}) {
   const dir = join(OUT, lang); mkdirSync(dir, { recursive: true })
   const size = bytes(src), dur = duration(src), n = name(id, o)
   if (size > budget) { console.log(`  ✗ ${lang}/${n}.mp4 is ${(size / 1048576).toFixed(1)} MB, over budget: not published`); return }
   copyFileSync(src, join(dir, `${n}.mp4`))
   poster(src, Math.min(posterAt, dur - 0.5), join(dir, `${n}.jpg`))
   const px = FRAME[o].px
-  entries.push({ id, title, lang, orientation: o === 'v' ? 'vertical' : 'horizontal', width: px[0], height: px[1], duration: Math.round(dur * 10) / 10, bytes: size, src: `/media/launch/${lang}/${n}.mp4`, poster: `/media/launch/${lang}/${n}.jpg` })
+  entries.push({ id, ...extra, title, lang, orientation: o === 'v' ? 'vertical' : 'horizontal', width: px[0], height: px[1], duration: Math.round(dur * 10) / 10, bytes: size, src: `/media/launch/${lang}/${n}.mp4`, poster: `/media/launch/${lang}/${n}.jpg` })
   console.log(`  ✓ ${lang}/${n}.mp4  ${dur.toFixed(1)} s  ${(size / 1048576).toFixed(2)} MB`)
 }
 
@@ -69,13 +76,15 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
   const old: Entry[] = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')).videos ?? [] : []
   const entries: Entry[] = []
   const { base, proc } = onlyFilm ? { base: '', proc: undefined } : await server()
+  const models = [...new Set(CLIPS.filter((c) => wanted.includes(c.id)).flatMap((c) => c.models ?? []))]
+  const modelServer = models.length && !onlyFilm ? (await ensureModels(models), await serveModels()) : null
   let browser: Browser | undefined
   try {
     if (!onlyFilm) browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'] })
     for (const lang of langs) {
       const copy = copyFor(lang)
       for (const o of orients) {
-        for (const clip of CLIPS.filter((c) => wanted.includes(c.id))) {
+        for (const clip of CLIPS.filter((c) => wanted.includes(c.id) && (!c.orients || c.orients.includes(o)))) {
           const w = join(WORK, lang, name(clip.id, o)); const size = frameFor(clip, o).px
           console.log(`● ${clip.id} ${lang} ${o}`)
           let take
@@ -96,27 +105,35 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
           segment(take, endcard, end, size, join(w, 'end.mp4'))
           rmSync(take.dir, { recursive: true, force: true })
           concat([join(w, 'body.mp4'), join(w, 'end.mp4')], join(w, 'clip.mp4'))
-          publish(entries, join(w, 'clip.mp4'), clip.id, copy.clips[clip.id].title, lang, o, BUDGET, (endcard - start) * 0.62)
+          publish(entries, join(w, 'clip.mp4'), clip.id, copy.clips[clip.id].title, lang, o, clip.budget ?? BUDGET, (endcard - start) * 0.62, SET === 'ads' ? { kind: 'ad' } : {})
         }
-        if (wanted.includes('film')) {
-          const w = join(WORK, lang, name('film', o)); mkdirSync(w, { recursive: true })
-          if (!onlyFilm) {
+        // A film runs only where every clip it borrows from runs.
+        if (wanted.includes('film')) for (const film of FILMS.filter((f) => f.clips.every((id) => CLIPS.find((c) => c.id === id)?.orients?.includes(o) ?? true))) {
+          const story = film.persona ? copy.personas?.[film.persona] : undefined
+          if (film.persona && !story) { console.log(`  ✗ ${film.id} ${lang}: no copy under personas.${film.persona}`); continue }
+          const w = join(WORK, lang, name(film.id, o)); mkdirSync(w, { recursive: true })
+          const intro = story ? { product: story.problem, url: '', cta: '', tagline: story.who } : { product: copy.film.hook, url: '', cta: '', tagline: copy.endcard.product }
+          const end = story ? { ...copy.endcard, tagline: story.payoff, cta: story.cta ?? copy.endcard.cta } : { ...copy.endcard, cta: copy.film.cta }
+          if (!onlyFilm || !existsSync(join(w, 'intro.mp4')) || !existsSync(join(w, 'end.mp4'))) {
+            if (!browser) { console.log(`  ✗ ${film.id} ${lang} ${o}: title cards missing, run without "film" alone`); continue }
             const card = (text: Parameters<typeof recordCard>[4], file: string, secs: number) => recordCard(browser!, base, copy, o, text, secs).then((t) => { segment(t, t.marks.start, t.marks.end, FRAME[o].px, join(w, file)); rmSync(t.dir, { recursive: true, force: true }) })
-            await card({ product: copy.film.hook, url: '', cta: '', tagline: copy.endcard.product }, 'intro.mp4', 2.6)
-            await card({ ...copy.endcard, cta: copy.film.cta }, 'end.mp4', 3.2)
+            await card(intro, 'intro.mp4', story ? 3.2 : 2.6)
+            await card(end, 'end.mp4', 3.2)
           }
-          const clipParts = FILM.flatMap((id) => { const j = join(WORK, lang, name(id, o), 'film.json'); return existsSync(j) ? JSON.parse(readFileSync(j, 'utf8')) as string[] : [join(WORK, lang, name(id, o), 'MISSING')] })
+          const clipParts = film.clips.flatMap((id) => { const j = join(WORK, lang, name(id, o), 'film.json'); return existsSync(j) ? JSON.parse(readFileSync(j, 'utf8')) as string[] : [join(WORK, lang, name(id, o), 'MISSING')] })
           const parts = [join(w, 'intro.mp4'), ...clipParts, join(w, 'end.mp4')]
           const missing = parts.filter((p) => !existsSync(p))
-          if (missing.length) { console.log(`  ✗ film ${lang} ${o}: missing ${missing.length} segments, record those clips first`); continue }
+          if (missing.length) { console.log(`  ✗ ${film.id} ${lang} ${o}: missing ${missing.length} segments, record those clips first`); continue }
           concat(parts, join(w, 'clip.mp4'))
-          publish(entries, join(w, 'clip.mp4'), 'launch', copy.film.title, lang, o, FILM_BUDGET, 20)
+          if (story) publish(entries, join(w, 'clip.mp4'), film.id, story.title, lang, o, BUDGET * 2, 6, { kind: 'persona', persona: film.persona, page: film.page })
+          else publish(entries, join(w, 'clip.mp4'), 'launch', copy.film.title, lang, o, FILM_BUDGET, 20)
         }
       }
     }
   } finally {
     await browser?.close()
     proc?.kill()
+    modelServer?.close()
   }
   // Keep entries of clips not re-recorded this run.
   const key = (e: Entry) => `${e.lang}/${e.id}/${e.orientation}`

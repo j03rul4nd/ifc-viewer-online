@@ -30,6 +30,8 @@
   #lv-end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;opacity:0;transition:opacity .5s;
     background:var(--bg,#f6f5f1);color:var(--text,#16191d);text-align:center;padding:0 6vw}
   #lv-end.on{opacity:1}
+  #lv-credit{position:fixed;right:1.2vw;bottom:1.2vh;font-size:max(11px,1.25vmin);color:#fff;background:rgba(16,19,22,.62);border-radius:6px;padding:.25em .6em;font-weight:500;opacity:0;transition:opacity .4s}
+  #lv-credit.on{opacity:1}
   #lv-end .p{font-weight:700;letter-spacing:-.02em}
   #lv-end .u{color:var(--accent,#0f6b63);font-weight:650}
   #lv-end .c{margin-top:.6em;background:var(--accent,#0f6b63);color:#fff;border-radius:999px;padding:.45em 1.1em;font-weight:650}
@@ -43,7 +45,7 @@
     root = el('div', 'lv-root')
     root.append(st,
       el('div', 'lv-spot'), el('div', 'lv-ghost', '<i></i><span></span>'), el('div', 'lv-cap'), el('div', 'lv-key'),
-      el('div', 'lv-end'),
+      el('div', 'lv-end'), el('div', 'lv-credit'),
       el('div', 'lv-cursor', '<svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 2.5l15.5 9.2-6.9 1.3 3.9 7.3-2.6 1.4-3.9-7.3L5 19.2z" fill="#fff" stroke="#16191d" stroke-width="1.4" stroke-linejoin="round"/></svg>'))
     document.documentElement.appendChild(root)
     applyScale()
@@ -83,12 +85,13 @@
     keys(list) { const k = $('lv-key'); if (!list) { k.classList.remove('on'); return } k.innerHTML = list.map((s) => `<b>${esc(s)}</b>`).join(''); k.classList.add('on') },
     spot(r) { const s = $('lv-spot'); if (!r) { s.classList.remove('on'); return } Object.assign(s.style, { left: `${r.x - 6}px`, top: `${r.y - 6}px`, width: `${r.w + 12}px`, height: `${r.h + 12}px` }); s.classList.add('on') },
     ghost(name) { const g = $('lv-ghost'); if (!name) { g.classList.remove('on'); return } g.querySelector('span').textContent = name; g.style.transform = `translate(${x + 14}px,${y + 12}px)`; g.classList.add('on') },
+    credit(text) { const c = $('lv-credit'); if (!text) { c.classList.remove('on'); return } c.textContent = text; c.classList.add('on') },
     cursor(on) { $('lv-cursor').style.opacity = on ? '1' : '0' },
     end(card) {
       const e = $('lv-end')
       if (!card) { e.classList.remove('on'); return }
       e.innerHTML = `<div class="p">${esc(card.product)}</div>${card.tagline ? `<div class="t">${esc(card.tagline)}</div>` : ''}<div class="u">${esc(card.url)}</div><div class="c">${esc(card.cta)}</div>`
-      this.caption(''); this.cursor(false); this.spot(null); e.classList.add('on')
+      this.caption(''); this.cursor(false); this.spot(null); this.credit(''); e.classList.add('on')
     },
   }
   // Chrome's screencast only sends a frame when something repaints. A tiny,

@@ -200,3 +200,46 @@ on LinkedIn.
 - **TikTok:** Everything a small BIM studio juggles, in one place. In preview. #BIM #architecturetok
 
 Spanish versions of the on-screen captions are in `scripts/video/copy/es.json`; the post texts above are English only for now.
+
+## Ads and persona stories (`--set ads`)
+
+```
+npm run video -- --set ads --lang en,es          # 11 ads + 5 persona stories, both orientations
+npm run video -- ad-clash --set ads --lang en --orient h
+```
+
+Ads are one feature each, aimed at 15 s (hook 2.3 s + feature + 3 s end card). Persona
+stories stitch three ads' beats between a problem card and a payoff card, 20–30 s.
+The manifest marks them with `kind: "ad"` or `kind: "persona"`, and personas carry the
+landing page they point to:
+
+| Persona | Page | Built from |
+|---|---|---|
+| bim-coordinator | /ifc-validator/ | ad-health, ad-ids, ad-clash |
+| studio-owner | /lightweight-cde-bim-studio/ | ad-files, ad-brand, ad-roles |
+| contractor | /for-contractors/ | ad-tender, ad-clash, ad-bcf |
+| mep-engineer | /for-engineering/ | ad-mep, ad-clash, ad-bcf |
+| asset-owner | /digital-twin-examples/ | ad-bridge, ad-mep, ad-search |
+
+`ad-health`, `ad-clash`, `ad-bcf` and `ad-ids` (and the three personas that use them) are
+landscape only: the phone layout of the viewer has no clash tool and a shorter validation
+sheet, and we do not fake one (`orients: ['h']` in `ads.ts`).
+
+### Third-party models
+
+The viewer ads load public IFC models, never committed. `scripts/video/models.ts`
+downloads them to `%TEMP%/ifc-models` and serves them on `localhost:5222`; clip URLs use
+`{models}`. Every model's credit is burned into the bottom-right corner of its clip.
+
+| File | Source | Licence |
+|---|---|---|
+| chesapeake.ifc | buildingSMART Community Projects, Chesapeake Bay Bridge-Tunnel (synthetic) | MIT |
+| clinic_arch.ifc, clinic_hvac.ifc | buildingSMART International, Medical-Dental Test Files (2020) | CC BY 4.0 |
+| duplex_mep.ifc | buildingSMART International, Duplex Apartment Test Files (2020) | CC BY 4.0 |
+| riverside_*.ifc | West Riverside Hospital, W. Solihin, OpenIFC Model Repository (Univ. of Auckland), via IFC-Bench | CC BY 3.0 |
+| digitalhub_*.ifc | Digital Hub, © 2020 RWTH Aachen University – E3D, via IFC-Bench | MIT |
+| cityhouse_munich.ifc | City House Munich, © 2025 Sylvain Hellin, via IFC-Bench | CC BY 4.0 |
+
+Riverside, Digital Hub and City House are registered for the next clips (comparison, film);
+the hospital sprinkler model was tried for `ad-mep` and framed poorly, so that ad stays on
+the Duplex MEP model. Before adding a model, read its licence file; skip anything unclear.
