@@ -10,6 +10,13 @@ describe('MapAttribution', () => {
     expect(html).toContain('Relief: Mapzen')
   })
 
+  // A fixed dark fill under themed text is dark-on-dark in the light theme.
+  it('takes its background from the theme, like its text', () => {
+    const html = renderToStaticMarkup(<MapAttribution attributions={['A']} />)
+    expect(html).toContain('var(--bg-surface)')
+    expect(html).not.toContain('bg-[rgba(')
+  })
+
   it('collapses no later than the five seconds the guidelines allow', () => {
     expect(ATTRIBUTION_OPEN_MS).toBeLessThanOrEqual(5000)
   })
