@@ -266,7 +266,7 @@ export const GIS_SEARCH_TEXT_EN: GisSearchText = {
   maps: {
     title: 'Official aerial photos and maps under your IFC model',
     seoTitle: 'Official aerial photos and WMS under an IFC model',
-    seoDescription: 'Put the official aerial photo or topographic map of Spain, France, Germany, Switzerland and more under your IFC model, or add your own WMS. Free, in the browser.',
+    seoDescription: 'Put the official aerial photo or topographic map of Spain, France, Germany, Switzerland and more under your IFC model, or add your own WMS. Free, in-browser.',
     excerpt: 'A world satellite map is fine for finding the city. To see the kerb, the trees and the neighbour’s roof you want the aerial photo of the country’s own mapping agency. The viewer now offers them by place, and takes your own WMS too.',
     heroAlt: 'The map panel of the viewer with a list of official maps beside an IFC scene on an aerial photo',
     keywords: ['official orthophoto IFC', 'WMS basemap BIM viewer', 'PNOA IFC model', 'IGN orthophoto BIM', 'swisstopo IFC', 'aerial photo under BIM model', 'custom WMTS BIM'],
