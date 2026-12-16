@@ -2171,5 +2171,7 @@
   "Owner": "เจ้าของ",
   "Reviewer": "ผู้ตรวจ",
   "Subcontractor": "ผู้รับเหมาช่วง",
-  "{{count}} features_one": "{{count}} ฟีเจอร์"
+  "{{count}} features_one": "{{count}} ฟีเจอร์",
+  "Failed · credits returned": "ล้มเหลว · คืนเครดิตแล้ว",
+  "Your container": "คอนเทนเนอร์ของคุณ"
 }

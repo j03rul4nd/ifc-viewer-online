@@ -2171,5 +2171,7 @@
   "Owner": "Propriétaire",
   "Reviewer": "Relecteur",
   "Subcontractor": "Sous-traitant",
-  "{{count}} features_one": "{{count}} entité"
+  "{{count}} features_one": "{{count}} entité",
+  "Failed · credits returned": "Échec · crédits rendus",
+  "Your container": "Votre conteneur"
 }

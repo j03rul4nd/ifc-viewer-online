@@ -12,7 +12,7 @@ function Status({ status, refunded }: { status: JobStatus; refunded?: boolean })
   const tx = useTx()
   const map: Record<JobStatus, [string, string]> = {
     done: ['Done', 'var(--ok)'], running: ['Running', 'var(--text)'],
-    failed: [refunded ? 'Failed · credits returned' : 'Failed', 'var(--danger)'], queued: ['Queued', 'var(--text-dim)'],
+    failed: [refunded ? tx('Failed · credits returned') : 'Failed', 'var(--danger)'], queued: ['Queued', 'var(--text-dim)'],
   }
   const [label, color] = map[status]
   // The dot carries the state; the words only take colour when something went wrong.
