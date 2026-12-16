@@ -402,7 +402,7 @@ export function trackInviteFeedbackDismissed(props: {
  */
 export function trackRouteChanged(props: {
   to:   'viewer' | 'report'
-  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'delivery'
+  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'unsubscribe' | 'delivery'
 }): void {
   track('route_changed', props)
 }
@@ -1203,7 +1203,7 @@ export function trackFeatureRequestUpdateSeen(props: { count: number; opened: bo
 }
 
 /** Fired client-side when the post-checkout entitlement poll confirms the plan. */
-export function trackCheckoutCompleted(props: { plan: 'pro' | 'org' }): void {
+export function trackCheckoutCompleted(props: { plan: string }): void {
   track('checkout_completed', props)
 }
 

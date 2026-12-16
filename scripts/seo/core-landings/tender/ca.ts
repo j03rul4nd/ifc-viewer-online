@@ -32,7 +32,7 @@ export const tender: PageCopy = {
           "Dedueix l’estat de l’evidència: complert, no complert, obert. Una persona pot dispensar un requisit o marcar-lo com a no aplicable, sempre amb motiu i nom.",
           "Dona prioritat a les revisions noves del mateix model sobre les antigues, perquè una fallada vella no amagui una correcció.",
           "Exporta el registre com a fitxer per compartir-lo, importar-lo i desar-lo amb el projecte.",
-          "Posa el teu logo, nom i color a la matriu de compliment, al pla Team.",
+          "Posa el teu logo, nom i color a la matriu de compliment, al pla Projecte.",
         ] },
         { h: "No fa", items: [
           "Llegir el plec amb IA. Les propostes surten de regles sobre les frases i cadascuna espera que una persona l’accepti.",

@@ -159,7 +159,7 @@ export default function Settings(props: SectionProps) {
       {tab === 'security' && <Security {...props} />}
       {tab === 'notifications' && <Notifications />}
       {tab === 'preferences' && <Preferences />}
-      {tab === 'brand' && <BrandSettings plan={props.data.account.plan} go={(s) => props.actions.go(s as never)} />}
+      {tab === 'brand' && <BrandSettings plan={props.data.account.plan === 'team' ? 'reception' : 'pro'} go={(s) => props.actions.go(s as never)} />}
       {tab === 'profile' && (
         <SettingGroup title={tx("Leaving")} tone="danger" tour="leaving">
           <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>

@@ -1,5 +1,5 @@
 // ─── Hidden plan landings ─────────────────────────────────────────────────────
-// /plans, /plans/pro, /plans/team, /plans/reception, /plans/api,
+// /plans, /plans/pro, /plans/project, /plans/api,
 // /plans/ai-credits. Only reachable with the pricing preview on (see
 // lib/pricing/pricing-preview.ts), marked noindex and linked from nowhere
 // public. English-only on purpose until prices are final, like the pricing
@@ -17,11 +17,13 @@ import { trackPricingIntent } from '../../lib/analytics'
 import { PRICES } from '../../lib/pricing/plans'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 
-export type PlansPage = 'overview' | 'pro' | 'team' | 'reception' | 'api' | 'ai-credits'
-const PAGES: PlansPage[] = ['overview', 'pro', 'team', 'reception', 'api', 'ai-credits']
+export type PlansPage = 'overview' | 'pro' | 'project' | 'api' | 'ai-credits'
+const PAGES: PlansPage[] = ['overview', 'pro', 'project', 'api', 'ai-credits']
 
 export function plansPageFromPath(pathname: string): PlansPage {
   const seg = pathname.split('/plans')[1]?.replace(/^\/+/, '').split('/')[0] ?? ''
+  // Old names of Project: links already shared keep working.
+  if (seg === 'team' || seg === 'reception') return 'project'
   return (PAGES as string[]).includes(seg) ? (seg as PlansPage) : 'overview'
 }
 
@@ -89,7 +91,7 @@ function Hero({ kicker, title, body, children }: { kicker: string; title: string
 
 function Overview() {
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('yearly')
-  const shown = PLAN_DEFS.filter((p) => p.key !== 'developer' && p.key !== 'team')
+  const shown = PLAN_DEFS.filter((p) => p.key !== 'developer')
   return (
     <>
       <Hero kicker="Plans" title="Everything in your browser stays free. You pay when our servers work for you."
@@ -102,7 +104,7 @@ function Overview() {
           </button>
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {shown.map((p) => {
           const own = p.key === 'free' ? [] : featuresForPlan(p.key).filter((f) => f.family !== 'sales' || f.status === 'live')
           const live = own.filter((f) => f.status === 'live').length
@@ -111,7 +113,6 @@ function Overview() {
               <h2 className="text-[16px] font-semibold">{p.name}</h2>
               <p className="text-[12.5px] text-[var(--text-dim)]">{p.audience}</p>
               <p className="text-[14px] font-medium mt-3 tabular-nums">{priceLine(p, period)}</p>
-              {p.minUnits && p.minUnits > 1 && <p className="text-[11.5px] text-[var(--text-faint)]">Minimum {p.minUnits} editors · reviewers and guests free</p>}
               {p.key === 'reception' && <p className="text-[11.5px] text-[var(--text-faint)]">Up to {planDef('reception').quotas.suppliers} suppliers · portfolio from {EUR(RECEPTION_UNLIMITED_EUR)}</p>}
               <p className="text-[13px] mt-3 italic text-[var(--text-dim)]">“{p.promise}”</p>
               {p.extends && (own.length > 0 || p.key === 'enterprise') && <p className="text-[12px] text-[var(--text-faint)] mt-3">Everything in {planDef(p.extends).name}{p.key === 'enterprise' ? ', across the portfolio, plus SSO, DPA and on-premise' : ', plus:'}</p>}
@@ -125,7 +126,7 @@ function Overview() {
               <div className="mt-4">
                 {p.key === 'free' ? <a href={BASE} className="text-[13px] underline">Open the viewer</a>
                   : p.key === 'enterprise' ? <a href={`${BASE}on-premise-ifc-validator/`} className="text-[13px] underline">Talk to us</a>
-                  : <a href={hrefOf(p.key as PlansPage)} className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent)]">See {p.name} <ArrowRight size={13} aria-hidden /></a>}
+                  : <a href={hrefOf(p.key === 'reception' ? 'project' : p.key as PlansPage)} className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent)]">See {p.name} <ArrowRight size={13} aria-hidden /></a>}
               </div>
             </article>
           )
@@ -207,10 +208,10 @@ function Quotas({ plan }: { plan: PlanDef }) {
 
 function ReceptionPage() {
   const [projects, setProjects] = useState(3)
-  const cost = projects * 149
+  const cost = projects * PRICES.project.monthly
   return (
     <>
-      <PlanPage plan="reception" kicker="Reception · for whoever receives models" title="Only what complies reaches you. And you know which supplier delivers well."
+      <PlanPage plan="reception" kicker="Project · for teams and whoever receives models" title="Only what complies reaches you. And you know which supplier delivers well."
         body="Publish your requirements as a link for tenders and contracts. Suppliers check and fix against it for free, in their browser. You receive deliveries re-validated on our servers, accept or reject with a reason, and keep a sealed register."
         proof={[{ label: `from, per active project a month, up to ${planDef('reception').quotas.suppliers} suppliers`, value: EUR(planDef('reception').fromEur ?? 0) }, { label: 'unlimited suppliers', value: EUR(RECEPTION_UNLIMITED_EUR) }, { label: 'suppliers never pay to deliver', value: '€0' }]} />
       <h2 className="text-[18px] font-semibold mt-12 mb-3">How it works</h2>
@@ -307,7 +308,7 @@ function AiCreditsPage() {
 
 const NAV: { id: PlansPage; label: string }[] = [
   { id: 'overview', label: 'All plans' }, { id: 'pro', label: 'Pro' },
-  { id: 'reception', label: 'Project' }, { id: 'api', label: 'API' }, { id: 'ai-credits', label: 'AI credits' },
+  { id: 'project', label: 'Project' }, { id: 'api', label: 'API' }, { id: 'ai-credits', label: 'AI credits' },
 ]
 
 export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => void }) {
@@ -334,7 +335,7 @@ export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => vo
       case 'pro': return <PlanPage plan="pro" kicker="Pro · for one person" title="Your file opens, your client sees it, and there's a record."
         body="Large files on EU servers, projects with versions, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
         proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'largest file on our servers', value: '1 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
-      case 'reception': return <ReceptionPage />
+      case 'project': return <ReceptionPage />
       case 'api': return <ApiPage />
       case 'ai-credits': return <AiCreditsPage />
       default: return <Overview />

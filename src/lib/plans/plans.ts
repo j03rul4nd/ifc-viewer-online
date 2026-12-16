@@ -1,7 +1,8 @@
 // ─── Plan catalogue (D-370, 2026-12-04; docs/business-growth/06 §3) ─────────
 // Keys are internal entitlement keys: 'reception' is sold as Project and
-// 'developer' as API. 'team' (per editor) is retired from the public list and
-// kept only for the workspace preview until it is re-modelled.
+// 'developer' as API. The old Team plan (per editor) is gone: everything it had
+// is in Project, per active project with 5 seats. The API may still store 'team'
+// or 'org' for an account; entitlements.ts reads both as Project.
 // Prices are the best estimate, validated in the November calls (doc 12 §7).
 // Public prices come from src/lib/pricing/plans.ts — change them there.
 
@@ -25,20 +26,12 @@ export const PLAN_DEFS: PlanDef[] = [
     extends: 'free', highlighted: true,
   },
   {
-    key: 'team', name: 'Team', audience: 'Studios and engineering firms that deliver',
-    promise: 'Nothing leaves my company wrong, and my delivery record proves it.',
-    monthlyEur: 71, yearlyEur: 708, unit: 'seat', minUnits: 3,
-    quotas: { storageGb: 100, maxFileMb: 3072, apiCallsMonth: 2000, cloudCreditsMonth: 100, aiCreditsMonth: 200 },
-    includes: ['quality_gate', 'house_standard', 'cde_connector', 'client_portal', 'iso_states', 'team_issues', 'roi_report', 'audit_log', 'public_record', 'notify_chat', 'white_label', 'webhooks', 'clash_coordination', 'team_roles'],
-    extends: 'pro',
-  },
-  {
-    key: 'reception', name: 'Project', audience: 'Contractors, developers, owners and FM teams that receive models',
+    key: 'reception', name: 'Project', audience: 'Studios that deliver with a team, and whoever receives models',
     promise: 'Only what complies reaches me, and I know which supplier delivers well.',
     monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly, unit: 'project', minUnits: 1, fromEur: PRICES.project.monthly,
     quotas: { storageGb: 50, maxFileMb: 3072, apiCallsMonth: 2000, cloudCreditsMonth: 100, aiCreditsMonth: 200, suppliers: 15 },
-    includes: ['saved_requirements', 'delivery_inbox', 'accept_reject', 'supplier_record', 'portfolio', 'sealed_register', 'cde_export', 'closeout_report'],
-    extends: 'team',
+    includes: ['quality_gate', 'house_standard', 'cde_connector', 'client_portal', 'iso_states', 'team_issues', 'roi_report', 'audit_log', 'public_record', 'notify_chat', 'white_label', 'webhooks', 'clash_coordination', 'team_roles', 'saved_requirements', 'delivery_inbox', 'accept_reject', 'supplier_record', 'portfolio', 'sealed_register', 'cde_export', 'closeout_report'],
+    extends: 'pro',
   },
   {
     key: 'developer', name: 'API', audience: 'Platforms, CDEs and AI agents',
@@ -62,14 +55,14 @@ export const PLAN_DEFS: PlanDef[] = [
 export const RECEPTION_UNLIMITED_EUR = PRICES.organization.fromMonthly
 
 export const ADDONS: AddOnDef[] = [
-  { id: 'public_links', name: 'Public web links', description: 'Embeddable public links on your website. Bandwidth grows with your traffic, so it is priced apart.', priceEur: 15, per: '10,000 views / month', on: ['team', 'reception'], status: 'planned' },
-  { id: 'sales', name: 'Sales', description: 'Tracked model links, CRM sync (HubSpot, Salesforce, Mailchimp) and enquiry forms on elements.', priceEur: 29, per: 'seller / month', on: ['pro', 'team'], status: 'planned' },
-  { id: 'ai_pack', name: 'AI credits pack', description: '500 extra AI credits, valid 12 months. Only for optional AI helpers.', priceEur: 9, per: 'pack', on: ['pro', 'team', 'reception'], status: 'planned' },
-  { id: 'api_credits', name: 'API credits', description: 'Over the included amount, each API credit costs €0.01.', priceEur: 0.01, per: 'credit', on: ['pro', 'team', 'developer'], status: 'planned' },
+  { id: 'public_links', name: 'Public web links', description: 'Embeddable public links on your website. Bandwidth grows with your traffic, so it is priced apart.', priceEur: 15, per: '10,000 views / month', on: ['reception'], status: 'planned' },
+  { id: 'sales', name: 'Sales', description: 'Tracked model links, CRM sync (HubSpot, Salesforce, Mailchimp) and enquiry forms on elements.', priceEur: 29, per: 'seller / month', on: ['pro', 'reception'], status: 'planned' },
+  { id: 'ai_pack', name: 'AI credits pack', description: '500 extra AI credits, valid 12 months. Only for optional AI helpers.', priceEur: 9, per: 'pack', on: ['pro', 'reception'], status: 'planned' },
+  { id: 'api_credits', name: 'API credits', description: 'Over the included amount, each API credit costs €0.01.', priceEur: 0.01, per: 'credit', on: ['pro', 'reception', 'developer'], status: 'planned' },
 ]
 
-/** Founder offer (doc 12 §2, 2026-11-11): −30 % for 12 months on Team and Reception, first 10 customers, for a published case study. */
-export const FOUNDER_OFFER = { discount: PRICES.founder.discountPct / 100, seats: PRICES.founder.customers, months: PRICES.founder.months, plans: ['team', 'reception'] } as const
+/** Founder offer (D-437): 30% off the first year, yearly billing only, on Pro and Project. */
+export const FOUNDER_OFFER = { discount: PRICES.founder.discountPct / 100, seats: PRICES.founder.customers, months: PRICES.founder.months, plans: ['pro', 'reception'] } as const
 
 export function planDef(key: PlanKey): PlanDef {
   const p = PLAN_DEFS.find((x) => x.key === key)
@@ -78,7 +71,7 @@ export function planDef(key: PlanKey): PlanDef {
 }
 
 /** Plan rank for "this plan and every plan above" checks. Developer sits beside the ladder. */
-export const PLAN_LADDER: Record<PlanKey, number> = { free: 0, developer: 0, pro: 1, team: 2, reception: 3, enterprise: 4 }
+export const PLAN_LADDER: Record<PlanKey, number> = { free: 0, developer: 0, pro: 1, reception: 2, enterprise: 3 }
 
 /** Whether `plan` includes a feature sold on `required`. Developer only unlocks API features. */
 export function planIncludes(plan: PlanKey, required: PlanKey): boolean {

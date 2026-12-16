@@ -5,7 +5,7 @@
 // the dry-run adapter, and nothing leaves the browser.
 
 import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Check, Laptop, Mail, Moon, Smartphone, Sun, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, Mail, Trash2, X } from 'lucide-react'
 import type { SectionProps } from '../../registry'
 import { Banner, DataList, Dialog, Field, Head, Panel, Primary, Quiet, SectionLabel, Sparkline, Tabs, Toggle, inputClass, scoreColor, useSubTab } from '../../ui'
 import {
@@ -18,28 +18,11 @@ import { mxFor, useMx } from './strings'
 import { ANSWERS, SEGMENTS } from './sample'
 import { DomainWizard, Gate, PlanBar, PortalTab, SendTab, Thread } from './ClientMailV2'
 import { CAPS, PHASE_TEMPLATES, phaseTemplate, senderFor } from './v2'
-import type { MailAdapter, MailPlan } from './model'
+import type { MailPlan } from './model'
 import { usePaidDataSource } from '../../../../hooks/usePaidQuery'
-import { paidApi } from '../../../../lib/cloud/paid-client'
-import ContactsLive from './ContactsLive'
+import ClientMailLive from './ClientMailLive'
+import { EmailPreview } from './EmailPreview'
 import Studio from './editorial/Studio'
-import { factsFrom } from './editorial/templates'
-
-/**
- * Local / cloud workspace: an approved message is QUEUED in the workspace's
- * outbox (kept, never sent from here). One key per message and recipient, so
- * approving twice or retrying after a network error queues it once.
- */
-export function outboxAdapter(messageId: string, kind: 'delivery_accepted' | 'other' = 'other'): MailAdapter {
-  return {
-    id: 'outbox',
-    async send(e) {
-      const r = await paidApi.queueMail({ to: e.to.replace(/^.*<|>.*$/g, ''), subject: e.subject, body: e.text, kind, ref_type: undefined }, `mail:${messageId}:${e.to}`.slice(0, 100))
-      if (!r.ok) throw new Error(r.error.code)
-      return { id: r.value.message.id }
-    },
-  }
-}
 
 export const TAB_LABELS = ['Approval', 'Clients', 'Templates', 'Automations', 'History', 'Results', 'Departments', 'Send', 'Client page'] as const
 const TABS = [
@@ -85,10 +68,14 @@ const fmt = (iso: string, lang: string) => new Intl.DateTimeFormat(lang, { day: 
 const NOW = '2026-11-11T09:00:00Z'
 const UNSUB = 'https://ifcvieweronline.eu/u/unsubscribe'
 
-export default function ClientMail({ data }: SectionProps) {
+/** A connected workspace gets the real screen; everyone else, the design on sample data. */
+export default function ClientMail(props: SectionProps) {
+  return usePaidDataSource() === 'sample' ? <ClientMailSample {...props} /> : <ClientMailLive />
+}
+
+function ClientMailSample({ data }: SectionProps) {
   const { mx, lang } = useMx()
-  const source = usePaidDataSource()
-  const [plan, setPlan] = useState<MailPlan>(data?.account?.plan === 'pro' ? 'pro' : 'team')
+  const [plan, setPlan] = useState<MailPlan>(data?.account?.plan === 'pro' ? 'pro' : 'reception')
   const L = loc(mx)
   const [tab, setTab] = useSubTab<TabId>('mail', TABS)
   const [contacts, setContacts] = useState<Contact[]>(CONTACTS)
@@ -116,17 +103,9 @@ export default function ClientMail({ data }: SectionProps) {
   const onDecide = async (m: Outgoing, verdict: 'approve' | 'reject', note?: string, when?: string) => {
     let next = decide(m, verdict, 'Marta Ferrer', note, when)
     if (next.status === 'approved') {
-      const queued = source !== 'sample'
-      try {
-        const r = await sendMessage(next, contacts, (c) => envelopeFor(build(next, c), c.email), queued ? outboxAdapter(next.id) : dryRunAdapter(log), NOW)
-        next = r.message
-        setNotice(queued
-          ? mx('{{n}} emails were queued in the workspace outbox. Nothing is sent until sending is switched on.', { n: r.sent })
-          : mx('Preview only: {{n}} emails were built and nothing was sent.', { n: r.sent }))
-      } catch {
-        setNotice(mx('The outbox could not be reached. Nothing was queued; try again.'))
-        return
-      }
+      const r = await sendMessage(next, contacts, (c) => envelopeFor(build(next, c), c.email), dryRunAdapter(log), NOW)
+      next = r.message
+      setNotice(mx('Preview only: {{n}} emails were built and nothing was sent.', { n: r.sent }))
     }
     setQueue((q) => q.map((x) => (x.id === m.id ? next : x)))
   }
@@ -143,7 +122,7 @@ export default function ClientMail({ data }: SectionProps) {
     <div>
       <Head title={mx('Client updates')} sub={mx('Keep each client up to date with what really moved in their project: Health Score, accepted models, closed issues, milestones and a 3D view.')} />
       <div className="mb-4">
-        <Banner tone="info" title={mx('Coming soon · Project plan')}>{mx('Sample data. Sending is off: approving a message builds it and shows it, and nothing leaves your browser.')}</Banner>
+        <Banner tone="info" title={mx('Coming soon · Pro plan')}>{mx('Sample data. Sending is off: approving a message builds it and shows it, and nothing leaves your browser.')}</Banner>
       </div>
       <PlanBar mx={mx} plan={plan} setPlan={setPlan} sent={SENT_THIS_MONTH} />
       <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -159,10 +138,9 @@ export default function ClientMail({ data }: SectionProps) {
       <Tabs label={mx('Client updates')} tabs={TABS.map((t) => ({ ...t, label: mx(t.label), count: t.id === 'approval' ? awaiting.length : undefined }))} value={tab} onChange={setTab} />
 
       {tab === 'approval' && <ApprovalTab mx={mx} lang={lang} queue={queue} contacts={contacts} templates={templates} build={build} onDecide={onDecide} cause={L.cause} />}
-      {tab === 'clients' && source !== 'sample' && <ContactsLive mx={mx} />}
-      {tab === 'clients' && source === 'sample' && <ClientsTab mx={mx} lang={lang} contacts={contacts.filter((c) => c.projectId === projectId)} depts={depts} queue={queue} replies={replies} templates={templates}
+      {tab === 'clients' && <ClientsTab mx={mx} lang={lang} contacts={contacts.filter((c) => c.projectId === projectId)} depts={depts} queue={queue} replies={replies} templates={templates}
         update={(c) => setContacts((all) => all.map((x) => (x.id === c.id ? c : x)))} add={(c) => setContacts((all) => [...all, c])} projectId={projectId} />}
-      {tab === 'templates' && <TemplatesTab mx={mx} lang={lang} templates={templates} setTemplates={setTemplates} depts={depts} project={project} live={source !== 'sample'} onQueued={() => setNotice(mx('Built and kept for approval. Sending is off until the module is live.'))} />}
+      {tab === 'templates' && <TemplatesTab mx={mx} lang={lang} templates={templates} setTemplates={setTemplates} depts={depts} project={project} onQueued={() => setNotice(mx('Built and kept for approval. Sending is off until the module is live.'))} />}
       {tab === 'send' && <SendTab mx={mx} plan={plan} project={project} contacts={contacts.filter((c) => c.projectId === projectId)} templates={templates}
         addTemplate={(t) => setTemplates((a) => [...a, t])} queueIt={(m) => { setQueue((q) => [m, ...q]); setNotice(mx('{{n}} new messages wait for approval.', { n: 1 })); setTab('approval') }} />}
       {tab === 'portal' && <PortalTab mx={mx} project={project} lang={lang} />}
@@ -172,32 +150,6 @@ export default function ClientMail({ data }: SectionProps) {
         route={(r, to) => setReplies((all) => all.map((x) => (x.id === r.id ? routeReply(r, to, to === 'issue' ? `${projectId} · issue #${140 + all.indexOf(x)}` : `${projectId} · comment ${120 + all.indexOf(x)}`) : x)))} />}
       {tab === 'results' && <ResultsTab mx={mx} lang={lang} queue={queue} templates={templates} project={project} plan={plan} />}
       {tab === 'departments' && <DepartmentsTab mx={mx} depts={depts} setDepts={setDepts} plan={plan} />}
-    </div>
-  )
-}
-
-// ── Preview: desktop/phone × light/dark ───────────────────────────────────────
-
-export function EmailPreview({ html, mx }: { html: (theme: 'light' | 'dark') => string; mx: Mx }) {
-  const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
-  const [theme, setTheme] = useState<'light' | 'dark'>('light')
-  const seg = (on: boolean) => `inline-flex items-center gap-1.5 h-[30px] px-2.5 text-[12px] rounded-[6px] ${on ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-faint)]'}`
-  return (
-    <div className="min-w-0">
-      <div className="flex flex-wrap gap-2 mb-2">
-        <div role="group" aria-label={mx('Device')} className="inline-flex border border-[var(--border)] rounded-[8px] p-0.5">
-          <button className={seg(device === 'desktop')} aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}><Laptop size={13} aria-hidden />{mx('Desktop')}</button>
-          <button className={seg(device === 'phone')} aria-pressed={device === 'phone'} onClick={() => setDevice('phone')}><Smartphone size={13} aria-hidden />{mx('Phone')}</button>
-        </div>
-        <div role="group" aria-label={mx('Mail app theme')} className="inline-flex border border-[var(--border)] rounded-[8px] p-0.5">
-          <button className={seg(theme === 'light')} aria-pressed={theme === 'light'} onClick={() => setTheme('light')}><Sun size={13} aria-hidden />{mx('Light')}</button>
-          <button className={seg(theme === 'dark')} aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}><Moon size={13} aria-hidden />{mx('Dark')}</button>
-        </div>
-      </div>
-      <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] p-2 flex justify-center overflow-hidden">
-        <iframe title={mx('Email preview')} srcDoc={html(theme)} sandbox="" className="rounded-[6px] border-0 max-w-full"
-          style={{ width: device === 'phone' ? 375 : 640, height: device === 'phone' ? 640 : 560 }} />
-      </div>
     </div>
   )
 }
@@ -305,8 +257,8 @@ function ClientsTab({ mx, lang, contacts, depts, queue, replies, templates, upda
 
 // ── Templates: block editor + preview ─────────────────────────────────────────
 
-function TemplatesTab(props: { mx: Mx; lang: string; templates: Template[]; setTemplates: (f: (t: Template[]) => Template[]) => void; depts: Department[]; project: ProjectSnapshot; live: boolean; onQueued: () => void }) {
-  const { mx, lang, project, live, onQueued } = props
+function TemplatesTab(props: { mx: Mx; lang: string; templates: Template[]; setTemplates: (f: (t: Template[]) => Template[]) => void; depts: Department[]; project: ProjectSnapshot; onQueued: () => void }) {
+  const { mx, lang, onQueued } = props
   const [mode, setMode] = useState<'gallery' | 'own'>('gallery')
   const seg = (on: boolean) => `h-[30px] px-3 text-[12.5px] rounded-[6px] ${on ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-faint)]'}`
   return (
@@ -316,7 +268,7 @@ function TemplatesTab(props: { mx: Mx; lang: string; templates: Template[]; setT
         <button className={seg(mode === 'own')} aria-pressed={mode === 'own'} onClick={() => setMode('own')}>{mx('Your templates')}</button>
       </div>
       {mode === 'gallery'
-        ? <Studio lang={lang} facts={live ? factsFrom(project) : undefined} canSend sendPlanName="Pro" onQueue={onQueued} Preview={({ html }) => <EmailPreview mx={mx} html={html} />} />
+        ? <Studio lang={lang} canSend sendPlanName="Pro" onQueue={onQueued} Preview={({ html }) => <EmailPreview mx={mx} html={html} />} />
         : <OwnTemplates {...props} />}
     </div>
   )

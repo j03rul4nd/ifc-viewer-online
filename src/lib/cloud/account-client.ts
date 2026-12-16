@@ -6,9 +6,10 @@
 
 import type { Result } from '../result'
 import { isCloudEnabled, type ApiError } from './api-client'
+import type { StoredPlan } from '../plans/entitlements'
 
 export interface EntitlementResponse {
-  plan: 'free' | 'pro' | 'org'
+  plan: StoredPlan
   planStatus: 'active' | 'past_due' | 'canceled'
   graceUntil: string | null
   orgId: string | null
@@ -79,11 +80,16 @@ export const createApiKey = (token: string) =>
 export const revokeApiKey = (token: string, id: string) =>
   request<{ revoked: boolean }>(token, `/keys/${encodeURIComponent(id)}`, { method: 'DELETE' })
 
-export const createCheckout = (token: string, interval: 'month' | 'year' = 'month') =>
+export type CheckoutOrder =
+  | { plan: 'pro'; interval: 'month' | 'year' }
+  /** Bought by a company: the active one, or a new one called `company`. */
+  | { plan: 'project'; interval: 'month' | 'year'; projects: number; company?: string }
+
+export const createCheckout = (token: string, order: CheckoutOrder) =>
   request<{ url: string }>(token, '/billing/checkout', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ plan: 'pro', interval }),
+    body: JSON.stringify(order),
   })
 
 export const createPortal = (token: string) =>
