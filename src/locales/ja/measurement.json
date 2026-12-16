@@ -163,7 +163,10 @@
     "showAll": "すべて表示",
     "clearAll": "すべてクリア",
     "confirmClear": "{{count}} 件を削除しますか？",
-    "confirmClear_other": "{{count}} 件を削除しますか？"
+    "confirmClear_other": "{{count}} 件を削除しますか？",
+    "deleted_one": "計測を{{count}}件削除しました",
+    "deleted_other": "計測を{{count}}件削除しました",
+    "undoChange": "元に戻す"
   },
   "export": {
     "name": "名前",
@@ -177,7 +180,19 @@
     "check": "判定",
     "note": "メモ",
     "on": "対象",
-    "elevation": "標高 (m)"
+    "elevation": "標高 (m)",
+    "report": "PDFレポート",
+    "reportHint": "ビュー、合計、表、計測を重ねた階ごとの平面図を含むPDF",
+    "reportReady": "レポートができました",
+    "more": "その他の形式",
+    "working": "準備中…",
+    "failed": "ファイルを作成できませんでした。もう一度お試しください。",
+    "xlsx": "Excel",
+    "dxf": "DXF平面図",
+    "dxfHint": "計測を専用レイヤーに載せた平面図（CAD用）",
+    "drawing": "図面として開く",
+    "drawingHint": "計測を重ねた平面図をモデルの横に開きます",
+    "detail": "詳細"
   },
   "section": {
     "title": "断面",
@@ -253,7 +268,8 @@
     "options": "オプション",
     "latest": "最新",
     "levels": "階",
-    "position": "断面位置"
+    "position": "断面位置",
+    "adjust": "点をドラッグ"
   },
   "rules": {
     "extrusion": "高さ → 体積",
@@ -347,9 +363,9 @@
     "route-unavailable": "ここでは経路を利用できません"
   },
   "session": {
-    "open": "開く",
+    "open": "ファイルを開く",
     "openHint": "計測ファイル（.json）を開いてリストに追加",
-    "save": "保存",
+    "save": "ファイルに保存",
     "saveHint": "すべての計測を要件・高さ・メモごと .json に保存し、再度開いたり共有したりできます",
     "offer_one": "これらのモデルでの前回のセッションの計測 {{count}} 件",
     "offer_other": "これらのモデルでの前回のセッションの計測 {{count}} 件",
@@ -366,7 +382,9 @@
       "not-json": "このファイルは有効な JSON ではありません。",
       "not-measurements": "このファイルは計測ファイルではありません。",
       "newer-version": "このファイルは新しいバージョンで保存されています。ページを再読み込みしてやり直してください。"
-    }
+    },
+    "unsaved": "このブラウザーでは保存できません。計測を失わないよう、ファイルをダウンロードしてください。",
+    "openFile": "保存したファイルを開く"
   },
   "anchor": {
     "terrain": "地形",
@@ -398,5 +416,20 @@
       "car": "車は各道路の制限速度、一方通行を考慮。渋滞・信号・駐車は含みません。"
     },
     "guessed": "床または扉がモデル化されていない区間 {{m}}"
+  },
+  "report": {
+    "title": "計測レポート",
+    "count": "計測",
+    "page": "{{n}} / {{total}} ページ",
+    "scale": "縮尺",
+    "detailView": "計測範囲",
+    "noPlan": "ここでは平面図を作成できませんでした。計測のみを表示しています。",
+    "planAt": "高さ {{height}} の平面図",
+    "madeWith": "IFC Viewer Onlineで作成 · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "次のレポートは自社のロゴ入りで送れます。",
+    "cta": "Projectを見る",
+    "dismiss": "閉じる"
   }
 }

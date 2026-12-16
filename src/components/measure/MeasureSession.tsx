@@ -9,84 +9,149 @@
 //                opens on those models with an empty list, a bar offers them
 //                back; nothing is restored without the click.
 //
-// Browser storage only (never sent anywhere), wrapped in try/catch: a private
-// window simply has no last session.
+// Browser storage only, never sent anywhere (lib/measure/session-store has the
+// order of fallbacks). Three things this owes the person:
+//
+//   • What was offered and not yet answered is kept with whatever is measured
+//     next. Measuring one wall must not erase yesterday's forty.
+//   • Closing the tab, switching app or a phone freezing the page saves first.
+//   • When the browser refuses to keep anything, it says so and hands over a file.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MeasureSystem } from '../../lib/measure/measure-system'
 import type { MeasureItem } from '../../lib/measure/measure-types'
-import { missingModels, modelSetKey, parseMeasurements, serializeMeasurements, type SavedMeasurement } from '../../lib/measure/measure-file'
+import { missingModels, modelSetKey, parseMeasurements, sameShape, serializeMeasurements, serializeSaved, toSaved, type SavedMeasurement } from '../../lib/measure/measure-file'
+import { eraseSession, loadSession, saveSession, saveSessionNow } from '../../lib/measure/session-store'
 import { shareOrDownload } from '../../lib/share-file'
 import { useModelStore } from '../../stores/modelStore'
-
-const STORAGE_PREFIX = 'pv.measure.session:'
-
-function readSession(key: string): SavedMeasurement[] | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + key)
-    if (!raw) return null
-    const r = parseMeasurements(raw)
-    return r.ok && r.file.measurements.length ? r.file.measurements : null
-  } catch { return null }
-}
 
 export function useLoadedModelNames(): string[] {
   const models = useModelStore((s) => s.models)
   return useMemo(() => Object.values(models).map((m) => m.modelInfo.fileName).filter(Boolean), [models])
 }
 
-/**
- * Keeps the last session of these models in localStorage, debounced. An empty
- * list only erases it when it held items before — a fresh load starts empty,
- * and that must not wipe the session it is about to offer back.
- */
-export function useMeasureAutosave(items: readonly MeasureItem[] | undefined, modelNames: readonly string[]): void {
+export interface MeasureSessionState {
+  /** The last session of these models, waiting for an answer. */
+  offer: readonly SavedMeasurement[] | null
+  /** Put it back. Returns how many. */
+  restore(): number
+  dismiss(): void
+  /** The browser would not keep the list: only a file will. */
+  unsaved: boolean
+}
+
+export function useMeasureSession(system: MeasureSystem | null, items: readonly MeasureItem[] | undefined, modelNames: readonly string[]): MeasureSessionState {
   const key = modelSetKey(modelNames)
+  const [offer, setOffer] = useState<readonly SavedMeasurement[] | null>(null)
+  const [unsaved, setUnsaved] = useState(false)
+  // Nothing is written for a set of models until its last session has been read.
+  const [readyKey, setReadyKey] = useState<string | null>(null)
+  const latest = useRef(items)
+  latest.current = items
+
+  useEffect(() => {
+    setOffer(null)
+    setReadyKey(null)
+    if (!key) return
+    let live = true
+    void loadSession(key).then((copies) => {
+      if (!live) return
+      for (const raw of copies) {
+        const r = parseMeasurements(raw)
+        if (!r.ok || !r.file.measurements.length) continue // a damaged copy: try the older one
+        const here = (latest.current ?? []).map(toSaved)
+        const missing = r.file.measurements.filter((m) => !here.some((h) => sameShape(h, m)))
+        if (missing.length) setOffer(missing)
+        break
+      }
+      setReadyKey(key)
+    })
+    return () => { live = false }
+  }, [key])
+
+  // The text still to be written, so leaving the page can write it at once.
+  const pending = useRef<{ key: string; text: string } | null>(null)
   const hadItems = useRef(false)
   useEffect(() => { hadItems.current = false }, [key])
   useEffect(() => {
-    if (!items || !key) return
-    if (items.length === 0 && !hadItems.current) return
-    hadItems.current = items.length > 0
+    if (!items || !key || readyKey !== key) return
+    if (items.length === 0) {
+      pending.current = null
+      // A fresh load starts empty: that must not erase the session it offers.
+      if (hadItems.current && !offer) void eraseSession(key)
+      hadItems.current = false
+      setUnsaved(false)
+      return
+    }
+    hadItems.current = true
+    pending.current = { key, text: serializeSaved([...(offer ?? []), ...items.map(toSaved)], modelNames) }
     const id = setTimeout(() => {
-      try {
-        if (items.length === 0) localStorage.removeItem(STORAGE_PREFIX + key)
-        else localStorage.setItem(STORAGE_PREFIX + key, serializeMeasurements(items, modelNames))
-      } catch { /* storage full or blocked: the session is simply not kept */ }
+      const p = pending.current
+      if (!p) return
+      pending.current = null
+      void saveSession(p.key, p.text).then((r) => setUnsaved(r === 'failed'))
     }, 600)
     return () => clearTimeout(id)
-  }, [items, key, modelNames])
+  }, [items, key, readyKey, offer, modelNames])
+
+  useEffect(() => {
+    const flush = (): void => {
+      const p = pending.current
+      if (!p) return
+      if (saveSessionNow(p.key, p.text)) pending.current = null
+      else void saveSession(p.key, p.text)
+    }
+    const onHide = (): void => { if (document.visibilityState === 'hidden') flush() }
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      flush()
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [])
+
+  const restore = useCallback((): number => {
+    if (!system || !offer) return 0
+    setOffer(null)
+    return system.restore(offer)
+  }, [system, offer])
+  const dismiss = useCallback(() => setOffer(null), [])
+  return { offer, restore, dismiss, unsaved }
 }
 
-export function MeasureSession({ system, items, modelNames, onFlash, touch }: {
-  system: MeasureSystem | null
-  items: readonly MeasureItem[]
-  modelNames: readonly string[]
-  onFlash(message: string): void
-  touch?: boolean
-}) {
+/** The question itself: on the phone it sits in the dock, where it is seen without opening the list. */
+export function SessionOffer({ session, onFlash, touch }: { session: MeasureSessionState; onFlash(message: string): void; touch?: boolean }) {
   const { t } = useTranslation('measurement')
-  const key = modelSetKey(modelNames)
-  const [offer, setOffer] = useState<SavedMeasurement[] | null>(null)
+  if (!session.offer) return null
+  return (
+    <div className={['shrink-0 mx-2 mb-2 rounded-[10px] border border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] flex items-center gap-2', touch ? 'pl-3 pr-1 py-1' : 'mt-1.5 px-2.5 py-2'].join(' ')} role="status">
+      <span className={['flex-1 text-[var(--text)]', touch ? 'text-[12.5px]' : 'text-[11px]'].join(' ')}>{t('session.offer', { count: session.offer.length })}</span>
+      <button type="button" onClick={() => onFlash(t('session.restored', { count: session.restore() }))}
+        className={['rounded-[8px] font-semibold text-[var(--accent-contrast)] bg-[var(--accent)] hover:brightness-110', touch ? 'h-9 px-3 text-[12.5px]' : 'px-2 py-1 text-[11px]'].join(' ')}>
+        {t('session.restore')}
+      </button>
+      <button type="button" onClick={session.dismiss} aria-label={t('session.dismiss')} title={t('session.dismiss')}
+        className={['text-[var(--text-faint)] hover:text-[var(--text)]', touch ? 'w-9 h-9 text-[16px]' : 'px-1'].join(' ')}>×</button>
+    </div>
+  )
+}
+
+export interface MeasureFiles {
+  /** The list as a .json file, to reopen or hand over. */
+  save(): void
+  /** Open the file picker; what is in the file is added to the list. */
+  pick(): void
+  warning: string | null
+  clearWarning(): void
+  input: React.ReactNode
+}
+
+export function useMeasureFiles(system: MeasureSystem | null, items: readonly MeasureItem[], modelNames: readonly string[], onFlash: (message: string) => void): MeasureFiles {
+  const { t } = useTranslation('measurement')
   const [warning, setWarning] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
-
-  // Offer the last session once per model set, only onto an empty list.
-  const offeredFor = useRef<string | null>(null)
-  useEffect(() => {
-    if (!key || offeredFor.current === key) return
-    offeredFor.current = key
-    setOffer(items.length === 0 ? readSession(key) : null)
-  }, [key, items.length])
-  useEffect(() => { if (items.length > 0 && offer) setOffer(null) }, [items.length, offer])
-
-  const restore = () => {
-    if (!system || !offer) return
-    const n = system.restore(offer)
-    setOffer(null)
-    onFlash(t('session.restored', { count: n }))
-  }
 
   const save = useCallback(() => {
     if (!items.length) return
@@ -107,41 +172,41 @@ export function MeasureSession({ system, items, modelNames, onFlash, touch }: {
     onFlash(t('session.opened', { count: n }))
   }
 
-  const btn = ['flex items-center gap-1.5 rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors',
-    touch ? 'px-3 py-2 text-[12.5px]' : 'px-2 py-1.5 text-[11px]'].join(' ')
+  return {
+    save, warning,
+    pick: () => fileRef.current?.click(),
+    clearWarning: () => setWarning(null),
+    input: <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" aria-label={t('session.openHint')}
+      onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />,
+  }
+}
 
+/** What the person has to know or answer about saving. Nothing at all when all is well. */
+export function SessionNotices({ session, files, count, onFlash, touch }: {
+  session: MeasureSessionState
+  files: MeasureFiles
+  count: number
+  onFlash(message: string): void
+  touch?: boolean
+}) {
+  const { t } = useTranslation('measurement')
+  const size = touch ? 'text-[12.5px]' : 'text-[11px]'
   return (
-    <div className="shrink-0">
-      {offer && (
-        <div className="mx-2 my-1.5 rounded-[8px] border border-[rgba(10,132,129,0.45)] bg-[rgba(10,132,129,0.1)] px-2.5 py-2 flex items-center gap-2" role="status">
-          <span className={['flex-1 text-[var(--text)]', touch ? 'text-[12.5px]' : 'text-[11px]'].join(' ')}>{t('session.offer', { count: offer.length })}</span>
-          <button type="button" onClick={restore} className={['rounded-[6px] font-semibold text-white bg-[var(--accent)] hover:brightness-110', touch ? 'px-3 py-2 text-[12.5px]' : 'px-2 py-1 text-[11px]'].join(' ')}>
-            {t('session.restore')}
-          </button>
-          <button type="button" onClick={() => setOffer(null)} aria-label={t('session.dismiss')} title={t('session.dismiss')}
-            className="px-1 text-[var(--text-faint)] hover:text-[var(--text)]">×</button>
+    <>
+      {files.input}
+      {!touch && <SessionOffer session={session} onFlash={onFlash} />}
+      {session.unsaved && count > 0 && (
+        <div className={['mx-2 my-1.5 rounded-[10px] bg-[color-mix(in_srgb,var(--warn)_12%,transparent)] px-2.5 py-2 flex items-center gap-2 text-[var(--text)]', size].join(' ')} role="alert">
+          <span className="flex-1 leading-snug">{t('session.unsaved')}</span>
+          <button type="button" onClick={files.save} className={['shrink-0 rounded-[8px] font-semibold text-[var(--accent-contrast)] bg-[var(--accent)]', touch ? 'h-9 px-3' : 'px-2 py-1'].join(' ')}>{t('session.save')}</button>
         </div>
       )}
-      {warning && (
-        <div className="mx-2 mb-1 text-[10.5px] leading-snug text-[#E9A23B] flex items-start gap-1.5" role="alert">
-          <span className="flex-1">{warning}</span>
-          <button type="button" onClick={() => setWarning(null)} aria-label={t('session.dismiss')} className="text-[var(--text-faint)] hover:text-[var(--text)]">×</button>
+      {files.warning && (
+        <div className={['mx-2 my-1.5 leading-snug text-[var(--warn)] flex items-start gap-1.5', size].join(' ')} role="alert">
+          <span className="flex-1">{files.warning}</span>
+          <button type="button" onClick={files.clearWarning} aria-label={t('session.dismiss')} className="px-1 text-[var(--text-faint)] hover:text-[var(--text)]">×</button>
         </div>
       )}
-      <div className="flex items-center gap-1 px-1.5">
-        <button type="button" className={btn} onClick={() => fileRef.current?.click()} title={t('session.openHint')}>
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 4.5h4l1.5 1.5H14v7.5H2z" /></svg>
-          {t('session.open')}
-        </button>
-        {items.length > 0 && (
-          <button type="button" className={btn} onClick={save} title={t('session.saveHint')}>
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 2.5h8l2 2v9H3z" /><path d="M5.5 2.5v3h5v-3M5.5 13.5v-4h5v4" /></svg>
-            {t('session.save')}
-          </button>
-        )}
-        <input ref={fileRef} type="file" accept=".json,application/json" className="hidden"
-          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void open(f) }} />
-      </div>
-    </div>
+    </>
   )
 }

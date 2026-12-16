@@ -312,6 +312,16 @@ export default function DrawingDock({ viewerApiRef, style, onResize }: Props) {
     target.addEventListener('pointerup', up)
   }
 
+  /** A hidden sheet shows when its tab is opened; a plan of another storey makes way for it. */
+  const openSheet = (d: Drawing) => {
+    const from = s.drawings.find((x) => x.id === s.activeId)
+    if (!d.visible) {
+      if (from && from.source === 'plan' && d.source === 'plan' && from.elevation !== d.elevation) s.patch(from.id, { visible: false })
+      s.patch(d.id, { visible: true })
+    }
+    s.setActive(d.id)
+  }
+
   return (
     <section
       aria-label={t('title')} style={style}
@@ -327,7 +337,7 @@ export default function DrawingDock({ viewerApiRef, style, onResize }: Props) {
           {s.drawings.length === 0 && <span className="text-[11px] text-[var(--text-faint)] px-1">{t('none')}</span>}
           {s.drawings.map((d) => (
             <button
-              key={d.id} type="button" role="tab" aria-selected={d.id === s.activeId} title={d.name} onClick={() => s.setActive(d.id)}
+              key={d.id} type="button" role="tab" aria-selected={d.id === s.activeId} title={d.name} onClick={() => openSheet(d)}
               className={`shrink-0 max-w-[150px] truncate h-7 px-2 rounded-md text-[11px] ${d.id === s.activeId ? 'bg-[var(--surface-2)] text-[var(--text)]' : 'text-[var(--text-dim)] hover:bg-[var(--surface-2)]'} ${d.visible ? '' : 'opacity-50'}`}
             >{d.name}</button>
           ))}

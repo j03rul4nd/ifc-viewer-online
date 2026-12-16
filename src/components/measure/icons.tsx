@@ -96,6 +96,9 @@ export const EyeIcon = ({ off, ...p }: IconProps & { off?: boolean }) => (
 export const TargetIcon = (p: IconProps) => (
   <Svg {...p}><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5" /><circle cx="8" cy="8" r="1.6" /></Svg>
 )
+export const NoteIcon = (p: IconProps) => (
+  <Svg {...p}><path d="M3 2.5h10v7.5L9.5 13.5H3z" /><path d="M13 10H9.5v3.5M5.5 5.5h5M5.5 8h3" /></Svg>
+)
 export const CopyIcon = (p: IconProps) => (
   <Svg {...p}><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" /><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5" /></Svg>
 )

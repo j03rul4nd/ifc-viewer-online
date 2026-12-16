@@ -32,6 +32,14 @@ export interface ItemTrianglesOptions {
   bucket?(category: string, localId: number): string | null
   /** Items per getItemsGeometry call. */
   batch?: number
+  /**
+   * Take each part as it is read instead of keeping it: the returned map stays
+   * empty and memory holds one batch, not the whole model (a phone has to survive it).
+   */
+  onPart?(key: string, tri: Float32Array): void
+  /** After each batch: items read so far and in total. Awaited, so it can yield to the page. */
+  onBatch?(done: number, total: number): void | Promise<void>
+  signal?: AbortSignal
   onWarn?(message: string, err: unknown): void
 }
 
@@ -42,17 +50,21 @@ export async function collectItemTriangles(model: ItemGeometrySource, o: ItemTri
   let byCategory: Record<string, number[]> = {}
   try { byCategory = await model.getItemsOfCategories([/.*/]) } catch (err) { o.onWarn?.('categories unavailable', err) }
   const v = new THREE.Vector3()
+  const total = Object.entries(byCategory).reduce((n, [c, ids]) => n + (o.skip?.test(c) ? 0 : ids.length), 0)
+  let done = 0
   for (const [category, ids] of Object.entries(byCategory)) {
     if (o.skip?.test(category)) continue
     for (let b = 0; b < ids.length; b += batchSize) {
+      o.signal?.throwIfAborted()
       const batch = ids.slice(b, b + batchSize)
+      done += batch.length
       let geo: Awaited<ReturnType<ItemGeometrySource['getItemsGeometry']>>
       try { geo = await model.getItemsGeometry(batch) } catch { continue }
       geo.forEach((parts, j) => {
         const key = o.bucket ? o.bucket(category, batch[j]) : 'all'
         if (key === null) return
-        let target = out.get(key)
-        if (!target) { target = []; out.set(key, target) }
+        let target = o.onPart ? null : out.get(key) ?? null
+        if (!target && !o.onPart) { target = []; out.set(key, target) }
         for (const part of parts) {
           const src = part?.positions
           if (!src?.length) continue
@@ -67,9 +79,11 @@ export async function collectItemTriangles(model: ItemGeometrySource, o: ItemTri
             tri[k * 3 + 1] = v.y
             tri[k * 3 + 2] = v.z
           }
-          target.push(tri)
+          if (o.onPart) o.onPart(key, tri)
+          else target!.push(tri)
         }
       })
+      if (o.onBatch) await o.onBatch(done, total)
     }
   }
   return out

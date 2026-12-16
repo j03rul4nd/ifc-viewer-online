@@ -23,6 +23,8 @@ import type { MeasureItem, Vec3 } from './measure-types'
 
 /** Screen radius, px, within which a press grabs a point of the selected item. */
 export const GRIP_PX = 10
+/** The same for a finger. */
+export const GRIP_TOUCH_PX = 26
 
 /** The item with point `index` moved to `p`, its value recomputed. Null when the new points make no measurement. */
 export function movePoint(item: MeasureItem, index: number, p: Vec3): MeasureItem | null {

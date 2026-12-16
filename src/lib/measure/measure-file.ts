@@ -10,13 +10,15 @@
 // the system recomputes them from the points, so an edited file cannot claim a
 // corridor is wider than its own two points say.
 //
-// THE SAME FORMAT keeps the last session in localStorage, keyed by the set of
-// models loaded, so a reload offers the measurements back.
+// THE SAME FORMAT keeps the last session in this browser (session-store), keyed
+// by the set of models loaded, so a reload offers the measurements back.
 
 import type { Anchor, DimensionMode, GeoPoint, MeasureItem, MeasureKind, PathItem, Requirement, RouteLeg, Vec3 } from './measure-types'
 
 export const MEASURE_FILE_FORMAT = 'ifcviewer-measurements'
 export const MEASURE_FILE_VERSION = 1
+/** Characters a note may have. The 3D label shows the first few; the report prints it whole. */
+export const NOTE_MAX = 400
 
 /** What survives a save: geometry and annotations, no ids, no derived values. */
 export interface SavedMeasurement {
@@ -100,12 +102,22 @@ export function toSaved(item: MeasureItem): SavedMeasurement {
 }
 
 export function serializeMeasurements(items: readonly MeasureItem[], models: readonly string[], now = new Date()): string {
+  return serializeSaved(items.map(toSaved), models, now)
+}
+
+/** Same measurement, whatever its name or note: what decides if a restored one is already there. */
+export function sameShape(a: SavedMeasurement, b: SavedMeasurement): boolean {
+  return a.kind === b.kind && a.points.length === b.points.length
+    && a.points.every((p, i) => Math.abs(p.x - b.points[i].x) < 1e-6 && Math.abs(p.y - b.points[i].y) < 1e-6 && Math.abs(p.z - b.points[i].z) < 1e-6)
+}
+
+export function serializeSaved(saved: readonly SavedMeasurement[], models: readonly string[], now = new Date()): string {
   const file: MeasureFile = {
     format: MEASURE_FILE_FORMAT,
     version: MEASURE_FILE_VERSION,
     savedAt: now.toISOString(),
     models: [...models],
-    measurements: items.map(toSaved),
+    measurements: [...saved],
   }
   return JSON.stringify(file, null, 2)
 }
@@ -172,7 +184,7 @@ export function parseMeasurements(raw: string): ParseResult {
     if (pts.some((p) => !p) || pts.length < lo || pts.length > hi) { skipped++; continue }
     const s: SavedMeasurement = {
       kind, name: text(m.name, 60), visible: m.visible !== false, points: pts as Vec3[],
-      requirement: requirement(m.requirement), note: text(m.note, 120),
+      requirement: requirement(m.requirement), note: text(m.note, NOTE_MAX),
     }
     if (kind === 'distance') {
       if (m.perpendicular === true) s.perpendicular = true
