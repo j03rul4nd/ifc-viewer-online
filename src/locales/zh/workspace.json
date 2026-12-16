@@ -2170,5 +2170,6 @@
   "Modeller": "建模师",
   "Owner": "所有者",
   "Reviewer": "审阅者",
-  "Subcontractor": "分包商"
+  "Subcontractor": "分包商",
+  "{{count}} features_one": "{{count}} 个要素"
 }

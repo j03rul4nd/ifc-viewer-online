@@ -33,7 +33,7 @@ function extentText(e: NonNullable<GeoFacts['extent']>): string {
 export function geoSummary(tx: Tx, g: GeoFacts): string {
   const parts = [g.format]
   if (g.points != null) parts.push(tx('{{count}} points', { count: compact(g.points) }) + (g.estimate ? ' ≈' : ''))
-  if (g.features != null) parts.push(tx('{{count}} features', { count: nf(g.features) }) + (g.estimate ? ' ≈' : ''))
+  if (g.features != null) parts.push(tx('{{count}} features', { count: g.features < 1000 ? g.features : nf(g.features) }) + (g.estimate ? ' ≈' : ''))
   if (g.pixels) parts.push(`${nf(g.pixels[0])} × ${nf(g.pixels[1])} px`)
   if (g.layers?.length) parts.push(tx('{{count}} layers', { count: g.layers.length }))
   return parts.join(' · ')

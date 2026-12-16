@@ -2170,5 +2170,6 @@
   "Modeller": "ผู้สร้างโมเดล",
   "Owner": "เจ้าของ",
   "Reviewer": "ผู้ตรวจ",
-  "Subcontractor": "ผู้รับเหมาช่วง"
+  "Subcontractor": "ผู้รับเหมาช่วง",
+  "{{count}} features_one": "{{count}} ฟีเจอร์"
 }
