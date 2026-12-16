@@ -301,6 +301,22 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -324,7 +340,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">在线 · 无需上传 · 44 条规则 · IDS 1.0 · 免费</p>
         <h1>云端 IFC 验证器 <span>无需上传</span></h1>
         <p class="lead">云端 IFC 检查工具通常意味着把模型发送到别人的服务器上。这个工具是一个网页，工作在您自己的浏览器中完成：同样方便，而文件始终不离开您的电脑。</p>
@@ -333,13 +349,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/zh/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">或打开示例模型</a>
         </div>
         <p class="note">无需账号。可在 Chrome、Edge、Firefox 和 Safari 中使用。单个文件最大 2 GB。</p>
+        </div>
         <figure class="shot">
           <a href="/images/landings/ids-check-ifc-model-in-browser.jpg"><picture>
             <source type="image/webp" srcset="/images/landings/ids-check-ifc-model-in-browser-800.webp 800w, /images/landings/ids-check-ifc-model-in-browser-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/landings/ids-check-ifc-model-in-browser.jpg" width="1600" height="1000" alt="在浏览器中对 IFC 模型进行 IDS 检查：规范“Walls declare a FireRating in Pset_WallCommon”在 3D 显示的两层住宅的 57 面墙上不通过" fetchpriority="high" />
           </picture></a>
           <figcaption>用一个 IDS 1.0 示例检查模型：57 面墙中没有一面声明了耐火等级。模型和 IDS 都在浏览器标签页中读取。</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 

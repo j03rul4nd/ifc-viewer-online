@@ -296,6 +296,22 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -319,7 +335,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">IDS · EIR en PDF · Excel · Puerta de calidad · Checklists · Acceso anticipado</p>
         <h1>Flujos BIM por cliente <span>y plantillas que reutilizas</span></h1>
         <p class="lead">Cada cliente pide lo mismo a su manera. Trae una vez su IDS, su EIR en PDF o su lista en Excel y obtén una plantilla con los requisitos, las comprobaciones de la puerta de calidad, un checklist y el flujo, propuestos para que los revises. El siguiente proyecto de ese cliente parte de ella, y un flujo guiado muestra el siguiente paso como un botón.</p>
@@ -327,13 +343,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/es/precios/#notify" class="btn">Unirse al acceso anticipado</a>
         </div>
         <p class="note">Forma parte de los planes de pago, en acceso anticipado. El cobro empieza en enero de 2027; hasta entonces las plantillas y los flujos se guardan en tu navegador y no se cobra nada.</p>
+        </div>
         <figure class="shot">
           <a href="/images/landings/bim-client-template-register-gate-checklist.jpg"><picture>
             <source type="image/webp" srcset="/images/landings/bim-client-template-register-gate-checklist-800.webp 800w, /images/landings/bim-client-template-register-gate-checklist-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/landings/bim-client-template-register-gate-checklist.jpg" width="1600" height="1000" alt="Plantillas de cliente en el espacio de trabajo: comparación de la plantilla Hospitals: EIR rev C con Schools: BIM requirements 2026, parte por parte —requisitos, puerta de calidad, checklist y pasos del flujo—, con tres requisitos que solo están en la plantilla del hospital, y pegar añadiendo lo que falta" fetchpriority="high" />
           </picture></a>
           <figcaption>Dos plantillas de cliente comparadas parte por parte. Elige qué traer y si añadir lo que falta o reemplazar.</figcaption>
-        </figure>
+        </figure></div>
         <figure class="shot clip">
           <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/es/workflow.jpg" aria-label="Flujos y plantillas BIM por cliente">
             <source src="/media/launch/es/workflow.mp4" type="video/mp4" />

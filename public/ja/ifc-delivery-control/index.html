@@ -361,6 +361,22 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -384,7 +400,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="eyebrow">IFCモデルを受け取るゼネコンとBIMマネージャー向け</p>
         <h1>要件を満たさないIFCモデルの受け取りをやめましょう。 <span>協力会社が送付前に確認。届くのは想定外の問題ではなく報告書です。</span></h1>
         <p class="lead">プロジェクトの要件をリンクとして一度公開します。各協力会社はブラウザで無料で、アップロードせずにモデルを確認します。納品ごとに結果が届き、紛争時に提示できる履歴が残ります。</p>
@@ -393,13 +409,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/delivery/?demo=1" class="alt" data-cta="delivery_demo">IFC 納品チェックのデモ（英語）</a>
         </div>
         <p class="note">ブラウザでIDS要件に照らしてモデルを確認する機能は、現在無料で使えます。プロジェクトリンク、納品履歴、共有報告書はアーリーアクセスで、パイロットプロジェクトを5件募集しています。</p>
+        </div>
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="/screens/proof/delivery-result-light.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/screens/proof/delivery-result-light.jpg" width="2080" height="961" alt="ç´å“ãƒã‚§ãƒƒã‚¯ã®çµæžœï¼š4 ä»¶ä¸­ 1 ä»¶ã‚’å—ç†ã€3 ä»¶ã‚’å·®ã—æˆ»ã—ã€‚ãã‚Œãžã‚Œä¸åˆæ ¼ã®ãƒã‚§ãƒƒã‚¯ã¨ä¿®æ­£æ–¹æ³•ä»˜ã" fetchpriority="high" />
           </picture>
           <figcaption>ã‚µãƒ³ãƒ—ãƒ«ç´å“ã‚’ IDSã€æœ€ä½Ž Health Scoreã€ISO 19650 ã®ãƒ•ã‚¡ã‚¤ãƒ«åã§ãƒã‚§ãƒƒã‚¯ã€‚</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 

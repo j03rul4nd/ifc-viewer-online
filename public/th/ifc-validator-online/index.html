@@ -309,6 +309,22 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -332,7 +348,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">44 กฎ · IDS 1.0 · ไฟล์อยู่ในเบราว์เซอร์ของคุณ · ฟรี</p>
         <h1>ตรวจสอบ IFC ออนไลน์ <span>ไฟล์ผิดตรงไหน และผิดที่องค์ประกอบใด</span></h1>
         <p class="lead">ลากไฟล์ IFC มาวาง แล้วจะได้ Health Score ตั้งแต่ 0 ถึง 100 รายการปัญหาที่จัดกลุ่มตามกฎ และองค์ประกอบที่ไม่ผ่านซึ่งถูกไฮไลต์ในโมเดล 3D ไฟล์ถูกอ่านในแท็บเบราว์เซอร์ของคุณและไม่ถูกอัปโหลด</p>
@@ -341,13 +357,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/th/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">หรือเปิดโมเดลตัวอย่าง</a>
         </div>
         <p class="note">ไม่ต้องมีบัญชี รองรับ IFC2x3, IFC4, IFC4x1 และ IFC4x3 สูงสุด 2 GB ต่อไฟล์</p>
+        </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d.jpg"><picture>
             <source type="image/webp" srcset="/images/landings/ifc-validation-health-score-failing-elements-3d-800.webp 800w, /images/landings/ifc-validation-health-score-failing-elements-3d-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/landings/ifc-validation-health-score-failing-elements-3d.jpg" width="1600" height="1000" alt="การตรวจสอบ IFC ของบ้านสองชั้นในเบราว์เซอร์: Health Score 77 ข้อผิดพลาดหนึ่งรายการและคำเตือน 161 รายการ การแก้ไขสามข้อที่ได้คะแนนคืนมากที่สุด และมุมมอง 3D ที่ไล่ดูองค์ประกอบ 119 ชิ้นที่ไม่มี type ทีละชิ้น" fetchpriority="high" />
           </picture></a>
           <figcaption>โมเดลตัวอย่างสาธารณะ Duplex (2.3 MB, 7,181 เอนทิตี) ได้ 77 คะแนน ปุ่ม &quot;Show in 3D&quot; ที่การแก้ไขข้อแรกจะจัดมุมมองไปที่องค์ประกอบ 119 ชิ้นที่ไม่มี type พร้อมตัวนับสำหรับไล่ดูทีละชิ้น</figcaption>
-        </figure>
+        </figure></div>
         <figure class="shot clip" data-clip="persona-bim-coordinator">
           <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/persona-bim-coordinator.jpg" aria-label="For BIM coordinators" style="display:block;width:100%;height:auto">
             <source src="/media/launch/en/persona-bim-coordinator.mp4" type="video/mp4" />

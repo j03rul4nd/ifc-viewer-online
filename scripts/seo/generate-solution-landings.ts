@@ -168,6 +168,8 @@ function imageObject(s: Shot, alt: string, cap: string, l: Lang, primary: boolea
 }
 
 const CSS = `${CORE_CSS}
+    /* The workspace pictures start with a cropped letter: shift it out. */
+    :root { --shot-x: -6px; }
     .flow { list-style: none; display: grid; gap: 48px; }
     .flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 40px; align-items: start; }
     .flow .shot { margin: 0; }
@@ -177,22 +179,6 @@ const CSS = `${CORE_CSS}
     .offer-box { margin-top: 20px; font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
     .offer-box a { color: var(--lc-text); }
     .preview-note { border: 1px solid var(--lc-line); border-radius: 10px; background: var(--lc-panel); padding: 14px 18px; color: var(--lc-text-2); }
-    /* Japanese breaks between phrases, not inside a word. */
-    h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
-    .hero .btn { padding-block: 12px; text-wrap: balance; }
-    /* First screen: the claim on the left, the product on the right at a size that can be read,
-       running off the edge of the window. The whole picture is one click away. */
-    @media (min-width: 1000px) {
-      section.hero { overflow: clip; }
-      .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
-      .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
-      .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
-      .split .lead { font-size: 18px; }
-      .split .shot { margin: 0; width: calc(50vw + 24px); }
-      .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: -6px 0; border-radius: 10px 0 0 10px; border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
-      .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
-      .preview-note { margin-top: 32px; }
-    }
     @media (max-width: 860px) { .flow li { grid-template-columns: 1fr; } }
 `
 
@@ -259,7 +245,7 @@ ${json(ld)}
   </header>
   <main>
     <section class="hero">
-      <div class="container"><div class="split"><div class="split-copy">
+      <div class="container">
         <p class="badge">${esc(p.kicker)}</p>
         <h1>${esc(p.h1[0])} <span>${esc(p.h1[1])}</span></h1>
         <p class="lead">${rich(p.lead, l, s)}</p>
@@ -268,9 +254,7 @@ ${json(ld)}
           <a href="${postPath(HERO_POST[s], l)}" class="alt">${esc(p.cta2)}</a>
         </div>
         ${offerBox(s, l)}
-        </div>
         ${picture(hero, p.hero.alt, p.hero.cap, true)}
-        </div>
         <p class="note preview-note">${esc(p.note)}</p>${s === 'contractors' || s === 'engineering' ? launchClipFigure(PERSONA_CLIP[s], l) : ''}
       </div>
     </section>

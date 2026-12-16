@@ -268,6 +268,22 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -291,16 +307,17 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">免费 · 无需安装 · 不上传</p>
         <h1>免费 IFC 编辑器<br><span class="accent">在浏览器中在线使用</span></h1>
         <p class="lead">打开 IFC 文件，选择任意构件并修正问题：名称、LongName、属性值或所在楼层。每项修改都可撤销，结果导出为标准 IFC，可在您的 BIM 软件中重新打开。文件不会离开您的电脑。</p>
         <a href="../../zh/" class="cta">编辑 IFC 文件 — 免费 →</a>
         <p class="note">无需账号 · 不上传任何内容 · 在浏览器中运行 · 免费</p>
+        </div>
         <figure class="shot">
           <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-zh-edit-properties-800.webp 800w, /images/landings/ifc-editor-online-zh-edit-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-zh-edit-properties.jpg" width="1600" height="1000" alt="在线 IFC 编辑器中选中一面墙，显示其 IFC 属性和属性集，可直接编辑" fetchpriority="high" decoding="async" /></picture>
           <figcaption>选择构件即可编辑其 Name、LongName 和属性值。</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 

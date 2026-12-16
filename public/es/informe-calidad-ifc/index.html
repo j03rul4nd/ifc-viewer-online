@@ -268,6 +268,22 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -291,16 +307,17 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Health Score · 44 reglas · Informe imprimible</p>
         <h1>Health check del modelo IFC<br><span class="accent">nota e informe en 30 s</span></h1>
         <p class="lead">Arrastra un IFC y obtén su Health Score de 0 a 100 con 44 reglas de calidad (GUIDs, estructura espacial, tipos, materiales, conjuntos de propiedades, coordenadas), con los tres problemas que más puntos restan en primer lugar. Después exporta un informe de entrega imprimible, un certificado, BCF o COBie.</p>
         <a href="../../es/" class="cta">Revisar el modelo — gratis →</a>
         <p class="note">Sin cuenta · Sin subir nada · Funciona en tu navegador · Gratis</p>
+        </div>
         <figure class="shot">
           <picture><source type="image/webp" srcset="/images/landings/informe-calidad-ifc-health-score-800.webp 800w, /images/landings/informe-calidad-ifc-health-score-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/informe-calidad-ifc-health-score.jpg" width="1600" height="1000" alt="Revisión de calidad de un modelo IFC con un Health Score de 77 y los problemas que más puntos restan primero" fetchpriority="high" decoding="async" /></picture>
           <figcaption>El Health Score y qué corregir primero para recuperar más puntos.</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 

@@ -268,6 +268,22 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -291,16 +307,17 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Health Score · 44 条规则 · 可打印报告</p>
         <h1>IFC 模型健康检查<br><span class="accent">30 秒得到评分和报告</span></h1>
         <p class="lead">拖入 IFC，即可按 44 条质量规则（GUID、空间结构、类型、材料、属性集、坐标）得到 0–100 的 Health Score，并优先列出扣分最多的三个问题。之后可导出可打印的交付报告、证书、BCF 或 COBie。</p>
         <a href="../../zh/" class="cta">运行健康检查 — 免费 →</a>
         <p class="note">无需账号 · 不上传任何内容 · 在浏览器中运行 · 免费</p>
+        </div>
         <figure class="shot">
           <picture><source type="image/webp" srcset="/images/landings/ifc-health-check-zh-score-800.webp 800w, /images/landings/ifc-health-check-zh-score-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-health-check-zh-score.jpg" width="1600" height="1000" alt="IFC 模型健康检查，Health Score 为 77，扣分最多的问题优先列出" fetchpriority="high" decoding="async" /></picture>
           <figcaption>Health Score，以及优先修复哪些问题能挽回最多分数。</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 
