@@ -364,15 +364,15 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
   const tx = useTx()
   const all = rows.length > 0 && rows.every((r) => sel.has(r.id))
   return (
-    <table className="w-full text-[13px]">
+    <table className="w-full table-fixed text-[13px]">
       <thead>
         <tr className="text-left text-[11.5px] text-[var(--text-faint)] border-b border-[var(--border)]">
           <th className="w-[34px] py-2 pl-3"><input type="checkbox" aria-label={tx('Select all')} checked={all} onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
           <th className="py-2 font-medium">{tx('Name')}</th>
-          <th className="py-2 font-medium hidden md:table-cell">{tx('Status')}</th>
-          <th className="py-2 font-medium hidden md:table-cell">{tx('Assigned to')}</th>
-          <th className="py-2 font-medium hidden lg:table-cell text-right">{tx('Size')}</th>
-          <th className="py-2 pr-3 w-[120px]"><span className="sr-only">{tx('Actions')}</span></th>
+          <th className="py-2 font-medium hidden md:table-cell w-[120px]">{tx('Status')}</th>
+          <th className="py-2 font-medium hidden md:table-cell w-[160px]">{tx('Assigned to')}</th>
+          <th className="py-2 font-medium hidden lg:table-cell text-right w-[80px]">{tx('Size')}</th>
+          <th className="py-2 pr-3 w-[136px] sm:w-[150px]"><span className="sr-only">{tx('Actions')}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -386,7 +386,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
               className={`group border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'bg-[var(--surface-2)]' : ''}`}>
               <td className="pl-3"><input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} /></td>
               <td className="py-2 pr-2 min-w-0">
-                <button onClick={() => open(n)} className="inline-flex items-center gap-2 text-left max-w-full">
+                <button onClick={() => open(n)} className="flex items-center gap-2 text-left max-w-full min-w-0">
                   {n.kind === 'file' ? <FileCover store={store} f={n} size="sm" /> : <NodeIcon node={n} />}
                   <span className="truncate font-medium">{n.name}</span>
                   {n.pinned && <Pin size={12} className="text-[var(--accent)] shrink-0" aria-label={tx('Pinned')} />}
@@ -402,10 +402,10 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
               <td className="hidden lg:table-cell text-right tabular-nums text-[var(--text-dim)]">{n.kind === 'file' && n.service ? '—' : fmtBytes(n.kind === 'file' ? n.size : stats!.bytes, wsLocale())}</td>
               <td className="pr-3">
                 <div className="flex justify-end gap-0.5 opacity-60 group-hover:opacity-100 focus-within:opacity-100">
-                  <IconBtn label={n.pinned ? tx('Unpin') : tx('Pin to top')} onClick={() => actions.commit(setPinned(s, [n.id], !n.pinned))} active={!!n.pinned}><Pin size={14} /></IconBtn>
+                  <span className="hidden sm:contents"><IconBtn label={n.pinned ? tx('Unpin') : tx('Pin to top')} onClick={() => actions.commit(setPinned(s, [n.id], !n.pinned))} active={!!n.pinned}><Pin size={14} /></IconBtn></span>
                   {n.kind === 'file' ? (
                     <>
-                      <IconBtn label={n.important ? tx('Remove important flag') : tx('Mark as important')} onClick={() => actions.commit(setImportant(s, [n.id], !n.important))} active={!!n.important}><Flag size={14} /></IconBtn>
+                      <span className="hidden sm:contents"><IconBtn label={n.important ? tx('Remove important flag') : tx('Mark as important')} onClick={() => actions.commit(setImportant(s, [n.id], !n.important))} active={!!n.important}><Flag size={14} /></IconBtn></span>
                       {mine && n.assignment
                         ? <IconBtn label={tx('Mark as done')} onClick={() => actions.commit(completeAssignment(s, n.id))}><Check size={14} /></IconBtn>
                         : <IconBtn label={tx('Assign')} onClick={() => actions.setDlg({ kind: 'assign', ids: [n.id] })}><UserCheck size={14} /></IconBtn>}
