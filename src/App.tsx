@@ -1857,6 +1857,9 @@ export default function App() {
       // UTM, docs/FAR_COORDINATES.md), in IFC axes, so a host can translate
       // between what it sees and the file's real coordinates.
       const shift = viewerApiRef.current?.getModelCoordination(modelId) ?? null
+      // Model list tile: a small still of this model alone (skipped for big ones).
+      void import('./lib/model-thumbnail').then(({ scheduleModelThumbnail }) =>
+        scheduleModelThumbnail(viewerApiRef.current, modelId, modelRegistry.get(modelId)?.ifcBuffer.byteLength ?? 0))
       emitEmbedEvent('model-loaded', {
         modelId,
         fileName: info.fileName,
@@ -3472,6 +3475,16 @@ export default function App() {
         case 'ifcviewer:fit':
           viewerApiRef.current?.frameActiveModel()
           break
+        case 'ifcviewer:capture': {
+          // Workspace covers (D-930): a still and an orbit clip, camera restored.
+          const api = viewerApiRef.current
+          // No model loaded: fail rather than snapshot an empty scene.
+          if (!api || modelRegistry.size() === 0) { emitEmbedEvent('capture-result', { requestId }); break }
+          void import('./lib/embed-capture').then(({ captureModel, parseCaptureRequest }) => captureModel(api, parseCaptureRequest(msg)))
+            .then((r) => emitEmbedEvent('capture-result', { requestId, cover: r.cover, clip: r.clip }))
+            .catch(() => emitEmbedEvent('capture-result', { requestId }))
+          break
+        }
         case 'ifcviewer:reset':
           viewerRef.current?.resetCamera()
           break

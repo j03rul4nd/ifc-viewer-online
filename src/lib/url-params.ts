@@ -835,6 +835,8 @@ export type EmbedEventType =
   // A layer or twin rule started or stopped alerting (SDK 1.17).
   | 'alert'
   | 'result'
+  // Reply to ifcviewer:capture (workspace covers): a still and an orbit clip.
+  | 'capture-result'
 
 /**
  * True when ANOTHER website frames the app — the case where that website, not
