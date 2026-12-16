@@ -1,7 +1,7 @@
 # Blog landing — architecture, SEO and roadmap
 
 The blog index (`/blog/`) and the topic hubs (`/blog/topic/<slug>/`) as they are
-after the September 2026 rework, why each part exists, and what is left to do.
+after the September and December 2026 reworks, why each part exists, and what is left to do.
 Article-level components are in [BLOG_COMPONENTS.md](BLOG_COMPONENTS.md).
 
 Code: `BlogList`, `TopicHubView`, `BlogFooter` in `src/components/Blog.tsx`;
@@ -53,26 +53,32 @@ Built around four intents:
 | Explorer | Next thing worth reading | Topic cards with their two most-referenced guides, the 3D lab, end-of-article recommendations |
 | Returning | What changed, what's next for *me* | Picked for you (read history), New and updated, "Read" marks |
 
-**Index, in the order a phone reaches it** — each section must earn its place:
+**Index** (December 2026 redesign: 125 guides had made it 188 links and ~9,700
+words). Each section must earn its place, and shows a picture and a title
+rather than an explanation:
 
-1. **Hero** — static H1 (paints immediately), description, search, question
-   chips (scroll sideways on a phone), counts.
-2. **Picked for you** — only if this browser has read posts: unread
-   recommendations from `relatedPosts` of what was read.
-3. **Start here** — editor's pick + the two **most-referenced** posts (inbound
-   links from other posts: the library's own evidence of what's foundational).
-4. **Explore by topic** — one card per topic hub (shown only with ≥ 2 hubs).
-   Phone: compact, whole card is the link. Desktop: intro + two direct guides.
-5. **New and updated** — five rows by last change, with New / Updated marks;
-   handbooks beside it (EN).
-6. **Interactive 3D lab** — demos of the digital-twins topic, linking to its hub.
-7. **All guides** — search results, topic filter, sort. While searching or
-   filtering, 2–6 step aside so results come first.
-8. FAQ, then the **editorial footer**: viewer CTA, every topic, the tools.
+1. **Masthead**: one-line H1 and search. No canvas, chips or counters, so that…
+2. **Latest**: …the newest post, large, and the next four are on the first screen.
+3. **Finder**, "What do you need to solve?": six jobs; picking one shows three
+   hand-picked guides in place and the link to its topic hub. Picks live in
+   `FINDER_PICKS` (`src/lib/blog-landing.ts`) and are tested in every language.
+4. **Picked for you**: only if this browser has read posts.
+5. **See it working**: three digital-twin guides with a demo, for whoever is
+   just looking.
+6. **All guides**: topic filter, 12 at a time, carrying on from "Latest". The
+   hubs and the static HTML link every post, so nothing depends on the button.
+7. Handbooks (EN), FAQ (closed), footer.
+
+While searching, 2–5 step aside and the results sit under the box; articles
+with the term in their title come first.
+
+**Card pictures** (`cardImage`): a real capture, never the share image with the
+title painted on it, nor a diagram too small to read. A post without one gets a
+tile with the standard or product it is about (`tileTerm`) or its topic icon.
 
 **Topic hub** (`/blog/topic/<slug>/`): breadcrumb, H1 + intro written for the
-topic, **Start with** (the most-referenced post in it), every other guide by
-last update, **Tools for this topic**, other topics. The SPA renders it from
+topic, **Start with** (the most-referenced post in it), the nine last updated as
+cards and every other guide as a title, **Tools for this topic**, other topics. The SPA renders it from
 the URL (back/forward work); the static generator writes the same content as
 HTML for crawlers.
 
@@ -117,12 +123,9 @@ Rules (`blog-topics.ts`, enforced by tests):
 ## 6. Performance
 
 - H1 is static text (was a blur-in animation): the LCP element paints at once.
-- Hero WebGL only on ≥ 1024 px, no reduced motion, mounted when idle; a static
-  gradient everywhere else and until then. `Grainient` removed (two canvases
-  in light mode became one); `BlurText` no longer imported by the blog.
-- Phone cards drop the cover image (`display:none` + `loading=lazy` → not
-  fetched): library height on a 375 px screen 16,000 → 9,700 px (measured), and
-  covers are never downloaded on a phone, even when scrolled past.
+- No hero canvas (it also washed out the text over it).
+- Cards never load the covers (PNG, ~570 KB each): captures are JPEG, lazy, and
+  use their 800 px cut when there is one.
 - Card images are decorative (`alt=""`); the link text is the title.
 
 ## 7. Business path and CTAs
@@ -139,8 +142,9 @@ Events (PostHog, cookieless, opt-out respected; `src/lib/analytics.ts`):
 
 | Event | Props | Answers |
 |---|---|---|
-| `blog_post_opened` | `from` (start_here, topic_card, whats_new, library, continue, topic_hub, lab, …), `position`, `lang` | Which surfaces move readers to a second article |
+| `blog_post_opened` | `from` (whats_new, finder, library, continue, topic_hub, lab, …), `position`, `lang` | Which surfaces move readers to a second article |
 | `blog_topic_opened` | `topic`, `from` (incl. `breadcrumb`) | Whether hubs get used, and from where |
+| `blog_finder_used` | `journey` (fixed id), `lang` | Which problems readers arrive with |
 | `blog_search` | `query_length`, `results`, `lang` — **never the query text** | Search use and zero-result rate |
 | `blog_tool_clicked` | `tool`, `from` | Blog → product conversion by tool and surface |
 

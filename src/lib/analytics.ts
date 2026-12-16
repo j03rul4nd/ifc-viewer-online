@@ -1244,7 +1244,7 @@ export function trackCertificateDeepVerified(props: {
 // project or client names.
 
 export type BlogSurface =
-  | 'start_here' | 'topic_card' | 'whats_new' | 'library' | 'continue'
+  | 'finder' | 'whats_new' | 'library' | 'continue'
   | 'topic_hub' | 'lab' | 'related_end' | 'related_inline' | 'footer'
 
 export function trackBlogPostOpened(props: { from: BlogSurface; lang: string; position?: number }): void {
@@ -1253,6 +1253,11 @@ export function trackBlogPostOpened(props: { from: BlogSurface; lang: string; po
 
 export function trackBlogTopicOpened(props: { topic: string; from: BlogSurface | 'breadcrumb'; lang: string }): void {
   track('blog_topic_opened', props)
+}
+
+/** A "what do you need to solve?" option picked on the blog index. `journey` is a fixed id. */
+export function trackBlogFinderUsed(props: { journey: string; lang: string }): void {
+  track('blog_finder_used', props)
 }
 
 export function trackBlogSearch(props: { query_length: number; results: number; lang: string }): void {
