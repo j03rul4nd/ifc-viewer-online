@@ -38,11 +38,17 @@ export interface ModelRegistryEntry {
    *  Lets the validator and UI resolve element types without re-querying the viewer. */
   expressIDToType: ReadonlyMap<number, string>
   loadedAt: number
+  /** Object URL of a small still of this model (model list tile); revoked on unload. */
+  thumbnailUrl?: string
 }
 
 // ── Internal store ────────────────────────────────────────────────────────────
 
 const _registry = new Map<string, ModelRegistryEntry>()
+const _listeners = new Set<() => void>()
+let _version = 0
+const _changed = () => { _version++; _listeners.forEach((fn) => fn()) }
+const _revoke = (url?: string) => { if (url) try { URL.revokeObjectURL(url) } catch { /* not an object URL */ } }
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
@@ -53,8 +59,10 @@ export const modelRegistry = {
    * Overwrites any previous entry with the same modelId (model reload path).
    */
   register(entry: ModelRegistryEntry): void {
-    if (_registry.has(entry.modelId)) {
+    const prev = _registry.get(entry.modelId)
+    if (prev) {
       log.warn(`Overwriting registry entry for "${entry.modelId}"`)
+      if (prev.thumbnailUrl !== entry.thumbnailUrl) _revoke(prev.thumbnailUrl)
     }
     _registry.set(entry.modelId, entry)
     log.debug(`Registered "${entry.modelId}" (${_registry.size} total)`)
@@ -65,8 +73,10 @@ export const modelRegistry = {
    * Call AFTER the viewer has disposed the model geometry to avoid dangling refs.
    */
   unregister(modelId: string): void {
+    _revoke(_registry.get(modelId)?.thumbnailUrl)
     const removed = _registry.delete(modelId)
     if (removed) {
+      _changed()
       log.debug(`Unregistered "${modelId}" (${_registry.size} remaining)`)
     } else {
       log.warn(`unregister: unknown modelId "${modelId}"`)
@@ -123,6 +133,30 @@ export const modelRegistry = {
     return _registry.get(modelId)?.expressIDToType ?? null
   },
 
+  /**
+   * Set a model's thumbnail (an object URL the registry now owns: the previous
+   * one is revoked, and this one is revoked when the model goes). A model that
+   * is not registered gets nothing and the URL is revoked at once.
+   */
+  setThumbnail(modelId: string, url: string): void {
+    const e = _registry.get(modelId)
+    if (!e) { _revoke(url); return }
+    if (e.thumbnailUrl !== url) _revoke(e.thumbnailUrl)
+    e.thumbnailUrl = url
+    _changed()
+  },
+
+  /** Listen for thumbnail and membership changes (useSyncExternalStore). */
+  subscribe(fn: () => void): () => void {
+    _listeners.add(fn)
+    return () => { _listeners.delete(fn) }
+  },
+
+  /** Bumps on every change `subscribe` reports. */
+  version(): number {
+    return _version
+  },
+
   /** Number of currently registered models. */
   size(): number {
     return _registry.size
@@ -133,7 +167,9 @@ export const modelRegistry = {
    * Does NOT dispose Three.js geometry — the viewer is responsible for that.
    */
   clear(): void {
+    for (const e of _registry.values()) _revoke(e.thumbnailUrl)
     _registry.clear()
+    _changed()
     log.debug('Registry cleared')
   },
 }

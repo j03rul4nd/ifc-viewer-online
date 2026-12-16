@@ -2212,5 +2212,7 @@
   "Why": "理由",
   "Your own code": "自社のコード",
   "Your plan has no more keys. Revoke one you no longer use.": "プランのキー数の上限に達しました。使わないキーを無効にしてください。",
-  "Refresh the list": "一覧を更新"
+  "Refresh the list": "一覧を更新",
+  "Generating preview…": "プレビューを生成中…",
+  "Regenerate preview": "プレビューを再生成"
 }
