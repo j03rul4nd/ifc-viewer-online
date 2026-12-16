@@ -11,7 +11,7 @@
 // Each stop row offers a fly-to preview so the presenter can check what the
 // audience will see before playing. Lazy-loaded.
 
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'framer-motion'
 import * as Icons from './Icons'
@@ -22,6 +22,11 @@ import { useSceneStore } from '../stores/sceneStore'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { getRuleLabel, type TourStep } from '../types'
 import type { ViewerAPI } from '../lib/viewer'
+import SavedPresentations from './meeting/SavedPresentations'
+import { useMeetingStore, startAutosave } from '../stores/meetingStore'
+import { clippingPlanesFromCuts, cutsFromClippingPlanes } from '../lib/bcf-viewpoint'
+
+const MinutesModal = React.lazy(() => import('./meeting/MinutesModal'))
 
 const SEVERITY_COLOR = { error: 'var(--danger)', warning: 'var(--warning)', info: '#3B82F6' } as const
 
@@ -31,6 +36,7 @@ interface TourRecorderProps {
 
 export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
   const { t, i18n } = useTranslation('tour')
+  const { t: tm } = useTranslation('meeting')
   const isMobile = useIsMobile()
 
   const tour = usePresentationStore((s) => s.tour)
@@ -39,6 +45,14 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
   const moveStep = usePresentationStore((s) => s.moveStep)
   const updateCaption = usePresentationStore((s) => s.updateCaption)
   const play = usePresentationStore((s) => s.play)
+  const updateStepText = usePresentationStore((s) => s.updateStepText)
+  const setTitle = usePresentationStore((s) => s.setTitle)
+  const itemCount = useMeetingStore((s) => s.items.length)
+  const minutesOpen = useMeetingStore((s) => s.minutesOpen)
+  const setMinutesOpen = useMeetingStore((s) => s.setMinutesOpen)
+  /** The stop whose narration and notes are open for editing. */
+  const [editing, setEditing] = useState<string | null>(null)
+  useEffect(() => startAutosave(), [])
   const setRecording = usePresentationStore((s) => s.setRecording)
 
   const activeModelId = useSceneStore((s) => s.activeModelId)
@@ -53,12 +67,14 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
   const handleAddStop = useCallback(() => {
     const viewer = viewerApiRef.current
     const cam = viewer?.getCameraViewpoint()
-    if (!cam) return
+    if (!viewer || !cam) return
     const step: TourStep = {
       id: crypto.randomUUID(),
       camera: { position: cam.position, target: cam.target },
       aspect: cam.aspect,
       modelId: activeModelId ?? undefined,
+      // The cut on screen is part of what the audience should see here.
+      clippingPlanes: clippingPlanesFromCuts(viewer.getSections().getActivePlanes()),
     }
     addStep(step)
     // Brief pulse on the new row so the presenter sees where it landed.
@@ -68,7 +84,9 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
 
   // ── Fly-to preview: check what the audience will see, without playing ──────
   const handlePreview = useCallback((step: TourStep) => {
-    viewerApiRef.current?.setCameraLookAt(step.camera.position, step.camera.target)
+    const viewer = viewerApiRef.current
+    viewer?.setCameraLookAt(step.camera.position, step.camera.target)
+    if (step.clippingPlanes) viewer?.getSections().applyPlanes(cutsFromClippingPlanes(step.clippingPlanes))
   }, [viewerApiRef])
 
   const stepTitle = useCallback((step: TourStep, index: number): string => {
@@ -119,7 +137,24 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
         </div>
 
         {/* ── Goal-driven templates (D-26): what is this presentation for? ── */}
-        <div className="order-2 shrink-0"><TemplateSelector viewerApiRef={viewerApiRef} /></div>
+        <div className="order-2 shrink-0">
+          {steps.length > 0 && (
+            <div className="flex items-center gap-1.5 px-3 py-2 border-b border-[var(--border)]">
+              <input
+                value={tour?.title ?? ''} onChange={(e) => setTitle(e.target.value)} maxLength={200}
+                placeholder={tm('editor.title')} aria-label={tm('editor.title')}
+                className="flex-1 min-w-0 h-8 max-md:h-11 px-2 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12px] max-md:text-[16px] text-[var(--text)] placeholder-[var(--text-faint)] outline-none focus:border-[var(--accent)]"
+              />
+              {itemCount > 0 && (
+                <button onClick={() => setMinutesOpen(true)} className="h-8 max-md:h-11 px-2.5 shrink-0 rounded-lg border border-[var(--border-strong)] text-[12px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)]">
+                  {tm('tools.minutes', { count: itemCount })}
+                </button>
+              )}
+            </div>
+          )}
+          <SavedPresentations />
+          <TemplateSelector viewerApiRef={viewerApiRef} />
+        </div>
 
         {/* ── Stops list ── */}
         <div className="order-3 flex-1 overflow-y-auto px-1.5 py-1.5 min-h-[56px]" onDragLeave={() => setDragOverIndex(null)}>
@@ -138,7 +173,7 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: -12, transition: { duration: 0.12 } }}
                   transition={{ type: 'spring', stiffness: 500, damping: 36 }}
-                  draggable={!isMobile}
+                  draggable={!isMobile && editing !== step.id}
                   onDragStart={() => { dragId.current = step.id }}
                   onDragEnd={() => { dragId.current = null; setDragOverIndex(null) }}
                   onDragOver={(e) => { e.preventDefault(); if (dragId.current && dragId.current !== step.id) setDragOverIndex(i) }}
@@ -148,7 +183,7 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
                     dragId.current = null
                     setDragOverIndex(null)
                   }}
-                  className={`group relative flex items-center gap-1 px-1.5 py-1 max-md:py-1.5 max-md:gap-1.5 rounded-lg transition-colors duration-150 hover:bg-[var(--surface-2)] ${justAdded === step.id ? 'bg-[var(--surface-2)] ring-1 ring-[var(--accent)]' : ''}`}
+                  className={`group relative flex flex-wrap items-center gap-1 px-1.5 py-1 max-md:py-1.5 max-md:gap-1.5 rounded-lg transition-colors duration-150 hover:bg-[var(--surface-2)] ${justAdded === step.id ? 'bg-[var(--surface-2)] ring-1 ring-[var(--accent)]' : ''}`}
                 >
                   {/* Drop indicator line */}
                   {dragOverIndex === i && (
@@ -178,6 +213,13 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
 
                   {/* Row actions — appear on hover (always visible on touch) */}
                   <div className={`flex items-center shrink-0 ${isMobile ? 'gap-1' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity'}`}>
+                    <button
+                      onClick={() => setEditing((v) => (v === step.id ? null : step.id))} aria-expanded={editing === step.id}
+                      title={tm('editor.text')} aria-label={tm('editor.text')}
+                      className={`${iconBtn} ${step.notes || step.body ? '!text-[var(--accent-2)]' : ''}`}
+                    >
+                      <Icons.Comment size={12} />
+                    </button>
                     <button onClick={() => handlePreview(step)} title={t('recorder.preview')} className={iconBtn}>
                       <Icons.Eye size={12} />
                     </button>
@@ -191,6 +233,20 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
                       <Icons.X size={11} />
                     </button>
                   </div>
+                  {editing === step.id && (
+                    <div className="basis-full flex flex-col gap-2 px-1 pt-1 pb-2">
+                      {(['body', 'notes'] as const).map((k) => (
+                        <label key={k} className="flex flex-col gap-1 text-[11px] text-[var(--text-dim)]">
+                          {tm(`editor.${k}`)}
+                          <textarea
+                            value={step[k] ?? ''} rows={3} maxLength={4000} placeholder={tm(`editor.${k}Hint`)}
+                            onChange={(e) => updateStepText(step.id, { [k]: e.target.value })}
+                            className="w-full resize-y p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[12px] max-md:text-[16px] leading-relaxed text-[var(--text)] placeholder-[var(--text-faint)] outline-none focus:border-[var(--accent)]"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  )}
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -217,6 +273,7 @@ export default function TourRecorder({ viewerApiRef }: TourRecorderProps) {
           </button>
         </div>
       </div>
+      {minutesOpen && <React.Suspense fallback={null}><MinutesModal /></React.Suspense>}
     </ViewportPanel>
   )
 }

@@ -6,6 +6,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import * as Icons from './Icons'
 import { useValidationStore } from '../stores/validationStore'
 import { useSceneStore } from '../stores/sceneStore'
 import { toastFromError } from '../stores/toastStore'
@@ -13,6 +14,10 @@ import { applyTemplate, PRESENTATION_TEMPLATES, type PresentationTemplateId } fr
 import { createLogger } from '../lib/logger'
 import type { ValidationIssue } from '../types'
 import type { ViewerAPI } from '../lib/viewer'
+import { useBcfStore } from '../stores/bcfStore'
+import { usePresentationStore } from '../stores/presentationStore'
+import { agendaFromTopics, agendaTopics } from '../lib/meeting/meeting'
+import { trackFeatureUsed } from '../lib/analytics'
 
 const log = createLogger('TemplateSelector')
 
@@ -43,6 +48,9 @@ interface TemplateSelectorProps {
 
 export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps) {
   const { t } = useTranslation('tour')
+  const { t: tm } = useTranslation('meeting')
+  const topics = useBcfStore((s) => s.topics)
+  const agenda = useMemo(() => agendaTopics(topics).length, [topics])
 
   const hasModel = useSceneStore((s) => s.models.length > 0)
   const cachedResults = useValidationStore((s) => s.cachedResultsByModel)
@@ -87,6 +95,15 @@ export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps
     }
   }, [viewerApiRef, applying, issues, score, includeImprovements, t])
 
+  // The agenda lands in the editor, not on screen: the presenter reads it,
+  // drops what is not for today and adds notes before the room sees anything.
+  const handleAgenda = useCallback(() => {
+    const store = usePresentationStore.getState()
+    store.setTour(agendaFromTopics(topics, tm('agenda.title')))
+    store.setTemplateId(null)
+    trackFeatureUsed({ feature: 'meeting_agenda' })
+  }, [topics, tm])
+
   const cards: { id: PresentationTemplateId; name: string; desc: string; disabled: boolean }[] = [
     { id: 'social', name: t('templates.social.name'), desc: t('templates.social.desc'), disabled: !hasModel },
     { id: 'client-walkthrough', name: t('templates.walkthrough.name'), desc: t('templates.walkthrough.desc'), disabled: !hasModel },
@@ -99,6 +116,16 @@ export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps
         {t('templates.title')}
       </div>
       <div className="flex flex-col gap-1">
+        <button
+          onClick={handleAgenda} disabled={!hasModel || agenda === 0 || applying !== null}
+          className="group flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg border border-[var(--border)] text-left transition-all duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[var(--border)] disabled:hover:bg-transparent"
+        >
+          <span className="shrink-0 text-[var(--text-dim)] group-hover:text-[var(--accent)] transition-colors"><Icons.Comment size={16} /></span>
+          <span className="min-w-0">
+            <span className="block text-[12px] font-medium text-[var(--text)] leading-tight">{tm('agenda.name')}</span>
+            <span className="block text-[10px] text-[var(--text-faint)] leading-snug mt-0.5">{agenda > 0 ? tm('agenda.desc', { count: agenda }) : tm('agenda.none')}</span>
+          </span>
+        </button>
         {cards.map((card) => (
           <React.Fragment key={card.id}>
             <button

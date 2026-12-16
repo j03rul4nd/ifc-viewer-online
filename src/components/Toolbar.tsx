@@ -959,7 +959,7 @@ export default function Toolbar({
           )}
           <MenuItem icon={<Icons.Eye size={15} />} label={tClient('entry')}
             onClick={() => { setClientMode(true); setOpenMenu(null) }} />
-          <MenuItem icon={TourSVG} label={tTour('entry')} active={tourMode !== 'idle'}
+          <MenuItem icon={TourSVG} label={tTour('entryFull')} active={tourMode !== 'idle'}
             badge={tourMode !== 'idle' ? '●' : undefined}
             onClick={() => { setTourRecording(true); setOpenMenu(null) }} />
         </ToolMenu>

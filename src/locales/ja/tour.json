@@ -1,5 +1,6 @@
 {
   "entry": "ツアー",
+  "entryFull": "ツアーと会議",
   "autoTitle": "検証ツアー",
   "player": {
     "stepOf": "ステップ {{current}} / {{total}}",

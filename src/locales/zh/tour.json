@@ -1,5 +1,6 @@
 {
   "entry": "导览",
+  "entryFull": "导览与会议",
   "autoTitle": "验证导览",
   "player": {
     "stepOf": "第 {{current}} 步，共 {{total}} 步",
