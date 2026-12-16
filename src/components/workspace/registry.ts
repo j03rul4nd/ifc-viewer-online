@@ -87,6 +87,9 @@ export interface SectionDef {
   Component: ComponentType<SectionProps>
 }
 
+/** Set when FEATURE_MAIL_SEND is on in the API (docs/GO_LIVE_CHECKLIST.md): takes "Soon" off. */
+const CLIENT_MAIL_OPEN = import.meta.env.VITE_FEATURE_CLIENT_MAIL === 'true'
+
 export const SECTIONS: SectionDef[] = [
   { id: 'overview', area: 'home', label: 'Overview', short: 'Home', icon: LayoutGrid, requires: 'pro', Component: Overview },
   { id: 'workflows', area: 'home', label: 'Workflows', short: 'Flows', icon: Route, requires: 'pro', secondary: true, Component: Workflows },
@@ -103,7 +106,7 @@ export const SECTIONS: SectionDef[] = [
   { id: 'data', area: 'models', label: 'Data sources', short: 'Data', icon: Plug, requires: 'pro', secondary: true, Component: DataSources },
   { id: 'team', area: 'team', label: 'Team', icon: Users, requires: 'team', secondary: true, pitch: 'Share projects, credits and certificates with your studio — one bill, a login per person.', Component: Team },
   { id: 'automations', area: 'team', label: 'Automations', icon: Workflow, requires: 'team', secondary: true, soon: true, pitch: 'The routine checks and chasing of a BIM coordinator, done every time, by rules you own.', Component: Automations },
-  { id: 'mail', area: 'team', label: 'Client updates', short: 'Updates', icon: Send, requires: 'team', secondary: true, soon: true, pitch: 'Keep clients up to date with real project data: Health Score, accepted models, closed issues and milestones.', Component: ClientMail },
+  { id: 'mail', area: 'team', label: 'Client updates', short: 'Updates', icon: Send, requires: 'pro', secondary: true, soon: !CLIENT_MAIL_OPEN, pitch: 'Keep clients up to date with real project data: Health Score, accepted models, closed issues and milestones.', Component: ClientMail },
   { id: 'pages', area: 'team', label: 'Client pages', short: 'Pages', icon: Globe, requires: 'team', secondary: true, pitch: 'Branded pages for your clients: your logo and colours, the models, certificates and delivery status you choose.', Component: ClientPages },
   { id: 'value', area: 'team', label: 'Value report', short: 'Value', icon: TrendingUp, requires: 'team', secondary: true, soon: true, pitch: 'Hours and money saved, on measured counts, ready for the board.', Component: Value },
   { id: 'integrations', area: 'connect', label: 'Integrations', icon: Blocks, requires: 'pro', secondary: true, Component: Integrations },

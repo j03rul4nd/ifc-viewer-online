@@ -133,6 +133,7 @@ describe.skipIf(!API)('paid workspace on the local backend', () => {
   })
 
   it('mail: queued and kept, never sent; same key → same message; cancel works once', async () => {
+    expect((await paidApi.saveContact({ email: 'client@example.com', consent_source: 'test' })).ok).toBe(true)
     const msg = { to: 'client@example.com', subject: `Delivery rejected ${run}`, body: 'Please fix the coordinates.', kind: 'delivery_rejected' as const }
     const [a, b] = await Promise.all([paidApi.queueMail(msg, `key-${run}`), paidApi.queueMail(msg, `key-${run}`)])
     expect(a.ok && b.ok).toBe(true)
