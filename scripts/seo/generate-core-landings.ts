@@ -121,6 +121,21 @@ function picture(s: ShotImage, alt: string, cap: string, hero: boolean): string 
         </figure>`
 }
 
+// Launch clips recorded by scripts/video (public/media/launch). Spanish pages
+// get the Spanish cut; every other language gets the English one.
+const LAUNCH_CLIPS: Partial<Record<Family, string>> = { cde: 'files', workflows: 'workflow', tender: 'tender' }
+
+export function clipFigure(f: Family, l: Lang, label: string): string {
+  const id = LAUNCH_CLIPS[f]
+  if (!id) return ''
+  const dir = l === 'es' ? 'es' : 'en'
+  return `\n        <figure class="shot clip">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/${id}.jpg" aria-label="${esc(label)}">
+            <source src="/media/launch/${dir}/${id}.mp4" type="video/mp4" />
+          </video>
+        </figure>`
+}
+
 function head(label: string, h2: string, sub: string | undefined, l: Lang): string {
   return `<p class="label">${esc(label)}</p>
         <h2>${esc(h2)}</h2>${sub ? `\n        <p class="sub">${rich(sub, l)}</p>` : ''}`
@@ -258,6 +273,7 @@ export const CSS = `
     .alt { font-size: 15px; }
     .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
     .shot { margin: 40px 0 0; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
     .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
@@ -424,7 +440,7 @@ ${json(ld)}
           <a href="${primaryHref}" class="btn">${esc(p.cta)}</a>${p.cta2 ? `\n          <a href="${linkTarget('sample', l)}" class="alt">${esc(p.cta2)}</a>` : ''}
         </div>
         <p class="note">${esc(p.note)}</p>${sourceNote(p.heroSources, l)}
-        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}
+        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}
       </div>
     </section>
 

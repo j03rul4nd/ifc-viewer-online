@@ -196,6 +196,7 @@
     .alt { font-size: 15px; }
     .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
     .shot { margin: 40px 0 0; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
     .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
@@ -337,6 +338,11 @@ footer a:hover{color:var(--lc-text)!important}
             <img src="/images/landings/tender-requirements-register-eir-clauses-status.jpg" width="1600" height="1000" alt="Requirement register for a hospital EIR: eight clauses with their section number, how each is verified (IDS rule, file name, manual sign-off, document) and status met, not met, open or not applicable" fetchpriority="high" />
           </picture></a>
           <figcaption>A register built from an EIR. Each line keeps its clause, the way it is verified and a status that comes from the evidence, not from a tick box.</figcaption>
+        </figure>
+        <figure class="shot clip">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/tender.jpg" aria-label="Tender requirements register">
+            <source src="/media/launch/en/tender.mp4" type="video/mp4" />
+          </video>
         </figure>
       </div>
     </section>
