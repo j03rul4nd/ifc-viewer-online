@@ -360,7 +360,8 @@
       "scene-tokyo-tochomae": "Saída de metro em Tóquio",
       "scene-tokyo-waseda": "Paragem de elétrico em Tóquio",
       "cloud-cras-feup-labs": "Digitalização real de laboratórios",
-      "cloud-poblenou-site-scan": "Digitalização alinhada ao modelo"
+      "cloud-poblenou-site-scan": "Digitalização alinhada ao modelo",
+      "scene-aachen-campus": "Zona GIS em Aachen"
     },
     "hints": {
       "duplex-architecture": "O mais simples para começar: uma casa pequena que abre de imediato.",

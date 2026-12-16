@@ -111,7 +111,8 @@
       "walkExit": "ウォークモードを終了",
       "moveAlways": "カメラを移動（いつでも）",
       "moveAlwaysHeight": "上昇／下降"
-    }
+    },
+    "search": "ツール・要素・操作を検索"
   },
   "upload": {
     "idle": {
@@ -409,5 +410,8 @@
   "sharedLink": {
     "by": "{{company}} が共有",
     "hide": "非表示"
+  },
+  "search": {
+    "open": "検索"
   }
 }

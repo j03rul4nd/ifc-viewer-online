@@ -1,7 +1,7 @@
 {
   "entry": "Camadas de dados",
   "title": "Camadas de dados",
-  "intro": "Traga rotas, zonas e pontos de ficheiros GeoJSON, URLs ou serviços WFS. Tudo fica no mesmo local que o modelo, as digitalizações e o mapa.",
+  "intro": "Traga rotas, zonas, edifícios 3D e pontos: GeoJSON, GeoPackage, Shapefile, KML, GPX, CityJSON, CityGML, uma URL ou um serviço WFS. Tudo cai no mesmo local dos seus modelos, escaneamentos e mapa.",
   "working": "A carregar…",
   "anchor": {
     "by": "Posicionado em relação a {{label}} ({{source}})",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "Abrir ficheiro GeoJSON…",
+    "drop": "Abrir arquivos de mapa…",
     "sample": "Experimentar um exemplo (sintético, Barcelona)",
     "sampleLive": "Experimentar dados em tempo real (comboios simulados, Barcelona)",
     "sampleLiveName": "Comboios simulados"
   },
   "url": {
-    "title": "GeoJSON a partir de um URL",
+    "title": "Dados de mapa de uma URL",
     "add": "Adicionar"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "Este ficheiro não é uma configuração de camadas de dados.",
     "layersFileVersion": "Esta configuração foi guardada numa versão mais recente. Recarregue a página e tente de novo.",
     "unknown": "não foi possível ler.",
-    "timeout": "O servidor não respondeu em 90 s. Tente mais tarde."
+    "timeout": "O servidor não respondeu em 90 s. Tente mais tarde.",
+    "unreadable": "o arquivo está danificado ou em uma variante que o visualizador não lê.",
+    "notGeoPackage": "isto não é um GeoPackage.",
+    "gpkgNoFeatures": "este GeoPackage não tem camadas vetoriais (só imagens ou tabelas).",
+    "shapefileParts": "isto é só uma parte de um Shapefile. Abra junto com o .shp, ou tudo em um .zip.",
+    "archive": "não foi possível abrir o arquivo compactado.",
+    "archiveNoLayers": "não há dados de mapa dentro."
   },
   "kind": {
     "point": "Ponto",
@@ -904,7 +910,11 @@
       "models_one": "{{count}} modelo IFC",
       "models_other": "{{count}} modelos IFC",
       "live_one": "{{count}} fonte em direto",
-      "live_other": "{{count}} fontes em direto"
+      "live_other": "{{count}} fontes em direto",
+      "aachen": {
+        "name": "Aachen · zona GIS",
+        "description": "Três escritórios IFC entre 362 edifícios 3D reais, uso do solo, árvores e distritos, combinados de arquivos GeoPackage e GeoJSON sobre a foto aérea oficial."
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "Mobiliário urbano",
       "monument": "Monumentos"
     }
+  },
+  "import": {
+    "title": "{{file}} tem várias camadas",
+    "hint": "Escolha quais adicionar. Arquivos de cidades costumam repetir os mesmos edifícios em vários níveis de detalhe.",
+    "add_one": "Adicionar {{count}} camada",
+    "add_other": "Adicionar {{count}} camadas",
+    "cancel": "Cancelar",
+    "crsTitle": "Onde fica {{name}}?",
+    "crsHint": "O arquivo não informa o sistema de coordenadas. Digite o código EPSG, por exemplo 31983 para São Paulo.",
+    "crsApply": "Posicionar",
+    "truncated": "{{name}}: exibindo {{shown}} de {{total}} elementos, para não sobrecarregar o navegador."
   }
 }

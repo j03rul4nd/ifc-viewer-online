@@ -19,13 +19,14 @@
 // Backward compatible: with no snapPoints it is a single-detent modal sheet
 // (heightDvh, solid scrim, tap-to-close) exactly like before.
 
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import {
   AnimatePresence, motion, animate, useMotionValue, useTransform,
   useDragControls, type PanInfo,
 } from 'framer-motion'
 import { haptic } from '../../lib/haptics'
+import { SETTLE_DEADLINE_MS, sheetBandHeight } from '../../lib/ui/sheet-geometry'
 import { useTranslation } from 'react-i18next'
 
 interface MobileSheetProps {
@@ -91,12 +92,33 @@ export function MobileSheet({
   // call cancels the previous one. This is what makes the sheet deterministic —
   // no two springs ever fight over `y`, so an interrupted move always re-converges
   // to the newest target instead of freezing at an arbitrary pixel.
+  //
+  // A spring only advances when the browser paints. While the 3D map builds, the
+  // main thread can go seconds without a frame, and the sheet used to sit at
+  // whatever pixel the last one left it. So each move also has a deadline on a
+  // timer (timers still run between long tasks): past it, `y` is put on target.
   const activeAnim = useRef<{ stop: () => void } | null>(null)
-  const runAnim = useCallback((target: number, opts?: Record<string, number>) => {
+  const deadline = useRef<ReturnType<typeof setTimeout>>()
+  /** Where `y` is heading; null while a finger holds the sheet. */
+  const restY = useMotionValue<number | null>(null)
+  const stopAnim = useCallback(() => {
+    clearTimeout(deadline.current)
     activeAnim.current?.stop()
+    activeAnim.current = null
+  }, [])
+  const runAnim = useCallback((target: number, opts?: Record<string, number>) => {
+    stopAnim()
+    restY.set(target)
     activeAnim.current = animate(y, target, { ...SNAP_SPRING, ...opts })
-  }, [y])
-  useEffect(() => () => activeAnim.current?.stop(), [])
+    deadline.current = setTimeout(() => { stopAnim(); y.set(target) }, SETTLE_DEADLINE_MS)
+  }, [y, restY, stopAnim])
+  /** No animation: be there now. */
+  const pinTo = useCallback((target: number) => {
+    stopAnim()
+    restY.set(target)
+    y.set(target)
+  }, [y, restY, stopAnim])
+  useEffect(() => stopAnim, [stopAnim])
 
   // Track viewport height (dynamic viewport / rotation) and re-pin to the detent.
   useEffect(() => {
@@ -106,7 +128,7 @@ export function MobileSheet({
     return () => window.removeEventListener('resize', onResize)
   }, [])
   useEffect(() => {
-    if (rendered) { activeAnim.current?.stop(); y.set(detentY(curIdx.current)) }
+    if (rendered && open) pinTo(suspended ? sheetH : detentY(curIdx.current))
   }, [vh]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Body scroll lock while open (page behind can't rubber-band under the sheet).
@@ -171,7 +193,9 @@ export function MobileSheet({
   // How much of the sheet is on screen right now: its height minus how far it
   // has been translated down. Derived from the motion value so it tracks a drag
   // in progress rather than only the settled detent.
-  const visibleH = useTransform(y, (v: number) => Math.max(0, sheetH - v))
+  // While it settles, the height is the one it is settling TO: the scroller gets
+  // its final size at once instead of on the last frame of the spring.
+  const visibleH = useTransform(() => sheetBandHeight(sheetH, y.get(), restY.get()))
 
   const dimBottom = resizable ? Math.max(1, detentY(0)) : sheetH
   const scrimOpacity = useTransform(y, [0, dimBottom], [dimTop, 0])
@@ -221,11 +245,23 @@ export function MobileSheet({
     }
   }, [controls])
 
-  const clearArm = useCallback((): void => { armed.current = false }, [])
-
   const [handleDragging, setHandleDragging] = useState(false)
 
-  const handleDragEnd = useCallback((_: unknown, info: PanInfo): void => {
+  // Also ends a press on the handle that never became a drag: framer fires no
+  // onDragEnd for a tap, and `dragging` stuck at true blocked every later
+  // drag that started on the content.
+  const clearArm = useCallback((): void => {
+    armed.current = false
+    dragging.current = false
+    setHandleDragging(false)
+  }, [])
+
+  const handleDragStart = useCallback((): void => {
+    stopAnim()
+    restY.set(null)
+  }, [restY, stopAnim])
+
+  const endDrag = (info: PanInfo): void => {
     dragging.current = false
     armed.current = false
     setHandleDragging(false)
@@ -247,13 +283,22 @@ export function MobileSheet({
       const d = Math.abs(projected - detentY(i))
       if (d < bestDist) { bestDist = d; best = i }
     })
-    animate(y, detentY(best), SNAP_SPRING)
+    // Through runAnim like every other move. A bare animate() here survived the
+    // resize handler: the URL bar collapsing right after a drag left the sheet
+    // at the old viewport's offset, floating above an empty strip.
+    runAnim(detentY(best))
     if (best !== curIdx.current) {
       curIdx.current = best
       haptic('select')
       onDetentChange?.(best)
     }
-  }, [y, detents, detentY, vh, onClose, onDetentChange])
+  }
+  // framer calls onDragEnd on a later frame than the release, with the props of
+  // the render the release happened in. If the viewport changed in between (the
+  // URL bar does exactly that), those detents are the old ones: read the latest.
+  const endDragRef = useRef(endDrag)
+  useLayoutEffect(() => { endDragRef.current = endDrag })
+  const handleDragEnd = useCallback((_: unknown, info: PanInfo): void => endDragRef.current(info), [])
 
   if (typeof document === 'undefined' || !rendered) {
     return null
@@ -281,6 +326,7 @@ export function MobileSheet({
         dragControls={controls}
         dragConstraints={{ top: 0, bottom: sheetH }}
         dragElastic={{ top: 0.05, bottom: 0.5 }}
+        onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         onPointerDownCapture={onRootPointerDown}
         onPointerMoveCapture={onRootPointerMove}

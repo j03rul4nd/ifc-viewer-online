@@ -38,6 +38,8 @@ export interface VectorFeature {
   id: string
   geometry: VectorGeometry
   properties: VectorProps
+  /** Polygons are the faces of a 3D object (walls, roofs), not areas on the ground. */
+  solid?: boolean
 }
 
 export type HeightSource = 'coordinates' | 'property' | 'none'
@@ -55,6 +57,8 @@ export interface VectorLayerData {
   heightSource: HeightSource
   /** The property that looks like a height/extrusion (also set when z exists — polygons extrude by it). */
   heightProperty: string | null
+  /** Features made of 3D faces (LoD2 buildings). Absent = none. */
+  solids?: number
   /** Every property key seen, for styling / labelling pickers. */
   propertyKeys: string[]
 }
@@ -85,7 +89,7 @@ export interface ParseOptions {
 /** Property names that mean "how tall", in the order they are preferred. */
 const HEIGHT_KEYS = [
   'height', 'Height', 'HEIGHT', 'altura', 'Altura', 'ALTURA', 'hoehe', 'Hoehe', 'hauteur',
-  'building:height', 'render_height', 'h', 'z', 'Z', 'ele', 'elevation', 'elev', 'cota', 'COTA',
+  'building:height', 'render_height', 'measuredHeight', 'building_height', 'b3_h_max', 'h', 'z', 'Z', 'ele', 'elevation', 'elev', 'cota', 'COTA',
 ]
 
 const WGS84_CODES = new Set(['EPSG:4326', 'EPSG:4258', 'EPSG:4979', 'EPSG:4937'])
@@ -125,10 +129,11 @@ export function parseGeoJson(input: string | unknown, opts: ParseOptions = {}): 
   let skipped = 0
   for (let i = 0; i < rawFeatures.length; i++) {
     const f = rawFeatures[i]
-    const geom = readGeometry(f.geometry)
-    if (!geom) { skipped++; continue }
+    const geoms = readGeometries(f.geometry)
+    if (geoms.length === 0) { skipped++; continue }
     const id = f.id !== undefined && f.id !== null ? String(f.id) : `f${i}`
-    features.push({ id, geometry: geom, properties: isObj(f.properties) ? f.properties : {} })
+    const properties = isObj(f.properties) ? f.properties : {}
+    geoms.forEach((geometry, k) => features.push({ id: k ? `${id}~${k}` : id, geometry, properties }))
   }
   if (features.length === 0) return err(new Error(rawFeatures.length === 0 ? 'empty' : 'notGeoJson'))
 
@@ -153,6 +158,9 @@ export function parseGeoJson(input: string | unknown, opts: ParseOptions = {}): 
       return err(new Error('projectedWithoutCrs'))
     }
   }
+
+  let solids = 0
+  for (const f of features) if (isSolid(f.geometry)) { f.solid = true; solids++ }
 
   // ── Summary ──
   const counts = { point: 0, line: 0, polygon: 0 }
@@ -179,6 +187,7 @@ export function parseGeoJson(input: string | unknown, opts: ParseOptions = {}): 
     skipped,
     heightSource: hasZ ? 'coordinates' : heightProperty ? 'property' : 'none',
     heightProperty,
+    ...(solids ? { solids } : {}),
     propertyKeys: [...keys].sort(),
   })
 }
@@ -225,15 +234,48 @@ function readGeometry(g: unknown): VectorGeometry | null {
       const polys = arr(c).map(poly).filter((p): p is LonLatZ[][] => !!p)
       return polys.length ? { type: 'polygon', polygons: polys } : null
     }
-    case 'GeometryCollection': {
-      // Flatten to the first homogeneous kind — rare in the wild, and a layer
-      // has one style per kind anyway.
-      const subs = arr(g.geometries).map(readGeometry).filter((x): x is VectorGeometry => !!x)
-      return subs[0] ?? null
-    }
     default:
       return null
   }
+}
+
+/**
+ * One geometry per kind. A collection (a KML folder item with a pin, its route
+ * and its area) becomes up to three features sharing the attributes.
+ */
+function readGeometries(g: unknown): VectorGeometry[] {
+  if (!isObj(g) || g.type !== 'GeometryCollection') { const r = readGeometry(g); return r ? [r] : [] }
+  const out: VectorGeometry[] = []
+  for (const sub of arr(g.geometries).flatMap(readGeometries)) {
+    const same = out.find((o) => o.type === sub.type)
+    if (!same) out.push(sub)
+    else if (same.type === 'point' && sub.type === 'point') same.coords.push(...sub.coords)
+    else if (same.type === 'line' && sub.type === 'line') same.parts.push(...sub.parts)
+    else if (same.type === 'polygon' && sub.type === 'polygon') same.polygons.push(...sub.polygons)
+  }
+  return out
+}
+
+/**
+ * Does any face stand up? Areas on the ground, even sloping ones, have a plan
+ * area; a wall has none. One wall is enough: the whole feature is then drawn
+ * face by face in 3D instead of being filled in plan.
+ */
+function isSolid(g: VectorGeometry): boolean {
+  if (g.type !== 'polygon') return false
+  return g.polygons.some(([r]) => {
+    if (r.length < 4 || r[0].length < 3) return false
+    const kx = 111_320 * Math.cos((r[0][1] * Math.PI) / 180), ky = 110_540
+    let nx = 0, ny = 0, nz = 0
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i], b = r[(i + 1) % r.length]
+      const ax = (a[0] - r[0][0]) * kx, ay = (a[1] - r[0][1]) * ky, az = a[2] ?? 0
+      const bx = (b[0] - r[0][0]) * kx, by = (b[1] - r[0][1]) * ky, bz = b[2] ?? 0
+      nx += (ay - by) * (az + bz); ny += (az - bz) * (ax + bx); nz += (ax - bx) * (ay + by)
+    }
+    const l = Math.hypot(nx, ny, nz)
+    return l > 0.5 && Math.abs(nz) / l < 0.05
+  })
 }
 
 /** (x, y) keeping the source coordinate's z, if it had one. */
@@ -338,6 +380,8 @@ export interface ProjectedFeature {
   ringCounts: number[]
   /** Extrusion in metres for polygons (height property in relative mode), else 0. */
   extrusionM: number
+  /** Faces of a 3D object: see VectorFeature.solid. */
+  solid?: boolean
   properties: VectorProps
 }
 
@@ -358,9 +402,19 @@ export function projectLayer(
     const hasPropH = Number.isFinite(propH)
     // A height column on a polygon is an extrusion (a building, a zone volume)
     // in every mode; its base follows the coordinates' z or the ground.
-    const extrude = f.geometry.type === 'polygon' && hasPropH && mode !== 'ignore'
+    const extrude = f.geometry.type === 'polygon' && !f.solid && hasPropH && mode !== 'ignore'
+    // Off the ground-truth datum, a 3D object stands on its own lowest point:
+    // its z is an elevation (a building in Aachen starts at 200 m), and read as
+    // "above ground" it would float by that much.
+    let baseZ = 0
+    if (f.solid && mode !== 'absolute') {
+      baseZ = Infinity
+      anyCoord(f.geometry, (c) => { if (c.length > 2 && c[2]! < baseZ) baseZ = c[2]!; return false })
+      if (!Number.isFinite(baseZ)) baseZ = 0
+    }
     const project = (c: LonLatZ): ScenePoint => {
-      const z = mode === 'ignore' ? null
+      const z = f.solid && c.length > 2 ? c[2]! - baseZ
+        : mode === 'ignore' ? null
         : c.length > 2 ? c[2]
         : hasPropH && !extrude ? propH
         : null
@@ -376,6 +430,7 @@ export function projectLayer(
     return {
       id: f.id, type: g.type, lists, ringCounts,
       extrusionM: extrude ? Math.max(0, propH) : 0,
+      ...(f.solid ? { solid: true } : {}),
       properties: f.properties,
     }
   })

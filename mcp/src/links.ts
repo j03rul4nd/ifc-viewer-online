@@ -28,6 +28,8 @@ export interface ViewerLinkOptions {
   lang?: string
   /** Public point-cloud URLs to load with the models. */
   scans?: string[]
+  /** Open the search box with this typed. It never runs by itself. */
+  find?: string
 }
 
 /** Throws if `u` is not a public http(s) URL — the viewer cannot read local paths. */
@@ -49,6 +51,7 @@ export function viewerUrl(o: ViewerLinkOptions): string {
   if (o.validate === false) p.set('validate', '0')
   if (o.isolate) p.set('isolate', o.isolate)
   if (o.drawingsPlan) p.set('drawings', 'plan')
+  if (o.find) p.set('find', o.find)
   if (o.lang) p.set('lang', o.lang)
   return `${SITE}/?${p.toString()}`
 }
@@ -79,6 +82,7 @@ const scene = (id: string, title: string, city: string, live: string): TwinScene
 
 /** The ready-made city twins served with the viewer (public/scenes). */
 export const TWIN_SCENES: TwinScene[] = [
+  scene('aachen-campus', 'Aachen · RWTH Campus Melaten — a GIS zone with three IFC models', 'Aachen', 'None: a GIS zone. 362 LoD2 buildings and land use from a GeoPackage, trees and districts from GeoJSON, official aerial photo'),
   scene('barcelona-placa-catalunya', 'Barcelona · Plaça de Catalunya — open-data digital twin', 'Barcelona', 'Bicing bikes, Endolla EV chargers, street traffic, air quality'),
   scene('helsinki-rautatientori', 'Helsinki · Rautatientori — open-data digital twin', 'Helsinki', 'FMI air-quality and weather stations, buses'),
   scene('tokyo-tochomae', 'Tokyo · Tochōmae — Toei Ōedo line digital twin', 'Tokyo', 'Ōedo line status, Toei stations and buses'),

@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Couches de données",
-        "desc": "Points, itinéraires et zones depuis des fichiers GeoJSON ou CSV, des URL, des services WFS ou des flux publics en direct."
+        "desc": "Points, itinéraires et zones depuis des fichiers GeoJSON, GeoPackage, Shapefile, KML ou CSV, des URL, des services WFS ou des flux publics en direct."
       },
       "devices": {
         "title": "Appareils en direct",

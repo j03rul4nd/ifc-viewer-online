@@ -64,6 +64,7 @@
  *   trackFileOpened({ file_size_mb: 4.2, element_count: 3100, source: 'demo', from_cache: false })
  */
 
+import type { CommandId } from './command-search/commands'
 import posthog from 'posthog-js'
 import { sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
 import { noteFeedbackSignal, type UsageSignal } from './feedback-gate'
@@ -761,7 +762,21 @@ export function trackClashExported(props: { format: 'bcf' | 'bcf3' | 'csv' | 're
 // or coordinates. `data_added` means "handed to a loader or the IFC review",
 // not "loaded"; a scene file reloads the page, so its event is best-effort.
 
-export type AddDataFrom = 'toolbar' | 'open_menu' | 'mobile' | 'upload_dialog'
+export type AddDataFrom = 'toolbar' | 'open_menu' | 'mobile' | 'upload_dialog' | 'search'
+
+/**
+ * The search box. What was chosen, by kind and by command id from our own
+ * catalogue; `typed` says whether there was a query. Never the query itself,
+ * an element's name or an address (INV-5).
+ */
+export function trackSmartSearch(props: {
+  outcome: 'command' | 'elements' | 'element' | 'sun' | 'place' | 'openUrl' | 'rename' | 'basemap' | 'layer' | 'issues' | 'fix' | 'no_results' | 'abandoned'
+  command?: CommandId
+  rank?: number
+  typed: boolean
+}): void {
+  track('smart_search', props)
+}
 export type DataVia = 'drop' | 'hub' | 'menu'
 export type DataKindEvent = 'ifc' | 'pointcloud' | 'mesh' | 'video' | 'layers' | 'scene' | 'ids'
 export type FileCountBucket = '1' | '2-5' | '6+'
@@ -823,7 +838,7 @@ export function trackMapModeDisabled(props: { duration_s: number }): void {
 
 /** Base layer switched. */
 export function trackMapLayerChanged(props: {
-  layer: 'osm' | 'opentopomap' | 'esri-imagery' | 'eox-s2' | 'gibs' | 'custom' | `vt-${string}`
+  layer: 'osm' | 'opentopomap' | 'esri-imagery' | 'eox-s2' | 'gibs' | 'custom' | `vt-${string}` | `nat-${string}`
 }): void {
   track('map_layer_changed', props)
 }

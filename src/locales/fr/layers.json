@@ -1,7 +1,7 @@
 {
   "entry": "Couches de données",
   "title": "Couches de données",
-  "intro": "Importez itinéraires, zones et points depuis des fichiers GeoJSON, des URL ou des services WFS. Tout se place sur le même site que votre maquette, vos scans et la carte.",
+  "intro": "Importez tracés, zones, bâtiments 3D et points : GeoJSON, GeoPackage, Shapefile, KML, GPX, CityJSON, CityGML, une URL ou un service WFS. Tout se place sur le même site que vos maquettes, scans et carte.",
   "working": "Chargement…",
   "anchor": {
     "by": "Placé par rapport à {{label}} ({{source}})",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "Ouvrir un fichier GeoJSON…",
+    "drop": "Ouvrir des fichiers cartographiques…",
     "sample": "Essayer un exemple (synthétique, Barcelone)",
     "sampleLive": "Essayer des données en direct (trains simulés, Barcelone)",
     "sampleLiveName": "Trains simulés"
   },
   "url": {
-    "title": "GeoJSON depuis une URL",
+    "title": "Données cartographiques depuis une URL",
     "add": "Ajouter"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "Ce fichier n’est pas une configuration de couches de données.",
     "layersFileVersion": "Cette configuration vient d’une version plus récente. Rechargez la page et réessayez.",
     "unknown": "lecture impossible.",
-    "timeout": "Le serveur n'a pas répondu en 90 s. Réessayez plus tard."
+    "timeout": "Le serveur n'a pas répondu en 90 s. Réessayez plus tard.",
+    "unreadable": "le fichier est endommagé ou dans une variante que la visionneuse ne sait pas lire.",
+    "notGeoPackage": "ce n'est pas un GeoPackage.",
+    "gpkgNoFeatures": "ce GeoPackage n'a aucune couche vectorielle (seulement des images ou des tables).",
+    "shapefileParts": "ce n'est qu'une partie d'un Shapefile. Ouvrez-la avec son .shp, ou le tout dans un .zip.",
+    "archive": "l'archive n'a pas pu être ouverte.",
+    "archiveNoLayers": "il n'y a pas de données cartographiques à l'intérieur."
   },
   "kind": {
     "point": "Point",
@@ -904,7 +910,11 @@
       "models_one": "{{count}} modèle IFC",
       "models_other": "{{count}} modèles IFC",
       "live_one": "{{count}} source en direct",
-      "live_other": "{{count}} sources en direct"
+      "live_other": "{{count}} sources en direct",
+      "aachen": {
+        "name": "Aix-la-Chapelle · zone SIG",
+        "description": "Trois bureaux IFC parmi 362 bâtiments 3D réels, l'occupation du sol, les arbres et les districts, mêlant fichiers GeoPackage et GeoJSON sur la photo aérienne officielle."
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "Mobilier urbain",
       "monument": "Monuments"
     }
+  },
+  "import": {
+    "title": "{{file}} contient plusieurs couches",
+    "hint": "Choisissez celles à ajouter. Les fichiers de ville répètent souvent les mêmes bâtiments à plusieurs niveaux de détail.",
+    "add_one": "Ajouter {{count}} couche",
+    "add_other": "Ajouter {{count}} couches",
+    "cancel": "Annuler",
+    "crsTitle": "Où se trouve {{name}} ?",
+    "crsHint": "Le fichier n'indique pas son système de coordonnées. Saisissez son code EPSG, par exemple 2154 pour la France métropolitaine.",
+    "crsApply": "Placer",
+    "truncated": "{{name}} : {{shown}} entités affichées sur {{total}}, pour ménager le navigateur."
   }
 }

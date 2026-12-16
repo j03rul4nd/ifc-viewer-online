@@ -1,0 +1,292 @@
+{
+  "title": "Busca o pide",
+  "button": "Buscar",
+  "placeholder": "Busca una herramienta, un elemento, o di qué necesitas…",
+  "empty": "Nada coincide con «{{query}}». Prueba con otras palabras o con el nombre de un elemento.",
+  "private": "Funciona en tu dispositivo. Nada de lo que escribes se envía.",
+  "move": "mover",
+  "choose": "elegir",
+  "close": "Cerrar",
+  "back": "Volver",
+  "apply": "Aplicar",
+  "failed": "No se ha podido hacer: {{reason}}",
+  "renamed": "Renombrado a «{{name}}». Ctrl+Z lo deshace.",
+  "groups": {
+    "suggested": "Sugerencias ahora",
+    "recent": "Recientes",
+    "answer": "Hacerlo ahora",
+    "commands": "Herramientas",
+    "elements": "En tu modelo",
+    "issues": "Incidencias encontradas",
+    "layers": "Capas del mapa",
+    "maps": "Mapas de fondo"
+  },
+  "needs": {
+    "model": "Abre antes un modelo",
+    "selection": "Selecciona antes un elemento",
+    "issues": "Valida antes el modelo",
+    "edits": "No hay nada que deshacer"
+  },
+  "row": {
+    "isolate": "Mostrar solo: {{what}}",
+    "hide": "Ocultar: {{what}}",
+    "show": "Volver a mostrar: {{what}}",
+    "count": "{{total}} en el modelo: {{what}}",
+    "countHint": "Elige para ver solo estos",
+    "elements": "{{total}} elementos",
+    "sun": "Sol y sombras: {{when}}",
+    "place": "Colocar el modelo en {{where}}",
+    "urlIfc": "Abrir este IFC",
+    "urlLayer": "Añadir este archivo como capa del mapa",
+    "urlMap": "Usar esta dirección como mapa de fondo",
+    "rename": "Renombrar «{{from}}» a «{{to}}»",
+    "issue": "{{total}} encontradas",
+    "canFix": "{{total}} encontradas · se pueden arreglar aquí",
+    "fixable": "{{total}} se pueden arreglar automáticamente",
+    "more": "{{total}} más. Sigue escribiendo para acotar.",
+    "file": "Archivo: {{name}}"
+  },
+  "form": {
+    "name": "Nombre nuevo",
+    "date": "Fecha",
+    "time": "Hora",
+    "lat": "Latitud",
+    "lon": "Longitud"
+  },
+  "kinds": {
+    "walls": "Muros",
+    "curtainWalls": "Muros cortina",
+    "doors": "Puertas",
+    "windows": "Ventanas",
+    "slabs": "Forjados y losas",
+    "roofs": "Cubiertas",
+    "columns": "Pilares",
+    "beams": "Vigas",
+    "stairs": "Escaleras",
+    "railings": "Barandillas",
+    "spaces": "Espacios",
+    "furniture": "Mobiliario",
+    "pipes": "Tuberías",
+    "ducts": "Conductos",
+    "lights": "Luminarias",
+    "coverings": "Techos y revestimientos",
+    "foundations": "Cimentación",
+    "proxies": "Elementos sin clasificar",
+    "plates": "Placas",
+    "members": "Perfiles y barras"
+  },
+  "commands": {
+    "openIfc": {
+      "label": "Abrir un archivo IFC",
+      "desc": "Desde tu ordenador. El archivo no sale de tu dispositivo"
+    },
+    "addData": {
+      "label": "Añadir datos",
+      "desc": "IFC, escaneos, mallas, capas de mapa, planos o vídeo, todo junto"
+    },
+    "demos": {
+      "label": "Abrir un ejemplo",
+      "desc": "Edificios, ciudades y escaneos listos para probar"
+    },
+    "gisLayers": {
+      "label": "Añadir una capa GIS",
+      "desc": "GeoJSON, GeoPackage, Shapefile, KML, CityJSON o WFS sobre el mapa"
+    },
+    "liveData": {
+      "label": "Conectar datos en vivo",
+      "desc": "Sensores, bicis, tráfico o tu propia fuente sobre el modelo"
+    },
+    "pointCloud": {
+      "label": "Cargar una nube de puntos",
+      "desc": "Compara el escaneo con el modelo"
+    },
+    "mesh3d": {
+      "label": "Colocar un objeto 3D",
+      "desc": "GLB, OBJ o STL junto al edificio"
+    },
+    "video3d": {
+      "label": "Proyectar el vídeo de una cámara",
+      "desc": "Un clip o una cámara de vigilancia sobre el modelo"
+    },
+    "validate": {
+      "label": "Validar el modelo",
+      "desc": "Encuentra errores y calcula el Health Score"
+    },
+    "issues": {
+      "label": "Ver las incidencias",
+      "desc": "La lista de lo que encontró la validación"
+    },
+    "issues3d": {
+      "label": "Ver las incidencias en 3D",
+      "desc": "Colorea los elementos con problemas"
+    },
+    "ids": {
+      "label": "Comprobar con un IDS",
+      "desc": "¿Lleva el modelo la información que pide el contrato?"
+    },
+    "compare": {
+      "label": "Comparar dos versiones",
+      "desc": "Qué se ha añadido, quitado o cambiado"
+    },
+    "clash": {
+      "label": "Buscar choques",
+      "desc": "Elementos que se atraviesan entre sí"
+    },
+    "fixSafe": {
+      "label": "Arreglar lo seguro automáticamente",
+      "desc": "GUID repetidos, conjuntos de propiedades vacíos… se comprueba antes de aplicarlo"
+    },
+    "fixGeoref": {
+      "label": "Arreglar posición y unidades",
+      "desc": "El modelo cae en otro sitio o con otro tamaño"
+    },
+    "fixProxy": {
+      "label": "Clasificar elementos sin clase",
+      "desc": "Convierte proxies genéricos en muros, puertas o equipos"
+    },
+    "fixQuantities": {
+      "label": "Completar cantidades que faltan",
+      "desc": "Áreas, volúmenes y longitudes calculadas de la geometría"
+    },
+    "fixNames": {
+      "label": "Arreglar los nombres",
+      "desc": "Nombres vacíos o repetidos, con un patrón para todos"
+    },
+    "rename": {
+      "label": "Renombrar el elemento seleccionado",
+      "desc": "Escribe un nombre nuevo. Se puede deshacer"
+    },
+    "showAll": {
+      "label": "Volver a mostrar todo",
+      "desc": "Quita todo lo oculto y aislado"
+    },
+    "resetCamera": {
+      "label": "Centrar la vista",
+      "desc": "Vuelve a encuadrar el modelo"
+    },
+    "viewTop": {
+      "label": "Ver desde arriba",
+      "desc": "Cámara en vertical"
+    },
+    "viewFront": {
+      "label": "Ver de frente",
+      "desc": "Cámara frente a la fachada"
+    },
+    "tree": {
+      "label": "Abrir el árbol del modelo",
+      "desc": "Emplazamientos, plantas y elementos"
+    },
+    "properties": {
+      "label": "Ver propiedades",
+      "desc": "Todo lo que el IFC dice del elemento seleccionado"
+    },
+    "quantities": {
+      "label": "Ver cantidades",
+      "desc": "Recuentos, áreas y volúmenes por tipo"
+    },
+    "legend": {
+      "label": "Leyenda por tipos",
+      "desc": "Muestra, oculta y colorea tipos de elemento"
+    },
+    "scene": {
+      "label": "Ordenar los modelos",
+      "desc": "Mueve, gira y alinea cada modelo cargado"
+    },
+    "undo": {
+      "label": "Deshacer el último cambio",
+      "desc": "Tu archivo original nunca se toca"
+    },
+    "theme": {
+      "label": "Cambiar entre claro y oscuro",
+      "desc": "El aspecto de la aplicación"
+    },
+    "measure": {
+      "label": "Medir",
+      "desc": "Distancias, ángulos y áreas sobre el modelo"
+    },
+    "section": {
+      "label": "Cortar el modelo",
+      "desc": "Un plano de sección para ver dentro"
+    },
+    "plans": {
+      "label": "Plantas",
+      "desc": "Recorre el edificio planta a planta"
+    },
+    "drawings": {
+      "label": "Planos 2D",
+      "desc": "Abre un DXF o saca una planta del modelo"
+    },
+    "steel": {
+      "label": "Medición de acero",
+      "desc": "Perfiles, longitudes y peso"
+    },
+    "sketch": {
+      "label": "Dibujar en 3D",
+      "desc": "Traza muros y salas y obtén un IFC"
+    },
+    "map": {
+      "label": "Verlo en el mapa",
+      "desc": "Calles, terreno y edificios vecinos"
+    },
+    "basemap": {
+      "label": "Cambiar el mapa de fondo",
+      "desc": "Satélite, calles o los mapas oficiales de cada país"
+    },
+    "mapSource": {
+      "label": "Usar mi propio servicio de mapas",
+      "desc": "Una dirección WMS o de teselas tuya"
+    },
+    "placeAt": {
+      "label": "Colocar por coordenadas",
+      "desc": "Escribe latitud y longitud"
+    },
+    "sun": {
+      "label": "Estudiar sol y sombras",
+      "desc": "Cualquier fecha y hora en el lugar real"
+    },
+    "flood": {
+      "label": "Simular una inundación",
+      "desc": "Lluvia y crecida sobre el terreno real"
+    },
+    "export": {
+      "label": "Descargar",
+      "desc": "El IFC con tus cambios, un informe, BCF o GLB"
+    },
+    "embed": {
+      "label": "Ponerlo en una web",
+      "desc": "El código para pegar en una página"
+    },
+    "shareScene": {
+      "label": "Compartir la escena",
+      "desc": "Un enlace con modelos, capas, mapa y vista"
+    },
+    "client": {
+      "label": "Presentar a un cliente",
+      "desc": "Pantalla limpia, solo el modelo"
+    },
+    "tour": {
+      "label": "Crear un recorrido guiado",
+      "desc": "Paradas con texto, una tras otra"
+    },
+    "clip": {
+      "label": "Crear un vídeo",
+      "desc": "Un clip corto del modelo, listo para publicar"
+    },
+    "cover": {
+      "label": "Crear una portada",
+      "desc": "Una lámina o un cartel desde tu vista"
+    },
+    "shortcuts": {
+      "label": "Atajos de teclado",
+      "desc": "Todas las teclas en una lista"
+    },
+    "guides": {
+      "label": "Guías y artículos",
+      "desc": "Cómo hacer cada cosa, paso a paso"
+    },
+    "claude": {
+      "label": "Usarlo desde Claude",
+      "desc": "Conecta el servidor MCP y pídelo con tus palabras"
+    }
+  }
+}

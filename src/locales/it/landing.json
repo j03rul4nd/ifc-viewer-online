@@ -360,7 +360,8 @@
       "scene-tokyo-tochomae": "Uscita metro a Tokyo",
       "scene-tokyo-waseda": "Fermata del tram a Tokyo",
       "cloud-cras-feup-labs": "Scansione reale di laboratori",
-      "cloud-poblenou-site-scan": "Scansione allineata al modello"
+      "cloud-poblenou-site-scan": "Scansione allineata al modello",
+      "scene-aachen-campus": "Zona GIS ad Aquisgrana"
     },
     "hints": {
       "duplex-architecture": "Il modo più semplice per iniziare: una piccola casa che si apre subito.",

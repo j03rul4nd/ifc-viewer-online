@@ -96,7 +96,7 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta }: Props
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} data-testid="scene-story-resume"
-        className="absolute z-[22] bottom-12 left-1/2 -translate-x-1/2 max-sm:bottom-[4.5rem] pointer-events-auto flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--border)] bg-[rgba(14,15,20,0.88)] backdrop-blur-[8px] shadow-lg text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]">
+        className="absolute z-[22] bottom-12 left-1/2 -translate-x-1/2 max-sm:bottom-[4.5rem] pointer-events-auto flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[8px] shadow-lg text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]">
         <span aria-hidden>▶</span>{t('explorer.story.resume')}
       </button>
     )
@@ -107,14 +107,14 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta }: Props
   return (
     <section
       className={`absolute z-[22] bottom-12 left-1/2 -translate-x-1/2 w-[min(460px,calc(100%-1rem))] max-sm:bottom-[4.5rem] ${hiddenOnPhone}
-        pointer-events-auto rounded-[14px] border border-[var(--border)] bg-[rgba(14,15,20,0.94)] backdrop-blur-[10px] shadow-2xl text-[var(--text)]`}
+        pointer-events-auto rounded-[14px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)]`}
       aria-label={t('explorer.story.label')} data-testid="scene-story">
       <div className="flex items-center gap-2 px-3.5 pt-3">
         <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">{t('explorer.story.label')}</span>
         <span className="text-[10.5px] text-[var(--text-faint)] tabular-nums">{t('explorer.story.step', { n: index + 1, total: steps.length })}</span>
         <span className="flex-1" />
         <button type="button" onClick={() => setOpen(false)} aria-label={t('explorer.story.close')} title={t('explorer.story.close')}
-          className="w-7 h-7 -mr-1 flex items-center justify-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-white/[0.06]">×</button>
+          className="w-7 h-7 -mr-1 flex items-center justify-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--bg-hover)]">×</button>
       </div>
       <div className="px-3.5 pt-1 pb-3" aria-live="polite">
         <h3 className="text-[15px] font-semibold leading-snug" data-testid="scene-story-title">{pickText(step.title, lang)}</h3>
@@ -136,7 +136,7 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta }: Props
         </div>
         {index > 0 && (
           <button type="button" onClick={() => void goTo(index - 1)} data-testid="scene-story-back"
-            className="h-8 px-3 rounded-[8px] text-[12px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-white/[0.06]">{t('explorer.story.back')}</button>
+            className="h-8 px-3 rounded-[8px] text-[12px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--bg-hover)]">{t('explorer.story.back')}</button>
         )}
         {index < steps.length - 1 ? (
           <button type="button" onClick={() => void goTo(index + 1)} data-testid="scene-story-next" autoFocus disabled={!settled}
@@ -146,7 +146,7 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta }: Props
         ) : cta ? (
           <>
             <button type="button" onClick={() => setOpen(false)} data-testid="scene-story-finish"
-              className="h-8 px-3 whitespace-nowrap rounded-[8px] text-[12px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-white/[0.06]">{t('explorer.story.finish')}</button>
+              className="h-8 px-3 whitespace-nowrap rounded-[8px] text-[12px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--bg-hover)]">{t('explorer.story.finish')}</button>
             <a href={cta.href} target="_top" data-testid="scene-story-cta"
               className="h-8 px-3.5 flex items-center justify-center whitespace-nowrap rounded-[8px] text-[12px] font-semibold text-white max-sm:order-last max-sm:w-full max-sm:h-10" style={{ background: 'var(--accent)' }}>{cta.label}</a>
           </>

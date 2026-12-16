@@ -31,7 +31,7 @@ import { useFloodStore } from '../features/flood/store'
 import { loadExportPrefs, prefsToExportOptions } from '../lib/ifc-export-prefs'
 import { modelRegistry } from '../lib/model-registry'
 import { useCloudAccountStore, isAccountEnabled, openFeatureRequest } from '../stores/cloudAccountStore'
-import { MessageSquarePlus, Moon, Sun, Monitor } from 'lucide-react'
+import { MessageSquarePlus, Moon, Sun, Monitor, Search as SearchIcon } from 'lucide-react'
 import { useTheme } from '../theme'
 import { trackProEntryClick, trackExportClicked, trackMapPanelOpened } from '../lib/analytics'
 import { useSceneContent } from '../hooks/useSceneContent'
@@ -49,6 +49,8 @@ import type { ViewerAPI } from '../lib/viewer'
 import { LoadingIndicator } from './loading'
 
 const log = createLogger('Toolbar')
+
+const SEARCH_KEYS = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K'
 
 interface ToolbarProps {
   /**
@@ -80,6 +82,8 @@ interface ToolbarProps {
   /** Version comparison workspace (sets of IFCs across deliveries). */
   onOpenCompare: () => void
   onOpenHelp: () => void
+  /** The search box (Ctrl/Cmd+K). Absent where the host gave no room for it. */
+  onOpenSearch?: () => void
   /**
    * `compact` (the `embed` preset): the file name and `tools` only. The host
    * application supplies the file and owns sharing and accounts, so Open,
@@ -251,7 +255,7 @@ function scoreColor(score: number): string {
 
 export default function Toolbar({
   compact = false, canSuggest = false, fileName, elementCount, loadingState, canIsolate,
-  viewerApiRef, onReset, onIsolate, onUpload, onOpenDemoGallery, onOpenAddData, onOpenSceneFile, onOpenExportModal, onOpenEmbed, onOpenScene, onOpenIds, onOpenCompare, onOpenHelp,
+  viewerApiRef, onReset, onIsolate, onUpload, onOpenDemoGallery, onOpenAddData, onOpenSceneFile, onOpenExportModal, onOpenEmbed, onOpenScene, onOpenIds, onOpenCompare, onOpenHelp, onOpenSearch,
   variant = 'full', tools = ['validate', 'measure'],
 }: ToolbarProps) {
   const { t, i18n } = useTranslation('toolbar')
@@ -666,7 +670,7 @@ export default function Toolbar({
         <Icons.Logo size={18} className="shrink-0" />
         {/* Name on phones without a model and on wide screens; with a model the
             phone shows the file name instead (status lives in the dot). */}
-        <span className={`text-[12px] font-semibold tracking-tight text-[var(--text)] whitespace-nowrap hidden xs:inline md:hidden xl:inline ${fileName ? 'max-md:!hidden' : ''}`}>
+        <span className={`text-[12px] font-semibold tracking-tight text-[var(--text)] whitespace-nowrap hidden xs:inline md:hidden ${fileName ? 'min-[1500px]:inline' : 'xl:inline'} ${fileName ? 'max-md:!hidden' : ''}`}>
           IFC Validator
         </span>
         {fileName && (
@@ -680,7 +684,7 @@ export default function Toolbar({
             {fileName ?? tCommon('file.noFileLoaded')}
           </span>
           {loadingState === 'loaded' && elementCount > 0 && (
-            <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0 hidden xl:inline">
+            <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0 hidden min-[1500px]:inline">
               · {elementCount.toLocaleString()}
             </span>
           )}
@@ -980,6 +984,17 @@ export default function Toolbar({
             <span className="hidden lg:inline">{tPro('requests.entryButton')}</span>
           </button>
         )}
+        {onOpenSearch && (
+          <button
+            type="button" data-testid="toolbar-search" onClick={onOpenSearch} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
+            title={`${tCommon('search.open')} (${SEARCH_KEYS})`} aria-label={tCommon('search.open')}
+            className="flex items-center gap-1.5 h-[28px] px-2 rounded-[6px] border border-[var(--border)] text-[12px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] transition-colors duration-100"
+          >
+            <SearchIcon aria-hidden size={14} />
+            <span className="hidden 2xl:inline">{tCommon('search.open')}</span>
+            <kbd className="hidden 2xl:inline text-[10.5px] text-[var(--text-faint)]">{SEARCH_KEYS}</kbd>
+          </button>
+        )}
         <button
           onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : themeMode === 'light' ? 'system' : 'dark')}
           title={themeLabel}
@@ -1067,6 +1082,15 @@ export default function Toolbar({
           <path d="M3 4.5l3 3 3-3" />
         </svg>
       </button>
+      {onOpenSearch && (
+        <button
+          type="button" data-testid="mobile-search" onClick={() => { haptic('tick'); onOpenSearch() }} aria-label={tCommon('search.open')}
+          className="md:hidden shrink-0 pointer-events-auto mobile-pill-glass !shadow-none w-11 h-11 rounded-full inline-flex items-center justify-center text-[var(--text)] active:scale-[0.95] transition-transform"
+          style={{ WebkitTapHighlightColor: 'transparent' }}
+        >
+          <SearchIcon aria-hidden size={17} />
+        </button>
+      )}
       {/* The phone's one door for data: present on an empty, scan-only or
           IFC scene alike, so no state is a dead end. Same hub, as a sheet. */}
       {onOpenAddData && (

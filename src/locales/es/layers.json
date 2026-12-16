@@ -1,7 +1,7 @@
 {
   "entry": "Capas de datos",
   "title": "Capas de datos",
-  "intro": "Trae rutas, zonas y puntos desde archivos GeoJSON, URLs o servicios WFS. Todo cae en el mismo sitio que tu modelo, tus escaneos y el mapa.",
+  "intro": "Trae rutas, zonas, edificios 3D y puntos: GeoJSON, GeoPackage, Shapefile, KML, GPX, CityJSON, CityGML, una URL o un servicio WFS. Todo cae en el mismo sitio que tus modelos, escaneos y mapa.",
   "working": "Cargando…",
   "anchor": {
     "by": "Situado respecto a {{label}} ({{source}})",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "Abrir archivo GeoJSON…",
+    "drop": "Abrir archivos de mapa…",
     "sample": "Probar un ejemplo (sintético, Barcelona)",
     "sampleLive": "Probar datos en vivo (trenes simulados, Barcelona)",
     "sampleLiveName": "Trenes simulados"
   },
   "url": {
-    "title": "GeoJSON desde una URL",
+    "title": "Datos de mapa desde una URL",
     "add": "Añadir"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "Este fichero no es una configuración de capas de datos.",
     "layersFileVersion": "Esta configuración se guardó con una versión más nueva. Recarga la página e inténtalo de nuevo.",
     "unknown": "no se pudo leer.",
-    "timeout": "El servidor no respondió en 90 s. Inténtalo más tarde."
+    "timeout": "El servidor no respondió en 90 s. Inténtalo más tarde.",
+    "unreadable": "el archivo está dañado o en una variante que el visor no sabe leer.",
+    "notGeoPackage": "esto no es un GeoPackage.",
+    "gpkgNoFeatures": "este GeoPackage no tiene capas vectoriales (solo imágenes o tablas).",
+    "shapefileParts": "esto es solo una parte de un Shapefile. Ábrelo junto con su .shp, o todo en un .zip.",
+    "archive": "no se ha podido abrir el archivo comprimido.",
+    "archiveNoLayers": "no hay datos de mapa dentro."
   },
   "kind": {
     "point": "Punto",
@@ -904,7 +910,11 @@
       "models_one": "{{count}} modelo IFC",
       "models_other": "{{count}} modelos IFC",
       "live_one": "{{count}} fuente en vivo",
-      "live_other": "{{count}} fuentes en vivo"
+      "live_other": "{{count}} fuentes en vivo",
+      "aachen": {
+        "name": "Aquisgrán · zona GIS",
+        "description": "Tres oficinas IFC entre 362 edificios 3D reales, usos del suelo, árboles y distritos, mezclados desde archivos GeoPackage y GeoJSON sobre la ortofoto oficial."
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "Mobiliario urbano",
       "monument": "Monumentos"
     }
+  },
+  "import": {
+    "title": "{{file}} tiene varias capas",
+    "hint": "Elige cuáles añadir. Los archivos de ciudades suelen repetir los mismos edificios con varios niveles de detalle.",
+    "add_one": "Añadir {{count}} capa",
+    "add_other": "Añadir {{count}} capas",
+    "cancel": "Cancelar",
+    "crsTitle": "¿Dónde está {{name}}?",
+    "crsHint": "El archivo no dice qué sistema de coordenadas usa. Escribe su código EPSG, por ejemplo 25830 para casi toda España o 25831 para Cataluña.",
+    "crsApply": "Colocar",
+    "truncated": "{{name}}: se muestran {{shown}} de {{total}} elementos, para que el navegador no se sature."
   }
 }

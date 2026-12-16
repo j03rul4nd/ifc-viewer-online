@@ -259,6 +259,8 @@ export interface MapDeepLink {
   detail?: 'showcase'
   /** `xray` / `cut` tokens: open in the underground view (subsurface.ts). */
   subsurface?: 'xray' | 'cut'
+  /** `base:<id>`: the basemap to open on (lib/geo/providers ids). */
+  basemap?: string
 }
 
 /** Fully-resolved chrome flags — preset defaults with per-param overrides applied. */
@@ -505,7 +507,7 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
 
 /**
  * `?map=1` / `?map=0`, or a comma list of layers: `terrain`, `buildings`,
- * `showcase`. Naming a layer implies the map itself — `?map=terrain` meaning
+ * `showcase`, plus `base:<id>` for the basemap. Naming a layer implies the map itself — `?map=terrain` meaning
  * "terrain but no map" is not a thing anyone wants.
  *
  * An unrecognised token turns the map on and is otherwise ignored, on purpose:
@@ -541,6 +543,7 @@ function parseMapParam(v: string | null): MapDeepLink | undefined {
     if (token === 'terrain')   link.terrain = true
     if (token === 'buildings') link.buildings = true
     if (token === 'showcase')  link.detail = 'showcase'
+    if (/^base:[a-z0-9-]{2,40}$/.test(token)) link.basemap = token.slice(5)
     if (token === 'xray' || token === 'cut') link.subsurface = token
   }
   return link

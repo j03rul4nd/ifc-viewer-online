@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "データレイヤー",
-        "desc": "GeoJSONやCSVファイル、URL、WFSサービス、公開ライブフィードからのポイント、ルート、ゾーン。"
+        "desc": "GeoJSON、GeoPackage、Shapefile、KMLやCSVファイル、URL、WFSサービス、公開ライブフィードからのポイント、ルート、ゾーン。"
       },
       "devices": {
         "title": "ライブデバイス",

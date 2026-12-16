@@ -1,0 +1,292 @@
+{
+  "title": "Suchen oder fragen",
+  "button": "Suchen",
+  "placeholder": "Werkzeug, Element oder Anliegen eingeben…",
+  "empty": "Nichts passt zu „{{query}}“. Versuchen Sie andere Wörter oder den Namen eines Elements.",
+  "private": "Läuft auf Ihrem Gerät. Ihre Eingaben werden nicht gesendet.",
+  "move": "bewegen",
+  "choose": "wählen",
+  "close": "Schließen",
+  "back": "Zurück",
+  "apply": "Anwenden",
+  "failed": "Das hat nicht geklappt: {{reason}}",
+  "renamed": "In „{{name}}“ umbenannt. Strg+Z macht es rückgängig.",
+  "groups": {
+    "suggested": "Jetzt vorgeschlagen",
+    "recent": "Zuletzt",
+    "answer": "Jetzt ausführen",
+    "commands": "Werkzeuge",
+    "elements": "In Ihrem Modell",
+    "issues": "Gefundene Probleme",
+    "layers": "Kartenebenen",
+    "maps": "Hintergrundkarten"
+  },
+  "needs": {
+    "model": "Zuerst ein Modell öffnen",
+    "selection": "Zuerst ein Element auswählen",
+    "issues": "Zuerst das Modell prüfen",
+    "edits": "Es gibt nichts rückgängig zu machen"
+  },
+  "row": {
+    "isolate": "Nur anzeigen: {{what}}",
+    "hide": "Ausblenden: {{what}}",
+    "show": "Wieder anzeigen: {{what}}",
+    "count": "{{total}} im Modell: {{what}}",
+    "countHint": "Auswählen, um nur diese zu zeigen",
+    "elements": "{{total}} Elemente",
+    "sun": "Sonne und Schatten: {{when}}",
+    "place": "Modell platzieren bei {{where}}",
+    "urlIfc": "Dieses IFC öffnen",
+    "urlLayer": "Diese Datei als Kartenebene hinzufügen",
+    "urlMap": "Diese Adresse als Hintergrundkarte verwenden",
+    "rename": "„{{from}}“ in „{{to}}“ umbenennen",
+    "issue": "{{total}} gefunden",
+    "canFix": "{{total}} gefunden · hier behebbar",
+    "fixable": "{{total}} automatisch behebbar",
+    "more": "{{total}} weitere. Tippen Sie weiter, um einzugrenzen.",
+    "file": "Datei: {{name}}"
+  },
+  "form": {
+    "name": "Neuer Name",
+    "date": "Datum",
+    "time": "Uhrzeit",
+    "lat": "Breitengrad",
+    "lon": "Längengrad"
+  },
+  "kinds": {
+    "walls": "Wände",
+    "curtainWalls": "Vorhangfassaden",
+    "doors": "Türen",
+    "windows": "Fenster",
+    "slabs": "Decken",
+    "roofs": "Dächer",
+    "columns": "Stützen",
+    "beams": "Träger",
+    "stairs": "Treppen",
+    "railings": "Geländer",
+    "spaces": "Räume",
+    "furniture": "Möbel",
+    "pipes": "Rohre",
+    "ducts": "Luftkanäle",
+    "lights": "Leuchten",
+    "coverings": "Decken- und Wandbeläge",
+    "foundations": "Fundamente",
+    "proxies": "Nicht klassifizierte Elemente",
+    "plates": "Platten",
+    "members": "Stäbe"
+  },
+  "commands": {
+    "openIfc": {
+      "label": "IFC-Datei öffnen",
+      "desc": "Von Ihrem Computer. Die Datei bleibt auf Ihrem Gerät"
+    },
+    "addData": {
+      "label": "Daten hinzufügen",
+      "desc": "IFC, Scans, Meshes, Kartenebenen, Zeichnungen oder Video zusammen"
+    },
+    "demos": {
+      "label": "Beispiel öffnen",
+      "desc": "Fertige Gebäude, Städte und Scans zum Ausprobieren"
+    },
+    "gisLayers": {
+      "label": "GIS-Ebene hinzufügen",
+      "desc": "GeoJSON, GeoPackage, Shapefile, KML, CityJSON oder WFS auf der Karte"
+    },
+    "liveData": {
+      "label": "Live-Daten verbinden",
+      "desc": "Sensoren, Räder, Verkehr oder Ihr eigener Feed am Modell"
+    },
+    "pointCloud": {
+      "label": "Punktwolke laden",
+      "desc": "Den Scan mit dem Modell vergleichen"
+    },
+    "mesh3d": {
+      "label": "3D-Objekt platzieren",
+      "desc": "GLB, OBJ oder STL neben dem Gebäude"
+    },
+    "video3d": {
+      "label": "Kameravideo projizieren",
+      "desc": "Ein Clip oder eine Überwachungskamera auf dem Modell"
+    },
+    "validate": {
+      "label": "Modell prüfen",
+      "desc": "Fehler finden und den Health Score berechnen"
+    },
+    "issues": {
+      "label": "Probleme ansehen",
+      "desc": "Die Liste der Prüfergebnisse"
+    },
+    "issues3d": {
+      "label": "Probleme in 3D zeigen",
+      "desc": "Betroffene Elemente einfärben"
+    },
+    "ids": {
+      "label": "Gegen eine IDS prüfen",
+      "desc": "Enthält das Modell die vertraglich geforderten Informationen?"
+    },
+    "compare": {
+      "label": "Zwei Versionen vergleichen",
+      "desc": "Was hinzukam, entfiel oder geändert wurde"
+    },
+    "clash": {
+      "label": "Kollisionen finden",
+      "desc": "Elemente, die sich durchdringen"
+    },
+    "fixSafe": {
+      "label": "Sicheres automatisch beheben",
+      "desc": "Doppelte GUIDs, leere Property Sets… vor dem Übernehmen erneut geprüft"
+    },
+    "fixGeoref": {
+      "label": "Lage und Einheiten korrigieren",
+      "desc": "Das Modell liegt falsch oder hat die falsche Größe"
+    },
+    "fixProxy": {
+      "label": "Elementen ohne Klasse eine geben",
+      "desc": "Aus generischen Proxys werden Wände, Türen oder Geräte"
+    },
+    "fixQuantities": {
+      "label": "Fehlende Mengen ergänzen",
+      "desc": "Flächen, Volumen und Längen aus der Geometrie"
+    },
+    "fixNames": {
+      "label": "Namen korrigieren",
+      "desc": "Leere oder doppelte Namen, ein Muster für alle"
+    },
+    "rename": {
+      "label": "Ausgewähltes Element umbenennen",
+      "desc": "Neuen Namen eingeben. Lässt sich rückgängig machen"
+    },
+    "showAll": {
+      "label": "Alles wieder einblenden",
+      "desc": "Hebt jedes Ausblenden und Isolieren auf"
+    },
+    "resetCamera": {
+      "label": "Ansicht zentrieren",
+      "desc": "Das Modell wieder ins Bild holen"
+    },
+    "viewTop": {
+      "label": "Von oben ansehen",
+      "desc": "Kamera senkrecht nach unten"
+    },
+    "viewFront": {
+      "label": "Von vorne ansehen",
+      "desc": "Kamera vor der Fassade"
+    },
+    "tree": {
+      "label": "Modellbaum öffnen",
+      "desc": "Grundstücke, Geschosse und Elemente"
+    },
+    "properties": {
+      "label": "Eigenschaften ansehen",
+      "desc": "Alles, was die IFC über das gewählte Element sagt"
+    },
+    "quantities": {
+      "label": "Mengen ansehen",
+      "desc": "Anzahl, Flächen und Volumen je Typ"
+    },
+    "legend": {
+      "label": "Legende nach Typ",
+      "desc": "Elementtypen zeigen, ausblenden und färben"
+    },
+    "scene": {
+      "label": "Modelle anordnen",
+      "desc": "Jedes geladene Modell verschieben, drehen und ausrichten"
+    },
+    "undo": {
+      "label": "Letzte Änderung rückgängig machen",
+      "desc": "Ihre Originaldatei bleibt unberührt"
+    },
+    "theme": {
+      "label": "Hell und dunkel wechseln",
+      "desc": "Das Aussehen der App"
+    },
+    "measure": {
+      "label": "Messen",
+      "desc": "Abstände, Winkel und Flächen am Modell"
+    },
+    "section": {
+      "label": "Modell schneiden",
+      "desc": "Eine Schnittebene für den Blick ins Innere"
+    },
+    "plans": {
+      "label": "Grundrisse",
+      "desc": "Geschoss für Geschoss von oben"
+    },
+    "drawings": {
+      "label": "2D-Zeichnungen",
+      "desc": "DXF öffnen oder einen Grundriss aus dem Modell schneiden"
+    },
+    "steel": {
+      "label": "Stahlauszug",
+      "desc": "Profile, Längen und Gewicht"
+    },
+    "sketch": {
+      "label": "In 3D zeichnen",
+      "desc": "Wände und Räume skizzieren und ein IFC erhalten"
+    },
+    "map": {
+      "label": "Auf der Karte sehen",
+      "desc": "Straßen, Gelände und Nachbargebäude"
+    },
+    "basemap": {
+      "label": "Hintergrundkarte wechseln",
+      "desc": "Satellit, Straßen oder die amtlichen Karten jedes Landes"
+    },
+    "mapSource": {
+      "label": "Eigenen Kartendienst nutzen",
+      "desc": "Ihre WMS- oder Kacheladresse"
+    },
+    "placeAt": {
+      "label": "Nach Koordinaten platzieren",
+      "desc": "Breiten- und Längengrad eingeben"
+    },
+    "sun": {
+      "label": "Sonne und Schatten untersuchen",
+      "desc": "Jedes Datum und jede Uhrzeit am echten Standort"
+    },
+    "flood": {
+      "label": "Überschwemmung simulieren",
+      "desc": "Regen und steigendes Wasser auf echtem Gelände"
+    },
+    "export": {
+      "label": "Herunterladen",
+      "desc": "Das IFC mit Ihren Änderungen, ein Bericht, BCF oder GLB"
+    },
+    "embed": {
+      "label": "In eine Website einbauen",
+      "desc": "Der Code zum Einfügen in eine Seite"
+    },
+    "shareScene": {
+      "label": "Szene teilen",
+      "desc": "Ein Link mit Modellen, Ebenen, Karte und Ansicht"
+    },
+    "client": {
+      "label": "Einem Kunden präsentieren",
+      "desc": "Ein aufgeräumter Bildschirm, nur das Modell"
+    },
+    "tour": {
+      "label": "Geführten Rundgang erstellen",
+      "desc": "Stationen mit Text, eine nach der anderen"
+    },
+    "clip": {
+      "label": "Video erstellen",
+      "desc": "Ein kurzer Clip des Modells, fertig zum Posten"
+    },
+    "cover": {
+      "label": "Titelbild erstellen",
+      "desc": "Ein Blatt oder Plakat aus Ihrer Ansicht"
+    },
+    "shortcuts": {
+      "label": "Tastenkürzel",
+      "desc": "Alle Tasten in einer Liste"
+    },
+    "guides": {
+      "label": "Anleitungen und Artikel",
+      "desc": "Jede Aufgabe Schritt für Schritt"
+    },
+    "claude": {
+      "label": "Mit Claude verwenden",
+      "desc": "MCP-Server verbinden und in eigenen Worten fragen"
+    }
+  }
+}

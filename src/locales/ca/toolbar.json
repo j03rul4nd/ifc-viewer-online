@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Capes de dades",
-        "desc": "Punts, rutes i zones des de fitxers GeoJSON o CSV, URL, serveis WFS o fonts públiques en directe."
+        "desc": "Punts, rutes i zones des de fitxers GeoJSON, GeoPackage, Shapefile, KML o CSV, URL, serveis WFS o fonts públiques en directe."
       },
       "devices": {
         "title": "Dispositius en directe",

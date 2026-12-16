@@ -3,6 +3,7 @@
 // uses — the inverse of what `?bg=`, `?map=` and `?model=` parse. Pure, so the
 // round trip (capture → scene → parse) can be tested without a viewer.
 
+import { isNationalProviderId } from '../geo/national-providers'
 import type { BackgroundSettings } from '../scene/background'
 
 /** A background as `?bg=` would say it; undefined for the default studio look. */
@@ -12,12 +13,13 @@ export function backgroundToSpec(b: BackgroundSettings): string | undefined {
 }
 
 /** The map state as `?map=` would say it; undefined when the map is off. */
-export function mapToSpec(g: { mapMode: string; terrainEnabled: boolean; buildingsEnabled: boolean; contextDetail?: string }): string | undefined {
+export function mapToSpec(g: { mapMode: string; terrainEnabled: boolean; buildingsEnabled: boolean; contextDetail?: string; baseLayerId?: string }): string | undefined {
   if (g.mapMode !== 'on' && g.mapMode !== 'starting') return undefined
   const parts = [
     g.terrainEnabled ? 'terrain' : null,
     g.buildingsEnabled ? 'buildings' : null,
     g.contextDetail === 'showcase' ? 'showcase' : null,
+    g.baseLayerId && isNationalProviderId(g.baseLayerId) ? `base:${g.baseLayerId}` : null,
   ].filter(Boolean)
   return parts.length ? parts.join(',') : '1'
 }

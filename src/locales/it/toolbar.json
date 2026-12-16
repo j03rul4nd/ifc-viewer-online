@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Livelli di dati",
-        "desc": "Punti, percorsi e zone da file GeoJSON o CSV, URL, servizi WFS o feed pubblici in tempo reale."
+        "desc": "Punti, percorsi e zone da file GeoJSON, GeoPackage, Shapefile, KML o CSV, URL, servizi WFS o feed pubblici in tempo reale."
       },
       "devices": {
         "title": "Dispositivi live",

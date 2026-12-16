@@ -1,0 +1,779 @@
+{
+ "$schema": "https://www.ifcvieweronline.eu/schemas/scene-v1.json",
+ "format": "ifc-viewer-scene",
+ "v": 1,
+ "meta": {
+  "title": "Aachen · RWTH Campus Melaten — a GIS zone with three IFC models",
+  "description": "Three IFC 4.3 office buildings of 1970, 1998 and 2026 among the real city: 362 buildings with roofs and walls and the land-use map from one GeoPackage, the tree register and the seven city districts as GeoJSON, on the 10 cm aerial photo of North Rhine-Westphalia.",
+  "license": "CC BY 4.0 (this scene document). Data keep their own licences: see each layer.",
+  "tags": [
+   "aachen",
+   "GIS",
+   "GeoPackage",
+   "GeoJSON",
+   "LoD2",
+   "IFC 4.3",
+   "open data"
+  ],
+  "place": {
+   "name": "Campus Melaten, Aachen",
+   "lat": 50.7892,
+   "lon": 6.05
+  },
+  "createdAt": "2026-12-16T21:00:00Z",
+  "notes": [
+   "Office models: \"Archetypes for German Office Buildings of Construction Years 1970, 1998 and 2026\", Dannapfel, Müller, Streblow, Müller, Karber, Hickertz (RWTH Aachen), doi:10.5281/zenodo.21820756, CC BY 4.0. They are typical buildings, not existing ones. The 2026 office stands where its file says; the other two were published at the same point and have been moved to the meadow beside it.",
+   "Buildings and land use: Geobasis NRW, Datenlizenz Deutschland – Zero – 2.0. Trees and districts: Stadt Aachen, Datenlizenz Deutschland – Namensnennung – 2.0; tree crowns are drawn as spheres of the registered size class."
+  ]
+ },
+ "models": [
+  {
+   "url": "/models/aachen/office-2026.ifc",
+   "name": "office-2026.ifc"
+  },
+  {
+   "url": "/models/aachen/office-1998.ifc",
+   "name": "office-1998.ifc"
+  },
+  {
+   "url": "/models/aachen/office-1970.ifc",
+   "name": "office-1970.ifc"
+  }
+ ],
+ "layers": [
+  {
+   "name": "City districts",
+   "names": {
+    "es": "Distritos de la ciudad",
+    "ca": "Districtes de la ciutat",
+    "de": "Stadtbezirke",
+    "fr": "Districts de la ville",
+    "it": "Distretti della città",
+    "pt": "Distritos da cidade",
+    "ja": "市の行政区",
+    "zh": "城市分区",
+    "th": "เขตของเมือง"
+   },
+   "source": {
+    "type": "url",
+    "url": "/scenes/aachen/districts.geojson",
+    "format": "geojson"
+   },
+   "fetchUrl": "/scenes/aachen/districts.geojson",
+   "style": {
+    "color": "#3b6ea8",
+    "opacity": 0.35,
+    "widthM": 2,
+    "pointRadiusM": 2,
+    "fill": true,
+    "extrudeM": 0
+   },
+   "heightMode": "relative",
+   "visible": true,
+   "layerStyle": {
+    "groups": [],
+    "fallback": {
+     "point": {
+      "symbol": {
+       "kind": "icon",
+       "icon": "pin"
+      },
+      "color": "#3b6ea8",
+      "size": 4,
+      "labelField": null
+     },
+     "line": {
+      "color": "#3b6ea8",
+      "widthM": 3,
+      "opacity": 1
+     },
+     "area": {
+      "color": "#3b6ea8",
+      "fillOpacity": 0.06,
+      "outline": true,
+      "extrudeM": 0,
+      "heightField": null
+     },
+     "visible": true
+    },
+    "zoom": {
+     "detailM": 250,
+     "iconM": 2500,
+     "dotM": 40000
+    },
+    "aggregate": {
+     "kind": "none",
+     "field": null,
+     "fn": "count",
+     "cellM": 250,
+     "ramp": [
+      {
+       "at": 0,
+       "color": "#1b1f3b"
+      },
+      {
+       "at": 1,
+       "color": "#fff1a8"
+      }
+     ],
+     "absolute": false,
+     "fromM": 4000,
+     "extrudeM": 0,
+     "opacity": 0.75
+    }
+   },
+   "attribution": "© Stadt Aachen (dl-de/by-2-0)"
+  },
+  {
+   "name": "Land use",
+   "names": {
+    "es": "Usos del suelo",
+    "ca": "Usos del sòl",
+    "de": "Flächennutzung",
+    "fr": "Occupation du sol",
+    "it": "Uso del suolo",
+    "pt": "Uso do solo",
+    "ja": "土地利用",
+    "zh": "土地利用",
+    "th": "การใช้ที่ดิน"
+   },
+   "source": {
+    "type": "url",
+    "url": "/scenes/aachen/campus.gpkg#layer=land_use",
+    "format": "geojson"
+   },
+   "fetchUrl": "/scenes/aachen/campus.gpkg#layer=land_use",
+   "style": {
+    "color": "#b9a3d6",
+    "opacity": 0.35,
+    "widthM": 2,
+    "pointRadiusM": 2,
+    "fill": true,
+    "extrudeM": 0
+   },
+   "heightMode": "ignore",
+   "visible": true,
+   "layerStyle": {
+    "groups": [
+     {
+      "id": "verkehr",
+      "name": "Verkehr",
+      "match": "all",
+      "filters": [
+       {
+        "field": "category",
+        "op": "eq",
+        "value": "Verkehr"
+       }
+      ],
+      "visible": true,
+      "style": {
+       "point": {
+        "symbol": {
+         "kind": "icon",
+         "icon": "pin"
+        },
+        "color": "#8a8f98",
+        "size": 4,
+        "labelField": null
+       },
+       "line": {
+        "color": "#8a8f98",
+        "widthM": 3,
+        "opacity": 1
+       },
+       "area": {
+        "color": "#8a8f98",
+        "fillOpacity": 0.33999999999999997,
+        "outline": false,
+        "extrudeM": 0,
+        "heightField": null
+       }
+      }
+     },
+     {
+      "id": "gruen",
+      "name": "Grün",
+      "match": "all",
+      "filters": [
+       {
+        "field": "category",
+        "op": "eq",
+        "value": "Grün"
+       }
+      ],
+      "visible": true,
+      "style": {
+       "point": {
+        "symbol": {
+         "kind": "icon",
+         "icon": "pin"
+        },
+        "color": "#7bbf6a",
+        "size": 4,
+        "labelField": null
+       },
+       "line": {
+        "color": "#7bbf6a",
+        "widthM": 3,
+        "opacity": 1
+       },
+       "area": {
+        "color": "#7bbf6a",
+        "fillOpacity": 0.42,
+        "outline": false,
+        "extrudeM": 0,
+        "heightField": null
+       }
+      }
+     },
+     {
+      "id": "wasser",
+      "name": "Gewässer",
+      "match": "all",
+      "filters": [
+       {
+        "field": "category",
+        "op": "eq",
+        "value": "Gewässer"
+       }
+      ],
+      "visible": true,
+      "style": {
+       "point": {
+        "symbol": {
+         "kind": "icon",
+         "icon": "pin"
+        },
+        "color": "#3fa7d6",
+        "size": 4,
+        "labelField": null
+       },
+       "line": {
+        "color": "#3fa7d6",
+        "widthM": 3,
+        "opacity": 1
+       },
+       "area": {
+        "color": "#3fa7d6",
+        "fillOpacity": 0.62,
+        "outline": false,
+        "extrudeM": 0,
+        "heightField": null
+       }
+      }
+     },
+     {
+      "id": "wohnen",
+      "name": "Wohnen",
+      "match": "all",
+      "filters": [
+       {
+        "field": "category",
+        "op": "eq",
+        "value": "Wohnen"
+       }
+      ],
+      "visible": true,
+      "style": {
+       "point": {
+        "symbol": {
+         "kind": "icon",
+         "icon": "pin"
+        },
+        "color": "#e8a0a0",
+        "size": 4,
+        "labelField": null
+       },
+       "line": {
+        "color": "#e8a0a0",
+        "widthM": 3,
+        "opacity": 1
+       },
+       "area": {
+        "color": "#e8a0a0",
+        "fillOpacity": 0.42,
+        "outline": false,
+        "extrudeM": 0,
+        "heightField": null
+       }
+      }
+     }
+    ],
+    "fallback": {
+     "point": {
+      "symbol": {
+       "kind": "icon",
+       "icon": "pin"
+      },
+      "color": "#b9a3d6",
+      "size": 4,
+      "labelField": null
+     },
+     "line": {
+      "color": "#b9a3d6",
+      "widthM": 3,
+      "opacity": 1
+     },
+     "area": {
+      "color": "#b9a3d6",
+      "fillOpacity": 0.42,
+      "outline": false,
+      "extrudeM": 0,
+      "heightField": null
+     },
+     "visible": true
+    },
+    "zoom": {
+     "detailM": 250,
+     "iconM": 2500,
+     "dotM": 40000
+    },
+    "aggregate": {
+     "kind": "none",
+     "field": null,
+     "fn": "count",
+     "cellM": 250,
+     "ramp": [
+      {
+       "at": 0,
+       "color": "#1b1f3b"
+      },
+      {
+       "at": 1,
+       "color": "#fff1a8"
+      }
+     ],
+     "absolute": false,
+     "fromM": 4000,
+     "extrudeM": 0,
+     "opacity": 0.75
+    }
+   },
+   "attribution": "Geobasis NRW (dl-de/zero-2-0)"
+  },
+  {
+   "name": "3D buildings (LoD2)",
+   "names": {
+    "es": "Edificios 3D (LoD2)",
+    "ca": "Edificis 3D (LoD2)",
+    "de": "3D-Gebäude (LoD2)",
+    "fr": "Bâtiments 3D (LoD2)",
+    "it": "Edifici 3D (LoD2)",
+    "pt": "Edifícios 3D (LoD2)",
+    "ja": "3D建物（LoD2）",
+    "zh": "三维建筑（LoD2）",
+    "th": "อาคาร 3 มิติ (LoD2)"
+   },
+   "source": {
+    "type": "url",
+    "url": "/scenes/aachen/campus.gpkg#layer=buildings_lod2",
+    "format": "geojson"
+   },
+   "fetchUrl": "/scenes/aachen/campus.gpkg#layer=buildings_lod2",
+   "style": {
+    "color": "#e4ddd2",
+    "opacity": 0.35,
+    "widthM": 2,
+    "pointRadiusM": 2,
+    "fill": true,
+    "extrudeM": 0
+   },
+   "heightMode": "relative",
+   "visible": true,
+   "layerStyle": {
+    "groups": [],
+    "fallback": {
+     "point": {
+      "symbol": {
+       "kind": "icon",
+       "icon": "pin"
+      },
+      "color": "#e4ddd2",
+      "size": 4,
+      "labelField": null
+     },
+     "line": {
+      "color": "#e4ddd2",
+      "widthM": 3,
+      "opacity": 1
+     },
+     "area": {
+      "color": "#e4ddd2",
+      "fillOpacity": 1,
+      "outline": false,
+      "extrudeM": 0,
+      "heightField": null
+     },
+     "visible": true
+    },
+    "zoom": {
+     "detailM": 250,
+     "iconM": 2500,
+     "dotM": 40000
+    },
+    "aggregate": {
+     "kind": "none",
+     "field": null,
+     "fn": "count",
+     "cellM": 250,
+     "ramp": [
+      {
+       "at": 0,
+       "color": "#1b1f3b"
+      },
+      {
+       "at": 1,
+       "color": "#fff1a8"
+      }
+     ],
+     "absolute": false,
+     "fromM": 4000,
+     "extrudeM": 0,
+     "opacity": 0.75
+    }
+   },
+   "attribution": "Geobasis NRW (dl-de/zero-2-0)"
+  },
+  {
+   "name": "Trees",
+   "names": {
+    "es": "Árboles",
+    "ca": "Arbres",
+    "de": "Bäume",
+    "fr": "Arbres",
+    "it": "Alberi",
+    "pt": "Árvores",
+    "ja": "樹木",
+    "zh": "树木",
+    "th": "ต้นไม้"
+   },
+   "source": {
+    "type": "url",
+    "url": "/scenes/aachen/trees.geojson",
+    "format": "geojson"
+   },
+   "fetchUrl": "/scenes/aachen/trees.geojson",
+   "style": {
+    "color": "#5f8f4e",
+    "opacity": 0.35,
+    "widthM": 2,
+    "pointRadiusM": 2,
+    "fill": true,
+    "extrudeM": 0
+   },
+   "heightMode": "relative",
+   "visible": true,
+   "layerStyle": {
+    "groups": [
+     {
+      "id": "s",
+      "name": "< 5 m",
+      "match": "all",
+      "filters": [
+       {
+        "field": "crown_m",
+        "op": "gte",
+        "value": 0
+       },
+       {
+        "field": "crown_m",
+        "op": "lt",
+        "value": 5
+       }
+      ],
+      "visible": true,
+      "style": {
+       "point": {
+        "symbol": {
+         "kind": "primitive",
+         "shape": "sphere"
+        },
+        "color": "#5f8f4e",
+        "size": 3.5,
+        "labelField": null
+       },
+       "line": {
+        "color": "#5f8f4e",
+        "widthM": 3,
+        "opacity": 1
+       },
+       "area": {
+        "color": "#5f8f4e",
+        "fillOpacity": 0.35,
+        "outline": true,
+        "extrudeM": 0,
+        "heightField": null
+       }
+      }
+     },
+     {
+      "id": "m",
+      "name": "5–10 m",
+      "match": "all",
+      "filters": [
+       {
+        "field": "crown_m",
+        "op": "gte",
+        "value": 5
+       },
+       {
+        "field": "crown_m",
+        "op": "lt",
+        "value": 10
+       }
+      ],
+      "visible": true,
+      "style": {
+       "point": {
+        "symbol": {
+         "kind": "primitive",
+         "shape": "sphere"
+        },
+        "color": "#5f8f4e",
+        "size": 7,
+        "labelField": null
+       },
+       "line": {
+        "color": "#5f8f4e",
+        "widthM": 3,
+        "opacity": 1
+       },
+       "area": {
+        "color": "#5f8f4e",
+        "fillOpacity": 0.35,
+        "outline": true,
+        "extrudeM": 0,
+        "heightField": null
+       }
+      }
+     },
+     {
+      "id": "l",
+      "name": "> 10 m",
+      "match": "all",
+      "filters": [
+       {
+        "field": "crown_m",
+        "op": "gte",
+        "value": 10
+       },
+       {
+        "field": "crown_m",
+        "op": "lt",
+        "value": 99
+       }
+      ],
+      "visible": true,
+      "style": {
+       "point": {
+        "symbol": {
+         "kind": "primitive",
+         "shape": "sphere"
+        },
+        "color": "#5f8f4e",
+        "size": 12,
+        "labelField": null
+       },
+       "line": {
+        "color": "#5f8f4e",
+        "widthM": 3,
+        "opacity": 1
+       },
+       "area": {
+        "color": "#5f8f4e",
+        "fillOpacity": 0.35,
+        "outline": true,
+        "extrudeM": 0,
+        "heightField": null
+       }
+      }
+     }
+    ],
+    "fallback": {
+     "point": {
+      "symbol": {
+       "kind": "primitive",
+       "shape": "sphere"
+      },
+      "color": "#5f8f4e",
+      "size": 5,
+      "labelField": null
+     },
+     "line": {
+      "color": "#5f8f4e",
+      "widthM": 3,
+      "opacity": 1
+     },
+     "area": {
+      "color": "#5f8f4e",
+      "fillOpacity": 0.35,
+      "outline": true,
+      "extrudeM": 0,
+      "heightField": null
+     },
+     "visible": true
+    },
+    "zoom": {
+     "detailM": 250,
+     "iconM": 2500,
+     "dotM": 40000
+    },
+    "aggregate": {
+     "kind": "none",
+     "field": null,
+     "fn": "count",
+     "cellM": 250,
+     "ramp": [
+      {
+       "at": 0,
+       "color": "#1b1f3b"
+      },
+      {
+       "at": 1,
+       "color": "#fff1a8"
+      }
+     ],
+     "absolute": false,
+     "fromM": 4000,
+     "extrudeM": 0,
+     "opacity": 0.75
+    }
+   },
+   "attribution": "© Stadt Aachen (dl-de/by-2-0)"
+  }
+ ],
+ "view": {
+  "map": "base:nat-de-nw-dop",
+  "camera": {
+   "position": [
+    -120,
+    150,
+    230
+   ],
+   "target": [
+    70,
+    0,
+    -20
+   ]
+  }
+ },
+ "story": {
+  "steps": [
+   {
+    "title": {
+     "en": "One city, several files",
+     "es": "Una ciudad, varios archivos",
+     "ca": "Una ciutat, diversos fitxers",
+     "de": "Eine Stadt, mehrere Dateien",
+     "fr": "Une ville, plusieurs fichiers",
+     "it": "Una città, più file",
+     "pt": "Uma cidade, vários arquivos",
+     "ja": "1つの都市、複数のファイル",
+     "zh": "一座城市，多个文件",
+     "th": "หนึ่งเมือง หลายไฟล์"
+    },
+    "text": {
+     "en": "Aachen's seven districts come from a GeoJSON file. The base is the official aerial photo of North Rhine-Westphalia. Nothing here was converted beforehand: the browser reads the files as they are.",
+     "es": "Los siete distritos de Aquisgrán vienen de un GeoJSON. La base es la ortofoto oficial de Renania del Norte-Westfalia. Nada se ha convertido antes: el navegador lee los archivos tal cual.",
+     "ca": "Els set districtes d'Aquisgrà venen d'un GeoJSON. La base és l'ortofoto oficial de Renània del Nord-Westfàlia. Res no s'ha convertit abans: el navegador llegeix els fitxers tal com són.",
+     "de": "Die sieben Aachener Stadtbezirke stammen aus einer GeoJSON-Datei. Die Basis ist das amtliche Luftbild von Nordrhein-Westfalen. Nichts wurde vorab konvertiert: Der Browser liest die Dateien direkt.",
+     "fr": "Les sept districts d'Aix-la-Chapelle viennent d'un fichier GeoJSON. Le fond est la photo aérienne officielle de Rhénanie-du-Nord-Westphalie. Rien n'a été converti au préalable : le navigateur lit les fichiers tels quels.",
+     "it": "I sette distretti di Aquisgrana vengono da un file GeoJSON. La base è l'ortofoto ufficiale della Renania Settentrionale-Vestfalia. Nulla è stato convertito prima: il browser legge i file così come sono.",
+     "pt": "Os sete distritos de Aachen vêm de um arquivo GeoJSON. A base é a foto aérea oficial da Renânia do Norte-Vestfália. Nada foi convertido antes: o navegador lê os arquivos como são.",
+     "ja": "アーヘン市の7つの行政区はGeoJSONファイルです。背景はノルトライン＝ヴェストファーレン州の公式航空写真。事前の変換は一切なく、ブラウザーがファイルをそのまま読み込みます。",
+     "zh": "亚琛的七个城区来自一个 GeoJSON 文件，底图是北莱茵-威斯特法伦州的官方航拍影像。没有任何预先转换：浏览器直接读取原始文件。",
+     "th": "เขตทั้งเจ็ดของเมืองอาเคินมาจากไฟล์ GeoJSON พื้นหลังคือภาพถ่ายทางอากาศทางการของรัฐนอร์ทไรน์-เวสต์ฟาเลิน ไม่มีการแปลงไฟล์ล่วงหน้า เบราว์เซอร์อ่านไฟล์ได้โดยตรง"
+    },
+    "camera": {
+     "position": [
+      -2500,
+      5200,
+      7600
+     ],
+     "target": [
+      2600,
+      0,
+      2200
+     ]
+    }
+   },
+   {
+    "title": {
+     "en": "Flat zones and real 3D in one GeoPackage",
+     "es": "Zonas planas y 3D real en un GeoPackage",
+     "ca": "Zones planes i 3D real en un GeoPackage",
+     "de": "Flache Zonen und echtes 3D in einem GeoPackage",
+     "fr": "Zones planes et vraie 3D dans un GeoPackage",
+     "it": "Zone piane e vero 3D in un GeoPackage",
+     "pt": "Zonas planas e 3D real em um GeoPackage",
+     "ja": "平面の区域と本物の3Dを1つのGeoPackageに",
+     "zh": "平面区域与真三维，同在一个 GeoPackage",
+     "th": "พื้นที่ราบและ 3 มิติจริงใน GeoPackage เดียว"
+    },
+    "text": {
+     "en": "362 buildings with their roofs and walls, and the land-use map on the ground: green areas, water, roads and campus. Trees come from the city register, each at its crown size.",
+     "es": "362 edificios con sus cubiertas y fachadas, y el mapa de usos en el suelo: verde, agua, viario y campus. Los árboles son del censo municipal, cada uno según el tamaño de su copa.",
+     "ca": "362 edificis amb cobertes i façanes, i el mapa d'usos a terra: verd, aigua, vials i campus. Els arbres són del cens municipal, cadascun segons la mida de la capçada.",
+     "de": "362 Gebäude mit Dächern und Wänden, dazu die Flächennutzung am Boden: Grün, Wasser, Verkehr und Campus. Die Bäume stammen aus dem städtischen Baumkataster, jeweils in ihrer Kronengröße.",
+     "fr": "362 bâtiments avec toits et murs, et l'occupation du sol : espaces verts, eau, voirie et campus. Les arbres viennent du registre municipal, chacun à la taille de son houppier.",
+     "it": "362 edifici con tetti e muri, e la carta dell'uso del suolo: verde, acqua, strade e campus. Gli alberi vengono dal catasto comunale, ciascuno con la dimensione della sua chioma.",
+     "pt": "362 edifícios com telhados e paredes, e o mapa de uso do solo: verde, água, vias e campus. As árvores vêm do cadastro municipal, cada uma no tamanho da sua copa.",
+     "ja": "屋根と壁を持つ362棟の建物と、地表の土地利用図（緑地、水域、道路、キャンパス）。樹木は市の台帳のもので、樹冠の大きさで描かれています。",
+     "zh": "362 栋带屋顶和墙面的建筑，以及地面上的土地利用图：绿地、水域、道路和校园。树木来自市政登记，按树冠大小绘制。",
+     "th": "อาคาร 362 หลังพร้อมหลังคาและผนัง และแผนที่การใช้ที่ดิน: พื้นที่สีเขียว แหล่งน้ำ ถนน และวิทยาเขต ต้นไม้มาจากทะเบียนของเมือง แสดงตามขนาดทรงพุ่ม"
+    },
+    "camera": {
+     "position": [
+      -120,
+      150,
+      230
+     ],
+     "target": [
+      70,
+      0,
+      -20
+     ]
+    }
+   },
+   {
+    "title": {
+     "en": "Three IFC models on the same ground",
+     "es": "Tres modelos IFC sobre el mismo suelo",
+     "ca": "Tres models IFC sobre el mateix terreny",
+     "de": "Drei IFC-Modelle auf demselben Boden",
+     "fr": "Trois maquettes IFC sur le même sol",
+     "it": "Tre modelli IFC sullo stesso terreno",
+     "pt": "Três modelos IFC sobre o mesmo terreno",
+     "ja": "同じ敷地に3つのIFCモデル",
+     "zh": "三个 IFC 模型，同一片土地",
+     "th": "โมเดล IFC สามชิ้นบนพื้นที่เดียวกัน"
+    },
+    "text": {
+     "en": "Typical German offices of 1970, 1998 and 2026. Each file carries its own coordinates, so it lands on its plot. Click a wall, a parcel or a tree: each answers with its own data.",
+     "es": "Oficinas alemanas típicas de 1970, 1998 y 2026. Cada archivo lleva sus coordenadas, así que cae en su parcela. Haz clic en un muro, una zona o un árbol: cada uno responde con sus datos.",
+     "ca": "Oficines alemanyes típiques de 1970, 1998 i 2026. Cada fitxer porta les seves coordenades, així que cau a la seva parcel·la. Fes clic en un mur, una zona o un arbre: cadascun respon amb les seves dades.",
+     "de": "Typische deutsche Bürogebäude von 1970, 1998 und 2026. Jede Datei bringt ihre Koordinaten mit und landet auf ihrem Grundstück. Klicken Sie auf Wand, Fläche oder Baum: Jedes antwortet mit eigenen Daten.",
+     "fr": "Des bureaux allemands types de 1970, 1998 et 2026. Chaque fichier porte ses coordonnées et se place sur sa parcelle. Cliquez sur un mur, une zone ou un arbre : chacun répond avec ses données.",
+     "it": "Uffici tedeschi tipici del 1970, 1998 e 2026. Ogni file porta le proprie coordinate e si posiziona sul suo lotto. Clicca un muro, una zona o un albero: ognuno risponde con i suoi dati.",
+     "pt": "Escritórios alemães típicos de 1970, 1998 e 2026. Cada arquivo traz suas coordenadas e cai no seu lote. Clique em uma parede, uma zona ou uma árvore: cada uma responde com seus dados.",
+     "ja": "1970年、1998年、2026年の典型的なドイツのオフィスです。各ファイルが座標を持つため、それぞれの敷地に配置されます。壁、区域、樹木をクリックすると、それぞれのデータが表示されます。",
+     "zh": "1970、1998 和 2026 年的典型德国办公楼。每个文件自带坐标，因此会落在各自的地块上。点击墙体、区域或树木，即可查看各自的数据。",
+     "th": "สำนักงานเยอรมันแบบทั่วไปของปี 1970, 1998 และ 2026 แต่ละไฟล์มีพิกัดของตัวเองจึงวางลงบนแปลงของมัน คลิกผนัง พื้นที่ หรือต้นไม้ แต่ละอย่างจะแสดงข้อมูลของตัวเอง"
+    },
+    "camera": {
+     "position": [
+      60,
+      62,
+      95
+     ],
+     "target": [
+      120,
+      4,
+      -30
+     ]
+    }
+   }
+  ]
+ }
+}

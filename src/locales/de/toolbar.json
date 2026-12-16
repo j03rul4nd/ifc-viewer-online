@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Datenebenen",
-        "desc": "Punkte, Routen und Zonen aus GeoJSON- oder CSV-Dateien, URLs, WFS-Diensten oder öffentlichen Live-Feeds."
+        "desc": "Punkte, Routen und Zonen aus GeoJSON-, GeoPackage-, Shapefile-, KML- oder CSV-Dateien, URLs, WFS-Diensten oder öffentlichen Live-Feeds."
       },
       "devices": {
         "title": "Live-Geräte",

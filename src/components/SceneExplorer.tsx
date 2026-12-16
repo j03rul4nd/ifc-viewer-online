@@ -106,7 +106,7 @@ export default function SceneExplorer({ viewerApiRef, selected, homePose }: Prop
       {pick && (
         <aside
           className="absolute z-[23] right-2 top-2 w-[330px] max-h-[calc(100%-3.5rem)] max-sm:left-2 max-sm:right-2 max-sm:top-auto max-sm:bottom-9 max-sm:w-auto max-sm:max-h-[52%]
-            flex flex-col rounded-[12px] border border-[var(--border)] bg-[rgba(14,15,20,0.94)] backdrop-blur-[8px] shadow-2xl text-[var(--text)] overflow-hidden"
+            flex flex-col rounded-[12px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] backdrop-blur-[8px] shadow-2xl text-[var(--text)] overflow-hidden"
           aria-label={t('explorer.cardLabel')} data-testid="scene-explorer-card">
           {pick.kind === 'element' && selected && <ElementCard viewerApiRef={viewerApiRef} selected={selected} onClose={closeCard} />}
           {pick.kind === 'feature' && <FeatureCard onClose={closeCard} />}
@@ -164,7 +164,7 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
   }
 
   return (
-    <div ref={dockRef} className="relative pointer-events-auto flex flex-col gap-0.5 p-1 rounded-[11px] border border-[var(--border)] bg-[rgba(14,15,20,0.88)] backdrop-blur-[8px] shadow-lg" role="toolbar" aria-label={t('explorer.navLabel')} data-testid="scene-nav">
+    <div ref={dockRef} className="relative pointer-events-auto flex flex-col gap-0.5 p-1 rounded-[11px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[8px] shadow-lg" role="toolbar" aria-label={t('explorer.navLabel')} data-testid="scene-nav">
       <button type="button" className={btn} onClick={onHome} title={t('explorer.home')} aria-label={t('explorer.home')}>
         <svg {...svg}><path d="M4 11l8-7 8 7" /><path d="M6 10v9h12v-9" /></svg>
       </button>
@@ -194,7 +194,7 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
         <svg {...svg}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.1-2.4 3.6M12 17h.01" /></svg>
       </button>
       {help && (
-        <div className="absolute left-full top-0 ml-2 w-[250px] p-3 rounded-[11px] border border-[var(--border)] bg-[rgba(14,15,20,0.96)] shadow-2xl text-[11.5px] leading-snug" role="note" data-testid="scene-nav-help">
+        <div className="absolute left-full top-0 ml-2 w-[250px] p-3 rounded-[11px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] shadow-2xl text-[11.5px] leading-snug" role="note" data-testid="scene-nav-help">
           <div className="text-[12px] font-semibold mb-1.5">{t('explorer.helpTitle')}</div>
           <ul className="flex flex-col gap-1 text-[var(--text-dim)]">
             <li>{t('explorer.helpClick')}</li>
@@ -254,7 +254,7 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
   return (
     <div ref={menuRef} className="relative pointer-events-auto">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-testid="scene-explore-button"
-        className="flex items-center gap-1.5 h-8 max-md:h-10 px-2.5 rounded-[10px] border border-[var(--border)] bg-[rgba(14,15,20,0.88)] backdrop-blur-[8px] shadow-lg text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]">
+        className="flex items-center gap-1.5 h-8 max-md:h-10 px-2.5 rounded-[10px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-[8px] shadow-lg text-[12px] font-medium text-[var(--text)] hover:border-[var(--accent)]">
         <svg {...svg}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
         {t('explorer.explore')}
         {liveCount > 0 && (
@@ -264,14 +264,14 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
         )}
       </button>
       {open && (
-        <div className="absolute left-0 top-full mt-1.5 w-[300px] max-w-[calc(100vw-1rem)] max-h-[min(420px,calc(100vh-4rem))] overflow-y-auto overscroll-contain rounded-[11px] border border-[var(--border)] bg-[rgba(14,15,20,0.97)] shadow-2xl p-1.5 z-[24]"
+        <div className="absolute left-0 top-full mt-1.5 w-[300px] max-w-[calc(100vw-1rem)] max-h-[min(420px,calc(100vh-4rem))] overflow-y-auto overscroll-contain rounded-[11px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_97%,transparent)] shadow-2xl p-1.5 z-[24]"
           data-testid="scene-explore-list">
           {live.length > 0 && (
             <>
               <div className="px-2 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{t('explorer.live')}</div>
               {live.map((r) => (
                 <button key={r.id} type="button" onClick={() => void goToBinding(r.id)}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 max-md:py-2.5 rounded-[8px] text-left hover:bg-white/[0.06]">
+                  className="w-full flex items-center gap-2 px-2 py-1.5 max-md:py-2.5 rounded-[8px] text-left hover:bg-[var(--bg-hover)]">
                   <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-[var(--border-strong)]" style={{ background: r.color ?? 'transparent' }} aria-hidden />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[12px] truncate">{r.name}</span>
@@ -289,7 +289,7 @@ function ExploreMenu({ viewerApiRef }: { viewerApiRef: React.MutableRefObject<Vi
               <div className="px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)]">{t('explorer.models')}</div>
               {modelRows.map((m) => (
                 <button key={m.id} type="button" onClick={() => goToModel(m.id)}
-                  className="w-full flex items-center gap-2 px-2 py-1.5 max-md:py-2.5 rounded-[8px] text-left hover:bg-white/[0.06]">
+                  className="w-full flex items-center gap-2 px-2 py-1.5 max-md:py-2.5 rounded-[8px] text-left hover:bg-[var(--bg-hover)]">
                   <svg {...svg} width={14} height={14}><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></svg>
                   <span className="flex-1 min-w-0 text-[12px] truncate">{m.name}</span>
                 </button>
@@ -435,7 +435,7 @@ function ElementCard({ viewerApiRef, selected, onClose }: {
                   <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-faint)] mb-1">{t('explorer.properties')}</h3>
                   {psets.map((s, i) => (
                     <details key={s.name} open={i === 0} className="group mb-1 rounded-[8px] border border-[var(--border)] overflow-hidden">
-                      <summary className="cursor-pointer select-none flex items-center gap-1.5 px-2 py-1.5 text-[11.5px] font-medium bg-white/[0.03] hover:bg-white/[0.06]">
+                      <summary className="cursor-pointer select-none flex items-center gap-1.5 px-2 py-1.5 text-[11.5px] font-medium bg-white/[0.03] hover:bg-[var(--bg-hover)]">
                         <span className="flex-1 min-w-0 truncate">{s.name}</span>
                         <span className="text-[10px] text-[var(--text-faint)]">{s.properties.length}</span>
                       </summary>

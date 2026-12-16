@@ -20,7 +20,7 @@ import { useGeoStore } from '../stores/geoStore'
 import { toast } from '../stores/toastStore'
 import { confirmExternalData, hostsIn, layersSetupHosts } from '../lib/privacy/external-data'
 import {
-  attachVectorHost, addGeoJsonFile, addGeoJsonUrl, addGeoJsonText, loadWfsCapabilities, addWfsLayer,
+  attachVectorHost, addFileLayer, addGeoJsonUrl, addGeoJsonText, loadWfsCapabilities, addWfsLayer,
   frameVectorLayer, removeVectorLayer, layerDistanceKm, pickVectorAt, restoreVectorLayers, addSimulatedLiveLayer, followFeature,
   exportLayersFile, importLayersFile, importLayersFromUrl, importLayersSession, isLayersFile, layerRows,
 } from '../lib/layers/vector-runner'
@@ -30,6 +30,9 @@ import { LayerStyleEditor } from './LayerStyleEditor'
 import { PresetSources, LiveControls, ProxySetting, JoinForm } from './LiveSources'
 import type { TwinHost } from '../lib/twin/twin-sources'
 import { SAMPLE_GEOJSON, SAMPLE_LAYER_NAME } from '../lib/layers/sample-layers'
+import { CrsPrompt, LayerPicker, type LayerChoice, type MissingCrs } from './LayerFileImport'
+import type { FileLayer } from '../lib/layers/formats/types'
+import type { AddResult } from '../lib/layers/vector-runner'
 import type { WfsCapabilities } from '../lib/layers/wfs'
 import type { HeightMode } from '../lib/layers/geojson'
 import type { ViewerAPI } from '../lib/viewer'
@@ -96,6 +99,8 @@ export default function VectorLayersPanel({ viewerApiRef, onClose }: Props) {
   const [wfsType, setWfsType] = useState('')
   const [radius, setRadius] = useState(1000)
   const [expanded, setExpanded] = useState<string | null>(null)
+  const [choices, setChoices] = useState<LayerChoice[]>([])
+  const [missingCrs, setMissingCrs] = useState<MissingCrs[]>([])
 
   // The runner lives as long as the panel's chunk; layers keep rendering when
   // the panel is closed because the component stays mounted (open just hides).
@@ -222,15 +227,41 @@ export default function VectorLayersPanel({ viewerApiRef, onClose }: Props) {
   }
 
   const onFiles = (files: FileList | readonly File[]): void => void run(async () => {
+    const data: File[] = []
     for (const f of Array.from(files)) {
       // A shared layer setup (exported from here) opens as layers, not as data.
       if (/\.json$/i.test(f.name) && f.size < 20_000_000) {
         const text = await f.text()
         if (isLayersFile(text)) { reportImport(await importLayersFile(text)); continue }
       }
-      report(await addGeoJsonFile(f))
+      data.push(f)
+    }
+    const { readLayerFiles } = await import('../lib/layers/layer-files')
+    for (const r of await readLayerFiles(data)) {
+      const file = { name: r.name, size: r.size }
+      if (r.kind === 'error') toast(`${r.name}: ${t(r.errorKey as never)}`, 'error')
+      else if (r.kind === 'text') {
+        const add = (crs: string | null): AddResult => addGeoJsonText(r.name, r.text, { type: 'file', ...file }, crs)
+        place(r.name, add)
+      } else if (r.layers.length > 1) setChoices((c) => [...c, { file: r.name, size: r.size, layers: r.layers }])
+      else addLayers(r.layers, file)
     }
   })
+
+  /** Add now, or ask for the coordinate system when that is all that is missing. */
+  const place = (name: string, add: (crs: string | null) => AddResult): void => {
+    const r = add(null)
+    if (!r.ok && (r.errorKey === 'error.unknownCrs' || r.errorKey === 'error.projectedWithoutCrs')) {
+      setMissingCrs((m) => [...m, { name, add: (crs) => { const again = add(crs); if (again.ok) report(again); return again.ok } }])
+    } else report(r)
+  }
+
+  const addLayers = (list: FileLayer[], file: { name: string; size: number }): void => {
+    for (const l of list) {
+      place(l.name, (crs) => addFileLayer(l, file, crs))
+      if (l.truncated) toast(t('import.truncated', { name: l.name, shown: l.features.length.toLocaleString(), total: (l.features.length + l.truncated).toLocaleString() }), 'warning', { duration: 12000 })
+    }
+  }
 
   /** "Metro lines: TMB needs your own keys…" — which layer failed, and why, for up to three. */
   const describeProblems = (ps: Array<{ name: string; errorKey: string }>): string => {
@@ -284,6 +315,13 @@ export default function VectorLayersPanel({ viewerApiRef, onClose }: Props) {
           onChange={(e) => { if (e.target.files?.length) onFiles(e.target.files); e.target.value = '' }} />
 
         <SlowLoadHint />
+
+        {choices[0] && (
+          <LayerPicker key={choices[0].file} choice={choices[0]}
+            onAdd={(l) => { addLayers(l, { name: choices[0].file, size: choices[0].size }); setChoices((c) => c.slice(1)) }}
+            onCancel={() => setChoices((c) => c.slice(1))} />
+        )}
+        {missingCrs[0] && <CrsPrompt key={missingCrs[0].name} missing={missingCrs[0]} onDone={() => setMissingCrs((m) => m.slice(1))} />}
 
         {/* What was just picked in the scene comes first: it is what the user is looking at. */}
         <SelectedFeature />
@@ -340,7 +378,7 @@ export default function VectorLayersPanel({ viewerApiRef, onClose }: Props) {
               <div className="flex flex-col gap-1 pt-2 border-t border-[var(--border)]">
                 <div className="text-[11px] font-medium">{t('url.title')}</div>
                 <div className="flex gap-1.5">
-                  <input className={inputCls} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/data.geojson" />
+                  <input className={inputCls} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/data.geojson, .gpkg" />
                   <button className={btnCls} disabled={busy || !url.trim()}
                     onClick={() => void run(async () => { const r = await addGeoJsonUrl(url.trim()); report(r); if (r.ok) setUrl('') }, url.trim())}>
                     {t('url.add')}

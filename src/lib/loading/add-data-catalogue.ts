@@ -13,6 +13,7 @@ import {
   MESH_TEXTURE_EXTENSIONS,
   POINTCLOUD_EXTENSIONS,
   SCENE_FILE_SUFFIX,
+  SHAPEFILE_SIDECARS,
   VECTOR_EXTENSIONS,
 } from './drop-routing'
 import { VIDEO_ACCEPT, VIDEO_FILE_EXTENSIONS } from '../video/video-types'
@@ -42,12 +43,12 @@ export interface AddDataCard {
   needsModel: boolean
 }
 
-const LAYER_EXTENSIONS = ['.geojson', '.json', '.csv', '.tsv'] as const
+const LAYER_EXTENSIONS = ['.geojson', '.gpkg', '.shp', '.kml', '.kmz', '.gpx', '.city.json', '.gml', '.csv'] as const
 const MESH_FORMAT_EXTENSIONS = [...MESH_ENTRY_EXTENSIONS] as const
 
 /** '.las' → 'LAS'; the scene suffix stays literal so it reads as a file name. */
 export function formatCodes(exts: readonly string[]): string[] {
-  return exts.map((ext) => ext === SCENE_FILE_SUFFIX ? ext : ext.replace(/^\./, '').toUpperCase())
+  return exts.map((ext) => ext === '.city.json' ? 'CityJSON' : ext === SCENE_FILE_SUFFIX ? ext : ext.replace(/^\./, '').toUpperCase())
 }
 
 /** Point-cloud codes without the ambiguous text formats doubling as layer codes. */
@@ -111,7 +112,7 @@ export function acceptFor(kind: AddDataKind | 'any', flags: AddDataFlags): strin
       if (flags.pointcloud) parts.push(...POINTCLOUD_EXTENSIONS)
       if (flags.video) parts.push(...VIDEO_FILE_EXTENSIONS)
       if (flags.mesh) parts.push(...MESH_ENTRY_EXTENSIONS, ...MESH_SIDECAR_EXTENSIONS, ...MESH_TEXTURE_EXTENSIONS)
-      parts.push(...VECTOR_EXTENSIONS, '.json', ...ARCHIVE_ACCEPT)
+      parts.push(...VECTOR_EXTENSIONS, ...SHAPEFILE_SIDECARS, '.jsonl', '.json', ...ARCHIVE_ACCEPT)
       return parts.join(',')
     }
   }

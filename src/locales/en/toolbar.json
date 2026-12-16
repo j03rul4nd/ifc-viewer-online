@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Data layers",
-        "desc": "Points, routes and zones from GeoJSON or CSV files, URLs, WFS services or public live feeds."
+        "desc": "Points, routes and zones from GeoJSON, GeoPackage, Shapefile, KML or CSV files, URLs, WFS services or public live feeds."
       },
       "devices": {
         "title": "Live devices",
