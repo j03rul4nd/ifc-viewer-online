@@ -2161,5 +2161,8 @@
   "Welcome": "Benvenuto",
   "Welcome text": "Testo di benvenuto",
   "Welcome to your project": "Benvenuto nel tuo progetto",
-  "Your project team": "Il tuo team di progetto"
+  "Your project team": "Il tuo team di progetto",
+  "Average quality": "Qualità media",
+  "Updated {{date}}": "Aggiornato il {{date}}",
+  "Quality checks by IFC Viewer Online": "Controlli di qualità con IFC Viewer Online"
 }

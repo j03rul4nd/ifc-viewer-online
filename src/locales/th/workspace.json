@@ -2161,5 +2161,8 @@
   "Welcome": "ยินดีต้อนรับ",
   "Welcome text": "ข้อความต้อนรับ",
   "Welcome to your project": "ยินดีต้อนรับสู่โปรเจกต์ของคุณ",
-  "Your project team": "ทีมโปรเจกต์ของคุณ"
+  "Your project team": "ทีมโปรเจกต์ของคุณ",
+  "Average quality": "คุณภาพเฉลี่ย",
+  "Updated {{date}}": "อัปเดตเมื่อ {{date}}",
+  "Quality checks by IFC Viewer Online": "ตรวจสอบคุณภาพด้วย IFC Viewer Online"
 }

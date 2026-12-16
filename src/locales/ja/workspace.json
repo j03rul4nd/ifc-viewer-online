@@ -2161,5 +2161,8 @@
   "Welcome": "ようこそ",
   "Welcome text": "ウェルカムテキスト",
   "Welcome to your project": "プロジェクトへようこそ",
-  "Your project team": "プロジェクトチーム"
+  "Your project team": "プロジェクトチーム",
+  "Average quality": "平均品質",
+  "Updated {{date}}": "{{date}} 更新",
+  "Quality checks by IFC Viewer Online": "品質チェック：IFC Viewer Online"
 }

@@ -2161,5 +2161,8 @@
   "Welcome": "Benvinguda",
   "Welcome text": "Text de benvinguda",
   "Welcome to your project": "Benvingut al teu projecte",
-  "Your project team": "El teu equip de projecte"
+  "Your project team": "El teu equip de projecte",
+  "Average quality": "Qualitat mitjana",
+  "Updated {{date}}": "Actualitzat el {{date}}",
+  "Quality checks by IFC Viewer Online": "Comprovacions de qualitat amb IFC Viewer Online"
 }
