@@ -86,6 +86,7 @@ In `C:/repo/ifc-cf-pages/.env.production.local` (see docs-planning/31 for the bu
 | `VITE_CLERK_PUBLISHABLE_KEY` | `pk_live_…` | already there |
 | **`VITE_BILLING_ENABLED`** | `true` | **the switch.** Account modal + dashboard: “Go Pro” opens Stripe Checkout instead of the email capture. Workspace checkout: real Stripe redirect instead of the preview stub. |
 | `VITE_FEATURE_CLIENT_MAIL` | `true` | takes "Soon" off Client updates. Set it after `FEATURE_MAIL_SEND` is on in the API and `/unsubscribe/` is deployed |
+| `VITE_FEATURE_AUTOMATIONS`, `VITE_FEATURE_API` | `true` | take "Soon" off Automations and API. Set them after `FEATURE_AUTOMATIONS` / `FEATURE_API` are on in the API and the runner is up |
 | `VITE_FEATURE_PRICING` | `true` | only when you want plans and the workspace public (see gap table) |
 
 Paid workspace screens read the API only with a signed-in session and `VITE_API_URL`; otherwise they show sample data. If the server answers a flag is off they say “This feature is switched off on the server for now” instead of an error.

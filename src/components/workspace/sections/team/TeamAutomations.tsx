@@ -2,12 +2,15 @@
 // "Iteración UI Team"). Built dark on sample data: connect a source, pick a
 // profile, see runs, webhooks, and failures turned into issues. The routine
 // rules designed earlier live in their own tab. Nothing is saved or sent.
+// A connected workspace gets AutomationsLive instead.
 import { useState } from 'react'
 import { FolderSync, GitBranch, Code2, RotateCcw } from 'lucide-react'
 import type { SectionProps } from '../../registry'
 import { CopyField, DataList, Dialog, Dot, Empty, Field, Head, Panel, Primary, Quiet, SectionLabel, Sparkline, Tabs, Toggle, inputClass, scoreColor } from '../../ui'
 import { SoonBanner } from '../../Soon'
 import Automations from '../Automations'
+import AutomationsLive from '../AutomationsLive'
+import { usePaidLive } from '../../../../hooks/usePaidQuery'
 import { useTeamTx, type TeamTx } from './i18n'
 import {
   GATE, GATE_HISTORY, MAX_UPLOAD_MB, MEMBERS, PROFILES, PROFILE_PREVIEW, gateDecision, RUNS, SOURCES, WEBHOOKS, WEEK, issueForRun, member, snippet,
@@ -28,6 +31,10 @@ const profileName = (id: string) => PROFILES.find((p) => p.id === id)?.name ?? i
 const EVENTS: WebhookEvent[] = ['validation.completed', 'validation.failed', 'issue.created']
 
 export default function TeamAutomations(props: SectionProps) {
+  return usePaidLive() ? <AutomationsLive {...props} /> : <SampleAutomations {...props} />
+}
+
+function SampleAutomations(props: SectionProps) {
   const tt = useTeamTx()
   const empty = props.data.projects.length === 0
   const [view, setView] = useState<View>('runs')
