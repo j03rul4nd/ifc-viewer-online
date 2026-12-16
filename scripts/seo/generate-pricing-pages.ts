@@ -19,7 +19,7 @@
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
 import path from 'path'
-import { mkdirSync, readFileSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from './pricing/pricing-data'
 import { FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
@@ -28,6 +28,7 @@ import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
 import { isoCss, isoFigure } from './pricing/iso-explainers'
+import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
@@ -274,6 +275,29 @@ function scenes(lang: PricingLang): string {
     </section>`
 }
 
+/** What the paid workspace does today, each feature tagged with the plan that opens it. */
+function workspace(lang: PricingLang): string {
+  const w = WORKSPACE_COPY[lang], c = COPY[lang]
+  const dir = existsSync(path.join(process.cwd(), 'public', 'media', 'launch', lang, 'files.mp4')) ? lang : 'en'
+  const li = FEATURE_ORDER.map((id) => {
+    const [t, b] = w.items[id]
+    return `<li><span class="ws-plan">${esc(c.names[FEATURE_PLAN[id]])}</span><h3>${esc(t)}</h3><p>${esc(b)}</p></li>`
+  }).join('')
+  return `
+    <section class="sec wrap" id="workspace" aria-labelledby="ws-h">
+      <h2 id="ws-h">${esc(w.h2)}</h2>
+      <p class="sub">${esc(w.sub)}</p>
+      <figure class="shot clip">
+        <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/files.jpg" aria-label="${esc(w.clip)}">
+          <source src="/media/launch/${dir}/files.mp4" type="video/mp4" />
+        </video>
+      </figure>
+      <ul class="ws-feats">${li}</ul>
+    </section>`
+}
+
+const WS_CSS = '#workspace .clip{margin:20px 0}#workspace video{width:100%;height:auto;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.25))}.ws-feats{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.ws-feats li{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px;padding:14px 16px}.ws-feats h3{margin:6px 0 4px;font-size:15px}.ws-feats p{margin:0;font-size:14px;opacity:.85}.ws-plan{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.04em}'
+
 function compare(lang: PricingLang): string {
   const s = STORY[lang], v = storyVars(lang)
   const rows = (['time', 'price', 'privacy'] as const).map((k) => {
@@ -372,7 +396,7 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${isoCss()}</style>
+  <style>${PAGE_CSS}${WS_CSS}${isoCss()}</style>
 </head>
 <body>
   <a class="skip" href="#plans">${esc(c.plans.h2)}</a>
@@ -392,6 +416,7 @@ ${alternates}
   <main>
 ${hero(lang)}
 ${scenes(lang)}
+${workspace(lang)}
 <div data-block="plans">
 ${plans(lang)}
 ${ladder(lang)}

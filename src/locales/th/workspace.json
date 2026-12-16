@@ -2173,5 +2173,8 @@
   "Subcontractor": "ผู้รับเหมาช่วง",
   "{{count}} features_one": "{{count}} ฟีเจอร์",
   "Failed · credits returned": "ล้มเหลว · คืนเครดิตแล้ว",
-  "Your container": "คอนเทนเนอร์ของคุณ"
+  "Your container": "คอนเทนเนอร์ของคุณ",
+  "Files that sort themselves into folders": "ไฟล์จัดเข้าโฟลเดอร์ให้เอง",
+  "3D scenes, workflows and a tender register": "ฉาก 3D เวิร์กโฟลว์ และทะเบียนประกวดราคา",
+  "Quality gate, roles and branded client pages": "ด่านคุณภาพ บทบาท และหน้าลูกค้าที่มีแบรนด์ของคุณ"
 }

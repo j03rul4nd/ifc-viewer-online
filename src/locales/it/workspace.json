@@ -2173,5 +2173,8 @@
   "Subcontractor": "Subappaltatore",
   "{{count}} features_one": "{{count}} elemento",
   "Failed · credits returned": "Non riuscito · crediti restituiti",
-  "Your container": "Il tuo container"
+  "Your container": "Il tuo container",
+  "Files that sort themselves into folders": "File che si ordinano da soli in cartelle",
+  "3D scenes, workflows and a tender register": "Scene 3D, flussi di lavoro e registro di gara",
+  "Quality gate, roles and branded client pages": "Controllo qualità, ruoli e pagine cliente con il tuo marchio"
 }
