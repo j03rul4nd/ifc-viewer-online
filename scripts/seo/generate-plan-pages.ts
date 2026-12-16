@@ -19,6 +19,7 @@ import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
+import { replaceSitemapBlock } from './sitemap-block'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -346,9 +347,7 @@ function main(): void {
   const sm = path.join(ROOT, 'public/sitemap.xml')
   let xml = readFileSync(sm, 'utf-8')
   const block = `  <!-- plan-detail:start (scripts/seo/generate-plan-pages.ts) -->\n${planSitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- plan-detail:end -->\n`
-  const re = /  <!-- plan-detail:start[\s\S]*?<!-- plan-detail:end -->\r?\n/
-  const after = /(  <!-- pricing:end -->\r?\n)/
-  xml = re.test(xml) ? xml.replace(re, block) : after.test(xml) ? xml.replace(after, `${block}`) : xml.replace('</urlset>', `${block}</urlset>`)
+  xml = replaceSitemapBlock(xml, 'plan-detail', block, { after: 'pricing' })
   writeFileSync(sm, xml)
   console.log(`plan detail: ${PRICING_LANGS.length * DETAIL_PLANS.length} pages written`)
 }

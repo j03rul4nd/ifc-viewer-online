@@ -32,6 +32,7 @@ import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
+import { replaceSitemapBlock } from './sitemap-block'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -954,11 +955,7 @@ function main(): void {
   const sm = path.join(ROOT, 'public/sitemap.xml')
   let xml = readFileSync(sm, 'utf-8')
   const block = `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- pricing:end -->\n`
-  const re = /  <!-- pricing:start[\s\S]*?<!-- pricing:end -->\r?\n/
-  const old = /  <!-- Pricing \(EN, static\) -->\r?\n  <url>\r?\n    <loc>[^<]*\/pricing\/<\/loc>[\s\S]*?<\/url>\r?\n/
-  if (re.test(xml)) xml = xml.replace(re, block)
-  else if (old.test(xml)) xml = xml.replace(old, block)
-  else xml = xml.replace('</urlset>', `${block}</urlset>`)
+  xml = replaceSitemapBlock(xml, 'pricing', block)
   writeFileSync(sm, xml)
   console.log(`pricing: ${PRICING_LANGS.length} pages written`)
 }
