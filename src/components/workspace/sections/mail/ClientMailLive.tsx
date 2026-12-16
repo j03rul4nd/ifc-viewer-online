@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react'
 import { Banner, DataList, Field, Head, Panel, Primary, Quiet, Skeleton, Tabs, inputClass, useSubTab } from '../../ui'
 import { paidApi, type ApiContact, type ApiDelivery, type ApiMail, type PaidErrorCode } from '../../../../lib/cloud/paid-client'
-import { usePaidQuery } from '../../../../hooks/usePaidQuery'
+import { usePaidQuery, useRefreshWhile } from '../../../../hooks/usePaidQuery'
 import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
 import { DEFAULT_ACCENT, isHex } from './editorial/tokens'
 import ContactsLive from './ContactsLive'
@@ -48,6 +48,7 @@ export default function ClientMailLive() {
   const [notice, setNotice] = useState<string | null>(null)
   const waiting = box.data.messages.filter((m) => m.status === 'awaiting').length
   const error = box.error ?? contacts.error
+  useRefreshWhile(!!usage.data?.sending && box.data.messages.some((m) => m.status === 'queued'), box.reload)
   const show = (t: TabId) => { setTab(t); if (t === 'write') contacts.reload() }
 
   return (

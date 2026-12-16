@@ -5,7 +5,7 @@
 // including the public site today — renders the sample, so a screen can ship
 // hidden and switch to real data without changing.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { isPricingPreview } from '../lib/pricing/pricing-preview'
 import { paidDataSource, type PaidDataSource, type PaidError, type PaidResult } from '../lib/cloud/paid-client'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
@@ -50,4 +50,24 @@ export function usePaidQuery<T>(fetch: () => Promise<PaidResult<T>>, sample: T):
   }, [live, tick])
 
   return { ...state, reload }
+}
+
+/**
+ * Asks again while something is on its way (a file being checked, a message
+ * being sent), so nobody has to reload. Stops on its own after a few minutes
+ * and rests while the tab is hidden.
+ */
+export function useRefreshWhile(active: boolean, reload: () => void, everyMs = 4000, times = 60): void {
+  const latest = useRef(reload)
+  latest.current = reload
+  useEffect(() => {
+    if (!active) return
+    let left = times
+    const t = setInterval(() => {
+      if (document.hidden) return
+      if (left-- <= 0) { clearInterval(t); return }
+      latest.current()
+    }, everyMs)
+    return () => clearInterval(t)
+  }, [active, everyMs, times])
 }
