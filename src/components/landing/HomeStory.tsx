@@ -8,6 +8,7 @@ import { STORY } from './home-story'
 import { SHOWCASE_COPY } from './home-showcase'
 import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
+import { WORKSPACE_AREAS, WORKSPACE_COPY, AREA_CLIP, areaHref, clipFor, filmLabel, type Clip } from './home-workspace'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 import { useState, type FormEvent } from 'react'
 import { FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from '../../lib/founder/founder-list'
@@ -215,6 +216,69 @@ export function TrustSection({ lang, githubUrl, onNavigateToPrivacy }: { lang: s
             {c.source}
             <Icons.ArrowRight size={14} />
           </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ── 5b. The workspace: launch film + one card per area, clips on demand ──────
+// A card shows a lazy poster; the <video preload="none"> exists only after a
+// click, so nothing here competes with the hero image for LCP.
+function ClipPlayer({ clip, label, short, big }: { clip: Clip; label: string; short?: string; big?: boolean }) {
+  const [on, setOn] = useState(false)
+  const box = 'block w-full aspect-video rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--surface)]'
+  if (on) {
+    return (
+      <video className={box} controls autoPlay muted playsInline preload="none" poster={clip.poster} width={clip.width} height={clip.height} aria-label={label}>
+        <source src={clip.src} type="video/mp4" />
+      </video>
+    )
+  }
+  return (
+    <button type="button" onClick={() => setOn(true)} className={`${box} relative p-0 cursor-pointer group`} aria-label={label} data-clip={clip.src}>
+      <img src={clip.poster} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" className="block w-full h-full object-cover" />
+      <span className={`absolute left-3 top-3 max-w-[calc(100%-24px)] whitespace-nowrap inline-flex items-center gap-2 rounded-full bg-[var(--bg)] border border-[var(--border-strong)] text-[var(--text)] font-medium ${big ? 'h-10 px-4 text-[14px]' : 'h-8 px-3 text-[13px]'} group-hover:border-[var(--accent)]`}>
+        <Icons.Play size={big ? 14 : 12} />
+        {short ? <><span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span></> : label}
+      </span>
+    </button>
+  )
+}
+
+export function WorkspaceSection({ lang }: { lang: string }) {
+  const l = homeLang(lang)
+  const c = WORKSPACE_COPY[l]
+  const film = clipFor('launch', l)
+  return (
+    <section id="workspace" {...{ [SECTION_ATTR]: 'workspace' }} className={SECTION} aria-labelledby="workspace-heading" data-testid="home-workspace">
+      <div className="max-w-[1200px] mx-auto">
+        <div className="grid gap-6 lg:gap-12 lg:grid-cols-12 items-center mb-10 sm:mb-14">
+          <div className="lg:col-span-5">
+            <div className={LABEL}>{c.label}</div>
+            <h2 id="workspace-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
+            <p className="text-[15px] sm:text-[16px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-0">{c.body}</p>
+          </div>
+          <div className="lg:col-span-7">
+            {film && <ClipPlayer clip={film} label={filmLabel(l)} short={c.play} big />}
+            {film && film.lang !== l && <p className="text-[13px] text-[var(--text-dim)] mt-2 mb-0">{c.inEnglish}</p>}
+          </div>
+        </div>
+        <div className="grid gap-10 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {WORKSPACE_AREAS.map((area) => {
+            const id = AREA_CLIP[area]
+            const clip = id ? clipFor(id, l) : null
+            const item = c.items[area]
+            return (
+              <article key={area} data-area={area} className="flex flex-col">
+                {clip && <ClipPlayer clip={clip} label={c.play} />}
+                <h3 className={`text-[16px] font-semibold tracking-tight m-0 mb-1.5 ${clip ? 'mt-4' : ''}`}>{item.title}</h3>
+                <p className="text-[14px] text-[var(--text-dim)] leading-[1.55] m-0 mb-3">{item.body}</p>
+                {clip && clip.lang !== l && <p className="text-[13px] text-[var(--text-dim)] m-0 mb-2">{c.inEnglish}</p>}
+                <a href={`${import.meta.env.BASE_URL}${areaHref(area, l).slice(1)}`} className={LINK}>{c.more}<Icons.ArrowRight size={14} /></a>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>

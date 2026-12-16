@@ -17,7 +17,7 @@ import { HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from './landing/
 import { LocaleSuggestion } from './LocaleSuggestion'
 import { LandingMobileMenu } from './landing/LandingMobileMenu'
 import { HeroFigure, CompareSection } from './landing/HomeShowcase'
-import { ProofSection, FounderListSection, HowSection, JobsSection, TrustSection, PaidSection, MoreSection } from './landing/HomeStory'
+import { ProofSection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
 import { STORY, STORY_ORDER } from './landing/home-story'
 import { observeSections, SECTION_ATTR } from './landing/section-views'
 import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
@@ -381,6 +381,8 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         <TrustSection lang={langShort} githubUrl={GITHUB_URL} onNavigateToPrivacy={onNavigateToPrivacy} />
 
         <CompareSection lang={langShort} solibriHref={solibriHref} />
+
+        <WorkspaceSection lang={langShort} />
 
         <PaidSection
           lang={langShort}

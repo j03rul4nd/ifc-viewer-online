@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import { existsSync, readFileSync } from 'fs'
+import path from 'path'
+import { HOME_LANGS } from './home-copy'
+import { STORY } from './home-story'
+import { AREA_CLIP, AREA_LANDING, WORKSPACE_AREAS, WORKSPACE_COPY, areaHref, clipFor } from './home-workspace'
+import { SLUGS } from '../../../scripts/seo/core-landings/pages'
+import { storySectionsHtml, workspaceHtml } from '../../../scripts/seo/home-story-html'
+
+const ROOT = path.resolve(__dirname, '..', '..', '..')
+
+function strings(o: unknown): string[] {
+  if (typeof o === 'string') return [o]
+  if (o && typeof o === 'object') return Object.values(o).flatMap(strings)
+  return []
+}
+
+describe('home workspace section', () => {
+  it('every language has every line, no em dash, and states early access with January 2027', () => {
+    for (const l of HOME_LANGS) {
+      const c = WORKSPACE_COPY[l]
+      for (const s of strings(c)) {
+        expect(s.trim(), l).not.toBe('')
+        expect(s, l).not.toContain('—')
+      }
+      expect(c.film, l).toContain('{s}')
+      expect(c.body, l).toContain('2027')
+      for (const a of WORKSPACE_AREAS) expect(c.items[a].title, `${l} ${a}`).toBeTruthy()
+    }
+  })
+
+  it('links to the generated landings that exist', () => {
+    for (const [fam, paths] of Object.entries(AREA_LANDING)) {
+      for (const l of HOME_LANGS) {
+        expect(paths![l], `${fam} ${l}`).toBe(SLUGS[fam as 'cde' | 'workflows' | 'tender'][l])
+      }
+    }
+    for (const l of HOME_LANGS) for (const a of WORKSPACE_AREAS) {
+      expect(areaHref(a, l)).toMatch(/^\/[a-z0-9/-]+\/$/)
+    }
+  })
+
+  it('plays the page language when recorded, else English, and every file exists', () => {
+    for (const l of HOME_LANGS) {
+      for (const id of ['launch', ...WORKSPACE_AREAS.map((a) => AREA_CLIP[a]).filter(Boolean) as string[]]) {
+        const v = clipFor(id, l)
+        expect(v, `${id} ${l}`).not.toBeNull()
+        const recorded = existsSync(path.join(ROOT, 'public/media/launch', l, `${id}.mp4`))
+        expect(v!.lang, `${id} ${l}`).toBe(recorded ? l : 'en')
+        expect(existsSync(path.join(ROOT, 'public', v!.src)), v!.src).toBe(true)
+        expect(existsSync(path.join(ROOT, 'public', v!.poster)), v!.poster).toBe(true)
+      }
+    }
+    expect(clipFor('files', 'es')!.lang).toBe('es')
+  })
+
+  it('loads nothing up front: lazy posters, video only after a click with preload none', () => {
+    const src = readFileSync(path.join(ROOT, 'src/components/landing/HomeStory.tsx'), 'utf8')
+    const ws = src.slice(src.indexOf('function ClipPlayer'), src.indexOf('// ── 6.'))
+    expect(ws).toContain('preload="none"')
+    expect(ws).toContain('loading="lazy"')
+    expect(ws).toContain('useState(false)')
+    for (const l of HOME_LANGS) {
+      const html = workspaceHtml(l)
+      expect(html, l).not.toContain('<video')
+      expect(html.match(/<img /g)?.length, l).toBe((html.match(/loading="lazy"/g) ?? []).length)
+    }
+  })
+
+  it('sits between trust and the paid step in the static first paint', () => {
+    for (const l of HOME_LANGS) {
+      const html = storySectionsHtml(l)
+      const t = (s: string) => html.indexOf(s.replace(/&/g, '&amp;').replace(/"/g, '&quot;'))
+      expect(t(STORY[l].trust.title), l).toBeLessThan(t(WORKSPACE_COPY[l].title))
+      expect(t(WORKSPACE_COPY[l].title), l).toBeLessThan(t(STORY[l].paid.title))
+    }
+  })
+})
