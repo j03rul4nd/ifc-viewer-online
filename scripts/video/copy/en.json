@@ -95,6 +95,147 @@
         "plain": "Can and cannot, in plain words",
         "toggle": "Upload rights make it\na paid seat"
       }
+    },
+    "ad-bridge": {
+      "title": "A 31 km bridge model, in the browser",
+      "hook": "A 31 km bridge.\n*In a browser tab.*",
+      "beats": {
+        "whole": "107,548 elements. No install.",
+        "closer": "Zoom from the whole crossing…",
+        "orbit": "…down to a single deck"
+      },
+      "cta": "Open the free viewer"
+    },
+    "ad-health": {
+      "title": "Health Score: what to fix first",
+      "hook": "Is this model\n*ready to send?*",
+      "beats": {
+        "score": "One score, out of 100",
+        "first": "Fixes ranked by what they gain",
+        "show": "Each one, shown in 3D"
+      },
+      "cta": "Open the free viewer"
+    },
+    "ad-clash": {
+      "title": "Clash detection between models",
+      "hook": "Ducts through walls?\n*Find them first.*",
+      "beats": {
+        "two": "Architecture + HVAC, together",
+        "run": "One click: *Run tests*",
+        "count": "Hundreds of clashes, grouped",
+        "see": "See through to each one"
+      },
+      "cta": "Open the free viewer"
+    },
+    "ad-bcf": {
+      "title": "Clashes to BCF in one click",
+      "hook": "Clashes your team\n*can actually open*",
+      "beats": {
+        "issue": "Jump to any clash",
+        "export": "Export *BCF*: BIMcollab, Solibri, Revit",
+        "report": "Or send an HTML report"
+      },
+      "cta": "Open the free viewer"
+    },
+    "ad-ids": {
+      "title": "IDS check in the browser",
+      "hook": "Does it meet\n*the client’s IDS?*",
+      "beats": {
+        "load": "Load an IDS, or try a sample",
+        "run": "Run the check",
+        "result": "Pass or fail, per requirement",
+        "see": "Failing elements, in 3D"
+      },
+      "cta": "Open the free viewer"
+    },
+    "ad-mep": {
+      "title": "Every duct and pipe, in the browser",
+      "hook": "Every duct and pipe.\n*No plugin.*",
+      "beats": {
+        "every": "Full MEP model, in a tab",
+        "closer": "Orbit in to check the routes"
+      },
+      "cta": "Open the free viewer"
+    },
+    "ad-files": {
+      "title": "Drop a ZIP, get a tidy CDE",
+      "hook": "Drop the ZIP.\n*That’s the filing done.*",
+      "beats": {
+        "drop": "It unpacks on its own",
+        "unpacked": "Folders exactly as delivered",
+        "preview": "Open any IFC, no download"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K finds anything",
+      "hook": "*Ctrl+K*.\nThat’s it.",
+      "beats": {
+        "open": "One shortcut, any screen",
+        "files": "Files by any part of the name",
+        "jump": "Enter, and you’re there"
+      }
+    },
+    "ad-roles": {
+      "title": "Free seats for reviewers",
+      "hook": "Reviewers\n*don’t need a paid seat*",
+      "beats": {
+        "create": "Make a role in plain words",
+        "free": "Reviewers and clients: free",
+        "toggle": "Uploads? That’s a paid seat."
+      }
+    },
+    "ad-brand": {
+      "title": "Your brand on every report",
+      "hook": "Reports that look\n*like your studio*",
+      "beats": {
+        "logo": "Add your logo",
+        "colour": "Pick your colour",
+        "preview": "On every report and link"
+      }
+    },
+    "ad-tender": {
+      "title": "Tender clauses, checked against the model",
+      "hook": "Every tender clause,\n*checked on the model*",
+      "beats": {
+        "register": "Clauses, sources and status",
+        "evidence": "Evidence from the checked model",
+        "bcf": "Gaps go out as BCF"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "For BIM coordinators",
+      "who": "BIM coordinator",
+      "problem": "Friday. Three models.\nWhich one breaks the handover?",
+      "payoff": "Check it before it leaves the office",
+      "cta": "Validate a model free"
+    },
+    "studio-owner": {
+      "title": "For small BIM studios",
+      "who": "Studio owner",
+      "problem": "Files in email, WeTransfer\nand someone’s desktop.",
+      "payoff": "One tidy workspace for the whole studio"
+    },
+    "contractor": {
+      "title": "For contractors and tender teams",
+      "who": "Contractor · tender team",
+      "problem": "200 clauses in the tender.\nWho checks the model?",
+      "payoff": "Prove compliance before you submit"
+    },
+    "mep-engineer": {
+      "title": "For MEP engineers",
+      "who": "MEP engineer",
+      "problem": "Your ducts are right.\nThe walls moved.",
+      "payoff": "Catch it before site does",
+      "cta": "Run a clash check"
+    },
+    "asset-owner": {
+      "title": "For asset owners and digital twins",
+      "who": "Asset owner · facility manager",
+      "problem": "The model is handed over.\nNow who can open it?",
+      "payoff": "Every model, open in a browser tab",
+      "cta": "Open the viewer"
     }
   }
 }

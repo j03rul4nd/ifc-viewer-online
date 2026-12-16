@@ -6,7 +6,7 @@ import type { Clip } from './types.ts'
 // A tender requirement register as a BIM manager keeps it: clauses from an
 // EIR, how each is verified, evidence from checked models. Same data as the
 // landing captures (scripts/seo/core-landings/capture.cjs), translated by copy/<lang>.json under tender.
-const tender = (tr: Record<string, string> = {}) => {
+export const tender = (tr: Record<string, string> = {}) => {
   const T = (en: string) => tr[en] ?? en
   const at = '2026-12-09T10:00:00.000Z'
   const gid = (i: number) => ('2O2Fr$t4X7Zf8NOew3FL' + 'ABCDEFGHIJ'[i] + 'k').slice(0, 22)

@@ -32,12 +32,17 @@ export type Step = (
   | { do: 'fill'; target: Target; value: string }
   | { do: 'drop'; target: Target; file: string; label?: string }
   | { do: 'upload'; css: string; files: string[] }
-  | { do: 'waitText'; text: string; timeout?: number }
+  /** cut: drop the frames of the wait from the video (a check running). */
+  | { do: 'waitText'; text: string; timeout?: number; cut?: boolean }
   | { do: 'wait'; ms: number }
   | { do: 'scroll'; target?: Target; dy?: number }
   | { do: 'spot'; target: Target; ms?: number }
   | { do: 'zoom'; target: Target; scale?: number; ms?: number }
   | { do: 'caption'; off?: boolean }
+  /** Mouse wheel over a point of the frame (fractions 0..1): zooms the 3D view. */
+  | { do: 'wheel'; at: [number, number]; dy: number; n?: number }
+  /** Drag between two points of the frame (fractions 0..1): orbits the 3D view. */
+  | { do: 'drag'; from: [number, number]; to: [number, number]; ms?: number; button?: 'left' | 'right' | 'middle' }
 ) & {
   /** Caption key shown as this step starts (clips.<id>.beats.<say>). */
   say?: string
@@ -49,6 +54,10 @@ export type Step = (
 
 export interface Clip {
   id: string
+  /** Record only in these orientations (the phone layout lacks some tools). Default both. */
+  orients?: Orientation[]
+  /** Size budget in bytes, when a dense model needs more than the default 4 MB. */
+  budget?: number
   /** Path and query, without the language (added for you). */
   url: string
   /** Device pixels per CSS pixel in landscape (default 5/3, i.e. 1152×648 CSS). Higher = larger UI. */
@@ -64,6 +73,10 @@ export interface Clip {
   /** Steps run before recording (setup the viewer does not see). */
   before?: Step[]
   steps: Step[]
+  /** Third-party models (models.ts) this clip opens through {models}/<file>. */
+  models?: string[]
+  /** Small on-screen credit for a third-party model (licence attribution). */
+  credit?: string
   /** Beats (caption keys) this clip lends to the launch film, in order. Default: all. */
   film?: string[]
 }
@@ -78,4 +91,6 @@ export interface Copy {
   /** Seed data (tender register) English text → this language. */
   tender?: Record<string, string>
   clips: Record<string, { title: string; hook: string; cta?: string; beats: Record<string, string> }>
+  /** Persona stories (npm run video -- --set ads). */
+  personas?: Record<string, { title: string; who: string; problem: string; payoff: string; cta?: string }>
 }

@@ -20,7 +20,8 @@
   "ui": {
     "8 requirements": "8 requisitos",
     "Walls carry a fire rating": "Los muros tienen resistencia al fuego",
-    "9 of 57 walls fail": "9 de 57 muros fallan"
+    "9 of 57 walls fail": "9 de 57 muros fallan",
+    "Missing type": "Tipo faltante"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "Hospital Norte: EIR rev. C",
@@ -119,6 +120,147 @@
         "plain": "Qué puede y qué no, claro",
         "toggle": "Si sube archivos,\nocupa plaza de pago"
       }
+    },
+    "ad-bridge": {
+      "title": "Un puente de 31 km, en el navegador",
+      "hook": "Un puente de 31 km.\n*En una pestaña.*",
+      "beats": {
+        "whole": "107.548 elementos. Sin instalar nada.",
+        "closer": "Del cruce entero…",
+        "orbit": "…hasta un solo tablero"
+      },
+      "cta": "Abre el visor gratis"
+    },
+    "ad-health": {
+      "title": "Health Score: qué arreglar primero",
+      "hook": "¿Este modelo\n*está listo para enviar?*",
+      "beats": {
+        "score": "Una nota, sobre 100",
+        "first": "Arreglos ordenados por lo que suman",
+        "show": "Cada uno, en 3D"
+      },
+      "cta": "Abre el visor gratis"
+    },
+    "ad-clash": {
+      "title": "Detección de colisiones entre modelos",
+      "hook": "¿Conductos atravesando muros?\n*Encuéntralos antes.*",
+      "beats": {
+        "two": "Arquitectura + climatización, juntas",
+        "run": "Un clic: *Ejecutar pruebas*",
+        "count": "Cientos de colisiones, agrupadas",
+        "see": "Transparencia para ver cada una"
+      },
+      "cta": "Abre el visor gratis"
+    },
+    "ad-bcf": {
+      "title": "De colisiones a BCF en un clic",
+      "hook": "Colisiones que tu equipo\n*sí puede abrir*",
+      "beats": {
+        "issue": "Salta a cualquier colisión",
+        "export": "Exporta *BCF*: BIMcollab, Solibri, Revit",
+        "report": "O envía un informe HTML"
+      },
+      "cta": "Abre el visor gratis"
+    },
+    "ad-ids": {
+      "title": "Comprobación IDS en el navegador",
+      "hook": "¿Cumple\n*el IDS del cliente?*",
+      "beats": {
+        "load": "Carga un IDS o prueba un ejemplo",
+        "run": "Lanza la comprobación",
+        "result": "Cumple o no, por requisito",
+        "see": "Los elementos que fallan, en 3D"
+      },
+      "cta": "Abre el visor gratis"
+    },
+    "ad-mep": {
+      "title": "Cada conducto y tubería, en el navegador",
+      "hook": "Cada conducto y tubería.\n*Sin plugins.*",
+      "beats": {
+        "every": "Modelo MEP completo, en una pestaña",
+        "closer": "Gira y acércate a los trazados"
+      },
+      "cta": "Abre el visor gratis"
+    },
+    "ad-files": {
+      "title": "Suelta un ZIP y tendrás un CDE ordenado",
+      "hook": "Suelta el ZIP.\n*Ya está archivado.*",
+      "beats": {
+        "drop": "Se descomprime solo",
+        "unpacked": "Carpetas tal como llegaron",
+        "preview": "Abre cualquier IFC sin descargar"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K lo encuentra todo",
+      "hook": "*Ctrl+K*.\nY ya.",
+      "beats": {
+        "open": "Un atajo, desde cualquier pantalla",
+        "files": "Archivos por cualquier parte del nombre",
+        "jump": "Intro, y ya estás allí"
+      }
+    },
+    "ad-roles": {
+      "title": "Plazas gratis para revisores",
+      "hook": "Los revisores\n*no ocupan plaza de pago*",
+      "beats": {
+        "create": "Crea un rol en palabras claras",
+        "free": "Revisores y clientes: gratis",
+        "toggle": "¿Sube archivos? Plaza de pago."
+      }
+    },
+    "ad-brand": {
+      "title": "Tu marca en cada informe",
+      "hook": "Informes con\n*la cara de tu estudio*",
+      "beats": {
+        "logo": "Añade tu logo",
+        "colour": "Elige tu color",
+        "preview": "En cada informe y enlace"
+      }
+    },
+    "ad-tender": {
+      "title": "Cláusulas del pliego, comprobadas en el modelo",
+      "hook": "Cada cláusula del pliego,\n*comprobada en el modelo*",
+      "beats": {
+        "register": "Cláusulas, fuentes y estado",
+        "evidence": "Evidencias del modelo comprobado",
+        "bcf": "Lo que falta sale en BCF"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "Para coordinadores BIM",
+      "who": "Coordinador BIM",
+      "problem": "Viernes. Tres modelos.\n¿Cuál rompe la entrega?",
+      "payoff": "Revísalo antes de que salga de la oficina",
+      "cta": "Valida un modelo gratis"
+    },
+    "studio-owner": {
+      "title": "Para estudios BIM pequeños",
+      "who": "Dirección del estudio",
+      "problem": "Archivos en el correo, en WeTransfer\ny en el escritorio de alguien.",
+      "payoff": "Un espacio ordenado para todo el estudio"
+    },
+    "contractor": {
+      "title": "Para constructoras y equipos de licitación",
+      "who": "Constructora · licitaciones",
+      "problem": "200 cláusulas en el pliego.\n¿Quién revisa el modelo?",
+      "payoff": "Demuestra que cumples antes de presentar"
+    },
+    "mep-engineer": {
+      "title": "Para ingenieros de instalaciones",
+      "who": "Ingeniería MEP",
+      "problem": "Tus conductos están bien.\nLos muros se movieron.",
+      "payoff": "Detéctalo antes que la obra",
+      "cta": "Lanza una detección de colisiones"
+    },
+    "asset-owner": {
+      "title": "Para propietarios y gemelos digitales",
+      "who": "Propiedad · gestión de activos",
+      "problem": "Te entregan el modelo.\n¿Y quién lo abre ahora?",
+      "payoff": "Cualquier modelo, abierto en una pestaña",
+      "cta": "Abre el visor"
     }
   }
 }
