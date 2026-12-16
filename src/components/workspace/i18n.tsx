@@ -29,6 +29,16 @@ function interpolate(text: string, vars?: Record<string, unknown>): string {
 }
 
 /** `const tx = useTx()` — re-renders when the language or the namespace changes. */
+/**
+ * Translate `text` when it is a workspace key, else show it as is. For labels
+ * a caller may already have translated (tab names), so they are not looked up
+ * a second time as a key that does not exist.
+ */
+export function useTxMaybe(): (text: string) => string {
+  const tx = useTx()
+  return useCallback((text: string) => (i18n.isInitialized && !i18n.exists(text, { ns: WS_NS as never }) ? text : tx(text)), [tx])
+}
+
 export function useTx(): Tx {
   const { t } = useTranslation(WS_NS as never)
   // Without an initialised i18next (tests, server render) still fill in the values.
