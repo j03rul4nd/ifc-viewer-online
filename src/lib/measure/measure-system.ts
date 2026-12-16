@@ -59,6 +59,8 @@ export interface MeasureSystemDeps {
   aim(e: { clientX: number; clientY: number }): { x: number; y: number }
   /** Where presses are caught before the camera controls (grips). Without it, no grips. */
   container?: HTMLElement
+  /** Called right after each render, while the canvas still holds the frame (the touch loupe). */
+  onFrame?(listener: () => void): () => void
   /** Turn the camera controls off while a grip is dragged. */
   setControlsEnabled?(enabled: boolean): void
 }
@@ -79,6 +81,12 @@ export interface MeasureSystem {
 
   pointerMove(e: PointerEvent): void
   pointerLeave(): void
+  /** A finger is held on the canvas, aiming (null: it lifted). Previews like a hover. */
+  aimTouch(e: { clientX: number; clientY: number } | null): void
+  /** Where that finger is, in client pixels. Published on the hover channel. */
+  getTouchAim(): { x: number; y: number } | null
+  /** Run after each render, while the canvas can be copied. Returns the unsubscribe. */
+  onFrame(listener: () => void): () => void
   click(e: MouseEvent): void
   /** True when the double-click was consumed by the active tool. */
   doubleClick(e: MouseEvent): boolean
@@ -214,6 +222,7 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
   let lastPick: { pick: PickResult; cursor: { x: number; y: number }; camera: string } | null = null
   let hudHover: MeasureHover | null = null
   let shiftDown = false
+  let touchAim: { x: number; y: number } | null = null
 
   // Draft visuals: placed polyline, rubber band, dots, area fill, angle arc,
   // axis guide, snapped edge and hovered face.
@@ -1432,6 +1441,21 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
       pointer = null
       if (lastPick) { lastPick = null; applyHover() }
     },
+    aimTouch(e) {
+      if (!e || tool === 'none') {
+        if (!touchAim) return
+        touchAim = null
+        pointer = null
+        emitHover()
+        return
+      }
+      touchAim = deps.aim(e as MouseEvent)
+      pointer = touchAim
+      emitHover()
+      schedulePick()
+    },
+    getTouchAim: () => touchAim,
+    onFrame: (listener) => deps.onFrame?.(listener) ?? (() => undefined),
     click,
     doubleClick() {
       if (tool === 'none') return false

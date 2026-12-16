@@ -13,6 +13,7 @@ import type enBlog from '../locales/en/blog.json';
 import type enGeo from '../locales/en/geo.json';
 import type enSolar from '../locales/en/solar.json';
 import type enTour from '../locales/en/tour.json';
+import type enMeeting from '../locales/en/meeting.json';
 import type enClient from '../locales/en/client.json';
 import type enIds from '../locales/en/ids.json';
 import type enEir from '../locales/en/eir.json';
@@ -61,6 +62,7 @@ declare module 'i18next' {
       capture: typeof enCapture;
       solar: typeof enSolar;
       tour: typeof enTour;
+      meeting: typeof enMeeting;
       client: typeof enClient;
       verify: typeof enVerify;
       pro: typeof enPro;

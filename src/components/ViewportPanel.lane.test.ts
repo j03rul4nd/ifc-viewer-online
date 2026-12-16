@@ -80,3 +80,20 @@ describe('palettes stay in the viewer', () => {
     expect(useLaneStore.getState().claim).toBeNull()
   })
 })
+
+describe('docks on a phone', () => {
+  afterEach(() => { Reflect.deleteProperty(window, 'matchMedia') })
+
+  // The dock's wrapper covers the whole viewport. When it took the touches,
+  // nothing reached the model: measuring on a phone was impossible.
+  it('lets touches through to the model; only the card takes them', () => {
+    window.matchMedia = ((media: string) => ({
+      matches: true, media, addEventListener: () => undefined, removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia
+    render({ id: 'measurement', mobile: 'dock', widthPx: 288, open: true })
+    const w = wrapper('measurement')!
+    expect(w.hasAttribute('data-lane')).toBe(false) // the phone form
+    expect(w.className).toContain('pointer-events-none')
+    expect((w.firstElementChild as HTMLElement).className).toContain('pointer-events-auto')
+  })
+})

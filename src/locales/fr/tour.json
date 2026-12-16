@@ -1,5 +1,6 @@
 {
   "entry": "Visite",
+  "entryFull": "Visite et réunions",
   "autoTitle": "Visite de validation",
   "player": {
     "stepOf": "Étape {{current}} sur {{total}}",

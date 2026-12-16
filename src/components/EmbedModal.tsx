@@ -227,7 +227,8 @@ export default function EmbedModal({ defaultModelUrl, defaultLang, onClose }: Em
           <p className="text-[11px] text-[var(--text-faint)] leading-relaxed m-0 -mt-1">
             {t('embedModal.whereHint')}{' '}
             <a
-              href={`${(import.meta.env.BASE_URL ?? '/').replace(/\/$/, '')}/embed/`}
+              // What is set here goes along: the builder starts from it.
+              href={`${(import.meta.env.BASE_URL ?? '/').replace(/\/$/, '')}/embed/${defaultLang && defaultLang !== 'en' ? `${defaultLang}/` : ''}${embedUrl ? new URL(embedUrl).search : ''}`}
               target="_blank" rel="noopener noreferrer"
               className="text-[var(--accent-2)] hover:underline"
             >
