@@ -10,7 +10,7 @@ const browser = await chromium.launch({
   // A real GPU: on swiftshader a frame takes seconds and every tap becomes a hold.
   args: ['--ignore-gpu-blocklist', '--enable-gpu', `--use-angle=${process.env.ANGLE ?? 'gl-egl'}`],
 })
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'es-ES' })
+const ctx = await browser.newContext({ viewport: { width: +(process.env.W ?? 390), height: +(process.env.H ?? 844) }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'es-ES' })
 const page = await ctx.newPage()
 page.on('pageerror', (e) => console.log('PAGE ERROR', e.message))
 await page.goto(`${BASE}/?lang=es&model=/Ifc2x3_Duplex_Architecture.ifc`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
@@ -37,6 +37,12 @@ const state = () => page.evaluate(() => {
   return { tool: s.tool, draft: s.draftPoints, items: s.items.map((i) => ({ kind: i.kind, v: i.value ?? i.length ?? null, n: i.points.length })), cam: [c.x, c.y, c.z].map((v) => +v.toFixed(3)) }
 })
 const reset = () => page.evaluate(() => { const m = window.__measure.measure; m.cancelDraft(); m.clear(); m.setTool('none'); m.setTool('distance') })
+/** The state once `ok` holds, or after 5 s: a busy machine answers a pick late. */
+async function until(ok) {
+  let v = await state()
+  for (let i = 0; i < 25 && !ok(v); i++) { await sleep(200); v = await state() }
+  return v
+}
 /** One finger: press, optional drift, release. */
 async function finger(x, y, { hold = 80, drift = 0 } = {}) {
   await touch('touchStart', [[x, y]])
@@ -85,9 +91,13 @@ for (const [name, opts] of [
 ]) {
   await reset()
   await home() // a drifting finger orbits a little: A must still be on the model
-  await finger(...A, opts); const one = await state()
-  await finger(...B, opts); const two = await state()
-  check(name, one.draft === 1 && two.items.length === 1, JSON.stringify({ afterFirst: one.draft, items: two.items, aimed: await aims() }))
+  await finger(...A, opts); const one = await until((v) => v.draft === 1)
+  const under = await page.evaluate(async ([x, y]) => {
+    const el = document.elementFromPoint(x, y)
+    return `${el?.tagName}${el?.closest('[data-testid]')?.dataset.testid ?? ''} hit=${!!(await window.__measure.picker.pick(x, y, { snaps: null }))}`
+  }, [B[0] + (opts.drift ?? 0), B[1]])
+  await finger(...B, opts); const two = await until((v) => v.items.length === 1)
+  check(name, one.draft === 1 && two.items.length === 1, JSON.stringify({ afterFirst: one.draft, items: two.items, aimed: await aims(), under }))
 }
 
 // Gestures must NOT place points.
@@ -155,6 +165,48 @@ check('lifting places what the loupe showed', end.items.length === 1 && shown !=
 check('the loupe is gone', await page.locator('[data-testid="measure-loupe"]').count() === 0)
 check('the camera is given back', await page.evaluate(() => window.__measure.controls().enabled))
 await page.screenshot({ path: `${OUT}/5-done.png` })
+
+// Several points: an area is closed with the Finish button, an angle closes itself.
+const tool = (name) => page.getByRole('button', { name }).first().tap()
+const free2 = async () => page.evaluate(async () => {
+  const canvas = document.querySelector('canvas')
+  const out = []
+  for (let y = 5; y < innerHeight; y += 15) for (let x = 5; x < innerWidth; x += 15) {
+    if (document.elementFromPoint(x, y) === canvas && await window.__measure.picker.pick(x, y, { snaps: null })) out.push([x, y])
+  }
+  return out
+})
+await page.evaluate(() => window.__measure.measure.clear())
+await tool(/polígono|área/i); await sleep(400)
+const P = await free2()
+const corner = (fx, fy) => P.reduce((b, p) => { const d = (q) => Math.hypot(q[0] - innerW * fx, q[1] - innerH * fy); return d(p) < d(b) ? p : b })
+const { w: innerW, h: innerH } = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }))
+for (const c of [[0.25, 0.42], [0.45, 0.42], [0.35, 0.52]]) await finger(...corner(...c))
+await page.getByRole('button', { name: /terminar|finalizar|cerrar área/i }).first().tap().catch((e) => console.log(e.message.split('\n')[0]))
+await sleep(600)
+check('an area closes with the Finish button', (await state()).items.some((i) => i.kind === 'area'), JSON.stringify(await state()))
+await page.screenshot({ path: `${OUT}/6-area.png` })
+await page.evaluate(() => window.__measure.measure.clear())
+await tool(/ángulo/i); await sleep(400)
+for (const c of [[0.25, 0.42], [0.45, 0.42], [0.35, 0.52]]) await finger(...corner(...c))
+check('an angle takes three taps', (await state()).items.some((i) => i.kind === 'angle'), JSON.stringify(await state()))
+check('the performance card waits while measuring', await page.locator('[data-testid="perf-struggle-notice"]').count() === 0)
+
+// The other docks: the model behind them must still orbit.
+await page.evaluate(() => window.__measure.measure.clear())
+for (const name of [/^Secci[oó]n(es)?$|^Cortes?$/, /^Plantas?$|^Planos?( de planta)?$/]) {
+  await page.getByRole('button', { name: 'Herramientas' }).first().tap(); await sleep(1200)
+  if (!await page.getByText(name).count()) { console.log('menu:', (await page.locator('body').innerText()).slice(-700)); check(`menu entry ${name}`, false); continue }
+  await page.getByText(name).last().tap(); await sleep(1500)
+  await clearPromo()
+  const cells = await free2()
+  const from = cells[Math.floor(cells.length / 2)] ?? [195, 400]
+  const c0 = (await state()).cam
+  await finger(...from, { hold: 200, drift: 80 })
+  check(`${name}: the model answers with the dock open`, JSON.stringify((await state()).cam) !== JSON.stringify(c0), `${cells.length} cells`)
+  await page.screenshot({ path: `${OUT}/7-dock-${String(name).replace(/\W+/g, '').slice(0, 6)}.png` })
+  await home()
+}
 await browser.close()
 console.log(failed ? `${failed} FAILED` : 'all passed')
 process.exit(failed ? 1 : 0)

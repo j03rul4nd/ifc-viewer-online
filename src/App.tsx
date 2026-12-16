@@ -6141,7 +6141,8 @@ export default function App() {
       {largeFileDoorMb !== null && batchDoorCount === null && !showIdsModal && (
         <LargeFileDoor sizeMb={largeFileDoorMb} onClose={() => setLargeFileDoorMb(null)} />
       )}
-      {perfNotice && (
+      {/* Waits while a phone is measuring: there it covers the model and takes the taps. */}
+      {perfNotice && (isDesktop || railMeasurementTool === 'none') && (
         <PerfStruggleNotice
           report={perfNotice}
           onClose={() => setPerfNotice(null)}
