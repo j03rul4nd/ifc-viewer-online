@@ -196,6 +196,7 @@
     .alt { font-size: 15px; }
     .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
     .shot { margin: 40px 0 0; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
     .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
@@ -337,6 +338,11 @@ footer a:hover{color:var(--lc-text)!important}
             <img src="/images/landings/tender-requirements-register-eir-clauses-status.jpg" width="1600" height="1000" alt="病院の EIR の要求事項台帳：8 つの条項と節番号、確認方法（IDS ルール、ファイル名、手動承認、書類）、状態（達成・未達・未完了・対象外）" fetchpriority="high" />
           </picture></a>
           <figcaption>EIR から作った台帳。各行は条項と確認方法を保持し、状態はチェックボックスではなく証拠から決まります。</figcaption>
+        </figure>
+        <figure class="shot clip">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/tender.jpg" aria-label="入札要求事項台帳">
+            <source src="/media/launch/en/tender.mp4" type="video/mp4" />
+          </video>
         </figure>
       </div>
     </section>
