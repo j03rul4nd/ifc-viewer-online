@@ -1,5 +1,5 @@
 // What the issues ask for today, for the overview: late ones, and the ones the
-// newest delivery says should change state. Only the user's own, never samples.
+// newest delivery says should change state, and the copy nobody has made. Only the user's own, never samples.
 
 import { useMemo } from 'react'
 import { useJ } from '../projects/strings'
@@ -7,13 +7,15 @@ import { useProjects } from '../../../../lib/workspace/projects/store'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { byUrgency, isOpen, isOverdue, localDay, type Issue } from '../../../../lib/workspace/issues/model'
 import { useIssues } from '../../../../lib/workspace/issues/store'
+import { backupDue, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
+import { wsLocale } from '../../i18n'
 import { useChecks } from './shared'
 
 const NONE: Issue[] = []
 const titles = (l: readonly Issue[]): string => l.slice(0, 3).map((i) => `#${i.n} ${i.title}`).join(' · ') + (l.length > 3 ? '…' : '')
 
 export function useIssueAlerts(): Array<{ id: string; title: string; why: string; to: string }> {
-  const j = useJ(), issues = useIssues() ?? NONE, projects = useProjects(), checks = useChecks(issues, projects)
+  const j = useJ(), issues = useIssues() ?? NONE, projects = useProjects(), checks = useChecks(issues, projects), last = useLastBackup()
   return useMemo(() => {
     const today = localDay(), me = loadPerson().toLowerCase()
     const fixed = issues.filter((i) => isOpen(i) && checks.get(i.guid)?.state === 'fixed')
@@ -25,6 +27,7 @@ export function useIssueAlerts(): Array<{ id: string; title: string; why: string
       ...line('issues-late', j('Overdue issues: {{n}}', { n: late.length }), late),
       ...line('issues-back', j('Marked as done but still failing in the newest delivery: {{n}}', { n: back.length }), back),
       ...line('issues-fixed', j('Open issues already fixed in the newest delivery: {{n}}', { n: fixed.length }), fixed),
+      ...(backupDue(last, [...projects, ...issues]) ? [{ id: 'backup', title: j('Back up your projects and issues'), why: `${j('They are only in this browser.')} ${last ? j('Last backup: {{date}}.', { date: new Date(last).toLocaleDateString(wsLocale()) }) : j('No backup yet.')}`, to: 'projects' }] : []),
     ]
-  }, [issues, checks, j])
+  }, [issues, projects, last, checks, j])
 }

@@ -345,6 +345,7 @@
   "Cost of an hour (€)": "Cost d’una hora (€)",
   "Cost of an hour of that person (€)": "Cost d’una hora d’aquesta persona (€)",
   "Could not load": "No s'ha pogut carregar",
+  "Could not reach the server. Check your connection and try again.": "No s'ha pogut connectar amb el servidor. Revisa la connexió i torna-ho a provar.",
   "Could not reach the API ({{code}}). Showing sample data.": "No s'ha pogut connectar amb l'API ({{code}}). Es mostren dades d'exemple.",
   "Country": "País",
   "Create": "Crear",

@@ -345,6 +345,7 @@
   "Cost of an hour (€)": "1 時間あたりの費用 (€)",
   "Cost of an hour of that person (€)": "その担当者の 1 時間あたりの費用（€）",
   "Could not load": "読み込めませんでした",
+  "Could not reach the server. Check your connection and try again.": "サーバーに接続できませんでした。接続を確認してもう一度お試しください。",
   "Could not reach the API ({{code}}). Showing sample data.": "API に接続できません（{{code}}）。サンプルデータを表示しています。",
   "Country": "国",
   "Create": "作成",

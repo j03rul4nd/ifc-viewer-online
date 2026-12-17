@@ -55,6 +55,52 @@ function statedHeightOffsetM(g: GeorefExtraction): number {
   return Math.max(-MAX_STATED_HEIGHT_M, Math.min(MAX_STATED_HEIGHT_M, h))
 }
 
+// ── Site coordinates: the origin, not the centre ───────────────────────────────
+
+/**
+ * Beyond this the site coordinates cannot be the file origin's in any useful
+ * sense: the author gave the building's address and modelled far away from zero.
+ */
+const MAX_SITE_OFFSET_M = 2000
+
+/**
+ * Metres east and north from the file origin, which is the point
+ * `IfcSite.RefLatitude/RefLongitude` describes, to the model's centre.
+ *
+ * Treating that point as the centre put every such building off by half its
+ * plot: the Vienna sample (TU Wien) stood in the middle of Hochwaldweg, 18 m
+ * from a plot whose corner its own coordinates hit to the metre.
+ */
+function siteToCentre(bounds: ModelBoundsLike | null, rotationDeg: number): { east: number; north: number } {
+  if (!bounds) return { east: 0, north: 0 }
+  const c = bounds.coordination
+  const x = bounds.center.x - (c?.x ?? 0)
+  const y = -(bounds.center.z - (c?.z ?? 0))
+  if (!(Math.hypot(x, y) <= MAX_SITE_OFFSET_M)) return { east: 0, north: 0 }
+  const a = rotationDeg * DEG
+  return { east: x * Math.cos(a) - y * Math.sin(a), north: x * Math.sin(a) + y * Math.cos(a) }
+}
+
+/** Move a WGS84 point by metres. Good to millimetres over MAX_SITE_OFFSET_M. */
+function shiftLatLon(lat: number, lon: number, by: { east: number; north: number }, sign = 1): { lat: number; lon: number } {
+  if (by.east === 0 && by.north === 0) return { lat, lon }
+  const A = 6378137, E2 = 0.00669437999014, sin = Math.sin(lat * DEG), w = 1 - E2 * sin * sin
+  const metresPerRadLat = (A * (1 - E2)) / (w * Math.sqrt(w))
+  const metresPerRadLon = (A / Math.sqrt(w)) * Math.cos(lat * DEG)
+  return { lat: lat + (sign * by.north) / metresPerRadLat / DEG, lon: lon + (sign * by.east) / metresPerRadLon / DEG }
+}
+
+/**
+ * The coordinates to write into `IfcSite` so that reading the file back puts the
+ * model where `placement` has it: the inverse of rung 3 below. `rotationDeg` is
+ * the one in the FILE, because TrueNorth is not rewritten.
+ */
+export function siteCoordinatesFor(
+  placement: Pick<GeoPlacement, 'lat' | 'lon'>, bounds: ModelBoundsLike | null, rotationDeg: number,
+): { lat: number; lon: number } {
+  return shiftLatLon(placement.lat, placement.lon, siteToCentre(bounds, rotationDeg), -1)
+}
+
 // ── Extraction → placement ─────────────────────────────────────────────────────
 
 /**
@@ -72,10 +118,12 @@ export function placementFromExtraction(
   bounds: ModelBoundsLike | null,
 ): Result<GeoPlacement> {
   // Rung 3 — site lat/lon, already WGS84. Position is often coarse → approximate.
+  // It is where the file ORIGIN stands; the map is anchored at the model's centre.
   if (g.lat !== null && g.lon !== null) {
+    const at = shiftLatLon(g.lat, g.lon, siteToCentre(bounds, g.rotationDeg))
     return ok({
-      lat: g.lat,
-      lon: g.lon,
+      lat: at.lat,
+      lon: at.lon,
       rotationDeg: g.rotationDeg,
       heightOffsetM: statedHeightOffsetM(g),
       source: 'ifc',

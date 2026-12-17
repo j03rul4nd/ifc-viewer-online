@@ -4,8 +4,6 @@
 // Reserved sizes on every image, so nothing shifts as they arrive.
 
 import { homeLang } from './home-copy'
-import { FILM_COPY, FILM_CREDITS } from './home-film'
-import { HeroFilm } from './HomeFilm'
 import {
   COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, imageIn,
   SHOWCASE_COPY, examplesPath, type HomeImage, type ShotId,
@@ -17,16 +15,13 @@ function srcSet(img: HomeImage): string {
   return img.webp.map((w) => `${base()}${img.file}-${w}.webp ${w}w`).join(', ')
 }
 
-// ── Hero: the loop over its still, the film one press away ───────────────────
+// ── Hero: three IFC towers on the city ───────────────────────────────────────
 export function HeroFigure({ lang }: { lang: string }) {
   const c = SHOWCASE_COPY[homeLang(lang)]
   const sceneHref = `${import.meta.env.BASE_URL}${HERO_SCENE_QUERY}`
   return (
     <figure className="m-0 mt-8 sm:mt-11" data-testid="hero-figure">
-      <HeroFilm
-        lang={lang}
-        alt={c.heroAlt}
-        picture={
+      <div className="aspect-[4/3] sm:aspect-video overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
           <picture>
             <source media="(max-width: 639px)" type="image/webp" srcSet={`${base()}${HERO_MOBILE.file}`} width={HERO_MOBILE.width} height={HERO_MOBILE.height} />
             <source type="image/webp" srcSet={srcSet(HERO_IMAGE)} sizes="(max-width: 1240px) 100vw, 1200px" />
@@ -40,12 +35,10 @@ export function HeroFigure({ lang }: { lang: string }) {
               {...{ fetchpriority: 'high' }}
             />
           </picture>
-        }
-      />
+      </div>
       <figcaption className="mt-3 text-[13px] sm:text-[14px] leading-[1.5] text-[var(--text-dim)] flex flex-wrap gap-x-5 gap-y-1">
         <span className="max-w-[760px]">{c.heroCaption}</span>
         <a href={sceneHref} className="text-[var(--accent-2)] font-medium no-underline hover:underline underline-offset-2">{c.heroOpen} →</a>
-        <a href={`${import.meta.env.BASE_URL}${FILM_CREDITS.slice(1)}`} className="text-[var(--text-dim)] underline underline-offset-2 hover:text-[var(--text)]">{FILM_COPY[homeLang(lang)].credits}</a>
       </figcaption>
     </figure>
   )
