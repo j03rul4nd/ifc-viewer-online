@@ -47,7 +47,7 @@ page.on('filechooser', async (fc) => { log('filechooser'); await fc.setFiles(nex
 let nextFile = MODEL
 
 await page.addInitScript(({ light, lang }) => {
-  try { localStorage.setItem('ifc-locale', lang); localStorage.setItem('ifc.analytics.optout', '1'); if (light) localStorage.setItem('ifc-theme', 'light') } catch {}
+  try { localStorage.setItem('ifc-locale', lang); localStorage.setItem('ifc.analytics.optout', '1'); localStorage.setItem('ifc-theme', light ? 'light' : 'dark') } catch {}
   // Visible cursor: headless captures have none.
   const add = () => {
     if (document.getElementById('__rec_cursor')) return
@@ -77,7 +77,7 @@ async function moveTo(x, y, ms = 900) {
   mx = x; my = y
 }
 async function clickLoc(loc, { pause = 350, ms = 900, dx = 0.5, dy = 0.5 } = {}) {
-  await loc.waitFor({ state: 'visible', timeout: 20000 })
+  if (!(await waitSeen(loc, 40000))) throw new Error(`not visible: ${loc}`)
   await loc.scrollIntoViewIfNeeded().catch(() => {})
   const b = await loc.boundingBox()
   if (!b) throw new Error('no box')
@@ -86,14 +86,17 @@ async function clickLoc(loc, { pause = 350, ms = 900, dx = 0.5, dy = 0.5 } = {})
   await page.mouse.down(); await wait(80); await page.mouse.up()
 }
 const btn = (re) => page.getByRole('button', { name: re }).first()
-async function waitFor(fn, timeout = 60000, arg) {
-  const t0 = Date.now()
-  while (Date.now() - t0 < timeout) {
-    if (await page.evaluate(fn, arg).catch(() => false)) return true
-    await wait(400)
-  }
-  return false
+/** Long waits for the machine, cut out of the video: the take shows the product, not a busy recorder. */
+const cuts = []
+async function until(check, timeout) {
+  const t0 = now()
+  let ok = false
+  while (!ok && now() - t0 < timeout / 1000) { ok = await check().catch(() => false); if (!ok) await wait(400) }
+  if (now() - t0 > 3) cuts.push([t0 + 1.2, now() - 0.6])
+  return ok
 }
+const waitFor = (fn, timeout = 60000, arg) => until(() => page.evaluate(fn, arg), timeout)
+const waitSeen = (loc, timeout = 180000) => until(() => loc.isVisible(), timeout)
 
 const cues = []
 let flowFailed = false
@@ -138,7 +141,7 @@ async function openViewerWithModel() {
   if (await primary.isVisible().catch(() => false) && !(await page.evaluate(() => !!document.querySelector('canvas')))) {
     await clickLoc(primary, { ms: 700 }).catch(() => {})
   }
-  const ok = await waitFor(() => !!document.querySelector('canvas') && /Duplex/i.test(document.body.innerText) && !/loading|parsing/i.test(document.querySelector('[role=progressbar]')?.textContent || ''), 120000)
+  const ok = await waitFor(() => !!document.querySelector('canvas') && /Duplex/i.test(document.body.innerText) && !/loading|parsing/i.test(document.querySelector('[role=progressbar]')?.textContent || ''), 240000)
   log('model loaded', ok)
   await wait(3500)
 }
@@ -219,10 +222,11 @@ try {
     // report: health score → issues → export certificate/report
     cue('validate')
     await clickLoc(btn(new RegExp(`^\\s*${X('toolbar.validate').source}`, 'i')))
-    await waitFor(() => /health score/i.test(document.body.innerText) || document.querySelector('[title*="Health Score"]'), 60000)
+    const pill0 = page.locator('[title^="Health Score:"]').filter({ visible: true }).first()
+    await waitSeen(pill0)
+    await waitSeen(page.getByText('119', { exact: true }).filter({ visible: true }).first())
     await wait(2500)
     const size = page.getByText(/^2[.,]3\s*(MB|Mo)$/).first()
-    const pill0 = page.locator('[title^="Health Score:"]').filter({ visible: true }).first()
     await mark([btn(new RegExp(`^\\s*${X('toolbar.validate').source}`, 'i')), 'centre'], [size, 'centre'])
     callouts.at(-1)[0][1] = +(callouts.at(-1)[0][1] + 4.4).toFixed(1); callouts.at(-1)[1][1] = +(callouts.at(-1)[1][1] - 4.4).toFixed(1)
     await shot('step-1')
@@ -266,7 +270,7 @@ try {
 
 const videoPath = await page.video().path()
 await ctx.close()
-const raw = `${OUT}/${scene}${SFX}-raw.webm`
+const raw = `${OUT}/${scene}${SFX}${LIGHT ? "-light" : ""}-raw.webm`
 rmSync(raw, { force: true }); renameSync(videoPath, raw)
 const RECORDED = 'scripts/seo/offer-landings/recorded.json'
 /** Read again at write time: other languages may be recording too. */
@@ -278,19 +282,22 @@ function record(patch) {
 if (flowFailed) { await browser.close(); log('flow failed — raw kept, nothing encoded'); process.exit(1) }
 if (LIGHT) { rmSync(raw, { force: true }); await browser.close(); record({ calloutsLight: callouts }); log('light stills done'); process.exit(0) }
 
-// ── encode: trim the warm-up, drop audio, VP8 at a modest bitrate ────────────
+// ── encode: trim the warm-up, cut the machine's waits, no audio ─────────────
 const total = now()
 log('encoding…')
+const gaps = cuts.filter(([a]) => a > trim).map(([a, b]) => [a - trim, b - trim])
+/** A moment of the take on the timeline of the published video. */
+const at0 = (t) => { const x = t - trim; return Math.max(0, x - gaps.reduce((s, [a, b]) => s + Math.max(0, Math.min(x, b) - a), 0)) }
 const final = `${PUB}/${scene}-demo${SFX}.webm`
-const enc = (kbps, scale) => execFileSync(FF, ['-y', '-ss', trim.toFixed(2), '-i', raw, '-an',
-  '-vf', `scale=${scale}:flags=lanczos`, '-c:v', 'libvpx', '-b:v', `${kbps}k`, '-maxrate', `${Math.round(kbps * 1.5)}k`,
-  '-bufsize', `${kbps * 2}k`, '-qmin', '4', '-qmax', '50', '-deadline', 'good', '-cpu-used', '4', '-auto-alt-ref', '1', '-lag-in-frames', '16', final], { stdio: 'pipe' })
-enc(420, '1280:720')
-if (statSync(final).size > 4 * 1024 * 1024) enc(300, '960:540')
-log('video', final, (statSync(final).size / 1048576).toFixed(2), 'MB', 'trim', trim.toFixed(2), 'total', total.toFixed(1))
+const keep = gaps.length ? `select='not(${gaps.map(([a, b]) => `between(t,${a.toFixed(2)},${b.toFixed(2)})`).join('+')})',setpts=N/25/TB,` : ''
+const enc = (crf) => execFileSync(FF, ['-y', '-ss', trim.toFixed(2), '-i', raw, '-an', '-vf', `fps=25,${keep}scale=${W}:${H}:flags=lanczos`,
+  '-c:v', 'libvpx-vp9', '-crf', String(crf), '-b:v', '480k', '-row-mt', '1', '-threads', '4', '-cpu-used', '4', final], { stdio: 'pipe' })
+enc(38)
+if (statSync(final).size > 4 * 1024 * 1024) enc(46)
+log('video', final, (statSync(final).size / 1048576).toFixed(2), 'MB', 'trim', trim.toFixed(1), 'total', total.toFixed(1), 'cut', gaps.reduce((s, [a, b]) => s + b - a, 0).toFixed(1))
 
-const outCues = cues.map((c) => ({ start: +(c.start - trim).toFixed(2), end: +((c.end ?? total) - trim).toFixed(2), step: c.step }))
-record({ duration: Math.round(total - trim), cues: outCues.map((c) => [Math.round(c.start), Math.round(c.end)]), callouts })
+const outCues = cues.map((c) => [Math.round(at0(c.start)), Math.round(at0(c.end ?? total))])
+record({ duration: Math.round(at0(total)), cues: outCues, callouts })
 log('cues', JSON.stringify(outCues))
 
 // ── poster (+ webp via the browser's own encoder) ────────────────────────────

@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import {
   captionsSrc, COPY, demoHref, page, pagePath, posterSrc, render, stepSrc, videoSrc, vtt, SITEMAP_START,
 } from './generate-offer-landings'
-import { LANGS, OFFERS, PRICE, SLUGS, VIDEO } from './offer-landings/pages'
+import { LANGS, OFFERS, PRICE, SLUGS, video } from './offer-landings/pages'
 import type { Lang, Offer } from './offer-landings/types'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { DETAILS } from './offer-landings/details'
@@ -77,8 +77,8 @@ describe('offer landings: pages on disk', () => {
   })
   it('captions have one cue per line of the script', () => {
     each((o, l) => {
-      expect(vtt(o, l).split('-->').length - 1).toBe(VIDEO[o].cues.length)
-      expect(page(o, l).video.cues.length).toBe(VIDEO[o].cues.length)
+      expect(vtt(o, l).split('-->').length - 1).toBe(video(o, l).cues.length)
+      expect(page(o, l).video.cues.length).toBe(video(o, l).cues.length)
     })
   })
   it('every internal link leads to a page that exists', () => {
