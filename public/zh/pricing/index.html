@@ -272,6 +272,49 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
   body{padding-bottom:72px}
 }
 
+/* Phones: the four plans are one swipeable row with the price tabs on top, the comparison
+   is stacked cards, one fixed bar carries the action, and everything tappable is 44px tall. */
+.faq summary::after{margin-right:4px}
+@media (max-width:679px){
+  .acts .btn-s{display:none}
+  .theme{width:44px;height:44px}
+  .brand{min-height:44px}
+  .glance{position:sticky;top:65px;z-index:4;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;margin:0 -16px 16px;padding:8px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
+  .glance a{justify-content:space-between;gap:4px;min-height:60px;padding:8px;border-color:transparent;background:none;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1)}
+  .glance span{font-size:13px;line-height:1.2;letter-spacing:-.01em;white-space:normal;overflow:visible}
+  .glance span:lang(ja){word-break:auto-phrase;overflow-wrap:normal}
+  .glance a[aria-current]{background:var(--panel);border-color:var(--accent-text)}
+  .glance a[aria-current] span{color:var(--text)}
+  .bill{width:100%}
+  .bill label{flex:1 1 0;text-align:center}
+  .bill span{padding:11px 12px}
+  .cards{display:flex;gap:12px;margin:16px -16px 0;padding:0 16px 4px;align-items:flex-start;transition:height .4s cubic-bezier(.16,1,.3,1)}
+  .scenes{display:flex;gap:12px;margin:20px -16px 0;padding:0 16px 4px}
+  .scenes li{flex:0 0 calc(100% - 44px);scroll-snap-align:start}
+  .cards,.scenes{overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:0 16px;overscroll-behavior-x:contain;scrollbar-width:none}
+  .cards::-webkit-scrollbar,.scenes::-webkit-scrollbar{display:none}
+  .card{flex:0 0 calc(100% - 28px);scroll-snap-align:start;scroll-snap-stop:always}
+  .more-link,.mini .link,.ladder .link{display:flex;align-items:center;min-height:44px}
+  .more-link{justify-content:center}
+  .fold > summary{min-height:56px}
+  .chips span{padding:11px 16px}
+  .ladder li,.scenes li,.mini{padding:18px}
+  .ladder p,.scenes p,.mini .body{font-size:15px}
+  .story-clip video{aspect-ratio:4/5;width:100%;max-height:none;object-position:50% 42%;background:var(--panel)}
+  .cmp3{border:0;border-radius:0;overflow:visible}
+  .cmp3 table{display:block;min-width:0}
+  .cmp3 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cmp3 tbody{display:grid;gap:12px}
+  .cmp3 tr{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .cmp3 tbody th{display:block;padding:14px 16px 6px;border:0;font-size:var(--t-l);color:var(--text)}
+  .cmp3 tbody td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;padding:10px 16px;border:0;font-size:15px}
+  .cmp3 tbody td::before{content:attr(data-col);font-size:var(--t-s);line-height:1.75;color:var(--text-2)}
+  .cmp3 tbody td.us{padding:14px 16px;font-weight:600;border-top:1px solid var(--line);margin-top:4px}
+  .cmp3 tbody td.us::before{color:var(--accent-text);font-weight:600}
+  .foot{margin-top:48px}
+  .foot a,.langs span{display:inline-flex;align-items:center;min-height:44px;line-height:1.3}
+}
+
 .foot a:hover{color:var(--text)}
 .langs{display:flex;flex-wrap:wrap;gap:4px 0;margin-bottom:14px}
 .langs span{margin-right:16px;color:var(--text)}
@@ -390,7 +433,7 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
         <video muted loop playsinline preload="none" width="1280" height="720" poster="/media/pricing/pricing-story.jpg" data-clip data-wide="/media/pricing/pricing-story.mp4" data-tall="/media/pricing/pricing-story-vertical.mp4" data-tall-poster="/media/pricing/pricing-story-vertical.jpg" aria-label="基于可在查看器中打开的示例模型 Hotel Vela 渲染：问题显示为红色，修复后变为绿色，最后模型干净交付。"></video>
         <figcaption>基于可在查看器中打开的示例模型 Hotel Vela 渲染：问题显示为红色，修复后变为绿色，最后模型干净交付。</figcaption>
       </figure>
-      <ol class="scenes"><li><p class="scene-n">1 · 检查</p><h3>会导致模型被退回的问题</h3><p>打开 IFC，即可看到健康评分以及会导致模型被拒收的问题，用通俗的语言说明。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/validation-crop-zh.webp" type="image/webp" /><img src="/screens/proof/validation-crop-zh.jpg" width="1120" height="700" alt="真实截图：查看器中 IFC 模型的健康评分和校验问题" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · 修复</p><h3>一次性全部修复</h3><p>在浏览器中免费逐个修复，或使用认证包一次性全部修复。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/auto-fix-zh.webp" type="image/webp" /><img src="/screens/proof/auto-fix-zh.jpg" width="1120" height="700" alt="真实截图：含错误的 IFC 模型的校验面板，带证书一次性全部修复的选项以及问题列表" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">3 · 认证后发送</p><h3>修正后的 IFC + 带您标志的报告 + 可验证链接</h3><p>交付修正后的文件和一份客户可通过链接核验的报告。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/certificate-crop-zh.webp" type="image/webp" /><img src="/screens/proof/certificate-crop-zh.jpg" width="1120" height="700" alt="真实截图：交付报告结论“Meets the delivery requirements”及前几项已通过的检查" loading="lazy" decoding="async" /></picture></figure></li></ol>
+      <ol class="scenes"><li><p class="scene-n">1 · 检查</p><h3>会导致模型被退回的问题</h3><p>打开 IFC，即可看到健康评分以及会导致模型被拒收的问题，用通俗的语言说明。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/validation-crop-zh.webp" type="image/webp" /><img src="/screens/proof/validation-crop-zh.jpg" width="1120" height="700" alt="真实截图：查看器中 IFC 模型的健康评分和校验问题" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">2 · 修复</p><h3>一次性全部修复</h3><p>在浏览器中免费逐个修复，或使用认证包一次性全部修复。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/auto-fix-zh.webp" type="image/webp" /><img src="/screens/proof/auto-fix-zh.jpg" width="1120" height="700" alt="真实截图：含错误的 IFC 模型的校验面板，带证书一次性全部修复的选项以及问题列表" loading="lazy" decoding="async" /></picture></figure></li><li><p class="scene-n">3 · 认证后发送</p><h3>修正后的 IFC + 带您标志的报告 + 可验证链接</h3><p>交付修正后的文件和一份客户可通过链接核验的报告。</p><figure class="shot scene-shot"><picture><source srcset="/screens/proof/certificate-crop-zh.webp" type="image/webp" /><img src="/screens/proof/certificate-crop-zh.jpg" width="1120" height="700" alt="真实截图：交付报告结论“满足交付要求”及前几项已通过的检查" loading="lazy" decoding="async" /></picture></figure></li></ol>
     </section>
 
     <section class="sec wrap" id="workspace" aria-labelledby="ws-h">
@@ -409,7 +452,7 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">与常见做法对比</h2>
-      <div class="cmp3"><table><thead><tr><td></td><th scope="col">在 Revit 中手动处理</th><th scope="col">Solibri</th><th scope="col" class="us">IFC Viewer Online</th></tr></thead><tbody><tr><th scope="row">时间</th><td>每个模型数小时，逐个构件检查</td><td>安装并学会后速度快</td><td class="us">在浏览器中几分钟，无需安装</td></tr><tr><th scope="row">价格</th><td>Revit 许可费加上您的工时</td><td>每年 €1,428 起</td><td class="us">免费检查 · 一次性 €19 · Pro 每月 €29</td></tr><tr><th scope="row">隐私</th><td>留在您的电脑上</td><td>留在您的电脑上（桌面应用）</td><td class="us">免费检查在浏览器中运行：IFC 不会离开您的设备</td></tr></tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">在 Revit 中手动处理</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">时间</th><td role="cell" data-col="在 Revit 中手动处理">每个模型数小时，逐个构件检查</td><td role="cell" data-col="Solibri">安装并学会后速度快</td><td role="cell" data-col="IFC Viewer Online" class="us">在浏览器中几分钟，无需安装</td></tr><tr role="row"><th scope="row" role="rowheader">价格</th><td role="cell" data-col="在 Revit 中手动处理">Revit 许可费加上您的工时</td><td role="cell" data-col="Solibri">每年 €1,428 起</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查 · 一次性 €19 · Pro 每月 €29</td></tr><tr role="row"><th scope="row" role="rowheader">隐私</th><td role="cell" data-col="在 Revit 中手动处理">留在您的电脑上</td><td role="cell" data-col="Solibri">留在您的电脑上（桌面应用）</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查在浏览器中运行：IFC 不会离开您的设备</td></tr></tbody></table></div>
       <p class="anchor">Solibri 价格来自其公开价目表。时间仅供参考，取决于模型。</p>
     </section>
 
@@ -548,6 +591,18 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
      track('email_captured',{source:source,surface:'pricing',plan:p,already_subscribed:!!res.d.already});
      track('lead_submitted',{surface:'pricing',source:source,plan:p})}else{throw new Error()}})
    .catch(function(){msg.className='msg';msg.textContent=T.err;submit.disabled=false;track('pricing_email_error',{plan:p})})});
+
+// Phones: the price tabs and the swiped row of plans follow each other.
+var row=document.querySelector('.cards'),tabs=[].slice.call(document.querySelectorAll('.glance a'));
+if(row&&tabs.length){var cards=tabs.map(function(a){return document.getElementById(a.hash.slice(1))}),now=-1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var swiped=function(){return row.scrollWidth>row.clientWidth+4};
+  var mark=function(i){if(i===now)return;now=i;tabs.forEach(function(a,k){if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});fit()};
+  var fit=function(){row.style.height=swiped()&&now>=0?cards[now].offsetHeight+6+'px':''};
+  var sync=function(){if(!swiped())return;var x=row.scrollLeft,best=0,d=1e9;cards.forEach(function(c,k){var q=Math.abs(c.offsetLeft-cards[0].offsetLeft-x);if(q<d){d=q;best=k}});if(x>row.scrollWidth-row.clientWidth-8)best=cards.length-1;mark(best)};
+  var go=function(i,smooth){row.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:smooth&&!calm?'smooth':'auto'})};
+  row.addEventListener('scroll',function(){requestAnimationFrame(sync)},{passive:true});addEventListener('resize',function(){sync();fit()});document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',fit)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  tabs.forEach(function(a,i){a.addEventListener('click',function(e){if(!swiped())return;e.preventDefault();go(i,true);track('pricing_plan_tab',{plan:a.hash.slice(6)})})});
+  var at=tabs.findIndex(function(a){return a.hash===location.hash});if(at>0&&swiped())go(at,false);sync()}
 
 // Phones: the sticky bar steps aside while the hero, the plans' own buttons or the final form are on screen.
 var bar=document.getElementById('sticky-cta');

@@ -123,36 +123,43 @@ const REAL_CAPTURE_BY_KEY = {
   },
   'validate-ifc-locally-no-upload': {
     source: 'public/blog/images/ifc-model-checker-health-score-issue-in-3d.jpg',
+    light: true,
     badge: { en: 'LOCAL · NOTHING UPLOADED', es: 'EN LOCAL · SIN SUBIR NADA' },
     shortTitle: 'VALIDATE IFC LOCALLY',
   },
   'ifc-delivery-control-walkthrough': {
     source: 'public/blog/images/delivery-control-receiver-summary.jpg',
+    light: true,
     badge: { en: 'FREE · IN THE BROWSER', es: 'GRATIS · EN EL NAVEGADOR' },
     shortTitle: 'IFC DELIVERY CONTROL',
   },
   'ids-template-for-subcontractors': {
     source: 'public/blog/images/delivery-control-ids-sample-results.jpg',
+    light: true,
     badge: { en: 'SAMPLE IDS · DOWNLOAD', es: 'IDS DE EJEMPLO · DESCARGA' },
     shortTitle: 'IDS FOR SUBCONTRACTORS',
   },
   'ifc-handover-acceptance-iso-19650': {
     source: 'public/blog/images/delivery-control-requirements-package.jpg',
+    light: true,
     badge: { en: 'ISO 19650 · RECEIVER', es: 'ISO 19650 · QUIEN RECIBE' },
     shortTitle: 'IFC HANDOVER ACCEPTANCE',
   },
   'verifiable-ifc-quality-report': {
     source: 'public/blog/images/delivery-control-report-html.jpg',
+    light: true,
     badge: { en: 'SHA-256 · VERIFIABLE', es: 'SHA-256 · VERIFICABLE' },
     shortTitle: 'VERIFIABLE IFC REPORT',
   },
   'ifc-4-3-validation-false-positives': {
     source: 'public/blog/images/ifc-validation-errors-list-fix-guide.jpg',
+    light: true,
     badge: { en: 'IFC 4.3 · INFRASTRUCTURE', es: 'IFC 4.3 · INFRAESTRUCTURA' },
     shortTitle: 'IFC 4.3 FALSE POSITIVES',
   },
   'ids-check-local-workflow': {
     source: 'public/blog/images/ifc-ids-check-walls-fire-rating-result.jpg',
+    light: true,
     badge: { en: 'IDS · EVERY DELIVERY', es: 'IDS · CADA ENTREGA' },
     shortTitle: 'IDS ON EVERY DELIVERY',
   },
@@ -184,11 +191,13 @@ const REAL_CAPTURE_BY_KEY = {
   },
   'real-time-lidar-web-mcap': {
     source: 'public/blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
+    light: true,
     badge: { en: 'ACTUAL VIEWER · SIMULATED REPLAY', es: 'VISOR REAL · REPLAY SIMULADO' },
     shortTitle: 'IFC + LIDAR REPLAY',
   },
   'ifc-video-3d-terrain': {
     source: 'public/blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
+    light: true,
     badge: { en: 'ACTUAL IFC VIEWER CAPTURE', es: 'CAPTURA REAL DEL VISOR IFC' },
     shortTitle: 'IFC + 3D VIDEO',
   },
@@ -200,16 +209,19 @@ const REAL_CAPTURE_BY_KEY = {
   },
   'warehouse-ifc-moving-lidar-digital-twin': {
     source: 'public/blog/images/warehouse-ifc-moving-lidar-real-viewer.jpg',
+    light: true,
     badge: { en: 'ACTUAL VIEWER · SIMULATED MOTION', es: 'VISOR REAL · MOVIMIENTO SIMULADO' },
     shortTitle: 'WAREHOUSE IFC + LIDAR',
   },
   'construction-progress-ifc-temporal-point-cloud': {
     source: 'public/blog/images/construction-progress-ifc-lidar-real-viewer.jpg',
+    light: true,
     badge: { en: 'ACTUAL VIEWER · 4D REPLAY', es: 'VISOR REAL · REPLAY 4D' },
     shortTitle: '4D IFC + POINT CLOUD',
   },
   'utility-tunnel-ifc-mobile-lidar-inspection': {
     source: 'public/blog/images/utility-tunnel-ifc-lidar-real-viewer.jpg',
+    light: true,
     badge: { en: 'ACTUAL VIEWER · MOBILE LIDAR REPLAY', es: 'VISOR REAL · REPLAY LIDAR MÓVIL' },
     shortTitle: 'TUNNEL IFC + MOBILE LIDAR',
   },
@@ -401,7 +413,9 @@ html,body{width:${width}px;height:${height}px;overflow:hidden}
 body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#08090c;color:white;position:relative}
 .photo{position:absolute;inset:0;background-image:url('${imageDataUrl(ownSource(post))}');background-size:cover;background-position:center}
 .scrim{position:absolute;inset:0;background:
-  linear-gradient(180deg,rgba(5,7,12,.38) 0%,rgba(5,7,12,.02) 34%,rgba(5,7,12,.2) 52%,rgba(5,7,12,.94) 100%),
+  linear-gradient(180deg,${/* text on a light page needs a darker ground */ capture.light
+    ? 'rgba(5,7,12,.5) 0%,rgba(5,7,12,.06) 26%,rgba(5,7,12,.14) 38%,rgba(5,7,12,.86) 56%,rgba(5,7,12,.97) 100%'
+    : 'rgba(5,7,12,.38) 0%,rgba(5,7,12,.02) 34%,rgba(5,7,12,.2) 52%,rgba(5,7,12,.94) 100%'}),
   linear-gradient(90deg,rgba(5,7,12,.46) 0%,transparent 58%)}
 .top{position:absolute;left:${pad}px;right:${pad}px;top:${Math.round(pad*.72)}px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;padding:10px 15px;border-radius:13px;background:rgba(8,9,14,.76);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:${brandSize}px;font-weight:800}

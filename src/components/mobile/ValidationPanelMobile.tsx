@@ -205,7 +205,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
     if (result) {
       list.push(
         { key: 'share', label: t('actions.shareReport'), desc: t('actions.shareReportTitle'), tone: 'accent', icon: <ShareIcon />, onClick: onShareReport },
-        { key: 'ai', label: 'Copy for AI', desc: 'Plain-text report for Claude / ChatGPT', icon: <SparkIcon />, onClick: onCopyForAI },
+        { key: 'ai', label: t('actions.copyForAi'), desc: t('actions.copyForAiTitle'), icon: <SparkIcon />, onClick: onCopyForAI },
       )
       if (import.meta.env.VITE_REPORT_URL) {
         list.push({ key: 'badge', label: 'Copy badge', desc: 'Embeddable Health Score badge (markdown)', icon: <BadgeIcon />, onClick: onCopyBadge })

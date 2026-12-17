@@ -155,8 +155,8 @@ const T: DeliveryControlText = {
       { title: 'Leggi le specifiche fallite', body: 'Se una fallisce su tutti i modelli, riscrivila prima che qualcun altro la veda.' },
     ],
     shotIds: {
-      alt: 'Risultati della verifica della consegna con l’IDS di esempio: specifiche fallite elencate per modello con il numero di elementi',
-      caption: 'L’IDS di esempio eseguito sui modelli dimostrativi. Una specifica che fallisce ovunque è un problema di scrittura, non di modellazione.',
+      alt: 'Verifica della consegna con l’IDS di esempio: quattro modelli, quante delle cinque specifiche soddisfa ciascuno e il risultato',
+      caption: 'L’IDS di esempio eseguito sui modelli dimostrativi. Contano come soddisfatte solo le specifiche che hanno trovato qualcosa da verificare: un modello senza solai non soddisfa quella dei solai, ma nemmeno la viola.',
     },
     try2: 'Quando supera la verifica sui tuoi modelli, inviala insieme al link di controllo delle consegne. I subappaltatori eseguono esattamente la stessa verifica prima di consegnare, quindi la prima volta che vedi il loro modello l’IDS è già stato rispettato oppure le lacune sono già note.',
     growH: 'Far crescere l’IDS nel corso del progetto',

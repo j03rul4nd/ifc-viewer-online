@@ -416,7 +416,7 @@
     "brandLogo": "Logotip",
     "brandLogoTooBig": "Fes servir un PNG, JPEG o WebP de menys de 200 KB.",
     "brandRemove": "Treu el logotip",
-    "exportHtml": "Informe",
+    "exportHtml": "Informe de la porta de qualitat",
     "exportPdf": "PDF",
     "exportBcf": "BCF ({{count}})",
     "report": {
