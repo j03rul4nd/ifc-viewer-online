@@ -77,7 +77,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
         <summary className="cursor-pointer py-2 text-[13px]"><span className="inline-flex w-[calc(100%-20px)] justify-between gap-4 align-top"><span className="min-w-0 [overflow-wrap:anywhere]">{ruleName(rule, wsLocale())}</span><span className={`tabular-nums ${isRequirement(rule) ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{fmtInt(n)}</span></span></summary>
         {issues && <div className="pb-2 pl-4">
           {current && <div className="py-1">{t ? <Quiet onClick={() => goToIssue(t.n)}>{j('Issue #{{n}}', { n: t.n })}</Quiet> : <Quiet onClick={() => { saveNote(); setMaking(rule) }}>{j('Create an issue')}</Quiet>}</div>}
-          <IssueRows rows={where} max={50} /></div>}
+          <IssueRows rows={where} max={50} oneRule /></div>}
       </details>
     )
   }

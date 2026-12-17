@@ -12,15 +12,15 @@ import { useJ } from './strings'
 const SHOWN = 100
 export const signed = (n: number): string => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? `−${fmtInt(-n)}` : '±0')
 
-export function IssueRows({ rows, max = SHOWN }: { rows: StoredIssue[]; max?: number }) {
+export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: StoredIssue[]; max?: number; /** Under its own rule: no need to name it on every line. */ oneRule?: boolean }) {
   const j = useJ()
   return (
     <ul className="m-0 p-0 list-none text-[12.5px] max-h-[320px] overflow-y-auto">
       {rows.slice(0, max).map((i, k) => (
         <li key={k} className="py-1.5 border-b border-[var(--border)] last:border-b-0 min-w-0 [overflow-wrap:anywhere]">
           <span className="font-medium">{i.g ? (i.n && i.n !== '(empty)' ? i.n : i.c) : j('Whole file')}</span>
-          <span className="text-[var(--text-dim)]"> · {ruleName(i.r, wsLocale())}</span>
-          {i.g && <span className="block font-mono text-[11.5px] text-[var(--text-faint)]">{i.c} · {i.g}</span>}
+          {!oneRule && <span className="text-[var(--text-dim)]"> · {ruleName(i.r, wsLocale())}</span>}
+          {i.g && <span className="block font-mono text-[11.5px] text-[var(--text-faint)]">{i.n && i.n !== '(empty)' ? `${i.c} · ${i.g}` : i.g}</span>}
         </li>
       ))}
       {rows.length > max && <li className="py-1.5 text-[12px] text-[var(--text-faint)]">{j('and {{n}} more', { n: fmtInt(rows.length - max) })}</li>}

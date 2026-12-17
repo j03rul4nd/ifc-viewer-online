@@ -91,8 +91,9 @@ export const isRequirement = (rule: string): boolean => rule.startsWith(REQ)
 export const ruleName = (rule: string, locale: string): string => (isRequirement(rule) ? rule.slice(REQ.length) : getRuleLabel(rule, locale))
 
 interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string }> }> }
+/** An element without a name comes as its STEP number, which changes on every export: left out. */
 export const fromSpecs = (specs: readonly FailedSpec[], max = 10_000): StoredIssue[] =>
-  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: f.ifcClass, n: f.name, m: f.reasons.map((x) => x.code).join(' ') }))).slice(0, max)
+  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' ') }))).slice(0, max)
 
 /** Everything a delivery fails, with how many: the IDS first, then the rules by size. */
 export function failing(d: Pick<Delivery, 'byRule' | 'ids'>): Array<[string, number]> {

@@ -40,7 +40,7 @@ export default function FollowUpSettings({ project }: { project: Project }) {
         </select>
       </SettingRow>
       {f.open !== 'none' && (
-        <div className="px-4 sm:px-5 pb-4 grid gap-3 sm:grid-cols-2">
+        <div className="px-4 sm:px-5 py-4 grid gap-3 sm:grid-cols-2">
           <AssigneeField value={who} people={names} tt={tt} onChange={setWho} commit={() => set({ assignee: who })} />
           <Field label={j('Days to fix it')} hint={j('Leave it empty for no date.')}>
             <input className={`${inputClass} tabular-nums`} inputMode="numeric" value={days} maxLength={3} onChange={(e) => setDays(e.target.value.replace(/\D/g, ''))} onBlur={() => set({ days: days ? Number(days) : null })} />

@@ -43,7 +43,7 @@ describe('when a delivery arrives', () => {
     expect(s.deliver('v2', [st('b'), st('c')])).toEqual({ opened: 0, resolved: 0, reopened: 0, grown: 1 })
     expect(s.list[0].elements.map((e) => e.g)).toEqual(['a', 'b', 'c'])
     expect(s.deliver('v3', []).resolved).toBe(1)
-    expect(s.list[0].events.at(-1)).toMatchObject({ what: 'status', to: 'resolved', by: 'v3' })
+    expect(s.list[0].events.slice(-1)[0]).toMatchObject({ what: 'status', to: 'resolved', by: 'v3' })
     expect(s.deliver('v4', [st('a')])).toEqual({ opened: 0, resolved: 0, reopened: 1, grown: 0 })
     // Same elements again: nothing to add, nothing to say.
     expect(s.deliver('v5', [st('a')])).toEqual({ opened: 0, resolved: 0, reopened: 0, grown: 0 })
