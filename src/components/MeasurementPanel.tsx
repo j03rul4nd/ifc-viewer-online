@@ -36,6 +36,7 @@ import { useEditorStore } from '../stores/editorStore'
 import type { ViewerAPI } from '../lib/viewer'
 import { trackFeatureUsed } from '../lib/analytics'
 import { useIsMobile } from '../hooks/useIsMobile'
+import { useShortTouch } from '../hooks/useShortTouch'
 import { anyModalOpen } from '../lib/ui/modal-stack'
 import type {
   LengthUnit, MeasureItem, MeasureKind, MeasureSettings, MeasureToolId, RouteMode,
@@ -201,6 +202,8 @@ function DetailRow({ label, value, color }: { label: string; value: string; colo
 export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps) {
   const { t, i18n } = useTranslation('measurement')
   const isMobile = useIsMobile()
+  // A phone held sideways: one row of tools and one of modes, so the list keeps some room.
+  const short = useShortTouch()
   const measurementPanelOpen = useUIStore((s) => s.measurementPanelOpen)
   const setMeasurementPanelOpen = useUIStore((s) => s.setMeasurementPanelOpen)
   const toggleMeasurementPanel = useUIStore((s) => s.toggleMeasurementPanel)
@@ -685,7 +688,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
         </div>
 
         {/* Tools */}
-        <div className="shrink-0 grid grid-cols-3 gap-1 p-1.5">
+        <div className={['shrink-0 grid gap-1 p-1.5', short ? 'grid-cols-6' : 'grid-cols-3'].join(' ')}>
           {TOOLS.map((id, i) => {
             const Icon = TOOL_ICON[id]
             const active = tool === id
@@ -695,6 +698,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                 type="button"
                 aria-pressed={active}
                 title={`${t(`tools.${id}Hint`)} (${i + 1})`}
+                aria-label={t(`tools.${id}`)}
                 onClick={() => chooseTool(active ? 'none' : id)}
                 className={[
                   'relative flex flex-col items-center justify-center gap-0.5 h-[42px] px-1.5 rounded-[9px] transition-colors min-w-0 overflow-hidden',
@@ -703,9 +707,9 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
                     : 'text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
                 ].join(' ')}
               >
-                <Icon size={15} className="shrink-0" />
-                <span className="max-w-full truncate text-[11px] font-medium leading-tight">{t(`tools.${id}`)}</span>
-                {!isMobile && (
+                <Icon size={short ? 18 : 15} className="shrink-0" />
+                {!short && <span className="max-w-full truncate text-[11px] font-medium leading-tight">{t(`tools.${id}`)}</span>}
+                {!isMobile && !short && (
                   <span className={['absolute top-1 right-1.5 text-[8.5px] font-mono leading-none', active ? 'text-[var(--accent-contrast)]' : 'text-[var(--text-faint)]'].join(' ')}>
                     {i + 1}
                   </span>
@@ -719,24 +723,24 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
             is spelled out in the bar at the top of the viewport, where the eyes
             are — repeating it here cost the list its room in short windows. */}
         {tool !== 'none' && (tool === 'distance' || tool === 'area' || tool === 'dimension' || snapshot.draftPoints > 0) && (
-          <div className="shrink-0 px-2 pb-2 flex flex-col gap-1.5">
+          <div className={['shrink-0 flex flex-col gap-1.5', short ? '' : 'px-2 pb-2'].join(' ')}>
             {tool === 'distance' && (
-              <ModeRow wrap label={t('tools.distance')} value={snapshot.distanceMode} onChange={(m) => system?.setDistanceMode(m)}
+              <ModeRow wrap={!short} label={t('tools.distance')} value={snapshot.distanceMode} onChange={(m) => system?.setDistanceMode(m)}
                 options={DISTANCE_MODES.map(([value, Icon]) => ({ value, title: value === 'point' ? undefined : t(`modes.${value}Hint`), label: <><Icon size={12} />{t(`modes.${value}`)}</> }))} />
             )}
             {tool === 'distance' && snapshot.distanceMode === 'route' && (
               <RouteModeChips value={snapshot.routeMode} onChange={(m) => system?.setRouteMode(m)} disabled={snapshot.busy} />
             )}
             {tool === 'dimension' && (
-              <ModeRow wrap label={t('tools.dimension')} value={snapshot.dimensionMode} onChange={(m) => system?.setDimensionMode(m)}
+              <ModeRow wrap={!short} label={t('tools.dimension')} value={snapshot.dimensionMode} onChange={(m) => system?.setDimensionMode(m)}
                 options={DIMENSION_MODES.map(([value, Icon]) => ({ value, title: t(`modes.${value}Hint`), label: <><Icon size={12} />{t(`modes.${value}`)}</> }))} />
             )}
             {tool === 'area' && (
-              <ModeRow wrap label={t('tools.area')} value={snapshot.areaMode} onChange={(m) => system?.setAreaMode(m)}
+              <ModeRow wrap={!short} label={t('tools.area')} value={snapshot.areaMode} onChange={(m) => system?.setAreaMode(m)}
                 options={AREA_MODES.map(([value, Icon]) => ({ value, title: value === 'face' ? t('modes.faceHint') : undefined, label: <><Icon size={12} />{t(`modes.${value}`)}</> }))} />
             )}
             {snapshot.draftPoints > 0 && (
-              <div className="flex flex-col gap-1">
+              <div className={['flex flex-col gap-1', short ? 'px-2 pb-2' : ''].join(' ')}>
                 <div className="flex gap-1.5">
                   {snapshot.canFinish && (
                     <button type="button" onClick={() => system?.finishDraft()}
@@ -875,7 +879,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
       </ViewportPanel>
 
       {measurementPanelOpen && (
-        <MeasureHud system={system} snapshot={snapshot} hover={hover} canvas={viewerApiRef.current?.getCanvas() ?? null} showMarker={!isMobile} />
+        <MeasureHud system={system} snapshot={snapshot} hover={hover} canvas={viewerApiRef.current?.getCanvas() ?? null} showMarker={!isMobile && !short} />
       )}
     </>
   )

@@ -261,6 +261,7 @@ import { useEditorHistory } from './hooks/useEditorHistory'
 import { useValidationRunner } from './hooks/useValidationRunner'
 import { useElementFocus } from './hooks/useElementFocus'
 import { usePersistedPreferences } from './hooks/usePersistedPreferences'
+import { isShortTouch, useFoldWhenShort } from './hooks/useShortTouch'
 import { useValidationStore } from './stores/validationStore'
 import { useUIStore } from './stores/uiStore'
 import { canonicalIfcType } from './lib/url-params'
@@ -1711,6 +1712,7 @@ export default function App() {
 
   // Persist tree preferences across sessions
   usePersistedPreferences()
+  useFoldWhenShort()
 
   // Validation lifecycle
   const validation = useValidationRunner()
@@ -1834,7 +1836,7 @@ export default function App() {
       // First model into an empty scene only: a drawer the user collapsed is
       // not reopened by later loads (the strip still shows the score and
       // counts). A panel that reappears on its own reads as a bug.
-      const isPhone = window.matchMedia('(max-width: 767px)').matches
+      const isPhone = isShortTouch() || window.matchMedia('(max-width: 767px)').matches
       // Revision compare loads A and B into the scene: no panel, no validation run.
       const rc = useRevisionStore.getState()
       const comparing = rc.active || rc.phase === 'reading'

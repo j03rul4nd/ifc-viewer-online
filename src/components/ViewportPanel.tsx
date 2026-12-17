@@ -31,6 +31,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useIsMobile } from '../hooks/useIsMobile'
+import { useShortTouch } from '../hooks/useShortTouch'
 import { MobileSheet } from './mobile/MobileSheet'
 import { useViewportPanel } from '../hooks/useViewportPanel'
 import { useLaneStore } from '../stores/laneStore'
@@ -100,6 +101,7 @@ export function ViewportPanel({
   anchor = 'center', centerShift, maxHeight, peek = false, collapseKey = null, children,
 }: ViewportPanelProps) {
   const isMobile = useIsMobile()
+  const short = useShortTouch()
 
   // One-at-a-time and Escape-to-close come from being a ViewportPanel, not from
   // each panel remembering to wire them. The rules live in lib/ui/panel-registry;
@@ -210,7 +212,8 @@ export function ViewportPanel({
     // To the LEFT of the rail, which is the panel's own minimised form. Sharing
     // the edge with it would put the card on top of the control that closes it.
     right: 'var(--panel-rail-clearance)',
-    top: '3.5rem',
+    // A phone held sideways has no height to leave empty above the card.
+    top: short ? '0.5rem' : '3.5rem',
     bottom: laneBottomCss(overDrawer),
   }
   if (maxHeight) style.maxHeight = maxHeight
