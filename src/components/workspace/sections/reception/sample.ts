@@ -50,7 +50,8 @@ export interface RxDelivery {
   /** null = the file could not be read (not an IFC, or damaged). */
   score: number | null
   sizeMb: number
-  profileVersion: number
+  /** Missing when the server does not say which version it was checked against. */
+  profileVersion?: number
   failures: RxFailure[]
   verdict: Verdict
   reasons: string[]
