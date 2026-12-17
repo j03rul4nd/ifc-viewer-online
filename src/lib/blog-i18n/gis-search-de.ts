@@ -50,6 +50,11 @@ const T: GisSearchText = {
       { title: 'GIS-Dateien ablegen', body: 'Ziehen Sie sie auf die Seite oder nutzen Sie „Daten hinzufügen“. Bei einem GeoPackage haken Sie die gewünschten Ebenen an.' },
       { title: 'Nach dem einfärben, was zählt', body: 'Öffnen Sie „Datenebenen“ und wählen Sie ein Feld, etwa die Flächennutzung. Farben und Legende ergeben sich aus Ihren eigenen Daten.' },
     ],
+    clip: {
+      title: 'Ein IFC-Modell, GIS-Ebenen und das amtliche Luftbild auf einer Karte',
+      description: 'Ein viergeschossiges Bürogebäude als IFC steht allein. Darunter erscheint die Flächennutzung, dann die Stadt in 3D, dann die Bäume. Das amtliche Luftbild ersetzt die flachen Farben, und zwei weitere IFC-Modelle landen an ihrem Platz.',
+      caption: 'Sechsundzwanzig Sekunden, ohne Ton. Gebäude, Stadt, Bäume und Luftbild sind offene Daten aus Aachen; das Bild ist eine Animation, keine Bildschirmaufnahme.',
+    },
     shot: {
       alt: 'Der Viewer mit drei IFC-Modellen im Modellbaum und, auf der Karte, grauen Stadtgebäuden, farbiger Flächennutzung und grünen Bäumen über einem Luftbild',
       caption: 'Drei IFC-Modelle, zwei GeoPackage-Ebenen und zwei GeoJSON-Dateien auf dem amtlichen Luftbild. Daten: Geobasis NRW und Stadt Aachen.',

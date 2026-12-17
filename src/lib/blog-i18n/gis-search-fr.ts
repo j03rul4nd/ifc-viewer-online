@@ -50,6 +50,11 @@ const T: GisSearchText = {
       { title: 'Déposez les fichiers SIG', body: 'Déposez-les sur la page ou passez par Ajouter des données. Avec un GeoPackage, cochez les couches voulues.' },
       { title: 'Colorez selon ce qui compte', body: 'Ouvrez Couches de données et choisissez un champ, par exemple l’occupation du sol. Les couleurs et la légende viennent de vos propres données.' },
     ],
+    clip: {
+      title: 'Un modèle IFC, des couches SIG et la photo aérienne officielle sur une même carte',
+      description: 'Un immeuble de bureaux de quatre niveaux en IFC apparaît seul. L’occupation du sol arrive dessous, puis la ville en 3D, puis les arbres. La photo aérienne officielle remplace les aplats de couleur et deux autres modèles IFC se posent chacun à leur place.',
+      caption: 'Vingt-six secondes, sans son. Le bâtiment, la ville, les arbres et la photo sont des données ouvertes d’Aix-la-Chapelle ; l’image est une animation, pas une capture d’écran.',
+    },
     shot: {
       alt: 'La visionneuse avec trois maquettes IFC dans l’arborescence et, sur la carte, les bâtiments gris de la ville, l’occupation du sol en couleurs et des arbres verts sur une photo aérienne',
       caption: 'Trois maquettes IFC, deux couches GeoPackage et deux fichiers GeoJSON sur la photo aérienne officielle. Données : Geobasis NRW et Stadt Aachen.',

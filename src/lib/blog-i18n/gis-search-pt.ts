@@ -50,6 +50,11 @@ const T: GisSearchText = {
       { title: 'Solte os arquivos GIS', body: 'Solte-os na página ou use “Adicionar dados”. Com um GeoPackage, marque as camadas que você quer.' },
       { title: 'Pinte pelo que importa', body: 'Abra “Camadas de dados” e escolha um campo, como o uso do solo. As cores e a legenda saem dos seus próprios dados.' },
     ],
+    clip: {
+      title: 'Um modelo IFC, camadas GIS e a foto aérea oficial no mesmo mapa',
+      description: 'Um edifício de escritórios de quatro andares em IFC aparece sozinho. Embaixo chega o uso do solo, depois a cidade em 3D e depois as árvores. A foto aérea oficial substitui as cores planas e outros dois modelos IFC caem cada um no seu lugar.',
+      caption: 'Vinte e seis segundos, sem som. O edifício, a cidade, as árvores e a foto são dados abertos de Aachen; a imagem é uma animação, não uma gravação de tela.',
+    },
     shot: {
       alt: 'O visualizador com três modelos IFC na árvore e, no mapa, edifícios cinza da cidade, uso do solo em cores e árvores verdes sobre uma foto aérea',
       caption: 'Três modelos IFC, duas camadas GeoPackage e dois arquivos GeoJSON sobre a foto aérea oficial. Dados: Geobasis NRW e Stadt Aachen.',

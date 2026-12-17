@@ -59,6 +59,7 @@ export type GisSearchText = {
     stepsH: string
     steps: Steps
     shot: Shot
+    clip: Clip
     demoH: string
     demo1: Linked
     demo2: string
@@ -145,6 +146,7 @@ export function buildGisSearchPosts(t: GisSearchText): BlogPost[] {
         { type: 'p', text: f.intro1 },
         { type: 'p', text: f.intro2 },
         { type: 'takeaways', items: f.takeaways },
+        clip('gis-map', f.clip),
         { type: 'h2', text: f.tableH },
         table(f.table),
         { type: 'h2', text: f.dimH },
@@ -255,6 +257,11 @@ export const GIS_SEARCH_TEXT_EN: GisSearchText = {
       { title: 'Drop the GIS files', body: 'Drop them on the page, or use Add data. With a GeoPackage, tick the layers you want.' },
       { title: 'Colour by what matters', body: 'Open Data layers and choose a field, such as land use. The colours and the legend come from your own data.' },
     ],
+    clip: {
+      title: 'An IFC model, GIS layers and an official aerial photo on one map',
+      description: 'A four-storey office IFC stands alone. Land use arrives under it, then the city in 3D, then the trees. The official aerial photo replaces the flat colours, and two more IFC models land in their own place.',
+      caption: 'Twenty-six seconds, no sound. Building, city, trees and photo are open data from Aachen; the picture is an animation, not a screen recording.',
+    },
     shot: {
       alt: 'The viewer with three IFC models in the tree and, on the map, grey city buildings, coloured land use and green trees over an aerial photo',
       caption: 'Three IFC models, two GeoPackage layers and two GeoJSON files on the official aerial photo. Data: Geobasis NRW and Stadt Aachen.',
