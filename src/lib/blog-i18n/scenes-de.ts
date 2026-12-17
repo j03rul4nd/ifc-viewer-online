@@ -12,6 +12,8 @@ registerSceneCopy('de', {
     severity: ["Viele kleine Warnungen gegen einen Strukturfehler", "Fenster und Türen mit Warnungen lassen das Modell brauchbar. Ein Geschoss, das seinen Platz in der Struktur verliert, macht die Datei unbrauchbar für die Übergabe."],
     lighten: ["Leichtere IFC-Datei: weglassen, was niemand braucht", "144 Möbel und 49 Türen verlassen das Modell. Tragwerk und Hülle bleiben, und beim Empfänger öffnet sich eine leichtere Datei."],
     wallpset: ["Was eine IFC-Datei über eine einzige Wand weiß", "Eine Außenwand tritt mit ihren Eigenschaften aus dem Gebäude. IsExternal und LoadBearing kommen vom Typ; FireRating fehlt."],
+    adrift: ["Ein Modell im Meer und sein Weg nach Hause", "Ein Büromodell ohne echte Koordinaten treibt im Meer. Mit den richtigen, E 292082.40, N 5630531.30, landet es auf seinem Grundstück in Aachen, mitten zwischen den Nachbarn."],
+    storm: ["Zwei Stunden Starkregen um ein IFC-Gebäude", "120 mm Regen in zwei Stunden auf dem echten Gelände eines Areals in Aachen. Das Wasser sammelt sich in den Senken und vor dem Gebäude. Eine Orientierung, kein zertifiziertes Gutachten."],
   },
   stills: {
     'ifc-export-missing-walls': ["Bürogebäude mit getrennten Geschossen; die Wände von Geschoss 01 fehlen, ein Etikett zeigt IfcWall", "Die 21 Wände eines Geschosses haben den Export nicht überstanden. Ohne Zählung nach Klassen fällt das kaum auf."],

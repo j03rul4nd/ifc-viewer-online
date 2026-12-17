@@ -12,6 +12,8 @@ registerSceneCopy('ca', {
     severity: ["Molts avisos lleus davant d’un error estructural", "Finestres i portes amb avisos deixen un model utilitzable. Una sola planta que perd el seu lloc a l’estructura fa que el fitxer no es pugui enviar."],
     lighten: ["Un IFC més lleuger: treu el que ningú ha demanat", "Surten del model 144 mobles i 49 portes. Es queden l’estructura i l’envolupant, i qui el rep obre un fitxer més lleuger."],
     wallpset: ["El que sap un fitxer IFC d’un sol mur", "Un mur exterior surt de l’edifici amb les seves propietats. IsExternal i LoadBearing venen del seu tipus; FireRating no hi és."],
+    adrift: ["Un model al mar i com torna a casa", "Un model d’oficines exportat sense coordenades reals flota al mar. Amb les seves, E 292082.40, N 5630531.30, cau a la seva parcel·la d’Aquisgrà, entre els veïns."],
+    storm: ["Dues hores de pluja intensa al voltant d’un edifici IFC", "120 mm de pluja en dues hores sobre el terreny real d’una zona d’Aquisgrà. L’aigua s’acumula a les zones baixes i davant de l’edifici. És orientatiu, no un estudi certificat."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifici d’oficines amb les plantes separades; falten els murs de la planta 01 i una etiqueta diu IfcWall", "Els 21 murs d’una planta s’han perdut en l’exportació. Si no comptes per classe, és fàcil no veure-ho."],

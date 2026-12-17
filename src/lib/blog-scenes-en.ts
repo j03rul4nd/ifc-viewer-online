@@ -12,6 +12,8 @@ registerSceneCopy('en', {
     severity: ["Many small warnings against one structural error", "Windows and doors with warnings leave a usable model. One storey that loses its place in the structure makes the file unfit to send."],
     lighten: ["A lighter IFC: leave out what nobody asked for", "144 pieces of furniture and 49 doors leave the model. Structure and envelope stay, and the file is lighter for whoever receives it."],
     wallpset: ["What an IFC file knows about one wall", "An exterior wall steps out with its properties. IsExternal and LoadBearing come from its type; FireRating is not there."],
+    adrift: ["A model in the sea, and how it gets home", "An office model exported without real coordinates drifts in the sea. Given its real ones, E 292082.40, N 5630531.30, it lands on its plot in Aachen among its neighbours."],
+    storm: ["Two hours of heavy rain around an IFC building", "120 mm of rain in two hours over the real terrain of a site in Aachen. The water gathers in the low ground and in front of the building. It is a guide, not a certified study."],
   },
   stills: {
     'ifc-export-missing-walls': ["Office building with its storeys separated; the walls of storey 01 are gone and a label reads IfcWall", "The 21 walls of one storey did not make it through the export. Without a count by class it is easy to miss."],
