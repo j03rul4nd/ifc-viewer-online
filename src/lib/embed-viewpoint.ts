@@ -8,9 +8,9 @@ import { fitPose, PRESET_VIEW } from './camera-framing'
 import { clippingPlanesFromCuts, currentSceneDatum, cutsFromClippingPlanes, shiftViewpoint } from './bcf-viewpoint'
 
 type Cam = Pick<ViewerHandle, 'getCameraViewpoint' | 'setCameraViewpoint' | 'getSectionPlanes' | 'applySectionPlanes' | 'takeSnapshot'>
-type Finder = Pick<ViewerAPI, 'findElements' | 'clearSelection' | 'setPresentationLook' | 'getElementsBox' | 'setCameraLookAt'>
+type Finder = Pick<ViewerAPI, 'findElements' | 'clearSelection' | 'setSpotlight' | 'getElementsBox' | 'setCameraLookAt'>
 
-const MAX_SHOWN = 500
+const MAX_SHOWN = 3000
 
 export function takeViewpoint(viewer: Cam): BcfViewpoint | null {
   const cam = viewer.getCameraViewpoint()
@@ -50,8 +50,6 @@ export async function showViewpoint(viewer: Cam, finder: Finder, vp: BcfViewpoin
   }
   // Painted, with the rest faded: an element behind a wall has to show. Waits
   // until it is drawn, so a picture taken next has it too.
-  await finder.setPresentationLook(hits.length
-    ? { base: 'ghost', baseColor: '#8f949c', baseOpacity: 0.16, focusTypes: [], focusColor: null, hideGrid: true, overrides: [...byModel].map(([modelId, ids]) => ({ modelId, ids, color: '#d6402b' })) }
-    : null)
+  await finder.setSpotlight(hits.length ? [...byModel].map(([modelId, ids]) => ({ modelId, ids })) : null)
   return { found: hits.length, of: guids.length }
 }

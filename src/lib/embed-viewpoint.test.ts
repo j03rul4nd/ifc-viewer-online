@@ -6,7 +6,7 @@ const cam = { position: { x: 10, y: 2, z: 5 }, direction: { x: 0, y: 0, z: -1 },
 const viewer = () => ({ getCameraViewpoint: () => cam, setCameraViewpoint: vi.fn(), getSectionPlanes: () => [{ point: { x: 1, y: 0, z: 0 }, normal: { x: 1, y: 0, z: 0 } }], applySectionPlanes: vi.fn(), takeSnapshot: () => 'data:image/png;base64,AA' })
 const finder = (found: string[]) => ({
   findElements: vi.fn(async () => found.map((g, i) => ({ expressId: i + 1, modelId: 'm', globalId: g, ifcClass: 'IFCDOOR', name: g }))),
-  clearSelection: vi.fn(), setPresentationLook: vi.fn(async () => undefined), setCameraLookAt: vi.fn(),
+  clearSelection: vi.fn(), setSpotlight: vi.fn(async () => undefined), setCameraLookAt: vi.fn(),
   getElementsBox: vi.fn(async () => ({ min: { x: 0, y: 0, z: 0 }, max: { x: 1, y: 2, z: 1 } })),
 }) as unknown as Parameters<typeof showViewpoint>[1]
 afterEach(() => setSceneDatumProvider(() => null))
@@ -26,8 +26,8 @@ it('without a camera goes to the elements, paints them and counts the ones missi
   expect(await showViewpoint(v, f, { guid: 'x', componentGuids: ['a', 'b', 'c', 'a'] })).toEqual({ found: 2, of: 3 })
   expect(v.setCameraViewpoint).not.toHaveBeenCalled()
   expect(f.setCameraLookAt).toHaveBeenCalled()
-  expect(vi.mocked(f.setPresentationLook).mock.calls[0][0]?.overrides).toEqual([{ modelId: 'm', ids: [1, 2], color: '#d6402b' }])
+  expect(f.setSpotlight).toHaveBeenCalledWith([{ modelId: 'm', ids: [1, 2] }])
   // The next issue has none of its elements here: nothing stays painted.
   const g = finder([]); await showViewpoint(v, g, { guid: 'x', componentGuids: ['z'] })
-  expect(g.setPresentationLook).toHaveBeenCalledWith(null)
+  expect(g.setSpotlight).toHaveBeenCalledWith(null)
 })

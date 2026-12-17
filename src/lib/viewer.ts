@@ -476,6 +476,12 @@ export interface ViewerAPI {
    */
   setPresentationLook(look: PresentationLook | null): Promise<void>
   /**
+   * Paint some elements and fade the rest, for going from one to the next.
+   * Only the first call repaints the whole model; after that only what changes
+   * does. null puts the category palette back. Resolves once it is drawn.
+   */
+  setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[] }> | null): Promise<void>
+  /**
    * Cut the scene with one plane for a capture, and paint the cut solids in
    * `poche` (the architectural section fill). Keeps the side the normal points
    * TOWARD: normal (0,-1,0) through y=h keeps everything below h — a plan cut.
@@ -2189,13 +2195,59 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   })
 
+  // What setSpotlight() left painted, per model; null when something else owns the colours.
+  let spotlight: Map<string, Set<number>> | null = null
+  let spotQueue: Promise<void> = Promise.resolve()
+  const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
+  const SPOT_MAT = lookMaterial(SPOT_COLOR), SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY)
+
+  async function paintLook(look: PresentationLook | null): Promise<void> {
+    spotlight = null
+    if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
+    if (modelObjects.size === 0) return
+    for (const [modelId, model] of modelObjects) {
+      const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
+      // resetHighlight clears without creating materials (resetColor/resetOpacity
+      // would append one per item — see lookMaterial()).
+      await model.resetHighlight(undefined)
+      if (!look) { await paintPalette(model, typeMap); continue }
+
+      const focus = new Set(look.focusTypes.map((t) => t.toUpperCase()))
+      const focusIds: number[] = []
+      const restIds: number[] = []
+      for (const [localId, rawType] of typeMap) {
+        const t = rawType.toUpperCase()
+        if (focus.has(t) || focus.has(canonicalType(rawType))) focusIds.push(localId)
+        else restIds.push(localId)
+      }
+      const opacity = look.modelOpacities?.[modelId] ?? look.baseOpacity
+      if (look.base === 'original') {
+        await paintPaletteFlat(model, new Map(restIds.map((id) => [id, typeMap.get(id)!])))
+      } else if (restIds.length) {
+        await model.highlight(restIds, lookMaterial(look.modelColors?.[modelId] ?? look.baseColor, opacity))
+      }
+      if (focusIds.length) {
+        if (look.focusColor) await model.highlight(focusIds, lookMaterial(look.focusColor))
+        else await paintPaletteFlat(model, new Map(focusIds.map((id) => [id, typeMap.get(id)!])))
+      }
+      for (const o of look.overrides ?? []) {
+        if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, lookMaterial(o.color))
+      }
+    }
+    // Every highlight was reset: a look owns the colours; without one the twin comes back.
+    twinSuppressed = !!look
+    scheduleTwin(true)
+    await fragmentsManager.core.update(true)
+  }
+
   /** Reset an element's highlight, then restore the overlay colour it should keep
    *  (issue / IDS-fail / ghost) so hover & selection never erase the overlay. */
   async function resetHighlightPreservingOverlay(
     model: FRAGS.FragmentsModel, modelId: string, localId: number,
   ): Promise<void> {
     await model.resetHighlight([localId])
-    const mat = overlay.materialFor(modelId, localId) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
+    const lit = spotlight && !overlayActive ? spotlight.get(modelId) : undefined
+    const mat = overlay.materialFor(modelId, localId) ?? (lit ? (lit.has(localId) ? SPOT_MAT : SPOT_REST_MAT) : null) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
     if (mat) {
       try { await model.highlight([localId], mat) } catch (e) {
         console.debug('[Viewer] restore overlay highlight failed:', e instanceof Error ? e.message : e)
@@ -3997,43 +4049,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
     },
 
-    async setPresentationLook(look) {
-      if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
-      if (modelObjects.size === 0) return
-      for (const [modelId, model] of modelObjects) {
-        const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
-        // resetHighlight clears without creating materials (resetColor/resetOpacity
-        // would append one per item — see lookMaterial()).
-        await model.resetHighlight(undefined)
-        if (!look) { await paintPalette(model, typeMap); continue }
-
-        const focus = new Set(look.focusTypes.map((t) => t.toUpperCase()))
-        const focusIds: number[] = []
-        const restIds: number[] = []
-        for (const [localId, rawType] of typeMap) {
-          const t = rawType.toUpperCase()
-          if (focus.has(t) || focus.has(canonicalType(rawType))) focusIds.push(localId)
-          else restIds.push(localId)
+    setSpotlight(groups) {
+      // One at a time: two quick steps must not mix their colours.
+      spotQueue = spotQueue.catch(() => undefined).then(async () => {
+        const want = groups && new Map([...modelObjects.keys()].map((id) => [id, new Set(groups.filter((g) => g.modelId === id).flatMap((g) => g.ids))]))
+        const was = spotlight
+        if (!want || !was || overlayActive || was.size !== want.size || [...want.keys()].some((id) => !was.has(id))) {
+          await paintLook(want && {
+            base: 'ghost', baseColor: SPOT_REST, baseOpacity: SPOT_REST_OPACITY, focusTypes: [], focusColor: null, hideGrid: true,
+            overrides: [...want].map(([modelId, ids]) => ({ modelId, ids: [...ids], color: SPOT_COLOR })),
+          })
+          spotlight = want
+          return
         }
-        const opacity = look.modelOpacities?.[modelId] ?? look.baseOpacity
-        if (look.base === 'original') {
-          await paintPaletteFlat(model, new Map(restIds.map((id) => [id, typeMap.get(id)!])))
-        } else if (restIds.length) {
-          await model.highlight(restIds, lookMaterial(look.modelColors?.[modelId] ?? look.baseColor, opacity))
+        for (const [id, model] of modelObjects) {
+          const before = was.get(id)!, after = want.get(id)!
+          const off = [...before].filter((x) => !after.has(x)), on = [...after].filter((x) => !before.has(x))
+          if (off.length) await model.highlight(off, SPOT_REST_MAT)
+          if (on.length) await model.highlight(on, SPOT_MAT)
         }
-        if (focusIds.length) {
-          if (look.focusColor) await model.highlight(focusIds, lookMaterial(look.focusColor))
-          else await paintPaletteFlat(model, new Map(focusIds.map((id) => [id, typeMap.get(id)!])))
-        }
-        for (const o of look.overrides ?? []) {
-          if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, lookMaterial(o.color))
-        }
-      }
-      // Every highlight was reset: a look owns the colours; without one the twin comes back.
-      twinSuppressed = !!look
-      scheduleTwin(true)
-      await fragmentsManager.core.update(true)
+        spotlight = want
+        await fragmentsManager.core.update(true)
+      })
+      return spotQueue
     },
+
+    setPresentationLook: paintLook,
 
     async setPresentationSection(section) {
       const wr3 = world.renderer!.three
@@ -4779,6 +4820,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
 
     async applyModelPalette(palette, glazingOpacity = 0.5) {
+      spotlight = null
       for (const [modelId, model] of modelObjects) {
         const typeMap = typeMapByModel.get(modelId)
         if (!typeMap) continue
