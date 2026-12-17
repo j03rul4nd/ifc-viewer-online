@@ -8356,6 +8356,7 @@ Archive report → Upload to CDE`,
         height: 900,
         credit: 'IFC Viewer Online · OpenStreetMap contributors (ODbL) · terrain attribution visible in viewer',
       },
+      productFilm('film-shanghai', 'en'),
       { type: 'h2', text: 'Try the IFC + 3D Map Demo' },
       { type: 'p', text: 'Start the example to load the bundled IFC locally and then request its 3D site context. Orbit, zoom and open the full viewer if you want the complete map controls. External map services can take a few seconds to stream terrain and surrounding features.' },
       {
@@ -9208,6 +9209,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
         height: 900,
         credit: 'IFC Viewer Online · colaboradores de OpenStreetMap (ODbL) · atribución del terreno visible en el visor',
       },
+      productFilm('film-shanghai', 'es'),
       { type: 'h2', text: 'Prueba la demo IFC + mapa 3D' },
       { type: 'p', text: 'Inicia el ejemplo para cargar el IFC incluido localmente y solicitar después su contexto 3D. Puedes orbitar, acercarte y abrir el visor completo. El terreno y los elementos del entorno dependen de servicios externos y pueden tardar unos segundos.' },
       {

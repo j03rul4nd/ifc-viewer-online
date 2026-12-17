@@ -246,6 +246,19 @@
       "poster": "/media/launch/ca/film-scan.jpg"
     },
     {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Tres torres sobre el mapa de Xangai",
+      "lang": "ca",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20810117,
+      "src": "/media/launch/ca/film-shanghai.mp4",
+      "poster": "/media/launch/ca/film-shanghai.jpg"
+    },
+    {
       "id": "film-tour",
       "kind": "film",
       "title": "D’un fitxer a tot el projecte",
@@ -732,6 +745,19 @@
       "bytes": 7847310,
       "src": "/media/launch/de/film-scan.mp4",
       "poster": "/media/launch/de/film-scan.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Drei Türme auf der Karte von Shanghai",
+      "lang": "de",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20838530,
+      "src": "/media/launch/de/film-shanghai.mp4",
+      "poster": "/media/launch/de/film-shanghai.jpg"
     },
     {
       "id": "film-tour",
@@ -1311,6 +1337,19 @@
       "bytes": 7860605,
       "src": "/media/launch/en/film-scan.mp4",
       "poster": "/media/launch/en/film-scan.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Three towers on the map of Shanghai",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20850361,
+      "src": "/media/launch/en/film-shanghai.mp4",
+      "poster": "/media/launch/en/film-shanghai.jpg"
     },
     {
       "id": "film-tour",
@@ -1922,6 +1961,19 @@
       "poster": "/media/launch/es/film-scan.jpg"
     },
     {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Tres torres sobre el mapa de Shanghái",
+      "lang": "es",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20867217,
+      "src": "/media/launch/es/film-shanghai.mp4",
+      "poster": "/media/launch/es/film-shanghai.jpg"
+    },
+    {
       "id": "film-tour",
       "kind": "film",
       "title": "De un archivo a todo el proyecto",
@@ -2440,6 +2492,19 @@
       "poster": "/media/launch/fr/film-scan.jpg"
     },
     {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Trois tours sur la carte de Shanghai",
+      "lang": "fr",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20856224,
+      "src": "/media/launch/fr/film-shanghai.mp4",
+      "poster": "/media/launch/fr/film-shanghai.jpg"
+    },
+    {
       "id": "film-tour",
       "kind": "film",
       "title": "D’un fichier à tout le projet",
@@ -2926,6 +2991,19 @@
       "bytes": 7847521,
       "src": "/media/launch/it/film-scan.mp4",
       "poster": "/media/launch/it/film-scan.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Tre torri sulla mappa di Shanghai",
+      "lang": "it",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20844813,
+      "src": "/media/launch/it/film-shanghai.mp4",
+      "poster": "/media/launch/it/film-shanghai.jpg"
     },
     {
       "id": "film-tour",
@@ -3416,6 +3494,19 @@
       "poster": "/media/launch/ja/film-scan.jpg"
     },
     {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "上海の地図に建つ 3 つのタワー",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20825628,
+      "src": "/media/launch/ja/film-shanghai.mp4",
+      "poster": "/media/launch/ja/film-shanghai.jpg"
+    },
+    {
       "id": "film-tour",
       "kind": "film",
       "title": "1 つのファイルからプロジェクト全体へ",
@@ -3904,6 +3995,19 @@
       "poster": "/media/launch/pt/film-scan.jpg"
     },
     {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Três torres no mapa de Xangai",
+      "lang": "pt",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20862631,
+      "src": "/media/launch/pt/film-shanghai.mp4",
+      "poster": "/media/launch/pt/film-shanghai.jpg"
+    },
+    {
       "id": "film-tour",
       "kind": "film",
       "title": "De um ficheiro ao projeto inteiro",
@@ -4379,6 +4483,19 @@
       "poster": "/media/launch/th/film-scan.jpg"
     },
     {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "สามตึกสูงบนแผนที่เซี่ยงไฮ้",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20795613,
+      "src": "/media/launch/th/film-shanghai.mp4",
+      "poster": "/media/launch/th/film-shanghai.jpg"
+    },
+    {
       "id": "film-tour",
       "kind": "film",
       "title": "จากไฟล์เดียวสู่ทั้งโครงการ",
@@ -4850,6 +4967,19 @@
       "bytes": 7859348,
       "src": "/media/launch/zh/film-scan.mp4",
       "poster": "/media/launch/zh/film-scan.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "上海地图上的三座高楼",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 42,
+      "bytes": 20846142,
+      "src": "/media/launch/zh/film-shanghai.mp4",
+      "poster": "/media/launch/zh/film-shanghai.jpg"
     },
     {
       "id": "film-tour",

@@ -1,3 +1,4 @@
+import { productFilm } from './blog-films'
 import type { BlogPost } from './blog-posts'
 
 // The "next step" of measuring (src/lib/measure: takeoff.ts, checks.ts): a

@@ -52,19 +52,21 @@ allows 25 MB a file) is not published and the run says so. H.264 High, CRF 25,
 
 ## Product films
 
-Four one-take films of about 15 seconds, and `film-tour`, which joins them in 51, with music, made in Blender instead of
+Four one-take films of about 15 seconds, `film-tour`, which joins them in 51, and two longer ones in Shanghai, with music, made in Blender instead of
 recorded from the screen. They use real public files, and every number in them
 comes from the product or from the data.
 
 | Film | What it shows | Source | Where it plays |
 |---|---|---|---|
+| `film-shanghai` (42 s) | Three files dropped on the city at sunset, one fixed, one compared in three versions, one opened by floors, then night | Our reference towers, OpenStreetMap | home cover, article `view-ifc-on-3d-map-online` |
+| `film-wukang` (30 s) | The Wukang Mansion opens into eight floors and is counted: 720 walls, 472 windows, 174 doors | Our reference model, OpenStreetMap | article `ifc-quantity-takeoff-online`; its silent loop on the home |
 | `film-repair` | 507 repeated names fixed in one press | Vienna apartment building, TU Wien | `/ifc-validator/`, home |
 | `film-compare` | 111 elements removed, 108 added between two versions | The same building, two versions | `/for-contractors/`, home |
 | `film-scan` | Golden Gate, 1,280 m from tower to tower | USGS 3DEP lidar | `/digital-twin-examples/`, home |
 | `film-trades` | Heating, ventilation and plumbing switched on one by one | DigitalHub, RWTH Aachen | `/for-engineering/`, home |
 
 The scenes live outside this repo, in `launch-film/scripts` (`f1_fix.py`,
-`f2_compare.py`, `f3_scan.py`, `f4_trades.py`, with `_words` and `_sound` beside
+`f2_compare.py`, `f3_scan.py`, `f4_trades.py`, `f7_shanghai.py`, `f8_wukang.py`, with `_words` and `_sound` beside
 them). Blender renders frames without words; the words, figures and pointer are
 set per language afterwards, so a change of copy does not need a new render.
 
