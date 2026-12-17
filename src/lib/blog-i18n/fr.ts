@@ -23904,6 +23904,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "Pipeline LiDAR web temps réel en cinq étapes, du capteur et du filtrage en périphérie jusqu'au transport binaire et à un tampon de deux à trois trames, vers une superposition de nuage de points IFC",
         caption: "Le navigateur reçoit des trames bornées et validées ; le filtrage et la normalisation des coordonnées relèvent de la périphérie (edge).",
         width: 1600,
@@ -24187,6 +24188,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "Comparaison d'une vidéo de chantier placée en écran vertical, en surimpression alignée sur le terrain et en panneau face caméra, à côté d'un pavillon IFC",
         caption: "Écran, surimpression au sol et panneau face caméra sont des choix de présentation, pas des effets visuels interchangeables.",
         width: 1600,
@@ -24865,6 +24867,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "Diagramme montrant des coordonnées IFC locales transformées par IfcProjectedCRS et IfcMapConversion en un terrain et un contexte cartographique 3D alignés",
         caption: "La carte s'aligne autour de la maquette locale. Garder la géométrie proche de l'origine du projet évite de sacrifier la précision du rendu à des coordonnées globales très larges.",
         width: 1600,

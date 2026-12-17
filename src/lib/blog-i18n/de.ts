@@ -23715,6 +23715,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "Fünfstufige Echtzeit-LiDAR-Web-Pipeline vom Sensor und der Edge-Filterung über binären Transport und einen Zwei-bis-drei-Frame-Puffer bis zur IFC-Punktwolken-Überlagerung",
         caption: "Der Browser empfängt begrenzte, validierte Frames; Filterung und Koordinatennormalisierung gehören an den Rand (Edge).",
         width: 1600,
@@ -23997,6 +23998,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "Vergleich eines Baustellenvideos, platziert als vertikaler Bildschirm, geländeausgerichtete Überlagerung und kamerazugewandtes Billboard neben einem IFC-Pavillon",
         caption: "Bildschirm, Bodenüberlagerung und Billboard sind Präsentationsentscheidungen, keine austauschbaren visuellen Effekte.",
         width: 1600,
@@ -24671,6 +24673,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "Diagramm, das zeigt, wie lokale IFC-Koordinaten durch IfcProjectedCRS und IfcMapConversion in ausgerichtetes Gelände und 3D-Kartenkontext transformiert werden",
         caption: "Die Karte richtet sich um das lokale Modell herum aus. Geometrie nahe am Projektursprung zu halten, vermeidet den Verlust an Rendering-Präzision durch sehr große globale Koordinaten.",
         width: 1600,

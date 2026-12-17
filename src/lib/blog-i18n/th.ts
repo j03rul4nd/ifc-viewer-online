@@ -23330,6 +23330,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "ไปป์ไลน์ LiDAR เรียลไทม์บนเว็บ 5 ขั้น ตั้งแต่เซนเซอร์และการกรองข้อมูลที่ฝั่ง edge ผ่านการส่งข้อมูลแบบไบนารีและบัฟเฟอร์ 2–3 เฟรม ไปจนถึงการซ้อนพอยต์คลาวด์บนโมเดล IFC",
         caption: "เบราว์เซอร์รับเฉพาะเฟรมที่จำกัดขนาดและผ่านการตรวจสอบแล้ว ส่วนการกรองข้อมูลและการปรับพิกัดให้เป็นมาตรฐานควรทำที่ฝั่ง edge",
         width: 1600,
@@ -23623,6 +23624,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "การเปรียบเทียบวิดีโองานก่อสร้างที่วางเป็นจอภาพแนวตั้ง ภาพซ้อนทับที่แนบไปกับพื้นภูมิประเทศ และบิลบอร์ดที่หันเข้าหากล้อง ข้างอาคาร Pavilion ในรูปแบบ IFC",
         caption: "จอภาพ ภาพซ้อนบนพื้น และบิลบอร์ด คือทางเลือกในการนำเสนอ ไม่ใช่เอฟเฟกต์ภาพที่ใช้แทนกันได้",
         width: 1600,
@@ -24284,6 +24286,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "แผนภาพแสดงพิกัดเฉพาะที่ของ IFC ที่ถูกแปลงด้วย IfcProjectedCRS และ IfcMapConversion ให้ตรงกับภูมิประเทศและบริบทแผนที่ 3 มิติ",
         caption: "แผนที่จะถูกจัดให้ตรงรอบโมเดลที่อยู่ในพิกัดเฉพาะที่ การเก็บเรขาคณิตไว้ใกล้จุดกำเนิดของโครงการช่วยไม่ให้ต้องเสียความแม่นยำในการเรนเดอร์ไปกับค่าพิกัดสากลที่มีขนาดใหญ่มาก",
         width: 1600,

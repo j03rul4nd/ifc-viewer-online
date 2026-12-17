@@ -23836,6 +23836,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "Pipeline de cinc etapes de LiDAR en temps real al navegador, des del sensor i el filtratge a la vora fins al transport binari i un buffer de dues a tres trames, fins a una superposició de núvol de punts sobre l'IFC",
         caption: "El navegador rep trames acotades i validades; el filtratge i la normalització de coordenades pertanyen a la vora de la xarxa.",
         width: 1600,
@@ -24122,6 +24123,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "Comparació d'un vídeo de construcció col·locat com a pantalla vertical, com a superposició alineada amb el terreny i com a cartell orientat a la càmera al costat d'un pavelló IFC",
         caption: "Pantalla, superposició sobre terreny i cartell són decisions de presentació, no efectes visuals intercanviables.",
         width: 1600,
@@ -24798,6 +24800,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "Diagrama que mostra com les coordenades locals d'IFC es transformen mitjançant IfcProjectedCRS i IfcMapConversion en terreny alineat i context de mapa 3D",
         caption: "El mapa s'alinea al voltant del model local. Mantenir la geometria a prop de l'origen del projecte evita sacrificar la precisió de renderització per unes coordenades globals molt grans.",
         width: 1600,

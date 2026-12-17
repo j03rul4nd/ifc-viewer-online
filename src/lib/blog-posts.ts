@@ -7940,6 +7940,7 @@ Archive report → Upload to CDE`,
       {
         type: 'image',
         src: 'blog/images/real-time-lidar-web-pipeline.svg',
+        localized: true,
         alt: 'Five-stage real-time LiDAR web pipeline from sensor and edge filtering through binary transport and a two-to-three-frame buffer to an IFC point-cloud overlay',
         caption: 'The browser receives bounded, validated frames; filtering and coordinate normalization belong at the edge.',
         width: 1600,
@@ -8094,6 +8095,7 @@ Archive report → Upload to CDE`,
       {
         type: 'image',
         src: 'blog/images/ifc-video-terrain-placement-modes.svg',
+        localized: true,
         alt: 'Comparison of a construction video placed as a vertical screen, a ground-aligned terrain overlay and a camera-facing billboard beside an IFC pavilion',
         caption: 'Screen, ground overlay and billboard are presentation choices, not interchangeable visual effects.',
         width: 1600,
@@ -8408,6 +8410,7 @@ Archive report → Upload to CDE`,
       {
         type: 'image',
         src: 'blog/images/ifc-map-georeferencing-flow.svg',
+        localized: true,
         alt: 'Diagram showing local IFC coordinates transformed by IfcProjectedCRS and IfcMapConversion into aligned terrain and 3D map context',
         caption: 'The map aligns around the local model. Keeping geometry near the project origin avoids sacrificing rendering precision to very large global coordinates.',
         width: 1600,
@@ -9028,6 +9031,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/real-time-lidar-web-pipeline.svg',
+        localized: true,
         alt: 'Pipeline LiDAR web en cinco etapas desde el sensor y filtrado edge hasta transporte binario, buffer de dos o tres frames y superposición con IFC',
         caption: 'El edge normaliza y filtra; el navegador valida y conserva únicamente frames acotados.',
         width: 1600,
@@ -9151,6 +9155,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-video-terrain-placement-modes.svg',
+        localized: true,
         alt: 'Comparación de vídeo colocado como pantalla vertical, proyección sobre terreno y billboard orientado a cámara junto a un pabellón IFC',
         caption: 'Cada modo responde a una pregunta distinta; no son efectos intercambiables.',
         width: 1600,
@@ -9261,6 +9266,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-map-georeferencing-flow.svg',
+        localized: true,
         alt: 'Diagrama del paso de coordenadas IFC locales por IfcProjectedCRS e IfcMapConversion hasta un terreno y mapa 3D alineados',
         caption: 'El mapa se alinea alrededor del modelo local. Mantener la geometría cerca del origen del proyecto evita perder precisión de render por usar coordenadas globales enormes.',
         width: 1600,

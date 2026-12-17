@@ -21727,6 +21727,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "センサーとエッジでのフィルタリングから、バイナリ伝送、2〜3フレームのバッファーを経て、IFCへの点群オーバーレイに至る、リアルタイムLiDAR Webパイプラインの5つの段階",
         caption: "ブラウザーが受け取るのは、上限付きで検証済みのフレームです。フィルタリングと座標の正規化はエッジ側で行います。",
         width: 1600,
@@ -21981,6 +21982,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "IFCのパビリオンの横に施工動画を、垂直のスクリーン、地面に沿った地形オーバーレイ、カメラを向くビルボードとして配置した様子の比較",
         caption: "スクリーン、地面オーバーレイ、ビルボードは表現上の選択肢であり、互いに置き換えのきく視覚効果ではありません。",
         width: 1600,
@@ -22567,6 +22569,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "ローカルのIFC座標がIfcProjectedCRSとIfcMapConversionによって変換され、位置合わせされた地形と3D地図コンテキストに収まる様子を示した図",
         caption: "地図はローカルのモデルを中心に位置合わせされます。形状をプロジェクト原点の近くに保つことで、巨大なグローバル座標のためにレンダリング精度を犠牲にせずに済みます。",
         width: 1600,

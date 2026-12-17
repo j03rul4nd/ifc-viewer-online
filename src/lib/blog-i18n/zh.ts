@@ -20606,6 +20606,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "实时 LiDAR Web 管线的五个阶段：从传感器和边缘端过滤，经二进制传输和两到三帧的缓冲区，到 IFC 点云叠加显示",
         caption: "浏览器接收的是有界且经过校验的帧；过滤和坐标归一化应在边缘端完成。",
         width: 1600,
@@ -20833,6 +20834,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "对比图：施工视频分别以竖直屏幕、贴合地面的地形叠加和朝向相机的公告板三种方式，放在 IFC 展馆旁边",
         caption: "屏幕、地面叠加和公告板是不同的展示选择，而不是可以互换的视觉效果。",
         width: 1600,
@@ -21392,6 +21394,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "示意图：本地 IFC 坐标经 IfcProjectedCRS 和 IfcMapConversion 转换后，与地形和 3D 地图环境对齐",
         caption: "地图围绕本地模型对齐。让几何保持在项目原点附近，就不会因为使用超大的全球坐标而牺牲渲染精度。",
         width: 1600,
