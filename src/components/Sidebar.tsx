@@ -2,6 +2,7 @@ import { TwinLiveSection } from './TwinLiveSection'
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../lib/issue-message'
 import { announceOpen, announceClosed } from '../lib/ui/panel-registry'
 import * as Icons from './Icons'
 import { useValidationStore } from '../stores/validationStore'
@@ -232,6 +233,7 @@ function ReadOnlyField({ label, value, mono = false, copyable = false }: {
 // ─── IssuePill ─────────────────────────────────────────────────────────────────
 
 function IssuePill({ issue }: { issue: ValidationIssue }) {
+  const { t: tIssue } = useTranslation('validation')
   const [open, setOpen] = useState(false)
   const colors = {
     error:   { bg: 'color-mix(in srgb, var(--danger) 12%, var(--bg-surface))', border: 'color-mix(in srgb, var(--danger) 27%, transparent)', text: 'var(--danger)', dot: 'var(--danger)' },
@@ -248,7 +250,7 @@ function IssuePill({ issue }: { issue: ValidationIssue }) {
       <div className="flex items-center gap-2 px-2.5 py-1.5">
         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: colors.dot }} />
         <span className="flex-1 text-[11.5px] truncate" style={{ color: colors.text }}>
-          {issue.message}
+          {issueMessage(issue.message, tIssue)}
         </span>
         {issue.autoFixable && (
           <span className="text-[9px] px-1 py-0.5 rounded bg-[color-mix(in_srgb,var(--success)_9%,transparent)] text-[var(--success)] border border-[color-mix(in_srgb,var(--success)_20%,transparent)] shrink-0 font-medium">

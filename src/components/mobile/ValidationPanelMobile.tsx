@@ -10,6 +10,7 @@
 
 import React, { useState, useMemo, useEffect, useCallback, useRef, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../../lib/issue-message'
 import BcfPanel from '../BcfPanel'
 import {
   getRuleLabel, getRuleRemediation, RULE_METADATA, AUTHORING_TOOLS, VALIDATION_PROFILES,
@@ -690,7 +691,7 @@ function IssueCard({
           <span className="text-[10px] text-[var(--text-faint)] font-mono ml-auto shrink-0">{issue.ifcClass}</span>
         </div>
         <div className="text-[13px] text-[var(--text)] font-medium break-words">{issue.elementName}</div>
-        <p className="text-[11.5px] text-[var(--text-dim)] leading-snug m-0">{issue.message}</p>
+        <p className="text-[11.5px] text-[var(--text-dim)] leading-snug m-0">{issueMessage(issue.message, t)}</p>
         {issue.path.length > 0 && (
           <span className="text-[10px] text-[var(--text-faint)] truncate" title={issue.path.join(' › ')}>{issue.path.join(' › ')}</span>
         )}

@@ -686,5 +686,35 @@
       "noModel": "The model is no longer loaded. Open it again and retry.",
       "generic": "Could not read the model for this fix. Try again."
     }
+  },
+  "message": {
+    "noName": "Element has no Name",
+    "noLongName": "{{cls}} has no LongName",
+    "duplicateName": "Duplicate Name \"{{name}}\" among siblings",
+    "namePattern": "Name \"{{name}}\" does not match pattern {{pattern}}",
+    "noType": "Element has no associated IfcTypeObject",
+    "duplicateGuid": "Duplicate GlobalId \"{{guid}}\" (first seen at #{{id}})",
+    "badGuid": "GlobalId \"{{guid}}\" is not a valid IFC GUID: it must be exactly 22 characters from the set [0-9A-Za-z_$].",
+    "missingPset": "Missing required property set \"{{pset}}\"",
+    "emptyPropertyMany": "Property \"{{prop}}\" in Pset \"{{pset}}\" has an empty or null value ({{n}} elements).",
+    "emptyProperty": "Property \"{{prop}}\" in Pset \"{{pset}}\" has an empty or null value.",
+    "noMaterial": "{{cls}} has no associated material (IfcRelAssociatesMaterial).",
+    "directInBuilding": "Element is directly contained in IfcBuilding: it should be placed inside an IfcBuildingStorey.",
+    "mepClash": "MEP {{a}} \"{{aName}}\" clashes with structural {{b}} \"{{bName}}\".",
+    "clash": "{{a}} \"{{aName}}\" clashes with {{b}} \"{{bName}}\"",
+    "emptyStorey": "IfcBuildingStorey has no contained elements or spaces.",
+    "headerDescription": "IFC STEP header FILE_DESCRIPTION is empty: add a delivery description for traceability.",
+    "headerAuthor": "IFC STEP header FILE_NAME has no author specified.",
+    "headerResponsible": "IFC header has no author or organisation: ISO 19650 requires traceable information responsibility.",
+    "projectLongName": "IfcProject has no LongName (official project name), required for formal deliveries.",
+    "storeyElevation": "IfcBuildingStorey has no Elevation defined, required for floor plans and energy analysis.",
+    "noClassification": "{{cls}} has no classification reference.",
+    "noSystem": "{{cls}} is not assigned to any IfcSystem.",
+    "proxy": "Proxy element not converted to a proper IFC type ({{pct}}% of model elements are proxies). Re-export from the source application or convert families to typed IFC elements.",
+    "oldSchema": "File uses {{schema}} schema. Consider upgrading to IFC4 or IFC4X3 for full feature support.",
+    "orphanOpening": "IfcOpeningElement is not connected to any host element via IfcRelVoidsElement: orphan openings cause geometry errors in viewers and exporters.",
+    "spaceArea": "IfcSpace has no NetFloorArea quantity, required for energy analysis, room schedules, and QS workflows.",
+    "noPort": "{{cls}} has no IfcDistributionPort connection: isolated MEP segments are excluded from system flow and energy calculations.",
+    "sameElevation": "IfcBuildingStorey shares elevation {{elev}} m with another storey in the same building: duplicate elevations indicate a misconfigured level."
   }
 }

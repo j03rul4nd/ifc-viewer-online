@@ -664,5 +664,35 @@
         "RULE_MISSING_TYPE": "机电实践：管段和末端设备的尺寸与规格定义在其类型上（如 IfcDuctSegmentType）；没有类型，系统明细表将为空。"
       }
     }
+  },
+  "message": {
+    "noName": "构件没有 Name",
+    "noLongName": "{{cls}} 没有 LongName",
+    "duplicateName": "同级构件中 Name“{{name}}”重复",
+    "namePattern": "Name“{{name}}”不符合规则 {{pattern}}",
+    "noType": "构件没有关联的 IfcTypeObject",
+    "duplicateGuid": "GlobalId“{{guid}}”重复（首次出现在 #{{id}}）",
+    "badGuid": "GlobalId“{{guid}}”不是有效的 IFC GUID：必须正好是 [0-9A-Za-z_$] 中的 22 个字符。",
+    "missingPset": "缺少必需的属性集“{{pset}}”",
+    "emptyPropertyMany": "“{{pset}}”中的属性“{{prop}}”为空（{{n}} 个构件）。",
+    "emptyProperty": "“{{pset}}”中的属性“{{prop}}”为空。",
+    "noMaterial": "{{cls}} 没有关联材料（IfcRelAssociatesMaterial）。",
+    "directInBuilding": "构件直接位于 IfcBuilding 下，应放在 IfcBuildingStorey 中。",
+    "mepClash": "机电 {{a}}“{{aName}}”与结构 {{b}}“{{bName}}”碰撞。",
+    "clash": "{{a}}“{{aName}}”与 {{b}}“{{bName}}”碰撞",
+    "emptyStorey": "IfcBuildingStorey 中没有构件或空间。",
+    "headerDescription": "IFC STEP 文件头的 FILE_DESCRIPTION 为空：请添加交付说明以便追溯。",
+    "headerAuthor": "IFC STEP 文件头的 FILE_NAME 未注明作者。",
+    "headerResponsible": "IFC 文件头未注明作者或组织：ISO 19650 要求信息责任可追溯。",
+    "projectLongName": "IfcProject 没有 LongName（项目正式名称），正式交付需要该信息。",
+    "storeyElevation": "IfcBuildingStorey 未定义 Elevation，平面图和能耗分析需要该信息。",
+    "noClassification": "{{cls}} 没有分类引用。",
+    "noSystem": "{{cls}} 未分配到任何 IfcSystem。",
+    "proxy": "代理构件未转换为合适的 IFC 类型（模型中 {{pct}}% 的构件是代理）。请从源软件重新导出，或将族转换为有类型的 IFC 构件。",
+    "oldSchema": "文件使用 {{schema}} 架构。建议升级到 IFC4 或 IFC4X3 以使用全部功能。",
+    "orphanOpening": "IfcOpeningElement 未通过 IfcRelVoidsElement 连接到任何宿主构件：孤立的洞口会在查看器和导出器中造成几何错误。",
+    "spaceArea": "IfcSpace 没有 NetFloorArea 数量，能耗分析、房间面积表和工程量计算需要该信息。",
+    "noPort": "{{cls}} 没有 IfcDistributionPort 连接：孤立的机电管段不参与流量和能耗计算。",
+    "sameElevation": "IfcBuildingStorey 与同一建筑中的另一楼层标高相同（{{elev}} m）：重复标高说明楼层设置有误。"
   }
 }

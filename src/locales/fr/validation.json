@@ -665,5 +665,35 @@
         "RULE_MISSING_TYPE": "Pratique CVC/fluides : tronçons et terminaux sont dimensionnés et spécifiés sur leur type (ex. IfcDuctSegmentType) ; sans lui, les nomenclatures de réseaux restent vides."
       }
     }
+  },
+  "message": {
+    "noName": "L’élément n’a pas de Name",
+    "noLongName": "{{cls}} n’a pas de LongName",
+    "duplicateName": "Name « {{name}} » en double parmi les éléments de même niveau",
+    "namePattern": "Le Name « {{name}} » ne respecte pas le modèle {{pattern}}",
+    "noType": "Aucun IfcTypeObject n’est associé à l’élément",
+    "duplicateGuid": "GlobalId « {{guid}} » en double (déjà présent à #{{id}})",
+    "badGuid": "Le GlobalId « {{guid}} » n’est pas un GUID IFC valide : il doit comporter exactement 22 caractères parmi [0-9A-Za-z_$].",
+    "missingPset": "Jeu de propriétés obligatoire « {{pset}} » manquant",
+    "emptyPropertyMany": "La propriété « {{prop}} » de « {{pset}} » est vide ou nulle ({{n}} éléments).",
+    "emptyProperty": "La propriété « {{prop}} » de « {{pset}} » est vide ou nulle.",
+    "noMaterial": "{{cls}} n’a pas de matériau associé (IfcRelAssociatesMaterial).",
+    "directInBuilding": "L’élément est placé directement dans IfcBuilding : il devrait être dans un IfcBuildingStorey.",
+    "mepClash": "{{a}} « {{aName}} » (réseaux) est en conflit avec {{b}} « {{bName}} » (structure).",
+    "clash": "{{a}} « {{aName}} » est en conflit avec {{b}} « {{bName}} »",
+    "emptyStorey": "IfcBuildingStorey ne contient ni éléments ni espaces.",
+    "headerDescription": "FILE_DESCRIPTION est vide dans l’en-tête STEP de l’IFC : ajoutez une description de la livraison pour la traçabilité.",
+    "headerAuthor": "FILE_NAME n’indique pas d’auteur dans l’en-tête STEP de l’IFC.",
+    "headerResponsible": "L’en-tête IFC n’indique ni auteur ni organisation : l’ISO 19650 exige une responsabilité de l’information traçable.",
+    "projectLongName": "IfcProject n’a pas de LongName (nom officiel du projet), nécessaire aux livraisons formelles.",
+    "storeyElevation": "IfcBuildingStorey n’a pas d’Elevation, nécessaire aux plans d’étage et à l’analyse énergétique.",
+    "noClassification": "{{cls}} n’a pas de référence de classification.",
+    "noSystem": "{{cls}} n’est affecté à aucun IfcSystem.",
+    "proxy": "Élément proxy non converti en type IFC adapté ({{pct}} % des éléments de la maquette sont des proxys). Réexportez depuis le logiciel d’origine ou convertissez les familles en éléments IFC typés.",
+    "oldSchema": "Le fichier utilise le schéma {{schema}}. Passez à IFC4 ou IFC4X3 pour profiter de toutes les fonctions.",
+    "orphanOpening": "IfcOpeningElement n’est relié à aucun élément hôte par IfcRelVoidsElement : les ouvertures orphelines provoquent des erreurs de géométrie dans les visionneuses et les exports.",
+    "spaceArea": "IfcSpace n’a pas de quantité NetFloorArea, nécessaire à l’analyse énergétique, aux tableaux de surfaces et au métré.",
+    "noPort": "{{cls}} n’a pas de connexion IfcDistributionPort : les tronçons isolés sont exclus des calculs de débit et d’énergie.",
+    "sameElevation": "IfcBuildingStorey partage l’altitude {{elev}} m avec un autre étage du même bâtiment : des altitudes en double signalent un niveau mal configuré."
   }
 }

@@ -15,6 +15,7 @@ import ProbableCauseCard from './fix/ProbableCauseCard'
 import { emotionForScore } from './mascot/bimo-face'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../lib/issue-message'
 import { paidApi } from '../lib/cloud/paid-client'
 import { usePaidDataSource } from '../hooks/usePaidQuery'
 import type { TFunction } from 'i18next'
@@ -373,7 +374,7 @@ function IssueRow({
             </span>
           </div>
           {/* Row 3: message */}
-          <p className="text-[11px] text-[var(--text-dim)] leading-snug">{issue.message}</p>
+          <p className="text-[11px] text-[var(--text-dim)] leading-snug">{issueMessage(issue.message, t)}</p>
           <PathBreadcrumb path={issue.path} />
         </div>
 
@@ -1991,13 +1992,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       list = list.filter(
         (i) =>
           i.elementName.toLowerCase().includes(q) ||
-          i.message.toLowerCase().includes(q) ||
+          i.message.toLowerCase().includes(q) || issueMessage(i.message, t).toLowerCase().includes(q) ||
           i.path.join(' ').toLowerCase().includes(q) ||
           i.ruleId.toLowerCase().includes(q),
       )
     }
     return list
-  }, [issues, filters.activeTab, search, modelFilter])
+  }, [issues, filters.activeTab, search, modelFilter, t])
 
   const grouped = useMemo(() => {
     const map = new Map<string, ValidationIssue[]>()

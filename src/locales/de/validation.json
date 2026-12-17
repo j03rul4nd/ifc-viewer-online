@@ -665,5 +665,35 @@
         "RULE_MISSING_TYPE": "TGA-Praxis: Segmente und Endgeräte werden an ihrem Typ dimensioniert und spezifiziert (z. B. IfcDuctSegmentType); ohne ihn bleiben Anlagenlisten leer."
       }
     }
+  },
+  "message": {
+    "noName": "Das Element hat keinen Name",
+    "noLongName": "{{cls}} hat keinen LongName",
+    "duplicateName": "Name „{{name}}“ kommt auf derselben Ebene mehrfach vor",
+    "namePattern": "Name „{{name}}“ entspricht nicht dem Muster {{pattern}}",
+    "noType": "Dem Element ist kein IfcTypeObject zugeordnet",
+    "duplicateGuid": "Doppelte GlobalId „{{guid}}“ (zuerst bei #{{id}})",
+    "badGuid": "GlobalId „{{guid}}“ ist keine gültige IFC-GUID: Sie muss genau 22 Zeichen aus [0-9A-Za-z_$] haben.",
+    "missingPset": "Erforderliches Property Set „{{pset}}“ fehlt",
+    "emptyPropertyMany": "Property „{{prop}}“ in „{{pset}}“ ist leer oder null ({{n}} Elemente).",
+    "emptyProperty": "Property „{{prop}}“ in „{{pset}}“ ist leer oder null.",
+    "noMaterial": "{{cls}} hat kein zugeordnetes Material (IfcRelAssociatesMaterial).",
+    "directInBuilding": "Das Element liegt direkt in IfcBuilding: Es gehört in ein IfcBuildingStorey.",
+    "mepClash": "{{a}} „{{aName}}“ (TGA) kollidiert mit {{b}} „{{bName}}“ (Tragwerk).",
+    "clash": "{{a}} „{{aName}}“ kollidiert mit {{b}} „{{bName}}“",
+    "emptyStorey": "IfcBuildingStorey enthält weder Elemente noch Räume.",
+    "headerDescription": "FILE_DESCRIPTION im STEP-Header der IFC ist leer: Ergänzen Sie eine Lieferbeschreibung für die Nachvollziehbarkeit.",
+    "headerAuthor": "FILE_NAME im STEP-Header der IFC nennt keinen Autor.",
+    "headerResponsible": "Der IFC-Header nennt weder Autor noch Organisation: ISO 19650 verlangt eine nachvollziehbare Verantwortung für Informationen.",
+    "projectLongName": "IfcProject hat keinen LongName (offizieller Projektname), der für formelle Lieferungen nötig ist.",
+    "storeyElevation": "IfcBuildingStorey hat keine Elevation, die für Grundrisse und Energieanalysen nötig ist.",
+    "noClassification": "{{cls}} hat keine Klassifikationsreferenz.",
+    "noSystem": "{{cls}} ist keinem IfcSystem zugeordnet.",
+    "proxy": "Proxy-Element ohne passenden IFC-Typ ({{pct}} % der Modellelemente sind Proxys). Exportieren Sie erneut aus der Ursprungssoftware oder wandeln Sie Familien in typisierte IFC-Elemente um.",
+    "oldSchema": "Die Datei nutzt das Schema {{schema}}. Ein Wechsel zu IFC4 oder IFC4X3 bietet den vollen Funktionsumfang.",
+    "orphanOpening": "IfcOpeningElement ist über IfcRelVoidsElement mit keinem Wirtselement verbunden: Verwaiste Öffnungen führen zu Geometriefehlern in Viewern und Exportern.",
+    "spaceArea": "IfcSpace hat keine Menge NetFloorArea, die für Energieanalysen, Raumbücher und Mengenermittlung nötig ist.",
+    "noPort": "{{cls}} hat keine IfcDistributionPort-Verbindung: Isolierte Segmente fehlen in Strömungs- und Energieberechnungen.",
+    "sameElevation": "IfcBuildingStorey hat dieselbe Höhe {{elev}} m wie ein anderes Geschoss im Gebäude: Doppelte Höhen weisen auf eine falsch eingerichtete Ebene hin."
   }
 }
