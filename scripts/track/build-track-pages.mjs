@@ -54,7 +54,7 @@ function page(l) {
 <link rel="canonical" href="${urlFor(l)}">
 ${LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${urlFor(x)}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${urlFor('en')}">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(c.title)}"><meta property="og:description" content="${esc(c.desc)}"><meta property="og:url" content="${urlFor(l)}"><meta property="og:image" content="${SITE}/img/tracking-globe-shipments.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(c.title)}"><meta property="og:description" content="${esc(c.desc)}"><meta property="og:url" content="${urlFor(l)}"><meta property="og:image" content="${SITE}/blog/images/tracking-globe-shipments${l === 'en' ? '' : `-${l}`}.jpg"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${ld}</script>
 <link rel="stylesheet" href="/fonts.css">
 <style>
