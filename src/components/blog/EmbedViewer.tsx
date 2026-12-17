@@ -104,7 +104,7 @@ function OrbitHint({ text }: { text: string }) {
   }, [])
   return (
     <div
-      className="absolute bottom-12 left-1/2 -translate-x-1/2 pointer-events-none"
+      className="absolute bottom-24 left-1/2 w-max max-w-[92%] -translate-x-1/2 text-center pointer-events-none"
       style={{ opacity: show ? 0.75 : 0, transition: 'opacity 0.8s ease' }}
       aria-hidden="true"
     >
