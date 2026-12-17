@@ -296,6 +296,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -319,7 +336,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">IDS · EIR PDF · Excel · Quality gate · Checklists · Early access</p>
         <h1>BIM client workflows <span>and templates you reuse</span></h1>
         <p class="lead">Every client asks for the same things in their own way. Bring their IDS, EIR PDF or Excel list once and get a template with the requirements, the quality gate checks, a checklist and the workflow, proposed for you to review. The next project for that client starts from it, and a guided workflow shows the next step as one button.</p>
@@ -327,13 +344,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/pricing/#notify" class="btn">Join the early access</a>
         </div>
         <p class="note">Part of the paid plans, in early access. Billing opens in January 2027; until then templates and workflows are kept in your browser and nothing is charged.</p>
+        </div>
         <figure class="shot">
           <a href="/images/landings/bim-client-template-register-gate-checklist.jpg"><picture>
             <source type="image/webp" srcset="/images/landings/bim-client-template-register-gate-checklist-800.webp 800w, /images/landings/bim-client-template-register-gate-checklist-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/landings/bim-client-template-register-gate-checklist.jpg" width="1600" height="1000" alt="Client templates in the workspace: compare the template Hospitals: EIR rev C with Schools: BIM requirements 2026, part by part — requirements, quality gate, checklist and workflow steps — showing three requirements only in the hospital template, and paste by adding what is missing" fetchpriority="high" />
           </picture></a>
           <figcaption>Two client templates compared part by part. Pick what to bring across and whether to add what is missing or replace.</figcaption>
-        </figure>
+        </figure></div>
         <figure class="shot clip">
           <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/workflow.jpg" aria-label="BIM client workflows and templates">
             <source src="/media/launch/en/workflow.mp4" type="video/mp4" />

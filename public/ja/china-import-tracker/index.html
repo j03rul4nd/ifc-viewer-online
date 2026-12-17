@@ -50,7 +50,7 @@
     html, body { background: var(--lc-canvas); color: var(--lc-text); font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; line-height: 1.5; }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; height: auto; display: block; }
-    .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
     header { border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 6%,transparent); padding: 16px 0; }
     .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .logo { font-size: 14px; font-weight: 600; color: var(--lc-accent-text); }
@@ -66,7 +66,10 @@
     .cta2 { display: inline-block; margin-left: 10px; padding: 12px 20px; border-radius: 8px; border: 1px solid color-mix(in srgb,var(--lc-ink) 18%,transparent); color: var(--lc-text); font-size: 15px; font-weight: 600; }
     .cta2:hover { border-color: color-mix(in srgb,var(--lc-accent-text) calc(60% * var(--lc-tint)),transparent); }
     @media (max-width: 520px) { .cta2 { margin: 10px 0 0; } }
-    .shots { display: grid; gap: 28px; padding: 24px 16px 8px; }
+    .shots { display: grid; gap: 40px 32px; padding: 24px 16px 8px; align-items: start; }
+    .hero .shot { margin-top: 32px; }
+    .with-shot { display: grid; gap: 32px 56px; align-items: center; }
+    @media (min-width: 860px) { .with-shot { grid-template-columns: 300px minmax(0, 1fr); } .with-shot .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
     .shot img { width: 100%; border-radius: 8px; border: 1px solid color-mix(in srgb,var(--lc-ink) 12%,transparent); background: var(--lc-canvas); }
     .shot.phone { max-width: 300px; }
     .shot figcaption { font-size: 14px; color: var(--lc-text-2); margin-top: 10px; }
@@ -131,6 +134,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -154,19 +174,20 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">ライブデモ · シミュレーションデータ</p>
         <h1>中国からの全注文を <br><span class="accent">一枚の地図で</span></h1>
         <p class="lead">工場、検品、港、船、税関、倉庫。すべての発注をライブ地図で表示し、何が遅れているか、なぜか、いくらかかるかが分かります。</p>
         <a href="/msp-global/?open=imports" class="cta">輸入トラッカーを開く →</a>
         <a href="/twin-builder/?kind=imports" class="cta2">自分のデジタルツインを作る →</a>
-      </div>
-    </section>
-    <section class="container shots" aria-label="スクリーンショット">
+        </div>
         <figure class="shot">
           <picture><source type="image/webp" srcset="/images/landings/china-import-tracker-map-800.webp 800w, /images/landings/china-import-tracker-map-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 868px" /><img src="/images/landings/china-import-tracker-map.jpg" width="1600" height="900" alt="輸入追跡マップ：海上・航空・鉄道で中国から届く発注と、対応が必要な注文" fetchpriority="high" decoding="async" /></picture>
           <figcaption>中国からの全注文を一枚の地図に。急ぎのものから表示。</figcaption>
-        </figure>
+        </figure></div>
+      </div>
+    </section>
+    <section class="container shots" aria-label="スクリーンショット">
         <figure class="shot">
           <picture><source type="image/webp" srcset="/images/landings/china-import-order-timeline-800.webp 800w, /images/landings/china-import-order-timeline-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 868px" /><img src="/images/landings/china-import-order-timeline.jpg" width="1600" height="900" alt="輸入注文のタイムライン：検品、港、船、通関、到着予定" loading="lazy" decoding="async" /></picture>
           <figcaption>発注から納品まで：検品、船、通関、到着予定。</figcaption>

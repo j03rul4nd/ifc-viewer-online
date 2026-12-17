@@ -234,6 +234,8 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
+    /* The workspace pictures start with a cropped letter: shift it out. */
+    :root { --shot-x: -6px; }
     .flow { list-style: none; display: grid; gap: 48px; }
     .flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 40px; align-items: start; }
     .flow .shot { margin: 0; }
@@ -284,6 +286,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -307,7 +326,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Für Ingenieurbüros und Planungsbüros · Project-Plan · Vorschau</p>
         <h1>Modelle liefern, die der Bauherr beim ersten Mal annimmt <span>für Ingenieurbüros und Planungsbüros, die mehrere Gewerke koordinieren</span></h1>
         <p class="lead">Ein einheitliches Regelwerk für das Büro, Kollisionsläufe im Browser, Issues mit Kameraansicht und Lösungsvorschlag und eine Sperre, die verhindert, dass ein Modell unter Ihrem Mindestscore veröffentlicht wird. Der Bauherr sieht den Fortschritt, ohne dass Sie ihn aufschreiben.</p>
@@ -316,14 +335,15 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/de/blog/ifc-clash-detection-browser/" class="alt">Mehr zur Kollisionsprüfung im Browser</a>
         </div>
         <p class="offer-box"><a href="/de/ifc-pruefbericht/" data-cta="solution_engineering_offer"><strong>IFC-Konformitätsbericht</strong></a> · Ein teilbarer Bericht für ein Modell. Ohne Abo.</p>
-        <p class="note preview-note">Vorschau: Der Project-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells mit Ihrer IDS ist kostenlos und funktioniert schon heute.</p>
+        </div>
         <figure class="shot">
           <a href="/images/solutions/team-dashboard-project-health-de.jpg"><picture>
             <source type="image/webp" srcset="/images/solutions/team-dashboard-project-health-de-800.webp 800w, /images/solutions/team-dashboard-project-health-de-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/solutions/team-dashboard-project-health-de.jpg" width="1600" height="1266" alt="Project-Dashboard mit Beispieldaten: Health Score je Projekt und sein Trend, offene Issues je Person und gefährdete Termine" fetchpriority="high" />
           </picture></a>
           <figcaption>Das Project-Dashboard mit Beispieldaten: Zustand jedes Projekts, Auslastung je Person und gefährdete Termine.</figcaption>
-        </figure>
+        </figure></div>
+        <p class="note preview-note">Vorschau: Der Project-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells mit Ihrer IDS ist kostenlos und funktioniert schon heute.</p>
         <figure class="shot clip" data-clip="persona-mep-engineer">
           <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/persona-mep-engineer.jpg" aria-label="For MEP engineers" style="display:block;width:100%;height:auto">
             <source src="/media/launch/en/persona-mep-engineer.mp4" type="video/mp4" />

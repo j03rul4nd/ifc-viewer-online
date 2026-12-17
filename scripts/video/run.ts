@@ -29,6 +29,7 @@ const { chromium } = require('playwright-core') as typeof import('playwright-cor
 const ROOT = join(import.meta.dirname, '..', '..')
 const OUT = join(ROOT, 'public/media/launch')
 const WORK = join(tmpdir(), 'ifc-launch-video')
+const WIN = process.platform === 'win32'
 const BUDGET = 4 * 1024 * 1024, FILM_BUDGET = 20 * 1024 * 1024
 
 const argv = process.argv.slice(2)
@@ -80,7 +81,7 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
   const modelServer = models.length && !onlyFilm ? (await ensureModels(models), await serveModels()) : null
   let browser: Browser | undefined
   try {
-    if (!onlyFilm) browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'] })
+    if (!onlyFilm) browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || (WIN ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome'), headless: true, args: [WIN ? '--use-angle=d3d11' : '--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist', '--hide-scrollbars'] })
     for (const lang of langs) {
       const copy = copyFor(lang)
       for (const o of orients) {

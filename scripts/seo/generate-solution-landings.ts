@@ -170,6 +170,8 @@ function imageObject(s: Shot, alt: string, cap: string, l: Lang, primary: boolea
 }
 
 const CSS = `${CORE_CSS}
+    /* The workspace pictures start with a cropped letter: shift it out. */
+    :root { --shot-x: -6px; }
     .flow { list-style: none; display: grid; gap: 48px; }
     .flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 40px; align-items: start; }
     .flow .shot { margin: 0; }
@@ -254,8 +256,8 @@ ${json(ld)}
           <a href="${postPath(HERO_POST[s], l)}" class="alt">${esc(p.cta2)}</a>
         </div>
         ${offerBox(s, l)}
-        <p class="note preview-note">${esc(p.note)}</p>
-        ${picture(hero, p.hero.alt, p.hero.cap, true)}${s === 'contractors' || s === 'engineering' ? launchClipFigure(PERSONA_CLIP[s], l) : ''}
+        ${picture(hero, p.hero.alt, p.hero.cap, true)}
+        <p class="note preview-note">${esc(p.note)}</p>${s === 'contractors' || s === 'engineering' ? launchClipFigure(PERSONA_CLIP[s], l) : ''}
       </div>
     </section>
 

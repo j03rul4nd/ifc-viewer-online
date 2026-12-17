@@ -291,7 +291,7 @@ export const STYLE = `    *, *::before, *::after { box-sizing: border-box; margi
     html, body { background: #100F0C; color: #ecebe7; font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; line-height: 1.5; }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; height: auto; display: block; }
-    .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
     header { border-bottom: 1px solid rgba(255,255,255,0.06); padding: 16px 0; }
     .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .logo { font-size: 14px; font-weight: 600; color: #55CAC3; }
@@ -307,7 +307,10 @@ export const STYLE = `    *, *::before, *::after { box-sizing: border-box; margi
     .cta2 { display: inline-block; margin-left: 10px; padding: 12px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); color: #ecebe7; font-size: 15px; font-weight: 600; }
     .cta2:hover { border-color: rgba(85,202,195,0.6); }
     @media (max-width: 520px) { .cta2 { margin: 10px 0 0; } }
-    .shots { display: grid; gap: 28px; padding: 24px 16px 8px; }
+    .shots { display: grid; gap: 40px 32px; padding: 24px 16px 8px; align-items: start; }
+    .hero .shot { margin-top: 32px; }
+    .with-shot { display: grid; gap: 32px 56px; align-items: center; }
+    @media (min-width: 860px) { .with-shot { grid-template-columns: 300px minmax(0, 1fr); } .with-shot .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
     .shot img { width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #111216; }
     .shot.phone { max-width: 300px; }
     .shot figcaption { font-size: 14px; color: rgba(255,255,255,0.6); margin-top: 10px; }
@@ -341,6 +344,8 @@ function render(L: Lang, base: string) {
   const others = PAGES.filter((o) => o.slug !== base)
   const home = L.prefix ? `${L.prefix}/` : '/'
   const u = L.ui
+  // One phone picture left over: it stands beside the benefits instead of alone in a row.
+  const solo = p.images.length === 2 && isPhone(p.images[1])
   const ld = [
     {
       '@context': 'https://schema.org',
@@ -414,17 +419,20 @@ ${STYLE}
         <p class="lead">${esc(p.lead)}</p>
         <a href="${p.cta.href}" class="cta">${esc(p.cta.label)} →</a>
         ${BUILD_KIND[base] ? `<a href="/twin-builder/?kind=${BUILD_KIND[base]}" class="cta2">${esc(u.build)} →</a>` : ''}
+        ${figure(L, p.images[0], 0)}
       </div>
     </section>
-    <section class="container shots" aria-label="${esc(u.screenshots)}">
-        ${base === 'digital-twin-examples' ? launchClipFigure(PERSONA_CLIP.twin, L.lang).trim() + '\n        ' : ''}${p.images.map((s, i) => figure(L, s, i)).join('\n        ')}
-    </section>
+${solo ? '' : `    <section class="container shots" aria-label="${esc(u.screenshots)}">
+        ${base === 'digital-twin-examples' ? launchClipFigure(PERSONA_CLIP.twin, L.lang).trim() + '\n        ' : ''}${p.images.slice(1).map((s, i) => figure(L, s, i + 1)).join('\n        ')}
+    </section>`}
     <section class="section">
-      <div class="container">
+      <div class="container${solo ? ' with-shot' : ''}">${solo ? `
+        ${figure(L, p.images[1], 1)}
+        <div>` : ''}
         <h2>${esc(u.get)}</h2>
         <div class="grid">
           ${p.points.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('\n          ')}
-        </div>
+        </div>${solo ? '\n        </div>' : ''}
       </div>
     </section>
     <section class="section">

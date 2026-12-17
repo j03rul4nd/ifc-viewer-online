@@ -20,7 +20,8 @@
   "ui": {
     "8 requirements": "8 requisitos",
     "Walls carry a fire rating": "As paredes têm resistência ao fogo",
-    "9 of 57 walls fail": "9 de 57 paredes falham"
+    "9 of 57 walls fail": "9 de 57 paredes falham",
+    "Missing type": "Tipo em falta"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "Hospital Norte: EIR rev. C",
@@ -119,6 +120,147 @@
         "plain": "O que pode fazer, claro",
         "toggle": "Se envia arquivos,\nocupa vaga paga"
       }
+    },
+    "ad-bridge": {
+      "title": "Uma ponte de 31 km, no navegador",
+      "hook": "Uma ponte de 31 km.\n*Em uma aba.*",
+      "beats": {
+        "whole": "107.548 elementos. Sem instalar nada.",
+        "closer": "Da travessia inteira…",
+        "orbit": "…até um único tabuleiro"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-health": {
+      "title": "Health Score: o que corrigir primeiro",
+      "hook": "Este modelo está\n*pronto para enviar?*",
+      "beats": {
+        "score": "Uma nota, de 0 a 100",
+        "first": "Correções ordenadas pelo ganho",
+        "show": "Cada uma, mostrada em 3D"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-clash": {
+      "title": "Detecção de conflitos entre modelos",
+      "hook": "Dutos atravessando paredes?\n*Encontre antes.*",
+      "beats": {
+        "two": "Arquitetura + climatização, juntas",
+        "run": "Um clique: *Executar testes*",
+        "count": "Centenas de conflitos, agrupados",
+        "see": "Transparência para ver cada um"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-bcf": {
+      "title": "De conflitos a BCF em um clique",
+      "hook": "Conflitos que sua equipe\n*consegue abrir*",
+      "beats": {
+        "issue": "Vá direto a qualquer conflito",
+        "export": "Exporte *BCF*: BIMcollab, Solibri, Revit",
+        "report": "Ou envie um relatório HTML"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-ids": {
+      "title": "Verificação IDS no navegador",
+      "hook": "Ele atende\n*ao IDS do cliente?*",
+      "beats": {
+        "load": "Carregue um IDS ou teste um exemplo",
+        "run": "Execute a verificação",
+        "result": "Atende ou não, por requisito",
+        "see": "Os elementos com falha, em 3D"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-mep": {
+      "title": "Cada duto e tubulação, no navegador",
+      "hook": "Cada duto e tubulação.\n*Sem plugin.*",
+      "beats": {
+        "every": "O modelo MEP completo, em uma aba",
+        "closer": "Aproxime-se para conferir os trajetos"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-files": {
+      "title": "Solte um ZIP e tenha um CDE organizado",
+      "hook": "Solte o ZIP.\n*Já está arquivado.*",
+      "beats": {
+        "drop": "Ele se descompacta sozinho",
+        "unpacked": "Pastas exatamente como chegaram",
+        "preview": "Abra qualquer IFC sem baixar"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K encontra tudo",
+      "hook": "*Ctrl+K*.\nSó isso.",
+      "beats": {
+        "open": "Um atalho, em qualquer tela",
+        "files": "Arquivos por qualquer parte do nome",
+        "jump": "Enter, e você já está lá"
+      }
+    },
+    "ad-roles": {
+      "title": "Lugares grátis para revisores",
+      "hook": "Revisores\n*não ocupam lugar pago*",
+      "beats": {
+        "create": "Crie uma função em palavras claras",
+        "free": "Revisores e clientes: grátis",
+        "toggle": "Envia arquivos? Lugar pago."
+      }
+    },
+    "ad-brand": {
+      "title": "Sua marca em cada relatório",
+      "hook": "Relatórios com\n*a cara do seu escritório*",
+      "beats": {
+        "logo": "Adicione seu logo",
+        "colour": "Escolha sua cor",
+        "preview": "Em cada relatório e link"
+      }
+    },
+    "ad-tender": {
+      "title": "Cláusulas da licitação, verificadas no modelo",
+      "hook": "Cada cláusula da licitação,\n*verificada no modelo*",
+      "beats": {
+        "register": "Cláusulas, fontes e status",
+        "evidence": "Evidências do modelo verificado",
+        "bcf": "O que falta sai em BCF"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "Para coordenadores BIM",
+      "who": "Coordenação BIM",
+      "problem": "Sexta-feira. Três modelos.\nQual deles trava a entrega?",
+      "payoff": "Verifique antes que ele saia do escritório",
+      "cta": "Validar um modelo grátis"
+    },
+    "studio-owner": {
+      "title": "Para pequenos escritórios BIM",
+      "who": "Direção do escritório",
+      "problem": "Arquivos no e-mail, no WeTransfer\ne na área de trabalho de alguém.",
+      "payoff": "Um espaço organizado para todo o escritório"
+    },
+    "contractor": {
+      "title": "Para construtoras e equipes de licitação",
+      "who": "Construtora · licitações",
+      "problem": "200 cláusulas na licitação.\nQuem confere o modelo?",
+      "payoff": "Comprove que atende antes de entregar"
+    },
+    "mep-engineer": {
+      "title": "Para engenheiros de instalações",
+      "who": "Engenharia MEP",
+      "problem": "Seus dutos estão certos.\nAs paredes mudaram.",
+      "payoff": "Descubra antes da obra",
+      "cta": "Executar uma detecção de conflitos"
+    },
+    "asset-owner": {
+      "title": "Para proprietários e gêmeos digitais",
+      "who": "Proprietário · gestão de ativos",
+      "problem": "O modelo foi entregue.\nE agora, quem consegue abrir?",
+      "payoff": "Qualquer modelo, aberto em uma aba",
+      "cta": "Abrir o visualizador"
     }
   }
 }

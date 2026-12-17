@@ -364,6 +364,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -387,7 +404,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="eyebrow">Para constructoras y BIM managers que reciben modelos IFC</p>
         <h1>Deja de aceptar modelos IFC que incumplen tus requisitos. <span>Las subcontratas comprueban antes de enviar. Tú recibes un informe, no una sorpresa.</span></h1>
         <p class="lead">Publica una vez los requisitos del proyecto, como un enlace. Cada subcontrata comprueba su modelo en el navegador, gratis y sin subirlo. Recibes el resultado con cada entrega y un historial que puedes presentar en una disputa.</p>
@@ -396,13 +413,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/delivery/?demo=1&amp;lang=es" class="alt" data-cta="delivery_demo">Demo de control de entregas IFC</a>
         </div>
         <p class="note">Comprobar un modelo contra requisitos IDS en el navegador ya funciona hoy, gratis. El enlace de proyecto, el historial de entregas y los informes compartidos están en acceso anticipado: abrimos cinco proyectos piloto.</p>
+        </div>
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="/screens/proof/delivery-result-light-es.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/screens/proof/delivery-result-light-es.jpg" width="2080" height="990" alt="Resultado del control de entregas: 1 de 4 entregas aceptada, tres rechazadas, cada una con la comprobación que falla y la corrección" fetchpriority="high" />
           </picture>
           <figcaption>Las entregas de ejemplo comprobadas contra un IDS, un Health Score mínimo y el nombre de archivo ISO 19650.</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 

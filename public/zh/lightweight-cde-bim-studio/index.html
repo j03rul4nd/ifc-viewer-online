@@ -296,6 +296,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -319,7 +336,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">文件 · ZIP · ISO 19650 状态 · 角色 · Ctrl+K 搜索 · 抢先体验</p>
         <h1>轻量 CDE <span>面向小型 BIM 工作室</span></h1>
         <p class="lead">小型工作室的项目文件集中在一处：拖入 ZIP 即解压成文件夹，置顶常用文件，标记紧急事项，附上备注和日期把文件交给同事。角色用平实的话说明谁能查看、编辑或审批，Ctrl+K 可找到任何文件、人员或页面。</p>
@@ -327,13 +344,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/zh/pricing/#notify" class="btn">加入抢先体验</a>
         </div>
         <p class="note">属于付费方案，目前为抢先体验。2027 年 1 月开始收费；在此之前，预览版把文件保存在本设备上，不收取任何费用。</p>
+        </div>
         <figure class="shot">
           <a href="/images/landings/lightweight-cde-folders-pins-assigned-files.jpg"><picture>
             <source type="image/webp" srcset="/images/landings/lightweight-cde-folders-pins-assigned-files-800.webp 800w, /images/landings/lightweight-cde-folders-pins-assigned-files-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/landings/lightweight-cde-folders-pins-assigned-files.jpg" width="1600" height="1000" alt="工作区的文件页面：一个医院项目的 02 Shared 文件夹，一个 IFC 模型被标记为重要并分派给 Marta Soler，附备注“Clashes with structure on level 2 — please review before Friday”和截止日期，另有一个电子表格，两者的 ISO 19650 状态均为 Shared" fetchpriority="high" />
           </picture></a>
           <figcaption>项目的共享文件夹：MEP 模型已标记，附备注和截止日期分派出去，两个文件都带有 ISO 19650 状态。</figcaption>
-        </figure>
+        </figure></div>
         <figure class="shot clip">
           <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/zh/files.jpg" aria-label="小型工作室的轻量 CDE">
             <source src="/media/launch/zh/files.mp4" type="video/mp4" />

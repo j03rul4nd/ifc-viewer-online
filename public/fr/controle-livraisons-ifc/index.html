@@ -364,6 +364,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -387,7 +404,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="eyebrow">Pour les entreprises générales et BIM managers qui reçoivent des maquettes IFC</p>
         <h1>Cessez d'accepter des maquettes IFC qui ne respectent pas vos exigences. <span>Les fournisseurs vérifient avant d'envoyer. Vous recevez un rapport, pas une surprise.</span></h1>
         <p class="lead">Publiez une fois les exigences du projet, sous forme de lien. Chaque sous-traitant vérifie sa maquette dans le navigateur, gratuitement et sans la téléverser. Vous recevez le résultat avec chaque livraison et un historique opposable en cas de litige.</p>
@@ -396,13 +413,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/delivery/?demo=1&amp;lang=fr" class="alt" data-cta="delivery_demo">Démo du contrôle des livraisons IFC</a>
         </div>
         <p class="note">La vérification d'une maquette selon des exigences IDS dans le navigateur fonctionne aujourd'hui, gratuitement. Le lien projet, l'historique des livraisons et les rapports partagés sont en accès anticipé : nous ouvrons cinq projets pilotes.</p>
+        </div>
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="/screens/proof/delivery-result-light-fr.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/screens/proof/delivery-result-light-fr.jpg" width="2080" height="990" alt="Résultat du contrôle des livraisons : 1 livraison sur 4 acceptée, trois refusées, chacune avec le contrôle en échec et la correction" fetchpriority="high" />
           </picture>
           <figcaption>Les livraisons d’exemple contrôlées selon un IDS, un Health Score minimum et le nom de fichier ISO 19650.</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 
