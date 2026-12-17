@@ -24,7 +24,7 @@ import SketchDemoBlock from './blog/SketchDemoBlock'
 import SmartTable from './blog/SmartTable'
 import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
-import { HERO_SIZES, heroSources, postHero } from '../lib/blog-hero'
+import { HERO_SIZES, heroSources, postHero, shotSrc } from '../lib/blog-hero'
 import { localizedMediaSrc, localizedSrc } from '../lib/blog-image-lang'
 import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
@@ -414,10 +414,10 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
     }
 
     case 'spatial-demo':
-      return <SpatialMediaDemo {...block} />
+      return <SpatialMediaDemo {...block} poster={shotSrc(block.poster, lang)} lang={lang} />
 
     case 'tool-demo':
-      return <ToolDemo {...block} />
+      return <ToolDemo {...block} poster={shotSrc(block.poster, lang)} />
 
     case 'video':
       return (

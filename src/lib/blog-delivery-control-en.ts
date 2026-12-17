@@ -241,6 +241,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
   return [
     {
       ...base(SLUG_WALK, w, t.catDelivery, 'delivery', 8),
+      heroImage: 'screens/proof/delivery-result-light.jpg',
       content: [
         { type: 'p', text: w.intro1 },
         { type: 'p', text: w.intro2 },
@@ -347,6 +348,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
     },
     {
       ...base(SLUG_REPORT, r, t.catValidation, 'validation', 8),
+      heroImage: 'screens/proof/delivery-report.jpg',
       content: [
         { type: 'p', text: r.intro1 },
         { type: 'p', text: r.intro2 },
