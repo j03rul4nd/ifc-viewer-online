@@ -146,10 +146,10 @@ describe('home page: where the pictures sit', () => {
 })
 
 describe('home page pictures: what a crawler is told', () => {
-  it('lists the same four pictures, in page order, in every language', () => {
+  it('lists the same pictures, in page order, in every language', () => {
     for (const l of HOME_LANGS) {
       const pics = homePictures(l)
-      expect(pics.map((p) => p.image)).toEqual(IMAGES)
+      expect(pics.map((p) => p.image)).toEqual([HERO_IMAGE, ...SHOT_ORDER.map((id) => imageIn(SHOT_IMAGES[id], l))])
       expect(pics[0].alt).toBe(SHOWCASE_COPY[l].heroAlt)
     }
   })

@@ -4443,6 +4443,178 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
   </url>
   <!-- founder-pages:end -->
+  <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
+  <url>
+    <loc>https://www.ifcvieweronline.eu/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/video/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
+  </url>
+  <!-- videos-page:end -->
   <!-- solution-landings:start (scripts/seo/generate-solution-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/for-contractors/</loc>
@@ -4935,178 +5107,6 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/client-updates-send-by-phase-th.jpg</image:loc></image:image>
   </url>
   <!-- solution-landings:end -->
-  <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/video/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/videos/</loc>
-    <lastmod>2026-12-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/videos/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/videos/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/videos/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/videos/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/video/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/videos/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/videos/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/videos/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/videos/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/videos/" />
-  </url>
-  <!-- videos-page:end -->
   <!-- core-landings:start (scripts/seo/generate-core-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-validator/</loc>
