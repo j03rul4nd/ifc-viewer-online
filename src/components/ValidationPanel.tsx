@@ -50,6 +50,7 @@ import { modelRegistry } from '../lib/model-registry'
 import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
 import { resolveAdviceModelId } from '../lib/autofix/diagnosis-stats'
 import { DEMO_FILENAMES } from '../demo-models/models'
+import { useSearchStore } from '../stores/searchStore'
 import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialog'
 // F4 confirm fixes: own chunk, loaded when a "Review and fix" is opened.
 const ConfirmFixDialog = React.lazy(() => import('./fix/ConfirmFixDialog'))
@@ -2242,6 +2243,20 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     // The "before" is the score on screen when the preview opened.
     setBatchDialog({ ruleId, beforeScore: displayScore })
   }, [batchState, displayScore])
+
+  // A fix asked for in the search box: same dialogs, same re-check as here.
+  const fixRequest = useSearchStore((s) => s.fixRequest)
+  useEffect(() => {
+    if (!fixRequest) return
+    useSearchStore.getState().clearFix()
+    if (fixRequest.kind === 'names') handleOpenBatchRename(fixRequest.ruleId)
+    else if (fixRequest.kind === 'confirm') setConfirmFix({ ruleId: fixRequest.ruleId, modelId: fixRequest.modelId })
+    else {
+      const all = useValidationStore.getState().result?.issues ?? []
+      const fixable = selectAutoFixable(fixRequest.ruleId ? all.filter((i) => i.ruleId === fixRequest.ruleId) : all)
+      if (fixable.length) startVerifiedFix(fixable)
+    }
+  }, [fixRequest, handleOpenBatchRename, startVerifiedFix])
 
   const fixFileNames = useMemo(() => {
     const names: Record<string, string> = {}

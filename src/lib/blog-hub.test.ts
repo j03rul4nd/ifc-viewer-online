@@ -65,7 +65,7 @@ describe('blog hub discovery', () => {
       'as-built-vs-bim-point-cloud-conformance',
       'city-digital-twin-on-phone-safari',
     ]))
-    expect(results).toHaveLength(34)
+    expect(results).toHaveLength(35)
   })
 
   it('filters by category and sorts short reads first', () => {

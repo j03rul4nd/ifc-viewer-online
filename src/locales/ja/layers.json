@@ -1,7 +1,7 @@
 {
   "entry": "データレイヤー",
   "title": "データレイヤー",
-  "intro": "GeoJSON ファイル、URL、WFS サービスからルート・ゾーン・ポイントを取り込みます。すべてモデル・スキャン・地図と同じ場所に配置されます。",
+  "intro": "ルート、区域、3D建物、点を読み込みます。GeoJSON、GeoPackage、Shapefile、KML、GPX、CityJSON、CityGML、URL、WFSに対応。モデル、スキャン、地図と同じ敷地に配置されます。",
   "working": "読み込み中…",
   "anchor": {
     "by": "{{label}}（{{source}}）を基準に配置",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "GeoJSON ファイルを開く…",
+    "drop": "地図ファイルを開く…",
     "sample": "サンプルを試す（合成データ、バルセロナ）",
     "sampleLive": "ライブデータを試す（シミュレーション列車、バルセロナ）",
     "sampleLiveName": "シミュレーション列車"
   },
   "url": {
-    "title": "URL から GeoJSON",
+    "title": "URLから地図データを追加",
     "add": "追加"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "このファイルはデータレイヤー設定ではありません。",
     "layersFileVersion": "この設定は新しいバージョンで保存されています。ページを再読み込みして再試行してください。",
     "unknown": "読み込めませんでした。",
-    "timeout": "サーバーが90秒以内に応答しませんでした。後でもう一度お試しください。"
+    "timeout": "サーバーが90秒以内に応答しませんでした。後でもう一度お試しください。",
+    "unreadable": "ファイルが破損しているか、このビューアーで読めない形式です。",
+    "notGeoPackage": "GeoPackageではありません。",
+    "gpkgNoFeatures": "このGeoPackageにはベクターレイヤーがありません（画像または表のみ）。",
+    "shapefileParts": "これはShapefileの一部です。.shpと一緒に、または1つの.zipとして開いてください。",
+    "archive": "アーカイブを開けませんでした。",
+    "archiveNoLayers": "中に地図データがありません。"
   },
   "kind": {
     "point": "ポイント",
@@ -904,7 +910,11 @@
       "models_one": "IFC モデル {{count}} 件",
       "models_other": "IFC モデル {{count}} 件",
       "live_one": "ライブソース {{count}} 件",
-      "live_other": "ライブソース {{count}} 件"
+      "live_other": "ライブソース {{count}} 件",
+      "aachen": {
+        "name": "アーヘン · GISゾーン",
+        "description": "実在する362棟の3D建物、土地利用、樹木、行政区の中に3つのIFCオフィス。GeoPackageとGeoJSONを組み合わせ、公式航空写真に重ねています。"
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "街路設備",
       "monument": "モニュメント"
     }
+  },
+  "import": {
+    "title": "{{file}}には複数のレイヤーがあります",
+    "hint": "追加するレイヤーを選択してください。都市データには同じ建物が複数の詳細度で含まれることがよくあります。",
+    "add_one": "{{count}}レイヤーを追加",
+    "add_other": "{{count}}レイヤーを追加",
+    "cancel": "キャンセル",
+    "crsTitle": "{{name}}の位置は？",
+    "crsHint": "このファイルには座標系の情報がありません。EPSGコードを入力してください（例：東京周辺は6677）。",
+    "crsApply": "配置",
+    "truncated": "{{name}}：ブラウザーの負荷を抑えるため、{{total}}件中{{shown}}件を表示しています。"
   }
 }

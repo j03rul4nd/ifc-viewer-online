@@ -360,7 +360,8 @@
       "scene-tokyo-tochomae": "Sortida de metro a Tòquio",
       "scene-tokyo-waseda": "Parada de tramvia a Tòquio",
       "cloud-cras-feup-labs": "Escaneig real de laboratoris",
-      "cloud-poblenou-site-scan": "Escaneig que encaixa amb el model"
+      "cloud-poblenou-site-scan": "Escaneig que encaixa amb el model",
+      "scene-aachen-campus": "Zona GIS a Aquisgrà"
     },
     "hints": {
       "duplex-architecture": "El més senzill per començar: un habitatge petit que s’obre de seguida.",

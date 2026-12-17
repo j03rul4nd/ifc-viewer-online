@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isShortTouch } from './useShortTouch'
 import { useUIStore } from '../stores/uiStore'
 import { createLogger } from '../lib/logger'
 
@@ -37,7 +38,8 @@ function writePrefs(prefs: PersistedPrefs): void {
 export function usePersistedPreferences(): void {
   const { treeWidth, treeVisible, setTreeWidth, setTreeVisible } = useUIStore()
   const hydrated = useRef(false)
-  const isPhone = (): boolean => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 767px)').matches
+  // A phone held sideways folds the tree by itself: not a preference to read back or to save.
+  const isPhone = (): boolean => typeof window !== 'undefined' && (isShortTouch() || !!window.matchMedia?.('(max-width: 767px)').matches)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // One-time hydration from localStorage

@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "เลเยอร์ข้อมูล",
-        "desc": "จุด เส้นทาง และโซนจากไฟล์ GeoJSON หรือ CSV, URL, บริการ WFS หรือฟีดสดสาธารณะ"
+        "desc": "จุด เส้นทาง และโซนจากไฟล์ GeoJSON, GeoPackage, Shapefile, KML หรือ CSV, URL, บริการ WFS หรือฟีดสดสาธารณะ"
       },
       "devices": {
         "title": "อุปกรณ์สด",

@@ -37,6 +37,7 @@ import type enAutofixProxy from '../locales/en/autofix-proxy.json';
 import type enAutofixQto from '../locales/en/autofix-qto.json';
 import type enContextWhy from '../locales/en/context-why.json';
 import type enProject from '../locales/en/project.json';
+import type enSearch from '../locales/en/search.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -83,6 +84,8 @@ declare module 'i18next' {
       'context-why': typeof enContextWhy;
       // Lazy (E-PROJECT): loaded only with 2+ models.
       project: typeof enProject;
+      // Lazy: loaded with the search box, the first time it opens.
+      search: typeof enSearch;
     };
   }
 }

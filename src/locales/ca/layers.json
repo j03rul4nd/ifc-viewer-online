@@ -1,7 +1,7 @@
 {
   "entry": "Capes de dades",
   "title": "Capes de dades",
-  "intro": "Porta rutes, zones i punts des de fitxers GeoJSON, URLs o serveis WFS. Tot cau al mateix lloc que el model, els escanejos i el mapa.",
+  "intro": "Porta rutes, zones, edificis 3D i punts: GeoJSON, GeoPackage, Shapefile, KML, GPX, CityJSON, CityGML, una URL o un servei WFS. Tot cau al mateix lloc que els teus models, escanejos i mapa.",
   "working": "Carregant…",
   "anchor": {
     "by": "Situat respecte a {{label}} ({{source}})",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "Obrir fitxer GeoJSON…",
+    "drop": "Obre fitxers de mapa…",
     "sample": "Provar un exemple (sintètic, Barcelona)",
     "sampleLive": "Provar dades en directe (trens simulats, Barcelona)",
     "sampleLiveName": "Trens simulats"
   },
   "url": {
-    "title": "GeoJSON des d'una URL",
+    "title": "Dades de mapa des d'una URL",
     "add": "Afegir"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "Aquest fitxer no és una configuració de capes de dades.",
     "layersFileVersion": "Aquesta configuració es va desar amb una versió més nova. Recarrega la pàgina i torna-ho a provar.",
     "unknown": "no s’ha pogut llegir.",
-    "timeout": "El servidor no ha respost en 90 s. Torna-ho a provar més tard."
+    "timeout": "El servidor no ha respost en 90 s. Torna-ho a provar més tard.",
+    "unreadable": "el fitxer està malmès o en una variant que el visor no sap llegir.",
+    "notGeoPackage": "això no és un GeoPackage.",
+    "gpkgNoFeatures": "aquest GeoPackage no té capes vectorials (només imatges o taules).",
+    "shapefileParts": "això és només una part d'un Shapefile. Obre'l junt amb el seu .shp, o tot en un .zip.",
+    "archive": "no s'ha pogut obrir el fitxer comprimit.",
+    "archiveNoLayers": "no hi ha dades de mapa a dins."
   },
   "kind": {
     "point": "Punt",
@@ -904,7 +910,11 @@
       "models_one": "{{count}} model IFC",
       "models_other": "{{count}} models IFC",
       "live_one": "{{count}} font en viu",
-      "live_other": "{{count}} fonts en viu"
+      "live_other": "{{count}} fonts en viu",
+      "aachen": {
+        "name": "Aquisgrà · zona GIS",
+        "description": "Tres oficines IFC entre 362 edificis 3D reals, usos del sòl, arbres i districtes, barrejats des de fitxers GeoPackage i GeoJSON sobre l'ortofoto oficial."
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "Mobiliari urbà",
       "monument": "Monuments"
     }
+  },
+  "import": {
+    "title": "{{file}} té diverses capes",
+    "hint": "Tria quines vols afegir. Els fitxers de ciutats solen repetir els mateixos edificis amb diversos nivells de detall.",
+    "add_one": "Afegeix {{count}} capa",
+    "add_other": "Afegeix {{count}} capes",
+    "cancel": "Cancel·la",
+    "crsTitle": "On és {{name}}?",
+    "crsHint": "El fitxer no diu quin sistema de coordenades fa servir. Escriu-ne el codi EPSG, per exemple 25831 per a Catalunya.",
+    "crsApply": "Col·loca",
+    "truncated": "{{name}}: es mostren {{shown}} de {{total}} elements, perquè el navegador no se saturi."
   }
 }

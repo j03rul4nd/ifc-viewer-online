@@ -368,7 +368,8 @@
       "scene-tokyo-tochomae": "U-Bahn-Ausgang in Tokio",
       "scene-tokyo-waseda": "Straßenbahnhalt in Tokio",
       "cloud-cras-feup-labs": "Echter Scan von Laboren",
-      "cloud-poblenou-site-scan": "Scan passend zum Modell"
+      "cloud-poblenou-site-scan": "Scan passend zum Modell",
+      "scene-aachen-campus": "GIS-Gebiet in Aachen"
     },
     "hints": {
       "duplex-architecture": "Der einfachste Einstieg: eine kleine Wohnung, die sofort öffnet.",

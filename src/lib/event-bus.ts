@@ -65,8 +65,14 @@ export interface SdkSiteCommand {
   vehicles?: boolean
   /** Underground view: `surface`, `xray` (see-through ground) or `cut` (pit over the model). */
   subsurface?: 'surface' | 'xray' | 'cut'
+  /** Basemap id (lib/geo/providers); only sources free of terms to accept. */
+  basemap?: string
   /** Mark buried models and OSM metro/tunnels on the ground ("from above"). */
   subsurfaceMarkers?: boolean
+  /** App only (the search box): put the active model at this point by hand. */
+  placeAt?: { lat: number; lon: number }
+  /** App only: open the own-source form with this address filled in. Nothing is saved until the user does. */
+  customSource?: string
   /** Art direction (map-look MAP_LOOKS id): the map comes up in this look. */
   look?: string
   /** Once the scene is built, play a time-of-day transition to this look. */

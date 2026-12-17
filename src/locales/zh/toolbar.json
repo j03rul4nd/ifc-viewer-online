@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "数据图层",
-        "desc": "来自 GeoJSON 或 CSV 文件、URL、WFS 服务或公共实时数据源的点、路线和区域。"
+        "desc": "来自 GeoJSON、GeoPackage、Shapefile、KML 或 CSV 文件、URL、WFS 服务或公共实时数据源的点、路线和区域。"
       },
       "devices": {
         "title": "实时设备",

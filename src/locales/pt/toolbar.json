@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Camadas de dados",
-        "desc": "Pontos, rotas e zonas a partir de ficheiros GeoJSON ou CSV, URL, serviços WFS ou fontes públicas ao vivo."
+        "desc": "Pontos, rotas e zonas a partir de ficheiros GeoJSON, GeoPackage, Shapefile, KML ou CSV, URL, serviços WFS ou fontes públicas ao vivo."
       },
       "devices": {
         "title": "Dispositivos ao vivo",

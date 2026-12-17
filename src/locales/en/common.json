@@ -111,7 +111,8 @@
       "walkExit": "Leave walk mode",
       "moveAlways": "Move the camera (any time)",
       "moveAlwaysHeight": "Up / down"
-    }
+    },
+    "search": "Search tools, elements and actions"
   },
   "upload": {
     "idle": {
@@ -438,5 +439,8 @@
   "sharedLink": {
     "by": "Shared by {{company}}",
     "hide": "Hide"
+  },
+  "search": {
+    "open": "Search"
   }
 }

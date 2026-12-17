@@ -102,7 +102,7 @@ export function demoCatalog(
     for (const scene of SCENE_DEMOS) {
       out.push({
         id: `scene-${scene.id}`, kind: 'scene', scene, href: sceneDemoUrl(scene, root),
-        domain: 'city', goals: ['map', 'live'], sizeBytes: null,
+        domain: 'city', goals: scene.live ? ['map', 'live'] : ['map'], sizeBytes: null,
         image: thumb(`scene-${scene.id}`, root),
       })
     }

@@ -111,7 +111,8 @@
       "walkExit": "Begehung beenden",
       "moveAlways": "Kamera bewegen (jederzeit)",
       "moveAlwaysHeight": "Hoch / runter"
-    }
+    },
+    "search": "Werkzeuge, Elemente und Aktionen suchen"
   },
   "upload": {
     "idle": {
@@ -414,5 +415,8 @@
   "sharedLink": {
     "by": "Geteilt von {{company}}",
     "hide": "Ausblenden"
+  },
+  "search": {
+    "open": "Suchen"
   }
 }

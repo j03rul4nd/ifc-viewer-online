@@ -360,7 +360,8 @@
       "scene-tokyo-tochomae": "ทางออกรถไฟใต้ดินโตเกียว",
       "scene-tokyo-waseda": "ป้ายรถรางโตเกียว",
       "cloud-cras-feup-labs": "สแกนจริงของห้องแล็บ",
-      "cloud-poblenou-site-scan": "สแกนที่ตรงกับโมเดล"
+      "cloud-poblenou-site-scan": "สแกนที่ตรงกับโมเดล",
+      "scene-aachen-campus": "โซน GIS ในอาเคิน"
     },
     "hints": {
       "duplex-architecture": "เริ่มง่ายที่สุด: บ้านหลังเล็กที่เปิดได้ทันที",
