@@ -67,7 +67,7 @@ export default function CertifiedSendOffer({ surface: where, className = '' }: {
         )}
       </div>
       {phase === 'offer' && (
-        <button type="button" onClick={reserve} className="self-start h-7 px-3 rounded-lg border border-[var(--accent)] text-[var(--accent)] font-medium">
+        <button type="button" onClick={reserve} className="self-start h-7 px-3 rounded-lg border border-[var(--accent)] text-[var(--accent-text)] font-medium">
           {t('reserve')}
         </button>
       )}

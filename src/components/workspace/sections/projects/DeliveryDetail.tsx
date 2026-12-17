@@ -9,7 +9,10 @@ import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { removeDelivery, setDeliveryNote, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues, getIssues, keptFile } from '../../../../lib/workspace/projects/store'
+import { openPrintable } from '../pro/pro-reports'
+import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
 import { IssueRows } from './Comparison'
+import { deliveryReportHtml } from './report'
 import { useJ } from './strings'
 
 export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
@@ -51,12 +54,19 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
     if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
     void dropIssues([d.id]); onClose()
   }
+  // The note as it is on screen, saved or not.
+  const report = (): void => {
+    // The brand from Settings, or none: never the sample studio on a client's report.
+    const own = loadCompanyBrand(), brand = { studio: own?.name ?? '', logo: own?.logo ?? null }
+    openPrintable(deliveryReportHtml({ project, d: { ...d, note: note.trim() || undefined }, issues, brand, j, lang: wsLocale() }), `${project.name} ${d.label}.html`)
+  }
   const rules = Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
 
   return (
     <Dialog size="lg" title={`${d.label} · ${d.fileName}`} onClose={() => { saveNote(); onClose() }}
       footer={<>
         <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
+        <Quiet onClick={report}>{j('Report for the client')}</Quiet>
         {file && file !== 'loading' && <><Quiet onClick={() => void download(file)}>{tx('Download')}</Quiet><Primary onClick={() => onView(file)}>{j('Open in 3D')}</Primary></>}
       </>}>
       {sure && <p className="mb-3 text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}

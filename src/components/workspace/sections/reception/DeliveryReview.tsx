@@ -180,14 +180,14 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
                           <li key={e.guid} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
                             <span className="font-mono text-[11.5px] text-[var(--text-dim)]">{e.guid}</span>
                             <span className="text-[var(--text-faint)]">{e.ifcType} · {e.storey}</span>
-                            <button onClick={() => setOpen3d(open3d === e.guid ? null : e.guid)} className="ml-auto text-[var(--accent)] hover:underline">{rx('See in 3D')}</button>
+                            <button onClick={() => setOpen3d(open3d === e.guid ? null : e.guid)} className="ml-auto text-[var(--accent-text)] hover:underline">{rx('See in 3D')}</button>
                             {open3d === e.guid && <span role="note" className="basis-full text-[11.5px] text-[var(--text-faint)]">{rx('In the live version this opens the model at this element, isolated and framed.')}</span>}
                           </li>
                         ))}
                         {f.count > els.length && <li className="text-[11.5px] text-[var(--text-faint)]">{rx('and {{n}} more', { n: f.count - els.length })}</li>}
                       </ul>
                     )}
-                    {meta?.fixRule && <a href={'/' + fixGuidePath(meta.fixRule, lang)} target="_blank" rel="noopener" className="inline-block mt-1.5 text-[12px] text-[var(--accent)] hover:underline">{rx('How to fix it (free guide)')} ↗</a>}
+                    {meta?.fixRule && <a href={'/' + fixGuidePath(meta.fixRule, lang)} target="_blank" rel="noopener" className="inline-block mt-1.5 text-[12px] text-[var(--accent-text)] hover:underline">{rx('How to fix it (free guide)')} ↗</a>}
                   </li>
                 )
               })}

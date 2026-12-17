@@ -2,6 +2,7 @@ import React, {
   useRef, useState, useCallback, useMemo, useEffect, useLayoutEffect,
   forwardRef, useImperativeHandle,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import * as ContextMenu from '@radix-ui/react-context-menu'
 import { useVirtualizer } from '@tanstack/react-virtual'
@@ -940,7 +941,7 @@ function GroupHeaderRowView({ flat, onToggle, onFrame }: { flat: GroupHeaderRow;
         style={{ transform: flat.isCollapsed ? 'rotate(-90deg)' : undefined }}>
         <path d="M0 2.5L4 6.5L8 2.5L7 1.5L4 4.5L1 1.5Z" />
       </svg>
-      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" className="shrink-0 text-[var(--accent)]">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" className="shrink-0 text-[var(--accent-text)]">
         <path d="M1.5 3.5h4l1 1h4v5.5h-9z" />
       </svg>
       <span className="flex-1 min-w-0 truncate text-[11px] font-semibold text-[var(--text)]" title={flat.label}>{flat.label}</span>
@@ -951,15 +952,59 @@ function GroupHeaderRowView({ flat, onToggle, onFrame }: { flat: GroupHeaderRow;
   )
 }
 
-/** A model's thumbnail (registry), 26 px to fit the 30 px virtualised row; hovering shows it larger. Nothing until it exists. */
-function ModelThumb({ modelId }: { modelId: string }) {
+const THUMB_PREVIEW_PX = 200
+/** Name strip under the preview image, for the on-screen fit. */
+const THUMB_CAPTION_PX = 30
+
+/**
+ * A model's thumbnail (registry), 26 px to fit the 30 px virtualised row.
+ * Hovering shows it larger, in a portal: inside the row the preview was
+ * squeezed to the thumbnail's width and clipped by the tree's scroller.
+ * Nothing until the capture exists.
+ */
+function ModelThumb({ modelId, fileName }: { modelId: string; fileName: string }) {
   React.useSyncExternalStore(modelRegistry.subscribe, modelRegistry.version, modelRegistry.version)
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const url = modelRegistry.get(modelId)?.thumbnailUrl
+
+  // The row moves under a still pointer when the tree scrolls.
+  const open = pos !== null
+  useEffect(() => {
+    if (!open) return
+    const close = () => setPos(null)
+    window.addEventListener('scroll', close, true)
+    return () => window.removeEventListener('scroll', close, true)
+  }, [open])
+
   if (!url) return null
+
+  const show = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'touch') return
+    const r = e.currentTarget.getBoundingClientRect()
+    const height = THUMB_PREVIEW_PX + THUMB_CAPTION_PX
+    const below = r.bottom + 6
+    setPos({
+      left: Math.max(8, Math.min(r.left, window.innerWidth - THUMB_PREVIEW_PX - 8)),
+      top: below + height <= window.innerHeight - 8 ? below : Math.max(8, r.top - 6 - height),
+    })
+  }
+
   return (
-    <span className="relative group/thumb shrink-0" data-testid="model-thumb">
+    // The empty title keeps the row's native tooltip off the preview.
+    <span className="shrink-0" data-testid="model-thumb" title="" onPointerEnter={show} onPointerLeave={() => setPos(null)}>
       <img src={url} alt="" className="w-[26px] h-[26px] rounded-[4px] object-cover border border-[var(--border)] bg-[var(--surface-2)]" />
-      <img src={url} alt="" aria-hidden className="pointer-events-none hidden [@media(hover:hover)]:group-hover/thumb:block absolute left-0 top-[28px] z-50 w-[160px] h-[160px] rounded-[6px] object-cover border border-[var(--border)] bg-[var(--surface)] shadow-lg" />
+      {pos && createPortal(
+        <div
+          aria-hidden
+          data-testid="model-thumb-preview"
+          className="fixed z-[90] pointer-events-none overflow-hidden rounded-[8px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow)]"
+          style={{ left: pos.left, top: pos.top, width: THUMB_PREVIEW_PX }}
+        >
+          <img src={url} alt="" className="block w-full aspect-square object-cover bg-[var(--surface-2)]" />
+          <div className="px-2.5 py-1.5 truncate text-[11px] font-medium text-[var(--text)] border-t border-[var(--border)]">{fileName}</div>
+        </div>,
+        document.body,
+      )}
     </span>
   )
 }
@@ -991,7 +1036,7 @@ function ModelHeaderRow({
       >
         <path d="M0 2.5L4 6.5L8 2.5L7 1.5L4 4.5L1 1.5Z" />
       </svg>
-      <ModelThumb modelId={flat.modelId} />
+      <ModelThumb modelId={flat.modelId} fileName={flat.fileName} />
       <span
         className="flex-1 min-w-0 truncate text-[11px] font-semibold text-[var(--text-dim)]"
         title={flat.fileName}

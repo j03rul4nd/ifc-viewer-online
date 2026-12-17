@@ -103,12 +103,12 @@ export default function IntegrationsHub({ lang }: { lang: string }) {
       className="border-t border-[var(--border)] py-14 sm:py-[90px] px-4 sm:px-7 scroll-mt-16"
       aria-labelledby="integrations-heading"
     >
-      <div className="max-w-[1100px] mx-auto">
+      <div className="max-w-[1200px] mx-auto">
         <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2.5">{c.label}</div>
         <h2
           id="integrations-heading"
-          className="font-semibold tracking-[-0.03em] m-0 mb-3 sm:mb-4 max-w-[720px]"
-          style={{ fontSize: 'clamp(22px, 5vw, 32px)' }}
+          className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 mb-3 sm:mb-4 max-w-[720px] text-balance"
+          style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}
         >
           {c.title}
         </h2>

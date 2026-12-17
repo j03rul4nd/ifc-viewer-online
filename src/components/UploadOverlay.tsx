@@ -797,7 +797,7 @@ function ServerProcessingDoor({ entries }: { entries: readonly { file: File }[] 
   return (
     <button
       type="button"
-      className="mt-1.5 text-[12px] font-medium text-[var(--accent)] underline-offset-2 hover:underline"
+      className="mt-1.5 text-[12px] font-medium text-[var(--accent-text)] underline-offset-2 hover:underline"
       onClick={() => { trackServerProcessingInterest({ file_size_mb: sizeMb, source: 'precheck' }); setNoted(true) }}
     >
       {t('model.serverProcessingAction')}

@@ -129,7 +129,7 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
         <div className="text-[11px] font-semibold text-[var(--text)] flex-1">{t('takeoff.title')}</div>
         {!result && (
           <button type="button" onClick={() => void run()} disabled={loading !== null}
-            className="px-2 py-1 rounded-[6px] text-[10.5px] font-medium text-[var(--accent)] hover:bg-[var(--surface-2)] disabled:opacity-50">
+            className="px-2 py-1 rounded-[6px] text-[10.5px] font-medium text-[var(--accent-text)] hover:bg-[var(--surface-2)] disabled:opacity-50">
             {loading !== null ? `${t('takeoff.loading')} ${Math.round(loading * 100)} %` : t('takeoff.run', { count: Math.min(selection.length, MAX_ELEMENTS) })}
           </button>
         )}

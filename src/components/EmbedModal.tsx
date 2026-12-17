@@ -195,7 +195,7 @@ export default function EmbedModal({ defaultModelUrl, defaultLang, onClose }: Em
                   href={embedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] text-[var(--text-dim)] hover:text-[var(--accent)] flex items-center gap-1 transition-colors"
+                  className="text-[11px] text-[var(--text-dim)] hover:text-[var(--accent-text)] flex items-center gap-1 transition-colors"
                 >
                   {t('embedModal.openPreview')}
                   <Icons.ArrowRight size={11} />
@@ -238,7 +238,7 @@ export default function EmbedModal({ defaultModelUrl, defaultLang, onClose }: Em
 
           {/* CORS / privacy note */}
           <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-[var(--accent)]/8 border border-[var(--accent)]/20">
-            <Icons.Info size={14} className="text-[var(--accent)] shrink-0 mt-0.5" />
+            <Icons.Info size={14} className="text-[var(--accent-text)] shrink-0 mt-0.5" />
             <p className="text-[11px] text-[var(--text-dim)] leading-relaxed m-0">
               {t('embedModal.corsNote')}
             </p>

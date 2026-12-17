@@ -297,7 +297,7 @@ function OwnTemplates({ mx, templates, setTemplates, depts, project }: { mx: Mx;
             {t.blocks.map((b, i) => (
               <li key={b.id} className="rounded-[8px] border border-[var(--border)] p-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[12.5px] font-medium flex-1">{mx(BLOCK_LABELS[b.kind])}{LIVE_BLOCKS.includes(b.kind) && <span className="ml-2 text-[11px] text-[var(--accent)]">{mx('live data')}</span>}</span>
+                  <span className="text-[12.5px] font-medium flex-1">{mx(BLOCK_LABELS[b.kind])}{LIVE_BLOCKS.includes(b.kind) && <span className="ml-2 text-[11px] text-[var(--accent-text)]">{mx('live data')}</span>}</span>
                   <button aria-label={mx('Move up')} disabled={i === 0} onClick={() => set({ ...t, blocks: moveBlock(t.blocks, b.id, -1) })} className="p-1 disabled:opacity-30"><ArrowUp size={14} /></button>
                   <button aria-label={mx('Move down')} disabled={i === t.blocks.length - 1} onClick={() => set({ ...t, blocks: moveBlock(t.blocks, b.id, 1) })} className="p-1 disabled:opacity-30"><ArrowDown size={14} /></button>
                   <button aria-label={mx('Remove')} onClick={() => set({ ...t, blocks: removeBlock(t.blocks, b.id) })} className="p-1"><Trash2 size={14} /></button>

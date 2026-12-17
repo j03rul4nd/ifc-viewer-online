@@ -77,7 +77,7 @@ function Security({ data, actions }: SectionProps) {
           <div className="px-4 sm:px-5 py-3 flex justify-end"><Quiet onClick={() => setSignOutAll(true)}>{tx("Sign out everywhere else")}</Quiet></div>
         )}
       </SettingGroup>
-      <p className="text-[12px] text-[var(--text-dim)]">{rich(tx("See something you don't recognise? Sign it out, change your password, and <0>tell us</0>."), [(c) => <button className="text-[var(--accent)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</p>
+      <p className="text-[12px] text-[var(--text-dim)]">{rich(tx("See something you don't recognise? Sign it out, change your password, and <0>tell us</0>."), [(c) => <button className="text-[var(--accent-text)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</p>
       {signOutAll && (
         <Dialog title={tx("Sign out other devices?")} onClose={() => setSignOutAll(false)}
           footer={<><Quiet onClick={() => setSignOutAll(false)}>{tx("Cancel")}</Quiet><Primary onClick={() => setSignOutAll(false)}>{tx('Sign out {{count}} devices', { count: data.sessions.length - 1 })}</Primary></>}>

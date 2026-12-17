@@ -661,7 +661,7 @@ export default function CoverStudioModal({ viewerApiRef, onClose }: Props) {
                     title={t(`cover.recipeHint.${id}`)}
                     className="shrink-0 w-[132px] lg:w-auto text-left rounded-[8px] border border-[var(--border)] px-2 py-1.5 hover:border-[var(--accent)] hover:bg-[var(--surface-2)] disabled:opacity-50">
                     <div className="flex items-start gap-1.5 text-[12px] font-medium text-[var(--text)] leading-tight">
-                      <span className="text-[var(--accent)] mt-[1px] shrink-0"><Icon size={13} /></span>
+                      <span className="text-[var(--accent-text)] mt-[1px] shrink-0"><Icon size={13} /></span>
                       <span className="min-w-0">{recipeBusy === id ? t('cover.recipeBusy') : t(`cover.recipe.${id}`)}</span>
                     </div>
                     <div className="text-[10.5px] text-[var(--text-dim)] tabular-nums mt-0.5">{COVER_FORMATS[RECIPES[id].format].ratio}</div>

@@ -35,13 +35,13 @@ export function TmbKeysBox() {
       <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-dim)]" data-testid="tmb-keys">
         <span className="w-1.5 h-1.5 rounded-full bg-[#5ce27a]" />
         <span className="flex-1">{t('tmb.keysSaved')}</span>
-        <button className="text-[var(--accent)] hover:underline" onClick={() => setTmbKeys(null)}>{t('tmb.remove')}</button>
+        <button className="text-[var(--accent-text)] hover:underline" onClick={() => setTmbKeys(null)}>{t('tmb.remove')}</button>
       </div>
     )
   }
   if (!open) {
     return (
-      <button className="self-start text-[10px] text-[var(--accent)] hover:underline" data-testid="tmb-keys"
+      <button className="self-start text-[10px] text-[var(--accent-text)] hover:underline" data-testid="tmb-keys"
         onClick={() => setOpen(true)}>
         + {t('tmb.addKeys')}
       </button>
@@ -59,7 +59,7 @@ export function TmbKeysBox() {
     <div className="flex flex-col gap-1 p-1.5 rounded-[7px] border border-[var(--border)]" data-testid="tmb-keys">
       <div className="text-[10px] text-[var(--text-faint)] leading-snug">
         {t('tmb.why')}{' '}
-        <a className="text-[var(--accent)] hover:underline" href="https://developer.tmb.cat" target="_blank" rel="noreferrer noopener">developer.tmb.cat</a>
+        <a className="text-[var(--accent-text)] hover:underline" href="https://developer.tmb.cat" target="_blank" rel="noreferrer noopener">developer.tmb.cat</a>
       </div>
       <div className="flex gap-1">
         <input className={input} placeholder="app_id" value={appId} autoComplete="off" spellCheck={false}

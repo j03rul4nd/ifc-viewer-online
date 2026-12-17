@@ -620,7 +620,7 @@ export default function VideoPanel({
                         void getSystem()?.then((system) => system.setLoop(active.id, loop))
                       }}
                       aria-pressed={active.loop}
-                      className={`flex-1 px-2 py-1 max-md:py-2.5 max-md:text-[12.5px] rounded-[6px] text-[10px] border ${active.loop ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-faint)]'}`}
+                      className={`flex-1 px-2 py-1 max-md:py-2.5 max-md:text-[12.5px] rounded-[6px] text-[10px] border ${active.loop ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-faint)]'}`}
                     >
                       {t('playback.loop')}
                     </button>
@@ -631,7 +631,7 @@ export default function VideoPanel({
                         void getSystem()?.then((system) => system.setMuted(active.id, muted))
                       }}
                       aria-pressed={active.muted}
-                      className={`flex-1 px-2 py-1 max-md:py-2.5 max-md:text-[12.5px] rounded-[6px] text-[10px] border ${active.muted ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-faint)]'}`}
+                      className={`flex-1 px-2 py-1 max-md:py-2.5 max-md:text-[12.5px] rounded-[6px] text-[10px] border ${active.muted ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-faint)]'}`}
                     >
                       {active.muted ? t('playback.muted') : t('playback.sound')}
                     </button>
@@ -644,7 +644,7 @@ export default function VideoPanel({
               <section className="flex flex-col gap-2 pt-2 border-t border-[var(--border)]">
                 <div className="text-[11px] font-medium">{t('camera.title')}</div>
                 <div className="grid grid-cols-2 gap-1">
-                  <button onClick={goToCamera} className="px-1 py-1.5 rounded-[7px] text-[10px] font-semibold border border-[var(--accent)]/60 text-[var(--accent)] hover:bg-[var(--accent)]/10">
+                  <button onClick={goToCamera} className="px-1 py-1.5 rounded-[7px] text-[10px] font-semibold border border-[var(--accent)]/60 text-[var(--accent-text)] hover:bg-[var(--accent)]/10">
                     {t('camera.goTo')}
                   </button>
                   <button onClick={() => pinCamera(currentPose())} className="px-1 py-1.5 rounded-[7px] text-[10px] font-medium border border-[var(--border-strong)] hover:bg-[var(--surface-2)]">
@@ -682,7 +682,7 @@ export default function VideoPanel({
                   <Slider label={t('placement.offset')} value={active.placement.surfaceOffset} min={0.005} max={1} step={0.005} unit="m" digits={3} onChange={(surfaceOffset) => patchPlacement({ surfaceOffset })} />
                   <button
                     onClick={snapGroundToSurface}
-                    className="w-full px-2 py-1.5 max-md:py-3 max-md:text-[13px] rounded-[7px] text-[10px] font-semibold border border-[var(--accent)]/60 text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                    className="w-full px-2 py-1.5 max-md:py-3 max-md:text-[13px] rounded-[7px] text-[10px] font-semibold border border-[var(--accent)]/60 text-[var(--accent-text)] hover:bg-[var(--accent)]/10"
                   >
                     {t('placement.snapSurface')}
                   </button>

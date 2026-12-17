@@ -110,7 +110,7 @@ export default function SceneStory({ viewerApiRef, story, cardOpen, cta }: Props
         pointer-events-auto rounded-[14px] border border-[var(--border)] bg-[rgba(14,15,20,0.94)] backdrop-blur-[10px] shadow-2xl text-[var(--text)]`}
       aria-label={t('explorer.story.label')} data-testid="scene-story">
       <div className="flex items-center gap-2 px-3.5 pt-3">
-        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent)]">{t('explorer.story.label')}</span>
+        <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent-text)]">{t('explorer.story.label')}</span>
         <span className="text-[10.5px] text-[var(--text-faint)] tabular-nums">{t('explorer.story.step', { n: index + 1, total: steps.length })}</span>
         <span className="flex-1" />
         <button type="button" onClick={() => setOpen(false)} aria-label={t('explorer.story.close')} title={t('explorer.story.close')}

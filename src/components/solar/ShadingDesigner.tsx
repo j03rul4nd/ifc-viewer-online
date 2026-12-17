@@ -144,7 +144,7 @@ export default function ShadingDesigner(p: Props) {
       </div>
 
       <Device label={t('shading.overhang')} on={design.overhang.on} onToggle={(on) => set('overhang', { on })}
-        extra={<button onClick={suggest} className="text-[var(--accent)] hover:underline" title={t('shading.suggestHint')}>{t('shading.suggest')}</button>}>
+        extra={<button onClick={suggest} className="text-[var(--accent-text)] hover:underline" title={t('shading.suggestHint')}>{t('shading.suggest')}</button>}>
         <Slider label={t('shading.depth')} value={design.overhang.depth} min={0.1} max={3} step={0.05} unit="m" onChange={(v) => set('overhang', { depth: v })} />
         <Slider label={t('shading.gap')} value={design.overhang.gap} min={0} max={1} step={0.05} unit="m" onChange={(v) => set('overhang', { gap: v })} />
         <Slider label={t('shading.extend')} value={design.overhang.extend} min={0} max={1.5} step={0.05} unit="m" onChange={(v) => set('overhang', { extend: v })} />

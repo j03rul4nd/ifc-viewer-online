@@ -68,7 +68,7 @@ describe('front page of the paid workspace', () => {
     expect(html).toContain('Upgrade to Project')
   })
 
-  it('the overview tour has five steps', () => {
-    expect(TOURS.find((t) => t.id === 'overview')!.steps).toHaveLength(5)
+  it('the overview tour is short and points at what the page shows', () => {
+    expect(TOURS.find((t) => t.id === 'overview')!.steps.map((x) => x.target)).toEqual(['next-steps', 'projects', 'page-action'])
   })
 })

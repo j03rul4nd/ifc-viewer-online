@@ -4,6 +4,8 @@ import { changeProjects, keepFile, keptFile, loadProjects } from './store'
 import { memoryCdeStore } from '../cde/store'
 import { hashFile, NotIfcError } from './check'
 import { DICT, LANGS, projT } from '../../../components/workspace/sections/projects/strings'
+import { mergeProjects, makeBackup, readBackup, restoreBackup } from './backup'
+import { deliveryReportHtml } from '../../../components/workspace/sections/projects/report'
 import { historyCsv } from '../../../components/workspace/sections/projects/RealProjects'
 
 const KEY = checkKey({ kind: 'profile', id: 'quality' })
@@ -56,7 +58,7 @@ describe('projects', () => {
     let [l, id] = make(75)
     ;[l] = addDelivery(l, id, file(), null, '2026-10-01T00:00:00Z')
     ;[l] = addDelivery(l, id, file({ score: 50 }), { added: [], fixed: [issue()] }, '2026-12-01T00:00:00Z')
-    expect(activity(l, '2026-11-01')).toEqual({ checked: 1, stopped: 1, firstTime: 0, fixed: 1, projects: 1 })
+    expect(activity(l, '2026-11-01')).toEqual({ checked: 1, stopped: 1, met: 0, fixed: 1, projects: 1 })
   })
   it('leaves out what it cannot read and keeps the rest', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
@@ -89,6 +91,49 @@ describe('storage', () => {
   })
 })
 
+describe('backup', () => {
+  beforeEach(() => localStorage.clear())
+  it('merges: keeps every delivery of both and the settings changed last', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null, '2026-12-01T00:00:00Z')
+    const [a] = addDelivery(l, id, file({ sha256: 'bb' }), null, '2026-12-03T00:00:00Z'), [b] = addDelivery(l, id, file({ sha256: 'cc' }), null, '2026-12-02T00:00:00Z')
+    const renamed = updateProject(b, id, { name: 'Renamed' }, '2026-12-09T00:00:00Z')
+    const m = mergeProjects(a, renamed)
+    expect([m.length, m[0].name, m[0].deliveries.map((d) => d.sha256)]).toEqual([1, 'Renamed', ['aa', 'cc', 'bb']])
+    expect(mergeProjects(m, renamed)).toEqual(m)
+  })
+  it('goes out and back in, and refuses any other file', async () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
+    changeProjects(() => l)
+    const text = JSON.stringify(await makeBackup())
+    localStorage.clear()
+    expect(await restoreBackup(text)).toEqual({ ok: true, projects: 1, deliveries: 1 })
+    expect(loadProjects()).toEqual(l)
+    expect(await restoreBackup(text)).toEqual({ ok: true, projects: 0, deliveries: 0 })
+    for (const bad of ['nope', '{}', '{"kind":"other","v":1}']) expect(await restoreBackup(bad)).toEqual({ ok: false, why: 'not-a-backup' })
+  })
+  it('drops issues that are not issues or belong to nothing', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
+    const d = l[0].deliveries[0].id
+    expect(readBackup(JSON.stringify({ kind: 'ifc-viewer-online/projects', v: 1, projects: l, issues: { [d]: [issue(), { r: 1 }, null], other: [issue()] } }))!.issues).toEqual({ [d]: [issue()] })
+  })
+})
+
+describe('delivery report', () => {
+  const j = (t: string, v?: Record<string, unknown>) => projT('en', t, v)
+  it('escapes what comes from the file and the user, and names no studio when there is none', () => {
+    let [l, id] = make(90); ;[l] = addDelivery(l, id, file({ fileName: '<img src=x>.ifc', note: '<script>1</script>', score: 50 }), null)
+    const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], issues: [issue({ n: '<b>W</b>' })], brand: { studio: '' }, j, lang: 'en' })
+    expect(html).not.toMatch(/<script>|<img src=x|<b>W/)
+    expect(html).toContain('Does not meet the requirements')
+    expect(html).toContain('<html lang="en">')
+  })
+  it('does not name requirements the delivery was not checked with', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ checkKey: 'ids:1:a' }), null)
+    const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[1], issues: null, brand: { studio: '' }, j, lang: 'en' })
+    expect(html).not.toContain('Requirements:')
+  })
+})
+
 describe('words', () => {
   it('every text has nine translations with the same values in it', () => {
     const params = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join()
@@ -101,8 +146,10 @@ describe('words', () => {
   it('every text the screens ask for is there', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const dir = 'src/components/workspace/sections/projects'
-    for (const f of [...readdirSync(dir).filter((x) => x.endsWith('.tsx')).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx']) {
-      for (const m of readFileSync(f, 'utf8').matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx']) {
+      const code = readFileSync(f, 'utf8')
+      for (const m of code.matchAll(/^  (?:'[\w-]+'|\w+): '([^']{20,})',$/gm)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+      for (const m of code.matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
     }
   })
   it('the CSV cannot run a formula', () => {

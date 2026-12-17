@@ -415,7 +415,7 @@ export function LayersPanel({ active }: PanelShared) {
             <button type="button" className="flex-1 min-w-0 truncate text-left" title={t('layers.makeActive', { name: l.name })} onClick={() => s.setActiveLayer(l.name)}>{l.name}</button>
             <span className="font-mono text-[10px] text-[var(--text-faint)]">{counts.get(l.name) ?? 0}</span>
             <button type="button" className="text-[10px] text-[var(--text-faint)] hover:text-[var(--text)] px-0.5" title={t('layers.isolate', { name: l.name })} aria-label={t('layers.isolate', { name: l.name })} onClick={() => isolate(l.name)}>◎</button>
-            <button type="button" aria-label={t('layers.lock', { name: l.name })} aria-pressed={l.locked} className={l.locked ? 'text-[var(--accent)]' : 'text-[var(--text-faint)]'} onClick={() => patchLayer(l.name, { locked: !l.locked })}>{l.locked ? '■' : '□'}</button>
+            <button type="button" aria-label={t('layers.lock', { name: l.name })} aria-pressed={l.locked} className={l.locked ? 'text-[var(--accent-text)]' : 'text-[var(--text-faint)]'} onClick={() => patchLayer(l.name, { locked: !l.locked })}>{l.locked ? '■' : '□'}</button>
             <button type="button" aria-label={t('layers.delete', { name: l.name })} className="text-[var(--text-faint)] hover:text-[var(--danger)]" onClick={() => deleteLayer(l.name)}>×</button>
           </li>
         ))}

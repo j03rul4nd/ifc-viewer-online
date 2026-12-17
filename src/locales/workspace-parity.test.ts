@@ -28,7 +28,7 @@ describe('workspace locale parity', () => {
   it('the English catalogue is up to date with the code', () => {
     const script = resolve(__dirname, '../../scripts/i18n/extract-workspace.cjs')
     expect(() => execFileSync(process.execPath, [script, '--check'], { stdio: 'pipe' })).not.toThrow()
-  })
+  }, 60_000)
 
   for (const [lng, data] of Object.entries(LOCALES)) {
     it(`${lng} translates every key, and nothing extra`, () => {

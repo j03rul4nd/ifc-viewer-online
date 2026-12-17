@@ -724,7 +724,7 @@ function PostCard({ post, onClick, theme = 'dark', from, position, read, copy, l
           </div>
 
           {/* Title */}
-          <h3 className={`flex-1 text-[15px] font-semibold tracking-[-0.01em] leading-[1.35] text-[var(--text)] mb-2 transition-colors line-clamp-2 ${theme === 'dark' ? 'group-hover:text-white' : 'group-hover:text-[var(--accent)]'}`}>
+          <h3 className={`flex-1 text-[15px] font-semibold tracking-[-0.01em] leading-[1.35] text-[var(--text)] mb-2 transition-colors line-clamp-2 ${theme === 'dark' ? 'group-hover:text-white' : 'group-hover:text-[var(--accent-text)]'}`}>
             {post.title}
           </h3>
 
@@ -808,7 +808,7 @@ function FeaturedCard({ post, onClick, theme = 'dark', featuredLabel = 'FEATURED
           </div>
 
           <h3
-            className={`font-semibold tracking-[-0.03em] leading-[1.2] text-[var(--text)] transition-colors ${theme === 'dark' ? 'group-hover:text-white' : 'group-hover:text-[var(--accent)]'}`}
+            className={`font-semibold tracking-[-0.03em] leading-[1.2] text-[var(--text)] transition-colors ${theme === 'dark' ? 'group-hover:text-white' : 'group-hover:text-[var(--accent-text)]'}`}
             style={{ fontSize: 'clamp(18px, 4vw, 28px)' }}
           >
             {post.title}

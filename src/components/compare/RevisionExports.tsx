@@ -109,13 +109,13 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
           className="h-8 px-2.5 rounded-md border border-[var(--border)] text-[11px] text-[var(--text-dim)] hover:text-[var(--text)] disabled:opacity-50 inline-flex items-center gap-1"
         >
           {busy === k ? '…' : t(`rc.export.${k}`)}
-          {k !== 'bcf' && <span className="px-1 rounded text-[9px] font-semibold border border-[var(--accent)] text-[var(--accent)]">{t('rc.export.pro')}</span>}
+          {k !== 'bcf' && <span className="px-1 rounded text-[9px] font-semibold border border-[var(--accent)] text-[var(--accent-text)]">{t('rc.export.pro')}</span>}
         </button>
       ))}
       {jobsEnabled() && (
         <button
           type="button" onClick={() => void run('send')} disabled={!!busy || !rows.length} data-testid="rc-export-send"
-          className="h-8 px-2.5 rounded-md border border-[var(--accent)] text-[11px] text-[var(--accent)] hover:brightness-110 disabled:opacity-50"
+          className="h-8 px-2.5 rounded-md border border-[var(--accent)] text-[11px] text-[var(--accent-text)] hover:brightness-110 disabled:opacity-50"
         >
           {busy === 'send' ? tj('sending') : tj('sendReport')}
         </button>

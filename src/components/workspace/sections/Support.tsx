@@ -49,7 +49,7 @@ function TicketThread({ t, onBack }: { t: SampleTicket; onBack: () => void }) {
           </div>
         </div>
       ) : (
-        <p className="mt-5 text-[12.5px] text-[var(--text-dim)]">{rich(tx('Solved. Still a problem? <0>Reopen</0> within 30 days.'), [(c) => <button className="text-[var(--accent)] hover:underline">{c}</button>])}</p>
+        <p className="mt-5 text-[12.5px] text-[var(--text-dim)]">{rich(tx('Solved. Still a problem? <0>Reopen</0> within 30 days.'), [(c) => <button className="text-[var(--accent-text)] hover:underline">{c}</button>])}</p>
       )}
     </>
   )
@@ -82,11 +82,11 @@ export default function Support({ data, actions }: SectionProps) {
                 </details>
               </li>
             ))}
-            {answers.length === 0 && <li className="py-3 text-[12.5px] text-[var(--text-dim)]">{rich(tx('Nothing matches. <0>Ask us</0> instead.'), [(c) => <button className="text-[var(--accent)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</li>}
+            {answers.length === 0 && <li className="py-3 text-[12.5px] text-[var(--text-dim)]">{rich(tx('Nothing matches. <0>Ask us</0> instead.'), [(c) => <button className="text-[var(--accent-text)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</li>}
           </ul>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-            <a href={helpPath(null, (i18n?.language || 'en').split('-')[0])} target="_blank" rel="noopener" className="text-[12.5px] text-[var(--accent)] hover:underline">{tx('Workspace guides: files, workflows, team, search, brand →')}</a>
-            <a href="/blog/" className="text-[12.5px] text-[var(--accent)] hover:underline">{tx("All guides →")}</a>
+            <a href={helpPath(null, (i18n?.language || 'en').split('-')[0])} target="_blank" rel="noopener" className="text-[12.5px] text-[var(--accent-text)] hover:underline">{tx('Workspace guides: files, workflows, team, search, brand →')}</a>
+            <a href="/blog/" className="text-[12.5px] text-[var(--accent-text)] hover:underline">{tx("All guides →")}</a>
           </p>
         </Panel>
         <Panel tour="status" className="p-4 sm:p-5">

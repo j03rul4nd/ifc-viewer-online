@@ -4,20 +4,24 @@ import { Head, Quiet, Empty, DataList, Tabs, scoreColor } from '../ui'
 import { useTx } from '../i18n'
 import CertificateBrand from './pro/CertificateBrand'
 import { useP } from './pro/pro-i18n'
+import RealCertificates, { AddByLink, SampleNote } from './certificates/RealCertificates'
+import { useIssued } from '../../../lib/certify/issued'
+import { isCloudEnabled } from '../../../lib/cloud/api-client'
 
 
 export default function Certificates({ data }: SectionProps) {
   const tx = useTx()
   const p = useP()
+  const own = useIssued()
   const [tab, setTab] = useState<'issued' | 'brand'>('issued')
   return (
     <>
       <Head title={tx("Certificates")} sub={tx("Anyone with the link can check the file fingerprint and the result. The model itself is never published.")} />
-      <Tabs label={tx("Certificates")} tabs={[{ id: 'issued', label: p('Issued'), count: data.certificates.length }, { id: 'brand', label: p('Brand') }]} value={tab} onChange={setTab} />
-      {tab === 'brand' ? <CertificateBrand /> : data.certificates.length === 0 ? (
+      <Tabs label={tx("Certificates")} tabs={[{ id: 'issued', label: p('Issued'), count: own.length || data.certificates.length }, { id: 'brand', label: p('Brand') }]} value={tab} onChange={setTab} />
+      {tab === 'brand' ? <CertificateBrand /> : own.length > 0 ? <RealCertificates certs={own} /> : data.certificates.length === 0 ? (
         <Empty title={tx("No certificates issued")} body={tx("A certificate proves that a specific file passed specific checks on a specific date. Your client verifies it with one link — no account needed.")} />
       ) : (
-        <DataList tour="cert-list"
+        <><SampleNote /><DataList tour="cert-list"
           rows={data.certificates}
           rowKey={(c) => c.id}
           primaryHeader={tx("Certificate")}
@@ -30,8 +34,9 @@ export default function Certificates({ data }: SectionProps) {
             { key: 'status', header: tx("Status"), cell: (c) => (c.revoked ? tx('Revoked') : tx('Valid')) },
           ]}
           actions={(c) => (c.revoked ? null : <><Quiet>{tx("Copy link")}</Quiet><Quiet>{tx("Badge")}</Quiet><Quiet>{tx("Revoke")}</Quiet></>)}
-        />
+        /></>
       )}
+      {tab === 'issued' && isCloudEnabled() && <AddByLink />}
     </>
   )
 }

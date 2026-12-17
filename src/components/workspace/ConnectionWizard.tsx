@@ -34,7 +34,7 @@ function ProtocolField({ f, value, onChange }: { f: FieldDef; value: string; onC
       : <input className={`${inputClass} ${f.type === 'url' ? 'font-mono text-[12px]' : ''}`} type={f.type === 'number' ? 'number' : 'text'} inputMode={f.type === 'url' ? 'url' : undefined} value={value} placeholder={f.example} onChange={(e) => onChange(e.target.value)} />
   return (
     <div data-tour={`field-${f.key}`}>
-      <Field label={f.required ? tx(f.label) : tx('{{label}} (optional)', { label: tx(f.label) })} hint={<>{tx(f.help)}{f.example && !value && f.type !== 'select' && <> <button type="button" className="text-[var(--accent)] hover:underline" onClick={() => onChange(f.example!)}>{tx("Use the example")}</button></>}</>}>
+      <Field label={f.required ? tx(f.label) : tx('{{label}} (optional)', { label: tx(f.label) })} hint={<>{tx(f.help)}{f.example && !value && f.type !== 'select' && <> <button type="button" className="text-[var(--accent-text)] hover:underline" onClick={() => onChange(f.example!)}>{tx("Use the example")}</button></>}</>}>
         {control}
       </Field>
     </div>
