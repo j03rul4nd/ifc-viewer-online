@@ -13,7 +13,7 @@ import type { Jt } from './strings'
 /** Elements listed per rule: a report is read, the full list is in the project. */
 const PER_RULE = 25
 
-export function deliveryReportHtml({ project: p, d, issues, brand, j, lang, published }: { published?: GateEvent; project: Project; d: Delivery; issues: StoredIssue[] | null; brand: Brand; j: Jt; lang: string }): string {
+export function deliveryReportHtml({ project: p, d, issues, brand, j, lang, published, say = (m) => m }: { published?: GateEvent; /** A finding's words in the reader's language. */ say?: (message: string) => string; project: Project; d: Delivery; issues: StoredIssue[] | null; brand: Brand; j: Jt; lang: string }): string {
   const n = (x: number): string => x.toLocaleString(lang)
   const v = verdict(p, d), prev = previous(p, d.id)
   const sub = [p.name, p.client, `${d.label} · ${new Date(d.at).toLocaleDateString(lang, { dateStyle: 'long' })}`].filter(Boolean).join(' · ')
@@ -30,8 +30,11 @@ export function deliveryReportHtml({ project: p, d, issues, brand, j, lang, publ
 
   // One thing that fails, and the first elements where it does.
   const block = ([rule, c]: [string, number]): string => {
-    const shown = (issues ?? []).filter((i) => i.r === rule && i.g).slice(0, PER_RULE)
-    return `<h3>${esc(ruleName(rule, lang))} <span class="muted">${n(c)}</span></h3>` + (shown.length ? `<table><tbody>${shown.map((i) => row([td(i.n && i.n !== '(empty)' ? i.n : '—'), td(i.c), `<td class="mono">${esc(i.g!)}</td>`])).join('')}</tbody></table>${c > shown.length ? `<p class="muted">${esc(j('and {{n}} more', { n: n(c - shown.length) }))}</p>` : ''}` : '')
+    const all = (issues ?? []).filter((i) => i.r === rule), shown = all.filter((i) => i.g).slice(0, PER_RULE)
+    // What is wrong: once when it is the same for all, on each line when it is not. About the whole file: no line to put it on.
+    const once = all.length > 0 && all.every((i) => i.m === all[0].m)
+    const said = [...new Set((once ? all.slice(0, 1) : all.filter((i) => !i.g).slice(0, PER_RULE)).map((i) => say(i.m)).filter(Boolean))]
+    return `<h3>${esc(ruleName(rule, lang))} <span class="muted">${n(c)}</span></h3>` + said.map((m) => `<p class="muted">${esc(m)}</p>`).join('') + (shown.length ? `<table><tbody>${shown.map((i) => row([td(i.n && i.n !== '(empty)' ? i.n : '—'), td(i.c), once ? '' : td(say(i.m)), `<td class="mono">${esc(i.g!)}</td>`])).join('')}</tbody></table>${c > shown.length ? `<p class="muted">${esc(j('and {{n}} more', { n: n(c - shown.length) }))}</p>` : ''}` : '')
   }
   const ids = d.ids?.failing.length ? `<h2>${esc(j('IDS specifications not met: {{count}}', { count: d.ids.failed }))}</h2>${fails.filter(([r]) => isRequirement(r)).map(block).join('')}` : ''
   const changes = prev && prev.checkKey === d.checkKey ? ruleChanges(prev, d) : []
