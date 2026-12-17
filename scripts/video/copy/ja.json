@@ -22,7 +22,8 @@
     "Walls carry a fire rating": "壁に耐火等級がある",
     "9 of 57 walls fail": "57 枚中 9 枚の壁が不合格",
     "Missing type": "欠落したタイプ",
-    "Check": "チェック"
+    "Check": "チェック",
+    "clashes in": "件の干渉"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "北病院：EIR 改訂 C",
