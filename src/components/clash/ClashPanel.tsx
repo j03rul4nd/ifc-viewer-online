@@ -196,7 +196,7 @@ function ClashWorkspace({ viewerApiRef, pro, team, t, lang }: { viewerApiRef: Pr
 
   const visible = useMemo(() => shown.filter((r) => statusFilter === 'all' || (records[r.key]?.status ?? 'new') === statusFilter), [shown, records, statusFilter])
   const allGroups = useMemo(() => (!pro ? groupClashes(visible, 'issue') : sortBy === 'cost' ? [{ key: 'cost', label: '', clashes: sortByCost(visible) }] : groupClashes(visible, groupBy, testName)), [visible, groupBy, sortBy, testName, pro])
-  const issueCount = useMemo(() => (!pro || groupBy === 'issue' ? allGroups.length : groupClashes(visible, 'issue').length), [allGroups, visible, groupBy, pro])
+  const issueCount = useMemo(() => (!pro || (groupBy === 'issue' && sortBy !== 'cost') ? allGroups.length : groupClashes(visible, 'issue').length), [allGroups, visible, groupBy, sortBy, pro])
   // Free preview: the first issues in full, every count real, the rest behind the card.
   const groups = useMemo(() => (pro ? allGroups : allGroups.slice(0, FREE_PREVIEW_ISSUES)), [allGroups, pro])
   const hiddenIssues = pro ? 0 : Math.max(0, allGroups.length - groups.length)

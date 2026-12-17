@@ -96,8 +96,9 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
   // The sample register is hashed once, in the browser, per project.
   useEffect(() => {
     if (chains[project.id] !== undefined) return
+    // Nothing is written to `chains` before the result: that would re-run this
+    // effect, cancel the build under way and leave the register loading for good.
     let alive = true
-    setChains((c) => ({ ...c, [project.id]: null }))
     void (async () => {
       // Live: the register is built from the server's deliveries and decisions, with the real file hashes.
       const srcSuppliers = live ? suppliers : SAMPLE_SUPPLIERS

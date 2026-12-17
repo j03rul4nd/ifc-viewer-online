@@ -2,7 +2,8 @@
  * Product figures of the blog captured once per language (see
  * scripts/seo/workspace-captures and scripts/seo/proof-captures). The packs in
  * blog-i18n state the same thing on each figure with `localized: true`.
- * `live-*` figures are not here: they show one real test, run in Spanish.
+ * `live-*` figures show one real test on a local server, repeated in each language
+ * (scripts/seo/proof-captures/workspace-jobs.cjs).
  */
 export const LOCALIZED_SHOTS: ReadonlySet<string> = new Set([
   'automation-connect-watched-folder',
@@ -50,6 +51,19 @@ export const LOCALIZED_SHOTS: ReadonlySet<string> = new Set([
   'ifc-video-3d-placement-controls-real-viewer',
   'ifc-viewer-online-federated-models-properties',
   'ifc-viewer-online-model-tree-quantities',
+  'live-automation-queue-mail-runs',
+  'live-clash-focus-create-issue',
+  'live-clash-hotel-vela-groups',
+  'live-clash-issue-detail',
+  'live-reception-delivery-detail',
+  'live-reception-demo-flow',
+  'live-reception-inbox',
+  'live-reception-register-chain',
+  'live-rule-coverage-real-model',
+  'live-rule-tests-real-model',
+  'live-supplier-upload-check',
+  'live-supplier-upload-history',
+  'live-webhooks-endpoint',
   'mail-studio-editor',
   'mail-studio-gallery',
   'reception-project-overview-suppliers',

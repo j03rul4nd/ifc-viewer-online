@@ -8,6 +8,7 @@ import { actorName } from '../work/roster'
 import { useWork } from '../work/useWork'
 import { openWorkspace } from './MyChecklist'
 import { useJ, type Jt } from './projects/strings'
+import { tasksOf } from './projects/ProjectTasks'
 import { recentActivity, type Activity } from '../../../lib/workspace/projects/activity'
 import { useGateLog } from '../../../lib/workspace/projects/gate'
 import { useProjects } from '../../../lib/workspace/projects/store'
@@ -28,14 +29,17 @@ function words(j: Jt, a: Activity): string {
   }
 }
 
-export default function RealActivity() {
+/** Of everything, or of one project with room for more. */
+export default function RealActivity({ project }: { project?: string } = {}) {
   const tx = useTx(), j = useJ()
-  const projects = useProjects(), log = useGateLog(), issues = useIssues(), { items } = useWork({ sample: false })
-  const rows = useMemo(() => recentActivity({ projects, log, issues: issues ?? [], work: items }), [projects, log, issues, items])
-  if (!rows.length) return null
+  const all = useProjects(), log = useGateLog(), issues = useIssues(), { items } = useWork({ sample: false })
+  const rows = useMemo(() => recentActivity(project
+    ? { projects: all.filter((p) => p.id === project), log, issues: (issues ?? []).filter((i) => i.projectId === project), work: tasksOf(items, project) }
+    : { projects: all, log, issues: issues ?? [], work: items }, project ? 30 : undefined), [all, log, issues, items, project])
+  if (!rows.length) return project ? <p className="text-[13px] text-[var(--text-dim)]">{j('Nothing has happened in this project yet.')}</p> : null
   const when = (at: string) => new Date(at).toLocaleString(wsLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   return (
-    <section aria-labelledby="lately" className="mt-8" data-tour="activity" data-testid="real-activity">
+    <section aria-labelledby="lately" className={project ? '' : 'mt-8'} data-tour="activity" data-testid="real-activity">
       <SectionLabel id="lately">{tx('Recent activity')}</SectionLabel>
       <Panel>
         <ol className="divide-y divide-[var(--border)]">
@@ -43,7 +47,7 @@ export default function RealActivity() {
             <li key={i}>
               <button type="button" onClick={() => openWorkspace(a.to)} className="w-full text-left px-4 py-2.5 min-h-[44px] flex flex-col sm:flex-row sm:items-baseline gap-x-4 gap-y-0.5 hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]">
                 <span className="flex-1 min-w-0 text-[13.5px] [overflow-wrap:anywhere]">{words(j, a)}</span>
-                <span className="text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[a.project, a.by && actorName(a.by)].filter(Boolean).join(' · ')}</span>
+                <span className="text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[!project && a.project, a.by && actorName(a.by)].filter(Boolean).join(' · ')}</span>
                 <time dateTime={a.at} className="shrink-0 sm:w-[112px] sm:text-right text-[12.5px] tabular-nums text-[var(--text-faint)]">{when(a.at)}</time>
               </button>
             </li>
