@@ -155,8 +155,8 @@ const T: DeliveryControlText = {
       { title: 'Leia as especificações reprovadas', body: 'Se uma falha em todos os modelos, reescreva-a antes que alguém mais a veja.' },
     ],
     shotIds: {
-      alt: 'Resultados da verificação de entrega com o IDS de exemplo: especificações reprovadas listadas por modelo com o número de elementos',
-      caption: 'O IDS de exemplo rodado nos modelos de demonstração. Uma especificação que falha em todos é um problema de redação, não de modelagem.',
+      alt: 'Verificação de entrega com o IDS de exemplo: quatro modelos, quantas das cinco especificações cada um cumpre e o resultado',
+      caption: 'O IDS de exemplo executado nos modelos de demonstração. Só contam como cumpridas as especificações que encontraram algo para verificar: um modelo sem lajes não cumpre a das lajes, mas também não a reprova.',
     },
     try2: 'Quando passar nos seus próprios modelos, envie-o junto com o link de controle de entregas. Os subcontratados rodam exatamente a mesma verificação antes de entregar, então quando você vir o modelo deles pela primeira vez, o IDS já foi cumprido ou as lacunas já são conhecidas.',
     growH: 'Fazendo o IDS crescer ao longo do projeto',

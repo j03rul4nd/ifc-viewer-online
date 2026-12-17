@@ -150,7 +150,7 @@ const deliveryMarked = async (page) => { await deliveryDecided(page); await mark
 async function reportReady(page) {
   await deliveryDecided(page)
   await page.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 800)
-  await page.getByRole('button', { name: /^Report|HTML report/ }).first().evaluate((b) => { b.dataset.capReport = '1' })
+  await page.getByRole('button', { name: 'Report', exact: true }).first().evaluate((b) => { b.dataset.capReport = '1' })
 }
 /** Download the report in the page's language and open it in its own tab. */
 async function openReport(page, { tmp, context }) {
@@ -173,6 +173,30 @@ const SOLUTION = { width: 1280, height: 786, plan: 'reception', out: 'public/ima
 
 /** Figures of the clash article (public/blog/images): same frame, every figure in the language of the page. */
 const ARTICLE = { ...SOLUTION, out: 'public/blog/images', blog: true }
+
+/** Figures of the delivery articles: the page's own demo, from one line of the page to another. */
+const DELIVERY = { ...ARTICLE, width: 1280, height: 1700, url: '/delivery/?demo=1', theme: 'light' }
+const MODELS = path.join(ROOT, 'public/models/poblenou/BCN-IVO-ZZ-XX-M3-')
+const deliveryTab = async (page, n) => { await page.locator('[data-cap-tab], [role=tab]').nth(n).click(); await sleep(page, 900) }
+const dropIfc = (page, files) => page.locator('input[type=file][accept*=".ifc"]').setInputFiles(files)
+/** The column of the page (1040 px with its margin), from `top` to `bottom`: selectors measured in any language. */
+const column = (top, bottom, max = 760) => (page) => page.evaluate(([a, b, m]) => {
+  const y = (s, edge) => document.querySelector(s).getBoundingClientRect()[edge] + window.scrollY
+  const from = Math.max(0, y(a, 'top') - 22)
+  return { x: 110, y: from, width: 1060, height: Math.min(m, (b ? y(b, 'bottom') + 22 : 1e9) - from) }
+}, [top, bottom, max])
+const decide = async (page, file, answer) => {
+  const row = page.locator('div, tr').filter({ hasText: file }).filter({ has: page.getByRole('button', { name: 'Reject', exact: true }) }).last()
+  await row.getByRole('button', { name: answer, exact: true }).first().click(); await sleep(page, 400)
+}
+/** Save one of the files a row offers (report, JSON…) and return its path. */
+async function saveRow(page, file, button, tmp) {
+  const row = page.locator('div, tr').filter({ hasText: file }).filter({ has: page.getByRole('button', { name: 'Details' }) }).last()
+  await row.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 900)
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: button, exact: true }).first().click()])
+  const to = path.join(tmp, dl.suggestedFilename()); await dl.saveAs(to)
+  return to
+}
 
 /**
  * The LiDAR replays and the video surface of the spatial articles. These panels
@@ -325,6 +349,47 @@ const JOBS = {
     await sleep(page, 900)
     return page
   } },
+  'delivery-control-requirements-package': { ...DELIVERY, run: async (page) => {
+    await waitText(page, /\d of 4 meet the requirements/, 240000)
+    await deliveryTab(page, 0)
+    await page.getByRole('heading', { name: 'Requirements package' }).evaluate((h) => { h.dataset.capTop = '1' })
+  }, clip: column('[data-cap-top]', null, 840) },
+  'delivery-control-receiver-summary': { ...DELIVERY, run: async (page) => {
+    await waitText(page, /\d of 4 meet the requirements/, 240000); await sleep(page, 1500)
+    await decide(page, 'A-0001', 'Accept'); await decide(page, 'S-0001', 'Reject')
+    await page.mouse.move(5, 5)
+  }, clip: column('[role=tablist]', null, 716) },
+  // The link a subcontractor receives, opened as they would, with one model checked.
+  'delivery-control-supplier-link': { ...DELIVERY, run: async (page) => {
+    await waitText(page, /\d of 4 meet the requirements/, 240000)
+    await deliveryTab(page, 0)
+    await page.evaluate(() => { navigator.clipboard.writeText = async (x) => { window.capLink = x } })
+    await page.getByRole('button', { name: 'Copy subcontractor link' }).click(); await sleep(page, 900)
+    const link = await page.evaluate(() => window.capLink)
+    await page.goto('about:blank'); await page.goto(BASE + link.replace(/^https?:\/\/[^/]+/, '')); await sleep(page, 2500)
+    await dropIfc(page, [`${MODELS}A-0001.ifc`]); await waitText(page, /1 of 1 meet/, 120000); await sleep(page, 800)
+  }, clip: column('h1', null, 364) },
+  // The sample IDS of the article on the four demo models.
+  'delivery-control-ids-sample-results': { ...DELIVERY, url: '/delivery/?lang=en', run: async (page) => {
+    await page.locator('input[type=file][accept^=".json"]').setInputFiles(path.join(ROOT, 'public/samples/ids/subcontractor-delivery-baseline.ids')); await sleep(page, 1500)
+    await deliveryTab(page, 1)
+    await dropIfc(page, [...['A', 'S', 'M'].map((d) => `${MODELS}${d}-0001.ifc`), path.join(ROOT, 'public/HelloWorld.ifc')])
+    await waitText(page, /\d of 4 meet the requirements/, 240000); await sleep(page, 1500)
+  }, clip: column('[role=tablist]', null, 536) },
+  // The report of a model that fails, as its sender gets it.
+  'delivery-control-report-html': { ...DELIVERY, run: async (page) => {
+    await waitText(page, /\d of 4 meet the requirements/, 240000); await sleep(page, 1500)
+    const row = page.locator('div, tr').filter({ hasText: 'S-0001' }).filter({ has: page.getByRole('button', { name: 'Details' }) }).last()
+    await row.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 900)
+    await page.getByRole('button', { name: 'Report', exact: true }).first().evaluate((b) => { b.dataset.capReport = '1' })
+  }, each: openReport, clip: (doc) => fromTitle(doc, 808, 620) },
+  // The same report and its IFC dropped by whoever receives them.
+  'delivery-control-report-verified': { ...DELIVERY, run: async (page, { tmp }) => {
+    await waitText(page, /\d of 4 meet the requirements/, 240000); await sleep(page, 1500)
+    const report = await saveRow(page, 'S-0001', 'Report', tmp)
+    await page.getByRole('button', { name: 'Clear list' }).click(); await sleep(page, 800)
+    await dropIfc(page, [report, `${MODELS}S-0001.ifc`]); await waitText(page, /\d of 2 meet/, 120000); await sleep(page, 1200)
+  }, clip: column('[role=tablist]', null, 560) },
   // 3. The delivery report of the passing file: fingerprint and how to verify it.
   'delivery-report': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: reportReady, each: openReport,
     clip: (doc) => fromTitle(doc, 808, 536) },
@@ -332,7 +397,7 @@ const JOBS = {
   // the verdict and the first checks read in a /pricing/ card. Only CSS zoom; no edits.
   'certificate-crop': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: reportReady, each: async (page, ctx) => {
     const doc = await openReport(page, ctx)
-    await doc.evaluate(() => { document.documentElement.style.zoom = '1.2' }); await sleep(doc, 500)
+    await doc.evaluate(() => { document.documentElement.style.zoom = '1.06' }); await sleep(doc, 500)
     return doc
   }, clip: (doc) => fromTitle(doc, 560, 350) },
   // 2. Clash detection on the Hotel Vela federation: the issue list and one clash isolated in a section box.

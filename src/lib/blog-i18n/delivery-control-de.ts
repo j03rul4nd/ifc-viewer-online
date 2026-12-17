@@ -154,8 +154,8 @@ const T: DeliveryControlText = {
       { title: 'Die fehlschlagenden Spezifikationen lesen', body: 'Scheitert eine bei jedem Modell, schreiben Sie sie um, bevor sie jemand anderes sieht.' },
     ],
     shotIds: {
-      alt: 'Ergebnisse der Lieferprüfung mit der Beispiel-IDS: fehlschlagende Spezifikationen pro Modell mit der Anzahl der Elemente',
-      caption: 'Die Beispiel-IDS, ausgeführt an den Demomodellen. Eine Spezifikation, die überall scheitert, ist ein Formulierungs-, kein Modellierungsproblem.',
+      alt: 'Lieferprüfung mit der Beispiel-IDS: vier Modelle, wie viele der fünf Spezifikationen jedes erfüllt, und das Ergebnis',
+      caption: 'Die Beispiel-IDS, ausgeführt an den Demomodellen. Als erfüllt zählen nur Spezifikationen, die etwas zu prüfen fanden: Ein Modell ohne Decken erfüllt die Decken-Spezifikation nicht, verletzt sie aber auch nicht.',
     },
     try2: 'Wenn sie an Ihren eigenen Modellen besteht, schicken Sie sie mit dem Link zur Lieferkontrolle. Nachunternehmer führen vor der Lieferung genau dieselbe Prüfung aus, sodass die IDS bei Ihrem ersten Blick auf ihr Modell bereits erfüllt ist oder die Lücken bereits bekannt sind.',
     growH: 'Die IDS im Projektverlauf erweitern',
