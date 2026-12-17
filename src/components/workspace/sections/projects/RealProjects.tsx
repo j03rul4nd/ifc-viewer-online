@@ -158,7 +158,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       {last && (
         <>
           <div className="grid gap-3 grid-cols-3 mb-3" data-tour="kpis">
-            {([[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [tx('Open issues'), fmtInt(last.total)], [tx('Deliveries'), project.deliveries.length]] as const).map(([k, v]) => (
+            {([[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [j('Problems found'), fmtInt(last.total)], [tx('Deliveries'), project.deliveries.length]] as const).map(([k, v]) => (
               <Panel key={k} className="p-3 sm:p-4"><p className="text-[12px] text-[var(--text-dim)]">{k}</p><p className="mt-1 text-[20px] sm:text-[24px] font-semibold tabular-nums">{v}</p></Panel>
             ))}
           </div>
@@ -183,7 +183,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
             primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[11.5px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
-              { key: 'open', header: tx('Open issues'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
+              { key: 'open', header: j('Problems found'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
               { key: 'new', header: tx('New'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `+${fmtInt(d.newIssues)}` : '—'}</span> },
               { key: 'fixed', header: tx('Fixed'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `−${fmtInt(d.fixedIssues)}` : '—'}</span> },
             ]}
