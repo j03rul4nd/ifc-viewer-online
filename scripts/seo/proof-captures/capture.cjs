@@ -173,6 +173,55 @@ const SOLUTION = { width: 1280, height: 786, plan: 'reception', out: 'public/ima
 
 /** Figures of the clash article (public/blog/images): same frame, every figure in the language of the page. */
 const ARTICLE = { ...SOLUTION, out: 'public/blog/images', blog: true }
+
+/**
+ * The LiDAR replays and the video surface of the spatial articles. These panels
+ * are behind build flags: start Vite with VITE_FEATURE_POINTCLOUD=true
+ * VITE_FEATURE_VIDEO=true. A replay takes its name in the language it was
+ * started in, so the model is opened again in each one.
+ */
+const store = (page, file, name, calls) => page.evaluate(async ([file, name, calls]) => {
+  const s = (await import(`/src/stores/${file}.ts`))[name].getState()
+  for (const [fn, value] of calls) s[fn](value)
+}, [file, name, calls])
+/** Step back and move the model out from under the panel on the right. */
+async function frameLeft(page, back, dx) {
+  const c = await page.locator('canvas').first().boundingBox()
+  const x = c.x + c.width * 0.35, y = c.y + c.height * 0.5
+  await page.mouse.move(x, y)
+  if (back) { await page.mouse.wheel(0, back); await sleep(page, 900) }
+  if (dx) { await page.mouse.down({ button: 'right' }); for (let i = 1; i <= 10; i++) await page.mouse.move(x - (dx * i) / 10, y); await page.mouse.up({ button: 'right' }) }
+  await page.mouse.move(5, 5)
+  await sleep(page, 1200)
+}
+/** Fold the validation drawer by its last header button: the label is in the page's language. */
+async function foldDrawer(page) {
+  await page.locator(DRAWER).first().evaluate((d) => {
+    const top = d.getBoundingClientRect().top
+    const head = [...d.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && r.top - top < 45 })
+    head.sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)[0]?.click()
+  })
+  await sleep(page, 900)
+}
+const openModel = async (page) => { await viewerReady(page); await sleep(page, 4000); await collapseDrawer(page); await hideTree(page); await sleep(page, 1500) }
+const replayJob = (model, showcase, { back = 45, dx = 170, hold = 5000 } = {}) => ({ ...ARTICLE, url: `/?lang=en&validate=0&model=${model}`, theme: 'light', run: openModel, each: async (page, { lang }) => {
+  await open(page, `/?lang=${lang}&validate=0&model=${model}`, { theme: 'light', plan: ARTICLE.plan }); await noOffer(page)
+  await page.waitForSelector('[data-testid="model-thumb"]', { timeout: 120000 }); await sleep(page, 7000); await foldDrawer(page); await hideTree(page); await sleep(page, 1500)
+  const panel = page.locator('[data-testid="point-cloud-panel"]'), pick = page.locator(`[data-testid="lidar-showcase-${showcase}"]`)
+  await store(page, 'pointCloudStore', 'usePointCloudStore', [['setPanelOpen', true], ['setSamplesOpen', true]])
+  await panel.waitFor(); await sleep(page, 1500)
+  if (!(await pick.count())) { for (const b of await panel.locator('button[aria-expanded="false"]').all()) await b.click().catch(() => {}); await sleep(page, 800) }
+  await pick.click(); await sleep(page, 600)
+  const start = page.locator('[data-testid="lidar-replay-start"]')
+  if (await start.count()) await start.click()
+  await sleep(page, 2500)
+  await store(page, 'pointCloudStore', 'usePointCloudStore', [['setSamplesOpen', false]])
+  await frameLeft(page, back, dx)
+  await panel.evaluate((e) => { for (const d of [e, ...e.querySelectorAll('div')]) d.scrollTop = 0 })
+  await sleep(page, hold)
+  return page
+} })
+
 const FEDERATION = `/?lang=en&validate=0&preview=pricing&model=${HOTEL}`
 /** The federation with its clash run; the panel keeps its place when the language changes. */
 async function federationRun(page) {
@@ -325,6 +374,58 @@ const JOBS = {
     await page.waitForSelector('[data-testid="perf-struggle-notice"]', { timeout: 5000 })
     await sleep(page, 1500)
   } },
+  // The spatial articles: an IFC with its simulated LiDAR replay, and with a video surface.
+  'ifc-lidar-temporal-replay-real-viewer': replayJob('/models/video-demo/IVO-Operations-Pavilion.ifc', 'operations-pavilion'),
+  'warehouse-ifc-moving-lidar-real-viewer': replayJob('/models/realtime-lidar/IVO-Warehouse-Operations.ifc', 'warehouse-operations'),
+  'construction-progress-ifc-lidar-real-viewer': replayJob('/models/realtime-lidar/IVO-Construction-Progress.ifc', 'construction-progress', { hold: 9000 }) /* the shifted column is scanned from second 12 */,
+  'utility-tunnel-ifc-lidar-real-viewer': replayJob('/models/realtime-lidar/IVO-Utility-Tunnel.ifc', 'utility-tunnel'),
+  'ifc-video-3d-placement-controls-real-viewer': { ...ARTICLE, width: 1440, height: 900, url: '/?lang=en&validate=0&model=/models/video-demo/IVO-Operations-Pavilion.ifc', theme: 'light', run: async (page) => {
+    await openModel(page)
+    await store(page, 'videoStore', 'useVideoStore', [['setPanelOpen', true]])
+    await page.locator('[data-testid="video-panel"] section button').first().click(); await sleep(page, 5000)
+    await page.locator('[data-testid="video-panel"]').getByRole('button', { name: 'Billboard', exact: true }).click(); await sleep(page, 1500)
+    await frameLeft(page, 20, 190)
+  }, each: async (page) => {
+    // The same moment of the clip in every language, with the building finished.
+    const panel = page.locator('[data-testid="video-panel"]')
+    const clock = panel.locator('input[type=range]').first()
+    if (!(await page.evaluate(() => globalThis.__videoPaused))) {
+      await clock.locator('xpath=preceding::button[1]').click()
+      await page.evaluate(() => { globalThis.__videoPaused = true })
+    }
+    await clock.evaluate((e) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, '5.2')
+      e.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await sleep(page, 1500)
+    // From the surface presets down to the placement buttons, which the article points at. Moved by
+    // a margin, not scrolled: the double-size screenshot resizes the page and would lose the scroll.
+    // A style rule rather than an inline style, so it also holds when the panel is mounted again.
+    const up = await page.evaluate(async () => {
+      const rule = document.getElementById('panel-up') ?? document.head.appendChild(Object.assign(document.createElement('style'), { id: 'panel-up' }))
+      rule.textContent = ''
+      const wait = () => new Promise((r) => setTimeout(r, 400))
+      let over = 0
+      for (let i = 0; i < 20 && over < 20; i++) { await wait(); const e = document.querySelector('[data-testid="video-panel"]'); e.scrollTop = 0; over = e.scrollHeight - e.clientHeight }
+      rule.textContent = `[data-testid="video-panel"] > :first-child { margin-top: ${-over}px !important }`
+      await wait()
+      return over
+    })
+    if (up < 20) throw new Error(`the video panel has nothing below the fold (${up}px)`)
+    return page
+  } },
+  // The tracking widget of the shipment article, with its own simulated shipments.
+  'tracking-globe-shipments': { ...ARTICLE, width: 1200, height: 630, url: '/tracking-globe/index.html', run: async () => {}, each: async (page, { context, lang }) => {
+    // The widget follows the browser's language on the English page: give it one per figure.
+    const own = await context.browser().newContext({ viewport: { width: 1200, height: 630 }, locale: lang })
+    const view = await own.newPage()
+    await view.goto(`${BASE}/${lang === 'en' ? '' : `${lang}/`}tracking-globe/index.html`, { waitUntil: 'load' })
+    // The page's own preview, at the size of the figure.
+    await view.addStyleTag({ content: '#tg-preview{position:fixed!important;inset:0!important;z-index:99999;height:630px!important;width:1200px!important;background:#0b1220}' })
+    await view.locator('#tg-preview').scrollIntoViewIfNeeded()
+    await sleep(view, 9000)
+    return view
+  } },
   // 5a. Validation drawer on the federation.
   'viewer-validation': { width: 1440, height: 900, theme: 'dark', url: `/?lang=en&model=${HOTEL}`, run: async (page) => {
     await viewerReady(page)
@@ -400,10 +501,10 @@ async function main() {
       for (const lang of LANGS) {
         await page.bringToFront()
         await setLang(page, lang)
-        const view = j.each ? await j.each(page, { tmp, context: ctx }) : page
+        const view = j.each ? await j.each(page, { tmp, context: ctx, lang }) : page
         await view.bringToFront()
         const clip = j.clip ? await j.clip(view) : { x: 0, y: 0, width: j.width, height: j.height }
-        const cdp = await ctx.newCDPSession(view)
+        const cdp = await view.context().newCDPSession(view)
         const png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 }, captureBeyondViewport: true })).data, 'base64')
         const name = lang === 'en' ? id : `${id}-${lang}`
         if (RAW) fs.writeFileSync(path.join(RAW, `${name}.png`), png)

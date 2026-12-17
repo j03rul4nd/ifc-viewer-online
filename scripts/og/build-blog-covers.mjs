@@ -4,16 +4,22 @@
 // articles use actual viewer / project captures with an honest source badge.
 // This pipeline does not use generative AI.
 //
-// Output: public/blog/covers/<slug>.png
+// Output: public/blog/covers/<slug>.png — the share card, with the title on it
+//         public/blog/images/<slug>-1600x900.jpg and its cuts — the capture alone
+//
+// The article's own pictures carry no title: ten languages share each file, and
+// an English title on the German page is a picture its reader cannot read. The
+// page prints the title next to it.
 //
 // Usage:
 //   node scripts/og/build-blog-covers.mjs            # all posts
 //   node scripts/og/build-blog-covers.mjs <slug>...  # specific slugs
+//   node scripts/og/build-blog-covers.mjs --images   # only the pictures without a title
 
 import { chromium } from 'playwright-core'
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
 
-const EXE = process.env.CHROME_EXE || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const EXE = process.env.CHROME_EXE || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/usr/bin/google-chrome')
 const W = 1200, H = 630
 const OUT = 'public/blog/covers'
 const log = (...a) => console.log('[blog-covers]', ...a)
@@ -78,6 +84,7 @@ function catIcon(slug, color) {
 
 // ── All posts — source of truth is the same data used by the application ─────
 const { ALL_BLOG_POSTS } = await import('../../src/lib/blog-posts.ts')
+const { shotSrc } = await import('../../src/lib/blog-hero.ts')
 const ALL_POSTS = ALL_BLOG_POSTS.map((post) => ({
   slug: post.slug,
   lang: post.lang ?? 'en',
@@ -176,14 +183,12 @@ const REAL_CAPTURE_BY_KEY = {
     shortTitle: 'IFC + POINT CLOUD',
   },
   'real-time-lidar-web-mcap': {
-    source: 'docs/images/lidar-replay-demo.png',
-    publicCopy: 'ifc-lidar-temporal-replay-real-viewer.png',
+    source: 'public/blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
     badge: { en: 'ACTUAL VIEWER · SIMULATED REPLAY', es: 'VISOR REAL · REPLAY SIMULADO' },
     shortTitle: 'IFC + LIDAR REPLAY',
   },
   'ifc-video-3d-terrain': {
-    source: 'docs/images/video-3d-demo.png',
-    publicCopy: 'ifc-video-3d-placement-controls-real-viewer.png',
+    source: 'public/blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
     badge: { en: 'ACTUAL IFC VIEWER CAPTURE', es: 'CAPTURA REAL DEL VISOR IFC' },
     shortTitle: 'IFC + 3D VIDEO',
   },
@@ -194,20 +199,17 @@ const REAL_CAPTURE_BY_KEY = {
     shortTitle: 'IFC + 3D MAP',
   },
   'warehouse-ifc-moving-lidar-digital-twin': {
-    source: 'docs/images/warehouse-ifc-moving-lidar-real-viewer.png',
-    publicCopy: 'warehouse-ifc-moving-lidar-real-viewer.jpg',
+    source: 'public/blog/images/warehouse-ifc-moving-lidar-real-viewer.jpg',
     badge: { en: 'ACTUAL VIEWER · SIMULATED MOTION', es: 'VISOR REAL · MOVIMIENTO SIMULADO' },
     shortTitle: 'WAREHOUSE IFC + LIDAR',
   },
   'construction-progress-ifc-temporal-point-cloud': {
-    source: 'docs/images/construction-progress-ifc-lidar-real-viewer.png',
-    publicCopy: 'construction-progress-ifc-lidar-real-viewer.jpg',
+    source: 'public/blog/images/construction-progress-ifc-lidar-real-viewer.jpg',
     badge: { en: 'ACTUAL VIEWER · 4D REPLAY', es: 'VISOR REAL · REPLAY 4D' },
     shortTitle: '4D IFC + POINT CLOUD',
   },
   'utility-tunnel-ifc-mobile-lidar-inspection': {
-    source: 'docs/images/utility-tunnel-ifc-lidar-real-viewer.png',
-    publicCopy: 'utility-tunnel-ifc-lidar-real-viewer.jpg',
+    source: 'public/blog/images/utility-tunnel-ifc-lidar-real-viewer.jpg',
     badge: { en: 'ACTUAL VIEWER · MOBILE LIDAR REPLAY', es: 'VISOR REAL · REPLAY LIDAR MÓVIL' },
     shortTitle: 'TUNNEL IFC + MOBILE LIDAR',
   },
@@ -397,7 +399,7 @@ function realCoverHtml(post, width, height, overrideTitle) {
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:${width}px;height:${height}px;overflow:hidden}
 body{font-family:Inter,Segoe UI,Arial,sans-serif;background:#08090c;color:white;position:relative}
-.photo{position:absolute;inset:0;background-image:url('${imageDataUrl(capture.source)}');background-size:cover;background-position:center}
+.photo{position:absolute;inset:0;background-image:url('${imageDataUrl(ownSource(post))}');background-size:cover;background-position:center}
 .scrim{position:absolute;inset:0;background:
   linear-gradient(180deg,rgba(5,7,12,.38) 0%,rgba(5,7,12,.02) 34%,rgba(5,7,12,.2) 52%,rgba(5,7,12,.94) 100%),
   linear-gradient(90deg,rgba(5,7,12,.46) 0%,transparent 58%)}
@@ -414,6 +416,29 @@ h1{max-width:${horizontal ? '94%' : '100%'};font-size:${titleSize}px;line-height
 <div class="top"><div class="brand"><span class="logo">△</span><span>IFC Viewer Online</span></div><div class="badge">${esc(badge)}</div></div>
 <div class="content"><div class="rule"></div><h1>${esc(title)}</h1><div class="url">www.ifcvieweronline.eu · IFC · BIM · WebGL</div></div>
 </body></html>`
+}
+
+/** The capture on its own, cropped to the size. A language's own capture wins when there is one. */
+function plainHtml(post, width, height) {
+  const crop = width / height > 1.5 ? CROP[realCaptureFor(post).source] : undefined
+  const size = crop && width / crop[2]
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0}html,body{width:${width}px;height:${height}px;overflow:hidden;background:#08090c}
+.photo{position:absolute;inset:0;background:url('${imageDataUrl(ownSource(post))}') ${crop ? `${-crop[0] * size}px ${-crop[1] * size * 0.5625}px/${size}px auto` : 'center 20%/cover'} no-repeat}
+</style></head><body><div class="photo"></div></body></html>`
+}
+
+/** The capture in the language of the post, when it was taken once per language. */
+function ownSource(post) {
+  const { source } = realCaptureFor(post)
+  return shotSrc(source, post.lang)
+}
+
+/** The store listing pictures carry a line of English copy: keep the product only (left, top, width; 0–1). */
+const CROP = {
+  'integrations/shopify/listing/screenshot-1-product-page.png': [0.32, 0.1, 0.68],
+  'integrations/shopify/listing/screenshot-2-inspect.png': [0.11, 0.16, 0.84],
+  'integrations/shopify/listing/screenshot-5-variants.png': [0.32, 0.1, 0.66],
 }
 
 async function renderImage(browser, html, out, width, height, scale = 1) {
@@ -433,7 +458,8 @@ async function renderImage(browser, html, out, width, height, scale = 1) {
 }
 
 // ── Main ───────────────────────────────────────────────────────────────────────
-const wanted = process.argv.slice(2)
+const imagesOnly = process.argv.includes('--images')
+const wanted = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const posts  = wanted.length
   ? ALL_POSTS.filter(p => wanted.includes(p.slug))
   : ALL_POSTS
@@ -455,11 +481,12 @@ for (const post of posts) {
   const out = `${OUT}/${post.slug}.png`
   try {
     const real = realCaptureFor(post)
-    await renderImage(browser, real ? realCoverHtml(post, W, H) : coverHtml(post), out, W, H, 1.5)
+    if (imagesOnly && !real) continue
+    if (!imagesOnly) await renderImage(browser, real ? realCoverHtml(post, W, H) : coverHtml(post), out, W, H, 1.5)
     if (real) {
       for (const [width, height] of [[1600, 900], [1200, 900], [1200, 1200], [800, 450]]) {
         const variant = `public/blog/images/${post.slug}-${width}x${height}.jpg`
-        await renderImage(browser, realCoverHtml(post, width, height), variant, width, height)
+        await renderImage(browser, plainHtml(post, width, height), variant, width, height)
       }
     }
     log(`✓  ${post.slug}`)
@@ -475,7 +502,7 @@ const LEGACY_BASE_BY_KEY = {
   'real-time-lidar-web-mcap': 'real-time-lidar-digital-twin',
   'ifc-video-3d-terrain': 'ifc-video-3d-terrain',
 }
-for (const [translationKey, legacyBase] of Object.entries(LEGACY_BASE_BY_KEY)) {
+for (const [translationKey, legacyBase] of wanted.length || imagesOnly ? [] : Object.entries(LEGACY_BASE_BY_KEY)) {
   const capture = REAL_CAPTURE_BY_KEY[translationKey]
   const post = ALL_POSTS.find((candidate) => candidate.translationKey === translationKey)
   if (!post || !capture) continue

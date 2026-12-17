@@ -60,6 +60,14 @@ const INTERACTION_BUDGET_FACTOR = 0.45
 
 // ── Context provided by viewer.ts ──────────────────────────────────────────────
 
+/**
+ * Draw scans before the see-through model around them. At opacity below 1 both
+ * are transparent and three.js orders them by distance to their centres, which
+ * here nearly coincide: when the model went first it wrote depth and hid the
+ * scan inside it, or did not, from one load to the next.
+ */
+const CLOUD_RENDER_ORDER = -1
+
 export interface PointCloudContext {
   scene: THREE.Scene
   getActiveCamera(): THREE.Camera
@@ -753,6 +761,7 @@ export function createPointCloudSystem(ctx: PointCloudContext): PointCloudSystem
       const points = new THREE.Points(geometry, cloud.material)
       points.position.set(chunk.origin.x, chunk.origin.y, chunk.origin.z)
       points.frustumCulled = true
+      points.renderOrder = CLOUD_RENDER_ORDER
       // Never intercept a model click: the IFC selection raycast must behave
       // exactly as it did before a cloud was loaded.
       points.raycast = () => { /* not pickable */ }
@@ -817,6 +826,7 @@ export function createPointCloudSystem(ctx: PointCloudContext): PointCloudSystem
 
       const points = new THREE.Points(geometry, cloud.material)
       points.frustumCulled = true
+      points.renderOrder = CLOUD_RENDER_ORDER
       points.visible = false
       points.raycast = () => { /* routed through the cloud root */ }
       cloud.root.add(points)
