@@ -25,7 +25,7 @@ export default function Jobs({ data, actions }: SectionProps) {
   const [tab, setTab] = useState<'cloud' | 'folder'>('cloud')
   return (
     <>
-      <Head title={tx("Cloud jobs")} sub={tx("Run on our servers in the EU. Files are deleted when a job ends; corrected files stay downloadable for 7 days.")} action={tab === 'cloud' ? <Primary onClick={actions.newJob}>{tx("New job")}</Primary> : undefined} />
+      <Head title={tx("Cloud jobs")} sub={tab === 'folder' ? p('Runs in your browser: no credits, files never leave this computer.') : tx("Run on our servers in the EU. Files are deleted when a job ends; corrected files stay downloadable for 7 days.")} action={tab === 'cloud' ? <Primary onClick={actions.newJob}>{tx("New job")}</Primary> : undefined} />
       <Tabs label={tx("Cloud jobs")} tabs={[{ id: 'cloud', label: tx("Cloud jobs"), count: data.jobs.length }, { id: 'folder', label: p('Folder · in your browser') }]} value={tab} onChange={setTab} />
       {tab === 'folder' ? <BatchFolder /> : data.jobs.length === 0 ? (
         <Empty title={tx("No cloud jobs yet")} body={tx("Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.")} action={<Primary onClick={actions.newJob}>{tx("Run your first job")}</Primary>} />
