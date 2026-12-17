@@ -158,7 +158,7 @@ export function ConnectionDialog({ id, onClose }: { id: string | null; onClose: 
           <Field label={t('timeField')}><input className={inputClass} spellCheck={false} value={d.mapping.timeField} onChange={(e) => edit({ mapping: { ...d.mapping, timeField: e.target.value } })} /></Field>
           {!stream && <>
             <Field label={t('headerName')}><input className={inputClass} spellCheck={false} placeholder="Authorization" value={header[0]} onChange={(e) => { setHeader([e.target.value, header[1]]); setTest('idle') }} /></Field>
-            <Field label={t('headerValue')} className="sm:col-span-2" hint={j('Kept only in this browser and sent only to that address.')}><input className={inputClass} type="password" autoComplete="off" value={header[1]} onChange={(e) => { setHeader([header[0], e.target.value]); setTest('idle') }} /></Field>
+            <Field label={t('headerValue')} className="sm:col-span-2" hint={j('Kept only in this browser. It goes to that address, or through your own proxy if you set one in the viewer.')}><input className={inputClass} type="password" autoComplete="off" value={header[1]} onChange={(e) => { setHeader([header[0], e.target.value]); setTest('idle') }} /></Field>
           </>}
         </div>
       </details>
