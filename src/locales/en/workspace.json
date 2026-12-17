@@ -576,6 +576,7 @@
   "Cost of an hour of that person (€)": "Cost of an hour of that person (€)",
   "Could not be read": "Could not be read",
   "Could not load": "Could not load",
+  "Could not reach the server. Check your connection and try again.": "Could not reach the server. Check your connection and try again.",
   "Could not reach the API ({{code}}). Showing sample data.": "Could not reach the API ({{code}}). Showing sample data.",
   "Could not read: {{files}}": "Could not read: {{files}}",
   "Could not save": "Could not save",
