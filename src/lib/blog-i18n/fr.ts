@@ -6530,6 +6530,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-book-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-book-posture-800.jpg", width: 800 },
@@ -6543,6 +6544,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-federated-models.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-federated-models-800.jpg", width: 800 },
@@ -6588,6 +6590,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-tabletop-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-tabletop-posture-800.jpg", width: 800 },
@@ -6601,6 +6604,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-flip-format.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-flip-format-800.jpg", width: 800 },
@@ -6632,6 +6636,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-validation-second-screen.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-validation-second-screen-800.jpg", width: 800 },
