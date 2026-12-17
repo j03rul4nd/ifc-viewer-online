@@ -112,5 +112,6 @@ export function measureEntities(items: readonly MeasureItem[], labelOf: (item: M
     for (const p of ticks) entities.push({ kind: 'circle', layer: MEASURE_LAYER, color: null, c: p, r: 0.05 })
     entities.push({ kind: 'text', layer: MEASURE_LAYER, color: null, at: { x: s.label.x + 0.08, y: s.label.y + 0.08 }, height: 0.18, rotation: 0, text: labelOf(item), align: 'left' })
   }
+  // theme-allow-color: layer colour written into the drawing and the DXF, not UI chrome
   return { layer: { name: MEASURE_LAYER, color: '#ff5a5a', visible: true, locked: false }, entities }
 }
