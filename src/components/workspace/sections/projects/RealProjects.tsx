@@ -33,7 +33,7 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
     if (ok && id) onCreated(id); else setFailed(true)
   }
   return (
-    <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{tx('Create project')}</Primary></>}>
+    <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{j('Create project')}</Primary></>}>
       {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
       <ProjectForm value={f} onChange={setF} />
     </Dialog>

@@ -146,6 +146,16 @@ describe('words', () => {
     }
     expect(projT('es-ES', 'Compare')).toBe('Comparar')
   })
+  it('every word borrowed from the workspace catalogue is still in it', async () => {
+    // The extractor does not read these folders, so a key can go when another screen stops using it.
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const en = JSON.parse(readFileSync('src/locales/en/workspace.json', 'utf8')) as Record<string, string>
+    for (const dir of ['projects', 'certificates', 'quality'].map((d) => `src/components/workspace/sections/${d}`)) {
+      for (const f of readdirSync(dir).filter((x) => x.endsWith('.tsx'))) {
+        for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btx\('([^']+)'/g)) expect(m[1] in en || `${m[1]}_other` in en, `${f}: ${m[1]}`).toBe(true)
+      }
+    }
+  })
   it('every text the screens ask for is there', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const dir = 'src/components/workspace/sections/projects'
