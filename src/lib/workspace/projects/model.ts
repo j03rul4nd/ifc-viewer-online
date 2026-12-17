@@ -9,7 +9,8 @@ import type { ValidationIssue } from '../../../types'
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
   | { kind: 'profile'; id: string }
-  | { kind: 'ids'; name: string; xml: string }
+  /** `set`: the user's own rules it was made from (see ../rules/store). */
+  | { kind: 'ids'; name: string; xml: string; set?: { id: string; version: number } }
 
 export interface IdsOutcome { passed: number; failed: number; total: number; failing: Array<{ name: string; failed: number }> }
 
@@ -235,7 +236,7 @@ export function readProjects(v: unknown): Project[] {
   return raw.flatMap((x): Project[] => {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
-    const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? p.check : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
+    const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
     return [{ ...p, check, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }

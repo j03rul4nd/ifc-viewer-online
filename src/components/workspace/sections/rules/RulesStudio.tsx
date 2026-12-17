@@ -1,19 +1,20 @@
 // ─── Rules · rule studio (Pro) and company library (Team) ────────────────────
 // Writing rules, testing them and seeing what they cover runs on the real
-// engine (rules-lib). The model is a sample and the library lives in this
-// screen's state until a backend exists. The free EIR editor and IDS checks
+// engine (rules-lib), on the sample model or on an IFC the person opens here.
+// The library is the user's own, kept in this browser (lib/workspace/rules),
+// or the server's when the workspace is live; a sample one until there is any. The free EIR editor and IDS checks
 // in the viewer stay free; this is the authoring and governance layer.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { usePaidDataSource } from '../../../../hooks/usePaidQuery'
 import { loadLibrary, saveSet, type Synced, type SyncMap } from './library-sync'
 import type { SectionProps } from '../../registry'
 import type { EirRule, EirSeverity, NumericOperator } from '../../../../lib/eir/eir-types'
-import { Head, Panel, Primary, Quiet, Banner, Dot, Tabs, inputClass, Field, useSubTab } from '../../ui'
+import { Head, Panel, Primary, Quiet, Banner, Dot, Tabs, Dialog, Danger, inputClass, Field, useSubTab } from '../../ui'
 import {
   SAMPLE_ELEMENTS, SAMPLE_MODEL_NAME, ENTITIES, SEVERITIES, RULE_KINDS, type RuleKind, ruleOfKind, DEFAULT_RULE, DEFAULT_TESTS,
-  previewRule, ruleIdsXml, runTests, type RuleTest, type Expectation, coverage, prettyClass, TEMPLATES, templateScore,
-  SAMPLE_LIBRARY, type RuleSet, latest, approved, diffRules, submitForReview, approveLatest, addComment, newVersion,
+  previewRule, withEntity, putRule, editRules, newSet, ruleIdsXml, runTests, type RuleTest, type Expectation, coverage, prettyClass, TEMPLATES, templateScore,
+  SAMPLE_LIBRARY, type RuleSet, latest, approved, diffRules, submitForReview, approveLatest, addComment,
   exportSetIds, importIds, newId, outcomeFor,
 } from './rules-lib'
 import { useR } from './rules-i18n'
@@ -21,6 +22,9 @@ import { modelElements, type ModelElements } from './model-elements'
 import { useModelStore } from '../../../../stores/modelStore'
 import type { IdsElement } from '../../../../lib/ids/ids-types'
 import { AdvancedTab, LibraryExtras } from './AdvancedRules'
+import { changeRuleSets, projectsUsing, useRuleSets } from '../../../../lib/workspace/rules/store'
+import { useProjects } from '../../../../lib/workspace/projects/store'
+import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
 
 const TABS = [
   { id: 'editor', label: 'Editor' }, { id: 'advanced', label: 'Geometry and relations' }, { id: 'tests', label: 'Tests' }, { id: 'coverage', label: 'Coverage' },
@@ -29,8 +33,10 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id']
 
 const SEV_COLOR: Record<EirSeverity, string> = { error: 'var(--danger)', warning: 'var(--warn)', info: 'var(--text-dim)', ignored: 'var(--text-faint)' }
-const ME = 'Marta Vidal'
-const TODAY = '2026-11-11'
+/** Who and when, in the sample library. */
+const SAMPLE_ME = 'Marta Vidal'
+const SAMPLE_DAY = '2026-11-11'
+const MAX_SHOWN = 50
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/xml' }))
@@ -44,7 +50,16 @@ export default function RulesStudio(_: SectionProps) {
   const [rule, setRule] = useState<EirRule>(DEFAULT_RULE)
   const live = usePaidDataSource() !== 'sample'
   // Preview: the sample library. Workspace (local/cloud): the server's, empty until loaded.
-  const [library, setLibrary] = useState<RuleSet[]>(live ? [] : SAMPLE_LIBRARY)
+  const [held, setHeld] = useState<RuleSet[]>(live ? [] : SAMPLE_LIBRARY)
+  const own = useRuleSets()
+  const mine = !live && own.length > 0
+  const library = mine ? own : held
+  const [openSet, setOpenSet] = useState<string | undefined>(undefined)
+  const [person, setPersonState] = useState(loadPerson)
+  const setPerson = (s: string) => { setPersonState(s); savePerson(s) }
+  const real = live || mine
+  const me = real ? person.trim() : SAMPLE_ME
+  const day = () => real ? new Date().toISOString().slice(0, 10) : SAMPLE_DAY
   const [sync, setSync] = useState<SyncMap>({})
   const [syncMsg, setSyncMsg] = useState<string | null>(null)
   const [conflict, setConflict] = useState<{ mine: RuleSet; theirs: RuleSet; synced: Synced } | null>(null)
@@ -54,7 +69,7 @@ export default function RulesStudio(_: SectionProps) {
     void loadLibrary().then((res) => {
       if (!res.ok) { setSyncMsg(r('Could not load the library ({{error}}). Nothing was changed.', { error: res.error.code })); return }
       before.current = res.sets
-      setLibrary(res.sets); setSync(res.sync)
+      setHeld(res.sets); setSync(res.sync)
     })
   }, [live]) // eslint-disable-line react-hooks/exhaustive-deps
   // Save every set that changed, one request each, with the version the screen loaded.
@@ -71,10 +86,24 @@ export default function RulesStudio(_: SectionProps) {
       })
     }
   }, [library]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toOwn = (f: (l: RuleSet[]) => RuleSet[]): boolean => {
+    const ok = changeRuleSets(f)
+    setSyncMsg(ok ? null : r('Not saved: this browser has no storage left.'))
+    return ok
+  }
+  const setLibrary = (f: (l: RuleSet[]) => RuleSet[]) => { if (mine) toOwn(f); else setHeld(f) }
+  /** A new set is the person's own: it goes to their library, never into the sample. */
+  const addSet = (s: RuleSet): boolean => {
+    const ok = live ? (setHeld((l) => [...l, s]), true) : toOwn((l) => [...l, s])
+    if (ok) setOpenSet(s.id)
+    return ok
+  }
+  const author = () => real ? me : person.trim()
+  const today = () => new Date().toISOString().slice(0, 10)
   const keepTheirs = () => {
     if (!conflict) return
     before.current = library.map((x) => (x.id === conflict.mine.id ? conflict.theirs : x))
-    setLibrary(before.current); setSync((m) => ({ ...m, [conflict.mine.id]: conflict.synced })); setConflict(null)
+    setHeld(before.current); setSync((m) => ({ ...m, [conflict.mine.id]: conflict.synced })); setConflict(null)
   }
   const keepMine = () => {
     if (!conflict) return
@@ -87,6 +116,8 @@ export default function RulesStudio(_: SectionProps) {
     })
   }
   const useInEditor = (x: EirRule) => { setRule({ ...x, id: 'draft' }); setTab('editor') }
+  /** From the library the rule keeps its id, so saving replaces it instead of adding a second one. */
+  const editInPlace = (x: EirRule, set: string) => { setRule(x); setOpenSet(set); setTab('editor') }
   // Tests and Coverage: the sample in the preview; in the workspace, a model the person opens.
   const [model, setModel] = useState<ModelElements | null>(null)
   const elements = model?.elements ?? SAMPLE_ELEMENTS
@@ -95,9 +126,11 @@ export default function RulesStudio(_: SectionProps) {
   return (
     <>
       <Head title={r('Rules')} sub={r('Write your own rules as a sentence, test them, see what they cover and govern them as a company. Every rule is IDS 1.0, so it runs in any checker.')} />
-      <Banner tone="info" title={r('Preview on a sample model · Pro and Project plans')}>
-        {r('Checking against your rules stays free in the viewer. Writing, testing and governing rules here is part of Pro; the shared library with approval is Project.')}
-      </Banner>
+      {mine ? <p className="text-[12.5px] text-[var(--text-dim)] mb-3">{r('Your library is saved in this browser. Nothing is uploaded.')}</p> : !live && (
+        <Banner tone="info" title={r('Sample library · Pro and Project plans')}>
+          {r('Create a set, import an IDS or adopt a template, and yours takes its place. Checking against your rules stays free in the viewer.')}
+        </Banner>
+      )}
       {syncMsg && <p role="status" className="text-[12.5px] text-[var(--text-dim)] mb-2">{syncMsg}</p>}
       {conflict && (
         <Banner tone="warn" title={r('Someone else saved “{{name}}” while you were editing it', { name: conflict.mine.name })}>
@@ -106,29 +139,43 @@ export default function RulesStudio(_: SectionProps) {
         </Banner>
       )}
       <Tabs tabs={TABS.map((t) => ({ id: t.id, label: t.id === 'library' ? `${r('Library')} · Team` : r(t.label) }))} value={tab} onChange={setTab} label={r('Rules')} />
-      {tab === 'editor' && <Editor rule={rule} setRule={setRule} onSave={(set) => setLibrary((l) => l.map((s) => s.id === set ? newVersion(s, ME, TODAY, [...latest(s).rules.filter((x) => x.id !== rule.id), { ...rule, id: rule.id === 'draft' ? newId() : rule.id }], r('Rule added from the editor.')) : s))} library={library} />}
+      {tab !== 'advanced' && tab !== 'templates' && <ModelBar model={model} rules={[rule, ...library.flatMap((s) => latest(s).rules)]} onModel={setModel} />}
+      {tab === 'editor' && <Editor rule={rule} setRule={setRule} library={library} start={openSet} elements={elements} modelName={modelName} canOpenNew={!real}
+        onSave={(id) => {
+          const kept = { ...rule, id: rule.id === 'draft' ? newId() : rule.id } as EirRule
+          if (id === NEW_SET) { if (!addSet(newSet(r('My rules'), '', author(), today(), r('First version.'), [kept]))) return false }
+          else { setOpenSet(id); setLibrary((l) => l.map((s) => s.id === id ? putRule(s, me, day(), kept, r('Rule added from the editor.')) : s)) }
+          setRule(kept)
+          return true
+        }} />}
       {tab === 'advanced' && <AdvancedTab />}
-      {live && (tab === 'tests' || tab === 'coverage') && <ModelBar model={model} rules={tab === 'tests' ? [rule] : library.flatMap((s) => latest(s).rules)} onModel={setModel} />}
       {tab === 'tests' && <TestsTab key={modelName} rule={rule} elements={elements} />}
-      {tab === 'coverage' && <CoverageTab library={library} elements={elements} modelName={modelName} />}
-      {tab === 'templates' && <TemplatesTab onUse={useInEditor} onAdopt={(t) => { setLibrary((l) => [...l, { id: newId(), name: t.profile.name, discipline: t.discipline, versions: [{ version: 1, author: ME, date: TODAY, status: 'draft', note: r('From the template {{name}}.', { name: t.standard }), rules: t.profile.rules }], comments: [] }]); setTab('library') }} />}
-      {tab === 'library' && <LibraryTab library={library} setLibrary={setLibrary} onUse={useInEditor} />}
+      {tab === 'coverage' && <CoverageTab key={library[0]?.id} library={library} elements={elements} modelName={modelName} />}
+      {tab === 'templates' && <TemplatesTab onUse={useInEditor} onAdopt={(t) => { if (addSet(newSet(t.profile.name, t.discipline, author(), today(), r('From the template {{name}}.', { name: t.standard }), t.profile.rules))) setTab('library') }} />}
+      {tab === 'library' && <LibraryTab library={library} setLibrary={setLibrary} addSet={addSet} open={openSet} setOpen={setOpenSet} onEdit={editInPlace}
+        me={me} day={day} author={author} person={person} setPerson={setPerson} mine={mine} real={real} model={model} />}
     </>
   )
 }
 
 // ── Editor: condition → requirement → severity, with a live preview ──────────
 
+/** The option of the list that makes a set, not the id of one. */
+const NEW_SET = '+'
+
 function kindOf(rule: EirRule): RuleKind {
   return (RULE_KINDS as readonly string[]).includes(rule.type) ? rule.type as RuleKind : 'propertyNotEmpty'
 }
 
-function Editor({ rule, setRule, onSave, library }: { rule: EirRule; setRule: (r: EirRule) => void; onSave: (setId: string) => void; library: RuleSet[] }) {
+function Editor({ rule, setRule, onSave, library, start, elements, modelName, canOpenNew }: { rule: EirRule; setRule: (r: EirRule) => void; onSave: (setId: string) => boolean; library: RuleSet[]; start?: string; elements: IdsElement[]; modelName: string; canOpenNew: boolean }) {
   const r = useR()
-  const preview = useMemo(() => previewRule(rule), [rule])
+  const slow = useDeferredValue(rule)
+  const preview = useMemo(() => previewRule(slow, elements), [slow, elements])
   const xml = useMemo(() => ruleIdsXml(rule, r('Rule')), [rule, r])
   const [showXml, setShowXml] = useState(false)
-  const [target, setTarget] = useState(library[0]?.id ?? '')
+  const [picked, setTarget] = useState(start ?? '')
+  // NEW is offered while there is no library of one's own yet, and always at the end of the list.
+  const target = library.some((s) => s.id === picked) || picked === NEW_SET ? picked : canOpenNew ? NEW_SET : library[0]?.id ?? NEW_SET
   const [saved, setSaved] = useState(false)
   const set = (patch: Partial<EirRule>) => { setSaved(false); setRule({ ...rule, ...patch } as EirRule) }
   const anyRule = rule as EirRule & { pset?: string; property?: string; values?: string[]; operator?: NumericOperator; value?: number | string; pattern?: string; system?: string; target?: string }
@@ -139,7 +186,7 @@ function Editor({ rule, setRule, onSave, library }: { rule: EirRule; setRule: (r
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-2">1 · {r('Which elements')}</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label={r('For every')}>
-            <select className={inputClass} value={rule.entity} onChange={(e) => set({ entity: e.target.value })}>{ENTITIES.map((x) => <option key={x}>{x}</option>)}</select>
+            <select className={inputClass} value={rule.entity} onChange={(e) => { setSaved(false); setRule(withEntity(rule, e.target.value)) }}>{(ENTITIES as readonly string[]).includes(rule.entity) ? null : <option>{rule.entity}</option>}{ENTITIES.map((x) => <option key={x}>{x}</option>)}</select>
           </Field>
           <Field label={r('Only where (optional)')}>
             <select className={inputClass} value={rule.where ? `${rule.where.property}=${rule.where.value}` : ''}
@@ -184,9 +231,9 @@ function Editor({ rule, setRule, onSave, library }: { rule: EirRule; setRule: (r
         </div>
         <div className="mt-5 pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row gap-2 sm:items-end">
           <Field label={r('Add to the company set')} className="flex-1">
-            <select className={inputClass} value={target} onChange={(e) => { setTarget(e.target.value); setSaved(false) }}>{library.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+            <select className={inputClass} value={target} onChange={(e) => { setTarget(e.target.value); setSaved(false) }}>{library.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}<option value={NEW_SET}>{r('New set')}…</option></select>
           </Field>
-          <Primary disabled={!preview.ok || !target} onClick={() => { onSave(target); setSaved(true) }}>{r('Save as new draft version')}</Primary>
+          <Primary disabled={!preview.ok || !target} onClick={() => { if (onSave(target)) setSaved(true) }}>{r('Save as new draft version')}</Primary>
         </div>
         {saved && <p role="status" className="text-[12px] mt-2 text-[var(--ok)]">{r('Saved as a draft. It needs a reviewer before anyone uses it.')}</p>}
       </Panel>
@@ -195,7 +242,7 @@ function Editor({ rule, setRule, onSave, library }: { rule: EirRule; setRule: (r
         <Panel className="p-4">
           <div className="flex items-baseline justify-between gap-2 flex-wrap">
             <p className="text-[13px] font-semibold">{r('Live preview')}</p>
-            <p className="text-[11.5px] text-[var(--text-faint)]">{SAMPLE_MODEL_NAME} · {r('{{n}} elements', { n: SAMPLE_ELEMENTS.length })}</p>
+            <p className="text-[11.5px] text-[var(--text-faint)]">{modelName} · {r('{{n}} elements', { n: elements.length })}</p>
           </div>
           {!preview.ok ? <p className="text-[12.5px] text-[var(--danger)] mt-2">{r('This rule is not complete yet.')}</p> : <>
             <div className="grid grid-cols-3 gap-2 mt-3 text-center">
@@ -204,9 +251,10 @@ function Editor({ rule, setRule, onSave, library }: { rule: EirRule; setRule: (r
               <Stat label={r('Fail')} value={preview.failed.length} color={SEV_COLOR[rule.severity]} />
             </div>
             <ul className="mt-3 divide-y divide-[var(--border)] text-[12.5px]">
-              {preview.failed.map(({ element }) => <li key={element.expressId} className="py-1.5 flex gap-2 items-center"><Dot color={SEV_COLOR[rule.severity]} /><span className="font-medium">{element.name}</span><span className="ml-auto font-mono text-[11px] text-[var(--text-faint)] hidden sm:inline">{element.globalId}</span></li>)}
-              {preview.passed.map((e) => <li key={e.expressId} className="py-1.5 flex gap-2 items-center text-[var(--text-dim)]"><Dot color="var(--ok)" />{e.name}<span className="ml-auto font-mono text-[11px] text-[var(--text-faint)] hidden sm:inline">{e.globalId}</span></li>)}
-              {preview.applicable.length === 0 && <li className="py-2 text-[var(--text-faint)]">{r('No element of the sample model matches. Check the class and the condition.')}</li>}
+              {preview.failed.slice(0, MAX_SHOWN).map(({ element }) => <li key={element.expressId} className="py-1.5 flex gap-2 items-center"><Dot color={SEV_COLOR[rule.severity]} /><span className="font-medium">{element.name}</span><span className="ml-auto font-mono text-[11px] text-[var(--text-faint)] hidden sm:inline">{element.globalId}</span></li>)}
+              {preview.passed.slice(0, Math.max(0, MAX_SHOWN - preview.failed.length)).map((e) => <li key={e.expressId} className="py-1.5 flex gap-2 items-center text-[var(--text-dim)]"><Dot color="var(--ok)" />{e.name}<span className="ml-auto font-mono text-[11px] text-[var(--text-faint)] hidden sm:inline">{e.globalId}</span></li>)}
+              {preview.applicable.length > MAX_SHOWN && <li className="py-2 text-[var(--text-faint)]">{r('and {{n}} more', { n: preview.applicable.length - MAX_SHOWN })}</li>}
+              {preview.applicable.length === 0 && <li className="py-2 text-[var(--text-faint)]">{r('No element of this model matches. Check the class and the condition.')}</li>}
             </ul>
           </>}
         </Panel>
@@ -232,7 +280,7 @@ function Stat({ label, value, color }: { label: string; value: number; color?: s
 
 // ── Tests: "this element must pass / fail / not apply" ───────────────────────
 
-/** Which model Tests and Coverage run on (workspace only): the viewer's open model or a file. */
+/** Which model the rules run on: the sample, the viewer's open model or a file. Read in this browser. */
 function ModelBar({ model, rules, onModel }: { model: ModelElements | null; rules: EirRule[]; onModel: (m: ModelElements) => void }) {
   const r = useR()
   const [busy, setBusy] = useState<number | null>(null)
@@ -249,7 +297,7 @@ function ModelBar({ model, rules, onModel }: { model: ModelElements | null; rule
   }
   return (
     <div className="flex flex-wrap items-center gap-2 mb-3 text-[12.5px]">
-      <span className="text-[var(--text-dim)]">{model ? r('Model: {{name}} · {{n}} elements', { name: model.name, n: model.elements.length }) : r('Tests and coverage run on the sample model until you open one of yours. Nothing leaves your browser.')}</span>
+      <span className="text-[var(--text-dim)]">{model ? r('Model: {{name}} · {{n}} elements', { name: model.name, n: model.elements.length }) : r('Rules run on the sample model until you open one of yours. Nothing leaves your browser.')}</span>
       {viewer && <Quiet disabled={busy !== null} onClick={() => void read(viewer.name, viewer.buffer)}>{r('Use the model open in the viewer ({{name}})', { name: viewer.name })}</Quiet>}
       <Quiet disabled={busy !== null} onClick={() => input.current?.click()}>{r('Open an IFC…')}</Quiet>
       <input ref={input} type="file" accept=".ifc" className="sr-only" aria-label={r('Open an IFC…')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.arrayBuffer().then((b) => read(f.name, b)) }} />
@@ -343,7 +391,9 @@ function CoverageTab({ library, elements, modelName }: { library: RuleSet[]; ele
 
 function describe(rule: EirRule): string {
   const x = rule as EirRule & { pset?: string; property?: string; system?: string }
-  const what = x.property ?? x.pset ?? x.system ?? ''
+  const y = rule as EirRule & { values?: string[]; operator?: string; value?: unknown; pattern?: string }
+  const must = y.values ? ` = ${y.values.join(' / ')}` : y.operator ? ` ${y.operator} ${String(y.value)}` : y.pattern ? ` ~ ${y.pattern}` : ''
+  const what = `${x.property ?? x.pset ?? x.system ?? ''}${must}`
   return `${rule.entity}${rule.where ? ` [${rule.where.property}=${rule.where.value}]` : ''} → ${what}`
 }
 
@@ -374,12 +424,22 @@ function TemplatesTab({ onUse, onAdopt }: { onUse: (r: EirRule) => void; onAdopt
 
 // ── Library: versions, author, comments, approval, IDS in and out ────────────
 
-function LibraryTab({ library, setLibrary, onUse }: { library: RuleSet[]; setLibrary: (f: (l: RuleSet[]) => RuleSet[]) => void; onUse: (r: EirRule) => void }) {
+interface LibraryProps {
+  library: RuleSet[]; setLibrary: (f: (l: RuleSet[]) => RuleSet[]) => void; addSet: (s: RuleSet) => boolean
+  open: string | undefined; setOpen: (id: string) => void; onEdit: (r: EirRule, setId: string) => void
+  me: string; day: () => string; author: () => string; person: string; setPerson: (s: string) => void
+  /** The person's own library in this browser; `real` also covers the server's. */
+  mine: boolean; real: boolean; model: ModelElements | null
+}
+
+function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, day, author, person, setPerson, mine, real, model }: LibraryProps) {
   const r = useR()
-  const [open, setOpen] = useState(library[0]?.id)
+  const projects = useProjects()
+  const [alone, setAlone] = useState(false)
+  const [gone, setGone] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [comment, setComment] = useState('')
-  const [reviewer, setReviewer] = useState(ME)
+  const [reviewer, setReviewer] = useState(real ? person : SAMPLE_ME)
   const file = useRef<HTMLInputElement>(null)
   const s = library.find((x) => x.id === open) ?? library[0]
   const update = (next: RuleSet) => setLibrary((l) => l.map((x) => x.id === next.id ? next : x))
@@ -389,13 +449,28 @@ function LibraryTab({ library, setLibrary, onUse }: { library: RuleSet[]; setLib
   async function onImport(f: File | undefined) {
     if (!f) return
     try {
-      const { set, warnings } = importIds(await f.text(), ME, TODAY)
-      setLibrary((l) => [...l, set]); setOpen(set.id)
+      const { set, warnings } = importIds(await f.text(), author(), new Date().toISOString().slice(0, 10))
+      if (!addSet(set)) return
       setMsg({ ok: true, text: warnings.length ? r('Imported as a draft. {{n}} parts could not be turned into rules.', { n: warnings.length }) : r('Imported as a draft.') })
     } catch { setMsg({ ok: false, text: r('This file is not a valid IDS 1.0.') }) }
   }
 
-  if (!s) return null
+  const tools = (
+    <>
+      <input ref={file} type="file" accept=".ids,.xml" className="hidden" onChange={(e) => { void onImport(e.target.files?.[0]); e.target.value = '' }} />
+      <Quiet className="w-full" onClick={() => { addSet(newSet(r('My rules'), '', author(), new Date().toISOString().slice(0, 10), r('First version.'))); setMsg(null) }}>{r('New set')}</Quiet>
+      <Quiet className="w-full" onClick={() => file.current?.click()}>{r('Import IDS 1.0')}</Quiet>
+      {real && <Field label={r('Your name')} className="pt-2"><input className={inputClass} value={person} maxLength={120} autoComplete="name" onChange={(e) => setPerson(e.target.value)} /></Field>}
+    </>
+  )
+  if (!s) return <div className="space-y-2 max-w-[320px]">{msg && <p role="status" className="text-[12.5px]" style={{ color: msg.ok ? 'var(--ok)' : 'var(--danger)' }}>{msg.text}</p>}{tools}</div>
+  const used = projectsUsing(s.id, projects)
+  const approve = (self: boolean) => {
+    const res = approveLatest(s, reviewer, self)
+    if ('error' in res) { setAlone(mine && res.error === 'own' && !!reviewer.trim()); setMsg({ ok: false, text: res.error === 'own' ? r('The author cannot approve their own version.') : r('Only a version in review can be approved.') }); return }
+    setAlone(false); update(res); setMsg({ ok: true, text: r('Approved. Suppliers now check against v{{v}}.', { v: cur.version }) })
+  }
+  const who = (name: string) => name || r('No name')
   const cur = latest(s)
   const prev = s.versions.length > 1 ? s.versions[s.versions.length - 2] : null
   const d = prev ? diffRules(prev.rules, cur.rules) : null
@@ -405,13 +480,12 @@ function LibraryTab({ library, setLibrary, onUse }: { library: RuleSet[]; setLib
     <div className="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-4">
       <div className="space-y-2">
         {library.map((x) => { const v = latest(x); return (
-          <button key={x.id} onClick={() => { setOpen(x.id); setMsg(null) }} className={`w-full text-left rounded-[10px] border px-3 py-2.5 ${x.id === s.id ? 'border-[var(--text-dim)] bg-[var(--surface-2)]' : 'border-[var(--border)] bg-[var(--surface)]'}`}>
+          <button key={x.id} onClick={() => { setOpen(x.id); setMsg(null); setAlone(false) }} className={`w-full text-left rounded-[10px] border px-3 py-2.5 ${x.id === s.id ? 'border-[var(--text-dim)] bg-[var(--surface-2)]' : 'border-[var(--border)] bg-[var(--surface)]'}`}>
             <p className="text-[13px] font-medium">{x.name}</p>
-            <p className="text-[11.5px] text-[var(--text-faint)] flex items-center gap-1.5 mt-0.5"><Dot color={statusColor(v.status)} />v{v.version} · {statusLabel(v.status)} · {r(x.discipline)}</p>
+            <p className="text-[11.5px] text-[var(--text-faint)] flex items-center gap-1.5 mt-0.5"><Dot color={statusColor(v.status)} />v{v.version} · {statusLabel(v.status)}{x.discipline && ` · ${r(x.discipline)}`}</p>
           </button>
         ) })}
-        <input ref={file} type="file" accept=".ids,.xml" className="hidden" onChange={(e) => { void onImport(e.target.files?.[0]); e.target.value = '' }} />
-        <Quiet className="w-full" onClick={() => file.current?.click()}>{r('Import IDS 1.0')}</Quiet>
+        {tools}
       </div>
 
       <div className="space-y-4 min-w-0">
@@ -419,24 +493,44 @@ function LibraryTab({ library, setLibrary, onUse }: { library: RuleSet[]; setLib
         <Panel className="p-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
-              <p className="text-[15px] font-semibold">{s.name}</p>
-              <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r('Version {{v}} by {{author}} on {{date}}', { v: cur.version, author: cur.author, date: cur.date })} · <span style={{ color: statusColor(cur.status) }}>{statusLabel(cur.status)}</span></p>
+              {mine ? <input aria-label={r('Name of the set')} className={`${inputClass} font-semibold`} key={s.id} defaultValue={s.name} maxLength={120}
+                onBlur={(e) => { const name = e.target.value.trim(); if (name && name !== s.name) update({ ...s, name }); else e.target.value = s.name }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+                : <p className="text-[15px] font-semibold">{s.name}</p>}
+              <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r('Version {{v}} by {{author}} on {{date}}', { v: cur.version, author: who(cur.author), date: cur.date })} · <span style={{ color: statusColor(cur.status) }}>{statusLabel(cur.status)}</span>{cur.approvedBy && ` · ${cur.approvedBy === cur.author ? r('by its author') : r('by {{name}}', { name: cur.approvedBy })}`}</p>
               <p className="text-[12px] text-[var(--text-faint)] mt-0.5">{ok ? r('Suppliers check against v{{v}}.', { v: ok.version }) : r('Not approved yet: nobody checks against it.')}</p>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {cur.status === 'draft' && <Primary onClick={() => { update(submitForReview(s)); setMsg({ ok: true, text: r('Sent for review.') }) }}>{r('Send for review')}</Primary>}
+              {cur.status === 'draft' && <Primary disabled={cur.rules.length === 0} onClick={() => { update(submitForReview(cur.author ? s : editRules(s, me, cur.date, (l) => l, cur.note))); setMsg({ ok: true, text: r('Sent for review.') }) }}>{r('Send for review')}</Primary>}
               {cur.status === 'review' && <>
-                <select aria-label={r('Reviewer')} className={`${inputClass} w-auto`} value={reviewer} onChange={(e) => setReviewer(e.target.value)}>{['Marta Vidal', 'Jordi Puig', 'Ana Ruiz'].map((p) => <option key={p}>{p}</option>)}</select>
-                <Primary onClick={() => { const res = approveLatest(s, reviewer); if ('error' in res) setMsg({ ok: false, text: res.error === 'own' ? r('The author cannot approve their own version.') : r('Only a version in review can be approved.') }); else { update(res); setMsg({ ok: true, text: r('Approved. Suppliers now check against v{{v}}.', { v: cur.version }) }) } }}>{r('Approve')}</Primary>
+                {real ? <input aria-label={r('Reviewer')} placeholder={r('Reviewer')} className={`${inputClass} w-[170px]`} value={reviewer} maxLength={120} onChange={(e) => { setReviewer(e.target.value); setAlone(false) }} />
+                  : <select aria-label={r('Reviewer')} className={`${inputClass} w-auto`} value={reviewer} onChange={(e) => setReviewer(e.target.value)}>{['Marta Vidal', 'Jordi Puig', 'Ana Ruiz'].map((p) => <option key={p}>{p}</option>)}</select>}
+                <Primary disabled={!reviewer.trim()} onClick={() => approve(false)}>{r('Approve')}</Primary>
               </>}
               {ok && <Quiet onClick={() => download(`${s.id}-v${ok.version}.ids`, exportSetIds(s, ok))}>{r('Export v{{v}} as IDS 1.0', { v: ok.version })}</Quiet>}
+              {mine && <Quiet onClick={() => setGone(true)}>{r('Delete set')}</Quiet>}
             </div>
           </div>
+          {alone && <div className="mt-3"><Banner tone="warn" title={r('You wrote this version')} action={<Quiet onClick={() => approve(true)}>{r('Approve it myself')}</Quiet>}>{r('A second person is safer. If you work alone you can approve it, and the history will say so.')}</Banner></div>}
           <p className="text-[12.5px] mt-3 italic text-[var(--text-dim)]">“{r(cur.note)}”</p>
+          {cur.rules.length === 0 && <p className="mt-3 text-[12.5px] text-[var(--text-dim)]">{r('This set has no rules yet. Write one in the editor or start from a template.')}</p>}
           <ul className="mt-3 divide-y divide-[var(--border)] text-[12.5px]">
-            {cur.rules.map((x) => <li key={x.id} className="py-1.5 flex items-center gap-2"><Dot color={SEV_COLOR[x.severity]} /><span className="min-w-0 [overflow-wrap:anywhere]">{describe(x)}</span><button className="ml-auto text-[12px] text-[var(--text-faint)] hover:text-[var(--text)] shrink-0" onClick={() => onUse(x)}>{r('Edit')}</button></li>)}
+            {cur.rules.map((x) => <li key={x.id} className="py-1.5 flex items-center gap-2"><Dot color={SEV_COLOR[x.severity]} /><span className="min-w-0 [overflow-wrap:anywhere]">{describe(x)}</span><button className="ml-auto text-[12px] text-[var(--text-faint)] hover:text-[var(--text)] shrink-0" onClick={() => onEdit(x, s.id)}>{r('Edit')}</button>{real && <button aria-label={`${r('Remove')}: ${describe(x)}`} className="text-[12px] text-[var(--text-faint)] hover:text-[var(--danger)] shrink-0" onClick={() => update(editRules(s, me, day(), (l) => l.filter((y) => y.id !== x.id), r('Rule removed.')))}>{r('Remove')}</button>}</li>)}
           </ul>
         </Panel>
+
+        {mine && (
+          <Panel className="p-4">
+            <p className="text-[13px] font-semibold">{r('Used in projects')}</p>
+            {used.length === 0 ? <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{ok ? r('None yet. In a project, choose it under “Checked against”.') : r('Approve a version first.')}</p>
+              : <ul className="mt-2 text-[12.5px] space-y-1">{used.map((u) => <li key={u.project.id} className="flex gap-2"><span className="min-w-0 [overflow-wrap:anywhere]">{u.project.name}</span><span className="ml-auto shrink-0" style={{ color: ok && u.version < ok.version ? 'var(--warn)' : 'var(--text-dim)' }}>v{u.version}</span></li>)}</ul>}
+          </Panel>
+        )}
+
+        {gone && (
+          <Dialog title={r('Delete “{{name}}”?', { name: s.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{r('Cancel')}</Quiet><Danger onClick={() => { setGone(false); setMsg(null); setLibrary((l) => l.filter((x) => x.id !== s.id)) }}>{r('Delete set')}</Danger></>}>
+            <p className="text-[13px]">{r('Its versions and comments are deleted. Projects that use it keep the version they have.')}</p>
+          </Dialog>
+        )}
 
         {d && prev && (
           <Panel className="p-4">
@@ -445,29 +539,29 @@ function LibraryTab({ library, setLibrary, onUse }: { library: RuleSet[]; setLib
               <ul className="mt-2 text-[12.5px] space-y-1">
                 {d.added.map((x) => <li key={`a${x.id}`}><span className="text-[var(--ok)] font-medium">+ {r('Added')}</span> {describe(x)}</li>)}
                 {d.removed.map((x) => <li key={`r${x.id}`}><span className="text-[var(--danger)] font-medium">− {r('Removed')}</span> {describe(x)}</li>)}
-                {d.changed.map((c) => <li key={`c${c.after.id}`}><span className="text-[var(--warn)] font-medium">~ {r('Changed')}</span> {describe(c.after)}{'values' in c.after && 'values' in c.before ? <span className="text-[var(--text-faint)]"> · {(c.before as { values: string[] }).values.join(', ')} → {(c.after as { values: string[] }).values.join(', ')}</span> : null}</li>)}
+                {d.changed.map((c) => <li key={`c${c.after.id}`}><span className="text-[var(--warn)] font-medium">~ {r('Changed')}</span> {describe(c.after)}{describe(c.before) !== describe(c.after) ? <span className="block text-[var(--text-faint)]">{r('Before: {{what}}', { what: describe(c.before) })}</span> : null}</li>)}
               </ul>
             )}
           </Panel>
         )}
 
-        <LibraryExtras set={s} />
+        <LibraryExtras key={s.id} set={s} issuer={real ? person.trim() : 'Constructora Norte'} model={model} />
         <Panel className="p-4">
           <p className="text-[13px] font-semibold">{r('Comments')}</p>
           <ul className="mt-2 space-y-2">
-            {s.comments.map((c, i) => <li key={i} className="text-[12.5px]"><span className="font-medium">{c.author}</span> <span className="text-[11px] text-[var(--text-faint)]">v{c.version} · {c.date}</span><p className="text-[var(--text-dim)]">{r(c.text)}</p></li>)}
+            {s.comments.map((c, i) => <li key={i} className="text-[12.5px]"><span className="font-medium">{who(c.author)}</span> <span className="text-[11px] text-[var(--text-faint)]">v{c.version} · {c.date}</span><p className="text-[var(--text-dim)]">{r(c.text)}</p></li>)}
             {s.comments.length === 0 && <li className="text-[12.5px] text-[var(--text-faint)]">{r('No comments yet.')}</li>}
           </ul>
           <div className="flex gap-2 mt-3">
             <input className={inputClass} placeholder={r('Write a comment')} value={comment} onChange={(e) => setComment(e.target.value)} aria-label={r('Write a comment')} />
-            <Quiet onClick={() => { update(addComment(s, ME, comment, TODAY)); setComment('') }}>{r('Send')}</Quiet>
+            <Quiet onClick={() => { update(addComment(s, me, comment, day())); setComment('') }}>{r('Send')}</Quiet>
           </div>
         </Panel>
 
         <Panel className="p-4">
           <p className="text-[13px] font-semibold">{r('History')}</p>
           <ul className="mt-2 text-[12.5px] space-y-1">
-            {[...s.versions].reverse().map((v) => <li key={v.version} className="flex items-center gap-2 flex-wrap"><Dot color={statusColor(v.status)} /><span className="font-medium">v{v.version}</span><span className="text-[var(--text-dim)]">{v.author} · {v.date} · {statusLabel(v.status)}</span></li>)}
+            {[...s.versions].reverse().map((v) => <li key={v.version} className="flex items-center gap-2 flex-wrap"><Dot color={statusColor(v.status)} /><span className="font-medium">v{v.version}</span><span className="text-[var(--text-dim)]">{who(v.author)} · {v.date} · {statusLabel(v.status)}{v.approvedBy && ` · ${v.approvedBy === v.author ? r('by its author') : r('by {{name}}', { name: v.approvedBy })}`}</span></li>)}
           </ul>
         </Panel>
       </div>

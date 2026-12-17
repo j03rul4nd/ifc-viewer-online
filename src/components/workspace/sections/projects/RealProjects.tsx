@@ -18,6 +18,7 @@ import { makeBackup, restoreBackup } from '../../../../lib/workspace/projects/ba
 import AddDelivery from './AddDelivery'
 import Comparison, { signed } from './Comparison'
 import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
+import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
 import { useJ } from './strings'
 
@@ -125,6 +126,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   const last = latest(project), prev = last && previous(project, last.id), drop = scoreDrop(project)
   const rows = [...project.deliveries].reverse()
   const pub = publishedIn(useGateLog(), project)
+  const newer = newerRules(project.check, useRuleSets())
   const shown = project.deliveries.find((d) => d.id === look)
 
   const exportCsv = (): void => {
@@ -142,6 +144,12 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       <Head title={project.name} sub={[project.client, project.discipline, `${tx('Checked against')}: ${checkName(project.check, j)}`].filter(Boolean).join(' · ')}
         action={project.deliveries.length > 0 ? <Quiet onClick={exportCsv}>{j('Export history (CSV)')}</Quiet> : undefined} />
       {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
+      {newer && !project.archived && (
+        <Banner tone="info" title={j('Your rules have a newer version: v{{a}}. This project checks against v{{b}}.', { a: newer.version, b: newer.from })}
+          action={<Quiet onClick={() => void ruleSetCheck(newer.set).then((check) => { if (check) changeProjects((l) => updateProject(l, project.id, { check })) })}>{j('Use v{{n}} from now on', { n: newer.version })}</Quiet>}>
+          {j('Deliveries already checked keep their result.')}
+        </Banner>
+      )}
       {last && (
         <>
           <div className="grid gap-3 grid-cols-3 mb-3" data-tour="kpis">

@@ -6,6 +6,7 @@ import { Field, inputClass } from '../../ui'
 import { useTx } from '../../i18n'
 import { VALIDATION_PROFILES } from '../../../../types'
 import type { ProjectCheck } from '../../../../lib/workspace/projects/model'
+import { inForce, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
 import { useJ, type Jt } from './strings'
 
 export interface FormState { name: string; client: string; discipline: string; check: ProjectCheck; min: string }
@@ -23,6 +24,16 @@ export default function ProjectForm({ value: f, onChange, hint }: { value: FormS
   const file = useRef<HTMLInputElement>(null)
   const [specs, setSpecs] = useState<number | null>(null)
   const [bad, setBad] = useState(false)
+  const rules = useRuleSets().flatMap((s) => { const v = inForce(s); return v ? [{ s, v: v.version }] : [] })
+  const used = f.check.kind === 'ids' ? f.check.set : undefined
+  const current = used && rules.some((x) => x.s.id === used.id && x.v === used.version) ? `set:${used.id}` : 'ids'
+
+  async function pick(v: string): Promise<void> {
+    if (v === 'ids') { file.current?.click(); return }
+    const own = rules.find((x) => v === `set:${x.s.id}`)
+    const check: ProjectCheck | null = own ? await ruleSetCheck(own.s) : { kind: 'profile', id: v }
+    if (check) { setBad(false); setSpecs(null); onChange({ ...f, check }) }
+  }
 
   async function pickIds(x: File | undefined): Promise<void> {
     if (!x) return
@@ -44,10 +55,10 @@ export default function ProjectForm({ value: f, onChange, hint }: { value: FormS
         <datalist id="project-disciplines">{DISCIPLINES.map((d) => <option key={d} value={d} />)}</datalist>
       </Field>
       <Field label={tx('Checked against')} hint={hint}>
-        <select className={inputClass} value={f.check.kind === 'ids' ? 'ids' : f.check.id}
-          onChange={(e) => { if (e.target.value === 'ids') file.current?.click(); else onChange({ ...f, check: { kind: 'profile', id: e.target.value } }) }}>
+        <select className={inputClass} value={f.check.kind === 'ids' ? current : f.check.id} onChange={(e) => void pick(e.target.value)}>
           {VALIDATION_PROFILES.map((p) => <option key={p.id} value={p.id}>{j(p.name)}</option>)}
-          <option value="ids">{f.check.kind === 'ids' ? f.check.name : j('An IDS file from your client…')}</option>
+          {rules.length > 0 && <optgroup label={j('Your rules')}>{rules.map(({ s, v }) => <option key={s.id} value={`set:${s.id}`}>{s.name} · v{v}</option>)}</optgroup>}
+          <option value="ids">{f.check.kind === 'ids' && current === 'ids' ? f.check.name : j('An IDS file from your client…')}</option>
         </select>
       </Field>
       <Field label={j('Lowest score accepted')} hint={j('0 to 100. Leave it empty for no minimum.')}>

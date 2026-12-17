@@ -1,19 +1,21 @@
 // ─── Backup of the projects ──────────────────────────────────────────────────
 // Projects live in one browser. A backup is one JSON file with every project,
-// its deliveries and their issues; not the IFC files, which can be huge and
+// its deliveries, their issues and the user's rule sets; not the IFC files, which can be huge and
 // are the user's own. Restoring merges: nothing already here is lost or doubled.
 
 import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type StoredIssue } from './model'
+import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
+import { changeRuleSets, loadRuleSets, mergeRuleSets, readRuleSets } from '../rules/store'
 import { changeProjects, getIssues, loadProjects, putIssues } from './store'
 
 const KIND = 'ifc-viewer-online/projects'
 
-export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]> }
+export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]>; rules?: RuleSet[] }
 
 export async function makeBackup(at = new Date().toISOString()): Promise<Backup> {
   const projects = loadProjects(), issues: Backup['issues'] = {}
   for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getIssues(d.id); if (i) issues[d.id] = i }
-  return { kind: KIND, v: 1, at, projects, issues }
+  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets() }
 }
 
 const isIssue = (v: unknown): v is StoredIssue => {
@@ -22,14 +24,14 @@ const isIssue = (v: unknown): v is StoredIssue => {
 }
 
 /** Null when the text is not one of our backups. */
-export function readBackup(text: string): Pick<Backup, 'projects' | 'issues'> | null {
+export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules'>> | null {
   let v: Backup
   try { v = JSON.parse(text) as Backup } catch { return null }
   if (v?.kind !== KIND || v.v !== 1) return null
   const projects = readProjects(v), known = new Set(projects.flatMap((p) => p.deliveries.map((d) => d.id)))
   const issues: Backup['issues'] = {}
   for (const [id, list] of Object.entries(v.issues ?? {})) if (known.has(id) && Array.isArray(list)) issues[id] = list.filter(isIssue).slice(0, MAX_STORED_ISSUES)
-  return { projects, issues }
+  return { projects, issues, rules: readRuleSets(v.rules) }
 }
 
 /** Joins two lists: the same project keeps every delivery of both and the settings changed last. */
@@ -53,6 +55,7 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   const count = (l: readonly Project[]): number => l.reduce((n, p) => n + p.deliveries.length, 0)
   const before = loadProjects()
   if (!changeProjects((l) => mergeProjects(l, b.projects))) return { ok: false, why: 'no-room' }
+  if (b.rules.length && !changeRuleSets((l) => mergeRuleSets(l, b.rules))) return { ok: false, why: 'no-room' }
   const after = loadProjects(), kept = new Set(after.flatMap((p) => p.deliveries.map((d) => d.id)))
   for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getIssues(id))) await putIssues(id, list)
   return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before) }
