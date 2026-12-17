@@ -1,10 +1,13 @@
-IFC Viewer Online, launch film: sources and licences
+IFC Viewer Online, product films: sources and licences
 
 The film, its clips and stills were rendered in Blender from the files below. Geometry was
 cut into storeys, recoloured and animated; positions and dimensions are those of the files.
 The music and effects were synthesised for this film.
 
 BUILDINGS
+Shanghai Tower, Shanghai World Financial Center, Oriental Pearl Tower and Wukang Mansion
+  IFC Viewer Online. Reference models made from public dimensions and photographs: not surveys, and not
+  endorsed by the owners or the architects. The Jin Mao Tower beside them is drawn for context.
 Vienna apartment building, two versions (RealWorldTestModel-v2, Real-World-Escape-Route-Test-Model)
   S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien. DOI 10.48436/wzp90-dmf60
   CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
@@ -15,6 +18,8 @@ Esplanades
   (c) Esplan, published by buildingSMART. CC BY 4.0
 
 MAP
+Buildings, streets, water and parks of Shanghai: (c) OpenStreetMap contributors, ODbL 1.0
+  Where the map gives no height or number of floors, the height is an estimate. Windows are illustrative.
 Buildings, streets, water and trees of Vienna: (c) OpenStreetMap contributors, ODbL 1.0
   https://www.openstreetmap.org/copyright
 
@@ -27,6 +32,11 @@ Mont-Saint-Michel: LiDAR HD and BD ORTHO, IGN, Licence Ouverte 2.0 (Etalab)
   The colour comes from the orthophoto. The scan was thinned for drawing.
 
 FIGURES
+Shanghai World Financial Center: 610 elements without a type, score 89, then 99 once fixed, from the viewer's validator.
+Oriental Pearl Tower, three versions: elements added, removed and changed as counted by the viewer's comparison.
+Shanghai Tower: 133 storeys, 502 curtain walls and 256 columns, counted in the file. It includes levels that are not
+  occupied floors.
+Wukang Mansion: 720 walls, 472 windows and 174 doors, counted in the file.
 Vienna building, two versions: 111 elements removed and 108 added, as counted by the viewer's comparison.
 Golden Gate Bridge: 1,280 m between the tops of the towers, measured between scan points after correcting
   the scale of the map projection. The published main span is 1,280.2 m.

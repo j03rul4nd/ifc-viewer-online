@@ -3,10 +3,34 @@
 // blog (one block per film) and by scripts/video/product-films.mjs, which
 // registers them in the manifest. Keep it free of imports: Node loads it as is.
 
-export type FilmId = 'film-tour' | 'film-repair' | 'film-compare' | 'film-scan' | 'film-trades'
+export type FilmId = 'film-shanghai' | 'film-wukang' | 'film-tour' | 'film-repair' | 'film-compare' | 'film-scan' | 'film-trades'
 export type FilmLang = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
 
 export const PRODUCT_FILMS: Record<FilmId, Record<FilmLang, { title: string; line: string }>> = {
+  'film-shanghai': {
+    en: { title: 'Three towers on the map of Shanghai', line: 'Drop three IFC files. Each lands on its real place, gets checked, compared across versions and opened floor by floor.' },
+    es: { title: 'Tres torres sobre el mapa de Shanghái', line: 'Suelta tres archivos IFC. Cada uno cae en su sitio real, se corrige, se compara entre versiones y se abre planta a planta.' },
+    de: { title: 'Drei Türme auf der Karte von Shanghai', line: 'Drei IFC-Dateien ablegen. Jede landet an ihrem echten Ort, wird korrigiert, über Versionen verglichen und Geschoss für Geschoss geöffnet.' },
+    fr: { title: 'Trois tours sur la carte de Shanghai', line: 'Déposez trois fichiers IFC. Chacun rejoint sa vraie place, se corrige, se compare entre versions et s’ouvre étage par étage.' },
+    pt: { title: 'Três torres no mapa de Xangai', line: 'Largue três ficheiros IFC. Cada um vai para o seu lugar real, é corrigido, comparado entre versões e aberto piso a piso.' },
+    it: { title: 'Tre torri sulla mappa di Shanghai', line: 'Trascina tre file IFC. Ognuno va al suo posto reale, si corregge, si confronta tra versioni e si apre piano per piano.' },
+    ca: { title: 'Tres torres sobre el mapa de Xangai', line: 'Deixa anar tres fitxers IFC. Cadascun cau al seu lloc real, es corregeix, es compara entre versions i s’obre planta a planta.' },
+    zh: { title: '上海地图上的三座高楼', line: '拖入三个 IFC 文件：各自落在真实位置，可修复问题、对比版本、逐层打开。' },
+    ja: { title: '上海の地図に建つ 3 つのタワー', line: 'IFC ファイルを 3 つドロップ。それぞれ実際の位置に配置し、修正、版の比較、階ごとの表示まで。' },
+    th: { title: 'สามตึกสูงบนแผนที่เซี่ยงไฮ้', line: 'วางไฟล์ IFC สามไฟล์ แต่ละไฟล์ลงตำแหน่งจริง แก้ไข เทียบเวอร์ชัน และเปิดดูทีละชั้น' },
+  },
+  'film-wukang': {
+    en: { title: 'Wukang Mansion, floor by floor', line: 'A Shanghai landmark opens into its eight floors and the model counts itself: 720 walls, 472 windows and 174 doors.' },
+    es: { title: 'El edificio Wukang, planta a planta', line: 'Un clásico de Shanghái se abre en sus ocho plantas y el modelo se cuenta solo: 720 muros, 472 ventanas y 174 puertas.' },
+    de: { title: 'Wukang Mansion, Geschoss für Geschoss', line: 'Ein Wahrzeichen Shanghais öffnet sich in acht Geschosse, und das Modell zählt sich selbst: 720 Wände, 472 Fenster und 174 Türen.' },
+    fr: { title: 'Wukang Mansion, étage par étage', line: 'Un immeuble emblématique de Shanghai s’ouvre sur ses huit étages et la maquette se compte : 720 murs, 472 fenêtres et 174 portes.' },
+    pt: { title: 'Wukang Mansion, piso a piso', line: 'Um ícone de Xangai abre-se nos seus oito pisos e o modelo conta-se sozinho: 720 paredes, 472 janelas e 174 portas.' },
+    it: { title: 'Wukang Mansion, piano per piano', line: 'Un simbolo di Shanghai si apre nei suoi otto piani e il modello si conta da solo: 720 muri, 472 finestre e 174 porte.' },
+    ca: { title: 'L’edifici Wukang, planta a planta', line: 'Un clàssic de Xangai s’obre en les seves vuit plantes i el model es compta sol: 720 murs, 472 finestres i 174 portes.' },
+    zh: { title: '武康大楼，逐层展开', line: '上海地标分成八层展开，模型自动统计：720 面墙、472 扇窗、174 扇门。' },
+    ja: { title: '武康大楼を階ごとに', line: '上海の名建築が 8 つの階に分かれ、モデルが自動で数えます。壁 720、窓 472、ドア 174。' },
+    th: { title: 'อาคารอู่คัง ทีละชั้น', line: 'อาคารสำคัญของเซี่ยงไฮ้แยกออกเป็นแปดชั้น แล้วโมเดลนับให้เอง: ผนัง 720 หน้าต่าง 472 และประตู 174' },
+  },
   'film-tour': {
     en: { title: 'From one file to the whole project', line: 'The free viewer in fifty seconds: repair a model, look inside it, compare versions and measure a scan.' },
     es: { title: 'De un archivo a todo el proyecto', line: 'El visor gratuito en cincuenta segundos: corregir un modelo, mirar dentro, comparar versiones y medir un escaneo.' },
