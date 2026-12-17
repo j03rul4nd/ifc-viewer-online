@@ -3,7 +3,7 @@
 // so whoever receives it can tell it is about their exact file.
 
 import { getRuleLabel } from '../../../../types'
-import { checkKey, failing, isRequirement, previous, ruleChanges, ruleName, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { checkKey, failing, groupOf, isRequirement, ownName, previous, ruleChanges, ruleName, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import type { GateEvent } from '../../../../lib/workspace/projects/gate'
 import { PAGE, esc, header, type Brand } from '../pro/pro-reports'
 import { checkName } from './ProjectForm'
@@ -34,7 +34,7 @@ export function deliveryReportHtml({ project: p, d, issues, brand, j, lang, publ
     // What is wrong: once when it is the same for all, on each line when it is not. About the whole file: no line to put it on.
     const once = all.length > 0 && all.every((i) => i.m === all[0].m)
     const said = [...new Set((once ? all.slice(0, 1) : all.filter((i) => !i.g).slice(0, PER_RULE)).map((i) => say(i.m)).filter(Boolean))]
-    return `<h3>${esc(ruleName(rule, lang))} <span class="muted">${n(c)}</span></h3>` + said.map((m) => `<p class="muted">${esc(m)}</p>`).join('') + (shown.length ? `<table><tbody>${shown.map((i) => row([td(i.n && i.n !== '(empty)' ? i.n : '—'), td(i.c), once ? '' : td(say(i.m)), `<td class="mono">${esc(i.g!)}</td>`])).join('')}</tbody></table>${c > shown.length ? `<p class="muted">${esc(j('and {{n}} more', { n: n(c - shown.length) }))}</p>` : ''}` : '')
+    return `<h3>${esc(ruleName(rule, lang))} <span class="muted">${n(c)}</span></h3>` + said.map((m) => `<p class="muted">${esc(m)}</p>`).join('') + (shown.length ? `<table><tbody>${shown.map((i) => row([td(groupOf(i) ? j('Elements ({{n}})', { n: n(groupOf(i)) }) : ownName(i) || '—'), td(i.c), once ? '' : td(say(i.m)), `<td class="mono">${esc(i.g!)}</td>`])).join('')}</tbody></table>${c > shown.length ? `<p class="muted">${esc(j('and {{n}} more', { n: n(c - shown.length) }))}</p>` : ''}` : '')
   }
   const ids = d.ids?.failing.length ? `<h2>${esc(j('IDS specifications not met: {{count}}', { count: d.ids.failed }))}</h2>${fails.filter(([r]) => isRequirement(r)).map(block).join('')}` : ''
   const changes = prev && prev.checkKey === d.checkKey ? ruleChanges(prev, d) : []

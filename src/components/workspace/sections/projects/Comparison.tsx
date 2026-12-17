@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { Banner, DataList, Dialog, Field, Panel, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { getRuleLabel } from '../../../../types'
-import { diffIssues, ruleChanges, isRequirement, ruleName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { diffIssues, ruleChanges, groupOf, isRequirement, ownName, ruleName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getIssues } from '../../../../lib/workspace/projects/store'
 import { useJ } from './strings'
 
@@ -27,10 +27,10 @@ export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: Stored
     <ul className="m-0 p-0 list-none text-[12.5px] max-h-[320px] overflow-y-auto">
       {rows.slice(0, max).map((i, k) => (
         <li key={k} className="py-1.5 border-b border-[var(--border)] last:border-b-0 min-w-0 [overflow-wrap:anywhere]">
-          <span className="font-medium">{i.g ? (i.n && i.n !== '(empty)' ? i.n : i.c) : j('Whole file')}</span>
+          <span className="font-medium">{i.g ? (groupOf(i) ? j('Elements ({{n}})', { n: fmtInt(groupOf(i)) }) : ownName(i) || i.c) : j('Whole file')}</span>
           {!oneRule && <span className="text-[var(--text-dim)]"> · {ruleName(i.r, wsLocale())}</span>}
           {!all && said[k] && (oneRule || specific(i)) && <span className="block text-[var(--text-dim)]">{said[k]}</span>}
-          {i.g && <span className="block font-mono text-[12px] text-[var(--text-faint)]">{i.n && i.n !== '(empty)' ? `${i.c} · ${i.g}` : i.g}</span>}
+          {i.g && <span className="block font-mono text-[12px] text-[var(--text-faint)]">{groupOf(i) || ownName(i) ? `${i.c} · ${i.g}` : i.g}</span>}
         </li>
       ))}
       {rows.length > max && <li className="py-1.5 text-[12px] text-[var(--text-faint)]">{j('and {{n}} more', { n: fmtInt(rows.length - max) })}</li>}
