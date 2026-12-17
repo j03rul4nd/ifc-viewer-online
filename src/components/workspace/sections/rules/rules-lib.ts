@@ -53,13 +53,29 @@ export const SAMPLE_ELEMENTS: IdsElement[] = [
 
 // ── Rules and preview ────────────────────────────────────────────────────────
 
-export const ENTITIES = ['IfcWall', 'IfcDoor', 'IfcWindow', 'IfcSlab', 'IfcSpace', 'IfcPipeSegment', 'IfcBuildingElementProxy'] as const
+export const ENTITIES = [
+  'IfcWall', 'IfcDoor', 'IfcWindow', 'IfcSlab', 'IfcSpace', 'IfcPipeSegment', 'IfcBuildingElementProxy',
+  'IfcBeam', 'IfcColumn', 'IfcMember', 'IfcPlate', 'IfcFooting', 'IfcPile', 'IfcRoof', 'IfcStair', 'IfcStairFlight', 'IfcRamp', 'IfcRailing',
+  'IfcCovering', 'IfcCurtainWall', 'IfcFurniture', 'IfcPipeFitting', 'IfcDuctSegment', 'IfcDuctFitting', 'IfcAirTerminal', 'IfcValve', 'IfcPump',
+  'IfcCableCarrierSegment', 'IfcLightFixture', 'IfcSanitaryTerminal', 'IfcBuildingStorey', 'IfcBuilding', 'IfcSite', 'IfcZone',
+] as const
+
+/** The class changed: a standard property set follows it (Pset_WallCommon → Pset_DoorCommon), one the user typed stays. */
+export function withEntity(rule: EirRule, entity: string): EirRule {
+  const common = (e: string): string => `Pset_${e.replace(/^Ifc/, '')}Common`
+  const from = common(rule.entity), x = rule as EirRule & { pset?: string }
+  return {
+    ...rule, entity,
+    ...(x.pset === from ? { pset: common(entity) } : {}),
+    ...(rule.where ? { where: { ...rule.where, ...(rule.where.pset === from ? { pset: common(entity) } : {}) } } : {}),
+  } as EirRule
+}
 export const SEVERITIES: EirSeverity[] = ['error', 'warning', 'info']
 export const RULE_KINDS = ['propertyNotEmpty', 'allowedValues', 'numeric', 'regex', 'classification', 'requiredPropertySet'] as const
 export type RuleKind = (typeof RULE_KINDS)[number]
 
 let seq = 0
-export const newId = () => `r${Date.now().toString(36)}${(seq++).toString(36)}`
+export const newId = () => `r${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 /** A sensible rule of each kind, so switching the kind keeps the editor valid. */
 export function ruleOfKind(kind: RuleKind, base: Pick<EirRule, 'id' | 'entity' | 'severity' | 'where'>): EirRule {
@@ -231,7 +247,7 @@ export function templateScore(t: Template, elements: IdsElement[] = SAMPLE_ELEME
 // ── Company library: versions, review, comments ──────────────────────────────
 
 export type SetStatus = 'draft' | 'review' | 'approved'
-export interface RuleSetVersion { version: number; author: string; date: string; status: SetStatus; note: string; rules: EirRule[] }
+export interface RuleSetVersion { version: number; author: string; date: string; status: SetStatus; note: string; rules: EirRule[]; /** Who approved it, when that was written down. */ approvedBy?: string }
 export interface RuleComment { author: string; date: string; version: number; text: string }
 export interface RuleSet { id: string; name: string; discipline: string; versions: RuleSetVersion[]; comments: RuleComment[] }
 
@@ -271,11 +287,13 @@ export function diffRules(before: EirRule[], after: EirRule[]): RuleDiff {
 export function submitForReview(s: RuleSet): RuleSet {
   return { ...s, versions: s.versions.map((v, i) => i === s.versions.length - 1 && v.status === 'draft' ? { ...v, status: 'review' } : v) }
 }
-export function approveLatest(s: RuleSet, reviewer: string): RuleSet | { error: 'own' | 'state' } {
-  const v = latest(s)
+/** `alone`: the author approves their own version knowingly; the version says so. */
+export function approveLatest(s: RuleSet, reviewer: string, alone = false): RuleSet | { error: 'own' | 'state' } {
+  const v = latest(s), same = (x: string): string => x.trim().toLowerCase()
   if (v.status !== 'review') return { error: 'state' }
-  if (v.author === reviewer) return { error: 'own' }
-  return { ...s, versions: s.versions.map((x, i) => i === s.versions.length - 1 ? { ...x, status: 'approved' } : x) }
+  // A version with no author could be anyone's, the reviewer's too.
+  if (!alone && (!same(v.author) || same(v.author) === same(reviewer))) return { error: 'own' }
+  return { ...s, versions: s.versions.map((x, i) => i === s.versions.length - 1 ? { ...x, status: 'approved', approvedBy: reviewer.trim() } : x) }
 }
 export function addComment(s: RuleSet, author: string, text: string, date: string): RuleSet {
   const t = text.trim()
@@ -284,6 +302,20 @@ export function addComment(s: RuleSet, author: string, text: string, date: strin
 export function newVersion(s: RuleSet, author: string, date: string, rules: EirRule[], note: string): RuleSet {
   return { ...s, versions: [...s.versions, { version: latest(s).version + 1, author, date, status: 'draft', note, rules }] }
 }
+
+/** Changes the rules: the open draft if there is one, otherwise a new version. What was approved or sent never changes. */
+export function editRules(s: RuleSet, author: string, date: string, f: (rules: EirRule[]) => EirRule[], note: string): RuleSet {
+  const v = latest(s)
+  if (v.status !== 'draft') return newVersion(s, author, date, f(v.rules), note)
+  return { ...s, versions: [...s.versions.slice(0, -1), { ...v, author: author || v.author, date, rules: f(v.rules) }] }
+}
+/** Adds the rule, or replaces it when the set already has it. */
+export function putRule(s: RuleSet, author: string, date: string, rule: EirRule, note: string): RuleSet {
+  const r = { ...rule, id: rule.id === 'draft' ? newId() : rule.id } as EirRule
+  return editRules(s, author, date, (l) => (l.some((x) => x.id === r.id) ? l.map((x) => (x.id === r.id ? r : x)) : [...l, r]), note)
+}
+export const newSet = (name: string, discipline: string, author: string, date: string, note: string, rules: EirRule[] = []): RuleSet =>
+  ({ id: newId(), name, discipline, versions: [{ version: 1, author, date, status: 'draft', note, rules }], comments: [] })
 
 // ── IDS 1.0 in and out ───────────────────────────────────────────────────────
 
