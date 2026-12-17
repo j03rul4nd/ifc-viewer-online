@@ -414,7 +414,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
     }
 
     case 'spatial-demo':
-      return <SpatialMediaDemo {...block} poster={shotSrc(block.poster, lang)} />
+      return <SpatialMediaDemo {...block} poster={shotSrc(block.poster, lang)} lang={lang} />
 
     case 'tool-demo':
       return <ToolDemo {...block} poster={shotSrc(block.poster, lang)} />
