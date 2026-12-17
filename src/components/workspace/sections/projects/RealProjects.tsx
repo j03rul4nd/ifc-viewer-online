@@ -32,6 +32,7 @@ import ProjectTasks, { tasksOf } from './ProjectTasks'
 import RealActivity from '../RealActivity'
 import { useWork } from '../../work/useWork'
 import { isOpen as openTask } from '../../../../lib/workspace/work/model'
+import { localDayOf } from '../../../../lib/site/local-date'
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
@@ -106,7 +107,7 @@ function save(name: string, data: string | Blob, type: string): void {
 /** Downloads the copy and notes the day. */
 export async function downloadBackup(): Promise<void> {
   const b = await makeBackup()
-  save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json')
+  save(`ifc-projects-${localDayOf(b.at)}.json`, JSON.stringify(b), 'application/json')
   markBackup(b.at)
 }
 
@@ -118,7 +119,7 @@ export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
     setBusy(true); onNote(null)
     try {
       const b = await makeFullBackup()
-      if (b) { save(`ifc-workspace-${b.at.slice(0, 10)}.zip`, b.blob, 'application/zip'); markBackup(b.at) } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
+      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); markBackup(b.at) } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
     } catch { onNote(j('The copy could not be made. Nothing changed.')) }
     setBusy(false)
   }

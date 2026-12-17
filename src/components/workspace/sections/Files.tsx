@@ -36,6 +36,7 @@ import { detectService, serviceName } from '../../../lib/workspace/cde/geo-files
 import { localCdeStore, type CdeStore } from '../../../lib/workspace/cde/store'
 import { sampleCdeState } from '../../../lib/workspace/cde/sample'
 import { FileCover, QuickLook, FullViewer, TYPE_ICON } from './FilePreview'
+import { localDate } from '../../../lib/site/local-date'
 
 const ICONS: Record<FolderIcon, LucideIcon> = {
   folder: Folder, building: Building2, layers: Layers, ruler: Ruler, 'file-text': FileText, sheet: Sheet,
@@ -450,7 +451,7 @@ function Assignee({ f }: { f: CdeFile }) {
   const a = f.assignment
   if (!a) return <span className="text-[var(--text-faint)]">—</span>
   const m = personOf(a.to)
-  const late = a.due && !a.done && a.due < new Date().toISOString().slice(0, 10)
+  const late = a.due && !a.done && a.due < localDate()
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0" title={a.comment}>
       <span className="grid place-items-center w-[24px] h-[24px] rounded-full bg-[var(--surface-2)] text-[12px] font-semibold shrink-0">{m.initials}</span>

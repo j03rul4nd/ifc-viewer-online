@@ -32,6 +32,7 @@ import SupplierView from './SupplierView'
 import OverviewTab from './OverviewTab'
 import { deliveryFromApi, projectsFromApi, suppliersFromApi } from './live'
 import ReportDialog from './ReportDialog'
+import { localDate } from '../../../../lib/site/local-date'
 
 const TABS = [
   { id: 'overview', label: 'Overview' }, { id: 'inbox', label: 'Inbox' }, { id: 'suppliers', label: 'Suppliers' }, { id: 'register', label: 'Register' },
@@ -145,7 +146,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
       return
     }
     const id = `${s.originator.toLowerCase()}-${Date.now().toString(36)}`
-    const invitedAt = new Date().toISOString().slice(0, 10)
+    const invitedAt = localDate()
     setSuppliers((all) => [...all, { ...s, id, projectId: project.id, invitedAt, state: 'invited' }])
     setOpen(null)
     await log({ at: new Date().toISOString(), event: 'invited', supplierId: id, subject: s.email, by: RECEIVER, detail: s.originator })

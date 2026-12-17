@@ -28,6 +28,7 @@ import { useJ } from '../projects/strings'
 import { latest as lastDelivery } from '../../../../lib/workspace/projects/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
+import { localDate } from '../../../../lib/site/local-date'
 
 const TABS = [
   { id: 'editor', label: 'Editor' }, { id: 'advanced', label: 'Geometry and relations' }, { id: 'tests', label: 'Tests' }, { id: 'coverage', label: 'Coverage' },
@@ -62,7 +63,7 @@ export default function RulesStudio(_: SectionProps) {
   const setPerson = (s: string) => { setPersonState(s); savePerson(s) }
   const real = live || mine
   const me = real ? person.trim() : SAMPLE_ME
-  const day = () => real ? new Date().toISOString().slice(0, 10) : SAMPLE_DAY
+  const day = () => real ? localDate() : SAMPLE_DAY
   const [sync, setSync] = useState<SyncMap>({})
   const [syncMsg, setSyncMsg] = useState<string | null>(null)
   const [conflict, setConflict] = useState<{ mine: RuleSet; theirs: RuleSet; synced: Synced } | null>(null)
@@ -102,7 +103,7 @@ export default function RulesStudio(_: SectionProps) {
     return ok
   }
   const author = () => real ? me : person.trim()
-  const today = () => new Date().toISOString().slice(0, 10)
+  const today = () => localDate()
   const keepTheirs = () => {
     if (!conflict) return
     before.current = library.map((x) => (x.id === conflict.mine.id ? conflict.theirs : x))
@@ -466,7 +467,7 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
   async function onImport(f: File | undefined) {
     if (!f) return
     try {
-      const { set, warnings } = importIds(await f.text(), author(), new Date().toISOString().slice(0, 10))
+      const { set, warnings } = importIds(await f.text(), author(), localDate())
       if (!addSet(set)) return
       setMsg({ ok: true, text: warnings.length ? r('Imported as a draft. {{n}} parts could not be turned into rules.', { n: warnings.length }) : r('Imported as a draft.') })
     } catch { setMsg({ ok: false, text: r('This file is not a valid IDS 1.0.') }) }
@@ -475,7 +476,7 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
   const tools = (
     <>
       <input ref={file} type="file" accept=".ids,.xml" className="hidden" onChange={(e) => { void onImport(e.target.files?.[0]); e.target.value = '' }} />
-      <Quiet className="w-full" onClick={() => { addSet(newSet(r('My rules'), '', author(), new Date().toISOString().slice(0, 10), r('First version.'))); setMsg(null) }}>{r('New set')}</Quiet>
+      <Quiet className="w-full" onClick={() => { addSet(newSet(r('My rules'), '', author(), localDate(), r('First version.'))); setMsg(null) }}>{r('New set')}</Quiet>
       <Quiet className="w-full" onClick={() => file.current?.click()}>{r('Import IDS 1.0')}</Quiet>
       {real && <Field label={r('Your name')} className="pt-2"><input className={inputClass} value={person} maxLength={120} autoComplete="name" onChange={(e) => setPerson(e.target.value)} /></Field>}
     </>

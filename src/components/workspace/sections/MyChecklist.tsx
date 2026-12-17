@@ -7,10 +7,11 @@ import { useTx, type Tx } from '../i18n'
 import { ownPeople, personOf } from '../work/roster'
 import { type Checklist, type Goal } from '../../../lib/workspace-workflows/checklists'
 import { loadGoals, loadLists, saveGoals, saveLists, STORE_EVENT } from '../../../lib/workspace-workflows/store'
+import { localDate } from '../../../lib/site/local-date'
 
 export const ME = 'me'
-export const today = () => new Date().toISOString().slice(0, 10)
-const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+export const today = () => localDate()
+const inDays = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return localDate(d) }
 
 export function personName(id: string | undefined, tx: Tx): string {
   if (!id) return ''

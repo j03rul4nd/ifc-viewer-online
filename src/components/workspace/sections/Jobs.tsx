@@ -7,6 +7,7 @@ import { useP } from './pro/pro-i18n'
 import { featureName } from './Overview'
 import { useTx } from '../i18n'
 import { shortDay } from '../dates'
+import { localDayOf } from '../../../lib/site/local-date'
 
 
 function Status({ status, refunded }: { status: JobStatus; refunded?: boolean }) {
@@ -35,7 +36,7 @@ export default function Jobs({ data, actions }: SectionProps) {
           rows={data.jobs}
           rowKey={(j) => j.id}
           primaryHeader={tx("Job")}
-          primary={(j) => <><p className="font-medium">{featureName(j.feature, tx)}</p><p className="text-[12px] text-[var(--text-faint)]">{j.id} · {shortDay(j.startedAt.slice(0, 10))}</p></>}
+          primary={(j) => <><p className="font-medium">{featureName(j.feature, tx)}</p><p className="text-[12px] text-[var(--text-faint)]">{j.id} · {shortDay(localDayOf(j.startedAt))}</p></>}
           columns={[
             { key: 'file', header: tx("File"), wide: true, className: 'max-w-[180px] lg:max-w-[260px] [overflow-wrap:anywhere]', cell: (j) => <span className="text-[var(--text-dim)]">{j.file} <span className="text-[var(--text-faint)]">· {fmtInt(j.sizeMb)} {tx("MB")}</span></span> },
             { key: 'status', header: tx("Status"), cell: (j) => <><Status status={j.status} refunded={j.refunded} />{j.progress && <p className="text-[12px] text-[var(--text-faint)] whitespace-nowrap">{j.progress.pct}%</p>}</> },

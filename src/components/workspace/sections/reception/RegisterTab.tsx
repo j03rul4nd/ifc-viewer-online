@@ -7,6 +7,7 @@ import { fmtDate, short } from './format'
 import { registerCsv, verifyChain, type RegisterEntry } from './register'
 import type { RxProject } from './sample'
 import type { Rx } from './strings'
+import { localDate } from '../../../../lib/site/local-date'
 
 const EVENT: Record<RegisterEntry['event'], string> = { invited: 'Invited', received: 'Received', accepted: 'Accepted', returned: 'Returned' }
 export const EVENT_LABELS = Object.values(EVENT)
@@ -30,7 +31,7 @@ export default function RegisterTab({ project, chain, supplierName, rx, lang }: 
     const blob = new Blob(['﻿' + registerCsv(chain!, supplierName)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `${project.code}-register-${new Date().toISOString().slice(0, 10)}.csv`
+    a.download = `${project.code}-register-${localDate()}.csv`
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
