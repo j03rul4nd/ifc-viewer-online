@@ -7,7 +7,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, CornerDownLeft, Zap, LifeBuoy, User, Sparkles, X, ListTodo } from 'lucide-react'
+import { Search, CornerDownLeft, Zap, LifeBuoy, User, Sparkles, X, ListTodo, CircleCheck, Clapperboard, Globe } from 'lucide-react'
 import { useTx } from '../i18n'
 import type { SectionId } from '../registry'
 import type { WorkspaceData } from '../sample-data'
@@ -17,6 +17,11 @@ import { runItem, entryTarget, type Runner } from './run'
 import { EntryIcon, StarButton, entryLabel } from './QuickAccess'
 import { useIssues } from '../../../lib/workspace/issues/store'
 import { useProjects } from '../../../lib/workspace/projects/store'
+import { loadWork } from '../../../lib/workspace/work/store'
+import { loadFileScenes } from '../../../lib/workspace/cde/file-scenes'
+import { localCdeStore } from '../../../lib/workspace/cde/store'
+import type { CdeState } from '../../../lib/workspace/cde/model'
+import { loadPages } from '../../../lib/client-pages/config'
 import type { QuickState } from './useQuickAccess'
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -24,7 +29,7 @@ const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(n
 function ItemIcon({ item }: { item: SearchItem }) {
   if (item.kind === 'section') return <EntryIcon e={{ kind: 'section', id: item.target.type === 'section' ? item.target.id : '' }} />
   if (item.kind === 'project' || item.kind === 'file') return <EntryIcon e={{ kind: item.kind, id: item.key }} />
-  const I = { action: Zap, issue: ListTodo, person: User, feature: Sparkles, help: LifeBuoy }[item.kind]
+  const I = { action: Zap, task: CircleCheck, issue: ListTodo, scene: Clapperboard, page: Globe, person: User, feature: Sparkles, help: LifeBuoy }[item.kind]
   return <I aria-hidden size={14} />
 }
 
@@ -44,7 +49,11 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const issues = useIssues() ?? undefined, projects = useProjects()
-  const items = useMemo(() => buildItems(data, tx, { visible, issues, projects }), [data, tx, visible, issues, projects])
+  // Read once: the palette is mounted each time it opens.
+  const [kept] = useState(() => ({ work: loadWork() ?? [], scenes: loadFileScenes(), pages: loadPages() }))
+  const [cde, setCde] = useState<CdeState | null>(null)
+  useEffect(() => { let live = true; void localCdeStore.load().then((s) => { if (live) setCde(s) }).catch(() => { /* no files on this device */ }); return () => { live = false } }, [])
+  const items = useMemo(() => buildItems(data, tx, { visible, issues, projects, cde, ...kept }), [data, tx, visible, issues, projects, cde, kept])
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items])
 
   const groups: Array<ResultGroup & { title: string }> = useMemo(() => {

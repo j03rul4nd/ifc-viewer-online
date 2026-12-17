@@ -9,8 +9,9 @@ import { TOURS } from '../../../lib/workspace-tours/tours'
 import type { WorkspaceData } from '../sample-data'
 import type { Tx } from '../i18n'
 import { bestScore } from './fuzzy'
+import type { CdeState } from '../../../lib/workspace/cde/model'
 
-export type SearchKind = 'action' | 'section' | 'project' | 'issue' | 'file' | 'person' | 'feature' | 'help'
+export type SearchKind = 'action' | 'section' | 'project' | 'task' | 'issue' | 'file' | 'scene' | 'page' | 'person' | 'feature' | 'help'
 
 /** What choosing a result does; run by the palette with the workspace actions. */
 export type SearchTarget =
@@ -18,6 +19,8 @@ export type SearchTarget =
   | { type: 'project'; id: string }
   | { type: 'file'; project: string | null }
   | { type: 'issue'; n: number }
+  /** Anything with its own address inside the workspace: a task, a file, a scene, a client page. */
+  | { type: 'path'; path: string }
   | { type: 'tour'; id: string }
   | { type: 'action'; id: ActionId }
 
@@ -36,15 +39,18 @@ export interface SearchItem {
 }
 
 /** Group order in the result list. */
-export const KIND_ORDER: SearchKind[] = ['action', 'section', 'project', 'issue', 'file', 'person', 'feature', 'help']
+export const KIND_ORDER: SearchKind[] = ['action', 'section', 'project', 'task', 'issue', 'file', 'scene', 'page', 'person', 'feature', 'help']
 
 export function kindLabel(kind: SearchKind, tx: Tx): string {
   switch (kind) {
     case 'action': return tx('Actions')
     case 'section': return tx('Sections')
     case 'project': return tx('Projects')
+    case 'task': return tx('Tasks')
     case 'issue': return tx('Issues')
     case 'file': return tx('Files')
+    case 'scene': return tx('Scenes')
+    case 'page': return tx('Client pages')
     case 'person': return tx('People')
     case 'feature': return tx('Features')
     case 'help': return tx('Help')
@@ -56,7 +62,12 @@ export interface BuildOptions {
   visible: ReadonlyArray<{ id: SectionId }>
   /** The user's own: what they tracked and what they delivered. */
   issues?: ReadonlyArray<{ n: number; title: string; assignee: string; description?: string; projectId?: string }>
-  projects?: ReadonlyArray<{ id: string; name: string; archived?: boolean; deliveries: ReadonlyArray<{ fileName: string }> }>
+  projects?: ReadonlyArray<{ id: string; name: string; archived?: boolean; deliveries: ReadonlyArray<{ fileName: string; fileId?: string }> }>
+  work?: ReadonlyArray<{ n: number; title: string; state: string; labels: readonly string[]; projectId?: string }>
+  /** Everything in Files. */
+  cde?: CdeState | null
+  scenes?: ReadonlyArray<{ id: string; name: string; projectId?: string; removed?: boolean }>
+  pages?: ReadonlyArray<{ id: string; name: string; slug: string }>
 }
 
 export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
@@ -110,6 +121,24 @@ export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): Sea
   for (const p of opts.projects ?? []) for (const d of p.archived ? [] : [...p.deliveries].reverse()) {
     const key = `file:${d.fileName}`
     if (!files.has(d.fileName) && files.set(d.fileName, p.id)) items.push({ key, kind: 'file', label: d.fileName, hint: p.name, target: { type: 'file', project: p.id } })
+  }
+  const nameOf = (id?: string) => (id && (opts.projects?.find((p) => p.id === id)?.name ?? projectName.get(id))) || undefined
+  if (can('files') && opts.cde) {
+    // A delivered file is already listed, with its project.
+    const listed = new Set((opts.projects ?? []).flatMap((p) => (p.archived ? [] : p.deliveries.flatMap((d) => d.fileId ?? []))))
+    for (const n of Object.values(opts.cde.nodes)) if (!listed.has(n.id)) {
+      items.push({ key: `node:${n.id}`, kind: 'file', label: n.name, hint: n.parent ? opts.cde.nodes[n.parent]?.name : undefined, target: { type: 'path', path: `files/${encodeURIComponent(n.id)}` } })
+    }
+  }
+  // Open tasks first: equal matches keep this order.
+  if (can('work')) for (const w of [...(opts.work ?? [])].sort((a, b) => Number(a.state === 'done') - Number(b.state === 'done') || b.n - a.n)) {
+    items.push({ key: `task:${w.n}`, kind: 'task', label: `#${w.n} ${w.title}`, hint: [w.state === 'done' && tx('Done'), nameOf(w.projectId)].filter(Boolean).join(' · ') || undefined, keywords: [...w.labels], target: { type: 'path', path: `work/${w.n}` } })
+  }
+  if (can('scenes')) for (const s of opts.scenes ?? []) if (!s.removed) {
+    items.push({ key: `scene:${s.id}`, kind: 'scene', label: s.name, hint: nameOf(s.projectId), target: { type: 'path', path: `scenes/${s.id}` } })
+  }
+  if (can('pages')) for (const p of opts.pages ?? []) {
+    items.push({ key: `page:${p.id}`, kind: 'page', label: p.name, target: { type: 'path', path: `pages/view/${p.slug}` } })
   }
   if (can('issues')) for (const i of opts.issues ?? []) {
     items.push({ key: `issue:${i.n}`, kind: 'issue', label: `#${i.n} ${i.title}`, hint: [opts.projects?.find((p) => p.id === i.projectId)?.name, i.assignee].filter(Boolean).join(' · ') || undefined, keywords: i.description ? [i.description.slice(0, 300)] : [], target: { type: 'issue', n: i.n } })
