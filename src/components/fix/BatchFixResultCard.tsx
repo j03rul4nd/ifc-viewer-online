@@ -323,7 +323,7 @@ export default function BatchFixResultCard({
             type="button"
             data-testid="batch-fix-also-empty"
             onClick={onAlsoFixEmpty}
-            className={`${compact ? 'text-[12px]' : 'text-[10px]'} font-medium text-[var(--accent)] hover:underline`}
+            className={`${compact ? 'text-[12px]' : 'text-[10px]'} font-medium text-[var(--accent-text)] hover:underline`}
           >
             {t('batchFix.card.alsoFixEmpty', { count: alsoFixEmptyCount })}
           </button>

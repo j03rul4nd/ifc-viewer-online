@@ -1,6 +1,7 @@
 // What choosing a palette result or a quick-access entry does.
 
 import type { SectionActions, SectionId } from '../registry'
+import { openWorkspace } from '../sections/MyChecklist'
 import { recordVisit, type QuickEntry } from '../../../lib/workspace/quick-access'
 import type { SearchItem, SearchTarget } from './items'
 
@@ -17,6 +18,10 @@ export function runTarget(target: SearchTarget, r: Runner): void {
     case 'tour': return r.tour(target.id)
     case 'action':
       switch (target.id) {
+        case 'addFiles': return r.go('files')
+        case 'newTask': return openWorkspace('work/new')
+        case 'newScene': return r.go('scenes')
+        case 'newPage': return openWorkspace('pages/new')
         case 'newJob': r.go('jobs'); return r.newJob()
         case 'topUp': return r.topUp()
         case 'delivery': return r.go('delivery')

@@ -165,7 +165,7 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
       )}
       {!nothing && jobsEnabled() && (
         <>
-          <button onClick={() => void send(state.result, state.compare)} disabled={sending} className="mt-2 ml-1.5 h-[26px] px-2.5 text-[11px] font-medium rounded-[6px] border border-[var(--accent)] text-[var(--accent)] disabled:opacity-50">
+          <button onClick={() => void send(state.result, state.compare)} disabled={sending} className="mt-2 ml-1.5 h-[26px] px-2.5 text-[11px] font-medium rounded-[6px] border border-[var(--accent)] text-[var(--accent-text)] disabled:opacity-50">
             {sending ? tj('sending') : tj('sendFix')}
           </button>
           <span className="ml-1.5"><SendQuota kind="honey_fix_report" refreshKey={quotaKey} /></span>

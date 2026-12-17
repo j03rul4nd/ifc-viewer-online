@@ -1,0 +1,64 @@
+// The team's tasks as a hook: one list for every screen that shows or creates
+// them, saved as it changes and written back to the files it is about.
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { localDay, type Person, type WorkItem } from '../../../lib/workspace/work/model'
+import { loadWork, pullFromFiles, pushToFiles, saveWork, WORK_EVENT } from '../../../lib/workspace/work/store'
+import { sampleWork } from '../../../lib/workspace/work/sample'
+import { localCdeStore } from '../../../lib/workspace/cde/store'
+import type { CdeState } from '../../../lib/workspace/cde/model'
+import { ME, MEMBERS } from '../sections/team/sample'
+
+export const PEOPLE: Person[] = MEMBERS.map((m) => ({ id: m.id, name: m.name, initials: m.initials, title: m.title, guest: m.role === 'guest' }))
+export const personOf = (id: string): Person => PEOPLE.find((p) => p.id === id) ?? { id, name: id, initials: id.slice(0, 2).toUpperCase() }
+export { ME }
+
+/** Fired after a task or a review changed the files, so an open Files screen reloads them. */
+export const FILES_EVENT = 'ifc:workspace-files'
+export async function updateFiles(change: (cde: CdeState) => CdeState): Promise<void> {
+  try {
+    const cde = await localCdeStore.load()
+    if (!cde) return
+    const next = change(cde)
+    if (next === cde) return
+    await localCdeStore.save(next)
+    dispatchEvent(new Event(FILES_EVENT))
+  } catch { /* no file storage here: the task itself is saved */ }
+}
+
+export interface Work {
+  items: WorkItem[]
+  me: string
+  people: Person[]
+  today: string
+  /** Applies a change, saves it and, for a task about files, updates those files. */
+  commit: (change: (items: WorkItem[]) => WorkItem[]) => void
+}
+
+/** `sample: false` for an account with nothing in it yet: its list starts empty. */
+export function useWork({ sample = true }: { sample?: boolean } = {}): Work {
+  const read = useCallback(() => loadWork() ?? (sample ? sampleWork() : []), [sample])
+  const [items, setItems] = useState<WorkItem[]>(read)
+  useEffect(() => {
+    const sync = () => setItems(read())
+    addEventListener(WORK_EVENT, sync)
+    addEventListener('storage', sync)
+    let live = true
+    // What was assigned in Files since the last visit joins the list.
+    void localCdeStore.load().then((cde) => { if (live && cde) setItems((p) => { const next = pullFromFiles(p, cde); if (next !== p) saveWork(next); return next }) }).catch(() => { /* no files on this device */ })
+    return () => { live = false; removeEventListener(WORK_EVENT, sync); removeEventListener('storage', sync) }
+  }, [read])
+
+  const commit = useCallback((change: (items: WorkItem[]) => WorkItem[]) => {
+    const prev = read()
+    const next = change(prev)
+    if (next === prev) return
+    setItems(next)
+    saveWork(next)
+    const before = new Map(prev.map((i) => [i.n, i]))
+    const touched = next.filter((i) => before.get(i.n) !== i && i.kind === 'task' && i.links.some((l) => l.type === 'file'))
+    if (touched.length) void updateFiles((cde) => touched.reduce(pushToFiles, cde))
+  }, [read])
+
+  return useMemo(() => ({ items, me: ME, people: PEOPLE, today: localDay(new Date()), commit }), [items, commit])
+}

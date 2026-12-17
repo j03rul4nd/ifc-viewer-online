@@ -170,8 +170,8 @@ function GroupMaker({ rows, schema, existing, onCreate, onCancel, t }: {
         <input className={sel} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('maker.filter')} />
       )}
       <div className="flex gap-2 text-[10px]">
-        <button className="text-[var(--accent)] hover:underline" onClick={() => setPicked(new Set(shown.map((v) => v.value)))}>{t('maker.all')}</button>
-        <button className="text-[var(--accent)] hover:underline" onClick={() => setPicked(new Set())}>{t('maker.none')}</button>
+        <button className="text-[var(--accent-text)] hover:underline" onClick={() => setPicked(new Set(shown.map((v) => v.value)))}>{t('maker.all')}</button>
+        <button className="text-[var(--accent-text)] hover:underline" onClick={() => setPicked(new Set())}>{t('maker.none')}</button>
         <span className="flex-1" />
         <span className="text-[var(--text-faint)]">{t('maker.picked', { n: pickedCount })}</span>
       </div>
@@ -300,7 +300,7 @@ function Conditions<G extends Conditional>({ g, schema, rows, onChange, t }: { g
         <FilterRow key={i} f={f} schema={schema} rows={rows} t={t} onChange={(nf) => setF(i, nf)}
           onRemove={() => onChange({ ...g, filters: g.filters.filter((_, k) => k !== i) })} />
       ))}
-      <button className="self-start text-[10px] text-[var(--accent)] hover:underline"
+      <button className="self-start text-[10px] text-[var(--accent-text)] hover:underline"
         onClick={() => onChange({ ...g, filters: [...g.filters, { field: schema[0]?.field ?? '', op: 'eq', value: '' }] })}>
         + {t('cond.add')}
       </button>
@@ -726,7 +726,7 @@ function AlertLog({ layer, t }: { layer: VectorLayer; t: T }) {
   }
   return (
     <div className="flex flex-col gap-1" data-testid="alert-log">
-      <button className="self-start text-[10px] text-[var(--accent)] hover:underline" onClick={() => setOpen(!open)}>
+      <button className="self-start text-[10px] text-[var(--accent-text)] hover:underline" onClick={() => setOpen(!open)}>
         {open ? '▾' : '▸'} {t('alerts.log.title', { n: mine.length })}
       </button>
       {open && (

@@ -339,7 +339,7 @@ export default function SceneGroupTree({
       <button
         onClick={() => setCloudVisible(c, !c.visible)}
         title={c.visible ? t('scene.tree.hide') : t('scene.tree.show')}
-        className={`${iconBtn} ${c.visible ? 'text-[var(--accent)]' : ''}`}
+        className={`${iconBtn} ${c.visible ? 'text-[var(--accent-text)]' : ''}`}
       >
         <EyeIcon on={c.visible} />
       </button>
@@ -439,7 +439,7 @@ export default function SceneGroupTree({
                 </svg>
               </button>
               <button onClick={() => toggleGroup(g)} title={vis ? t('scene.tree.hideGroup') : t('scene.tree.showGroup')}
-                className={`${iconBtn} ${vis ? 'text-[var(--accent)]' : ''}`}>
+                className={`${iconBtn} ${vis ? 'text-[var(--accent-text)]' : ''}`}>
                 <EyeIcon on={vis} />
               </button>
 

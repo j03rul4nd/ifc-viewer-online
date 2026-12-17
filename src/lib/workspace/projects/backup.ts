@@ -1,0 +1,59 @@
+// ─── Backup of the projects ──────────────────────────────────────────────────
+// Projects live in one browser. A backup is one JSON file with every project,
+// its deliveries and their issues; not the IFC files, which can be huge and
+// are the user's own. Restoring merges: nothing already here is lost or doubled.
+
+import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type StoredIssue } from './model'
+import { changeProjects, getIssues, loadProjects, putIssues } from './store'
+
+const KIND = 'ifc-viewer-online/projects'
+
+export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]> }
+
+export async function makeBackup(at = new Date().toISOString()): Promise<Backup> {
+  const projects = loadProjects(), issues: Backup['issues'] = {}
+  for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getIssues(d.id); if (i) issues[d.id] = i }
+  return { kind: KIND, v: 1, at, projects, issues }
+}
+
+const isIssue = (v: unknown): v is StoredIssue => {
+  const i = v as StoredIssue
+  return !!i && typeof i === 'object' && [i.r, i.c, i.n, i.m].every((x) => typeof x === 'string') && ['error', 'warning', 'info'].includes(i.s) && (i.g === null || typeof i.g === 'string')
+}
+
+/** Null when the text is not one of our backups. */
+export function readBackup(text: string): Pick<Backup, 'projects' | 'issues'> | null {
+  let v: Backup
+  try { v = JSON.parse(text) as Backup } catch { return null }
+  if (v?.kind !== KIND || v.v !== 1) return null
+  const projects = readProjects(v), known = new Set(projects.flatMap((p) => p.deliveries.map((d) => d.id)))
+  const issues: Backup['issues'] = {}
+  for (const [id, list] of Object.entries(v.issues ?? {})) if (known.has(id) && Array.isArray(list)) issues[id] = list.filter(isIssue).slice(0, MAX_STORED_ISSUES)
+  return { projects, issues }
+}
+
+/** Joins two lists: the same project keeps every delivery of both and the settings changed last. */
+export function mergeProjects(here: readonly Project[], there: readonly Project[]): Project[] {
+  const out = [...here]
+  for (const p of there) {
+    const i = out.findIndex((x) => x.id === p.id)
+    if (i < 0) { if (out.length < MAX_PROJECTS) out.push(p); continue }
+    const mine = out[i], have = new Set(mine.deliveries.map((d) => d.id))
+    const deliveries = [...mine.deliveries, ...p.deliveries.filter((d) => !have.has(d.id))].sort((a, b) => a.at.localeCompare(b.at))
+    out[i] = { ...(p.updated > mine.updated ? p : mine), deliveries }
+  }
+  return out
+}
+
+export type RestoreResult = { ok: true; projects: number; deliveries: number } | { ok: false; why: 'not-a-backup' | 'no-room' }
+
+export async function restoreBackup(text: string): Promise<RestoreResult> {
+  const b = readBackup(text)
+  if (!b) return { ok: false, why: 'not-a-backup' }
+  const count = (l: readonly Project[]): number => l.reduce((n, p) => n + p.deliveries.length, 0)
+  const before = loadProjects()
+  if (!changeProjects((l) => mergeProjects(l, b.projects))) return { ok: false, why: 'no-room' }
+  const after = loadProjects(), kept = new Set(after.flatMap((p) => p.deliveries.map((d) => d.id)))
+  for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getIssues(id))) await putIssues(id, list)
+  return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before) }
+}

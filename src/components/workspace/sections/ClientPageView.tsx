@@ -1,170 +1,270 @@
 // ─── The branded client page ──────────────────────────────────────────────────
-// What a studio's client sees: rendered from a saved config (lib/client-pages).
-// Brand colours arrive only as CSS variables on this root (--cp-*), so they
-// never reach the workspace theme. `narrow` lays it out for a phone, so the
-// builder can preview both widths side by side without an iframe.
+// What a studio's client sees, from a saved config (lib/client-pages). Five
+// compositions, each for a different moment of a job; they share the pieces
+// (register, dates, scene, contact) but not the layout. Brand colours arrive
+// only as CSS variables on this root (--cp-*), so they never reach the
+// workspace theme. `narrow` lays it out for a phone without an iframe.
 
-import type { CSSProperties } from 'react'
-import { BadgeCheck, Boxes, FileText, Gauge, Mail } from 'lucide-react'
-import { useTx, wsLocale } from '../i18n'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { ArrowUpRight, Check } from 'lucide-react'
+import { useTx, wsLocale, type Tx } from '../i18n'
 import { brandVars, patternUrl, type BlockId, type ClientPage } from '../../../lib/client-pages/config'
+import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
 import type { WorkspaceData } from '../sample-data'
+import { ViewThumb } from '../studio/ViewThumb'
 
-const fmtDate = (d: string) => { try { return new Intl.DateTimeFormat(wsLocale(), { dateStyle: 'medium' }).format(new Date(d)) } catch { return d } }
-
-export function pageData(page: ClientPage, data: Pick<WorkspaceData, 'projects' | 'certificates'>) {
-  const projects = page.projectId ? data.projects.filter((p) => p.id === page.projectId) : data.projects
-  const names = new Set(projects.map((p) => p.name))
-  const certificates = data.certificates.filter((c) => names.has(c.project) && !c.revoked)
-  return { projects, certificates }
+type Data = Pick<WorkspaceData, 'projects' | 'certificates'>
+export type EditField = 'welcomeTitle' | 'welcome'
+export interface ClientPageProps {
+  page: ClientPage
+  data: Data
+  scenes?: FileScene[]
+  /** Studio's name, for the title block and footer. */
+  owner?: string
+  narrow?: boolean
+  /** In the builder, text is written on the page itself. */
+  onEdit?: (field: EditField, value: string) => void
+  onOpenScene?: (id: string) => void
 }
 
-export default function ClientPageView({ page, data, narrow = false }: { page: ClientPage; data: Pick<WorkspaceData, 'projects' | 'certificates'>; narrow?: boolean }) {
+const fmtDate = (d: string, style: 'medium' | 'long' = 'medium') => { try { return new Intl.DateTimeFormat(wsLocale(), { dateStyle: style }).format(new Date(d.length === 10 ? `${d}T00:00:00` : d)) } catch { return d } }
+
+export function pageData(page: ClientPage, data: Data) {
+  const projects = page.projectId ? data.projects.filter((p) => p.id === page.projectId) : data.projects
+  const names = new Set(projects.map((p) => p.name))
+  return { projects, certificates: data.certificates.filter((c) => names.has(c.project) && !c.revoked) }
+}
+
+export function pageScene(page: ClientPage, scenes: FileScene[]): FileScene | undefined {
+  const seen = scenes.filter((s) => s.views?.length)
+  return seen.find((s) => s.id === page.sceneId) ?? seen.find((s) => !!page.projectId && s.projectId === page.projectId) ?? (page.projectId ? undefined : seen[0])
+}
+
+// ── Pieces ────────────────────────────────────────────────────────────────────
+
+function Text({ as: As = 'p', field, value, placeholder, onEdit, className, style }: { as?: 'h1' | 'p'; field: EditField; value: string; placeholder: string; onEdit?: ClientPageProps['onEdit']; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null)
+  // The browser owns the text while it is being typed; outside changes still arrive.
+  useEffect(() => { const el = ref.current; if (el && onEdit && document.activeElement !== el && el.textContent !== value) el.textContent = value }, [value, onEdit])
+  if (!onEdit) return value || As === 'h1' ? <As className={className} style={style}>{value || placeholder}</As> : null
+  return (
+    <As ref={ref as never} contentEditable={'plaintext-only' as never} suppressContentEditableWarning role="textbox" aria-label={placeholder} aria-multiline={field === 'welcome'} data-ph={placeholder} spellCheck
+      onInput={(e: React.FormEvent<HTMLElement>) => onEdit(field, (e.currentTarget.innerText ?? '').replace(/\n+$/, '').slice(0, field === 'welcome' ? 600 : 120))}
+      onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' && field === 'welcomeTitle') { e.preventDefault(); (e.currentTarget as HTMLElement).blur() } }}
+      className={`${className} cursor-text rounded-[4px] outline-dashed outline-1 outline-offset-4 outline-transparent hover:outline-[var(--cp-border-strong)] focus:outline-[var(--cp-link)] empty:before:content-[attr(data-ph)] empty:before:opacity-50`} style={style} />
+  )
+}
+
+function Mark({ page, owner, size = 36 }: { page: ClientPage; owner?: string; size?: number }) {
+  return page.logo ? <img src={page.logo} alt={owner || page.name} style={{ height: size, maxWidth: size * 5 }} className="object-contain object-left" />
+    : <span className="font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]" style={{ fontSize: size * 0.5 }}>{owner || page.name}</span>
+}
+
+const H = ({ children }: { children: ReactNode }) => <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{children}</h2>
+const None = ({ children }: { children: ReactNode }) => <p className="mt-2 text-[14px]" style={{ color: 'var(--cp-dim)' }}>{children}</p>
+
+interface Row { id: string; name: string; meta: string; rev?: string; date?: string; action?: string }
+
+/** The list of what is handed over, ruled like a document register. */
+function Register({ rows, narrow, head }: { rows: Row[]; narrow: boolean; head?: [string, string, string] }) {
+  return (
+    <ul className="mt-2 text-[14px]">
+      {head && !narrow && <li className="grid grid-cols-[minmax(0,1fr)_120px_110px_90px] gap-4 pb-1.5 text-[12.5px]" style={{ color: 'var(--cp-dim)' }}><span>{head[0]}</span><span>{head[1]}</span><span>{head[2]}</span><span /></li>}
+      {rows.map((r) => (
+        <li key={r.id} className={`border-t border-[var(--cp-border)] py-3 ${narrow ? '' : 'grid grid-cols-[minmax(0,1fr)_120px_110px_90px] gap-4 items-baseline'}`}>
+          <span className="min-w-0 block"><span className="block font-medium [overflow-wrap:anywhere]">{r.name}</span><span className="block text-[13px]" style={{ color: 'var(--cp-dim)' }}>{r.meta}</span></span>
+          <span className={`tabular-nums [overflow-wrap:anywhere] ${narrow ? 'mr-3 text-[13px]' : ''}`}>{r.rev}</span>
+          <span className={`tabular-nums whitespace-nowrap ${narrow ? 'text-[13px]' : ''}`} style={{ color: 'var(--cp-dim)' }}>{r.date}</span>
+          {r.action ? <span className={`inline-flex items-center gap-1 font-medium whitespace-nowrap ${narrow ? 'float-right' : 'justify-self-end'}`} style={{ color: 'var(--cp-link)' }}>{r.action}<ArrowUpRight aria-hidden size={15} /></span> : <span />}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Dates on a line. Where we are now is the only thing in the accent colour. */
+function Milestones({ page, narrow, tx }: { page: ClientPage; narrow: boolean; tx: Tx }) {
+  const list = page.milestones
+  if (!list.length) return <None>{tx('Turn on “Key dates” and write the ones that matter.')}</None>
+  const now = list.findIndex((m) => !m.done), late = now >= 0 && !!list[now].date && list[now].date < iso(new Date())
+  return (
+    <ol className={narrow ? 'mt-3' : 'mt-5 grid gap-0'} style={narrow ? undefined : { gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
+      {list.map((m, i) => {
+        const here = i === now
+        return (
+          <li key={i} className={narrow ? 'relative pl-7 pb-5 last:pb-0' : 'relative pt-7 pr-4'} aria-current={here ? 'step' : undefined}>
+            <span aria-hidden className={`absolute ${narrow ? 'left-[7px] top-2 bottom-[-8px] w-[2px]' : 'left-2 right-[-8px] top-[7px] h-[2px]'}`} style={{ background: i === list.length - 1 ? 'transparent' : m.done ? 'var(--cp-text)' : 'var(--cp-border-strong)' }} />
+            <span aria-hidden className={`absolute left-0 ${narrow ? 'top-[3px]' : 'top-0'} w-4 h-4 rounded-full border-2 grid place-items-center`} style={{ borderColor: here ? 'var(--cp-mark)' : m.done ? 'var(--cp-text)' : 'var(--cp-border-strong)', background: here ? 'var(--cp-mark)' : m.done ? 'var(--cp-text)' : 'var(--cp-bg)' }}>{m.done && <Check size={10} strokeWidth={3.5} color="var(--cp-bg)" />}</span>
+            <p className={`text-[14.5px] leading-snug [overflow-wrap:anywhere] ${here ? 'font-semibold' : 'font-medium'}`}>{m.name}</p>
+            <p className="mt-0.5 text-[13px] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{m.date ? fmtDate(m.date) : ''}{here && ` · ${late ? tx('running late') : tx('now')}`}</p>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function Scene({ scene, onOpen, tx, className = '', strip = true, button = true }: { scene: FileScene | undefined; onOpen?: (id: string) => void; tx: Tx; className?: string; strip?: boolean; button?: boolean }) {
+  if (!scene) return <div className={`grid place-items-center aspect-[16/9] border border-dashed border-[var(--cp-border-strong)] px-6 text-center text-[14px] ${className}`} style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</div>
+  const views = scene.views ?? []
+  return (
+    <figure className={className}>
+      <div className="relative overflow-hidden rounded-[6px] ring-1 ring-[var(--cp-border)]">
+        <ViewThumb view={views[0]} />
+        {button && <button type="button" onClick={() => onOpen?.(scene.id)} className="absolute left-4 bottom-4 h-[44px] px-4 rounded-[8px] text-[14px] font-medium" style={{ background: 'var(--cp-primary)', color: 'var(--cp-on-primary)' }}>{tx('Explore in 3D')}</button>}
+      </div>
+      {strip && views.length > 1 && <div className="mt-2 grid grid-cols-4 gap-2">{views.slice(1, 5).map((v) => <span key={v.id} className="min-w-0"><ViewThumb view={v} className="rounded-[4px] ring-1 ring-[var(--cp-border)]" /><span className="block mt-1 truncate text-[12.5px]" style={{ color: 'var(--cp-dim)' }}>{v.name}</span></span>)}</div>}
+    </figure>
+  )
+}
+
+// ── The page ──────────────────────────────────────────────────────────────────
+
+export default function ClientPageView({ page, data, scenes = [], owner, narrow = false, onEdit, onOpenScene }: ClientPageProps) {
   const tx = useTx()
   const { projects, certificates } = pageData(page, data)
+  const scene = pageScene(page, scenes)
+  const last = (p: WorkspaceData['projects'][number]) => p.versions[p.versions.length - 1]
+  const vars = brandVars(page)
   const style = {
-    ...brandVars(page),
-    backgroundColor: 'var(--cp-bg)',
-    backgroundImage: patternUrl(page.pattern, page.primary),
-    color: 'var(--cp-text)',
-    colorScheme: page.surface,
+    ...vars,
+    // The accent marks one thing per page; when it would not be seen, the text colour does.
+    '--cp-mark': page.accent,
+    '--cp-border-strong': `color-mix(in srgb, ${vars['--cp-text']} 28%, ${vars['--cp-bg']})`,
+    backgroundColor: 'var(--cp-bg)', color: 'var(--cp-text)', colorScheme: page.surface,
   } as CSSProperties
 
-  const scored = projects.map((p) => p.versions[p.versions.length - 1]?.score).filter((n): n is number => typeof n === 'number')
-  const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null
-  const card = 'rounded-[12px] border border-[var(--cp-border)] bg-[var(--cp-card)]'
-  const title = (icon: React.ReactNode, text: string) => (
-    <h2 className="flex items-center gap-2 text-[15px] font-semibold mb-3" style={{ color: 'var(--cp-link)' }}>{icon}{text}</h2>
-  )
+  const modelRows: Row[] = projects.map((p) => ({ id: p.id, name: p.name, meta: p.discipline, rev: last(p)?.label, date: last(p) ? fmtDate(last(p).date) : undefined, action: tx('Open') }))
+  const certRows: Row[] = certificates.map((c) => ({ id: c.id, name: c.file, meta: c.profile, rev: c.id, date: fmtDate(c.issuedAt), action: tx('Check') }))
+  const docRows: Row[] = projects.flatMap((p) => p.versions.slice(-2).reverse().map((v) => ({ id: `${p.id}-${v.label}`, name: tx('Quality report'), meta: p.name, rev: v.label, date: fmtDate(v.date), action: tx('Read') })))
 
-  const block = (id: BlockId) => {
-    switch (id) {
-      case 'models':
-        return (
-          <section key={id} className={`${card} p-5`} data-testid="cp-block-models">
-            {title(<Boxes size={17} aria-hidden />, tx('Models'))}
-            {projects.length === 0 ? <p className="text-[13px]" style={{ color: 'var(--cp-dim)' }}>{tx('No models shared yet.')}</p> : (
-              <ul className="space-y-2">
-                {projects.map((p) => {
-                  const v = p.versions[p.versions.length - 1]
-                  return (
-                    <li key={p.id} className={`flex ${narrow ? 'flex-col gap-1' : 'items-center gap-3'} text-[13px]`}>
-                      <span className="flex-1 min-w-0 font-medium [overflow-wrap:anywhere]">{p.name}</span>
-                      <span style={{ color: 'var(--cp-dim)' }}>{p.discipline} · {v?.label}</span>
-                      <span className="inline-flex items-center h-[30px] px-3 rounded-[8px] text-[12.5px] font-medium" style={{ background: 'var(--cp-primary)', color: 'var(--cp-on-primary)' }}>{tx('Open in 3D')}</span>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
-        )
-      case 'certificates':
-        return (
-          <section key={id} className={`${card} p-5`} data-testid="cp-block-certificates">
-            {title(<BadgeCheck size={17} aria-hidden />, tx('Certificates'))}
-            {certificates.length === 0 ? <p className="text-[13px]" style={{ color: 'var(--cp-dim)' }}>{tx('No certificates issued yet.')}</p> : (
-              <ul className="space-y-2 text-[13px]">
-                {certificates.map((c) => (
-                  <li key={c.id} className={`flex ${narrow ? 'flex-col' : 'items-center gap-3'}`}>
-                    <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{c.file}</span>
-                    <span style={{ color: 'var(--cp-dim)' }}>{c.profile} · {fmtDate(c.issuedAt)}</span>
-                    <span className="font-mono text-[12px]" style={{ color: 'var(--cp-dim)' }}>{c.id}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )
-      case 'delivery':
-        return (
-          <section key={id} className={`${card} p-5`} data-testid="cp-block-delivery">
-            {title(<Gauge size={17} aria-hidden />, tx('Delivery status'))}
-            <div className={`grid gap-3 ${narrow ? 'grid-cols-1' : 'grid-cols-2'}`}>
-              {projects.map((p) => {
-                const v = p.versions[p.versions.length - 1]
-                if (!v) return null
-                return (
-                  <div key={p.id} className="rounded-[10px] border border-[var(--cp-border)] p-3">
-                    <p className="text-[12.5px] font-medium [overflow-wrap:anywhere]">{p.name}</p>
-                    <p className="mt-1 text-[24px] font-semibold tabular-nums" style={{ color: 'var(--cp-link)' }}>{v.score}<span className="text-[12px] font-normal" style={{ color: 'var(--cp-dim)' }}> /100</span></p>
-                    <p className="text-[12px]" style={{ color: 'var(--cp-dim)' }}>{tx('{{open}} open issues · {{fixed}} fixed in {{version}}', { open: v.issues, fixed: v.fixedIssues, version: v.label })}</p>
-                    <div className="mt-2 h-1.5 rounded-full bg-[var(--cp-border)] overflow-hidden" aria-hidden>
-                      <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, v.score))}%`, background: 'var(--cp-accent)' }} />
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </section>
-        )
-      case 'documents':
-        return (
-          <section key={id} className={`${card} p-5`} data-testid="cp-block-documents">
-            {title(<FileText size={17} aria-hidden />, tx('Documents'))}
-            <ul className="space-y-1.5 text-[13px]">
-              {projects.flatMap((p) => p.versions.slice(-2).reverse().map((v) => (
-                <li key={`${p.id}-${v.label}`} className="flex items-center gap-2">
-                  <FileText size={14} aria-hidden style={{ color: 'var(--cp-dim)' }} />
-                  <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{tx('Quality report — {{project}} {{version}}', { project: p.name, version: v.label })}</span>
-                  <span style={{ color: 'var(--cp-dim)' }}>{fmtDate(v.date)}</span>
-                </li>
-              )))}
-            </ul>
-          </section>
-        )
-      case 'contact':
-        return (
-          <section key={id} className={`${card} p-5`} data-testid="cp-block-contact">
-            {title(<Mail size={17} aria-hidden />, tx('Contact'))}
-            <p className="text-[13px]">{page.contactName || tx('Your project team')}</p>
-            {page.contactEmail
-              ? <a href={`mailto:${page.contactEmail}`} className="text-[13px] underline" style={{ color: 'var(--cp-link)' }}>{page.contactEmail}</a>
-              : <p className="text-[12.5px]" style={{ color: 'var(--cp-dim)' }}>{tx('Add a contact email in the page settings.')}</p>}
-          </section>
-        )
+  const title = (b: BlockId): string => ({ scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Questions') })[b]
+
+  const body = (b: BlockId): ReactNode => {
+    switch (b) {
+      case 'models': return modelRows.length ? <Register rows={modelRows} narrow={narrow} /> : <None>{tx('No models shared yet.')}</None>
+      case 'certificates': return certRows.length ? <Register rows={certRows} narrow={narrow} /> : <None>{tx('No certificates issued yet.')}</None>
+      case 'documents': return docRows.length ? <Register rows={docRows} narrow={narrow} /> : <None>{tx('Nothing to show yet.')}</None>
+      case 'scene': return <Scene scene={scene} onOpen={onOpenScene} tx={tx} className="mt-3" />
+      case 'milestones': return <Milestones page={page} narrow={narrow} tx={tx} />
+      case 'asks': return page.asks.length ? (
+        <ol className="mt-2">{page.asks.map((a, i) => <li key={i} className="flex items-baseline gap-4 border-t border-[var(--cp-border)] py-3 text-[14.5px]"><span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{a.text}</span>{a.due && <span className="shrink-0 whitespace-nowrap tabular-nums font-medium">{tx('by {{date}}', { date: fmtDate(a.due) })}</span>}</li>)}</ol>
+      ) : <None>{tx('Nothing for now. We will write it here when there is.')}</None>
+      case 'delivery': return projects.length ? (
+        <ul className="mt-2">{projects.map((p) => { const v = last(p); if (!v) return null; return (
+          <li key={p.id} className="border-t border-[var(--cp-border)] py-3 text-[14.5px]">
+            <p className="font-medium [overflow-wrap:anywhere]">{p.name}</p>
+            <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}</p>
+          </li>) })}</ul>
+      ) : <None>{tx('Nothing to show yet.')}</None>
+      case 'contact': return (
+        <p className="mt-2 text-[14.5px]">{page.contactName || tx('Your project team')}<br />{page.contactEmail
+          ? <a href={`mailto:${page.contactEmail}`} className="underline underline-offset-2 [overflow-wrap:anywhere]" style={{ color: 'var(--cp-link)' }}>{page.contactEmail}</a>
+          : <span style={{ color: 'var(--cp-dim)' }}>{onEdit ? tx('Add a contact email in the page settings.') : ''}</span>}</p>
+      )
     }
   }
+  const block = (b: BlockId, className = '') => <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
+  const newest = projects.map(last).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date))[0]
+  const project = projects.length === 1 ? projects[0] : undefined
+  const heading = (cls: string, ph: string) => <Text as="h1" field="welcomeTitle" value={page.welcomeTitle} placeholder={ph} onEdit={onEdit} className={`font-semibold tracking-[-0.025em] text-balance [overflow-wrap:anywhere] ${cls}`} />
+  const welcome = (cls = '') => <Text field="welcome" value={page.welcome} placeholder={tx('Write a couple of lines to your client')} onEdit={onEdit} className={`max-w-[62ch] leading-relaxed whitespace-pre-line ${cls}`} />
+  const foot = <footer className={`flex flex-wrap gap-x-6 gap-y-1 text-[13px] ${narrow ? 'px-5 py-6' : 'px-12 py-8'}`} style={{ color: 'var(--cp-dim)' }}><span className="flex-1">{tx('Updated {{date}}', { date: fmtDate(page.updatedAt) })}</span><span>{tx('Quality checks by IFC Viewer Online')}</span></footer>
+  const root = (children: ReactNode) => <div style={style} className="min-h-full w-full flex flex-col" data-testid="client-page" data-template={page.template} lang={wsLocale()}>{children}</div>
+  const pattern = { backgroundImage: patternUrl(page.pattern, page.primary) }
 
-  return (
-    <div style={style} className="min-h-full w-full" data-testid="client-page" lang={wsLocale()}>
-      <header className="border-b border-[var(--cp-border)] bg-[var(--cp-card)]">
-        <div className={`mx-auto max-w-[960px] flex items-center gap-3 ${narrow ? 'px-4 py-3' : 'px-8 py-4'}`}>
-          {page.logo
-            ? <img src={page.logo} alt={page.name} className="h-9 max-w-[180px] object-contain" />
-            : <span className="h-9 w-9 rounded-[8px] grid place-items-center text-[15px] font-semibold" style={{ background: 'var(--cp-primary)', color: 'var(--cp-on-primary)' }} aria-hidden>{page.name.slice(0, 1).toUpperCase()}</span>}
-          <span className="flex-1" />
-          <span className="h-2 w-10 rounded-full" style={{ background: 'var(--cp-accent)' }} aria-hidden />
-        </div>
-      </header>
-      <main className={`mx-auto max-w-[960px] ${narrow ? 'px-4 py-6' : 'px-8 py-10'}`}>
-        <h1 className={`${narrow ? 'text-[22px]' : 'text-[30px]'} font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]`}>{page.welcomeTitle || tx('Welcome to your project')}</h1>
-        {page.welcome && <p className="mt-3 max-w-[640px] text-[14.5px] leading-relaxed whitespace-pre-line" style={{ color: 'var(--cp-dim)' }}>{page.welcome}</p>}
-        {projects.length > 0 && (
-          <dl className={`mt-6 grid gap-3 ${narrow ? 'grid-cols-3' : 'grid-cols-3 max-w-[560px]'}`} data-testid="cp-stats">
-            {[
-              [tx('Models'), String(projects.length)],
-              [tx('Average quality'), avg === null ? '—' : `${avg}/100`],
-              [tx('Certificates'), String(certificates.length)],
-            ].map(([k, v]) => (
-              <div key={k} className={`${card} px-3 py-2.5 min-w-0`}>
-                <dt className="text-[11.5px] truncate" style={{ color: 'var(--cp-dim)' }}>{k}</dt>
-                <dd className="mt-0.5 text-[18px] font-semibold tabular-nums" style={{ color: 'var(--cp-link)' }}>{v}</dd>
-              </div>
-            ))}
+  switch (page.template) {
+    // A letter with its enclosures: who and what on the left, the goods on the right.
+    case 'handover': return root(<>
+      <div className={`flex-1 ${narrow ? '' : 'grid grid-cols-[320px_minmax(0,1fr)]'}`}>
+        <aside className={narrow ? 'px-5 pt-6 pb-6' : 'px-12 py-12 border-r border-[var(--cp-border)]'} style={{ ...pattern, backgroundColor: 'var(--cp-card)' }}>
+          <Mark page={page} owner={owner} />
+          <dl className={`text-[14px] ${narrow ? 'mt-5 grid grid-cols-2 gap-4' : 'mt-14 space-y-5'}`}>
+            {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[13px]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
           </dl>
-        )}
-        <div className={`mt-8 grid gap-4 ${narrow ? 'grid-cols-1' : 'grid-cols-1'}`}>
-          {page.blocks.length === 0 ? <p className="text-[13px]" style={{ color: 'var(--cp-dim)' }}>{tx('Nothing to show yet.')}</p> : page.blocks.map(block)}
-        </div>
-      </main>
-      <footer className="border-t border-[var(--cp-border)]">
-        <div className={`mx-auto max-w-[960px] flex ${narrow ? 'flex-col gap-1 px-4 py-4' : 'items-center gap-3 px-8 py-5'} text-[12px]`} style={{ color: 'var(--cp-dim)' }}>
-          <span className="flex-1">{tx('Updated {{date}}', { date: fmtDate(page.updatedAt) })}</span>
-          {page.contactEmail && <a href={`mailto:${page.contactEmail}`} className="underline" style={{ color: 'var(--cp-link)' }}>{page.contactName || page.contactEmail}</a>}
-          <span>{tx('Quality checks by IFC Viewer Online')}</span>
-        </div>
-      </footer>
-    </div>
-  )
+          {page.blocks.includes('contact') && !narrow && <div className="mt-14">{block('contact')}</div>}
+        </aside>
+        <main className={narrow ? 'px-5 py-8' : 'px-14 py-12 max-w-[860px]'}>
+          {heading(narrow ? 'text-[28px] leading-tight' : 'text-[40px] leading-[1.1]', newest ? tx('Version {{version}} is ready', { version: newest.label }) : tx('Your delivery is ready'))}
+          {welcome('mt-4 text-[16px]')}
+          <div className={narrow ? 'mt-9 space-y-9' : 'mt-12 space-y-12'}>{page.blocks.filter((b) => narrow || b !== 'contact').map((b) => block(b))}</div>
+        </main>
+      </div>{foot}</>)
+
+    // Where we are first: the line of dates runs the full width, above everything.
+    case 'progress': {
+      const rest = page.blocks.filter((b) => b !== 'milestones' && b !== 'asks')
+      const asks = page.blocks.includes('asks')
+      return root(<>
+        <header className={narrow ? 'px-5 pt-6' : 'px-12 pt-10'}><div className="flex items-center justify-between gap-6"><Mark page={page} owner={owner} />{project && !narrow && <span className="text-[14px] text-right" style={{ color: 'var(--cp-dim)' }}>{project.name}</span>}</div></header>
+        <main className={`flex-1 ${narrow ? 'px-5 py-8' : 'px-12 py-12'}`}>
+          {heading(narrow ? 'text-[28px] leading-tight' : 'text-[44px] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
+          {page.blocks.includes('milestones') && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
+          <div className={narrow ? 'mt-9 space-y-9' : `mt-14 grid gap-x-14 gap-y-12 ${asks || page.welcome || onEdit ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]' : ''}`}>
+            {(asks || page.welcome || onEdit) && <div className="space-y-8">{welcome('text-[16px]')}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</div>}
+            <div className="space-y-10 min-w-0">{rest.map((b) => block(b))}</div>
+          </div>
+        </main>{foot}</>)
+    }
+
+    // The design fills the screen; words come after looking.
+    case 'presentation': {
+      const rest = page.blocks.filter((b) => b !== 'scene')
+      const views = scene?.views ?? []
+      return root(<>
+        <header className="relative overflow-hidden">
+          {scene ? <ViewThumb view={views[0]} className={narrow ? '!aspect-[4/5]' : '!aspect-[16/8.2]'} /> : <div className={narrow ? 'aspect-[4/5]' : 'aspect-[16/8.2]'} style={{ ...pattern, backgroundColor: 'var(--cp-card)' }} />}
+          <span className={`absolute ${narrow ? 'left-5 top-5' : 'left-12 top-10'} rounded-[6px] px-3 py-2`} style={{ background: 'var(--cp-bg)' }}><Mark page={page} owner={owner} size={30} /></span>
+        </header>
+        <main className={`flex-1 ${narrow ? 'px-5 py-8' : 'px-12 pb-14'}`}>
+          <div className={narrow ? '' : 'relative -mt-[92px] w-[min(760px,78%)] pr-12 pt-9 rounded-tr-[10px]'} style={{ background: 'var(--cp-bg)' }}>
+            {heading(narrow ? 'text-[32px] leading-[1.08]' : 'text-[56px] leading-[1.02]', project?.name ?? tx('A first look at your project'))}
+            {welcome(narrow ? 'mt-4 text-[16px]' : 'mt-5 text-[18px]')}
+            {page.blocks.includes('scene') && scene && <button type="button" onClick={() => onOpenScene?.(scene.id)} className="mt-6 h-[48px] px-5 rounded-[8px] text-[15px] font-medium" style={{ background: 'var(--cp-primary)', color: 'var(--cp-on-primary)' }}>{tx('Explore in 3D')}</button>}
+            {!scene && onEdit && <p className="mt-4 text-[14px]" style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</p>}
+          </div>
+          {page.blocks.includes('scene') && views.length > 1 && (
+            <div data-testid="cp-block-scene" className={narrow ? 'mt-9 space-y-6' : 'mt-16 grid grid-cols-12 gap-x-6 gap-y-10'}>
+              {views.slice(1, 5).map((v, i) => <figure key={v.id} className={narrow ? '' : ['col-span-7', 'col-span-5 self-end', 'col-span-5', 'col-span-7'][i]}><ViewThumb view={v} className="rounded-[4px]" /><figcaption className="mt-2 text-[14px]"><span className="font-medium">{v.name}</span>{v.note && <span style={{ color: 'var(--cp-dim)' }}> {v.note}</span>}</figcaption></figure>)}
+            </div>
+          )}
+          {rest.length > 0 && <div className={narrow ? 'mt-10 space-y-9' : 'mt-16 grid grid-cols-2 gap-x-14 gap-y-10'}>{rest.map((b) => block(b, !narrow && b !== 'contact' ? 'col-span-2' : ''))}</div>}
+        </main>{foot}</>)
+    }
+
+    // A drawing sheet: frame, content, and the title block where everyone in the trade looks for it.
+    case 'dossier': {
+      const rest = page.blocks.filter((b) => b !== 'contact' && b !== 'scene')
+      const cell = 'border-[var(--cp-border-strong)] px-3 py-2 min-w-0'
+      return root(
+        <div className={`flex-1 ${narrow ? 'p-2.5' : 'p-6'}`}>
+          <div className="min-h-full flex flex-col border border-[var(--cp-text)] bg-[var(--cp-card)]">
+            <div className={`flex-1 ${narrow ? 'p-4' : 'p-10 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-12 content-start'}`} style={pattern}>
+              <div className="min-w-0">
+                {heading(narrow ? 'text-[24px] leading-tight' : 'text-[30px] leading-[1.15]', project?.name ?? tx('Project record'))}
+                {welcome('mt-3 text-[15px]')}
+                {page.blocks.includes('scene') && <div data-testid="cp-block-scene"><Scene scene={scene} onOpen={onOpenScene} tx={tx} className="mt-8" strip={!narrow} /></div>}
+              </div>
+              <div className={`min-w-0 space-y-9 ${narrow ? 'mt-8' : ''}`}>{rest.map((b) => block(b))}</div>
+            </div>
+            <dl className={`border-t border-[var(--cp-text)] text-[13.5px] ${narrow ? 'grid grid-cols-2' : 'ml-auto grid w-[620px] grid-cols-[1.6fr_1fr_1fr] border-l'}`}>
+              <div className={`${cell} ${narrow ? 'col-span-2 border-b' : 'row-span-2 border-r'} flex items-center`}><dt className="sr-only">{tx('Author')}</dt><dd><Mark page={page} owner={owner} size={32} /></dd></div>
+              {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[12px]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+            </dl>
+          </div>
+          <p className="pt-2 text-right text-[12px]" style={{ color: 'var(--cp-dim)' }}>{tx('Quality checks by IFC Viewer Online')}</p>
+        </div>)
+    }
+
+    // One column, big targets: the client who opens it on the phone, on site.
+    default: return root(<>
+      <main className={`flex-1 w-full mx-auto max-w-[680px] ${narrow ? 'px-5 py-8' : 'px-8 py-16'}`}>
+        <Mark page={page} owner={owner} />
+        {heading(narrow ? 'mt-8 text-[28px] leading-tight' : 'mt-12 text-[36px] leading-[1.12]', tx('Everything about your project'))}
+        {welcome('mt-3 text-[16px]')}
+        <div className="mt-10 space-y-10">{page.blocks.map((b) => block(b))}</div>
+      </main>{foot}</>)
+  }
 }

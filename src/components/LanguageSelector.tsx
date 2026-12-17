@@ -256,7 +256,7 @@ function LangDropdown({
                   className={[
                     'w-full flex items-center gap-2.5 px-3 py-2 text-[12px] transition-colors text-left',
                     isActive
-                      ? 'text-[var(--accent)] bg-[var(--accent)]/10'
+                      ? 'text-[var(--accent-text)] bg-[var(--accent)]/10'
                       : 'text-[rgba(255,255,255,0.6)] hover:text-white hover:bg-white/6',
                   ].join(' ')}
                 >
@@ -275,7 +275,7 @@ function LangDropdown({
 
                   {/* Active check */}
                   {isActive && (
-                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--accent)]">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[var(--accent-text)]">
                       <path d="M2 5l2.5 2.5 4-4" />
                     </svg>
                   )}

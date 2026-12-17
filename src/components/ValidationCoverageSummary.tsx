@@ -221,7 +221,7 @@ export default function ValidationCoverageSummary({
           {/* Smart suggestion */}
           {suggested && uncovered.length > 0 && (
             <p className="text-[10px] text-[var(--text-faint)] leading-tight">
-              <span className="text-[var(--accent)] font-medium">
+              <span className="text-[var(--accent-text)] font-medium">
                 {t('coverage.suggestedProfile', { name: suggested })}
               </span>
               {' '}— {uncovered.map((c) => (t as (k: string) => string)(`catFull.${c}`)).join(', ')}.

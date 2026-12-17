@@ -15,7 +15,7 @@ import VersionCompare from './pro/VersionCompare'
 import ClientLinks from './pro/ClientLinks'
 import MonthSummary from './pro/MonthSummary'
 import { useP } from './pro/pro-i18n'
-import { NewProject, RealDetail, RealList } from './projects/RealProjects'
+import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProjects'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
 
@@ -241,6 +241,7 @@ export default function Projects(props: SectionProps) {
           {list.length === 0 ? <Empty title={tx("No project matches")} body={tx('Nothing called “{{q}}”. Check the spelling or search by client.', { q })} /> : <div data-tour="project-list"><ProjectList projects={list} onOpen={setOpen} /></div>}
         </>
       )}
+      <BackupBar restoreOnly />
       {dialog}
     </>
   )

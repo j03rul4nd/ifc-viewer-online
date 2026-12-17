@@ -221,7 +221,7 @@ function MenuItem({
       {badge !== undefined && (
         <span className="text-[10px] font-mono text-[var(--text-faint)] tabular-nums">{badge}</span>
       )}
-      {active && <span className="text-[10px] text-[var(--accent)] leading-none">●</span>}
+      {active && <span className="text-[10px] text-[var(--accent-text)] leading-none">●</span>}
     </button>
   )
 }
@@ -666,11 +666,13 @@ export default function Toolbar({
           so an iPad in portrait or a half-width window never overflows.    */}
 
       {/* ── Identity + model context ───────────────────────────────────────── */}
-      <div className="flex items-center gap-2 min-w-0 shrink max-md:hidden">
+      <div className="flex items-center gap-2 min-w-0 shrink overflow-hidden max-md:hidden">
         <Icons.Logo size={18} className="shrink-0" />
         {/* Name on phones without a model and on wide screens; with a model the
-            phone shows the file name instead (status lives in the dot). */}
-        <span className={`text-[12px] font-semibold tracking-tight text-[var(--text)] whitespace-nowrap hidden xs:inline md:hidden ${fileName ? 'min-[1500px]:inline' : 'xl:inline'} ${fileName ? 'max-md:!hidden' : ''}`}>
+            phone shows the file name instead (status lives in the dot). Below
+            2xl the open file wins over our own name: both do not fit, and they
+            used to run under the Open button. */}
+        <span className={`text-[12px] font-semibold tracking-tight text-[var(--text)] whitespace-nowrap hidden xs:inline md:hidden ${fileName ? 'max-md:!hidden 2xl:inline' : 'xl:inline'}`}>
           IFC Validator
         </span>
         {fileName && (
@@ -684,7 +686,7 @@ export default function Toolbar({
             {fileName ?? tCommon('file.noFileLoaded')}
           </span>
           {loadingState === 'loaded' && elementCount > 0 && (
-            <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0 hidden min-[1500px]:inline">
+            <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0 hidden 2xl:inline">
               · {elementCount.toLocaleString()}
             </span>
           )}
@@ -755,7 +757,7 @@ export default function Toolbar({
             aria-haspopup="dialog"
             className="inline-flex items-center justify-center gap-1.5 h-[28px] min-w-[28px] px-1.5 xl:px-2.5 rounded-[5px] text-[12px] font-medium whitespace-nowrap bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border-strong)] hover:brightness-110 active:brightness-90 transition-colors duration-100"
           >
-            <Icons.Plus size={14} strokeWidth={2} className="text-[var(--accent)]" />
+            <Icons.Plus size={14} strokeWidth={2} className="text-[var(--accent-text)]" />
             <span className="hidden xl:inline">{t('menu.addData')}</span>
           </button>
         </div>
@@ -940,7 +942,7 @@ export default function Toolbar({
           ) : (
             <>
               <MenuItem
-                icon={<span className="font-mono text-[var(--accent)] text-[9px] font-semibold">IFC</span>}
+                icon={<span className="font-mono text-[var(--accent-text)] text-[9px] font-semibold">IFC</span>}
                 label={diffs.length > 0 ? t('exportIfcWithEdits', { count: diffs.length }) : t('exportIfc')}
                 onClick={() => void handleExportIfc()} />
               <MenuItem
@@ -1018,7 +1020,7 @@ export default function Toolbar({
             className={[
               'flex items-center justify-center h-[28px] w-[28px] rounded-[5px] transition-colors duration-100',
               accountStatus === 'signed-in'
-                ? 'text-[var(--accent)] hover:bg-[var(--surface-2)]'
+                ? 'text-[var(--accent-text)] hover:bg-[var(--surface-2)]'
                 : 'text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]',
             ].join(' ')}
             aria-label={tPro('title')}
