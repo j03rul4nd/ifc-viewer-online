@@ -29,7 +29,8 @@ export const FIX_GUIDE_LANG_PATH: Record<FixGuideLang, string> = {
 }
 
 /**
- * Rules whose guide is a richer, hand-authored page rather than a generated one.
+ * Rules whose guide is a richer, hand-authored page rather than a generated one,
+ * as the path after the language prefix.
  * The generator skips these so it does not publish a thinner competing page, and
  * the app links to the hand-authored one instead. Both behaviours read this set,
  * which is the only reason they agree.
@@ -60,7 +61,7 @@ export function fixGuideLangPath(language: string): string {
  */
 export function fixGuidePath(ruleId: string, language: string): string {
   const handwritten = HANDWRITTEN_FIX_GUIDES[ruleId]
-  if (handwritten) return handwritten
+  if (handwritten) return `${fixGuideLangPath(language)}${handwritten}`
   return `${fixGuideLangPath(language)}fix/${fixGuideSlug(ruleId)}/`
 }
 

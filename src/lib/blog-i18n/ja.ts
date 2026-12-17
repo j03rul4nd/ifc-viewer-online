@@ -4681,6 +4681,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "IFC モデルの横にある図面パネルと、シーン、作成、レイヤー、シート、出力のタブ",
         caption: "Poblenou デモモデルを開いた実際のアプリ。パネルはウィンドウの半分を使い、モデルは動き続けます。",
       },
@@ -4781,6 +4787,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3D ビューの横にあるシーンタブと、IFC モデル、点群、シートの一覧",
         caption: "Poblenou デモ:IFC、敷地スキャン、モデルから切断した平面図の 3 つに、それぞれスイッチがあります。",
       },
@@ -4864,6 +4876,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "IFC 平面図に重ねたスキャンスライスと、厚さ、セル、許容差のパネル",
         caption: "オープンデータセット CRAS Labs(Abreu ほか、CC BY 4.0):実在の竣工モデルとスキャンを手動の位置合わせなしで読み込んだものです。緑と黄は壁に沿い、赤はモデルにないもの、またはずれている部分です。",
       },
@@ -5820,6 +5838,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-book-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-book-posture-800.jpg", width: 800 },
@@ -5833,6 +5852,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-federated-models.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-federated-models-800.jpg", width: 800 },
@@ -5870,6 +5890,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-tabletop-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-tabletop-posture-800.jpg", width: 800 },
@@ -5883,6 +5904,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-flip-format.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-flip-format-800.jpg", width: 800 },
@@ -5905,6 +5927,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-validation-second-screen.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-validation-second-screen-800.jpg", width: 800 },
@@ -9999,6 +10022,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         caption: "説明用の図で、縮尺はありません。上海の実測寸法を示すものではありません。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "私たちの3D上海が実際に表しているもの" },
       {
@@ -10144,6 +10168,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         caption: "説明用の図で、縮尺はありません。上海の実測寸法を示すものではありません。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "接続の不備をあぶり出す問い" },
       {
@@ -10287,6 +10312,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         caption: "説明用の図で、縮尺はありません。上海の実測寸法を示すものではありません。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "駅は1回の押し出しではない" },
       {
@@ -10441,6 +10467,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         caption: "説明用の図で、縮尺はありません。上海の実測寸法を示すものではありません。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "視覚的な参考資料は配置図ではない" },
       {

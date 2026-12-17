@@ -31,5 +31,21 @@ export function postHero(post: { heroImage?: string; lang?: string }): string | 
   return post.heroImage && shotSrc(post.heroImage, post.lang ?? 'en')
 }
 
+/** A hero that is a picture of the work, not just the name of a cover. */
+export function hasHeroPicture(post: { heroImage?: string }): boolean {
+  return !!post.heroImage && (post.heroImage.includes('/') || /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(post.heroImage))
+}
+
+/**
+ * The picture that stands for the article in a link preview or a list. The PNG
+ * covers carry an English title, so other languages show their own hero or the
+ * card made for them (scripts/og/build-blog-cards.mts).
+ */
+export function postCard(post: { slug: string; heroImage?: string; lang?: string }): string {
+  const lang = post.lang ?? 'en'
+  if (lang === 'en') return `blog/covers/${post.slug}.png`
+  return hasHeroPicture(post) ? postHero(post)! : `blog/covers/${lang}/${post.slug}.jpg`
+}
+
 /** The hero spans the page width at every breakpoint. */
 export const HERO_SIZES = '100vw'

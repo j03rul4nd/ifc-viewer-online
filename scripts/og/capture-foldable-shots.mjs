@@ -5,18 +5,27 @@
 // the app starts, the path the real API takes; the captions say so. No retouching.
 //
 // Usage:
-//   node scripts/og/capture-foldable-shots.mjs [--url http://localhost:3297/] [name…]
+//   node scripts/og/capture-foldable-shots.mjs [--url http://localhost:3297/] [--lang es] [name…]
 //
-// Output: scripts/og/foldable-raw/<name>.jpg (build-foldable-mockups.mjs frames them)
+// Output: scripts/og/foldable-raw/<name>[-<lang>].jpg (build-foldable-mockups.mjs frames them)
 
 import { chromium } from 'playwright-core'
+import { mkdirSync, readFileSync } from 'node:fs'
 
 const argv = process.argv.slice(2)
 const opt = (name, d) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : d }
 const BASE = opt('url', 'http://localhost:3297/')
-const ONLY = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--url')
-const EXE = process.env.CHROME_EXE || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const LANG = opt('lang', 'en')
+const ONLY = argv.filter((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--'))
+// What the panels say while a model is still on its way, in the page's language.
+const find = (o, k) => o[k] ?? Object.values(o).filter((v) => v && typeof v === 'object').map((v) => find(v, k)).find(Boolean)
+const LOADING = [['tree.json', 'noModelDesc'], ['loading.json', 'elapsed']].map(([f, k]) => find(JSON.parse(readFileSync(`src/locales/${LANG}/${f}`, 'utf8')), k)).filter((t) => typeof t === 'string')
+const PROPS = JSON.parse(readFileSync(`src/locales/${LANG}/sidebar.json`, 'utf8')).properties?.loading ?? find(JSON.parse(readFileSync(`src/locales/${LANG}/sidebar.json`, 'utf8')), 'loading')
+const NOTHING = find(JSON.parse(readFileSync(`src/locales/${LANG}/sidebar.json`, 'utf8')), 'nothingSelected')
+const COLLAPSE = JSON.parse(readFileSync(`src/locales/${LANG}/validation.json`, 'utf8')).actions.collapsePanel
+const EXE = process.env.CHROME_EXE || (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/usr/bin/google-chrome')
 const OUT = 'scripts/og/foldable-raw'
+mkdirSync(OUT, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const BOOK = { width: 1114, height: 720, segments: [[0, 0, 540, 720], [574, 0, 540, 720]], tap: [270, 380] }
@@ -38,28 +47,36 @@ const browser = await chromium.launch({
 try {
   for (const shot of SHOTS) {
     if (ONLY.length && !ONLY.includes(shot.name)) continue
-    const page = await browser.newPage({ viewport: { width: shot.width, height: shot.height }, deviceScaleFactor: 2, hasTouch: true, locale: 'en-GB' })
+    const page = await browser.newPage({ viewport: { width: shot.width, height: shot.height }, deviceScaleFactor: 2, hasTouch: true, locale: LANG === 'en' ? 'en-GB' : LANG })
     await page.addInitScript((segments) => {
       window.viewport = { segments: segments.map(([x, y, width, height]) => ({ x, y, width, height, left: x, top: y, right: x + width, bottom: y + height })) }
     }, shot.segments)
     const origin = new URL(BASE).origin
     const query = shot.models.map((m) => `model=${encodeURIComponent(`${origin}/${m}`)}`).join('&')
-    await page.goto(`${BASE}?${query}&lang=en`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+    await page.goto(`${BASE}?${query}&lang=${LANG}`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-dual') && document.querySelector('canvas'), null, { timeout: 120_000 })
     const file = shot.models.at(-1).split('/').pop()
-    await page.waitForFunction((f) => document.body.innerText.includes(f) && !document.body.innerText.includes('Elapsed'), file, { timeout: 400_000 })
-    await sleep(15_000)
+    await page.waitForFunction(([f, wait]) => document.body.innerText.includes(f) && !wait.some((t) => document.body.innerText.includes(t)), [file, LOADING], { timeout: 400_000 })
+    await sleep(shot.models.length > 1 ? 50_000 : 20_000)
     if (!shot.keepDrawer) {
-      await page.evaluate(() => { document.querySelectorAll('[aria-label="Collapse panel"]').forEach((b) => b.click()) })
+      await page.evaluate((label) => { document.querySelectorAll(`[aria-label="${label}"]`).forEach((b) => b.click()) }, COLLAPSE)
       await sleep(1_500)
     }
     if (shot.tap) {
-      await page.mouse.click(shot.tap[0], shot.tap[1])
-      await sleep(3_000)
+      // On a busy machine the first tap can land before the model can be picked.
+      for (let i = 0; i < 6; i++) {
+        await page.mouse.click(shot.tap[0], shot.tap[1])
+        await sleep(6_000)
+        if (!(await page.evaluate((t) => document.body.innerText.includes(t), NOTHING))) break
+      }
+      const t0 = Date.now()
+      await page.waitForFunction((t) => !document.body.innerText.includes(t), PROPS, { timeout: 120_000 }).catch(() => console.warn(`${shot.name}: properties still loading`))
+      console.log(`  properties after ${((Date.now() - t0) / 1000).toFixed(1)} s`)
+      await sleep(12_000)
     }
-    await page.screenshot({ path: `${OUT}/${shot.name}.jpg`, type: 'jpeg', quality: 88 })
+    await page.screenshot({ path: `${OUT}/${shot.name}${LANG === 'en' ? '' : `-${LANG}`}.jpg`, type: 'jpeg', quality: 88 })
     await page.close()
-    console.log('[foldable-shots]', shot.name)
+    console.log('[foldable-shots]', LANG, shot.name)
   }
 } finally {
   await browser.close()

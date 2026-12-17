@@ -5028,6 +5028,12 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "แผงแบบพร้อมแท็บฉาก สร้าง เลเยอร์ แผ่นงาน และส่งออก ข้างโมเดล IFC",
         caption: "แอปจริงกับโมเดลสาธิต Poblenou แผงใช้ครึ่งหน้าต่าง และโมเดลยังทำงานต่อ",
       },
@@ -5130,6 +5136,12 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "แท็บฉากแสดงโมเดล IFC พอยต์คลาวด์ และแผ่นงาน ข้างมุมมอง 3D",
         caption: "การสาธิต Poblenou: IFC หนึ่งไฟล์ สแกนพื้นที่ และแปลนที่ตัดจากโมเดล แต่ละอย่างมีสวิตช์ของตัวเอง",
       },
@@ -5222,6 +5234,12 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "การตัดสแกนซ้อนบนแปลน IFC พร้อมแผงความหนา ช่องกริด และค่าความคลาดเคลื่อน",
         caption: "ชุดข้อมูลเปิด CRAS Labs (Abreu et al., CC BY 4.0): โมเดล as-built และการสแกนจริง โหลดโดยไม่จัดแนวเอง เขียวและเหลืองอยู่ตามผนัง ส่วนแดงคือสิ่งที่โมเดลไม่มีหรือคลาดจากแนว",
       },
@@ -6263,6 +6281,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-book-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-book-posture-800.jpg", width: 800 },
@@ -6276,6 +6295,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-federated-models.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-federated-models-800.jpg", width: 800 },
@@ -6321,6 +6341,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-tabletop-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-tabletop-posture-800.jpg", width: 800 },
@@ -6334,6 +6355,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-flip-format.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-flip-format-800.jpg", width: 800 },
@@ -6365,6 +6387,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-validation-second-screen.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-validation-second-screen-800.jpg", width: 800 },
@@ -10776,6 +10799,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         caption: "แผนภาพอธิบาย ไม่ได้ย่อตามมาตราส่วน ไม่ได้แสดงขนาดที่วัดจริงของเซี่ยงไฮ้",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "เซี่ยงไฮ้ 3D ของเราแสดงอะไรจริง ๆ" },
       {
@@ -10948,6 +10972,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         caption: "แผนภาพอธิบาย ไม่ได้ย่อตามมาตราส่วน ไม่ได้แสดงขนาดที่วัดจริงของเซี่ยงไฮ้",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "คำถามที่เผยให้เห็นจุดเชื่อมต่อที่ไม่ดี" },
       {
@@ -11112,6 +11137,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         caption: "แผนภาพอธิบาย ไม่ได้ย่อตามมาตราส่วน ไม่ได้แสดงขนาดที่วัดจริงของเซี่ยงไฮ้",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "สถานีไม่ใช่การยืดรูปทรงครั้งเดียว" },
       {
@@ -11281,6 +11307,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         caption: "แผนภาพอธิบาย ไม่ได้ย่อตามมาตราส่วน ไม่ได้แสดงขนาดที่วัดจริงของเซี่ยงไฮ้",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "ภาพอ้างอิงไม่ใช่ผังการวางตำแหน่ง" },
       {

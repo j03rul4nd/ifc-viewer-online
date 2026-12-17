@@ -104,7 +104,8 @@
     "allOff": "Nascondi tutti",
     "isolate": "Mostra solo {{name}}",
     "makeActive": "Disegna su {{name}}",
-    "more": "Altri {{count}}: cerca per restringere l’elenco."
+    "more": "Altri {{count}}: cerca per restringere l’elenco.",
+    "markup": "Annotazioni"
   },
   "export": {
     "title": "Esporta",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "Layer attivo: le nuove linee vanno qui",
     "notSaved": "Non salvato in questo browser"
+  },
+  "kinds": {
+    "plan": "Pianta",
+    "section": "Sezione",
+    "scan": "Nuvola",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "Confronto",
+    "blank": "Vuota"
   }
 }
