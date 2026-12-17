@@ -2954,8 +2954,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
           <button
             onClick={handleCopyForAI}
             disabled={copying}
-            title="Copy validation report as plain text for Claude or ChatGPT"
-            aria-label={copying ? 'Copied to clipboard' : 'Copy for AI'}
+            title={t('actions.copyForAiTitle')}
+            aria-label={copying ? t('actions.copied') : t('actions.copyForAi')}
             className="flex items-center gap-1 px-2 h-6 rounded text-[10px] font-medium border transition-all duration-200 shrink-0 select-none"
             style={
               copying
@@ -2969,7 +2969,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                   <path d="M2 6.5l3 3 5-6" />
                 </svg>
-                <span className="hidden sm:inline">Copied</span>
+                <span className="hidden sm:inline">{t('actions.copied')}</span>
               </>
             ) : (
               <>
@@ -2977,7 +2977,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 <svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor" className="shrink-0 opacity-80">
                   <path d="M6 1l1.1 3.9L11 6l-3.9 1.1L6 11l-1.1-3.9L1 6l3.9-1.1Z" />
                 </svg>
-                <span className="hidden sm:inline">Copy for AI</span>
+                <span className="hidden sm:inline">{t('actions.copyForAi')}</span>
               </>
             )}
           </button>

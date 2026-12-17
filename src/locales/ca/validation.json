@@ -101,6 +101,9 @@
     "collapsePanel": "Comprimeix el tauler",
     "shareReport": "Comparteix",
     "shareReportTitle": "Copia l’enllaç de l’informe per compartir",
+    "copyForAi": "Copia per a IA",
+    "copyForAiTitle": "Copia l’informe com a text per a Claude o ChatGPT",
+    "copied": "Copiat",
     "reportLinkCopied": "Enllaç copiat: enganxa’l per compartir el teu Health Score",
     "reportLinkError": "No s’ha pogut copiar l’enllaç; torna-ho a provar"
   },

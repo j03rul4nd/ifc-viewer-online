@@ -11,6 +11,7 @@
  * Copy lives per language in ./mail-copy/<lang>.ts, one file per site
  * language (src/i18n/registry.ts). Unknown locales get English.
  */
+import { shotSrc } from '../blog-hero'
 import { pricingPath } from '../pricing/pricing-paths'
 import { MAIL_LANGS, type LangPack, type MailKind, type MailLang } from './mail-copy/types'
 import en from './mail-copy/en'
@@ -41,7 +42,8 @@ export function mailLang(locale: string): MailLang {
   return (MAIL_LANGS as readonly string[]).includes(l) ? (l as MailLang) : 'en'
 }
 
-const IMG = (f: string) => `/blog/images/${f}`
+/** A bare name is a blog picture; with a folder, a path from the root. Each letter shows its reader's language. */
+const IMG = (f: string, lang: string) => `/${shotSrc(f.includes('/') ? f : `blog/images/${f}`, lang)}`
 
 export interface RenderedMail { subject: string; preheader: string; html: string; text: string }
 
@@ -66,7 +68,7 @@ export function renderLeadMail(
     u.searchParams.set('utm_campaign', kind)
     return u.toString()
   }
-  const img = new URL(IMG(c.image.file), o.base).toString()
+  const img = new URL(IMG(c.image.file, lang), o.base).toString()
   const dark = o.scheme === 'dark'
   const fg = dark ? '#e8e6e1' : '#1b1b19' // theme-allow-color: email client
   const bg = dark ? '#151514' : '#ffffff' // theme-allow-color: email client

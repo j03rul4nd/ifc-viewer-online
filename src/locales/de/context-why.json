@@ -45,5 +45,49 @@
     "hospitality": {
       "name": "Hotel / Gastgewerbe"
     }
+  },
+  "ui": {
+    "title": "Erkannter Kontext",
+    "type": "Projekttyp",
+    "country": "Land",
+    "phase": "Phase",
+    "tool": "Autorensoftware",
+    "schema": "IFC-Schema",
+    "none": "Nicht erkannt",
+    "auto": "Automatisch",
+    "why": "Warum dieser Kontext?",
+    "evidence": "Grundlage",
+    "user": "Von Ihnen festgelegt",
+    "reset": "Erkannten Kontext verwenden",
+    "lowConfidence": "Geringe Sicherheit, bitte prüfen",
+    "phases": {
+      "design": "Entwurf",
+      "as-built": "Bestand (as-built)",
+      "renovation": "Umbau",
+      "unknown": "Unbekannt"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "Spanien"
+    },
+    "UK": {
+      "name": "Vereinigtes Königreich"
+    },
+    "NL": {
+      "name": "Niederlande"
+    },
+    "SG": {
+      "name": "Singapur"
+    },
+    "DE": {
+      "name": "Deutschland"
+    },
+    "NORDIC": {
+      "name": "Nordische Länder"
+    },
+    "US": {
+      "name": "Vereinigte Staaten"
+    }
   }
 }

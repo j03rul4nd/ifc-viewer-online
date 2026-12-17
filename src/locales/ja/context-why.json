@@ -45,5 +45,49 @@
     "hospitality": {
       "name": "ホテル・宿泊"
     }
+  },
+  "ui": {
+    "title": "検出されたコンテキスト",
+    "type": "プロジェクトの種類",
+    "country": "国",
+    "phase": "フェーズ",
+    "tool": "作成ソフト",
+    "schema": "IFC スキーマ",
+    "none": "検出なし",
+    "auto": "自動",
+    "why": "このコンテキストの理由",
+    "evidence": "根拠",
+    "user": "手動で設定",
+    "reset": "検出されたコンテキストを使う",
+    "lowConfidence": "確度が低いため確認してください",
+    "phases": {
+      "design": "設計",
+      "as-built": "竣工",
+      "renovation": "改修",
+      "unknown": "不明"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "スペイン"
+    },
+    "UK": {
+      "name": "イギリス"
+    },
+    "NL": {
+      "name": "オランダ"
+    },
+    "SG": {
+      "name": "シンガポール"
+    },
+    "DE": {
+      "name": "ドイツ"
+    },
+    "NORDIC": {
+      "name": "北欧諸国"
+    },
+    "US": {
+      "name": "アメリカ合衆国"
+    }
   }
 }

@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import path from 'path'
 import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, readdirSync } from 'fs'
-import { generateFixPages, HUB_IMAGE, TITLE_BUDGET, UIS, type FixPagesResult } from './generate-fix-pages'
+import { generateFixPages, hubImage, TITLE_BUDGET, UIS, type FixPagesResult } from './generate-fix-pages'
 import { fixGuideUrl, fixGuideSlug } from '../../src/lib/fix-guide-url'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { toolLandings, validatorPath } from '../../src/lib/localized-landings'
@@ -242,16 +242,19 @@ describe('generateFixPages — the hub is the reference of the errors, not the t
   })
 
   it('has a table of every category and a capture with its own alt text per language', () => {
-    expect(existsSync(path.join(ROOT, 'public', HUB_IMAGE.src))).toBe(true)
-    expect(existsSync(path.join(ROOT, 'public', HUB_IMAGE.small))).toBe(true)
     const alts = new Set<string>()
     for (const lp of LANGS) {
       const lang = (lp.replace('/', '') || 'en') as keyof typeof UIS
       const html = readFileSync(path.join(OUT, `${lp}fix/`, 'index.html'), 'utf8')
+      const shot = hubImage(lang)
+      for (const f of [shot.src, shot.large, shot.small]) {
+        expect(existsSync(path.join(ROOT, 'public', f)), f).toBe(true)
+        expect(html, f).toContain(f)
+      }
       const table = html.match(/<table class="causes-table hub-table">[\s\S]*?<\/table>/)?.[0] ?? ''
       expect((table.match(/<tr><th scope="row">/g) ?? []).length, lp).toBeGreaterThanOrEqual(6)
       expect(table).toContain('href="./category/spatial/"')
-      const img = html.match(/<img src="[^"]*ifc-validation-errors-by-rule\.jpg"[^>]*>/)?.[0] ?? ''
+      const img = html.match(/<img src="[^"]*ifc-validation-errors-by-rule(?:-[a-z]{2})?\.jpg"[^>]*>/)?.[0] ?? ''
       expect(img, lp).toContain('width="1600"')
       expect(html).toMatch(/"representativeOfPage":\s*true/)
       alts.add(UIS[lang].hubImgAlt)

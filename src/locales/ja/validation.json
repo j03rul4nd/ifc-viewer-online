@@ -101,6 +101,9 @@
     "collapsePanel": "パネルを折りたたむ",
     "shareReport": "共有",
     "shareReportTitle": "共有用レポートリンクをコピー",
+    "copyForAi": "AI 用にコピー",
+    "copyForAiTitle": "レポートを Claude や ChatGPT 用のテキストとしてコピー",
+    "copied": "コピーしました",
     "reportLinkCopied": "リンクをコピーしました。貼り付けて Health Score を共有できます",
     "reportLinkError": "リンクをコピーできませんでした。もう一度お試しください"
   },
