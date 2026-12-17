@@ -45,7 +45,7 @@ describe('home story copy', () => {
     for (const l of HOME_LANGS) {
       const html = storyHeroHtml(l) + storySectionsHtml(l) + storyFinalHtml(l)
       const c = STORY[l]
-      const at = [c.proof.title, FILM_COPY[l].title, c.how.title, c.jobs.title, c.trust.title, c.paid.title, c.final.title]
+      const at = [c.proof.title, FILM_COPY[l].onCity.title, FILM_COPY[l].title, c.how.title, c.jobs.title, FILM_COPY[l].tour, c.trust.title, c.paid.title, c.final.title]
         .map((t) => html.indexOf(t.replace(/&/g, '&amp;').replace(/"/g, '&quot;')))
       expect(at.every((n) => n >= 0), l).toBe(true)
       expect([...at].sort((a, b) => a - b), l).toEqual(at)

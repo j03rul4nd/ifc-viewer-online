@@ -129,6 +129,39 @@ export function ProofSection({ lang, onOpenUpload }: { lang: string; onOpenUploa
   )
 }
 
+// ── 2b. On the real city: the Shanghai towers and the Wukang Mansion, as the viewer shows them ───
+export function CitySection({ lang, links }: { lang: string; links: { lujiazui: string; wukang: string } }) {
+  const c = FILM_COPY[homeLang(lang)].onCity
+  const shots = SHOWCASE_COPY[homeLang(lang)].shots
+  return (
+    <section id="city" {...{ [SECTION_ATTR]: 'city' }} className={SECTION} aria-labelledby="city-heading">
+      <div className="max-w-[1200px] mx-auto">
+        <div className="max-w-[720px] mb-8 sm:mb-12">
+          <h2 id="city-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
+          <p className="text-[15px] sm:text-[16px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-0">{c.body}</p>
+        </div>
+        <div className="flex flex-col gap-12 sm:gap-16">
+          {(['lujiazui', 'wukang'] as const).map((id, i) => (
+            <article key={id} className="grid gap-5 lg:gap-12 lg:grid-cols-12 items-center">
+              <div className={`lg:col-span-8 ${i % 2 ? 'lg:order-2' : ''}`}>
+                <ShotFigure lang={lang} id={id} />
+              </div>
+              <div className="lg:col-span-4">
+                <h3 className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.02em] leading-[1.25] m-0 mb-2.5 text-balance">{shots[id].title}</h3>
+                <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] m-0 mb-4">{shots[id].body}</p>
+                <a href={links[id]} className={LINK}>
+                  {shots[id].cta}
+                  <Icons.ArrowRight size={14} />
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 // ── 3. How it works: three steps beside the real screen ───────────────────────
 export function HowSection({ lang }: { lang: string }) {
   const c = STORY[homeLang(lang)].how

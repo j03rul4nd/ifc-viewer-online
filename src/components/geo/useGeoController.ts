@@ -26,7 +26,7 @@ import { modelRegistry } from '../../lib/model-registry'
 import { createLogger } from '../../lib/logger'
 import { facilityKindFromTree } from '../../lib/geo/context-suppression'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
-import { resolvePlacement, placementFromExtraction, savePlacement } from '../../lib/geo/placement'
+import { resolvePlacement, placementFromExtraction, savePlacement, siteCoordinatesFor } from '../../lib/geo/placement'
 import { registerCustomProj4, resolveCrs } from '../../lib/geo/crs'
 import {
   DEFAULT_PROVIDER_ID, DEFAULT_VECTOR_PROVIDER_ID, isVectorProviderId, lastVectorProviderId,
@@ -804,6 +804,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const activeModelId = useSceneStore.getState().activeModelId
     const g = activeModelId ? s.georefByModel[activeModelId] : null
     if (!placement || !activeModelId || !g?.siteExpressId) return
+    const site = siteCoordinatesFor(placement, viewerApiRef.current?.getModelBounds(activeModelId) ?? null, g.rotationDeg)
     useEditorStore.getState().addCommand({
       id: crypto.randomUUID(),
       timestamp: Date.now(),
@@ -812,8 +813,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       diffs: [{
         type: 'SET_GEOREF',
         expressId: g.siteExpressId,
-        lat: placement.lat,
-        lon: placement.lon,
+        lat: site.lat,
+        lon: site.lon,
         // Only write an elevation we actually know; inventing 0 would claim
         // the site sits at sea level.
         elevationM: g.heightM,
@@ -823,7 +824,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       }],
     })
     toast(t('placement.saveToIfcDone'), 'success')
-  }, [t])
+  }, [t, viewerApiRef])
 
   // DEV bench handle (scripts/geo/map-bench.mjs): move the model to another
   // site by the same path as the manual placement editor (draft + confirm),
