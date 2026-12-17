@@ -19,7 +19,8 @@
       "linkedin": "LinkedIn 4:5",
       "square": "正方形 1:1",
       "reel": "リール / TikTok 9:16"
-    }
+    },
+    "affected_one": "対象要素 {{count}} 件"
   },
   "recorder": {
     "title": "ガイドツアー",
@@ -35,7 +36,8 @@
     "moveUp": "上へ移動",
     "moveDown": "下へ移動",
     "stop": "停止ポイント {{n}}",
-    "preview": "この停止ポイントをプレビュー"
+    "preview": "この停止ポイントをプレビュー",
+    "issuesAvailable_one": "利用可能な問題 {{count}} 件"
   },
   "templates": {
     "title": "このプレゼンの目的は？",

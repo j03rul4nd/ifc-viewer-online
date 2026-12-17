@@ -348,7 +348,7 @@
     "missing_other": "{{total}} 要素中 {{count}} 要素に IFC 数量がなく、集計に含まれません。",
     "note": "要素ごとに1つの値、総量より正味を優先。* = 全要素が持つわけではありません。",
     "refresh": "再計算",
-    "filename": "takeoff"
+    "filename": "数量拾い"
   },
   "notice": {
     "no-surface": "この点の上下に何もありません",

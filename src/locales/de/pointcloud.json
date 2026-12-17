@@ -534,7 +534,7 @@
     "selected": "Ausgewählt: {{count}}",
     "show": "Zeigen",
     "hide": "Ausblenden",
-    "solo": "Solo",
+    "solo": "Nur diese",
     "soloHint": "Nur die ausgewählten Scans zeigen. Erneut drücken, um alle Scans zu zeigen.",
     "frame": "Einpassen",
     "topic": "Thema",

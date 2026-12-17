@@ -118,7 +118,7 @@
   "excel": {
     "sheet": "ข้อกำหนด",
     "instructionsSheet": "วิธีกรอก",
-    "templateFile": "requirements-template",
+    "templateFile": "เทมเพลตข้อกำหนด",
     "headers": {
       "entity": "องค์ประกอบ (คลาส IFC)",
       "predefinedType": "ประเภทที่กำหนดไว้",

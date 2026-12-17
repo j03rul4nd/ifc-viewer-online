@@ -135,7 +135,7 @@
       "manual": "Placé à la main"
     },
     "confidence": {
-      "exact": "Exact",
+      "exact": "Exacte",
       "high": "Élevée",
       "approximate": "Approximative",
       "manual": "Non vérifiée"
@@ -534,7 +534,7 @@
     "selected": "Sélection : {{count}}",
     "show": "Afficher",
     "hide": "Masquer",
-    "solo": "Solo",
+    "solo": "Isoler",
     "soloHint": "N'afficher que les scans sélectionnés. Appuyez de nouveau pour tout afficher.",
     "frame": "Cadrer",
     "topic": "Thème",

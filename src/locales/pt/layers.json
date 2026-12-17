@@ -150,7 +150,7 @@
     "uploadModel": "Carregar modelo GLB…",
     "modelFailed": "Não foi possível ler esse modelo (só GLB).",
     "icon": {
-      "pin": "Pin",
+      "pin": "Pino",
       "train": "Estação de comboio",
       "metro": "Metro",
       "tram": "Elétrico",
@@ -173,7 +173,7 @@
     },
     "shape": {
       "sphere": "Esfera",
-      "pin": "Pin",
+      "pin": "Pino",
       "cube": "Cubo",
       "cylinder": "Cilindro",
       "cone": "Cone"
@@ -717,7 +717,7 @@
       "serverRoom": "Sala de servidores",
       "badge": "Leitor de crachás",
       "cctv": "CCTV",
-      "backup": "Backup",
+      "backup": "Cópia de segurança",
       "apDown": "Ponto de acesso em baixo",
       "overheating": "Sobreaquecimento > 27 °C",
       "unpatched": "Atualizações < 85 %",

@@ -1,49 +1,103 @@
 {
   "type": {
     "residential": {
-      "name": "Residenziale"
+      "name": "Residenziale",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Le superfici degli alloggi si leggono di solito dalle quantità degli spazi.",
+        "RULE_MISSING_CLASSIFICATION": "Gli abachi di alloggi e locali sono spesso raggruppati per classificazione."
+      }
     },
     "office": {
-      "name": "Uffici"
+      "name": "Uffici",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Superfici nette e lorde per piano sono un elaborato abituale negli uffici.",
+        "RULE_PROXY_OVERUSE": "Nei modelli di uffici, facciate continue e controsoffitti vengono spesso esportati come proxy."
+      }
     },
     "healthcare": {
-      "name": "Sanitario"
+      "name": "Sanitario",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Gas medicali e ventilazione si controllano di solito per sistema.",
+        "RULE_SPACE_AREA_MISSING": "Le schede locale si basano di solito su codici e superfici degli spazi."
+      }
     },
     "education": {
-      "name": "Istruzione"
+      "name": "Istruzione",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Le superfici delle aule si confrontano di solito con l'affollamento."
+      }
     },
     "steel_structure": {
-      "name": "Struttura in acciaio"
+      "name": "Struttura in acciaio",
+      "why": {
+        "RULE_MISSING_MATERIAL": "La classe dell'acciaio determina il peso e le distinte di produzione.",
+        "RULE_LOD_QUANTITY_MISSING": "Lunghezza e peso per profilo derivano dalle quantità di base.",
+        "RULE_PROXY_OVERUSE": "I proxy restano fuori dal computo dell'acciaio per profilo."
+      }
     },
     "concrete_precast_modular": {
-      "name": "Calcestruzzo prefabbricato / modulare"
+      "name": "Calcestruzzo prefabbricato / modulare",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "Le armature rendono spesso molto pesanti le esportazioni di prefabbricati."
+      }
     },
     "mep_heavy": {
-      "name": "Impianti"
+      "name": "Impianti",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Gli elementi fuori da un sistema non si possono tracciare né elencare per sistema.",
+        "RULE_CONNECTED_MEP": "Senza connessioni tra porte MEP non c'è una rete da percorrere.",
+        "RULE_ELEMENT_IN_BUILDING": "Gli impianti senza piano sono difficili da localizzare in cantiere."
+      }
     },
     "road": {
-      "name": "Strada"
+      "name": "Strada",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "Le entità stradali (tracciato, strati, cordoli) esistono solo in IFC 4.3."
+      }
     },
     "rail": {
-      "name": "Ferrovia"
+      "name": "Ferrovia",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "Le entità ferroviarie e la sopraelevazione esistono solo in IFC 4.3."
+      }
     },
     "bridge": {
-      "name": "Ponte"
+      "name": "Ponte",
+      "why": {
+        "RULE_SPATIAL_HIERARCHY": "Un ponte esportato come edificio con piani perde la sua struttura reale."
+      }
     },
     "tunnel": {
-      "name": "Galleria"
+      "name": "Galleria",
+      "why": {
+        "RULE_PROXY_OVERUSE": "IfcTunnel non è in IFC 4.3, quindi le gallerie arrivano spesso come proxy."
+      }
     },
     "site_landscape": {
-      "name": "Sistemazioni esterne"
+      "name": "Sistemazioni esterne",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "Le mesh di terreno e alberi sono di solito la parte più pesante del file."
+      }
     },
     "renovation_heritage": {
-      "name": "Ristrutturazione / patrimonio"
+      "name": "Ristrutturazione / patrimonio",
+      "why": {
+        "RULE_EMPTY_PROPERTY_VALUE": "Lo stato esistente, nuovo o demolito va compilato per separare le quantità."
+      }
     },
     "industrial_plant": {
-      "name": "Impianto industriale"
+      "name": "Impianto industriale",
+      "why": {
+        "RULE_PROXY_OVERUSE": "Le apparecchiature di impianto vengono spesso esportate come singole mesh proxy.",
+        "RULE_MEP_SYSTEM_MISSING": "Numeri di tag e sistemi collegano le apparecchiature ai P&ID."
+      }
     },
     "hospitality": {
-      "name": "Hotel / ospitalità"
+      "name": "Hotel / ospitalità",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Le superfici di camere e suite si leggono di solito dalle quantità degli spazi.",
+        "RULE_MISSING_CLASSIFICATION": "Gli abachi per tipo di camera sono spesso raggruppati per classificazione."
+      }
     }
   },
   "ui": {
@@ -69,25 +123,160 @@
   },
   "national": {
     "ES": {
-      "name": "Spagna"
+      "name": "Spagna",
+      "plan-bim-age": "Gli appalti dell'amministrazione centrale spagnola introducono il BIM per fasi secondo l'Orden PCM/818/2023; il calendario dipende dall'importo del contratto."
     },
     "UK": {
-      "name": "Regno Unito"
+      "name": "Regno Unito",
+      "uniclass": "I progetti nel Regno Unito usano di solito la classificazione Uniclass 2015 (tabelle Co, En, SL, EF, Ss, Pr…).",
+      "iso19650-naming": "Prassi comune: nomi di file e contenitori secondo la ISO 19650 UK.",
+      "cobie-handover": "Prassi comune: la consegna COBie richiede spazi, tipi e sistemi."
     },
     "NL": {
-      "name": "Paesi Bassi"
+      "name": "Paesi Bassi",
+      "ils-nlsfb": "La BIM basis ILS chiede un codice NL-SfB a 4 cifre su ogni elemento.",
+      "ils-storeys": "BIM basis ILS: ogni oggetto sul piano giusto; solo livelli costruttivi come piani.",
+      "ils-origin": "Prassi comune: tenere il modello vicino all'origine, con la stessa origine per tutte le discipline."
     },
     "SG": {
-      "name": "Singapore"
+      "name": "Singapore",
+      "corenetx-30k": "CORENET X è obbligatorio dal 1 ott 2025 per i nuovi progetti con 30.000 m² di GFA o più.",
+      "corenetx-5k": "CORENET X è obbligatorio dal 1 ott 2026 per i nuovi progetti con 5.000 m² di GFA o più.",
+      "corenetx-ongoing": "CORENET X si applica ai progetti in corso dal 1 ott 2027.",
+      "ifc-sg": "IFC-SG è richiesto per le nuove costruzioni e per gli ampliamenti e le modifiche che aggiungono 5.000 m² di GFA o più."
     },
     "DE": {
-      "name": "Germania"
+      "name": "Germania",
+      "bim-deutschland": "Prassi comune: i progetti pubblici seguono i modelli di BIM Deutschland."
     },
     "NORDIC": {
-      "name": "Paesi nordici"
+      "name": "Paesi nordici",
+      "simba-2": "Statsbygg (Norvegia) verifica automaticamente i requisiti SIMBA: SIMBA 1.3 su IFC2x3, SIMBA 2.0 su IFC4.",
+      "cobim": "Prassi comune in Finlandia: requisiti COBIM."
     },
     "US": {
-      "name": "Stati Uniti"
+      "name": "Stati Uniti",
+      "nbims": "Prassi comune: classificazione OmniClass / UniFormat."
+    }
+  },
+  "k": {
+    "K01": {
+      "title": "Modello lontano dall'origine"
+    },
+    "K02": {
+      "title": "Nessuna georeferenziazione"
+    },
+    "K03": {
+      "title": "Elementi fuori dalla struttura spaziale"
+    },
+    "K04": {
+      "title": "Elementi nell'edificio, non in un piano"
+    },
+    "K05": {
+      "title": "Nomi o quote dei piani incoerenti"
+    },
+    "K06": {
+      "title": "Troppi proxy"
+    },
+    "K07": {
+      "title": "Tipo predefinito non impostato"
+    },
+    "K08": {
+      "title": "USERDEFINED senza tipo di oggetto"
+    },
+    "K09": {
+      "title": "GlobalId duplicato o non valido"
+    },
+    "K10": {
+      "title": "Nessuna classificazione"
+    },
+    "K11": {
+      "title": "Sistema di classificazione insolito per il paese"
+    },
+    "K12": {
+      "title": "Quantità di base mancanti"
+    },
+    "K13": {
+      "title": "Profilo in acciaio mancante"
+    },
+    "K14": {
+      "title": "Peso dell'acciaio mancante"
+    },
+    "K15": {
+      "title": "Materiale mancante"
+    },
+    "K16": {
+      "title": "Aperture che non forano o non riempite"
+    },
+    "K17": {
+      "title": "Spazi mancanti o senza superficie"
+    },
+    "K18": {
+      "title": "IsExternal / LoadBearing non impostati"
+    },
+    "K19": {
+      "title": "Resistenza al fuoco vuota"
+    },
+    "K20": {
+      "title": "Elemento MEP non in un sistema"
+    },
+    "K21": {
+      "title": "Porte MEP non connesse"
+    },
+    "K22": {
+      "title": "Tracciato senza logica di progetto"
+    },
+    "K23": {
+      "title": "Infrastruttura modellata come edificio"
+    },
+    "K24": {
+      "title": "Elementi demoliti conteggiati"
+    },
+    "K25": {
+      "title": "Facce autointersecanti",
+      "note": "buildingSMART ha disattivato i propri controlli su questo a dicembre 2026; è un controllo nostro, non un requisito bSI."
+    },
+    "K26": {
+      "title": "Conflitto tra esportatori"
+    },
+    "K27": {
+      "title": "Le unità non corrispondono alla geometria"
+    },
+    "K28": {
+      "title": "Nomi generici o vuoti"
+    },
+    "K29": {
+      "title": "Geometria duplicata"
+    },
+    "K30": {
+      "title": "File di infrastruttura non in IFC 4.3"
+    }
+  },
+  "tool": {
+    "revit": {
+      "ifc4x3-unexpected-errors": "Alcuni utenti Revit segnalano «errori imprevisti» esportando IFC 4.3; controlla quali elementi elenca il registro di esportazione.",
+      "exporter-addin-conflict": "Revit 2026: se l'esportazione non riesce, disattiva l'esportatore integrato o il componente aggiuntivo IFC.",
+      "param-mapping-ui": "Revit 2027 associa i parametri ai property set nelle impostazioni di esportazione; controlla questa mappatura.",
+      "base-quantities-off": "Prassi comune: attivare «Esporta quantità di base».",
+      "levels-as-storeys": "Prassi comune: esportare solo i piani dell'edificio, non tutti i livelli."
+    },
+    "archicad": {
+      "ifc43-native": "Archicad 29 legge e scrive IFC 4.3 in modo nativo.",
+      "ac29-early-43-missing-entities": "Le prime build di Archicad 29 omettevano alcune entità nell'esportazione IFC 4.3; aggiorna all'ultima build.",
+      "addon-props-fixed": "Archicad 29.x esporta i valori delle proprietà degli add-on; riesporta da una build aggiornata.",
+      "morph-proxies": "Prassi comune: morph e oggetti vengono esportati come proxy se non sono mappati."
+    },
+    "tekla": {
+      "assembly-double-count": "Prassi comune: verificare che assiemi e parti non siano contati due volte.",
+      "tekla-psets-not-qto": "L'esportazione IFC4 di Tekla scrive sempre le quantità; in IFC2x3 scrive le quantità di base solo con l'opzione Base quantities attiva.",
+      "bolts-no-geometry": "Tekla esporta i bulloni come B-rep; mancano solo quando l'entità IFC della parte è None."
+    },
+    "allplan": {
+      "rebar-heavy": "Prassi comune: le armature rendono pesanti le esportazioni."
+    },
+    "civil3d": {
+      "large-coordinates": "Prassi comune: le coordinate topografiche restano incorporate nella geometria; usa una conversione di mappa.",
+      "alignment-geometry-only": "Prassi comune: verificare che il tracciato contenga andamento planimetrico e altimetrico."
     }
   }
 }

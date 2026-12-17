@@ -138,6 +138,15 @@ describe('delivery report', () => {
     const out = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], issues: null, brand: { studio: '' }, j, lang: 'en', published: { at: '2026-12-17T00:00:00Z', type: 'published', by: '<i>Ana</i>' } })
     expect(out).toContain('Published by &lt;i&gt;Ana')
   })
+  it('says what is wrong: once when it is the same for all, on each element when it is not, and for the whole file', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file({ byRule: { R1: 2, R2: 2, R3: 1 } }), null)
+    const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], brand: { studio: '' }, j, lang: 'en', say: (m) => `${m}!`, issues: [
+      issue({ m: 'No name' }), issue({ g: 'G2', m: 'No name' }), issue({ r: 'R2', m: 'Missing <A>' }), issue({ r: 'R2', g: 'G2', m: 'Missing B' }), issue({ r: 'R3', g: null, m: 'No author' }),
+    ] })
+    expect(html.split('No name!').length - 1).toBe(1)
+    expect(html).toContain('<td>Missing &lt;A&gt;!</td>'); expect(html).toContain('<td>Missing B!</td>')
+    expect(html).toContain('<p class="muted">No author!</p>')
+  })
   it('does not name requirements the delivery was not checked with', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ checkKey: 'ids:1:a' }), null)
     const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[1], issues: null, brand: { studio: '' }, j, lang: 'en' })

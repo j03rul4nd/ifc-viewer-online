@@ -4954,6 +4954,12 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Modelo IFC Duplex en el visor 3D con el distintivo del Health Score y el panel de validación con las incidencias por regla",
         caption: "El enlace de validate_ifc u open_in_3d_viewer: el mismo modelo, la misma nota y las mismas incidencias en el navegador.",
       },
@@ -5009,6 +5015,12 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Modelo IFC en 3D junto a una planta cortada de él en el panel de planos",
         caption: "open_drawings: la planta se corta del modelo al abrir la página.",
       },
@@ -20743,7 +20755,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "1. Abre el archivo IFC" },
       {
         type: "p",
-        text: "Arrastra el archivo a la página o elígelo con Open (Abrir). El modelo aparece en 3D y la verificación empieza sola. Al terminar, el botón Validate (Validar) muestra la puntuación y el panel de debajo lista las tres incidencias que más puntos recuperarían.",
+        text: "Arrastra el archivo a la página o elígelo con Abrir. El modelo aparece en 3D y la verificación empieza sola. Al terminar, el botón Validar muestra la puntuación y el panel de debajo lista las tres incidencias que más puntos recuperarían.",
       },
       {
         type: "image",
@@ -20763,7 +20775,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "2. Ve los elementos que fallan en 3D" },
       {
         type: "p",
-        text: "Pulsa Show in 3D (Ver en 3D) en una incidencia y recorre sus elementos con las flechas de la parte superior. Cada uno se selecciona en el modelo y a la derecha se abren sus atributos IFC, su planta y sus conjuntos de propiedades, de modo que ves qué muro o puerta es y qué le falta.",
+        text: "Pulsa Ver en 3D en una incidencia y recorre sus elementos con las flechas de la parte superior. Cada uno se selecciona en el modelo y a la derecha se abren sus atributos IFC, su planta y sus conjuntos de propiedades, de modo que ves qué muro o puerta es y qué le falta.",
       },
       {
         type: "image",
@@ -20811,7 +20823,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Las 44 reglas son las mismas para todos los modelos. Lo que pide tu cliente (una resistencia al fuego en cada muro, un código de clasificación en cada puerta) va en un archivo IDS. Elige Check (Comprobar), luego Check against IDS (Comprobar con IDS), y cárgalo; los ejemplos del diálogo permiten probar sin uno propio. Se evalúan todas las facetas de IDS 1.0. ",
+          "Las 44 reglas son las mismas para todos los modelos. Lo que pide tu cliente (una resistencia al fuego en cada muro, un código de clasificación en cada puerta) va en un archivo IDS. Elige Revisar, luego Comprobar con IDS, y cárgalo; los ejemplos del diálogo permiten probar sin uno propio. Se evalúan todas las facetas de IDS 1.0. ",
           { cite: "ids" },
         ],
       },
@@ -20833,7 +20845,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "5. Exporta el informe" },
       {
         type: "p",
-        text: "Export (Exportar) ofrece seis formatos: el resultado completo en JSON, la tabla de incidencias en CSV, un certificado, las incidencias en BCF para tu herramienta de coordinación, un informe de entrega imprimible (imprímelo a PDF) y un libro COBie 2.4. Filtra por gravedad antes de descargar si el destinatario solo necesita los errores.",
+        text: "Exportar ofrece seis formatos: el resultado completo en JSON, la tabla de incidencias en CSV, un certificado, las incidencias en BCF para tu herramienta de coordinación, un informe de entrega imprimible (imprímelo a PDF) y un libro COBie 2.4. Filtra por gravedad antes de descargar si el destinatario solo necesita los errores.",
       },
       {
         type: "image",

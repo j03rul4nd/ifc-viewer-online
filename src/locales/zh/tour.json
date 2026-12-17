@@ -19,7 +19,8 @@
       "linkedin": "LinkedIn 4:5",
       "square": "方形 1:1",
       "reel": "Reel / TikTok 9:16"
-    }
+    },
+    "affected_one": "{{count}} 个受影响构件"
   },
   "recorder": {
     "title": "引导式导览",
@@ -35,7 +36,8 @@
     "moveUp": "上移",
     "moveDown": "下移",
     "stop": "停靠点 {{n}}",
-    "preview": "预览此停靠点"
+    "preview": "预览此停靠点",
+    "issuesAvailable_one": "有 {{count}} 个问题可用"
   },
   "templates": {
     "title": "这次演示的目的是什么？",

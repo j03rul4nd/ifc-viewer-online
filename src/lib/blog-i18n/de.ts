@@ -5009,6 +5009,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Duplex-IFC-Modell im 3D-Viewer mit Health-Score-Plakette und Prüfpanel, das die Befunde nach Regel auflistet",
         caption: "Der Link aus validate_ifc oder open_in_3d_viewer: dasselbe Modell, dieselbe Punktzahl und dieselben Befunde im Browser.",
       },
@@ -5064,6 +5070,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "IFC-Modell in 3D neben einem daraus geschnittenen Grundriss im Planbereich",
         caption: "open_drawings: Der Grundriss wird beim Öffnen der Seite aus dem Modell geschnitten.",
       },
@@ -21657,7 +21669,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       { type: "h3", text: "1. IFC-Datei öffnen" },
       {
         type: "p",
-        text: "Ziehen Sie die Datei auf die Seite oder wählen Sie sie mit Open (Öffnen). Das Modell erscheint in 3D, und die Prüfung startet von selbst. Wenn sie fertig ist, zeigt die Schaltfläche Validate (Validieren) den Score, und der Bereich darunter listet die drei Fehler, mit denen sich die meisten Punkte zurückgewinnen lassen.",
+        text: "Ziehen Sie die Datei auf die Seite oder wählen Sie sie mit Öffnen. Das Modell erscheint in 3D, und die Prüfung startet von selbst. Wenn sie fertig ist, zeigt die Schaltfläche Validieren den Score, und der Bereich darunter listet die drei Fehler, mit denen sich die meisten Punkte zurückgewinnen lassen.",
       },
       {
         type: "image",
@@ -21677,7 +21689,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       { type: "h3", text: "2. Fehlerhafte Elemente in 3D ansehen" },
       {
         type: "p",
-        text: "Klicken Sie bei einem Fehler auf Show in 3D und gehen Sie mit den Pfeilen oben durch seine Elemente. Jedes wird im Modell ausgewählt, und seine IFC-Attribute, sein Geschoss und seine Eigenschaftssätze öffnen sich rechts. So sehen Sie, um welche Wand oder Tür es sich handelt und was ihr fehlt.",
+        text: "Klicken Sie bei einem Fehler auf In 3D zeigen und gehen Sie mit den Pfeilen oben durch seine Elemente. Jedes wird im Modell ausgewählt, und seine IFC-Attribute, sein Geschoss und seine Eigenschaftssätze öffnen sich rechts. So sehen Sie, um welche Wand oder Tür es sich handelt und was ihr fehlt.",
       },
       {
         type: "image",
@@ -21725,7 +21737,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Die 44 Regeln sind für jedes Modell gleich. Was Ihr Auftraggeber verlangt (eine Feuerwiderstandsklasse an jeder Wand, einen Klassifizierungscode an jeder Tür), steht in einer IDS-Datei. Wählen Sie Check, dann Check against IDS, und laden Sie sie; mit den Beispielen im Dialog können Sie es auch ohne eigene Datei ausprobieren. Alle Facetten von IDS 1.0 werden ausgewertet. ",
+          "Die 44 Regeln sind für jedes Modell gleich. Was Ihr Auftraggeber verlangt (eine Feuerwiderstandsklasse an jeder Wand, einen Klassifizierungscode an jeder Tür), steht in einer IDS-Datei. Wählen Sie Prüfen, dann Gegen IDS prüfen, und laden Sie sie; mit den Beispielen im Dialog können Sie es auch ohne eigene Datei ausprobieren. Alle Facetten von IDS 1.0 werden ausgewertet. ",
           { cite: "ids" },
         ],
       },
@@ -23715,6 +23727,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "Fünfstufige Echtzeit-LiDAR-Web-Pipeline vom Sensor und der Edge-Filterung über binären Transport und einen Zwei-bis-drei-Frame-Puffer bis zur IFC-Punktwolken-Überlagerung",
         caption: "Der Browser empfängt begrenzte, validierte Frames; Filterung und Koordinatennormalisierung gehören an den Rand (Edge).",
         width: 1600,
@@ -23997,6 +24010,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "Vergleich eines Baustellenvideos, platziert als vertikaler Bildschirm, geländeausgerichtete Überlagerung und kamerazugewandtes Billboard neben einem IFC-Pavillon",
         caption: "Bildschirm, Bodenüberlagerung und Billboard sind Präsentationsentscheidungen, keine austauschbaren visuellen Effekte.",
         width: 1600,
@@ -24671,6 +24685,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "Diagramm, das zeigt, wie lokale IFC-Koordinaten durch IfcProjectedCRS und IfcMapConversion in ausgerichtetes Gelände und 3D-Kartenkontext transformiert werden",
         caption: "Die Karte richtet sich um das lokale Modell herum aus. Geometrie nahe am Projektursprung zu halten, vermeidet den Verlust an Rendering-Präzision durch sehr große globale Koordinaten.",
         width: 1600,

@@ -318,7 +318,7 @@
   },
   "transform": {
     "position": "Position",
-    "rotation": "Rotation (°)",
+    "rotation": "Drehung (°)",
     "scale": "Skalierung",
     "uniform": "Gleichmäßig",
     "snapToGrid": "Am Raster ausrichten",

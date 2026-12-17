@@ -299,7 +299,8 @@
       "b": "新修订 (B)",
       "hint": "将 IFC 拖到这里，或点按选择",
       "files_other": "{{count}} 个文件",
-      "swap": "交换 A 和 B"
+      "swap": "交换 A 和 B",
+      "files_one": "{{count}} 个文件"
     },
     "local": "在浏览器中处理：文件绝不会离开此设备。",
     "localShort": "本地",
@@ -341,7 +342,9 @@
     },
     "counter": {
       "changes_other": "{{count}} 处变更",
-      "reviewed_other": "已审核 {{count}}"
+      "reviewed_other": "已审核 {{count}}",
+      "changes_one": "{{count}} 处变更",
+      "reviewed_one": "已审核 {{count}}"
     },
     "view": {
       "label": "视图",
@@ -437,7 +440,8 @@
       "relations_changed": "关系变化",
       "property_changed": "{{key}}：{{before}} → {{after}}",
       "properties_changed_other": "{{count}} 项属性变化",
-      "changed": "已变化"
+      "changed": "已变化",
+      "properties_changed_one": "{{count}} 项属性变化"
     },
     "tour": {
       "title": "修订对比导览",
@@ -532,6 +536,9 @@
       "removeA": "仅移除 A（旧修订）",
       "keep": "两者都保留在场景中",
       "cancel": "取消"
-    }
-  }
+    },
+    "list_one": "{{count}} 处变更"
+  },
+  "elements_one": "{{count}} 个构件",
+  "filesCount_one": "{{count}} 个文件"
 }

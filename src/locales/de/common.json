@@ -336,6 +336,29 @@
       "consentBefore": "Kein Konto, keine Karte. Eine E-Mail, jederzeit abbestellbar. Siehe die ",
       "privacyLink": "Datenschutzerklärung",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "Haben Sie einen Code?",
+      "codeHelp": "Buch gekauft oder einen Code per E-Mail erhalten? Geben Sie ihn hier ein, und das PDF wird sofort heruntergeladen.",
+      "redeem": "Mit Code herunterladen",
+      "redeeming": "Wird geprüft…",
+      "errEmpty": "Geben Sie zuerst den Code aus Ihrer E-Mail ein.",
+      "errMalformed": "Das sieht nicht nach einem unserer Codes aus. Prüfen Sie, ob ein Block fehlt oder ein Tippfehler vorliegt.",
+      "errInvalid": "Diesen Code kennen wir nicht. Kopieren Sie ihn erneut aus der E-Mail, einschließlich der Bindestriche.",
+      "errExpired": "Dieser Code ist abgelaufen (Codes sind 90 Tage gültig). Antworten Sie auf die E-Mail mit dem Code, und wir finden eine Lösung.",
+      "errRateLimited": "Zu viele Versuche über diese Verbindung. Warten Sie einige Minuten und versuchen Sie es erneut.",
+      "errUnavailable": "Downloads sind derzeit nicht verfügbar. Versuchen Sie es später erneut oder antworten Sie auf die E-Mail mit dem Code.",
+      "errNetwork": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "thanksTitle": "Vielen Dank und viel Freude mit dem Buch",
+      "thanksBody": "Ihr Download hat begonnen. Bewahren Sie den Code auf: Er funktioniert auf jedem Gerät erneut, solange er gültig ist.",
+      "downloadAgain": "PDF erneut herunterladen",
+      "buy": "PDF kaufen · {{price}} €",
+      "buying": "Kasse wird geöffnet…",
+      "buyError": "Die Kasse konnte nicht geöffnet werden. Versuchen Sie es gleich noch einmal.",
+      "notifyLabel": "Der Verkauf startet bald. Hinterlassen Sie Ihre E-Mail-Adresse, und wir schreiben Ihnen ein einziges Mal, sobald das Buch erhältlich ist.",
+      "notifySubmit": "Zum Verkaufsstart benachrichtigen",
+      "notifyThanks": "Danke, wir schreiben Ihnen einmal, sobald es erhältlich ist.",
+      "notifyError": "Konnte nicht gespeichert werden. Versuchen Sie es erneut."
     }
   },
   "externalData": {

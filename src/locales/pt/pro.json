@@ -474,5 +474,23 @@
       "logoAlt": "Seu logo atual",
       "profileTitle": "Perfil e login"
     }
+  },
+  "dashboard": {
+    "title": "Painel",
+    "greeting": "Bem-vindo de volta",
+    "subtitle": "Os seus certificados, chaves e marca, tudo num só sítio.",
+    "openViewer": "Abrir o validador",
+    "admin": "Consola de administração",
+    "signInTitle": "Inicie sessão no seu painel",
+    "signInBody": "Veja o histórico de certificados, faça a gestão das chaves de API e acrescente a sua marca. O validador gratuito continua gratuito — a conta só guarda o que decidir manter.",
+    "signInCta": "Iniciar sessão",
+    "statCertificates": "Certificados",
+    "statAvgScore": "Health Score médio",
+    "statBestScore": "Melhor pontuação",
+    "statApiKeys": "Chaves de API",
+    "statPlan": "Plano",
+    "quickActions": "Ações rápidas",
+    "manageBilling": "Gerir faturação",
+    "loadingSession": "A carregar a sua conta…"
   }
 }

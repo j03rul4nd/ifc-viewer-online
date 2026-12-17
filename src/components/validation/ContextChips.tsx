@@ -108,7 +108,7 @@ function Chips({ ctx, detected, storeKey, override, mobile }: ReturnType<typeof 
   ]
 
   return (
-    <div data-testid="context-chips" className="flex flex-col gap-1" aria-label={t('ui.title')}>
+    <div data-testid="context-chips" className="flex flex-col gap-1 px-3 py-1.5 border-b border-[var(--border-subtle)] shrink-0" aria-label={t('ui.title')}>
       <div className={`flex items-center gap-1.5 ${mobile ? 'overflow-x-auto no-scrollbar' : 'flex-wrap'}`}>
         <span className="text-[10px] uppercase tracking-wide text-[var(--text-faint)] shrink-0">{t('ui.title')}</span>
         <select

@@ -474,5 +474,23 @@
       "logoAlt": "Ihr aktuelles Logo",
       "profileTitle": "Profil und Anmeldung"
     }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Willkommen zurück",
+    "subtitle": "Ihre Zertifikate, Schlüssel und Ihr Branding an einem Ort.",
+    "openViewer": "Validator öffnen",
+    "admin": "Admin-Konsole",
+    "signInTitle": "Beim Dashboard anmelden",
+    "signInBody": "Sehen Sie Ihren Zertifikatsverlauf, verwalten Sie API-Schlüssel und fügen Sie Ihr Branding hinzu. Der kostenlose Validator bleibt kostenlos – ein Konto speichert nur, was Sie behalten möchten.",
+    "signInCta": "Anmelden",
+    "statCertificates": "Zertifikate",
+    "statAvgScore": "Ø Health Score",
+    "statBestScore": "Beste Bewertung",
+    "statApiKeys": "API-Schlüssel",
+    "statPlan": "Tarif",
+    "quickActions": "Schnellaktionen",
+    "manageBilling": "Abrechnung verwalten",
+    "loadingSession": "Ihr Konto wird geladen…"
   }
 }

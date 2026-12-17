@@ -22,6 +22,19 @@ describe('what comes next', () => {
     expect(nextSteps(ctx({ work, me: 'ms' }))).toEqual([])
   })
 
+  it('a late task nobody has is late, not just without an owner; put off today, it is back tomorrow', () => {
+    const s = mem()
+    let work = createWork([], { title: 'Hand over the report', author: 'lm', due: '2026-12-01' }, T)[0]
+    work = createWork(work, { title: 'No date', author: 'lm' }, T)[0]
+    const steps = nextSteps(ctx({ work }))
+    expect(steps).toMatchObject([{ kind: 'late', name: 'Hand over the report', due: '2026-12-01' }, { kind: 'unassigned', name: 'No date', count: 1 }])
+    dismiss(steps[0], s)
+    expect(nextSteps(ctx({ work, dismissed: loadDismissed(s) })).map((x) => x.kind)).toEqual(['unassigned'])
+    expect(nextSteps(ctx({ work, dismissed: loadDismissed(s), today: '2026-12-17' })).map((x) => x.kind)).toEqual(['late', 'unassigned'])
+    // Somebody else's late task is theirs.
+    expect(nextSteps(ctx({ work: createWork([], { title: 'Theirs', author: 'lm', assignees: ['pv'], due: '2026-12-01' }, T)[0] }))).toEqual([])
+  })
+
   it('an idea waved away twice stops coming, waiting work does not', () => {
     const s = mem()
     dismiss({ id: 'unassigned:1', kind: 'unassigned' }, s); dismiss({ id: 'unassigned:1.2', kind: 'unassigned' }, s)

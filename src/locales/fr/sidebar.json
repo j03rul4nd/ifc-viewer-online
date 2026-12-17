@@ -157,7 +157,67 @@
       "bcnId": "Réf. Ajuntament",
       "contextNoteBcn": "Environs issus de l’inventaire des arbres de la Ville de Barcelone — du contexte, pas une partie de votre modèle. Rien ici n’est validé ni exporté.",
       "seededId": "ID",
-      "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté."
+      "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté.",
+      "source": {
+        "title": "Source",
+        "dataset": "Jeu de données",
+        "date": "Date",
+        "retrieved": "consulté le {{date}}",
+        "resolution": "Résolution",
+        "method": "Méthode",
+        "heightClass": "Hauteur",
+        "transforms": "Transformations",
+        "licence": "Licence",
+        "class": {
+          "observed": "Observé",
+          "reconstructed": "Reconstruit",
+          "attribute-derived": "Dérivé d’un attribut",
+          "interpolated": "Interpolé",
+          "visual-only": "Visuel uniquement"
+        },
+        "attr": {
+          "geometry": "Géométrie issue de",
+          "height": "Hauteur issue de",
+          "levels": "Niveaux issus de",
+          "use": "Usage issu de",
+          "date": "Date issue de",
+          "species": "Espèce issue de"
+        },
+        "xf": {
+          "Clipped": "découpé",
+          "Simplified": "simplifié",
+          "Deduped": "dédoublonné",
+          "Snapped": "accroché",
+          "Draped": "drapé sur le terrain",
+          "Suppressed": "supprimé",
+          "HeightFromPrior": "hauteur d’après la valeur typique du quartier"
+        }
+      }
     }
+  },
+  "ui": {
+    "copy": "Copier {{what}}",
+    "unsaved": "Modification non enregistrée",
+    "edit": "Modifier",
+    "autoFix": "CORRECTION AUTO",
+    "rule": "Règle :",
+    "path": "Chemin :",
+    "edits": "{{count}} modif.",
+    "edits_other": "{{count}} modifs",
+    "errors": "{{count}} err.",
+    "warnings": "{{count}} avert.",
+    "exportTitle": "Exporter les données de l’élément",
+    "export": "Exporter",
+    "exportAs": "Exporter en {{format}}",
+    "goTo": "Aller à {{name}}",
+    "unsavedEdits": "{{count}} modification non enregistrée",
+    "unsavedEdits_other": "{{count}} modifications non enregistrées",
+    "discard": "Annuler",
+    "discardTitle": "Annuler les modifications non enregistrées de cet élément",
+    "clear": "Effacer",
+    "isolateType": "Isoler en 3D : n’afficher que ce type",
+    "frame3d": "Cadrer dans la vue 3D",
+    "typeIssues": "{{count}} problème de validation",
+    "typeIssues_other": "{{count}} problèmes de validation"
   }
 }

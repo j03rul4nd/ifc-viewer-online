@@ -6,7 +6,7 @@
     "description": "เกิดข้อผิดพลาดขณะแสดงผลคอมโพเนนต์นี้",
     "reload": "ลองใหม่",
     "details": "รายละเอียดข้อผิดพลาด",
-    "stackTrace": "Stack trace"
+    "stackTrace": "สแตกเทรซ"
   },
   "model": {
     "noModelLoaded": "ไม่ได้โหลดโมเดล",

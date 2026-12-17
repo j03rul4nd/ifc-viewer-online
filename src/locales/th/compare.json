@@ -299,7 +299,8 @@
       "b": "รีวิชันใหม่ (B)",
       "hint": "วางไฟล์ IFC ที่นี่ หรือแตะเพื่อเลือก",
       "files_other": "{{count}} ไฟล์",
-      "swap": "สลับ A และ B"
+      "swap": "สลับ A และ B",
+      "files_one": "{{count}} ไฟล์"
     },
     "local": "ประมวลผลในเบราว์เซอร์: ไฟล์ไม่ออกจากอุปกรณ์นี้",
     "localShort": "ในเครื่อง",
@@ -341,7 +342,9 @@
     },
     "counter": {
       "changes_other": "{{count}} การเปลี่ยนแปลง",
-      "reviewed_other": "ตรวจแล้ว {{count}}"
+      "reviewed_other": "ตรวจแล้ว {{count}}",
+      "changes_one": "{{count}} การเปลี่ยนแปลง",
+      "reviewed_one": "ตรวจแล้ว {{count}}"
     },
     "view": {
       "label": "มุมมอง",
@@ -437,7 +440,8 @@
       "relations_changed": "ความสัมพันธ์เปลี่ยน",
       "property_changed": "{{key}}: {{before}} → {{after}}",
       "properties_changed_other": "คุณสมบัติเปลี่ยน {{count}} รายการ",
-      "changed": "เปลี่ยน"
+      "changed": "เปลี่ยน",
+      "properties_changed_one": "เปลี่ยนคุณสมบัติ {{count}} รายการ"
     },
     "tour": {
       "title": "ทัวร์การเปรียบเทียบรีวิชัน",
@@ -532,6 +536,9 @@
       "removeA": "นำออกเฉพาะ A (รีวิชันเก่า)",
       "keep": "เก็บทั้งสองไว้ในฉาก",
       "cancel": "ยกเลิก"
-    }
-  }
+    },
+    "list_one": "{{count}} การเปลี่ยนแปลง"
+  },
+  "elements_one": "{{count}} องค์ประกอบ",
+  "filesCount_one": "{{count}} ไฟล์"
 }
