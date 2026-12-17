@@ -155,9 +155,20 @@ export function historyCsv(p: Project, head: string[]): string {
   return `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
 }
 
+const TABS = ['deliveries', 'tasks', 'activity', 'settings'] as const
+type TabId = (typeof TABS)[number]
+const tabFromUrl = (): TabId => TABS.find((t) => t === new URLSearchParams(location.search).get('tab')) ?? 'deliveries'
+
 export function RealDetail({ project, onBack }: { project: Project; onBack: () => void }) {
   const tx = useTx(), j = useJ()
-  const [tab, setTab] = useState<'deliveries' | 'tasks' | 'activity' | 'settings'>('deliveries')
+  const [tab, setTab] = useState<TabId>(tabFromUrl)
+  // In the address, so Back from a task returns to the tab it was opened from.
+  const openTab = (t: TabId): void => {
+    setTab(t)
+    const q = new URLSearchParams(location.search)
+    if (t === 'deliveries') q.delete('tab'); else q.set('tab', t)
+    history.replaceState(history.state, '', `${location.pathname}${q.size ? `?${q}` : ''}`)
+  }
   const work = useWork({ sample: false })
   const [look, setLook] = useState<string | null>(null)
   const [compare, setCompare] = useState<{ from: string; to: string } | null>(null)
@@ -206,7 +217,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
           {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
         </>
       )}
-      <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'tasks' as const, label: tx('Tasks'), count: tasksOf(work.items, project.id).filter(openTask).length || undefined }, { id: 'activity' as const, label: tx('Activity') }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={setTab} />
+      <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'tasks' as const, label: tx('Tasks'), count: tasksOf(work.items, project.id).filter(openTask).length || undefined }, { id: 'activity' as const, label: tx('Activity') }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={openTab} />
 
       {tab === 'deliveries' && (
         <>
@@ -236,6 +247,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       {gone && (
         <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
           <p className="text-[13px]">{j('Deliveries deleted with their history: {{count}}. This cannot be undone. The IFC files stay in Files.', { count: project.deliveries.length })}</p>
+          {tasksOf(work.items, project.id).length > 0 && <p className="mt-2 text-[13px]">{j('Its tasks are not deleted: they stay in Tasks, without a project.')}</p>}
         </Dialog>
       )}
     </div>
