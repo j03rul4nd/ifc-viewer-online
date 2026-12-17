@@ -665,5 +665,35 @@
         "RULE_MISSING_TYPE": "Pràctica MEP: trams i terminals es dimensionen i especifiquen al seu tipus (p. ex. IfcDuctSegmentType); sense ell, les taules de sistemes queden buides."
       }
     }
+  },
+  "message": {
+    "noName": "L’element no té Name",
+    "noLongName": "{{cls}} no té LongName",
+    "duplicateName": "Name «{{name}}» repetit entre elements del mateix nivell",
+    "namePattern": "El Name «{{name}}» no compleix el patró {{pattern}}",
+    "noType": "L’element no té cap IfcTypeObject associat",
+    "duplicateGuid": "GlobalId «{{guid}}» duplicat (ja apareix a #{{id}})",
+    "badGuid": "El GlobalId «{{guid}}» no és un GUID IFC vàlid: ha de tenir exactament 22 caràcters del conjunt [0-9A-Za-z_$].",
+    "missingPset": "Falta el conjunt de propietats obligatori «{{pset}}»",
+    "emptyPropertyMany": "La propietat «{{prop}}» de «{{pset}}» és buida o nul·la ({{n}} elements).",
+    "emptyProperty": "La propietat «{{prop}}» de «{{pset}}» és buida o nul·la.",
+    "noMaterial": "{{cls}} no té material associat (IfcRelAssociatesMaterial).",
+    "directInBuilding": "L’element és directament a IfcBuilding: hauria de ser dins d’un IfcBuildingStorey.",
+    "mepClash": "{{a}} «{{aName}}» (instal·lacions) xoca amb {{b}} «{{bName}}» (estructura).",
+    "clash": "{{a}} «{{aName}}» xoca amb {{b}} «{{bName}}»",
+    "emptyStorey": "IfcBuildingStorey no conté elements ni espais.",
+    "headerDescription": "FILE_DESCRIPTION és buit a la capçalera STEP de l’IFC: afegeix una descripció del lliurament per a la traçabilitat.",
+    "headerAuthor": "FILE_NAME no indica autor a la capçalera STEP de l’IFC.",
+    "headerResponsible": "La capçalera de l’IFC no indica autor ni organització: la ISO 19650 exigeix que la responsabilitat de la informació sigui traçable.",
+    "projectLongName": "IfcProject no té LongName (nom oficial del projecte), necessari per a lliuraments formals.",
+    "storeyElevation": "IfcBuildingStorey no té Elevation definida, necessària per a plantes i anàlisi energètica.",
+    "noClassification": "{{cls}} no té referència de classificació.",
+    "noSystem": "{{cls}} no està assignat a cap IfcSystem.",
+    "proxy": "Element proxy sense convertir a un tipus IFC propi (el {{pct}} % dels elements del model són proxies). Torna a exportar des de l’aplicació d’origen o converteix les famílies en elements IFC amb tipus.",
+    "oldSchema": "El fitxer fa servir l’esquema {{schema}}. Convé passar a IFC4 o IFC4X3 per aprofitar totes les funcions.",
+    "orphanOpening": "IfcOpeningElement no està unit a cap element amfitrió amb IfcRelVoidsElement: els forats orfes causen errors de geometria en visors i exportadors.",
+    "spaceArea": "IfcSpace no té la quantitat NetFloorArea, necessària per a anàlisi energètica, quadres de superfícies i amidaments.",
+    "noPort": "{{cls}} no té connexió IfcDistributionPort: els trams aïllats queden fora dels càlculs de cabal i energia.",
+    "sameElevation": "IfcBuildingStorey comparteix la cota {{elev}} m amb una altra planta del mateix edifici: les cotes repetides indiquen un nivell mal configurat."
   }
 }

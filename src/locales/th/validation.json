@@ -664,5 +664,35 @@
         "RULE_MISSING_TYPE": "แนวปฏิบัติงานระบบ: ท่อและอุปกรณ์ปลายทางกำหนดขนาดและสเปกที่ประเภท (เช่น IfcDuctSegmentType) หากไม่มี ตารางระบบจะว่างเปล่า"
       }
     }
+  },
+  "message": {
+    "noName": "องค์ประกอบไม่มี Name",
+    "noLongName": "{{cls}} ไม่มี LongName",
+    "duplicateName": "Name \"{{name}}\" ซ้ำกันในระดับเดียวกัน",
+    "namePattern": "Name \"{{name}}\" ไม่ตรงกับรูปแบบ {{pattern}}",
+    "noType": "องค์ประกอบไม่มี IfcTypeObject ที่เชื่อมโยง",
+    "duplicateGuid": "GlobalId \"{{guid}}\" ซ้ำ (พบครั้งแรกที่ #{{id}})",
+    "badGuid": "GlobalId \"{{guid}}\" ไม่ใช่ GUID ของ IFC ที่ถูกต้อง ต้องมี 22 อักขระพอดีจากชุด [0-9A-Za-z_$]",
+    "missingPset": "ขาดชุดคุณสมบัติที่จำเป็น \"{{pset}}\"",
+    "emptyPropertyMany": "คุณสมบัติ \"{{prop}}\" ใน \"{{pset}}\" ว่างเปล่า ({{n}} องค์ประกอบ)",
+    "emptyProperty": "คุณสมบัติ \"{{prop}}\" ใน \"{{pset}}\" ว่างเปล่า",
+    "noMaterial": "{{cls}} ไม่มีวัสดุที่เชื่อมโยง (IfcRelAssociatesMaterial)",
+    "directInBuilding": "องค์ประกอบอยู่ใน IfcBuilding โดยตรง ควรอยู่ภายใน IfcBuildingStorey",
+    "mepClash": "{{a}} \"{{aName}}\" (งานระบบ) ชนกับ {{b}} \"{{bName}}\" (โครงสร้าง)",
+    "clash": "{{a}} \"{{aName}}\" ชนกับ {{b}} \"{{bName}}\"",
+    "emptyStorey": "IfcBuildingStorey ไม่มีองค์ประกอบหรือพื้นที่อยู่ภายใน",
+    "headerDescription": "FILE_DESCRIPTION ในส่วนหัว STEP ของ IFC ว่างเปล่า โปรดเพิ่มคำอธิบายการส่งมอบเพื่อให้ตรวจสอบย้อนกลับได้",
+    "headerAuthor": "FILE_NAME ในส่วนหัว STEP ของ IFC ไม่ได้ระบุผู้จัดทำ",
+    "headerResponsible": "ส่วนหัว IFC ไม่ได้ระบุผู้จัดทำหรือองค์กร ISO 19650 กำหนดให้ตรวจสอบผู้รับผิดชอบข้อมูลย้อนกลับได้",
+    "projectLongName": "IfcProject ไม่มี LongName (ชื่อโครงการอย่างเป็นทางการ) ซึ่งจำเป็นสำหรับการส่งมอบอย่างเป็นทางการ",
+    "storeyElevation": "IfcBuildingStorey ไม่ได้กำหนด Elevation ซึ่งจำเป็นสำหรับแปลนพื้นและการวิเคราะห์พลังงาน",
+    "noClassification": "{{cls}} ไม่มีการอ้างอิงการจำแนกประเภท",
+    "noSystem": "{{cls}} ไม่ได้ถูกกำหนดให้อยู่ใน IfcSystem ใด",
+    "proxy": "องค์ประกอบ proxy ที่ยังไม่ได้แปลงเป็นชนิด IFC ที่เหมาะสม ({{pct}}% ขององค์ประกอบในโมเดลเป็น proxy) โปรดส่งออกใหม่จากโปรแกรมต้นทาง หรือแปลง family เป็นองค์ประกอบ IFC ที่มีชนิด",
+    "oldSchema": "ไฟล์ใช้สคีมา {{schema}} ควรอัปเกรดเป็น IFC4 หรือ IFC4X3 เพื่อใช้งานได้ครบทุกฟังก์ชัน",
+    "orphanOpening": "IfcOpeningElement ไม่ได้เชื่อมกับองค์ประกอบหลักผ่าน IfcRelVoidsElement ช่องเปิดที่ไม่มีเจ้าของทำให้เกิดข้อผิดพลาดด้านเรขาคณิตในโปรแกรมดูและส่งออก",
+    "spaceArea": "IfcSpace ไม่มีปริมาณ NetFloorArea ซึ่งจำเป็นสำหรับการวิเคราะห์พลังงาน ตารางห้อง และการถอดปริมาณ",
+    "noPort": "{{cls}} ไม่มีการเชื่อมต่อ IfcDistributionPort ส่วนงานระบบที่แยกเดี่ยวจะไม่ถูกรวมในการคำนวณการไหลและพลังงาน",
+    "sameElevation": "IfcBuildingStorey มีระดับ {{elev}} ม. เท่ากับชั้นอื่นในอาคารเดียวกัน ระดับซ้ำแสดงว่าตั้งค่าชั้นไม่ถูกต้อง"
   }
 }

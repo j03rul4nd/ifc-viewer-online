@@ -665,5 +665,35 @@
         "RULE_MISSING_TYPE": "Prática MEP: troços e terminais são dimensionados e especificados no seu tipo (p. ex. IfcDuctSegmentType); sem ele, as tabelas de sistemas ficam vazias."
       }
     }
+  },
+  "message": {
+    "noName": "O elemento não tem Name",
+    "noLongName": "{{cls}} não tem LongName",
+    "duplicateName": "Name \"{{name}}\" repetido entre elementos do mesmo nível",
+    "namePattern": "O Name \"{{name}}\" não cumpre o padrão {{pattern}}",
+    "noType": "O elemento não tem nenhum IfcTypeObject associado",
+    "duplicateGuid": "GlobalId \"{{guid}}\" duplicado (já aparece em #{{id}})",
+    "badGuid": "O GlobalId \"{{guid}}\" não é um GUID IFC válido: deve ter exatamente 22 caracteres do conjunto [0-9A-Za-z_$].",
+    "missingPset": "Falta o conjunto de propriedades obrigatório \"{{pset}}\"",
+    "emptyPropertyMany": "A propriedade \"{{prop}}\" de \"{{pset}}\" está vazia ou nula ({{n}} elementos).",
+    "emptyProperty": "A propriedade \"{{prop}}\" de \"{{pset}}\" está vazia ou nula.",
+    "noMaterial": "{{cls}} não tem material associado (IfcRelAssociatesMaterial).",
+    "directInBuilding": "O elemento está diretamente em IfcBuilding: deveria estar dentro de um IfcBuildingStorey.",
+    "mepClash": "{{a}} \"{{aName}}\" (instalações) colide com {{b}} \"{{bName}}\" (estrutura).",
+    "clash": "{{a}} \"{{aName}}\" colide com {{b}} \"{{bName}}\"",
+    "emptyStorey": "IfcBuildingStorey não contém elementos nem espaços.",
+    "headerDescription": "FILE_DESCRIPTION está vazio no cabeçalho STEP do IFC: adicione uma descrição da entrega para rastreabilidade.",
+    "headerAuthor": "FILE_NAME não indica autor no cabeçalho STEP do IFC.",
+    "headerResponsible": "O cabeçalho do IFC não indica autor nem organização: a ISO 19650 exige responsabilidade rastreável pela informação.",
+    "projectLongName": "IfcProject não tem LongName (nome oficial do projeto), necessário para entregas formais.",
+    "storeyElevation": "IfcBuildingStorey não tem Elevation definida, necessária para plantas e análise energética.",
+    "noClassification": "{{cls}} não tem referência de classificação.",
+    "noSystem": "{{cls}} não está atribuído a nenhum IfcSystem.",
+    "proxy": "Elemento proxy não convertido num tipo IFC próprio ({{pct}}% dos elementos do modelo são proxies). Exporte de novo a partir da aplicação de origem ou converta as famílias em elementos IFC com tipo.",
+    "oldSchema": "O ficheiro usa o esquema {{schema}}. Considere passar para IFC4 ou IFC4X3 para ter todas as funções.",
+    "orphanOpening": "IfcOpeningElement não está ligado a nenhum elemento hospedeiro por IfcRelVoidsElement: aberturas órfãs causam erros de geometria em visualizadores e exportadores.",
+    "spaceArea": "IfcSpace não tem a quantidade NetFloorArea, necessária para análise energética, quadros de áreas e medições.",
+    "noPort": "{{cls}} não tem ligação IfcDistributionPort: os segmentos isolados ficam fora dos cálculos de caudal e energia.",
+    "sameElevation": "IfcBuildingStorey partilha a cota {{elev}} m com outro piso do mesmo edifício: cotas repetidas indicam um nível mal configurado."
   }
 }

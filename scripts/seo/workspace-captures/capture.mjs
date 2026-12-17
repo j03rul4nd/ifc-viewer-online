@@ -94,6 +94,8 @@ const JOBS = {
   'rule-geometry-relations-stage-s2': { blog: 1, section: 'rules', h: 1000, light: true, run: async (p) => { await tab(p, /^Geometry and relations/); await p.getByRole('radio', { name: 'S2', exact: true }).first().click() } },
   'rule-tests-pass-fail': { blog: 1, section: 'rules', h: 800, run: async (p) => { await tab(p, /^Tests/); await button(p, /^Run/) } },
   'rule-coverage-matrix': { blog: 1, section: 'rules', h: 760, light: true, run: (p) => tab(p, /^Coverage/) },
+  'rule-geometry-relations-fix': { blog: 1, section: 'rules', h: 1000, light: true, perLang: true, run: async (p) => { await p.getByRole('tab').nth(1).click(); await p.waitForTimeout(800); await p.getByRole('radio', { name: 'S4', exact: true }).first().click(); await p.waitForTimeout(400); await p.locator('div:has(> span:text-is("PTA-01")) button, li:has(:text-is("PTA-01")) button, div:has(> :text-is("PTA-01")) button').first().click() } },
+  'rule-library-approval': { blog: 1, section: 'rules', h: 1000, light: true, run: (p) => tab(p, /^Library/) },
   'rule-library-version-review': { blog: 1, section: 'rules', h: 1000, run: async (p) => { await tab(p, /^Library/); await p.waitForTimeout(500); await p.getByText(/^What changed from/).first().evaluate((e) => { e.style.scrollMarginTop = '90px'; e.scrollIntoView({ block: 'start' }) }) } },
   'rule-library-author-cannot-approve': { blog: 1, section: 'rules', h: 1000, perLang: true, run: async (p) => {
     await p.getByRole('tab').last().click(); await p.waitForTimeout(600)
