@@ -416,7 +416,7 @@
     "brandLogo": "ロゴ",
     "brandLogoTooBig": "200 KB 未満の PNG、JPEG、WebP を使用してください。",
     "brandRemove": "ロゴを削除",
-    "exportHtml": "レポート",
+    "exportHtml": "品質ゲートのレポート",
     "exportPdf": "PDF",
     "exportBcf": "BCF ({{count}})",
     "report": {

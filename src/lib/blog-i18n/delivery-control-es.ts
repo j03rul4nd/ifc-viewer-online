@@ -155,8 +155,8 @@ const T: DeliveryControlText = {
       { title: 'Lee las especificaciones que fallan', body: 'Si una falla en todos los modelos, reescríbela antes de que la vea nadie más.' },
     ],
     shotIds: {
-      alt: 'Resultados de la revisión de entrega con el IDS de ejemplo: especificaciones fallidas listadas por modelo con el número de elementos',
-      caption: 'El IDS de ejemplo ejecutado sobre los modelos de demostración. Una especificación que falla en todos es un problema de redacción, no de modelado.',
+      alt: 'Revisión de entrega con el IDS de ejemplo: cuatro modelos, cuántas de las cinco especificaciones cumple cada uno y el resultado',
+      caption: 'El IDS de ejemplo ejecutado sobre los modelos de demostración. Solo cuentan como cumplidas las especificaciones que encontraron algo que revisar: un modelo sin losas no cumple la de losas, pero tampoco la incumple.',
     },
     try2: 'Cuando apruebe con tus propios modelos, envíalo junto con el enlace de control de entregas. Los subcontratistas ejecutan exactamente la misma revisión antes de entregar, así que la primera vez que veas su modelo, el IDS ya se habrá cumplido o ya se conocerán las carencias.',
     growH: 'Cómo hacer crecer el IDS a lo largo del proyecto',

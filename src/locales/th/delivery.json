@@ -416,7 +416,7 @@
     "brandLogo": "โลโก้",
     "brandLogoTooBig": "ใช้ไฟล์ PNG, JPEG หรือ WebP ขนาดไม่เกิน 200 KB",
     "brandRemove": "ลบโลโก้",
-    "exportHtml": "รายงาน",
+    "exportHtml": "รายงานด่านคุณภาพ",
     "exportPdf": "PDF",
     "exportBcf": "BCF ({{count}})",
     "report": {

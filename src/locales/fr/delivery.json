@@ -416,7 +416,7 @@
     "brandLogo": "Logo",
     "brandLogoTooBig": "Utilisez un PNG, JPEG ou WebP de moins de 200 Ko.",
     "brandRemove": "Retirer le logo",
-    "exportHtml": "Rapport",
+    "exportHtml": "Rapport du contrôle qualité",
     "exportPdf": "PDF",
     "exportBcf": "BCF ({{count}})",
     "report": {
