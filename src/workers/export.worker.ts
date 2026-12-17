@@ -11,6 +11,7 @@
 import { IfcAPI } from 'web-ifc'
 import { appendAuditPset, applyDiffs, findLossyLines, lineIdsOf, type AutoFixAudit } from './export-apply'
 import { stampIfcHeader, type IfcHeaderStamp } from '../lib/ifc-header'
+import { exportToolString } from '../lib/geo/site-convention'
 import type { EditDiff } from '../types'
 import { diffTargetId } from '../lib/edit-diff'
 
@@ -65,12 +66,14 @@ self.onmessage = async (e: MessageEvent<ExportInMsg>): Promise<void> => {
     const modelId = api.OpenModel(bytes)
 
     let saved: Uint8Array, schema: string | null, skippedDiffs: number
+    let siteRewritten = diffs.some((d) => d.type === 'SET_GEOREF')
     try {
       // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
       // their diffs are skipped and counted rather than written.
       const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
 
       skippedDiffs = applyDiffs(api, modelId, diffs, (diff, err) => {
+        if (diff.type === 'SET_GEOREF') siteRewritten = false
         console.warn('[export.worker] Skipped diff', diff.type, '#' + diffTargetId(diff), '—', String(err))
       }, lossy)
       if (audit) appendAuditPset(api, modelId, audit)
@@ -92,7 +95,9 @@ self.onmessage = async (e: MessageEvent<ExportInMsg>): Promise<void> => {
     // it is the one thing a receiving party would use to tell the file apart
     // from what was originally shipped. Stamping is opt-in through the message
     // so the caller stays in control of what goes in.
-    const result = stamp ? stampIfcHeader(saved, stamp) : saved
+    const signed = stamp?.preprocessorVersion === undefined ? stamp
+      : { ...stamp, preprocessorVersion: exportToolString(stamp.preprocessorVersion, bytes, siteRewritten) }
+    const result = signed ? stampIfcHeader(saved, signed) : saved
 
     const out: ExportOutMsg = { type: 'done', id, result, skippedDiffs, schema }
     ;(self as unknown as Worker).postMessage(out, { transfer: [result.buffer] })
