@@ -12,8 +12,8 @@ import { LOCALIZED_SHOTS } from './blog-localized-shots'
 //   - Prices of other vendors only where their official page shows one, with
 //     the date it was read. Our own prices are the planned ones of /pricing/.
 //   - Every picture is a capture of the design preview with sample data,
-//     in the language of the page (blog-localized-shots.ts). The ones still in
-//     Spanish say so in their caption.
+//     in the language of the page (blog-localized-shots.ts). The live-* ones say
+//     in their caption that they are in Spanish.
 //
 // One query, one page (no overlap with what already ranks):
 //   "ifc clash detection" / "clash detection online"     → ifc-clash-detection-browser
@@ -86,7 +86,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'feature-demo', step: 'clashes', free: 'viewer', role: 'team', talk: 'engineering' },
       { type: 'h2', text: 'The problem: 4,827 clashes and hardly any matter' },
       { type: 'p', text: 'We tested a real 94 MB IFC (the Shanghai Tower: 2,134 elements and 1.44 million triangles), all against all. Result: 4,827 clashes in 1,069 groups. Almost all of them were the façade against its own mullions and transoms, which in that file come as separate elements and not as parts of the curtain wall.' },
-      shot('clash-detection-4827-clashes-94mb-tower', 800, 491, 'Clash test on the Shanghai Tower IFC: 4,827 results in groups and the time each step took', 'Design preview with sample data, Spanish interface. Geometry read in 0.7 s and tests in about 8 s on a laptop, with no server.'),
+      shot('clash-detection-4827-clashes-94mb-tower', 1600, 982, 'Clash test on the Shanghai Tower IFC: 4,827 results in groups and the time each step took', 'Design preview with sample data. Geometry read in 0.7 s and tests in about 8 s on a laptop, with no server. This capture was taken on a busy computer, so its time is longer.'),
       { type: 'p', text: 'A tool that finds a lot of clashes is not doing you a favour. What counts is how fast you get to the short list.' },
       { type: 'explainer', scene: 'clash-void' },
       { type: 'h2', text: 'Hard and clearance tests, organised in a matrix' },
@@ -99,7 +99,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
         ],
       },
       { type: 'p', text: 'Tests are arranged in a matrix: which model or discipline against which, which IFC classes and systems, with what tolerance. The matrix is saved and reused on the next project, and there are templates per building type (housing, offices, hospital, industrial, infrastructure) that only create the tests for the disciplines you have loaded.' },
-      shot('clash-detection-test-matrix', 800, 491, 'Clash test matrix: architecture against structure and MEP, with tolerances', 'Design preview with sample data, Spanish interface.'),
+      shot('clash-detection-test-matrix', 1600, 982, 'Clash test matrix: architecture against structure and MEP, with tolerances', 'Design preview with sample data. With the rules of the current version, the default matrix leaves 109 clashes.'),
       { type: 'p', text: 'On the federated sample model (Hotel Vela: architecture, structure and MEP, 1,987 elements) the default matrix finds 117 clashes in 48 groups in 2.2 seconds: the roof against the air handling unit, the curtain wall against the slab, supply risers 1 mm from the slab. What you would expect to find.' },
       { type: 'h2', text: 'Removing the noise with ignore rules' },
       { type: 'p', text: 'Back to the tower. Two rules switched on by default, "insulation against wall or slab" and "façade against its framing", hide 1,569 of the 4,827 results. Others can be switched on (finishes against slab, same class, overlaps under 20 mm, furniture), and you can write your own by IFC class and by words in the name.' },
@@ -115,7 +115,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
         ],
       },
       { type: 'p', text: 'Each run adds a point to a trend chart (open, new, resolved, approved, hidden), which is the first thing to show at the weekly meeting. In one test we moved the MEP model 60 cm between runs: 117 → 590 (473 new) → 117, with "473 resolved since the previous run", and the original 117 kept their state.' },
-      shot('clash-detection-trend-cost-detail', 800, 491, 'Trend of clashes between runs, list ordered by estimated cost and the detail of one clash', 'Design preview with sample data, Spanish interface.'),
+      shot('clash-detection-trend-cost-detail', 1600, 1276, 'Trend of clashes between runs, list ordered by estimated cost and the detail of one clash', 'Design preview with sample data.'),
       { type: 'p', text: 'The list can also be ordered by the estimated cost of resolving each clash: a pipe through a concrete beam costs more than a cable grazing a suspended ceiling. It is an estimate (the cheaper element is the one that moves; it goes up when the clash is deep or goes through structure), and the screen marks it as such. It is not a quotation.' },
       { type: 'p', text: ['An honest note: identifying by GlobalId only works if your authoring tool keeps GlobalIds between exports. If they change on every export, read ', { text: 'why IFC GUIDs change on every export', to: 'ifc-guids-changing-every-export' }, ' first.'] },
       { type: 'h2', text: 'From the clash to the person responsible' },
@@ -131,9 +131,9 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: ['Not sure whether to use BCF 2.1 or 3.0? We have a ', { text: 'comparison of how each stores the camera', to: 'bcf-2-1-vs-3-0-viewpoints' }, '.'] },
       { type: 'h2', text: 'A report you can show' },
       { type: 'p', text: 'The coordination report carries the 10 most expensive clashes with their pictures, the trend, the estimated total and the breakdown by test, storey and person. It is printable HTML: save it as PDF and attach it to the minutes.' },
-      shot('clash-detection-coordination-report', 800, 491, 'Coordination report with pictures of the most expensive clashes', 'Design preview with sample data, Spanish interface.'),
+      shot('clash-detection-coordination-report', 1600, 982, 'Coordination report with pictures of the most expensive clashes', 'Design preview with sample data.'),
       { type: 'p', text: 'The list can also be reviewed on a phone: only the rows on screen are drawn. With the 4,827 results of the tower, sorting, filtering or changing a state takes under 100 ms.' },
-      shot('clash-detection-phone', 469, 1015, 'Clash list on a phone, in dark mode', 'Design preview with sample data, Spanish interface.'),
+      shot('clash-detection-phone', 780, 1688, 'Clash list on a phone, in dark mode', 'Design preview with sample data.'),
       { type: 'h2', text: 'And the client finds out without opening the model (preview, Project)' },
       { type: 'p', text: 'The same figures from the trend can go into the update the team sends to the client: "12 clashes resolved this week", with a link to a project page where they see the summary and the 3D view and can write a question that comes back to the team as a thread. They do not need an account.' },
       shot('client-update-clash-summary-template', 1600, 1266, 'Email template for the client with the block of resolved clashes', 'Design preview with sample data. Sending is switched off.'),
