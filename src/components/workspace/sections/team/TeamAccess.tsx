@@ -8,6 +8,7 @@ import { SoonBanner } from '../../Soon'
 import type { SectionProps } from '../../registry'
 import { DataList, Dialog, Field, Head, Panel, Primary, Quiet, SectionLabel, Tabs, fmtInt, inputClass, type Column } from '../../ui'
 import { useTeamTx, type TeamTx } from './i18n'
+import { useTx } from '../../i18n'
 import {
   AREAS, NO_ACCESS, OWNER_ROLE, TEMPLATES, assign, customRole, override, paidSeat, remove, risks, roleById, roleIn, seatOf, 
   seatsUsed, takesSeat, topLevel, visibleProjects, type Grants, type Person, type Refusal, type TeamRole,
@@ -29,7 +30,7 @@ const FROM_API: Record<ApiRole, string> = { owner: 'owner', admin: 'bim_manager'
 type Tab = 'people' | 'roles' | 'matrix'
 
 export default function TeamAccess({ data }: SectionProps) {
-  const tt = useTeamTx()
+  const tt = useTeamTx(), tx = useTx()
   const text = useMemo(() => accessText(tt), [tt])
   // A new account has only its owner until someone is invited.
   const [people, setPeople] = useState<Person[]>(() => (data.projects.length === 0 ? SAMPLE.slice(0, 1) : SAMPLE))
@@ -98,6 +99,7 @@ export default function TeamAccess({ data }: SectionProps) {
   return (
     <>
       <Head title={tt('Team')} sub={data.account.org} action={live ? undefined : <Primary onClick={() => setInviting(true)}>{tt('Invite people')}</Primary>} />
+      {!live && <p className="mb-4 text-[12.5px] text-[var(--text-dim)]">{tx('This is the design on sample data. Nothing here is saved yet.')}</p>}
       {live && <SoonBanner section="team" source={q.source} error={q.error} />}
       {err && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{err}</p>}
 
