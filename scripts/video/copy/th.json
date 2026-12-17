@@ -21,7 +21,9 @@
     "8 requirements": "ข้อกำหนด 8",
     "Walls carry a fire rating": "ผนังมีอัตราทนไฟ",
     "9 of 57 walls fail": "ผนัง 9 จาก 57 ชิ้นไม่ผ่าน",
-    "Missing type": "ประเภทหายไป"
+    "Missing type": "ประเภทหายไป",
+    "Check": "ตรวจสอบ",
+    "Home": "หน้าหลัก"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "โรงพยาบาลเหนือ: EIR ฉบับ C",
