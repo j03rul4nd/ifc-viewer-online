@@ -43,7 +43,7 @@ export default function NamingRuleEditor({ rule, onChange }: { rule: NamingRule;
             <option value=".">.</option>
           </select>
         </label>
-        <button type="button" onClick={() => onChange(preset())} className="ml-auto text-[11px] text-[var(--accent)] hover:underline">
+        <button type="button" onClick={() => onChange(preset())} className="ml-auto text-[11px] text-[var(--accent-text)] hover:underline">
           {t('requirements.naming.reset')}
         </button>
       </div>
@@ -66,7 +66,7 @@ export default function NamingRuleEditor({ rule, onChange }: { rule: NamingRule;
       </ol>
       {rule.f.length < 12 && (
         <button type="button" onClick={() => onChange({ ...rule, f: [...rule.f, { c: t('requirements.naming.newField') }] })}
-          className="self-start text-[11px] text-[var(--accent)] hover:underline">
+          className="self-start text-[11px] text-[var(--accent-text)] hover:underline">
           {t('requirements.naming.addField')}
         </button>
       )}

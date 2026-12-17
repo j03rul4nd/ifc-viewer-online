@@ -420,7 +420,7 @@ function IssueRow({
             <button
               onClick={() => onAddToBcf(issue)}
               title={t('issue.addToBcf')}
-              className="w-6 h-6 flex items-center justify-center rounded text-[10px] font-bold bg-[var(--surface-2)] text-[var(--text-faint)] border border-[var(--border)] hover:text-[var(--accent)] hover:border-[var(--accent)] active:bg-[var(--border)] transition-colors"
+              className="w-6 h-6 flex items-center justify-center rounded text-[10px] font-bold bg-[var(--surface-2)] text-[var(--text-faint)] border border-[var(--border)] hover:text-[var(--accent-text)] hover:border-[var(--accent)] active:bg-[var(--border)] transition-colors"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <path d="M5 1v8M1 5h8" />
@@ -709,7 +709,7 @@ function RemediationBlock({ ruleId, language, selectedTool, onSelectTool, detect
         href={guideUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 mt-2.5 text-[10px] font-medium text-[var(--accent)] hover:underline"
+        className="inline-flex items-center gap-1 mt-2.5 text-[10px] font-medium text-[var(--accent-text)] hover:underline"
       >
         {t('remediation.fullGuide')}
         <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -839,7 +839,7 @@ function RunButton({
       <div className="relative flex items-center shrink-0">
         <button
           disabled
-          className="flex items-center gap-1.5 px-3 h-8 rounded-lg text-[11px] font-medium text-[var(--accent)] border border-[var(--accent)]33 bg-[var(--accent)]0a cursor-not-allowed overflow-hidden"
+          className="flex items-center gap-1.5 px-3 h-8 rounded-lg text-[11px] font-medium text-[var(--accent-text)] border border-[var(--accent)]33 bg-[var(--accent)]0a cursor-not-allowed overflow-hidden"
         >
           {/* Animated fill behind the text */}
           {progress > 0 && (
@@ -1490,14 +1490,14 @@ function ExecutiveSummary({
                 className="flex items-center gap-2 flex-1 min-w-0 text-left py-1 px-1.5 rounded hover:bg-[var(--surface)] transition-colors group"
               >
                 <span className="text-[10px] font-mono text-[var(--text-faint)] w-3 shrink-0 text-center">{i + 1}</span>
-                <span className="text-[11px] text-[var(--text)] font-medium truncate flex-1 min-w-0 group-hover:text-[var(--accent)] transition-colors">
+                <span className="text-[11px] text-[var(--text)] font-medium truncate flex-1 min-w-0 group-hover:text-[var(--accent-text)] transition-colors">
                   {getRuleLabel(c.ruleId, language)}
                   <span className="text-[var(--text-faint)] font-mono ml-1.5">{c.count}</span>
                 </span>
                 <span className="text-[10px] font-mono font-semibold shrink-0" style={{ color: 'var(--ok)' }}>
                   {t('summary.points', { points: Math.max(1, Math.round(c.penalty)) })}
                 </span>
-                <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--text-faint)] group-hover:text-[var(--accent)] shrink-0 transition-colors">
+                <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--text-faint)] group-hover:text-[var(--accent-text)] shrink-0 transition-colors">
                   <path d="M4.5 2.5l4 3.5-4 3.5" />
                 </svg>
               </button>
@@ -1710,7 +1710,7 @@ function ValidationHistoryPanel({ onClose }: { onClose: () => void }) {
                     </span>
                   )}
                   {run.profileId && (
-                    <span className="text-[9px] text-[var(--accent)] border border-[var(--accent)]33 px-1 rounded font-mono bg-[var(--accent)]08">
+                    <span className="text-[9px] text-[var(--accent-text)] border border-[var(--accent)]33 px-1 rounded font-mono bg-[var(--accent)]08">
                       {run.profileId}
                     </span>
                   )}
@@ -2793,7 +2793,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
             )}
           </div>
         ) : isRunning ? (
-          <span className="text-[11px] text-[var(--accent)] font-mono animate-pulse">
+          <span className="text-[11px] text-[var(--accent-text)] font-mono animate-pulse">
             {t('validating', { progress })}
           </span>
         ) : null}
@@ -3359,7 +3359,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                   <path d="M8 4.5l2.5 3M10.5 4.5l-2.5 3" />
                 </svg>
                 <span className="text-[10px] text-[var(--text-faint)]">{t('waivers.mutedCount', { count: mutedCount })}</span>
-                <button onClick={unmuteAll} className="ml-auto text-[10px] font-medium text-[var(--accent)] hover:underline">
+                <button onClick={unmuteAll} className="ml-auto text-[10px] font-medium text-[var(--accent-text)] hover:underline">
                   {t('waivers.restoreAll')}
                 </button>
               </div>

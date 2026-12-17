@@ -8,6 +8,8 @@ import { STORY } from './home-story'
 import { SHOWCASE_COPY } from './home-showcase'
 import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
+import { FILM_COPY, clip } from './home-film'
+import { Loop } from './HomeFilm'
 import { WORKSPACE_COPY, clipFor, filmLabel, seeAll, type Clip } from './home-workspace'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 import { useState, type FormEvent } from 'react'
@@ -15,7 +17,7 @@ import { FOUNDER_COPY, HOME_SOURCE, fillFounder, founderLang, founderPath } from
 import { subscribeEmail } from '../../lib/subscribe'
 import { trackEmailCaptured } from '../../lib/analytics'
 
-// ── 2b. Founder list: the January 2027 waitlist, after the proof ─────────────
+// ── 5c. Founder list: the January 2027 waitlist, under the workspace ─────────────
 export function FounderListSection({ lang }: { lang: string }) {
   const l = founderLang(lang)
   const c = FOUNDER_COPY[l]
@@ -40,8 +42,8 @@ export function FounderListSection({ lang }: { lang: string }) {
   }
 
   return (
-    <section id="founder-list" {...{ [SECTION_ATTR]: 'founder' }} className={SECTION} aria-labelledby="founder-heading" data-testid="home-founder">
-      <div className="max-w-[1200px] mx-auto grid gap-8 lg:grid-cols-12">
+    <section id="founder-list" {...{ [SECTION_ATTR]: 'founder' }} className="pb-14 sm:pb-[88px] px-4 sm:px-7" aria-labelledby="founder-heading" data-testid="home-founder">
+      <div className="max-w-[1200px] mx-auto grid gap-8 lg:gap-12 lg:grid-cols-12 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-10">
         <div className="lg:col-span-6">
           <div className={LABEL}>{c.label}</div>
           <h2 id="founder-heading" className={H2} style={{ fontSize: 'clamp(22px, 5vw, 32px)' }}>{c.title}</h2>
@@ -70,7 +72,7 @@ export function FounderListSection({ lang }: { lang: string }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={c.placeholder}
-                  className="flex-1 min-w-0 h-11 px-3 text-[15px] rounded-[10px] bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] outline-none focus:border-[var(--accent)]"
+                  className="w-full sm:flex-1 min-w-0 h-11 shrink-0 px-3 text-[16px] sm:text-[15px] rounded-[10px] bg-[var(--bg)] border border-[var(--border-strong)] text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
                 />
                 <button
                   type="submit"
@@ -100,11 +102,11 @@ export function FounderListSection({ lang }: { lang: string }) {
 
 const SECTION = 'border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7'
 const LABEL = 'text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5'
-const H2 = 'font-semibold tracking-[-0.03em] m-0 text-balance'
+const H2 = 'font-semibold tracking-[-0.03em] leading-[1.12] m-0 text-balance'
 const H2_SIZE = { fontSize: 'clamp(24px, 6vw, 40px)' }
 const LINK = 'inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--accent-2)] no-underline hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer text-left'
 
-// ── 2. Proof: the Health Score capture ────────────────────────────────────────
+// ── 2. Proof: one model checked and repaired, in motion ────────────────────────────────────────
 export function ProofSection({ lang, onOpenUpload }: { lang: string; onOpenUpload: () => void }) {
   const c = STORY[homeLang(lang)].proof
   return (
@@ -120,32 +122,37 @@ export function ProofSection({ lang, onOpenUpload }: { lang: string; onOpenUploa
           </button>
         </div>
         <div className="lg:col-span-8">
-          <ShotFigure lang={lang} id="validation" />
+          <Loop source={clip('fix', homeLang(lang))} alt={FILM_COPY[homeLang(lang)].fixAlt} lang={lang} />
         </div>
       </div>
     </section>
   )
 }
 
-// ── 3. How it works: three numbered steps ─────────────────────────────────────
+// ── 3. How it works: three steps beside the real screen ───────────────────────
 export function HowSection({ lang }: { lang: string }) {
   const c = STORY[homeLang(lang)].how
   return (
     <section id="how" {...{ [SECTION_ATTR]: 'how' }} className={SECTION} aria-labelledby="how-heading">
-      <div className="max-w-[1200px] mx-auto">
-        <div className="max-w-[720px] mb-8 sm:mb-12">
+      <div className="max-w-[1200px] mx-auto grid gap-8 lg:gap-12 lg:grid-cols-12 items-center">
+        <div className="lg:col-span-5">
           <div className={LABEL}>{c.label}</div>
           <h2 id="how-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
+          <ol className="list-none m-0 mt-7 p-0 flex flex-col gap-6">
+            {c.steps.map((s, i) => (
+              <li key={s.title} className="grid grid-cols-[28px_1fr]">
+                <span className="text-[16px] font-semibold tabular-nums text-[var(--accent-2)]" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3 className="text-[16px] font-semibold tracking-tight m-0 mb-1">{s.title}</h3>
+                  <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] m-0">{s.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="list-none m-0 p-0 grid gap-4 sm:gap-6 md:grid-cols-3">
-          {c.steps.map((s, i) => (
-            <li key={s.title} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-              <div className="text-[24px] font-semibold tracking-tight mb-3 text-[var(--accent-2)]" aria-hidden="true">{i + 1}</div>
-              <h3 className="text-[16px] font-semibold tracking-tight m-0 mb-2">{s.title}</h3>
-              <p className="text-[14px] text-[var(--text-dim)] leading-[1.6] m-0">{s.body}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="lg:col-span-7">
+          <ShotFigure lang={lang} id="validation" />
+        </div>
       </div>
     </section>
   )
@@ -198,15 +205,15 @@ export function TrustSection({ lang, githubUrl, onNavigateToPrivacy }: { lang: s
           <div className="text-[13px] font-medium mb-2 sm:mb-2.5" style={{ color: 'var(--ok)' }}>{c.label}</div>
           <h2 id="trust-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
         </div>
-        <div className="lp-card-grid grid border border-[var(--border)] rounded-xl sm:rounded-2xl overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
           {c.items.map((it) => (
-            <div key={it.title} className="p-5 sm:p-6 bg-[var(--surface)]">
-              <h3 className="text-[15px] font-semibold tracking-tight m-0 mb-1.5">{it.title}</h3>
+            <div key={it.title}>
+              <h3 className="text-[16px] font-semibold tracking-tight m-0 mb-1.5">{it.title}</h3>
               <p className="text-[14px] text-[var(--text-dim)] leading-[1.55] m-0">{it.body}</p>
             </div>
           ))}
         </div>
-        <p className="text-[14px] text-[var(--text-dim)] mt-6 mb-3">{c.tools}</p>
+        <p className="text-[14px] text-[var(--text-dim)] mt-9 mb-3">{c.tools}</p>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <button type="button" onClick={onNavigateToPrivacy} className={LINK} style={{ color: 'var(--ok)' }}>
             <Icons.Lock size={12} />
@@ -276,10 +283,10 @@ export function PaidSection({ lang, deliveryHref, pricingHref, onPricingClick }:
   const c = STORY[homeLang(lang)].paid
   return (
     <section id="delivery-control" {...{ [SECTION_ATTR]: 'paid' }} className={SECTION} aria-labelledby="paid-heading">
-      <div className="max-w-[1200px] mx-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 sm:p-10 grid gap-8 lg:grid-cols-12">
+      <div className="max-w-[1200px] mx-auto grid gap-8 lg:gap-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div className={LABEL}>{c.label}</div>
-          <h2 id="paid-heading" className={H2} style={{ fontSize: 'clamp(22px, 5vw, 34px)' }}>{c.title}</h2>
+          <h2 id="paid-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
           <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-0">{c.body}</p>
         </div>
         <div className="lg:col-span-5 flex flex-col justify-center">
@@ -345,11 +352,9 @@ export function MoreSection({ lang, links, primary, rest }: {
             </li>
           ))}
         </ul>
-        <ul className="list-none m-0 mt-8 p-0 flex flex-wrap gap-2" data-testid="more-features">
-          {rest.map((f) => (
-            <li key={f.title} className="text-[13px] text-[var(--text-dim)] px-3 py-1.5 rounded-full border border-[var(--border)]" title={f.body}>{f.title}</li>
-          ))}
-        </ul>
+        <p className="text-[14px] text-[var(--text-dim)] leading-[1.8] mt-9 mb-0 max-w-[900px]" data-testid="more-features">
+          {rest.map((f, i) => <span key={f.title} title={f.body}>{i > 0 && ' · '}{f.title}</span>)}
+        </p>
       </div>
     </section>
   )

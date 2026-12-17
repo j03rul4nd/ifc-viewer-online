@@ -1,12 +1,11 @@
-// ─── Overview: "My checklist" ────────────────────────────────────────────────
-// The open items that are mine (personal lists, and shared items assigned to
-// me), overdue first, ticked right here. Kept in this browser.
+// ─── Checklists and goals, shared by Workflows and the overview ──────────────
+// Personal lists and the items of shared ones. Kept in this browser; what is
+// overdue and mine shows on the overview (NextSteps).
 
 import { useCallback, useEffect, useState } from 'react'
-import { Panel, SectionLabel, Quiet } from '../ui'
 import { useTx, type Tx } from '../i18n'
 import { MEMBERS } from './team/sample'
-import { myItems, toggleItem, type Checklist, type Goal } from '../../../lib/workspace-workflows/checklists'
+import { type Checklist, type Goal } from '../../../lib/workspace-workflows/checklists'
 import { loadGoals, loadLists, saveGoals, saveLists, STORE_EVENT } from '../../../lib/workspace-workflows/store'
 
 export const ME = 'me'
@@ -61,42 +60,4 @@ export function openWorkspace(path: string) {
   history.pushState(null, '', url)
   dispatchEvent(new PopStateEvent('popstate'))
   dispatchEvent(new Event('workspace:navigate'))
-}
-
-export default function MyChecklist() {
-  const tx = useTx()
-  const { lists, setLists } = useChecklists()
-  const mine = myItems(lists, ME, today())
-  const shown = mine.slice(0, 5)
-  const tick = (listId: string, id: string) => setLists(lists.map((l) => (l.id === listId ? toggleItem(l, id) : l)))
-  return (
-    <section aria-labelledby="mychecklist" className="mb-6" data-testid="ws-my-checklist">
-      <SectionLabel id="mychecklist">{tx('My checklist')}</SectionLabel>
-      <Panel className="p-4 sm:p-5">
-        {shown.length === 0
-          ? <p className="m-0 text-[13px] text-[var(--text-dim)]">{tx('Nothing open for you. Start a guided workflow or add items to a checklist.')}</p>
-          : <ul className="flex flex-col gap-2">
-              {shown.map((i) => (
-                <li key={i.list + i.id} className="flex items-start gap-2.5 min-w-0">
-                  <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={i.done} onChange={() => tick(i.list, i.id)} aria-label={i.text} />
-                  <div className="flex-1 min-w-0">
-                    <p className="m-0 text-[13px] [overflow-wrap:anywhere]">{i.text}</p>
-                    <p className="m-0 text-[11.5px] text-[var(--text-faint)]">
-                      {i.listTitle}
-                      {i.due && <> · <span className={i.overdue ? 'text-[var(--warn)]' : ''}>{i.overdue ? tx('Overdue since {{date}}', { date: i.due }) : tx('Due {{date}}', { date: i.due })}</span></>}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>}
-        <div className="mt-3 flex flex-wrap gap-2 items-center justify-between">
-          <p className="m-0 text-[12px] text-[var(--text-faint)]">{mine.length > shown.length ? tx('{{n}} more open', { n: mine.length - shown.length }) : ''}</p>
-          <div className="flex gap-2">
-            <Quiet onClick={() => openWorkspace('workflows')}>{tx('Guided workflows')}</Quiet>
-            <Quiet onClick={() => openWorkspace('workflows/checklists')}>{tx('Open checklists')}</Quiet>
-          </div>
-        </div>
-      </Panel>
-    </section>
-  )
 }

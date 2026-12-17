@@ -1,5 +1,6 @@
 {
   "entry": "Tour",
+  "entryFull": "Tour e reuniões",
   "autoTitle": "Tour de validação",
   "player": {
     "stepOf": "Passo {{current}} de {{total}}",

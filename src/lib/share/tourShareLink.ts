@@ -47,7 +47,16 @@ export interface TourShareStep {
   b?: string
   /** Analysis metric this stop shows (a SolarMetric id); the player only recolours. */
   am?: SolarMetric
+  /**
+   * Section planes, 6 numbers each: a point and the side cut away. `[]` means
+   * "no cuts"; absent means the stop never recorded them. Optional at the same
+   * version, like `b` and `am`.
+   */
+  x?: number[][]
 }
+
+/** A stop carries a section box at most: six planes. */
+export const MAX_SHARE_PLANES = 6
 
 const isSolarMetric = (v: unknown): v is SolarMetric =>
   typeof v === 'string' && (SOLAR_METRICS as readonly string[]).includes(v)
@@ -113,6 +122,10 @@ function sanitizePayload(raw: unknown): TourSharePayload | null {
     }
     if (typeof st.b === 'string' && st.b.trim()) out.b = st.b.trim().slice(0, MAX_SHARE_BODY)
     if (isSolarMetric(st.am)) out.am = st.am
+    if (Array.isArray(st.x)) {
+      out.x = st.x.filter((p): p is number[] =>
+        Array.isArray(p) && p.length === 6 && p.every((n) => typeof n === 'number' && Number.isFinite(n))).slice(0, MAX_SHARE_PLANES)
+    }
     steps.push(out)
   }
 
@@ -144,6 +157,11 @@ export function tourToPayload(tour: Tour, templateId?: string | null): TourShare
       const body = step.body?.trim()
       if (body) out.b = body.slice(0, MAX_SHARE_BODY)
       if (isSolarMetric(step.analysisMetric)) out.am = step.analysisMetric
+      // step.notes is left out on purpose: the presenter's notes are private.
+      if (step.clippingPlanes) {
+        out.x = step.clippingPlanes.slice(0, MAX_SHARE_PLANES).map(({ location: l, direction: d }) =>
+          [l.x, l.y, l.z, d.x, d.y, d.z].map((n) => Math.round(n * 1000) / 1000))
+      }
       return out
     }),
   }
@@ -172,6 +190,11 @@ export function payloadToTour(payload: TourSharePayload): Tour {
       ...(s.h?.length ? { highlightedExpressIds: s.h } : {}),
       ...(s.b ? { body: s.b } : {}),
       ...(s.am ? { analysisMetric: s.am } : {}),
+      ...(s.x ? {
+        clippingPlanes: s.x.map((p) => ({
+          location: { x: p[0], y: p[1], z: p[2] }, direction: { x: p[3], y: p[4], z: p[5] },
+        })),
+      } : {}),
     })),
   }
 }

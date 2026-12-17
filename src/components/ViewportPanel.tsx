@@ -31,6 +31,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useIsMobile } from '../hooks/useIsMobile'
+import { useShortTouch } from '../hooks/useShortTouch'
 import { MobileSheet } from './mobile/MobileSheet'
 import { useViewportPanel } from '../hooks/useViewportPanel'
 import { useLaneStore } from '../stores/laneStore'
@@ -100,6 +101,7 @@ export function ViewportPanel({
   anchor = 'center', centerShift, maxHeight, peek = false, collapseKey = null, children,
 }: ViewportPanelProps) {
   const isMobile = useIsMobile()
+  const short = useShortTouch()
 
   // One-at-a-time and Escape-to-close come from being a ViewportPanel, not from
   // each panel remembering to wire them. The rules live in lib/ui/panel-registry;
@@ -150,7 +152,12 @@ export function ViewportPanel({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.2 }}
-            className="absolute left-3 right-3 z-20 pointer-events-auto select-none flex flex-col"
+            // The wrapper spans the whole viewport under the top chrome while the
+            // card hugs its content, so it must not take touches: it used to,
+            // and with the measure, section or plan dock open no tap, orbit or
+            // pinch reached the model at all. Only the card is interactive.
+            className="absolute left-3 right-3 z-20 pointer-events-none select-none flex flex-col"
+            data-viewport-panel={id}
             // ── THE SAME RULE AS THE OTHER TWO FORMS ──────────────────────────
             // Anchored top AND bottom rather than given a height: bottom above
             // the floating nav (its own token, not a copied number — the pill
@@ -172,7 +179,7 @@ export function ViewportPanel({
                 the anatomy every other form already follows — header fixed, body
                 scrolls, footer pinned. Scrolling the whole card took the header
                 with it, which is the one thing a header must not do. */}
-            <div className="glass-md border border-[var(--border-strong)] rounded-[14px] overflow-hidden shadow-2xl flex flex-col min-h-0 max-h-full">
+            <div className="glass-md pointer-events-auto border border-[var(--border-strong)] rounded-[14px] overflow-hidden shadow-2xl flex flex-col min-h-0 max-h-full">
               {children}
             </div>
           </motion.div>
@@ -205,7 +212,8 @@ export function ViewportPanel({
     // To the LEFT of the rail, which is the panel's own minimised form. Sharing
     // the edge with it would put the card on top of the control that closes it.
     right: 'var(--panel-rail-clearance)',
-    top: '3.5rem',
+    // A phone held sideways has no height to leave empty above the card.
+    top: short ? '0.5rem' : '3.5rem',
     bottom: laneBottomCss(overDrawer),
   }
   if (maxHeight) style.maxHeight = maxHeight

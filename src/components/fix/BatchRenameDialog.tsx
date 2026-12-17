@@ -232,7 +232,7 @@ export default function BatchRenameDialog({
                 type="button"
                 data-testid="batch-rename-reset"
                 onClick={reset}
-                className="ml-auto text-[11px] font-medium text-[var(--accent)] hover:underline"
+                className="ml-auto text-[11px] font-medium text-[var(--accent-text)] hover:underline"
               >
                 {t('batchFix.dialog.reset')}
               </button>
@@ -268,7 +268,7 @@ export default function BatchRenameDialog({
                 // Keep the caret where it is: the chip inserts at the cursor.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertToken(token)}
-                className="h-6 px-2 rounded-full text-[11px] font-mono border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+                className="h-6 px-2 rounded-full text-[11px] font-mono border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--accent-text)] hover:border-[var(--accent)] transition-colors"
               >
                 {token}
               </button>

@@ -54,6 +54,8 @@ const NOT_YET_MIGRATED = new Set([
   'SceneBackgroundMenu.tsx',
   'SceneContextMenu.tsx',
   'UploadOverlay.tsx',
+  // The presenter's black screen: one button, no content.
+  'meeting/StageOverlays.tsx',
   'blog/CopyForAI.tsx',
   'dashboard/AdminView.tsx',
   'mobile/IdsFailurePager.tsx',
@@ -66,6 +68,14 @@ const NOT_YET_MIGRATED = new Set([
   // A tour's spotlight and a phone's "more" menu, not dialogs.
   'workspace/GuidedTour.tsx',
   'workspace/WorkspacePreview.tsx',
+  // Full screens, not dialogs: the scene editor (like ClipStudio) and the page a client sees.
+  'workspace/studio/Studio.tsx',
+  'workspace/sections/ClientPages.tsx',
+  // A menu that opens by its button; the layer is only its backdrop on a phone.
+  'workspace/Pop.tsx',
+  // Queued: the search palette and the full-screen file viewer.
+  'workspace/search/CommandPalette.tsx',
+  'workspace/sections/FilePreview.tsx',
   // The paid workspace's own dialog, queued: every workspace screen goes through it.
   'workspace/ui.tsx',
 ])

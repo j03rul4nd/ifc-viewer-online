@@ -7,7 +7,7 @@ import type { SampleProject } from '../sample-data'
 import type { SectionProps } from '../registry'
 import {
   Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, Field, Toggle,
-  SettingGroup, SettingRow, scoreColor, fmtInt, inputClass, notifyNav,
+  SettingGroup, SettingRow, scoreColor, fmtInt, inputClass, notifyNav, Banner,
 } from '../ui'
 import { featureName } from './Overview'
 import { useTx } from '../i18n'
@@ -15,6 +15,9 @@ import VersionCompare from './pro/VersionCompare'
 import ClientLinks from './pro/ClientLinks'
 import MonthSummary from './pro/MonthSummary'
 import { useP } from './pro/pro-i18n'
+import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProjects'
+import { useProjects } from '../../../lib/workspace/projects/store'
+import { useJ } from './projects/strings'
 
 
 const PROFILES = ['Health Score only', 'ISO 19650 basics', 'IDS CatSalut', 'EIR Ajuntament de Sabadell 2026']
@@ -56,32 +59,6 @@ export function ProjectList({ projects, onOpen }: { projects: SampleProject[]; o
   )
 }
 
-function NewProjectDialog({ onClose }: { onClose: () => void }) {
-  const tx = useTx()
-  const [f, setF] = useState({ name: '', client: '', discipline: 'ARQ', profile: PROFILES[0] })
-  return (
-    <Dialog title={tx("New project")} onClose={onClose}
-      footer={<><Quiet onClick={onClose}>{tx("Cancel")}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={onClose}>{tx("Create project")}</Primary></>}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label={tx("Name")} className="sm:col-span-2"><input className={inputClass} value={f.name} placeholder={tx("Hospital Comarcal — Ampliación")} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-        <Field label={tx("Client")} hint={tx("Shown on certificates.")}><input className={inputClass} value={f.client} onChange={(e) => setF({ ...f, client: e.target.value })} /></Field>
-        <Field label={tx("Discipline")}>
-          <select className={inputClass} value={f.discipline} onChange={(e) => setF({ ...f, discipline: e.target.value })}>
-            {['ARQ', 'EST', 'MEP', 'ARQ + MEP', 'Federated'].map((d) => <option key={d}>{d}</option>)}
-          </select>
-        </Field>
-        <Field label={tx("Checked against")} className="sm:col-span-2" hint={tx("Every delivery is scored with this. Changing it later rescores the history.")}>
-          <select className={inputClass} value={f.profile} onChange={(e) => setF({ ...f, profile: e.target.value })}>
-            {PROFILES.map((p) => <option key={p} value={p}>{tx(p)}</option>)}
-            <option>{tx("Upload an IDS file…")}</option>
-          </select>
-        </Field>
-      </div>
-      <p className="mt-4 text-[12px] text-[var(--text-dim)]">{tx("Next you'll add the first delivery. Projects are free to create; only cloud jobs use credits.")}</p>
-    </Dialog>
-  )
-}
-
 const DETAIL_TABS = [
   { id: 'deliveries', label: 'Deliveries' },
   { id: 'jobs', label: 'Cloud jobs' },
@@ -90,8 +67,10 @@ const DETAIL_TABS = [
 ] as const
 type DetailTab = (typeof DETAIL_TABS)[number]['id'] | 'links'
 
-function ProjectDetail({ project, data, actions, onBack }: SectionProps & { project: SampleProject; onBack: () => void }) {
+/** A project of the sample account: to look around in. What it offers to do starts a real one. */
+function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & { project: SampleProject; onBack: () => void; onNew: () => void }) {
   const tx = useTx()
+  const j = useJ()
   const [tab, setTab] = useState<DetailTab>('deliveries')
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [alerts, setAlerts] = useState(true)
@@ -109,7 +88,8 @@ function ProjectDetail({ project, data, actions, onBack }: SectionProps & { proj
     <>
       <button onClick={onBack} className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx("← Projects")}</button>
       <Head title={project.name} sub={tx('{{client}} · {{discipline}} · checked against {{profile}}', { client: project.client, discipline: project.discipline, profile: tx(PROFILES[0]) })}
-        action={<><Quiet onClick={actions.newJob}>{tx("Run a job")}</Quiet><Primary>{tx("Add delivery")}</Primary></>} />
+        action={<><Quiet onClick={actions.newJob}>{tx("Run a job")}</Quiet><Primary onClick={onNew}>{tx("Add delivery")}</Primary></>} />
+      <Banner tone="info" title={j('This is a sample project. Create your own to add deliveries.')} action={<Quiet onClick={onNew}>{tx("New project")}</Quiet>} />
 
       <div className="grid gap-3 grid-cols-3 mb-5" data-tour="kpis">
         {[[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [tx('Open issues'), fmtInt(last.issues)], [tx('Deliveries'), project.versions.length]].map(([k, v]) => (
@@ -232,8 +212,16 @@ export default function Projects(props: SectionProps) {
     return [...f].sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : sort === 'score_asc' ? last(a).score - last(b).score : last(b).date.localeCompare(last(a).date))
   }, [data.projects, q, sort])
 
+  const j = useJ()
+  const real = useProjects()
+  const dialog = newOpen && <NewProject onClose={() => setNewOpen(false)} onCreated={(id) => { setNewOpen(false); setOpen(id) }} />
+
+  // The user's own projects first; the sample ones only until there is one.
+  const mine = real.find((p) => p.id === open)
+  if (mine) return <RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} />
   const project = data.projects.find((p) => p.id === open)
-  if (project) return <ProjectDetail {...props} project={project} onBack={() => setOpen(null)} />
+  if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>
+  if (real.length > 0) return <><RealList projects={real} onOpen={setOpen} onNew={() => setNewOpen(true)} />{dialog}</>
   return (
     <>
       <Head title={tx("Projects")} sub={tx("Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.")}
@@ -242,18 +230,19 @@ export default function Projects(props: SectionProps) {
         <Empty title={tx("No projects yet")} body={tx("A project groups the deliveries of one model. Upload the first one and every later version is compared against it automatically.")} action={<Primary onClick={() => setNewOpen(true)}>{tx("Create a project")}</Primary>} />
       ) : (
         <>
+          <Banner tone="info" title={j('Sample projects')}>{j('Create your own and these go away. Yours stay on this device: models are checked in your browser and not uploaded.')}</Banner>
           <MonthSummary />
           <div className="flex flex-col sm:flex-row gap-2 mb-3">
             <input data-tour="project-search" type="search" aria-label={tx("Search projects")} placeholder={tx("Search by project or client")} className={`${inputClass} sm:max-w-[320px]`} value={q} onChange={(e) => setQ(e.target.value)} />
             <select aria-label={tx("Sort projects")} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
               <option value="recent">{tx("Latest delivery first")}</option><option value="score_asc">{tx("Lowest score first")}</option><option value="name">{tx("Name")}</option>
             </select>
-            <span className="sm:ml-auto self-center text-[12px] text-[var(--text-faint)]"><button className="hover:text-[var(--text)]">{tx("Show archived (0)")}</button></span>
           </div>
           {list.length === 0 ? <Empty title={tx("No project matches")} body={tx('Nothing called “{{q}}”. Check the spelling or search by client.', { q })} /> : <div data-tour="project-list"><ProjectList projects={list} onOpen={setOpen} /></div>}
         </>
       )}
-      {newOpen && <NewProjectDialog onClose={() => setNewOpen(false)} />}
+      <BackupBar restoreOnly />
+      {dialog}
     </>
   )
 }

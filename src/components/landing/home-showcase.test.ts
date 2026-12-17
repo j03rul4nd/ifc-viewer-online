@@ -44,12 +44,12 @@ describe('home page pictures: the files', () => {
     expect(existsSync(pub(`${HOME_IMAGE_DIR}${HERO_MOBILE.file}`))).toBe(true)
   })
 
-  it('the .jpg names who made it and says it is a screen capture', () => {
+  it('the .jpg names who made it and how: the film still is a render, the rest are screen captures', () => {
     for (const img of IMAGES) {
       const xmp = readXmp(readFileSync(pub(`${HOME_IMAGE_DIR}${img.file}.jpg`)))
       expect(xmp, img.file).toContain('IFC Viewer Online')
       expect(xmp, img.file).toContain('OpenStreetMap')
-      expect(xmp, img.file).toContain('digitalsourcetype/screenCapture')
+      expect(xmp, img.file).toContain(img === HERO_IMAGE ? 'digitalsourcetype/digitalCreation' : 'digitalsourcetype/screenCapture')
     }
   })
 
@@ -59,7 +59,7 @@ describe('home page pictures: the files', () => {
 
   it('the scene behind the first picture opens models that ship with the site', () => {
     const models = new URLSearchParams(HERO_SCENE_QUERY).get('model')!.split(',')
-    expect(models.length).toBe(3)
+    expect(models).toHaveLength(1)
     for (const m of models) expect(existsSync(pub(m)), m).toBe(true)
   })
 
@@ -84,9 +84,9 @@ describe('home page pictures: every language', () => {
         expect(s.alt, id).not.toBe(s.title)
       }
       // The numbers the validation capture shows are the numbers the text quotes.
-      expect(c.shots.validation.body).toMatch(/88/)
-      expect(c.shots.validation.body).toMatch(/158/)
-      expect(c.shots.validation.alt).toMatch(/316/)
+      expect(c.shots.validation.body).toMatch(/78/)
+      expect(c.shots.validation.body).toMatch(/507/)
+      expect(c.shots.validation.alt).toMatch(/844/)
       for (const r of COMPARE_ROWS) for (const k of ['label', 'us', 'solibri', 'flinker'] as const) expect(c.compare.rows[r][k].trim(), `${r}.${k}`).not.toBe('')
       // Competitors' prices as they publish them, and the day they were read.
       expect(c.compare.rows.price.solibri.replace(/[\s.,]/g, '')).toMatch(/99.*2772/)
@@ -114,19 +114,19 @@ describe('home page pictures: every language', () => {
 describe('home page: where the pictures sit', () => {
   const src = read('src/components/Landing.tsx')
 
-  it('opens with the capture of the viewer, inside the header', () => {
+  it('opens with the film loop over its still, inside the header', () => {
     const header = src.slice(src.indexOf('<header'), src.indexOf('</header>'))
     expect(header).toContain('<HeroFigure')
     expect(header).not.toContain('<HeroPreview')
   })
 
-  it('drops the generated picture: every image on the page is a capture', () => {
+  it('shows no generated illustration', () => {
     expect(src).not.toContain('<HeroPreview')
     expect(src).not.toMatch(/alt="Illustration:/)
   })
 
-  it('tells the story in order: proof, steps, jobs, trust, comparison, paid step, the rest', () => {
-    const order = ['<ProofSection', '<HowSection', '<JobsSection', '<TrustSection', '<CompareSection', '<PaidSection', '<MoreSection'].map((t) => src.indexOf(t))
+  it('tells the story in order: proof, clips, steps, jobs, trust, comparison, paid step, the rest', () => {
+    const order = ['<ProofSection', '<ShowSection', '<HowSection', '<JobsSection', '<TrustSection', '<CompareSection', '<WorkspaceSection', '<FounderListSection', '<PaidSection', '<MoreSection'].map((t) => src.indexOf(t))
     expect(order.every((n) => n > 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })

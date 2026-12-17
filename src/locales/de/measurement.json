@@ -58,22 +58,22 @@
   },
   "steps": {
     "idle": "Werkzeug wählen",
-    "first-point": "Ersten Punkt anklicken",
-    "second-point": "Zweiten Punkt anklicken",
-    "next-point": "Nächsten Punkt anklicken",
-    "pick-face": "Fläche anklicken, um ihren Inhalt zu messen",
-    "angle-first": "Punkt auf dem ersten Schenkel anklicken",
-    "angle-vertex": "Scheitelpunkt des Winkels anklicken",
-    "angle-end": "Punkt auf dem zweiten Schenkel anklicken",
-    "pick-plane-face": "Fläche anklicken, von der aus gemessen wird",
-    "perpendicular-target": "Punkt anklicken, bis zu dem gemessen wird",
-    "point": "Punkt anklicken, um seine Koordinaten zu sehen",
-    "element-a": "Erstes Bauteil anklicken",
-    "element-b": "Zweites Bauteil anklicken",
-    "headroom-point": "Boden (oder Decke) anklicken, um die lichte Höhe zu messen",
+    "first-point": "Ersten Punkt wählen",
+    "second-point": "Zweiten Punkt wählen",
+    "next-point": "Nächsten Punkt wählen",
+    "pick-face": "Fläche wählen, um ihren Inhalt zu messen",
+    "angle-first": "Punkt auf dem ersten Schenkel wählen",
+    "angle-vertex": "Scheitelpunkt des Winkels wählen",
+    "angle-end": "Punkt auf dem zweiten Schenkel wählen",
+    "pick-plane-face": "Fläche wählen, von der aus gemessen wird",
+    "perpendicular-target": "Punkt wählen, bis zu dem gemessen wird",
+    "point": "Punkt wählen, um seine Koordinaten zu sehen",
+    "element-a": "Erstes Bauteil wählen",
+    "element-b": "Zweites Bauteil wählen",
+    "headroom-point": "Boden (oder Decke) wählen, um die lichte Höhe zu messen",
     "computing": "Wird gemessen…",
-    "route-start": "Startpunkt der Route anklicken",
-    "route-end": "Endpunkt anklicken"
+    "route-start": "Startpunkt der Route wählen",
+    "route-end": "Endpunkt wählen"
   },
   "keys": {
     "axisLock": "Achse sperren",
@@ -163,7 +163,10 @@
     "showAll": "Alle einblenden",
     "clearAll": "Alle löschen",
     "confirmClear": "{{count}} löschen?",
-    "confirmClear_other": "{{count}} löschen?"
+    "confirmClear_other": "{{count}} löschen?",
+    "deleted_one": "{{count}} Messung gelöscht",
+    "deleted_other": "{{count}} Messungen gelöscht",
+    "undoChange": "Rückgängig"
   },
   "export": {
     "name": "Name",
@@ -177,7 +180,19 @@
     "check": "Prüfung",
     "note": "Notiz",
     "on": "Auf",
-    "elevation": "Höhe (m ü. NN)"
+    "elevation": "Höhe (m ü. NN)",
+    "report": "PDF-Bericht",
+    "reportHint": "Ein PDF mit Ansicht, Summen, Tabelle und einem Grundriss je Geschoss mit den Messungen",
+    "reportReady": "Bericht fertig",
+    "more": "Weitere Formate",
+    "working": "Wird vorbereitet…",
+    "failed": "Die Datei konnte nicht erstellt werden. Versuche es noch einmal.",
+    "xlsx": "Excel",
+    "dxf": "DXF-Grundriss",
+    "dxfHint": "Die Grundrisse mit den Messungen auf einem eigenen Layer, für CAD",
+    "drawing": "Als Plan öffnen",
+    "drawingHint": "Öffnet die Grundrisse mit den Messungen neben dem Modell",
+    "detail": "Detail"
   },
   "section": {
     "title": "Schnitt",
@@ -248,11 +263,13 @@
     "note": "Hüllquader entlang der Modellachsen."
   },
   "mobile": {
+    "hint": "Punkt antippen. Halten zum genauen Zielen.",
     "list": "Liste",
     "options": "Optionen",
     "latest": "Zuletzt",
     "levels": "Geschosse",
-    "position": "Schnittposition"
+    "position": "Schnittposition",
+    "adjust": "Punkt ziehen"
   },
   "rules": {
     "extrusion": "Höhe → Volumen",
@@ -335,8 +352,8 @@
   },
   "notice": {
     "no-surface": "Über oder unter diesem Punkt ist nichts",
-    "no-element": "Auf ein Bauteil des Modells klicken",
-    "same-element": "Das ist dasselbe Bauteil – ein anderes anklicken",
+    "no-element": "Ein Bauteil des Modells wählen",
+    "same-element": "Das ist dasselbe Bauteil – ein anderes wählen",
     "no-geometry": "Dieses Bauteil hat keine messbare Geometrie",
     "route-no-map": "Routen im Freien brauchen die Karte",
     "route-no-network": "Straßen konnten nicht gelesen werden (OpenStreetMap ausgelastet?) – erneut versuchen",
@@ -346,9 +363,9 @@
     "route-unavailable": "Routen sind hier nicht verfügbar"
   },
   "session": {
-    "open": "Öffnen",
+    "open": "Datei öffnen",
     "openHint": "Messungsdatei (.json) öffnen und zur Liste hinzufügen",
-    "save": "Speichern",
+    "save": "Als Datei speichern",
     "saveHint": "Alle Messungen – mit Anforderungen, Höhen und Notizen – als .json speichern, um sie wieder zu öffnen oder zu teilen",
     "offer_one": "{{count}} Messung aus Ihrer letzten Sitzung mit diesen Modellen",
     "offer_other": "{{count}} Messungen aus Ihrer letzten Sitzung mit diesen Modellen",
@@ -365,7 +382,9 @@
       "not-json": "Die Datei ist kein gültiges JSON.",
       "not-measurements": "Die Datei ist keine Messungsdatei.",
       "newer-version": "Die Datei wurde mit einer neueren Version gespeichert – Seite neu laden und erneut versuchen."
-    }
+    },
+    "unsaved": "Dieser Browser lässt kein Speichern zu. Lade eine Datei herunter, damit deine Messungen nicht verloren gehen.",
+    "openFile": "Gespeicherte Datei öffnen"
   },
   "anchor": {
     "terrain": "Gelände",
@@ -397,5 +416,20 @@
       "car": "Auto mit der zulässigen Höchstgeschwindigkeit, Einbahnstraßen beachtet; ohne Verkehr, Ampeln und Parken."
     },
     "guessed": "{{m}} ohne modellierten Boden oder Tür"
+  },
+  "report": {
+    "title": "Messbericht",
+    "count": "Messungen",
+    "page": "Seite {{n}} von {{total}}",
+    "scale": "Maßstab",
+    "detailView": "gemessener Bereich",
+    "noPlan": "Der Grundriss konnte hier nicht geschnitten werden: Nur die Messungen sind zu sehen.",
+    "planAt": "Grundriss auf {{height}}",
+    "madeWith": "Erstellt mit IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Den nächsten mit Ihrem Firmenlogo versenden.",
+    "cta": "Project ansehen",
+    "dismiss": "Schließen"
   }
 }

@@ -9,7 +9,7 @@ import { useTx } from '../i18n'
 import { auditCsv } from './audit-csv'
 
 const STATES: Record<ApiVersion['state'], [string, string]> = {
-  wip: ['Work in progress', 'var(--text-faint)'], shared: ['Shared', 'var(--warn)'],
+  wip: ['Work in progress', 'var(--text-faint)'], shared: ['Shared', 'var(--info)'],
   published: ['Published', 'var(--ok)'], archived: ['Archived', 'var(--text-faint)'],
 }
 const REASONS: Record<string, string> = {

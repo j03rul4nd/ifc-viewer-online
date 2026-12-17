@@ -1,0 +1,241 @@
+// ─── Workspace projects: the model of record ─────────────────────────────────
+// A project groups the deliveries of one model. Each delivery is a real check
+// of a real file: its score, what it found, the file's SHA-256, and what
+// changed against the delivery before it. Pure functions `(projects, …) →
+// projects`, so the screen, the tests and a server store share the rules.
+
+import type { ValidationIssue } from '../../../types'
+
+/** What every delivery of a project is checked against. */
+export type ProjectCheck =
+  | { kind: 'profile'; id: string }
+  | { kind: 'ids'; name: string; xml: string }
+
+export interface IdsOutcome { passed: number; failed: number; total: number; failing: Array<{ name: string; failed: number }> }
+
+export interface Delivery {
+  id: string
+  label: string
+  /** ISO date and time of the check. */
+  at: string
+  fileName: string
+  size: number
+  sha256: string
+  score: number
+  total: number
+  errors: number
+  warnings: number
+  byRule: Record<string, number>
+  newIssues: number
+  fixedIssues: number
+  ids?: IdsOutcome
+  /** Key of the check it ran with: two deliveries compare fairly only when it matches. */
+  checkKey: string
+  note?: string
+  /** The file in Files (lib/workspace/cde), while it is kept on this device. */
+  fileId?: string
+}
+
+export interface Project {
+  id: string
+  name: string
+  client: string
+  discipline: string
+  check: ProjectCheck
+  /** Lowest Health Score a delivery may have, or null when there is no minimum. */
+  minScore: number | null
+  created: string
+  updated: string
+  archived?: boolean
+  deliveries: Delivery[]
+}
+
+export const MAX_PROJECTS = 200
+export const MAX_DELIVERIES = 100
+/** Issues kept per delivery for comparing; the counts are always complete. */
+export const MAX_STORED_ISSUES = 20_000
+
+/** One issue as stored: short keys, there can be thousands. */
+export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string }
+
+export const toStored = (i: ValidationIssue): StoredIssue => ({ r: i.ruleId, s: i.severity, g: i.globalId, c: i.ifcClass, n: i.elementName, m: i.message })
+
+/** Errors first, so a cap never hides one behind an info. */
+export function storable(issues: readonly ValidationIssue[], max = MAX_STORED_ISSUES): StoredIssue[] {
+  const rank = { error: 0, warning: 1, info: 2 }
+  const out = issues.map(toStored)
+  return out.length <= max ? out : out.sort((a, b) => rank[a.s] - rank[b.s]).slice(0, max)
+}
+
+/**
+ * The same problem in two versions of a model: same rule on the same GlobalId.
+ * STEP numbers change on every export, so they never take part; an issue of
+ * the file itself is told apart by its text with the numbers taken out.
+ */
+export const issueKey = (i: StoredIssue): string => (i.g ? `${i.r}|${i.g}` : `${i.r}|${i.c}|${i.n}|${i.m.replace(/#?\d+/g, '#')}`)
+
+export interface IssueDiff { added: StoredIssue[]; fixed: StoredIssue[]; kept: number }
+
+/** Multiset difference: two equal issues before and one after means one was fixed. */
+export function diffIssues(before: readonly StoredIssue[], after: readonly StoredIssue[]): IssueDiff {
+  const left = new Map<string, StoredIssue[]>()
+  for (const i of before) { const k = issueKey(i); const a = left.get(k); if (a) a.push(i); else left.set(k, [i]) }
+  const added: StoredIssue[] = []
+  let kept = 0
+  for (const i of after) {
+    const a = left.get(issueKey(i))
+    if (a?.length) { a.pop(); kept++ } else added.push(i)
+  }
+  return { added, fixed: [...left.values()].flat(), kept }
+}
+
+export interface RuleChange { rule: string; before: number; after: number }
+
+/** Rules whose count moved, the ones that got worse first. */
+export function ruleChanges(a: Pick<Delivery, 'byRule'>, b: Pick<Delivery, 'byRule'>): RuleChange[] {
+  return [...new Set([...Object.keys(a.byRule), ...Object.keys(b.byRule)])]
+    .map((rule) => ({ rule, before: a.byRule[rule] ?? 0, after: b.byRule[rule] ?? 0 }))
+    .filter((r) => r.before !== r.after)
+    .sort((x, y) => (y.after - y.before) - (x.after - x.before) || (x.rule < y.rule ? -1 : 1))
+}
+
+/** A short stable key of the check, so a changed IDS under the same name is another check. */
+export function checkKey(c: ProjectCheck): string {
+  if (c.kind === 'profile') return `profile:${c.id}`
+  let h = 5381
+  for (let i = 0; i < c.xml.length; i++) h = ((h * 33) ^ c.xml.charCodeAt(i)) >>> 0
+  return `ids:${c.xml.length}:${h.toString(36)}`
+}
+
+let seq = 0
+const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
+const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
+const clampScore = (n: number | null): number | null => (n === null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n)))
+
+export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null }
+
+export function createProject(list: readonly Project[], input: ProjectInput, now = new Date().toISOString()): [Project[], Project | null] {
+  const name = clean(input.name, 120)
+  if (name.length < 2 || list.length >= MAX_PROJECTS) return [[...list], null]
+  const p: Project = {
+    id: newId('p'), name, client: clean(input.client ?? '', 120), discipline: clean(input.discipline ?? '', 60),
+    check: input.check, minScore: clampScore(input.minScore ?? null), created: now, updated: now, deliveries: [],
+  }
+  return [[p, ...list], p]
+}
+
+const patch = (list: readonly Project[], id: string, f: (p: Project) => Project): Project[] => list.map((p) => (p.id === id ? f(p) : p))
+
+export function updateProject(list: readonly Project[], id: string, input: Partial<ProjectInput>, now = new Date().toISOString()): Project[] {
+  return patch(list, id, (p) => {
+    const name = input.name === undefined ? p.name : clean(input.name, 120)
+    return {
+      ...p, name: name.length < 2 ? p.name : name, updated: now,
+      ...(input.client !== undefined ? { client: clean(input.client, 120) } : {}),
+      ...(input.discipline !== undefined ? { discipline: clean(input.discipline, 60) } : {}),
+      ...(input.check ? { check: input.check } : {}),
+      ...(input.minScore !== undefined ? { minScore: clampScore(input.minScore) } : {}),
+    }
+  })
+}
+
+export const setArchived = (list: readonly Project[], id: string, archived: boolean): Project[] => patch(list, id, (p) => ({ ...p, archived: archived || undefined }))
+export const removeProject = (list: readonly Project[], id: string): Project[] => list.filter((p) => p.id !== id)
+
+export const latest = (p: Project): Delivery | undefined => p.deliveries[p.deliveries.length - 1]
+export const previous = (p: Project, id: string): Delivery | undefined => p.deliveries[p.deliveries.findIndex((d) => d.id === id) - 1]
+
+/** v1, v2… never reused: deleting v2 does not make the next one v2 again. */
+export function nextLabel(p: Project): string {
+  const n = p.deliveries.reduce((m, d) => Math.max(m, Number(/^v(\d+)$/.exec(d.label)?.[1] ?? 0)), 0)
+  return `v${n + 1}`
+}
+
+/** The delivery that already holds these exact bytes, checked the same way. */
+export const sameFile = (p: Project, sha256: string): Delivery | undefined => p.deliveries.find((d) => d.sha256 === sha256 && d.checkKey === checkKey(p.check))
+
+export interface CheckedFile {
+  fileName: string; size: number; sha256: string
+  score: number; total: number; errors: number; warnings: number; byRule: Record<string, number>
+  ids?: IdsOutcome
+  /** Key of the check that really ran, taken before it started. */
+  checkKey: string
+  fileId?: string; note?: string
+}
+
+/** Adds a checked file as the next delivery. `diff` is against the delivery before it, when there is one. */
+export function addDelivery(list: readonly Project[], id: string, f: CheckedFile, diff: Pick<IssueDiff, 'added' | 'fixed'> | null, at = new Date().toISOString()): [Project[], Delivery | null] {
+  const p = list.find((x) => x.id === id)
+  if (!p || p.deliveries.length >= MAX_DELIVERIES) return [[...list], null]
+  const d: Delivery = {
+    id: newId('d'), label: nextLabel(p), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
+    score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
+    newIssues: diff ? diff.added.length : f.total, fixedIssues: diff ? diff.fixed.length : 0,
+    checkKey: f.checkKey, ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
+  }
+  return [patch(list, id, (x) => ({ ...x, updated: at, deliveries: [...x.deliveries, d] })), d]
+}
+
+export const removeDelivery = (list: readonly Project[], id: string, deliveryId: string): Project[] =>
+  patch(list, id, (p) => ({ ...p, deliveries: p.deliveries.filter((d) => d.id !== deliveryId) }))
+
+export const setDeliveryNote = (list: readonly Project[], id: string, deliveryId: string, note: string): Project[] =>
+  patch(list, id, (p) => ({ ...p, deliveries: p.deliveries.map((d) => (d.id === deliveryId ? { ...d, note: clean(note, 500) || undefined } : d)) }))
+
+export type Verdict = 'meets' | 'below' | 'unset'
+
+/** Does a delivery meet what the project asks for? 'unset' when it asks for nothing. */
+export function verdict(p: Project, d: Delivery): Verdict {
+  const ids = p.check.kind === 'ids' && d.ids
+  if (p.minScore === null && !ids) return 'unset'
+  if (p.minScore !== null && d.score < p.minScore) return 'below'
+  return ids && ids.failed > 0 ? 'below' : 'meets'
+}
+
+/** Points lost against the delivery before it; 0 when it did not drop or they are not comparable. */
+export function scoreDrop(p: Project, d: Delivery | undefined = latest(p)): number {
+  const prev = d && previous(p, d.id)
+  return d && prev && prev.checkKey === d.checkKey ? Math.max(0, prev.score - d.score) : 0
+}
+
+/** Measured facts of a period, for the value report: counts, never estimates. */
+export function activity(list: readonly Project[], since: string): { checked: number; stopped: number; met: number; fixed: number; projects: number } {
+  let checked = 0, stopped = 0, met = 0, fixed = 0, projects = 0
+  for (const p of list) {
+    let any = false
+    p.deliveries.forEach((d) => {
+      if (d.at < since) return
+      any = true; checked++; fixed += d.fixedIssues
+      const v = verdict(p, d)
+      if (v === 'below') stopped++
+      else if (v === 'meets') met++
+    })
+    if (any) projects++
+  }
+  return { checked, stopped, met, fixed, projects }
+}
+
+// ── Reading what was stored ───────────────────────────────────────────────────
+
+const str = (v: unknown): v is string => typeof v === 'string'
+const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+function readDelivery(v: unknown): Delivery | null {
+  const d = v as Delivery
+  if (!d || typeof d !== 'object' || ![d.id, d.label, d.at, d.fileName, d.sha256, d.checkKey].every(str)) return null
+  if (![d.size, d.score, d.total, d.errors, d.warnings, d.newIssues, d.fixedIssues].every(num)) return null
+  if (!d.byRule || typeof d.byRule !== 'object') return null
+  return d
+}
+
+/** Storage can be old, edited or cut short: what cannot be read is left out. */
+export function readProjects(v: unknown): Project[] {
+  const raw = (v as { v?: unknown; projects?: unknown })?.projects
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((x): Project[] => {
+    const p = x as Project
+    if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
+    const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? p.check : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
+    return [{ ...p, check, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+  })
+}

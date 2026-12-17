@@ -25,14 +25,17 @@
 import * as THREE from 'three'
 import './measure.css'
 import type { ScenePicker, PickResult, PickOptions } from './picker'
-import { Stroke, Segments, Dots, Fill, Label, OVERLAY_COLORS, paintLabel } from './overlay'
+import { Stroke, Segments, Dots, Fill, Label, RestBatch, OVERLAY_COLORS, paintLabel } from './overlay'
+import { declutter, tagSize } from './declutter'
 import { autoFinishes, layoutDimension, minPoints, type DimensionLayout, type DimensionTag } from './dimension-math'
 import { checkItem, volumeOf } from './checks'
 import { minDistance } from './clearance-math'
 import type { SavedMeasurement } from './measure-file'
 import * as M from './measure-math'
 import { createTaskQueue } from './async'
-import { gripAt, movePoint } from './grips'
+import { createHistory } from './history'
+import { gripAt, GRIP_PX, GRIP_TOUCH_PX, movePoint } from './grips'
+import { HOLD_MS, TOUCH_SLOP_PX } from './touch-gesture'
 import {
   DEFAULT_MEASURE_SETTINGS,
   type AreaMode, type DistanceMode, type IfcAxis, type MeasureHover, type MeasureItem,
@@ -59,8 +62,12 @@ export interface MeasureSystemDeps {
   aim(e: { clientX: number; clientY: number }): { x: number; y: number }
   /** Where presses are caught before the camera controls (grips). Without it, no grips. */
   container?: HTMLElement
+  /** Called right after each render, while the canvas still holds the frame (the touch loupe). */
+  onFrame?(listener: () => void): () => void
   /** Turn the camera controls off while a grip is dragged. */
   setControlsEnabled?(enabled: boolean): void
+  /** A finger's press on a grip became a drag: it is no longer a tap or an aim. */
+  onGripStart?(): void
 }
 
 export interface MeasureSystem {
@@ -79,6 +86,12 @@ export interface MeasureSystem {
 
   pointerMove(e: PointerEvent): void
   pointerLeave(): void
+  /** A finger is held on the canvas, aiming (null: it lifted). Previews like a hover. */
+  aimTouch(e: { clientX: number; clientY: number } | null): void
+  /** Where that finger is, in client pixels. Published on the hover channel. */
+  getTouchAim(): { x: number; y: number } | null
+  /** Run after each render, while the canvas can be copied. Returns the unsubscribe. */
+  onFrame(listener: () => void): () => void
   click(e: MouseEvent): void
   /** True when the double-click was consumed by the active tool. */
   doubleClick(e: MouseEvent): boolean
@@ -119,6 +132,9 @@ export interface MeasureSystem {
   paintLabels(ctx: CanvasRenderingContext2D, width: number, height: number, s: number): boolean
   /** Hide the whole overlay for one render (a clean presentation image). Returns the undo. */
   hideForCapture(): () => void
+  /** Undo / redo the last change to the list: an added, moved, edited or deleted measurement, or a cleared list. */
+  undo(): boolean
+  redo(): boolean
   /** A grip of the selected measurement is being dragged. */
   isDraggingGrip(): boolean
   dispose(): void
@@ -182,6 +198,13 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
   const seq: Record<MeasureKind, number> = { distance: 0, path: 0, area: 0, angle: 0, point: 0, dimension: 0 }
   let selectedId: string | null = null
   let highlightedId: string | null = null
+  /** The list before each change. Items are never mutated in place, so a step is just the array. */
+  const history = createHistory<readonly MeasureItem[]>(60)
+  const listNow = (): MeasureItem[] => [...entries.values()].map((e) => e.item)
+  /** Call before changing the list. `key` joins repeats of one edit (typing a note) into one step. */
+  const remember = (key?: string): void => { if (!batching) history.push(listNow(), key) }
+  /** Many items at once (a file, the last session): draw and publish once at the end, not per item. */
+  let batching = false
 
   // ── Draft ────────────────────────────────────────────────────────────────────
   const draft = {
@@ -214,6 +237,7 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
   let lastPick: { pick: PickResult; cursor: { x: number; y: number }; camera: string } | null = null
   let hudHover: MeasureHover | null = null
   let shiftDown = false
+  let touchAim: { x: number; y: number } | null = null
 
   // Draft visuals: placed polyline, rubber band, dots, area fill, angle arc,
   // axis guide, snapped edge and hovered face.
@@ -747,8 +771,8 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
         ['z', p2, b, item.components.dz],
       ]
       for (const [axis, from, to, value] of legs) {
-        // A leg that is the whole distance, or a rounding error of it, is noise.
-        if (value < Math.max(1e-4, item.value * 0.005) || value / Math.max(item.value, 1e-9) > 0.9999) continue
+        // A leg that is nearly the whole distance says the same number twice, one tag over the other.
+        if (value < Math.max(1e-4, item.value * 0.005) || value / Math.max(item.value, 1e-9) > 0.95) continue
         const s = new Stroke({ color: AXIS_COLOR[axis], width: 1.5, dashed: true, ghost: false })
         s.setDashScale(deps.picker.worldPerPixel(from.clone().add(to).multiplyScalar(0.5)))
         s.setPoints([from, to])
@@ -783,7 +807,102 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     v.extras = null
   }
 
+  // ── At rest ──
+  // Everything but the selected and the hovered one is drawn in one go, and tags
+  // that would lie on top of each other step aside. Both wait for the end of the
+  // current change, so a list of a thousand is worked out once, not a thousand times.
+  const rest = new RestBatch()
+  root.add(rest.object)
+  let restQueued = false
+  let disposed = false
+  function queueRest(): void {
+    if (restQueued) return
+    restQueued = true
+    queueMicrotask(() => {
+      restQueued = false
+      if (disposed) return
+      rest.begin()
+      for (const { item, visuals: v } of entries.values()) {
+        const own = item.id === selectedId || item.id === highlightedId || item.id === grip?.id
+        for (const o of [...v.strokes, v.dots, ...(v.segs ? [v.segs] : [])]) {
+          if (!own && item.visible) o.addTo(rest)
+          o.setResting(!own)
+        }
+      }
+      rest.end()
+      makeRoom()
+    })
+  }
+
+  /** Up to this many tags nobody loses one: you can still tell whose is whose. */
+  const CROWD = 3
+  let roomAt = 0
+  let roomTimer: ReturnType<typeof setTimeout> | null = null
+  const ndc = new THREE.Vector3()
+  function makeRoom(): void {
+    roomAt = performance.now()
+    const labels: Label[] = []
+    const ranks: number[] = []
+    for (const { item, visuals: v } of entries.values()) {
+      if (!item.visible) continue
+      const rank = item.id === selectedId ? 4 : item.id === highlightedId ? 3 : checkStatus(item) === 'fail' ? 2 : 1
+      labels.push(v.label); ranks.push(rank)
+      for (const l of v.tags) { labels.push(l); ranks.push(rank - 0.5) }
+    }
+    if (selectedId) asideTags(entries.get(selectedId))
+    if (labels.length <= CROWD) { for (const l of labels) l.setCrowded(false); return }
+    const camera = deps.getCamera()
+    camera.updateMatrixWorld()
+    const w = deps.canvas.clientWidth || 1280, h = deps.canvas.clientHeight || 800
+    const keep = declutter(labels.map((l, i) => {
+      ndc.copy(l.object.position).project(camera)
+      const on = Number.isFinite(ndc.x) && Math.abs(ndc.z) <= 1 && Math.abs(ndc.x) < 1.1 && Math.abs(ndc.y) < 1.1
+      return { at: on ? { x: ((ndc.x + 1) / 2) * w, y: ((1 - ndc.y) / 2) * h } : null, ...tagSize(l.text), rank: ranks[i], shown: !l.isCrowded }
+    }))
+    labels.forEach((l, i) => l.setCrowded(!keep[i]))
+  }
+  /** The tags of the selected one (X, Y, Z, perimeter) keep clear of its headline and of each other. */
+  const ASIDE: readonly (readonly [number, number])[] = [[0.5, 0.5], [0.5, -0.4], [0.5, 1.4], [1.15, 0.5], [-0.15, 0.5], [0.5, -1.5], [0.5, 2.5]]
+  function asideTags(entry: Entry | undefined): void {
+    const tags = entry?.visuals.extras?.labels
+    if (!entry || !tags?.length) return
+    const boxOf = (l: Label, cx: number, cy: number, size: { w: number; h: number }) => {
+      const p = deps.picker.project(l.object.position)
+      return p && { x0: p.x - size.w * cx, x1: p.x + size.w * (1 - cx), y0: p.y - size.h * cy, y1: p.y + size.h * (1 - cy) }
+    }
+    const head = entry.visuals.label
+    // The selected tag also carries its × button.
+    const size = tagSize(head.text)
+    const taken = [boxOf(head, head.object.center.x, head.object.center.y, { w: size.w + 24, h: size.h + 4 })]
+    for (const l of tags) {
+      const own = tagSize(l.text), sub = { w: own.w - 14, h: own.h - 3 }
+      const fits = ASIDE.find(([cx, cy]) => {
+        const b = boxOf(l, cx, cy, sub)
+        return !b || !taken.some((o) => o && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)
+      }) ?? ASIDE[1]
+      l.object.center.set(fits[0], fits[1])
+      taken.push(boxOf(l, fits[0], fits[1], sub))
+    }
+  }
+
+  /** While the view moves: now and then, and once more when it has stopped. */
+  function roomSoon(): void {
+    if (entries.size === 0 || roomTimer) return
+    roomTimer = setTimeout(() => { roomTimer = null; if (!disposed) makeRoom() }, Math.max(0, 140 - (performance.now() - roomAt)))
+  }
+
+  // Asked of every drawn frame, not of the mouse: a fit, a tour or a saved view moves the camera too.
+  const seen = new THREE.Matrix4()
+  const offFrame = deps.onFrame?.(() => {
+    if (entries.size === 0) return
+    const m = deps.getCamera().matrixWorld
+    if (m.equals(seen)) return
+    seen.copy(m)
+    roomSoon()
+  })
+
   function refreshVisual(entry: Entry): void {
+    queueRest()
     const { item, visuals } = entry
     const selected = item.id === selectedId
     const highlighted = item.id === highlightedId
@@ -812,9 +931,11 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
   }
 
   function addItem(item: MeasureItem): void {
+    remember()
     const entry: Entry = { item, visuals: buildVisuals(item) }
     entries.set(item.id, entry)
     selectedId = item.id
+    if (batching) return
     refreshAll()
     emit()
   }
@@ -1121,7 +1242,22 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
   // While it moves the point snaps exactly as a new one would; on release the
   // item is recomputed (grips.ts says what a moved point keeps and drops).
   // Escape puts it back.
-  interface GripDrag { id: string; index: number; original: MeasureItem; anchor: Anchor | null; pending: boolean; queued: { x: number; y: number } | null }
+  //
+  // With a finger: a wider catch (a fingertip is 24 px, not 10), the loupe over
+  // the point while it moves, and a press that neither moves nor holds is still
+  // the tap it looks like: the next measurement often starts on this very corner.
+  // A second finger means the person wants to zoom: the point goes back. So a
+  // finger's events are never swallowed (the camera has to count its fingers):
+  // the controls are off while the point moves, and `onGripStart` tells the
+  // viewer that this touch is no longer a tap or an aim.
+  interface GripDrag {
+    id: string; index: number; original: MeasureItem; anchor: Anchor | null; pending: boolean; queued: { x: number; y: number } | null
+    pointerId: number; touch: boolean; downX: number; downY: number
+    /** Past the slop, or held still long enough: until then a press on a grip is still a tap. */
+    live: boolean; hold: ReturnType<typeof setTimeout> | null; moved: boolean
+    /** Dropped while a pick was still out: finish when it lands, or a quick drag would lose its last stretch. */
+    settle: (() => void) | null; dead: boolean
+  }
   let grip: GripDrag | null = null
 
   function replaceItem(entry: Entry, next: MeasureItem): void {
@@ -1131,14 +1267,13 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     refreshVisual(entry)
   }
 
-  function gripMoveTo(x: number, y: number): void {
-    const g = grip
+  function gripMoveTo(x: number, y: number, g: GripDrag | null = grip): void {
     if (!g) return
     if (g.pending) { g.queued = { x, y }; return }
     g.pending = true
     void deps.picker.pick(x, y, { snaps: settings.snaps }).then((pick) => {
       g.pending = false
-      if (grip !== g) return
+      if (g.dead) return
       const entry = entries.get(g.id)
       if (pick && entry) {
         let p = pick.point.clone()
@@ -1159,46 +1294,106 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
         }
         if (next) {
           g.anchor = anchorOf(pick)
+          g.moved = true
           replaceItem(entry, next)
+          if (!g.settle) {
+            const at = deps.picker.project(p)
+            hudHover = at ? { clientX: at.x, clientY: at.y, kind: pick.kind, polarDeg: null, axis: null, closing: false, live: gripLive(next) } : null
+            emitHover()
+          }
           // The panel's value follows the drag, not just the drop.
           emit()
         }
       }
-      if (g.queued) { const q = g.queued; g.queued = null; gripMoveTo(q.x, q.y) }
-    }, () => { g.pending = false })
+      if (g.queued) { const q = g.queued; g.queued = null; gripMoveTo(q.x, q.y, g) } else g.settle?.()
+    }, () => { g.pending = false; if (!g.dead) g.settle?.() })
+  }
+
+  function gripLive(item: MeasureItem): MeasureHover['live'] {
+    if (item.kind === 'point') return null
+    if (item.kind === 'area') return { kind: 'area', value: item.value }
+    if (item.kind === 'angle' || (item.kind === 'dimension' && item.mode === 'angular')) return { kind: 'angle', value: item.value }
+    return { kind: 'length', value: item.value }
+  }
+
+  /** The press became a drag: from here the point follows, under the loupe on a phone. */
+  function startGrip(x: number, y: number): void {
+    const g = grip
+    if (!g || g.live) return
+    g.live = true
+    if (g.hold) { clearTimeout(g.hold); g.hold = null }
+    if (g.touch) {
+      touchAim = { x, y }
+      deps.setControlsEnabled?.(false)
+      deps.onGripStart?.()
+    }
+    gripMoveTo(x, y)
   }
 
   const onGripMove = (e: PointerEvent): void => {
-    if (!grip) return
-    e.preventDefault()
-    e.stopPropagation()
+    const g = grip
+    if (!g || e.pointerId !== g.pointerId) return
+    if (!g.touch) { e.preventDefault(); e.stopPropagation() }
     const at = deps.aim(e)
+    if (!g.live) {
+      if (Math.hypot(at.x - g.downX, at.y - g.downY) < (g.touch ? TOUCH_SLOP_PX : 2)) return
+      startGrip(at.x, at.y)
+      return
+    }
+    if (g.touch) { touchAim = at; emitHover() }
     gripMoveTo(at.x, at.y)
+  }
+
+  const onGripExtraFinger = (e: PointerEvent): void => {
+    if (grip && e.pointerId !== grip.pointerId) endGrip(true)
   }
 
   function endGrip(cancel: boolean): void {
     const g = grip
     if (!g) return
     grip = null
+    if (g.hold) clearTimeout(g.hold)
+    touchAim = null
+    hudHover = null
+    emitHover()
     window.removeEventListener('pointermove', onGripMove, true)
     window.removeEventListener('pointerup', onGripUp, true)
-    window.removeEventListener('pointercancel', onGripUp, true)
+    window.removeEventListener('pointercancel', onGripCancel, true)
+    window.removeEventListener('pointerdown', onGripExtraFinger, true)
     window.removeEventListener('keydown', onGripKey, true)
-    deps.setControlsEnabled?.(true)
+    if (!g.touch || g.live) deps.setControlsEnabled?.(true)
     deps.canvas.style.cursor = tool === 'none' ? '' : 'crosshair'
-    const entry = entries.get(g.id)
-    if (!entry) return
     if (cancel) {
-      replaceItem(entry, g.original)
-    } else if (entry.item.anchors || g.anchor) {
+      g.dead = true
+      const entry = entries.get(g.id)
+      if (entry && g.moved) { replaceItem(entry, g.original); refreshVisual(entry); emit() }
+      return
+    }
+    if (g.pending) g.settle = () => commitGrip(g)
+    else commitGrip(g)
+  }
+
+  function commitGrip(g: GripDrag): void {
+    g.settle = null
+    g.dead = true
+    const entry = entries.get(g.id)
+    if (!entry || !g.moved) return
+    // One step back for the whole drag, not one per pixel.
+    history.push(listNow().map((i) => (i.id === g.id ? g.original : i)))
+    if (entry.item.anchors || g.anchor) {
       const anchors = entry.item.points.map((_, i) => (i === g.index ? g.anchor : entry.item.anchors?.[i] ?? null))
       entry.item = { ...entry.item, anchors: anchors.some(Boolean) ? anchors : undefined } as MeasureItem
     }
     emit()
   }
 
+  const onGripCancel = (e: PointerEvent): void => { if (grip && e.pointerId === grip.pointerId) endGrip(true) }
+
   const onGripUp = (e: PointerEvent): void => {
-    if (!grip) return
+    const g = grip
+    if (!g) return
+    if (e.pointerId !== g.pointerId) return
+    if (g.touch) { endGrip(false); return }
     // Swallowed: a release here must not also reach the viewer as a click
     // (which would select an element, or place a point of the active tool).
     e.preventDefault()
@@ -1220,16 +1415,21 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     const entry = entries.get(selectedId)
     if (!entry || !entry.item.visible) return
     const at = deps.aim(e)
-    const index = gripAt(entry.item.points.map((q) => deps.picker.project(v3(q))), at.x, at.y)
+    const touch = e.pointerType === 'touch'
+    const index = gripAt(entry.item.points.map((q) => deps.picker.project(v3(q))), at.x, at.y, touch ? GRIP_TOUCH_PX : GRIP_PX)
     if (index === null) return
-    e.preventDefault()
-    e.stopPropagation()
-    grip = { id: entry.item.id, index, original: entry.item, anchor: entry.item.anchors?.[index] ?? null, pending: false, queued: null }
-    deps.setControlsEnabled?.(false)
+    if (!touch) { e.preventDefault(); e.stopPropagation() }
+    grip = {
+      id: entry.item.id, index, original: entry.item, anchor: entry.item.anchors?.[index] ?? null, pending: false, queued: null,
+      pointerId: e.pointerId, touch, downX: at.x, downY: at.y, live: false, moved: false, settle: null, dead: false,
+      hold: touch ? setTimeout(() => startGrip(at.x, at.y), HOLD_MS) : null,
+    }
+    if (!touch) deps.setControlsEnabled?.(false)
     deps.canvas.style.cursor = 'grabbing'
     window.addEventListener('pointermove', onGripMove, true)
     window.addEventListener('pointerup', onGripUp, true)
-    window.addEventListener('pointercancel', onGripUp, true)
+    window.addEventListener('pointercancel', onGripCancel, true)
+    window.addEventListener('pointerdown', onGripExtraFinger, true)
     window.addEventListener('keydown', onGripKey, true)
   }
   deps.container?.addEventListener('pointerdown', onGripDown, true)
@@ -1309,18 +1509,52 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     v.group.removeFromParent()
   }
 
-  function remove(id: string): void {
+  function dropEntry(id: string): void {
     const entry = entries.get(id)
     if (!entry) return
     disposeVisuals(entry.visuals)
     entries.delete(id)
+    queueRest()
     if (selectedId === id) selectedId = null
     if (highlightedId === id) highlightedId = null
+  }
+
+  function remove(id: string): void {
+    if (!entries.has(id)) return
+    remember()
+    dropEntry(id)
     emit()
   }
 
+  /** Make the list exactly `items`: what is gone goes, what changed is redrawn, the order is theirs. */
+  function applyList(items: readonly MeasureItem[]): void {
+    const keep = new Map(entries)
+    const wanted = new Set(items.map((i) => i.id))
+    for (const id of keep.keys()) if (!wanted.has(id)) dropEntry(id)
+    entries.clear()
+    queueRest()
+    for (const item of items) {
+      const old = keep.get(item.id)
+      if (!old) { entries.set(item.id, { item, visuals: buildVisuals(item) }); continue }
+      if (old.item !== item) replaceItem(old, item)
+      entries.set(item.id, old)
+    }
+    if (selectedId && !entries.has(selectedId)) selectedId = null
+    refreshAll()
+    emit()
+  }
+
+  function stepHistory(dir: 'undo' | 'redo'): boolean {
+    if (grip) return false
+    const list = history[dir](listNow())
+    if (!list) return false
+    applyList(list)
+    return true
+  }
+
   function clear(): void {
-    for (const id of [...entries.keys()]) remove(id)
+    if (entries.size > 0) remember()
+    for (const id of [...entries.keys()]) dropEntry(id)
     for (const k of Object.keys(seq) as MeasureKind[]) seq[k] = 0
     resetDraft()
     applyHover()
@@ -1346,8 +1580,10 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     if (e.key === 'Enter' && canFinish()) { finishDraft(); return true }
     if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
       if (hasDraft()) { undoLastPoint(); return true }
-      if (entries.size > 0) { removeLast(); return true }
-      return false
+      return stepHistory('undo')
+    }
+    if (mod && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+      return !hasDraft() && stepHistory('redo')
     }
     if (e.key === 'Backspace') {
       if (hasDraft()) { undoLastPoint(); return true }
@@ -1432,6 +1668,21 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
       pointer = null
       if (lastPick) { lastPick = null; applyHover() }
     },
+    aimTouch(e) {
+      if (!e || tool === 'none') {
+        if (!touchAim) return
+        touchAim = null
+        pointer = null
+        emitHover()
+        return
+      }
+      touchAim = deps.aim(e as MouseEvent)
+      pointer = touchAim
+      emitHover()
+      schedulePick()
+    },
+    getTouchAim: () => touchAim,
+    onFrame: (listener) => deps.onFrame?.(listener) ?? (() => undefined),
     click,
     doubleClick() {
       if (tool === 'none') return false
@@ -1474,13 +1725,18 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
       const entry = entries.get(id)
       if (!entry) return
       const clean = name?.trim() || null
+      if (clean === entry.item.name) return
+      remember()
       entry.item = { ...entry.item, name: clean }
       emit()
     },
     restore(saved, options) {
+      remember()
+      const selectedBefore = selectedId
+      batching = true
       if (options?.replace) clear()
       let added = 0
-      for (const s of saved) {
+      try { for (const s of saved) {
         const pts = s.points.map(v3)
         const before = selectedId
         switch (s.kind) {
@@ -1510,8 +1766,8 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
           ...(entry.item.kind === 'area' ? { extrusion: s.extrusion ?? null } : {}),
         } as MeasureItem
         added++
-      }
-      selectedId = null
+      } } finally { batching = false }
+      selectedId = selectedBefore && entries.has(selectedBefore) ? selectedBefore : null
       refreshAll()
       emit()
       return added
@@ -1529,6 +1785,7 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
         if (!found || !cur || cur.item.kind !== 'path') { emit(); return }
         const { points, ...route } = found
         const r = M.pathLength(points)
+        remember()
         cur.item = { ...cur.item, points, value: r.total, segments: r.segments, route } as MeasureItem
         disposeVisuals(cur.visuals)
         cur.visuals = buildVisuals(cur.item)
@@ -1539,6 +1796,8 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
     annotate(id, patch) {
       const entry = entries.get(id)
       if (!entry) return
+      if ((Object.keys(patch) as (keyof typeof patch)[]).every((k) => (patch[k] ?? null) === ((entry.item as typeof patch)[k] ?? null))) return
+      remember(`annotate:${id}:${Object.keys(patch).join()}`)
       entry.item = { ...entry.item, ...patch } as MeasureItem
       refreshVisual(entry)
       emit()
@@ -1574,6 +1833,8 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
       }
       return painted
     },
+    undo: () => stepHistory('undo'),
+    redo: () => stepHistory('redo'),
     isDraggingGrip() {
       return grip !== null
     },
@@ -1583,10 +1844,14 @@ export function createMeasureSystem(deps: MeasureSystemDeps): MeasureSystem {
       return () => { root.visible = was }
     },
     dispose() {
+      disposed = true
+      if (roomTimer) clearTimeout(roomTimer)
+      offFrame?.()
       endGrip(true)
       deps.container?.removeEventListener('pointerdown', onGripDown, true)
       clear()
       for (const o of [draftStroke, rubber, draftDots, draftFill, draftArc, edgeHighlight, faceFill, faceOutline, planeFill, planeOutline, draftDims]) o.dispose()
+      rest.dispose()
       root.removeFromParent()
       listeners.clear()
       hoverListeners.clear()

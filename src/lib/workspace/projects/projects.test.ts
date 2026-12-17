@@ -1,0 +1,159 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { activity, addDelivery, checkKey, createProject, diffIssues, latest, nextLabel, readProjects, removeDelivery, ruleChanges, sameFile, scoreDrop, storable, updateProject, verdict, type CheckedFile, type Project, type StoredIssue } from './model'
+import { changeProjects, keepFile, keptFile, loadProjects } from './store'
+import { memoryCdeStore } from '../cde/store'
+import { hashFile, NotIfcError } from './check'
+import { DICT, LANGS, projT } from '../../../components/workspace/sections/projects/strings'
+import { mergeProjects, makeBackup, readBackup, restoreBackup } from './backup'
+import { deliveryReportHtml } from '../../../components/workspace/sections/projects/report'
+import { historyCsv } from '../../../components/workspace/sections/projects/RealProjects'
+
+const KEY = checkKey({ kind: 'profile', id: 'quality' })
+const file = (o: Partial<CheckedFile> = {}): CheckedFile => ({ fileName: 'a.ifc', size: 10, sha256: 'aa', score: 80, total: 2, errors: 1, warnings: 1, byRule: { R1: 1, R2: 1 }, checkKey: KEY, ...o })
+const issue = (o: Partial<StoredIssue> = {}): StoredIssue => ({ r: 'R1', s: 'error', g: 'G1', c: 'IFCWALL', n: 'Wall', m: 'x', ...o })
+const make = (min: number | null = null): [Project[], string] => { const [l, p] = createProject([], { name: ' Hospital  Norte ', check: { kind: 'profile', id: 'quality' }, minScore: min }); return [l, p!.id] }
+
+describe('projects', () => {
+  it('needs a name, tidies it, and never reuses a label', () => {
+    expect(createProject([], { name: ' a ', check: { kind: 'profile', id: 'basic' } })[1]).toBeNull()
+    let [l, id] = make()
+    expect(l[0].name).toBe('Hospital Norte')
+    ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ sha256: 'bb' }), null)
+    l = removeDelivery(l, id, l[0].deliveries[0].id)
+    expect(nextLabel(l[0])).toBe('v3')
+  })
+  it('matches issues by rule and GlobalId, not by STEP number', () => {
+    const d = diffIssues([issue(), issue({ g: null, m: 'Entity #12 broken' }), issue({ g: 'G3' })], [issue({ m: 'other text' }), issue({ g: null, m: 'Entity #99 broken' }), issue({ g: 'G4' })])
+    expect([d.added.map((i) => i.g), d.fixed.map((i) => i.g), d.kept]).toEqual([['G4'], ['G3'], 2])
+  })
+  it('counts repeated equal issues one by one', () => {
+    expect(diffIssues([issue(), issue()], [issue()])).toMatchObject({ added: [], kept: 1, fixed: [issue()] })
+  })
+  it('keeps errors when it has to cut', () => {
+    const i = (severity: 'info' | 'error') => ({ ruleId: 'R', severity, globalId: 'g', ifcClass: '', elementName: '', message: '' }) as never
+    expect(storable([i('info'), i('info'), i('error')], 1)[0].s).toBe('error')
+  })
+  it('the first delivery has nothing to compare with; the next says what is new', () => {
+    let [l, id] = make()
+    ;[l] = addDelivery(l, id, file(), null)
+    ;[l] = addDelivery(l, id, file({ sha256: 'bb', score: 70 }), { added: [issue()], fixed: [] })
+    expect(latest(l[0])).toMatchObject({ label: 'v2', newIssues: 1, fixedIssues: 0 })
+    expect(scoreDrop(l[0])).toBe(10)
+    expect(ruleChanges({ byRule: { A: 5, B: 1 } }, { byRule: { A: 2, B: 4 } }).map((r) => r.rule)).toEqual(['B', 'A'])
+  })
+  it('does not call it a drop when the requirements changed', () => {
+    let [l, id] = make()
+    ;[l] = addDelivery(l, id, file(), null)
+    l = updateProject(l, id, { check: { kind: 'ids', name: 'x.ids', xml: '<ids/>' } })
+    expect(sameFile(l[0], 'aa')).toBeUndefined()
+    ;[l] = addDelivery(l, id, file({ score: 10, checkKey: checkKey(l[0].check) }), null)
+    expect(scoreDrop(l[0])).toBe(0)
+  })
+  it('a verdict needs something to meet', () => {
+    const run = (min: number | null, o: Partial<CheckedFile> = {}, ids = false) => { let [l, id] = make(min); if (ids) l = updateProject(l, id, { check: { kind: 'ids', name: 'a', xml: 'b' } }); const [n, d] = addDelivery(l, id, file(o), null); return verdict(n[0], d!) }
+    expect([run(null), run(80), run(81)]).toEqual(['unset', 'meets', 'below'])
+    expect(run(null, { ids: { passed: 1, failed: 1, total: 2, failing: [] } }, true)).toBe('below')
+  })
+  it('counts what happened in a period', () => {
+    let [l, id] = make(75)
+    ;[l] = addDelivery(l, id, file(), null, '2026-10-01T00:00:00Z')
+    ;[l] = addDelivery(l, id, file({ score: 50 }), { added: [], fixed: [issue()] }, '2026-12-01T00:00:00Z')
+    expect(activity(l, '2026-11-01')).toEqual({ checked: 1, stopped: 1, met: 0, fixed: 1, projects: 1 })
+  })
+  it('leaves out what it cannot read and keeps the rest', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
+    const stored = JSON.parse(JSON.stringify({ v: 1, projects: [...l, { id: 1 }, null] }))
+    stored.projects[0].deliveries.push({ id: 'broken' })
+    expect(readProjects(stored)).toEqual(l)
+    expect([readProjects(null), readProjects({ projects: 'x' })]).toEqual([[], []])
+  })
+})
+
+describe('storage', () => {
+  beforeEach(() => { localStorage.clear(); vi.restoreAllMocks() })
+  it('changes what is stored now, and says so when it could not save', () => {
+    expect(changeProjects((l) => createProject(l, { name: 'One', check: { kind: 'profile', id: 'basic' } })[0])).toBe(true)
+    expect(loadProjects()).toHaveLength(1)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota') })
+    expect(changeProjects(() => [])).toBe(false)
+    expect(loadProjects()).toHaveLength(1)
+  })
+  it('keeps the IFC in Files, in a folder of the project', async () => {
+    const store = memoryCdeStore()
+    const id = await keepFile({ name: 'Hospital/Norte' }, new File(['x'], 'm.ifc'), 'me', store)
+    expect((await keptFile(id, store))?.name).toBe('m.ifc')
+    expect(Object.values((await store.load())!.nodes).map((n) => n.name)).toContain('Hospital-Norte')
+    expect(await keptFile('gone', store)).toBeNull()
+  })
+  it('refuses a file that is not an IFC before any engine runs', async () => {
+    const f = new File(['PK'], 'a.ifc'); f.arrayBuffer ??= async () => new TextEncoder().encode('PK').buffer as ArrayBuffer
+    await expect(hashFile(f)).rejects.toBeInstanceOf(NotIfcError)
+  })
+})
+
+describe('backup', () => {
+  beforeEach(() => localStorage.clear())
+  it('merges: keeps every delivery of both and the settings changed last', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null, '2026-12-01T00:00:00Z')
+    const [a] = addDelivery(l, id, file({ sha256: 'bb' }), null, '2026-12-03T00:00:00Z'), [b] = addDelivery(l, id, file({ sha256: 'cc' }), null, '2026-12-02T00:00:00Z')
+    const renamed = updateProject(b, id, { name: 'Renamed' }, '2026-12-09T00:00:00Z')
+    const m = mergeProjects(a, renamed)
+    expect([m.length, m[0].name, m[0].deliveries.map((d) => d.sha256)]).toEqual([1, 'Renamed', ['aa', 'cc', 'bb']])
+    expect(mergeProjects(m, renamed)).toEqual(m)
+  })
+  it('goes out and back in, and refuses any other file', async () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
+    changeProjects(() => l)
+    const text = JSON.stringify(await makeBackup())
+    localStorage.clear()
+    expect(await restoreBackup(text)).toEqual({ ok: true, projects: 1, deliveries: 1 })
+    expect(loadProjects()).toEqual(l)
+    expect(await restoreBackup(text)).toEqual({ ok: true, projects: 0, deliveries: 0 })
+    for (const bad of ['nope', '{}', '{"kind":"other","v":1}']) expect(await restoreBackup(bad)).toEqual({ ok: false, why: 'not-a-backup' })
+  })
+  it('drops issues that are not issues or belong to nothing', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
+    const d = l[0].deliveries[0].id
+    expect(readBackup(JSON.stringify({ kind: 'ifc-viewer-online/projects', v: 1, projects: l, issues: { [d]: [issue(), { r: 1 }, null], other: [issue()] } }))!.issues).toEqual({ [d]: [issue()] })
+  })
+})
+
+describe('delivery report', () => {
+  const j = (t: string, v?: Record<string, unknown>) => projT('en', t, v)
+  it('escapes what comes from the file and the user, and names no studio when there is none', () => {
+    let [l, id] = make(90); ;[l] = addDelivery(l, id, file({ fileName: '<img src=x>.ifc', note: '<script>1</script>', score: 50 }), null)
+    const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], issues: [issue({ n: '<b>W</b>' })], brand: { studio: '' }, j, lang: 'en' })
+    expect(html).not.toMatch(/<script>|<img src=x|<b>W/)
+    expect(html).toContain('Does not meet the requirements')
+    expect(html).toContain('<html lang="en">')
+  })
+  it('does not name requirements the delivery was not checked with', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ checkKey: 'ids:1:a' }), null)
+    const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[1], issues: null, brand: { studio: '' }, j, lang: 'en' })
+    expect(html).not.toContain('Requirements:')
+  })
+})
+
+describe('words', () => {
+  it('every text has nine translations with the same values in it', () => {
+    const params = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join()
+    for (const [en, row] of Object.entries(DICT)) {
+      expect(row, en).toHaveLength(LANGS.length)
+      for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(params(t), en).toBe(params(en)) }
+    }
+    expect(projT('es-ES', 'Compare')).toBe('Comparar')
+  })
+  it('every text the screens ask for is there', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const dir = 'src/components/workspace/sections/projects'
+    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx']) {
+      const code = readFileSync(f, 'utf8')
+      for (const m of code.matchAll(/^  (?:'[\w-]+'|\w+): '([^']{20,})',$/gm)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+      for (const m of code.matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+    }
+  })
+  it('the CSV cannot run a formula', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file({ fileName: '=1+1.ifc' }), null)
+    expect(historyCsv(l[0], ['a'])).toContain("'=1+1.ifc")
+  })
+})

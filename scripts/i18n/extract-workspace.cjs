@@ -23,6 +23,7 @@ const componentFiles = [
   ...fs.readdirSync(rel('src/components/workspace')).filter((f) => f.endsWith('.tsx')).map((f) => `src/components/workspace/${f}`),
   ...fs.readdirSync(rel('src/components/workspace/sections')).filter((f) => f.endsWith('.tsx')).map((f) => `src/components/workspace/sections/${f}`),
   ...fs.readdirSync(rel('src/components/workspace/search')).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f)).map((f) => `src/components/workspace/search/${f}`),
+  ...['studio', 'work'].flatMap((d) => fs.readdirSync(rel(`src/components/workspace/${d}`)).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f)).map((f) => `src/components/workspace/${d}/${f}`)),
 ].filter((f) => !f.endsWith('.test.tsx'))
 
 /** Catalogue files → property names whose string values are shown to the user. */
@@ -116,6 +117,14 @@ for (const k of [...keys]) if (k.includes('${')) keys.delete(k)
 
 // Singular forms where English needs one.
 const ONE = {
+  '{{count}} models': '{{count}} model',
+  '{{count}} scans': '{{count}} scan',
+  '{{count}} map layers': '{{count}} map layer',
+  '{{count}} open tasks': '{{count}} open task',
+  '{{count}} projects': '{{count}} project',
+  '{{count}} tasks without an owner': '{{count}} task without an owner',
+  '{{name}} dropped {{count}} points': '{{name}} dropped {{count}} point',
+  '{{count}} files of this scene are no longer in Files.': '{{count}} file of this scene is no longer in Files.',
   '{{count}} files': '{{count}} file',
   '{{count}} features': '{{count}} feature',
   '{{count}} deliveries': '{{count}} delivery',

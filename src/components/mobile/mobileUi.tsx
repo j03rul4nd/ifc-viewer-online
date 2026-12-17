@@ -40,7 +40,7 @@ export function SheetHeaderBar({
 }) {
   return (
     <div className="shrink-0 flex items-center gap-2 px-4 pb-3 pt-0.5 border-b border-[color-mix(in_srgb,var(--text-primary)_6%,transparent)]">
-      {icon && <span className="shrink-0 text-[var(--accent)] flex items-center">{icon}</span>}
+      {icon && <span className="shrink-0 text-[var(--accent-text)] flex items-center">{icon}</span>}
       <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--text-dim)] shrink-0">
         {title}
       </span>

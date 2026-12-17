@@ -53,7 +53,7 @@ export default function ProjectDocuments() {
               <button
                 onClick={() => show(d.file, d.name)}
                 title={`${d.path} · ${opensInBrowser(d.name) ? t('scene.documents.open') : t('scene.documents.download')}`}
-                className="flex-1 min-w-0 text-left text-[11px] max-md:text-[13px] max-md:py-1.5 text-[var(--text)] hover:text-[var(--accent)] truncate"
+                className="flex-1 min-w-0 text-left text-[11px] max-md:text-[13px] max-md:py-1.5 text-[var(--text)] hover:text-[var(--accent-text)] truncate"
               >
                 {d.name}
                 <span className="ml-1 text-[9.5px] text-[var(--text-muted)]">{fmt(d.size)}</span>

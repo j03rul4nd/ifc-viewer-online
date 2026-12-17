@@ -27,6 +27,7 @@ Some older notes are written in Spanish.
 | [MOBILE_TOOLS.md](MOBILE_TOOLS.md) | Reference | How each tool works on a phone |
 | [ROUTING.md](ROUTING.md) | Reference | Routes in Measure: inside buildings and on OSM streets |
 | [PRESENTATION_DIRECTOR.md](PRESENTATION_DIRECTOR.md) | Reference | Presentation director and recorded camera moves |
+| [MEETING_MODE.md](MEETING_MODE.md) | Reference | Running a meeting with a tour: agenda, presenter window, minutes |
 | [COVER_STUDIO_RESEARCH.md](COVER_STUDIO_RESEARCH.md) | Research | Cover studio templates and roadmap |
 
 ## Validation, IDS and delivery

@@ -217,16 +217,38 @@ export function buildCut(soups: Iterable<[string, Float32Array[]]>, plane: CutPl
         if (c.points.length >= 2) beyond.push({ kind: 'polyline', layer: BEYOND_LAYER, color: null, points: c.points, closed: c.closed })
       }
     }
-    if (!seg.length) continue
-    if (!layers.some((l) => l.name === name)) {
-      layers.push({ name, color: LAYER_COLORS[name] ?? LAYER_PALETTE[layers.length % LAYER_PALETTE.length], visible: true, locked: false })
-    }
-    for (const c of chainSegments(seg)) {
-      if (c.points.length < 2) continue
-      entities.push({ kind: 'polyline', layer: name, color: null, points: c.points, closed: c.closed })
-      if (options.poche && c.closed && c.points.length >= 3 && POCHE.test(name)) poche.push({ kind: 'fill', layer: POCHE_LAYER, color: null, points: c.points })
-    }
+    addCut(name, seg, options, layers, entities, poche)
   }
+  return stack(layers, entities, poche, beyond)
+}
+
+/** The same drawing from segments already cut, per IFC class (the model was sliced as it was read). */
+export function assembleCut(cut: Iterable<[string, ArrayLike<number>]>, options: Pick<BuildCutOptions, 'poche'> = {}): { layers: Layer[]; entities: NewEntity[] } {
+  const byName = new Map<string, ArrayLike<number>[]>()
+  for (const [category, seg] of cut) {
+    const name = categoryLayer(category)
+    byName.set(name, [...(byName.get(name) ?? []), seg])
+  }
+  const layers: Layer[] = []
+  const entities: NewEntity[] = []
+  const poche: NewEntity[] = []
+  for (const [name, segs] of byName) for (const seg of segs) addCut(name, seg, options, layers, entities, poche)
+  return stack(layers, entities, poche, [])
+}
+
+function addCut(name: string, seg: ArrayLike<number>, options: BuildCutOptions, layers: Layer[], entities: NewEntity[], poche: NewEntity[]): void {
+  if (!seg.length) return
+  if (!layers.some((l) => l.name === name)) {
+    layers.push({ name, color: LAYER_COLORS[name] ?? LAYER_PALETTE[layers.length % LAYER_PALETTE.length], visible: true, locked: false })
+  }
+  for (const c of chainSegments(seg)) {
+    if (c.points.length < 2) continue
+    entities.push({ kind: 'polyline', layer: name, color: null, points: c.points, closed: c.closed })
+    if (options.poche && c.closed && c.points.length >= 3 && POCHE.test(name)) poche.push({ kind: 'fill', layer: POCHE_LAYER, color: null, points: c.points })
+  }
+}
+
+function stack(layers: Layer[], entities: NewEntity[], poche: NewEntity[], beyond: NewEntity[]): { layers: Layer[]; entities: NewEntity[] } {
   // Layers draw in order: what is beyond first, the cut on top.
   const under: Layer[] = []
   if (beyond.length) under.push({ name: BEYOND_LAYER, color: BEYOND_COLOR, visible: true, locked: false })

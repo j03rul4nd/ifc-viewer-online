@@ -14,6 +14,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { NoteField } from './NoteField'
 import type { CheckTarget, MeasureItem, MeasureSettings, Requirement } from '../../lib/measure/measure-types'
 import { checkItem, REQUIREMENT_PRESETS, targetsFor, volumeOf } from '../../lib/measure/checks'
 import { areaInUnits, formatAngle, formatArea, formatLength, formatNumber, formatVolume, lengthInUnits, volumeInUnits } from '../../lib/measure/measure-math'
@@ -83,7 +84,7 @@ function NumberInput({ value, onCommit, label, suffix }: { value: number | null;
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
-        className="w-[64px] bg-[var(--surface)] border border-[var(--border)] focus:border-[var(--accent)] rounded-[5px] px-1.5 py-0.5 text-[11px] font-mono tabular-nums text-[var(--text)] outline-none"
+        className="w-[64px] bg-[var(--surface)] border border-[var(--border)] focus:border-[var(--accent)] rounded-[5px] px-1.5 py-0.5 text-[11px] tabular-nums text-[var(--text)] outline-none"
       />
       <span className="text-[10px] text-[var(--text-faint)]">{suffix}</span>
     </label>
@@ -99,8 +100,6 @@ export function MeasureRules({ item, settings: s, onAnnotate }: { item: MeasureI
   const targets = targetsFor(item, extrusion !== null)
   const presets = REQUIREMENT_PRESETS.filter((p) => p.kinds.includes(item.kind))
   const result = req ? checkItem(item, req, extrusion) : null
-  const [noteText, setNoteText] = useState(item.note ?? '')
-  useEffect(() => { setNoteText(item.note ?? '') }, [item.note])
 
   const setReq = (next: Requirement | null) => onAnnotate({ requirement: next })
   const start = (target: CheckTarget = targets[0]) => setReq({ op: 'min', min: null, max: null, target })
@@ -118,14 +117,14 @@ export function MeasureRules({ item, settings: s, onAnnotate }: { item: MeasureI
       {item.kind === 'area' && extrusion !== null && (
         <div className="flex justify-between text-[10.5px]">
           <span className="text-[var(--text-dim)]">{t('rules.volume')}</span>
-          <span className="font-mono tabular-nums text-[var(--text)]">{formatVolume(volumeOf(item.value, extrusion), s)}</span>
+          <span className="tabular-nums text-[var(--text)]">{formatVolume(volumeOf(item.value, extrusion), s)}</span>
         </div>
       )}
 
       {!req ? (
         <div className="flex items-center gap-1 flex-wrap">
           <button type="button" onClick={() => start()}
-            className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] text-[var(--accent)] hover:bg-[var(--surface-2)]">
+            className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] text-[var(--accent-text)] hover:bg-[var(--surface-2)]">
             + {t('rules.add')}
           </button>
           {presets.map((p) => (
@@ -181,13 +180,7 @@ export function MeasureRules({ item, settings: s, onAnnotate }: { item: MeasureI
         </>
       )}
 
-      <input
-        type="text" value={noteText} maxLength={120} placeholder={t('rules.notePlaceholder')} aria-label={t('rules.note')}
-        onChange={(e) => setNoteText(e.target.value)}
-        onBlur={() => onAnnotate({ note: noteText.trim() || null })}
-        onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
-        className="w-full bg-transparent border-b border-dashed border-[var(--border)] focus:border-[var(--accent)] px-0.5 py-0.5 text-[10.5px] text-[var(--text-dim)] placeholder:text-[var(--text-faint)] outline-none"
-      />
+      <NoteField value={item.note ?? null} onSave={(note) => onAnnotate({ note })} />
     </div>
   )
 }

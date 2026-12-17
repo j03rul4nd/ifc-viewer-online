@@ -98,6 +98,9 @@ export class Stroke {
   private readonly frontMat: LineMaterial
   private readonly backMat: LineMaterial | null
   private closed: boolean
+  private drawn = false
+  private resting = false
+  private flat: number[] = []
   private dashed: boolean
 
   constructor(options: StrokeOptions) {
@@ -124,17 +127,29 @@ export class Stroke {
     this.object.visible = false
   }
 
+  /** Drawn by the shared batch for now (see RestBatch): keep the shape, skip the draw. */
+  setResting(on: boolean): void { this.resting = on; this.object.visible = this.drawn && !on }
+
+
   setPoints(points: readonly THREE.Vector3[]): void {
     const pts = this.closed && points.length > 2 ? [...points, points[0]] : points
-    if (pts.length < 2) { this.object.visible = false; return }
+    if (pts.length < 2) { this.drawn = false; this.object.visible = false; return }
     const flat: number[] = []
     for (const p of pts) flat.push(p.x, p.y, p.z)
+    this.flat = flat
     this.geometry.setPositions(flat)
     if (this.dashed) {
       this.front.computeLineDistances()
       this.back?.computeLineDistances()
     }
-    this.object.visible = true
+    this.drawn = true
+    this.object.visible = !this.resting
+  }
+
+  addTo(batch: RestBatch): void {
+    if (!this.drawn) return
+    const f = this.flat, out = batch.lines(this.frontMat.linewidth, !!this.backMat)
+    for (let i = 3; i < f.length; i += 3) out.add(f, i - 3, i, this.frontMat.color)
   }
 
   setColor(color: number): void {
@@ -175,6 +190,9 @@ export class Segments {
   private readonly backMat: LineMaterial | null
   private readonly front: LineSegments2
   private readonly back: LineSegments2 | null
+  private drawn = false
+  private resting = false
+  private flat: number[] = []
 
   constructor(options: { color: number; width?: number; ghost?: boolean; opacity?: number }) {
     const width = options.width ?? 2
@@ -198,13 +216,25 @@ export class Segments {
     this.object.visible = false
   }
 
+  /** Drawn by the shared batch for now (see RestBatch): keep the shape, skip the draw. */
+  setResting(on: boolean): void { this.resting = on; this.object.visible = this.drawn && !on }
+
+
   /** Pairs of points: [a0, b0, a1, b1, …]. */
   setSegments(points: readonly THREE.Vector3[]): void {
-    if (points.length < 2) { this.object.visible = false; return }
+    if (points.length < 2) { this.drawn = false; this.object.visible = false; return }
     const flat: number[] = []
     for (const p of points) flat.push(p.x, p.y, p.z)
+    this.flat = flat
     this.geometry.setPositions(flat)
-    this.object.visible = true
+    this.drawn = true
+    this.object.visible = !this.resting
+  }
+
+  addTo(batch: RestBatch): void {
+    if (!this.drawn) return
+    const f = this.flat, out = batch.lines(this.frontMat.linewidth, !!this.backMat)
+    for (let i = 0; i + 5 < f.length; i += 6) out.add(f, i, i + 3, this.frontMat.color)
   }
 
   setColor(color: number): void {
@@ -256,6 +286,8 @@ export class Dots {
   readonly object: THREE.Points
   private readonly geometry = new THREE.BufferGeometry()
   private readonly material: THREE.ShaderMaterial
+  private drawn = false
+  private resting = false
 
   constructor(color: number, sizePx = 9) {
     this.material = new THREE.ShaderMaterial({
@@ -279,13 +311,22 @@ export class Dots {
     this.object.visible = false
   }
 
+  /** Drawn by the shared batch for now (see RestBatch): keep the shape, skip the draw. */
+  setResting(on: boolean): void { this.resting = on; this.object.visible = this.drawn && !on }
+
+
   setPoints(points: readonly THREE.Vector3[]): void {
-    if (points.length === 0) { this.object.visible = false; return }
+    if (points.length === 0) { this.drawn = false; this.object.visible = false; return }
     const flat = new Float32Array(points.length * 3)
     points.forEach((p, i) => { flat[i * 3] = p.x; flat[i * 3 + 1] = p.y; flat[i * 3 + 2] = p.z })
     this.geometry.setAttribute('position', new THREE.BufferAttribute(flat, 3))
     this.geometry.computeBoundingSphere()
-    this.object.visible = true
+    this.drawn = true
+    this.object.visible = !this.resting
+  }
+
+  addTo(batch: RestBatch): void {
+    if (this.drawn) batch.dots(this.geometry.getAttribute('position').array, this.material.uniforms.color.value as THREE.Color, this.material.uniforms.size.value as number)
   }
 
   setColor(color: number): void { (this.material.uniforms.color.value as THREE.Color).setHex(color) }
@@ -297,6 +338,101 @@ export class Dots {
     this.geometry.dispose()
     this.material.dispose()
   }
+}
+
+// ── Everything at rest, in a few draws ────────────────────────────────────────
+// A measurement on its own is three draws (line, ghost, dots). Two hundred of
+// them were six hundred, on every frame the camera moved. Only the selected and
+// the hovered one need to change by themselves, so the rest are merged here: one
+// draw per line width and pass, and one for all the dots.
+
+class LineBucket {
+  readonly positions: number[] = []
+  readonly colors: number[] = []
+  constructor(readonly width: number, readonly ghost: boolean) {}
+  add(flat: ArrayLike<number>, a: number, b: number, c: THREE.Color): void {
+    this.positions.push(flat[a], flat[a + 1], flat[a + 2], flat[b], flat[b + 1], flat[b + 2])
+    this.colors.push(c.r, c.g, c.b, c.r, c.g, c.b)
+  }
+}
+
+const REST_DOT_VERTEX = /* glsl */`
+  attribute vec3 dotColor;
+  attribute float dotSize;
+  uniform float pixelRatio;
+  varying vec3 vColor;
+  void main() {
+    vColor = dotColor;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = dotSize * pixelRatio;
+  }
+`
+const REST_DOT_FRAGMENT = DOT_FRAGMENT.replace('uniform vec3 color;', 'varying vec3 vColor;').replace(': color;', ': vColor;')
+
+export class RestBatch {
+  readonly object = new THREE.Group()
+  private buckets = new Map<string, LineBucket>()
+  private dotPos: number[] = []
+  private dotCol: number[] = []
+  private dotSize: number[] = []
+
+  /** Start over; what is on screen stays until `end`. */
+  begin(): void { this.buckets = new Map(); this.dotPos = []; this.dotCol = []; this.dotSize = [] }
+
+  lines(width: number, ghost: boolean): LineBucket {
+    const key = `${width}|${ghost}`
+    let b = this.buckets.get(key)
+    if (!b) { b = new LineBucket(width, ghost); this.buckets.set(key, b) }
+    return b
+  }
+
+  dots(positions: ArrayLike<number>, c: THREE.Color, size: number): void {
+    for (let i = 0; i + 2 < positions.length; i += 3) {
+      this.dotPos.push(positions[i], positions[i + 1], positions[i + 2])
+      this.dotCol.push(c.r, c.g, c.b)
+      this.dotSize.push(size)
+    }
+  }
+
+  end(): void {
+    this.empty()
+    for (const b of this.buckets.values()) {
+      if (!b.positions.length) continue
+      const geometry = new LineSegmentsGeometry()
+      geometry.setPositions(b.positions)
+      geometry.setColors(b.colors)
+      for (const pass of b.ghost ? ['ghost', 'line'] as const : ['line'] as const) {
+        const front = pass === 'line'
+        const m = lineMaterial(0xffffff, front ? b.width : Math.max(1, b.width - 0.5), front ? 1 : 0.32, front, false)
+        trackedColors.delete(m.color)
+        m.vertexColors = true
+        const mesh = new LineSegments2(geometry, m)
+        mesh.renderOrder = ORDER[pass]
+        mesh.frustumCulled = false
+        mesh.onBeforeRender = (renderer) => { renderer.getSize(m.resolution) }
+        this.object.add(mesh)
+      }
+    }
+    if (this.dotPos.length) {
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.dotPos, 3))
+      geometry.setAttribute('dotColor', new THREE.Float32BufferAttribute(this.dotCol, 3))
+      geometry.setAttribute('dotSize', new THREE.Float32BufferAttribute(this.dotSize, 1))
+      const m = new THREE.ShaderMaterial({ uniforms: { pixelRatio: { value: 1 } }, vertexShader: REST_DOT_VERTEX, fragmentShader: REST_DOT_FRAGMENT, depthTest: false, depthWrite: false, transparent: true })
+      const points = new THREE.Points(geometry, m)
+      points.renderOrder = ORDER.dots
+      points.frustumCulled = false
+      points.onBeforeRender = (renderer) => { m.uniforms.pixelRatio.value = renderer.getPixelRatio() }
+      this.object.add(points)
+    }
+    this.begin()
+  }
+
+  private empty(): void {
+    for (const o of [...this.object.children] as THREE.Mesh[]) { o.removeFromParent(); o.geometry.dispose(); (o.material as THREE.Material).dispose() }
+  }
+
+  dispose(): void { this.empty(); this.object.removeFromParent() }
 }
 
 // ── Fill ──────────────────────────────────────────────────────────────────────
@@ -446,10 +582,16 @@ export class Label {
     if (this.valueEl.textContent !== text) this.valueEl.textContent = text
   }
 
+  private crowded = false
+
   setPosition(p: THREE.Vector3): void {
     this.object.position.copy(p)
-    this.object.visible = true
+    this.object.visible = !this.crowded
   }
+
+  /** No room for it in this view: it steps aside until there is. */
+  setCrowded(on: boolean): void { if (on !== this.crowded) { this.crowded = on; this.object.visible = !on } }
+  get isCrowded(): boolean { return this.crowded }
 
   setState(state: { selected?: boolean; hovered?: boolean; muted?: boolean }): void {
     this.element.classList.toggle('is-selected', !!state.selected)

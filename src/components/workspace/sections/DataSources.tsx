@@ -208,7 +208,7 @@ export default function DataSources({ actions }: SectionProps) {
       {tab === 'api-keys' && !live && (
         <>
           <Panel className="p-4 mb-4 text-[12.5px] text-[var(--text-dim)]">
-            {tx("Keys for your own systems to call us: validate models from CI, send readings from Node-RED, embed private scenes. Each key does only what you tick.")} <a className="text-[var(--accent)] hover:underline" href="/sdk/">{tx("API reference →")}</a>
+            {tx("Keys for your own systems to call us: validate models from CI, send readings from Node-RED, embed private scenes. Each key does only what you tick.")} <a className="text-[var(--accent-text)] hover:underline" href="/sdk/">{tx("API reference →")}</a>
           </Panel>
           <DataList tour="apikey-list"
             rows={SAMPLE_API_KEYS}

@@ -19,7 +19,7 @@ export function FixAction({ f, t, referenceId, fileNameOf }: { f: CrossFinding; 
   return (
     <>
       <button type="button" data-testid="project-finding-fix" onClick={() => setOpen(true)}
-        title={t('fix.hint', { reference: fileNameOf(referenceId) })} className="text-[var(--accent)] hover:underline">
+        title={t('fix.hint', { reference: fileNameOf(referenceId) })} className="text-[var(--accent-text)] hover:underline">
         {t('fix.open')}
       </button>
       {open && (
@@ -58,7 +58,7 @@ export function IsolateAction({ f, t, onIsolate }: { f: CrossFinding; t: Project
   return (
     <>
       <button type="button" data-testid="project-finding-isolate" disabled={st.s === 'busy'} onClick={run}
-        className="text-[var(--accent)] hover:underline disabled:opacity-50">
+        className="text-[var(--accent-text)] hover:underline disabled:opacity-50">
         {st.s === 'busy' ? t('ui.isolating') : t('ui.isolate')}
       </button>
       {st.s === 'done' && (
@@ -93,7 +93,7 @@ export function FindingRow({ f, t, fileNameOf, onScopeModel, onIsolate, referenc
           {f.sources.length > 0 && <span>{t('ui.source')}: {f.sources.join(', ')}</span>}
           {f.modelId ? (
             <button type="button" data-testid="project-finding-model" onClick={() => onScopeModel(f.modelId)}
-              title={t('ui.showModel')} className="text-[var(--accent)] hover:underline break-all text-left">
+              title={t('ui.showModel')} className="text-[var(--accent-text)] hover:underline break-all text-left">
               {fileNameOf(f.modelId)}
             </button>
           ) : <span>{t('ui.projectLevel')}</span>}

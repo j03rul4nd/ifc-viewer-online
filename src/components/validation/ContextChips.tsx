@@ -164,7 +164,7 @@ function Chips({ ctx, detected, storeKey, override, mobile }: ReturnType<typeof 
             <ul className="m-0 pl-4">{evidence.map((e) => <li key={e} className="break-words">{e}</li>)}</ul>
           ) : <div>{t('ui.none')}</div>}
           {override && detected && (
-            <button type="button" className="mt-1 text-[var(--accent)] underline" onClick={() => {
+            <button type="button" className="mt-1 text-[var(--accent-text)] underline" onClick={() => {
               setOverride(storeKey, null)
               const legacy = useProjectMemoryStore.getState().projectKey
               if (legacy && legacy !== storeKey && useSceneStore.getState().models.length <= 1) setOverride(legacy, null)

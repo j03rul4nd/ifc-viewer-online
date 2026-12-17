@@ -176,7 +176,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
                     <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
                       {t('exportModal.elements', { count: model.elementCount })} · {formatBytes(model.fileSize)}
                       {diffCount > 0 && (
-                        <span className="ml-2 text-[var(--accent)] font-mono">{t('exportModal.edits', { count: diffCount })}</span>
+                        <span className="ml-2 text-[var(--accent-text)] font-mono">{t('exportModal.edits', { count: diffCount })}</span>
                       )}
                     </p>
                   </div>
@@ -205,7 +205,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
                     ) : st.ifc === 'done' ? (
                       <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M1.5 5l3 3L8.5 2"/></svg>
                     ) : (
-                      <span className="font-mono text-[10px] text-[var(--accent)]">IFC</span>
+                      <span className="font-mono text-[10px] text-[var(--accent-text)]">IFC</span>
                     )}
                     {st.ifc === 'done' ? t('exportModal.saved') : st.ifc === 'error' ? t('exportModal.failed') : st.ifc === 'exporting' ? t('exportModal.exporting') : diffCount > 0 ? t('exportModal.withEdits', { count: diffCount }) : t('exportModal.exportIfc')}
                   </button>

@@ -1,3 +1,5 @@
+import GainPanel from '../GainPanel'
+import UsageThisPeriod from '../UsageThisPeriod'
 import { useState } from 'react'
 import { CREDIT_PACKS, PLANS } from '../../../lib/pricing/catalog'
 import { fmtEur } from '../../../lib/pricing/checkout'
@@ -44,6 +46,11 @@ export default function Billing({ data, actions }: SectionProps) {
                 </>}
           </div>
         </Panel>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:gap-4 lg:grid-cols-[3fr_2fr]">
+        <GainPanel plan={a.plan} />
+        <div className="min-w-0"><SectionLabel>{tx("This period")}</SectionLabel><UsageThisPeriod data={data} /></div>
       </div>
 
       <div className="mt-8">
@@ -98,7 +105,7 @@ export default function Billing({ data, actions }: SectionProps) {
                   <span className="text-[11.5px] text-[var(--text-faint)] w-[78px] shrink-0 tabular-nums">{inv.date}</span>
                   <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{tx(inv.description)}</span>
                   <span className="tabular-nums shrink-0">{fmtEur(inv.amountEur)}</span>
-                  <button className="text-[12px] text-[var(--accent)] hover:underline shrink-0 min-h-[32px]" aria-label={tx('Download invoice {{id}}', { id: inv.id })}>{tx("PDF")}</button>
+                  <button className="text-[12px] text-[var(--accent-text)] hover:underline shrink-0 min-h-[32px]" aria-label={tx('Download invoice {{id}}', { id: inv.id })}>{tx("PDF")}</button>
                 </li>
               ))}
             </ul>

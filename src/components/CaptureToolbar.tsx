@@ -443,7 +443,7 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-semibold text-[var(--text)]">{t('durationTitle')}</span>
-                    <span className="text-[11px] font-mono tabular-nums text-[var(--accent)]">{captureSeconds}s</span>
+                    <span className="text-[11px] font-mono tabular-nums text-[var(--accent-text)]">{captureSeconds}s</span>
                   </div>
 
                   {/* One-click presets */}

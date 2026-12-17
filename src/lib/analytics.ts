@@ -668,6 +668,7 @@ export function trackExportClicked(props: {
  *   'section_plane'       → clip/section plane created
  *   'floor_plan'          → 2D floor plan view opened
  *   'takeoff'             → quantity takeoff computed
+ *   'measure_report'      → measurement report (PDF) made
  *   'ebook_download'      → the /ebook lead magnet PDF was downloaded
  *   'batch_fix_preview'   → the batch rename preview dialog opened
  *
@@ -695,6 +696,7 @@ export function trackFeatureUsed(props: {
     | 'section_plane'
     | 'floor_plan'
     | 'takeoff'
+    | 'measure_report'
     | 'copy_for_ai'
     | 'bcf_create_topic'
     | 'ebook_download'
@@ -712,6 +714,10 @@ export function trackFeatureUsed(props: {
     | 'federation_save'
     | 'federation_open'
     | 'federation_compare'
+    | 'meeting_item'
+    | 'meeting_minutes'
+    | 'meeting_presenter'
+    | 'meeting_agenda'
   /** Bucketed model count only — never names, hashes or sizes. */
   models?: '2' | '3-5' | '6-10' | '11+'
   /** federation_open only: which door opened it. */

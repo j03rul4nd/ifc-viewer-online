@@ -941,7 +941,7 @@ function GroupHeaderRowView({ flat, onToggle, onFrame }: { flat: GroupHeaderRow;
         style={{ transform: flat.isCollapsed ? 'rotate(-90deg)' : undefined }}>
         <path d="M0 2.5L4 6.5L8 2.5L7 1.5L4 4.5L1 1.5Z" />
       </svg>
-      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" className="shrink-0 text-[var(--accent)]">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" className="shrink-0 text-[var(--accent-text)]">
         <path d="M1.5 3.5h4l1 1h4v5.5h-9z" />
       </svg>
       <span className="flex-1 min-w-0 truncate text-[11px] font-semibold text-[var(--text)]" title={flat.label}>{flat.label}</span>
