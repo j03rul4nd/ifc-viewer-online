@@ -15,7 +15,9 @@ export type StillId =
   | 'ifc-structural-error-storey' | 'ifc-duplicate-globalid-two-desks' | 'ifc-spatial-structure-four-storeys'
   | 'ifc-desks-in-wrong-storey' | 'ifc-wall-property-set-fire-rating-missing' | 'ifc-revisions-stable-globalids'
   | 'ifc-revisions-changed-globalids' | 'ifc-classes-sorted-office-building' | 'ifc-export-structure-only-lighter'
-  | 'ifc-health-score-small-warnings'
+  | 'ifc-health-score-small-warnings' | 'ifc-planned-scanned-difference' | 'ifc-warehouse-lidar-moving-vehicles'
+  | 'ifc-tunnel-lidar-wall-finding' | 'ifc-model-aerial-photo-map-plain' | 'ifc-dxf-drawing-aligned-two-points'
+  | 'ifc-vs-glb-window-data' | 'ifc-fragments-convert-once'
 
 /** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
 export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
@@ -29,6 +31,8 @@ export interface SceneCopy {
 }
 
 export const SCENE_CREDIT = 'IFC: Dannapfel et al., RWTH Aachen (CC BY 4.0)'
+/** Drawn from the demo files of this site, so they carry no outside credit. */
+const OWN: ReadonlySet<SceneId> = new Set<SceneId>(['ifc-planned-scanned-difference', 'ifc-warehouse-lidar-moving-vehicles', 'ifc-tunnel-lidar-wall-finding'])
 export const SCENE_LANGS = ['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'] as const
 
 /** File name and length of each clip under media/launch/<lang>/. */
@@ -92,6 +96,24 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'view-ifc-online-free': [['ad-mep', [1, 1]], ['ad-health', [2, 1]]],
   'as-built-vs-bim-point-cloud-conformance': [['film-scan', [0, 1]]],
   'ifc-4-3-validation-false-positives': [['ad-bridge', [0, 1]]],
+  // Articles that had a single picture.
+  'ifc-vs-glb-product-pages': [['wallpset', [1, 1]]],
+  'branded-client-portal-bim-delivery': [['ad-brand', [3, 1]]],
+  'check-point-cloud-against-ifc-floor-plan': [['film-scan', [1, 1]]],
+  'ids-template-for-subcontractors': [['ad-ids', [4, 1]]],
+  'ifc-handover-acceptance-iso-19650': [['severity', [1, 1]], ['film-repair', [3, 1]]],
+  'ifc-mcp-tools-reference': [['severity', [2, 1]]],
+  'ifc-point-cloud-plans-live-data-one-scene': [['film-scan', [1, 1]]],
+  '4d-construction-progress-ifc-temporal-point-cloud': [['ifc-planned-scanned-difference', [1, 1]]],
+  'warehouse-ifc-moving-lidar-digital-twin': [['ifc-warehouse-lidar-moving-vehicles', [1, 1]]],
+  'utility-tunnel-ifc-mobile-lidar-inspection': [['ifc-tunnel-lidar-wall-finding', [1, 1]]],
+  'official-aerial-maps-wms-ifc-model': [['ifc-model-aerial-photo-map-plain', [1, 1]]],
+  'open-dxf-pdf-plans-next-to-ifc-model-online': [['ifc-dxf-drawing-aligned-two-points', [0, 0]]],
+  'view-ifc-web-threejs-fragments': [['ifc-fragments-convert-once', [2, 1]]],
+  'ifc-viewer-sdk-embed-tutorial': [['wallpset', [3, 1]]],
+  'bim-objects-manufacturer-website': [['ifc-vs-glb-window-data', [1, 1]]],
+  'wordpress-bim-viewer-plugins-compared': [['ifc-vs-glb-window-data', [0, 1]]],
+  'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
   'health-score-ifc-que-es': [['severity', [2, 1]]],
@@ -125,7 +147,7 @@ export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentB
   }
   if (!isClip(id)) {
     const [alt, caption] = copy.stills[id]
-    return { type: 'image', src: `blog/images/${id}.jpg`, alt, caption, width: 1600, height: 900, localized: true, srcSet: [{ src: `blog/images/${id}-800.webp`, width: 800 }, { src: `blog/images/${id}.webp`, width: 1600 }], sizes: '(min-width: 768px) 720px, 100vw', credit: SCENE_CREDIT }
+    return { type: 'image', src: `blog/images/${id}.jpg`, alt, caption, width: 1600, height: 900, localized: true, srcSet: [{ src: `blog/images/${id}-800.webp`, width: 800 }, { src: `blog/images/${id}.webp`, width: 1600 }], sizes: '(min-width: 768px) 720px, 100vw', ...(OWN.has(id) ? {} : { credit: id === 'ifc-model-aerial-photo-map-plain' ? `${SCENE_CREDIT} · Geobasis NRW (dl-de/zero-2-0)` : SCENE_CREDIT }) }
   }
   const [title, description] = copy.clips[id]
   const file = `media/launch/en/${CLIPS[id].file}`
