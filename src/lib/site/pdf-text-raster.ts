@@ -81,3 +81,38 @@ export async function pngDataUrlToJpeg(url: string): Promise<PdfImage | null> {
   ctx.drawImage(im, 0, 0)
   return { jpeg: dataUrlBytes(c.toDataURL('image/jpeg', 0.92)), width: c.width, height: c.height }
 }
+
+/** True when what can be seen of the picture is so light that white paper swallows it. */
+export function isPaleOnPaper(rgba: ArrayLike<number>): boolean {
+  let seen = 0
+  let pale = 0
+  for (let i = 0; i + 3 < rgba.length; i += 4) {
+    if (rgba[i + 3] < 64) continue
+    seen++
+    if (0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2] > 225) pale++
+  }
+  return seen > 0 && pale / seen > 0.97
+}
+
+/**
+ * A company logo for a white page. The white version of a logo, made for dark
+ * backgrounds, would print as nothing: it gets a dark plate behind it.
+ */
+export async function logoToJpeg(url: string): Promise<PdfImage | null> {
+  const plain = await pngDataUrlToJpeg(url)
+  if (!plain) return null
+  const im = new Image()
+  if (!(await loadImage(im, url))) return plain
+  const c = document.createElement('canvas')
+  c.width = plain.width; c.height = plain.height
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return plain
+  ctx.drawImage(im, 0, 0)
+  if (!isPaleOnPaper(ctx.getImageData(0, 0, c.width, c.height).data)) return plain
+  const pad = Math.round(Math.min(c.width, c.height) * 0.14)
+  c.width = plain.width + pad * 2; c.height = plain.height + pad * 2 // also clears it
+  ctx.fillStyle = '#1b2126' // theme-allow-color: printed plate behind a white logo
+  ctx.fillRect(0, 0, c.width, c.height)
+  ctx.drawImage(im, pad, pad)
+  return { jpeg: dataUrlBytes(c.toDataURL('image/jpeg', 0.92)), width: c.width, height: c.height }
+}

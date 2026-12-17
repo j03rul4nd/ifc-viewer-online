@@ -129,7 +129,7 @@ export default function TeamAccess({ data }: SectionProps) {
           <DataList rows={people} rowKey={(p) => p.id} primaryHeader={tt('Name')} columns={columns}
             primary={(p) => (
               <label className="flex items-start gap-2.5 min-w-0">
-                <input type="checkbox" className="mt-1" aria-label={tt('Select {{name}}', { name: p.name })} checked={picked.includes(p.id)} onChange={() => toggle(p.id)} />
+                <input type="checkbox" className="mt-1 w-4 h-4 shrink-0 accent-[var(--accent)]" aria-label={tt('Select {{name}}', { name: p.name })} checked={picked.includes(p.id)} onChange={() => toggle(p.id)} />
                 <span className="min-w-0"><span className="block font-medium">{p.name}</span><span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{p.email}</span></span>
               </label>
             )}
@@ -230,7 +230,7 @@ function WhoCanDo({ people, roles, projects, tt, text }: { people: Person[]; rol
               <tr key={p.id} className="border-b last:border-b-0 border-[var(--border)]">
                 <th scope="row" className="px-3 py-2 font-normal text-left">
                   <span className="block font-medium">{p.name}</span>
-                  <span className="block text-[11.5px] text-[var(--text-dim)]">{text.role(r!)}{p.overrides[project] ? ` · ${tt('exception')}` : ''}</span>
+                  <span className="block text-[12px] text-[var(--text-dim)]">{text.role(r!)}{p.overrides[project] ? ` · ${tt('exception')}` : ''}</span>
                 </th>
                 {AREAS.map((a) => {
                   const l = topLevel(r!.grants, a)

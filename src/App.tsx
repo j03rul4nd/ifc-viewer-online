@@ -308,7 +308,7 @@ import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
 import { TwinLabels } from './components/TwinLabels'
-import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset } from './types'
+import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint } from './types'
 import * as Icons from './components/Icons'
 import { useSeo } from './seo'
 import i18n from './i18n/config'
@@ -4219,6 +4219,21 @@ export default function App() {
           break
         case 'ifcviewer:get-camera':
           void respond(() => viewerApiRef.current?.getCameraViewpoint() ?? null)
+          break
+        // A BCF viewpoint in and out, in the file's real coordinates: for a
+        // host page that keeps the issues (the workspace does).
+        case 'ifcviewer:get-viewpoint':
+          void respond(async () => {
+            const v = viewerRef.current
+            return v && modelRegistry.size() > 0 ? (await import('./lib/embed-viewpoint')).takeViewpoint(v) : null
+          })
+          break
+        case 'ifcviewer:set-viewpoint':
+          void respond(async () => {
+            const v = viewerRef.current, api = viewerApiRef.current, vp = msg.viewpoint as BcfViewpoint | undefined
+            if (!v || !api || !vp || typeof vp !== 'object') throw new Error('No viewpoint')
+            return (await import('./lib/embed-viewpoint')).showViewpoint(v, api, vp)
+          })
           break
         case 'ifcviewer:look-at': {
           void respond(() => {

@@ -4,7 +4,7 @@
 // changed against the delivery before it. Pure functions `(projects, …) →
 // projects`, so the screen, the tests and a server store share the rules.
 
-import type { ValidationIssue } from '../../../types'
+import { getRuleLabel, type ValidationIssue } from '../../../types'
 
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
@@ -37,6 +37,25 @@ export interface Delivery {
   fileId?: string
 }
 
+/** What the project does with its issues when a delivery arrives (../issues/follow-up). */
+export interface FollowUp {
+  /** Which failing rules become an issue. */
+  open: 'none' | 'errors' | 'all'
+  assignee: string
+  /** Days until they are due, or null for no date. */
+  days: number | null
+  /** Fixed ones become resolved, and resolved ones that still fail open again. */
+  sync: boolean
+}
+/** Null when it would do nothing, or is not one. */
+export function readFollowUp(v: unknown): FollowUp | null {
+  const f = v as FollowUp
+  if (!f || typeof f !== 'object') return null
+  const open = f.open === 'errors' || f.open === 'all' ? f.open : 'none', sync = f.sync === true
+  if (open === 'none' && !sync) return null
+  return { open, sync, assignee: clean(str(f.assignee) ? f.assignee : '', 120), days: num(f.days) && f.days >= 0 ? Math.min(365, Math.round(f.days)) : null }
+}
+
 export interface Project {
   id: string
   name: string
@@ -48,6 +67,7 @@ export interface Project {
   created: string
   updated: string
   archived?: boolean
+  onDelivery?: FollowUp
   deliveries: Delivery[]
 }
 
@@ -60,6 +80,35 @@ export const MAX_STORED_ISSUES = 20_000
 export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string }
 
 export const toStored = (i: ValidationIssue): StoredIssue => ({ r: i.ruleId, s: i.severity, g: i.globalId, c: i.ifcClass, n: i.elementName, m: i.message })
+
+// ── What an IDS asked for and did not get ─────────────────────────────────────
+// Kept next to the rule issues under the name of its specification, and apart
+// from the score and its counts, which are only about the rules.
+
+const REQ = 'ids:'
+export const isRequirement = (rule: string): boolean => rule.startsWith(REQ)
+/** A failing specification's own name, or the label of a rule. */
+export const ruleName = (rule: string, locale: string): string => (isRequirement(rule) ? rule.slice(REQ.length) : getRuleLabel(rule, locale))
+
+interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string }> }> }
+/** An element without a name comes as its STEP number, which changes on every export: left out. */
+export const fromSpecs = (specs: readonly FailedSpec[], className: (upper: string) => string | undefined = () => undefined, max = 10_000): StoredIssue[] =>
+  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: className(f.ifcClass) ?? f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' ') }))).slice(0, max)
+
+/** Everything a delivery fails, with how many: the IDS first, then the rules by size. */
+export function failing(d: Pick<Delivery, 'byRule' | 'ids'>): Array<[string, number]> {
+  const specs = new Map<string, number>()
+  for (const s of d.ids?.failing ?? []) specs.set(REQ + s.name, (specs.get(REQ + s.name) ?? 0) + Math.max(1, s.failed))
+  return [...specs, ...Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])]
+}
+/** How many times it fails one thing. Null when the delivery does not say. */
+export function failCount(d: Pick<Delivery, 'byRule' | 'ids'>, rule: string): number | null {
+  if (!isRequirement(rule)) return d.byRule[rule] ?? 0
+  const hit = failing(d).find(([r]) => r === rule)
+  if (hit) return hit[1]
+  // Only the first specifications that fail are listed.
+  return d.ids && d.ids.failing.length >= d.ids.failed ? 0 : null
+}
 
 /** Errors first, so a cap never hides one behind an info. */
 export function storable(issues: readonly ValidationIssue[], max = MAX_STORED_ISSUES): StoredIssue[] {
@@ -113,7 +162,7 @@ const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).t
 const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
 const clampScore = (n: number | null): number | null => (n === null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n)))
 
-export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null }
+export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null }
 
 export function createProject(list: readonly Project[], input: ProjectInput, now = new Date().toISOString()): [Project[], Project | null] {
   const name = clean(input.name, 120)
@@ -136,6 +185,7 @@ export function updateProject(list: readonly Project[], id: string, input: Parti
       ...(input.discipline !== undefined ? { discipline: clean(input.discipline, 60) } : {}),
       ...(input.check ? { check: input.check } : {}),
       ...(input.minScore !== undefined ? { minScore: clampScore(input.minScore) } : {}),
+      ...(input.onDelivery !== undefined ? { onDelivery: readFollowUp(input.onDelivery) ?? undefined } : {}),
     }
   })
 }
@@ -237,6 +287,6 @@ export function readProjects(v: unknown): Project[] {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
     const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
-    return [{ ...p, check, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }

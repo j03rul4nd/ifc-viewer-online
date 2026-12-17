@@ -17,7 +17,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
-import { SCENARIOS, scenarioData, type Scenario, type TicketKind } from './sample-data'
+import { SCENARIOS, scenarioData, withOwnProjects, type Scenario, type TicketKind } from './sample-data'
 import { useWorkspaceProjects } from '../../lib/workspace/projects/as-sample'
 import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
@@ -44,6 +44,7 @@ import { useTx, rich } from './i18n'
 import { WorkspaceSearch } from './search/CommandPalette'
 import { QuickAccessNav } from './search/QuickAccess'
 import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
+import { longDay } from './dates'
 
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace`
@@ -104,8 +105,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // empty scenario stays empty: sections read "no projects" as "show no samples".
   const ownOrSample = useWorkspaceProjects(base.projects)
   const data = useMemo(() => {
-    const projects = base.projects.length ? ownOrSample : base.projects
-    return { ...base, projects: limit === null ? projects : projects.slice(0, limit), account: { ...base.account, plan: previewPlan } }
+    const from = base.projects.length && ownOrSample !== base.projects ? withOwnProjects(base, ownOrSample) : base
+    const projects = from.projects
+    return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...base.account, plan: previewPlan } }
   }, [base, ownOrSample, previewPlan, limit])
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
@@ -205,32 +207,32 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     <AccessContext.Provider value={access}>
     <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] `}>
       <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
-        <button onClick={onNavigateHome} className="text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
-        <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>
+        <button onClick={onNavigateHome} className="min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
+        <span className="hidden sm:inline text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>
         <span className="flex-1" />
         <details className="relative shrink-0">
-          <summary className="list-none cursor-pointer whitespace-nowrap text-[11.5px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
+          <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
-            <label className="block text-[11.5px] text-[var(--text-faint)]">
+            <label className="block text-[12px] text-[var(--text-faint)]">
               {tx("Plan")}
               <select value={previewPlan} onChange={(e) => setPreviewPlan(e.target.value as PaidPlan)} className="mt-1 w-full h-[32px] bg-[var(--surface-2)] border border-[var(--border)] rounded-[6px] px-1.5 text-[12.5px] text-[var(--text)]">
                 <option value="pro">{tx("Pro")}</option>
                 <option value="team">{tx("Project")}</option>
               </select>
             </label>
-            <label className="block text-[11.5px] text-[var(--text-faint)]">
+            <label className="block text-[12px] text-[var(--text-faint)]">
               {tx("See it as")}
               <select value={persona} onChange={(e) => setPersona(e.target.value as PersonaId)} className="mt-1 w-full h-[32px] bg-[var(--surface-2)] border border-[var(--border)] rounded-[6px] px-1.5 text-[12.5px] text-[var(--text)]">
                 {PERSONAS.map((p) => <option key={p.id} value={p.id}>{tx(p.label)}</option>)}
               </select>
             </label>
-            <label className="block text-[11.5px] text-[var(--text-faint)]">
+            <label className="block text-[12px] text-[var(--text-faint)]">
               {tx("Account state")}
               <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)} className="mt-1 w-full h-[32px] bg-[var(--surface-2)] border border-[var(--border)] rounded-[6px] px-1.5 text-[12.5px] text-[var(--text)]">
                 {SCENARIOS.map((s) => <option key={s.id} value={s.id}>{tx(s.label)}</option>)}
               </select>
             </label>
-            <label className="block text-[11.5px] text-[var(--text-faint)]">
+            <label className="block text-[12px] text-[var(--text-faint)]">
               {tx("Checkout ends in")}
               <select value={checkoutOutcome} onChange={(e) => setCheckoutOutcome(e.target.value as CheckoutOutcome['status'])} className="mt-1 w-full h-[32px] bg-[var(--surface-2)] border border-[var(--border)] rounded-[6px] px-1.5 text-[12.5px] text-[var(--text)]">
                 <option value="paid">{tx("Payment succeeds")}</option>
@@ -244,12 +246,12 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>
         <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className="w-8 h-8 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"><LifeBuoy size={16} aria-hidden /></button>
         <details className="relative" data-account-menu>
-          <summary aria-label={tx("Account")} className="list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[11.5px] font-semibold">{initials}</summary>
+          <summary aria-label={tx("Account")} className="list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
           <div className="absolute right-0 mt-2 w-[260px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-xl z-30 py-1.5">
             <div className="px-4 py-2 border-b border-[var(--border)] mb-1">
               <p className="text-[13px] font-medium truncate" title={data.account.name}>{data.account.name}</p>
-              <p className="text-[11.5px] text-[var(--text-faint)] truncate" title={data.account.email}>{data.account.email}</p>
-              <p className="mt-1 text-[11.5px] text-[var(--text-dim)]">{data.account.plan === 'team' ? tx("Project") : tx("Pro")} · {tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</p>
+              <p className="text-[12px] text-[var(--text-faint)] truncate" title={data.account.email}>{data.account.email}</p>
+              <p className="mt-1 text-[12px] text-[var(--text-dim)]">{data.account.plan === 'team' ? tx("Project") : tx("Pro")} · {tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</p>
             </div>
             {[...account.filter((s) => s.id !== 'billing'), ...visible.filter((s) => s.id === 'billing')].map((s) => (
               <button key={s.id} onClick={(e) => { (e.currentTarget.closest('details') as HTMLDetailsElement).open = false; go(s.id) }}
@@ -317,7 +319,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             </Banner>
           )}
           {status === 'canceled' && scenario !== 'loading' && scenario !== 'error' && (
-            <Banner tone="warn" title={tx('Your plan ends on {{date}}', { date: data.account.renewsOn })}
+            <Banner tone="warn" title={tx('Your plan ends on {{date}}', { date: longDay(data.account.renewsOn) })}
               action={<Quiet onClick={() => go('billing')}>{tx("Resume plan")}</Quiet>}>
               {tx("Projects become read-only after that; certificates stay verifiable.")}
             </Banner>

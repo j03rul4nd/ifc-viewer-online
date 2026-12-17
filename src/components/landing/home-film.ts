@@ -1,27 +1,28 @@
 // ─── Home page: the film and its clips ───────────────────────────────────────
 // Rendered in Blender from real public files (sources and licences in
 // public/media/film/CREDITS.txt; how it is made in docs/LAUNCH_VIDEOS.md).
-// The loops carry no words, so one file serves the ten languages and the page
-// says the line as text. `fix` and the full film have words in the picture:
-// one file per language.
+// `hero` and `city` carry no words, so one file serves the ten
+// languages and the page says the line as text. The others show words or a
+// number in the picture: one file per language (scripts/video/product-films.mjs).
 
 import type { HomeLang } from './home-copy'
 
 const DIR = '/media/film/'
-export const FILM_SECONDS = 44
+export const FILM_SECONDS = 51
 export const FILM_CREDITS = `${DIR}CREDITS.txt`
 
 export type ClipId = 'hero' | 'fix' | 'city' | 'compare' | 'disciplines' | 'scan'
+const SPOKEN: ReadonlySet<ClipId> = new Set(['fix', 'compare', 'scan', 'disciplines'])
 export interface FilmClip { src: string; poster: string; width: number; height: number }
 
 export function clip(id: ClipId, l: HomeLang): FilmClip {
-  const at = id === 'fix' ? `${DIR}${l}/fix` : `${DIR}${id}`
+  const at = SPOKEN.has(id) ? `${DIR}${l}/${id}` : `${DIR}${id}`
   return { src: `${at}.mp4`, poster: `${at}.webp`, width: 1280, height: 720 }
 }
 
 /** The whole film, with sound, in the page's language. */
 export function film(l: HomeLang): FilmClip {
-  return { src: `${DIR}${l}/film.mp4`, poster: `${DIR}hero.webp`, width: 1920, height: 1080 }
+  return { src: `/media/launch/${l}/film-tour.mp4`, poster: `/media/launch/${l}/film-tour.jpg`, width: 1920, height: 1080 }
 }
 
 export type ShowId = 'city' | 'compare' | 'disciplines' | 'scan'

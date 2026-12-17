@@ -150,7 +150,7 @@ describe('words', () => {
     // The extractor does not read these folders, so a key can go when another screen stops using it.
     const { readdirSync, readFileSync } = await import('node:fs')
     const en = JSON.parse(readFileSync('src/locales/en/workspace.json', 'utf8')) as Record<string, string>
-    for (const dir of ['projects', 'certificates', 'quality', 'data', 'pro'].map((d) => `src/components/workspace/sections/${d}`)) {
+    for (const dir of ['projects', 'certificates', 'quality', 'data', 'pro', 'issues'].map((d) => `src/components/workspace/sections/${d}`)) {
       for (const f of readdirSync(dir).filter((x) => x.endsWith('.tsx'))) {
         for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btx\('([^']+)'/g)) expect(m[1] in en || `${m[1]}_other` in en, `${f}: ${m[1]}`).toBe(true)
       }
@@ -159,7 +159,7 @@ describe('words', () => {
   it('every text the screens ask for is there', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const dir = 'src/components/workspace/sections/projects'
-    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx', 'src/components/workspace/sections/quality/RealGate.tsx', 'src/components/workspace/sections/data/OwnConnections.tsx', 'src/components/workspace/sections/DataSources.tsx', 'src/components/workspace/sections/pro/BatchFolder.tsx', 'src/components/workspace/sections/pro/AddToProject.tsx']) {
+    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx', 'src/components/workspace/sections/quality/RealGate.tsx', 'src/components/workspace/sections/data/OwnConnections.tsx', 'src/components/workspace/sections/DataSources.tsx', 'src/components/workspace/sections/IssuesHome.tsx', ...readdirSync('src/components/workspace/sections/issues').filter((x) => !x.includes('.test.')).map((x) => `src/components/workspace/sections/issues/${x}`), 'src/components/workspace/sections/pro/BatchFolder.tsx', 'src/components/workspace/sections/pro/AddToProject.tsx']) {
       const code = readFileSync(f, 'utf8')
       for (const m of code.matchAll(/^  (?:'[\w-]+'|\w+): '([^']+)',$/gm)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
       for (const m of code.matchAll(/\btext: '([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])

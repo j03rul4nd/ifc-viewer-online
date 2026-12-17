@@ -18,6 +18,7 @@ import { useP } from './pro/pro-i18n'
 import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProjects'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
+import { shortDay } from '../dates'
 
 
 const PROFILES = ['Health Score only', 'ISO 19650 basics', 'IDS CatSalut', 'EIR Ajuntament de Sabadell 2026']
@@ -46,13 +47,13 @@ export function ProjectList({ projects, onOpen }: { projects: SampleProject[]; o
       primary={(p) => (
         <>
           <button onClick={() => onOpen(p.id)} className="font-medium text-left hover:underline">{p.name}</button>
-          <span className="block text-[11.5px] text-[var(--text-faint)]">{p.discipline} · {tx('{{count}} deliveries', { count: p.versions.length })}</span>
+          <span className="block text-[12px] text-[var(--text-faint)]">{p.discipline && `${p.discipline} · `}{tx('{{count}} deliveries', { count: p.versions.length })}</span>
         </>
       )}
       columns={[
         { key: 'client', header: tx("Client"), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client}</span> },
-        { key: 'latest', header: tx("Latest"), cell: (p) => { const l = p.versions[p.versions.length - 1]; return <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[11.5px] text-[var(--text-faint)]">{l.label}</span></> } },
-        { key: 'change', header: tx("Change"), cell: (p) => <Delta project={p} /> },
+        { key: 'latest', header: tx("Latest"), cell: (p) => { const l = p.versions[p.versions.length - 1]; return <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{l.label}</span></> } },
+        { key: 'change', header: tx("Score change"), cell: (p) => <Delta project={p} /> },
         { key: 'history', header: tx("History"), hideOnPhone: true, cell: (p) => <Sparkline values={p.versions.map((x) => x.score)} /> },
       ]}
     />
@@ -94,7 +95,7 @@ function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & 
       <div className="grid gap-3 grid-cols-3 mb-5" data-tour="kpis">
         {[[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [tx('Open issues'), fmtInt(last.issues)], [tx('Deliveries'), project.versions.length]].map(([k, v]) => (
           <Panel key={String(k)} className="p-3 sm:p-4">
-            <p className="text-[11.5px] text-[var(--text-dim)]">{k}</p>
+            <p className="text-[12px] text-[var(--text-dim)]">{k}</p>
             <p className="mt-1 text-[20px] sm:text-[24px] font-semibold tabular-nums">{v}</p>
           </Panel>
         ))}
@@ -112,12 +113,12 @@ function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & 
             rows={versions}
             rowKey={(v) => v.label}
             primaryHeader={tx("Delivery")}
-            primary={(v) => <span className="font-medium">{v.label} <span className="font-normal text-[12px] text-[var(--text-faint)] md:hidden">· {v.date}</span></span>}
+            primary={(v) => <span className="font-medium">{v.label} <span className="font-normal text-[12px] text-[var(--text-faint)] md:hidden">· {shortDay(v.date)}</span></span>}
             columns={[
-              { key: 'date', header: tx("Date"), hideOnPhone: true, cell: (v) => <span className="text-[var(--text-dim)]">{v.date}</span> },
+              { key: 'date', header: tx("Date"), hideOnPhone: true, cell: (v) => <span className="text-[var(--text-dim)]">{shortDay(v.date)}</span> },
               { key: 'score', header: tx("Score"), cell: (v) => {
                 const prev = prevOf(v.label)
-                return <span className="tabular-nums"><span className="font-semibold" style={{ color: scoreColor(v.score) }}>{v.score}</span>{prev && v.score < prev.score && <span className="ml-2 text-[11.5px] text-[var(--danger)]">{tx('lower than {{version}}', { version: prev.label })}</span>}</span>
+                return <span className="tabular-nums"><span className="font-semibold" style={{ color: scoreColor(v.score) }}>{v.score}</span>{prev && v.score < prev.score && <span className="ml-2 text-[12px] text-[var(--danger)]">{tx('lower than {{version}}', { version: prev.label })}</span>}</span>
               } },
               { key: 'open', header: tx("Open issues"), cell: (v) => <span className="tabular-nums">{fmtInt(v.issues)}</span> },
               { key: 'new', header: tx("New"), cell: (v) => <span className="tabular-nums text-[var(--text-dim)]">+{v.newIssues}</span> },
@@ -131,7 +132,7 @@ function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & 
       {tab === 'jobs' && (jobs.length === 0
         ? <Empty title={tx("No cloud jobs on this project")} body={tx("Auto-fix, large-file validation and clash detection results land here.")} action={<Primary onClick={actions.newJob}>{tx("Run a job")}</Primary>} />
         : <DataList rows={jobs} rowKey={(j) => j.id} primaryHeader={tx("Job")}
-            primary={(j) => <><p className="font-medium">{featureName(j.feature, tx)}</p><p className="text-[11.5px] text-[var(--text-faint)]">{j.id} · {j.startedAt}</p></>}
+            primary={(j) => <><p className="font-medium">{featureName(j.feature, tx)}</p><p className="text-[12px] text-[var(--text-faint)]">{j.id} · {j.startedAt}</p></>}
             columns={[
               { key: 'file', header: tx("File"), wide: true, className: 'max-w-[220px] [overflow-wrap:anywhere]', cell: (j) => <span className="text-[var(--text-dim)]">{j.file}</span> },
               { key: 'status', header: tx("Status"), cell: (j) => <span className="capitalize">{j.status}</span> },
@@ -142,7 +143,7 @@ function SampleDetail({ project, data, actions, onBack, onNew }: SectionProps & 
       {tab === 'certificates' && (certs.length === 0
         ? <Empty title={tx("No certificates for this project")} body={tx("Issue one from a delivery that passes its requirements; your client checks it with one link.")} />
         : <DataList rows={certs} rowKey={(c) => c.id} primaryHeader={tx("Certificate")}
-            primary={(c) => <><p className="font-medium break-all">{c.file}</p><p className="text-[11.5px] text-[var(--text-faint)]">{c.id} · {c.issuedAt}</p></>}
+            primary={(c) => <><p className="font-medium break-all">{c.file}</p><p className="text-[12px] text-[var(--text-faint)]">{c.id} · {c.issuedAt}</p></>}
             columns={[
               { key: 'score', header: tx("Score"), cell: (c) => <span className="tabular-nums font-semibold">{c.score}</span> },
               { key: 'status', header: tx("Status"), cell: (c) => (c.revoked ? tx('Revoked') : tx('Valid')) },

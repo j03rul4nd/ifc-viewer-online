@@ -19,7 +19,11 @@ import AddDelivery from './AddDelivery'
 import Comparison, { signed } from './Comparison'
 import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
 import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
+import FollowUpSettings from './FollowUpSettings'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
+import { useIssues } from '../../../../lib/workspace/issues/store'
+import { isOpen } from '../../../../lib/workspace/issues/model'
+import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
@@ -126,6 +130,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   const last = latest(project), prev = last && previous(project, last.id), drop = scoreDrop(project)
   const rows = [...project.deliveries].reverse()
   const pub = publishedIn(useGateLog(), project)
+  const tracked = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)).length
   const newer = newerRules(project.check, useRuleSets())
   const shown = project.deliveries.find((d) => d.id === look)
 
@@ -153,12 +158,13 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       {last && (
         <>
           <div className="grid gap-3 grid-cols-3 mb-3" data-tour="kpis">
-            {([[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [tx('Open issues'), fmtInt(last.total)], [tx('Deliveries'), project.deliveries.length]] as const).map(([k, v]) => (
+            {([[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [j('Problems found'), fmtInt(last.total)], [tx('Deliveries'), project.deliveries.length]] as const).map(([k, v]) => (
               <Panel key={k} className="p-3 sm:p-4"><p className="text-[12px] text-[var(--text-dim)]">{k}</p><p className="mt-1 text-[20px] sm:text-[24px] font-semibold tabular-nums">{v}</p></Panel>
             ))}
           </div>
           <div className="mb-5">
             <VerdictLine project={project} d={last} />
+            {tracked > 0 && <p className="mt-1 text-[13px]"><a href={issueUrl(null, project.id)} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, '', issueUrl(null, project.id)); dispatchEvent(new PopStateEvent('popstate')) }} className="text-[var(--accent-text)] hover:underline">{j('Open issues of this project: {{n}}', { n: tracked })}</a></p>}
             {pub && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{pub.d.label} · {j('Published by {{who}} on {{date}}.', { who: pub.e.by, date: day(pub.e.at) })}{pub.d.id !== last.id && ` ${j('The latest delivery, {{label}}, is not published.', { label: last.label })}`}</p>}
           </div>
           {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
@@ -174,10 +180,10 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
               <Sparkline values={project.deliveries.map((d) => d.score)} width={560} height={90} className="w-full h-[90px]" /></Panel>
           )}
           {rows.length > 0 && <DataList rows={rows} rowKey={(d) => d.id} primaryHeader={tx('Delivery')}
-            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[11.5px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
+            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
-              { key: 'open', header: tx('Open issues'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
+              { key: 'open', header: j('Problems found'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
               { key: 'new', header: tx('New'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `+${fmtInt(d.newIssues)}` : '—'}</span> },
               { key: 'fixed', header: tx('Fixed'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `−${fmtInt(d.fixedIssues)}` : '—'}</span> },
             ]}
@@ -209,6 +215,7 @@ function Settings({ project, onDelete }: { project: Project; onDelete: () => voi
         <div className="p-4 sm:p-5"><ProjectForm value={f} onChange={(x) => { setF(x); setMsg(null) }} hint={j('Deliveries from now on use this. Earlier ones keep the score they had.')} /></div>
         <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3"><span role="status" className="text-[12.5px] text-[var(--text-dim)]">{msg}</span><Primary disabled={f.name.trim().length < 2} onClick={save}>{tx('Save')}</Primary></div>
       </SettingGroup>
+      {!project.archived && <FollowUpSettings project={project} />}
       <SettingGroup title={tx('Archive or delete')} tone="danger">
         {!project.archived && <SettingRow title={tx('Archive')} detail={tx('Hidden from lists and alerts; nothing is deleted. Unarchive any time.')}><Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, true))}>{tx('Archive project')}</Quiet></SettingRow>}
         <SettingRow title={tx('Delete project')}><Danger onClick={onDelete}>{tx('Delete…')}</Danger></SettingRow>

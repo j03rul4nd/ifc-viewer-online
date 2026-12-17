@@ -67,7 +67,7 @@ export default function Quality(_: SectionProps) {
 
       <h2 className="text-[13px] font-semibold mb-2">{tx('Model versions')}</h2>
       <DataList rows={versions.data.versions} rowKey={(v) => v.id} primaryHeader={tx('Version')}
-        primary={(v) => <><p className="font-medium">{v.container} · R{v.revision}</p><p className="text-[11.5px] text-[var(--text-faint)]">{v.file_name} · {v.uploaded_by ?? '—'}</p></>}
+        primary={(v) => <><p className="font-medium">{v.container} · R{v.revision}</p><p className="text-[12px] text-[var(--text-faint)]">{v.file_name} · {v.uploaded_by ?? '—'}</p></>}
         columns={[
           { key: 'state', header: tx('State'), cell: (v) => <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap"><Dot color={STATES[v.state][1]} />{tx(STATES[v.state][0])} · {v.suitability}</span> },
           { key: 'score', header: tx('Score'), align: 'right', cell: (v) => v.score === null ? <span className="text-[12px] text-[var(--text-faint)]">—</span> : <span className="tabular-nums font-medium" style={{ color: scoreColor(v.score) }}>{v.score}</span> },

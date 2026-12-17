@@ -78,11 +78,11 @@ async function report(c: ExportContext): Promise<Blob> {
   const items = shown(c.items)
   // The picture first: it is the view on screen now, not after a minute of work.
   const png = (() => { try { return c.api.takeSnapshot(1) } catch { return '' } })()
-  const [{ buildMeasureReport }, { canvasTextRasterizer, pngDataUrlToJpeg }] = await Promise.all([
+  const [{ buildMeasureReport }, { canvasTextRasterizer, logoToJpeg, pngDataUrlToJpeg }] = await Promise.all([
     import('../../lib/measure/report-pdf'), import('../../lib/site/pdf-text-raster'),
   ])
   const view = png ? await pngDataUrlToJpeg(png).catch(() => null) : null
-  const logo = c.brand?.logo ? await pngDataUrlToJpeg(c.brand.logo).catch(() => null) : null
+  const logo = c.brand?.logo ? await logoToJpeg(c.brand.logo).catch(() => null) : null
   const groups = await cutStoreys(c, items)
   const sum = summarize(items)
   const checked = sum.checks.pass + sum.checks.fail

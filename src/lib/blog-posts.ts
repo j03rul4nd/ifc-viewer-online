@@ -1,3 +1,4 @@
+import { productFilm } from './blog-films'
 import { SHANGHAI_POSTS_ES } from './blog-shanghai-es.ts'
 import { resolvePriceTokensDeep } from './pricing/plans.ts'
 import { SHANGHAI_POSTS_EN } from './blog-shanghai-en.ts'
@@ -1736,6 +1737,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "Every Monday, somewhere, a BIM coordinator receives a new drop of discipline models and asks the only question that matters: what changed? The honest answer on most projects is \"we open both and look\". That works for a house. It does not work for eleven files and forty thousand elements." },
       { type: 'p', text: "Comparing IFC versions properly is not hard, but it rests on one decision that most tools get subtly wrong: what counts as \"the same element\"." },
 
+      productFilm('film-compare', 'en'),
       { type: 'h2', text: 'Identity is the whole problem' },
       {
         type: "image",
@@ -2476,6 +2478,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     author: 'IFC Viewer Team',
     content: [
       { type: 'p', text: "A Health Score is a single 0–100 number that summarises the structural and data quality of an IFC file. Think of it like a credit score for your model: below 60 means serious problems, 60–80 means needs attention before coordination, 80+ means ready for CDE delivery." },
+      productFilm('film-repair', 'en'),
       { type: 'h2', text: "How It's Calculated" },
       { type: 'p', text: "The score uses a logarithmic penalty model: each validation issue subtracts points from 100, but the penalty diminishes with scale. A model with 1,000 duplicate GUID errors is penalised more than one with 10, but not 100× more — this prevents a large, dense model from looking arbitrarily worse than a small, sparse one for the same underlying problem density." },
       { type: 'p', text: "Issue severity is weighted: schema errors carry 3× the penalty of warnings, which carry 3× the penalty of info checks. The final score is calculated per-model and aggregated when multiple models are open." },
@@ -7809,6 +7812,7 @@ Archive report → Upload to CDE`,
           { value: 0, suffix: ' uploads', label: 'required for local files' },
         ],
       },
+      productFilm('film-scan', 'en'),
       { type: 'h2', text: 'Try IFC + a Point Cloud Live' },
       { type: 'p', text: 'Start the example to load a lightweight IFC4 pavilion and its matching LAS survey in the real viewer. Orbit the scene, inspect the overlay and open the full viewer if you want the complete point-cloud controls. This pair is synthetic and uses a shared ETRS89 / UTM 31N reference; it demonstrates the workflow, not the accuracy of a physical instrument.' },
       {
@@ -8715,6 +8719,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       { type: 'p', text: 'En todos los proyectos BIM en los que he trabajado, el Plan de Ejecución BIM menciona "entrega de un IFC de calidad". En ninguno se ha definido con precisión qué significa eso. La validación ocurre de forma manual, inconsistente, o directamente no ocurre — hasta que el modelo federado produce absurdos y alguien empieza a investigar.' },
       { type: 'p', text: 'Un Health Score cambia eso. Es un número de 0 a 100 calculado automáticamente contra 44 reglas de validación. Siempre el mismo número, en cualquier máquina, en cualquier versión del modelo. Debería estar en el PEB como requisito de entrega.' },
       { type: 'pull-quote', text: 'Un Health Score convierte un requisito de calidad vago en un criterio de entrega medible y exigible contractualmente.', cite: 'IFC Viewer Blog' },
+      productFilm('film-repair', 'es'),
       { type: 'h2', text: 'Cómo se calcula' },
       { type: 'p', text: 'La puntuación parte de 100. Cada problema de validación resta puntos usando un modelo de penalización logarítmica: el error número 1.000 de GUIDs duplicados resta muchos menos que el número 10, porque la degradación de calidad no es lineal. Un modelo fundamentalmente roto colapsa cerca de cero; uno con inconsistencias menores de nomenclatura se mantiene por encima de 85.' },
       {
@@ -8909,6 +8914,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     content: [
       { type: 'p', text: 'Dibujar IFC y puntos en una misma escena es sencillo comparado con demostrar que ocupan el mismo sistema de referencia. Un visor Scan-to-BIM útil debe conservar las unidades de origen, resolver el eje vertical, documentar el CRS o la transformación manual y limitar los puntos residentes sin ocultar que se ha aplicado muestreo.' },
       { type: 'p', text: 'Este artículo separa la demostración visual de la evidencia métrica. El ejemplo en vivo utiliza un conjunto sintético ligero; las imágenes de validación proceden de un escaneado láser terrestre real.' },
+      productFilm('film-scan', 'es'),
       { type: 'h2', text: 'Prueba IFC + nube de puntos en vivo' },
       {
         type: 'spatial-demo',

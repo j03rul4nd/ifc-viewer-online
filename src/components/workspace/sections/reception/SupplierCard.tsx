@@ -33,7 +33,7 @@ export function SupplierCard({ project, supplier: s, deliveries, rx, lang, onOpe
           [rx('Last delivery'), st.lastAt ? fmtDate(st.lastAt, lang, false) : '—'],
         ].map(([k, v]) => (
           <div key={k} className="rounded-[8px] border border-[var(--border)] px-3 py-2">
-            <dt className="text-[11.5px] text-[var(--text-faint)]">{k}</dt>
+            <dt className="text-[12px] text-[var(--text-faint)]">{k}</dt>
             <dd className="text-[16px] font-semibold tabular-nums">{v}</dd>
           </div>
         ))}
@@ -62,7 +62,7 @@ export function SupplierCard({ project, supplier: s, deliveries, rx, lang, onOpe
           </>
         ) : <>
           <CopyField value={uploadLink(project, s)} label={rx('Upload link for this supplier')} />
-          <p className="text-[11.5px] text-[var(--text-faint)] mt-1">{rx('Sample link: uploads are not open yet.')}</p>
+          <p className="text-[12px] text-[var(--text-faint)] mt-1">{rx('Sample link: uploads are not open yet.')}</p>
         </>}
       </section>
 

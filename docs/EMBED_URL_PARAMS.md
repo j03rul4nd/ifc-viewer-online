@@ -425,6 +425,8 @@ as "no model yet", "feature not in this build" or "model has no location".
 | `ifcviewer:set-client-mode` | `enabled` | Turns the stakeholder skin on or off |
 | `ifcviewer:set-render-quality` | `quality`: `standard` \| `quality` | Switches the heavier rendering |
 | `ifcviewer:get-camera` | — | `{ position, target, direction, up, fovDeg }` (scene metres, Y up) |
+| `ifcviewer:get-viewpoint` | — | The view as a BCF viewpoint: camera, section planes and picture, in the file's real coordinates (scene axes). `null` with no model |
+| `ifcviewer:set-viewpoint` | `viewpoint` | Flies to it (or to its `componentGuids` when it has no camera) and paints those elements, fading the rest. Returns `{ found, of }` |
 | `ifcviewer:look-at` | `position`, `target`, `animate?` | Flies the camera |
 | `ifcviewer:set-walk` | `enabled?`, `speed?` (m/s) | Walk mode. Returns `{ active, speed }` |
 | `ifcviewer:get-walk` | — | `{ active, speed }` |

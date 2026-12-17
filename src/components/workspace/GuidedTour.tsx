@@ -175,7 +175,7 @@ export function GuidedTourView({ title, steps, onClose, onStep, zIndex = 60, tx 
           : 'absolute pointer-events-auto w-[340px] max-w-[calc(100vw-32px)] rounded-[12px]'}
         style={floatStyle}>
         <div className="border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl rounded-[inherit] p-4 max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain">
-          <p className="text-[11px] text-[var(--text-faint)] tabular-nums">{tx('{{title}} · {{n}} of {{total}}', { title: tx(title), n: i + 1, total: live.length })}</p>
+          <p className="text-[12px] text-[var(--text-faint)] tabular-nums">{tx('{{title}} · {{n}} of {{total}}', { title: tx(title), n: i + 1, total: live.length })}</p>
           <h2 id={titleId} className="mt-1 text-[14.5px] font-semibold [overflow-wrap:anywhere]">{tx(step.title)}</h2>
           <p className="mt-1 text-[13px] text-[var(--text-dim)] leading-[1.5] [overflow-wrap:anywhere]">{tx(step.body)}</p>
           <div className="mt-3 flex items-center gap-2">

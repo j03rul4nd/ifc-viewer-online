@@ -251,7 +251,7 @@ export default function OpenCde() {
           {!saved ? <p className="text-[12.5px] text-[var(--text-faint)]">{tx('Find the server first.')}</p> : token ? (
             <>
               <p className="text-[12.5px]">{tx('Signed in as {{name}}.', { name: saved.user?.name || saved.user?.id || tx('an unknown user') })}</p>
-              <p className="text-[11.5px] text-[var(--text-faint)] mt-1">{tx('The key is kept in this tab only and is gone when you close it.')}</p>
+              <p className="text-[12px] text-[var(--text-faint)] mt-1">{tx('The key is kept in this tab only and is gone when you close it.')}</p>
               <Quiet className="mt-3" onClick={() => keepToken(null)}>{tx('Sign out')}</Quiet>
             </>
           ) : (
@@ -290,7 +290,7 @@ export default function OpenCde() {
                 <Primary onClick={() => void pull()} disabled={busy || !project}>{tx('Pull issues')}</Primary>
                 <Quiet onClick={() => void push()} disabled={busy || !project || topics.length === 0}>{tx('Push {{count}} issues', { count: topics.length })}</Quiet>
               </div>
-              <p className="text-[11.5px] text-[var(--text-faint)] mt-2">{tx('Matched by GUID. New topics and comments are sent; topics already on the server are not changed. Cameras travel in the BCF 3.0 file.')}</p>
+              <p className="text-[12px] text-[var(--text-faint)] mt-2">{tx('Matched by GUID. New topics and comments are sent; topics already on the server are not changed. Cameras travel in the BCF 3.0 file.')}</p>
             </>
           )}
         </Panel>

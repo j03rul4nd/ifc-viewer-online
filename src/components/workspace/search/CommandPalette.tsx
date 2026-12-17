@@ -7,7 +7,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, CornerDownLeft, Zap, LifeBuoy, User, Sparkles, X } from 'lucide-react'
+import { Search, CornerDownLeft, Zap, LifeBuoy, User, Sparkles, X, ListTodo } from 'lucide-react'
 import { useTx } from '../i18n'
 import type { SectionId } from '../registry'
 import type { WorkspaceData } from '../sample-data'
@@ -15,6 +15,8 @@ import { pinFavourites, type QuickRef } from '../../../lib/workspace/quick-acces
 import { buildItems, kindLabel, searchItems, type ResultGroup, type SearchItem } from './items'
 import { runItem, entryTarget, type Runner } from './run'
 import { EntryIcon, StarButton, entryLabel } from './QuickAccess'
+import { useIssues } from '../../../lib/workspace/issues/store'
+import { useProjects } from '../../../lib/workspace/projects/store'
 import type { QuickState } from './useQuickAccess'
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
@@ -22,7 +24,7 @@ const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(n
 function ItemIcon({ item }: { item: SearchItem }) {
   if (item.kind === 'section') return <EntryIcon e={{ kind: 'section', id: item.target.type === 'section' ? item.target.id : '' }} />
   if (item.kind === 'project' || item.kind === 'file') return <EntryIcon e={{ kind: item.kind, id: item.key }} />
-  const I = { action: Zap, person: User, feature: Sparkles, help: LifeBuoy }[item.kind]
+  const I = { action: Zap, issue: ListTodo, person: User, feature: Sparkles, help: LifeBuoy }[item.kind]
   return <I aria-hidden size={14} />
 }
 
@@ -41,7 +43,8 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLDivElement>(null)
-  const items = useMemo(() => buildItems(data, tx, { visible }), [data, tx, visible])
+  const issues = useIssues() ?? undefined, projects = useProjects()
+  const items = useMemo(() => buildItems(data, tx, { visible, issues, projects }), [data, tx, visible, issues, projects])
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items])
 
   const groups: Array<ResultGroup & { title: string }> = useMemo(() => {
@@ -99,14 +102,14 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
             aria-activedescendant={flat.length ? optId(active) : undefined}
             aria-label={tx('Search the workspace')} placeholder={tx('Search sections, projects, files, people, help…')}
             className="flex-1 min-w-0 bg-transparent outline-none text-[14.5px] text-[var(--text)] placeholder:text-[var(--text-faint)]" />
-          <kbd className="hidden sm:inline text-[11px] px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] text-[var(--text-faint)]">Esc</kbd>
+          <kbd className="hidden sm:inline text-[12px] px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] text-[var(--text-faint)]">Esc</kbd>
           <button type="button" onClick={onClose} aria-label={tx('Close')} className="sm:hidden -mr-2 grid place-items-center w-[40px] h-[40px] rounded-[8px] text-[var(--text-dim)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><X size={18} aria-hidden /></button>
         </div>
         <div ref={list} id={listId} role="listbox" aria-label={tx('Results')} className="flex-1 sm:flex-none sm:max-h-[min(60vh,440px)] overflow-y-auto py-1.5">
           {flat.length === 0 && <p className="px-4 py-6 text-center text-[13px] text-[var(--text-dim)]" role="status">{tx('Nothing matches “{{q}}”.', { q: query.trim() })}</p>}
           {groups.map((g) => (
             <div key={g.title} role="group" aria-labelledby={`${uid}-g-${g.title}`}>
-              <p id={`${uid}-g-${g.title}`} role="presentation" className="px-4 pt-2 pb-1 text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{g.title}</p>
+              <p id={`${uid}-g-${g.title}`} role="presentation" className="px-4 pt-2 pb-1 text-[12px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{g.title}</p>
               {g.items.map((item) => {
                 const i = ++n
                 const on = i === active
@@ -132,7 +135,7 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
             </div>
           ))}
         </div>
-        <div className="hidden sm:flex items-center gap-4 px-4 h-[34px] border-t border-[var(--border)] text-[11.5px] text-[var(--text-faint)]">
+        <div className="hidden sm:flex items-center gap-4 px-4 h-[34px] border-t border-[var(--border)] text-[12px] text-[var(--text-faint)]">
           <span>↑↓ {tx('to move')}</span><span>↵ {tx('to open')}</span><span>Esc {tx('to close')}</span>
         </div>
       </div>
@@ -163,7 +166,7 @@ export function WorkspaceSearch({ data, visible, runner, quick, current }: Omit<
         className="h-10 sm:h-8 min-w-[40px] justify-center sm:justify-start flex items-center gap-2 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] sm:border sm:border-[var(--border)] px-2 sm:pl-2.5 sm:pr-1.5 text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
         <Search aria-hidden size={15} />
         <span className="hidden md:inline text-[12.5px]">{tx('Search')}</span>
-        <kbd className="hidden md:inline text-[10.5px] px-1.5 py-px rounded-[4px] bg-[var(--surface-2)] text-[var(--text-faint)]">{shortcut}</kbd>
+        <kbd className="hidden md:inline text-[12px] px-1.5 py-px rounded-[4px] bg-[var(--surface-2)] text-[var(--text-faint)]">{shortcut}</kbd>
       </button>
       {open && <CommandPalette data={data} visible={visible} runner={runner} quick={quick} onClose={close} />}
     </>

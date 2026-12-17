@@ -114,11 +114,11 @@ export default function ClientLinks({ versions, initial = SAMPLE_LINKS, newOpen,
         <DataList rows={links} rowKey={(l) => l.id}
           rowClassName={(l) => (linkState(l) === 'revoked' ? 'text-[var(--text-faint)]' : '')}
           primaryHeader={p('Link')}
-          primary={(l) => <><p className="font-medium">{l.label}</p><p className="text-[11.5px] text-[var(--text-faint)]">{l.version === 'latest' ? p('Always the latest') : l.version} · {l.password ? p('Password') : p('No password')}{l.download ? ` · ${p('Download on')}` : ''}</p></>}
+          primary={(l) => <><p className="font-medium">{l.label}</p><p className="text-[12px] text-[var(--text-faint)]">{l.version === 'latest' ? p('Always the latest') : l.version} · {l.password ? p('Password') : p('No password')}{l.download ? ` · ${p('Download on')}` : ''}</p></>}
           columns={[
             { key: 'state', header: p('Status'), cell: (l) => { const [label, c] = STATE[linkState(l)]; return <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap"><Dot color={c} />{p(label)}</span> } },
             { key: 'expires', header: p('Expires'), cell: (l) => <span className="tabular-nums text-[var(--text-dim)] whitespace-nowrap">{l.expires ?? p('Never')}</span> },
-            { key: 'views', header: p('Visits'), hideOnPhone: true, cell: (l) => <span className="tabular-nums">{l.views}{l.lastView && <span className="block text-[11px] text-[var(--text-faint)]">{p('last {{when}}', { when: l.lastView })}</span>}</span> },
+            { key: 'views', header: p('Visits'), hideOnPhone: true, cell: (l) => <span className="tabular-nums">{l.views}{l.lastView && <span className="block text-[12px] text-[var(--text-faint)]">{p('last {{when}}', { when: l.lastView })}</span>}</span> },
           ]}
           actions={(l) => {
             const st = linkState(l)

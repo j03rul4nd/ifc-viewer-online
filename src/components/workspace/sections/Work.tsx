@@ -6,6 +6,7 @@ import { openWorkspace } from './MyChecklist'
 import { singleKeys } from '../../../lib/workspace/single-keys'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Columns3, Link2, List, Search, X } from 'lucide-react'
+import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Head, inputClass, notifyNav, NAV_EVENT, Primary, Quiet } from '../ui'
 import { Pop, MenuItem } from '../Pop'
@@ -23,7 +24,7 @@ const show = (n: number | null) => { history.pushState(null, '', `${n ? `${BASE}
 
 export default function Work({ data, actions }: SectionProps) {
   const tx = useTx()
-  const work = useWork({ sample: data.projects.length > 0 })
+  const work = useWork({ sample: showsSamples(data) })
   const [q, setQ] = useState('is:open')
   const [board, setBoard] = useState(() => { try { return localStorage.getItem(VIEW_KEY) === 'board' } catch { return false } })
   const [openN, setOpenN] = useState(numberFromUrl)
@@ -113,7 +114,7 @@ export default function Work({ data, actions }: SectionProps) {
           </ul>
         )}
       </div>
-      <p className="hidden md:block mt-4 text-[12.5px] text-[var(--text-dim)]">{rich(tx('<0>C</0> new · <0>/</0> filter · <0>J</0> <0>K</0> move · <0>X</0> select · <0>Enter</0> open'), [(c) => <kbd className="px-1.5 py-px rounded-[4px] border border-[var(--border)] font-sans text-[11.5px]">{c}</kbd>])}</p>
+      <p className="hidden md:block mt-4 text-[12.5px] text-[var(--text-dim)]">{rich(tx('<0>C</0> new · <0>/</0> filter · <0>J</0> <0>K</0> move · <0>X</0> select · <0>Enter</0> open'), [(c) => <kbd className="px-1.5 py-px rounded-[4px] border border-[var(--border)] font-sans text-[12px]">{c}</kbd>])}</p>
     </>
   )
 }

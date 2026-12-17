@@ -16,7 +16,7 @@ import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { withRights } from './image-metadata'
-import { PERSONA_CLIP, launchClipFigure } from './launch-clip'
+import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { LANG_PACKS, type LangPack } from './demo-landings-i18n'
 import { SHARED, filesOf, imageObject, jpgUrl, pictureHtml, preloadHtml, rightsOf, sitemapImage } from './landing-pictures.mjs'
 
@@ -423,7 +423,7 @@ ${STYLE}
       </div>
     </section>
 ${solo ? '' : `    <section class="container shots" aria-label="${esc(u.screenshots)}">
-        ${base === 'digital-twin-examples' ? launchClipFigure(PERSONA_CLIP.twin, L.lang).trim() + '\n        ' : ''}${p.images.slice(1).map((s, i) => figure(L, s, i + 1)).join('\n        ')}
+        ${base === 'digital-twin-examples' ? launchClipFigure(LANDING_CLIP.twin, L.lang).trim() + '\n        ' : ''}${p.images.slice(1).map((s, i) => figure(L, s, i + 1)).join('\n        ')}
     </section>`}
     <section class="section">
       <div class="container${solo ? ' with-shot' : ''}">${solo ? `

@@ -10,13 +10,14 @@ import type { WorkspaceData } from '../sample-data'
 import type { Tx } from '../i18n'
 import { bestScore } from './fuzzy'
 
-export type SearchKind = 'action' | 'section' | 'project' | 'file' | 'person' | 'feature' | 'help'
+export type SearchKind = 'action' | 'section' | 'project' | 'issue' | 'file' | 'person' | 'feature' | 'help'
 
 /** What choosing a result does; run by the palette with the workspace actions. */
 export type SearchTarget =
   | { type: 'section'; id: SectionId }
   | { type: 'project'; id: string }
   | { type: 'file'; project: string | null }
+  | { type: 'issue'; n: number }
   | { type: 'tour'; id: string }
   | { type: 'action'; id: ActionId }
 
@@ -35,13 +36,14 @@ export interface SearchItem {
 }
 
 /** Group order in the result list. */
-export const KIND_ORDER: SearchKind[] = ['action', 'section', 'project', 'file', 'person', 'feature', 'help']
+export const KIND_ORDER: SearchKind[] = ['action', 'section', 'project', 'issue', 'file', 'person', 'feature', 'help']
 
 export function kindLabel(kind: SearchKind, tx: Tx): string {
   switch (kind) {
     case 'action': return tx('Actions')
     case 'section': return tx('Sections')
     case 'project': return tx('Projects')
+    case 'issue': return tx('Issues')
     case 'file': return tx('Files')
     case 'person': return tx('People')
     case 'feature': return tx('Features')
@@ -52,6 +54,9 @@ export function kindLabel(kind: SearchKind, tx: Tx): string {
 export interface BuildOptions {
   /** Sections this person may open (role filter); others are left out. */
   visible: ReadonlyArray<{ id: SectionId }>
+  /** The user's own: what they tracked and what they delivered. */
+  issues?: ReadonlyArray<{ n: number; title: string; assignee: string; description?: string; projectId?: string }>
+  projects?: ReadonlyArray<{ id: string; name: string; archived?: boolean; deliveries: ReadonlyArray<{ fileName: string }> }>
 }
 
 export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
@@ -99,6 +104,15 @@ export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): Sea
   for (const c of data.certificates) if (!files.has(c.file)) files.set(c.file, data.projects.find((p) => p.name === c.project)?.id ?? null)
   for (const [f, project] of files) {
     items.push({ key: `file:${f}`, kind: 'file', label: f, hint: project ? projectName.get(project) : undefined, target: { type: 'file', project }, starrable: true })
+  }
+
+  // Same key as a starred file, so the star shows. The newest delivery of a name wins.
+  for (const p of opts.projects ?? []) for (const d of p.archived ? [] : [...p.deliveries].reverse()) {
+    const key = `file:${d.fileName}`
+    if (!files.has(d.fileName) && files.set(d.fileName, p.id)) items.push({ key, kind: 'file', label: d.fileName, hint: p.name, target: { type: 'file', project: p.id } })
+  }
+  if (can('issues')) for (const i of opts.issues ?? []) {
+    items.push({ key: `issue:${i.n}`, kind: 'issue', label: `#${i.n} ${i.title}`, hint: [opts.projects?.find((p) => p.id === i.projectId)?.name, i.assignee].filter(Boolean).join(' · ') || undefined, keywords: i.description ? [i.description.slice(0, 300)] : [], target: { type: 'issue', n: i.n } })
   }
 
   if (can('team')) {

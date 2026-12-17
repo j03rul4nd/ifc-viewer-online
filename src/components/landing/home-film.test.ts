@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync, statSync } from 'fs'
 import path from 'path'
 import { HOME_LANGS } from './home-copy'
-import { FILM_COPY, FILM_CREDITS, SHOW_ORDER, clip, film, watchLabel } from './home-film'
+import { FILM_COPY, FILM_CREDITS, FILM_SECONDS, SHOW_ORDER, clip, film, watchLabel } from './home-film'
 import { STORY } from './home-story'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
@@ -45,7 +45,7 @@ describe('home film: words', () => {
     for (const l of HOME_LANGS) {
       for (const s of strings(FILM_COPY[l])) { expect(s.trim(), l).not.toBe(''); expect(s, l).not.toContain('—') }
       for (const id of SHOW_ORDER) expect(FILM_COPY[l].items[id].title.length, `${l} ${id}`).toBeLessThanOrEqual(42)
-      expect(watchLabel(l), l).toContain('44')
+      expect(watchLabel(l), l).toContain(String(FILM_SECONDS))
     }
   })
 

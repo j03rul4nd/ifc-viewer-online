@@ -1,0 +1,30 @@
+// What the issues ask for today, for the overview: late ones, and the ones the
+// newest delivery says should change state. Only the user's own, never samples.
+
+import { useMemo } from 'react'
+import { useJ } from '../projects/strings'
+import { useProjects } from '../../../../lib/workspace/projects/store'
+import { loadPerson } from '../../../../lib/workspace/projects/gate'
+import { byUrgency, isOpen, isOverdue, localDay, type Issue } from '../../../../lib/workspace/issues/model'
+import { useIssues } from '../../../../lib/workspace/issues/store'
+import { useChecks } from './shared'
+
+const NONE: Issue[] = []
+const titles = (l: readonly Issue[]): string => l.slice(0, 3).map((i) => `#${i.n} ${i.title}`).join(' · ') + (l.length > 3 ? '…' : '')
+
+export function useIssueAlerts(): Array<{ id: string; title: string; why: string; to: string }> {
+  const j = useJ(), issues = useIssues() ?? NONE, projects = useProjects(), checks = useChecks(issues, projects)
+  return useMemo(() => {
+    const today = localDay(), me = loadPerson().toLowerCase()
+    const fixed = issues.filter((i) => isOpen(i) && checks.get(i.guid)?.state === 'fixed')
+    const back = issues.filter((i) => !isOpen(i) && checks.get(i.guid)?.state === 'still')
+    // One that is fixed is not late, it only has to be closed.
+    const late = issues.filter((i) => isOverdue(i, today) && !fixed.includes(i)).sort((a, b) => Number(b.assignee.toLowerCase() === me) - Number(a.assignee.toLowerCase() === me) || byUrgency(today)(a, b))
+    const line = (id: string, title: string, l: Issue[]) => (l.length ? [{ id, title, why: titles(l), to: l.length === 1 ? `issues/${l[0].n}` : 'issues' }] : [])
+    return [
+      ...line('issues-late', j('Overdue issues: {{n}}', { n: late.length }), late),
+      ...line('issues-back', j('Marked as done but still failing in the newest delivery: {{n}}', { n: back.length }), back),
+      ...line('issues-fixed', j('Open issues already fixed in the newest delivery: {{n}}', { n: fixed.length }), fixed),
+    ]
+  }, [issues, checks, j])
+}

@@ -49,7 +49,7 @@ export default function Issues(_: SectionProps) {
         rows={q.data.issues}
         rowKey={(i) => String(i.number)}
         primaryHeader={tx('Issue')}
-        primary={(i) => <><p className="font-medium">{i.title}</p><p className="text-[11.5px] text-[var(--text-faint)]">#{i.number}{i.rule_id ? ` · ${tx('from {{rule}}', { rule: i.rule_id })}` : ''}</p></>}
+        primary={(i) => <><p className="font-medium">{i.title}</p><p className="text-[12px] text-[var(--text-faint)]">#{i.number}{i.rule_id ? ` · ${tx('from {{rule}}', { rule: i.rule_id })}` : ''}</p></>}
         columns={[
           { key: 'status', header: tx('Status'), cell: (i) => live
             ? <select aria-label={tx('Status')} value={i.status} onChange={(e) => void move(i.number, e.target.value as ApiIssue['status'])} className="text-[12px] bg-transparent border border-[var(--border)] rounded-[6px] px-1 py-0.5">

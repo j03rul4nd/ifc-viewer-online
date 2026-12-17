@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_TH } from './validation-false-positives-th'
 import { DELIVERY_CONTROL_POSTS_TH } from './delivery-control-th'
 import { WORKSPACE_POSTS_TH } from './workspace-th'
 import { GIS_SEARCH_POSTS_TH } from './gis-search-th'
+import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_TH: BlogPost[] = [
   {
@@ -3721,6 +3722,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         ],
       },
       { type: "feature-demo", step: "clashes", free: "viewer", role: "team", talk: "engineering" },
+      productFilm('film-trades', 'th'),
       { type: "h2", text: "ปัญหา: จุดชน 4,827 จุด แต่แทบไม่มีจุดไหนสำคัญ" },
       {
         type: "p",
@@ -13637,6 +13639,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "p",
         text: "การเปรียบเทียบเวอร์ชัน IFC อย่างถูกต้องไม่ใช่เรื่องยาก แต่ขึ้นอยู่กับการตัดสินใจข้อเดียวที่เครื่องมือส่วนใหญ่พลาดแบบแนบเนียน คืออะไรนับเป็น “องค์ประกอบเดียวกัน”",
       },
+      productFilm('film-compare', 'th'),
       { type: "h2", text: "ตัวตนขององค์ประกอบคือหัวใจของปัญหา" },
       {
         type: "image",
@@ -14873,6 +14876,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "p",
         text: "Health Score (คะแนนคุณภาพโมเดล) คือตัวเลขเดียวในช่วง 0–100 ที่สรุปคุณภาพเชิงโครงสร้างและคุณภาพข้อมูลของไฟล์ IFC ให้นึกถึงคะแนนเครดิตของโมเดล ต่ำกว่า 60 หมายถึงมีปัญหาร้ายแรง 60–80 หมายถึงต้องแก้ไขก่อนเข้าสู่การประสานงาน และ 80 ขึ้นไปหมายถึงพร้อมส่งงานเข้าสภาพแวดล้อมข้อมูลร่วม (CDE)",
       },
+      productFilm('film-repair', 'th'),
       { type: "h2", text: "วิธีคำนวณคะแนน" },
       {
         type: "p",
@@ -23061,6 +23065,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           { value: 0, suffix: " ครั้ง", label: "การอัปโหลดที่จำเป็นสำหรับไฟล์ในเครื่อง" },
         ],
       },
+      productFilm('film-scan', 'th'),
       { type: "h2", text: "ลองเปิด IFC พร้อมพอยต์คลาวด์แบบสด" },
       {
         type: "p",

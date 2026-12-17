@@ -66,7 +66,7 @@ function RunCard({ run, signals, onChange, onRemove, onSave }: { run: WorkflowRu
       {p.next
         ? <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3 rounded-[8px] bg-[var(--surface-2)] p-3">
             <div className="flex-1 min-w-0">
-              <p className="m-0 text-[11.5px] text-[var(--text-faint)]">{tx('Next')}</p>
+              <p className="m-0 text-[12px] text-[var(--text-faint)]">{tx('Next')}</p>
               <p className="m-0 text-[13.5px] font-medium">{t(p.next.title)}</p>
               <p className="m-0 text-[12px] text-[var(--text-dim)]">{t(p.next.body)}</p>
             </div>
@@ -78,11 +78,11 @@ function RunCard({ run, signals, onChange, onRemove, onSave }: { run: WorkflowRu
           const auto = !!s.signal && signals.has(s.signal)
           return (
             <li key={s.id} className="flex items-start gap-2.5 text-[13px]">
-              <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={done.has(s.id)} disabled={auto}
+              <input type="checkbox" className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={done.has(s.id)} disabled={auto}
                 onChange={() => onChange(toggleStep(run, s.id))} aria-label={t(s.title)} />
               <span className={`flex-1 min-w-0 ${done.has(s.id) ? 'text-[var(--text-faint)] line-through' : ''}`}>{i + 1}. {t(s.title)}</span>
-              {auto ? <span className="shrink-0 text-[11.5px] text-[var(--text-faint)]">{tx('Ticked on its own')}</span>
-                : s.signal ? <span className="shrink-0 text-[11.5px] text-[var(--text-faint)]">{tx('Ticks on its own')}</span> : null}
+              {auto ? <span className="shrink-0 text-[12px] text-[var(--text-faint)]">{tx('Ticked on its own')}</span>
+                : s.signal ? <span className="shrink-0 text-[12px] text-[var(--text-faint)]">{tx('Ticks on its own')}</span> : null}
             </li>
           )
         })}
@@ -187,9 +187,9 @@ function ListCard({ list, onChange, onRemove, projects }: { list: Checklist; onC
       <ul className="mt-3 flex flex-col gap-1.5">
         {list.items.map((i) => (
           <li key={i.id} className="flex items-start gap-2.5 text-[13px] min-w-0">
-            <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={i.done} onChange={() => onChange(toggleItem(list, i.id))} aria-label={i.text} />
+            <input type="checkbox" className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={i.done} onChange={() => onChange(toggleItem(list, i.id))} aria-label={i.text} />
             <span className={`flex-1 min-w-0 [overflow-wrap:anywhere] ${i.done ? 'text-[var(--text-faint)] line-through' : ''}`}>{i.text}</span>
-            <span className="shrink-0 text-[11.5px] text-[var(--text-faint)]">
+            <span className="shrink-0 text-[12px] text-[var(--text-faint)]">
               {personName(i.assignee, tx)}{i.assignee && i.due ? ' · ' : ''}
               {i.due && <span className={isOverdue(i, day) ? 'text-[var(--warn)]' : ''}>{i.due}</span>}
             </span>
@@ -226,7 +226,7 @@ function GoalRow({ goal, onChange, onRemove }: { goal: Goal; onChange: (g: Goal)
         </div>
       </div>
       <Bar pct={p.pct} label={goal.title} />
-      <p className="m-0 text-[11.5px] text-[var(--text-faint)]">{p.reached ? tx('Reached') : tx('{{pct}}% of the target', { pct: p.pct })}</p>
+      <p className="m-0 text-[12px] text-[var(--text-faint)]">{p.reached ? tx('Reached') : tx('{{pct}}% of the target', { pct: p.pct })}</p>
     </li>
   )
 }

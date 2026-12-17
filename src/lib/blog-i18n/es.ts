@@ -17,6 +17,7 @@ import { FALSE_POSITIVES_POSTS_ES } from './validation-false-positives-es'
 import { DELIVERY_CONTROL_POSTS_ES } from './delivery-control-es'
 import { WORKSPACE_POSTS_ES } from './workspace-es'
 import { GIS_SEARCH_POSTS_ES } from './gis-search-es'
+import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_ES_PACK: BlogPost[] = [
   {
@@ -3835,6 +3836,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         ],
       },
       { type: "feature-demo", step: "clashes", free: "viewer", role: "team", talk: "engineering" },
+      productFilm('film-trades', 'es'),
       { type: "h2", text: "El problema: 4.827 choques y casi ninguno importa" },
       {
         type: "p",
@@ -13326,6 +13328,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "Comparar versiones IFC como es debido no es difícil, pero descansa sobre una decisión que la mayoría de herramientas resuelve mal de forma sutil: qué cuenta como «el mismo elemento».",
       },
+      productFilm('film-compare', 'es'),
       { type: "h2", text: "La identidad es todo el problema" },
       {
         type: "image",

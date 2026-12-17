@@ -3,9 +3,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Dialog, Field, Primary, Quiet, inputClass } from '../../ui'
-import { useTx } from '../../i18n'
+import { useTx, wsLocale } from '../../i18n'
 import { ME } from '../team/sample'
-import { checkKey, createProject, type ProjectCheck } from '../../../../lib/workspace/projects/model'
+import { checkKey, createProject, ruleName, type ProjectCheck } from '../../../../lib/workspace/projects/model'
 import { changeProjects, useProjects } from '../../../../lib/workspace/projects/store'
 import type { CheckResult } from '../../../../lib/workspace/projects/check'
 import { useJ } from '../projects/strings'
@@ -51,7 +51,7 @@ export default function AddToProject({ name, open, result, check, min, onClose, 
         id = made.id; title = made.name ?? fresh; setTarget(id)
       }
       const { deliver } = await import('../../../../lib/workspace/projects/deliver')
-      const r = await deliver(id, await open(), ME, { signal: c.signal, result: result ?? undefined, onPhase: (phase) => setBusy(phase === 'ids' ? j('Checking the IDS of {{name}}…', { name }) : j('Checking the rules of {{name}}…', { name })) })
+      const r = await deliver(id, await open(), ME, { signal: c.signal, result: result ?? undefined, ruleTitle: (x) => ruleName(x, wsLocale()), onPhase: (phase) => setBusy(phase === 'ids' ? j('Checking the IDS of {{name}}…', { name }) : j('Checking the rules of {{name}}…', { name })) })
       if (c.signal.aborted) return
       if (r.ok) onDone(`${title} · ${r.delivery.label}`)
       else setError(r.why === 'twin' ? j('This is the same file as {{label}}, already checked. Nothing was added.', { label: r.label }) : full)

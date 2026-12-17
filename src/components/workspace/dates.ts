@@ -18,4 +18,10 @@ export function dayText(d: string, now = new Date()): string {
   return new Intl.DateTimeFormat(wsLocale(), { day: 'numeric', month: 'short', ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) }).format(date)
 }
 
+/** A date in a table or a list: "16 Nov 2026", in the reader's language. Text that is not a date stays as it is. */
+export const shortDay = (d: string): string => {
+  const date = asDate(d)
+  return Number.isNaN(date.getTime()) ? d : new Intl.DateTimeFormat(wsLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
+}
+
 export const longDay = (d: string | Date): string => new Intl.DateTimeFormat(wsLocale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(typeof d === 'string' ? asDate(d) : d)

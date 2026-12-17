@@ -24,9 +24,9 @@ export function Avatar({ id, size = 24, vote, title }: { id: string; size?: numb
 
 export function Avatars({ ids, size = 24, max = 4 }: { ids: string[]; size?: number; max?: number }) {
   return (
-    <span className="inline-flex items-center -space-x-1.5">
+    <span className="inline-flex items-center -space-x-1">
       {ids.slice(0, max).map((id) => <Avatar key={id} id={id} size={size} />)}
-      {ids.length > max && <span className="pl-2.5 text-[11.5px] tabular-nums text-[var(--text-dim)]">+{ids.length - max}</span>}
+      {ids.length > max && <span className="pl-2.5 text-[12px] tabular-nums text-[var(--text-dim)]">+{ids.length - max}</span>}
     </span>
   )
 }
@@ -80,9 +80,9 @@ export function PeopleList({ value, onChange, items, people, me, about, exclude 
                 <Avatar id={p.id} size={26} />
                 <span className="flex-1 min-w-0">
                   <span className="block truncate text-[13px]">{p.id === me ? tx('{{name}} (you)', { name: p.name }) : p.name}</span>
-                  <span className="block truncate text-[11.5px] text-[var(--text-dim)]">{reasons.has(p.id) && !q ? reasonText(tx, reasons.get(p.id)!) : p.title}</span>
+                  <span className="block truncate text-[12px] text-[var(--text-dim)]">{reasons.has(p.id) && !q ? reasonText(tx, reasons.get(p.id)!) : p.title}</span>
                 </span>
-                <span className="shrink-0 text-[11.5px] tabular-nums text-[var(--text-dim)]">{p.guest ? tx('Guest') : tx('{{count}} open', { count: n })}</span>
+                <span className="shrink-0 text-[12px] tabular-nums text-[var(--text-dim)]">{p.guest ? tx('Guest') : tx('{{count}} open', { count: n })}</span>
                 <Check aria-hidden size={15} className={`shrink-0 text-[var(--accent-text)] ${on ? '' : 'invisible'}`} />
               </button>
             </li>
