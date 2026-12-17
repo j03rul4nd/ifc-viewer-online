@@ -48,6 +48,13 @@ const models = join(dist, 'models')
 const modelDirs = existsSync(models) ? readdirSync(models).filter((d) => d !== 'video-demo') : []
 for (const d of modelDirs) rmSync(join(models, d), { recursive: true, force: true })
 
+// 1b. The size of every film, for the function that answers byte ranges (lib/range.js).
+const sizes = {}
+for (const f of existsSync(join(dist, 'media')) ? readdirSync(join(dist, 'media'), { recursive: true }) : []) {
+  if (/\.(mp4|webm|mp3|wav)$/.test(f)) sizes[`/media/${f.replaceAll('\\', '/')}`] = statSync(join(dist, 'media', f)).size
+}
+writeFileSync(join(root, 'cf-pages/lib/media-sizes.json'), JSON.stringify(sizes) + '\n')
+
 // 2. _redirects. Pages counts every rule after the first one with a splat or
 // placeholder as dynamic and ignores dynamic rules past the 100th, so the
 // static ones (the 301s of retired URLs) go first and the model splats last.
