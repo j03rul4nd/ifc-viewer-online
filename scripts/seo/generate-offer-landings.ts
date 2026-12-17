@@ -33,7 +33,7 @@ import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
-import { callouts, HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SAMPLE_MODEL, SITE, SLUGS, video, VIDEO_DIR, type Shot } from './offer-landings/pages'
+import { callouts, demoLang, HERO, LANGS, LASTMOD, LIVE_DEMO, OFFERS, PRICE, ROLE, SAMPLE_MODEL, SITE, SLUGS, video, VIDEO_DIR, type Shot } from './offer-landings/pages'
 import { DETAILS } from './offer-landings/details'
 import type { Lang, Offer, OfferCopy } from './offer-landings/types'
 import { COPY } from './offer-landings/copy'
@@ -58,9 +58,9 @@ export const validatorPath = (l: Lang): string => (l === 'en' ? '/ifc-validator/
 export const demoHref = (o: Offer, l: Lang): string => (o === 'delivery' && LIVE_DEMO ? deliveryDemo(l) : validatorPath(l))
 export const ctaPricing = (o: Offer, l: Lang): string => `${pricingPath(l)}?role=${ROLE[o]}`
 // Captures and recordings of the app are made once per language (English has no suffix).
-export const videoSrc = (o: Offer, ext: 'webm' | 'mp4', l: Lang) => localizedSrc(`${VIDEO_DIR}${o}-demo.${ext}`, true, l)
-export const posterSrc = (o: Offer, l: Lang) => localizedSrc(`${VIDEO_DIR}${o}-poster.jpg`, true, l)
-export const stepSrc = (o: Offer, i: number, l: Lang, light = false) => localizedSrc(`${VIDEO_DIR}${o}-step-${i + 1}${light ? '-light' : ''}.jpg`, true, l)
+export const videoSrc = (o: Offer, ext: 'webm' | 'mp4', l: Lang) => localizedSrc(`${VIDEO_DIR}${o}-demo.${ext}`, true, demoLang(o, l))
+export const posterSrc = (o: Offer, l: Lang) => localizedSrc(`${VIDEO_DIR}${o}-poster.jpg`, true, demoLang(o, l))
+export const stepSrc = (o: Offer, i: number, l: Lang, light = false) => localizedSrc(`${VIDEO_DIR}${o}-step-${i + 1}${light ? '-light' : ''}.jpg`, true, demoLang(o, l))
 export function heroShot(o: Offer, l: Lang): Shot {
   const path = localizedSrc(HERO[o].path, true, l), { w, h } = jpgSize(path)
   return { path, width: w, height: h, webp: [[w, path.replace(/\.jpg$/, '.webp')]] }

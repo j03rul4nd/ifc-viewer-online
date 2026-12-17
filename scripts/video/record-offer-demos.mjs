@@ -220,8 +220,14 @@ try {
     cueEnd()
   } else {
     // report: health score → issues → export certificate/report
+    // The viewer checks a model by itself when it opens; a press during that run cancels it.
+    const scored = page.locator('[title^="Health Score:"]').filter({ visible: true }).first()
+    await waitSeen(scored, 90000)
     cue('validate')
-    await clickLoc(btn(new RegExp(`^\\s*${X('toolbar.validate').source}`, 'i')))
+    const validate = btn(new RegExp(`^\\s*${X('toolbar.validate').source}`, 'i'))
+    await clickLoc(validate)
+    await wait(1500)
+    if (!(await waitSeen(scored, 30000))) await validate.click()
     const pill0 = page.locator('[title^="Health Score:"]').filter({ visible: true }).first()
     await waitSeen(pill0)
     await waitSeen(page.getByText('119', { exact: true }).filter({ visible: true }).first())
