@@ -20,16 +20,17 @@ function strings(o: unknown): string[] {
 
 describe('home film: files', () => {
   it('every loop and its poster exist, and a loop stays under 4 MB (the cover, a whole film, under 9)', () => {
-    for (const l of HOME_LANGS) for (const id of ['cover', 'hero', 'fix', ...SHOW_ORDER.map((s) => SHOW_CLIP[s])] as const) {
+    for (const l of HOME_LANGS) for (const id of ['cover', 'cover-tall', 'hero', 'fix', ...SHOW_ORDER.map((s) => SHOW_CLIP[s])] as const) {
       const c = clip(id, l)
       for (const f of [c.src, c.poster]) expect(existsSync(pub(f)), f).toBe(true)
-      expect(statSync(pub(c.src)).size, c.src).toBeLessThan((id === 'cover' ? 9 : 4) * MB)
+      expect(statSync(pub(c.src)).size, c.src).toBeLessThan((id.startsWith('cover') ? 9 : 4) * MB)
     }
   })
 
   it('both films exist in the ten languages, under 20 MB each', () => {
     for (const l of HOME_LANGS) for (const n of ['shanghai', 'tour'] as const) {
       expect(existsSync(pub(film(l, n).src)), `${l} ${n}`).toBe(true)
+      if (n === 'shanghai') expect(statSync(pub(film(l, n, true).src)).size, `${l} ${n} upright`).toBeLessThan(25 * MB)
       expect(statSync(pub(film(l, n).src)).size, `${l} ${n}`).toBeLessThan(25 * MB)
     }
   })

@@ -8,7 +8,7 @@ import { tmpdir } from 'os'
 import path from 'path'
 import { HOME_COPY, HOME_LANGS } from './home-copy'
 import {
-  COMPARED_ON, COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, imageIn,
+  COMPARED_ON, COMPARE_ROWS, HERO_IMAGE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, imageIn,
   SHOWCASE_COPY, examplesPath,
 } from './home-showcase'
 import { validatorPath, solibriPath } from '../../lib/localized-landings'
@@ -43,7 +43,6 @@ describe('home page pictures: the files', () => {
       expect(jpegSize(readFileSync(jpg)), img.file).toEqual({ width: img.width, height: img.height })
       for (const w of img.webp) expect(existsSync(pub(`${HOME_IMAGE_DIR}${img.file}-${w}.webp`)), `${img.file}-${w}`).toBe(true)
     }
-    expect(existsSync(pub(`${HOME_IMAGE_DIR}${HERO_MOBILE.file}`))).toBe(true)
   })
 
   it('the .jpg names who made it and how: screen captures', () => {
