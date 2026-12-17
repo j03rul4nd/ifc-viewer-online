@@ -278,6 +278,8 @@ To keep it, make a full copy first: you can restore it on another computer, in P
 Assign to “{{name}}”|Asignar a «{{name}}»|Assignar a «{{name}}»|Attribuer à « {{name}} »|„{{name}}“ zuweisen|Assegna a «{{name}}»|Atribuir a “{{name}}”|「{{name}}」に割り当てる|分配给“{{name}}”|มอบหมายให้ “{{name}}”
 The user|El usuario|L'usuari|L'utilisateur|Der Nutzer|L'utente|O usuário|ユーザー|用户|ผู้ใช้
 With your own projects: this is the real screen you get with {{plan}}.|Con tus propios proyectos: es la pantalla real que tienes con {{plan}}.|Amb els teus projectes: és la pantalla real que tens amb {{plan}}.|Avec vos propres projets : c’est le véritable écran que vous obtenez avec {{plan}}.|Mit Ihren eigenen Projekten: So sieht die Seite mit {{plan}} wirklich aus.|Con i tuoi progetti: è la schermata reale che ottieni con {{plan}}.|Com os seus próprios projetos: é a tela real que você tem com {{plan}}.|ご自身のプロジェクトで表示しています。{{plan}}で使える実際の画面です。|显示的是您自己的项目：这就是{{plan}}提供的真实界面。|แสดงด้วยโครงการของคุณเอง: นี่คือหน้าจอจริงที่คุณจะได้ใช้กับ {{plan}}
+New ones|Nuevos|Nous|Nouvelles|Neu|Nuove|Novos|新規|新增|ใหม่
+Fixed ones|Corregidos|Corregits|Corrigées|Behoben|Corrette|Corrigidos|修正済み|已修复|แก้แล้ว
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 

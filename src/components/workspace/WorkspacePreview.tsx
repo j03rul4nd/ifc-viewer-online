@@ -81,7 +81,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
 }
 
 /** Paid screens that already count the projects of this browser. */
-const OWN_DATA: ReadonlySet<SectionId> = new Set(['quality', 'value'])
+const OWN_DATA: ReadonlySet<SectionId> = new Set(['quality', 'value', 'pages', 'issues'])
 
 export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: () => void }) {
   const tx = useTx()
@@ -224,7 +224,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] `}>
       <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
         <button onClick={onNavigateHome} className="min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
-        <span className="hidden sm:inline text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live || data.own ? tx('Preview') : tx('Design preview · sample data')}</span>
+        {/* Their own work needs no such label; the menu on the right still says this is a preview. */}
+        {!data.own && <span className="hidden sm:inline text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
         <span className="flex-1" />
         <details className="relative shrink-0">
           <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
