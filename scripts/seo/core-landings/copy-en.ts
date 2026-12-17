@@ -39,7 +39,7 @@ export const copy: LangCopy = {
       cta2: 'or open the sample model',
       note: 'No account. IFC2x3, IFC4, IFC4x1 and IFC4x3, up to 2 GB per file.',
       shots: [
-        { alt: 'IFC validation of a two-storey house in the browser: Health Score 77, one error and 161 warnings, the three fixes that recover the most points, and the 3D view stepping through the 119 elements without a type', cap: 'The public Duplex sample (2.3 MB, 7,181 entities) scores 77. "Show in 3D" on the first fix frames the 119 elements without a type, with a counter to step through them one by one.' },
+        { alt: 'IFC validation of a two-storey house in the browser: Health Score 79, no errors and 162 warnings, the three fixes that recover the most points, and the 3D view stepping through the 119 elements without a type', cap: 'The public Duplex sample (2.3 MB, 7,181 entities) scores 79. "Show in 3D" on the first fix frames the 119 elements without a type, with a counter to step through them one by one.' },
         { alt: 'List of IFC validation issues grouped by rule, with the number of elements failing each rule and the explanation of how to fix it', cap: 'Each rule opens to its elements and to the steps that fix it in Revit, Archicad or Tekla.' },
       ],
       sections: [
@@ -305,7 +305,7 @@ export const copy: LangCopy = {
       note: 'No account, nothing to install, and the file is not uploaded.',
       heroSources: ['solibriPricing'],
       shots: [
-        { alt: 'IFC model checked in the browser with the clash rule switched on: Health Score 70, 36 element clashes first in the list of fixes, and the elements involved highlighted in the 3D view', cap: 'The sample model with the clash rule switched on: 36 overlaps between bounding boxes, and the score drops from 77 to 70. It is a first filter inside one model, not the clash detection Solibri sells.' },
+        { alt: 'IFC model checked in the browser with the clash rule switched on: Health Score 72, 36 element clashes first in the list of fixes, and the elements involved highlighted in the 3D view', cap: 'The sample model with the clash rule switched on: 36 overlaps between bounding boxes, and the score drops from 79 to 72. It is a first filter inside one model, not the clash detection Solibri sells.' },
         { alt: 'IDS check in the browser: an IDS specification that requires a fire rating on walls, failed by the 57 walls of the IFC model shown in 3D', cap: 'An IDS 1.0 file checked against the model, free and without an account: 57 walls lack the fire rating the specification asks for.' },
       ],
       sections: [

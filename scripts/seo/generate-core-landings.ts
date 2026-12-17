@@ -72,6 +72,8 @@ export const pageTitle = (f: Family, l: Lang): string => KEPT_TITLES[f][l] ?? pa
 export const pagePath = (f: Family, l: Lang): string => `/${SLUGS[f][l]}/`
 export const pageUrl = (f: Family, l: Lang): string => `${SITE}${pagePath(f, l)}`
 const appPath = (l: Lang) => (l === 'en' ? '/' : `/${l}/`)
+/** The capture in the page's language: <file>[-<lang>].jpg and <file>[-<lang>]-<width>.webp. */
+export const inLang = (s: ShotImage, l: Lang): ShotImage => (l === 'en' ? s : { ...s, file: `${s.file}-${l}` })
 const imgPath = (s: ShotImage) => `/${IMAGE_DIR}${s.file}.jpg`
 export const imgUrl = (s: ShotImage) => `${SITE}${imgPath(s)}`
 
@@ -190,7 +192,7 @@ ${s.steps.map(([h, b]) => `          <li><h3>${esc(h)}</h3><p>${rich(b, l)}</p><
         </ol>`
       break
     case 'shot': {
-      const shot = SHOTS[FAMILY_SHOTS[f][1]]
+      const shot = inLang(SHOTS[FAMILY_SHOTS[f][1]], l)
       const embed = f === 'onprem' ? '' : `
         <div data-live-embed data-app="${appPath(l)}" data-model="${SAMPLE_MODEL}" data-validate data-panel data-lang="${l}"
              data-title="${esc(p.h1[0])}" data-cta="${esc(COPY[l].ui.embedCta)}" data-sub="${esc(COPY[l].ui.embedSub)}" style="--le-h:560px;margin-top:32px"></div>`
@@ -363,7 +365,7 @@ export function renderRaw(f: Family, l: Lang): string {
   const title = pageTitle(f, l)
   const canonical = pageUrl(f, l)
   const [heroId, secondId] = FAMILY_SHOTS[f]
-  const hero = SHOTS[heroId], second = SHOTS[secondId]
+  const hero = inLang(SHOTS[heroId], l), second = inLang(SHOTS[secondId], l)
   const app = appPath(l)
   const early = EARLY_ACCESS.includes(f)
   const primaryHref = f === 'onprem' ? '#pilot' : f === 'tender' ? '/delivery/' : early ? `${pricingPath(l)}#notify` : app
@@ -511,7 +513,7 @@ export function sitemapBlock(): string {
     <priority>${l === 'en' ? '0.9' : '0.8'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(f, x)}" />`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(f, 'en')}" />
-${FAMILY_SHOTS[f].map((id) => `    <image:image><image:loc>${imgUrl(SHOTS[id])}</image:loc></image:image>`).join('\n')}
+${FAMILY_SHOTS[f].map((id) => `    <image:image><image:loc>${imgUrl(inLang(SHOTS[id], l))}</image:loc></image:image>`).join('\n')}
   </url>`)).join('\n')
 }
 
@@ -540,18 +542,19 @@ function publishShots(dir: string): number {
   const out = join(PUBLIC, IMAGE_DIR)
   mkdirSync(out, { recursive: true })
   let n = 0
-  for (const [id, s] of Object.entries(SHOTS)) {
-    const jpg = join(dir, `${s.capture}.jpg`)
+  for (const [id, shot] of Object.entries(SHOTS)) for (const l of LANGS) {
+    const s = inLang(shot, l), from = l === 'en' ? s.capture : `${s.capture}-${l}`
+    const jpg = join(dir, `${from}.jpg`)
     // A folder with only some captures republishes those; the rest stay as published.
     if (!existsSync(jpg)) { if (existsSync(join(out, `${s.file}.jpg`))) continue; throw new Error(`missing capture ${jpg}`) }
-    // English description in the file itself; each page gives the alt in its own language.
+    // The description in the file is the alt of the page in the same language.
     const f = FAMILIES.find((x) => FAMILY_SHOTS[x].includes(id as keyof typeof SHOTS))!
-    const alt = page(f, 'en').shots[FAMILY_SHOTS[f].indexOf(id as keyof typeof SHOTS)].alt
+    const alt = page(f, l).shots[FAMILY_SHOTS[f].indexOf(id as keyof typeof SHOTS)].alt
     writeFileSync(join(out, `${s.file}.jpg`), withRights(readFileSync(jpg), {
       creator: 'IFC Viewer Online', credit: IMAGE_CREDIT, copyright: IMAGE_COPYRIGHT,
       webStatement: `${SITE}/terms/`, licensorUrl: `${SITE}/terms/`, description: alt, sourceType: 'screenCapture',
     }))
-    for (const w of s.webp) copyFileSync(join(dir, `${s.capture}-${w}.webp`), join(out, `${s.file}-${w}.webp`))
+    for (const w of s.webp) copyFileSync(join(dir, `${from}-${w}.webp`), join(out, `${s.file}-${w}.webp`))
     n++
   }
   return n

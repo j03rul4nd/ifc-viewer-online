@@ -17,7 +17,7 @@
 export function localizedSrc(src: string, localized: boolean | readonly string[] | undefined, lang: string): string {
   if (!localized || lang === 'en') return src
   if (Array.isArray(localized) && !localized.includes(lang)) return src
-  return src.replace(/(-800)?(\.[a-z0-9]+)$/i, `-${lang}$1$2`)
+  return src.replace(/(-800|-1600)?(\.[a-z0-9]+)$/i, `-${lang}$1$2`)
 }
 
 /**

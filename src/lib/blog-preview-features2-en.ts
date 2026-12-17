@@ -44,7 +44,6 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
 })
 
 const UI = 'Design preview with sample data.'
-const EN_UI = 'Design preview with sample data, English interface.'
 
 const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' }
 const SOLIBRI = { id: 'solibri-pricing', title: 'Solibri pricing', source: 'Solibri', year: '2026', url: 'https://www.solibri.com/pricing', note: `Plans and starting prices per licence per year, as published on ${READ}.` }
@@ -66,7 +65,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
     category: 'Validation',
     categorySlug: 'validation',
     readTimeMin: 7,
-    heroImage: 'blog/images/rule-geometry-relations-fix-english.jpg',
+    heroImage: 'blog/images/rule-geometry-relations-fix.jpg',
     heroAlt: 'Geometry and relation rules checked on a sample model, with the fix for each failure in Revit, Archicad, Tekla and Allplan',
     heroCredit: 'IFC Viewer Online',
     keywords: ['custom BIM checking rules', 'write IDS rules', 'custom IFC validation rules', 'test BIM rules', 'rule coverage IFC', 'geometric rules IFC', 'IDS 1.0 export'],
@@ -107,7 +106,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       { type: 'h2', text: 'Rules about relations and geometry' },
       { type: 'p', text: 'Data rules are half of the job. The other half are questions like "is every door hosted in a wall?" or "does every space belong to a zone?". These are relation rules, and IDS 1.0 can express them (partOf), so they travel in the standard as well.' },
       { type: 'p', text: ['Then come geometric rules: 0.8 m of free space in front of every door, a clear height of at least 2.5 m in every space. They use the geometry core of clash detection. An honest limit: in the preview they run on sample geometry (boxes). For measuring clearances by hand on a real model today, see ', { text: 'how to check clearances in an IFC model', to: 'check-clearances-ifc-model' }, '.'] },
-      shot('rule-geometry-relations-fix-english', 1140, 1000, 'Geometry and relation rules at stage S4, failures with a button to create an issue, and how to fix the failure in each authoring tool', `${EN_UI} Each failure becomes an issue that carries how to fix it in Revit, Archicad, Tekla and Allplan.`),
+      shot('rule-geometry-relations-fix', 1600, 1406, 'Geometry and relation rules at stage S4, failures with a button to create an issue, and how to fix the failure in each authoring tool', `${UI} Each failure becomes an issue that carries how to fix it in Revit, Archicad, Tekla and Allplan.`),
       { type: 'p', text: ['A failure can become an issue in one click, and the issue carries the fix for each authoring tool: the same hand-written guidance as the free ', { text: 'fix guides', href: `${SITE}/fix/` }, ', not generated text.'] },
       { type: 'h2', text: 'Not every rule applies at every stage' },
       { type: 'p', text: 'At S2 you do not ask for what you ask at S4. Instead of keeping one ruleset per stage, each rule says at which ISO 19650 status it applies, and the stage selector shows which ones count now.' },
@@ -149,8 +148,8 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
     category: 'Delivery & ISO 19650',
     categorySlug: 'delivery',
     readTimeMin: 6,
-    heroImage: 'blog/images/rule-library-english.jpg',
-    heroAlt: 'Company rule library: a ruleset in review, what changed from the previous version, comments and history',
+    heroImage: 'blog/images/rule-library-approval.jpg',
+    heroAlt: 'Company rule library: a ruleset in review, what changed from the previous version and its effect on the sample model',
     heroCredit: 'IFC Viewer Online',
     keywords: ['BIM rule library', 'EIR versions', 'approve BIM rules', 'company checking rules', 'information requirements versions', 'ISO 19650 stages rules'],
     references: [SOLIBRI, PRICING],

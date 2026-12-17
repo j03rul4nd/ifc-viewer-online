@@ -218,10 +218,11 @@ const shot = (src: string, w: number, h: number, s: Shot, srcSet?: Array<{ src: 
   credit: 'IFC Viewer Online',
 })
 
-const landingShot = (name: string, s: Shot) => shot(`images/landings/${name}.jpg`, 1600, 1000, s, [
+/** A capture shared with the landing pages, once per language. */
+const landingShot = (name: string, s: Shot): ContentBlock => ({ ...shot(`images/landings/${name}.jpg`, 1600, 1000, s, [
   { src: `images/landings/${name}-800.webp`, width: 800 },
   { src: `images/landings/${name}-1600.webp`, width: 1600 },
-])
+]), localized: true } as ContentBlock)
 
 /** A launch clip: the English cut in every pack, the Spanish one where it exists. */
 const clip = (id: string, c: Clip): ContentBlock => ({

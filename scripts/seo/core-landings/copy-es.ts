@@ -37,7 +37,7 @@ export const copy: LangCopy = {
       cta2: 'o abre el modelo de ejemplo',
       note: 'Sin cuenta. IFC2x3, IFC4, IFC4x1 e IFC4x3, hasta 2 GB por archivo.',
       shots: [
-        { alt: 'Validación IFC de una casa de dos plantas en el navegador: Health Score 77, un error y 161 avisos, las tres correcciones que recuperan más puntos y la vista 3D recorriendo los 119 elementos sin tipo', cap: 'El modelo público de ejemplo Duplex (2,3 MB, 7.181 entidades) obtiene un 77. «Show in 3D» en la primera corrección encuadra los 119 elementos sin tipo, con un contador para recorrerlos uno a uno.' },
+        { alt: 'Validación IFC de una casa de dos plantas en el navegador: Health Score 79, sin errores y con 162 avisos, las tres correcciones que recuperan más puntos y la vista 3D recorriendo los 119 elementos sin tipo', cap: 'El modelo público de ejemplo Duplex (2,3 MB, 7.181 entidades) obtiene un 79. «Ver en 3D» en la primera corrección encuadra los 119 elementos sin tipo, con un contador para recorrerlos uno a uno.' },
         { alt: 'Lista de incidencias de una validación IFC agrupadas por regla, con el número de elementos que incumplen cada regla y la explicación de cómo corregirla', cap: 'Cada regla se despliega con sus elementos y con los pasos para corregirla en Revit, Archicad o Tekla.' },
       ],
       sections: [
@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       note: 'Sin cuenta, sin instalar nada, y el archivo no se sube.',
       heroSources: ['solibriPricing'],
       shots: [
-        { alt: 'Modelo IFC comprobado en el navegador con la regla de colisiones activada: Health Score 70, 36 colisiones entre elementos en primer lugar en la lista de correcciones y los elementos implicados resaltados en la vista 3D', cap: 'El modelo de ejemplo con la regla de colisiones activada: 36 solapes entre cajas envolventes, y la puntuación baja de 77 a 70. Es un primer filtro dentro de un mismo modelo, no la detección de colisiones que vende Solibri.' },
+        { alt: 'Modelo IFC comprobado en el navegador con la regla de colisiones activada: Health Score 72, 36 colisiones entre elementos en primer lugar en la lista de correcciones y los elementos implicados resaltados en la vista 3D', cap: 'El modelo de ejemplo con la regla de colisiones activada: 36 solapes entre cajas envolventes, y la puntuación baja de 79 a 72. Es un primer filtro dentro de un mismo modelo, no la detección de colisiones que vende Solibri.' },
         { alt: 'Comprobación IDS en el navegador: una especificación IDS que exige una resistencia al fuego en los muros, incumplida por los 57 muros del modelo IFC mostrado en 3D', cap: 'Un archivo IDS 1.0 comprobado contra el modelo, gratis y sin cuenta: a 57 muros les falta la resistencia al fuego que pide la especificación.' },
       ],
       sections: [

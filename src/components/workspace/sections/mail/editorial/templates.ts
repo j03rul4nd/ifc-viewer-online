@@ -146,10 +146,10 @@ export const TEMPLATES_V3: TemplateDef[] = [
           { id: id(), k: 'editor', headline: x('Arquitectura publica P05: seis cambios tocan tus trazados', 'Architecture publishes P05: six changes touch your routes'),
             lede: x('De los 41 cambios entre P04 y P05, seis cruzan instalaciones. El resto no te afecta y no necesitas revisarlo.', 'Of the 41 changes between P04 and P05, six cross your services. The rest do not affect you and need no review.') },
           { id: id(), k: 'changes', title: x('Lo que cambia para MEP', 'What changes for MEP'), rows: [
-            { disc: 'ARQ', file: 'P2 · ejes B–C / 3', from: 'P04', to: 'P05', note: x('Tabique de baño desplazado 35 cm: revisar bajantes BV-07 y BV-08', 'Bathroom partition moved 35 cm: check stacks BV-07 and BV-08') },
-            { disc: 'ARQ', file: 'P3 · eje D / 2', from: 'P04', to: 'P05', note: x('Patinillo nuevo 60 × 40 cm junto a escalera 2', 'New 60 × 40 cm shaft next to stair 2') },
-            { disc: 'ARQ', file: 'P4 · ejes A–B / 4', from: 'P04', to: 'P05', note: x('Falso techo de cocina baja de 2,60 a 2,50 m', 'Kitchen ceiling lowered from 2.60 to 2.50 m') },
-            { disc: 'ARQ', file: 'PB · eje C / 1', from: 'P04', to: 'P05', note: x('Cuarto de contadores: puerta EI2 60 girada', 'Meter room: EI2 60 door now opens outwards') },
+            { disc: 'ARQ', file: x('P2 · ejes B–C / 3', 'L2 · grid B–C / 3'), from: 'P04', to: 'P05', note: x('Tabique de baño desplazado 35 cm: revisar bajantes BV-07 y BV-08', 'Bathroom partition moved 35 cm: check stacks BV-07 and BV-08') },
+            { disc: 'ARQ', file: x('P3 · eje D / 2', 'L3 · grid D / 2'), from: 'P04', to: 'P05', note: x('Patinillo nuevo 60 × 40 cm junto a escalera 2', 'New 60 × 40 cm shaft next to stair 2') },
+            { disc: 'ARQ', file: x('P4 · ejes A–B / 4', 'L4 · grid A–B / 4'), from: 'P04', to: 'P05', note: x('Falso techo de cocina baja de 2,60 a 2,50 m', 'Kitchen ceiling lowered from 2.60 to 2.50 m') },
+            { disc: 'ARQ', file: x('PB · eje C / 1', 'GF · grid C / 1'), from: 'P04', to: 'P05', note: x('Cuarto de contadores: puerta EI2 60 girada', 'Meter room: EI2 60 door now opens outwards') },
           ] },
           { id: id(), k: 'capture', src: `${c.base}/images/mail/sample-capture.jpg`, w: 1280, h: 600, caption: x('P3 · eje D / 2 · patinillo nuevo en P05', 'L3 · grid D / 2 · new shaft in P05'), href: `${c.base}/?v=llv-p05-shaft` },
           { id: id(), k: 'actions', title: x('Qué te toca', 'What is yours'), to: x('Instal·lacions Garraf, antes de la comparación del jueves:', 'Instal·lacions Garraf, before Thursday’s comparison:'), items: [
