@@ -7213,6 +7213,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         description: "Abre um IFC de exemplo com o painel Medir. Selecione alguns elementos (ou um pavimento inteiro pela árvore) e clique em “Medir quantidades” no painel.",
         hint: "Alterne o agrupamento entre classe, tipo e pavimento; o CSV acompanha o agrupamento.",
       },
+      productFilm('film-wukang', 'pt'),
       { type: "h2", text: "De onde vêm as quantidades de um IFC" },
       {
         type: "p",

@@ -6477,6 +6477,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         description: "計測パネルを開いた状態でサンプルIFCが開きます。いくつかの要素（またはツリーから階全体）を選択し、パネルの「数量拾い」を押してください。",
         hint: "グループ化をクラス・タイプ・階で切り替えられます。CSVもグループ化に従います。",
       },
+      productFilm('film-wukang', 'ja'),
       { type: "h2", text: "IFCの数量はどこから来るのか" },
       {
         type: "p",
