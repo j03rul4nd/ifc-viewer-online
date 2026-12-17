@@ -274,14 +274,14 @@ function hero(lang: PricingLang): string {
 
 /**
  * Text-free story clip rendered in Blender from the Hotel Vela sample model
- * (Blender, vela.py in the launch-clips workshop; render-pricing-vsl.py made the first, dark one). Captions stay in the HTML so they
+ * (scripts/blender/render-pricing-vsl.py). Captions stay in the HTML so they
  * localise. No autoplay attribute: the page script plays it when it scrolls into
- * view, picks the 4:5 cut on narrow screens and leaves the poster alone when the
+ * view, picks the 9:16 cut on narrow screens and leaves the poster alone when the
  * visitor prefers reduced motion.
  */
 export const STORY_CLIP = {
   wide: { mp4: '/media/pricing/pricing-story.mp4', poster: '/media/pricing/pricing-story.jpg', w: 1280, h: 720 },
-  tall: { mp4: '/media/pricing/pricing-story-vertical.mp4', poster: '/media/pricing/pricing-story-vertical.jpg', w: 864, h: 1080 },
+  tall: { mp4: '/media/pricing/pricing-story-vertical.mp4', poster: '/media/pricing/pricing-story-vertical.jpg', w: 720, h: 1280 },
 }
 
 function storyClip(lang: PricingLang): string {
@@ -800,7 +800,7 @@ h3{font-size:var(--t-l)}
 .story-clip{margin:20px 0 0}
 .story-clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--canvas);border-radius:14px;border:1px solid var(--line)}
 .story-clip figcaption{margin-top:8px;font-size:var(--t-s);color:var(--text-2)}
-@media (max-width:600px){.story-clip video{aspect-ratio:4/5}}
+@media (max-width:600px){.story-clip video{aspect-ratio:9/16;max-height:78vh;width:auto;max-width:100%;margin:0 auto}}
 .scenes{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
@@ -907,6 +907,7 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
   .chips span{padding:11px 16px}
   .ladder li,.scenes li,.mini{padding:18px}
   .ladder p,.scenes p,.mini .body{font-size:15px}
+  .story-clip video{aspect-ratio:4/5;width:100%;max-height:none;object-position:50% 42%;background:var(--panel)}
   .cmp3{border:0;border-radius:0;overflow:visible}
   .cmp3 table{display:block;min-width:0}
   .cmp3 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -936,7 +937,7 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 const SCRIPT = `(function(){
 var LANG='__LANG__';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
-// Story clip: 4:5 cut on phones, plays only while on screen; poster only when
+// Story clip: 9:16 cut on phones, plays only while on screen; poster only when
 // the visitor prefers reduced motion or the browser lacks IntersectionObserver.
 (function(){var v=document.querySelector('video[data-clip]');if(!v)return;
   var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');

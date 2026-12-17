@@ -100,6 +100,19 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-validierung-haeufige-fehler': [['ifc-duplicate-globalid-two-desks', [0, 1]], ['storeys', [2, 1]]],
 }
 
+/**
+ * Scenes whose files are not in public/ yet. Articles show the rest of their plan
+ * meanwhile; take the id out once its ten languages are written.
+ */
+export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>([
+  'classes', 'guid', 'revisions', 'coords', 'severity', 'lighten', 'wallpset',
+  'ifc-structural-error-storey', 'ifc-duplicate-globalid-two-desks', 'ifc-wall-property-set-fire-rating-missing',
+  'ifc-revisions-stable-globalids', 'ifc-revisions-changed-globalids', 'ifc-classes-sorted-office-building',
+  'ifc-export-structure-only-lighter', 'ifc-health-score-small-warnings',
+])
+/** Product clips still missing a language: those readers get the English one. */
+const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = { 'ad-ids': ['th'] }
+
 const PUBLISHED = '2026-12-17'
 const copies = new Map<string, SceneCopy>()
 
@@ -113,7 +126,7 @@ export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentB
   if (isFilm(id)) return productFilm(id, lang as FilmLang)
   if (isAd(id)) {
     const [title, description] = copy.ads[id]
-    return { type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title, description, caption: description, width: 1920, height: 1080, localized: SCENE_LANGS, preload: 'none' }
+    return { type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title, description, caption: description, width: 1920, height: 1080, localized: SCENE_LANGS.filter((l) => !NOT_IN[id]?.includes(l)), preload: 'none' }
   }
   if (!isClip(id)) {
     const [alt, caption] = copy.stills[id]
@@ -129,8 +142,8 @@ const hasScene = (post: BlogPost, first: ContentBlock): boolean => post.content.
 
 /** The post with its scenes in place; the same post when it has none or its language is not loaded. */
 export function withScenes(post: BlogPost): BlogPost {
-  const plan = SCENE_PLAN[post.slug], lang = post.lang ?? 'en', copy = copies.get(lang)
-  if (!plan || !copy || hasScene(post, sceneBlock(plan[0][0], copy, lang))) return post
+  const plan = SCENE_PLAN[post.slug]?.filter(([id]) => !PENDING.has(id)), lang = post.lang ?? 'en', copy = copies.get(lang)
+  if (!plan?.length || !copy || hasScene(post, sceneBlock(plan[0][0], copy, lang))) return post
   const heads = post.content.flatMap((b, i) => (b.type === 'h2' ? [i] : []))
   const at = ([h, after]: At): number => {
     const start = h < 0 ? 0 : (heads[h] ?? heads[heads.length - 1]) + 1
@@ -139,7 +152,7 @@ export function withScenes(post: BlogPost): BlogPost {
   const content = [...post.content]
   const sorted = plan.map(([id, where], order) => ({ id, i: at(where), order })).sort((a, b) => b.i - a.i || b.order - a.order)
   for (const { id, i } of sorted) content.splice(i, 0, sceneBlock(id, copy, lang))
-  const clip = PRIMARY[post.slug]
+  const primary = PRIMARY[post.slug], clip = primary && !PENDING.has(primary) ? primary : undefined
   const dir = `media/launch/${lang}/`
   const videos = clip
     ? [...(post.videos ?? []), { name: copy.clips[clip][0], description: copy.clips[clip][1], thumbnailUrl: `${dir}${CLIPS[clip].file}.jpg`, contentUrl: `${dir}${CLIPS[clip].file}.mp4`, uploadDate: PUBLISHED, duration: `PT${CLIPS[clip].seconds}S` }]

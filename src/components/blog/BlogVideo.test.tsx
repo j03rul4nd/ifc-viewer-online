@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { BlogVideo } from './BlogVideo'
-import { sceneBlock, SCENE_PLAN } from '../../lib/blog-scenes'
+import { PENDING, sceneBlock, SCENE_PLAN } from '../../lib/blog-scenes'
 import { EVERY_BLOG_POST } from '../../lib/blog-i18n'
 
 let root: Root | null = null
@@ -47,7 +47,7 @@ describe('BlogVideo', () => {
     for (const post of EVERY_BLOG_POST.filter((p) => p.slug in SCENE_PLAN)) {
       const media = post.content.flatMap((b) => (b.type === 'video' || b.type === 'image' ? [b.src] : []))
       expect(new Set(media).size, `${post.lang ?? 'en'}/${post.slug}`).toBe(media.length)
-      expect(media.length, `${post.lang ?? 'en'}/${post.slug}`).toBeGreaterThanOrEqual(SCENE_PLAN[post.slug].length)
+      expect(media.length, `${post.lang ?? 'en'}/${post.slug}`).toBeGreaterThanOrEqual(SCENE_PLAN[post.slug].filter(([id]) => !PENDING.has(id)).length)
     }
   })
 })
