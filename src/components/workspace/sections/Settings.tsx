@@ -21,7 +21,7 @@ const TABS = [
 ] as const
 type Tab = (typeof TABS)[number]['id']
 /** Next to the user's own work only what is really kept: the rest is the design of an account they do not have yet. */
-const OWN_TABS = TABS.filter((t) => t.id === 'profile' || t.id === 'brand')
+const OWN_TABS: ReadonlyArray<(typeof TABS)[number]> = TABS.filter((t) => t.id === 'profile' || t.id === 'brand')
 
 function SavedNote({ show }: { show: boolean }) {
   const tx = useTx()
@@ -173,7 +173,7 @@ function Preferences() {
 
 export default function Settings(props: SectionProps) {
   const tx = useTx()
-  const tabs: typeof OWN_TABS = props.data.own ? OWN_TABS : [...TABS]
+  const tabs = props.data.own ? OWN_TABS : TABS
   const [at, setTab] = useSubTab<Tab>('settings', TABS), tab = tabs.some((t) => t.id === at) ? at : 'profile'
   return (
     <>

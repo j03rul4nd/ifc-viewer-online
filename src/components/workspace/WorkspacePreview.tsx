@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
 import { initials as initialsOf, setOwnPeople } from './work/roster'
+import { useStoredCompanyBrand } from '../../hooks/useCompanyBrand'
 import { loadPerson, PERSON_EVENT } from '../../lib/workspace/projects/gate'
 import { useJ } from './sections/projects/strings'
 import { SCENARIOS, scenarioData, showsSamples, withOwnProjects, type Scenario, type TicketKind } from './sample-data'
@@ -106,6 +107,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     return () => { removeEventListener('popstate', sync); removeEventListener(NAV_EVENT, sync) }
   }, [])
   const jp = useJ()
+  const company = useStoredCompanyBrand()?.name
   const [person, setPerson] = useState(loadPerson)
   useEffect(() => {
     const on = () => setPerson(loadPerson())
@@ -118,10 +120,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // empty scenario stays empty: sections read "no projects" as "show no samples".
   const ownOrSample = useWorkspaceProjects(base.projects)
   const data = useMemo(() => {
-    const from = base.projects.length && ownOrSample !== base.projects ? withOwnProjects(base, ownOrSample, person || tx('Me')) : base
+    const from = base.projects.length && ownOrSample !== base.projects ? withOwnProjects(base, ownOrSample, person || tx('Me'), company) : base
     const projects = from.projects
     return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...from.account, plan: previewPlan } }
-  }, [base, ownOrSample, previewPlan, limit, person, tx])
+  }, [base, ownOrSample, previewPlan, limit, person, company, tx])
   setOwnPeople(showsSamples(data) ? null : tx('Me'), jp('The user'))
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
