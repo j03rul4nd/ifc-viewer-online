@@ -11,8 +11,9 @@ import { LOCALIZED_SHOTS } from './blog-localized-shots'
 //   - What is free today is said to be free, and is the real secondary action.
 //   - Prices of other vendors only where their official page shows one, with
 //     the date it was read. Our own prices are the planned ones of /pricing/.
-//   - Every picture is a capture of the design preview with sample data, with
-//     the Spanish interface; the captions say so.
+//   - Every picture is a capture of the design preview with sample data,
+//     in the language of the page (blog-localized-shots.ts). The ones still in
+//     Spanish say so in their caption.
 //
 // One query, one page (no overlap with what already ranks):
 //   "ifc clash detection" / "clash detection online"     → ifc-clash-detection-browser
@@ -102,7 +103,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'On the federated sample model (Hotel Vela: architecture, structure and MEP, 1,987 elements) the default matrix finds 117 clashes in 48 groups in 2.2 seconds: the roof against the air handling unit, the curtain wall against the slab, supply risers 1 mm from the slab. What you would expect to find.' },
       { type: 'h2', text: 'Removing the noise with ignore rules' },
       { type: 'p', text: 'Back to the tower. Two rules switched on by default, "insulation against wall or slab" and "façade against its framing", hide 1,569 of the 4,827 results. Others can be switched on (finishes against slab, same class, overlaps under 20 mm, furniture), and you can write your own by IFC class and by words in the name.' },
-      shot('clash-detection-ignore-rules-1569-hidden', 800, 491, 'Ignore rules applied to the tower: 1,569 clash results hidden', 'Design preview with sample data, Spanish interface. Rules hide, they do not delete: you can show what is hidden at any time.'),
+      shot('clash-detection-ignore-rules-1569-hidden', 1600, 982, 'Ignore rules applied to the tower: 1,569 clash results hidden', 'Design preview with sample data. Rules hide, they do not delete: you can show what is hidden at any time.'),
       { type: 'h2', text: 'States that survive a new version' },
       { type: 'p', text: 'This is what saves the most time on a live project. Each clash is identified by the test and the pair of GlobalIds of its two elements, not by the session or the file. So:' },
       {
@@ -135,10 +136,10 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       shot('clash-detection-phone', 469, 1015, 'Clash list on a phone, in dark mode', 'Design preview with sample data, Spanish interface.'),
       { type: 'h2', text: 'And the client finds out without opening the model (preview, Project)' },
       { type: 'p', text: 'The same figures from the trend can go into the update the team sends to the client: "12 clashes resolved this week", with a link to a project page where they see the summary and the 3D view and can write a question that comes back to the team as a thread. They do not need an account.' },
-      shot('client-update-clash-summary-template', 1440, 900, 'Email template for the client with the block of resolved clashes', 'Design preview with sample data, Spanish interface. Sending is switched off.'),
+      shot('client-update-clash-summary-template', 1600, 1266, 'Email template for the client with the block of resolved clashes', 'Design preview with sample data. Sending is switched off.'),
       { type: 'h2', text: 'Beyond two elements touching (preview)' },
       { type: 'p', text: 'Some geometric checks are not clashes between disciplines but project rules: free clearance in front of doors, or the clear height of spaces. They use the same geometry as clash detection and are written as rules, next to the data rules. We will cover them in a post about custom rules.' },
-      shot('rule-door-clearance-geometry-issue', 1440, 1000, 'Geometric rule for clearance in front of doors, with the failure turned into an issue', 'Design preview with sample data, Spanish interface.'),
+      shot('rule-door-clearance-geometry-issue', 1600, 1406, 'Geometric rule for clearance in front of doors, with the failure turned into an issue', 'Design preview with sample data.'),
       { type: 'h2', text: 'How it compares' },
       { type: 'p', text: ['Prices from the official pages, read on 12 November 2026. Where we could not read an official price, we do not give one. ', { cite: 'solibri-pricing' }] },
       {
@@ -228,18 +229,18 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'h2', text: 'Step 1 (free today): the supplier checks before sending' },
       { type: 'p', text: 'You create a requirements link with your profile (EIR or IDS rules), the minimum score and your ISO 19650 naming convention. You paste it into the BEP, the tender documents or the email to subcontractors. The supplier opens it, drops their IFC and sees whether you will accept it: the file is checked in their browser and never leaves their computer. No account needed.' },
       { type: 'p', text: 'If the name or the score fails, they are told before sending, field by field, with a link to how to fix it.' },
-      shot('subcontractor-requirements-link-what-to-fix', 1600, 1111, 'The page the supplier sees: their model does not meet the requirements, what to fix and how', 'Design preview with sample data, Spanish interface. Checking with the link is free today; the contractor\'s branding and the receipt belong to the Reception plan.'),
+      shot('subcontractor-requirements-link-what-to-fix', 1600, 1406, 'The page the supplier sees: their model does not meet the requirements, what to fix and how', 'Design preview with sample data. Checking with the link is free today; the contractor\'s branding and the receipt belong to the Reception plan.'),
       { type: 'p', text: 'The rules are not the same at every stage: S2 does not ask for what S4 asks for. In the company rule library (preview, Project plan) each rule carries its ISO 19650 stage, someone other than the author approves each version, and before a rule changes you see which elements the change affects. The link your subcontractors receive always points to the version approved for the current stage; old links do not break.' },
       { type: 'p', text: ['With the Reception plan (preview) the same page also delivers the file: the supplier checks it, presses send and gets a receipt with the SHA-256 fingerprint of the file, then sees your decision on their own deliveries. More on that page in ', { text: 'an upload page for suppliers without an account', to: 'supplier-ifc-upload-page-no-account' }, '.'] },
       shot('live-supplier-upload-check', 1320, 1480, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted, and a receipt with the SHA-256 of the file', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet. Server deliveries belong to the Reception plan.'),
-      shot('rule-version-effect-subcontractor-link', 1440, 1000, 'Effect of a new rule version on the model, and the link for subcontractors with the approved version', 'Design preview with sample data, Spanish interface.'),
+      shot('rule-version-effect-subcontractor-link', 1600, 1406, 'Effect of a new rule version on the model, and the link for subcontractors with the approved version', 'Design preview with sample data.'),
       { type: 'p', text: 'That alone means less rubbish reaches you. The rest of this post is what we are preparing for the receiving side.' },
       { type: 'h2', text: 'The project at a glance (preview)' },
       { type: 'p', text: 'The first thing a BIM manager needs is not a list of files but how the project is going: which supplier is on track at each milestone (outline, construction, as-built), what needs doing today and how much time is being saved.' },
-      shot('reception-project-overview-suppliers', 1600, 1111, 'Project overview: status per supplier and milestone, today\'s tasks and estimated time saved', 'Design preview with sample data, Spanish interface. The time saved is an estimate: its assumptions are shown and can be changed.'),
+      shot('reception-project-overview-suppliers', 1600, 1406, 'Project overview: status per supplier and milestone, today\'s tasks and estimated time saved', 'Design preview with sample data. The time saved is an estimate: its assumptions are shown and can be changed.'),
       { type: 'h2', text: 'Deciding on one screen: reason → element → fix (preview)' },
       { type: 'p', text: ['When a delivery fails, "IfcSystem: 9 elements" is not enough: the supplier will call you anyway. Each failing rule lists which elements (with GlobalId and storey), a button to see them in 3D and a link to the free guide on how to fix it in their tool (the ', { text: 'fix guides', href: `${SITE}/fix/` }, ').'] },
-      shot('reception-reason-element-3d-fix', 1600, 1111, 'Reason for returning a delivery, with the failing elements, a 3D view and the link to the fix', 'Design preview with sample data, Spanish interface.'),
+      shot('reception-reason-element-3d-fix', 1600, 1406, 'Reason for returning a delivery, with the failing elements, a 3D view and the link to the fix', 'Design preview with sample data.'),
       { type: 'p', text: 'To review several deliveries in a row there is a queue with keyboard shortcuts (A to accept, D to return, J and K for next and previous) and the history of each delivery: v1 returned, v2 corrected, v3 accepted, with the note of each version.' },
       shot('live-reception-delivery-detail', 1256, 1464, 'One delivery opened: two versions side by side, the ISO 19650 name field by field, the score against the minimum and the reason it was returned', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet.'),
       { type: 'p', text: 'When you return a delivery, the reasons come pre-selected from the failures themselves; you add a note if you want.' },
@@ -249,10 +250,10 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'It settles what usually ends in an argument: what each supplier delivered, and when.' },
       { type: 'h2', text: 'A report for site management (preview)' },
       { type: 'p', text: 'On Friday, a summary you can read in three minutes: models received and expected, who complies, what fails, who is improving and what to ask of each one. Ready to copy or print.' },
-      shot('reception-weekly-site-report', 1600, 1111, 'Weekly report for site management, by supplier', 'Design preview with sample data, Spanish interface.'),
+      shot('reception-weekly-site-report', 1600, 1406, 'Weekly report for site management, by supplier', 'Design preview with sample data.'),
       { type: 'h2', text: 'And the client gets an update without opening anything (preview)' },
       { type: 'p', text: 'When a delivery is accepted or a milestone is met, the client can receive an email of fixed sentences filled with the project\'s numbers (quality, accepted deliveries, next milestone) and a link to a project page, with no account. It is only sent to people who gave their consent, with one-click unsubscribe and no tracking pixel. On the Reception plan the email can come from the contractor\'s own domain.' },
-      shot('client-project-page', 1440, 900, 'Project page the client sees: summary, timeline and Health Score', 'Design preview with sample data, Spanish interface. Sending is switched off.'),
+      shot('client-project-page', 1600, 1266, 'Project page the client sees: summary, timeline and Health Score', 'Design preview with sample data. Sending is switched off.'),
       { type: 'h2', text: 'If you already have a CDE' },
       { type: 'p', text: 'It does not replace it. CDEs (ACC, Dalux, Catenda…) manage states and documents; what they do not do is let the supplier check their model against your rules, free and without an account, before uploading it. This comes before the CDE: wherever the file comes from, it arrives checked.' },
       { type: 'h2', text: 'What exists today and what is in preview' },
@@ -315,12 +316,12 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'That works well for one file. For thirty, it does not.' },
       { type: 'h2', text: 'One folder, one profile, one table (preview)' },
       { type: 'p', text: 'With the batch you drop a folder or a zip (up to 50 files or 2 GB in total), choose the profile to check them with (your client\'s standard, an IDS, the ISO 19650 naming convention) and watch the progress file by file. If you cancel, what was already checked is kept.' },
-      shot('batch-ifc-check-folder-results', 1440, 900, 'Batch of IFC files checked: a table with the score, issues and worst rule of each file', 'Design preview with sample data, Spanish interface.'),
+      shot('batch-ifc-check-folder-results', 1600, 1266, 'Batch of IFC files checked: a table with the score, issues and worst rule of each file', 'Design preview with sample data.'),
       { type: 'p', text: ['What matters is where it happens: in your browser, like the free check. The files are not uploaded to any server, so it also suits projects under NDA, and it uses no credits. To understand the difference, read ', { text: 'validating in the browser or in the cloud', to: 'browser-vs-cloud-ifc-validation' }, '.'] },
       { type: 'p', text: 'Anything that is not IFC is skipped and listed ("3 files ignored: .dwg, .pdf"). An IFC that cannot be read is marked red without stopping the rest.' },
       { type: 'h2', text: 'Start with these 3' },
       { type: 'p', text: 'A table in folder order is not a decision. The batch sorts by severity: unreadable files first, then the lowest scores. At the top a band shows the three files to start with, and each row says how many failures have an automatic fix in the free viewer.' },
-      shot('batch-ifc-check-start-with-these-3', 1440, 900, 'Batch sorted by severity with the "Start with these 3" band and the free fix on each row', 'Design preview with sample data, Spanish interface. Fixing file by file stays free; the batch only takes you there.'),
+      shot('batch-ifc-check-start-with-these-3', 1600, 1266, 'Batch sorted by severity with the "Start with these 3" band and the free fix on each row', 'Design preview with sample data. Fixing file by file stays free; the batch only takes you there.'),
       { type: 'p', text: 'The "failing only" filter clears away what is already fine.' },
       { type: 'h2', text: 'What comes out of the batch' },
       {
@@ -332,7 +333,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
         ],
       },
       { type: 'p', text: 'It also works on a phone, to look at the result away from the office:' },
-      shot('batch-ifc-check-phone', 390, 844, 'Batch result on a phone', 'Design preview with sample data, Spanish interface.'),
+      shot('batch-ifc-check-phone', 780, 1688, 'Batch result on a phone', 'Design preview with sample data.'),
       { type: 'h2', text: 'How it compares' },
       { type: 'p', text: ['Tools that also check several IFC files, with prices from their official pages read on 12 November 2026. Where we could not read an official price, we do not give one. ', { cite: 'solibri-pricing' }, ' ', { cite: 'bimvision-plugins' }] },
       {
