@@ -12,6 +12,7 @@ import TableOfContents, { extractHeadings, slugify } from './blog/TableOfContent
 import CodeBlock                   from './blog/CodeBlock'
 import CopyForAI                   from './blog/CopyForAI'
 import BimGlossary                 from './blog/BimGlossary'
+import { embedCopy } from '../lib/blog-embed-copy'
 import HealthScoreWidget, { HealthScoreRow } from './blog/HealthScoreWidget'
 import EmbedViewer from './blog/EmbedViewer'
 import EmbedConfigurator from './blog/EmbedConfigurator'
@@ -543,7 +544,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
 
     case 'health-score':
       return (
-        <HealthScoreRow items={block.items} />
+        <HealthScoreRow items={block.items} lang={lang} />
       )
 
     case 'pull-quote':
@@ -636,11 +637,12 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
             allowFullscreen={block.allowFullscreen ?? true}
             height={block.height}
             variant={block.variant ?? 'inline'}
+            lang={lang}
           />
 
           {/* Footer note — accurate: the sample model IS fetched (GitHub), nothing goes up */}
           <p className="mt-2 text-[10.5px] text-[var(--text-faint)] text-center">
-            Rendered in your browser · sample model downloaded from GitHub, nothing uploaded
+            {embedCopy(lang).sampleNote}
           </p>
         </div>
       )
@@ -653,6 +655,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
           defaultModelUrl={block.defaultModelUrl}
           defaultFileName={block.defaultFileName}
           defaultHeight={block.defaultHeight}
+          lang={lang}
         />
       )
 
