@@ -194,6 +194,8 @@ export default function Projects(props: SectionProps) {
   const { data } = props
   const [open, setOpenState] = useState<string | null>(projectFromPath)
   const [newOpen, setNewOpen] = useState(false)
+  // Kept here: restoring into an empty browser swaps the samples for the list, and its bar with them.
+  const [restored, setRestored] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
   const setOpen = useCallback((id: string | null) => {
@@ -222,7 +224,7 @@ export default function Projects(props: SectionProps) {
   if (mine) return <RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} />
   const project = data.projects.find((p) => p.id === open)
   if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>
-  if (real.length > 0) return <><RealList projects={real} onOpen={setOpen} onNew={() => setNewOpen(true)} />{dialog}</>
+  if (real.length > 0) return <><RealList projects={real} note={restored} onNote={setRestored} onOpen={setOpen} onNew={() => setNewOpen(true)} />{dialog}</>
   return (
     <>
       <Head title={tx("Projects")} sub={tx("Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.")}
@@ -242,7 +244,7 @@ export default function Projects(props: SectionProps) {
           {list.length === 0 ? <Empty title={tx("No project matches")} body={tx('Nothing called “{{q}}”. Check the spelling or search by client.', { q })} /> : <div data-tour="project-list"><ProjectList projects={list} onOpen={setOpen} /></div>}
         </>
       )}
-      <BackupBar restoreOnly />
+      <BackupBar restoreOnly note={restored} onNote={setRestored} />
       {dialog}
     </>
   )

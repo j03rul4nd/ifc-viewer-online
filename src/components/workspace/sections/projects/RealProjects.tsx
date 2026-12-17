@@ -15,6 +15,8 @@ import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { FullViewer } from '../FilePreview'
 import { makeBackup, restoreBackup } from '../../../../lib/workspace/projects/backup'
+import { markBackup, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
+import { requestPersistence } from '../../../../lib/opfs-cache'
 import AddDelivery from './AddDelivery'
 import Comparison, { signed } from './Comparison'
 import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
@@ -35,7 +37,8 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
   const create = (): void => {
     let id = ''
     const ok = changeProjects((l) => { const [next, p] = createProject(l, { ...f, minScore: minOf(f.min) }); id = p?.id ?? ''; return next })
-    if (ok && id) onCreated(id); else setFailed(true)
+    // Something to keep: ask the browser not to clear it when space runs short.
+    if (ok && id) { requestPersistence(); onCreated(id) } else setFailed(true)
   }
   return (
     <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{j('Create project')}</Primary></>}>
@@ -47,7 +50,9 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
 
 type Sort = 'recent' | 'score_asc' | 'name'
 
-export function RealList({ projects, onOpen, onNew }: { projects: Project[]; onOpen: (id: string) => void; onNew: () => void }) {
+interface Note { note: string | null; onNote: (s: string | null) => void }
+
+export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects: Project[]; onOpen: (id: string) => void; onNew: () => void }) {
   const tx = useTx(), j = useJ()
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
@@ -82,7 +87,7 @@ export function RealList({ projects, onOpen, onNew }: { projects: Project[]; onO
             ]} />
         </div>
       )}
-      <BackupBar />
+      <BackupBar {...note} />
     </>
   )
 }
@@ -93,10 +98,16 @@ function save(name: string, text: string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function BackupBar({ restoreOnly = false }: { restoreOnly?: boolean }) {
+export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: Note & { restoreOnly?: boolean }) {
   const j = useJ()
   const input = useRef<HTMLInputElement>(null)
-  const [msg, setMsg] = useState<string | null>(null)
+  const last = useLastBackup(), own = useIssues()?.length
+  const only = restoreOnly && !own
+  const backUp = async (): Promise<void> => {
+    const b = await makeBackup()
+    save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json')
+    markBackup(b.at); setMsg(null)
+  }
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
     const r = await restoreBackup(await f.text())
@@ -105,9 +116,9 @@ export function BackupBar({ restoreOnly = false }: { restoreOnly?: boolean }) {
   }
   return (
     <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
-      <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]" role="status">{msg ?? (restoreOnly ? '' : j('These projects are only in this browser. Keep a backup, or take it to another computer. The IFC files are not inside.'))}</p>
+      <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]" role="status">{msg ?? (only ? '' : <>{j('These projects are only in this browser. Keep a backup, or take it to another computer. The IFC files are not inside.')} {last ? j('Last backup: {{date}}.', { date: day(last) }) : j('No backup yet.')}</>)}</p>
       <div className="flex gap-2 flex-wrap">
-        {!restoreOnly && <Quiet onClick={() => void makeBackup().then((b) => save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json'))}>{j('Back up projects')}</Quiet>}
+        {!only && <Quiet onClick={() => void backUp()}>{j('Back up projects')}</Quiet>}
         <Quiet onClick={() => input.current?.click()}>{j('Restore a backup')}</Quiet>
       </div>
       <input ref={input} id="projects-backup" type="file" accept=".json,application/json" className="hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
