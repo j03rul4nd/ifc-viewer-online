@@ -3,13 +3,14 @@ import { useState } from 'react'
 import { Head, Quiet, Empty, DataList, Tabs, scoreColor } from '../ui'
 import { useTx } from '../i18n'
 import CertificateBrand from './pro/CertificateBrand'
+import BrandSettings from './BrandSettings'
 import { useP } from './pro/pro-i18n'
 import RealCertificates, { AddByLink, SampleNote } from './certificates/RealCertificates'
 import { useIssued } from '../../../lib/certify/issued'
 import { isCloudEnabled } from '../../../lib/cloud/api-client'
 
 
-export default function Certificates({ data }: SectionProps) {
+export default function Certificates({ data, actions }: SectionProps) {
   const tx = useTx()
   const p = useP()
   const own = useIssued()
@@ -18,7 +19,8 @@ export default function Certificates({ data }: SectionProps) {
     <>
       <Head title={tx("Certificates")} sub={tx("Anyone with the link can check the file fingerprint and the result. The model itself is never published.")} />
       <Tabs label={tx("Certificates")} tabs={[{ id: 'issued', label: p('Issued'), count: own.length || data.certificates.length }, { id: 'brand', label: p('Brand') }]} value={tab} onChange={setTab} />
-      {tab === 'brand' ? <CertificateBrand /> : own.length > 0 ? <RealCertificates certs={own} /> : data.certificates.length === 0 ? (
+      {/* For real work, the brand that is kept and printed; the other is the design of it, on a made-up certificate. */}
+      {tab === 'brand' ? (data.own || own.length > 0 ? <BrandSettings plan={data.account.plan === 'team' ? 'reception' : 'pro'} go={(s) => actions.go(s as never)} /> : <CertificateBrand />) : own.length > 0 ? <RealCertificates certs={own} /> : data.certificates.length === 0 ? (
         <Empty title={tx("No certificates issued")} body={tx("A certificate proves that a specific file passed specific checks on a specific date. Your client verifies it with one link — no account needed.")} />
       ) : (
         <><SampleNote /><DataList tour="cert-list"
