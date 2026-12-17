@@ -40,7 +40,7 @@ import { editorialCopy } from '../../src/lib/blog-editorial-copy'
 import { featureDemoCopy, featureDemoLinks } from '../../src/lib/blog-feature-demo-copy'
 import { bimoCopy } from '../../src/components/mascot/bimo-copy'
 import { serpWidth } from '../../src/lib/serp-width'
-import { HERO_SIZES, heroSources, postHero, shotSrc } from '../../src/lib/blog-hero'
+import { HERO_SIZES, hasHeroPicture, heroSources, postCard, postHero, shotSrc } from '../../src/lib/blog-hero'
 import { localizedMediaSrc, localizedSrc } from '../../src/lib/blog-image-lang'
 import { withRights, type DigitalSourceType, type ImageRights } from './image-metadata'
 import { explainerCss, explainerFigure } from '../iso/figure'
@@ -368,8 +368,7 @@ function postImages(post: BlogPost): SearchImage[] {
     images.push(image)
   }
 
-  const explicitHero = post.heroImage
-    && (post.heroImage.includes('/') || /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(post.heroImage))
+  const explicitHero = hasHeroPicture(post)
   if (explicitHero) {
     const heroBlock = post.content.find((block) => block.type === 'image' && block.src === post.heroImage)
     const heroVariant = post.heroImageVariants?.find((variant) => variant.src === post.heroImage)
@@ -392,12 +391,14 @@ function postImages(post: BlogPost): SearchImage[] {
       height: variant.height,
     })
   }
-  add({
-    url: mediaUrl(`blog/covers/${post.slug}.png`),
+  // Outside English the card only exists when there is no hero (see postCard).
+  const english = (post.lang ?? 'en') === 'en'
+  if (english || !explicitHero) add({
+    url: mediaUrl(postCard(post)),
     caption: `${post.title} — IFC Viewer Online article cover`,
     credit: 'IFC Viewer Online',
-    width: 1800,
-    height: 945,
+    width: english ? 1800 : 1200,
+    height: english ? 945 : 630,
   })
   for (const block of post.content) {
     if (block.type === 'image') {
@@ -643,7 +644,7 @@ function blogIndexBodyFallback(posts: BlogPost[], lang: string, prefix: string):
         <section aria-labelledby="static-blog-library">
           <h2 id="static-blog-library">${esc(copy.allGuidesTitle)}</h2>
           <p>${esc(copy.allGuidesDescription)}</p>
-          ${sortedPosts.map((post) => `<article><a href="${SITE}/${prefix}blog/${post.slug}/"><img src="${mediaUrl(`blog/covers/${post.slug}.png`)}" alt="" width="1800" height="945" loading="lazy" decoding="async" /><h3>${esc(post.title)}</h3></a><p>${esc(post.excerpt)}</p></article>`).join('\n          ')}
+          ${sortedPosts.map((post) => `<article><a href="${SITE}/${prefix}blog/${post.slug}/"><img src="${mediaUrl(postCard(post))}" alt="" loading="lazy" decoding="async" /><h3>${esc(post.title)}</h3></a><p>${esc(post.excerpt)}</p></article>`).join('\n          ')}
         </section>
         <section aria-labelledby="static-blog-faq">
           <h2 id="static-blog-faq">${esc(copy.faqTitle)}</h2>

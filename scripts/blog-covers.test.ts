@@ -16,6 +16,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { ALL_BLOG_POSTS } from '../src/lib/blog-posts'
+import { EVERY_BLOG_POST } from '../src/lib/blog-i18n'
+import { postCard } from '../src/lib/blog-hero'
 
 const COVERS = resolve(__dirname, '../public/blog/covers')
 
@@ -42,6 +44,12 @@ function readPng(file: string): { isPng: boolean; width: number; height: number;
 const files = readdirSync(COVERS).filter((f) => f.endsWith('.png'))
 
 describe('blog OG covers', () => {
+  it('has a share picture for every article in every language, without an English title on the others', () => {
+    const missing = EVERY_BLOG_POST.map(postCard).filter((src) => !existsSync(resolve(__dirname, '../public', src)))
+    expect(missing, 'run: npx tsx scripts/og/build-blog-cards.mts').toEqual([])
+    for (const p of EVERY_BLOG_POST) if ((p.lang ?? 'en') !== 'en') expect(postCard(p), p.slug).not.toMatch(/^blog\/covers\/[^/]+$/)
+  })
+
   it('has a cover for every post', () => {
     // The failure this catches: a new post ships, the meta tag points at a file
     // nobody exported, and the first share is imageless.
