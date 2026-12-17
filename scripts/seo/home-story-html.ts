@@ -6,9 +6,9 @@
 
 import { STORY } from '../../src/components/landing/home-story'
 import { WORKSPACE_COPY, clipFor, filmLabel, seeAll } from '../../src/components/landing/home-workspace'
-import { FILM_COPY, SHOW_ORDER } from '../../src/components/landing/home-film'
+import { FILM_COPY, SHOW_ORDER, film, watchLabel } from '../../src/components/landing/home-film'
 import { homeLang } from '../../src/components/landing/home-copy'
-import { DELIVERY_SLUG } from '../../src/components/landing/home-showcase'
+import { DELIVERY_SLUG, SHOWCASE_COPY } from '../../src/components/landing/home-showcase'
 import { validatorPath } from '../../src/lib/localized-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { FOUNDER_COPY, fillFounder, founderLang, founderPath } from '../../src/lib/founder/founder-list'
@@ -38,12 +38,14 @@ export function storySectionsHtml(lang: string): string {
   const a = (href: string, text: string) => `<a href="${href}">${esc(text)}</a>`
   return [
     `<section><h2>${esc(c.proof.title)}</h2><p>${esc(c.proof.body)}</p></section>`,
+    cityHtml(lang),
     showHtml(lang),
     `<section><h2>${esc(c.how.title)}</h2><ol>${c.how.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol></section>`,
     `<section><h2>${esc(c.jobs.title)}</h2>` +
       `<article><h3>${esc(c.jobs.deliver.title)}</h3><p>${esc(c.jobs.deliver.body)}</p><p>${a(`${SITE}/${validatorPath(l)}`, c.jobs.deliver.cta)}</p></article>` +
       `<article><h3>${esc(c.jobs.accept.title)}</h3><p>${esc(c.jobs.accept.body)}</p><p>${a(delivery, c.jobs.accept.cta)}</p></article>` +
       `<p>${esc(c.jobs.dev.q)} ${a(`${SITE}/sdk/`, c.jobs.dev.link)}</p></section>`,
+    `<section id="film"><h2>${esc(FILM_COPY[l].tour)}</h2><p>${a(`${SITE}${film(l).src}`, watchLabel(l))}</p></section>`,
     `<section><h2>${esc(c.trust.title)}</h2>${c.trust.items.map((i) => `<h3>${esc(i.title)}</h3><p>${esc(i.body)}</p>`).join('')}` +
       `<p>${esc(c.trust.tools)}</p><p>${a(`${SITE}/privacy/`, c.trust.privacy)} · ${a(GITHUB, c.trust.source)}</p></section>`,
     workspaceHtml(lang),
@@ -64,6 +66,14 @@ export function workspaceHtml(lang: string): string {
   const all = seeAll(l)
   const film = v ? `<p><a href="${SITE}${v.src}"><img src="${v.poster}" alt="${esc(filmLabel(l))}" width="${v.width}" height="${v.height}" loading="lazy" decoding="async" style="width:100%;height:auto"></a></p>` : ''
   return `<section id="workspace"><h2>${esc(w.title)}</h2><p>${esc(w.body)}</p>${film}<p><a href="${SITE}${all.href}">${esc(all.label)}</a></p></section>`
+}
+
+/** The captures over the city, as text: their pictures are in home-images.ts. */
+export function cityHtml(lang: string): string {
+  const l = homeLang(lang)
+  const c = FILM_COPY[l].onCity
+  const { lujiazui, wukang } = SHOWCASE_COPY[l].shots
+  return `<section id="city"><h2>${esc(c.title)}</h2><p>${esc(c.body)}</p>${[lujiazui, wukang].map((s) => `<h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>`).join('')}</section>`
 }
 
 /** What the viewer does in motion, as text: the clips load only in the app. */

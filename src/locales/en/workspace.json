@@ -577,6 +577,7 @@
   "Could not be read": "Could not be read",
   "Could not load": "Could not load",
   "Could not reach the API ({{code}}). Showing sample data.": "Could not reach the API ({{code}}). Showing sample data.",
+  "Could not reach the server. Check your connection and try again.": "Could not reach the server. Check your connection and try again.",
   "Could not read: {{files}}": "Could not read: {{files}}",
   "Could not save": "Could not save",
   "Could not save: {{error}}. Nothing changed.": "Could not save: {{error}}. Nothing changed.",

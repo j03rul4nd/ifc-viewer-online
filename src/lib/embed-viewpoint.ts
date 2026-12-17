@@ -26,9 +26,10 @@ export function takeViewpoint(viewer: Cam): BcfViewpoint | null {
 /** Around the elements: close enough to see them, far enough to know where they are. */
 const FILL = 0.45
 
-/** Flies to a viewpoint, or to its elements when it has no camera, paints them, and says how many of them this model has. */
-export async function showViewpoint(viewer: Cam, finder: Finder, vp: BcfViewpoint): Promise<{ found: number; of: number }> {
-  const guids = [...new Set(vp.componentGuids ?? [])].slice(0, MAX_SHOWN)
+/** Flies to a viewpoint, or to its elements when it has no camera, paints them, and says how many of them this model has.
+ *  `total` is there when the issue has more elements than it looks for. */
+export async function showViewpoint(viewer: Cam, finder: Finder, vp: BcfViewpoint): Promise<{ found: number; of: number; total?: number }> {
+  const all = [...new Set(vp.componentGuids ?? [])], guids = all.slice(0, MAX_SHOWN)
   const hits = guids.length ? await finder.findElements({ globalId: guids, limit: guids.length }) : []
   const byModel = new Map<string, number[]>()
   for (const h of hits) byModel.set(h.modelId, [...(byModel.get(h.modelId) ?? []), h.expressId])
@@ -51,5 +52,5 @@ export async function showViewpoint(viewer: Cam, finder: Finder, vp: BcfViewpoin
   // Painted, with the rest faded: an element behind a wall has to show. Waits
   // until it is drawn, so a picture taken next has it too.
   await finder.setSpotlight(hits.length ? [...byModel].map(([modelId, ids]) => ({ modelId, ids })) : null)
-  return { found: hits.length, of: guids.length }
+  return { found: hits.length, of: guids.length, ...(all.length > guids.length ? { total: all.length } : {}) }
 }

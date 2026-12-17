@@ -46,12 +46,12 @@ describe('home page pictures: the files', () => {
     expect(existsSync(pub(`${HOME_IMAGE_DIR}${HERO_MOBILE.file}`))).toBe(true)
   })
 
-  it('the .jpg names who made it and how: the film still is a render, the rest are screen captures', () => {
+  it('the .jpg names who made it and how: screen captures', () => {
     for (const img of IMAGES) {
       const xmp = readXmp(readFileSync(pub(`${HOME_IMAGE_DIR}${img.file}.jpg`)))
       expect(xmp, img.file).toContain('IFC Viewer Online')
       expect(xmp, img.file).toContain('OpenStreetMap')
-      expect(xmp, img.file).toContain(img === HERO_IMAGE ? 'digitalsourcetype/digitalCreation' : 'digitalsourcetype/screenCapture')
+      expect(xmp, img.file).toContain('digitalsourcetype/screenCapture')
     }
   })
 
@@ -61,7 +61,7 @@ describe('home page pictures: the files', () => {
 
   it('the scene behind the first picture opens models that ship with the site', () => {
     const models = new URLSearchParams(HERO_SCENE_QUERY).get('model')!.split(',')
-    expect(models).toHaveLength(1)
+    expect(models).toHaveLength(3)
     for (const m of models) expect(existsSync(pub(m)), m).toBe(true)
   })
 
@@ -171,7 +171,7 @@ describe('home page pictures: what a crawler is told', () => {
     const xml = read('public/sitemap.xml')
     const out = addHomeImagesToSitemap(xml, ['en', 'es'])
     expect(addHomeImagesToSitemap(out, ['en', 'es'])).toBe(out)
-    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(12)
+    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(16)
     const en = out.slice(out.indexOf('<loc>https://www.ifcvieweronline.eu/</loc>'))
     expect(en.slice(0, en.indexOf('</url>'))).toContain(`${HERO_IMAGE.file}.jpg`)
   })

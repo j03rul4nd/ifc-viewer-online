@@ -345,6 +345,7 @@
   "Cost of an hour (€)": "ค่าใช้จ่ายต่อชั่วโมง (€)",
   "Cost of an hour of that person (€)": "ต้นทุนต่อชั่วโมงของคนนั้น (€)",
   "Could not load": "โหลดไม่สำเร็จ",
+  "Could not reach the server. Check your connection and try again.": "ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "Could not reach the API ({{code}}). Showing sample data.": "ติดต่อ API ไม่ได้ ({{code}}) กำลังแสดงข้อมูลตัวอย่าง",
   "Country": "ประเทศ",
   "Create": "สร้าง",

@@ -251,6 +251,11 @@ Select #{{n}}|Seleccionar #{{n}}|Seleccionar #{{n}}|Sélectionner #{{n}}|#{{n}} 
 no change|sin cambios|sense canvis|inchangé|unverändert|nessuna modifica|sem alteração|変更なし|不更改|ไม่เปลี่ยน
 Apply|Aplicar|Aplicar|Appliquer|Anwenden|Applica|Aplicar|適用|应用|นำไปใช้
 Problems found|Problemas encontrados|Problemes trobats|Anomalies trouvées|Gefundene Probleme|Anomalie trovate|Problemas encontrados|検出された問題|发现的问题|ปัญหาที่พบ
+Only the first {{n}} of {{total}} elements are looked for.|Solo se buscan los primeros {{n}} de {{total}} elementos.|Només es busquen els primers {{n}} de {{total}} elements.|Seuls les {{n}} premiers éléments sur {{total}} sont recherchés.|Nur die ersten {{n}} von {{total}} Elementen werden gesucht.|Vengono cercati solo i primi {{n}} elementi su {{total}}.|Só são procurados os primeiros {{n}} de {{total}} elementos.|{{total}} 個の要素のうち、最初の {{n}} 個のみを検索します。|仅查找 {{total}} 个构件中的前 {{n}} 个。|ค้นหาเฉพาะ {{n}} องค์ประกอบแรกจาก {{total}} รายการ
+Last backup: {{date}}.|Última copia: {{date}}.|Última còpia: {{date}}.|Dernière sauvegarde : {{date}}.|Letzte Sicherung: {{date}}.|Ultimo backup: {{date}}.|Último backup: {{date}}.|最後のバックアップ：{{date}}。|上次备份：{{date}}。|สำรองล่าสุด: {{date}}
+No backup yet.|Todavía no hay ninguna copia.|Encara no hi ha cap còpia.|Aucune sauvegarde pour l’instant.|Noch keine Sicherung.|Ancora nessun backup.|Ainda não há backup.|バックアップはまだありません。|尚无备份。|ยังไม่มีข้อมูลสำรอง
+Back up your projects and issues|Guarda una copia de tus proyectos e incidencias|Desa una còpia dels teus projectes i incidències|Sauvegardez vos projets et vos problèmes|Sichern Sie Ihre Projekte und Issues|Fai un backup dei tuoi progetti e problemi|Faça um backup dos seus projetos e ocorrências|プロジェクトと課題をバックアップしてください|备份您的项目和问题|สำรองโครงการและประเด็นของคุณ
+They are only in this browser.|Solo están en este navegador.|Només són en aquest navegador.|Ils ne sont que dans ce navigateur.|Sie liegen nur in diesem Browser.|Sono solo in questo browser.|Estão só neste navegador.|このブラウザーにのみ保存されています。|它们只保存在此浏览器中。|อยู่ในเบราว์เซอร์นี้เท่านั้น
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 
