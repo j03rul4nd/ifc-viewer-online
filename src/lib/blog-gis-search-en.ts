@@ -31,6 +31,7 @@ const DEMO = `${SITE}/?scene=${encodeURIComponent('/scenes/aachen-campus.scene.j
 type Linked = [string, string, string]
 type Table = { headers: string[]; rows: string[][]; caption: string }
 type Shot = { alt: string; caption: string }
+type Clip = { title: string; description: string; caption: string }
 type Head = {
   title: string
   seoTitle: string
@@ -90,6 +91,7 @@ export type GisSearchText = {
     askH: string
     table: Table
     shot: Shot
+    clip: Clip
     fixH: string
     fix1: string
     fix2: string
@@ -110,6 +112,11 @@ const link = (l: Linked, href: string): RichText => [l[0], { text: l[1], href },
 const post = (l: Linked, to: string): RichText => [l[0], { text: l[1], to }, l[2]]
 const shot = (name: string, s: Shot): ContentBlock => ({
   type: 'image', src: `blog/images/${name}.jpg`, alt: s.alt, caption: s.caption, width: 1600, height: 900, credit: 'IFC Viewer Online',
+})
+/** A silent launch clip with its own cut in every language. */
+const clip = (id: string, c: Clip): ContentBlock => ({
+  type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title: c.title, description: c.description, caption: c.caption,
+  width: 1920, height: 1080, localized: ['es', 'ca', 'de', 'fr', 'it', 'pt', 'ja', 'zh', 'th'], preload: 'none',
 })
 const table = (t: Table): ContentBlock => ({ type: 'table', headers: t.headers, rows: t.rows, caption: t.caption })
 
@@ -182,6 +189,7 @@ export function buildGisSearchPosts(t: GisSearchText): BlogPost[] {
         { type: 'p', text: s.intro1 },
         { type: 'p', text: s.intro2 },
         { type: 'takeaways', items: s.takeaways },
+        clip('gis-find', s.clip),
         { type: 'h2', text: s.askH },
         table(s.table),
         shot(IMG_SEARCH, s.shot),
@@ -364,6 +372,11 @@ export const GIS_SEARCH_TEXT_EN: GisSearchText = {
     shot: {
       alt: 'Search box with hide the windows typed. The first result says Hide: Windows, 501 elements',
       caption: 'The result says how many elements it will touch before you press Enter.',
+    },
+    clip: {
+      title: 'Hide the windows of an IFC model by asking for it',
+      description: 'A four-storey office IFC. Someone types “hide the windows” in the search box, the viewer answers “Hide: Windows, 167 elements”, and on Enter every window leaves the façade and the rooms behind it show.',
+      caption: 'Fifteen seconds, no sound. The building is a real IFC and 167 is its real number of windows; the picture is an animation, not a screen recording.',
     },
     fixH: 'From the problem to the fix',
     fix1: 'The people who most need to repair a model are often the ones who do not know what the repair is called. They know what they see: the building is in the wrong place, it is a thousand times too big, half the names say the same.',

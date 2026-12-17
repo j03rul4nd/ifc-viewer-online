@@ -168,6 +168,11 @@ const T: GisSearchText = {
       alt: 'Champ de recherche avec le texte « masquer les fenêtres ». Le premier résultat indique « Masquer : Fenêtres », 501 éléments',
       caption: 'Le résultat indique combien d’éléments seront touchés avant que vous appuyiez sur Entrée.',
     },
+    clip: {
+      title: 'Masquer les fenêtres d’un modèle IFC en le demandant',
+      description: 'Un immeuble de bureaux IFC de quatre niveaux. On tape « masque les fenêtres » dans la recherche, la visionneuse répond « Masquer : Fenêtres, 167 éléments » et, avec Entrée, toutes les fenêtres quittent la façade et les salles apparaissent.',
+      caption: 'Quinze secondes, sans son. Le bâtiment est un vrai IFC et 167 est son nombre réel de fenêtres ; l’image est une animation, pas une capture d’écran.',
+    },
     fixH: 'Du problème à la correction',
     fix1: 'Ceux qui ont le plus besoin de réparer une maquette sont souvent ceux qui ne savent pas comment s’appelle la réparation. Ils savent ce qu’ils voient : le bâtiment est au mauvais endroit, il est mille fois trop grand, la moitié des noms sont identiques.',
     fix2: 'Écrivez cela. La recherche vous amène à l’outil qui le répare, avec les éléments concernés déjà choisis et un aperçu du résultat. La modification n’est appliquée que lorsque vous la confirmez, et elle peut être annulée.',

@@ -168,6 +168,11 @@ const T: GisSearchText = {
       alt: 'Caixa de busca com “ocultar as janelas” digitado. O primeiro resultado diz “Ocultar: Janelas”, 501 elementos',
       caption: 'O resultado diz quantos elementos serão afetados antes de você apertar Enter.',
     },
+    clip: {
+      title: 'Oculte as janelas de um modelo IFC só pedindo',
+      description: 'Um prédio de escritórios IFC de quatro andares. Alguém digita “oculte as janelas” na busca, o visualizador responde “Ocultar: Janelas, 167 elementos” e, com Enter, todas as janelas saem da fachada e as salas aparecem.',
+      caption: 'Quinze segundos, sem som. O prédio é um IFC real e 167 é o número real de janelas; a imagem é uma animação, não uma gravação de tela.',
+    },
     fixH: 'Do problema à correção',
     fix1: 'Quem mais precisa consertar um modelo muitas vezes não sabe como se chama o conserto. Sabe o que vê: o edifício está no lugar errado, está mil vezes maior do que deveria, metade dos nomes é igual.',
     fix2: 'Escreva isso. A busca leva você à ferramenta que resolve, com os elementos afetados já escolhidos e uma prévia do resultado. A alteração só é aplicada quando você confirma, e pode ser desfeita.',

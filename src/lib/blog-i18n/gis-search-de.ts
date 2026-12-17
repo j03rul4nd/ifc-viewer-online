@@ -168,6 +168,11 @@ const T: GisSearchText = {
       alt: 'Suchfeld mit der Eingabe „Fenster ausblenden“. Das erste Ergebnis lautet „Ausblenden: Fenster“, 501 Elemente',
       caption: 'Das Ergebnis sagt, wie viele Elemente betroffen sind, bevor Sie die Eingabetaste drücken.',
     },
+    clip: {
+      title: 'Fenster eines IFC-Modells ausblenden, indem Sie danach fragen',
+      description: 'Ein viergeschossiges Bürogebäude als IFC. Jemand tippt „Fenster ausblenden“ in die Suche, der Viewer antwortet „Ausblenden: Fenster, 167 Elemente“, und mit Enter verlassen alle Fenster die Fassade und die Räume dahinter werden sichtbar.',
+      caption: 'Fünfzehn Sekunden, ohne Ton. Das Gebäude ist ein echtes IFC und 167 seine tatsächliche Fensterzahl; das Bild ist eine Animation, keine Bildschirmaufnahme.',
+    },
     fixH: 'Vom Problem zur Korrektur',
     fix1: 'Wer ein Modell am dringendsten reparieren muss, weiß oft nicht, wie die Reparatur heißt. Klar ist nur, was zu sehen ist: Das Gebäude steht am falschen Ort, es ist tausendmal zu groß, die Hälfte der Namen ist gleich.',
     fix2: 'Schreiben Sie genau das. Die Suche führt Sie zum passenden Werkzeug, mit den betroffenen Elementen bereits ausgewählt und einer Vorschau des Ergebnisses. Die Änderung wird erst angewendet, wenn Sie sie bestätigen, und lässt sich rückgängig machen.',
