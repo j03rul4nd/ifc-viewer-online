@@ -50,4 +50,12 @@ describe('BlogVideo', () => {
       expect(media.length, `${post.lang ?? 'en'}/${post.slug}`).toBeGreaterThanOrEqual(SCENE_PLAN[post.slug].filter(([id]) => !PENDING.has(id)).length)
     }
   })
+
+  it('every planned position names a heading of its article', () => {
+    // "Key takeaways" is drawn from its own field and is not one of the h2 blocks.
+    for (const post of EVERY_BLOG_POST.filter((p) => p.slug in SCENE_PLAN)) {
+      const heads = post.content.filter((b) => b.type === 'h2').length
+      for (const [id, [h]] of SCENE_PLAN[post.slug]) expect(h, `${post.lang ?? 'en'}/${post.slug} ${id}`).toBeLessThan(heads)
+    }
+  })
 })
