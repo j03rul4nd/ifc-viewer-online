@@ -10,6 +10,7 @@ import type { CdeFile, CdeNode, CdeState } from '../cde/model'
 import { cleanItem } from '../work/store'
 import type { WorkItem } from '../work/model'
 import { viewThumbKey } from '../scenes/views'
+import { loadPerson, savePerson } from './gate'
 import { makeBackup, readBackup, restoreBackup, type RestoreResult } from './backup'
 
 const ENTRY = { projects: 'projects.json', rest: 'workspace.json' } as const
@@ -36,6 +37,23 @@ export function mergeWork(here: readonly WorkItem[], there: readonly WorkItem[])
     used.add(n); out.push({ ...i, n })
   }
   return out
+}
+
+/** The user of a browser in its tasks and files, and in its checklists. */
+const ME = 'm1', LIST_ME = 'me'
+const WHO_KEYS = new Set(['who', 'to', 'by', 'author', 'addedBy', 'assignee', 'assignees'])
+
+/**
+ * Each browser calls its own user "me". In a copy made by somebody else that is
+ * them, by name, and what they gave to this user by name is this user's.
+ */
+export function asSeenHere<T>(v: T, theirs: string, mine: string, me = ME): T {
+  const name = (x: string): string => (x === me ? theirs : mine && x.trim().toLowerCase() === mine.toLowerCase() ? me : x)
+  const walk = (x: unknown, who: boolean): unknown =>
+    typeof x === 'string' ? (who ? name(x) : x)
+      : Array.isArray(x) ? x.map((y) => walk(y, who))
+        : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, walk(y, WHO_KEYS.has(k))])) : x
+  return walk(v, false) as T
 }
 
 const isNode = (id: string, v: unknown): v is CdeNode => { const n = v as CdeNode; return !!n && typeof n === 'object' && n.id === id && typeof n.name === 'string' && (n.kind === 'folder' || (n.kind === 'file' && typeof n.size === 'number')) }
@@ -75,7 +93,7 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
     f.push(new Uint8Array(0), true)
   }
   await add(ENTRY.projects, new Blob([JSON.stringify(projects)]))
-  await add(ENTRY.rest, new Blob([JSON.stringify({ kind: KIND, v: 1, at: projects.at, tree: tree ?? { nodes: {} }, work: json(WORK) ?? [], lists })]))
+  await add(ENTRY.rest, new Blob([JSON.stringify({ kind: KIND, v: 1, at: projects.at, person: loadPerson(), tree: tree ?? { nodes: {} }, work: json(WORK) ?? [], lists })]))
   for (const [name, b] of blobs) await add(name, b)
   zip.end(); flush()
   if (failed) throw failed
@@ -113,13 +131,21 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   const bad = { ok: false, why: 'not-a-backup' } as const, full = { ok: false, why: 'no-room' } as const
   const entries = await zipEntries(z).catch(() => null)
   const text = async (n: string): Promise<string> => (await entries?.get(n)?.())?.text() ?? ''
-  let rest: { kind?: string; tree?: unknown; work?: unknown; lists?: Record<string, unknown> }
+  let rest: { kind?: string; person?: unknown; tree?: unknown; work?: unknown; lists?: Record<string, unknown> }
   const projects = await text(ENTRY.projects)
   try { rest = JSON.parse(await text(ENTRY.rest)) } catch { return bad }
   if (rest?.kind !== KIND || !readBackup(projects)) return bad
 
+  const here = await store.load(), me = loadPerson(), other = typeof rest.person === 'string' ? rest.person.trim().slice(0, 120) : ''
+  // An empty browser is the same person on another computer; one with work in it and another name is a colleague.
+  const moved = !!other && !me && !rows(json('ifc-ws-checklists')).length && !(json(WORK) as unknown[] | null)?.length && !Object.keys(here?.nodes ?? {}).length
+  if (other && !moved && other.toLowerCase() !== me.toLowerCase()) {
+    const lists = rest.lists?.['ifc-ws-checklists']
+    rest = { ...rest, tree: asSeenHere(rest.tree, other, me), work: asSeenHere(rest.work, other, me), lists: { ...rest.lists, 'ifc-ws-checklists': asSeenHere(lists, other, me, LIST_ME) } }
+  }
+
   // The files first: if they do not fit, what did is taken out and nothing has changed.
-  const { state, added } = mergeTree((await store.load()) ?? { nodes: {} }, rest.tree)
+  const { state, added } = mergeTree(here ?? { nodes: {} }, rest.tree)
   const put: string[] = [], undo = async (): Promise<typeof full> => { await store.deleteBlobs(put); return full }
   const keep = async (id: string, get: () => Promise<Blob>): Promise<boolean> => {
     const b = await get(); put.push(id)
@@ -143,6 +169,7 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   const saved = await store.load()
   if (added.some((f) => !saved?.nodes[f.id])) { back(); return undo() }
   const r = await restoreBackup(projects)
+  if (r.ok && moved) savePerson(other)
   return r.ok ? { ...r, files: added.length } : r
 }
 

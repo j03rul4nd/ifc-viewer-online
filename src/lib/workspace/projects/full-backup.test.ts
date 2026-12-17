@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { strToU8, unzipSync, zipSync } from 'fflate'
-import { isZip, makeFullBackup, mergeTree, mergeWork, restoreFullBackup, zipEntries } from './full-backup'
+import { asSeenHere, isZip, makeFullBackup, mergeTree, mergeWork, restoreFullBackup, zipEntries } from './full-backup'
 import { memoryCdeStore } from '../cde/store'
 import { addFile, emptyState, ensurePath } from '../cde/model'
 import { createWork } from '../work/model'
+import { loadPerson, savePerson } from './gate'
 import { createProject } from './model'
 import { changeProjects, loadProjects } from './store'
 
@@ -61,5 +62,20 @@ describe('full backup', () => {
     const n = { id: 'f', kind: 'file', name: 'x', parent: 'gone', size: 1 }
     const { state, added } = mergeTree({ nodes: { a: { id: 'a', kind: 'folder', name: 'Mine', parent: null, created: '' } } }, { nodes: { a: { id: 'a', kind: 'folder', name: 'Theirs', parent: null }, f: n, bad: { id: 'other' } } })
     expect([state.nodes.a.name, state.nodes.f.parent, added.length, Object.keys(state.nodes)]).toEqual(['Mine', null, 1, ['a', 'f']])
+  })
+  it('a colleague’s copy keeps their tasks theirs and what they gave you yours; your own on another computer is still you', async () => {
+    savePerson('Ana')
+    const { store } = await here()
+    localStorage.setItem('ifc:workspace-work:v1', JSON.stringify(createWork(createWork([], { title: 'Hers', author: 'm1', assignees: ['m1'] }, '2026-12-01')[0], { title: 'For Joan', author: 'm1', assignees: ['joan'] }, '2026-12-02')[0]))
+    const b = (await makeFullBackup(store))!, work = () => JSON.parse(localStorage.getItem('ifc:workspace-work:v1')!) as Array<{ title: string; author: string; assignees: string[] }>
+    localStorage.clear()
+    await restoreFullBackup(b.blob, memoryCdeStore())
+    expect([loadPerson(), work().find((i) => i.title === 'Hers')!.assignees]).toEqual(['Ana', ['m1']])
+    localStorage.clear(); savePerson('Joan')
+    await restoreFullBackup(b.blob, memoryCdeStore())
+    expect([loadPerson(), ...['Hers', 'For Joan'].map((t) => { const i = work().find((x) => x.title === t)!; return [i.author, i.assignees[0]] })]).toEqual(['Joan', ['Ana', 'Ana'], ['Ana', 'm1']])
+  })
+  it('changes only who, never a title or an empty name', () => {
+    expect(asSeenHere({ title: 'm1', by: 'm1', assignee: '' }, 'Ana', '')).toEqual({ title: 'm1', by: 'Ana', assignee: '' })
   })
 })
