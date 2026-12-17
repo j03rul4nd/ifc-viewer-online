@@ -98,6 +98,11 @@ export function saveBlob(name: string, blob: Blob): void {
 // One address per issue, so it can be opened from a delivery and kept as a link.
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/issues`
 export const numberFromUrl = (): number | null => Number(location.pathname.split('/workspace/issues/')[1]?.split('/')[0]) || null
-export const issueUrl = (n: number | null): string => `${n ? `${BASE}/${n}` : BASE}${location.search}`
+/** `project` opens the list on that project. */
+export function issueUrl(n: number | null, project?: string): string {
+  const q = new URLSearchParams(location.search)
+  if (project) q.set('project', project); else q.delete('project')
+  return `${n ? `${BASE}/${n}` : BASE}${q.size ? `?${q}` : ''}`
+}
 /** Goes there the way the rest of the workspace does: the shell listens to popstate. */
 export function goToIssue(n: number | null): void { history.pushState(null, '', issueUrl(n)); dispatchEvent(new PopStateEvent('popstate')) }

@@ -20,6 +20,9 @@ import Comparison, { signed } from './Comparison'
 import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
 import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
+import { useIssues } from '../../../../lib/workspace/issues/store'
+import { isOpen } from '../../../../lib/workspace/issues/model'
+import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
@@ -126,6 +129,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   const last = latest(project), prev = last && previous(project, last.id), drop = scoreDrop(project)
   const rows = [...project.deliveries].reverse()
   const pub = publishedIn(useGateLog(), project)
+  const tracked = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)).length
   const newer = newerRules(project.check, useRuleSets())
   const shown = project.deliveries.find((d) => d.id === look)
 
@@ -159,6 +163,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
           </div>
           <div className="mb-5">
             <VerdictLine project={project} d={last} />
+            {tracked > 0 && <p className="mt-1 text-[13px]"><a href={issueUrl(null, project.id)} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, '', issueUrl(null, project.id)); dispatchEvent(new PopStateEvent('popstate')) }} className="text-[var(--accent-text)] hover:underline">{j('Open issues of this project: {{n}}', { n: tracked })}</a></p>}
             {pub && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{pub.d.label} · {j('Published by {{who}} on {{date}}.', { who: pub.e.by, date: day(pub.e.at) })}{pub.d.id !== last.id && ` ${j('The latest delivery, {{label}}, is not published.', { label: last.label })}`}</p>}
           </div>
           {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}

@@ -41,7 +41,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
   const tt = useTeamTx(), j = useJ()
   const today = localDay(), me = loadPerson()
   const [tab, setTab] = useState<Tab>('open')
-  const [q, setQ] = useState(''), [proj, setProj] = useState('')
+  const [q, setQ] = useState(''), [proj, setProj] = useState(() => { const id = new URLSearchParams(location.search).get('project') ?? ''; return issues.some((i) => i.projectId === id) ? id : '' })
   const [openN, setOpenN] = useState(numberFromUrl)
   const [dialog, setDialog] = useState<'new' | 'import' | 'export' | null>(null)
   // The order is fixed when the 3D view opens: closing an issue there must not shuffle the ones left.

@@ -99,7 +99,7 @@ describe('words of the screens', () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const { TEAM_LOCALES } = await import('../../../components/workspace/sections/team/locales')
     const dir = 'src/components/workspace/sections'
-    for (const f of ['IssuesHome.tsx', ...readdirSync(`${dir}/issues`).map((x) => `issues/${x}`)])
+    for (const f of ['IssuesHome.tsx', ...readdirSync(`${dir}/issues`).filter((x) => x.endsWith('.tsx')).map((x) => `issues/${x}`)])
       for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btt\('([^']+)'/g)) for (const [l, d] of Object.entries(TEAM_LOCALES)) expect(m[1] in d, `${f} ${l}: ${m[1]}`).toBe(true)
   })
 })

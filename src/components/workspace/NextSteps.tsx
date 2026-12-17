@@ -19,6 +19,7 @@ import { newFileScene } from '../../lib/workspace/cde/file-scenes'
 import { mostUsed } from '../../lib/workspace/quick-access'
 import { useScenes } from './studio/useScenes'
 import { useWork } from './work/useWork'
+import { useIssueAlerts } from './sections/issues/useIssueAlerts'
 
 function words(tx: Tx, s: NextStep): { title: string; why: string; action: string } {
   const { name, other = '', count = 0 } = s
@@ -57,6 +58,7 @@ export default function NextSteps({ data, actions, account = [] }: SectionProps 
     can: { pages: data.account.plan === 'team' && can('version.publish'), scenes: can('version.upload') },
   }), [work, cde, scenes, gone, data, can])
   const { lists } = useChecklists()
+  const alerts = useIssueAlerts()
   const late = myItems(lists, ME, today()).filter((i) => i.overdue)
   const urgent = account.filter((a) => a.tone === 'danger' || a.tone === 'warn'), rest = account.filter((a) => !urgent.includes(a))
 
@@ -71,6 +73,7 @@ export default function NextSteps({ data, actions, account = [] }: SectionProps 
   const lines: Array<{ id: string; title: string; why: string; action: string; run: () => void; drop?: () => void }> = [
     ...urgent.map((a, i) => ({ id: `u${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
     ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue since {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
+    ...alerts.map((a) => ({ ...a, action: tx('Open'), run: () => openWorkspace(a.to) })),
     ...steps.map((x) => ({ id: x.id, ...words(tx, x), run: () => run(x), drop: () => setGone(dismiss(x)) })),
     ...rest.map((a, i) => ({ id: `r${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
   ].slice(0, MAX)
