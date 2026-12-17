@@ -21,6 +21,8 @@ import {
 import ConnectionWizard from '../ConnectionWizard'
 import { usePaidLive } from '../../../hooks/usePaidQuery'
 import ApiKeys from './ApiKeys'
+import { ConnectionDialog, OwnConnections, useOwnConnections } from './data/OwnConnections'
+import { useJ } from './projects/strings'
 import { useTx, rich, wsLocale } from '../i18n'
 
 
@@ -146,7 +148,13 @@ function NewApiKeyDialog({ onClose }: { onClose: () => void }) {
 export default function DataSources({ actions }: SectionProps) {
   const live = usePaidLive()
   const tx = useTx()
-  const [tab, setTab] = useSubTab<Tab>('data', TABS)
+  const j = useJ()
+  // With connections of one's own there is no sample left on screen: those tabs are the server's.
+  const own = useOwnConnections(), mine = own.length > 0
+  const tabs = TABS.filter((t) => !mine || t.id === 'connections' || (t.id === 'api-keys' && live))
+  const [picked, setTab] = useSubTab<Tab>('data', TABS)
+  const tab = tabs.some((t) => t.id === picked) ? picked : 'connections'
+  const [editing, setEditing] = useState<string | null | false>(false)
   const [wizard, setWizard] = useState(false)
   const [open, setOpen] = useState<SampleConnection | null>(null)
   const [newKey, setNewKey] = useState(false)
@@ -156,12 +164,14 @@ export default function DataSources({ actions }: SectionProps) {
   return (
     <>
       <Head title={tx("Data sources")} sub={tx("Sensors, APIs, databases and files your scenes read — set up once, reused everywhere.")}
-        action={tab === 'api-keys' ? !live && <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : <Primary onClick={() => setWizard(true)}>{tx("New connection")}</Primary>} />
+        action={tab === 'api-keys' ? !live && <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : <Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
       <Tabs label={tx("Data sources")} value={tab} onChange={setTab}
-        tabs={TABS.map((t) => ({ ...t, count: t.id === 'connections' ? SAMPLE_CONNECTIONS.length : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' && !live ? SAMPLE_API_KEYS.length : undefined }))} />
+        tabs={tabs.map((t) => ({ ...t, count: t.id === 'connections' ? (mine ? own.length : SAMPLE_CONNECTIONS.length) : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' && !live ? SAMPLE_API_KEYS.length : undefined }))} />
 
-      {tab === 'connections' && (
+      {tab === 'connections' && mine && <OwnConnections onOpen={setEditing} />}
+      {tab === 'connections' && !mine && (
         <>
+          <p className="mb-4 text-[12.5px] text-[var(--text-dim)] max-w-[720px]">{j('These are sample connections. Create yours and they go away.')}</p>
           <HowItWorks />
           {failing > 0 && <p className="mb-3 text-[12.5px]" style={{ color: 'var(--danger)' }}>{tx('{{count}} connections failing — open them to see why.', { count: failing })}</p>}
           {SAMPLE_CONNECTIONS.length === 0 ? (
@@ -238,6 +248,9 @@ export default function DataSources({ actions }: SectionProps) {
         />
       )}
 
+      {tab === 'connections' && <p className="mt-4 text-[12.5px] text-[var(--text-dim)]">{j('Databases, webhooks and schedules with the browser closed need our server.')} <button className="underline min-h-[32px]" onClick={() => setWizard(true)}>{j('See how they will work')}</button></p>}
+
+      {editing !== false && <ConnectionDialog key={editing ?? 'new'} id={editing} onClose={() => setEditing(false)} />}
       {wizard && <ConnectionWizard credentials={SAMPLE_CREDENTIALS} onClose={() => setWizard(false)} />}
       {open && <ConnectionDetail c={open} onClose={() => setOpen(null)} onReport={() => { setOpen(null); actions.contact('bug', open.id) }} />}
       {newKey && <NewApiKeyDialog onClose={() => setNewKey(false)} />}
