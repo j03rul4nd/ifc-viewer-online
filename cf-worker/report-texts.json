@@ -346,12 +346,12 @@
     "RULE_DUPLICATE_GUID": [
      "GUID duplicado",
      "Cada elemento debe tener un GlobalId único. Esta herramienta puede corregir duplicados automáticamente (pulsa Aplicar corrección); para evitarlo en origen, corrige el flujo de exportación indicado abajo.",
-     "tools/fix-duplicate-guids/"
+     "es/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "Formato GUID inválido",
      "El GlobalId debe ser una cadena IFC base-64 de 22 caracteres. Esta herramienta puede corregir el formato automáticamente; en origen, evita el posprocesado que reescribe GUID.",
-     "tools/fix-duplicate-guids/"
+     "es/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "Elemento huérfano",
@@ -623,12 +623,12 @@
     "RULE_DUPLICATE_GUID": [
      "Doppelte GUID",
      "Jedes Element muss eine eindeutige GlobalId haben. Dieses Tool kann Duplikate automatisch beheben (auf Korrektur anwenden klicken); um es an der Quelle zu verhindern, korrigieren Sie den Export-Workflow unten.",
-     "tools/fix-duplicate-guids/"
+     "de/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "Ungültiges GUID-Format",
      "Die GlobalId muss eine 22-stellige IFC-Base-64-Zeichenfolge sein. Dieses Tool kann das Format automatisch beheben; vermeiden Sie an der Quelle eine Nachbearbeitung, die GUIDs umschreibt.",
-     "tools/fix-duplicate-guids/"
+     "de/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "Verwaistes Element",
@@ -900,12 +900,12 @@
     "RULE_DUPLICATE_GUID": [
      "GUID dupliqué",
      "Chaque élément doit avoir un GlobalId unique. Cet outil peut corriger automatiquement les doublons (cliquez sur Appliquer la correction) ; pour l’éviter à la source, corrigez le flux d’export ci-dessous.",
-     "tools/fix-duplicate-guids/"
+     "fr/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "Format GUID invalide",
      "Le GlobalId doit être une chaîne IFC base-64 de 22 caractères. Cet outil peut corriger automatiquement le format ; à la source, évitez tout post-traitement qui réécrit les GUID.",
-     "tools/fix-duplicate-guids/"
+     "fr/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "Élément orphelin",
@@ -1177,12 +1177,12 @@
     "RULE_DUPLICATE_GUID": [
      "GUID duplicado",
      "Cada elemento deve ter um GlobalId único. Esta ferramenta pode corrigir duplicados automaticamente (clique em Aplicar correção); para evitar na origem, corrija o fluxo de exportação abaixo.",
-     "tools/fix-duplicate-guids/"
+     "pt/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "Formato GUID inválido",
      "O GlobalId deve ser uma cadeia IFC base-64 de 22 caracteres. Esta ferramenta pode corrigir o formato automaticamente; na origem, evite pós-processamento que reescreva GUIDs.",
-     "tools/fix-duplicate-guids/"
+     "pt/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "Elemento órfão",
@@ -1454,12 +1454,12 @@
     "RULE_DUPLICATE_GUID": [
      "GUID duplicato",
      "Ogni elemento deve avere un GlobalId univoco. Questo strumento può correggere automaticamente i duplicati (clicca Applica correzione); per evitarlo all’origine, correggi il flusso di esportazione indicato sotto.",
-     "tools/fix-duplicate-guids/"
+     "it/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "Formato GUID non valido",
      "Il GlobalId deve essere una stringa IFC base-64 di 22 caratteri. Questo strumento può correggere automaticamente il formato; all’origine, evita post-elaborazioni che riscrivono i GUID.",
-     "tools/fix-duplicate-guids/"
+     "it/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "Elemento orfano",
@@ -1731,12 +1731,12 @@
     "RULE_DUPLICATE_GUID": [
      "GUID duplicat",
      "Cada element ha de tenir un GlobalId únic. Aquesta eina pot corregir automàticament els duplicats (fes clic a Aplicar correcció); per evitar-ho a l’origen, corregeix el flux d’exportació següent.",
-     "tools/fix-duplicate-guids/"
+     "ca/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "Format GUID invàlid",
      "El GlobalId ha de ser una cadena IFC base-64 de 22 caràcters. Aquesta eina pot corregir-ne el format automàticament; a l’origen, evita el postprocessament que reescriu els GUID.",
-     "tools/fix-duplicate-guids/"
+     "ca/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "Element orfe",
@@ -2008,12 +2008,12 @@
     "RULE_DUPLICATE_GUID": [
      "重复 GUID",
      "每个构件必须有唯一的 GlobalId。本工具可自动修复重复项（点击“应用修复”）；要从源头避免，请修复下述导出流程。",
-     "tools/fix-duplicate-guids/"
+     "zh/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "无效 GUID 格式",
      "GlobalId 必须是 22 个字符的 IFC base-64 字符串。本工具可自动修复格式；从源头上，避免重写 GUID 的后处理。",
-     "tools/fix-duplicate-guids/"
+     "zh/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "孤立元素",
@@ -2285,12 +2285,12 @@
     "RULE_DUPLICATE_GUID": [
      "重複した GUID",
      "すべての要素は一意の GlobalId を持つ必要があります。本ツールで重複を自動修正できます（修正を適用をクリック）。根本的に防ぐには下記のエクスポート手順を見直します。",
-     "tools/fix-duplicate-guids/"
+     "ja/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "無効な GUID 形式",
      "GlobalId は 22 文字の IFC base-64 文字列でなければなりません。本ツールで形式を自動修正できます。根本的には GUID を書き換える後処理を避けます。",
-     "tools/fix-duplicate-guids/"
+     "ja/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "孤立要素",
@@ -2562,12 +2562,12 @@
     "RULE_DUPLICATE_GUID": [
      "GUID ซ้ำกัน",
      "ทุกองค์ประกอบต้องมี GlobalId ที่ไม่ซ้ำกัน เครื่องมือนี้แก้ค่าซ้ำอัตโนมัติได้ (คลิก Apply fix) เพื่อป้องกันที่ต้นทาง ให้แก้ขั้นตอนการส่งออกด้านล่าง",
-     "tools/fix-duplicate-guids/"
+     "th/tools/fix-duplicate-guids/"
     ],
     "RULE_INVALID_GUID_FORMAT": [
      "รูปแบบ GUID ไม่ถูกต้อง",
      "GlobalId ต้องเป็นสตริง IFC base-64 ยาว 22 อักขระ เครื่องมือนี้แก้รูปแบบอัตโนมัติได้ ที่ต้นทางให้หลีกเลี่ยงการประมวลผลภายหลังที่เขียน GUID ทับ",
-     "tools/fix-duplicate-guids/"
+     "th/tools/fix-duplicate-guids/"
     ],
     "RULE_ORPHAN_ELEMENT": [
      "องค์ประกอบกำพร้า",
