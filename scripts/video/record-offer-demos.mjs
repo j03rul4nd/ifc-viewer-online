@@ -164,6 +164,8 @@ try {
 
   if (scene === 'delivery') {
     // 1 · load the project's requirements (IDS)
+    // The check that runs on opening redraws the toolbar and would close the menu.
+    await waitSeen(page.locator('[title^="Health Score:"]').filter({ visible: true }).first(), 90000)
     cue('requirements')
     await clickLoc(btn(only('toolbar.menu.check')))
     await wait(900)

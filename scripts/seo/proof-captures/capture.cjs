@@ -171,7 +171,92 @@ async function fromTitle(doc, width, height) {
 /** The size and place of the solution pages' pictures, seen with the Project plan. */
 const SOLUTION = { width: 1280, height: 786, plan: 'reception', out: 'public/images/solutions', webp: [800, 1600] }
 
+/** Figures of the clash article (public/blog/images): same frame, every figure in the language of the page. */
+const ARTICLE = { ...SOLUTION, out: 'public/blog/images', blog: true }
+const FEDERATION = `/?lang=en&validate=0&preview=pricing&model=${HOTEL}`
+/** The federation with its clash run; the panel keeps its place when the language changes. */
+async function federationRun(page) {
+  await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+  await sleep(page, 6000)
+  await openClash(page)
+}
+/** Two more runs at other tolerances: the trend is what the panel computed. */
+async function threeRuns(page) {
+  const matrix = page.getByRole('button', { name: /^Test matrix/ }).first()
+  for (const mm of [150, 400]) {
+    await matrix.click(); await sleep(page, 900)
+    const fields = page.locator('[data-testid="clash-matrix"] input[type=number]')
+    if (await fields.count() < 4) throw new Error('the matrix started before the three disciplines were loaded')
+    for (let k = 0; k < await fields.count(); k++) await fields.nth(k).fill(String(mm))
+    await sleep(page, 400)
+    await matrix.click(); await sleep(page, 600)
+    await page.locator('[data-testid="clash-run"]').click(); await sleep(page, 2500)
+    await waitText(page, /issues from \d+ clashes/); await sleep(page, 1500)
+  }
+  await page.locator('[data-testid="clash-sort"]').selectOption('cost')
+  await sleep(page, 1500)
+}
+/** The report button saves an HTML file: open it as its reader would. */
+async function openClashReport(page, { tmp, context }) {
+  // With pop-ups blocked the app hands over the same report as a file.
+  await page.evaluate(() => { window.open = () => null })
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 240000 }), page.locator('[data-testid="clash-report"]').click()])
+  const file = path.join(tmp, `${Date.now()}-clash.html`); await dl.saveAs(file)
+  const doc = await context.newPage()
+  await doc.setViewportSize({ width: 1280, height: 786 })
+  await doc.goto('file://' + file); await sleep(doc, 1500)
+  return doc
+}
+
 const JOBS = {
+  // The article's tower: every result, before any rule hides one.
+  'clash-detection-4827-clashes-94mb-tower': { ...ARTICLE, url: `/?lang=en&validate=0&preview=pricing&model=${TOWER}`, theme: 'light', run: async (page) => {
+    await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+    await openClash(page)
+    await toggleRules(page, true)
+    const on = page.locator('[data-testid="clash-rules"] input[type=checkbox]:checked, [data-testid="clash-ignore"] input[type=checkbox]:checked')
+    for (let i = 0; i < 20 && await on.count(); i++) { await on.first().click(); await sleep(page, 500) }
+    await toggleRules(page, false).catch(() => {})
+    await page.locator('[data-testid="clash-run"]').click(); await sleep(page, 3000)
+    await waitText(page, /issues from \d+ clashes/); await sleep(page, 2000)
+    const by = page.locator('[data-testid="clash-workspace"] select').filter({ has: page.locator('option[value="element"]') })
+    await by.first().selectOption('element'); await sleep(page, 1500)
+  } },
+  'clash-detection-test-matrix': { ...ARTICLE, url: FEDERATION, theme: 'dark', run: federationRun, each: async (page) => {
+    if (!(await page.locator('[data-testid="clash-matrix"]').count())) { await page.locator('[data-testid="clash-run"] + button').click(); await sleep(page, 1200) }
+    return page
+  } },
+  'clash-detection-trend-cost-detail': { ...ARTICLE, height: 1020, url: FEDERATION, theme: 'dark', run: async (page) => {
+    await federationRun(page); await threeRuns(page)
+    await page.getByRole('button', { name: 'Isolate', exact: true }).first().click(); await sleep(page, 500)
+  }, each: async (page) => {
+    if (!(await page.locator('[data-testid="clash-detail"]').count())) { await page.locator('[data-testid="clash-list"] button').first().click(); await sleep(page, 3500) }
+    return page
+  } },
+  'clash-detection-coordination-report': { ...ARTICLE, url: FEDERATION, theme: 'light', run: async (page) => { await federationRun(page); await threeRuns(page) }, each: openClashReport },
+  // The same panel on a phone: it opens as a sheet over the model.
+  'clash-detection-phone': { ...ARTICLE, width: 390, height: 844, phone: true, url: FEDERATION, theme: 'dark', run: async (page) => {
+    await viewerReady(page); await sleep(page, 6000)
+    await page.evaluate(async () => { (await import('/src/stores/clashStore.ts')).useClashStore.getState().setOpen(true) }); await sleep(page, 2500)
+    for (const mm of [0, 150, 400]) {
+      if (mm) {
+        const matrix = page.locator('[data-testid="clash-run"] + button')
+        await matrix.click(); await sleep(page, 900)
+        const fields = page.locator('[data-testid="clash-matrix"] input[type=number]')
+        for (let k = 0; k < await fields.count(); k++) await fields.nth(k).fill(String(mm))
+        await matrix.click(); await sleep(page, 600)
+      }
+      await page.locator('[data-testid="clash-run"]').click(); await sleep(page, 2500)
+      await waitText(page, /issues from \d+ clashes/); await sleep(page, 1500)
+    }
+    await page.locator('[data-testid="clash-sort"]').selectOption('cost'); await sleep(page, 1000)
+  }, each: async (page) => {
+    // Pull the sheet up and bring the list into it.
+    const grip = await page.locator('[data-testid="clash-workspace"]').boundingBox()
+    if (grip && grip.y > 250) { await page.mouse.move(195, grip.y - 75); await page.mouse.down(); await page.mouse.move(195, 60, { steps: 12 }); await page.mouse.up(); await sleep(page, 1200) }
+    await page.locator('[data-testid="clash-trend"]').evaluate((e) => e.scrollIntoView({ block: 'start' })); await sleep(page, 800)
+    return page
+  } },
   // 1. Delivery control: the demo decided — one accepted, three rejected with the reason.
   'delivery-result-light': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'light', run: deliveryMarked, clip: deliveryClip },
   'delivery-result-dark': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'dark', run: deliveryMarked, clip: deliveryClip },
@@ -219,20 +304,7 @@ const JOBS = {
     await viewerReady(page); await collapseDrawer(page); await hideTree(page)
     await sleep(page, 6000)
     await openClash(page)
-    // Three runs at different tolerances: the trend is what the panel computed.
-    const matrix = page.getByRole('button', { name: /^Test matrix/ }).first()
-    for (const mm of [150, 400]) {
-      await matrix.click(); await sleep(page, 900)
-      const fields = page.locator('[data-testid="clash-matrix"] input[type=number]')
-      if (await fields.count() < 4) throw new Error('the matrix started before the three disciplines were loaded')
-      for (let k = 0; k < await fields.count(); k++) await fields.nth(k).fill(String(mm))
-      await sleep(page, 400)
-      await matrix.click(); await sleep(page, 600)
-      await page.locator('[data-testid="clash-run"]').click(); await sleep(page, 2500)
-      await waitText(page, /issues from \d+ clashes/); await sleep(page, 1500)
-    }
-    await page.locator('select').filter({ hasText: 'Estimated cost' }).first().selectOption('cost').catch(() => {})
-    await sleep(page, 1500)
+    await threeRuns(page)
   } },
   'clash-ignore-rules-tower': { ...SOLUTION, url: `/?lang=en&validate=0&preview=pricing&model=${TOWER}`, theme: 'light', run: async (page) => {
     await viewerReady(page); await collapseDrawer(page); await hideTree(page)
@@ -319,7 +391,7 @@ async function main() {
       args: j.noGpu ? ['--disable-gpu', '--enable-unsafe-swiftshader'] : GPU,
     })
     try {
-      const ctx = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: 1, acceptDownloads: true })
+      const ctx = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: 1, acceptDownloads: true, isMobile: !!j.phone, hasTouch: !!j.phone })
       const page = await ctx.newPage()
       await open(page, j.url, j)
       await noOffer(page)
@@ -340,8 +412,10 @@ async function main() {
           const dir = arg('out', '') ? OUT : path.join(ROOT, j.out), src = path.join(tmp, 'shot.png')
           fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(src, png)
           const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, ...a])
-          ff('-vf', 'scale=1600:-2:flags=lanczos', '-q:v', '3', path.join(dir, `${name}.jpg`))
-          for (const w of j.webp) ff('-vf', `scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', path.join(dir, `${name}-${w}.webp`))
+          const full = j.phone ? 780 : 1600
+          ff('-vf', `scale=${full}:-2:flags=lanczos`, '-q:v', '3', path.join(dir, `${name}.jpg`))
+          for (const w of j.phone ? [full] : j.webp) ff('-vf', `scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', path.join(dir, `${name}${j.blog && w === full ? '' : `-${w}`}.webp`))
+          if (view !== page) await view.close()
           console.log('ok  ', name, lang === 'en' ? ((await text(page)).match(/[^\n]*clashes in[^\n]*|Estimated rework[^\n]*|\d+ resolved since[^\n]*/g) ?? []).join(' · ') : '')
           continue
         }
