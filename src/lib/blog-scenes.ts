@@ -92,6 +92,15 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'view-ifc-online-free': [['ad-mep', [1, 1]], ['ad-health', [2, 1]]],
   'as-built-vs-bim-point-cloud-conformance': [['film-scan', [0, 1]]],
   'ifc-4-3-validation-false-positives': [['ad-bridge', [0, 1]]],
+  // Articles that had a single picture.
+  'ifc-vs-glb-product-pages': [['wallpset', [2, 1]]],
+  'branded-client-portal-bim-delivery': [['ad-brand', [5, 1]]],
+  'check-point-cloud-against-ifc-floor-plan': [['film-scan', [2, 1]]],
+  'ids-template-for-subcontractors': [['ad-ids', [5, 1]]],
+  'ifc-handover-acceptance-iso-19650': [['severity', [2, 1]], ['film-repair', [5, 1]]],
+  'ifc-mcp-tools-reference': [['severity', [3, 1]]],
+  'ifc-point-cloud-plans-live-data-one-scene': [['film-scan', [3, 1]]],
+  'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
   'health-score-ifc-que-es': [['severity', [2, 1]]],
