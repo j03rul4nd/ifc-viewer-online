@@ -9,7 +9,7 @@ import { productFilm } from './blog-films'
 import type { BlogPost, ContentBlock } from './blog-posts'
 import type { FilmId, FilmLang } from './videos/product-films'
 
-export type ClipId = 'breaks' | 'storeys' | 'classes' | 'guid' | 'revisions' | 'coords' | 'severity' | 'lighten' | 'wallpset'
+export type ClipId = 'breaks' | 'storeys' | 'classes' | 'guid' | 'revisions' | 'coords' | 'severity' | 'lighten' | 'wallpset' | 'adrift' | 'storm'
 export type StillId =
   | 'ifc-export-missing-walls' | 'ifc-model-far-from-plot' | 'ifc-storey-building-element-proxy'
   | 'ifc-structural-error-storey' | 'ifc-duplicate-globalid-two-desks' | 'ifc-spatial-structure-four-storeys'
@@ -36,7 +36,7 @@ const OWN: ReadonlySet<SceneId> = new Set<SceneId>(['ifc-planned-scanned-differe
 export const SCENE_LANGS = ['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'] as const
 
 /** File name and length of each clip under media/launch/<lang>/. */
-export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number }>> = {
+export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number; wide?: readonly [number, number]; tall?: readonly [number, number] }>> = {
   breaks: { file: 'ifc-export-breaks', seconds: 16 },
   storeys: { file: 'ifc-storeys-tree', seconds: 12 },
   classes: { file: 'ifc-classes', seconds: 10 },
@@ -46,6 +46,9 @@ export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number }>> 
   severity: { file: 'ifc-error-severity', seconds: 11 },
   lighten: { file: 'ifc-lighter-file', seconds: 10 },
   wallpset: { file: 'ifc-wall-properties', seconds: 10 },
+  // Films with an end card: full HD, and 9:16 on a phone.
+  adrift: { file: 'ifc-model-in-the-sea', seconds: 20, wide: [1920, 1080], tall: [1080, 1920] },
+  storm: { file: 'ifc-heavy-rain-terrain', seconds: 14, wide: [1920, 1080], tall: [1080, 1920] },
 }
 
 type At = readonly [h2: number, after: number]
@@ -54,7 +57,7 @@ type Item = readonly [SceneId, At]
 /** The article a clip belongs to: the one whose structured data names the video. */
 const PRIMARY: Readonly<Record<string, ClipId>> = {
   'revit-ifc-export-breaks': 'breaks', 'common-ifc-validation-errors': 'storeys', 'ifc-vs-rvt-vs-nwd': 'classes',
-  'duplicate-guids-ifc': 'guid', 'ifc-guids-changing-every-export': 'revisions', 'ifc-coordinates-georeferencing': 'coords',
+  'duplicate-guids-ifc': 'guid', 'ifc-guids-changing-every-export': 'revisions', 'ifc-coordinates-georeferencing': 'coords', 'flood-simulation-ifc-model-online': 'storm',
   'ifc-health-score-guide': 'severity', 'reduce-ifc-file-size': 'lighten', 'ifc-properties-missing-after-export': 'wallpset',
   'errores-ifc-mas-comunes': 'storeys', 'ifc-validierung-haeufige-fehler': 'storeys', 'ifc-vs-rvt-que-entregar': 'classes',
 }
@@ -70,7 +73,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'duplicate-guids-ifc': [['guid', [2, 0]], ['ifc-duplicate-globalid-two-desks', [3, 1]]],
   'ifc-guids-changing-every-export': [['ifc-revisions-stable-globalids', [0, 1]], ['revisions', [1, 2]]],
   'revit-archicad-ifc-roundtrip': [['revisions', [1, 0]]],
-  'ifc-coordinates-georeferencing': [['coords', [1, 1]], ['ifc-model-far-from-plot', [2, 1]]],
+  'ifc-coordinates-georeferencing': [['adrift', [-1, 1]], ['coords', [1, 1]], ['ifc-model-far-from-plot', [2, 1]]],
   'ifc-health-score': [['severity', [2, 1]], ['ifc-health-score-small-warnings', [3, 1]]],
   'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
   'reduce-ifc-file-size': [['lighten', [1, 1]], ['ifc-export-structure-only-lighter', [3, 1]]],
@@ -113,6 +116,8 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-viewer-sdk-embed-tutorial': [['wallpset', [3, 1]]],
   'bim-objects-manufacturer-website': [['ifc-vs-glb-window-data', [1, 1]]],
   'wordpress-bim-viewer-plugins-compared': [['ifc-vs-glb-window-data', [0, 1]]],
+  'flood-simulation-ifc-model-online': [['storm', [0, 1]]],
+  'flood-hazard-depth-velocity-explained': [['storm', [3, 1]]],
   'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
@@ -126,7 +131,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
  * Scenes whose files are not in public/ yet. Articles show the rest of their plan
  * meanwhile; take the id out once its ten languages are written.
  */
-export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>()
+export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>(['adrift', 'storm'])
 /** Product clips still missing a language: those readers get the English one. */
 const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = {}
 
@@ -150,8 +155,8 @@ export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentB
     return { type: 'image', src: `blog/images/${id}.jpg`, alt, caption, width: 1600, height: 900, localized: true, srcSet: [{ src: `blog/images/${id}-800.webp`, width: 800 }, { src: `blog/images/${id}.webp`, width: 1600 }], sizes: '(min-width: 768px) 720px, 100vw', ...(OWN.has(id) ? {} : { credit: id === 'ifc-model-aerial-photo-map-plain' ? `${SCENE_CREDIT} · Geobasis NRW (dl-de/zero-2-0)` : SCENE_CREDIT }) }
   }
   const [title, description] = copy.clips[id]
-  const file = `media/launch/en/${CLIPS[id].file}`
-  return { type: 'video', src: `${file}.mp4`, poster: `${file}.jpg`, title, description, caption: description, width: 1600, height: 900, localized: SCENE_LANGS, preload: 'none', tall: { src: `${file}-tall.mp4`, poster: `${file}-tall.jpg`, width: 1080, height: 1350 } }
+  const { file: name, wide = [1600, 900], tall = [1080, 1350] } = CLIPS[id], file = `media/launch/en/${name}`
+  return { type: 'video', src: `${file}.mp4`, poster: `${file}.jpg`, title, description, caption: description, width: wide[0], height: wide[1], localized: SCENE_LANGS, preload: 'none', tall: { src: `${file}-tall.mp4`, poster: `${file}-tall.jpg`, width: tall[0], height: tall[1] } }
 }
 
 // English posts pass through here twice (blog-posts.ts), so a post that has its scenes is left alone.

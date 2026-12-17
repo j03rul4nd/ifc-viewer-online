@@ -12,6 +12,8 @@ registerSceneCopy('fr', {
     severity: ["Beaucoup de petites alertes face à une erreur de structure", "Des fenêtres et des portes avec alertes laissent une maquette utilisable. Un seul étage qui perd sa place dans la structure rend le fichier impropre à l’envoi."],
     lighten: ["Un IFC plus léger : retirez ce que personne n’a demandé", "144 meubles et 49 portes quittent la maquette. La structure et l’enveloppe restent, et le destinataire ouvre un fichier plus léger."],
     wallpset: ["Ce qu’un fichier IFC sait d’un seul mur", "Un mur extérieur sort du bâtiment avec ses propriétés. IsExternal et LoadBearing viennent de son type ; FireRating n’y est pas."],
+    adrift: ["Un modèle en mer, et son retour à terre", "Un modèle de bureaux exporté sans coordonnées réelles dérive en mer. Avec les siennes, E 292082.40, N 5630531.30, il se pose sur sa parcelle à Aix-la-Chapelle, parmi ses voisins."],
+    storm: ["Deux heures de forte pluie autour d’un bâtiment IFC", "120 mm de pluie en deux heures sur le terrain réel d’un site d’Aix-la-Chapelle. L’eau s’accumule dans les points bas et devant le bâtiment. C’est une indication, pas une étude certifiée."],
   },
   stills: {
     'ifc-export-missing-walls': ["Immeuble de bureaux aux étages séparés ; les murs de l’étage 01 ont disparu et une étiquette indique IfcWall", "Les 21 murs d’un étage n’ont pas survécu à l’export. Sans comptage par classe, on passe facilement à côté."],
