@@ -695,5 +695,51 @@
     "spaceArea": "IfcSpace não tem a quantidade NetFloorArea, necessária para análise energética, quadros de áreas e medições.",
     "noPort": "{{cls}} não tem ligação IfcDistributionPort: os segmentos isolados ficam fora dos cálculos de caudal e energia.",
     "sameElevation": "IfcBuildingStorey partilha a cota {{elev}} m com outro piso do mesmo edifício: cotas repetidas indicam um nível mal configurado."
+  },
+  "shared": {
+    "badge": "Relatório partilhado",
+    "excellent": "Excelente",
+    "good": "Bom",
+    "fair": "Razoável",
+    "poor": "Fraco",
+    "critical": "Crítico",
+    "shown": "Problemas · {{count}} visíveis",
+    "topOf": "(os primeiros {{shown}} de {{total}})",
+    "error": "erro",
+    "warning": "aviso",
+    "info": "info",
+    "howToFix": "Como corrigir",
+    "fullGuide": "Guia completo →",
+    "moreInGroup": "+{{n}} mais neste grupo",
+    "passed": "Este modelo cumpre todas as regras de validação.",
+    "ctaTitle": "Valide o seu próprio modelo IFC",
+    "ctaText": "Grátis · Sem envio · Sem conta · {{rules}} regras de validação · Em qualquer navegador",
+    "ctaButton": "Abrir o visualizador IFC",
+    "privacyNote": "O ficheiro IFC nunca saiu do navegador de quem o enviou. Só se partilha este relatório.",
+    "privacyPolicy": "Política de privacidade"
+  },
+  "screen": {
+    "avg": "média {{n}}",
+    "avgTitle": "A média é {{avg}}/100 em {{n}} modelos validados (mediana {{p50}}, os melhores 10% a partir de {{p90}}).",
+    "badge": "Selo",
+    "badgeTitle": "Copiar um selo com o Health Score (Markdown) para colar na documentação da entrega",
+    "badgeCopied": "Selo copiado. Cole-o na documentação da entrega.",
+    "aiCopied": "Relatório copiado. Cole-o no Claude ou no ChatGPT.",
+    "copyFailed": "Não foi possível copiar. Tente de novo.",
+    "exportFailed": "A exportação {{format}} falhou: {{msg}}",
+    "exportsFailed": "Falharam {{failed}} de {{total}} exportações {{format}}. Veja cada modelo na lista."
+  },
+  "bcfList": {
+    "due": "Até {{date}}",
+    "auto": "auto",
+    "goTo": "Ir para a vista",
+    "deleteTopic": "Eliminar tópico",
+    "deleteAsk": "Eliminar?",
+    "yes": "Sim",
+    "titlePlaceholder": "Título do tópico…",
+    "removeView": "Remover vista",
+    "all": "Todos",
+    "search": "Pesquisar tópicos…",
+    "noMatch": "Nenhum tópico corresponde ao filtro"
   }
 }

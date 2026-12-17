@@ -695,5 +695,51 @@
     "spaceArea": "IfcSpace n’a pas de quantité NetFloorArea, nécessaire à l’analyse énergétique, aux tableaux de surfaces et au métré.",
     "noPort": "{{cls}} n’a pas de connexion IfcDistributionPort : les tronçons isolés sont exclus des calculs de débit et d’énergie.",
     "sameElevation": "IfcBuildingStorey partage l’altitude {{elev}} m avec un autre étage du même bâtiment : des altitudes en double signalent un niveau mal configuré."
+  },
+  "shared": {
+    "badge": "Rapport partagé",
+    "excellent": "Excellent",
+    "good": "Bien",
+    "fair": "Moyen",
+    "poor": "Faible",
+    "critical": "Critique",
+    "shown": "Problèmes · {{count}} affichés",
+    "topOf": "(les {{shown}} premiers sur {{total}})",
+    "error": "erreur",
+    "warning": "avertissement",
+    "info": "info",
+    "howToFix": "Comment corriger",
+    "fullGuide": "Guide complet →",
+    "moreInGroup": "+{{n}} de plus dans ce groupe",
+    "passed": "Cette maquette respecte toutes les règles de validation.",
+    "ctaTitle": "Validez votre propre maquette IFC",
+    "ctaText": "Gratuit · Sans envoi · Sans compte · {{rules}} règles de validation · Dans tout navigateur",
+    "ctaButton": "Ouvrir la visionneuse IFC",
+    "privacyNote": "Le fichier IFC n’a jamais quitté le navigateur de l’expéditeur. Seul ce rapport est partagé.",
+    "privacyPolicy": "Politique de confidentialité"
+  },
+  "screen": {
+    "avg": "moy. {{n}}",
+    "avgTitle": "La moyenne est de {{avg}}/100 sur {{n}} maquettes validées (médiane {{p50}}, meilleurs 10 % dès {{p90}}).",
+    "badge": "Badge",
+    "badgeTitle": "Copier un badge Health Score (Markdown) à coller dans votre dossier de livraison",
+    "badgeCopied": "Badge copié. Collez-le dans votre dossier de livraison.",
+    "aiCopied": "Rapport copié. Collez-le dans Claude ou ChatGPT.",
+    "copyFailed": "Copie dans le presse-papiers impossible. Réessayez.",
+    "exportFailed": "Échec de l’export {{format}} : {{msg}}",
+    "exportsFailed": "{{failed}} exports {{format}} sur {{total}} ont échoué. Voyez chaque maquette dans la liste."
+  },
+  "bcfList": {
+    "due": "Échéance {{date}}",
+    "auto": "auto",
+    "goTo": "Aller à la vue",
+    "deleteTopic": "Supprimer le sujet",
+    "deleteAsk": "Supprimer ?",
+    "yes": "Oui",
+    "titlePlaceholder": "Titre du sujet…",
+    "removeView": "Retirer la vue",
+    "all": "Tous",
+    "search": "Rechercher des sujets…",
+    "noMatch": "Aucun sujet ne correspond au filtre"
   }
 }

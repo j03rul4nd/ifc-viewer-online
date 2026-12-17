@@ -159,5 +159,30 @@
       "seededId": "ID",
       "contextNoteSeeded": "Vom Viewer erzeugt, um die Szene zu füllen — keine Daten und nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert."
     }
+  },
+  "ui": {
+    "copy": "{{what}} kopieren",
+    "unsaved": "Nicht gespeicherte Änderung",
+    "edit": "Bearbeiten",
+    "autoFix": "AUTO-KORREKTUR",
+    "rule": "Regel:",
+    "path": "Pfad:",
+    "edits": "{{count}} Änderung",
+    "edits_other": "{{count}} Änderungen",
+    "errors": "{{count}} Fehler",
+    "warnings": "{{count}} Warn.",
+    "exportTitle": "Elementdaten exportieren",
+    "export": "Export",
+    "exportAs": "{{format}} exportieren",
+    "goTo": "Zu {{name}}",
+    "unsavedEdits": "{{count}} nicht gespeicherte Änderung",
+    "unsavedEdits_other": "{{count}} nicht gespeicherte Änderungen",
+    "discard": "Verwerfen",
+    "discardTitle": "Alle nicht gespeicherten Änderungen dieses Elements verwerfen",
+    "clear": "Leeren",
+    "isolateType": "In 3D isolieren: nur diesen Typ zeigen",
+    "frame3d": "In der 3D-Ansicht zeigen",
+    "typeIssues": "{{count}} Prüfproblem",
+    "typeIssues_other": "{{count}} Prüfprobleme"
   }
 }

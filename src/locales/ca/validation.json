@@ -695,5 +695,51 @@
     "spaceArea": "IfcSpace no té la quantitat NetFloorArea, necessària per a anàlisi energètica, quadres de superfícies i amidaments.",
     "noPort": "{{cls}} no té connexió IfcDistributionPort: els trams aïllats queden fora dels càlculs de cabal i energia.",
     "sameElevation": "IfcBuildingStorey comparteix la cota {{elev}} m amb una altra planta del mateix edifici: les cotes repetides indiquen un nivell mal configurat."
+  },
+  "shared": {
+    "badge": "Informe compartit",
+    "excellent": "Excel·lent",
+    "good": "Bé",
+    "fair": "Acceptable",
+    "poor": "Millorable",
+    "critical": "Crític",
+    "shown": "Incidències · {{count}} en pantalla",
+    "topOf": "(les {{shown}} primeres de {{total}})",
+    "error": "error",
+    "warning": "advertència",
+    "info": "info",
+    "howToFix": "Com solucionar-ho",
+    "fullGuide": "Guia completa →",
+    "moreInGroup": "+{{n}} més en aquest grup",
+    "passed": "Aquest model compleix totes les regles de validació.",
+    "ctaTitle": "Valida el teu propi model IFC",
+    "ctaText": "Gratis · Sense pujar fitxers · Sense compte · {{rules}} regles de validació · A qualsevol navegador",
+    "ctaButton": "Obrir el visor IFC",
+    "privacyNote": "El fitxer IFC no ha sortit mai del navegador de qui l’envia. Només es comparteix aquest informe.",
+    "privacyPolicy": "Política de privacitat"
+  },
+  "screen": {
+    "avg": "mitjana {{n}}",
+    "avgTitle": "La mitjana és {{avg}}/100 en {{n}} models validats (mediana {{p50}}, el millor 10 % des de {{p90}}).",
+    "badge": "Insígnia",
+    "badgeTitle": "Copiar una insígnia amb el Health Score (Markdown) per enganxar-la a la documentació del lliurament",
+    "badgeCopied": "Insígnia copiada. Enganxa-la a la documentació del lliurament.",
+    "aiCopied": "Informe copiat. Enganxa’l a Claude o ChatGPT.",
+    "copyFailed": "No s’ha pogut copiar al porta-retalls. Torna-ho a provar.",
+    "exportFailed": "Ha fallat l’exportació {{format}}: {{msg}}",
+    "exportsFailed": "Han fallat {{failed}} de {{total}} exportacions {{format}}. Mira cada model a la llista."
+  },
+  "bcfList": {
+    "due": "Venç {{date}}",
+    "auto": "auto",
+    "goTo": "Anar a la vista",
+    "deleteTopic": "Eliminar tema",
+    "deleteAsk": "Eliminar?",
+    "yes": "Sí",
+    "titlePlaceholder": "Títol del tema…",
+    "removeView": "Treure vista",
+    "all": "Tots",
+    "search": "Cercar temes…",
+    "noMatch": "Cap tema coincideix amb el filtre"
   }
 }

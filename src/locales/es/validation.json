@@ -716,5 +716,51 @@
     "spaceArea": "IfcSpace no tiene la cantidad NetFloorArea, necesaria para análisis energético, cuadros de superficies y mediciones.",
     "noPort": "{{cls}} no tiene conexión IfcDistributionPort: los tramos aislados quedan fuera de los cálculos de caudal y energía.",
     "sameElevation": "IfcBuildingStorey comparte la cota {{elev}} m con otra planta del mismo edificio: las cotas repetidas indican un nivel mal configurado."
+  },
+  "shared": {
+    "badge": "Informe compartido",
+    "excellent": "Excelente",
+    "good": "Bien",
+    "fair": "Aceptable",
+    "poor": "Mejorable",
+    "critical": "Crítico",
+    "shown": "Incidencias · {{count}} en pantalla",
+    "topOf": "(las {{shown}} primeras de {{total}})",
+    "error": "error",
+    "warning": "advertencia",
+    "info": "info",
+    "howToFix": "Cómo solucionarlo",
+    "fullGuide": "Guía completa →",
+    "moreInGroup": "+{{n}} más en este grupo",
+    "passed": "Este modelo cumple todas las reglas de validación.",
+    "ctaTitle": "Valida tu propio modelo IFC",
+    "ctaText": "Gratis · Sin subir archivos · Sin cuenta · {{rules}} reglas de validación · En cualquier navegador",
+    "ctaButton": "Abrir el visor IFC",
+    "privacyNote": "El archivo IFC nunca salió del navegador de quien lo envía. Solo se comparte este informe.",
+    "privacyPolicy": "Política de privacidad"
+  },
+  "screen": {
+    "avg": "media {{n}}",
+    "avgTitle": "La media es {{avg}}/100 en {{n}} modelos validados (mediana {{p50}}, el mejor 10 % desde {{p90}}).",
+    "badge": "Insignia",
+    "badgeTitle": "Copiar una insignia con el Health Score (Markdown) para pegarla en la documentación de la entrega",
+    "badgeCopied": "Insignia copiada. Pégala en la documentación de la entrega.",
+    "aiCopied": "Informe copiado. Pégalo en Claude o ChatGPT.",
+    "copyFailed": "No se pudo copiar al portapapeles. Inténtalo de nuevo.",
+    "exportFailed": "Falló la exportación {{format}}: {{msg}}",
+    "exportsFailed": "Fallaron {{failed}} de {{total}} exportaciones {{format}}. Mira cada modelo en la lista."
+  },
+  "bcfList": {
+    "due": "Vence {{date}}",
+    "auto": "auto",
+    "goTo": "Ir a la vista",
+    "deleteTopic": "Eliminar tema",
+    "deleteAsk": "¿Eliminar?",
+    "yes": "Sí",
+    "titlePlaceholder": "Título del tema…",
+    "removeView": "Quitar vista",
+    "all": "Todos",
+    "search": "Buscar temas…",
+    "noMatch": "Ningún tema coincide con el filtro"
   }
 }

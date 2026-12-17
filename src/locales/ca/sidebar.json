@@ -159,5 +159,30 @@
       "seededId": "ID",
       "contextNoteSeeded": "Generat pel visor per completar l’escena: no són dades ni formen part del teu model. Res d’això es valida ni s’exporta."
     }
+  },
+  "ui": {
+    "copy": "Copiar {{what}}",
+    "unsaved": "Canvi sense desar",
+    "edit": "Editar",
+    "autoFix": "CORRECCIÓ AUTOMÀTICA",
+    "rule": "Regla:",
+    "path": "Ruta:",
+    "edits": "{{count}} canvi",
+    "edits_other": "{{count}} canvis",
+    "errors": "{{count}} err.",
+    "warnings": "{{count}} adv.",
+    "exportTitle": "Exportar les dades de l’element",
+    "export": "Exportar",
+    "exportAs": "Exportar {{format}}",
+    "goTo": "Anar a {{name}}",
+    "unsavedEdits": "{{count}} canvi sense desar",
+    "unsavedEdits_other": "{{count}} canvis sense desar",
+    "discard": "Descartar",
+    "discardTitle": "Descartar els canvis sense desar d’aquest element",
+    "clear": "Esborrar",
+    "isolateType": "Aïllar en 3D: veure només aquest tipus",
+    "frame3d": "Enquadrar a la vista 3D",
+    "typeIssues": "{{count}} incidència de validació",
+    "typeIssues_other": "{{count}} incidències de validació"
   }
 }

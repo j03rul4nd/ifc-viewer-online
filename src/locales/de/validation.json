@@ -695,5 +695,51 @@
     "spaceArea": "IfcSpace hat keine Menge NetFloorArea, die für Energieanalysen, Raumbücher und Mengenermittlung nötig ist.",
     "noPort": "{{cls}} hat keine IfcDistributionPort-Verbindung: Isolierte Segmente fehlen in Strömungs- und Energieberechnungen.",
     "sameElevation": "IfcBuildingStorey hat dieselbe Höhe {{elev}} m wie ein anderes Geschoss im Gebäude: Doppelte Höhen weisen auf eine falsch eingerichtete Ebene hin."
+  },
+  "shared": {
+    "badge": "Geteilter Bericht",
+    "excellent": "Sehr gut",
+    "good": "Gut",
+    "fair": "Befriedigend",
+    "poor": "Schwach",
+    "critical": "Kritisch",
+    "shown": "Probleme · {{count}} angezeigt",
+    "topOf": "(die ersten {{shown}} von {{total}})",
+    "error": "Fehler",
+    "warning": "Warnung",
+    "info": "Info",
+    "howToFix": "So beheben",
+    "fullGuide": "Vollständige Anleitung →",
+    "moreInGroup": "+{{n}} weitere in dieser Gruppe",
+    "passed": "Dieses Modell erfüllt alle Prüfregeln.",
+    "ctaTitle": "Prüfen Sie Ihr eigenes IFC-Modell",
+    "ctaText": "Kostenlos · Kein Upload · Kein Konto · {{rules}} Prüfregeln · In jedem Browser",
+    "ctaButton": "IFC-Viewer öffnen",
+    "privacyNote": "Die IFC-Datei hat den Browser des Absenders nie verlassen. Geteilt wurde nur dieser Bericht.",
+    "privacyPolicy": "Datenschutz"
+  },
+  "screen": {
+    "avg": "Ø {{n}}",
+    "avgTitle": "Der Durchschnitt liegt bei {{avg}}/100 über {{n}} geprüfte Modelle (Median {{p50}}, beste 10 % ab {{p90}}).",
+    "badge": "Badge",
+    "badgeTitle": "Health-Score-Badge (Markdown) für Ihre Lieferunterlagen kopieren",
+    "badgeCopied": "Badge kopiert. Fügen Sie es in Ihre Lieferunterlagen ein.",
+    "aiCopied": "Bericht kopiert. Fügen Sie ihn in Claude oder ChatGPT ein.",
+    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen. Bitte erneut versuchen.",
+    "exportFailed": "{{format}}-Export fehlgeschlagen: {{msg}}",
+    "exportsFailed": "{{failed}} von {{total}} {{format}}-Exporten fehlgeschlagen. Details beim jeweiligen Modell."
+  },
+  "bcfList": {
+    "due": "Fällig {{date}}",
+    "auto": "auto",
+    "goTo": "Zum Blickpunkt",
+    "deleteTopic": "Thema löschen",
+    "deleteAsk": "Löschen?",
+    "yes": "Ja",
+    "titlePlaceholder": "Titel des Themas…",
+    "removeView": "Blickpunkt entfernen",
+    "all": "Alle",
+    "search": "Themen suchen…",
+    "noMatch": "Kein Thema passt zum Filter"
   }
 }

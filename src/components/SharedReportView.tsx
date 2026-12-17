@@ -6,20 +6,11 @@
 // only the Health Score and condensed issue list are shared via the URL.
 
 import React, { useEffect, useMemo } from 'react'
-import { getRuleRemediation } from '../types'
+import { useTranslation } from 'react-i18next'
+import { getRuleLabel, getRuleRemediation, RULE_COUNT } from '../types'
 import { trackReportViewed } from '../lib/analytics'
-
-// Link a ruleId to its static "how to fix" guide page (generated at build time —
-// see scripts/seo/generate-fix-pages.ts). The shared report is English-first, so
-// it always links the EN guide. The two GUID rules are covered by the richer
-// hand-authored /tools/fix-duplicate-guids/ page instead.
-const GUID_RULES = new Set(['RULE_DUPLICATE_GUID', 'RULE_INVALID_GUID_FORMAT'])
-function fixGuideHref(ruleId: string): string {
-  const base = import.meta.env.BASE_URL
-  if (GUID_RULES.has(ruleId)) return `${base}tools/fix-duplicate-guids/`
-  const slug = ruleId.replace(/^RULE_/, '').toLowerCase().replace(/_/g, '-')
-  return `${base}fix/${slug}/`
-}
+import { fixGuideUrl } from '../lib/fix-guide-url'
+import { issueMessage } from '../lib/issue-message'
 
 // ── Payload types (must mirror ValidationPanel handleShareReport) ─────────────
 
@@ -99,24 +90,24 @@ export function decodeReportHash(hash: string): SharedReportPayload | null {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function scoreColor(score: number): string {
-  return score >= 80 ? 'var(--ok)' : score >= 50 ? '#E9A23B' : 'var(--danger)'
+  return score >= 80 ? 'var(--ok)' : score >= 50 ? 'var(--warning)' : 'var(--danger)'
 }
 
-function scoreLabel(score: number): string {
-  if (score >= 90) return 'Excellent'
-  if (score >= 80) return 'Good'
-  if (score >= 60) return 'Fair'
-  if (score >= 40) return 'Poor'
-  return 'Critical'
+function scoreLabel(score: number): 'excellent' | 'good' | 'fair' | 'poor' | 'critical' {
+  if (score >= 90) return 'excellent'
+  if (score >= 80) return 'good'
+  if (score >= 60) return 'fair'
+  if (score >= 40) return 'poor'
+  return 'critical'
 }
 
 function severityColor(s: string): string {
   if (s === 'e') return 'var(--danger)'
-  if (s === 'w') return '#E9A23B'
-  return '#5E9ED6'
+  if (s === 'w') return 'var(--warning)'
+  return 'var(--info, #2F6EA5)'
 }
 
-function severityLabel(s: string): string {
+function severityLabel(s: string): 'error' | 'warning' | 'info' {
   if (s === 'e') return 'error'
   if (s === 'w') return 'warning'
   return 'info'
@@ -134,8 +125,10 @@ interface Props {
 }
 
 export default function SharedReportView({ payload, onOpenViewer }: Props) {
+  const { t, i18n } = useTranslation('validation')
+  const lang = i18n.language
   const color = scoreColor(payload.score)
-  const label = scoreLabel(payload.score)
+  const label = t(`shared.${scoreLabel(payload.score)}`)
 
   useEffect(() => {
     trackReportViewed({ issue_count: payload.issues.length, score: payload.score })
@@ -144,8 +137,8 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
 
   const date = useMemo(() => {
     const d = new Date(payload.ts)
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString()
-  }, [payload.ts])
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(lang)
+  }, [payload.ts, lang])
 
   const grouped = useMemo(() => {
     const map = new Map<string, SharedIssue[]>()
@@ -174,19 +167,19 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
             IFC Viewer Online
           </span>
           <span className="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] text-[var(--text-faint)] font-mono">
-            Shared Report
+            {t('shared.badge')}
           </span>
         </div>
 
         {/* ── Score hero ── */}
         <div
           className="rounded-2xl border p-6 mb-4 flex items-center gap-6"
-          style={{ borderColor: `${color}44`, background: `${color}0a` }}
+          style={{ borderColor: `color-mix(in srgb, ${color} 27%, transparent)`, background: `color-mix(in srgb, ${color} 4%, transparent)` }}
         >
           {/* Ring */}
           <div className="shrink-0 flex flex-col items-center">
             <svg width="80" height="80" viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="34" fill="none" stroke={`${color}22`} strokeWidth="8" />
+              <circle cx="40" cy="40" r="34" fill="none" stroke={color} strokeOpacity="0.14" strokeWidth="8" />
               <circle
                 cx="40" cy="40" r="34"
                 fill="none"
@@ -222,16 +215,16 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
             </p>
             <div className="flex flex-wrap gap-3 text-[12px] text-[var(--text-dim)] font-mono">
               {payload.e > 0 && (
-                <span style={{ color: 'var(--danger)' }}>{payload.e} error{payload.e !== 1 ? 's' : ''}</span>
+                <span style={{ color: 'var(--danger)' }}>{t('results.errors', { count: payload.e })}</span>
               )}
               {payload.w > 0 && (
-                <span style={{ color: '#E9A23B' }}>{payload.w} warning{payload.w !== 1 ? 's' : ''}</span>
+                <span style={{ color: 'var(--warning)' }}>{t('results.warnings', { count: payload.w })}</span>
               )}
               {payload.i > 0 && (
-                <span style={{ color: '#5E9ED6' }}>{payload.i} info</span>
+                <span style={{ color: 'var(--info, #2F6EA5)' }}>{t('results.info', { count: payload.i })}</span>
               )}
               {payload.e === 0 && payload.w === 0 && payload.i === 0 && (
-                <span style={{ color: 'var(--ok)' }}>No issues found</span>
+                <span style={{ color: 'var(--ok)' }}>{t('results.noIssues')}</span>
               )}
             </div>
             <div className="flex gap-3 mt-1.5 text-[10px] text-[var(--text-faint)] font-mono">
@@ -251,10 +244,10 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
               className="px-3 py-2 border-b text-[10px] font-semibold uppercase tracking-wider text-[var(--text-faint)]"
               style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
             >
-              Issues · {payload.issues.length} shown
+              {t('shared.shown', { count: payload.issues.length })}
               {payload.e + payload.w + payload.i > payload.issues.length && (
                 <span className="ml-1 normal-case font-normal">
-                  (top {payload.issues.length} of {payload.e + payload.w + payload.i})
+                  {t('shared.topOf', { shown: payload.issues.length, total: payload.e + payload.w + payload.i })}
                 </span>
               )}
             </div>
@@ -262,10 +255,10 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
             {grouped.map(([ruleId, issueGroup]) => {
               const sev = issueGroup[0]?.s ?? 'i'
               const col = severityColor(sev)
-              // Crawlable "how to fix" prose, looked up locally by ruleId (not
-              // carried in the URL). English summary — the report view is
-              // English-first for SEO. Tool-specific steps stay in the app.
-              const fix = getRuleRemediation(ruleId, 'en')?.summary
+              // "How to fix", looked up locally by ruleId (not carried in the URL),
+              // in the reader's language. Tool-specific steps stay in the app.
+              const fix = getRuleRemediation(ruleId, lang)?.summary
+              const guide = fixGuideUrl(ruleId, lang, import.meta.env.BASE_URL)
               return (
                 <div key={ruleId}>
                   {/* Group header */}
@@ -279,13 +272,13 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
                         style={{ background: col }}
                       />
                       <span
-                        className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded"
-                        style={{ background: `${col}18`, color: col, border: `1px solid ${col}30` }}
+                        className="text-[11px] font-semibold px-1.5 py-0.5 rounded"
+                        style={{ background: `color-mix(in srgb, ${col} 9%, transparent)`, color: col, border: `1px solid color-mix(in srgb, ${col} 25%, transparent)` }}
                       >
-                        {ruleId.replace('RULE_', '')}
+                        {getRuleLabel(ruleId, lang)}
                       </span>
                       <span className="text-[9px] text-[var(--text-faint)] uppercase tracking-wide">
-                        {severityLabel(sev)}
+                        {t(`shared.${severityLabel(sev)}`)}
                       </span>
                     </div>
                     <span className="text-[10px] font-mono text-[var(--text-faint)] shrink-0">
@@ -305,17 +298,17 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
                       </svg>
                       <p className="text-[11px] text-[var(--text-dim)] leading-relaxed">
                         <span className="font-semibold text-[var(--text-faint)] uppercase tracking-wide text-[9px] mr-1.5">
-                          How to fix
+                          {t('shared.howToFix')}
                         </span>
                         {fix}{' '}
                         <a
-                          href={fixGuideHref(ruleId)}
+                          href={guide}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-medium whitespace-nowrap hover:underline"
                           style={{ color: 'var(--accent)' }}
                         >
-                          Full guide →
+                          {t('shared.fullGuide')}
                         </a>
                       </p>
                     </div>
@@ -337,7 +330,7 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
                             {iss.c}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[var(--text-dim)] leading-snug">{iss.m}</p>
+                        <p className="text-[11px] text-[var(--text-dim)] leading-snug">{issueMessage(iss.m, t)}</p>
                       </div>
                     </div>
                   ))}
@@ -346,7 +339,7 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
                       className="px-3 py-1.5 text-[10px] text-[var(--text-faint)] border-b"
                       style={{ borderColor: 'var(--border)', background: 'var(--surface-2)' }}
                     >
-                      +{issueGroup.length - 5} more in this group
+                      {t('shared.moreInGroup', { n: issueGroup.length - 5 })}
                     </div>
                   )}
                 </div>
@@ -358,17 +351,17 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
         {payload.issues.length === 0 && payload.e + payload.w + payload.i === 0 && (
           <div
             className="rounded-xl border px-6 py-8 flex flex-col items-center gap-2 text-center mb-6"
-            style={{ borderColor: 'var(--ok)44', background: 'var(--ok)08' }}
+            style={{ borderColor: 'color-mix(in srgb, var(--ok) 27%, transparent)', background: 'color-mix(in srgb, var(--ok) 4%, transparent)' }}
           >
             <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
               <circle cx="16" cy="16" r="12" stroke="var(--ok)" strokeWidth="1.5" opacity="0.5" />
               <path d="M10 16l4 4 8-8" stroke="var(--ok)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <p className="text-[12px] font-semibold" style={{ color: 'var(--ok)' }}>
-              No issues found
+              {t('results.noIssues')}
             </p>
             <p className="text-[11px] text-[var(--text-faint)]">
-              This model passed all validation rules.
+              {t('shared.passed')}
             </p>
           </div>
         )}
@@ -380,10 +373,10 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
         >
           <div className="flex-1 min-w-0">
             <p className="text-[13px] font-medium text-[var(--text)] mb-0.5">
-              Validate your own IFC model
+              {t('shared.ctaTitle')}
             </p>
             <p className="text-[11px] text-[var(--text-dim)]">
-              Free · No upload · No account · 38 validation rules · Works in any browser
+              {t('shared.ctaText', { rules: RULE_COUNT })}
             </p>
           </div>
           <button
@@ -394,18 +387,18 @@ export default function SharedReportView({ payload, onOpenViewer }: Props) {
               color: '#fff',
             }}
           >
-            Open IFC Viewer
+            {t('shared.ctaButton')}
           </button>
         </div>
 
         {/* Privacy proof point */}
         <p className="text-center text-[10px] text-[var(--text-faint)] mt-4">
-          The IFC file never left the sender&apos;s browser. Only this Health Score was shared.{' '}
+          {t('shared.privacyNote')}{' '}
           <a
             href={`${import.meta.env.BASE_URL}privacy`}
             className="underline underline-offset-2 hover:text-[var(--text-dim)] transition-colors"
           >
-            Privacy Policy
+            {t('shared.privacyPolicy')}
           </a>
         </p>
       </div>

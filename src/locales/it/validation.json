@@ -695,5 +695,51 @@
     "spaceArea": "IfcSpace non ha la quantità NetFloorArea, necessaria per analisi energetica, abachi dei locali e computi.",
     "noPort": "{{cls}} non ha connessioni IfcDistributionPort: i tratti isolati restano fuori dai calcoli di portata ed energia.",
     "sameElevation": "IfcBuildingStorey ha la stessa quota {{elev}} m di un altro piano dell’edificio: quote duplicate indicano un livello configurato male."
+  },
+  "shared": {
+    "badge": "Report condiviso",
+    "excellent": "Eccellente",
+    "good": "Buono",
+    "fair": "Discreto",
+    "poor": "Scarso",
+    "critical": "Critico",
+    "shown": "Problemi · {{count}} mostrati",
+    "topOf": "(i primi {{shown}} di {{total}})",
+    "error": "errore",
+    "warning": "avviso",
+    "info": "info",
+    "howToFix": "Come risolvere",
+    "fullGuide": "Guida completa →",
+    "moreInGroup": "+{{n}} altri in questo gruppo",
+    "passed": "Questo modello rispetta tutte le regole di validazione.",
+    "ctaTitle": "Valida il tuo modello IFC",
+    "ctaText": "Gratis · Nessun caricamento · Nessun account · {{rules}} regole di validazione · In ogni browser",
+    "ctaButton": "Apri il visualizzatore IFC",
+    "privacyNote": "Il file IFC non ha mai lasciato il browser del mittente. È condiviso solo questo report.",
+    "privacyPolicy": "Informativa sulla privacy"
+  },
+  "screen": {
+    "avg": "media {{n}}",
+    "avgTitle": "La media è {{avg}}/100 su {{n}} modelli validati (mediana {{p50}}, il miglior 10% da {{p90}}).",
+    "badge": "Badge",
+    "badgeTitle": "Copia un badge con l’Health Score (Markdown) da incollare nei documenti di consegna",
+    "badgeCopied": "Badge copiato. Incollalo nei documenti di consegna.",
+    "aiCopied": "Report copiato. Incollalo in Claude o ChatGPT.",
+    "copyFailed": "Impossibile copiare negli appunti. Riprova.",
+    "exportFailed": "Esportazione {{format}} non riuscita: {{msg}}",
+    "exportsFailed": "{{failed}} esportazioni {{format}} su {{total}} non riuscite. Controlla ogni modello nell’elenco."
+  },
+  "bcfList": {
+    "due": "Scade {{date}}",
+    "auto": "auto",
+    "goTo": "Vai alla vista",
+    "deleteTopic": "Elimina tema",
+    "deleteAsk": "Eliminare?",
+    "yes": "Sì",
+    "titlePlaceholder": "Titolo del tema…",
+    "removeView": "Rimuovi vista",
+    "all": "Tutti",
+    "search": "Cerca temi…",
+    "noMatch": "Nessun tema corrisponde al filtro"
   }
 }

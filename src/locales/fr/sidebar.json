@@ -159,5 +159,30 @@
       "seededId": "ID",
       "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté."
     }
+  },
+  "ui": {
+    "copy": "Copier {{what}}",
+    "unsaved": "Modification non enregistrée",
+    "edit": "Modifier",
+    "autoFix": "CORRECTION AUTO",
+    "rule": "Règle :",
+    "path": "Chemin :",
+    "edits": "{{count}} modif.",
+    "edits_other": "{{count}} modifs",
+    "errors": "{{count}} err.",
+    "warnings": "{{count}} avert.",
+    "exportTitle": "Exporter les données de l’élément",
+    "export": "Exporter",
+    "exportAs": "Exporter en {{format}}",
+    "goTo": "Aller à {{name}}",
+    "unsavedEdits": "{{count}} modification non enregistrée",
+    "unsavedEdits_other": "{{count}} modifications non enregistrées",
+    "discard": "Annuler",
+    "discardTitle": "Annuler les modifications non enregistrées de cet élément",
+    "clear": "Effacer",
+    "isolateType": "Isoler en 3D : n’afficher que ce type",
+    "frame3d": "Cadrer dans la vue 3D",
+    "typeIssues": "{{count}} problème de validation",
+    "typeIssues_other": "{{count}} problèmes de validation"
   }
 }

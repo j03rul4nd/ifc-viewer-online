@@ -159,5 +159,30 @@
       "seededId": "编号",
       "contextNoteSeeded": "由查看器生成以填充场景 — 不是数据，也不属于你的模型。这些内容不会被校验，也不会被导出。"
     }
+  },
+  "ui": {
+    "copy": "复制 {{what}}",
+    "unsaved": "未保存的更改",
+    "edit": "编辑",
+    "autoFix": "自动修复",
+    "rule": "规则：",
+    "path": "路径：",
+    "edits": "{{count}} 处更改",
+    "edits_other": "{{count}} 处更改",
+    "errors": "{{count}} 错误",
+    "warnings": "{{count}} 警告",
+    "exportTitle": "导出构件数据",
+    "export": "导出",
+    "exportAs": "导出 {{format}}",
+    "goTo": "转到 {{name}}",
+    "unsavedEdits": "{{count}} 处未保存的更改",
+    "unsavedEdits_other": "{{count}} 处未保存的更改",
+    "discard": "放弃",
+    "discardTitle": "放弃此构件的所有未保存更改",
+    "clear": "清除",
+    "isolateType": "在 3D 中隔离：只显示此类型",
+    "frame3d": "在 3D 视图中定位",
+    "typeIssues": "{{count}} 个验证问题",
+    "typeIssues_other": "{{count}} 个验证问题"
   }
 }

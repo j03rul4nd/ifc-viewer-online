@@ -26,6 +26,7 @@
 
 import { BENCH_SAMPLE, gateWrite, nextBenchWrite, originBlocked, mailBudgetOk, recordMail, TRY_LATER } from '../src/lib/spend/spend-guard.ts'
 import { TURNSTILE_ROUTES, verifyTurnstile, tokenFromRequest } from '../src/lib/spend/turnstile.ts'
+import REPORT_TEXTS from './report-texts.json' with { type: 'json' }
 import { normalizeSubscribe, recordLead, verifyUnsubscribe, emailHash, sendPreviewMail } from '../src/lib/leads/lead-mail.ts'
 
 const ALLOWED_ORIGINS = [
@@ -395,70 +396,36 @@ function decodeReport(d) {
 }
 
 function scoreColor(score) {
-  return score >= 80 ? '#22c55e' : score >= 50 ? '#F5A623' : '#ef4444'
-}
-function scoreLabel(score) {
-  if (score >= 90) return 'Excellent'
-  if (score >= 80) return 'Good'
-  if (score >= 60) return 'Fair'
-  if (score >= 40) return 'Poor'
-  return 'Critical'
+  return score >= 80 ? '#206B38' : score >= 50 ? '#915C08' : '#AF2B25'
 }
 function severityColor(s) {
-  return s === 'e' ? '#ef4444' : s === 'w' ? '#F5A623' : '#5E9ED6'
-}
-function severityLabel(s) {
-  return s === 'e' ? 'error' : s === 'w' ? 'warning' : 'info'
-}
-function ruleLabel(ruleId) {
-  return ruleId.replace(/^RULE_/, '').replace(/_/g, ' ')
+  return s === 'e' ? '#AF2B25' : s === 'w' ? '#915C08' : '#2F6FB0'
 }
 
-/**
- * EN "how to fix" one-liners — MIRRORED from src/i18n/rule-remediation.ts
- * (RULE_REMEDIATION.en[ruleId].summary). The worker can't import the TS corpus,
- * so this is a deliberate, documented mirror for the crawlable boundary.
- * KEEP IN SYNC when rule summaries change. See memory/project_remediation_corpus.md.
- */
-const RULE_FIX = {
-  RULE_EMPTY_NAME: 'Give the element a meaningful Name so it is identifiable in schedules, the model tree and downstream coordination.',
-  RULE_EMPTY_LONGNAME: 'Set the LongName on spaces, storeys and the building — it carries the human-readable room/level name used in schedules and COBie.',
-  RULE_DUPLICATE_NAME: 'Make sibling element names unique (or rely on type + instance number) so elements are distinguishable in schedules and coordination.',
-  RULE_NAMING_CONVENTION: 'Rename elements to follow the project’s BEP naming pattern (usually defined in the EIR / ISO 19650 information requirements).',
-  RULE_DUPLICATE_GUID: 'Every element must have a unique GlobalId. Auto-fix duplicates in the app; to prevent it at the source, fix the export workflow.',
-  RULE_INVALID_GUID_FORMAT: 'GlobalId must be a 22-character IFC base-64 string. Auto-fix the format in the app; at the source, avoid post-processing that rewrites GUIDs.',
-  RULE_ORPHAN_ELEMENT: 'Place the element inside a spatial container (storey or space) so it appears in the model tree and in downstream tools.',
-  RULE_WRONG_CONTAINER: 'Move the element into the correct spatial container — physical building elements belong in a storey (or space), not directly under Site or Project.',
-  RULE_BROKEN_AGGREGATE: 'Fix the broken aggregation relationship — this is almost always an export/interop artefact, so re-export from the authoring tool.',
-  RULE_SPATIAL_HIERARCHY: 'Ensure the spatial structure follows Project ▸ Site ▸ Building ▸ Storey. Fix it in the authoring tool’s project setup before export.',
-  RULE_CIRCULAR_REFERENCE: 'Remove the circular relationship — an element cannot be its own ancestor. This is an export/interop artefact; re-export from a clean copy.',
-  RULE_ELEMENT_IN_BUILDING: 'Place the element inside a storey rather than directly under the building.',
-  RULE_MISSING_TYPE: 'Associate the element with a type (IfcWallType, IfcDoorType, …) so type properties and quantities propagate.',
-  RULE_MISSING_PROPERTY_SET: 'Add the required property set(s) defined by the project’s BEP/EIR to the element before export.',
-  RULE_EMPTY_PROPERTY_VALUE: 'Fill in the empty property value — an empty property is treated as missing by downstream checks.',
-  RULE_MISSING_MATERIAL: 'Assign a material to the element so it carries material data (expected from LOD 200/300 onward).',
-  RULE_INVALID_IFC_VERSION: 'Export to a current IFC schema (IFC4 / IFC4.3) unless the recipient explicitly requires IFC2x3.',
-  RULE_ELEMENT_CLASH: 'Resolve the geometric clash between elements in the authoring tool — move, trim, or join the conflicting elements.',
-  RULE_CLASH_MEP_STRUCTURAL: 'Resolve the MEP-vs-structure clash — reroute the MEP run or coordinate a penetration/sleeve with the structural model.',
-  RULE_MISSING_PROJECT: 'Every IFC must contain exactly one IfcProject. A missing project means a broken export — re-export the full model.',
-  RULE_MISSING_BUILDING: 'Add a building to the spatial structure — define an IfcBuilding in the authoring tool’s project setup.',
-  RULE_MISSING_STOREY: 'Add at least one storey (level) under the building.',
-  RULE_EMPTY_STOREY: 'Populate the empty storey or remove it — empty storeys clutter the spatial tree and often signal mis-assigned elements.',
-  RULE_STOREY_ELEVATION_MISSING: 'Give every storey a defined elevation — it is required to place levels vertically and to generate floor plans.',
-  RULE_FILE_DESCRIPTION_MISSING: 'Set the file description (usually the MVD / view definition) in the export options — it is part of the STEP header metadata.',
-  RULE_FILE_AUTHOR_MISSING: 'Fill in the author and organisation in the export or project info — required for traceability (ISO 19650).',
-  RULE_PROJECT_LONGNAME_MISSING: 'Set the project long name (the descriptive project title) in the authoring tool’s project information.',
-  RULE_ISO19650_PROJECT_INFO: 'Complete the project metadata (long name, description, project phase/type) required by ISO 19650 information requirements.',
-  RULE_ISO19650_AUTHOR_INFO: 'Add both the author and the organisation to the export so the deliverable is traceable per ISO 19650.',
-  RULE_ISO19650_FILENAME: 'Name the export file using the ISO 19650 pattern: Project-Originator-Volume-Level-Type-Role-Number.',
-  RULE_LOD_PSET_MISSING: 'Add the property sets required at the declared LOD/LOIN level (per the project’s information delivery plan).',
-  RULE_LOD_QUANTITY_MISSING: 'Enable base-quantity export so elements carry IfcElementQuantity (area/volume/length) at the declared LOD.',
-  RULE_LOD_MATERIAL_LAYER_MISSING: 'Define layered construction on walls and slabs so they export an IfcMaterialLayerSetUsage at LOD 300+.',
-  RULE_MISSING_CLASSIFICATION: 'Attach a classification reference (Uniclass, OmniClass, etc.) so the element carries its standard code as IfcRelAssociatesClassification.',
-  RULE_MEP_SYSTEM_MISSING: 'Assign MEP elements to a system so they export inside an IfcSystem — needed for system-based coordination.',
-  RULE_PROXY_OVERUSE: 'Reduce IfcBuildingElementProxy elements by mapping them to proper IFC classes — proxies carry no semantic type.',
-  RULE_COORDINATE_OFFSET: 'Keep the model near the internal origin and georeference it properly, instead of modelling at large real-world coordinates.',
-  RULE_FILE_SIZE_ANOMALY: 'Reduce file weight: lower tessellation/detail, avoid embedded textures, and export only what is needed.',
+// ── Languages ─────────────────────────────────────────────────────────────────
+// `&lang=es` in the link, written by the app when the report is shared. It lives
+// in the URL, not in Accept-Language, because the page is cached per URL. An
+// unknown or missing value reads in English, like every link shared before.
+// report-texts.json is generated: scripts/worker/build-report-texts.ts.
+function reportLang(url) {
+  const l = url.searchParams.get('lang') ?? ''
+  return Object.hasOwn(REPORT_TEXTS.langs, l) ? l : 'en'
+}
+/** Text of the report page with its {{placeholders}} filled in. */
+function tx(lang, key, vars = {}) {
+  const all = { rules: REPORT_TEXTS.ruleCount, ...vars }
+  return REPORT_TEXTS.langs[lang][key].replace(/\{\{(\w+)\}\}/g, (_, k) => String(all[k] ?? ''))
+}
+function scoreLabel(score, lang) {
+  return tx(lang, score >= 90 ? 'excellent' : score >= 80 ? 'good' : score >= 60 ? 'fair' : score >= 40 ? 'poor' : 'critical')
+}
+function severityLabel(s, lang) {
+  return tx(lang, s === 'e' ? 'error' : s === 'w' ? 'warning' : 'info')
+}
+/** [name, how to fix, guide path]. Own keys only: the rule id comes from the link. */
+function ruleTexts(ruleId, lang) {
+  const rules = REPORT_TEXTS.langs[lang].rules
+  return Object.hasOwn(rules, ruleId) ? rules[ruleId] : [ruleId.replace(/^RULE_/, '').replace(/_/g, ' '), '', '']
 }
 
 /** Group issues by ruleId, errors-first. Returns [ruleId, issue[]][]. */
@@ -475,10 +442,15 @@ function groupIssues(issues) {
   )
 }
 
+/** The app in the report's language. English is the root. */
+function appUrlIn(appUrl, lang) {
+  return lang === 'en' ? appUrl : `${appUrl}${lang}/`
+}
+
 /** Render the full crawlable HTML document for a decoded report. */
-function renderReportHtml(report, selfUrl, appUrl, ogImage) {
+function renderReportHtml(report, selfUrl, appUrl, ogImage, lang) {
   const color   = scoreColor(report.score)
-  const label   = scoreLabel(report.score)
+  const label   = scoreLabel(report.score, lang)
   const total   = report.e + report.w + report.i
   const fileEsc  = esc(report.file)
   // Partial-read caveat. `u` = entities that could not be read (so they were
@@ -487,32 +459,32 @@ function renderReportHtml(report, selfUrl, appUrl, ogImage) {
   // that gets crawled, unfurled and cited — so the caveat goes in the indexed
   // description too, not only in the body where a scraper will miss it.
   const caveats = []
-  if (report.u > 0) caveats.push(`${report.u} ${report.u === 1 ? 'entity' : 'entities'} could not be read and ${report.u === 1 ? 'was' : 'were'} not checked`)
-  if (report.nr > 0) caveats.push(`${report.nr} ${report.nr === 1 ? 'check' : 'checks'} did not run`)
+  if (report.u > 0) caveats.push(tx(lang, report.u === 1 ? 'entityOne' : 'entityMany', { n: report.u }))
+  if (report.nr > 0) caveats.push(tx(lang, report.nr === 1 ? 'checkOne' : 'checkMany', { n: report.nr }))
+  const stop = lang === 'zh' || lang === 'ja' ? '。' : lang === 'th' ? ' ' : '. '
   const caveatTxt = caveats.length > 0
-    ? `${caveats.join('; ')}. The score covers the rest of the model.`
+    ? `${caveats.join('; ')}${stop}${tx(lang, 'caveatRest')}`
     : ''
 
-  const titleTxt = `IFC Health Score: ${report.score}/100 — ${report.file}`
-  const descBase = total > 0
-    ? `${report.file} scored ${report.score}/100 (${label}) on the IFC Health Check: ${report.e} errors, ${report.w} warnings, ${report.i} info.`
-    : caveatTxt
-      ? `${report.file} scored ${report.score}/100 (${label}) on the IFC Health Check — no issues found in what could be checked.`
-      : `${report.file} scored ${report.score}/100 (${label}) on the IFC Health Check — no issues found across 44 validation rules.`
-  const descTxt = `${descBase}${caveatTxt ? ` ${caveatTxt}` : ''} Validated free in the browser — no upload.`
+  const titleTxt = tx(lang, 'title', { score: report.score, file: report.file })
+  const descBase = tx(lang, total > 0 ? 'descIssues' : caveatTxt ? 'descPartial' : 'descClean', {
+    file: report.file, score: report.score, label, e: report.e, w: report.w, i: report.i,
+  })
+  const descTxt = `${descBase}${caveatTxt ? ` ${caveatTxt}` : ''} ${tx(lang, 'descFree')}`
 
   const dateTxt = (() => {
     const dte = new Date(report.ts)
-    return Number.isNaN(dte.getTime()) ? '' : dte.toISOString().slice(0, 10)
+    return Number.isNaN(dte.getTime()) ? '' : dte.toLocaleDateString(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
   })()
 
   const groups = groupIssues(report.issues)
   const circ   = 2 * Math.PI * 34
+  const validatorUrl = appUrlIn(appUrl, lang)
 
   const issuesHtml = groups.map(([ruleId, group]) => {
     const sev = group[0]?.s ?? 'i'
     const col = severityColor(sev)
-    const fix = RULE_FIX[ruleId]
+    const [name, fix, guide] = ruleTexts(ruleId, lang)
     const rows = group.slice(0, 5).map((iss) => `
             <li class="row" style="border-left-color:${col}">
               <span class="el">${esc(iss.n)}</span>
@@ -520,17 +492,17 @@ function renderReportHtml(report, selfUrl, appUrl, ogImage) {
               <p class="msg">${esc(iss.m)}</p>
             </li>`).join('')
     const more = group.length > 5
-      ? `<li class="more">+${group.length - 5} more in this group</li>`
+      ? `<li class="more">${esc(tx(lang, 'moreInGroup', { n: group.length - 5 }))}</li>`
       : ''
     return `
         <section class="group">
           <h3 class="ghead">
             <span class="dot" style="background:${col}"></span>
-            <code style="color:${col};border-color:${col}55;background:${col}1a">${esc(ruleLabel(ruleId))}</code>
-            <span class="sev">${severityLabel(sev)}</span>
+            <b class="rule" style="color:${col};border-color:${col}44;background:${col}12">${esc(name)}</b>
+            <span class="sev">${esc(severityLabel(sev, lang))}</span>
             <span class="count">${group.length}</span>
           </h3>
-          ${fix ? `<p class="fix"><span class="fixlabel">How to fix</span>${esc(fix)}</p>` : ''}
+          ${fix ? `<p class="fix"><span class="fixlabel">${esc(tx(lang, 'howToFix'))}</span>${esc(fix)}${guide ? ` <a href="${esc(appUrl + guide)}">${esc(tx(lang, 'fullGuide'))}</a>` : ''}</p>` : ''}
           <ul class="rows">${rows}${more}</ul>
         </section>`
   }).join('')
@@ -549,7 +521,7 @@ function renderReportHtml(report, selfUrl, appUrl, ogImage) {
   }).replace(/</g, '\\u003c')
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -571,72 +543,74 @@ function renderReportHtml(report, selfUrl, appUrl, ogImage) {
 <meta name="twitter:image" content="${esc(ogImage)}">
 <script type="application/ld+json">${jsonLd}</script>
 <style>
-  :root{color-scheme:dark}
+  :root{color-scheme:light}
   *{box-sizing:border-box}
-  body{margin:0;background:#0d0f12;color:#e6e8eb;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:40px 16px}
+  body{margin:0;background:#F4F3F0;color:#1C1B16;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:40px 16px}
   .wrap{max-width:680px;margin:0 auto}
   .brand{display:flex;align-items:center;gap:8px;margin-bottom:28px}
-  .brand b{font-size:13px;font-weight:600;color:#aab1ba}
-  .tag{font-size:10px;padding:2px 6px;border:1px solid #2a2f36;border-radius:4px;color:#737b85;font-family:monospace}
-  .hero{display:flex;align-items:center;gap:24px;border:1px solid ${color}44;background:${color}0f;border-radius:16px;padding:24px;margin-bottom:16px}
+  .brand b{font-size:14px;font-weight:600;color:#4E4D48}
+  .tag{font-size:12px;padding:2px 7px;border:1px solid #D5D4D0;border-radius:6px;color:#65635E}
+  .hero{display:flex;align-items:center;gap:24px;border:1px solid ${color}44;background:${color}0d;border-radius:16px;padding:24px;margin-bottom:16px}
   .ring{flex:none;text-align:center}
-  .ring span{display:block;font-size:11px;font-weight:600;margin-top:4px;color:${color}}
+  .ring span{display:block;font-size:13px;font-weight:600;margin-top:4px;color:${color}}
   .meta{min-width:0;flex:1}
-  .meta .file{font-size:15px;font-weight:600;margin:0 0 6px;word-break:break-word}
-  .stats{display:flex;flex-wrap:wrap;gap:12px;font-family:monospace;font-size:12px}
-  .stats .e{color:#ef4444}.stats .w{color:#F5A623}.stats .i{color:#5E9ED6}.stats .ok{color:#22c55e}
-  .when{margin-top:6px;font-size:10px;color:#737b85;font-family:monospace}
-  .group{border:1px solid #20242b;border-radius:10px;margin-bottom:10px;overflow:hidden}
-  .ghead{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;background:#151820;font-size:11px;font-weight:500}
+  .meta .file{font-size:18px;font-weight:600;margin:0 0 6px;word-break:break-word}
+  .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:500}
+  .stats .e{color:#AF2B25}.stats .w{color:#915C08}.stats .i{color:#2F6FB0}.stats .ok{color:#206B38}
+  .when{margin-top:6px;font-size:12px;color:#65635E}
+  .group{background:#FFFFFF;border:1px solid #D5D4D0;border-radius:10px;margin-bottom:10px;overflow:hidden}
+  .ghead{display:flex;align-items:center;gap:8px;margin:0;padding:8px 12px;background:#FFFFFF;font-size:13px;font-weight:500}
   .ghead .dot{width:7px;height:7px;border-radius:50%;flex:none}
-  .ghead code{font-family:monospace;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;border:1px solid}
-  .ghead .sev{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:#737b85}
-  .ghead .count{margin-left:auto;font-family:monospace;font-size:10px;color:#737b85}
-  .fix{margin:0;padding:8px 12px;background:#11141a;border-top:1px solid #20242b;font-size:12px;color:#aab1ba;line-height:1.6}
-  .fixlabel{display:inline-block;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#737b85;margin-right:8px}
+  .ghead .rule{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid}
+  .ghead .sev{font-size:12px;color:#65635E}
+  .ghead .count{margin-left:auto;font-size:13px;color:#65635E;font-variant-numeric:tabular-nums}
+  .fix{margin:0;padding:8px 12px;background:#F9F8F6;border-top:1px solid #E9E8E4;font-size:13px;color:#4E4D48;line-height:1.6}
+  .fix a{color:#00696A;font-weight:600;text-decoration:none;white-space:nowrap}
+  .fix a:hover{text-decoration:underline}
+  .fixlabel{font-weight:600;color:#1C1B16;margin-right:8px}
   .rows{list-style:none;margin:0;padding:0}
-  .row{padding:8px 12px 8px 10px;border-top:1px solid #20242b;border-left:3px solid #5E9ED6}
-  .row .el{font-size:11px;font-weight:500;margin-right:8px}
-  .row .cls{font-family:monospace;font-size:10px;color:#737b85}
-  .row .msg{margin:2px 0 0;font-size:11px;color:#aab1ba}
-  .more{padding:6px 12px;border-top:1px solid #20242b;font-size:10px;color:#737b85;background:#11141a}
-  .cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid #20242b;background:#11141a;border-radius:12px;padding:18px 20px;margin-top:24px}
+  .row{padding:8px 12px 8px 10px;border-top:1px solid #E9E8E4;border-left:3px solid #2F6FB0}
+  .row .el{font-size:13px;font-weight:500;margin-right:8px}
+  .row .cls{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#65635E}
+  .row .msg{margin:2px 0 0;font-size:13px;color:#4E4D48}
+  .more{padding:6px 12px;border-top:1px solid #E9E8E4;font-size:12px;color:#65635E;background:#F9F8F6}
+  .cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid #D5D4D0;background:#FFFFFF;border-radius:12px;padding:18px 20px;margin-top:24px}
   .cta .txt{flex:1;min-width:200px}
-  .cta .txt b{display:block;font-size:13px;margin-bottom:2px}
-  .cta .txt p{margin:0;font-size:11px;color:#aab1ba}
-  .cta a{flex:none;background:#3b82f6;color:#fff;text-decoration:none;font-size:12px;font-weight:600;padding:9px 16px;border-radius:8px}
-  .priv{text-align:center;font-size:10px;color:#737b85;margin-top:16px}
-  .ok-box{border:1px solid #22c55e44;background:#22c55e0a;border-radius:12px;padding:24px;text-align:center;margin-bottom:16px}
-  .ok-box b{color:#22c55e;font-size:13px}
-  .ok-box p{margin:6px 0 0;font-size:11px;color:#737b85}
-  .caveat{margin:0 0 18px;padding:10px 13px;border:1px solid #E5484D55;border-radius:9px;background:#E5484D14;color:#E5484D;font-size:12.5px;font-weight:600;line-height:1.45}
+  .cta .txt b{display:block;font-size:16px;margin-bottom:2px}
+  .cta .txt p{margin:0;font-size:13px;color:#4E4D48}
+  .cta a{flex:none;background:#00696A;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 18px;border-radius:8px}
+  .priv{text-align:center;font-size:12px;color:#65635E;margin-top:16px}
+  .ok-box{border:1px solid #206B3844;background:#206B380a;border-radius:12px;padding:24px;text-align:center;margin-bottom:16px}
+  .ok-box b{color:#206B38;font-size:15px}
+  .ok-box p{margin:6px 0 0;font-size:13px;color:#4E4D48}
+  .caveat{margin:0 0 18px;padding:10px 13px;border:1px solid #AF2B2555;border-radius:9px;background:#AF2B250f;color:#AF2B25;font-size:12.5px;font-weight:600;line-height:1.45}
 </style>
 </head>
 <body>
   <main class="wrap">
     <div class="brand">
-      <b>IFC Viewer Online</b><span class="tag">Shared Report</span>
+      <b>IFC Viewer Online</b><span class="tag">${esc(tx(lang, 'badge'))}</span>
     </div>
 
     <div class="hero">
       <div class="ring">
-        <svg width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Health Score ${report.score} of 100">
+        <svg width="80" height="80" viewBox="0 0 80 80" role="img" aria-label="Health Score ${report.score}/100">
           <circle cx="40" cy="40" r="34" fill="none" stroke="${color}22" stroke-width="8"/>
           <circle cx="40" cy="40" r="34" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"
             stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - report.score / 100)}" transform="rotate(-90 40 40)"/>
           <text x="40" y="46" text-anchor="middle" font-size="20" font-weight="700" font-family="monospace" fill="${color}">${report.score}</text>
         </svg>
-        <span>${label}</span>
+        <span>${esc(label)}</span>
       </div>
       <div class="meta">
         <h1 class="file">${fileEsc}</h1>
         <div class="stats">
-          ${report.e > 0 ? `<span class="e">${report.e} error${report.e !== 1 ? 's' : ''}</span>` : ''}
-          ${report.w > 0 ? `<span class="w">${report.w} warning${report.w !== 1 ? 's' : ''}</span>` : ''}
-          ${report.i > 0 ? `<span class="i">${report.i} info</span>` : ''}
-          ${total === 0 ? '<span class="ok">No issues found</span>' : ''}
+          ${report.e > 0 ? `<span class="e">${esc(tx(lang, report.e === 1 ? 'errorsOne' : 'errorsMany', { count: report.e }))}</span>` : ''}
+          ${report.w > 0 ? `<span class="w">${esc(tx(lang, report.w === 1 ? 'warningsOne' : 'warningsMany', { count: report.w }))}</span>` : ''}
+          ${report.i > 0 ? `<span class="i">${esc(tx(lang, 'infoCount', { count: report.i }))}</span>` : ''}
+          ${total === 0 ? `<span class="ok">${esc(tx(lang, 'noIssues'))}</span>` : ''}
         </div>
-        ${dateTxt ? `<div class="when">Validated ${dateTxt}</div>` : ''}
+        ${dateTxt ? `<div class="when">${esc(tx(lang, 'validatedOn', { date: dateTxt }))}</div>` : ''}
       </div>
     </div>
 
@@ -644,30 +618,28 @@ function renderReportHtml(report, selfUrl, appUrl, ogImage) {
 
     ${groups.length > 0 ? issuesHtml : `
     <div class="ok-box">
-      <b>No issues found</b>
-      <p>${caveatTxt
-        ? 'Nothing failed in the parts of this model that could be checked. That is not the same as passing all 44 validation rules — see the note above.'
-        : 'This model passed all 44 validation rules.'}</p>
+      <b>${esc(tx(lang, 'noIssues'))}</b>
+      <p>${esc(tx(lang, caveatTxt ? 'passedPart' : 'passedAll'))}</p>
     </div>`}
 
     <div class="cta">
       <div class="txt">
-        <b>Validate your own IFC model</b>
-        <p>Free · No upload · No account · 44 validation rules · Works in any browser</p>
+        <b>${esc(tx(lang, 'ctaTitle'))}</b>
+        <p>${esc(tx(lang, 'ctaText'))}</p>
       </div>
-      <a href="${esc(appUrl)}">Open IFC Viewer</a>
+      <a href="${esc(validatorUrl)}">${esc(tx(lang, 'ctaButton'))}</a>
     </div>
 
-    <p class="priv">The IFC file never left the sender’s browser. Only this Health Score was shared.</p>
+    <p class="priv">${esc(tx(lang, 'privacyNote'))}</p>
   </main>
 </body>
 </html>`
 }
 
 /** Minimal branded message page (used for expired + unreadable links). */
-function renderMessageHtml(appUrl, title, desc) {
+function renderMessageHtml(appUrl, title, desc, lang) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -675,13 +647,13 @@ function renderMessageHtml(appUrl, title, desc) {
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="noindex,follow">
 <style>
-  :root{color-scheme:dark}
-  body{margin:0;background:#0d0f12;color:#e6e8eb;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{max-width:440px;text-align:center;border:1px solid #20242b;background:#11141a;border-radius:16px;padding:32px}
+  :root{color-scheme:light}
+  body{margin:0;background:#F4F3F0;color:#1C1B16;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{max-width:440px;text-align:center;border:1px solid #D5D4D0;background:#FFFFFF;border-radius:16px;padding:32px}
   h1{font-size:18px;margin:0 0 8px}
-  p{color:#aab1ba;font-size:13px;margin:0 0 20px}
-  a{display:inline-block;background:#3b82f6;color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px}
-  .brand{font-size:12px;color:#737b85;margin-bottom:16px}
+  p{color:#4E4D48;font-size:14px;margin:0 0 20px}
+  a{display:inline-block;background:#00696A;color:#fff;text-decoration:none;font-size:13px;font-weight:600;padding:10px 18px;border-radius:8px}
+  .brand{font-size:13px;color:#65635E;margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -689,7 +661,7 @@ function renderMessageHtml(appUrl, title, desc) {
     <div class="brand">IFC Viewer Online</div>
     <h1>${esc(title)}</h1>
     <p>${esc(desc)}</p>
-    <a href="${esc(appUrl)}">Validate an IFC model</a>
+    <a href="${esc(appUrlIn(appUrl, lang))}">${esc(tx(lang, 'ctaButton'))}</a>
   </main>
 </body>
 </html>`
@@ -698,6 +670,7 @@ function renderMessageHtml(appUrl, title, desc) {
 async function handleReport(request, url, env) {
   const appUrl  = env.APP_URL  || DEFAULT_APP_URL
   const ogImage = env.OG_IMAGE_URL || DEFAULT_OG_IMAGE
+  const lang    = reportLang(url)
   // Always the PUBLIC url, never the Worker's. Behind the Vercel proxy the
   // request arrives at …workers.dev/_r, and using that origin here would put a
   // workers.dev canonical + og:url on every shared report — the exact problem
@@ -727,8 +700,9 @@ async function handleReport(request, url, env) {
       return new Response(
         renderMessageHtml(
           appUrl,
-          'This shared IFC report has expired',
-          `Shared IFC Health Check reports expire after ${maxAgeDays} days. Re-validate your model — free, in the browser, no upload.`,
+          tx(lang, 'expiredTitle'),
+          tx(lang, 'expiredText', { days: maxAgeDays }),
+          lang,
         ),
         {
           status: 410,
@@ -748,8 +722,9 @@ async function handleReport(request, url, env) {
     return new Response(
       renderMessageHtml(
         appUrl,
-        'This shared report link could not be read',
-        'The link looks incomplete or was truncated. Validate your own IFC model — free, in the browser, no upload.',
+        tx(lang, 'unreadTitle'),
+        tx(lang, 'unreadText'),
+        lang,
       ),
       {
         status: 200,
@@ -763,7 +738,7 @@ async function handleReport(request, url, env) {
   }
 
   // Valid report — render and cache hard at the edge & CDN (immutable per payload).
-  return new Response(renderReportHtml(report, selfUrl, appUrl, ogImage), {
+  return new Response(renderReportHtml(report, selfUrl, appUrl, ogImage, lang), {
     status: 200,
     headers: {
       'Content-Type':  'text/html; charset=utf-8',

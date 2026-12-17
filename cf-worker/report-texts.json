@@ -1,0 +1,2775 @@
+{
+ "ruleCount": 44,
+ "langs": {
+  "en": {
+   "badge": "Shared report",
+   "excellent": "Excellent",
+   "good": "Good",
+   "fair": "Fair",
+   "poor": "Poor",
+   "critical": "Critical",
+   "shown": "Issues · {{count}} shown",
+   "topOf": "(top {{shown}} of {{total}})",
+   "error": "error",
+   "warning": "warning",
+   "info": "info",
+   "howToFix": "How to fix",
+   "fullGuide": "Full guide →",
+   "moreInGroup": "+{{n}} more in this group",
+   "passed": "This model passed all validation rules.",
+   "ctaTitle": "Validate your own IFC model",
+   "ctaText": "Free · No upload · No account · {{rules}} validation rules · Works in any browser",
+   "ctaButton": "Open IFC Viewer",
+   "privacyNote": "The IFC file never left the sender's browser. Only this Health Score was shared.",
+   "privacyPolicy": "Privacy policy",
+   "title": "IFC Health Score: {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} scored {{score}}/100 ({{label}}) on the IFC Health Check: {{e}} errors, {{w}} warnings, {{i}} info.",
+   "descPartial": "{{file}} scored {{score}}/100 ({{label}}) on the IFC Health Check, with no issues found in what could be checked.",
+   "descClean": "{{file}} scored {{score}}/100 ({{label}}) on the IFC Health Check, with no issues found across {{rules}} validation rules.",
+   "descFree": "Validated free in the browser, with no upload.",
+   "entityOne": "1 entity could not be read and was not checked",
+   "entityMany": "{{n}} entities could not be read and were not checked",
+   "checkOne": "1 check did not run",
+   "checkMany": "{{n}} checks did not run",
+   "caveatRest": "The score covers the rest of the model.",
+   "validatedOn": "Validated {{date}}",
+   "passedAll": "This model passed all {{rules}} validation rules.",
+   "passedPart": "Nothing failed in the parts of this model that could be checked. That is not the same as passing all {{rules}} validation rules: see the note above.",
+   "expiredTitle": "This shared IFC report has expired",
+   "expiredText": "Shared reports expire after {{days}} days. Validate your model again: free, in the browser, no upload.",
+   "unreadTitle": "This shared report link could not be read",
+   "unreadText": "The link looks incomplete or was cut off. You can validate your own IFC model: free, in the browser, no upload.",
+   "noIssues": "No issues found",
+   "errorsOne": "{{count}} error",
+   "errorsMany": "{{count}} errors",
+   "warningsOne": "{{count}} warning",
+   "warningsMany": "{{count}} warnings",
+   "infoCount": "{{count}} info",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "Empty name",
+     "Give the element a meaningful Name so it is identifiable in schedules, the model tree and downstream coordination.",
+     "fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "Empty long name",
+     "Set the LongName on spaces, storeys and the building — it carries the human-readable room/level name used in schedules and COBie.",
+     "fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "Duplicate name",
+     "Make sibling element names unique (or rely on type + instance number) so elements are distinguishable in schedules and coordination.",
+     "fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "Naming convention",
+     "Rename elements to follow the project’s BEP naming pattern (usually defined in the EIR / ISO 19650 information requirements).",
+     "fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "Duplicate GUID",
+     "Every element must have a unique GlobalId. This tool can auto-fix duplicates (click Apply fix); to prevent it at the source, fix the export workflow below.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "Invalid GUID format",
+     "GlobalId must be a 22-character IFC base-64 string. This tool can auto-fix the format; at the source, avoid post-processing that rewrites GUIDs.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "Orphan element",
+     "The element is contained nowhere, not even through the assembly or element it is part of (aggregation and nesting are followed). Add an IfcRelContainedInSpatialStructure that places it in exactly one container: storey, space, site, facility or facility part. An element that is only referenced (IfcRelReferencedInSpatialStructure) is a warning: it still needs one containment.",
+     "fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "Wrong container",
+     "Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts.",
+     "fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "Broken aggregate",
+     "Fix the broken aggregation relationship — this is almost always an export/interop artefact, so re-export from the authoring tool.",
+     "fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "Spatial hierarchy",
+     "The spatial structure must nest correctly: Project ▸ Site ▸ Building ▸ Storey for buildings. In IFC 4.3, a facility (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) sits under the site or the project, and its parts (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sit under their facility.",
+     "fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "Circular reference",
+     "Remove the circular relationship — an element cannot be its own ancestor. This is an export/interop artefact; re-export from a clean copy.",
+     "fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "Element in building",
+     "A warning, not an error: the element is contained directly in IfcBuilding, which is schema-valid. Put it in a storey so it shows up per level in schedules and the model tree. Buildings with no storeys are reported by the missing-storey rule instead.",
+     "fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "Missing type",
+     "Associate the element with a type (IfcWallType, IfcDoorType, …) so type properties and quantities propagate.",
+     "fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Missing property set",
+     "Add the property sets required by the project’s BEP/EIR. Property sets on the type object count too (occurrences inherit them), so defining them once on the type is a valid fix.",
+     "fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "Empty property value",
+     "Fill in the empty property value — an empty property is treated as missing by downstream checks.",
+     "fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "Missing material",
+     "Assign a material so the element carries material data. A material on the element’s type counts (occurrences inherit it), so setting it once on the type is a valid fix.",
+     "fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "Invalid IFC version",
+     "Export to a current IFC schema (IFC4 / IFC4.3) unless the recipient explicitly requires IFC2x3.",
+     "fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "Element clash",
+     "Resolve the geometric clash between elements in the authoring tool — move, trim, or join the conflicting elements.",
+     "fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "Missing project",
+     "Every IFC must contain exactly one IfcProject. A missing project means a broken export — re-export the full model.",
+     "fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "Missing building",
+     "A building model needs an IfcBuilding in its spatial structure: add one in the authoring tool’s project setup. This is not reported for IFC 4.3 infrastructure models (road, bridge, railway, marine or other facility), which do not need a building.",
+     "fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "Missing storey",
+     "Add at least one storey (level) under the building.",
+     "fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "Empty storey",
+     "Populate the empty storey or remove it — empty storeys clutter the spatial tree and often signal mis-assigned elements.",
+     "fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "No file description",
+     "Set the file description (usually the MVD / view definition) in the export options — it is part of the STEP header metadata.",
+     "fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "No file author",
+     "Fill in the author and organisation in the export or project info — required for traceability (ISO 19650).",
+     "fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "Project has no long name",
+     "Set the project long name (the descriptive project title) in the authoring tool’s project information.",
+     "fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "Storey elevation missing",
+     "Give every storey a defined elevation — it is required to place levels vertically and to generate floor plans.",
+     "fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "ISO 19650 project info",
+     "Complete the project metadata (long name, description, project phase/type) required by ISO 19650 information requirements.",
+     "fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "ISO 19650 author info",
+     "Add both the author and the organisation to the export so the deliverable is traceable per ISO 19650.",
+     "fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "LOD Pset missing",
+     "Add the property sets required at the declared LOD/LOIN level (per the project’s information delivery plan).",
+     "fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "LOD quantities missing",
+     "Enable base-quantity export so elements carry IfcElementQuantity (area/volume/length) at the declared LOD.",
+     "fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "No material layers",
+     "Define layered construction on walls and slabs so they export an IfcMaterialLayerSetUsage at LOD 300+.",
+     "fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "Missing classification",
+     "Attach a classification reference (Uniclass, OmniClass…) as IfcRelAssociatesClassification. A classification on the element’s type counts (occurrences inherit it), so assigning it once on the type is a valid fix.",
+     "fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "MEP system missing",
+     "Any IfcSystem counts (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). If the model has no system at all you get one model-level message: enable systems or networks in the export. Otherwise, assign the listed elements to a system.",
+     "fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "MEP/structural clash",
+     "Resolve the MEP-vs-structure clash — reroute the MEP run or coordinate a penetration/sleeve with the structural model.",
+     "fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "ISO 19650 filename",
+     "Name the export file using the ISO 19650 pattern: Project-Originator-Volume-Level-Type-Role-Number.",
+     "fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "Proxy overuse",
+     "Reduce IfcBuildingElementProxy elements by mapping them to proper IFC classes — proxies carry no semantic type.",
+     "fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "Large coordinate offset",
+     "Keep geometry near a local origin and store the real-world position in IfcMapConversion (with IfcProjectedCRS). Georeferenced models (IfcMapConversion or ePset_MapConversion) only get an info note; large coordinates without georeferencing get a warning.",
+     "fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "File size anomaly",
+     "Reduce file weight: lower tessellation/detail, avoid embedded textures, and export only what is needed.",
+     "fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "Opening without host",
+     "Re-host or delete orphan IfcOpeningElement voids — every opening must cut a host element through IfcRelVoidsElement.",
+     "fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "Duplicate storey elevation",
+     "Give each IfcBuildingStorey a distinct Elevation — levels at the same height break plan generation and storey filtering.",
+     "fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "Imperial length unit",
+     "Imperial units are valid IFC (IfcConversionBasedUnit), so a feet/inch model only gets an info note stating the conversion factor. It is a warning only when a conversion factor is missing, not positive or has no SI unit: re-export with proper unit settings.",
+     "fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "Space missing floor area",
+     "Add area quantities to IfcSpace — export BaseQuantities so each space carries NetFloorArea/GrossFloorArea.",
+     "fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "Disconnected MEP segment",
+     "When no element in the model has ports, you get a single info note: connectivity can only be checked if the export writes ports (IfcDistributionPort), and Civil 3D gravity networks often have none. Per-segment warnings mean the model has ports but some segments missed a connection; fix those joints.",
+     "fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "Storey elevation out of order",
+     "Order storeys so their Elevation rises from bottom to top — out-of-order levels confuse section/plan tools and reviewers.",
+     "fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "es": {
+   "badge": "Informe compartido",
+   "excellent": "Excelente",
+   "good": "Bien",
+   "fair": "Aceptable",
+   "poor": "Mejorable",
+   "critical": "Crítico",
+   "shown": "Incidencias · {{count}} en pantalla",
+   "topOf": "(las {{shown}} primeras de {{total}})",
+   "error": "error",
+   "warning": "advertencia",
+   "info": "info",
+   "howToFix": "Cómo solucionarlo",
+   "fullGuide": "Guía completa →",
+   "moreInGroup": "+{{n}} más en este grupo",
+   "passed": "Este modelo cumple todas las reglas de validación.",
+   "ctaTitle": "Valida tu propio modelo IFC",
+   "ctaText": "Gratis · Sin subir archivos · Sin cuenta · {{rules}} reglas de validación · En cualquier navegador",
+   "ctaButton": "Abrir el visor IFC",
+   "privacyNote": "El archivo IFC nunca salió del navegador de quien lo envía. Solo se comparte este informe.",
+   "privacyPolicy": "Política de privacidad",
+   "title": "IFC Health Score: {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} obtuvo {{score}}/100 ({{label}}) en la validación IFC. Errores: {{e}}. Advertencias: {{w}}. Avisos informativos: {{i}}.",
+   "descPartial": "{{file}} obtuvo {{score}}/100 ({{label}}) en la validación IFC, sin incidencias en lo que se pudo comprobar.",
+   "descClean": "{{file}} obtuvo {{score}}/100 ({{label}}) en la validación IFC, sin incidencias en {{rules}} reglas de validación.",
+   "descFree": "Validado gratis en el navegador, sin subir el archivo.",
+   "entityOne": "1 entidad no se pudo leer ni comprobar",
+   "entityMany": "{{n}} entidades no se pudieron leer ni comprobar",
+   "checkOne": "1 comprobación no se ejecutó",
+   "checkMany": "{{n}} comprobaciones no se ejecutaron",
+   "caveatRest": "La puntuación cubre el resto del modelo.",
+   "validatedOn": "Validado el {{date}}",
+   "passedAll": "Este modelo cumple las {{rules}} reglas de validación.",
+   "passedPart": "No falló nada en la parte del modelo que se pudo comprobar. No equivale a cumplir las {{rules}} reglas de validación: lee la nota de arriba.",
+   "expiredTitle": "Este informe IFC compartido ha caducado",
+   "expiredText": "Los informes compartidos caducan a los {{days}} días. Vuelve a validar tu modelo: gratis, en el navegador y sin subir archivos.",
+   "unreadTitle": "No se pudo leer este enlace al informe",
+   "unreadText": "El enlace parece incompleto o cortado. Puedes validar tu propio modelo IFC: gratis, en el navegador y sin subir archivos.",
+   "noIssues": "Sin incidencias",
+   "errorsOne": "{{count}} error",
+   "errorsMany": "{{count}} errores",
+   "warningsOne": "{{count}} advertencia",
+   "warningsMany": "{{count}} advertencias",
+   "infoCount": "{{count}} info",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "Nombre vacío",
+     "Asigna un Nombre significativo al elemento para que sea identificable en tablas de planificación, el árbol del modelo y la coordinación posterior.",
+     "es/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "Nombre largo vacío",
+     "Define el LongName en espacios, plantas y el edificio: contiene el nombre legible de la sala/nivel que se usa en tablas y en COBie.",
+     "es/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "Nombre duplicado",
+     "Haz que los nombres de elementos hermanos sean únicos (o apóyate en tipo + número de ejemplar) para que se distingan en tablas y coordinación.",
+     "es/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "Convención de nombres",
+     "Renombra los elementos para seguir el patrón de nomenclatura del BEP del proyecto (normalmente definido en el EIR / requisitos de información ISO 19650).",
+     "es/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "GUID duplicado",
+     "Cada elemento debe tener un GlobalId único. Esta herramienta puede corregir duplicados automáticamente (pulsa Aplicar corrección); para evitarlo en origen, corrige el flujo de exportación indicado abajo.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "Formato GUID inválido",
+     "El GlobalId debe ser una cadena IFC base-64 de 22 caracteres. Esta herramienta puede corregir el formato automáticamente; en origen, evita el posprocesado que reescribe GUID.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "Elemento huérfano",
+     "El elemento no está contenido en ningún sitio, ni siquiera a través del conjunto o elemento del que forma parte (se siguen la agregación y el anidamiento). Añade una IfcRelContainedInSpatialStructure que lo coloque en exactamente un contenedor: planta, espacio, emplazamiento, instalación o parte de instalación. Un elemento solo referenciado (IfcRelReferencedInSpatialStructure) es un aviso: sigue necesitando una contención.",
+     "es/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "Contenedor incorrecto",
+     "Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes.",
+     "es/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "Agregación rota",
+     "Corrige la relación de agregación rota: casi siempre es un artefacto de exportación/interoperabilidad, así que vuelve a exportar desde la herramienta de autoría.",
+     "es/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "Jerarquía espacial",
+     "La estructura espacial debe anidarse bien: Proyecto ▸ Emplazamiento ▸ Edificio ▸ Planta en edificios. En IFC 4.3, una instalación (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) va bajo el emplazamiento o el proyecto, y sus partes (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) bajo su instalación.",
+     "es/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "Referencia circular",
+     "Elimina la relación circular: un elemento no puede ser su propio ancestro. Es un artefacto de exportación/interoperabilidad; vuelve a exportar desde una copia limpia.",
+     "es/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "Elemento en edificio",
+     "Es un aviso, no un error: el elemento está contenido directamente en IfcBuilding, lo que es válido según el esquema. Ponlo en una planta para que aparezca por nivel en las tablas y en el árbol del modelo. Los edificios sin plantas los informa la regla de planta ausente.",
+     "es/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "Tipo faltante",
+     "Asocia el elemento a un tipo (IfcWallType, IfcDoorType, …) para que se propaguen las propiedades y cantidades de tipo.",
+     "es/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Pset faltante",
+     "Añade los conjuntos de propiedades que exige el BEP/EIR del proyecto. Los Psets del objeto tipo también cuentan (las instancias los heredan), así que definirlos una vez en el tipo es una corrección válida.",
+     "es/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "Valor de propiedad vacío",
+     "Rellena el valor de propiedad vacío: las comprobaciones posteriores tratan una propiedad vacía como ausente.",
+     "es/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "Material faltante",
+     "Asigna un material para que el elemento lleve datos de material. Un material en el tipo del elemento cuenta (las instancias lo heredan), así que definirlo una vez en el tipo es una corrección válida.",
+     "es/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "Versión IFC inválida",
+     "Exporta a un esquema IFC actual (IFC4 / IFC4.3) salvo que el destinatario exija explícitamente IFC2x3.",
+     "es/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "Colisión de elementos",
+     "Resuelve la interferencia geométrica entre elementos en la herramienta de autoría: mueve, recorta o une los elementos en conflicto.",
+     "es/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "Proyecto faltante",
+     "Todo IFC debe contener exactamente un IfcProject. Que falte indica una exportación rota: vuelve a exportar el modelo completo.",
+     "es/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "Edificio faltante",
+     "Un modelo de edificio necesita un IfcBuilding en su estructura espacial: añádelo en la configuración del proyecto de la herramienta de autoría. No se informa en modelos de infraestructura IFC 4.3 (carretera, puente, ferrocarril, instalación marítima u otra), que no necesitan edificio.",
+     "es/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "Planta faltante",
+     "Añade al menos una planta (nivel) bajo el edificio.",
+     "es/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "Planta vacía",
+     "Rellena la planta vacía o elimínala: las plantas vacías saturan el árbol espacial y a menudo indican elementos mal asignados.",
+     "es/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "Sin descripción de archivo",
+     "Define la descripción del archivo (normalmente el MVD / definición de vista) en las opciones de exportación: forma parte de los metadatos de cabecera STEP.",
+     "es/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "Sin autor de archivo",
+     "Rellena el autor y la organización en la exportación o en la info del proyecto: es necesario para la trazabilidad (ISO 19650).",
+     "es/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "Proyecto sin nombre largo",
+     "Define el nombre largo del proyecto (el título descriptivo del proyecto) en la información del proyecto de la herramienta de autoría.",
+     "es/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "Elevación de planta faltante",
+     "Da a cada planta una elevación definida: es necesaria para situar los niveles verticalmente y para generar plantas de planta.",
+     "es/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "Info proyecto ISO 19650",
+     "Completa los metadatos del proyecto (nombre largo, descripción, fase/tipo de proyecto) requeridos por los requisitos de información de la ISO 19650.",
+     "es/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "Info autor ISO 19650",
+     "Añade tanto el autor como la organización a la exportación para que el entregable sea trazable según la ISO 19650.",
+     "es/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "Pset LOD faltante",
+     "Añade los conjuntos de propiedades requeridos en el nivel de LOD/LOIN declarado (según el plan de entrega de información del proyecto).",
+     "es/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "Cantidades LOD faltantes",
+     "Activa la exportación de cantidades base para que los elementos porten IfcElementQuantity (área/volumen/longitud) en el LOD declarado.",
+     "es/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "Sin capas de material",
+     "Define una construcción por capas en muros y losas para que exporten un IfcMaterialLayerSetUsage en LOD 300+.",
+     "es/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "Clasificación faltante",
+     "Asocia una referencia de clasificación (Uniclass, OmniClass…) como IfcRelAssociatesClassification. Una clasificación en el tipo del elemento cuenta (las instancias la heredan), así que asignarla una vez en el tipo es una corrección válida.",
+     "es/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "Sistema MEP faltante",
+     "Cuenta cualquier IfcSystem (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Si el modelo no tiene ningún sistema, recibes un único mensaje a nivel de modelo: activa los sistemas o redes en la exportación. Si no, asigna los elementos listados a un sistema.",
+     "es/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "Colisión MEP/estructura",
+     "Resuelve la interferencia MEP-estructura: redirige el trazado MEP o coordina una penetración/pasamuros con el modelo estructural.",
+     "es/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "Nombre archivo ISO 19650",
+     "Nombra el archivo de exportación con el patrón ISO 19650: Proyecto-Originador-Volumen-Nivel-Tipo-Rol-Número.",
+     "es/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "Exceso de elementos proxy",
+     "Reduce los elementos IfcBuildingElementProxy asignándolos a clases IFC adecuadas: los proxies no portan un tipo semántico.",
+     "es/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "Desfase de coordenadas",
+     "Mantén la geometría cerca de un origen local y guarda la posición real en IfcMapConversion (con IfcProjectedCRS). Los modelos georreferenciados (IfcMapConversion o ePset_MapConversion) solo reciben una nota informativa; las coordenadas grandes sin georreferencia reciben un aviso.",
+     "es/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "Anomalía de tamaño de archivo",
+     "Reduce el peso del archivo: baja la teselación/detalle, evita texturas incrustadas y exporta solo lo necesario.",
+     "es/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "Abertura sin host",
+     "Revincula o elimina los IfcOpeningElement huérfanos — todo hueco debe cortar un elemento anfitrión mediante IfcRelVoidsElement.",
+     "es/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "Elevación de planta duplicada",
+     "Asigna una Elevation distinta a cada IfcBuildingStorey — las plantas con la misma cota rompen la generación de planos y el filtrado por planta.",
+     "es/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "Unidad de longitud imperial",
+     "Las unidades imperiales son IFC válido (IfcConversionBasedUnit), así que un modelo en pies/pulgadas solo recibe una nota informativa con el factor de conversión. Solo es un aviso cuando falta un factor de conversión, no es positivo o no tiene unidad SI: vuelve a exportar con una configuración de unidades correcta.",
+     "es/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "Espacio sin área de suelo",
+     "Añade cantidades de área a los IfcSpace — exporta BaseQuantities para que cada espacio lleve NetFloorArea/GrossFloorArea.",
+     "es/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "Segmento MEP desconectado",
+     "Si ningún elemento del modelo tiene puertos, recibes una sola nota informativa: la conectividad solo se puede comprobar si la exportación escribe puertos (IfcDistributionPort), y las redes por gravedad de Civil 3D a menudo no los tienen. Los avisos por segmento indican que hay puertos pero algunos segmentos quedaron sin conectar; corrige esas uniones.",
+     "es/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "Plantas fuera de orden",
+     "Ordena las plantas para que su Elevation crezca de abajo arriba — las cotas desordenadas confunden a las herramientas de sección/plano y a los revisores.",
+     "es/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Booleano guardado como texto",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Property set vacío",
+     "",
+     ""
+    ]
+   }
+  },
+  "de": {
+   "badge": "Geteilter Bericht",
+   "excellent": "Sehr gut",
+   "good": "Gut",
+   "fair": "Befriedigend",
+   "poor": "Schwach",
+   "critical": "Kritisch",
+   "shown": "Probleme · {{count}} angezeigt",
+   "topOf": "(die ersten {{shown}} von {{total}})",
+   "error": "Fehler",
+   "warning": "Warnung",
+   "info": "Info",
+   "howToFix": "So beheben",
+   "fullGuide": "Vollständige Anleitung →",
+   "moreInGroup": "+{{n}} weitere in dieser Gruppe",
+   "passed": "Dieses Modell erfüllt alle Prüfregeln.",
+   "ctaTitle": "Prüfen Sie Ihr eigenes IFC-Modell",
+   "ctaText": "Kostenlos · Kein Upload · Kein Konto · {{rules}} Prüfregeln · In jedem Browser",
+   "ctaButton": "IFC-Viewer öffnen",
+   "privacyNote": "Die IFC-Datei hat den Browser des Absenders nie verlassen. Geteilt wurde nur dieser Bericht.",
+   "privacyPolicy": "Datenschutz",
+   "title": "IFC Health Score: {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} erreichte {{score}}/100 ({{label}}) in der IFC-Prüfung. Fehler: {{e}}. Warnungen: {{w}}. Hinweise: {{i}}.",
+   "descPartial": "{{file}} erreichte {{score}}/100 ({{label}}) in der IFC-Prüfung, ohne Probleme im prüfbaren Teil.",
+   "descClean": "{{file}} erreichte {{score}}/100 ({{label}}) in der IFC-Prüfung, ohne Probleme bei {{rules}} Prüfregeln.",
+   "descFree": "Kostenlos im Browser geprüft, ohne Upload.",
+   "entityOne": "1 Entität konnte nicht gelesen und daher nicht geprüft werden",
+   "entityMany": "{{n}} Entitäten konnten nicht gelesen und daher nicht geprüft werden",
+   "checkOne": "1 Prüfung wurde nicht ausgeführt",
+   "checkMany": "{{n}} Prüfungen wurden nicht ausgeführt",
+   "caveatRest": "Die Bewertung gilt für den Rest des Modells.",
+   "validatedOn": "Geprüft am {{date}}",
+   "passedAll": "Dieses Modell erfüllt alle {{rules}} Prüfregeln.",
+   "passedPart": "Im prüfbaren Teil des Modells ist nichts fehlgeschlagen. Das bedeutet nicht, dass alle {{rules}} Prüfregeln erfüllt sind: siehe Hinweis oben.",
+   "expiredTitle": "Dieser geteilte IFC-Bericht ist abgelaufen",
+   "expiredText": "Geteilte Berichte laufen nach {{days}} Tagen ab. Prüfen Sie Ihr Modell erneut: kostenlos, im Browser, ohne Upload.",
+   "unreadTitle": "Dieser Berichtslink konnte nicht gelesen werden",
+   "unreadText": "Der Link ist offenbar unvollständig oder abgeschnitten. Sie können Ihr eigenes IFC-Modell prüfen: kostenlos, im Browser, ohne Upload.",
+   "noIssues": "Keine Probleme gefunden",
+   "errorsOne": "{{count}} Fehler",
+   "errorsMany": "{{count}} Fehler",
+   "warningsOne": "{{count}} Warnung",
+   "warningsMany": "{{count}} Warnungen",
+   "infoCount": "{{count}} Info",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "Leerer Name",
+     "Geben Sie dem Element einen aussagekräftigen Namen, damit es in Listen, im Modellbaum und in der nachgelagerten Koordination identifizierbar ist.",
+     "de/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "Leerer Langname",
+     "Setzen Sie den LongName an Räumen, Geschossen und dem Gebäude — er trägt den lesbaren Raum-/Geschossnamen, der in Listen und COBie verwendet wird.",
+     "de/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "Doppelter Name",
+     "Machen Sie Namen gleichgeordneter Elemente eindeutig (oder stützen Sie sich auf Typ + Exemplarnummer), damit Elemente in Listen und Koordination unterscheidbar sind.",
+     "de/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "Namenskonvention",
+     "Benennen Sie Elemente nach dem Benennungsschema des BEP (üblicherweise in den EIR / ISO-19650-Informationsanforderungen definiert) um.",
+     "de/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "Doppelte GUID",
+     "Jedes Element muss eine eindeutige GlobalId haben. Dieses Tool kann Duplikate automatisch beheben (auf Korrektur anwenden klicken); um es an der Quelle zu verhindern, korrigieren Sie den Export-Workflow unten.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "Ungültiges GUID-Format",
+     "Die GlobalId muss eine 22-stellige IFC-Base-64-Zeichenfolge sein. Dieses Tool kann das Format automatisch beheben; vermeiden Sie an der Quelle eine Nachbearbeitung, die GUIDs umschreibt.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "Verwaistes Element",
+     "Das Element ist nirgends enthalten, auch nicht über die Baugruppe oder das Element, zu dem es gehört (Aggregation und Verschachtelung werden verfolgt). Fügen Sie eine IfcRelContainedInSpatialStructure hinzu, die es in genau einen Container legt: Geschoss, Raum, Grundstück, Bauwerk oder Bauwerksteil. Ein nur referenziertes Element (IfcRelReferencedInSpatialStructure) ist eine Warnung: Es braucht trotzdem eine Enthaltung.",
+     "de/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "Falscher Container",
+     "Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu.",
+     "de/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "Beschädigte Aggregation",
+     "Beheben Sie die fehlerhafte Aggregationsbeziehung — fast immer ein Export-/Interop-Artefakt, exportieren Sie daher aus dem Autorenwerkzeug neu.",
+     "de/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "Räumliche Hierarchie",
+     "Die räumliche Struktur muss korrekt verschachtelt sein: Projekt ▸ Grundstück ▸ Gebäude ▸ Geschoss bei Gebäuden. In IFC 4.3 liegt ein Bauwerk (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) unter dem Grundstück oder dem Projekt, und seine Teile (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) unter ihrem Bauwerk.",
+     "de/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "Zirkuläre Referenz",
+     "Entfernen Sie die zirkuläre Beziehung — ein Element kann nicht sein eigener Vorfahr sein. Dies ist ein Export-/Interop-Artefakt; exportieren Sie aus einer sauberen Kopie neu.",
+     "de/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "Element im Gebäude",
+     "Eine Warnung, kein Fehler: Das Element ist direkt in IfcBuilding enthalten, was schemakonform ist. Legen Sie es in ein Geschoss, damit es in Listen und im Modellbaum je Ebene erscheint. Gebäude ohne Geschosse meldet stattdessen die Regel für fehlende Geschosse.",
+     "de/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "Fehlender Typ",
+     "Verknüpfen Sie das Element mit einem Typ (IfcWallType, IfcDoorType, …), damit Typeigenschaften und Mengen weitergegeben werden.",
+     "de/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Fehlendes Pset",
+     "Fügen Sie die vom BEP/AIA des Projekts geforderten Eigenschaftssätze hinzu. Psets am Typobjekt zählen ebenfalls (Exemplare erben sie), daher ist es eine gültige Korrektur, sie einmal am Typ zu definieren.",
+     "de/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "Leerer Eigenschaftswert",
+     "Füllen Sie den leeren Eigenschaftswert aus — eine leere Eigenschaft wird von nachgelagerten Prüfungen als fehlend behandelt.",
+     "de/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "Fehlendes Material",
+     "Weisen Sie ein Material zu, damit das Element Materialdaten trägt. Ein Material am Typ des Elements zählt (Exemplare erben es), daher ist es eine gültige Korrektur, es einmal am Typ festzulegen.",
+     "de/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "Ungültige IFC-Version",
+     "Exportieren Sie in ein aktuelles IFC-Schema (IFC4 / IFC4.3), sofern der Empfänger nicht ausdrücklich IFC2x3 verlangt.",
+     "de/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "Elementkollision",
+     "Lösen Sie die geometrische Kollision zwischen Elementen im Autorenwerkzeug — verschieben, stutzen oder verbinden Sie die kollidierenden Elemente.",
+     "de/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "Fehlendes Projekt",
+     "Jede IFC muss genau ein IfcProject enthalten. Ein fehlendes Projekt bedeutet einen fehlerhaften Export — exportieren Sie das vollständige Modell neu.",
+     "de/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "Fehlendes Gebäude",
+     "Ein Gebäudemodell braucht ein IfcBuilding in seiner räumlichen Struktur: Legen Sie es in der Projekteinrichtung des Autorenwerkzeugs an. Für IFC-4.3-Infrastrukturmodelle (Straße, Brücke, Bahn, Hafen- oder anderes Bauwerk), die kein Gebäude brauchen, wird dies nicht gemeldet.",
+     "de/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "Fehlendes Geschoss",
+     "Fügen Sie mindestens ein Geschoss (Ebene) unter dem Gebäude hinzu.",
+     "de/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "Leeres Geschoss",
+     "Füllen Sie das leere Geschoss oder entfernen Sie es — leere Geschosse überladen den räumlichen Baum und deuten oft auf falsch zugeordnete Elemente hin.",
+     "de/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "Keine Dateibeschreibung",
+     "Setzen Sie die Dateibeschreibung (üblicherweise das MVD / die Sichtdefinition) in den Exportoptionen — sie ist Teil der STEP-Kopfmetadaten.",
+     "de/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "Kein Dateiautor",
+     "Füllen Sie Autor und Organisation im Export oder in der Projektinfo aus — für die Rückverfolgbarkeit erforderlich (ISO 19650).",
+     "de/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "Projekt ohne Langname",
+     "Setzen Sie den langen Projektnamen (den beschreibenden Projekttitel) in den Projektinformationen des Autorenwerkzeugs.",
+     "de/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "Geschossebene fehlt",
+     "Geben Sie jedem Geschoss eine definierte Höhe — sie ist erforderlich, um Ebenen vertikal zu platzieren und Grundrisse zu erzeugen.",
+     "de/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "ISO 19650 Projektinfo",
+     "Vervollständigen Sie die Projektmetadaten (langer Name, Beschreibung, Projektphase/-typ), die von den ISO-19650-Informationsanforderungen verlangt werden.",
+     "de/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "ISO 19650 Autoreninfo",
+     "Fügen Sie sowohl Autor als auch Organisation zum Export hinzu, damit das Lieferobjekt gemäß ISO 19650 rückverfolgbar ist.",
+     "de/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "LOD-Pset fehlt",
+     "Fügen Sie die auf der deklarierten LOD/LOIN-Stufe geforderten Eigenschaftssätze hinzu (gemäß dem Informationslieferungsplan des Projekts).",
+     "de/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "LOD-Mengen fehlen",
+     "Aktivieren Sie den Export von Basismengen, damit Elemente IfcElementQuantity (Fläche/Volumen/Länge) auf der deklarierten LOD-Stufe tragen.",
+     "de/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "Keine Materialschichten",
+     "Definieren Sie einen Schichtaufbau an Wänden und Decken, damit sie bei LOD 300+ ein IfcMaterialLayerSetUsage exportieren.",
+     "de/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "Klassifikation fehlt",
+     "Verknüpfen Sie eine Klassifikationsreferenz (Uniclass, OmniClass…) über IfcRelAssociatesClassification. Eine Klassifikation am Typ des Elements zählt (Exemplare erben sie), daher ist es eine gültige Korrektur, sie einmal am Typ zuzuweisen.",
+     "de/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "MEP-System fehlt",
+     "Jedes IfcSystem zählt (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Hat das Modell gar kein System, erhalten Sie eine einzige Meldung auf Modellebene: Aktivieren Sie Systeme oder Netze im Export. Andernfalls ordnen Sie die aufgeführten Elemente einem System zu.",
+     "de/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "MEP/Struktur-Kollision",
+     "Lösen Sie die TGA-Tragwerk-Kollision — verlegen Sie die TGA-Trasse um oder koordinieren Sie eine Durchdringung/Hülse mit dem Tragwerksmodell.",
+     "de/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "ISO 19650 Dateiname",
+     "Benennen Sie die Exportdatei nach dem ISO-19650-Schema: Projekt-Urheber-Volumen-Ebene-Typ-Rolle-Nummer.",
+     "de/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "Proxy-Überbenutzung",
+     "Reduzieren Sie IfcBuildingElementProxy-Elemente, indem Sie sie passenden IFC-Klassen zuordnen — Proxys tragen keinen semantischen Typ.",
+     "de/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "Großer Koordinatenversatz",
+     "Halten Sie die Geometrie nahe einem lokalen Ursprung und speichern Sie die reale Lage in IfcMapConversion (mit IfcProjectedCRS). Georeferenzierte Modelle (IfcMapConversion oder ePset_MapConversion) erhalten nur einen Info-Hinweis; große Koordinaten ohne Georeferenzierung eine Warnung.",
+     "de/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "Dateigrößen-Anomalie",
+     "Reduzieren Sie das Dateigewicht: senken Sie Tessellierung/Detail, vermeiden Sie eingebettete Texturen und exportieren Sie nur das Nötige.",
+     "de/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "Öffnung ohne Host",
+     "Verwaiste IfcOpeningElement-Aussparungen neu zuordnen oder löschen — jede Öffnung muss über IfcRelVoidsElement ein Wirtselement durchdringen.",
+     "de/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "Duplizierte Geschosshöhe",
+     "Geben Sie jedem IfcBuildingStorey eine eindeutige Elevation — Geschosse mit gleicher Höhe stören Plangenerierung und Geschossfilter.",
+     "de/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "Imperiale Längeneinheit",
+     "Imperiale Einheiten sind gültiges IFC (IfcConversionBasedUnit), daher erhält ein Modell in Fuß/Zoll nur einen Info-Hinweis mit dem Umrechnungsfaktor. Eine Warnung gibt es nur, wenn ein Umrechnungsfaktor fehlt, nicht positiv ist oder keine SI-Einheit hat: Exportieren Sie mit korrekten Einheiteneinstellungen erneut.",
+     "de/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "Raum ohne Bodenfläche",
+     "Ergänzen Sie Flächenmengen an IfcSpace — exportieren Sie BaseQuantities, damit jeder Raum NetFloorArea/GrossFloorArea trägt.",
+     "de/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "Getrenntes MEP-Segment",
+     "Hat kein Element im Modell Ports, erhalten Sie einen einzigen Info-Hinweis: Konnektivität lässt sich nur prüfen, wenn der Export Ports (IfcDistributionPort) schreibt, und Freispiegelnetze aus Civil 3D haben oft keine. Warnungen je Segment bedeuten, dass Ports vorhanden sind, aber einige Segmente nicht verbunden wurden; korrigieren Sie diese Anschlüsse.",
+     "de/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "Geschosse in falscher Reihenfolge",
+     "Ordnen Sie Geschosse so, dass ihre Elevation von unten nach oben steigt — vertauschte Höhen verwirren Schnitt-/Plan-Werkzeuge und Prüfer.",
+     "de/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "fr": {
+   "badge": "Rapport partagé",
+   "excellent": "Excellent",
+   "good": "Bien",
+   "fair": "Moyen",
+   "poor": "Faible",
+   "critical": "Critique",
+   "shown": "Problèmes · {{count}} affichés",
+   "topOf": "(les {{shown}} premiers sur {{total}})",
+   "error": "erreur",
+   "warning": "avertissement",
+   "info": "info",
+   "howToFix": "Comment corriger",
+   "fullGuide": "Guide complet →",
+   "moreInGroup": "+{{n}} de plus dans ce groupe",
+   "passed": "Cette maquette respecte toutes les règles de validation.",
+   "ctaTitle": "Validez votre propre maquette IFC",
+   "ctaText": "Gratuit · Sans envoi · Sans compte · {{rules}} règles de validation · Dans tout navigateur",
+   "ctaButton": "Ouvrir la visionneuse IFC",
+   "privacyNote": "Le fichier IFC n’a jamais quitté le navigateur de l’expéditeur. Seul ce rapport est partagé.",
+   "privacyPolicy": "Politique de confidentialité",
+   "title": "IFC Health Score : {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} obtient {{score}}/100 ({{label}}) à la validation IFC. Erreurs : {{e}}. Avertissements : {{w}}. Infos : {{i}}.",
+   "descPartial": "{{file}} obtient {{score}}/100 ({{label}}) à la validation IFC, sans problème dans la partie vérifiable.",
+   "descClean": "{{file}} obtient {{score}}/100 ({{label}}) à la validation IFC, sans problème sur {{rules}} règles de validation.",
+   "descFree": "Validé gratuitement dans le navigateur, sans envoi.",
+   "entityOne": "1 entité n’a pas pu être lue ni vérifiée",
+   "entityMany": "{{n}} entités n’ont pas pu être lues ni vérifiées",
+   "checkOne": "1 contrôle n’a pas été exécuté",
+   "checkMany": "{{n}} contrôles n’ont pas été exécutés",
+   "caveatRest": "Le score porte sur le reste de la maquette.",
+   "validatedOn": "Validé le {{date}}",
+   "passedAll": "Cette maquette respecte les {{rules}} règles de validation.",
+   "passedPart": "Aucun échec dans la partie vérifiable de la maquette. Cela ne revient pas à respecter les {{rules}} règles de validation : voir la note ci-dessus.",
+   "expiredTitle": "Ce rapport IFC partagé a expiré",
+   "expiredText": "Les rapports partagés expirent après {{days}} jours. Validez à nouveau votre maquette : gratuit, dans le navigateur, sans envoi.",
+   "unreadTitle": "Ce lien de rapport n’a pas pu être lu",
+   "unreadText": "Le lien semble incomplet ou tronqué. Vous pouvez valider votre propre maquette IFC : gratuit, dans le navigateur, sans envoi.",
+   "noIssues": "Aucun problème trouvé",
+   "errorsOne": "{{count}} erreur",
+   "errorsMany": "{{count}} erreurs",
+   "warningsOne": "{{count}} avertissement",
+   "warningsMany": "{{count}} avertissements",
+   "infoCount": "{{count}} info",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "Nom vide",
+     "Donnez un Nom explicite à l’élément pour qu’il soit identifiable dans les nomenclatures, l’arborescence du modèle et la coordination en aval.",
+     "fr/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "Nom long vide",
+     "Définissez le LongName sur les espaces, étages et le bâtiment : il porte le nom lisible de la pièce/du niveau utilisé dans les nomenclatures et COBie.",
+     "fr/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "Nom dupliqué",
+     "Rendez uniques les noms des éléments frères (ou appuyez-vous sur type + numéro d’occurrence) afin qu’ils soient distinguables dans les nomenclatures et la coordination.",
+     "fr/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "Convention de nommage",
+     "Renommez les éléments selon le modèle de nommage du BEP du projet (généralement défini dans l’EIR / les exigences d’information ISO 19650).",
+     "fr/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "GUID dupliqué",
+     "Chaque élément doit avoir un GlobalId unique. Cet outil peut corriger automatiquement les doublons (cliquez sur Appliquer la correction) ; pour l’éviter à la source, corrigez le flux d’export ci-dessous.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "Format GUID invalide",
+     "Le GlobalId doit être une chaîne IFC base-64 de 22 caractères. Cet outil peut corriger automatiquement le format ; à la source, évitez tout post-traitement qui réécrit les GUID.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "Élément orphelin",
+     "L’élément n’est contenu nulle part, pas même via l’assemblage ou l’élément dont il fait partie (l’agrégation et l’imbrication sont suivies). Ajoutez une IfcRelContainedInSpatialStructure qui le place dans exactement un conteneur : étage, espace, site, ouvrage ou partie d’ouvrage. Un élément seulement référencé (IfcRelReferencedInSpatialStructure) est un avertissement : il lui faut quand même un confinement.",
+     "fr/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "Conteneur incorrect",
+     "Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties.",
+     "fr/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "Agrégation brisée",
+     "Corrigez la relation d’agrégation rompue : c’est presque toujours un artefact d’export/interopérabilité, réexportez donc depuis l’outil de création.",
+     "fr/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "Hiérarchie spatiale",
+     "La structure spatiale doit être bien imbriquée : Projet ▸ Site ▸ Bâtiment ▸ Étage pour les bâtiments. En IFC 4.3, un ouvrage (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) se place sous le site ou le projet, et ses parties (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sous leur ouvrage.",
+     "fr/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "Référence circulaire",
+     "Supprimez la relation circulaire : un élément ne peut pas être son propre ancêtre. C’est un artefact d’export/interopérabilité ; réexportez depuis une copie propre.",
+     "fr/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "Élément dans bâtiment",
+     "Avertissement, pas une erreur : l’élément est contenu directement dans IfcBuilding, ce qui est valide selon le schéma. Placez-le dans un étage pour qu’il apparaisse par niveau dans les nomenclatures et l’arborescence. Les bâtiments sans étage sont signalés par la règle d’étage manquant.",
+     "fr/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "Type manquant",
+     "Associez l’élément à un type (IfcWallType, IfcDoorType, …) pour que les propriétés et quantités de type se propagent.",
+     "fr/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Pset manquant",
+     "Ajoutez les jeux de propriétés exigés par le BEP/EIR du projet. Les Psets de l’objet type comptent aussi (les occurrences en héritent) : les définir une fois sur le type est une correction valide.",
+     "fr/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "Valeur de propriété vide",
+     "Renseignez la valeur de propriété vide : les vérifications en aval considèrent une propriété vide comme manquante.",
+     "fr/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "Matériau manquant",
+     "Affectez un matériau pour que l’élément porte des données de matériau. Un matériau sur le type de l’élément compte (les occurrences en héritent) : le définir une fois sur le type est une correction valide.",
+     "fr/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "Version IFC invalide",
+     "Exportez vers un schéma IFC actuel (IFC4 / IFC4.3) sauf si le destinataire exige explicitement IFC2x3.",
+     "fr/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "Conflit d'éléments",
+     "Résolvez le conflit géométrique entre éléments dans l’outil de création : déplacez, ajustez ou joignez les éléments en conflit.",
+     "fr/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "Projet manquant",
+     "Tout IFC doit contenir exactement un IfcProject. Son absence indique un export rompu : réexportez le modèle complet.",
+     "fr/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "Bâtiment manquant",
+     "Un modèle de bâtiment a besoin d’un IfcBuilding dans sa structure spatiale : ajoutez-le dans la configuration du projet de l’outil auteur. Ce n’est pas signalé pour les modèles d’infrastructure IFC 4.3 (route, pont, voie ferrée, ouvrage maritime ou autre), qui n’ont pas besoin de bâtiment.",
+     "fr/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "Étage manquant",
+     "Ajoutez au moins un étage (niveau) sous le bâtiment.",
+     "fr/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "Étage vide",
+     "Remplissez l’étage vide ou supprimez-le : les étages vides encombrent l’arborescence spatiale et signalent souvent des éléments mal affectés.",
+     "fr/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "Pas de description fichier",
+     "Définissez la description du fichier (généralement le MVD / la définition de vue) dans les options d’export : elle fait partie des métadonnées d’en-tête STEP.",
+     "fr/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "Pas d'auteur fichier",
+     "Renseignez l’auteur et l’organisation dans l’export ou l’info projet : requis pour la traçabilité (ISO 19650).",
+     "fr/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "Projet sans nom long",
+     "Définissez le nom long du projet (le titre descriptif du projet) dans les informations projet de l’outil de création.",
+     "fr/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "Élévation d'étage manquante",
+     "Donnez à chaque étage une altitude définie : elle est nécessaire pour situer les niveaux verticalement et générer les plans d’étage.",
+     "fr/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "Info projet ISO 19650",
+     "Complétez les métadonnées du projet (nom long, description, phase/type de projet) requises par les exigences d’information ISO 19650.",
+     "fr/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "Info auteur ISO 19650",
+     "Ajoutez à la fois l’auteur et l’organisation à l’export pour que le livrable soit traçable selon l’ISO 19650.",
+     "fr/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "Pset LOD manquant",
+     "Ajoutez les jeux de propriétés requis au niveau de LOD/LOIN déclaré (selon le plan de livraison de l’information du projet).",
+     "fr/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "Quantités LOD manquantes",
+     "Activez l’export des quantités de base pour que les éléments portent IfcElementQuantity (surface/volume/longueur) au LOD déclaré.",
+     "fr/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "Pas de couches de matériau",
+     "Définissez une construction en couches sur les murs et dalles pour qu’ils exportent un IfcMaterialLayerSetUsage au LOD 300+.",
+     "fr/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "Classification manquante",
+     "Associez une référence de classification (Uniclass, OmniClass…) via IfcRelAssociatesClassification. Une classification sur le type de l’élément compte (les occurrences en héritent) : l’affecter une fois sur le type est une correction valide.",
+     "fr/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "Système MEP manquant",
+     "Tout IfcSystem compte (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Si le modèle n’a aucun système, vous recevez un seul message au niveau du modèle : activez les systèmes ou réseaux à l’export. Sinon, affectez les éléments listés à un système.",
+     "fr/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "Conflit MEP/structure",
+     "Résolvez le conflit CVC-structure : reroutez le tracé CVC ou coordonnez une pénétration/un fourreau avec le modèle structurel.",
+     "fr/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "Nom de fichier ISO 19650",
+     "Nommez le fichier d’export selon le modèle ISO 19650 : Projet-Émetteur-Volume-Niveau-Type-Rôle-Numéro.",
+     "fr/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "Suremploi de proxies",
+     "Réduisez les éléments IfcBuildingElementProxy en les mappant vers des classes IFC adéquates : les proxys ne portent aucun type sémantique.",
+     "fr/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "Décalage de coordonnées",
+     "Gardez la géométrie près d’une origine locale et enregistrez la position réelle dans IfcMapConversion (avec IfcProjectedCRS). Les modèles géoréférencés (IfcMapConversion ou ePset_MapConversion) reçoivent seulement une note informative ; de grandes coordonnées sans géoréférencement donnent un avertissement.",
+     "fr/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "Anomalie de taille de fichier",
+     "Réduisez le poids du fichier : baissez la tessellation/le détail, évitez les textures incorporées et n’exportez que le nécessaire.",
+     "fr/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "Ouverture sans hôte",
+     "Re-rattachez ou supprimez les IfcOpeningElement orphelins — chaque ouverture doit percer un élément hôte via IfcRelVoidsElement.",
+     "fr/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "Élévation de niveau dupliquée",
+     "Donnez une Elevation distincte à chaque IfcBuildingStorey — des niveaux à la même cote cassent la génération de plans et le filtrage par étage.",
+     "fr/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "Unité de longueur impériale",
+     "Les unités impériales sont de l’IFC valide (IfcConversionBasedUnit) : un modèle en pieds/pouces reçoit seulement une note informative indiquant le facteur de conversion. C’est un avertissement uniquement si un facteur de conversion manque, n’est pas positif ou n’a pas d’unité SI : réexportez avec des réglages d’unités corrects.",
+     "fr/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "Espace sans surface de plancher",
+     "Ajoutez des quantités de surface aux IfcSpace — exportez les BaseQuantities pour que chaque espace porte NetFloorArea/GrossFloorArea.",
+     "fr/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "Segment MEP déconnecté",
+     "Si aucun élément du modèle n’a de ports, vous recevez une seule note informative : la connectivité ne peut être vérifiée que si l’export écrit des ports (IfcDistributionPort), et les réseaux gravitaires de Civil 3D n’en ont souvent pas. Des avertissements par segment signifient que des ports existent mais que certains segments n’ont pas été raccordés ; corrigez ces jonctions.",
+     "fr/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "Niveaux hors ordre",
+     "Ordonnez les étages pour que leur Elevation croisse du bas vers le haut — des cotes désordonnées perturbent les outils de coupe/plan et les relecteurs.",
+     "fr/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "pt": {
+   "badge": "Relatório partilhado",
+   "excellent": "Excelente",
+   "good": "Bom",
+   "fair": "Razoável",
+   "poor": "Fraco",
+   "critical": "Crítico",
+   "shown": "Problemas · {{count}} visíveis",
+   "topOf": "(os primeiros {{shown}} de {{total}})",
+   "error": "erro",
+   "warning": "aviso",
+   "info": "info",
+   "howToFix": "Como corrigir",
+   "fullGuide": "Guia completo →",
+   "moreInGroup": "+{{n}} mais neste grupo",
+   "passed": "Este modelo cumpre todas as regras de validação.",
+   "ctaTitle": "Valide o seu próprio modelo IFC",
+   "ctaText": "Grátis · Sem envio · Sem conta · {{rules}} regras de validação · Em qualquer navegador",
+   "ctaButton": "Abrir o visualizador IFC",
+   "privacyNote": "O ficheiro IFC nunca saiu do navegador de quem o enviou. Só se partilha este relatório.",
+   "privacyPolicy": "Política de privacidade",
+   "title": "IFC Health Score: {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} obteve {{score}}/100 ({{label}}) na validação IFC. Erros: {{e}}. Avisos: {{w}}. Informativos: {{i}}.",
+   "descPartial": "{{file}} obteve {{score}}/100 ({{label}}) na validação IFC, sem problemas no que foi possível verificar.",
+   "descClean": "{{file}} obteve {{score}}/100 ({{label}}) na validação IFC, sem problemas em {{rules}} regras de validação.",
+   "descFree": "Validado grátis no navegador, sem enviar o ficheiro.",
+   "entityOne": "1 entidade não pôde ser lida nem verificada",
+   "entityMany": "{{n}} entidades não puderam ser lidas nem verificadas",
+   "checkOne": "1 verificação não foi executada",
+   "checkMany": "{{n}} verificações não foram executadas",
+   "caveatRest": "A pontuação cobre o resto do modelo.",
+   "validatedOn": "Validado em {{date}}",
+   "passedAll": "Este modelo cumpre as {{rules}} regras de validação.",
+   "passedPart": "Nada falhou na parte do modelo que foi possível verificar. Não equivale a cumprir as {{rules}} regras de validação: veja a nota acima.",
+   "expiredTitle": "Este relatório IFC partilhado expirou",
+   "expiredText": "Os relatórios partilhados expiram ao fim de {{days}} dias. Valide de novo o seu modelo: grátis, no navegador, sem envio.",
+   "unreadTitle": "Não foi possível ler esta ligação para o relatório",
+   "unreadText": "A ligação parece incompleta ou cortada. Pode validar o seu próprio modelo IFC: grátis, no navegador, sem envio.",
+   "noIssues": "Nenhum problema encontrado",
+   "errorsOne": "{{count}} erro",
+   "errorsMany": "{{count}} erros",
+   "warningsOne": "{{count}} aviso",
+   "warningsMany": "{{count}} avisos",
+   "infoCount": "{{count}} info",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "Nome vazio",
+     "Atribua um Nome significativo ao elemento para que seja identificável em tabelas, na árvore do modelo e na coordenação posterior.",
+     "pt/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "Nome longo vazio",
+     "Defina o LongName em espaços, pisos e no edifício — contém o nome legível da sala/piso usado em tabelas e no COBie.",
+     "pt/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "Nome duplicado",
+     "Torne únicos os nomes de elementos irmãos (ou apoie-se em tipo + número de ocorrência) para que sejam distinguíveis em tabelas e coordenação.",
+     "pt/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "Convenção de nomes",
+     "Renomeie os elementos para seguir o padrão de nomenclatura do BEP do projeto (normalmente definido no EIR / requisitos de informação ISO 19650).",
+     "pt/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "GUID duplicado",
+     "Cada elemento deve ter um GlobalId único. Esta ferramenta pode corrigir duplicados automaticamente (clique em Aplicar correção); para evitar na origem, corrija o fluxo de exportação abaixo.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "Formato GUID inválido",
+     "O GlobalId deve ser uma cadeia IFC base-64 de 22 caracteres. Esta ferramenta pode corrigir o formato automaticamente; na origem, evite pós-processamento que reescreva GUIDs.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "Elemento órfão",
+     "O elemento não está contido em lado nenhum, nem sequer através do conjunto ou elemento de que faz parte (seguem-se a agregação e o aninhamento). Adicione uma IfcRelContainedInSpatialStructure que o coloque em exatamente um contentor: piso, espaço, terreno, infraestrutura ou parte de infraestrutura. Um elemento apenas referenciado (IfcRelReferencedInSpatialStructure) é um aviso: continua a precisar de uma contenção.",
+     "pt/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "Contentor incorreto",
+     "Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes.",
+     "pt/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "Agregação quebrada",
+     "Corrija a relação de agregação quebrada — quase sempre é um artefacto de exportação/interoperabilidade, por isso exporte novamente a partir da ferramenta de autoria.",
+     "pt/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "Hierarquia espacial",
+     "A estrutura espacial deve estar bem aninhada: Projeto ▸ Terreno ▸ Edifício ▸ Piso em edifícios. Em IFC 4.3, uma infraestrutura (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) fica sob o terreno ou o projeto, e as suas partes (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sob a sua infraestrutura.",
+     "pt/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "Referência circular",
+     "Remova a relação circular — um elemento não pode ser o seu próprio ancestral. É um artefacto de exportação/interoperabilidade; exporte novamente a partir de uma cópia limpa.",
+     "pt/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "Elemento no edifício",
+     "É um aviso, não um erro: o elemento está contido diretamente em IfcBuilding, o que é válido segundo o esquema. Coloque-o num piso para que apareça por nível nas tabelas e na árvore do modelo. Edifícios sem pisos são reportados pela regra de piso em falta.",
+     "pt/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "Tipo em falta",
+     "Associe o elemento a um tipo (IfcWallType, IfcDoorType, …) para que propriedades e quantidades de tipo se propaguem.",
+     "pt/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Pset em falta",
+     "Adicione os conjuntos de propriedades exigidos pelo BEP/EIR do projeto. Psets no objeto tipo também contam (as instâncias herdam-nos), por isso defini-los uma vez no tipo é uma correção válida.",
+     "pt/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "Valor de propriedade vazio",
+     "Preencha o valor de propriedade vazio — uma propriedade vazia é tratada como em falta pelas verificações posteriores.",
+     "pt/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "Material em falta",
+     "Atribua um material para que o elemento tenha dados de material. Um material no tipo do elemento conta (as instâncias herdam-no), por isso defini-lo uma vez no tipo é uma correção válida.",
+     "pt/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "Versão IFC inválida",
+     "Exporte para um esquema IFC atual (IFC4 / IFC4.3) a menos que o destinatário exija explicitamente IFC2x3.",
+     "pt/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "Colisão de elementos",
+     "Resolva o conflito geométrico entre elementos na ferramenta de autoria — mova, apare ou una os elementos em conflito.",
+     "pt/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "Projeto em falta",
+     "Todo IFC deve conter exatamente um IfcProject. A sua ausência indica uma exportação quebrada — exporte novamente o modelo completo.",
+     "pt/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "Edifício em falta",
+     "Um modelo de edifício precisa de um IfcBuilding na estrutura espacial: adicione-o na configuração do projeto da ferramenta de autoria. Não é reportado em modelos de infraestrutura IFC 4.3 (estrada, ponte, ferrovia, instalação marítima ou outra), que não precisam de edifício.",
+     "pt/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "Piso em falta",
+     "Adicione pelo menos um piso (nível) sob o edifício.",
+     "pt/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "Piso vazio",
+     "Preencha o piso vazio ou remova-o — pisos vazios poluem a árvore espacial e muitas vezes indicam elementos mal atribuídos.",
+     "pt/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "Sem descrição de ficheiro",
+     "Defina a descrição do arquivo (normalmente o MVD / definição de vista) nas opções de exportação — faz parte dos metadados de cabeçalho STEP.",
+     "pt/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "Sem autor de ficheiro",
+     "Preencha o autor e a organização na exportação ou na info do projeto — necessário para a rastreabilidade (ISO 19650).",
+     "pt/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "Projeto sem nome longo",
+     "Defina o nome longo do projeto (o título descritivo do projeto) nas informações do projeto da ferramenta de autoria.",
+     "pt/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "Elevação de piso em falta",
+     "Dê a cada piso uma elevação definida — é necessária para posicionar os níveis verticalmente e gerar plantas.",
+     "pt/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "Info projeto ISO 19650",
+     "Complete os metadados do projeto (nome longo, descrição, fase/tipo de projeto) exigidos pelos requisitos de informação da ISO 19650.",
+     "pt/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "Info autor ISO 19650",
+     "Adicione tanto o autor como a organização à exportação para que o entregável seja rastreável segundo a ISO 19650.",
+     "pt/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "Pset LOD em falta",
+     "Adicione os conjuntos de propriedades exigidos no nível de LOD/LOIN declarado (de acordo com o plano de entrega de informação do projeto).",
+     "pt/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "Quantidades LOD em falta",
+     "Ative a exportação de quantidades base para que os elementos transportem IfcElementQuantity (área/volume/comprimento) no LOD declarado.",
+     "pt/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "Sem camadas de material",
+     "Defina uma construção em camadas em paredes e lajes para que exportem um IfcMaterialLayerSetUsage no LOD 300+.",
+     "pt/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "Classificação em falta",
+     "Associe uma referência de classificação (Uniclass, OmniClass…) como IfcRelAssociatesClassification. Uma classificação no tipo do elemento conta (as instâncias herdam-na), por isso atribuí-la uma vez no tipo é uma correção válida.",
+     "pt/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "Sistema MEP em falta",
+     "Qualquer IfcSystem conta (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Se o modelo não tiver nenhum sistema, recebe uma única mensagem ao nível do modelo: ative os sistemas ou redes na exportação. Caso contrário, atribua os elementos listados a um sistema.",
+     "pt/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "Colisão MEP/estrutura",
+     "Resolva o conflito MEP-estrutura — redirecione o traçado MEP ou coordene uma penetração/manga com o modelo estrutural.",
+     "pt/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "Nome ficheiro ISO 19650",
+     "Nomeie o arquivo de exportação com o padrão ISO 19650: Projeto-Originador-Volume-Nível-Tipo-Função-Número.",
+     "pt/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "Uso excessivo de proxy",
+     "Reduza os elementos IfcBuildingElementProxy mapeando-os para classes IFC adequadas — os proxies não transportam um tipo semântico.",
+     "pt/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "Grande desvio de coordenadas",
+     "Mantenha a geometria perto de uma origem local e guarde a posição real em IfcMapConversion (com IfcProjectedCRS). Modelos georreferenciados (IfcMapConversion ou ePset_MapConversion) só recebem uma nota informativa; coordenadas grandes sem georreferência recebem um aviso.",
+     "pt/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "Anomalia de tamanho de ficheiro",
+     "Reduza o peso do arquivo: baixe a teselação/detalhe, evite texturas incorporadas e exporte apenas o necessário.",
+     "pt/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "Abertura sem hospedeiro",
+     "Revincule ou exclua IfcOpeningElement órfãos — toda abertura deve cortar um elemento anfitrião via IfcRelVoidsElement.",
+     "pt/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "Elevação de piso duplicada",
+     "Dê uma Elevation distinta a cada IfcBuildingStorey — pavimentos com a mesma cota quebram a geração de plantas e o filtro por pavimento.",
+     "pt/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "Unidade de comprimento imperial",
+     "As unidades imperiais são IFC válido (IfcConversionBasedUnit), por isso um modelo em pés/polegadas só recebe uma nota informativa com o fator de conversão. Só é um aviso quando falta um fator de conversão, não é positivo ou não tem unidade SI: volte a exportar com definições de unidades corretas.",
+     "pt/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "Espaço sem área de piso",
+     "Adicione quantidades de área aos IfcSpace — exporte BaseQuantities para cada espaço levar NetFloorArea/GrossFloorArea.",
+     "pt/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "Segmento MEP desconectado",
+     "Se nenhum elemento do modelo tiver portas, recebe uma única nota informativa: a conectividade só pode ser verificada se a exportação escrever portas (IfcDistributionPort), e as redes por gravidade do Civil 3D muitas vezes não as têm. Avisos por segmento indicam que há portas mas alguns segmentos ficaram sem ligação; corrija essas uniões.",
+     "pt/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "Pisos fora de ordem",
+     "Ordene os pavimentos para que sua Elevation cresça de baixo para cima — cotas fora de ordem confundem ferramentas de corte/planta e revisores.",
+     "pt/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "it": {
+   "badge": "Report condiviso",
+   "excellent": "Eccellente",
+   "good": "Buono",
+   "fair": "Discreto",
+   "poor": "Scarso",
+   "critical": "Critico",
+   "shown": "Problemi · {{count}} mostrati",
+   "topOf": "(i primi {{shown}} di {{total}})",
+   "error": "errore",
+   "warning": "avviso",
+   "info": "info",
+   "howToFix": "Come risolvere",
+   "fullGuide": "Guida completa →",
+   "moreInGroup": "+{{n}} altri in questo gruppo",
+   "passed": "Questo modello rispetta tutte le regole di validazione.",
+   "ctaTitle": "Valida il tuo modello IFC",
+   "ctaText": "Gratis · Nessun caricamento · Nessun account · {{rules}} regole di validazione · In ogni browser",
+   "ctaButton": "Apri il visualizzatore IFC",
+   "privacyNote": "Il file IFC non ha mai lasciato il browser del mittente. È condiviso solo questo report.",
+   "privacyPolicy": "Informativa sulla privacy",
+   "title": "IFC Health Score: {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} ha ottenuto {{score}}/100 ({{label}}) nella validazione IFC. Errori: {{e}}. Avvisi: {{w}}. Informativi: {{i}}.",
+   "descPartial": "{{file}} ha ottenuto {{score}}/100 ({{label}}) nella validazione IFC, senza problemi nella parte verificabile.",
+   "descClean": "{{file}} ha ottenuto {{score}}/100 ({{label}}) nella validazione IFC, senza problemi su {{rules}} regole di validazione.",
+   "descFree": "Validato gratis nel browser, senza caricare il file.",
+   "entityOne": "1 entità non è stata letta né verificata",
+   "entityMany": "{{n}} entità non sono state lette né verificate",
+   "checkOne": "1 controllo non è stato eseguito",
+   "checkMany": "{{n}} controlli non sono stati eseguiti",
+   "caveatRest": "Il punteggio copre il resto del modello.",
+   "validatedOn": "Validato il {{date}}",
+   "passedAll": "Questo modello rispetta tutte le {{rules}} regole di validazione.",
+   "passedPart": "Nessun errore nella parte verificabile del modello. Non equivale a rispettare tutte le {{rules}} regole di validazione: vedi la nota sopra.",
+   "expiredTitle": "Questo report IFC condiviso è scaduto",
+   "expiredText": "I report condivisi scadono dopo {{days}} giorni. Valida di nuovo il modello: gratis, nel browser, senza caricamento.",
+   "unreadTitle": "Impossibile leggere questo link al report",
+   "unreadText": "Il link sembra incompleto o troncato. Puoi validare il tuo modello IFC: gratis, nel browser, senza caricamento.",
+   "noIssues": "Nessun problema trovato",
+   "errorsOne": "{{count}} errore",
+   "errorsMany": "{{count}} errori",
+   "warningsOne": "{{count}} avviso",
+   "warningsMany": "{{count}} avvisi",
+   "infoCount": "{{count}} info",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "Nome vuoto",
+     "Assegna all’elemento un Nome significativo affinché sia identificabile negli abachi, nell’albero del modello e nel coordinamento a valle.",
+     "it/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "Nome lungo vuoto",
+     "Imposta il LongName su spazi, piani ed edificio: contiene il nome leggibile del locale/livello usato negli abachi e in COBie.",
+     "it/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "Nome duplicato",
+     "Rendi univoci i nomi degli elementi fratelli (o appoggiati su tipo + numero di istanza) affinché siano distinguibili negli abachi e nel coordinamento.",
+     "it/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "Convenzione di nomenclatura",
+     "Rinomina gli elementi seguendo lo schema di denominazione del BEP del progetto (di solito definito negli EIR / requisiti informativi ISO 19650).",
+     "it/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "GUID duplicato",
+     "Ogni elemento deve avere un GlobalId univoco. Questo strumento può correggere automaticamente i duplicati (clicca Applica correzione); per evitarlo all’origine, correggi il flusso di esportazione indicato sotto.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "Formato GUID non valido",
+     "Il GlobalId deve essere una stringa IFC base-64 di 22 caratteri. Questo strumento può correggere automaticamente il formato; all’origine, evita post-elaborazioni che riscrivono i GUID.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "Elemento orfano",
+     "L’elemento non è contenuto da nessuna parte, nemmeno tramite l’assieme o l’elemento di cui fa parte (aggregazione e annidamento vengono seguiti). Aggiungi una IfcRelContainedInSpatialStructure che lo collochi in esattamente un contenitore: piano, spazio, sito, opera o parte d’opera. Un elemento solo referenziato (IfcRelReferencedInSpatialStructure) è un avviso: serve comunque un contenimento.",
+     "it/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "Contenitore errato",
+     "Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti.",
+     "it/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "Aggregazione spezzata",
+     "Correggi la relazione di aggregazione interrotta — è quasi sempre un artefatto di esportazione/interoperabilità, quindi riesporta dallo strumento di authoring.",
+     "it/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "Gerarchia spaziale",
+     "La struttura spaziale deve essere annidata correttamente: Progetto ▸ Sito ▸ Edificio ▸ Piano per gli edifici. In IFC 4.3 un’opera (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) sta sotto il sito o il progetto, e le sue parti (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sotto la propria opera.",
+     "it/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "Riferimento circolare",
+     "Rimuovi la relazione circolare — un elemento non può essere antenato di se stesso. È un artefatto di esportazione/interoperabilità; riesporta da una copia pulita.",
+     "it/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "Elemento nell'edificio",
+     "È un avviso, non un errore: l’elemento è contenuto direttamente in IfcBuilding, cosa valida secondo lo schema. Mettilo in un piano perché compaia per livello negli abachi e nell’albero del modello. Gli edifici senza piani sono segnalati dalla regola del piano mancante.",
+     "it/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "Tipo mancante",
+     "Associa l’elemento a un tipo (IfcWallType, IfcDoorType, …) così che proprietà e quantità di tipo si propaghino.",
+     "it/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Pset mancante",
+     "Aggiungi i set di proprietà richiesti dal BEP/EIR del progetto. Anche i Pset sull’oggetto tipo contano (le occorrenze li ereditano), quindi definirli una volta sul tipo è una correzione valida.",
+     "it/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "Valore di proprietà vuoto",
+     "Compila il valore di proprietà vuoto — una proprietà vuota viene trattata come mancante dai controlli a valle.",
+     "it/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "Materiale mancante",
+     "Assegna un materiale perché l’elemento porti dati di materiale. Un materiale sul tipo dell’elemento conta (le occorrenze lo ereditano), quindi definirlo una volta sul tipo è una correzione valida.",
+     "it/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "Versione IFC non valida",
+     "Esporta verso uno schema IFC attuale (IFC4 / IFC4.3) a meno che il destinatario richieda esplicitamente IFC2x3.",
+     "it/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "Scontro di elementi",
+     "Risolvi l’interferenza geometrica tra elementi nello strumento di authoring — sposta, taglia o unisci gli elementi in conflitto.",
+     "it/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "Progetto mancante",
+     "Ogni IFC deve contenere esattamente un IfcProject. La sua assenza indica un’esportazione interrotta — riesporta il modello completo.",
+     "it/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "Edificio mancante",
+     "Un modello di edificio richiede un IfcBuilding nella struttura spaziale: aggiungilo nella configurazione di progetto dello strumento di authoring. Non viene segnalato per modelli di infrastruttura IFC 4.3 (strada, ponte, ferrovia, opera marittima o altra), che non richiedono un edificio.",
+     "it/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "Piano mancante",
+     "Aggiungi almeno un piano (livello) sotto l’edificio.",
+     "it/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "Piano vuoto",
+     "Popola il piano vuoto o rimuovilo — i piani vuoti ingombrano l’albero spaziale e spesso segnalano elementi mal assegnati.",
+     "it/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "Nessuna descrizione file",
+     "Imposta la descrizione del file (di solito l’MVD / definizione di vista) nelle opzioni di esportazione — fa parte dei metadati di intestazione STEP.",
+     "it/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "Nessun autore file",
+     "Compila autore e organizzazione nell’esportazione o nelle info di progetto — necessario per la tracciabilità (ISO 19650).",
+     "it/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "Progetto senza nome lungo",
+     "Imposta il nome lungo del progetto (il titolo descrittivo del progetto) nelle informazioni di progetto dello strumento di authoring.",
+     "it/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "Elevazione piano mancante",
+     "Assegna a ogni piano una quota definita — è necessaria per posizionare i livelli verticalmente e generare le piante.",
+     "it/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "Info progetto ISO 19650",
+     "Completa i metadati del progetto (nome lungo, descrizione, fase/tipo di progetto) richiesti dai requisiti informativi ISO 19650.",
+     "it/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "Info autore ISO 19650",
+     "Aggiungi sia l’autore sia l’organizzazione all’esportazione così che il deliverable sia tracciabile secondo la ISO 19650.",
+     "it/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "Pset LOD mancante",
+     "Aggiungi i set di proprietà richiesti al livello di LOD/LOIN dichiarato (secondo il piano di consegna informativa del progetto).",
+     "it/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "Quantità LOD mancanti",
+     "Attiva l’esportazione delle quantità base così che gli elementi portino IfcElementQuantity (area/volume/lunghezza) al LOD dichiarato.",
+     "it/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "Nessuno strato di materiale",
+     "Definisci una costruzione a strati su muri e solai così che esportino un IfcMaterialLayerSetUsage al LOD 300+.",
+     "it/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "Classificazione mancante",
+     "Associa un riferimento di classificazione (Uniclass, OmniClass…) come IfcRelAssociatesClassification. Una classificazione sul tipo dell’elemento conta (le occorrenze la ereditano), quindi assegnarla una volta sul tipo è una correzione valida.",
+     "it/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "Sistema MEP mancante",
+     "Conta qualsiasi IfcSystem (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Se il modello non ha alcun sistema ricevi un unico messaggio a livello di modello: attiva sistemi o reti nell’esportazione. Altrimenti assegna gli elementi elencati a un sistema.",
+     "it/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "Scontro MEP/struttura",
+     "Risolvi l’interferenza MEP-struttura — ridireziona il tracciato MEP o coordina una penetrazione/manicotto con il modello strutturale.",
+     "it/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "Nome file ISO 19650",
+     "Nomina il file di esportazione con lo schema ISO 19650: Progetto-Originatore-Volume-Livello-Tipo-Ruolo-Numero.",
+     "it/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "Uso eccessivo di proxy",
+     "Riduci gli elementi IfcBuildingElementProxy mappandoli su classi IFC adeguate — i proxy non portano alcun tipo semantico.",
+     "it/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "Grande offset di coordinate",
+     "Tieni la geometria vicino a un’origine locale e salva la posizione reale in IfcMapConversion (con IfcProjectedCRS). I modelli georeferenziati (IfcMapConversion o ePset_MapConversion) ricevono solo una nota informativa; coordinate grandi senza georeferenziazione ricevono un avviso.",
+     "it/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "Anomalia dimensione file",
+     "Riduci il peso del file: abbassa la tassellazione/dettaglio, evita texture incorporate ed esporta solo il necessario.",
+     "it/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "Apertura senza host",
+     "Ricollega o elimina gli IfcOpeningElement orfani — ogni apertura deve forare un elemento ospite tramite IfcRelVoidsElement.",
+     "it/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "Elevazione piano duplicata",
+     "Assegna una Elevation distinta a ogni IfcBuildingStorey — piani alla stessa quota rompono la generazione delle piante e il filtro per piano.",
+     "it/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "Unità di lunghezza imperiale",
+     "Le unità imperiali sono IFC valido (IfcConversionBasedUnit), quindi un modello in piedi/pollici riceve solo una nota informativa con il fattore di conversione. È un avviso solo quando un fattore di conversione manca, non è positivo o non ha un’unità SI: riesporta con impostazioni di unità corrette.",
+     "it/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "Spazio senza area del pavimento",
+     "Aggiungi quantità di area agli IfcSpace — esporta le BaseQuantities così ogni spazio porta NetFloorArea/GrossFloorArea.",
+     "it/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "Segmento MEP scollegato",
+     "Se nessun elemento del modello ha porte ricevi una sola nota informativa: la connettività si può verificare solo se l’esportazione scrive le porte (IfcDistributionPort), e le reti a gravità di Civil 3D spesso non ne hanno. Gli avvisi per segmento indicano che le porte esistono ma alcuni segmenti non sono stati collegati; correggi quei giunti.",
+     "it/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "Piani fuori ordine",
+     "Ordina i piani in modo che la loro Elevation cresca dal basso verso l’alto — quote fuori ordine confondono strumenti di sezione/pianta e revisori.",
+     "it/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "ca": {
+   "badge": "Informe compartit",
+   "excellent": "Excel·lent",
+   "good": "Bé",
+   "fair": "Acceptable",
+   "poor": "Millorable",
+   "critical": "Crític",
+   "shown": "Incidències · {{count}} en pantalla",
+   "topOf": "(les {{shown}} primeres de {{total}})",
+   "error": "error",
+   "warning": "advertència",
+   "info": "info",
+   "howToFix": "Com solucionar-ho",
+   "fullGuide": "Guia completa →",
+   "moreInGroup": "+{{n}} més en aquest grup",
+   "passed": "Aquest model compleix totes les regles de validació.",
+   "ctaTitle": "Valida el teu propi model IFC",
+   "ctaText": "Gratis · Sense pujar fitxers · Sense compte · {{rules}} regles de validació · A qualsevol navegador",
+   "ctaButton": "Obrir el visor IFC",
+   "privacyNote": "El fitxer IFC no ha sortit mai del navegador de qui l’envia. Només es comparteix aquest informe.",
+   "privacyPolicy": "Política de privacitat",
+   "title": "IFC Health Score: {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} ha obtingut {{score}}/100 ({{label}}) a la validació IFC. Errors: {{e}}. Advertències: {{w}}. Informatius: {{i}}.",
+   "descPartial": "{{file}} ha obtingut {{score}}/100 ({{label}}) a la validació IFC, sense incidències en el que s’ha pogut comprovar.",
+   "descClean": "{{file}} ha obtingut {{score}}/100 ({{label}}) a la validació IFC, sense incidències en {{rules}} regles de validació.",
+   "descFree": "Validat gratis al navegador, sense pujar el fitxer.",
+   "entityOne": "1 entitat no s’ha pogut llegir ni comprovar",
+   "entityMany": "{{n}} entitats no s’han pogut llegir ni comprovar",
+   "checkOne": "1 comprovació no s’ha executat",
+   "checkMany": "{{n}} comprovacions no s’han executat",
+   "caveatRest": "La puntuació cobreix la resta del model.",
+   "validatedOn": "Validat el {{date}}",
+   "passedAll": "Aquest model compleix les {{rules}} regles de validació.",
+   "passedPart": "No ha fallat res a la part del model que s’ha pogut comprovar. No equival a complir les {{rules}} regles de validació: llegeix la nota de dalt.",
+   "expiredTitle": "Aquest informe IFC compartit ha caducat",
+   "expiredText": "Els informes compartits caduquen al cap de {{days}} dies. Torna a validar el model: gratis, al navegador i sense pujar fitxers.",
+   "unreadTitle": "No s’ha pogut llegir aquest enllaç a l’informe",
+   "unreadText": "L’enllaç sembla incomplet o tallat. Pots validar el teu propi model IFC: gratis, al navegador i sense pujar fitxers.",
+   "noIssues": "Cap problema trobat",
+   "errorsOne": "{{count}} error",
+   "errorsMany": "{{count}} errors",
+   "warningsOne": "{{count}} advertència",
+   "warningsMany": "{{count}} advertències",
+   "infoCount": "{{count}} info",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "Nom buit",
+     "Assigna un Nom significatiu a l’element perquè sigui identificable a les taules de planificació, l’arbre del model i la coordinació posterior.",
+     "ca/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "Nom llarg buit",
+     "Defineix el LongName en espais, plantes i l’edifici: conté el nom llegible de la sala/nivell que s’usa a les taules i a COBie.",
+     "ca/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "Nom duplicat",
+     "Fes que els noms d’elements germans siguin únics (o recolza’t en tipus + número d’instància) perquè es distingeixin a taules i coordinació.",
+     "ca/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "Convenció de nomenclatura",
+     "Canvia el nom dels elements perquè segueixin el patró de nomenclatura del BEP del projecte (normalment definit als requisits d’informació EIR / ISO 19650).",
+     "ca/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "GUID duplicat",
+     "Cada element ha de tenir un GlobalId únic. Aquesta eina pot corregir automàticament els duplicats (fes clic a Aplicar correcció); per evitar-ho a l’origen, corregeix el flux d’exportació següent.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "Format GUID invàlid",
+     "El GlobalId ha de ser una cadena IFC base-64 de 22 caràcters. Aquesta eina pot corregir-ne el format automàticament; a l’origen, evita el postprocessament que reescriu els GUID.",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "Element orfe",
+     "L’element no és contingut enlloc, ni tan sols a través del conjunt o element del qual forma part (se segueixen l’agregació i la nidificació). Afegeix una IfcRelContainedInSpatialStructure que el col·loqui en exactament un contenidor: planta, espai, emplaçament, instal·lació o part d’instal·lació. Un element només referenciat (IfcRelReferencedInSpatialStructure) és un avís: encara necessita una contenció.",
+     "ca/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "Contenidor incorrecte",
+     "Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts.",
+     "ca/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "Agregació trencada",
+     "Corregeix la relació d’agregació trencada — gairebé sempre és un artefacte d’exportació/interoperabilitat, així que torna a exportar des de l’eina.",
+     "ca/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "Jerarquia espacial",
+     "L’estructura espacial ha d’estar ben niada: Projecte ▸ Emplaçament ▸ Edifici ▸ Planta en edificis. En IFC 4.3, una instal·lació (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) va sota l’emplaçament o el projecte, i les seves parts (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) sota la seva instal·lació.",
+     "ca/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "Referència circular",
+     "Elimina la relació circular — un element no pot ser el seu propi avantpassat. És un artefacte d’exportació/interoperabilitat; torna a exportar des d’una còpia neta.",
+     "ca/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "Element a l'edifici",
+     "És un avís, no un error: l’element és contingut directament a IfcBuilding, cosa vàlida segons l’esquema. Posa’l en una planta perquè surti per nivell a les taules i a l’arbre del model. Els edificis sense plantes els informa la regla de planta absent.",
+     "ca/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "Tipus que falta",
+     "Associa l’element amb un tipus (IfcWallType, IfcDoorType, …) perquè les propietats i quantitats de tipus es propaguin.",
+     "ca/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Pset que falta",
+     "Afegeix els conjunts de propietats que exigeix el BEP/EIR del projecte. Els Psets de l’objecte tipus també compten (les instàncies els hereten), així que definir-los un cop al tipus és una correcció vàlida.",
+     "ca/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "Valor de propietat buit",
+     "Omple el valor de propietat buit — una propietat buida es tracta com a absent per les comprovacions posteriors.",
+     "ca/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "Material que falta",
+     "Assigna un material perquè l’element porti dades de material. Un material al tipus de l’element compta (les instàncies l’hereten), així que definir-lo un cop al tipus és una correcció vàlida.",
+     "ca/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "Versió IFC invàlida",
+     "Exporta a un esquema IFC actual (IFC4 / IFC4.3) tret que el destinatari requereixi explícitament IFC2x3.",
+     "ca/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "Col·lisió d'elements",
+     "Resol la col·lisió geomètrica entre elements a l’eina — mou, retalla o uneix els elements en conflicte.",
+     "ca/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "Projecte que falta",
+     "Tot IFC ha de contenir exactament un IfcProject. Un projecte absent significa una exportació trencada — torna a exportar el model complet.",
+     "ca/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "Edifici que falta",
+     "Un model d’edifici necessita un IfcBuilding a la seva estructura espacial: afegeix-lo a la configuració del projecte de l’eina d’autoria. No s’informa en models d’infraestructura IFC 4.3 (carretera, pont, ferrocarril, instal·lació marítima o una altra), que no necessiten edifici.",
+     "ca/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "Planta que falta",
+     "Afegeix almenys una planta (nivell) sota l’edifici.",
+     "ca/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "Planta buida",
+     "Omple la planta buida o elimina-la — les plantes buides embruten l’arbre espacial i sovint indiquen elements mal assignats.",
+     "ca/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "Sense descripció de fitxer",
+     "Defineix la descripció de l’arxiu (normalment el MVD / definició de vista) a les opcions d’exportació — forma part de les metadades de la capçalera STEP.",
+     "ca/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "Sense autor de fitxer",
+     "Omple l’autor i l’organització a l’exportació o la informació del projecte — requerit per a la traçabilitat (ISO 19650).",
+     "ca/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "Projecte sense nom llarg",
+     "Defineix el nom llarg del projecte (el títol descriptiu del projecte) a la informació del projecte de l’eina.",
+     "ca/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "Elevació de planta que falta",
+     "Dona a cada planta una cota definida — és necessària per col·locar els nivells verticalment i generar plànols de planta.",
+     "ca/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "Info projecte ISO 19650",
+     "Completa les metadades del projecte (nom llarg, descripció, fase/tipus de projecte) requerides pels requisits d’informació d’ISO 19650.",
+     "ca/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "Info autor ISO 19650",
+     "Afegeix tant l’autor com l’organització a l’exportació perquè el lliurable sigui traçable segons ISO 19650.",
+     "ca/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "Pset LOD que falta",
+     "Afegeix els conjunts de propietats requerits al nivell LOD/LOIN declarat (segons el pla de lliurament d’informació del projecte).",
+     "ca/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "Quantitats LOD que falten",
+     "Activa l’exportació de quantitats base perquè els elements portin IfcElementQuantity (àrea/volum/longitud) al LOD declarat.",
+     "ca/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "Sense capes de material",
+     "Defineix construcció en capes a parets i lloses perquè exportin un IfcMaterialLayerSetUsage a LOD 300+.",
+     "ca/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "Classificació que falta",
+     "Associa una referència de classificació (Uniclass, OmniClass…) com a IfcRelAssociatesClassification. Una classificació al tipus de l’element compta (les instàncies l’hereten), així que assignar-la un cop al tipus és una correcció vàlida.",
+     "ca/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "Sistema MEP que falta",
+     "Compta qualsevol IfcSystem (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem). Si el model no té cap sistema, reps un únic missatge a nivell de model: activa els sistemes o xarxes a l’exportació. Si no, assigna els elements llistats a un sistema.",
+     "ca/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "Col·lisió MEP/estructura",
+     "Resol la col·lisió MEP-estructura — redirigeix el traçat MEP o coordina una penetració/maniguet amb el model estructural.",
+     "ca/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "Nom fitxer ISO 19650",
+     "Anomena l’arxiu d’exportació usant el patró d’ISO 19650: Projecte-Originador-Volum-Nivell-Tipus-Rol-Número.",
+     "ca/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "Ús excessiu de proxies",
+     "Redueix els elements IfcBuildingElementProxy assignant-los a classes IFC adequades — els proxies no porten cap tipus semàntic.",
+     "ca/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "Gran desplaçament de coordenades",
+     "Mantén la geometria a prop d’un origen local i desa la posició real a IfcMapConversion (amb IfcProjectedCRS). Els models georeferenciats (IfcMapConversion o ePset_MapConversion) només reben una nota informativa; les coordenades grans sense georeferència reben un avís.",
+     "ca/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "Anomalia de mida de fitxer",
+     "Redueix el pes de l’arxiu: baixa la tessel·lació/detall, evita textures incrustades i exporta només el necessari.",
+     "ca/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "Obertura sense amfitrió",
+     "Revincula o elimina els IfcOpeningElement orfes — tot buit ha de tallar un element amfitrió mitjançant IfcRelVoidsElement.",
+     "ca/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "Elevació de planta duplicada",
+     "Assigna una Elevation distinta a cada IfcBuildingStorey — les plantes amb la mateixa cota trenquen la generació de plànols i el filtratge per planta.",
+     "ca/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "Unitat de longitud imperial",
+     "Les unitats imperials són IFC vàlid (IfcConversionBasedUnit), així que un model en peus/polzades només rep una nota informativa amb el factor de conversió. Només és un avís quan falta un factor de conversió, no és positiu o no té unitat SI: torna a exportar amb una configuració d’unitats correcta.",
+     "ca/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "Espai sense àrea de paviment",
+     "Afegeix quantitats d’àrea als IfcSpace — exporta BaseQuantities perquè cada espai porti NetFloorArea/GrossFloorArea.",
+     "ca/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "Segment MEP desconnectat",
+     "Si cap element del model no té ports, reps una sola nota informativa: la connectivitat només es pot comprovar si l’exportació escriu ports (IfcDistributionPort), i les xarxes per gravetat de Civil 3D sovint no en tenen. Els avisos per segment indiquen que hi ha ports però alguns segments han quedat sense connectar; corregeix aquestes unions.",
+     "ca/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "Plantes fora d'ordre",
+     "Ordena les plantes perquè la seva Elevation creixi de baix a dalt — les cotes desordenades confonen les eines de secció/plànol i els revisors.",
+     "ca/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "zh": {
+   "badge": "分享的报告",
+   "excellent": "优秀",
+   "good": "良好",
+   "fair": "一般",
+   "poor": "较差",
+   "critical": "严重",
+   "shown": "问题 · 显示 {{count}} 个",
+   "topOf": "（共 {{total}} 个，显示前 {{shown}} 个）",
+   "error": "错误",
+   "warning": "警告",
+   "info": "信息",
+   "howToFix": "如何修复",
+   "fullGuide": "完整指南 →",
+   "moreInGroup": "该组还有 {{n}} 个",
+   "passed": "该模型通过了所有验证规则。",
+   "ctaTitle": "验证您自己的 IFC 模型",
+   "ctaText": "免费 · 无需上传 · 无需账号 · {{rules}} 条验证规则 · 任何浏览器可用",
+   "ctaButton": "打开 IFC 查看器",
+   "privacyNote": "IFC 文件从未离开发送者的浏览器，只分享了这份报告。",
+   "privacyPolicy": "隐私政策",
+   "title": "IFC Health Score：{{score}}/100 — {{file}}",
+   "descIssues": "{{file}} 的 IFC 检查得分为 {{score}}/100（{{label}}）：{{e}} 个错误、{{w}} 个警告、{{i}} 条信息。",
+   "descPartial": "{{file}} 的 IFC 检查得分为 {{score}}/100（{{label}}），可检查的部分未发现问题。",
+   "descClean": "{{file}} 的 IFC 检查得分为 {{score}}/100（{{label}}），{{rules}} 条验证规则均未发现问题。",
+   "descFree": "在浏览器中免费验证，无需上传。",
+   "entityOne": "有 1 个实体无法读取，未检查",
+   "entityMany": "有 {{n}} 个实体无法读取，未检查",
+   "checkOne": "有 1 项检查未运行",
+   "checkMany": "有 {{n}} 项检查未运行",
+   "caveatRest": "该得分只涵盖模型的其余部分。",
+   "validatedOn": "验证于 {{date}}",
+   "passedAll": "该模型通过了全部 {{rules}} 条验证规则。",
+   "passedPart": "模型中可检查的部分没有失败项，但这不等于通过全部 {{rules}} 条验证规则，请看上方说明。",
+   "expiredTitle": "此分享的 IFC 报告已过期",
+   "expiredText": "分享的报告在 {{days}} 天后过期。请重新验证模型：免费，在浏览器中进行，无需上传。",
+   "unreadTitle": "无法读取此报告链接",
+   "unreadText": "链接似乎不完整或被截断。您可以验证自己的 IFC 模型：免费，在浏览器中进行，无需上传。",
+   "noIssues": "未发现问题",
+   "errorsOne": "{{count}} 个错误",
+   "errorsMany": "{{count}} 个错误",
+   "warningsOne": "{{count}} 个警告",
+   "warningsMany": "{{count}} 个警告",
+   "infoCount": "{{count}} 条信息",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "空名称",
+     "为构件赋予有意义的名称，使其在明细表、模型树和下游协调中可被识别。",
+     "zh/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "空长名称",
+     "为空间、楼层和建筑设置 LongName——它承载用于明细表和 COBie 的可读房间/楼层名称。",
+     "zh/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "重复名称",
+     "使同级构件名称唯一（或依靠类型 + 实例编号），以便在明细表和协调中可区分。",
+     "zh/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "命名规范",
+     "按项目 BEP 命名规则（通常在 EIR / ISO 19650 信息需求中定义）重命名构件。",
+     "zh/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "重复 GUID",
+     "每个构件必须有唯一的 GlobalId。本工具可自动修复重复项（点击“应用修复”）；要从源头避免，请修复下述导出流程。",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "无效 GUID 格式",
+     "GlobalId 必须是 22 个字符的 IFC base-64 字符串。本工具可自动修复格式；从源头上，避免重写 GUID 的后处理。",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "孤立元素",
+     "该元素没有被任何空间结构包含，即使通过其所属的组件或元素也没有（会沿聚合和嵌套关系查找）。添加一个 IfcRelContainedInSpatialStructure，将其放入恰好一个容器：楼层、空间、场地、设施或设施部分。仅被引用（IfcRelReferencedInSpatialStructure）的元素属于警告：它仍需要一个包含关系。",
+     "zh/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "错误容器",
+     "将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。",
+     "zh/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "损坏的聚合",
+     "修复损坏的聚合关系——这几乎总是导出/互操作产物，因此请从创作工具重新导出。",
+     "zh/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "空间层次结构",
+     "空间结构必须正确嵌套：建筑为 项目 ▸ 场地 ▸ 建筑 ▸ 楼层。在 IFC 4.3 中，设施（IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility）位于场地或项目之下，其部分（IfcFacilityPart、IfcRoadPart、IfcBridgePart…）位于所属设施之下。",
+     "zh/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "循环引用",
+     "移除循环关系——构件不能是其自身的祖先。这是导出/互操作产物；请从干净的副本重新导出。",
+     "zh/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "元素在建筑中",
+     "这是警告而不是错误：元素直接包含在 IfcBuilding 中，这符合 IFC 模式。请将其放入楼层，以便在明细表和模型树中按楼层显示。没有楼层的建筑由“缺少楼层”规则报告。",
+     "zh/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "缺少类型",
+     "将构件关联到类型（IfcWallType、IfcDoorType……），使类型属性和工程量得以传递。",
+     "zh/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "缺少属性集",
+     "添加项目 BEP/EIR 要求的属性集。类型对象上的属性集同样有效（实例会继承），因此在类型上定义一次即是有效的修复。",
+     "zh/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "空属性值",
+     "填写空的属性值——下游检查将空属性视为缺失。",
+     "zh/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "缺少材料",
+     "为元素指定材质，使其带有材质数据。元素类型上的材质同样有效（实例会继承），因此在类型上定义一次即是有效的修复。",
+     "zh/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "无效 IFC 版本",
+     "导出到当前的 IFC 架构（IFC4 / IFC4.3），除非接收方明确要求 IFC2x3。",
+     "zh/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "元素碰撞",
+     "在创作工具中解决构件之间的几何碰撞——移动、修剪或连接冲突构件。",
+     "zh/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "缺少项目",
+     "每个 IFC 必须且仅包含一个 IfcProject。缺失意味着导出损坏——请重新导出完整模型。",
+     "zh/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "缺少建筑",
+     "建筑模型的空间结构需要一个 IfcBuilding：请在创作工具的项目设置中添加。对于不需要建筑的 IFC 4.3 基础设施模型（道路、桥梁、铁路、港口或其他设施），不会报告此项。",
+     "zh/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "缺少楼层",
+     "在建筑之下至少添加一个楼层（标高）。",
+     "zh/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "空楼层",
+     "填充空楼层或将其删除——空楼层会使空间树杂乱，且常常表示构件分配错误。",
+     "zh/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "无文件描述",
+     "在导出选项中设置文件描述（通常是 MVD / 视图定义）——它是 STEP 头部元数据的一部分。",
+     "zh/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "无文件作者",
+     "在导出或项目信息中填写作者和单位——可追溯性所需（ISO 19650）。",
+     "zh/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "项目无长名称",
+     "在创作工具的项目信息中设置项目长名称（项目的描述性标题）。",
+     "zh/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "楼层标高缺失",
+     "为每个楼层赋予已定义的标高——这是垂直定位楼层和生成楼层平面所必需的。",
+     "zh/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "ISO 19650 项目信息",
+     "完善 ISO 19650 信息需求所要求的项目元数据（长名称、描述、项目阶段/类型）。",
+     "zh/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "ISO 19650 作者信息",
+     "将作者和单位一并添加到导出中，使交付物按 ISO 19650 可追溯。",
+     "zh/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "LOD Pset 缺失",
+     "添加所声明 LOD/LOIN 等级所要求的属性集（依据项目的信息交付计划）。",
+     "zh/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "LOD 工程量缺失",
+     "启用基础工程量导出，使构件在所声明的 LOD 下承载 IfcElementQuantity（面积/体积/长度）。",
+     "zh/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "无材料层",
+     "为墙和板定义分层构造，使其在 LOD 300+ 时导出 IfcMaterialLayerSetUsage。",
+     "zh/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "缺少分类",
+     "通过 IfcRelAssociatesClassification 关联分类引用（Uniclass、OmniClass…）。元素类型上的分类同样有效（实例会继承），因此在类型上指定一次即是有效的修复。",
+     "zh/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "缺少 MEP 系统",
+     "任何 IfcSystem 都算数（IfcDistributionSystem、IfcDistributionCircuit、IfcBuildingSystem）。如果模型完全没有系统，只会收到一条模型级消息：请在导出中启用系统或管网。否则，请将列出的元素分配给某个系统。",
+     "zh/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "MEP/结构碰撞",
+     "解决机电与结构的碰撞——重新布置机电走向，或与结构模型协调预留洞口/套管。",
+     "zh/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "ISO 19650 文件名",
+     "使用 ISO 19650 模式命名导出文件：项目-发起方-卷-层-类型-角色-编号。",
+     "zh/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "代理元素过多",
+     "通过将 IfcBuildingElementProxy 构件映射到恰当的 IFC 类来减少它们——代理不承载语义类型。",
+     "zh/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "大坐标偏移",
+     "让几何体靠近局部原点，并将真实位置存入 IfcMapConversion（配合 IfcProjectedCRS）。已地理配准的模型（IfcMapConversion 或 ePset_MapConversion）只会收到信息提示；没有地理配准的大坐标会收到警告。",
+     "zh/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "文件大小异常",
+     "减小文件体量：降低镶嵌/细节、避免内嵌纹理，并仅导出所需内容。",
+     "zh/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "开洞无宿主",
+     "重新关联或删除孤立的 IfcOpeningElement —— 每个洞口都必须通过 IfcRelVoidsElement 在宿主构件上开洞。",
+     "zh/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "楼层高程重复",
+     "为每个 IfcBuildingStorey 设置唯一的 Elevation —— 楼层标高重复会破坏平面生成与按楼层筛选。",
+     "zh/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "英制长度单位",
+     "英制单位是有效的 IFC（IfcConversionBasedUnit），因此英尺/英寸模型只会收到一条注明换算系数的信息提示。只有当换算系数缺失、非正数或没有 SI 单位时才是警告：请使用正确的单位设置重新导出。",
+     "zh/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "空间缺少楼板面积",
+     "为 IfcSpace 添加面积量 —— 导出 BaseQuantities，使每个空间携带 NetFloorArea/GrossFloorArea。",
+     "zh/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "MEP 管段未连接",
+     "如果模型中没有任何元素带端口，只会收到一条信息提示：只有导出写入端口（IfcDistributionPort）时才能检查连接性，而 Civil 3D 的重力管网通常没有端口。按管段的警告表示模型有端口，但有些管段漏了连接；请修复这些连接处。",
+     "zh/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "楼层高程顺序错误",
+     "使楼层的 Elevation 自下而上递增排序 —— 标高乱序会让剖面/平面工具和审阅者困惑。",
+     "zh/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "ja": {
+   "badge": "共有レポート",
+   "excellent": "優秀",
+   "good": "良好",
+   "fair": "普通",
+   "poor": "要改善",
+   "critical": "危険",
+   "shown": "問題 · {{count}} 件を表示",
+   "topOf": "（全 {{total}} 件中、上位 {{shown}} 件）",
+   "error": "エラー",
+   "warning": "警告",
+   "info": "情報",
+   "howToFix": "修正方法",
+   "fullGuide": "詳しいガイド →",
+   "moreInGroup": "このグループに他 {{n}} 件",
+   "passed": "このモデルはすべての検証ルールに合格しました。",
+   "ctaTitle": "自分の IFC モデルを検証する",
+   "ctaText": "無料 · アップロード不要 · アカウント不要 · {{rules}} の検証ルール · どのブラウザーでも動作",
+   "ctaButton": "IFC ビューアーを開く",
+   "privacyNote": "IFC ファイルは送信者のブラウザーから出ていません。共有されたのはこのレポートだけです。",
+   "privacyPolicy": "プライバシーポリシー",
+   "title": "IFC Health Score：{{score}}/100 — {{file}}",
+   "descIssues": "{{file}} の IFC 検証スコアは {{score}}/100（{{label}}）：エラー {{e}} 件、警告 {{w}} 件、情報 {{i}} 件。",
+   "descPartial": "{{file}} の IFC 検証スコアは {{score}}/100（{{label}}）。確認できた範囲に問題はありません。",
+   "descClean": "{{file}} の IFC 検証スコアは {{score}}/100（{{label}}）。{{rules}} の検証ルールで問題は見つかりませんでした。",
+   "descFree": "ブラウザー上で無料検証、アップロード不要。",
+   "entityOne": "1 件の要素を読み取れず、確認していません",
+   "entityMany": "{{n}} 件の要素を読み取れず、確認していません",
+   "checkOne": "1 件のチェックが実行されませんでした",
+   "checkMany": "{{n}} 件のチェックが実行されませんでした",
+   "caveatRest": "スコアはモデルの残りの部分が対象です。",
+   "validatedOn": "検証日 {{date}}",
+   "passedAll": "このモデルは {{rules}} の検証ルールすべてに合格しました。",
+   "passedPart": "確認できた範囲に不合格はありません。{{rules}} の検証ルールすべてに合格したという意味ではありません。上の注記をご覧ください。",
+   "expiredTitle": "この共有 IFC レポートは期限切れです",
+   "expiredText": "共有レポートは {{days}} 日で期限切れになります。モデルをもう一度検証してください。無料、ブラウザー上、アップロード不要です。",
+   "unreadTitle": "この共有レポートのリンクを読み取れませんでした",
+   "unreadText": "リンクが不完全か、途中で切れているようです。自分の IFC モデルを検証できます。無料、ブラウザー上、アップロード不要です。",
+   "noIssues": "問題は見つかりませんでした",
+   "errorsOne": "{{count}} 件のエラー",
+   "errorsMany": "{{count}} 件のエラー",
+   "warningsOne": "{{count}} 件の警告",
+   "warningsMany": "{{count}} 件の警告",
+   "infoCount": "{{count}} 件の情報",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "空の名前",
+     "集計表・モデルツリー・後工程の調整で識別できるよう、要素に意味のある Name を付与します。",
+     "ja/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "空のロング名",
+     "空間・階・建物に LongName を設定します。集計表や COBie で使われる人間が読める部屋／レベル名を保持します。",
+     "ja/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "重複した名前",
+     "兄弟要素の名前を一意にします（またはタイプ＋インスタンス番号に依拠）。集計表や調整で区別できるようにします。",
+     "ja/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "命名規則",
+     "プロジェクトの BEP 命名規則（通常は EIR／ISO 19650 の情報要件で定義）に従って要素名を変更します。",
+     "ja/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "重複した GUID",
+     "すべての要素は一意の GlobalId を持つ必要があります。本ツールで重複を自動修正できます（修正を適用をクリック）。根本的に防ぐには下記のエクスポート手順を見直します。",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "無効な GUID 形式",
+     "GlobalId は 22 文字の IFC base-64 文字列でなければなりません。本ツールで形式を自動修正できます。根本的には GUID を書き換える後処理を避けます。",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "孤立要素",
+     "要素がどこにも包含されていません。所属するアセンブリや親要素を経由しても見つかりません（集約と入れ子をたどります）。IfcRelContainedInSpatialStructure を追加し、ちょうど 1 つのコンテナ（階、空間、敷地、施設、施設パーツ）に配置します。参照のみ（IfcRelReferencedInSpatialStructure）の要素は警告です。包含が 1 つ必要な点は変わりません。",
+     "ja/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "誤ったコンテナ",
+     "IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。",
+     "ja/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "壊れた集約",
+     "壊れた集約関係を修正します。ほぼ常にエクスポート／インターオプの不具合なので、オーサリング ツールから再エクスポートします。",
+     "ja/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "空間階層",
+     "空間構造は正しく入れ子になっている必要があります。建物ではプロジェクト ▸ 敷地 ▸ 建物 ▸ 階。IFC 4.3 では施設（IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility）が敷地またはプロジェクトの下に、そのパーツ（IfcFacilityPart、IfcRoadPart、IfcBridgePart…）が所属する施設の下に入ります。",
+     "ja/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "循環参照",
+     "循環関係を取り除きます。要素は自身の祖先になれません。これはエクスポート／インターオプの不具合です。クリーンなコピーから再エクスポートします。",
+     "ja/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "ビル内の要素",
+     "エラーではなく警告です。要素が IfcBuilding に直接包含されており、これはスキーマ上有効です。集計表やモデルツリーで階ごとに表示されるよう、階に配置します。階のない建物は「階の欠落」ルールで報告されます。",
+     "ja/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "欠落したタイプ",
+     "タイプ プロパティと数量が伝播するよう、要素をタイプ（IfcWallType、IfcDoorType など）に関連付けます。",
+     "ja/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "欠落した Pset",
+     "プロジェクトの BEP/EIR が求めるプロパティセットを追加します。タイプオブジェクトのプロパティセットも有効（インスタンスが継承）なので、タイプに一度定義するのも正しい修正です。",
+     "ja/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "空のプロパティ値",
+     "空のプロパティ値を入力します。空のプロパティは後工程のチェックで欠落として扱われます。",
+     "ja/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "欠落したマテリアル",
+     "要素がマテリアル情報を持つよう、マテリアルを割り当てます。要素のタイプに付いたマテリアルも有効（インスタンスが継承）なので、タイプに一度設定するのも正しい修正です。",
+     "ja/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "無効な IFC バージョン",
+     "受領者が IFC2x3 を明示的に要求しない限り、現行の IFC スキーマ（IFC4／IFC4.3）にエクスポートします。",
+     "ja/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "要素の干渉",
+     "オーサリング ツールで要素間の幾何学的干渉を解消します。競合する要素を移動・トリム・結合します。",
+     "ja/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "欠落したプロジェクト",
+     "すべての IFC は IfcProject をちょうど 1 つ含む必要があります。プロジェクトの欠落はエクスポートの破損を意味します。モデル全体を再エクスポートします。",
+     "ja/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "欠落したビル",
+     "建物モデルの空間構造には IfcBuilding が必要です。オーサリングツールのプロジェクト設定で追加します。建物を必要としない IFC 4.3 のインフラモデル（道路、橋梁、鉄道、港湾などの施設）では報告されません。",
+     "ja/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "欠落した階",
+     "建物の下に少なくとも 1 つの階（レベル）を追加します。",
+     "ja/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "空の階",
+     "空の階を埋めるか削除します。空の階は空間ツリーを乱雑にし、しばしば誤割り当ての要素を示します。",
+     "ja/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "ファイル説明なし",
+     "エクスポート オプションでファイル記述（通常は MVD／ビュー定義）を設定します。STEP ヘッダー メタデータの一部です。",
+     "ja/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "ファイル作成者なし",
+     "エクスポートまたはプロジェクト情報で作成者と組織を入力します。トレーサビリティ（ISO 19650）に必須です。",
+     "ja/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "プロジェクトにロング名なし",
+     "オーサリング ツールのプロジェクト情報でプロジェクトのロング名（説明的なプロジェクト タイトル）を設定します。",
+     "ja/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "階の高さが欠落",
+     "すべての階に標高を定義します。レベルを垂直に配置し平面図を生成するために必須です。",
+     "ja/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "ISO 19650 プロジェクト情報",
+     "ISO 19650 の情報要件で求められるプロジェクト メタデータ（ロング名、説明、プロジェクト フェーズ／タイプ）を完成させます。",
+     "ja/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "ISO 19650 作成者情報",
+     "ISO 19650 に従って成果物を追跡できるよう、エクスポートに作成者と組織の両方を追加します。",
+     "ja/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "LOD Pset 欠落",
+     "宣言された LOD／LOIN レベルで（プロジェクトの情報納品計画に従って）求められるプロパティ セットを追加します。",
+     "ja/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "LOD 数量欠落",
+     "基本数量エクスポートを有効にし、要素が宣言された LOD で IfcElementQuantity（面積／体積／長さ）を保持するようにします。",
+     "ja/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "マテリアル層なし",
+     "壁とスラブに層構成を定義し、LOD 300 以降で IfcMaterialLayerSetUsage がエクスポートされるようにします。",
+     "ja/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "欠落した分類",
+     "IfcRelAssociatesClassification で分類参照（Uniclass、OmniClass…）を関連付けます。要素のタイプに付いた分類も有効（インスタンスが継承）なので、タイプに一度割り当てるのも正しい修正です。",
+     "ja/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "MEP システム欠落",
+     "どの IfcSystem でも有効です（IfcDistributionSystem、IfcDistributionCircuit、IfcBuildingSystem）。モデルにシステムが 1 つもない場合はモデル単位のメッセージが 1 件だけ出ます。エクスポートでシステムやネットワークを有効にします。それ以外は、一覧の要素をシステムに割り当てます。",
+     "ja/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "MEP/構造干渉",
+     "MEP と構造の干渉を解消します。MEP の経路を変更するか、構造モデルと貫通／スリーブを調整します。",
+     "ja/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "ISO 19650 ファイル名",
+     "ISO 19650 のパターン（プロジェクト-発信者-巻-レベル-タイプ-役割-番号）でエクスポート ファイルを命名します。",
+     "ja/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "プロキシの過剰使用",
+     "IfcBuildingElementProxy 要素を適切な IFC クラスに割り当てて減らします。プロキシは意味的なタイプを持ちません。",
+     "ja/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "大きな座標オフセット",
+     "ジオメトリはローカル原点の近くに置き、実世界の位置は IfcMapConversion（IfcProjectedCRS と併用）に記録します。ジオリファレンス済みのモデル（IfcMapConversion または ePset_MapConversion）には情報メモが出るだけで、ジオリファレンスのない大きな座標には警告が出ます。",
+     "ja/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "ファイルサイズの異常",
+     "ファイル容量を削減します。テッセレーション／詳細度を下げ、埋め込みテクスチャを避け、必要なものだけをエクスポートします。",
+     "ja/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "ホストのない開口",
+     "孤立した IfcOpeningElement を再リンクまたは削除 —— すべての開口は IfcRelVoidsElement でホスト要素を貫通する必要があります。",
+     "ja/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "階高さの重複",
+     "各 IfcBuildingStorey に一意の Elevation を設定 —— 同じ高さの階は平面生成と階フィルタを壊します。",
+     "ja/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "ヤード・ポンド法の長さ単位",
+     "ヤード・ポンド単位は有効な IFC（IfcConversionBasedUnit）なので、フィート/インチのモデルには換算係数を示す情報メモが出るだけです。警告になるのは換算係数が欠落している、正でない、または SI 単位がない場合だけです。正しい単位設定で再エクスポートします。",
+     "ja/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "スペースの床面積が不足",
+     "IfcSpace に面積数量を追加 —— BaseQuantities をエクスポートして各空間に NetFloorArea/GrossFloorArea を持たせます。",
+     "ja/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "未接続の MEP セグメント",
+     "モデル内にポートを持つ要素が 1 つもない場合は、情報メモが 1 件だけ出ます。接続性はエクスポートがポート（IfcDistributionPort）を書き出す場合にしか確認できず、Civil 3D の自然流下管路網にはポートがないことがよくあります。セグメントごとの警告は、ポートはあるが一部のセグメントが接続されていないことを示します。その接合部を修正します。",
+     "ja/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "階の高さが順不同",
+     "階を Elevation が下から上へ増えるように並べます —— 高さの順序が乱れると断面/平面ツールやレビュアーが混乱します。",
+     "ja/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  },
+  "th": {
+   "badge": "รายงานที่แชร์",
+   "excellent": "ดีเยี่ยม",
+   "good": "ดี",
+   "fair": "พอใช้",
+   "poor": "ควรปรับปรุง",
+   "critical": "วิกฤต",
+   "shown": "ปัญหา · แสดง {{count}} รายการ",
+   "topOf": "({{shown}} รายการแรกจาก {{total}})",
+   "error": "ข้อผิดพลาด",
+   "warning": "คำเตือน",
+   "info": "ข้อมูล",
+   "howToFix": "วิธีแก้ไข",
+   "fullGuide": "คู่มือฉบับเต็ม →",
+   "moreInGroup": "+{{n}} รายการในกลุ่มนี้",
+   "passed": "โมเดลนี้ผ่านกฎการตรวจสอบทั้งหมด",
+   "ctaTitle": "ตรวจสอบโมเดล IFC ของคุณเอง",
+   "ctaText": "ฟรี · ไม่ต้องอัปโหลด · ไม่ต้องมีบัญชี · กฎตรวจสอบ {{rules}} ข้อ · ใช้ได้ทุกเบราว์เซอร์",
+   "ctaButton": "เปิดโปรแกรมดู IFC",
+   "privacyNote": "ไฟล์ IFC ไม่เคยออกจากเบราว์เซอร์ของผู้ส่ง มีเพียงรายงานนี้ที่ถูกแชร์",
+   "privacyPolicy": "นโยบายความเป็นส่วนตัว",
+   "title": "IFC Health Score: {{score}}/100 — {{file}}",
+   "descIssues": "{{file}} ได้คะแนนตรวจสอบ IFC {{score}}/100 ({{label}}): ข้อผิดพลาด {{e}} คำเตือน {{w}} ข้อมูล {{i}}",
+   "descPartial": "{{file}} ได้คะแนนตรวจสอบ IFC {{score}}/100 ({{label}}) ไม่พบปัญหาในส่วนที่ตรวจสอบได้",
+   "descClean": "{{file}} ได้คะแนนตรวจสอบ IFC {{score}}/100 ({{label}}) ไม่พบปัญหาจากกฎตรวจสอบ {{rules}} ข้อ",
+   "descFree": "ตรวจสอบฟรีในเบราว์เซอร์ ไม่ต้องอัปโหลด",
+   "entityOne": "อ่านเอนทิตีไม่ได้ 1 รายการ จึงไม่ได้ตรวจสอบ",
+   "entityMany": "อ่านเอนทิตีไม่ได้ {{n}} รายการ จึงไม่ได้ตรวจสอบ",
+   "checkOne": "มีการตรวจสอบ 1 รายการที่ไม่ได้ทำงาน",
+   "checkMany": "มีการตรวจสอบ {{n}} รายการที่ไม่ได้ทำงาน",
+   "caveatRest": "คะแนนครอบคลุมเฉพาะส่วนที่เหลือของโมเดล",
+   "validatedOn": "ตรวจสอบเมื่อ {{date}}",
+   "passedAll": "โมเดลนี้ผ่านกฎตรวจสอบทั้ง {{rules}} ข้อ",
+   "passedPart": "ส่วนที่ตรวจสอบได้ไม่พบข้อผิดพลาด แต่ไม่ได้หมายความว่าผ่านกฎตรวจสอบทั้ง {{rules}} ข้อ โปรดดูหมายเหตุด้านบน",
+   "expiredTitle": "รายงาน IFC ที่แชร์นี้หมดอายุแล้ว",
+   "expiredText": "รายงานที่แชร์จะหมดอายุหลัง {{days}} วัน ตรวจสอบโมเดลอีกครั้งได้ฟรีในเบราว์เซอร์ ไม่ต้องอัปโหลด",
+   "unreadTitle": "อ่านลิงก์รายงานนี้ไม่ได้",
+   "unreadText": "ลิงก์ดูเหมือนไม่ครบหรือถูกตัด คุณตรวจสอบโมเดล IFC ของคุณเองได้ฟรีในเบราว์เซอร์ ไม่ต้องอัปโหลด",
+   "noIssues": "ไม่พบปัญหา",
+   "errorsOne": "{{count}} ข้อผิดพลาด",
+   "errorsMany": "{{count}} ข้อผิดพลาด",
+   "warningsOne": "{{count}} คำเตือน",
+   "warningsMany": "{{count}} คำเตือน",
+   "infoCount": "{{count}} ข้อมูล",
+   "rules": {
+    "RULE_EMPTY_NAME": [
+     "ชื่อว่างเปล่า",
+     "กำหนด Name ที่มีความหมายให้องค์ประกอบ เพื่อให้ระบุได้ในตารางสรุป โครงสร้างโมเดล และการประสานงานปลายทาง",
+     "th/fix/empty-name/"
+    ],
+    "RULE_EMPTY_LONGNAME": [
+     "ชื่อยาวว่างเปล่า",
+     "กำหนด LongName ให้กับพื้นที่ ชั้น และอาคาร เพราะมันเก็บชื่อห้อง/ชั้นที่อ่านได้ซึ่งใช้ในตารางสรุปและ COBie",
+     "th/fix/empty-longname/"
+    ],
+    "RULE_DUPLICATE_NAME": [
+     "ชื่อซ้ำกัน",
+     "ทำให้ชื่อขององค์ประกอบพี่น้องไม่ซ้ำกัน (หรืออาศัย type + เลข instance) เพื่อให้แยกแยะได้ในตารางสรุปและการประสานงาน",
+     "th/fix/duplicate-name/"
+    ],
+    "RULE_NAMING_CONVENTION": [
+     "หลักเกณฑ์การตั้งชื่อ",
+     "เปลี่ยนชื่อองค์ประกอบให้เป็นไปตามรูปแบบการตั้งชื่อ BEP ของโครงการ (มักกำหนดในข้อกำหนดข้อมูล EIR / ISO 19650)",
+     "th/fix/naming-convention/"
+    ],
+    "RULE_DUPLICATE_GUID": [
+     "GUID ซ้ำกัน",
+     "ทุกองค์ประกอบต้องมี GlobalId ที่ไม่ซ้ำกัน เครื่องมือนี้แก้ค่าซ้ำอัตโนมัติได้ (คลิก Apply fix) เพื่อป้องกันที่ต้นทาง ให้แก้ขั้นตอนการส่งออกด้านล่าง",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_INVALID_GUID_FORMAT": [
+     "รูปแบบ GUID ไม่ถูกต้อง",
+     "GlobalId ต้องเป็นสตริง IFC base-64 ยาว 22 อักขระ เครื่องมือนี้แก้รูปแบบอัตโนมัติได้ ที่ต้นทางให้หลีกเลี่ยงการประมวลผลภายหลังที่เขียน GUID ทับ",
+     "tools/fix-duplicate-guids/"
+    ],
+    "RULE_ORPHAN_ELEMENT": [
+     "องค์ประกอบกำพร้า",
+     "องค์ประกอบไม่ได้ถูกบรรจุอยู่ที่ใดเลย แม้ผ่านชุดประกอบหรือองค์ประกอบที่มันเป็นส่วนหนึ่ง (ติดตามทั้ง aggregation และ nesting) เพิ่ม IfcRelContainedInSpatialStructure ที่วางองค์ประกอบไว้ในคอนเทนเนอร์เพียงหนึ่งเดียว: ชั้น พื้นที่ ที่ตั้ง สิ่งก่อสร้าง หรือส่วนของสิ่งก่อสร้าง องค์ประกอบที่ถูกอ้างอิงอย่างเดียว (IfcRelReferencedInSpatialStructure) เป็นคำเตือน: ยังต้องมีการบรรจุหนึ่งรายการ",
+     "th/fix/orphan-element/"
+    ],
+    "RULE_WRONG_CONTAINER": [
+     "ตัวบรรจุไม่ถูกต้อง",
+     "การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน",
+     "th/fix/wrong-container/"
+    ],
+    "RULE_BROKEN_AGGREGATE": [
+     "การรวมเสียหาย",
+     "แก้ความสัมพันธ์การรวม (aggregation) ที่เสียหาย — มักเป็นสิ่งตกค้างจากการส่งออก/interop จึงให้ส่งออกใหม่จากเครื่องมือ",
+     "th/fix/broken-aggregate/"
+    ],
+    "RULE_SPATIAL_HIERARCHY": [
+     "ลำดับชั้นเชิงพื้นที่",
+     "โครงสร้างเชิงพื้นที่ต้องซ้อนกันอย่างถูกต้อง: Project ▸ Site ▸ Building ▸ Storey สำหรับอาคาร ใน IFC 4.3 สิ่งก่อสร้าง (IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility, IfcFacility) อยู่ใต้ที่ตั้งหรือโครงการ และส่วนของมัน (IfcFacilityPart, IfcRoadPart, IfcBridgePart…) อยู่ใต้สิ่งก่อสร้างของตน",
+     "th/fix/spatial-hierarchy/"
+    ],
+    "RULE_CIRCULAR_REFERENCE": [
+     "การอ้างอิงแบบวงกลม",
+     "ลบความสัมพันธ์แบบวนซ้ำ — องค์ประกอบเป็นบรรพบุรุษของตัวเองไม่ได้ นี่เป็นสิ่งตกค้างจากการส่งออก/interop ให้ส่งออกใหม่จากสำเนาที่สะอาด",
+     "th/fix/circular-reference/"
+    ],
+    "RULE_ELEMENT_IN_BUILDING": [
+     "องค์ประกอบในอาคาร",
+     "เป็นคำเตือน ไม่ใช่ข้อผิดพลาด: องค์ประกอบถูกบรรจุใน IfcBuilding โดยตรง ซึ่งถูกต้องตามสคีมา ให้วางไว้ในชั้นเพื่อให้แสดงแยกตามชั้นในตารางและโครงสร้างโมเดล อาคารที่ไม่มีชั้นจะถูกรายงานโดยกฎชั้นที่ขาดหาย",
+     "th/fix/element-in-building/"
+    ],
+    "RULE_MISSING_TYPE": [
+     "ประเภทหายไป",
+     "เชื่อมองค์ประกอบกับ type (IfcWallType, IfcDoorType, …) เพื่อให้พร็อพเพอร์ตี้และปริมาณของ type ถ่ายทอดไปด้วย",
+     "th/fix/missing-type/"
+    ],
+    "RULE_MISSING_PROPERTY_SET": [
+     "Pset หายไป",
+     "เพิ่มชุดคุณสมบัติที่ BEP/EIR ของโครงการกำหนด Pset บนอ็อบเจกต์ type ก็นับ (อินสแตนซ์สืบทอด) ดังนั้นกำหนดครั้งเดียวบน type ก็เป็นการแก้ไขที่ถูกต้อง",
+     "th/fix/missing-property-set/"
+    ],
+    "RULE_EMPTY_PROPERTY_VALUE": [
+     "ค่าคุณสมบัติว่างเปล่า",
+     "กรอกค่าพร็อพเพอร์ตี้ที่ว่าง — พร็อพเพอร์ตี้ที่ว่างจะถูกถือว่าขาดหายโดยการตรวจปลายทาง",
+     "th/fix/empty-property-value/"
+    ],
+    "RULE_MISSING_MATERIAL": [
+     "วัสดุหายไป",
+     "กำหนดวัสดุเพื่อให้องค์ประกอบมีข้อมูลวัสดุ วัสดุบน type ขององค์ประกอบก็นับ (อินสแตนซ์สืบทอด) ดังนั้นกำหนดครั้งเดียวบน type ก็เป็นการแก้ไขที่ถูกต้อง",
+     "th/fix/missing-material/"
+    ],
+    "RULE_INVALID_IFC_VERSION": [
+     "เวอร์ชัน IFC ไม่ถูกต้อง",
+     "ส่งออกไปยังสคีมา IFC ปัจจุบัน (IFC4 / IFC4.3) เว้นแต่ผู้รับกำหนดให้ใช้ IFC2x3 อย่างชัดเจน",
+     "th/fix/invalid-ifc-version/"
+    ],
+    "RULE_ELEMENT_CLASH": [
+     "การชนขององค์ประกอบ",
+     "แก้การชนกันทางเรขาคณิตระหว่างองค์ประกอบในเครื่องมือ — ย้าย ตัด หรือเชื่อมองค์ประกอบที่ขัดแย้งกัน",
+     "th/fix/element-clash/"
+    ],
+    "RULE_MISSING_PROJECT": [
+     "โครงการหายไป",
+     "ทุกไฟล์ IFC ต้องมี IfcProject เพียงหนึ่งเดียว การขาด project หมายถึงการส่งออกที่เสียหาย — ส่งออกโมเดลทั้งหมดใหม่",
+     "th/fix/missing-project/"
+    ],
+    "RULE_MISSING_BUILDING": [
+     "อาคารหายไป",
+     "โมเดลอาคารต้องมี IfcBuilding ในโครงสร้างเชิงพื้นที่: เพิ่มในการตั้งค่าโครงการของเครื่องมือสร้างโมเดล ไม่รายงานสำหรับโมเดลโครงสร้างพื้นฐาน IFC 4.3 (ถนน สะพาน ทางรถไฟ ท่าเรือ หรือสิ่งก่อสร้างอื่น) ซึ่งไม่ต้องมีอาคาร",
+     "th/fix/missing-building/"
+    ],
+    "RULE_MISSING_STOREY": [
+     "ชั้นหายไป",
+     "เพิ่มอย่างน้อยหนึ่งชั้น (level) ใต้อาคาร",
+     "th/fix/missing-storey/"
+    ],
+    "RULE_EMPTY_STOREY": [
+     "ชั้นว่างเปล่า",
+     "เติมองค์ประกอบในชั้นที่ว่างหรือลบทิ้ง — ชั้นว่างทำให้โครงสร้างเชิงพื้นที่รกและมักบ่งชี้การกำหนดองค์ประกอบผิด",
+     "th/fix/empty-storey/"
+    ],
+    "RULE_FILE_DESCRIPTION_MISSING": [
+     "ไม่มีคำอธิบายไฟล์",
+     "ตั้งคำอธิบายไฟล์ (มักเป็น MVD / view definition) ในตัวเลือกการส่งออก — เป็นส่วนหนึ่งของเมตาดาทาส่วนหัว STEP",
+     "th/fix/file-description-missing/"
+    ],
+    "RULE_FILE_AUTHOR_MISSING": [
+     "ไม่มีผู้เขียนไฟล์",
+     "กรอกผู้สร้างและองค์กรในการส่งออกหรือข้อมูลโครงการ — จำเป็นต่อการตรวจสอบย้อนกลับ (ISO 19650)",
+     "th/fix/file-author-missing/"
+    ],
+    "RULE_PROJECT_LONGNAME_MISSING": [
+     "โครงการไม่มีชื่อยาว",
+     "ตั้งชื่อยาวของโครงการ (ชื่อโครงการเชิงอธิบาย) ในข้อมูลโครงการของเครื่องมือ",
+     "th/fix/project-longname-missing/"
+    ],
+    "RULE_STOREY_ELEVATION_MISSING": [
+     "ระดับชั้นหายไป",
+     "กำหนดระดับความสูงให้ทุกชั้น — จำเป็นต่อการวางชั้นในแนวดิ่งและการสร้างผังพื้น",
+     "th/fix/storey-elevation-missing/"
+    ],
+    "RULE_ISO19650_PROJECT_INFO": [
+     "ข้อมูลโครงการ ISO 19650",
+     "กรอกเมตาดาทาโครงการ (ชื่อยาว คำอธิบาย เฟส/ประเภทโครงการ) ที่ข้อกำหนดข้อมูล ISO 19650 ต้องการให้ครบ",
+     "th/fix/iso19650-project-info/"
+    ],
+    "RULE_ISO19650_AUTHOR_INFO": [
+     "ข้อมูลผู้เขียน ISO 19650",
+     "เพิ่มทั้งผู้สร้างและองค์กรในการส่งออกเพื่อให้ผลงานตรวจสอบย้อนกลับได้ตาม ISO 19650",
+     "th/fix/iso19650-author-info/"
+    ],
+    "RULE_LOD_PSET_MISSING": [
+     "LOD Pset หายไป",
+     "เพิ่ม property set ที่จำเป็นตามระดับ LOD/LOIN ที่ประกาศ (ตามแผนส่งมอบข้อมูลของโครงการ)",
+     "th/fix/lod-pset-missing/"
+    ],
+    "RULE_LOD_QUANTITY_MISSING": [
+     "ปริมาณ LOD หายไป",
+     "เปิดการส่งออกปริมาณพื้นฐานเพื่อให้องค์ประกอบมี IfcElementQuantity (พื้นที่/ปริมาตร/ความยาว) ที่ LOD ที่ประกาศ",
+     "th/fix/lod-quantity-missing/"
+    ],
+    "RULE_LOD_MATERIAL_LAYER_MISSING": [
+     "ไม่มีชั้นวัสดุ",
+     "กำหนดโครงสร้างแบบชั้นให้ผนังและพื้นเพื่อให้ส่งออก IfcMaterialLayerSetUsage ที่ LOD 300+",
+     "th/fix/lod-material-layer-missing/"
+    ],
+    "RULE_MISSING_CLASSIFICATION": [
+     "การจำแนกประเภทหายไป",
+     "เชื่อมการอ้างอิงการจำแนก (Uniclass, OmniClass…) ผ่าน IfcRelAssociatesClassification การจำแนกบน type ขององค์ประกอบก็นับ (อินสแตนซ์สืบทอด) ดังนั้นกำหนดครั้งเดียวบน type ก็เป็นการแก้ไขที่ถูกต้อง",
+     "th/fix/missing-classification/"
+    ],
+    "RULE_MEP_SYSTEM_MISSING": [
+     "ระบบ MEP หายไป",
+     "IfcSystem ใดก็นับ (IfcDistributionSystem, IfcDistributionCircuit, IfcBuildingSystem) หากโมเดลไม่มีระบบเลย จะได้รับข้อความระดับโมเดลเพียงข้อความเดียว: เปิดการส่งออกระบบหรือเครือข่าย มิฉะนั้นให้กำหนดองค์ประกอบในรายการให้ระบบ",
+     "th/fix/mep-system-missing/"
+    ],
+    "RULE_CLASH_MEP_STRUCTURAL": [
+     "การชน MEP/โครงสร้าง",
+     "แก้การชนระหว่าง MEP กับโครงสร้าง — เปลี่ยนเส้นทางเดิน MEP หรือประสานการเจาะ/ปลอกกับโมเดลโครงสร้าง",
+     "th/fix/clash-mep-structural/"
+    ],
+    "RULE_ISO19650_FILENAME": [
+     "ชื่อไฟล์ ISO 19650",
+     "ตั้งชื่อไฟล์ส่งออกตามรูปแบบ ISO 19650: Project-Originator-Volume-Level-Type-Role-Number",
+     "th/fix/iso19650-filename/"
+    ],
+    "RULE_PROXY_OVERUSE": [
+     "การใช้ proxy มากเกินไป",
+     "ลดองค์ประกอบ IfcBuildingElementProxy โดยแมปไปยังคลาส IFC ที่เหมาะสม — proxy ไม่มี type เชิงความหมาย",
+     "th/fix/proxy-overuse/"
+    ],
+    "RULE_COORDINATE_OFFSET": [
+     "ค่าชดเชยพิกัดขนาดใหญ่",
+     "เก็บเรขาคณิตไว้ใกล้จุดกำเนิดท้องถิ่น และบันทึกตำแหน่งจริงใน IfcMapConversion (ร่วมกับ IfcProjectedCRS) โมเดลที่อ้างอิงพิกัดภูมิศาสตร์แล้ว (IfcMapConversion หรือ ePset_MapConversion) ได้รับเพียงหมายเหตุข้อมูล พิกัดขนาดใหญ่ที่ไม่มีการอ้างอิงพิกัดจะได้รับคำเตือน",
+     "th/fix/coordinate-offset/"
+    ],
+    "RULE_FILE_SIZE_ANOMALY": [
+     "ความผิดปกติขนาดไฟล์",
+     "ลดขนาดไฟล์: ลด tessellation/รายละเอียด หลีกเลี่ยงเท็กซ์เจอร์ฝังตัว และส่งออกเฉพาะที่จำเป็น",
+     "th/fix/file-size-anomaly/"
+    ],
+    "RULE_OPENING_WITHOUT_HOST": [
+     "ช่องเปิดไม่มีโฮสต์",
+     "เชื่อมโยงใหม่หรือลบ IfcOpeningElement ที่กำพร้า —— ทุกช่องเปิดต้องเจาะผ่านองค์ประกอบโฮสต์ผ่าน IfcRelVoidsElement",
+     "th/fix/opening-without-host/"
+    ],
+    "RULE_STOREY_ELEVATION_DUPLICATE": [
+     "ระดับชั้นซ้ำกัน",
+     "กำหนด Elevation ที่ไม่ซ้ำให้แต่ละ IfcBuildingStorey —— ชั้นที่ระดับเดียวกันทำให้การสร้างผังและการกรองตามชั้นเสีย",
+     "th/fix/storey-elevation-duplicate/"
+    ],
+    "RULE_UNIT_CONSISTENCY": [
+     "หน่วยความยาวแบบอิมพีเรียล",
+     "หน่วยอิมพีเรียลเป็น IFC ที่ถูกต้อง (IfcConversionBasedUnit) โมเดลฟุต/นิ้วจึงได้รับเพียงหมายเหตุข้อมูลที่ระบุตัวคูณแปลงหน่วย จะเป็นคำเตือนเฉพาะเมื่อตัวคูณแปลงหน่วยขาดหาย ไม่เป็นบวก หรือไม่มีหน่วย SI: ให้ส่งออกใหม่ด้วยการตั้งค่าหน่วยที่ถูกต้อง",
+     "th/fix/unit-consistency/"
+    ],
+    "RULE_SPACE_AREA_MISSING": [
+     "พื้นที่ไม่มีพื้นที่ใช้สอย",
+     "เพิ่มปริมาณพื้นที่ให้ IfcSpace —— ส่งออก BaseQuantities เพื่อให้แต่ละสเปซมี NetFloorArea/GrossFloorArea",
+     "th/fix/space-area-missing/"
+    ],
+    "RULE_CONNECTED_MEP": [
+     "ส่วนท่อ MEP ไม่ได้เชื่อมต่อ",
+     "เมื่อไม่มีองค์ประกอบใดในโมเดลมีพอร์ต จะได้รับหมายเหตุข้อมูลเพียงรายการเดียว: ตรวจการเชื่อมต่อได้เฉพาะเมื่อการส่งออกเขียนพอร์ต (IfcDistributionPort) และเครือข่ายแรงโน้มถ่วงของ Civil 3D มักไม่มีพอร์ต คำเตือนรายท่อนหมายความว่ามีพอร์ต แต่บางท่อนไม่ได้เชื่อมต่อ ให้แก้จุดต่อเหล่านั้น",
+     "th/fix/connected-mep/"
+    ],
+    "RULE_STOREY_ELEVATION_ORDER": [
+     "ลำดับชั้นผิด",
+     "จัดลำดับชั้นให้ Elevation เพิ่มจากล่างขึ้นบน —— ระดับที่สลับลำดับทำให้เครื่องมือตัด/ผังและผู้ตรวจสับสน",
+     "th/fix/storey-elevation-order/"
+    ],
+    "RULE_PSET_BOOLEAN_AS_TEXT": [
+     "Boolean stored as text",
+     "",
+     ""
+    ],
+    "RULE_EMPTY_PSET": [
+     "Empty property set",
+     "",
+     ""
+    ]
+   }
+  }
+ }
+}

@@ -159,5 +159,30 @@
       "seededId": "ID",
       "contextNoteSeeded": "シーンを補うためにビューアーが生成したものです。データではなく、あなたのモデルの一部でもありません。検証も書き出しもされません。"
     }
+  },
+  "ui": {
+    "copy": "{{what}} をコピー",
+    "unsaved": "未保存の変更",
+    "edit": "編集",
+    "autoFix": "自動修正",
+    "rule": "ルール：",
+    "path": "パス：",
+    "edits": "変更 {{count}} 件",
+    "edits_other": "変更 {{count}} 件",
+    "errors": "エラー {{count}}",
+    "warnings": "警告 {{count}}",
+    "exportTitle": "要素データを書き出す",
+    "export": "書き出す",
+    "exportAs": "{{format}} で書き出す",
+    "goTo": "{{name}} へ移動",
+    "unsavedEdits": "未保存の変更 {{count}} 件",
+    "unsavedEdits_other": "未保存の変更 {{count}} 件",
+    "discard": "破棄",
+    "discardTitle": "この要素の未保存の変更をすべて破棄",
+    "clear": "クリア",
+    "isolateType": "3D で分離：このタイプだけ表示",
+    "frame3d": "3D ビューで表示",
+    "typeIssues": "検証の問題 {{count}} 件",
+    "typeIssues_other": "検証の問題 {{count}} 件"
   }
 }
