@@ -28,6 +28,10 @@ import { useIssues } from '../../../../lib/workspace/issues/store'
 import { isOpen } from '../../../../lib/workspace/issues/model'
 import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
+import ProjectTasks, { tasksOf } from './ProjectTasks'
+import RealActivity from '../RealActivity'
+import { useWork } from '../../work/useWork'
+import { isOpen as openTask } from '../../../../lib/workspace/work/model'
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
@@ -153,7 +157,8 @@ export function historyCsv(p: Project, head: string[]): string {
 
 export function RealDetail({ project, onBack }: { project: Project; onBack: () => void }) {
   const tx = useTx(), j = useJ()
-  const [tab, setTab] = useState<'deliveries' | 'settings'>('deliveries')
+  const [tab, setTab] = useState<'deliveries' | 'tasks' | 'activity' | 'settings'>('deliveries')
+  const work = useWork({ sample: false })
   const [look, setLook] = useState<string | null>(null)
   const [compare, setCompare] = useState<{ from: string; to: string } | null>(null)
   const [viewing, setViewing] = useState<CdeFile | null>(null)
@@ -201,7 +206,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
           {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
         </>
       )}
-      <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={setTab} />
+      <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'tasks' as const, label: tx('Tasks'), count: tasksOf(work.items, project.id).filter(openTask).length || undefined }, { id: 'activity' as const, label: tx('Activity') }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={setTab} />
 
       {tab === 'deliveries' && (
         <>
@@ -221,6 +226,8 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
             actions={(d) => { const b = previous(project, d.id); return <><Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>{b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>}</> }} />}
         </>
       )}
+      {tab === 'tasks' && <ProjectTasks work={work} projectId={project.id} closed={project.archived} />}
+      {tab === 'activity' && <RealActivity project={project.id} />}
       {tab === 'settings' && <Settings project={project} onDelete={() => setGone(true)} />}
 
       {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} />}

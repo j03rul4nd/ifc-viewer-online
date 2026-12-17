@@ -294,6 +294,9 @@ New task: {{label}}|Tarea nueva: {{label}}|Tasca nova: {{label}}|Nouvelle tâche
 Task done: {{label}}|Tarea hecha: {{label}}|Tasca feta: {{label}}|Tâche terminée : {{label}}|Aufgabe erledigt: {{label}}|Attività completata: {{label}}|Tarefa concluída: {{label}}|タスク完了：{{label}}|任务已完成：{{label}}|งานเสร็จแล้ว: {{label}}
 Approved: {{label}}|Aprobado: {{label}}|Aprovat: {{label}}|Approuvé : {{label}}|Freigegeben: {{label}}|Approvato: {{label}}|Aprovado: {{label}}|承認：{{label}}|已批准：{{label}}|อนุมัติแล้ว: {{label}}
 Changes requested: {{label}}|Cambios pedidos: {{label}}|Canvis demanats: {{label}}|Modifications demandées : {{label}}|Änderungen angefordert: {{label}}|Modifiche richieste: {{label}}|Alterações solicitadas: {{label}}|修正を依頼：{{label}}|要求修改：{{label}}|ขอให้แก้ไข: {{label}}
+No tasks in this project yet.|Este proyecto aún no tiene tareas.|Aquest projecte encara no té tasques.|Pas encore de tâches dans ce projet.|Noch keine Aufgaben in diesem Projekt.|Nessuna attività in questo progetto per ora.|Este projeto ainda não tem tarefas.|このプロジェクトにはまだタスクがありません。|此项目还没有任务。|โครงการนี้ยังไม่มีงาน
+All tasks|Todas las tareas|Totes les tasques|Toutes les tâches|Alle Aufgaben|Tutte le attività|Todas as tarefas|すべてのタスク|所有任务|งานทั้งหมด
+Nothing has happened in this project yet.|En este proyecto aún no ha pasado nada.|En aquest projecte encara no ha passat res.|Rien ne s’est encore passé dans ce projet.|In diesem Projekt ist noch nichts passiert.|In questo progetto non è ancora successo nulla.|Ainda não aconteceu nada neste projeto.|このプロジェクトにはまだ動きがありません。|此项目还没有任何动态。|โครงการนี้ยังไม่มีความเคลื่อนไหว
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 
