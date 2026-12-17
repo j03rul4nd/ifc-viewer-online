@@ -89,15 +89,16 @@ export function decodeReportHash(hash: string): SharedReportPayload | null {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+// Same grades as the validation panel: the reader must see what the sender saw.
 function scoreColor(score: number): string {
-  return score >= 80 ? 'var(--ok)' : score >= 50 ? 'var(--warning)' : 'var(--danger)'
+  return score >= 70 ? 'var(--ok)' : score >= 50 ? 'var(--warning)' : 'var(--danger)'
 }
 
 function scoreLabel(score: number): 'excellent' | 'good' | 'fair' | 'poor' | 'critical' {
-  if (score >= 90) return 'excellent'
-  if (score >= 80) return 'good'
-  if (score >= 60) return 'fair'
-  if (score >= 40) return 'poor'
+  if (score >= 85) return 'excellent'
+  if (score >= 70) return 'good'
+  if (score >= 50) return 'fair'
+  if (score >= 30) return 'poor'
   return 'critical'
 }
 

@@ -720,9 +720,9 @@
   "shared": {
     "badge": "Informe compartido",
     "excellent": "Excelente",
-    "good": "Bien",
+    "good": "Bueno",
     "fair": "Aceptable",
-    "poor": "Mejorable",
+    "poor": "Deficiente",
     "critical": "Crítico",
     "shown": "Incidencias · {{count}} en pantalla",
     "topOf": "(las {{shown}} primeras de {{total}})",

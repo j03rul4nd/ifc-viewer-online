@@ -395,8 +395,10 @@ function decodeReport(d) {
   }
 }
 
+// Same grades as the validation panel in the app: the reader must see what the
+// sender saw.
 function scoreColor(score) {
-  return score >= 80 ? '#206B38' : score >= 50 ? '#915C08' : '#AF2B25'
+  return score >= 70 ? '#206B38' : score >= 50 ? '#915C08' : '#AF2B25'
 }
 function severityColor(s) {
   return s === 'e' ? '#AF2B25' : s === 'w' ? '#915C08' : '#2F6FB0'
@@ -417,7 +419,7 @@ function tx(lang, key, vars = {}) {
   return REPORT_TEXTS.langs[lang][key].replace(/\{\{(\w+)\}\}/g, (_, k) => String(all[k] ?? ''))
 }
 function scoreLabel(score, lang) {
-  return tx(lang, score >= 90 ? 'excellent' : score >= 80 ? 'good' : score >= 60 ? 'fair' : score >= 40 ? 'poor' : 'critical')
+  return tx(lang, score >= 85 ? 'excellent' : score >= 70 ? 'good' : score >= 50 ? 'fair' : score >= 30 ? 'poor' : 'critical')
 }
 function severityLabel(s, lang) {
   return tx(lang, s === 'e' ? 'error' : s === 'w' ? 'warning' : 'info')

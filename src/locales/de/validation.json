@@ -698,9 +698,9 @@
   },
   "shared": {
     "badge": "Geteilter Bericht",
-    "excellent": "Sehr gut",
+    "excellent": "Ausgezeichnet",
     "good": "Gut",
-    "fair": "Befriedigend",
+    "fair": "Mittel",
     "poor": "Schwach",
     "critical": "Kritisch",
     "shown": "Probleme · {{count}} angezeigt",

@@ -699,9 +699,9 @@
   "shared": {
     "badge": "Informe compartit",
     "excellent": "Excel·lent",
-    "good": "Bé",
+    "good": "Bo",
     "fair": "Acceptable",
-    "poor": "Millorable",
+    "poor": "Deficient",
     "critical": "Crític",
     "shown": "Incidències · {{count}} en pantalla",
     "topOf": "(les {{shown}} primeres de {{total}})",
