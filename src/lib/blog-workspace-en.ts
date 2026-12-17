@@ -400,7 +400,7 @@ export function buildWorkspacePosts(t: WorkspaceText): BlogPost[] {
         clip('roles', d.clipRoles),
         { type: 'h2', text: d.notH },
         { type: 'ul', items: d.notList },
-        { type: 'p', text: [d.guides, ' ', { text: d.guideFiles, href: helpHref(lang, 'files') }, ' · ', { text: d.guideTeam, href: helpHref(lang, 'team') }] },
+        { type: 'p', text: [`${d.guides} `, { text: d.guideFiles, href: helpHref(lang, 'files') }, ' · ', { text: d.guideTeam, href: helpHref(lang, 'team') }] },
         { type: 'related', to: 'cde-supplier-data-isolation' },
         { type: 'p', text: link(d.cta, landingHref(lang, 'cde')) },
       ],
