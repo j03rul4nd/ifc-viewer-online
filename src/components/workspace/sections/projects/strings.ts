@@ -251,6 +251,7 @@ Select #{{n}}|Seleccionar #{{n}}|Seleccionar #{{n}}|Sélectionner #{{n}}|#{{n}} 
 no change|sin cambios|sense canvis|inchangé|unverändert|nessuna modifica|sem alteração|変更なし|不更改|ไม่เปลี่ยน
 Apply|Aplicar|Aplicar|Appliquer|Anwenden|Applica|Aplicar|適用|应用|นำไปใช้
 Problems found|Problemas encontrados|Problemes trobats|Anomalies trouvées|Gefundene Probleme|Anomalie trovate|Problemas encontrados|検出された問題|发现的问题|ปัญหาที่พบ
+Only the first {{n}} of {{total}} elements are looked for.|Solo se buscan los primeros {{n}} de {{total}} elementos.|Només es busquen els primers {{n}} de {{total}} elements.|Seuls les {{n}} premiers éléments sur {{total}} sont recherchés.|Nur die ersten {{n}} von {{total}} Elementen werden gesucht.|Vengono cercati solo i primi {{n}} elementi su {{total}}.|Só são procurados os primeiros {{n}} de {{total}} elementos.|{{total}} 個の要素のうち、最初の {{n}} 個のみを検索します。|仅查找 {{total}} 个构件中的前 {{n}} 个。|ค้นหาเฉพาะ {{n}} องค์ประกอบแรกจาก {{total}} รายการ
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 

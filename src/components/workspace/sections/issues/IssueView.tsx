@@ -80,8 +80,10 @@ export default function IssueView({ issues, start, viewpoint, file, me, onClose 
     const guids = [...new Set([...(view?.componentGuids ?? []), ...x.elements.map((e) => e.g)])]
     if (!view && !guids.length) { await send('view', { preset: 'iso', scope: 'all', fill: 0.8 }); setMsg(j('No view saved yet. Move to the problem and save the view.')); return }
     const r = await send('set-viewpoint', { viewpoint: { ...(view ?? { guid: 'elements' }), componentGuids: guids } })
-    const n = r.data as { found: number; of: number } | undefined
-    if (n && n.of > 0 && n.found < n.of) setMsg(j('Elements found in this file: {{found}} of {{of}}', { found: n.found, of: n.of }))
+    const n = r.data as { found: number; of: number; total?: number } | undefined
+    if (!n || !n.of) return
+    const said = [n.found < n.of && j('Elements found in this file: {{found}} of {{of}}', { found: n.found, of: n.of }), n.total && j('Only the first {{n}} of {{total}} elements are looked for.', { n: n.of, total: n.total })].filter(Boolean)
+    if (said.length) setMsg(said.join(' · '))
   }, [send, j])
 
   const first = useRef<string | undefined>(viewpoint)

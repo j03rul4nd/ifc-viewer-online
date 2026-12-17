@@ -31,3 +31,7 @@ it('without a camera goes to the elements, paints them and counts the ones missi
   const g = finder([]); await showViewpoint(v, g, { guid: 'x', componentGuids: ['z'] })
   expect(g.setSpotlight).toHaveBeenCalledWith(null)
 })
+it('says when an issue has more elements than it looks for', async () => {
+  const many = Array.from({ length: 3001 }, (_, i) => `g${i}`)
+  expect(await showViewpoint(viewer(), finder(many.slice(0, 3000)), { guid: 'x', componentGuids: many })).toEqual({ found: 3000, of: 3000, total: 3001 })
+})
