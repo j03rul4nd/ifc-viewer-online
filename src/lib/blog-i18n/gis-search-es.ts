@@ -50,6 +50,11 @@ const T: GisSearchText = {
       { title: 'Suelta los archivos GIS', body: 'Suéltalos en la página o usa Añadir datos. Con un GeoPackage, marca las capas que quieras.' },
       { title: 'Colorea por lo que importa', body: 'Abre Capas de datos y elige un campo, como el uso del suelo. Los colores y la leyenda salen de tus propios datos.' },
     ],
+    clip: {
+      title: 'Un modelo IFC, capas GIS y la ortofoto oficial en un mismo mapa',
+      description: 'Un edificio de oficinas de cuatro plantas en IFC aparece solo. Debajo llegan los usos del suelo, luego la ciudad en 3D y después los árboles. La ortofoto oficial sustituye a los colores planos y otros dos modelos IFC caen cada uno en su sitio.',
+      caption: 'Veintiséis segundos, sin sonido. El edificio, la ciudad, los árboles y la foto son datos abiertos de Aquisgrán; la imagen es una animación, no una grabación de pantalla.',
+    },
     shot: {
       alt: 'El visor con tres modelos IFC en el árbol y, en el mapa, edificios grises de la ciudad, usos del suelo en color y árboles sobre una ortofoto',
       caption: 'Tres modelos IFC, dos capas de un GeoPackage y dos archivos GeoJSON sobre la ortofoto oficial. Datos: Geobasis NRW y Stadt Aachen.',

@@ -7,7 +7,7 @@
   "toggleSpatialTree": "สลับต้นไม้เชิงพื้นที่",
   "scene": "ฉาก",
   "sceneManager": "ตัวจัดการฉาก — รายการโมเดล, การมองเห็น, การแปลง",
-  "validate": "ตรวจสอบ",
+  "validate": "ตรวจโมเดล",
   "validating": "กำลังตรวจสอบ…",
   "validationProgress": "{{progress}}%",
   "cancelValidation": "ยกเลิกการตรวจสอบ",

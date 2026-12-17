@@ -50,6 +50,11 @@ const T: GisSearchText = {
       { title: 'Deixa anar els fitxers GIS', body: 'Deixa’ls anar a la pàgina o fes servir Afegeix dades. Si és un GeoPackage, marca les capes que vols.' },
       { title: 'Pinta segons el que t’interessa', body: 'Obre Capes de dades i tria un camp, com ara l’ús del sòl. Els colors i la llegenda surten de les teves dades.' },
     ],
+    clip: {
+      title: 'Un model IFC, capes GIS i l’ortofoto oficial en un mateix mapa',
+      description: 'Un edifici d’oficines de quatre plantes en IFC apareix sol. A sota arriben els usos del sòl, després la ciutat en 3D i després els arbres. L’ortofoto oficial substitueix els colors plans i dos models IFC més cauen cadascun al seu lloc.',
+      caption: 'Vint-i-sis segons, sense so. L’edifici, la ciutat, els arbres i la foto són dades obertes d’Aquisgrà; la imatge és una animació, no un enregistrament de pantalla.',
+    },
     shot: {
       alt: 'El visor amb tres models IFC a l’arbre i, al mapa, edificis grisos de la ciutat, usos del sòl en colors i arbres verds sobre una fotografia aèria',
       caption: 'Tres models IFC, dues capes GeoPackage i dos fitxers GeoJSON sobre la fotografia aèria oficial. Dades: Geobasis NRW i Stadt Aachen.',

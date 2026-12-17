@@ -50,6 +50,11 @@ const T: GisSearchText = {
       { title: 'Trascina i file GIS', body: 'Trascinali sulla pagina oppure usa Aggiungi dati. Con un GeoPackage, spunta i livelli che vuoi.' },
       { title: 'Colora in base a ciò che conta', body: 'Apri Livelli di dati e scegli un campo, per esempio l’uso del suolo. I colori e la legenda vengono dai tuoi dati.' },
     ],
+    clip: {
+      title: 'Un modello IFC, livelli GIS e l’ortofoto ufficiale sulla stessa mappa',
+      description: 'Un edificio per uffici di quattro piani in IFC compare da solo. Sotto arriva l’uso del suolo, poi la città in 3D, poi gli alberi. L’ortofoto ufficiale sostituisce i colori piatti e altri due modelli IFC si posano ognuno al suo posto.',
+      caption: 'Ventisei secondi, senza audio. Edificio, città, alberi e foto sono dati aperti di Aquisgrana; l’immagine è un’animazione, non una registrazione dello schermo.',
+    },
     shot: {
       alt: 'Il visualizzatore con tre modelli IFC nell’albero e, sulla mappa, edifici grigi della città, uso del suolo a colori e alberi verdi su una foto aerea',
       caption: 'Tre modelli IFC, due livelli GeoPackage e due file GeoJSON sulla foto aerea ufficiale. Dati: Geobasis NRW e Stadt Aachen.',

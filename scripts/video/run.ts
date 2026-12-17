@@ -42,7 +42,9 @@ const positional = argv.filter((a, i) => !a.startsWith('--') && !argv[i - 1]?.st
 const langs = (opt('lang') ?? (SET === 'ads' ? 'en,es' : null) ?? readdirSync(join(import.meta.dirname, 'copy')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).join(',')).split(',')
 const orients = (opt('orient') ?? 'h,v').split(',') as Orientation[]
 const wanted = positional.length ? positional.join(',').split(',') : [...CLIPS.map((c) => c.id), 'film']
-const onlyFilm = wanted.length === 1 && wanted[0] === 'film'
+// "film --cards" records the title cards again and keeps the clips already recorded.
+const CARDS = argv.includes('--cards')
+const onlyFilm = wanted.length === 1 && wanted[0] === 'film' && !CARDS
 
 const copyFor = (lang: string): Copy => ({ lang, ...JSON.parse(readFileSync(join(import.meta.dirname, 'copy', `${lang}.json`), 'utf8')) })
 const name = (id: string, o: Orientation) => (o === 'v' ? `${id}-vertical` : id)
