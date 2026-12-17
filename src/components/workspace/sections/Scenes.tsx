@@ -44,9 +44,9 @@ function contentText(tx: Tx, s: FileScene, cde: CdeState | null): string {
 
 export default function Scenes({ actions, data }: SectionProps) {
   const tx = useTx()
-  const sample = data.projects.length > 0
+  const sample = showsSamples(data)
   const { scenes, save, remove } = useScenes(sample)
-  const work = useWork({ sample: showsSamples(data) })
+  const work = useWork({ sample })
   const [cde, setCde] = useState<CdeState | null>(null)
   const [url, setUrl] = useState(fromUrl)
   const [creating, setCreating] = useState(false)

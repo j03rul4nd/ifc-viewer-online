@@ -20,6 +20,7 @@ import {
 } from 'web-ifc'
 import { num, str, ref, numArray } from '../lib/geo/ifc-value'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
+import { siteMayBeCentre } from '../lib/geo/site-convention'
 import { runGeorefLadder, type GeorefSource, type MapConversionSource } from '../lib/geo/georef-ladder'
 import type { GeorefExtraction } from '../lib/geo/geo-types'
 import { createLogger } from '../lib/logger'
@@ -234,6 +235,7 @@ async function handleExtract(id: string, buffer: ArrayBuffer): Promise<void> {
       site: readSite(api, modelId),
       trueNorth: readTrueNorth(api, modelId),
       farCoordinates: hasFarCoordinates(new Uint8Array(buffer)),
+      siteMayBeCentre: siteMayBeCentre(new Uint8Array(buffer)),
     }
     post({ type: 'done', id, extraction: runGeorefLadder(source) })
   } catch (e) {

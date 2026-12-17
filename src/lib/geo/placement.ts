@@ -120,7 +120,7 @@ export function placementFromExtraction(
   // Rung 3 — site lat/lon, already WGS84. Position is often coarse → approximate.
   // It is where the file ORIGIN stands; the map is anchored at the model's centre.
   if (g.lat !== null && g.lon !== null) {
-    const at = shiftLatLon(g.lat, g.lon, siteToCentre(bounds, g.rotationDeg))
+    const at = g.siteIsCentre ? { lat: g.lat, lon: g.lon } : shiftLatLon(g.lat, g.lon, siteToCentre(bounds, g.rotationDeg))
     return ok({
       lat: at.lat,
       lon: at.lon,

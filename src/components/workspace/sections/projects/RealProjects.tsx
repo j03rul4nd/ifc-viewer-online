@@ -15,6 +15,7 @@ import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { FullViewer } from '../FilePreview'
 import { makeBackup, restoreBackup } from '../../../../lib/workspace/projects/backup'
+import { isZip, makeFullBackup, restoreFullBackup } from '../../../../lib/workspace/projects/full-backup'
 import { markBackup, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
 import { requestPersistence } from '../../../../lib/opfs-cache'
 import AddDelivery from './AddDelivery'
@@ -92,10 +93,32 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
   )
 }
 
-function save(name: string, text: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a')
+function save(name: string, data: string | Blob, type: string): void {
+  const url = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data), a = document.createElement('a')
   a.href = url; a.download = name; a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+/** Downloads the copy and notes the day. */
+export async function downloadBackup(): Promise<void> {
+  const b = await makeBackup()
+  save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json')
+  markBackup(b.at)
+}
+
+/** A button for the whole workspace in one ZIP, files included: it takes a while, and may not fit. */
+export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
+  const j = useJ()
+  const [busy, setBusy] = useState(false)
+  const run = async (): Promise<void> => {
+    setBusy(true); onNote(null)
+    try {
+      const b = await makeFullBackup()
+      if (b) { save(`ifc-workspace-${b.at.slice(0, 10)}.zip`, b.blob, 'application/zip'); markBackup(b.at) } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
+    } catch { onNote(j('The copy could not be made. Nothing changed.')) }
+    setBusy(false)
+  }
+  return <Quiet disabled={busy} onClick={() => void run()}>{busy ? j('Preparing the copy…') : j('Full copy, with files')}</Quiet>
 }
 
 export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: Note & { restoreOnly?: boolean }) {
@@ -103,15 +126,11 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
   const input = useRef<HTMLInputElement>(null)
   const last = useLastBackup(), own = useIssues()?.length
   const only = restoreOnly && !own
-  const backUp = async (): Promise<void> => {
-    const b = await makeBackup()
-    save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json')
-    markBackup(b.at); setMsg(null)
-  }
+  const backUp = (): Promise<void> => downloadBackup().then(() => setMsg(null))
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
-    const r = await restoreBackup(await f.text())
-    setMsg(r.ok ? j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries })
+    const r = (await isZip(f)) ? await restoreFullBackup(f) : await restoreBackup(await f.text())
+    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files })].filter(Boolean).join(' ')
       : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (
@@ -119,9 +138,10 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
       <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]" role="status">{msg ?? (only ? '' : <>{j('These projects are only in this browser. Keep a backup, or take it to another computer. The IFC files are not inside.')} {last ? j('Last backup: {{date}}.', { date: day(last) }) : j('No backup yet.')}</>)}</p>
       <div className="flex gap-2 flex-wrap">
         {!only && <Quiet onClick={() => void backUp()}>{j('Back up projects')}</Quiet>}
+        {!only && <FullBackup onNote={setMsg} />}
         <Quiet onClick={() => input.current?.click()}>{j('Restore a backup')}</Quiet>
       </div>
-      <input ref={input} id="projects-backup" type="file" accept=".json,application/json" className="hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
+      <input ref={input} id="projects-backup" type="file" accept=".json,.zip,application/json,application/zip" className="hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
     </div>
   )
 }
