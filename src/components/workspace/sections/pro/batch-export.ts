@@ -3,15 +3,17 @@
 // exports. No React here so it is tested directly (batch-export.test.ts).
 
 import { strToU8, zipSync } from 'fflate'
+import { csvCell } from '../../../../lib/meeting/minutes'
+import type { CheckedFile } from '../../../../lib/workspace/projects/model'
 import { MAX_FILES, MAX_TOTAL_MB, PASS_MARK, type BatchFile, type BatchStatus } from './pro-sample'
 
-export interface Intake { accepted: BatchFile[]; skipped: string[]; overLimit: boolean }
+export interface Intake<T> { accepted: T[]; skipped: string[]; overLimit: boolean }
 
 /** Keeps .ifc (and .ifczip), skips the rest, and caps at 50 files / 2 GB. */
-export function intake(files: { name: string; sizeMb: number }[]): Intake {
+export function intake<T extends { name: string; sizeMb: number }>(files: T[]): Intake<T> {
   const ifc = files.filter((f) => /\.(ifc|ifczip)$/i.test(f.name))
   const skipped = files.filter((f) => !/\.(ifc|ifczip)$/i.test(f.name)).map((f) => f.name)
-  const accepted: BatchFile[] = []
+  const accepted: T[] = []
   let total = 0
   for (const f of ifc) {
     if (accepted.length >= MAX_FILES || total + f.sizeMb > MAX_TOTAL_MB) break
@@ -20,6 +22,7 @@ export function intake(files: { name: string; sizeMb: number }[]): Intake {
   return { accepted, skipped, overLimit: accepted.length < ifc.length }
 }
 
+/** The example folder's verdict. Real files use `verdictOf`. */
 export function statusOf(f: BatchFile): BatchStatus {
   if (f.unreadable) return 'unreadable'
   return (f.score ?? 0) >= PASS_MARK ? 'pass' : 'fail'
@@ -34,6 +37,22 @@ export function toCsv(rows: { file: BatchFile; status: BatchStatus }[], profile:
   const head = ['file', 'size_mb', 'profile', 'status', 'score', 'issues', 'worst_rule']
   const body = rows.map(({ file, status }) => [file.name, file.sizeMb, profile, status, file.score ?? '', file.issues ?? '', file.worstRule ?? ''].map(esc).join(','))
   return [head.join(','), ...body].join('\n') + '\n'
+}
+
+/** Real files: the score the person asks for, and every specification of the IDS when there is one. */
+export function verdictOf(f: Pick<CheckedFile, 'score' | 'ids'>, min: number | null): BatchStatus {
+  return (min !== null && f.score < min) || (f.ids?.failed ?? 0) > 0 ? 'fail' : 'pass'
+}
+
+/** The rule with most issues, or null when there are none. */
+export function topRule(f: Pick<CheckedFile, 'byRule'>): string | null {
+  return Object.entries(f.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+}
+
+export function realCsv(rows: { path: string; sizeMb: number; status: BatchStatus; worst: string; file: CheckedFile | null }[], against: string): string {
+  const head = ['file', 'size_mb', 'checked_against', 'status', 'score', 'issues', 'errors', 'warnings', 'ids_specifications_failed', 'most_frequent_problem', 'sha256']
+  const body = rows.map(({ path, sizeMb, status, worst, file: f }) => [path, sizeMb, against, status, f?.score ?? '', f?.total ?? '', f?.errors ?? '', f?.warnings ?? '', f?.ids?.failed ?? '', worst, f?.sha256 ?? ''].map((v) => csvCell(String(v))).join(','))
+  return `\uFEFF${[head.join(','), ...body].join('\r\n')}\r\n`
 }
 
 /** Deterministic GUID-shaped id so the same run exports the same BCF. */
