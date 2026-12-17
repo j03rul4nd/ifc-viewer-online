@@ -716,5 +716,51 @@
     "spaceArea": "IfcSpace has no NetFloorArea quantity, required for energy analysis, room schedules, and QS workflows.",
     "noPort": "{{cls}} has no IfcDistributionPort connection: isolated MEP segments are excluded from system flow and energy calculations.",
     "sameElevation": "IfcBuildingStorey shares elevation {{elev}} m with another storey in the same building: duplicate elevations indicate a misconfigured level."
+  },
+  "shared": {
+    "badge": "Shared report",
+    "excellent": "Excellent",
+    "good": "Good",
+    "fair": "Fair",
+    "poor": "Poor",
+    "critical": "Critical",
+    "shown": "Issues · {{count}} shown",
+    "topOf": "(top {{shown}} of {{total}})",
+    "error": "error",
+    "warning": "warning",
+    "info": "info",
+    "howToFix": "How to fix",
+    "fullGuide": "Full guide →",
+    "moreInGroup": "+{{n}} more in this group",
+    "passed": "This model passed all validation rules.",
+    "ctaTitle": "Validate your own IFC model",
+    "ctaText": "Free · No upload · No account · {{rules}} validation rules · Works in any browser",
+    "ctaButton": "Open IFC Viewer",
+    "privacyNote": "The IFC file never left the sender's browser. Only this Health Score was shared.",
+    "privacyPolicy": "Privacy policy"
+  },
+  "screen": {
+    "avg": "avg {{n}}",
+    "avgTitle": "The average is {{avg}}/100 across {{n}} validated models (median {{p50}}, best 10% from {{p90}}).",
+    "badge": "Badge",
+    "badgeTitle": "Copy a Health Score badge (Markdown) to paste into your delivery notes",
+    "badgeCopied": "Badge copied. Paste it into your delivery notes.",
+    "aiCopied": "Report copied. Paste it into Claude or ChatGPT.",
+    "copyFailed": "Could not copy to the clipboard. Try again.",
+    "exportFailed": "{{format}} export failed: {{msg}}",
+    "exportsFailed": "{{failed}} of {{total}} {{format}} exports failed. See each model below."
+  },
+  "bcfList": {
+    "due": "Due {{date}}",
+    "auto": "auto",
+    "goTo": "Go to viewpoint",
+    "deleteTopic": "Delete topic",
+    "deleteAsk": "Delete?",
+    "yes": "Yes",
+    "titlePlaceholder": "Topic title…",
+    "removeView": "Remove viewpoint",
+    "all": "All",
+    "search": "Search topics…",
+    "noMatch": "No topics match the filter"
   }
 }

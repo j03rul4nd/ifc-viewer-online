@@ -4470,6 +4470,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3DビューアーのDuplex IFCモデル。Health Scoreバッジと、ルールごとの問題を一覧する検証パネル",
         caption: "validate_ifcまたはopen_in_3d_viewerのリンク：ブラウザで同じモデル、同じスコア、同じ問題が表示されます。",
       },
@@ -4522,6 +4528,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3DのIFCモデルと、図面パネルでそこから切り出した平面図",
         caption: "open_drawings：ページを開くとモデルから平面図が切り出されます。",
       },
@@ -19874,7 +19886,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "1. IFCファイルを開く" },
       {
         type: "p",
-        text: "ファイルをページにドラッグするか、Open（開く）で選びます。モデルが3Dで表示され、チェックが自動的に始まります。終わるとValidate（検証）ボタンにスコアが表示され、その下のパネルに、直せば最も多くの点数を取り戻せる3つの指摘事項が並びます。",
+        text: "ファイルをページにドラッグするか、開くで選びます。モデルが3Dで表示され、チェックが自動的に始まります。終わるとValidate（検証）ボタンにスコアが表示され、その下のパネルに、直せば最も多くの点数を取り戻せる3つの指摘事項が並びます。",
       },
       {
         type: "image",
@@ -19939,7 +19951,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "44のルールはどのモデルにも共通です。発注者が求めるもの（すべての壁の耐火性能、すべてのドアの分類コードなど）はIDSファイルに記述します。Check（チェック）からCheck against IDS（IDSでチェック）を選んでファイルを読み込みます。ダイアログのサンプルを使えば、IDSファイルがなくても試せます。IDS 1.0のファセットはすべて評価されます。",
+          "44のルールはどのモデルにも共通です。発注者が求めるもの（すべての壁の耐火性能、すべてのドアの分類コードなど）はIDSファイルに記述します。チェックからCheck against IDS（IDSでチェック）を選んでファイルを読み込みます。ダイアログのサンプルを使えば、IDSファイルがなくても試せます。IDS 1.0のファセットはすべて評価されます。",
           { cite: "ids" },
         ],
       },
@@ -19961,7 +19973,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "5. レポートをエクスポートする" },
       {
         type: "p",
-        text: "Export（エクスポート）には6つの形式があります。結果全体のJSON、指摘事項一覧のCSV、証明書、コーディネーションツール向けのBCF、印刷用の納品レポート（PDFに印刷できます）、COBie 2.4のワークブックです。受け取る側がエラーだけを必要とする場合は、ダウンロード前に重大度で絞り込んでください。",
+        text: "エクスポートには6つの形式があります。結果全体のJSON、指摘事項一覧のCSV、証明書、コーディネーションツール向けのBCF、印刷用の納品レポート（PDFに印刷できます）、COBie 2.4のワークブックです。受け取る側がエラーだけを必要とする場合は、ダウンロード前に重大度で絞り込んでください。",
       },
       {
         type: "image",
@@ -21727,6 +21739,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/real-time-lidar-web-pipeline.svg",
+        localized: true,
         alt: "センサーとエッジでのフィルタリングから、バイナリ伝送、2〜3フレームのバッファーを経て、IFCへの点群オーバーレイに至る、リアルタイムLiDAR Webパイプラインの5つの段階",
         caption: "ブラウザーが受け取るのは、上限付きで検証済みのフレームです。フィルタリングと座標の正規化はエッジ側で行います。",
         width: 1600,
@@ -21981,6 +21994,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-video-terrain-placement-modes.svg",
+        localized: true,
         alt: "IFCのパビリオンの横に施工動画を、垂直のスクリーン、地面に沿った地形オーバーレイ、カメラを向くビルボードとして配置した様子の比較",
         caption: "スクリーン、地面オーバーレイ、ビルボードは表現上の選択肢であり、互いに置き換えのきく視覚効果ではありません。",
         width: 1600,
@@ -22567,6 +22581,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-map-georeferencing-flow.svg",
+        localized: true,
         alt: "ローカルのIFC座標がIfcProjectedCRSとIfcMapConversionによって変換され、位置合わせされた地形と3D地図コンテキストに収まる様子を示した図",
         caption: "地図はローカルのモデルを中心に位置合わせされます。形状をプロジェクト原点の近くに保つことで、巨大なグローバル座標のためにレンダリング精度を犠牲にせずに済みます。",
         width: 1600,

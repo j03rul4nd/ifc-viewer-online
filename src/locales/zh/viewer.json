@@ -305,7 +305,8 @@
         "schema": "架构",
         "version": "版本"
       },
-      "supersededNote_other": "同一文件的 {{count}} 个旧版本"
+      "supersededNote_other": "同一文件的 {{count}} 个旧版本",
+      "supersededNote_one": "同一文件的 1 个旧版本"
     },
     "documents": {
       "title": "文档 · {{count}}",

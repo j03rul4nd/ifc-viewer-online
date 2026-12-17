@@ -13,8 +13,15 @@
     "estimate": "ประมาณจากขั้นตอนที่เสร็จแล้ว โดยถ่วงน้ำหนักตามขนาดไฟล์",
     "announce": {
       "failed_other": "โหลดโมเดลไม่สำเร็จ {{count}} รายการ",
-      "failedLoads_other": "โหลดไม่สำเร็จ {{count}} รายการ"
-    }
+      "failedLoads_other": "โหลดไม่สำเร็จ {{count}} รายการ",
+      "failed_one": "โหลดโมเดลไม่สำเร็จ {{count}} รายการ",
+      "failedLoads_one": "โหลดไม่สำเร็จ {{count}} รายการ"
+    },
+    "loadingMany_one": "กำลังโหลด {{count}} โมเดล",
+    "loadingManyFiles_one": "กำลังโหลด {{count}} ไฟล์",
+    "queued_one": "ในคิว {{count}}",
+    "held_one": "พักไว้ {{count}}",
+    "failed_one": "ล้มเหลว {{count}}"
   },
   "center": {
     "title": "การโหลดโมเดล",
@@ -33,20 +40,30 @@
       "queued_other": "ในคิว {{count}}",
       "held_other": "พักไว้ {{count}}",
       "loaded_other": "โหลดแล้ว {{count}}",
-      "failed_other": "ล้มเหลว {{count}}"
+      "failed_other": "ล้มเหลว {{count}}",
+      "loading_one": "กำลังโหลด {{count}}",
+      "queued_one": "ในคิว {{count}}",
+      "held_one": "พักไว้ {{count}}",
+      "loaded_one": "โหลดแล้ว {{count}}",
+      "failed_one": "ล้มเหลว {{count}}"
     },
     "cancelAll": "ยกเลิกทั้งหมด",
     "cancelAllConfirm_other": "ยกเลิกการโหลด {{count}} รายการใช่ไหม",
     "yes": "ใช่",
     "no": "ไม่",
-    "clearFinished": "ล้างรายการที่เสร็จแล้ว"
+    "clearFinished": "ล้างรายการที่เสร็จแล้ว",
+    "cancelAllConfirm_one": "ยกเลิกการโหลด {{count}} รายการใช่ไหม"
   },
   "batch": {
     "members": "โหลดแล้ว {{loaded}} / {{total}}",
     "failed_other": "ล้มเหลว {{count}}",
     "unnamed_other": "{{count}} โมเดล",
     "unnamedScans_other": "สแกน {{count}} ไฟล์",
-    "unnamedMeshes_other": "โมเดล 3 มิติ {{count}} รายการ"
+    "unnamedMeshes_other": "โมเดล 3 มิติ {{count}} รายการ",
+    "failed_one": "ล้มเหลว {{count}}",
+    "unnamed_one": "{{count}} โมเดล",
+    "unnamedScans_one": "สแกน {{count}} ไฟล์",
+    "unnamedMeshes_one": "โมเดล 3 มิติ {{count}} รายการ"
   },
   "row": {
     "queuedAt": "ในคิว · #{{position}}",
@@ -65,14 +82,20 @@
     "duplicate": "เนื้อหาเหมือนกับโมเดลที่อยู่ในฉากแล้ว",
     "duplicateScan": "เนื้อหาเหมือนกับไฟล์สแกนที่อยู่ในฉากแล้ว",
     "duplicateMesh": "เนื้อหาเหมือนกับโมเดล 3 มิติที่อยู่ในฉากแล้ว",
-    "retrying": "ครั้งที่ {{attempt}}"
+    "retrying": "ครั้งที่ {{attempt}}",
+    "objects_one": "{{value}} วัตถุ"
   },
   "counter": {
     "classes_other": "{{value}} คลาส",
     "entities_other": "{{value}} เอนทิตี",
     "items_other": "{{value}} รายการ",
     "points_other": "{{value}} จุด",
-    "files_other": "{{value}} ไฟล์"
+    "files_other": "{{value}} ไฟล์",
+    "classes_one": "{{value}} คลาส",
+    "entities_one": "{{value}} เอนทิตี",
+    "items_one": "{{value}} รายการ",
+    "points_one": "{{value}} จุด",
+    "files_one": "{{value}} ไฟล์"
   },
   "actions": {
     "cancel": "ยกเลิกการโหลด",
@@ -314,7 +337,9 @@
     "clear": "ล้างแคช",
     "clearConfirm_other": "ลบโมเดลที่แคชไว้ {{count}} รายการใช่ไหม",
     "yes": "ใช่",
-    "no": "ไม่"
+    "no": "ไม่",
+    "total_one": "{{count}} โมเดล · {{size}}",
+    "clearConfirm_one": "ลบโมเดลที่แคชไว้ {{count}} รายการใช่ไหม"
   },
   "firstLoad": {
     "batchTitle_other": "{{name}} — {{loaded}} จาก {{total}} โมเดล",
@@ -324,7 +349,8 @@
     "cancelBatch": "ยกเลิกทั้งหมด",
     "elapsed": "ผ่านไป {{time}}",
     "eta": "เหลืออีกประมาณ {{time}}",
-    "dismiss": "ปิด"
+    "dismiss": "ปิด",
+    "batchTitle_one": "{{name}} — {{loaded}} จาก {{total}} โมเดล"
   },
   "scene": {
     "title": "กำลังโหลด · {{count}}",
@@ -350,7 +376,8 @@
     "resumedSome": "รายการที่ถูกพักไว้กลับเข้าคิวแล้ว",
     "many_other": "ไฟล์ {{count}} ไฟล์อยู่ในฉากแล้วหรือกำลังโหลด",
     "quoted": "“{{name}}”",
-    "loadAnyway": "โหลดสำเนาซ้ำ"
+    "loadAnyway": "โหลดสำเนาซ้ำ",
+    "many_one": "ไฟล์ {{count}} ไฟล์อยู่ในฉากแล้วหรือกำลังโหลด"
   },
   "validationOnly": {
     "action": "ตรวจสอบโดยไม่ใช้ 3D",

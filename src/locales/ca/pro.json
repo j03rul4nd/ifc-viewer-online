@@ -474,5 +474,23 @@
       "logoAlt": "El teu logo actual",
       "profileTitle": "Perfil i inici de sessió"
     }
+  },
+  "dashboard": {
+    "title": "Tauler",
+    "greeting": "Hola de nou",
+    "subtitle": "Els teus certificats, claus i marca, tot en un sol lloc.",
+    "openViewer": "Obre el validador",
+    "admin": "Consola d’administració",
+    "signInTitle": "Inicia sessió per veure el teu tauler",
+    "signInBody": "Consulta l’historial de certificats, gestiona les claus d’API i afegeix la teva marca. El validador gratuït continua sent gratuït: el compte només desa el que tu decideixes conservar.",
+    "signInCta": "Inicia sessió",
+    "statCertificates": "Certificats",
+    "statAvgScore": "Health Score mitjà",
+    "statBestScore": "Millor puntuació",
+    "statApiKeys": "Claus d’API",
+    "statPlan": "Pla",
+    "quickActions": "Accions ràpides",
+    "manageBilling": "Gestiona la facturació",
+    "loadingSession": "S’està carregant el teu compte…"
   }
 }

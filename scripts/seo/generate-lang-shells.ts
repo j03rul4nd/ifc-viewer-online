@@ -183,7 +183,7 @@ function tweakHead(template: string, meta: ShellMeta, jsonLd: Record<string, unk
 
   const ld = `<script type="application/ld+json">${jsonEsc(JSON.stringify(jsonLd))}</script>`
   // The first picture is the page's largest paint: fetch it before the app boots.
-  html = html.replace('</head>', `  ${hreflangCluster()}\n  ${heroPreloads()}\n  ${ld}\n</head>`)
+  html = html.replace('</head>', `  ${hreflangCluster()}\n  ${heroPreloads('/', meta.lang)}\n  ${ld}\n</head>`)
 
   return html
 }

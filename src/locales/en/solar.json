@@ -42,7 +42,7 @@
   },
   "presets": {
     "title": "Saved moments",
-    "save": "Save current moment",
+    "save": "Save",
     "namePlaceholder": "e.g. Winter 4 PM — north patio",
     "empty": "No saved moments for this file yet.",
     "apply": "Apply",

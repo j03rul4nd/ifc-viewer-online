@@ -288,7 +288,7 @@
     "next": "prossimo tra {{s}} s",
     "sourcePaced": "al ritmo della fonte",
     "quota": "{{n}} richieste rimaste oggi",
-    "viaProxy": "via proxy",
+    "viaProxy": "tramite proxy",
     "retrying": "tentativo {{n}}",
     "identityIndex": "Gli elementi non hanno un id stabile: abbinati per posizione nella lista."
   },

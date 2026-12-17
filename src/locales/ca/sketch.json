@@ -21,7 +21,7 @@
   "plane": {
     "label": "Pla de dibuix",
     "ground": "Terra",
-    "front": "Front",
+    "front": "Frontal",
     "side": "Lateral",
     "facing": "Cap a mi",
     "lookAt": "Mira'l",
@@ -39,7 +39,7 @@
   "view": {
     "label": "Vista",
     "top": "Planta",
-    "front": "Front",
+    "front": "Frontal",
     "right": "Dreta",
     "iso": "3D",
     "ortho": "Paral·lela",

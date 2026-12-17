@@ -53,7 +53,7 @@
   "severity": {
     "error": "Errore",
     "warning": "Avviso",
-    "info": "Info"
+    "info": "Informazione"
   },
   "shortcuts": {
     "title": "Scorciatoie da tastiera",
@@ -336,6 +336,29 @@
       "consentBefore": "Nessun account, nessuna carta. Una email, disiscriviti quando vuoi. Consulta l’",
       "privacyLink": "informativa sulla privacy",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "Hai un codice?",
+      "codeHelp": "Hai comprato il libro o ricevuto un codice via email? Inseriscilo qui e il PDF si scarica subito.",
+      "redeem": "Scarica con il mio codice",
+      "redeeming": "Verifica…",
+      "errEmpty": "Inserisci prima il codice che trovi nell'email.",
+      "errMalformed": "Non sembra uno dei nostri codici. Controlla se manca un gruppo o c'è un errore di battitura.",
+      "errInvalid": "Non riconosciamo questo codice. Copialo di nuovo dall'email, trattini compresi.",
+      "errExpired": "Questo codice è scaduto (i codici valgono 90 giorni). Rispondi all'email in cui l'hai ricevuto e risolviamo.",
+      "errRateLimited": "Troppi tentativi da questa connessione. Aspetta qualche minuto e riprova.",
+      "errUnavailable": "I download non sono disponibili al momento. Riprova più tardi o rispondi all'email con il codice.",
+      "errNetwork": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
+      "thanksTitle": "Grazie, buona lettura",
+      "thanksBody": "Il download è iniziato. Conserva il codice: funziona di nuovo da qualsiasi dispositivo finché è valido.",
+      "downloadAgain": "Scarica di nuovo il PDF",
+      "buy": "Acquista il PDF · {{price}} €",
+      "buying": "Apertura del pagamento…",
+      "buyError": "Impossibile aprire il pagamento. Riprova tra un momento.",
+      "notifyLabel": "Le vendite aprono presto. Lascia la tua email e ti invieremo un solo messaggio quando potrai acquistarlo.",
+      "notifySubmit": "Avvisami quando è in vendita",
+      "notifyThanks": "Grazie, ti scriveremo una sola volta, quando sarà in vendita.",
+      "notifyError": "Impossibile salvare. Riprova."
     }
   },
   "externalData": {

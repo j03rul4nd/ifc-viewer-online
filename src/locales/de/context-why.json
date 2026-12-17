@@ -1,49 +1,103 @@
 {
   "type": {
     "residential": {
-      "name": "Wohnbau"
+      "name": "Wohnbau",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Wohnflächen werden meist aus den Raummengen gelesen.",
+        "RULE_MISSING_CLASSIFICATION": "Wohnungs- und Raumlisten werden meist nach Klassifikation gruppiert."
+      }
     },
     "office": {
-      "name": "Büro"
+      "name": "Büro",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Netto- und Bruttoflächen je Geschoss sind eine übliche Liefervorgabe im Bürobau.",
+        "RULE_PROXY_OVERUSE": "Vorhangfassaden und Decken werden in Büromodellen oft als Proxys exportiert."
+      }
     },
     "healthcare": {
-      "name": "Gesundheitswesen"
+      "name": "Gesundheitswesen",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Medizinische Gase und Lüftung werden meist je System geprüft.",
+        "RULE_SPACE_AREA_MISSING": "Raumbuchblätter beruhen meist auf Raumcodes und Flächen."
+      }
     },
     "education": {
-      "name": "Bildung"
+      "name": "Bildung",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Klassenraumflächen werden oft mit der Belegung abgeglichen."
+      }
     },
     "steel_structure": {
-      "name": "Stahlbau"
+      "name": "Stahlbau",
+      "why": {
+        "RULE_MISSING_MATERIAL": "Die Stahlgüte bestimmt Gewicht und Fertigungslisten.",
+        "RULE_LOD_QUANTITY_MISSING": "Länge und Gewicht je Profil stammen aus den Basismengen.",
+        "RULE_PROXY_OVERUSE": "Proxys fehlen in der Stahlmengenermittlung nach Profil."
+      }
     },
     "concrete_precast_modular": {
-      "name": "Betonfertigteile / modular"
+      "name": "Betonfertigteile / modular",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "Bewehrung macht Exporte von Betonfertigteilen oft sehr groß."
+      }
     },
     "mep_heavy": {
-      "name": "TGA"
+      "name": "TGA",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Elemente ohne System lassen sich weder verfolgen noch je System auflisten.",
+        "RULE_CONNECTED_MEP": "Ohne Port-Verbindungen gibt es kein Netz, das sich verfolgen lässt.",
+        "RULE_ELEMENT_IN_BUILDING": "TGA-Elemente ohne Geschoss sind auf der Baustelle schwer zu finden."
+      }
     },
     "road": {
-      "name": "Straße"
+      "name": "Straße",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "Straßenentitäten (Trassierung, Schichten, Borde) gibt es erst in IFC 4.3."
+      }
     },
     "rail": {
-      "name": "Bahn"
+      "name": "Bahn",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "Bahnentitäten und Überhöhung gibt es erst in IFC 4.3."
+      }
     },
     "bridge": {
-      "name": "Brücke"
+      "name": "Brücke",
+      "why": {
+        "RULE_SPATIAL_HIERARCHY": "Als Gebäude mit Geschossen exportierte Brücken verlieren ihre tatsächliche Struktur."
+      }
     },
     "tunnel": {
-      "name": "Tunnel"
+      "name": "Tunnel",
+      "why": {
+        "RULE_PROXY_OVERUSE": "IfcTunnel ist nicht in IFC 4.3 enthalten, daher kommen Tunnel oft als Proxys an."
+      }
     },
     "site_landscape": {
-      "name": "Außenanlagen"
+      "name": "Außenanlagen",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "Gelände- und Baumnetze machen meist den größten Teil der Dateigröße aus."
+      }
     },
     "renovation_heritage": {
-      "name": "Sanierung / Denkmal"
+      "name": "Sanierung / Denkmal",
+      "why": {
+        "RULE_EMPTY_PROPERTY_VALUE": "Der Status Bestand, Neubau oder Abbruch muss ausgefüllt sein, um Mengen zu trennen."
+      }
     },
     "industrial_plant": {
-      "name": "Industrieanlage"
+      "name": "Industrieanlage",
+      "why": {
+        "RULE_PROXY_OVERUSE": "Anlagentechnik wird oft als einzelnes Proxy-Netz exportiert.",
+        "RULE_MEP_SYSTEM_MISSING": "Kennzeichen und Systeme verknüpfen Ausrüstung mit R&I-Fließschemata."
+      }
     },
     "hospitality": {
-      "name": "Hotel / Gastgewerbe"
+      "name": "Hotel / Gastgewerbe",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "Zimmer- und Suitenflächen werden meist aus den Raummengen gelesen.",
+        "RULE_MISSING_CLASSIFICATION": "Listen nach Zimmertyp werden meist nach Klassifikation gruppiert."
+      }
     }
   },
   "ui": {
@@ -69,25 +123,160 @@
   },
   "national": {
     "ES": {
-      "name": "Spanien"
+      "name": "Spanien",
+      "plan-bim-age": "Ausschreibungen der spanischen Zentralregierung führen BIM gemäß Orden PCM/818/2023 schrittweise ein; der Zeitplan hängt vom Auftragswert ab."
     },
     "UK": {
-      "name": "Vereinigtes Königreich"
+      "name": "Vereinigtes Königreich",
+      "uniclass": "Projekte im Vereinigten Königreich klassifizieren meist nach Uniclass 2015 (Tabellen Co, En, SL, EF, Ss, Pr…).",
+      "iso19650-naming": "Gängige Praxis: Benennung von Dateien und Containern nach ISO 19650 UK.",
+      "cobie-handover": "Gängige Praxis: Die COBie-Übergabe braucht Räume, Typen und Systeme."
     },
     "NL": {
-      "name": "Niederlande"
+      "name": "Niederlande",
+      "ils-nlsfb": "Die BIM basis ILS verlangt für jedes Element einen 4-stelligen NL-SfB-Code.",
+      "ils-storeys": "BIM basis ILS: jedes Objekt im richtigen Geschoss; nur Rohbauebenen als Geschosse.",
+      "ils-origin": "Gängige Praxis: Modell nahe am Ursprung halten, gleicher Ursprung für alle Fachdisziplinen."
     },
     "SG": {
-      "name": "Singapur"
+      "name": "Singapur",
+      "corenetx-30k": "CORENET X ist seit dem 1. Okt. 2025 für neue Projekte ab 30.000 m² GFA verpflichtend.",
+      "corenetx-5k": "CORENET X ist seit dem 1. Okt. 2026 für neue Projekte ab 5.000 m² GFA verpflichtend.",
+      "corenetx-ongoing": "CORENET X gilt ab dem 1. Okt. 2027 auch für laufende Projekte.",
+      "ifc-sg": "IFC-SG ist für Neubauten und Erweiterungen ab 5.000 m² zusätzlicher GFA vorgeschrieben."
     },
     "DE": {
-      "name": "Deutschland"
+      "name": "Deutschland",
+      "bim-deutschland": "Gängige Praxis: Öffentliche Projekte folgen den Vorlagen von BIM Deutschland."
     },
     "NORDIC": {
-      "name": "Nordische Länder"
+      "name": "Nordische Länder",
+      "simba-2": "Statsbygg (Norwegen) prüft SIMBA-Anforderungen automatisch: SIMBA 1.3 für IFC2x3, SIMBA 2.0 für IFC4.",
+      "cobim": "Gängige Praxis in Finnland: COBIM-Anforderungen."
     },
     "US": {
-      "name": "Vereinigte Staaten"
+      "name": "Vereinigte Staaten",
+      "nbims": "Gängige Praxis: Klassifikation nach OmniClass / UniFormat."
+    }
+  },
+  "k": {
+    "K01": {
+      "title": "Modell weit vom Ursprung entfernt"
+    },
+    "K02": {
+      "title": "Keine Georeferenzierung"
+    },
+    "K03": {
+      "title": "Elemente außerhalb der räumlichen Struktur"
+    },
+    "K04": {
+      "title": "Elemente im Gebäude statt in einem Geschoss"
+    },
+    "K05": {
+      "title": "Uneinheitliche Geschossnamen oder -höhen"
+    },
+    "K06": {
+      "title": "Zu viele Proxys"
+    },
+    "K07": {
+      "title": "Vordefinierter Typ nicht gesetzt"
+    },
+    "K08": {
+      "title": "USERDEFINED ohne Objekttyp"
+    },
+    "K09": {
+      "title": "Doppelte oder ungültige GlobalId"
+    },
+    "K10": {
+      "title": "Keine Klassifikation"
+    },
+    "K11": {
+      "title": "Für das Land unübliches Klassifikationssystem"
+    },
+    "K12": {
+      "title": "Basismengen fehlen"
+    },
+    "K13": {
+      "title": "Stahlprofil fehlt"
+    },
+    "K14": {
+      "title": "Stahlgewicht fehlt"
+    },
+    "K15": {
+      "title": "Material fehlt"
+    },
+    "K16": {
+      "title": "Öffnungen ohne Abzug oder Füllung"
+    },
+    "K17": {
+      "title": "Räume fehlen oder haben keine Fläche"
+    },
+    "K18": {
+      "title": "IsExternal / LoadBearing nicht gesetzt"
+    },
+    "K19": {
+      "title": "Feuerwiderstand leer"
+    },
+    "K20": {
+      "title": "TGA-Element ohne System"
+    },
+    "K21": {
+      "title": "Nicht verbundene Ports"
+    },
+    "K22": {
+      "title": "Trassierung ohne Fachlogik"
+    },
+    "K23": {
+      "title": "Infrastruktur als Gebäude modelliert"
+    },
+    "K24": {
+      "title": "Abgebrochene Elemente mitgezählt"
+    },
+    "K25": {
+      "title": "Sich selbst schneidende Flächen",
+      "note": "buildingSMART hat die eigenen Prüfungen dazu im Dezember 2026 deaktiviert; dies ist unsere Prüfung, keine bSI-Anforderung."
+    },
+    "K26": {
+      "title": "Konflikt mit Exporter-Add-in"
+    },
+    "K27": {
+      "title": "Einheiten passen nicht zur Geometrie"
+    },
+    "K28": {
+      "title": "Generische oder leere Namen"
+    },
+    "K29": {
+      "title": "Doppelte Geometrie"
+    },
+    "K30": {
+      "title": "Infrastrukturdatei nicht in IFC 4.3"
+    }
+  },
+  "tool": {
+    "revit": {
+      "ifc4x3-unexpected-errors": "Revit-Nutzer melden „unerwartete Fehler“ beim Export nach IFC 4.3; prüfen Sie, welche Elemente das Exportprotokoll aufführt.",
+      "exporter-addin-conflict": "Revit 2026: Schlägt der Export fehl, deaktivieren Sie entweder den integrierten Exporter oder das IFC-Add-in.",
+      "param-mapping-ui": "Revit 2027 ordnet Parameter im Export-Setup den Eigenschaftssätzen zu; prüfen Sie diese Zuordnung.",
+      "base-quantities-off": "Gängige Praxis: „Basismengen exportieren“ aktivieren.",
+      "levels-as-storeys": "Gängige Praxis: nur Gebäudegeschosse exportieren, nicht jede Ebene."
+    },
+    "archicad": {
+      "ifc43-native": "Archicad 29 liest und schreibt IFC 4.3 nativ.",
+      "ac29-early-43-missing-entities": "Frühe Builds von Archicad 29 ließen beim IFC-4.3-Export einige Entitäten aus; aktualisieren Sie auf den neuesten Build.",
+      "addon-props-fixed": "Archicad 29.x exportiert Eigenschaftswerte von Add-ons; exportieren Sie mit einem aktualisierten Build erneut.",
+      "morph-proxies": "Gängige Praxis: Morphs und Objekte werden ohne Zuordnung als Proxys exportiert."
+    },
+    "tekla": {
+      "assembly-double-count": "Gängige Praxis: prüfen, dass Baugruppen und Teile nicht doppelt gezählt werden.",
+      "tekla-psets-not-qto": "Der IFC4-Export aus Tekla schreibt immer Mengen; bei IFC2x3 werden Basismengen nur mit aktivierter Option „Base quantities“ geschrieben.",
+      "bolts-no-geometry": "Tekla exportiert Schrauben als B-rep; sie fehlen nur, wenn die IFC-Entität des Teils „None“ ist."
+    },
+    "allplan": {
+      "rebar-heavy": "Gängige Praxis: Bewehrung macht Exporte schwer."
+    },
+    "civil3d": {
+      "large-coordinates": "Gängige Praxis: Vermessungskoordinaten stecken direkt in der Geometrie; verwenden Sie eine IfcMapConversion.",
+      "alignment-geometry-only": "Gängige Praxis: prüfen, ob die Trassierung Lage- und Höhenplan enthält."
     }
   }
 }

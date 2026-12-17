@@ -273,7 +273,7 @@
     "hint": "Jede gespeicherte Baseline ist eine Lieferung. Markieren Sie zwei, um sie zu vergleichen. Sie bleiben in diesem Browser; exportieren Sie sie, um sie im Team zu teilen.",
     "import": "Baseline importieren…",
     "importError": "{{name}} konnte nicht importiert werden: {{message}}",
-    "label": "Baseline",
+    "label": "Referenzstand",
     "date": "Gespeichert",
     "elements": "Elemente",
     "export": "Exportieren",

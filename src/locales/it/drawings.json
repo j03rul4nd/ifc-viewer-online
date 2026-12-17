@@ -93,7 +93,7 @@
   "remove": "Chiudi il disegno",
   "layers": {
     "title": "Layer ({{count}})",
-    "new": "Layer",
+    "new": "Livello",
     "visible": "Mostra {{name}}",
     "color": "Colore di {{name}}",
     "lock": "Blocca {{name}}",

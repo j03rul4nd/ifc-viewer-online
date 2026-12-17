@@ -336,6 +336,29 @@
       "consentBefore": "Sense compte ni targeta. Un correu, dona’t de baixa quan vulguis. Consulta la ",
       "privacyLink": "política de privadesa",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "Tens un codi?",
+      "codeHelp": "Has comprat el llibre o has rebut un codi per correu? Escriu-lo aquí i el PDF es baixa de seguida.",
+      "redeem": "Baixa’l amb el meu codi",
+      "redeeming": "S’està comprovant…",
+      "errEmpty": "Primer escriu el codi que has rebut per correu.",
+      "errMalformed": "No sembla un dels nostres codis. Mira si hi falta un grup o hi ha algun error de picatge.",
+      "errInvalid": "No reconeixem aquest codi. Torna’l a copiar del correu, guions inclosos.",
+      "errExpired": "Aquest codi ha caducat (són vàlids 90 dies). Respon al correu on el vas rebre i ho resoldrem.",
+      "errRateLimited": "Massa intents des d’aquesta connexió. Espera uns minuts i torna-ho a provar.",
+      "errUnavailable": "Ara mateix les baixades no estan disponibles. Prova-ho més tard o respon al correu del codi.",
+      "errNetwork": "No hem pogut contactar amb el servidor. Comprova la connexió i torna-ho a provar.",
+      "thanksTitle": "Gràcies, que gaudeixis del llibre",
+      "thanksBody": "La baixada ha començat. Guarda el codi: torna a funcionar des de qualsevol dispositiu mentre sigui vàlid.",
+      "downloadAgain": "Torna a baixar el PDF",
+      "buy": "Compra el PDF · {{price}} €",
+      "buying": "S’està obrint el pagament…",
+      "buyError": "No s’ha pogut obrir el pagament. Torna-ho a provar d’aquí a un moment.",
+      "notifyLabel": "La venda s’obre aviat. Deixa’ns el teu correu i t’enviarem un únic missatge quan el puguis comprar.",
+      "notifySubmit": "Avisa’m quan estigui a la venda",
+      "notifyThanks": "Gràcies, t’escriurem un sol cop, quan estigui a la venda.",
+      "notifyError": "No s’ha pogut desar. Torna-ho a provar."
     }
   },
   "externalData": {

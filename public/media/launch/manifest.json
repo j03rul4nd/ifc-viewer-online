@@ -207,6 +207,19 @@
       "poster": "/media/launch/ca/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "Mira què ha canviat entre dues versions",
+      "lang": "ca",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 2011150,
+      "src": "/media/launch/ca/film-compare-vertical.mp4",
+      "poster": "/media/launch/ca/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Corregeix 507 noms d’un cop",
@@ -246,6 +259,19 @@
       "poster": "/media/launch/ca/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "Mesura el Golden Gate sobre el seu escaneig",
+      "lang": "ca",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5893794,
+      "src": "/media/launch/ca/film-scan-vertical.mp4",
+      "poster": "/media/launch/ca/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "Tres torres sobre el mapa de Xangai",
@@ -254,9 +280,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20810117,
+      "bytes": 21078613,
       "src": "/media/launch/ca/film-shanghai.mp4",
       "poster": "/media/launch/ca/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Tres torres sobre el mapa de Xangai",
+      "lang": "ca",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17732058,
+      "src": "/media/launch/ca/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/ca/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -272,6 +311,19 @@
       "poster": "/media/launch/ca/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "D’un fitxer a tot el projecte",
+      "lang": "ca",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10944828,
+      "src": "/media/launch/ca/film-tour-vertical.mp4",
+      "poster": "/media/launch/ca/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "Totes les instal·lacions en una vista",
@@ -283,6 +335,19 @@
       "bytes": 2695911,
       "src": "/media/launch/ca/film-trades.mp4",
       "poster": "/media/launch/ca/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "Totes les instal·lacions en una vista",
+      "lang": "ca",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2416563,
+      "src": "/media/launch/ca/film-trades-vertical.mp4",
+      "poster": "/media/launch/ca/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -721,6 +786,19 @@
       "poster": "/media/launch/de/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "Sehen, was sich zwischen zwei Ständen geändert hat",
+      "lang": "de",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 2007066,
+      "src": "/media/launch/de/film-compare-vertical.mp4",
+      "poster": "/media/launch/de/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "507 Namen mit einem Klick beheben",
@@ -760,6 +838,19 @@
       "poster": "/media/launch/de/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "Die Golden Gate Bridge im eigenen Scan messen",
+      "lang": "de",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5893803,
+      "src": "/media/launch/de/film-scan-vertical.mp4",
+      "poster": "/media/launch/de/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "Drei Türme auf der Karte von Shanghai",
@@ -768,9 +859,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20838530,
+      "bytes": 21076747,
       "src": "/media/launch/de/film-shanghai.mp4",
       "poster": "/media/launch/de/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Drei Türme auf der Karte von Shanghai",
+      "lang": "de",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17700930,
+      "src": "/media/launch/de/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/de/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -786,6 +890,19 @@
       "poster": "/media/launch/de/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "Von einer Datei zum ganzen Projekt",
+      "lang": "de",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10928982,
+      "src": "/media/launch/de/film-tour-vertical.mp4",
+      "poster": "/media/launch/de/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "Alle Gewerke in einer Ansicht",
@@ -797,6 +914,19 @@
       "bytes": 2704378,
       "src": "/media/launch/de/film-trades.mp4",
       "poster": "/media/launch/de/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "Alle Gewerke in einer Ansicht",
+      "lang": "de",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2411805,
+      "src": "/media/launch/de/film-trades-vertical.mp4",
+      "poster": "/media/launch/de/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -1326,6 +1456,19 @@
       "poster": "/media/launch/en/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "See what changed between two versions",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 1990345,
+      "src": "/media/launch/en/film-compare-vertical.mp4",
+      "poster": "/media/launch/en/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Fix 507 names in one press",
@@ -1365,6 +1508,19 @@
       "poster": "/media/launch/en/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "Measure the Golden Gate on its own scan",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5870273,
+      "src": "/media/launch/en/film-scan-vertical.mp4",
+      "poster": "/media/launch/en/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "Three towers on the map of Shanghai",
@@ -1373,9 +1529,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20850361,
+      "bytes": 21033001,
       "src": "/media/launch/en/film-shanghai.mp4",
       "poster": "/media/launch/en/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Three towers on the map of Shanghai",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17684280,
+      "src": "/media/launch/en/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/en/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -1391,6 +1560,19 @@
       "poster": "/media/launch/en/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "From one file to the whole project",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10925726,
+      "src": "/media/launch/en/film-tour-vertical.mp4",
+      "poster": "/media/launch/en/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "Every trade in one view",
@@ -1402,6 +1584,19 @@
       "bytes": 2701721,
       "src": "/media/launch/en/film-trades.mp4",
       "poster": "/media/launch/en/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "Every trade in one view",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2410635,
+      "src": "/media/launch/en/film-trades-vertical.mp4",
+      "poster": "/media/launch/en/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -1961,6 +2156,19 @@
       "poster": "/media/launch/es/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "Mira qué ha cambiado entre dos versiones",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 2005933,
+      "src": "/media/launch/es/film-compare-vertical.mp4",
+      "poster": "/media/launch/es/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Corrige 507 nombres de una vez",
@@ -2000,6 +2208,19 @@
       "poster": "/media/launch/es/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "Mide el Golden Gate sobre su escaneo",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5893055,
+      "src": "/media/launch/es/film-scan-vertical.mp4",
+      "poster": "/media/launch/es/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "Tres torres sobre el mapa de Shanghái",
@@ -2008,9 +2229,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20867217,
+      "bytes": 21109372,
       "src": "/media/launch/es/film-shanghai.mp4",
       "poster": "/media/launch/es/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Tres torres sobre el mapa de Shanghái",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17718079,
+      "src": "/media/launch/es/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/es/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -2026,6 +2260,19 @@
       "poster": "/media/launch/es/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "De un archivo a todo el proyecto",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10953636,
+      "src": "/media/launch/es/film-tour-vertical.mp4",
+      "poster": "/media/launch/es/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "Todas las instalaciones en una vista",
@@ -2037,6 +2284,19 @@
       "bytes": 2730902,
       "src": "/media/launch/es/film-trades.mp4",
       "poster": "/media/launch/es/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "Todas las instalaciones en una vista",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2434285,
+      "src": "/media/launch/es/film-trades-vertical.mp4",
+      "poster": "/media/launch/es/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -2505,6 +2765,19 @@
       "poster": "/media/launch/fr/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "Voir ce qui a changé entre deux versions",
+      "lang": "fr",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 2001840,
+      "src": "/media/launch/fr/film-compare-vertical.mp4",
+      "poster": "/media/launch/fr/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Corriger 507 noms en un clic",
@@ -2544,6 +2817,19 @@
       "poster": "/media/launch/fr/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "Mesurer le Golden Gate sur son scan",
+      "lang": "fr",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5872231,
+      "src": "/media/launch/fr/film-scan-vertical.mp4",
+      "poster": "/media/launch/fr/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "Trois tours sur la carte de Shanghai",
@@ -2552,9 +2838,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20856224,
+      "bytes": 21086472,
       "src": "/media/launch/fr/film-shanghai.mp4",
       "poster": "/media/launch/fr/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Trois tours sur la carte de Shanghai",
+      "lang": "fr",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17687487,
+      "src": "/media/launch/fr/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/fr/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -2570,6 +2869,19 @@
       "poster": "/media/launch/fr/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "D’un fichier à tout le projet",
+      "lang": "fr",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10925108,
+      "src": "/media/launch/fr/film-tour-vertical.mp4",
+      "poster": "/media/launch/fr/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "Tous les lots dans une seule vue",
@@ -2581,6 +2893,19 @@
       "bytes": 2705607,
       "src": "/media/launch/fr/film-trades.mp4",
       "poster": "/media/launch/fr/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "Tous les lots dans une seule vue",
+      "lang": "fr",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2418239,
+      "src": "/media/launch/fr/film-trades-vertical.mp4",
+      "poster": "/media/launch/fr/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -3019,6 +3344,19 @@
       "poster": "/media/launch/it/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "Vedi che cosa è cambiato tra due versioni",
+      "lang": "it",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 2010188,
+      "src": "/media/launch/it/film-compare-vertical.mp4",
+      "poster": "/media/launch/it/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Correggi 507 nomi in un clic",
@@ -3058,6 +3396,19 @@
       "poster": "/media/launch/it/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "Misura il Golden Gate sulla sua scansione",
+      "lang": "it",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5892671,
+      "src": "/media/launch/it/film-scan-vertical.mp4",
+      "poster": "/media/launch/it/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "Tre torri sulla mappa di Shanghai",
@@ -3066,9 +3417,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20844813,
+      "bytes": 21123649,
       "src": "/media/launch/it/film-shanghai.mp4",
       "poster": "/media/launch/it/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Tre torri sulla mappa di Shanghai",
+      "lang": "it",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17685723,
+      "src": "/media/launch/it/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/it/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -3084,6 +3448,19 @@
       "poster": "/media/launch/it/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "Da un file a tutto il progetto",
+      "lang": "it",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10935415,
+      "src": "/media/launch/it/film-tour-vertical.mp4",
+      "poster": "/media/launch/it/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "Tutti gli impianti in una vista",
@@ -3095,6 +3472,19 @@
       "bytes": 2724829,
       "src": "/media/launch/it/film-trades.mp4",
       "poster": "/media/launch/it/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "Tutti gli impianti in una vista",
+      "lang": "it",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2430409,
+      "src": "/media/launch/it/film-trades-vertical.mp4",
+      "poster": "/media/launch/it/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -3533,6 +3923,19 @@
       "poster": "/media/launch/ja/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "2 つの版で変わった所を見る",
+      "lang": "ja",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 2009024,
+      "src": "/media/launch/ja/film-compare-vertical.mp4",
+      "poster": "/media/launch/ja/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "507 件の名前を一度に修正",
@@ -3572,6 +3975,19 @@
       "poster": "/media/launch/ja/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "ゴールデンゲートブリッジを点群で測る",
+      "lang": "ja",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5868270,
+      "src": "/media/launch/ja/film-scan-vertical.mp4",
+      "poster": "/media/launch/ja/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "上海の地図に建つ 3 つのタワー",
@@ -3580,9 +3996,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20825628,
+      "bytes": 21102622,
       "src": "/media/launch/ja/film-shanghai.mp4",
       "poster": "/media/launch/ja/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "上海の地図に建つ 3 つのタワー",
+      "lang": "ja",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17717200,
+      "src": "/media/launch/ja/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/ja/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -3598,6 +4027,19 @@
       "poster": "/media/launch/ja/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "1 つのファイルからプロジェクト全体へ",
+      "lang": "ja",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10932839,
+      "src": "/media/launch/ja/film-tour-vertical.mp4",
+      "poster": "/media/launch/ja/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "すべての設備を 1 つの画面で",
@@ -3609,6 +4051,19 @@
       "bytes": 2673395,
       "src": "/media/launch/ja/film-trades.mp4",
       "poster": "/media/launch/ja/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "すべての設備を 1 つの画面で",
+      "lang": "ja",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2404447,
+      "src": "/media/launch/ja/film-trades-vertical.mp4",
+      "poster": "/media/launch/ja/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -4047,6 +4502,19 @@
       "poster": "/media/launch/pt/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "Veja o que mudou entre duas versões",
+      "lang": "pt",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 1989822,
+      "src": "/media/launch/pt/film-compare-vertical.mp4",
+      "poster": "/media/launch/pt/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Corrija 507 nomes de uma vez",
@@ -4086,6 +4554,19 @@
       "poster": "/media/launch/pt/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "Meça a Golden Gate sobre o seu levantamento",
+      "lang": "pt",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5894856,
+      "src": "/media/launch/pt/film-scan-vertical.mp4",
+      "poster": "/media/launch/pt/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "Três torres no mapa de Xangai",
@@ -4094,9 +4575,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20862631,
+      "bytes": 21078997,
       "src": "/media/launch/pt/film-shanghai.mp4",
       "poster": "/media/launch/pt/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "Três torres no mapa de Xangai",
+      "lang": "pt",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17722589,
+      "src": "/media/launch/pt/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/pt/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -4112,6 +4606,19 @@
       "poster": "/media/launch/pt/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "De um ficheiro ao projeto inteiro",
+      "lang": "pt",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10949856,
+      "src": "/media/launch/pt/film-tour-vertical.mp4",
+      "poster": "/media/launch/pt/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "Todas as especialidades numa só vista",
@@ -4123,6 +4630,19 @@
       "bytes": 2743255,
       "src": "/media/launch/pt/film-trades.mp4",
       "poster": "/media/launch/pt/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "Todas as especialidades numa só vista",
+      "lang": "pt",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2419526,
+      "src": "/media/launch/pt/film-trades-vertical.mp4",
+      "poster": "/media/launch/pt/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -4561,6 +5081,19 @@
       "poster": "/media/launch/th/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "ดูสิ่งที่เปลี่ยนไประหว่างสองเวอร์ชัน",
+      "lang": "th",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 2000919,
+      "src": "/media/launch/th/film-compare-vertical.mp4",
+      "poster": "/media/launch/th/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "แก้ไข 507 ชื่อในคลิกเดียว",
@@ -4600,6 +5133,19 @@
       "poster": "/media/launch/th/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "วัดสะพานโกลเดนเกตบนงานสแกน",
+      "lang": "th",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5866644,
+      "src": "/media/launch/th/film-scan-vertical.mp4",
+      "poster": "/media/launch/th/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "สามตึกสูงบนแผนที่เซี่ยงไฮ้",
@@ -4608,9 +5154,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20795613,
+      "bytes": 21120939,
       "src": "/media/launch/th/film-shanghai.mp4",
       "poster": "/media/launch/th/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "สามตึกสูงบนแผนที่เซี่ยงไฮ้",
+      "lang": "th",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17639912,
+      "src": "/media/launch/th/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/th/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -4626,6 +5185,19 @@
       "poster": "/media/launch/th/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "จากไฟล์เดียวสู่ทั้งโครงการ",
+      "lang": "th",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10923924,
+      "src": "/media/launch/th/film-tour-vertical.mp4",
+      "poster": "/media/launch/th/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "ทุกระบบในมุมมองเดียว",
@@ -4637,6 +5209,19 @@
       "bytes": 2700620,
       "src": "/media/launch/th/film-trades.mp4",
       "poster": "/media/launch/th/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "ทุกระบบในมุมมองเดียว",
+      "lang": "th",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2409358,
+      "src": "/media/launch/th/film-trades-vertical.mp4",
+      "poster": "/media/launch/th/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",
@@ -5075,6 +5660,19 @@
       "poster": "/media/launch/zh/film-compare.jpg"
     },
     {
+      "id": "film-compare",
+      "kind": "film",
+      "title": "查看两个版本之间的变化",
+      "lang": "zh",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 1997854,
+      "src": "/media/launch/zh/film-compare-vertical.mp4",
+      "poster": "/media/launch/zh/film-compare-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "一次修复 507 个名称",
@@ -5114,6 +5712,19 @@
       "poster": "/media/launch/zh/film-scan.jpg"
     },
     {
+      "id": "film-scan",
+      "kind": "film",
+      "title": "在点云上测量金门大桥",
+      "lang": "zh",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15,
+      "bytes": 5869515,
+      "src": "/media/launch/zh/film-scan-vertical.mp4",
+      "poster": "/media/launch/zh/film-scan-vertical.jpg"
+    },
+    {
       "id": "film-shanghai",
       "kind": "film",
       "title": "上海地图上的三座高楼",
@@ -5122,9 +5733,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 42,
-      "bytes": 20846142,
+      "bytes": 21126345,
       "src": "/media/launch/zh/film-shanghai.mp4",
       "poster": "/media/launch/zh/film-shanghai.jpg"
+    },
+    {
+      "id": "film-shanghai",
+      "kind": "film",
+      "title": "上海地图上的三座高楼",
+      "lang": "zh",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 17666486,
+      "src": "/media/launch/zh/film-shanghai-vertical.mp4",
+      "poster": "/media/launch/zh/film-shanghai-vertical.jpg"
     },
     {
       "id": "film-tour",
@@ -5140,6 +5764,19 @@
       "poster": "/media/launch/zh/film-tour.jpg"
     },
     {
+      "id": "film-tour",
+      "kind": "film",
+      "title": "从一个文件到整个项目",
+      "lang": "zh",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 51.1,
+      "bytes": 10925546,
+      "src": "/media/launch/zh/film-tour-vertical.mp4",
+      "poster": "/media/launch/zh/film-tour-vertical.jpg"
+    },
+    {
       "id": "film-trades",
       "kind": "film",
       "title": "所有专业，一个视图",
@@ -5151,6 +5788,19 @@
       "bytes": 2704398,
       "src": "/media/launch/zh/film-trades.mp4",
       "poster": "/media/launch/zh/film-trades.jpg"
+    },
+    {
+      "id": "film-trades",
+      "kind": "film",
+      "title": "所有专业，一个视图",
+      "lang": "zh",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 15.6,
+      "bytes": 2433584,
+      "src": "/media/launch/zh/film-trades-vertical.mp4",
+      "poster": "/media/launch/zh/film-trades-vertical.jpg"
     },
     {
       "id": "film-wukang",

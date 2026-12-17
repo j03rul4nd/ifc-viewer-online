@@ -474,5 +474,23 @@
       "logoAlt": "您当前的徽标",
       "profileTitle": "个人资料和登录"
     }
+  },
+  "dashboard": {
+    "title": "控制台",
+    "greeting": "欢迎回来",
+    "subtitle": "你的证书、密钥和品牌设置，集中在一处。",
+    "openViewer": "打开验证器",
+    "admin": "管理后台",
+    "signInTitle": "登录控制台",
+    "signInBody": "查看证书历史、管理 API 密钥并添加你的品牌。免费验证器依然免费，账户只保存你选择保留的内容。",
+    "signInCta": "登录",
+    "statCertificates": "证书",
+    "statAvgScore": "平均健康评分",
+    "statBestScore": "最高评分",
+    "statApiKeys": "API 密钥",
+    "statPlan": "套餐",
+    "quickActions": "快捷操作",
+    "manageBilling": "管理账单",
+    "loadingSession": "正在加载你的账户…"
   }
 }

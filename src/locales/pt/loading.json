@@ -113,7 +113,7 @@
     "collapse": "Ocultar detalhes"
   },
   "phase": {
-    "download": "Download",
+    "download": "Transferência",
     "identify": "Verificação do arquivo",
     "cache-lookup": "Consulta ao cache",
     "geometry": "Processamento da geometria",
@@ -126,7 +126,7 @@
     "read": "Leitura do arquivo",
     "stream": "Envio para a GPU",
     "index": "Índice espacial",
-    "fetch": "Download",
+    "fetch": "Transferência",
     "decode": "Decodificação",
     "place": "Posicionamento"
   },
@@ -260,7 +260,7 @@
   "metrics": {
     "title": "Métricas",
     "fileSize": "Tamanho do arquivo",
-    "status": "Status",
+    "status": "Estado",
     "elapsed": "Decorrido",
     "eta": "Tempo restante",
     "etaUnknown": "ainda não é previsível",
