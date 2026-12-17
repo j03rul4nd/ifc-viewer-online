@@ -20,7 +20,8 @@
   "ui": {
     "8 requirements": "8 Anforderungen",
     "Walls carry a fire rating": "Wände haben eine Feuerwiderstandsklasse",
-    "9 of 57 walls fail": "9 von 57 Wänden fallen durch"
+    "9 of 57 walls fail": "9 von 57 Wänden fallen durch",
+    "Missing type": "Fehlender Typ"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "Klinikum Nord: AIA Rev. C",
@@ -119,6 +120,147 @@
         "plain": "Was sie darf, klar gesagt",
         "toggle": "Lädt sie Dateien hoch,\nist es ein bezahlter Platz"
       }
+    },
+    "ad-bridge": {
+      "title": "Ein 31 km langes Brückenmodell im Browser",
+      "hook": "Eine 31 km lange Brücke.\n*In einem Browser-Tab.*",
+      "beats": {
+        "whole": "107.548 Elemente. Ohne Installation.",
+        "closer": "Von der ganzen Querung …",
+        "orbit": "… bis zu einem einzelnen Überbau"
+      },
+      "cta": "Kostenlosen Viewer öffnen"
+    },
+    "ad-health": {
+      "title": "Health Score: was zuerst zu beheben ist",
+      "hook": "Ist dieses Modell\n*bereit zum Versenden?*",
+      "beats": {
+        "score": "Eine Note, von 0 bis 100",
+        "first": "Korrekturen, sortiert nach Gewinn",
+        "show": "Jede einzeln in 3D gezeigt"
+      },
+      "cta": "Kostenlosen Viewer öffnen"
+    },
+    "ad-clash": {
+      "title": "Kollisionsprüfung zwischen Modellen",
+      "hook": "Kanäle durch Wände?\n*Finde sie zuerst.*",
+      "beats": {
+        "two": "Architektur + TGA, zusammen",
+        "run": "Ein Klick: *Prüfungen starten*",
+        "count": "Hunderte Kollisionen, gruppiert",
+        "see": "Durchsichtig bis zu jeder einzelnen"
+      },
+      "cta": "Kostenlosen Viewer öffnen"
+    },
+    "ad-bcf": {
+      "title": "Kollisionen als BCF mit einem Klick",
+      "hook": "Kollisionen, die dein Team\n*auch öffnen kann*",
+      "beats": {
+        "issue": "Zu jeder Kollision springen",
+        "export": "*BCF* exportieren: BIMcollab, Solibri, Revit",
+        "report": "Oder einen HTML-Bericht senden"
+      },
+      "cta": "Kostenlosen Viewer öffnen"
+    },
+    "ad-ids": {
+      "title": "IDS-Prüfung im Browser",
+      "hook": "Erfüllt es\n*die IDS des Auftraggebers?*",
+      "beats": {
+        "load": "IDS laden oder ein Beispiel testen",
+        "run": "Prüfung starten",
+        "result": "Erfüllt oder nicht, je Anforderung",
+        "see": "Fehlerhafte Elemente in 3D"
+      },
+      "cta": "Kostenlosen Viewer öffnen"
+    },
+    "ad-mep": {
+      "title": "Jeder Kanal, jede Leitung, im Browser",
+      "hook": "Jeder Kanal, jede Leitung.\n*Ohne Plugin.*",
+      "beats": {
+        "every": "Das ganze TGA-Modell in einem Tab",
+        "closer": "Näher heran, um die Trassen zu prüfen"
+      },
+      "cta": "Kostenlosen Viewer öffnen"
+    },
+    "ad-files": {
+      "title": "ZIP ablegen, geordnete CDE erhalten",
+      "hook": "ZIP ablegen.\n*Schon abgelegt.*",
+      "beats": {
+        "drop": "Entpackt sich von selbst",
+        "unpacked": "Ordner genau wie geliefert",
+        "preview": "Jedes IFC öffnen, ohne Download"
+      }
+    },
+    "ad-search": {
+      "title": "Strg+K findet alles",
+      "hook": "*Strg+K*.\nMehr nicht.",
+      "beats": {
+        "open": "Ein Kürzel, auf jeder Seite",
+        "files": "Dateien nach jedem Namensteil",
+        "jump": "Enter, und du bist da"
+      }
+    },
+    "ad-roles": {
+      "title": "Kostenlose Plätze für Prüfer",
+      "hook": "Prüfer brauchen\n*keinen bezahlten Platz*",
+      "beats": {
+        "create": "Eine Rolle in klaren Worten anlegen",
+        "free": "Prüfer und Kunden: kostenlos",
+        "toggle": "Uploads? Das ist ein bezahlter Platz."
+      }
+    },
+    "ad-brand": {
+      "title": "Deine Marke in jedem Bericht",
+      "hook": "Berichte, die aussehen\n*wie dein Büro*",
+      "beats": {
+        "logo": "Logo hinzufügen",
+        "colour": "Farbe wählen",
+        "preview": "In jedem Bericht und Link"
+      }
+    },
+    "ad-tender": {
+      "title": "Ausschreibungsklauseln, am Modell geprüft",
+      "hook": "Jede Klausel der Ausschreibung,\n*am Modell geprüft*",
+      "beats": {
+        "register": "Klauseln, Quellen und Status",
+        "evidence": "Nachweise aus dem geprüften Modell",
+        "bcf": "Lücken gehen als BCF hinaus"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "Für BIM-Koordinatoren",
+      "who": "BIM-Koordination",
+      "problem": "Freitag. Drei Modelle.\nWelches gefährdet die Übergabe?",
+      "payoff": "Prüfe es, bevor es das Büro verlässt",
+      "cta": "Modell kostenlos prüfen"
+    },
+    "studio-owner": {
+      "title": "Für kleine BIM-Büros",
+      "who": "Büroleitung",
+      "problem": "Dateien in E-Mails, WeTransfer\nund auf irgendeinem Desktop.",
+      "payoff": "Ein aufgeräumter Ort für das ganze Büro"
+    },
+    "contractor": {
+      "title": "Für Bauunternehmen und Ausschreibungsteams",
+      "who": "Bauunternehmen · Ausschreibung",
+      "problem": "200 Klauseln in der Ausschreibung.\nWer prüft das Modell?",
+      "payoff": "Weise die Erfüllung nach, bevor du abgibst"
+    },
+    "mep-engineer": {
+      "title": "Für TGA-Planer",
+      "who": "TGA-Planung",
+      "problem": "Deine Kanäle stimmen.\nDie Wände haben sich bewegt.",
+      "payoff": "Finde es, bevor es die Baustelle findet",
+      "cta": "Kollisionsprüfung starten"
+    },
+    "asset-owner": {
+      "title": "Für Eigentümer und digitale Zwillinge",
+      "who": "Eigentümer · Facility Management",
+      "problem": "Das Modell ist übergeben.\nUnd wer kann es jetzt öffnen?",
+      "payoff": "Jedes Modell, offen in einem Browser-Tab",
+      "cta": "Viewer öffnen"
     }
   }
 }

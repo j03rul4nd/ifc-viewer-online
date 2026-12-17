@@ -21,7 +21,8 @@
     "8 requirements": "8 requisits",
     "Walls carry a fire rating": "Els murs tenen resistència al foc",
     "9 of 57 walls fail": "9 de 57 murs fallen",
-    "Save": "Desa"
+    "Save": "Desa",
+    "Missing type": "Tipus que falta"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "Hospital Nord: EIR rev. C",
@@ -120,6 +121,147 @@
         "plain": "Què pot fer i què no, clar",
         "toggle": "Si puja fitxers,\nocupa plaça de pagament"
       }
+    },
+    "ad-bridge": {
+      "title": "Un pont de 31 km, al navegador",
+      "hook": "Un pont de 31 km.\n*En una pestanya.*",
+      "beats": {
+        "whole": "107.548 elements. Sense instal·lar res.",
+        "closer": "De tot l’encreuament…",
+        "orbit": "…fins a un sol tauler"
+      },
+      "cta": "Obre el visor gratuït"
+    },
+    "ad-health": {
+      "title": "Health Score: què cal arreglar primer",
+      "hook": "Aquest model està\n*a punt per enviar?*",
+      "beats": {
+        "score": "Una nota, sobre 100",
+        "first": "Correccions ordenades pel que sumen",
+        "show": "Cadascuna, en 3D"
+      },
+      "cta": "Obre el visor gratuït"
+    },
+    "ad-clash": {
+      "title": "Detecció de col·lisions entre models",
+      "hook": "Conductes que travessen murs?\n*Troba’ls abans.*",
+      "beats": {
+        "two": "Arquitectura + climatització, juntes",
+        "run": "Un clic: *Executar proves*",
+        "count": "Centenars de col·lisions, agrupades",
+        "see": "Transparència per veure cadascuna"
+      },
+      "cta": "Obre el visor gratuït"
+    },
+    "ad-bcf": {
+      "title": "De col·lisions a BCF en un clic",
+      "hook": "Col·lisions que el teu equip\n*sí que pot obrir*",
+      "beats": {
+        "issue": "Salta a qualsevol col·lisió",
+        "export": "Exporta *BCF*: BIMcollab, Solibri, Revit",
+        "report": "O envia un informe HTML"
+      },
+      "cta": "Obre el visor gratuït"
+    },
+    "ad-ids": {
+      "title": "Comprovació IDS al navegador",
+      "hook": "Compleix\n*l’IDS del client?*",
+      "beats": {
+        "load": "Carrega un IDS o prova un exemple",
+        "run": "Llança la comprovació",
+        "result": "Compleix o no, per requisit",
+        "see": "Els elements que fallen, en 3D"
+      },
+      "cta": "Obre el visor gratuït"
+    },
+    "ad-mep": {
+      "title": "Cada conducte i canonada, al navegador",
+      "hook": "Cada conducte i canonada.\n*Sense connectors.*",
+      "beats": {
+        "every": "El model MEP complet, en una pestanya",
+        "closer": "Acosta’t per revisar els traçats"
+      },
+      "cta": "Obre el visor gratuït"
+    },
+    "ad-files": {
+      "title": "Deixa anar un ZIP i tindràs un CDE endreçat",
+      "hook": "Deixa anar el ZIP.\n*Ja està arxivat.*",
+      "beats": {
+        "drop": "Es descomprimeix sol",
+        "unpacked": "Carpetes tal com van arribar",
+        "preview": "Obre qualsevol IFC sense descarregar"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K ho troba tot",
+      "hook": "*Ctrl+K*.\nI ja està.",
+      "beats": {
+        "open": "Una drecera, des de qualsevol pantalla",
+        "files": "Fitxers per qualsevol part del nom",
+        "jump": "Retorn, i ja hi ets"
+      }
+    },
+    "ad-roles": {
+      "title": "Places gratuïtes per a revisors",
+      "hook": "Els revisors\n*no ocupen plaça de pagament*",
+      "beats": {
+        "create": "Crea un rol en paraules clares",
+        "free": "Revisors i clients: gratis",
+        "toggle": "Puja fitxers? Plaça de pagament."
+      }
+    },
+    "ad-brand": {
+      "title": "La teva marca a cada informe",
+      "hook": "Informes amb\n*la cara del teu estudi*",
+      "beats": {
+        "logo": "Afegeix el teu logo",
+        "colour": "Tria el teu color",
+        "preview": "A cada informe i enllaç"
+      }
+    },
+    "ad-tender": {
+      "title": "Clàusules del plec, comprovades al model",
+      "hook": "Cada clàusula del plec,\n*comprovada al model*",
+      "beats": {
+        "register": "Clàusules, fonts i estat",
+        "evidence": "Evidències del model comprovat",
+        "bcf": "El que falta surt en BCF"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "Per a coordinadors BIM",
+      "who": "Coordinació BIM",
+      "problem": "Divendres. Tres models.\nQuin trenca l’entrega?",
+      "payoff": "Revisa’l abans que surti de l’oficina",
+      "cta": "Valida un model gratis"
+    },
+    "studio-owner": {
+      "title": "Per a estudis BIM petits",
+      "who": "Direcció de l’estudi",
+      "problem": "Fitxers al correu, a WeTransfer\ni a l’escriptori d’algú.",
+      "payoff": "Un espai endreçat per a tot l’estudi"
+    },
+    "contractor": {
+      "title": "Per a constructores i equips de licitació",
+      "who": "Constructora · licitacions",
+      "problem": "200 clàusules al plec.\nQui revisa el model?",
+      "payoff": "Demostra que compleixes abans de presentar"
+    },
+    "mep-engineer": {
+      "title": "Per a enginyers d’instal·lacions",
+      "who": "Enginyeria MEP",
+      "problem": "Els teus conductes estan bé.\nEls murs s’han mogut.",
+      "payoff": "Detecta-ho abans que l’obra",
+      "cta": "Llança una detecció de col·lisions"
+    },
+    "asset-owner": {
+      "title": "Per a propietaris i bessons digitals",
+      "who": "Propietat · gestió d’actius",
+      "problem": "T’entreguen el model.\nI ara, qui el pot obrir?",
+      "payoff": "Qualsevol model, obert en una pestanya",
+      "cta": "Obre el visor"
     }
   }
 }

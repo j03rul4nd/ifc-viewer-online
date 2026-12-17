@@ -6,7 +6,7 @@
 (() => {
   if (window.__lv) return
   const css = `
-  #lv-root{position:fixed;inset:0;pointer-events:none;z-index:2147483647;font-family:var(--font-sans,Inter,system-ui,sans-serif)}
+  #lv-root{position:fixed;inset:0;pointer-events:none;z-index:2147483647;font-family:Geist,'Noto Sans JP','Noto Sans SC','Noto Sans Thai',system-ui,sans-serif}
   #lv-cursor{position:fixed;left:0;top:0;width:26px;height:26px;transform:translate(-100px,-100px);transition:opacity .3s}
   #lv-cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
   .lv-ripple{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--accent,#0f6b63);animation:lvr .65s ease-out forwards}

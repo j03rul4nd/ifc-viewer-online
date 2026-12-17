@@ -20,7 +20,8 @@
   "ui": {
     "8 requirements": "需求 8 条",
     "Walls carry a fire rating": "墙体有耐火等级",
-    "9 of 57 walls fail": "57 面墙中 9 面不合格"
+    "9 of 57 walls fail": "57 面墙中 9 面不合格",
+    "Missing type": "缺少类型"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "北区医院：EIR 修订版 C",
@@ -119,6 +120,147 @@
         "plain": "能做什么，一目了然",
         "toggle": "如果要上传文件，\n就是付费席位"
       }
+    },
+    "ad-bridge": {
+      "title": "31 公里长的桥梁模型，在浏览器中打开",
+      "hook": "31 公里长的桥。\n*就在一个标签页里。*",
+      "beats": {
+        "whole": "107,548 个构件，无需安装。",
+        "closer": "从整座跨海大桥……",
+        "orbit": "……到单独一片桥面"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-health": {
+      "title": "Health Score：先修什么",
+      "hook": "这个模型\n*可以发出去了吗？*",
+      "beats": {
+        "score": "一个分数，满分 100",
+        "first": "按提分多少排序",
+        "show": "每一处都在 3D 中显示"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-clash": {
+      "title": "模型之间的碰撞检测",
+      "hook": "风管穿墙？\n*抢先找出来。*",
+      "beats": {
+        "two": "建筑与暖通，放在一起",
+        "run": "一键：*运行检测*",
+        "count": "数百处碰撞，自动分组",
+        "see": "透视查看每一处"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-bcf": {
+      "title": "一键把碰撞导出为 BCF",
+      "hook": "你的团队\n*真正打得开的碰撞报告*",
+      "beats": {
+        "issue": "跳转到任意一处碰撞",
+        "export": "导出 *BCF*：BIMcollab、Solibri、Revit",
+        "report": "或者发送 HTML 报告"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-ids": {
+      "title": "在浏览器中做 IDS 检查",
+      "hook": "它符合\n*客户的 IDS 吗？*",
+      "beats": {
+        "load": "载入 IDS，或试用示例",
+        "run": "运行检查",
+        "result": "逐条要求显示是否通过",
+        "see": "不合格的构件，在 3D 中显示"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-mep": {
+      "title": "每根风管和水管，都在浏览器里",
+      "hook": "每根风管和水管。\n*无需插件。*",
+      "beats": {
+        "every": "完整的机电模型，在一个标签页里",
+        "closer": "靠近查看，检查走向"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-files": {
+      "title": "拖入 ZIP，得到整洁的 CDE",
+      "hook": "拖入 ZIP。\n*归档完成。*",
+      "beats": {
+        "drop": "自动解压",
+        "unpacked": "文件夹与交付时完全一致",
+        "preview": "打开任意 IFC，无需下载"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K 找到一切",
+      "hook": "*Ctrl+K*。\n就这么简单。",
+      "beats": {
+        "open": "一个快捷键，任何页面都能用",
+        "files": "按名称中的任意部分查找文件",
+        "jump": "按 Enter，立即到达"
+      }
+    },
+    "ad-roles": {
+      "title": "审阅者免费",
+      "hook": "审阅者\n*不占付费席位*",
+      "beats": {
+        "create": "用清楚的话创建角色",
+        "free": "审阅者和客户：免费",
+        "toggle": "要上传文件？那是付费席位。"
+      }
+    },
+    "ad-brand": {
+      "title": "每份报告都带你的品牌",
+      "hook": "报告看起来\n*就像出自你的工作室*",
+      "beats": {
+        "logo": "添加你的标志",
+        "colour": "选择你的颜色",
+        "preview": "每份报告和链接都有"
+      }
+    },
+    "ad-tender": {
+      "title": "招标条款，对照模型核查",
+      "hook": "每一条招标条款，\n*都在模型上核查*",
+      "beats": {
+        "register": "条款、出处和状态",
+        "evidence": "证据来自已检查的模型",
+        "bcf": "缺项以 BCF 发出"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "适合 BIM 协调员",
+      "who": "BIM 协调员",
+      "problem": "星期五。三个模型。\n哪一个会耽误交付？",
+      "payoff": "在离开办公室之前先检查",
+      "cta": "免费检查模型"
+    },
+    "studio-owner": {
+      "title": "适合小型 BIM 工作室",
+      "who": "工作室负责人",
+      "problem": "文件散落在邮件、WeTransfer\n和某个人的桌面上。",
+      "payoff": "整个工作室共用一个整洁的空间"
+    },
+    "contractor": {
+      "title": "适合承包商和投标团队",
+      "who": "承包商 · 投标团队",
+      "problem": "标书里有 200 条条款。\n谁来检查模型？",
+      "payoff": "提交之前，先证明符合要求"
+    },
+    "mep-engineer": {
+      "title": "适合机电工程师",
+      "who": "机电工程师",
+      "problem": "你的风管没错。\n是墙挪了位置。",
+      "payoff": "赶在施工现场之前发现",
+      "cta": "运行碰撞检测"
+    },
+    "asset-owner": {
+      "title": "适合业主和数字孪生",
+      "who": "业主 · 设施管理",
+      "problem": "模型已经交付。\n现在谁能打开它？",
+      "payoff": "任何模型，都能在浏览器标签页中打开",
+      "cta": "打开查看器"
     }
   }
 }
