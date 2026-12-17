@@ -98,16 +98,19 @@ function save(name: string, text: string, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** Downloads the copy and notes the day. */
+export async function downloadBackup(): Promise<void> {
+  const b = await makeBackup()
+  save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json')
+  markBackup(b.at)
+}
+
 export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: Note & { restoreOnly?: boolean }) {
   const j = useJ()
   const input = useRef<HTMLInputElement>(null)
   const last = useLastBackup(), own = useIssues()?.length
   const only = restoreOnly && !own
-  const backUp = async (): Promise<void> => {
-    const b = await makeBackup()
-    save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json')
-    markBackup(b.at); setMsg(null)
-  }
+  const backUp = (): Promise<void> => downloadBackup().then(() => setMsg(null))
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
     const r = await restoreBackup(await f.text())

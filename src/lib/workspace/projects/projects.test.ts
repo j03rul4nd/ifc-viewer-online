@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { activity, addDelivery, checkKey, createProject, diffIssues, latest, nextLabel, readProjects, removeDelivery, ruleChanges, sameFile, scoreDrop, storable, updateProject, verdict, type CheckedFile, type Project, type StoredIssue } from './model'
+import { activity, addDelivery, checkKey, createProject, diffIssues, latest, nextLabel, readProjects, removeDelivery, ruleChanges, sameFile, scoreDrop, storable, updateProject, verdict, type CheckedFile, type Project, type StoredIssue, monthsOfCost } from './model'
 import { changeProjects, keepFile, keptFile, loadProjects } from './store'
 import { memoryCdeStore } from '../cde/store'
 import { hashFile, NotIfcError } from './check'
@@ -89,6 +89,14 @@ describe('storage', () => {
     const f = new File(['PK'], 'a.ifc'); f.arrayBuffer ??= async () => new TextEncoder().encode('PK').buffer as ArrayBuffer
     await expect(hashFile(f)).rejects.toBeInstanceOf(NotIfcError)
   })
+})
+
+it('sets against the work only the months since the first delivery', () => {
+  const now = new Date('2026-12-17T10:00:00Z'), at = (d: string) => { let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null, d); return l }
+  expect(monthsOfCost(at('2026-12-17T08:00:00Z'), 3, now)).toEqual({ months: 1, since: '2026-12-17T08:00:00Z' })
+  expect(monthsOfCost(at('2026-11-01T08:00:00Z'), 3, now).months).toBe(2)
+  expect(monthsOfCost(at('2026-01-01T08:00:00Z'), 3, now)).toEqual({ months: 3, since: null })
+  expect(monthsOfCost([], 3, now).months).toBe(3)
 })
 
 describe('backup', () => {
