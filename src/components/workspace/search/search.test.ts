@@ -70,6 +70,26 @@ describe('palette search', () => {
     expect(html).toContain('Run a cloud job')
   })
 
+  it('finds tasks, files, scenes and client pages, each at its own address', () => {
+    const own = buildItems({ ...data, projects: [], jobs: [], certificates: [], activity: [] }, tx, {
+      visible: all, projects: [{ id: 'p', name: 'Library', deliveries: [{ fileName: 'arq.ifc', fileId: 'f1' }] }],
+      work: [{ n: 3, title: 'Check doors', state: 'done', labels: [] }, { n: 2, title: 'Check doors', state: 'open', labels: ['mep'], projectId: 'p' }],
+      cde: { nodes: {
+        d: { id: 'd', kind: 'folder', name: 'Drawings', parent: null } as never,
+        f1: { id: 'f1', kind: 'file', name: 'arq.ifc', parent: null } as never,
+        f2: { id: 'f2', kind: 'file', name: 'section.pdf', parent: 'd' } as never,
+      } },
+      scenes: [{ id: 's1', name: 'Site view' }, { id: 's2', name: 'Site view', removed: true }], pages: [{ id: 'c', name: 'Handover', slug: 'handover' }],
+    })
+    const of = (kind: string) => own.filter((i) => i.kind === kind)
+    // The open one first, also when both match the same.
+    expect(searchItems(own, 'check doors')[0].items).toMatchObject([{ label: '#2 Check doors', hint: 'Library', target: { type: 'path', path: 'work/2' } }, { label: '#3 Check doors', hint: 'Done' }])
+    // A delivered file shows once, with its project.
+    expect(of('file')).toMatchObject([{ label: 'arq.ifc', hint: 'Library', target: { type: 'file' } }, { label: 'Drawings' }, { label: 'section.pdf', hint: 'Drawings', target: { type: 'path', path: 'files/f2' } }])
+    expect(of('scene')).toMatchObject([{ target: { type: 'path', path: 'scenes/s1' } }])
+    expect(of('page')).toMatchObject([{ target: { type: 'path', path: 'pages/view/handover' } }])
+  })
+
   it('finds the user’s own issues and delivered files', () => {
     const own = buildItems({ ...data, projects: [], jobs: [], certificates: [], activity: [] }, tx, {
       visible: all, issues: [{ n: 12, title: 'Walls without a name', assignee: 'Pau', projectId: 'p' }],
