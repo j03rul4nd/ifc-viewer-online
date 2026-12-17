@@ -17,7 +17,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
-import { SCENARIOS, scenarioData, withOwnProjects, type Scenario, type TicketKind } from './sample-data'
+import { setOwnPeople } from './work/roster'
+import { useJ } from './sections/projects/strings'
+import { SCENARIOS, scenarioData, showsSamples, withOwnProjects, type Scenario, type TicketKind } from './sample-data'
 import { useWorkspaceProjects } from '../../lib/workspace/projects/as-sample'
 import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
@@ -99,6 +101,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     addEventListener(NAV_EVENT, sync)
     return () => { removeEventListener('popstate', sync); removeEventListener(NAV_EVENT, sync) }
   }, [])
+  const jp = useJ()
   const limit = PERSONAS.find((p) => p.id === persona)!.projects
   const base = useMemo(() => scenarioData(scenario), [scenario])
   // The user's own projects replace the sample ones as soon as there is one. An
@@ -109,6 +112,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     const projects = from.projects
     return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...base.account, plan: previewPlan } }
   }, [base, ownOrSample, previewPlan, limit])
+  setOwnPeople(showsSamples(data) ? null : tx('Me'), jp('The user'))
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
   const access = useMemo(() => {

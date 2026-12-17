@@ -15,6 +15,8 @@ import { rich, useTx, type Tx } from '../i18n'
 import { byUrgency, comment, isOpen, needsMyReview, parseQuery, patchWork, runQuery, setAssignees, setDue, setState, WORK_STATES, type WorkEvent, type WorkItem, type WorkLink, type WorkState } from '../../../lib/workspace/work/model'
 import { Avatar, Avatars, PeopleList, PeoplePicker } from '../work/People'
 import { Due, QuickAdd, ReviewBox, reviewText, StateIcon, stateText } from '../work/parts'
+import { actorName, ownPeople } from '../work/roster'
+import { PersonField, usePerson } from './issues/shared'
 import { personOf, useWork, type Work as WorkStore } from '../work/useWork'
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/work`
@@ -24,6 +26,8 @@ const show = (n: number | null) => { history.pushState(null, '', `${n ? `${BASE}
 
 export default function Work({ data, actions }: SectionProps) {
   const tx = useTx()
+  // Asked once, so tasks and their history carry a name instead of "Me".
+  const [me, setMe] = usePerson(), [askName] = useState(() => ownPeople() && !me)
   const work = useWork({ sample: showsSamples(data) })
   const [q, setQ] = useState('is:open')
   const [board, setBoard] = useState(() => { try { return localStorage.getItem(VIEW_KEY) === 'board' } catch { return false } })
@@ -84,6 +88,7 @@ export default function Work({ data, actions }: SectionProps) {
           {([[false, tx('List'), List], [true, tx('Board'), Columns3]] as const).map(([b, label, I]) => (
             <button key={label} type="button" aria-pressed={board === b} onClick={() => setLayout(b)} className={`h-[38px] sm:h-[32px] px-3 inline-flex items-center gap-1.5 text-[13px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${board === b ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}><I aria-hidden size={15} />{label}</button>))}
         </div>} />
+      {askName && <div className="mb-4 max-w-[320px]"><PersonField me={me} setMe={setMe} /></div>}
       <div data-tour="work-add"><QuickAdd work={work} inputRef={add} /></div>
       <div className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-2" data-tour="work-filter">
         {presets.map((p) => { const on = p.mine ? toApprove : !toApprove && q.trim() === p.q; return (
@@ -178,7 +183,7 @@ function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
 }
 
 function eventText(tx: Tx, e: WorkEvent): string {
-  const who = personOf(e.who).name, to = e.to ? personOf(e.to).name : ''
+  const who = actorName(e.who), to = e.to ? actorName(e.to) : ''
   switch (e.what) {
     case 'created': return tx('{{who}} created it', { who })
     case 'assigned': return e.to === e.who ? tx('{{who}} took it', { who }) : tx('{{who}} assigned {{to}}', { who, to })
@@ -212,7 +217,7 @@ function Detail({ item, work, data, actions }: { item: WorkItem; work: WorkStore
         <div className="min-w-0">
           <textarea key={item.n} defaultValue={item.title} rows={1} aria-label={tx('Title')} maxLength={200} onBlur={(e) => { const title = e.target.value.replace(/\s+/g, ' ').trim(); if (title && title !== item.title) work.commit((x) => patchWork(x, item.n, { title })) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
             className="block w-full -mx-2 px-2 py-1 rounded-[8px] bg-transparent text-[22px] leading-tight font-semibold tracking-[-0.015em] resize-none [field-sizing:content] hover:bg-[var(--surface-2)] focus:bg-[var(--surface-2)] focus:outline focus:outline-2 focus:outline-[var(--accent)]" />
-          <p className="mt-1 text-[13px] text-[var(--text-dim)]"><span className="tabular-nums">#{item.n}</span> · {tx('{{who}} created it', { who: personOf(item.author).name })} · {dayText(item.created)}</p>
+          <p className="mt-1 text-[13px] text-[var(--text-dim)]"><span className="tabular-nums">#{item.n}</span> · {tx('{{who}} created it', { who: actorName(item.author) })} · {dayText(item.created)}</p>
           {item.body && <p className="mt-4 max-w-[68ch] text-[14px] leading-relaxed whitespace-pre-wrap">{item.body}</p>}
           {item.links.length > 0 && <ul className="mt-4 space-y-1">{item.links.map((l) => <li key={l.id}><button type="button" onClick={() => openLink(l)} className="inline-flex items-center gap-2 min-h-[36px] text-[13.5px] text-[var(--accent-text)] hover:underline underline-offset-2 text-left [overflow-wrap:anywhere]"><Link2 aria-hidden size={15} className="shrink-0" />{l.label}</button></li>)}</ul>}
           {item.checklist.length > 0 && <ul className="mt-4 space-y-1">{item.checklist.map((c, i) => (
