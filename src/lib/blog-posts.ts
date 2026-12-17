@@ -476,6 +476,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/iso-19650-file-name-anatomy.png',
+        localized: true,
         alt: 'Anatomy of an ISO 19650 file name TWR-ARQ-Z1-03-M3-A-0001: project, originator, volume or system, level or location, type, role and number, with common role codes',
         caption: 'An ISO 19650 file name has seven fields. The role field is the one that tells tools which discipline a model belongs to.',
         width: 1600, height: 900,
@@ -578,6 +579,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/las-classification-codes-asprs.png',
+        localized: true,
         alt: 'Table of ASPRS LAS 1.4 point cloud classification codes 0 to 18 with colour swatches: ground, low, medium and high vegetation, building, noise, water, rail, road, wires, tower, bridge deck',
         caption: 'The ASPRS LAS 1.4 standard classes. Codes 19–63 are reserved; 64–255 are free for project-specific use.',
         width: 1600, height: 900,
@@ -663,6 +665,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/point-cloud-floor-plan-slice.png',
+        localized: true,
         alt: 'Diagram of a point cloud floor plan: a horizontal slice 1.2 m above the floor keeps walls and openings, removes furniture, and seen from above becomes a plan',
         caption: 'A horizontal slice about 1.2 m above the floor, seen from above, is a plan of what was built.',
         width: 1600, height: 900,
@@ -742,6 +745,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-4-3-facility-hierarchy.png',
+        localized: true,
         alt: 'IFC 4.3 facility hierarchy: IfcSite aggregates IfcBuilding, IfcBridge, IfcRoad, IfcRailway and IfcMarineFacility, each with its parts, plus IfcAlignment and IfcLinearPlacement',
         caption: 'In IFC 4.3, a building is one kind of facility. Bridges, roads, railways and marine facilities sit beside it, each with its own parts.',
         width: 1600, height: 900,
@@ -834,6 +838,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-classification-reference-chain.png',
+        localized: true,
         alt: 'Diagram of IFC classification: IfcWall linked by IfcRelAssociatesClassification to IfcClassificationReference Ss_25_10_30 and IfcClassification Uniclass 2015, with a table comparing Uniclass, OmniClass, CCI and NL-SfB',
         caption: 'A classification code reaches an element through a relationship, not a property. The reference holds the code; the classification names the system.',
         width: 1600, height: 900,
@@ -909,6 +914,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-spatial-structure-hierarchy.png',
+        localized: true,
         alt: 'Diagram of the IFC spatial structure: IfcProject aggregates IfcSite, IfcBuilding, IfcBuildingStorey and IfcSpace, with walls, doors, slabs and columns contained in a storey',
         caption: 'The IFC spatial structure. Blue lines are aggregation (the spatial tree); dashed green lines are containment (each element in exactly one storey).',
         width: 1600,
@@ -961,6 +967,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-local-placement-chain.png',
+        localized: true,
         alt: 'Diagram of the IFC local placement chain: IfcMapConversion, IfcSite, IfcBuilding, IfcBuildingStorey and IfcWall, each placed relative to its parent',
         caption: 'Placements are relative to their parent. Real-world coordinates belong at the top, in the georeferencing — not in every element.',
         width: 1600,
@@ -1031,6 +1038,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-step-file-anatomy.png',
+        localized: true,
         alt: 'Annotated IFC STEP file: ISO-10303-21 header with FILE_SCHEMA IFC4, numbered instances such as #245 IFCWALL with its GlobalId, a property set relationship and Pset_WallCommon FireRating',
         caption: 'An IFC file in the STEP format (ISO 10303-21): a header that names the schema, then one numbered instance per line.',
         width: 1600,
@@ -1083,6 +1091,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-entity-inheritance-ifcwall.png',
+        localized: true,
         alt: 'IFC entity inheritance diagram for IfcWall: IfcRoot, IfcObjectDefinition, IfcObject, IfcProduct, IfcElement, IfcBuiltElement, IfcWall',
         caption: 'Every entity inherits the attributes of its supertypes. A check written for IfcElement applies to every wall, door and column below it.',
         width: 1600,
@@ -1098,6 +1107,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-property-set-relationship.png',
+        localized: true,
         alt: 'Diagram of how an IFC property reaches an element: IfcWall linked by IfcRelDefinesByProperties to IfcPropertySet Pset_WallCommon with FireRating and IsExternal, and inherited from IfcWallType',
         caption: 'Properties live in property sets, attached to the element or to its type. A property set on the type applies to every occurrence.',
         width: 1600,
@@ -1166,6 +1176,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "Diagram of project north versus true north rotated 28 degrees, with the inputs a correct sun and shadow study needs: latitude, longitude, true north and time zone",
         caption: "Project north is not true north. A sun study that ignores the rotation turns every shadow by the same angle.",
         width: 1600,
@@ -1264,6 +1275,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "Four snap targets for measuring an IFC model: vertex, edge midpoint, edge and face, each shown on a wall corner",
         caption: "The four snap targets. Knowing which one the tool found, before you click, is what makes the number trustworthy.",
         width: 1600,
@@ -1363,6 +1375,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "Keyboard controls for walking through an IFC model in first person: G to enter walk mode, W A S D to move, mouse to look, double-click to go",
         caption: "Walk mode controls: G to start, WASD to move, the mouse to look around, double-click a floor to go there at eye height.",
         width: 1600,
@@ -1462,6 +1475,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "Comparison of a 9:16 vertical video of a wide building: a centre crop cuts the building off, fitting with blurred bands keeps it whole and leaves room for a title",
         caption: "A centre crop keeps about a third of a landscape frame. Fitting keeps the whole building, and the bands hold the title.",
         width: 1600,
@@ -1537,6 +1551,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "Four presentation image types made from an IFC model: cover, board, data sheet with QR code, and discipline-coloured coordination view",
         caption: "Cover, board, data sheet and coordination view — four images every project needs, all made from the model.",
         width: 1600,
@@ -1630,6 +1645,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "Diagram of an IDS specification: applicability (entity, classification, partOf) selects elements, requirements (property, attribute, material) are tested on them",
         caption: "An IDS specification reads as one sentence: for every element matching the applicability, require the requirements.",
         width: 1600,
@@ -1665,6 +1681,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Diagram showing an IFC property set attached to an IfcWall occurrence and to its IfcWallType, whose properties every occurrence inherits",
         caption: "Properties can sit on the type rather than the occurrence. An IDS checker must follow the type, or it fails elements that are fine.",
         width: 1600,
@@ -1746,6 +1763,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "Table comparing two IFC revisions by GlobalId: unchanged, modified property, element moved to another file, added and removed elements",
         caption: "Matching by GlobalId across the whole set: a changed property, an element that moved between discipline files, an addition and a removal.",
         width: 1600,
@@ -1854,6 +1872,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "Side-by-side XML of markup.bcf in BCF 2.1 and BCF 3.0 showing where Comments, Viewpoints and Labels are nested",
         caption: "The same issue in BCF 2.1 and 3.0. Comments, viewpoints and labels move inside the Topic and into containers.",
         width: 1600,
@@ -1885,6 +1904,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "Axes diagram: IFC world coordinates are Z-up and right-handed, a three.js scene is Y-up; BCF cameras must be converted back before export",
         caption: "IFC is Z-up; three.js is Y-up. Skip the conversion and the camera arrives rotated 90°; skip the offset and it arrives in the wrong place.",
         width: 1600,
@@ -1958,6 +1978,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "Diagram mapping COBie sheets to IFC entities: Facility, Floor, Space, Zone, Type, Component and System, with Space, Type and Component marked as FM core",
         caption: "Each COBie sheet is a view of IFC entities. Component, Space and Type carry most of what facilities management uses.",
         width: 1600,
@@ -2079,6 +2100,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "Flow diagram of an embedded IFC viewer: the page loads the iframe, the viewer fetches the IFC from your storage, which must return an Access-Control-Allow-Origin header",
         caption: "The model travels from your storage to the visitor's browser. Without a CORS header on the host, the browser refuses to hand it over.",
         width: 1600,

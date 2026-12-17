@@ -8576,6 +8576,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-grid-from-ifc-and-map.png",
+        localized: true,
         alt: "Schéma : comment une grille d'inondation est construite à partir d'un IFC et d'une carte. Le terrain vient du terrain IFC, d'un MNT, du relief de la carte, de vides comblés ou d'un plan de démonstration ; l'IFC ajoute les murs, les auvents, les bordures, les cours et les toitures ; OpenStreetMap ajoute les rues, les parcs, les cours d'eau, les murs et les bâtiments voisins",
         caption: "Trois sources, par ordre de confiance, forment une grille pour le solveur.",
         width: 1600,
@@ -8907,6 +8908,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/osm-watercourse-lifecycle-tags.png",
+        localized: true,
         alt: "Tableau des tags OpenStreetMap pour les cours d'eau et de ce que la simulation d'inondation fait de chacun : chenaux ouverts creusés selon leur profondeur, buses courtes creusées aussi, longues buses et cours à préfixe de cycle de vie marqués comme cours enterrés, murs surélevés, digues et remblais surélevés sauf si le terrain est un MNT en sol nu",
         caption: "Les tags que lit la simulation d'inondation, et ce qu'elle en fait.",
         width: 1600,
@@ -9175,6 +9177,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-hazard-rating-chart.png",
+        localized: true,
         alt: "Graphique de l'aléa d'inondation pour les personnes selon la hauteur d'eau (0 à 2,5 m) et la vitesse (0 à 4 m/s), coloré en vert pour l'aléa faible, en jaune pour le danger pour certains, en orange pour le danger pour la plupart et en rouge pour le danger pour tous, avec trois exemples marqués : 15 cm rapide, 20 cm lent et 50 cm immobile",
         caption: "Les quatre zones de l'indice d'aléa FD2320 avec son facteur de débris de précaution. 15 cm à 2 m/s sont déjà un danger pour certains.",
         width: 1600,
@@ -11811,6 +11814,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
+        localized: true,
         alt: "Anatomie d'un nom de fichier ISO 19650 TWR-ARQ-Z1-03-M3-A-0001 : projet, émetteur, volume ou système, niveau ou emplacement, type, rôle et numéro, avec les codes de rôle les plus courants",
         caption: "Un nom de fichier ISO 19650 a sept champs. Celui du rôle indique aux outils à quelle discipline appartient une maquette.",
         width: 1600,
@@ -11977,6 +11981,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/las-classification-codes-asprs.png",
+        localized: true,
         alt: "Table des codes de classification des nuages de points ASPRS LAS 1.4 de 0 à 18 avec pastilles de couleur : sol, végétation basse, moyenne et haute, bâtiment, bruit, eau, voie ferrée, chaussée, câbles, pylône, tablier de pont",
         caption: "Les classes standard ASPRS LAS 1.4. Les codes 19–63 sont réservés ; de 64 à 255, ils sont libres pour l'usage du projet.",
         width: 1600,
@@ -12138,6 +12143,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/point-cloud-floor-plan-slice.png",
+        localized: true,
         alt: "Schéma d'un plan à partir d'un nuage de points : une coupe horizontale à 1,2 m du sol garde murs et ouvertures, retire le mobilier et, vue d'en haut, devient un plan",
         caption: "Une coupe horizontale à environ 1,2 m du sol, vue d'en haut, est un plan de l'existant.",
         width: 1600,
@@ -12276,6 +12282,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
+        localized: true,
         alt: "Hiérarchie des ouvrages en IFC 4.3 : IfcSite agrège IfcBuilding, IfcBridge, IfcRoad, IfcRailway et IfcMarineFacility, chacun avec ses parties, plus IfcAlignment et IfcLinearPlacement",
         caption: "En IFC 4.3, un bâtiment est un type d'ouvrage. Ponts, routes, voies ferrées et ouvrages maritimes se placent à côté, chacun avec ses parties.",
         width: 1600,
@@ -12436,6 +12443,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-classification-reference-chain.png",
+        localized: true,
         alt: "Schéma de la classification IFC : IfcWall relié par IfcRelAssociatesClassification à IfcClassificationReference Ss_25_10_30 et IfcClassification Uniclass 2015, avec un tableau comparant Uniclass, OmniClass, CCI et NL-SfB",
         caption: "Un code de classification atteint un élément par une relation, pas par une propriété. La référence contient le code ; la classification indique le système.",
         width: 1600,
@@ -12581,6 +12589,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
+        localized: true,
         alt: "Schéma de la structure spatiale IFC : IfcProject agrège IfcSite, IfcBuilding, IfcBuildingStorey et IfcSpace, avec murs, portes, dalles et poteaux contenus dans un niveau",
         caption: "La structure spatiale IFC. Les traits bleus sont l'agrégation (l'arbre spatial) ; les tirets verts, la contenance (chaque élément dans exactement un niveau).",
         width: 1600,
@@ -12665,6 +12674,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-local-placement-chain.png",
+        localized: true,
         alt: "Schéma de la chaîne de placements locaux IFC : IfcMapConversion, IfcSite, IfcBuilding, IfcBuildingStorey et IfcWall, chacun relatif à son parent",
         caption: "Les placements sont relatifs à leur parent. Les coordonnées réelles se placent en haut, dans le géoréférencement — pas dans chaque élément.",
         width: 1600,
@@ -12823,6 +12833,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
+        localized: true,
         alt: "Fichier IFC STEP annoté : en-tête ISO-10303-21 avec FILE_SCHEMA IFC4, instances numérotées comme #245 IFCWALL avec son GlobalId, une relation de property set et Pset_WallCommon FireRating",
         caption: "Un fichier IFC au format STEP (ISO 10303-21) : un en-tête qui nomme le schéma, puis une instance numérotée par ligne.",
         width: 1600,
@@ -12907,6 +12918,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-entity-inheritance-ifcwall.png",
+        localized: true,
         alt: "Schéma d'héritage des entités IFC pour IfcWall : IfcRoot, IfcObjectDefinition, IfcObject, IfcProduct, IfcElement, IfcBuiltElement, IfcWall",
         caption: "Chaque entité hérite des attributs de ses supertypes. Un contrôle écrit pour IfcElement s'applique à tous les murs, portes et poteaux en dessous.",
         width: 1600,
@@ -12930,6 +12942,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Schéma montrant comment une propriété IFC atteint un élément : IfcWall relié par IfcRelDefinesByProperties à IfcPropertySet Pset_WallCommon avec FireRating et IsExternal, et hérité d'IfcWallType",
         caption: "Les propriétés vivent dans des property sets, rattachés à l'élément ou à son type. Un property set sur le type s'applique à toutes les occurrences.",
         width: 1600,
@@ -13066,6 +13079,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "Schéma du nord du projet face au nord géographique pivoté de 28 degrés, avec les données d'une étude d'ensoleillement : latitude, longitude, nord géographique et fuseau horaire",
         caption: "Le nord du projet n'est pas le nord géographique. Une étude d'ensoleillement qui ignore la rotation fait pivoter chaque ombre du même angle.",
         width: 1600,
@@ -13253,6 +13267,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "Quatre cibles d'accrochage pour mesurer un modèle IFC : sommet, milieu d'arête, arête et face, sur l'angle d'un mur",
         caption: "Les quatre cibles d'accrochage. Savoir laquelle l'outil a trouvée avant le clic, c'est ce qui rend le chiffre fiable.",
         width: 1600,
@@ -13425,6 +13440,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "Commandes clavier pour parcourir un modèle IFC à la première personne : G pour le mode marche, W A S D pour se déplacer, la souris pour regarder, double-clic pour aller",
         caption: "Commandes du mode marche : G pour démarrer, WASD (ZQSD en AZERTY) pour avancer, la souris pour regarder, double-clic sur un sol pour y aller à hauteur d'yeux.",
         width: 1600,
@@ -13591,6 +13607,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "Comparaison d'une vidéo verticale 9:16 d'un bâtiment large : le recadrage central coupe le bâtiment, l'ajustement avec bandes floutées le garde entier et laisse la place pour un titre",
         caption: "Un recadrage central garde un tiers d'un cadre paysage. Ajuster garde le bâtiment entier, et les bandes accueillent le titre.",
         width: 1600,
@@ -13733,6 +13750,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "Quatre types d'images de présentation tirées d'un modèle IFC : couverture, planche, fiche avec QR code et vue de synthèse colorée par discipline",
         caption: "Couverture, planche, fiche et vue de synthèse : quatre images dont chaque projet a besoin, toutes issues du modèle.",
         width: 1600,
@@ -13900,6 +13918,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "Schéma d'une spécification IDS : l'applicabilité (entity, classification, partOf) sélectionne les éléments, les exigences (property, attribute, material) y sont vérifiées",
         caption: "Une spécification IDS se lit comme une phrase : pour chaque élément correspondant à l'applicabilité, exiger les exigences.",
         width: 1600,
@@ -13977,6 +13996,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Schéma d'un property set IFC rattaché à une occurrence IfcWall et à son IfcWallType, dont toutes les occurrences héritent les propriétés",
         caption: "Les propriétés peuvent être portées par le type plutôt que par l'occurrence. Un vérificateur IDS doit suivre le type, sinon il fait échouer des éléments corrects.",
         width: 1600,
@@ -14142,6 +14162,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "Tableau comparant deux révisions IFC par GlobalId : inchangé, propriété modifiée, élément déplacé dans un autre fichier, éléments ajoutés et supprimés",
         caption: "Appariement par GlobalId sur tout l'ensemble : une propriété modifiée, un élément passé dans un autre fichier de discipline, un ajout et une suppression.",
         width: 1600,
@@ -14341,6 +14362,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "XML de markup.bcf en BCF 2.1 et BCF 3.0 côte à côte, montrant où sont imbriqués Comments, Viewpoints et Labels",
         caption: "Le même sujet en BCF 2.1 et 3.0. Commentaires, points de vue et étiquettes passent dans le Topic et dans des conteneurs.",
         width: 1600,
@@ -14390,6 +14412,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "Schéma des axes : les coordonnées monde IFC sont Z vers le haut et directes, une scène three.js est Y vers le haut ; les caméras BCF doivent être reconverties avant l'export",
         caption: "L'IFC est Z vers le haut, three.js Y vers le haut. Sans conversion la caméra arrive pivotée de 90° ; sans décalage, au mauvais endroit.",
         width: 1600,
@@ -14532,6 +14555,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "Schéma reliant les feuilles COBie aux entités IFC : Facility, Floor, Space, Zone, Type, Component et System, avec Space, Type et Component marqués comme cœur de l'exploitation",
         caption: "Chaque feuille COBie est une vue d'entités IFC. Component, Space et Type portent l'essentiel de ce qu'utilise l'exploitation.",
         width: 1600,
@@ -14757,6 +14781,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "Schéma de flux d'une visionneuse IFC intégrée : la page charge l'iframe, la visionneuse télécharge l'IFC depuis votre stockage, qui doit renvoyer l'en-tête Access-Control-Allow-Origin",
         caption: "Le modèle va de votre stockage au navigateur du visiteur. Sans en-tête CORS côté hébergeur, le navigateur refuse de le transmettre.",
         width: 1600,
