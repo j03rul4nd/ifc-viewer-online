@@ -16,7 +16,8 @@ export type StillId =
   | 'ifc-desks-in-wrong-storey' | 'ifc-wall-property-set-fire-rating-missing' | 'ifc-revisions-stable-globalids'
   | 'ifc-revisions-changed-globalids' | 'ifc-classes-sorted-office-building' | 'ifc-export-structure-only-lighter'
   | 'ifc-health-score-small-warnings' | 'ifc-planned-scanned-difference' | 'ifc-warehouse-lidar-moving-vehicles'
-  | 'ifc-tunnel-lidar-wall-finding'
+  | 'ifc-tunnel-lidar-wall-finding' | 'ifc-model-aerial-photo-map-plain' | 'ifc-dxf-drawing-aligned-two-points'
+  | 'ifc-vs-glb-window-data' | 'ifc-fragments-convert-once'
 
 /** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
 export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
@@ -106,6 +107,12 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   '4d-construction-progress-ifc-temporal-point-cloud': [['ifc-planned-scanned-difference', [2, 1]]],
   'warehouse-ifc-moving-lidar-digital-twin': [['ifc-warehouse-lidar-moving-vehicles', [2, 1]]],
   'utility-tunnel-ifc-mobile-lidar-inspection': [['ifc-tunnel-lidar-wall-finding', [2, 1]]],
+  'official-aerial-maps-wms-ifc-model': [['ifc-model-aerial-photo-map-plain', [2, 1]]],
+  'open-dxf-pdf-plans-next-to-ifc-model-online': [['ifc-dxf-drawing-aligned-two-points', [2, 0]]],
+  'view-ifc-web-threejs-fragments': [['ifc-fragments-convert-once', [2, 1]]],
+  'ifc-viewer-sdk-embed-tutorial': [['wallpset', [4, 1]]],
+  'bim-objects-manufacturer-website': [['ifc-vs-glb-window-data', [2, 1]]],
+  'wordpress-bim-viewer-plugins-compared': [['ifc-vs-glb-window-data', [1, 1]]],
   'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
@@ -140,7 +147,7 @@ export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentB
   }
   if (!isClip(id)) {
     const [alt, caption] = copy.stills[id]
-    return { type: 'image', src: `blog/images/${id}.jpg`, alt, caption, width: 1600, height: 900, localized: true, srcSet: [{ src: `blog/images/${id}-800.webp`, width: 800 }, { src: `blog/images/${id}.webp`, width: 1600 }], sizes: '(min-width: 768px) 720px, 100vw', ...(OWN.has(id) ? {} : { credit: SCENE_CREDIT }) }
+    return { type: 'image', src: `blog/images/${id}.jpg`, alt, caption, width: 1600, height: 900, localized: true, srcSet: [{ src: `blog/images/${id}-800.webp`, width: 800 }, { src: `blog/images/${id}.webp`, width: 1600 }], sizes: '(min-width: 768px) 720px, 100vw', ...(OWN.has(id) ? {} : { credit: id === 'ifc-model-aerial-photo-map-plain' ? `${SCENE_CREDIT} · Geobasis NRW (dl-de/zero-2-0)` : SCENE_CREDIT }) }
   }
   const [title, description] = copy.clips[id]
   const file = `media/launch/en/${CLIPS[id].file}`

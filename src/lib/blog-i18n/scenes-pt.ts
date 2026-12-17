@@ -30,6 +30,10 @@ registerSceneCopy('pt', {
     'ifc-planned-scanned-difference': ["Três vistas da mesma estrutura: o modelo IFC, a nuvem de pontos e, em laranja, os pontos que diferem", "O IFC diz o que foi previsto, o escaneamento o que foi visto e os pontos laranja onde diferem. Modelo de exemplo com escaneamento sintético."],
     'ifc-warehouse-lidar-moving-vehicles': ["Armazém aberto com estantes e pilares fixos e uma empilhadeira em laranja", "O edifício e as estantes vêm do IFC e não mudam. Só os pontos laranja, os veículos, são atualizados. Modelo de exemplo com escaneamento sintético."],
     'ifc-tunnel-lidar-wall-finding': ["Galeria técnica aberta de um lado, com um scanner móvel e uma área vermelha na parede", "A área danificada está na posição real dentro da galeria, e qualquer pessoa pode voltar a ela. Modelo de exemplo com escaneamento sintético."],
+    'ifc-model-aerial-photo-map-plain': ["Edifício IFC entre os vizinhos sobre três faixas: foto aérea, mapa de uso do solo e fundo liso", "O mesmo modelo em suas coordenadas reais em Aachen. A foto mostra o que existe, o mapa explica o lugar e o fundo liso deixa os dados falarem."],
+    'ifc-dxf-drawing-aligned-two-points': ["Planta do térreo em uma folha branca acima do pavimento aberto, unidos por dois pontos verdes", "Clique em dois cantos da prancha e nos mesmos dois do modelo. Deles saem a posição, a rotação e a escala."],
+    'ifc-vs-glb-window-data': ["A mesma janela duas vezes: uma malha GLB cinza e uma janela IFC com as etiquetas IfcWindow e 1.75 × 1.30 m", "As duas ficam bem em uma página de produto. Só o IFC informa ao programa do arquiteto que é uma janela e quanto ela mede."],
+    'ifc-fragments-convert-once': ["Um edifício IFC à esquerda ligado por três linhas a três cópias verdes leves com a etiqueta .frag", "A etapa lenta, ler o IFC, acontece uma única vez. As visitas seguintes carregam o arquivo Fragments já convertido."],
   },
   ads: {
     'ad-health': ["Health Score: o que corrigir primeiro", "Uma nota para a saúde do modelo e as regras por trás."],

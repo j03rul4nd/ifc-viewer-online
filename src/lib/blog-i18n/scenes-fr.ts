@@ -30,6 +30,10 @@ registerSceneCopy('fr', {
     'ifc-planned-scanned-difference': ["Trois vues d’une même structure : le modèle IFC, son nuage de points et, en orange, les points qui diffèrent", "L’IFC dit ce qui était prévu, le scan ce qui a été vu, et les points orange où ils diffèrent. Modèle d’exemple avec scan synthétique."],
     'ifc-warehouse-lidar-moving-vehicles': ["Entrepôt ouvert avec rayonnages et poteaux fixes et un chariot élévateur en orange", "Le bâtiment et les rayonnages viennent de l’IFC et ne changent pas. Seuls les points orange, les véhicules, sont mis à jour. Modèle d’exemple avec scan synthétique."],
     'ifc-tunnel-lidar-wall-finding': ["Galerie technique ouverte sur un côté, avec un scanner mobile et une zone rouge sur le mur", "La zone dégradée est à sa position réelle dans la galerie : chacun peut y revenir. Modèle d’exemple avec scan synthétique."],
+    'ifc-model-aerial-photo-map-plain': ["Bâtiment IFC parmi ses voisins sur trois bandes : photo aérienne, carte d’occupation du sol et fond neutre", "Le même modèle à ses coordonnées réelles, à Aix-la-Chapelle. La photo montre l’existant, la carte explique le lieu et le fond neutre laisse parler les données."],
+    'ifc-dxf-drawing-aligned-two-points': ["Plan du rez-de-chaussée sur une feuille blanche au-dessus de l’étage ouvert, reliés par deux points verts", "Cliquez deux angles sur le plan et les deux mêmes sur le modèle. Ils donnent la position, la rotation et l’échelle."],
+    'ifc-vs-glb-window-data': ["La même fenêtre deux fois : un maillage GLB gris et une fenêtre IFC étiquetée IfcWindow, 1.75 × 1.30 m", "Les deux conviennent à une fiche produit. Seul l’IFC indique au logiciel de l’architecte que c’est une fenêtre, et ses dimensions."],
+    'ifc-fragments-convert-once': ["Un bâtiment IFC à gauche relié par trois lignes à trois copies vertes légères marquées .frag", "L’étape lente, la lecture de l’IFC, n’a lieu qu’une fois. Les visites suivantes chargent le fichier Fragments déjà converti."],
   },
   ads: {
     'ad-health': ["Health Score : quoi corriger d’abord", "Une note pour la santé de la maquette, et les règles derrière."],

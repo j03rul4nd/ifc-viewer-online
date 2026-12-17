@@ -30,6 +30,10 @@ registerSceneCopy('zh', {
     'ifc-planned-scanned-difference': ["同一结构的三个视图：IFC 模型、点云，以及用橙色标出的不一致点", "IFC 说明计划，扫描说明实际所见，橙色点显示两者的差异。示例模型，扫描为合成数据。"],
     'ifc-warehouse-lidar-moving-vehicles': ["敞开的仓库，货架和柱子固定，叉车为橙色", "建筑和货架来自 IFC，保持不变。只有橙色的点，也就是车辆，会更新。示例模型，扫描为合成数据。"],
     'ifc-tunnel-lidar-wall-finding': ["一侧打开的综合管廊，有移动扫描仪，墙上有一块红色区域", "劣化区域标在管廊中的实际位置，任何人都能再次找到它。示例模型，扫描为合成数据。"],
+    'ifc-model-aerial-photo-map-plain': ["IFC 办公楼与周边建筑位于三条底图之上：航拍影像、土地利用图和纯色背景", "同一模型放在亚琛的真实坐标上。影像显示现状，地图说明位置，纯色背景突出数据。"],
+    'ifc-dxf-drawing-aligned-two-points': ["首层平面图绘在白色图纸上，悬于打开的楼层上方，由两个绿色点相连", "在图纸上点两个角，再在模型上点相同的两个角，位置、旋转和比例就都确定了。"],
+    'ifc-vs-glb-window-data': ["同一扇窗的两个版本：灰色 GLB 网格，以及标有 IfcWindow 和 1.75 × 1.30 m 的 IFC 窗", "放在产品页上两者都好看。但只有 IFC 能告诉建筑师的软件：这是一扇窗，尺寸是多少。"],
+    'ifc-fragments-convert-once': ["左侧的 IFC 建筑通过三条线连接到三个标有 .frag 的绿色轻量副本", "读取 IFC 这一慢步骤只进行一次，之后每次访问都加载转换好的 Fragments 文件。"],
   },
   ads: {
     'ad-health': ["Health Score：先修什么", "一个分数表示模型健康状况，并列出背后的规则。"],

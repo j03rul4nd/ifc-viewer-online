@@ -30,6 +30,10 @@ registerSceneCopy('en', {
     'ifc-planned-scanned-difference': ["Three views of one building frame side by side: the IFC model, its point cloud and the points that differ in orange", "The IFC says what was planned, the scan what was seen, and the orange points where they differ. Example model with a synthetic scan."],
     'ifc-warehouse-lidar-moving-vehicles': ["Open warehouse with fixed racks and columns and a forklift in orange", "The building and racks come from the IFC and do not change. Only the orange points, the vehicles, are updated. Example model with a synthetic scan."],
     'ifc-tunnel-lidar-wall-finding': ["Utility tunnel with one side open, a mobile scanner and a red patch on the wall", "The worn patch sits at its real position along the corridor, so anyone can walk back to it. Example model with a synthetic scan."],
+    'ifc-model-aerial-photo-map-plain': ["IFC office building among its neighbours over three bands: aerial photo, land-use map and plain background", "The same model at its real coordinates in Aachen. The photo shows what is there, the map explains the place and the plain background leaves the data alone."],
+    'ifc-dxf-drawing-aligned-two-points': ["Ground-floor plan on a white sheet above the open storey, joined to it by two green points", "Click two corners on the sheet and the same two on the model. The drawing takes its position, rotation and scale from them."],
+    'ifc-vs-glb-window-data': ["The same window twice: a grey GLB mesh and an IFC window labelled IfcWindow, 1.75 × 1.30 m", "Both look right on a product page. Only the IFC tells the architect’s software that this is a window and how big it is."],
+    'ifc-fragments-convert-once': ["An IFC building on the left joined by three lines to three light green copies labelled .frag", "The slow step, reading the IFC, happens once. Every later visit loads the converted Fragments file."],
   },
   ads: {
     'ad-health': ["Health Score: what to fix first", "One score for the model’s health, and the rules behind it."],

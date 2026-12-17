@@ -30,6 +30,10 @@ registerSceneCopy('it', {
     'ifc-planned-scanned-difference': ["Tre viste della stessa struttura: il modello IFC, la nuvola di punti e, in arancione, i punti che non coincidono", "L’IFC dice cosa era previsto, la scansione cosa si è visto e i punti arancioni dove non coincidono. Modello di esempio con scansione sintetica."],
     'ifc-warehouse-lidar-moving-vehicles': ["Magazzino aperto con scaffali e pilastri fissi e un carrello elevatore in arancione", "L’edificio e gli scaffali vengono dall’IFC e non cambiano. Si aggiornano solo i punti arancioni, i veicoli. Modello di esempio con scansione sintetica."],
     'ifc-tunnel-lidar-wall-finding': ["Galleria tecnica aperta su un lato, con uno scanner mobile e una zona rossa sul muro", "La zona danneggiata è nella sua posizione reale lungo la galleria, quindi chiunque può tornarci. Modello di esempio con scansione sintetica."],
+    'ifc-model-aerial-photo-map-plain': ["Edificio IFC tra gli edifici vicini su tre fasce: foto aerea, mappa dell’uso del suolo e sfondo neutro", "Lo stesso modello alle sue coordinate reali ad Aquisgrana. La foto mostra ciò che esiste, la mappa spiega il luogo e lo sfondo neutro lascia spazio ai dati."],
+    'ifc-dxf-drawing-aligned-two-points': ["Pianta del piano terra su un foglio bianco sopra il piano aperto, uniti da due punti verdi", "Clicca due angoli sulla tavola e gli stessi due sul modello. Da lì si ricavano posizione, rotazione e scala."],
+    'ifc-vs-glb-window-data': ["La stessa finestra due volte: una mesh GLB grigia e una finestra IFC con le etichette IfcWindow e 1.75 × 1.30 m", "Entrambe funzionano in una scheda prodotto. Solo l’IFC dice al software dell’architetto che è una finestra e quanto misura."],
+    'ifc-fragments-convert-once': ["Un edificio IFC a sinistra unito da tre linee a tre copie verdi leggere con l’etichetta .frag", "Il passaggio lento, leggere l’IFC, avviene una volta sola. Le visite successive caricano il file Fragments già convertito."],
   },
   ads: {
     'ad-health': ["Health Score: cosa correggere per primo", "Un voto per la salute del modello e le regole dietro."],
