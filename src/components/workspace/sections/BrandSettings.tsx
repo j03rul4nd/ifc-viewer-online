@@ -69,7 +69,7 @@ export default function BrandSettings({ go, plan }: {
           {!allowed && (
             <p role="note" className="text-[12.5px] rounded-[6px] border border-[var(--border)] p-2.5">
               {tx('Your plan prints the tools without a brand. The Project plan adds yours.')}{' '}
-              <button type="button" className="inline-flex items-center min-h-[40px] sm:min-h-0 text-[var(--accent)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]" onClick={() => go('billing')}>{tx('See plans')}</button>
+              <button type="button" className="inline-flex items-center min-h-[40px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]" onClick={() => go('billing')}>{tx('See plans')}</button>
             </p>
           )}
           <Field label={tx('Company name')}>

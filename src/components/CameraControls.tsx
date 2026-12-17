@@ -312,7 +312,7 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
               {preview?.narrowed && (
                 <div className="flex items-center gap-1 px-1 text-[10px] text-[var(--text-dim)]">
                   <span className="flex-1">{t('cameraControls.narrowed')}</span>
-                  <button onClick={() => setScope('all')} className="text-[var(--accent)] hover:underline">
+                  <button onClick={() => setScope('all')} className="text-[var(--accent-text)] hover:underline">
                     {t('cameraControls.showAll')}
                   </button>
                 </div>

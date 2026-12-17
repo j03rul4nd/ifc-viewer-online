@@ -10,12 +10,20 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } fro
 import {
   Folder, Building2, Layers, Ruler, FileText, Sheet, Camera, Archive, Star, Wrench, Pin, Flag, Upload, FolderPlus,
   List as ListIcon, LayoutGrid, ChevronRight, UserCheck, Trash2, Download,
-  Check, X, Pencil, FolderInput, FolderUp, Link2, type LucideIcon,
+  Check, X, Pencil, FolderInput, FolderUp, Link2, MoreHorizontal, SlidersHorizontal, type LucideIcon,
 } from 'lucide-react'
 import type { SectionProps } from '../registry'
-import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass } from '../ui'
+import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass, notifyNav, NAV_EVENT } from '../ui'
+import { MenuItem, Pop } from '../Pop'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { MEMBERS, ME, member } from './team/sample'
+import Studio from '../studio/Studio'
+import { useScenes } from '../studio/useScenes'
+import { newFileScene, sceneRole, type FileScene } from '../../../lib/workspace/cde/file-scenes'
+import { createWork } from '../../../lib/workspace/work/model'
+import { pullFromFiles } from '../../../lib/workspace/work/store'
+import { PeopleList } from '../work/People'
+import { FILES_EVENT, useWork, type Work } from '../work/useWork'
 import {
   addFolder, addPaths, addService, rename, move, remove, list, pathTo, setPinned, setImportant, setStatus, styleFolder, assign, unassign,
   completeAssignment, folderStats, openAssignments, fmtBytes, colorVar, FOLDER_COLORS, FOLDER_ICONS, STATUSES, emptyState,
@@ -31,7 +39,7 @@ const ICONS: Record<FolderIcon, LucideIcon> = {
   folder: Folder, building: Building2, layers: Layers, ruler: Ruler, 'file-text': FileText, sheet: Sheet,
   camera: Camera, archive: Archive, star: Star, wrench: Wrench,
 }
-const STATUS_TONE: Record<CdeStatus, string> = { wip: 'var(--warn)', shared: 'var(--info)', published: 'var(--ok)', archived: 'var(--text-dim)' }
+const STATUS_TONE: Record<CdeStatus, string> = { wip: 'var(--text-faint)', shared: 'var(--info)', published: 'var(--ok)', archived: 'var(--text-dim)' }
 const TYPES: FileType[] = ['ifc', 'pointcloud', 'vector', 'raster', 'tiles', 'service', 'sheet', 'pdf', 'drawing', 'image', 'doc', 'archive', 'other']
 
 function statusLabel(tx: Tx, s: CdeStatus) {
@@ -93,16 +101,16 @@ function NodeIcon({ node, size = 16 }: { node: CdeNode; size?: number }) {
   return <I size={size} className="text-[var(--text-dim)]" aria-hidden />
 }
 
-export default function Files({ data }: SectionProps) {
+export default function Files({ data, actions }: SectionProps) {
   // A new account starts with empty Files, not the sample studio's folders.
-  return <FilesView store={localCdeStore} empty={data.projects.length === 0} />
+  return <FilesView store={localCdeStore} empty={data.projects.length === 0} go={actions.go} />
 }
 
 type Dlg =
   | { kind: 'folder' } | { kind: 'link' } | { kind: 'rename'; id: string } | { kind: 'style'; id: string }
   | { kind: 'move'; ids: string[] } | { kind: 'assign'; ids: string[] } | { kind: 'delete'; ids: string[] }
 
-export function FilesView({ store, empty = false }: { store: CdeStore; empty?: boolean }) {
+export function FilesView({ store, empty = false, go }: { store: CdeStore; empty?: boolean; go?: SectionProps['actions']['go'] }) {
   const tx = useTx()
   const [state, setState] = useState<CdeState | null>(null)
   const [folder, setFolder] = useState<string | null>(null)
@@ -129,8 +137,37 @@ export function FilesView({ store, empty = false }: { store: CdeStore; empty?: b
     return () => { live = false }
   }, [store, empty])
 
+  // A review approved elsewhere changes a file's status: show it without a reload.
+  useEffect(() => {
+    const on = () => { void store.load().then((s) => { if (s) setState(s) }) }
+    addEventListener(FILES_EVENT, on)
+    return () => removeEventListener(FILES_EVENT, on)
+  }, [store])
+
   const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
+  const work = useWork({ sample: !empty })
+  const { scenes, save: saveScene } = useScenes(!empty)
+  const [draft, setDraft] = useState<FileScene | null>(null)
+  /** Models and scans open in the studio: the scene they are already in, or a new one kept only if it is worth it. */
+  const inStudio = (f: CdeFile) => ['model', 'cloud'].includes(sceneRole(f)?.role ?? '')
+  const studio = draft ?? undefined
   const s = state ?? emptyState()
+
+  // /workspace/files/<id>: a task, the palette or a teammate points at one file.
+  useEffect(() => {
+    if (!state) return
+    const at = () => {
+      const n = state.nodes[decodeURIComponent(location.pathname.split('/workspace/files/')[1] ?? '')]
+      if (!n) return
+      setMine(false); setSearch('')
+      if (n.kind === 'folder') setFolder(n.id)
+      else { setFolder(n.parent); setLook(n.id) }
+      history.replaceState(null, '', location.pathname.split('/workspace/files/')[0] + '/workspace/files' + location.search)
+    }
+    at()
+    addEventListener('popstate', at); addEventListener(NAV_EVENT, at)
+    return () => { removeEventListener('popstate', at); removeEventListener(NAV_EVENT, at) }
+  }, [state])
 
   // A folder that was deleted (or never existed) falls back to the root.
   useEffect(() => { if (folder && state && !state.nodes[folder]) setFolder(null) }, [folder, state])
@@ -210,6 +247,7 @@ export function FilesView({ store, empty = false }: { store: CdeStore; empty?: b
     e.dataTransfer.effectAllowed = 'move'
   }
 
+  const filterCount = Number(type !== 'all') + Number(assignee !== 'all') + Number(importantOnly)
   const filtersOn = type !== 'all' || assignee !== 'all' || importantOnly || !!search
   const here = mine ? tx('Assigned to me') : crumbs[crumbs.length - 1]?.name ?? tx('All files')
 
@@ -219,11 +257,15 @@ export function FilesView({ store, empty = false }: { store: CdeStore; empty?: b
         title={tx('Files')}
         sub={tx('Your project files in one place: drop files, folders or ZIP archives, keep them tidy and hand them to the team. In this preview, files stay on this device.')}
         action={
-          <div className="flex gap-2 flex-wrap">
-            <Quiet onClick={() => setDlg({ kind: 'folder' })} disabled={mine}><FolderPlus size={14} aria-hidden /> {tx('New folder')}</Quiet>
-            <Quiet onClick={() => setDlg({ kind: 'link' })} disabled={mine}><Link2 size={14} aria-hidden /> {tx('Add service link')}</Quiet>
-            <Quiet onClick={() => dirInput.current?.click()} disabled={mine}><FolderUp size={14} aria-hidden /> {tx('Upload folder')}</Quiet>
+          <div className="flex gap-2">
             <Primary onClick={() => fileInput.current?.click()}><Upload size={14} aria-hidden /> {tx('Upload files')}</Primary>
+            <Pop label={tx('More ways to add')} width={230} align="end" button={({ toggle, ref, open: o }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={o} aria-label={tx('More ways to add')} title={tx('More ways to add')} className="w-[38px] h-[38px] sm:w-[34px] sm:h-[34px] grid place-items-center rounded-[8px] border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><MoreHorizontal aria-hidden size={17} /></button>}>
+              {(close) => <div className="py-1.5">
+                <MenuItem icon={<FolderPlus size={16} aria-hidden />} disabled={mine} onClick={() => { close(); setDlg({ kind: 'folder' }) }}>{tx('New folder')}</MenuItem>
+                <MenuItem icon={<FolderUp size={16} aria-hidden />} disabled={mine} onClick={() => { close(); dirInput.current?.click() }}>{tx('Upload folder')}</MenuItem>
+                <MenuItem icon={<Link2 size={16} aria-hidden />} disabled={mine} onClick={() => { close(); setDlg({ kind: 'link' }) }}>{tx('Add service link')}</MenuItem>
+              </div>}
+            </Pop>
           </div>
         }
       />
@@ -231,37 +273,52 @@ export function FilesView({ store, empty = false }: { store: CdeStore; empty?: b
       <input ref={dirInput} type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={(e) => { void onPick(e.target.files); e.target.value = '' }} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => { setMine(false); clearSel() }} className={`h-[40px] sm:h-[30px] px-3 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
-        <button onClick={() => { setMine(true); clearSel() }} className={`h-[40px] sm:h-[30px] px-3 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border inline-flex items-center gap-1.5 ${mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
+        <button onClick={() => { setMine(false); clearSel() }} className={`h-[40px] sm:h-[34px] px-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
+        <button onClick={() => { setMine(true); clearSel() }} className={`h-[40px] sm:h-[34px] px-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border inline-flex items-center gap-1.5 ${mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
           <UserCheck size={13} aria-hidden /> {tx('Assigned to me')}
           {myCount > 0 && <span className="tabular-nums text-[11px] px-1.5 rounded-full bg-[var(--surface-2)]">{myCount}</span>}
         </button>
         <span className="flex-1" />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} sm:!w-[200px]`} data-tour="files-search" />
-        <select aria-label={tx('Type')} value={type} onChange={(e) => setType(e.target.value as FileType | 'all')} className={`${inputClass} !w-auto`}>
-          <option value="all">{tx('All types')}</option>
-          {TYPES.map((t) => <option key={t} value={t}>{typeLabel(tx, t)}</option>)}
-        </select>
-        <select aria-label={tx('Assignee')} value={assignee} onChange={(e) => setAssignee(e.target.value)} className={`${inputClass} !w-auto`}>
-          <option value="all">{tx('Anyone')}</option>
-          <option value="none">{tx('Not assigned')}</option>
-          {MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-        </select>
-        <label className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--text-dim)]">
-          <input type="checkbox" checked={importantOnly} onChange={(e) => setImportantOnly(e.target.checked)} /> {tx('Important')}
-        </label>
-        <select aria-label={tx('Sort by')} value={`${sort}:${desc ? 'd' : 'a'}`} onChange={(e) => { const [k, d] = e.target.value.split(':'); setSort(k as SortKey); setDesc(d === 'd') }} className={`${inputClass} !w-auto`}>
-          <option value="name:a">{tx('Name A–Z')}</option>
-          <option value="name:d">{tx('Name Z–A')}</option>
-          <option value="date:d">{tx('Newest first')}</option>
-          <option value="date:a">{tx('Oldest first')}</option>
-          <option value="size:d">{tx('Largest first')}</option>
-          <option value="type:a">{tx('Type')}</option>
-          <option value="status:a">{tx('Status')}</option>
-        </select>
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} min-w-[140px] flex-1 sm:flex-none sm:!w-[240px]`} data-tour="files-search" />
+        <Pop label={tx('Filters')} width={290} align="end" button={({ toggle: flip, ref, open: o }) => (
+          <button ref={ref} type="button" onClick={flip} aria-expanded={o} className="h-[40px] sm:h-[34px] px-3 inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border)] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">
+            <SlidersHorizontal size={15} aria-hidden /> {tx('Filters')}{filterCount > 0 && <span className="tabular-nums font-medium text-[var(--text)]">{filterCount}</span>}
+          </button>
+        )}>
+          {() => <div className="p-4 space-y-3">
+            <label className="block text-[13px] text-[var(--text-dim)]">{tx('Type')}
+              <select aria-label={tx('Type')} value={type} onChange={(e) => setType(e.target.value as FileType | 'all')} className={`${inputClass} mt-1`}>
+              <option value="all">{tx('All types')}</option>
+              {TYPES.map((t) => <option key={t} value={t}>{typeLabel(tx, t)}</option>)}
+            </select>
+            </label>
+            <label className="block text-[13px] text-[var(--text-dim)]">{tx('Assigned to')}
+              <select aria-label={tx('Assignee')} value={assignee} onChange={(e) => setAssignee(e.target.value)} className={`${inputClass} mt-1`}>
+              <option value="all">{tx('Anyone')}</option>
+              <option value="none">{tx('Not assigned')}</option>
+              {MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+            </label>
+            <label className="block text-[13px] text-[var(--text-dim)]">{tx('Sort by')}
+              <select aria-label={tx('Sort by')} value={`${sort}:${desc ? 'd' : 'a'}`} onChange={(e) => { const [k, d] = e.target.value.split(':'); setSort(k as SortKey); setDesc(d === 'd') }} className={`${inputClass} mt-1`}>
+              <option value="name:a">{tx('Name A–Z')}</option>
+              <option value="name:d">{tx('Name Z–A')}</option>
+              <option value="date:d">{tx('Newest first')}</option>
+              <option value="date:a">{tx('Oldest first')}</option>
+              <option value="size:d">{tx('Largest first')}</option>
+              <option value="type:a">{tx('Type')}</option>
+              <option value="status:a">{tx('Status')}</option>
+            </select>
+            </label>
+            <label className="flex items-center gap-2.5 min-h-[32px] text-[13px]">
+              <input type="checkbox" className="w-4 h-4 accent-[var(--accent)]" checked={importantOnly} onChange={(e) => setImportantOnly(e.target.checked)} /> {tx('Important')}
+            </label>
+            {filterCount > 0 && <button type="button" onClick={() => { setType('all'); setAssignee('all'); setImportantOnly(false) }} className="min-h-[32px] text-[13px] text-[var(--accent-text)] hover:underline underline-offset-2">{tx('Clear filters')}</button>}
+          </div>}
+        </Pop>
         <div className="inline-flex rounded-[7px] border border-[var(--border)] overflow-hidden" role="group" aria-label={tx('View')}>
-          <button aria-pressed={view === 'list'} aria-label={tx('List view')} onClick={() => setView('list')} className={`h-[40px] w-[40px] sm:h-[30px] sm:w-[32px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'list' ? 'bg-[var(--surface-2)]' : ''}`}><ListIcon size={14} aria-hidden /></button>
-          <button aria-pressed={view === 'grid'} aria-label={tx('Grid view')} onClick={() => setView('grid')} className={`h-[40px] w-[40px] sm:h-[30px] sm:w-[32px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'grid' ? 'bg-[var(--surface-2)]' : ''}`}><LayoutGrid size={14} aria-hidden /></button>
+          <button aria-pressed={view === 'list'} aria-label={tx('List view')} onClick={() => setView('list')} className={`h-[40px] w-[40px] sm:h-[32px] sm:w-[34px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'list' ? 'bg-[var(--surface-2)]' : ''}`}><ListIcon size={14} aria-hidden /></button>
+          <button aria-pressed={view === 'grid'} aria-label={tx('Grid view')} onClick={() => setView('grid')} className={`h-[40px] w-[40px] sm:h-[32px] sm:w-[34px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] grid place-items-center ${view === 'grid' ? 'bg-[var(--surface-2)]' : ''}`}><LayoutGrid size={14} aria-hidden /></button>
         </div>
       </div>
 
@@ -323,18 +380,63 @@ export function FilesView({ store, empty = false }: { store: CdeStore; empty?: b
           ) : (
             <GridView store={store} rows={rows} s={s} sel={sel} toggle={toggle} open={open} onDrop={onDrop} dragStart={dragStart} />
           )}
-          {over && <div className="absolute inset-0 grid place-items-center pointer-events-none text-[14px] font-medium text-[var(--accent)]">{tx('Drop to add to {{folder}}', { folder: here })}</div>}
+          {over && <div className="absolute inset-0 grid place-items-center pointer-events-none text-[14px] font-medium text-[var(--accent-text)]">{tx('Drop to add to {{folder}}', { folder: here })}</div>}
         </div>
       </Panel>
 
       {look && s.nodes[look]?.kind === 'file' && (
         <QuickLook store={store} f={s.nodes[look] as CdeFile} onClose={() => setLook(null)}
-          onOpen={() => { setViewing(look); setLook(null) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
+          onOpen={() => { const f = s.nodes[look] as CdeFile; setLook(null); if (inStudio(f)) setDraft({ ...newFileScene(f.name, [f.id], s), map: false, terrain: false }); else setViewing(f.id) }} onDownload={() => void download(s.nodes[look] as CdeFile)} onUnzip={() => void unzipHere(s.nodes[look] as CdeFile)} />
       )}
       {viewing && s.nodes[viewing]?.kind === 'file' && <FullViewer store={store} f={s.nodes[viewing] as CdeFile} onClose={() => setViewing(null)} />}
+      {studio && (
+        <Studio key={studio.id} scene={scenes.find((x) => x.id === studio.id) ?? studio} draft={!scenes.some((x) => x.id === studio.id)} cde={s} store={store} work={work} onChange={saveScene} onClose={() => setDraft(null)}
+          onOpenWork={(n) => { setDraft(null); go?.('work'); history.replaceState(null, '', `/workspace/work/${n}${location.search}`); notifyNav() }} onData={() => { setDraft(null); go?.('data') }} />
+      )}
       {dlg?.kind === 'link' && state && <ServiceLinkDialog close={() => setDlg(null)} add={(name, service) => { commit(addService(s, folder, { name, service, by: ME })[0]); setDlg(null) }} />}
-      {dlg && dlg.kind !== 'link' && state && <Dialogs dlg={dlg} s={s} folder={folder} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
+      {dlg && dlg.kind !== 'link' && state && <Dialogs dlg={dlg} s={s} folder={folder} work={work} close={() => setDlg(null)} commit={(n, gone) => { commit(n); if (gone?.length) void store.deleteBlobs(gone); clearSel() }} />}
     </div>
+  )
+}
+
+/** Hand files to someone, or ask someone to approve them. Both land in Tasks. */
+function AssignDialog({ ids, s, work, close, save }: { ids: string[]; s: CdeState; work: Work; close: () => void; save: (n: CdeState) => void }) {
+  const tx = useTx()
+  const files = ids.map((id) => s.nodes[id]).filter((n): n is CdeFile => n?.kind === 'file')
+  const current = files.length === 1 ? files[0].assignment : undefined
+  const [mode, setMode] = useState<'task' | 'review'>('task')
+  const [who, setWho] = useState<string[]>(current && !current.done ? [current.to] : [])
+  const [comment, setComment] = useState(current && !current.done ? current.comment : '')
+  const [due, setDue] = useState(current && !current.done ? current.due ?? '' : '')
+  const about = { text: `${files.map((f) => f.name).join(' ')} ${comment}`, fileIds: ids }
+  const send = () => {
+    if (mode === 'task') {
+      const next = assign(s, ids, { to: who[0], by: ME, comment, due: due || undefined })
+      save(next)
+      work.commit((items) => pullFromFiles(items, next))
+    } else {
+      save(setStatus(s, ids, 'shared'))
+      const name = files.length === 1 ? files[0].name : tx('{{count}} files', { count: files.length })
+      work.commit((items) => createWork(items, { kind: 'review', title: name, body: comment, author: ME, reviewers: who.map((w) => ({ who: w, state: 'pending' as const })), due: due || undefined, links: files.map((f) => ({ type: 'file' as const, id: f.id, label: f.name })) })[0])
+    }
+  }
+  return (
+    <Dialog title={files.length === 1 ? files[0].name : tx('Assign {{count}} files', { count: files.length })} onClose={close}
+      footer={<>{current && mode === 'task' && <Quiet onClick={() => save(unassign(s, ids))}>{tx('Remove assignment')}</Quiet>}<Quiet onClick={close}>{tx('Cancel')}</Quiet>
+        <Primary disabled={!who.length} onClick={send}>{mode === 'task' ? tx('Assign') : tx('Ask for review')}</Primary></>}>
+      <div role="radiogroup" aria-label={tx('What you need')} className="grid grid-cols-2 gap-2 mb-4">
+        {([['task', tx('Someone to work on it'), tx('They get it as a task.')], ['review', tx('Someone to approve it'), tx('It is published when they all approve.')]] as const).map(([m, t, d]) => (
+          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => { setMode(m); setWho((w) => (m === 'task' ? w.slice(0, 1) : w.filter((x) => x !== ME))) }}
+            className={`min-w-0 rounded-[9px] border px-3 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${mode === m ? 'border-[var(--accent)]' : 'border-[var(--border)] hover:bg-[var(--surface-2)]'}`}><span className="block text-[13.5px] font-medium">{t}</span><span className="block text-[12px] text-[var(--text-dim)]">{d}</span></button>))}
+      </div>
+      <div className="max-h-[260px] overflow-y-auto rounded-[9px] border border-[var(--border)]">
+        <PeopleList value={who} onChange={(v) => setWho(mode === 'task' ? v.slice(-1) : v)} items={work.items} people={work.people} me={work.me} about={about} exclude={mode === 'review' ? [ME] : []} />
+      </div>
+      <div className="mt-4 grid sm:grid-cols-[minmax(0,1fr)_150px] gap-3">
+        <Field label={mode === 'task' ? tx('What should they do with it?') : tx('What to look at (optional)')}><input value={comment} onChange={(e) => setComment(e.target.value)} className={inputClass} /></Field>
+        <Field label={tx('Due date (optional)')}><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} /></Field>
+      </div>
+    </Dialog>
   )
 }
 
@@ -348,10 +450,10 @@ function Assignee({ f }: { f: CdeFile }) {
   const late = a.due && !a.done && a.due < new Date().toISOString().slice(0, 10)
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0" title={a.comment}>
-      <span className="grid place-items-center w-[22px] h-[22px] rounded-full bg-[var(--surface-2)] text-[10px] font-semibold shrink-0">{m?.initials ?? '?'}</span>
+      <span className="grid place-items-center w-[24px] h-[24px] rounded-full bg-[var(--surface-2)] text-[11px] font-semibold shrink-0">{m?.initials ?? '?'}</span>
       <span className="truncate">
         <span className={a.done ? 'line-through text-[var(--text-faint)]' : ''}>{m?.name ?? a.to}</span>
-        {a.due && <span className="block text-[11px]" style={late ? { color: 'var(--danger)' } : undefined}>{tx('Due {{date}}', { date: new Date(a.due).toLocaleDateString(wsLocale()) })}</span>}
+        {a.due && <span className="block text-[12px]" style={late ? { color: 'var(--danger)' } : undefined}>{tx('Due {{date}}', { date: new Date(a.due).toLocaleDateString(wsLocale()) })}</span>}
       </span>
     </span>
   )
@@ -367,13 +469,13 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
   return (
     <table className="w-full table-fixed text-[13px]">
       <thead>
-        <tr className="text-left text-[11.5px] text-[var(--text-faint)] border-b border-[var(--border)]">
+        <tr className="text-left text-[13px] text-[var(--text-faint)] border-b border-[var(--border)]">
           <th className="w-[34px] py-2 pl-3"><input type="checkbox" aria-label={tx('Select all')} checked={all} onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
           <th className="py-2 font-medium">{tx('Name')}</th>
           <th className="py-2 font-medium hidden md:table-cell w-[120px]">{tx('Status')}</th>
           <th className="py-2 font-medium hidden md:table-cell w-[160px]">{tx('Assigned to')}</th>
           <th className="py-2 font-medium hidden lg:table-cell text-right w-[80px]">{tx('Size')}</th>
-          <th className="py-2 pr-3 w-[136px] sm:w-[150px]"><span className="sr-only">{tx('Actions')}</span></th>
+          <th className="py-2 pr-3 w-[92px]"><span className="sr-only">{tx('Actions')}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -390,32 +492,32 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
                 <button onClick={() => open(n)} className="flex items-center gap-2 text-left max-w-full min-w-0">
                   {n.kind === 'file' ? <FileCover store={store} f={n} size="sm" /> : <NodeIcon node={n} />}
                   <span className="truncate font-medium">{n.name}</span>
-                  {n.pinned && <Pin size={12} className="text-[var(--accent)] shrink-0" aria-label={tx('Pinned')} />}
+                  {n.pinned && <Pin size={12} className="text-[var(--accent-text)] shrink-0" aria-label={tx('Pinned')} />}
                   {n.kind === 'file' && n.important && <Flag size={12} className="shrink-0" style={{ color: 'var(--danger)' }} aria-label={tx('Important')} />}
                 </button>
-                <span className={`block text-[11.5px] text-[var(--text-faint)] ${n.kind === 'file' ? 'pl-[48px]' : 'pl-6'}`}>
+                <span className={`block text-[13px] text-[var(--text-faint)] ${n.kind === 'file' ? 'pl-[48px]' : 'pl-6'}`}>
                   {stats ? tx('{{count}} files', { count: stats.files }) : where ?? null}
-                  {n.kind === 'file' && n.assignment?.comment && <span className="block italic truncate max-w-[420px]">“{n.assignment.comment}”</span>}
+                  {n.kind === 'file' && n.assignment?.comment && <span className="block truncate max-w-[420px]">“{n.assignment.comment}”</span>}
                 </span>
               </td>
               <td className="hidden md:table-cell">{n.kind === 'file' ? <StatusChip status={n.status} /> : null}</td>
               <td className="hidden md:table-cell max-w-[180px]">{n.kind === 'file' ? <Assignee f={n} /> : null}</td>
               <td className="hidden lg:table-cell text-right tabular-nums text-[var(--text-dim)]">{n.kind === 'file' && n.service ? '—' : fmtBytes(n.kind === 'file' ? n.size : stats!.bytes, wsLocale())}</td>
               <td className="pr-3">
-                <div className="flex justify-end gap-0.5 opacity-60 group-hover:opacity-100 focus-within:opacity-100">
-                  <span className="hidden sm:contents"><IconBtn label={n.pinned ? tx('Unpin') : tx('Pin to top')} onClick={() => actions.commit(setPinned(s, [n.id], !n.pinned))} active={!!n.pinned}><Pin size={14} /></IconBtn></span>
-                  {n.kind === 'file' ? (
-                    <>
-                      <span className="hidden sm:contents"><IconBtn label={n.important ? tx('Remove important flag') : tx('Mark as important')} onClick={() => actions.commit(setImportant(s, [n.id], !n.important))} active={!!n.important}><Flag size={14} /></IconBtn></span>
-                      {mine && n.assignment
-                        ? <IconBtn label={tx('Mark as done')} onClick={() => actions.commit(completeAssignment(s, n.id))}><Check size={14} /></IconBtn>
-                        : <IconBtn label={tx('Assign')} onClick={() => actions.setDlg({ kind: 'assign', ids: [n.id] })}><UserCheck size={14} /></IconBtn>}
-                      <IconBtn label={tx('Download')} onClick={() => actions.download(n)}><Download size={14} /></IconBtn>
-                    </>
-                  ) : (
-                    <IconBtn label={tx('Colour and icon')} onClick={() => actions.setDlg({ kind: 'style', id: n.id })}><Folder size={14} /></IconBtn>
-                  )}
-                  <IconBtn label={tx('Rename')} onClick={() => actions.setDlg({ kind: 'rename', id: n.id })}><Pencil size={14} /></IconBtn>
+                <div className="flex justify-end gap-0.5">
+                  {n.kind === 'file' && (mine && n.assignment
+                    ? <IconBtn label={tx('Mark as done')} onClick={() => actions.commit(completeAssignment(s, n.id))}><Check size={16} /></IconBtn>
+                    : <IconBtn label={tx('Assign')} onClick={() => actions.setDlg({ kind: 'assign', ids: [n.id] })}><UserCheck size={16} /></IconBtn>)}
+                  <Pop label={n.name} width={220} align="end" button={({ toggle: flip, ref, open: o }) => <button ref={ref} type="button" onClick={flip} aria-expanded={o} aria-label={tx('Options for {{name}}', { name: n.name })} className="w-[40px] h-[40px] sm:w-[32px] sm:h-[32px] grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><MoreHorizontal size={17} aria-hidden /></button>}>
+                    {(close) => <div className="py-1.5">
+                      {n.kind === 'file' && <MenuItem icon={<Download size={16} aria-hidden />} onClick={() => { close(); actions.download(n) }}>{tx('Download')}</MenuItem>}
+                      <MenuItem icon={<Pencil size={16} aria-hidden />} onClick={() => { close(); actions.setDlg({ kind: 'rename', id: n.id }) }}>{tx('Rename')}</MenuItem>
+                      <MenuItem icon={<Pin size={16} aria-hidden />} onClick={() => { close(); actions.commit(setPinned(s, [n.id], !n.pinned)) }}>{n.pinned ? tx('Unpin') : tx('Pin to top')}</MenuItem>
+                      {n.kind === 'file'
+                        ? <MenuItem icon={<Flag size={16} aria-hidden />} onClick={() => { close(); actions.commit(setImportant(s, [n.id], !n.important)) }}>{n.important ? tx('Remove important flag') : tx('Mark as important')}</MenuItem>
+                        : <MenuItem icon={<Folder size={16} aria-hidden />} onClick={() => { close(); actions.setDlg({ kind: 'style', id: n.id }) }}>{tx('Colour and icon')}</MenuItem>}
+                    </div>}
+                  </Pop>
                 </div>
               </td>
             </tr>
@@ -429,7 +531,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
 function IconBtn({ label, onClick, children, active }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active}
-      className={`w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)] ${active ? 'text-[var(--accent)]' : 'text-[var(--text-dim)]'}`}>
+      className={`w-[40px] h-[40px] sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] hover:bg-[var(--surface-2)] ${active ? 'text-[var(--accent-text)]' : 'text-[var(--text-dim)]'}`}>
       {children}
     </button>
   )
@@ -449,7 +551,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
           className={`relative rounded-[10px] border p-3 flex flex-col items-center gap-2 text-center hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
           <input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} className="absolute left-2 top-2 z-[1]" />
           <span className="absolute right-2 top-2 z-[1] flex gap-1">
-            {n.pinned && <Pin size={12} className="text-[var(--accent)]" aria-label={tx('Pinned')} />}
+            {n.pinned && <Pin size={12} className="text-[var(--accent-text)]" aria-label={tx('Pinned')} />}
             {n.kind === 'file' && n.important && <Flag size={12} style={{ color: 'var(--danger)' }} aria-label={tx('Important')} />}
           </span>
           <button onClick={() => open(n)} className="flex flex-col items-center gap-2 w-full">
@@ -521,15 +623,12 @@ function ServiceLinkDialog({ close, add }: { close: () => void; add: (name: stri
   )
 }
 
-function Dialogs({ dlg, s, folder, close, commit }: { dlg: Exclude<Dlg, { kind: 'link' }>; s: CdeState; folder: string | null; close: () => void; commit: (s: CdeState, gone?: string[]) => void }) {
+function Dialogs({ dlg, s, folder, work, close, commit }: { work: Work; dlg: Exclude<Dlg, { kind: 'link' }>; s: CdeState; folder: string | null; close: () => void; commit: (s: CdeState, gone?: string[]) => void }) {
   const tx = useTx()
   const node = 'id' in dlg ? s.nodes[dlg.id] : undefined
   const [name, setName] = useState(dlg.kind === 'rename' ? node?.name ?? '' : '')
   const [color, setColor] = useState<FolderColor>((node as CdeFolder | undefined)?.color ?? 'muted')
   const [icon, setIcon] = useState<FolderIcon>((node as CdeFolder | undefined)?.icon ?? 'folder')
-  const [to, setTo] = useState(MEMBERS.find((m) => m.id !== ME)?.id ?? ME)
-  const [comment, setComment] = useState('')
-  const [due, setDue] = useState('')
   const [target, setTarget] = useState<string>('root')
   const done = (n: CdeState, gone?: string[]) => { commit(n, gone); close() }
 
@@ -569,29 +668,7 @@ function Dialogs({ dlg, s, folder, close, commit }: { dlg: Exclude<Dlg, { kind: 
       </Dialog>
     )
   }
-  if (dlg.kind === 'assign') {
-    const current = dlg.ids.length === 1 ? (s.nodes[dlg.ids[0]] as CdeFile).assignment : undefined
-    return (
-      <Dialog title={tx('Assign {{count}} files', { count: dlg.ids.length })} onClose={close}
-        footer={<>
-          {current && <Quiet onClick={() => done(unassign(s, dlg.ids))}>{tx('Remove assignment')}</Quiet>}
-          <Quiet onClick={close}>{tx('Cancel')}</Quiet>
-          <Primary onClick={() => done(assign(s, dlg.ids, { to, by: ME, comment, due: due || undefined }))}>{tx('Assign')}</Primary>
-        </>}>
-        <div className="space-y-3">
-          <Field label={tx('Assign to')}>
-            <select value={to} onChange={(e) => setTo(e.target.value)} className={inputClass}>
-              {MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.id === ME ? tx('{{name}} (you)', { name: m.name }) : m.name} — {m.title}</option>)}
-            </select>
-          </Field>
-          <Field label={tx('Comment')} hint={tx('What should they do with it?')}>
-            <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} className={`${inputClass} !h-auto py-2`} />
-          </Field>
-          <Field label={tx('Due date (optional)')}><input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} /></Field>
-        </div>
-      </Dialog>
-    )
-  }
+  if (dlg.kind === 'assign') return <AssignDialog ids={dlg.ids} s={s} work={work} close={close} save={done} />
   const count = dlg.ids.reduce((n, id) => n + (s.nodes[id]?.kind === 'folder' ? folderStats(s, id).files : 1), 0)
   return (
     <Dialog title={tx('Delete {{count}} items?', { count: dlg.ids.length })} onClose={close}

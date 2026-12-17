@@ -102,7 +102,7 @@ export function TwinSearch({ host }: { host: TwinHost }) {
       {linking && (
         <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-[7px] border border-dashed border-[var(--accent)] text-[10px] text-[var(--text)]">
           <span className="flex-1">{t('links.pickTarget', { label: linking.label })}</span>
-          <button type="button" className="text-[var(--accent)] hover:underline"
+          <button type="button" className="text-[var(--accent-text)] hover:underline"
             onClick={() => useTwinLinkStore.getState().startLinking(null)}>{t('links.cancel')}</button>
         </div>
       )}
@@ -205,7 +205,7 @@ function ManualRow({ link, selfKey, index, onGo, onRemove }: {
       </span>
       {link.url ? (
         <a href={link.url} target="_blank" rel="noopener noreferrer"
-          className="flex-1 min-w-0 truncate text-[11px] text-[var(--accent)] hover:underline">{link.title ?? link.url}</a>
+          className="flex-1 min-w-0 truncate text-[11px] text-[var(--accent-text)] hover:underline">{link.title ?? link.url}</a>
       ) : loaded ? (
         <button type="button" onClick={() => onGo(loaded)} className="flex-1 min-w-0 text-left truncate text-[11px] text-[var(--text)] hover:underline">
           {loaded.label} <span className="text-[var(--text-faint)]">· {loaded.sourceLabel}</span>

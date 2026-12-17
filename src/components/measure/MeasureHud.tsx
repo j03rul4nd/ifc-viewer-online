@@ -17,6 +17,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { MeasureSystem } from '../../lib/measure/measure-system'
+import { useShortTouch } from '../../hooks/useShortTouch'
 import { useTouchAim } from './useMeasureStores'
 import type { MeasureHover, MeasureSnapshot, SnapKind } from '../../lib/measure/measure-types'
 import { formatAngle, formatArea, formatLength } from '../../lib/measure/measure-math'
@@ -166,6 +167,7 @@ export function MeasureHud({ system, snapshot, hover, canvas, showMarker = true 
   const { t } = useTranslation('measurement')
   const rect = useCanvasRect(canvas)
   const aim = useTouchAim(system)
+  const short = useShortTouch()
   if (snapshot.tool === 'none' || typeof document === 'undefined') return null
 
   const tool = snapshot.tool
@@ -184,24 +186,26 @@ export function MeasureHud({ system, snapshot, hover, canvas, showMarker = true 
       : hover.polarDeg != null ? t('snap.polar', { deg: hover.polarDeg }) : t(`snap.${hover.kind}`)
     : null
 
+  // On a phone held sideways the palette reaches the top: centre the bar on what is left of it.
+  const room = rect ? rect.width - (short ? 350 : 0) : 0
   const bar = rect && (
     <div
       className="fixed z-[35] pointer-events-none select-none"
       // Below the floating capsules on phones; --mobile-top-ui is 0 elsewhere.
-      style={{ top: `calc(var(--mobile-top-ui, 0px) + ${rect.top + 12}px)`, left: rect.left + rect.width / 2, transform: 'translateX(-50%)', maxWidth: Math.max(240, rect.width - 24) }}
+      style={{ top: `calc(var(--mobile-top-ui, 0px) + ${rect.top + 12}px)`, left: rect.left + room / 2, transform: 'translateX(-50%)', maxWidth: Math.max(240, room - 24) }}
       role="status"
       aria-live="polite"
     >
-      <div className="flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)] shadow-[0_8px_28px_rgba(0,0,0,0.5)] backdrop-blur-md text-[var(--text-primary)]">
+      <div className="flex items-center gap-2.5 pl-2.5 pr-3 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)] shadow-[0_6px_20px_rgba(0,0,0,0.2)] backdrop-blur-md text-[var(--text-primary)]">
         <span className="flex items-center gap-1.5 text-[11.5px] font-semibold whitespace-nowrap">
           <span className="text-[var(--accent-2)]"><Icon size={15} /></span>
           {t(`tools.${tool}`)}
         </span>
         <span className="w-px h-3.5 bg-[color-mix(in_srgb,var(--text-primary)_15%,transparent)]" />
-        <span className={['text-[11.5px] whitespace-nowrap truncate', snapshot.notice ? 'text-[#E9A23B]' : 'text-[color-mix(in_srgb,var(--text-primary)_90%,transparent)]'].join(' ')}>
+        <span className={['text-[11.5px] whitespace-nowrap truncate', snapshot.notice ? 'text-[var(--warn)]' : 'text-[color-mix(in_srgb,var(--text-primary)_90%,transparent)]'].join(' ')}>
           {snapshot.busy ? t('steps.computing') : snapshot.notice ? t(`notice.${snapshot.notice}`) : t(`steps.${step}`)}
         </span>
-        <span className="hidden sm:flex items-center gap-2 text-[10.5px] text-[color-mix(in_srgb,var(--text-primary)_55%,transparent)] whitespace-nowrap">
+        <span className="hidden sm:flex [@media(pointer:coarse)]:hidden items-center gap-2 text-[10.5px] text-[color-mix(in_srgb,var(--text-primary)_55%,transparent)] whitespace-nowrap">
           {lockable && <span className="flex items-center gap-1"><Kbd>Shift</Kbd>{t('keys.axisLock')}</span>}
           {snapshot.canFinish && <span className="flex items-center gap-1"><Kbd>↵</Kbd>{t('keys.finish')}</span>}
           {snapshot.draftPoints > 0 && <span className="flex items-center gap-1"><Kbd>⌫</Kbd>{t('keys.undo')}</span>}
@@ -216,7 +220,8 @@ export function MeasureHud({ system, snapshot, hover, canvas, showMarker = true 
       <div className="absolute -translate-x-1/2 -translate-y-1/2"><SnapGlyph kind={hover.kind} color={color} closing={hover.closing} /></div>
       <div className="absolute left-[16px] top-[10px] flex flex-col items-start gap-1">
         {snapLabel && (
-          <span className="px-1.5 py-[1px] rounded-[5px] text-[10px] font-semibold whitespace-nowrap bg-[color-mix(in_srgb,var(--bg-surface)_82%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_10%,transparent)]" style={{ color }}>
+          <span className="px-1.5 py-[1px] rounded-[5px] text-[10px] font-semibold whitespace-nowrap flex items-center gap-1 text-[var(--text-primary)] bg-[color-mix(in_srgb,var(--bg-surface)_90%,transparent)] border border-[color-mix(in_srgb,var(--text-primary)_12%,transparent)]">
+            <span className="w-1.5 h-1.5 rounded-full border border-[color-mix(in_srgb,var(--text-primary)_35%,transparent)]" style={{ background: color }} />
             {snapLabel}
           </span>
         )}

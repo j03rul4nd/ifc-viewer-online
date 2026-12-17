@@ -6,7 +6,7 @@
 
 import type { ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, Globe } from 'lucide-react'
+import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, Globe, CircleCheck } from 'lucide-react'
 import type { WorkspaceData, TicketKind } from './sample-data'
 import type { CheckoutItem } from '../../lib/pricing/checkout'
 import Overview from './sections/Overview'
@@ -35,9 +35,10 @@ import DeliveryQa from './sections/DeliveryQa'
 import Workflows from './sections/Workflows'
 import Files from './sections/Files'
 import ClientPages from './sections/ClientPages'
+import WorkBoard from './sections/Work'
 
 export type SectionId = 'overview' | 'delivery' | 'projects' | 'jobs' | 'certificates' | 'team' | 'billing' | 'settings' | 'privacy' | 'support' | 'scenes' | 'data'
-  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows' | 'files' | 'pages'
+  | 'issues' | 'quality' | 'reception' | 'integrations' | 'api' | 'ai' | 'middleware' | 'automations' | 'value' | 'mail' | 'rules' | 'workflows' | 'files' | 'pages' | 'work'
 
 /** Plans in rank order; 'team' is the internal id of the plan sold as Project (lib/pricing/catalog.ts). a section is open to its plan and every plan above. */
 export const PLAN_RANK = { pro: 1, team: 2 } as const
@@ -56,6 +57,12 @@ export interface SectionActions {
 }
 
 export interface SectionProps { data: WorkspaceData; actions: SectionActions }
+
+/** The sidebar, in order: what a small firm opens every week. Everything else
+ *  stays one click away under "More sections" and in search (Ctrl+K). */
+export const MAIN_NAV: readonly SectionId[] = ['overview', 'projects', 'files', 'scenes', 'work', 'pages', 'delivery']
+/** Phone tab bar: the first four, then "More". */
+export const PHONE_TABS: readonly SectionId[] = ['overview', 'projects', 'files', 'work']
 
 /** Sidebar headings, in order. 'home' has no heading. */
 export type AreaId = 'home' | 'quality' | 'models' | 'team' | 'connect'
@@ -94,6 +101,7 @@ const API_OPEN = import.meta.env.VITE_FEATURE_API === 'true'
 
 export const SECTIONS: SectionDef[] = [
   { id: 'overview', area: 'home', label: 'Overview', short: 'Home', icon: LayoutGrid, requires: 'pro', Component: Overview },
+  { id: 'work', area: 'home', label: 'Tasks', icon: CircleCheck, requires: 'pro', Component: WorkBoard },
   { id: 'workflows', area: 'home', label: 'Workflows', short: 'Flows', icon: Route, requires: 'pro', secondary: true, Component: Workflows },
   { id: 'delivery', area: 'quality', label: 'Delivery & QA', short: 'QA', icon: ClipboardCheck, requires: 'pro', Component: DeliveryQa },
   { id: 'quality', area: 'quality', label: 'Quality gate', short: 'Quality', icon: ShieldHalf, requires: 'team', secondary: true, pitch: 'Validate every upload with your house standard and publish only what passes.', Component: Quality },

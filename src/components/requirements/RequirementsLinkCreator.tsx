@@ -89,7 +89,7 @@ export default function RequirementsLinkCreator() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="self-start text-[11.5px] text-[var(--accent)] hover:underline"
+        className="self-start text-[11.5px] text-[var(--accent-text)] hover:underline"
       >
         {t('requirements.create.open')}
       </button>

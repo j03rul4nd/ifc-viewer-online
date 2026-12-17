@@ -168,6 +168,11 @@ const T: GisSearchText = {
       alt: 'Casella di ricerca con il testo «nascondi le finestre». Il primo risultato dice «Nascondi: Finestre», 501 elementi',
       caption: 'Il risultato dice quanti elementi saranno interessati prima che tu prema Invio.',
     },
+    clip: {
+      title: 'Nascondi le finestre di un modello IFC semplicemente chiedendolo',
+      description: 'Un edificio per uffici IFC di quattro piani. Si scrive «nascondi le finestre» nella ricerca, il visualizzatore risponde «Nascondi: Finestre, 167 elementi» e con Invio tutte le finestre lasciano la facciata e si vedono le stanze.',
+      caption: 'Quindici secondi, senza audio. L’edificio è un IFC reale e 167 è il suo numero reale di finestre; l’immagine è un’animazione, non una registrazione dello schermo.',
+    },
     fixH: 'Dal problema alla correzione',
     fix1: 'Chi ha più bisogno di riparare un modello spesso è chi non sa come si chiama la riparazione. Sa che cosa vede: l’edificio è nel posto sbagliato, è mille volte troppo grande, metà dei nomi sono uguali.',
     fix2: 'Scrivi quello. La ricerca ti porta allo strumento che lo ripara, con gli elementi interessati già scelti e un’anteprima del risultato. La modifica viene applicata solo quando la confermi, e si può annullare.',

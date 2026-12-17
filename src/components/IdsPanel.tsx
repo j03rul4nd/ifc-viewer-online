@@ -233,10 +233,10 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
         onClick={openPanel}
         className="flex items-center gap-2 px-3 h-10 xs:h-9 border-t border-[var(--border)] bg-[var(--surface)] w-full text-left hover:bg-[var(--surface-2)] transition-colors shrink-0 max-md:hidden"
       >
-        <Icons.Shield size={13} className="text-[var(--accent)] shrink-0" />
+        <Icons.Shield size={13} className="text-[var(--accent-text)] shrink-0" />
         <span className="text-[11px] font-semibold text-[var(--text-dim)] uppercase tracking-wider shrink-0">IDS</span>
         {busy ? (
-          <span className="text-[11px] text-[var(--accent)] font-mono animate-pulse">{t('collapsed.checking', { pct: Math.round(progress) })}</span>
+          <span className="text-[11px] text-[var(--accent-text)] font-mono animate-pulse">{t('collapsed.checking', { pct: Math.round(progress) })}</span>
         ) : result ? (
           <span className="flex items-center gap-2">
             <span
@@ -282,7 +282,7 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
         {/* Labels clip before controls do. The actions are not wrapped: the
             export menu's dropdown is absolute and an overflow wrapper would clip it. */}
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-        <Icons.Shield size={13} className="text-[var(--accent)] shrink-0" />
+        <Icons.Shield size={13} className="text-[var(--accent-text)] shrink-0" />
         <span className="text-[11px] font-semibold text-[var(--text-dim)] uppercase tracking-wider">{t('title')}</span>
         {fileName && library.length > 1 ? (
           <select
@@ -353,7 +353,7 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
               onClick={toggleIsolate}
               disabled={failures.length === 0 && !isolated}
               title={t('actions.isolateTitle')}
-              className={`h-6 px-2 rounded-md border text-[10.5px] transition-colors disabled:opacity-40 ${isolated ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}
+              className={`h-6 px-2 rounded-md border text-[10.5px] transition-colors disabled:opacity-40 ${isolated ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}
             >
               {isolated ? t('actions.showAll') : t('actions.isolate')}
             </button>

@@ -207,7 +207,7 @@ export function CoverView({ cover, f, size, rendering }: { cover: Cover | null; 
     return (
       <div className={`${frame} !place-items-stretch text-left p-1.5 text-[9.5px] leading-[1.4]`}>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="inline-flex items-center gap-1 font-semibold"><I size={11} className="text-[var(--accent)]" aria-hidden />{cover.format}</span>
+          <span className="inline-flex items-center gap-1 font-semibold"><I size={11} className="text-[var(--accent-text)]" aria-hidden />{cover.format}</span>
           {cover.title && <span className="truncate text-[var(--text-dim)]">{cover.title}</span>}
           {cover.points != null && <span className="text-[var(--text-faint)] tabular-nums">{tx('{{count}} points', { count: compact(cover.points) })}{cover.estimate ? ' ≈' : ''}</span>}
           {cover.features != null && <span className="text-[var(--text-faint)] tabular-nums">{tx('{{count}} features', { count: nf(cover.features) })}{cover.estimate ? ' ≈' : ''}</span>}
@@ -222,7 +222,7 @@ export function CoverView({ cover, f, size, rendering }: { cover: Cover | null; 
     return (
       <div className={`${frame} !place-items-stretch text-left p-1.5 text-[9.5px] leading-[1.4]`}>
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="inline-flex items-center gap-1 font-semibold"><Box size={11} className="text-[var(--accent)]" aria-hidden />{cover.schema ?? 'IFC'}</span>
+          <span className="inline-flex items-center gap-1 font-semibold"><Box size={11} className="text-[var(--accent-text)]" aria-hidden />{cover.schema ?? 'IFC'}</span>
           {cover.project && <span className="truncate text-[var(--text-dim)]">{cover.project}</span>}
           {cover.counts.slice(0, 3).map(([k, n]) => <span key={k} className="text-[var(--text-faint)] tabular-nums">{factLabel(tx, k)} · {n}</span>)}
           {rendering && <span className="text-[var(--text-faint)] animate-pulse" data-testid="cde-rendering">{tx('Generating preview…')}</span>}
@@ -294,7 +294,7 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
   return (
     <Dialog title={f.name} onClose={onClose} size="lg"
       footer={<>
-        {f.service ? <a href={f.service.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--accent)] hover:underline"><ExternalLink size={14} aria-hidden /> {tx('Open the link')}</a>
+        {f.service ? <a href={f.service.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--accent-text)] hover:underline"><ExternalLink size={14} aria-hidden /> {tx('Open the link')}</a>
           : <Quiet onClick={onDownload}><Download size={14} aria-hidden /> {tx('Download')}</Quiet>}
         {big?.kind !== 'empty' && how === 'zip' && <Primary onClick={onUnzip}><FileArchive size={14} aria-hidden /> {tx('Unpack here')}</Primary>}
         {how === 'ifc' && facts && big?.kind !== 'empty' && <Quiet onClick={() => requestRender(store, f, facts, true)} disabled={rendering}><RefreshCw size={14} aria-hidden /> {rendering ? tx('Generating preview…') : tx('Regenerate preview')}</Quiet>}

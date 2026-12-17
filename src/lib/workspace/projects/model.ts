@@ -199,8 +199,8 @@ export function scoreDrop(p: Project, d: Delivery | undefined = latest(p)): numb
 }
 
 /** Measured facts of a period, for the value report: counts, never estimates. */
-export function activity(list: readonly Project[], since: string): { checked: number; stopped: number; firstTime: number; fixed: number; projects: number } {
-  let checked = 0, stopped = 0, first = 0, fixed = 0, projects = 0
+export function activity(list: readonly Project[], since: string): { checked: number; stopped: number; met: number; fixed: number; projects: number } {
+  let checked = 0, stopped = 0, met = 0, fixed = 0, projects = 0
   for (const p of list) {
     let any = false
     p.deliveries.forEach((d) => {
@@ -208,11 +208,11 @@ export function activity(list: readonly Project[], since: string): { checked: nu
       any = true; checked++; fixed += d.fixedIssues
       const v = verdict(p, d)
       if (v === 'below') stopped++
-      else if (v === 'meets') first++
+      else if (v === 'meets') met++
     })
     if (any) projects++
   }
-  return { checked, stopped, firstTime: first, fixed, projects }
+  return { checked, stopped, met, fixed, projects }
 }
 
 // ── Reading what was stored ───────────────────────────────────────────────────

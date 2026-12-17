@@ -100,7 +100,7 @@ export function PanelRail({ items }: PanelRailProps) {
             item.open
               // The open panel is marked, so the rail also answers "which one am
               // I in" — the question the closed toolbar menu could not.
-              ? 'bg-[var(--bg-surface-raised)] text-[var(--accent)] ring-1 ring-inset ring-[var(--border-subtle)]'
+              ? 'bg-[var(--bg-surface-raised)] text-[var(--accent-text)] ring-1 ring-inset ring-[var(--border-subtle)]'
               : 'text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]',
           ].join(' ')}
         >

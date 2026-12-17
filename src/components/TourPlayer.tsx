@@ -683,7 +683,7 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
             disabled={stepIndex >= total - 1 && !autoplay}
             title={t('player.autoplay')}
             aria-pressed={autoplay}
-            className={`${navBtn} ${autoplay ? '!text-[var(--accent)] bg-[var(--surface-2)]' : ''}`}
+            className={`${navBtn} ${autoplay ? '!text-[var(--accent-text)] bg-[var(--surface-2)]' : ''}`}
           >
             {autoplay ? <Icons.Pause size={14} /> : <Icons.Play size={14} />}
           </button>
@@ -733,7 +733,7 @@ export default function TourPlayer({ viewerApiRef, ownsCaptureReplay = false, sh
             onClick={() => setIsolateActive(!isolateActive)}
             disabled={!canIsolate}
             title={t('player.isolate')}
-            className={`${navBtn} ${isolateActive && canIsolate ? '!text-[var(--accent)] bg-[var(--surface-2)]' : ''}`}
+            className={`${navBtn} ${isolateActive && canIsolate ? '!text-[var(--accent-text)] bg-[var(--surface-2)]' : ''}`}
           >
             <Icons.Isolate size={14} />
           </button>

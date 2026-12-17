@@ -230,7 +230,7 @@ function TopicAssign({ keys }: { keys: string[] }) {
           <button
             type="button"
             onClick={() => useTopicStore.getState().createTopic({ name: t('topics.defaultName', { n: topics.length + 1 }) }, keys)}
-            className="self-start text-[12px] font-medium text-[var(--accent)] hover:underline underline-offset-2 max-md:min-h-[40px]"
+            className="self-start text-[12px] font-medium text-[var(--accent-text)] hover:underline underline-offset-2 max-md:min-h-[40px]"
           >
             + {t('topics.newFromSelection')}
           </button>

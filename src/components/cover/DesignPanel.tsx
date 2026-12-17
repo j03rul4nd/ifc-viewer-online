@@ -127,7 +127,7 @@ export default function DesignPanel({ doc, update, imagePalettes, score, styles,
       </Section>
 
       <Section title={t('cover.finish')} right={
-        <button className="text-[11px] text-[var(--accent)] hover:underline mb-2" onClick={() => setFine((v) => !v)}>{t(fine ? 'cover.finishLess' : 'cover.finishMore')}</button>
+        <button className="text-[11px] text-[var(--accent-text)] hover:underline mb-2" onClick={() => setFine((v) => !v)}>{t(fine ? 'cover.finishLess' : 'cover.finishMore')}</button>
       }>
         <div className="flex flex-wrap gap-1.5">
           {GRADE_PRESET_IDS.map((id) => <button key={id} onClick={() => setDesign({ grade: GRADE_PRESETS[id] })} className={chip(preset === id)}>{t(`cover.grade.${id}`)}</button>)}

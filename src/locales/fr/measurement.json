@@ -163,7 +163,10 @@
     "showAll": "Tout afficher",
     "clearAll": "Tout effacer",
     "confirmClear": "Supprimer {{count}} ?",
-    "confirmClear_other": "Supprimer {{count}} ?"
+    "confirmClear_other": "Supprimer {{count}} ?",
+    "deleted_one": "{{count}} mesure supprimée",
+    "deleted_other": "{{count}} mesures supprimées",
+    "undoChange": "Annuler"
   },
   "export": {
     "name": "Nom",
@@ -177,7 +180,19 @@
     "check": "Contrôle",
     "note": "Note",
     "on": "Sur",
-    "elevation": "Altitude (m)"
+    "elevation": "Altitude (m)",
+    "report": "Rapport PDF",
+    "reportHint": "Un PDF avec la vue, les totaux, le tableau et un plan par étage avec les mesures",
+    "reportReady": "Rapport prêt",
+    "more": "Autres formats",
+    "working": "Préparation…",
+    "failed": "Le fichier n'a pas pu être créé. Réessayez.",
+    "xlsx": "Excel",
+    "dxf": "Plan DXF",
+    "dxfHint": "Les plans d'étage avec les mesures sur leur propre calque, pour la CAO",
+    "drawing": "Ouvrir comme plan",
+    "drawingHint": "Ouvre les plans d'étage avec les mesures à côté du modèle",
+    "detail": "Détail"
   },
   "section": {
     "title": "Coupe",
@@ -253,7 +268,8 @@
     "options": "Options",
     "latest": "Dernière",
     "levels": "Niveaux",
-    "position": "Position de la coupe"
+    "position": "Position de la coupe",
+    "adjust": "Glissez un point"
   },
   "rules": {
     "extrusion": "Hauteur → volume",
@@ -347,9 +363,9 @@
     "route-unavailable": "Les itinéraires ne sont pas disponibles ici"
   },
   "session": {
-    "open": "Ouvrir",
+    "open": "Ouvrir un fichier",
     "openHint": "Ouvrir un fichier de mesures (.json) et l’ajouter à la liste",
-    "save": "Enregistrer",
+    "save": "Enregistrer un fichier",
     "saveHint": "Enregistrer toutes les mesures — avec exigences, hauteurs et notes — en .json pour les rouvrir ou les partager",
     "offer_one": "{{count}} mesure de votre dernière session sur ces maquettes",
     "offer_other": "{{count}} mesures de votre dernière session sur ces maquettes",
@@ -366,7 +382,9 @@
       "not-json": "Ce fichier n’est pas un JSON valide.",
       "not-measurements": "Ce fichier n’est pas un fichier de mesures.",
       "newer-version": "Ce fichier a été enregistré par une version plus récente : rechargez la page et réessayez."
-    }
+    },
+    "unsaved": "Ce navigateur empêche l'enregistrement. Téléchargez un fichier pour ne pas perdre vos mesures.",
+    "openFile": "Ouvrir un fichier enregistré"
   },
   "anchor": {
     "terrain": "Terrain",
@@ -398,5 +416,20 @@
       "car": "En voiture à la vitesse maximale autorisée, sens respectés ; sans trafic, feux ni stationnement."
     },
     "guessed": "{{m}} sans sol ni porte modélisés"
+  },
+  "report": {
+    "title": "Rapport de mesures",
+    "count": "Mesures",
+    "page": "Page {{n}} sur {{total}}",
+    "scale": "Échelle",
+    "detailView": "zone mesurée",
+    "noPlan": "Le plan n'a pas pu être coupé ici : seules les mesures sont affichées.",
+    "planAt": "Plan à {{height}}",
+    "madeWith": "Réalisé avec IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Envoyez le prochain avec le logo de votre entreprise.",
+    "cta": "Voir Project",
+    "dismiss": "Fermer"
   }
 }

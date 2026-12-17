@@ -163,7 +163,10 @@
     "showAll": "Mostra-les totes",
     "clearAll": "Esborra-ho tot",
     "confirmClear": "Esborrar {{count}}?",
-    "confirmClear_other": "Esborrar {{count}}?"
+    "confirmClear_other": "Esborrar {{count}}?",
+    "deleted_one": "{{count}} mesura eliminada",
+    "deleted_other": "{{count}} mesures eliminades",
+    "undoChange": "Desfés"
   },
   "export": {
     "name": "Nom",
@@ -177,7 +180,19 @@
     "check": "Comprovació",
     "note": "Nota",
     "on": "Sobre",
-    "elevation": "Cota (m s. n. m.)"
+    "elevation": "Cota (m s. n. m.)",
+    "report": "Informe PDF",
+    "reportHint": "Un PDF amb la vista, els totals, la taula i un plànol per planta amb les mesures",
+    "reportReady": "Informe a punt",
+    "more": "Altres formats",
+    "working": "Preparant…",
+    "failed": "No s'ha pogut crear el fitxer. Torna-ho a provar.",
+    "xlsx": "Excel",
+    "dxf": "Plànol DXF",
+    "dxfHint": "Els plànols de planta amb les mesures en una capa pròpia, per a CAD",
+    "drawing": "Obre com a plànol",
+    "drawingHint": "Obre els plànols de planta amb les mesures al costat del model",
+    "detail": "Detall"
   },
   "section": {
     "title": "Secció",
@@ -253,7 +268,8 @@
     "options": "Opcions",
     "latest": "Darrera",
     "levels": "Plantes",
-    "position": "Posició del tall"
+    "position": "Posició del tall",
+    "adjust": "Arrossega un punt"
   },
   "rules": {
     "extrusion": "Alçada → volum",
@@ -347,9 +363,9 @@
     "route-unavailable": "Les rutes no estan disponibles aquí"
   },
   "session": {
-    "open": "Obre",
+    "open": "Obre un fitxer",
     "openHint": "Obre un fitxer de mesures (.json) i l’afegeix a la llista",
-    "save": "Desa",
+    "save": "Desa en un fitxer",
     "saveHint": "Desa totes les mesures —amb requisits, alçades i notes— en un .json per reobrir-les o compartir-les",
     "offer_one": "{{count}} mesura de la teva darrera sessió amb aquests models",
     "offer_other": "{{count}} mesures de la teva darrera sessió amb aquests models",
@@ -366,7 +382,9 @@
       "not-json": "El fitxer no és un JSON vàlid.",
       "not-measurements": "El fitxer no és un fitxer de mesures.",
       "newer-version": "El fitxer es va desar amb una versió més nova: recarrega la pàgina i torna-ho a provar."
-    }
+    },
+    "unsaved": "Aquest navegador no ens deixa desar. Baixa un fitxer per no perdre les mesures.",
+    "openFile": "Obre un fitxer desat"
   },
   "anchor": {
     "terrain": "Terreny",
@@ -398,5 +416,20 @@
       "car": "En cotxe a la velocitat màxima de cada carrer, respectant sentits; sense trànsit, semàfors ni aparcar."
     },
     "guessed": "{{m}} per on el model no té terra o porta"
+  },
+  "report": {
+    "title": "Informe de mesures",
+    "count": "Mesures",
+    "page": "Pàgina {{n}} de {{total}}",
+    "scale": "Escala",
+    "detailView": "zona mesurada",
+    "noPlan": "Aquí no s'ha pogut tallar la planta: només es mostren les mesures.",
+    "planAt": "Planta a {{height}}",
+    "madeWith": "Fet amb IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Envia el pròxim amb el logo de la teva empresa.",
+    "cta": "Veure Project",
+    "dismiss": "Tancar"
   }
 }

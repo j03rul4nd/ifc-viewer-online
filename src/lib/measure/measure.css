@@ -10,7 +10,7 @@
   gap: 6px;
   padding: 3px 8px 3px 7px;
   border-radius: 8px;
-  background: rgba(10, 10, 14, 0.86);
+  background: rgba(10, 10, 14, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   color: #f2f3f5;
@@ -23,8 +23,8 @@
   white-space: pre;
   user-select: none;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  /* No backdrop blur: the pill is nearly opaque, and blurring under every tag
+     took more of each frame than drawing the model. */
   transition: border-color 0.12s, box-shadow 0.12s, opacity 0.12s;
 }
 
@@ -102,7 +102,7 @@
    Kind colours stay (they carry meaning); as text they are mixed toward the
    ink so they keep contrast on a light pill. */
 :root[data-theme='light'] .pv-mlabel {
-  background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
   border-color: var(--border-subtle);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--text-primary) 14%, transparent);
   color: var(--text-primary);

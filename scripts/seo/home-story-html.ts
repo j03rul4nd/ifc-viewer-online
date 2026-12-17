@@ -6,6 +6,7 @@
 
 import { STORY } from '../../src/components/landing/home-story'
 import { WORKSPACE_COPY, clipFor, filmLabel, seeAll } from '../../src/components/landing/home-workspace'
+import { FILM_COPY, SHOW_ORDER } from '../../src/components/landing/home-film'
 import { homeLang } from '../../src/components/landing/home-copy'
 import { DELIVERY_SLUG } from '../../src/components/landing/home-showcase'
 import { validatorPath } from '../../src/lib/localized-landings'
@@ -29,7 +30,7 @@ export function storyHeroHtml(lang: string): string {
   ].join('\n')
 }
 
-/** proof → how → jobs → trust → paid, as sections with h2/h3. */
+/** proof → show → how → jobs → trust → workspace → founder → paid, as sections with h2/h3. */
 export function storySectionsHtml(lang: string): string {
   const l = homeLang(lang)
   const c = STORY[l]
@@ -37,7 +38,7 @@ export function storySectionsHtml(lang: string): string {
   const a = (href: string, text: string) => `<a href="${href}">${esc(text)}</a>`
   return [
     `<section><h2>${esc(c.proof.title)}</h2><p>${esc(c.proof.body)}</p></section>`,
-    founderHtml(lang),
+    showHtml(lang),
     `<section><h2>${esc(c.how.title)}</h2><ol>${c.how.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol></section>`,
     `<section><h2>${esc(c.jobs.title)}</h2>` +
       `<article><h3>${esc(c.jobs.deliver.title)}</h3><p>${esc(c.jobs.deliver.body)}</p><p>${a(`${SITE}/${validatorPath(l)}`, c.jobs.deliver.cta)}</p></article>` +
@@ -46,6 +47,7 @@ export function storySectionsHtml(lang: string): string {
     `<section><h2>${esc(c.trust.title)}</h2>${c.trust.items.map((i) => `<h3>${esc(i.title)}</h3><p>${esc(i.body)}</p>`).join('')}` +
       `<p>${esc(c.trust.tools)}</p><p>${a(`${SITE}/privacy/`, c.trust.privacy)} · ${a(GITHUB, c.trust.source)}</p></section>`,
     workspaceHtml(lang),
+    founderHtml(lang),
     `<section><h2>${esc(c.paid.title)}</h2><p>${esc(c.paid.body)}</p><ul>${c.paid.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` +
       `<p>${a(delivery, c.paid.cta)} · ${a(`${SITE}${pricingPath(l)}`, c.paid.price)}</p></section>`,
   ].join('\n')
@@ -64,7 +66,13 @@ export function workspaceHtml(lang: string): string {
   return `<section id="workspace"><h2>${esc(w.title)}</h2><p>${esc(w.body)}</p>${film}<p><a href="${SITE}${all.href}">${esc(all.label)}</a></p></section>`
 }
 
-/** The founder list after the proof: the offer and a link to the page with the form. */
+/** What the viewer does in motion, as text: the clips load only in the app. */
+export function showHtml(lang: string): string {
+  const c = FILM_COPY[homeLang(lang)]
+  return `<section id="show"><h2>${esc(c.title)}</h2>${SHOW_ORDER.map((id) => `<h3>${esc(c.items[id].title)}</h3><p>${esc(c.items[id].body)}</p>`).join('')}</section>`
+}
+
+/** The founder list, under the workspace: the offer and a link to the page with the form. */
 export function founderHtml(lang: string): string {
   const l = founderLang(lang)
   const f = FOUNDER_COPY[l]

@@ -1,4 +1,4 @@
-// Model list thumbnails (T-930): after a model loads, a 96 px still of it framed
+// Model list thumbnails (T-930): after a model loads, a 400 px still of it framed
 // alone (viewer.captureModelThumbnail) goes on its registry entry. Same limits
 // as the workspace render covers: no big models, nothing on low-memory devices.
 
@@ -29,7 +29,7 @@ export function scheduleModelThumbnail(api: Pick<ViewerAPI, 'captureModelThumbna
   if (!shouldThumbnail(bytes, (navigator as Navigator & { deviceMemory?: number }).deviceMemory)) return
   const run = () => {
     if (!modelRegistry.get(modelId)) return
-    const url = api.captureModelThumbnail?.(modelId, 160)
+    const url = api.captureModelThumbnail?.(modelId, 400)
     const blob = url ? dataUrlToBlob(url) : null
     if (blob && blob.size > 0) modelRegistry.setThumbnail(modelId, URL.createObjectURL(blob))
   }

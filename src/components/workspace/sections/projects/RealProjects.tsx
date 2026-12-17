@@ -1,7 +1,7 @@
 // The user's own projects: the list, and one project with its deliveries and
 // settings. Everything here is saved on this device (lib/workspace/projects).
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, SettingGroup, SettingRow, Banner,
   scoreColor, fmtInt, inputClass,
@@ -13,6 +13,7 @@ import { createProject, latest, previous, removeProject, scoreDrop, setArchived,
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { FullViewer } from '../FilePreview'
+import { makeBackup, restoreBackup } from '../../../../lib/workspace/projects/backup'
 import AddDelivery from './AddDelivery'
 import Comparison, { signed } from './Comparison'
 import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
@@ -75,7 +76,36 @@ export function RealList({ projects, onOpen, onNew }: { projects: Project[]; onO
             ]} />
         </div>
       )}
+      <BackupBar />
     </>
+  )
+}
+
+function save(name: string, text: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a')
+  a.href = url; a.download = name; a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function BackupBar({ restoreOnly = false }: { restoreOnly?: boolean }) {
+  const j = useJ()
+  const input = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const restore = async (f: File | undefined): Promise<void> => {
+    if (!f) return
+    const r = await restoreBackup(await f.text())
+    setMsg(r.ok ? j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries })
+      : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
+  }
+  return (
+    <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+      <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]" role="status">{msg ?? (restoreOnly ? '' : j('These projects are only in this browser. Keep a backup, or take it to another computer. The IFC files are not inside.'))}</p>
+      <div className="flex gap-2 flex-wrap">
+        {!restoreOnly && <Quiet onClick={() => void makeBackup().then((b) => save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json'))}>{j('Back up projects')}</Quiet>}
+        <Quiet onClick={() => input.current?.click()}>{j('Restore a backup')}</Quiet>
+      </div>
+      <input ref={input} id="projects-backup" type="file" accept=".json,application/json" className="hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
+    </div>
   )
 }
 
@@ -97,9 +127,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
 
   const exportCsv = (): void => {
     const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), tx('New'), tx('Fixed'), 'SHA-256', j('Note')]
-    const url = URL.createObjectURL(new Blob([historyCsv(project, head)], { type: 'text/csv' })), a = document.createElement('a')
-    a.href = url; a.download = `${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`; a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    save(`${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`, historyCsv(project, head), 'text/csv')
   }
   const remove = (): void => {
     const ids = project.deliveries.map((d) => d.id)

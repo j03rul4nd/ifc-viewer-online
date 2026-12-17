@@ -168,6 +168,11 @@ const T: GisSearchText = {
       alt: 'El buscador con el texto hide the windows. El primer resultado dice Hide: Windows, 501 elements',
       caption: 'El resultado dice a cuántos elementos va a afectar antes de que pulses Intro. Captura en inglés.',
     },
+    clip: {
+      title: 'Oculta las ventanas de un modelo IFC con solo pedirlo',
+      description: 'Una oficina IFC de cuatro plantas. Alguien escribe «oculta las ventanas» en el buscador, el visor responde «Ocultar: Ventanas, 167 elementos» y, al pulsar Enter, todas las ventanas salen de la fachada y se ven las salas.',
+      caption: 'Quince segundos, sin sonido. El edificio es un IFC real y 167 es su número real de ventanas; la imagen es una animación, no una grabación de pantalla.',
+    },
     fixH: 'Del problema al arreglo',
     fix1: 'Quien más necesita reparar un modelo suele ser quien no sabe cómo se llama la reparación. Sabe lo que ve: el edificio está en otro sitio, es mil veces más grande, la mitad de los nombres son iguales.',
     fix2: 'Escribe eso. El buscador te lleva a la herramienta que lo repara, con los elementos afectados ya elegidos y una vista previa del resultado. El cambio solo se aplica cuando lo confirmas, y se puede deshacer.',

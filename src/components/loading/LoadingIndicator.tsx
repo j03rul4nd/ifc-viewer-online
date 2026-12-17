@@ -186,7 +186,7 @@ function Glyph({ model, size }: { model: IndicatorModel; size: number }) {
 
 function FailureBadge({ count }: { count: number }) {
   return (
-    <span className="inline-flex items-center justify-center min-w-[14px] h-[14px] px-[3px] rounded-full bg-[var(--danger)] text-[var(--accent-contrast)] text-[9px] font-semibold tabular-nums shrink-0">
+    <span className="inline-flex items-center justify-center min-w-[14px] h-[14px] px-[3px] rounded-full bg-[var(--danger-fill)] text-[var(--accent-contrast)] text-[9px] font-semibold tabular-nums shrink-0">
       {count}
     </span>
   )

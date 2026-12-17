@@ -175,7 +175,7 @@ export default function IdsModal({ onClose }: IdsModalProps) {
                       onClick={() => { if (!active) { setLoaded(e.fileName, e.doc); setRawXml(null) } }}
                       aria-pressed={active}
                       title={t('loader.specCount', { count: e.doc.specifications.length })}
-                      className={`h-7 px-2.5 rounded-md border text-[11px] font-mono transition-colors ${active ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}
+                      className={`h-7 px-2.5 rounded-md border text-[11px] font-mono transition-colors ${active ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}
                     >
                       {e.fileName}
                     </button>
@@ -206,7 +206,7 @@ export default function IdsModal({ onClose }: IdsModalProps) {
                       key={ex.id}
                       onClick={() => loadExample(ex)}
                       title={t(`examples.${ex.labelKey}Desc` as 'examples.hasWallsDesc')}
-                      className={`h-7 px-2.5 rounded-md border text-[11px] transition-colors ${active ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}
+                      className={`h-7 px-2.5 rounded-md border text-[11px] transition-colors ${active ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}
                     >
                       {t(`examples.${ex.labelKey}Name` as 'examples.hasWallsName')}
                     </button>

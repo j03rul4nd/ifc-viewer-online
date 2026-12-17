@@ -168,6 +168,11 @@ const T: GisSearchText = {
       alt: 'Quadre de cerca amb el text «amaga les finestres». El primer resultat diu «Amaga: Finestres», 501 elements',
       caption: 'El resultat diu quants elements tocarà abans que premis Retorn.',
     },
+    clip: {
+      title: 'Amaga les finestres d’un model IFC només demanant-ho',
+      description: 'Una oficina IFC de quatre plantes. Algú escriu «amaga les finestres» al cercador, el visor respon «Amaga: Finestres, 167 elements» i, en prémer Enter, totes les finestres surten de la façana i es veuen les sales.',
+      caption: 'Quinze segons, sense so. L’edifici és un IFC real i 167 és el seu nombre real de finestres; la imatge és una animació, no una gravació de pantalla.',
+    },
     fixH: 'Del problema a la correcció',
     fix1: 'Qui més necessita reparar un model sovint és qui no sap com es diu la reparació. Sap el que veu: l’edifici és on no toca, és mil vegades massa gran, la meitat dels noms diuen el mateix.',
     fix2: 'Escriu això. La cerca et porta a l’eina que ho repara, amb els elements afectats ja triats i una previsualització del resultat. El canvi només s’aplica quan el confirmes, i es pot desfer.',

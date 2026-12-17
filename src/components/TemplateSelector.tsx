@@ -120,7 +120,7 @@ export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps
           onClick={handleAgenda} disabled={!hasModel || agenda === 0 || applying !== null}
           className="group flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg border border-[var(--border)] text-left transition-all duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[var(--border)] disabled:hover:bg-transparent"
         >
-          <span className="shrink-0 text-[var(--text-dim)] group-hover:text-[var(--accent)] transition-colors"><Icons.Comment size={16} /></span>
+          <span className="shrink-0 text-[var(--text-dim)] group-hover:text-[var(--accent-text)] transition-colors"><Icons.Comment size={16} /></span>
           <span className="min-w-0">
             <span className="block text-[12px] font-medium text-[var(--text)] leading-tight">{tm('agenda.name')}</span>
             <span className="block text-[10px] text-[var(--text-faint)] leading-snug mt-0.5">{agenda > 0 ? tm('agenda.desc', { count: agenda }) : tm('agenda.none')}</span>
@@ -134,7 +134,7 @@ export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps
               title={card.disabled && card.id === 'technical-review' ? t('templates.needsIssues') : undefined}
               className="group flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg border border-[var(--border)] text-left transition-all duration-150 hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:border-[var(--border)] disabled:hover:bg-transparent"
             >
-              <span className="shrink-0 text-[var(--text-dim)] group-hover:text-[var(--accent)] transition-colors">
+              <span className="shrink-0 text-[var(--text-dim)] group-hover:text-[var(--accent-text)] transition-colors">
                 {applying === card.id
                   ? <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 3a9 9 0 1 1-9 9" /></svg>
                   : CARD_ICONS[card.id]}
