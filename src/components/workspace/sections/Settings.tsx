@@ -20,6 +20,8 @@ const TABS = [
   { id: 'brand', label: 'Brand' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
+/** Next to the user's own work only what is really kept: the rest is the design of an account they do not have yet. */
+const OWN_TABS = TABS.filter((t) => t.id === 'profile' || t.id === 'brand')
 
 function SavedNote({ show }: { show: boolean }) {
   const tx = useTx()
@@ -171,11 +173,12 @@ function Preferences() {
 
 export default function Settings(props: SectionProps) {
   const tx = useTx()
-  const [tab, setTab] = useSubTab<Tab>('settings', TABS)
+  const tabs: typeof OWN_TABS = props.data.own ? OWN_TABS : [...TABS]
+  const [at, setTab] = useSubTab<Tab>('settings', TABS), tab = tabs.some((t) => t.id === at) ? at : 'profile'
   return (
     <>
       <Head title={tx("Settings")} sub={tx("Your account, sign-in and the defaults the tools start from.")} />
-      <Tabs label={tx("Settings")} tabs={TABS} value={tab} onChange={setTab} />
+      <Tabs label={tx("Settings")} tabs={tabs} value={tab} onChange={setTab} />
       {tab === 'profile' && (props.data.own ? <OwnName /> : <Profile {...props} />)}
       {tab === 'security' && <Security {...props} />}
       {tab === 'notifications' && <Notifications />}
@@ -183,9 +186,9 @@ export default function Settings(props: SectionProps) {
       {tab === 'brand' && <BrandSettings plan={props.data.account.plan === 'team' ? 'reception' : 'pro'} go={(s) => props.actions.go(s as never)} />}
       {tab === 'profile' && (
         <SettingGroup title={tx("Leaving")} tone="danger" tour="leaving">
-          <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
+          {!props.data.own && <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
             <Quiet onClick={() => props.actions.go('billing')}>{tx("Go to billing")}</Quiet>
-          </SettingRow>
+          </SettingRow>}
           <SettingRow title={tx("Delete your account and data")} detail={tx("Everything we hold about you, after a 14-day grace period.")}>
             <Danger onClick={() => props.actions.go('privacy')}>{tx("Review and delete")}</Danger>
           </SettingRow>

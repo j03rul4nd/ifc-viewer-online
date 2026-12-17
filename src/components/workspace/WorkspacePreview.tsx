@@ -79,6 +79,9 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
   )
 }
 
+/** Paid screens that already count the projects of this browser. */
+const OWN_DATA: ReadonlySet<SectionId> = new Set(['quality', 'value'])
+
 export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: () => void }) {
   const tx = useTx()
   const [section, setSection] = useState<SectionId>(() => (typeof location !== 'undefined' ? sectionFromPath(location.pathname) : 'overview'))
@@ -197,7 +200,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     </Banner>
   )
   else if (!canSee(section, access.can)) body = <Banner tone="info" title={tx('Your role does not include this')} action={<Quiet onClick={() => go('overview')}>{tx('Go to overview')}</Quiet>}>{tx('Ask an admin of your company if you need it: they decide what each role can do.')}</Banner>
-  else if (!canUse(plan, current)) body = <LockedSection section={current} current={plan} period={data.account.billing} onUpgrade={setCheckout}
+  else if (!canUse(plan, current)) body = <LockedSection section={current} current={plan} period={data.account.billing} onUpgrade={setCheckout} ownData={data.own && OWN_DATA.has(section)}
     preview={<current.Component key={section} data={{ ...data, account: { ...data.account, plan: current.requires } }} actions={actions} />} />
   else body = <current.Component key={section} data={data} actions={actions} />
 
@@ -219,7 +222,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] `}>
       <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
         <button onClick={onNavigateHome} className="min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
-        <span className="hidden sm:inline text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>
+        <span className="hidden sm:inline text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live || data.own ? tx('Preview') : tx('Design preview · sample data')}</span>
         <span className="flex-1" />
         <details className="relative shrink-0">
           <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
