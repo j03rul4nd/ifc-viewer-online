@@ -6,7 +6,11 @@
 // logs those figures so the alt texts can be checked against them.
 //
 //   npx vite --port 3341
-//   node scripts/seo/proof-captures/capture.cjs [--base http://localhost:3341] [--only clash-isolated,…] [--raw <dir>]
+//   node scripts/seo/proof-captures/capture.cjs [--base http://localhost:3341] [--only clash-isolated,…] [--lang en,de,…] [--raw <dir>]
+//
+// One file per language: the screen is set up in English, then the app's own
+// language switch is used and the same view is taken again. English keeps the
+// plain name, the rest get -<lang> (src/lib/blog-image-lang.ts).
 //
 // Writes public/screens/proof/<id>.jpg and <id>.webp at 2× (1.5× when a 2×
 // picture does not fit in 200 KB). JPEG and WebP are encoded by a canvas in the
@@ -18,6 +22,7 @@
 
 const fs = require('fs')
 const path = require('path')
+const { execFileSync } = require('child_process')
 const { chromium } = require('playwright-core')
 
 const ROOT = path.resolve(__dirname, '../../..')
@@ -25,9 +30,18 @@ const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); r
 const BASE = arg('base', 'http://localhost:3341').replace(/\/$/, '')
 const ONLY = arg('only', '').split(',').filter(Boolean)
 const RAW = arg('raw', '')
-const OUT = path.join(ROOT, 'public/screens/proof')
+const LANGS = arg('lang', 'en,es,de,fr,pt,it,ca,zh,ja,th').split(',')
+const OUT = path.resolve(arg('out', path.join(ROOT, 'public/screens/proof')))
 const MAX_BYTES = 200 * 1024
-const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+const CHROME = process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome')
+const GPU = [process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist']
+/** The cut-off founder offer, out of the picture. */
+const noOffer = (page) => page.addStyleTag({ content: '[data-testid="founder-card"]{display:none!important}' })
+
+async function setLang(page, lang) {
+  await page.evaluate(async (l) => { await (await import('/src/i18n/config.ts')).default.changeLanguage(l) }, lang)
+  await page.waitForTimeout(1800)
+}
 
 const VELA = '/models/hotel-vela/BCN-IVO-ZZ-XX-M3'
 const HOTEL = `${VELA}-A-0002.ifc,${VELA}-S-0002.ifc,${VELA}-M-0002.ifc`
@@ -43,16 +57,17 @@ async function drawerClip(page) {
 
 const sleep = (page, ms) => page.waitForTimeout(ms)
 const text = (page) => page.evaluate(() => document.body.innerText)
-const waitText = (page, re, timeout = 180000) => page.waitForFunction((s) => new RegExp(s).test(document.body.innerText), re.source, { timeout, polling: 500 })
+const waitText = (page, re, timeout = 180000) => page.waitForFunction((s) => new RegExp(s).test(document.body?.innerText ?? ''), re.source, { timeout, polling: 500 })
 
 /** Open a route with a clean profile: no remembered panels, no analytics. */
-async function open(page, url, { theme } = {}) {
+async function open(page, url, { theme, plan } = {}) {
   await page.goto(`${BASE}/favicon.svg`, { waitUntil: 'commit' })
-  await page.evaluate((theme) => {
+  await page.evaluate(({ theme, plan }) => {
     localStorage.clear(); sessionStorage.clear()
     localStorage.setItem('ifc.analytics.optout', '1')
-    if (theme) localStorage.setItem('lp-theme', theme)
-  }, theme)
+    if (theme) { localStorage.setItem('lp-theme', theme); localStorage.setItem('ifc-theme', theme) }
+    if (plan) { sessionStorage.setItem('ifc:preview-pricing', '1'); sessionStorage.setItem('ifc:preview-plan', plan) }
+  }, { theme, plan })
   await page.goto(BASE + url, { waitUntil: 'load', timeout: 180000 })
 }
 
@@ -85,6 +100,17 @@ async function openClash(page) {
   await sleep(page, 1500)
 }
 
+/** Open or close the ignore rules; a language switch closes them. */
+async function toggleRules(page, open) {
+  const shown = async () => (await page.locator('input[type=checkbox]:visible').count()) > 4
+  await sleep(page, 2500) // the switch reloads the panel: wait until it settles
+  for (let i = 0; i < 4 && (await shown()) !== open; i++) {
+    const name = await page.evaluate(async () => (await import('/src/lib/clash/i18n.ts')).clashText((await import('/src/i18n/config.ts')).default.resolvedLanguage, 'rules'))
+    await page.locator('button').filter({ hasText: name }).first().click(); await sleep(page, 1200)
+  }
+  if ((await shown()) !== open) throw new Error('the ignore rules did not ' + (open ? 'open' : 'close'))
+}
+
 /** Delivery demo: all four checked, decided as the checks say. */
 async function deliveryDecided(page) {
   await waitText(page, /\d of 4 meet the requirements/, 240000)
@@ -103,21 +129,52 @@ async function deliveryDecided(page) {
   await sleep(page, 800)
 }
 
-/** From the "N of 4 meet" line to the end of the submissions table. */
-async function deliveryClip(page) {
-  return page.evaluate(() => {
+/** From the "N of 4 meet" line to the end of the submissions table. Marked while the page is in English, measured in any language. */
+async function markDelivery(page) {
+  await page.evaluate(() => {
     const h = [...document.querySelectorAll('h1,h2,h3,p,div')].find((e) => /^\d of 4 meet the requirements$/.test(e.textContent.trim()))
     const fixes = [...document.querySelectorAll('*')].filter((e) => /^Fix: Rename the file/.test(e.textContent.trim()))
-    const box = h.getBoundingClientRect(), end = fixes[fixes.length - 1].getBoundingClientRect()
+    h.dataset.capTop = '1'; fixes[fixes.length - 1].dataset.capEnd = '1'
+  })
+}
+async function deliveryClip(page) {
+  return page.evaluate(() => {
+    const box = document.querySelector('[data-cap-top]').getBoundingClientRect(), end = document.querySelector('[data-cap-end]').getBoundingClientRect()
     const top = box.top + window.scrollY - 18
     return { x: 120, y: top, width: 1040, height: end.bottom + window.scrollY + 34 - top }
   })
 }
+const deliveryMarked = async (page) => { await deliveryDecided(page); await markDelivery(page) }
+
+/** The passing file's details open, its report button marked for any language. */
+async function reportReady(page) {
+  await deliveryDecided(page)
+  await page.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 800)
+  await page.getByRole('button', { name: /^Report|HTML report/ }).first().evaluate((b) => { b.dataset.capReport = '1' })
+}
+/** Download the report in the page's language and open it in its own tab. */
+async function openReport(page, { tmp, context }) {
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.locator('[data-cap-report]').click()])
+  const file = path.join(tmp, `${Date.now()}-${dl.suggestedFilename()}`); await dl.saveAs(file)
+  const doc = await context.newPage()
+  await doc.setViewportSize({ width: 1280, height: 900 })
+  await doc.goto('file://' + (file.startsWith('/') ? '' : '/') + file.replace(/\\/g, '/')); await sleep(doc, 1200)
+  return doc
+}
+
+/** A piece of the report that starts at its title, wherever the layout puts it. */
+async function fromTitle(doc, width, height) {
+  const r = await doc.evaluate(() => { const b = (document.querySelector('h1') || document.body).getBoundingClientRect(); return { x: b.x, y: b.y } })
+  return { x: Math.max(0, r.x - 20), y: Math.max(0, r.y - 20), width, height }
+}
+
+/** The size and place of the solution pages' pictures, seen with the Project plan. */
+const SOLUTION = { width: 1280, height: 786, plan: 'reception', out: 'public/images/solutions', webp: [800, 1600] }
 
 const JOBS = {
   // 1. Delivery control: the demo decided — one accepted, three rejected with the reason.
-  'delivery-result-light': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'light', run: deliveryDecided, clip: deliveryClip },
-  'delivery-result-dark': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'dark', run: deliveryDecided, clip: deliveryClip },
+  'delivery-result-light': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'light', run: deliveryMarked, clip: deliveryClip },
+  'delivery-result-dark': { width: 1280, height: 1100, url: '/delivery/?demo=1', theme: 'dark', run: deliveryMarked, clip: deliveryClip },
   // 1b. The IDS editor of the same page: the requirement the deliveries were checked against.
   'ids-editor': { width: 1280, height: 860, url: '/delivery/?demo=1', theme: 'light', run: async (page) => {
     await waitText(page, /\d of 4 meet the requirements/, 240000)
@@ -126,32 +183,24 @@ const JOBS = {
     await page.getByRole('button', { name: 'Edit requirements', exact: true }).click()
     await sleep(page, 2500)
     await waitText(page, /Checking…/, 5000).catch(() => {})
-    await page.waitForFunction(() => !/Checking…/.test(document.body.innerText), null, { timeout: 120000 }).catch(() => {})
-    const top = (await page.getByText('IDS the model must pass').first().boundingBox()).y
-    await page.mouse.wheel(0, top - 24)
-    await sleep(page, 1500)
+    await page.waitForFunction(() => !/Checking…/.test(document.body?.innerText ?? ''), null, { timeout: 120000 }).catch(() => {})
+    await page.getByText('IDS the model must pass').first().evaluate((e) => { e.dataset.capHead = '1' })
+  }, each: async (page) => {
+    // The sticky tab bar covers the first 48 px: the heading stays below it in every language.
+    await page.evaluate(() => { const e = document.querySelector('[data-cap-head]'); window.scrollBy(0, e.getBoundingClientRect().top - 60) })
+    await sleep(page, 900)
+    return page
   } },
   // 3. The delivery report of the passing file: fingerprint and how to verify it.
-  'delivery-report': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: async (page, ctx) => {
-    await deliveryDecided(page)
-    await page.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 800)
-    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: /^Report|HTML report/ }).first().click()])
-    const file = path.join(ctx.tmp, dl.suggestedFilename()); await dl.saveAs(file)
-    await page.goto('file:///' + file.replace(/\\/g, '/')); await sleep(page, 1500)
-  }, clip: async () => ({ x: 236, y: 12, width: 808, height: 536 }) },
+  'delivery-report': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: reportReady, each: openReport,
+    clip: (doc) => fromTitle(doc, 808, 536) },
   // 3b. The same real report, cropped to 560×350 (16:10) and zoomed so the title,
   // the verdict and the first checks read in a /pricing/ card. Only CSS zoom; no edits.
-  'certificate-crop': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: async (page, ctx) => {
-    await deliveryDecided(page)
-    await page.getByRole('button', { name: 'Details' }).first().click(); await sleep(page, 800)
-    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.getByRole('button', { name: /^Report|HTML report/ }).first().click()])
-    const file = path.join(ctx.tmp, dl.suggestedFilename()); await dl.saveAs(file)
-    await page.goto('file:///' + file.replace(/\\/g, '/')); await sleep(page, 1500)
-    await page.evaluate(() => { document.documentElement.style.zoom = '1.2' }); await sleep(page, 500)
-  }, clip: async (page) => {
-    const r = await page.evaluate(() => { const h = document.querySelector('h1') || document.body; const b = h.getBoundingClientRect(); return { x: b.x, y: b.y } })
-    return { x: Math.max(0, r.x - 16), y: Math.max(0, r.y - 16), width: 560, height: 350 }
-  } },
+  'certificate-crop': { width: 1280, height: 900, url: '/delivery/?demo=1', theme: 'light', run: reportReady, each: async (page, ctx) => {
+    const doc = await openReport(page, ctx)
+    await doc.evaluate(() => { document.documentElement.style.zoom = '1.2' }); await sleep(doc, 500)
+    return doc
+  }, clip: (doc) => fromTitle(doc, 560, 350) },
   // 2. Clash detection on the Hotel Vela federation: the issue list and one clash isolated in a section box.
   'clash-isolated': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${HOTEL}`, run: async (page) => {
     await viewerReady(page)
@@ -164,6 +213,32 @@ const JOBS = {
     await page.getByText('Raking Sail Edge Frame - Level 05', { exact: false }).first().click(); await sleep(page, 1500)
     await page.getByRole('button', { name: 'Show', exact: true }).last().click(); await sleep(page, 4000)
   } },
+  // Solution pages (public/images/solutions): the clash panel with the Project plan, sorted by
+  // cost with its trend between runs, and the ignore rules on the 90 MB tower.
+  'clash-trend-estimated-cost': { ...SOLUTION, url: `/?lang=en&validate=0&preview=pricing&model=${HOTEL}`, theme: 'dark', run: async (page) => {
+    await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+    await sleep(page, 6000)
+    await openClash(page)
+    // Three runs at different tolerances: the trend is what the panel computed.
+    const matrix = page.getByRole('button', { name: /^Test matrix/ }).first()
+    for (const mm of [150, 400]) {
+      await matrix.click(); await sleep(page, 900)
+      const fields = page.locator('[data-testid="clash-matrix"] input[type=number]')
+      if (await fields.count() < 4) throw new Error('the matrix started before the three disciplines were loaded')
+      for (let k = 0; k < await fields.count(); k++) await fields.nth(k).fill(String(mm))
+      await sleep(page, 400)
+      await matrix.click(); await sleep(page, 600)
+      await page.locator('[data-testid="clash-run"]').click(); await sleep(page, 2500)
+      await waitText(page, /issues from \d+ clashes/); await sleep(page, 1500)
+    }
+    await page.locator('select').filter({ hasText: 'Estimated cost' }).first().selectOption('cost').catch(() => {})
+    await sleep(page, 1500)
+  } },
+  'clash-ignore-rules-tower': { ...SOLUTION, url: `/?lang=en&validate=0&preview=pricing&model=${TOWER}`, theme: 'light', run: async (page) => {
+    await viewerReady(page); await collapseDrawer(page); await hideTree(page)
+    await openClash(page)
+    await sleep(page, 2500)
+  }, each: async (page) => { await toggleRules(page, true); return page } },
   // 4. A heavy model on a device without a GPU: the notice with the FPS the viewer measured.
   'heavy-model-notice': { width: 1440, height: 900, url: `/?lang=en&validate=0&model=${TOWER}`, noGpu: true, run: async (page) => {
     await viewerReady(page)
@@ -179,7 +254,7 @@ const JOBS = {
     await sleep(page, 1500)
   } },
   // 5a. Validation drawer on the federation.
-  'viewer-validation': { width: 1440, height: 900, url: `/?lang=en&model=${HOTEL}`, run: async (page) => {
+  'viewer-validation': { width: 1440, height: 900, theme: 'dark', url: `/?lang=en&model=${HOTEL}`, run: async (page) => {
     await viewerReady(page)
     await page.locator(DRAWER).waitFor()
     await waitText(page, /FIX FIRST|Fix first/i, 120000).catch(() => {})
@@ -241,23 +316,42 @@ async function main() {
   for (const [id, j] of todo) {
     const browser = await chromium.launch({
       executablePath: CHROME, headless: true,
-      args: j.noGpu ? ['--disable-gpu', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
+      args: j.noGpu ? ['--disable-gpu', '--enable-unsafe-swiftshader'] : GPU,
     })
     try {
       const ctx = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: 1, acceptDownloads: true })
       const page = await ctx.newPage()
       await open(page, j.url, j)
+      await noOffer(page)
       await j.run(page, { tmp })
-      const clip = j.clip ? await j.clip(page) : { x: 0, y: 0, width: j.width, height: j.height }
-      const cdp = await ctx.newCDPSession(page)
-      const png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 }, captureBeyondViewport: true })).data, 'base64')
-      if (RAW) fs.writeFileSync(path.join(RAW, `${id}.png`), png)
       const enc = await ctx.newPage()
-      const { jpg, webp, k, w, h } = await encode(enc, png, 2)
-      fs.writeFileSync(path.join(OUT, `${id}.jpg`), jpg)
-      fs.writeFileSync(path.join(OUT, `${id}.webp`), webp)
-      const figures = (await text(page).catch(() => '')).match(/\d+ of 4 deliveries accepted|\d+ issues from \d+ clashes|\d+ clashes in \d+ groups|\d+ FPS[^\n]*|[^\n]*\bfps\b[^\n]*/gi)
-      console.log('ok  ', id, `${w}×${h} @${k}x`, `jpg ${Math.round(jpg.length / 1024)} KB`, `webp ${Math.round(webp.length / 1024)} KB`, '|', [...new Set(figures ?? [])].slice(0, 4).join(' · '))
+      for (const lang of LANGS) {
+        await page.bringToFront()
+        await setLang(page, lang)
+        const view = j.each ? await j.each(page, { tmp, context: ctx }) : page
+        await view.bringToFront()
+        const clip = j.clip ? await j.clip(view) : { x: 0, y: 0, width: j.width, height: j.height }
+        const cdp = await ctx.newCDPSession(view)
+        const png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 2 }, captureBeyondViewport: true })).data, 'base64')
+        const name = lang === 'en' ? id : `${id}-${lang}`
+        if (RAW) fs.writeFileSync(path.join(RAW, `${name}.png`), png)
+        if (j.webp) {
+          // One .jpg and a .webp per width, as the solution pages link them.
+          const dir = arg('out', '') ? OUT : path.join(ROOT, j.out), src = path.join(tmp, 'shot.png')
+          fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(src, png)
+          const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, ...a])
+          ff('-vf', 'scale=1600:-2:flags=lanczos', '-q:v', '3', path.join(dir, `${name}.jpg`))
+          for (const w of j.webp) ff('-vf', `scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', path.join(dir, `${name}-${w}.webp`))
+          console.log('ok  ', name, lang === 'en' ? ((await text(page)).match(/[^\n]*clashes in[^\n]*|Estimated rework[^\n]*|\d+ resolved since[^\n]*/g) ?? []).join(' · ') : '')
+          continue
+        }
+        const { jpg, webp, k, w, h } = await encode(enc, png, 2)
+        fs.writeFileSync(path.join(OUT, `${name}.jpg`), jpg)
+        fs.writeFileSync(path.join(OUT, `${name}.webp`), webp)
+        const figures = lang === 'en' ? (await text(page).catch(() => '')).match(/\d+ of 4 deliveries accepted|\d+ issues from \d+ clashes|\d+ clashes in \d+ groups|\d+ FPS[^\n]*|[^\n]*\bfps\b[^\n]*/gi) : []
+        console.log('ok  ', name, `${w}×${h} @${k}x`, `jpg ${Math.round(jpg.length / 1024)} KB`, `webp ${Math.round(webp.length / 1024)} KB`, '|', [...new Set(figures ?? [])].slice(0, 4).join(' · '))
+        if (view !== page) await view.close()
+      }
     } catch (e) { failed++; console.log('FAIL', id, String(e).slice(0, 400)) }
     await browser.close()
   }

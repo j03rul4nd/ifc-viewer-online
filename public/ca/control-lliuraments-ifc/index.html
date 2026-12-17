@@ -13,12 +13,12 @@
   <meta property="og:description" content="Publiqueu els requisits IDS en un enllaç. Les subcontractes comproven l’IFC abans d’enviar-lo i rebeu un informe. Menys rondes, més proves." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="ca_ES" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-ca.jpg" />
   <meta property="og:image:alt" content="Resultat del control de lliuraments: 1 de 4 lliuraments acceptat, tres rebutjats, cadascun amb la comprovació que falla i la correcció" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Control d’entregues IFC: accepta només models conformes" />
   <meta name="twitter:description" content="Publiqueu els requisits IDS en un enllaç. Les subcontractes comproven l’IFC abans d’enviar-lo i rebeu un informe. Menys rondes, més proves." />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-ca.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
@@ -30,7 +30,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light-ca.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -58,7 +58,7 @@
       "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster.jpg",
       "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo.webm",
       "uploadDate": "2026-12-04",
-      "duration": "PT84S",
+      "duration": "PT96S",
       "inLanguage": "ca"
     },
     {
@@ -260,6 +260,9 @@
     :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
     .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
     .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .cap .co.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
+    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
     .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
     .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
     .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
@@ -390,13 +393,13 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="lead">Publiqueu els requisits del projecte una sola vegada, com a enllaç. Cada subcontracta comprova el seu model al navegador, gratis i sense pujar-lo. Rebeu el resultat amb cada entrega i un historial que podeu mostrar en una disputa.</p>
         <div class="go">
           <a href="#early-access" class="btn" data-cta="delivery_hero">Sol·licitar accés anticipat (5 places pilot)</a>
-          <a href="/delivery/?demo=1" class="alt" data-cta="delivery_demo">Demo de control de lliuraments IFC (en anglès)</a>
+          <a href="/delivery/?demo=1&amp;lang=ca" class="alt" data-cta="delivery_demo">Demo de control de lliuraments IFC</a>
         </div>
         <p class="note">Comprovar un model amb requisits IDS al navegador funciona avui, gratis. L’enllaç de projecte, l’historial d’entregues i els informes compartits són en accés anticipat: obrim cinc projectes pilot.</p>
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="/screens/proof/delivery-result-light.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/screens/proof/delivery-result-light.jpg" width="2080" height="961" alt="Resultat del control de lliuraments: 1 de 4 lliuraments acceptat, tres rebutjats, cadascun amb la comprovació que falla i la correcció" fetchpriority="high" />
+            <source type="image/webp" srcset="/screens/proof/delivery-result-light-ca.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/screens/proof/delivery-result-light-ca.jpg" width="2080" height="990" alt="Resultat del control de lliuraments: 1 de 4 lliuraments acceptat, tres rebutjats, cadascun amb la comprovació que falla i la correcció" fetchpriority="high" />
           </picture>
           <figcaption>Els lliuraments d’exemple comprovats contra un IDS, un Health Score mínim i el nom de fitxer ISO 19650.</figcaption>
         </figure>
@@ -467,22 +470,22 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>El vostre fitxer IDS o una plantilla per disciplina es converteix en les regles del projecte.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="Model i requisits IDS carregats al visor" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light.jpg" width="1280" height="720" alt="Model i requisits IDS carregats al visor" loading="lazy" decoding="async" /><span class="co" style="left:36.6%;top:44.6%" aria-hidden="true">1</span><span class="co" style="left:53.8%;top:44.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="Model i requisits IDS carregats al visor" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light.jpg" width="1280" height="720" alt="Model i requisits IDS carregats al visor" loading="lazy" decoding="async" /><span class="co dk" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co dk" style="left:56.4%;top:44.7%" aria-hidden="true">2</span><span class="co lt" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co lt" style="left:56.4%;top:44.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Fitxer IDS carregat</li><li>5 requisits (specs)</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>La subcontracta obre l’enllaç i veu quins requisits fallen, abans d’enviar.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="Resultat de la comprovació IDS amb requisits que fallen" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light.jpg" width="1280" height="720" alt="Resultat de la comprovació IDS amb requisits que fallen" loading="lazy" decoding="async" /><span class="co" style="left:32.3%;top:60.4%" aria-hidden="true">1</span><span class="co" style="left:44%;top:60.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="Resultat de la comprovació IDS amb requisits que fallen" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light.jpg" width="1280" height="720" alt="Resultat de la comprovació IDS amb requisits que fallen" loading="lazy" decoding="async" /><span class="co dk" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co dk" style="left:44.1%;top:64.7%" aria-hidden="true">2</span><span class="co lt" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co lt" style="left:44.1%;top:64.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Puntuació 65 / 100</li><li>1 requisit falla</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>Cada requisit que falla apunta als elements en 3D i a la propietat que falta.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="Elements que fallen ressaltats al model 3D" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light.jpg" width="1280" height="720" alt="Elements que fallen ressaltats al model 3D" loading="lazy" decoding="async" /><span class="co" style="left:24%;top:76.8%" aria-hidden="true">1</span><span class="co" style="left:44%;top:81.2%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="Elements que fallen ressaltats al model 3D" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light.jpg" width="1280" height="720" alt="Elements que fallen ressaltats al model 3D" loading="lazy" decoding="async" /><span class="co dk" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co dk" style="left:67.9%;top:81.5%" aria-hidden="true">2</span><span class="co lt" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co lt" style="left:67.9%;top:81.5%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Regla que falla: 0 de 57 murs</li><li>Element, GUID i Pset_WallCommon.FireRating que falta</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>L’entrega arriba amb el resultat, a punt per acceptar, retornar o reenviar com a BCF.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="Diàleg d’exportació amb opcions d’informe i BCF" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light.jpg" width="1280" height="720" alt="Diàleg d’exportació amb opcions d’informe i BCF" loading="lazy" decoding="async" /><span class="co" style="left:81.3%;top:75.5%" aria-hidden="true">1</span><span class="co" style="left:80.5%;top:79.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="Diàleg d’exportació amb opcions d’informe i BCF" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light.jpg" width="1280" height="720" alt="Diàleg d’exportació amb opcions d’informe i BCF" loading="lazy" decoding="async" /><span class="co dk" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co dk" style="left:77.7%;top:79.8%" aria-hidden="true">2</span><span class="co lt" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co lt" style="left:77.7%;top:79.8%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Informe HTML</li><li>BCF per a BIMcollab / Solibri</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">Anterior</button><button type="button" class="ghost" data-step="1">Següent</button></div>
@@ -581,7 +584,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">Només fem servir el vostre correu per respondre sobre això. Sense butlletí si no el demaneu. <a href="/privacy/">Privacitat</a>.</p>
         </form>
-        <p class="free"><a href="/delivery/?demo=1" data-cta="delivery_bottom">Demo de control de lliuraments IFC (en anglès) →</a></p>
+        <p class="free"><a href="/delivery/?demo=1&amp;lang=ca" data-cta="delivery_bottom">Demo de control de lliuraments IFC →</a></p>
       </div>
     </section>
 

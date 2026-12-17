@@ -337,7 +337,8 @@ export function foundationalPosts(posts: BlogPost[], limit: number, pool: BlogPo
 // ── Freshness ───────────────────────────────────────────────────────────────
 
 const DAY = 86_400_000
-const NEW_DAYS = 30
+/** Short on purpose: with several posts a week, a month of "New" marked nearly everything. */
+const NEW_DAYS = 7
 /** An update counts only if it came well after publication. */
 const UPDATE_GAP_DAYS = 14
 

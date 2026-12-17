@@ -68,7 +68,7 @@ export function IdsExportMenu({ result, idsFile, modelFile, takeSnapshot }: {
         {t('export.label')}
       </button>
       {open && (
-        <div className="absolute right-0 top-7 z-50 w-[230px] rounded-lg bg-[rgba(12,12,16,0.98)] backdrop-blur-[20px] border border-[var(--border-strong)] shadow-[0_16px_40px_rgba(0,0,0,0.6)] overflow-hidden py-1">
+        <div className="absolute right-0 top-7 z-50 w-[230px] rounded-lg bg-[var(--surface)] border border-[var(--border-strong)] shadow-xl overflow-hidden py-1">
           <ExportItem label={t('export.json')} desc={t('export.jsonDesc')} onClick={() => doExport('json')} />
           <ExportItem label={t('export.csv')} desc={t('export.csvDesc')} onClick={() => doExport('csv')} />
           <ExportItem label={t('export.html')} desc={t('export.htmlDesc')} onClick={() => doExport('html')} />

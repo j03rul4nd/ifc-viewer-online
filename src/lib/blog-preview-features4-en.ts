@@ -1,4 +1,5 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
+import { LOCALIZED_SHOTS } from './blog-localized-shots'
 
 // Three posts written on 2026-11-14 about project mail (PR #594): ten
 // templates on one editorial system, each for one reader. Same rules as the
@@ -7,8 +8,8 @@ import type { BlogPost, ContentBlock } from './blog-posts'
 //     the waitlist (/pricing/?role=team).
 //   - What is free today is said to be free.
 //   - The pictures are the real templates rendered by the product with sample
-//     data (a residential job in Badalona); the workspace captures show the
-//     Spanish interface and the captions say so.
+//     data (a residential job in Badalona); the workspace captures are
+//     in the language of the page (blog-localized-shots.ts).
 //
 // One query, one page:
 //   "BIM email templates / project communication templates" → bim-project-email-templates
@@ -30,11 +31,12 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
     ? [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: w }]
     : [{ src: `blog/images/${name}.webp`, width: w }],
   sizes: '(max-width: 860px) 100vw, 820px',
+  ...(LOCALIZED_SHOTS.has(name) ? { localized: true } : {}),
   credit: 'IFC Viewer Online',
 })
 
 const SAMPLE = 'Template rendered by the product with sample data. Sending is switched off.'
-const ES_UI = 'Preview of the workspace with sample data, Spanish interface. Sending is switched off.'
+const UI = 'Preview of the workspace with sample data. Sending is switched off.'
 
 const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' }
 const GMAIL_CLIP = { id: 'gmail-clipping', title: 'Email sender guidelines and message size', source: 'Google Workspace Admin Help', year: '2026', url: 'https://support.google.com/a/answer/81126', note: 'Google\'s guidance for senders to Gmail. The 102 KB point at which Gmail clips a message is widely reported by email developers rather than stated on this page; we keep every template under it.' }
@@ -120,8 +122,8 @@ export const PREVIEW_FEATURE_POSTS4_EN: BlogPost[] = [
       { type: 'p', text: ['Email clients are old browsers with odd rules. Every template is built with tables and inline styles, Outlook-only conditionals and a button that also draws in Outlook, fonts every client has (so nothing depends on a web font), a dark version, and a layout that stacks at 375 px. Each one has a plain-text version written block by block and a preview line. Every template stays under the size at which Gmail starts clipping messages. ', { cite: 'gmail-clipping' }, ' There is no tracking pixel.'] },
       { type: 'h2', text: 'Edit a template in the workspace' },
       { type: 'p', text: 'The gallery shows every template with a live thumbnail and a filter by reader. Open one and you can reorder blocks, hide the ones you do not need, rewrite the headline and the notes, and insert a model capture or a validation report with one click. The preview switches between desktop, phone and dark, and shows the weight of the email.' },
-      shot('mail-studio-gallery', 1194, 580, 'Template gallery in the workspace, filtered by reader, with live thumbnails', ES_UI),
-      shot('mail-studio-editor', 1194, 580, 'Editing the weekly report: subject, preview line and blocks that can be moved, hidden or rewritten', ES_UI),
+      shot('mail-studio-gallery', 1600, 1406, 'Template gallery in the workspace, filtered by reader, with live thumbnails', UI),
+      shot('mail-studio-editor', 1600, 1406, 'Editing the weekly report: subject, preview line and blocks that can be moved, hidden or rewritten', UI),
       { type: 'related', to: 'weekly-bim-coordination-report-email' },
       { type: 'related', to: 'subcontractor-model-change-email' },
       { type: 'related', to: 'weekly-bim-client-update' },

@@ -30,7 +30,7 @@ export const copy: LangCopy = {
       note: 'Anteprima: il piano Reception è progettato e mostrato qui con dati di esempio. Non è ancora in vendita e nulla viene salvato. Verificare un modello è gratuito e funziona già oggi.',
       hero: {
         alt: 'Panoramica Reception di un progetto residenziale con dati di esempio: azioni di oggi, ore ed euro risparmiati stimati e fornitori per milestone',
-        cap: 'Il cantiere a colpo d’occhio, con dati di esempio: cosa rivedere oggi, risparmi stimati con le relative ipotesi e ogni fornitore per milestone. Interfaccia in spagnolo.',
+        cap: 'Il cantiere a colpo d’occhio, con dati di esempio: cosa rivedere oggi, risparmi stimati con le relative ipotesi e ogni fornitore per milestone.',
       },
       sections: [
         {
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Come funziona', h2: 'Dai tuoi requisiti al report per il committente',
-          sub: 'Tutte le schermate qui sotto mostrano il design di Reception con dati di esempio (progetto "Mirador del Turia", dieci fornitori). L’interfaccia è in spagnolo.',
+          sub: 'Tutte le schermate qui sotto mostrano il design di Reception con dati di esempio (progetto "Mirador del Turia", dieci fornitori).',
           steps: [
             { h: 'Pubblica i requisiti come link', p: 'Regole, IDS e punteggio minimo per stato ISO 19650. I subappaltatori ricevono la versione approvata; un link precedente continua a funzionare.', alt: 'Libreria di regole con un cambio di versione, il suo effetto sullo stesso modello e un pulsante per creare il link per i subappaltatori', cap: 'Cosa cambia tra versioni delle regole e il link che va ai subappaltatori.' },
             { h: 'I subappaltatori verificano gratis prima dell’invio', p: 'Senza account. Vedono il punteggio, cosa non passa, gli elementi coinvolti e la [guida di correzione](fix) di ogni regola, così la maggior parte degli errori è corretta prima di arrivare a te.', alt: 'Pagina fornitore senza account con un punteggio di 84, un nome file errato e un elenco di cosa correggere', cap: 'La pagina che vede un subappaltatore: cosa passa, cosa non passa e come rinominare il file.' },
@@ -115,7 +115,7 @@ export const copy: LangCopy = {
       note: 'Anteprima: il piano Project è progettato e mostrato qui con dati di esempio. Non è ancora in vendita e nulla viene salvato. Verificare un modello con il tuo IDS è gratuito e funziona già oggi.',
       hero: {
         alt: 'Dashboard Project con dati di esempio: Health Score per progetto e relativo andamento, segnalazioni aperte per persona e scadenze a rischio',
-        cap: 'La dashboard del team, con dati di esempio: salute di ogni progetto, carico per persona e scadenze a rischio. Interfaccia in spagnolo.',
+        cap: 'La dashboard del team, con dati di esempio: salute di ogni progetto, carico per persona e scadenze a rischio.',
       },
       sections: [
         {
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Come funziona', h2: 'Dalle regole aziendali al modello pubblicato',
-          sub: 'Tutte le schermate qui sotto mostrano il design di Project con dati di esempio. L’interfaccia è in spagnolo.',
+          sub: 'Tutte le schermate qui sotto mostrano il design di Project con dati di esempio.',
           steps: [
             { h: 'Scrivi le regole una volta, come frasi', p: 'Classe, condizione, requisito e gravità, compresa la geometria (spazio libero davanti alle porte, altezza netta) e le relazioni (porta in un muro). Ogni regola è IDS 1.0.', alt: 'Editor di regole con regole geometriche e di relazione, risultati sul modello di esempio e una segnalazione creata con la sua correzione', cap: 'Regole geometriche e di relazione verificate su un modello di esempio.' },
             { h: 'Gestiscile come studio', p: 'Una libreria condivisa con versioni, autore, revisione e approvazione (l’autore non approva la propria regola), commenti ed esportazione in IDS.', alt: 'Libreria di regole aziendale con una versione in revisione, le modifiche da v2 a v3 e commenti', cap: 'Un insieme di regole in revisione: cosa è cambiato, chi lo approva e la cronologia.' },

@@ -1,4 +1,5 @@
-﻿import { existsSync } from 'fs'
+﻿import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { existsSync } from 'fs'
 import path from 'path'
 import { describe, expect, it } from 'vitest'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
@@ -25,7 +26,10 @@ describe('plan detail pages', () => {
   it('every picture and clip exists, one per feature', () => {
     for (const p of DETAIL_PLANS) {
       expect(FEATURE_MEDIA[p].length).toBe(DETAIL_EN.plans[p].features.length)
-      for (const m of [HERO[p], ...FEATURE_MEDIA[p]]) for (const f of files(m)) expect(existsSync(path.join(PUBLIC, f)), f).toBe(true)
+      for (const m of [HERO[p], ...FEATURE_MEDIA[p]]) for (const f of files(m)) for (const l of PRICING_LANGS) {
+        const own = localizedSrc(f, true, l)
+        expect(existsSync(path.join(PUBLIC, own)), own).toBe(true)
+      }
     }
   })
 

@@ -138,7 +138,7 @@ export default function RulesStudio(_: SectionProps) {
           <div className="flex gap-2 mt-2"><Primary onClick={keepTheirs}>{r('Keep theirs')}</Primary><Quiet onClick={keepMine}>{r('Keep mine')}</Quiet></div>
         </Banner>
       )}
-      <Tabs tabs={TABS.map((t) => ({ id: t.id, label: t.id === 'library' ? `${r('Library')} · Team` : r(t.label) }))} value={tab} onChange={setTab} label={r('Rules')} />
+      <Tabs tabs={TABS.map((t) => ({ id: t.id, label: t.id === 'library' ? `${r('Library')} · Project` : r(t.label) }))} value={tab} onChange={setTab} label={r('Rules')} />
       {tab !== 'advanced' && tab !== 'templates' && <ModelBar model={model} rules={[rule, ...library.flatMap((s) => latest(s).rules)]} onModel={setModel} />}
       {tab === 'editor' && <Editor rule={rule} setRule={setRule} library={library} start={openSet} elements={elements} modelName={modelName} canOpenNew={!real}
         onSave={(id) => {

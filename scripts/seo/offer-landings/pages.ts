@@ -3,6 +3,7 @@
 // one-off IFC compliance report. Where each lives, what it shows, which plan
 // price it quotes and what the demo videos are.
 
+import recorded from './recorded.json'
 import type { Lang, Offer } from './types'
 import { DELIVERY_DEMO } from '../delivery-demo'
 
@@ -27,7 +28,7 @@ export const ROLE: Record<Offer, string> = { delivery: 'receive', report: 'solo'
 /** Pricing (docs/business-growth/SPINE.md, D-370). Euros, VAT excluded. */
 export const PRICE = { project: 149, projectAnnual: 119, report: 19, pack5: 69, pro: 29 } as const
 
-/** The live demo of delivery control (T-372, English only). */
+/** The live demo of delivery control (T-372). */
 export const LIVE_DEMO: string | null = DELIVERY_DEMO
 
 // ── Captures ────────────────────────────────────────────────────────────────
@@ -51,32 +52,28 @@ export const HERO: Record<Offer, Shot> = {
 
 export const VIDEO_DIR = '/videos/offer/'
 export interface Video { id: string; duration: number; cues: [number, number][] }
-export const VIDEO: Record<Offer, Video> = {
-  delivery: { id: 'delivery', duration: 84, cues: [[0, 24], [24, 37], [37, 49], [49, 59], [59, 71], [71, 84]] },
-  report: { id: 'report', duration: 63, cues: [[0, 20], [20, 26], [26, 32], [32, 43], [43, 49], [49, 63]] },
+type Point = [number, number]
+interface Take { duration?: number; cues?: Point[]; callouts?: Point[][]; calloutsLight?: Point[][] }
+/** What each recording measured: the app's text has another length in every language. */
+const TAKES = recorded as unknown as Record<Offer, Partial<Record<Lang, Take>>>
+/** The language of the demo a page shows: its own once both themes are recorded, else the English one. */
+export const demoLang = (o: Offer, l: Lang): Lang => (TAKES[o]?.[l]?.callouts && TAKES[o]?.[l]?.calloutsLight ? l : 'en')
+const take = (o: Offer, lang: Lang, key: keyof Take) => {
+  const l = demoLang(o, lang)
+  const v = TAKES[o]?.[l]?.[key]
+  if (v === undefined) throw new Error(`recorded.json has no ${key} for ${o} ${l}: run scripts/video/record-offer-demos.mjs ${o} ${l}`)
+  return v
 }
+export const video = (o: Offer, l: Lang): Video => ({ id: o, duration: take(o, l, 'duration') as number, cues: take(o, l, 'cues') as Point[] })
 
 /** The model in every capture and video (scripts/video/record-offer-demos.mjs). */
 export const SAMPLE_MODEL = { file: 'Ifc2x3_Duplex_Architecture.ifc', size: '2.3 MB', schema: 'IFC2X3' } as const
 
 /**
  * Numbered callouts on each step capture, as [x %, y %] of the 1280×720 frame,
- * pointing at real UI elements. Labels per language in details.ts.
+ * measured on the real UI elements while recording. Labels per language in details.ts.
  */
-export const CALLOUTS: Record<Offer, [[number, number], [number, number]][]> = {
-  delivery: [
-    [[36.6, 44.6], [53.8, 44.6]], // IDS file chip, "5 specs"
-    [[32.3, 60.4], [44, 60.4]], // score ring, "1 fail"
-    [[24, 76.8], [44, 81.2]], // failing rule row, GUID + missing property
-    [[81.3, 75.5], [80.5, 79.6]], // HTML, BCF in the export menu
-  ],
-  report: [
-    [[42.3, 3.2], [57, 57.6]], // Validate button, file chip with size
-    [[47.1, 3.2], [27.2, 77.6]], // score + issue count, top rule
-    [[27.9, 84.9], [95.9, 89.4]], // duplicate-name rule, "Fix all 4"
-    [[37.3, 49.6], [38.3, 61.4]], // Certificate tile, Delivery report tile
-  ],
-}
+export const callouts = (o: Offer, l: Lang, light = false): Point[][] => take(o, l, light ? 'calloutsLight' : 'callouts') as Point[][]
 
 /** [text](key) targets. */
 export const LINK_KEYS = ['viewer', 'validator', 'pricing', 'delivery', 'report', 'contractors', 'engineering', 'privacy'] as const

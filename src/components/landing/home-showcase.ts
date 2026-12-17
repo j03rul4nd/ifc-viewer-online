@@ -27,6 +27,13 @@ export interface HomeImage {
   height: number
   /** Widths of the .webp renditions, `${file}-${w}.webp`. */
   webp: number[]
+  /** The screen was captured once per language: `${file}-${lang}` (English has no suffix). */
+  perLang?: true
+}
+
+/** The picture in the reader's language, when it has one. */
+export function imageIn(img: HomeImage, lang: string): HomeImage {
+  return img.perLang && lang !== 'en' ? { ...img, file: `${img.file}-${lang}` } : img
 }
 
 export const HERO_IMAGE: HomeImage = {
@@ -48,7 +55,7 @@ export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
   // The sample "walls declare a fire rating" IDS: 12 of 298 walls fail (1072x575 css).
   ids: { file: 'ifc-ids-check-failing-requirements-in-3d', width: 1600, height: 858, webp: [800, 1600] },
   // The inbox of the delivery-control preview, with sample data (936x502 css).
-  delivery: { file: 'ifc-delivery-control-review-queue', width: 1600, height: 858, webp: [800, 1600] },
+  delivery: { file: 'ifc-delivery-control-review-queue', width: 1600, height: 858, webp: [800, 1600], perLang: true },
 }
 
 /** The IFC delivery control page in each language (mirrors scripts/seo/offer-landings/pages.ts). */

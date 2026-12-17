@@ -1,4 +1,5 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
+import { LOCALIZED_SHOTS } from './blog-localized-shots'
 
 // Three posts written on 2026-11-13 from what was built after 2026-11-12 and
 // checked against the local backend with real IFC files (docs-planning/32):
@@ -35,6 +36,7 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
     ? [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: w }]
     : [{ src: `blog/images/${name}.webp`, width: w }],
   sizes: '(max-width: 860px) 100vw, 820px',
+  ...(LOCALIZED_SHOTS.has(name) ? { localized: true } : {}),
   credit: 'IFC Viewer Online',
 })
 

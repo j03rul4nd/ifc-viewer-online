@@ -7,7 +7,7 @@ import { homeLang } from './home-copy'
 import { FILM_COPY, FILM_CREDITS } from './home-film'
 import { HeroFilm } from './HomeFilm'
 import {
-  COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES,
+  COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, imageIn,
   SHOWCASE_COPY, examplesPath, type HomeImage, type ShotId,
 } from './home-showcase'
 
@@ -53,7 +53,7 @@ export function HeroFigure({ lang }: { lang: string }) {
 
 // ── One capture of the viewer, lazy, with its size reserved ───────────────────
 export function ShotFigure({ lang, id, sizes = '(max-width: 1023px) 100vw, 780px' }: { lang: string; id: ShotId; sizes?: string }) {
-  const img = SHOT_IMAGES[id]
+  const img = imageIn(SHOT_IMAGES[id], homeLang(lang))
   return (
     <figure className="m-0" data-shot={id}>
       <div className="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)]">

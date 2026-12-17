@@ -17,7 +17,7 @@
 // of this belongs on their pages.
 
 import {
-  HERO_IMAGE, HERO_MOBILE, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, SHOWCASE_COPY, type HomeImage,
+  HERO_IMAGE, HERO_MOBILE, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, SHOWCASE_COPY, imageIn, type HomeImage,
 } from '../../src/components/landing/home-showcase'
 import { homeLang } from '../../src/components/landing/home-copy'
 
@@ -45,7 +45,7 @@ export function homePictures(lang: string): HomePicture[] {
   })
   return [
     of(HERO_IMAGE, c.heroAlt, c.heroCaption),
-    ...SHOT_ORDER.map((id) => of(SHOT_IMAGES[id], c.shots[id].alt, `${c.shots[id].title}. ${c.shots[id].body}`)),
+    ...SHOT_ORDER.map((id) => of(imageIn(SHOT_IMAGES[id], homeLang(lang)), c.shots[id].alt, `${c.shots[id].title}. ${c.shots[id].body}`)),
   ]
 }
 

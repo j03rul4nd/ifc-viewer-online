@@ -40,7 +40,7 @@ import { editorialCopy } from '../../src/lib/blog-editorial-copy'
 import { featureDemoCopy, featureDemoLinks } from '../../src/lib/blog-feature-demo-copy'
 import { bimoCopy } from '../../src/components/mascot/bimo-copy'
 import { serpWidth } from '../../src/lib/serp-width'
-import { HERO_SIZES, heroSources } from '../../src/lib/blog-hero'
+import { HERO_SIZES, heroSources, postHero } from '../../src/lib/blog-hero'
 import { localizedMediaSrc, localizedSrc } from '../../src/lib/blog-image-lang'
 import { withRights, type DigitalSourceType, type ImageRights } from './image-metadata'
 import { explainerCss, explainerFigure } from '../iso/figure'
@@ -374,7 +374,7 @@ function postImages(post: BlogPost): SearchImage[] {
     const heroBlock = post.content.find((block) => block.type === 'image' && block.src === post.heroImage)
     const heroVariant = post.heroImageVariants?.find((variant) => variant.src === post.heroImage)
     add({
-      url: mediaUrl(post.heroImage!),
+      url: mediaUrl(postHero(post)!),
       caption: post.heroAlt ?? post.title,
       credit: post.heroCredit ?? heroBlock?.credit ?? OWN_CREDIT,
       width: heroVariant?.width ?? heroBlock?.width,
@@ -427,7 +427,7 @@ function postImages(post: BlogPost): SearchImage[] {
  */
 function heroSrcSet(post: BlogPost, distDir: string): string | undefined {
   if (!post.heroImage?.includes('/')) return undefined
-  const sources = heroSources(post.heroImage)
+  const sources = heroSources(postHero(post)!)
   if (sources.length < 2) return undefined
   if (!sources.every((s) => existsSync(path.join(distDir, s.src)))) return undefined
   return sources.map((s) => `${mediaUrl(s.src)} ${s.width}w`).join(', ')
@@ -1186,8 +1186,8 @@ function stampBlogImages(distDir: string): number {
     }
     // The responsive cuts the page draws (srcset) are the same picture.
     const cuts: Array<[string, string]> = []
-    const hero = post.heroImage?.includes('/') ? mediaUrl(post.heroImage) : undefined
-    if (post.heroImage && hero) for (const s of heroSources(post.heroImage)) cuts.push([mediaUrl(s.src), hero])
+    const hero = post.heroImage?.includes('/') ? mediaUrl(postHero(post)!) : undefined
+    if (post.heroImage && hero) for (const s of heroSources(postHero(post)!)) cuts.push([mediaUrl(s.src), hero])
     for (const block of post.content) {
       if (block.type === 'image') for (const s of block.srcSet ?? []) cuts.push([mediaUrl(localizedSrc(s.src, block.localized, post.lang ?? 'en')), mediaUrl(localizedSrc(block.src, block.localized, post.lang ?? 'en'))])
     }
