@@ -22,6 +22,8 @@ export interface NextStep {
   other?: string
   count?: number
   workN?: number
+  /** When nobody has it: the day it was due. */
+  due?: string
   sceneId?: string
   fileIds?: string[]
   projectId?: string
@@ -45,6 +47,8 @@ export interface StepContext {
 const BASE: Record<StepKind, number> = { review: 100, publish: 92, late: 88, fix: 84, 'score-drop': 74, 'compare-scan': 66, unassigned: 52, 'client-page': 48, views: 40, 'first-scene': 38 }
 const SECTION: Partial<Record<StepKind, string>> = { 'compare-scan': 'scenes', 'first-scene': 'scenes', views: 'scenes', 'client-page': 'pages', 'score-drop': 'projects' }
 
+const nobodys = (i: WorkItem): boolean => i.kind === 'task' && !i.assignees.length
+
 export function nextSteps(c: StepContext, limit = 3): NextStep[] {
   const out: NextStep[] = []
   const add = (s: Omit<NextStep, 'score'>) => out.push({ ...s, score: BASE[s.kind] })
@@ -54,9 +58,10 @@ export function nextSteps(c: StepContext, limit = 3): NextStep[] {
     if (needsMyReview(i, c.me)) add({ id: `review:${i.n}`, kind: 'review', name: i.title, workN: i.n })
     else if (i.kind === 'review' && isOpen(i) && i.author === c.me && decision(i) === 'approved') add({ id: `publish:${i.n}`, kind: 'publish', name: i.title, workN: i.n })
     else if (i.kind === 'review' && isOpen(i) && i.author === c.me && decision(i) === 'changes') add({ id: `fix:${i.n}`, kind: 'fix', name: i.title, workN: i.n })
-    else if (isLate(i, c.today) && i.assignees.includes(c.me)) add({ id: `late:${i.n}`, kind: 'late', name: i.title, workN: i.n })
+    // Nobody's late task is everybody's: someone working alone never assigns one. Waved away, it is back tomorrow.
+    else if (isLate(i, c.today) && (i.assignees.includes(c.me) || nobodys(i))) add({ id: `late:${i.n}:${c.today}`, kind: 'late', name: i.title, workN: i.n, ...(nobodys(i) ? { due: i.due } : {}) })
   }
-  const loose = urgent.filter((i) => isOpen(i) && i.kind === 'task' && !i.assignees.length)
+  const loose = urgent.filter((i) => isOpen(i) && nobodys(i) && !isLate(i, c.today))
   if (loose.length) add({ id: `unassigned:${loose.map((i) => i.n).join('.')}`, kind: 'unassigned', name: loose[0].title, count: loose.length, workN: loose[0].n })
 
   for (const p of c.projects) {
