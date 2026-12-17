@@ -5,9 +5,9 @@ import { SoonBanner } from '../Soon'
 import { useAccess, valueOf } from '../roles'
 import { paidApi, type ApiValue } from '../../../lib/cloud/paid-client'
 import { usePaidQuery } from '../../../hooks/usePaidQuery'
-import { useTx } from '../i18n'
+import { useTx, wsLocale } from '../i18n'
 import { planMonthlyEur } from '../gain'
-import { activity } from '../../../lib/workspace/projects/model'
+import { activity, monthsOfCost } from '../../../lib/workspace/projects/model'
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
 
@@ -28,6 +28,8 @@ export default function Value(_: SectionProps) {
   const projects = useProjects()
   const counted = useMemo(() => activity(projects, monthsAgo(MONTHS)), [projects])
   const own = q.source !== 'live' && q.source !== 'loading' && projects.some((p) => p.deliveries.length > 0) ? counted : null
+  // Nobody pays for months before they started.
+  const paid = own ? monthsOfCost(projects, MONTHS) : { months: MONTHS, since: null }
   const M = real ? { runs: real.measured.automation_runs, runMinutes: 0, rejected: real.measured.deliveries_stopped, delivered: real.deliveries, blocked: real.measured.publishes_blocked, closed: real.issues_closed, medianDays: real.median_days_to_close ?? 0 } : MEASURED
   const [hourly, setHourly] = useState(45)
   // Our list price, never a figure the buyer is asked to type in.
@@ -37,12 +39,12 @@ export default function Value(_: SectionProps) {
   // The server sums automation minutes; take them back out of its hours so the assumptions can move live.
   const runMinutes = real ? Math.round(real.hours_saved * 60 - real.measured.deliveries_stopped * real.assumptions.rejected_minutes) : own ? 0 : MEASURED.runMinutes
   const save = () => { void paidApi.saveValueSettings({ hourly_eur: hourly, monthly_cost_eur: cost, rejected_minutes: perRejected }).then((r) => { if (r.ok) q.reload() }) }
-  const v = valueOf({ runMinutes, rejected: own ? own.stopped : M.rejected, rejectedMinutes: perRejected, hourlyEur: hourly, monthlyCostEur: cost, months: MONTHS })
+  const v = valueOf({ runMinutes, rejected: own ? own.stopped : M.rejected, rejectedMinutes: perRejected, hourlyEur: hourly, monthlyCostEur: cost, months: paid.months })
   const num = (set: (n: number) => void) => (e: React.ChangeEvent<HTMLInputElement>) => set(Number(e.target.value.replace(/\D/g, '')))
   const firstTime = M.delivered ? Math.round(((M.delivered - M.rejected) / M.delivered) * 100) : 0
   return (
     <>
-      <Head title={tx('Value report')} sub={tx('Last {{n}} months. Counts are measured; hours and money use the assumptions shown below.', { n: MONTHS })} action={<Quiet onClick={() => window.print()}>{tx('Print for the board')}</Quiet>} />
+      <Head title={tx('Value report')} sub={paid.since ? j('Since your first delivery, {{date}}. Months of plan counted: {{n}}. Hours and money use the assumptions below.', { date: new Date(paid.since).toLocaleDateString(wsLocale()), n: paid.months }) : tx('Last {{n}} months. Counts are measured; hours and money use the assumptions shown below.', { n: MONTHS })} action={<Quiet onClick={() => window.print()}>{tx('Print for the board')}</Quiet>} />
       {own
         ? <Banner tone="ok" title={j('Counted from your own projects')}>{j('Only deliveries checked on this device. A delivery counts as stopped when it does not meet the requirements you set in its project.')}</Banner>
         : <SoonBanner section="value" source={q.source} error={q.error} />}

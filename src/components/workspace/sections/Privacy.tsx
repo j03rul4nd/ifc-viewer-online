@@ -1,9 +1,11 @@
 import TrustStrip from '../TrustStrip'
+import LocalData from './LocalData'
 // Privacy & data: the GDPR rights as buttons, not as an email address in a
 // policy. What we hold and for how long (art. 13), a copy of it (art. 15/20),
 // erasure (art. 17) with its honest exceptions — invoices stay 6 years by tax
 // law, certificates stay verifiable unless revoked — and the processors list.
-// Design only: requests show their states without being sent.
+// Design only: requests show their states without being sent. What this
+// browser keeps (LocalData) is real.
 
 import { useState } from 'react'
 import { DATA_INVENTORY, type DataRequest } from '../sample-data'
@@ -81,6 +83,8 @@ export default function Privacy({ data, actions }: SectionProps) {
   return (
     <>
       <Head title={tx("Privacy & data")} sub={tx("What we keep about you, where, for how long — and how to take it with you or have it deleted. No email needed for any of it.")} />
+
+      <LocalData />
 
       <SettingGroup title={tx("Your rights")} tour="rights">
         <SettingRow title={tx("Get a copy of your data")} detail={tx("Profile, projects, scores, issues, certificates, credit history and support tickets as JSON + CSV. Ready within 24 h; the link lasts 7 days.")}>

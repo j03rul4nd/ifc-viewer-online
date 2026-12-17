@@ -98,6 +98,8 @@ export interface GeorefExtraction {
    * no IfcSite at all, in which case georeferencing cannot be saved to it.
    */
   siteExpressId: number | null
+  /** Rung 3 only: lat/lon stand for the model's centre, as our exports wrote them before 17 Dec 2026. */
+  siteIsCentre?: boolean
 }
 
 // ── Placement ──────────────────────────────────────────────────────────────────

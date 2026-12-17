@@ -266,6 +266,14 @@ export function activity(list: readonly Project[], since: string): { checked: nu
   return { checked, stopped, met, fixed, projects }
 }
 
+/** Whole months of plan to set against the work: since the first delivery, never more than the report covers. */
+export function monthsOfCost(list: readonly Project[], max: number, now = new Date()): { months: number; since: string | null } {
+  const first = list.flatMap((p) => p.deliveries.map((d) => d.at)).sort()[0]
+  if (!first) return { months: max, since: null }
+  for (let n = 1; n < max; n++) { const d = new Date(now); d.setMonth(d.getMonth() - n); if (first >= d.toISOString()) return { months: n, since: first } }
+  return { months: max, since: null }
+}
+
 // ── Reading what was stored ───────────────────────────────────────────────────
 
 const str = (v: unknown): v is string => typeof v === 'string'
