@@ -125,7 +125,7 @@ export default function Overview({ data, actions }: SectionProps) {
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
-        <Head title={tx("Your workspace")} sub={`${data.account.org} · ${plan}`} />
+        <Head title={tx("Your workspace")} sub={[data.account.org, plan].filter(Boolean).join(' · ')} />
         <SetupChecklist actions={actions} plan={data.account.plan} />
       </>
     )
@@ -135,7 +135,7 @@ export default function Overview({ data, actions }: SectionProps) {
   const running = data.jobs.filter((j) => j.status === 'running')
   return (
     <>
-      <Head title={tx("Overview")} sub={`${data.account.org} · ${plan}`} action={can('version.upload') ? <>
+      <Head title={tx("Overview")} sub={[data.account.org, plan].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
         <Quiet onClick={actions.newJob}>{tx("Run a cloud job")}</Quiet>
         <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>
       </> : undefined} />
