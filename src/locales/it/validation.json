@@ -278,7 +278,7 @@
     "iso19650": "ISO",
     "classification": "Class.",
     "mep": "MEP",
-    "clash": "Clash"
+    "clash": "Interf."
   },
   "customProfile": {
     "title": "Nuovo profilo personalizzato",
@@ -651,7 +651,13 @@
       "project-georef-mismatch": "La georeferenziazione differisce dal modello di riferimento {{reference}}. Esporta con le stesse coordinate condivise e la stessa conversione cartografica del riferimento.",
       "project-storey-offset": "I livelli di piano differiscono dal modello di riferimento {{reference}}. Allinea i livelli al riferimento prima di esportare.",
       "project-origin-shift": "Questo modello è posizionato lontano dal modello di riferimento {{reference}}. Controlla le unità e usa l'origine condivisa del riferimento.",
-      "project-discipline-misplaced": "La disciplina di questo modello non corrisponde ad alcuni dei suoi elementi ({{classes}}), ad es. condotte in un modello strutturale. Probabilmente è stato esportato con ambito o filtro errati, oppure quegli elementi appartengono al modello di un'altra disciplina. Controlla il filtro di esportazione o spostali nel modello corretto."
+      "project-discipline-misplaced": "La disciplina di questo modello non corrisponde ad alcuni dei suoi elementi ({{classes}}), ad es. condotte in un modello strutturale. Probabilmente è stato esportato con ambito o filtro errati, oppure quegli elementi appartengono al modello di un'altra disciplina. Controlla il filtro di esportazione o spostali nel modello corretto.",
+      "revit-export-defaults": "Il file sembra esportato con le impostazioni predefinite: gli elementi senza mappatura delle classi IFC sono diventati proxy e le quantità di base erano disattivate. Configura la mappatura delle classi IFC, attiva \"Esporta quantità di base\" ed esporta di nuovo.",
+      "revit-shared-coordinates": "Lo scostamento topografico sembra applicato due volte (nel posizionamento del sito e nella conversione di mappa). Esporta con una sola base di coordinate, per esempio \"Coordinate condivise\" con un esportatore recente.",
+      "tekla-no-storeys": "Tutte le parti si trovano su un solo livello. Associa il modello ai piani dell'edificio nelle impostazioni di esportazione, così ogni parte finisce sul suo piano.",
+      "script-converter": "Il file sembra scritto da uno script o da un convertitore: l'intestazione è vuota, manca OwnerHistory o la codifica del testo è danneggiata. Correggi lo script di esportazione o le impostazioni del convertitore.",
+      "guid-copy-cluster": "Più elementi condividono lo stesso GlobalId, tipico di elementi o gruppi copiati. Rigenera gli identificativi duplicati.",
+      "mapconversion-scale": "La scala della conversione di mappa non corrisponde all'unità di lunghezza del progetto, quindi il modello risulta spostato di un fattore 1000. Imposta la scala in base all'unità (0,001 per i millimetri)."
     },
     "why": {
       "structure": {
@@ -664,6 +670,14 @@
       "mep": {
         "RULE_MISSING_TYPE": "Prassi impiantistica: tratti e terminali sono dimensionati e specificati sul loro tipo (es. IfcDuctSegmentType); senza di esso, gli abachi degli impianti restano vuoti."
       }
+    },
+    "title": "Causa probabile",
+    "tool": "Esportato da {{tool}}",
+    "toolVersion": "Esportato da {{tool}} {{version}}",
+    "evidence": "In base a: {{rules}}",
+    "tools": {
+      "other": "un altro software",
+      "unknown": "un software sconosciuto"
     }
   },
   "message": {

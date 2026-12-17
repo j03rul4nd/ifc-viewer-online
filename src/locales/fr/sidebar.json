@@ -157,7 +157,42 @@
       "bcnId": "Réf. Ajuntament",
       "contextNoteBcn": "Environs issus de l’inventaire des arbres de la Ville de Barcelone — du contexte, pas une partie de votre modèle. Rien ici n’est validé ni exporté.",
       "seededId": "ID",
-      "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté."
+      "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté.",
+      "source": {
+        "title": "Source",
+        "dataset": "Jeu de données",
+        "date": "Date",
+        "retrieved": "consulté le {{date}}",
+        "resolution": "Résolution",
+        "method": "Méthode",
+        "heightClass": "Hauteur",
+        "transforms": "Transformations",
+        "licence": "Licence",
+        "class": {
+          "observed": "Observé",
+          "reconstructed": "Reconstruit",
+          "attribute-derived": "Dérivé d’un attribut",
+          "interpolated": "Interpolé",
+          "visual-only": "Visuel uniquement"
+        },
+        "attr": {
+          "geometry": "Géométrie issue de",
+          "height": "Hauteur issue de",
+          "levels": "Niveaux issus de",
+          "use": "Usage issu de",
+          "date": "Date issue de",
+          "species": "Espèce issue de"
+        },
+        "xf": {
+          "Clipped": "découpé",
+          "Simplified": "simplifié",
+          "Deduped": "dédoublonné",
+          "Snapped": "accroché",
+          "Draped": "drapé sur le terrain",
+          "Suppressed": "supprimé",
+          "HeightFromPrior": "hauteur d’après la valeur typique du quartier"
+        }
+      }
     }
   },
   "ui": {

@@ -62,7 +62,7 @@ function HealthBadge({ h }: { h: SizeHealth }) {
   return (
     <span
       title={h.tip}
-      className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none cursor-help"
+      className="whitespace-nowrap shrink-0 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none cursor-help"
       style={{ color: h.color, background: h.bg }}
     >
       {h.label}

@@ -53,7 +53,7 @@
   "severity": {
     "error": "Erro",
     "warning": "Aviso",
-    "info": "Info"
+    "info": "Informação"
   },
   "shortcuts": {
     "title": "Atalhos de teclado",
@@ -283,7 +283,7 @@
         "body": "Guias, referência e exemplos, feitos para seguir passo a passo."
       },
       "offline": {
-        "eyebrow": "Offline",
+        "eyebrow": "Sem ligação",
         "title": "Você está offline",
         "body": "Eu espero aqui. O que já está aberto continua funcionando; o resto volta com a conexão."
       },
@@ -336,6 +336,29 @@
       "consentBefore": "Sem conta, sem cartão. Um email, cancele quando quiser. Veja a ",
       "privacyLink": "política de privacidade",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "Tem um código?",
+      "codeHelp": "Comprou o livro ou recebeu um código por e-mail? Introduza-o aqui e o PDF é transferido de imediato.",
+      "redeem": "Transferir com o meu código",
+      "redeeming": "A verificar…",
+      "errEmpty": "Introduza primeiro o código do seu e-mail.",
+      "errMalformed": "Isto não parece um dos nossos códigos. Veja se falta um grupo ou se há uma gralha.",
+      "errInvalid": "Não reconhecemos esse código. Copie-o de novo do e-mail, com os hífenes.",
+      "errExpired": "Esse código expirou (os códigos são válidos durante 90 dias). Responda ao e-mail em que o recebeu e tratamos do assunto.",
+      "errRateLimited": "Demasiadas tentativas a partir desta ligação. Aguarde uns minutos e tente novamente.",
+      "errUnavailable": "As transferências não estão disponíveis neste momento. Tente mais tarde ou responda ao e-mail do código.",
+      "errNetwork": "Não conseguimos contactar o servidor. Verifique a ligação e tente novamente.",
+      "thanksTitle": "Obrigado, boa leitura",
+      "thanksBody": "A transferência começou. Guarde o código: volta a funcionar em qualquer dispositivo enquanto for válido.",
+      "downloadAgain": "Transferir o PDF de novo",
+      "buy": "Comprar o PDF · {{price}} €",
+      "buying": "A abrir o pagamento…",
+      "buyError": "Não foi possível abrir o pagamento. Tente novamente daqui a pouco.",
+      "notifyLabel": "As vendas abrem em breve. Deixe o seu e-mail e enviamos-lhe uma única mensagem quando o puder comprar.",
+      "notifySubmit": "Avisar-me quando estiver à venda",
+      "notifyThanks": "Obrigado, escrevemos-lhe uma única vez, quando estiver à venda.",
+      "notifyError": "Não foi possível guardar. Tente novamente."
     }
   },
   "externalData": {

@@ -6,6 +6,7 @@
 // logs those figures so the alt texts can be checked against them.
 //
 //   npx vite --port 3341
+//   (with VITE_FEATURE_GIS, _POINTCLOUD, _SOLAR and _VIDEO=true, as in production: without them the Map button and others are missing)
 //   node scripts/seo/proof-captures/capture.cjs [--base http://localhost:3341] [--only clash-isolated,…] [--lang en,de,…] [--raw <dir>]
 //
 // One file per language: the screen is set up in English, then the app's own
@@ -218,6 +219,24 @@ async function federated(page, x, y) {
   await page.mouse.click(x, y); await sleep(page, 2500); await page.mouse.move(700, 3)
 }
 
+const AACHEN = `/?lang=en&validate=0&scene=${encodeURIComponent('/scenes/aachen-campus.scene.json')}`
+// As the alt text of each version of the article quotes it.
+const HIDE_WINDOWS = { en: 'hide the windows', es: 'oculta las ventanas', de: 'Fenster ausblenden', fr: 'masquer les fenêtres', pt: 'ocultar as janelas', it: 'nascondi le finestre', ca: 'amaga les finestres', zh: '隐藏窗户', ja: '窓を非表示', th: 'ซ่อนหน้าต่าง' }
+async function aachenReady(page) {
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid="model-thumb"]').length >= 3, null, { timeout: 240000 }); await sleep(page, 25000)
+}
+/** The Map panel in advanced mode with the official aerial photo, and only the buildings and trees of the data on it. */
+async function mapPanel(page) {
+  await page.getByRole('button', { name: 'Data layers', exact: true }).first().click(); await sleep(page, 1500)
+  for (const name of ['City districts', 'Land use']) {
+    await page.getByText(name, { exact: true }).last().locator('xpath=ancestor::*[count(.//button)>=3][1]').locator('button').filter({ hasText: '◉' }).first().click(); await sleep(page, 700)
+  }
+  await page.getByTestId('toolbar-map').click(); await sleep(page, 1500)
+  await page.getByText('Advanced', { exact: true }).first().click(); await sleep(page, 1200)
+  await page.getByRole('button', { name: /Luftbild/ }).first().click(); await sleep(page, 15000)
+  await page.mouse.move(700, 3)
+}
+
 /** Figures of the delivery articles: the page's own demo, from one line of the page to another. */
 const DELIVERY = { ...ARTICLE, width: 1280, height: 1700, url: '/delivery/?demo=1', theme: 'light' }
 const MODELS = path.join(ROOT, 'public/models/poblenou/BCN-IVO-ZZ-XX-M3-')
@@ -412,6 +431,19 @@ const JOBS = {
   'ifc-model-checker-health-score-issue-in-3d': { ...CHECKER, run: (page) => showIssue(page, 0, 3) },
   'ifc-model-checker-spaces-missing-floor-area': { ...CHECKER, run: (page) => showIssue(page, 1, 2) },
   'ifc-model-checker-missing-material-selected': { ...CHECKER, run: (page) => showIssue(page, 2, 2) },
+  // Figures of the MCP article: what the links of the server open.
+  'ifc-mcp-server-3d-viewer-health-score': { ...CHECKER, run: checked },
+  'ifc-mcp-server-drawings-floor-plan': { ...CHECKER, url: `${CHECKER.url}&drawings=plan`, run: async (page) => {
+    await page.locator('[data-testid="show-3d-chip"]').first().waitFor({ timeout: 240000 }); await sleep(page, 9000); await page.mouse.move(700, 3)
+  } },
+  // The search box over the Aachen scene (501 windows in three IFC offices), asked in the reader's language.
+  'ifc-viewer-smart-search-hide-windows': { ...CHECKER, width: 1600, height: 900, mapConsent: true, url: AACHEN, run: aachenReady, each: async (page, { lang }) => {
+    await page.keyboard.press('Escape'); await sleep(page, 500)
+    await page.keyboard.press('Control+k'); await sleep(page, 900)
+    await page.keyboard.type(HIDE_WINDOWS[lang], { delay: 25 }); await sleep(page, 1800)
+    return page
+  } },
+  'ifc-viewer-official-map-providers': { ...CHECKER, width: 1600, height: 900, mapConsent: true, url: AACHEN, run: async (page) => { await aachenReady(page); await mapPanel(page) } },
   'ifc-validation-errors-by-rule': { ...CHECKER, out: 'public/images/fix', run: (page) => issueList(page) },
   'ifc-validation-errors-how-to-fix-per-tool': { ...CHECKER, run: (page) => issueList(page, 'MISSING TYPE') },
   'ifc-validation-errors-list-fix-guide': { ...CHECKER, run: (page) => issueList(page, 'SPACE MISSING FLOOR AREA') },
@@ -629,6 +661,8 @@ async function main() {
     })
     try {
       const ctx = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: 1, acceptDownloads: true, isMobile: !!j.phone, hasTouch: !!j.phone })
+      // The map asks before it contacts a tile server: these pictures are taken after saying yes.
+      if (j.mapConsent) await ctx.addInitScript(() => localStorage.setItem('ifc-geo-consent:v1', '1'))
       const page = await ctx.newPage()
       await open(page, j.url, j)
       await noOffer(page)

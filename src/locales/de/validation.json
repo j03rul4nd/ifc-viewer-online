@@ -651,7 +651,13 @@
       "project-georef-mismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab. Exportieren Sie mit denselben gemeinsamen Koordinaten und derselben Kartenkonvertierung wie die Referenz.",
       "project-storey-offset": "Die Geschosshöhen weichen vom Referenzmodell {{reference}} ab. Richten Sie die Ebenen vor dem Export an der Referenz aus.",
       "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz.",
-      "project-discipline-misplaced": "Die Disziplin dieses Modells passt nicht zu einigen seiner Elemente ({{classes}}), z. B. Kanäle in einem Tragwerksmodell. Vermutlich wurde es mit falschem Umfang oder Filter exportiert, oder diese Elemente gehören in das Modell einer anderen Disziplin. Prüfen Sie den Exportfilter oder verschieben Sie sie in das richtige Modell."
+      "project-discipline-misplaced": "Die Disziplin dieses Modells passt nicht zu einigen seiner Elemente ({{classes}}), z. B. Kanäle in einem Tragwerksmodell. Vermutlich wurde es mit falschem Umfang oder Filter exportiert, oder diese Elemente gehören in das Modell einer anderen Disziplin. Prüfen Sie den Exportfilter oder verschieben Sie sie in das richtige Modell.",
+      "revit-export-defaults": "Die Datei wurde offenbar mit Standardeinstellungen exportiert: Elemente ohne Zuordnung zu einer IFC-Klasse wurden zu Proxys, und die Basismengen waren ausgeschaltet. Richten Sie die IFC-Klassenzuordnung ein, aktivieren Sie „Basismengen exportieren“ und exportieren Sie erneut.",
+      "revit-shared-coordinates": "Der Vermessungsversatz wurde offenbar doppelt angewendet (in der Platzierung von IfcSite und in der IfcMapConversion). Exportieren Sie mit nur einer Koordinatenbasis, zum Beispiel „Gemeinsam genutzte Koordinaten“ mit einem aktuellen Exporter.",
+      "tekla-no-storeys": "Alle Teile liegen in einer einzigen Ebene. Ordnen Sie das Modell in den Exporteinstellungen den Gebäudegeschossen zu, damit jedes Teil in seinem Geschoss landet.",
+      "script-converter": "Die Datei wurde offenbar von einem Skript oder Konverter geschrieben: Der Dateikopf ist leer, OwnerHistory fehlt oder die Textkodierung ist fehlerhaft. Korrigieren Sie das Exportskript oder die Konvertereinstellungen.",
+      "guid-copy-cluster": "Mehrere Elemente haben dieselbe GlobalId, typisch für kopierte Elemente oder Gruppen. Erzeugen Sie die doppelten IDs neu.",
+      "mapconversion-scale": "Der Maßstab der IfcMapConversion passt nicht zur Längeneinheit des Projekts, daher liegt das Modell um den Faktor 1000 daneben. Stellen Sie den Maßstab passend zur Einheit ein (0,001 für Millimeter)."
     },
     "why": {
       "structure": {
@@ -664,6 +670,14 @@
       "mep": {
         "RULE_MISSING_TYPE": "TGA-Praxis: Segmente und Endgeräte werden an ihrem Typ dimensioniert und spezifiziert (z. B. IfcDuctSegmentType); ohne ihn bleiben Anlagenlisten leer."
       }
+    },
+    "title": "Wahrscheinliche Ursache",
+    "tool": "Exportiert aus {{tool}}",
+    "toolVersion": "Exportiert aus {{tool}} {{version}}",
+    "evidence": "Grundlage: {{rules}}",
+    "tools": {
+      "other": "einem anderen Werkzeug",
+      "unknown": "einem unbekannten Werkzeug"
     }
   },
   "message": {

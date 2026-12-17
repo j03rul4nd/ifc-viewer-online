@@ -278,7 +278,7 @@
     "iso19650": "ISO",
     "classification": "Class.",
     "mep": "MEP",
-    "clash": "Clash"
+    "clash": "Col·l."
   },
   "customProfile": {
     "title": "Nou perfil personalitzat",
@@ -651,7 +651,13 @@
       "project-georef-mismatch": "La georeferenciació difereix del model de referència {{reference}}. Exporta amb les mateixes coordenades compartides i conversió de mapa que la referència.",
       "project-storey-offset": "Els nivells de planta difereixen del model de referència {{reference}}. Alinea els nivells amb la referència abans d'exportar.",
       "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència.",
-      "project-discipline-misplaced": "La disciplina d'aquest model no coincideix amb alguns dels seus elements ({{classes}}), p. ex. conductes en un model d'estructura. Probablement es va exportar amb un abast o filtre equivocat, o aquests elements pertanyen al model d'una altra disciplina. Revisa el filtre d'exportació o mou-los al model correcte."
+      "project-discipline-misplaced": "La disciplina d'aquest model no coincideix amb alguns dels seus elements ({{classes}}), p. ex. conductes en un model d'estructura. Probablement es va exportar amb un abast o filtre equivocat, o aquests elements pertanyen al model d'una altra disciplina. Revisa el filtre d'exportació o mou-los al model correcte.",
+      "revit-export-defaults": "Sembla que el fitxer s’ha exportat amb la configuració per defecte: els elements sense classe IFC assignada han quedat com a proxies i les quantitats base estaven desactivades. Configura l’assignació de classes IFC, activa «Exporta les quantitats base» i torna a exportar.",
+      "revit-shared-coordinates": "Sembla que el desplaçament topogràfic s’ha aplicat dues vegades (a la ubicació de l’emplaçament i a la conversió de mapa). Exporta amb una sola base de coordenades, per exemple «Coordenades compartides», amb un exportador recent.",
+      "tekla-no-storeys": "Totes les peces són en un sol nivell. Assigna el model a plantes a la configuració d’exportació perquè cada peça quedi a la seva planta.",
+      "script-converter": "Sembla que el fitxer l’ha escrit un script o un convertidor: la capçalera és buida, falta OwnerHistory o la codificació del text està malmesa. Corregeix l’script d’exportació o la configuració del convertidor.",
+      "guid-copy-cluster": "Diversos elements comparteixen el mateix GlobalId, cosa típica d’elements o grups copiats. Regenera els identificadors duplicats.",
+      "mapconversion-scale": "L’escala de la conversió de mapa no coincideix amb la unitat de longitud del projecte i el model queda desplaçat 1000 vegades. Ajusta l’escala a la unitat (0,001 per a mil·límetres)."
     },
     "why": {
       "structure": {
@@ -664,6 +670,14 @@
       "mep": {
         "RULE_MISSING_TYPE": "Pràctica MEP: trams i terminals es dimensionen i especifiquen al seu tipus (p. ex. IfcDuctSegmentType); sense ell, les taules de sistemes queden buides."
       }
+    },
+    "title": "Causa probable",
+    "tool": "Exportat des de {{tool}}",
+    "toolVersion": "Exportat des de {{tool}} {{version}}",
+    "evidence": "Basat en: {{rules}}",
+    "tools": {
+      "other": "una altra eina",
+      "unknown": "una eina desconeguda"
     }
   },
   "message": {

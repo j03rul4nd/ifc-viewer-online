@@ -4470,6 +4470,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3DビューアーのDuplex IFCモデル。Health Scoreバッジと、ルールごとの問題を一覧する検証パネル",
         caption: "validate_ifcまたはopen_in_3d_viewerのリンク：ブラウザで同じモデル、同じスコア、同じ問題が表示されます。",
       },
@@ -4522,6 +4528,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3DのIFCモデルと、図面パネルでそこから切り出した平面図",
         caption: "open_drawings：ページを開くとモデルから平面図が切り出されます。",
       },
@@ -19874,7 +19886,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "1. IFCファイルを開く" },
       {
         type: "p",
-        text: "ファイルをページにドラッグするか、Open（開く）で選びます。モデルが3Dで表示され、チェックが自動的に始まります。終わるとValidate（検証）ボタンにスコアが表示され、その下のパネルに、直せば最も多くの点数を取り戻せる3つの指摘事項が並びます。",
+        text: "ファイルをページにドラッグするか、開くで選びます。モデルが3Dで表示され、チェックが自動的に始まります。終わるとValidate（検証）ボタンにスコアが表示され、その下のパネルに、直せば最も多くの点数を取り戻せる3つの指摘事項が並びます。",
       },
       {
         type: "image",
@@ -19939,7 +19951,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "44のルールはどのモデルにも共通です。発注者が求めるもの（すべての壁の耐火性能、すべてのドアの分類コードなど）はIDSファイルに記述します。Check（チェック）からCheck against IDS（IDSでチェック）を選んでファイルを読み込みます。ダイアログのサンプルを使えば、IDSファイルがなくても試せます。IDS 1.0のファセットはすべて評価されます。",
+          "44のルールはどのモデルにも共通です。発注者が求めるもの（すべての壁の耐火性能、すべてのドアの分類コードなど）はIDSファイルに記述します。チェックからCheck against IDS（IDSでチェック）を選んでファイルを読み込みます。ダイアログのサンプルを使えば、IDSファイルがなくても試せます。IDS 1.0のファセットはすべて評価されます。",
           { cite: "ids" },
         ],
       },
@@ -19961,7 +19973,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "5. レポートをエクスポートする" },
       {
         type: "p",
-        text: "Export（エクスポート）には6つの形式があります。結果全体のJSON、指摘事項一覧のCSV、証明書、コーディネーションツール向けのBCF、印刷用の納品レポート（PDFに印刷できます）、COBie 2.4のワークブックです。受け取る側がエラーだけを必要とする場合は、ダウンロード前に重大度で絞り込んでください。",
+        text: "エクスポートには6つの形式があります。結果全体のJSON、指摘事項一覧のCSV、証明書、コーディネーションツール向けのBCF、印刷用の納品レポート（PDFに印刷できます）、COBie 2.4のワークブックです。受け取る側がエラーだけを必要とする場合は、ダウンロード前に重大度で絞り込んでください。",
       },
       {
         type: "image",

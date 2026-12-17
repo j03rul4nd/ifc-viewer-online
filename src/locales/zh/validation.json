@@ -540,7 +540,8 @@
     "submit": "申请体验",
     "thanks": "谢谢，我们会就抢先体验联系你。",
     "error": "无法保存，请重试。",
-    "dismiss": "关闭"
+    "dismiss": "关闭",
+    "idsFailed_one": "此模型有 {{count}} / {{total}} 项 IDS 要求未通过"
   },
   "memory": {
     "sinceLast": "自上次检查 {{from}} → {{to}}",
@@ -650,7 +651,13 @@
       "project-georef-mismatch": "地理参照与参考模型 {{reference}} 不一致。请使用与参考模型相同的共享坐标和地图转换导出。",
       "project-storey-offset": "楼层标高与参考模型 {{reference}} 不一致。导出前请将标高与参考模型对齐。",
       "project-origin-shift": "该模型的位置远离参考模型 {{reference}}。请检查单位并使用参考模型的共享原点。",
-      "project-discipline-misplaced": "该模型的专业与其部分构件（{{classes}}）不符，例如结构模型中的风管。可能是导出时范围或过滤器设置错误，或这些构件属于其他专业的模型。请检查导出过滤器，或将其移到正确的模型中。"
+      "project-discipline-misplaced": "该模型的专业与其部分构件（{{classes}}）不符，例如结构模型中的风管。可能是导出时范围或过滤器设置错误，或这些构件属于其他专业的模型。请检查导出过滤器，或将其移到正确的模型中。",
+      "revit-export-defaults": "文件似乎是用默认设置导出的：没有 IFC 类映射的构件变成了代理构件，并且未导出基本数量。请设置 IFC 类映射，开启“导出基本数量”，然后重新导出。",
+      "revit-shared-coordinates": "测量偏移似乎应用了两次（场地定位和地图转换各一次）。请只使用一个坐标基准导出，例如在较新的导出器中选择“共享坐标”。",
+      "tekla-no-storeys": "所有零件都位于同一标高。请在导出设置中将模型映射到建筑楼层，使每个零件归入所属楼层。",
+      "script-converter": "文件似乎由脚本或转换器生成：文件头为空、缺少 OwnerHistory，或文本编码损坏。请修正导出脚本或转换器设置。",
+      "guid-copy-cluster": "多个构件共用同一个 GlobalId，常见于复制的构件或组。请重新生成重复的 ID。",
+      "mapconversion-scale": "地图转换的比例与项目长度单位不一致，导致模型位置偏差 1000 倍。请将比例设为与单位一致（毫米为 0.001）。"
     },
     "why": {
       "structure": {
@@ -663,6 +670,14 @@
       "mep": {
         "RULE_MISSING_TYPE": "机电实践：管段和末端设备的尺寸与规格定义在其类型上（如 IfcDuctSegmentType）；没有类型，系统明细表将为空。"
       }
+    },
+    "title": "可能原因",
+    "tool": "由 {{tool}} 导出",
+    "toolVersion": "由 {{tool}} {{version}} 导出",
+    "evidence": "依据：{{rules}}",
+    "tools": {
+      "other": "其他工具",
+      "unknown": "未知工具"
     }
   },
   "message": {

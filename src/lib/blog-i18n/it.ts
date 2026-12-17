@@ -4952,6 +4952,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Modello IFC Duplex nel visualizzatore 3D con il badge dell'Health Score e il pannello di verifica che elenca le anomalie per regola",
         caption: "Il link di validate_ifc o open_in_3d_viewer: stesso modello, stesso punteggio e stesse anomalie nel browser.",
       },
@@ -5007,6 +5013,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Modello IFC in 3D accanto a una pianta sezionata dal modello nel pannello tavole",
         caption: "open_drawings: la pianta viene sezionata dal modello all'apertura della pagina.",
       },
@@ -21829,7 +21841,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "1. Apri il file IFC" },
       {
         type: "p",
-        text: "Trascina il file sulla pagina, oppure sceglilo con Open (Apri). Il modello compare in 3D e la verifica parte da sola. Al termine, il pulsante Validate (Valida) mostra il punteggio e il pannello sottostante elenca le tre segnalazioni che farebbero recuperare più punti.",
+        text: "Trascina il file sulla pagina, oppure sceglilo con Apri. Il modello compare in 3D e la verifica parte da sola. Al termine, il pulsante Valida mostra il punteggio e il pannello sottostante elenca le tre segnalazioni che farebbero recuperare più punti.",
       },
       {
         type: "image",
@@ -21849,7 +21861,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "2. Vedi in 3D gli elementi che non superano la verifica" },
       {
         type: "p",
-        text: "Premi Show in 3D (Mostra in 3D) su una segnalazione e scorri i suoi elementi con le frecce in alto. Ognuno viene selezionato nel modello e a destra si aprono i suoi attributi IFC, il piano e i set di proprietà, così vedi di quale muro o porta si tratta e cosa gli manca.",
+        text: "Premi Mostra in 3D su una segnalazione e scorri i suoi elementi con le frecce in alto. Ognuno viene selezionato nel modello e a destra si aprono i suoi attributi IFC, il piano e i set di proprietà, così vedi di quale muro o porta si tratta e cosa gli manca.",
       },
       {
         type: "image",
@@ -21897,7 +21909,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Le 44 regole sono le stesse per ogni modello. Ciò che chiede il tuo committente (una resistenza al fuoco su ogni muro, un codice di classificazione su ogni porta) va in un file IDS. Scegli Check (Verifica), poi Check against IDS (Verifica con IDS), e caricalo; gli esempi nella finestra permettono di provare senza averne uno. Vengono valutate tutte le faccette di IDS 1.0. ",
+          "Le 44 regole sono le stesse per ogni modello. Ciò che chiede il tuo committente (una resistenza al fuoco su ogni muro, un codice di classificazione su ogni porta) va in un file IDS. Scegli Verifica, poi Verifica con IDS, e caricalo; gli esempi nella finestra permettono di provare senza averne uno. Vengono valutate tutte le faccette di IDS 1.0. ",
           { cite: "ids" },
         ],
       },
@@ -21919,7 +21931,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "5. Esporta il report" },
       {
         type: "p",
-        text: "Export (Esporta) offre sei formati: il risultato completo in JSON, la tabella delle segnalazioni in CSV, un certificato, le segnalazioni in BCF per il tuo strumento di coordinamento, un report di consegna stampabile (stampalo in PDF) e una cartella di lavoro COBie 2.4. Filtra per gravità prima di scaricare se il destinatario ha bisogno solo degli errori.",
+        text: "Esporta offre sei formati: il risultato completo in JSON, la tabella delle segnalazioni in CSV, un certificato, le segnalazioni in BCF per il tuo strumento di coordinamento, un report di consegna stampabile (stampalo in PDF) e una cartella di lavoro COBie 2.4. Filtra per gravità prima di scaricare se il destinatario ha bisogno solo degli errori.",
       },
       {
         type: "image",

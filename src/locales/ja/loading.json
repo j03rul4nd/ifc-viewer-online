@@ -13,8 +13,15 @@
     "estimate": "これまでに完了したステップから推定（ファイルサイズで加重）",
     "announce": {
       "failed_other": "{{count}} 個のモデルの読み込みに失敗しました",
-      "failedLoads_other": "{{count}} 件の読み込みに失敗しました"
-    }
+      "failedLoads_other": "{{count}} 件の読み込みに失敗しました",
+      "failed_one": "{{count}} 個のモデルの読み込みに失敗しました",
+      "failedLoads_one": "{{count}} 件の読み込みに失敗しました"
+    },
+    "loadingMany_one": "{{count}} 個のモデルを読み込み中",
+    "loadingManyFiles_one": "{{count}} 個のファイルを読み込み中",
+    "queued_one": "{{count}} 件キュー待ち",
+    "held_one": "{{count}} 件保留中",
+    "failed_one": "{{count}} 件失敗"
   },
   "center": {
     "title": "モデルの読み込み",
@@ -33,20 +40,30 @@
       "queued_other": "{{count}} 件キュー待ち",
       "held_other": "{{count}} 件保留中",
       "loaded_other": "{{count}} 件読み込み済み",
-      "failed_other": "{{count}} 件失敗"
+      "failed_other": "{{count}} 件失敗",
+      "loading_one": "{{count}} 件読み込み中",
+      "queued_one": "{{count}} 件キュー待ち",
+      "held_one": "{{count}} 件保留中",
+      "loaded_one": "{{count}} 件読み込み済み",
+      "failed_one": "{{count}} 件失敗"
     },
     "cancelAll": "すべてキャンセル",
     "cancelAllConfirm_other": "{{count}} 件の読み込みをキャンセルしますか？",
     "yes": "はい",
     "no": "いいえ",
-    "clearFinished": "完了したものを消去"
+    "clearFinished": "完了したものを消去",
+    "cancelAllConfirm_one": "{{count}} 件の読み込みをキャンセルしますか？"
   },
   "batch": {
     "members": "{{loaded}} / {{total}} 読み込み済み",
     "failed_other": "{{count}} 件失敗",
     "unnamed_other": "{{count}} 個のモデル",
     "unnamedScans_other": "{{count}} 件のスキャン",
-    "unnamedMeshes_other": "{{count}} 個の 3D モデル"
+    "unnamedMeshes_other": "{{count}} 個の 3D モデル",
+    "failed_one": "{{count}} 件失敗",
+    "unnamed_one": "{{count}} 個のモデル",
+    "unnamedScans_one": "{{count}} 件のスキャン",
+    "unnamedMeshes_one": "{{count}} 個の 3D モデル"
   },
   "row": {
     "queuedAt": "キュー待ち · #{{position}}",
@@ -65,14 +82,20 @@
     "duplicate": "シーン内の既存のモデルと同じ内容です",
     "duplicateScan": "シーン内の既存のスキャンと同じ内容です",
     "duplicateMesh": "シーン内の既存の 3D モデルと同じ内容です",
-    "retrying": "{{attempt}} 回目の試行"
+    "retrying": "{{attempt}} 回目の試行",
+    "objects_one": "{{value}} オブジェクト"
   },
   "counter": {
     "classes_other": "{{value}} クラス",
     "entities_other": "{{value}} エンティティ",
     "items_other": "{{value}} 項目",
     "points_other": "{{value}} 点",
-    "files_other": "{{value}} ファイル"
+    "files_other": "{{value}} ファイル",
+    "classes_one": "{{value}} クラス",
+    "entities_one": "{{value}} エンティティ",
+    "items_one": "{{value}} 項目",
+    "points_one": "{{value}} 点",
+    "files_one": "{{value}} ファイル"
   },
   "actions": {
     "cancel": "読み込みをキャンセル",
@@ -314,7 +337,9 @@
     "clear": "キャッシュを消去",
     "clearConfirm_other": "キャッシュされた {{count}} 個のモデルを削除しますか？",
     "yes": "はい",
-    "no": "いいえ"
+    "no": "いいえ",
+    "total_one": "{{count}} 個のモデル · {{size}}",
+    "clearConfirm_one": "キャッシュされた {{count}} 個のモデルを削除しますか？"
   },
   "firstLoad": {
     "batchTitle_other": "{{name}} — {{total}} 個中 {{loaded}} 個のモデル",
@@ -324,7 +349,8 @@
     "cancelBatch": "すべてキャンセル",
     "elapsed": "経過 {{time}}",
     "eta": "残り約 {{time}}",
-    "dismiss": "閉じる"
+    "dismiss": "閉じる",
+    "batchTitle_one": "{{name}} — {{total}} 個中 {{loaded}} 個のモデル"
   },
   "scene": {
     "title": "読み込み中 · {{count}}",
@@ -350,7 +376,8 @@
     "resumedSome": "保留中だったものをキューに戻しました。",
     "many_other": "{{count}} 個のファイルはすでにシーンにあるか、読み込み中です",
     "quoted": "「{{name}}」",
-    "loadAnyway": "それでも重複して読み込む"
+    "loadAnyway": "それでも重複して読み込む",
+    "many_one": "{{count}} 個のファイルはすでにシーンにあるか、読み込み中です"
   },
   "validationOnly": {
     "action": "3D なしで検証",

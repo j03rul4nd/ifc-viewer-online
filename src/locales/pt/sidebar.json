@@ -157,7 +157,42 @@
       "bcnId": "Ref. Ajuntament",
       "contextNoteBcn": "Envolvente do inventário de árvores da Câmara de Barcelona — contexto, não faz parte do seu modelo. Nada disto é validado nem exportado.",
       "seededId": "ID",
-      "contextNoteSeeded": "Gerado pelo visualizador para completar a cena — não são dados nem fazem parte do seu modelo. Nada disto é validado nem exportado."
+      "contextNoteSeeded": "Gerado pelo visualizador para completar a cena — não são dados nem fazem parte do seu modelo. Nada disto é validado nem exportado.",
+      "source": {
+        "title": "Fonte",
+        "dataset": "Conjunto de dados",
+        "date": "Data",
+        "retrieved": "obtido em {{date}}",
+        "resolution": "Resolução",
+        "method": "Método",
+        "heightClass": "Altura",
+        "transforms": "Transformações",
+        "licence": "Licença",
+        "class": {
+          "observed": "Observado",
+          "reconstructed": "Reconstruído",
+          "attribute-derived": "Derivado de atributo",
+          "interpolated": "Interpolado",
+          "visual-only": "Apenas visual"
+        },
+        "attr": {
+          "geometry": "Geometria de",
+          "height": "Altura de",
+          "levels": "Pisos de",
+          "use": "Uso de",
+          "date": "Data de",
+          "species": "Espécie de"
+        },
+        "xf": {
+          "Clipped": "recortado",
+          "Simplified": "simplificado",
+          "Deduped": "sem duplicados",
+          "Snapped": "ajustado",
+          "Draped": "sobre o terreno",
+          "Suppressed": "suprimido",
+          "HeightFromPrior": "altura pelo valor típico do bairro"
+        }
+      }
     }
   },
   "ui": {

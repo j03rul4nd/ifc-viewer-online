@@ -97,7 +97,7 @@
     "property": "propriété",
     "classification": "classification",
     "material": "matériau",
-    "partOf": "partOf"
+    "partOf": "partie de"
   },
   "collapsed": {
     "noFile": "aucun fichier",
@@ -150,7 +150,7 @@
     "someModelsFailed": "{{count}} modèles sur {{total}} n'ont pas pu être vérifiés.",
     "checkFailed": "Échec de la vérification IDS",
     "bufferUnavailable": "Le buffer source IFC n'est pas disponible. Rechargez le fichier .ifc.",
-    "untitled": "untitled.ids",
+    "untitled": "sans-titre.ids",
     "orphaned": "La vérification précédente a été interrompue — relancez-la.",
     "largeModel": "Ce modèle fait {{mb}} Mo. Sa vérification peut consommer beaucoup de mémoire et être lente. Continuer ?"
   },

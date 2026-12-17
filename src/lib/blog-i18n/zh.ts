@@ -4244,6 +4244,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3D 查看器中的 Duplex IFC 模型，带 Health Score 徽章和按规则列出问题的校验面板",
         caption: "validate_ifc 或 open_in_3d_viewer 生成的链接：浏览器中是同一个模型、同样的评分和问题。",
       },
@@ -4296,6 +4302,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3D 中的 IFC 模型，旁边是图纸面板中从模型剖切出的平面图",
         caption: "open_drawings：页面打开时即从模型剖切出平面图。",
       },
@@ -18861,7 +18873,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "1. 打开 IFC 文件" },
       {
         type: "p",
-        text: "把文件拖到页面上，或通过 Open（打开）选择文件。模型以 3D 显示，检查自动开始。检查结束后，Validate（验证）按钮显示评分，下方面板列出修复后能挽回最多分数的三个问题。",
+        text: "把文件拖到页面上，或通过 打开选择文件。模型以 3D 显示，检查自动开始。检查结束后，验证按钮显示评分，下方面板列出修复后能挽回最多分数的三个问题。",
       },
       {
         type: "image",
@@ -18881,7 +18893,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "2. 在 3D 中查看不合格构件" },
       {
         type: "p",
-        text: "在某个问题上点击 Show in 3D（在 3D 中显示），用顶部的箭头逐个查看相关构件。每个构件都会在模型中被选中，右侧打开它的 IFC 属性、所在楼层和属性集，你能看清是哪一面墙或哪一扇门，以及缺了什么。",
+        text: "在某个问题上点击 在 3D 中显示，用顶部的箭头逐个查看相关构件。每个构件都会在模型中被选中，右侧打开它的 IFC 属性、所在楼层和属性集，你能看清是哪一面墙或哪一扇门，以及缺了什么。",
       },
       {
         type: "image",
@@ -18926,7 +18938,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "44 条规则对每个模型都一样。客户的要求（每面墙都有耐火等级，每扇门都有分类编码）写在 IDS 文件里。选择 Check（检查），再选 Check against IDS（按 IDS 检查），然后加载文件；没有 IDS 文件也可以用对话框里的示例试一试。IDS 1.0 的所有 facet 都会被评估。",
+          "44 条规则对每个模型都一样。客户的要求（每面墙都有耐火等级，每扇门都有分类编码）写在 IDS 文件里。选择 检查，再选 按 IDS 检查，然后加载文件；没有 IDS 文件也可以用对话框里的示例试一试。IDS 1.0 的所有 facet 都会被评估。",
           { cite: "ids" },
         ],
       },
@@ -18948,7 +18960,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "5. 导出报告" },
       {
         type: "p",
-        text: "Export（导出）提供六种格式：完整结果 JSON、问题表 CSV、证书、供协调工具使用的 BCF 问题、可打印的交付报告（可打印为 PDF）以及 COBie 2.4 工作簿。如果接收方只需要错误，下载前先按严重程度筛选。",
+        text: "导出提供六种格式：完整结果 JSON、问题表 CSV、证书、供协调工具使用的 BCF 问题、可打印的交付报告（可打印为 PDF）以及 COBie 2.4 工作簿。如果接收方只需要错误，下载前先按严重程度筛选。",
       },
       {
         type: "image",

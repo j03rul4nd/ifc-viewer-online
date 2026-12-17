@@ -305,7 +305,8 @@
         "schema": "สคีมา",
         "version": "รุ่น"
       },
-      "supersededNote_other": "ไฟล์เดียวกันฉบับเก่า {{count}} ฉบับ"
+      "supersededNote_other": "ไฟล์เดียวกันฉบับเก่า {{count}} ฉบับ",
+      "supersededNote_one": "เวอร์ชันเก่าของไฟล์เดียวกัน 1 รายการ"
     },
     "documents": {
       "title": "เอกสาร · {{count}}",

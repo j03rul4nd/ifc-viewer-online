@@ -157,7 +157,42 @@
       "bcnId": "バルセロナ市の参照番号",
       "contextNoteBcn": "周辺はバルセロナ市の街路樹台帳のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
       "seededId": "ID",
-      "contextNoteSeeded": "シーンを補うためにビューアーが生成したものです。データではなく、あなたのモデルの一部でもありません。検証も書き出しもされません。"
+      "contextNoteSeeded": "シーンを補うためにビューアーが生成したものです。データではなく、あなたのモデルの一部でもありません。検証も書き出しもされません。",
+      "source": {
+        "title": "出典",
+        "dataset": "データセット",
+        "date": "日付",
+        "retrieved": "{{date}} に取得",
+        "resolution": "解像度",
+        "method": "手法",
+        "heightClass": "高さ",
+        "transforms": "変換",
+        "licence": "ライセンス",
+        "class": {
+          "observed": "観測",
+          "reconstructed": "再構築",
+          "attribute-derived": "属性から推定",
+          "interpolated": "補間",
+          "visual-only": "表示のみ"
+        },
+        "attr": {
+          "geometry": "ジオメトリの出典",
+          "height": "高さの出典",
+          "levels": "階数の出典",
+          "use": "用途の出典",
+          "date": "日付の出典",
+          "species": "樹種の出典"
+        },
+        "xf": {
+          "Clipped": "切り抜き",
+          "Simplified": "簡略化",
+          "Deduped": "重複除去",
+          "Snapped": "スナップ",
+          "Draped": "地形に投影",
+          "Suppressed": "抑制",
+          "HeightFromPrior": "高さは地区の標準値から"
+        }
+      }
     }
   },
   "ui": {

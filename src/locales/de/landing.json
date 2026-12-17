@@ -381,7 +381,7 @@
     "seeAll_other": "Alle {{count}} ansehen"
   },
   "footer": {
-    "poweredBy": "Powered by IFC.js",
+    "poweredBy": "Basiert auf IFC.js",
     "openSource": "Open Source",
     "copyright": "IFC Viewer Online © 2026",
     "builtWith": "Erstellt mit @thatopen/components · three.js · web-ifc",

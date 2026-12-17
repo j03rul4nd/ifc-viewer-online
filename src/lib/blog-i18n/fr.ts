@@ -5013,6 +5013,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Maquette IFC Duplex dans la visionneuse 3D avec le badge Health Score et le panneau de validation listant les anomalies par règle",
         caption: "Le lien de validate_ifc ou open_in_3d_viewer : la même maquette, la même note et les mêmes anomalies dans le navigateur.",
       },
@@ -5068,6 +5074,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Maquette IFC en 3D à côté d'un plan d'étage coupé dans le panneau des plans",
         caption: "open_drawings : le plan est coupé dans la maquette à l'ouverture de la page.",
       },
@@ -21844,7 +21856,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "1. Ouvrir le fichier IFC" },
       {
         type: "p",
-        text: "Faites glisser le fichier sur la page, ou choisissez-le avec Open (Ouvrir). La maquette s’affiche en 3D et le contrôle démarre tout seul. Quand il se termine, le bouton Validate (Valider) affiche la note et le panneau en dessous liste les trois problèmes qui feraient regagner le plus de points.",
+        text: "Faites glisser le fichier sur la page, ou choisissez-le avec Ouvrir. La maquette s’affiche en 3D et le contrôle démarre tout seul. Quand il se termine, le bouton Valider affiche la note et le panneau en dessous liste les trois problèmes qui feraient regagner le plus de points.",
       },
       {
         type: "image",
@@ -21864,7 +21876,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "2. Voir les éléments en défaut en 3D" },
       {
         type: "p",
-        text: "Appuyez sur Show in 3D (Afficher en 3D) sur un problème et parcourez ses éléments avec les flèches en haut. Chacun est sélectionné dans la maquette, et ses attributs IFC, son niveau et ses jeux de propriétés s’ouvrent à droite : vous voyez de quel mur ou de quelle porte il s’agit et ce qui lui manque.",
+        text: "Appuyez sur Voir en 3D sur un problème et parcourez ses éléments avec les flèches en haut. Chacun est sélectionné dans la maquette, et ses attributs IFC, son niveau et ses jeux de propriétés s’ouvrent à droite : vous voyez de quel mur ou de quelle porte il s’agit et ce qui lui manque.",
       },
       {
         type: "image",
@@ -21912,7 +21924,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les 44 règles sont les mêmes pour toutes les maquettes. Ce que demande votre client (un degré de résistance au feu sur chaque mur, un code de classification sur chaque porte) va dans un fichier IDS. Choisissez Check (Contrôler), puis Check against IDS (Contrôler selon un IDS), et chargez-le ; les exemples de la fenêtre permettent d’essayer sans fichier. Toutes les facettes de l’IDS 1.0 sont évaluées. ",
+          "Les 44 règles sont les mêmes pour toutes les maquettes. Ce que demande votre client (un degré de résistance au feu sur chaque mur, un code de classification sur chaque porte) va dans un fichier IDS. Choisissez Vérifier, puis Vérifier avec un IDS, et chargez-le ; les exemples de la fenêtre permettent d’essayer sans fichier. Toutes les facettes de l’IDS 1.0 sont évaluées. ",
           { cite: "ids" },
         ],
       },

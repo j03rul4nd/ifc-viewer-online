@@ -278,7 +278,7 @@
     "iso19650": "ISO",
     "classification": "Class.",
     "mep": "MEP",
-    "clash": "Clash"
+    "clash": "Col."
   },
   "customProfile": {
     "title": "Novo perfil personalizado",
@@ -651,7 +651,13 @@
       "project-georef-mismatch": "A georreferenciação difere do modelo de referência {{reference}}. Exporte com as mesmas coordenadas partilhadas e conversão de mapa que a referência.",
       "project-storey-offset": "Os níveis de piso diferem do modelo de referência {{reference}}. Alinhe os níveis com a referência antes de exportar.",
       "project-origin-shift": "Este modelo está colocado longe do modelo de referência {{reference}}. Verifique as unidades e use a origem partilhada da referência.",
-      "project-discipline-misplaced": "A disciplina deste modelo não corresponde a alguns dos seus elementos ({{classes}}), p. ex. condutas num modelo de estrutura. Provavelmente foi exportado com âmbito ou filtro errados, ou esses elementos pertencem ao modelo de outra disciplina. Reveja o filtro de exportação ou mova-os para o modelo correto."
+      "project-discipline-misplaced": "A disciplina deste modelo não corresponde a alguns dos seus elementos ({{classes}}), p. ex. condutas num modelo de estrutura. Provavelmente foi exportado com âmbito ou filtro errados, ou esses elementos pertencem ao modelo de outra disciplina. Reveja o filtro de exportação ou mova-os para o modelo correto.",
+      "revit-export-defaults": "O ficheiro parece exportado com as definições predefinidas: os elementos sem mapeamento de classe IFC passaram a proxies e as quantidades base estavam desativadas. Configure o mapeamento de classes IFC, ative \"Exportar quantidades base\" e volte a exportar.",
+      "revit-shared-coordinates": "O desvio topográfico parece aplicado duas vezes (na colocação do local e na conversão de mapa). Exporte com uma única base de coordenadas, por exemplo \"Coordenadas partilhadas\" com um exportador recente.",
+      "tekla-no-storeys": "Todas as peças estão num só nível. Associe o modelo aos pisos do edifício nas definições de exportação para que cada peça fique no seu piso.",
+      "script-converter": "O ficheiro parece escrito por um script ou conversor: o cabeçalho está vazio, falta OwnerHistory ou a codificação do texto está danificada. Corrija o script de exportação ou as definições do conversor.",
+      "guid-copy-cluster": "Vários elementos partilham o mesmo GlobalId, o que é típico de elementos ou grupos copiados. Gere de novo os identificadores duplicados.",
+      "mapconversion-scale": "A escala da conversão de mapa não corresponde à unidade de comprimento do projeto, por isso o modelo fica deslocado por um fator de 1000. Ajuste a escala à unidade (0,001 para milímetros)."
     },
     "why": {
       "structure": {
@@ -664,6 +670,14 @@
       "mep": {
         "RULE_MISSING_TYPE": "Prática MEP: troços e terminais são dimensionados e especificados no seu tipo (p. ex. IfcDuctSegmentType); sem ele, as tabelas de sistemas ficam vazias."
       }
+    },
+    "title": "Causa provável",
+    "tool": "Exportado de {{tool}}",
+    "toolVersion": "Exportado de {{tool}} {{version}}",
+    "evidence": "Com base em: {{rules}}",
+    "tools": {
+      "other": "outra ferramenta",
+      "unknown": "uma ferramenta desconhecida"
     }
   },
   "message": {

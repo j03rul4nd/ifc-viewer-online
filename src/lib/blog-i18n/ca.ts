@@ -4957,6 +4957,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-3d-viewer-health-score.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-3d-viewer-health-score.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Model IFC Duplex al visor 3D amb el distintiu del Health Score i el tauler de validació amb les incidències per regla",
         caption: "L'enllaç de validate_ifc o open_in_3d_viewer: el mateix model, la mateixa nota i les mateixes incidències al navegador.",
       },
@@ -5012,6 +5018,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         src: "blog/images/ifc-mcp-server-drawings-floor-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan-800.webp", width: 800 },
+          { src: "blog/images/ifc-mcp-server-drawings-floor-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Model IFC en 3D al costat d'una planta tallada del model al tauler de plànols",
         caption: "open_drawings: la planta es talla del model en obrir la pàgina.",
       },
@@ -21810,7 +21822,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "2. Veu els elements que fallen en 3D" },
       {
         type: "p",
-        text: "Prem Show in 3D (Mostra en 3D) en una incidència i recorre'n els elements amb les fletxes de la part superior. Cadascun es selecciona al model i s'obren a la dreta els seus atributs IFC, la planta i els conjunts de propietats, així que veus quina paret o porta és i què li falta.",
+        text: "Prem Veure en 3D en una incidència i recorre'n els elements amb les fletxes de la part superior. Cadascun es selecciona al model i s'obren a la dreta els seus atributs IFC, la planta i els conjunts de propietats, així que veus quina paret o porta és i què li falta.",
       },
       {
         type: "image",
@@ -21858,7 +21870,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les 44 regles són les mateixes per a tots els models. El que demana el client (una resistència al foc a cada paret, un codi de classificació a cada porta) va en un fitxer IDS. Tria Check, després Check against IDS, i carrega'l; els exemples del diàleg permeten provar-ho sense tenir-ne cap. S'avaluen totes les facetes d'IDS 1.0. ",
+          "Les 44 regles són les mateixes per a tots els models. El que demana el client (una resistència al foc a cada paret, un codi de classificació a cada porta) va en un fitxer IDS. Tria Revisar, després Comprovar amb IDS, i carrega'l; els exemples del diàleg permeten provar-ho sense tenir-ne cap. S'avaluen totes les facetes d'IDS 1.0. ",
           { cite: "ids" },
         ],
       },
