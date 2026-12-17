@@ -82,7 +82,7 @@ export function MapAttribution({ attributions }: { attributions: readonly string
       data-testid="geo-attribution"
     >
       {open ? (
-        <div className="px-2 py-1 rounded-[6px] text-[9.5px] leading-tight text-[var(--text-dim)] bg-[rgba(10,10,14,0.72)] border border-[var(--border)]">
+        <div className="px-2 py-1 rounded-[6px] text-[9.5px] leading-tight text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border)]">
           <a href={OSM_COPYRIGHT} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
             {t('attribution.licence')}
           </a>
@@ -99,7 +99,7 @@ export function MapAttribution({ attributions }: { attributions: readonly string
       ) : (
         <button
           type="button"
-          className="px-1.5 py-0.5 rounded-full text-[9.5px] leading-tight text-[var(--text-dim)] bg-[rgba(10,10,14,0.6)] border border-[var(--border)] hover:text-[var(--text)]"
+          className="px-1.5 py-0.5 rounded-full text-[9.5px] leading-tight text-[var(--text-dim)] bg-[color-mix(in_srgb,var(--bg-surface)_92%,transparent)] border border-[var(--border)] hover:text-[var(--text)]"
           aria-label={t('attribution.show')}
           title={t('attribution.show')}
           onClick={() => setOpen(true)}
