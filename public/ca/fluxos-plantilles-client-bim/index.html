@@ -264,13 +264,13 @@
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
 select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
 .lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:var(--lc-text)}
@@ -321,7 +321,7 @@ footer a:hover{color:var(--lc-text)!important}
 <body>
   <header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="/ca/" class="lc-logo">IFC Viewer Online</a>
+      <a href="/ca/" class="lc-logo"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg><span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="Menú principal">
         <a href="/ca/">Visor</a>
         <a href="/ca/per-a-constructores/">Solucions</a>

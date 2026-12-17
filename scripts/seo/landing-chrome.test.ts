@@ -161,6 +161,6 @@ describe('landing chrome', () => {
 
   it('chrome CSS uses the radius tokens, not literal 8px/10px', () => {
     expect(CHROME_CSS).not.toMatch(/border-radius:\s*(8|10)px/)
-    expect(CHROME_CSS).toMatch(/--r-ctl:4px/)
+    expect(CHROME_CSS).toMatch(/--r-ctl:8px/)
   })
 })

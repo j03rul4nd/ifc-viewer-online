@@ -185,13 +185,13 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export const CHROME_CSS = `<style data-landing-chrome>
 ${TOKEN_CSS}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid ${TOKENS.line};border-radius:var(--r-ctl);background:transparent;color:${TOKENS.text2};cursor:pointer}
 .lc-theme:hover{color:${TOKENS.text}}
 .lc-theme:focus-visible{outline:2px solid ${TOKENS.accentText};outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:${TOKENS.canvas};border-bottom:1px solid ${TOKENS.line}}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:${TOKENS.text};font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:${TOKENS.text};font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:${TOKENS.text2};font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:${TOKENS.text}}
@@ -245,11 +245,14 @@ export const THEME_HEAD = `<script data-landing-chrome>try{var t=localStorage.ge
 /** The switch in the header (same key as /pricing/). */
 export const THEME_SWITCH = `<script data-landing-chrome>document.querySelectorAll('[data-lc-theme]').forEach(function(b){b.addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})})</script>`
 
+/** The mark of the app and of /pricing/, in this header's own colour tokens. */
+const LOGO = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg>'
+
 export function renderHeader(l: Lang): string {
   const c = COPY[l], k = chromeLinks(l)
   return `<header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="${home(l)}" class="lc-logo">IFC Viewer Online</a>
+      <a href="${home(l)}" class="lc-logo">${LOGO}<span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="${esc(c.menu)}">
         ${k.nav.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
       </nav>
