@@ -13,8 +13,8 @@ import { productFilm } from './blog-films'
 //   - Prices of other vendors only where their official page shows one, with
 //     the date it was read. Our own prices are the planned ones of /pricing/.
 //   - Every picture is a capture of the design preview with sample data,
-//     in the language of the page (blog-localized-shots.ts). The live-* ones say
-//     in their caption that they are in Spanish.
+//     in the language of the page (blog-localized-shots.ts). The live-* ones
+//     show a test on a local server, and say so in their caption.
 //
 // One query, one page (no overlap with what already ranks):
 //   "ifc clash detection" / "clash detection online"     → ifc-clash-detection-browser
@@ -60,7 +60,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
     categorySlug: 'tools',
     readTimeMin: 8,
     heroImage: 'blog/images/live-clash-hotel-vela-groups.jpg',
-    heroAlt: 'Clash detection in the browser on the three Hotel Vela IFC models: 117 clashes in 50 groups, listed next to the 3D model',
+    heroAlt: 'Clash detection in the browser on the three Hotel Vela IFC models: 109 clashes in 50 groups, listed next to the 3D model',
     heroCredit: 'IFC Viewer Online',
     keywords: ['IFC clash detection', 'clash detection online', 'clash detection in the browser', 'Navisworks alternative for clashes', 'BIM clash detection', 'clearance clash IFC', 'clash matrix', 'BCF clash'],
     references: [SOLIBRI, PRICING],
@@ -102,7 +102,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       },
       { type: 'p', text: 'Tests are arranged in a matrix: which model or discipline against which, which IFC classes and systems, with what tolerance. The matrix is saved and reused on the next project, and there are templates per building type (housing, offices, hospital, industrial, infrastructure) that only create the tests for the disciplines you have loaded.' },
       shot('clash-detection-test-matrix', 1600, 982, 'Clash test matrix: architecture against structure and MEP, with tolerances', 'Design preview with sample data. With the rules of the current version, the default matrix leaves 109 clashes.'),
-      { type: 'p', text: 'On the federated sample model (Hotel Vela: architecture, structure and MEP, 1,987 elements) the default matrix finds 117 clashes in 48 groups in 2.2 seconds: the roof against the air handling unit, the curtain wall against the slab, supply risers 1 mm from the slab. What you would expect to find.' },
+      { type: 'p', text: 'On the federated sample model (Hotel Vela: architecture, structure and MEP, 1,987 elements) the default matrix finds 109 clashes in 50 groups in 2 seconds: the roof against the air handling unit, the curtain wall against the slab, supply risers 1 mm from the slab. What you would expect to find.' },
       { type: 'h2', text: 'Removing the noise with ignore rules' },
       { type: 'p', text: 'Back to the tower. Two rules switched on by default, "insulation against wall or slab" and "façade against its framing", hide 1,569 of the 4,827 results. Others can be switched on (finishes against slab, same class, overlaps under 20 mm, furniture), and you can write your own by IFC class and by words in the name.' },
       shot('clash-detection-ignore-rules-1569-hidden', 1600, 982, 'Ignore rules applied to the tower: 1,569 clash results hidden', 'Design preview with sample data. Rules hide, they do not delete: you can show what is hidden at any time.'),
@@ -129,7 +129,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
           'Project: assign it to a person with a due date (it travels in the BCF as AssignedTo and DueDate), and the whole team sees the same states.',
         ],
       },
-      shot('live-clash-focus-create-issue', 1600, 1000, 'A curtain wall crossing a floor slab by 339 mm, focused in 3D, with the GlobalId of both elements and the button to create an issue', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet. Assigning, sharing states and creating issues belong to the Project plan.'),
+      shot('live-clash-focus-create-issue', 1600, 1000, 'A curtain wall crossing a floor slab by 339 mm, focused in 3D, with the GlobalId of both elements and the button to create an issue', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet. Assigning, sharing states and creating issues belong to the Project plan.'),
       { type: 'p', text: ['Not sure whether to use BCF 2.1 or 3.0? We have a ', { text: 'comparison of how each stores the camera', to: 'bcf-2-1-vs-3-0-viewpoints' }, '.'] },
       { type: 'h2', text: 'A report you can show' },
       { type: 'p', text: 'The coordination report carries the 10 most expensive clashes with their pictures, the trend, the estimated total and the breakdown by test, storey and person. It is printable HTML: save it as PDF and attach it to the minutes.' },
@@ -234,7 +234,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       shot('subcontractor-requirements-link-what-to-fix', 1600, 1406, 'The page the supplier sees: their model does not meet the requirements, what to fix and how', 'Design preview with sample data. Checking with the link is free today; the contractor\'s branding and the receipt belong to the Reception plan.'),
       { type: 'p', text: 'The rules are not the same at every stage: S2 does not ask for what S4 asks for. In the company rule library (preview, Project plan) each rule carries its ISO 19650 stage, someone other than the author approves each version, and before a rule changes you see which elements the change affects. The link your subcontractors receive always points to the version approved for the current stage; old links do not break.' },
       { type: 'p', text: ['With the Reception plan (preview) the same page also delivers the file: the supplier checks it, presses send and gets a receipt with the SHA-256 fingerprint of the file, then sees your decision on their own deliveries. More on that page in ', { text: 'an upload page for suppliers without an account', to: 'supplier-ifc-upload-page-no-account' }, '.'] },
-      shot('live-supplier-upload-check', 1320, 1480, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted, and a receipt with the SHA-256 of the file', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet. Server deliveries belong to the Reception plan.'),
+      shot('live-supplier-upload-check', 1320, 1616, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted, and a receipt with the SHA-256 of the file', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet. Server deliveries belong to the Reception plan.'),
       shot('rule-version-effect-subcontractor-link', 1600, 1406, 'Effect of a new rule version on the model, and the link for subcontractors with the approved version', 'Design preview with sample data.'),
       { type: 'p', text: 'That alone means less rubbish reaches you. The rest of this post is what we are preparing for the receiving side.' },
       { type: 'h2', text: 'The project at a glance (preview)' },
@@ -244,11 +244,11 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: ['When a delivery fails, "IfcSystem: 9 elements" is not enough: the supplier will call you anyway. Each failing rule lists which elements (with GlobalId and storey), a button to see them in 3D and a link to the free guide on how to fix it in their tool (the ', { text: 'fix guides', href: `${SITE}/fix/` }, ').'] },
       shot('reception-reason-element-3d-fix', 1600, 1406, 'Reason for returning a delivery, with the failing elements, a 3D view and the link to the fix', 'Design preview with sample data.'),
       { type: 'p', text: 'To review several deliveries in a row there is a queue with keyboard shortcuts (A to accept, D to return, J and K for next and previous) and the history of each delivery: v1 returned, v2 corrected, v3 accepted, with the note of each version.' },
-      shot('live-reception-delivery-detail', 1256, 1464, 'One delivery opened: two versions side by side, the ISO 19650 name field by field, the score against the minimum and the reason it was returned', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet.'),
+      shot('live-reception-delivery-detail', 1360, 1740, 'One delivery opened: two versions side by side, the ISO 19650 name field by field, the score against the minimum and the reason it was returned', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet.'),
       { type: 'p', text: 'When you return a delivery, the reasons come pre-selected from the failures themselves; you add a note if you want.' },
       { type: 'h2', text: 'A record of every delivery (preview)' },
       { type: 'p', text: 'Every delivery and every decision goes into a log with the date, the author and the SHA-256 fingerprint of the file, chained to the previous line. If someone edits a line, the chain breaks and it shows. It exports to CSV, to file in your CDE or for an audit.' },
-      shot('live-reception-register-chain', 1600, 1025, 'Delivery log of a project with 16 entries, the SHA-256 of each file, and the chain recalculated in the browser and found intact', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet.'),
+      shot('live-reception-register-chain', 1600, 1500, 'Delivery log of a project with 16 entries, the SHA-256 of each file, and the chain recalculated in the browser and found intact', 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet.'),
       { type: 'p', text: 'It settles what usually ends in an argument: what each supplier delivered, and when.' },
       { type: 'h2', text: 'A report for site management (preview)' },
       { type: 'p', text: 'On Friday, a summary you can read in three minutes: models received and expected, who complies, what fails, who is improving and what to ask of each one. Ready to copy or print.' },
