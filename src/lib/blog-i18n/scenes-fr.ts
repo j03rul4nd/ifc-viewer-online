@@ -14,6 +14,10 @@ registerSceneCopy('fr', {
     wallpset: ["Ce qu’un fichier IFC sait d’un seul mur", "Un mur extérieur sort du bâtiment avec ses propriétés. IsExternal et LoadBearing viennent de son type ; FireRating n’y est pas."],
     adrift: ["Un modèle en mer, et son retour à terre", "Un modèle de bureaux exporté sans coordonnées réelles dérive en mer. Avec les siennes, E 292082.40, N 5630531.30, il se pose sur sa parcelle à Aix-la-Chapelle, parmi ses voisins."],
     storm: ["Deux heures de forte pluie autour d’un bâtiment IFC", "120 mm de pluie en deux heures sur le terrain réel d’un site d’Aix-la-Chapelle. L’eau s’accumule dans les points bas et devant le bâtiment. C’est une indication, pas une étude certifiée."],
+    takeoff: ["Trois dalles avec un volume, huit sans", "Les 11 IfcSlab d’un immeuble de bureaux sortent du modèle. Trois portent un NetVolume de 79,62 m³ chacune, soit 238,87 m³. Les huit autres n’ont aucune quantité : une simple somme les oublierait."],
+    airvol: ["Combien d’air dans une salle de réunion", "Surface au sol par hauteur libre : 35,57 m² × 3,35 m = 119,14 m³ d’air dans une salle d’un vrai modèle IFC de bureaux."],
+    solar: ["L’ombre d’un bâtiment en juin et en décembre", "L’ombre d’un immeuble de bureaux de 14,6 m de haut à Aix-la-Chapelle à midi solaire, sur terrain plat : 7,5 m le 21 juin et 51,6 m le 21 décembre. Chaque carreau mesure 10 m."],
+    clear: ["Hauteur libre et hauteur d’étage dans une coupe", "Façade ouverte, on lit deux hauteurs entre les mêmes dalles : 3,35 m libres et 3,55 m de sol à sol. L’écart est la dalle de 0,20 m."],
   },
   stills: {
     'ifc-export-missing-walls': ["Immeuble de bureaux aux étages séparés ; les murs de l’étage 01 ont disparu et une étiquette indique IfcWall", "Les 21 murs d’un étage n’ont pas survécu à l’export. Sans comptage par classe, on passe facilement à côté."],
@@ -36,6 +40,8 @@ registerSceneCopy('fr', {
     'ifc-dxf-drawing-aligned-two-points': ["Plan du rez-de-chaussée sur une feuille blanche au-dessus de l’étage ouvert, reliés par deux points verts", "Cliquez deux angles sur le plan et les deux mêmes sur le modèle. Ils donnent la position, la rotation et l’échelle."],
     'ifc-vs-glb-window-data': ["La même fenêtre deux fois : un maillage GLB gris et une fenêtre IFC étiquetée IfcWindow, 1.75 × 1.30 m", "Les deux conviennent à une fiche produit. Seul l’IFC indique au logiciel de l’architecte que c’est une fenêtre, et ses dimensions."],
     'ifc-fragments-convert-once': ["Un bâtiment IFC à gauche relié par trois lignes à trois copies vertes légères marquées .frag", "L’étape lente, la lecture de l’IFC, n’a lieu qu’une fois. Les visites suivantes chargent le fichier Fragments déjà converti."],
+    'ifc-slabs-missing-net-volume': ["Dalles sorties d’un immeuble de bureaux : trois en vert avec l’étiquette 79,62 m³, les autres en rouge avec NetVolume —", "Les dalles vertes portent leur volume net dans le fichier. Les rouges n’en ont pas : mesurez-les à la main ou réexportez avec les quantités de base."],
+    'ifc-room-floor-area-times-height': ["Rez-de-chaussée d’un immeuble de bureaux avec une salle de réunion en vert et les étiquettes 35,57 m² et 3,35 m", "Les deux nombres qu’il faut pour un volume : la surface au sol et une hauteur que vous choisissez."],
   },
   ads: {
     'ad-health': ["Health Score : quoi corriger d’abord", "Une note pour la santé de la maquette, et les règles derrière."],

@@ -14,6 +14,10 @@ registerSceneCopy('de', {
     wallpset: ["Was eine IFC-Datei über eine einzige Wand weiß", "Eine Außenwand tritt mit ihren Eigenschaften aus dem Gebäude. IsExternal und LoadBearing kommen vom Typ; FireRating fehlt."],
     adrift: ["Ein Modell im Meer und sein Weg nach Hause", "Ein Büromodell ohne echte Koordinaten treibt im Meer. Mit den richtigen, E 292082.40, N 5630531.30, landet es auf seinem Grundstück in Aachen, mitten zwischen den Nachbarn."],
     storm: ["Zwei Stunden Starkregen um ein IFC-Gebäude", "120 mm Regen in zwei Stunden auf dem echten Gelände eines Areals in Aachen. Das Wasser sammelt sich in den Senken und vor dem Gebäude. Eine Orientierung, kein zertifiziertes Gutachten."],
+    takeoff: ["Drei Decken mit Volumen, acht ohne", "Die 11 IfcSlab eines Bürogebäudes verlassen das Modell. Drei tragen ein NetVolume von je 79,62 m³, zusammen 238,87 m³. Die anderen acht haben keine Mengen, eine einfache Summe würde sie also übergehen."],
+    airvol: ["Wie viel Luft in einen Besprechungsraum passt", "Bodenfläche mal lichte Höhe: 35,57 m² × 3,35 m = 119,14 m³ Luft in einem Besprechungsraum eines echten IFC-Büromodells."],
+    solar: ["Der Schatten eines Gebäudes im Juni und im Dezember", "Der Schatten eines 14,6 m hohen Bürogebäudes in Aachen beim Sonnenhöchststand, auf ebenem Gelände: 7,5 m am 21. Juni und 51,6 m am 21. Dezember. Ein Rasterfeld misst 10 m."],
+    clear: ["Lichte Höhe und Geschosshöhe im Schnitt", "Bei offener Fassade lassen sich zwischen denselben Decken zwei Höhen ablesen: 3,35 m licht und 3,55 m von Boden zu Boden. Die Differenz ist die 0,20 m dicke Decke."],
   },
   stills: {
     'ifc-export-missing-walls': ["Bürogebäude mit getrennten Geschossen; die Wände von Geschoss 01 fehlen, ein Etikett zeigt IfcWall", "Die 21 Wände eines Geschosses haben den Export nicht überstanden. Ohne Zählung nach Klassen fällt das kaum auf."],
@@ -36,6 +40,8 @@ registerSceneCopy('de', {
     'ifc-dxf-drawing-aligned-two-points': ["Grundriss des Erdgeschosses auf einem weißen Blatt über dem offenen Geschoss, verbunden durch zwei grüne Punkte", "Zwei Ecken auf dem Plan anklicken und dieselben zwei im Modell. Daraus ergeben sich Lage, Drehung und Maßstab."],
     'ifc-vs-glb-window-data': ["Dasselbe Fenster zweimal: ein graues GLB-Netz und ein IFC-Fenster mit den Angaben IfcWindow und 1.75 × 1.30 m", "Beide sehen auf der Produktseite gut aus. Nur das IFC sagt der Software des Architekturbüros, dass es ein Fenster ist und wie groß."],
     'ifc-fragments-convert-once': ["Ein IFC-Gebäude links, durch drei Linien mit drei leichten grünen Kopien (.frag) verbunden", "Der langsame Schritt, das Lesen der IFC-Datei, passiert einmal. Jeder spätere Besuch lädt die umgewandelte Fragments-Datei."],
+    'ifc-slabs-missing-net-volume': ["Aus einem Bürogebäude gehobene Decken: drei in Grün mit 79,62 m³, die übrigen in Rot mit NetVolume —", "Die grünen Decken tragen ihr Nettovolumen in der Datei. Die roten haben keines: von Hand messen oder mit Basismengen neu exportieren."],
+    'ifc-room-floor-area-times-height': ["Erdgeschoss eines Bürogebäudes mit einem Besprechungsraum in Grün, beschriftet mit 35,57 m² und 3,35 m", "Die zwei Zahlen, die ein Volumen braucht: die Bodenfläche und eine Höhe, die Sie wählen."],
   },
   ads: {
     'ad-health': ["Health Score: was zuerst zu beheben ist", "Eine Note für den Zustand des Modells und die Regeln dahinter."],
