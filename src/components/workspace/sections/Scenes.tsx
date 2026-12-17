@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { MoreHorizontal, Play, Trash2, Upload, FolderOpen, Copy } from 'lucide-react'
+import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Head, Primary, Quiet, Dialog, Field, inputClass, notifyNav, NAV_EVENT } from '../ui'
 import { Pop, MenuItem } from '../Pop'
@@ -45,7 +46,7 @@ export default function Scenes({ actions, data }: SectionProps) {
   const tx = useTx()
   const sample = data.projects.length > 0
   const { scenes, save, remove } = useScenes(sample)
-  const work = useWork({ sample })
+  const work = useWork({ sample: showsSamples(data) })
   const [cde, setCde] = useState<CdeState | null>(null)
   const [url, setUrl] = useState(fromUrl)
   const [creating, setCreating] = useState(false)

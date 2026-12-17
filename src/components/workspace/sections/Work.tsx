@@ -6,6 +6,7 @@ import { openWorkspace } from './MyChecklist'
 import { singleKeys } from '../../../lib/workspace/single-keys'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Columns3, Link2, List, Search, X } from 'lucide-react'
+import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Head, inputClass, notifyNav, NAV_EVENT, Primary, Quiet } from '../ui'
 import { Pop, MenuItem } from '../Pop'
@@ -23,7 +24,7 @@ const show = (n: number | null) => { history.pushState(null, '', `${n ? `${BASE}
 
 export default function Work({ data, actions }: SectionProps) {
   const tx = useTx()
-  const work = useWork({ sample: data.projects.length > 0 })
+  const work = useWork({ sample: showsSamples(data) })
   const [q, setQ] = useState('is:open')
   const [board, setBoard] = useState(() => { try { return localStorage.getItem(VIEW_KEY) === 'board' } catch { return false } })
   const [openN, setOpenN] = useState(numberFromUrl)

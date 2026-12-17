@@ -37,6 +37,25 @@ export interface Delivery {
   fileId?: string
 }
 
+/** What the project does with its issues when a delivery arrives (../issues/follow-up). */
+export interface FollowUp {
+  /** Which failing rules become an issue. */
+  open: 'none' | 'errors' | 'all'
+  assignee: string
+  /** Days until they are due, or null for no date. */
+  days: number | null
+  /** Fixed ones become resolved, and resolved ones that still fail open again. */
+  sync: boolean
+}
+/** Null when it would do nothing, or is not one. */
+export function readFollowUp(v: unknown): FollowUp | null {
+  const f = v as FollowUp
+  if (!f || typeof f !== 'object') return null
+  const open = f.open === 'errors' || f.open === 'all' ? f.open : 'none', sync = f.sync === true
+  if (open === 'none' && !sync) return null
+  return { open, sync, assignee: clean(str(f.assignee) ? f.assignee : '', 120), days: num(f.days) && f.days >= 0 ? Math.min(365, Math.round(f.days)) : null }
+}
+
 export interface Project {
   id: string
   name: string
@@ -48,6 +67,7 @@ export interface Project {
   created: string
   updated: string
   archived?: boolean
+  onDelivery?: FollowUp
   deliveries: Delivery[]
 }
 
@@ -113,7 +133,7 @@ const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).t
 const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
 const clampScore = (n: number | null): number | null => (n === null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n)))
 
-export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null }
+export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null }
 
 export function createProject(list: readonly Project[], input: ProjectInput, now = new Date().toISOString()): [Project[], Project | null] {
   const name = clean(input.name, 120)
@@ -136,6 +156,7 @@ export function updateProject(list: readonly Project[], id: string, input: Parti
       ...(input.discipline !== undefined ? { discipline: clean(input.discipline, 60) } : {}),
       ...(input.check ? { check: input.check } : {}),
       ...(input.minScore !== undefined ? { minScore: clampScore(input.minScore) } : {}),
+      ...(input.onDelivery !== undefined ? { onDelivery: readFollowUp(input.onDelivery) ?? undefined } : {}),
     }
   })
 }
@@ -237,6 +258,6 @@ export function readProjects(v: unknown): Project[] {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
     const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
-    return [{ ...p, check, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }

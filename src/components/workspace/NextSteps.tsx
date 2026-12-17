@@ -19,6 +19,7 @@ import { newFileScene } from '../../lib/workspace/cde/file-scenes'
 import { mostUsed } from '../../lib/workspace/quick-access'
 import { useScenes } from './studio/useScenes'
 import { useWork } from './work/useWork'
+import { showsSamples } from './sample-data'
 import { useIssueAlerts } from './sections/issues/useIssueAlerts'
 
 function words(tx: Tx, s: NextStep): { title: string; why: string; action: string } {
@@ -45,7 +46,7 @@ const MAX = 5
 export default function NextSteps({ data, actions, account = [] }: SectionProps & { account?: Attention[] }) {
   const tx = useTx()
   const { can } = useAccess()
-  const sample = data.projects.length > 0
+  const sample = showsSamples(data)
   const work = useWork({ sample })
   const { scenes, save } = useScenes(sample)
   const [cde, setCde] = useState<CdeState | null>(null)
@@ -57,9 +58,9 @@ export default function NextSteps({ data, actions, account = [] }: SectionProps 
     visits: Object.fromEntries(mostUsed(20).filter((e) => e.kind === 'section').map((e) => [e.id, e.count])),
     can: { pages: data.account.plan === 'team' && can('version.publish'), scenes: can('version.upload') },
   }), [work, cde, scenes, gone, data, can])
-  const { lists } = useChecklists()
+  const { lists, seeded } = useChecklists()
   const alerts = useIssueAlerts()
-  const late = myItems(lists, ME, today()).filter((i) => i.overdue)
+  const late = (seeded && !sample ? [] : myItems(lists, ME, today())).filter((i) => i.overdue)
   const urgent = account.filter((a) => a.tone === 'danger' || a.tone === 'warn'), rest = account.filter((a) => !urgent.includes(a))
 
   const at = (section: Parameters<typeof actions.go>[0], rest: string) => { actions.go(section); history.replaceState(null, '', `/workspace/${section}/${rest}${location.search}`); notifyNav() }
@@ -72,7 +73,7 @@ export default function NextSteps({ data, actions, account = [] }: SectionProps 
   // Urgent account lines, then what people wait for, then the rest.
   const lines: Array<{ id: string; title: string; why: string; action: string; run: () => void; drop?: () => void }> = [
     ...urgent.map((a, i) => ({ id: `u${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
-    ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue since {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
+    ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue: {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
     ...alerts.map((a) => ({ ...a, action: tx('Open'), run: () => openWorkspace(a.to) })),
     ...steps.map((x) => ({ id: x.id, ...words(tx, x), run: () => run(x), drop: () => setGone(dismiss(x)) })),
     ...rest.map((a, i) => ({ id: `r${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),

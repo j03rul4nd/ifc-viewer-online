@@ -1559,7 +1559,7 @@
   "Open checklists": "เปิดเช็กลิสต์",
   "Open the quality gate": "เปิดด่านตรวจคุณภาพ",
   "Open the viewer": "เปิดโปรแกรมดูโมเดล",
-  "Overdue since {{date}}": "เลยกำหนดตั้งแต่ {{date}}",
+  "Overdue: {{date}}": "เลยกำหนด: {{date}}",
   "Owners and dates for next week.": "ผู้รับผิดชอบและวันที่สำหรับสัปดาห์หน้า",
   "PDF, Excel or IDS. The requirements are proposed for you to review.": "PDF, Excel หรือ IDS ระบบจะเสนอข้อกำหนดให้คุณตรวจ",
   "Personal": "ส่วนตัว",

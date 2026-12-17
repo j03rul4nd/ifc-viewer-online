@@ -1559,7 +1559,7 @@
   "Open checklists": "Abrir listas",
   "Open the quality gate": "Abrir o controlo de qualidade",
   "Open the viewer": "Abrir o visualizador",
-  "Overdue since {{date}}": "Em atraso desde {{date}}",
+  "Overdue: {{date}}": "Em atraso: {{date}}",
   "Owners and dates for next week.": "Responsáveis e datas para a próxima semana.",
   "PDF, Excel or IDS. The requirements are proposed for you to review.": "PDF, Excel ou IDS. Os requisitos são-lhe propostos para revisão.",
   "Personal": "Pessoal",

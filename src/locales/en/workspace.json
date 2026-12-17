@@ -1381,7 +1381,7 @@
   "Other side": "Other side",
   "Out of credits": "Out of credits",
   "Over {{amount}}": "Over {{amount}}",
-  "Overdue since {{date}}": "Overdue since {{date}}",
+  "Overdue: {{date}}": "Overdue: {{date}}",
   "Overview": "Overview",
   "Owner": "Owner",
   "Owner or developer": "Owner or developer",

@@ -46,7 +46,7 @@ export function ProjectList({ projects, onOpen }: { projects: SampleProject[]; o
       primary={(p) => (
         <>
           <button onClick={() => onOpen(p.id)} className="font-medium text-left hover:underline">{p.name}</button>
-          <span className="block text-[11.5px] text-[var(--text-faint)]">{p.discipline} · {tx('{{count}} deliveries', { count: p.versions.length })}</span>
+          <span className="block text-[11.5px] text-[var(--text-faint)]">{p.discipline && `${p.discipline} · `}{tx('{{count}} deliveries', { count: p.versions.length })}</span>
         </>
       )}
       columns={[

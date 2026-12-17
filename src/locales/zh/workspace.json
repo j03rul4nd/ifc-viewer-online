@@ -1559,7 +1559,7 @@
   "Open checklists": "打开清单",
   "Open the quality gate": "打开质量关",
   "Open the viewer": "打开查看器",
-  "Overdue since {{date}}": "自 {{date}} 起逾期",
+  "Overdue: {{date}}": "已逾期：{{date}}",
   "Owners and dates for next week.": "下周的负责人和日期。",
   "PDF, Excel or IDS. The requirements are proposed for you to review.": "PDF、Excel 或 IDS。系统会提出要求供你审阅。",
   "Personal": "个人",

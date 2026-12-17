@@ -42,14 +42,14 @@ export function seedGoals(tx: Tx): Goal[] {
 /** Lists and goals from this browser, seeded once, kept in step across screens. */
 export function useChecklists() {
   const tx = useTx()
-  const read = useCallback(() => ({ lists: loadLists() ?? seedLists(tx), goals: loadGoals() ?? seedGoals(tx) }), [tx])
+  const read = useCallback(() => ({ lists: loadLists() ?? seedLists(tx), goals: loadGoals() ?? seedGoals(tx), seeded: !loadLists() }), [tx])
   const [state, setState] = useState(read)
   useEffect(() => {
     const on = () => setState(read())
     addEventListener(STORE_EVENT, on); addEventListener('storage', on)
     return () => { removeEventListener(STORE_EVENT, on); removeEventListener('storage', on) }
   }, [read])
-  const setLists = useCallback((lists: Checklist[]) => { setState((s) => ({ ...s, lists })); saveLists(lists) }, [])
+  const setLists = useCallback((lists: Checklist[]) => { setState((s) => ({ ...s, lists, seeded: false })); saveLists(lists) }, [])
   const setGoals = useCallback((goals: Goal[]) => { setState((s) => ({ ...s, goals })); saveGoals(goals) }, [])
   return { ...state, setLists, setGoals }
 }

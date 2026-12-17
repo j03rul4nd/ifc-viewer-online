@@ -1559,7 +1559,7 @@
   "Open checklists": "Obre les llistes",
   "Open the quality gate": "Obre el control de qualitat",
   "Open the viewer": "Obre el visor",
-  "Overdue since {{date}}": "Vençut des del {{date}}",
+  "Overdue: {{date}}": "Vençut: {{date}}",
   "Owners and dates for next week.": "Responsables i dates per a la setmana vinent.",
   "PDF, Excel or IDS. The requirements are proposed for you to review.": "PDF, Excel o IDS. Els requisits se't proposen perquè els revisis.",
   "Personal": "Personal",

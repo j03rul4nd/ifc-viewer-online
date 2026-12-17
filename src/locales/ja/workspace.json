@@ -1559,7 +1559,7 @@
   "Open checklists": "チェックリストを開く",
   "Open the quality gate": "品質ゲートを開く",
   "Open the viewer": "ビューアを開く",
-  "Overdue since {{date}}": "{{date}} から期限切れ",
+  "Overdue: {{date}}": "期限切れ：{{date}}",
   "Owners and dates for next week.": "来週の担当者と日付。",
   "PDF, Excel or IDS. The requirements are proposed for you to review.": "PDF、Excel、IDS。要件が提案されるので確認してください。",
   "Personal": "個人",

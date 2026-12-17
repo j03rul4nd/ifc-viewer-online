@@ -3,12 +3,15 @@
 // its files there. A result already worked out is reused only when it was
 // checked against what this project asks.
 
-import { addDelivery, checkKey, diffIssues, latest, sameFile, type Delivery, type IssueDiff } from './model'
+import { addDelivery, checkKey, diffIssues, latest, sameFile, type Delivery, type IssueDiff, type Project } from './model'
 import { changeProjects, getIssues, keepFile, loadProjects, putIssues } from './store'
+import { changeIssues } from '../issues/store'
+import { followUp, nothingDone, type Done } from '../issues/follow-up'
+import { loadPerson } from './gate'
 import { checkFile, hashFile, type CheckResult, type Phase } from './check'
 
 export type Delivered =
-  | { ok: true; delivery: Delivery; kept: boolean }
+  | { ok: true; delivery: Delivery; kept: boolean; issues?: Done }
   | { ok: false; why: 'twin'; label: string }
   | { ok: false; why: 'gone' | 'no-room' | 'stopped' }
 
@@ -19,7 +22,7 @@ const expand = (d: { byRule: Record<string, number> }) =>
 /** Throws NotIfcError, or the engine's error when the file cannot be checked. */
 export async function deliver(
   projectId: string, file: File, by: string,
-  opts: { signal?: AbortSignal; onPhase?: (p: Phase, pct: number) => void; result?: CheckResult } = {},
+  opts: { signal?: AbortSignal; onPhase?: (p: Phase, pct: number) => void; result?: CheckResult; ruleTitle?: (rule: string) => string } = {},
 ): Promise<Delivered> {
   const { signal, onPhase, result } = opts
   const find = () => loadProjects().find((p) => p.id === projectId)
@@ -46,5 +49,13 @@ export async function deliver(
   const delivery = added as Delivery | null
   if (!ok || !delivery) return { ok: false, why: 'no-room' }
   await putIssues(delivery.id, res.issues)
-  return { ok: true, delivery, kept: !!fileId }
+  const after = find()
+  return { ok: true, delivery, kept: !!fileId, ...(after?.onDelivery ? { issues: await follow(after, delivery, res.issues, opts.ruleTitle ?? ((r) => r)) } : {}) }
+}
+
+/** The issues the project opens or moves on its own. Undefined when there was nothing to do or nowhere to save it. */
+async function follow(p: Project, d: Delivery, found: CheckResult['issues'], title: (rule: string) => string): Promise<Done | undefined> {
+  let done: Done | undefined
+  const ok = await changeIssues((l, next) => { const r = followUp(l, p, d, found, { next, title, author: loadPerson() || d.label }); done = r.done; return { issues: r.issues } })
+  return ok && done && !nothingDone(done) ? done : undefined
 }

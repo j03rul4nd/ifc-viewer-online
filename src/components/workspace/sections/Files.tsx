@@ -12,6 +12,7 @@ import {
   List as ListIcon, LayoutGrid, ChevronRight, UserCheck, Trash2, Download,
   Check, X, Pencil, FolderInput, FolderUp, Link2, MoreHorizontal, SlidersHorizontal, type LucideIcon,
 } from 'lucide-react'
+import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass, notifyNav, NAV_EVENT } from '../ui'
 import { MenuItem, Pop } from '../Pop'
@@ -103,14 +104,14 @@ function NodeIcon({ node, size = 16 }: { node: CdeNode; size?: number }) {
 
 export default function Files({ data, actions }: SectionProps) {
   // A new account starts with empty Files, not the sample studio's folders.
-  return <FilesView store={localCdeStore} empty={data.projects.length === 0} go={actions.go} />
+  return <FilesView store={localCdeStore} empty={data.projects.length === 0} samples={showsSamples(data)} go={actions.go} />
 }
 
 type Dlg =
   | { kind: 'folder' } | { kind: 'link' } | { kind: 'rename'; id: string } | { kind: 'style'; id: string }
   | { kind: 'move'; ids: string[] } | { kind: 'assign'; ids: string[] } | { kind: 'delete'; ids: string[] }
 
-export function FilesView({ store, empty = false, go }: { store: CdeStore; empty?: boolean; go?: SectionProps['actions']['go'] }) {
+export function FilesView({ store, empty = false, samples = !empty, go }: { store: CdeStore; empty?: boolean; samples?: boolean; go?: SectionProps['actions']['go'] }) {
   const tx = useTx()
   const [state, setState] = useState<CdeState | null>(null)
   const [folder, setFolder] = useState<string | null>(null)
@@ -145,7 +146,7 @@ export function FilesView({ store, empty = false, go }: { store: CdeStore; empty
   }, [store])
 
   const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
-  const work = useWork({ sample: !empty })
+  const work = useWork({ sample: samples })
   const { scenes, save: saveScene } = useScenes(!empty)
   const [draft, setDraft] = useState<FileScene | null>(null)
   /** Models and scans open in the studio: the scene they are already in, or a new one kept only if it is worth it. */
