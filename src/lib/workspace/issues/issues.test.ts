@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addComment, addView, byUrgency, checkAgainst, fromRule, fromTopic, inTab, matches, mergeIssues, mergeTopic, newIssue, openFor, patchIssue, priorityFromBcf, readIssue, statusFromBcf, toTopic, type Issue } from './model'
-import type { Delivery, Project, StoredIssue } from '../projects/model'
+import { diffIssues, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { exportBcfZip } from '../../bcf'
 
 const st = (g: string | null, r = 'R1', s: StoredIssue['s'] = 'error', m = 'x'): StoredIssue => ({ r, s, g, c: 'IfcDoor', n: g ? `Door ${g}` : '', m })
@@ -46,6 +46,20 @@ describe('made from a failing rule', () => {
     expect(checkAgainst(i, next({ byRule: { R1: 1 } }), [st(null, 'R1', 'warning', 'row 99')])).toMatchObject({ state: 'still', left: 1 })
     expect(checkAgainst(i, next({ byRule: {} }), null)).toMatchObject({ state: 'fixed', left: 0 })
     expect(checkAgainst(i, next({ byRule: { R1: 1 } }), [st('new')])).toMatchObject({ state: 'fixed' })
+  })
+  it('an empty property is not filled in because its example element changed', () => {
+    const empty = (g: string, prop: string, n: number): StoredIssue => ({ ...st(g, 'R1', 'warning', `Property "${prop}" in Pset "P" has an empty or null value${n > 1 ? ` (${n} elements)` : ''}.`), n: n > 1 ? `(${n} elements)` : 'Wall' })
+    const e = { ...make(), ...fromRule(p0, p0.deliveries[0], 'R1', [empty('a', 'Code', 225), empty('a', 'Load', 4)]) }
+    expect(e.elements).toEqual([{ g: 'a', c: 'IfcDoor' }])
+    // The element given as the example was mended; 224 others were not.
+    expect(checkAgainst(e, next({ byRule: { R1: 1 } }), [empty('b', 'Code', 224)])).toEqual({ state: 'still', label: 'v2', left: 1, of: 2 })
+    expect(checkAgainst(e, next({ byRule: { R1: 1 } }), [empty('a', 'Other', 1)])).toMatchObject({ state: 'fixed' })
+    // Past the most common ones the check only gives a total.
+    expect(checkAgainst(e, next({ byRule: { R1: 2 } }), [empty('a', 'Other', 9), st(null, 'R1', 'info', '3 more')])).toEqual({ state: 'unknown', label: 'v2' })
+    // Opened before this was kept: never called fixed.
+    expect(checkAgainst({ ...e, origin: { ...e.origin!, keys: undefined } }, next({ byRule: { R1: 1 } }), [empty('b', 'Code', 224)])).toEqual({ state: 'unknown', label: 'v2' })
+    // Comparing deliveries: the same property, one element less, is neither new nor fixed.
+    expect(diffIssues([empty('a', 'Code', 225)], [empty('b', 'Code', 1)])).toEqual({ added: [], fixed: [], kept: 1 })
   })
   it('never says fixed without knowing', () => {
     expect(checkAgainst(i, next({ byRule: { R1: 5 } }), [st('new')])).toEqual({ state: 'unknown', label: 'v2' })
