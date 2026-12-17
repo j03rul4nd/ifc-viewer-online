@@ -23,6 +23,9 @@ export function SoonChip() {
 export function SoonBanner({ section, source = 'sample', error }: { section: string; source?: PaidSource; error?: PaidError | null }) {
   const tx = useTx()
   const [asked, setAsked] = useState(false)
+  if (source === 'live' && error) {
+    return <Banner tone="warn" title={tx('Connected to your workspace')}>{tx('Could not reach the server. Check your connection and try again.')}</Banner>
+  }
   if (source === 'live' || source === 'loading') {
     return <Banner tone="ok" title={tx('Connected to your workspace')}>{source === 'loading' ? tx('Loading…') : tx('Live data from the API. Changes are saved.')}</Banner>
   }

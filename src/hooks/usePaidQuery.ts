@@ -26,9 +26,13 @@ export interface PaidQuery<T> {
   source: PaidSource
   /** Live data when source is 'live', otherwise the sample. */
   data: T
+  /** With source 'live': the last refresh failed and `data` is from the one before. */
   error: PaidError | null
   reload: () => void
 }
+
+/** Failures that say nothing about the data or the right to see it. */
+const PASSING = new Set<PaidError['code']>(['network', 'internal', 'rate_limited'])
 
 export function usePaidQuery<T>(fetch: () => Promise<PaidResult<T>>, sample: T): PaidQuery<T> {
   const live = usePaidLive()
@@ -42,7 +46,11 @@ export function usePaidQuery<T>(fetch: () => Promise<PaidResult<T>>, sample: T):
     setState((s) => ({ ...s, source: s.source === 'live' ? 'live' : 'loading' }))
     void fetch().then((r) => {
       if (cancelled) return
-      setState(r.ok ? { source: 'live', data: r.value, error: null } : { source: 'error', data: sample, error: r.error })
+      if (r.ok) { setState({ source: 'live', data: r.value, error: null }); return }
+      // A blip must not swap someone's real list for the sample. Losing access must.
+      setState((s) => s.source === 'live' && PASSING.has(r.error.code)
+        ? { ...s, error: r.error }
+        : { source: 'error', data: sample, error: r.error })
     })
     return () => { cancelled = true }
     // `fetch` and `sample` are stable per screen; re-run on live toggle or reload.
