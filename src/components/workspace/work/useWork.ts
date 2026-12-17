@@ -9,6 +9,7 @@ import { localCdeStore } from '../../../lib/workspace/cde/store'
 import type { CdeState } from '../../../lib/workspace/cde/model'
 import { useIssues } from '../../../lib/workspace/issues/store'
 import { ME } from '../sections/team/sample'
+import { loadPerson } from '../../../lib/workspace/projects/gate'
 import { PEOPLE, personOf, rosterOf } from './roster'
 import { useTx } from '../i18n'
 
@@ -63,7 +64,7 @@ export function useWork({ sample = true }: { sample?: boolean } = {}): Work {
     if (touched.length) void updateFiles((cde) => touched.reduce(pushToFiles, cde))
   }, [read])
 
-  const issues = useIssues()
-  const people = useMemo(() => rosterOf(sample, items, (issues ?? []).map((i) => i.assignee)), [sample, items, issues])
+  const issues = useIssues(), name = loadPerson()
+  const people = useMemo(() => rosterOf(sample, items, (issues ?? []).map((i) => i.assignee)), [sample, items, issues, name]) // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => ({ items, me: ME, people, today: localDay(new Date()), commit }), [items, people, commit])
 }

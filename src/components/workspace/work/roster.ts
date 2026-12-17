@@ -11,8 +11,9 @@ export const PEOPLE: Person[] = MEMBERS.map((m) => ({ id: m.id, name: m.name, in
 
 /** How to call the user while they have not said their name; null with the sample studio. */
 let own: string | null = null
+let third = ''
 /** Set by the workspace before its sections draw. */
-export const setOwnPeople = (me: string | null): void => { own = me }
+export const setOwnPeople = (me: string | null, inSentence = me ?? ''): void => { own = me; third = inSentence }
 export const ownPeople = (): boolean => own !== null
 
 export function initials(name: string): string {
@@ -25,6 +26,9 @@ export function personOf(id: string): Person {
   // A task given to somebody of the sample before having work of their own keeps saying who it was.
   return PEOPLE.find((p) => p.id === id) ?? { id, name: id, initials: initials(id) }
 }
+
+/** The name as the subject of a sentence: "Me created it" is not one. */
+export const actorName = (id: string): string => (own !== null && id === ME && !loadPerson() ? third : personOf(id).name)
 
 export function rosterOf(sample: boolean, items: readonly WorkItem[], names: readonly string[]): Person[] {
   if (sample) return PEOPLE
