@@ -27,6 +27,9 @@ registerSceneCopy('en', {
     'ifc-classes-sorted-office-building': ["Office building separated into six groups: windows, walls, furniture, slabs, doors and stair flights, each with its count", "537 elements sorted by IFC class. This is the structure that a filter, a schedule or a script reads."],
     'ifc-export-structure-only-lighter': ["Office building split by storeys with no furniture or doors, reduced to structure and envelope", "What is left after removing 144 pieces of furniture and 49 doors: enough to coordinate the structure, with far fewer objects to load."],
     'ifc-health-score-small-warnings': ["Office building with windows and doors in amber on all four storeys", "Amber marks elements with small warnings, such as an empty name. They lower the score, but the model still works."],
+    'ifc-planned-scanned-difference': ["Three views of one building frame side by side: the IFC model, its point cloud and the points that differ in orange", "The IFC says what was planned, the scan what was seen, and the orange points where they differ. Example model with a synthetic scan."],
+    'ifc-warehouse-lidar-moving-vehicles': ["Open warehouse with fixed racks and columns and a forklift in orange", "The building and racks come from the IFC and do not change. Only the orange points, the vehicles, are updated. Example model with a synthetic scan."],
+    'ifc-tunnel-lidar-wall-finding': ["Utility tunnel with one side open, a mobile scanner and a red patch on the wall", "The worn patch sits at its real position along the corridor, so anyone can walk back to it. Example model with a synthetic scan."],
   },
   ads: {
     'ad-health': ["Health Score: what to fix first", "One score for the model’s health, and the rules behind it."],

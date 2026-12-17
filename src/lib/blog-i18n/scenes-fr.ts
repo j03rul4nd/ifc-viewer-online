@@ -27,6 +27,9 @@ registerSceneCopy('fr', {
     'ifc-classes-sorted-office-building': ["Immeuble de bureaux séparé en six groupes : fenêtres, murs, meubles, dalles, portes et volées d’escalier, chacun avec son nombre", "537 éléments triés par classe IFC. C’est la structure que lisent un filtre, un métré ou un script."],
     'ifc-export-structure-only-lighter': ["Immeuble de bureaux séparé par étages, sans meubles ni portes, réduit à la structure et à l’enveloppe", "Ce qui reste après le retrait de 144 meubles et 49 portes : assez pour coordonner la structure, avec bien moins d’objets à charger."],
     'ifc-health-score-small-warnings': ["Immeuble de bureaux avec fenêtres et portes en ambre sur les quatre étages", "En ambre, les éléments avec de petites alertes, comme un nom vide. Ils baissent le score, mais la maquette reste utilisable."],
+    'ifc-planned-scanned-difference': ["Trois vues d’une même structure : le modèle IFC, son nuage de points et, en orange, les points qui diffèrent", "L’IFC dit ce qui était prévu, le scan ce qui a été vu, et les points orange où ils diffèrent. Modèle d’exemple avec scan synthétique."],
+    'ifc-warehouse-lidar-moving-vehicles': ["Entrepôt ouvert avec rayonnages et poteaux fixes et un chariot élévateur en orange", "Le bâtiment et les rayonnages viennent de l’IFC et ne changent pas. Seuls les points orange, les véhicules, sont mis à jour. Modèle d’exemple avec scan synthétique."],
+    'ifc-tunnel-lidar-wall-finding': ["Galerie technique ouverte sur un côté, avec un scanner mobile et une zone rouge sur le mur", "La zone dégradée est à sa position réelle dans la galerie : chacun peut y revenir. Modèle d’exemple avec scan synthétique."],
   },
   ads: {
     'ad-health': ["Health Score : quoi corriger d’abord", "Une note pour la santé de la maquette, et les règles derrière."],

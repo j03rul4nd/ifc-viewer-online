@@ -27,6 +27,9 @@ registerSceneCopy('es', {
     'ifc-classes-sorted-office-building': ["Edificio de oficinas separado en seis grupos: ventanas, muros, muebles, forjados, puertas y tramos de escalera, cada uno con su número", "537 elementos ordenados por clase IFC. Esta es la estructura que leen un filtro, una medición o un script."],
     'ifc-export-structure-only-lighter': ["Edificio de oficinas separado por plantas, sin muebles ni puertas, reducido a estructura y envolvente", "Lo que queda al quitar 144 muebles y 49 puertas: suficiente para coordinar la estructura y con muchos menos objetos que cargar."],
     'ifc-health-score-small-warnings': ["Edificio de oficinas con ventanas y puertas en ámbar en las cuatro plantas", "En ámbar, los elementos con avisos leves, como un nombre vacío. Bajan la puntuación, pero el modelo sigue sirviendo."],
+    'ifc-planned-scanned-difference': ["Tres vistas de una misma estructura: el modelo IFC, su nube de puntos y, en naranja, los puntos que no coinciden", "El IFC dice lo previsto, el escaneo lo que se ha visto y los puntos naranjas dónde no coinciden. Modelo de ejemplo con escaneo sintético."],
+    'ifc-warehouse-lidar-moving-vehicles': ["Almacén abierto con estanterías y pilares fijos y una carretilla en naranja", "El edificio y las estanterías vienen del IFC y no cambian. Solo se actualizan los puntos naranjas, los vehículos. Modelo de ejemplo con escaneo sintético."],
+    'ifc-tunnel-lidar-wall-finding': ["Galería de servicios abierta por un lado, con un escáner móvil y una zona roja en el muro", "La zona dañada está en su posición real dentro de la galería, así que cualquiera puede volver a ella. Modelo de ejemplo con escaneo sintético."],
   },
   ads: {
     'ad-health': ["Health Score: qué arreglar primero", "Una nota para la salud del modelo y las reglas que hay detrás."],

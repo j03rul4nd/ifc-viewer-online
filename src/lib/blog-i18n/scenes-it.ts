@@ -27,6 +27,9 @@ registerSceneCopy('it', {
     'ifc-classes-sorted-office-building': ["Edificio per uffici separato in sei gruppi: finestre, muri, arredi, solai, porte e rampe di scale, ciascuno con il suo numero", "537 elementi ordinati per classe IFC. È la struttura che leggono un filtro, un computo o uno script."],
     'ifc-export-structure-only-lighter': ["Edificio per uffici separato per piani, senza arredi né porte, ridotto a struttura e involucro", "Ciò che resta togliendo 144 arredi e 49 porte: abbastanza per coordinare la struttura, con molti meno oggetti da caricare."],
     'ifc-health-score-small-warnings': ["Edificio per uffici con finestre e porte in ambra su tutti e quattro i piani", "In ambra gli elementi con piccoli avvisi, come un nome vuoto. Abbassano il punteggio, ma il modello funziona ancora."],
+    'ifc-planned-scanned-difference': ["Tre viste della stessa struttura: il modello IFC, la nuvola di punti e, in arancione, i punti che non coincidono", "L’IFC dice cosa era previsto, la scansione cosa si è visto e i punti arancioni dove non coincidono. Modello di esempio con scansione sintetica."],
+    'ifc-warehouse-lidar-moving-vehicles': ["Magazzino aperto con scaffali e pilastri fissi e un carrello elevatore in arancione", "L’edificio e gli scaffali vengono dall’IFC e non cambiano. Si aggiornano solo i punti arancioni, i veicoli. Modello di esempio con scansione sintetica."],
+    'ifc-tunnel-lidar-wall-finding': ["Galleria tecnica aperta su un lato, con uno scanner mobile e una zona rossa sul muro", "La zona danneggiata è nella sua posizione reale lungo la galleria, quindi chiunque può tornarci. Modello di esempio con scansione sintetica."],
   },
   ads: {
     'ad-health': ["Health Score: cosa correggere per primo", "Un voto per la salute del modello e le regole dietro."],

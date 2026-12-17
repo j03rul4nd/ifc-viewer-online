@@ -27,6 +27,9 @@ registerSceneCopy('ca', {
     'ifc-classes-sorted-office-building': ["Edifici d’oficines separat en sis grups: finestres, murs, mobles, forjats, portes i trams d’escala, cadascun amb el seu nombre", "537 elements ordenats per classe IFC. Aquesta és l’estructura que llegeixen un filtre, un amidament o un script."],
     'ifc-export-structure-only-lighter': ["Edifici d’oficines separat per plantes, sense mobles ni portes, reduït a estructura i envolupant", "El que queda en treure 144 mobles i 49 portes: suficient per coordinar l’estructura i amb molts menys objectes per carregar."],
     'ifc-health-score-small-warnings': ["Edifici d’oficines amb finestres i portes en ambre a les quatre plantes", "En ambre, els elements amb avisos lleus, com un nom buit. Baixen la puntuació, però el model encara serveix."],
+    'ifc-planned-scanned-difference': ["Tres vistes d’una mateixa estructura: el model IFC, el seu núvol de punts i, en taronja, els punts que no coincideixen", "L’IFC diu el que estava previst, l’escaneig el que s’ha vist i els punts taronges on no coincideixen. Model d’exemple amb escaneig sintètic."],
+    'ifc-warehouse-lidar-moving-vehicles': ["Magatzem obert amb prestatgeries i pilars fixos i un carretó elevador en taronja", "L’edifici i les prestatgeries venen de l’IFC i no canvien. Només s’actualitzen els punts taronges, els vehicles. Model d’exemple amb escaneig sintètic."],
+    'ifc-tunnel-lidar-wall-finding': ["Galeria de serveis oberta per un costat, amb un escàner mòbil i una zona vermella al mur", "La zona malmesa és a la seva posició real dins la galeria, i qualsevol hi pot tornar. Model d’exemple amb escaneig sintètic."],
   },
   ads: {
     'ad-health': ["Health Score: què cal arreglar primer", "Una nota per a la salut del model i les regles que hi ha darrere."],
