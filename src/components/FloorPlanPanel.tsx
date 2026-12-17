@@ -130,7 +130,7 @@ export default function FloorPlanPanel({ viewerApiRef }: FloorPlanPanelProps) {
                 {t('floorPlan.title')}
               </div>
               {activePlanViewId && (
-                <div className="text-[11px] text-[var(--accent)]">
+                <div className="text-[11px] text-[var(--accent-text)]">
                   {t('floorPlan.active2D')}
                 </div>
               )}

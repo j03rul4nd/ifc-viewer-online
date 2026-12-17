@@ -19,6 +19,7 @@ import 'leaflet/dist/leaflet.css'
 import { createLogger } from '../lib/logger'
 import { useGeoStore } from '../stores/geoStore'
 import { DEFAULT_PROVIDER_ID, resolveProvider } from '../lib/geo/providers'
+import { expandTileTemplate, isBboxTemplate } from '../lib/geo/tile-template'
 import { createVectorGridLayer } from '../lib/geo/basemap/leaflet-vector-layer'
 
 const log = createLogger('MiniMap')
@@ -44,11 +45,14 @@ function basemapLayerFor(id: string): L.Layer {
       attribution: '© OpenStreetMap contributors · OpenFreeMap © OpenMapTiles',
     })
   }
-  return L.tileLayer(p?.urlTemplate ?? TILE_URL, {
+  const layer = L.tileLayer(p?.urlTemplate ?? TILE_URL, {
     attribution: p?.attribution ?? TILE_ATTRIBUTION, maxZoom: Math.min(19, p?.maxZoom ?? 19),
     // Retina: ask for the next zoom's tiles so a 256 px tile is not stretched.
     detectRetina: true,
   })
+  // Leaflet fills {z}/{x}/{y} only; this also covers a WMS template.
+  if (p && isBboxTemplate(p.urlTemplate)) layer.getTileUrl = (c) => expandTileTemplate(p.urlTemplate, c.z, c.x, c.y)
+  return layer
 }
 /** Tile zoom used when focusing a single site. */
 const SITE_ZOOM = 16
@@ -147,12 +151,14 @@ export function PlacementMiniMap({
     mapRef.current = map
     markerRef.current = marker
 
-    // The panel animates in, so the map is measured before it has its final
-    // size — Leaflet needs to be told once the layout has settled.
-    const settle = setTimeout(() => map.invalidateSize(), 250)
+    // Leaflet reads its size once and paints tiles for that size only. The
+    // panel animates in, changes width with its mode and can lay out late when
+    // the 3D map has the CPU, so follow the box instead of guessing a delay.
+    const ro = new ResizeObserver(() => map.invalidateSize({ pan: false }))
+    ro.observe(el)
 
     return () => {
-      clearTimeout(settle)
+      ro.disconnect()
       map.remove()
       mapRef.current = null
       markerRef.current = null

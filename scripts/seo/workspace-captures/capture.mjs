@@ -42,6 +42,19 @@ async function openReview(p) {
   if (!/MDT-INS-ZZ-02/.test(await d.innerText())) throw new Error('the review never reached MDT-INS-ZZ-02')
 }
 
+/** The filters and the list of the inbox with a little air: 936 x 502 in every language. */
+const inboxBox = (p) => p.evaluate(() => {
+  const last = [...document.querySelectorAll('main *, body *')].filter((e) => e.children.length === 0 && /^MDT-PCI/.test(e.textContent.trim())).pop()
+  let list = last
+  while (list && !/MDT-FAC/.test(list.textContent)) list = list.parentElement
+  // The screen is wider than the card: narrow the list so that all its rows fit in the card's shape.
+  let card = list
+  while (parseFloat(getComputedStyle(card).borderTopLeftRadius) < 4) card = card.parentElement
+  card.style.width = '904px'
+  const b = card.getBoundingClientRect()
+  return { x: b.x - 16, y: b.bottom + 22 - 502, width: 936, height: 502 }
+})
+
 /** Scroll past the page head to the template studio. */
 const studioTop = (p) => p.getByRole('tablist').first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 64))
 /** On a phone the tabs are a select. */
@@ -59,7 +72,9 @@ const JOBS = {
   'reception-site-overview-estimated-savings': { section: 'reception', h: 1000 },
   'reception-requirements-link-for-subcontractors': { section: 'rules', h: 1000, run: (p) => tab(p, /^Library/), top: 'share' },
   'reception-supplier-page-what-to-fix': { section: 'reception', h: 1000, run: async (p) => { await tab(p, /^Supplier view/); await p.getByText('Name fails', { exact: true }).first().click(); await p.waitForTimeout(400); await p.getByText('Drop your IFC here or choose a file').first().click(); await p.getByText('What to fix').first().waitFor() } },
-  'reception-review-queue-before-after': { section: 'reception', h: 1000, run: openReview, also: [HOME, 'ifc-delivery-control-review-queue'] },
+  'reception-review-queue-before-after': { section: 'reception', h: 1000, run: openReview },
+  // The home page's delivery card: the inbox alone, light, cut to the filters and the list.
+  'ifc-delivery-control-review-queue': { section: 'reception', h: 1200, light: true, dir: HOME, run: (p) => tab(p, /^Inbox/), crop: inboxBox },
   'reception-return-reason-elements-3d': { section: 'reception', h: 1000, run: async (p) => {
     await openReview(p)
     await p.getByRole('dialog').getByText(/^(Show|See|View|Open) in 3D$/).first().click()
@@ -159,11 +174,10 @@ for (const [id, j] of Object.entries(JOBS)) {
     for (const lang of LANGS) {
       if (j.perLang) await setup(lang); else { await set(lang); await p.waitForTimeout(1300) }
       await p.mouse.move(j.phone ? 5 : 1435, 60)
-      const png = await p.screenshot(j.phone ? {} : { clip: { x: MENU, y: 0, width: 1440 - MENU, height: j.h } })
+      const png = await p.screenshot(j.phone ? {} : { clip: j.crop ? await j.crop(p) : { x: MENU, y: 0, width: 1440 - MENU, height: j.h } })
       const sfx = lang === 'en' ? '' : `-${lang}`
       if (j.blog) { writeBlog(png, id + sfx, j.phone); continue }
-      write(png, OUT || SOL, id + sfx)
-      if (j.also) write(png, OUT || j.also[0], j.also[1] + sfx)
+      write(png, OUT || j.dir || SOL, id + sfx)
     }
     console.log('ok  ', id)
   } catch (e) { failed++; console.log('FAIL', id, String(e).slice(0, 300)); await p.screenshot({ path: join(OUT || tmpdir(), `fail-${id}.png`) }).catch(() => {}) }

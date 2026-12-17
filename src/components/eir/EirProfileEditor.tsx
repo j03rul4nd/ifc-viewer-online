@@ -222,7 +222,7 @@ export default function EirProfileEditor({ onClose }: Props) {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
             <div className="flex items-center gap-2 min-w-0">
-              <Icons.Shield size={15} className="text-[var(--accent)] shrink-0" />
+              <Icons.Shield size={15} className="text-[var(--accent-text)] shrink-0" />
               <span className="text-[13px] font-semibold text-[var(--text)] shrink-0">{t('title')}</span>
               <span className="text-[10px] text-[var(--text-faint)] truncate hidden sm:inline">— {t('tagline')}</span>
             </div>
@@ -235,7 +235,7 @@ export default function EirProfileEditor({ onClose }: Props) {
           <div className="flex items-center gap-2 px-4 py-2 border-b border-[var(--border)] text-[10.5px] text-[var(--text-dim)] overflow-x-auto">
             {[t('step1'), t('step2'), t('step3')].map((s, idx) => (
               <span key={idx} className="flex items-center gap-1.5 shrink-0">
-                <span className="grid place-items-center w-4 h-4 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] text-[9px] font-bold">{idx + 1}</span>
+                <span className="grid place-items-center w-4 h-4 rounded-full bg-[var(--accent)]/15 text-[var(--accent-text)] text-[9px] font-bold">{idx + 1}</span>
                 {s}
                 {idx < 2 && <Icons.Chevron size={10} className="text-[var(--text-faint)] ml-1" />}
               </span>
@@ -284,7 +284,7 @@ export default function EirProfileEditor({ onClose }: Props) {
               {!draft ? (
                 <div className="flex-1 grid place-items-center p-6">
                   <div className="max-w-[360px] text-center flex flex-col items-center gap-2">
-                    <Icons.Shield size={26} className="text-[var(--accent)]/70" />
+                    <Icons.Shield size={26} className="text-[var(--accent-text)]/70" />
                     <p className="text-[13px] font-semibold text-[var(--text)] m-0">{t('empty.title')}</p>
                     <p className="text-[11.5px] text-[var(--text-faint)] leading-relaxed m-0">{t('empty.body')}</p>
                     <button onClick={newProfile} className="mt-1 h-8 px-3 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[11.5px] font-medium hover:brightness-110">+ {t('empty.cta')}</button>

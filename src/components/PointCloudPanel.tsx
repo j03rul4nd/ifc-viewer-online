@@ -1520,7 +1520,7 @@ export default function PointCloudPanel({
         <button
           type="button"
           onClick={() => setShowAllSamples((v) => !v)}
-          className="self-center text-[12px] font-medium text-[var(--accent)] hover:underline underline-offset-2 py-1"
+          className="self-center text-[12px] font-medium text-[var(--accent-text)] hover:underline underline-offset-2 py-1"
         >
           {showAllSamples ? t('ui.showFewerSamples') : t('ui.showAllSamples', { count: orderedSamples.length })}
         </button>
@@ -1677,7 +1677,7 @@ export default function PointCloudPanel({
                   : 'border-[var(--border-strong)] hover:border-[var(--accent)] hover:bg-[var(--surface-2)]',
               ].join(' ')}
             >
-              <svg className="mx-auto mb-2 text-[var(--accent)]" width="34" height="34" viewBox="0 0 32 32" fill="currentColor" aria-hidden>
+              <svg className="mx-auto mb-2 text-[var(--accent-text)]" width="34" height="34" viewBox="0 0 32 32" fill="currentColor" aria-hidden>
                 {[[8, 20], [12, 14], [16, 18], [20, 11], [24, 16], [10, 24], [15, 25], [21, 22], [26, 23], [18, 7]].map(([x, y], i) => (
                   <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 1.8 : 1.3} opacity={0.55 + (i % 4) * 0.15} />
                 ))}
@@ -1910,7 +1910,7 @@ export default function PointCloudPanel({
                       type="button"
                       data-testid="pc-use-default"
                       onClick={() => usePointCloudStore.getState().setCloudStyle(targetIds, null)}
-                      className="self-start text-[12px] text-[var(--accent)] hover:underline underline-offset-2"
+                      className="self-start text-[12px] text-[var(--accent-text)] hover:underline underline-offset-2"
                     >
                       {t('scope.useDefault')}
                     </button>
@@ -1919,7 +1919,7 @@ export default function PointCloudPanel({
                     <div className="flex items-center gap-2 flex-wrap text-[11.5px] text-[var(--text-dim)]" data-testid="pc-overridden">
                       <span>{t('scope.overridden', { count: overriddenCount })}</span>
                       <button type="button" onClick={() => usePointCloudStore.getState().clearCloudStyles()}
-                        className="text-[var(--accent)] hover:underline underline-offset-2">
+                        className="text-[var(--accent-text)] hover:underline underline-offset-2">
                         {t('scope.resetAll')}
                       </button>
                     </div>
@@ -2210,7 +2210,7 @@ export default function PointCloudPanel({
                       <span className="w-2 h-2 rounded-full bg-[var(--warning)] shrink-0" />
                       <span className="flex-1 text-[12px] text-[var(--text-dim)]">{t('analyze.activeBanner')}</span>
                       <button type="button" onClick={clearAnalysis}
-                        className="text-[12px] font-medium text-[var(--accent)] hover:underline underline-offset-2 whitespace-nowrap">
+                        className="text-[12px] font-medium text-[var(--accent-text)] hover:underline underline-offset-2 whitespace-nowrap">
                         {t('analyze.reset')}
                       </button>
                     </div>

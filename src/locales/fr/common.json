@@ -111,7 +111,8 @@
       "walkExit": "Quitter le parcours",
       "moveAlways": "Déplacer la caméra (à tout moment)",
       "moveAlwaysHeight": "Monter / descendre"
-    }
+    },
+    "search": "Chercher outils, éléments et actions"
   },
   "upload": {
     "idle": {
@@ -414,5 +415,8 @@
   "sharedLink": {
     "by": "Partagé par {{company}}",
     "hide": "Masquer"
+  },
+  "search": {
+    "open": "Rechercher"
   }
 }

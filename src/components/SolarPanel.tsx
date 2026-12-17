@@ -819,7 +819,7 @@ export default function SolarPanel({ viewerApiRef, variant = 'technical' }: Sola
                 <div className="border-t border-[var(--border)] px-3 py-2 flex flex-col gap-1.5">
                   <button
                     onClick={() => setLocationFormOpen((v) => !v)}
-                    className="text-left text-[11px] text-[var(--accent)] hover:underline"
+                    className="text-left text-[11px] text-[var(--accent-text)] hover:underline"
                   >
                     {t('location.title')}
                   </button>
@@ -1014,7 +1014,7 @@ function PresetsBlock({ presets, onApply, onDelete, t, client }: {
         >
           <button
             onClick={() => { void onApply(p) }}
-            className="flex-1 text-left text-[11px] text-[var(--text)] hover:text-[var(--accent)] transition-colors"
+            className="flex-1 text-left text-[11px] text-[var(--text)] hover:text-[var(--accent-text)] transition-colors"
             title={t('presets.apply')}
           >
             {p.moonOn ? '🌙 ' : '☀ '}{p.name}

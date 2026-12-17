@@ -93,7 +93,7 @@ function ExportAndClose({ project, rx, life }: { project: RxProject; rx: Rx; lif
                 <Quiet onClick={() => { setAsking(false); setTyped('') }}>{rx('Cancel')}</Quiet>
                 <button type="button" disabled={typed.trim() !== project.name.trim() || busy !== null}
                   onClick={() => { setBusy('delete'); void life.onDelete(typed).then((e) => { setBusy(null); if (e) setMsg(e) }) }}
-                  className="h-[38px] sm:h-[34px] px-3 rounded-[8px] text-[13px] font-medium bg-[var(--danger)] text-white disabled:opacity-40">
+                  className="h-[38px] sm:h-[34px] px-3 rounded-[8px] text-[13px] font-medium bg-[var(--danger-fill)] text-white disabled:opacity-40">
                   {busy === 'delete' ? rx('Deleting…') : rx('Delete for good')}
                 </button>
               </div>

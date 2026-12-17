@@ -1,0 +1,292 @@
+{
+  "title": "搜索或提问",
+  "button": "搜索",
+  "placeholder": "查找工具、构件，或说出您的需求…",
+  "empty": "没有与“{{query}}”匹配的内容。请换个说法，或输入构件名称。",
+  "private": "在您的设备上运行，输入内容不会被发送。",
+  "move": "移动",
+  "choose": "选择",
+  "close": "关闭",
+  "back": "返回",
+  "apply": "应用",
+  "failed": "无法完成：{{reason}}",
+  "renamed": "已重命名为“{{name}}”。按 Ctrl+Z 撤销。",
+  "groups": {
+    "suggested": "当前建议",
+    "recent": "最近使用",
+    "answer": "立即执行",
+    "commands": "工具",
+    "elements": "您的模型中",
+    "issues": "发现的问题",
+    "layers": "地图图层",
+    "maps": "底图"
+  },
+  "needs": {
+    "model": "请先打开模型",
+    "selection": "请先选择构件",
+    "issues": "请先验证模型",
+    "edits": "没有可撤销的操作"
+  },
+  "row": {
+    "isolate": "仅显示：{{what}}",
+    "hide": "隐藏：{{what}}",
+    "show": "重新显示：{{what}}",
+    "count": "模型中共 {{total}} 个：{{what}}",
+    "countHint": "选择后仅显示这些",
+    "elements": "{{total}} 个构件",
+    "sun": "日照与阴影：{{when}}",
+    "place": "将模型放置在 {{where}}",
+    "urlIfc": "打开此 IFC",
+    "urlLayer": "将此文件添加为地图图层",
+    "urlMap": "将此地址用作底图",
+    "rename": "将“{{from}}”重命名为“{{to}}”",
+    "issue": "{{total}} 个",
+    "canFix": "{{total}} 个 · 可在此修复",
+    "fixable": "{{total}} 个可自动修复",
+    "more": "还有 {{total}} 个，继续输入可缩小范围。",
+    "file": "文件：{{name}}"
+  },
+  "form": {
+    "name": "新名称",
+    "date": "日期",
+    "time": "时间",
+    "lat": "纬度",
+    "lon": "经度"
+  },
+  "kinds": {
+    "walls": "墙",
+    "curtainWalls": "幕墙",
+    "doors": "门",
+    "windows": "窗",
+    "slabs": "楼板",
+    "roofs": "屋顶",
+    "columns": "柱",
+    "beams": "梁",
+    "stairs": "楼梯",
+    "railings": "栏杆",
+    "spaces": "空间",
+    "furniture": "家具",
+    "pipes": "管道",
+    "ducts": "风管",
+    "lights": "灯具",
+    "coverings": "天花与饰面",
+    "foundations": "基础",
+    "proxies": "未分类构件",
+    "plates": "板",
+    "members": "杆件"
+  },
+  "commands": {
+    "openIfc": {
+      "label": "打开 IFC 文件",
+      "desc": "从您的电脑选择，文件不会离开设备"
+    },
+    "addData": {
+      "label": "添加数据",
+      "desc": "IFC、扫描、网格、地图图层、图纸或视频，一起加载"
+    },
+    "demos": {
+      "label": "打开示例",
+      "desc": "现成的建筑、城市和扫描，可直接试用"
+    },
+    "gisLayers": {
+      "label": "添加 GIS 图层",
+      "desc": "在地图上加载 GeoJSON、GeoPackage、Shapefile、KML、CityJSON 或 WFS"
+    },
+    "liveData": {
+      "label": "连接实时数据",
+      "desc": "传感器、单车、交通或您自己的数据源"
+    },
+    "pointCloud": {
+      "label": "加载点云",
+      "desc": "将扫描与模型对比"
+    },
+    "mesh3d": {
+      "label": "放置三维物体",
+      "desc": "在建筑旁放置 GLB、OBJ 或 STL"
+    },
+    "video3d": {
+      "label": "投射摄像机视频",
+      "desc": "将片段或监控画面投到模型上"
+    },
+    "validate": {
+      "label": "验证模型",
+      "desc": "查找错误并得出 Health Score"
+    },
+    "issues": {
+      "label": "查看问题",
+      "desc": "验证发现的问题列表"
+    },
+    "issues3d": {
+      "label": "在三维中显示问题",
+      "desc": "为有问题的构件着色"
+    },
+    "ids": {
+      "label": "按 IDS 检查",
+      "desc": "模型是否包含合同要求的信息"
+    },
+    "compare": {
+      "label": "比较两个版本",
+      "desc": "新增、删除或更改的内容"
+    },
+    "clash": {
+      "label": "查找碰撞",
+      "desc": "相互穿插的构件"
+    },
+    "fixSafe": {
+      "label": "自动修复安全项",
+      "desc": "重复 GUID、空属性集等，保留前会再次检查"
+    },
+    "fixGeoref": {
+      "label": "修复位置和单位",
+      "desc": "模型位置或大小不对时"
+    },
+    "fixProxy": {
+      "label": "为未分类构件指定类别",
+      "desc": "将通用代理转为墙、门或设备"
+    },
+    "fixQuantities": {
+      "label": "补全缺失的工程量",
+      "desc": "由几何计算面积、体积和长度"
+    },
+    "fixNames": {
+      "label": "修复名称",
+      "desc": "空名称或重复名称，统一规则"
+    },
+    "rename": {
+      "label": "重命名所选构件",
+      "desc": "输入新名称，可撤销"
+    },
+    "showAll": {
+      "label": "重新显示全部",
+      "desc": "取消所有隐藏和隔离"
+    },
+    "resetCamera": {
+      "label": "视图居中",
+      "desc": "让模型回到画面中"
+    },
+    "viewTop": {
+      "label": "从上方查看",
+      "desc": "相机垂直向下"
+    },
+    "viewFront": {
+      "label": "从正面查看",
+      "desc": "相机正对立面"
+    },
+    "tree": {
+      "label": "打开模型结构树",
+      "desc": "场地、楼层和构件"
+    },
+    "properties": {
+      "label": "查看属性",
+      "desc": "IFC 中关于所选构件的全部信息"
+    },
+    "quantities": {
+      "label": "查看工程量",
+      "desc": "按类型统计数量、面积和体积"
+    },
+    "legend": {
+      "label": "按类型的图例",
+      "desc": "显示、隐藏和着色各类构件"
+    },
+    "scene": {
+      "label": "排布模型",
+      "desc": "移动、旋转和对齐每个已加载模型"
+    },
+    "undo": {
+      "label": "撤销上次更改",
+      "desc": "原始文件不会被改动"
+    },
+    "theme": {
+      "label": "切换浅色与深色",
+      "desc": "更改应用外观"
+    },
+    "measure": {
+      "label": "测量",
+      "desc": "模型上的距离、角度和面积"
+    },
+    "section": {
+      "label": "剖切模型",
+      "desc": "用剖切面查看内部"
+    },
+    "plans": {
+      "label": "楼层平面",
+      "desc": "从上方逐层查看"
+    },
+    "drawings": {
+      "label": "二维图纸",
+      "desc": "打开 DXF 或从模型生成平面图"
+    },
+    "steel": {
+      "label": "钢材统计",
+      "desc": "型材、长度和重量"
+    },
+    "sketch": {
+      "label": "三维绘制",
+      "desc": "画出墙和房间并得到 IFC"
+    },
+    "map": {
+      "label": "在地图上查看",
+      "desc": "街道、地形和周边建筑"
+    },
+    "basemap": {
+      "label": "更换底图",
+      "desc": "卫星、街道或各国官方地图"
+    },
+    "mapSource": {
+      "label": "使用自己的地图服务",
+      "desc": "您的 WMS 或瓦片地址"
+    },
+    "placeAt": {
+      "label": "按坐标放置",
+      "desc": "输入纬度和经度"
+    },
+    "sun": {
+      "label": "研究日照与阴影",
+      "desc": "真实地点的任意日期和时间"
+    },
+    "flood": {
+      "label": "模拟洪水",
+      "desc": "真实地形上的降雨和涨水"
+    },
+    "export": {
+      "label": "下载",
+      "desc": "含更改的 IFC、报告、BCF 或 GLB"
+    },
+    "embed": {
+      "label": "放到网站上",
+      "desc": "可粘贴到网页的代码"
+    },
+    "shareScene": {
+      "label": "分享场景",
+      "desc": "包含模型、图层、地图和视角的链接"
+    },
+    "client": {
+      "label": "向客户展示",
+      "desc": "只保留模型的简洁界面"
+    },
+    "tour": {
+      "label": "制作导览",
+      "desc": "带文字的站点依次播放"
+    },
+    "clip": {
+      "label": "制作视频",
+      "desc": "可直接发布的模型短片"
+    },
+    "cover": {
+      "label": "制作封面图",
+      "desc": "用当前视角生成图版或海报"
+    },
+    "shortcuts": {
+      "label": "键盘快捷键",
+      "desc": "所有按键一览"
+    },
+    "guides": {
+      "label": "指南和文章",
+      "desc": "每项操作的分步说明"
+    },
+    "claude": {
+      "label": "在 Claude 中使用",
+      "desc": "连接 MCP 服务器，用自己的话提问"
+    }
+  }
+}

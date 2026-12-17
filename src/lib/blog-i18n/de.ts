@@ -16,6 +16,7 @@ import { MCP_TOOLS_POSTS_DE } from './mcp-tools-de'
 import { FALSE_POSITIVES_POSTS_DE } from './validation-false-positives-de'
 import { DELIVERY_CONTROL_POSTS_DE } from './delivery-control-de'
 import { WORKSPACE_POSTS_DE } from './workspace-de'
+import { GIS_SEARCH_POSTS_DE } from './gis-search-de'
 
 export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   {
@@ -24739,4 +24740,5 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   ...FALSE_POSITIVES_POSTS_DE,
   ...DELIVERY_CONTROL_POSTS_DE,
   ...WORKSPACE_POSTS_DE,
+  ...GIS_SEARCH_POSTS_DE,
 ]

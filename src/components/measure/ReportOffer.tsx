@@ -39,7 +39,9 @@ export function ReportOffer({ onClose, touch }: { onClose(): void; touch?: boole
   const { t, i18n } = useTranslation('measurement')
   const href = `${import.meta.env.BASE_URL}${pricingPath((i18n.language || 'en').slice(0, 2)).slice(1)}?role=team#plan-project`
   return (
-    <div data-testid="measure-report-offer" className={['flex items-center gap-2', touch ? 'pb-2 pl-1 text-[12.5px]' : 'pb-1.5 pl-1.5 text-[11px]'].join(' ')}>
+    <div data-testid="measure-report-offer" className={['flex items-center gap-2', touch ? 'pb-2 pl-1 text-[12.5px]'
+      // Over the list, like the formats: in a short window it used to push the button out of the panel.
+      : 'absolute z-10 left-1.5 right-1.5 bottom-full mb-1 py-1.5 pl-2.5 pr-1.5 text-[11px] rounded-[10px] border border-[var(--border)] bg-[var(--bg-surface)] shadow-[0_-6px_24px_rgba(0,0,0,0.22)]'].join(' ')}>
       <span className="flex-1 min-w-0 leading-snug text-[var(--text-dim)]">
         <span role="status" className="font-semibold text-[var(--ok)]">{t('export.reportReady')}.</span>{' '}
         {t('offer.logo')}{' '}

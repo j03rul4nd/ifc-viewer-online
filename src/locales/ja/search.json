@@ -1,0 +1,292 @@
+{
+  "title": "検索・質問",
+  "button": "検索",
+  "placeholder": "ツール、要素、またはやりたいこと…",
+  "empty": "「{{query}}」に一致するものがありません。別の言葉や要素名をお試しください。",
+  "private": "端末内で動作し、入力内容は送信されません。",
+  "move": "移動",
+  "choose": "決定",
+  "close": "閉じる",
+  "back": "戻る",
+  "apply": "適用",
+  "failed": "実行できませんでした：{{reason}}",
+  "renamed": "「{{name}}」に変更しました。Ctrl+Zで元に戻せます。",
+  "groups": {
+    "suggested": "おすすめ",
+    "recent": "最近",
+    "answer": "今すぐ実行",
+    "commands": "ツール",
+    "elements": "モデル内",
+    "issues": "検出された問題",
+    "layers": "地図レイヤー",
+    "maps": "背景地図"
+  },
+  "needs": {
+    "model": "先にモデルを開いてください",
+    "selection": "先に要素を選択してください",
+    "issues": "先にモデルを検証してください",
+    "edits": "元に戻す操作はありません"
+  },
+  "row": {
+    "isolate": "{{what}}のみ表示",
+    "hide": "{{what}}を非表示",
+    "show": "{{what}}を再表示",
+    "count": "モデル内に{{total}}件：{{what}}",
+    "countHint": "選択するとこれだけを表示",
+    "elements": "{{total}}要素",
+    "sun": "太陽と影：{{when}}",
+    "place": "モデルを{{where}}に配置",
+    "urlIfc": "このIFCを開く",
+    "urlLayer": "このファイルを地図レイヤーに追加",
+    "urlMap": "このアドレスを背景地図に使用",
+    "rename": "「{{from}}」を「{{to}}」に変更",
+    "issue": "{{total}}件",
+    "canFix": "{{total}}件 · ここで修正できます",
+    "fixable": "{{total}}件は自動修正できます",
+    "more": "ほかに{{total}}件。続けて入力すると絞り込めます。",
+    "file": "ファイル：{{name}}"
+  },
+  "form": {
+    "name": "新しい名前",
+    "date": "日付",
+    "time": "時刻",
+    "lat": "緯度",
+    "lon": "経度"
+  },
+  "kinds": {
+    "walls": "壁",
+    "curtainWalls": "カーテンウォール",
+    "doors": "ドア",
+    "windows": "窓",
+    "slabs": "スラブ",
+    "roofs": "屋根",
+    "columns": "柱",
+    "beams": "梁",
+    "stairs": "階段",
+    "railings": "手すり",
+    "spaces": "部屋",
+    "furniture": "家具",
+    "pipes": "配管",
+    "ducts": "ダクト",
+    "lights": "照明",
+    "coverings": "天井・仕上げ",
+    "foundations": "基礎",
+    "proxies": "未分類の要素",
+    "plates": "プレート",
+    "members": "部材"
+  },
+  "commands": {
+    "openIfc": {
+      "label": "IFCファイルを開く",
+      "desc": "パソコンから選択。ファイルは端末の外に出ません"
+    },
+    "addData": {
+      "label": "データを追加",
+      "desc": "IFC、スキャン、メッシュ、地図レイヤー、図面、動画をまとめて"
+    },
+    "demos": {
+      "label": "サンプルを開く",
+      "desc": "すぐ試せる建物・都市・スキャン"
+    },
+    "gisLayers": {
+      "label": "GISレイヤーを追加",
+      "desc": "GeoJSON、GeoPackage、Shapefile、KML、CityJSON、WFSを地図に"
+    },
+    "liveData": {
+      "label": "ライブデータを接続",
+      "desc": "センサー、自転車、交通、独自フィードをモデルに"
+    },
+    "pointCloud": {
+      "label": "点群を読み込む",
+      "desc": "スキャンとモデルを比較"
+    },
+    "mesh3d": {
+      "label": "3Dオブジェクトを配置",
+      "desc": "GLB・OBJ・STLを建物の横に"
+    },
+    "video3d": {
+      "label": "カメラ映像を投影",
+      "desc": "クリップや監視カメラの映像をモデルに"
+    },
+    "validate": {
+      "label": "モデルを検証",
+      "desc": "エラーを見つけてHealth Scoreを算出"
+    },
+    "issues": {
+      "label": "問題を見る",
+      "desc": "検証で見つかった項目の一覧"
+    },
+    "issues3d": {
+      "label": "問題を3Dで表示",
+      "desc": "問題のある要素に色を付ける"
+    },
+    "ids": {
+      "label": "IDSで確認",
+      "desc": "契約で求められる情報が入っているか"
+    },
+    "compare": {
+      "label": "2つの版を比較",
+      "desc": "追加・削除・変更された部分"
+    },
+    "clash": {
+      "label": "干渉を探す",
+      "desc": "互いに突き抜けている要素"
+    },
+    "fixSafe": {
+      "label": "安全なものを自動修正",
+      "desc": "重複GUIDや空のプロパティセットなど。再確認してから反映"
+    },
+    "fixGeoref": {
+      "label": "位置と単位を直す",
+      "desc": "場所や大きさがおかしいとき"
+    },
+    "fixProxy": {
+      "label": "未分類の要素を分類",
+      "desc": "汎用プロキシを壁・ドア・設備に変換"
+    },
+    "fixQuantities": {
+      "label": "不足している数量を補う",
+      "desc": "面積・体積・長さを形状から計算"
+    },
+    "fixNames": {
+      "label": "名前を直す",
+      "desc": "空や重複の名前を1つの規則で"
+    },
+    "rename": {
+      "label": "選択した要素の名前を変更",
+      "desc": "新しい名前を入力。元に戻せます"
+    },
+    "showAll": {
+      "label": "すべて再表示",
+      "desc": "非表示と分離をすべて解除"
+    },
+    "resetCamera": {
+      "label": "表示を中央に戻す",
+      "desc": "モデルを画面に収める"
+    },
+    "viewTop": {
+      "label": "上から見る",
+      "desc": "カメラを真下に向ける"
+    },
+    "viewFront": {
+      "label": "正面から見る",
+      "desc": "カメラをファサードに向ける"
+    },
+    "tree": {
+      "label": "モデルツリーを開く",
+      "desc": "敷地・階・要素"
+    },
+    "properties": {
+      "label": "プロパティを見る",
+      "desc": "選択した要素についてIFCが持つ全情報"
+    },
+    "quantities": {
+      "label": "数量を見る",
+      "desc": "種類ごとの個数・面積・体積"
+    },
+    "legend": {
+      "label": "種類別の凡例",
+      "desc": "要素の種類ごとに表示・非表示・色分け"
+    },
+    "scene": {
+      "label": "モデルを配置する",
+      "desc": "読み込んだモデルを移動・回転・整列"
+    },
+    "undo": {
+      "label": "直前の変更を元に戻す",
+      "desc": "元のファイルは変更されません"
+    },
+    "theme": {
+      "label": "ライトとダークを切り替え",
+      "desc": "アプリの見た目を変更"
+    },
+    "measure": {
+      "label": "計測する",
+      "desc": "モデル上の距離・角度・面積"
+    },
+    "section": {
+      "label": "モデルを切断",
+      "desc": "断面で内部を見る"
+    },
+    "plans": {
+      "label": "平面図",
+      "desc": "上から階ごとに見る"
+    },
+    "drawings": {
+      "label": "2D図面",
+      "desc": "DXFを開く、またはモデルから平面図を作成"
+    },
+    "steel": {
+      "label": "鋼材の集計",
+      "desc": "断面・長さ・重量"
+    },
+    "sketch": {
+      "label": "3Dで描く",
+      "desc": "壁や部屋を描いてIFCに"
+    },
+    "map": {
+      "label": "地図で見る",
+      "desc": "道路・地形・周辺の建物"
+    },
+    "basemap": {
+      "label": "背景地図を変更",
+      "desc": "衛星写真、道路、各国の公式地図"
+    },
+    "mapSource": {
+      "label": "自分の地図サービスを使う",
+      "desc": "WMSまたはタイルのアドレス"
+    },
+    "placeAt": {
+      "label": "座標で配置",
+      "desc": "緯度と経度を入力"
+    },
+    "sun": {
+      "label": "太陽と影を調べる",
+      "desc": "実際の場所で任意の日時"
+    },
+    "flood": {
+      "label": "洪水をシミュレーション",
+      "desc": "実際の地形での雨と増水"
+    },
+    "export": {
+      "label": "ダウンロード",
+      "desc": "変更済みIFC、レポート、BCF、GLB"
+    },
+    "embed": {
+      "label": "ウェブサイトに埋め込む",
+      "desc": "ページに貼り付けるコード"
+    },
+    "shareScene": {
+      "label": "シーンを共有",
+      "desc": "モデル・レイヤー・地図・視点を含むリンク"
+    },
+    "client": {
+      "label": "顧客に見せる",
+      "desc": "モデルだけのすっきりした画面"
+    },
+    "tour": {
+      "label": "ガイドツアーを作成",
+      "desc": "説明付きの地点を順に再生"
+    },
+    "clip": {
+      "label": "動画を作成",
+      "desc": "投稿できる短いモデル動画"
+    },
+    "cover": {
+      "label": "表紙画像を作成",
+      "desc": "今の視点からシートやポスターを作成"
+    },
+    "shortcuts": {
+      "label": "キーボードショートカット",
+      "desc": "すべてのキーの一覧"
+    },
+    "guides": {
+      "label": "ガイドと記事",
+      "desc": "それぞれの手順を1つずつ"
+    },
+    "claude": {
+      "label": "Claudeから使う",
+      "desc": "MCPサーバーを接続して自分の言葉で依頼"
+    }
+  }
+}

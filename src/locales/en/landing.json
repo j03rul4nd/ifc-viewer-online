@@ -385,7 +385,8 @@
       "scene-tokyo-tochomae": "Tokyo metro exit",
       "scene-tokyo-waseda": "Tokyo tram stop",
       "cloud-cras-feup-labs": "Real scan of university labs",
-      "cloud-poblenou-site-scan": "Scan that lines up with its model"
+      "cloud-poblenou-site-scan": "Scan that lines up with its model",
+      "scene-aachen-campus": "GIS zone in Aachen"
     },
     "hints": {
       "duplex-architecture": "The simplest place to start: a small home that opens right away.",

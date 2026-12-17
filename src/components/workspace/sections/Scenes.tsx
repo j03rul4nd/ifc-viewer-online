@@ -1,137 +1,188 @@
-// Scenes: each one starts from the saved connections that are "on in new
-// scenes" and may change them locally. The table makes that inheritance
-// visible — "Default" vs "Changed here" — and Reset puts a source back.
+// Scenes: models, scans, map and data framed to show something. Each one is
+// recognised by what it looks like, so the list is its pictures: the opening
+// view large, the rest as the strip they are presented in. Dropping a model
+// here is enough to have a scene.
 
-import { useEffect, useState } from 'react'
-import { resolveSceneSources, setOverride, type SceneOverride } from '../../../lib/connections/scenes'
-import { describeSchedule, INTERVAL_PRESETS } from '../../../lib/connections/schedule'
-import { SAMPLE_CONNECTIONS, SAMPLE_SCENES, type SampleScene } from '../connections-sample'
+import { useEffect, useRef, useState } from 'react'
+import { MoreHorizontal, Play, Trash2, Upload, FolderOpen, Copy } from 'lucide-react'
 import type { SectionProps } from '../registry'
-import { Head, Primary, Quiet, Empty, DataList, Toggle, Dialog, Field, Hint, inputClass, Panel } from '../ui'
-import { HEALTH } from './DataSources'
-import { useTx, wsLocale, rich } from '../i18n'
+import { Head, Primary, Quiet, Dialog, Field, inputClass, notifyNav, NAV_EVENT } from '../ui'
+import { Pop, MenuItem } from '../Pop'
+import { dayText } from '../dates'
+import { useTx, type Tx } from '../i18n'
 import { localCdeStore } from '../../../lib/workspace/cde/store'
-import type { CdeState } from '../../../lib/workspace/cde/model'
-import { loadFileScenes, newFileScene, saveFileScenes, sceneRole, type FileScene } from '../../../lib/workspace/cde/file-scenes'
-import { AddFromFiles, SceneDefaults, SceneViewer } from './FileScenes'
+import { addPaths, emptyState, type CdeState } from '../../../lib/workspace/cde/model'
+import { newFileScene, sceneRole, type FileScene } from '../../../lib/workspace/cde/file-scenes'
+import { isOpen } from '../../../lib/workspace/work/model'
+import { resolveSceneSources } from '../../../lib/connections/scenes'
+import { SAMPLE_CONNECTIONS } from '../connections-sample'
+import { sampleCdeState } from '../../../lib/workspace/cde/sample'
+import { Avatars } from '../work/People'
+import { reviewText } from '../work/parts'
+import { ME, PEOPLE, useWork } from '../work/useWork'
+import { AddFromFiles, SceneDefaults } from './FileScenes'
+import { useScenes } from '../studio/useScenes'
+import { ViewThumb } from '../studio/ViewThumb'
+import Studio from '../studio/Studio'
 
-
+const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/scenes`
 const saved = SAMPLE_CONNECTIONS.map((c) => ({ id: c.id, name: c.name, defaultInNewScenes: c.defaultInNewScenes, schedule: c.schedule }))
+const fromUrl = () => {
+  if (typeof location === 'undefined') return { id: null as string | null, view: undefined as string | undefined, present: false }
+  const p = new URLSearchParams(location.search)
+  return { id: location.pathname.split('/workspace/scenes/')[1]?.split('/')[0] || null, view: p.get('view') ?? undefined, present: p.has('present') }
+}
 
-function SceneSources({ scene, onBack, onData, onTour }: { scene: SampleScene; onBack: () => void; onData: () => void; onTour: () => void }) {
-  const tx = useTx()
-  const [overrides, setOverrides] = useState<SceneOverride[]>(scene.overrides)
-  const rows = resolveSceneSources(saved, overrides)
-  const update = (next: SceneOverride) => setOverrides(setOverride(overrides, next, saved.find((s) => s.id === next.connectionId)!))
-  return (
-    <>
-      <button onClick={onBack} className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx("← Scenes")}</button>
-      <Head title={scene.name} sub={scene.project ?? tx("No project")} action={<><Quiet onClick={onTour}>{tx("Tour")}</Quiet><Quiet>{tx("Share")}</Quiet><Primary>{tx("Open scene")}</Primary></>} />
-      <div className="flex items-baseline justify-between mb-2">
-        <h2 className="text-[12px] uppercase tracking-[0.08em] text-[var(--text-faint)]">{tx("Data in this scene")} <Hint>{tx("Each source starts as you saved it under Data sources. Change it here and only this scene changes; Reset brings back the saved setting.")}</Hint></h2>
-        <button onClick={onData} className="text-[12.5px] text-[var(--accent)] hover:underline">{tx("Manage connections →")}</button>
-      </div>
-      <DataList tour="scene-sources"
-        rows={rows}
-        rowKey={(r) => r.connectionId}
-        primaryHeader={tx("Source")}
-        primary={(r) => {
-          const c = SAMPLE_CONNECTIONS.find((x) => x.id === r.connectionId)!
-          return <><p className={`font-medium ${r.enabled ? '' : 'text-[var(--text-faint)]'}`}>{r.name}</p><p className="text-[11.5px]" style={{ color: c.health === 'failing' || c.health === 'warning' ? HEALTH[c.health][1] : 'var(--text-faint)' }}>{HEALTH[c.health][0]}</p></>
-        }}
-        columns={[
-          { key: 'on', header: tx("In scene"), cell: (r) => <Toggle label={tx('{{name}} in this scene', { name: r.name })} checked={r.enabled} onChange={(v) => update({ ...overrides.find((o) => o.connectionId === r.connectionId), connectionId: r.connectionId, enabled: v })} /> },
-          { key: 'refresh', header: tx("Refresh"), cell: (r) => r.schedule && !['stream', 'push'].includes(SAMPLE_CONNECTIONS.find((x) => x.id === r.connectionId)!.mode) ? (
-            <select aria-label={`Refresh ${r.name}`} disabled={!r.enabled} className={`${inputClass} !w-auto !h-[30px]`} value={r.schedule.kind === 'interval' ? r.schedule.seconds : ''}
-              onChange={(e) => update({ ...overrides.find((o) => o.connectionId === r.connectionId), connectionId: r.connectionId, schedule: { kind: 'interval', seconds: Number(e.target.value) } })}>
-              {r.schedule.kind !== 'interval' && <option value="">{describeSchedule(r.schedule, tx, wsLocale())}</option>}
-              {INTERVAL_PRESETS.map((p) => <option key={p.seconds} value={p.seconds}>{tx(p.label)}</option>)}
-            </select>) : <span className="text-[var(--text-faint)]">{tx("Live")}</span> },
-          { key: 'filter', header: tx("Only records where"), hideOnPhone: true, cell: (r) => (
-            <input aria-label={`Filter ${r.name}`} disabled={!r.enabled} className={`${inputClass} !h-[30px] font-mono text-[12px] max-w-[200px]`} placeholder={tx("floor = 3")} defaultValue={r.filter}
-              onBlur={(e) => update({ ...overrides.find((o) => o.connectionId === r.connectionId), connectionId: r.connectionId, filter: e.target.value })} />) },
-          { key: 'origin', header: tx("Setting"), cell: (r) => r.origin === 'scene'
-            ? <span className="whitespace-nowrap">{rich(tx('Changed here · <0>Reset</0>'), [(c) => <button className="text-[var(--accent)] hover:underline" onClick={() => setOverrides(overrides.filter((o) => o.connectionId !== r.connectionId))}>{c}</button>])}</span>
-            : <span className="text-[var(--text-faint)]">{tx("Default")}</span> },
-        ]}
-      />
-      <Panel className="mt-4 p-4 text-[12.5px] text-[var(--text-dim)]">
-        {tx("Need a source only this scene uses? Add it under Data sources with “On in new scenes” off, then switch it on here.")}
-      </Panel>
-    </>
-  )
+/** "2 models, 1 scan, map": what is inside, counted. */
+function contentText(tx: Tx, s: FileScene, cde: CdeState | null): string {
+  const roles = [...s.fileIds.map((id) => { const n = cde?.nodes[id]; return n?.kind === 'file' ? sceneRole(n)?.role : undefined }), ...(s.links ?? []).map((l) => l.kind)]
+  const n = (r: string) => roles.filter((x) => x === r).length
+  const models = n('model'), clouds = n('cloud'), layers = roles.filter((r) => r && !['model', 'cloud', 'reference'].includes(r)).length
+  return [models && tx('{{count}} models', { count: models }), clouds && tx('{{count}} scans', { count: clouds }), layers && tx('{{count}} map layers', { count: layers }), s.map && tx('map')].filter(Boolean).join(', ') || tx('Empty')
 }
 
 export default function Scenes({ actions, data }: SectionProps) {
   const tx = useTx()
-  // Sample scenes belong to the sample projects; a new account has none.
-  const sampleScenes = data.projects.length === 0 ? [] : SAMPLE_SCENES
-  const [open, setOpen] = useState<string | null>(null)
-  const [newOpen, setNewOpen] = useState(false)
+  const sample = data.projects.length > 0
+  const { scenes, save, remove } = useScenes(sample)
+  const work = useWork({ sample })
   const [cde, setCde] = useState<CdeState | null>(null)
-  const [fileScenes, setFileScenes] = useState<FileScene[]>(() => loadFileScenes())
-  const [viewing, setViewing] = useState<FileScene | null>(null)
+  const [url, setUrl] = useState(fromUrl)
+  const [creating, setCreating] = useState(false)
+  const [over, setOver] = useState(false)
+  const [note, setNote] = useState<{ text: string; undo?: () => void } | null>(null)
+  const file = useRef<HTMLInputElement>(null)
+
+  const readFiles = () => localCdeStore.load().then((s) => s ?? (sample ? sampleCdeState(ME, PEOPLE.filter((m) => m.id !== ME).map((m) => m.id)) : emptyState()))
+  useEffect(() => { let live = true; void readFiles().then((s) => { if (live) setCde(s) }).catch(() => { if (live) setCde(emptyState()) }); return () => { live = false } }, [creating]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const sync = () => setUrl(fromUrl())
+    addEventListener('popstate', sync)
+    addEventListener(NAV_EVENT, sync)
+    return () => { removeEventListener('popstate', sync); removeEventListener(NAV_EVENT, sync) }
+  }, [])
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 8000); return () => clearTimeout(t) }, [note])
+
+  const open = (s: FileScene, view?: string, present = false) => {
+    const q = new URLSearchParams(location.search)
+    q.delete('view'); q.delete('present')
+    if (view) q.set('view', view)
+    if (present) q.set('present', '1')
+    history.pushState(null, '', `${BASE}/${s.id}${q.size ? `?${q}` : ''}`)
+    setUrl(fromUrl()); notifyNav()
+  }
+  const close = () => {
+    const q = new URLSearchParams(location.search)
+    q.delete('view'); q.delete('present')
+    history.pushState(null, '', `${BASE}${q.size ? `?${q}` : ''}`)
+    setUrl(fromUrl()); notifyNav()
+  }
+  const make = (name: string, ids: string[], state: CdeState, more: Partial<FileScene> = {}) => {
+    const s = { ...newFileScene(name, ids, state), map: false, terrain: false, updated: new Date().toISOString(), ...more }
+    save(s); open(s)
+  }
+
+  /** Files dropped here go to Files and open as one scene. */
+  const take = async (files: File[]) => {
+    const ok = files.filter((f) => /\.(ifc|las|laz|ply|xyz|e57|geojson|kml|gpx)$/i.test(f.name))
+    if (!ok.length) { setNote({ text: tx('Use an IFC model, a point cloud (LAS, LAZ, PLY, XYZ) or a map layer (GeoJSON, KML, GPX).') }); return }
+    const state = await readFiles()
+    const [next, ids] = addPaths(state, null, ok.map((f) => ({ path: f.name, size: f.size })), ME)
+    try {
+      await Promise.all(ids.map((id, i) => localCdeStore.putBlob(id, ok[i])))
+      await localCdeStore.save(next)
+      setCde(next)
+      make(ok[0].name.replace(/\.[^.]+$/, ''), ids, next)
+    } catch { setNote({ text: tx('There is no room left on this device for these files.') }) }
+  }
+
+  const current = url.id ? scenes.find((s) => s.id === url.id) : undefined
+  const project = (s: FileScene) => data.projects.find((p) => p.id === s.projectId)?.name
+  return (
+    <div onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true) } }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
+      onDrop={(e) => { e.preventDefault(); setOver(false); void take([...e.dataTransfer.files]) }} className="relative">
+      <Head title={tx('Scenes')} sub={tx('Models, scans and data, framed to show something. Open one to look around, or present it as it is.')} action={<>
+        <Quiet onClick={() => setCreating(true)}><FolderOpen aria-hidden size={15} />{tx('From Files')}</Quiet>
+        <Primary onClick={() => file.current?.click()}><Upload aria-hidden size={15} />{tx('Open a model or scan')}</Primary></>} />
+      <input ref={file} type="file" multiple hidden accept=".ifc,.las,.laz,.ply,.xyz,.e57,.geojson,.kml,.gpx" onChange={(e) => { void take([...(e.target.files ?? [])]); e.target.value = '' }} />
+      {note && <div role="status" className="mb-4 flex items-center gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"><span className="flex-1 min-w-0">{note.text}</span>{note.undo && <Quiet onClick={() => { note.undo?.(); setNote(null) }}>{tx('Undo')}</Quiet>}</div>}
+
+      {scenes.length === 0 ? (
+        <button type="button" onClick={() => file.current?.click()} data-tour="scene-list" className="w-full rounded-[12px] border border-dashed border-[var(--border-control)] px-6 py-16 text-left sm:text-center hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
+          <span className="block text-[17px] font-semibold">{tx('Drop a model or a scan here')}</span>
+          <span className="block mt-1.5 mx-auto max-w-[52ch] text-[13.5px] text-[var(--text-dim)]">{tx('It opens in seconds and stays on this device. Save the views that matter and you have something to present.')}</span>
+        </button>
+      ) : (
+        <ul data-tour="scene-list" data-testid="scene-list" className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          {scenes.map((s) => {
+            const views = s.views ?? [], about = work.items.filter((i) => isOpen(i) && i.links.some((l) => (l.type === 'scene' && l.id === s.id) || (l.type === 'view' && l.parent === s.id)))
+            const review = about.find((i) => i.kind === 'review'), tasks = about.filter((i) => i.kind === 'task').length
+            const people = [...new Set(about.flatMap((i) => [...i.assignees, ...i.reviewers.map((r) => r.who)]))]
+            const on = resolveSceneSources(saved, s.overrides ?? []).filter((r) => r.enabled)
+            return (
+              <li key={s.id} className="grid grid-cols-1 sm:grid-cols-[minmax(220px,300px)_minmax(0,1fr)] gap-x-5 gap-y-3 py-5">
+                <button type="button" onClick={() => open(s)} aria-label={tx('Open {{name}}', { name: s.name })} className="block rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
+                  {views.length ? <ViewThumb view={views[0]} className="rounded-[8px] ring-1 ring-[var(--border)]" />
+                    : <span className="aspect-[16/10] grid place-items-center rounded-[8px] ring-1 ring-[var(--border)] bg-[var(--surface-2)] px-4 text-center text-[12.5px] text-[var(--text-dim)]">{tx('No saved views yet')}</span>}
+                </button>
+                <div className="min-w-0 flex flex-col">
+                  <div className="flex items-start gap-2">
+                    <div className="flex-1 min-w-0">
+                      <h2 className="text-[16px] font-semibold leading-snug [overflow-wrap:anywhere]"><button type="button" onClick={() => open(s)} className="text-left hover:underline underline-offset-2">{s.name}</button></h2>
+                      <p className="mt-1 text-[13px] text-[var(--text-dim)]">{[project(s), contentText(tx, s, cde), dayText(s.updated ?? s.created)].filter(Boolean).join(' · ')}</p>
+                      {on.length > 0 && s.overrides && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{tx('Live data')}: {on.map((r) => r.name.split(' — ')[0].split(' (')[0]).join(', ')}</p>}
+                    </div>
+                    {people.length > 0 && <span className="pt-0.5"><Avatars ids={people} /></span>}
+                  </div>
+                  {views.length > 1 && (
+                    <div className="mt-3 flex gap-2 overflow-x-auto pb-1 -mb-1" role="list" aria-label={tx('Views')}>
+                      {views.slice(1, 7).map((v) => (
+                        <button key={v.id} role="listitem" type="button" onClick={() => open(s, v.id)} title={v.name} aria-label={v.name} className="shrink-0 w-[96px] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ViewThumb view={v} className="rounded-[6px] ring-1 ring-[var(--border)] hover:ring-[var(--text-dim)]" /></button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-auto pt-3 flex flex-wrap items-center gap-2">
+                    <Quiet onClick={() => open(s)}>{tx('Open')}</Quiet>
+                    {views.length > 0 && <Quiet onClick={() => open(s, views[0].id, true)}><Play aria-hidden size={13} />{tx('Present')}</Quiet>}
+                    <Pop label={s.name} width={210} button={({ toggle, ref, open: o }) => <button ref={ref} type="button" onClick={toggle} aria-expanded={o} aria-label={tx('Options for {{name}}', { name: s.name })} className="w-[38px] h-[38px] sm:w-[32px] sm:h-[32px] grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><MoreHorizontal aria-hidden size={17} /></button>}>
+                      {(done) => <div className="py-1">
+                        <MenuItem icon={<Copy size={15} />} onClick={() => { done(); save({ ...s, id: `${s.id}-${Date.now().toString(36)}`, name: tx('{{name}} (copy)', { name: s.name }), sample: undefined, created: new Date().toISOString(), updated: new Date().toISOString() }) }}>{tx('Duplicate')}</MenuItem>
+                        <MenuItem icon={<Trash2 size={15} />} danger onClick={() => { done(); const undo = remove(s); setNote({ text: tx('“{{name}}” removed. Its files stay in Files.', { name: s.name }), undo }) }}>{tx('Remove')}</MenuItem>
+                      </div>}
+                    </Pop>
+                    <span className="ml-auto text-[12.5px] text-[var(--text-dim)]">{[review && reviewText(tx, review), tasks > 0 && tx('{{count}} open tasks', { count: tasks })].filter(Boolean).join(' · ')}</span>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {over && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-[12px] border-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] text-[17px] font-semibold">{tx('Drop to open as a scene')}</div>}
+      {creating && <NewScene cde={cde} onClose={() => setCreating(false)} onCreate={(name, ids, more) => { setCreating(false); if (cde) make(name, ids, cde, more) }} />}
+      {current && (cde || !current.fileIds.length) && (
+        <Studio key={current.id} scene={current} cde={cde} store={localCdeStore} work={work} owner={data.account.org} initialView={url.view} present={url.present}
+          onChange={save} onClose={close} onOpenWork={(n) => { close(); actions.go('work'); history.replaceState(null, '', `${BASE.replace(/scenes$/, 'work')}/${n}`); notifyNav() }} onData={() => { close(); actions.go('data') }} />
+      )}
+    </div>
+  )
+}
+
+function NewScene({ cde, onClose, onCreate }: { cde: CdeState | null; onClose: () => void; onCreate: (name: string, ids: string[], more: Partial<FileScene>) => void }) {
+  const tx = useTx()
   const [name, setName] = useState('')
   const [picked, setPicked] = useState<string[]>([])
-  const [map, setMap] = useState(true)
-  const [terrain, setTerrain] = useState(true)
-  useEffect(() => { let live = true; void localCdeStore.load().then((s) => { if (live) setCde(s) }); return () => { live = false } }, [newOpen])
-  const scene = sampleScenes.find((s) => s.id === open)
-  if (scene) return <SceneSources scene={scene} onBack={() => setOpen(null)} onData={() => actions.go('data')} onTour={() => actions.tour('scene')} />
-  const defaults = SAMPLE_CONNECTIONS.filter((c) => c.defaultInNewScenes)
-  const hasModel = !!cde && picked.some((id) => { const n = cde.nodes[id]; return n?.kind === 'file' && sceneRole(n)?.role === 'model' })
-  const closeNew = () => { setNewOpen(false); setName(''); setPicked([]); setMap(true); setTerrain(true) }
-  const create = () => {
-    if (!picked.length || !cde) { closeNew(); return }
-    const sc = { ...newFileScene(name, picked, cde), map: map && hasModel, terrain: terrain && map && hasModel }
-    const next = [sc, ...fileScenes]
-    setFileScenes(next); saveFileScenes(next); closeNew(); setViewing(sc)
-  }
-  const removeScene = (id: string) => { const next = fileScenes.filter((x) => x.id !== id); setFileScenes(next); saveFileScenes(next) }
+  const [map, setMap] = useState(false)
+  const [terrain, setTerrain] = useState(false)
+  const nameOf = (id: string | undefined) => (id && cde?.nodes[id]?.name.replace(/\.[^.]+$/, '')) || ''
+  const hasModel = picked.some((id) => { const n = cde?.nodes[id]; return n?.kind === 'file' && sceneRole(n)?.role === 'model' })
   return (
-    <>
-      <Head title={tx("Scenes")} sub={tx("Saved views of your models and data, to present, share or embed.")} action={<Primary onClick={() => setNewOpen(true)}>{tx("New scene")}</Primary>} />
-      {fileScenes.length > 0 && (
-        <div className="mb-6" data-testid="file-scene-list">
-          <h2 className="text-[12px] uppercase tracking-[0.08em] text-[var(--text-faint)] mb-2">{tx("From your files")}</h2>
-          <DataList
-            rows={fileScenes}
-            rowKey={(s) => s.id}
-            primaryHeader={tx("Scene")}
-            primary={(s) => <><button onClick={() => cde && setViewing(s)} className="font-medium text-left hover:underline">{s.name}</button><p className="text-[11.5px] text-[var(--text-faint)]">{new Date(s.created).toLocaleDateString(wsLocale())}</p></>}
-            columns={[
-              { key: 'files', header: tx("Files"), wide: true, cell: (s) => <span className="text-[var(--text-dim)]">{s.fileIds.map((id) => cde?.nodes[id]?.name).filter(Boolean).join(', ') || '—'}</span> },
-              { key: 'map', header: tx("Map"), hideOnPhone: true, cell: (s) => <span className="text-[var(--text-dim)]">{s.map ? (s.terrain ? tx("Map and relief") : tx("Map")) : '—'}</span> },
-            ]}
-            actions={(s) => <><Quiet onClick={() => removeScene(s.id)}>{tx("Remove")}</Quiet><Primary onClick={() => cde && setViewing(s)} disabled={!cde}>{tx("Open scene")}</Primary></>}
-          />
-        </div>
-      )}
-      {sampleScenes.length === 0 ? <Empty title={tx("No scenes yet")} body={tx("A scene keeps the camera, the models, the map and the live data together, ready to open or embed.")} /> : (
-        <DataList tour="scene-list"
-          rows={sampleScenes}
-          rowKey={(s) => s.id}
-          primaryHeader={tx("Scene")}
-          primary={(s) => <><button onClick={() => setOpen(s.id)} className="font-medium text-left hover:underline">{s.name}</button><p className="text-[11.5px] text-[var(--text-faint)]">{s.project ?? tx("No project")} · {s.updatedAt}</p></>}
-          columns={[
-            { key: 'data', header: tx("Live data"), wide: true, cell: (s) => { const on = resolveSceneSources(saved, s.overrides).filter((r) => r.enabled); return <span className="text-[var(--text-dim)]">{on.length ? on.map((r) => r.name.split(' — ')[0].split(' (')[0]).join(', ') : tx("None")}</span> } },
-            { key: 'changed', header: tx("Own settings"), hideOnPhone: true, cell: (s) => <span className="tabular-nums text-[var(--text-dim)]">{s.overrides.length || '—'}</span> },
-          ]}
-          actions={(s) => <Quiet onClick={() => setOpen(s.id)}>{tx("Data")}</Quiet>}
-        />
-      )}
-      {newOpen && (
-        <Dialog title={tx("New scene")} size="lg" onClose={closeNew} footer={<><Quiet onClick={closeNew}>{tx("Cancel")}</Quiet><Primary onClick={create}>{tx("Create and open")}</Primary></>}>
-          <Field label={tx("Name")}><input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={tx("HQ — operations dashboard")} /></Field>
-          <p className="mt-4 text-[12.5px] font-medium">{tx("Add from your files")} <Hint>{tx("Models, point clouds, map layers and service links you keep in Files. Each one joins with sensible defaults: its own georeference, relief from public elevation data and a map.")}</Hint></p>
-          <div className="mt-1.5"><AddFromFiles store={localCdeStore} state={cde} picked={picked} setPicked={setPicked} /></div>
-          {picked.length > 0 && <SceneDefaults map={map} terrain={terrain} setMap={setMap} setTerrain={setTerrain} hasModel={hasModel} />}
-          <p className="mt-4 text-[12.5px] font-medium">{tx('Starts with {{count}} saved sources:', { count: defaults.length })}</p>
-          <ul className="mt-1 text-[12.5px] text-[var(--text-dim)] space-y-0.5">{defaults.map((c) => <li key={c.id}>· {c.name}</li>)}</ul>
-          <p className="mt-2 text-[11.5px] text-[var(--text-faint)]">{tx("Change them in the scene afterwards — this doesn't alter the saved connections.")}</p>
-        </Dialog>
-      )}
-      {viewing && cde && <SceneViewer store={localCdeStore} state={cde} scene={viewing} onClose={() => setViewing(null)} />}
-    </>
+    <Dialog title={tx('New scene')} size="lg" onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={!picked.length} onClick={() => onCreate(name.trim() || nameOf(picked[0]), picked, { map: map && hasModel, terrain: terrain && map && hasModel })}>{tx('Create and open')}</Primary></>}>
+      <AddFromFiles store={localCdeStore} state={cde} picked={picked} setPicked={setPicked} />
+      {picked.length > 0 && <>
+        <Field label={tx('Name')} className="mt-4"><input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder={nameOf(picked[0])} /></Field>
+        <SceneDefaults map={map} terrain={terrain} setMap={setMap} setTerrain={setTerrain} hasModel={hasModel} />
+      </>}
+    </Dialog>
   )
 }

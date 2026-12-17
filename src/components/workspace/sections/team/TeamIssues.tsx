@@ -116,8 +116,8 @@ export default function TeamIssues({ data }: SectionProps) {
     <>
       <Head title={tt('Issues')} sub={tt('One list for the whole team, with the camera saved on every issue. Guests comment for free.')}
         action={<>
-          <Quiet onClick={() => setDialog('guests')}><UserPlus size={14} className="mr-1.5" aria-hidden />{tt('Guests')}</Quiet>
-          {!empty && <Quiet onClick={() => setDialog('export')}><Download size={14} className="mr-1.5" aria-hidden />{tt('Export BCF')}</Quiet>}
+          <Quiet onClick={() => setDialog('guests')}><UserPlus size={14} aria-hidden />{tt('Guests')}</Quiet>
+          {!empty && <Quiet onClick={() => setDialog('export')}><Download size={14} aria-hidden />{tt('Export BCF')}</Quiet>}
           <Primary onClick={() => setDraft({ ...VIEWER_DRAFT, title: st(VIEWER_DRAFT.title) })}>{tt('New issue')}</Primary>
         </>} />
       <SoonBanner section="issues" />
@@ -174,7 +174,7 @@ export default function TeamIssues({ data }: SectionProps) {
 
       {current && (
         <Dialog title={`#${current.n} · ${st(current.title)}`} size="lg" onClose={() => setOpen(null)}
-          footer={<><Quiet onClick={() => setOpen(null)}>{tt('Close')}</Quiet><Primary onClick={() => setOpen(null)}><CameraIcon size={14} className="mr-1.5" aria-hidden />{tt('Open in the viewer at this camera')}</Primary></>}>
+          footer={<><Quiet onClick={() => setOpen(null)}>{tt('Close')}</Quiet><Primary onClick={() => setOpen(null)}><CameraIcon size={14} aria-hidden />{tt('Open in the viewer at this camera')}</Primary></>}>
           <IssueDetail i={current} me={me} tt={tt} patch={patch} />
         </Dialog>
       )}

@@ -63,10 +63,10 @@ export default function PerfStruggleNotice({ report, onClose, onHideCategories, 
       <p className="mt-2">{t('perfNotice.freeNow')}</p>
       <ul className="mt-1 ml-4 list-disc space-y-0.5">
         <li>{canUseTools && onHideCategories
-          ? <button type="button" className="text-[var(--accent)] hover:underline text-left" onClick={tool('hide_categories', onHideCategories)}>{t('perfNotice.tipHide')}</button>
+          ? <button type="button" className="text-[var(--accent-text)] hover:underline text-left" onClick={tool('hide_categories', onHideCategories)}>{t('perfNotice.tipHide')}</button>
           : t('perfNotice.tipHide')}</li>
         <li>{canUseTools && onSectionBox
-          ? <button type="button" className="text-[var(--accent)] hover:underline text-left" onClick={tool('section_box', onSectionBox)}>{t('perfNotice.tipSection')}</button>
+          ? <button type="button" className="text-[var(--accent-text)] hover:underline text-left" onClick={tool('section_box', onSectionBox)}>{t('perfNotice.tipSection')}</button>
           : t('perfNotice.tipSection')}</li>
         <li>{t('perfNotice.tipClose')}</li>
       </ul>

@@ -111,7 +111,8 @@
       "walkExit": "Salir del recorrido",
       "moveAlways": "Mover la cámara (siempre)",
       "moveAlwaysHeight": "Subir / bajar"
-    }
+    },
+    "search": "Buscar herramientas, elementos y acciones"
   },
   "upload": {
     "idle": {
@@ -438,5 +439,8 @@
   "sharedLink": {
     "by": "Compartido por {{company}}",
     "hide": "Ocultar"
+  },
+  "search": {
+    "open": "Buscar"
   }
 }

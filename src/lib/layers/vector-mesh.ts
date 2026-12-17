@@ -187,6 +187,22 @@ export function buildVectorLayer(input: BuildInput): BuiltLayer {
     const b = buildersFor(a.color, 1, a.fillOpacity)
     b.outline.current = b.fill.current = b.volume.current = fi
     let k = 0
+    if (f.solid) {
+      // One ground height for the whole object: draped per vertex, a building
+      // on a slope would shear.
+      let lift = 0
+      if (drape) {
+        lift = Infinity
+        for (const r of f.lists) for (const p of r) lift = Math.min(lift, ground(p.x, p.z))
+        lift = Number.isFinite(lift) ? lift - anchorY : 0
+      }
+      for (const count of f.ringCounts) {
+        addFace(b.volume, f.lists.slice(k, k + count).map(openRing3), lift)
+        k += count
+      }
+      stats.volumes++
+      continue
+    }
     for (const count of f.ringCounts) {
       const rings = f.lists.slice(k, k + count).map((r) => openRing(drape ? densify(r, step, ground) : r))
       k += count
@@ -558,6 +574,40 @@ function addFill(b: GeometryBuilder, rings: ScenePoint[][], y: (p: ScenePoint) =
   const all = [rings[0], ...rings.slice(1).filter((r) => r.length >= 3)].flat()
   const first = b.vertexCount
   for (const p of all) b.push(p.x, y(p), p.z)
+  for (const t of tris) b.idx.push(first + t[0], first + t[1], first + t[2])
+  b.tag()
+}
+
+/** openRing for faces that stand up: start and end may share x, z and not y. */
+function openRing3(r: ScenePoint[]): ScenePoint[] {
+  const a = r[0], b = r[r.length - 1]
+  return r.length > 1 && Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6 && Math.abs(a.z - b.z) < 1e-6 ? r.slice(0, -1) : r
+}
+
+/** One planar face at any angle, triangulated in its own plane. */
+function addFace(b: GeometryBuilder, rings: ScenePoint[][], lift: number): void {
+  const outer = rings[0]
+  if (!outer || outer.length < 3) return
+  const o = outer[0]
+  let nx = 0, ny = 0, nz = 0
+  for (let i = 0; i < outer.length; i++) {
+    const p = outer[i], q = outer[(i + 1) % outer.length]
+    nx += (p.y - q.y) * (p.z + q.z - 2 * o.z)
+    ny += (p.z - q.z) * (p.x + q.x - 2 * o.x)
+    nz += (p.x - q.x) * (p.y + q.y - 2 * o.y)
+  }
+  // Drop the axis the face looks along most: what is left never degenerates.
+  const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz)
+  if (ax + ay + az < 1e-9) return
+  const flat = (p: ScenePoint): THREE.Vector2 =>
+    ax >= ay && ax >= az ? new THREE.Vector2(p.y - o.y, p.z - o.z)
+      : ay >= az ? new THREE.Vector2(p.x - o.x, p.z - o.z)
+        : new THREE.Vector2(p.x - o.x, p.y - o.y)
+  const holes = rings.slice(1).filter((r) => r.length >= 3)
+  let tris: number[][]
+  try { tris = THREE.ShapeUtils.triangulateShape(outer.map(flat), holes.map((h) => h.map(flat))) } catch { return }
+  const first = b.vertexCount
+  for (const p of [outer, ...holes].flat()) b.push(p.x, p.y + lift, p.z)
   for (const t of tris) b.idx.push(first + t[0], first + t[1], first + t[2])
   b.tag()
 }

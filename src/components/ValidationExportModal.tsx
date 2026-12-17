@@ -35,6 +35,7 @@ import { isCloudEnabled, certify, type ApiError, type CertifyResponse } from '..
 import { useCloudAccountStore, isAccountEnabled, openAccountModal } from '../stores/cloudAccountStore'
 import { buildCertifyPayload } from '../lib/certify/build-payload'
 import { sha256Hex } from '../lib/certify/canonical'
+import { recordIssued } from '../lib/certify/issued'
 import { modelRegistry } from '../lib/model-registry'
 import { buildBadgeMarkdown } from '../lib/share-report'
 import { SheetGrip } from './mobile/SheetGrip'
@@ -478,6 +479,8 @@ export default function ValidationExportModal({
     const res = await issueVerifiableCertificate(selectedModels[0], rules, activeProfileId, { token })
     setCertifyState(res.ok ? { response: res.response } : 'failed')
     if (res.ok) {
+      // Listed in the workspace's Certificates, so the link is not lost on closing.
+      recordIssued(res.response, selectedModels[0].fileName)
       // Coarse category only — never the profile id/name (INV-5).
       const profileKind = activeProfileId && VALIDATION_PROFILES.some((p) => p.id === activeProfileId)
         ? 'default' as const
@@ -556,7 +559,7 @@ export default function ValidationExportModal({
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
           <div className="flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="text-[var(--accent)]">
+            <svg width="14" height="14" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="text-[var(--accent-text)]">
               <path d="M6.5 1v7M3.5 5.5l3 3.5 3-3.5M1 10v2h11v-2" />
             </svg>
             <span className="text-[13px] font-semibold text-[var(--text)]">{t('export.title')}</span>
@@ -628,7 +631,7 @@ export default function ValidationExportModal({
                       {t('export.verifiableSignInHint')}{' '}
                       <button
                         onClick={() => { trackProEntryClick({ source: 'export_modal' }); openAccountModal() }}
-                        className="underline hover:text-[var(--accent)] transition-colors"
+                        className="underline hover:text-[var(--accent-text)] transition-colors"
                       >
                         {t('export.verifiableSignInCta')}
                       </button>
@@ -693,7 +696,7 @@ export default function ValidationExportModal({
               <div className="flex items-center justify-between mb-2">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{t('export.models')}</p>
                 <div className="flex gap-2">
-                  <button onClick={() => setSelectedIds(new Set(models.map((m) => m.modelId)))} className="text-[10px] text-[var(--accent)] hover:underline">{t('export.selectAll')}</button>
+                  <button onClick={() => setSelectedIds(new Set(models.map((m) => m.modelId)))} className="text-[10px] text-[var(--accent-text)] hover:underline">{t('export.selectAll')}</button>
                   <button onClick={() => setSelectedIds(new Set())} className="text-[10px] text-[var(--text-muted)] hover:underline">{t('export.selectNone')}</button>
                 </div>
               </div>

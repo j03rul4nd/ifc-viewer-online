@@ -88,7 +88,7 @@ export default function ShotTile({ shot, index, count, onHero, onRemove, onRenam
       <div className="flex items-center gap-1 p-1">
         <input value={shot.label} onChange={(e) => onRename(e.target.value)} className="min-w-0 flex-1 bg-transparent text-[11px] text-[var(--text)] outline-none" aria-label={t('cover.caption')} />
         <button onClick={() => setEditing((v) => !v)} title={t('cover.crop')} aria-label={t('cover.crop')} aria-pressed={editing}
-          className={`p-0.5 ${editing || shot.crop ? 'text-[var(--accent)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}><Icons.Sliders size={12} /></button>
+          className={`p-0.5 ${editing || shot.crop ? 'text-[var(--accent-text)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}><Icons.Sliders size={12} /></button>
         <button onClick={onRemove} title={t('cover.removeShot')} aria-label={t('cover.removeShot')} className="p-0.5 text-[var(--text-dim)] hover:text-[var(--danger)]"><Icons.X size={12} /></button>
       </div>
       {editing && (

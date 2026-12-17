@@ -111,7 +111,8 @@
       "walkExit": "Sortir del recorregut",
       "moveAlways": "Moure la càmera (sempre)",
       "moveAlwaysHeight": "Pujar / baixar"
-    }
+    },
+    "search": "Cercar eines, elements i accions"
   },
   "upload": {
     "idle": {
@@ -414,5 +415,8 @@
   "sharedLink": {
     "by": "Compartit per {{company}}",
     "hide": "Amaga"
+  },
+  "search": {
+    "open": "Cercar"
   }
 }

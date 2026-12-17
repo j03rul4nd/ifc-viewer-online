@@ -1,0 +1,292 @@
+{
+  "title": "Search or ask",
+  "button": "Search",
+  "placeholder": "Find a tool, an element, or say what you need…",
+  "empty": "Nothing matches “{{query}}”. Try other words, or the name of an element.",
+  "private": "Runs on your device. Nothing you type is sent.",
+  "move": "to move",
+  "choose": "to choose",
+  "close": "Close",
+  "back": "Back",
+  "apply": "Apply",
+  "failed": "That could not be done: {{reason}}",
+  "renamed": "Renamed to “{{name}}”. Ctrl+Z undoes it.",
+  "groups": {
+    "suggested": "Suggested now",
+    "recent": "Recent",
+    "answer": "Do it now",
+    "commands": "Tools",
+    "elements": "In your model",
+    "issues": "Issues found",
+    "layers": "Map layers",
+    "maps": "Background maps"
+  },
+  "needs": {
+    "model": "Open a model first",
+    "selection": "Select an element first",
+    "issues": "Validate the model first",
+    "edits": "There is nothing to undo"
+  },
+  "row": {
+    "isolate": "Show only: {{what}}",
+    "hide": "Hide: {{what}}",
+    "show": "Show again: {{what}}",
+    "count": "{{total}} in the model: {{what}}",
+    "countHint": "Choose to show only these",
+    "elements": "{{total}} elements",
+    "sun": "Sun and shadows: {{when}}",
+    "place": "Place the model at {{where}}",
+    "urlIfc": "Open this IFC",
+    "urlLayer": "Add this file as a map layer",
+    "urlMap": "Use this address as a background map",
+    "rename": "Rename “{{from}}” to “{{to}}”",
+    "issue": "{{total}} found",
+    "canFix": "{{total}} found · can be fixed here",
+    "fixable": "{{total}} can be fixed automatically",
+    "more": "{{total}} more. Keep typing to narrow it down.",
+    "file": "File: {{name}}"
+  },
+  "form": {
+    "name": "New name",
+    "date": "Date",
+    "time": "Time",
+    "lat": "Latitude",
+    "lon": "Longitude"
+  },
+  "kinds": {
+    "walls": "Walls",
+    "curtainWalls": "Curtain walls",
+    "doors": "Doors",
+    "windows": "Windows",
+    "slabs": "Slabs",
+    "roofs": "Roofs",
+    "columns": "Columns",
+    "beams": "Beams",
+    "stairs": "Stairs",
+    "railings": "Railings",
+    "spaces": "Spaces",
+    "furniture": "Furniture",
+    "pipes": "Pipes",
+    "ducts": "Ducts",
+    "lights": "Lights",
+    "coverings": "Ceilings and finishes",
+    "foundations": "Foundations",
+    "proxies": "Unclassified elements",
+    "plates": "Plates",
+    "members": "Members"
+  },
+  "commands": {
+    "openIfc": {
+      "label": "Open an IFC file",
+      "desc": "From your computer. The file stays on your device"
+    },
+    "addData": {
+      "label": "Add data",
+      "desc": "IFC, scans, meshes, map layers, drawings or video, together"
+    },
+    "demos": {
+      "label": "Open an example",
+      "desc": "Ready-made buildings, cities and scans to try"
+    },
+    "gisLayers": {
+      "label": "Add a GIS layer",
+      "desc": "GeoJSON, GeoPackage, Shapefile, KML, CityJSON or WFS on the map"
+    },
+    "liveData": {
+      "label": "Connect live data",
+      "desc": "Sensors, bikes, traffic or your own feed on the model"
+    },
+    "pointCloud": {
+      "label": "Load a point cloud",
+      "desc": "Compare the scan with the model"
+    },
+    "mesh3d": {
+      "label": "Place a 3D object",
+      "desc": "GLB, OBJ or STL beside the building"
+    },
+    "video3d": {
+      "label": "Project a camera video",
+      "desc": "A clip or CCTV stream over the model"
+    },
+    "validate": {
+      "label": "Validate the model",
+      "desc": "Find errors and get the Health Score"
+    },
+    "issues": {
+      "label": "See the issues",
+      "desc": "The list of what validation found"
+    },
+    "issues3d": {
+      "label": "Show issues in 3D",
+      "desc": "Colour the elements that have problems"
+    },
+    "ids": {
+      "label": "Check against an IDS",
+      "desc": "Does the model carry the information the contract asks for?"
+    },
+    "compare": {
+      "label": "Compare two versions",
+      "desc": "What was added, removed or changed"
+    },
+    "clash": {
+      "label": "Find clashes",
+      "desc": "Elements that run through each other"
+    },
+    "fixSafe": {
+      "label": "Fix what is safe automatically",
+      "desc": "Repeated GUIDs, empty property sets… checked again before they stay"
+    },
+    "fixGeoref": {
+      "label": "Fix position and units",
+      "desc": "The model lands in the wrong place or at the wrong size"
+    },
+    "fixProxy": {
+      "label": "Give unclassified elements a class",
+      "desc": "Turn generic proxies into walls, doors or equipment"
+    },
+    "fixQuantities": {
+      "label": "Fill in missing quantities",
+      "desc": "Areas, volumes and lengths computed from the geometry"
+    },
+    "fixNames": {
+      "label": "Fix names",
+      "desc": "Empty or repeated names, one pattern for all"
+    },
+    "rename": {
+      "label": "Rename the selected element",
+      "desc": "Type a new name. It can be undone"
+    },
+    "showAll": {
+      "label": "Show everything again",
+      "desc": "Undo every hide and isolate"
+    },
+    "resetCamera": {
+      "label": "Centre the view",
+      "desc": "Bring the model back into view"
+    },
+    "viewTop": {
+      "label": "View from above",
+      "desc": "Camera straight down"
+    },
+    "viewFront": {
+      "label": "View from the front",
+      "desc": "Camera facing the facade"
+    },
+    "tree": {
+      "label": "Open the model tree",
+      "desc": "Sites, storeys and elements"
+    },
+    "properties": {
+      "label": "See properties",
+      "desc": "Everything the IFC says about the selected element"
+    },
+    "quantities": {
+      "label": "See quantities",
+      "desc": "Counts, areas and volumes by type"
+    },
+    "legend": {
+      "label": "Legend by type",
+      "desc": "Show, hide and colour types of element"
+    },
+    "scene": {
+      "label": "Arrange the models",
+      "desc": "Move, rotate and align each loaded model"
+    },
+    "undo": {
+      "label": "Undo the last change",
+      "desc": "Your original file is never touched"
+    },
+    "theme": {
+      "label": "Switch light and dark",
+      "desc": "Change how the app looks"
+    },
+    "measure": {
+      "label": "Measure",
+      "desc": "Distances, angles and areas on the model"
+    },
+    "section": {
+      "label": "Cut the model",
+      "desc": "A section plane to see inside"
+    },
+    "plans": {
+      "label": "Floor plans",
+      "desc": "Go storey by storey from above"
+    },
+    "drawings": {
+      "label": "2D drawings",
+      "desc": "Open a DXF or cut a plan from the model"
+    },
+    "steel": {
+      "label": "Steel take-off",
+      "desc": "Profiles, lengths and weight"
+    },
+    "sketch": {
+      "label": "Draw in 3D",
+      "desc": "Sketch walls and rooms and get an IFC"
+    },
+    "map": {
+      "label": "See it on the map",
+      "desc": "Streets, terrain and neighbouring buildings"
+    },
+    "basemap": {
+      "label": "Change the background map",
+      "desc": "Satellite, streets or the official maps of each country"
+    },
+    "mapSource": {
+      "label": "Use my own map service",
+      "desc": "A WMS or tile address of yours"
+    },
+    "placeAt": {
+      "label": "Place by coordinates",
+      "desc": "Type latitude and longitude"
+    },
+    "sun": {
+      "label": "Study sun and shadows",
+      "desc": "Any date and time at the real location"
+    },
+    "flood": {
+      "label": "Simulate a flood",
+      "desc": "Rain and rising water on the real terrain"
+    },
+    "export": {
+      "label": "Download",
+      "desc": "The IFC with your changes, a report, BCF or GLB"
+    },
+    "embed": {
+      "label": "Put it on a website",
+      "desc": "The code to paste in a page"
+    },
+    "shareScene": {
+      "label": "Share the scene",
+      "desc": "A link with models, layers, map and view"
+    },
+    "client": {
+      "label": "Present to a client",
+      "desc": "A clean screen, only the model"
+    },
+    "tour": {
+      "label": "Make a guided tour",
+      "desc": "Stops with text that play one after another"
+    },
+    "clip": {
+      "label": "Make a video",
+      "desc": "A short clip of the model, ready to post"
+    },
+    "cover": {
+      "label": "Make a cover image",
+      "desc": "A sheet or poster from your view"
+    },
+    "shortcuts": {
+      "label": "Keyboard shortcuts",
+      "desc": "Every key in one list"
+    },
+    "guides": {
+      "label": "Guides and articles",
+      "desc": "How to do each thing, step by step"
+    },
+    "claude": {
+      "label": "Use it from Claude",
+      "desc": "Connect the MCP server and ask in your own words"
+    }
+  }
+}

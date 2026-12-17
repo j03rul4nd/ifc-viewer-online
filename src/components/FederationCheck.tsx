@@ -165,7 +165,7 @@ export default function FederationCheck({ models, viewerApiRef, chipClass }: Pro
                   return (
                     <tr key={m.id} className="border-t border-[var(--border)] align-top">
                       <td className="px-0.5 py-0.5 max-w-[110px] truncate text-[var(--text)]" title={[m.fileName, f?.app].filter(Boolean).join(' · ')}>
-                        {m.id === referenceId && <span className="mr-1 text-[9px] font-mono text-[var(--accent)]" title={t('reference')}>REF</span>}
+                        {m.id === referenceId && <span className="mr-1 text-[9px] font-mono text-[var(--accent-text)]" title={t('reference')}>REF</span>}
                         {m.fileName}
                       </td>
                       <td className="px-0.5 py-0.5"><span className="inline-block w-[7px] h-[7px] rounded-full mr-1 align-middle" style={{ background: disciplineColor(d) }} />{d}</td>

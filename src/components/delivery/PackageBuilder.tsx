@@ -95,7 +95,7 @@ function NamingExample({ rule }: { rule: NonNullable<RequirementsPayload['n']> }
         {rule.f.map((f, i) => (
           <React.Fragment key={i}>
             {i > 0 && <span className="text-[var(--text-faint)]">{rule.sep}</span>}
-            <span title={f.c} className={i % 2 ? 'text-[var(--accent)]' : 'text-[var(--text)]'}>{sample(f)}</span>
+            <span title={f.c} className={i % 2 ? 'text-[var(--accent-text)]' : 'text-[var(--text)]'}>{sample(f)}</span>
           </React.Fragment>
         ))}
       </code>

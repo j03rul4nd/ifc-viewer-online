@@ -46,6 +46,7 @@ import { sampleCoarseN } from './coarse-dem'
 import { TILE_NATURE, setNatureStyle } from './natural-ground-shader'
 import { createReliefBoundsPlugin, displaceTileScene, type TileRelief } from './basemap/tile-displace'
 import { gatedFetch, isNetOffline } from './net-gate'
+import { fromFragment, viaFragment } from './tile-template'
 
 const log = createLogger('Basemap')
 
@@ -324,7 +325,8 @@ export function createBasemapEngine(): BasemapEngine {
         labels: labels ?? undefined,
       })
       : new XYZTilesOverlay({
-        url: p.urlTemplate,
+        url: viaFragment(p.urlTemplate),
+        preprocessURL: fromFragment,
         levels: p.maxZoom + 1,
         tileDimension: p.tileDimension,
         projection: 'EPSG:3857',

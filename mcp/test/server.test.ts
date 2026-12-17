@@ -51,8 +51,8 @@ describe.skipIf(!installed)('ifc-viewer-mcp', () => {
   it('lists every tool with a description an assistant can act on', async () => {
     const { tools } = await client.listTools()
     expect(tools.map((t) => t.name).sort()).toEqual([
-      'check_ids', 'compare_ifc', 'export_issues', 'ifc_summary', 'list_digital_twins', 'list_validation_rules', 'open_3d_sketch', 'open_drawings',
-      'open_in_3d_viewer', 'query_elements', 'read_dxf', 'read_fiware_entities', 'search_port_library', 'server_info', 'steel_takeoff', 'validate_ifc',
+      'check_ids', 'compare_ifc', 'export_issues', 'find_feature', 'ifc_summary', 'list_basemaps', 'list_digital_twins', 'list_validation_rules', 'open_3d_sketch', 'open_drawings',
+      'open_gis_scene', 'open_in_3d_viewer', 'query_elements', 'read_dxf', 'read_fiware_entities', 'read_gis_file', 'search_port_library', 'server_info', 'steel_takeoff', 'validate_ifc',
     ])
     for (const t of tools) {
       expect(t.description!.length, t.name).toBeGreaterThan(120)
@@ -172,6 +172,47 @@ describe.skipIf(!installed)('ifc-viewer-mcp', () => {
     }
     expect(twins.data.twinBuilder).toBe('https://www.ifcvieweronline.eu/twin-builder/')
     expect((await call('open_3d_sketch')).data.url).toBe('https://www.ifcvieweronline.eu/sketch/')
+  })
+
+  it('answers how to do something, in the language asked', async () => {
+    const { data } = await call('find_feature', { query: 'quiero ver el edificio por dentro', lang: 'es', models: ['https://x.org/a.ifc'] })
+    expect(data.features[0]).toMatchObject({ id: 'section', name: 'Cortar el modelo', needs: 'a loaded model' })
+    expect(new URL(data.openWithSearch).searchParams.get('find')).toBe('quiero ver el edificio por dentro')
+    expect((await call('find_feature', { query: '' })).data.features.length).toBeGreaterThan(40)
+  })
+
+  it('reads GIS files: layers, fields, 2D and 3D, position', async () => {
+    const gpkg = await call('read_gis_file', { source: here('../../public/scenes/aachen/campus.gpkg'), sample: 1 })
+    expect(gpkg.isError).toBeFalsy()
+    const by = Object.fromEntries(gpkg.data.layers.map((l: { name: string }) => [l.name, l]))
+    expect(by.buildings_lod2).toMatchObject({ features: 362 })
+    expect(by.buildings_lod2.geometry.solids3d).toBeGreaterThan(350)
+    expect(gpkg.data.solidLayers).toEqual(['buildings_lod2'])
+    expect(by.land_use.geometry.solids3d).toBe(0)
+    expect(by.land_use.fields.find((f: { field: string }) => f.field === 'category').values).toContain('Wohnen')
+    const [w, s, e, n] = by.land_use.bboxWgs84
+    expect(w).toBeGreaterThan(6); expect(e).toBeLessThan(6.1); expect(s).toBeGreaterThan(50.7); expect(n).toBeLessThan(50.9)
+    const shp = await call('read_gis_file', { source: here('../../src/lib/layers/formats/fixtures/zones.shp') })
+    expect(shp.data.layers[0].fields.length).toBeGreaterThan(0)
+    expect((await call('read_gis_file', { source: here('../../package.json') })).isError).toBe(true)
+    expect((await call('read_gis_file', { source: '/etc/passwd' })).isError).toBe(true)
+  })
+
+  it('builds a GIS scene link the viewer accepts', async () => {
+    const maps = await call('list_basemaps', { lat: 41.387, lon: 2.17 })
+    expect(maps.data.official.map((m: { id: string }) => m.id)).toEqual(expect.arrayContaining(['nat-cat-orto', 'nat-es-pnoa']))
+    const { data } = await call('open_gis_scene', {
+      title: 'Zoning', models: ['https://x.org/a.ifc', 'https://x.org/b.ifc'], basemap: 'nat-es-pnoa',
+      layers: [{ url: 'https://x.org/city.gpkg', layer: 'zones', color: '#aa3311' }, { url: 'https://x.org/p.geojson' }],
+    })
+    const { decodeSceneLink, sceneLinkValue } = await import('../../src/lib/scene-doc/scene-link')
+    const { parseSceneDoc } = await import('../../src/lib/scene-doc/scene-doc')
+    const parsed = parseSceneDoc(await decodeSceneLink(sceneLinkValue(new URL(data.viewerUrl).hash)!))
+    expect(parsed.ok && parsed.doc.models.length).toBe(2)
+    expect(parsed.ok && parsed.doc.layers[0]).toMatchObject({ name: 'zones', fetchUrl: 'https://x.org/city.gpkg#layer=zones' })
+    expect(parsed.ok && parsed.doc.view.map).toBe('terrain,base:nat-es-pnoa')
+    expect((await call('open_gis_scene', { title: 'x', models: ['https://x.org/a.ifc'], basemap: 'nope' })).isError).toBe(true)
+    expect((await call('open_gis_scene', { title: 'x', models: ['file:///etc/passwd'] })).isError).toBe(true)
   })
 
   it('searches the Port de Barcelona library', async () => {

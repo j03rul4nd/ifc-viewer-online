@@ -1,7 +1,7 @@
 {
   "entry": "Datenebenen",
   "title": "Datenebenen",
-  "intro": "Routen, Zonen und Punkte aus GeoJSON-Dateien, URLs oder WFS-Diensten einbinden. Alles landet am selben Ort wie Modell, Scans und Karte.",
+  "intro": "Routen, Zonen, 3D-Gebäude und Punkte laden: GeoJSON, GeoPackage, Shapefile, KML, GPX, CityJSON, CityGML, eine URL oder ein WFS-Dienst. Alles landet am selben Standort wie Modelle, Scans und Karte.",
   "working": "Wird geladen…",
   "anchor": {
     "by": "Ausgerichtet an {{label}} ({{source}})",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "GeoJSON-Datei öffnen…",
+    "drop": "Kartendateien öffnen…",
     "sample": "Beispiel ausprobieren (synthetisch, Barcelona)",
     "sampleLive": "Live-Daten ausprobieren (simulierte Züge, Barcelona)",
     "sampleLiveName": "Simulierte Züge"
   },
   "url": {
-    "title": "GeoJSON von einer URL",
+    "title": "Kartendaten von einer URL",
     "add": "Hinzufügen"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "Diese Datei ist keine Datenebenen-Einrichtung.",
     "layersFileVersion": "Diese Einrichtung stammt aus einer neueren Version. Seite neu laden und erneut versuchen.",
     "unknown": "konnte nicht gelesen werden.",
-    "timeout": "Der Server hat nicht innerhalb von 90 s geantwortet. Später erneut versuchen."
+    "timeout": "Der Server hat nicht innerhalb von 90 s geantwortet. Später erneut versuchen.",
+    "unreadable": "Die Datei ist beschädigt oder in einer Variante, die dieser Viewer nicht lesen kann.",
+    "notGeoPackage": "Das ist kein GeoPackage.",
+    "gpkgNoFeatures": "Dieses GeoPackage enthält keine Vektorebenen (nur Bilder oder Tabellen).",
+    "shapefileParts": "Das ist nur ein Teil eines Shapefiles. Öffnen Sie ihn zusammen mit der .shp oder alles als .zip.",
+    "archive": "Das Archiv ließ sich nicht öffnen.",
+    "archiveNoLayers": "Darin sind keine Kartendaten."
   },
   "kind": {
     "point": "Punkt",
@@ -904,7 +910,11 @@
       "models_one": "{{count}} IFC-Modell",
       "models_other": "{{count}} IFC-Modelle",
       "live_one": "{{count}} Live-Quelle",
-      "live_other": "{{count}} Live-Quellen"
+      "live_other": "{{count}} Live-Quellen",
+      "aachen": {
+        "name": "Aachen · GIS-Zone",
+        "description": "Drei IFC-Büros zwischen 362 realen 3D-Gebäuden, Flächennutzung, Bäumen und Stadtbezirken, gemischt aus GeoPackage- und GeoJSON-Dateien auf dem amtlichen Luftbild."
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "Stadtmobiliar",
       "monument": "Denkmäler"
     }
+  },
+  "import": {
+    "title": "{{file}} enthält mehrere Ebenen",
+    "hint": "Wählen Sie die gewünschten aus. Stadtmodelle enthalten dieselben Gebäude oft in mehreren Detaillierungsgraden.",
+    "add_one": "{{count}} Ebene hinzufügen",
+    "add_other": "{{count}} Ebenen hinzufügen",
+    "cancel": "Abbrechen",
+    "crsTitle": "Wo liegt {{name}}?",
+    "crsHint": "Die Datei nennt ihr Koordinatensystem nicht. Geben Sie den EPSG-Code ein, zum Beispiel 25832 für den Großteil Deutschlands.",
+    "crsApply": "Platzieren",
+    "truncated": "{{name}}: {{shown}} von {{total}} Objekten werden angezeigt, damit der Browser mithält."
   }
 }

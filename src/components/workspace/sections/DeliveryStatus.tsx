@@ -28,17 +28,8 @@ export default function DeliveryStatus() {
     return () => { window.removeEventListener(REGISTER_EVENT, on); window.removeEventListener('storage', on) }
   }, [])
 
-  if (!reg || reg.records.length === 0) {
-    return (
-      <section aria-labelledby="dstatus" className="mb-6" data-testid="ws-delivery-status">
-        <SectionLabel id="dstatus">{tx('Delivery status')}</SectionLabel>
-        <Panel className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-          <p className="flex-1 m-0 text-[13px] text-[var(--text-dim)]">{tx('No requirement register in this browser yet. Bring in the tender or EIR (PDF, Excel or IDS) and every checked model fills in the evidence.')}</p>
-          <a href="/delivery/" className="shrink-0 text-[13px] font-medium text-[var(--accent)] hover:underline">{tx('Start a register')} →</a>
-        </Panel>
-      </section>
-    )
-  }
+  // Nothing to report: the way in lives in Delivery & QA and in "When you need it".
+  if (!reg || reg.records.length === 0) return null
 
   const { totals, notMet, overdue } = deliverySummary(reg)
   const pct = totals.total ? Math.round((totals.byStatus.met / totals.total) * 100) : 0
@@ -48,14 +39,14 @@ export default function DeliveryStatus() {
       <Panel className="p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="m-0 text-[14px] font-medium [overflow-wrap:anywhere]">{reg.title || tx('Requirement register')}</p>
-          <a href="/delivery/" className="text-[13px] font-medium text-[var(--accent)] hover:underline">{tx('Open the register')} →</a>
+          <a href="/delivery/" className="text-[13px] font-medium text-[var(--accent-text)] hover:underline">{tx('Open the register')} →</a>
         </div>
         <div className="mt-3 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={tx('Requirements met')} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full bg-[var(--ok)]" style={{ width: `${pct}%` }} />
         </div>
-        <p className="mt-1.5 text-[12px] text-[var(--text-dim)]">
+        <p className="mt-1.5 max-w-[68ch] text-[13px] text-[var(--text-dim)]">
           {tx('{{met}} of {{total}} met · {{notMet}} not met · {{open}} open', { met: totals.byStatus.met, total: totals.total, notMet: totals.byStatus.not_met, open: totals.byStatus.open + totals.byStatus.in_progress })}
-          {overdue.length > 0 && <> · <span className="text-[var(--warn)]">{tx('{{n}} overdue', { n: overdue.length })}</span></>}
+          {overdue.length > 0 && <> · <span className="text-[var(--danger)]">{tx('{{n}} overdue', { n: overdue.length })}</span></>}
           {totals.proposed > 0 && <> · {tx('{{n}} proposed to review', { n: totals.proposed })}</>}
         </p>
         {notMet.length > 0 && (

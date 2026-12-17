@@ -108,7 +108,7 @@ export default function SupplierView({ project, supplier, rx, lang }: { project:
                       <ul className="text-[var(--text-dim)] space-y-0.5">{naming.issues.map((x, i) => <li key={i}>· {namingIssueText(x, rx)}</li>)}</ul>
                       <p className="mt-1.5">{rx('Rename it to')} <span className="font-mono">{project.code}-{supplier.originator}-ZZ-02-M3-M-0001-S2-P05.ifc</span></p>
                       {remaining.map((f) => (
-                        <p key={f.rule} className="mt-1.5 text-[var(--text-dim)]">· {rx(f.rule)} ({rx('{{n}} elements', { n: f.count })}) {RULE_META[f.rule]?.fixRule && <a className="text-[var(--accent)] hover:underline" href={'/' + fixGuidePath(RULE_META[f.rule].fixRule!, lang)} target="_blank" rel="noopener">{rx('How to fix it (free guide)')} ↗</a>}</p>
+                        <p key={f.rule} className="mt-1.5 text-[var(--text-dim)]">· {rx(f.rule)} ({rx('{{n}} elements', { n: f.count })}) {RULE_META[f.rule]?.fixRule && <a className="text-[var(--accent-text)] hover:underline" href={'/' + fixGuidePath(RULE_META[f.rule].fixRule!, lang)} target="_blank" rel="noopener">{rx('How to fix it (free guide)')} ↗</a>}</p>
                       ))}
                     </div>
                   )}

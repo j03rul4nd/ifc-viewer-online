@@ -1,7 +1,7 @@
 // ─── Home page: the viewer at work ────────────────────────────────────────────
 // The pictures on the home page are captures of the viewer itself, running in a
-// browser tab with the public demo models (three Shanghai IFC files on the
-// OpenStreetMap city). This module is the single place that names them: the
+// browser tab with a public IFC file from TU Wien, plus the still of the launch film
+// in the hero. This module is the single place that names them: the
 // page, the static <noscript> copy, the JSON-LD and the image sitemap all read
 // it, so a picture can never be on the page and missing from what a crawler
 // is told.
@@ -37,24 +37,25 @@ export function imageIn(img: HomeImage, lang: string): HomeImage {
 }
 
 export const HERO_IMAGE: HomeImage = {
-  file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map', width: 1920, height: 1080, webp: [1200, 1920],
+  file: 'ifc-apartment-building-on-its-street-vienna-3d-map', width: 1920, height: 1080, webp: [1200, 1920],
 }
-/** A 4:3 crop of the hero for phones, centred on the three towers. */
-export const HERO_MOBILE = { file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map-mobile-800.webp', width: 800, height: 600 }
+/** The same still for phones. */
+export const HERO_MOBILE = { file: 'ifc-apartment-building-on-its-street-vienna-3d-map-800.webp', width: 800, height: 450 }
 
 export const SHOT_ORDER: ShotId[] = ['validation', 'ids', 'properties', 'aerial', 'delivery']
 
 export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
-  // The steel-hall demo: validation run, first duplicate-name issue framed (`look` none, 820x594 css at 2x).
-  validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 1159, webp: [800, 1600] },
-  // Wukang Mansion (owner-supplied LOD300 IFC, georeferenced) on the OSM city, an F7 wall selected (872x684 css at 2x).
-  properties: { file: 'wukang-mansion-ifc-wall-properties-on-3d-city-map', width: 1600, height: 1224, webp: [800, 1600] },
-  // The three Shanghai demo models with the Map panel open (920x680 css at 2x, map labels hidden).
-  aerial: { file: 'shanghai-ifc-models-georeferenced-on-3d-city-map-panel', width: 1600, height: 951, webp: [800, 1600] },
-  // A frame of the delivery-control demo video (scripts/video/record-offer-demos.mjs).
-  ids: { file: 'ifc-ids-check-failing-requirements-in-3d', width: 1280, height: 720, webp: [800, 1280] },
-  // The review queue of the delivery-control preview, with sample data.
-  delivery: { file: 'ifc-delivery-control-review-queue', width: 1600, height: 1406, webp: [800, 1600], perLang: true },
+  // All but `delivery` show the Vienna apartment building (TU Wien, CC BY 4.0), light theme, at 2x.
+  // Duplicate names shown in 3D, validation panel open (1120x690 css).
+  validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 986, webp: [800, 1600] },
+  // A terrace door selected, properties panel open (1072x778 css).
+  properties: { file: 'ifc-door-properties-apartment-building', width: 1600, height: 1162, webp: [800, 1600] },
+  // The same file with the Map panel open (1072x778 css).
+  aerial: { file: 'ifc-building-on-3d-openstreetmap-city-map-panel', width: 1600, height: 1162, webp: [800, 1600] },
+  // The sample "walls declare a fire rating" IDS: 12 of 298 walls fail (1072x575 css).
+  ids: { file: 'ifc-ids-check-failing-requirements-in-3d', width: 1600, height: 858, webp: [800, 1600] },
+  // The inbox of the delivery-control preview, with sample data (936x502 css).
+  delivery: { file: 'ifc-delivery-control-review-queue', width: 1600, height: 858, webp: [800, 1600], perLang: true },
 }
 
 /** The IFC delivery control page in each language (mirrors scripts/seo/offer-landings/pages.ts). */
@@ -66,7 +67,7 @@ export const DELIVERY_SLUG: Record<HomeLang, string> = {
 
 /** The scene in the hero picture, as a link that opens it in the viewer. */
 export const HERO_SCENE_QUERY =
-  '?model=/models/oriental-pearl/SHA-IVO-ORIENTAL-PEARL-A-0001.ifc,/models/swfc/SHA-IVO-SWFC-A-0001.ifc,/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc&map=terrain,buildings,showcase&look=daylight'
+  '?model=/models/tuwien-vienna/vienna-apartment-building.ifc&map=terrain,buildings&look=daylight'
 
 /** The examples landing in each language (mirrors EXAMPLES in scripts/seo/landing-chrome.ts). */
 export const EXAMPLES_SLUG: Record<HomeLang, string> = {
@@ -110,35 +111,35 @@ export interface ShowcaseCopy {
 
 export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
   en: {
-    heroAlt: 'IFC Viewer Online with three IFC models — Shanghai Tower, Shanghai World Financial Center and Oriental Pearl Tower — on a 3D OpenStreetMap city',
-    heroCaption: 'Three IFC files open at once: Shanghai Tower, SWFC and the Oriental Pearl, placed on the OpenStreetMap city by their own georeferencing.',
-    heroOpen: 'Open this scene in the viewer',
+    heroAlt: 'An apartment building from its IFC file, standing on its real street in Vienna among the buildings of OpenStreetMap',
+    heroCaption: 'A real public IFC file on its real street in Vienna. Rendered for this film; the screens further down are the viewer itself.',
+    heroOpen: 'Open this building in the viewer',
     label: 'The viewer at work',
     title: 'Real models on real screens',
     sub: 'Captures of the viewer running in a browser tab with our public demo models. Nothing was uploaded to a server.',
     shots: {
       validation: {
         title: 'A verdict in seconds, and where each problem is',
-        body: 'This steel hall scores 88 out of 100. The panel ranks what to fix first — 158 members with a duplicate name, 158 without a type — and steps through them one by one, each outlined in 3D.',
-        alt: 'IFC validation of a steel hall: 316 warnings ranked by rule, with the first affected column outlined in 3D',
+        body: 'This apartment building scores 78 out of 100. The panel ranks what to fix first: 507 duplicate names, 239 missing materials. One click shows each group in 3D.',
+        alt: 'IFC validation of an apartment building: 844 issues ranked by rule, with the elements that share a name highlighted in 3D',
         cta: 'Validate an IFC online',
       },
       properties: {
         title: 'Click any element, read its IFC data',
         body: 'Select a part of the model and the panel shows its class, storey, attributes and property sets, straight from the file. Copy the GlobalId, isolate the element or find it in the tree.',
-        alt: 'External wall of the Wukang Mansion IFC model selected on its Shanghai street, with its IFC class, storey, GlobalId, tag and 37 property sets in the properties panel',
+        alt: 'An element of an apartment building selected in the viewer, with its IFC class, GlobalId and properties in the panel',
         cta: 'See more example models',
       },
       aerial: {
-        title: 'Several models, one coordinate system',
-        body: 'Each file keeps its own tree, properties and validation, and all of them share the map. Measure between buildings, cut a section or study the sun over the whole site.',
-        alt: 'Three IFC towers in Lujiazui, Shanghai, placed on the 3D city map by their own georeferencing, with the map panel showing the coordinates read from the IFC and the view modes',
+        title: 'The building on the map',
+        body: 'The viewer reads the coordinates in the IFC and puts the building on the 3D city. Cut a section, or study the sun with the real neighbours around it.',
+        alt: 'An IFC apartment building in Vienna placed on the 3D city map by its own georeferencing, with the map panel showing the coordinates read from the file',
         cta: 'How IFC georeferencing works',
       },
       ids: {
         title: 'Check a model against the client\'s IDS',
         body: 'Load the IDS file and every requirement passes or fails on its own line. A failing one lists the elements and the missing property, and one click shows them in 3D. Free, in the browser.',
-        alt: 'IFC model checked against an IDS file: one requirement fails on 57 walls, with the selected wall outlined in 3D',
+        alt: 'IFC model checked against an IDS file: one requirement fails on 12 walls, with the selected wall outlined in 3D',
         cta: 'Check an IFC against IDS',
       },
       delivery: {
@@ -164,35 +165,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   es: {
-    heroAlt: 'IFC Viewer Online con tres modelos IFC —Shanghai Tower, Shanghai World Financial Center y la torre Perla Oriental— sobre la ciudad 3D de OpenStreetMap',
-    heroCaption: 'Tres archivos IFC abiertos a la vez: Shanghai Tower, SWFC y la Perla Oriental, colocados sobre la ciudad de OpenStreetMap por su propia georreferenciación.',
-    heroOpen: 'Abrir esta escena en el visor',
+    heroAlt: 'Un edificio de viviendas a partir de su archivo IFC, en su calle real de Viena entre los edificios de OpenStreetMap',
+    heroCaption: 'Un archivo IFC público y real en su calle de Viena. Imagen renderizada para el vídeo; las pantallas de más abajo son el propio visor.',
+    heroOpen: 'Abrir este edificio en el visor',
     label: 'El visor en acción',
     title: 'Modelos reales en pantallas reales',
     sub: 'Capturas del visor funcionando en una pestaña del navegador con nuestros modelos de demostración. No se subió nada a ningún servidor.',
     shots: {
       validation: {
         title: 'Un veredicto en segundos, y dónde está cada problema',
-        body: 'Esta nave de acero saca 88 sobre 100. El panel ordena qué arreglar primero —158 barras con nombre duplicado, 158 sin tipo— y las recorre una a una, cada una resaltada en 3D.',
-        alt: 'Validación IFC de una nave de acero: 316 avisos ordenados por regla y el primer pilar afectado resaltado en 3D',
+        body: 'Este edificio de viviendas saca un 78 sobre 100. El panel ordena qué arreglar primero: 507 nombres duplicados y 239 elementos sin material. Un clic muestra cada grupo en 3D.',
+        alt: 'Validación IFC de un edificio de viviendas: 844 avisos ordenados por regla, con los elementos de nombre repetido resaltados en 3D',
         cta: 'Validar un IFC online',
       },
       properties: {
         title: 'Haz clic en un elemento y lee sus datos IFC',
         body: 'Selecciona una pieza del modelo y el panel muestra su clase, planta, atributos y conjuntos de propiedades, tal como vienen en el archivo. Copia el GlobalId, aísla el elemento o búscalo en el árbol.',
-        alt: 'Muro exterior del modelo IFC del Wukang Mansion seleccionado en su calle de Shanghái, con su clase IFC, planta, GlobalId, etiqueta y 37 conjuntos de propiedades en el panel',
+        alt: 'Un elemento de un edificio de viviendas seleccionado en el visor, con su clase IFC, su GlobalId y sus propiedades en el panel',
         cta: 'Ver más modelos de ejemplo',
       },
       aerial: {
-        title: 'Varios modelos, un solo sistema de coordenadas',
-        body: 'Cada archivo conserva su árbol, sus propiedades y su validación, y todos comparten el mapa. Mide entre edificios, corta una sección o estudia el sol sobre todo el emplazamiento.',
-        alt: 'Tres torres IFC en Lujiazui, Shanghái, colocadas en el mapa 3D de la ciudad por su propia georreferenciación, con el panel del mapa mostrando las coordenadas leídas del IFC y los modos de vista',
+        title: 'El edificio sobre el mapa',
+        body: 'El visor lee las coordenadas del IFC y coloca el edificio en la ciudad 3D. Haz una sección o estudia el sol con sus vecinos reales alrededor.',
+        alt: 'Un edificio de viviendas IFC de Viena colocado en el mapa 3D por su propia georreferenciación, con el panel del mapa y las coordenadas leídas del archivo',
         cta: 'Cómo funciona la georreferenciación IFC',
       },
       ids: {
         title: 'Comprueba un modelo contra el IDS del cliente',
         body: 'Carga el archivo IDS y cada requisito aparece en su línea: cumple o no. Si falla, lista los elementos y la propiedad que falta, y un clic los muestra en 3D. Gratis, en el navegador.',
-        alt: 'Modelo IFC comprobado contra un archivo IDS: un requisito falla en 57 muros y el muro seleccionado aparece resaltado en 3D',
+        alt: 'Modelo IFC comprobado contra un archivo IDS: un requisito falla en 12 muros y el muro seleccionado aparece resaltado en 3D',
         cta: 'Comprobar un IFC con IDS',
       },
       delivery: {
@@ -218,35 +219,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   de: {
-    heroAlt: 'IFC Viewer Online mit drei IFC-Modellen – Shanghai Tower, Shanghai World Financial Center und Oriental Pearl Tower – auf der 3D-Stadt aus OpenStreetMap',
-    heroCaption: 'Drei IFC-Dateien gleichzeitig geöffnet: Shanghai Tower, SWFC und Oriental Pearl, über ihre eigene Georeferenzierung auf der OpenStreetMap-Stadt platziert.',
-    heroOpen: 'Diese Szene im Viewer öffnen',
+    heroAlt: 'Ein Wohnhaus aus seiner IFC-Datei an seiner echten Straße in Wien, zwischen den Gebäuden aus OpenStreetMap',
+    heroCaption: 'Eine echte, öffentliche IFC-Datei an ihrer Straße in Wien. Für den Film gerendert; die Bilder weiter unten zeigen den Viewer selbst.',
+    heroOpen: 'Dieses Gebäude im Viewer öffnen',
     label: 'Der Viewer im Einsatz',
     title: 'Echte Modelle auf echten Bildschirmen',
     sub: 'Aufnahmen des Viewers in einem Browser-Tab mit unseren öffentlichen Demomodellen. Nichts wurde auf einen Server hochgeladen.',
     shots: {
       validation: {
         title: 'Ein Urteil in Sekunden – und wo jedes Problem liegt',
-        body: 'Diese Stahlhalle erreicht 88 von 100 Punkten. Das Panel ordnet, was zuerst zu beheben ist – 158 Bauteile mit doppeltem Namen, 158 ohne Typ – und geht sie einzeln durch, jedes in 3D hervorgehoben.',
-        alt: 'IFC-Validierung einer Stahlhalle: 316 Warnungen nach Regel geordnet, die erste betroffene Stütze in 3D hervorgehoben',
+        body: 'Dieses Wohnhaus erreicht 78 von 100 Punkten. Das Panel ordnet, was zuerst zu beheben ist: 507 doppelte Namen, 239 fehlende Materialien. Ein Klick zeigt jede Gruppe in 3D.',
+        alt: 'IFC-Validierung eines Wohnhauses: 844 Meldungen nach Regel geordnet, die Elemente mit doppeltem Namen in 3D hervorgehoben',
         cta: 'IFC online prüfen',
       },
       properties: {
         title: 'Element anklicken, IFC-Daten lesen',
         body: 'Wählen Sie ein Bauteil aus, und das Panel zeigt Klasse, Geschoss, Attribute und Property Sets direkt aus der Datei. GlobalId kopieren, Element isolieren oder im Baum finden.',
-        alt: 'Außenwand des Wukang-Mansion-IFC-Modells an seiner Straße in Shanghai ausgewählt, mit IFC-Klasse, Geschoss, GlobalId, Tag und 37 Property Sets im Eigenschaften-Panel',
+        alt: 'Ein Element eines Wohnhauses im Viewer ausgewählt, mit IFC-Klasse, GlobalId und Eigenschaften im Panel',
         cta: 'Weitere Beispielmodelle ansehen',
       },
       aerial: {
-        title: 'Mehrere Modelle, ein Koordinatensystem',
-        body: 'Jede Datei behält ihren Baum, ihre Eigenschaften und ihre Prüfung, und alle teilen sich die Karte. Zwischen Gebäuden messen, einen Schnitt legen oder die Sonne über dem ganzen Grundstück untersuchen.',
-        alt: 'Drei IFC-Türme in Lujiazui, Shanghai, über ihre eigene Georeferenzierung auf der 3D-Stadtkarte platziert, mit dem Karten-Panel, das die aus der IFC gelesenen Koordinaten und die Ansichten zeigt',
+        title: 'Das Gebäude auf der Karte',
+        body: 'Der Viewer liest die Koordinaten aus der IFC und setzt das Gebäude in die 3D-Stadt. Einen Schnitt legen oder den Sonnenstand mit den echten Nachbarn prüfen.',
+        alt: 'Ein Wiener Wohnhaus als IFC, über die eigene Georeferenzierung auf der 3D-Stadtkarte platziert, daneben das Kartenpanel mit den Koordinaten aus der Datei',
         cta: 'So funktioniert die IFC-Georeferenzierung',
       },
       ids: {
         title: 'Ein Modell gegen die IDS des Auftraggebers prüfen',
         body: 'Laden Sie die IDS-Datei, und jede Anforderung steht in einer eigenen Zeile: erfüllt oder nicht. Bei Fehlern sehen Sie die Bauteile und die fehlende Eigenschaft, mit einem Klick in 3D. Kostenlos im Browser.',
-        alt: 'IFC-Modell gegen eine IDS-Datei geprüft: eine Anforderung schlägt bei 57 Wänden fehl, die gewählte Wand ist in 3D hervorgehoben',
+        alt: 'IFC-Modell gegen eine IDS-Datei geprüft: eine Anforderung schlägt bei 12 Wänden fehl, die gewählte Wand ist in 3D hervorgehoben',
         cta: 'IFC gegen IDS prüfen',
       },
       delivery: {
@@ -272,35 +273,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   fr: {
-    heroAlt: 'IFC Viewer Online avec trois maquettes IFC — Shanghai Tower, Shanghai World Financial Center et la tour Perle de l’Orient — sur la ville 3D d’OpenStreetMap',
-    heroCaption: 'Trois fichiers IFC ouverts en même temps : Shanghai Tower, SWFC et la Perle de l’Orient, placés sur la ville OpenStreetMap par leur propre géoréférencement.',
-    heroOpen: 'Ouvrir cette scène dans la visionneuse',
+    heroAlt: 'Un immeuble tiré de son fichier IFC, dans sa vraie rue à Vienne, parmi les bâtiments d’OpenStreetMap',
+    heroCaption: 'Un vrai fichier IFC public, dans sa rue à Vienne. Image calculée pour le film ; les écrans plus bas sont la visionneuse elle-même.',
+    heroOpen: 'Ouvrir ce bâtiment dans la visionneuse',
     label: 'La visionneuse à l’œuvre',
     title: 'De vraies maquettes sur de vrais écrans',
     sub: 'Captures de la visionneuse dans un onglet de navigateur, avec nos maquettes de démonstration publiques. Rien n’a été envoyé sur un serveur.',
     shots: {
       validation: {
         title: 'Un verdict en quelques secondes, et l’endroit de chaque problème',
-        body: 'Ce hall en acier obtient 88 sur 100. Le panneau classe ce qu’il faut corriger d’abord — 158 barres au nom en double, 158 sans type — et les parcourt une à une, chacune mise en évidence en 3D.',
-        alt: 'Validation IFC d’un hall en acier : 316 avertissements classés par règle, le premier poteau concerné mis en évidence en 3D',
+        body: 'Cet immeuble obtient 78 sur 100. Le panneau classe ce qu’il faut corriger d’abord : 507 noms en double, 239 matériaux manquants. Un clic montre chaque groupe en 3D.',
+        alt: 'Validation IFC d’un immeuble : 844 points classés par règle, les éléments au nom en double mis en évidence en 3D',
         cta: 'Contrôler un IFC en ligne',
       },
       properties: {
         title: 'Cliquez sur un élément, lisez ses données IFC',
         body: 'Sélectionnez une pièce de la maquette : le panneau affiche sa classe, son niveau, ses attributs et ses jeux de propriétés, tels qu’ils sont dans le fichier. Copiez le GlobalId, isolez l’élément ou retrouvez-le dans l’arbre.',
-        alt: 'Mur extérieur de la maquette IFC du Wukang Mansion sélectionné dans sa rue de Shanghai, avec sa classe IFC, son niveau, son GlobalId, son tag et 37 jeux de propriétés dans le panneau',
+        alt: 'Un élément d’immeuble sélectionné dans la visionneuse, avec sa classe IFC, son GlobalId et ses propriétés dans le panneau',
         cta: 'Voir d’autres maquettes d’exemple',
       },
       aerial: {
-        title: 'Plusieurs maquettes, un seul système de coordonnées',
-        body: 'Chaque fichier garde son arborescence, ses propriétés et son contrôle, et tous partagent la carte. Mesurez entre les bâtiments, coupez une section ou étudiez l’ensoleillement de tout le site.',
-        alt: 'Trois tours IFC à Lujiazui, Shanghai, placées sur la carte 3D de la ville par leur propre géoréférencement, avec le panneau de carte affichant les coordonnées lues dans l’IFC et les modes de vue',
+        title: 'Le bâtiment sur la carte',
+        body: 'La visionneuse lit les coordonnées de l’IFC et place le bâtiment dans la ville 3D. Faites une coupe ou étudiez le soleil avec les vrais voisins autour.',
+        alt: 'Un immeuble viennois en IFC placé sur la carte 3D par son propre géoréférencement, avec le panneau de carte et les coordonnées lues dans le fichier',
         cta: 'Comment fonctionne le géoréférencement IFC',
       },
       ids: {
         title: 'Vérifier un modèle avec l\'IDS du client',
         body: 'Chargez le fichier IDS : chaque exigence a sa ligne, conforme ou non. En cas d\'échec, les éléments et la propriété manquante s\'affichent, et un clic les montre en 3D. Gratuit, dans le navigateur.',
-        alt: 'Modèle IFC vérifié avec un fichier IDS : une exigence échoue sur 57 murs, le mur sélectionné est surligné en 3D',
+        alt: 'Modèle IFC vérifié avec un fichier IDS : une exigence échoue sur 12 murs, le mur sélectionné est surligné en 3D',
         cta: 'Vérifier un IFC avec IDS',
       },
       delivery: {
@@ -326,35 +327,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   pt: {
-    heroAlt: 'IFC Viewer Online com três modelos IFC — Shanghai Tower, Shanghai World Financial Center e a torre Pérola Oriental — sobre a cidade 3D do OpenStreetMap',
-    heroCaption: 'Três ficheiros IFC abertos ao mesmo tempo: Shanghai Tower, SWFC e a Pérola Oriental, colocados sobre a cidade do OpenStreetMap pela sua própria georreferenciação.',
-    heroOpen: 'Abrir esta cena no visualizador',
+    heroAlt: 'Um edifício de habitação a partir do seu ficheiro IFC, na sua rua real em Viena, entre os edifícios do OpenStreetMap',
+    heroCaption: 'Um ficheiro IFC público e real na sua rua em Viena. Imagem renderizada para o filme; os ecrãs mais abaixo são o próprio visualizador.',
+    heroOpen: 'Abrir este edifício no visualizador',
     label: 'O visualizador em ação',
     title: 'Modelos reais em ecrãs reais',
     sub: 'Capturas do visualizador a correr num separador do navegador com os nossos modelos de demonstração. Nada foi enviado para um servidor.',
     shots: {
       validation: {
         title: 'Um veredicto em segundos, e onde está cada problema',
-        body: 'Este pavilhão de aço tem 88 em 100. O painel ordena o que corrigir primeiro — 158 barras com nome duplicado, 158 sem tipo — e percorre-as uma a uma, cada uma destacada em 3D.',
-        alt: 'Validação IFC de um pavilhão de aço: 316 avisos ordenados por regra, com o primeiro pilar afetado destacado em 3D',
+        body: 'Este edifício de habitação tem 78 em 100. O painel ordena o que corrigir primeiro: 507 nomes duplicados, 239 materiais em falta. Um clique mostra cada grupo em 3D.',
+        alt: 'Validação IFC de um edifício de habitação: 844 avisos ordenados por regra, com os elementos de nome repetido destacados em 3D',
         cta: 'Validar um IFC online',
       },
       properties: {
         title: 'Clique num elemento e leia os seus dados IFC',
         body: 'Selecione uma peça do modelo e o painel mostra a classe, o piso, os atributos e os conjuntos de propriedades, tal como vêm no ficheiro. Copie o GlobalId, isole o elemento ou encontre-o na árvore.',
-        alt: 'Parede exterior do modelo IFC do Wukang Mansion selecionada na sua rua de Xangai, com a classe IFC, o piso, o GlobalId, a etiqueta e 37 conjuntos de propriedades no painel',
+        alt: 'Um elemento de um edifício de habitação selecionado no visualizador, com a classe IFC, o GlobalId e as propriedades no painel',
         cta: 'Ver mais modelos de exemplo',
       },
       aerial: {
-        title: 'Vários modelos, um só sistema de coordenadas',
-        body: 'Cada ficheiro mantém a sua árvore, propriedades e validação, e todos partilham o mapa. Meça entre edifícios, corte uma secção ou estude o sol em todo o local.',
-        alt: 'Três torres IFC em Lujiazui, Xangai, colocadas no mapa 3D da cidade pela sua própria georreferenciação, com o painel do mapa a mostrar as coordenadas lidas do IFC e os modos de vista',
+        title: 'O edifício no mapa',
+        body: 'O visualizador lê as coordenadas do IFC e coloca o edifício na cidade 3D. Faça um corte ou estude o sol com os vizinhos reais à volta.',
+        alt: 'Um edifício de habitação IFC de Viena colocado no mapa 3D pela sua própria georreferenciação, com o painel do mapa e as coordenadas lidas do ficheiro',
         cta: 'Como funciona a georreferenciação IFC',
       },
       ids: {
         title: 'Verifique um modelo com o IDS do cliente',
         body: 'Carregue o ficheiro IDS e cada requisito aparece na sua linha: cumpre ou não. Se falhar, lista os elementos e a propriedade em falta, e um clique mostra-os em 3D. Grátis, no navegador.',
-        alt: 'Modelo IFC verificado com um ficheiro IDS: um requisito falha em 57 paredes e a parede selecionada aparece destacada em 3D',
+        alt: 'Modelo IFC verificado com um ficheiro IDS: um requisito falha em 12 paredes e a parede selecionada aparece destacada em 3D',
         cta: 'Verificar um IFC com IDS',
       },
       delivery: {
@@ -380,35 +381,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   it: {
-    heroAlt: 'IFC Viewer Online con tre modelli IFC — Shanghai Tower, Shanghai World Financial Center e la torre Perla d’Oriente — sulla città 3D di OpenStreetMap',
-    heroCaption: 'Tre file IFC aperti insieme: Shanghai Tower, SWFC e la Perla d’Oriente, posizionati sulla città di OpenStreetMap dalla loro georeferenziazione.',
-    heroOpen: 'Apri questa scena nel visualizzatore',
+    heroAlt: 'Un edificio residenziale dal suo file IFC, nella sua vera strada di Vienna tra gli edifici di OpenStreetMap',
+    heroCaption: 'Un vero file IFC pubblico nella sua strada di Vienna. Immagine renderizzata per il film; le schermate più in basso sono il visualizzatore stesso.',
+    heroOpen: 'Apri questo edificio nel visualizzatore',
     label: 'Il visualizzatore al lavoro',
     title: 'Modelli veri su schermi veri',
     sub: 'Catture del visualizzatore in una scheda del browser con i nostri modelli dimostrativi pubblici. Nulla è stato caricato su un server.',
     shots: {
       validation: {
         title: 'Un verdetto in pochi secondi, e dove si trova ogni problema',
-        body: 'Questo capannone in acciaio ottiene 88 su 100. Il pannello ordina cosa correggere prima — 158 aste con nome duplicato, 158 senza tipo — e le scorre una per una, ciascuna evidenziata in 3D.',
-        alt: 'Validazione IFC di un capannone in acciaio: 316 avvisi ordinati per regola, con il primo pilastro coinvolto evidenziato in 3D',
+        body: 'Questo edificio residenziale ottiene 78 su 100. Il pannello ordina cosa correggere prima: 507 nomi duplicati, 239 materiali mancanti. Un clic mostra ogni gruppo in 3D.',
+        alt: 'Validazione IFC di un edificio residenziale: 844 avvisi ordinati per regola, con gli elementi dal nome ripetuto evidenziati in 3D',
         cta: 'Valida un IFC online',
       },
       properties: {
         title: 'Clicca un elemento e leggi i suoi dati IFC',
         body: 'Seleziona una parte del modello e il pannello mostra classe, piano, attributi e property set, così come sono nel file. Copia il GlobalId, isola l’elemento o trovalo nell’albero.',
-        alt: 'Muro esterno del modello IFC del Wukang Mansion selezionato nella sua strada di Shanghai, con classe IFC, piano, GlobalId, tag e 37 property set nel pannello',
+        alt: 'Un elemento di un edificio residenziale selezionato nel visualizzatore, con classe IFC, GlobalId e proprietà nel pannello',
         cta: 'Vedi altri modelli di esempio',
       },
       aerial: {
-        title: 'Più modelli, un solo sistema di coordinate',
-        body: 'Ogni file conserva il suo albero, le sue proprietà e la sua validazione, e tutti condividono la mappa. Misura tra gli edifici, taglia una sezione o studia il sole su tutto il sito.',
-        alt: 'Tre torri IFC a Lujiazui, Shanghai, collocate sulla mappa 3D della città dalla loro georeferenziazione, con il pannello mappa che mostra le coordinate lette dall’IFC e le modalità di vista',
+        title: 'L’edificio sulla mappa',
+        body: 'Il visualizzatore legge le coordinate dell’IFC e colloca l’edificio nella città 3D. Taglia una sezione o studia il sole con i vicini reali intorno.',
+        alt: 'Un edificio residenziale IFC di Vienna posizionato sulla mappa 3D dalla propria georeferenziazione, con il pannello mappa e le coordinate lette dal file',
         cta: 'Come funziona la georeferenziazione IFC',
       },
       ids: {
         title: 'Verifica un modello con l\'IDS del cliente',
         body: 'Carica il file IDS e ogni requisito ha la sua riga: soddisfatto o no. Se fallisce, elenca gli elementi e la proprietà mancante, e un clic li mostra in 3D. Gratis, nel browser.',
-        alt: 'Modello IFC verificato con un file IDS: un requisito fallisce su 57 muri, il muro selezionato è evidenziato in 3D',
+        alt: 'Modello IFC verificato con un file IDS: un requisito fallisce su 12 muri, il muro selezionato è evidenziato in 3D',
         cta: 'Verifica un IFC con IDS',
       },
       delivery: {
@@ -434,35 +435,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   ca: {
-    heroAlt: 'IFC Viewer Online amb tres models IFC —Shanghai Tower, Shanghai World Financial Center i la torre Perla d’Orient— sobre la ciutat 3D d’OpenStreetMap',
-    heroCaption: 'Tres fitxers IFC oberts alhora: Shanghai Tower, SWFC i la Perla d’Orient, col·locats sobre la ciutat d’OpenStreetMap per la seva pròpia georeferenciació.',
-    heroOpen: 'Obrir aquesta escena al visor',
+    heroAlt: 'Un edifici d’habitatges a partir del seu fitxer IFC, al seu carrer real de Viena entre els edificis d’OpenStreetMap',
+    heroCaption: 'Un fitxer IFC públic i real al seu carrer de Viena. Imatge renderitzada per al vídeo; les pantalles de més avall són el mateix visor.',
+    heroOpen: 'Obrir aquest edifici al visor',
     label: 'El visor en acció',
     title: 'Models reals en pantalles reals',
     sub: 'Captures del visor funcionant en una pestanya del navegador amb els nostres models de demostració. No s’ha pujat res a cap servidor.',
     shots: {
       validation: {
         title: 'Un veredicte en segons, i on és cada problema',
-        body: 'Aquesta nau d’acer treu 88 sobre 100. El panell ordena què cal arreglar primer —158 barres amb nom duplicat, 158 sense tipus— i les recorre una a una, cadascuna ressaltada en 3D.',
-        alt: 'Validació IFC d’una nau d’acer: 316 avisos ordenats per regla i el primer pilar afectat ressaltat en 3D',
+        body: 'Aquest edifici d’habitatges treu un 78 sobre 100. El panell ordena què cal arreglar primer: 507 noms duplicats i 239 elements sense material. Un clic mostra cada grup en 3D.',
+        alt: 'Validació IFC d’un edifici d’habitatges: 844 avisos ordenats per regla, amb els elements de nom repetit ressaltats en 3D',
         cta: 'Validar un IFC en línia',
       },
       properties: {
         title: 'Fes clic en un element i llegeix-ne les dades IFC',
         body: 'Selecciona una peça del model i el panell en mostra la classe, la planta, els atributs i els conjunts de propietats, tal com vénen al fitxer. Copia el GlobalId, aïlla l’element o troba’l a l’arbre.',
-        alt: 'Mur exterior del model IFC del Wukang Mansion seleccionat al seu carrer de Xangai, amb la classe IFC, la planta, el GlobalId, l’etiqueta i 37 conjunts de propietats al panell',
+        alt: 'Un element d’un edifici d’habitatges seleccionat al visor, amb la classe IFC, el GlobalId i les propietats al panell',
         cta: 'Veure més models d’exemple',
       },
       aerial: {
-        title: 'Diversos models, un sol sistema de coordenades',
-        body: 'Cada fitxer conserva el seu arbre, les seves propietats i la seva validació, i tots comparteixen el mapa. Mesura entre edificis, talla una secció o estudia el sol sobre tot l’emplaçament.',
-        alt: 'Tres torres IFC a Lujiazui, Xangai, col·locades al mapa 3D de la ciutat per la seva pròpia georeferenciació, amb el panell del mapa mostrant les coordenades llegides de l’IFC i els modes de vista',
+        title: 'L’edifici sobre el mapa',
+        body: 'El visor llegeix les coordenades de l’IFC i situa l’edifici a la ciutat 3D. Fes una secció o estudia el sol amb els veïns reals al voltant.',
+        alt: 'Un edifici d’habitatges IFC de Viena situat al mapa 3D per la seva pròpia georeferenciació, amb el panell del mapa i les coordenades llegides del fitxer',
         cta: 'Com funciona la georeferenciació IFC',
       },
       ids: {
         title: 'Comprova un model amb l\'IDS del client',
         body: 'Carrega el fitxer IDS i cada requisit surt a la seva línia: compleix o no. Si falla, llista els elements i la propietat que falta, i un clic els mostra en 3D. Gratis, al navegador.',
-        alt: 'Model IFC comprovat amb un fitxer IDS: un requisit falla en 57 murs i el mur seleccionat apareix ressaltat en 3D',
+        alt: 'Model IFC comprovat amb un fitxer IDS: un requisit falla en 12 murs i el mur seleccionat apareix ressaltat en 3D',
         cta: 'Comprovar un IFC amb IDS',
       },
       delivery: {
@@ -488,35 +489,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   zh: {
-    heroAlt: 'IFC Viewer Online 中的三个 IFC 模型——上海中心大厦、上海环球金融中心和东方明珠塔——位于 OpenStreetMap 三维城市上',
-    heroCaption: '同时打开三个 IFC 文件：上海中心大厦、环球金融中心和东方明珠，按各自的地理配准放置在 OpenStreetMap 城市上。',
-    heroOpen: '在查看器中打开此场景',
+    heroAlt: '由 IFC 文件生成的住宅楼，位于维也纳的真实街道上，周围是 OpenStreetMap 的建筑',
+    heroCaption: '一个真实的公开 IFC 文件，位于维也纳的实际街道上。画面为影片渲染，下方的截图则是查看器本身。',
+    heroOpen: '在查看器中打开这栋建筑',
     label: '查看器实拍',
     title: '真实模型，真实画面',
     sub: '以下均为查看器在浏览器标签页中运行公开演示模型的截图，没有任何文件上传到服务器。',
     shots: {
       validation: {
         title: '几秒钟给出结论，并指出每个问题在哪里',
-        body: '这座钢结构厂房得分 88/100。面板按优先级列出要先修复的问题——158 个构件名称重复、158 个缺少类型——并逐个跳转，每个都在 3D 中高亮。',
-        alt: '钢结构厂房的 IFC 校验：316 条警告按规则排序，第一个受影响的柱在 3D 中高亮',
+        body: '这栋住宅楼得分 78/100。面板列出应先修复的问题：507 个重复名称、239 个缺少材质。点击一次即可在 3D 中查看每一组。',
+        alt: '住宅楼的 IFC 校验：844 条问题按规则排序，名称重复的构件在 3D 中高亮',
         cta: '在线检查 IFC',
       },
       properties: {
         title: '点击任意构件，读取其 IFC 数据',
         body: '选中模型中的构件，面板即显示其类别、楼层、属性和属性集，均直接来自文件。可复制 GlobalId、隔离该构件或在结构树中定位。',
-        alt: '在上海街道上的武康大楼 IFC 模型中选中一面外墙，属性面板显示其 IFC 类别、楼层、GlobalId、标记和 37 个属性集',
+        alt: '在查看器中选中住宅楼的一个构件，面板显示其 IFC 类别、GlobalId 和属性',
         cta: '查看更多示例模型',
       },
       aerial: {
-        title: '多个模型，同一坐标系',
-        body: '每个文件保留各自的结构树、属性和检查结果，并共用同一张地图。可在建筑之间测量、剖切，或对整个场地做日照分析。',
-        alt: '上海陆家嘴的三座 IFC 塔楼按各自的地理参照放置在三维城市地图上，地图面板显示从 IFC 读取的坐标和视图模式',
+        title: '建筑在地图上的位置',
+        body: '查看器读取 IFC 中的坐标，把建筑放到三维城市中。可以剖切，也可以结合真实的邻近建筑研究日照。',
+        alt: '维也纳的一栋 IFC 住宅楼按自身的地理配准放置在三维城市地图上，地图面板显示从文件读取的坐标',
         cta: 'IFC 地理配准的工作方式',
       },
       ids: {
         title: '按客户的 IDS 检查模型',
         body: '加载 IDS 文件后，每条要求单独一行显示是否通过。未通过时列出相关构件和缺失的属性，点击即可在 3D 中查看。免费，在浏览器中运行。',
-        alt: '按 IDS 文件检查的 IFC 模型：一条要求在 57 面墙上未通过，所选墙体在 3D 中高亮显示',
+        alt: '按 IDS 文件检查的 IFC 模型：一条要求在 12 面墙上未通过，所选墙体在 3D 中高亮显示',
         cta: '用 IDS 检查 IFC',
       },
       delivery: {
@@ -542,35 +543,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   ja: {
-    heroAlt: 'IFC Viewer Online で 3 つの IFC モデル（上海タワー、上海環球金融中心、東方明珠塔）を OpenStreetMap の 3D 都市上に表示',
-    heroCaption: '3 つの IFC ファイルを同時に表示：上海タワー、SWFC、東方明珠塔を、それぞれのジオリファレンスで OpenStreetMap の都市上に配置。',
-    heroOpen: 'このシーンをビューアで開く',
+    heroAlt: 'IFC ファイルから起こした集合住宅。ウィーンの実際の通りで、OpenStreetMap の建物に囲まれている',
+    heroCaption: '実在する公開 IFC ファイルを、ウィーンの実際の通りに配置。映像用にレンダリングしたものです。下の画面写真はビューアそのものです。',
+    heroOpen: 'この建物をビューアで開く',
     label: '実際のビューア',
     title: '本物のモデル、本物の画面',
     sub: '公開デモモデルをブラウザのタブで動かしたビューアのキャプチャです。サーバーには何もアップロードしていません。',
     shots: {
       validation: {
         title: '数秒で判定、問題の場所もひと目で',
-        body: 'この鉄骨倉庫のスコアは 100 点中 88 点。パネルが先に直すべき項目を並べ（名前の重複 158 部材、タイプなし 158 部材）、1 件ずつ 3D でハイライトしながら確認できます。',
-        alt: '鉄骨倉庫の IFC 検証：316 件の警告をルール別に並べ、最初の該当柱を 3D でハイライト',
+        body: 'この集合住宅のスコアは 100 点中 78 点。パネルが先に直すべき項目を並べます（名前の重複 507 件、材料なし 239 件）。クリックすると各グループを 3D で確認できます。',
+        alt: '集合住宅の IFC 検証：844 件の指摘をルール別に並べ、名前が重複する要素を 3D でハイライト',
         cta: 'IFC をオンラインでチェック',
       },
       properties: {
         title: '要素をクリックして IFC データを読む',
         body: 'モデルの部材を選ぶと、クラス、階、属性、プロパティセットをファイルのままパネルに表示。GlobalId のコピー、要素の分離、ツリーでの検索もできます。',
-        alt: '上海の通りに建つ武康大楼の IFC モデルで外壁を選択し、IFC クラス、階、GlobalId、タグ、37 のプロパティセットをパネルに表示',
+        alt: 'ビューアで選択した集合住宅の要素。IFC クラス、GlobalId、プロパティがパネルに表示されている',
         cta: 'ほかのサンプルモデルを見る',
       },
       aerial: {
-        title: '複数モデルを一つの座標系で',
-        body: '各ファイルは自分のツリー、プロパティ、チェック結果を保ったまま、同じ地図を共有します。建物間の計測、断面、敷地全体の日照検討ができます。',
-        alt: '上海・陸家嘴の 3 棟の IFC タワーを各自のジオリファレンスで 3D 都市地図に配置し、地図パネルに IFC から読んだ座標と表示モードを表示',
+        title: '地図の上の建物',
+        body: 'IFC の座標を読み取り、建物を 3D の街に配置します。断面を切ることも、実際の隣家を含めて日照を調べることもできます。',
+        alt: 'ウィーンの集合住宅の IFC を、ファイル自身のジオリファレンスで 3D 都市地図に配置。地図パネルに読み取った座標を表示',
         cta: 'IFC のジオリファレンスの仕組み',
       },
       ids: {
         title: '発注者の IDS でモデルをチェック',
         body: 'IDS ファイルを読み込むと、要件ごとに合否が 1 行で表示されます。不合格の場合は該当要素と不足しているプロパティを表示し、クリックで 3D に表示します。ブラウザで無料。',
-        alt: 'IDS ファイルでチェックした IFC モデル：1 つの要件が 57 枚の壁で不合格、選択した壁を 3D で強調表示',
+        alt: 'IDS ファイルでチェックした IFC モデル：1 つの要件が 12 枚の壁で不合格、選択した壁を 3D で強調表示',
         cta: 'IDS で IFC をチェック',
       },
       delivery: {
@@ -596,35 +597,35 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
   th: {
-    heroAlt: 'IFC Viewer Online แสดงโมเดล IFC สามโมเดล ได้แก่ Shanghai Tower, Shanghai World Financial Center และหอไข่มุกตะวันออก บนเมือง 3 มิติจาก OpenStreetMap',
-    heroCaption: 'เปิดไฟล์ IFC สามไฟล์พร้อมกัน: Shanghai Tower, SWFC และหอไข่มุกตะวันออก วางบนเมืองจาก OpenStreetMap ตามพิกัดอ้างอิงของแต่ละไฟล์',
-    heroOpen: 'เปิดฉากนี้ในโปรแกรมดู',
+    heroAlt: 'อาคารที่พักอาศัยจากไฟล์ IFC บนถนนจริงในเวียนนา ท่ามกลางอาคารจาก OpenStreetMap',
+    heroCaption: 'ไฟล์ IFC สาธารณะของจริง บนถนนจริงในเวียนนา ภาพนี้เรนเดอร์สำหรับวิดีโอ ส่วนภาพหน้าจอด้านล่างคือโปรแกรมดูจริง',
+    heroOpen: 'เปิดอาคารนี้ในโปรแกรมดู',
     label: 'โปรแกรมดูขณะใช้งานจริง',
     title: 'โมเดลจริงบนหน้าจอจริง',
     sub: 'ภาพจับหน้าจอของโปรแกรมดูที่ทำงานในแท็บเบราว์เซอร์ด้วยโมเดลสาธิตสาธารณะของเรา ไม่มีการอัปโหลดสิ่งใดไปยังเซิร์ฟเวอร์',
     shots: {
       validation: {
         title: 'ได้ผลตรวจในไม่กี่วินาที และรู้ว่าปัญหาแต่ละจุดอยู่ตรงไหน',
-        body: 'โรงงานโครงเหล็กนี้ได้ 88 จาก 100 แผงจะเรียงสิ่งที่ควรแก้ก่อน — ชิ้นส่วนชื่อซ้ำ 158 ชิ้น ไม่มีประเภท 158 ชิ้น — และไล่ดูทีละชิ้น โดยไฮไลต์แต่ละชิ้นในมุมมอง 3 มิติ',
-        alt: 'การตรวจสอบ IFC ของโรงงานโครงเหล็ก: คำเตือน 316 รายการเรียงตามกฎ พร้อมไฮไลต์เสาต้นแรกที่มีปัญหาในมุมมอง 3 มิติ',
+        body: 'อาคารที่พักอาศัยนี้ได้ 78 จาก 100 แผงเรียงสิ่งที่ควรแก้ก่อน: ชื่อซ้ำ 507 รายการ ไม่มีวัสดุ 239 รายการ คลิกเดียวก็เห็นแต่ละกลุ่มใน 3 มิติ',
+        alt: 'การตรวจสอบ IFC ของอาคารที่พักอาศัย: 844 รายการเรียงตามกฎ พร้อมไฮไลต์ชิ้นส่วนที่มีชื่อซ้ำในมุมมอง 3 มิติ',
         cta: 'ตรวจ IFC ออนไลน์',
       },
       properties: {
         title: 'คลิกชิ้นส่วนใดก็ได้ แล้วอ่านข้อมูล IFC',
         body: 'เลือกชิ้นส่วนของโมเดล แผงจะแสดงคลาส ชั้น แอตทริบิวต์ และชุดคุณสมบัติ ตามที่อยู่ในไฟล์ คัดลอก GlobalId แยกแสดงชิ้นส่วน หรือค้นหาในโครงสร้างต้นไม้ได้',
-        alt: 'ผนังภายนอกของโมเดล IFC อาคาร Wukang Mansion บนถนนในเซี่ยงไฮ้ที่ถูกเลือก พร้อมคลาส IFC ชั้น GlobalId แท็ก และชุดคุณสมบัติ 37 ชุดในแผงคุณสมบัติ',
+        alt: 'ชิ้นส่วนของอาคารที่พักอาศัยที่เลือกไว้ในโปรแกรมดู พร้อมคลาส IFC, GlobalId และคุณสมบัติในแผง',
         cta: 'ดูโมเดลตัวอย่างเพิ่มเติม',
       },
       aerial: {
-        title: 'หลายโมเดล ระบบพิกัดเดียว',
-        body: 'แต่ละไฟล์ยังมีโครงสร้าง คุณสมบัติ และผลตรวจของตัวเอง และทั้งหมดใช้แผนที่ร่วมกัน วัดระยะระหว่างอาคาร ตัดภาคตัด หรือศึกษาแสงแดดทั้งพื้นที่ได้',
-        alt: 'หอคอย IFC สามหลังในลู่เจียจุ่ย เซี่ยงไฮ้ วางบนแผนที่เมือง 3 มิติตามการอ้างอิงพิกัดของตัวเอง พร้อมแผงแผนที่แสดงพิกัดที่อ่านจาก IFC และโหมดมุมมอง',
+        title: 'อาคารบนแผนที่',
+        body: 'โปรแกรมดูอ่านพิกัดใน IFC แล้ววางอาคารลงบนเมือง 3 มิติ ตัดภาพตัดขวางหรือศึกษาแสงอาทิตย์พร้อมอาคารข้างเคียงจริงได้',
+        alt: 'อาคารที่พักอาศัย IFC ในเวียนนา วางบนแผนที่เมือง 3 มิติตามพิกัดอ้างอิงของไฟล์เอง พร้อมแผงแผนที่ที่แสดงพิกัดที่อ่านได้',
         cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
       },
       ids: {
         title: 'ตรวจโมเดลตาม IDS ของลูกค้า',
         body: 'โหลดไฟล์ IDS แล้วแต่ละข้อกำหนดจะแสดงในบรรทัดของตัวเองว่าผ่านหรือไม่ผ่าน หากไม่ผ่านจะแสดงองค์ประกอบและพร็อพเพอร์ตีที่ขาด คลิกเดียวเพื่อดูใน 3D ฟรีในเบราว์เซอร์',
-        alt: 'โมเดล IFC ที่ตรวจด้วยไฟล์ IDS: ข้อกำหนดหนึ่งข้อไม่ผ่านใน 57 ผนัง และผนังที่เลือกถูกไฮไลต์ใน 3D',
+        alt: 'โมเดล IFC ที่ตรวจด้วยไฟล์ IDS: ข้อกำหนดหนึ่งข้อไม่ผ่านใน 12 ผนัง และผนังที่เลือกถูกไฮไลต์ใน 3D',
         cta: 'ตรวจ IFC ด้วย IDS',
       },
       delivery: {

@@ -1,0 +1,292 @@
+{
+  "title": "Cerca o demana",
+  "button": "Cercar",
+  "placeholder": "Cerca una eina, un element, o digues què necessites…",
+  "empty": "Res no coincideix amb «{{query}}». Prova amb altres paraules o amb el nom d'un element.",
+  "private": "Funciona al teu dispositiu. Res del que escrius no s'envia.",
+  "move": "moure",
+  "choose": "triar",
+  "close": "Tancar",
+  "back": "Tornar",
+  "apply": "Aplicar",
+  "failed": "No s'ha pogut fer: {{reason}}",
+  "renamed": "Reanomenat a «{{name}}». Ctrl+Z ho desfà.",
+  "groups": {
+    "suggested": "Suggeriments ara",
+    "recent": "Recents",
+    "answer": "Fes-ho ara",
+    "commands": "Eines",
+    "elements": "Al teu model",
+    "issues": "Incidències trobades",
+    "layers": "Capes del mapa",
+    "maps": "Mapes de fons"
+  },
+  "needs": {
+    "model": "Obre abans un model",
+    "selection": "Selecciona abans un element",
+    "issues": "Valida abans el model",
+    "edits": "No hi ha res a desfer"
+  },
+  "row": {
+    "isolate": "Mostra només: {{what}}",
+    "hide": "Amaga: {{what}}",
+    "show": "Torna a mostrar: {{what}}",
+    "count": "{{total}} al model: {{what}}",
+    "countHint": "Tria per veure només aquests",
+    "elements": "{{total}} elements",
+    "sun": "Sol i ombres: {{when}}",
+    "place": "Col·loca el model a {{where}}",
+    "urlIfc": "Obre aquest IFC",
+    "urlLayer": "Afegeix aquest fitxer com a capa del mapa",
+    "urlMap": "Fes servir aquesta adreça com a mapa de fons",
+    "rename": "Reanomena «{{from}}» a «{{to}}»",
+    "issue": "{{total}} trobades",
+    "canFix": "{{total}} trobades · es poden arreglar aquí",
+    "fixable": "{{total}} es poden arreglar automàticament",
+    "more": "{{total}} més. Continua escrivint per acotar.",
+    "file": "Fitxer: {{name}}"
+  },
+  "form": {
+    "name": "Nom nou",
+    "date": "Data",
+    "time": "Hora",
+    "lat": "Latitud",
+    "lon": "Longitud"
+  },
+  "kinds": {
+    "walls": "Murs",
+    "curtainWalls": "Murs cortina",
+    "doors": "Portes",
+    "windows": "Finestres",
+    "slabs": "Forjats i lloses",
+    "roofs": "Cobertes",
+    "columns": "Pilars",
+    "beams": "Bigues",
+    "stairs": "Escales",
+    "railings": "Baranes",
+    "spaces": "Espais",
+    "furniture": "Mobiliari",
+    "pipes": "Canonades",
+    "ducts": "Conductes",
+    "lights": "Lluminàries",
+    "coverings": "Sostres i revestiments",
+    "foundations": "Fonaments",
+    "proxies": "Elements sense classificar",
+    "plates": "Plaques",
+    "members": "Perfils i barres"
+  },
+  "commands": {
+    "openIfc": {
+      "label": "Obrir un fitxer IFC",
+      "desc": "Des del teu ordinador. El fitxer no surt del teu dispositiu"
+    },
+    "addData": {
+      "label": "Afegir dades",
+      "desc": "IFC, escanejos, malles, capes de mapa, plànols o vídeo, tot junt"
+    },
+    "demos": {
+      "label": "Obrir un exemple",
+      "desc": "Edificis, ciutats i escanejos a punt per provar"
+    },
+    "gisLayers": {
+      "label": "Afegir una capa GIS",
+      "desc": "GeoJSON, GeoPackage, Shapefile, KML, CityJSON o WFS sobre el mapa"
+    },
+    "liveData": {
+      "label": "Connectar dades en viu",
+      "desc": "Sensors, bicis, trànsit o la teva font sobre el model"
+    },
+    "pointCloud": {
+      "label": "Carregar un núvol de punts",
+      "desc": "Compara l'escaneig amb el model"
+    },
+    "mesh3d": {
+      "label": "Col·locar un objecte 3D",
+      "desc": "GLB, OBJ o STL al costat de l'edifici"
+    },
+    "video3d": {
+      "label": "Projectar el vídeo d'una càmera",
+      "desc": "Un clip o una càmera de vigilància sobre el model"
+    },
+    "validate": {
+      "label": "Validar el model",
+      "desc": "Troba errors i calcula el Health Score"
+    },
+    "issues": {
+      "label": "Veure les incidències",
+      "desc": "La llista del que ha trobat la validació"
+    },
+    "issues3d": {
+      "label": "Veure les incidències en 3D",
+      "desc": "Pinta els elements amb problemes"
+    },
+    "ids": {
+      "label": "Comprovar amb un IDS",
+      "desc": "El model porta la informació que demana el contracte?"
+    },
+    "compare": {
+      "label": "Comparar dues versions",
+      "desc": "Què s'ha afegit, tret o canviat"
+    },
+    "clash": {
+      "label": "Buscar xocs",
+      "desc": "Elements que es travessen entre ells"
+    },
+    "fixSafe": {
+      "label": "Arreglar el que és segur automàticament",
+      "desc": "GUID repetits, conjunts de propietats buits… es comprova abans d'aplicar-ho"
+    },
+    "fixGeoref": {
+      "label": "Arreglar posició i unitats",
+      "desc": "El model cau en un altre lloc o amb una altra mida"
+    },
+    "fixProxy": {
+      "label": "Classificar elements sense classe",
+      "desc": "Converteix proxies genèrics en murs, portes o equips"
+    },
+    "fixQuantities": {
+      "label": "Completar quantitats que falten",
+      "desc": "Àrees, volums i longituds calculats de la geometria"
+    },
+    "fixNames": {
+      "label": "Arreglar els noms",
+      "desc": "Noms buits o repetits, amb un patró per a tots"
+    },
+    "rename": {
+      "label": "Reanomenar l'element seleccionat",
+      "desc": "Escriu un nom nou. Es pot desfer"
+    },
+    "showAll": {
+      "label": "Tornar a mostrar-ho tot",
+      "desc": "Treu tot l'amagat i aïllat"
+    },
+    "resetCamera": {
+      "label": "Centrar la vista",
+      "desc": "Torna a enquadrar el model"
+    },
+    "viewTop": {
+      "label": "Veure des de dalt",
+      "desc": "Càmera en vertical"
+    },
+    "viewFront": {
+      "label": "Veure de front",
+      "desc": "Càmera davant de la façana"
+    },
+    "tree": {
+      "label": "Obrir l'arbre del model",
+      "desc": "Emplaçaments, plantes i elements"
+    },
+    "properties": {
+      "label": "Veure propietats",
+      "desc": "Tot el que l'IFC diu de l'element seleccionat"
+    },
+    "quantities": {
+      "label": "Veure quantitats",
+      "desc": "Recomptes, àrees i volums per tipus"
+    },
+    "legend": {
+      "label": "Llegenda per tipus",
+      "desc": "Mostra, amaga i pinta tipus d'element"
+    },
+    "scene": {
+      "label": "Ordenar els models",
+      "desc": "Mou, gira i alinea cada model carregat"
+    },
+    "undo": {
+      "label": "Desfer l'últim canvi",
+      "desc": "El teu fitxer original no es toca mai"
+    },
+    "theme": {
+      "label": "Canviar entre clar i fosc",
+      "desc": "L'aspecte de l'aplicació"
+    },
+    "measure": {
+      "label": "Mesurar",
+      "desc": "Distàncies, angles i àrees sobre el model"
+    },
+    "section": {
+      "label": "Tallar el model",
+      "desc": "Un pla de secció per veure a dins"
+    },
+    "plans": {
+      "label": "Plantes",
+      "desc": "Recorre l'edifici planta a planta"
+    },
+    "drawings": {
+      "label": "Plànols 2D",
+      "desc": "Obre un DXF o treu una planta del model"
+    },
+    "steel": {
+      "label": "Amidament d'acer",
+      "desc": "Perfils, longituds i pes"
+    },
+    "sketch": {
+      "label": "Dibuixar en 3D",
+      "desc": "Traça murs i sales i obtén un IFC"
+    },
+    "map": {
+      "label": "Veure'l al mapa",
+      "desc": "Carrers, terreny i edificis veïns"
+    },
+    "basemap": {
+      "label": "Canviar el mapa de fons",
+      "desc": "Satèl·lit, carrers o els mapes oficials de cada país"
+    },
+    "mapSource": {
+      "label": "Fer servir el meu servei de mapes",
+      "desc": "Una adreça WMS o de tessel·les teva"
+    },
+    "placeAt": {
+      "label": "Col·locar per coordenades",
+      "desc": "Escriu latitud i longitud"
+    },
+    "sun": {
+      "label": "Estudiar sol i ombres",
+      "desc": "Qualsevol data i hora al lloc real"
+    },
+    "flood": {
+      "label": "Simular una inundació",
+      "desc": "Pluja i crescuda sobre el terreny real"
+    },
+    "export": {
+      "label": "Descarregar",
+      "desc": "L'IFC amb els teus canvis, un informe, BCF o GLB"
+    },
+    "embed": {
+      "label": "Posar-lo en una web",
+      "desc": "El codi per enganxar en una pàgina"
+    },
+    "shareScene": {
+      "label": "Compartir l'escena",
+      "desc": "Un enllaç amb models, capes, mapa i vista"
+    },
+    "client": {
+      "label": "Presentar a un client",
+      "desc": "Pantalla neta, només el model"
+    },
+    "tour": {
+      "label": "Crear un recorregut guiat",
+      "desc": "Parades amb text, una darrere l'altra"
+    },
+    "clip": {
+      "label": "Crear un vídeo",
+      "desc": "Un clip curt del model, a punt per publicar"
+    },
+    "cover": {
+      "label": "Crear una portada",
+      "desc": "Una làmina o un cartell des de la teva vista"
+    },
+    "shortcuts": {
+      "label": "Dreceres de teclat",
+      "desc": "Totes les tecles en una llista"
+    },
+    "guides": {
+      "label": "Guies i articles",
+      "desc": "Com fer cada cosa, pas a pas"
+    },
+    "claude": {
+      "label": "Fer-lo servir des de Claude",
+      "desc": "Connecta el servidor MCP i demana-ho amb les teves paraules"
+    }
+  }
+}
