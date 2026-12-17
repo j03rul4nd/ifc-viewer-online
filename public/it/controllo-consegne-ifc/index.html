@@ -13,12 +13,12 @@
   <meta property="og:description" content="Pubblica i requisiti IDS in un link. I subappaltatori verificano l'IFC prima dell'invio; tu ricevi un report. Meno revisioni, prove per il contratto." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="it_IT" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-it.jpg" />
   <meta property="og:image:alt" content="Risultato del controllo consegne: 1 consegna su 4 accettata, tre rifiutate, ognuna con il controllo non superato e la correzione" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Controllo consegne IFC: accetta solo modelli conformi" />
   <meta name="twitter:description" content="Pubblica i requisiti IDS in un link. I subappaltatori verificano l'IFC prima dell'invio; tu ricevi un report. Meno revisioni, prove per il contratto." />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-it.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
@@ -30,7 +30,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light-it.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -58,7 +58,7 @@
       "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster.jpg",
       "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo.webm",
       "uploadDate": "2026-12-04",
-      "duration": "PT84S",
+      "duration": "PT96S",
       "inLanguage": "it"
     },
     {
@@ -260,6 +260,9 @@
     :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
     .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
     .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .cap .co.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
+    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
     .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
     .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
     .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
@@ -390,13 +393,13 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="lead">Pubblica i requisiti del progetto una sola volta, come link. Ogni subappaltatore verifica il proprio modello nel browser, gratis e senza caricarlo. Ricevi il risultato con ogni consegna e uno storico da mostrare in caso di contenzioso.</p>
         <div class="go">
           <a href="#early-access" class="btn" data-cta="delivery_hero">Richiedi accesso anticipato (5 posti pilota)</a>
-          <a href="/delivery/?demo=1" class="alt" data-cta="delivery_demo">Demo del controllo consegne IFC (in inglese)</a>
+          <a href="/delivery/?demo=1&amp;lang=it" class="alt" data-cta="delivery_demo">Demo del controllo consegne IFC</a>
         </div>
         <p class="note">La verifica di un modello rispetto ai requisiti IDS nel browser funziona già oggi, gratis. Link di progetto, storico delle consegne e report condivisi sono in accesso anticipato: stiamo aprendo cinque progetti pilota.</p>
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="/screens/proof/delivery-result-light.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/screens/proof/delivery-result-light.jpg" width="2080" height="961" alt="Risultato del controllo consegne: 1 consegna su 4 accettata, tre rifiutate, ognuna con il controllo non superato e la correzione" fetchpriority="high" />
+            <source type="image/webp" srcset="/screens/proof/delivery-result-light-it.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/screens/proof/delivery-result-light-it.jpg" width="2080" height="1052" alt="Risultato del controllo consegne: 1 consegna su 4 accettata, tre rifiutate, ognuna con il controllo non superato e la correzione" fetchpriority="high" />
           </picture>
           <figcaption>Le consegne di esempio verificate rispetto a un IDS, un Health Score minimo e il nome file ISO 19650.</figcaption>
         </figure>
@@ -467,22 +470,22 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>Il tuo file IDS o un modello per disciplina diventa la regola del progetto.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="Modello e requisiti IDS caricati nel visualizzatore" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light.jpg" width="1280" height="720" alt="Modello e requisiti IDS caricati nel visualizzatore" loading="lazy" decoding="async" /><span class="co" style="left:36.6%;top:44.6%" aria-hidden="true">1</span><span class="co" style="left:53.8%;top:44.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="Modello e requisiti IDS caricati nel visualizzatore" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light.jpg" width="1280" height="720" alt="Modello e requisiti IDS caricati nel visualizzatore" loading="lazy" decoding="async" /><span class="co dk" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co dk" style="left:56.4%;top:44.7%" aria-hidden="true">2</span><span class="co lt" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co lt" style="left:56.4%;top:44.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>File IDS caricato</li><li>5 requisiti (specs)</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>Il subappaltatore apre il link e vede quali requisiti non sono soddisfatti, prima di inviare.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="Risultato della verifica IDS con requisiti non soddisfatti" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light.jpg" width="1280" height="720" alt="Risultato della verifica IDS con requisiti non soddisfatti" loading="lazy" decoding="async" /><span class="co" style="left:32.3%;top:60.4%" aria-hidden="true">1</span><span class="co" style="left:44%;top:60.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="Risultato della verifica IDS con requisiti non soddisfatti" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light.jpg" width="1280" height="720" alt="Risultato della verifica IDS con requisiti non soddisfatti" loading="lazy" decoding="async" /><span class="co dk" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co dk" style="left:44.1%;top:64.7%" aria-hidden="true">2</span><span class="co lt" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co lt" style="left:44.1%;top:64.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Punteggio 65 / 100</li><li>1 requisito non soddisfatto</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>Ogni requisito non soddisfatto rimanda agli elementi in 3D e alla proprietà mancante.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="Elementi non conformi evidenziati nel modello 3D" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light.jpg" width="1280" height="720" alt="Elementi non conformi evidenziati nel modello 3D" loading="lazy" decoding="async" /><span class="co" style="left:24%;top:76.8%" aria-hidden="true">1</span><span class="co" style="left:44%;top:81.2%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="Elementi non conformi evidenziati nel modello 3D" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light.jpg" width="1280" height="720" alt="Elementi non conformi evidenziati nel modello 3D" loading="lazy" decoding="async" /><span class="co dk" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co dk" style="left:67.9%;top:81.5%" aria-hidden="true">2</span><span class="co lt" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co lt" style="left:67.9%;top:81.5%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Regola non superata: 0 muri su 57</li><li>Elemento, GUID e Pset_WallCommon.FireRating mancante</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>La consegna arriva con il risultato, pronta da accettare, rimandare o inoltrare come BCF.</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="Finestra di esportazione con opzioni report e BCF" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light.jpg" width="1280" height="720" alt="Finestra di esportazione con opzioni report e BCF" loading="lazy" decoding="async" /><span class="co" style="left:81.3%;top:75.5%" aria-hidden="true">1</span><span class="co" style="left:80.5%;top:79.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="Finestra di esportazione con opzioni report e BCF" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light.jpg" width="1280" height="720" alt="Finestra di esportazione con opzioni report e BCF" loading="lazy" decoding="async" /><span class="co dk" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co dk" style="left:77.7%;top:79.8%" aria-hidden="true">2</span><span class="co lt" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co lt" style="left:77.7%;top:79.8%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Report HTML</li><li>BCF per BIMcollab / Solibri</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">Precedente</button><button type="button" class="ghost" data-step="1">Successivo</button></div>
@@ -581,7 +584,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">Usiamo la tua email solo per risponderti su questo. Nessuna newsletter, salvo tua richiesta. <a href="/privacy/">Privacy</a>.</p>
         </form>
-        <p class="free"><a href="/delivery/?demo=1" data-cta="delivery_bottom">Demo del controllo consegne IFC (in inglese) →</a></p>
+        <p class="free"><a href="/delivery/?demo=1&amp;lang=it" data-cta="delivery_bottom">Demo del controllo consegne IFC →</a></p>
       </div>
     </section>
 
