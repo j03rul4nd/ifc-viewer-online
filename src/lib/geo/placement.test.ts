@@ -9,6 +9,7 @@ import {
   loadPlacement,
   clearPlacement,
   resolvePlacement,
+  siteCoordinatesFor,
   type ModelBoundsLike,
 } from './placement'
 import { clearCustomProj4, resolveCrs } from './crs'
@@ -41,6 +42,33 @@ beforeEach(() => {
 // ── placementFromExtraction · rung 3 ────────────────────────────────────────────
 
 describe('placementFromExtraction · site lat/lon (rung 3)', () => {
+  // The Vienna sample: plot corner at the file origin, centre 3.5 m east and 18.5 m north of it.
+  const vienna = extraction({ status: 'partial', rung: 3, epsgCode: null, lat: 48.2393559875, lon: 16.4329304306 })
+  it('reads the site coordinates as the file origin and anchors the centre', () => {
+    const r = placementFromExtraction(vienna, bounds(3.5, -18.5))
+    if (!r.ok) throw r.error
+    expect((r.value.lat - 48.2393559875) * 111_200).toBeCloseTo(18.5, 1)
+    expect((r.value.lon - 16.4329304306) * 111_320 * Math.cos((48.24 * Math.PI) / 180)).toBeCloseTo(3.5, 1)
+  })
+  it('turns the offset with true north', () => {
+    const r = placementFromExtraction({ ...vienna, rotationDeg: 90 }, bounds(10, 0))
+    if (!r.ok) throw r.error
+    expect((r.value.lat - 48.2393559875) * 111_200).toBeCloseTo(10, 1)
+    expect(r.value.lon).toBeCloseTo(16.4329304306, 8)
+  })
+  it('keeps the coordinates as given when the model is modelled far from its origin', () => {
+    const r = placementFromExtraction(vienna, bounds(50_000, 0))
+    expect(r.ok && r.value.lat).toBe(48.2393559875)
+  })
+  it('writes back coordinates that read as the same placement', () => {
+    const b = bounds(120, -340), at = { lat: 41.4, lon: 2.19 }
+    const site = siteCoordinatesFor(at, b, 33)
+    const r = placementFromExtraction({ ...vienna, ...site, rotationDeg: 33 }, b)
+    if (!r.ok) throw r.error
+    expect(r.value.lat).toBeCloseTo(at.lat, 7)
+    expect(r.value.lon).toBeCloseTo(at.lon, 7)
+  })
+
   it('passes lat/lon and rotation through with approximate confidence', () => {
     const r = placementFromExtraction(
       extraction({ status: 'partial', rung: 3, epsgCode: null, lat: 41.3851, lon: 2.1734, rotationDeg: 30 }),
