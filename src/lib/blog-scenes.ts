@@ -104,14 +104,9 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
  * Scenes whose files are not in public/ yet. Articles show the rest of their plan
  * meanwhile; take the id out once its ten languages are written.
  */
-export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>([
-  'classes', 'guid', 'revisions', 'coords', 'severity', 'lighten', 'wallpset',
-  'ifc-structural-error-storey', 'ifc-duplicate-globalid-two-desks', 'ifc-wall-property-set-fire-rating-missing',
-  'ifc-revisions-stable-globalids', 'ifc-revisions-changed-globalids', 'ifc-classes-sorted-office-building',
-  'ifc-export-structure-only-lighter', 'ifc-health-score-small-warnings',
-])
+export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>()
 /** Product clips still missing a language: those readers get the English one. */
-const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = { 'ad-ids': ['th'] }
+const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = {}
 
 const PUBLISHED = '2026-12-17'
 const copies = new Map<string, SceneCopy>()
