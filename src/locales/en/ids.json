@@ -243,7 +243,7 @@
         "number": "Number"
       },
       "issue": {
-        "fieldCount": "{{got}} fields instead of {{expected}}",
+        "fieldCount": "Fields: {{got}} instead of {{expected}}",
         "empty": "{{field}} is empty",
         "chars": "{{field}} \"{{value}}\": letters and digits only",
         "value": "{{field}} \"{{value}}\" is not allowed ({{allowed}})",
