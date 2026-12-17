@@ -4,10 +4,10 @@
 // Reserved sizes on every image, so nothing shifts as they arrive.
 
 import { homeLang } from './home-copy'
-import { FILM_COPY, FILM_CREDITS } from './home-film'
+import { FILM_COPY, FILM_CREDITS, clip } from './home-film'
 import { HeroFilm } from './HomeFilm'
 import {
-  COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, imageIn,
+  COMPARE_ROWS, HERO_IMAGE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, imageIn,
   SHOWCASE_COPY, examplesPath, type HomeImage, type ShotId,
 } from './home-showcase'
 
@@ -20,12 +20,13 @@ function srcSet(img: HomeImage): string {
 // ── Hero: three IFC towers on the city ───────────────────────────────────────
 export function HeroFigure({ lang }: { lang: string }) {
   const c = SHOWCASE_COPY[homeLang(lang)]
+  const tall = clip('cover-tall', homeLang(lang)) // phones: the upright film, so its words can be read
   const sceneHref = `${import.meta.env.BASE_URL}${HERO_SCENE_QUERY}`
   return (
     <figure className="m-0 mt-8 sm:mt-11" data-testid="hero-figure">
       <HeroFilm name="shanghai" lang={lang} alt={c.heroAlt} picture={(
           <picture>
-            <source media="(max-width: 639px)" type="image/webp" srcSet={`${base()}${HERO_MOBILE.file}`} width={HERO_MOBILE.width} height={HERO_MOBILE.height} />
+            <source media="(max-width: 639px)" type="image/webp" srcSet={`${import.meta.env.BASE_URL}${tall.poster.slice(1)}`} width={tall.width} height={tall.height} />
             <source type="image/webp" srcSet={srcSet(HERO_IMAGE)} sizes="(max-width: 1240px) 100vw, 1200px" />
             <img
               src={`${base()}${HERO_IMAGE.file}.jpg`}

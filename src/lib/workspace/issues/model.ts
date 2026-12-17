@@ -5,7 +5,7 @@
 // then says by itself whether they are fixed.
 
 import type { BcfTopic, BcfViewpoint } from '../../../types'
-import { failCount, issueKey, latest, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { failCount, issueKey, latest, ownName, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
 export type Status = 'open' | 'in_progress' | 'resolved' | 'closed'
 export type Priority = 'low' | 'normal' | 'high' | 'critical'
@@ -104,7 +104,7 @@ export const removeView = (i: Issue, guid: string, at = new Date().toISOString()
 /** What an issue about one failing rule of a delivery is made of. */
 export function fromRule(p: Project, d: Delivery, rule: string, stored: readonly StoredIssue[]): Required<Pick<Draft, 'projectId' | 'elements' | 'origin' | 'priority'>> {
   const mine = stored.filter((i) => i.r === rule), seen = new Map<string, Element>()
-  for (const i of mine) if (i.g && !seen.has(i.g)) seen.set(i.g, { g: i.g, c: i.c, ...(i.n && i.n !== '(empty)' ? { n: i.n } : {}) })
+  for (const i of mine) if (i.g && !seen.has(i.g)) seen.set(i.g, { g: i.g, c: i.c, ...(ownName(i) ? { n: i.n } : {}) })
   const keys = [...new Set(mine.filter((i) => !i.g).map(issueKey))]
   return {
     projectId: p.id, elements: [...seen.values()], priority: mine.some((i) => i.s === 'error') ? 'high' : 'normal',

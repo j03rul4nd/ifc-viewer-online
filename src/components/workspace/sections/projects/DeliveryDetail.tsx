@@ -2,6 +2,8 @@
 // and the file itself (kept in Files) to open in 3D or download.
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../../../../lib/issue-message'
 import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
@@ -32,7 +34,7 @@ export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
 }
 
 export default function DeliveryDetail({ project, d, onClose, onView }: { project: Project; d: Delivery; onClose: () => void; onView: (f: CdeFile) => void }) {
-  const tx = useTx(), j = useJ()
+  const tx = useTx(), j = useJ(), { t } = useTranslation('validation', { useSuspense: false })
   const [issues, setIssues] = useState<StoredIssue[] | null>(null)
   const [file, setFile] = useState<CdeFile | null | 'loading'>('loading')
   const [note, setNote] = useState(d.note ?? '')
@@ -66,7 +68,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
     // The brand from Settings, or none: never the sample studio on a client's report.
     const own = loadCompanyBrand(), brand = { studio: own?.name ?? '', logo: own?.logo ?? null }
     const pub = publishedIn(loadLog(), project)
-    openPrintable(deliveryReportHtml({ project, published: pub?.d.id === d.id ? pub.e : undefined, d: { ...d, note: note.trim() || undefined }, issues, brand, j, lang: wsLocale() }), `${project.name} ${d.label}.html`)
+    openPrintable(deliveryReportHtml({ project, published: pub?.d.id === d.id ? pub.e : undefined, d: { ...d, note: note.trim() || undefined }, issues, brand, j, lang: wsLocale(), say: (m) => issueMessage(m, t) }), `${project.name} ${d.label}.html`)
   }
   const fails = failing(d)
   // One thing that fails: where, and the issue about it.

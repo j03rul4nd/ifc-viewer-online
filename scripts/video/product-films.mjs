@@ -23,7 +23,7 @@ const LANGS = ['en', 'es', 'ca', 'de', 'fr', 'it', 'pt', 'zh', 'ja', 'th']
 const FILMS = {
   // The cover: from the first clear frame to the last, words included, so one loop per language.
   // filmCrf keeps it under the 25 MiB a file that Cloudflare Pages takes.
-  'film-shanghai': { dir: 'f7', poster: 230, home: 'cover', loop: [12, 1240], crf: 30, filmCrf: 26 },
+  'film-shanghai': { dir: 'f7', poster: 230, home: 'cover', loop: [12, 1240], crf: 30, filmCrf: 26, tall: true },
   'film-wukang': { dir: 'f8', poster: 480 },
   'film-tour': { dir: 'f0', poster: 1290 },
   'film-repair': { dir: 'f1', poster: 300, home: 'fix', loop: [128, 372] },
@@ -69,6 +69,11 @@ for (const [id, f] of Object.entries(FILMS)) {
     const loop = join(HOME, l, `${f.home}.mp4`)
     const part = (from, to, tag) => `trim=start_frame=${from}:end_frame=${to},setpts=PTS-STARTPTS,fps=30[${tag}]`
     write(loop, ['-i', src, '-filter_complex', `[0:v]scale=1280:720:flags=lanczos,split=2[x][y];[x]${part(a + d, b, 'm')};[y]${part(a, a + d, 'h')};[m][h]xfade=transition=fade:duration=${d / 30}:offset=${(n - 2 * d) / 30}[v]`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', String(f.crf ?? 25), ...colour], src)
+    if (f.tall && cuts.length > 1) { // the same loop upright, for phones
+      const up = join(SRC, f.dir, '9x16', `${l}.mp4`), to = join(HOME, l, `${f.home}-tall.mp4`)
+      write(to, ['-i', up, '-filter_complex', `[0:v]scale=720:1280:flags=lanczos,split=2[x][y];[x]${part(a + d, b, 'm')};[y]${part(a, a + d, 'h')};[m][h]xfade=transition=fade:duration=${d / 30}:offset=${(n - 2 * d) / 30}[v]`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', String(f.crf ?? 25), ...colour], up)
+      write(to.replace('.mp4', '.webp'), ['-i', up, '-vf', `select=eq(n\\,${f.poster}),scale=720:-2`, '-frames:v', '1', '-quality', '80'], up)
+    }
     write(loop.replace('.mp4', '.webp'), ['-i', src, '-vf', `select=eq(n\\,${f.poster}),scale=1280:-2`, '-frames:v', '1', '-quality', '82'], src)
   }
   console.log(`✓ ${id}: ${LANGS.length} languages, ${(manifest.videos.filter((v) => v.id === id).reduce((s, v) => s + v.bytes, 0) / 1e6).toFixed(0)} MB`)

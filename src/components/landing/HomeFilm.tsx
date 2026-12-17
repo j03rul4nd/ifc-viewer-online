@@ -20,8 +20,14 @@ function staysStill(): boolean {
 
 const CONTROL = 'inline-flex items-center justify-center h-11 rounded-[10px] bg-[var(--bg)] text-[var(--text)] border border-[var(--border-strong)] cursor-pointer hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]'
 
-export function Loop({ source, alt, lang, picture, children }: {
+/** Below the same width as the cover's phone picture. */
+const isPhone = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches
+const FRAME = { wide: 'aspect-video', tall: 'aspect-[9/16] sm:aspect-video' }
+
+export function Loop({ source: wide, tall, alt, lang, picture, children }: {
   source: FilmClip
+  /** The same film upright, for phones. */
+  tall?: FilmClip
   alt: string
   lang: string
   /** Replaces the lazy poster (the hero's eager, art-directed picture). */
@@ -30,6 +36,7 @@ export function Loop({ source, alt, lang, picture, children }: {
   children?: ReactNode
 }) {
   const c = FILM_COPY[homeLang(lang)]
+  const [source] = useState(() => (tall && isPhone() ? tall : wide))
   const box = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [loaded, setLoaded] = useState(false)
@@ -55,7 +62,8 @@ export function Loop({ source, alt, lang, picture, children }: {
   }, [visible, wants, loaded])
 
   return (
-    <div ref={box} data-loop={source.src} className="relative aspect-video overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+    <div className="relative">
+    <div ref={box} data-loop={source.src} className={`relative ${tall ? FRAME.tall : FRAME.wide} overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]`}>
       {picture ?? (
         <img src={url(source.poster)} alt={alt} width={source.width} height={source.height} loading="lazy" decoding="async" className="block w-full h-full object-cover" />
       )}
@@ -67,8 +75,9 @@ export function Loop({ source, alt, lang, picture, children }: {
           className={`absolute inset-0 block w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none ${shown ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
-      {/* Bottom left: the map and scan credits are drawn at the bottom right. */}
-      <div className="absolute left-3 bottom-3 sm:left-4 sm:bottom-4 flex gap-2">
+    </div>
+      {/* Bottom left: the map and scan credits are drawn at the bottom right. Under an upright film, whose cards reach that far down. */}
+      <div className={`${tall ? 'mt-3 sm:mt-0 sm:absolute' : 'absolute left-3 bottom-3'} sm:left-4 sm:bottom-4 flex gap-2`}>
         {children}
         <button type="button" onClick={() => setWants(!playing)} aria-label={playing ? c.pause : c.play} className={`${CONTROL} w-11`}>
           {playing ? <Icons.Pause size={15} /> : <Icons.Play size={15} />}
@@ -83,16 +92,16 @@ export function HeroFilm({ lang, alt, picture, name = 'tour' }: { lang: string; 
   const l = homeLang(lang)
   const [on, setOn] = useState(false)
   if (on) {
-    const f = film(l, name)
+    const tall = name === 'shanghai', f = film(l, name, tall && isPhone())
     return (
       <video
         src={url(f.src)} poster={url(f.poster)} controls autoPlay playsInline preload="auto" width={f.width} height={f.height} aria-label={watchLabel(l, name)}
-        className="block w-full aspect-video rounded-xl sm:rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+        className={`block w-full ${tall ? FRAME.tall : FRAME.wide} rounded-xl sm:rounded-2xl border border-[var(--border)] bg-[var(--surface)]`}
       />
     )
   }
   return (
-    <Loop source={clip(name === 'tour' ? 'hero' : 'cover', l)} alt={alt} lang={lang} picture={picture}>
+    <Loop source={clip(name === 'tour' ? 'hero' : 'cover', l)} tall={name === 'shanghai' ? clip('cover-tall', l) : undefined} alt={alt} lang={lang} picture={picture}>
       <button type="button" onClick={() => setOn(true)} data-cta={name === 'tour' ? 'home_film_tour' : 'home_film'} className={`${CONTROL} gap-2.5 px-4 text-[14px] font-semibold`}>
         <Icons.Play size={14} />
         {watchLabel(l, name)}

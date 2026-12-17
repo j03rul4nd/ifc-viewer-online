@@ -27,7 +27,7 @@ function words(tx: Tx, s: NextStep): { title: string; why: string; action: strin
   switch (s.kind) {
     case 'review': return { title: name, why: tx('They are waiting for your approval.'), action: tx('Review') }
     case 'publish': return { title: name, why: tx('Everyone approved it. Only publishing is left.'), action: tx('Publish') }
-    case 'late': return { title: name, why: tx('It is yours and its date has passed.'), action: tx('Open') }
+    case 'late': return { title: name, why: s.due ? tx('Overdue: {{date}}', { date: dayText(s.due) }) : tx('It is yours and its date has passed.'), action: tx('Open') }
     case 'fix': return { title: name, why: tx('A reviewer asked for changes.'), action: tx('See what') }
     case 'compare-scan': return { title: tx('Compare the scan with the model'), why: tx('{{scan}} and {{model}} are in the same project and no scene shows them together.', { scan: name, model: other }), action: tx('Compare') }
     case 'first-scene': return { title: tx('Make a scene of {{name}}', { name }), why: tx('It is in Files and nobody can see it in 3D yet.'), action: tx('Open in 3D') }
