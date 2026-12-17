@@ -145,12 +145,12 @@ function NewApiKeyDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-export default function DataSources({ actions }: SectionProps) {
+export default function DataSources({ data, actions }: SectionProps) {
   const live = usePaidLive()
   const tx = useTx()
   const j = useJ()
-  // With connections of one's own there is no sample left on screen: those tabs are the server's.
-  const own = useOwnConnections(), mine = own.length > 0
+  // With connections or projects of one's own there is no sample left on screen: those tabs are the server's.
+  const own = useOwnConnections(), mine = own.length > 0 || !!data.own
   const tabs = TABS.filter((t) => !mine || t.id === 'connections' || (t.id === 'api-keys' && live))
   const [picked, setTab] = useSubTab<Tab>('data', TABS)
   const tab = tabs.some((t) => t.id === picked) ? picked : 'connections'
@@ -168,7 +168,10 @@ export default function DataSources({ actions }: SectionProps) {
       <Tabs label={tx("Data sources")} value={tab} onChange={setTab}
         tabs={tabs.map((t) => ({ ...t, count: t.id === 'connections' ? (mine ? own.length : SAMPLE_CONNECTIONS.length) : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' && !live ? SAMPLE_API_KEYS.length : undefined }))} />
 
-      {tab === 'connections' && mine && <OwnConnections onOpen={setEditing} />}
+      {tab === 'connections' && own.length > 0 && <OwnConnections onOpen={setEditing} />}
+      {tab === 'connections' && mine && !own.length && (
+        <Empty title={tx("No connections yet")} body={j('Connect a sensor, an API or a message broker that this browser can read. You test it before saving.')} action={<Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
+      )}
       {tab === 'connections' && !mine && (
         <>
           <p className="mb-4 text-[12.5px] text-[var(--text-dim)] max-w-[720px]">{j('These are sample connections. Create yours and they go away.')}</p>

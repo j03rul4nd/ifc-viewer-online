@@ -117,7 +117,7 @@ export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): Sea
 
   if (can('team')) {
     const people = new Map<string, string>()
-    people.set(data.account.name, data.account.email)
+    people.set(data.account.name, data.own ? '' : data.account.email)
     for (const a of data.activity) if (a.who !== 'You' && !people.has(a.who)) people.set(a.who, '')
     for (const [name, email] of people) {
       items.push({ key: `person:${name}`, kind: 'person', label: name, hint: email || undefined, keywords: email ? [email] : [], target: { type: 'section', id: 'team' } })

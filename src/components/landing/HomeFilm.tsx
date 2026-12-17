@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as Icons from '../Icons'
 import { homeLang } from './home-copy'
-import { FILM_COPY, FILM_CREDITS, SHOW_ORDER, clip, film, watchLabel, type FilmClip, type ShowId } from './home-film'
+import { FILM_COPY, FILM_CREDITS, SHOW_CLIP, SHOW_ORDER, clip, film, watchLabel, type FilmClip, type FilmName, type ShowId } from './home-film'
 import { SECTION_ATTR } from './section-views'
 
 const url = (p: string) => `${import.meta.env.BASE_URL}${p.slice(1)}`
@@ -36,6 +36,7 @@ export function Loop({ source, alt, lang, picture, children }: {
   const [visible, setVisible] = useState(false)
   const [wants, setWants] = useState(() => !staysStill())
   const [playing, setPlaying] = useState(false)
+  const [shown, setShown] = useState(false) // the film dissolves in over its still
 
   useEffect(() => {
     const el = box.current
@@ -62,8 +63,8 @@ export function Loop({ source, alt, lang, picture, children }: {
         <video
           ref={video} src={url(source.src)} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}
           width={source.width} height={source.height}
-          onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
-          className="absolute inset-0 block w-full h-full object-cover"
+          onPlaying={() => { setPlaying(true); setShown(true) }} onPause={() => setPlaying(false)}
+          className={`absolute inset-0 block w-full h-full object-cover transition-opacity duration-700 motion-reduce:transition-none ${shown ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
       {/* Bottom left: the map and scan credits are drawn at the bottom right. */}
@@ -78,23 +79,23 @@ export function Loop({ source, alt, lang, picture, children }: {
 }
 
 // ── A loop, and the film with sound in the same frame ────────────────────────
-export function HeroFilm({ lang, alt, picture }: { lang: string; alt: string; picture?: ReactNode }) {
+export function HeroFilm({ lang, alt, picture, name = 'tour' }: { lang: string; alt: string; picture?: ReactNode; name?: FilmName }) {
   const l = homeLang(lang)
   const [on, setOn] = useState(false)
   if (on) {
-    const f = film(l)
+    const f = film(l, name)
     return (
       <video
-        src={url(f.src)} poster={url(f.poster)} controls autoPlay playsInline preload="auto" width={f.width} height={f.height} aria-label={watchLabel(l)}
+        src={url(f.src)} poster={url(f.poster)} controls autoPlay playsInline preload="auto" width={f.width} height={f.height} aria-label={watchLabel(l, name)}
         className="block w-full aspect-video rounded-xl sm:rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
       />
     )
   }
   return (
-    <Loop source={clip('hero', l)} alt={alt} lang={lang} picture={picture}>
-      <button type="button" onClick={() => setOn(true)} data-cta="home_film" className={`${CONTROL} gap-2.5 px-4 text-[14px] font-semibold`}>
+    <Loop source={clip(name === 'tour' ? 'hero' : 'cover', l)} alt={alt} lang={lang} picture={picture}>
+      <button type="button" onClick={() => setOn(true)} data-cta={name === 'tour' ? 'home_film_tour' : 'home_film'} className={`${CONTROL} gap-2.5 px-4 text-[14px] font-semibold`}>
         <Icons.Play size={14} />
-        {watchLabel(l)}
+        {watchLabel(l, name)}
       </button>
     </Loop>
   )
@@ -106,7 +107,7 @@ function Show({ id, lang }: { id: ShowId; lang: string }) {
   const c = FILM_COPY[l].items[id]
   return (
     <article>
-      <Loop source={clip(id, l)} alt={`${c.title}. ${c.body}`} lang={lang} />
+      <Loop source={clip(SHOW_CLIP[id], l)} alt={`${c.title}. ${c.body}`} lang={lang} />
       <h3 className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.02em] leading-[1.25] m-0 mt-4 sm:mt-5 text-balance">{c.title}</h3>
       <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] m-0 mt-1.5">{c.body}</p>
     </article>
@@ -120,7 +121,7 @@ export function FilmSection({ lang }: { lang: string }) {
     <section id="film" {...{ [SECTION_ATTR]: 'film' }} className="border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7" aria-labelledby="film-heading">
       <div className="max-w-[1200px] mx-auto">
         <h2 id="film-heading" className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{c.tour}</h2>
-        <HeroFilm lang={lang} alt={`${c.items.city.title}. ${c.items.city.body}`} />
+        <HeroFilm lang={lang} alt={`${c.tour}. ${c.title}`} />
         <p className="mt-3 mb-0 text-[13px] sm:text-[14px]">
           <a href={url(FILM_CREDITS)} className="text-[var(--text-dim)] underline underline-offset-2 hover:text-[var(--text)]">{c.credits}</a>
         </p>

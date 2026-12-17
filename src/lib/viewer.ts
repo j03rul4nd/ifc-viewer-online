@@ -2198,6 +2198,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // What setSpotlight() left painted, per model; null when something else owns the colours.
   let spotlight: Map<string, Set<number>> | null = null
   let spotQueue: Promise<void> = Promise.resolve()
+  // theme-allow-color: 3D materials, the same in both themes
   const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
   const SPOT_MAT = lookMaterial(SPOT_COLOR), SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY)
 

@@ -11,16 +11,19 @@ import { fmtEur, type CheckoutItem } from '../../lib/pricing/checkout'
 import type { PaidPlan, SectionDef } from './registry'
 import { Head, Panel, Primary } from './ui'
 import { useTx } from './i18n'
+import { useJ } from './sections/projects/strings'
 
-export default function LockedSection({ section, current, period, onUpgrade, preview }: {
+export default function LockedSection({ section, current, period, onUpgrade, preview, ownData }: {
   section: SectionDef
   current: PaidPlan
   period: 'monthly' | 'yearly'
   onUpgrade: (item: CheckoutItem) => void
   /** The section itself rendered on sample data; shown read-only behind the offer. */
   preview?: ReactNode
+  /** The screen behind the glass counts the user's own projects, not the examples. */
+  ownData?: boolean
 }) {
-  const tx = useTx()
+  const tx = useTx(), j = useJ()
   const target = PLANS.find((p) => p.id === section.requires)!
   const from = PLANS.find((p) => p.id === current)!
   const key = period === 'yearly' ? 'yearlyEur' : 'monthlyEur'
@@ -52,13 +55,14 @@ export default function LockedSection({ section, current, period, onUpgrade, pre
 
   return (
     <div data-locked-preview>
-      <p className="mb-3 text-[12px] text-[var(--text-dim)]">{tx('Preview on sample data — this is the real screen you get with {{plan}}.', { plan: tx(target.name) })}</p>
-      <div className="relative">
+      <p className="mb-3 text-[12px] text-[var(--text-dim)]">{ownData ? j('With your own projects: this is the real screen you get with {{plan}}.', { plan: tx(target.name) }) : tx('Preview on sample data — this is the real screen you get with {{plan}}.', { plan: tx(target.name) })}</p>
+      {/* One cell for both, so a short screen still makes room for the whole offer under its own title. */}
+      <div className="grid">
         {/* The real screen, inert: it can't be clicked, tabbed into or read twice by a screen reader. */}
-        <div aria-hidden ref={(el) => el?.setAttribute('inert', '')} className="pointer-events-none select-none max-h-[620px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)] opacity-90">
+        <div aria-hidden ref={(el) => el?.setAttribute('inert', '')} className="[grid-area:1/1] min-w-0 pointer-events-none select-none max-h-[620px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)] opacity-90">
           {preview}
         </div>
-        <div className="absolute inset-x-0 bottom-0 sm:bottom-6 flex justify-center px-0 sm:px-4">
+        <div className="[grid-area:1/1] self-end relative min-w-0 pt-[150px] sm:pb-6 flex justify-center px-0 sm:px-4">
           <div className="w-full sm:w-[380px]" data-tour="locked-offer">
             <h1 className="sr-only">{tx(section.label)}</h1>
             {offer}

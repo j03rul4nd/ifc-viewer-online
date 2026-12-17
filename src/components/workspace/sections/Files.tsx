@@ -17,7 +17,8 @@ import type { SectionProps } from '../registry'
 import { Panel, Head, Primary, Quiet, Danger, Dialog, Field, Empty, inputClass, notifyNav, NAV_EVENT } from '../ui'
 import { MenuItem, Pop } from '../Pop'
 import { useTx, wsLocale, type Tx } from '../i18n'
-import { MEMBERS, ME, member } from './team/sample'
+import { MEMBERS, ME } from './team/sample'
+import { personOf } from '../work/roster'
 import Studio from '../studio/Studio'
 import { useScenes } from '../studio/useScenes'
 import { newFileScene, sceneRole, type FileScene } from '../../../lib/workspace/cde/file-scenes'
@@ -134,9 +135,9 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
 
   useEffect(() => {
     let live = true
-    store.load().then((s) => { if (live) setState(s ?? (empty ? emptyState() : sampleCdeState(ME, MEMBERS.filter((m) => m.id !== ME).map((m) => m.id)))) })
+    store.load().then((s) => { if (live) setState(s ?? (!samples ? emptyState() : sampleCdeState(ME, MEMBERS.filter((m) => m.id !== ME).map((m) => m.id)))) })
     return () => { live = false }
-  }, [store, empty])
+  }, [store, samples])
 
   // A review approved elsewhere changes a file's status: show it without a reload.
   useEffect(() => {
@@ -147,7 +148,7 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
 
   const commit = useCallback((next: CdeState) => { setState(next); void store.save(next) }, [store])
   const work = useWork({ sample: samples })
-  const { scenes, save: saveScene } = useScenes(!empty)
+  const { scenes, save: saveScene } = useScenes(samples)
   const [draft, setDraft] = useState<FileScene | null>(null)
   /** Models and scans open in the studio: the scene they are already in, or a new one kept only if it is worth it. */
   const inStudio = (f: CdeFile) => ['model', 'cloud'].includes(sceneRole(f)?.role ?? '')
@@ -297,7 +298,7 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
               <select aria-label={tx('Assignee')} value={assignee} onChange={(e) => setAssignee(e.target.value)} className={`${inputClass} mt-1`}>
               <option value="all">{tx('Anyone')}</option>
               <option value="none">{tx('Not assigned')}</option>
-              {MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              {work.people.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
             </label>
             <label className="block text-[13px] text-[var(--text-dim)]">{tx('Sort by')}
@@ -448,13 +449,13 @@ function Assignee({ f }: { f: CdeFile }) {
   const tx = useTx()
   const a = f.assignment
   if (!a) return <span className="text-[var(--text-faint)]">—</span>
-  const m = member(a.to)
+  const m = personOf(a.to)
   const late = a.due && !a.done && a.due < new Date().toISOString().slice(0, 10)
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0" title={a.comment}>
-      <span className="grid place-items-center w-[24px] h-[24px] rounded-full bg-[var(--surface-2)] text-[12px] font-semibold shrink-0">{m?.initials ?? '?'}</span>
+      <span className="grid place-items-center w-[24px] h-[24px] rounded-full bg-[var(--surface-2)] text-[12px] font-semibold shrink-0">{m.initials}</span>
       <span className="truncate">
-        <span className={a.done ? 'line-through text-[var(--text-faint)]' : ''}>{m?.name ?? a.to}</span>
+        <span className={a.done ? 'line-through text-[var(--text-faint)]' : ''}>{m.name}</span>
         {a.due && <span className="block text-[12px]" style={late ? { color: 'var(--danger)' } : undefined}>{tx('Due {{date}}', { date: new Date(a.due).toLocaleDateString(wsLocale()) })}</span>}
       </span>
     </span>
@@ -561,7 +562,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
             <span className="text-[12.5px] font-medium break-all line-clamp-2">{n.name}</span>
           </button>
           {n.kind === 'file'
-            ? <span className="flex items-center gap-1.5"><StatusChip status={n.status} />{n.assignment && <span className="text-[10px] font-semibold">{member(n.assignment.to)?.initials}</span>}</span>
+            ? <span className="flex items-center gap-1.5"><StatusChip status={n.status} />{n.assignment && <span className="text-[10px] font-semibold">{personOf(n.assignment.to).initials}</span>}</span>
             : <span className="text-[12px] text-[var(--text-faint)]">{tx('{{count}} files', { count: folderStats(s, n.id).files })}</span>}
         </div>
       ))}

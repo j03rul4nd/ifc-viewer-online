@@ -9,6 +9,7 @@ import type { SectionProps } from '../registry'
 import { Head, Tabs, useSubTab, SettingGroup, SettingRow, Field, Toggle, Primary, Quiet, Danger, inputClass, Dialog } from '../ui'
 import { useTx, rich } from '../i18n'
 import BrandSettings from './BrandSettings'
+import { loadPerson, savePerson } from '../../../lib/workspace/projects/gate'
 
 
 const TABS = [
@@ -19,10 +20,32 @@ const TABS = [
   { id: 'brand', label: 'Brand' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
+/** Next to the user's own work only what is really kept: the rest is the design of an account they do not have yet. */
+const OWN_TABS: ReadonlyArray<(typeof TABS)[number]> = TABS.filter((t) => t.id === 'profile' || t.id === 'brand')
 
 function SavedNote({ show }: { show: boolean }) {
   const tx = useTx()
   return <span role="status" className="text-[12px]" style={{ color: 'var(--ok)', visibility: show ? 'visible' : 'hidden' }}>{tx("Saved")}</span>
+}
+
+/** With projects of their own: the one thing kept here for real, the name that signs tasks, issues and published deliveries. */
+function OwnName() {
+  const tx = useTx()
+  const [stored, setStored] = useState(loadPerson), [name, setName] = useState(stored), [saved, setSaved] = useState(false)
+  const save = () => { savePerson(name); const now = loadPerson(); setStored(now); setName(now); setSaved(now === name.trim().slice(0, 120)) }
+  return (
+    <SettingGroup title={tx("Profile")} tour="profile">
+      <form onSubmit={(e) => { e.preventDefault(); if (name.trim() !== stored) save() }}>
+        <div className="p-4 sm:p-5 max-w-[420px]">
+          <Field label={tx("Full name")}><input className={inputClass} value={name} maxLength={120} autoComplete="name" onChange={(e) => { setName(e.target.value); setSaved(false) }} /></Field>
+        </div>
+        <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3">
+          <SavedNote show={saved} />
+          <Primary type="submit" disabled={name.trim() === stored}>{tx("Save changes")}</Primary>
+        </div>
+      </form>
+    </SettingGroup>
+  )
 }
 
 function Profile({ data }: SectionProps) {
@@ -150,21 +173,22 @@ function Preferences() {
 
 export default function Settings(props: SectionProps) {
   const tx = useTx()
-  const [tab, setTab] = useSubTab<Tab>('settings', TABS)
+  const tabs = props.data.own ? OWN_TABS : TABS
+  const [at, setTab] = useSubTab<Tab>('settings', TABS), tab = tabs.some((t) => t.id === at) ? at : 'profile'
   return (
     <>
       <Head title={tx("Settings")} sub={tx("Your account, sign-in and the defaults the tools start from.")} />
-      <Tabs label={tx("Settings")} tabs={TABS} value={tab} onChange={setTab} />
-      {tab === 'profile' && <Profile {...props} />}
+      <Tabs label={tx("Settings")} tabs={tabs} value={tab} onChange={setTab} />
+      {tab === 'profile' && (props.data.own ? <OwnName /> : <Profile {...props} />)}
       {tab === 'security' && <Security {...props} />}
       {tab === 'notifications' && <Notifications />}
       {tab === 'preferences' && <Preferences />}
       {tab === 'brand' && <BrandSettings plan={props.data.account.plan === 'team' ? 'reception' : 'pro'} go={(s) => props.actions.go(s as never)} />}
       {tab === 'profile' && (
         <SettingGroup title={tx("Leaving")} tone="danger" tour="leaving">
-          <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
+          {!props.data.own && <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
             <Quiet onClick={() => props.actions.go('billing')}>{tx("Go to billing")}</Quiet>
-          </SettingRow>
+          </SettingRow>}
           <SettingRow title={tx("Delete your account and data")} detail={tx("Everything we hold about you, after a 14-day grace period.")}>
             <Danger onClick={() => props.actions.go('privacy')}>{tx("Review and delete")}</Danger>
           </SettingRow>

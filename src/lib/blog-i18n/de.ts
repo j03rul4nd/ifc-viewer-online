@@ -24555,6 +24555,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         height: 900,
         credit: "IFC Viewer Online · OpenStreetMap contributors (ODbL) · terrain attribution visible in viewer",
       },
+      productFilm('film-shanghai', 'de'),
       { type: "h2", text: "IFC + 3D-Karten-Demo ausprobieren" },
       {
         type: "p",

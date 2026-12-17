@@ -6,6 +6,7 @@ import { SLUGS } from './core-landings/pages'
 import {
   FEATURED, LANDING_PATHS, VIDEOS_COPY, allClips, clipHref, clipIds, clipLine, videoClip, videosPath,
 } from '../../src/lib/videos/videos-page'
+import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
 import manifest from '../../public/media/launch/manifest.json'
 
 const PUBLIC = join(__dirname, '../../public')
@@ -79,7 +80,10 @@ describe('videos page', () => {
     for (const l of LANGS) for (const id of clipIds()) {
       const href = clipHref(id, l)
       expect(href, `${id} ${l}`).toMatch(/^\/[a-z0-9/-]+\/$/)
-      expect(existsSync(join(PUBLIC, href, 'index.html')), href).toBe(true)
+      // Articles are written at build time, so they are looked up in the blog itself.
+      const slug = href.match(/\/blog\/([a-z0-9-]+)\/$/)?.[1]
+      if (slug) expect(EVERY_BLOG_POST.some((p) => p.slug === slug && (p.lang ?? 'en') === l), href).toBe(true)
+      else expect(existsSync(join(PUBLIC, href, 'index.html')), href).toBe(true)
     }
   })
 
