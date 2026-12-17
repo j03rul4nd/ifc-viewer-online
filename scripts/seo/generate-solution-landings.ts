@@ -21,7 +21,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
-import { PERSONA_CLIP, launchClipFigure } from './launch-clip'
+import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { withRights } from './image-metadata'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
@@ -257,7 +257,7 @@ ${json(ld)}
         </div>
         ${offerBox(s, l)}
         ${picture(hero, p.hero.alt, p.hero.cap, true)}
-        <p class="note preview-note">${esc(p.note)}</p>${s === 'contractors' || s === 'engineering' ? launchClipFigure(PERSONA_CLIP[s], l) : ''}
+        <p class="note preview-note">${esc(p.note)}</p>${s === 'contractors' || s === 'engineering' ? launchClipFigure(LANDING_CLIP[s], l) : ''}
       </div>
     </section>
 

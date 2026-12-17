@@ -183,7 +183,7 @@ function Editor({ rule, setRule, onSave, library, start, elements, modelName, ca
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
       <Panel className="p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-2">1 · {r('Which elements')}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mb-2">1 · {r('Which elements')}</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label={r('For every')}>
             <select className={inputClass} value={rule.entity} onChange={(e) => { setSaved(false); setRule(withEntity(rule, e.target.value)) }}>{(ENTITIES as readonly string[]).includes(rule.entity) ? null : <option>{rule.entity}</option>}{ENTITIES.map((x) => <option key={x}>{x}</option>)}</select>
@@ -198,7 +198,7 @@ function Editor({ rule, setRule, onSave, library, start, elements, modelName, ca
             </select>
           </Field>
         </div>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mt-4 mb-2">2 · {r('Must have')}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mt-4 mb-2">2 · {r('Must have')}</p>
         <Field label={r('Requirement')}>
           <select className={inputClass} value={kindOf(rule)} onChange={(e) => setRule(ruleOfKind(e.target.value as RuleKind, { id: rule.id, entity: rule.entity, severity: rule.severity, where: rule.where }))}>
             <option value="propertyNotEmpty">{r('A property with a value')}</option>
@@ -220,7 +220,7 @@ function Editor({ rule, setRule, onSave, library, start, elements, modelName, ca
           {rule.type === 'regex' && <Field label={r('Pattern')}><input className={`${inputClass} font-mono`} value={anyRule.pattern} onChange={(e) => set({ pattern: e.target.value } as Partial<EirRule>)} /></Field>}
           {rule.type === 'classification' && <Field label={r('System')}><select className={inputClass} value={anyRule.system} onChange={(e) => set({ system: e.target.value } as Partial<EirRule>)}>{['GuBIMClass', 'Uniclass 2015', 'OmniClass'].map((o) => <option key={o}>{o}</option>)}</select></Field>}
         </div>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mt-4 mb-2">3 · {r('If it fails')}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--text-faint)] mt-4 mb-2">3 · {r('If it fails')}</p>
         <div role="radiogroup" aria-label={r('Severity')} className="flex flex-wrap gap-1.5">
           {SEVERITIES.map((s) => (
             <button key={s} role="radio" aria-checked={rule.severity === s} onClick={() => set({ severity: s })}
@@ -242,7 +242,7 @@ function Editor({ rule, setRule, onSave, library, start, elements, modelName, ca
         <Panel className="p-4">
           <div className="flex items-baseline justify-between gap-2 flex-wrap">
             <p className="text-[13px] font-semibold">{r('Live preview')}</p>
-            <p className="text-[11.5px] text-[var(--text-faint)]">{modelName} · {r('{{n}} elements', { n: elements.length })}</p>
+            <p className="text-[12px] text-[var(--text-faint)]">{modelName} · {r('{{n}} elements', { n: elements.length })}</p>
           </div>
           {!preview.ok ? <p className="text-[12.5px] text-[var(--danger)] mt-2">{r('This rule is not complete yet.')}</p> : <>
             <div className="grid grid-cols-3 gap-2 mt-3 text-center">
@@ -251,8 +251,8 @@ function Editor({ rule, setRule, onSave, library, start, elements, modelName, ca
               <Stat label={r('Fail')} value={preview.failed.length} color={SEV_COLOR[rule.severity]} />
             </div>
             <ul className="mt-3 divide-y divide-[var(--border)] text-[12.5px]">
-              {preview.failed.slice(0, MAX_SHOWN).map(({ element }) => <li key={element.expressId} className="py-1.5 flex gap-2 items-center"><Dot color={SEV_COLOR[rule.severity]} /><span className="font-medium">{element.name}</span><span className="ml-auto font-mono text-[11px] text-[var(--text-faint)] hidden sm:inline">{element.globalId}</span></li>)}
-              {preview.passed.slice(0, Math.max(0, MAX_SHOWN - preview.failed.length)).map((e) => <li key={e.expressId} className="py-1.5 flex gap-2 items-center text-[var(--text-dim)]"><Dot color="var(--ok)" />{e.name}<span className="ml-auto font-mono text-[11px] text-[var(--text-faint)] hidden sm:inline">{e.globalId}</span></li>)}
+              {preview.failed.slice(0, MAX_SHOWN).map(({ element }) => <li key={element.expressId} className="py-1.5 flex gap-2 items-center"><Dot color={SEV_COLOR[rule.severity]} /><span className="font-medium">{element.name}</span><span className="ml-auto font-mono text-[12px] text-[var(--text-faint)] hidden sm:inline">{element.globalId}</span></li>)}
+              {preview.passed.slice(0, Math.max(0, MAX_SHOWN - preview.failed.length)).map((e) => <li key={e.expressId} className="py-1.5 flex gap-2 items-center text-[var(--text-dim)]"><Dot color="var(--ok)" />{e.name}<span className="ml-auto font-mono text-[12px] text-[var(--text-faint)] hidden sm:inline">{e.globalId}</span></li>)}
               {preview.applicable.length > MAX_SHOWN && <li className="py-2 text-[var(--text-faint)]">{r('and {{n}} more', { n: preview.applicable.length - MAX_SHOWN })}</li>}
               {preview.applicable.length === 0 && <li className="py-2 text-[var(--text-faint)]">{r('No element of this model matches. Check the class and the condition.')}</li>}
             </ul>
@@ -267,7 +267,7 @@ function Editor({ rule, setRule, onSave, library, start, elements, modelName, ca
             </span>
           </div>
           <p className="text-[12px] text-[var(--text-dim)] mt-1">{r('The same rule as buildingSMART IDS 1.0. Your suppliers can check it free in the viewer or in any IDS checker.')}</p>
-          {showXml && <pre className="mt-3 max-h-[260px] overflow-auto rounded-[8px] bg-[var(--surface-2)] p-3 text-[11px] leading-[1.45] font-mono whitespace-pre">{xml}</pre>}
+          {showXml && <pre className="mt-3 max-h-[260px] overflow-auto rounded-[8px] bg-[var(--surface-2)] p-3 text-[12px] leading-[1.45] font-mono whitespace-pre">{xml}</pre>}
         </Panel>
       </div>
     </div>
@@ -275,7 +275,7 @@ function Editor({ rule, setRule, onSave, library, start, elements, modelName, ca
 }
 
 function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
-  return <div className="rounded-[8px] bg-[var(--surface-2)] py-2"><p className="text-[20px] font-semibold tabular-nums" style={color ? { color } : undefined}>{value}</p><p className="text-[11px] text-[var(--text-faint)]">{label}</p></div>
+  return <div className="rounded-[8px] bg-[var(--surface-2)] py-2"><p className="text-[20px] font-semibold tabular-nums" style={color ? { color } : undefined}>{value}</p><p className="text-[12px] text-[var(--text-faint)]">{label}</p></div>
 }
 
 // ── Tests: "this element must pass / fail / not apply" ───────────────────────
@@ -331,7 +331,7 @@ function TestsTab({ rule, elements }: { rule: EirRule; elements: IdsElement[] })
       <p className="text-[12.5px] text-[var(--text-dim)] mt-1 max-w-[640px]">{sample ? r('Pick sample elements and say what should happen. A rule that publishes wrong blocks every supplier; a test catches it first.') : r('Pick elements of the model and say what should happen. A rule that publishes wrong blocks every supplier; a test catches it first.')}</p>
       <div className="overflow-x-auto mt-3">
         <table className="w-full text-[12.5px] min-w-[480px]">
-          <thead><tr className="text-left text-[11px] text-[var(--text-faint)]"><th className="py-1.5 font-medium">{r('Element')}</th><th className="font-medium">{r('Expected')}</th><th className="font-medium">{r('Result')}</th><th /></tr></thead>
+          <thead><tr className="text-left text-[12px] text-[var(--text-faint)]"><th className="py-1.5 font-medium">{r('Element')}</th><th className="font-medium">{r('Expected')}</th><th className="font-medium">{r('Result')}</th><th /></tr></thead>
           <tbody className="divide-y divide-[var(--border)]">
             {outcomes.map(({ test, got, ok }) => (
               <tr key={test.id}>
@@ -369,7 +369,7 @@ function CoverageTab({ library, elements, modelName }: { library: RuleSet[]; ele
       </div>
       <Panel className="p-0 overflow-x-auto">
         <table className="text-[12px] min-w-full">
-          <thead><tr className="text-[11px] text-[var(--text-faint)]"><th className="text-left font-medium px-3 py-2 sticky left-0 bg-[var(--surface)]">{r('Rule')}</th>{c.classes.map((k) => <th key={k.ifcClass} className="font-medium px-2 py-2 whitespace-nowrap">{prettyClass(k.ifcClass).replace(/^Ifc/, '')}<br /><span className="tabular-nums">{k.total}</span></th>)}</tr></thead>
+          <thead><tr className="text-[12px] text-[var(--text-faint)]"><th className="text-left font-medium px-3 py-2 sticky left-0 bg-[var(--surface)]">{r('Rule')}</th>{c.classes.map((k) => <th key={k.ifcClass} className="font-medium px-2 py-2 whitespace-nowrap">{prettyClass(k.ifcClass).replace(/^Ifc/, '')}<br /><span className="tabular-nums">{k.total}</span></th>)}</tr></thead>
           <tbody className="divide-y divide-[var(--border)]">
             {chosen.rules.map((rule, i) => (
               <tr key={rule.id}>
@@ -407,17 +407,17 @@ function TemplatesTab({ onUse, onAdopt }: { onUse: (r: EirRule) => void; onAdopt
         const s = templateScore(t)
         return (
           <Panel key={t.id} className="p-4 flex flex-col">
-            <p className="text-[11px] text-[var(--text-faint)]">{t.standard} · {r(t.discipline)}</p>
+            <p className="text-[12px] text-[var(--text-faint)]">{t.standard} · {r(t.discipline)}</p>
             <p className="text-[14px] font-semibold mt-0.5">{t.profile.name}</p>
             <ul className="mt-2 text-[12px] text-[var(--text-dim)] space-y-1 flex-1">
               {t.profile.rules.map((x) => <li key={x.id} className="flex gap-1.5 items-center"><Dot color={SEV_COLOR[x.severity]} /><button className="text-left hover:underline" onClick={() => onUse(x)}>{describe(x)}</button></li>)}
             </ul>
-            <p className="text-[11.5px] text-[var(--text-faint)] mt-3">{r('On the sample: {{checked}} checks, {{failed}} fail', s)}</p>
+            <p className="text-[12px] text-[var(--text-faint)] mt-3">{r('On the sample: {{checked}} checks, {{failed}} fail', s)}</p>
             <div className="mt-3"><Quiet onClick={() => onAdopt(t)}>{r('Add to the company library')}</Quiet></div>
           </Panel>
         )
       })}
-      <p className="text-[11.5px] text-[var(--text-faint)] sm:col-span-2 xl:col-span-3">{r('Templates are a starting point with checks a machine can verify. They do not certify that a model meets the standard.')}</p>
+      <p className="text-[12px] text-[var(--text-faint)] sm:col-span-2 xl:col-span-3">{r('Templates are a starting point with checks a machine can verify. They do not certify that a model meets the standard.')}</p>
     </div>
   )
 }
@@ -482,7 +482,7 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
         {library.map((x) => { const v = latest(x); return (
           <button key={x.id} onClick={() => { setOpen(x.id); setMsg(null); setAlone(false) }} className={`w-full text-left rounded-[10px] border px-3 py-2.5 ${x.id === s.id ? 'border-[var(--text-dim)] bg-[var(--surface-2)]' : 'border-[var(--border)] bg-[var(--surface)]'}`}>
             <p className="text-[13px] font-medium">{x.name}</p>
-            <p className="text-[11.5px] text-[var(--text-faint)] flex items-center gap-1.5 mt-0.5"><Dot color={statusColor(v.status)} />v{v.version} · {statusLabel(v.status)}{x.discipline && ` · ${r(x.discipline)}`}</p>
+            <p className="text-[12px] text-[var(--text-faint)] flex items-center gap-1.5 mt-0.5"><Dot color={statusColor(v.status)} />v{v.version} · {statusLabel(v.status)}{x.discipline && ` · ${r(x.discipline)}`}</p>
           </button>
         ) })}
         {tools}
@@ -549,7 +549,7 @@ function LibraryTab({ library, setLibrary, addSet, open, setOpen, onEdit, me, da
         <Panel className="p-4">
           <p className="text-[13px] font-semibold">{r('Comments')}</p>
           <ul className="mt-2 space-y-2">
-            {s.comments.map((c, i) => <li key={i} className="text-[12.5px]"><span className="font-medium">{who(c.author)}</span> <span className="text-[11px] text-[var(--text-faint)]">v{c.version} · {c.date}</span><p className="text-[var(--text-dim)]">{r(c.text)}</p></li>)}
+            {s.comments.map((c, i) => <li key={i} className="text-[12.5px]"><span className="font-medium">{who(c.author)}</span> <span className="text-[12px] text-[var(--text-faint)]">v{c.version} · {c.date}</span><p className="text-[var(--text-dim)]">{r(c.text)}</p></li>)}
             {s.comments.length === 0 && <li className="text-[12.5px] text-[var(--text-faint)]">{r('No comments yet.')}</li>}
           </ul>
           <div className="flex gap-2 mt-3">

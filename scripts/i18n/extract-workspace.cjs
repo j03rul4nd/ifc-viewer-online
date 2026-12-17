@@ -24,6 +24,8 @@ const componentFiles = [
   ...fs.readdirSync(rel('src/components/workspace/sections')).filter((f) => f.endsWith('.tsx')).map((f) => `src/components/workspace/sections/${f}`),
   ...fs.readdirSync(rel('src/components/workspace/search')).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f)).map((f) => `src/components/workspace/search/${f}`),
   ...['studio', 'work'].flatMap((d) => fs.readdirSync(rel(`src/components/workspace/${d}`)).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f)).map((f) => `src/components/workspace/${d}/${f}`)),
+  'src/lib/workspace/work/sample.ts',
+  'src/lib/workspace/scenes/sample.ts',
 ].filter((f) => !f.endsWith('.test.tsx'))
 
 /** Catalogue files → property names whose string values are shown to the user. */

@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_CA } from './validation-false-positives-ca'
 import { DELIVERY_CONTROL_POSTS_CA } from './delivery-control-ca'
 import { WORKSPACE_POSTS_CA } from './workspace-ca'
 import { GIS_SEARCH_POSTS_CA } from './gis-search-ca'
+import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
   {
@@ -3845,6 +3846,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         ],
       },
       { type: "feature-demo", step: "clashes", free: "viewer", role: "team", talk: "engineering" },
+      productFilm('film-trades', 'ca'),
       { type: "h2", text: "El problema: 4.827 col·lisions i quasi cap importa" },
       {
         type: "p",
@@ -13978,6 +13980,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Comparar versions IFC com cal no és difícil, però reposa sobre una decisió que la majoria d'eines resolen malament de manera subtil: què compta com a «el mateix element».",
       },
+      productFilm('film-compare', 'ca'),
       { type: "h2", text: "La identitat és tot el problema" },
       {
         type: "image",
@@ -15247,6 +15250,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Un Health Score és un únic número de 0 a 100 que resumeix la qualitat estructural i de dades d'un fitxer IFC. Pensa-hi com en una puntuació de crèdit per al teu model: per sota de 60 vol dir problemes greus, entre 60 i 80 vol dir que necessita atenció abans de la coordinació, i 80 o més vol dir a punt per al lliurament a l'entorn comú de dades (CDE).",
       },
+      productFilm('film-repair', 'ca'),
       { type: "h2", text: "Com es calcula" },
       {
         type: "p",
@@ -23565,6 +23569,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { value: 0, suffix: " pujades", label: "necessari per a fitxers locals" },
         ],
       },
+      productFilm('film-scan', 'ca'),
       { type: "h2", text: "Prova IFC + un núvol de punts en directe" },
       {
         type: "p",

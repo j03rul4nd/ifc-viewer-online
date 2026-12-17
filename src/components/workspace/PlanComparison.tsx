@@ -42,10 +42,10 @@ export default function PlanComparison({ current, onPick, onContact }: { current
                 <Panel className={`h-full p-4 flex flex-col ${here ? 'border-[var(--text-faint)]' : ''}`}>
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="text-[13.5px] font-semibold">{c.name}</p>
-                    {here && <span className="text-[11px] text-[var(--text-dim)] whitespace-nowrap">{tx('Your plan')}</span>}
+                    {here && <span className="text-[12px] text-[var(--text-dim)] whitespace-nowrap">{tx('Your plan')}</span>}
                   </div>
                   <p className="mt-2 text-[17px] font-semibold tabular-nums [overflow-wrap:anywhere]">{c.price}</p>
-                  <p className="mt-0.5 text-[11.5px] text-[var(--text-faint)] leading-[1.45]">{c.note}</p>
+                  <p className="mt-0.5 text-[12px] text-[var(--text-faint)] leading-[1.45]">{c.note}</p>
                   <p className="mt-3 text-[12.5px] leading-[1.45]">{c.gain}</p>
                   <ul className="mt-3 space-y-1.5 text-[12px] text-[var(--text-dim)]">
                     {c.items.map((it) => <li key={it} className="flex gap-2"><Check aria-hidden size={13} className="mt-[3px] shrink-0 text-[var(--accent-2,var(--accent))]" /><span>{it}</span></li>)}

@@ -65,7 +65,7 @@ export function AdvancedTab() {
               <div className="flex items-start gap-2 flex-wrap">
                 <Dot color={SEV[a.rule.severity]} />
                 <p className="text-[13px] font-medium flex-1 min-w-0 -mt-1">{label(a)}</p>
-                <span className="text-[11px] text-[var(--text-faint)]">{a.type === 'spatial' ? r('Geometry') : r('Relation · IDS')} · {(a.rule.phases ?? []).join(' ')}</span>
+                <span className="text-[12px] text-[var(--text-faint)]">{a.type === 'spatial' ? r('Geometry') : r('Relation · IDS')} · {(a.rule.phases ?? []).join(' ')}</span>
               </div>
               {!on ? <p className="text-[12px] text-[var(--text-faint)] mt-2">{r('Not required at {{phase}}.', { phase })}</p> : <>
                 <p className="text-[12px] text-[var(--text-dim)] mt-1.5">{r('{{checked}} checked · {{failed}} fail', { checked: res.checked, failed: res.failures.length })}</p>
@@ -87,13 +87,13 @@ export function AdvancedTab() {
           <p className="text-[13px] font-semibold">{r('Issue')}</p>
           {!open ? <p className="text-[12.5px] text-[var(--text-faint)] mt-2">{r('Pick a failure to open an issue. It carries the element, the rule and how to fix it in each authoring tool.')}</p> : <>
             <p className="text-[12.5px] mt-2 font-medium [overflow-wrap:anywhere]">{open.title}</p>
-            <p className="font-mono text-[11px] text-[var(--text-faint)] mt-0.5">{open.guid}</p>
-            <p className="text-[11px] uppercase tracking-wide text-[var(--text-faint)] mt-3">{r('How to fix it')}</p>
+            <p className="font-mono text-[12px] text-[var(--text-faint)] mt-0.5">{open.guid}</p>
+            <p className="text-[12px] uppercase tracking-wide text-[var(--text-faint)] mt-3">{r('How to fix it')}</p>
             <p className="text-[12.5px] mt-1">{open.fixSummary}</p>
             <ul className="mt-2 space-y-2">
               {open.fixSteps.map((s) => <li key={s.tool} className="text-[12px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{TOOL[s.tool] ?? s.tool}:</span> {s.text}</li>)}
             </ul>
-            <p className="text-[11px] text-[var(--text-faint)] mt-3">{r('Guidance written by hand for each rule and tool, the same as the free fix guides.')}</p>
+            <p className="text-[12px] text-[var(--text-faint)] mt-3">{r('Guidance written by hand for each rule and tool, the same as the free fix guides.')}</p>
           </>}
           {Object.keys(issues).length > 0 && <p className="text-[12px] mt-3 pt-3 border-t border-[var(--border)] text-[var(--text-dim)]">{r('{{n}} issues ready for the team board.', { n: Object.keys(issues).length })}</p>}
         </Panel>
@@ -152,7 +152,7 @@ export function LibraryExtras({ set, issuer, model }: { set: RuleSet; issuer: st
             <Primary onClick={() => void make()}>{r('Create link for v{{v}}', { v: ok.version })}</Primary>
           </div>
           {link && (link.ok
-            ? <div className="flex gap-2 mt-3"><input readOnly aria-label={r('Link')} className={`${inputClass} font-mono text-[11.5px]`} value={link.text} /><Quiet onClick={() => { void navigator.clipboard?.writeText(link.text); setCopied(true) }}>{copied ? r('Copied') : r('Copy')}</Quiet></div>
+            ? <div className="flex gap-2 mt-3"><input readOnly aria-label={r('Link')} className={`${inputClass} font-mono text-[12px]`} value={link.text} /><Quiet onClick={() => { void navigator.clipboard?.writeText(link.text); setCopied(true) }}>{copied ? r('Copied') : r('Copy')}</Quiet></div>
             : <p className="text-[12px] mt-2 text-[var(--danger)]">{link.text}</p>)}
         </>}
       </Panel>

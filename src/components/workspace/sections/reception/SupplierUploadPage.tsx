@@ -174,7 +174,7 @@ export default function SupplierUploadPage() {
                   </button>
                   <input ref={input} type="file" accept=".ifc" className="sr-only" aria-label={rx('Drop your IFC here or choose a file')} onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); e.target.value = '' }} />
                 </div>
-                <p className="text-[11.5px] text-[var(--text-faint)] text-center">{rx('No account needed. The check runs in your browser and is free.')}</p>
+                <p className="text-[12px] text-[var(--text-faint)] text-center">{rx('No account needed. The check runs in your browser and is free.')}</p>
 
                 {check.state === 'checking' && <p className="text-[12.5px] text-[var(--text-dim)]" role="status">{rx('Checking your model in your browser…')} {check.pct}%</p>}
                 {check.state === 'too_big' && <p className="text-[12.5px] text-[var(--danger)]" role="alert">{rx('The file is larger than the {{mb}} MB the receiver accepts.', { mb: home.max_file_mb })} <span className="text-[var(--text-dim)]">{rx('Export without unused elements, or split the model by level or discipline; or ask the receiver to raise the limit.')}</span></p>}
@@ -244,7 +244,7 @@ export default function SupplierUploadPage() {
                 </ul>
               </section>
             )}
-            <p className="mt-6 text-[11px] text-[var(--text-faint)] text-center">{rx('Checked with IFC Viewer Online · free for suppliers')} · <a className="underline" href={helpPath('suppliers', lang)} target="_blank" rel="noopener">{rx('Help for suppliers')}</a></p>
+            <p className="mt-6 text-[12px] text-[var(--text-faint)] text-center">{rx('Checked with IFC Viewer Online · free for suppliers')} · <a className="underline" href={helpPath('suppliers', lang)} target="_blank" rel="noopener">{rx('Help for suppliers')}</a></p>
           </>
         )}
       </div>

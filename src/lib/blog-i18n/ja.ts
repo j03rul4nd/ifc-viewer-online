@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_JA } from './validation-false-positives-ja'
 import { DELIVERY_CONTROL_POSTS_JA } from './delivery-control-ja'
 import { WORKSPACE_POSTS_JA } from './workspace-ja'
 import { GIS_SEARCH_POSTS_JA } from './gis-search-ja'
+import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_JA: BlogPost[] = [
   {
@@ -3458,6 +3459,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         ],
       },
       { type: "feature-demo", step: "clashes", free: "viewer", role: "team", talk: "engineering" },
+      productFilm('film-trades', 'ja'),
       { type: "h2", text: "問題：4,827件の干渉、重要なものはほとんどない" },
       {
         type: "p",
@@ -12602,6 +12604,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "IFC バージョンをきちんと比較するのは難しくありません。ただし、ほとんどのツールが微妙に間違える 1 つの判断にかかっています。何をもって「同じ要素」とするかです。",
       },
+      productFilm('film-compare', 'ja'),
       { type: "h2", text: "問題のすべては同一性にある" },
       {
         type: "image",
@@ -13775,6 +13778,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "Health Score（ヘルススコア）は、IFCファイルの構造とデータの品質を要約した、0〜100の単一の数値です。モデルの信用スコアのようなものだと考えてください。60未満は深刻な問題があることを、60〜80は調整の前に対応が必要なことを、80以上は共通データ環境（CDE）への納品準備ができていることを意味します。",
       },
+      productFilm('film-repair', 'ja'),
       { type: "h2", text: "計算方法" },
       {
         type: "p",
@@ -21475,6 +21479,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { value: 0, suffix: "回", label: "ローカルファイルで必要なアップロード" },
         ],
       },
+      productFilm('film-scan', 'ja'),
       { type: "h2", text: "IFCと点群をライブで試す" },
       {
         type: "p",

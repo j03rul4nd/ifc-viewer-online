@@ -1,6 +1,7 @@
 import { creditsLeftRatio, type WorkspaceData } from './sample-data'
 import { fmtInt } from './ui'
 import { useTx } from './i18n'
+import { longDay } from './dates'
 
 /** Balance, where it comes from and when it renews — plan credits first. */
 export default function CreditBar({ data, onTopUp }: { data: WorkspaceData; onTopUp: () => void }) {
@@ -21,8 +22,8 @@ export default function CreditBar({ data, onTopUp }: { data: WorkspaceData; onTo
         <div style={{ width: `${(c.packs / total) * 100}%`, background: 'var(--text-faint)' }} />
       </div>
       <p className="mt-2 text-[12px] text-[var(--text-dim)]">
-        {tx("{{n}} from your plan, renewing {{date}} (unused plan credits don't roll over).", { n: planLeft, date: data.account.renewsOn })}
-        {c.packs > 0 && <> {tx('{{n}} from packs, valid until {{date}}.', { n: c.packs, date: c.packsExpireOn })}</>} {tx('Plan credits are spent first.')}
+        {tx("{{n}} from your plan, renewing {{date}} (unused plan credits don't roll over).", { n: planLeft, date: longDay(data.account.renewsOn) })}
+        {c.packs > 0 && <> {tx('{{n}} from packs, valid until {{date}}.', { n: c.packs, date: longDay(c.packsExpireOn) })}</>} {tx('Plan credits are spent first.')}
       </p>
     </div>
   )

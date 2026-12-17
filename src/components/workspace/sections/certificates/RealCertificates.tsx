@@ -83,7 +83,7 @@ export default function RealCertificates({ certs }: { certs: IssuedCert[] }) {
         rowClassName={(c) => (c.status === 'valid' ? '' : 'text-[var(--text-faint)]')}
         primary={(c) => {
           const d = where.get(c.fileHash)
-          return <><p className="font-medium break-all">{c.file ?? d?.file ?? j('File name not known')}</p><p className="text-[11.5px] text-[var(--text-faint)]">{[new Date(c.at).toLocaleDateString(wsLocale()), d?.project].filter(Boolean).join(' · ')}</p></>
+          return <><p className="font-medium break-all">{c.file ?? d?.file ?? j('File name not known')}</p><p className="text-[12px] text-[var(--text-faint)]">{[new Date(c.at).toLocaleDateString(wsLocale()), d?.project].filter(Boolean).join(' · ')}</p></>
         }}
         columns={[
           { key: 'score', header: tx('Score'), cell: (c) => <span className="tabular-nums font-semibold" style={{ color: c.status === 'valid' ? scoreColor(c.score) : undefined }}>{c.score}</span> },

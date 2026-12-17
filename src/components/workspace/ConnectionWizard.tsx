@@ -89,7 +89,7 @@ export default function ConnectionWizard({ credentials, onClose }: { credentials
     <Dialog title={tx("New data connection")} onClose={onClose} size="lg"
       footer={<>
         {step > 0 ? <Quiet onClick={() => setStep(step === 5 && !scheduled ? 3 : step - 1)}>{tx("Back")}</Quiet> : <Quiet onClick={onClose}>{tx("Cancel")}</Quiet>}
-        {blocker && <span className="text-[11.5px] text-[var(--text-faint)] sm:self-center sm:mr-auto sm:order-first">{blocker}</span>}
+        {blocker && <span className="text-[12px] text-[var(--text-faint)] sm:self-center sm:mr-auto sm:order-first">{blocker}</span>}
         {step < STEPS.length - 1
           ? <Primary disabled={!!blocker} onClick={() => setStep(step === 3 && !scheduled ? 5 : step + 1)}>{tx("Next")}</Primary>
           : <Primary disabled={!!blocker} onClick={onClose}>{tx("Save connection")}</Primary>}
@@ -98,13 +98,13 @@ export default function ConnectionWizard({ credentials, onClose }: { credentials
       <ol aria-label={tx("Steps")} className="flex-1 min-w-0 flex gap-1 overflow-x-auto -mx-1 px-1">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? 'step' : undefined}
-            className={`shrink-0 flex items-center gap-1.5 text-[11.5px] ${i === step ? 'text-[var(--text)] font-medium' : i < step ? 'text-[var(--text-dim)]' : 'text-[var(--text-faint)]'}`}>
-            <span className={`w-5 h-5 grid place-items-center rounded-full text-[10.5px] ${i < step ? 'text-white' : i === step ? 'border border-[var(--accent)]' : 'border border-[var(--border)]'}`} style={i < step ? { background: 'var(--ok)' } : undefined}>{i < step ? '✓' : i + 1}</span>
+            className={`shrink-0 flex items-center gap-1.5 text-[12px] ${i === step ? 'text-[var(--text)] font-medium' : i < step ? 'text-[var(--text-dim)]' : 'text-[var(--text-faint)]'}`}>
+            <span className={`w-5 h-5 grid place-items-center rounded-full text-[12px] ${i < step ? 'text-white' : i === step ? 'border border-[var(--accent)]' : 'border border-[var(--border)]'}`} style={i < step ? { background: 'var(--ok)' } : undefined}>{i < step ? '✓' : i + 1}</span>
             {tx(s)}{i < STEPS.length - 1 && <span aria-hidden className="mx-1 text-[var(--text-faint)]">›</span>}
           </li>
         ))}
       </ol>
-      <button type="button" onClick={() => setGuide(true)} className="shrink-0 h-[26px] px-2 rounded-[7px] border border-[var(--border)] text-[11.5px] text-[var(--text-dim)] hover:text-[var(--text)]">{tx("Guide me")}</button>
+      <button type="button" onClick={() => setGuide(true)} className="shrink-0 h-[26px] px-2 rounded-[7px] border border-[var(--border)] text-[12px] text-[var(--text-dim)] hover:text-[var(--text)]">{tx("Guide me")}</button>
       </div>
       {guide && <GuidedTour key={step} title={tx('Step {{n}}: {{name}}', { n: step + 1, name: tx(STEPS[step]) })} steps={WIZARD_TOURS[step] ?? []} onClose={() => setGuide(false)} />}
 
@@ -117,7 +117,7 @@ export default function ConnectionWizard({ credentials, onClose }: { credentials
                 className={`text-left rounded-[10px] border p-3 ${mode === m.id ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)] hover:bg-[var(--surface-2)]'}`}>
                 <p className="text-[13px] font-medium">{tx(m.title)}</p>
                 <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{tx(m.body)}</p>
-                <p className="text-[11px] text-[var(--text-faint)] mt-1.5">{tx('e.g. {{examples}}', { examples: tx(m.examples) })}</p>
+                <p className="text-[12px] text-[var(--text-faint)] mt-1.5">{tx('e.g. {{examples}}', { examples: tx(m.examples) })}</p>
               </button>
             ))}
           </div>
@@ -196,10 +196,10 @@ export default function ConnectionWizard({ credentials, onClose }: { credentials
             {tested === 'ok' && (
               <details className="rounded-[10px] border border-[var(--border)]">
                 <summary className="cursor-pointer px-3 py-2 text-[12.5px] text-[var(--text-dim)]">{tx("See the raw response")}</summary>
-                <pre className="px-3 pb-3 text-[11.5px] font-mono overflow-x-auto max-h-[220px]">{JSON.stringify(SAMPLE_TEST_PAYLOAD, null, 2)}</pre>
+                <pre className="px-3 pb-3 text-[12px] font-mono overflow-x-auto max-h-[220px]">{JSON.stringify(SAMPLE_TEST_PAYLOAD, null, 2)}</pre>
               </details>
             )}
-            <p className="text-[11.5px] text-[var(--text-faint)]">{tx("If it fails we say why in plain words — wrong key, not reachable, blocked by a firewall — and what to try.")}</p>
+            <p className="text-[12px] text-[var(--text-faint)]">{tx("If it fails we say why in plain words — wrong key, not reachable, blocked by a firewall — and what to try.")}</p>
           </div>
         )
       )}
@@ -258,7 +258,7 @@ export default function ConnectionWizard({ credentials, onClose }: { credentials
             <p className="text-[12px] text-[var(--text-dim)] mb-1.5">{tx('Preview — first {{count}} records as the scene will see them', { count: Math.min(3, records.length) })}</p>
             <div className="overflow-x-auto rounded-[10px] border border-[var(--border)]">
               <table className="w-full text-[12px] font-mono">
-                <thead className="text-left text-[10.5px] uppercase tracking-[0.06em] text-[var(--text-faint)] font-sans">
+                <thead className="text-left text-[12px] uppercase tracking-[0.06em] text-[var(--text-faint)] font-sans">
                   <tr><th className="px-3 py-2">{tx("id")}</th><th className="pr-3">{tx("where")}</th><th className="pr-3">{tx("time")}</th>{mapping.values.map((v) => <th key={v} className="pr-3">{v}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)]">
@@ -307,7 +307,7 @@ export default function ConnectionWizard({ credentials, onClose }: { credentials
               ? <span style={{ color: 'var(--danger)' }}>{scheduleError}</span>
               : <><p className="font-medium">{describeSchedule(schedule, tx, wsLocale())}</p><p className="text-[var(--text-dim)] mt-0.5">{tx('Next: {{runs}}', { runs: nextRuns(schedule, new Date(), 3).map((d) => d.toLocaleString(wsLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit' })).join(' · ') })}</p></>}
           </div>
-          <p className="text-[11.5px] text-[var(--text-faint)]">{tx("Reading data never uses credits. If the source fails 3 times in a row we pause and tell you, instead of hammering it.")}</p>
+          <p className="text-[12px] text-[var(--text-faint)]">{tx("Reading data never uses credits. If the source fails 3 times in a row we pause and tell you, instead of hammering it.")}</p>
         </div>
       )}
 

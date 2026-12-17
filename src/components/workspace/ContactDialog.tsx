@@ -81,21 +81,21 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
         </Field>
         <div className="flex flex-wrap items-center gap-2">
           <Quiet>{tx("Attach files")}</Quiet>
-          <span className="text-[11.5px] text-[var(--text-faint)]">{tx("Screenshots, BCF or logs · max 10 MB. Don't attach models — reference the job instead.")}</span>
+          <span className="text-[12px] text-[var(--text-faint)]">{tx("Screenshots, BCF or logs · max 10 MB. Don't attach models — reference the job instead.")}</span>
         </div>
         {kind === 'bug' && (
           <>
             <label className="flex items-start gap-2.5 text-[12.5px]">
-              <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="mt-0.5 shrink-0" />
+              <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
               <span>{tx("It blocks a delivery due in the next 48 h")}</span>
             </label>
             <div className="rounded-[10px] bg-[var(--surface-2)] p-3">
               <label className="flex items-center gap-2.5 text-[12.5px]">
-                <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+                <input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
                 <span>{tx("Include technical details")}</span>
               </label>
               {attach && (
-                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[11.5px] text-[var(--text-dim)] font-mono">
+                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[12px] text-[var(--text-dim)] font-mono">
                   {Object.entries(diag).map(([k, v]) => <div key={k} className="contents"><dt className="text-[var(--text-faint)]">{k}</dt><dd className="[overflow-wrap:anywhere]">{v}</dd></div>)}
                 </dl>
               )}
@@ -103,7 +103,7 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
           </>
         )}
       </div>
-      <p className="mt-4 text-[11.5px] text-[var(--text-faint)]">{tx('We answer {{when}}.', { when: tx(REPLY_TIME[kind]) })}</p>
+      <p className="mt-4 text-[12px] text-[var(--text-faint)]">{tx('We answer {{when}}.', { when: tx(REPLY_TIME[kind]) })}</p>
     </Dialog>
   )
 }

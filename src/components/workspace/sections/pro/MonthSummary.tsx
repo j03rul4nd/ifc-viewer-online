@@ -23,10 +23,10 @@ export default function MonthSummary({ month = SAMPLE_MONTH }: { month?: MonthAc
           <p className="text-[12.5px] text-[var(--text-dim)]">{p('≈ {{value}} € of your time for {{price}} € a month', { value: fmtInt(s.value), price: PRO_PRICE_EUR })}</p>
         </div>
         <dl className="grid grid-cols-2 sm:grid-cols-5 gap-3 flex-1">
-          {items.map(([k, v]) => <div key={k}><dt className="text-[11.5px] text-[var(--text-dim)]">{k}</dt><dd className="text-[18px] font-semibold tabular-nums">{fmtInt(v)}</dd></div>)}
+          {items.map(([k, v]) => <div key={k}><dt className="text-[12px] text-[var(--text-dim)]">{k}</dt><dd className="text-[18px] font-semibold tabular-nums">{fmtInt(v)}</dd></div>)}
         </dl>
       </div>
-      <p className="mt-3 text-[11px] text-[var(--text-faint)]">{p('Estimate: {{batch}} min per file checked, {{diff}} min per comparison, {{cert}} min per certificate, {{link}} min per client visit, at {{rate}} € an hour.', { batch: MINUTES_SAVED.batchFiles, diff: MINUTES_SAVED.diffs, cert: MINUTES_SAVED.certificates, link: MINUTES_SAVED.linkViews, rate: HOURLY_RATE_EUR })}</p>
+      <p className="mt-3 text-[12px] text-[var(--text-faint)]">{p('Estimate: {{batch}} min per file checked, {{diff}} min per comparison, {{cert}} min per certificate, {{link}} min per client visit, at {{rate}} € an hour.', { batch: MINUTES_SAVED.batchFiles, diff: MINUTES_SAVED.diffs, cert: MINUTES_SAVED.certificates, link: MINUTES_SAVED.linkViews, rate: HOURLY_RATE_EUR })}</p>
     </Panel>
   )
 }

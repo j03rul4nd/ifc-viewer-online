@@ -138,7 +138,7 @@ export default function Middleware({ actions }: SectionProps) {
       <SectionLabel>{tx('Services')}</SectionLabel>
       <div className="mb-8">
         <DataList rows={services} rowKey={(s) => s.id} primaryHeader={tx('Service')}
-          primary={(s) => <><p className="font-medium [overflow-wrap:anywhere]">{s.name}</p><p className="text-[11.5px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{s.source === 'Your container' ? tx('Your container') : s.source}</p></>}
+          primary={(s) => <><p className="font-medium [overflow-wrap:anywhere]">{s.name}</p><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{s.source === 'Your container' ? tx('Your container') : s.source}</p></>}
           columns={[
             { key: 'status', header: tx('Status'), cell: (s) => <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={COLOR[s.status]} />{STATUS[s.status]}</span> },
             { key: 'when', header: tx('Schedule'), hideOnPhone: true, cell: (s) => <span className="font-mono text-[12px] text-[var(--text-dim)]">{s.schedule || '—'}</span> },
@@ -242,7 +242,7 @@ function AskSupport({ left, onClose, onSent }: { left: number; onClose: () => vo
         <Field label={tx('Message')}><textarea className={inputClass} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} /></Field>
         {over && (
           <label className="flex items-start gap-2.5 text-[13px] leading-[1.5]">
-            <input type="checkbox" className="mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <input type="checkbox" className="mt-1 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
             <span>{tx('I accept the hourly rate for this request. Only who manages billing can accept it.')}</span>
           </label>
         )}
@@ -283,8 +283,8 @@ function RequestAccess({ onClose, onTalk }: { onClose: () => void; onTalk: () =>
             <option value="over_20k">{tx('Over {{amount}}', { amount: eur(20000) })}</option>
           </select>
         </Field>
-        <label className="flex items-start gap-2.5 text-[13px] leading-[1.5]"><input type="checkbox" className="mt-1" checked={twin} onChange={(e) => setTwin(e.target.checked)} /><span>{tx('The data will feed a digital twin')}</span></label>
-        <label className="flex items-start gap-2.5 text-[13px] leading-[1.5]"><input type="checkbox" className="mt-1" checked={yearly} onChange={(e) => setYearly(e.target.checked)} /><span>{tx('A yearly contract paid in advance works for us')}</span></label>
+        <label className="flex items-start gap-2.5 text-[13px] leading-[1.5]"><input type="checkbox" className="mt-1 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={twin} onChange={(e) => setTwin(e.target.checked)} /><span>{tx('The data will feed a digital twin')}</span></label>
+        <label className="flex items-start gap-2.5 text-[13px] leading-[1.5]"><input type="checkbox" className="mt-1 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={yearly} onChange={(e) => setYearly(e.target.checked)} /><span>{tx('A yearly contract paid in advance works for us')}</span></label>
       </div>
     </Dialog>
   )
@@ -309,7 +309,7 @@ function SignTerms({ signed, onClose, onSign }: { signed: { name: string; compan
               <Field label={tx('Organization')}><input className={inputClass} autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} /></Field>
             </div>
             <label className="flex items-start gap-2.5 text-[13px] leading-[1.5]">
-              <input type="checkbox" className="mt-1" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+              <input type="checkbox" className="mt-1 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
               <span>{tx('I have read these terms and accept them on behalf of this organization.')}</span>
             </label>
           </>
@@ -352,7 +352,7 @@ function UseTemplate({ template: t, onClose, onAdd }: { template: Template; onCl
         {t.kind === 'cron'
           ? <Field label={tx('Schedule (cron, UTC)')} hint={tx('At most every 5 minutes.')}><input className={`${inputClass} font-mono`} spellCheck={false} value={schedule} onChange={(e) => setSchedule(e.target.value)} /></Field>
           : <Field label={tx('Allowed origins')} hint={tx('Websites that may call this API from a browser, separated by commas.')}><input className={inputClass} spellCheck={false} value={origins} onChange={(e) => setOrigins(e.target.value)} /></Field>}
-        <p className="text-[11.5px] leading-[1.45] text-[var(--text-faint)]">{tx('Secrets are encrypted when saved. After that we show the names only.')}</p>
+        <p className="text-[12px] leading-[1.45] text-[var(--text-faint)]">{tx('Secrets are encrypted when saved. After that we show the names only.')}</p>
       </div>
     </Dialog>
   )

@@ -17,6 +17,7 @@ import { FALSE_POSITIVES_POSTS_FR } from './validation-false-positives-fr'
 import { DELIVERY_CONTROL_POSTS_FR } from './delivery-control-fr'
 import { WORKSPACE_POSTS_FR } from './workspace-fr'
 import { GIS_SEARCH_POSTS_FR } from './gis-search-fr'
+import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   {
@@ -3876,6 +3877,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
       },
       { type: "feature-demo", step: "clashes", free: "viewer", role: "team", talk: "engineering" },
+      productFilm('film-trades', 'fr'),
       { type: "h2", text: "Le problème : 4 827 conflits et presque aucun n'importe" },
       {
         type: "p",
@@ -14106,6 +14108,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Comparer correctement des versions IFC n'est pas difficile, mais tout repose sur une décision que la plupart des outils prennent subtilement de travers : ce qui compte comme « le même élément ».",
       },
+      productFilm('film-compare', 'fr'),
       { type: "h2", text: "L'identité, c'est tout le problème" },
       {
         type: "image",
@@ -15271,6 +15274,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Un Health Score est un nombre unique de 0 à 100 qui résume la qualité structurelle et data d'un fichier IFC. Pensez-y comme à un score de crédit pour votre maquette : en dessous de 60, des problèmes sérieux ; entre 60 et 80, une attention nécessaire avant la coordination ; à partir de 80, prête pour la livraison au CDE.",
       },
+      productFilm('film-repair', 'fr'),
       { type: "h2", text: "Comment il est calculé" },
       {
         type: "p",
@@ -23634,6 +23638,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { value: 0, suffix: " téléversements", label: "requis pour les fichiers locaux" },
         ],
       },
+      productFilm('film-scan', 'fr'),
       { type: "h2", text: "Essayez IFC + un nuage de points en direct" },
       {
         type: "p",

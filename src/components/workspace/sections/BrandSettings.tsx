@@ -102,15 +102,15 @@ export default function BrandSettings({ go, plan }: {
           <p className="text-[12px] text-[var(--text-dim)] mb-2">{tx('Preview')}</p>
           <div className="rounded-[8px] border border-[var(--border)] overflow-hidden bg-[var(--surface-2)]">
             <div className="flex items-center gap-2 px-3 h-10" style={form.accent ? { background: form.accent, color: textOn(form.accent) } : undefined}> {/* theme-allow-color: user accent is data */}
-              {form.logo ? <img src={form.logo} alt={tx('Your logo')} className="h-6 max-w-[120px] object-contain rounded-sm bg-white px-0.5" /> : <span className="text-[11.5px] opacity-70">{tx('Your logo here')}</span>}
+              {form.logo ? <img src={form.logo} alt={tx('Your logo')} className="h-6 max-w-[120px] object-contain rounded-sm bg-white px-0.5" /> : <span className="text-[12px] opacity-70">{tx('Your logo here')}</span>}
               <strong className="text-[13px] truncate">{form.name || tx('Company name')}</strong>
             </div>
             <div className="p-3 text-[12px] text-[var(--text-dim)] grid gap-1.5">
               <div className="h-2 w-2/3 rounded bg-[var(--border)]" /><div className="h-2 w-1/2 rounded bg-[var(--border)]" /><div className="h-2 w-3/5 rounded bg-[var(--border)]" />
-              {form.footer && <p className="mt-2 text-[11px] [overflow-wrap:anywhere]">{form.footer}</p>}
+              {form.footer && <p className="mt-2 text-[12px] [overflow-wrap:anywhere]">{form.footer}</p>}
             </div>
           </div>
-          <p className="mt-2 text-[11.5px] text-[var(--text-faint)]">{tx('Shared viewer links show a "Shared by" bar with this name and colour.')}</p>
+          <p className="mt-2 text-[12px] text-[var(--text-faint)]">{tx('Shared viewer links show a "Shared by" bar with this name and colour.')}</p>
         </div>
       </div>
     </SettingGroup>

@@ -53,7 +53,7 @@ export default function IntegrationFlows() {
         primary={(f) => (
           <span className="flex flex-col">
             <span className="text-[13px]">{f.folderName}</span>
-            <span className="text-[11.5px] text-[var(--text-faint)]">{f.connector === 'sharepoint' ? 'SharePoint / OneDrive' : 'Google Drive'}</span>
+            <span className="text-[12px] text-[var(--text-faint)]">{f.connector === 'sharepoint' ? 'SharePoint / OneDrive' : 'Google Drive'}</span>
           </span>
         )}
         columns={[
@@ -78,7 +78,7 @@ export default function IntegrationFlows() {
           <p className="text-[13.5px] font-medium">{tx('Teams and Slack')}</p>
           <p className="text-[12.5px] text-[var(--text-dim)] mt-1">{tx('Paste an incoming webhook URL created in your own channel. Notices carry a link to the exact view.')}</p>
           <Quiet className="mt-3" onClick={() => setPreview((v) => !v)}>{tx('Preview the message')}</Quiet>
-          {preview && <pre className="mt-3 text-[11px] leading-snug overflow-auto max-h-48 bg-[var(--surface-2)] rounded-[8px] p-2">{JSON.stringify(notice, null, 2)}</pre>}
+          {preview && <pre className="mt-3 text-[12px] leading-snug overflow-auto max-h-48 bg-[var(--surface-2)] rounded-[8px] p-2">{JSON.stringify(notice, null, 2)}</pre>}
         </Panel>
         <Panel className="p-4">
           <p className="text-[13.5px] font-medium">{tx('Power BI and Excel')}</p>

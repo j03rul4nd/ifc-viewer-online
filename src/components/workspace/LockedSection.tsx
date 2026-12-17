@@ -27,7 +27,7 @@ export default function LockedSection({ section, current, period, onUpgrade, pre
   const extra = (target[key] ?? 0) - (from[key] ?? 0)
   const offer = (
     <Panel className="p-4 sm:p-5 shadow-xl">
-      <p className="flex items-center gap-1.5 text-[12px] text-[var(--text-dim)]"><Lock aria-hidden size={12} />{tx('Included in {{plan}}', { plan: target.name })}</p>
+      <p className="flex items-center gap-1.5 text-[12px] text-[var(--text-dim)]"><Lock aria-hidden size={12} />{tx('Included in {{plan}}', { plan: tx(target.name) })}</p>
       {preview && section.pitch && <p className="mt-2 text-[13.5px] font-medium leading-[1.45] [overflow-wrap:anywhere]">{tx(section.pitch)}</p>}
       <p className="mt-2 text-[22px] font-semibold tabular-nums tracking-[-0.015em]">+{fmtEur(extra)}</p>
       <p className="mt-0.5 text-[12.5px] text-[var(--text-dim)]">{period === 'yearly' ? tx('per year, on top of your plan') : tx('per month, on top of your plan')}</p>
@@ -36,8 +36,8 @@ export default function LockedSection({ section, current, period, onUpgrade, pre
           <li key={f} className="flex gap-2.5"><Check aria-hidden size={14} className="mt-[3px] shrink-0 text-[var(--accent-2,var(--accent))]" /><span>{tx(f)}</span></li>
         ))}
       </ul>
-      <Primary className="mt-4 w-full" onClick={() => section.requires !== 'pro' && onUpgrade({ kind: 'plan', plan: section.requires, period })}>{tx('Upgrade to {{plan}}', { plan: target.name })}</Primary>
-      <p className="mt-2 text-[11.5px] text-[var(--text-faint)]">{tx('Everything on your current plan stays as it is.')}</p>
+      <Primary className="mt-4 w-full" onClick={() => section.requires !== 'pro' && onUpgrade({ kind: 'plan', plan: section.requires, period })}>{tx('Upgrade to {{plan}}', { plan: tx(target.name) })}</Primary>
+      <p className="mt-2 text-[12px] text-[var(--text-faint)]">{tx('Everything on your current plan stays as it is.')}</p>
     </Panel>
   )
 
@@ -52,7 +52,7 @@ export default function LockedSection({ section, current, period, onUpgrade, pre
 
   return (
     <div data-locked-preview>
-      <p className="mb-3 text-[12px] text-[var(--text-dim)]">{tx('Preview on sample data — this is the real screen you get with {{plan}}.', { plan: target.name })}</p>
+      <p className="mb-3 text-[12px] text-[var(--text-dim)]">{tx('Preview on sample data — this is the real screen you get with {{plan}}.', { plan: tx(target.name) })}</p>
       <div className="relative">
         {/* The real screen, inert: it can't be clicked, tabbed into or read twice by a screen reader. */}
         <div aria-hidden ref={(el) => el?.setAttribute('inert', '')} className="pointer-events-none select-none max-h-[620px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent)] opacity-90">

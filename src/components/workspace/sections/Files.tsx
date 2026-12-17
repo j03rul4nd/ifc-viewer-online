@@ -87,7 +87,7 @@ const INTERNAL = 'application/x-ifc-cde-ids'
 function StatusChip({ status }: { status: CdeStatus }) {
   const tx = useTx()
   return (
-    <span className="inline-flex items-center h-[20px] px-1.5 rounded-[5px] border text-[11px] font-medium whitespace-nowrap" style={{ color: STATUS_TONE[status], borderColor: 'currentColor' }}>
+    <span className="inline-flex items-center h-[20px] px-1.5 rounded-[5px] border text-[12px] font-medium whitespace-nowrap" style={{ color: STATUS_TONE[status], borderColor: 'currentColor' }}>
       {statusLabel(tx, status)}
     </span>
   )
@@ -277,7 +277,7 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
         <button onClick={() => { setMine(false); clearSel() }} className={`h-[40px] sm:h-[34px] px-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border ${!mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{tx('All files')}</button>
         <button onClick={() => { setMine(true); clearSel() }} className={`h-[40px] sm:h-[34px] px-3 rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] text-[12.5px] border inline-flex items-center gap-1.5 ${mine ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
           <UserCheck size={13} aria-hidden /> {tx('Assigned to me')}
-          {myCount > 0 && <span className="tabular-nums text-[11px] px-1.5 rounded-full bg-[var(--surface-2)]">{myCount}</span>}
+          {myCount > 0 && <span className="tabular-nums text-[12px] px-1.5 rounded-full bg-[var(--surface-2)]">{myCount}</span>}
         </button>
         <span className="flex-1" />
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search all files')} aria-label={tx('Search all files')} className={`${inputClass} min-w-[140px] flex-1 sm:flex-none sm:!w-[240px]`} data-tour="files-search" />
@@ -323,18 +323,19 @@ export function FilesView({ store, empty = false, samples = !empty, go }: { stor
         </div>
       </div>
 
-      <nav aria-label={tx('Folder path')} className="flex items-center flex-wrap gap-1 text-[13px]">
-        <button onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, null)} onClick={() => { setFolder(null); setMine(false); clearSel() }} className="hover:underline text-[var(--text-dim)]">{tx('All files')}</button>
+      {/* At the top level the tab above already says where you are. */}
+      {(mine || crumbs.length > 0) && <nav aria-label={tx('Folder path')} className="flex items-center flex-wrap gap-1 text-[13px]">
+        <button onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, null)} onClick={() => { setFolder(null); setMine(false); clearSel() }} className="min-h-[28px] hover:underline text-[var(--text-dim)]">{tx('All files')}</button>
         {!mine && crumbs.map((c) => (
           <span key={c.id} className="inline-flex items-center gap-1">
             <ChevronRight size={13} className="text-[var(--text-faint)]" aria-hidden />
-            <button onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, c.id)} onClick={() => { setFolder(c.id); clearSel() }} className={`hover:underline inline-flex items-center gap-1 ${c.id === folder ? 'font-medium text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>
+            <button onDragOver={(e) => e.preventDefault()} onDrop={(e) => void onDrop(e, c.id)} onClick={() => { setFolder(c.id); clearSel() }} className={`min-h-[28px] hover:underline inline-flex items-center gap-1 ${c.id === folder ? 'font-medium text-[var(--text)]' : 'text-[var(--text-dim)]'}`}>
               <NodeIcon node={c} size={13} /> {c.name}
             </button>
           </span>
         ))}
         {mine && <><ChevronRight size={13} className="text-[var(--text-faint)]" aria-hidden /><span className="font-medium">{here}</span></>}
-      </nav>
+      </nav>}
 
       {selected.length > 0 && (
         <div role="toolbar" aria-label={tx('Selection')} className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-[10px] border border-[var(--accent)] bg-[var(--surface-2)] text-[12.5px]">
@@ -451,7 +452,7 @@ function Assignee({ f }: { f: CdeFile }) {
   const late = a.due && !a.done && a.due < new Date().toISOString().slice(0, 10)
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0" title={a.comment}>
-      <span className="grid place-items-center w-[24px] h-[24px] rounded-full bg-[var(--surface-2)] text-[11px] font-semibold shrink-0">{m?.initials ?? '?'}</span>
+      <span className="grid place-items-center w-[24px] h-[24px] rounded-full bg-[var(--surface-2)] text-[12px] font-semibold shrink-0">{m?.initials ?? '?'}</span>
       <span className="truncate">
         <span className={a.done ? 'line-through text-[var(--text-faint)]' : ''}>{m?.name ?? a.to}</span>
         {a.due && <span className="block text-[12px]" style={late ? { color: 'var(--danger)' } : undefined}>{tx('Due {{date}}', { date: new Date(a.due).toLocaleDateString(wsLocale()) })}</span>}
@@ -471,7 +472,7 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
     <table className="w-full table-fixed text-[13px]">
       <thead>
         <tr className="text-left text-[13px] text-[var(--text-faint)] border-b border-[var(--border)]">
-          <th className="w-[34px] py-2 pl-3"><input type="checkbox" aria-label={tx('Select all')} checked={all} onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
+          <th className="w-[40px] p-0"><PickBox label={tx('Select all')} checked={all} onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
           <th className="py-2 font-medium">{tx('Name')}</th>
           <th className="py-2 font-medium hidden md:table-cell w-[120px]">{tx('Status')}</th>
           <th className="py-2 font-medium hidden md:table-cell w-[160px]">{tx('Assigned to')}</th>
@@ -488,9 +489,9 @@ function ListView({ store, rows, s, sel, toggle, setSel, open, onDrop, dragStart
               onDragOver={n.kind === 'folder' ? (e) => e.preventDefault() : undefined}
               onDrop={n.kind === 'folder' ? (e) => void onDrop(e, n.id) : undefined}
               className={`group border-b border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'bg-[var(--surface-2)]' : ''}`}>
-              <td className="pl-3"><input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} /></td>
+              <td className="p-0"><PickBox label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} /></td>
               <td className="py-2 pr-2 min-w-0">
-                <button onClick={() => open(n)} className="flex items-center gap-2 text-left max-w-full min-w-0">
+                <button onClick={() => open(n)} className="flex w-full min-h-[28px] items-center gap-2 text-left min-w-0">
                   {n.kind === 'file' ? <FileCover store={store} f={n} size="sm" /> : <NodeIcon node={n} />}
                   <span className="truncate font-medium">{n.name}</span>
                   {n.pinned && <Pin size={12} className="text-[var(--accent-text)] shrink-0" aria-label={tx('Pinned')} />}
@@ -550,7 +551,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
           onDragOver={n.kind === 'folder' ? (e) => e.preventDefault() : undefined}
           onDrop={n.kind === 'folder' ? (e) => void onDrop(e, n.id) : undefined}
           className={`relative rounded-[10px] border p-3 flex flex-col items-center gap-2 text-center hover:bg-[var(--bg-hover)] ${sel.has(n.id) ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
-          <input type="checkbox" aria-label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} className="absolute left-2 top-2 z-[1]" />
+          <span className="absolute left-0 top-0 z-[1]"><PickBox label={tx('Select {{name}}', { name: n.name })} checked={sel.has(n.id)} onChange={() => toggle(n.id)} /></span>
           <span className="absolute right-2 top-2 z-[1] flex gap-1">
             {n.pinned && <Pin size={12} className="text-[var(--accent-text)]" aria-label={tx('Pinned')} />}
             {n.kind === 'file' && n.important && <Flag size={12} style={{ color: 'var(--danger)' }} aria-label={tx('Important')} />}
@@ -561,7 +562,7 @@ function GridView({ store, rows, s, sel, toggle, open, onDrop, dragStart }: {
           </button>
           {n.kind === 'file'
             ? <span className="flex items-center gap-1.5"><StatusChip status={n.status} />{n.assignment && <span className="text-[10px] font-semibold">{member(n.assignment.to)?.initials}</span>}</span>
-            : <span className="text-[11px] text-[var(--text-faint)]">{tx('{{count}} files', { count: folderStats(s, n.id).files })}</span>}
+            : <span className="text-[12px] text-[var(--text-faint)]">{tx('{{count}} files', { count: folderStats(s, n.id).files })}</span>}
         </div>
       ))}
     </div>
@@ -707,5 +708,14 @@ function StylePicker({ color, icon, setColor, setIcon }: { color: FolderColor; i
         </div>
       </Field>
     </div>
+  )
+}
+
+/** A checkbox whose whole 40 px cell takes the click, so picking files never needs aim. */
+function PickBox({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+  return (
+    <label className="grid h-10 w-10 cursor-pointer place-items-center">
+      <input type="checkbox" aria-label={label} checked={checked} onChange={onChange} className="w-4 h-4 accent-[var(--accent)]" />
+    </label>
   )
 }

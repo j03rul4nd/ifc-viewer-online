@@ -50,6 +50,34 @@ A file over budget (4 MB for a clip, 20 MB for the film; Cloudflare Pages
 allows 25 MB a file) is not published and the run says so. H.264 High, CRF 25,
 30 fps, no audio track, `faststart` for streaming.
 
+## Product films
+
+Four one-take films of about 15 seconds, and `film-tour`, which joins them in 51, with music, made in Blender instead of
+recorded from the screen. They use real public files, and every number in them
+comes from the product or from the data.
+
+| Film | What it shows | Source | Where it plays |
+|---|---|---|---|
+| `film-repair` | 507 repeated names fixed in one press | Vienna apartment building, TU Wien | `/ifc-validator/`, home |
+| `film-compare` | 111 elements removed, 108 added between two versions | The same building, two versions | `/for-contractors/`, home |
+| `film-scan` | Golden Gate, 1,280 m from tower to tower | USGS 3DEP lidar | `/digital-twin-examples/`, home |
+| `film-trades` | Heating, ventilation and plumbing switched on one by one | DigitalHub, RWTH Aachen | `/for-engineering/`, home |
+
+The scenes live outside this repo, in `launch-film/scripts` (`f1_fix.py`,
+`f2_compare.py`, `f3_scan.py`, `f4_trades.py`, with `_words` and `_sound` beside
+them). Blender renders frames without words; the words, figures and pointer are
+set per language afterwards, so a change of copy does not need a new render.
+
+```bash
+node scripts/video/product-films.mjs
+```
+
+That fits the exported films to the web, cuts the silent loops of the home page
+and updates the manifest. `npm run video` keeps these entries. Run
+`npm run seo:videos`, `seo:core` and `seo:solutions` afterwards.
+
+Sources and licences: `public/media/film/CREDITS.txt`.
+
 ## How it works
 
 | File | Role |

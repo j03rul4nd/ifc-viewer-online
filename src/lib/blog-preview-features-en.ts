@@ -1,5 +1,6 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
 import { LOCALIZED_SHOTS } from './blog-localized-shots'
+import { productFilm } from './blog-films'
 
 // Three tools that are built but not open yet: clash detection (Pro/Project),
 // receiving subcontractor models (Reception) and checking a folder (Pro).
@@ -84,6 +85,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
         ],
       },
       { type: 'feature-demo', step: 'clashes', free: 'viewer', role: 'team', talk: 'engineering' },
+      productFilm('film-trades', 'en'),
       { type: 'h2', text: 'The problem: 4,827 clashes and hardly any matter' },
       { type: 'p', text: 'We tested a real 94 MB IFC (the Shanghai Tower: 2,134 elements and 1.44 million triangles), all against all. Result: 4,827 clashes in 1,069 groups. Almost all of them were the façade against its own mullions and transoms, which in that file come as separate elements and not as parts of the curtain wall.' },
       shot('clash-detection-4827-clashes-94mb-tower', 1600, 982, 'Clash test on the Shanghai Tower IFC: 4,827 results in groups and the time each step took', 'Design preview with sample data. Geometry read in 0.7 s and tests in about 8 s on a laptop, with no server. This capture was taken on a busy computer, so its time is longer.'),

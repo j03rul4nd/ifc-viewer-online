@@ -72,7 +72,7 @@ export default function DemoGuide() {
     <aside aria-label={dx('Demo')} data-demo-step={s.id}
       className="fixed z-[60] inset-x-2 bottom-[calc(64px+env(safe-area-inset-bottom))] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[380px] rounded-[12px] border border-[var(--accent)] bg-[var(--surface)] shadow-2xl">
       <div className="flex items-center gap-2 px-4 pt-3">
-        <span className="text-[11px] uppercase tracking-wide text-[var(--accent-text)] font-semibold">{dx('Demo · step {{n}} of {{t}}', { n: step + 1, t: STEPS.length })}</span>
+        <span className="text-[12px] uppercase tracking-wide text-[var(--accent-text)] font-semibold">{dx('Demo · step {{n}} of {{t}}', { n: step + 1, t: STEPS.length })}</span>
         <span className="flex-1" />
         <button className="text-[12px] text-[var(--text-faint)] sm:hidden" onClick={() => setSmall(!small)}>{small ? dx('Show') : dx('Hide')}</button>
         <button aria-label={dx('Leave the demo')} className="p-1 text-[var(--text-faint)] hover:text-[var(--text)]" onClick={() => go(null)}><X size={15} /></button>
@@ -97,7 +97,7 @@ export default function DemoGuide() {
       </div>}
       <div className="flex items-center gap-2 px-4 py-3">
         <button disabled={step === 0} onClick={() => go(step - 1)} className="inline-flex items-center gap-1 h-[32px] px-3 rounded-[8px] border border-[var(--border)] text-[12.5px] disabled:opacity-40"><ArrowLeft size={13} aria-hidden />{dx('Back')}</button>
-        <span className="flex-1 text-[11px] text-[var(--text-faint)] hidden sm:block">{dx('Alt + arrows')}</span>
+        <span className="flex-1 text-[12px] text-[var(--text-faint)] hidden sm:block">{dx('Alt + arrows')}</span>
         {last
           ? <button onClick={() => go(0)} className="inline-flex items-center gap-1 h-[32px] px-3 rounded-[8px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[12.5px] font-medium">{dx('Start again')}</button>
           : <button onClick={() => go(step + 1)} className="inline-flex items-center gap-1 h-[32px] px-3 rounded-[8px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[12.5px] font-medium">{dx('Next')}<ArrowRight size={13} aria-hidden /></button>}

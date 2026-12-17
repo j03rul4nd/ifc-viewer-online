@@ -6,6 +6,7 @@ import BatchFolder from './pro/BatchFolder'
 import { useP } from './pro/pro-i18n'
 import { featureName } from './Overview'
 import { useTx } from '../i18n'
+import { shortDay } from '../dates'
 
 
 function Status({ status, refunded }: { status: JobStatus; refunded?: boolean }) {
@@ -34,10 +35,10 @@ export default function Jobs({ data, actions }: SectionProps) {
           rows={data.jobs}
           rowKey={(j) => j.id}
           primaryHeader={tx("Job")}
-          primary={(j) => <><p className="font-medium">{featureName(j.feature, tx)}</p><p className="text-[11.5px] text-[var(--text-faint)]">{j.id} · {j.startedAt}</p></>}
+          primary={(j) => <><p className="font-medium">{featureName(j.feature, tx)}</p><p className="text-[12px] text-[var(--text-faint)]">{j.id} · {shortDay(j.startedAt.slice(0, 10))}</p></>}
           columns={[
             { key: 'file', header: tx("File"), wide: true, className: 'max-w-[180px] lg:max-w-[260px] [overflow-wrap:anywhere]', cell: (j) => <span className="text-[var(--text-dim)]">{j.file} <span className="text-[var(--text-faint)]">· {fmtInt(j.sizeMb)} {tx("MB")}</span></span> },
-            { key: 'status', header: tx("Status"), cell: (j) => <><Status status={j.status} refunded={j.refunded} />{j.progress && <p className="text-[11px] text-[var(--text-faint)] whitespace-nowrap">{j.progress.pct}%</p>}</> },
+            { key: 'status', header: tx("Status"), cell: (j) => <><Status status={j.status} refunded={j.refunded} />{j.progress && <p className="text-[12px] text-[var(--text-faint)] whitespace-nowrap">{j.progress.pct}%</p>}</> },
             { key: 'credits', header: tx("Credits"), align: 'right', cell: (j) => <span className={`tabular-nums ${j.refunded ? 'line-through text-[var(--text-faint)]' : ''}`}>{j.credits}</span> },
             { key: 'result', header: tx("Result"), hideOnPhone: true, desktopOnly: true, className: 'max-w-[260px]', cell: (j) => <span className="text-[var(--text-dim)]">{j.result ? tx(j.result) : '—'}</span> },
           ]}

@@ -41,7 +41,7 @@ function DeleteAccountDialog({ email, onClose }: { email: string; onClose: () =>
       <Dialog title={tx("Delete your account")} onClose={onClose}
         footer={<><Quiet onClick={onClose}>{tx("Keep my account")}</Quiet><Danger disabled={typed.trim().toLowerCase() !== email} onClick={() => setStep('scheduled')}>{tx("Delete account")}</Danger></>}>
         <label className="flex items-start gap-2.5 text-[12.5px] mb-4">
-          <input type="checkbox" checked={exportFirst} onChange={(e) => setExportFirst(e.target.checked)} className="mt-0.5 shrink-0" />
+          <input type="checkbox" checked={exportFirst} onChange={(e) => setExportFirst(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
           <span>{tx("Email me a copy of my data before deleting it.")}</span>
         </label>
         <Field label={tx('Type {{email}} to confirm', { email })}>
@@ -104,7 +104,7 @@ export default function Privacy({ data, actions }: SectionProps) {
             rows={requests}
             rowKey={(r) => r.id}
             primaryHeader={tx("Request")}
-            primary={(r) => <><p className="font-medium">{tx(REQUEST_LABEL[r.kind])}</p><p className="text-[11.5px] text-[var(--text-faint)]">{r.id} · {r.requestedAt}</p></>}
+            primary={(r) => <><p className="font-medium">{tx(REQUEST_LABEL[r.kind])}</p><p className="text-[12px] text-[var(--text-faint)]">{r.id} · {r.requestedAt}</p></>}
             columns={[
               { key: 'status', header: tx("Status"), cell: (r) => (
                 <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap">

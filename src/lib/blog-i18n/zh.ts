@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_ZH } from './validation-false-positives-zh'
 import { DELIVERY_CONTROL_POSTS_ZH } from './delivery-control-zh'
 import { WORKSPACE_POSTS_ZH } from './workspace-zh'
 import { GIS_SEARCH_POSTS_ZH } from './gis-search-zh'
+import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
   {
@@ -3276,6 +3277,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         ],
       },
       { type: "feature-demo", step: "clashes", free: "viewer", role: "team", talk: "engineering" },
+      productFilm('film-trades', 'zh'),
       { type: "h2", text: "问题所在：4,827 个碰撞，几乎没有一个要紧" },
       {
         type: "p",
@@ -11974,6 +11976,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "每个周一，总有某个 BIM 协调员收到一批新的专业模型，并问出唯一重要的问题：改了什么？大多数项目的真实答案是“两个都打开看看”。对一栋小住宅这行得通；对 11 个文件、4 万个构件就行不通了。",
       },
       { type: "p", text: "正确比较 IFC 版本并不难，但它取决于一个大多数工具都会微妙地做错的决定：什么才算“同一个构件”。" },
+      productFilm('film-compare', 'zh'),
       { type: "h2", text: "身份识别就是全部问题" },
       {
         type: "image",
@@ -13085,6 +13088,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "Health Score（健康评分）是一个 0–100 的数字，概括了 IFC 文件的结构质量和数据质量。你可以把它看作模型的信用评分：低于 60 意味着存在严重问题，60–80 意味着在协调之前需要处理，80 以上则表示可以交付到公共数据环境（CDE）。",
       },
+      productFilm('film-repair', 'zh'),
       { type: "h2", text: "如何计算" },
       {
         type: "p",
@@ -20369,6 +20373,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { value: 0, suffix: " 次上传", label: "处理本地文件所需" },
         ],
       },
+      productFilm('film-scan', 'zh'),
       { type: "h2", text: "在线体验 IFC + 点云" },
       {
         type: "p",

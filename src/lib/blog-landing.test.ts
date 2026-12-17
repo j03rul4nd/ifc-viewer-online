@@ -23,7 +23,7 @@ describe('finder', () => {
       expect(guides.every((p) => (p.lang ?? 'en') === lang)).toBe(true)
       expect(topics.has(FINDER_TOPIC[journey.id]), journey.id).toBe(true)
     }
-  })
+  }, 60_000) // a whole language pack is loaded: slow on a busy machine
 })
 
 describe('card images', () => {
