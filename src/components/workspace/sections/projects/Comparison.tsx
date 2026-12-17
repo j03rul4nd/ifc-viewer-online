@@ -55,8 +55,8 @@ export default function Comparison({ project, from, to, onClose }: { project: Pr
       <div className="grid grid-cols-3 gap-3 mb-5">
         <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('Score')}</p>
           <p className="text-[20px] font-semibold tabular-nums"><span style={{ color: scoreColor(b.score) }}>{b.score}</span> <span className="text-[13px] font-normal" style={{ color: delta < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{signed(delta)}</span></p></Panel>
-        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('New')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.added.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.after - r.before), 0))}</p></Panel>
-        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('Fixed')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.fixed.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.before - r.after), 0))}</p></Panel>
+        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{j('New ones')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.added.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.after - r.before), 0))}</p></Panel>
+        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{j('Fixed ones')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.fixed.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.before - r.after), 0))}</p></Panel>
       </div>
       {rules.length > 0 && (
         <div className="mb-5">

@@ -119,7 +119,7 @@ export default function Scenes({ actions, data }: SectionProps) {
             const views = s.views ?? [], about = work.items.filter((i) => isOpen(i) && i.links.some((l) => (l.type === 'scene' && l.id === s.id) || (l.type === 'view' && l.parent === s.id)))
             const review = about.find((i) => i.kind === 'review'), tasks = about.filter((i) => i.kind === 'task').length
             const people = [...new Set(about.flatMap((i) => [...i.assignees, ...i.reviewers.map((r) => r.who)]))]
-            const on = resolveSceneSources(saved, s.overrides ?? []).filter((r) => r.enabled)
+            const on = sample ? resolveSceneSources(saved, s.overrides ?? []).filter((r) => r.enabled) : []
             return (
               <li key={s.id} className="grid grid-cols-1 sm:grid-cols-[minmax(220px,300px)_minmax(0,1fr)] gap-x-5 gap-y-3 py-5">
                 <button type="button" onClick={() => open(s)} aria-label={tx('Open {{name}}', { name: s.name })} className="block rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">

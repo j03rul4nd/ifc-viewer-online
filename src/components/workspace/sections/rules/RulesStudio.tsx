@@ -24,6 +24,9 @@ import type { IdsElement } from '../../../../lib/ids/ids-types'
 import { AdvancedTab, LibraryExtras } from './AdvancedRules'
 import { changeRuleSets, projectsUsing, useRuleSets } from '../../../../lib/workspace/rules/store'
 import { useProjects } from '../../../../lib/workspace/projects/store'
+import { useJ } from '../projects/strings'
+import { latest as lastDelivery } from '../../../../lib/workspace/projects/model'
+import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
 
 const TABS = [
@@ -289,6 +292,14 @@ function ModelBar({ model, rules, onModel }: { model: ModelElements | null; rule
   const activeId = useModelStore((s) => s.activeModelId)
   const entry = useModelStore((s) => (activeId ? s.models[activeId] : undefined))
   const viewer = entry && entry.ifcBuffer.byteLength > 0 ? { name: entry.modelInfo.fileName, buffer: entry.ifcBuffer } : null
+  // The newest delivery of each project whose file is still in Files: the model the rules are for.
+  const projects = useProjects(), j = useJ()
+  const delivered = projects.flatMap((p) => { const d = p.archived ? undefined : lastDelivery(p); return d?.fileId ? [{ id: d.fileId, label: `${p.name} · ${d.label}`, name: d.fileName }] : [] })
+  const fromFiles = async (id: string) => {
+    const d = delivered.find((x) => x.id === id), b = d && await localCdeStore.getBlob(d.id).catch(() => null)
+    if (d && b) await read(d.name, await b.arrayBuffer())
+    else setError(j('That file is no longer in Files.'))
+  }
   const read = async (name: string, buffer: ArrayBuffer) => {
     setBusy(0); setError(null)
     try { onModel(await modelElements(name, buffer, rules, (pct) => setBusy(Math.round(pct)))) }
@@ -299,6 +310,12 @@ function ModelBar({ model, rules, onModel }: { model: ModelElements | null; rule
     <div className="flex flex-wrap items-center gap-2 mb-3 text-[12.5px]">
       <span className="text-[var(--text-dim)]">{model ? r('Model: {{name}} · {{n}} elements', { name: model.name, n: model.elements.length }) : r('Rules run on the sample model until you open one of yours. Nothing leaves your browser.')}</span>
       {viewer && <Quiet disabled={busy !== null} onClick={() => void read(viewer.name, viewer.buffer)}>{r('Use the model open in the viewer ({{name}})', { name: viewer.name })}</Quiet>}
+      {delivered.length > 0 && (
+        <select className={`${inputClass} !w-auto max-w-full`} aria-label={j('Use a delivery')} disabled={busy !== null} value="" onChange={(e) => void fromFiles(e.target.value)}>
+          <option value="">{j('Use a delivery')}</option>
+          {delivered.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
+        </select>
+      )}
       <Quiet disabled={busy !== null} onClick={() => input.current?.click()}>{r('Open an IFC…')}</Quiet>
       <input ref={input} type="file" accept=".ifc" className="sr-only" aria-label={r('Open an IFC…')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.arrayBuffer().then((b) => read(f.name, b)) }} />
       {busy !== null && <span role="status" className="text-[var(--text-faint)]">{r('Reading the model… {{pct}}%', { pct: busy })}</span>}

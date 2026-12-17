@@ -166,7 +166,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   const shown = project.deliveries.find((d) => d.id === look)
 
   const exportCsv = (): void => {
-    const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), tx('New'), tx('Fixed'), 'SHA-256', j('Note')]
+    const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), j('New ones'), j('Fixed ones'), 'SHA-256', j('Note')]
     save(`${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`, historyCsv(project, head), 'text/csv')
   }
   const remove = (): void => {
@@ -215,8 +215,8 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
               { key: 'open', header: j('Problems found'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
-              { key: 'new', header: tx('New'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `+${fmtInt(d.newIssues)}` : '—'}</span> },
-              { key: 'fixed', header: tx('Fixed'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `−${fmtInt(d.fixedIssues)}` : '—'}</span> },
+              { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `+${fmtInt(d.newIssues)}` : '—'}</span> },
+              { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `−${fmtInt(d.fixedIssues)}` : '—'}</span> },
             ]}
             actions={(d) => { const b = previous(project, d.id); return <><Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>{b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>}</> }} />}
         </>

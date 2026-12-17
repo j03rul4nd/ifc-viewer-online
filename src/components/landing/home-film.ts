@@ -1,18 +1,20 @@
 // ─── Home page: the film and its clips ───────────────────────────────────────
 // Rendered in Blender from real public files (sources and licences in
 // public/media/film/CREDITS.txt; how it is made in docs/LAUNCH_VIDEOS.md).
-// `hero` and `city` carry no words, so one file serves the ten
+// `hero` and `mansion` carry no words, so one file serves the ten
 // languages and the page says the line as text. The others show words or a
 // number in the picture: one file per language (scripts/video/product-films.mjs).
 
 import type { HomeLang } from './home-copy'
 
 const DIR = '/media/film/'
-export const FILM_SECONDS = 51
+/** The two films with sound: the cover, and the tour further down. */
+export type FilmName = 'shanghai' | 'tour'
+export const FILM_SECONDS: Record<FilmName, number> = { shanghai: 42, tour: 51 }
 export const FILM_CREDITS = `${DIR}CREDITS.txt`
 
-export type ClipId = 'hero' | 'fix' | 'city' | 'compare' | 'disciplines' | 'scan'
-const SPOKEN: ReadonlySet<ClipId> = new Set(['fix', 'compare', 'scan', 'disciplines'])
+export type ClipId = 'cover' | 'mansion' | 'hero' | 'fix' | 'city' | 'compare' | 'disciplines' | 'scan'
+const SPOKEN: ReadonlySet<ClipId> = new Set(['cover', 'fix', 'compare', 'scan', 'disciplines'])
 export interface FilmClip { src: string; poster: string; width: number; height: number }
 
 export function clip(id: ClipId, l: HomeLang): FilmClip {
@@ -21,10 +23,12 @@ export function clip(id: ClipId, l: HomeLang): FilmClip {
 }
 
 /** The whole film, with sound, in the page's language. */
-export function film(l: HomeLang): FilmClip {
-  return { src: `/media/launch/${l}/film-tour.mp4`, poster: `/media/launch/${l}/film-tour.jpg`, width: 1920, height: 1080 }
+export function film(l: HomeLang, name: FilmName = 'tour'): FilmClip {
+  return { src: `/media/launch/${l}/film-${name}.mp4`, poster: `/media/launch/${l}/film-${name}.jpg`, width: 1920, height: 1080 }
 }
 
+/** The loop each item plays: the street is the Wukang Mansion's. */
+export const SHOW_CLIP: Record<ShowId, ClipId> = { city: 'city', compare: 'compare', disciplines: 'disciplines', scan: 'scan' }
 export type ShowId = 'city' | 'compare' | 'disciplines' | 'scan'
 export const SHOW_ORDER: ShowId[] = ['city', 'compare', 'disciplines', 'scan']
 
@@ -176,6 +180,6 @@ export const FILM_COPY: Record<HomeLang, FilmCopy> = {
   },
 }
 
-export function watchLabel(l: HomeLang): string {
-  return FILM_COPY[l].watch.replace('{s}', String(FILM_SECONDS))
+export function watchLabel(l: HomeLang, name: FilmName = 'tour'): string {
+  return FILM_COPY[l].watch.replace('{s}', String(FILM_SECONDS[name]))
 }

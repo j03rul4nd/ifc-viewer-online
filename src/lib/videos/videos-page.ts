@@ -25,7 +25,7 @@ export function videosPath(lang: string): string {
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED = 'launch'
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['launch', 'film-shanghai', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
@@ -80,6 +80,8 @@ const help = (topic: string, l: VideoLang) => `${l === 'en' ? '' : `/${l}`}/help
 export function clipHref(id: string, lang: string): string {
   const l = asVideoLang(lang)
   if (PERSONA_PAGE[id]) return PERSONA_PAGE[id][l]
+  if (id === 'film-shanghai') return `${l === 'en' ? '' : `/${l}`}/blog/${l === 'es' ? 'ver-ifc-mapa-3d-online' : 'view-ifc-on-3d-map-online'}/`
+  if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
   if (id === 'film-tour') return PERSONA_PAGE['persona-bim-coordinator'][l]
   if (id === 'film-repair') return PERSONA_PAGE['persona-bim-coordinator'][l]
   if (id === 'film-compare') return PERSONA_PAGE['persona-contractor'][l]
