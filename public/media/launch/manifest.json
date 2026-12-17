@@ -1621,8 +1621,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 17,
-      "bytes": 1592007,
+      "duration": 17.1,
+      "bytes": 1524154,
       "src": "/media/launch/es/ad-brand-vertical.mp4",
       "poster": "/media/launch/es/ad-brand-vertical.jpg"
     },
@@ -1647,8 +1647,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 15.9,
-      "bytes": 603086,
+      "duration": 17.2,
+      "bytes": 598162,
       "src": "/media/launch/es/ad-bridge-vertical.mp4",
       "poster": "/media/launch/es/ad-bridge-vertical.jpg"
     },
@@ -1686,8 +1686,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 18.4,
-      "bytes": 1266086,
+      "duration": 20,
+      "bytes": 1249309,
       "src": "/media/launch/es/ad-files-vertical.mp4",
       "poster": "/media/launch/es/ad-files-vertical.jpg"
     },
@@ -1738,8 +1738,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 15.7,
-      "bytes": 2785077,
+      "duration": 12.5,
+      "bytes": 2804911,
       "src": "/media/launch/es/ad-mep-vertical.mp4",
       "poster": "/media/launch/es/ad-mep-vertical.jpg"
     },
@@ -1764,8 +1764,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 17.1,
-      "bytes": 1096181,
+      "duration": 17.8,
+      "bytes": 1121909,
       "src": "/media/launch/es/ad-roles-vertical.mp4",
       "poster": "/media/launch/es/ad-roles-vertical.jpg"
     },
@@ -1790,8 +1790,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 15.7,
-      "bytes": 1041613,
+      "duration": 17.6,
+      "bytes": 1158208,
       "src": "/media/launch/es/ad-search-vertical.mp4",
       "poster": "/media/launch/es/ad-search-vertical.jpg"
     },
@@ -1816,8 +1816,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 20.5,
-      "bytes": 2392921,
+      "duration": 16.2,
+      "bytes": 2310654,
       "src": "/media/launch/es/ad-tender-vertical.mp4",
       "poster": "/media/launch/es/ad-tender-vertical.jpg"
     },
@@ -2020,8 +2020,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 27.1,
-      "bytes": 2708870,
+      "duration": 25.6,
+      "bytes": 3051398,
       "src": "/media/launch/es/persona-asset-owner-vertical.mp4",
       "poster": "/media/launch/es/persona-asset-owner-vertical.jpg"
     },
@@ -2095,8 +2095,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 31.2,
-      "bytes": 2490717,
+      "duration": 32.6,
+      "bytes": 2278535,
       "src": "/media/launch/es/persona-studio-owner-vertical.mp4",
       "poster": "/media/launch/es/persona-studio-owner-vertical.jpg"
     },
@@ -3173,6 +3173,19 @@
       "poster": "/media/launch/it/workflow-vertical.jpg"
     },
     {
+      "id": "ad-bcf",
+      "kind": "ad",
+      "title": "干渉をワンクリックで BCF に",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 16.5,
+      "bytes": 1241865,
+      "src": "/media/launch/ja/ad-bcf.mp4",
+      "poster": "/media/launch/ja/ad-bcf.jpg"
+    },
+    {
       "id": "ad-brand",
       "kind": "ad",
       "title": "すべてのレポートに自社ブランド",
@@ -3197,6 +3210,19 @@
       "bytes": 796403,
       "src": "/media/launch/ja/ad-bridge.mp4",
       "poster": "/media/launch/ja/ad-bridge.jpg"
+    },
+    {
+      "id": "ad-clash",
+      "kind": "ad",
+      "title": "モデル間の干渉チェック",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 18.9,
+      "bytes": 1473664,
+      "src": "/media/launch/ja/ad-clash.mp4",
+      "poster": "/media/launch/ja/ad-clash.jpg"
     },
     {
       "id": "ad-files",
@@ -3477,6 +3503,51 @@
       "bytes": 3614775,
       "src": "/media/launch/ja/persona-asset-owner.mp4",
       "poster": "/media/launch/ja/persona-asset-owner.jpg"
+    },
+    {
+      "id": "persona-bim-coordinator",
+      "kind": "persona",
+      "persona": "bim-coordinator",
+      "page": "/ifc-validator/",
+      "title": "BIM コーディネーターの方へ",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 24.2,
+      "bytes": 2738174,
+      "src": "/media/launch/ja/persona-bim-coordinator.mp4",
+      "poster": "/media/launch/ja/persona-bim-coordinator.jpg"
+    },
+    {
+      "id": "persona-contractor",
+      "kind": "persona",
+      "persona": "contractor",
+      "page": "/for-contractors/",
+      "title": "施工会社と入札チームの方へ",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 31.4,
+      "bytes": 2286394,
+      "src": "/media/launch/ja/persona-contractor.mp4",
+      "poster": "/media/launch/ja/persona-contractor.jpg"
+    },
+    {
+      "id": "persona-mep-engineer",
+      "kind": "persona",
+      "persona": "mep-engineer",
+      "page": "/for-engineering/",
+      "title": "設備エンジニアの方へ",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 33.7,
+      "bytes": 4375746,
+      "src": "/media/launch/ja/persona-mep-engineer.mp4",
+      "poster": "/media/launch/ja/persona-mep-engineer.jpg"
     },
     {
       "id": "persona-studio-owner",
@@ -4538,6 +4609,19 @@
       "poster": "/media/launch/th/workflow-vertical.jpg"
     },
     {
+      "id": "ad-bcf",
+      "kind": "ad",
+      "title": "一键把碰撞导出为 BCF",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 19.4,
+      "bytes": 1354666,
+      "src": "/media/launch/zh/ad-bcf.mp4",
+      "poster": "/media/launch/zh/ad-bcf.jpg"
+    },
+    {
       "id": "ad-brand",
       "kind": "ad",
       "title": "每份报告都带你的品牌",
@@ -4562,6 +4646,19 @@
       "bytes": 1080585,
       "src": "/media/launch/zh/ad-bridge.mp4",
       "poster": "/media/launch/zh/ad-bridge.jpg"
+    },
+    {
+      "id": "ad-clash",
+      "kind": "ad",
+      "title": "模型之间的碰撞检测",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 16.1,
+      "bytes": 1447636,
+      "src": "/media/launch/zh/ad-clash.mp4",
+      "poster": "/media/launch/zh/ad-clash.jpg"
     },
     {
       "id": "ad-files",
@@ -4842,6 +4939,51 @@
       "bytes": 4874050,
       "src": "/media/launch/zh/persona-asset-owner.mp4",
       "poster": "/media/launch/zh/persona-asset-owner.jpg"
+    },
+    {
+      "id": "persona-bim-coordinator",
+      "kind": "persona",
+      "persona": "bim-coordinator",
+      "page": "/ifc-validator/",
+      "title": "适合 BIM 协调员",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 24.6,
+      "bytes": 2668917,
+      "src": "/media/launch/zh/persona-bim-coordinator.mp4",
+      "poster": "/media/launch/zh/persona-bim-coordinator.jpg"
+    },
+    {
+      "id": "persona-contractor",
+      "kind": "persona",
+      "persona": "contractor",
+      "page": "/for-contractors/",
+      "title": "适合承包商和投标团队",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30.8,
+      "bytes": 2574477,
+      "src": "/media/launch/zh/persona-contractor.mp4",
+      "poster": "/media/launch/zh/persona-contractor.jpg"
+    },
+    {
+      "id": "persona-mep-engineer",
+      "kind": "persona",
+      "persona": "mep-engineer",
+      "page": "/for-engineering/",
+      "title": "适合机电工程师",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 31.1,
+      "bytes": 5461254,
+      "src": "/media/launch/zh/persona-mep-engineer.mp4",
+      "poster": "/media/launch/zh/persona-mep-engineer.jpg"
     },
     {
       "id": "persona-studio-owner",
