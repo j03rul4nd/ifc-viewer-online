@@ -30,7 +30,7 @@ export const copy: LangCopy = {
       note: 'Vorschau: Der Reception-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells ist kostenlos und funktioniert schon heute.',
       hero: {
         alt: 'Reception-Übersicht eines Wohnbauprojekts mit Beispieldaten: heutige Aufgaben, geschätzte eingesparte Stunden und Euro sowie Lieferanten nach Meilenstein',
-        cap: 'Die Baustelle auf einen Blick, mit Beispieldaten: was heute zu prüfen ist, geschätzte Einsparungen mit ihren Annahmen und jeder Lieferant nach Meilenstein. Oberfläche auf Spanisch.',
+        cap: 'Die Baustelle auf einen Blick, mit Beispieldaten: was heute zu prüfen ist, geschätzte Einsparungen mit ihren Annahmen und jeder Lieferant nach Meilenstein.',
       },
       sections: [
         {
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'So funktioniert es', h2: 'Von Ihren Anforderungen zum Bericht für den Bauherrn',
-          sub: 'Alle Aufnahmen unten zeigen den Reception-Entwurf mit Beispieldaten (Projekt "Mirador del Turia", zehn Lieferanten). Die Oberfläche ist auf Spanisch.',
+          sub: 'Alle Aufnahmen unten zeigen den Reception-Entwurf mit Beispieldaten (Projekt "Mirador del Turia", zehn Lieferanten).',
           steps: [
             { h: 'Anforderungen als Link veröffentlichen', p: 'Regeln, IDS und Mindestscore je ISO-19650-Status. Nachunternehmer erhalten die freigegebene Version; ein älterer Link funktioniert weiter.', alt: 'Regelbibliothek mit einem Versionswechsel, seiner Wirkung auf dasselbe Modell und einer Schaltfläche, um den Link für Nachunternehmer zu erstellen', cap: 'Was sich zwischen Regelversionen ändert, und der Link, der an die Nachunternehmer geht.' },
             { h: 'Nachunternehmer prüfen kostenlos vor dem Versand', p: 'Ohne Konto. Sie sehen den Score, was fehlschlägt, die betroffenen Elemente und die [Korrekturanleitung](fix) zu jeder Regel, sodass die meisten Fehler behoben sind, bevor sie bei Ihnen ankommen.', alt: 'Lieferantenseite ohne Konto mit einem Score von 84, einem falschen Dateinamen und einer Liste der Korrekturen', cap: 'Die Seite, die ein Nachunternehmer sieht: was besteht, was fehlschlägt und wie die Datei umzubenennen ist.' },
@@ -115,7 +115,7 @@ export const copy: LangCopy = {
       note: 'Vorschau: Der Project-Plan ist entworfen und wird hier mit Beispieldaten gezeigt. Er ist noch nicht erhältlich, und nichts wird gespeichert. Die Prüfung eines Modells mit Ihrer IDS ist kostenlos und funktioniert schon heute.',
       hero: {
         alt: 'Project-Dashboard mit Beispieldaten: Health Score je Projekt und sein Trend, offene Issues je Person und gefährdete Termine',
-        cap: 'Das Project-Dashboard mit Beispieldaten: Zustand jedes Projekts, Auslastung je Person und gefährdete Termine. Oberfläche auf Spanisch.',
+        cap: 'Das Project-Dashboard mit Beispieldaten: Zustand jedes Projekts, Auslastung je Person und gefährdete Termine.',
       },
       sections: [
         {
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'So funktioniert es', h2: 'Vom Büro-Regelwerk zum veröffentlichten Modell',
-          sub: 'Alle Aufnahmen unten zeigen den Project-Entwurf mit Beispieldaten. Die Oberfläche ist auf Spanisch.',
+          sub: 'Alle Aufnahmen unten zeigen den Project-Entwurf mit Beispieldaten.',
           steps: [
             { h: 'Regeln einmal schreiben, als Sätze', p: 'Klasse, Bedingung, Anforderung und Schweregrad, einschließlich Geometrie (Freiraum vor Türen, lichte Höhe) und Beziehungen (Tür in einer Wand). Jede Regel ist IDS 1.0.', alt: 'Regeleditor mit Geometrie- und Beziehungsregeln, Ergebnissen am Beispielmodell und einem erstellten Issue mit Korrektur', cap: 'Geometrie- und Beziehungsregeln, an einem Beispielmodell geprüft.' },
             { h: 'Sie als Büro verwalten', p: 'Eine gemeinsame Bibliothek mit Versionen, Autor, Prüfung und Freigabe (der Autor gibt seine eigene Regel nicht frei), Kommentaren und Export nach IDS.', alt: 'Regelbibliothek des Büros mit einer Version in Prüfung, den Änderungen von v2 zu v3 und Kommentaren', cap: 'Ein Regelsatz in Prüfung: was sich geändert hat, wer ihn freigibt und die Historie.' },

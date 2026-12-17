@@ -1,3 +1,6 @@
+import { localizedSrc } from './blog-image-lang'
+import { LOCALIZED_SHOTS } from './blog-localized-shots'
+
 /**
  * The responsive set a post's hero is drawn from.
  *
@@ -12,6 +15,12 @@ export function heroSources(heroImage: string): Array<{ src: string; width: numb
   return compact === heroImage
     ? [{ src: heroImage, width: 1600 }]
     : [{ src: compact, width: 800 }, { src: heroImage, width: 1600 }]
+}
+
+/** The post's hero in its own language, when that figure was captured once per language. */
+export function postHero(post: { heroImage?: string; lang?: string }): string | undefined {
+  const name = post.heroImage?.match(/([^/]+)\.[a-z0-9]+$/i)?.[1]
+  return post.heroImage && localizedSrc(post.heroImage, !!name && LOCALIZED_SHOTS.has(name), post.lang ?? 'en')
 }
 
 /** The hero spans the page width at every breakpoint. */

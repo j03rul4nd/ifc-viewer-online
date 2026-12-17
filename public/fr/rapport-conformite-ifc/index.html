@@ -13,12 +13,12 @@
   <meta property="og:description" content="Prouvez que votre IFC respecte les règles du client. Vérification gratuite dans le navigateur, puis rapport partageable avec lien de contrôle. 19 € par modèle." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="fr_FR" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report-fr.jpg" />
   <meta property="og:image:alt" content="Rapport de livraison d’un IFC conforme avec chaque contrôle, le SHA-256 du fichier, l’empreinte du rapport et comment le vérifier" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Rapport de conformité IFC ponctuel pour le client : 19 €" />
   <meta name="twitter:description" content="Prouvez que votre IFC respecte les règles du client. Vérification gratuite dans le navigateur, puis rapport partageable avec lien de contrôle. 19 € par modèle." />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report-fr.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
@@ -30,7 +30,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-report.webp 1616w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-report-fr.webp 1616w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -55,10 +55,10 @@
       "@type": "VideoObject",
       "name": "Démo du rapport de conformité IFC",
       "description": "Votre client dit que la maquette n'est pas conforme. Pouvez-vous prouver le contraire ? Ouvrez votre IFC dans le navigateur. Le fichier ne quitte pas votre ordinateur. Vérifiez les règles de base et les exigences IDS de votre client. Chaque problème renvoie à l'élément : vous corrigez d'abord l'essentiel. Exportez un certificat à joindre à la livraison. 19 € par maquette pour le rapport hébergé, sans abonnement. Essayez avec votre fichier.",
-      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/report-poster.jpg",
-      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/report-demo.webm",
+      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/report-poster-fr.jpg",
+      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/report-demo-fr.webm",
       "uploadDate": "2026-12-04",
-      "duration": "PT63S",
+      "duration": "PT73S",
       "inLanguage": "fr"
     },
     {
@@ -260,6 +260,9 @@
     :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
     .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
     .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .cap .co.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
+    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
     .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
     .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
     .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
@@ -413,8 +416,8 @@ footer a:hover{color:var(--lc-text)!important}
         <div class="proof">
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="/screens/proof/delivery-report.webp 1616w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/screens/proof/delivery-report.jpg" width="1616" height="1072" alt="Rapport de livraison d’un IFC conforme avec chaque contrôle, le SHA-256 du fichier, l’empreinte du rapport et comment le vérifier" fetchpriority="high" />
+            <source type="image/webp" srcset="/screens/proof/delivery-report-fr.webp 1616w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/screens/proof/delivery-report-fr.jpg" width="1616" height="1072" alt="Rapport de livraison d’un IFC conforme avec chaque contrôle, le SHA-256 du fichier, l’empreinte du rapport et comment le vérifier" fetchpriority="high" />
           </picture>
           <figcaption>Le rapport qu’envoie un fournisseur : toute modification change son empreinte.</figcaption>
         </figure>
@@ -453,8 +456,8 @@ footer a:hover{color:var(--lc-text)!important}
         <h2>De votre fichier au rapport</h2>
         <p class="sub">Enregistrement d'écran du produit avec une maquette d'exemple. Sans son ; sous-titres dans votre langue.</p>
         <figure class="video">
-          <video controls playsinline preload="none" muted poster="/videos/offer/report-poster.jpg" width="1280" height="720" data-video="report" aria-label="Démo du rapport de conformité IFC">
-            <source src="/videos/offer/report-demo.webm" type="video/webm" />
+          <video controls playsinline preload="none" muted poster="/videos/offer/report-poster-fr.jpg" width="1280" height="720" data-video="report" aria-label="Démo du rapport de conformité IFC">
+            <source src="/videos/offer/report-demo-fr.webm" type="video/webm" />
             <track kind="captions" src="/videos/offer/captions/report.fr.vtt" srclang="fr" label="Français" default />
           </video>
         </figure>
@@ -487,22 +490,22 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>Déposez l'IFC dans le navigateur. Rien n'est téléversé.</p>
-            <div class="cap"><img src="/videos/offer/report-step-1.jpg" width="1280" height="720" alt="Maquette IFC chargée dans la visionneuse" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-1-light.jpg" width="1280" height="720" alt="Maquette IFC chargée dans la visionneuse" loading="lazy" decoding="async" /><span class="co" style="left:42.3%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:57%;top:57.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-1-fr.jpg" width="1280" height="720" alt="Maquette IFC chargée dans la visionneuse" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-1-light-fr.jpg" width="1280" height="720" alt="Maquette IFC chargée dans la visionneuse" loading="lazy" decoding="async" /><span class="co dk" style="left:37.1%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:63.3%;top:53.4%" aria-hidden="true">2</span><span class="co lt" style="left:37.1%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:63.3%;top:53.4%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Valider</li><li>Ouvert en local : 2,3 Mo</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>Un score de 0 à 100 et les problèmes regroupés par règle.</p>
-            <div class="cap"><img src="/videos/offer/report-step-2.jpg" width="1280" height="720" alt="Health Score après validation" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-2-light.jpg" width="1280" height="720" alt="Health Score après validation" loading="lazy" decoding="async" /><span class="co" style="left:47.1%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:27.2%;top:77.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-2-fr.jpg" width="1280" height="720" alt="Health Score après validation" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-2-light-fr.jpg" width="1280" height="720" alt="Health Score après validation" loading="lazy" decoding="async" /><span class="co dk" style="left:43.4%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:33.8%;top:77.7%" aria-hidden="true">2</span><span class="co lt" style="left:43.4%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:33.8%;top:77.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Score 79 · 168 problèmes</li><li>Règle principale : type manquant, 119 éléments</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>Chaque problème montre l'élément et comment le corriger.</p>
-            <div class="cap"><img src="/videos/offer/report-step-3.jpg" width="1280" height="720" alt="Détail d'un problème avec l'élément sélectionné" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-3-light.jpg" width="1280" height="720" alt="Détail d'un problème avec l'élément sélectionné" loading="lazy" decoding="async" /><span class="co" style="left:27.9%;top:84.9%" aria-hidden="true">1</span><span class="co" style="left:95.9%;top:89.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-3-fr.jpg" width="1280" height="720" alt="Détail d'un problème avec l'élément sélectionné" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-3-light-fr.jpg" width="1280" height="720" alt="Détail d'un problème avec l'élément sélectionné" loading="lazy" decoding="async" /><span class="co dk" style="left:31.6%;top:85.1%" aria-hidden="true">1</span><span class="co dk" style="left:90.7%;top:89.6%" aria-hidden="true">2</span><span class="co lt" style="left:31.6%;top:85.1%" aria-hidden="true">1</span><span class="co lt" style="left:90.7%;top:89.6%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Règle : nom en double, 4 éléments</li><li>Corrigeable dans le navigateur</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>Imprimez le certificat gratuitement ou obtenez le rapport hébergé avec lien de vérification.</p>
-            <div class="cap"><img src="/videos/offer/report-step-4.jpg" width="1280" height="720" alt="Fenêtre d'export avec option certificat" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-4-light.jpg" width="1280" height="720" alt="Fenêtre d'export avec option certificat" loading="lazy" decoding="async" /><span class="co" style="left:37.3%;top:49.6%" aria-hidden="true">1</span><span class="co" style="left:38.3%;top:61.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-4-fr.jpg" width="1280" height="720" alt="Fenêtre d'export avec option certificat" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-4-light-fr.jpg" width="1280" height="720" alt="Fenêtre d'export avec option certificat" loading="lazy" decoding="async" /><span class="co dk" style="left:40.2%;top:41%" aria-hidden="true">1</span><span class="co dk" style="left:44.9%;top:53%" aria-hidden="true">2</span><span class="co lt" style="left:40.2%;top:41%" aria-hidden="true">1</span><span class="co lt" style="left:44.9%;top:53%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>Certificat</li><li>Rapport de livraison (HTML)</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">Précédent</button><button type="button" class="ghost" data-step="1">Suivant</button></div>

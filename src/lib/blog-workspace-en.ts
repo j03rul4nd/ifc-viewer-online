@@ -2,7 +2,7 @@ import type { BlogPost, ContentBlock, RichText } from './blog-posts'
 import { pricingPath } from './pricing/pricing-paths.ts'
 
 // Five posts written on 2026-12-16 about the paid workspace sections that went
-// live behind the preview in December 2026 (#900–#926):
+// live behind the preview in December 2026 (PR 900–PR 926):
 //
 // One query, one page (existing posts keep their own query):
 //   "BIM GIS integration / IFC with WFS, GeoJSON, terrain"   → bim-gis-scene-ifc-wfs-geojson

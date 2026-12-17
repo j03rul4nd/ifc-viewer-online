@@ -246,3 +246,111 @@ button.ed-cite[aria-expanded='true'] { background: var(--accent); color: #fff; }
   --accent-2:      #55CAC3;
   color: var(--text);
 }
+
+/* ── Blog index and topic hubs ───────────────────────────────────────────────
+   The picture carries the card: no box, no border, one line of facts. */
+.ed-thumb,
+.ed-tile { display: block; overflow: hidden; background: var(--surface-2); }
+.ed-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.group:hover .ed-thumb img { transform: scale(1.03); }
+
+/* A white screenshot needs an edge on the light page, a black one on the dark. */
+.ed-thumb:not(.absolute) { position: relative; }
+.ed-thumb::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 13%, transparent); pointer-events: none; }
+
+/* No capture: the topic's own hue and icon on a drawing-sheet grid. The
+   colour comes from .cat-<topic>, so it follows the theme. */
+.ed-tile {
+  display: grid;
+  place-items: center;
+  background-color: color-mix(in srgb, currentColor 13%, var(--surface)) !important;
+  background-image:
+    linear-gradient(color-mix(in srgb, currentColor 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, currentColor 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+.ed-tile-term { font-size: 30px; font-weight: 650; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+.ed-grid { display: grid; gap: 6px; }
+/* Phone: small picture beside the title, so a screen holds several. */
+.ed-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; }
+.ed-card-thumb { aspect-ratio: 4 / 3; border-radius: 12px; }
+.ed-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; }
+.ed-row-thumb { aspect-ratio: 4 / 3; border-radius: 12px; }
+.ed-row-thumb.ed-tile svg { width: 26px; height: 26px; }
+.ed-row-thumb .ed-tile-term { font-size: 18px; }
+@media (max-width: 639px) { .ed-card-thumb .ed-tile-term { font-size: 18px; } }
+@media (min-width: 640px) {
+  .ed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+  .ed-card { display: block; padding: 0; }
+  .ed-card-thumb { aspect-ratio: 16 / 10; border-radius: 14px; margin-bottom: 12px; }
+  .ed-row { margin: 0 -10px; padding: 10px; border-radius: 16px; transition: background-color 140ms ease; }
+  .ed-row:hover { background: var(--surface-2); }
+}
+@media (min-width: 1024px) { .ed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Our own clear button replaces the browser's. */
+.ed-search::-webkit-search-cancel-button { display: none; }
+.ed-search { text-overflow: ellipsis; }
+
+/* Finder: a list of jobs on a wide screen, two columns of them on a phone. */
+.ed-finder-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+.ed-finder-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.ed-finder-tab:hover { color: var(--text); }
+.ed-finder-tab[aria-selected='true'] { background: var(--accent); color: #fff; }
+@media (min-width: 1024px) {
+  .ed-finder-tabs { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ed-finder-tab { min-height: 52px; font-size: 15.5px; }
+  .ed-finder-tab:not([aria-selected='true']):not(:hover) { background: transparent; }
+}
+
+/* See it working: one large capture and two beside it; a swipe on a phone. */
+.ed-showcase {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 0 16px;
+  scroll-padding: 0 16px;
+}
+.ed-showcase::-webkit-scrollbar { display: none; }
+.ed-showcase-item { position: relative; flex: 0 0 84%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 18px; scroll-snap-align: start; background: #0a0a0e; }
+.ed-showcase-text {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 72px 18px 16px;
+  background: linear-gradient(to top, rgba(6, 8, 10, 0.92) 25%, rgba(6, 8, 10, 0.62) 60%, transparent);
+}
+@media (min-width: 768px) {
+  .ed-showcase { display: grid; grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; margin-inline: 0; padding: 0; overflow: visible; height: 440px; }
+  .ed-showcase-item { aspect-ratio: auto; }
+  .ed-showcase-item:first-child { grid-row: span 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-thumb img, .ed-row, .ed-finder-tab { transition: none; }
+  .group:hover .ed-thumb img { transform: none; }
+}

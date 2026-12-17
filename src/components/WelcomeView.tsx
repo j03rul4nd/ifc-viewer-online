@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
 import { trackWelcomeIntent } from '../lib/analytics'
 import { PRICES } from '../lib/pricing/plans'
+import { localizedSrc } from '../lib/blog-image-lang'
 
 export type WelcomeIntent = 'validate' | 'compare' | 'send'
 
@@ -33,7 +34,7 @@ interface WelcomeViewProps {
 const PROOF_KEYS = ['proofSchemas', 'proofBrowser', 'proofLocal', 'proofIds'] as const
 
 export default function WelcomeView({ onIntent, onOpenDashboard, theme = 'dark' }: WelcomeViewProps) {
-  const { t } = useTranslation('pro')
+  const { t, i18n } = useTranslation('pro')
   const email = useCloudAccountStore((s) => s.email)
   const status = useCloudAccountStore((s) => s.status)
   const light = theme === 'light'
@@ -85,7 +86,7 @@ export default function WelcomeView({ onIntent, onOpenDashboard, theme = 'dark' 
                 style={{ ...surface, ['--tw-ring-color' as string]: 'var(--accent-2)' }}
               >
                 <img
-                  src={img}
+                  src={localizedSrc(img, true, i18n.resolvedLanguage ?? 'en')}
                   alt=""
                   loading={i === 0 ? 'eager' : 'lazy'}
                   className="block w-full aspect-[16/9] object-cover object-top border-b"

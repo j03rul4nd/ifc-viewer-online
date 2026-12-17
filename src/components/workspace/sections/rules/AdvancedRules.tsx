@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EirSeverity } from '../../../../lib/eir/eir-types'
 import { Panel, Primary, Quiet, Dot, inputClass, Field } from '../../ui'
+import type { IdsElement } from '../../../../lib/ids/ids-types'
 import { prettyClass, latest, approved, type RuleSet, SAMPLE_MODEL_NAME } from './rules-lib'
 import {
   ADVANCED_RULES, PHASES, type Phase, type AdvancedRule, appliesAt, runAdvanced, issueFor, type DraftIssue, type SpatialFailure,
@@ -103,14 +104,16 @@ export function AdvancedTab() {
 
 // ── Library extras: impact of a change on the model, and sharing ─────────────
 
-export function LibraryExtras({ set }: { set: RuleSet }) {
+const names = (l: IdsElement[]): string => `${l.slice(0, 20).map((e) => e.name || `#${e.expressId}`).join(', ')}${l.length > 20 ? ` +${l.length - 20}` : ''}`
+
+export function LibraryExtras({ set, issuer, model }: { set: RuleSet; issuer: string; model: { name: string; elements: IdsElement[] } | null }) {
   const r = useR()
   const cur = latest(set)
   const prev = set.versions.length > 1 ? set.versions[set.versions.length - 2] : null
   const impacts = useMemo(() => !prev ? [] : cur.rules.flatMap((after) => {
     const before = prev.rules.find((x) => x.id === after.id)
-    return before && JSON.stringify(before) !== JSON.stringify(after) ? [{ id: after.id, entity: after.entity, d: compareRuleVersions(before, after) }] : []
-  }), [cur, prev])
+    return before && JSON.stringify(before) !== JSON.stringify(after) ? [{ id: after.id, entity: after.entity, d: compareRuleVersions(before, after, model?.elements) }] : []
+  }), [cur, prev, model])
   const ok = approved(set)
   const [phase, setPhase] = useState<Phase>('S4')
   const [link, setLink] = useState<{ ok: boolean; text: string } | null>(null)
@@ -119,7 +122,7 @@ export function LibraryExtras({ set }: { set: RuleSet }) {
   async function make() {
     if (!ok) return
     const base = typeof location !== 'undefined' ? location.origin + '/' : 'https://www.ifcvieweronline.eu/'
-    const res = await subcontractorLink(base, set.name, 'Constructora Norte', ok.rules, phase)
+    const res = await subcontractorLink(base, set.name, issuer, ok.rules, phase)
     setCopied(false)
     setLink(res.ok ? { ok: true, text: res.url } : { ok: false, text: r('The rule set is too long for a link. Split it by discipline.') })
   }
@@ -128,13 +131,13 @@ export function LibraryExtras({ set }: { set: RuleSet }) {
     <>
       {impacts.length > 0 && prev && (
         <Panel className="p-4">
-          <p className="text-[13px] font-semibold">{r('Effect on {{model}}', { model: SAMPLE_MODEL_NAME })}</p>
+          <p className="text-[13px] font-semibold">{r('Effect on {{model}}', { model: model?.name ?? SAMPLE_MODEL_NAME })}</p>
           <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r('Same model, v{{a}} against v{{b}}: who starts or stops failing before you approve.', { a: prev.version, b: cur.version })}</p>
           {impacts.map(({ id, entity, d }) => (
             <div key={id} className="mt-3 text-[12.5px]">
               <p className="font-medium">{entity} · {r('{{a}} fail → {{b}} fail', { a: d.before, b: d.after })}</p>
-              {d.newlyPassing.length > 0 && <p className="text-[var(--warn)]">{r('Stop failing:')} {d.newlyPassing.map((e) => e.name).join(', ')}</p>}
-              {d.newlyFailing.length > 0 && <p className="text-[var(--danger)]">{r('Start failing:')} {d.newlyFailing.map((e) => e.name).join(', ')}</p>}
+              {d.newlyPassing.length > 0 && <p className="text-[var(--warn)]">{r('Stop failing:')} {names(d.newlyPassing)}</p>}
+              {d.newlyFailing.length > 0 && <p className="text-[var(--danger)]">{r('Start failing:')} {names(d.newlyFailing)}</p>}
               {d.newlyFailing.length + d.newlyPassing.length === 0 && <p className="text-[var(--text-faint)]">{r('No element changes on this model.')}</p>}
             </div>
           ))}

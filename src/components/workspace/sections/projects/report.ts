@@ -4,6 +4,7 @@
 
 import { getRuleLabel } from '../../../../types'
 import { checkKey, previous, ruleChanges, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import type { GateEvent } from '../../../../lib/workspace/projects/gate'
 import { PAGE, esc, header, type Brand } from '../pro/pro-reports'
 import { checkName } from './ProjectForm'
 import { signed } from './Comparison'
@@ -12,7 +13,7 @@ import type { Jt } from './strings'
 /** Elements listed per rule: a report is read, the full list is in the project. */
 const PER_RULE = 25
 
-export function deliveryReportHtml({ project: p, d, issues, brand, j, lang }: { project: Project; d: Delivery; issues: StoredIssue[] | null; brand: Brand; j: Jt; lang: string }): string {
+export function deliveryReportHtml({ project: p, d, issues, brand, j, lang, published }: { published?: GateEvent; project: Project; d: Delivery; issues: StoredIssue[] | null; brand: Brand; j: Jt; lang: string }): string {
   const n = (x: number): string => x.toLocaleString(lang)
   const v = verdict(p, d), prev = previous(p, d.id)
   const sub = [p.name, p.client, `${d.label} · ${new Date(d.at).toLocaleDateString(lang, { dateStyle: 'long' })}`].filter(Boolean).join(' · ')
@@ -25,7 +26,7 @@ export function deliveryReportHtml({ project: p, d, issues, brand, j, lang }: { 
 
   const result = `<div class="box"><div class="big">${d.score}</div><div class="muted">Health Score · ${esc(j('Errors'))} ${n(d.errors)} · ${esc(j('Warnings'))} ${n(d.warnings)}</div>` +
     (v === 'unset' ? '' : `<p class="${v === 'meets' ? 'ok' : 'bad'}"><strong>${esc(j(v === 'meets' ? 'Meets the requirements' : 'Does not meet the requirements'))}</strong></p>`) +
-    `<p>${same ? `${esc(j('Requirements'))}: ${esc(checkName(p.check, j))}` : ''}${p.minScore !== null ? `${same ? ' · ' : ''}${esc(j('Lowest score accepted'))}: ${p.minScore}` : ''}</p></div>`
+    `<p>${same ? `${esc(j('Requirements'))}: ${esc(checkName(p.check, j))}` : ''}${p.minScore !== null ? `${same ? ' · ' : ''}${esc(j('Lowest score accepted'))}: ${p.minScore}` : ''}</p>${published ? `<p>${esc(j('Published by {{who}} on {{date}}.', { who: published.by, date: new Date(published.at).toLocaleDateString(lang, { dateStyle: 'long' }) }))}</p>` : ''}</div>`
 
   const ids = d.ids?.failing.length ? `<h2>${esc(j('IDS specifications not met: {{count}}', { count: d.ids.failed }))}</h2><table><tbody>${d.ids.failing.map((s) => row([td(s.name), num(n(s.failed))])).join('')}</tbody></table>` : ''
   const changes = prev && prev.checkKey === d.checkKey ? ruleChanges(prev, d) : []

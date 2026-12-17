@@ -64,6 +64,8 @@ function offerBox(s: Solution, l: Lang): string {
   return `<p class="offer-box"><a href="${offerPath(s, l)}" data-cta="solution_${s}_offer"><strong>${esc(o.nav)}</strong></a> · ${esc(o.h1[1])}</p>`
 }
 const imgPath = (s: Shot) => `/${IMAGE_DIR}${s.file}.jpg`
+/** The capture with the app in the page's language (English keeps the plain name). */
+export const inLang = (s: Shot, l: Lang): Shot => (l === 'en' ? s : { ...s, file: `${s.file}-${l}` })
 export const imgUrl = (s: Shot) => `${SITE}${imgPath(s)}`
 export const postPath = (k: keyof typeof POSTS, l: Lang) => `${pre(l)}/blog/${POSTS[k]}/`
 /** The post the second link of each hero opens. */
@@ -136,7 +138,7 @@ ${sec.rows.map((r) => `            <tr><th scope="row">${esc(r[0])}</th>${r.slic
       body = `<ol class="flow">
 ${sec.steps.map((st, i) => `          <li>
             <div class="flow-text"><p class="tag">${esc(ui.preview)}</p><h3>${esc(st.h)}</h3><p>${rich(st.p, l, s)}</p></div>
-            ${picture(FLOW[s][i], st.alt, st.cap, false)}
+            ${picture(inLang(FLOW[s][i], l), st.alt, st.cap, false)}
           </li>`).join('\n')}
         </ol>`
       break
@@ -186,7 +188,7 @@ const CSS = `${CORE_CSS}
 export function renderRaw(s: Solution, l: Lang): string {
   const p = page(s, l), ui = COPY[l].ui
   const canonical = pageUrl(s, l)
-  const hero = HERO[s]
+  const hero = inLang(HERO[s], l)
   const app = appPath(l)
   const other = SOLUTIONS.find((x) => x !== s)!
   const posts = (Object.keys(POSTS) as (keyof typeof POSTS)[])
@@ -322,7 +324,7 @@ export function sitemapBlock(): string {
     <priority>${l === 'en' ? '0.9' : '0.8'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(s, x)}" />`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(s, 'en')}" />
-${[HERO[s], ...FLOW[s]].map((i) => `    <image:image><image:loc>${imgUrl(i)}</image:loc></image:image>`).join('\n')}
+${[HERO[s], ...FLOW[s]].map((i) => `    <image:image><image:loc>${imgUrl(inLang(i, l))}</image:loc></image:image>`).join('\n')}
   </url>`)).join('\n')
 }
 

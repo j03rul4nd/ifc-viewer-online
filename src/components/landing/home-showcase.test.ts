@@ -8,7 +8,7 @@ import { tmpdir } from 'os'
 import path from 'path'
 import { HOME_COPY, HOME_LANGS } from './home-copy'
 import {
-  COMPARED_ON, COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER,
+  COMPARED_ON, COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, imageIn,
   SHOWCASE_COPY, examplesPath,
 } from './home-showcase'
 import { validatorPath, solibriPath } from '../../lib/localized-landings'
@@ -19,7 +19,9 @@ import { readXmp } from '../../../scripts/seo/image-metadata'
 const ROOT = path.resolve(__dirname, '..', '..', '..')
 const pub = (p: string) => path.join(ROOT, 'public', p)
 const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf8')
-const IMAGES = [HERO_IMAGE, ...SHOT_ORDER.map((id) => SHOT_IMAGES[id])]
+const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
+/** Every file the home can show, per-language captures included. */
+const IMAGES = [HERO_IMAGE, ...SHOT_ORDER.flatMap((id) => (SHOT_IMAGES[id].perLang ? LANGS : ['en']).map((l) => imageIn(SHOT_IMAGES[id], l)))]
 
 /** Pixel size of a JPEG, from its start-of-frame segment. */
 function jpegSize(file: Buffer): { width: number; height: number } {
@@ -144,10 +146,10 @@ describe('home page: where the pictures sit', () => {
 })
 
 describe('home page pictures: what a crawler is told', () => {
-  it('lists the same four pictures, in page order, in every language', () => {
+  it('lists the same pictures, in page order, in every language', () => {
     for (const l of HOME_LANGS) {
       const pics = homePictures(l)
-      expect(pics.map((p) => p.image)).toEqual(IMAGES)
+      expect(pics.map((p) => p.image)).toEqual([HERO_IMAGE, ...SHOT_ORDER.map((id) => imageIn(SHOT_IMAGES[id], l))])
       expect(pics[0].alt).toBe(SHOWCASE_COPY[l].heroAlt)
     }
   })

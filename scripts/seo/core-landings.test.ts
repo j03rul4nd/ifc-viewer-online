@@ -16,7 +16,7 @@ import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
 import { DEFAULT_RULES, RULE_COUNT } from '../../src/types'
 import { SOLIBRI_SLUG, VALIDATOR_SLUG, validatorLabel } from '../../src/lib/localized-landings'
-import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
+import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { DELIVERY_FAMILIES } from './generate-core-landings'
 import { LEGAL_PAGES } from './generate-legal-pages'
 
@@ -85,7 +85,7 @@ describe('core landings: pages on disk', () => {
   it('link the delivery control demo from the validator-side pillars only', () => {
     each((f, l) => {
       const html = readFileSync(join(PUBLIC, SLUGS[f][l], 'index.html'), 'utf-8')
-      const n = html.split(`href="${DELIVERY_DEMO}"`).length - 1
+      const n = html.split(`href="${deliveryDemo(l).replace('&', '&amp;')}"`).length - 1
       expect(n, `${f} ${l}`).toBe(DELIVERY_FAMILIES.includes(f) ? 1 : 0)
     })
   })

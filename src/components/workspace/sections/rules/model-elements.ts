@@ -11,6 +11,7 @@ import { runIds } from '../../../../lib/ids/ids-runner'
 import type { IdsDocument, IdsElement, IdsSpecification } from '../../../../lib/ids/ids-types'
 import { ruleToSpec } from '../../../../lib/eir/eir-compiler'
 import type { EirRule } from '../../../../lib/eir/eir-types'
+import { ruleOfKind } from './rules-lib'
 
 const ALL: IdsSpecification = {
   name: 'All elements', cardinality: 'optional',
@@ -18,9 +19,12 @@ const ALL: IdsSpecification = {
   requirements: [],
 }
 
+/** The rule can become a classification one after the model is read: read the codes always, or every element would fail it. */
+const READ_CODES = ruleToSpec(ruleOfKind('classification', { id: 'codes', entity: 'IfcWall', severity: 'info' }))
+
 export function studioDoc(rules: EirRule[]): IdsDocument {
   const specs = rules.map((r) => ruleToSpec(r)).filter((s): s is IdsSpecification => Boolean(s))
-  return { title: 'Rules studio', specifications: [ALL, ...specs] }
+  return { title: 'Rules studio', specifications: [ALL, ...(READ_CODES ? [READ_CODES] : []), ...specs] }
 }
 
 export interface ModelElements { name: string; elements: IdsElement[] }

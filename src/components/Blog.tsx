@@ -1,13 +1,11 @@
 import { scrollPageTop } from '../lib/nav/scrollOnNavigate'
 import React from 'react'
 import { motion } from 'framer-motion'
-import { getBlogPost, getBlogPostsByLang, getFeaturedPost, listedPosts, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
+import { getBlogPost, getBlogPostsByLang, listedPosts, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
 import * as Icons from './Icons'
 import { EBOOKS, PRIMARY_EBOOK, ebookById } from '../lib/ebook'
 import SpotlightCard  from './reactbits/SpotlightCard'
 import CountUp        from './reactbits/CountUp'
-import FaultyTerminal from './reactbits/FaultyTerminal'
-import SoftAurora     from './reactbits/SoftAurora'
 import ReadingProgress             from './blog/ReadingProgress'
 import BimoMascot                  from './mascot/BimoMascot'
 import TableOfContents, { extractHeadings, slugify } from './blog/TableOfContents'
@@ -26,7 +24,7 @@ import SketchDemoBlock from './blog/SketchDemoBlock'
 import SmartTable from './blog/SmartTable'
 import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
-import { HERO_SIZES, heroSources } from '../lib/blog-hero'
+import { HERO_SIZES, heroSources, postHero } from '../lib/blog-hero'
 import { localizedMediaSrc, localizedSrc } from '../lib/blog-image-lang'
 import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
@@ -36,9 +34,9 @@ import { AnnotatedImage } from './blog/ImageViewer'
 import { Citation, PostPreviewLink, ReferenceList, ReferencesProvider } from './blog/References'
 import { ContinueReading, RecsProvider, RelatedPoint, ToolCard, readHistory, type RecsNav } from './blog/Recommendations'
 import { relatedPosts } from '../lib/blog-related'
-import { foundationalPosts, freshness, inboundLinks, lastTouched, topicsFor, whatsNew, type Topic } from '../lib/blog-topics'
+import { freshness, inboundLinks, lastTouched, topicsFor, whatsNew, type Topic } from '../lib/blog-topics'
 import { BLOG_TOOLS, toolCopy, toolHref, type BlogTool } from '../lib/blog-tools'
-import { trackBlogFeedback, trackBlogPostOpened, trackBlogSearch, trackBlogToolClicked, trackBlogTopicOpened, type BlogSurface } from '../lib/analytics'
+import { trackBlogFeedback, trackBlogFinderUsed, trackBlogPostOpened, trackBlogSearch, trackBlogToolClicked, trackBlogTopicOpened, type BlogSurface } from '../lib/analytics'
 import './blog/editorial.css'
 import { Explainer } from './blog/Explainer'
 import { Bars, Callout, Decision, Steps, Takeaways, Term } from './blog/EditorialBlocks'
@@ -48,8 +46,8 @@ import {
   filterBlogPosts,
   getBlogHubCopy,
   type BlogHubCopy,
-  type BlogSort,
 } from '../lib/blog-hub'
+import { cardImage, finderGuides, FINDER_TOPIC, tileTerm } from '../lib/blog-landing'
 
 // ─── Theme toggle button (shared by BlogList + PostView navs) ─────────────────
 
@@ -665,195 +663,115 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
 
 // ─── Post card (grid) ─────────────────────────────────────────────────────────
 
-function PostCard({ post, onClick, theme = 'dark', from, position, read, copy, lang = 'en' }: {
+/** The post's picture: a real capture when it has one, else its topic tile. */
+function PostThumb({ post, sizes, eager = false, className = '' }: {
   post: BlogPost
-  onClick: () => void
-  theme?: 'dark' | 'light'
-  from: BlogSurface
-  position?: number
-  read: Set<string>
-  copy: BlogHubCopy
-  lang?: string
+  sizes: string
+  eager?: boolean
+  className?: string
 }) {
-  const [showCover, setShowCover] = React.useState(true)
-  const badges = cardBadges(post, read, copy)
-  const touched = lastTouched(post)
+  const image = React.useMemo(() => cardImage(post), [post])
+  const [failed, setFailed] = React.useState(false)
+  if (!image || failed) {
+    const term = tileTerm(post)
+    const TopicIcon = TOPIC_ICONS[post.categorySlug] ?? Icons.FileIfc
+    return (
+      <span className={`ed-tile ${catColor(post.categorySlug)} ${className}`} aria-hidden="true">
+        {term ? <span className="ed-tile-term">{term}</span> : <TopicIcon size={34} strokeWidth={1.4} />}
+      </span>
+    )
+  }
   return (
-    <SpotlightCard
-      className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[rgba(10,132,129,0.4)] active:scale-[0.99] hover:-translate-y-[2px] transition-all duration-200 cursor-pointer overflow-hidden"
-      spotlightColor={theme === 'dark' ? 'rgba(10,132,129,0.10)' : 'rgba(10,132,129,0.08)'}
-    >
-      <a
-        href={postHref(post.slug, post.lang ?? 'en')}
-        onClick={(event) => {
-          trackBlogPostOpened({ from, lang, position })
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-          event.preventDefault()
-          onClick()
-        }}
-        className="flex flex-col h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset"
-      >
-        {/* Cover image strip. The covers restate the title as an image, so a
-            phone — where every pixel of height is scroll — skips them. */}
-        {showCover && (
-          <div className="relative hidden sm:block h-[138px] overflow-hidden bg-[var(--surface-2,#0e0e12)] flex-shrink-0">
-            <img
-              src={asset(post.slug)}
-              alt=""
-              width={1800}
-              height={945}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover object-center opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-              onError={() => setShowCover(false)}
-            />
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{ background: 'linear-gradient(to bottom, transparent 45%, var(--surface) 100%)' }}
-            />
-          </div>
-        )}
-
-        <div className="flex flex-col flex-1 p-4 sm:p-5">
-          {/* Category + at most two decision signals (new/updated, read, demo) */}
-          <div className="mb-3 flex flex-wrap items-center gap-1.5">
-            <span className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${catColor(post.categorySlug)}`}>
-              {post.category}
-            </span>
-            {badges.map((b) => <Badge key={b.label} {...b} />)}
-          </div>
-
-          {/* Title */}
-          <h3 className={`flex-1 text-[15px] font-semibold tracking-[-0.01em] leading-[1.35] text-[var(--text)] mb-2 transition-colors line-clamp-2 ${theme === 'dark' ? 'group-hover:text-white' : 'group-hover:text-[var(--accent-text)]'}`}>
-            {post.title}
-          </h3>
-
-          {/* Excerpt — 2 lines */}
-          <p className="text-[13px] leading-[1.6] text-[var(--text-dim)] line-clamp-2 mb-3">
-            {post.excerpt}
-          </p>
-
-          {/* Meta */}
-          <div className="flex items-center justify-between pt-3 border-t border-[var(--border)]">
-            <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-faint)]">
-              <time dateTime={touched}>{touched !== post.date ? `${copy.updatedBadge} · ` : ''}{formatDate(touched, lang)}</time>
-              <span aria-hidden="true">·</span>
-              <span>{post.readTimeMin} min</span>
-            </div>
-            <Icons.ArrowRight
-              size={12}
-              className="text-[var(--text-faint)] group-hover:text-[var(--accent-2)] group-hover:translate-x-0.5 transition-all"
-            />
-          </div>
-        </div>
-      </a>
-    </SpotlightCard>
+    <span className={`ed-thumb ${className}`}>
+      <img
+        src={asset(image.src)}
+        srcSet={image.srcSet?.map((s) => `${asset(s.src)} ${s.width}w`).join(', ')}
+        sizes={image.srcSet ? sizes : undefined}
+        alt=""
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+    </span>
   )
 }
 
-// ─── Featured card ────────────────────────────────────────────────────────────
+const TOPIC_ICONS: Record<string, typeof Icons.Check> = {
+  validation: Icons.Shield,
+  'export-fixes': Icons.Reset,
+  tools: Icons.GitCompare,
+  delivery: Icons.Folder,
+  privacy: Icons.Lock,
+  'digital-twins': Icons.Globe,
+}
 
-function FeaturedCard({ post, onClick, theme = 'dark', featuredLabel = 'FEATURED', readLabel = 'Read' }: {
+/** One quiet line under a title: new or read, how long, and when. */
+function PostMeta({ post, read, copy, lang, topic = false }: {
   post: BlogPost
-  onClick: () => void
-  theme?: 'dark' | 'light'
-  featuredLabel?: string
-  readLabel?: string
+  read: Set<string>
+  copy: BlogHubCopy
+  lang: string
+  topic?: boolean
 }) {
+  const touched = lastTouched(post)
+  const isRead = read.has(post.slug)
+  const fresh = freshness(post, TODAY)
   return (
-    <a
-      href={postHref(post.slug, post.lang ?? 'en')}
-      onClick={(event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        event.preventDefault()
-        onClick()
-      }}
-      className="group block relative rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[rgba(10,132,129,0.5)] transition-all duration-200 cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-      aria-label={post.title}
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--text-faint)]">
+      {isRead
+        ? <span className="inline-flex items-center gap-1 font-semibold text-[var(--ok)]"><Icons.Check size={12} strokeWidth={2.4} aria-hidden="true" />{copy.readBadge}</span>
+        : fresh && <span className="font-semibold text-[var(--accent-2)]">{fresh === 'new' ? copy.newBadge : copy.updatedBadge}</span>}
+      {topic && <span className="text-[var(--text-dim)]">{post.category}</span>}
+      <span>{post.readTimeMin} min</span>
+      <time dateTime={touched} className={topic ? '' : 'hidden sm:inline'}>{formatDate(touched, lang)}</time>
+    </span>
+  )
+}
+
+interface PostItemProps {
+  post: BlogPost
+  from: BlogSurface
+  position: number
+  read: Set<string>
+  copy: BlogHubCopy
+  lang: string
+  onNavigate: (slug: string) => void
+}
+
+/** Picture, title, one line of facts. The title says what the excerpt would. */
+function PostCard({ post, from, position, read, copy, lang, onNavigate }: PostItemProps) {
+  return (
+    <PostLink post={post} from={from} position={position} onNavigate={onNavigate} className="ed-card ed-focus group">
+      <PostThumb post={post} sizes="(min-width: 1024px) 350px, (min-width: 640px) 45vw, 112px" className="ed-card-thumb" />
+      <span className="block min-w-0">
+        <span role="heading" aria-level={3} className="block text-[16px] sm:text-[17px] font-semibold leading-[1.35] tracking-[-0.012em] text-[var(--text)] line-clamp-3 group-hover:text-[var(--accent-2)]">
+          {post.title}
+        </span>
+        <span className="mt-1.5 block"><PostMeta post={post} read={read} copy={copy} lang={lang} /></span>
+      </span>
+    </PostLink>
+  )
+}
+
+/** The one large story on a page: the latest on the index, the pillar on a hub. */
+function LeadCard({ post, from, read, copy, lang, onNavigate, wide = false }: Omit<PostItemProps, 'position'> & { wide?: boolean }) {
+  return (
+    <PostLink
+      post={post}
+      from={from}
+      position={0}
+      onNavigate={onNavigate}
+      className={`ed-focus group block ${wide ? 'lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-9' : ''}`}
     >
-      {/* Accent gradient overlay on hover */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-10"
-        style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(10,132,129,0.07) 0%, transparent 65%)' }}
-      />
-
-      {/* Mobile hero image strip — shown only on mobile */}
-      <div className="sm:hidden relative h-[130px] overflow-hidden bg-black">
-        <img
-          src={asset(post.slug)}
-          alt={`${post.title} — IFC Viewer Online featured article cover`}
-          width={1800}
-          height={945}
-          loading="eager"
-          decoding="async"
-          className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-        />
-        <div
-          className="absolute inset-0"
-          style={{ background: 'linear-gradient(to bottom, transparent 30%, var(--surface) 100%)' }}
-        />
-      </div>
-
-      {/* Content + desktop image layout */}
-      <div className="sm:grid sm:grid-cols-[1fr_300px] lg:grid-cols-[1fr_380px]">
-        {/* Text column */}
-        <div className="relative flex flex-col gap-3 sm:gap-4 p-5 sm:p-8 z-20">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-[rgba(10,132,129,0.35)] bg-[rgba(10,132,129,0.10)] text-[10px] font-mono font-bold text-[var(--accent-2)] tracking-wider">
-              {featuredLabel}
-            </span>
-            <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider ${catColor(post.categorySlug)}`}>
-              {post.category.toUpperCase()}
-            </span>
-          </div>
-
-          <h3
-            className={`font-semibold tracking-[-0.03em] leading-[1.2] text-[var(--text)] transition-colors ${theme === 'dark' ? 'group-hover:text-white' : 'group-hover:text-[var(--accent-text)]'}`}
-            style={{ fontSize: 'clamp(18px, 4vw, 28px)' }}
-          >
-            {post.title}
-          </h3>
-
-          <p className="text-[13.5px] sm:text-[14.5px] leading-[1.7] text-[var(--text-dim)] line-clamp-3 sm:line-clamp-none">
-            {post.excerpt}
-          </p>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mt-1">
-            <div className="flex items-center gap-1.5 text-[11px] sm:text-[11.5px] text-[var(--text-faint)]">
-              <div className="w-[16px] h-[16px] rounded-full bg-[rgba(10,132,129,0.2)] flex items-center justify-center text-[8px] font-bold text-[var(--accent-2)] shrink-0">
-                {post.author.charAt(0)}
-              </div>
-              <span>{post.author}</span>
-              <span>·</span>
-              <span>{formatDate(post.date)}</span>
-              <span>·</span>
-              <span>{post.readTimeMin} min</span>
-            </div>
-            <span className="inline-flex items-center gap-1.5 h-8 sm:h-[34px] px-3 sm:px-4 rounded-lg bg-[var(--accent)] text-white text-[12px] sm:text-[12.5px] font-semibold group-hover:brightness-110 transition-all">
-              {readLabel}
-              <Icons.ArrowRight size={11} />
-            </span>
-          </div>
-        </div>
-
-        {/* Desktop hero image column */}
-        <div className="hidden sm:block relative overflow-hidden bg-black border-l border-[var(--border)]">
-          <img
-            src={asset(post.slug)}
-            alt={`${post.title} — IFC Viewer Online featured article cover`}
-            width={1800}
-            height={945}
-            loading="eager"
-            decoding="async"
-            className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500"
-          />
-          <div
-            className="absolute inset-0"
-            style={{ background: 'linear-gradient(to right, var(--surface) 0%, transparent 35%)' }}
-          />
-        </div>
-      </div>
-    </a>
+      <PostThumb post={post} eager sizes="(min-width: 1024px) 640px, 100vw" className="aspect-[16/9] w-full rounded-2xl" />
+      <span className={`block mt-4 ${wide ? 'lg:mt-0' : ''}`}>
+        <span role="heading" aria-level={3} className="block max-w-[26em] text-[22px] sm:text-[27px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--text)] text-balance group-hover:text-[var(--accent-2)]">
+          {post.title}
+        </span>
+        {wide && <span className="mt-3 hidden lg:block text-[15.5px] leading-[1.6] text-[var(--text-dim)] line-clamp-3">{post.excerpt}</span>}
+        <span className="mt-2.5 block"><PostMeta post={post} read={read} copy={copy} lang={lang} topic /></span>
+      </span>
+    </PostLink>
   )
 }
 
@@ -862,7 +780,7 @@ function FeaturedCard({ post, onClick, theme = 'dark', featuredLabel = 'FEATURED
 /** Free-handbook shelf on the blog index — real links, so it also feeds /ebook. */
 function EbookBanner() {
   return (
-    <div className="mt-4 sm:mt-5 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-1">
+    <div className="mt-4 sm:mt-5 grid gap-3 sm:gap-4 sm:grid-cols-2">
       {EBOOKS.filter((book) => !book.paid).map((book) => (
         <a
           key={book.id}
@@ -885,7 +803,6 @@ function EbookBanner() {
             <p className="mt-1 text-[15px] sm:text-[16px] font-semibold tracking-tight text-[var(--text)]">
               {book.title}
             </p>
-            <p className="mt-1.5 text-[13px] leading-[1.6] text-[var(--text-dim)]">{book.blurb}</p>
             <span className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--accent-2)]">
               Get it free
               <Icons.ArrowRight size={12} aria-hidden="true" />
@@ -897,49 +814,16 @@ function EbookBanner() {
   )
 }
 
-function LabCard({ post, label, cta, onClick }: { post: BlogPost; label: string; cta: string; onClick: () => void }) {
-  return (
-    <a
-      href={postHref(post.slug, post.lang ?? 'en')}
-      onClick={(event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        event.preventDefault()
-        onClick()
-      }}
-      className="group relative min-h-[260px] overflow-hidden rounded-2xl border border-[var(--border)] bg-black cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-    >
-      <img
-        src={asset(post.slug)}
-        alt={`${post.title} — ${label}`}
-        width={1800}
-        height={945}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 w-full h-full object-cover opacity-75 transition-opacity duration-300 group-hover:opacity-90"
-      />
-      <span className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(5,7,12,.08),rgba(5,7,12,.94)_78%)]" aria-hidden="true" />
-      <span className="relative z-10 flex min-h-[260px] flex-col justify-end p-5">
-        <span className="mb-2 font-mono text-[9px] font-bold tracking-[0.14em] text-cyan-300">{label}</span>
-        <span className="text-[16px] font-semibold leading-[1.35] text-white">{post.title}</span>
-        <span className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-cyan-200">
-          {cta}<Icons.ArrowRight size={12} aria-hidden="true" />
-        </span>
-      </span>
-    </a>
-  )
-}
-
 function BlogFaqSection({ title, description, faqs }: {
   title: string
   description: string
   faqs: Array<{ q: string; a: string }>
 }) {
-  const [open, setOpen] = React.useState<number | null>(0)
+  const [open, setOpen] = React.useState<number | null>(null)
   return (
     <section className="border-t border-[var(--border)] bg-[var(--surface)]" aria-labelledby="blog-faq-title">
       <div className="max-w-[920px] mx-auto px-4 sm:px-7 py-12 sm:py-16">
         <div className="max-w-[620px]">
-          <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-[var(--accent-2)]">FAQ</p>
           <h2 id="blog-faq-title" className="mt-2 text-[24px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[var(--text)]">{title}</h2>
           <p className="mt-3 text-[14px] sm:text-[15px] leading-[1.7] text-[var(--text-dim)]">{description}</p>
         </div>
@@ -977,33 +861,8 @@ function BlogFaqSection({ title, description, faqs }: {
 
 const TODAY = new Date()
 
-/** Only what helps decide whether to read: freshness first, then read, then demo. */
-function cardBadges(post: BlogPost, read: Set<string>, copy: BlogHubCopy): Array<{ label: string; tone: 'accent' | 'ok' | 'demo' }> {
-  const out: Array<{ label: string; tone: 'accent' | 'ok' | 'demo' }> = []
-  const fresh = freshness(post, TODAY)
-  if (fresh === 'new') out.push({ label: copy.newBadge, tone: 'accent' })
-  else if (fresh === 'updated') out.push({ label: copy.updatedBadge, tone: 'accent' })
-  if (read.has(post.slug)) out.push({ label: copy.readBadge, tone: 'ok' })
-  else if (hasDemo(post)) out.push({ label: copy.demoBadge, tone: 'demo' })
-  return out.slice(0, 2)
-}
-
 function hasDemo(post: BlogPost): boolean {
   return post.content.some((b) => b.type === 'spatial-demo' || b.type === 'tool-demo' || b.type === 'ifc-demo' || b.type === 'embed-configurator' || b.type === 'foldable-check' || b.type === 'sketch-demo')
-}
-
-function Badge({ label, tone }: { label: string; tone: 'accent' | 'ok' | 'demo' }) {
-  const cls = tone === 'ok'
-    ? 'text-[var(--ok)] border-[color-mix(in_srgb,var(--ok)_35%,var(--border))]'
-    : tone === 'demo'
-      ? 'text-[var(--text-dim)] border-[var(--border-strong)]'
-      : 'text-[var(--accent-2)] border-[color-mix(in_srgb,var(--accent)_45%,var(--border))]'
-  return (
-    <span className={`inline-flex h-5 items-center gap-1 rounded-full border px-2 text-[10.5px] font-semibold ${cls}`}>
-      {tone === 'ok' && <Icons.Check size={10} strokeWidth={2.4} aria-hidden="true" />}
-      {label}
-    </span>
-  )
 }
 
 /** SPA link to a post, with the surface it was opened from for analytics. */
@@ -1032,80 +891,127 @@ function PostLink({ post, from, position, onNavigate, className, children }: {
   )
 }
 
-/** A compact, text-first row: for lists where the reader scans titles. */
-function PostRow({ post, from, position, copy, read, onNavigate, lang }: {
-  post: BlogPost
-  from: BlogSurface
-  position: number
-  copy: BlogHubCopy
-  read: Set<string>
-  onNavigate: (slug: string) => void
-  lang: string
-}) {
-  const badges = cardBadges(post, read, copy)
-  const touched = lastTouched(post)
+/** Small picture + title: for short lists the reader scans in one look. */
+function PostRow({ post, from, position, copy, read, onNavigate, lang }: PostItemProps) {
   return (
-    <li className="py-3.5 first:pt-0 last:pb-0">
-      <PostLink post={post} from={from} position={position} onNavigate={onNavigate} className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-[var(--text-faint)]">
-          <span className={`inline-flex rounded-full px-2 py-px text-[10px] font-semibold ${catColor(post.categorySlug)}`}>{post.category}</span>
-          <time dateTime={touched}>{touched !== post.date ? `${copy.updatedBadge} · ` : ''}{formatDate(touched, lang)}</time>
-          <span aria-hidden="true">·</span>
-          <span>{post.readTimeMin} min</span>
-          {badges.map((b) => <Badge key={b.label} {...b} />)}
-        </span>
-        <span className="mt-1 block text-[15px] font-semibold leading-snug tracking-[-0.01em] text-[var(--text)] group-hover:text-[var(--accent-2)]">
-          {post.title}
+    <li>
+      <PostLink post={post} from={from} position={position} onNavigate={onNavigate} className="ed-row ed-focus group">
+        <PostThumb post={post} sizes="112px" className="ed-row-thumb" />
+        <span className="block min-w-0">
+          <span className="block text-[15.5px] sm:text-[16px] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--text)] line-clamp-3 sm:line-clamp-2 group-hover:text-[var(--accent-2)]">
+            {post.title}
+          </span>
+          <span className="mt-1 block"><PostMeta post={post} read={read} copy={copy} lang={lang} /></span>
         </span>
       </PostLink>
     </li>
   )
 }
 
-/**
- * The hero's animated canvas is decoration, so it must never compete with the
- * content for the first paint or for a phone's battery: it mounts only on a
- * wide screen, without reduced motion, once the page is idle. Everyone else
- * gets the static gradient, which is also what shows until it mounts.
- */
-function HeroBackdrop({ theme }: { theme: 'dark' | 'light' }) {
-  const [live, setLive] = React.useState(false)
-  React.useEffect(() => {
-    const mq = window.matchMedia?.('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
-    if (!mq?.matches) return
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setLive(true), { timeout: 2500 })
-      return () => w.cancelIdleCallback?.(id)
-    }
-    const t = window.setTimeout(() => setLive(true), 1200)
-    return () => window.clearTimeout(t)
-  }, [])
+const JOURNEY_ICONS: Record<string, typeof Icons.Check> = {
+  start: Icons.FileIfc,
+  validate: Icons.Shield,
+  repair: Icons.Reset,
+  deliver: Icons.Folder,
+  choose: Icons.GitCompare,
+  spatial: Icons.Globe,
+}
 
-  const staticBg = theme === 'dark'
-    ? 'radial-gradient(ellipse 80% 70% at 15% 0%, rgba(10,132,129,0.22), transparent 60%), radial-gradient(ellipse 60% 60% at 90% 10%, rgba(34,211,238,0.08), transparent 60%)'
-    : 'radial-gradient(ellipse 80% 70% at 15% 0%, rgba(0,105,106,0.14), transparent 60%), linear-gradient(180deg, #eef0ff 0%, var(--bg) 100%)'
+/**
+ * For the reader who has a problem but not the words to search for it: pick
+ * the job, get three answers in place. No navigation and no scroll until they
+ * have seen something worth opening.
+ */
+function Finder({ posts, topics, lang, copy, read, onOpenTopic, onNavigate }: {
+  posts: BlogPost[]
+  topics: Topic[]
+  lang: string
+  copy: BlogHubCopy
+  read: Set<string>
+  onOpenTopic: (slug: string, from: BlogSurface) => void
+  onNavigate: (slug: string) => void
+}) {
+  const [activeId, setActiveId] = React.useState(copy.journeys[0].id)
+  const tabsRef = React.useRef<HTMLDivElement>(null)
+  const active = copy.journeys.find((j) => j.id === activeId) ?? copy.journeys[0]
+  const guides = React.useMemo(() => finderGuides(posts, active), [posts, active])
+  const topic = topics.find((t) => t.slug === FINDER_TOPIC[active.id])
+
+  const pick = (id: string) => {
+    if (id === active.id) return
+    setActiveId(id)
+    trackBlogFinderUsed({ journey: id, lang })
+  }
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
+    if (!step) return
+    event.preventDefault()
+    const n = copy.journeys.length
+    const next = copy.journeys[(copy.journeys.indexOf(active) + step + n) % n]
+    pick(next.id)
+    tabsRef.current?.querySelector<HTMLElement>(`#finder-tab-${next.id}`)?.focus()
+  }
 
   return (
-    <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-      <div className="absolute inset-0" style={{ background: staticBg }} />
-      {live && theme === 'dark' && (
-        <div className="absolute inset-0 opacity-70">
-          <FaultyTerminal
-            scale={2.2} gridMul={[3, 1]} digitSize={1.0} timeScale={0.15} tint="#0A8481"
-            scanlineIntensity={0.7} glitchAmount={0.9} flickerAmount={0.6} noiseAmp={0.9} brightness={0.55}
-            mouseReact={true} mouseStrength={0.35} curvature={0} chromaticAberration={0} pageLoadAnimation={false}
-            className="w-full h-full"
-          />
+    <section className="ed-finder mt-12 sm:mt-16" aria-labelledby="blog-finder-title">
+      <SectionHeading id="blog-finder-title" title={copy.finderTitle} />
+      <div className="mt-5 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-10">
+        <div ref={tabsRef} role="tablist" aria-labelledby="blog-finder-title" onKeyDown={onKeyDown} className="ed-finder-tabs">
+          {copy.journeys.map((journey) => {
+            const JourneyIcon = JOURNEY_ICONS[journey.id] ?? Icons.FileIfc
+            const selected = journey.id === active.id
+            return (
+              <button
+                key={journey.id}
+                id={`finder-tab-${journey.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls="finder-panel"
+                tabIndex={selected ? 0 : -1}
+                onClick={() => pick(journey.id)}
+                className="ed-finder-tab ed-focus"
+              >
+                <JourneyIcon size={18} aria-hidden="true" className="shrink-0" />
+                {journey.title}
+              </button>
+            )
+          })}
         </div>
-      )}
-      {live && theme === 'light' && (
-        <div className="absolute inset-0" style={{ opacity: 0.6 }}>
-          <SoftAurora color1="#00696A" color2="#6B7FE8" brightness={0.45} speed={0.25} scale={1.2} bandHeight={0.52} bandSpread={0.9} noiseAmplitude={0.8} layerOffset={0.8} />
+        <div id="finder-panel" role="tabpanel" aria-labelledby={`finder-tab-${active.id}`}>
+          <ul key={active.id} className="ed-fade-in space-y-1" role="list">
+            {guides.map((post, i) => (
+              <PostRow key={post.slug} post={post} from="finder" position={i} copy={copy} read={read} lang={lang} onNavigate={onNavigate} />
+            ))}
+          </ul>
+          {topic && <TopicLink topic={topic} lang={lang} copy={copy} from="finder" onOpenTopic={onOpenTopic} />}
         </div>
-      )}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 40%, var(--bg) 100%)' }} />
-    </div>
+      </div>
+    </section>
+  )
+}
+
+/** "Explore topic: Validation" — the way on to a topic's own page. */
+function TopicLink({ topic, lang, copy, from, onOpenTopic }: {
+  topic: Topic
+  lang: string
+  copy: BlogHubCopy
+  from: BlogSurface
+  onOpenTopic: (slug: string, from: BlogSurface) => void
+}) {
+  return (
+    <a
+      href={topicHref(topic.slug, lang)}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+        e.preventDefault()
+        onOpenTopic(topic.slug, from)
+      }}
+      className="ed-focus mt-2 inline-flex min-h-11 items-center gap-1.5 text-[14.5px] font-semibold text-[var(--accent-2)] hover:underline underline-offset-4"
+    >
+      {copy.exploreTopic}: {topic.label}
+      <Icons.ArrowRight size={14} aria-hidden="true" />
+    </a>
   )
 }
 
@@ -1128,54 +1034,6 @@ function topicHref(slug: string, lang: string): string {
 
 function blogHomeHref(lang: string): string {
   return `${BASE}${lang === 'en' ? '' : `${lang}/`}blog/`
-}
-
-/** A topic entry: the hub link, and its two most-referenced guides as direct routes. */
-function TopicCard({ topic, lang, copy, onOpenTopic, onNavigate, inbound }: {
-  topic: Topic
-  lang: string
-  copy: BlogHubCopy
-  onOpenTopic: (slug: string, from: BlogSurface) => void
-  onNavigate: (slug: string) => void
-  inbound: Map<string, number>
-}) {
-  const top = [...topic.posts].sort((a, b) => (inbound.get(b.slug) ?? 0) - (inbound.get(a.slug) ?? 0) || b.date.localeCompare(a.date)).slice(0, 2)
-  return (
-    <article className="relative flex h-full flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <span className={`inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${catColor(topic.slug)}`}>{topic.label}</span>
-        <span className="text-[11.5px] tabular-nums text-[var(--text-faint)]">{copy.topicGuides(topic.posts.length)}</span>
-      </div>
-      <h3 className="mt-3 text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[var(--text)]">
-        <a
-          href={topicHref(topic.slug, lang)}
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
-            e.preventDefault()
-            onOpenTopic(topic.slug, 'topic_card')
-          }}
-          // Phone: stretched over the whole card (one big target). From sm up
-          // the card also holds direct guide links, so only the title links.
-          className="hover:text-[var(--accent-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded after:absolute after:inset-0 after:content-[''] sm:after:hidden"
-        >
-          {topic.copy.title}
-        </a>
-      </h3>
-      {/* Phone: the card is a compact route (label, title, count); the intro and
-          the two direct guides appear from sm up, where there is room to scan. */}
-      <p className="mt-1.5 hidden sm:block text-[13px] leading-[1.6] text-[var(--text-dim)] line-clamp-3">{topic.copy.intro}</p>
-      <ul className="mt-3 hidden sm:block space-y-1.5 border-t border-[var(--border)] pt-3" role="list">
-        {top.map((p) => (
-          <li key={p.slug}>
-            <PostLink post={p} from="topic_card" onNavigate={onNavigate} className="group flex items-start gap-2 text-[13px] leading-snug text-[var(--text)] hover:text-[var(--accent-2)]">
-              <Icons.ArrowRight size={12} aria-hidden="true" className="mt-[3px] shrink-0 text-[var(--text-faint)] group-hover:text-[var(--accent-2)]" />
-              <span className="line-clamp-2">{p.title}</span>
-            </PostLink>
-          </li>
-        ))}
-      </ul>
-    </article>
-  )
 }
 
 function ToolLinks({ tools, lang, from }: { tools: BlogTool[]; lang: string; from: BlogSurface }) {
@@ -1205,18 +1063,21 @@ function ToolLinks({ tools, lang, from }: { tools: BlogTool[]; lang: string; fro
 
 // ─── Blog list ────────────────────────────────────────────────────────────────
 //
-// The landing is organised around what the reader came to do, in the order a
-// phone reaches it (see docs/BLOG_LANDING.md):
+// In the order a reader needs it (see docs/BLOG_LANDING.md):
 //
-//   1. hero — what this is, a search, and real questions as shortcuts
-//   2. picked for you — only for a returning reader (read history)
-//   3. start here — the editor's pick + the most-referenced guides
-//   4. explore by topic — each topic is a real, indexable hub page
-//   5. new and updated — for the reader who comes back
-//   6. handbooks (EN) and the 3D lab — the two conversion surfaces
-//   7. the full library — search, topic filter, sort
+//   1. masthead: what this is and the search, kept short so that…
+//   2. …the latest articles are on the first screen
+//   3. finder: pick the problem, get three answers in place
+//   4. picked for you: only for a returning reader (read history)
+//   5. see it working: real captures, for whoever is just looking
+//   6. the library: by topic, nine at a time
 //
-// While a search or filter is active, 2–6 step aside so results come first.
+// While a search is active only its results show, right under the box.
+
+/** Cards per step: rows stay full in one, two and three columns. */
+const PAGE_SIZE = 12
+/** One lead story and four rows beside it. */
+const LATEST = 5
 
 const TOPIC_PATH_RE = /\/blog\/topic\/([^/]+)\/?$/
 
@@ -1233,7 +1094,6 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   onToggleLandingTheme: () => void
 }) {
   const posts    = React.useMemo(() => listedPosts(getBlogPostsByLang(lang)), [lang])
-  const featured = React.useMemo(() => getFeaturedPost(lang), [lang])
   const copy     = React.useMemo(() => getBlogHubCopy(lang), [lang])
   const chrome   = editorialCopy(lang).post
   const topics   = React.useMemo(() => topicsFor(posts, lang), [posts, lang])
@@ -1244,9 +1104,9 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   const [query, setQuery] = React.useState('')
   const deferredQuery = React.useDeferredValue(query)
   const [category, setCategory] = React.useState('all')
-  const [sort, setSort] = React.useState<BlogSort>('newest')
+  const [shown, setShown] = React.useState(PAGE_SIZE)
   const searchRef = React.useRef<HTMLInputElement>(null)
-  const resultsRef = React.useRef<HTMLDivElement>(null)
+  const gridRef = React.useRef<HTMLDivElement>(null)
 
   // Read history is per-browser and only known after mount.
   React.useEffect(() => { setRead(readHistory()) }, [])
@@ -1273,10 +1133,30 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     return [...found.entries()].sort((a, b) => a[1].localeCompare(b[1]))
   }, [posts])
   const filteredPosts = React.useMemo(
-    () => filterBlogPosts(posts, { query: deferredQuery, category, sort }),
-    [posts, deferredQuery, category, sort],
+    () => filterBlogPosts(posts, { query: deferredQuery, category }),
+    [posts, deferredQuery, category],
   )
-  const hasFilters = query.trim().length > 0 || category !== 'all'
+  const searching = query.trim().length > 0
+  // Unfiltered, the library carries on from the latest articles above it.
+  const libraryPosts = React.useMemo(() => {
+    if (searching || category !== 'all') return filteredPosts
+    const above = new Set(whatsNew(posts, LATEST).map((p) => p.slug))
+    return filteredPosts.filter((p) => !above.has(p.slug))
+  }, [searching, category, filteredPosts, posts])
+  const visiblePosts = libraryPosts.slice(0, shown)
+  const activeTopic = topics.find((t) => t.slug === category)
+
+  // A new search or topic starts from its first page.
+  React.useEffect(() => { setShown(PAGE_SIZE) }, [deferredQuery, category])
+
+  const showMore = () => {
+    const firstNew = shown
+    setShown(shown + PAGE_SIZE)
+    // Keyboard and screen-reader users continue from the first card added.
+    window.requestAnimationFrame(() => {
+      gridRef.current?.querySelectorAll<HTMLElement>('a')[firstNew]?.focus({ preventScroll: true })
+    })
+  }
 
   // Search analytics: one event per settled query, never the text itself.
   React.useEffect(() => {
@@ -1286,11 +1166,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     return () => window.clearTimeout(t)
   }, [deferredQuery, filteredPosts.length, lang])
 
-  const foundational = React.useMemo(
-    () => foundationalPosts(posts.filter((p) => p.slug !== featured.slug), 2, posts),
-    [posts, featured.slug],
-  )
-  const fresh = React.useMemo(() => whatsNew(posts, 5), [posts])
+  const [lead, ...latest] = React.useMemo(() => whatsNew(posts, LATEST), [posts])
   const picked = React.useMemo(() => {
     if (read.size === 0) return []
     // Recommend from the most recently published posts the reader has read.
@@ -1306,24 +1182,21 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     }
     return out.slice(0, 3)
   }, [posts, read])
-  const spatialTopic = topics.find((t) => t.slug === 'digital-twins')
-  const spatialPosts = React.useMemo(
-    () => posts.filter((p) => p.categorySlug === 'digital-twins' && hasDemo(p)).slice(0, 3),
-    [posts],
-  )
-  const demoCount = posts.filter(hasDemo).length
-
-  const revealResults = React.useCallback(() => {
-    window.requestAnimationFrame(() => {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
-    })
-  }, [])
+  // Articles with a demo to open and a real capture to show, not already above.
+  const working = React.useMemo(() => {
+    const above = new Set(whatsNew(posts, LATEST).map((p) => p.slug))
+    const seen = new Set<string>()
+    return posts.filter((p) => {
+      const src = cardImage(p)?.src
+      if (p.categorySlug !== 'digital-twins' || !hasDemo(p) || above.has(p.slug) || !src || seen.has(src)) return false
+      seen.add(src)
+      return true
+    }).slice(0, 3)
+  }, [posts])
 
   const clearFilters = () => {
     setQuery('')
     setCategory('all')
-    setSort('newest')
     searchRef.current?.focus()
   }
 
@@ -1377,8 +1250,8 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   }, [lang, topic])
 
   const navBg = landingTheme === 'dark'
-    ? 'bg-[rgba(10,10,14,0.88)]'
-    : 'bg-[rgba(244,243,240,0.92)]'
+    ? 'bg-[rgba(10,10,14,0.96)]'
+    : 'bg-[rgba(244,243,240,0.96)]'
 
   const nav = (
     <nav className={`lp-sticky-nav sticky top-0 z-20 border-b border-[var(--border)] backdrop-blur-[14px] ${navBg}`}>
@@ -1433,7 +1306,6 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
           copy={copy}
           read={read}
           inbound={inbound}
-          theme={landingTheme}
           onOpenTopic={openTopic}
           onNavigateToPost={onNavigateToPost}
         />
@@ -1451,187 +1323,86 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     >
       {nav}
 
-      {/* ── 1. Hero: what this is, and the fastest way in ── */}
-      <header className="relative overflow-hidden border-b border-[var(--border)]">
-        <HeroBackdrop theme={landingTheme} />
-        <div className="relative max-w-[1120px] mx-auto px-4 sm:px-7 pt-7 sm:pt-[52px] pb-7 sm:pb-12 z-10">
-          <p className="inline-flex items-center gap-2 mb-3 sm:mb-4 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[11px] font-mono text-[var(--text-faint)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-            {copy.eyebrow}
-          </p>
-
-          {/* Static on purpose: the heading is the page's largest text — its
-              LCP element — and must paint at once, not fade in from a blur. */}
-          <h1
-            className="font-semibold tracking-[-0.035em] leading-[1.1] text-[var(--text)] mb-3 sm:mb-4 max-w-[680px]"
-            style={{ fontSize: 'clamp(28px, 7vw, 52px)' }}
-          >
-            <span className="block">{copy.heroLead}</span>
-            <span className="block text-[var(--accent-2)]">{copy.heroAccent}</span>
-          </h1>
-
-          <p className="text-[14.5px] sm:text-[16px] leading-[1.65] text-[var(--text-dim)] max-w-[560px]">
-            {copy.heroDescription}
-          </p>
-
-          <form
-            role="search"
-            className="mt-5 sm:mt-7 max-w-[720px]"
-            onSubmit={(event) => { event.preventDefault(); revealResults() }}
-          >
-            <label htmlFor="blog-search" className="sr-only">{copy.searchLabel}</label>
-            <div className="relative">
-              <Icons.Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" aria-hidden="true" />
-              <input
-                ref={searchRef}
-                id="blog-search"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={copy.searchPlaceholder}
-                autoComplete="off"
-                enterKeyHint="search"
-                className="w-full h-14 sm:h-[60px] rounded-2xl border border-[var(--border-strong)] bg-[color:var(--surface)] pl-12 pr-14 sm:pr-24 text-[16px] text-[var(--text)] placeholder:text-[var(--text-faint)] shadow-[0_18px_50px_rgba(0,0,0,.18)] outline-none transition-colors focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(10,132,129,.24)]"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => { setQuery(''); searchRef.current?.focus() }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-xl text-[var(--text-faint)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                  aria-label={copy.clearFilters}
-                >
-                  <Icons.X size={16} aria-hidden="true" />
-                </button>
-              ) : (
-                <kbd className="hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 items-center h-8 px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] font-mono text-[10px] text-[var(--text-faint)]">{copy.searchHint}</kbd>
-              )}
-            </div>
-          </form>
-
-          {/* Real questions as one-tap routes — for the reader who knows the
-              problem but not our vocabulary. Scrolls sideways on a phone. */}
-          <div className="mt-3.5 max-w-[720px]">
-            <p className="sr-only">{copy.questionsLabel}</p>
-            <ul className="ed-chips" role="list">
-              {copy.questions.map((question) => (
-                <li key={question.label}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (question.intent === 'spatial' && spatialTopic) { openTopic(spatialTopic.slug, 'library'); return }
-                      setQuery(question.query ?? '')
-                      setCategory('all')
-                      revealResults()
-                    }}
-                    className="ed-chip ed-focus"
-                  >
-                    {question.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
+      {/* ── 1. Masthead ── */}
+      <header className="max-w-[1120px] mx-auto px-4 sm:px-7 pt-6 sm:pt-9 grid gap-4 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-end lg:gap-10">
+        <h1 className="text-[26px] sm:text-[34px] font-semibold leading-[1.12] tracking-[-0.032em] text-[var(--text)] text-balance">
+          {copy.heroLead} <span className="text-[var(--accent-2)]">{copy.heroAccent}</span>
+        </h1>
+        <form role="search" onSubmit={(event) => { event.preventDefault(); searchRef.current?.blur() }}>
+          <label htmlFor="blog-search" className="sr-only">{copy.searchLabel}</label>
+          <div className="relative">
+            <Icons.Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" aria-hidden="true" />
+            <input
+              ref={searchRef}
+              id="blog-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={copy.searchPlaceholder}
+              autoComplete="off"
+              enterKeyHint="search"
+              className="ed-search w-full h-12 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] pl-11 pr-12 text-[16px] text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none transition-colors focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(10,132,129,.28)]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => { setQuery(''); searchRef.current?.focus() }}
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-full text-[var(--text-faint)] hover:text-[var(--text)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                aria-label={copy.clearFilters}
+              >
+                <Icons.X size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
-
-          <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[11.5px] sm:text-[12px] text-[var(--text-faint)]">
-            <div className="flex items-baseline gap-1.5"><dt className="order-2">{copy.guidesStat}</dt><dd className="font-mono font-bold text-[var(--text)]">{posts.length}</dd></div>
-            <div className="flex items-baseline gap-1.5"><dt className="order-2">{copy.topicsStat}</dt><dd className="font-mono font-bold text-[var(--text)]">{categories.length}</dd></div>
-            <div className="flex items-baseline gap-1.5"><dt className="order-2">{copy.demosStat}</dt><dd className="font-mono font-bold text-[var(--text)]">{demoCount}</dd></div>
-          </dl>
-        </div>
+        </form>
       </header>
 
-      <main className="max-w-[1120px] mx-auto px-4 sm:px-7 py-8 sm:py-14">
-        {!hasFilters && (
+      <main className="max-w-[1120px] mx-auto px-4 sm:px-7 pt-6 sm:pt-8 pb-14 sm:pb-20">
+        {!searching && (
           <>
-            {/* ── 2. Returning reader ── */}
-            {picked.length > 0 && (
-              <section className="mb-12 sm:mb-16" aria-labelledby="blog-continue-title">
-                <SectionHeading id="blog-continue-title" title={copy.continueTitle} description={copy.continueDescription} />
-                <div className="mt-5 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {picked.map((post, i) => (
-                    <PostCard key={post.slug} post={post} from="continue" position={i} read={read} copy={copy} lang={lang} onClick={() => onNavigateToPost(post.slug)} theme={landingTheme} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* ── 3. Start here ── */}
-            <section aria-labelledby="blog-featured-title">
-              <SectionHeading id="blog-featured-title" title={copy.startHereTitle} description={copy.startHereDescription} />
-              <div className="mt-5 grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-                <FeaturedCard
-                  post={featured}
-                  onClick={() => { trackBlogPostOpened({ from: 'start_here', lang, position: 0 }); onNavigateToPost(featured.slug) }}
-                  theme={landingTheme}
-                  featuredLabel={copy.editorsPick.toUpperCase()}
-                  readLabel={chrome.read}
-                />
-                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-faint)]">{copy.foundationalLabel}</p>
-                  <ul className="mt-3 divide-y divide-[var(--border)]" role="list">
-                    {foundational.map((post, i) => (
-                      <PostRow key={post.slug} post={post} from="start_here" position={i + 1} copy={copy} read={read} lang={lang} onNavigate={onNavigateToPost} />
+            {/* ── 2. Latest ── */}
+            {lead && (
+              <section aria-labelledby="blog-new-title">
+                <h2 id="blog-new-title" className="sr-only">{copy.whatsNewTitle}</h2>
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
+                  <LeadCard post={lead} from="whats_new" read={read} copy={copy} lang={lang} onNavigate={onNavigateToPost} />
+                  <ul className="space-y-1 lg:-mt-2.5" role="list">
+                    {latest.map((post, i) => (
+                      <PostRow key={post.slug} post={post} from="whats_new" position={i + 1} copy={copy} read={read} lang={lang} onNavigate={onNavigateToPost} />
                     ))}
                   </ul>
                 </div>
-              </div>
-            </section>
+              </section>
+            )}
 
-            {/* ── 4. Topics — each a real page ── */}
-            {/* One topic is not a choice — it stays linked from the lab and footer. */}
-            {topics.length > 1 && (
-              <section className="mt-12 sm:mt-16" aria-labelledby="blog-topics-title">
-                <SectionHeading id="blog-topics-title" title={copy.topicsTitle} description={copy.topicsDescription} />
-                <div className="mt-5 grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {topics.map((t) => (
-                    <TopicCard key={t.slug} topic={t} lang={lang} copy={copy} inbound={inbound} onOpenTopic={openTopic} onNavigate={onNavigateToPost} />
+            {/* ── 3. Finder ── */}
+            <Finder posts={posts} topics={topics} lang={lang} copy={copy} read={read} onOpenTopic={openTopic} onNavigate={onNavigateToPost} />
+
+            {/* ── 4. Returning reader ── */}
+            {picked.length > 0 && (
+              <section className="mt-12 sm:mt-16" aria-labelledby="blog-continue-title">
+                <SectionHeading id="blog-continue-title" title={copy.continueTitle} />
+                <div className="ed-grid mt-5">
+                  {picked.map((post, i) => (
+                    <PostCard key={post.slug} post={post} from="continue" position={i} read={read} copy={copy} lang={lang} onNavigate={onNavigateToPost} />
                   ))}
                 </div>
               </section>
             )}
 
-            {/* ── 5. New and updated ── */}
-            <section className="mt-12 sm:mt-16 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10" aria-labelledby="blog-new-title">
-              <div>
-                <SectionHeading id="blog-new-title" title={copy.whatsNewTitle} description={copy.whatsNewDescription} />
-                <ul className="mt-5 divide-y divide-[var(--border)]" role="list">
-                  {fresh.map((post, i) => (
-                    <PostRow key={post.slug} post={post} from="whats_new" position={i} copy={copy} read={read} lang={lang} onNavigate={onNavigateToPost} />
-                  ))}
-                </ul>
-              </div>
-              {/* Free handbooks are English, so they stay on the English index. */}
-              {lang === 'en' && (
-                <div aria-labelledby="blog-handbooks-title" role="region">
-                  <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-[var(--accent-2)]">FREE FIELD GUIDES</p>
-                  <h2 id="blog-handbooks-title" className="mt-2 text-[21px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--text)]">Take the workflow with you</h2>
-                  <p className="mt-1.5 text-[14px] leading-[1.65] text-[var(--text-dim)]">Downloadable checklists for validation, coordination and IFC delivery.</p>
-                  <EbookBanner />
-                </div>
-              )}
-            </section>
-
-            {/* ── 6. The 3D lab: the digital-twins topic, shown by its demos ── */}
-            {spatialPosts.length > 0 && (
+            {/* ── 5. See it working ── */}
+            {working.length === 3 && (
               <section className="mt-12 sm:mt-16" aria-labelledby="blog-lab-title">
-                <SectionHeading
-                  id="blog-lab-title"
-                  title={copy.labTitle}
-                  description={copy.labDescription}
-                  action={spatialTopic && (
-                    <a
-                      href={topicHref(spatialTopic.slug, lang)}
-                      onClick={(e) => { if (e.metaKey || e.ctrlKey || e.button !== 0) return; e.preventDefault(); openTopic(spatialTopic.slug, 'lab') }}
-                      className="self-start sm:self-auto min-h-11 inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-[13px] font-semibold text-[var(--text)] transition-colors hover:border-cyan-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-                    >
-                      {copy.exploreTopic}: {spatialTopic.label}
-                      <Icons.ArrowRight size={13} aria-hidden="true" />
-                    </a>
-                  )}
-                />
-                <div className="mt-5 grid gap-3 sm:gap-4 md:grid-cols-3">
-                  {spatialPosts.map((post, i) => (
-                    <LabCard key={post.slug} post={post} label={copy.labBadge} cta={copy.labCta} onClick={() => { trackBlogPostOpened({ from: 'lab', lang, position: i }); onNavigateToPost(post.slug) }} />
+                <SectionHeading id="blog-lab-title" title={copy.labTitle} />
+                <div className="ed-showcase mt-5">
+                  {working.map((post, i) => (
+                    <PostLink key={post.slug} post={post} from="lab" position={i} onNavigate={onNavigateToPost} className="ed-showcase-item ed-focus group">
+                      <PostThumb post={post} sizes="(min-width: 640px) 560px, 84vw" className="absolute inset-0" />
+                      <span className="ed-showcase-text">
+                        <span className="text-[12.5px] font-semibold text-[#8fe3dd]">{copy.demoBadge}</span>
+                        <span role="heading" aria-level={3} className="mt-0.5 block text-[17px] sm:text-[19px] font-semibold leading-[1.3] tracking-[-0.015em] text-white text-balance line-clamp-3">{post.title}</span>
+                      </span>
+                    </PostLink>
                   ))}
                 </div>
               </section>
@@ -1639,81 +1410,81 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
           </>
         )}
 
-        {/* ── 7. The library ── */}
-        <section ref={resultsRef} className={`${hasFilters ? 'mt-0' : 'mt-14 sm:mt-20'} scroll-mt-20`} aria-labelledby="all-guides-title">
-          <SectionHeading
-            id="all-guides-title"
-            title={copy.allGuidesTitle}
-            description={copy.allGuidesDescription}
-            action={
-              <div className="flex items-center gap-3">
-                <label htmlFor="blog-sort" className="text-[12px] font-medium text-[var(--text-dim)]">{copy.sortLabel}</label>
-                <select
-                  id="blog-sort"
-                  value={sort}
-                  onChange={(event) => setSort(event.target.value as BlogSort)}
-                  className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] text-[var(--text)] outline-none cursor-pointer focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(10,132,129,.24)]"
-                >
-                  <option value="newest">{copy.newest}</option>
-                  <option value="shortest">{copy.shortest}</option>
-                  <option value="title">{copy.alphabetical}</option>
-                </select>
-              </div>
-            }
-          />
-
-          <div className="mt-5 border-y border-[var(--border)] py-3.5">
-            <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--text-faint)]" id="blog-topic-filter-label">{copy.topicsLabel}</p>
-            <div className="ed-chips" role="group" aria-labelledby="blog-topic-filter-label">
-              <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')} className="ed-chip ed-focus">
-                {copy.allTopics}
+        {/* ── 6. The library ── */}
+        <section className={searching ? '' : 'mt-12 sm:mt-16'} aria-labelledby="all-guides-title">
+          <SectionHeading id="all-guides-title" title={copy.allGuidesTitle} />
+          <div className="ed-chips mt-4" role="group" aria-label={copy.topicsLabel}>
+            <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')} className="ed-chip ed-focus">
+              {copy.allTopics}
+            </button>
+            {categories.map(([slug, label]) => (
+              <button key={slug} type="button" aria-pressed={category === slug} onClick={() => setCategory(slug)} className="ed-chip ed-focus">
+                {label}
               </button>
-              {categories.map(([slug, label]) => (
-                <button key={slug} type="button" aria-pressed={category === slug} onClick={() => setCategory(slug)} className="ed-chip ed-focus">
-                  {label}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
 
-          <div className="mt-4 min-h-11 flex flex-wrap items-center justify-between gap-3">
-            <p aria-live="polite" className="text-[13px] font-medium text-[var(--text-dim)]">
-              <span className="font-mono font-bold text-[var(--text)]">{filteredPosts.length}</span>{' '}
-              {filteredPosts.length === 1 ? copy.oneResult : copy.manyResults}
+          <div className={`mt-3 flex min-h-11 flex-wrap items-center justify-between gap-x-4 ${searching || activeTopic ? '' : 'sr-only'}`}>
+            <p aria-live="polite" className="text-[14px] text-[var(--text-dim)]">
+              {filteredPosts.length} {filteredPosts.length === 1 ? copy.oneResult : copy.manyResults}
             </p>
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="min-h-11 inline-flex items-center gap-2 rounded-xl px-3 text-[12.5px] font-semibold text-[var(--accent-2)] cursor-pointer hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-              >
-                <Icons.X size={13} aria-hidden="true" />
-                {copy.clearFilters}
-              </button>
-            )}
+            {activeTopic && !searching && <TopicLink topic={activeTopic} lang={lang} copy={copy} from="library" onOpenTopic={openTopic} />}
           </div>
 
           {filteredPosts.length > 0 ? (
-            <div className="mt-4 grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredPosts.map((post, i) => (
-                <PostCard key={post.slug} post={post} from="library" position={i} read={read} copy={copy} lang={lang} onClick={() => onNavigateToPost(post.slug)} theme={landingTheme} />
-              ))}
-            </div>
+            <>
+              <div ref={gridRef} className="ed-grid mt-4">
+                {visiblePosts.map((post, i) => (
+                  <PostCard key={post.slug} post={post} from="library" position={i} read={read} copy={copy} lang={lang} onNavigate={onNavigateToPost} />
+                ))}
+              </div>
+              {libraryPosts.length > shown && (
+                <div className="mt-9 text-center">
+                  <button type="button" onClick={showMore} className="ed-focus min-h-12 w-full sm:w-auto rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-7 text-[15px] font-semibold text-[var(--text)] cursor-pointer transition-colors hover:border-[var(--accent)]">
+                    {copy.showMore}
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
-            <div className="mt-4 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-5 py-12 text-center">
+            <div className="mx-auto max-w-[560px] py-10 text-center">
               <Bimo emotion="curious" size={72} interactive className="mx-auto" />
-              <h3 className="mt-3 text-[17px] font-semibold text-[var(--text)]">{copy.noResultsTitle}</h3>
-              <p className="mx-auto mt-2 max-w-[480px] text-[13.5px] leading-[1.7] text-[var(--text-dim)]">{copy.noResultsBody}</p>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="mt-5 min-h-11 rounded-xl bg-[var(--accent)] px-5 text-[13px] font-semibold text-white cursor-pointer transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
-              >
+              <h3 className="mt-3 text-[18px] font-semibold text-[var(--text)]">{copy.noResultsTitle}</h3>
+              <p className="sr-only">{copy.questionsLabel}</p>
+              <ul className="mt-4 flex flex-wrap justify-center gap-2" role="list">
+                {copy.questions.map((question) => (
+                  <li key={question.label}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (question.query) { setQuery(question.query); setCategory('all'); return }
+                        const slug = FINDER_TOPIC[question.intent ?? '']
+                        if (topics.some((t) => t.slug === slug)) openTopic(slug, 'library')
+                        else clearFilters()
+                      }}
+                      className="ed-chip ed-focus"
+                      style={{ whiteSpace: 'normal' }}
+                    >
+                      {question.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[14.5px] leading-[1.65] text-[var(--text-dim)]">{copy.noResultsBody}</p>
+              <button type="button" onClick={clearFilters} className="ed-focus mt-5 min-h-11 rounded-full bg-[var(--accent)] px-6 text-[14px] font-semibold text-white cursor-pointer hover:brightness-110">
                 {copy.clearFilters}
               </button>
             </div>
           )}
         </section>
+
+        {/* Free handbooks are English, so they stay on the English index. */}
+        {lang === 'en' && !searching && (
+          <section className="mt-12 sm:mt-16" aria-labelledby="blog-handbooks-title">
+            <SectionHeading id="blog-handbooks-title" title="Take the workflow with you" />
+            <EbookBanner />
+          </section>
+        )}
       </main>
 
       <BlogFaqSection title={copy.faqTitle} description={copy.faqDescription} faqs={copy.faqs} />
@@ -1727,14 +1498,15 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
 // it, and the tools for its problems — the "pillar" a search for the topic
 // should land on, and what every article's breadcrumb links up to.
 
-function TopicHubView({ topic, topics, lang, copy, read, inbound, theme, onOpenTopic, onNavigateToPost }: {
+const HUB_CARDS = 9
+
+function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, onNavigateToPost }: {
   topic: Topic
   topics: Topic[]
   lang: string
   copy: BlogHubCopy
   read: Set<string>
   inbound: Map<string, number>
-  theme: 'dark' | 'light'
   onOpenTopic: (slug: string, from: BlogSurface | 'breadcrumb') => void
   onNavigateToPost: (slug: string) => void
 }) {
@@ -1783,13 +1555,7 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, theme, onOpenT
       {pillar && (
         <section className="mt-8 sm:mt-10" aria-labelledby="topic-start-title">
           <h2 id="topic-start-title" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">{copy.startWith}</h2>
-          <FeaturedCard
-            post={pillar}
-            onClick={() => { trackBlogPostOpened({ from: 'topic_hub', lang, position: 0 }); onNavigateToPost(pillar.slug) }}
-            theme={theme}
-            featuredLabel={copy.foundationalLabel.toUpperCase()}
-            readLabel={editorialCopy(lang).post.read}
-          />
+          <LeadCard post={pillar} from="topic_hub" read={read} copy={copy} lang={lang} onNavigate={onNavigateToPost} wide />
         </section>
       )}
 
@@ -1798,11 +1564,23 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, theme, onOpenT
           <h2 id="topic-all-title" className="text-[21px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--text)]">
             {copy.topicAllGuides(topic.posts.length)}
           </h2>
-          <div className="mt-5 grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-            {others.map((post, i) => (
-              <PostCard key={post.slug} post={post} from="topic_hub" position={i + 1} read={read} copy={copy} lang={lang} onClick={() => onNavigateToPost(post.slug)} theme={theme} />
+          <div className="ed-grid mt-5">
+            {others.slice(0, HUB_CARDS).map((post, i) => (
+              <PostCard key={post.slug} post={post} from="topic_hub" position={i + 1} read={read} copy={copy} lang={lang} onNavigate={onNavigateToPost} />
             ))}
           </div>
+          {/* The rest as titles: every guide of the topic stays linked from its hub. */}
+          {others.length > HUB_CARDS && (
+            <ul className="mt-9 border-t border-[var(--border)] pt-5 sm:columns-2 sm:gap-10" role="list">
+              {others.slice(HUB_CARDS).map((post, i) => (
+                <li key={post.slug} className="break-inside-avoid">
+                  <PostLink post={post} from="topic_hub" position={HUB_CARDS + i + 1} onNavigate={onNavigateToPost} className="ed-focus block py-2.5 text-[15px] font-medium leading-[1.45] text-[var(--text)] hover:text-[var(--accent-2)]">
+                    {post.title}
+                  </PostLink>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
@@ -2026,7 +1804,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
     const prevLang = document.documentElement.lang
     document.documentElement.lang = post.lang ?? 'en'
 
-    const coverUrl = new URL(asset(post.heroImage ?? post.slug), window.location.origin).href
+    const coverUrl = new URL(asset(postHero(post) ?? post.slug), window.location.origin).href
 
     const update = (sel: string, attr: string, val: string) => {
       const el = document.querySelector(sel)
@@ -2118,7 +1896,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
           category icon, the title again as an image) stay as og:image for
           social cards; on the page they repeated the heading, sometimes an
           older version of it. */}
-      {post.heroImage && <HeroCoverStrip slug={post.slug} heroImage={post.heroImage} alt={post.heroAlt} />}
+      {post.heroImage && <HeroCoverStrip slug={post.slug} heroImage={postHero(post)} alt={post.heroAlt} />}
 
       {/* ── Article — single col on mobile / 2-col on xl+ ── */}
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8 pt-7 sm:pt-10 pb-16">

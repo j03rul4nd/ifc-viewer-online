@@ -55,6 +55,8 @@ export interface GateEvidence {
   report: SubmissionReport | null
   /** Open clash count after exclusions, when a clash run is part of the evidence. */
   clashes?: { open: number } | null
+  /** Validator rules that were switched off in the run: no failures there proves nothing. */
+  notRun?: readonly string[]
   /** Set when the check itself crashed (unreadable file, worker died). */
   processingError?: string
 }
@@ -130,7 +132,7 @@ function measure(c: GateCheck, ev: GateEvidence): { pass: boolean | null; actual
       return { pass: r.naming.state === 'pass', actual: r.naming.issues.length, expected: 0 }
     }
     case 'rule_max': {
-      if (!r) return { pass: null, actual: null, expected: c.max }
+      if (!r || ev.notRun?.includes(c.ruleId)) return { pass: null, actual: null, expected: c.max }
       const n = r.fixes.find((f) => f.ruleId === c.ruleId)?.count ?? 0
       return { pass: n <= c.max, actual: n, expected: c.max }
     }

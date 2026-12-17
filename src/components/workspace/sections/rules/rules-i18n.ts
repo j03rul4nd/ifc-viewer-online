@@ -7,6 +7,7 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RULES_DICT_V2 } from './rules-i18n-v2'
+import { RULES_DICT_V3 } from './rules-i18n-v3'
 
 export const RULES_LANGS = ['es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th'] as const
 type Row = readonly [string, string, string, string, string, string, string, string, string]
@@ -32,17 +33,6 @@ export const RULES_DICT: Record<string, Row> = {
     '独自のルールを文章として書き、テストし、対象範囲を確認し、会社として管理します。すべてのルールは IDS 1.0 なので、どのチェッカーでも動きます。',
     '用一句话写出你自己的规则，测试它们，查看覆盖范围，并在公司层面管理。每条规则都是 IDS 1.0，可在任何检查工具中运行。',
     'เขียนกฎของคุณเองเป็นประโยค ทดสอบ ดูว่าครอบคลุมอะไร และกำกับดูแลในระดับบริษัท ทุกกฎเป็น IDS 1.0 จึงใช้ได้กับเครื่องมือตรวจทุกตัว'],
-  'Preview on a sample model · Pro and Project plans': ['Vista previa con un modelo de ejemplo · planes Pro y Project', 'Vista prèvia amb un model d’exemple · plans Pro i Project', 'Aperçu sur un modèle d’exemple · offres Pro et Project', 'Vorschau mit einem Beispielmodell · Pro- und Project-Tarif', 'Anteprima su un modello di esempio · piani Pro e Project', 'Prévia com um modelo de exemplo · planos Pro e Project', 'サンプルモデルでのプレビュー · Pro・Project プラン', '示例模型预览 · Pro 和 Project 方案', 'ตัวอย่างบนโมเดลตัวอย่าง · แผน Pro และ Project'],
-  'Checking against your rules stays free in the viewer. Writing, testing and governing rules here is part of Pro; the shared library with approval is Project.': [
-    'Comprobar con tus reglas sigue siendo gratis en el visor. Escribir, probar y gobernar reglas aquí es de Pro; la biblioteca compartida con aprobación es de Project.',
-    'Comprovar amb les teves regles continua sent gratis al visor. Escriure, provar i governar regles aquí és de Pro; la biblioteca compartida amb aprovació és de Project.',
-    'Vérifier avec vos règles reste gratuit dans le visualiseur. Écrire, tester et gérer des règles ici fait partie de Pro ; la bibliothèque partagée avec approbation fait partie de Project.',
-    'Die Prüfung mit Ihren Regeln bleibt im Viewer kostenlos. Regeln hier schreiben, testen und verwalten gehört zu Pro; die gemeinsame Bibliothek mit Freigabe zu Project.',
-    'Verificare con le tue regole resta gratis nel visualizzatore. Scrivere, provare e gestire le regole qui fa parte di Pro; la libreria condivisa con approvazione è di Project.',
-    'Verificar com suas regras continua grátis no visualizador. Escrever, testar e gerenciar regras aqui faz parte do Pro; a biblioteca compartilhada com aprovação é do Project.',
-    'ビューアーでのルールチェックは引き続き無料です。ここでのルールの作成・テスト・管理は Pro、承認付きの共有ライブラリは Project の機能です。',
-    '在查看器中按你的规则检查仍然免费。在此编写、测试和管理规则属于 Pro；带审批的共享库属于 Project。',
-    'การตรวจตามกฎของคุณยังฟรีในตัวแสดงผล การเขียน ทดสอบ และกำกับดูแลกฎที่นี่เป็นของ Pro ส่วนคลังกฎที่ใช้ร่วมกันพร้อมการอนุมัติเป็นของ Project'],
   'Library': ['Biblioteca', 'Biblioteca', 'Bibliothèque', 'Bibliothek', 'Libreria', 'Biblioteca', 'ライブラリ', '规则库', 'คลังกฎ'],
   'Editor': ['Editor', 'Editor', 'Éditeur', 'Editor', 'Editor', 'Editor', 'エディター', '编辑器', 'ตัวแก้ไข'],
   'Tests': ['Pruebas', 'Proves', 'Tests', 'Tests', 'Test', 'Testes', 'テスト', '测试', 'การทดสอบ'],
@@ -85,7 +75,6 @@ export const RULES_DICT: Record<string, Row> = {
   'Checked': ['Comprobados', 'Comprovats', 'Vérifiés', 'Geprüft', 'Verificati', 'Verificados', 'チェック', '已检查', 'ตรวจแล้ว'],
   'Pass': ['Pasan', 'Passen', 'Conformes', 'Bestanden', 'Superati', 'Passam', '合格', '通过', 'ผ่าน'],
   'Fail': ['Fallan', 'Fallen', 'Non conformes', 'Fehlgeschlagen', 'Falliti', 'Falham', '不合格', '未通过', 'ไม่ผ่าน'],
-  'No element of the sample model matches. Check the class and the condition.': ['Ningún elemento del modelo de ejemplo coincide. Revisa la clase y la condición.', 'Cap element del model d’exemple coincideix. Revisa la classe i la condició.', 'Aucun élément du modèle d’exemple ne correspond. Vérifiez la classe et la condition.', 'Kein Element des Beispielmodells passt. Prüfen Sie Klasse und Bedingung.', 'Nessun elemento del modello di esempio corrisponde. Controlla classe e condizione.', 'Nenhum elemento do modelo de exemplo corresponde. Verifique a classe e a condição.', 'サンプルモデルに一致する要素がありません。クラスと条件を確認してください。', '示例模型中没有匹配的构件。请检查类别和条件。', 'ไม่มีองค์ประกอบในโมเดลตัวอย่างที่ตรง ตรวจคลาสและเงื่อนไข'],
   'Hide': ['Ocultar', 'Amaga', 'Masquer', 'Ausblenden', 'Nascondi', 'Ocultar', '隠す', '隐藏', 'ซ่อน'],
   'Show': ['Mostrar', 'Mostra', 'Afficher', 'Anzeigen', 'Mostra', 'Mostrar', '表示', '显示', 'แสดง'],
   'Download .ids': ['Descargar .ids', 'Descarrega .ids', 'Télécharger .ids', '.ids herunterladen', 'Scarica .ids', 'Baixar .ids', '.ids をダウンロード', '下载 .ids', 'ดาวน์โหลด .ids'],
@@ -191,10 +180,11 @@ const RULES_DICT_MODEL: Record<string, Row> = {
   'Reading the model… {{pct}}%': ['Leyendo el modelo… {{pct}} %', 'Llegint el model… {{pct}} %', 'Lecture du modèle… {{pct}} %', 'Modell wird gelesen… {{pct}} %', 'Lettura del modello… {{pct}}%', 'A ler o modelo… {{pct}}%', 'モデルを読み込み中… {{pct}}%', '正在读取模型… {{pct}}%', 'กำลังอ่านโมเดล… {{pct}}%'],
   'Could not read this IFC ({{error}}).': ['No se pudo leer este IFC ({{error}}).', "No s'ha pogut llegir aquest IFC ({{error}}).", 'Impossible de lire cet IFC ({{error}}).', 'Diese IFC konnte nicht gelesen werden ({{error}}).', 'Impossibile leggere questo IFC ({{error}}).', 'Não foi possível ler este IFC ({{error}}).', 'この IFC を読み込めませんでした（{{error}}）。', '无法读取此 IFC（{{error}}）。', 'อ่าน IFC นี้ไม่ได้ ({{error}})'],
   'Pick elements of the model and say what should happen. A rule that publishes wrong blocks every supplier; a test catches it first.': ['Elige elementos del modelo y di qué debe pasar. Una regla publicada mal bloquea a todos los proveedores; una prueba lo detecta antes.', "Tria elements del model i digues què ha de passar. Una regla publicada malament bloqueja tots els proveïdors; una prova ho detecta abans.", "Choisissez des éléments du modèle et dites ce qui doit se passer. Une règle mal publiée bloque tous les fournisseurs ; un test le détecte avant.", 'Wählen Sie Elemente des Modells und legen Sie fest, was passieren soll. Eine falsch veröffentlichte Regel blockiert jeden Lieferanten; ein Test fängt das vorher ab.', "Scegli elementi del modello e indica cosa deve succedere. Una regola pubblicata male blocca tutti i fornitori; un test lo intercetta prima.", 'Escolha elementos do modelo e diga o que deve acontecer. Uma regra publicada errada bloqueia todos os fornecedores; um teste deteta-o antes.', 'モデルの要素を選び、どうなるべきかを指定します。誤って公開されたルールはすべての協力会社を止めます。テストで事前に見つけましょう。', '选择模型中的元素并说明应有的结果。发布错误的规则会阻挡所有供应商；测试会先发现问题。', 'เลือกองค์ประกอบของโมเดลและระบุว่าควรเกิดอะไรขึ้น กฎที่เผยแพร่ผิดจะกั้นผู้รับเหมาทุกราย การทดสอบช่วยจับได้ก่อน'],
-  'Tests and coverage run on the sample model until you open one of yours. Nothing leaves your browser.': ['Las pruebas y la cobertura usan el modelo de ejemplo hasta que abras uno tuyo. Nada sale de tu navegador.', "Les proves i la cobertura fan servir el model d'exemple fins que n'obris un de teu. Res no surt del teu navegador.", "Les tests et la couverture utilisent le modèle d'exemple tant que vous n'ouvrez pas le vôtre. Rien ne quitte votre navigateur.", 'Tests und Abdeckung laufen auf dem Beispielmodell, bis Sie ein eigenes öffnen. Nichts verlässt Ihren Browser.', "Test e copertura usano il modello di esempio finché non ne apri uno tuo. Nulla esce dal tuo browser.", 'Os testes e a cobertura usam o modelo de exemplo até abrir um seu. Nada sai do seu navegador.', '自分のモデルを開くまで、テストとカバレッジはサンプルモデルで実行されます。データはブラウザーの外に出ません。', '在你打开自己的模型之前，测试和覆盖率使用示例模型。数据不会离开你的浏览器。', 'การทดสอบและความครอบคลุมใช้โมเดลตัวอย่างจนกว่าคุณจะเปิดโมเดลของคุณเอง ไม่มีข้อมูลออกจากเบราว์เซอร์'],
+  'Rules run on the sample model until you open one of yours. Nothing leaves your browser.': ['Las reglas se prueban con el modelo de ejemplo hasta que abras uno tuyo. Nada sale de tu navegador.', 'Les regles es proven amb el model d’exemple fins que n’obris un de teu. Res surt del teu navegador.', 'Les règles s’exécutent sur le modèle d’exemple jusqu’à ce que vous ouvriez le vôtre. Rien ne quitte votre navigateur.', 'Regeln laufen auf dem Beispielmodell, bis Sie ein eigenes öffnen. Nichts verlässt Ihren Browser.', 'Le regole girano sul modello di esempio finché non ne apri uno tuo. Niente esce dal tuo browser.', 'As regras correm no modelo de exemplo até abrir um seu. Nada sai do seu navegador.', '自分のモデルを開くまではサンプルモデルで実行します。データはブラウザの外に出ません。', '在您打开自己的模型之前，规则在示例模型上运行。任何数据都不会离开浏览器。', 'กฎจะทำงานกับโมเดลตัวอย่างจนกว่าคุณจะเปิดของคุณ ไม่มีอะไรออกจากเบราว์เซอร์'],
 }
 
 Object.assign(RULES_DICT, RULES_DICT_V2)
+Object.assign(RULES_DICT, RULES_DICT_V3)
 Object.assign(RULES_DICT, RULES_DICT_MODEL)
 
 function fill(text: string, vars?: Record<string, unknown>): string {

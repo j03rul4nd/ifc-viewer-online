@@ -126,6 +126,9 @@ describe('delivery report', () => {
     expect(html).not.toMatch(/<script>|<img src=x|<b>W/)
     expect(html).toContain('Does not meet the requirements')
     expect(html).toContain('<html lang="en">')
+    expect(html).not.toContain('Published by')
+    const out = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], issues: null, brand: { studio: '' }, j, lang: 'en', published: { at: '2026-12-17T00:00:00Z', type: 'published', by: '<i>Ana</i>' } })
+    expect(out).toContain('Published by &lt;i&gt;Ana')
   })
   it('does not name requirements the delivery was not checked with', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ checkKey: 'ids:1:a' }), null)
@@ -143,12 +146,23 @@ describe('words', () => {
     }
     expect(projT('es-ES', 'Compare')).toBe('Comparar')
   })
+  it('every word borrowed from the workspace catalogue is still in it', async () => {
+    // The extractor does not read these folders, so a key can go when another screen stops using it.
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const en = JSON.parse(readFileSync('src/locales/en/workspace.json', 'utf8')) as Record<string, string>
+    for (const dir of ['projects', 'certificates', 'quality'].map((d) => `src/components/workspace/sections/${d}`)) {
+      for (const f of readdirSync(dir).filter((x) => x.endsWith('.tsx'))) {
+        for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btx\('([^']+)'/g)) expect(m[1] in en || `${m[1]}_other` in en, `${f}: ${m[1]}`).toBe(true)
+      }
+    }
+  })
   it('every text the screens ask for is there', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const dir = 'src/components/workspace/sections/projects'
-    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx']) {
+    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx', 'src/components/workspace/sections/quality/RealGate.tsx']) {
       const code = readFileSync(f, 'utf8')
-      for (const m of code.matchAll(/^  (?:'[\w-]+'|\w+): '([^']{20,})',$/gm)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+      for (const m of code.matchAll(/^  (?:'[\w-]+'|\w+): '([^']+)',$/gm)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+      for (const m of code.matchAll(/\btext: '([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
       for (const m of code.matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
     }
   })
