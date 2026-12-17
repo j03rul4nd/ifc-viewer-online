@@ -114,6 +114,12 @@ const post = (l: Linked, to: string): RichText => [l[0], { text: l[1], to }, l[2
 const shot = (name: string, s: Shot): ContentBlock => ({
   type: 'image', src: `blog/images/${name}.jpg`, alt: s.alt, caption: s.caption, width: 1600, height: 900, credit: 'IFC Viewer Online',
 })
+/** A screen captured once per language (blog-localized-shots.ts). */
+const screen = (name: string, s: Shot): ContentBlock => ({
+  type: 'image', src: `blog/images/${name}.jpg`, alt: s.alt, caption: s.caption, width: 1600, height: 900, credit: 'IFC Viewer Online',
+  srcSet: [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: 1600 }],
+  localized: true, sizes: '(max-width: 860px) 100vw, 820px',
+})
 /** A silent launch clip with its own cut in every language. */
 const clip = (id: string, c: Clip): ContentBlock => ({
   type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title: c.title, description: c.description, caption: c.caption,
@@ -174,7 +180,7 @@ export function buildGisSearchPosts(t: GisSearchText): BlogPost[] {
         table(m.table),
         { type: 'h2', text: m.chooseH },
         { type: 'ul', items: m.choose },
-        shot(IMG_MAPS, m.shot),
+        screen(IMG_MAPS, m.shot),
         { type: 'h2', text: m.ownH },
         { type: 'p', text: m.own1 },
         { type: 'steps', items: m.steps },
@@ -194,7 +200,7 @@ export function buildGisSearchPosts(t: GisSearchText): BlogPost[] {
         clip('gis-find', s.clip),
         { type: 'h2', text: s.askH },
         table(s.table),
-        shot(IMG_SEARCH, s.shot),
+        screen(IMG_SEARCH, s.shot),
         { type: 'h2', text: s.fixH },
         { type: 'p', text: s.fix1 },
         { type: 'p', text: s.fix2 },

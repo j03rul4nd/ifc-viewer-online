@@ -5,6 +5,12 @@ import type { BlogPost } from './blog-posts'
 // keep them in step with mcp/src/tools.ts.
 
 const shot = (name: string) => ({ type: 'image' as const, src: `blog/images/${name}.jpg`, width: 1600, height: 900 })
+/** A screen captured once per language (blog-localized-shots.ts). */
+const screen = (name: string) => ({
+  ...shot(name),
+  srcSet: [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: 1600 }],
+  localized: true as const, sizes: '(max-width: 860px) 100vw, 820px',
+})
 
 export const MCP_POSTS_EN: BlogPost[] = [
   {
@@ -63,7 +69,7 @@ export const MCP_POSTS_EN: BlogPost[] = [
       { type: 'p', text: 'Give Claude a path or a URL and ask. validate_ifc runs the viewer\'s rule set — schema, spatial structure, names, GlobalIds, ISO 19650, classification, MEP — and returns the Health Score with what cost the most points.' },
       { type: 'code', lang: 'text', text: 'Validate C:/projects/duplex/ARC.ifc and tell me the three things that cost the most points.' },
       { type: 'p', text: 'On the Duplex sample this returns a Health Score of 77 with 168 issues, led by 119 elements without a type, 21 spaces without floor area and 12 elements without a material, each with a link to its fix guide. A model with a public URL also gets a link that opens it in the viewer with the same issues.' },
-      { ...shot('ifc-mcp-server-3d-viewer-health-score'), alt: 'Duplex IFC model in the 3D viewer with the Health Score badge and the validation panel listing issues by rule', caption: 'The link from validate_ifc or open_in_3d_viewer: the same model, score and issues in the browser.' },
+      { ...screen('ifc-mcp-server-3d-viewer-health-score'), alt: 'Duplex IFC model in the 3D viewer with the Health Score badge and the validation panel listing issues by rule', caption: 'The link from validate_ifc or open_in_3d_viewer: the same model, score and issues in the browser.' },
       { type: 'h2', text: 'Can it check a model against IDS requirements?' },
       { type: 'p', text: ['Yes. check_ids takes the IFC and an .ids file (a path, a URL or the XML itself) and returns, for each specification, whether it passed, how many elements applied and which failed and why. It uses the same IDS 1.0 engine as the browser viewer; see the ', { text: 'IDS guide', to: 'ids-information-delivery-specification-guide' }, '.'] },
       { type: 'code', lang: 'text', text: 'Check model.ifc against requirements.ids and list the walls that fail, with their GlobalId.' },
@@ -74,7 +80,7 @@ export const MCP_POSTS_EN: BlogPost[] = [
       { type: 'h2', text: 'Can it work with technical drawings?' },
       { type: 'p', text: ['Two ways. read_dxf tells you what a DXF holds — layers, entity counts, size in metres and the texts on it, such as room names — without opening a CAD program. open_drawings opens the model with a floor plan already cut from it, where you can drop a DXF or PDF, align it and export DXF, SVG or PDF, as described in ', { text: 'opening DXF and PDF plans next to an IFC model', to: 'open-dxf-pdf-plans-next-to-ifc-model-online' }, '.'] },
       { type: 'code', lang: 'text', text: 'What layers are in ground-floor.dxf, how big is it, and which rooms are labelled?' },
-      { ...shot('ifc-mcp-server-drawings-floor-plan'), alt: 'IFC model in 3D beside a floor plan cut from it in the drawings pane', caption: 'open_drawings: the plan is cut from the model as the page opens.' },
+      { ...screen('ifc-mcp-server-drawings-floor-plan'), alt: 'IFC model in 3D beside a floor plan cut from it in the drawings pane', caption: 'open_drawings: the plan is cut from the model as the page opens.' },
       { type: 'h2', text: 'Can it start a 3D sketch?' },
       { type: 'p', text: ['open_3d_sketch links to the sketch studio, where you draw in 3D with a pen, a finger or a mouse and export SVG, PSD, ORA or a Blender script. There is a two-pane layout for foldables. More in ', { text: 'drawing in 3D online', to: '3d-sketching-online-draw-in-3d' }, '.'] },
       { ...shot('ifc-mcp-server-3d-sketch-studio'), alt: '3D sketch studio in the browser with strokes drawn in space around a grid', caption: 'The sketch studio that open_3d_sketch links to.' },

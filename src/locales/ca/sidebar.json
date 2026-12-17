@@ -157,7 +157,67 @@
       "bcnId": "Ref. Ajuntament",
       "contextNoteBcn": "Entorn de l’inventari d’arbrat de l’Ajuntament de Barcelona: context, no forma part del teu model. Res d’això es valida ni s’exporta.",
       "seededId": "ID",
-      "contextNoteSeeded": "Generat pel visor per completar l’escena: no són dades ni formen part del teu model. Res d’això es valida ni s’exporta."
+      "contextNoteSeeded": "Generat pel visor per completar l’escena: no són dades ni formen part del teu model. Res d’això es valida ni s’exporta.",
+      "source": {
+        "title": "Font",
+        "dataset": "Conjunt de dades",
+        "date": "Data",
+        "retrieved": "obtingut el {{date}}",
+        "resolution": "Resolució",
+        "method": "Mètode",
+        "heightClass": "Alçada",
+        "transforms": "Transformacions",
+        "licence": "Llicència",
+        "class": {
+          "observed": "Observat",
+          "reconstructed": "Reconstruït",
+          "attribute-derived": "Derivat d’atributs",
+          "interpolated": "Interpolat",
+          "visual-only": "Només visual"
+        },
+        "attr": {
+          "geometry": "Geometria de",
+          "height": "Alçada de",
+          "levels": "Plantes de",
+          "use": "Ús de",
+          "date": "Data de",
+          "species": "Espècie de"
+        },
+        "xf": {
+          "Clipped": "retallat",
+          "Simplified": "simplificat",
+          "Deduped": "deduplicat",
+          "Snapped": "ajustat",
+          "Draped": "sobre el terreny",
+          "Suppressed": "suprimit",
+          "HeightFromPrior": "alçada del valor típic del barri"
+        }
+      }
     }
+  },
+  "ui": {
+    "copy": "Copiar {{what}}",
+    "unsaved": "Canvi sense desar",
+    "edit": "Editar",
+    "autoFix": "CORRECCIÓ AUTOMÀTICA",
+    "rule": "Regla:",
+    "path": "Ruta:",
+    "edits": "{{count}} canvi",
+    "edits_other": "{{count}} canvis",
+    "errors": "{{count}} err.",
+    "warnings": "{{count}} adv.",
+    "exportTitle": "Exportar les dades de l’element",
+    "export": "Exportar",
+    "exportAs": "Exportar {{format}}",
+    "goTo": "Anar a {{name}}",
+    "unsavedEdits": "{{count}} canvi sense desar",
+    "unsavedEdits_other": "{{count}} canvis sense desar",
+    "discard": "Descartar",
+    "discardTitle": "Descartar els canvis sense desar d’aquest element",
+    "clear": "Esborrar",
+    "isolateType": "Aïllar en 3D: veure només aquest tipus",
+    "frame3d": "Enquadrar a la vista 3D",
+    "typeIssues": "{{count}} incidència de validació",
+    "typeIssues_other": "{{count}} incidències de validació"
   }
 }

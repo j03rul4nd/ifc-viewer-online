@@ -39,8 +39,6 @@ export function imageIn(img: HomeImage, lang: string): HomeImage {
 export const HERO_IMAGE: HomeImage = {
   file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map', width: 1920, height: 1080, webp: [1200, 1920],
 }
-/** The same scene framed for phones. */
-export const HERO_MOBILE = { file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map-mobile-800.webp', width: 800, height: 600 }
 
 export const SHOT_ORDER: ShotId[] = ['lujiazui', 'wukang', 'validation', 'ids', 'properties', 'aerial', 'delivery']
 

@@ -125,7 +125,7 @@
     "delete": "Löschen",
     "plan": "Länge im Grundriss",
     "slope": "Neigung",
-    "segment": "Segment {{n}}",
+    "segment": "Abschnitt {{n}}",
     "perimeter": "Umfang",
     "vertices": "Eckpunkte",
     "supplement": "Nebenwinkel",

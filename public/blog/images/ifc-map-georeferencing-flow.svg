@@ -30,10 +30,10 @@
     <text x="34" y="58" fill="#55cac3" font-family="ui-monospace,Consolas,monospace" font-size="17" font-weight="700" letter-spacing="2">01 · LOCAL IFC</text>
     <path d="M90 285V140H250L310 190V285Z" fill="#0a8481" fill-opacity=".14" stroke="#a5b4fc" stroke-width="4"/>
     <path d="M90 140l80 70 80-70M170 210v75M250 140v145" fill="none" stroke="#55cac3" stroke-width="3"/>
-    <path d="M70 318h250M70 318l24-12M70 318l24 12" stroke="#22d3ee" stroke-width="3"/>
+    <path d="M70 318h250M320 318l-24-12M320 318l-24 12" stroke="#22d3ee" stroke-width="3"/>
     <path d="M70 318V88M70 88l-12 24M70 88l12 24" stroke="#34d399" stroke-width="3"/>
     <text x="330" y="324" fill="#67e8f9" font-family="ui-monospace,Consolas,monospace" font-size="16">X</text>
-    <text x="57" y="78" fill="#6ee7b7" font-family="ui-monospace,Consolas,monospace" font-size="16">Y</text>
+    <text x="36" y="104" fill="#6ee7b7" font-family="ui-monospace,Consolas,monospace" font-size="16">Y</text>
     <text x="34" y="370" fill="#c6cad6" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20" font-weight="650">Metres near project origin</text>
   </g>
 

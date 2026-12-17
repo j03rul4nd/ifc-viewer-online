@@ -32,7 +32,7 @@ interface IdsModalProps {
 }
 
 export default function IdsModal({ onClose }: IdsModalProps) {
-  const { t } = useTranslation('ids')
+  const { t, i18n } = useTranslation('ids')
   const { t: te } = useTranslation('eir')
   const activeModelId = useSceneStore((s) => s.activeModelId)
   const models = useSceneStore((s) => s.models)
@@ -114,7 +114,7 @@ export default function IdsModal({ onClose }: IdsModalProps) {
     const payload = idsResultToSharePayload(result, fileName ?? 'model.ifc')
     const reportBase = import.meta.env.VITE_REPORT_URL as string | undefined
     const appBase = `${window.location.origin}${window.location.pathname}`
-    const { url } = buildShareUrl(payload, reportBase, appBase)
+    const { url } = buildShareUrl(payload, reportBase, appBase, undefined, i18n.language)
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
         await navigator.share({ title: te('share.title'), url })

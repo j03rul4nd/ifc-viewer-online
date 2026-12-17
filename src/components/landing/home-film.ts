@@ -13,17 +13,18 @@ export type FilmName = 'shanghai' | 'tour'
 export const FILM_SECONDS: Record<FilmName, number> = { shanghai: 42, tour: 51 }
 export const FILM_CREDITS = `${DIR}CREDITS.txt`
 
-export type ClipId = 'cover' | 'mansion' | 'hero' | 'fix' | 'city' | 'compare' | 'disciplines' | 'scan'
-const SPOKEN: ReadonlySet<ClipId> = new Set(['cover', 'fix', 'compare', 'scan', 'disciplines'])
+export type ClipId = 'cover' | 'cover-tall' | 'mansion' | 'hero' | 'fix' | 'city' | 'compare' | 'disciplines' | 'scan'
+const SPOKEN: ReadonlySet<ClipId> = new Set(['cover', 'cover-tall', 'fix', 'compare', 'scan', 'disciplines'])
 export interface FilmClip { src: string; poster: string; width: number; height: number }
 
 export function clip(id: ClipId, l: HomeLang): FilmClip {
   const at = SPOKEN.has(id) ? `${DIR}${l}/${id}` : `${DIR}${id}`
-  return { src: `${at}.mp4`, poster: `${at}.webp`, width: 1280, height: 720 }
+  return { src: `${at}.mp4`, poster: `${at}.webp`, ...(id === 'cover-tall' ? { width: 720, height: 1280 } : { width: 1280, height: 720 }) }
 }
 
-/** The whole film, with sound, in the page's language. */
-export function film(l: HomeLang, name: FilmName = 'tour'): FilmClip {
+/** The whole film, with sound, in the page's language; upright for a phone. */
+export function film(l: HomeLang, name: FilmName = 'tour', upright = false): FilmClip {
+  if (upright) return { src: `/media/launch/${l}/film-${name}-vertical.mp4`, poster: `/media/launch/${l}/film-${name}-vertical.jpg`, width: 1080, height: 1920 }
   return { src: `/media/launch/${l}/film-${name}.mp4`, poster: `/media/launch/${l}/film-${name}.jpg`, width: 1920, height: 1080 }
 }
 

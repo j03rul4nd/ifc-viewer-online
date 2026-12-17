@@ -195,5 +195,30 @@
         }
       }
     }
+  },
+  "ui": {
+    "copy": "Copy {{what}}",
+    "unsaved": "Unsaved change",
+    "edit": "Edit",
+    "autoFix": "AUTO-FIX",
+    "rule": "Rule:",
+    "path": "Path:",
+    "edits": "{{count}} edit",
+    "edits_other": "{{count}} edits",
+    "errors": "{{count}} err",
+    "warnings": "{{count}} warn",
+    "exportTitle": "Export element data",
+    "export": "Export",
+    "exportAs": "Export {{format}}",
+    "goTo": "Go to {{name}}",
+    "unsavedEdits": "{{count}} unsaved edit",
+    "unsavedEdits_other": "{{count}} unsaved edits",
+    "discard": "Discard",
+    "discardTitle": "Discard all unsaved edits to this element",
+    "clear": "Clear",
+    "isolateType": "Isolate in 3D: show only this type",
+    "frame3d": "Frame in the 3D view",
+    "typeIssues": "{{count}} validation issue",
+    "typeIssues_other": "{{count}} validation issues"
   }
 }

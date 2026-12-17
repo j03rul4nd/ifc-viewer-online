@@ -19,7 +19,8 @@
       "linkedin": "LinkedIn 4:5",
       "square": "สี่เหลี่ยม 1:1",
       "reel": "Reel / TikTok 9:16"
-    }
+    },
+    "affected_one": "องค์ประกอบที่ได้รับผลกระทบ {{count}} รายการ"
   },
   "recorder": {
     "title": "ทัวร์นำชม",
@@ -35,7 +36,8 @@
     "moveUp": "เลื่อนขึ้น",
     "moveDown": "เลื่อนลง",
     "stop": "จุดหยุดที่ {{n}}",
-    "preview": "ดูตัวอย่างจุดหยุดนี้"
+    "preview": "ดูตัวอย่างจุดหยุดนี้",
+    "issuesAvailable_one": "มี {{count}} ปัญหา"
   },
   "templates": {
     "title": "การนำเสนอนี้มีจุดประสงค์อะไร?",

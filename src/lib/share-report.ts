@@ -75,7 +75,15 @@ export const SHARE_REPORT_VERSION = 1
  * 1900-line component it was the copy that hardcoded `v: 1` instead of the
  * version constant and dropped the coverage caveats, with no way to test it.
  */
-export function validationResultToSharePayload(result: ValidationResult, fileName: string): ShareReportPayload {
+/**
+ * @param message Turns a rule's message into the sender's language. The page that
+ *   opens the link shows `m` as it is, so it must be translated before it travels.
+ */
+export function validationResultToSharePayload(
+  result: ValidationResult,
+  fileName: string,
+  message: (text: string) => string = (text) => text,
+): ShareReportPayload {
   const order = { error: 0, warning: 1, info: 2 }
   const coverage = result.metadata?.coverage
   // The caveats the panel shows beside the score travel WITH the score. Without
@@ -103,7 +111,7 @@ export function validationResultToSharePayload(result: ValidationResult, fileNam
         s: iss.severity[0],          // 'e' | 'w' | 'i'
         n: iss.elementName.slice(0, 60),
         c: iss.ifcClass,
-        m: iss.message.slice(0, 120),
+        m: message(iss.message).slice(0, 120),
       })),
   }
 }
@@ -169,10 +177,15 @@ export function buildShareUrl(
   reportBase: string | undefined,
   appBase: string,
   maxLen: number = MAX_SHARE_URL_LEN,
+  lang = 'en',
 ): ShareUrlResult {
+  // English is the page's default and stays out of the URL, so links already
+  // shared and new English ones are the same address.
+  const code = lang.slice(0, 2).toLowerCase()
+  const langParam = code === 'en' ? '' : `&lang=${code}`
   const make = (p: ShareReportPayload): string => {
     const b64 = encodeReportPayload(p)
-    return reportBase ? `${reportBase}?d=${toBase64Url(b64)}` : `${appBase}#report=${b64}`
+    return reportBase ? `${reportBase}?d=${toBase64Url(b64)}${langParam}` : `${appBase}#report=${b64}`
   }
 
   let url = make(payload)
