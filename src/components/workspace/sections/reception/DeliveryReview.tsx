@@ -79,8 +79,8 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
   return (
     <Dialog title={d.fileName} onClose={onClose} size="lg" footer={footer}>
       <p className="text-[12.5px] text-[var(--text-dim)] -mt-2 mb-4 [overflow-wrap:anywhere]">
-        {supplier?.name ?? d.supplierId} · {rx('received {{date}}', { date: fmtDate(d.receivedAt, lang) })} · {d.sizeMb} MB · {rx('{{profile}} v{{v}}', { profile: project.profile, v: d.profileVersion })}
-        {d.profileVersion < project.profileVersion && <> · <span className="text-[var(--warn)]">{rx('checked against an older version')}</span></>}
+        {supplier?.name ?? d.supplierId} · {rx('received {{date}}', { date: fmtDate(d.receivedAt, lang) })} · {d.sizeMb} MB · {d.profileVersion === undefined ? project.profile : rx('{{profile}} v{{v}}', { profile: project.profile, v: d.profileVersion })}
+        {d.profileVersion !== undefined && d.profileVersion < project.profileVersion && <> · <span className="text-[var(--warn)]">{rx('checked against an older version')}</span></>}
       </p>
 
       {queue && (
