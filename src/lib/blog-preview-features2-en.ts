@@ -1,4 +1,5 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
+import { LOCALIZED_SHOTS } from './blog-localized-shots'
 
 // The other five posts of the 2026-11-12 proposal (docs-planning/blog-borradores/00):
 // custom rules (Pro), the company rule library (Project), shared BCF issues (Project),
@@ -38,6 +39,7 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
     ? [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: w }]
     : [{ src: `blog/images/${name}.webp`, width: w }],
   sizes: '(max-width: 860px) 100vw, 820px',
+  ...(LOCALIZED_SHOTS.has(name) ? { localized: true } : {}),
   credit: 'IFC Viewer Online',
 })
 

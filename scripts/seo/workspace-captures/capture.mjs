@@ -79,7 +79,7 @@ const JOBS = {
   'rule-geometry-relations-stage-s2': { blog: 1, section: 'rules', h: 1000, light: true, run: async (p) => { await tab(p, /^Geometry and relations/); await p.getByRole('radio', { name: 'S2', exact: true }).first().click() } },
   'rule-tests-pass-fail': { blog: 1, section: 'rules', h: 800, run: async (p) => { await tab(p, /^Tests/); await button(p, /^Run/) } },
   'rule-coverage-matrix': { blog: 1, section: 'rules', h: 760, light: true, run: (p) => tab(p, /^Coverage/) },
-  'rule-library-version-review': { blog: 1, section: 'rules', h: 1000, run: async (p) => { await tab(p, /^Library/); await p.waitForTimeout(500); await p.getByText(/^What changed from/).first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 110)) } },
+  'rule-library-version-review': { blog: 1, section: 'rules', h: 1000, run: async (p) => { await tab(p, /^Library/); await p.waitForTimeout(500); await p.getByText(/^What changed from/).first().evaluate((e) => { e.style.scrollMarginTop = '90px'; e.scrollIntoView({ block: 'start' }) }) } },
   'rule-library-author-cannot-approve': { blog: 1, section: 'rules', h: 1000, perLang: true, run: async (p) => {
     await p.getByRole('tab').last().click(); await p.waitForTimeout(600)
     const who = p.locator('select').filter({ has: p.locator('option', { hasText: 'Jordi Puig' }) }).first()
@@ -135,6 +135,8 @@ for (const [id, j] of Object.entries(JOBS)) {
   // Text that a screen writes once, when it is used (a suggested fix, a template
   // name), does not follow the switch: those screens (perLang) are set up again.
   async function setup(lang) {
+    // Sample texts are written in the language the page opens in.
+    if (j.perLang && p.url() !== 'about:blank') await p.evaluate((l) => localStorage.setItem('ifc-locale', l), lang)
     await p.goto(`${BASE}/workspace/${j.section}?preview=pricing`, { waitUntil: 'domcontentloaded', timeout: 180000 })
     await p.waitForSelector('h1', { timeout: 180000 })
     await p.waitForTimeout(1500)

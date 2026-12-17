@@ -2,6 +2,8 @@
 // three guides that answer each "what do you need to solve?" option.
 // See docs/BLOG_LANDING.md.
 
+import { postHero } from './blog-hero'
+import { localizedSrc } from './blog-image-lang'
 import type { BlogPost } from './blog-posts'
 import { filterBlogPosts, type BlogJourney } from './blog-hub'
 import { foundationalPosts } from './blog-topics'
@@ -32,7 +34,7 @@ const hasPaintedTitle = (src: string) => /-1600x900\.jpe?g$/i.test(src) && !PLAI
  * small text that nobody can read at card size.
  */
 export function cardImage(post: BlogPost): CardImage | null {
-  const hero = post.heroImage
+  const hero = postHero(post)
   if (isPhoto(hero) && !hasPaintedTitle(hero)) {
     const compact = hero.replace(/-1600x900(\.jpe?g)$/i, '-800x450$1')
     return compact === hero
@@ -40,7 +42,10 @@ export function cardImage(post: BlogPost): CardImage | null {
       : { src: compact, srcSet: [{ src: compact, width: 800 }, { src: hero, width: 1600 }] }
   }
   for (const block of post.content) {
-    if (block.type === 'image' && isPhoto(block.src) && !hasPaintedTitle(block.src)) return { src: block.src, srcSet: block.srcSet }
+    if (block.type === 'image' && isPhoto(block.src) && !hasPaintedTitle(block.src)) {
+      const own = (src: string) => localizedSrc(src, block.localized, post.lang ?? 'en')
+      return { src: own(block.src), srcSet: block.srcSet?.map((s) => ({ ...s, src: own(s.src) })) }
+    }
   }
   return null
 }

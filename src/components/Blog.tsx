@@ -24,7 +24,7 @@ import SketchDemoBlock from './blog/SketchDemoBlock'
 import SmartTable from './blog/SmartTable'
 import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
-import { HERO_SIZES, heroSources } from '../lib/blog-hero'
+import { HERO_SIZES, heroSources, postHero } from '../lib/blog-hero'
 import { localizedMediaSrc, localizedSrc } from '../lib/blog-image-lang'
 import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
@@ -1804,7 +1804,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
     const prevLang = document.documentElement.lang
     document.documentElement.lang = post.lang ?? 'en'
 
-    const coverUrl = new URL(asset(post.heroImage ?? post.slug), window.location.origin).href
+    const coverUrl = new URL(asset(postHero(post) ?? post.slug), window.location.origin).href
 
     const update = (sel: string, attr: string, val: string) => {
       const el = document.querySelector(sel)
@@ -1896,7 +1896,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
           category icon, the title again as an image) stay as og:image for
           social cards; on the page they repeated the heading, sometimes an
           older version of it. */}
-      {post.heroImage && <HeroCoverStrip slug={post.slug} heroImage={post.heroImage} alt={post.heroAlt} />}
+      {post.heroImage && <HeroCoverStrip slug={post.slug} heroImage={postHero(post)} alt={post.heroAlt} />}
 
       {/* ── Article — single col on mobile / 2-col on xl+ ── */}
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8 pt-7 sm:pt-10 pb-16">

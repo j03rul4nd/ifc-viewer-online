@@ -48,27 +48,27 @@ const s = (file: string, width: number, height: number, webp: number[]): Shot =>
 
 export const HERO: Record<Solution, Shot> = {
   contractors: s('reception-site-overview-estimated-savings', 1600, 1406, [800, 1600]),
-  engineering: s('team-dashboard-project-health', 1600, 1265, [800, 1600]),
+  engineering: s('team-dashboard-project-health', 1600, 1266, [800, 1600]),
 }
 
 /** One capture per step of the flow section, in order. */
 export const FLOW: Record<Solution, Shot[]> = {
   contractors: [
-    s('reception-requirements-link-for-subcontractors', 1138, 1000, [800, 1138]),
+    s('reception-requirements-link-for-subcontractors', 1600, 1406, [800, 1600]),
     s('reception-supplier-page-what-to-fix', 1600, 1406, [800, 1600]),
     s('reception-review-queue-before-after', 1600, 1406, [800, 1600]),
     s('reception-return-reason-elements-3d', 1600, 1406, [800, 1600]),
-    s('clash-trend-estimated-cost', 800, 491, [800]),
-    s('client-project-page-progress', 1138, 900, [800, 1138]),
+    s('clash-trend-estimated-cost', 1600, 982, [800, 1600]),
+    s('client-project-page-progress', 1600, 1266, [800, 1600]),
     s('reception-site-management-report', 1600, 1406, [800, 1600]),
   ],
   engineering: [
-    s('rules-geometry-relations-issue', 1138, 1000, [800, 1138]),
-    s('rules-company-library-approval', 1138, 1000, [800, 1138]),
-    s('clash-ignore-rules-tower', 800, 491, [800]),
-    s('team-issue-suggested-fix', 1600, 1265, [800, 1600]),
-    s('team-publish-gate-history', 1600, 1265, [800, 1600]),
-    s('client-updates-send-by-phase', 1138, 900, [800, 1138]),
+    s('rules-geometry-relations-issue', 1600, 1406, [800, 1600]),
+    s('rules-company-library-approval', 1600, 1406, [800, 1600]),
+    s('clash-ignore-rules-tower', 1600, 982, [800, 1600]),
+    s('team-issue-suggested-fix', 1600, 1266, [800, 1600]),
+    s('team-publish-gate-history', 1600, 1266, [800, 1600]),
+    s('client-updates-send-by-phase', 1600, 1266, [800, 1600]),
   ],
 }
 

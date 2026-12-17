@@ -1,4 +1,5 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
+import { LOCALIZED_SHOTS } from './blog-localized-shots'
 
 // Three tools that are built but not open yet: clash detection (Pro/Project),
 // receiving subcontractor models (Reception) and checking a folder (Pro).
@@ -35,6 +36,7 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
     ? [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: w }]
     : [{ src: `blog/images/${name}.webp`, width: w }],
   sizes: '(max-width: 860px) 100vw, 820px',
+  ...(LOCALIZED_SHOTS.has(name) ? { localized: true } : {}),
   credit: 'IFC Viewer Online',
 })
 
