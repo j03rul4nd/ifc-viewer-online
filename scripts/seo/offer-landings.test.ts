@@ -114,7 +114,8 @@ describe('offer landings: pages on disk', () => {
       expect(html).not.toContain('class="badge"')
       expect(html).toContain('class="eyebrow"')
       expect(html.match(/class="qa"/g)?.length, `${o}/${l}`).toBe(1)
-      expect(html.match(/class="co"/g)?.length).toBe(8)
+      // One set per theme: the light stills are another take.
+      for (const t of ['dk', 'lt']) expect(html.match(new RegExp(`class="co ${t}"`, 'g'))?.length, `${o}/${l} ${t}`).toBe(8)
       expect(html).toContain('class="spec"')
       expect(html).not.toContain('class="bottom"')
       expect(html.match(/href="#early-access"/g)?.length).toBe(1)

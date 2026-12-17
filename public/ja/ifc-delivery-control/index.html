@@ -13,12 +13,12 @@
   <meta property="og:description" content="IDS要件をリンク1つで公開。協力会社は送付前にIFCを確認し、あなたは報告書を受け取ります。やり直しを減らし、契約上の証拠を残せます。" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="ja_JP" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-ja.jpg" />
   <meta property="og:image:alt" content="ç´å“ãƒã‚§ãƒƒã‚¯ã®çµæžœï¼š4 ä»¶ä¸­ 1 ä»¶ã‚’å—ç†ã€3 ä»¶ã‚’å·®ã—æˆ»ã—ã€‚ãã‚Œãžã‚Œä¸åˆæ ¼ã®ãƒã‚§ãƒƒã‚¯ã¨ä¿®æ­£æ–¹æ³•ä»˜ã" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="IFC納品管理：要件を満たすモデルだけを受け取る" />
   <meta name="twitter:description" content="IDS要件をリンク1つで公開。協力会社は送付前にIFCを確認し、あなたは報告書を受け取ります。やり直しを減らし、契約上の証拠を残せます。" />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-ja.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
@@ -30,7 +30,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light-ja.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -55,10 +55,10 @@
       "@type": "VideoObject",
       "name": "IFC納品管理のデモ",
       "description": "毎週協力会社からIFCモデルが届き、毎週その半分を差し戻しています。 要件を一度定義します。分野ごとの分類、名称、プロパティをIDSで。 リンクで共有。協力会社は送付前に無料で、何もアップロードせずに確認します。 届くのは合格したモデルと報告書だけ。不適合の要素はモデル上で示されます。 すべてプロジェクト履歴に残ります。誰が、いつ、何を、どの結果で。 プロジェクトあたり月額€149。パイロット5枠のひとつをお申し込みください。",
-      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster.jpg",
-      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo.webm",
+      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster-ja.jpg",
+      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo-ja.webm",
       "uploadDate": "2026-12-04",
-      "duration": "PT84S",
+      "duration": "PT123S",
       "inLanguage": "ja"
     },
     {
@@ -260,6 +260,9 @@
     :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
     .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
     .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .cap .co.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
+    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
     .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
     .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
     .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
@@ -390,13 +393,13 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="lead">プロジェクトの要件をリンクとして一度公開します。各協力会社はブラウザで無料で、アップロードせずにモデルを確認します。納品ごとに結果が届き、紛争時に提示できる履歴が残ります。</p>
         <div class="go">
           <a href="#early-access" class="btn" data-cta="delivery_hero">アーリーアクセスを申し込む（パイロット5枠）</a>
-          <a href="/delivery/?demo=1" class="alt" data-cta="delivery_demo">IFC 納品チェックのデモ（英語）</a>
+          <a href="/delivery/?demo=1&amp;lang=ja" class="alt" data-cta="delivery_demo">IFC 納品チェックのデモ</a>
         </div>
         <p class="note">ブラウザでIDS要件に照らしてモデルを確認する機能は、現在無料で使えます。プロジェクトリンク、納品履歴、共有報告書はアーリーアクセスで、パイロットプロジェクトを5件募集しています。</p>
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="/screens/proof/delivery-result-light.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/screens/proof/delivery-result-light.jpg" width="2080" height="961" alt="ç´å“ãƒã‚§ãƒƒã‚¯ã®çµæžœï¼š4 ä»¶ä¸­ 1 ä»¶ã‚’å—ç†ã€3 ä»¶ã‚’å·®ã—æˆ»ã—ã€‚ãã‚Œãžã‚Œä¸åˆæ ¼ã®ãƒã‚§ãƒƒã‚¯ã¨ä¿®æ­£æ–¹æ³•ä»˜ã" fetchpriority="high" />
+            <source type="image/webp" srcset="/screens/proof/delivery-result-light-ja.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/screens/proof/delivery-result-light-ja.jpg" width="2080" height="960" alt="ç´å“ãƒã‚§ãƒƒã‚¯ã®çµæžœï¼š4 ä»¶ä¸­ 1 ä»¶ã‚’å—ç†ã€3 ä»¶ã‚’å·®ã—æˆ»ã—ã€‚ãã‚Œãžã‚Œä¸åˆæ ¼ã®ãƒã‚§ãƒƒã‚¯ã¨ä¿®æ­£æ–¹æ³•ä»˜ã" fetchpriority="high" />
           </picture>
           <figcaption>ã‚µãƒ³ãƒ—ãƒ«ç´å“ã‚’ IDSã€æœ€ä½Ž Health Scoreã€ISO 19650 ã®ãƒ•ã‚¡ã‚¤ãƒ«åã§ãƒã‚§ãƒƒã‚¯ã€‚</figcaption>
         </figure>
@@ -433,8 +436,8 @@ footer a:hover{color:var(--lc-text)!important}
         <h2>実際のモデルで確認</h2>
         <p class="sub">サンプルモデルを使った製品の画面録画です。音声なし、字幕付き。</p>
         <figure class="video">
-          <video controls playsinline preload="none" muted poster="/videos/offer/delivery-poster.jpg" width="1280" height="720" data-video="delivery" aria-label="IFC納品管理のデモ">
-            <source src="/videos/offer/delivery-demo.webm" type="video/webm" />
+          <video controls playsinline preload="none" muted poster="/videos/offer/delivery-poster-ja.jpg" width="1280" height="720" data-video="delivery" aria-label="IFC納品管理のデモ">
+            <source src="/videos/offer/delivery-demo-ja.webm" type="video/webm" />
             <track kind="captions" src="/videos/offer/captions/delivery.ja.vtt" srclang="ja" label="日本語" default />
           </video>
         </figure>
@@ -467,22 +470,22 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>IDSファイルまたは分野別テンプレートがプロジェクトのルールになります。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="ビューアに読み込まれたモデルとIDS要件" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light.jpg" width="1280" height="720" alt="ビューアに読み込まれたモデルとIDS要件" loading="lazy" decoding="async" /><span class="co" style="left:36.6%;top:44.6%" aria-hidden="true">1</span><span class="co" style="left:53.8%;top:44.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-1-ja.jpg" width="1280" height="720" alt="ビューアに読み込まれたモデルとIDS要件" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light-ja.jpg" width="1280" height="720" alt="ビューアに読み込まれたモデルとIDS要件" loading="lazy" decoding="async" /><span class="co dk" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co dk" style="left:59.1%;top:44.7%" aria-hidden="true">2</span><span class="co lt" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co lt" style="left:59.1%;top:44.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>IDS ファイル読み込み済み</li><li>要件 5 件（specs）</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>協力会社はリンクを開き、送付前にどの要件が不適合かを確認します。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="不適合の要件を示すIDSチェック結果" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light.jpg" width="1280" height="720" alt="不適合の要件を示すIDSチェック結果" loading="lazy" decoding="async" /><span class="co" style="left:32.3%;top:60.4%" aria-hidden="true">1</span><span class="co" style="left:44%;top:60.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-2-ja.jpg" width="1280" height="720" alt="不適合の要件を示すIDSチェック結果" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light-ja.jpg" width="1280" height="720" alt="不適合の要件を示すIDSチェック結果" loading="lazy" decoding="async" /><span class="co dk" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co dk" style="left:45.6%;top:64.7%" aria-hidden="true">2</span><span class="co lt" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co lt" style="left:45.6%;top:64.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>スコア 65 / 100</li><li>要件 1 件が不合格</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>不適合の要件ごとに、3D上の要素と欠けているプロパティが示されます。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="3Dモデルでハイライトされた不適合要素" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light.jpg" width="1280" height="720" alt="3Dモデルでハイライトされた不適合要素" loading="lazy" decoding="async" /><span class="co" style="left:24%;top:76.8%" aria-hidden="true">1</span><span class="co" style="left:44%;top:81.2%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-3-ja.jpg" width="1280" height="720" alt="3Dモデルでハイライトされた不適合要素" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light-ja.jpg" width="1280" height="720" alt="3Dモデルでハイライトされた不適合要素" loading="lazy" decoding="async" /><span class="co dk" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co dk" style="left:67.9%;top:81.5%" aria-hidden="true">2</span><span class="co lt" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co lt" style="left:67.9%;top:81.5%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>不合格のルール：壁 57 枚中 0 枚</li><li>要素、GUID、不足している Pset_WallCommon.FireRating</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>納品は結果付きで届き、承認、差し戻し、BCFでの転送が可能です。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="報告書とBCFのオプションがあるエクスポート画面" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light.jpg" width="1280" height="720" alt="報告書とBCFのオプションがあるエクスポート画面" loading="lazy" decoding="async" /><span class="co" style="left:81.3%;top:75.5%" aria-hidden="true">1</span><span class="co" style="left:80.5%;top:79.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-4-ja.jpg" width="1280" height="720" alt="報告書とBCFのオプションがあるエクスポート画面" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light-ja.jpg" width="1280" height="720" alt="報告書とBCFのオプションがあるエクスポート画面" loading="lazy" decoding="async" /><span class="co dk" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co dk" style="left:77.7%;top:79.8%" aria-hidden="true">2</span><span class="co lt" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co lt" style="left:77.7%;top:79.8%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>HTML レポート</li><li>BIMcollab / Solibri 用 BCF</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">前へ</button><button type="button" class="ghost" data-step="1">次へ</button></div>
@@ -581,7 +584,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">メールアドレスはこの件のご連絡にのみ使用します。ご希望がない限りニュースレターは送りません。<a href="/privacy/">プライバシー</a>。</p>
         </form>
-        <p class="free"><a href="/delivery/?demo=1" data-cta="delivery_bottom">IFC 納品チェックのデモ（英語） →</a></p>
+        <p class="free"><a href="/delivery/?demo=1&amp;lang=ja" data-cta="delivery_bottom">IFC 納品チェックのデモ →</a></p>
       </div>
     </section>
 

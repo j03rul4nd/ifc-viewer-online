@@ -13,12 +13,12 @@
   <meta property="og:description" content="用一个链接发布您的 IDS 要求。分包商在发送前自查 IFC，您收到检查报告。返工更少，合同有据可查。" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="zh_CN" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-zh.jpg" />
   <meta property="og:image:alt" content="äº¤ä»˜æŽ§åˆ¶ç»“æžœï¼š4 ä»½äº¤ä»˜ä¸­ 1 ä»½é€šè¿‡ï¼Œ3 ä»½è¢«æ‹’ï¼Œæ¯ä»½é™„æœªé€šè¿‡çš„æ£€æŸ¥å’Œä¿®æ”¹æ–¹æ³•" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="IFC 交付管控：在提交前检查分包模型，只接收合规的 IFC 模型" />
   <meta name="twitter:description" content="用一个链接发布您的 IDS 要求。分包商在发送前自查 IFC，您收到检查报告。返工更少，合同有据可查。" />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-zh.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
@@ -30,7 +30,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-result-light-zh.webp 2080w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -55,10 +55,10 @@
       "@type": "VideoObject",
       "name": "IFC 交付管控演示",
       "description": "您每周都会收到分包商的 IFC 模型，每周都要退回一半。 一次性定义要求：按专业规定分类、命名和属性，格式为 IDS。 以链接分享。分包商发送前免费自查，无需上传任何文件。 您只收到通过检查的模型及其报告。不合格构件会在模型中标出。 一切都保存在项目历史中：谁在何时交付了什么、结果如何。 每个项目每月 €149。申请五个试点名额之一。",
-      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster.jpg",
-      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo.webm",
+      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster-zh.jpg",
+      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo-zh.webm",
       "uploadDate": "2026-12-04",
-      "duration": "PT84S",
+      "duration": "PT119S",
       "inLanguage": "zh"
     },
     {
@@ -260,6 +260,9 @@
     :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
     .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
     .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .cap .co.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
+    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
     .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
     .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
     .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
@@ -390,13 +393,13 @@ footer a:hover{color:var(--lc-text)!important}
         <p class="lead">将项目要求以链接形式发布一次。每个分包商都在浏览器中免费对照要求检查模型，无需上传。每次交付都附带检查结果，并留有可在争议中出示的历史记录。</p>
         <div class="go">
           <a href="#early-access" class="btn" data-cta="delivery_hero">申请抢先体验（5 个试点名额）</a>
-          <a href="/delivery/?demo=1" class="alt" data-cta="delivery_demo">IFC 交付检查演示（英文）</a>
+          <a href="/delivery/?demo=1&amp;lang=zh" class="alt" data-cta="delivery_demo">IFC 交付检查演示</a>
         </div>
         <p class="note">在浏览器中按 IDS 要求检查模型现已免费可用。项目链接、交付历史和共享报告处于抢先体验阶段：我们将开放五个试点项目。</p>
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="/screens/proof/delivery-result-light.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/screens/proof/delivery-result-light.jpg" width="2080" height="961" alt="äº¤ä»˜æŽ§åˆ¶ç»“æžœï¼š4 ä»½äº¤ä»˜ä¸­ 1 ä»½é€šè¿‡ï¼Œ3 ä»½è¢«æ‹’ï¼Œæ¯ä»½é™„æœªé€šè¿‡çš„æ£€æŸ¥å’Œä¿®æ”¹æ–¹æ³•" fetchpriority="high" />
+            <source type="image/webp" srcset="/screens/proof/delivery-result-light-zh.webp 2080w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/screens/proof/delivery-result-light-zh.jpg" width="2080" height="960" alt="äº¤ä»˜æŽ§åˆ¶ç»“æžœï¼š4 ä»½äº¤ä»˜ä¸­ 1 ä»½é€šè¿‡ï¼Œ3 ä»½è¢«æ‹’ï¼Œæ¯ä»½é™„æœªé€šè¿‡çš„æ£€æŸ¥å’Œä¿®æ”¹æ–¹æ³•" fetchpriority="high" />
           </picture>
           <figcaption>ç¤ºä¾‹äº¤ä»˜æŒ‰ IDSã€æœ€ä½Ž Health Score å’Œ ISO 19650 æ–‡ä»¶åè¿›è¡Œæ£€æŸ¥ã€‚</figcaption>
         </figure>
@@ -433,8 +436,8 @@ footer a:hover{color:var(--lc-text)!important}
         <h2>在真实模型上查看</h2>
         <p class="sub">使用示例模型的产品录屏。无声音；配有您语言的字幕。</p>
         <figure class="video">
-          <video controls playsinline preload="none" muted poster="/videos/offer/delivery-poster.jpg" width="1280" height="720" data-video="delivery" aria-label="IFC 交付管控演示">
-            <source src="/videos/offer/delivery-demo.webm" type="video/webm" />
+          <video controls playsinline preload="none" muted poster="/videos/offer/delivery-poster-zh.jpg" width="1280" height="720" data-video="delivery" aria-label="IFC 交付管控演示">
+            <source src="/videos/offer/delivery-demo-zh.webm" type="video/webm" />
             <track kind="captions" src="/videos/offer/captions/delivery.zh.vtt" srclang="zh" label="中文" default />
           </video>
         </figure>
@@ -467,22 +470,22 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>您的 IDS 文件或按专业的模板成为项目规则。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-1.jpg" width="1280" height="720" alt="查看器中已加载模型和 IDS 要求" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light.jpg" width="1280" height="720" alt="查看器中已加载模型和 IDS 要求" loading="lazy" decoding="async" /><span class="co" style="left:36.6%;top:44.6%" aria-hidden="true">1</span><span class="co" style="left:53.8%;top:44.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-1-zh.jpg" width="1280" height="720" alt="查看器中已加载模型和 IDS 要求" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-1-light-zh.jpg" width="1280" height="720" alt="查看器中已加载模型和 IDS 要求" loading="lazy" decoding="async" /><span class="co dk" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co dk" style="left:55.6%;top:44.7%" aria-hidden="true">2</span><span class="co lt" style="left:44.8%;top:44.7%" aria-hidden="true">1</span><span class="co lt" style="left:55.6%;top:44.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>已加载 IDS 文件</li><li>5 项要求（specs）</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>分包商打开链接，在发送前看到哪些要求未通过。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-2.jpg" width="1280" height="720" alt="IDS 检查结果，显示未通过的要求" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light.jpg" width="1280" height="720" alt="IDS 检查结果，显示未通过的要求" loading="lazy" decoding="async" /><span class="co" style="left:32.3%;top:60.4%" aria-hidden="true">1</span><span class="co" style="left:44%;top:60.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-2-zh.jpg" width="1280" height="720" alt="IDS 检查结果，显示未通过的要求" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-2-light-zh.jpg" width="1280" height="720" alt="IDS 检查结果，显示未通过的要求" loading="lazy" decoding="async" /><span class="co dk" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co dk" style="left:46%;top:64.7%" aria-hidden="true">2</span><span class="co lt" style="left:36.2%;top:64.7%" aria-hidden="true">1</span><span class="co lt" style="left:46%;top:64.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>评分 65 / 100</li><li>1 项要求未通过</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>每条未通过的要求都指向 3D 中的构件和缺失的属性。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-3.jpg" width="1280" height="720" alt="3D 模型中高亮显示的不合格构件" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light.jpg" width="1280" height="720" alt="3D 模型中高亮显示的不合格构件" loading="lazy" decoding="async" /><span class="co" style="left:24%;top:76.8%" aria-hidden="true">1</span><span class="co" style="left:44%;top:81.2%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-3-zh.jpg" width="1280" height="720" alt="3D 模型中高亮显示的不合格构件" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-3-light-zh.jpg" width="1280" height="720" alt="3D 模型中高亮显示的不合格构件" loading="lazy" decoding="async" /><span class="co dk" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co dk" style="left:67.9%;top:81.5%" aria-hidden="true">2</span><span class="co lt" style="left:35.3%;top:77%" aria-hidden="true">1</span><span class="co lt" style="left:67.9%;top:81.5%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>未通过的规则：57 面墙 0 面通过</li><li>构件、GUID 及缺失的 Pset_WallCommon.FireRating</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>交付附带检查结果，可直接接收、退回或以 BCF 转发。</p>
-            <div class="cap"><img src="/videos/offer/delivery-step-4.jpg" width="1280" height="720" alt="包含报告和 BCF 选项的导出对话框" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light.jpg" width="1280" height="720" alt="包含报告和 BCF 选项的导出对话框" loading="lazy" decoding="async" /><span class="co" style="left:81.3%;top:75.5%" aria-hidden="true">1</span><span class="co" style="left:80.5%;top:79.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/delivery-step-4-zh.jpg" width="1280" height="720" alt="包含报告和 BCF 选项的导出对话框" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/delivery-step-4-light-zh.jpg" width="1280" height="720" alt="包含报告和 BCF 选项的导出对话框" loading="lazy" decoding="async" /><span class="co dk" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co dk" style="left:77.7%;top:79.8%" aria-hidden="true">2</span><span class="co lt" style="left:77.7%;top:75.7%" aria-hidden="true">1</span><span class="co lt" style="left:77.7%;top:79.8%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>HTML 报告</li><li>用于 BIMcollab / Solibri 的 BCF</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">上一步</button><button type="button" class="ghost" data-step="1">下一步</button></div>
@@ -581,7 +584,7 @@ footer a:hover{color:var(--lc-text)!important}
           <p class="msg" role="status"></p>
           <p class="form-note">您的邮箱仅用于回复此事。除非您要求，不会发送通讯。<a href="/privacy/">隐私政策</a>。</p>
         </form>
-        <p class="free"><a href="/delivery/?demo=1" data-cta="delivery_bottom">IFC 交付检查演示（英文） →</a></p>
+        <p class="free"><a href="/delivery/?demo=1&amp;lang=zh" data-cta="delivery_bottom">IFC 交付检查演示 →</a></p>
       </div>
     </section>
 

@@ -56,7 +56,10 @@ type Point = [number, number]
 interface Take { duration?: number; cues?: Point[]; callouts?: Point[][]; calloutsLight?: Point[][] }
 /** What each recording measured: the app's text has another length in every language. */
 const TAKES = recorded as unknown as Record<Offer, Partial<Record<Lang, Take>>>
-const take = (o: Offer, l: Lang, key: keyof Take) => {
+/** The language of the demo a page shows: its own once both themes are recorded, else the English one. */
+export const demoLang = (o: Offer, l: Lang): Lang => (TAKES[o]?.[l]?.callouts && TAKES[o]?.[l]?.calloutsLight ? l : 'en')
+const take = (o: Offer, lang: Lang, key: keyof Take) => {
+  const l = demoLang(o, lang)
   const v = TAKES[o]?.[l]?.[key]
   if (v === undefined) throw new Error(`recorded.json has no ${key} for ${o} ${l}: run scripts/video/record-offer-demos.mjs ${o} ${l}`)
   return v

@@ -13,12 +13,12 @@
   <meta property="og:description" content="IFCモデルが発注者のルールを満たすことを証明。ブラウザで無料確認し、検証リンク付きの共有可能な報告書を取得。1モデル€19。" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="ja_JP" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report-ja.jpg" />
   <meta property="og:image:alt" content="åˆæ ¼ã—ãŸ IFC ã®ç´å“ãƒ¬ãƒãƒ¼ãƒˆã€‚å„ãƒã‚§ãƒƒã‚¯ã€ãƒ•ã‚¡ã‚¤ãƒ«ã® SHA-256ã€ãƒ¬ãƒãƒ¼ãƒˆã®ãƒ•ã‚£ãƒ³ã‚¬ãƒ¼ãƒ—ãƒªãƒ³ãƒˆã¨æ¤œè¨¼æ–¹æ³•" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="発注者向けIFC適合報告書（単発）：€19" />
   <meta name="twitter:description" content="IFCモデルが発注者のルールを満たすことを証明。ブラウザで無料確認し、検証リンク付きの共有可能な報告書を取得。1モデル€19。" />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/delivery-report-ja.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
@@ -30,7 +30,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-report.webp 1616w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/screens/proof/delivery-report-ja.webp 1616w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -55,10 +55,10 @@
       "@type": "VideoObject",
       "name": "IFC適合報告書のデモ",
       "description": "発注者がモデルは不適合だと言っています。適合を証明できますか？ ブラウザでIFCを開きます。ファイルはお使いのPCから出ません。 基本ルールと発注者のIDS要件を確認します。 各問題が要素を示すので、重要なものから修正できます。 納品に添付する証明書をエクスポートします。 ホスト型報告書は1モデル€19、サブスク不要。ご自身のファイルでお試しください。",
-      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/report-poster.jpg",
-      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/report-demo.webm",
+      "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/report-poster-ja.jpg",
+      "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/report-demo-ja.webm",
       "uploadDate": "2026-12-04",
-      "duration": "PT63S",
+      "duration": "PT87S",
       "inLanguage": "ja"
     },
     {
@@ -260,6 +260,9 @@
     :root[data-theme="light"] .cap:has(img.lt) img:not(.lt) { display: none; } :root[data-theme="light"] .cap img.lt { display: block; }
     .stepper img { display: block; width: 100%; height: auto; border: var(--hair); background: var(--lc-panel); }
     .co { position: absolute; transform: translate(-50%, -50%); min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-on-accent); background: var(--lc-accent); border-radius: var(--r-ctl); box-shadow: 0 0 0 2px var(--lc-canvas); pointer-events: none; }
+    .cap .co.lt { display: none; }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .cap .co.dk { display: none; } :root:not([data-theme="dark"]) .cap .co.lt { display: grid; } }
+    :root[data-theme="light"] .cap .co.dk { display: none; } :root[data-theme="light"] .cap .co.lt { display: grid; }
     .co-list { list-style: none; counter-reset: co; display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-size: 14px; color: var(--lc-text-2); }
     .co-list li { counter-increment: co; display: flex; gap: 8px; align-items: baseline; }
     .co-list li::before { content: counter(co); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--lc-accent-text); }
@@ -396,8 +399,8 @@ footer a:hover{color:var(--lc-text)!important}
         <div class="proof">
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="/screens/proof/delivery-report.webp 1616w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/screens/proof/delivery-report.jpg" width="1616" height="1072" alt="åˆæ ¼ã—ãŸ IFC ã®ç´å“ãƒ¬ãƒãƒ¼ãƒˆã€‚å„ãƒã‚§ãƒƒã‚¯ã€ãƒ•ã‚¡ã‚¤ãƒ«ã® SHA-256ã€ãƒ¬ãƒãƒ¼ãƒˆã®ãƒ•ã‚£ãƒ³ã‚¬ãƒ¼ãƒ—ãƒªãƒ³ãƒˆã¨æ¤œè¨¼æ–¹æ³•" fetchpriority="high" />
+            <source type="image/webp" srcset="/screens/proof/delivery-report-ja.webp 1616w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/screens/proof/delivery-report-ja.jpg" width="1616" height="1072" alt="åˆæ ¼ã—ãŸ IFC ã®ç´å“ãƒ¬ãƒãƒ¼ãƒˆã€‚å„ãƒã‚§ãƒƒã‚¯ã€ãƒ•ã‚¡ã‚¤ãƒ«ã® SHA-256ã€ãƒ¬ãƒãƒ¼ãƒˆã®ãƒ•ã‚£ãƒ³ã‚¬ãƒ¼ãƒ—ãƒªãƒ³ãƒˆã¨æ¤œè¨¼æ–¹æ³•" fetchpriority="high" />
           </picture>
           <figcaption>å”åŠ›ä¼šç¤¾ãŒé€ã‚‹ãƒ¬ãƒãƒ¼ãƒˆï¼šç·¨é›†ã™ã‚‹ã¨ãƒ•ã‚£ãƒ³ã‚¬ãƒ¼ãƒ—ãƒªãƒ³ãƒˆãŒå¤‰ã‚ã‚Šã¾ã™ã€‚</figcaption>
         </figure>
@@ -436,8 +439,8 @@ footer a:hover{color:var(--lc-text)!important}
         <h2>ファイルから報告書まで</h2>
         <p class="sub">サンプルモデルを使った製品の画面録画です。音声なし、字幕付き。</p>
         <figure class="video">
-          <video controls playsinline preload="none" muted poster="/videos/offer/report-poster.jpg" width="1280" height="720" data-video="report" aria-label="IFC適合報告書のデモ">
-            <source src="/videos/offer/report-demo.webm" type="video/webm" />
+          <video controls playsinline preload="none" muted poster="/videos/offer/report-poster-ja.jpg" width="1280" height="720" data-video="report" aria-label="IFC適合報告書のデモ">
+            <source src="/videos/offer/report-demo-ja.webm" type="video/webm" />
             <track kind="captions" src="/videos/offer/captions/report.ja.vtt" srclang="ja" label="日本語" default />
           </video>
         </figure>
@@ -470,22 +473,22 @@ footer a:hover{color:var(--lc-text)!important}
           </div>
           <div role="tabpanel" id="sp-0" aria-labelledby="st-0">
             <p>IFCをブラウザにドロップ。何もアップロードされません。</p>
-            <div class="cap"><img src="/videos/offer/report-step-1.jpg" width="1280" height="720" alt="ビューアに読み込まれたIFCモデル" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-1-light.jpg" width="1280" height="720" alt="ビューアに読み込まれたIFCモデル" loading="lazy" decoding="async" /><span class="co" style="left:42.3%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:57%;top:57.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-1-ja.jpg" width="1280" height="720" alt="ビューアに読み込まれたIFCモデル" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-1-light-ja.jpg" width="1280" height="720" alt="ビューアに読み込まれたIFCモデル" loading="lazy" decoding="async" /><span class="co dk" style="left:40.8%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:63.2%;top:53.2%" aria-hidden="true">2</span><span class="co lt" style="left:40.8%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:63.2%;top:53.2%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>検証</li><li>ローカルで開いたファイル：2.3 MB</li></ol>
           </div>
           <div role="tabpanel" id="sp-1" aria-labelledby="st-1" hidden>
             <p>0〜100のスコアと、ルール別にまとめた問題。</p>
-            <div class="cap"><img src="/videos/offer/report-step-2.jpg" width="1280" height="720" alt="検証後のHealth Score" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-2-light.jpg" width="1280" height="720" alt="検証後のHealth Score" loading="lazy" decoding="async" /><span class="co" style="left:47.1%;top:3.2%" aria-hidden="true">1</span><span class="co" style="left:27.2%;top:77.6%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-2-ja.jpg" width="1280" height="720" alt="検証後のHealth Score" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-2-light-ja.jpg" width="1280" height="720" alt="検証後のHealth Score" loading="lazy" decoding="async" /><span class="co dk" style="left:46.5%;top:7.4%" aria-hidden="true">1</span><span class="co dk" style="left:33.5%;top:77.7%" aria-hidden="true">2</span><span class="co lt" style="left:46.5%;top:7.4%" aria-hidden="true">1</span><span class="co lt" style="left:33.5%;top:77.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>スコア 79 · 問題 168 件</li><li>最多ルール：タイプ未設定、119 要素</li></ol>
           </div>
           <div role="tabpanel" id="sp-2" aria-labelledby="st-2" hidden>
             <p>各問題に要素と修正方法が表示されます。</p>
-            <div class="cap"><img src="/videos/offer/report-step-3.jpg" width="1280" height="720" alt="要素を選択した問題の詳細" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-3-light.jpg" width="1280" height="720" alt="要素を選択した問題の詳細" loading="lazy" decoding="async" /><span class="co" style="left:27.9%;top:84.9%" aria-hidden="true">1</span><span class="co" style="left:95.9%;top:89.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-3-ja.jpg" width="1280" height="720" alt="要素を選択した問題の詳細" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-3-light-ja.jpg" width="1280" height="720" alt="要素を選択した問題の詳細" loading="lazy" decoding="async" /><span class="co dk" style="left:30.1%;top:85.1%" aria-hidden="true">1</span><span class="co dk" style="left:90.6%;top:89.6%" aria-hidden="true">2</span><span class="co lt" style="left:30.1%;top:85.1%" aria-hidden="true">1</span><span class="co lt" style="left:90.6%;top:89.6%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>ルール：名前の重複、4 要素</li><li>ブラウザで修正可能</li></ol>
           </div>
           <div role="tabpanel" id="sp-3" aria-labelledby="st-3" hidden>
             <p>証明書を無料で印刷するか、検証リンク付きのホスト型報告書を取得します。</p>
-            <div class="cap"><img src="/videos/offer/report-step-4.jpg" width="1280" height="720" alt="証明書オプションのあるエクスポート画面" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-4-light.jpg" width="1280" height="720" alt="証明書オプションのあるエクスポート画面" loading="lazy" decoding="async" /><span class="co" style="left:37.3%;top:49.6%" aria-hidden="true">1</span><span class="co" style="left:38.3%;top:61.4%" aria-hidden="true">2</span></div>
+            <div class="cap"><img src="/videos/offer/report-step-4-ja.jpg" width="1280" height="720" alt="証明書オプションのあるエクスポート画面" loading="lazy" decoding="async" /><img class="lt" src="/videos/offer/report-step-4-light-ja.jpg" width="1280" height="720" alt="証明書オプションのあるエクスポート画面" loading="lazy" decoding="async" /><span class="co dk" style="left:38.8%;top:42.7%" aria-hidden="true">1</span><span class="co dk" style="left:41.6%;top:54.7%" aria-hidden="true">2</span><span class="co lt" style="left:38.8%;top:42.7%" aria-hidden="true">1</span><span class="co lt" style="left:41.6%;top:54.7%" aria-hidden="true">2</span></div>
             <ol class="co-list"><li>証明書</li><li>納品レポート（HTML）</li></ol>
           </div>
           <div class="st-nav"><button type="button" class="ghost" data-step="-1">前へ</button><button type="button" class="ghost" data-step="1">次へ</button></div>

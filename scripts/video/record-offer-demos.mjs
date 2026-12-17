@@ -167,7 +167,8 @@ try {
     // The check that runs on opening redraws the toolbar and would close the menu.
     await waitSeen(page.locator('[title^="Health Score:"]').filter({ visible: true }).first(), 90000)
     cue('requirements')
-    await clickLoc(btn(only('toolbar.menu.check')))
+    // In Thai the validate button has the same words: take the one that opens a menu.
+    await clickLoc(page.locator('button[aria-haspopup]').filter({ hasText: only('toolbar.menu.check') }).first())
     await wait(900)
     const item = page.getByRole('menuitem', { name: X('toolbar.menu.idsCheck') }).or(page.getByText(X('toolbar.menu.idsCheck'))).first()
     const drop = page.locator('label:has(input[accept*=".ids"])').first()
