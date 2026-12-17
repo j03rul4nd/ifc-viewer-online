@@ -79,6 +79,11 @@ export const MAX_STORED_ISSUES = 20_000
 /** One issue as stored: short keys, there can be thousands. */
 export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string }
 
+/** The element's own name: the validator writes a stand-in, in English, when there is none or when one line speaks for many. */
+export const ownName = (i: Pick<StoredIssue, 'n'>): string => (/^\((empty|unnamed|\d+ elements)\)$/.test(i.n) ? '' : i.n)
+/** How many elements one line speaks for; 0 when it is about one. */
+export const groupOf = (i: Pick<StoredIssue, 'n'>): number => Number(/^\((\d+) elements\)$/.exec(i.n)?.[1] ?? 0)
+
 export const toStored = (i: ValidationIssue): StoredIssue => ({ r: i.ruleId, s: i.severity, g: i.globalId, c: i.ifcClass, n: i.elementName, m: i.message })
 
 // ── What an IDS asked for and did not get ─────────────────────────────────────
