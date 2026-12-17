@@ -164,5 +164,7 @@ export function saveHouseRules(r: HouseRules, by: string): ActionResult {
 }
 
 const WHO = 'ifc:workspace-person'
+/** Fired when the user changes how they are called. */
+export const PERSON_EVENT = 'ifc:workspace-person-changed'
 export const loadPerson = (): string => { try { return localStorage.getItem(WHO) ?? '' } catch { return '' } }
-export const savePerson = (s: string): void => { try { localStorage.setItem(WHO, s.trim().slice(0, 120)) } catch { /* asked again next time */ } }
+export const savePerson = (s: string): void => { try { localStorage.setItem(WHO, s.trim().slice(0, 120)); dispatchEvent(new Event(PERSON_EVENT)) } catch { /* asked again next time */ } }

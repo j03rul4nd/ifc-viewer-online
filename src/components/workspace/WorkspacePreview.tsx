@@ -17,7 +17,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
-import { setOwnPeople } from './work/roster'
+import { initials as initialsOf, setOwnPeople } from './work/roster'
+import { loadPerson, PERSON_EVENT } from '../../lib/workspace/projects/gate'
 import { useJ } from './sections/projects/strings'
 import { SCENARIOS, scenarioData, showsSamples, withOwnProjects, type Scenario, type TicketKind } from './sample-data'
 import { useWorkspaceProjects } from '../../lib/workspace/projects/as-sample'
@@ -102,16 +103,22 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     return () => { removeEventListener('popstate', sync); removeEventListener(NAV_EVENT, sync) }
   }, [])
   const jp = useJ()
+  const [person, setPerson] = useState(loadPerson)
+  useEffect(() => {
+    const on = () => setPerson(loadPerson())
+    addEventListener(PERSON_EVENT, on); addEventListener('storage', on)
+    return () => { removeEventListener(PERSON_EVENT, on); removeEventListener('storage', on) }
+  }, [])
   const limit = PERSONAS.find((p) => p.id === persona)!.projects
   const base = useMemo(() => scenarioData(scenario), [scenario])
   // The user's own projects replace the sample ones as soon as there is one. An
   // empty scenario stays empty: sections read "no projects" as "show no samples".
   const ownOrSample = useWorkspaceProjects(base.projects)
   const data = useMemo(() => {
-    const from = base.projects.length && ownOrSample !== base.projects ? withOwnProjects(base, ownOrSample) : base
+    const from = base.projects.length && ownOrSample !== base.projects ? withOwnProjects(base, ownOrSample, person || tx('Me')) : base
     const projects = from.projects
-    return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...base.account, plan: previewPlan } }
-  }, [base, ownOrSample, previewPlan, limit])
+    return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...from.account, plan: previewPlan } }
+  }, [base, ownOrSample, previewPlan, limit, person, tx])
   setOwnPeople(showsSamples(data) ? null : tx('Me'), jp('The user'))
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
@@ -178,7 +185,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const others = [...AREAS.flatMap((a) => visible.filter((s) => s.group !== 'account' && !MAIN_NAV.includes(s.id) && (s.area ?? 'home') === a.id))].sort((a, b) => Number(!!a.soon) - Number(!!b.soon))
   const more = [...main.filter((s) => !PHONE_TABS.includes(s.id)), ...others, ...visible.filter((s) => s.group === 'account')]
   const account = visible.filter((s) => s.group === 'account')
-  const initials = data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
+  const initials = data.own ? initialsOf(data.account.name) : data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
   const moreActive = more.some((s) => s.id === section)
   const othersActive = others.some((s) => s.id === section)
 
@@ -254,7 +261,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
           <div className="absolute right-0 mt-2 w-[260px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-xl z-30 py-1.5">
             <div className="px-4 py-2 border-b border-[var(--border)] mb-1">
               <p className="text-[13px] font-medium truncate" title={data.account.name}>{data.account.name}</p>
-              <p className="text-[12px] text-[var(--text-faint)] truncate" title={data.account.email}>{data.account.email}</p>
+              {!data.own && <p className="text-[12px] text-[var(--text-faint)] truncate" title={data.account.email}>{data.account.email}</p>}
               <p className="mt-1 text-[12px] text-[var(--text-dim)]">{data.account.plan === 'team' ? tx("Project") : tx("Pro")} · {tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</p>
             </div>
             {[...account.filter((s) => s.id !== 'billing'), ...visible.filter((s) => s.id === 'billing')].map((s) => (

@@ -9,5 +9,6 @@ it('example work never sits next to the user’s own projects', () => {
   expect([own.jobs, own.certificates, own.activity].flat()).toEqual([])
   // Real projects with nothing delivered yet: an empty account, not the examples.
   expect(showsSamples(withOwnProjects(sample, []))).toBe(false)
-  expect(own.account).toBe(sample.account)
+  expect(own.account).toEqual(sample.account)
+  expect(withOwnProjects(sample, own.projects, 'Joan').account.name).toBe('Joan')
 })

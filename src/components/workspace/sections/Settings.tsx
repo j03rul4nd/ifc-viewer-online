@@ -9,6 +9,7 @@ import type { SectionProps } from '../registry'
 import { Head, Tabs, useSubTab, SettingGroup, SettingRow, Field, Toggle, Primary, Quiet, Danger, inputClass, Dialog } from '../ui'
 import { useTx, rich } from '../i18n'
 import BrandSettings from './BrandSettings'
+import { loadPerson, savePerson } from '../../../lib/workspace/projects/gate'
 
 
 const TABS = [
@@ -23,6 +24,26 @@ type Tab = (typeof TABS)[number]['id']
 function SavedNote({ show }: { show: boolean }) {
   const tx = useTx()
   return <span role="status" className="text-[12px]" style={{ color: 'var(--ok)', visibility: show ? 'visible' : 'hidden' }}>{tx("Saved")}</span>
+}
+
+/** With projects of their own: the one thing kept here for real, the name that signs tasks, issues and published deliveries. */
+function OwnName() {
+  const tx = useTx()
+  const [stored, setStored] = useState(loadPerson), [name, setName] = useState(stored), [saved, setSaved] = useState(false)
+  const save = () => { savePerson(name); const now = loadPerson(); setStored(now); setName(now); setSaved(now === name.trim().slice(0, 120)) }
+  return (
+    <SettingGroup title={tx("Profile")} tour="profile">
+      <form onSubmit={(e) => { e.preventDefault(); if (name.trim() !== stored) save() }}>
+        <div className="p-4 sm:p-5 max-w-[420px]">
+          <Field label={tx("Full name")}><input className={inputClass} value={name} maxLength={120} autoComplete="name" onChange={(e) => { setName(e.target.value); setSaved(false) }} /></Field>
+        </div>
+        <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3">
+          <SavedNote show={saved} />
+          <Primary type="submit" disabled={name.trim() === stored}>{tx("Save changes")}</Primary>
+        </div>
+      </form>
+    </SettingGroup>
+  )
 }
 
 function Profile({ data }: SectionProps) {
@@ -155,7 +176,7 @@ export default function Settings(props: SectionProps) {
     <>
       <Head title={tx("Settings")} sub={tx("Your account, sign-in and the defaults the tools start from.")} />
       <Tabs label={tx("Settings")} tabs={TABS} value={tab} onChange={setTab} />
-      {tab === 'profile' && <Profile {...props} />}
+      {tab === 'profile' && (props.data.own ? <OwnName /> : <Profile {...props} />)}
       {tab === 'security' && <Security {...props} />}
       {tab === 'notifications' && <Notifications />}
       {tab === 'preferences' && <Preferences />}

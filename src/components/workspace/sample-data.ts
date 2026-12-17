@@ -271,9 +271,9 @@ export interface WorkspaceData {
 /** Whether a screen may fill itself with example work. Not in an empty account, and not next to real projects. */
 export const showsSamples = (d: Pick<WorkspaceData, 'projects' | 'own'>): boolean => d.projects.length > 0 && !d.own
 
-/** The same account with the user's projects instead of the examples. */
-export const withOwnProjects = (d: WorkspaceData, projects: SampleProject[]): WorkspaceData =>
-  ({ ...d, projects, own: true, jobs: [], certificates: [], activity: [] })
+/** The same account with the user's projects, and their name, instead of the examples. */
+export const withOwnProjects = (d: WorkspaceData, projects: SampleProject[], name = d.account.name): WorkspaceData =>
+  ({ ...d, account: { ...d.account, name }, projects, own: true, jobs: [], certificates: [], activity: [] })
 
 export function scenarioData(s: Scenario): WorkspaceData {
   const base: WorkspaceData = {
