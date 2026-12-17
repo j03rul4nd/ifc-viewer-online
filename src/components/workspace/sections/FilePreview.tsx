@@ -8,7 +8,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'rea
 import { RefreshCw, Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, ScanLine, MapPin, Mountain, Boxes, Globe, type LucideIcon } from 'lucide-react'
 import { Dialog, Primary, Quiet } from '../ui'
 import { useTx, wsLocale, type Tx } from '../i18n'
-import { member } from './team/sample'
+import { personOf } from '../work/roster'
 import { fmtBytes, type CdeFile, type FileType } from '../../../lib/workspace/cde/model'
 import type { CdeStore } from '../../../lib/workspace/cde/store'
 import { COVER_VERSION, makeCover, openWith, pdfPage, sheetRows, zipList, ifcFacts, geoCover, serviceCover, renderCover, type Cover, type IfcFactsCover } from '../../../lib/workspace/cde/preview'
@@ -302,9 +302,9 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
       </>}>
       <div className="space-y-3" data-testid="cde-quicklook">
         <p className="text-[12px] text-[var(--text-faint)] break-all">
-          {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: member(f.addedBy)?.name ?? f.addedBy, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
+          {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: personOf(f.addedBy).name, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
         </p>
-        {a && <p className="text-[12.5px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2">{tx('Assigned to {{name}}', { name: member(a.to)?.name ?? a.to })}{a.comment && <span className="block italic text-[var(--text-dim)]">“{a.comment}”</span>}</p>}
+        {a && <p className="text-[12.5px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2">{tx('Assigned to {{name}}', { name: personOf(a.to).name })}{a.comment && <span className="block italic text-[var(--text-dim)]">“{a.comment}”</span>}</p>}
         <div className="min-h-[200px] grid place-items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] overflow-hidden">
           {!big ? <span className="text-[12.5px] text-[var(--text-faint)] animate-pulse">{tx('Preparing preview…')}</span>
             : big.kind === 'empty' ? <span className="text-[12.5px] text-[var(--text-faint)] p-6 text-center">{tx('This sample file has no contents on this device.')}</span>

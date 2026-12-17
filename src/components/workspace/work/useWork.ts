@@ -7,12 +7,12 @@ import { loadWork, pullFromFiles, pushToFiles, saveWork, WORK_EVENT } from '../.
 import { sampleWork } from '../../../lib/workspace/work/sample'
 import { localCdeStore } from '../../../lib/workspace/cde/store'
 import type { CdeState } from '../../../lib/workspace/cde/model'
-import { ME, MEMBERS } from '../sections/team/sample'
+import { useIssues } from '../../../lib/workspace/issues/store'
+import { ME } from '../sections/team/sample'
+import { PEOPLE, personOf, rosterOf } from './roster'
 import { useTx } from '../i18n'
 
-export const PEOPLE: Person[] = MEMBERS.map((m) => ({ id: m.id, name: m.name, initials: m.initials, title: m.title, guest: m.role === 'guest' }))
-export const personOf = (id: string): Person => PEOPLE.find((p) => p.id === id) ?? { id, name: id, initials: id.slice(0, 2).toUpperCase() }
-export { ME }
+export { ME, PEOPLE, personOf }
 
 /** Fired after a task or a review changed the files, so an open Files screen reloads them. */
 export const FILES_EVENT = 'ifc:workspace-files'
@@ -63,5 +63,7 @@ export function useWork({ sample = true }: { sample?: boolean } = {}): Work {
     if (touched.length) void updateFiles((cde) => touched.reduce(pushToFiles, cde))
   }, [read])
 
-  return useMemo(() => ({ items, me: ME, people: PEOPLE, today: localDay(new Date()), commit }), [items, commit])
+  const issues = useIssues()
+  const people = useMemo(() => rosterOf(sample, items, (issues ?? []).map((i) => i.assignee)), [sample, items, issues])
+  return useMemo(() => ({ items, me: ME, people, today: localDay(new Date()), commit }), [items, people, commit])
 }

@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useTx, type Tx } from '../i18n'
-import { MEMBERS } from './team/sample'
+import { ownPeople, personOf } from '../work/roster'
 import { type Checklist, type Goal } from '../../../lib/workspace-workflows/checklists'
 import { loadGoals, loadLists, saveGoals, saveLists, STORE_EVENT } from '../../../lib/workspace-workflows/store'
 
@@ -15,7 +15,7 @@ const inDays = (n: number) => new Date(Date.now() + n * 86400000).toISOString().
 export function personName(id: string | undefined, tx: Tx): string {
   if (!id) return ''
   if (id === ME) return tx('Me')
-  return MEMBERS.find((m) => m.id === id)?.name ?? id
+  return personOf(id).name
 }
 
 /** First visit: an example of each kind, in the user's language, so the screen is not empty. */
@@ -39,12 +39,14 @@ export function seedGoals(tx: Tx): Goal[] {
   ]
 }
 
-/** Lists and goals from this browser, seeded once, kept in step across screens. */
+/** Lists and goals from this browser, kept in step across screens. The examples are only for the sample studio. */
 export function useChecklists() {
   const tx = useTx()
-  const read = useCallback(() => ({ lists: loadLists() ?? seedLists(tx), goals: loadGoals() ?? seedGoals(tx), seeded: !loadLists() }), [tx])
+  const own = ownPeople()
+  const read = useCallback(() => ({ lists: loadLists() ?? (own ? [] : seedLists(tx)), goals: loadGoals() ?? (own ? [] : seedGoals(tx)), seeded: !loadLists() }), [tx, own])
   const [state, setState] = useState(read)
   useEffect(() => {
+    setState(read())
     const on = () => setState(read())
     addEventListener(STORE_EVENT, on); addEventListener('storage', on)
     return () => { removeEventListener(STORE_EVENT, on); removeEventListener('storage', on) }

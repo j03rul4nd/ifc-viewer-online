@@ -33,6 +33,7 @@ async function toJpeg(url: string | undefined, paper: string, width = 1280): Pro
 }
 
 /** Plain and light: the model is faded, so what is painted has to stand out. */
+// theme-allow-color: goes into the 3D scene and the saved picture, not into the page
 const PAPER = '#f4f3f0'
 
 const iconBtn = 'w-10 h-10 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
