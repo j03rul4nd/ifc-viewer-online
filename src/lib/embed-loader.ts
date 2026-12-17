@@ -14,6 +14,14 @@ export interface EmbedLoadResult {
   modelId: string
 }
 
+/** The categories with something to see, counting only the elements that are drawn. */
+export function drawnCategories(categories: Category[], idsWithGeometry: Iterable<number>): Category[] {
+  const drawn = new Set(idsWithGeometry)
+  return categories
+    .map((c) => { const elementIds = c.elementIds.filter((id) => drawn.has(id)); return { ...c, elementIds, count: elementIds.length } })
+    .filter((c) => c.count > 0)
+}
+
 /**
  * Fetch an IFC file from `url`, parse it to Fragments via web worker,
  * and load it into the given ViewerAPI. Progress is reported 0–100 across
@@ -107,8 +115,13 @@ export async function loadIfcForEmbed(
   onProgress('rendering', 96)
   const result = await api.loadFragments(new Uint8Array(fragmentsBuffer), fileName)
 
+  // A model also holds property values, materials and quantities. They have no
+  // shape, so a button that hides them does nothing and pushes the walls out.
+  const fragments = api.getFragmentsModel(result.modelId) as { getItemsIdsWithGeometry?: () => Promise<number[]> } | null
+  const ids = await fragments?.getItemsIdsWithGeometry?.().catch(() => null)
+
   return {
-    categories: result.modelInfo.categories,
+    categories: ids?.length ? drawnCategories(result.modelInfo.categories, ids) : result.modelInfo.categories,
     elementCount: result.modelInfo.elementCount,
     modelId: result.modelId,
   }

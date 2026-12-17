@@ -192,7 +192,7 @@ export default function EmbedConfigurator({
         <div className="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
           <div className="flex flex-col gap-1.5 flex-1">
             <span className="text-[11px] font-semibold text-[var(--text-dim)] uppercase tracking-wider">{ui.layout}</span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div className="flex flex-wrap gap-1.5">
               {PRESETS.map((p) => (
                 <button
                   key={p}
