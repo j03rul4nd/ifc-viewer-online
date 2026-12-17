@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_TH } from './validation-false-positives-th'
 import { DELIVERY_CONTROL_POSTS_TH } from './delivery-control-th'
 import { WORKSPACE_POSTS_TH } from './workspace-th'
 import { GIS_SEARCH_POSTS_TH } from './gis-search-th'
+import './scenes-th'
 import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_TH: BlogPost[] = [

@@ -272,6 +272,49 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
   body{padding-bottom:72px}
 }
 
+/* Phones: the four plans are one swipeable row with the price tabs on top, the comparison
+   is stacked cards, one fixed bar carries the action, and everything tappable is 44px tall. */
+.faq summary::after{margin-right:4px}
+@media (max-width:679px){
+  .acts .btn-s{display:none}
+  .theme{width:44px;height:44px}
+  .brand{min-height:44px}
+  .glance{position:sticky;top:65px;z-index:4;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;margin:0 -16px 16px;padding:8px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
+  .glance a{justify-content:space-between;gap:4px;min-height:60px;padding:8px;border-color:transparent;background:none;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1)}
+  .glance span{font-size:13px;line-height:1.2;letter-spacing:-.01em;white-space:normal;overflow:visible}
+  .glance span:lang(ja){word-break:auto-phrase;overflow-wrap:normal}
+  .glance a[aria-current]{background:var(--panel);border-color:var(--accent-text)}
+  .glance a[aria-current] span{color:var(--text)}
+  .bill{width:100%}
+  .bill label{flex:1 1 0;text-align:center}
+  .bill span{padding:11px 12px}
+  .cards{display:flex;gap:12px;margin:16px -16px 0;padding:0 16px 4px;align-items:flex-start;transition:height .4s cubic-bezier(.16,1,.3,1)}
+  .scenes{display:flex;gap:12px;margin:20px -16px 0;padding:0 16px 4px}
+  .scenes li{flex:0 0 calc(100% - 44px);scroll-snap-align:start}
+  .cards,.scenes{overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:0 16px;overscroll-behavior-x:contain;scrollbar-width:none}
+  .cards::-webkit-scrollbar,.scenes::-webkit-scrollbar{display:none}
+  .card{flex:0 0 calc(100% - 28px);scroll-snap-align:start;scroll-snap-stop:always}
+  .more-link,.mini .link,.ladder .link{display:flex;align-items:center;min-height:44px}
+  .more-link{justify-content:center}
+  .fold > summary{min-height:56px}
+  .chips span{padding:11px 16px}
+  .ladder li,.scenes li,.mini{padding:18px}
+  .ladder p,.scenes p,.mini .body{font-size:15px}
+  .story-clip video{aspect-ratio:4/5;width:100%;max-height:none;object-position:50% 42%;background:var(--panel)}
+  .cmp3{border:0;border-radius:0;overflow:visible}
+  .cmp3 table{display:block;min-width:0}
+  .cmp3 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cmp3 tbody{display:grid;gap:12px}
+  .cmp3 tr{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .cmp3 tbody th{display:block;padding:14px 16px 6px;border:0;font-size:var(--t-l);color:var(--text)}
+  .cmp3 tbody td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;padding:10px 16px;border:0;font-size:15px}
+  .cmp3 tbody td::before{content:attr(data-col);font-size:var(--t-s);line-height:1.75;color:var(--text-2)}
+  .cmp3 tbody td.us{padding:14px 16px;font-weight:600;border-top:1px solid var(--line);margin-top:4px}
+  .cmp3 tbody td.us::before{color:var(--accent-text);font-weight:600}
+  .foot{margin-top:48px}
+  .foot a,.langs span{display:inline-flex;align-items:center;min-height:44px;line-height:1.3}
+}
+
 .foot a:hover{color:var(--text)}
 .langs{display:flex;flex-wrap:wrap;gap:4px 0;margin-bottom:14px}
 .langs span{margin-right:16px;color:var(--text)}

@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_CA } from './validation-false-positives-ca'
 import { DELIVERY_CONTROL_POSTS_CA } from './delivery-control-ca'
 import { WORKSPACE_POSTS_CA } from './workspace-ca'
 import { GIS_SEARCH_POSTS_CA } from './gis-search-ca'
+import './scenes-ca'
 import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_CA: BlogPost[] = [

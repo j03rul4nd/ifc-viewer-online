@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_ZH } from './validation-false-positives-zh'
 import { DELIVERY_CONTROL_POSTS_ZH } from './delivery-control-zh'
 import { WORKSPACE_POSTS_ZH } from './workspace-zh'
 import { GIS_SEARCH_POSTS_ZH } from './gis-search-zh'
+import './scenes-zh'
 import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [

@@ -1,0 +1,163 @@
+// The 3D scenes of the blog: one real office building (537 elements) taken apart
+// in Blender to show one idea at a time. A scene is a clip and some labelled
+// stills; the plan below says which article carries which, and where. Position is
+// [h2 index, blocks after that heading], the same in every language because the
+// translated packs keep the English structure (blog-i18n.test.ts). The words live
+// one file per language beside each pack, so a reader downloads only their own.
+
+import { productFilm } from './blog-films'
+import type { BlogPost, ContentBlock } from './blog-posts'
+import type { FilmId, FilmLang } from './videos/product-films'
+
+export type ClipId = 'breaks' | 'storeys' | 'classes' | 'guid' | 'revisions' | 'coords' | 'severity' | 'lighten' | 'wallpset'
+export type StillId =
+  | 'ifc-export-missing-walls' | 'ifc-model-far-from-plot' | 'ifc-storey-building-element-proxy'
+  | 'ifc-structural-error-storey' | 'ifc-duplicate-globalid-two-desks' | 'ifc-spatial-structure-four-storeys'
+  | 'ifc-desks-in-wrong-storey' | 'ifc-wall-property-set-fire-rating-missing' | 'ifc-revisions-stable-globalids'
+  | 'ifc-revisions-changed-globalids' | 'ifc-classes-sorted-office-building' | 'ifc-export-structure-only-lighter'
+  | 'ifc-health-score-small-warnings'
+
+/** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
+export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
+export type SceneId = ClipId | StillId | AdId | FilmId
+
+/** [title, what it shows] per clip; [alt, what to understand] per still. */
+export interface SceneCopy {
+  clips: Record<ClipId, readonly [string, string]>
+  stills: Record<StillId, readonly [string, string]>
+  ads: Record<AdId, readonly [string, string]>
+}
+
+export const SCENE_CREDIT = 'IFC: Dannapfel et al., RWTH Aachen (CC BY 4.0)'
+export const SCENE_LANGS = ['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'] as const
+
+/** File name and length of each clip under media/launch/<lang>/. */
+export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number }>> = {
+  breaks: { file: 'ifc-export-breaks', seconds: 16 },
+  storeys: { file: 'ifc-storeys-tree', seconds: 12 },
+  classes: { file: 'ifc-classes', seconds: 10 },
+  guid: { file: 'ifc-duplicate-globalid', seconds: 11 },
+  revisions: { file: 'ifc-globalid-revisions', seconds: 11 },
+  coords: { file: 'ifc-map-conversion', seconds: 11 },
+  severity: { file: 'ifc-error-severity', seconds: 11 },
+  lighten: { file: 'ifc-lighter-file', seconds: 10 },
+  wallpset: { file: 'ifc-wall-properties', seconds: 10 },
+}
+
+type At = readonly [h2: number, after: number]
+type Item = readonly [SceneId, At]
+
+/** The article a clip belongs to: the one whose structured data names the video. */
+const PRIMARY: Readonly<Record<string, ClipId>> = {
+  'revit-ifc-export-breaks': 'breaks', 'common-ifc-validation-errors': 'storeys', 'ifc-vs-rvt-vs-nwd': 'classes',
+  'duplicate-guids-ifc': 'guid', 'ifc-guids-changing-every-export': 'revisions', 'ifc-coordinates-georeferencing': 'coords',
+  'ifc-health-score-guide': 'severity', 'reduce-ifc-file-size': 'lighten', 'ifc-properties-missing-after-export': 'wallpset',
+  'errores-ifc-mas-comunes': 'storeys', 'ifc-validierung-haeufige-fehler': 'storeys', 'ifc-vs-rvt-que-entregar': 'classes',
+}
+
+export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
+  'revit-ifc-export-breaks': [['breaks', [-1, 2]], ['ifc-model-far-from-plot', [2, 1]], ['ifc-export-missing-walls', [3, 1]]],
+  'clean-ifc-export-revit': [['breaks', [3, 0]], ['ifc-storey-building-element-proxy', [3, 1]]],
+  'common-ifc-validation-errors': [['storeys', [2, 1]], ['ifc-structural-error-storey', [3, 1]]],
+  'common-ifc-model-errors': [['ifc-duplicate-globalid-two-desks', [1, 1]], ['ifc-spatial-structure-four-storeys', [2, 1]], ['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
+  'ifc-quality-guide': [['ifc-revisions-changed-globalids', [2, 1]], ['storeys', [3, 1]], ['ifc-model-far-from-plot', [4, 1]], ['ifc-wall-property-set-fire-rating-missing', [5, 1]], ['ifc-structural-error-storey', [8, 1]]],
+  'ifc-vs-rvt-vs-nwd': [['classes', [0, 1]]],
+  'read-ifc-property-sets-python': [['ifc-classes-sorted-office-building', [0, 0]], ['wallpset', [2, 1]]],
+  'duplicate-guids-ifc': [['guid', [2, 0]], ['ifc-duplicate-globalid-two-desks', [3, 1]]],
+  'ifc-guids-changing-every-export': [['ifc-revisions-stable-globalids', [0, 1]], ['revisions', [1, 2]]],
+  'revit-archicad-ifc-roundtrip': [['revisions', [1, 0]]],
+  'ifc-coordinates-georeferencing': [['coords', [1, 1]], ['ifc-model-far-from-plot', [2, 1]]],
+  'ifc-health-score': [['severity', [2, 1]], ['ifc-health-score-small-warnings', [3, 1]]],
+  'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
+  'reduce-ifc-file-size': [['lighten', [1, 1]], ['ifc-export-structure-only-lighter', [3, 1]]],
+  'ifc-properties-missing-after-export': [['wallpset', [-1, 2]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
+  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 0]]],
+  'how-to-check-ifc-model-before-delivery': [['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-structural-error-storey', [4, 1]]],
+  // Product clips, where an article describes the job and shows nothing of it.
+  'browser-vs-cloud-ifc-validation': [['ad-health', [2, 1]]],
+  'solibri-alternative': [['ad-health', [2, 1]], ['ad-clash', [4, 0]]],
+  'ifc-editor-online': [['film-repair', [4, 1]]],
+  'bim-execution-plan-ifc-quality-clauses': [['ad-ids', [0, 2]]],
+  'check-clearances-ifc-model': [['ad-clash', [2, 1]]],
+  'ifc-acceptance-criteria': [['ad-ids', [2, 2]], ['ifc-structural-error-storey', [4, 1]]],
+  'ifc-model-handover-documentation': [['ad-bcf', [3, 2]], ['ad-files', [0, 1]]],
+  'opencde-bcf-api-documents-api': [['ad-bcf', [2, 1]]],
+  'gdpr-bim-ifc-data-guide': [['ad-roles', [1, 1]]],
+  'bim-tool-it-security-checklist': [['ad-roles', [0, 1]]],
+  'ifc-viewer-confidential-nda-projects': [['ad-health', [1, 1]]],
+  'share-ifc-model-with-client': [['ad-brand', [4, 1]]],
+  'validate-ifc-locally-no-upload': [['ad-health', [0, 1]]],
+  'ids-check-local-workflow': [['ad-ids', [4, 1]]],
+  'iso19650-ifc-checklist': [['ad-files', [0, 1]]],
+  'view-ifc-online-free': [['ad-mep', [1, 1]], ['ad-health', [2, 1]]],
+  'as-built-vs-bim-point-cloud-conformance': [['film-scan', [0, 1]]],
+  'ifc-4-3-validation-false-positives': [['ad-bridge', [0, 1]]],
+  // Written directly in Spanish and German, with their own structure.
+  'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
+  'health-score-ifc-que-es': [['severity', [2, 1]]],
+  'errores-ifc-mas-comunes': [['ifc-duplicate-globalid-two-desks', [0, 1]], ['storeys', [2, 1]], ['ifc-structural-error-storey', [3, 1]]],
+  'ifc-vs-rvt-que-entregar': [['classes', [0, 1]]],
+  'ifc-validierung-haeufige-fehler': [['ifc-duplicate-globalid-two-desks', [0, 1]], ['storeys', [2, 1]]],
+}
+
+/**
+ * Scenes whose files are not in public/ yet. Articles show the rest of their plan
+ * meanwhile; take the id out once its ten languages are written.
+ */
+export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>([
+  'classes', 'guid', 'revisions', 'coords', 'severity', 'lighten', 'wallpset',
+  'ifc-structural-error-storey', 'ifc-duplicate-globalid-two-desks', 'ifc-wall-property-set-fire-rating-missing',
+  'ifc-revisions-stable-globalids', 'ifc-revisions-changed-globalids', 'ifc-classes-sorted-office-building',
+  'ifc-export-structure-only-lighter', 'ifc-health-score-small-warnings',
+])
+/** Product clips still missing a language: those readers get the English one. */
+const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = { 'ad-ids': ['th'] }
+
+const PUBLISHED = '2026-12-17'
+const copies = new Map<string, SceneCopy>()
+
+export function registerSceneCopy(lang: string, copy: SceneCopy): void { copies.set(lang, copy) }
+
+const isClip = (id: SceneId): id is ClipId => id in CLIPS
+const isAd = (id: SceneId): id is AdId => id.startsWith('ad-')
+const isFilm = (id: SceneId): id is FilmId => id.startsWith('film-')
+
+export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentBlock {
+  if (isFilm(id)) return productFilm(id, lang as FilmLang)
+  if (isAd(id)) {
+    const [title, description] = copy.ads[id]
+    return { type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title, description, caption: description, width: 1920, height: 1080, localized: SCENE_LANGS.filter((l) => !NOT_IN[id]?.includes(l)), preload: 'none' }
+  }
+  if (!isClip(id)) {
+    const [alt, caption] = copy.stills[id]
+    return { type: 'image', src: `blog/images/${id}.jpg`, alt, caption, width: 1600, height: 900, localized: true, srcSet: [{ src: `blog/images/${id}-800.webp`, width: 800 }, { src: `blog/images/${id}.webp`, width: 1600 }], sizes: '(min-width: 768px) 720px, 100vw', credit: SCENE_CREDIT }
+  }
+  const [title, description] = copy.clips[id]
+  const file = `media/launch/en/${CLIPS[id].file}`
+  return { type: 'video', src: `${file}.mp4`, poster: `${file}.jpg`, title, description, caption: description, width: 1600, height: 900, localized: SCENE_LANGS, preload: 'none', tall: { src: `${file}-tall.mp4`, poster: `${file}-tall.jpg`, width: 1080, height: 1350 } }
+}
+
+// English posts pass through here twice (blog-posts.ts), so a post that has its scenes is left alone.
+const hasScene = (post: BlogPost, first: ContentBlock): boolean => post.content.some((b) => (b.type === 'video' || b.type === 'image') && b.type === first.type && b.src === (first as { src: string }).src)
+
+/** The post with its scenes in place; the same post when it has none or its language is not loaded. */
+export function withScenes(post: BlogPost): BlogPost {
+  const plan = SCENE_PLAN[post.slug]?.filter(([id]) => !PENDING.has(id)), lang = post.lang ?? 'en', copy = copies.get(lang)
+  if (!plan?.length || !copy || hasScene(post, sceneBlock(plan[0][0], copy, lang))) return post
+  const heads = post.content.flatMap((b, i) => (b.type === 'h2' ? [i] : []))
+  const at = ([h, after]: At): number => {
+    const start = h < 0 ? 0 : (heads[h] ?? heads[heads.length - 1]) + 1
+    return Math.min(start + after, heads[h + 1] ?? post.content.length)
+  }
+  const content = [...post.content]
+  const sorted = plan.map(([id, where], order) => ({ id, i: at(where), order })).sort((a, b) => b.i - a.i || b.order - a.order)
+  for (const { id, i } of sorted) content.splice(i, 0, sceneBlock(id, copy, lang))
+  const primary = PRIMARY[post.slug], clip = primary && !PENDING.has(primary) ? primary : undefined
+  const dir = `media/launch/${lang}/`
+  const videos = clip
+    ? [...(post.videos ?? []), { name: copy.clips[clip][0], description: copy.clips[clip][1], thumbnailUrl: `${dir}${CLIPS[clip].file}.jpg`, contentUrl: `${dir}${CLIPS[clip].file}.mp4`, uploadDate: PUBLISHED, duration: `PT${CLIPS[clip].seconds}S` }]
+    : post.videos
+  const modified = post.dateModified ?? post.date
+  const out: BlogPost = { ...post, content, ...(videos ? { videos } : {}), dateModified: modified > PUBLISHED ? modified : PUBLISHED }
+  return out
+}

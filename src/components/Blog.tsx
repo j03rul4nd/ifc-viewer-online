@@ -10,6 +10,7 @@ import ReadingProgress             from './blog/ReadingProgress'
 import BimoMascot                  from './mascot/BimoMascot'
 import TableOfContents, { extractHeadings, slugify } from './blog/TableOfContents'
 import CodeBlock                   from './blog/CodeBlock'
+import { BlogVideo }               from './blog/BlogVideo'
 import CopyForAI                   from './blog/CopyForAI'
 import BimGlossary                 from './blog/BimGlossary'
 import { embedCopy } from '../lib/blog-embed-copy'
@@ -26,7 +27,7 @@ import SmartTable from './blog/SmartTable'
 import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
 import { HERO_SIZES, heroSources, postHero, shotSrc } from '../lib/blog-hero'
-import { localizedMediaSrc, localizedSrc } from '../lib/blog-image-lang'
+import { localizedSrc } from '../lib/blog-image-lang'
 import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
 import { QuoteShare, SectionLink, SelectionShare } from './blog/ShareKit'
@@ -421,43 +422,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       return <ToolDemo {...block} poster={shotSrc(block.poster, lang)} />
 
     case 'video':
-      return (
-        <figure className="my-9">
-          <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-black">
-            {!block.src ? (
-              // Still being recorded: the poster alone, never an empty player.
-              <img
-                src={asset(block.poster)}
-                alt={`${block.title}. ${block.description}`}
-                width={block.width ?? 960}
-                height={block.height ?? 540}
-                loading="lazy"
-                decoding="async"
-                className="block aspect-video w-full bg-black object-cover"
-              />
-            ) : (
-            <video
-              src={asset(localizedMediaSrc(block.src, block.localized, lang))}
-              poster={asset(localizedMediaSrc(block.poster, block.localized, lang))}
-              width={block.width ?? 960}
-              height={block.height ?? 540}
-              controls
-              muted
-              loop
-              playsInline
-              preload={block.preload ?? 'metadata'}
-              aria-label={`${block.title}. ${block.description}`}
-              className="block aspect-video w-full bg-black"
-            >
-              <a href={asset(block.src)}>Download {block.title}</a>
-            </video>
-            )}
-          </div>
-          <figcaption className="mt-2.5 text-center text-[12px] text-[var(--text-faint)]">
-            {block.caption ?? block.description}
-          </figcaption>
-        </figure>
-      )
+      return <BlogVideo block={block} lang={lang} />
 
     case 'stat-row':
       return (

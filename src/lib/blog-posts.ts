@@ -1,4 +1,6 @@
 import { productFilm } from './blog-films'
+import './blog-scenes-en'
+import { withScenes } from './blog-scenes'
 import { SHANGHAI_POSTS_ES } from './blog-shanghai-es.ts'
 import { resolvePriceTokensDeep } from './pricing/plans.ts'
 import { SHANGHAI_POSTS_EN } from './blog-shanghai-en.ts'
@@ -260,6 +262,8 @@ export type ContentBlock =
       localized?: readonly string[]
       /** 'none' for clips below the fold: nothing is fetched until the reader presses play. */
       preload?: 'none' | 'metadata'
+      /** The same clip reframed for a phone held upright, with larger words. */
+      tall?: { src: string; poster: string; width: number; height: number }
     }
   | {
       type: 'ifc-demo'
@@ -9513,7 +9517,7 @@ function relinkRetired(value: unknown): unknown {
 export function withoutRetired(posts: BlogPost[]): BlogPost[] {
   return posts
     .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS))
-    .map((p) => resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en'))
+    .map((p) => withScenes(resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en')))
 }
 
 /** English library as published (retired posts removed). */
@@ -9580,7 +9584,8 @@ export function registerBlogPosts(lang: string, posts: BlogPost[]): void {
 export function getBlogPostsByLang(lang: string): BlogPost[] {
   const written = ALL_BLOG_POSTS.filter(p => (p.lang ?? 'en') === lang)
   const pack = loadedPacks.get(lang)
-  return pack ? [...written, ...pack] : written
+  // The words of a language's scenes arrive with its pack, after the hand-written posts were read.
+  return pack ? [...written.map(withScenes), ...pack] : written
 }
 
 /** The posts that appear in lists (blog index, hubs, recommendations, sitemap). */

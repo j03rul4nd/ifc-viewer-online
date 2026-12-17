@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_PT } from './validation-false-positives-pt'
 import { DELIVERY_CONTROL_POSTS_PT } from './delivery-control-pt'
 import { WORKSPACE_POSTS_PT } from './workspace-pt'
 import { GIS_SEARCH_POSTS_PT } from './gis-search-pt'
+import './scenes-pt'
 import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_PT: BlogPost[] = [
