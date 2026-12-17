@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { describe, it, expect, vi } from 'vitest'
 import { PRICES, formatEur } from '../pricing/plans'
 import { renderLeadMail, MAIL_KINDS, MAIL_LANGS, mailLang } from './lead-mail-copy'
@@ -34,7 +35,13 @@ describe('lifecycle mails', () => {
     expect(m.html).toContain('/email/joel-avatar.png')
     expect(m.html).not.toMatch(/<img[^>]+(width="1"|height="1")/)
     expect(m.html).toContain(`<html lang="${l}">`)
-    expect(m.html).toContain('/blog/images/')
+    // One capture of the product, in the reader's language, and published.
+    const shot = [...m.html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((x) => new URL(x[1]).pathname).filter((x) => /^\/(blog\/images|screens\/proof)\//.test(x))
+    expect(shot.length).toBeGreaterThan(0)
+    for (const file of shot) {
+      expect(existsSync(`public${file}`), file).toBe(true)
+      if (!file.includes('joel-')) expect(file).toMatch(l === 'en' ? /[a-z0-9]\.jpg$/ : new RegExp(`-${l}\\.jpg$`))
+    }
     expect(`${m.subject} ${m.text}`).not.toMatch(/[\u{1F300}-\u{1FAFF}]|\{\{/u)
     if (l !== 'en') expect(m.subject).not.toBe(renderLeadMail(k, 'en', O).subject)
   })

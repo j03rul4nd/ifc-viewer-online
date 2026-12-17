@@ -101,6 +101,9 @@
     "collapsePanel": "折叠面板",
     "shareReport": "分享",
     "shareReportTitle": "复制可分享的报告链接",
+    "copyForAi": "复制给 AI",
+    "copyForAiTitle": "将报告复制为纯文本，供 Claude 或 ChatGPT 使用",
+    "copied": "已复制",
     "reportLinkCopied": "链接已复制——粘贴即可分享您的 Health Score",
     "reportLinkError": "无法复制链接——请重试"
   },

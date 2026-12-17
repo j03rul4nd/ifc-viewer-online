@@ -174,6 +174,50 @@ const SOLUTION = { width: 1280, height: 786, plan: 'reception', out: 'public/ima
 /** Figures of the clash article (public/blog/images): same frame, every figure in the language of the page. */
 const ARTICLE = { ...SOLUTION, out: 'public/blog/images', blog: true }
 
+/**
+ * The viewer and its checker in the comparison posts, the fix hub and the lead mails.
+ * Each job is driven in English and then shown in every language.
+ */
+const CHECKER = { ...ARTICLE, width: 1440, height: 810, theme: 'light', url: '/?lang=en&view=iso&model=/Ifc2x3_Duplex_Architecture.ifc' }
+const POBLENOU = ['A', 'S', 'M'].map((d) => `/models/poblenou/BCN-IVO-ZZ-XX-M3-${d}-0001.ifc`).join(',')
+const isoView = async (page, fill = 0.8) => { await page.evaluate((f) => globalThis.__ifcViewer.setCameraPreset('iso', { fill: f, animate: false }), fill); await sleep(page, 2200) }
+async function checked(page) {
+  await page.locator('[data-testid="show-3d-chip"]').first().waitFor({ timeout: 240000 }); await sleep(page, 3000)
+  await isoView(page); await page.mouse.move(700, 3)
+}
+/** Show the nth ranked issue in 3D and step to one of its elements. */
+async function showIssue(page, nth, steps) {
+  await checked(page)
+  await page.locator('[data-testid="show-3d-chip"]').nth(nth).click(); await sleep(page, 1500)
+  for (let i = 0; i < steps; i++) { await page.getByTitle('Next issue').first().click(); await sleep(page, 700) }
+  await sleep(page, 1200); await isoView(page); await page.mouse.move(700, 3)
+}
+/** The drawer at full height, with the group of one rule open. */
+async function issueList(page, rule) {
+  await checked(page)
+  await page.getByRole('button', { name: 'Maximize panel' }).click(); await sleep(page, 1200)
+  if (rule) {
+    const head = page.locator('[data-bottom-drawer] button').filter({ hasText: rule }).last()
+    await head.click(); await sleep(page, 1200)
+    await head.evaluate((el) => { el.style.scrollMarginTop = '84px'; el.scrollIntoView({ block: 'start' }) }); await sleep(page, 800)
+  }
+  await page.mouse.move(700, 3)
+}
+async function idsSample(page, sample) {
+  await checked(page)
+  await page.getByRole('button', { name: 'Check', exact: true }).first().click(); await sleep(page, 800)
+  await page.getByText('Check against IDS…').click(); await sleep(page, 1500)
+  await page.getByText(sample, { exact: true }).click()
+  await page.getByRole('button', { name: 'Run check' }).click()
+  await page.waitForFunction(() => /\d+ Validated/.test(document.querySelector('[role=dialog]')?.innerText ?? ''), null, { timeout: 180000 }); await sleep(page, 1000)
+}
+/** Three models of one building, with the element under a point of the view selected. */
+async function federated(page, x, y) {
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid="model-thumb"]').length >= 3, null, { timeout: 240000 }); await sleep(page, 9000)
+  await foldDrawer(page); await sleep(page, 1200); await isoView(page, 0.75)
+  await page.mouse.click(x, y); await sleep(page, 2500); await page.mouse.move(700, 3)
+}
+
 /** Figures of the delivery articles: the page's own demo, from one line of the page to another. */
 const DELIVERY = { ...ARTICLE, width: 1280, height: 1700, url: '/delivery/?demo=1', theme: 'light' }
 const MODELS = path.join(ROOT, 'public/models/poblenou/BCN-IVO-ZZ-XX-M3-')
@@ -308,6 +352,11 @@ const JOBS = {
   } },
   'clash-detection-coordination-report': { ...ARTICLE, url: FEDERATION, theme: 'light', run: async (page) => { await federationRun(page); await threeRuns(page) }, each: openClashReport },
   // The same panel on a phone: it opens as a sheet over the model.
+  // The lead mail about clashes: the same run, grouped by storey as its caption says.
+  'clash-groups-by-storey': { ...ARTICLE, url: FEDERATION, theme: 'light', run: async (page) => {
+    await federationRun(page)
+    await page.locator('select:has(option[value="storey"])').selectOption('storey'); await sleep(page, 1500)
+  } },
   'clash-detection-phone': { ...ARTICLE, width: 390, height: 844, phone: true, url: FEDERATION, theme: 'dark', run: async (page) => {
     await viewerReady(page); await sleep(page, 6000)
     await page.evaluate(async () => { (await import('/src/stores/clashStore.ts')).useClashStore.getState().setOpen(true) }); await sleep(page, 2500)
@@ -359,6 +408,24 @@ const JOBS = {
     await decide(page, 'A-0001', 'Accept'); await decide(page, 'S-0001', 'Reject')
     await page.mouse.move(5, 5)
   }, clip: column('[role=tablist]', null, 716) },
+  'ifc-model-checker-open-ifc-file-health-score': { ...CHECKER, run: checked },
+  'ifc-model-checker-health-score-issue-in-3d': { ...CHECKER, run: (page) => showIssue(page, 0, 3) },
+  'ifc-model-checker-spaces-missing-floor-area': { ...CHECKER, run: (page) => showIssue(page, 1, 2) },
+  'ifc-model-checker-missing-material-selected': { ...CHECKER, run: (page) => showIssue(page, 2, 2) },
+  'ifc-validation-errors-by-rule': { ...CHECKER, out: 'public/images/fix', run: (page) => issueList(page) },
+  'ifc-validation-errors-how-to-fix-per-tool': { ...CHECKER, run: (page) => issueList(page, 'MISSING TYPE') },
+  'ifc-validation-errors-list-fix-guide': { ...CHECKER, run: (page) => issueList(page, 'SPACE MISSING FLOOR AREA') },
+  'ifc-validation-report-export-formats': { ...CHECKER, run: async (page) => {
+    await checked(page); await page.locator('[data-bottom-drawer] button').filter({ hasText: 'Export' }).first().click(); await sleep(page, 1800)
+  } },
+  'ifc-ids-check-sample-result': { ...CHECKER, run: (page) => idsSample(page, 'Doors named & rated') },
+  'ifc-ids-check-walls-fire-rating-result': { ...CHECKER, run: (page) => idsSample(page, 'Walls fire rating') },
+  'ifc-viewer-online-federated-models-properties': { ...CHECKER, url: `/?lang=en&validate=0&view=iso&model=${POBLENOU}`, run: (page) => federated(page, 700, 390) },
+  'ifc-viewer-online-model-tree-quantities': { ...CHECKER, url: `/?lang=en&validate=0&view=iso&model=${POBLENOU}`, run: async (page) => {
+    await federated(page, 800, 470)
+    await page.getByText(/^Qto_/).first().click({ timeout: 8000 }); await sleep(page, 1200)
+    await page.getByText(/^Qto_/).first().evaluate((el) => el.scrollIntoView({ block: 'center' })); await sleep(page, 600)
+  } },
   // The link a subcontractor receives, opened as they would, with one model checked.
   'delivery-control-supplier-link': { ...DELIVERY, run: async (page) => {
     await waitText(page, /\d of 4 meet the requirements/, 240000)

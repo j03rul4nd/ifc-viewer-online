@@ -45,5 +45,49 @@
     "hospitality": {
       "name": "Hotel / hostaleria"
     }
+  },
+  "ui": {
+    "title": "Context detectat",
+    "type": "Tipus de projecte",
+    "country": "País",
+    "phase": "Fase",
+    "tool": "Programa d’origen",
+    "schema": "Esquema IFC",
+    "none": "No detectat",
+    "auto": "Automàtic",
+    "why": "Per què aquest context?",
+    "evidence": "Segons",
+    "user": "Triat per tu",
+    "reset": "Fes servir el context detectat",
+    "lowConfidence": "Poca certesa, revisa-ho",
+    "phases": {
+      "design": "Disseny",
+      "as-built": "As-built",
+      "renovation": "Reforma",
+      "unknown": "Desconeguda"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "Espanya"
+    },
+    "UK": {
+      "name": "Regne Unit"
+    },
+    "NL": {
+      "name": "Països Baixos"
+    },
+    "SG": {
+      "name": "Singapur"
+    },
+    "DE": {
+      "name": "Alemanya"
+    },
+    "NORDIC": {
+      "name": "Països nòrdics"
+    },
+    "US": {
+      "name": "Estats Units"
+    }
   }
 }

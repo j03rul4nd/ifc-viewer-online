@@ -1377,8 +1377,11 @@ function hubOwnerLinks(ui: UI, lang: Lang, root: string): string {
   return `<p class="hub-next hub-owners">${links.join(' <span aria-hidden="true">·</span> ')}</p>`
 }
 
-/** The capture shown on the hub, and its 800 px cut. */
-export const HUB_IMAGE = { src: 'images/fix/ifc-validation-errors-by-rule.jpg', small: 'images/fix/ifc-validation-errors-by-rule-800.jpg', width: 1600, height: 900 }
+/** The capture shown on the hub in the reader's language, and its WebP cuts. */
+export function hubImage(lang: string) {
+  const base = `images/fix/ifc-validation-errors-by-rule${lang === 'en' ? '' : `-${lang}`}`
+  return { src: `${base}.jpg`, large: `${base}.webp`, small: `${base}-800.webp`, width: 1600, height: 900 }
+}
 
 function renderHub(bases: RuleBase[], lang: Lang, loc: LocaleData): string {
   const ui = UIS[lang]
@@ -1435,14 +1438,15 @@ function renderHub(bases: RuleBase[], lang: Lang, loc: LocaleData): string {
             <div class="step-title">${esc(st.name)}</div>
             <div class="step-desc">${esc(st.text)}</div>
           </div>`).join('')
-  const imgUrl = `${SITE}/${HUB_IMAGE.src}`
+  const img = hubImage(lang)
+  const imgUrl = `${SITE}/${img.src}`
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'CollectionPage', '@id': url, url, name: ui.hubTitle + ui.hubTitleSuffix, description: ui.hubMeta, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang, primaryImageOfPage: { '@id': `${imgUrl}#image` } },
       {
-        '@type': 'ImageObject', '@id': `${imgUrl}#image`, contentUrl: imgUrl, url: imgUrl, width: HUB_IMAGE.width, height: HUB_IMAGE.height,
+        '@type': 'ImageObject', '@id': `${imgUrl}#image`, contentUrl: imgUrl, url: imgUrl, width: img.width, height: img.height,
         name: ui.hubImgAlt, caption: ui.hubImgCap, representativeOfPage: true, inLanguage: lang,
         creator: { '@type': 'Organization', name: 'IFC Viewer Online', url: `${SITE}/` },
         creditText: 'IFC Viewer Online', copyrightNotice: '© 2026 IFC Viewer Online',
@@ -1508,7 +1512,7 @@ ${renderHeader(ui, root, appHome, langSwitcher(lang, root, ''))}
         </table>
         </div>
         <figure class="hub-figure">
-          <img src="${root}${HUB_IMAGE.src}" srcset="${root}${HUB_IMAGE.small} 800w, ${root}${HUB_IMAGE.src} 1600w" sizes="(max-width: 1100px) 100vw, 1040px" width="${HUB_IMAGE.width}" height="${HUB_IMAGE.height}" alt="${esc(ui.hubImgAlt)}" loading="lazy" decoding="async">
+          <img src="${root}${img.src}" srcset="${root}${img.small} 800w, ${root}${img.large} 1600w" sizes="(max-width: 1100px) 100vw, 1040px" width="${img.width}" height="${img.height}" alt="${esc(ui.hubImgAlt)}" loading="lazy" decoding="async">
           <figcaption>${esc(ui.hubImgCap)}</figcaption>
         </figure>
       </div>
@@ -1789,7 +1793,8 @@ export function generateFixPages(distDir: string): FixPagesResult {
 
   // The hub's capture carries its credit and licence inside the file, like the
   // blog's pictures (image-metadata.ts).
-  for (const rel of [HUB_IMAGE.src, HUB_IMAGE.small]) {
+  for (const lang of LANGS) {
+    const rel = hubImage(lang).src
     const file = path.join(distDir, rel)
     if (!existsSync(file)) continue
     try {
@@ -1799,7 +1804,7 @@ export function generateFixPages(distDir: string): FixPagesResult {
         copyright: '© 2026 IFC Viewer Online',
         webStatement: `${SITE}/terms/`,
         licensorUrl: `${SITE}/terms/`,
-        description: UIS.en.hubImgCap,
+        description: UIS[lang].hubImgCap,
         sourceType: 'screenCapture',
       }))
     } catch (err) {

@@ -45,5 +45,49 @@
     "hospitality": {
       "name": "酒店"
     }
+  },
+  "ui": {
+    "title": "检测到的背景",
+    "type": "项目类型",
+    "country": "国家",
+    "phase": "阶段",
+    "tool": "建模软件",
+    "schema": "IFC 架构",
+    "none": "未检测到",
+    "auto": "自动",
+    "why": "为什么是这个背景？",
+    "evidence": "依据",
+    "user": "由您设置",
+    "reset": "使用检测到的背景",
+    "lowConfidence": "可信度低，请核对",
+    "phases": {
+      "design": "设计",
+      "as-built": "竣工",
+      "renovation": "改造",
+      "unknown": "未知"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "西班牙"
+    },
+    "UK": {
+      "name": "英国"
+    },
+    "NL": {
+      "name": "荷兰"
+    },
+    "SG": {
+      "name": "新加坡"
+    },
+    "DE": {
+      "name": "德国"
+    },
+    "NORDIC": {
+      "name": "北欧国家"
+    },
+    "US": {
+      "name": "美国"
+    }
   }
 }

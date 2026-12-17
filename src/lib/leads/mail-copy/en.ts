@@ -48,7 +48,7 @@ const en: LangPack = {
         { lead: 'Keep it simple.', text: 'Open Clash, leave Hard with the default tolerance, group by storey.' },
         { lead: 'Go where it hurts.', text: 'Start with the storey with the most clashes, and inside it the discipline pair that repeats.' },
       ],
-      image: { file: 'live-clash-hotel-vela-groups.jpg', alt: 'Clash results grouped by storey and discipline pair', caption: 'Clashes grouped by storey on a hotel model. This is the view I start from.' },
+      image: { file: 'clash-groups-by-storey.jpg', alt: 'Clash results grouped by storey', caption: 'Clashes grouped by storey on a hotel model. This is the view I start from.' },
       close: [
         'The free run shows 20 clashes in full and the real total for the rest, so you know the size of the problem before you see all of it. Nothing is uploaded.',
         'The full list, saved runs and BCF export are Pro. Pro is in early access and not on sale. I will write once when it opens.',
@@ -69,7 +69,7 @@ const en: LangPack = {
         { lead: 'Hide what you do not need.', text: 'Spaces, furniture, annotations. Or export split by discipline or storey.' },
         { lead: 'Skip the 3D.', text: 'If you need the data, "Validate without 3D" gives you the Health Score and every issue without loading geometry.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validating an IFC in the browser without uploading it', caption: 'Everything runs on your machine. That is the reason, and the limit.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validating an IFC in the browser without uploading it', caption: 'Everything runs on your machine. That is the reason, and the limit.' },
       close: [
         'Most failed loads we see are files over 300 MB. For those, close other tabs and use a desktop browser.',
         'Streaming converts the model once and sends it in pieces, so a file of several hundred MB opens on a normal laptop. It is in early access and not on sale. I will write once when it opens.',
@@ -110,7 +110,7 @@ const en: LangPack = {
         { lead: 'One link per subcontractor.', text: 'They check their IFC in their browser before sending it.' },
         { lead: 'You decide.', text: 'The report arrives with the model, and you accept, return or waive each issue.' },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Delivery reception flow from package to decision', caption: 'The whole flow on one screen. Captured from the working build.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Summary table with four IFC files, their Health Score, IDS and file-name results and accept or reject buttons', caption: 'Four submissions against one package: one meets it, two fail the IDS, one fails the file name.' },
       close: [
         'The plan adds the hosted project: a shared link, version history and 5 seats, at {{price.project.monthly}} a month ({{price.project.perMonthYearly}} a month on the annual plan). The first 10 customers get 30 % off for 12 months.',
         'It is in early access and not on sale. I will write once when it opens, with those terms.',
@@ -194,7 +194,7 @@ const en: LangPack = {
         { lead: 'Save a rule profile.', text: 'Keep the rules that matter for your client, so the next check starts from there.' },
         { lead: 'Check a delivery before it lands.', text: 'A package (IDS, minimum score, file name) for your next delivery.', link: { label: 'Set the package', path: '/delivery' } },
       ],
-      image: { file: 'verifiable-ifc-quality-report-1600x900.jpg', alt: 'A verifiable quality report of an IFC model', caption: 'A certificate of a check. One of the things your account keeps.' },
+      image: { file: 'screens/proof/certificate-crop.jpg', alt: 'A verifiable quality report of an IFC model', caption: 'A certificate of a check. One of the things your account keeps.' },
       close: [
         'Everything above is free and runs in your browser.',
         'Open the same project on another computer and your earlier scores are there. Nothing to set up.',
@@ -236,7 +236,7 @@ const en: LangPack = {
         { lead: 'Hide whole categories.', text: 'Spaces, furniture, annotations. What is hidden stops costing you.' },
         { lead: 'Skip the 3D.', text: 'If you need the data, "Validate without 3D" gives you the Health Score and every issue without loading geometry.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validating an IFC in the browser without uploading it', caption: 'Everything runs on your machine. That is the reason, and the limit.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validating an IFC in the browser without uploading it', caption: 'Everything runs on your machine. That is the reason, and the limit.' },
       close: [
         'Most failed loads we see are files over 300 MB. For those, close other tabs, use a desktop browser, or export the model split by discipline or storey.',
         'I am building a way to open files of several hundred MB on a normal laptop. It is not ready, and I will not sell it before it is.',
@@ -316,7 +316,7 @@ const en: LangPack = {
         { lead: 'Project, {{price.project.monthly}} a month.', text: 'Per active project, 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.' },
         { lead: 'Founder terms.', text: 'The first 10 customers on Project or Organization get 30 % off for 12 months.', link: { label: 'See the plans', path: '@pricing' } },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Delivery reception flow from package to decision', caption: 'The delivery flow that the Project plan hosts. Captured from the working build.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Summary table with four IFC files, their Health Score, IDS and file-name results and accept or reject buttons', caption: 'Four submissions against one package: one meets it, two fail the IDS, one fails the file name.' },
       close: [
         'The viewer, the Health Score, IDS and BCF stay free. Nothing moves behind a paywall.',
         'If none of this fits you, ignore this email. I will not write about it again.',

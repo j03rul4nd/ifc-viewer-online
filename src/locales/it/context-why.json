@@ -45,5 +45,49 @@
     "hospitality": {
       "name": "Hotel / ospitalità"
     }
+  },
+  "ui": {
+    "title": "Contesto rilevato",
+    "type": "Tipo di progetto",
+    "country": "Paese",
+    "phase": "Fase",
+    "tool": "Software di origine",
+    "schema": "Schema IFC",
+    "none": "Non rilevato",
+    "auto": "Automatico",
+    "why": "Perché questo contesto?",
+    "evidence": "In base a",
+    "user": "Scelto da te",
+    "reset": "Usa il contesto rilevato",
+    "lowConfidence": "Poco affidabile, da verificare",
+    "phases": {
+      "design": "Progettazione",
+      "as-built": "As-built",
+      "renovation": "Ristrutturazione",
+      "unknown": "Sconosciuta"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "Spagna"
+    },
+    "UK": {
+      "name": "Regno Unito"
+    },
+    "NL": {
+      "name": "Paesi Bassi"
+    },
+    "SG": {
+      "name": "Singapore"
+    },
+    "DE": {
+      "name": "Germania"
+    },
+    "NORDIC": {
+      "name": "Paesi nordici"
+    },
+    "US": {
+      "name": "Stati Uniti"
+    }
   }
 }
