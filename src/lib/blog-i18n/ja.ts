@@ -7710,6 +7710,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-grid-from-ifc-and-map.png",
+        localized: true,
         alt: "図：IFCとマップから浸水グリッドを構築する仕組み。地形はIFCの地形、DEM、マップの起伏、補完した欠損、またはデモ用の平面から取り、IFCは壁、ひさし、縁石、中庭、屋根を、OpenStreetMapは道路、公園、水路、塀、周辺の建物を加える",
         caption: "信頼度の高い順に3つのソースを重ね、ソルバー用の1つのグリッドを作ります。",
         width: 1600,
@@ -8015,6 +8016,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/osm-watercourse-lifecycle-tags.png",
+        localized: true,
         alt: "水路に関するOpenStreetMapのタグと、浸水シミュレーションでの扱いの一覧表：開水路は深さの分だけ掘り込み、短い暗渠も掘り込み、長い暗渠とライフサイクル接頭辞付きの流路は埋没した流路として表示、塀はかさ上げ、堤防と盛土は地形が地盤面のDEMでない場合に限りかさ上げ",
         caption: "浸水シミュレーションが読み取るタグと、それぞれの扱い。",
         width: 1600,
@@ -8246,6 +8248,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-hazard-rating-chart.png",
+        localized: true,
         alt: "浸水深（0〜2.5m）と流速（0〜4m/s）別に人に対する危険度を示すグラフ。低危険度を緑、一部の人に危険を黄、大半の人に危険をオレンジ、すべての人に危険を赤で色分けし、速い15cm、遅い20cm、静止した50cmの3つの例をプロットしている",
         caption: "予防的な漂流物係数を用いたFD2320危険度評価の4つの区分。2m/sで流れる15cmの水は、すでに一部の人に危険です。",
         width: 1600,
@@ -10576,6 +10579,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
+        localized: true,
         alt: "ISO 19650 ファイル名 TWR-ARQ-Z1-03-M3-A-0001 の構成：プロジェクト、作成者、区域またはシステム、階または位置、種類、役割、番号と、よく使われる役割コード",
         caption: "ISO 19650 のファイル名は 7 つのフィールドから成ります。役割フィールドはモデルがどの分野に属するかをツールに伝えます。",
         width: 1600,
@@ -10735,6 +10739,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/las-classification-codes-asprs.png",
+        localized: true,
         alt: "ASPRS LAS 1.4 点群分類コード 0〜18 の表と色見本：地面、低・中・高植生、建物、ノイズ、水面、鉄道、路面、電線、鉄塔、橋梁床版",
         caption: "ASPRS LAS 1.4 の標準クラス。19〜63 は予約済み、64〜255 はプロジェクトで自由に使えます。",
         width: 1600,
@@ -10874,6 +10879,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/point-cloud-floor-plan-slice.png",
+        localized: true,
         alt: "点群から平面図を作る図：床から 1.2 m の水平断面が壁と開口を残して家具を除き、上から見ると平面図になる",
         caption: "床から約 1.2 m の水平断面を上から見れば、竣工平面図になります。",
         width: 1600,
@@ -11006,6 +11012,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
+        localized: true,
         alt: "IFC 4.3 の施設階層：IfcSite が IfcBuilding、IfcBridge、IfcRoad、IfcRailway、IfcMarineFacility を集約し、それぞれに部分があり、さらに IfcAlignment と IfcLinearPlacement がある",
         caption: "IFC 4.3 では建物は施設の一種です。橋梁、道路、鉄道、港湾施設がその横に並び、それぞれに部分があります。",
         width: 1600,
@@ -11158,6 +11165,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-classification-reference-chain.png",
+        localized: true,
         alt: "IFC 分類の図：IfcWall が IfcRelAssociatesClassification を介して IfcClassificationReference Ss_25_10_30 と IfcClassification Uniclass 2015 に結ばれ、Uniclass、OmniClass、CCI、NL-SfB の比較表が付く",
         caption: "分類コードはプロパティではなくリレーションで要素に届きます。参照がコードを持ち、分類が体系を示します。",
         width: 1600,
@@ -11284,6 +11292,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
+        localized: true,
         alt: "IFC 空間構造の図：IfcProject が IfcSite、IfcBuilding、IfcBuildingStorey、IfcSpace を集約し、壁・ドア・スラブ・柱が階に包含される",
         caption: "IFC の空間構造。青い線は集約（空間ツリー）、緑の破線は包含（各要素はちょうど 1 つの階に属する）を表します。",
         width: 1600,
@@ -11349,6 +11358,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-local-placement-chain.png",
+        localized: true,
         alt: "IFC のローカル配置の連鎖を示す図：IfcMapConversion、IfcSite、IfcBuilding、IfcBuildingStorey、IfcWall がそれぞれ親に対して配置される",
         caption: "配置は親に対する相対値です。実座標は各要素ではなく、一番上のジオリファレンスに置くものです。",
         width: 1600,
@@ -11467,6 +11477,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
+        localized: true,
         alt: "注釈付きの IFC STEP ファイル：FILE_SCHEMA IFC4 を含む ISO-10303-21 ヘッダー、GlobalId を持つ #245 IFCWALL などの番号付きインスタンス、プロパティセットの関係、Pset_WallCommon の FireRating",
         caption: "STEP 形式（ISO 10303-21）の IFC ファイル。スキーマを示すヘッダーの後、1 行に 1 つの番号付きインスタンスが続きます。",
         width: 1600,
@@ -11538,6 +11549,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-entity-inheritance-ifcwall.png",
+        localized: true,
         alt: "IfcWall の IFC エンティティ継承図：IfcRoot、IfcObjectDefinition、IfcObject、IfcProduct、IfcElement、IfcBuiltElement、IfcWall",
         caption: "各エンティティは上位型の属性を継承します。IfcElement 向けのチェックは、その下のすべての壁、ドア、柱に適用されます。",
         width: 1600,
@@ -11561,6 +11573,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "IFC のプロパティが要素に届く仕組みの図：IfcWall が IfcRelDefinesByProperties で FireRating と IsExternal を持つ IfcPropertySet Pset_WallCommon に関連付けられ、IfcWallType からも継承される",
         caption: "プロパティはプロパティセットにあり、要素かそのタイプに関連付けられます。タイプのプロパティセットはすべてのオカレンスに適用されます。",
         width: 1600,
@@ -11684,6 +11697,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "プロジェクト北と 28 度回転した真北の図。日照・日影検討に必要な入力（緯度、経度、真北、タイムゾーン）も記載",
         caption: "プロジェクト北は真北ではありません。回転を無視した日照検討では、すべての影が同じ角度だけずれます。",
         width: 1600,
@@ -11842,6 +11856,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "IFC モデル計測の 4 つのスナップ対象：頂点、辺の中点、辺、面を壁の角で示した図",
         caption: "4 つのスナップ対象。クリック前にツールがどれを捉えたか分かることが、数値の信頼性につながります。",
         width: 1600,
@@ -11999,6 +12014,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "IFC モデルを一人称でウォークスルーするキーボード操作：G で歩行モード、W A S D で移動、マウスで見回し、ダブルクリックで移動",
         caption: "歩行モードの操作：G で開始、WASD で移動、マウスで見回し、床をダブルクリックすると目線の高さでそこへ移動。",
         width: 1600,
@@ -12147,6 +12163,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "横に長い建物の 9:16 縦型動画の比較：中央の切り抜きは建物が切れ、ぼかした帯でフィットさせると建物全体が残りタイトルの余白もできる",
         caption: "中央の切り抜きは横長フレームの約 3 分の 1 しか残しません。フィットなら建物全体が残り、帯にタイトルを置けます。",
         width: 1600,
@@ -12271,6 +12288,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "IFC モデルから作る 4 種類のプレゼン画像：表紙、ボード、QR コード付きデータシート、分野別に色分けした調整ビュー",
         caption: "表紙、ボード、データシート、調整ビュー。どのプロジェクトにも必要な 4 つの画像を、すべてモデルから。",
         width: 1600,
@@ -12426,6 +12444,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "IDS 仕様の図：適用範囲（entity、classification、partOf）で要素を選び、要件（property、attribute、material）をその要素で検査する",
         caption: "IDS の仕様は 1 つの文として読めます。適用範囲に当てはまるすべての要素に、要件を求めます。",
         width: 1600,
@@ -12485,6 +12504,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "IfcWall のオカレンスとその IfcWallType に関連付けられた IFC プロパティセットの図。タイプのプロパティはすべてのオカレンスに継承される",
         caption: "プロパティはオカレンスではなくタイプにあることがあります。IDS チェッカーがタイプをたどらないと、正しい要素を不合格にします。",
         width: 1600,
@@ -12638,6 +12658,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "GlobalId で 2 つの IFC リビジョンを比較した表：変更なし、プロパティ変更、別ファイルへ移動した要素、追加と削除",
         caption: "ファイル一式全体を GlobalId で対応付け：プロパティの変更、分野ファイル間を移動した要素、追加、削除。",
         width: 1600,
@@ -12822,6 +12843,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "BCF 2.1 と BCF 3.0 の markup.bcf の XML を並べ、Comments、Viewpoints、Labels の入れ子の違いを示した図",
         caption: "同じ課題の BCF 2.1 と 3.0。コメント、ビューポイント、ラベルが Topic の中やコンテナ要素に移ります。",
         width: 1600,
@@ -12859,6 +12881,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "座標軸の図：IFC のワールド座標は Z 軸が上の右手系、three.js のシーンは Y 軸が上。BCF のカメラは書き出し前に変換し直す必要がある",
         caption: "IFC は Z 軸が上、three.js は Y 軸が上。変換しないとカメラは 90° 回転し、オフセットを戻さないと別の場所に現れます。",
         width: 1600,
@@ -12995,6 +13018,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "COBie のシートと IFC エンティティの対応図：Facility、Floor、Space、Zone、Type、Component、System。Space・Type・Component を FM の中核として表示",
         caption: "COBie の各シートは IFC エンティティのビューです。施設管理が使う情報の大半は Component、Space、Type にあります。",
         width: 1600,
@@ -13187,6 +13211,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "埋め込み IFC ビューアのフロー図：ページが iframe を読み込み、ビューアがストレージから IFC を取得。ストレージは Access-Control-Allow-Origin ヘッダーを返す必要がある",
         caption: "モデルはストレージから訪問者のブラウザへ直接届きます。ホストに CORS ヘッダーがないと、ブラウザは受け渡しを拒否します。",
         width: 1600,

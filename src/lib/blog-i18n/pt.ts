@@ -8537,6 +8537,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-grid-from-ifc-and-map.png",
+        localized: true,
         alt: "Diagrama: como uma malha de inundação é construída a partir de um IFC e de um mapa. O terreno vem do terreno do IFC, de um DEM, do relevo do mapa, de vazios preenchidos ou de um plano de demonstração; o IFC acrescenta paredes, marquises, meios-fios, pátios e coberturas; o OpenStreetMap acrescenta ruas, parques, cursos d'água, muros e edifícios vizinhos",
         caption: "Três fontes, em ordem de confiança, formam uma única malha para o solver.",
         width: 1600,
@@ -8862,6 +8863,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/osm-watercourse-lifecycle-tags.png",
+        localized: true,
         alt: "Tabela de tags do OpenStreetMap para cursos d'água e o que a simulação de inundação faz com cada uma: canais abertos escavados conforme sua profundidade, galerias curtas também escavadas, galerias longas e cursos com prefixo de ciclo de vida marcados como cursos enterrados, muros elevados, diques e aterros elevados, a menos que o terreno seja um DEM de terreno nu",
         caption: "As tags que a simulação de inundação lê e o que ela faz com cada uma.",
         width: 1600,
@@ -9130,6 +9132,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-hazard-rating-chart.png",
+        localized: true,
         alt: "Gráfico do perigo de inundação para as pessoas por profundidade (0 a 2.5 m) e velocidade (0 a 4 m/s), colorido de verde para perigo baixo, amarelo para perigo para alguns, laranja para perigo para a maioria e vermelho para perigo para todos, com três exemplos marcados: 15 cm rápida, 20 cm lenta e 50 cm parada",
         caption: "As quatro zonas da classificação de perigo da FD2320 com o seu fator de detritos de precaução. 15 cm se movendo a 2 m/s já são um perigo para alguns.",
         width: 1600,
@@ -11728,6 +11731,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
+        localized: true,
         alt: "Anatomia de um nome de arquivo ISO 19650 TWR-ARQ-Z1-03-M3-A-0001: projeto, originador, volume ou sistema, nível ou localização, tipo, função e número, com códigos de função comuns",
         caption: "Um nome de arquivo ISO 19650 tem sete campos. O de função é o que diz às ferramentas a que disciplina um modelo pertence.",
         width: 1600,
@@ -11894,6 +11898,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/las-classification-codes-asprs.png",
+        localized: true,
         alt: "Tabela dos códigos de classificação ASPRS LAS 1.4 de 0 a 18 com amostras de cor: terreno, vegetação baixa, média e alta, edificação, ruído, água, ferrovia, rodovia, cabos, torre, tabuleiro de ponte",
         caption: "As classes padrão do ASPRS LAS 1.4. Os códigos 19–63 são reservados; de 64 a 255 ficam livres para uso do projeto.",
         width: 1600,
@@ -12055,6 +12060,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/point-cloud-floor-plan-slice.png",
+        localized: true,
         alt: "Diagrama de uma planta a partir de nuvem de pontos: um corte horizontal a 1,2 m do piso mantém paredes e vãos, remove o mobiliário e, visto de cima, vira uma planta",
         caption: "Um corte horizontal a cerca de 1,2 m do piso, visto de cima, é uma planta do que foi construído.",
         width: 1600,
@@ -12194,6 +12200,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
+        localized: true,
         alt: "Hierarquia de instalações do IFC 4.3: IfcSite agrega IfcBuilding, IfcBridge, IfcRoad, IfcRailway e IfcMarineFacility, cada um com suas partes, além de IfcAlignment e IfcLinearPlacement",
         caption: "No IFC 4.3, um edifício é um tipo de instalação. Pontes, rodovias, ferrovias e instalações marítimas ficam ao lado, cada uma com suas partes.",
         width: 1600,
@@ -12354,6 +12361,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-classification-reference-chain.png",
+        localized: true,
         alt: "Diagrama da classificação no IFC: IfcWall ligado por IfcRelAssociatesClassification a IfcClassificationReference Ss_25_10_30 e IfcClassification Uniclass 2015, com uma tabela comparando Uniclass, OmniClass, CCI e NL-SfB",
         caption: "Um código de classificação chega a um elemento por uma relação, não por uma propriedade. A referência contém o código; a classificação nomeia o sistema.",
         width: 1600,
@@ -12499,6 +12507,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
+        localized: true,
         alt: "Diagrama da estrutura espacial do IFC: IfcProject agrega IfcSite, IfcBuilding, IfcBuildingStorey e IfcSpace, com paredes, portas, lajes e pilares contidos em um pavimento",
         caption: "A estrutura espacial do IFC. As linhas azuis são agregação (a árvore espacial); as verdes tracejadas são contenção (cada elemento em exatamente um pavimento).",
         width: 1600,
@@ -12579,6 +12588,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-local-placement-chain.png",
+        localized: true,
         alt: "Diagrama da cadeia de posicionamentos locais do IFC: IfcMapConversion, IfcSite, IfcBuilding, IfcBuildingStorey e IfcWall, cada um relativo ao pai",
         caption: "Posicionamentos são relativos ao pai. Coordenadas do mundo real ficam no topo, na georreferência — não em cada elemento.",
         width: 1600,
@@ -12737,6 +12747,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
+        localized: true,
         alt: "Arquivo IFC STEP anotado: cabeçalho ISO-10303-21 com FILE_SCHEMA IFC4, instâncias numeradas como #245 IFCWALL com seu GlobalId, uma relação de property set e Pset_WallCommon FireRating",
         caption: "Um arquivo IFC no formato STEP (ISO 10303-21): um cabeçalho que indica o schema e, depois, uma instância numerada por linha.",
         width: 1600,
@@ -12821,6 +12832,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-entity-inheritance-ifcwall.png",
+        localized: true,
         alt: "Diagrama de herança de entidades IFC para IfcWall: IfcRoot, IfcObjectDefinition, IfcObject, IfcProduct, IfcElement, IfcBuiltElement, IfcWall",
         caption: "Cada entidade herda os atributos dos seus supertipos. Uma verificação escrita para IfcElement vale para toda parede, porta e pilar abaixo dela.",
         width: 1600,
@@ -12844,6 +12856,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Diagrama de como uma propriedade IFC chega a um elemento: IfcWall ligado por IfcRelDefinesByProperties ao IfcPropertySet Pset_WallCommon com FireRating e IsExternal, e herdado do IfcWallType",
         caption: "As propriedades vivem em property sets, ligados ao elemento ou ao seu tipo. Um property set no tipo vale para todas as ocorrências.",
         width: 1600,
@@ -12980,6 +12993,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "Diagrama do norte de projeto versus o norte verdadeiro girado 28 graus, com os dados de que um estudo de sol e sombras precisa: latitude, longitude, norte verdadeiro e fuso horário",
         caption: "Norte de projeto não é norte verdadeiro. Um estudo solar que ignora a rotação gira todas as sombras pelo mesmo ângulo.",
         width: 1600,
@@ -13164,6 +13178,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "Quatro alvos de snap para medir um modelo IFC: vértice, ponto médio da aresta, aresta e face, mostrados no canto de uma parede",
         caption: "Os quatro alvos de snap. Saber qual a ferramenta encontrou antes do clique é o que torna o número confiável.",
         width: 1600,
@@ -13332,6 +13347,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "Controles de teclado para percorrer um modelo IFC em primeira pessoa: G para o modo caminhar, W A S D para andar, mouse para olhar, duplo clique para ir",
         caption: "Controles do modo caminhar: G para começar, WASD para andar, mouse para olhar e duplo clique num piso para ir até lá na altura dos olhos.",
         width: 1600,
@@ -13495,6 +13511,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "Comparação de um vídeo vertical 9:16 de um edifício largo: o corte central decepa o edifício; encaixar com faixas desfocadas mantém tudo e deixa espaço para o título",
         caption: "Um corte central mantém um terço do quadro horizontal. Encaixar mantém o edifício inteiro, e as faixas recebem o título.",
         width: 1600,
@@ -13637,6 +13654,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "Quatro tipos de imagem de apresentação feitos a partir de um modelo IFC: capa, prancha, ficha com QR code e vista de coordenação colorida por disciplina",
         caption: "Capa, prancha, ficha e vista de coordenação: quatro imagens de que todo projeto precisa, todas a partir do modelo.",
         width: 1600,
@@ -13803,6 +13821,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "Diagrama de uma especificação IDS: a aplicabilidade (entity, classification, partOf) seleciona elementos e os requisitos (property, attribute, material) são testados neles",
         caption: "Uma especificação IDS se lê como uma frase: para cada elemento que corresponda à aplicabilidade, exija os requisitos.",
         width: 1600,
@@ -13880,6 +13899,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Diagrama de um property set IFC ligado a uma ocorrência IfcWall e ao seu IfcWallType, cujas propriedades todas as ocorrências herdam",
         caption: "As propriedades podem estar no tipo, não na ocorrência. Um verificador IDS precisa seguir o tipo ou reprova elementos corretos.",
         width: 1600,
@@ -14045,6 +14065,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "Tabela comparando duas revisões IFC por GlobalId: inalterado, propriedade modificada, elemento movido para outro arquivo, elementos adicionados e removidos",
         caption: "Associação por GlobalId em todo o conjunto: uma propriedade alterada, um elemento que mudou de arquivo de disciplina, uma adição e uma remoção.",
         width: 1600,
@@ -14244,6 +14265,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "XML do markup.bcf em BCF 2.1 e BCF 3.0 lado a lado, mostrando onde Comments, Viewpoints e Labels ficam aninhados",
         caption: "A mesma issue em BCF 2.1 e 3.0. Comentários, viewpoints e etiquetas passam para dentro do Topic e para contêineres.",
         width: 1600,
@@ -14293,6 +14315,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "Diagrama de eixos: as coordenadas de mundo do IFC têm Z para cima e são destras; uma cena three.js tem Y para cima; câmeras BCF precisam ser convertidas antes da exportação",
         caption: "O IFC tem Z para cima; o three.js, Y. Sem a conversão a câmera chega girada 90°; sem o deslocamento, chega no lugar errado.",
         width: 1600,
@@ -14435,6 +14458,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "Diagrama relacionando as planilhas COBie a entidades IFC: Facility, Floor, Space, Zone, Type, Component e System, com Space, Type e Component marcadas como núcleo de FM",
         caption: "Cada planilha COBie é uma vista de entidades IFC. Component, Space e Type concentram quase tudo o que o facilities usa.",
         width: 1600,
@@ -14656,6 +14680,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "Fluxograma de um visualizador IFC incorporado: a página carrega o iframe, o visualizador baixa o IFC do seu armazenamento, que precisa devolver o cabeçalho Access-Control-Allow-Origin",
         caption: "O modelo vai do seu armazenamento ao navegador do visitante. Sem cabeçalho CORS no servidor, o navegador se recusa a entregá-lo.",
         width: 1600,

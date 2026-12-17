@@ -8500,6 +8500,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-grid-from-ifc-and-map.png",
+        localized: true,
         alt: "Diagrama: com es construeix una malla d'inundació a partir d'un IFC i un mapa. El terreny ve del terreny de l'IFC, d'un DEM, del relleu del mapa, dels forats omplerts o d'un pla de demostració; l'IFC hi afegeix murs, marquesines, vorades, patis i cobertes; OpenStreetMap hi afegeix carrers, parcs, cursos d'aigua, murs i edificis veïns",
         caption: "Tres fonts, per ordre de confiança, formen una sola malla per al motor de càlcul.",
         width: 1600,
@@ -8826,6 +8827,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/osm-watercourse-lifecycle-tags.png",
+        localized: true,
         alt: "Taula d'etiquetes d'OpenStreetMap per als cursos d'aigua i què en fa la simulació d'inundació: els canals oberts s'excaven segons el seu calat, les canalitzacions curtes també s'excaven, les canalitzacions llargues i els cursos amb prefix de cicle de vida es marquen com a cursos soterrats, els murs s'eleven, i els dics i terraplens s'eleven tret que el terreny sigui un DEM de terreny nu",
         caption: "Les etiquetes que llegeix la simulació d'inundació, i què en fa.",
         width: 1600,
@@ -9103,6 +9105,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-hazard-rating-chart.png",
+        localized: true,
         alt: "Gràfic de la perillositat de les inundacions per a les persones segons el calat (de 0 a 2,5 m) i la velocitat (de 0 a 4 m/s), acolorit de verd per a perillositat baixa, de groc per a perill per a alguns, de taronja per a perill per a la majoria i de vermell per a perill per a tothom, amb tres exemples marcats: 15 cm ràpida, 20 cm lenta i 50 cm aturada",
         caption: "Les quatre zones de l'índex de perillositat FD2320 amb el seu factor de detritus precautori. 15 cm a 2 m/s ja és un perill per a alguns.",
         width: 1600,
@@ -11692,6 +11695,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
+        localized: true,
         alt: "Anatomia d'un nom de fitxer ISO 19650 TWR-ARQ-Z1-03-M3-A-0001: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número, amb codis de rol habituals",
         caption: "Un nom de fitxer ISO 19650 té set camps. El de rol és el que indica a les eines a quina disciplina pertany un model.",
         width: 1600,
@@ -11858,6 +11862,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/las-classification-codes-asprs.png",
+        localized: true,
         alt: "Taula de codis de classificació de núvols de punts ASPRS LAS 1.4 del 0 al 18 amb mostres de color: terreny, vegetació baixa, mitjana i alta, edifici, soroll, aigua, ferrocarril, carretera, cables, torre, tauler de pont",
         caption: "Les classes estàndard d'ASPRS LAS 1.4. Els codis 19–63 són reservats; del 64 al 255 són lliures per a ús del projecte.",
         width: 1600,
@@ -12019,6 +12024,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/point-cloud-floor-plan-slice.png",
+        localized: true,
         alt: "Diagrama d'una planta des d'un núvol de punts: un tall horitzontal a 1,2 m sobre el terra conserva murs i obertures, elimina el mobiliari i, vist des de dalt, es converteix en una planta",
         caption: "Un tall horitzontal a uns 1,2 m sobre el terra, vist des de dalt, és una planta del que s'ha construït.",
         width: 1600,
@@ -12158,6 +12164,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
+        localized: true,
         alt: "Jerarquia d'instal·lacions d'IFC 4.3: IfcSite agrega IfcBuilding, IfcBridge, IfcRoad, IfcRailway i IfcMarineFacility, cadascun amb les seves parts, a més d'IfcAlignment i IfcLinearPlacement",
         caption: "A IFC 4.3, un edifici és un tipus d'instal·lació. Ponts, carreteres, ferrocarrils i instal·lacions marítimes hi són al costat, cadascun amb les seves parts.",
         width: 1600,
@@ -12318,6 +12325,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-classification-reference-chain.png",
+        localized: true,
         alt: "Diagrama de la classificació IFC: IfcWall unit per IfcRelAssociatesClassification a IfcClassificationReference Ss_25_10_30 i IfcClassification Uniclass 2015, amb una taula que compara Uniclass, OmniClass, CCI i NL-SfB",
         caption: "Un codi de classificació arriba a un element mitjançant una relació, no una propietat. La referència conté el codi; la classificació anomena el sistema.",
         width: 1600,
@@ -12463,6 +12471,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
+        localized: true,
         alt: "Diagrama de l'estructura espacial IFC: IfcProject agrega IfcSite, IfcBuilding, IfcBuildingStorey i IfcSpace, amb murs, portes, forjats i pilars continguts en una planta",
         caption: "L'estructura espacial IFC. Les línies blaves són agregació (l'arbre espacial); les verdes discontínues, contenció (cada element en exactament una planta).",
         width: 1600,
@@ -12543,6 +12552,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-local-placement-chain.png",
+        localized: true,
         alt: "Diagrama de la cadena d'emplaçaments locals IFC: IfcMapConversion, IfcSite, IfcBuilding, IfcBuildingStorey i IfcWall, cadascun relatiu al seu pare",
         caption: "Els emplaçaments són relatius al seu pare. Les coordenades reals van a dalt, a la georeferenciació, no a cada element.",
         width: 1600,
@@ -12701,6 +12711,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
+        localized: true,
         alt: "Fitxer IFC STEP anotat: capçalera ISO-10303-21 amb FILE_SCHEMA IFC4, instàncies numerades com #245 IFCWALL amb el seu GlobalId, una relació de property set i Pset_WallCommon FireRating",
         caption: "Un fitxer IFC en format STEP (ISO 10303-21): una capçalera que indica l'esquema i després una instància numerada per línia.",
         width: 1600,
@@ -12785,6 +12796,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-entity-inheritance-ifcwall.png",
+        localized: true,
         alt: "Diagrama d'herència d'entitats IFC per a IfcWall: IfcRoot, IfcObjectDefinition, IfcObject, IfcProduct, IfcElement, IfcBuiltElement, IfcWall",
         caption: "Cada entitat hereta els atributs dels seus supertipus. Una comprovació escrita per a IfcElement s'aplica a tots els murs, portes i pilars que hi ha a sota.",
         width: 1600,
@@ -12808,6 +12820,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Diagrama de com arriba una propietat IFC a un element: IfcWall unit per IfcRelDefinesByProperties a IfcPropertySet Pset_WallCommon amb FireRating i IsExternal, i heretada d'IfcWallType",
         caption: "Les propietats viuen en property sets, associats a l'element o al seu tipus. Un property set al tipus s'aplica a totes les ocurrències.",
         width: 1600,
@@ -12944,6 +12957,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "Diagrama del nord de projecte davant del nord geogràfic girat 28 graus, amb les dades que necessita un estudi de sol i ombres: latitud, longitud, nord geogràfic i zona horària",
         caption: "El nord de projecte no és el nord geogràfic. Un estudi solar que ignora la rotació gira totes les ombres amb el mateix angle.",
         width: 1600,
@@ -13128,6 +13142,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "Quatre objectius d'enganxament per mesurar un model IFC: vèrtex, punt mitjà d'aresta, aresta i cara, sobre la cantonada d'un mur",
         caption: "Els quatre objectius d'enganxament. Saber quin ha trobat l'eina abans de clicar és el que fa fiable el número.",
         width: 1600,
@@ -13296,6 +13311,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "Controls de teclat per recórrer un model IFC en primera persona: G per al mode a peu, W A S D per moure's, ratolí per mirar, doble clic per anar-hi",
         caption: "Controls del mode a peu: G per començar, WASD per moure't, el ratolí per mirar i doble clic en un terra per anar-hi a l'altura dels ulls.",
         width: 1600,
@@ -13459,6 +13475,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "Comparació d'un vídeo vertical 9:16 d'un edifici ample: el retall central talla l'edifici; encaixar-lo amb bandes desenfocades el conserva sencer i deixa espai per a un títol",
         caption: "Un retall central conserva un terç de l'enquadrament apaïsat. Encaixar manté l'edifici sencer i les bandes acullen el títol.",
         width: 1600,
@@ -13601,6 +13618,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "Quatre tipus d'imatge de presentació creats des d'un model IFC: portada, panell, fitxa amb codi QR i vista de coordinació acolorida per disciplina",
         caption: "Portada, panell, fitxa i vista de coordinació: quatre imatges que necessita tot projecte, totes des del model.",
         width: 1600,
@@ -13772,6 +13790,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "Diagrama d'una especificació IDS: l'aplicabilitat (entity, classification, partOf) selecciona elements i els requisits (property, attribute, material) s'hi comproven",
         caption: "Una especificació IDS es llegeix com una frase: per a cada element que compleixi l'aplicabilitat, exigeix els requisits.",
         width: 1600,
@@ -13849,6 +13868,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Diagrama d'un property set IFC associat a una ocurrència IfcWall i al seu IfcWallType, les propietats del qual hereten totes les ocurrències",
         caption: "Les propietats poden ser al tipus i no a l'ocurrència. Un comprovador IDS ha de seguir el tipus o suspendrà elements correctes.",
         width: 1600,
@@ -14014,6 +14034,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "Taula que compara dues revisions IFC per GlobalId: sense canvis, propietat modificada, element mogut a un altre fitxer, elements afegits i eliminats",
         caption: "Aparellar per GlobalId en tot el conjunt: una propietat canviada, un element que ha passat a un altre fitxer de disciplina, una addició i una eliminació.",
         width: 1600,
@@ -14217,6 +14238,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "XML de markup.bcf en BCF 2.1 i BCF 3.0, l'un al costat de l'altre, mostrant on es nien Comments, Viewpoints i Labels",
         caption: "La mateixa incidència en BCF 2.1 i 3.0. Comentaris, vistes i etiquetes passen a dins del Topic i a contenidors.",
         width: 1600,
@@ -14266,6 +14288,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "Diagrama d'eixos: les coordenades del món IFC tenen la Z cap amunt i són dextrògires; una escena three.js té la Y cap amunt; les càmeres BCF s'han de convertir abans d'exportar",
         caption: "IFC té la Z cap amunt; three.js, la Y. Sense la conversió la càmera arriba girada 90°; sense el desplaçament, arriba al lloc equivocat.",
         width: 1600,
@@ -14408,6 +14431,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "Diagrama que relaciona els fulls COBie amb entitats IFC: Facility, Floor, Space, Zone, Type, Component i System, amb Space, Type i Component marcats com a nucli de FM",
         caption: "Cada full COBie és una vista d'entitats IFC. Component, Space i Type contenen gairebé tot el que fa servir la gestió d'instal·lacions.",
         width: 1600,
@@ -14625,6 +14649,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "Diagrama de flux d'un visor IFC incrustat: la pàgina carrega l'iframe, el visor descarrega l'IFC del teu emmagatzematge, que ha de retornar la capçalera Access-Control-Allow-Origin",
         caption: "El model viatja del teu emmagatzematge al navegador del visitant. Sense capçalera CORS al servidor, el navegador es nega a lliurar-lo.",
         width: 1600,
