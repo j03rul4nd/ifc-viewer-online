@@ -5,7 +5,7 @@ import { Dialog, Field, Primary, Quiet, fmtInt, inputClass } from '../../ui'
 import { wsLocale } from '../../i18n'
 import { useTeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
-import { failing, latest, ruleName, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { emptyProperty, failing, latest, ruleName, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../lib/workspace/projects/store'
 import { fromRule, newIssue, openFor, people, type Draft, type Issue, type Priority } from '../../../../lib/workspace/issues/model'
 import { changeIssues } from '../../../../lib/workspace/issues/store'
@@ -84,6 +84,7 @@ export default function NewIssue({ projects, issues, start, onClose, onCreated }
         )}
         {rule && <p className="text-[12.5px] text-[var(--text-dim)]" role="status">
           {already ? j('Issue #{{n}} is already open about this rule.', { n: already.n })
+            : from?.origin.keys?.length && Array.isArray(stored) && stored.some((i) => i.r === rule && emptyProperty(i)) ? j('Properties included: {{n}}. The next delivery will say which ones are filled in.', { n: fmtInt(from.origin.keys.length) })
             : from ? j('Elements included: {{n}}. The next delivery will say which ones are fixed.', { n: fmtInt(from.elements.length) })
             : stored === null ? j('The elements of one of these deliveries are no longer on this device. The counts are still right.') : ''}</p>}
         <Field label={tt('Title')}><input className={inputClass} value={shownTitle} maxLength={200} placeholder={j('What is wrong, and where?')} onChange={(e) => { setTyped(true); setTitle(e.target.value) }} /></Field>

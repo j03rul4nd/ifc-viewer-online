@@ -3,7 +3,7 @@
 // nobody has to copy that into issues by hand. Off until the project asks for
 // it. Pure: (issues, delivery) → issues and what was done.
 
-import { type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
+import { emptyProperty, type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
 import { checkAgainst, fromRule, isOpen, localDay, newIssue, patchIssue, type Issue } from './model'
 
 export interface Done { opened: number; resolved: number; reopened: number; grown: number }
@@ -40,7 +40,8 @@ export function followUp(list: readonly Issue[], p: Project, d: Delivery, stored
     const about = out.filter((i) => i.projectId === p.id && i.origin?.rule === rule && i.origin.checkKey === d.checkKey)
     const guids = new Set(about.flatMap((i) => i.elements.map((e) => e.g))), keys = new Set(about.flatMap((i) => i.origin?.keys ?? []))
     const elements = draft.elements.filter((e) => !guids.has(e.g)), extra = (draft.origin.keys ?? []).filter((k) => !keys.has(k))
-    if (!elements.length && !extra.length) continue
+    // An empty property names one element as an example: another example is not another problem.
+    if (!extra.length && (!elements.length || stored.some((x) => x.r === rule && emptyProperty(x)))) continue
     const open = about.find(isOpen)
     if (open) {
       done.grown++

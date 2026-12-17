@@ -84,6 +84,9 @@ export const ownName = (i: Pick<StoredIssue, 'n'>): string => (/^\((empty|unname
 /** How many elements one line speaks for; 0 when it is about one. */
 export const groupOf = (i: Pick<StoredIssue, 'n'>): number => Number(/^\((\d+) elements\)$/.exec(i.n)?.[1] ?? 0)
 
+/** "Property X in Pset Y", without how many elements; '' for any other finding. */
+export const emptyProperty = (i: Pick<StoredIssue, 'm'>): string => /^(Property ".*" in Pset ".*") has an empty or null value/.exec(i.m)?.[1] ?? ''
+
 export const toStored = (i: ValidationIssue): StoredIssue => ({ r: i.ruleId, s: i.severity, g: i.globalId, c: i.ifcClass, n: i.elementName, m: i.message })
 
 // ── What an IDS asked for and did not get ─────────────────────────────────────
@@ -126,8 +129,10 @@ export function storable(issues: readonly ValidationIssue[], max = MAX_STORED_IS
  * The same problem in two versions of a model: same rule on the same GlobalId.
  * STEP numbers change on every export, so they never take part; an issue of
  * the file itself is told apart by its text with the numbers taken out.
+ * An empty property is one line for every element that has it: the element on
+ * it is only the first one found, so the line is told apart by the property.
  */
-export const issueKey = (i: StoredIssue): string => (i.g ? `${i.r}|${i.g}` : `${i.r}|${i.c}|${i.n}|${i.m.replace(/#?\d+/g, '#')}`)
+export const issueKey = (i: StoredIssue): string => (emptyProperty(i) ? `${i.r}|${emptyProperty(i)}` : i.g ? `${i.r}|${i.g}` : `${i.r}|${i.c}|${i.n}|${i.m.replace(/#?\d+/g, '#')}`)
 
 export interface IssueDiff { added: StoredIssue[]; fixed: StoredIssue[]; kept: number }
 

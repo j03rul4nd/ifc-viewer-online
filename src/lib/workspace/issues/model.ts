@@ -5,7 +5,7 @@
 // then says by itself whether they are fixed.
 
 import type { BcfTopic, BcfViewpoint } from '../../../types'
-import { failCount, issueKey, latest, ownName, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { emptyProperty, failCount, issueKey, latest, ownName, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
 export type Status = 'open' | 'in_progress' | 'resolved' | 'closed'
 export type Priority = 'low' | 'normal' | 'high' | 'critical'
@@ -105,7 +105,7 @@ export const removeView = (i: Issue, guid: string, at = new Date().toISOString()
 export function fromRule(p: Project, d: Delivery, rule: string, stored: readonly StoredIssue[]): Required<Pick<Draft, 'projectId' | 'elements' | 'origin' | 'priority'>> {
   const mine = stored.filter((i) => i.r === rule), seen = new Map<string, Element>()
   for (const i of mine) if (i.g && !seen.has(i.g)) seen.set(i.g, { g: i.g, c: i.c, ...(ownName(i) ? { n: i.n } : {}) })
-  const keys = [...new Set(mine.filter((i) => !i.g).map(issueKey))]
+  const keys = [...new Set(mine.filter((i) => !i.g || emptyProperty(i)).map(issueKey))]
   return {
     projectId: p.id, elements: [...seen.values()], priority: mine.some((i) => i.s === 'error') ? 'high' : 'normal',
     origin: { deliveryId: d.id, label: d.label, rule, checkKey: d.checkKey, ...(keys.length ? { keys } : {}) },
@@ -138,7 +138,16 @@ export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly 
   if (!stored || !of) return { state: 'unknown', label }
   const now = stored.filter((x) => x.r === o.rule)
   if (now.length < count) return { state: 'unknown', label }
-  const guids = new Set(now.flatMap((x) => x.g ?? [])), keys = new Set(now.filter((x) => !x.g).map(issueKey))
+  const guids = new Set(now.flatMap((x) => x.g ?? [])), keys = new Set(now.map(issueKey))
+  if (now.some(emptyProperty)) {
+    // The elements are only examples: the properties decide. An issue from before they were kept cannot be called fixed.
+    const had = o.keys ?? [], left = had.filter((k) => keys.has(k)).length
+    // The check lists the most common ones and sums up the rest: not listed is not fixed then.
+    if (had.length && !left && !now.every(emptyProperty)) return { state: 'unknown', label }
+    if (had.length) return { state: left ? 'still' : 'fixed', label, left, of: had.length }
+    const seen = i.elements.filter((e) => guids.has(e.g)).length
+    return seen ? { state: 'still', label, left: seen, of } : { state: 'unknown', label }
+  }
   const left = i.elements.filter((e) => guids.has(e.g)).length + (o.keys ?? []).filter((k) => keys.has(k)).length
   return { state: left ? 'still' : 'fixed', label, left, of }
 }

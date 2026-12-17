@@ -23,6 +23,15 @@ function site(rules: FollowUp | undefined = ALL) {
 }
 
 describe('when a delivery arrives', () => {
+  it('an empty property stays open, and the same, while any element still has it empty', () => {
+    const empty = (g: string, prop: string, n: number) => ({ ...st(g, 'R1', 'warning', `Property "${prop}" in Pset "P" has an empty or null value (${n} elements).`), n: `(${n} elements)` })
+    const s = site()
+    expect(s.deliver('v1', [empty('a', 'Code', 225)])).toMatchObject({ opened: 1 })
+    expect(s.deliver('v2', [empty('b', 'Code', 224)])).toEqual({ opened: 0, resolved: 0, reopened: 0, grown: 0 })
+    expect(s.list).toHaveLength(1)
+    expect(s.deliver('v3', [empty('b', 'Code', 224), empty('b', 'Load', 2)])).toMatchObject({ opened: 0, grown: 1 })
+    expect(s.deliver('v4', [])).toMatchObject({ resolved: 1 })
+  })
   it('does nothing until the project asks for it', () => {
     const s = site(undefined)
     s.deliver('v1', [st('a')])
