@@ -1038,8 +1038,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 15.3,
-      "bytes": 1428817,
+      "duration": 14.3,
+      "bytes": 1394106,
       "src": "/media/launch/en/ad-brand-vertical.mp4",
       "poster": "/media/launch/en/ad-brand-vertical.jpg"
     },
@@ -1064,8 +1064,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 17.3,
-      "bytes": 542152,
+      "duration": 15.8,
+      "bytes": 590637,
       "src": "/media/launch/en/ad-bridge-vertical.mp4",
       "poster": "/media/launch/en/ad-bridge-vertical.jpg"
     },
@@ -1103,8 +1103,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 17.5,
-      "bytes": 1178310,
+      "duration": 15.9,
+      "bytes": 1105461,
       "src": "/media/launch/en/ad-files-vertical.mp4",
       "poster": "/media/launch/en/ad-files-vertical.jpg"
     },
@@ -1155,8 +1155,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 14.3,
-      "bytes": 2548114,
+      "duration": 12.2,
+      "bytes": 2824288,
       "src": "/media/launch/en/ad-mep-vertical.mp4",
       "poster": "/media/launch/en/ad-mep-vertical.jpg"
     },
@@ -1181,8 +1181,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 16.3,
-      "bytes": 1110661,
+      "duration": 15.1,
+      "bytes": 1055305,
       "src": "/media/launch/en/ad-roles-vertical.mp4",
       "poster": "/media/launch/en/ad-roles-vertical.jpg"
     },
@@ -1207,8 +1207,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 15.9,
-      "bytes": 960115,
+      "duration": 14.2,
+      "bytes": 850956,
       "src": "/media/launch/en/ad-search-vertical.mp4",
       "poster": "/media/launch/en/ad-search-vertical.jpg"
     },
@@ -1233,8 +1233,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 16.8,
-      "bytes": 2360337,
+      "duration": 14.9,
+      "bytes": 2265231,
       "src": "/media/launch/en/ad-tender-vertical.mp4",
       "poster": "/media/launch/en/ad-tender-vertical.jpg"
     },
@@ -1450,8 +1450,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 26.8,
-      "bytes": 3029974,
+      "duration": 23.4,
+      "bytes": 3112305,
       "src": "/media/launch/en/persona-asset-owner-vertical.mp4",
       "poster": "/media/launch/en/persona-asset-owner-vertical.jpg"
     },
@@ -1525,8 +1525,8 @@
       "orientation": "vertical",
       "width": 1080,
       "height": 1920,
-      "duration": 29.7,
-      "bytes": 2430558,
+      "duration": 26.9,
+      "bytes": 2196913,
       "src": "/media/launch/en/persona-studio-owner-vertical.mp4",
       "poster": "/media/launch/en/persona-studio-owner-vertical.jpg"
     },
@@ -1751,8 +1751,8 @@
       "orientation": "horizontal",
       "width": 1920,
       "height": 1080,
-      "duration": 16.3,
-      "bytes": 1666699,
+      "duration": 15,
+      "bytes": 1626295,
       "src": "/media/launch/es/ad-ids.mp4",
       "poster": "/media/launch/es/ad-ids.jpg"
     },
@@ -2087,8 +2087,8 @@
       "orientation": "horizontal",
       "width": 1920,
       "height": 1080,
-      "duration": 22.2,
-      "bytes": 2892978,
+      "duration": 23.2,
+      "bytes": 2813046,
       "src": "/media/launch/es/persona-bim-coordinator.mp4",
       "poster": "/media/launch/es/persona-bim-coordinator.jpg"
     },
@@ -4331,6 +4331,19 @@
       "poster": "/media/launch/th/ad-health.jpg"
     },
     {
+      "id": "ad-ids",
+      "kind": "ad",
+      "title": "ตรวจ IDS ในเบราว์เซอร์",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 15.1,
+      "bytes": 1493065,
+      "src": "/media/launch/th/ad-ids.mp4",
+      "poster": "/media/launch/th/ad-ids.jpg"
+    },
+    {
       "id": "ad-mep",
       "kind": "ad",
       "title": "ท่อทุกเส้น ในเบราว์เซอร์",
@@ -4583,6 +4596,21 @@
       "bytes": 4628713,
       "src": "/media/launch/th/persona-asset-owner.mp4",
       "poster": "/media/launch/th/persona-asset-owner.jpg"
+    },
+    {
+      "id": "persona-bim-coordinator",
+      "kind": "persona",
+      "persona": "bim-coordinator",
+      "page": "/ifc-validator/",
+      "title": "สำหรับผู้ประสานงาน BIM",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 21.9,
+      "bytes": 2619923,
+      "src": "/media/launch/th/persona-bim-coordinator.mp4",
+      "poster": "/media/launch/th/persona-bim-coordinator.jpg"
     },
     {
       "id": "persona-contractor",
