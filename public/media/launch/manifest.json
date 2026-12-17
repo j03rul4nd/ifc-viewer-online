@@ -285,6 +285,19 @@
       "poster": "/media/launch/ca/film-trades.jpg"
     },
     {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "L’edifici Wukang, planta a planta",
+      "lang": "ca",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16878554,
+      "src": "/media/launch/ca/film-wukang.mp4",
+      "poster": "/media/launch/ca/film-wukang.jpg"
+    },
+    {
       "id": "gate",
       "title": "Control de qualitat a cada pujada",
       "lang": "ca",
@@ -784,6 +797,19 @@
       "bytes": 2704378,
       "src": "/media/launch/de/film-trades.mp4",
       "poster": "/media/launch/de/film-trades.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, Geschoss für Geschoss",
+      "lang": "de",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16900192,
+      "src": "/media/launch/de/film-wukang.mp4",
+      "poster": "/media/launch/de/film-wukang.jpg"
     },
     {
       "id": "gate",
@@ -1376,6 +1402,19 @@
       "bytes": 2701721,
       "src": "/media/launch/en/film-trades.mp4",
       "poster": "/media/launch/en/film-trades.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, floor by floor",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16893763,
+      "src": "/media/launch/en/film-wukang.mp4",
+      "poster": "/media/launch/en/film-wukang.jpg"
     },
     {
       "id": "gate",
@@ -2000,6 +2039,19 @@
       "poster": "/media/launch/es/film-trades.jpg"
     },
     {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "El edificio Wukang, planta a planta",
+      "lang": "es",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16884905,
+      "src": "/media/launch/es/film-wukang.mp4",
+      "poster": "/media/launch/es/film-wukang.jpg"
+    },
+    {
       "id": "gate",
       "title": "Control de calidad en cada subida",
       "lang": "es",
@@ -2531,6 +2583,19 @@
       "poster": "/media/launch/fr/film-trades.jpg"
     },
     {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, étage par étage",
+      "lang": "fr",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16923478,
+      "src": "/media/launch/fr/film-wukang.mp4",
+      "poster": "/media/launch/fr/film-wukang.jpg"
+    },
+    {
       "id": "gate",
       "title": "Contrôle qualité à chaque dépôt",
       "lang": "fr",
@@ -3030,6 +3095,19 @@
       "bytes": 2724829,
       "src": "/media/launch/it/film-trades.mp4",
       "poster": "/media/launch/it/film-trades.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, piano per piano",
+      "lang": "it",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16905302,
+      "src": "/media/launch/it/film-wukang.mp4",
+      "poster": "/media/launch/it/film-wukang.jpg"
     },
     {
       "id": "gate",
@@ -3533,6 +3611,19 @@
       "poster": "/media/launch/ja/film-trades.jpg"
     },
     {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "武康大楼を階ごとに",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16906505,
+      "src": "/media/launch/ja/film-wukang.mp4",
+      "poster": "/media/launch/ja/film-wukang.jpg"
+    },
+    {
       "id": "gate",
       "title": "アップロードごとの品質チェック",
       "lang": "ja",
@@ -4032,6 +4123,19 @@
       "bytes": 2743255,
       "src": "/media/launch/pt/film-trades.mp4",
       "poster": "/media/launch/pt/film-trades.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, piso a piso",
+      "lang": "pt",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16853577,
+      "src": "/media/launch/pt/film-wukang.mp4",
+      "poster": "/media/launch/pt/film-wukang.jpg"
     },
     {
       "id": "gate",
@@ -4535,6 +4639,19 @@
       "poster": "/media/launch/th/film-trades.jpg"
     },
     {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "อาคารอู่คัง ทีละชั้น",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16840812,
+      "src": "/media/launch/th/film-wukang.mp4",
+      "poster": "/media/launch/th/film-wukang.jpg"
+    },
+    {
       "id": "gate",
       "title": "ตรวจคุณภาพทุกครั้งที่อัปโหลด",
       "lang": "th",
@@ -5034,6 +5151,19 @@
       "bytes": 2704398,
       "src": "/media/launch/zh/film-trades.mp4",
       "poster": "/media/launch/zh/film-trades.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "武康大楼，逐层展开",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 30,
+      "bytes": 16900891,
+      "src": "/media/launch/zh/film-wukang.mp4",
+      "poster": "/media/launch/zh/film-wukang.jpg"
     },
     {
       "id": "gate",

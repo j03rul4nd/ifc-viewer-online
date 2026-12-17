@@ -90,8 +90,8 @@ if (!wanted.length || wanted.includes('mansion')) {
   const dir = resolve(SRC, '../renders/f8/16x9'), last = join(dir, '0640.png')
   if (existsSync(last)) {
     const [a, b, d] = [4, 620, 15], part = (from, to, tag) => `trim=start_frame=${from}:end_frame=${to},setpts=PTS-STARTPTS,fps=30[${tag}]`
-    write(join(HOME, 'mansion.mp4'), ['-framerate', '30', '-i', join(dir, '%04d.png'), '-filter_complex', `[0:v]scale=1280:720:flags=lanczos,format=yuv420p,split=2[x][y];[x]${part(a + d, b, 'm')};[y]${part(a, a + d, 'h')};[m][h]xfade=transition=fade:duration=${d / 30}:offset=${(b - a - 2 * d) / 30}[v]`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '27', ...colour], last)
-    write(join(HOME, 'mansion.webp'), ['-i', join(dir, '0120.png'), '-vf', 'scale=1280:-2', '-frames:v', '1', '-quality', '82'], last)
+    write(join(HOME, 'mansion.mp4'), ['-framerate', '30', '-i', join(dir, '%04d.png'), '-i', join(ROOT, 'scripts/video/osm-credit.png'), '-filter_complex', `[0:v]scale=1280:720:flags=lanczos[c];[c][1:v]overlay,format=yuv420p,split=2[x][y];[x]${part(a + d, b, 'm')};[y]${part(a, a + d, 'h')};[m][h]xfade=transition=fade:duration=${d / 30}:offset=${(b - a - 2 * d) / 30}[v]`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '27', ...colour], last)
+    write(join(HOME, 'mansion.webp'), ['-i', join(dir, '0120.png'), '-i', join(ROOT, 'scripts/video/osm-credit.png'), '-filter_complex', '[0:v]scale=1280:720:flags=lanczos[c];[c][1:v]overlay', '-frames:v', '1', '-quality', '82'], last)
     console.log('✓ mansion loop')
   } else console.log('✗ mansion loop: not rendered yet')
 }

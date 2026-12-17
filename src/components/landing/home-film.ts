@@ -28,7 +28,7 @@ export function film(l: HomeLang, name: FilmName = 'tour'): FilmClip {
 }
 
 /** The loop each item plays: the street is the Wukang Mansion's. */
-export const SHOW_CLIP: Record<ShowId, ClipId> = { city: 'city', compare: 'compare', disciplines: 'disciplines', scan: 'scan' }
+export const SHOW_CLIP: Record<ShowId, ClipId> = { city: 'mansion', compare: 'compare', disciplines: 'disciplines', scan: 'scan' }
 export type ShowId = 'city' | 'compare' | 'disciplines' | 'scan'
 export const SHOW_ORDER: ShowId[] = ['city', 'compare', 'disciplines', 'scan']
 

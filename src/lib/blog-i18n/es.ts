@@ -7180,6 +7180,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         description: "Abre un IFC de ejemplo con el panel Mediciones. Selecciona algunos elementos (o una planta entera desde el árbol) y pulsa «Medir cantidades» en el panel.",
         hint: "Cambia la agrupación entre clase, tipo y planta; el CSV sigue la agrupación.",
       },
+      productFilm('film-wukang', 'es'),
       { type: "h2", text: "De dónde salen las cantidades de un IFC" },
       {
         type: "p",

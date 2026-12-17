@@ -7223,6 +7223,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         description: "Öffnet eine Beispiel-IFC mit dem Messen-Panel. Wählen Sie ein paar Bauteile (oder ein ganzes Geschoss im Baum) aus und klicken Sie im Panel auf „Mengenermittlung“.",
         hint: "Wechseln Sie die Gruppierung zwischen Klasse, Typ und Geschoss; die CSV folgt der Gruppierung.",
       },
+      productFilm('film-wukang', 'de'),
       { type: "h2", text: "Woher die Mengen in einer IFC stammen" },
       {
         type: "p",

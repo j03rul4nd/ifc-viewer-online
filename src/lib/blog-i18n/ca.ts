@@ -7170,6 +7170,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         description: "Obre un IFC d'exemple amb el tauler Mesurar. Selecciona alguns elements (o una planta sencera des de l'arbre) i prem «Amidar» al tauler.",
         hint: "Canvia l'agrupació entre classe, tipus i planta; el CSV segueix l'agrupació.",
       },
+      productFilm('film-wukang', 'ca'),
       { type: "h2", text: "D'on surten les quantitats d'un IFC" },
       {
         type: "p",
