@@ -238,7 +238,8 @@ export default function SupplierUploadPage() {
                     <li key={d.id} className="px-3 py-2 flex flex-wrap gap-x-3 gap-y-0.5 items-baseline">
                       <span className="font-mono [overflow-wrap:anywhere] min-w-0 flex-1">{d.file_name}</span>
                       <span className="text-[var(--text-faint)]">{fmt(d.received_at)}</span>
-                      <span>{verdictLine(d, rx)}</span>
+                      {/* A returned delivery carries its reason: on its own line, or it squeezes the file name. */}
+                      <span className={d.verdict === 'rejected' && d.reason ? 'basis-full' : undefined}>{verdictLine(d, rx)}</span>
                     </li>
                   ))}
                 </ul>

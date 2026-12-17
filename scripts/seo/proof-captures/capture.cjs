@@ -593,6 +593,9 @@ const JOBS = {
   } },
 }
 
+// The paid workspace on a local backend: only when asked for by name.
+if (ONLY.some((id) => id.startsWith('live-'))) { process.env.CAPTURE_BASE = BASE; Object.assign(JOBS, require('./workspace-jobs.cjs')({ ARTICLE, FEDERATION, federationRun })) }
+
 async function encode(enc, png, scale) {
   const out = await enc.evaluate(async ({ b64, scale, max }) => {
     const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())
@@ -616,7 +619,8 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true })
   if (RAW) fs.mkdirSync(RAW, { recursive: true })
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'proof-'))
-  const todo = Object.entries(JOBS).filter(([id]) => !ONLY.length || ONLY.includes(id))
+  // In the order asked for: the workspace pictures change the data of the next ones.
+  const todo = ONLY.length ? ONLY.filter((id) => JOBS[id]).map((id) => [id, JOBS[id]]) : Object.entries(JOBS)
   let failed = 0
   for (const [id, j] of todo) {
     const browser = await chromium.launch({
@@ -633,7 +637,7 @@ async function main() {
       for (const lang of LANGS) {
         await page.bringToFront()
         await setLang(page, lang)
-        const view = j.each ? await j.each(page, { tmp, context: ctx, lang }) : page
+        const view = j.each ? await j.each(page, { tmp, context: ctx, lang, base: BASE }) : page
         await view.bringToFront()
         const clip = j.clip ? await j.clip(view) : { x: 0, y: 0, width: j.width, height: j.height }
         const cdp = await view.context().newCDPSession(view)
@@ -645,7 +649,7 @@ async function main() {
           const dir = arg('out', '') ? OUT : path.join(ROOT, j.out), src = path.join(tmp, 'shot.png')
           fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(src, png)
           const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, ...a])
-          const full = j.phone ? 780 : 1600
+          const full = j.full ?? (j.phone ? 780 : 1600)
           ff('-vf', `scale=${full}:-2:flags=lanczos`, '-q:v', '3', path.join(dir, `${name}.jpg`))
           for (const w of j.phone ? [full] : j.webp) ff('-vf', `scale=${w}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', path.join(dir, `${name}${j.blog && w === full ? '' : `-${w}`}.webp`))
           if (view !== page) await view.close()

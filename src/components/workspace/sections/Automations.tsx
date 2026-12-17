@@ -168,7 +168,7 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
         <DataList rows={rules} rowKey={(r) => r.id} primaryHeader={tx('Automation')}
           primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.name}</p><p className="text-[12px] text-[var(--text-faint)]">{TRIGGER[r.trigger]} → {ACT[r.act]}</p></>}
           columns={[
-            { key: 'runs', header: tx('In 30 days'), cell: (r) => <span className="text-[12.5px] tabular-nums">{fmtInt(r.runs)}</span> },
+            { key: 'runs', header: tx('Last 30 days'), cell: (r) => <span className="text-[12.5px] tabular-nums">{fmtInt(r.runs)}</span> },
             { key: 'each', header: tx('Saves each time'), hideOnPhone: true, cell: (r) => <span className="text-[12.5px] tabular-nums whitespace-nowrap">{r.minutes} min</span> },
           ]}
           actions={(r) => (
