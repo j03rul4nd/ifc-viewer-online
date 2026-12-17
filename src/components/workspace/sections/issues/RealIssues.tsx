@@ -11,11 +11,16 @@ import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { keptFile } from '../../../../lib/workspace/projects/store'
 import { addComment, byUrgency, inTab, isOpen, localDay, matches, patchIssue, type Issue, type Tab } from '../../../../lib/workspace/issues/model'
-import { changeIssues, issuesBlocked } from '../../../../lib/workspace/issues/store'
+import { changeIssues, getPictures, issuesBlocked } from '../../../../lib/workspace/issues/store'
 import { ExportBcf, ImportBcf } from './BcfDialogs'
+import BulkBar from './BulkBar'
 import IssueDialog from './IssueDialog'
 import IssueView from './IssueView'
 import NewIssue from './NewIssue'
+import { issuesReportHtml } from './report'
+import { openPrintable } from '../pro/pro-reports'
+import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
+import { wsLocale } from '../../i18n'
 import { CheckLine, DueText, StatusChip, goToIssue, numberFromUrl, priorityText, saveBlob, statusText, useChecks } from './shared'
 
 /** The newest file of each project that is still on this device. */
@@ -61,6 +66,10 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
   const fixed = inProject.filter((i) => isOpen(i) && checks.get(i.guid)?.state === 'fixed')
   const back = inProject.filter((i) => !isOpen(i) && checks.get(i.guid)?.state === 'still')
   const current = issues.find((i) => i.n === openN)
+  // Only what is on screen counts: nothing hidden by a filter is changed.
+  const [sel, setSel] = useState<ReadonlySet<string>>(new Set())
+  const picked = rows.filter((i) => sel.has(i.guid))
+  const toggle = (guid: string): void => setSel((s) => { const n = new Set(s); if (!n.delete(guid)) n.add(guid); return n })
 
   const openView = (i: Issue, viewpoint?: string): void => {
     // The ones on screen about the same model; the one asked for, always.
@@ -80,6 +89,11 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
     const head = ['#', tt('Title'), tt('Status'), tt('Priority'), tt('Assignee'), tt('Due'), j('Project'), tt('Description'), 'GlobalId']
     const lines = [head, ...rows.map((i) => [String(i.n), i.title, statusText(tt, i.status), priorityText(tt, i.priority), i.assignee, i.due ?? '', nameOf(i.projectId), i.description, i.elements.map((e) => e.g).join(' ')])]
     saveBlob(`issues-${today}.csv`, new Blob([`\uFEFF${lines.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`], { type: 'text/csv' }))
+  }
+  const report = async (): Promise<void> => {
+    const list = picked.length ? picked : rows, own = loadCompanyBrand()
+    const pictures = await getPictures(list.flatMap((i) => i.viewpoints.slice(0, 1).map((v) => v.guid)))
+    openPrintable(issuesReportHtml({ issues: list, pictures, projectName: nameOf, scope: nameOf(proj) || undefined, today, brand: { studio: own?.name ?? '', logo: own?.logo ?? null } }, j, tt, wsLocale()), `issues-${today}.html`)
   }
   const tabs = [{ id: 'open' as const, label: tt('Open'), count: count('open') }, ...(me ? [{ id: 'mine' as const, label: tt('Assigned to me'), count: count('mine') }] : []), { id: 'overdue' as const, label: tt('Overdue'), count: count('overdue') }, { id: 'done' as const, label: tt('Done'), count: count('done') }]
   const used = projects.filter((p) => issues.some((i) => i.projectId === p.id)), loose = issues.some((i) => !nameOf(i.projectId))
@@ -104,14 +118,17 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
               <option value="">{j('All projects')}</option>{used.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}{loose && <option value="-">{j('No project')}</option>}
             </select>
           )}
-          {rows.length > 0 && <Quiet onClick={csv} className="sm:ml-auto">{j('Download list (CSV)')}</Quiet>}
+          {rows.length > 0 && <div className="sm:ml-auto flex flex-wrap gap-2"><Quiet onClick={() => void report()}>{j('Report (PDF)')}</Quiet><Quiet onClick={csv}>{j('Download list (CSV)')}</Quiet></div>}
         </div>
+        {picked.length > 0 && <BulkBar picked={picked} issues={issues} me={me} onClear={() => setSel(new Set())} onFailed={setFailed} />}
+        {rows.length > 1 && <label className="mb-2 inline-flex items-center gap-2 min-h-[32px] text-[12.5px] text-[var(--text-dim)]"><input type="checkbox" checked={picked.length === rows.length} ref={(el) => { if (el) el.indeterminate = picked.length > 0 && picked.length < rows.length }} onChange={() => setSel(picked.length === rows.length ? new Set() : new Set(rows.map((i) => i.guid)))} />{j('Select all')}</label>}
         {rows.length === 0 ? <Panel className="p-5"><p className="text-[13px] text-[var(--text-dim)]">{tab === 'overdue' && !q ? tt('No issue is past its due date. Well done.') : tt('No issue matches these filters.')}</p></Panel> : (
           <DataList rows={rows} rowKey={(i) => i.guid} primaryHeader={tt('Issue')}
-            primary={(i) => { const c = checks.get(i.guid); return <>
-              <button type="button" onClick={() => goToIssue(i.n)} className="font-medium text-left hover:underline [overflow-wrap:anywhere]">{i.title}</button>
-              <span className="block text-[12px] text-[var(--text-dim)]">{[`#${i.n}`, nameOf(i.projectId)].filter(Boolean).join(' · ')}{c && c.state !== 'other-check' && c.state !== 'unknown' && <> · <CheckLine c={c} /></>}</span>
-            </> }}
+            primary={(i) => { const c = checks.get(i.guid); return <div className="flex items-start gap-2.5">
+              {rows.length > 1 && <input type="checkbox" className="mt-1 shrink-0" checked={sel.has(i.guid)} aria-label={j('Select #{{n}}', { n: i.n })} onChange={() => toggle(i.guid)} />}
+              <div className="min-w-0"><button type="button" onClick={() => goToIssue(i.n)} className="font-medium text-left hover:underline [overflow-wrap:anywhere]">{i.title}</button>
+              <span className="block text-[12px] text-[var(--text-dim)]">{[`#${i.n}`, nameOf(i.projectId)].filter(Boolean).join(' · ')}{c && c.state !== 'other-check' && c.state !== 'unknown' && <> · <CheckLine c={c} /></>}</span></div>
+            </div> }}
             columns={[
               { key: 'status', header: tt('Status'), cell: (i) => <StatusChip s={i.status} tt={tt} /> },
               { key: 'assignee', header: tt('Assignee'), cell: (i) => <span className="text-[12.5px] [overflow-wrap:anywhere]">{i.assignee || <span className="text-[var(--text-faint)]">{tt('Unassigned')}</span>}</span> },

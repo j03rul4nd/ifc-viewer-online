@@ -44,7 +44,8 @@ export async function showViewpoint(viewer: Cam, finder: Finder, vp: BcfViewpoin
       const of = (f: (...n: number[]) => number, k: 'min' | 'max') => ({ x: f(...boxes.map((b) => b[k].x)), y: f(...boxes.map((b) => b[k].y)), z: f(...boxes.map((b) => b[k].z)) })
       viewer.applySectionPlanes([])
       const pose = fitPose({ min: of(Math.min, 'min'), max: of(Math.max, 'max') }, PRESET_VIEW.iso, cam.fovDeg, cam.aspect ?? 1.6, FILL)
-      finder.setCameraLookAt(pose.position, pose.target, true)
+      // At once: a view saved right after has to be this one, not half the way to it.
+      finder.setCameraLookAt(pose.position, pose.target, false)
     }
   }
   // Painted, with the rest faded: an element behind a wall has to show. Waits

@@ -244,6 +244,12 @@ Issues opened: {{n}}.|Incidencias abiertas: {{n}}.|Incidències obertes: {{n}}.|
 Issues resolved: {{n}}.|Incidencias resueltas: {{n}}.|Incidències resoltes: {{n}}.|Problèmes résolus : {{n}}.|Gelöste Issues: {{n}}.|Problemi risolti: {{n}}.|Ocorrências resolvidas: {{n}}.|解決した課題：{{n}}。|已解决问题：{{n}}。|ประเด็นที่แก้ไขแล้ว: {{n}}
 Issues opened again: {{n}}.|Incidencias reabiertas: {{n}}.|Incidències reobertes: {{n}}.|Problèmes rouverts : {{n}}.|Wieder geöffnete Issues: {{n}}.|Problemi riaperti: {{n}}.|Ocorrências reabertas: {{n}}.|再開した課題：{{n}}。|重新打开的问题：{{n}}。|ประเด็นที่เปิดใหม่: {{n}}
 Open issues with more elements: {{n}}.|Incidencias abiertas con más elementos: {{n}}.|Incidències obertes amb més elements: {{n}}.|Problèmes ouverts avec plus d’éléments : {{n}}.|Offene Issues mit mehr Elementen: {{n}}.|Problemi aperti con più elementi: {{n}}.|Ocorrências abertas com mais elementos: {{n}}.|要素が増えた未完了課題：{{n}}。|构件增加的未关闭问题：{{n}}。|ประเด็นที่เปิดอยู่ซึ่งมีองค์ประกอบเพิ่ม: {{n}}
+Report (PDF)|Informe (PDF)|Informe (PDF)|Rapport (PDF)|Bericht (PDF)|Report (PDF)|Relatório (PDF)|レポート（PDF）|报告（PDF）|รายงาน (PDF)
+Selected: {{n}}|Seleccionadas: {{n}}|Seleccionades: {{n}}|Sélectionnés : {{n}}|Ausgewählt: {{n}}|Selezionati: {{n}}|Selecionadas: {{n}}|選択中：{{n}}|已选择：{{n}}|เลือกแล้ว: {{n}}
+Select all|Seleccionar todas|Seleccionar-les totes|Tout sélectionner|Alle auswählen|Seleziona tutti|Selecionar todas|すべて選択|全选|เลือกทั้งหมด
+Select #{{n}}|Seleccionar #{{n}}|Seleccionar #{{n}}|Sélectionner #{{n}}|#{{n}} auswählen|Seleziona #{{n}}|Selecionar #{{n}}|#{{n}} を選択|选择 #{{n}}|เลือก #{{n}}
+no change|sin cambios|sense canvis|inchangé|unverändert|nessuna modifica|sem alteração|変更なし|不更改|ไม่เปลี่ยน
+Apply|Aplicar|Aplicar|Appliquer|Anwenden|Applica|Aplicar|適用|应用|นำไปใช้
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 

@@ -44,6 +44,8 @@ export default function IssueView({ issues, start, viewpoint, file, me, onClose 
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  /** The issue that is on screen: until it gets there, a picture would be of the one before. */
+  const [shown, setShown] = useState('')
   const picked = useRef<Element | null>(null)
   const at = issues.findIndex((i) => i.guid === guid), i = issues[at]
 
@@ -86,8 +88,10 @@ export default function IssueView({ issues, start, viewpoint, file, me, onClose 
   useEffect(() => {
     if (state !== 'ready') return
     const x = issues.find((y) => y.guid === guid)
-    if (x) void show(x, first.current)
+    let live = true
+    if (x) void show(x, first.current).then(() => { if (live) setShown(guid) })
     first.current = undefined
+    return () => { live = false }
     // Only when the issue changes: saving a view must not fly the camera away from it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, guid])
@@ -115,10 +119,10 @@ export default function IssueView({ issues, start, viewpoint, file, me, onClose 
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <select aria-label={tt('Status')} className={`${inputClass} !w-auto`} value={i.status} onChange={(e) => void changeIssue(guid, (x) => patchIssue(x, { status: e.target.value as Status }, me))}>{STATUSES.map((s) => <option key={s} value={s}>{statusText(tt, s)}</option>)}</select>
-          <Primary disabled={state !== 'ready' || busy} onClick={() => void keep()}>{j('Save this view')}</Primary>
+          <Primary disabled={state !== 'ready' || shown !== guid || busy} onClick={() => void keep()}>{j('Save this view')}</Primary>
           <button className={`${iconBtn} ml-auto`} onClick={() => onClose(guid)} aria-label={tt('Close')}><X size={17} aria-hidden /></button>
         </div>
-        <p role="status" className="basis-full m-0 min-h-[18px] text-[12.5px] text-[var(--text-dim)] truncate">{state === 'loading' ? j('Opening {{name}}…', { name: file.name }) : state === 'failed' ? j('This file could not be opened.') : msg || file.name}</p>
+        <p role="status" className="basis-full m-0 min-h-[18px] text-[12.5px] text-[var(--text-dim)] truncate">{state === 'loading' ? j('Opening {{name}}…', { name: file.name }) : state === 'ready' && shown !== guid ? j('Opening {{name}}…', { name: `#${i.n}` }) : state === 'failed' ? j('This file could not be opened.') : msg || file.name}</p>
       </div>
       <iframe ref={frame} title={file.name} src={viewerSrc(wsLocale())} className="flex-1 min-h-0 w-full border-0" />
     </div>

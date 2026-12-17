@@ -43,7 +43,9 @@ export async function checkFile(
     onPhase?.('ids', 0)
     const { result } = await withRetry(signal, () => runIds(check.xml, file.bytes, { signal, onProgress: (n) => onPhase?.('ids', n) }))
     const failed = result.specs.filter((s) => s.status === 'fail').slice(0, 50)
-    requirements = fromSpecs(failed)
+    // The names come with the whole IFC schema: loaded here, not with the screens.
+    const { ifcClassNameFromUpper } = await import('../../ifc-type-names')
+    requirements = fromSpecs(failed, ifcClassNameFromUpper)
     out.ids = {
       passed: result.passedSpecs, failed: result.failedSpecs, total: result.totalSpecs,
       failing: failed.map((s) => ({ name: s.name, failed: s.failedCount })),
