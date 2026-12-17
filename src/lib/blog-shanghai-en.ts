@@ -7,7 +7,7 @@ const repo = 'https://github.com/j03rul4nd/ifc-viewer-online/blob/main/'
 const slugs = ['shanghai-city-bim-gis', 'shanghai-pedestrian-bridges', 'shanghai-railway-stations', 'shanghai-parks-courtyards']
 const p = (text: string): ContentBlock => ({ type: 'p', text })
 const h = (text: string): ContentBlock => ({ type: 'h2', text })
-const diagram = (name: string, alt: string): ContentBlock => ({ type: 'image', src: `blog/images/shanghai-${name}.svg`, alt, caption: 'Explanatory diagram, not to scale. It does not represent measured dimensions of Shanghai.', width: 1200, height: 600 })
+const diagram = (name: string, alt: string): ContentBlock => ({ type: 'image', localized: true, src: `blog/images/shanghai-${name}.svg`, alt, caption: 'Explanatory diagram, not to scale. It does not represent measured dimensions of Shanghai.', width: 1200, height: 600 })
 const related = (index: number): ContentBlock[] => [h('Keep exploring the Shanghai case'), ...slugs.filter((_, i) => i !== index).map(to => ({ type: 'related' as const, to })), { type: 'tool', id: 'viewer', why: 'Open your IFC and check how it sits in its urban surroundings.' }]
 const base = { date: '2026-10-03', dateModified: '2026-10-03', author: 'IFC Viewer Team', category: 'Digital twins', categorySlug: 'digital-twins', readTimeMin: 6 }
 const credit = 'IFC Viewer Online · approximate Blender render · © OpenStreetMap contributors (ODbL)'

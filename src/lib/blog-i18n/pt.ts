@@ -5214,6 +5214,12 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Painel Plantas com as abas Cena, Criar, Camadas, Folha e Saída ao lado de um modelo IFC",
         caption: "O aplicativo real com o modelo de demonstração de Poblenou. O painel ocupa metade da janela e o modelo continua rodando.",
       },
@@ -5317,6 +5323,12 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Aba Cena com um modelo IFC, uma nuvem de pontos e uma folha ao lado da vista 3D",
         caption: "A demonstração de Poblenou: um IFC, uma varredura do terreno e uma planta cortada do modelo, cada um com seu botão.",
       },
@@ -5409,6 +5421,12 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Corte da nuvem sobre a planta IFC, com o painel de espessura, célula e tolerância",
         caption: "O conjunto aberto CRAS Labs (Abreu et al., CC BY 4.0): um modelo as-built e uma varredura reais, carregados sem alinhamento manual. Verde e amarelo seguem as paredes; vermelho é o que o modelo não contém ou está fora de linha.",
       },
@@ -11062,6 +11080,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         caption: "Esquema explicativo, sem escala. Não representa dimensões medidas de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "O que a nossa Xangai em 3D realmente representa" },
       {
@@ -11243,6 +11262,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         caption: "Esquema explicativo, sem escala. Não representa dimensões medidas de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "A pergunta que revela uma conexão ruim" },
       {
@@ -11413,6 +11433,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         caption: "Esquema explicativo, sem escala. Não representa dimensões medidas de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Uma estação não é uma única extrusão" },
       {
@@ -11584,6 +11605,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         caption: "Esquema explicativo, sem escala. Não representa dimensões medidas de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "A referência visual não é um plano de posicionamento" },
       {

@@ -5246,6 +5246,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Volet Plans avec ses onglets Scène, Créer, Calques, Feuille et Sortie à côté d'un modèle IFC",
         caption: "La vraie application avec le modèle de démonstration de Poblenou. Le volet occupe la moitié de la fenêtre et le modèle continue de tourner.",
       },
@@ -5353,6 +5359,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Onglet Scène listant un modèle IFC, un nuage de points et une feuille à côté de la vue 3D",
         caption: "La démonstration de Poblenou : un IFC, un relevé du site et un plan coupé dans le modèle, chacun avec son interrupteur.",
       },
@@ -5449,6 +5461,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Tranche du nuage sur le plan IFC, avec le panneau d'épaisseur, de maille et de tolérance",
         caption: "Le jeu de données ouvert CRAS Labs (Abreu et al., CC BY 4.0) : un vrai modèle as-built et un relevé, chargés sans alignement manuel. Le vert et le jaune suivent les murs ; le rouge est ce que le modèle ne contient pas ou ce qui est décalé.",
       },
@@ -11121,6 +11139,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         caption: "Schéma explicatif, sans échelle. Il ne représente pas des dimensions mesurées de Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Ce que représente vraiment notre Shanghai en 3D" },
       {
@@ -11310,6 +11329,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         caption: "Schéma explicatif, sans échelle. Il ne représente pas des dimensions mesurées de Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "La question qui révèle un mauvais raccordement" },
       {
@@ -11484,6 +11504,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         caption: "Schéma explicatif, sans échelle. Il ne représente pas des dimensions mesurées de Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Une gare n’est pas une simple extrusion" },
       {
@@ -11659,6 +11680,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         caption: "Schéma explicatif, sans échelle. Il ne représente pas des dimensions mesurées de Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "La référence visuelle n’est pas un plan d’implantation" },
       {

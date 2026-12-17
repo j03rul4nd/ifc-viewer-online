@@ -1,4 +1,4 @@
-// Draws the three SVG diagrams of the blog in every language. The English file in
+// Draws the SVG diagrams of the blog in every language. The English file in
 // public/blog/images is the master: edit its drawing there, its texts here, and run
 //
 //   node scripts/og/build-blog-svgs.mjs
@@ -11,7 +11,7 @@ import path from 'node:path'
 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../public/blog/images')
 export const LANGS = ['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
-export const KEEP = /^(X|Y|EPSG:\d+|Ifc\w+|[−\d.]+( m|°)?)$/
+export const KEEP = /^(X|Y|EPSG:\d+|Ifc\w+|01 \/ IFC|IFC VIEWER ONLINE  \/  SHANGHAI|[−\d.]+( m|°)?)$/
 
 // English → [es, de, fr, pt, it, ca, zh, ja, th]
 export const SVG_TEXTS = {
@@ -64,6 +64,50 @@ export const SVG_TEXTS = {
     '03 · 3D MAP': ['03 · MAPA 3D', '03 · 3D-KARTE', '03 · CARTE 3D', '03 · MAPA 3D', '03 · MAPPA 3D', '03 · MAPA 3D', '03 · 3D 地图', '03 · 3D 地図', '03 · แผนที่ 3D'],
     'Aligned terrain + surroundings': ['Terreno y entorno alineados', 'Gelände und Umgebung passend', 'Terrain et abords alignés', 'Terreno e envolvente alinhados', 'Terreno e contesto allineati', 'Terreny i entorn alineats', '地形与周边环境对齐', '地形と周辺を位置合わせ', 'ภูมิประเทศและบริเวณรอบ ๆ ตรงกัน'],
     'IFC Viewer Online · reproducible Ciutadella Pavilion example · IFC4': ['IFC Viewer Online · ejemplo reproducible: Pabellón de la Ciutadella · IFC4', 'IFC Viewer Online · nachvollziehbares Beispiel: Ciutadella-Pavillon · IFC4', 'IFC Viewer Online · exemple reproductible : pavillon de la Ciutadella · IFC4', 'IFC Viewer Online · exemplo reprodutível: Pavilhão da Ciutadella · IFC4', 'IFC Viewer Online · esempio riproducibile: Padiglione della Ciutadella · IFC4', 'IFC Viewer Online · exemple reproduïble: Pavelló de la Ciutadella · IFC4', 'IFC Viewer Online · 可复现示例：Ciutadella 展亭 · IFC4', 'IFC Viewer Online · 再現できる例：シウタデリャ・パビリオン · IFC4', 'IFC Viewer Online · ตัวอย่างที่ทำซ้ำได้: ศาลา Ciutadella · IFC4'],
+  },
+  'shanghai-bridges': {
+    'A bridge is understood through its connections': ['Un puente se entiende por sus conexiones', 'Eine Brücke versteht man über ihre Anschlüsse', 'Un pont se comprend par ses raccords', 'Uma ponte entende-se pelas suas ligações', 'Un ponte si capisce dalle sue connessioni', 'Un pont s’entén per les seves connexions', '看懂一座桥，先看它的连接处', '橋は、つながり方を見れば分かる', 'เข้าใจสะพานได้จากจุดเชื่อมต่อ'],
+    'The deck, the stair and the lift must share arrival points.': ['El tablero, la escalera y el ascensor deben compartir puntos de llegada.', 'Deck, Treppe und Aufzug müssen an denselben Punkten ankommen.', 'Le tablier, l’escalier et l’ascenseur doivent partager leurs points d’arrivée.', 'O tabuleiro, a escada e o elevador têm de partilhar os pontos de chegada.', 'Impalcato, scala e ascensore devono condividere i punti di arrivo.', 'El tauler, l’escala i l’ascensor han de compartir els punts d’arribada.', '桥面、楼梯和电梯必须在同一位置衔接。', '床版、階段、エレベーターは同じ位置で接続する必要があります。', 'พื้นสะพาน บันได และลิฟต์ต้องมาบรรจบกันที่จุดเดียวกัน'],
+    'Stair': ['Escalera', 'Treppe', 'Escalier', 'Escada', 'Scala', 'Escala', '楼梯', '階段', 'บันได'],
+    'Deck and landing': ['Tablero y descansillo', 'Deck und Podest', 'Tablier et palier', 'Tabuleiro e patamar', 'Impalcato e pianerottolo', 'Tauler i replà', '桥面与平台', '床版と踊り場', 'พื้นสะพานและชานพัก'],
+    'Lift': ['Ascensor', 'Aufzug', 'Ascenseur', 'Elevador', 'Ascensore', 'Ascensor', '电梯', 'エレベーター', 'ลิฟต์'],
+    'Shared elevation at every joint': ['La misma cota en cada unión', 'Gleiche Höhe an jedem Anschluss', 'Même altitude à chaque raccord', 'A mesma cota em cada ligação', 'Stessa quota in ogni giunto', 'La mateixa cota a cada unió', '每个连接处标高一致', '接続部はすべて同じ高さ', 'ทุกจุดต่อมีระดับเดียวกัน'],
+    'layer ≠ height in metres': ['layer ≠ altura en metros', 'layer ≠ Höhe in Metern', 'layer ≠ hauteur en mètres', 'layer ≠ altura em metros', 'layer ≠ altezza in metri', 'layer ≠ alçada en metres', 'layer ≠ 以米计的高度', 'layer ≠ メートル単位の高さ', 'layer ≠ ความสูงเป็นเมตร'],
+    'Ground and access': ['Suelo y acceso', 'Boden und Zugang', 'Sol et accès', 'Solo e acesso', 'Suolo e accesso', 'Terra i accés', '地面与入口', '地面と出入口', 'พื้นดินและทางเข้า'],
+    'DIAGRAM · NOT TO SCALE · NOT A SURVEY': ['ESQUEMA · SIN ESCALA · NO ES UN LEVANTAMIENTO', 'SCHEMA · NICHT MASSSTÄBLICH · KEINE VERMESSUNG', 'SCHÉMA · SANS ÉCHELLE · PAS UN RELEVÉ', 'ESQUEMA · SEM ESCALA · NÃO É UM LEVANTAMENTO', 'SCHEMA · NON IN SCALA · NON È UN RILIEVO', 'ESQUEMA · SENSE ESCALA · NO ÉS UN AIXECAMENT', '示意图 · 不按比例 · 非测绘成果', '模式図 · 縮尺なし · 測量図ではない', 'แผนภาพ · ไม่ตามมาตราส่วน · ไม่ใช่งานสำรวจ'],
+  },
+  'shanghai-courtyards': {
+    'Keeping the void is modelling too': ['Conservar el vacío también es modelar', 'Auch Leerraum gehört ins Modell', 'Garder le vide, c’est aussi modéliser', 'Conservar o vazio também é modelar', 'Anche conservare il vuoto è modellare', 'Conservar el buit també és modelar', '保留空处，也是建模', '空きを残すことも、モデリング', 'การคงที่ว่างไว้ก็คือการทำโมเดล'],
+    'The outer boundary is not enough: courtyards, islands and paths change the usable surface.': ['El contorno exterior no basta: patios, islas y caminos cambian la superficie útil.', 'Die Außenkante genügt nicht: Höfe, Inseln und Wege verändern die nutzbare Fläche.', 'Le contour ne suffit pas : cours, îlots et allées changent la surface utile.', 'O contorno exterior não chega: pátios, ilhas e caminhos alteram a área útil.', 'Il contorno non basta: cortili, isole e percorsi cambiano la superficie utile.', 'El contorn exterior no és prou: patis, illes i camins canvien la superfície útil.', '只有外轮廓还不够：庭院、小岛和步道都会改变可用面积。', '外形線だけでは不十分です。中庭、島、園路で使える面積は変わります。', 'เส้นขอบนอกอย่างเดียวไม่พอ ลาน เกาะ และทางเดินทำให้พื้นที่ใช้งานเปลี่ยนไป'],
+    'THE HOLES ARE LOST': ['SE PIERDEN LOS HUECOS', 'DIE LÖCHER GEHEN VERLOREN', 'LES VIDES SONT PERDUS', 'PERDEM-SE OS VAZIOS', 'I VUOTI SI PERDONO', 'ES PERDEN ELS BUITS', '空洞丢失', '空きが失われる', 'ช่องว่างหายไป'],
+    'THE RELATIONSHIPS ARE KEPT': ['SE CONSERVAN LAS RELACIONES', 'DIE BEZÜGE BLEIBEN ERHALTEN', 'LES RELATIONS SONT GARDÉES', 'MANTÊM-SE AS RELAÇÕES', 'LE RELAZIONI RESTANO', 'ES CONSERVEN LES RELACIONS', '关系得以保留', '関係が保たれる', 'ความสัมพันธ์ยังอยู่ครบ'],
+    'Courtyard': ['Patio', 'Hof', 'Cour', 'Pátio', 'Cortile', 'Pati', '庭院', '中庭', 'ลาน'],
+    'Vegetation over the path': ['Vegetación sobre el recorrido', 'Bepflanzung auf dem Weg', 'Végétation sur l’allée', 'Vegetação sobre o caminho', 'Vegetazione sul percorso', 'Vegetació sobre el camí', '植被盖住了步道', '園路に植栽が重なる', 'ต้นไม้ทับทางเดิน'],
+    'Clear path · open courtyard · island': ['Camino libre · patio abierto · isla', 'Freier Weg · offener Hof · Insel', 'Allée libre · cour ouverte · îlot', 'Caminho livre · pátio aberto · ilha', 'Percorso libero · cortile aperto · isola', 'Camí lliure · pati obert · illa', '步道畅通 · 庭院开敞 · 小岛', '通れる園路 · 開いた中庭 · 島', 'ทางเดินโล่ง · ลานเปิด · เกาะ'],
+    'DIAGRAM · NOT TO SCALE · NOT A SURVEY': ['ESQUEMA · SIN ESCALA · NO ES UN LEVANTAMIENTO', 'SCHEMA · NICHT MASSSTÄBLICH · KEINE VERMESSUNG', 'SCHÉMA · SANS ÉCHELLE · PAS UN RELEVÉ', 'ESQUEMA · SEM ESCALA · NÃO É UM LEVANTAMENTO', 'SCHEMA · NON IN SCALA · NON È UN RILIEVO', 'ESQUEMA · SENSE ESCALA · NO ÉS UN AIXECAMENT', '示意图 · 不按比例 · 非测绘成果', '模式図 · 縮尺なし · 測量図ではない', 'แผนภาพ · ไม่ตามมาตราส่วน · ไม่ใช่งานสำรวจ'],
+  },
+  'shanghai-layers': {
+    'Three layers. Three levels of evidence.': ['Tres capas. Tres niveles de evidencia.', 'Drei Ebenen. Drei Stufen der Belegbarkeit.', 'Trois couches. Trois niveaux de preuve.', 'Três camadas. Três níveis de evidência.', 'Tre livelli. Tre gradi di evidenza.', 'Tres capes. Tres nivells d’evidència.', '三个图层，三种可信程度', '3 つの層、3 段階の確かさ', 'สามชั้น สามระดับของหลักฐาน'],
+    'Separating the building, its surroundings and the detail avoids mistaking looks for accuracy.': ['Separar el edificio, su entorno y el detalle evita confundir apariencia con precisión.', 'Gebäude, Umgebung und Detail zu trennen verhindert, Aussehen mit Genauigkeit zu verwechseln.', 'Séparer le bâtiment, ses abords et le détail évite de confondre aspect et précision.', 'Separar o edifício, a envolvente e o detalhe evita confundir aparência com precisão.', 'Separare edificio, contesto e dettaglio evita di scambiare l’aspetto per precisione.', 'Separar l’edifici, l’entorn i el detall evita confondre aparença amb precisió.', '把建筑、周边和细节分开，就不会把好看当成准确。', '建物、周辺、細部を分ければ、見た目を正確さと取り違えません。', 'แยกอาคาร สภาพโดยรอบ และรายละเอียด จะได้ไม่เข้าใจผิดว่าสวยคือแม่นยำ'],
+    '02 / MAPPING': ['02 / CARTOGRAFÍA', '02 / KARTE', '02 / CARTOGRAPHIE', '02 / CARTOGRAFIA', '02 / CARTOGRAFIA', '02 / CARTOGRAFIA', '02 / 地图', '02 / 地図', '02 / แผนที่'],
+    '03 / DETAIL': ['03 / DETALLE', '03 / DETAIL', '03 / DÉTAIL', '03 / DETALHE', '03 / DETTAGLIO', '03 / DETALL', '03 / 细节', '03 / 細部', '03 / รายละเอียด'],
+    'Elements and properties': ['Elementos y propiedades', 'Elemente und Merkmale', 'Éléments et propriétés', 'Elementos e propriedades', 'Elementi e proprietà', 'Elements i propietats', '构件与属性', '要素とプロパティ', 'องค์ประกอบและคุณสมบัติ'],
+    'from the building file': ['del archivo del edificio', 'aus der Gebäudedatei', 'du fichier du bâtiment', 'do ficheiro do edifício', 'dal file dell’edificio', 'del fitxer de l’edifici', '来自建筑文件', '建物のファイルから', 'จากไฟล์ของอาคาร'],
+    'Footprints, routes and tags': ['Huellas, rutas y etiquetas', 'Umrisse, Wege und Tags', 'Emprises, voies et tags', 'Contornos, vias e etiquetas', 'Impronte, percorsi e tag', 'Petjades, rutes i etiquetes', '轮廓、道路与标签', '外形、道路、タグ', 'ขอบอาคาร เส้นทาง และแท็ก'],
+    'available for the site': ['disponibles para el lugar', 'die es für den Ort gibt', 'disponibles pour le site', 'disponíveis para o local', 'disponibili per il luogo', 'disponibles per al lloc', '该地点现有的数据', 'その場所にあるデータ', 'ที่มีสำหรับสถานที่นี้'],
+    'Approximate shapes': ['Formas aproximadas', 'Angenäherte Formen', 'Formes approximatives', 'Formas aproximadas', 'Forme approssimate', 'Formes aproximades', '近似形状', 'おおよその形', 'รูปทรงโดยประมาณ'],
+    'where data is missing': ['cuando faltan medidas', 'wo Daten fehlen', 'là où il manque des données', 'onde faltam dados', 'dove mancano dati', 'on falten dades', '用于缺少数据之处', 'データがない部分に', 'ในส่วนที่ไม่มีข้อมูล'],
+    'DIAGRAM · NOT TO SCALE · NOT A SURVEY': ['ESQUEMA · SIN ESCALA · NO ES UN LEVANTAMIENTO', 'SCHEMA · NICHT MASSSTÄBLICH · KEINE VERMESSUNG', 'SCHÉMA · SANS ÉCHELLE · PAS UN RELEVÉ', 'ESQUEMA · SEM ESCALA · NÃO É UM LEVANTAMENTO', 'SCHEMA · NON IN SCALA · NON È UN RILIEVO', 'ESQUEMA · SENSE ESCALA · NO ÉS UN AIXECAMENT', '示意图 · 不按比例 · 非测绘成果', '模式図 · 縮尺なし · 測量図ではない', 'แผนภาพ · ไม่ตามมาตราส่วน · ไม่ใช่งานสำรวจ'],
+  },
+  'shanghai-stations': {
+    'The canopy shelters an open space': ['La cubierta protege un espacio abierto', 'Das Dach schützt einen offenen Raum', 'L’auvent abrite un espace ouvert', 'A cobertura protege um espaço aberto', 'La pensilina protegge uno spazio aperto', 'La coberta protegeix un espai obert', '雨棚遮护的是一处开敞空间', '上屋が覆うのは、開いた空間', 'หลังคาคลุมพื้นที่เปิดโล่ง'],
+    'Separating supports, platform and track lets you check elevations and clashes.': ['Separar soportes, andén y vía permite revisar cotas y colisiones.', 'Stützen, Bahnsteig und Gleis getrennt: So lassen sich Höhen und Kollisionen prüfen.', 'Séparer poteaux, quai et voie permet de vérifier altitudes et conflits.', 'Separar apoios, plataforma e via permite verificar cotas e colisões.', 'Separare sostegni, banchina e binario permette di verificare quote e interferenze.', 'Separar suports, andana i via permet revisar cotes i col·lisions.', '把支柱、站台和轨道分开，就能核对标高和碰撞。', '柱、ホーム、線路を分けると、高さと干渉を確認できます。', 'แยกเสา ชานชาลา และราง เพื่อตรวจระดับและการชนกัน'],
+    'Canopy': ['Cubierta', 'Dach', 'Auvent', 'Cobertura', 'Pensilina', 'Coberta', '雨棚', '上屋', 'หลังคา'],
+    'Platform': ['Andén', 'Bahnsteig', 'Quai', 'Plataforma', 'Banchina', 'Andana', '站台', 'ホーム', 'ชานชาลา'],
+    'Rails': ['Carriles', 'Schienen', 'Rails', 'Carris', 'Rotaie', 'Carrils', '钢轨', 'レール', 'ราง'],
+    'Compare the platform elevation with the track': ['Comparar la cota del andén con la vía', 'Bahnsteighöhe mit dem Gleis vergleichen', 'Comparer l’altitude du quai et de la voie', 'Comparar a cota da plataforma com a via', 'Confrontare la quota della banchina con il binario', 'Comparar la cota de l’andana amb la via', '对比站台与轨道的标高', 'ホームと線路の高さを比べる', 'เทียบระดับชานชาลากับราง'],
+    'Keep the void underneath': ['Conservar el vacío inferior', 'Den Raum darunter frei halten', 'Garder le vide en dessous', 'Manter o vazio por baixo', 'Conservare il vuoto sotto', 'Conservar el buit de sota', '保留下方空间', '下の空間を残す', 'คงที่ว่างด้านล่างไว้'],
+    'DIAGRAM · NOT TO SCALE · NOT A SURVEY': ['ESQUEMA · SIN ESCALA · NO ES UN LEVANTAMIENTO', 'SCHEMA · NICHT MASSSTÄBLICH · KEINE VERMESSUNG', 'SCHÉMA · SANS ÉCHELLE · PAS UN RELEVÉ', 'ESQUEMA · SEM ESCALA · NÃO É UM LEVANTAMENTO', 'SCHEMA · NON IN SCALA · NON È UN RILIEVO', 'ESQUEMA · SENSE ESCALA · NO ÉS UN AIXECAMENT', '示意图 · 不按比例 · 非测绘成果', '模式図 · 縮尺なし · 測量図ではない', 'แผนภาพ · ไม่ตามมาตราส่วน · ไม่ใช่งานสำรวจ'],
   },
 }
 

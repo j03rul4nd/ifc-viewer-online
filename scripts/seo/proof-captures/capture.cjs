@@ -271,6 +271,21 @@ const store = (page, file, name, calls) => page.evaluate(async ([file, name, cal
   const s = (await import(`/src/stores/${file}.ts`))[name].getState()
   for (const [fn, value] of calls) s[fn](value)
 }, [file, name, calls])
+const DRAWINGS_DEMO = 'validate=0&model=/models/poblenou/BCN-IVO-ZZ-XX-M3-A-0001.ifc&scan=/models/poblenou/poblenou-site-scan.las&drawings=plan'
+const drawingsJob = (query, then) => ({ ...ARTICLE, ownPages: true, width: 1600, height: 900, theme: 'light', url: '/tracking-globe/index.html', run: async () => {}, each: async (page, { context, lang }) => {
+  const view = await context.newPage()
+  await open(view, `/?lang=${lang}&${query}`, { theme: 'light' }); await noOffer(view)
+  const dock = view.locator('body'), t = require(path.join(ROOT, 'src/locales', lang, 'drawings.json'))
+  await view.waitForFunction((x) => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === x), t.tabs.create, { timeout: 240000 })
+  await sleep(view, 25000); await foldDrawer(view); await sleep(view, 1500)
+  // The demo scan is white: by height, so it stands out from the light background.
+  if (query === DRAWINGS_DEMO) await store(view, 'pointCloudStore', 'usePointCloudStore', [['setDisplay', { colorMode: 'elevation' }]])
+  await isoView(view, 0.75)
+  if (query === DRAWINGS_DEMO) { await view.mouse.move(490, 470); await view.mouse.wheel(0, -120); await sleep(view, 2500) }
+  await then(view, { t, dock, tab: async (k) => { await view.getByRole('tab', { name: t.tabs[k], exact: true }).or(view.getByRole('button', { name: t.tabs[k], exact: true })).last().click(); await sleep(view, 1200) } })
+  await view.mouse.move(700, 3); await sleep(view, 800)
+  return view
+} })
 /** Step back and move the model out from under the panel on the right. */
 async function frameLeft(page, back, dx) {
   const c = await page.locator('canvas').first().boundingBox()
@@ -436,6 +451,20 @@ const JOBS = {
   'ifc-mcp-server-drawings-floor-plan': { ...CHECKER, url: `${CHECKER.url}&drawings=plan`, run: async (page) => {
     await page.locator('[data-testid="show-3d-chip"]').first().waitFor({ timeout: 240000 }); await sleep(page, 9000); await page.mouse.move(700, 3)
   } },
+  // The drawings articles: each language opens the scene afresh, because sheets keep the name they were made with.
+  'drawings-plan-beside-ifc-model': drawingsJob(DRAWINGS_DEMO, async (page, w) => { await w.tab('create') }),
+  'ifc-point-cloud-plan-one-scene': drawingsJob(DRAWINGS_DEMO, async () => {} /* opens on the Scene tab */),
+  'scan-slice-against-ifc-plan': drawingsJob('validate=0&model=/models/cras/model.ifc&scan=/models/cras/pointcloud-web.ply&drawings=plan', async (page, w) => {
+    await w.tab('create')
+    await page.getByText(w.t.create.scan.title, { exact: true }).first().click(); await sleep(page, 800)
+    for (const [label, v] of [[w.t.generate.height, '2.4'], [w.t.create.scan.thickness, '0.3'], [w.t.create.scan.cell, '0.05'], [w.t.create.scan.tolerance, '0.03']]) {
+      const f = w.dock.getByRole('spinbutton', { name: label, exact: true }).or(w.dock.getByRole('textbox', { name: label, exact: true })).first()
+      await f.fill(v); await f.press('Enter'); await sleep(page, 300)
+    }
+    await w.dock.getByRole('button', { name: w.t.generate.run, exact: true }).click()
+    await page.waitForFunction((x) => document.body.innerText.includes(x), w.t.create.scanName.split('{{')[0].trim(), { timeout: 240000 }); await sleep(page, 6000)
+    await w.dock.getByRole('button', { name: w.t.fit, exact: true }).first().click(); await sleep(page, 2500)
+  }),
   // The search box over the Aachen scene (501 windows in three IFC offices), asked in the reader's language.
   'ifc-viewer-smart-search-hide-windows': { ...CHECKER, width: 1600, height: 900, mapConsent: true, url: AACHEN, run: aachenReady, each: async (page, { lang }) => {
     await page.keyboard.press('Escape'); await sleep(page, 500)
@@ -670,7 +699,7 @@ async function main() {
       const enc = await ctx.newPage()
       for (const lang of LANGS) {
         await page.bringToFront()
-        await setLang(page, lang)
+        if (!j.ownPages) await setLang(page, lang)
         const view = j.each ? await j.each(page, { tmp, context: ctx, lang, base: BASE }) : page
         await view.bringToFront()
         const clip = j.clip ? await j.clip(view) : { x: 0, y: 0, width: j.width, height: j.height }

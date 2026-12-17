@@ -104,7 +104,8 @@
     "allOff": "Ocultar todas",
     "isolate": "Mostrar só {{name}}",
     "makeActive": "Desenhar em {{name}}",
-    "more": "Mais {{count}}: busque para reduzir a lista."
+    "more": "Mais {{count}}: busque para reduzir a lista.",
+    "markup": "Anotações"
   },
   "export": {
     "title": "Exportar",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "Camada ativa: as novas linhas vão aqui",
     "notSaved": "Não salvo neste navegador"
+  },
+  "kinds": {
+    "plan": "Planta",
+    "section": "Corte",
+    "scan": "Nuvem",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "Compar.",
+    "blank": "Em branco"
   }
 }

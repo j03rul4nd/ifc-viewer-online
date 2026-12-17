@@ -5185,6 +5185,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Pannello Tavole con le schede Scena, Crea, Layer, Foglio e Uscita accanto a un modello IFC",
         caption: "L'applicazione reale con il modello dimostrativo di Poblenou. Il pannello occupa metà finestra e il modello continua a funzionare.",
       },
@@ -5288,6 +5294,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Scheda Scena con un modello IFC, una nuvola di punti e un foglio accanto alla vista 3D",
         caption: "La dimostrazione di Poblenou: un IFC, una scansione del sito e una pianta tagliata dal modello, ciascuno con il suo interruttore.",
       },
@@ -5380,6 +5392,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Taglio della nuvola sulla pianta IFC, con il pannello di spessore, cella e tolleranza",
         caption: "Il dataset aperto CRAS Labs (Abreu et al., CC BY 4.0): un vero modello as-built e una scansione, caricati senza allineamento manuale. Verde e giallo seguono i muri; il rosso è ciò che il modello non contiene o che è fuori linea.",
       },
@@ -11042,6 +11060,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         caption: "Schema esplicativo, non in scala. Non rappresenta dimensioni misurate di Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Cosa rappresenta davvero la nostra Shanghai in 3D" },
       {
@@ -11224,6 +11243,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         caption: "Schema esplicativo, non in scala. Non rappresenta dimensioni misurate di Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "La domanda che rivela un cattivo collegamento" },
       {
@@ -11398,6 +11418,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         caption: "Schema esplicativo, non in scala. Non rappresenta dimensioni misurate di Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Una stazione non è un’unica estrusione" },
       {
@@ -11573,6 +11594,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         caption: "Schema esplicativo, non in scala. Non rappresenta dimensioni misurate di Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Il riferimento visivo non è un piano di posizionamento" },
       {
