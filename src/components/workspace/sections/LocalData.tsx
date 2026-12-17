@@ -6,13 +6,14 @@ import { Danger, Dialog, Quiet, SettingGroup, SettingRow } from '../ui'
 import { useTx, wsLocale } from '../i18n'
 import { fmtBytes } from '../../../lib/workspace/cde/model'
 import { eraseLocalData, localData, type LocalData as Data } from '../../../lib/workspace/local-data'
-import { downloadBackup } from './projects/RealProjects'
+import { downloadBackup, FullBackup } from './projects/RealProjects'
 import { useJ } from './projects/strings'
 
 export default function LocalData() {
   const tx = useTx(), j = useJ()
   const [d, setD] = useState<Data | null>(null)
   const [ask, setAsk] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   useEffect(() => { let live = true; void localData().then((x) => { if (live) setD(x) }); return () => { live = false } }, [])
   if (!d) return null
@@ -23,8 +24,9 @@ export default function LocalData() {
   }
   return (
     <SettingGroup title={j('In this browser')}>
-      <SettingRow title={j('What this browser keeps')} detail={d.any ? held : j('Nothing of yours yet.')}>
+      <SettingRow title={j('What this browser keeps')} detail={<span role="status">{note ?? (d.any ? held : j('Nothing of yours yet.'))}</span>}>
         {(d.projects > 0 || d.issues > 0) && <Quiet onClick={() => void downloadBackup()}>{j('Back up projects')}</Quiet>}
+        {d.any && <FullBackup onNote={setNote} />}
       </SettingRow>
       {d.any && (
         <SettingRow title={j('Delete it from this browser')} detail={j('For a computer that is not yours. Nobody can bring it back, not even us: it was never uploaded.')}>
@@ -38,7 +40,8 @@ export default function LocalData() {
           <p className="text-[13px]">{held}</p>
           <p className="mt-2 text-[13px]">{j('Scenes, tasks, rules and client pages made here go too.')}</p>
           <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{j('Your logo, data connections and what the free tools keep are not touched.')}</p>
-          {(d.projects > 0 || d.issues > 0) && <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{j('A backup keeps projects, issues and rules; not files, scenes, tasks or pages.')} <button className="text-[var(--accent-text)] hover:underline" onClick={() => void downloadBackup()}>{j('Back up projects')}</button></p>}
+          <p className="mt-4 mb-2 text-[13px]" role="status">{note ?? j('To keep it, make a full copy first: you can restore it on another computer, in Projects.')}</p>
+          <FullBackup onNote={setNote} />
         </Dialog>
       )}
     </SettingGroup>

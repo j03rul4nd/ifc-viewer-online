@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { strToU8, unzipSync, zipSync } from 'fflate'
+import { isZip, makeFullBackup, mergeTree, mergeWork, restoreFullBackup, zipEntries } from './full-backup'
+import { memoryCdeStore } from '../cde/store'
+import { addFile, emptyState, ensurePath } from '../cde/model'
+import { createWork } from '../work/model'
+import { createProject } from './model'
+import { changeProjects, loadProjects } from './store'
+
+const form = { name: 'Library', client: '', discipline: '', check: { kind: 'health' } } as unknown as Parameters<typeof createProject>[1]
+const task = (title: string, at: string) => createWork([], { title, author: 'me' }, at)[0][0]
+const here = async () => {
+  const [a, dir] = ensurePath(emptyState(), null, ['Plans']), [tree, id] = addFile(a, dir, { name: 'façade/1.ifc', size: 5, by: 'me' })
+  const store = memoryCdeStore(tree)
+  await store.putBlob(id, new Blob(['HELLO'])); await store.putBlob('view:v1', new Blob(['JPEG']))
+  localStorage.setItem('ifc:workspace-file-scenes:v1', JSON.stringify([{ id: 's1', name: 'Tower', fileIds: [id], views: [{ id: 'v1' }] }]))
+  localStorage.setItem('ifc:workspace-work:v1', JSON.stringify([task('Check it', '2026-12-01')]))
+  changeProjects((l) => createProject(l, form)[0])
+  return { store, id, dir }
+}
+beforeEach(() => { localStorage.clear(); changeProjects(() => []); localStorage.clear() })
+
+describe('full backup', () => {
+  it('takes everything to an empty browser, and a second time changes nothing', async () => {
+    const { store, id } = await here(), b = (await makeFullBackup(store))!
+    expect(await isZip(b.blob)).toBe(true)
+    // Any ZIP tool opens it, and the files keep their names.
+    expect(Object.keys(unzipSync(new Uint8Array(await b.blob.arrayBuffer())))).toContain(`files/${id}/façade-1.ifc`)
+    localStorage.clear()
+    const there = memoryCdeStore()
+    expect(await restoreFullBackup(b.blob, there)).toEqual({ ok: true, projects: 1, deliveries: 0, files: 1 })
+    expect(await (await there.getBlob(id))!.text()).toBe('HELLO')
+    expect(await (await there.getBlob('view:v1'))!.text()).toBe('JPEG')
+    expect(await there.load()).toEqual(await store.load())
+    const after = { ...localStorage }
+    expect(await restoreFullBackup(b.blob, there)).toEqual({ ok: true, projects: 0, deliveries: 0, files: 0 })
+    expect({ ...localStorage }).toEqual(after)
+    expect([loadProjects().length, JSON.parse(after['ifc:workspace-work:v1']).length, JSON.parse(after['ifc:workspace-file-scenes:v1'])[0].name]).toEqual([1, 1, 'Tower'])
+  })
+  it('when the files do not fit nothing changes', async () => {
+    const { store, id } = await here(), b = (await makeFullBackup(store))!
+    localStorage.clear()
+    const there = memoryCdeStore(), small = { ...there, putBlob: async () => undefined }
+    expect(await restoreFullBackup(b.blob, small)).toEqual({ ok: false, why: 'no-room' })
+    expect([localStorage.length, (await there.load())?.nodes, await there.getBlob(id)]).toEqual([0, {}, null])
+  })
+  it('opens one that was zipped again, and refuses one cut short or of somebody else', async () => {
+    const { store } = await here(), bytes = new Uint8Array(await (await makeFullBackup(store))!.blob.arrayBuffer())
+    localStorage.clear()
+    expect((await restoreFullBackup(new Blob([zipSync(unzipSync(bytes), { level: 6 }) as BlobPart]), memoryCdeStore())).ok).toBe(true)
+    const no = { ok: false, why: 'not-a-backup' }
+    expect(await restoreFullBackup(new Blob([bytes.slice(0, bytes.length - 40)]), memoryCdeStore())).toEqual(no)
+    expect(await restoreFullBackup(new Blob([zipSync({ 'a.txt': strToU8('x') }) as BlobPart]), memoryCdeStore())).toEqual(no)
+    expect(await zipEntries(new Blob(['PK']))).toBeNull()
+  })
+  it('a task made elsewhere with a number already taken gets the next one', () => {
+    const a = task('Mine', '2026-12-01'), b = task('Theirs', '2026-12-02')
+    expect(mergeWork([a], [b, a]).map((i) => [i.n, i.title])).toEqual([[1, 'Mine'], [2, 'Theirs']])
+  })
+  it('keeps the tree here, and a file whose folder is nowhere goes to the top', () => {
+    const n = { id: 'f', kind: 'file', name: 'x', parent: 'gone', size: 1 }
+    const { state, added } = mergeTree({ nodes: { a: { id: 'a', kind: 'folder', name: 'Mine', parent: null, created: '' } } }, { nodes: { a: { id: 'a', kind: 'folder', name: 'Theirs', parent: null }, f: n, bad: { id: 'other' } } })
+    expect([state.nodes.a.name, state.nodes.f.parent, added.length, Object.keys(state.nodes)]).toEqual(['Mine', null, 1, ['a', 'f']])
+  })
+})
