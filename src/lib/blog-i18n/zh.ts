@@ -7339,6 +7339,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-grid-from-ifc-and-map.png",
+        localized: true,
         alt: "示意图：如何由 IFC 和地图构建内涝网格。地面来自 IFC 地形、DEM、地图地形起伏、填补的空洞或演示平面；IFC 加入墙体、雨棚、路缘石、内院和屋面；OpenStreetMap 加入街道、公园、水道、墙体和相邻建筑",
         caption: "三个数据来源按可信度排序，组合成供求解器使用的同一个网格。",
         width: 1600,
@@ -7634,6 +7635,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/osm-watercourse-lifecycle-tags.png",
+        localized: true,
         alt: "OpenStreetMap 水道标签及内涝模拟对每种标签的处理方式一览表：明渠按其深度挖入地面，短涵洞同样挖入，长涵洞和带生命周期前缀的河道标记为埋藏河道，墙体抬高，堤防和路堤抬高（地面为裸地表 DEM 时除外）",
         caption: "内涝模拟读取的标签，以及对每种标签的处理方式。",
         width: 1600,
@@ -7856,6 +7858,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-hazard-rating-chart.png",
+        localized: true,
         alt: "按水深（0 至 2.5 m）和流速（0 至 4 m/s）划分的洪水对人员危险图：绿色为低危险，黄色为对部分人危险，橙色为对多数人危险，红色为对所有人危险，图中标出三个示例：15 cm 急流、20 cm 缓流和 50 cm 静水",
         caption: "采用预防性漂浮物系数时，FD2320 危险等级的四个区域。以 2 m/s 流动的 15 cm 水，已经对部分人危险。",
         width: 1600,
@@ -10051,6 +10054,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
+        localized: true,
         alt: "ISO 19650 文件名 TWR-ARQ-Z1-03-M3-A-0001 的结构：项目、发起方、区域或系统、楼层或位置、类型、角色和编号，以及最常见的角色代码",
         caption: "ISO 19650 文件名有七个字段。角色字段告诉工具一个模型属于哪个专业。",
         width: 1600,
@@ -10202,6 +10206,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/las-classification-codes-asprs.png",
+        localized: true,
         alt: "ASPRS LAS 1.4 点云分类代码 0 到 18 表及颜色示例：地面、低中高植被、建筑、噪声、水体、铁路、路面、线缆、塔架、桥面",
         caption: "ASPRS LAS 1.4 标准类别。19–63 为保留代码；64 到 255 可供项目自由使用。",
         width: 1600,
@@ -10327,6 +10332,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/point-cloud-floor-plan-slice.png",
+        localized: true,
         alt: "从点云生成平面图的示意图：离地 1.2 米的水平切片保留墙体和洞口，去掉家具，俯视后即成为平面图",
         caption: "离地约 1.2 米的水平切片，从上方看，就是一张竣工平面图。",
         width: 1600,
@@ -10452,6 +10458,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
+        localized: true,
         alt: "IFC 4.3 设施层级：IfcSite 聚合 IfcBuilding、IfcBridge、IfcRoad、IfcRailway 和 IfcMarineFacility，各自带有组成部分，另有 IfcAlignment 和 IfcLinearPlacement",
         caption: "在 IFC 4.3 中，建筑只是设施的一种。桥梁、道路、铁路和港口工程与之并列，各有自己的组成部分。",
         width: 1600,
@@ -10594,6 +10601,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-classification-reference-chain.png",
+        localized: true,
         alt: "IFC 分类示意图：IfcWall 通过 IfcRelAssociatesClassification 连接到 IfcClassificationReference Ss_25_10_30 和 IfcClassification Uniclass 2015，并附 Uniclass、OmniClass、CCI 和 NL-SfB 对比表",
         caption: "分类代码通过关系而不是属性到达构件。引用包含代码；分类说明体系。",
         width: 1600,
@@ -10720,6 +10728,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
+        localized: true,
         alt: "IFC 空间结构示意图：IfcProject 聚合 IfcSite、IfcBuilding、IfcBuildingStorey 和 IfcSpace，墙、门、楼板和柱包含在楼层中",
         caption: "IFC 空间结构。蓝色实线表示聚合（空间树）；绿色虚线表示包含（每个构件恰好属于一个楼层）。",
         width: 1600,
@@ -10785,6 +10794,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-local-placement-chain.png",
+        localized: true,
         alt: "IFC 局部定位链示意图：IfcMapConversion、IfcSite、IfcBuilding、IfcBuildingStorey 和 IfcWall，每一级相对于其父级定位",
         caption: "定位是相对于父级的。真实世界坐标应放在顶层的地理参考中，而不是每个构件里。",
         width: 1600,
@@ -10903,6 +10913,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
+        localized: true,
         alt: "带注释的 IFC STEP 文件：含 FILE_SCHEMA IFC4 的 ISO-10303-21 文件头，带 GlobalId 的编号实例 #245 IFCWALL，属性集关系，以及 Pset_WallCommon 的 FireRating",
         caption: "STEP 格式（ISO 10303-21）的 IFC 文件：文件头指明 Schema，之后每行一个编号实例。",
         width: 1600,
@@ -10974,6 +10985,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-entity-inheritance-ifcwall.png",
+        localized: true,
         alt: "IfcWall 的 IFC 实体继承示意图：IfcRoot、IfcObjectDefinition、IfcObject、IfcProduct、IfcElement、IfcBuiltElement、IfcWall",
         caption: "每个实体都继承其上级类型的属性。针对 IfcElement 编写的检查适用于其下的所有墙、门和柱。",
         width: 1600,
@@ -10997,6 +11009,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "IFC 属性如何到达构件的示意图：IfcWall 通过 IfcRelDefinesByProperties 关联到含 FireRating 和 IsExternal 的 IfcPropertySet Pset_WallCommon，并从 IfcWallType 继承",
         caption: "属性存放在属性集中，关联到构件或其类型。类型上的属性集适用于该类型的所有实例。",
         width: 1600,
@@ -11114,6 +11127,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "项目北与旋转 28 度的真北对比示意图，以及日照阴影分析所需的输入：纬度、经度、真北和时区",
         caption: "项目北不等于真北。忽略旋转角的日照分析，会让每条阴影都偏转同样的角度。",
         width: 1600,
@@ -11266,6 +11280,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "测量 IFC 模型的四种捕捉对象：顶点、边中点、边和面，以墙角示意",
         caption: "四种捕捉对象。点击前就知道工具捕捉到了什么，数字才值得信赖。",
         width: 1600,
@@ -11404,6 +11419,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "第一人称漫游 IFC 模型的键盘操作：G 进入行走模式，W A S D 移动，鼠标环顾，双击前往",
         caption: "行走模式操作：G 开始，WASD 移动，鼠标环顾四周，双击地面即以视线高度前往。",
         width: 1600,
@@ -11542,6 +11558,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "宽大建筑 9:16 竖屏视频对比：居中裁切切掉建筑两侧；适配并加模糊背景条可保留完整建筑并留出标题位置",
         caption: "居中裁切只保留横向画面的三分之一。适配能保留完整建筑，上下色带正好放标题。",
         width: 1600,
@@ -11660,6 +11677,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "从 IFC 模型生成的四类汇报图片：封面、展板、带二维码的数据页和按专业着色的协调视图",
         caption: "封面、展板、数据页和协调视图——每个项目都需要的四类图片，全部来自模型。",
         width: 1600,
@@ -11812,6 +11830,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "IDS 规范示意图：适用范围（entity、classification、partOf）筛选构件，要求（property、attribute、material）在这些构件上检查",
         caption: "一条 IDS 规范读起来就是一句话：对每个符合适用范围的构件，检查其是否满足要求。",
         width: 1600,
@@ -11863,6 +11882,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "示意图：IFC 属性集挂在 IfcWall 实例及其 IfcWallType 上，类型上的属性被所有实例继承",
         caption: "属性可能挂在类型上而不是实例上。IDS 检查工具必须沿类型查找，否则会误判正常构件不合格。",
         width: 1600,
@@ -12010,6 +12030,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "按 GlobalId 比较两个 IFC 版本的表格：未变化、属性修改、构件移到其他文件、新增与删除",
         caption: "在整套文件中按 GlobalId 匹配：一处属性修改、一个换了专业文件的构件、一次新增和一次删除。",
         width: 1600,
@@ -12185,6 +12206,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "BCF 2.1 与 BCF 3.0 的 markup.bcf XML 并排对比，显示 Comments、Viewpoints 和 Labels 的嵌套位置",
         caption: "同一个问题在 BCF 2.1 和 3.0 中的写法。评论、视点和标签被移入 Topic 并包进容器元素。",
         width: 1600,
@@ -12222,6 +12244,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "坐标轴示意图：IFC 世界坐标为 Z 轴向上的右手系，three.js 场景为 Y 轴向上；BCF 相机导出前必须转换回来",
         caption: "IFC 是 Z 轴向上，three.js 是 Y 轴向上。不做转换，相机会旋转 90°；不去掉偏移，相机会落在错误位置。",
         width: 1600,
@@ -12349,6 +12372,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "COBie 工作表与 IFC 实体对应关系图：Facility、Floor、Space、Zone、Type、Component、System，其中 Space、Type、Component 标为运维核心",
         caption: "每张 COBie 工作表都是 IFC 实体的一个视图。Component、Space 和 Type 承载了运维所需的大部分信息。",
         width: 1600,
@@ -12535,6 +12559,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "嵌入式 IFC 查看器流程图：页面加载 iframe，查看器从你的存储下载 IFC，存储必须返回 Access-Control-Allow-Origin 响应头",
         caption: "模型从你的存储直接传到访问者的浏览器。服务器没有 CORS 响应头，浏览器就会拒绝交出文件。",
         width: 1600,

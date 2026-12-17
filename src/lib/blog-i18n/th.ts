@@ -8290,6 +8290,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-grid-from-ifc-and-map.png",
+        localized: true,
         alt: "แผนภาพ: วิธีสร้างกริดน้ำท่วมจาก IFC และแผนที่ พื้นดินมาจากภูมิประเทศใน IFC, DEM, ภูมิประเทศจากแผนที่, การเติมช่องว่าง หรือระนาบสาธิต IFC เพิ่มผนัง กันสาด ขอบทางเท้า ลานภายใน และหลังคา ส่วน OpenStreetMap เพิ่มถนน สวนสาธารณะ ทางน้ำ กำแพง และอาคารข้างเคียง",
         caption: "แหล่งข้อมูลสามแหล่ง เรียงตามความน่าเชื่อถือ รวมกันเป็นกริดเดียวสำหรับตัวคำนวณ (solver)",
         width: 1600,
@@ -8612,6 +8613,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/osm-watercourse-lifecycle-tags.png",
+        localized: true,
         alt: "ตารางแท็ก OpenStreetMap สำหรับทางน้ำ และสิ่งที่การจำลองน้ำท่วมทำกับแต่ละแท็ก: ทางน้ำเปิดถูกขุดลงตามความลึก ท่อลอดสั้นก็ถูกขุดลงเช่นกัน ท่อลอดยาวและทางน้ำที่มีคำนำหน้าวงจรชีวิตถูกทำเครื่องหมายเป็นทางน้ำที่ถูกฝัง กำแพงถูกยกขึ้น ส่วนคันกั้นน้ำและคันดินถูกยกขึ้น เว้นแต่พื้นดินเป็น DEM ผิวดินเปลือย",
         caption: "แท็กที่การจำลองน้ำท่วมอ่าน และสิ่งที่ทำกับแต่ละแท็ก",
         width: 1600,
@@ -8880,6 +8882,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/flood-hazard-rating-chart.png",
+        localized: true,
         alt: "แผนภูมิอันตรายจากน้ำท่วมต่อผู้คนตามความลึก (0 ถึง 2.5 m) และความเร็ว (0 ถึง 4 m/s) สีเขียวคืออันตรายต่ำ สีเหลืองคืออันตรายสำหรับบางคน สีส้มคืออันตรายสำหรับคนส่วนใหญ่ และสีแดงคืออันตรายสำหรับทุกคน พร้อมตัวอย่างสามจุด: 15 cm ไหลเร็ว 20 cm ไหลช้า และ 50 cm น้ำนิ่ง",
         caption: "สี่โซนของระดับความเสี่ยงอันตรายตาม FD2320 พร้อมปัจจัยเศษวัสดุแบบระมัดระวัง น้ำลึก 15 cm ที่ไหลด้วยความเร็ว 2 m/s ก็เป็นอันตรายสำหรับบางคนแล้ว",
         width: 1600,
@@ -11425,6 +11428,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/iso-19650-file-name-anatomy.png",
+        localized: true,
         alt: "โครงสร้างชื่อไฟล์ ISO 19650 TWR-ARQ-Z1-03-M3-A-0001: โครงการ ผู้จัดทำ โซนหรือระบบ ชั้นหรือตำแหน่ง ประเภท บทบาท และหมายเลข พร้อมรหัสบทบาทที่ใช้บ่อย",
         caption: "ชื่อไฟล์ ISO 19650 มีเจ็ดฟิลด์ ฟิลด์บทบาทบอกเครื่องมือว่าโมเดลเป็นของสาขาใด",
         width: 1600,
@@ -11589,6 +11593,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/las-classification-codes-asprs.png",
+        localized: true,
         alt: "ตารางรหัสการจำแนกพอยต์คลาวด์ ASPRS LAS 1.4 ตั้งแต่ 0 ถึง 18 พร้อมแถบสี: พื้นดิน พืชพรรณต่ำ กลาง สูง อาคาร สัญญาณรบกวน น้ำ ราง ผิวถนน สายไฟ เสา พื้นสะพาน",
         caption: "คลาสมาตรฐาน ASPRS LAS 1.4 รหัส 19–63 สงวนไว้ ส่วน 64 ถึง 255 ใช้ได้อิสระตามโครงการ",
         width: 1600,
@@ -11744,6 +11749,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/point-cloud-floor-plan-slice.png",
+        localized: true,
         alt: "แผนภาพแปลนพื้นจากพอยต์คลาวด์: การตัดแนวนอนที่สูงจากพื้น 1.2 ม. เก็บผนังและช่องเปิด ตัดเฟอร์นิเจอร์ออก และเมื่อมองจากด้านบนจะกลายเป็นแปลน",
         caption: "การตัดแนวนอนที่สูงจากพื้นประมาณ 1.2 ม. เมื่อมองจากด้านบน คือแปลนตามสภาพจริง",
         width: 1600,
@@ -11877,6 +11883,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
+        localized: true,
         alt: "ลำดับชั้นสิ่งอำนวยความสะดวกใน IFC 4.3: IfcSite รวม IfcBuilding, IfcBridge, IfcRoad, IfcRailway และ IfcMarineFacility แต่ละอันมีส่วนประกอบ พร้อม IfcAlignment และ IfcLinearPlacement",
         caption: "ใน IFC 4.3 อาคารเป็นสิ่งอำนวยความสะดวกประเภทหนึ่ง สะพาน ถนน ทางรถไฟ และงานทางทะเลอยู่เคียงข้าง แต่ละอันมีส่วนประกอบของตัวเอง",
         width: 1600,
@@ -12035,6 +12042,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-classification-reference-chain.png",
+        localized: true,
         alt: "แผนภาพการจำแนก IFC: IfcWall เชื่อมผ่าน IfcRelAssociatesClassification กับ IfcClassificationReference Ss_25_10_30 และ IfcClassification Uniclass 2015 พร้อมตารางเทียบ Uniclass, OmniClass, CCI และ NL-SfB",
         caption: "รหัสการจำแนกเข้าถึงองค์ประกอบผ่านความสัมพันธ์ ไม่ใช่คุณสมบัติ การอ้างอิงเก็บรหัส การจำแนกระบุระบบ",
         width: 1600,
@@ -12179,6 +12187,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-spatial-structure-hierarchy.png",
+        localized: true,
         alt: "แผนภาพโครงสร้างเชิงพื้นที่ของ IFC: IfcProject รวม IfcSite, IfcBuilding, IfcBuildingStorey และ IfcSpace โดยมีผนัง ประตู พื้น และเสาถูกบรรจุอยู่ในชั้น",
         caption: "โครงสร้างเชิงพื้นที่ของ IFC เส้นสีน้ำเงินคือ aggregation (ต้นไม้เชิงพื้นที่) เส้นประสีเขียวคือ containment (แต่ละองค์ประกอบอยู่ในชั้นเดียวเท่านั้น)",
         width: 1600,
@@ -12247,6 +12256,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-local-placement-chain.png",
+        localized: true,
         alt: "แผนภาพลำดับการวางตำแหน่งแบบ local ของ IFC: IfcMapConversion, IfcSite, IfcBuilding, IfcBuildingStorey และ IfcWall แต่ละรายการวางสัมพันธ์กับองค์ประกอบแม่",
         caption: "ตำแหน่งวางสัมพันธ์กับองค์ประกอบแม่ พิกัดจริงควรอยู่ด้านบนสุดในการอ้างอิงภูมิศาสตร์ ไม่ใช่ในทุกองค์ประกอบ",
         width: 1600,
@@ -12398,6 +12408,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-step-file-anatomy.png",
+        localized: true,
         alt: "ไฟล์ IFC แบบ STEP พร้อมคำอธิบาย: ส่วนหัว ISO-10303-21 ที่มี FILE_SCHEMA IFC4 อินสแตนซ์ที่มีหมายเลข เช่น #245 IFCWALL พร้อม GlobalId ความสัมพันธ์ของ property set และ FireRating ใน Pset_WallCommon",
         caption: "ไฟล์ IFC ในรูปแบบ STEP (ISO 10303-21): ส่วนหัวระบุ schema แล้วตามด้วยอินสแตนซ์ที่มีหมายเลขบรรทัดละหนึ่งรายการ",
         width: 1600,
@@ -12477,6 +12488,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-entity-inheritance-ifcwall.png",
+        localized: true,
         alt: "แผนภาพการสืบทอด entity ของ IFC สำหรับ IfcWall: IfcRoot, IfcObjectDefinition, IfcObject, IfcProduct, IfcElement, IfcBuiltElement, IfcWall",
         caption: "ทุก entity สืบทอด attribute จาก supertype การตรวจที่เขียนสำหรับ IfcElement จึงใช้กับผนัง ประตู และเสาทุกชิ้นที่อยู่ด้านล่าง",
         width: 1600,
@@ -12500,6 +12512,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "แผนภาพการที่ property ของ IFC ไปถึงองค์ประกอบ: IfcWall ผูกผ่าน IfcRelDefinesByProperties กับ IfcPropertySet Pset_WallCommon ที่มี FireRating และ IsExternal และสืบทอดจาก IfcWallType",
         caption: "property อยู่ใน property set ซึ่งผูกกับองค์ประกอบหรือกับ type ของมัน property set ที่อยู่บน type ใช้กับทุก occurrence",
         width: 1600,
@@ -12633,6 +12646,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "แผนภาพทิศเหนือโครงการเทียบกับทิศเหนือจริงที่หมุน 28 องศา พร้อมข้อมูลที่การศึกษาแสงแดดและเงาต้องใช้ ได้แก่ ละติจูด ลองจิจูด ทิศเหนือจริง และเขตเวลา",
         caption: "ทิศเหนือโครงการไม่ใช่ทิศเหนือจริง การศึกษาแสงแดดที่ไม่สนใจมุมหมุนจะทำให้เงาทุกเส้นเพี้ยนไปเท่ากัน",
         width: 1600,
@@ -12815,6 +12829,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "เป้าหมายการ snap สี่แบบสำหรับวัดโมเดล IFC: จุดยอด จุดกึ่งกลางขอบ ขอบ และผิวหน้า แสดงบนมุมผนัง",
         caption: "เป้าหมายการ snap สี่แบบ การรู้ว่าเครื่องมือจับอะไรได้ก่อนคลิก คือสิ่งที่ทำให้ตัวเลขเชื่อถือได้",
         width: 1600,
@@ -12982,6 +12997,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "ปุ่มควบคุมการเดินชมโมเดล IFC แบบบุคคลที่หนึ่ง: G เข้าโหมดเดิน W A S D เคลื่อนที่ เมาส์มองรอบ ๆ ดับเบิลคลิกเพื่อไป",
         caption: "การควบคุมโหมดเดิน: G เพื่อเริ่ม WASD เพื่อเดิน เมาส์เพื่อมองรอบ ๆ และดับเบิลคลิกที่พื้นเพื่อไปที่นั่นในระดับสายตา",
         width: 1600,
@@ -13136,6 +13152,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "เปรียบเทียบวิดีโอแนวตั้ง 9:16 ของอาคารที่กว้าง: การครอปกึ่งกลางตัดอาคารขาด การพอดีกรอบพร้อมแถบเบลอเก็บอาคารไว้ครบและเหลือที่ใส่ชื่อเรื่อง",
         caption: "การครอปกึ่งกลางเหลือแค่หนึ่งในสามของภาพแนวนอน การพอดีกรอบเก็บอาคารไว้ครบ และแถบด้านบนล่างใช้วางชื่อเรื่อง",
         width: 1600,
@@ -13274,6 +13291,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "ภาพนำเสนอสี่แบบที่สร้างจากโมเดล IFC: ภาพปก บอร์ด แผ่นข้อมูลพร้อม QR โค้ด และมุมมองประสานงานที่แยกสีตามสาขา",
         caption: "ภาพปก บอร์ด แผ่นข้อมูล และมุมมองประสานงาน ภาพสี่แบบที่ทุกโครงการต้องใช้ ทั้งหมดสร้างจากโมเดล",
         width: 1600,
@@ -13435,6 +13453,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "แผนภาพ specification ของ IDS: ขอบเขตการใช้ (entity, classification, partOf) เลือกองค์ประกอบ แล้วตรวจข้อกำหนด (property, attribute, material) กับองค์ประกอบเหล่านั้น",
         caption: "specification ของ IDS อ่านได้เป็นหนึ่งประโยค: ทุกองค์ประกอบที่ตรงขอบเขตการใช้ ต้องผ่านข้อกำหนด",
         width: 1600,
@@ -13512,6 +13531,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "แผนภาพ property set ของ IFC ที่ผูกกับ IfcWall และกับ IfcWallType ซึ่งทุก occurrence สืบทอด property ของ type",
         caption: "property อาจอยู่ที่ type ไม่ใช่ที่ occurrence เครื่องมือตรวจ IDS ต้องตามไปที่ type ไม่เช่นนั้นจะตัดสินว่าองค์ประกอบที่ถูกต้องไม่ผ่าน",
         width: 1600,
@@ -13673,6 +13693,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "ตารางเปรียบเทียบ IFC สองรีวิชันด้วย GlobalId: ไม่เปลี่ยน property ถูกแก้ องค์ประกอบย้ายไปไฟล์อื่น องค์ประกอบที่เพิ่มและลบ",
         caption: "จับคู่ด้วย GlobalId ทั้งชุดไฟล์: property ที่เปลี่ยน องค์ประกอบที่ย้ายข้ามไฟล์สาขา การเพิ่ม และการลบ",
         width: 1600,
@@ -13866,6 +13887,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "XML ของ markup.bcf ใน BCF 2.1 และ BCF 3.0 เทียบกัน แสดงตำแหน่งการซ้อนของ Comments, Viewpoints และ Labels",
         caption: "ประเด็นเดียวกันใน BCF 2.1 และ 3.0 ความคิดเห็น viewpoint และป้ายกำกับย้ายเข้าไปใน Topic และในคอนเทนเนอร์",
         width: 1600,
@@ -13907,6 +13929,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "แผนภาพแกน: พิกัดโลกของ IFC ใช้แกน Z ชี้ขึ้นแบบมือขวา ฉาก three.js ใช้แกน Y ชี้ขึ้น กล้อง BCF ต้องแปลงกลับก่อน export",
         caption: "IFC ใช้แกน Z ชี้ขึ้น ส่วน three.js ใช้แกน Y ถ้าไม่แปลง กล้องจะหมุนไป 90° ถ้าไม่คืนค่าการเลื่อน กล้องจะไปอยู่ผิดที่",
         width: 1600,
@@ -14047,6 +14070,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "แผนภาพจับคู่ชีต COBie กับ entity ของ IFC: Facility, Floor, Space, Zone, Type, Component และ System โดย Space, Type และ Component เป็นแกนหลักของงาน FM",
         caption: "ชีต COBie แต่ละชีตคือมุมมองหนึ่งของ entity ใน IFC ข้อมูลที่งานบริหารอาคารใช้ส่วนใหญ่อยู่ใน Component, Space และ Type",
         width: 1600,
@@ -14254,6 +14278,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "แผนภาพการทำงานของโปรแกรมดู IFC แบบฝัง: หน้าเว็บโหลด iframe โปรแกรมดูดาวน์โหลด IFC จากที่เก็บไฟล์ของคุณ ซึ่งต้องส่ง header Access-Control-Allow-Origin",
         caption: "โมเดลเดินทางจากที่เก็บไฟล์ของคุณไปยังเบราว์เซอร์ของผู้เข้าชม ถ้าโฮสต์ไม่มี header CORS เบราว์เซอร์จะไม่ส่งไฟล์ให้",
         width: 1600,

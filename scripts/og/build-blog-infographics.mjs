@@ -14,29 +14,36 @@
 // Usage:
 //   node scripts/og/build-blog-infographics.mjs           # all figures
 //   node scripts/og/build-blog-infographics.mjs <name>... # some figures
+//   … --langs en,es                                       # some languages
+//
+// Every figure is drawn in the ten languages: <name>.png is English, the others
+// are <name>-<lang>.png. The texts are in infographic-texts-*.mjs. A text with
+// no translation stops the run, and so does a drawing that overflows its page.
 
 import { chromium } from 'playwright-core'
 import { mkdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import TEXTS_1 from './infographic-texts-1.mjs'
+import TEXTS_2 from './infographic-texts-2.mjs'
 
-const EXE = process.env.CHROME_EXE || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const EXE = process.env.CHROME_EXE || process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 const OUT = 'public/blog/images'
 const W = 1600, H = 900
 const log = (...a) => console.log('[blog-infographics]', ...a)
 
 const font = (file) => `data:font/woff2;base64,${readFileSync(path.join('public/fonts', file)).toString('base64')}`
 const FONTS = `
-@font-face{font-family:Geist;font-weight:400;src:url(${font('geist-400.woff2')}) format('woff2')}
-@font-face{font-family:Geist;font-weight:500;src:url(${font('geist-500.woff2')}) format('woff2')}
-@font-face{font-family:Geist;font-weight:600;src:url(${font('geist-600.woff2')}) format('woff2')}
-@font-face{font-family:Geist;font-weight:700;src:url(${font('geist-700.woff2')}) format('woff2')}
-@font-face{font-family:GeistMono;font-weight:400;src:url(${font('geist-mono-400.woff2')}) format('woff2')}
-@font-face{font-family:GeistMono;font-weight:500;src:url(${font('geist-mono-500.woff2')}) format('woff2')}`
+@font-face{font-family:Geist;font-weight:400;unicode-range:U+0-2FFF;src:url(${font('geist-400.woff2')}) format('woff2')}
+@font-face{font-family:Geist;font-weight:500;unicode-range:U+0-2FFF;src:url(${font('geist-500.woff2')}) format('woff2')}
+@font-face{font-family:Geist;font-weight:600;unicode-range:U+0-2FFF;src:url(${font('geist-600.woff2')}) format('woff2')}
+@font-face{font-family:Geist;font-weight:700;unicode-range:U+0-2FFF;src:url(${font('geist-700.woff2')}) format('woff2')}
+@font-face{font-family:GeistMono;font-weight:400;unicode-range:U+0-2FFF;src:url(${font('geist-mono-400.woff2')}) format('woff2')}
+@font-face{font-family:GeistMono;font-weight:500;unicode-range:U+0-2FFF;src:url(${font('geist-mono-500.woff2')}) format('woff2')}`
 
 // One palette for every figure, so a series reads as a series.
 const C = {
   bg: '#f7f8fb', card: '#ffffff', ink: '#100f0c', sub: '#605e57', faint: '#a09e98', line: '#dbe1ea',
-  brand: '#0a8481', brandSoft: '#eceefc', green: '#0f9f6e', greenSoft: '#e3f6ee', red: '#dc3545', redSoft: '#fdeaec',
+  brand: '#0a8481', brandSoft: '#e2f3f2', green: '#0f9f6e', greenSoft: '#e3f6ee', red: '#dc3545', redSoft: '#fdeaec',
   amber: '#c27c0e', amberSoft: '#fdf3df', cyan: '#0e8fb0', cyanSoft: '#e1f4f9', violet: '#b08d5f', violetSoft: '#f1ebfe',
 }
 
@@ -415,7 +422,7 @@ FIGURES['sun-study-true-north-vs-project-north'] = () => page({
 // 12. Snap targets
 FIGURES['measure-snap-targets-vertex-edge-face'] = () => {
   const box = (x, title, sub, svg) => `<div class="card t" style="left:${x}px"><svg width="300" height="220">${svg}</svg><b>${title}</b><span>${sub}</span></div>`
-  const wall = `<polygon points="40,170 150,200 260,150 150,120" fill="${C.brandSoft}" stroke="${C.brand}" stroke-width="2"/><polygon points="40,170 40,60 150,90 150,200" fill="#fff" stroke="${C.brand}" stroke-width="2"/><polygon points="150,200 150,90 260,40 260,150" fill="#eef2ff" stroke="${C.brand}" stroke-width="2"/>`
+  const wall = `<polygon points="40,170 150,200 260,150 150,120" fill="${C.brandSoft}" stroke="${C.brand}" stroke-width="2"/><polygon points="40,170 40,60 150,90 150,200" fill="#fff" stroke="${C.brand}" stroke-width="2"/><polygon points="150,200 150,90 260,40 260,150" fill="#eef8f7" stroke="${C.brand}" stroke-width="2"/>`
   return page({
     kicker: 'Measuring IFC models',
     title: 'What a measurement snaps to decides whether the number is real',
@@ -425,8 +432,8 @@ FIGURES['measure-snap-targets-vertex-edge-face'] = () => {
 ${box(0, 'Vertex', 'corners, beam ends, grid intersections', `${wall}<circle cx="150" cy="90" r="11" fill="none" stroke="${C.green}" stroke-width="4"/><circle cx="150" cy="90" r="4" fill="${C.green}"/>`)}
 ${box(373, 'Edge midpoint', 'centre of a face, mid-span', `${wall}<polygon points="205,57 218,70 205,83 192,70" fill="none" stroke="${C.amber}" stroke-width="4" transform="translate(0,-5)"/>`)}
 ${box(746, 'Edge', 'clear widths, door openings', `${wall}<line x1="150" y1="200" x2="260" y2="150" stroke="${C.cyan}" stroke-width="6"/><circle cx="214" cy="171" r="6" fill="${C.cyan}"/>`)}
-${box(1119, 'Face', 'areas, distance to a surface', `${wall.replace('#eef2ff', C.violetSoft)}<text x="205" y="128" text-anchor="middle" font-size="18" font-weight="700" fill="${C.violet}">m²</text>`)}
-<div class="card" style="position:absolute;left:0;top:345px;width:1460px;padding:18px 24px;font-size:18px;color:${C.sub};line-height:1.6">
+${box(1119, 'Face', 'areas, distance to a surface', `${wall.replace('#eef8f7', C.violetSoft)}<text x="205" y="128" text-anchor="middle" font-size="18" font-weight="700" fill="${C.violet}">m²</text>`)}
+<div class="card" style="position:absolute;left:0;top:368px;width:1460px;padding:18px 24px;font-size:18px;color:${C.sub};line-height:1.6">
 <b style="color:${C.ink}">The test every viewer should pass:</b> cut a section, then click an element that is only visible because of the cut. If the pick lands on the hidden façade, the picker ignores clipping planes — and every interior measurement is suspect.</div>`,
   })
 }
@@ -463,8 +470,8 @@ FIGURES['vertical-video-fit-vs-crop-building'] = () => {
   const phone = (x, title, ok, inner) => `<div style="position:absolute;left:${x}px;top:0;text-align:center;width:300px">
     <div style="width:250px;height:444px;margin:0 auto;border-radius:30px;border:6px solid ${C.ink};overflow:hidden;position:relative;background:#cbd5e1">${inner}</div>
     <div style="font-size:24px;font-weight:700;margin-top:14px;color:${ok ? C.green : C.red}">${ok ? '✓' : '✗'} ${title}</div></div>`
-  const building = (w, left, bottom = 150) => `<div style="position:absolute;left:${left}px;bottom:${bottom}px;width:${w}px;height:150px;background:linear-gradient(${C.brand},#3f4ab0);border-radius:4px"></div>
-    <div style="position:absolute;left:${left + w * 0.35}px;bottom:${bottom + 150}px;width:${w * 0.2}px;height:60px;background:#3f4ab0"></div>`
+  const building = (w, left, bottom = 150) => `<div style="position:absolute;left:${left}px;bottom:${bottom}px;width:${w}px;height:150px;background:linear-gradient(${C.brand},#075f5d);border-radius:4px"></div>
+    <div style="position:absolute;left:${left + w * 0.35}px;bottom:${bottom + 150}px;width:${w * 0.2}px;height:60px;background:#075f5d"></div>`
   return page({
     kicker: 'IFC model video for social media',
     title: 'Vertical video of a wide building: fit, don’t crop',
@@ -490,7 +497,7 @@ FIGURES['ifc-presentation-image-types'] = () => {
       .art{grid-row:span 2;border-radius:12px;background:${C.bg};border:1.5px solid ${C.line};position:relative;overflow:hidden}
       .it b{font-size:26px;margin-top:8px}.it span{font-size:18px;color:${C.sub};line-height:1.45}`,
     body: `
-${t(0, 0, 'Cover', 'Reports, bids, the project page. One strong view, the project name, room to breathe.', `<div style="position:absolute;left:40px;right:40px;top:30px;bottom:60px;background:linear-gradient(${C.brand},#3f4ab0);border-radius:6px"></div><div style="position:absolute;left:40px;bottom:22px;font-weight:700;font-size:20px">Project name</div>`)}
+${t(0, 0, 'Cover', 'Reports, bids, the project page. One strong view, the project name, room to breathe.', `<div style="position:absolute;left:40px;right:40px;top:30px;bottom:60px;background:linear-gradient(${C.brand},#075f5d);border-radius:6px"></div><div style="position:absolute;left:40px;bottom:22px;font-weight:700;font-size:20px">Project name</div>`)}
 ${t(755, 0, 'Board', 'Design reviews. Exterior, section and plan in one consistent look.', `<div style="position:absolute;left:16px;top:16px;width:170px;bottom:16px;background:${C.brandSoft};border-radius:6px"></div><div style="position:absolute;left:198px;top:16px;right:16px;height:95px;background:${C.cyanSoft};border-radius:6px"></div><div style="position:absolute;left:198px;bottom:16px;right:16px;height:95px;background:${C.greenSoft};border-radius:6px"></div>`)}
 ${t(0, 285, 'Data sheet', 'Handover and client updates. A view, the key facts and a QR code to the live model.', `<div style="position:absolute;left:16px;top:16px;right:16px;height:110px;background:${C.brandSoft};border-radius:6px"></div>${[0, 1, 2].map((i) => `<div style="position:absolute;left:16px;top:${140 + i * 24}px;width:${150 - i * 30}px;height:12px;background:${C.line};border-radius:4px"></div>`).join('')}<div style="position:absolute;right:18px;bottom:16px;width:60px;height:60px;background:repeating-conic-gradient(${C.ink} 0 25%,#fff 0 50%) 0 0/15px 15px"></div>`)}
 ${t(755, 285, 'Coordination view', 'Coordination meetings. Disciplines in consistent colours, architecture translucent.', `<div style="position:absolute;left:30px;top:30px;right:30px;bottom:30px;border:3px solid ${C.faint};border-radius:6px;opacity:.6"></div><div style="position:absolute;left:60px;top:40px;width:22px;bottom:40px;background:${C.red}"></div><div style="position:absolute;left:200px;top:40px;width:22px;bottom:40px;background:${C.red}"></div><div style="position:absolute;left:40px;top:90px;right:40px;height:16px;background:${C.cyan}"></div><div style="position:absolute;left:40px;top:150px;right:40px;height:10px;background:${C.amber}"></div>`)}`,
@@ -772,22 +779,74 @@ FIGURES['flood-hazard-rating-chart'] = () => {
   })
 }
 
+// ── Languages ────────────────────────────────────────────────────────────────
+
+const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
+const TEXTS = { ...TEXTS_1, ...TEXTS_2 }
+const COMMON = [['Diagram', 'Diagrama', 'Diagramm', 'Schéma', 'Diagrama', 'Schema', 'Diagrama', '示意图', '図解', 'แผนภาพ']]
+const COVERED = new Set()
+
+/** The figure's HTML with its texts in `lang`. A text is matched whole, between two tags. */
+function inLanguage(name, lang) {
+  const at = LANGS.indexOf(lang)
+  let html = FIGURES[name]().replace('<html>', `<html lang="${lang}">`)
+  // Longest first, and through placeholders, so no translation is translated again.
+  const rows = [...TEXTS[name], ...COMMON].sort((a, b) => b[0].length - a[0].length)
+  rows.forEach((row, i) => {
+    if (row.length !== LANGS.length) throw new Error(`${name}: "${row[0]}" has ${row.length} languages`)
+    const en = row[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const before = html
+    html = html.replace(new RegExp(`(>\\s*)${en}(?=\\s*<)`, 'g'), `$1\u0001${i}\u0002`)
+    if (html === before && row !== COMMON[0]) throw new Error(`${name}: text not found: "${row[0]}"`)
+  })
+  // What is left must be names, code or numbers: list it once per figure.
+  if (process.env.SHOW_UNTRANSLATED && !COVERED.has(name)) {
+    COVERED.add(name)
+    log(name, '·', [...html.replace(/<style>[\s\S]*?<\/style>/, '').matchAll(/>([^<>]*[a-z]{3}[^<>]*)</g)].map((m) => m[1].trim()).filter(Boolean).join(' | '))
+  }
+  // «Ratón: mirar», not «Ratón : mirar»: the English dash had a space before it.
+  return html.replace(/(\s*)\u0001(\d+)\u0002/g, (_m, space, i) => (/^[:：,，]/.test(rows[+i][at]) ? '' : space) + rows[+i][at])
+}
+
 // ── Render ───────────────────────────────────────────────────────────────────
 
-const only = process.argv.slice(2)
-const names = only.length ? only : Object.keys(FIGURES)
+const args = process.argv.slice(2)
+const l = args.indexOf('--langs')
+const langs = l < 0 ? LANGS : args.splice(l, 2)[1].split(',')
+const names = args.length ? args : Object.keys(FIGURES)
 for (const n of names) if (!FIGURES[n]) throw new Error(`unknown figure ${n}`)
 mkdirSync(OUT, { recursive: true })
 
 const browser = await chromium.launch({ executablePath: EXE })
+const overflow = []
 try {
   for (const [scale, suffix] of [[1, ''], [0.5, '-800']]) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: scale })
     const pg = await ctx.newPage()
     for (const n of names) {
-      await pg.setContent(FIGURES[n](), { waitUntil: 'load' })
-      await pg.evaluate(() => document.fonts.ready)
-      await pg.screenshot({ path: `${OUT}/${n}${suffix}.png`, type: 'png' })
+      for (const lang of langs) {
+        const file = lang === 'en' ? n : `${n}-${lang}`
+        await pg.setContent(inLanguage(n, lang), { waitUntil: 'load' })
+        await pg.evaluate(() => document.fonts.ready)
+        if (!suffix) {
+          const out = await pg.evaluate(() => {
+            const foot = document.querySelector('.foot').getBoundingClientRect().top
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+            const bad = []
+            for (let t; (t = walker.nextNode());) {
+              if (!t.data.trim() || t.parentElement.closest('.foot')) continue
+              const r = document.createRange()
+              r.selectNodeContents(t)
+              const b = r.getBoundingClientRect()
+              const box = t.parentElement.closest('.b,.p,.n,.card,.seg,.pill')?.getBoundingClientRect()
+              if (b.right > 1560 || b.bottom > foot || (box && (b.right > box.right + 1 || b.bottom > box.bottom + 1))) bad.push(t.data.trim().slice(0, 50))
+            }
+            return bad
+          })
+          if (out.length) overflow.push(`${file}: ${out.join(' | ')}`)
+        }
+        await pg.screenshot({ path: `${OUT}/${file}${suffix}.png`, type: 'png' })
+      }
       if (!suffix) log('✓ ', n)
     }
     await ctx.close()
@@ -795,4 +854,8 @@ try {
 } finally {
   await browser.close()
 }
-log(`done (${names.length} figures → ${OUT}/)`)
+log(`done (${names.length} figures × ${langs.length} languages → ${OUT}/)`)
+if (overflow.length) {
+  console.error(`[blog-infographics] text outside its box:\n  ${overflow.join('\n  ')}`)
+  process.exitCode = 1
+}
