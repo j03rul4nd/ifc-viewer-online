@@ -1,6 +1,6 @@
 // The last files checked on the server, however they arrived.
 import { paidApi, type ApiValidation } from '../../../lib/cloud/paid-client'
-import { usePaidQuery } from '../../../hooks/usePaidQuery'
+import { usePaidQuery, useRefreshWhile } from '../../../hooks/usePaidQuery'
 import { DataList, Dot, Empty, Quiet, SectionLabel, Skeleton, scoreColor } from '../ui'
 import { useTx, wsLocale, type Tx } from '../i18n'
 
@@ -15,6 +15,7 @@ export function checkState(v: Pick<ApiValidation, 'status' | 'passed'>, tx: Tx):
 export default function ApiChecks() {
   const tx = useTx()
   const q = usePaidQuery(() => paidApi.validations(), { validations: [] as ApiValidation[] })
+  useRefreshWhile(q.source === 'live' && q.data.validations.some((v) => v.status === 'queued' || v.status === 'running'), q.reload)
   const when = (iso: string) => new Intl.DateTimeFormat(wsLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
   return (
     <section className="mb-8">
