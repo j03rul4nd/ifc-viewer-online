@@ -8,6 +8,7 @@ import { Dialog, inputClass, Primary, Quiet, Toggle } from '../ui'
 import { AddFromFiles, referenceText, SceneDefaults } from '../sections/FileScenes'
 import { HEALTH } from '../sections/DataSources'
 import { SAMPLE_CONNECTIONS } from '../connections-sample'
+import { ownPeople } from '../work/roster'
 import { resolveSceneSources, setOverride, type SceneOverride } from '../../../lib/connections/scenes'
 import { describeSchedule, INTERVAL_PRESETS } from '../../../lib/connections/schedule'
 import { isOpen, setState, type WorkItem } from '../../../lib/workspace/work/model'
@@ -31,7 +32,9 @@ export function SidePanel({ tab, setTab, onClose, scene, cde, store, contents, p
 }) {
   const tx = useTx()
   const tabs: Array<{ id: SideTab; label: string; n?: number }> = [
-    { id: 'content', label: tx('Contents') }, { id: 'tasks', label: tx('Tasks'), n: related.filter(isOpen).length }, { id: 'data', label: tx('Data') },
+    { id: 'content', label: tx('Contents') }, { id: 'tasks', label: tx('Tasks'), n: related.filter(isOpen).length },
+    // The sample's sensors; a real scene has none of its own yet.
+    ...(ownPeople() ? [] : [{ id: 'data' as const, label: tx('Data') }]),
   ]
   return (
     <aside className="flex flex-col border-[var(--border)] bg-[var(--bg)] max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-[55] max-sm:h-[72dvh] max-sm:rounded-t-[16px] max-sm:border-t max-sm:shadow-2xl sm:w-[320px] sm:shrink-0 sm:border-l" data-testid="studio-side">
