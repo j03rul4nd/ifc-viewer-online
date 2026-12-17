@@ -62,7 +62,7 @@ export function accessText(tt: TeamTx): AccessText {
 export function SeatBadge({ grants, tt, owner }: { grants: Grants; tt: TeamTx; owner?: boolean }) {
   const paid = owner || takesSeat(grants)
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-[1px] text-[11.5px] whitespace-nowrap ${paid ? 'border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-[1px] text-[11.5px] whitespace-nowrap ${paid ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
       {paid ? tt('Paid seat') : tt('Free seat')}
     </span>
   )

@@ -220,7 +220,7 @@ export default function ChangesTab({ viewerApiRef, onSaveBaseline }: {
                     </span>
                   </button>
                   {at && (
-                    <button type="button" onClick={() => focus(e)} className="shrink-0 h-9 sm:h-7 px-3 rounded-full border border-[var(--border)] text-[11px] text-[var(--accent)] hover:border-[var(--accent)]">
+                    <button type="button" onClick={() => focus(e)} className="shrink-0 h-9 sm:h-7 px-3 rounded-full border border-[var(--border)] text-[11px] text-[var(--accent-text)] hover:border-[var(--accent)]">
                       {t('changes.locate')}
                     </button>
                   )}

@@ -484,7 +484,7 @@ function BcfDetailView({ topicGuid, viewer, onBack, onDeleted }: DetailProps) {
             {viewer && (
               <button
                 onClick={handleCaptureView}
-                className="text-[9px] text-[var(--accent)] hover:underline font-medium"
+                className="text-[9px] text-[var(--accent-text)] hover:underline font-medium"
               >
                 + {t('bcf.captureView')}
               </button>
@@ -1006,7 +1006,7 @@ function BcfListView({ viewer, onSelectTopic, onCreateNew }: ListViewProps) {
       {/* ── Content ── */}
       <div className="flex-1 overflow-y-auto">
         {isParsing && (
-          <div className="px-3 py-2 text-[11px] text-[var(--accent)] animate-pulse border-b border-[var(--border)]">
+          <div className="px-3 py-2 text-[11px] text-[var(--accent-text)] animate-pulse border-b border-[var(--border)]">
             {t('bcf.importing')}
           </div>
         )}

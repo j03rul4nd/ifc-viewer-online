@@ -20,7 +20,7 @@ export type SearchTarget =
   | { type: 'tour'; id: string }
   | { type: 'action'; id: ActionId }
 
-export type ActionId = 'newJob' | 'topUp' | 'delivery' | 'contact' | 'tour' | 'invite'
+export type ActionId = 'addFiles' | 'newTask' | 'newPage' | 'newScene' | 'newJob' | 'topUp' | 'delivery' | 'contact' | 'tour' | 'invite'
 
 export interface SearchItem {
   /** Same key scheme as quick access (`section:jobs`, `project:hospital`), so stars line up. */
@@ -61,6 +61,10 @@ export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): Sea
 
   // Actions: the verbs people come to the palette for.
   const actions: Array<{ id: ActionId; label: string; hint: string; keywords: string[]; needs?: SectionId }> = [
+    { id: 'addFiles', label: tx('Add files'), hint: tx('Files'), keywords: [tx('Upload files'), 'IFC', 'ZIP'], needs: 'files' },
+    { id: 'newTask', label: tx('New task'), hint: tx('Tasks'), keywords: [tx('Assign to')], needs: 'work' },
+    { id: 'newScene', label: tx('New scene'), hint: tx('Scenes'), keywords: ['3D', tx('Open in 3D')], needs: 'scenes' },
+    { id: 'newPage', label: tx('New page'), hint: tx('Client pages'), keywords: [tx('Show the client')], needs: 'pages' },
     { id: 'delivery', label: tx('Open delivery control'), hint: tx('Delivery & QA'), keywords: [tx('Check a submission'), 'QA', 'IDS'], needs: 'delivery' },
     { id: 'newJob', label: tx('Run a cloud job'), hint: tx('Cloud jobs'), keywords: [tx('Validate a large file'), tx('Auto-fix')], needs: 'jobs' },
     { id: 'topUp', label: tx('Buy credits'), hint: tx('Credits & billing'), keywords: [tx('Top up')], needs: 'billing' },

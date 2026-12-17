@@ -173,7 +173,7 @@ function ChangeCard({ c, index, total, mark, onPrev, onNext, onFrame, table, onT
         >⚠ {t('rc.review.affects_site')}</button>
         <button type="button" className={nav} onClick={onNext} aria-label={t('rc.next')} title={`${t('rc.next')} (J)`}>›</button>
         <span className="flex-1" />
-        <button type="button" onClick={onFrame} title="F" data-testid="rc-frame" className="h-11 sm:h-9 min-w-11 px-3 rounded-full border border-[var(--border)] text-[11.5px] text-[var(--accent)]">{t('rc.frame')}</button>
+        <button type="button" onClick={onFrame} title="F" data-testid="rc-frame" className="h-11 sm:h-9 min-w-11 px-3 rounded-full border border-[var(--border)] text-[11.5px] text-[var(--accent-text)]">{t('rc.frame')}</button>
         {onTable && <button type="button" onClick={onTable} aria-expanded={table} className="h-9 px-3 rounded-full border border-[var(--border)] text-[11.5px] text-[var(--text-dim)]">{t('rc.table.toggle')} {table ? '▾' : '▴'}</button>}
       </div>
     </div>

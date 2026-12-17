@@ -21,7 +21,7 @@ export function autoFixable(f: BatchFile): number {
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-const PAGE = (title: string, body: string) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+export const PAGE = (title: string, body: string) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
 body{font:13px/1.45 system-ui,sans-serif;color:#1d1d1b;margin:32px;max-width:820px}h1{font-size:20px;margin:0}
 .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #ddd;padding-bottom:12px;margin-bottom:16px}
 .logo{max-height:44px;max-width:180px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee}
@@ -31,7 +31,7 @@ th{font-weight:600;color:#666;font-size:12px}.n{text-align:right;font-variant-nu
 
 export interface Brand { studio: string; logo?: string | null }
 
-const header = (brand: Brand, title: string, sub: string) =>
+export const header = (brand: Brand, title: string, sub: string) =>
   `<div class="head"><div><h1>${esc(title)}</h1><div class="muted">${esc(sub)}</div></div>${brand.logo ? `<img class="logo" src="${esc(brand.logo)}" alt="">` : `<strong>${esc(brand.studio)}</strong>`}</div>`
 
 const STATUS_LABEL: Record<BatchStatus, string> = { pass: 'Passes', fail: 'Fails', unreadable: 'Could not be read', cancelled: 'Cancelled', pending: 'Waiting', checking: 'Checking…' }

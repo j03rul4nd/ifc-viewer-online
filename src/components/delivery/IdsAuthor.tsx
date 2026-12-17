@@ -488,7 +488,7 @@ export default function IdsAuthor({ initialXml, initialName, onApply, onClose }:
                             const cur = new Set(versions)
                             if (on) cur.delete(v); else cur.add(v)
                             updateSpec(i, { ifcVersions: IDS_IFC_VERSIONS.filter((x) => cur.has(x)) })
-                          }} className={`h-7 px-2 font-mono text-[11.5px] ${k ? 'border-l border-[var(--border-control)]' : ''} ${on ? 'bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-[var(--accent)] font-semibold shadow-[inset_0_-2px_0_var(--accent)]' : 'text-[var(--text-faint)] hover:text-[var(--text)]'}`}>{on && <span aria-hidden className="mr-1">✓</span>}{v}</button>
+                          }} className={`h-7 px-2 font-mono text-[11.5px] ${k ? 'border-l border-[var(--border-control)]' : ''} ${on ? 'bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-[var(--accent-text)] font-semibold shadow-[inset_0_-2px_0_var(--accent)]' : 'text-[var(--text-faint)] hover:text-[var(--text)]'}`}>{on && <span aria-hidden className="mr-1">✓</span>}{v}</button>
                         )
                       })}
                     </div>

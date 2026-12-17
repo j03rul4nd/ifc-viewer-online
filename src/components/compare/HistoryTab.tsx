@@ -73,7 +73,7 @@ export default function HistoryTab({ baselines, refresh, onCompare }: {
                     </td>
                     <td className="py-1 text-right tabular-nums text-[var(--text-dim)]">{b.idsScore != null ? b.idsScore : '—'}</td>
                     <td className="py-1 text-right whitespace-nowrap">
-                      <button type="button" className="text-[10.5px] text-[var(--accent)] hover:underline mr-2" onClick={async () => {
+                      <button type="button" className="text-[10.5px] text-[var(--accent-text)] hover:underline mr-2" onClick={async () => {
                         const { blob, fileName } = await exportBaselineFile(b.id)
                         downloadBlob(blob, fileName)
                       }}>{t('history.export')}</button>

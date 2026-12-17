@@ -28,7 +28,7 @@ export default function ScoreUpsell({ score, topRule, modelId }: { score: number
         {!open && (
           <button
             onClick={() => { trackPricingIntent({ kind: 'feature', item: feature, surface: 'score_upsell', score }); setOpen(true) }}
-            className="shrink-0 h-[26px] px-2 text-[11px] font-medium rounded-[6px] text-[var(--accent)] hover:bg-[var(--bg-surface-raised)]"
+            className="shrink-0 h-[26px] px-2 text-[11px] font-medium rounded-[6px] text-[var(--accent-text)] hover:bg-[var(--bg-surface-raised)]"
           >
             {t('upsell.cta')}
           </button>

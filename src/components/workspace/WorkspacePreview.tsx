@@ -18,11 +18,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
 import { SCENARIOS, scenarioData, type Scenario, type TicketKind } from './sample-data'
+import { useWorkspaceProjects } from '../../lib/workspace/projects/as-sample'
 import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
 import DemoGuide from './demo/DemoGuide'
 import { readDemo } from './demo/flow'
-import { AREAS, SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import { AREAS, MAIN_NAV, PHONE_TABS, SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
@@ -37,9 +38,11 @@ import LockedSection from './LockedSection'
 import ContactDialog from './ContactDialog'
 import GuidedTour from './GuidedTour'
 import { TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
+import { useTheme, type ThemeMode } from '../../theme'
+import { singleKeys, setSingleKeys } from '../../lib/workspace/single-keys'
 import { useTx, rich } from './i18n'
 import { WorkspaceSearch } from './search/CommandPalette'
-import { QuickAccessNav, QuickAccessPanel } from './search/QuickAccess'
+import { QuickAccessNav } from './search/QuickAccess'
 import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
 
 
@@ -51,22 +54,22 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
   const tx = useTx()
   const Icon = s.icon
   const base = {
-    side: 'h-[32px] px-2.5 gap-2.5 rounded-[7px] text-[13px]',
-    rail: 'w-10 h-10 justify-center rounded-[9px]',
-    tab: 'flex-1 flex-col justify-center gap-0.5 h-full text-[10.5px]',
+    side: 'h-[34px] px-2.5 gap-2.5 rounded-[7px] text-[14px]',
+    rail: 'w-[76px] h-[54px] flex-col justify-center gap-1 rounded-[9px] text-[12px]',
+    tab: 'flex-1 min-w-0 flex-col justify-center gap-0.5 h-full text-[12px]',
     menu: 'h-[44px] px-4 gap-3 text-[14px]',
   }[variant]
   const tone = active
     ? (variant === 'tab' ? 'text-[var(--text)] font-medium' : 'bg-[var(--surface-2)] text-[var(--text)] font-medium')
     : 'text-[var(--text-dim)] hover:text-[var(--text)]'
   return (
-    <a href={hrefOf(s.id)} title={variant === 'rail' ? tx(s.label) : undefined} aria-label={variant === 'rail' ? tx(s.label) : undefined}
+    <a href={hrefOf(s.id)} title={variant === 'rail' ? tx(s.label) : undefined}
       onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); go(s.id) }}
       aria-current={active ? 'page' : undefined}
       className={`shrink-0 flex items-center no-underline ${base} ${tone}`}>
-      <Icon aria-hidden size={variant === 'tab' ? 20 : 16} strokeWidth={active ? 2.1 : 1.7} />
-      {variant !== 'rail' && <span className={variant === 'side' || variant === 'menu' ? 'flex-1 min-w-0 truncate' : ''}>{variant === 'tab' ? tx(s.short ?? s.label) : tx(s.label)}</span>}
-      {s.soon && variant === 'menu' && <SoonChip />}
+      <Icon aria-hidden size={variant === 'tab' ? 20 : variant === 'rail' ? 18 : 16} strokeWidth={active ? 2.1 : 1.7} className={`shrink-0 ${active ? 'text-[var(--accent-text)]' : ''}`} />
+      <span className={variant === 'side' || variant === 'menu' ? 'flex-1 min-w-0 truncate' : 'max-w-full px-0.5 truncate'}>{variant === 'tab' || variant === 'rail' ? tx(s.short ?? s.label) : tx(s.label)}</span>
+      {s.soon && (variant === 'menu' || variant === 'side') && <SoonChip />}
       {locked && !s.soon && variant !== 'tab' && variant !== 'rail' && <Lock aria-label={tx("Needs an upgrade")} size={12} className="text-[var(--text-faint)]" />}
     </a>
   )
@@ -96,7 +99,14 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     return () => { removeEventListener('popstate', sync); removeEventListener(NAV_EVENT, sync) }
   }, [])
   const limit = PERSONAS.find((p) => p.id === persona)!.projects
-  const data = useMemo(() => { const d = scenarioData(scenario); return { ...d, projects: limit === null ? d.projects : d.projects.slice(0, limit), account: { ...d.account, plan: previewPlan } } }, [scenario, previewPlan, limit])
+  const base = useMemo(() => scenarioData(scenario), [scenario])
+  // The user's own projects replace the sample ones as soon as there is one. An
+  // empty scenario stays empty: sections read "no projects" as "show no samples".
+  const ownOrSample = useWorkspaceProjects(base.projects)
+  const data = useMemo(() => {
+    const projects = base.projects.length ? ownOrSample : base.projects
+    return { ...base, projects: limit === null ? projects : projects.slice(0, limit), account: { ...base.account, plan: previewPlan } }
+  }, [base, ownOrSample, previewPlan, limit])
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
   const access = useMemo(() => {
@@ -155,19 +165,22 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
   const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai'))
-  const tabs = visible.filter((s) => !s.secondary)
-  const more = visible.filter((s) => s.secondary)
-  const work = visible.filter((s) => s.group !== 'account')
+  const pick = (ids: readonly SectionId[]) => ids.flatMap((id) => visible.filter((s) => s.id === id))
+  const main = pick(MAIN_NAV)
+  const tabs = pick(PHONE_TABS)
+  // What the sidebar folds away, what is built before what is still coming.
+  const others = [...AREAS.flatMap((a) => visible.filter((s) => s.group !== 'account' && !MAIN_NAV.includes(s.id) && (s.area ?? 'home') === a.id))].sort((a, b) => Number(!!a.soon) - Number(!!b.soon))
+  const more = [...main.filter((s) => !PHONE_TABS.includes(s.id)), ...others, ...visible.filter((s) => s.group === 'account')]
   const account = visible.filter((s) => s.group === 'account')
   const initials = data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
   const moreActive = more.some((s) => s.id === section)
-  const soonActive = !!SECTIONS.find((s) => s.id === section)?.soon
+  const othersActive = others.some((s) => s.id === section)
 
   let body: React.ReactNode
   if (scenario === 'loading') body = <><div className="h-[28px] w-[180px] mb-5 rounded-[6px] bg-[var(--surface-2)]" /><Skeleton rows={4} /></>
   else if (scenario === 'error') body = (
     <Banner tone="danger" title={tx("We couldn't load your workspace")} action={<Primary onClick={() => setScenario('active')}>{tx("Retry")}</Primary>}>
-      {rich(tx('Your projects and credits are safe. Check your connection; if it keeps failing, <0>tell us</0> — the report includes what we need.'), [(c) => <button className="text-[var(--accent)] hover:underline" onClick={() => setContact({ kind: 'bug' })}>{c}</button>])}
+      {rich(tx('Your projects and credits are safe. Check your connection; if it keeps failing, <0>tell us</0> — the report includes what we need.'), [(c) => <button className="text-[var(--accent-text)] hover:underline" onClick={() => setContact({ kind: 'bug' })}>{c}</button>])}
     </Banner>
   )
   else if (!canSee(section, access.can)) body = <Banner tone="info" title={tx('Your role does not include this')} action={<Quiet onClick={() => go('overview')}>{tx('Go to overview')}</Quiet>}>{tx('Ask an admin of your company if you need it: they decide what each role can do.')}</Banner>
@@ -178,24 +191,25 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const sub = path.split('/workspace/')[1]?.split('/')[1]
   const pageTour = scenario === 'loading' || scenario === 'error' || !canUse(plan, current) ? undefined
     : tourForPath(section, section === 'projects' && sub ? 'detail' : sub)
-  // Offered once per tour, never started on its own.
-  const offerTour = pageTour && !seen.has(pageTour.id) && !tour ? pageTour : undefined
+  // Offered once, on the first visit; after that tours wait in the account menu and in Help.
+  const offerTour = pageTour && section === 'overview' && seen.size === 0 && !tour ? pageTour : undefined
   const status = data.account.status
   // Search and quick access (./search): recents, most used and stars, kept in this browser.
   const quick = useQuickAccess()
   useRecordVisits(section, path, data)
   const runner = useMemo(() => ({ ...actions, pageTour: () => { if (pageTour) setTour(pageTour) } }), [actions, pageTour])
   const allowed = useMemo(() => new Set<string>(visible.map((s) => s.id)), [visible])
-  const light = usePrefersLight()
+  const { mode, setMode } = useTheme()
+  const [keys, setKeys] = useState(singleKeys)
   return (
     <AccessContext.Provider value={access}>
-    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${light ? 'lp-light' : ''}`}>
+    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] `}>
       <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
-        <button onClick={onNavigateHome} className="text-[13.5px] font-semibold truncate">{tx("IFC Viewer Online")}</button>
+        <button onClick={onNavigateHome} className="text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
         <span className="hidden sm:inline text-[11px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>
         <span className="flex-1" />
-        <details className="relative">
-          <summary className="list-none cursor-pointer text-[11.5px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
+        <details className="relative shrink-0">
+          <summary className="list-none cursor-pointer whitespace-nowrap text-[11.5px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
             <label className="block text-[11.5px] text-[var(--text-faint)]">
               {tx("Plan")}
@@ -247,6 +261,21 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               <button onClick={(e) => { (e.currentTarget.closest('details') as HTMLDetailsElement).open = false; setTour(pageTour) }}
                 className="w-full text-left px-4 h-[36px] text-[13px] hover:bg-[var(--surface-2)]">{tx("Tour this page")}</button>
             )}
+            <fieldset className="border-t border-[var(--border)] mt-1 px-4 pt-3 pb-2">
+              <legend className="sr-only">{tx('Theme')}</legend>
+              <div className="flex rounded-[8px] border border-[var(--border)] p-0.5">
+                {(['light', 'dark', 'system'] as ThemeMode[]).map((m) => (
+                  <label key={m} className={`flex-1 min-w-0 h-[32px] grid place-items-center rounded-[6px] text-[13px] cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus-ring)] ${mode === m ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>
+                    <input type="radio" name="ws-theme" className="sr-only" checked={mode === m} onChange={() => setMode(m)} />
+                    <span className="max-w-full truncate px-1">{m === 'light' ? tx('Light') : m === 'dark' ? tx('Dark') : tx('System')}</span>
+                  </label>
+                ))}
+              </div>
+              <label className="mt-2 min-h-[32px] hidden md:flex items-center gap-2.5 text-[13px] cursor-pointer">
+                <input type="checkbox" className="w-4 h-4 accent-[var(--accent)]" checked={keys} onChange={(e) => { setSingleKeys(e.target.checked); setKeys(e.target.checked) }} />
+                {tx('Single-key shortcuts')}
+              </label>
+            </fieldset>
             <div className="border-t border-[var(--border)] mt-1 pt-1">
               <button className="w-full text-left px-4 h-[36px] text-[13px] text-[var(--text-dim)] hover:bg-[var(--surface-2)]">{tx("Sign out")}</button>
             </div>
@@ -254,42 +283,30 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         </details>
       </header>
 
-      <div className="flex max-w-[1240px] mx-auto">
-        <nav aria-label={tx("Workspace")} className="hidden md:flex md:flex-col md:shrink-0 md:sticky md:top-[48px] md:self-start md:h-[calc(100dvh-48px)] md:py-5 md:px-2 lg:px-3 md:gap-0.5 md:items-center lg:items-stretch lg:w-[200px]">
-          {/* Rail (tablet): icons only. Sidebar (desktop): grouped, unbuilt screens folded away. */}
-          <div className="flex flex-col gap-0.5 items-center lg:hidden">
-            {visible.filter((s) => !s.soon && s.group !== 'account').map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="rail" />)}
+      <div className="flex max-w-[1280px] mx-auto">
+        <nav aria-label={tx("Workspace")} className="hidden md:flex md:flex-col md:shrink-0 md:sticky md:top-[48px] md:self-start md:h-[calc(100dvh-48px)] md:overflow-y-auto md:overscroll-contain md:py-5 md:px-2 lg:px-3 md:gap-0.5 md:items-center lg:items-stretch lg:w-[228px]">
+          {/* Rail (tablet): icon and word. Sidebar (desktop): the week's work, the rest folded. */}
+          <div className="flex flex-col gap-1 items-center lg:hidden">
+            {main.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="rail" />)}
+            <button type="button" onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu"
+              className={`w-[76px] h-[54px] flex flex-col items-center justify-center gap-1 rounded-[9px] text-[12px] ${othersActive || moreOpen ? 'bg-[var(--surface-2)] text-[var(--text)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>
+              <MoreHorizontal aria-hidden size={18} />{tx('More')}
+            </button>
           </div>
           <div className="hidden lg:flex flex-col gap-0.5">
-            {AREAS.map((area) => {
-              const items = work.filter((s) => !s.soon && (s.area ?? 'home') === area.id)
-              if (!items.length) return null
-              return (
-                <div key={area.id} className={area.label ? 'mt-4' : ''} data-testid={`ws-area-${area.id}`}>
-                  {area.label && <p className="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{tx(area.label)}</p>}
-                  <div className="flex flex-col gap-0.5">
-                    {items.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
-                  </div>
-                </div>
-              )
-            })}
+            {main.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
             <QuickAccessNav quick={quick} runner={runner} allowed={allowed} />
-            <details className="mt-4 group" open={soonActive || undefined}>
-              <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[28px] px-2.5 text-[12px] text-[var(--text-faint)] hover:text-[var(--text)]">
-                <ChevronRight aria-hidden size={13} className="transition-transform group-open:rotate-90" />{tx("Coming soon")}
+            <details className="mt-4 group" open={othersActive || undefined} data-testid="ws-more-sections">
+              <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[32px] px-2.5 rounded-[7px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]">
+                <ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{tx('More sections')}
               </summary>
               <div className="mt-0.5 flex flex-col gap-0.5">
-                {work.filter((s) => s.soon).map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                {others.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
               </div>
             </details>
           </div>
-          <div className="mt-auto pt-3 border-t border-[var(--border)] w-full flex flex-col gap-0.5 md:items-center lg:items-stretch">
-            {account.map((s) => (
-              <span key={s.id} className="contents">
-                <span className="lg:hidden"><NavLink s={s} active={section === s.id} locked={false} go={go} variant="rail" /></span>
-                <span className="hidden lg:contents"><NavLink s={s} active={section === s.id} locked={false} go={go} variant="side" /></span>
-              </span>
-            ))}
+          <div className="hidden lg:flex mt-auto pt-3 w-full flex-col gap-0.5">
+            {account.filter((s) => s.id === 'settings').map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={false} go={go} variant="side" />)}
           </div>
         </nav>
         <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-8">
@@ -314,7 +331,6 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               </div>
             </div>
           )}
-          {section === 'overview' && scenario !== 'loading' && scenario !== 'error' && <QuickAccessPanel quick={quick} runner={runner} allowed={allowed} />}
           {body}
         </main>
       </div>
@@ -324,15 +340,15 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         <div className="flex h-[60px]">
           {tabs.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="tab" />)}
           <button onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu"
-            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] ${moreActive || moreOpen ? 'text-[var(--text)] font-medium' : 'text-[var(--text-faint)]'}`}>
+            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[12px] ${moreActive || moreOpen ? 'text-[var(--text)] font-medium' : 'text-[var(--text-dim)]'}`}>
             <MoreHorizontal aria-hidden size={20} />{tx("More")}
           </button>
         </div>
       </nav>
       {moreOpen && (
-        <div className="md:hidden fixed inset-0 z-10 bg-[var(--overlay)]" onClick={() => setMoreOpen(false)}>
+        <div className="lg:hidden fixed inset-0 z-10 bg-[var(--overlay)]" onClick={() => setMoreOpen(false)}>
           <div role="menu" onClick={(e) => e.stopPropagation()}
-            className="absolute inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] rounded-t-[14px] border-t border-[var(--border)] bg-[var(--surface)] py-2">
+            className="absolute inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] max-h-[calc(100dvh-120px)] overflow-y-auto overscroll-contain rounded-t-[14px] border-t border-[var(--border)] bg-[var(--surface)] py-2 md:inset-x-auto md:left-[100px] md:top-[60px] md:bottom-auto md:w-[300px] md:rounded-[12px] md:border">
             {more.map((s, i) => (
               <div key={s.id} className={i > 0 && s.group === 'account' && more[i - 1].group !== 'account' ? 'border-t border-[var(--border)] mt-1 pt-1' : ''}>
                 <NavLink s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="menu" />
@@ -353,17 +369,4 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     </div>
     </AccessContext.Provider>
   )
-}
-
-/** The workspace follows the system theme, using the landing's light tokens. */
-function usePrefersLight(): boolean {
-  const [light, setLight] = useState(() => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches)
-  useEffect(() => {
-    if (typeof matchMedia !== 'function') return
-    const q = matchMedia('(prefers-color-scheme: light)')
-    const on = (e: MediaQueryListEvent) => setLight(e.matches)
-    q.addEventListener('change', on)
-    return () => q.removeEventListener('change', on)
-  }, [])
-  return light
 }

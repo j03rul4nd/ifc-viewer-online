@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { ThemeProvider } from '../../theme'
 import WorkspacePreview from './WorkspacePreview'
 import CloudJobDialog from './CloudJobDialog'
 import CheckoutDialog from './CheckoutDialog'
@@ -18,13 +19,15 @@ import ConnectionWizard from './ConnectionWizard'
 import { SAMPLE_CREDENTIALS } from './connections-sample'
 import ContactDialog from './ContactDialog'
 
+// As main.tsx mounts it: the theme switch in the account menu needs the provider.
+const renderWorkspace = () => renderToStaticMarkup(createElement(ThemeProvider, null, createElement(WorkspacePreview, { onNavigateHome: () => {} })))
+
 describe('workspace preview (design on sample data)', () => {
   it('renders the overview and labels itself as sample data', () => {
-    const html = renderToStaticMarkup(createElement(WorkspacePreview, { onNavigateHome: () => {} }))
+    const html = renderWorkspace()
     expect(html).toContain('Design preview · sample data')
-    expect(html).toContain('credits left')
-    expect(html).toContain('Needs your attention')
-    // v3 of the hospital scored lower than v2 in the sample data
+    expect(html).toContain('What comes next')
+    expect(html).toMatch(/\d+ credits/) // the balance, in the header
     expect(html).not.toContain('animate-pulse')
     expect(html).toContain('Hospital Comarcal')
   })
@@ -82,7 +85,7 @@ describe('workspace preview (design on sample data)', () => {
     const html = renderToStaticMarkup(createElement(Billing, { data: scenarioData('active'), actions: { go: noop, newJob: noop, topUp: noop, buy: noop, contact: noop, openProject: noop, tour: noop } }))
     expect(html).toContain('Most bought')
     expect(html).toContain('•••• 4242')
-    const overview = renderToStaticMarkup(createElement(WorkspacePreview, { onNavigateHome: noop }))
+    const overview = renderWorkspace()
     expect(overview).toContain('md:hidden')
     expect(overview).toContain('hidden md:block')
   })

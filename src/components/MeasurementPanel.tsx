@@ -640,7 +640,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
               </IconButton>
               {confirmClear ? (
                 <button type="button" onClick={() => { haptic('select'); system?.clear(); setConfirmClear(false) }}
-                  className="h-11 px-3 rounded-[12px] text-[12.5px] font-semibold text-[var(--accent-contrast)] bg-[var(--danger)]">
+                  className="h-11 px-3 rounded-[12px] text-[12.5px] font-semibold text-[var(--accent-contrast)] bg-[var(--danger-fill)]">
                   {t('actions.confirmClear', { count })}
                 </button>
               ) : (
@@ -867,7 +867,7 @@ export default function MeasurementPanel({ viewerApiRef }: MeasurementPanelProps
             </IconButton>
             {confirmClear ? (
               <button type="button" onClick={() => { system?.clear(); setConfirmClear(false) }} onBlur={() => setConfirmClear(false)} autoFocus
-                className="h-8 px-2 rounded-[8px] text-[11px] font-semibold text-[var(--accent-contrast)] bg-[var(--danger)] hover:brightness-110">
+                className="h-8 px-2 rounded-[8px] text-[11px] font-semibold text-[var(--accent-contrast)] bg-[var(--danger-fill)] hover:brightness-110">
                 {t('actions.confirmClear', { count })}
               </button>
             ) : (

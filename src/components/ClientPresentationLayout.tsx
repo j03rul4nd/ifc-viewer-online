@@ -217,7 +217,7 @@ function GearItem({ label, onClick, active = false }: { label: string; onClick: 
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-2 px-3 py-1.5 text-left text-[12px] transition-colors ${
-        active ? 'text-[var(--accent)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'
+        active ? 'text-[var(--accent-text)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'
       }`}
     >
       {label}

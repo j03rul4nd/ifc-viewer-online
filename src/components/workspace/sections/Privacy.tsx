@@ -1,3 +1,4 @@
+import TrustStrip from '../TrustStrip'
 // Privacy & data: the GDPR rights as buttons, not as an email address in a
 // policy. What we hold and for how long (art. 13), a copy of it (art. 15/20),
 // erasure (art. 17) with its honest exceptions — invoices stay 6 years by tax
@@ -160,6 +161,7 @@ export default function Privacy({ data, actions }: SectionProps) {
         </Dialog>
       )}
       {deleteOpen && <DeleteAccountDialog email={data.account.email} onClose={() => setDeleteOpen(false)} />}
+      <TrustStrip />
     </>
   )
 }

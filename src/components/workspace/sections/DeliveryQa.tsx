@@ -52,7 +52,7 @@ export default function DeliveryQa(_: SectionProps) {
           <Panel key={t.title} className="p-4 flex flex-col gap-2">
             <div className="flex items-center gap-2 text-[14px] font-medium"><t.icon size={16} aria-hidden className="text-[var(--text-dim)]" />{t.title}</div>
             <p className="m-0 text-[13px] text-[var(--text-dim)] flex-1">{t.body}</p>
-            <a href={t.href} className="self-start inline-flex items-center min-h-[40px] sm:min-h-0 text-[13px] font-medium text-[var(--accent)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{t.cta} →</a>
+            <a href={t.href} className="self-start inline-flex items-center min-h-[40px] sm:min-h-0 text-[13px] font-medium text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{t.cta} →</a>
           </Panel>
         ))}
       </div>

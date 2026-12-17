@@ -15,7 +15,7 @@ import { generateLangShells } from '../../../scripts/seo/generate-lang-shells'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
 const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf8')
-const SOURCES = ['src/components/Landing.tsx', 'src/components/landing/HomeStory.tsx', 'src/components/landing/HomeShowcase.tsx', 'src/components/landing/HomeGuide.tsx', 'src/components/landing/IntegrationsHub.tsx'].map((p) => [p, read(p)] as const)
+const SOURCES = ['src/components/Landing.tsx', 'src/components/landing/HomeStory.tsx', 'src/components/landing/HomeShowcase.tsx', 'src/components/landing/HomeFilm.tsx', 'src/components/landing/HomeGuide.tsx', 'src/components/landing/IntegrationsHub.tsx'].map((p) => [p, read(p)] as const)
 
 describe('home page design', () => {
   it('uses no animated background or text-effect components', () => {

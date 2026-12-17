@@ -14,7 +14,7 @@ export default function CreditBar({ data, onTopUp }: { data: WorkspaceData; onTo
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-[28px] font-semibold tabular-nums tracking-[-0.02em]">{fmtInt(c.balance)}</span>
         <span className="text-[13px] text-[var(--text-dim)]">{tx("credits left")}</span>
-        {low && <button onClick={onTopUp} className="ml-auto text-[12.5px] font-medium text-[var(--accent)] hover:underline min-h-[32px]">{tx("Top up →")}</button>}
+        {low && <button onClick={onTopUp} className="ml-auto text-[12.5px] font-medium text-[var(--accent-text)] hover:underline min-h-[32px]">{tx("Top up →")}</button>}
       </div>
       <div className="mt-3 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden flex" role="meter" aria-label={tx("Credits left")} aria-valuenow={c.balance} aria-valuemin={0} aria-valuemax={total}>
         <div style={{ width: `${(planLeft / total) * 100}%`, background: low ? 'var(--warn)' : 'var(--text-dim)' }} />

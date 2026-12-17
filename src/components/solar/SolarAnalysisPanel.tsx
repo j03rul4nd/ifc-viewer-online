@@ -1693,7 +1693,7 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
             ) : s.status === 'error' ? (
               <>
                 <div className="text-[#E9A23B]">{t('analysis.overlay.failed', { message: s.error ?? '' })}</div>
-                <button onClick={() => s.setPanelOpen(true)} className="mt-1 text-[var(--accent)] font-medium">{t('analysis.overlay.open')}</button>
+                <button onClick={() => s.setPanelOpen(true)} className="mt-1 text-[var(--accent-text)] font-medium">{t('analysis.overlay.open')}</button>
               </>
             ) : runNote ? (
               <>
