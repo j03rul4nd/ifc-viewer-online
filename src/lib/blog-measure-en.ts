@@ -56,6 +56,7 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
       ] },
       { ...DEMO, title: 'Try it: take off a real model', description: 'Opens a sample IFC with the Measure panel. Select a few elements (or a whole storey from the tree) and press "Take off" in the panel.', hint: 'Switch the grouping between class, type and storey; the CSV follows the grouping.' },
 
+      productFilm('film-wukang', 'en'),
       { type: 'h2', text: 'Where the quantities in an IFC come from' },
       { type: 'p', text: ['Quantities are not computed by the viewer from the triangles. They are written into the file by the authoring tool, as property-set-like objects called IfcElementQuantity, usually named after the standard base quantity sets: Qto_WallBaseQuantities, Qto_SlabBaseQuantities, Qto_BeamBaseQuantities and so on ', { cite: 'ifc-qto' }, '. Revit, Archicad, Tekla and Allplan all export them, but usually only when an export option such as "Export base quantities" is ticked.'] },
       { type: 'p', text: 'That has two consequences. The numbers follow the authoring tool\'s own rules — openings deducted or not, layers joined or not — which is usually what you want. And a model exported without that option has no quantities at all, however good its geometry looks.' },

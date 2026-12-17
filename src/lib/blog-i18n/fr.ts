@@ -7244,6 +7244,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         description: "Ouvre un IFC d'exemple avec le panneau Mesure. Sélectionnez quelques éléments (ou tout un niveau depuis l'arborescence) et cliquez sur « Métré » dans le panneau.",
         hint: "Basculez le regroupement entre classe, type et niveau ; le CSV suit le regroupement.",
       },
+      productFilm('film-wukang', 'fr'),
       { type: "h2", text: "D'où viennent les quantités d'un IFC" },
       {
         type: "p",

@@ -7164,6 +7164,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         description: "Apre un IFC di esempio con il pannello Misura. Seleziona qualche elemento (o un intero piano dall'albero) e premi «Computo quantità» nel pannello.",
         hint: "Passa il raggruppamento tra classe, tipo e piano; il CSV segue il raggruppamento.",
       },
+      productFilm('film-wukang', 'it'),
       { type: "h2", text: "Da dove arrivano le quantità in un IFC" },
       {
         type: "p",

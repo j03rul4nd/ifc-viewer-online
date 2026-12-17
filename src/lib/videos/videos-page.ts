@@ -25,7 +25,7 @@ export function videosPath(lang: string): string {
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED = 'launch'
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'film-shanghai', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['launch', 'film-shanghai', 'film-wukang', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
