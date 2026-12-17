@@ -7,11 +7,15 @@ import { useTx, wsLocale } from '../../i18n'
 import { getRuleLabel } from '../../../../types'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
-import { removeDelivery, setDeliveryNote, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { latest, removeDelivery, setDeliveryNote, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { loadLog, publishedIn } from '../../../../lib/workspace/projects/gate'
 import { changeProjects, dropIssues, getIssues, keptFile } from '../../../../lib/workspace/projects/store'
 import { openPrintable } from '../pro/pro-reports'
 import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
+import { useIssues } from '../../../../lib/workspace/issues/store'
+import { openFor } from '../../../../lib/workspace/issues/model'
+import NewIssue from '../issues/NewIssue'
+import { goToIssue } from '../issues/shared'
 import { IssueRows } from './Comparison'
 import { deliveryReportHtml } from './report'
 import { useJ } from './strings'
@@ -35,6 +39,9 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
   const [note, setNote] = useState(d.note ?? '')
   const [sure, setSure] = useState(false)
   const [failed, setFailed] = useState(false)
+  const tracked = useIssues() ?? [], [making, setMaking] = useState<string | null>(null)
+  // Work is about the newest file: an older delivery is a record.
+  const current = latest(project)?.id === d.id && !project.archived
   useEffect(() => {
     let live = true
     void getIssues(d.id).then((x) => { if (live) setIssues(x) })
@@ -64,6 +71,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
   }
   const rules = Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
 
+  if (making) return <NewIssue projects={[project]} issues={tracked} start={{ projectId: project.id, rule: making }} onClose={() => setMaking(null)} onCreated={() => setMaking(null)} />
   return (
     <Dialog size="lg" title={`${d.label} · ${d.fileName}`} onClose={() => { saveNote(); onClose() }}
       footer={<>
@@ -91,7 +99,9 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
       {rules.length === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{j('No issues found.')}</p> : rules.map(([rule, n]) => (
         <details key={rule} className="border-b border-[var(--border)]">
           <summary className="cursor-pointer py-2 text-[13px]"><span className="inline-flex w-[calc(100%-20px)] justify-between gap-4 align-top"><span>{getRuleLabel(rule, wsLocale())}</span><span className="tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span></span></summary>
-          {issues && <div className="pb-2 pl-4"><IssueRows rows={issues.filter((i) => i.r === rule)} max={50} /></div>}
+          {issues && <div className="pb-2 pl-4">
+            {current && (() => { const t = openFor(tracked, project.id, rule); return <div className="py-1">{t ? <Quiet onClick={() => goToIssue(t.n)}>{j('Issue #{{n}}', { n: t.n })}</Quiet> : <Quiet onClick={() => { saveNote(); setMaking(rule) }}>{j('Create an issue')}</Quiet>}</div> })()}
+            <IssueRows rows={issues.filter((i) => i.r === rule)} max={50} /></div>}
         </details>
       ))}
 
