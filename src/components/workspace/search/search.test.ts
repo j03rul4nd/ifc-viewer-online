@@ -69,4 +69,15 @@ describe('palette search', () => {
     expect(html).toContain('role="option"')
     expect(html).toContain('Run a cloud job')
   })
+
+  it('finds the user’s own issues and delivered files', () => {
+    const own = buildItems({ ...data, projects: [], jobs: [], certificates: [], activity: [] }, tx, {
+      visible: all, issues: [{ n: 12, title: 'Walls without a name', assignee: 'Pau', projectId: 'p' }],
+      projects: [{ id: 'p', name: 'Library', deliveries: [{ fileName: 'arq.ifc' }, { fileName: 'arq.ifc' }] }, { id: 'q', name: 'Old', archived: true, deliveries: [{ fileName: 'old.ifc' }] }],
+    })
+    expect(searchItems(own, '#12')[0].items[0].target).toEqual({ type: 'issue', n: 12 })
+    expect(searchItems(own, 'pau')[0].items[0]).toMatchObject({ kind: 'issue', hint: 'Library · Pau' })
+    expect(own.filter((i) => i.kind === 'file')).toMatchObject([{ key: 'file:arq.ifc', target: { type: 'file', project: 'p' } }])
+    expect(buildItems(data, tx, { visible: [{ id: 'projects' }], issues: [{ n: 1, title: 'x', assignee: '' }] }).some((i) => i.kind === 'issue')).toBe(false)
+  })
 })

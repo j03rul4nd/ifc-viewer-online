@@ -15,6 +15,7 @@ export function runTarget(target: SearchTarget, r: Runner): void {
     case 'section': return r.go(target.id)
     case 'project': return r.openProject(target.id)
     case 'file': return target.project ? r.openProject(target.project) : r.go('projects')
+    case 'issue': return openWorkspace(`issues/${target.n}`)
     case 'tour': return r.tour(target.id)
     case 'action':
       switch (target.id) {
