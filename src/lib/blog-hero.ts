@@ -11,6 +11,9 @@ import { LOCALIZED_SHOTS } from './blog-localized-shots'
  * a different file downloads the hero twice on a phone.
  */
 export function heroSources(heroImage: string): Array<{ src: string; width: number }> {
+  // A figure captured per language is published as <name>[-<lang>].webp with an 800 px cut.
+  const shot = heroImage.match(/^(blog\/images\/(.+?)(?:-(?:es|fr|de|pt|it|zh|ja|th|ca))?)\.jpg$/)
+  if (shot && LOCALIZED_SHOTS.has(shot[2])) return [{ src: `${shot[1]}-800.webp`, width: 800 }, { src: `${shot[1]}.webp`, width: 1600 }]
   const compact = heroImage.replace(/-1600x900(\.[a-z0-9]+)$/i, '-800x450$1')
   return compact === heroImage
     ? [{ src: heroImage, width: 1600 }]

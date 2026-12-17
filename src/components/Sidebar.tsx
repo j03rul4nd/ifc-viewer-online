@@ -456,6 +456,7 @@ function QuantitySetRow({ qset, forceOpen = false }: {
   qset: IFCQuantitySet
   forceOpen?: boolean
 }) {
+  const { i18n } = useTranslation('sidebar')
   const [userOpen, setUserOpen] = useState(false)
   const open = forceOpen || userOpen
 
@@ -494,7 +495,7 @@ function QuantitySetRow({ qset, forceOpen = false }: {
                     </span>
                     <span className="flex-1 font-mono text-[11.5px] text-[var(--text)] truncate">
                       {q.value !== null
-                        ? q.value.toLocaleString(undefined, { maximumFractionDigits: 4 })
+                        ? q.value.toLocaleString(i18n.language, { maximumFractionDigits: 4 })
                         : <span className="text-[var(--text-faint)] italic">—</span>}
                       {/* The quantity's own unit, else the project's (a model in mm
                           reports 1000, not 1 — the SI fallback is only a guess). */}
@@ -1505,7 +1506,7 @@ function PropertiesPanel({
       {qsets.length > 0 && (
         <div className="border-b border-[var(--border)]">
           <SectionHeader
-            label="Quantities"
+            label={t('properties.quantities')}
             open={sections.quantities}
             onToggle={() => toggle('quantities')}
             badge={qsets.reduce((acc, qs) => acc + qs.quantities.length, 0)}
@@ -1528,7 +1529,7 @@ function PropertiesPanel({
       {materials.length > 0 && (
         <div className="border-b border-[var(--border)]">
           <SectionHeader
-            label="Materials"
+            label={t('properties.materials')}
             open={sections.materials}
             onToggle={() => toggle('materials')}
             badge={materials.length}
@@ -2022,7 +2023,7 @@ function CategoryPanel({
 // ─── Takeoff Panel ──────────────────────────────────────────────────────────────
 
 function TakeoffPanel() {
-  const { t } = useTranslation('sidebar')
+  const { t, i18n } = useTranslation('sidebar')
   const sceneModels = useSceneStore((s) => s.models)
   const activeModelId = useSceneStore((s) => s.activeModelId)
 
@@ -2159,7 +2160,7 @@ function TakeoffPanel() {
           <div key={g.ifcClass} className="px-3.5 py-2.5 hover:bg-[var(--surface-2)] transition-colors">
             <div className="flex items-baseline justify-between gap-2 mb-1">
               <span className="text-[12.5px] font-medium text-[var(--text)]">{g.label}</span>
-              <span className="text-[11px] font-mono text-[var(--text-dim)] shrink-0">{g.count.toLocaleString()}</span>
+              <span className="text-[11px] font-mono text-[var(--text-dim)] shrink-0">{g.count.toLocaleString(i18n.language)}</span>
             </div>
             {g.quantities.length > 0 ? (
               <div className="space-y-0.5">
@@ -2167,7 +2168,7 @@ function TakeoffPanel() {
                   <div key={q.name} className="flex justify-between text-[11px]">
                     <span className="text-[var(--text-faint)] truncate pr-2">{q.name}</span>
                     <span className="font-mono text-[var(--text-dim)] shrink-0">
-                      {q.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                      {q.value.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}
                       {q.unit && <span className="text-[var(--text-faint)] ml-0.5">{q.unit}</span>}
                     </span>
                   </div>

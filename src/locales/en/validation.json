@@ -100,6 +100,9 @@
     "exportCertificate": "Certificate",
     "shareReport": "Share",
     "shareReportTitle": "Copy shareable report link",
+    "copyForAi": "Copy for AI",
+    "copyForAiTitle": "Copy the report as plain text for Claude or ChatGPT",
+    "copied": "Copied",
     "reportLinkCopied": "Report link copied — paste it to share your Health Score",
     "reportLinkError": "Could not copy link — try again",
     "collapsePanel": "Collapse panel"

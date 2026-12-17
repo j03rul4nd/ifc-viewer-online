@@ -48,7 +48,7 @@ const ca: LangPack = {
         { lead: 'Sense complicar-te.', text: 'Obre Col·lisions, deixa Dura amb la tolerància per defecte i agrupa per planta.' },
         { lead: 'Vés on fa mal.', text: 'Comença per la planta amb més col·lisions i, dins, per la parella de disciplines que es repeteix.' },
       ],
-      image: { file: 'live-clash-hotel-vela-groups.jpg', alt: 'Col·lisions agrupades per planta i parella de disciplines', caption: 'Col·lisions agrupades per planta en un model d’hotel. És la vista des d’on començo.' },
+      image: { file: 'clash-groups-by-storey.jpg', alt: 'Col·lisions agrupades per planta', caption: 'Col·lisions agrupades per planta en un model d’hotel. És la vista des d’on començo.' },
       close: [
         'L’execució gratuïta ensenya 20 col·lisions completes i el total real de la resta, així saps la mida del problema abans de veure’l sencer. No es puja res.',
         'La llista completa, les execucions desades i l’exportació BCF són de Pro. Pro és en accés anticipat i no es ven. T’escric un cop quan obri.',
@@ -69,7 +69,7 @@ const ca: LangPack = {
         { lead: 'Amaga el que no facis servir.', text: 'Espais, mobiliari, anotacions. O exporta dividit per disciplina o planta.' },
         { lead: 'Salta’t el 3D.', text: 'Si el que necessites són les dades, «Validar sense 3D» et dona el Health Score i totes les incidències sense carregar geometria.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validar un IFC al navegador sense pujar-lo', caption: 'Tot corre al teu ordinador. Aquesta és la raó, i també el límit.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar un IFC al navegador sense pujar-lo', caption: 'Tot corre al teu ordinador. Aquesta és la raó, i també el límit.' },
       close: [
         'La majoria de càrregues que fallen són fitxers de més de 300 MB. Per a aquests, tanca altres pestanyes i fes servir un navegador d’escriptori.',
         'L’streaming converteix el model un cop i l’envia per parts, així un fitxer de diversos centenars de MB s’obre en un portàtil normal. És en accés anticipat i no es ven. T’escric un cop quan obri.',
@@ -110,7 +110,7 @@ const ca: LangPack = {
         { lead: 'Un enllaç per subcontracta.', text: 'Comproven el seu IFC al navegador abans d’enviar-lo.' },
         { lead: 'Tu decideixes.', text: 'L’informe arriba amb el model i, a cada incidència, acceptes, retornes o dispenses.' },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Flux de recepció d’entregues, del paquet a la decisió', caption: 'Tot el flux en una pantalla. Capturat de la versió que funciona.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Taula resum amb quatre fitxers IFC, el seu Health Score, els resultats d’IDS i de nom de fitxer i botons d’acceptar o rebutjar', caption: 'Quatre enviaments davant d’un mateix paquet: un el compleix, dos fallen l’IDS i un falla el nom del fitxer.' },
       close: [
         'El pla afegeix el projecte allotjat: enllaç compartit, historial de versions i 5 llocs, a {{price.project.monthly}} al mes ({{price.project.perMonthYearly}} al mes en anual). Els 10 primers clients tenen un 30 % de descompte durant 12 mesos.',
         'És en accés anticipat i no es ven. T’escric un cop quan obri, amb aquestes condicions.',
@@ -194,7 +194,7 @@ const ca: LangPack = {
         { lead: 'Desa un perfil de regles.', text: 'Queda’t amb les regles que importen al teu client i la propera revisió comença des d’allà.' },
         { lead: 'Revisa una entrega abans que arribi.', text: 'Un paquet (IDS, puntuació mínima, nom de fitxer) per a la propera entrega.', link: { label: 'Definir el paquet', path: '/delivery' } },
       ],
-      image: { file: 'verifiable-ifc-quality-report-1600x900.jpg', alt: 'Informe de qualitat verificable d’un model IFC', caption: 'El certificat d’una revisió. Una de les coses que guarda el teu compte.' },
+      image: { file: 'screens/proof/certificate-crop.jpg', alt: 'Informe de qualitat verificable d’un model IFC', caption: 'El certificat d’una revisió. Una de les coses que guarda el teu compte.' },
       close: [
         'Tot l’anterior és gratis i corre al teu navegador.',
         'Obre el mateix projecte en un altre ordinador i les puntuacions anteriors hi seran. Res a configurar.',
@@ -236,7 +236,7 @@ const ca: LangPack = {
         { lead: 'Amaga categories senceres.', text: 'Espais, mobiliari, anotacions. El que està amagat deixa de costar.' },
         { lead: 'Salta’t el 3D.', text: 'Si el que necessites són les dades, «Validar sense 3D» et dona el Health Score i totes les incidències sense carregar geometria.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validar un IFC al navegador sense pujar-lo', caption: 'Tot corre al teu ordinador. Aquesta és la raó, i també el límit.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar un IFC al navegador sense pujar-lo', caption: 'Tot corre al teu ordinador. Aquesta és la raó, i també el límit.' },
       close: [
         'La majoria de càrregues que fallen són fitxers de més de 300 MB. Per a aquests, tanca altres pestanyes, fes servir un navegador d’escriptori o exporta el model dividit per disciplina o planta.',
         'Estic construint una manera d’obrir fitxers de diversos centenars de MB en un portàtil normal. No està a punt, i no la vendré abans que ho estigui.',
@@ -316,7 +316,7 @@ const ca: LangPack = {
         { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per projecte actiu, 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.' },
         { lead: 'Condicions de fundador.', text: 'Els 10 primers clients de Projecte o Organització tenen un 30 % de descompte durant 12 mesos.', link: { label: 'Veure els plans', path: '@pricing' } },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Flux de recepció d’entregues, del paquet a la decisió', caption: 'El flux d’entregues que allotja el pla Projecte. Capturat de la versió que funciona.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Taula resum amb quatre fitxers IFC, el seu Health Score, els resultats d’IDS i de nom de fitxer i botons d’acceptar o rebutjar', caption: 'Quatre enviaments davant d’un mateix paquet: un el compleix, dos fallen l’IDS i un falla el nom del fitxer.' },
       close: [
         'El visor, el Health Score, IDS i BCF continuen gratis. Res no passa darrere d’un mur de pagament.',
         'Si res d’això no t’encaixa, ignora aquest correu. No t’hi tornaré a escriure.',

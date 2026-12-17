@@ -101,6 +101,9 @@
     "collapsePanel": "ยุบแผง",
     "shareReport": "แชร์",
     "shareReportTitle": "คัดลอกลิงก์รายงานเพื่อแชร์",
+    "copyForAi": "คัดลอกให้ AI",
+    "copyForAiTitle": "คัดลอกรายงานเป็นข้อความสำหรับ Claude หรือ ChatGPT",
+    "copied": "คัดลอกแล้ว",
     "reportLinkCopied": "คัดลอกลิงก์แล้ว — วางเพื่อแชร์ Health Score ของคุณ",
     "reportLinkError": "คัดลอกลิงก์ไม่ได้ — ลองอีกครั้ง"
   },

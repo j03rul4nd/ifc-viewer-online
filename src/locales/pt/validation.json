@@ -101,6 +101,9 @@
     "collapsePanel": "Recolher painel",
     "shareReport": "Partilhar",
     "shareReportTitle": "Copiar ligação do relatório para partilhar",
+    "copyForAi": "Copiar para IA",
+    "copyForAiTitle": "Copiar o relatório como texto para o Claude ou o ChatGPT",
+    "copied": "Copiado",
     "reportLinkCopied": "Ligação copiada — cole-a para partilhar o seu Health Score",
     "reportLinkError": "Não foi possível copiar a ligação — tente novamente"
   },

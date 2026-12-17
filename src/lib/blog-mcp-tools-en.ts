@@ -196,7 +196,7 @@ const base = (t: McpToolsText, slug: string, m: Meta, readTimeMin: number, categ
   category,
   categorySlug,
   readTimeMin,
-  heroImage: `blog/images/${hero}-1600x900.jpg`,
+  heroImage: `blog/images/${hero}.jpg`,
   heroAlt: m.heroAlt,
   heroCredit: 'IFC Viewer Online',
   keywords: m.keywords,
@@ -217,7 +217,7 @@ export function buildMcpToolsPosts(t: McpToolsText): BlogPost[] {
   const stop = lang === 'th' ? '' : cjk ? '。' : '.'
   return [
     {
-      ...base(t, 'validate-ifc-locally-no-upload', l, 6, t.validationCategory, 'validation', 'validate-ifc-locally-no-upload'),
+      ...base(t, 'validate-ifc-locally-no-upload', l, 6, t.validationCategory, 'validation', 'ifc-model-checker-health-score-issue-in-3d'),
       references: [{ id: 'npm', title: 'ifc-viewer-mcp', source: 'npm', year: '2026', url: NPM }],
       content: [
         { type: 'p', text: l.intro1 },
@@ -249,7 +249,7 @@ export function buildMcpToolsPosts(t: McpToolsText): BlogPost[] {
       ],
     },
     {
-      ...base(t, 'ids-check-local-workflow', d, 6, t.validationCategory, 'validation', 'ids-check-local-workflow'),
+      ...base(t, 'ids-check-local-workflow', d, 6, t.validationCategory, 'validation', 'ifc-ids-check-walls-fire-rating-result'),
       content: [
         { type: 'p', text: d.intro1 },
         { type: 'p', text: d.intro2 },
@@ -278,7 +278,7 @@ export function buildMcpToolsPosts(t: McpToolsText): BlogPost[] {
       ],
     },
     {
-      ...base(t, ref, r, 7, t.toolsCategory, 'tools', ref),
+      ...base(t, ref, r, 7, t.toolsCategory, 'tools', `${ref}-1600x900`),
       references: [
         { id: 'npm', title: 'ifc-viewer-mcp 1.0.0', source: 'npm', year: '2026', url: NPM },
         { id: 'source', title: 'mcp/src/tools.ts', source: 'GitHub', year: '2026', url: SOURCE },

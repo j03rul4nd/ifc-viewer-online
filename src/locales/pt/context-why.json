@@ -45,5 +45,49 @@
     "hospitality": {
       "name": "Hotelaria"
     }
+  },
+  "ui": {
+    "title": "Contexto detetado",
+    "type": "Tipo de projeto",
+    "country": "País",
+    "phase": "Fase",
+    "tool": "Software de origem",
+    "schema": "Esquema IFC",
+    "none": "Não detetado",
+    "auto": "Automático",
+    "why": "Porquê este contexto?",
+    "evidence": "Com base em",
+    "user": "Definido por si",
+    "reset": "Usar o contexto detetado",
+    "lowConfidence": "Pouca certeza, verifique",
+    "phases": {
+      "design": "Projeto",
+      "as-built": "As-built",
+      "renovation": "Reabilitação",
+      "unknown": "Desconhecida"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "Espanha"
+    },
+    "UK": {
+      "name": "Reino Unido"
+    },
+    "NL": {
+      "name": "Países Baixos"
+    },
+    "SG": {
+      "name": "Singapura"
+    },
+    "DE": {
+      "name": "Alemanha"
+    },
+    "NORDIC": {
+      "name": "Países nórdicos"
+    },
+    "US": {
+      "name": "Estados Unidos"
+    }
   }
 }
